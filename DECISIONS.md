@@ -26,6 +26,11 @@ Decision log. Append only. Decided items change only with owner approval, record
 | D-018 | 2026-12-21 | Translations use a small formatter on `Intl.PluralRules`, not an ICU library | Named placeholders and CLDR plurals are all that is needed. Keys and placeholders are type-checked, with no dependency |
 | D-019 | 2026-12-21 | `x-default` points to the default-locale version of the same page | `/` only redirects, and a tool page has no language-neutral version |
 | D-020 | 2026-12-21 | FTL (FreeType License) added to the allowed licences | Owner approved. FreeType is inside the MuPDF binary. It needs a credit line in shipped notices, see `docs/THIRD_PARTY.md` |
+| D-021 | 2026-12-21 | MIT-Modern-Variant, Unicode-3.0, Unicode-DFS-2016 and Apache-2.0 WITH LLVM-exception added to the allowed licences | Owner approved. All are permissive and are inside the MuPDF binary |
+| D-022 | 2026-12-21 | Compiled-in parts whose licence has no SPDX id are allowed one by one, with the text of their header as evidence: the RC4, MD5 and SHA-2 code in MuPDF | Owner approved. The entries are under `components` in `scripts/licences/policy.json` |
+| D-023 | 2026-12-21 | The bidirectional text code in MuPDF is recorded under Unicode-3.0 | Checked in MuPDF 1.28.6: `bidi-std.c` and `bidi-imp.h` say "Distributed under the Terms of Use in http://www.unicode.org/copyright.html" |
+| D-024 | 2026-12-21 | MuPDF WASM is the only browser PDF engine. qpdf, pdf-lib and pdf.js are not used in the browser | Owner approved after the S03 spike. One engine covers every Phase 1 tool |
+| D-025 | 2026-12-21 | Limits count per job, not per file: desktop 200 MB and 4,000 pages, mobile 60 MB (provisional), refusal above 500 MB | Owner approved. Memory grows with the total input |
 
 ## Pending
 

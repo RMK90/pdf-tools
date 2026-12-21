@@ -114,7 +114,10 @@ Drop or pick files, set options, process, preview, download. The same components
 ### 5.3 Tier 1 processing
 
 - All engine work runs in Web Workers. The main thread never blocks.
-- Target: files up to 100 MB and 2,000 pages on a desktop browser; 30 MB on mobile. Tools degrade with a clear `too-large` message.
+- Limits per job, counted over all input files together:
+  - Desktop: up to 200 MB and 4,000 pages.
+  - Mobile: up to 60 MB. Provisional until tested on real devices.
+  - Above 500 MB a tool refuses the job with a clear `too-large` message.
 - Large files use streams and the Origin Private File System where available.
 - **No dependency on `SharedArrayBuffer` or cross-origin isolation.** WASM builds must run single-threaded per worker. Parallelism comes from multiple workers.
 
@@ -124,10 +127,7 @@ Drop or pick files, set options, process, preview, download. The same components
 
 | Need | Engine (proposed) |
 | --- | --- |
-| Parse, render, edit, redact, extract text, save | MuPDF WASM |
-| Encrypt, decrypt, linearise, repair | qpdf WASM |
-| Lightweight page assembly where MuPDF is excessive | pdf-lib |
-| Viewer and thumbnails if MuPDF rendering is too heavy | pdf.js |
+| Everything on PDF files: parse, render, edit, redact, extract text, encrypt, decrypt, repair, save | MuPDF WASM, the only browser PDF engine |
 | Latin OCR | Tesseract.js |
 | Image decode and encode | Browser codecs, WASM codecs as fallback |
 
@@ -242,6 +242,7 @@ Tests are written red then green. Corpus runs are local only; CI uses committed 
 6. Accessibility checks pass (automated axe run plus keyboard walkthrough).
 7. No new dependency without a `docs/THIRD_PARTY.md` entry.
 8. Page content present in both locales: title, description, how-to steps, FAQ.
+9. Tier 1 tools pass the zero-network test (`expectNoNetwork`) in EN and AR on all three engines.
 
 ## 12. Tool catalogue
 

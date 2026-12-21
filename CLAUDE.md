@@ -51,7 +51,7 @@ Versions shown are installed and pinned exactly. Phase 0 and 1 choices were lice
 | Styling | Tailwind CSS 4.3.5 with logical properties; Noto Sans Arabic for Arabic text |
 | Translations | `packages/i18n`, on `Intl.PluralRules` |
 | Tool frame | Vite 8.4.4, static output, plain TypeScript; UI framework undecided |
-| Browser PDF engine | MuPDF WASM (`mupdf` 1.28.6) in a Web Worker. qpdf and pdf-lib are not needed (S03) |
+| Browser PDF engine | MuPDF WASM (`mupdf` 1.28.6) in a Web Worker. The only browser PDF engine (D-024) |
 | Browser OCR (Latin) | Tesseract.js |
 | Job gateway | Node (Fastify) or Python (FastAPI); decide in Phase 2 |
 | CPU workers | Python; LibreOffice headless, PyMuPDF, OCRmyPDF, qpdf, Ghostscript, veraPDF |
