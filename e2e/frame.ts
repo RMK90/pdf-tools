@@ -11,9 +11,15 @@ export const toolOrigin = config.origins.tool;
 export const toolPages = pages.filter((page) => page.tool !== undefined && !page.variant);
 export const mergePages = toolPages.filter((page) => page.id === 'merge');
 
+/** The build the tests run against. The live tests set another one. */
+export const toolBuild = new URL(
+  `../apps/tool-frame/${process.env.TOOL_BUILD ?? 'dist'}/`,
+  import.meta.url,
+);
+
 /** Every path the tool origin serves, written by the build. */
 export const manifest = JSON.parse(
-  readFileSync(new URL('../apps/tool-frame/dist/asset-manifest.json', import.meta.url), 'utf8'),
+  readFileSync(new URL('asset-manifest.json', toolBuild), 'utf8'),
 ) as string[];
 
 /** A tool inside a shell page, or alone on its own page. The interface is the same in both. */
