@@ -23,6 +23,17 @@ const legalTexts = {
 const makePages = (template: string) =>
   standalonePages(template, shownTools, config, sourceRevision(config));
 
+/** While developing, Vite writes styles into the page, which the policy refuses. Builds do not. */
+function devHeaders(): Record<string, string> {
+  const headers = { ...documentHeaders(origins) };
+  const policy = headers['Content-Security-Policy'] ?? '';
+  headers['Content-Security-Policy'] = policy.replace(
+    "style-src 'self'",
+    "style-src 'self' 'unsafe-inline'",
+  );
+  return headers;
+}
+
 /** Adds the legal texts, the headers for static hosting and a list of every file it may request. */
 function hostingFiles(): Plugin {
   return {
@@ -81,7 +92,7 @@ export default defineConfig(({ mode }) => {
     server: {
       port: Number(new URL(origins.tool).port) || 4322,
       strictPort: true,
-      headers: documentHeaders(origins),
+      headers: devHeaders(),
     },
     // Pre-bundling would separate the engine's script from its WebAssembly file.
     optimizeDeps: { exclude: ['mupdf'] },

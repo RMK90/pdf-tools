@@ -359,6 +359,15 @@ test('a file name cannot disturb the direction of the text around it', async ({ 
   const { frame, ui } = await start(page, 'ar');
   await chooseFiles(frame, [pdfFile('(1) report.pdf', 1), pdfFile('b.pdf', 1)]);
   await expect(ui.rows.first().locator('bdi[data-name]')).toHaveText('(1) report.pdf');
+  // It starts on the same side as the size below it.
+  const ends = await ui.rows.first().evaluate((row) =>
+    ['[data-name]', '.hint bdi'].map((part) => {
+      const text = document.createRange();
+      text.selectNodeContents(row.querySelector(part) ?? row);
+      return text.getBoundingClientRect().right;
+    }),
+  );
+  expect(ends[0]).toBeCloseTo(ends[1] ?? 0, 0);
   await ui.moveDown('(1) report.pdf').click();
   await expect(ui.status.locator('bdi').first()).toHaveText('(1) report.pdf');
   await expect(ui.remove('(1) report.pdf')).toHaveAccessibleName(

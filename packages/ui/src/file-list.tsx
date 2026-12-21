@@ -76,9 +76,9 @@ export function FileList({ files, canReorder, onMove, onRemove, onUnlock }: Prop
               {state.type === 'ready' && state.thumbnail && <Picture of={state.thumbnail} />}
             </span>
             <div class="file-text">
-              <bdi class="file-name" data-name="">
-                {file.name}
-              </bdi>
+              <p class="file-name">
+                <bdi data-name="">{file.name}</bdi>
+              </p>
               <Details entry={entry} />
             </div>
             <div class="file-actions">

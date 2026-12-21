@@ -20,7 +20,7 @@ export const merge: ToolContent<Locale> = {
         {
           question: 'Are my files uploaded?',
           answer:
-            'No. The files are opened and merged inside your browser. Once the tool has loaded, it even works without an internet connection.',
+            'No. The files are opened and merged inside your browser. Once your files are open, the tool even works without an internet connection.',
         },
         {
           question: 'Can ads read my file?',
@@ -66,7 +66,7 @@ export const merge: ToolContent<Locale> = {
         {
           question: 'هل تُرفع ملفاتي إلى الإنترنت؟',
           answer:
-            'لا. تُفتح الملفات وتُدمج داخل متصفحك. وبعد تحميل الأداة يمكنك استخدامها حتى من دون اتصال بالإنترنت.',
+            'لا. تُفتح الملفات وتُدمج داخل متصفحك. وبعد فتح ملفاتك تعمل الأداة حتى من دون اتصال بالإنترنت.',
         },
         {
           question: 'هل تستطيع الإعلانات قراءة ملفي؟',
