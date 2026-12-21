@@ -1,0 +1,86 @@
+/**
+ * Everything that may cross between a shell page and the tool frame.
+ *
+ * The shell runs third-party scripts, so whatever the frame sends must be treated as public.
+ * File names, sizes, counts, text and bytes never cross. Adding a field here needs that check.
+ */
+
+/** Which tool the frame shows, and in which language. */
+export interface ShellMessage {
+  readonly type: 'init';
+  readonly locale: string;
+  readonly tool: string;
+  readonly variant?: string;
+}
+
+export const errorCodes = ['too-large', 'password-required', 'not-a-pdf', 'engine-failed'] as const;
+export type ErrorCode = (typeof errorCodes)[number];
+
+export type FrameStatus =
+  | { readonly type: 'status'; readonly status: 'idle' | 'working' | 'done' }
+  | { readonly type: 'status'; readonly status: 'error'; readonly code: ErrorCode };
+
+export type FrameMessage = { readonly type: 'height'; readonly height: number } | FrameStatus;
+
+/** Heights are sent in coarse steps, because an exact height can reveal how many files are listed. */
+export const HEIGHT_STEP = 160;
+const MAX_HEIGHT = 50 * HEIGHT_STEP;
+
+export function stepHeight(pixels: number): number {
+  return Math.min(Math.ceil(pixels / HEIGHT_STEP) * HEIGHT_STEP, MAX_HEIGHT);
+}
+
+export function parseShellMessage(data: unknown): ShellMessage | undefined {
+  const message = fieldsOf(data);
+  if (message?.type !== 'init') return undefined;
+  const { locale, tool, variant } = message;
+  if (!isIdentifier(locale) || !isIdentifier(tool)) return undefined;
+
+  if (hasExactly(message, ['type', 'locale', 'tool'])) return { type: 'init', locale, tool };
+  if (hasExactly(message, ['type', 'locale', 'tool', 'variant']) && isIdentifier(variant)) {
+    return { type: 'init', locale, tool, variant };
+  }
+  return undefined;
+}
+
+export function parseFrameMessage(data: unknown): FrameMessage | undefined {
+  const message = fieldsOf(data);
+  if (message?.type === 'height') {
+    const { height } = message;
+    return hasExactly(message, ['type', 'height']) && isStep(height)
+      ? { type: 'height', height }
+      : undefined;
+  }
+  if (message?.type !== 'status') return undefined;
+
+  const { status, code } = message;
+  if (status === 'error') {
+    const known = errorCodes.find((candidate) => candidate === code);
+    return known !== undefined && hasExactly(message, ['type', 'status', 'code'])
+      ? { type: 'status', status, code: known }
+      : undefined;
+  }
+  return (status === 'idle' || status === 'working' || status === 'done') &&
+    hasExactly(message, ['type', 'status'])
+    ? { type: 'status', status }
+    : undefined;
+}
+
+function fieldsOf(data: unknown): Record<string, unknown> | undefined {
+  return typeof data === 'object' && data !== null && !Array.isArray(data)
+    ? (data as Record<string, unknown>)
+    : undefined;
+}
+
+function hasExactly(message: object, keys: readonly string[]): boolean {
+  const actual = Reflect.ownKeys(message);
+  return actual.length === keys.length && keys.every((key) => actual.includes(key));
+}
+
+function isIdentifier(value: unknown): value is string {
+  return typeof value === 'string' && /^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/.test(value) && value.length <= 64;
+}
+
+function isStep(value: unknown): value is number {
+  return typeof value === 'number' && value >= 0 && value <= MAX_HEIGHT && value % HEIGHT_STEP === 0;
+}
