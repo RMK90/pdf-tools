@@ -1,0 +1,31 @@
+# DECISIONS.md
+
+Decision log. Append only. Decided items change only with owner approval, recorded as a new entry that supersedes the old one.
+
+## Decided
+
+| ID | Date | Decision | Reason |
+| --- | --- | --- | --- |
+| D-001 | 2026-12-21 | Open source under AGPL-3.0-or-later | Allows the strongest PDF engines, lets anyone verify the privacy promise, earns developer links |
+| D-002 | 2026-12-21 | Public name undecided. Codename `pdf-tools`. Brand comes from config only | Name can change without code changes |
+| D-003 | 2026-12-21 | Three fixed promises: free, no logins, documents never shared with third parties | Core positioning |
+| D-004 | 2026-12-21 | Features that competitors charge for are free here. Tier 1 unlimited; tier 2 and 3 under fair-use caps | Positioning, with cost control |
+| D-005 | 2026-12-21 | English and Arabic from the first release | Arabic quality is the main differentiator |
+| D-006 | 2026-12-21 | AI only through self-hosted open models. Routing is sort first, AI last | Privacy promise and cost |
+| D-007 | 2026-12-21 | Workflow: a planning chat writes session prompts; the owner relays; Claude Code returns session reports | Owner's established process |
+| D-008 | 2026-12-21 | Tests are written red then green. No planted defects or probe tests | Owner preference |
+| D-009 | 2026-12-21 | CI runs on GitHub-hosted runners only | Public repo: self-hosted runners would let fork pull requests run code on the owner's machine |
+| D-010 | 2026-12-21 | Repo is public from the first commit | Free CI for public repos, open-source credibility, nothing secret in it. Reversible |
+| D-011 | 2026-12-21 | Tool UI runs on a separate origin from ad-bearing pages; no dependency on `SharedArrayBuffer` | Ad scripts must not be able to read documents |
+| D-012 | 2026-12-21 | No paid APIs anywhere, including tests and benchmarks | Owner constraint |
+
+## Pending
+
+Defaults apply until the owner decides.
+
+| ID | Question | Default | Needed by |
+| --- | --- | --- | --- |
+| P-001 | Ad type: standard ads with consent banner, or ads without tracking | Standard ads with consent banner | End of Phase 1 |
+| P-002 | Monthly GPU budget while traffic is small | USD 50 | Phase 3 |
+| P-003 | Public name and domain | Open | Before Phase 1 launch |
+| P-004 | Hosting providers for static site, servers and GPU | Decide at first deployment | S02 for static, Phase 2 for servers |

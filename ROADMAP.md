@@ -1,0 +1,79 @@
+# ROADMAP.md
+
+Six phases. Each ends at a quality gate, not on a date. A phase opens only when the one before it passes its gate.
+
+## Phase 0: Foundations
+
+**Goal:** a working bilingual skeleton, proven engines, and evidence that the target gaps are real.
+
+| Session | Scope | Output |
+| --- | --- | --- |
+| S00 | Repo bootstrap | Public repo with documents, licence, ignore rules |
+| S01 | Scaffold | pnpm monorepo, TypeScript strict, lint, format, Vitest, Playwright, CI on GitHub-hosted runners, licence check script, stack validated with versions pinned and licences recorded |
+| S02 | Shell | Astro site, `en` and `ar` routing, RTL layout, i18n catalogues with missing-key check, tool registry, generated tool pages and sitemap, placeholder tool |
+| S03 | Spikes | MuPDF WASM in a worker: open, render, merge, save at 1, 10, 100 MB with time and memory measured. Cross-origin tool frame with strict CSP, plus a test proving shell scripts cannot read tool-frame data |
+| S04 | Test harness | Fixture generators (synthetic EN and AR PDFs, forms, images, encrypted files), golden-file helpers, `corpus:run` with pass-rate report |
+
+Owner tasks in parallel: collect the test library; run the competitor test.
+
+**Gate:** competitor test recorded and showing real gaps; skeleton deployed; Q-001 and Q-002 answered.
+
+## Phase 1: Browser tools and launch
+
+**Goal:** all tier 1 tools in `SPECS.md` section 12, public launch, ads enabled.
+
+Suggested batches, one or two sessions each:
+
+1. Page operations: `merge`, `split`, `extract-pages`, `delete-pages`, `reorder`, `rotate`
+2. Size: `compress`, `compress-to-size` with variants
+3. Images: `images-to-pdf`, `pdf-to-images`, `resize-image`
+4. Protection and marks: `protect`, `unlock`, `watermark`, `page-numbers`, `header-footer`
+5. Forms and signing: `fill-form`, `sign`, `flatten`
+6. Remaining: `crop`, `metadata`
+7. Content: how-to and FAQ text for every tool page in EN and AR
+8. Launch: privacy page, terms, source link, service worker caching, performance pass, deployment
+9. Ads: consent flow and ad placements on the shell origin
+
+**Gate:** every tool meets the definition of done on Chromium, Firefox, WebKit and mobile viewports, with files up to 100 MB on desktop.
+
+## Phase 2: Server tools and Arabic rules, no AI
+
+**Goal:** tier 2 pipeline and the rule-based Arabic layer.
+
+1. Gateway, queue, sandboxed CPU worker, proof-of-work, rate limits, deletion guarantees
+2. `office-to-pdf`
+3. Arabic text rules library with ground-truth tests
+4. `pdf-to-text`, `pdf-to-word`, `pdf-to-excel` for digital files
+5. `edit-text`, `redact`, `compare`, `bates`
+6. `pdfa`, `repair`, `ocr-latin`
+7. Public results page comparing Arabic conversion quality against named competitors
+
+**Gate:** Arabic digital files convert measurably better than on the top five competitor sites, on the corpus, with results published.
+
+## Phase 3: Own AI, kept private
+
+**Goal:** tier 3 on self-hosted open models.
+
+1. OCR model benchmark on the corpus; licence review of each candidate
+2. GPU worker, scale-to-zero deployment, budget guard
+3. `ocr-arabic`, `scan-to-word`, `scan-to-excel`, `table-extract`
+4. `bank-statement` with templates, fallback and reconciliation
+5. External security review
+
+**Gate:** published Arabic OCR accuracy ahead of competitors on the corpus; GPU cost inside the configured budget.
+
+## Phase 4: Pro depth
+
+`edit-full`, `form-builder`, `sign-request`, `a11y-check`, `a11y-fix`, `batch`, `preflight`.
+
+**Gate:** tool list matches the main tools of commercial PDF suites; every tool meets the definition of done.
+
+## Phase 5: Expansion
+
+Ongoing. Order decided later.
+
+- More file types: image tools, Office file tools, e-book formats, phone scan-to-PDF
+- More languages: Urdu and Persian first, then others
+- More surfaces: installable offline app, browser extension, desktop app, mobile apps
+- Paid products beside the free site: self-hosted business edition, developer API, bulk processing
+- Specialist packs: upload-portal helper, legal pack, accessibility for organisations, e-invoices

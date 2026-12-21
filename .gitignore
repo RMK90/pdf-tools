@@ -1,0 +1,15 @@
+corpus/
+node_modules/
+dist/
+.astro/
+coverage/
+playwright-report/
+test-results/
+__pycache__/
+.venv/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
