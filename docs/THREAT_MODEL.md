@@ -56,6 +56,12 @@ chose it knowing the risks below. Its conditions:
 | 4. We say "ads cannot read your file", never "no third-party code on the page" | Review of texts |
 | 5. The tool without ads, as a page of its own on the tool origin, linked from every tool page | `apps/tool-frame`, `e2e/merge.spec.ts` |
 
+The policy of the shell allows frames of the tool origin and `blob:` addresses. Firefox and WebKit treat
+saving a result as the frame going to its `blob:` address, and refuse it without that entry. It opens
+nothing to third parties: only a script that already runs on the page can make such an address, and it
+could fill a frame without one. The isolation tests run without the shell policy, to show that the
+documents are safe even if the policy is not there.
+
 ## Accepted risks
 
 Accepted by the owner with D-026. They exist once a third-party script runs on a shell page. Today none does.

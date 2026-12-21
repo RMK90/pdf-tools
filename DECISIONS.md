@@ -32,6 +32,9 @@ Decision log. Append only. Decided items change only with owner approval, record
 | D-024 | 2026-12-21 | MuPDF WASM is the only browser PDF engine. qpdf, pdf-lib and pdf.js are not used in the browser | Owner approved after the S03 spike. One engine covers every Phase 1 tool |
 | D-025 | 2026-12-21 | Limits count per job, not per file: desktop 200 MB and 4,000 pages, mobile 60 MB (provisional), refusal above 500 MB | Owner approved. Memory grows with the total input |
 | D-026 | 2026-12-21 | Architecture A: the tool runs in a frame inside shell pages that will carry ads. Resolves P-005. The conditions below are part of the decision | Owner decision, against the recommendation of S03. One page for tool and text, and ads visible while the tool is used |
+| D-027 | 2026-12-21 | The shared tool components in `packages/ui` use Preact | Measured against Svelte, Solid and plain TypeScript, see `docs/spikes/S05-ui-framework.md`. No dependencies of its own, no build plugin, 6 KB |
+| D-028 | 2026-12-21 | When merged files use the same name for a form field or a destination, the first file keeps it and later ones get the lowest free `_2`, `_3` | Predictable, and no file overwrites another. Details in `docs/tools/merge.md` |
+| D-029 | 2026-12-21 | The shell policy also allows `blob:` in `frame-src` | Firefox and WebKit apply the policy of the shell page when a result is saved in the frame, and refuse it otherwise. Only a script that already runs on the page can make such an address |
 
 ### Conditions of D-026
 

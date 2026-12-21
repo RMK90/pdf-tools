@@ -28,11 +28,11 @@ The corpus runner works in Node, because a browser cannot walk through hundreds 
 | --- | --- | --- |
 | Same engine | Both load the same `.wasm` file | One exact version in the lockfile |
 | Same code around it | Both use `createMupdfEngine` from `packages/pdf-core` | `scripts/corpus/worker.ts` imports nothing else from the engine |
-| Same results | WebAssembly gives the same results everywhere | `e2e/golden.spec.ts`: each browser must match the golden files exactly, and show the same first page as Node |
+| Same results | WebAssembly gives the same results everywhere | `e2e/golden.spec.ts`: each browser must match the golden files exactly, and draw the first page of the result as Node does |
 
 What differs, and is therefore not covered by a corpus run:
 
 - **Reading files:** Node reads with `readSync`, browsers with `FileReaderSync`. Both feed the same block cache.
 - **Memory:** the runner allows 2 GB per file, about the limit of WebAssembly. A phone allows much less. Use `--memory` to try a lower limit.
-- **Speed:** several files run at once in Node. Use `pnpm bench` for times in browsers.
+- **Speed:** several files run at once in Node. Use `pnpm bench` for times of the engine in browsers, and `pnpm bench:ui` for the merge tool as people use it.
 - **Everything outside the engine:** interface, downloads, messages. The end-to-end tests cover those.

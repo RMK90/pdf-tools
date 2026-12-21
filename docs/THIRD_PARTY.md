@@ -48,7 +48,8 @@ Status values: `proposed` (named in the plan, not yet verified), `verified` (lic
 | pdf.js | Not used | `pdfjs-dist` 6.5.438 | Apache-2.0 (code) | verified | 2026-12-21 | Dropped (D-024). **If it ever returns: never ship `standard_fonts/LiberationSans-*.ttf`.** See "Fonts in pdf.js" below |
 | pdf-lib (fork) | Not used | `@cantoo/pdf-lib` 2.11.1 | MIT | verified | 2026-12-21 | Dropped (D-024) |
 | Tesseract.js | Latin OCR in browser | `tesseract.js` 7.0.0 | Apache-2.0 | verified | 2026-12-21 | Not installed. By default it downloads its worker, core and language data from cdn.jsdelivr.net: self-host all three (hard rule 9) |
-| Zod | Options validation | `zod` 4.6.7 | MIT | verified | 2026-12-21 | Installed |
+| Zod | Options validation | `zod` 4.6.7 | MIT | verified | 2026-12-21 | Installed. Runs while building only, not on any page |
+| Preact | Components of the tools | `preact` 11.3.0 | MIT | verified | 2026-12-21 | Installed. No dependencies of its own. See D-027 |
 | Vitest | Unit tests | `vitest` 5.1.2 | MIT | verified | 2026-12-21 | Installed |
 | Playwright | E2E tests | `@playwright/test` 1.66.1 | Apache-2.0 | verified | 2026-12-21 | Installed |
 | LibreOffice | Office conversion | | MPL-2.0 | proposed | | Phase 2 |
@@ -62,7 +63,7 @@ Status values: `proposed` (named in the plan, not yet verified), `verified` (lic
 | vLLM | Model serving | | Apache-2.0 | proposed | | Phase 3 |
 | OCR model weights | Arabic OCR | | To be determined | proposed | | Phase 3; chosen by benchmark and licence review |
 | Noto Arabic fonts | Writing Arabic into PDFs | | OFL-1.1 | proposed | | |
-| Noto Sans Arabic | Arabic text of the site | `@fontsource-variable/noto-sans-arabic` 5.3.1 | OFL-1.1 | verified | 2026-12-21 | Installed. Only the Arabic subset is shipped (166 KB). The licence text is published at `/licences/noto-sans-arabic.txt` |
+| Noto Sans Arabic | Arabic text of the site | `@fontsource-variable/noto-sans-arabic` 5.3.1 | OFL-1.1 | verified | 2026-12-21 | Installed. Only the Arabic subset is shipped (166 KB). Both sites publish the licence text at `/licences/noto-sans-arabic.txt` |
 
 ### Development tooling
 

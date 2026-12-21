@@ -2,14 +2,15 @@
 
 Living status file. Claude Code updates it at the end of every session. Read it first.
 
-Last updated: 2026-12-21 (after S04)
+Last updated: 2026-12-21 (after S05)
 
 ## Current position
 
-- **Phase:** 0, Foundations
-- **Last session:** S04, fixtures, golden files, corpus runner, notices (done)
-- **Next session:** S05, scope to be set by the planning chat
-- **Gate for this phase:** competitor test shows real gaps, and the bilingual skeleton is live
+- **Phase:** 1, Browser tools and launch. Approved by the owner while the gate of Phase 0 is still open
+- **Last session:** S05, shell policy, ad slots, shared tool interface, merge tool (done)
+- **Next session:** S06, scope to be set by the planning chat
+- **Open gate of Phase 0:** the competitor test, and a deployed skeleton
+- **Gate for this phase:** every tool meets the definition of done, see `ROADMAP.md`
 
 ## Done
 
@@ -20,6 +21,15 @@ Last updated: 2026-12-21 (after S04)
 - S02: English and Arabic site shell, translations with checks, tool registry, generated pages, sitemap, direction lint, JavaScript budget, accessibility and layout tests
 - S03: tool frame on its own origin, message protocol, isolation and zero-network tests on three engines, MuPDF in a worker, a bare merge tool in both languages, benchmarks, capability matrix, threat model
 - S04: generators for every kind of test PDF, golden suite with identical results in Node and three browser engines, `corpus:scan`, `corpus:validate` and `corpus:run`, published third-party notices
+- S05: shell content policy, ad slots behind a flag that is off, tools without ads on the tool origin, design tokens with light and dark, shared tool components, merge tool with bookmarks, links, annotations, form fields and page labels kept
+
+## Tools against the definition of done
+
+The criteria are those of `SPECS.md` 11.2.
+
+| Tool | Met | Pending |
+| --- | --- | --- |
+| `merge` | 1, 2, 3, 5, 6, 7, 8, 9, in a frame and alone | **4, corpus pass rate: not run, because the test library is empty.** The tool counts as done only after that |
 
 ## In progress
 
@@ -29,16 +39,16 @@ Nothing.
 
 | Session | Scope |
 | --- | --- |
-| S05 | To be set. Depends on the owner tasks below: the first corpus run needs files |
+| S06 | To be set. The interface is ready for the other page operations: split, extract, delete, reorder, rotate |
 
 ### Carried to later sessions
 
-- Real merge tool: links, annotations, form fields and bookmarks are lost by a plain page copy. The correct behaviour is described in `packages/golden/test/known-gaps.test.ts`.
 - Protect tool: quote passwords in the engine's option string. Also in `known-gaps.test.ts`.
 - Ship an Arabic font as TTF or OTF for watermark, page numbers, forms and typed signatures.
 - Arabic extraction needs its own reordering from glyph positions (SPECS 6.4).
 - Test on real phones. The mobile limit of 60 MB per job is provisional until then (D-025).
-- No tool enforces the limits of SPECS 5.3 yet. The test merge tool accepts any size.
+- Merge does not keep tags for screen readers, attachments and the settings of layers. See `docs/tools/merge.md`.
+- Results stay in memory. SPECS 5.3 asks for the Origin Private File System for large files; merging 200 MB works without it.
 
 ## Owner tasks
 
@@ -71,8 +81,7 @@ See `DECISIONS.md`, section Pending.
 - Playwright's Windows build of WebKit never moves focus to links with Tab, so the Tab-order test is skipped there. It runs on Linux in CI.
 - Security software on the owner computer adds a script to unencrypted pages in Firefox. The zero-network test ignores that host outside CI only.
 - The Windows build of WebKit cannot create OPFS files in tests, so that check finds nothing there to protect.
-- The merge tool of S03 is a bare test tool on the placeholder page. It is not the Phase 1 merge tool.
-- Merging loses links, annotations, form fields and bookmarks. Expected failures in the golden suite.
+- Chromium's emulation of a phone's screen density lays out frames of other origins too narrow. The mobile test profile uses density 1. Checked with a real density: not a fault of the site.
 - A password with a comma is misread by the engine unless it is quoted. Expected failure in the golden suite.
 - Arabic text is not extracted in logical order: digits are reversed, and mixed lines are out of order.
 - Nothing was tested on a real phone.
@@ -84,7 +93,7 @@ Filled in once the test library has files.
 
 | Metric | Value |
 | --- | --- |
-| Tools done | 0 |
+| Tools done | 0, `merge` waits for its corpus run |
 | Corpus pass rate | n/a |
 | E2E pass rate | n/a |
 | Arabic extraction CER | n/a |
@@ -98,3 +107,4 @@ Filled in once the test library has files.
 | S02 | 2026-12-21 | s02-shell | Done: bilingual shell, tool registry and generated pages in place, with checks in CI |
 | S03 | 2026-12-21 | s03-spikes | Done: tool frame and isolation proven, MuPDF chosen as the only browser engine needed, threat model written |
 | S04 | 2026-12-21 | s04-harness | Done: fixtures, golden suite, corpus commands and third-party notices in place |
+| S05 | 2026-12-21 | s05-ui-merge | Done: shell policy, ad slots, tools without ads, shared tool interface and merge tool in place. Corpus criterion of merge pending |
