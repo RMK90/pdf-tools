@@ -56,6 +56,7 @@ See `DECISIONS.md`, section Pending.
 ## Known issues
 
 - `pdfjs-dist` bundles GPL-2.0-only fonts that must not be shipped; see `docs/THIRD_PARTY.md`.
+- When the pnpm pin changes, run the install with pnpm 12 itself. Under a global pnpm 10, `pnpm install` does not record the new pin in `pnpm-lock.yaml`, and CI then fails. Upgrading the global pnpm to 12 avoids this.
 
 ## Metrics
 
