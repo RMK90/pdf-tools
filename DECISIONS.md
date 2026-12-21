@@ -31,6 +31,15 @@ Decision log. Append only. Decided items change only with owner approval, record
 | D-023 | 2026-12-21 | The bidirectional text code in MuPDF is recorded under Unicode-3.0 | Checked in MuPDF 1.28.6: `bidi-std.c` and `bidi-imp.h` say "Distributed under the Terms of Use in http://www.unicode.org/copyright.html" |
 | D-024 | 2026-12-21 | MuPDF WASM is the only browser PDF engine. qpdf, pdf-lib and pdf.js are not used in the browser | Owner approved after the S03 spike. One engine covers every Phase 1 tool |
 | D-025 | 2026-12-21 | Limits count per job, not per file: desktop 200 MB and 4,000 pages, mobile 60 MB (provisional), refusal above 500 MB | Owner approved. Memory grows with the total input |
+| D-026 | 2026-12-21 | Architecture A: the tool runs in a frame inside shell pages that will carry ads. Resolves P-005. The conditions below are part of the decision | Owner decision, against the recommendation of S03. One page for tool and text, and ads visible while the tool is used |
+
+### Conditions of D-026
+
+1. Third-party scripts on shell pages are limited to an explicit allow-list enforced by a shell CSP. The list is empty until an ad provider is chosen by a recorded decision.
+2. Only ad setups that render every creative in a cross-origin frame (SafeFrame or equivalent) are eligible. No network or wrapper that injects creatives into the page DOM.
+3. Ad slots are fixed, reserved, labelled containers. Never inside or overlapping the tool frame, never within a configured minimum distance of it, no sticky, floating, overlay or interstitial formats.
+4. Public wording must be "ads cannot read your file", never "no third-party code on the page". The residual risks in `docs/THREAT_MODEL.md` stay documented as accepted.
+5. Standalone mode: the tool origin serves each tool as a page of its own without ads, and every shell tool page links to it.
 
 ## Pending
 
@@ -42,4 +51,3 @@ Defaults apply until the owner decides.
 | P-002 | Monthly GPU budget while traffic is small | USD 50 | Phase 3 |
 | P-003 | Public name and domain | Open | Before Phase 1 launch |
 | P-004 | Hosting providers for static site, servers and GPU | Decide at first deployment | S02 for static, Phase 2 for servers |
-| P-005 | Where the tool runs: A, in a frame inside a shell page that carries ads, or B, as its own page on the tool origin without third-party code, with ads only on shell pages. Recommended: B on a subdomain, see `docs/THREAT_MODEL.md` | A as built, with no third-party scripts on tool pages | Before the Phase 1 tool interface, and at the latest before the first ad script |

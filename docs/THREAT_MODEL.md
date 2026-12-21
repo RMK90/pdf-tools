@@ -43,40 +43,48 @@ Each row was attacked in Chromium, Firefox and WebKit.
 | Another website embeds the tool | Refused by `frame-ancestors` |
 | A third-party script added inside the frame | Refused by the policy, never requested |
 
-## What it does not stop
+## Architecture
+
+The tool runs in a frame inside shell pages that will carry ads (architecture A, D-026). The owner
+chose it knowing the risks below. Its conditions:
+
+| Condition | Kept by |
+| --- | --- |
+| 1. Third-party scripts only from an allow-list, empty until a recorded decision names a provider | `thirdParty` in `packages/config`, the CSP in `apps/web/src/lib/headers.ts`, `e2e/shell-policy.spec.ts` |
+| 2. Every creative in a cross-origin frame. Nothing that writes creatives into the page | Review of the provider before it enters the allow-list |
+| 3. Fixed, reserved, labelled slots. Never in, over or near the tool frame. Nothing sticky, floating, overlaid or interstitial | `AdSlot`, `ads` in `packages/config`, `e2e/ads.spec.ts` |
+| 4. We say "ads cannot read your file", never "no third-party code on the page" | Review of texts |
+| 5. The tool without ads, as a page of its own on the tool origin, linked from every tool page | `apps/tool-frame`, `e2e/merge.spec.ts` |
+
+## Accepted risks
+
+Accepted by the owner with D-026. They exist once a third-party script runs on a shell page. Today none does.
+
+| Risk | Detail | What limits it |
+| --- | --- | --- |
+| **The shell swaps the frame for a copy** | A shell script can remove our frame, show a look-alike and read the file the user picks there. Shown to work in all three browsers. The user cannot tell, because the address bar shows our name either way | Conditions 1 and 2: a creative in a cross-origin frame cannot do this, only the provider's own script can. Condition 5: the page without ads has no such script |
+| The shell draws over the frame | A layer on top can show fake buttons or a fake file field | The same |
+| Clickjacking of the real frame | A shell script can move the frame under the pointer. Harmless today: no click in the tool sends anything | Keep it that way: no action in the frame may release data |
+| The shell sends the user to a fake page | A script can change where "Open without ads" leads. The address bar then shows the wrong place | Condition 1 |
+| Timing and coarse height | The shell learns when work starts and ends, and the frame's height in steps of 160 px. That hints at how many files are listed | Height steps are enforced by the schema |
+
+## Other limits
 
 | Risk | Detail | Mitigation |
 | --- | --- | --- |
-| **The shell swaps the frame for a copy** | A shell script can remove our frame, show a look-alike and read the file the user picks there. Shown to work in all three browsers. The user cannot tell, because the address bar shows our name either way | None inside architecture A. This is the main argument for B |
-| The shell draws over the frame | A layer on top can show fake buttons or a fake file field | None inside A |
-| Clickjacking of the real frame | A shell script can move the frame under the pointer. Harmless today: no click in the tool sends anything | Keep it that way: no action in the frame may release data |
-| Timing and coarse height | The shell learns when work starts and ends, and the frame's height in steps of 160 px. That hints at size | Accepted. Height steps are enforced by the schema |
 | Cookies | Cookies ignore ports and can span subdomains, so a shell script could set one that the tool origin receives | The tool sets and reads none. A separate domain removes this |
 | Weak spots in the policy | A content policy does not cover WebRTC | Only our own code runs there. Dependencies are pinned and few |
 | A malicious document | Could exploit a bug in the engine, but only inside a WebAssembly sandbox in a worker without network access beyond our own origins | Keep MuPDF current |
-| Browser extensions and security software | They can read or change any page. Seen in this session: an antivirus product on the owner's computer adds its own script to unencrypted pages in Firefox, inside the tool frame too, despite the policy | Outside our control. Say so in the privacy page. HTTPS prevents it unless the software also intercepts HTTPS |
+| Browser extensions and security software | They can read or change any page. Seen in S03: an antivirus product on the owner's computer adds its own script to unencrypted pages in Firefox, inside the tool frame too, despite the policy | Outside our control. Say so in the privacy page. HTTPS prevents it unless the software also intercepts HTTPS |
 | Compromise of our build or host | Whoever controls the tool origin controls everything | Pinned dependencies, reviewed changes, public source with the exact revision linked |
 
-## Two architectures (P-005, owner decision)
+## The page without ads
 
-**A. Tool frame inside a shell page that carries ads.** What S03 built.
+The tool origin serves every tool as a page of its own. No shell script is on it, and
+`Cross-Origin-Opener-Policy: same-origin` cuts it off from a shell page that opened it (in Chromium
+and Firefox; the WebKit build tested in S03 did not cut it off, but the address bar shows a change).
 
-**B. Tool as its own page on the tool origin, with no third-party scripts. Ads only on shell pages.**
-The shell page explains the tool and links to it. The tool page sends `frame-ancestors 'none'` and
-`Cross-Origin-Opener-Policy: same-origin`.
-
-| | A: frame in an ad page | B: own page without ads |
-| --- | --- | --- |
-| Honest but curious ad script reads the document | Blocked (tested) | Blocked: it is not on the page |
-| Malicious ad script tricks the user into giving it the file | **Possible** (shown in all three browsers) | Not on the tool page. It can still imitate the tool on the shell page or steer to another site, but the address bar then shows the wrong place |
-| A shell page that opened the tool navigates it elsewhere | Possible | Cut off by the opener policy in Chromium and Firefox. The tested WebKit build did not cut it off, but the address bar shows the change |
-| The claim we can make | "Ads cannot read your file", with an exception that is hard to explain | "There is no third-party code on the page that handles your file", which anyone can check |
-| Ad income | Ads visible while the tool is used, which is when users stay longest | Ads only before and after. Expect less income per visit; the size is unknown until measured |
-| Search engines | Tool and text on one page | Text stays on the shell page. The tool page is not indexed |
-| Steps for the user | None extra | One extra click |
-| Code | Messages, height, sandbox | Simpler: language and tool id move to the URL, and the message protocol goes away |
-
-### Same site or a separate domain for the tool origin
+## Same site or a separate domain for the tool origin
 
 | | Subdomain (`tools.example.com`) | Separate domain (`example-tools.com`) |
 | --- | --- | --- |
@@ -84,15 +92,8 @@ The shell page explains the tool and links to it. The tool page sends `frame-anc
 | Process separation in Chromium | Yes. The frame had its own process, helped by `Origin-Agent-Cluster` | Yes, by default |
 | Shared cookies | A shell script can set a cookie for the whole domain | Impossible |
 | Storage | Not partitioned from other pages of the site | Partitioned when embedded |
-| Address bar in B | The name the user knows | An unknown name at the moment of trust, which looks like phishing |
+| Address bar of the page without ads | The name the user knows | An unknown name at the moment of trust, which looks like phishing |
 | Cost and upkeep | One domain | Two domains, two reputations |
 
-### Recommendation
-
-**B, on a subdomain.** The promise is about hostile code, and A fails against a hostile ad in a way
-that no header fixes. A subdomain is enough, because the tool uses no cookies, and in B the visible
-name matters more than the remaining cookie risk.
-
-A stays safe for as long as shell tool pages carry no third-party script, which is the case today.
-The decision is needed before the first ad script and is cheapest before the Phase 1 interface is
-built. Cost of B: less ad income per visit, one more click, and changes to SPECS sections 3.3 and 7.1.
+**Recommendation: a subdomain.** The tool uses no cookies, and on the page without ads a name that the
+user knows matters more than the remaining cookie risk. To be decided with the public name (P-003).
