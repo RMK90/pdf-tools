@@ -1,0 +1,50 @@
+---
+import { createTranslator } from '@pdf-tools/i18n';
+import type { Page } from '@pdf-tools/tools';
+import Base from '../layouts/Base.astro';
+import { contentOf } from '../lib/site.ts';
+
+interface Props {
+  page: Page;
+}
+
+const { page } = Astro.props;
+const text = contentOf(page);
+const t = createTranslator(page.locale);
+---
+
+<Base page={page} text={text}>
+  <h1 class="text-3xl font-bold">{text.h1}</h1>
+  <p class="mt-3 text-lg">{text.intro}</p>
+
+  {/* The tool frame is mounted here in a later phase. Nothing on this page handles files. */}
+  <section
+    id="tool-frame"
+    aria-label={t('tool.workspace', { tool: text.h1 })}
+    data-tool={page.tool?.id}
+    data-variant={page.variant?.id}
+    class="mt-8 min-h-48 rounded-lg border border-slate-300 bg-slate-50"
+  ></section>
+
+  {text.howTo.length > 0 && (
+    <section class="mt-10">
+      <h2 class="text-2xl font-semibold">{t('tool.howTo', { count: text.howTo.length })}</h2>
+      <ol class="mt-3 list-decimal space-y-2 ps-6">
+        {text.howTo.map((step) => (
+          <li>{step}</li>
+        ))}
+      </ol>
+    </section>
+  )}
+  {text.faq.length > 0 && (
+    <section class="mt-10">
+      <h2 class="text-2xl font-semibold">{t('tool.faq')}</h2>
+      {text.faq.map(({ question, answer }) => (
+        <>
+          <h3 class="mt-4 font-semibold">{question}</h3>
+          <p class="mt-1">{answer}</p>
+        </>
+      ))}
+    </section>
+  )}
+</Base>

@@ -13,6 +13,7 @@ describe('defaults', () => {
         api: 'http://localhost:8080',
       },
       features: { ads: false },
+      source: { repository: 'https://github.com/RMK90/pdf-tools' },
     });
   });
 });
@@ -49,6 +50,14 @@ describe('overrides', () => {
     expect(loadSiteConfig({ FEATURE_ADS: value }).features).toEqual({ ads: expected });
   });
 
+  test('reads the source repository and revision', () => {
+    const revision = '0123456789abcdef0123456789abcdef01234567';
+    expect(
+      loadSiteConfig({ SOURCE_REPOSITORY: 'https://example.org/repo', SOURCE_REVISION: revision })
+        .source,
+    ).toEqual({ repository: 'https://example.org/repo', revision });
+  });
+
   test('ignores unrelated variables', () => {
     expect(loadSiteConfig({ PATH: '/bin' })).toEqual(loadSiteConfig({}));
   });
@@ -69,6 +78,8 @@ describe('invalid input is rejected', () => {
       { SHELL_ORIGIN: 'https://example.org', TOOL_ORIGIN: 'https://example.org' },
       /origins\.tool/,
     ],
+    ['repository that is not https', { SOURCE_REPOSITORY: 'http://a.b/c' }, /source\.repository/],
+    ['shortened revision', { SOURCE_REVISION: '0123abc' }, /source\.revision/],
     ['flag that is not true or false', { FEATURE_ADS: 'yes' }, /features\.ads/],
   ])('%s', (_name, env, message) => {
     expect(() => loadSiteConfig(env)).toThrow(message);

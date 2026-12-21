@@ -26,6 +26,7 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - run: pnpm lint
+      - run: pnpm i18n:check
 
   typecheck:
     runs-on: ubuntu-latest
@@ -56,10 +57,15 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - run: pnpm build
+      - run: pnpm budget:check
 
   licences:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      # Installs the optional packages of every platform we develop or run on, so all are checked.
+      PNPM_CONFIG_SUPPORTED_ARCHITECTURES: >-
+        {"os":["win32","darwin","linux"],"cpu":["x64","arm64"],"libc":["glibc","musl"]}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

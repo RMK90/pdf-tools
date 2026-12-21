@@ -8,7 +8,7 @@ A dependency may be added only if its licence is compatible with AGPL-3.0-or-lat
 
 | Status | Licences |
 | --- | --- |
-| Allowed | MIT, 0BSD, BlueOak-1.0.0, BSD-2-Clause, BSD-3-Clause, ISC, Apache-2.0, MPL-2.0, LGPL-2.1-or-later, LGPL-3.0, GPL-3.0, GPL-2.0-or-later, AGPL-3.0, SIL OFL-1.1 (fonts), CC0, CC-BY-4.0 (data and docs) |
+| Allowed | MIT, 0BSD, BlueOak-1.0.0, BSD-2-Clause, BSD-3-Clause, ISC, Zlib, IJG, Apache-2.0, MPL-2.0, LGPL-2.1-or-later, LGPL-3.0, GPL-3.0, GPL-2.0-or-later, AGPL-3.0, SIL OFL-1.1 (fonts), CC0, CC-BY-4.0 (data and docs) |
 | Not allowed | Proprietary, SSPL, BUSL, Elastic Licence, any non-commercial or no-derivatives licence, GPL-2.0-only, model licences with revenue caps or use restrictions |
 | Ask first | Anything not listed, dual-licensed packages where the open option is unclear, model weights with a custom licence |
 
@@ -18,6 +18,7 @@ A dependency may be added only if its licence is compatible with AGPL-3.0-or-lat
 2. Check transitive dependencies with `pnpm licences:check` (and the Python equivalent). The allow-list it uses is `scripts/licences/policy.json`; keep it in step with the table above. The check reads declared licences only, so also look for bundled fonts, WASM libraries and data files inside the package.
 3. Add a row to the register with the date verified.
 4. Keep required notices: the build generates `THIRD_PARTY_NOTICES` from the register and lockfiles.
+5. IJG licence (libjpeg-turbo): anything we ship that contains it must carry this line in its notices: "This software is based in part on the work of the Independent JPEG Group."
 
 ## Register
 
@@ -26,11 +27,11 @@ Status values: `proposed` (named in the plan, not yet verified), `verified` (lic
 | Name | Used for | Package and version | Licence (expected) | Status | Verified at | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
 | Astro | Static site | `astro` 7.5.2 | MIT | verified | 2026-12-21 | Installed |
-| Tailwind CSS | Styling | `tailwindcss` 4.3.5 | MIT | verified | 2026-12-21 | Not installed; S02 |
+| Tailwind CSS | Styling | `tailwindcss` 4.3.5, `@tailwindcss/vite` 4.3.5 | MIT | verified | 2026-12-21 | Installed |
 | MuPDF WASM (`mupdf`) | Browser PDF engine | `mupdf` 1.28.6 | AGPL-3.0-or-later | verified | 2026-12-21 | Not installed; S03. Source headers confirm "or any later version" |
-| qpdf (WASM build) | Encrypt, decrypt, repair | `@neslinesli93/qpdf-wasm` 0.3.1 | ISC (wrapper), Apache-2.0 (qpdf), Zlib (zlib), IJG AND BSD-3-Clause AND Zlib (libjpeg-turbo) | verified | 2026-12-21 | Not installed. **Zlib and IJG are not in the policy table: owner approval needed before S03 installs it** |
+| qpdf (WASM build) | Encrypt, decrypt, repair | `@neslinesli93/qpdf-wasm` 0.3.1 | ISC (wrapper), Apache-2.0 (qpdf), Zlib (zlib), IJG AND BSD-3-Clause AND Zlib (libjpeg-turbo) | verified | 2026-12-21 | Not installed. Zlib and IJG allowed by D-016; shipping it needs the IJG line above. S03 first checks whether MuPDF covers this role |
 | pdf.js | Rendering fallback | `pdfjs-dist` 6.5.438 | Apache-2.0 (code) | verified | 2026-12-21 | Not installed. **Condition: never ship `standard_fonts/LiberationSans-*.ttf`.** They are GPL-2.0-only with a font exception, which hard rule 6 does not allow. The npm metadata does not show this. `standardFontDataUrl` is optional |
-| pdf-lib | Page assembly | `pdf-lib` 1.17.1 | MIT | verified | 2026-12-21 | Not installed. Stale: last release 2021-11-06. Use the fork `@cantoo/pdf-lib` 2.11.1 (MIT, verified) if this engine is needed |
+| pdf-lib (fork) | Page assembly | `@cantoo/pdf-lib` 2.11.1 | MIT | verified | 2026-12-21 | Not installed. Approved candidate (D-017), only if S03 shows that MuPDF cannot cover the need. Replaces `pdf-lib` 1.17.1, last released 2021-11-06 |
 | Tesseract.js | Latin OCR in browser | `tesseract.js` 7.0.0 | Apache-2.0 | verified | 2026-12-21 | Not installed. By default it downloads its worker, core and language data from cdn.jsdelivr.net: self-host all three (hard rule 9) |
 | Zod | Options validation | `zod` 4.6.7 | MIT | verified | 2026-12-21 | Installed |
 | Vitest | Unit tests | `vitest` 5.1.2 | MIT | verified | 2026-12-21 | Installed |
@@ -46,10 +47,11 @@ Status values: `proposed` (named in the plan, not yet verified), `verified` (lic
 | vLLM | Model serving | | Apache-2.0 | proposed | | Phase 3 |
 | OCR model weights | Arabic OCR | | To be determined | proposed | | Phase 3; chosen by benchmark and licence review |
 | Noto Arabic fonts | Writing Arabic into PDFs | | OFL-1.1 | proposed | | |
+| Noto Sans Arabic | Arabic text of the site | `@fontsource-variable/noto-sans-arabic` 5.3.1 | OFL-1.1 | verified | 2026-12-21 | Installed. Only the Arabic subset is shipped (166 KB). The licence text is published at `/licences/noto-sans-arabic.txt` |
 
 ### Development tooling
 
-Installed in S01. Licences read in the upstream repositories on 2026-12-21.
+Licences read in the upstream repositories on 2026-12-21.
 
 | Name | Used for | Package and version | Licence | Status | Verified at | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -63,6 +65,10 @@ Installed in S01. Licences read in the upstream repositories on 2026-12-21.
 | eslint-config-prettier | Turns off lint rules that clash with Prettier | `eslint-config-prettier` 10.2.0 | MIT | verified | 2026-12-21 | |
 | Prettier | Formatting | `prettier` 3.10.3 | MIT | verified | 2026-12-21 | |
 | Prettier for Astro | Formats `.astro` files | `prettier-plugin-astro` 1.1.2 | MIT | verified | 2026-12-21 | |
+| eslint-plugin-astro | Lints `.astro` files | `eslint-plugin-astro` 3.2.3 | MIT | verified | 2026-12-21 | |
+| axe-core for Playwright | Accessibility checks in browser tests | `@axe-core/playwright` 4.14.1 | MPL-2.0 | verified | 2026-12-21 | Tests only, not shipped |
+| PostCSS | Parses CSS for the direction lint | `postcss` 8.5.35 | MIT | verified | 2026-12-21 | |
+| yaml | Reads the lockfile for the licence check | `yaml` 2.9.1 | ISC | verified | 2026-12-21 | |
 | simple-git-hooks | Installs the Git identity hook | `simple-git-hooks` 2.14.0 | MIT | verified | 2026-12-21 | |
 | GitHub Actions | CI steps | `actions/checkout` 7.0.1, `actions/setup-node` 7.2.0, `actions/cache` 6.1.0, `actions/upload-artifact` 7.0.2, `pnpm/action-setup` 6.1.1 | MIT | verified | 2026-12-21 | Pinned by commit SHA |
 

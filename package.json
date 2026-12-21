@@ -18,12 +18,14 @@
   "scripts": {
     "dev": "pnpm --filter @pdf-tools/web dev",
     "build": "pnpm --filter @pdf-tools/web build",
-    "lint": "eslint . && prettier --check .",
+    "lint": "eslint . && prettier --check . && node scripts/lint/check-direction.ts",
     "format": "prettier --write .",
-    "typecheck": "tsc -p tsconfig.json && pnpm -r run typecheck",
+    "typecheck": "tsc -p tsconfig.json && tsc -p e2e && pnpm -r run typecheck",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "licences:check": "node scripts/licences/check.ts",
+    "i18n:check": "node scripts/i18n/check.ts",
+    "budget:check": "node scripts/budget/check.ts",
     "prepare": "simple-git-hooks"
   },
   "simple-git-hooks": {
@@ -31,18 +33,24 @@
     "pre-merge-commit": "node scripts/git/check-identity.ts"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
     "@pdf-tools/config": "workspace:*",
+    "@pdf-tools/i18n": "workspace:*",
+    "@pdf-tools/tools": "workspace:*",
     "@playwright/test": "1.66.1",
     "@types/node": "26.6.12",
     "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",
+    "eslint-plugin-astro": "3.2.3",
+    "postcss": "8.5.35",
     "prettier": "3.10.3",
     "prettier-plugin-astro": "1.1.2",
     "simple-git-hooks": "2.14.0",
     "typescript": "6.0.3",
     "typescript-eslint": "8.76.0",
     "vitest": "5.1.2",
+    "yaml": "2.9.1",
     "zod": "4.6.7"
   }
 }

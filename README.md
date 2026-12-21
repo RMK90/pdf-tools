@@ -36,7 +36,9 @@ Checks, as run in CI:
 pnpm lint
 pnpm typecheck
 pnpm test
+pnpm i18n:check
 pnpm build
+pnpm budget:check
 pnpm test:e2e
 pnpm licences:check
 ```

@@ -27,6 +27,14 @@ const siteConfigSchema = z
       tool: origin.default('http://localhost:4322'),
       api: origin.default('http://localhost:8080'),
     }),
+    /** Every page links to the exact source it was built from (AGPL section 13). */
+    source: z.object({
+      repository: z.url({ protocol: /^https$/ }).default('https://github.com/RMK90/pdf-tools'),
+      revision: z
+        .string()
+        .regex(/^[0-9a-f]{40}$/, 'must be a full commit SHA')
+        .optional(),
+    }),
     features: z.object({
       ads: z.stringbool({ truthy: ['true'], falsy: ['false'] }).default(false),
     }),
@@ -50,6 +58,7 @@ export function loadSiteConfig(env: Env = {}): SiteConfig {
     locales: env.SITE_LOCALES?.split(',').map((item) => item.trim()),
     defaultLocale: env.SITE_DEFAULT_LOCALE,
     origins: { shell: env.SHELL_ORIGIN, tool: env.TOOL_ORIGIN, api: env.API_ORIGIN },
+    source: { repository: env.SOURCE_REPOSITORY, revision: env.SOURCE_REVISION },
     features: { ads: env.FEATURE_ADS },
   });
   if (!result.success) {

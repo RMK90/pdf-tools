@@ -1,0 +1,72 @@
+import type { ToolContent } from '@pdf-tools/i18n';
+import type { Slugs, ToolDefinition } from './types.ts';
+
+const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+/**
+ * Lower-case or caseless letters, marks and digits, in words joined by single hyphens.
+ * Leaves out spaces, reserved URL characters, tatweel and invisible direction marks.
+ */
+const SLUG = /^[\p{Ll}\p{Lo}\p{Mn}\p{Nd}]+(-[\p{Ll}\p{Lo}\p{Mn}\p{Nd}]+)*$/u;
+
+/** Returns a line for each problem in the registry. */
+export function findRegistryProblems(
+  tools: readonly ToolDefinition[],
+  content: Readonly<Record<string, ToolContent>>,
+): string[] {
+  const problems = [...checkEntries('tool', '', tools)];
+
+  for (const tool of tools) {
+    const variants = tool.variants ?? [];
+    const text = content[tool.id];
+    problems.push(...checkEntries('variant', `${tool.id}/`, variants));
+
+    if (text === undefined) problems.push(`${tool.id}: page content is missing`);
+    for (const { id, options } of variants) {
+      if (text !== undefined && !Object.hasOwn(text.variants, id)) {
+        problems.push(`${tool.id}/${id}: page content is missing`);
+      }
+      const parsed = tool.options.safeParse(options);
+      if (!parsed.success) {
+        problems.push(`${tool.id}/${id}: options are invalid: ${parsed.error.message}`);
+      }
+    }
+    for (const id of Object.keys(text?.variants ?? {})) {
+      if (!variants.some((variant) => variant.id === id)) {
+        problems.push(`${tool.id}/${id}: content has no variant`);
+      }
+    }
+  }
+
+  for (const id of Object.keys(content)) {
+    if (!tools.some((tool) => tool.id === id)) problems.push(`${id}: content has no tool`);
+  }
+  return problems;
+}
+
+/** Checks ids and slugs of entries that share one URL level. */
+function checkEntries(
+  kind: string,
+  prefix: string,
+  entries: readonly { readonly id: string; readonly slugs: Slugs }[],
+): string[] {
+  const problems: string[] = [];
+  const seen = new Set<string>();
+
+  for (const { id, slugs } of entries) {
+    if (!ID.test(id)) problems.push(`${kind} id "${id}" must be lower-case words with hyphens`);
+    if (seen.has(id)) problems.push(`${kind} id "${id}" is repeated`);
+    seen.add(id);
+
+    for (const [locale, slug] of Object.entries(slugs)) {
+      const name = `${prefix}${id} (${locale}): slug "${slug}"`;
+      if (!SLUG.test(slug) || slug !== slug.normalize('NFC')) {
+        problems.push(`${name} must be NFC letters and digits joined by single hyphens`);
+      }
+      const key = `${locale}/${slug}`;
+      if (seen.has(key)) problems.push(`${name} is repeated`);
+      seen.add(key);
+    }
+  }
+  return problems;
+}

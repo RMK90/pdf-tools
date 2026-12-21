@@ -1,0 +1,91 @@
+import { execFileSync } from 'node:child_process';
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import { createTranslator } from '@pdf-tools/i18n';
+import { config, samplePages } from './site.ts';
+
+test('the root redirects to the default locale', async ({ page }) => {
+  await page.goto('/');
+  await expect(page).toHaveURL(new RegExp(`/${config.defaultLocale}/$`));
+});
+
+for (const { path, locale } of samplePages) {
+  test.describe(path, () => {
+    test.beforeEach(async ({ page }) => {
+      await page.goto(path);
+    });
+
+    test('has no serious accessibility problems', async ({ page }) => {
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      const serious = violations.filter(
+        ({ impact }) => impact === 'serious' || impact === 'critical',
+      );
+      expect(serious.map(({ id, nodes }) => [id, nodes.map((node) => node.html)])).toEqual([]);
+    });
+
+    test('puts the skip link first, then the site name and language switcher', async ({
+      page,
+      browserName,
+    }) => {
+      test.skip(
+        browserName === 'webkit' && process.platform === 'win32',
+        'The Windows build of WebKit never moves focus to a link with Tab, on any page.',
+      );
+      const skip = page.getByRole('link', { name: createTranslator(locale)('nav.skip') });
+      await page.keyboard.press('Tab');
+      await expect(skip).toBeFocused();
+      await expect(skip).toBeInViewport();
+      await page.keyboard.press('Tab');
+      await expect(page.getByTestId('site-name')).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(page.locator('header nav a').first()).toBeFocused();
+    });
+
+    test('moves focus to the content with the skip link', async ({ page }) => {
+      await page.locator('a[href="#main"]').focus();
+      await page.keyboard.press('Enter');
+      await expect(page.locator('main')).toBeFocused();
+    });
+
+    test('fits a phone screen without sideways scrolling', async ({ page }) => {
+      await page.setViewportSize({ width: 360, height: 740 });
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBe(0);
+    });
+
+    test('links to the exact source revision', async ({ page }) => {
+      const revision =
+        config.source.revision ??
+        execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+      await expect(page.locator('footer a')).toHaveAttribute(
+        'href',
+        `${config.source.repository}/tree/${revision}`,
+      );
+    });
+  });
+}
+
+test('the header mirrors between English and Arabic', async ({ page }) => {
+  const nameIsLeftOfSwitcher = async (path: string) => {
+    await page.goto(path);
+    const name = await page.getByTestId('site-name').boundingBox();
+    const switcher = await page.locator('header nav').boundingBox();
+    return (name?.x ?? 0) < (switcher?.x ?? 0);
+  };
+  expect(await nameIsLeftOfSwitcher('/en/')).toBe(true);
+  expect(await nameIsLeftOfSwitcher('/ar/')).toBe(false);
+});
+
+test('only Arabic pages load the Arabic font', async ({ page }) => {
+  const loaded = async (path: string) => {
+    await page.goto(path);
+    return page.evaluate(async () => {
+      await document.fonts.ready;
+      return [...document.fonts].filter((font) => font.status === 'loaded').length;
+    });
+  };
+  expect(await loaded('/en/')).toBe(0);
+  expect(await loaded('/ar/')).toBe(1);
+});

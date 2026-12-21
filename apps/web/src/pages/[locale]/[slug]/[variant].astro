@@ -1,0 +1,24 @@
+---
+import type { Page } from '@pdf-tools/tools';
+import ToolPage from '../../../components/ToolPage.astro';
+import { pages } from '../../../lib/site.ts';
+
+export function getStaticPaths() {
+  return pages.flatMap(({ locale, tool, variant, ...page }) =>
+    tool && variant
+      ? [
+          {
+            params: { locale, slug: tool.slugs[locale], variant: variant.slugs[locale] },
+            props: { page: { locale, tool, variant, ...page } },
+          },
+        ]
+      : [],
+  );
+}
+
+interface Props {
+  page: Page;
+}
+---
+
+<ToolPage page={Astro.props.page} />

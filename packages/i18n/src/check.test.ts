@@ -1,0 +1,96 @@
+import { describe, expect, test } from 'vitest';
+import { checkCatalogues, checkContent } from './check.ts';
+
+const arabicForms = {
+  zero: 'أ',
+  one: 'ب',
+  two: 'ت',
+  few: '{count} ث',
+  many: '{count} ج',
+  other: '{count} ح',
+};
+const pages = { one: '{count} page', other: '{count} pages' };
+
+describe('checkCatalogues', () => {
+  test('accepts matching catalogues', () => {
+    const en = { hi: 'Hi {name}', n: pages };
+    const ar = { hi: 'مرحبا {name}', n: arabicForms };
+    expect(checkCatalogues({ en, ar }, 'en')).toEqual([]);
+  });
+
+  test.each([
+    ['missing key', { a: 'A', b: 'B' }, { a: 'أ' }, /ar: missing key "b"/],
+    ['extra key', { a: 'A' }, { a: 'أ', b: 'ب' }, /ar: extra key "b"/],
+    ['placeholder missing', { a: '{x}' }, { a: 'أ' }, /ar: "a".*placeholder/],
+    ['placeholder renamed', { a: '{x}' }, { a: '{y}' }, /ar: "a".*placeholder/],
+    ['blank text', { a: 'A' }, { a: ' ' }, /ar: "a" is blank/],
+    [
+      'plural category missing',
+      { n: pages },
+      { n: { ...arabicForms, few: undefined } },
+      /ar: "n".*few/,
+    ],
+    [
+      'plural category not used by the locale',
+      { n: { ...pages, few: '{count}' } },
+      { n: arabicForms },
+      /en: "n".*few/,
+    ],
+    ['plural against plain text', { n: pages }, { n: '{count}' }, /ar: "n".*plural/],
+    [
+      'placeholder missing from one plural form',
+      { n: { one: '{count} {x}', other: '{count} {x}' } },
+      { n: { zero: '{x}', one: '{x}', two: '{x}', few: '{x}', many: 'ج', other: '{count} {x}' } },
+      /ar: "n".*many.*x/,
+    ],
+  ])('reports: %s', (_name, en, ar, expected) => {
+    const problems = checkCatalogues({ en, ar } as never, 'en');
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toMatch(expected);
+  });
+});
+
+describe('checkContent', () => {
+  const page = {
+    title: 'T',
+    description: 'D',
+    h1: 'H',
+    intro: 'I',
+    howTo: ['One'],
+    faq: [{ question: 'Q', answer: 'A' }],
+  };
+  const both = { en: page, ar: page };
+  const locales = ['en', 'ar'];
+
+  test('accepts complete content, with steps and questions empty on variants', () => {
+    const short = { ...page, howTo: [], faq: [] };
+    const content = { t: { page: both, variants: { v: { en: short, ar: short } } } };
+    expect(checkContent(content, locales)).toEqual([]);
+  });
+
+  test('reports a missing locale', () => {
+    expect(checkContent({ t: { page: { en: page }, variants: {} } }, locales)).toEqual([
+      't (ar): content is missing',
+    ]);
+  });
+
+  test.each(['title', 'description', 'h1', 'intro', 'howTo', 'faq'])(
+    'reports a missing %s on a tool page',
+    (field) => {
+      const ar = { ...page, [field]: undefined } as never;
+      const problems = checkContent({ t: { page: { en: page, ar }, variants: {} } }, locales);
+      expect(problems.join()).toContain(`t (ar): "${field}"`);
+    },
+  );
+
+  test('reports blank steps and answers', () => {
+    const ar = { ...page, howTo: [' '], faq: [{ question: 'Q', answer: '' }] };
+    expect(checkContent({ t: { page: { en: page, ar }, variants: {} } }, locales)).toHaveLength(2);
+  });
+
+  test('reports a different number of steps between locales, also on variants', () => {
+    const ar = { ...page, howTo: [] };
+    const content = { t: { page: both, variants: { v: { en: page, ar } } } };
+    expect(checkContent(content, locales).join()).toMatch(/t\/v \(ar\): "howTo"/);
+  });
+});
