@@ -31,6 +31,8 @@ describe('messages from the frame to the shell', () => {
   test.each([
     { type: 'height', height: 0 },
     { type: 'height', height: 5 * HEIGHT_STEP },
+    // About 1,500 files on a phone.
+    { type: 'height', height: 1000 * HEIGHT_STEP },
     { type: 'status', status: 'idle' },
     { type: 'status', status: 'working' },
     { type: 'status', status: 'done' },
@@ -49,7 +51,7 @@ describe('messages from the frame to the shell', () => {
     ['a file name', { type: 'height', height: HEIGHT_STEP, name: 'a.pdf' }],
     ['an exact height, which could reveal a count', { type: 'height', height: HEIGHT_STEP + 1 }],
     ['a negative height', { type: 'height', height: -HEIGHT_STEP }],
-    ['a huge height', { type: 'height', height: 1000 * HEIGHT_STEP }],
+    ['a huge height', { type: 'height', height: 10_000 * HEIGHT_STEP }],
     ['a height that is not a number', { type: 'height', height: String(HEIGHT_STEP) }],
     ['a message of the other direction', { type: 'init', locale: 'en', tool: 'merge' }],
   ])('rejects %s', (_name, message) => {

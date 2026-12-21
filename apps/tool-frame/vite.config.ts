@@ -1,34 +1,80 @@
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { loadSiteConfig } from '@pdf-tools/config';
+import { sourceRevision } from '@pdf-tools/config/revision';
+import { isLocale, toolContent } from '@pdf-tools/i18n';
+import { frameTools, tools } from '@pdf-tools/tools';
 import { defineConfig, type Plugin } from 'vite';
 import { documentHeaders, headersFile } from './src/headers.ts';
+import { standalonePages } from './src/standalone.ts';
 
-const { origins } = loadSiteConfig(process.env);
+const config = loadSiteConfig(process.env);
+const { origins, limits } = config;
+const shownTools = frameTools(tools, toolContent, config.locales.filter(isLocale));
 
-const NOTICES = 'THIRD_PARTY_NOTICES.txt';
-/** Written by "pnpm notices:build", which "pnpm build" and "pnpm dev" run first. */
-const readNotices = () => readFileSync(new URL('../../THIRD_PARTY_NOTICES', import.meta.url));
+/** Texts that must be published with the software. "pnpm notices:build" writes the first one. */
+const legalTexts = {
+  'THIRD_PARTY_NOTICES.txt': new URL('../../THIRD_PARTY_NOTICES', import.meta.url),
+  'licences/noto-sans-arabic.txt': createRequire(import.meta.url).resolve(
+    '@fontsource-variable/noto-sans-arabic/LICENSE',
+  ),
+};
 
-/** Adds the notices, the headers for static hosting and a list of every file the frame may request. */
+const makePages = (template: string) =>
+  standalonePages(template, shownTools, config, sourceRevision(config));
+
+/** While developing, Vite writes styles into the page, which the policy refuses. Builds do not. */
+function devHeaders(): Record<string, string> {
+  const headers = { ...documentHeaders(origins) };
+  const policy = headers['Content-Security-Policy'] ?? '';
+  headers['Content-Security-Policy'] = policy.replace(
+    "style-src 'self'",
+    "style-src 'self' 'unsafe-inline'",
+  );
+  return headers;
+}
+
+/** Adds the legal texts, the headers for static hosting and a list of every file it may request. */
 function hostingFiles(): Plugin {
   return {
     name: 'hosting-files',
     enforce: 'post',
     configureServer(server) {
-      server.middlewares.use(`/${NOTICES}`, (_request, response) => {
-        response.setHeader('content-type', 'text/plain; charset=utf-8');
-        response.end(readNotices());
+      for (const [name, file] of Object.entries(legalTexts)) {
+        server.middlewares.use(`/${name}`, (_request, response) => {
+          response.setHeader('content-type', 'text/plain; charset=utf-8');
+          response.end(readFileSync(file));
+        });
+      }
+      server.middlewares.use((request, response, next) => {
+        const template = readFileSync(new URL('index.html', import.meta.url), 'utf8');
+        const url = decodeURI(request.url ?? '');
+        const page = makePages(template).find(({ path }) => path === url);
+        if (page === undefined) {
+          next();
+          return;
+        }
+        server.transformIndexHtml(url, page.html).then((html) => {
+          response.setHeader('content-type', 'text/html; charset=utf-8');
+          response.end(html);
+        }, next);
       });
     },
     generateBundle(_options, bundle) {
-      const files = ['/', ...[...Object.keys(bundle), NOTICES].map((file) => `/${file}`)].sort();
-      this.emitFile({ type: 'asset', fileName: NOTICES, source: readNotices() });
-      this.emitFile({ type: 'asset', fileName: '_headers', source: headersFile(origins) });
-      this.emitFile({
-        type: 'asset',
-        fileName: 'asset-manifest.json',
-        source: `${JSON.stringify(files, null, 2)}\n`,
-      });
+      const index = bundle['index.html'];
+      const pages = index?.type === 'asset' ? makePages(String(index.source)) : [];
+      const files = [
+        '/',
+        ...[...Object.keys(bundle), ...Object.keys(legalTexts)].map((file) => `/${file}`),
+        ...pages.map(({ path }) => encodeURI(path)),
+      ].sort();
+
+      const emit = (fileName: string, source: string | Uint8Array) =>
+        this.emitFile({ type: 'asset', fileName, source });
+      for (const [name, file] of Object.entries(legalTexts)) emit(name, readFileSync(file));
+      for (const { path, html } of pages) emit(`${path.slice(1)}index.html`, html);
+      emit('_headers', headersFile(origins));
+      emit('asset-manifest.json', `${JSON.stringify(files, null, 2)}\n`);
     },
   };
 }
@@ -38,14 +84,19 @@ export default defineConfig(({ mode }) => {
   const labPage = ['bench', 'golden'].find((name) => name === mode);
   return {
     plugins: [hostingFiles()],
-    define: { __SHELL_ORIGIN__: JSON.stringify(origins.shell) },
+    define: {
+      __SHELL_ORIGIN__: JSON.stringify(origins.shell),
+      __TOOLS__: JSON.stringify(shownTools),
+      __LIMITS__: JSON.stringify(limits),
+    },
     server: {
       port: Number(new URL(origins.tool).port) || 4322,
       strictPort: true,
-      headers: documentHeaders(origins),
+      headers: devHeaders(),
     },
     // Pre-bundling would separate the engine's script from its WebAssembly file.
     optimizeDeps: { exclude: ['mupdf'] },
+    oxc: { jsx: { runtime: 'automatic', importSource: 'preact' } },
     worker: { format: 'es' },
     build: {
       target: 'esnext',

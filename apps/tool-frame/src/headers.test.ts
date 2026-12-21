@@ -26,6 +26,7 @@ test('the policy allows only what the tool origin needs', () => {
 
 test('sends the other isolation headers', () => {
   expect(documentHeaders(origins)).toMatchObject({
+    'Cross-Origin-Opener-Policy': 'same-origin',
     'Origin-Agent-Cluster': '?1',
     'Referrer-Policy': 'no-referrer',
     'X-Content-Type-Options': 'nosniff',

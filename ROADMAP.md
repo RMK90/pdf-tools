@@ -20,6 +20,8 @@ Owner tasks in parallel: collect the test library; run the competitor test.
 
 ## Phase 1: Browser tools and launch
 
+**Status:** begun in S05 with the owner's approval, while the gate of Phase 0 is still open: the competitor test and the deployment are missing. `merge` is built. Its corpus criterion is pending.
+
 **Goal:** all tier 1 tools in `SPECS.md` section 12, public launch, ads enabled.
 
 Suggested batches, one or two sessions each:

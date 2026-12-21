@@ -1,0 +1,137 @@
+import { isolate } from '@pdf-tools/i18n';
+import { useLayoutEffect, useRef } from 'preact/hooks';
+import { formatBytes } from './format.ts';
+import { Icon } from './icon.tsx';
+import type { FileEntry, Thumbnail } from './model.ts';
+import { PasswordPrompt } from './password-prompt.tsx';
+import { Parts, useLanguage } from './text.tsx';
+import { useReorder } from './use-reorder.ts';
+
+interface Props {
+  readonly files: readonly FileEntry[];
+  readonly canReorder: boolean;
+  readonly onMove: (from: number, to: number) => void;
+  readonly onRemove: (key: string) => void;
+  readonly onUnlock: (key: string, password: string) => void;
+}
+
+export function FileList({ files, canReorder, onMove, onRemove, onUnlock }: Props) {
+  const { t } = useLanguage();
+  const { list, rowProps } = useReorder(onMove);
+  /** What to focus after the next change, since rows that move or go lose the focus. */
+  const nextFocus = useRef<string | undefined>(undefined);
+  useLayoutEffect(() => {
+    if (nextFocus.current !== undefined) {
+      list.current?.querySelector<HTMLElement>(nextFocus.current)?.focus();
+    }
+    nextFocus.current = undefined;
+  });
+
+  const step = (index: number, by: 1 | -1) => {
+    const key = files[index]?.key;
+    if (key === undefined || files[index + by] === undefined) return;
+    nextFocus.current = `[data-key="${key}"] [data-by="${String(by)}"]`;
+    onMove(index, index + by);
+  };
+  const remove = (index: number) => {
+    const neighbour = files[index + 1] ?? files[index - 1];
+    if (neighbour !== undefined) nextFocus.current = `[data-key="${neighbour.key}"] [data-remove]`;
+    const key = files[index]?.key;
+    if (key !== undefined) onRemove(key);
+  };
+
+  return (
+    <ol class="files" ref={list} aria-label={t('files.list')}>
+      {files.map((entry, index) => {
+        const { key, file, state } = entry;
+        const name = isolate(file.name);
+        const mover = (by: 1 | -1, isAtEnd: boolean) => (
+          <button
+            type="button"
+            class="icon-button"
+            data-by={by}
+            aria-label={t(by < 0 ? 'files.moveUp' : 'files.moveDown', { name })}
+            aria-disabled={isAtEnd}
+            onClick={() => {
+              step(index, by);
+            }}
+          >
+            <Icon name={by < 0 ? 'up' : 'down'} />
+          </button>
+        );
+        return (
+          <li
+            key={key}
+            class="file"
+            data-key={key}
+            data-file={state.type}
+            {...(canReorder ? rowProps(index) : {})}
+          >
+            {canReorder && (
+              <span class="handle" data-handle="" aria-hidden="true">
+                <Icon name="handle" />
+              </span>
+            )}
+            <span class="preview" aria-hidden="true">
+              {state.type === 'ready' && state.thumbnail && <Picture of={state.thumbnail} />}
+            </span>
+            <div class="file-text">
+              <p class="file-name">
+                <bdi data-name="">{file.name}</bdi>
+              </p>
+              <Details entry={entry} />
+            </div>
+            <div class="file-actions">
+              {canReorder && mover(-1, index === 0)}
+              {canReorder && mover(1, index === files.length - 1)}
+              <button
+                type="button"
+                class="icon-button"
+                data-remove=""
+                aria-label={t('files.remove', { name })}
+                onClick={() => {
+                  remove(index);
+                }}
+              >
+                <Icon name="remove" />
+              </button>
+            </div>
+            {state.type === 'locked' && (
+              <PasswordPrompt
+                name={file.name}
+                state={state}
+                onSubmit={(password) => {
+                  onUnlock(key, password);
+                }}
+              />
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function Details({ entry: { file, state } }: { entry: FileEntry }) {
+  const { locale, t, parts } = useLanguage();
+  if (state.type === 'failed') return <p class="problem">{t(`error.${state.code}`)}</p>;
+  return (
+    <p class="hint">
+      <bdi>{formatBytes(locale, file.size)}</bdi>
+      {state.type === 'opening' && <span>{t('files.opening')}</span>}
+      {state.type === 'ready' && (
+        <span>
+          <Parts of={parts('files.pages', { count: state.pages })} />
+        </span>
+      )}
+    </p>
+  );
+}
+
+function Picture({ of: { width, height, pixels } }: { of: Thumbnail }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useLayoutEffect(() => {
+    canvas.current?.getContext('2d')?.putImageData(new ImageData(pixels, width, height), 0, 0);
+  }, [pixels, width, height]);
+  return <canvas ref={canvas} width={width} height={height} />;
+}

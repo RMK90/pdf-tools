@@ -13,6 +13,15 @@ const origin = z.string().refine(
   { error: 'must be an http(s) origin with no path, for example https://example.org' },
 );
 
+/** Width and height in CSS pixels. */
+const size = z.tuple([z.int().positive(), z.int().positive()]);
+const slot = z.object({ mobile: size, tablet: size, desktop: size });
+
+/** An origin with its scheme, so that a content policy allows nothing else. */
+const secureOrigin = origin.refine((value) => value.startsWith('https://'), {
+  error: 'must use https',
+});
+
 const siteConfigSchema = z
   .object({
     SITE_NAME: z.string().trim().min(1).default('PDF Tools'),
@@ -35,9 +44,41 @@ const siteConfigSchema = z
         .regex(/^[0-9a-f]{40}$/, 'must be a full commit SHA')
         .optional(),
     }),
-    features: z.object({
+    flags: z.object({
       ads: z.stringbool({ truthy: ['true'], falsy: ['false'] }).default(false),
     }),
+    ads: z.object({
+      /** Empty space that is kept between an ad and everything else, the tool frame above all. */
+      adMinDistancePx: z
+        .string()
+        .regex(/^\d+$/, 'must be a whole number of pixels')
+        .transform(Number)
+        .default(120),
+      /** The only places for ads, and the space reserved there on each kind of screen. */
+      slots: z.record(z.string().regex(/^[a-z]+(-[a-z]+)*$/), slot).default({
+        'tool-middle': { mobile: [250, 250], tablet: [728, 90], desktop: [728, 90] },
+        'tool-end': { mobile: [250, 250], tablet: [300, 250], desktop: [300, 250] },
+      }),
+    }),
+    /**
+     * Third parties that shell pages may load scripts and frames from (D-026). Empty until a
+     * recorded decision names an ad provider. On purpose not read from the environment.
+     */
+    thirdParty: z
+      .object({ scriptOrigins: z.array(secureOrigin), frameOrigins: z.array(secureOrigin) })
+      .default({ scriptOrigins: [], frameOrigins: [] }),
+    /** Limits per job for tools that run in the browser, over all files together (D-025). */
+    limits: z
+      .object({
+        desktop: z.object({ bytes: z.int().positive(), pages: z.int().positive() }),
+        mobile: z.object({ bytes: z.int().positive() }),
+        refuseAboveBytes: z.int().positive(),
+      })
+      .default({
+        desktop: { bytes: 200_000_000, pages: 4000 },
+        mobile: { bytes: 60_000_000 },
+        refuseAboveBytes: 500_000_000,
+      }),
   })
   .refine((config) => config.locales.includes(config.defaultLocale), {
     path: ['defaultLocale'],
@@ -59,7 +100,8 @@ export function loadSiteConfig(env: Env = {}): SiteConfig {
     defaultLocale: env.SITE_DEFAULT_LOCALE,
     origins: { shell: env.SHELL_ORIGIN, tool: env.TOOL_ORIGIN, api: env.API_ORIGIN },
     source: { repository: env.SOURCE_REPOSITORY, revision: env.SOURCE_REVISION },
-    features: { ads: env.FEATURE_ADS },
+    flags: { ads: env.FEATURE_ADS },
+    ads: { adMinDistancePx: env.AD_MIN_DISTANCE_PX },
   });
   if (!result.success) {
     throw new Error(`Invalid site config\n${z.prettifyError(result.error)}`);

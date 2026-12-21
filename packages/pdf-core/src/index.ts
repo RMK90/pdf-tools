@@ -1,6 +1,12 @@
 import { connectEngine, type RemoteEngine } from './remote.ts';
 
-export { EngineError, type DocumentId, type RenderedPage } from './engine.ts';
+export {
+  EngineError,
+  type DocumentId,
+  type MergeOptions,
+  type OnProgress,
+  type RenderedPage,
+} from './engine.ts';
 export type { RemoteEngine } from './remote.ts';
 
 export interface EngineSession {

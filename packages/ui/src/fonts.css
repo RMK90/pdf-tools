@@ -1,0 +1,22 @@
+/*
+ * Noto Sans Arabic, SIL OFL 1.1. Each site publishes the licence at /licences/noto-sans-arabic.txt.
+ * Only the Arabic subset is used. Latin text falls through to the system font.
+ */
+@font-face {
+  font-family: 'Noto Sans Arabic';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/noto-sans-arabic/files/noto-sans-arabic-arabic-wght-normal.woff2')
+    format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+}
+
+:root {
+  --font-body: ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Left-to-right pages keep the system font, so they never download the Arabic one. */
+[dir='rtl'] {
+  --font-body: 'Noto Sans Arabic', ui-sans-serif, system-ui, sans-serif;
+}

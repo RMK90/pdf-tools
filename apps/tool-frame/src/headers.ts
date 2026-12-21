@@ -18,6 +18,8 @@ export function documentHeaders(origins: SiteConfig['origins']): Headers {
       "base-uri 'none'",
       "form-action 'none'",
     ].join('; '),
+    // The tool also opens as a page of its own. No page that opened it keeps a hold of its window.
+    'Cross-Origin-Opener-Policy': 'same-origin',
     // Asks the browser not to share a process or document.domain with other origins of the site.
     'Origin-Agent-Cluster': '?1',
     'Permissions-Policy':

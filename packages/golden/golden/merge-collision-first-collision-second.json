@@ -1,0 +1,157 @@
+{
+  "encryption": null,
+  "metadata": {},
+  "outline": [
+    {
+      "title": "Start of the first file",
+      "page": 1,
+      "children": [
+        {
+          "title": "Chapter",
+          "page": 2,
+          "children": []
+        }
+      ]
+    },
+    {
+      "title": "Start of the second file",
+      "page": 3,
+      "children": [
+        {
+          "title": "Chapter",
+          "page": 4,
+          "children": []
+        }
+      ]
+    }
+  ],
+  "fields": [
+    {
+      "name": "name",
+      "type": "text"
+    },
+    {
+      "name": "address.city",
+      "type": "text"
+    },
+    {
+      "name": "signature",
+      "type": "signature"
+    },
+    {
+      "name": "name_3",
+      "type": "text"
+    },
+    {
+      "name": "name_2",
+      "type": "text"
+    },
+    {
+      "name": "address_2.city",
+      "type": "text"
+    },
+    {
+      "name": "signature_2",
+      "type": "signature"
+    }
+  ],
+  "attachments": [],
+  "pages": [
+    {
+      "label": "1",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "The first file, page 1",
+      "links": {
+        "internal": 4,
+        "external": 1
+      },
+      "annotations": {
+        "Text": 1
+      },
+      "widgets": 3
+    },
+    {
+      "label": "2",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "The first file, page 2",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    },
+    {
+      "label": "B-5",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "The second file, page 1",
+      "links": {
+        "internal": 3,
+        "external": 1
+      },
+      "annotations": {
+        "Text": 1
+      },
+      "widgets": 4
+    },
+    {
+      "label": "B-6",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "The second file, page 2",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    }
+  ]
+}

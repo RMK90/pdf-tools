@@ -4,10 +4,10 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { chromium, devices, firefox, webkit, type Browser } from '@playwright/test';
+import { chromium, devices, firefox, webkit } from '@playwright/test';
 import type { BenchResult } from '../../apps/tool-frame/src/bench-result.ts';
 import { generatePdf, writeFile, type PdfOptions } from '../../fixtures/pdf.ts';
-import { peakMemoryOf } from './memory.ts';
+import { rendererPeak } from './memory.ts';
 
 /**
  * Measures the PDF engine in real browsers, on files made for the run and deleted afterwards.
@@ -130,17 +130,6 @@ async function measure(profile: (typeof profiles)[number], name: Case): Promise<
   } finally {
     await browser.close();
   }
-}
-
-/** Peak memory of the page's process, which also runs its workers. */
-async function rendererPeak(browser: Browser): Promise<number | undefined> {
-  const session = await browser.newBrowserCDPSession();
-  const { processInfo } = await session.send('SystemInfo.getProcessInfo');
-  const peaks = processInfo
-    .filter((info) => info.type === 'renderer')
-    .map((info) => peakMemoryOf(info.id) ?? 0);
-  const peak = Math.max(0, ...peaks);
-  return peak === 0 ? undefined : peak;
 }
 
 function table(rows: readonly Measurement[]): string {

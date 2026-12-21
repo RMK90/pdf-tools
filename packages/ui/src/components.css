@@ -1,0 +1,281 @@
+/* Uses logical properties only, so that everything mirrors in Arabic. */
+
+.tool {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.button {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--size-control);
+  max-inline-size: 100%;
+  padding: var(--space-2) var(--space-6);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: var(--weight-strong);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--motion-fast);
+}
+.button:hover {
+  background: var(--color-surface-pressed);
+}
+.button[data-kind='main'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.button[data-kind='main']:hover {
+  border-color: var(--color-accent-strong);
+  background: var(--color-accent-strong);
+}
+.button[data-kind]:disabled {
+  border-color: var(--color-border);
+  background: var(--color-surface-pressed);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+.button:has(:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.picker {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--space-3);
+  min-block-size: 11rem;
+  padding: var(--space-4);
+  border: 2px dashed var(--color-border-control);
+  border-radius: var(--radius-large);
+  text-align: center;
+  transition: background-color var(--motion-fast);
+}
+.picker[data-compact='true'] {
+  min-block-size: 0;
+}
+.picker[data-over='true'] {
+  border-style: solid;
+  border-color: var(--color-accent);
+  background: var(--color-surface-pressed);
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+}
+.problem {
+  color: var(--color-danger);
+}
+.warning {
+  color: var(--color-warning);
+}
+.notice {
+  font-weight: var(--weight-strong);
+}
+
+.files {
+  /* Dragging a row would otherwise select its text. */
+  user-select: none;
+  display: grid;
+  gap: var(--space-2);
+  list-style: none;
+}
+.file {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  position: relative;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
+}
+/* With a single file there is nothing to drag. */
+.file:not(:has(.handle)) {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.file[data-dragged='true'] {
+  z-index: 1;
+  border-color: var(--color-accent);
+  opacity: 0.85;
+}
+/* Shows where the dragged file will land. */
+.file[data-drop='before'] {
+  box-shadow: 0 calc(-1 * var(--space-1)) 0 var(--color-accent);
+}
+.file[data-drop='after'] {
+  box-shadow: 0 var(--space-1) 0 var(--color-accent);
+}
+.handle {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  inline-size: 1.75rem;
+  color: var(--color-text-muted);
+  cursor: grab;
+  touch-action: none;
+}
+.preview {
+  display: grid;
+  place-items: center;
+  inline-size: 3rem;
+  block-size: 3.5rem;
+}
+.preview canvas {
+  max-inline-size: 100%;
+  max-block-size: 100%;
+  border: 1px solid var(--color-border);
+}
+.file-name {
+  overflow-wrap: anywhere;
+}
+.file-text .hint {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-3);
+}
+.file-actions {
+  display: flex;
+}
+.icon-button {
+  display: grid;
+  place-items: center;
+  inline-size: var(--size-control);
+  block-size: var(--size-control);
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  color: var(--color-text);
+  cursor: pointer;
+}
+.icon-button:hover {
+  background: var(--color-surface-pressed);
+}
+.icon-button[aria-disabled='true'] {
+  color: var(--color-border);
+  cursor: default;
+}
+.icon {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.password {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: var(--space-2);
+}
+.password label {
+  overflow-wrap: anywhere;
+}
+.password-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.text-input {
+  user-select: text;
+  flex: 1 1 10rem;
+  min-inline-size: 0;
+  min-block-size: var(--size-control);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.options {
+  display: grid;
+  gap: var(--space-4);
+}
+.options fieldset {
+  min-inline-size: 0;
+  border: 0;
+}
+.options legend {
+  font-weight: var(--weight-strong);
+}
+.choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--size-control);
+}
+.choice input {
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  accent-color: var(--color-accent);
+}
+.number {
+  display: grid;
+  gap: var(--space-1);
+  max-inline-size: 16rem;
+}
+
+.start,
+.job {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+}
+.step {
+  font-size: var(--text-large);
+  font-weight: var(--weight-strong);
+}
+/* It takes the focus only so that screen readers read it. */
+.step:focus {
+  outline: none;
+}
+.progress {
+  inline-size: 100%;
+  block-size: 0.75rem;
+  accent-color: var(--color-accent);
+}
+.job-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+@media (max-width: 30rem) {
+  /* The buttons go below the name, which would otherwise have no room. */
+  .file {
+    grid-template-columns: auto auto minmax(0, 1fr);
+  }
+  .file:not(:has(.handle)) {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .file-actions {
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+}

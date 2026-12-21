@@ -24,7 +24,7 @@ const results: FileResult[] = [
     id: 'edge-001',
     category: 'edge',
     operations: {
-      open: { status: 'failed', ms: 1, code: 'password-required' },
+      open: { status: 'failed', ms: 1, code: 'encrypted-needs-password' },
       extractText: { status: 'skipped' },
     },
   },
@@ -47,7 +47,7 @@ test('pass rates per operation and category leave out what was skipped', () => {
 
 test('failures are grouped by operation and code, with the ids', () => {
   expect(summarise(results).failures).toEqual([
-    { operation: 'open', code: 'password-required', ids: ['edge-001'] },
+    { operation: 'open', code: 'encrypted-needs-password', ids: ['edge-001'] },
     { operation: 'extractText', code: 'timeout', ids: ['ar-dig-002'] },
   ]);
 });
@@ -68,6 +68,6 @@ test('the readable report shows the same numbers', () => {
   const text = renderReport(summarise(results));
   expect(text).toContain('Files checked: 3.');
   expect(text).toContain('| open | 100.0% (2 of 2) | 0.0% (0 of 1) | 66.7% (2 of 3) |');
-  expect(text).toContain('| open | password-required | 1 | edge-001 |');
+  expect(text).toContain('| open | encrypted-needs-password | 1 | edge-001 |');
   expect(text).toContain('| ar-digital | 2 | 25.0% | 37.5% |');
 });

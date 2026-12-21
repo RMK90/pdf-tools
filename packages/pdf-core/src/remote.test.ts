@@ -22,7 +22,7 @@ test('passes arguments and results through', async () => {
     renderPage: (id, index, scale) => ({
       width: id,
       height: index,
-      pixels: new Uint8ClampedArray([scale]),
+      pixels: new Uint8ClampedArray([Number(scale)]),
     }),
   });
   expect(await remote.renderPage(4, 5, 6)).toEqual({
@@ -53,8 +53,8 @@ test('hides the text of any other error, which could quote the document', async 
     },
   });
   await expect(remote.pageCount(1)).rejects.toMatchObject({
-    code: 'engine-failed',
-    message: 'engine-failed',
+    code: 'engine-failure',
+    message: 'engine-failure',
   });
 });
 
@@ -64,5 +64,19 @@ test('fails every open call when the worker dies', async () => {
   });
   const call = remote.pageCount(1);
   port1.dispatchEvent(new Event('error'));
-  await expect(call).rejects.toMatchObject({ code: 'engine-failed' });
+  await expect(call).rejects.toMatchObject({ code: 'engine-failure' });
+});
+
+test('passes progress to the caller before the result', async () => {
+  const { remote } = connect({
+    merge: (_ids, _options, onProgress) => {
+      onProgress?.(0.5);
+      onProgress?.(1);
+      return 7;
+    },
+  });
+  const seen: unknown[] = [];
+  seen.push(await remote.merge([1], { outline: 'keep' }, (share) => seen.push(share)));
+  expect(seen).toEqual([0.5, 1, 7]);
+  expect(await remote.merge([1])).toBe(7);
 });

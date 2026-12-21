@@ -50,7 +50,8 @@ Versions shown are installed and pinned exactly. Phase 0 and 1 choices were lice
 | Lint and format | ESLint 10.17.0 with typescript-eslint 8.76.0, Prettier 3.10.3 |
 | Styling | Tailwind CSS 4.3.5 with logical properties; Noto Sans Arabic for Arabic text |
 | Translations | `packages/i18n`, on `Intl.PluralRules` |
-| Tool frame | Vite 8.4.4, static output, plain TypeScript; UI framework undecided |
+| Tool frame | Vite 8.4.4, static output |
+| Tool components | `packages/ui`, Preact 11.3.0 (D-027), plain CSS on design tokens |
 | Browser PDF engine | MuPDF WASM (`mupdf` 1.28.6) in a Web Worker. The only browser PDF engine (D-024) |
 | Browser OCR (Latin) | Tesseract.js |
 | Job gateway | Node (Fastify) or Python (FastAPI); decide in Phase 2 |
@@ -75,7 +76,7 @@ packages/pdf-core/   Engine wrappers, workers, tool implementations (browser)
 packages/golden/      Structure and picture comparison of PDFs, golden files (tests only)
 packages/tools/      Declarative tool registry
 packages/i18n/       Message catalogues (en, ar) and helpers
-packages/ui/         Shared components
+packages/ui/         Design tokens for both sites, and the components of every tool
 services/gateway/    Job API (Phase 2)
 services/worker-cpu/ CPU job workers (Phase 2)
 services/worker-gpu/ GPU job workers (Phase 3)
@@ -88,7 +89,7 @@ docs/                Project documents
 
 ## Commands
 
-Keep this list current when scripts change. `test:e2e` and `budget:check` read the output of `build`, so build first. `dev` serves the site on port 4321 and the tool frame on port 4322. `bench` takes about 90 seconds; `bench --ci` uses small files only. `test:e2e` needs `pnpm exec playwright install` once per Playwright version. The three `corpus:` commands need the private library and never run in CI, see `docs/TEST_LIBRARY.md`. `build` and `dev` run `notices:build` first.
+Keep this list current when scripts change. `test:e2e` and `budget:check` read the output of `build`, so build first. `dev` serves the site on port 4321 and the tool frame on port 4322. `bench` takes about 90 seconds; `bench --ci` uses small files only. `bench:ui` measures the merge tool through its interface and needs `build` first. `test:e2e` needs `pnpm exec playwright install` once per Playwright version. The three `corpus:` commands need the private library and never run in CI, see `docs/TEST_LIBRARY.md`. `build` and `dev` run `notices:build` first.
 
 ```
 pnpm install
@@ -104,6 +105,7 @@ pnpm budget:check
 pnpm licences:check
 pnpm notices:build
 pnpm bench
+pnpm bench:ui
 pnpm corpus:scan
 pnpm corpus:validate
 pnpm corpus:run
@@ -111,8 +113,11 @@ pnpm corpus:run
 
 ## Adding a tool
 
-1. Add its text in every locale in `packages/i18n/src/content/`, and list it in `index.ts` there.
+1. Add its text in every locale in `packages/i18n/src/content/`, and list it in `index.ts` there. This includes the labels of the tool itself: start, working, done, and every option.
 2. Add its `ToolDefinition` in `packages/tools/src/`, and list it in `registry.ts`.
+3. For a tool that runs in the browser, add its work to `apps/tool-frame/src/operations.ts`, under the name in `run.operation`. It gets open documents and options, and returns a `Blob`.
+
+The interface needs no code. `packages/ui` builds it from the registry entry: file field, list, password prompt, options, progress, result and errors. The options panel comes from the Zod schema, which may hold choices (`z.enum`), switches (`z.boolean`) and numbers with limits, each with a default. The build also makes the page without ads on the tool origin.
 
 Pages, language links, sitemap entries and browser tests follow from the registry. The build fails if text is missing in any locale. UI strings go in `packages/i18n/src/messages/`.
 
@@ -130,8 +135,9 @@ See `docs/TESTING.md`. In short:
 ## Tool frame rules
 
 - Documents are handled only in `apps/tool-frame`. The shell page is treated as hostile: see `docs/THREAT_MODEL.md`.
-- Nothing about a document crosses to the shell. A new message type needs that check, in `packages/frame-protocol`.
+- Nothing about a document crosses to the shell. The frame grows with the list and shrinks only when the list is empty. A new message type needs that check, in `packages/frame-protocol`.
 - Use the engine through `packages/pdf-core`. Pass on error codes only, since engine messages can quote the document.
+- The state in `apps/tool-frame/src/workspace.ts` never holds a password. The interface shows whatever is in the state.
 - In HTML, wrap inserted values (file names, sizes, revisions) in `<bdi>`. In plain text, use `isolate` from `packages/i18n`.
 
 ## Git identity

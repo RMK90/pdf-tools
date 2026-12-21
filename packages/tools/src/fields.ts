@@ -1,0 +1,57 @@
+import { z } from 'zod';
+
+/** One control of the options panel, as plain data. */
+export type OptionField =
+  | {
+      readonly type: 'choice';
+      readonly name: string;
+      readonly choices: readonly string[];
+      readonly default: string;
+    }
+  | { readonly type: 'toggle'; readonly name: string; readonly default: boolean }
+  | {
+      readonly type: 'number';
+      readonly name: string;
+      readonly min: number;
+      readonly max: number;
+      readonly isInteger: boolean;
+      readonly default: number;
+    };
+
+interface JsonProperty {
+  readonly type?: string;
+  readonly enum?: readonly string[];
+  readonly default?: unknown;
+  readonly minimum?: number;
+  readonly maximum?: number;
+}
+
+/**
+ * Turns the options schema of a tool into the controls that can set them. Runs while the site is
+ * built, so that the page needs no schema library: the controls cannot produce a wrong value.
+ */
+export function optionFields(schema: z.ZodType): OptionField[] {
+  const { type, properties } = z.toJSONSchema(schema, { io: 'input', unrepresentable: 'any' });
+  if (type !== 'object') throw new Error('The options of a tool must be an object');
+  return Object.entries(properties ?? {}).map(([name, property]) =>
+    toField(name, property as JsonProperty),
+  );
+}
+
+function toField(name: string, property: JsonProperty): OptionField {
+  const { type, minimum: min, maximum: max } = property;
+  const value = property.default;
+  if (property.enum !== undefined && typeof value === 'string') {
+    return { type: 'choice', name, choices: property.enum, default: value };
+  }
+  if (type === 'boolean' && typeof value === 'boolean') {
+    return { type: 'toggle', name, default: value };
+  }
+  const isNumber = type === 'integer' || type === 'number';
+  if (isNumber && typeof value === 'number' && min !== undefined && max !== undefined) {
+    return { type: 'number', name, min, max, isInteger: type === 'integer', default: value };
+  }
+  throw new Error(
+    `The options panel cannot show option "${name}". It needs a default, and must be a choice, a switch or a number with limits`,
+  );
+}

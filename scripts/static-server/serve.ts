@@ -35,10 +35,13 @@ const respond: Parameters<typeof createServer>[1] = (request, response) => {
     existsSync(file) &&
     statSync(file).isFile();
 
+  const headers = headersFor(rules, pathname);
+  // The isolation tests must show that the tool is safe without the policy of the page around it.
+  if (request.headers['x-omit-policy'] !== undefined) delete headers['content-security-policy'];
   response.writeHead(found ? 200 : 404, {
     'content-type': types[path.extname(file)] ?? 'application/octet-stream',
     'cache-control': 'no-store',
-    ...headersFor(rules, pathname),
+    ...headers,
   });
   if (found) createReadStream(file).pipe(response);
   else response.end();

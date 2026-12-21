@@ -1,27 +1,14 @@
 @import 'tailwindcss';
+@import '@pdf-tools/ui/tokens.css';
+@import '@pdf-tools/ui/fonts.css';
 
-/*
- * Noto Sans Arabic, SIL OFL 1.1. The licence text is published at /licences/noto-sans-arabic.txt.
- * Only the Arabic subset is used. Latin text falls through to the system font.
- */
-@font-face {
-  font-family: 'Noto Sans Arabic';
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-  src: url('@fontsource-variable/noto-sans-arabic/files/noto-sans-arabic-arabic-wght-normal.woff2')
-    format('woff2');
-  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
-}
-
-/* Left-to-right pages keep the system font, so they never download the Arabic one. */
-[dir='rtl'] {
-  --default-font-family: 'Noto Sans Arabic', ui-sans-serif, system-ui, sans-serif;
+:root {
+  --default-font-family: var(--font-body);
 }
 
 @layer base {
   :focus-visible {
-    outline: 3px solid var(--color-blue-700);
+    outline: var(--focus-ring);
     outline-offset: 2px;
   }
 }

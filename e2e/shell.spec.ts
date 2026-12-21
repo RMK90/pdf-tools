@@ -15,13 +15,13 @@ for (const { path, locale } of samplePages) {
       await page.goto(path);
     });
 
-    test('has no serious accessibility problems', async ({ page }) => {
-      const { violations } = await new AxeBuilder({ page }).analyze();
-      const serious = violations.filter(
-        ({ impact }) => impact === 'serious' || impact === 'critical',
-      );
-      expect(serious.map(({ id, nodes }) => [id, nodes.map((node) => node.html)])).toEqual([]);
-    });
+    for (const colorScheme of ['light', 'dark'] as const) {
+      test(`has no accessibility problems in ${colorScheme} colours`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme });
+        const { violations } = await new AxeBuilder({ page }).analyze();
+        expect(violations.map(({ id, nodes }) => [id, nodes.map((node) => node.html)])).toEqual([]);
+      });
+    }
 
     test('puts the skip link first, then the site name and language switcher', async ({
       page,

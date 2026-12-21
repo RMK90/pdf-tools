@@ -1,20 +1,11 @@
-import { bytesSource, createMupdfEngine } from '@pdf-tools/pdf-core/node';
 import { describe, expect, test } from 'vitest';
 import { fixtures } from '../../../fixtures/index.ts';
 import { goldenCases } from '../src/cases.ts';
+import { nodeEngine } from '../src/node.ts';
 import { differingShare, renderPdf } from '../src/raster.ts';
-import { goldenText, runOperation, snapshotPdf, type SuiteEngine } from '../src/index.ts';
+import { goldenText, runOperation, snapshotPdf } from '../src/index.ts';
 
 /** The same engine as in the browser, called directly instead of through a worker. */
-function nodeEngine(): SuiteEngine {
-  const engine = createMupdfEngine();
-  return {
-    ...engine,
-    open: async (file, password) =>
-      engine.open(bytesSource(new Uint8Array(await file.arrayBuffer())), password),
-  };
-}
-
 /**
  * Golden files hold the structure that each case must have. After an intended change, look at the
  * difference, then run "pnpm vitest run packages/golden -u". e2e/golden.spec.ts compares the same
@@ -46,7 +37,7 @@ describe('saving changes nothing', () => {
 });
 
 test('merged pages look like the pages they came from', async () => {
-  const names = ['geometry', 'images', 'forms', 'scanned'];
+  const names = ['geometry', 'images', 'forms', 'structure', 'scanned'];
   const sources = names.map((name) => fixtures.find((item) => item.name === name)?.make());
   const engine = nodeEngine();
   const ids = [];
@@ -58,8 +49,6 @@ test('merged pages look like the pages they came from', async () => {
     source === undefined ? [] : snapshotPdf(source).pages.map((_, page) => ({ source, page })),
   );
   for (const [index, { source, page }] of originals.entries()) {
-    // Form fields are lost for now, see known-gaps.test.ts. All other pages must be the same.
-    if (source === sources[2]) continue;
     const share = differingShare(
       renderPdf(source, { page, dpi: 72 }),
       renderPdf(merged, { page: index, dpi: 72 }),

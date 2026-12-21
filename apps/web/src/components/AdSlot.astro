@@ -1,0 +1,65 @@
+---
+import { createTranslator, type Locale } from '@pdf-tools/i18n';
+import { config } from '../lib/site.ts';
+
+interface Props {
+  /** One of the slots in packages/config. */
+  name: string;
+  locale: Locale;
+}
+
+/*
+ * A place for an ad (D-026, condition 3). Its size is reserved before anything loads, so that
+ * nothing moves. It stands in the flow of the page, away from the tool, and never follows the
+ * reader. With the flag off it does not exist.
+ */
+const { name, locale } = Astro.props;
+const { flags, ads } = config;
+const sizes = ads.slots[name];
+if (sizes === undefined) throw new Error(`There is no ad slot "${name}" in the config`);
+const label = createTranslator(locale)('ad.label');
+const style = [
+  `--ad-distance: ${ads.adMinDistancePx}px`,
+  ...Object.entries(sizes).flatMap(([screen, [width, height]]) => [
+    `--ad-${screen}-inline: ${width}px`,
+    `--ad-${screen}-block: ${height}px`,
+  ]),
+].join('; ');
+---
+
+{flags.ads && (
+  <aside data-ad-slot={name} aria-label={label} style={style}>
+    <p>{label}</p>
+    <div data-ad-space />
+  </aside>
+)}
+
+<style>
+  aside {
+    display: grid;
+    justify-items: center;
+    margin-block: var(--ad-distance);
+  }
+  p {
+    color: var(--color-text-muted);
+    font-size: var(--text-small);
+  }
+  div {
+    inline-size: var(--ad-mobile-inline);
+    block-size: var(--ad-mobile-block);
+    contain: strict;
+    background: var(--color-surface-raised);
+  }
+  @media (width >= 48rem) {
+    div {
+      inline-size: var(--ad-tablet-inline);
+      block-size: var(--ad-tablet-block);
+    }
+  }
+  @media (width >= 64rem) {
+    div {
+      inline-size: var(--ad-desktop-inline);
+      block-size: var(--ad-desktop-block);
+    }
+  }
+</style>

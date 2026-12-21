@@ -1,4 +1,4 @@
-import type { PageContent, ToolContent } from '@pdf-tools/i18n';
+import type { PageContent, ToolContent, ToolLabels } from '@pdf-tools/i18n';
 import { z } from 'zod';
 import type { ToolDefinition } from './types.ts';
 
@@ -9,9 +9,9 @@ export const tool = (overrides: Partial<ToolDefinition> = {}): ToolDefinition =>
   slugs: { en: 'merge-pdf', ar: 'دمج-الملفات' },
   accepts: ['application/pdf'],
   multiFile: true,
-  options: z.strictObject({ level: z.number().optional() }),
+  options: z.strictObject({ level: z.number().min(1).max(9).default(5) }),
   limits: { maxBytes: 1 },
-  run: { kind: 'stub' },
+  run: { kind: 'browser', operation: 'merge', minFiles: 2, outputName: 'merged.pdf' },
   ...overrides,
 });
 
@@ -24,7 +24,10 @@ const page: PageContent = {
   faq: [{ question: 'Q', answer: 'A' }],
 };
 
+const labels: ToolLabels = { start: 'S', working: 'W', done: 'D', options: {} };
+
 export const content = (...variants: string[]): ToolContent => ({
   page: { en: page, ar: page },
+  labels: { en: labels, ar: labels },
   variants: Object.fromEntries(variants.map((id) => [id, { en: page, ar: page }])),
 });

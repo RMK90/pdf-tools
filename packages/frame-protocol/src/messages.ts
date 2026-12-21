@@ -13,7 +13,16 @@ export interface ShellMessage {
   readonly variant?: string;
 }
 
-export const errorCodes = ['too-large', 'password-required', 'not-a-pdf', 'engine-failed'] as const;
+/** The fixed list of SPECS.md 5.2. The last two are for tools that run on a server. */
+export const errorCodes = [
+  'unsupported-file',
+  'encrypted-needs-password',
+  'too-large',
+  'corrupt',
+  'engine-failure',
+  'cap-reached',
+  'server-busy',
+] as const;
 export type ErrorCode = (typeof errorCodes)[number];
 
 export type FrameStatus =
@@ -24,7 +33,8 @@ export type FrameMessage = { readonly type: 'height'; readonly height: number } 
 
 /** Heights are sent in coarse steps, because an exact height can reveal how many files are listed. */
 export const HEIGHT_STEP = 160;
-const MAX_HEIGHT = 50 * HEIGHT_STEP;
+/** Enough for the longest list that anyone would use. Beyond it, the frame scrolls. */
+const MAX_HEIGHT = 2000 * HEIGHT_STEP;
 
 export function stepHeight(pixels: number): number {
   return Math.min(Math.ceil(pixels / HEIGHT_STEP) * HEIGHT_STEP, MAX_HEIGHT);
