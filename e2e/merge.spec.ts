@@ -322,20 +322,29 @@ test('files above the limit are refused before anything reads them', async ({ pa
   await expect(page.locator('#tool-frame iframe')).toHaveAttribute('data-status', 'error');
 });
 
-test('merging can be cancelled and started again', async ({ page }) => {
-  const { frame, ui } = await start(page);
+test('merging can be cancelled and started again while offline', async ({ page }) => {
+  let frame = page.mainFrame();
+  let ui = controls(frame, 'en');
+  let merged: Uint8Array = new Uint8Array();
   // Large enough to take a moment.
-  const pages = (label: string) => ({
-    ...pdfFile(`${label}.pdf`, 1500),
+  const pages = (label: string) => pdfFile(`${label}.pdf`, 1500);
+  await expectNoNetwork(page, {
+    async load() {
+      ({ frame, ui } = await start(page));
+      await chooseFiles(frame, [pages('a'), pages('b')]);
+    },
+    async operate() {
+      await ui.start.click();
+      await expect(frame.getByRole('progressbar')).toBeVisible();
+      await ui.cancel.click();
+      await expect(ui.status).toHaveText(ui.t('progress.cancelled'));
+      await expect(ui.names).toHaveText(['a.pdf', 'b.pdf']);
+      // The engine starts again from what the page kept, and opens both files again.
+      await merge(frame);
+      merged = await download(page, frame);
+    },
   });
-  await chooseFiles(frame, [pages('a'), pages('b')]);
-  await ui.start.click();
-  await expect(frame.getByRole('progressbar')).toBeVisible();
-  await ui.cancel.click();
-  await expect(ui.status).toHaveText(ui.t('progress.cancelled'));
-  await expect(ui.names).toHaveText(['a.pdf', 'b.pdf']);
-  await merge(frame);
-  expect(openPdf(await download(page, frame)).countPages()).toBe(3000);
+  expect(openPdf(merged).countPages()).toBe(3000);
 });
 
 test('the bookmarks option decides what becomes of them', async ({ page }) => {

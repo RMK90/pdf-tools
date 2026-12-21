@@ -9,6 +9,10 @@ import { documentHeaders, headersFile } from './src/headers.ts';
 import { standalonePages } from './src/standalone.ts';
 
 const config = loadSiteConfig(process.env);
+const mupdfWasm = new URL('mupdf-wasm.wasm', import.meta.resolve('mupdf')).pathname.replace(
+  /^\/(?=[A-Za-z]:)/,
+  '',
+);
 const { origins, limits } = config;
 const shownTools = frameTools(tools, toolContent, config.locales.filter(isLocale));
 
@@ -97,7 +101,15 @@ export default defineConfig(({ mode }) => {
     // Pre-bundling would separate the engine's script from its WebAssembly file.
     optimizeDeps: { exclude: ['mupdf'] },
     oxc: { jsx: { runtime: 'automatic', importSource: 'preact' } },
-    worker: { format: 'es' },
+    resolve: {
+      // The engine's WebAssembly file, which its package does not export.
+      alias: [{ find: /^mupdf\/wasm(?=\?|$)/, replacement: mupdfWasm }],
+    },
+    worker: {
+      format: 'es',
+      // One file, so that the page can keep it in memory and start new workers from it offline.
+      rolldownOptions: { output: { codeSplitting: false } },
+    },
     build: {
       target: 'esnext',
       outDir: labPage === undefined ? 'dist' : `dist-${labPage}`,

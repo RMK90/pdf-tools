@@ -1,5 +1,5 @@
 import { goldenText, runOperation, type Operation } from '@pdf-tools/golden';
-import { startEngine } from '@pdf-tools/pdf-core';
+import { startEngine } from '@pdf-tools/pdf-core/browser';
 
 interface GoldenResult {
   /** The snapshot, exactly as it stands in a golden file. */

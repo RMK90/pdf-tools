@@ -1,4 +1,5 @@
-import { EngineError, startEngine, type RemoteEngine } from '@pdf-tools/pdf-core';
+import { EngineError, type RemoteEngine } from '@pdf-tools/pdf-core';
+import { startEngine } from '@pdf-tools/pdf-core/browser';
 import type { BenchResult } from './bench-result.ts';
 
 declare global {
