@@ -48,7 +48,8 @@ Versions shown are installed and pinned exactly. Phase 0 and 1 choices were lice
 | Site | Astro 7.5.2, static output, islands for interactive parts |
 | Config validation | Zod 4.6.7 |
 | Lint and format | ESLint 10.17.0 with typescript-eslint 8.76.0, Prettier 3.10.3 |
-| Styling | Tailwind CSS with logical properties |
+| Styling | Tailwind CSS 4.3.5 with logical properties; Noto Sans Arabic for Arabic text |
+| Translations | `packages/i18n`, on `Intl.PluralRules` |
 | Browser PDF engine | MuPDF WASM (primary); qpdf WASM, pdf.js and pdf-lib where they fit better |
 | Browser OCR (Latin) | Tesseract.js |
 | Job gateway | Node (Fastify) or Python (FastAPI); decide in Phase 2 |
@@ -83,7 +84,7 @@ docs/                Project documents
 
 ## Commands
 
-Keep this list current when scripts change. `test:e2e` serves the output of `build`, so build first, and needs `pnpm exec playwright install` once per Playwright version. `corpus:run` arrives in S04.
+Keep this list current when scripts change. `test:e2e` and `budget:check` read the output of `build`, so build first. `test:e2e` needs `pnpm exec playwright install` once per Playwright version. `corpus:run` arrives in S04.
 
 ```
 pnpm install
@@ -94,9 +95,18 @@ pnpm format
 pnpm typecheck
 pnpm test
 pnpm test:e2e
+pnpm i18n:check
+pnpm budget:check
 pnpm licences:check
 pnpm corpus:run
 ```
+
+## Adding a tool
+
+1. Add its text in every locale in `packages/i18n/src/content/`, and list it in `index.ts` there.
+2. Add its `ToolDefinition` in `packages/tools/src/`, and list it in `registry.ts`.
+
+Pages, language links, sitemap entries and browser tests follow from the registry. The build fails if text is missing in any locale. UI strings go in `packages/i18n/src/messages/`.
 
 ## Git identity
 

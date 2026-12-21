@@ -21,6 +21,10 @@ Decision log. Append only. Decided items change only with owner approval, record
 | D-013 | 2026-12-21 | BlueOak-1.0.0 and 0BSD added to the allowed licences | Owner approved in S01. Both are permissive; Astro and ESLint need packages under them |
 | D-014 | 2026-12-21 | TypeScript 6.0.3, not 7.x | typescript-eslint 8.76.0 supports only TypeScript below 6.1. Revisit when it supports 7 |
 | D-015 | 2026-12-21 | Node 26 (Active LTS), downloaded by pnpm through `devEngines.runtime` | Same Node version on every machine and in CI, with nothing to install by hand |
+| D-016 | 2026-12-21 | Zlib and IJG added to the allowed licences | Owner approved. zlib and libjpeg-turbo are inside every current qpdf WASM build. IJG needs an acknowledgement line in shipped notices |
+| D-017 | 2026-12-21 | `@cantoo/pdf-lib` replaces `pdf-lib` as the candidate for page assembly | Owner approved. The original is unmaintained. Adopt only if MuPDF cannot cover the need |
+| D-018 | 2026-12-21 | Translations use a small formatter on `Intl.PluralRules`, not an ICU library | Named placeholders and CLDR plurals are all that is needed. Keys and placeholders are type-checked, with no dependency |
+| D-019 | 2026-12-21 | `x-default` points to the default-locale version of the same page | `/` only redirects, and a tool page has no language-neutral version |
 
 ## Pending
 
