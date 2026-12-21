@@ -18,8 +18,18 @@ function connect(engine: Partial<EngineCalls>) {
 }
 
 test('passes arguments and results through', async () => {
-  const { remote } = connect({ renderPage: (id, index, scale) => ({ width: id, height: index, pixels: new Uint8ClampedArray([scale]) }) });
-  expect(await remote.renderPage(4, 5, 6)).toEqual({ width: 4, height: 5, pixels: new Uint8ClampedArray([6]) });
+  const { remote } = connect({
+    renderPage: (id, index, scale) => ({
+      width: id,
+      height: index,
+      pixels: new Uint8ClampedArray([scale]),
+    }),
+  });
+  expect(await remote.renderPage(4, 5, 6)).toEqual({
+    width: 4,
+    height: 5,
+    pixels: new Uint8ClampedArray([6]),
+  });
 });
 
 test('matches each answer to its call', async () => {
@@ -49,7 +59,9 @@ test('hides the text of any other error, which could quote the document', async 
 });
 
 test('fails every open call when the worker dies', async () => {
-  const { remote, port1 } = connect({ pageCount: () => new Promise<never>(() => undefined) as never });
+  const { remote, port1 } = connect({
+    pageCount: () => new Promise<never>(() => undefined) as never,
+  });
   const call = remote.pageCount(1);
   port1.dispatchEvent(new Event('error'));
   await expect(call).rejects.toMatchObject({ code: 'engine-failed' });

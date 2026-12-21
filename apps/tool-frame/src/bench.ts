@@ -21,7 +21,10 @@ const onPage = async () => {
   const { createMupdfEngine } = await import('../../../packages/pdf-core/src/mupdf-engine.ts');
   const { bytesSource } = await import('../../../packages/pdf-core/src/engine.ts');
   const direct = createMupdfEngine();
-  const engine: Pick<RemoteEngine, 'open' | 'renderPage' | 'merge' | 'save' | 'pageCount' | 'memoryBytes'> = {
+  const engine: Pick<
+    RemoteEngine,
+    'open' | 'renderPage' | 'merge' | 'save' | 'pageCount' | 'memoryBytes'
+  > = {
     open: async (file) => direct.open(bytesSource(new Uint8Array(await file.arrayBuffer()))),
     renderPage: (...values) => Promise.resolve(direct.renderPage(...values)),
     merge: (...values) => Promise.resolve(direct.merge(...values)),

@@ -94,7 +94,9 @@ export class PdfWriter {
   stream(id: number, dictionary: string, data: Uint8Array): Uint8Array {
     this.#register(id);
     const head = `${String(id)} 0 obj\n<< ${dictionary}/Length ${String(data.length)} >>\nstream\n`;
-    return this.#count(Buffer.concat([Buffer.from(head), data, Buffer.from('\nendstream\nendobj\n')]));
+    return this.#count(
+      Buffer.concat([Buffer.from(head), data, Buffer.from('\nendstream\nendobj\n')]),
+    );
   }
 
   end(): Uint8Array {
@@ -128,7 +130,7 @@ export function writeFile(path: string, chunks: Iterable<Uint8Array>): void {
   const file = openSync(path, 'w');
   try {
     for (const chunk of chunks) {
-      for (let done = 0; done < chunk.length; ) done += writeSync(file, chunk, done);
+      for (let done = 0; done < chunk.length;) done += writeSync(file, chunk, done);
     }
   } finally {
     closeSync(file);

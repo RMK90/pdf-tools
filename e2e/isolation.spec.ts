@@ -1,15 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { parseFrameMessage } from '@pdf-tools/frame-protocol';
-import {
-  chooseFiles,
-  download,
-  manifest,
-  merge,
-  openTool,
-  pdfFile,
-  toolOrigin,
-} from './frame.ts';
+import { chooseFiles, download, manifest, merge, openTool, pdfFile, toolOrigin } from './frame.ts';
 
 /**
  * A script on the shell page, such as an advert, tries to reach the user's document.
@@ -81,7 +73,9 @@ test('the shell cannot read the document of the frame', async ({ page }) => {
   ]) {
     expect(await attempt(page, attack), attack).toBe('SecurityError');
   }
-  expect(await attempt(page, 'document.createElement("canvas").getContext("2d").drawImage(frame, 0, 0)')).toBe('TypeError');
+  expect(
+    await attempt(page, 'document.createElement("canvas").getContext("2d").drawImage(frame, 0, 0)'),
+  ).toBe('TypeError');
 });
 
 test('the shell does not notice files being picked, dropped or pasted', async ({
@@ -123,7 +117,9 @@ test('the shell does not notice files being picked, dropped or pasted', async ({
   }
 });
 
-test('the shell cannot read or revoke the result, even with its exact address', async ({ page }) => {
+test('the shell cannot read or revoke the result, even with its exact address', async ({
+  page,
+}) => {
   const frame = await openTool(page);
   await chooseFiles(frame, files());
   await merge(frame);
@@ -242,7 +238,9 @@ test('the shell cannot load files of the tool origin', async ({ page }) => {
   }
   for (const path of manifest.filter((name) => name.startsWith('/assets/'))) {
     const address = JSON.stringify(toolOrigin + path);
-    expect(await attempt(page, `(await fetch(${address}, { mode: 'no-cors' })).type`), path).toBe('TypeError');
+    expect(await attempt(page, `(await fetch(${address}, { mode: 'no-cors' })).type`), path).toBe(
+      'TypeError',
+    );
     const loaded = page.evaluate(
       (src) =>
         new Promise((resolve) => {
@@ -261,7 +259,9 @@ test('the shell cannot load files of the tool origin', async ({ page }) => {
     expect(await loaded, path).toBe('refused');
   }
   // The page itself has no resource policy, but its content stays unreadable.
-  expect(await attempt(page, `await (await fetch('${toolOrigin}/', { mode: 'no-cors' })).text()`)).toBe('reached: ');
+  expect(
+    await attempt(page, `await (await fetch('${toolOrigin}/', { mode: 'no-cors' })).text()`),
+  ).toBe('reached: ');
 });
 
 test('messages from the frame carry nothing about the documents', async ({ page }) => {
@@ -329,7 +329,11 @@ test('the policy blocks a third-party script inside the frame', async ({ page })
         document.head.append(script);
       }),
   );
-  expect(result).toEqual(['script-src-elem', expect.stringMatching(/^https:\/\/ads\.example/), false]);
+  expect(result).toEqual([
+    'script-src-elem',
+    expect.stringMatching(/^https:\/\/ads\.example/),
+    false,
+  ]);
   expect(requested).toBe(false);
 });
 

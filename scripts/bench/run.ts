@@ -60,10 +60,14 @@ const app = path.join(repo, 'apps/tool-frame');
 const folder = mkdtempSync(path.join(tmpdir(), 'pdf-bench-'));
 const port = '4399';
 
-execFileSync(process.execPath, [path.join(app, 'node_modules/vite/bin/vite.js'), 'build', '--mode', 'bench'], {
-  cwd: app,
-  stdio: ['ignore', 'ignore', 'inherit'],
-});
+execFileSync(
+  process.execPath,
+  [path.join(app, 'node_modules/vite/bin/vite.js'), 'build', '--mode', 'bench'],
+  {
+    cwd: app,
+    stdio: ['ignore', 'ignore', 'inherit'],
+  },
+);
 const server = spawn(
   process.execPath,
   [path.join(repo, 'scripts/static-server/serve.ts'), path.join(app, 'dist-bench'), port],
@@ -73,7 +77,8 @@ const server = spawn(
 const results: Measurement[] = [];
 try {
   for (const name of new Set(profiles.flatMap((profile) => profile.cases))) {
-    for (const label of ['A', 'B']) writeFile(fileOf(name, label), generatePdf({ ...cases[name], label }));
+    for (const label of ['A', 'B'])
+      writeFile(fileOf(name, label), generatePdf({ ...cases[name], label }));
   }
   // One at a time, so that runs do not slow each other down.
   for (const profile of profiles) {
@@ -148,15 +153,19 @@ function table(rows: readonly Measurement[]): string {
     'Process memory (MB)',
     'Result',
   ];
-  const body = [...Map.groupBy(rows, (row) => `${row.profile}|${row.case}`).values()].map((runs) => [
-    runs[0]?.profile ?? '',
-    runs[0]?.case ?? '',
-    ...steps.map((step) => median(runs.map((run) => run.times[step]))),
-    median(runs.map((run) => Math.max(...Object.values(run.memory)) / MB)),
-    median(runs.map((run) => run.processPeak && run.processPeak / MB)),
-    runs.find((run) => run.error !== undefined)?.error ?? 'ok',
-  ]);
-  return [head, head.map(() => '---'), ...body].map((cells) => `| ${cells.join(' | ')} |`).join('\n');
+  const body = [...Map.groupBy(rows, (row) => `${row.profile}|${row.case}`).values()].map(
+    (runs) => [
+      runs[0]?.profile ?? '',
+      runs[0]?.case ?? '',
+      ...steps.map((step) => median(runs.map((run) => run.times[step]))),
+      median(runs.map((run) => Math.max(...Object.values(run.memory)) / MB)),
+      median(runs.map((run) => run.processPeak && run.processPeak / MB)),
+      runs.find((run) => run.error !== undefined)?.error ?? 'ok',
+    ],
+  );
+  return [head, head.map(() => '---'), ...body]
+    .map((cells) => `| ${cells.join(' | ')} |`)
+    .join('\n');
 }
 
 function median(values: readonly (number | undefined)[]): string {

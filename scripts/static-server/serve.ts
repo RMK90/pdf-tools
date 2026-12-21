@@ -30,7 +30,10 @@ const respond: Parameters<typeof createServer>[1] = (request, response) => {
   const pathname = decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname);
   const file = path.join(root, pathname, pathname.endsWith('/') ? 'index.html' : '');
   const found =
-    file.startsWith(root + path.sep) && file !== headersFile && existsSync(file) && statSync(file).isFile();
+    file.startsWith(root + path.sep) &&
+    file !== headersFile &&
+    existsSync(file) &&
+    statSync(file).isFile();
 
   response.writeHead(found ? 200 : 404, {
     'content-type': types[path.extname(file)] ?? 'application/octet-stream',

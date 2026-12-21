@@ -61,7 +61,9 @@ export function shape(text: string): string[] {
 
 /** Glyphs from left to right, as they are drawn on the page. */
 export function visualGlyphs({ base, runs }: Pick<Line, 'base' | 'runs'>): string[] {
-  const drawn = runs.map(({ text, dir }) => (dir === 'rtl' ? shape(text).reverse() : Array.from(text)));
+  const drawn = runs.map(({ text, dir }) =>
+    dir === 'rtl' ? shape(text).reverse() : Array.from(text),
+  );
   return (base === 'rtl' ? drawn.reverse() : drawn).flat();
 }
 
@@ -96,7 +98,9 @@ endcmap end end`;
     const codes = line.map((glyph) => hex4(glyphs.indexOf(glyph) + 1)).join('');
     return `1 0 0 1 60 ${String(720 - index * 40)} Tm <${codes}> Tj`;
   });
-  const marks = glyphs.flatMap((glyph, index) => (isMark(glyph) ? [`${String(index + 1)} [0]`] : []));
+  const marks = glyphs.flatMap((glyph, index) =>
+    isMark(glyph) ? [`${String(index + 1)} [0]`] : [],
+  );
 
   const writer = new PdfWriter();
   yield writer.start();

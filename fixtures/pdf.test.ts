@@ -19,7 +19,8 @@ test.each([
 test('every cross-reference entry points at its object', () => {
   const file = text(collect(generatePdf({ kind: 'mixed', pages: 3, bytes: 20_000 })));
   const start = Number(/startxref\n(\d+)\n%%EOF/.exec(file)?.[1]);
-  const [, count = '', entries = ''] = /^xref\n0 (\d+)\n([\s\S]*?)trailer/.exec(file.slice(start)) ?? [];
+  const [, count = '', entries = ''] =
+    /^xref\n0 (\d+)\n([\s\S]*?)trailer/.exec(file.slice(start)) ?? [];
   const offsets = entries.match(/\d{10} \d{5} n/g) ?? [];
   expect(offsets).toHaveLength(Number(count) - 1);
   for (const [index, entry] of offsets.entries()) {

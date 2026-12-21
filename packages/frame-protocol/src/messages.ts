@@ -78,9 +78,15 @@ function hasExactly(message: object, keys: readonly string[]): boolean {
 }
 
 function isIdentifier(value: unknown): value is string {
-  return typeof value === 'string' && /^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/.test(value) && value.length <= 64;
+  return (
+    typeof value === 'string' &&
+    /^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/.test(value) &&
+    value.length <= 64
+  );
 }
 
 function isStep(value: unknown): value is number {
-  return typeof value === 'number' && value >= 0 && value <= MAX_HEIGHT && value % HEIGHT_STEP === 0;
+  return (
+    typeof value === 'number' && value >= 0 && value <= MAX_HEIGHT && value % HEIGHT_STEP === 0
+  );
 }

@@ -38,9 +38,7 @@ export function mountMerge(
     files = chosen;
     clearResult();
     // A name can run in another direction than the page, so it is isolated from its surroundings.
-    list.replaceChildren(
-      ...files.map((file) => element('li', {}, element('bdi', {}, file.name))),
-    );
+    list.replaceChildren(...files.map((file) => element('li', {}, element('bdi', {}, file.name))));
     start.disabled = files.length < 2;
     show({ type: 'status', status: 'idle' }, '');
     if (files.length > 0) void loadEngine();
@@ -78,9 +76,7 @@ export function mountMerge(
       await engine.closeAll();
 
       resultUrl = URL.createObjectURL(merged);
-      result.append(
-        element('a', { href: resultUrl, download: 'merged.pdf' }, t('merge.download')),
-      );
+      result.append(element('a', { href: resultUrl, download: 'merged.pdf' }, t('merge.download')));
       show({ type: 'status', status: 'done' }, t('merge.done'));
     } catch (error) {
       // The engine may be left in any state, so the next attempt starts a new one.

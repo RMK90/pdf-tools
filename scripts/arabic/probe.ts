@@ -16,15 +16,26 @@ const files = {
 for (const [name, bytes] of Object.entries(files)) {
   for (const options of ['', 'preserve-ligatures']) {
     const page = mupdf.Document.openDocument(bytes, 'application/pdf').loadPage(0);
-    const lines = page.toStructuredText(options).asText().split('\n').filter((text) => text !== '');
+    const lines = page
+      .toStructuredText(options)
+      .asText()
+      .split('\n')
+      .filter((text) => text !== '');
     console.log(`\n### ${name}, options "${options}"\n`);
-    console.log('| Source | Extracted | Error rate | Presentation forms |\n| --- | --- | --- | --- |');
-    for (const [index, { source }] of arabicLines.entries()) {
-      const text = lines[index] ?? '';
-      const forms = text.match(/[\uFB50-\uFDFF\uFE70-\uFEFF]/g)?.length ?? 0;
+    if (lines.length === arabicLines.length) {
       console.log(
-        `| ${source} | \`${text}\` | ${percent(characterErrorRate(source, text))} | ${String(forms)} |`,
+        '| Source | Extracted | Error rate | Presentation forms |\n| --- | --- | --- | --- |',
       );
+      for (const [index, { source }] of arabicLines.entries()) {
+        const text = lines[index] ?? '';
+        const forms = text.match(/[\uFB50-\uFDFF\uFE70-\uFEFF]/g)?.length ?? 0;
+        console.log(
+          `| ${source} | \`${text}\` | ${percent(characterErrorRate(source, text))} | ${String(forms)} |`,
+        );
+      }
+    } else {
+      // Some lines were split, so they cannot be compared one by one.
+      for (const text of lines) console.log(`- \`${text}\``);
     }
     const all = arabicLines.map((line) => line.source).join('\n');
     console.log(`\nWhole page: ${percent(characterErrorRate(all, lines.join('\n')))}`);
@@ -38,9 +49,7 @@ function percent(rate: number): string {
 async function printWithChromium(): Promise<Uint8Array<ArrayBuffer>> {
   const require = createRequire(new URL('../../apps/web/package.json', import.meta.url));
   const font = readFileSync(
-    require.resolve(
-      '@fontsource-variable/noto-sans-arabic/files/noto-sans-arabic-arabic-wght-normal.woff2',
-    ),
+    require.resolve('@fontsource-variable/noto-sans-arabic/files/noto-sans-arabic-arabic-wght-normal.woff2'),
   ).toString('base64');
   const lines = arabicLines.map(({ source, base }) => `<p dir="${base}">${source}</p>`).join('');
 

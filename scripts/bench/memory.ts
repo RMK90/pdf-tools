@@ -5,10 +5,13 @@ import { readFileSync } from 'node:fs';
 export function peakMemoryOf(pid: number): number | undefined {
   if (process.platform === 'win32') {
     const command = `(Get-Process -Id ${String(pid)}).PeakWorkingSet64`;
-    return Number(execFileSync('powershell', ['-NoProfile', '-Command', command], { encoding: 'utf8' }));
+    return Number(
+      execFileSync('powershell', ['-NoProfile', '-Command', command], { encoding: 'utf8' }),
+    );
   }
   if (process.platform === 'linux') {
-    const [, kilobytes] = /^VmHWM:\s+(\d+) kB/m.exec(readFileSync(`/proc/${String(pid)}/status`, 'utf8')) ?? [];
+    const [, kilobytes] =
+      /^VmHWM:\s+(\d+) kB/m.exec(readFileSync(`/proc/${String(pid)}/status`, 'utf8')) ?? [];
     return kilobytes === undefined ? undefined : Number(kilobytes) * 1024;
   }
   return undefined;

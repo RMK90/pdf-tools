@@ -25,7 +25,10 @@ test('stops at the end of a block and at the end of the file', () => {
   expect([...source.read(18, 9)]).toEqual([18, 19]);
   expect([...source.read(23, 9)]).toEqual([23, 24]);
   expect([...source.read(25, 9)]).toEqual([]);
-  expect(reads).toEqual([[10, 10], [20, 5]]);
+  expect(reads).toEqual([
+    [10, 10],
+    [20, 5],
+  ]);
 });
 
 test('keeps recent blocks, because readers jump between the index and the content', () => {

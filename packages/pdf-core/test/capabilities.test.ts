@@ -47,7 +47,10 @@ function withTextField(): Pdf {
   field.put('DA', pdf.newString('/Helv 12 Tf 0 g'));
   const font = pdf.addSimpleFont(new mupdf.Font('Helvetica'));
   pdf.findPage(0).put('Annots', [field]);
-  pdf.getTrailer().get('Root').put('AcroForm', { Fields: [field], DR: { Font: { Helv: font } } });
+  pdf
+    .getTrailer()
+    .get('Root')
+    .put('AcroForm', { Fields: [field], DR: { Font: { Helv: font } } });
   return reopen(pdf);
 }
 
@@ -138,7 +141,12 @@ describe('images and size', () => {
       if (!old.isStream() || String(old.get('Subtype')) !== '/Image') continue;
       const pixels = pdf.loadImage(old).toPixmap();
       const [width, height] = [pixels.getWidth(), pixels.getHeight()];
-      const corners: mupdf.Point[] = [[0, 0], [width, 0], [width, height], [0, height]];
+      const corners: mupdf.Point[] = [
+        [0, 0],
+        [width, 0],
+        [width, height],
+        [0, height],
+      ];
       const smaller = pixels.warp(corners, width / 2, Math.ceil(height / 2)).asJPEG(40);
       const image = pdf.addImage(new mupdf.Image(smaller));
       old.writeRawStream(image.readRawStream());
@@ -160,10 +168,7 @@ describe('images and size', () => {
   });
 
   test('images-to-pdf: does not read WebP, so the browser has to decode it', () => {
-    const webp = Buffer.from(
-      'UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA',
-      'base64',
-    );
+    const webp = Buffer.from('UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA', 'base64');
     expect(() => new mupdf.Image(new Uint8Array(webp))).toThrow(/unknown image file format/);
   });
 
@@ -176,7 +181,16 @@ describe('images and size', () => {
   });
 
   test('resize-image: warp to exact pixels', () => {
-    const smaller = picture().warp([[0, 0], [200, 0], [200, 100], [0, 100]], 50, 25);
+    const smaller = picture().warp(
+      [
+        [0, 0],
+        [200, 0],
+        [200, 100],
+        [0, 100],
+      ],
+      50,
+      25,
+    );
     expect([smaller.getWidth(), smaller.getHeight()]).toEqual([50, 25]);
   });
 });
@@ -254,7 +268,13 @@ describe('content and forms', () => {
     const pdf = sample();
     const page = pdf.loadPage(0);
     const strokes = page.createAnnotation('Ink');
-    strokes.setInkList([[[10, 10], [50, 60], [90, 20]]]);
+    strokes.setInkList([
+      [
+        [10, 10],
+        [50, 60],
+        [90, 20],
+      ],
+    ]);
     strokes.update();
     const image = page.createAnnotation('Stamp');
     image.setRect([100, 100, 200, 150]);

@@ -127,7 +127,9 @@ function save(document: mupdf.PDFDocument): Blob {
   const buffer = document.saveToBuffer('');
   try {
     // The blob copies the bytes out of the engine's memory.
-    return new Blob([buffer.asUint8Array() as Uint8Array<ArrayBuffer>], { type: 'application/pdf' });
+    return new Blob([buffer.asUint8Array() as Uint8Array<ArrayBuffer>], {
+      type: 'application/pdf',
+    });
   } finally {
     buffer.destroy();
   }
@@ -143,6 +145,7 @@ function guard<Result>(action: () => Result): Result {
 
 function toEngineError(error: unknown, fallback: 'engine-failed' | 'not-a-pdf'): EngineError {
   if (error instanceof EngineError) return error;
-  const outOfMemory = error instanceof Error && /malloc|calloc|realloc|out of memory/i.test(error.message);
+  const outOfMemory =
+    error instanceof Error && /malloc|calloc|realloc|out of memory/i.test(error.message);
   return new EngineError(outOfMemory ? 'too-large' : fallback);
 }
