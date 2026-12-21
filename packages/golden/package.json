@@ -1,0 +1,20 @@
+{
+  "name": "@pdf-tools/golden",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-or-later",
+  "exports": {
+    ".": "./src/index.ts",
+    "./cases": "./src/cases.ts",
+    "./raster": "./src/raster.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@pdf-tools/pdf-core": "workspace:*",
+    "mupdf": "1.28.6",
+    "pixelmatch": "8.0.0"
+  }
+}

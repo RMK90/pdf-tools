@@ -1,0 +1,38 @@
+# How the engine is tested
+
+| Suite | Files | Runs in | Command |
+| --- | --- | --- | --- |
+| Unit | Made in the test | Node | `pnpm test` |
+| Golden | Synthetic, from `fixtures/` | Node, Chromium, Firefox, WebKit | `pnpm test`, `pnpm test:e2e` |
+| Corpus | Private library | Node, on the owner's computer only | `pnpm corpus:run` |
+
+## Fixtures
+
+`fixtures/index.ts` lists every small document. They are written on demand, byte for byte the same each time, and never committed. The PDF structure and the encryption are hand-written from the standard, so a fixture does not repeat the engine's own mistakes. Two exceptions: MuPDF encodes the JPEG data, and draws the picture for the scanned pages.
+
+## Golden files
+
+`packages/golden/golden/` holds the expected structure of each result: pages, boxes, rotation, text, bookmarks, links, annotations, form fields, attachments, encryption and metadata. Dates and the producer are replaced by a fixed word, and file ids are left out.
+
+- Update after an intended change: `pnpm vitest run packages/golden -u`. Read the difference before committing it.
+- Pictures are compared too, at 72 dots per inch, with a small tolerance for shade and smoothed edges. No pictures are committed: results are compared with their source.
+- Golden files record what the engine does, not always what is right. The Arabic text in them is in the wrong order, and merged files have lost their links. What is right but missing is in `packages/golden/test/known-gaps.test.ts`.
+
+**Known gaps** use `test.fails`: the test passes while the gap exists and fails once it is closed. Then change it to a normal test.
+
+## Node stands in for the browser
+
+The corpus runner works in Node, because a browser cannot walk through hundreds of private files unattended. Its results count for browsers only if both behave the same.
+
+| Assumption | Why it should hold | How it is checked |
+| --- | --- | --- |
+| Same engine | Both load the same `.wasm` file | One exact version in the lockfile |
+| Same code around it | Both use `createMupdfEngine` from `packages/pdf-core` | `scripts/corpus/worker.ts` imports nothing else from the engine |
+| Same results | WebAssembly gives the same results everywhere | `e2e/golden.spec.ts`: each browser must match the golden files exactly, and show the same first page as Node |
+
+What differs, and is therefore not covered by a corpus run:
+
+- **Reading files:** Node reads with `readSync`, browsers with `FileReaderSync`. Both feed the same block cache.
+- **Memory:** the runner allows 2 GB per file, about the limit of WebAssembly. A phone allows much less. Use `--memory` to try a lower limit.
+- **Speed:** several files run at once in Node. Use `pnpm bench` for times in browsers.
+- **Everything outside the engine:** interface, downloads, messages. The end-to-end tests cover those.

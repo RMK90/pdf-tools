@@ -7,10 +7,11 @@ import tseslint from 'typescript-eslint';
 export default defineConfig(
   globalIgnores([
     '**/dist/',
-    '**/dist-bench/',
+    '**/dist-*/',
     '**/.astro/',
     '**/coverage/',
     'corpus/',
+    'corpus-reports/',
     'playwright-report/',
     'test-results/',
   ]),

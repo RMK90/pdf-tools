@@ -85,3 +85,10 @@ test('covers several platforms at once', () => {
     'not-windows@1.0.0',
   ]);
 });
+
+test('can leave out development tools and packages tied to a platform', () => {
+  const platforms = { os: [], cpu: [], libc: [] };
+  expect(expectedPackages(lockfile, platforms, { production: true })).toEqual([
+    '@scope/plain@1.0.0',
+  ]);
+});

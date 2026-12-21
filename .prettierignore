@@ -2,8 +2,10 @@
 *.md
 pnpm-lock.yaml
 corpus/
+!scripts/corpus/
 dist/
-dist-bench/
+dist-*/
+packages/golden/golden/
 .astro/
 coverage/
 playwright-report/

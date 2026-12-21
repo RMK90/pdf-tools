@@ -21,9 +21,21 @@ listen({
     mountMerge(document.body, t, (status) => {
       send(window.parent, __SHELL_ORIGIN__, status);
     });
+    document.body.append(noticesLink(t('footer.notices')));
     reportHeight();
   },
 });
+
+/** A download, because following a link would replace the tool and lose the chosen files. */
+function noticesLink(text: string): HTMLElement {
+  const link = document.createElement('a');
+  link.href = '/THIRD_PARTY_NOTICES.txt';
+  link.download = '';
+  link.textContent = text;
+  const footer = document.createElement('footer');
+  footer.append(link);
+  return footer;
+}
 
 function reportHeight(): void {
   let last = 0;

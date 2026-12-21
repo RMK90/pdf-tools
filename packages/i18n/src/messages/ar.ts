@@ -32,4 +32,5 @@ export const ar = {
   'error.not-a-pdf': 'أحد الملفات ليس ملف PDF أو أنه تالف.',
   'error.engine-failed': 'حدث خطأ ما. أعد تحميل الصفحة وحاول مرة أخرى.',
   'footer.source': 'الشيفرة المصدرية (الإصدار {revision})',
+  'footer.notices': 'تراخيص مكونات الجهات الخارجية',
 } as const satisfies Record<keyof typeof en, Message>;

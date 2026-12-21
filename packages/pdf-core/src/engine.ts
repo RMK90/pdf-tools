@@ -26,6 +26,8 @@ export interface Engine {
   readonly pageCount: (id: DocumentId) => number;
   /** Scale 1 is 72 dots per inch. */
   readonly renderPage: (id: DocumentId, index: number, scale: number) => RenderedPage;
+  /** In the order the engine finds it, which is not always reading order for Arabic. */
+  readonly extractText: (id: DocumentId, index: number) => string;
   /** Makes a new document from all pages of the given ones, in order. */
   readonly merge: (ids: readonly DocumentId[]) => DocumentId;
   readonly save: (id: DocumentId) => Blob;

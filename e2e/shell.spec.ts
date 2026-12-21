@@ -59,7 +59,7 @@ for (const { path, locale } of samplePages) {
       const revision =
         config.source.revision ??
         execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
-      await expect(page.locator('footer a')).toHaveAttribute(
+      await expect(page.locator('footer a').first()).toHaveAttribute(
         'href',
         `${config.source.repository}/tree/${revision}`,
       );

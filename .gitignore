@@ -1,7 +1,8 @@
 corpus/
+!scripts/corpus/
 node_modules/
 dist/
-dist-bench/
+dist-*/
 .astro/
 coverage/
 playwright-report/
@@ -14,3 +15,5 @@ __pycache__/
 *.log
 .DS_Store
 Thumbs.db
+corpus-reports/
+THIRD_PARTY_NOTICES

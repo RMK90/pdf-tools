@@ -8,7 +8,7 @@ A dependency may be added only if its licence is compatible with AGPL-3.0-or-lat
 
 | Status | Licences |
 | --- | --- |
-| Allowed | MIT, 0BSD, BlueOak-1.0.0, BSD-2-Clause, BSD-3-Clause, ISC, Zlib, IJG, FTL, Apache-2.0, MPL-2.0, LGPL-2.1-or-later, LGPL-3.0, GPL-3.0, GPL-2.0-or-later, AGPL-3.0, SIL OFL-1.1 (fonts), CC0, CC-BY-4.0 (data and docs) |
+| Allowed | MIT, 0BSD, BlueOak-1.0.0, BSD-2-Clause, BSD-3-Clause, ISC, Zlib, IJG, FTL, MIT-Modern-Variant, Unicode-3.0, Unicode-DFS-2016, Apache-2.0 (also WITH LLVM-exception), MPL-2.0, LGPL-2.1-or-later, LGPL-3.0, GPL-3.0, GPL-2.0-or-later, AGPL-3.0, SIL OFL-1.1 (fonts), CC0, CC-BY-4.0 (data and docs) |
 | Not allowed | Proprietary, SSPL, BUSL, Elastic Licence, any non-commercial or no-derivatives licence, GPL-2.0-only, model licences with revenue caps or use restrictions |
 | Ask first | Anything not listed, dual-licensed packages where the open option is unclear, model weights with a custom licence |
 
@@ -18,8 +18,22 @@ A dependency may be added only if its licence is compatible with AGPL-3.0-or-lat
 2. Check transitive dependencies with `pnpm licences:check` (and the Python equivalent). The allow-list it uses is `scripts/licences/policy.json`; keep it in step with the table above. The check reads declared licences only, so also look for bundled fonts, WASM libraries and data files inside the package.
 3. Add a row to the register with the date verified.
 4. Keep required notices: the build generates `THIRD_PARTY_NOTICES` from the register and lockfiles.
-5. IJG licence (libjpeg-turbo): anything we ship that contains it must carry this line in its notices: "This software is based in part on the work of the Independent JPEG Group."
-6. FTL (FreeType): anything we ship that contains FreeType must credit it in its documentation. Use the line from the licence, with the year of the version: "Portions of this software are copyright © <year> The FreeType Project (www.freetype.org). All rights reserved." The MuPDF binary contains it.
+5. If a licence demands a credit line, add it under "Credit lines" below.
+6. If a package contains a compiled binary, audit the binary and list its parts in a table, with the texts to ship under `docs/notices/`. A part whose licence has no SPDX id needs an entry under `components` in `policy.json` that points to its text. The licence check reads both.
+
+`pnpm notices:build` writes `THIRD_PARTY_NOTICES` from this file, `docs/notices/` and the lockfile. `pnpm build` runs it, and both sites publish the result.
+
+## Credit lines
+
+Shown at the top of `THIRD_PARTY_NOTICES`, word for word. Change the year when FreeType in MuPDF is updated.
+
+From the IJG licence, for libjpeg:
+
+> This software is based in part on the work of the Independent JPEG Group.
+
+From the FreeType licence, with the year of the version in use:
+
+> Portions of this software are copyright © 2026 The FreeType Project (https://freetype.org). All rights reserved.
 
 ## Register
 
@@ -29,10 +43,10 @@ Status values: `proposed` (named in the plan, not yet verified), `verified` (lic
 | --- | --- | --- | --- | --- | --- | --- |
 | Astro | Static site | `astro` 7.5.2 | MIT | verified | 2026-12-21 | Installed |
 | Tailwind CSS | Styling | `tailwindcss` 4.3.5, `@tailwindcss/vite` 4.3.5 | MIT | verified | 2026-12-21 | Installed |
-| MuPDF WASM (`mupdf`) | Browser PDF engine | `mupdf` 1.28.6 | AGPL-3.0-or-later | verified | 2026-12-21 | Installed. Source headers confirm "or any later version". Contents of the binary: see below. Shipping it needs the IJG and FreeType lines above |
-| qpdf (WASM build) | Encrypt, decrypt, repair | `@neslinesli93/qpdf-wasm` 0.3.1 | ISC (wrapper), Apache-2.0 (qpdf), Zlib (zlib), IJG AND BSD-3-Clause AND Zlib (libjpeg-turbo) | verified | 2026-12-21 | Not installed and not needed: MuPDF covers this role except linearising (S03) |
-| pdf.js | Rendering fallback | `pdfjs-dist` 6.5.438 | Apache-2.0 (code) | verified | 2026-12-21 | Not installed. **Condition: never ship `standard_fonts/LiberationSans-*.ttf`.** See "Fonts in pdf.js" below. `standardFontDataUrl` is optional |
-| pdf-lib (fork) | Page assembly | `@cantoo/pdf-lib` 2.11.1 | MIT | verified | 2026-12-21 | Not installed and not needed: MuPDF covers this role (S03) |
+| MuPDF WASM (`mupdf`) | Browser PDF engine | `mupdf` 1.28.6 | AGPL-3.0-or-later | verified | 2026-12-21 | Installed. Source headers confirm "or any later version". Contents of the binary: see below. The audit covers this version only |
+| qpdf (WASM build) | Not used | `@neslinesli93/qpdf-wasm` 0.3.1 | ISC (wrapper), Apache-2.0 (qpdf), Zlib (zlib), IJG AND BSD-3-Clause AND Zlib (libjpeg-turbo) | verified | 2026-12-21 | Dropped from the browser: MuPDF is the only PDF engine there (D-024). qpdf on the server is a separate choice |
+| pdf.js | Not used | `pdfjs-dist` 6.5.438 | Apache-2.0 (code) | verified | 2026-12-21 | Dropped (D-024). **If it ever returns: never ship `standard_fonts/LiberationSans-*.ttf`.** See "Fonts in pdf.js" below |
+| pdf-lib (fork) | Not used | `@cantoo/pdf-lib` 2.11.1 | MIT | verified | 2026-12-21 | Dropped (D-024) |
 | Tesseract.js | Latin OCR in browser | `tesseract.js` 7.0.0 | Apache-2.0 | verified | 2026-12-21 | Not installed. By default it downloads its worker, core and language data from cdn.jsdelivr.net: self-host all three (hard rule 9) |
 | Zod | Options validation | `zod` 4.6.7 | MIT | verified | 2026-12-21 | Installed |
 | Vitest | Unit tests | `vitest` 5.1.2 | MIT | verified | 2026-12-21 | Installed |
@@ -71,6 +85,7 @@ Licences read in the upstream repositories on 2026-12-21.
 | axe-core for Playwright | Accessibility checks in browser tests | `@axe-core/playwright` 4.14.1 | MPL-2.0 | verified | 2026-12-21 | Tests only, not shipped |
 | PostCSS | Parses CSS for the direction lint | `postcss` 8.5.35 | MIT | verified | 2026-12-21 | |
 | yaml | Reads the lockfile for the licence check | `yaml` 2.9.1 | ISC | verified | 2026-12-21 | |
+| pixelmatch | Compares pictures in tests | `pixelmatch` 8.0.0, with `pngjs` 7.0.0 | ISC, MIT | verified | 2026-12-21 | Tests only, not shipped |
 | simple-git-hooks | Installs the Git identity hook | `simple-git-hooks` 2.14.0 | MIT | verified | 2026-12-21 | |
 | GitHub Actions | CI steps | `actions/checkout` 7.0.1, `actions/setup-node` 7.2.0, `actions/cache` 6.1.0, `actions/upload-artifact` 7.0.2, `pnpm/action-setup` 6.1.1 | MIT | verified | 2026-12-21 | Pinned by commit SHA |
 
@@ -91,38 +106,43 @@ Not audited: libraries compiled into the Tesseract WASM files. Their publisher r
 ## Contents of the MuPDF binary
 
 `mupdf-wasm.wasm` from `mupdf` 1.28.6, audited 2026-12-21. Evidence: build script and submodule commits
-of tag 1.28.6, licence files at those commits, and names and font bytes found in the binary.
+of tag 1.28.6, licence files at those commits, and names and font bytes found in the binary. Repeat the
+audit when the version changes.
 
-| Part | Licence | In policy | Evidence |
+| Part | Licence | Notices | Evidence |
 | --- | --- | --- | --- |
-| MuPDF, jbig2dec | AGPL-3.0-or-later | yes | Source headers, `LICENSE` |
-| FreeType | FTL, chosen over GPL-2.0-or-later | yes (D-020) | `LICENSE.TXT`, `docs/FTL.TXT`. The BDF and PCF drivers are not built in |
-| **HarfBuzz** | **MIT-Modern-Variant ("Old MIT")** | **not listed** | `COPYING` |
-| libjpeg | IJG | yes | `README` |
-| Little CMS (Artifex fork) | MIT | yes | `LICENSE` |
-| OpenJPEG | BSD-2-Clause | yes | `LICENSE` |
-| zlib | Zlib | yes | `LICENSE` |
-| Gumbo | Apache-2.0 | yes | `COPYING` |
-| cmark-gfm | BSD-2-Clause and MIT | yes | `COPYING` |
-| ucdn | ISC | yes | Source header |
-| AES code | BSD-3-Clause | yes | Source header |
-| **RC4 and MD5 code** | **Short BSD-style texts without an SPDX id** | **not listed** | Source headers of `crypt-arc4.c`, `crypt-md5.c` |
-| **SHA-2 code** | **Public domain** | **not listed** | Source header of `crypt-sha2.c` |
-| **Bidirectional text code** | **Based on the Unicode reference code. The file says "Copyright (C) 1999, ASMUS, Inc. All Rights Reserved" and gives no terms** | **unclear** | Source header of `bidi.c` |
-| **Unicode character tables** | **Unicode licence (Unicode-3.0 or older)** | **not listed** | Generated from Unicode data, in ucdn and HarfBuzz |
-| Adobe character maps | BSD-3-Clause | yes | File headers. Some shortened files carry no notice |
-| Nimbus fonts, Standard Symbols, Dingbats (14 fonts) | OFL-1.1 | yes | `OFL.txt`; every font found byte for byte |
-| Droid Sans Fallback | Apache-2.0 | yes | `NOTICE`; found in full |
-| Emscripten run time, musl | MIT | yes | Emscripten 4.0.8, used by the build script |
-| **LLVM compiler-rt** | **Apache-2.0 WITH LLVM-exception** | **exception not listed** | Emscripten 4.0.8, `LICENSE.TXT` |
+| MuPDF | `AGPL-3.0-or-later` | `LICENSE` | Source headers |
+| jbig2dec | `AGPL-3.0-or-later` | `docs/notices/mupdf/jbig2dec.txt` | `LICENSE` |
+| FreeType | `FTL`, chosen over GPL-2.0-or-later | `docs/notices/mupdf/freetype.txt` | `LICENSE.TXT`, `docs/FTL.TXT`. The BDF and PCF drivers are not built in |
+| HarfBuzz | `MIT-Modern-Variant` | `docs/notices/mupdf/harfbuzz.txt` | `COPYING` |
+| libjpeg | `IJG` | `docs/notices/mupdf/libjpeg.txt` | `README` |
+| Little CMS (Artifex fork) | `MIT` | `docs/notices/mupdf/lcms2.txt` | `LICENSE` |
+| OpenJPEG | `BSD-2-Clause` | `docs/notices/mupdf/openjpeg.txt` | `LICENSE` |
+| zlib | `Zlib` | `docs/notices/mupdf/zlib.txt` | `LICENSE` |
+| Gumbo | `Apache-2.0` | `docs/notices/mupdf/gumbo.txt` | `COPYING` |
+| cmark-gfm | `BSD-2-Clause AND MIT` | `docs/notices/mupdf/cmark-gfm.txt` | `COPYING` |
+| ucdn | `ISC` | `docs/notices/mupdf/ucdn.txt` | Source header |
+| AES code | `BSD-3-Clause` | `docs/notices/mupdf/crypt-aes.txt` | Source header |
+| RC4 code | `LicenseRef-Kaukonen-RC4` | `docs/notices/mupdf/crypt-arc4.txt` | Header of `crypt-arc4.c`. Override in the policy |
+| MD5 code | `LicenseRef-Peslyak-MD5` | `docs/notices/mupdf/crypt-md5.txt` | Header of `crypt-md5.c`. Override in the policy |
+| SHA-2 code | `LicenseRef-Public-Domain` | `docs/notices/mupdf/crypt-sha2.txt` | Header of `crypt-sha2.c`. Override in the policy |
+| Bidirectional text code | `Unicode-3.0` | `docs/notices/mupdf/bidi.txt` | `bidi-std.c` line 230 and `bidi-imp.h` line 16: "Distributed under the Terms of Use in http://www.unicode.org/copyright.html". Those terms place Unicode software under Unicode-3.0 (read 2026-12-21). See the note below |
+| Unicode character tables | `Unicode-3.0` | `docs/notices/mupdf/unicode.txt` | Generated from Unicode 16.0.0 (`ucdn_db.h`) and 17.0.0 (`hb-ucd-table.hh`) |
+| Adobe character maps | `BSD-3-Clause` | `docs/notices/mupdf/cmaps.txt` | File headers. Some shortened files carry no notice |
+| Nimbus fonts, Standard Symbols, Dingbats (14 fonts) | `OFL-1.1` | `docs/notices/mupdf/fonts-urw.txt` | `OFL.txt`; every font found byte for byte |
+| Droid Sans Fallback | `Apache-2.0` | `docs/notices/mupdf/fonts-droid.txt` | `NOTICE`; found in full |
+| Emscripten run time | `MIT`, chosen over NCSA | `docs/notices/mupdf/emscripten.txt` | Emscripten 4.0.8, used by the build script |
+| musl | `MIT` | `docs/notices/mupdf/musl.txt` | Emscripten 4.0.8, `COPYRIGHT` |
+| dlmalloc | `CC0-1.0` | `docs/notices/mupdf/dlmalloc.txt` | Default allocator of Emscripten 4.0.8. Assumed: it leaves no trace in the binary |
+| LLVM compiler-rt | `Apache-2.0 WITH LLVM-exception` | `docs/notices/mupdf/compiler-rt.txt` | Emscripten 4.0.8, `LICENSE.TXT` |
 
 Not in the binary: Brotli, MuJS, extract, the XPS and SVG readers, Tesseract, Leptonica, the Noto and
 Charis fonts, Droid Sans Fallback Full.
 
-All the parts in bold are permissive or public domain as far as their texts go, except that the
-bidirectional text code gives no terms of its own. Artifex publishes the whole under the AGPL. They
-are outside the written policy, so the owner decides (asked in the S03 report). Settle this before the
-first deployment.
+**Bidirectional text code.** The two files with the Unicode algorithm carry the Unicode terms. A third
+file, `bidi.c`, is the part that calls them. Its header names Picsel (2004) and the 1999 Unicode
+reference code with "All Rights Reserved" and gives no terms of its own. Artifex publishes that file as
+part of MuPDF under the AGPL.
 
 ## Fonts in pdf.js
 

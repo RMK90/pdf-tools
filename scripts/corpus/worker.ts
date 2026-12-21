@@ -1,0 +1,155 @@
+import { readFileSync } from 'node:fs';
+import { parentPort, workerData } from 'node:worker_threads';
+import { countErrors } from '../arabic/cer.ts';
+import type { Engine } from '../../packages/pdf-core/src/node.ts';
+import type { FileResult, OperationName, OperationResult } from './report.ts';
+
+/**
+ * Works on one file and ends. A new worker for every file means that a crash, a hang or a memory
+ * leak stays with the file that caused it, and that memory is measured per file.
+ */
+export interface Task {
+  readonly file: string;
+  readonly password: string;
+  readonly memoryLimit: number;
+  readonly work: InspectWork | RunWork;
+}
+
+/** Finds out what the manifest needs to know. */
+interface InspectWork {
+  readonly type: 'inspect';
+}
+
+interface RunWork {
+  readonly type: 'run';
+  readonly operations: readonly OperationName[];
+  readonly pages: number | undefined;
+  readonly truthFile: string | undefined;
+}
+
+export type Message =
+  | { readonly type: 'inspected'; readonly pages: number; readonly pagesWithText: number }
+  | { readonly type: 'started'; readonly operation: OperationName }
+  | {
+      readonly type: 'finished';
+      readonly operation: OperationName;
+      readonly result: OperationResult;
+    }
+  | {
+      readonly type: 'measured';
+      readonly values: Pick<FileResult, 'memoryBytes' | 'accuracy' | 'notScored'>;
+    };
+
+/** Thrown when an operation ends without an error but its result is wrong. */
+class WrongResult extends Error {}
+
+const { file, password, memoryLimit, work } = workerData as Task;
+const post = (message: Message) => parentPort?.postMessage(message);
+
+limitMemory(memoryLimit);
+// Loaded after the limit is in place, because the engine reserves memory while it starts.
+const { bytesSource, createMupdfEngine, EngineError, openFile } =
+  await import('@pdf-tools/pdf-core/node');
+
+if (work.type === 'inspect') inspect(createMupdfEngine());
+else await run(createMupdfEngine(), work);
+
+/** The engine reports a refused request as "too-large", the same as at the limit of a browser. */
+function limitMemory(limit: number): void {
+  const PAGE = 65_536;
+  // eslint-disable-next-line @typescript-eslint/unbound-method -- called with its own "this" below
+  const { grow } = WebAssembly.Memory.prototype;
+  WebAssembly.Memory.prototype.grow = function (this: WebAssembly.Memory, pages) {
+    if (this.buffer.byteLength + pages * PAGE > limit) throw new RangeError('Memory limit');
+    return grow.call(this, pages);
+  };
+}
+
+function inspect(engine: Engine): void {
+  const id = engine.open(openFile(file).source, password || undefined);
+  const pages = engine.pageCount(id);
+  let pagesWithText = 0;
+  for (let page = 0; page < pages; page++) {
+    if (hasUsableText(engine.extractText(id, page))) pagesWithText++;
+  }
+  post({ type: 'inspected', pages, pagesWithText });
+}
+
+/** A scanner may add a page number or a stamp as text, and a broken font gives unknown signs. */
+function hasUsableText(text: string): boolean {
+  const readable = text.match(/[\p{L}\p{N}]/gu)?.length ?? 0;
+  const unreadable = text.match(/[\uFFFD\p{Co}]/gu)?.length ?? 0;
+  return readable >= 10 && readable > unreadable;
+}
+
+async function run(engine: Engine, { operations, pages, truthFile }: RunWork): Promise<void> {
+  let id = 0;
+  let measured: Pick<FileResult, 'accuracy' | 'notScored'> = {};
+  const expectPages = (document: number, expected: number) => {
+    if (engine.pageCount(document) !== expected) throw new WrongResult('wrong-page-count');
+  };
+
+  const actions: Record<OperationName, () => void | Promise<void>> = {
+    open() {
+      id = engine.open(openFile(file).source, password || undefined);
+    },
+    pageCount() {
+      expectPages(id, pages ?? Math.max(1, engine.pageCount(id)));
+    },
+    renderPage() {
+      engine.renderPage(id, 0, 1);
+    },
+    merge() {
+      const merged = engine.merge([id, id]);
+      expectPages(merged, engine.pageCount(id) * 2);
+      engine.close(merged);
+    },
+    async saveReopen() {
+      const saved = new Uint8Array(await engine.save(id).arrayBuffer());
+      const reopened = engine.open(bytesSource(saved), password || undefined);
+      expectPages(reopened, engine.pageCount(id));
+      engine.close(reopened);
+    },
+    extractText() {
+      const count = engine.pageCount(id);
+      const text = Array.from({ length: count }, (_, page) => engine.extractText(id, page));
+      if (truthFile !== undefined) measured = score(text.join('\n'), truthFile);
+    },
+  };
+
+  let isOpen = true;
+  for (const operation of operations) {
+    if (!isOpen) {
+      post({ type: 'finished', operation, result: { status: 'skipped' } });
+      continue;
+    }
+    post({ type: 'started', operation });
+    const start = performance.now();
+    const elapsed = () => Math.round((performance.now() - start) * 10) / 10;
+    let result: OperationResult;
+    try {
+      await actions[operation]();
+      result = { status: 'passed', ms: elapsed() };
+    } catch (error) {
+      result = { status: 'failed', ms: elapsed(), code: codeOf(error) };
+      if (operation === 'open') isOpen = false;
+    }
+    post({ type: 'finished', operation, result });
+  }
+  post({ type: 'measured', values: { memoryBytes: engine.memoryBytes(), ...measured } });
+}
+
+function score(text: string, truthFile: string): Pick<FileResult, 'accuracy' | 'notScored'> {
+  // Tables and bank statements have a CSV as ground truth. Later tools will use those.
+  if (!truthFile.toLowerCase().endsWith('.txt')) return { notScored: 'not-a-text-file' };
+  const accuracy = countErrors(readFileSync(truthFile, 'utf8'), text);
+  return accuracy === undefined ? { notScored: 'too-long' } : { accuracy };
+}
+
+/** Only fixed words leave the worker. Messages can quote the document or name the file. */
+function codeOf(error: unknown): string {
+  if (error instanceof EngineError) return error.code;
+  if (error instanceof WrongResult) return error.message;
+  if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return 'file-missing';
+  return 'unexpected-error';
+}

@@ -9,6 +9,9 @@
     "Zlib",
     "IJG",
     "FTL",
+    "MIT-Modern-Variant",
+    "Unicode-3.0",
+    "Unicode-DFS-2016",
     "Apache-2.0",
     "MPL-2.0",
     "LGPL-2.1-or-later",
@@ -26,6 +29,26 @@
     "CC0-1.0",
     "CC-BY-4.0"
   ],
-  "allowedExceptions": [],
-  "overrides": []
+  "allowedExceptions": ["LLVM-exception"],
+  "overrides": [],
+  "components": [
+    {
+      "component": "RC4 code",
+      "licence": "LicenseRef-Kaukonen-RC4",
+      "evidence": "docs/notices/mupdf/crypt-arc4.txt",
+      "justification": "Header of source/fitz/crypt-arc4.c: redistribution in source and binary form is permitted if the notice is retained. Owner approved (D-022)."
+    },
+    {
+      "component": "MD5 code",
+      "licence": "LicenseRef-Peslyak-MD5",
+      "evidence": "docs/notices/mupdf/crypt-md5.txt",
+      "justification": "Header of source/fitz/crypt-md5.c: public domain, or else redistribution and use permitted without conditions. Owner approved (D-022)."
+    },
+    {
+      "component": "SHA-2 code",
+      "licence": "LicenseRef-Public-Domain",
+      "evidence": "docs/notices/mupdf/crypt-sha2.txt",
+      "justification": "Header of source/fitz/crypt-sha2.c: put into the public domain. Owner approved (D-022)."
+    }
+  ]
 }

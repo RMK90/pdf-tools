@@ -16,6 +16,7 @@
     "@pdf-tools/pdf-core": "workspace:*"
   },
   "devDependencies": {
+    "@pdf-tools/golden": "workspace:*",
     "vite": "8.4.4"
   }
 }

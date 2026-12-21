@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { findViolations, parsePolicy } from './evaluate.ts';
 
-const base = { allowed: ['MIT'], allowedExceptions: [], overrides: [] };
+const base = { allowed: ['MIT'], allowedExceptions: [], overrides: [], components: [] };
 const override = {
   package: 'odd',
   version: '1.0.0',
