@@ -1,0 +1,27 @@
+---
+import { createTranslator, isLocale, locales } from '@pdf-tools/i18n';
+import type { Page } from '@pdf-tools/tools';
+
+interface Props {
+  page: Page;
+}
+
+const { page } = Astro.props;
+const t = createTranslator(page.locale);
+const others = Object.entries(page.alternates).filter(([locale]) => locale !== page.locale);
+---
+
+<nav aria-label={t('nav.language')}>
+  <ul class="flex gap-4">
+    {others.map(
+      ([locale, path]) =>
+        isLocale(locale) && (
+          <li>
+            <a href={encodeURI(path)} hreflang={locale} lang={locale} class="underline">
+              {locales[locale].name}
+            </a>
+          </li>
+        ),
+    )}
+  </ul>
+</nav>

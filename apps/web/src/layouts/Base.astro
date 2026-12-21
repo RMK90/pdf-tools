@@ -1,0 +1,83 @@
+---
+import { createTranslator, locales, type PageContent } from '@pdf-tools/i18n';
+import type { Page } from '@pdf-tools/tools';
+import LanguageSwitcher from '../components/LanguageSwitcher.astro';
+import { buildJsonLd, serialiseJsonLd } from '../lib/json-ld.ts';
+import { absoluteUrl, config, defaultLocale, revision, sourceUrl } from '../lib/site.ts';
+import '../styles/global.css';
+
+interface Props {
+  page: Page;
+  text: Pick<PageContent, 'title' | 'description'> & Partial<Pick<PageContent, 'howTo' | 'faq'>>;
+}
+
+const { page, text } = Astro.props;
+const { locale, alternates } = page;
+const { SITE_NAME } = config;
+const t = createTranslator(locale);
+const url = absoluteUrl(page.path);
+const title = `${text.title} | ${SITE_NAME}`;
+const fallback = alternates[defaultLocale];
+const jsonLd = buildJsonLd({
+  url,
+  locale,
+  name: page.tool ? text.title : SITE_NAME,
+  description: text.description,
+  howTo: text.howTo ?? [],
+  faq: text.faq ?? [],
+});
+---
+
+<!doctype html>
+<html lang={locale} dir={locales[locale].dir}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={text.description} />
+    {!page.indexable && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={url} />
+    {Object.entries(alternates).map(([lang, path]) => (
+      <link rel="alternate" hreflang={lang} href={absoluteUrl(path)} />
+    ))}
+    {fallback && <link rel="alternate" hreflang="x-default" href={absoluteUrl(fallback)} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={text.title} />
+    <meta property="og:description" content={text.description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:locale" content={locales[locale].openGraph} />
+    {Object.entries(locales)
+      .filter(([other]) => other !== locale && other in alternates)
+      .map(([, { openGraph }]) => (
+        <meta property="og:locale:alternate" content={openGraph} />
+      ))}
+    <script is:inline type="application/ld+json" set:html={serialiseJsonLd(jsonLd)} />
+  </head>
+  <body class="flex min-h-dvh flex-col bg-white text-slate-900">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:bg-white focus:p-2"
+    >
+      {t('nav.skip')}
+    </a>
+    <header class="border-b border-slate-200">
+      <div class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-4 px-4 py-3">
+        <a href={`/${locale}/`} class="text-lg font-semibold" data-testid="site-name">
+          <bdi>{SITE_NAME}</bdi>
+        </a>
+        <LanguageSwitcher page={page} />
+      </div>
+    </header>
+    <main id="main" tabindex="-1" class="mx-auto w-full max-w-4xl grow px-4 py-8">
+      <slot />
+    </main>
+    <footer class="border-t border-slate-200">
+      <div class="mx-auto max-w-4xl px-4 py-4 text-sm">
+        <a href={sourceUrl} class="underline">
+          {t('footer.source', { revision: revision.slice(0, 7) })}
+        </a>
+      </div>
+    </footer>
+  </body>
+</html>

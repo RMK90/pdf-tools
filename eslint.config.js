@@ -1,5 +1,6 @@
 import eslint from '@eslint/js';
 import prettier from 'eslint-config-prettier/flat';
+import astro from 'eslint-plugin-astro';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
@@ -19,5 +20,8 @@ export default defineConfig(
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
     },
   },
+  // Type-aware rules do not run in .astro files. "astro check" covers their types.
+  { files: ['**/*.astro'], extends: [eslint.configs.recommended, tseslint.configs.strict] },
+  astro.configs.recommended,
   prettier,
 );
