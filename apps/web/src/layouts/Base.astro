@@ -1,7 +1,8 @@
 ---
-import { createTranslator, locales, type PageContent } from '@pdf-tools/i18n';
+import { createPartsTranslator, createTranslator, locales, type PageContent } from '@pdf-tools/i18n';
 import type { Page } from '@pdf-tools/tools';
 import LanguageSwitcher from '../components/LanguageSwitcher.astro';
+import Message from '../components/Message.astro';
 import { buildJsonLd, serialiseJsonLd } from '../lib/json-ld.ts';
 import { absoluteUrl, config, defaultLocale, revision, sourceUrl } from '../lib/site.ts';
 import '../styles/global.css';
@@ -15,6 +16,9 @@ const { page, text } = Astro.props;
 const { locale, alternates } = page;
 const { SITE_NAME } = config;
 const t = createTranslator(locale);
+const sourceLink = createPartsTranslator(locale)('footer.source', {
+  revision: revision.slice(0, 7),
+});
 const url = absoluteUrl(page.path);
 const title = `${text.title} | ${SITE_NAME}`;
 const fallback = alternates[defaultLocale];
@@ -75,7 +79,7 @@ const jsonLd = buildJsonLd({
     <footer class="border-t border-slate-200">
       <div class="mx-auto max-w-4xl px-4 py-4 text-sm">
         <a href={sourceUrl} class="underline">
-          {t('footer.source', { revision: revision.slice(0, 7) })}
+          <Message parts={sourceLink} />
         </a>
       </div>
     </footer>

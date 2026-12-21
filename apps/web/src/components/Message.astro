@@ -1,0 +1,13 @@
+---
+import type { MessagePart } from '@pdf-tools/i18n';
+
+interface Props {
+  /** From createPartsTranslator. */
+  parts: readonly MessagePart[];
+}
+
+const { parts } = Astro.props;
+---
+
+{/* Inserted values may run in another direction than the sentence around them. */}
+{parts.map(({ type, text }) => (type === 'value' ? <bdi>{text}</bdi> : text))}

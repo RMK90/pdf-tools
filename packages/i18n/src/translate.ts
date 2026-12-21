@@ -1,4 +1,4 @@
-import { formatMessage, type Catalogue } from './format.ts';
+import { formatMessage, formatParts, type Catalogue, type MessagePart } from './format.ts';
 import type { Locale } from './locales.ts';
 import { ar } from './messages/ar.ts';
 import { en } from './messages/en.ts';
@@ -19,11 +19,18 @@ type Values<K extends MessageKey> = {
 };
 
 /** Values are required exactly when the message has placeholders. */
-export type Translate = <K extends MessageKey>(
+type Translator<Result> = <K extends MessageKey>(
   key: K,
   ...values: [NamesIn<(typeof en)[K]>] extends [never] ? [] : [Values<K>]
-) => string;
+) => Result;
+
+export type Translate = Translator<string>;
 
 export function createTranslator(locale: Locale): Translate {
   return (key, ...values) => formatMessage(locale, catalogues[locale][key], values[0]);
+}
+
+/** For messages with inserted values in HTML: wrap each part of type "value" in <bdi>. */
+export function createPartsTranslator(locale: Locale): Translator<MessagePart[]> {
+  return (key, ...values) => formatParts(locale, catalogues[locale][key], values[0]);
 }
