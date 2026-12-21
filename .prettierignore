@@ -1,0 +1,9 @@
+# Project documents are edited by hand and must not be reflowed.
+*.md
+pnpm-lock.yaml
+corpus/
+dist/
+.astro/
+coverage/
+playwright-report/
+test-results/

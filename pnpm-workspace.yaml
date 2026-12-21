@@ -1,0 +1,11 @@
+packages:
+  - apps/*
+  - packages/*
+  - services/*
+
+# Every version in every package.json is exact.
+saveExact: true
+
+# Dependency install scripts stay off. Git hooks are installed by our own "prepare" script.
+allowBuilds:
+  simple-git-hooks: false
