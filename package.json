@@ -39,6 +39,7 @@
     "@eslint/js": "10.0.1",
     "@pdf-tools/config": "workspace:*",
     "@pdf-tools/frame-protocol": "workspace:*",
+    "@pdf-tools/golden": "workspace:*",
     "@pdf-tools/i18n": "workspace:*",
     "@pdf-tools/pdf-core": "workspace:*",
     "@pdf-tools/tools": "workspace:*",

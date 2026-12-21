@@ -34,7 +34,8 @@ function hostingFiles(): Plugin {
 }
 
 export default defineConfig(({ mode }) => {
-  const isBench = mode === 'bench';
+  // Pages for measuring and testing the engine. They are built apart and never deployed.
+  const labPage = ['bench', 'golden'].find((name) => name === mode);
   return {
     plugins: [hostingFiles()],
     define: { __SHELL_ORIGIN__: JSON.stringify(origins.shell) },
@@ -48,11 +49,11 @@ export default defineConfig(({ mode }) => {
     worker: { format: 'es' },
     build: {
       target: 'esnext',
-      outDir: isBench ? 'dist-bench' : 'dist',
+      outDir: labPage === undefined ? 'dist' : `dist-${labPage}`,
       // The policy allows files of our own origin only, so nothing is turned into a data: URL.
       assetsInlineLimit: 0,
       modulePreload: false,
-      ...(isBench ? { rolldownOptions: { input: 'bench.html' } } : {}),
+      ...(labPage === undefined ? {} : { rolldownOptions: { input: `${labPage}.html` } }),
     },
   };
 });
