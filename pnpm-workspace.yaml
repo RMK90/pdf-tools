@@ -9,3 +9,6 @@ saveExact: true
 # Dependency install scripts stay off. Git hooks are installed by our own "prepare" script.
 allowBuilds:
   simple-git-hooks: false
+  # Wrangler deploys without them: they only check binaries, which arrive as packages of their own.
+  esbuild: false
+  workerd: false
