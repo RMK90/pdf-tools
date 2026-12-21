@@ -2,6 +2,7 @@
 *.md
 pnpm-lock.yaml
 corpus/
+!scripts/corpus/
 dist/
 dist-*/
 packages/golden/golden/

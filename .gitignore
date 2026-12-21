@@ -1,4 +1,5 @@
 corpus/
+!scripts/corpus/
 node_modules/
 dist/
 dist-*/
