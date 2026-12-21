@@ -1,0 +1,80 @@
+import type { ErrorCode } from '@pdf-tools/frame-protocol';
+
+/** Random access to the bytes of a file, so that large files need not be held in memory. */
+export interface ByteSource {
+  readonly size: number;
+  /** May return fewer bytes than asked for. Returns none only at the end of the file. */
+  read(position: number, length: number): Uint8Array;
+}
+
+/** Refers to a document held by the engine. */
+export type DocumentId = number;
+
+export interface RenderedPage {
+  readonly width: number;
+  readonly height: number;
+  /** Opaque RGBA, ready for ImageData. */
+  readonly pixels: Uint8ClampedArray<ArrayBuffer>;
+}
+
+/**
+ * What tools may ask of a PDF engine (SPECS.md 6.1). Synchronous, because it runs inside a worker.
+ * Tools use it through connectEngine and never import an engine directly.
+ */
+export interface Engine {
+  readonly open: (source: ByteSource, password?: string) => DocumentId;
+  readonly pageCount: (id: DocumentId) => number;
+  /** Scale 1 is 72 dots per inch. */
+  readonly renderPage: (id: DocumentId, index: number, scale: number) => RenderedPage;
+  /** Makes a new document from all pages of the given ones, in order. */
+  readonly merge: (ids: readonly DocumentId[]) => DocumentId;
+  readonly save: (id: DocumentId) => Blob;
+  readonly close: (id: DocumentId) => void;
+  readonly closeAll: () => void;
+  /** Memory reserved by the engine. It only ever grows, so this is also its peak. */
+  readonly memoryBytes: () => number;
+}
+
+/** The engine as a worker offers it: files arrive as blobs. */
+export type EngineCalls = Omit<Engine, 'open'> & {
+  readonly open: (file: Blob, password?: string) => DocumentId;
+};
+
+/** Carries only a code. Engine messages can quote the document, so they stop here. */
+export class EngineError extends Error {
+  readonly code: ErrorCode;
+
+  constructor(code: ErrorCode) {
+    super(code);
+    this.name = 'EngineError';
+    this.code = code;
+  }
+}
+
+export function bytesSource(bytes: Uint8Array): ByteSource {
+  return {
+    size: bytes.length,
+    read: (position, length) => bytes.subarray(position, position + length),
+  };
+}
+
+const CACHED_BLOCKS = 8;
+
+/** Turns many small reads into few large ones. */
+export function cachedSource(inner: ByteSource, blockSize = 1024 * 1024): ByteSource {
+  // A Map keeps insertion order, so the first entry is the one used longest ago.
+  const blocks = new Map<number, Uint8Array>();
+  return {
+    size: inner.size,
+    read(position, length) {
+      if (position >= inner.size) return new Uint8Array();
+      const start = position - (position % blockSize);
+      const block = blocks.get(start) ?? inner.read(start, Math.min(blockSize, inner.size - start));
+      blocks.delete(start);
+      blocks.set(start, block);
+      const [oldest] = blocks.keys();
+      if (blocks.size > CACHED_BLOCKS && oldest !== undefined) blocks.delete(oldest);
+      return block.subarray(position - start, position - start + length);
+    },
+  };
+}

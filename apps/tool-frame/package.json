@@ -1,0 +1,21 @@
+{
+  "name": "@pdf-tools/tool-frame",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-or-later",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@pdf-tools/config": "workspace:*",
+    "@pdf-tools/frame-protocol": "workspace:*",
+    "@pdf-tools/i18n": "workspace:*",
+    "@pdf-tools/pdf-core": "workspace:*"
+  },
+  "devDependencies": {
+    "vite": "8.4.4"
+  }
+}
