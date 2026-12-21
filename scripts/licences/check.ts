@@ -1,5 +1,6 @@
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { expectedPackages, type Platforms } from './coverage.ts';
 import { findViolations, parsePolicy, type PnpmLicences } from './evaluate.ts';
 
 const policy = parsePolicy(
@@ -11,10 +12,24 @@ const report = JSON.parse(
   execSync('pnpm -r licenses list --json', { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }),
 ) as PnpmLicences;
 
-const total = Object.values(report)
-  .flat()
-  .reduce((sum, item) => sum + item.versions.length, 0);
-if (total === 0) throw new Error('pnpm reported no packages. Run "pnpm install" first.');
+// CI sets this variable so that pnpm installs the optional packages of every platform.
+const requested = process.env.PNPM_CONFIG_SUPPORTED_ARCHITECTURES;
+const platforms: Platforms =
+  requested === undefined
+    ? { os: [process.platform], cpu: [process.arch], libc: ['glibc'] }
+    : (JSON.parse(requested) as Platforms);
+
+const reported = new Set(
+  Object.values(report).flatMap((packages) =>
+    packages.flatMap(({ name, versions }) => versions.map((version) => `${name}@${version}`)),
+  ),
+);
+const lockfile = readFileSync(new URL('../../pnpm-lock.yaml', import.meta.url), 'utf8');
+const unchecked = expectedPackages(lockfile, platforms).filter((id) => !reported.has(id));
+if (unchecked.length > 0) {
+  throw new Error(`Not installed, so not checked. Run "pnpm install".\n${unchecked.join('\n')}`);
+}
+const total = reported.size;
 
 const violations = findViolations(report, policy);
 for (const { name, version, licence } of violations) {
@@ -26,5 +41,7 @@ if (violations.length > 0) {
   console.error('See docs/THIRD_PARTY.md and scripts/licences/policy.json.');
   process.exitCode = 1;
 } else {
-  console.log(`All ${String(total)} installed packages meet the licence policy.`);
+  console.log(
+    `All ${String(total)} packages for ${platforms.os.join(', ')} on ${platforms.cpu.join(', ')} meet the licence policy.`,
+  );
 }
