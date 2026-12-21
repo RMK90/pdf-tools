@@ -19,7 +19,7 @@ Supporting goals:
 ## 2. Non-goals
 
 - User accounts, cloud storage of documents, document history.
-- Password cracking or removal of protection without the password.
+- Password cracking or guessing. A file that needs a password to open is processed only with the password the user supplies. Files that open without a password are processed normally, whatever their permission flags.
 - Any feature that needs a third-party document or AI API.
 - Native mobile apps before Phase 5.
 
@@ -270,7 +270,7 @@ Tests are written red then green. Corpus runs are local only; CI uses committed 
 | `pdf-to-images` | PNG or JPG at chosen DPI |
 | `resize-image` | Photo or signature to exact pixel size and byte limit for upload portals |
 | `protect` | Add password and permissions |
-| `unlock` | Remove protection with the user-supplied password |
+| `unlock` | Remove protection. A file that needs a password to open: with the password the user supplies. A file that opens without one: its permission flags are removed |
 | `watermark` | Text or image |
 | `page-numbers` | Position, format, start number, RTL-aware |
 | `header-footer` | Text with tokens |

@@ -47,8 +47,13 @@ Nothing.
 - Ship an Arabic font as TTF or OTF for watermark, page numbers, forms and typed signatures.
 - Arabic extraction needs its own reordering from glyph positions (SPECS 6.4).
 - Test on real phones. The mobile limit of 60 MB per job is provisional until then (D-025).
-- Merge does not keep tags for screen readers, attachments and the settings of layers. See `docs/tools/merge.md`.
 - Results stay in memory. SPECS 5.3 asks for the Origin Private File System for large files; merging 200 MB works without it.
+
+## Launch checklist
+
+Items that must be true before the public launch.
+
+- The terms of use state that visitors should only process files they have the right to modify (D-030).
 
 ## Owner tasks
 
@@ -76,6 +81,7 @@ See `DECISIONS.md`, section Pending.
 
 ## Known issues
 
+- Merge drops the tagged-PDF structure (what screen readers use) and attachments, and may show optional-content layers that were hidden. See `docs/tools/merge.md`.
 - `pdfjs-dist` bundles GPL-2.0-only fonts that must not be shipped; see `docs/THIRD_PARTY.md`.
 - When the pnpm pin changes, run the install with pnpm 12 or later. An older global pnpm does not record the pin in `pnpm-lock.yaml`, and CI then fails. The owner machine now has pnpm 12.
 - Playwright's Windows build of WebKit never moves focus to links with Tab, so the Tab-order test is skipped there. It runs on Linux in CI.

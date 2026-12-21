@@ -35,6 +35,7 @@ Decision log. Append only. Decided items change only with owner approval, record
 | D-027 | 2026-12-21 | The shared tool components in `packages/ui` use Preact | Measured against Svelte, Solid and plain TypeScript, see `docs/spikes/S05-ui-framework.md`. No dependencies of its own, no build plugin, 6 KB |
 | D-028 | 2026-12-21 | When merged files use the same name for a form field or a destination, the first file keeps it and later ones get the lowest free `_2`, `_3` | Predictable, and no file overwrites another. Details in `docs/tools/merge.md` |
 | D-029 | 2026-12-21 | The shell policy also allows `blob:` in `frame-src` | Firefox and WebKit apply the policy of the shell page when a result is saved in the frame, and refuse it otherwise. Only a script that already runs on the page can make such an address |
+| D-030 | 2026-12-22 | A file that opens without a password is processed normally by every tool, whatever its permission flags, with no prompt. Output carries no limits unless the user adds them. A file that needs a password to open still needs the one the user supplies. Supersedes the reading of S05, which asked for the password of such files | Owner decision. Hard rule 12 and SPECS 2 and 12 reworded to match |
 
 ### Conditions of D-026
 
