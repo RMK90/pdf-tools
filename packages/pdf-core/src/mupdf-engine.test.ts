@@ -80,7 +80,10 @@ describe('errors carry a code and nothing about the document', () => {
 
   test('a file that is not a PDF', () => {
     const text = new TextEncoder().encode('Quarterly report');
-    expect(codeOf(() => open(text))).toMatchObject({ code: 'unsupported-file', message: 'unsupported-file' });
+    expect(codeOf(() => open(text))).toMatchObject({
+      code: 'unsupported-file',
+      message: 'unsupported-file',
+    });
   });
 
   test('a PDF that is damaged beyond repair', () => {

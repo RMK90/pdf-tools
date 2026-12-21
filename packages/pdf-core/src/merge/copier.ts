@@ -109,7 +109,9 @@ export class Copier {
 
   #copyArray(value: PdfObject): PdfObject {
     const copy = this.#target.newArray();
-    value.forEach((item) => copy.push(this.copy(item)));
+    value.forEach((item) => {
+      copy.push(this.copy(item));
+    });
     return copy;
   }
 

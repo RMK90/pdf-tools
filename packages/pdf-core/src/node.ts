@@ -5,7 +5,13 @@ import type { ByteSource } from './engine.ts';
  * The engine for scripts and tests in Node. Everything above the byte source is the code that runs
  * in the browser's worker.
  */
-export { bytesSource, EngineError, type ByteSource, type Engine, type MergeOptions } from './engine.ts';
+export {
+  bytesSource,
+  EngineError,
+  type ByteSource,
+  type Engine,
+  type MergeOptions,
+} from './engine.ts';
 export { createMupdfEngine } from './mupdf-engine.ts';
 
 export interface OpenFile {

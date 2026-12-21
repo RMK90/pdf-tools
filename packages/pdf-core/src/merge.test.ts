@@ -62,7 +62,9 @@ describe('links', () => {
     expect(linkTargets(pdf, 0)[3]).toBe(1);
     const targets = linkTargets(pdf, 2);
     expect(targets.at(-1)).toBe('https://example.com/');
-    expect(targets.slice(3, -1).filter((target) => typeof target === 'number' && target >= 0)).toEqual([]);
+    expect(
+      targets.slice(3, -1).filter((target) => typeof target === 'number' && target >= 0),
+    ).toEqual([]);
   });
 
   test('the first file keeps the names of its destinations', async () => {
@@ -73,7 +75,9 @@ describe('links', () => {
       .forEach((item, index) => {
         if (Number(index) % 2 === 0) names.push(item.asString());
       });
-    expect(names).toEqual(expect.arrayContaining(['chapter', 'chapter_2', 'old', 'old_2', 'nowhere']));
+    expect(names).toEqual(
+      expect.arrayContaining(['chapter', 'chapter_2', 'old', 'old_2', 'nowhere']),
+    );
     expect(names).toHaveLength(5);
   });
 });
@@ -180,8 +184,16 @@ test('annotations refer to their new page, and replies and popups to each other'
 test('nothing of the source files comes along unasked', async () => {
   const { pdf, bytes } = await merge(['collision-first', 'collision-second']);
   // Two page trees would mean that a reference has pulled in a whole source file.
-  expect(Buffer.from(bytes).toString('latin1').match(/\/Type\s*\/Pages\b/g)).toHaveLength(1);
-  expect(Buffer.from(bytes).toString('latin1').match(/\/Type\s*\/Page\b/g)).toHaveLength(4);
+  expect(
+    Buffer.from(bytes)
+      .toString('latin1')
+      .match(/\/Type\s*\/Pages\b/g),
+  ).toHaveLength(1);
+  expect(
+    Buffer.from(bytes)
+      .toString('latin1')
+      .match(/\/Type\s*\/Page\b/g),
+  ).toHaveLength(4);
   expect(pdf.getTrailer().get('Info').isNull()).toBe(true);
   expect(bytes.length).toBeLessThan(20_000);
 });

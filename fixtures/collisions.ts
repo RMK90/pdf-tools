@@ -8,7 +8,10 @@ export function collisionPdf(which: 'first' | 'second'): Uint8Array<ArrayBuffer>
   const isFirst = which === 'first';
   const pdf = new PdfBuilder();
   const annotations = pdf.add('');
-  const front = pdf.addPage({ text: [`The ${which} file, page 1`], entries: `/Annots ${annotations}` });
+  const front = pdf.addPage({
+    text: [`The ${which} file, page 1`],
+    entries: `/Annots ${annotations}`,
+  });
   const back = pdf.addPage({ text: [`The ${which} file, page 2`] });
 
   let y = 700;

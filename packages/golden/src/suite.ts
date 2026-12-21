@@ -23,8 +23,7 @@ export interface SuiteInput {
 }
 
 export type Operation =
-  | { readonly type: 'save' }
-  | { readonly type: 'merge'; readonly options?: MergeOptions };
+  { readonly type: 'save' } | { readonly type: 'merge'; readonly options?: MergeOptions };
 
 export interface CaseResult {
   readonly snapshot: PdfSnapshot;
