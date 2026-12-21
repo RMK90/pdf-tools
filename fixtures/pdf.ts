@@ -99,14 +99,15 @@ export class PdfWriter {
     );
   }
 
-  end(): Uint8Array {
+  /** The extra entries go into the trailer, next to its size and root. */
+  end(extra = ''): Uint8Array {
     const start = this.length;
     const size = String(this.#offsets.length + 1);
     const entries = this.#offsets.map((offset) => `${String(offset).padStart(10, '0')} 00000 n \n`);
     return this.#count(
       Buffer.from(
         `xref\n0 ${size}\n0000000000 65535 f \n${entries.join('')}` +
-          `trailer\n<< /Size ${size} /Root 1 0 R >>\nstartxref\n${String(start)}\n%%EOF\n`,
+          `trailer\n<< /Size ${size} /Root 1 0 R ${extra}>>\nstartxref\n${String(start)}\n%%EOF\n`,
       ),
     );
   }
