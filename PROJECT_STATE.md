@@ -2,19 +2,20 @@
 
 Living status file. Claude Code updates it at the end of every session. Read it first.
 
-Last updated: 2026-12-21 (before S00)
+Last updated: 2026-12-21 (after S00)
 
 ## Current position
 
 - **Phase:** 0, Foundations
-- **Last session:** none
-- **Next session:** S00, repo bootstrap
+- **Last session:** S00, repo bootstrap (done)
+- **Next session:** S01, monorepo scaffold, tooling, CI, licence check, stack validation
 - **Gate for this phase:** competitor test shows real gaps, and the bilingual skeleton is live
 
 ## Done
 
 - Business plan written (kept outside the repo)
 - Project documents drafted: `CLAUDE.md`, `SPECS.md`, `ROADMAP.md`, `DECISIONS.md`, `README.md`, `docs/SESSION_REPORT_TEMPLATE.md`, `docs/TEST_LIBRARY.md`, `docs/THIRD_PARTY.md`
+- S00: public repo created at https://github.com/RMK90/pdf-tools with the documents, AGPL-3.0 licence, ignore rules and line-ending rules
 
 ## In progress
 
@@ -24,7 +25,6 @@ Nothing.
 
 | Session | Scope |
 | --- | --- |
-| S00 | Create the repo, add licence and ignore rules, push the documents |
 | S01 | Monorepo scaffold, tooling, CI, licence check, stack validation |
 | S02 | i18n, RTL shell, tool registry, page generation |
 | S03 | Engine spike and origin-isolation spike |
@@ -71,4 +71,4 @@ Filled in once the corpus runner exists.
 
 | Session | Date | Branch | Outcome |
 | --- | --- | --- | --- |
-| | | | |
+| S00 | 2026-12-21 | main | Done: public repo created, licence and ignore rules added, documents pushed |
