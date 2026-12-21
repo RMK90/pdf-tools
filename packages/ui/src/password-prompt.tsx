@@ -9,7 +9,7 @@ interface Props {
 }
 
 /** Not a form: the frame is not allowed to submit any, and browsers would offer to save it. */
-export function PasswordPrompt({ name, state: { reason, isWrong, isChecking }, onSubmit }: Props) {
+export function PasswordPrompt({ name, state: { isWrong, isChecking }, onSubmit }: Props) {
   const { t, parts } = useLanguage();
   const input = useRef<HTMLInputElement>(null);
   const id = useId();
@@ -25,7 +25,7 @@ export function PasswordPrompt({ name, state: { reason, isWrong, isChecking }, o
   };
   return (
     <div class="password">
-      <p id={`${id}-why`}>{t(`password.${reason}`)}</p>
+      <p id={`${id}-why`}>{t('password.locked')}</p>
       <label for={id}>
         <Parts of={parts('password.label', { name })} />
       </label>

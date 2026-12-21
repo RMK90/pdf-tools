@@ -92,7 +92,6 @@ export function connectEngine(port: Port): RemoteEngine {
   return {
     open: call('open'),
     pageCount: call('pageCount'),
-    isRestricted: call('isRestricted'),
     renderPage: call('renderPage'),
     extractText: call('extractText'),
     merge: call('merge'),

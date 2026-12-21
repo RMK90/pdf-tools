@@ -254,15 +254,14 @@ test('files can be dropped and pasted anywhere in the tool', async ({ page }) =>
   await expect(ui.names).toHaveText(['drop.pdf', 'paste.pdf']);
 });
 
-test('protected files ask for their password', async ({ page }) => {
+test('a file that needs a password to open asks for it', async ({ page }) => {
   const { frame, ui } = await start(page);
   await chooseFiles(frame, [
     fixtureFile('encrypted-aes-256', 'locked.pdf'),
-    fixtureFile('encrypted-owner-only', 'limited.pdf'),
+    fixtureFile('plain', 'plain.pdf'),
   ]);
   await expect(ui.start).toBeDisabled();
   await expect(frame.getByText(ui.t('files.fixFirst'))).toBeVisible();
-  await expect(ui.rows.nth(1)).toContainText(ui.t('password.restricted'));
 
   await ui.password('locked.pdf').fill('wrong');
   await page.keyboard.press('Enter');
@@ -274,11 +273,28 @@ test('protected files ask for their password', async ({ page }) => {
   await expect(ui.rows.first()).toHaveAttribute('data-file', 'ready');
   await expect(ui.status).toHaveText(ui.t('files.unlocked', { name: 'locked.pdf' }));
 
-  await ui.password('limited.pdf').fill('owner');
-  await ui.unlock.click();
-  await expect(ui.rows.nth(1)).toHaveAttribute('data-file', 'ready');
   await merge(frame);
   expect(openPdf(await download(page, frame)).needsPassword()).toBe(false);
+});
+
+test('a file that opens freely is merged without asking, whatever limits its author set', async ({
+  page,
+}) => {
+  const { frame, ui } = await start(page);
+  await chooseFiles(frame, [
+    fixtureFile('encrypted-owner-only', 'limited.pdf'),
+    pdfFile('b.pdf', 1),
+  ]);
+  await expect(ui.rows.first()).toHaveAttribute('data-file', 'ready');
+  await expect(frame.locator('input[type=password]')).toHaveCount(0);
+  await merge(frame);
+  const result = openPdf(await download(page, frame));
+  // Nothing of the old limits is carried over.
+  expect(result.needsPassword()).toBe(false);
+  expect(result.getTrailer().get('Encrypt').isNull()).toBe(true);
+  expect(result.countPages()).toBe(
+    openPdf(fixtureFile('encrypted-owner-only').buffer).countPages() + 1,
+  );
 });
 
 test('files that cannot be used are explained and can be removed', async ({ page }) => {

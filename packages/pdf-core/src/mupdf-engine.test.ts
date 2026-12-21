@@ -117,23 +117,9 @@ test('extracts the text of a page', () => {
   expect(engine.extractText(id, 1)).toContain('A page 2 line 1: synthetic text');
 });
 
-describe('files that open freely but limit what may be done', () => {
-  const restricted = () => fixture('encrypted-owner-only').make();
-
-  test('are marked until their password is given', () => {
-    expect(engine.isRestricted(open(restricted()))).toBe(true);
-    expect(engine.isRestricted(open(restricted(), 'owner'))).toBe(false);
-    expect(engine.isRestricted(open(makePdf(1, 'A')))).toBe(false);
-  });
-
-  test('do not open with a wrong password', () => {
-    expect(() => open(restricted(), 'wrong')).toThrow('encrypted-needs-password');
-  });
-
-  test('a file that needs a password to open is not marked once it is given', () => {
-    const { make, password } = fixture('encrypted-aes-128');
-    expect(engine.isRestricted(open(make(), password))).toBe(false);
-  });
+test('a file that opens freely is used without its password, whatever limits it has', () => {
+  const id = open(fixture('encrypted-owner-only').make());
+  expect(engine.pageCount(id)).toBeGreaterThan(0);
 });
 
 test('renders a page to fit a square, whatever its size', () => {
