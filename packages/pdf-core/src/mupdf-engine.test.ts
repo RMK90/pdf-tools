@@ -102,3 +102,8 @@ describe('errors carry a code and nothing about the document', () => {
 test('reports the size of its memory', () => {
   expect(engine.memoryBytes()).toBeGreaterThan(1_000_000);
 });
+
+test('extracts the text of a page', () => {
+  const id = open(makePdf(2, 'A'));
+  expect(engine.extractText(id, 1)).toContain('A page 2 line 1: synthetic text');
+});

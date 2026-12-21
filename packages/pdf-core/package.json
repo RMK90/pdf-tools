@@ -7,7 +7,10 @@
   "sideEffects": [
     "./src/worker.ts"
   ],
-  "exports": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./node": "./src/node.ts"
+  },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"
   },

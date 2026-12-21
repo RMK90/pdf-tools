@@ -29,6 +29,7 @@ export function createMupdfEngine(): Engine {
     open: (source, password) => add(openPdf(source, password)),
     pageCount: (id) => guard(() => get(id).countPages()),
     renderPage: (id, index, scale) => guard(() => render(get(id), index, scale)),
+    extractText: (id, index) => guard(() => extractText(get(id), index)),
     merge: (ids) => guard(() => add(mergePdfs(ids.map(get)))),
     save: (id) => guard(() => save(get(id))),
     close,
@@ -107,6 +108,17 @@ function render(document: mupdf.PDFDocument, index: number, scale: number) {
     return { width, height, pixels };
   } finally {
     pixmap.destroy();
+    page.destroy();
+  }
+}
+
+function extractText(document: mupdf.PDFDocument, index: number): string {
+  const page = document.loadPage(index);
+  const text = page.toStructuredText('');
+  try {
+    return text.asText();
+  } finally {
+    text.destroy();
     page.destroy();
   }
 }
