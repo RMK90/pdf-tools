@@ -63,6 +63,7 @@ for (const { path, locale } of samplePages) {
         'href',
         `${config.source.repository}/tree/${revision}`,
       );
+      await expect(page.locator('footer a bdi')).toHaveText(revision.slice(0, 7));
     });
   });
 }

@@ -53,7 +53,15 @@ for (const page of pages) {
         'FAQPage',
       ]);
     }
-    if (page.tool) await expect(browser.locator('#tool-frame')).toBeEmpty();
+    if (page.tool) {
+      const frame = browser.locator('#tool-frame iframe');
+      await expect(frame).toHaveAttribute('src', `${config.origins.tool}/`);
+      await expect(frame).toHaveAttribute(
+        'sandbox',
+        'allow-scripts allow-same-origin allow-downloads',
+      );
+      await expect(frame).not.toHaveAttribute('allow', /./);
+    }
   });
 
   test(`${page.path} switches to the same page in other languages`, async ({ page: browser }) => {

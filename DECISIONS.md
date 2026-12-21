@@ -25,6 +25,7 @@ Decision log. Append only. Decided items change only with owner approval, record
 | D-017 | 2026-12-21 | `@cantoo/pdf-lib` replaces `pdf-lib` as the candidate for page assembly | Owner approved. The original is unmaintained. Adopt only if MuPDF cannot cover the need |
 | D-018 | 2026-12-21 | Translations use a small formatter on `Intl.PluralRules`, not an ICU library | Named placeholders and CLDR plurals are all that is needed. Keys and placeholders are type-checked, with no dependency |
 | D-019 | 2026-12-21 | `x-default` points to the default-locale version of the same page | `/` only redirects, and a tool page has no language-neutral version |
+| D-020 | 2026-12-21 | FTL (FreeType License) added to the allowed licences | Owner approved. FreeType is inside the MuPDF binary. It needs a credit line in shipped notices, see `docs/THIRD_PARTY.md` |
 
 ## Pending
 
@@ -36,3 +37,4 @@ Defaults apply until the owner decides.
 | P-002 | Monthly GPU budget while traffic is small | USD 50 | Phase 3 |
 | P-003 | Public name and domain | Open | Before Phase 1 launch |
 | P-004 | Hosting providers for static site, servers and GPU | Decide at first deployment | S02 for static, Phase 2 for servers |
+| P-005 | Where the tool runs: A, in a frame inside a shell page that carries ads, or B, as its own page on the tool origin without third-party code, with ads only on shell pages. Recommended: B on a subdomain, see `docs/THREAT_MODEL.md` | A as built, with no third-party scripts on tool pages | Before the Phase 1 tool interface, and at the latest before the first ad script |

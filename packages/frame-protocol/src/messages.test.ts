@@ -1,0 +1,67 @@
+import { describe, expect, test } from 'vitest';
+import { HEIGHT_STEP, parseFrameMessage, parseShellMessage } from './index.ts';
+
+describe('messages from the shell to the frame', () => {
+  test.each([
+    { type: 'init', locale: 'en', tool: 'merge' },
+    { type: 'init', locale: 'ar', tool: 'compress-to-size', variant: '200-kb' },
+  ])('accepts %j', (message) => {
+    expect(parseShellMessage(message)).toEqual(message);
+  });
+
+  test.each([
+    ['no message', undefined],
+    ['null', null],
+    ['text', 'init'],
+    ['an array', ['init']],
+    ['an unknown type', { type: 'open', locale: 'en', tool: 'merge' }],
+    ['a missing field', { type: 'init', locale: 'en' }],
+    ['an extra field', { type: 'init', locale: 'en', tool: 'merge', file: 'a.pdf' }],
+    ['an undefined variant', { type: 'init', locale: 'en', tool: 'merge', variant: undefined }],
+    ['an id that is not a plain identifier', { type: 'init', locale: 'en', tool: '../merge' }],
+    ['a very long id', { type: 'init', locale: 'en', tool: 'a'.repeat(65) }],
+    ['a value of the wrong type', { type: 'init', locale: 1, tool: 'merge' }],
+    ['a message of the other direction', { type: 'status', status: 'idle' }],
+  ])('rejects %s', (_name, message) => {
+    expect(parseShellMessage(message)).toBeUndefined();
+  });
+});
+
+describe('messages from the frame to the shell', () => {
+  test.each([
+    { type: 'height', height: 0 },
+    { type: 'height', height: 5 * HEIGHT_STEP },
+    { type: 'status', status: 'idle' },
+    { type: 'status', status: 'working' },
+    { type: 'status', status: 'done' },
+    { type: 'status', status: 'error', code: 'too-large' },
+  ])('accepts %j', (message) => {
+    expect(parseFrameMessage(message)).toEqual(message);
+  });
+
+  test.each([
+    ['an unknown type', { type: 'result', bytes: new Uint8Array(1) }],
+    ['an unknown status', { type: 'status', status: 'merged a.pdf' }],
+    ['an unknown error code', { type: 'status', status: 'error', code: 'a.pdf is damaged' }],
+    ['an error without a code', { type: 'status', status: 'error' }],
+    ['a code without an error', { type: 'status', status: 'done', code: 'too-large' }],
+    ['a page count', { type: 'status', status: 'done', pages: 3 }],
+    ['a file name', { type: 'height', height: HEIGHT_STEP, name: 'a.pdf' }],
+    ['an exact height, which could reveal a count', { type: 'height', height: HEIGHT_STEP + 1 }],
+    ['a negative height', { type: 'height', height: -HEIGHT_STEP }],
+    ['a huge height', { type: 'height', height: 1000 * HEIGHT_STEP }],
+    ['a height that is not a number', { type: 'height', height: String(HEIGHT_STEP) }],
+    ['a message of the other direction', { type: 'init', locale: 'en', tool: 'merge' }],
+  ])('rejects %s', (_name, message) => {
+    expect(parseFrameMessage(message)).toBeUndefined();
+  });
+
+  test('rejects fields that are hidden from normal listing', () => {
+    const symbol = { type: 'status', status: 'done', [Symbol('name')]: 'a.pdf' };
+    const hidden = Object.defineProperty({ type: 'status', status: 'done' }, 'name', {
+      value: 'a.pdf',
+    });
+    expect(parseFrameMessage(symbol)).toBeUndefined();
+    expect(parseFrameMessage(hidden)).toBeUndefined();
+  });
+});

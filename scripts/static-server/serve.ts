@@ -1,0 +1,48 @@
+import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
+import { createServer } from 'node:http';
+import path from 'node:path';
+import { headersFor, parseHeadersFile } from './headers.ts';
+
+/**
+ * Serves a build the way a static host does, including its "_headers" file.
+ * For tests and benchmarks only. Usage: node serve.ts <folder> <port>
+ */
+const [folder, port] = process.argv.slice(2);
+if (folder === undefined || port === undefined) throw new Error('Usage: serve.ts <folder> <port>');
+
+const root = path.resolve(folder);
+if (!existsSync(root)) throw new Error(`${root} does not exist. Run "pnpm build" first.`);
+const headersFile = path.join(root, '_headers');
+const rules = existsSync(headersFile) ? parseHeadersFile(readFileSync(headersFile, 'utf8')) : [];
+
+const types: Readonly<Record<string, string>> = {
+  '.css': 'text/css; charset=utf-8',
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.json': 'application/json',
+  '.txt': 'text/plain; charset=utf-8',
+  '.wasm': 'application/wasm',
+  '.woff2': 'font/woff2',
+  '.xml': 'application/xml',
+};
+
+const respond: Parameters<typeof createServer>[1] = (request, response) => {
+  const pathname = decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname);
+  const file = path.join(root, pathname, pathname.endsWith('/') ? 'index.html' : '');
+  const found =
+    file.startsWith(root + path.sep) &&
+    file !== headersFile &&
+    existsSync(file) &&
+    statSync(file).isFile();
+
+  response.writeHead(found ? 200 : 404, {
+    'content-type': types[path.extname(file)] ?? 'application/octet-stream',
+    'cache-control': 'no-store',
+    ...headersFor(rules, pathname),
+  });
+  if (found) createReadStream(file).pipe(response);
+  else response.end();
+};
+
+// "localhost" can mean IPv4 or IPv6, and browsers do not agree on which. Listen on both.
+for (const host of ['127.0.0.1', '::1']) createServer(respond).listen(Number(port), host);

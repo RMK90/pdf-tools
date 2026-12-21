@@ -194,9 +194,15 @@ importers:
       '@pdf-tools/config':
         specifier: workspace:*
         version: link:packages/config
+      '@pdf-tools/frame-protocol':
+        specifier: workspace:*
+        version: link:packages/frame-protocol
       '@pdf-tools/i18n':
         specifier: workspace:*
         version: link:packages/i18n
+      '@pdf-tools/pdf-core':
+        specifier: workspace:*
+        version: link:packages/pdf-core
       '@pdf-tools/tools':
         specifier: workspace:*
         version: link:packages/tools
@@ -215,6 +221,9 @@ importers:
       eslint-plugin-astro:
         specifier: 3.2.3
         version: 3.2.3(@typescript-eslint/parser@8.76.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0))(typescript-eslint@8.76.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))
+      mupdf:
+        specifier: 1.28.6
+        version: 1.28.6
       node:
         specifier: runtime:26.15.1
         version: runtime:26.15.1
@@ -246,6 +255,25 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
 
+  apps/tool-frame:
+    dependencies:
+      '@pdf-tools/config':
+        specifier: workspace:*
+        version: link:../../packages/config
+      '@pdf-tools/frame-protocol':
+        specifier: workspace:*
+        version: link:../../packages/frame-protocol
+      '@pdf-tools/i18n':
+        specifier: workspace:*
+        version: link:../../packages/i18n
+      '@pdf-tools/pdf-core':
+        specifier: workspace:*
+        version: link:../../packages/pdf-core
+    devDependencies:
+      vite:
+        specifier: 8.4.4
+        version: 8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
+
   apps/web:
     dependencies:
       '@fontsource-variable/noto-sans-arabic':
@@ -254,6 +282,9 @@ importers:
       '@pdf-tools/config':
         specifier: workspace:*
         version: link:../../packages/config
+      '@pdf-tools/frame-protocol':
+        specifier: workspace:*
+        version: link:../../packages/frame-protocol
       '@pdf-tools/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
@@ -283,7 +314,18 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
 
+  packages/frame-protocol: {}
+
   packages/i18n: {}
+
+  packages/pdf-core:
+    dependencies:
+      '@pdf-tools/frame-protocol':
+        specifier: workspace:*
+        version: link:../frame-protocol
+      mupdf:
+        specifier: 1.28.6
+        version: 1.28.6
 
   packages/tools:
     dependencies:
@@ -2053,6 +2095,9 @@ packages:
   muggle-string@1.0.6:
     resolution: {integrity: sha512-kB/+YLCZXJP3ippQ1c3NG376og/Qz+pfojyYHKFQYf+2b43HJwGDy9tEY3HQfeAcrwqiuYg/Oe1ICQeNSviDTw==}
     engines: {node: '>=12'}
+
+  mupdf@1.28.6:
+    resolution: {integrity: sha512-LsNqk3a9TNJGjJKWVOUK1YMlWJNxFh8bIf+SSxGI+A+WXDlkwc4R2PW/n1qINb4YpqZfOazjPdRqw95WpmCrfw==}
 
   nanoid@3.3.20:
     resolution: {integrity: sha512-uKdg2G3GNCKQn9byYOpxbGqrT2fGO5KRt5J/8b3pok8rT6qxGWF6hxMyJiEYtAf+FVyYuD9hRaDqX5uPFYJ4ZQ==}
@@ -4577,6 +4622,8 @@ snapshots:
   ms@2.1.3: {}
 
   muggle-string@1.0.6: {}
+
+  mupdf@1.28.6: {}
 
   nanoid@3.3.20: {}
 
