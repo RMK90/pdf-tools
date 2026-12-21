@@ -1,7 +1,18 @@
 import { writeFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { parseFrameMessage } from '@pdf-tools/frame-protocol';
-import { chooseFiles, download, manifest, merge, openTool, pdfFile, toolOrigin } from './frame.ts';
+import {
+  chooseFiles,
+  controls,
+  download,
+  manifest,
+  merge,
+  openTool,
+  pdfFile,
+  resultLink,
+  toolOrigin,
+} from './frame.ts';
+import { config } from './site.ts';
 
 /**
  * A script on the shell page, such as an advert, tries to reach the user's document.
@@ -32,6 +43,21 @@ async function injectListeners(page: Page): Promise<void> {
     `,
   });
 }
+
+/**
+ * The policy of the shell page would stop most of these attacks before they start. It must not be
+ * what protects the document, since an ad provider would be allowed by it. So it is taken away here.
+ */
+test.beforeEach(async ({ page }) => {
+  await page.route(
+    (url) => url.origin === config.origins.shell,
+    async (route) => {
+      const headers = { ...route.request().headers(), 'x-omit-policy': '1' };
+      await route.continue({ headers });
+    },
+  );
+});
+
 const seen = (page: Page) => page.evaluate(() => (globalThis as HostileWindow).seen);
 
 /**
@@ -93,12 +119,14 @@ test('the shell does not notice files being picked, dropped or pasted', async ({
       const options = { bubbles: true, cancelable: true, composed: true };
       const event =
         name === 'paste'
-          ? new ClipboardEvent(name, { ...options, clipboardData: transfer })
+          ? Object.defineProperty(new ClipboardEvent(name, options), 'clipboardData', {
+              value: transfer,
+            })
           : new DragEvent(name, { ...options, dataTransfer: transfer });
       document.querySelector('input')?.dispatchEvent(event);
     }, type);
   }
-  await expect(frame.locator('li')).toHaveText([/secret-contract/]);
+  await expect(controls(frame, 'en').rows).toHaveCount(4);
   expect((await seen(page)).events).toEqual([]);
 
   // Chromium can also be driven to drop a real file, through the browser's own hit testing.
@@ -112,7 +140,7 @@ test('the shell does not notice files being picked, dropped or pasted', async ({
     for (const type of ['dragEnter', 'dragOver', 'drop'] as const) {
       await cdp.send('Input.dispatchDragEvent', { type, ...point, data });
     }
-    await expect(frame.locator('li')).toHaveText(['secret-contract-real.pdf']);
+    await expect(controls(frame, 'en').names.last()).toHaveText('secret-contract-real.pdf');
     expect((await seen(page)).events).toEqual([]);
   }
 });
@@ -123,7 +151,7 @@ test('the shell cannot read or revoke the result, even with its exact address', 
   const frame = await openTool(page);
   await chooseFiles(frame, files());
   await merge(frame);
-  const url = (await frame.locator('main a[download]').getAttribute('href')) ?? '';
+  const url = (await resultLink(frame).getAttribute('href')) ?? '';
   expect(url).toMatch(new RegExp(`^blob:${toolOrigin}/`));
   const address = JSON.stringify(url);
 
@@ -271,20 +299,18 @@ test('messages from the frame carry nothing about the documents', async ({ page 
   await merge(frame);
   await download(page, frame);
   const broken = { ...pdfFile(`${SECRET}.pdf`, 1), buffer: Buffer.from(SECRET) };
-  await chooseFiles(frame, [broken, broken]);
-  await frame.locator('button').click();
+  await controls(frame, 'en').change.click();
+  await chooseFiles(frame, [broken]);
   await expect(page.locator('#tool-frame iframe')).toHaveAttribute('data-status', 'error');
 
   const { messages } = await seen(page);
   for (const message of messages) expect(parseFrameMessage(message)).toEqual(message);
   expect(JSON.stringify(messages)).not.toContain(SECRET);
   expect(messages.filter((message) => parseFrameMessage(message)?.type === 'status')).toEqual([
-    { type: 'status', status: 'idle' },
     { type: 'status', status: 'working' },
     { type: 'status', status: 'done' },
     { type: 'status', status: 'idle' },
-    { type: 'status', status: 'working' },
-    { type: 'status', status: 'error', code: 'not-a-pdf' },
+    { type: 'status', status: 'error', code: 'unsupported-file' },
   ]);
 });
 
@@ -294,9 +320,9 @@ test('messages from the shell cannot reset or steer a tool in use', async ({ pag
   await page.evaluate((origin) => {
     const other = document.querySelector<HTMLIFrameElement>('#tool-frame iframe')?.contentWindow;
     for (const message of [
-      { type: 'init', locale: 'ar', tool: 'placeholder' },
+      { type: 'init', locale: 'ar', tool: 'merge' },
       { type: 'export', to: 'https://evil.example' },
-      { type: 'init', locale: '<img src=x>', tool: 'placeholder' },
+      { type: 'init', locale: '<img src=x>', tool: 'merge' },
       'files',
       null,
     ]) {
@@ -305,7 +331,8 @@ test('messages from the shell cannot reset or steer a tool in use', async ({ pag
   }, toolOrigin);
   await merge(frame);
   await expect(frame.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(frame.locator('li')).toHaveCount(2);
+  await controls(frame, 'en').change.click();
+  await expect(controls(frame, 'en').rows).toHaveCount(2);
 });
 
 test('the policy blocks a third-party script inside the frame', async ({ page }) => {

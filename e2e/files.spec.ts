@@ -8,7 +8,6 @@ test('the sitemap lists every indexable page and nothing else', async ({ request
   const listed = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
   const indexable = pages.filter((page) => page.indexable).map((page) => absolute(page.path));
   expect(listed).toEqual(indexable);
-  expect(xml).not.toContain('example-tool');
 });
 
 test('robots.txt points to the sitemap', async ({ request }) => {
@@ -28,5 +27,5 @@ test('the build writes exactly the expected files, with NFC names', () => {
   const files = globSync('**/*.html', { cwd: dist }).map((file) => file.replaceAll('\\', '/'));
   const expected = ['index.html', ...pages.map((page) => `${page.path.slice(1)}index.html`)];
   expect(files.sort()).toEqual(expected.sort());
-  expect(files).toContain('ar/أداة-تجريبية/بإعداد-جاهز/index.html'.normalize('NFC'));
+  expect(files).toContain('ar/دمج-ملفات-pdf/index.html'.normalize('NFC'));
 });

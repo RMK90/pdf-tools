@@ -19,7 +19,7 @@ export async function expectNoNetwork(page: Page, { load, operate }: Steps): Pro
   const requests: Request[] = [];
   const sockets: string[] = [];
   page.context().on('request', (request) => {
-    if (isInjectedLocally(request)) {
+    if (isInjectedLocally(request.url())) {
       test.info().annotations.push({
         type: 'ignored',
         description: 'Security software on this computer adds its own script to pages',
@@ -31,7 +31,10 @@ export async function expectNoNetwork(page: Page, { load, operate }: Steps): Pro
   page.on('websocket', (socket) => sockets.push(socket.url()));
 
   await load();
-  const loading = requests.splice(0).filter((request) => !isShellRequest(request));
+  // WebKit reports it as a request when the worker reads a chosen file.
+  const loading = requests
+    .splice(0)
+    .filter((request) => !isShellRequest(request) && !isOwnMemory(request.url()));
   const allowed = manifest.map((path) => toolOrigin + path);
   for (const request of loading) {
     expect(allowed).toContain(request.url());
@@ -46,9 +49,8 @@ export async function expectNoNetwork(page: Page, { load, operate }: Steps): Pro
   } finally {
     await page.context().setOffline(false);
   }
-  // Saving reads a blob: URL, which is the browser's own memory.
   const attempts = requests.map((request) => request.url());
-  expect(attempts.filter((url) => !url.startsWith(`blob:${toolOrigin}/`))).toEqual([]);
+  expect(attempts.filter((url) => !isOwnMemory(url))).toEqual([]);
   expect(sockets).toEqual([]);
 }
 
@@ -56,9 +58,12 @@ export async function expectNoNetwork(page: Page, { load, operate }: Steps): Pro
  * Some security software rewrites unencrypted pages on their way to the browser. That happens on
  * the developer's own computer and says nothing about the tool. In CI nothing is ignored.
  */
-function isInjectedLocally(request: Request): boolean {
-  return !process.env.CI && new URL(request.url()).hostname.endsWith('.kaspersky-labs.com');
+export function isInjectedLocally(url: string): boolean {
+  return !process.env.CI && new URL(url).hostname.endsWith('.kaspersky-labs.com');
 }
+
+/** Reading a chosen file or saving a result. It never leaves the browser. */
+const isOwnMemory = (url: string) => url.startsWith(`blob:${toolOrigin}/`);
 
 /** Requests of the shell page itself. Anything the tool frame sends to the shell is not one. */
 function isShellRequest(request: Request): boolean {

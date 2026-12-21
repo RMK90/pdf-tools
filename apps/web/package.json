@@ -16,6 +16,7 @@
     "@pdf-tools/frame-protocol": "workspace:*",
     "@pdf-tools/i18n": "workspace:*",
     "@pdf-tools/tools": "workspace:*",
+    "@pdf-tools/ui": "workspace:*",
     "@tailwindcss/vite": "4.3.5",
     "astro": "7.5.2",
     "tailwindcss": "4.3.5"

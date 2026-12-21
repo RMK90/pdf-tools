@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { goldenCases } from '@pdf-tools/golden/cases';
-import { differingShare, renderPdf } from '@pdf-tools/golden/raster';
+import { runOperation } from '@pdf-tools/golden';
+import { nodeEngine } from '@pdf-tools/golden/node';
+import { differingShare } from '@pdf-tools/golden/raster';
 import type {} from '../apps/tool-frame/src/golden.ts';
 import { goldenOrigin } from '../playwright.config.ts';
 
@@ -27,11 +29,8 @@ for (const { name, operation, inputs } of goldenCases) {
     const file = new URL(`../packages/golden/golden/${name}.json`, import.meta.url);
     expect(result.text).toBe(readFileSync(file, 'utf8'));
 
-    // The first page of the result shows the first page of the first file.
-    const [first] = inputs();
-    if (first === undefined) return;
-    const inNode = renderPdf(first.bytes, { page: 0, dpi: 72, password: first.password });
+    const inNode = await runOperation(nodeEngine(), operation, inputs());
     const inBrowser = { ...result.picture, pixels: Uint8Array.fromBase64(result.picture.base64) };
-    expect(differingShare(inNode, inBrowser)).toBe(0);
+    expect(differingShare(inNode.picture, inBrowser)).toBe(0);
   });
 }

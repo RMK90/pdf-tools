@@ -23,6 +23,11 @@ test('both sites publish the notices with the credit lines word for word', async
 });
 
 for (const { path, locale } of toolPages) {
+  test(`the licence of the Arabic font is published with ${path}`, async ({ request }) => {
+    const response = await request.get(`${toolOrigin}/licences/noto-sans-arabic.txt`);
+    expect(await response.text()).toContain('SIL OPEN FONT LICENSE Version 1.1');
+  });
+
   test(`${path} links the notices from the footer and from the tool frame`, async ({ page }) => {
     const name = createTranslator(locale)('footer.notices');
     const frame = await openTool(page, path);
