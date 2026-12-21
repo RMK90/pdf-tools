@@ -1,0 +1,64 @@
+/* The page of the frame, and the few parts around a tool that stands alone. */
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+h1,
+h2,
+p,
+ol,
+ul,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  margin: 0;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+a {
+  color: inherit;
+}
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+body > #tool {
+  padding: var(--space-3);
+}
+.frame-footer {
+  padding: 0 var(--space-3) var(--space-3);
+  font-size: var(--text-small);
+}
+
+.page,
+.page-bar {
+  max-inline-size: 56rem;
+  margin-inline: auto;
+  padding: var(--space-4);
+}
+.page {
+  display: grid;
+  gap: var(--space-4);
+}
+.page-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.page-bar ul {
+  list-style: none;
+}
+.site-name {
+  font-weight: var(--weight-strong);
+  text-decoration: none;
+}

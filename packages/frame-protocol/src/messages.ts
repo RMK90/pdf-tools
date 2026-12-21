@@ -33,7 +33,8 @@ export type FrameMessage = { readonly type: 'height'; readonly height: number } 
 
 /** Heights are sent in coarse steps, because an exact height can reveal how many files are listed. */
 export const HEIGHT_STEP = 160;
-const MAX_HEIGHT = 50 * HEIGHT_STEP;
+/** Enough for the longest list that anyone would use. Beyond it, the frame scrolls. */
+const MAX_HEIGHT = 2000 * HEIGHT_STEP;
 
 export function stepHeight(pixels: number): number {
   return Math.min(Math.ceil(pixels / HEIGHT_STEP) * HEIGHT_STEP, MAX_HEIGHT);

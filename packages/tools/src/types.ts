@@ -6,9 +6,14 @@ export type MimePattern = `${string}/${string}`;
 
 export type Slugs = Readonly<Record<Locale, string>>;
 
-/** Stub until S03 defines worker entries (tier 1) and job specs (tier 2 and 3). */
+/** How a tool of tier 1 does its work. Job specs for tier 2 and 3 follow in Phase 2. */
 export interface ToolRunner {
-  readonly kind: 'stub';
+  readonly kind: 'browser';
+  /** Name of the function in apps/tool-frame/src/operations.ts. */
+  readonly operation: 'merge';
+  readonly minFiles: number;
+  /** Suggested name of the result. Never derived from the names of the input. */
+  readonly outputName: string;
 }
 
 /** An exact-need page for a tool, for example "compress to 200 KB". */

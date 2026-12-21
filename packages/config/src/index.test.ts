@@ -12,7 +12,20 @@ describe('defaults', () => {
         tool: 'http://localhost:4322',
         api: 'http://localhost:8080',
       },
-      features: { ads: false },
+      flags: { ads: false },
+      ads: {
+        adMinDistancePx: 120,
+        slots: {
+          'tool-middle': { mobile: [250, 250], tablet: [728, 90], desktop: [728, 90] },
+          'tool-end': { mobile: [250, 250], tablet: [300, 250], desktop: [300, 250] },
+        },
+      },
+      thirdParty: { scriptOrigins: [], frameOrigins: [] },
+      limits: {
+        desktop: { bytes: 200_000_000, pages: 4000 },
+        mobile: { bytes: 60_000_000 },
+        refuseAboveBytes: 500_000_000,
+      },
       source: { repository: 'https://github.com/RMK90/pdf-tools' },
     });
   });
@@ -47,7 +60,7 @@ describe('overrides', () => {
     ['true', true],
     ['false', false],
   ])('reads FEATURE_ADS=%s', (value, expected) => {
-    expect(loadSiteConfig({ FEATURE_ADS: value }).features).toEqual({ ads: expected });
+    expect(loadSiteConfig({ FEATURE_ADS: value }).flags).toEqual({ ads: expected });
   });
 
   test('reads the source repository and revision', () => {
@@ -56,6 +69,16 @@ describe('overrides', () => {
       loadSiteConfig({ SOURCE_REPOSITORY: 'https://example.org/repo', SOURCE_REVISION: revision })
         .source,
     ).toEqual({ repository: 'https://example.org/repo', revision });
+  });
+
+  test('reads the distance between ads and the tool', () => {
+    expect(loadSiteConfig({ AD_MIN_DISTANCE_PX: '200' }).ads.adMinDistancePx).toBe(200);
+  });
+
+  // An ad provider needs a recorded decision (D-026), so a build setting must not be enough.
+  test('the allow-list of third parties cannot be changed from outside', () => {
+    const env = { THIRD_PARTY: 'https://ads.example', SCRIPT_ORIGINS: 'https://ads.example' };
+    expect(loadSiteConfig(env).thirdParty).toEqual({ scriptOrigins: [], frameOrigins: [] });
   });
 
   test('ignores unrelated variables', () => {
@@ -80,7 +103,9 @@ describe('invalid input is rejected', () => {
     ],
     ['repository that is not https', { SOURCE_REPOSITORY: 'http://a.b/c' }, /source\.repository/],
     ['shortened revision', { SOURCE_REVISION: '0123abc' }, /source\.revision/],
-    ['flag that is not true or false', { FEATURE_ADS: 'yes' }, /features\.ads/],
+    ['flag that is not true or false', { FEATURE_ADS: 'yes' }, /flags\.ads/],
+    ['negative ad distance', { AD_MIN_DISTANCE_PX: '-1' }, /ads\.adMinDistancePx/],
+    ['blank ad distance', { AD_MIN_DISTANCE_PX: '' }, /ads\.adMinDistancePx/],
   ])('%s', (_name, env, message) => {
     expect(() => loadSiteConfig(env)).toThrow(message);
   });

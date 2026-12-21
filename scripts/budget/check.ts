@@ -8,13 +8,17 @@ const LIMIT = 150 * 1024;
 
 const site = fileURLToPath(new URL('../../apps/web/dist', import.meta.url));
 const frame = fileURLToPath(new URL('../../apps/tool-frame/dist', import.meta.url));
-const frameBytes = measurePages(frame).reduce((sum, page) => sum + page.bytes, 0);
+const framePages = measurePages(frame);
+const frameBytes = framePages.find(({ page }) => page === 'index.html')?.bytes ?? 0;
 
 // A tool page also loads the script of the tool frame it embeds.
-const pages = measurePages(site).map(({ page, bytes }) => {
+const sitePages = measurePages(site).map(({ page, bytes }) => {
   const hasTool = readFileSync(path.join(site, page), 'utf8').includes('<iframe');
   return { page, bytes: bytes + (hasTool ? frameBytes : 0) };
 });
+// The other pages of the tool origin show a tool alone.
+const standalonePages = framePages.filter(({ page }) => page !== 'index.html');
+const pages = [...sitePages, ...standalonePages];
 const tooBig = pages.filter((page) => page.bytes > LIMIT);
 
 for (const { page, bytes } of tooBig) {

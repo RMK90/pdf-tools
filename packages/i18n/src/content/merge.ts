@@ -1,0 +1,132 @@
+import type { Locale } from '../locales.ts';
+import type { ToolContent } from './types.ts';
+
+export const merge: ToolContent<Locale> = {
+  page: {
+    en: {
+      title: 'Merge PDF files online for free',
+      description:
+        'Combine PDF files into one, in any order, for free and without an account. Your files are merged in your browser and never uploaded.',
+      h1: 'Merge PDF files',
+      intro:
+        'Combine two or more PDF files into one, in the order you choose. The work happens in your browser, so your files never leave your device.',
+      howTo: [
+        'Choose your PDF files, or drop them on the tool.',
+        'Drag the files into the order you want, or use the arrow buttons.',
+        'If you like, choose what happens to the bookmarks.',
+        'Select “Merge files”, then download the result.',
+      ],
+      faq: [
+        {
+          question: 'Are my files uploaded?',
+          answer:
+            'No. The files are opened and merged inside your browser. Once the tool has loaded, it even works without an internet connection.',
+        },
+        {
+          question: 'Can ads read my file?',
+          answer:
+            'No, ads cannot read your file. The tool runs in a separate part of the page that ads have no access to. You can also open the tool on a page without ads.',
+        },
+        {
+          question: 'What is kept when files are merged?',
+          answer:
+            'Pages keep their size and rotation. Bookmarks, links, comments, form fields and page labels are kept too. If two files have a form field with the same name, the later one is renamed so that both keep their content.',
+        },
+        {
+          question: 'What is not kept?',
+          answer:
+            'Titles, authors and other details about the original files, files attached to a document, and the validity of digital signatures. A signature vouches for the original file, so sign again after merging.',
+        },
+        {
+          question: 'Can I merge files that are protected with a password?',
+          answer:
+            'Yes, if you know the password. The tool asks for it, and the password stays on your device. The merged file is not protected.',
+        },
+        {
+          question: 'How large can the files be?',
+          answer:
+            'On a computer, up to about 200 MB in total works well. On a phone, stay below about 60 MB. Above 500 MB in total the tool declines.',
+        },
+      ],
+    },
+    ar: {
+      title: 'دمج ملفات PDF أونلاين مجانًا',
+      description:
+        'ادمج ملفات PDF في ملف واحد بالترتيب الذي تريده، مجانًا ومن دون حساب. يتم الدمج داخل متصفحك ولا تُرفع ملفاتك إلى أي خادم.',
+      h1: 'دمج ملفات PDF',
+      intro:
+        'اجمع ملفَّي PDF أو أكثر في ملف واحد بالترتيب الذي تختاره. يتم العمل داخل متصفحك، فلا تغادر ملفاتك جهازك أبدًا.',
+      howTo: [
+        'اختر ملفات PDF، أو أفلِتها فوق الأداة.',
+        'اسحب الملفات إلى الترتيب الذي تريده، أو استخدم أزرار الأسهم.',
+        'اختر ما يحدث للإشارات المرجعية إن أردت.',
+        'اضغط «ادمج الملفات»، ثم نزّل النتيجة.',
+      ],
+      faq: [
+        {
+          question: 'هل تُرفع ملفاتي إلى الإنترنت؟',
+          answer:
+            'لا. تُفتح الملفات وتُدمج داخل متصفحك. وبعد تحميل الأداة يمكنك استخدامها حتى من دون اتصال بالإنترنت.',
+        },
+        {
+          question: 'هل تستطيع الإعلانات قراءة ملفي؟',
+          answer:
+            'لا، لا تستطيع الإعلانات قراءة ملفك. تعمل الأداة في جزء منفصل من الصفحة لا تصل إليه الإعلانات. ويمكنك أيضًا فتح الأداة في صفحة بلا إعلانات.',
+        },
+        {
+          question: 'ما الذي يبقى بعد دمج الملفات؟',
+          answer:
+            'تحتفظ الصفحات بمقاسها واتجاهها، وتبقى الإشارات المرجعية والروابط والتعليقات وحقول النماذج وتسميات الصفحات. وإذا احتوى ملفان على حقل نموذج بالاسم نفسه، يُعاد تسمية الحقل اللاحق ليحتفظ كل منهما بمحتواه.',
+        },
+        {
+          question: 'ما الذي لا يبقى؟',
+          answer:
+            'لا يبقى العنوان واسم المؤلف وسائر بيانات الملفات الأصلية، ولا الملفات المرفقة بالمستند، ولا صلاحية التوقيعات الرقمية. فالتوقيع يخص الملف الأصلي، لذا وقّع من جديد بعد الدمج.',
+        },
+        {
+          question: 'هل يمكنني دمج ملفات محمية بكلمة مرور؟',
+          answer:
+            'نعم، إذا كنت تعرف كلمة المرور. تطلبها الأداة منك وتبقى على جهازك. أما الملف المدموج فلا يكون محميًا.',
+        },
+        {
+          question: 'ما الحد الأقصى لحجم الملفات؟',
+          answer:
+            'على الكمبيوتر تعمل الأداة جيدًا حتى نحو 200 ميغابايت في المجموع، وعلى الهاتف يُفضَّل ألا تتجاوز 60 ميغابايت. ولا تقبل الأداة أكثر من 500 ميغابايت في المجموع.',
+        },
+      ],
+    },
+  },
+  labels: {
+    en: {
+      start: 'Merge files',
+      working: 'Merging your files…',
+      done: 'Your merged file is ready.',
+      options: {
+        outline: {
+          label: 'Bookmarks',
+          choices: {
+            keep: 'Keep the bookmarks of every file',
+            nest: 'Group them under the name of each file',
+            none: 'Leave bookmarks out',
+          },
+        },
+      },
+    },
+    ar: {
+      start: 'ادمج الملفات',
+      working: 'جارٍ دمج ملفاتك…',
+      done: 'ملفك المدموج جاهز.',
+      options: {
+        outline: {
+          label: 'الإشارات المرجعية',
+          choices: {
+            keep: 'الاحتفاظ بالإشارات المرجعية لكل ملف',
+            nest: 'تجميعها تحت اسم كل ملف',
+            none: 'من دون إشارات مرجعية',
+          },
+        },
+      },
+    },
+  },
+  variants: {},
+};

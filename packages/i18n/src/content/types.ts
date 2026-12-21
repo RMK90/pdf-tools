@@ -13,9 +13,27 @@ export interface PageContent {
   readonly faq: readonly Question[];
 }
 
+/** Texts of one option of a tool. */
+export interface OptionLabels {
+  readonly label: string;
+  /** Only for an option with a fixed set of values: a text for each value. */
+  readonly choices?: Readonly<Record<string, string>>;
+}
+
+/** What the tool itself says, as opposed to the page around it. */
+export interface ToolLabels {
+  /** The button that starts the work. */
+  readonly start: string;
+  readonly working: string;
+  readonly done: string;
+  /** By the name of the option in the tool registry. */
+  readonly options: Readonly<Record<string, OptionLabels>>;
+}
+
 export interface ToolContent<L extends string = string> {
   /** The tool page. Needs how-to steps and questions. */
   readonly page: Readonly<Record<L, PageContent>>;
+  readonly labels: Readonly<Record<L, ToolLabels>>;
   /** Exact-need pages by variant id. How-to steps and questions may be empty. */
   readonly variants: Readonly<Record<string, Readonly<Record<L, PageContent>>>>;
 }

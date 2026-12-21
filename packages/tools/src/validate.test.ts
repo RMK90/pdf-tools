@@ -1,9 +1,16 @@
+import type { OptionLabels, ToolContent } from '@pdf-tools/i18n';
 import { describe, expect, test } from 'vitest';
-import { content, tool } from './test-fixtures.ts';
+import { z } from 'zod';
+import { content, tool as toolWithOptions } from './test-fixtures.ts';
+import type { ToolDefinition } from './types.ts';
 import { findRegistryProblems } from './validate.ts';
 
+/** Without options, so that tests about other things need no texts for them. */
+const tool = (overrides: Partial<ToolDefinition> = {}) =>
+  toolWithOptions({ options: z.strictObject({}), ...overrides });
+
 const second = tool({ id: 'split', slugs: { en: 'split-pdf', ar: 'تقسيم' } });
-const variant = { id: 'v', slugs: { en: 'small', ar: 'صغير' }, options: { level: 1 } };
+const variant = { id: 'v', slugs: { en: 'small', ar: 'صغير' }, options: {} };
 
 describe('findRegistryProblems', () => {
   test('accepts a valid registry, in which two tools share a variant slug', () => {
@@ -70,6 +77,53 @@ describe('findRegistryProblems', () => {
     const tools = [tool({ variants: [{ ...variant, options: { level: 'x' } }] })];
     expect(findRegistryProblems(tools, { merge: content('v') }).join()).toMatch(
       /merge\/v: options/,
+    );
+  });
+
+  describe('texts of options', () => {
+    const options = z.strictObject({ mode: z.enum(['a', 'b']).default('a') });
+    const withLabels = (labels: Record<string, OptionLabels>) => {
+      const { labels: base, ...rest } = content();
+      return {
+        ...rest,
+        labels: { en: { ...base.en, options: labels }, ar: base.ar },
+      } as ToolContent;
+    };
+    const problemsIn = (labels: Record<string, OptionLabels>) =>
+      findRegistryProblems([tool({ options })], { merge: withLabels(labels) })
+        .filter((problem) => problem.includes('(en)'))
+        .join('\n');
+
+    test('accepts a label for the option and for every choice', () => {
+      expect(problemsIn({ mode: { label: 'Mode', choices: { a: 'A', b: 'B' } } })).toBe('');
+    });
+
+    test.each([
+      ['a missing option', {}, /"mode" has no text/],
+      [
+        'a missing choice',
+        { mode: { label: 'M', choices: { a: 'A' } } },
+        /"mode".*"b" has no text/,
+      ],
+      [
+        'a blank label',
+        { mode: { label: ' ', choices: { a: 'A', b: 'B' } } },
+        /"mode" has no text/,
+      ],
+      [
+        'text for nothing',
+        { mode: { label: 'M', choices: { a: 'A', b: 'B' } }, old: { label: 'O' } },
+        /"old".*no option/,
+      ],
+    ])('reports %s', (_name, labels, expected) => {
+      expect(problemsIn(labels)).toMatch(expected);
+    });
+  });
+
+  test('reports an option that the options panel cannot show', () => {
+    const odd = tool({ options: z.strictObject({ a: z.array(z.string()).default([]) }) });
+    expect(findRegistryProblems([odd], { merge: content() }).join()).toMatch(
+      /merge: .*option "a"/i,
     );
   });
 });

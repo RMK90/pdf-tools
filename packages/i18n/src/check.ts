@@ -1,4 +1,4 @@
-import type { PageContent, ToolContent } from './content/types.ts';
+import type { PageContent, ToolContent, ToolLabels } from './content/types.ts';
 import type { Catalogue, Message } from './format.ts';
 
 /** Compares every catalogue with the reference one and returns a line for each problem. */
@@ -78,8 +78,9 @@ export function checkContent(
   content: Readonly<Record<string, ToolContent>>,
   locales: readonly string[],
 ): string[] {
-  return Object.entries(content).flatMap(([id, { page, variants }]) => [
+  return Object.entries(content).flatMap(([id, { page, labels, variants }]) => [
     ...checkPage(id, page, locales, true),
+    ...checkLabels(id, labels, locales),
     ...Object.entries(variants).flatMap(([variant, text]) =>
       checkPage(`${id}/${variant}`, text, locales, false),
     ),
@@ -120,6 +121,19 @@ function checkPage(
     }
     return problems.map((problem) => `${id} (${locale}): ${problem}`);
   });
+}
+
+/** The texts of options are checked against the tool registry, in packages/tools. */
+function checkLabels(
+  id: string,
+  byLocale: Readonly<Record<string, ToolLabels>>,
+  locales: readonly string[],
+): string[] {
+  return locales.flatMap((locale) =>
+    (['start', 'working', 'done'] as const)
+      .filter((name) => isBlank(byLocale[locale]?.[name]))
+      .map((name) => `${id} (${locale}): label "${name}" is missing or blank`),
+  );
 }
 
 function isBlank(text: string | undefined): boolean {

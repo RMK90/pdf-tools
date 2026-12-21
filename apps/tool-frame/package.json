@@ -10,10 +10,13 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@fontsource-variable/noto-sans-arabic": "5.3.1",
     "@pdf-tools/config": "workspace:*",
     "@pdf-tools/frame-protocol": "workspace:*",
     "@pdf-tools/i18n": "workspace:*",
-    "@pdf-tools/pdf-core": "workspace:*"
+    "@pdf-tools/pdf-core": "workspace:*",
+    "@pdf-tools/tools": "workspace:*",
+    "@pdf-tools/ui": "workspace:*"
   },
   "devDependencies": {
     "@pdf-tools/golden": "workspace:*",

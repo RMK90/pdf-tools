@@ -1,4 +1,5 @@
 import type { ToolContent } from '@pdf-tools/i18n';
+import { optionFields, type OptionField } from './fields.ts';
 import type { Slugs, ToolDefinition } from './types.ts';
 
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -22,6 +23,7 @@ export function findRegistryProblems(
     problems.push(...checkEntries('variant', `${tool.id}/`, variants));
 
     if (text === undefined) problems.push(`${tool.id}: page content is missing`);
+    problems.push(...checkOptions(tool, text));
     for (const { id, options } of variants) {
       if (text !== undefined && !Object.hasOwn(text.variants, id)) {
         problems.push(`${tool.id}/${id}: page content is missing`);
@@ -42,6 +44,32 @@ export function findRegistryProblems(
     if (!tools.some((tool) => tool.id === id)) problems.push(`${id}: content has no tool`);
   }
   return problems;
+}
+
+/** Every option needs a control in the options panel, and a text in every locale. */
+function checkOptions(tool: ToolDefinition, content: ToolContent | undefined): string[] {
+  let fields: OptionField[];
+  try {
+    fields = optionFields(tool.options);
+  } catch (error) {
+    return [`${tool.id}: ${error instanceof Error ? error.message : String(error)}`];
+  }
+  const isMissing = (text: string | undefined) => text === undefined || text.trim() === '';
+
+  return Object.entries(content?.labels ?? {}).flatMap(([locale, { options }]) => {
+    const problems = fields.flatMap((field) => {
+      const text = options[field.name];
+      if (isMissing(text?.label)) return [`option "${field.name}" has no text`];
+      const choices = field.type === 'choice' ? field.choices : [];
+      return choices
+        .filter((choice) => isMissing(text?.choices?.[choice]))
+        .map((choice) => `option "${field.name}": choice "${choice}" has no text`);
+    });
+    const unknown = Object.keys(options)
+      .filter((name) => !fields.some((field) => field.name === name))
+      .map((name) => `text "${name}" belongs to no option`);
+    return [...problems, ...unknown].map((problem) => `${tool.id} (${locale}): ${problem}`);
+  });
 }
 
 /** Checks ids and slugs of entries that share one URL level. */

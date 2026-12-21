@@ -1,0 +1,106 @@
+import type { OptionLabels, ToolLabels } from '@pdf-tools/i18n';
+import type { OptionField } from '@pdf-tools/tools';
+import { useId } from 'preact/hooks';
+import type { OptionValues } from './model.ts';
+import { useLanguage } from './text.tsx';
+
+interface Props {
+  /** Made from the options schema of the tool, see packages/tools/src/fields.ts. */
+  readonly fields: readonly OptionField[];
+  readonly labels: ToolLabels['options'];
+  readonly values: OptionValues;
+  readonly onChange: (values: OptionValues) => void;
+}
+
+export const defaultsOf = (fields: readonly OptionField[]): OptionValues =>
+  Object.fromEntries(fields.map((field) => [field.name, field.default]));
+
+export function OptionsPanel({ fields, labels, values, onChange }: Props) {
+  const { t } = useLanguage();
+  if (fields.length === 0) return null;
+  return (
+    <section class="options" aria-label={t('options.title')}>
+      {fields.map((field) => (
+        <Field
+          key={field.name}
+          field={field}
+          labels={labels[field.name]}
+          value={values[field.name] ?? field.default}
+          onChange={(value) => {
+            onChange({ ...values, [field.name]: value });
+          }}
+        />
+      ))}
+    </section>
+  );
+}
+
+interface FieldProps {
+  readonly field: OptionField;
+  readonly labels: OptionLabels | undefined;
+  readonly value: string | number | boolean;
+  readonly onChange: (value: string | number | boolean) => void;
+}
+
+function Field({ field, labels, value, onChange }: FieldProps) {
+  const id = useId();
+  if (field.type === 'choice') {
+    return (
+      <fieldset>
+        <legend>{labels?.label}</legend>
+        {field.choices.map((choice) => (
+          <label key={choice} class="choice">
+            <input
+              type="radio"
+              name={id}
+              checked={choice === value}
+              onChange={() => {
+                onChange(choice);
+              }}
+            />
+            {labels?.choices?.[choice]}
+          </label>
+        ))}
+      </fieldset>
+    );
+  }
+  if (field.type === 'toggle') {
+    return (
+      <label class="choice">
+        <input
+          type="checkbox"
+          checked={value === true}
+          onChange={({ currentTarget }) => {
+            onChange(currentTarget.checked);
+          }}
+        />
+        {labels?.label}
+      </label>
+    );
+  }
+  const { min, max, isInteger } = field;
+  return (
+    <div class="number">
+      <label for={id}>{labels?.label}</label>
+      <input
+        id={id}
+        class="text-input"
+        type="number"
+        min={min}
+        max={max}
+        step={isInteger ? 1 : 'any'}
+        value={Number(value)}
+        onChange={({ currentTarget }) => {
+          // A value outside the limits goes to the nearest one inside.
+          const entered = currentTarget.valueAsNumber;
+          const inside = Number.isNaN(entered)
+            ? field.default
+            : Math.min(Math.max(entered, min), max);
+          const result = isInteger ? Math.round(inside) : inside;
+          currentTarget.value = String(result);
+          onChange(result);
+        }}
+      />
+    </div>
+  );
+}

@@ -1,0 +1,67 @@
+/*
+ * Design tokens. Neutral on purpose: no brand is chosen yet. Both sites use them, so the tool and
+ * the page around it look alike in light and dark.
+ */
+:root {
+  color-scheme: light dark;
+
+  --color-surface: #ffffff;
+  --color-surface-raised: #f8fafc;
+  --color-surface-pressed: #e2e8f0;
+  --color-text: #0f172a;
+  --color-text-muted: #475569;
+  --color-border: #cbd5e1;
+  /* Borders that mark a control need more contrast than decoration (WCAG 1.4.11). */
+  --color-border-control: #64748b;
+  --color-accent: #1d4ed8;
+  --color-accent-strong: #1e40af;
+  --color-on-accent: #ffffff;
+  --color-danger: #b91c1c;
+  --color-warning: #92400e;
+  --color-success: #166534;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  --text-small: 0.875rem;
+  --text-body: 1rem;
+  --text-large: 1.25rem;
+  --leading-body: 1.5;
+  --weight-strong: 600;
+
+  --radius-small: 0.375rem;
+  --radius-large: 0.75rem;
+  /* Large enough for a finger (WCAG 2.5.5). */
+  --size-control: 2.75rem;
+
+  --motion-fast: 120ms;
+  --focus-ring: 3px solid var(--color-accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-surface: #0f172a;
+    --color-surface-raised: #1e293b;
+    --color-surface-pressed: #334155;
+    --color-text: #f1f5f9;
+    --color-text-muted: #cbd5e1;
+    --color-border: #475569;
+    --color-border-control: #94a3b8;
+    --color-accent: #93c5fd;
+    --color-accent-strong: #bfdbfe;
+    --color-on-accent: #0f172a;
+    --color-danger: #fca5a5;
+    --color-warning: #fcd34d;
+    --color-success: #86efac;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+  }
+}
