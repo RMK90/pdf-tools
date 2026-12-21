@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { loadSiteConfig } from '@pdf-tools/config';
+import { isHiddenFromSearch, loadSiteConfig, robotsTxt } from '@pdf-tools/config';
 import { sourceRevision } from '@pdf-tools/config/revision';
 import { isLocale, toolContent } from '@pdf-tools/i18n';
 import { frameTools, tools } from '@pdf-tools/tools';
@@ -67,17 +67,22 @@ function hostingFiles(): Plugin {
     generateBundle(_options, bundle) {
       const index = bundle['index.html'];
       const pages = index?.type === 'asset' ? makePages(String(index.source)) : [];
+      // Staging keeps crawlers out. Elsewhere the pages of this origin say "noindex" themselves.
+      const robots = isHiddenFromSearch(config) ? { 'robots.txt': robotsTxt(config) } : {};
       const files = [
         '/',
-        ...[...Object.keys(bundle), ...Object.keys(legalTexts)].map((file) => `/${file}`),
+        ...[...Object.keys(bundle), ...Object.keys(legalTexts), ...Object.keys(robots)].map(
+          (file) => `/${file}`,
+        ),
         ...pages.map(({ path }) => encodeURI(path)),
       ].sort();
 
       const emit = (fileName: string, source: string | Uint8Array) =>
         this.emitFile({ type: 'asset', fileName, source });
       for (const [name, file] of Object.entries(legalTexts)) emit(name, readFileSync(file));
+      for (const [name, text] of Object.entries(robots)) emit(name, text);
       for (const { path, html } of pages) emit(`${path.slice(1)}index.html`, html);
-      emit('_headers', headersFile(origins));
+      emit('_headers', headersFile(config));
       emit('asset-manifest.json', `${JSON.stringify(files, null, 2)}\n`);
     },
   };

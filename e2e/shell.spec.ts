@@ -9,6 +9,14 @@ test('the root redirects to the default locale', async ({ page }) => {
   await expect(page).toHaveURL(new RegExp(`/${config.defaultLocale}/$`));
 });
 
+test('the root is a redirect of the server, not a page', async ({ request }) => {
+  const response = await request.get('/', { maxRedirects: 0 });
+  expect(response.status()).toBe(302);
+  expect(response.headers().location).toBe(`/${config.defaultLocale}/`);
+  // Every response of the site carries its headers, this one too.
+  expect(response.headers()['content-security-policy']).toContain("script-src 'self'");
+});
+
 for (const { path, locale } of samplePages) {
   test.describe(path, () => {
     test.beforeEach(async ({ page }) => {
