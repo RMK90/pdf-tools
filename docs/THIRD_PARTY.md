@@ -85,6 +85,7 @@ Licences read in the upstream repositories on 2026-12-21.
 | axe-core for Playwright | Accessibility checks in browser tests | `@axe-core/playwright` 4.14.1 | MPL-2.0 | verified | 2026-12-21 | Tests only, not shipped |
 | PostCSS | Parses CSS for the direction lint | `postcss` 8.5.35 | MIT | verified | 2026-12-21 | |
 | yaml | Reads the lockfile for the licence check | `yaml` 2.9.1 | ISC | verified | 2026-12-21 | |
+| pixelmatch | Compares pictures in tests | `pixelmatch` 8.0.0, with `pngjs` 7.0.0 | ISC, MIT | verified | 2026-12-21 | Tests only, not shipped |
 | simple-git-hooks | Installs the Git identity hook | `simple-git-hooks` 2.14.0 | MIT | verified | 2026-12-21 | |
 | GitHub Actions | CI steps | `actions/checkout` 7.0.1, `actions/setup-node` 7.2.0, `actions/cache` 6.1.0, `actions/upload-artifact` 7.0.2, `pnpm/action-setup` 6.1.1 | MIT | verified | 2026-12-21 | Pinned by commit SHA |
 

@@ -72,6 +72,7 @@ apps/tool-frame/     Tool UI served from the isolated tool origin
 packages/config/      Typed site config with environment overrides
 packages/frame-protocol/ Typed messages between shell page and tool frame
 packages/pdf-core/   Engine wrappers, workers, tool implementations (browser)
+packages/golden/      Structure and picture comparison of PDFs, golden files (tests only)
 packages/tools/      Declarative tool registry
 packages/i18n/       Message catalogues (en, ar) and helpers
 packages/ui/         Shared components
@@ -80,13 +81,14 @@ services/worker-cpu/ CPU job workers (Phase 2)
 services/worker-gpu/ GPU job workers (Phase 3)
 fixtures/            Scripts that generate synthetic test files
 corpus/              Private test library (git-ignored)
+corpus-reports/      Reports of corpus runs, ids and numbers only (git-ignored)
 scripts/             Dev and CI scripts
 docs/                Project documents
 ```
 
 ## Commands
 
-Keep this list current when scripts change. `test:e2e` and `budget:check` read the output of `build`, so build first. `dev` serves the site on port 4321 and the tool frame on port 4322. `bench` takes about 90 seconds; `bench --ci` uses small files only. `test:e2e` needs `pnpm exec playwright install` once per Playwright version. `corpus:run` arrives in S04.
+Keep this list current when scripts change. `test:e2e` and `budget:check` read the output of `build`, so build first. `dev` serves the site on port 4321 and the tool frame on port 4322. `bench` takes about 90 seconds; `bench --ci` uses small files only. `test:e2e` needs `pnpm exec playwright install` once per Playwright version. The three `corpus:` commands need the private library and never run in CI, see `docs/TEST_LIBRARY.md`. `build` and `dev` run `notices:build` first.
 
 ```
 pnpm install
@@ -100,7 +102,10 @@ pnpm test:e2e
 pnpm i18n:check
 pnpm budget:check
 pnpm licences:check
+pnpm notices:build
 pnpm bench
+pnpm corpus:scan
+pnpm corpus:validate
 pnpm corpus:run
 ```
 
@@ -112,6 +117,15 @@ pnpm corpus:run
 Pages, language links, sitemap entries and browser tests follow from the registry. The build fails if text is missing in any locale. UI strings go in `packages/i18n/src/messages/`.
 
 A tool that runs in the browser also needs an end-to-end test that uses `expectNoNetwork` from `e2e/no-network.ts`.
+
+## Testing the engine
+
+See `docs/TESTING.md`. In short:
+
+- A new engine operation needs a golden case in `packages/golden/src/cases.ts`, which then runs in Node and in all browsers, and an entry in `scripts/corpus/`.
+- Need a new kind of PDF? Add a generator to `fixtures/index.ts`. Never commit a PDF.
+- Known gaps are `test.fails` in `packages/golden/test/known-gaps.test.ts`. When you close one, turn it into a normal test.
+- After a MuPDF update, repeat the audit of its binary in `docs/THIRD_PARTY.md`.
 
 ## Tool frame rules
 

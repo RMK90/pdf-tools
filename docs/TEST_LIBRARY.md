@@ -23,17 +23,69 @@ A private set of 300 or more real files, kept in `corpus/`. This folder is git-i
 
 Prefer public documents: published reports, public forms, open-licence books. Use private documents only if they are your own.
 
-### Manifest
+### Step by step
 
-One row per file in `corpus/manifest.csv`:
+You need the project folder and a terminal in it. On Windows, open the project folder, right-click an empty spot and choose "Git Bash here".
+
+**1. Make the list.** Run this once now. It makes the folders and tells you that they are still empty:
 
 ```
-id,path,category,lang,kind,pages,bytes,source,password,ground_truth,notes
-ar-dig-001,ar-digital/report-01.pdf,ar-digital,ar,digital,12,845112,public,,ar-digital/report-01.txt,
+pnpm corpus:scan
 ```
 
-- `kind`: `digital` or `scanned`.
-- `ground_truth`: path to a plain-text file with the correct text, where one exists.
+**2. Put files in.** Copy PDF files into the folders below `corpus/`. The table above says which folder is for what. File names do not matter and are never changed. Subfolders are fine. Only PDF files are used, so save photos of pages as PDF first. Then run the same command again:
+
+```
+pnpm corpus:scan
+```
+
+It gives each file an id, such as `ar-dig-001`, and writes them to `corpus/manifest.csv`. Run it again whenever you add files.
+
+**3. Fill in what only you know.** Open `corpus/manifest.csv` in Excel. You may type in these columns, and the scan never changes them:
+
+| Column | What to type |
+| --- | --- |
+| `source` | Where the file comes from, for example `public` or `own` |
+| `password` | The password, if the file has one. For a password of digits only, format the cell as text first, or Excel drops zeros at the start |
+| `ground_truth` | The text file with the correct text, for example `ar-digital/report-01.txt`. See below |
+| `notes` | Anything you like |
+
+You may also correct `lang` (`ar`, `en`, `mixed` or empty). The other columns belong to the scan. Save as **CSV UTF-8**, and close Excel before the next command. If you typed a password, run `pnpm corpus:scan` once more.
+
+**4. Look for mistakes in the list:**
+
+```
+pnpm corpus:validate
+```
+
+**5. Run the test:**
+
+```
+pnpm corpus:run
+```
+
+This needs time with large files. If it is interrupted, `pnpm corpus:run --resume` goes on where it stopped. For a quick try, use `pnpm corpus:run --limit 20`.
+
+### How to read the report
+
+The report appears on screen and is saved as `report.md` in a new folder below `corpus-reports/`.
+
+- **Passed:** the share of files that worked, for each operation and folder. This is the number for the quality gate.
+- **Failures:** the reason and the ids. Look up an id in the manifest to find the file.
+- **Text accuracy:** how many characters and words came out wrong. 0% is perfect. Scans show 100% until text recognition exists.
+- **Time and memory:** useful for comparing one run with the next.
+
+| Reason | Meaning |
+| --- | --- |
+| `password-required` | The password is missing or wrong in the manifest |
+| `not-a-pdf` | The file is not a PDF, or is damaged beyond repair |
+| `too-large` | The file needs more memory than allowed |
+| `timeout` | The file took longer than two minutes |
+| `wrong-page-count` | The result has too few or too many pages |
+| `file-missing` | The file was moved or deleted. Run `pnpm corpus:validate` |
+| `engine-failed`, `crashed`, `unexpected-error` | A bug, or a very unusual file. Worth reporting |
+
+The report holds ids and numbers only: no file names, no text, no pictures. You can paste it into the planning chat. **Never share the manifest**, because it holds file names and passwords.
 
 ### Ground truth
 
@@ -44,9 +96,11 @@ Accuracy can only be measured against known-correct text. Targets:
 - 20 tables with a correct CSV each.
 - 10 bank statements with a correct transaction list each.
 
-### How it is used
+Save the text as a `.txt` file in UTF-8, next to the PDF. It must hold the text of the whole PDF, so for long documents first save the pages you want as a PDF of their own. Line breaks and extra spaces do not matter. CSV files are listed and checked for presence, but not compared yet.
 
-`pnpm corpus:run` runs each tool over the matching categories and writes a report: pass rate per tool and category, failures with reasons, character and word error rates for Arabic. The report contains file IDs only, never content.
+### How a file is judged digital or scanned
+
+The scan reads the text of every page. A page counts as digital if it has at least ten readable letters or digits. A file is `scanned` if fewer than half of its pages are digital. A scan that already went through text recognition therefore counts as digital.
 
 ## 2. Competitor test
 
