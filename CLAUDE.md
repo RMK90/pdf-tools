@@ -40,12 +40,14 @@ Never break these. If a task appears to require breaking one, stop and raise it 
 
 ## Stack
 
-Proposed. Session S01 validates each choice, pins versions and records licences. Do not treat names below as verified.
+Versions shown are installed and pinned exactly. Phase 0 and 1 choices were licence-checked in S01; see `docs/THIRD_PARTY.md` for conditions. Phase 2 and 3 choices are still proposals.
 
 | Layer | Choice |
 | --- | --- |
-| Monorepo | pnpm workspaces, TypeScript strict |
-| Site | Astro, static output, islands for interactive parts |
+| Monorepo | pnpm 12.30.1 workspaces, Node 26.15.1, TypeScript 6.0.3 strict |
+| Site | Astro 7.5.2, static output, islands for interactive parts |
+| Config validation | Zod 4.6.7 |
+| Lint and format | ESLint 10.17.0 with typescript-eslint 8.76.0, Prettier 3.10.3 |
 | Styling | Tailwind CSS with logical properties |
 | Browser PDF engine | MuPDF WASM (primary); qpdf WASM, pdf.js and pdf-lib where they fit better |
 | Browser OCR (Latin) | Tesseract.js |
@@ -55,8 +57,8 @@ Proposed. Session S01 validates each choice, pins versions and records licences.
 | Queue | Valkey |
 | Bot check | Self-hosted proof-of-work (no third-party captcha) |
 | Analytics | Self-hosted, cookieless event counters |
-| Unit tests | Vitest (TS), pytest (Python) |
-| E2E tests | Playwright on Chromium, Firefox and WebKit |
+| Unit tests | Vitest 5.1.2 (TS), pytest (Python) |
+| E2E tests | Playwright 1.66.1 on Chromium, Firefox and WebKit |
 | CI | GitHub Actions on GitHub-hosted runners |
 | Hosting | Static site on a CDN; services in Docker Compose on rented servers |
 
@@ -65,6 +67,7 @@ Proposed. Session S01 validates each choice, pins versions and records licences.
 ```
 apps/web/            Astro site (shell origin: pages, SEO, ads later)
 apps/tool-frame/     Tool UI served from the isolated tool origin
+packages/config/      Typed site config with environment overrides
 packages/pdf-core/   Engine wrappers, workers, tool implementations (browser)
 packages/tools/      Declarative tool registry
 packages/i18n/       Message catalogues (en, ar) and helpers
@@ -80,19 +83,31 @@ docs/                Project documents
 
 ## Commands
 
-Created in S01. Keep this list current when scripts change.
+Keep this list current when scripts change. `test:e2e` serves the output of `build`, so build first, and needs `pnpm exec playwright install` once per Playwright version. `corpus:run` arrives in S04.
 
 ```
 pnpm install
 pnpm dev
 pnpm build
 pnpm lint
+pnpm format
 pnpm typecheck
 pnpm test
 pnpm test:e2e
 pnpm licences:check
 pnpm corpus:run
 ```
+
+## Git identity
+
+This repo is public, so commit emails are public. Every commit uses the owner's GitHub no-reply address. In a fresh clone, run this once, before the first commit:
+
+```
+git config user.email "86892560+RMK90@users.noreply.github.com"
+```
+
+- `pnpm install` adds a Git hook that rejects a commit whose author or committer email does not end with `@users.noreply.github.com`. Never bypass it with `--no-verify`.
+- The hook cannot see merges made on GitHub. Merge with `gh pr merge --merge --author-email "86892560+RMK90@users.noreply.github.com"`.
 
 ## Workflow
 

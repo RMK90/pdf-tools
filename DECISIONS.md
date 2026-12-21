@@ -18,6 +18,9 @@ Decision log. Append only. Decided items change only with owner approval, record
 | D-010 | 2026-12-21 | Repo is public from the first commit | Free CI for public repos, open-source credibility, nothing secret in it. Reversible |
 | D-011 | 2026-12-21 | Tool UI runs on a separate origin from ad-bearing pages; no dependency on `SharedArrayBuffer` | Ad scripts must not be able to read documents |
 | D-012 | 2026-12-21 | No paid APIs anywhere, including tests and benchmarks | Owner constraint |
+| D-013 | 2026-12-21 | BlueOak-1.0.0 and 0BSD added to the allowed licences | Owner approved in S01. Both are permissive; Astro and ESLint need packages under them |
+| D-014 | 2026-12-21 | TypeScript 6.0.3, not 7.x | typescript-eslint 8.76.0 supports only TypeScript below 6.1. Revisit when it supports 7 |
+| D-015 | 2026-12-21 | Node 26 (Active LTS), downloaded by pnpm through `devEngines.runtime` | Same Node version on every machine and in CI, with nothing to install by hand |
 
 ## Pending
 
