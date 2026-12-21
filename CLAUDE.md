@@ -50,7 +50,8 @@ Versions shown are installed and pinned exactly. Phase 0 and 1 choices were lice
 | Lint and format | ESLint 10.17.0 with typescript-eslint 8.76.0, Prettier 3.10.3 |
 | Styling | Tailwind CSS 4.3.5 with logical properties; Noto Sans Arabic for Arabic text |
 | Translations | `packages/i18n`, on `Intl.PluralRules` |
-| Browser PDF engine | MuPDF WASM (primary); qpdf WASM, pdf.js and pdf-lib where they fit better |
+| Tool frame | Vite 8.4.4, static output, plain TypeScript; UI framework undecided |
+| Browser PDF engine | MuPDF WASM (`mupdf` 1.28.6) in a Web Worker. qpdf and pdf-lib are not needed (S03) |
 | Browser OCR (Latin) | Tesseract.js |
 | Job gateway | Node (Fastify) or Python (FastAPI); decide in Phase 2 |
 | CPU workers | Python; LibreOffice headless, PyMuPDF, OCRmyPDF, qpdf, Ghostscript, veraPDF |
@@ -69,6 +70,7 @@ Versions shown are installed and pinned exactly. Phase 0 and 1 choices were lice
 apps/web/            Astro site (shell origin: pages, SEO, ads later)
 apps/tool-frame/     Tool UI served from the isolated tool origin
 packages/config/      Typed site config with environment overrides
+packages/frame-protocol/ Typed messages between shell page and tool frame
 packages/pdf-core/   Engine wrappers, workers, tool implementations (browser)
 packages/tools/      Declarative tool registry
 packages/i18n/       Message catalogues (en, ar) and helpers
@@ -84,7 +86,7 @@ docs/                Project documents
 
 ## Commands
 
-Keep this list current when scripts change. `test:e2e` and `budget:check` read the output of `build`, so build first. `test:e2e` needs `pnpm exec playwright install` once per Playwright version. `corpus:run` arrives in S04.
+Keep this list current when scripts change. `test:e2e` and `budget:check` read the output of `build`, so build first. `dev` serves the site on port 4321 and the tool frame on port 4322. `bench` takes about 90 seconds; `bench --ci` uses small files only. `test:e2e` needs `pnpm exec playwright install` once per Playwright version. `corpus:run` arrives in S04.
 
 ```
 pnpm install
@@ -98,6 +100,7 @@ pnpm test:e2e
 pnpm i18n:check
 pnpm budget:check
 pnpm licences:check
+pnpm bench
 pnpm corpus:run
 ```
 
@@ -107,6 +110,15 @@ pnpm corpus:run
 2. Add its `ToolDefinition` in `packages/tools/src/`, and list it in `registry.ts`.
 
 Pages, language links, sitemap entries and browser tests follow from the registry. The build fails if text is missing in any locale. UI strings go in `packages/i18n/src/messages/`.
+
+A tool that runs in the browser also needs an end-to-end test that uses `expectNoNetwork` from `e2e/no-network.ts`.
+
+## Tool frame rules
+
+- Documents are handled only in `apps/tool-frame`. The shell page is treated as hostile: see `docs/THREAT_MODEL.md`.
+- Nothing about a document crosses to the shell. A new message type needs that check, in `packages/frame-protocol`.
+- Use the engine through `packages/pdf-core`. Pass on error codes only, since engine messages can quote the document.
+- In HTML, wrap inserted values (file names, sizes, revisions) in `<bdi>`. In plain text, use `isolate` from `packages/i18n`.
 
 ## Git identity
 
