@@ -2,7 +2,7 @@
 import { createTranslator } from '@pdf-tools/i18n';
 import type { Page } from '@pdf-tools/tools';
 import Base from '../layouts/Base.astro';
-import { contentOf } from '../lib/site.ts';
+import { config, contentOf } from '../lib/site.ts';
 
 interface Props {
   page: Page;
@@ -17,14 +17,30 @@ const t = createTranslator(page.locale);
   <h1 class="text-3xl font-bold">{text.h1}</h1>
   <p class="mt-3 text-lg">{text.intro}</p>
 
-  {/* The tool frame is mounted here in a later phase. Nothing on this page handles files. */}
+  {/*
+    The tool runs on its own origin. Scripts on this page cannot see into it (SPECS.md 7.1).
+    Each sandbox token is needed: "allow-scripts" to run the tool, "allow-same-origin" so that it
+    keeps its own origin (workers, storage and exact message checks need one), "allow-downloads"
+    to save the result. Safe together, because the frame is never on the origin of this page.
+  */}
   <section
     id="tool-frame"
     aria-label={t('tool.workspace', { tool: text.h1 })}
-    data-tool={page.tool?.id}
-    data-variant={page.variant?.id}
     class="mt-8 min-h-48 rounded-lg border border-slate-300 bg-slate-50"
-  ></section>
+  >
+    <iframe
+      title={text.h1}
+      data-src={`${config.origins.tool}/`}
+      data-locale={page.locale}
+      data-tool={page.tool?.id}
+      data-variant={page.variant?.id}
+      sandbox="allow-scripts allow-same-origin allow-downloads"
+      referrerpolicy="no-referrer"
+      class="block h-48 w-full"></iframe>
+  </section>
+  <script>
+    import '../scripts/tool-frame.ts';
+  </script>
 
   {text.howTo.length > 0 && (
     <section class="mt-10">

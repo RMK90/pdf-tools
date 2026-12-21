@@ -1,10 +1,20 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { measurePages } from './measure.ts';
 
 /** SPECS.md 4.3: JavaScript on a tool page before the engine loads. */
 const LIMIT = 150 * 1024;
 
-const pages = measurePages(fileURLToPath(new URL('../../apps/web/dist', import.meta.url)));
+const site = fileURLToPath(new URL('../../apps/web/dist', import.meta.url));
+const frame = fileURLToPath(new URL('../../apps/tool-frame/dist', import.meta.url));
+const frameBytes = measurePages(frame).reduce((sum, page) => sum + page.bytes, 0);
+
+// A tool page also loads the script of the tool frame it embeds.
+const pages = measurePages(site).map(({ page, bytes }) => {
+  const hasTool = readFileSync(path.join(site, page), 'utf8').includes('<iframe');
+  return { page, bytes: bytes + (hasTool ? frameBytes : 0) };
+});
 const tooBig = pages.filter((page) => page.bytes > LIMIT);
 
 for (const { page, bytes } of tooBig) {

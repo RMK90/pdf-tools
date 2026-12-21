@@ -1,6 +1,7 @@
 corpus/
 node_modules/
 dist/
+dist-bench/
 .astro/
 coverage/
 playwright-report/

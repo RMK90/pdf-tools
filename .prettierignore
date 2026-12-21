@@ -3,6 +3,7 @@
 pnpm-lock.yaml
 corpus/
 dist/
+dist-bench/
 .astro/
 coverage/
 playwright-report/
