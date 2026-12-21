@@ -1,4 +1,5 @@
 import { arabicLines, generateArabicPdf, type Line } from './arabic.ts';
+import { collisionPdf } from './collisions.ts';
 import { damage, damageKinds } from './damaged.ts';
 import { encryptedPdf, type EncryptionMethod } from './encrypted.ts';
 import { formPdf } from './forms.ts';
@@ -12,7 +13,7 @@ export interface Fixture {
   readonly make: () => Uint8Array<ArrayBuffer>;
   readonly password?: string;
   /** Why the engine cannot open it. */
-  readonly error?: 'not-a-pdf';
+  readonly error?: 'corrupt';
   /** What a person would type when reading the document. */
   readonly text?: string;
 }
@@ -53,10 +54,12 @@ export const fixtures: readonly Fixture[] = [
   ...damageKinds.map((kind) => ({
     name: `damaged-${kind}`,
     make: () => damage(kind),
-    ...(kind === 'truncated-in-dictionary' ? { error: 'not-a-pdf' as const } : {}),
+    ...(kind === 'truncated-in-dictionary' ? { error: 'corrupt' as const } : {}),
   })),
   { name: 'forms', make: formPdf },
   { name: 'structure', make: structurePdf },
+  { name: 'collision-first', make: () => collisionPdf('first') },
+  { name: 'collision-second', make: () => collisionPdf('second') },
   { name: 'geometry', make: geometryPdf },
   { name: 'images', make: imagesPdf },
   { name: 'scanned', make: () => scannedPdf(2), text: scannedText(2) },

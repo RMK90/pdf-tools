@@ -1,4 +1,4 @@
-import { EngineError, type EngineCalls } from './engine.ts';
+import { EngineError, type EngineCalls, type OnProgress } from './engine.ts';
 
 /** The engine as tools see it: the same calls, answered by a worker. */
 export type RemoteEngine = {
@@ -11,9 +11,12 @@ interface Call {
   readonly id: number;
   readonly name: keyof EngineCalls;
   readonly values: readonly unknown[];
+  /** The last value was a function that wants to know the progress. Functions stay with the caller. */
+  readonly wantsProgress: boolean;
 }
 
 type Answer =
+  | { readonly id: number; readonly progress: number }
   | { readonly id: number; readonly result: unknown }
   | { readonly id: number; readonly error: EngineError['code'] };
 
@@ -28,14 +31,17 @@ export function serveEngine(port: Port, engine: EngineCalls | Promise<EngineCall
   // Calls run one after another, in the order they arrived.
   let queue = Promise.resolve();
   port.addEventListener('message', (event) => {
-    const { id, name, values } = (event as MessageEvent<Call>).data;
+    const { id, name, values, wantsProgress } = (event as MessageEvent<Call>).data;
     queue = queue.then(async () => {
       try {
         const method = (await engine)[name] as (...values: readonly unknown[]) => unknown;
-        const result = await method(...values);
+        const onProgress: OnProgress = (progress) => {
+          port.postMessage({ id, progress } satisfies Answer, []);
+        };
+        const result = await method(...values, ...(wantsProgress ? [onProgress] : []));
         port.postMessage({ id, result } satisfies Answer, transferable(result));
       } catch (error) {
-        const code = error instanceof EngineError ? error.code : 'engine-failed';
+        const code = error instanceof EngineError ? error.code : 'engine-failure';
         port.postMessage({ id, error: code } satisfies Answer, []);
       }
     });
@@ -53,18 +59,22 @@ function transferable(result: unknown): Transferable[] {
 }
 
 export function connectEngine(port: Port): RemoteEngine {
-  const open = new Map<number, PromiseWithResolvers<unknown>>();
+  const open = new Map<number, PromiseWithResolvers<unknown> & { onProgress?: OnProgress }>();
   let lastId = 0;
 
   port.addEventListener('message', (event) => {
     const answer = (event as MessageEvent<Answer>).data;
     const call = open.get(answer.id);
+    if ('progress' in answer) {
+      call?.onProgress?.(answer.progress);
+      return;
+    }
     open.delete(answer.id);
     if ('error' in answer) call?.reject(new EngineError(answer.error));
     else call?.resolve(answer.result);
   });
   port.addEventListener('error', () => {
-    for (const call of open.values()) call.reject(new EngineError('engine-failed'));
+    for (const call of open.values()) call.reject(new EngineError('engine-failure'));
     open.clear();
   });
 
@@ -72,13 +82,17 @@ export function connectEngine(port: Port): RemoteEngine {
     (name: keyof EngineCalls) =>
     (...values: readonly unknown[]) => {
       const pending = Promise.withResolvers<unknown>();
-      open.set(++lastId, pending);
-      port.postMessage({ id: lastId, name, values } satisfies Call, []);
+      const last = values.at(-1);
+      const wantsProgress = typeof last === 'function';
+      open.set(++lastId, wantsProgress ? { ...pending, onProgress: last as OnProgress } : pending);
+      const sent = wantsProgress ? values.slice(0, -1) : values;
+      port.postMessage({ id: lastId, name, values: sent, wantsProgress } satisfies Call, []);
       return pending.promise;
     };
   return {
     open: call('open'),
     pageCount: call('pageCount'),
+    isRestricted: call('isRestricted'),
     renderPage: call('renderPage'),
     extractText: call('extractText'),
     merge: call('merge'),

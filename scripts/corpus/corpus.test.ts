@@ -160,7 +160,7 @@ describe('with files', () => {
       for (const result of Object.values(operations ?? {})) expect(result.status).toBe('passed');
     }
     expect(resultOf('edge/private broken.pdf')?.operations).toMatchObject({
-      open: { status: 'failed', code: 'not-a-pdf' },
+      open: { status: 'failed', code: 'corrupt' },
       merge: { status: 'skipped' },
     });
 

@@ -17,6 +17,16 @@ export interface RenderedPage {
   readonly pixels: Uint8ClampedArray<ArrayBuffer>;
 }
 
+/** What becomes of the bookmarks of merged files. */
+export type MergeOptions =
+  | { readonly outline: 'keep' }
+  | { readonly outline: 'none' }
+  /** One entry per file, with the bookmarks of that file below it. Needs a title for each. */
+  | { readonly outline: 'nest'; readonly titles: readonly string[] };
+
+/** Gets the share of the work that is done, from 0 to 1. */
+export type OnProgress = (share: number) => void;
+
 /**
  * What tools may ask of a PDF engine (SPECS.md 6.1). Synchronous, because it runs inside a worker.
  * Tools use it through connectEngine and never import an engine directly.
@@ -24,12 +34,25 @@ export interface RenderedPage {
 export interface Engine {
   readonly open: (source: ByteSource, password?: string) => DocumentId;
   readonly pageCount: (id: DocumentId) => number;
-  /** Scale 1 is 72 dots per inch. */
-  readonly renderPage: (id: DocumentId, index: number, scale: number) => RenderedPage;
+  /**
+   * True if the file opens without a password but its author has limited what may be done with it.
+   * A tool that writes an unprotected file must then ask for the password first.
+   */
+  readonly isRestricted: (id: DocumentId) => boolean;
+  /** Scale 1 is 72 dots per inch. "fit" is the longest side in pixels. */
+  readonly renderPage: (
+    id: DocumentId,
+    index: number,
+    scale: number | { readonly fit: number },
+  ) => RenderedPage;
   /** In the order the engine finds it, which is not always reading order for Arabic. */
   readonly extractText: (id: DocumentId, index: number) => string;
-  /** Makes a new document from all pages of the given ones, in order. */
-  readonly merge: (ids: readonly DocumentId[]) => DocumentId;
+  /** Makes a new document from all pages of the given ones, in order. Keeps bookmarks by default. */
+  readonly merge: (
+    ids: readonly DocumentId[],
+    options?: MergeOptions,
+    onProgress?: OnProgress,
+  ) => DocumentId;
   readonly save: (id: DocumentId) => Blob;
   readonly close: (id: DocumentId) => void;
   readonly closeAll: () => void;

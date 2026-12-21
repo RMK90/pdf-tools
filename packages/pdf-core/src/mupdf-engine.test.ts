@@ -1,6 +1,7 @@
 import * as mupdf from 'mupdf';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { collect, generatePdf } from '../../../fixtures/pdf.ts';
+import { fixture } from '../../../fixtures/index.ts';
 import { bytesSource, type DocumentId, type Engine } from './engine.ts';
 import { createMupdfEngine } from './mupdf-engine.ts';
 
@@ -79,7 +80,12 @@ describe('errors carry a code and nothing about the document', () => {
 
   test('a file that is not a PDF', () => {
     const text = new TextEncoder().encode('Quarterly report');
-    expect(codeOf(() => open(text))).toMatchObject({ code: 'not-a-pdf', message: 'not-a-pdf' });
+    expect(codeOf(() => open(text))).toMatchObject({ code: 'unsupported-file', message: 'unsupported-file' });
+  });
+
+  test('a PDF that is damaged beyond repair', () => {
+    const broken = fixture('damaged-truncated-in-dictionary').make();
+    expect(codeOf(() => open(broken))).toMatchObject({ code: 'corrupt', message: 'corrupt' });
   });
 
   test('a missing or wrong password', () => {
@@ -87,15 +93,15 @@ describe('errors carry a code and nothing about the document', () => {
     const locked = new Uint8Array(
       doc?.saveToBuffer('encrypt=aes-256,user-password=right').asUint8Array() ?? [],
     );
-    expect(codeOf(() => open(locked))).toMatchObject({ code: 'password-required' });
-    expect(codeOf(() => open(locked, 'wrong'))).toMatchObject({ code: 'password-required' });
+    expect(codeOf(() => open(locked))).toMatchObject({ code: 'encrypted-needs-password' });
+    expect(codeOf(() => open(locked, 'wrong'))).toMatchObject({ code: 'encrypted-needs-password' });
     expect(engine.pageCount(open(locked, 'right'))).toBe(1);
   });
 
   test('a document that was closed', () => {
     const id = open(makePdf(1, 'A'));
     engine.close(id);
-    expect(codeOf(() => engine.pageCount(id))).toMatchObject({ code: 'engine-failed' });
+    expect(codeOf(() => engine.pageCount(id))).toMatchObject({ code: 'engine-failure' });
   });
 });
 
@@ -106,4 +112,35 @@ test('reports the size of its memory', () => {
 test('extracts the text of a page', () => {
   const id = open(makePdf(2, 'A'));
   expect(engine.extractText(id, 1)).toContain('A page 2 line 1: synthetic text');
+});
+
+describe('files that open freely but limit what may be done', () => {
+  const restricted = () => fixture('encrypted-owner-only').make();
+
+  test('are marked until their password is given', () => {
+    expect(engine.isRestricted(open(restricted()))).toBe(true);
+    expect(engine.isRestricted(open(restricted(), 'owner'))).toBe(false);
+    expect(engine.isRestricted(open(makePdf(1, 'A')))).toBe(false);
+  });
+
+  test('do not open with a wrong password', () => {
+    expect(() => open(restricted(), 'wrong')).toThrow('encrypted-needs-password');
+  });
+
+  test('a file that needs a password to open is not marked once it is given', () => {
+    const { make, password } = fixture('encrypted-aes-128');
+    expect(engine.isRestricted(open(make(), password))).toBe(false);
+  });
+});
+
+test('renders a page to fit a square, whatever its size', () => {
+  const id = open(fixture('geometry').make());
+  const sizes = [0, 1].map((page) => {
+    const { width, height } = engine.renderPage(id, page, { fit: 100 });
+    return [width, height];
+  });
+  expect(sizes).toEqual([
+    [71, 100],
+    [100, 78],
+  ]);
 });

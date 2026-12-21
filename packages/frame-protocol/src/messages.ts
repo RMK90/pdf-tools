@@ -13,7 +13,16 @@ export interface ShellMessage {
   readonly variant?: string;
 }
 
-export const errorCodes = ['too-large', 'password-required', 'not-a-pdf', 'engine-failed'] as const;
+/** The fixed list of SPECS.md 5.2. The last two are for tools that run on a server. */
+export const errorCodes = [
+  'unsupported-file',
+  'encrypted-needs-password',
+  'too-large',
+  'corrupt',
+  'engine-failure',
+  'cap-reached',
+  'server-busy',
+] as const;
 export type ErrorCode = (typeof errorCodes)[number];
 
 export type FrameStatus =

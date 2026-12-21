@@ -16,7 +16,7 @@
 
 - Update after an intended change: `pnpm vitest run packages/golden -u`. Read the difference before committing it.
 - Pictures are compared too, at 72 dots per inch, with a small tolerance for shade and smoothed edges. No pictures are committed: results are compared with their source.
-- Golden files record what the engine does, not always what is right. The Arabic text in them is in the wrong order, and merged files have lost their links. What is right but missing is in `packages/golden/test/known-gaps.test.ts`.
+- Golden files record what the engine does, not always what is right. The Arabic text in them is in the wrong order. What is right but missing is in `packages/golden/test/known-gaps.test.ts`.
 
 **Known gaps** use `test.fails`: the test passes while the gap exists and fails once it is closed. Then change it to a normal test.
 

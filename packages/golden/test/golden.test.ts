@@ -46,7 +46,7 @@ describe('saving changes nothing', () => {
 });
 
 test('merged pages look like the pages they came from', async () => {
-  const names = ['geometry', 'images', 'forms', 'scanned'];
+  const names = ['geometry', 'images', 'forms', 'structure', 'scanned'];
   const sources = names.map((name) => fixtures.find((item) => item.name === name)?.make());
   const engine = nodeEngine();
   const ids = [];
@@ -58,8 +58,6 @@ test('merged pages look like the pages they came from', async () => {
     source === undefined ? [] : snapshotPdf(source).pages.map((_, page) => ({ source, page })),
   );
   for (const [index, { source, page }] of originals.entries()) {
-    // Form fields are lost for now, see known-gaps.test.ts. All other pages must be the same.
-    if (source === sources[2]) continue;
     const share = differingShare(
       renderPdf(source, { page, dpi: 72 }),
       renderPdf(merged, { page: index, dpi: 72 }),

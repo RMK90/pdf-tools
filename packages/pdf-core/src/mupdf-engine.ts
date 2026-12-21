@@ -1,3 +1,4 @@
+import type { ErrorCode } from '@pdf-tools/frame-protocol';
 import * as mupdf from 'mupdf';
 import {
   cachedSource,
@@ -5,32 +6,37 @@ import {
   type ByteSource,
   type DocumentId,
   type Engine,
+  type RenderedPage,
 } from './engine.ts';
+import { mergePdfs } from './merge/index.ts';
 
 export function createMupdfEngine(): Engine {
-  const documents = new Map<DocumentId, mupdf.PDFDocument>();
+  const documents = new Map<DocumentId, OpenPdf>();
   let lastId = 0;
 
-  const add = (document: mupdf.PDFDocument): DocumentId => {
+  const add = (document: OpenPdf): DocumentId => {
     documents.set(++lastId, document);
     return lastId;
   };
-  const get = (id: DocumentId): mupdf.PDFDocument => {
+  const find = (id: DocumentId): OpenPdf => {
     const document = documents.get(id);
-    if (document === undefined) throw new EngineError('engine-failed');
+    if (document === undefined) throw new EngineError('engine-failure');
     return document;
   };
+  const get = (id: DocumentId) => find(id).pdf;
   const close = (id: DocumentId): void => {
-    documents.get(id)?.destroy();
+    documents.get(id)?.pdf.destroy();
     documents.delete(id);
   };
 
   return {
     open: (source, password) => add(openPdf(source, password)),
     pageCount: (id) => guard(() => get(id).countPages()),
+    isRestricted: (id) => find(id).isRestricted,
     renderPage: (id, index, scale) => guard(() => render(get(id), index, scale)),
     extractText: (id, index) => guard(() => extractText(get(id), index)),
-    merge: (ids) => guard(() => add(mergePdfs(ids.map(get)))),
+    merge: (ids, options = { outline: 'keep' }, onProgress) =>
+      guard(() => add({ pdf: mergePdfs(ids.map(get), options, onProgress), isRestricted: false })),
     save: (id) => guard(() => save(get(id))),
     close,
     closeAll() {
@@ -48,13 +54,29 @@ export function createMupdfEngine(): Engine {
   };
 }
 
-function openPdf(source: ByteSource, password: string | undefined): mupdf.PDFDocument {
+interface OpenPdf {
+  readonly pdf: mupdf.PDFDocument;
+  readonly isRestricted: boolean;
+}
+
+const PERMISSIONS = [
+  'print',
+  'print-hq',
+  'edit',
+  'copy',
+  'annotate',
+  'form',
+  'accessibility',
+  'assemble',
+] as const;
+
+function openPdf(source: ByteSource, password = ''): OpenPdf {
   const stream = streamOf(source);
   let document: mupdf.Document;
   try {
     document = mupdf.Document.openDocument(stream, 'application/pdf');
   } catch (error) {
-    throw toEngineError(error, 'not-a-pdf');
+    throw toEngineError(error, looksLikePdf(source) ? 'corrupt' : 'unsupported-file');
   } finally {
     // The document keeps its own reference.
     stream.destroy();
@@ -62,13 +84,27 @@ function openPdf(source: ByteSource, password: string | undefined): mupdf.PDFDoc
   const pdf = document.asPDF();
   if (pdf === null) {
     document.destroy();
-    throw new EngineError('not-a-pdf');
+    throw new EngineError('unsupported-file');
   }
-  if (pdf.needsPassword() && (password === undefined || pdf.authenticatePassword(password) === 0)) {
+  try {
+    // Asking this tries the empty password, which would undo a later one. So it is asked once.
+    const isLocked = pdf.needsPassword();
+    const isLimited = !isLocked && PERMISSIONS.some((name) => !pdf.hasPermission(name));
+    if ((isLocked || (isLimited && password !== '')) && pdf.authenticatePassword(password) === 0) {
+      throw new EngineError('encrypted-needs-password');
+    }
+    if (pdf.countPages() === 0) throw new EngineError('corrupt');
+    return { pdf, isRestricted: isLimited && password === '' };
+  } catch (error) {
     pdf.destroy();
-    throw new EngineError('password-required');
+    throw toEngineError(error, 'corrupt');
   }
-  return pdf;
+}
+
+/** Readers accept some bytes before the header, so it is searched for near the start. */
+function looksLikePdf(source: ByteSource): boolean {
+  const start = source.read(0, Math.min(source.size, 1024));
+  return new TextDecoder('latin1').decode(start).includes('%PDF-');
 }
 
 function streamOf(source: ByteSource): mupdf.Stream {
@@ -89,8 +125,14 @@ function streamOf(source: ByteSource): mupdf.Stream {
   });
 }
 
-function render(document: mupdf.PDFDocument, index: number, scale: number) {
+function render(
+  document: mupdf.PDFDocument,
+  index: number,
+  size: number | { readonly fit: number },
+): RenderedPage {
   const page = document.loadPage(index);
+  const [x0, y0, x1, y1] = page.getBounds();
+  const scale = typeof size === 'number' ? size : size.fit / Math.max(x1 - x0, y1 - y0);
   const pixmap = page.toPixmap(mupdf.Matrix.scale(scale, scale), mupdf.ColorSpace.DeviceRGB, false);
   try {
     const width = pixmap.getWidth();
@@ -123,18 +165,6 @@ function extractText(document: mupdf.PDFDocument, index: number): string {
   }
 }
 
-function mergePdfs(sources: readonly mupdf.PDFDocument[]): mupdf.PDFDocument {
-  const result = new mupdf.PDFDocument();
-  for (const source of sources) {
-    // One map per source, so that fonts and images shared between its pages are copied once.
-    const map = result.newGraftMap();
-    const count = source.countPages();
-    for (let page = 0; page < count; page++) map.graftPage(-1, source, page);
-    map.destroy();
-  }
-  return result;
-}
-
 function save(document: mupdf.PDFDocument): Blob {
   const buffer = document.saveToBuffer('');
   try {
@@ -151,11 +181,11 @@ function guard<Result>(action: () => Result): Result {
   try {
     return action();
   } catch (error) {
-    throw toEngineError(error, 'engine-failed');
+    throw toEngineError(error, 'engine-failure');
   }
 }
 
-function toEngineError(error: unknown, fallback: 'engine-failed' | 'not-a-pdf'): EngineError {
+function toEngineError(error: unknown, fallback: ErrorCode): EngineError {
   if (error instanceof EngineError) return error;
   const outOfMemory =
     error instanceof Error && /malloc|calloc|realloc|out of memory/i.test(error.message);

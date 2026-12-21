@@ -77,13 +77,14 @@ The report appears on screen and is saved as `report.md` in a new folder below `
 
 | Reason | Meaning |
 | --- | --- |
-| `password-required` | The password is missing or wrong in the manifest |
-| `not-a-pdf` | The file is not a PDF, or is damaged beyond repair |
+| `encrypted-needs-password` | The password is missing or wrong in the manifest |
+| `unsupported-file` | The file is not a PDF |
+| `corrupt` | The file is a PDF, but damaged beyond repair |
 | `too-large` | The file needs more memory than allowed |
 | `timeout` | The file took longer than two minutes |
 | `wrong-page-count` | The result has too few or too many pages |
 | `file-missing` | The file was moved or deleted. Run `pnpm corpus:validate` |
-| `engine-failed`, `crashed`, `unexpected-error` | A bug, or a very unusual file. Worth reporting |
+| `engine-failure`, `crashed`, `unexpected-error` | A bug, or a very unusual file. Worth reporting |
 
 The report holds ids and numbers only: no file names, no text, no pictures. You can paste it into the planning chat. **Never share the manifest**, because it holds file names and passwords.
 
