@@ -1,0 +1,127 @@
+import type { PageContent, ToolContent } from './content/types.ts';
+import type { Catalogue, Message } from './format.ts';
+
+/** Compares every catalogue with the reference one and returns a line for each problem. */
+export function checkCatalogues(
+  catalogues: Readonly<Record<string, Catalogue>>,
+  reference: string,
+): string[] {
+  const source = catalogues[reference];
+  if (source === undefined) return [`${reference}: reference catalogue is missing`];
+
+  return Object.entries(catalogues).flatMap(([locale, catalogue]) => {
+    const problems = Object.keys(source)
+      .filter((key) => !(key in catalogue))
+      .map((key) => `missing key "${key}"`);
+
+    for (const [key, message] of Object.entries(catalogue)) {
+      const original = source[key];
+      if (original === undefined) {
+        problems.push(`extra key "${key}"`);
+      } else if (typeof message !== typeof original) {
+        problems.push(`"${key}" is a plural in only one of the two locales`);
+      } else {
+        problems.push(
+          ...checkMessage(locale, message, original).map((problem) => `"${key}" ${problem}`),
+        );
+      }
+    }
+    return problems.map((problem) => `${locale}: ${problem}`);
+  });
+}
+
+function checkMessage(locale: string, message: Message, original: Message): string[] {
+  const forms = formsOf(message);
+  if ([...forms.values()].some((text) => text.trim() === '')) return ['is blank'];
+
+  const problems: string[] = [];
+  const expected = placeholdersOf(original);
+  const actual = placeholdersOf(message);
+  if (expected.join() !== actual.join()) {
+    problems.push(`has placeholders [${actual.join(', ')}], expected [${expected.join(', ')}]`);
+  }
+
+  if (typeof message !== 'string') {
+    const required = new Intl.PluralRules(locale).resolvedOptions().pluralCategories;
+    for (const category of required) {
+      if (!forms.has(category)) problems.push(`lacks the plural form "${category}"`);
+    }
+    for (const [category, text] of forms) {
+      if (!required.includes(category as Intl.LDMLPluralRule)) {
+        problems.push(`has the plural form "${category}", which the locale does not use`);
+      }
+      // A form may spell the number out ("two pages"), so only "count" may be left out.
+      const missing = actual.filter((name) => name !== 'count' && !text.includes(`{${name}}`));
+      if (missing.length > 0) {
+        problems.push(`plural form "${category}" lacks {${missing.join('}, {')}}`);
+      }
+    }
+  }
+  return problems;
+}
+
+function formsOf(message: Message): Map<string, string> {
+  if (typeof message === 'string') return new Map([['', message]]);
+  const entries: [string, string | undefined][] = Object.entries(message);
+  return new Map(entries.filter((entry): entry is [string, string] => entry[1] !== undefined));
+}
+
+function placeholdersOf(message: Message): string[] {
+  const names = [...formsOf(message).values()].flatMap((text) =>
+    [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1] ?? ''),
+  );
+  return [...new Set(names)].sort();
+}
+
+/** Checks that every page has complete text in every locale. The first locale is the reference. */
+export function checkContent(
+  content: Readonly<Record<string, ToolContent>>,
+  locales: readonly string[],
+): string[] {
+  return Object.entries(content).flatMap(([id, { page, variants }]) => [
+    ...checkPage(id, page, locales, true),
+    ...Object.entries(variants).flatMap(([variant, text]) =>
+      checkPage(`${id}/${variant}`, text, locales, false),
+    ),
+  ]);
+}
+
+function checkPage(
+  id: string,
+  byLocale: Readonly<Record<string, PageContent>>,
+  locales: readonly string[],
+  needsLists: boolean,
+): string[] {
+  const reference = byLocale[locales[0] ?? ''];
+
+  return locales.flatMap((locale) => {
+    // The types promise complete text. This check exists for when they are bypassed.
+    const text: Partial<PageContent> | undefined = byLocale[locale];
+    if (text === undefined) return [`${id} (${locale}): content is missing`];
+
+    const problems: string[] = [];
+    for (const field of ['title', 'description', 'h1', 'intro'] as const) {
+      if (isBlank(text[field])) problems.push(`"${field}" is missing or blank`);
+    }
+    for (const field of ['howTo', 'faq'] as const) {
+      const items = text[field];
+      const wanted = reference?.[field].length ?? 0;
+      if (items === undefined) {
+        problems.push(`"${field}" is missing`);
+      } else if (items.length !== wanted) {
+        problems.push(`"${field}" has ${String(items.length)} items, expected ${String(wanted)}`);
+      } else if (needsLists && items.length === 0) {
+        problems.push(`"${field}" is empty`);
+      }
+    }
+    if (text.howTo?.some(isBlank)) problems.push('"howTo" has a blank step');
+    if (text.faq?.some(({ question, answer }) => isBlank(question) || isBlank(answer))) {
+      problems.push('"faq" has a blank question or answer');
+    }
+    return problems.map((problem) => `${id} (${locale}): ${problem}`);
+  });
+}
+
+function isBlank(text: string | undefined): boolean {
+  return text === undefined || text.trim() === '';
+}
