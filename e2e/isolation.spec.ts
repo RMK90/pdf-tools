@@ -123,7 +123,7 @@ test('the shell cannot read or revoke the result, even with its exact address', 
   const frame = await openTool(page);
   await chooseFiles(frame, files());
   await merge(frame);
-  const url = (await frame.locator('a[download]').getAttribute('href')) ?? '';
+  const url = (await frame.locator('main a[download]').getAttribute('href')) ?? '';
   expect(url).toMatch(new RegExp(`^blob:${toolOrigin}/`));
   const address = JSON.stringify(url);
 

@@ -14,3 +14,5 @@ __pycache__/
 *.log
 .DS_Store
 Thumbs.db
+corpus-reports/
+THIRD_PARTY_NOTICES

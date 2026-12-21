@@ -25,4 +25,5 @@ export const en = {
   'error.not-a-pdf': 'One of the files is not a PDF, or is damaged.',
   'error.engine-failed': 'Something went wrong. Reload the page and try again.',
   'footer.source': 'Source code (version {revision})',
+  'footer.notices': 'Third-party notices',
 } as const satisfies Catalogue;

@@ -16,14 +16,21 @@ interface Lockfile {
 
 /**
  * Lists "name@version" for each package that pnpm installs on any of the platforms.
+ * With "production", development dependencies of the workspace projects are left out.
  * Walks the dependency graph, so packages needed only by a skipped package are left out.
  */
-export function expectedPackages(lockfile: string, platforms: Platforms): string[] {
+export function expectedPackages(
+  lockfile: string,
+  platforms: Platforms,
+  { production = false } = {},
+): string[] {
   // A leading document holds pnpm's own version. The project is always the last one.
   const { importers, packages, snapshots } = parseAllDocuments(lockfile).at(-1)?.toJS() as Lockfile;
 
   const queue = Object.values(importers)
-    .flatMap((groups) => Object.values(groups))
+    .flatMap((groups) => Object.entries(groups))
+    .filter(([group]) => !production || group !== 'devDependencies')
+    .map(([, group]) => group)
     .flatMap((group) => Object.entries(group).map(([name, { version }]) => key(name, version)));
   const visited = new Set<string>();
   const found = new Set<string>();

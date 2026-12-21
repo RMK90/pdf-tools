@@ -13,6 +13,16 @@ const policySchema = z.strictObject({
       justification: z.string().trim().min(1),
     }),
   ),
+  /** Parts compiled into a package's binary, named as in docs/THIRD_PARTY.md. */
+  components: z.array(
+    z.strictObject({
+      component: z.string().min(1),
+      licence: z.string().min(1),
+      /** File with the text that grants the rights. */
+      evidence: z.string().min(1),
+      justification: z.string().trim().min(1),
+    }),
+  ),
 });
 
 export type PolicyFile = z.infer<typeof policySchema>;

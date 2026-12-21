@@ -1,5 +1,6 @@
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { findComponentViolations, parseComponents } from '../notices/components.ts';
 import { expectedPackages, type Platforms } from './coverage.ts';
 import { findViolations, parsePolicy, type PnpmLicences } from './evaluate.ts';
 
@@ -31,7 +32,17 @@ if (unchecked.length > 0) {
 }
 const total = reported.size;
 
-const violations = findViolations(report, policy);
+const components = parseComponents(
+  readFileSync(new URL('../../docs/THIRD_PARTY.md', import.meta.url), 'utf8'),
+);
+const violations = [
+  ...findViolations(report, policy),
+  ...findComponentViolations(components, policy).map(({ name, licence }) => ({
+    name,
+    version: 'in the MuPDF binary',
+    licence,
+  })),
+];
 for (const { name, version, licence } of violations) {
   console.error(`${name}@${version}: ${licence}`);
 }
@@ -42,6 +53,6 @@ if (violations.length > 0) {
   process.exitCode = 1;
 } else {
   console.log(
-    `All ${String(total)} packages for ${platforms.os.join(', ')} on ${platforms.cpu.join(', ')} meet the licence policy.`,
+    `All ${String(total)} packages for ${platforms.os.join(', ')} on ${platforms.cpu.join(', ')} meet the licence policy, and so do ${String(components.length)} compiled-in components.`,
   );
 }

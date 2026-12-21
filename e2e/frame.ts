@@ -38,12 +38,12 @@ export async function chooseFiles(frame: Frame, files: ReturnType<typeof pdfFile
 
 export async function merge(frame: Frame): Promise<void> {
   await frame.locator('button').click();
-  await expect(frame.locator('a[download]')).toBeVisible();
+  await expect(frame.locator('main a[download]')).toBeVisible();
 }
 
 export async function download(page: Page, frame: Frame): Promise<Buffer> {
   const event = page.waitForEvent('download');
-  await frame.locator('a[download]').click();
+  await frame.locator('main a[download]').click();
   return readDownload(await event);
 }
 
