@@ -110,10 +110,13 @@ const place = (name: string, x: number, y: number, inches: readonly [number, num
 const pixelsFor = (inches: readonly [number, number], dpi: number) =>
   [Math.round(inches[0] * dpi), Math.round(inches[1] * dpi)] as const;
 
-/** Two pages of photographs at 400 dots per inch, as a camera or a phone would leave them. */
-export function photosPdf(): Uint8Array<ArrayBuffer> {
+/**
+ * Pages of photographs at 400 dots per inch, as a camera or a phone would leave them. About
+ * 1.2 MB a page, each photograph its own.
+ */
+export function photosPdf(pages = 2): Uint8Array<ArrayBuffer> {
   const pdf = new PdfBuilder();
-  for (const page of [0, 1]) {
+  for (let page = 0; page < pages; page++) {
     const inches = [6, 4] as const;
     const image = jpegImage(
       pdf,
@@ -123,6 +126,47 @@ export function photosPdf(): Uint8Array<ArrayBuffer> {
     pdf.addPage({ images: `/Im ${image}`, content: place('Im', 80, 400, inches) });
   }
   return pdf.build();
+}
+
+/** Photographs made for photoPagesPdf. Each takes a second or two, so pages share them. */
+const DISTINCT_PHOTOS = 4;
+
+/**
+ * As many pages of photographs as asked, about 1.2 MB each, quick to make at any size. Pages share
+ * a few photographs, but a comment in each JPEG makes every page its own picture, which has to be
+ * decoded and encoded on its own.
+ */
+export function photoPagesPdf(pages: number): Uint8Array<ArrayBuffer> {
+  const inches = [6, 4] as const;
+  const photos = Array.from({ length: Math.min(pages, DISTINCT_PHOTOS) }, (_, index) =>
+    photo(mupdf.ColorSpace.DeviceRGB, ...pixelsFor(inches, 400), 10 + index),
+  );
+  const encoded = photos.map((pixmap) => new Uint8Array(pixmap.asJPEG(92)));
+  const pdf = new PdfBuilder();
+  for (let page = 0; page < pages; page++) {
+    const pixmap = photos[page % photos.length];
+    const jpeg = encoded[page % encoded.length];
+    if (pixmap === undefined || jpeg === undefined) throw new Error('No photograph');
+    const image = pdf.add(
+      `${IMAGE} /Width ${String(pixmap.getWidth())} /Height ${String(pixmap.getHeight())} ` +
+        '/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode',
+      withComment(jpeg, `page ${String(page + 1)}`),
+    );
+    pdf.addPage({ images: `/Im ${image}`, content: place('Im', 80, 400, inches) });
+  }
+  return pdf.build();
+}
+
+/** A JPEG with a comment segment right after its start marker. */
+function withComment(jpeg: Uint8Array, text: string): Uint8Array {
+  const comment = new TextEncoder().encode(text);
+  const length = comment.length + 2;
+  const segment = new Uint8Array([0xff, 0xfe, length >> 8, length & 0xff, ...comment]);
+  const result = new Uint8Array(jpeg.length + segment.length);
+  result.set(jpeg.subarray(0, 2));
+  result.set(segment, 2);
+  result.set(jpeg.subarray(2), 2 + segment.length);
+  return result;
 }
 
 /** Lines of the scanned pages, which are pictures only. */
