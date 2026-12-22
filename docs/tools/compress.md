@@ -33,7 +33,7 @@ document properties and the XMP metadata.
 | 1-bit pictures, stencil masks | With their own compression (CCITT, JBIG2, Flate) |
 | Indexed, Lab, Separation and DeviceN pictures, colour-key masks | Exact colours that lossy compression would change |
 | Bookmarks, links, comments, form fields, page labels, attachments | Everything merge keeps (`docs/tools/merge.md`). The golden snapshots match the input's |
-| Encryption | A file opened with its password is saved with the same protection |
+| Encryption | A file that needed a password to open is saved with AES-256 and the same password, with no limits (D-043). A file that cannot be made smaller comes back exactly as it was, with its own protection. A file that opens without a password gives a result without one |
 
 **No result is larger than the input.** When it would be, the input comes back unchanged, and the
 tool says so.

@@ -2,13 +2,13 @@
 
 Living status file. Claude Code updates it at the end of every session. Read it first.
 
-Last updated: 2026-12-22 (after S08)
+Last updated: 2026-12-22 (after S09)
 
 ## Current position
 
 - **Phase:** 1, Browser tools and launch. Approved by the owner while the gate of Phase 0 is still open
-- **Last session:** S08, `compress` and `compress-to-size` with six exact-need pages, and small fixes (done)
-- **Next session:** S09, the redesign of split, scope to be set by the planning chat
+- **Last session:** S09, split rebuilt around parts, reorder around dragging pages, one password rule, repository clean-up (done)
+- **Next session:** S10, scope to be set by the planning chat
 - **Open gate of Phase 0:** the competitor test. The deployed skeleton is done: staging, see below
 - **Gate for this phase:** every tool meets the definition of done, see `ROADMAP.md`
 
@@ -24,6 +24,7 @@ Last updated: 2026-12-22 (after S08)
 - S05: shell content policy, ad slots behind a flag that is off, tools without ads on the tool origin, design tokens with light and dark, shared tool components, merge tool with bookmarks, links, annotations, form fields and page labels kept
 - S06: staging on Cloudflare with checks of the build and of the live sites, a server redirect for the root, the tool working offline after a cancel, files with limits but no password used as they are (D-030), a phone test guide
 - S07: tool pages without ads removed (D-034); the tool origin sends visitors to the shell page. One way to assemble documents from any list of pages, which merge now uses too. Thumbnails on demand in the worker. A grid of pages for mouse, touch and keyboard, with typed ranges in any digits. `split`, `extract-pages`, `delete-pages`, `reorder` and `rotate`. Tools as cards on the home page. A manual workflow that checks staging on GitHub in all three engines
+- S09: split builds its files from parts that people click, sweep, type or fill from quick starts, with colours and numbers, left-over pages named, undo and redo (D-044). Reorder drags the page itself, by mouse, by a held finger or by its handle, alone or with the chosen pages, and its buttons move, turn and delete pages (D-045). Every grid has three sizes and a larger view of a page (D-047). Choosing offers All and Clear only (D-046). Results of a file that needed a password keep that password with AES-256, except merge (D-043). Merged branches deleted, and GitHub deletes them after each merge
 - S08: `compress` with three presets and `compress-to-size` with a search over a fixed ladder, a last resort of pages as pictures only when chosen, and pages for 100, 200, 300 and 500 KB and 1 and 2 MB (D-041, Q-003). The result shows the first page before and after. Merge always keeps bookmarks, with no option (D-040). Tools for one file ask for a file. A summary on each home card. The budgets of SPECS 5.3, enforced by the benchmarks. The staging check tests the commit that is deployed
 
 ## Tools against the definition of done
@@ -49,17 +50,16 @@ Nothing.
 
 | Session | Scope |
 | --- | --- |
-| S09 | To be set. The owner plans a redesign of split |
+| S10 | To be set by the planning chat |
 
 ### Carried to later sessions
 
-- Protect tool: quote passwords in the engine's option string. Also in `known-gaps.test.ts`.
 - Ship an Arabic font as TTF or OTF for watermark, page numbers, forms and typed signatures.
 - Arabic extraction needs its own reordering from glyph positions (SPECS 6.4).
 - Test on real phones, with `docs/PHONE_TEST.md`. The mobile limit of 60 MB per job is provisional until then (D-025).
 - Results stay in memory. SPECS 5.3 asks for the Origin Private File System for large files; merging 200 MB works without it.
 - The grid shows thumbnails for one file only. Merge still shows the first page of each file. A grid of the pages of every file in merge is deferred by the owner.
-- Compression: a WebAssembly JPEG encoder such as mozjpeg would make pictures about a third smaller at the same quality, and stay the same in every browser. Needs its licence checked. See `docs/spikes/S08-compress.md`.
+- Compression: a WebAssembly JPEG encoder such as mozjpeg would make pictures about a third smaller at the same quality, and stay the same in every browser. Needs its licence checked. See `docs/spikes/S08-compress.md`. Deferred by the owner in S09 to a later session (backlog).
 
 ## Staging
 
@@ -74,6 +74,9 @@ Items that must be true before the public launch.
 
 - The production site redirects plain http to https and sends `Strict-Transport-Security`. Staging relies on browsers knowing that every `.dev` name is https-only.
 - The terms of use state that visitors should only process files they have the right to modify (D-030).
+- Keyword research for every tool and variant page in English and Arabic, with titles and slugs adjusted to it, done with the planning chat before launch.
+- Internal links between related tools, such as split, extract and delete.
+- Registration with the search engines (Google Search Console, Bing Webmaster Tools) at launch.
 
 ## Owner tasks
 
@@ -111,12 +114,11 @@ See `DECISIONS.md`, section Pending.
 - Cloudflare's browser check on workers.dev cannot be turned off and may turn away some automated clients.
 - The Windows build of WebKit cannot create OPFS files in tests, so that check finds nothing there to protect.
 - Chromium's emulation of a phone's screen density lays out frames of other origins too narrow. The mobile test profile uses density 1. Checked with a real density: not a fault of the site.
-- A password with a comma is misread by the engine unless it is quoted. Expected failure in the golden suite.
 - Arabic text is not extracted in logical order: digits are reversed, and mixed lines are out of order.
 - Nothing was tested on a real phone. The guide is ready: `docs/PHONE_TEST.md`.
 - MuPDF repairs most damaged files, but not one that is cut off inside a dictionary.
 - Compression leaves pictures in indexed, Lab, Separation and DeviceN colour, and pictures with colour-key masks, as they are. Their savings come from the structure only. See `docs/tools/compress.md`.
-- A compressed file keeps its password, while the page tools save without it. Both follow the engine's default; to be decided whether they should match.
+- A file that compression cannot make smaller comes back exactly as it was, so a file that needed a password keeps its own encryption, which may be older than AES-256 (D-043).
 
 ## Metrics
 
@@ -142,3 +144,4 @@ Filled in once the test library has files.
 | S06 | 2026-12-22 | s06-staging | Done: both sites on Cloudflare staging, served byte for byte with their full headers and checked on three engines |
 | S07 | 2026-12-22 | s07-page-tools | Done: standalone mode removed, page grid and five page tools built, staging checked on GitHub. Corpus criterion pending |
 | S08 | 2026-12-22 | s08-compress | Done: compress and compress-to-size with six size pages, merge without the bookmarks option, budgets enforced. Corpus criterion pending |
+| S09 | 2026-12-22 | s09-split-reorder | Done: split built from parts, reorder by dragging pages, one password rule, All and Clear only, branches cleaned up. Corpus criterion pending |

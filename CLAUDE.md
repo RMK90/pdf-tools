@@ -122,13 +122,13 @@ pnpm corpus:run
 1. Add its text in every locale in `packages/i18n/src/content/`, and list it in `index.ts` there. This includes the labels of the tool itself: start, working, done, and every option.
 2. Add its `ToolDefinition` in `packages/tools/src/`, and list it in `registry.ts`.
 3. For a tool that runs in the browser, add its work to `apps/tool-frame/src/operations.ts`, under the name in `run.operation`. It gets open documents and options, and returns a named file, or several with their ZIP. Name results with `resultName` (D-037).
-4. A tool for the pages of one file sets `run.pages`, and gets the grid of pages with its choice, turns and order. See `docs/tools/pages.md`.
+4. A tool for the pages of one file sets `run.pages`, and gets the grid of pages with its choice, turns, order and deletions, or the parts of a split. See `docs/tools/pages.md`.
 
 The interface needs no code. `packages/ui` builds it from the registry entry: file field, list, grid of pages, password prompt, options, progress, result and errors. The options panel comes from the Zod schema, which may hold choices (`z.enum`), switches (`z.boolean`) and numbers with limits, each with a default. `shownWhen` shows an option only for one choice of another. The build also places the frame document of each tool page on the tool origin, at the same path.
 
 Pages, language links, sitemap entries and browser tests follow from the registry. The build fails if text is missing in any locale. UI strings go in `packages/i18n/src/messages/`.
 
-A tool that runs in the browser also needs an end-to-end test that uses `expectNoNetwork` from `e2e/no-network.ts`.
+A tool that runs in the browser also needs an end-to-end test that uses `expectNoNetwork` from `e2e/no-network.ts`. Helpers for tests of the page tools are in `e2e/pages-ui.ts`.
 
 ## Testing the engine
 

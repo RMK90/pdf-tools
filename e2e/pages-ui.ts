@@ -1,0 +1,116 @@
+import { readFileSync } from 'node:fs';
+import { expect, type Frame, type Locator, type Page } from '@playwright/test';
+import { createTranslator, toolContent, type Locale } from '@pdf-tools/i18n';
+import * as mupdf from 'mupdf';
+import { chooseFiles, openTool, pdfFile, toolPages } from './frame.ts';
+
+/** The tools that show the pages of a file, each in every locale. */
+export const pageTools = toolPages.filter((page) => page.tool?.run.pages !== undefined);
+
+export const openPdf = (bytes: Uint8Array): mupdf.PDFDocument => {
+  const pdf = mupdf.Document.openDocument(new Uint8Array(bytes), 'application/pdf').asPDF();
+  if (pdf === null) throw new Error('Not a PDF');
+  return pdf;
+};
+/** The number each page had in the generated file, which writes it on the page. */
+export const pageNumbers = (pdf: mupdf.PDFDocument) =>
+  Array.from({ length: pdf.countPages() }, (_, index) => {
+    const text = pdf.loadPage(index).toStructuredText('').asText();
+    return Number(/page (\d+) line/.exec(text)?.[1]);
+  });
+export const rotations = (pdf: mupdf.PDFDocument) =>
+  Array.from({ length: pdf.countPages() }, (_, index) => {
+    const rotate = pdf.findPage(index).get('Rotate');
+    return rotate.isNumber() ? rotate.asNumber() : 0;
+  });
+
+/** A name that starts with this one, alone or followed by a comma. */
+export const pageName = (name: string): RegExp =>
+  new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:[,،]|$)`);
+
+/** The controls of a page tool, by the names that people see or hear. */
+export function controls(frame: Frame, locale: Locale, id: string) {
+  const t = createTranslator(locale);
+  const labels = toolContent[id]?.labels[locale];
+  if (labels === undefined) throw new Error(`The tool "${id}" has no texts`);
+  const button = (name: string) => frame.getByRole('button', { name, exact: true });
+  return {
+    grid: frame.getByRole('grid'),
+    cells: frame.getByRole('gridcell'),
+    // Named "Page 3", or with more after a comma: "Page 3, in file 2" or "Page 3, at position 1".
+    cell: (number: number) =>
+      frame.getByRole('gridcell', { name: pageName(t('pages.page', { number })) }),
+    focused: frame.locator('[role=gridcell][tabindex="0"]'),
+    ranges: frame.getByRole('textbox', { name: t('pages.ranges'), exact: true }),
+    button,
+    start: button(labels.start),
+    change: button(t('result.change')),
+    status: frame.getByRole('status'),
+    labels,
+    t,
+  };
+}
+
+export async function open(
+  page: Page,
+  path: string,
+  locale: Locale,
+  id: string,
+  file = pdfFile('report.pdf', 8),
+) {
+  const frame = await openTool(page, path);
+  const ui = controls(frame, locale, id);
+  await chooseFiles(frame, [file]);
+  await expect(ui.cells.first()).toBeVisible();
+  return { frame, ui };
+}
+
+export async function download(page: Page, link: Locator) {
+  const event = page.waitForEvent('download');
+  await link.click();
+  const done = await event;
+  return { name: done.suggestedFilename(), bytes: readFileSync(await done.path()) };
+}
+
+export type Ui = ReturnType<typeof controls>;
+
+/** Drags a page by mouse, or by its handle with a finger on a touch screen. */
+export async function dragPage(page: Page, ui: Ui, from: number, to: number) {
+  // The mouse only reaches what is in view.
+  await ui.cell(to).scrollIntoViewIfNeeded();
+  const target = await ui.cell(to).boundingBox();
+  if (target === null) throw new Error('The target is not visible');
+  const isTouch = await page.evaluate(() => matchMedia('(pointer: coarse)').matches);
+  const source = isTouch ? ui.cell(from).locator('[data-handle]') : ui.cell(from);
+  const start = await source.boundingBox();
+  if (start === null) throw new Error('The page is not visible');
+  // Past the middle of the target, so that the page lands in its place.
+  const end = { x: target.x + target.width * 0.6, y: target.y + target.height / 2 };
+  if (!isTouch) {
+    await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(end.x, end.y, { steps: 8 });
+    await page.mouse.up();
+    return;
+  }
+  // A real finger, through the browser's own touch input. Only the handle drags; the rest scrolls.
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x: number, y: number) =>
+    cdp.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: type === 'touchEnd' ? [] : [{ x, y }],
+    });
+  await touch('touchStart', start.x + start.width / 2, start.y + start.height / 2);
+  for (let step = 1; step <= 8; step++) {
+    const x = start.x + start.width / 2 + ((end.x - start.x - start.width / 2) * step) / 8;
+    const y = start.y + start.height / 2 + ((end.y - start.y - start.height / 2) * step) / 8;
+    await touch('touchMove', x, y);
+  }
+  await touch('touchEnd', end.x, end.y);
+}
+
+export const tool = (id: string, locale: Locale = 'en') => {
+  const page = pageTools.find((candidate) => candidate.id === id && candidate.locale === locale);
+  if (page === undefined) throw new Error(`No page for ${id}`);
+  return page.path;
+};

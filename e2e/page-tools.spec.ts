@@ -1,96 +1,44 @@
-import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Frame, type Locator, type Page } from '@playwright/test';
-import { createTranslator, locales, toolContent, type Locale } from '@pdf-tools/i18n';
+import { expect, test, type Frame, type Page } from '@playwright/test';
+import { createTranslator, locales } from '@pdf-tools/i18n';
 import { unzipSync } from 'fflate';
-import * as mupdf from 'mupdf';
-import { chooseFiles, fixtureFile, openTool, pdfFile, resultLink, toolPages } from './frame.ts';
+import { chooseFiles, openTool, pdfFile, resultLink } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
-
-/** The tools that show the pages of a file, each in every locale. */
-const pageTools = toolPages.filter((page) => page.tool?.run.pages !== undefined);
-
-const openPdf = (bytes: Uint8Array): mupdf.PDFDocument => {
-  const pdf = mupdf.Document.openDocument(new Uint8Array(bytes), 'application/pdf').asPDF();
-  if (pdf === null) throw new Error('Not a PDF');
-  return pdf;
-};
-/** The number each page had in the generated file, which writes it on the page. */
-const pageNumbers = (pdf: mupdf.PDFDocument) =>
-  Array.from({ length: pdf.countPages() }, (_, index) => {
-    const text = pdf.loadPage(index).toStructuredText('').asText();
-    return Number(/page (\d+) line/.exec(text)?.[1]);
-  });
-const rotations = (pdf: mupdf.PDFDocument) =>
-  Array.from({ length: pdf.countPages() }, (_, index) => {
-    const rotate = pdf.findPage(index).get('Rotate');
-    return rotate.isNumber() ? rotate.asNumber() : 0;
-  });
-
-/** The controls of a page tool, by the names that people see or hear. */
-function controls(frame: Frame, locale: Locale, id: string) {
-  const t = createTranslator(locale);
-  const labels = toolContent[id]?.labels[locale];
-  if (labels === undefined) throw new Error(`The tool "${id}" has no texts`);
-  const button = (name: string) => frame.getByRole('button', { name, exact: true });
-  return {
-    grid: frame.getByRole('grid'),
-    cells: frame.getByRole('gridcell'),
-    cell: (number: number) =>
-      frame.getByRole('gridcell', { name: t('pages.page', { number }), exact: true }),
-    focused: frame.locator('[role=gridcell][tabindex="0"]'),
-    ranges: frame.getByRole('textbox', { name: t('pages.ranges'), exact: true }),
-    button,
-    start: button(labels.start),
-    change: button(t('result.change')),
-    status: frame.getByRole('status'),
-    labels,
-    t,
-  };
-}
-
-async function open(
-  page: Page,
-  path: string,
-  locale: Locale,
-  id: string,
-  file = pdfFile('report.pdf', 8),
-) {
-  const frame = await openTool(page, path);
-  const ui = controls(frame, locale, id);
-  await chooseFiles(frame, [file]);
-  await expect(ui.cells.first()).toBeVisible();
-  return { frame, ui };
-}
-
-async function download(page: Page, link: Locator) {
-  const event = page.waitForEvent('download');
-  await link.click();
-  const done = await event;
-  return { name: done.suggestedFilename(), bytes: readFileSync(await done.path()) };
-}
-
-type Ui = ReturnType<typeof controls>;
+import {
+  controls,
+  download,
+  dragPage,
+  open,
+  openPdf,
+  pageName,
+  pageNumbers,
+  pageTools,
+  rotations,
+  tool,
+  type Ui,
+} from './pages-ui.ts';
 
 /** What each tool does by mouse or finger, and what the result must be. */
 const byPointer: Record<string, (page: Page, frame: Frame, ui: Ui) => Promise<void>> = {
+  // Two groups of neighbouring pages, chosen by clicking, give two files.
   split: async (page, frame, ui) => {
-    await ui.ranges.fill('1-3, 6-');
-    await expect(ui.cell(2)).toHaveAttribute('aria-selected', 'true');
-    await expect(ui.cell(4)).toHaveAttribute('aria-selected', 'false');
+    for (const number of [1, 2, 3]) await ui.cell(number).click();
+    await ui.button(ui.t('parts.add')).click();
+    for (const number of [4, 5]) await ui.cell(number).click();
+    await expect(ui.status).toHaveText(ui.t('parts.added', { page: 5, part: 2 }));
+    await expect(ui.cell(3)).toHaveAttribute('data-part', '0');
+    await expect(ui.cell(4)).toHaveAttribute('data-part', '1');
     await ui.start.click();
     const parts = frame.locator('.results a[download]');
     await expect(parts).toHaveCount(2);
     const first = await download(page, parts.first());
-    expect(first.name).toBe('report-pages-1-3.pdf');
+    expect(first.name).toBe('report-part-1.pdf');
     expect(pageNumbers(openPdf(first.bytes))).toEqual([1, 2, 3]);
     const all = await download(page, resultLink(frame));
     expect(all.name).toBe('report-split.zip');
     const unpacked = unzipSync(new Uint8Array(all.bytes));
-    expect(Object.keys(unpacked)).toEqual(['report-pages-1-3.pdf', 'report-pages-6-8.pdf']);
-    expect(pageNumbers(openPdf(unpacked['report-pages-6-8.pdf'] ?? new Uint8Array()))).toEqual([
-      6, 7, 8,
-    ]);
+    expect(Object.keys(unpacked)).toEqual(['report-part-1.pdf', 'report-part-2.pdf']);
+    expect(pageNumbers(openPdf(unpacked['report-part-2.pdf'] ?? new Uint8Array()))).toEqual([4, 5]);
   },
   'extract-pages': async (page, frame, ui) => {
     await ui.cell(2).click();
@@ -134,41 +82,6 @@ const byPointer: Record<string, (page: Page, frame: Frame, ui: Ui) => Promise<vo
   },
 };
 
-/** Drags a page by mouse, or by its handle with a finger on a touch screen. */
-async function dragPage(page: Page, ui: Ui, from: number, to: number) {
-  // The mouse only reaches what is in view.
-  await ui.cell(to).scrollIntoViewIfNeeded();
-  const target = await ui.cell(to).boundingBox();
-  if (target === null) throw new Error('The target is not visible');
-  const isTouch = await page.evaluate(() => matchMedia('(pointer: coarse)').matches);
-  const source = isTouch ? ui.cell(from).locator('[data-handle]') : ui.cell(from);
-  const start = await source.boundingBox();
-  if (start === null) throw new Error('The page is not visible');
-  // Past the middle of the target, so that the page lands in its place.
-  const end = { x: target.x + target.width * 0.6, y: target.y + target.height / 2 };
-  if (!isTouch) {
-    await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(end.x, end.y, { steps: 8 });
-    await page.mouse.up();
-    return;
-  }
-  // A real finger, through the browser's own touch input. Only the handle drags; the rest scrolls.
-  const cdp = await page.context().newCDPSession(page);
-  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x: number, y: number) =>
-    cdp.send('Input.dispatchTouchEvent', {
-      type,
-      touchPoints: type === 'touchEnd' ? [] : [{ x, y }],
-    });
-  await touch('touchStart', start.x + start.width / 2, start.y + start.height / 2);
-  for (let step = 1; step <= 8; step++) {
-    const x = start.x + start.width / 2 + ((end.x - start.x - start.width / 2) * step) / 8;
-    const y = start.y + start.height / 2 + ((end.y - start.y - start.height / 2) * step) / 8;
-    await touch('touchMove', x, y);
-  }
-  await touch('touchEnd', end.x, end.y);
-}
-
 /** What each tool does by keyboard alone, from the first page of the grid. */
 const byKeyboard: Record<string, (page: Page, ui: Ui, forward: string) => Promise<void>> = {
   split: async (page, ui, forward) => {
@@ -176,8 +89,7 @@ const byKeyboard: Record<string, (page: Page, ui: Ui, forward: string) => Promis
     await page.keyboard.press('Space');
     await page.keyboard.press(`Shift+${forward}`);
     await page.keyboard.press(`Shift+${forward}`);
-    await expect(ui.ranges).toHaveValue('2-4');
-    await expect(ui.status).toHaveText(ui.t('pages.chosenCount', { count: 3 }));
+    await expect(ui.status).toHaveText(ui.t('parts.run', { count: 3, part: 1 }));
   },
   'extract-pages': async (page, ui) => {
     await page.keyboard.press('Space');
@@ -195,7 +107,7 @@ const byKeyboard: Record<string, (page: Page, ui: Ui, forward: string) => Promis
     await page.keyboard.press(`Alt+${forward}`);
     await expect(ui.status).toHaveText(ui.t('pages.moved', { page: 1, position: 2, total: 8 }));
     // The focus stays on the page that moved, so that it can be moved on.
-    await expect(ui.focused).toHaveAccessibleName(ui.t('pages.page', { number: 1 }));
+    await expect(ui.focused).toHaveAccessibleName(ui.t('pages.pageAt', { page: 1, position: 2 }));
   },
   rotate: async (page, ui, forward) => {
     await page.keyboard.press('r');
@@ -234,7 +146,7 @@ for (const { path, locale, id } of pageTools) {
     test('works with the keyboard alone', async ({ page }) => {
       const { frame, ui } = await open(page, path, locale, id);
       await ui.focused.focus();
-      await expect(ui.focused).toHaveAccessibleName(ui.t('pages.page', { number: 1 }));
+      await expect(ui.focused).toHaveAccessibleName(pageName(ui.t('pages.page', { number: 1 })));
       const forward = locales[locale].dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
       await byKeyboard[id]?.(page, ui, forward);
       await ui.start.focus();
@@ -264,32 +176,10 @@ for (const { path, locale, id } of pageTools) {
   });
 }
 
-const tool = (id: string, locale: Locale = 'en') => {
-  const page = pageTools.find((candidate) => candidate.id === id && candidate.locale === locale);
-  if (page === undefined) throw new Error(`No page for ${id}`);
-  return page.path;
-};
-
 test('the grid flows from the start of the line, in Arabic from the right', async ({ page }) => {
   const { ui } = await open(page, tool('extract-pages', 'ar'), 'ar', 'extract-pages');
   const [first, second] = await Promise.all([ui.cell(1).boundingBox(), ui.cell(2).boundingBox()]);
   expect(first?.x).toBeGreaterThan(second?.x ?? Infinity);
-});
-
-test('a file that needs a password works once it is given, and the result has none', async ({
-  page,
-}) => {
-  const frame = await openTool(page, tool('rotate'));
-  const ui = controls(frame, 'en', 'rotate');
-  await chooseFiles(frame, [fixtureFile('encrypted-aes-256', 'locked.pdf')]);
-  await expect(ui.cells).toHaveCount(0);
-  await frame.getByLabel(ui.t('password.label', { name: 'locked.pdf' })).fill('secret');
-  await ui.button(ui.t('password.submit')).click();
-  await ui.button(ui.t('pages.rotateRight')).click();
-  await ui.start.click();
-  const result = openPdf((await download(page, resultLink(frame))).bytes);
-  expect(result.needsPassword()).toBe(false);
-  expect(new Set(rotations(result))).toEqual(new Set([90]));
 });
 
 test('a file of 2,000 pages can be gone through to its end, and its last page taken', async ({
@@ -333,37 +223,6 @@ test('the height of the tool says nothing about the number of pages', async ({ p
     return page.locator('#tool-frame iframe').evaluate((element) => element.clientHeight);
   };
   expect(await heightWith(2)).toBe(await heightWith(300));
-});
-
-test('typed ranges are explained when they cannot be read', async ({ page }) => {
-  const { ui } = await open(page, tool('split'), 'en', 'split');
-  await ui.ranges.fill('3-1');
-  await expect(ui.ranges).toHaveAttribute('aria-invalid', 'true');
-  await expect(ui.grid.locator('xpath=../..')).toContainText(
-    ui.t('pages.rangeError.reversed', { part: '3-1' }),
-  );
-  await expect(ui.start).toBeDisabled();
-  await ui.ranges.fill('١-٣، الأخيرة');
-  await expect(ui.cell(8)).toHaveAttribute('aria-selected', 'true');
-  await expect(ui.start).toBeEnabled();
-});
-
-test('splitting every few pages or at bookmarks needs no choice of pages', async ({ page }) => {
-  const { frame, ui } = await open(page, tool('split'), 'en', 'split', fixtureFile('structure'));
-  const option = (choice: string) =>
-    frame.getByLabel(ui.labels.options['mode']?.choices?.[choice] ?? '', { exact: true });
-  await option('bookmarks').check();
-  await expect(ui.ranges).toHaveCount(0);
-  await ui.start.click();
-  await expect(frame.locator('.results a[download]')).toHaveCount(2);
-  await ui.change.click();
-  await option('every').check();
-  await frame.getByLabel(ui.labels.options['every']?.label ?? '', { exact: true }).fill('1');
-  await frame.getByLabel(ui.labels.options['every']?.label ?? '', { exact: true }).blur();
-  await ui.start.click();
-  await expect(frame.locator('.results a[download]')).toHaveCount(
-    openPdf(fixtureFile('structure').buffer).countPages(),
-  );
 });
 
 test('a second file takes the place of the first, and files above the limit are refused', async ({

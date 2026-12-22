@@ -1,3 +1,4 @@
+import { isolate } from '@pdf-tools/i18n';
 import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Icon } from './icon.tsx';
 import { HistoryTools, PART_COLOURS } from './history-tools.tsx';
@@ -188,7 +189,10 @@ export function PartsList({ pages, onEdit }: PanelProps) {
             t('parts.allAssigned')
           ) : (
             <Parts
-              of={words('parts.unassigned', { count: rest.length, pages: formatRanges(rest) })}
+              of={words('parts.unassigned', {
+                count: rest.length,
+                pages: isolate(formatRanges(rest)),
+              })}
             />
           )}
         </p>
@@ -217,7 +221,9 @@ export function PartsList({ pages, onEdit }: PanelProps) {
           )}
         </div>
       </div>
-      <h3 class="parts-title">{t('parts.label')}</h3>
+      <p class="parts-title">
+        <strong>{t('parts.label')}</strong>
+      </p>
       <p class="hint">{t('parts.listKeys')}</p>
       <div
         ref={scroller}

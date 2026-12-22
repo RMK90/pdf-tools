@@ -1,0 +1,66 @@
+{
+  "encryption": null,
+  "metadata": {},
+  "outline": [
+    {
+      "title": "Detail 1.1.1",
+      "page": 1,
+      "children": []
+    },
+    {
+      "title": "الفصل الثاني",
+      "page": 2,
+      "children": []
+    }
+  ],
+  "fields": [],
+  "attachments": [],
+  "pages": [
+    {
+      "label": "1",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "Structure page 3",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    },
+    {
+      "label": "2",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "Structure page 4",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    }
+  ]
+}

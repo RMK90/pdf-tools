@@ -66,6 +66,11 @@ interface Drag {
   readonly atY: number;
   readonly isMoving: boolean;
   readonly to: number;
+  /**
+   * Picked up by a finger held on the page. It follows touch events: the browser may cancel the
+   * pointer of a finger once it moves, even though the page does not scroll.
+   */
+  readonly byTouch?: boolean;
 }
 
 /** A mouse drawn across pages, to put them all in the active part. */
@@ -161,7 +166,8 @@ export function PageGrid({ pages, setup, images, name, onEdit }: Props) {
   const shown = drag?.isMoving === true ? editPages(pages, dragEdit(drag)).state : pages;
   const { items } = shown;
   const count = items.length;
-  const layout = layoutFor(view.width, minCell);
+  // Large pages may fill the width of a phone, one to a row.
+  const layout = layoutFor(view.width, minCell, size === 'large' ? 1 : 2);
   const rowCount = Math.ceil(count / layout.columns);
   const topRow = Math.floor(view.top / layout.row);
   const bottomRow = Math.ceil((view.top + view.height) / layout.row);
@@ -267,8 +273,33 @@ export function PageGrid({ pages, setup, images, name, onEdit }: Props) {
       element.removeEventListener('touchmove', onTouchMove);
     };
   }, []);
+  // The page a finger carries moves to another row, as another element. The finger's events
+  // stay with the element it touched first, which no longer sits in the grid, so they are
+  // followed there.
+  const touched = useRef<HTMLElement>(undefined);
+  useEffect(() => {
+    const element = touched.current;
+    if (drag?.byTouch !== true || element === undefined) return undefined;
+    const onTouchMove = (event: TouchEvent) => {
+      event.preventDefault();
+      const [touch] = event.touches;
+      if (touch !== undefined) byFinger.current.move(touch.clientX, touch.clientY);
+    };
+    const onTouchEnd = (event: TouchEvent) => {
+      const [touch] = event.changedTouches;
+      if (touch !== undefined) byFinger.current.drop(touch.clientX, touch.clientY);
+    };
+    element.addEventListener('touchmove', onTouchMove, { passive: false });
+    element.addEventListener('touchend', onTouchEnd);
+    element.addEventListener('touchcancel', onTouchEnd);
+    return () => {
+      element.removeEventListener('touchmove', onTouchMove);
+      element.removeEventListener('touchend', onTouchEnd);
+      element.removeEventListener('touchcancel', onTouchEnd);
+    };
+  }, [drag?.byTouch]);
   const isCarrying = useRef(false);
-  isCarrying.current = drag?.isMoving === true;
+  isCarrying.current = drag?.isMoving === true && drag.byTouch === true;
   // Near the top or bottom of the grid, it scrolls while pages are carried.
   useEffect(() => {
     if (drag?.isMoving !== true) return undefined;
@@ -395,22 +426,20 @@ export function PageGrid({ pages, setup, images, name, onEdit }: Props) {
         item !== undefined && pages.selected.has(item.page) && pages.selected.size > 1;
       const picked = { pointer, from: position, isGroup, x, y, atX: x, atY: y, to: position };
       if (event.pointerType === 'mouse' || isHandle) {
-        capture(pointer);
         setDrag({ ...picked, isMoving: false });
         return;
       }
       // A finger elsewhere on the page scrolls the grid, unless it rests on the page first.
       cancelHold();
+      touched.current = target as HTMLElement;
       const timer = setTimeout(() => {
         hold.current = undefined;
-        capture(pointer);
-        setDrag({ ...picked, isMoving: true });
+        setDrag({ ...picked, isMoving: true, byTouch: true });
       }, HOLD_TIME);
       hold.current = { pointer, position, x, y, timer };
       return;
     }
     if (isParts && event.pointerType === 'mouse') {
-      capture(pointer);
       setSweep({ pointer, from: position, to: position, isMoving: false });
     }
   };
@@ -420,33 +449,23 @@ export function PageGrid({ pages, setup, images, name, onEdit }: Props) {
     if (held?.pointer === pointerId && Math.hypot(x - held.x, y - held.y) > DRAG_START) {
       cancelHold();
     }
-    if (drag?.pointer === pointerId) {
-      const isMoving = drag.isMoving || Math.hypot(x - drag.x, y - drag.y) > DRAG_START;
-      if (!isMoving) return;
-      setDrag({ ...drag, isMoving, atX: x, atY: y, to: positionAt(x, y) });
+    if (drag?.pointer === pointerId && drag.byTouch !== true) {
+      // Only once it moves: a press that does not move stays a click on its page.
+      if (!drag.isMoving && Math.hypot(x - drag.x, y - drag.y) <= DRAG_START) return;
+      if (!drag.isMoving) capture(pointerId);
+      carryTo(drag, x, y);
     } else if (sweep?.pointer === pointerId) {
       const to = positionAt(x, y);
       if (to === sweep.to) return;
+      if (!sweep.isMoving) capture(pointerId);
       scrollNearEdge(scroller.current, y);
       setSweep({ ...sweep, to, isMoving: true });
     }
   };
   const onPointerUp = (event: PointerEvent) => {
     if (hold.current?.pointer === event.pointerId) cancelHold();
-    if (drag?.pointer === event.pointerId) {
-      setDrag(undefined);
-      if (!drag.isMoving) return;
-      wasDragged.current = true;
-      // Pages let go of outside the grid go back where they were.
-      if (isOutside(scroller.current, event.clientX, event.clientY)) {
-        setSaid(t('pages.dropCancelled'));
-        return;
-      }
-      const moved = editPages(pages, dragEdit(drag));
-      onEdit(dragEdit(drag));
-      const page = pages.items[drag.from]?.page;
-      const landed = moved.state.items.findIndex((item) => item.page === page);
-      moveFocus(landed < 0 ? drag.to : landed);
+    if (drag?.pointer === event.pointerId && drag.byTouch !== true) {
+      drop(drag, event.clientX, event.clientY);
     } else if (sweep?.pointer === event.pointerId) {
       setSweep(undefined);
       if (!sweep.isMoving) return;
@@ -458,6 +477,38 @@ export function PageGrid({ pages, setup, images, name, onEdit }: Props) {
       moveFocus(sweep.to);
     }
   };
+  const carryTo = (current: Drag, x: number, y: number) => {
+    setDrag({ ...current, isMoving: true, atX: x, atY: y, to: positionAt(x, y) });
+  };
+  const drop = (current: Drag, x: number, y: number) => {
+    setDrag(undefined);
+    if (!current.isMoving) return;
+    wasDragged.current = true;
+    // Pages let go of outside the grid go back where they were.
+    if (isOutside(scroller.current, x, y)) {
+      setSaid(t('pages.dropCancelled'));
+      return;
+    }
+    const moved = editPages(pages, dragEdit(current));
+    onEdit(dragEdit(current));
+    const page = pages.items[current.from]?.page;
+    const landed = moved.state.items.findIndex((item) => item.page === page);
+    moveFocus(landed < 0 ? current.to : landed);
+  };
+  /** What a finger carrying pages does, as of this drawing, for the listeners of touch events. */
+  const byFinger = useRef<{
+    move: (x: number, y: number) => void;
+    drop: (x: number, y: number) => void;
+  }>({ move: () => undefined, drop: () => undefined });
+  byFinger.current = {
+    move: (x, y) => {
+      if (drag !== undefined) carryTo(drag, x, y);
+    },
+    drop: (x, y) => {
+      if (drag !== undefined) drop(drag, x, y);
+    },
+  };
+
   const onClick = (event: MouseEvent) => {
     if (wasDragged.current) {
       wasDragged.current = false;
@@ -571,11 +622,8 @@ export function PageGrid({ pages, setup, images, name, onEdit }: Props) {
               number
             )}
           </span>
-          {owner !== undefined && (
-            <span class="part-badge" aria-hidden="true">
-              {owner + 1}
-            </span>
-          )}
+          {/* Drawn by CSS, so that the name of the page is all that its text says. */}
+          {owner !== undefined && <span class="part-badge" data-text={owner + 1} />}
           {/* A state, not a part of the name: drawn by CSS, read from the description. */}
           {isMarked && <span class="page-mark" data-text={t('pages.willGo')} />}
           {setup.canRotate && !setup.canMove && (
@@ -759,7 +807,7 @@ export function PageGrid({ pages, setup, images, name, onEdit }: Props) {
           onPointerUp={onPointerUp}
           onPointerCancel={() => {
             cancelHold();
-            setDrag(undefined);
+            if (drag?.byTouch !== true) setDrag(undefined);
             setSweep(undefined);
           }}
           onClick={onClick}
@@ -968,18 +1016,22 @@ function Preview({ pages, position, images, onMove, onClose }: PreviewProps) {
   const [picture, setPicture] = useState<Thumbnail>();
   const item = pages.items[position];
   const count = pages.items.length;
-  useLayoutEffect(() => {
+  // The frame is as tall as its content, and the screen shows only part of it: the dialog
+  // opens by the page it shows, which is in view, rather than in the middle of the frame. It is
+  // placed again once the picture has come, and has its full size.
+  const place = () => {
     const element = dialog.current;
     if (element === null) return;
-    // The frame is as tall as its content, so the dialog opens where the page was, in view.
-    const cell = element.ownerDocument.activeElement?.getBoundingClientRect();
-    const top = Math.max(
-      8,
-      Math.min((cell?.top ?? 0) - 120, innerHeight - element.offsetHeight - 8),
-    );
-    element.style.insetBlockStart = `${String(Math.max(top, 8))}px`;
-    element.showModal();
+    const cell = element.ownerDocument.querySelector(`[data-position="${String(position)}"]`);
+    const top = (cell?.getBoundingClientRect().top ?? 0) - 48;
+    const room = innerHeight - element.offsetHeight - 8;
+    element.style.insetBlockStart = `${String(Math.max(8, Math.min(top, room)))}px`;
+  };
+  useLayoutEffect(() => {
+    dialog.current?.showModal();
+    place();
   }, []);
+  useLayoutEffect(place, [picture]);
   useEffect(() => {
     if (item === undefined) return undefined;
     let isCurrent = true;
@@ -1144,8 +1196,8 @@ const viewOf = ({
   top,
 });
 
-function layoutFor(width: number, minCell: number): Layout {
-  const columns = Math.max(2, Math.floor(width / minCell));
+function layoutFor(width: number, minCell: number, minColumns: number): Layout {
+  const columns = Math.max(minColumns, Math.floor(width / minCell));
   const cell = width > 0 ? width / columns : minCell;
   return { columns, cell, row: Math.round(cell + LABEL_BLOCK) };
 }

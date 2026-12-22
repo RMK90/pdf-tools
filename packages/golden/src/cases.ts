@@ -57,6 +57,23 @@ export const goldenCases: readonly GoldenCase[] = [
   pages('encrypted', ['encrypted-aes-256'], [[0, 90]]),
   // The password rule (D-043): from RC4 to AES-256, with the same password.
   pages('encrypted-rc4', ['encrypted-rc4-40'], [0]),
+  // Split plans (D-044): each part is one file of its pages in the order of the document. Two
+  // neighbouring parts, a part of pages apart, and a later part listed first, from one file.
+  pages('split-first-of-two-neighbours', ['structure'], [0, 1]),
+  pages('split-second-of-two-neighbours', ['structure'], [2, 3]),
+  pages('split-pages-apart', ['structure'], [0, 2]),
+  pages('split-later-part-first', ['form-pages'], [1, 2]),
+  // Reorder with turns and a deletion together (D-045).
+  pages(
+    'reordered-turned-without-one',
+    ['structure'],
+    [
+      [3, 90],
+      [0, 0],
+      [2, 180],
+    ],
+  ),
+  pages('split-part-encrypted', ['encrypted-aes-128'], [1]),
   // Compression: structure and text stay, pictures shrink (docs/tools/compress.md).
   compress('structure', { preset: 'balanced' }),
   compress('forms', { preset: 'strong' }),

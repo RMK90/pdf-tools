@@ -454,6 +454,9 @@
   color: var(--color-on-accent);
   font-weight: var(--weight-strong);
 }
+.part-badge::after {
+  content: attr(data-text);
+}
 .part-badge {
   position: absolute;
   inset-block-end: calc(var(--space-6) + var(--space-2));
@@ -536,10 +539,13 @@
 
 /* A page drawn larger. */
 .page-preview {
+  /* By the page it shows: see Preview in page-grid.tsx. */
   position: fixed;
+  inset-block-end: auto;
   inset-inline: 0;
   inline-size: min(48rem, calc(100% - 2 * var(--space-4)));
-  max-block-size: calc(100% - 2 * var(--space-2));
+  max-block-size: 40rem;
+  overflow: auto;
   margin-block: 0;
   margin-inline: auto;
   padding: var(--space-4);
@@ -565,14 +571,15 @@
 .preview-sheet canvas {
   display: block;
   max-inline-size: 100%;
-  max-block-size: 60vh;
+  /* Not in vh: the frame is as tall as its content, not as the screen. */
+  max-block-size: 28rem;
   inline-size: auto;
   block-size: auto;
   background: #ffffff;
   box-shadow: 0 0 0 1px var(--color-border);
 }
 .preview-sheet[data-turned] canvas {
-  max-inline-size: 60vh;
+  max-inline-size: 28rem;
   max-block-size: min(44rem, 80vw);
 }
 
