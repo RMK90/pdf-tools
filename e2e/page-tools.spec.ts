@@ -81,6 +81,15 @@ const byPointer: Record<string, (page: Page, frame: Frame, ui: Ui) => Promise<vo
     expect(result.name).toBe('report-rotated.pdf');
     expect(rotations(openPdf(result.bytes))).toEqual([270, 0, 270, 270, 270, 270, 270, 270]);
   },
+  'pdf-to-images': async (page, frame, ui) => {
+    await press(ui.cell(2));
+    await press(ui.cell(5));
+    await press(ui.start);
+    const all = await download(page, resultLink(frame));
+    expect(all.name).toBe('report-images.zip');
+    const names = Object.keys(unzipSync(new Uint8Array(all.bytes)));
+    expect(names).toEqual(['report-page-2.jpg', 'report-page-5.jpg']);
+  },
 };
 
 /** What each tool does by keyboard alone, from the first page of the grid. */
@@ -116,7 +125,19 @@ const byKeyboard: Record<string, (page: Page, ui: Ui, forward: string) => Promis
     await page.keyboard.press('Shift+R');
     await expect(ui.status).toHaveText(ui.t('pages.rotated', { page: 2, degrees: 270 }));
   },
+  'pdf-to-images': async (page, ui, forward) => {
+    await page.keyboard.press(forward);
+    await page.keyboard.press('Space');
+    await expect(ui.status).toContainText(ui.t('pages.chosenCount', { count: 1 }));
+  },
 };
+
+/** A tool without its steps here fails, so that a new one cannot pass unseen. */
+function stepsOf<Steps>(steps: Record<string, Steps>, id: string): Steps {
+  const found = steps[id];
+  if (found === undefined) throw new Error(`Say in this file how the tool "${id}" is used`);
+  return found;
+}
 
 /** The pages of the result of the walk through by keyboard above, from report.pdf. */
 const keyboardResult: Record<string, readonly number[]> = {
@@ -138,7 +159,7 @@ for (const { path, locale, id } of pageTools) {
           await expect(ui.cells.first().locator('img')).toBeVisible();
         },
         async operate() {
-          await byPointer[id]?.(page, frame, ui);
+          await stepsOf(byPointer, id)(page, frame, ui);
         },
       });
       await expect(frame.locator('html')).toHaveAttribute('dir', locales[locale].dir);
@@ -149,13 +170,18 @@ for (const { path, locale, id } of pageTools) {
       await ui.focused.focus();
       await expect(ui.focused).toHaveAccessibleName(pageName(ui.t('pages.page', { number: 1 })));
       const forward = locales[locale].dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
-      await byKeyboard[id]?.(page, ui, forward);
+      await stepsOf(byKeyboard, id)(page, ui, forward);
       await ui.start.focus();
       await page.keyboard.press('Enter');
       await expect(frame.getByRole('heading', { name: ui.labels.done })).toBeFocused();
       const links = frame.locator('.results a[download]');
       const link = (await links.count()) > 0 ? links.first() : resultLink(frame);
-      const pdf = openPdf((await download(page, link)).bytes);
+      const { name, bytes } = await download(page, link);
+      if (id === 'pdf-to-images') {
+        expect(name).toBe('report-page-2.jpg');
+        return;
+      }
+      const pdf = openPdf(bytes);
       expect(pageNumbers(pdf)).toEqual(keyboardResult[id]);
       if (id === 'rotate') expect(rotations(pdf)).toEqual([90, 270, 0, 0, 0, 0, 0, 0]);
     });
