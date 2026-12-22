@@ -38,4 +38,5 @@ Named destinations follow the same rule. The result depends only on the files an
 
 A file that needs a password to open is opened with the password the user gives. A file that opens
 without one is merged as it is, whatever limits its author set on printing, copying or changing
-(D-030). The result carries no password and no limits.
+(D-030). The result carries no password and no limits, even when a file needed one: the files of
+several people may meet in one merge (D-043).

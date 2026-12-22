@@ -11,8 +11,10 @@ export {
   type ByteSource,
   type Engine,
   type MergeOptions,
+  type SaveOptions,
 } from './engine.ts';
 export { createMupdfEngine } from './mupdf-engine.ts';
+export { protectionOptions } from './protection.ts';
 
 export interface OpenFile {
   readonly source: ByteSource;

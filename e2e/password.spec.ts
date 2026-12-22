@@ -1,0 +1,87 @@
+import { expect, test, type Frame } from '@playwright/test';
+import { createTranslator } from '@pdf-tools/i18n';
+import { chooseFiles, fixtureFile, openTool, pdfFile, resultLink, toolPages } from './frame.ts';
+import { expectNoNetwork } from './no-network.ts';
+import { download, openPdf } from './pages-ui.ts';
+
+const t = createTranslator('en');
+const pathOf = (id: string) => {
+  const page = toolPages.find((candidate) => candidate.id === id && candidate.locale === 'en');
+  if (page === undefined) throw new Error(`No page for ${id}`);
+  return page.path;
+};
+
+/** How each tool is made to give its result, once the locked file is open. */
+const before: Record<string, (frame: Frame) => Promise<void>> = {
+  split: (frame) => frame.getByRole('gridcell').first().click(),
+  'extract-pages': (frame) => frame.getByRole('gridcell').first().click(),
+  'delete-pages': (frame) => frame.getByRole('gridcell').first().click(),
+  reorder: () => Promise.resolve(),
+  rotate: (frame) => frame.getByRole('button', { name: t('pages.rotateRight') }).click(),
+  compress: () => Promise.resolve(),
+};
+
+/** Opens the result: whether it needs a password, and whether it opens with "secret" only. */
+function protectionOf(bytes: Uint8Array) {
+  const locked = openPdf(bytes);
+  const wrong = openPdf(bytes);
+  return {
+    needsPassword: locked.needsPassword(),
+    opens: locked.authenticatePassword('secret') !== 0,
+    refusesOthers: wrong.authenticatePassword('wrong') === 0,
+  };
+}
+
+for (const id of Object.keys(before)) {
+  test(`${id}: the result of a file that needs a password needs the same one`, async ({ page }) => {
+    let frame = page.mainFrame();
+    await expectNoNetwork(page, {
+      async load() {
+        frame = await openTool(page, pathOf(id));
+        await chooseFiles(frame, [fixtureFile('encrypted-aes-256', 'locked.pdf')]);
+        await frame.getByLabel(t('password.label', { name: 'locked.pdf' })).fill('secret');
+        await frame.getByRole('button', { name: t('password.submit'), exact: true }).click();
+        // The page tools show the pages once the file is open; compress can start at once.
+        const isOpen =
+          id === 'compress'
+            ? frame.locator('[data-action=start]')
+            : frame.getByRole('gridcell').first().locator('img');
+        await expect(isOpen).toBeVisible({ timeout: 30_000 });
+        await expect(frame.locator('[data-action=start]')).toBeVisible();
+      },
+      async operate() {
+        await before[id]?.(frame);
+        await frame.locator('[data-action=start]').click();
+        const { bytes } = await download(page, resultLink(frame));
+        expect(protectionOf(bytes)).toEqual({
+          needsPassword: true,
+          opens: true,
+          refusesOthers: true,
+        });
+      },
+    });
+  });
+}
+
+test('merge: the merged file needs no password, even from a file that needed one', async ({
+  page,
+}) => {
+  let frame = page.mainFrame();
+  await expectNoNetwork(page, {
+    async load() {
+      frame = await openTool(page, pathOf('merge'));
+      await chooseFiles(frame, [
+        fixtureFile('encrypted-aes-256', 'locked.pdf'),
+        pdfFile('b.pdf', 2),
+      ]);
+      await frame.getByLabel(t('password.label', { name: 'locked.pdf' })).fill('secret');
+      await frame.getByRole('button', { name: t('password.submit'), exact: true }).click();
+      await expect(frame.locator('[data-action=start]')).toBeEnabled({ timeout: 30_000 });
+    },
+    async operate() {
+      await frame.locator('[data-action=start]').click();
+      const { bytes } = await download(page, resultLink(frame));
+      expect(protectionOf(bytes).needsPassword).toBe(false);
+    },
+  });
+});

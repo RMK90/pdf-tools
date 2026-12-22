@@ -12,7 +12,7 @@ export const compressQuestions: Readonly<Record<Locale, readonly Question[]>> = 
     {
       question: 'What stays as it was?',
       answer:
-        'Text stays text, so you can still select, search and copy it. Bookmarks, links, comments, form fields and attachments are kept, and so are black and white scans, transparent parts and colour profiles. A file protected with a password stays protected.',
+        'Text stays text, so you can still select, search and copy it. Bookmarks, links, comments, form fields and attachments are kept, and so are black and white scans, transparent parts and colour profiles. A file that needs a password to open needs the same password afterwards, with AES-256 encryption. Limits on printing or copying are not carried over.',
     },
     {
       question: 'Can the file get larger?',
@@ -44,7 +44,7 @@ export const compressQuestions: Readonly<Record<Locale, readonly Question[]>> = 
     {
       question: 'ما الذي يبقى كما هو؟',
       answer:
-        'يبقى النص نصًا، فيمكنك تحديده والبحث فيه ونسخه. وتبقى الإشارات المرجعية والروابط والتعليقات وحقول النماذج والمرفقات، وكذلك المسح بالأبيض والأسود والأجزاء الشفافة وملفات تعريف الألوان. ويبقى الملف المحمي بكلمة مرور محميًا.',
+        'يبقى النص نصًا، فيمكنك تحديده والبحث فيه ونسخه. وتبقى الإشارات المرجعية والروابط والتعليقات وحقول النماذج والمرفقات، وكذلك المسح بالأبيض والأسود والأجزاء الشفافة وملفات تعريف الألوان. والملف الذي يحتاج إلى كلمة مرور لفتحه يحتاج إلى كلمة المرور نفسها بعد الضغط، بتشفير AES-256. ولا تنتقل قيود الطباعة أو النسخ.',
     },
     {
       question: 'هل يمكن أن يكبر الملف؟',

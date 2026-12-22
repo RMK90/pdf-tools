@@ -58,16 +58,31 @@ Then try the five tools for the pages of one file, in English and once in Arabic
 the home page: https://pdf-tools-staging-shell.pdf-tools-staging.workers.dev/en/
 
 13. **Split.** Open "Split a PDF" and pick `large-55mb.pdf`. Scroll the pages to the end: small
-    pictures should follow quickly, with numbers in their place for a moment. Type `1-3, 10-` in
-    the field. Split, then download one file, and "Download all" as a ZIP.
-14. **Extract.** Open "Extract pages from a PDF" with `small-2.pdf`. Tap pages 2 and 4. Extract and
+    pictures should follow quickly, with numbers in their place for a moment. Scroll back up and
+    tap pages 1, 2 and 3: each gets a coloured frame with the number 1. Tap "Add another file"
+    ("أضف ملفًا آخر"), then tap pages 4 and 5: they get the number 2, in another colour. Below the
+    pages, a line names the pages in no file; tap "Put the rest in a new file". In the list of
+    files, type `10-12` in the field of file 2 and tap elsewhere: pages 10 to 12 join file 2.
+    Tap "Undo" and "Redo". Split, then download one file, and "Download all" as a ZIP.
+14. **Split, quick start.** Start again with `small-2.pdf`. Set "Pages in each file" to 2 and tap
+    "Every few pages": three files. Tap the row of file 1, then tap page 3: it moves into file 1.
+    Tap "One file per page": five files. Split and download all.
+15. **Extract.** Open "Extract pages from a PDF" with `small-2.pdf`. Tap pages 2 and 4. Extract and
     download: the file should have those two pages.
-15. **Delete.** Open "Delete pages from a PDF" with `small-2.pdf`. Tap page 1: it should say it
+16. **Delete.** Open "Delete pages from a PDF" with `small-2.pdf`. Tap page 1: it should say it
     will be deleted. Delete and download: 4 pages are left.
-16. **Reorder.** Open "Reorder PDF pages" with `small-2.pdf`. Drag page 1 by its handle (the two
-    lines in its corner) to after page 3. Save and download: the order should be 2, 3, 1, 4, 5.
-17. **Rotate.** Open "Rotate PDF pages" with `small-1.pdf`. Tap the turn button on page 2, then
+17. **Reorder.** Open "Reorder PDF pages" with `small-2.pdf`. Hold a finger on page 1 until it
+    lifts, then drag it to after page 3: the other pages move aside to show where it will land.
+    Each page shows its new place in large type and "was 1" for the page it was. Also drag a page
+    by its handle (the two lines in its corner), which starts at once. Tap page 5, then "Move
+    earlier" twice, then "Rotate right" and "Delete". Try "Undo", "Redo" and "Reset to original
+    order". Tap the corner button with the arrows on a page: a larger picture opens, with
+    "Next page". Change "Size of the pages" to Large. Save and download, and check the pages.
+18. **Rotate.** Open "Rotate PDF pages" with `small-1.pdf`. Tap the turn button on page 2, then
     "Rotate left" for all. Save and download, and check the pages in the phone's viewer.
+19. **Password.** Open "Rotate PDF pages" with `protected-password-secret.pdf` and give the password
+    `secret`. Save and download. The phone's viewer should ask for `secret` again before showing
+    the file. Do the same in "Compress PDF". Merge, by contrast, gives a file with no password.
 
 If you have more than one browser on the phone (for example Chrome and Samsung Internet, or
 Safari and Firefox), repeat steps 1 to 8 in the second one.

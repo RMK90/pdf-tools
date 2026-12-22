@@ -1,9 +1,15 @@
-import type { CompressPreset, DocumentId, OnProgress, RemoteEngine } from '@pdf-tools/pdf-core';
+import type {
+  CompressPreset,
+  DocumentId,
+  OnProgress,
+  RemoteEngine,
+  SaveOptions,
+} from '@pdf-tools/pdf-core';
 import type { ToolRunner } from '@pdf-tools/tools';
-import { keptPages, type PageChoice, type PageItem } from '@pdf-tools/ui';
+import { keptPages, outputParts, type PageChoice, type PageItem } from '@pdf-tools/ui';
 import { targetBytes } from './compress-plan.ts';
 import { resultName } from './names.ts';
-import { partSuffix, splitGroups, type SplitOptions } from './split-plan.ts';
+import { pageSuffix, partSuffix } from './split-plan.ts';
 import type { NamedBlob, Operation, Output, Task } from './workspace.ts';
 
 /** Making a document is followed by saving it, which cannot report how far it is. */
@@ -21,13 +27,11 @@ export const operations: Readonly<Record<ToolRunner['operation'], Operation>> = 
 
   split: async (engine, task, onProgress) => {
     const { id, name, pages } = onePdf(task);
-    const groups = splitGroups(task.options as unknown as SplitOptions, {
-      count: pages.items.length,
-      rangeText: pages.rangeText,
-      chapters: pages.chapters,
-    });
-    const parts = await eachPart(engine, id, groups, onProgress, (group) =>
-      resultName(name, partSuffix(group)),
+    const groups = outputParts(pages.plan);
+    // The button is not offered until a part has pages.
+    if (groups.length === 0) throw new Error('A split needs a part with pages');
+    const parts = await eachPart(engine, id, groups, onProgress, (_, index) =>
+      resultName(name, partSuffix(index, groups.length)),
     );
     return together(engine, parts, resultName(name, '-split.zip'));
   },
@@ -37,12 +41,12 @@ export const operations: Readonly<Record<ToolRunner['operation'], Operation>> = 
     const kept = keep(task, 'keep');
     if (task.options['separate'] !== true || kept.length === 1) {
       const suffix =
-        kept.length === 1 ? partSuffix(kept.map(({ page }) => page)) : '-extracted.pdf';
+        kept.length === 1 ? pageSuffix(kept.map(({ page }) => page)) : '-extracted.pdf';
       return { name: resultName(name, suffix), blob: await make(engine, id, kept, onProgress) };
     }
     const groups = kept.map(({ page }) => [page]);
     const parts = await eachPart(engine, id, groups, onProgress, (group) =>
-      resultName(name, partSuffix(group)),
+      resultName(name, pageSuffix(group)),
     );
     return together(engine, parts, resultName(name, '-extracted.zip'));
   },
@@ -138,7 +142,10 @@ async function single(
   return { name: resultName(name, suffix), blob };
 }
 
-/** A new document of the given pages, saved. Bookmarks to the pages kept stay. */
+/**
+ * A new document of the given pages, saved. Bookmarks to the pages kept stay. Protected with the
+ * password of the file if it needed one (D-043).
+ */
 async function make(
   engine: RemoteEngine,
   document: DocumentId,
@@ -149,7 +156,7 @@ async function make(
   const made = await engine.assemble(picks, { outline: 'keep' }, (share) => {
     onProgress?.(share * SHARE_OF_MAKING);
   });
-  return saveAndClose(engine, made);
+  return saveAndClose(engine, made, { protectLike: document });
 }
 
 /** One document per group of pages, each saved and closed before the next is made. */
@@ -158,7 +165,7 @@ async function eachPart(
   document: DocumentId,
   groups: readonly (readonly number[])[],
   onProgress: OnProgress,
-  nameOf: (group: readonly number[]) => string,
+  nameOf: (group: readonly number[], index: number) => string,
 ): Promise<NamedBlob[]> {
   const parts: NamedBlob[] = [];
   for (const group of groups) {
@@ -167,7 +174,7 @@ async function eachPart(
       document,
       group.map((page) => ({ page, rotation: 0 })),
     );
-    parts.push({ name: nameOf(group), blob });
+    parts.push({ name: nameOf(group, parts.length), blob });
     onProgress((parts.length / groups.length) * SHARE_OF_MAKING);
   }
   return parts;
@@ -185,9 +192,13 @@ async function together(
   return { parts, archive: { name: archiveName, blob } };
 }
 
-async function saveAndClose(engine: RemoteEngine, document: DocumentId): Promise<Blob> {
+async function saveAndClose(
+  engine: RemoteEngine,
+  document: DocumentId,
+  options?: SaveOptions,
+): Promise<Blob> {
   try {
-    return await engine.save(document);
+    return await engine.save(document, options);
   } finally {
     await engine.close(document);
   }

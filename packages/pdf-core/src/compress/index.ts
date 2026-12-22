@@ -9,6 +9,7 @@ import {
   type SizeSettings,
 } from './presets.ts';
 import { DecodedImages, rewriteImages } from './rewrite.ts';
+import { protectionOptions } from '../protection.ts';
 
 export { DOWNSAMPLE_THRESHOLD, LADDER, PRESETS, RASTER_LADDER } from './presets.ts';
 export type { CompressPreset, CompressSettings, ImageStep, SizeSettings } from './presets.ts';
@@ -31,6 +32,7 @@ export interface SizedResult extends Compressed {
 
 /** The input, opened again each time, as each pass changes the document it works on. */
 export interface Input {
+  /** Only when the file needed one to open. */
   readonly password?: string | undefined;
   readonly open: () => mupdf.PDFDocument;
   readonly bytes: () => Uint8Array;
@@ -41,6 +43,8 @@ type Progress = (share: number) => void;
 
 /** Smaller saves: unused objects removed, objects renumbered and packed, streams compressed. */
 const SAVE_OPTIONS = 'garbage=deduplicate,compress,compress-fonts,objstms';
+/** With the protection of the password rule (D-043). */
+const saveOptions = (input: Input) => `${SAVE_OPTIONS},${protectionOptions(input.password)}`;
 
 /** Up to this much decoded picture data is kept between passes of compress-to-size. */
 const DECODED_LIMIT = 192_000_000;
@@ -170,7 +174,7 @@ function makeVersion(
       onImage: (done, total) => onProgress?.(total === 0 ? 0.9 : (done / total) * 0.9),
     });
     tidy(pdf, settings.stripMetadata === true);
-    return new Uint8Array(pdf.saveToBuffer(SAVE_OPTIONS).asUint8Array());
+    return new Uint8Array(pdf.saveToBuffer(saveOptions(input)).asUint8Array());
   } finally {
     pdf.destroy();
   }
@@ -210,7 +214,7 @@ function rasterisePdf(
       const contents = `q ${String(width)} 0 0 ${String(height)} 0 0 cm /Page Do Q`;
       output.insertPage(-1, output.addPage([0, 0, width, height], 0, resources, contents));
     }
-    return new Uint8Array(output.saveToBuffer(SAVE_OPTIONS).asUint8Array());
+    return new Uint8Array(output.saveToBuffer(saveOptions(input)).asUint8Array());
   } finally {
     source.destroy();
     output.destroy();

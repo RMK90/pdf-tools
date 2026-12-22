@@ -89,7 +89,7 @@ docs/                Project documents
 
 ## Commands
 
-Keep this list current when scripts change. `test:e2e` and `budget:check` read the output of `build`, so build first. `dev` serves the site on port 4321 and the tool frame on port 4322. `bench` takes about 90 seconds; `bench --ci` uses small files only. `bench:ui` measures the merge tool through its interface and `bench:pages` the grid of pages and the page tools; both need `build` first and take one to two minutes. `bench:compress` measures compression in every browser and takes about a minute. Every benchmark fails when a budget of `SPECS.md` 5.3 is exceeded. `test:e2e` needs `pnpm exec playwright install` once per Playwright version. The three `corpus:` commands need the private library and never run in CI, see `docs/TEST_LIBRARY.md`. `build` and `dev` run `notices:build` first. `SITE_ENV` (`development`, `staging`, `production`) chooses the build; a published one needs `SHELL_ORIGIN` and `TOOL_ORIGIN`, and `build` refuses one that holds a local address. `build:staging` makes the staging build of both sites into `dist-staging`. `deploy:staging` needs `pnpm exec wrangler login` on this computer, a clean tree and a pushed commit: it runs every check, builds into `dist-staging` and uploads both sites. `test:live` and `bench:live` check and measure what is on staging; they never run in CI.
+Keep this list current when scripts change. `test:e2e` and `budget:check` read the output of `build`, so build first. `dev` serves the site on port 4321 and the tool frame on port 4322. `bench` takes about 90 seconds; `bench --ci` uses small files only. `bench:ui` measures the merge tool through its interface and takes one to two minutes; `bench:pages` measures the grid of pages, the page tools, splitting 2,000 pages into 2,000 files and dragging a page, and takes about three and a half minutes, most of it the split in WebKit. Both need `build` first. `bench:compress` measures compression in every browser and takes about a minute. Every benchmark fails when a budget of `SPECS.md` 5.3 is exceeded. `test:e2e` needs `pnpm exec playwright install` once per Playwright version. The three `corpus:` commands need the private library and never run in CI, see `docs/TEST_LIBRARY.md`. `build` and `dev` run `notices:build` first. `SITE_ENV` (`development`, `staging`, `production`) chooses the build; a published one needs `SHELL_ORIGIN` and `TOOL_ORIGIN`, and `build` refuses one that holds a local address. `build:staging` makes the staging build of both sites into `dist-staging`. `deploy:staging` needs `pnpm exec wrangler login` on this computer, a clean tree and a pushed commit: it runs every check, builds into `dist-staging` and uploads both sites. `test:live` and `bench:live` check and measure what is on staging; they never run in CI.
 
 ```
 pnpm install
@@ -122,13 +122,13 @@ pnpm corpus:run
 1. Add its text in every locale in `packages/i18n/src/content/`, and list it in `index.ts` there. This includes the labels of the tool itself: start, working, done, and every option.
 2. Add its `ToolDefinition` in `packages/tools/src/`, and list it in `registry.ts`.
 3. For a tool that runs in the browser, add its work to `apps/tool-frame/src/operations.ts`, under the name in `run.operation`. It gets open documents and options, and returns a named file, or several with their ZIP. Name results with `resultName` (D-037).
-4. A tool for the pages of one file sets `run.pages`, and gets the grid of pages with its choice, turns and order. See `docs/tools/pages.md`.
+4. A tool for the pages of one file sets `run.pages`, and gets the grid of pages with its choice, turns, order and deletions, or the parts of a split. See `docs/tools/pages.md`.
 
 The interface needs no code. `packages/ui` builds it from the registry entry: file field, list, grid of pages, password prompt, options, progress, result and errors. The options panel comes from the Zod schema, which may hold choices (`z.enum`), switches (`z.boolean`) and numbers with limits, each with a default. `shownWhen` shows an option only for one choice of another. The build also places the frame document of each tool page on the tool origin, at the same path.
 
 Pages, language links, sitemap entries and browser tests follow from the registry. The build fails if text is missing in any locale. UI strings go in `packages/i18n/src/messages/`.
 
-A tool that runs in the browser also needs an end-to-end test that uses `expectNoNetwork` from `e2e/no-network.ts`.
+A tool that runs in the browser also needs an end-to-end test that uses `expectNoNetwork` from `e2e/no-network.ts`. Helpers for tests of the page tools are in `e2e/pages-ui.ts`.
 
 ## Testing the engine
 
@@ -171,7 +171,8 @@ The owner relays between a planning chat and Claude Code. The chat writes each s
   1. Update `PROJECT_STATE.md`.
   2. Update `docs/THIRD_PARTY.md` if dependencies changed.
   3. Append to `DECISIONS.md` if a decision was made.
-  4. Output the session report in the exact format of `docs/SESSION_REPORT_TEMPLATE.md`.
+  4. After the PR merges, delete the session branch on GitHub and locally, and prune remote-tracking refs (`git fetch --prune`). GitHub also deletes merged branches by itself.
+  5. Output the session report in the exact format of `docs/SESSION_REPORT_TEMPLATE.md`. State in it that no branch other than `main` and no open PR remains.
 - The report's "Summary for owner" is written in plain, non-technical language.
 
 ## CI

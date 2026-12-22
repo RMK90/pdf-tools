@@ -1,7 +1,8 @@
 # Page tools: what is kept and how
 
 `split`, `extract-pages`, `delete-pages`, `reorder` and `rotate` all make their files the same way:
-from a list of pages, each one a page of an open file with a turn to add. `merge` uses the same list,
+from a list of pages, each one a page of an open file with a turn to add. Reorder also turns and
+deletes pages, so its list holds order, turns and deletions together. `merge` uses the same list,
 with every page of every file in order, so everything in `docs/tools/merge.md` holds here too.
 
 Code: `assemblePdf` in `packages/pdf-core/src/merge/index.ts`, called through `engine.assemble`.
@@ -28,10 +29,27 @@ out with them.
 A link, bookmark or name whose target never existed in its file is not "left out": it stays as it
 was, without a target, exactly as merge treats it.
 
+## Splitting into parts
+
+A split is a list of parts that people build (`packages/ui/src/split-parts.ts`). Each part is one
+file, and a page is in at most one part, so pages next to each other in two parts always make two
+files. Pages in no part are left out, and the tool names them. Quick starts (every few pages, at
+top-level bookmarks, one file per page) fill a plan that can still be changed by hand. Undo and redo
+cover parts, order, turns and deletions; choosing pages and making a part active are not steps.
+
 ## Names of the results
 
 Made in the tool frame from the name of the chosen file and what was done, for example
-`report-pages-1-3.pdf` or `report-rotated.pdf`. They are never written into the files.
+`report-pages-1-3.pdf` or `report-rotated.pdf`. The parts of a split are numbered:
+`report-part-1.pdf`, padded to the number of parts (`report-part-0042.pdf` of 2,000), so that they
+sort in order (D-044). Names are never written into the files.
+
+## Passwords
+
+A result made from a file that needed a password to open is saved with AES-256 encryption and the
+same password as user and owner password, with no limits set (D-043). A file that opens without a
+password gives a result without one, whatever limits its author set (D-030). The password reaches
+the engine only, and is never kept in the state of the tool.
 
 ## Not kept
 

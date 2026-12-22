@@ -24,6 +24,7 @@ function fakeEngine() {
   let sessions = 0;
   const wishes: [number, number[]][] = [];
   const listeners = new Set<(document: number, page: number, image: Blob) => void>();
+  const renders: string[] = [];
   const engine = {
     open: (opened: File, password?: string) => {
       const { password: right, opensFreely = false, error } = behaviours.get(opened.name) ?? {};
@@ -44,7 +45,10 @@ function fakeEngine() {
         [100, 200],
       ]),
     outlinePages: () => Promise.resolve([0, 2]),
-    renderPage: () => Promise.resolve({ width: 1, height: 1, pixels: new Uint8ClampedArray(4) }),
+    renderPage: (_id: number, page: number, size: number | { fit: number }) => {
+      if (typeof size === 'object') renders.push(`${String(page)} at ${String(size.fit)}`);
+      return Promise.resolve({ width: 1, height: 1, pixels: new Uint8ClampedArray(4) });
+    },
     close: (id: number) => {
       log.push(`close ${open.get(id)?.name ?? '?'}`);
       open.delete(id);
@@ -69,7 +73,7 @@ function fakeEngine() {
   const deliver = (document: number, page: number) => {
     for (const listener of listeners) listener(document, page, new Blob(['jpeg']));
   };
-  return { log, start, namesOf, sessions: () => sessions, wishes, deliver };
+  return { log, renders, start, namesOf, sessions: () => sessions, wishes, deliver };
 }
 
 let fake: ReturnType<typeof fakeEngine>;
@@ -345,6 +349,13 @@ describe('the pages of a file', () => {
     expect(workspace.pageImages.get(2)).toMatch(/^blob:/);
     expect(workspace.pageImages.get(0)).toBeUndefined();
     expect(changed).toHaveBeenCalledOnce();
+  });
+
+  test('a page is drawn larger on request, to the size asked for', async () => {
+    await ready();
+    const large = await workspace.pageImages.large(1, 900);
+    expect(large).toEqual({ width: 1, height: 1, pixels: new Uint8ClampedArray(4) });
+    expect(fake.renders).toContain('1 at 900');
   });
 
   test('pictures asked for as soon as the pages are known are sent for', async () => {

@@ -22,7 +22,7 @@ export const pageQuestions: Readonly<Record<Locale, readonly Question[]>> = {
     {
       question: 'Can I use a file that is protected with a password?',
       answer:
-        'Yes, if you know the password. The tool asks for it, and the password stays on your device. A file that opens without a password is used as it is. The result is not protected, and limits on printing or copying are not carried over.',
+        'Yes, if you know the password. The tool asks for it, and the password stays on your device. The new files need the same password to open, and are protected with AES-256 encryption. A file that opens without a password is used as it is, and the result is not protected. Limits on printing or copying are not carried over.',
     },
     {
       question: 'How large can the file be?',
@@ -48,12 +48,12 @@ export const pageQuestions: Readonly<Record<Locale, readonly Question[]>> = {
     {
       question: 'هل يمكنني استخدام ملف محمي بكلمة مرور؟',
       answer:
-        'نعم، إذا كنت تعرف كلمة المرور. تطلبها الأداة منك وتبقى على جهازك. أما الملف الذي يُفتح من دون كلمة مرور فيُستخدم كما هو. ولا تكون النتيجة محمية، ولا تنتقل إليها قيود الطباعة أو النسخ.',
+        'نعم، إذا كنت تعرف كلمة المرور. تطلبها الأداة منك وتبقى على جهازك. وتحتاج الملفات الناتجة إلى كلمة المرور نفسها لفتحها، وتُحمى بتشفير AES-256. أما الملف الذي يُفتح من دون كلمة مرور فيُستخدم كما هو، ولا تكون نتيجته محمية. ولا تنتقل قيود الطباعة أو النسخ.',
     },
     {
       question: 'ما الحد الأقصى لحجم الملف؟',
       answer:
-        'على الكمبيوتر تعمل الأداة جيدًا حتى نحو 200 ميغابايت و4000 صفحة، وعلى الهاتف يُفضَّل ألا يتجاوز الملف 60 ميغابايت. ولا تقبل الأداة أكثر من 500 ميغابايت.',
+        'على الكمبيوتر تعمل الأداة جيدًا حتى نحو 200 ميجابايت و4000 صفحة، وعلى الهاتف يُفضَّل ألا يتجاوز الملف 60 ميجابايت. ولا تقبل الأداة أكثر من 500 ميجابايت.',
     },
   ],
 };

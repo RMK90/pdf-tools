@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'vitest';
 import { editPages, initialPages, keptPages, type PagesState } from './pages.ts';
-import { partStarts } from './split.ts';
 
 const sizes = (count: number) => Array.from({ length: count }, () => ({ width: 1, height: 1 }));
 const start = (count = 6) => initialPages(sizes(count));
@@ -31,9 +30,6 @@ describe('choosing pages', () => {
   test.each([
     ['all', [0, 1, 2, 3, 4, 5]],
     ['none', []],
-    ['odd', [0, 2, 4]],
-    ['even', [1, 3, 5]],
-    ['invert', [0, 2, 3, 4, 5]],
   ] as const)('%s', (which, expected) => {
     const state = editPages(apply(start(), { type: 'toggle', position: 1 }), {
       type: 'select',
@@ -121,17 +117,132 @@ test('what is kept depends on what choosing means', () => {
   expect(keptPages(state, 'act').map(({ page }) => page)).toEqual([3, 0, 1, 2]);
 });
 
-describe('partStarts', () => {
-  test('every few pages, the last part may be shorter', () => {
-    expect(partStarts({ mode: 'every', every: 3 }, 8, [])).toEqual([0, 3, 6]);
+describe('building the parts of a split', () => {
+  const parts = (state: PagesState) => state.plan.parts;
+
+  test('pages go into the active part, and each change is told', () => {
+    const first = editPages(start(), { type: 'parts', edit: { type: 'toggle', page: 1 } });
+    expect(parts(first.state)).toEqual([[1]]);
+    expect(first.notice).toEqual({ type: 'part-page', page: 2, part: 1, isAdded: true });
+    const second = editPages(first.state, {
+      type: 'parts',
+      edit: { type: 'new-part', page: 1 },
+    });
+    expect(parts(second.state)).toEqual([[1]]);
+    expect(second.notice).toEqual({ type: 'part-new', part: 1, moved: 1 });
   });
 
-  test('at bookmarks, in page order, once each, within the file, always from the first page', () => {
-    expect(partStarts({ mode: 'bookmarks', every: 2 }, 8, [4, 2, 4, 9])).toEqual([0, 2, 4]);
+  test('a page typed into another part moves there, and the move is told', () => {
+    const state = apply(
+      start(),
+      { type: 'parts', edit: { type: 'add-run', from: 0, to: 2 } },
+      { type: 'parts', edit: { type: 'new-part' } },
+    );
+    const typed = editPages(state, {
+      type: 'parts',
+      edit: { type: 'set-pages', part: 1, pages: [2, 3] },
+    });
+    expect(parts(typed.state)).toEqual([
+      [0, 1],
+      [2, 3],
+    ]);
+    expect(typed.notice).toEqual({ type: 'part-pages', part: 2, count: 2, moved: 1 });
   });
 
-  test('no marks for typed ranges, which the field shows, or for single pages', () => {
-    expect(partStarts({ mode: 'ranges', every: 2 }, 8, [2])).toBeUndefined();
-    expect(partStarts({ mode: 'pages', every: 2 }, 8, [2])).toBeUndefined();
+  test('presets say how many files they make', () => {
+    const { state, notice } = editPages(start(), {
+      type: 'parts',
+      edit: { type: 'preset', preset: 'every', every: 2 },
+    });
+    expect(parts(state)).toHaveLength(3);
+    expect(notice).toEqual({ type: 'parts-made', count: 3 });
+  });
+
+  test('splitting at bookmarks in a file without them says so, and changes nothing', () => {
+    const before = start();
+    const { state, notice } = editPages(before, {
+      type: 'parts',
+      edit: { type: 'preset', preset: 'bookmarks' },
+    });
+    expect(state).toBe(before);
+    expect(notice).toEqual({ type: 'no-bookmarks' });
+  });
+});
+
+describe('undo and redo', () => {
+  test('go back and forth over parts, turns, moves and deletions alike', () => {
+    const edited = apply(
+      start(),
+      { type: 'parts', edit: { type: 'toggle', page: 0 } },
+      { type: 'rotate', pages: [1], turn: 90 },
+      { type: 'move', from: 0, to: 2 },
+      { type: 'remove', positions: [0] },
+    );
+    expect(order(edited)).toEqual([1, 2, 0, 3, 4, 5]);
+    const once = editPages(edited, { type: 'undo' });
+    expect(once.notice).toEqual({ type: 'undone' });
+    expect(once.state.items[0]?.removed).toBeFalsy();
+    const all = apply(
+      edited,
+      { type: 'undo' },
+      { type: 'undo' },
+      { type: 'undo' },
+      { type: 'undo' },
+    );
+    expect(order(all)).toEqual([0, 1, 2, 3, 4, 5]);
+    expect(all.items[1]?.rotation).toBe(0);
+    expect(all.plan.parts).toEqual([[]]);
+    const again = apply(all, { type: 'redo' }, { type: 'redo' });
+    expect(again.plan.parts).toEqual([[0]]);
+    expect(again.items[1]?.rotation).toBe(90);
+    expect(editPages(again, { type: 'redo' }).notice).toEqual({ type: 'redone' });
+  });
+
+  test('making a part active is not a step to undo', () => {
+    const state = apply(
+      start(),
+      { type: 'parts', edit: { type: 'toggle', page: 0 } },
+      { type: 'parts', edit: { type: 'new-part', page: 1 } },
+      { type: 'parts', edit: { type: 'activate', part: 0 } },
+    );
+    expect(state.plan.active).toBe(0);
+    expect(apply(state, { type: 'undo' }).plan.parts).toEqual([[0]]);
+  });
+
+  test('choosing pages is not a step to undo', () => {
+    const state = apply(start(), { type: 'toggle', position: 1 });
+    expect(editPages(state, { type: 'undo' }).state).toBe(state);
+  });
+
+  test('resetting puts back the order of the file, as one step that can be undone', () => {
+    const edited = apply(
+      start(),
+      { type: 'move', from: 0, to: 5 },
+      { type: 'rotate', pages: 'all', turn: 90 },
+    );
+    const reset = apply(edited, { type: 'reset' });
+    expect(order(reset)).toEqual([0, 1, 2, 3, 4, 5]);
+    expect(reset.items.every(({ rotation }) => rotation === 0)).toBe(true);
+    expect(order(apply(reset, { type: 'undo' }))).toEqual(order(edited));
+  });
+});
+
+describe('deleting pages while reordering', () => {
+  test('marks pages, and never the last one left', () => {
+    const marked = apply(start(3), { type: 'remove', positions: [0, 1] });
+    expect(marked.items.map(({ removed }) => removed === true)).toEqual([true, true, false]);
+    const last = editPages(marked, { type: 'remove', positions: [2] });
+    expect(last.state).toBe(marked);
+    expect(last.notice).toEqual({ type: 'last-page' });
+    expect(keptPages(marked, 'act').map(({ page }) => page)).toEqual([2]);
+  });
+
+  test('a marked page is brought back by deleting it again', () => {
+    const back = apply(
+      start(3),
+      { type: 'remove', positions: [1] },
+      { type: 'remove', positions: [1] },
+    );
+    expect(back.items[1]?.removed).toBeFalsy();
   });
 });

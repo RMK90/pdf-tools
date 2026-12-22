@@ -330,23 +330,6 @@
   opacity: 0.4;
   outline-color: var(--color-danger);
 }
-.page-cell[data-dragged='true'] {
-  opacity: 0.5;
-}
-.page-cell[data-drop]::before {
-  position: absolute;
-  inset-block: var(--space-2);
-  inline-size: var(--space-1);
-  border-radius: var(--radius-small);
-  background: var(--color-accent);
-  content: '';
-}
-.page-cell[data-drop='before']::before {
-  inset-inline-start: 0;
-}
-.page-cell[data-drop='after']::before {
-  inset-inline-end: 0;
-}
 .page-frame {
   display: flex;
   align-items: center;
@@ -385,19 +368,8 @@
   font-size: var(--text-small);
   text-align: center;
 }
-.page-mark::after,
-.page-part::after {
+.page-mark::after {
   content: attr(data-text);
-}
-.page-part {
-  position: absolute;
-  inset-block-start: var(--space-4);
-  inset-inline-start: var(--space-4);
-  padding: 0 var(--space-1);
-  border-radius: var(--radius-small);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  font-size: var(--text-small);
 }
 .page-action {
   position: absolute;
@@ -415,6 +387,299 @@
   border-radius: var(--radius-small);
   background: var(--color-surface);
   box-shadow: 0 0 0 1px var(--color-border-control);
+  touch-action: none;
+}
+.page-enlarge {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-end: var(--space-2);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px var(--color-border-control);
+  opacity: 0.85;
+}
+.page-cell {
+  -webkit-touch-callout: none;
+}
+.page-number strong {
+  font-size: var(--text-body);
+}
+.page-was {
+  margin-inline-start: var(--space-1);
+  color: var(--color-text-muted);
+}
+
+/* Parts of a split: a colour, and always the number of the part as well. */
+[data-part='0'] {
+  --part: var(--part-0);
+}
+[data-part='1'] {
+  --part: var(--part-1);
+}
+[data-part='2'] {
+  --part: var(--part-2);
+}
+[data-part='3'] {
+  --part: var(--part-3);
+}
+[data-part='4'] {
+  --part: var(--part-4);
+}
+[data-part='5'] {
+  --part: var(--part-5);
+}
+[data-part='6'] {
+  --part: var(--part-6);
+}
+[data-part='7'] {
+  --part: var(--part-7);
+}
+.page-cell[data-part] {
+  background: color-mix(in srgb, var(--part) 16%, transparent);
+}
+.page-cell[data-part] .page-sheet {
+  outline: 3px solid var(--part);
+}
+.page-cell[data-part][aria-selected='true'] .page-sheet {
+  outline-width: 4px;
+}
+.part-badge,
+.part-swatch {
+  display: grid;
+  place-items: center;
+  min-inline-size: 1.75rem;
+  block-size: 1.75rem;
+  padding-inline: var(--space-1);
+  border-radius: var(--radius-small);
+  background: var(--part);
+  color: var(--color-on-accent);
+  font-weight: var(--weight-strong);
+}
+.part-badge::after {
+  content: attr(data-text);
+}
+.part-badge {
+  position: absolute;
+  inset-block-end: calc(var(--space-6) + var(--space-2));
+  inset-inline-start: var(--space-2);
+}
+.page-cell[data-swept] {
+  background: color-mix(in srgb, var(--color-accent) 24%, transparent);
+}
+
+/* Pages being carried: a gap where they would land, and the pages under the pointer. */
+.page-cell[data-carried='true'] .page-sheet {
+  opacity: 0.25;
+  outline: 3px dashed var(--color-accent);
+}
+.page-grid[data-carrying] .page-cell {
+  cursor: grabbing;
+}
+.page-carried {
+  position: fixed;
+  z-index: 10;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  margin-block-start: -2rem;
+  margin-inline-start: -2rem;
+  pointer-events: none;
+}
+.page-carried .page-sheet {
+  inline-size: 4.5rem;
+  block-size: 4.5rem;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 30%);
+}
+.page-count {
+  position: absolute;
+  inset-block-start: calc(-1 * var(--space-2));
+  inset-inline-end: calc(-1 * var(--space-2));
+  min-inline-size: 1.75rem;
+  padding: 0 var(--space-1);
+  border-radius: 1rem;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: var(--weight-strong);
+  text-align: center;
+}
+.icon[data-flip]:dir(rtl) {
+  scale: -1 1;
+}
+.page-tools .button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: var(--size-control);
+}
+.page-tools .button[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: default;
+}
+.tile-actions .hint {
+  flex-basis: 100%;
+}
+.page-size {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.page-size legend {
+  float: inline-start;
+  margin-inline-end: var(--space-2);
+  padding: 0;
+}
+.page-size label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: var(--size-control);
+}
+
+/* A page drawn larger. */
+.page-preview {
+  /* By the page it shows: see Preview in page-grid.tsx. */
+  position: fixed;
+  inset-block-end: auto;
+  inset-inline: 0;
+  inline-size: min(48rem, calc(100% - 2 * var(--space-4)));
+  max-block-size: 40rem;
+  overflow: auto;
+  margin-block: 0;
+  margin-inline: auto;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.page-preview::backdrop {
+  background: rgb(0 0 0 / 50%);
+}
+.preview-title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-large);
+}
+.preview-sheet {
+  display: grid;
+  place-items: center;
+  min-block-size: 12rem;
+  margin-block-end: var(--space-3);
+  overflow: hidden;
+}
+.preview-sheet canvas {
+  display: block;
+  max-inline-size: 100%;
+  /* Not in vh: the frame is as tall as its content, not as the screen. */
+  max-block-size: 28rem;
+  inline-size: auto;
+  block-size: auto;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px var(--color-border);
+}
+.preview-sheet[data-turned] canvas {
+  max-inline-size: 28rem;
+  max-block-size: min(44rem, 80vw);
+}
+
+/* The files of a split. */
+.parts {
+  display: grid;
+  gap: var(--space-2);
+}
+.parts-status p {
+  margin: 0 0 var(--space-2);
+}
+.parts-title {
+  margin: 0;
+  font-size: var(--text-body);
+}
+.part-scroller {
+  position: relative;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-large);
+}
+.part-list {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.part-row {
+  display: grid;
+  position: absolute;
+  box-sizing: border-box;
+  inset-inline: 0;
+  grid-template-columns: var(--size-control) minmax(0, 1fr) auto;
+  grid-template-areas:
+    'swatch title remove'
+    'handle pages moves'
+    '. problem problem';
+  align-items: center;
+  column-gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-block-end: 1px solid var(--color-border);
+  border-inline-start: 6px solid var(--part);
+}
+.part-row[data-active='true'] {
+  background: color-mix(in srgb, var(--part) 14%, transparent);
+}
+.part-row:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -3px;
+}
+.part-row[data-drop='before'] {
+  box-shadow: inset 0 3px 0 var(--color-accent);
+}
+.part-row[data-drop='after'] {
+  box-shadow: inset 0 -3px 0 var(--color-accent);
+}
+.part-swatch {
+  grid-area: swatch;
+  justify-self: center;
+}
+.part-title {
+  grid-area: title;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--text-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.part-active {
+  color: var(--color-text-muted);
+}
+.part-remove {
+  grid-area: remove;
+}
+.part-handle {
+  display: grid;
+  grid-area: handle;
+  place-items: center;
+  inline-size: var(--size-control);
+  block-size: var(--size-control);
+  cursor: grab;
+  touch-action: none;
+}
+.part-pages {
+  grid-area: pages;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+.part-moves {
+  display: flex;
+  grid-area: moves;
+}
+.part-problem {
+  grid-area: problem;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--text-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .results {
