@@ -101,7 +101,9 @@ const work: Record<
     expect(name).toBe('report-header-footer.pdf');
     for (const at of [0, 1, 2]) {
       expect(textOf(pdf, at)).toContain(title);
-      expect(textOf(pdf, at)).toContain(`${String(at + 1)} / 3`);
+      // Read from the right in Arabic, so the page comes first there as well. Text is stored as seen.
+      const number = String(at + 1);
+      expect(textOf(pdf, at)).toContain(locale === 'ar' ? `3 / ${number}` : `${number} / 3`);
     }
     // The start of a line is on the right in Arabic.
     const [found] = pdf.loadPage(0).search(title, null);

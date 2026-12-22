@@ -1010,3 +1010,6 @@
   inline-size: 100%;
   direction: rtl;
 }
+[dir='rtl'] .options fieldset[data-places] .choice-item {
+  direction: rtl;
+}
