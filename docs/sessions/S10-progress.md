@@ -11,7 +11,7 @@ Read this first after a restart. One branch and one PR per batch, merged when CI
 | D signing and forms | `s10d-sign-forms` | merged (#16) |
 | E text stamps | `s10e-stamps` | merged (#17) |
 | F crop and properties | `s10f-crop-metadata` | merged (#18) |
-| G links and leftovers | `s10g-links-perf` | built, in review (#19) |
+| G links and leftovers | `s10g-links-perf` | merged (#19) |
 
 ## Tools done
 
@@ -79,4 +79,4 @@ None.
 
 ## Next step
 
-Merge G once CI is green, deploy, run the live checks, remove the branches. Then the report.
+None. All seven batches are on `main`. The report of the session has the results of the last deployment.
