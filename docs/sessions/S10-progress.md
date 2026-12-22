@@ -60,6 +60,7 @@ None.
 - F: changing properties removes the XMP part of the file, since it would keep the old values.
 - G: a split makes all parts in one call to the worker. Every call takes 16 ms in WebKit, which made 93 s for 2,000 parts. Now 6 s, with a budget of 15 s.
 - G: a page for an exact need leads to its tool first, then to the related tools.
+- G: placing a signature no longer takes the focus from a field that people went on to. What they typed there was lost, and a signed file could carry the suggested date. Found by a run on `main` that failed once; on staging from D to F.
 - The decisions worth keeping are D-049 to D-060.
 
 ## Arabic texts to review

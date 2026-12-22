@@ -367,6 +367,33 @@ for (const id of ids) {
   });
 }
 
+test('what is being typed is not interrupted when a signature arrives on the page', async ({
+  page,
+}) => {
+  const { frame, ui } = await open(page, 'sign');
+  await chooseFiles(frame, [pdfFile('report.pdf', 1)]);
+  await expect(ui.stage).toHaveAttribute('data-drawn', 'true', WORK);
+  await tick(ui.way(ui.t('sign.type')));
+  await ui.name.fill('Ann Example');
+  await ui.date.hover();
+  // On to the date at once, while the engine still draws the name.
+  await frame.evaluate(
+    ([add = '', next = '']) => {
+      document.querySelector<HTMLElement>(add)?.click();
+      document.querySelector<HTMLElement>(next)?.focus();
+    },
+    ['[data-action=add-name]', `[id="${(await ui.date.getAttribute('id')) ?? ''}"]`],
+  );
+  await expect(ui.placed).toHaveCount(1);
+  await page.waitForTimeout(300);
+  await expect(ui.date).toBeFocused();
+
+  // Without that, the focus goes to what was placed, so that the arrow keys move it.
+  await press(ui.addDate);
+  await expect(ui.placed).toHaveCount(2);
+  await expect(ui.placed.last()).toBeFocused();
+});
+
 test('the height of the tool does not say whether a file has a form', async ({ page }) => {
   const heightWith = async (name: string) => {
     const { frame, ui } = await open(page, 'fill-form');

@@ -87,16 +87,21 @@ export function SignTool({ model, pages, state, onChange }: Props) {
   const { made, placed, page } = state;
   const shape = pages.shapes[page];
 
-  /** The focus goes to what has just been put on the page, so that arrows move it at once. */
-  const focusNext = useRef<number>(undefined);
+  /**
+   * The focus goes to what has just been put on the page, so that arrows move it at once. Not when
+   * people went on to something else while it was drawn: what they type would be lost.
+   */
+  const focusNext = useRef<{ readonly key: number; readonly from: Element | null }>(undefined);
   useEffect(() => {
-    const key = focusNext.current;
-    if (key === undefined) return;
+    if (focusNext.current === undefined) return;
+    const { key, from } = focusNext.current;
     focusNext.current = undefined;
+    const now = document.activeElement;
+    if (now !== from && now !== document.body && now !== null) return;
     root.current?.querySelector<HTMLElement>(`[data-placed="${String(key)}"]`)?.focus();
   });
 
-  const put = ({ id: madeId, size, kind }: Made) => {
+  const put = ({ id: madeId, size, kind }: Made, from = document.activeElement) => {
     if (shape === undefined) return;
     const key = ++lastId;
     onChange((current) => {
@@ -105,11 +110,12 @@ export function SignTool({ model, pages, state, onChange }: Props) {
       return { ...current, placed: [...current.placed, { key, made: madeId, page, box }] };
     });
     setSelected(key);
-    focusNext.current = key;
+    focusNext.current = { key, from };
     setSaid(t('sign.placed', { page: page + 1 }));
   };
   const make = async (kind: Made['kind'], content: RemoteContent) => {
     setProblem(undefined);
+    const from = document.activeElement;
     const drawn = await model.drawStamp(content, PICTURE_PIXELS);
     if (drawn === undefined) {
       setProblem(content.type === 'picture' ? 'sign.noPicture' : 'sign.noLetters');
@@ -117,7 +123,7 @@ export function SignTool({ model, pages, state, onChange }: Props) {
     }
     const one: Made = { id: ++lastId, kind, content, picture: drawn, size: drawn.size };
     onChange((current) => ({ ...current, made: [...current.made, one] }));
-    put(one);
+    put(one, from);
   };
   const write = (kind: Made['kind'], text: string, size: number) => {
     if (text.trim() === '') return;
