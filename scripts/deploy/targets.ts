@@ -8,9 +8,9 @@ export interface Target {
 
 /**
  * The workers.dev subdomain of the Cloudflare account. Public: it is part of both addresses.
- * Set once, when the account is first used.
+ * Chosen by the owner in S06.
  */
-const ACCOUNT_SUBDOMAIN = process.env.STAGING_SUBDOMAIN ?? '';
+const ACCOUNT_SUBDOMAIN = 'pdf-tools-staging';
 
 function target(worker: string, app: string): Target {
   if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/.test(ACCOUNT_SUBDOMAIN)) {
