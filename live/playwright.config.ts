@@ -14,7 +14,12 @@ Object.assign(process.env, {
   TOOL_BUILD: 'dist-staging',
 });
 
-const reused = ['e2e/isolation.spec.ts', 'e2e/pages.spec.ts', 'live/browser.spec.ts'];
+const reused = [
+  'e2e/isolation.spec.ts',
+  'e2e/pages.spec.ts',
+  'e2e/tool-origin.spec.ts',
+  'live/browser.spec.ts',
+];
 const browsers = {
   chromium: devices['Desktop Chrome'],
   firefox: devices['Desktop Firefox'],
@@ -43,7 +48,7 @@ export default defineConfig({
         name: `${name} merge`,
         use: device,
         testMatch: 'e2e/merge.spec.ts',
-        // The full flow in each language and mode. The rest of the file needs no real host.
+        // The full flow in each language. The rest of the file needs no real host.
         grep: /merges in the chosen order without any network activity/,
       },
     ]),

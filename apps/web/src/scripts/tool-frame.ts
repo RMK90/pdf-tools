@@ -12,8 +12,10 @@ if (frame && src !== undefined && locale !== undefined && tool !== undefined) {
     origin,
     parse: parseFrameMessage,
     onMessage(message) {
-      if (message.type === 'height') frame.style.height = `${String(message.height)}px`;
-      else frame.dataset.status = message.status;
+      // Zero stands for the empty tool, whose height the page knows from the design tokens.
+      if (message.type === 'height') {
+        frame.style.height = message.height === 0 ? '' : `${String(message.height)}px`;
+      } else frame.dataset.status = message.status;
     },
   });
 

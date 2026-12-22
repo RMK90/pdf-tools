@@ -5,7 +5,7 @@ import {
   stepHeight,
   type FrameMessage,
 } from '@pdf-tools/frame-protocol';
-import { createTranslator, isLocale, locales, type Locale } from '@pdf-tools/i18n';
+import { isLocale, locales, type Locale } from '@pdf-tools/i18n';
 import { startEngine } from '@pdf-tools/pdf-core/browser';
 import type { FrameTool } from '@pdf-tools/tools';
 import { mountTool } from '@pdf-tools/ui';
@@ -19,7 +19,7 @@ import './page.css';
 
 const page = document.documentElement;
 
-/** Shows a tool. The same for a frame and for a page of its own. */
+/** Shows a tool in the frame. */
 function show(tool: FrameTool, locale: Locale): Workspace {
   const root = document.querySelector('#tool');
   if (root === null) throw new Error('The page has no place for the tool');
@@ -47,11 +47,9 @@ function show(tool: FrameTool, locale: Locale): Workspace {
 
 const findTool = (id: string) => __TOOLS__.find((tool) => tool.id === id);
 
-if (page.dataset.tool === undefined) waitForShell();
-else {
-  const tool = findTool(page.dataset.tool);
-  if (tool !== undefined && isLocale(page.lang)) show(tool, page.lang);
-}
+// This origin only serves the frame. Opened as a page, it leads to the page of the same tool.
+if (window.parent === window) location.replace(new URL(location.pathname, __SHELL_ORIGIN__));
+else waitForShell();
 
 /** In a frame, the page around it says which tool to show, once. */
 function waitForShell(): void {
@@ -72,7 +70,6 @@ function waitForShell(): void {
       page.dir = locales[locale].dir;
       document.title = tool.text[locale]?.h1 ?? '';
       const workspace = show(tool, locale);
-      document.body.append(noticesLink(createTranslator(locale)('footer.notices')));
       reportStatus(workspace);
       reportHeight(workspace);
     },
@@ -98,27 +95,18 @@ function reportStatus(workspace: Workspace): void {
 
 /**
  * The frame grows with the list and shrinks only when the list is empty. Otherwise the page around
- * it would jump under the pointer whenever a file goes or the work begins.
+ * it would jump under the pointer whenever a file goes or the work begins. The empty tool has the
+ * same height everywhere, which the shell knows, so it is sent as zero.
  */
 function reportHeight(workspace: Workspace): void {
   let last = 0;
   const report = () => {
-    const height = stepHeight(page.getBoundingClientRect().height);
-    if (height === last || (height < last && workspace.state.files.length > 0)) return;
+    const isEmpty = workspace.state.files.length === 0 && workspace.state.job.type === 'idle';
+    const height = isEmpty ? 0 : stepHeight(page.getBoundingClientRect().height);
+    if (height === last || (height < last && !isEmpty)) return;
     last = height;
     tellShell({ type: 'height', height });
   };
   new ResizeObserver(report).observe(page);
-}
-
-/** A download, because following a link would replace the tool and lose the chosen files. */
-function noticesLink(text: string): HTMLElement {
-  const link = document.createElement('a');
-  link.href = '/THIRD_PARTY_NOTICES.txt';
-  link.download = '';
-  link.textContent = text;
-  const footer = document.createElement('p');
-  footer.className = 'frame-footer';
-  footer.append(link);
-  return footer;
+  workspace.subscribe(report);
 }

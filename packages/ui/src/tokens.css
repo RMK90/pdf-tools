@@ -27,6 +27,10 @@
   --space-6: 1.5rem;
   --space-8: 2rem;
 
+  /* The empty tool: its drop zone and the padding of the frame. The shell sizes the frame by it. */
+  --picker-block-size: 11rem;
+  --frame-empty-block-size: calc(var(--picker-block-size) + 2 * var(--space-3));
+
   --text-small: 0.875rem;
   --text-body: 1rem;
   --text-large: 1.25rem;

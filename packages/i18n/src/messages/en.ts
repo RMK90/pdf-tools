@@ -14,8 +14,6 @@ export const en = {
   'tool.workspace': 'Workspace: {tool}',
   'tool.howTo': { one: 'How to use it, in {count} step', other: 'How to use it, in {count} steps' },
   'tool.faq': 'Frequently asked questions',
-  'tool.withoutAds': 'Open without ads',
-  'tool.about': 'About this tool',
   'ad.label': 'Advertisement',
   'files.choose': 'Choose files',
   'files.addMore': 'Add more files',

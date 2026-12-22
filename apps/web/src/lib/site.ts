@@ -17,9 +17,9 @@ export function absoluteUrl(path: string): string {
   return new URL(path, config.origins.shell).href;
 }
 
-/** The page of the tool origin that shows the same tool without the shell and its ads. */
-export function standaloneUrl({ locale, tool }: Page): string {
-  return new URL(`/${locale}/${tool?.slugs[locale] ?? ''}/`, config.origins.tool).href;
+/** The frame document of a tool page: on the tool origin, at the same path. */
+export function frameUrl({ path }: Page): string {
+  return new URL(path, config.origins.tool).href;
 }
 
 /** Text of a tool or variant page. The registry check guarantees that it exists. */

@@ -22,21 +22,9 @@ export const manifest = JSON.parse(
   readFileSync(new URL('asset-manifest.json', toolBuild), 'utf8'),
 ) as string[];
 
-/** A tool inside a shell page, or alone on its own page. The interface is the same in both. */
-export const modes = ['embedded', 'standalone'] as const;
-export type Mode = (typeof modes)[number];
-
-/** Opens a tool and waits until it can be used. */
-export async function openTool(
-  page: Page,
-  path = mergePages[0]?.path ?? '',
-  mode: Mode = 'embedded',
-): Promise<Frame> {
-  await page.goto(mode === 'embedded' ? path : toolOrigin + path);
-  if (mode === 'standalone') {
-    await expect(page.locator('input[type=file]')).toBeAttached();
-    return page.mainFrame();
-  }
+/** Opens a tool inside its shell page and waits until it can be used. */
+export async function openTool(page: Page, path = mergePages[0]?.path ?? ''): Promise<Frame> {
+  await page.goto(path);
   await expect(page.frameLocator('#tool-frame iframe').locator('input[type=file]')).toBeAttached();
   const frame = page.frames().find((candidate) => candidate.url().startsWith(toolOrigin));
   if (frame === undefined) throw new Error('The tool frame did not load');

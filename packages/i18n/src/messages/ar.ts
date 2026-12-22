@@ -21,8 +21,6 @@ export const ar = {
     other: 'طريقة الاستخدام في {count} خطوة',
   },
   'tool.faq': 'الأسئلة الشائعة',
-  'tool.withoutAds': 'افتح الأداة من دون إعلانات',
-  'tool.about': 'عن هذه الأداة',
   'ad.label': 'إعلان',
   'files.choose': 'اختر الملفات',
   'files.addMore': 'أضف ملفات أخرى',

@@ -16,9 +16,8 @@ const sitePages = measurePages(site).map(({ page, bytes }) => {
   const hasTool = readFileSync(path.join(site, page), 'utf8').includes('<iframe');
   return { page, bytes: bytes + (hasTool ? frameBytes : 0) };
 });
-// The other pages of the tool origin show a tool alone.
-const standalonePages = framePages.filter(({ page }) => page !== 'index.html');
-const pages = [...sitePages, ...standalonePages];
+// The other pages of the tool origin are the same frame document.
+const pages = sitePages;
 const tooBig = pages.filter((page) => page.bytes > LIMIT);
 
 for (const { page, bytes } of tooBig) {

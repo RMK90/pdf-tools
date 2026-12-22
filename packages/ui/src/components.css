@@ -4,6 +4,10 @@
   display: grid;
   gap: var(--space-4);
 }
+/* Waits for a problem to show. Until then it takes no room, not even a gap. */
+.tool > [role='alert']:empty {
+  position: absolute;
+}
 
 .visually-hidden {
   position: absolute;
@@ -63,7 +67,7 @@
   justify-items: center;
   align-content: center;
   gap: var(--space-3);
-  min-block-size: 11rem;
+  block-size: var(--picker-block-size);
   padding: var(--space-4);
   border: 2px dashed var(--color-border-control);
   border-radius: var(--radius-large);
@@ -71,7 +75,7 @@
   transition: background-color var(--motion-fast);
 }
 .picker[data-compact='true'] {
-  min-block-size: 0;
+  block-size: auto;
 }
 .picker[data-over='true'] {
   border-style: solid;
