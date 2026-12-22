@@ -74,7 +74,7 @@ export function PageStage({ shapes, images, page, onPage, children }: Props) {
   );
   return (
     <div class="stage-box">
-      <div class="stage-tools">
+      <div class="stage-pages">
         {step('earlier', page - 1, t('stage.previous'))}
         <span aria-live="polite">{t('stage.page', { page: page + 1, total: shapes.length })}</span>
         {step('later', page + 1, t('stage.next'))}

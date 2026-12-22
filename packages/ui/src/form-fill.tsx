@@ -14,7 +14,10 @@ interface Props {
   readonly onChange: (key: string, value: FormValues[string]) => void;
 }
 
-/** The fields of a form as controls of the browser, each where the page shows it. */
+/**
+ * The fields of a form as controls of the browser, each where the page shows it. As high with fields
+ * as without, on every page: the page around the tool sees the height, and must learn nothing.
+ */
 export function FormFill({ model, pages, form, values, onChange }: Props) {
   const { t } = useLanguage();
   const editable = form.fields.filter(({ isReadOnly }) => !isReadOnly);
@@ -22,16 +25,18 @@ export function FormFill({ model, pages, form, values, onChange }: Props) {
   const [page, setPage] = useState(withFields[0] ?? 0);
   if (form.kind !== 'fields') {
     return (
-      <p class="notice" role="status">
-        {t(form.kind === 'xfa' ? 'form.xfa' : 'form.none')}
-      </p>
+      <div class="form-fill" data-fixed>
+        <p class="notice" role="status">
+          {t(form.kind === 'xfa' ? 'form.xfa' : 'form.none')}
+        </p>
+      </div>
     );
   }
   const shape = pages.shapes[page] ?? { width: 1, height: 1 };
   const here = editable.filter((field) => field.page === page);
   const next = withFields.find((one) => one > page);
   return (
-    <div class="form-fill">
+    <div class="form-fill" data-fixed>
       <PageStage shapes={pages.shapes} images={model.pageImages} page={page} onPage={setPage}>
         {here.map((field, index) => (
           <Control
@@ -57,20 +62,22 @@ export function FormFill({ model, pages, form, values, onChange }: Props) {
           />
         ))}
       </PageStage>
-      {next !== undefined && (
-        <button
-          type="button"
-          class="button"
-          data-kind="plain"
-          data-action="next-fields"
-          onClick={() => {
-            setPage(next);
-          }}
-        >
-          {t('form.next', { page: next + 1 })}
-        </button>
-      )}
-      {here.length === 0 && <p class="hint">{t('form.noneHere')}</p>}
+      <div class="form-next">
+        {next !== undefined && (
+          <button
+            type="button"
+            class="button"
+            data-kind="plain"
+            data-action="next-fields"
+            onClick={() => {
+              setPage(next);
+            }}
+          >
+            {t('form.next', { page: next + 1 })}
+          </button>
+        )}
+        {here.length === 0 && <p class="hint">{t('form.noneHere')}</p>}
+      </div>
     </div>
   );
 }

@@ -165,10 +165,10 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
             pageProblem={
               tool.run.stage === 'sign' && signing.placed.length === 0
                 ? 'sign.needsOne'
-                : tool.run.stage === 'form' && state.form?.kind !== 'fields'
-                  ? 'form.needsFields'
-                  : pageProblem(tool.run, pages)
+                : pageProblem(tool.run, pages)
             }
+            // The tool says why itself, in a place that is there anyway.
+            isBlocked={tool.run.stage === 'form' && state.form?.kind !== 'fields'}
             comfortable={comfortable}
             text={labels.start}
             onStart={start}
@@ -191,6 +191,7 @@ interface StartProps {
   readonly minFiles: number;
   /** Why the pages as they are cannot be worked on yet. */
   readonly pageProblem: PageProblem | undefined;
+  readonly isBlocked: boolean;
   readonly comfortable: ToolViewProps['comfortable'];
   readonly text: string;
   readonly onStart: () => void;
@@ -200,6 +201,7 @@ function Start({
   state: { files },
   minFiles,
   pageProblem: problem,
+  isBlocked,
   comfortable,
   text,
   onStart,
@@ -223,7 +225,7 @@ function Start({
         class="button"
         data-kind="main"
         data-action="start"
-        disabled={missing > 0 || !isReady || problem !== undefined}
+        disabled={missing > 0 || !isReady || isBlocked || problem !== undefined}
         onClick={onStart}
       >
         {text}
@@ -392,12 +394,7 @@ function PageNoticeText({ change, isRemoval }: { change: PageNotice; isRemoval: 
 }
 
 type PageProblem =
-  | 'parts.needsOne'
-  | 'pages.chooseSome'
-  | 'pages.markSome'
-  | 'pages.keepOne'
-  | 'sign.needsOne'
-  | 'form.needsFields';
+  'parts.needsOne' | 'pages.chooseSome' | 'pages.markSome' | 'pages.keepOne' | 'sign.needsOne';
 
 function pageProblem(run: ToolRunner, pages: PagesState | undefined): PageProblem | undefined {
   if (run.pages === undefined || pages === undefined) return undefined;
