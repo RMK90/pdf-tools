@@ -16,16 +16,12 @@ export const split: ToolDefinition = {
   ...onePdf,
   id: 'split',
   slugs: { en: 'split-pdf', ar: 'تقسيم-ملف-pdf' },
-  options: z.strictObject({
-    mode: z.enum(['ranges', 'every', 'bookmarks', 'pages']).default('ranges'),
-    every: z.int().min(1).max(1000).default(2),
-  }),
-  shownWhen: { every: { option: 'mode', is: 'every' } },
+  options: none,
   run: {
     kind: 'browser',
     operation: 'split',
     minFiles: 1,
-    pages: { choice: 'keep', canRotate: false, canMove: false },
+    pages: { choice: 'parts', canRotate: false, canMove: false },
   },
 };
 
@@ -64,7 +60,8 @@ export const reorder: ToolDefinition = {
     kind: 'browser',
     operation: 'reorder',
     minFiles: 1,
-    pages: { choice: 'act', canRotate: false, canMove: true },
+    // Reorder also turns and deletes, so that one tool does the whole tidying up.
+    pages: { choice: 'act', canRotate: true, canMove: true, canDelete: true },
   },
 };
 

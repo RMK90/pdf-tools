@@ -7,26 +7,36 @@ export const split: ToolContent<Locale> = {
     en: {
       title: 'Split a PDF online for free',
       description:
-        'Split a PDF into several files by page ranges, every few pages, at its bookmarks, or one file per page. Free, without an account, and your file is never uploaded.',
+        'Split a PDF into several files: click the pages of each file, type them, or split every few pages, at bookmarks or into single pages. Free, without an account, and your file is never uploaded.',
       h1: 'Split a PDF',
       intro:
-        'Cut one PDF into several smaller files. Choose the page ranges yourself, split every few pages, at each chapter bookmark, or make one file for every page. It all happens in your browser.',
+        'Cut one PDF into several smaller files. Build each file by clicking its pages, or start from every few pages, the chapter bookmarks, or one file per page, and change it from there. It all happens in your browser.',
       howTo: [
         'Choose your PDF file, or drop it on the tool.',
-        'Choose how to split it. For ranges, select pages or type them, such as “1-3, 5, 8-”.',
-        'Select “Split the file”.',
-        'Download each file, or all of them together as one ZIP file.',
+        'Click the pages of the first file. Select “Add another file”, then click the pages of the next one. You can also type the pages of each file, or start with a quick choice such as every few pages.',
+        'Pages that are in no file are named below the pages. Select “Put the rest in a new file” to keep them too.',
+        'Select “Split the file”, then download each file, or all of them together as one ZIP file.',
       ],
       faq: [
         {
-          question: 'How do I type page ranges?',
+          question: 'How do I put pages in different files?',
           answer:
-            'Separate the parts with commas. “1-3” is pages 1 to 3, “8-” is page 8 to the end, and “last” is the last page. Each part becomes its own file, in the order you type them.',
+            'Each file has its own colour and number, shown on its pages. Clicking a page puts it in the file you are working on, and clicking it again takes it out. “Add another file” starts the next one. On a computer, Shift-click adds every page from the last one you clicked, dragging across pages adds them all, and Ctrl-click (Cmd-click on a Mac) starts a new file with that page.',
+        },
+        {
+          question: 'Can I type the pages instead?',
+          answer:
+            'Yes. Every file in the list has a field for its pages, such as “1-3, 5, 8-”. Commas separate pages of the same file, “8-” goes to the end, and “last” is the last page. A page that is already in another file moves to this one, and the tool tells you.',
+        },
+        {
+          question: 'What happens to pages I did not put in a file?',
+          answer:
+            'They are left out. The tool names them under the pages, and “Put the rest in a new file” puts them all in one more file.',
         },
         {
           question: 'What does splitting at bookmarks do?',
           answer:
-            'A new file starts at every page that a top-level bookmark leads to, such as each chapter. Pages before the first bookmark become a file of their own.',
+            'A new file starts at every page that a top-level bookmark leads to, such as each chapter. Pages before the first bookmark become a file of their own. You can change the files afterwards.',
         },
         ...pageQuestions.en,
       ],
@@ -34,69 +44,57 @@ export const split: ToolContent<Locale> = {
     ar: {
       title: 'تقسيم ملف PDF أونلاين مجانًا',
       description:
-        'قسّم ملف PDF إلى عدة ملفات حسب نطاقات الصفحات، أو كل بضع صفحات، أو عند إشاراته المرجعية، أو ملف لكل صفحة. مجانًا ومن دون حساب، ولا يُرفع ملفك أبدًا.',
+        'قسّم ملف PDF إلى عدة ملفات: انقر صفحات كل ملف أو اكتبها، أو قسّمه كل بضع صفحات أو عند الإشارات المرجعية أو إلى صفحات منفردة. مجانًا ومن دون حساب، ولا يُرفع ملفك أبدًا.',
       h1: 'تقسيم ملف PDF',
       intro:
-        'قسّم ملف PDF واحدًا إلى ملفات أصغر. اختر نطاقات الصفحات بنفسك، أو قسّمه كل بضع صفحات، أو عند الإشارة المرجعية لكل فصل، أو اصنع ملفًا لكل صفحة. يتم كل ذلك داخل متصفحك.',
+        'قسّم ملف PDF واحدًا إلى ملفات أصغر. كوّن كل ملف بالنقر على صفحاته، أو ابدأ بالتقسيم كل بضع صفحات أو عند الإشارات المرجعية للفصول أو بملف لكل صفحة، ثم عدّل ما تشاء. يتم كل ذلك داخل متصفحك.',
       howTo: [
         'اختر ملف PDF، أو أفلِته فوق الأداة.',
-        'اختر طريقة التقسيم. للنطاقات، حدّد الصفحات أو اكتبها مثل «1-3، 5، 8-».',
-        'اضغط «قسّم الملف».',
-        'نزّل كل ملف على حدة، أو نزّلها كلها معًا في ملف ZIP واحد.',
+        'انقر صفحات الملف الأول. ثم اضغط «أضف ملفًا آخر» وانقر صفحات الملف التالي. ويمكنك أيضًا كتابة صفحات كل ملف، أو البدء باختيار سريع مثل التقسيم كل بضع صفحات.',
+        'تظهر أسفل الصفحات أرقام الصفحات التي لم تدخل أي ملف. اضغط «ضع الباقي في ملف جديد» للاحتفاظ بها أيضًا.',
+        'اضغط «قسّم الملف»، ثم نزّل كل ملف على حدة، أو نزّلها كلها معًا في ملف ZIP واحد.',
       ],
       faq: [
         {
-          question: 'كيف أكتب نطاقات الصفحات؟',
+          question: 'كيف أضع الصفحات في ملفات مختلفة؟',
           answer:
-            'افصل بين الأجزاء بفواصل. «1-3» تعني الصفحات من 1 إلى 3، و«8-» تعني من الصفحة 8 إلى النهاية، و«الأخيرة» تعني الصفحة الأخيرة. ويصبح كل جزء ملفًا مستقلًا بالترتيب الذي تكتبه. ويمكنك كتابة الأرقام بالشكلين: 123 أو ١٢٣.',
+            'لكل ملف لون ورقم يظهران على صفحاته. النقر على صفحة يضعها في الملف الذي تعمل عليه، والنقر عليها مرة أخرى يُخرجها منه. ويبدأ الزر «أضف ملفًا آخر» الملف التالي. وعلى الكمبيوتر، يضيف النقر مع Shift كل الصفحات من آخر صفحة نقرتها، ويضيف السحب فوق الصفحات كل ما يمر عليه، ويبدأ النقر مع Ctrl (أو Cmd على Mac) ملفًا جديدًا بتلك الصفحة.',
+        },
+        {
+          question: 'هل يمكنني كتابة الصفحات بدلًا من ذلك؟',
+          answer:
+            'نعم. لكل ملف في القائمة حقل لصفحاته، مثل «1-3، 5، 8-». تفصل الفواصل بين صفحات الملف نفسه، و«8-» تعني حتى النهاية، و«الأخيرة» تعني الصفحة الأخيرة. ويمكنك كتابة الأرقام بالشكلين: 123 أو ١٢٣. وإذا كانت الصفحة في ملف آخر انتقلت إلى هذا الملف، وتخبرك الأداة بذلك.',
+        },
+        {
+          question: 'ماذا يحدث للصفحات التي لم أضعها في أي ملف؟',
+          answer:
+            'تُستبعد. تذكرها الأداة أسفل الصفحات، ويضعها الزر «ضع الباقي في ملف جديد» كلها في ملف إضافي.',
         },
         {
           question: 'ماذا يعني التقسيم عند الإشارات المرجعية؟',
           answer:
-            'يبدأ ملف جديد عند كل صفحة تؤدي إليها إشارة مرجعية رئيسية، مثل كل فصل. وتصبح الصفحات التي تسبق أول إشارة ملفًا مستقلًا.',
+            'يبدأ ملف جديد عند كل صفحة تؤدي إليها إشارة مرجعية رئيسية، مثل كل فصل. وتصبح الصفحات التي تسبق أول إشارة ملفًا مستقلًا. ويمكنك تعديل الملفات بعد ذلك.',
         },
         ...pageQuestions.ar,
       ],
     },
   },
   summary: {
-    en: 'Cut a PDF into several files, by pages, every few pages or at bookmarks.',
-    ar: 'قسّم ملف PDF إلى عدة ملفات حسب الصفحات أو كل بضع صفحات أو عند الإشارات المرجعية.',
+    en: 'Cut a PDF into several files: click or type the pages of each one.',
+    ar: 'قسّم ملف PDF إلى عدة ملفات بالنقر على صفحات كل ملف أو كتابتها.',
   },
   labels: {
     en: {
       start: 'Split the file',
       working: 'Splitting your file…',
       done: 'Your files are ready.',
-      options: {
-        mode: {
-          label: 'How to split',
-          choices: {
-            ranges: 'By the page ranges I choose',
-            every: 'Every few pages',
-            bookmarks: 'At each top-level bookmark',
-            pages: 'One file for every page',
-          },
-        },
-        every: { label: 'Pages in each file' },
-      },
+      options: {},
     },
     ar: {
       start: 'قسّم الملف',
       working: 'جارٍ تقسيم ملفك…',
       done: 'ملفاتك جاهزة.',
-      options: {
-        mode: {
-          label: 'طريقة التقسيم',
-          choices: {
-            ranges: 'حسب نطاقات الصفحات التي أختارها',
-            every: 'كل بضع صفحات',
-            bookmarks: 'عند كل إشارة مرجعية رئيسية',
-            pages: 'ملف لكل صفحة',
-          },
-        },
-        every: { label: 'عدد الصفحات في كل ملف' },
-      },
+      options: {},
     },
   },
   variants: {},

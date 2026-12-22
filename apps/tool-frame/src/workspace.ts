@@ -17,6 +17,7 @@ import {
   type PagesState,
   type ResultFile,
   type SizeReport,
+  type Thumbnail,
   type ToolModel,
   type ToolState,
 } from '@pdf-tools/ui';
@@ -99,6 +100,7 @@ export class Workspace implements ToolModel {
       },
       get: (page) => this.#images.get(page),
       subscribe: (listener) => this.#images.subscribe(listener),
+      large: (page, fit) => this.#drawLarge(page, fit),
     };
   }
 
@@ -301,6 +303,17 @@ export class Workspace implements ToolModel {
   }
 
   /** Sends the pictures wanted to the worker that holds the file, opening it again if it is gone. */
+  async #drawLarge(page: number, fit: number): Promise<Thumbnail | undefined> {
+    const [entry] = this.#state.files;
+    if (entry?.state.type !== 'ready') return undefined;
+    try {
+      const id = await this.#idOf(entry.key, entry.file);
+      return await this.#engineSession().engine.renderPage(id, page, { fit });
+    } catch {
+      return undefined;
+    }
+  }
+
   async #askForImages(): Promise<void> {
     const [entry] = this.#state.files;
     if (entry?.state.type !== 'ready' || this.#state.pages === undefined) return;

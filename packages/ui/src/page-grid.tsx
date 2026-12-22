@@ -1,9 +1,19 @@
 import { locales } from '@pdf-tools/i18n';
 import type { PageGridSetup } from '@pdf-tools/tools';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { Icon } from './icon.tsx';
-import type { PageImages } from './model.ts';
-import type { PageEdit, PageItem, PagesState, PageShape } from './pages.ts';
+import { Picture } from './file-list.tsx';
+import { Icon, type IconName } from './icon.tsx';
+import type { PageImages, Thumbnail } from './model.ts';
+import {
+  editPages,
+  type PageEdit,
+  type PageItem,
+  type PagesState,
+  type PageShape,
+} from './pages.ts';
+import { HistoryTools, PART_COLOURS } from './history-tools.tsx';
+import { PartsList, PartsTools } from './parts-panel.tsx';
+import { partOfPages, type PartEdit } from './split-parts.ts';
 import { Parts, useLanguage } from './text.tsx';
 
 interface Props {
@@ -12,13 +22,18 @@ interface Props {
   readonly images: PageImages;
   /** Of the file, for the name of the grid. */
   readonly name: string;
-  /** Whether choosing pages does anything now. Splitting every few pages, for example, does not. */
-  readonly canChoose: boolean;
   readonly onEdit: (edit: PageEdit) => void;
 }
 
-/** Cells are at least this wide, so that two fit side by side on the narrowest phone. */
-const MIN_CELL = 128;
+export type PageSize = 'small' | 'medium' | 'large';
+const PAGE_SIZES: readonly PageSize[] = ['small', 'medium', 'large'];
+/**
+ * The narrowest a cell gets at each size. Two cells fit side by side on the narrowest phone, and
+ * a small one still holds two 44-pixel buttons.
+ */
+const MIN_CELLS: Record<PageSize, number> = { small: 104, medium: 128, large: 200 };
+/** Chosen for as long as the frame is open, and never stored. */
+let rememberedSize: PageSize = 'medium';
 /** Below the picture: the number of the page. */
 const LABEL_BLOCK = 32;
 /** Around the picture, on both sides together: twice the padding of .page-cell. */
@@ -29,6 +44,8 @@ const SPARE_ROWS = 2;
 const AHEAD_ROWS = 4;
 /** Movement of the pointer, in pixels, after which a press on a page becomes a drag. */
 const DRAG_START = 6;
+/** How long a finger rests on a page before it picks the page up, in milliseconds. */
+const HOLD_TIME = 450;
 
 interface Layout {
   readonly columns: number;
@@ -36,29 +53,64 @@ interface Layout {
   readonly row: number;
 }
 
+/** Pages being carried to a new place. */
 interface Drag {
   readonly pointer: number;
   readonly from: number;
+  /** The chosen pages, when the page picked up is one of several chosen ones. */
+  readonly isGroup: boolean;
   readonly x: number;
   readonly y: number;
+  /** Where the pointer is now. */
+  readonly atX: number;
+  readonly atY: number;
   readonly isMoving: boolean;
   readonly to: number;
+}
+
+/** A mouse drawn across pages, to put them all in the active part. */
+interface Sweep {
+  readonly pointer: number;
+  readonly from: number;
+  readonly to: number;
+  readonly isMoving: boolean;
+}
+
+interface Hold {
+  readonly pointer: number;
+  readonly position: number;
+  readonly x: number;
+  readonly y: number;
+  readonly timer: ReturnType<typeof setTimeout>;
 }
 
 /**
  * The pages of the file, as many as there are. Only the rows in view are drawn, inside a box of
  * fixed height, so that the height of the frame says nothing about the number of pages.
  */
-export function PageGrid({ pages, setup, images, name, canChoose, onEdit }: Props) {
+export function PageGrid({ pages, setup, images, name, onEdit }: Props) {
   const { locale, t, parts } = useLanguage();
   const { dir } = locales[locale];
   const keysId = useId();
+  const sizeId = useId();
   const scroller = useRef<HTMLDivElement>(null);
   const grid = useRef<HTMLDivElement>(null);
-  const [view, setView] = useState<View>({ width: 0, height: 0, topRow: 0, bottomRow: 0 });
+  const [view, setView] = useState<View>({ width: 0, height: 0, top: 0 });
+  const [size, setSize] = useState(rememberedSize);
   const [focus, setFocus] = useState(0);
   const [drag, setDrag] = useState<Drag>();
+  const [sweep, setSweep] = useState<Sweep>();
+  const [preview, setPreview] = useState<number>();
+  const [said, setSaid] = useState('');
+  const hold = useRef<Hold>(undefined);
   const wasDragged = useRef(false);
+  const pointerType = useRef('mouse');
+  /** The page that Shift extends a run of pages from, in a split. */
+  const anchor = useRef<number>(undefined);
+  const isParts = setup.choice === 'parts';
+  const canChoose = !isParts;
+  const canDelete = setup.canDelete === true;
+
   // Pictures that arrive together are shown together, once per frame.
   const [, setVersion] = useState(0);
   useEffect(() => {
@@ -75,16 +127,17 @@ export function PageGrid({ pages, setup, images, name, canChoose, onEdit }: Prop
       cancelAnimationFrame(frame);
     };
   }, [images]);
+
+  const minCell = MIN_CELLS[size];
   /** Draws again only when other rows come into view, not on every step of a scroll. */
   const follow = (element: HTMLElement) => {
     const next = viewOf(element);
     setView((current) =>
-      Object.entries(next).every(([key, value]) => current[key as keyof View] === value)
+      current.width === next.width && current.height === next.height && current.top === next.top
         ? current
         : next,
     );
   };
-
   useLayoutEffect(() => {
     const element = scroller.current;
     if (element === null) return undefined;
@@ -99,17 +152,25 @@ export function PageGrid({ pages, setup, images, name, canChoose, onEdit }: Prop
     };
   }, []);
 
-  const { items } = pages;
+  // While pages are carried, the grid shows where they would land, and the pages around move
+  // aside to make room.
+  const dragEdit = (current: Drag): PageEdit =>
+    current.isGroup
+      ? { type: 'move-chosen', to: current.to }
+      : { type: 'move', from: current.from, to: current.to };
+  const shown = drag?.isMoving === true ? editPages(pages, dragEdit(drag)).state : pages;
+  const { items } = shown;
   const count = items.length;
-  const layout = layoutFor(view.width);
+  const layout = layoutFor(view.width, minCell);
   const rowCount = Math.ceil(count / layout.columns);
-  const firstRow = Math.max(0, view.topRow - SPARE_ROWS);
-  const lastRow = Math.min(rowCount - 1, view.bottomRow + SPARE_ROWS);
+  const topRow = Math.floor(view.top / layout.row);
+  const bottomRow = Math.ceil((view.top + view.height) / layout.row);
+  const firstRow = Math.max(0, topRow - SPARE_ROWS);
+  const lastRow = Math.min(rowCount - 1, bottomRow + SPARE_ROWS);
   const focused = Math.min(focus, count - 1);
 
   // The pictures in view first, from the top, then those just below and above.
-  const { topRow: visibleFirst, bottomRow: visibleLast } = view;
-  const wanted = wantedPages(items, layout.columns, visibleFirst, visibleLast, rowCount);
+  const wanted = wantedPages(items, layout.columns, topRow, bottomRow, rowCount);
   const wantedKey = wanted.join(',');
   useEffect(() => {
     if (view.width > 0) images.want(wanted);
@@ -122,12 +183,12 @@ export function PageGrid({ pages, setup, images, name, canChoose, onEdit }: Prop
     [images],
   );
 
-  /** Puts the focus on a page, scrolling it into view first if it is not drawn yet. */
+  /** Shows a page, scrolling it into view, and puts the focus on it if asked. */
   const pendingFocus = useRef<number | undefined>(undefined);
-  const moveFocus = (position: number) => {
+  const moveFocus = (position: number, takesFocus = true) => {
     const target = Math.min(Math.max(position, 0), count - 1);
     setFocus(target);
-    pendingFocus.current = target;
+    if (takesFocus) pendingFocus.current = target;
     const element = scroller.current;
     if (element === null) return;
     const top = Math.floor(target / layout.columns) * layout.row;
@@ -142,11 +203,90 @@ export function PageGrid({ pages, setup, images, name, canChoose, onEdit }: Prop
     const cell = grid.current?.querySelector<HTMLElement>(`[data-position="${String(target)}"]`);
     if (cell === null || cell === undefined) return;
     pendingFocus.current = undefined;
-    // The grid has scrolled it into view; the page around may still have to.
     cell.focus();
   });
+  // A new size keeps the page with the focus in view.
+  useLayoutEffect(() => {
+    moveFocus(focused, false);
+  }, [size]);
+
+  const editParts = (edit: PartEdit) => {
+    onEdit({ type: 'parts', edit });
+  };
+  /** The positions that the buttons of a tile act on: the chosen pages, or the focused one. */
+  const targets = () => {
+    const chosen = chosenPositions(pages);
+    return chosen !== undefined && chosen.includes(focused) ? chosen : [focused];
+  };
+  /** Moves pages, and keeps the focused page in view where it went. */
+  const moveBy = (positions: readonly number[], step: number) => {
+    const [first = 0] = positions;
+    const edit: PageEdit =
+      positions.length > 1
+        ? { type: 'move-chosen', to: first + step }
+        : { type: 'move', from: first, to: first + step };
+    const page = pages.items[focused]?.page;
+    onEdit(edit);
+    const after = editPages(pages, edit).state.items.findIndex((item) => item.page === page);
+    if (after >= 0) moveFocus(after, false);
+  };
+
+  const cancelHold = () => {
+    if (hold.current !== undefined) clearTimeout(hold.current.timer);
+    hold.current = undefined;
+  };
+  const cancelCarrying = () => {
+    cancelHold();
+    if (drag?.isMoving === true || sweep?.isMoving === true) setSaid(t('pages.dropCancelled'));
+    wasDragged.current = drag?.isMoving === true || sweep?.isMoving === true;
+    setDrag(undefined);
+    setSweep(undefined);
+  };
+  // Escape puts carried pages back, wherever the focus is.
+  useEffect(() => {
+    if (drag === undefined && sweep === undefined) return undefined;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      cancelCarrying();
+    };
+    addEventListener('keydown', onKey);
+    return () => {
+      removeEventListener('keydown', onKey);
+    };
+  });
+  // A finger that carries a page must not scroll the grid at the same time.
+  useEffect(() => {
+    const element = grid.current;
+    if (element === null) return undefined;
+    const onTouchMove = (event: TouchEvent) => {
+      if (isCarrying.current) event.preventDefault();
+    };
+    element.addEventListener('touchmove', onTouchMove, { passive: false });
+    return () => {
+      element.removeEventListener('touchmove', onTouchMove);
+    };
+  }, []);
+  const isCarrying = useRef(false);
+  isCarrying.current = drag?.isMoving === true;
+  // Near the top or bottom of the grid, it scrolls while pages are carried.
+  useEffect(() => {
+    if (drag?.isMoving !== true) return undefined;
+    let frame = requestAnimationFrame(function step() {
+      const element = scroller.current;
+      if (element !== null && scrollNearEdge(element, drag.atY)) {
+        const to = positionAt(drag.atX, drag.atY);
+        if (to !== drag.to) setDrag({ ...drag, to });
+      }
+      frame = requestAnimationFrame(step);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+    };
+  }, [drag]);
 
   const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape' && (drag !== undefined || sweep !== undefined)) return;
     const forward = dir === 'rtl' ? -1 : 1;
     const perPage = Math.max(1, Math.floor(view.height / layout.row)) * layout.columns;
     const steps: Record<string, number | undefined> = {
@@ -158,40 +298,63 @@ export function PageGrid({ pages, setup, images, name, canChoose, onEdit }: Prop
       PageUp: -perPage,
     };
     const rowStart = focused - (focused % layout.columns);
-    const targets: Record<string, number | undefined> = {
+    const ends: Record<string, number | undefined> = {
       Home: event.ctrlKey ? 0 : rowStart,
       End: event.ctrlKey ? count - 1 : Math.min(rowStart + layout.columns - 1, count - 1),
     };
     const step = steps[event.key];
-    const target = step === undefined ? targets[event.key] : focused + step;
+    const target = step === undefined ? ends[event.key] : focused + step;
+    const page = items[focused]?.page ?? 0;
     if (target !== undefined) {
       event.preventDefault();
       const to = Math.min(Math.max(target, 0), count - 1);
       if (event.altKey && setup.canMove) {
         onEdit({ type: 'move', from: focused, to });
+      } else if (event.shiftKey && isParts) {
+        const from = anchor.current ?? page;
+        anchor.current = from;
+        editParts({ type: 'add-run', from, to: items[to]?.page ?? to });
       } else if (event.shiftKey && canChoose) {
-        moveFocus(to);
         onEdit({ type: 'extend', position: to });
-        return;
+      } else {
+        anchor.current = undefined;
       }
       moveFocus(to);
       return;
     }
     const isCommand = event.ctrlKey || event.metaKey;
-    if (canChoose && (event.key === ' ' || event.key === 'Enter')) {
+    const letter = letterOf(event);
+    if (event.key === ' ' || event.key === 'Enter') {
       event.preventDefault();
-      onEdit({ type: 'toggle', position: focused });
-    } else if (canChoose && isCommand && event.key.toLowerCase() === 'a') {
+      if (isParts) {
+        anchor.current = page;
+        editParts({ type: 'toggle', page });
+      } else {
+        onEdit({ type: 'toggle', position: focused });
+      }
+    } else if (isParts && !isCommand && letter === 'n') {
+      event.preventDefault();
+      anchor.current = page;
+      editParts({ type: 'new-part', page });
+    } else if (canChoose && isCommand && letter === 'a') {
       event.preventDefault();
       onEdit({ type: 'select', which: 'all' });
     } else if (canChoose && event.key === 'Escape') {
       onEdit({ type: 'select', which: 'none' });
-    } else if (setup.canRotate && !isCommand && event.key.toLowerCase() === 'r') {
+    } else if (setup.canRotate && !isCommand && letter === 'r') {
       event.preventDefault();
       onEdit({ type: 'rotate', pages: [focused], turn: event.shiftKey ? -90 : 90 });
-    } else if (setup.choice === 'remove' && (event.key === 'Delete' || event.key === 'Backspace')) {
+    } else if (!isCommand && letter === 'p') {
       event.preventDefault();
-      onEdit({ type: 'toggle', position: focused });
+      setPreview(focused);
+    } else if (event.key === 'Delete' || event.key === 'Backspace') {
+      if (setup.choice === 'remove') {
+        event.preventDefault();
+        onEdit({ type: 'toggle', position: focused });
+      } else if (canDelete) {
+        event.preventDefault();
+        onEdit({ type: 'remove', positions: targets() });
+      }
     }
   };
 
@@ -204,51 +367,150 @@ export function PageGrid({ pages, setup, images, name, canChoose, onEdit }: Prop
     const row = Math.max(Math.floor((y - rect.top) / layout.row), 0);
     return Math.min(row * layout.columns + column, count - 1);
   };
+  const capture = (pointer: number) => {
+    try {
+      grid.current?.setPointerCapture(pointer);
+    } catch {
+      // A pointer made up by a test cannot be captured, and needs no capture.
+    }
+  };
+  const positionOf = (event: Event) => {
+    const cell = (event.target as Element).closest<HTMLElement>('[data-position]');
+    return cell === null ? undefined : Number(cell.dataset['position']);
+  };
 
-  const cellEvents = (position: number) => ({
-    onClick: (event: MouseEvent) => {
-      if (wasDragged.current) {
-        wasDragged.current = false;
+  const onPointerDown = (event: PointerEvent) => {
+    pointerType.current = event.pointerType;
+    wasDragged.current = false;
+    if (event.button !== 0) return;
+    const position = positionOf(event);
+    if (position === undefined) return;
+    const target = event.target as Element;
+    const isHandle = target.closest('[data-handle]') !== null;
+    if (!isHandle && target.closest('button') !== null) return;
+    const { pointerId: pointer, clientX: x, clientY: y } = event;
+    if (setup.canMove) {
+      const item = pages.items[position];
+      const isGroup =
+        item !== undefined && pages.selected.has(item.page) && pages.selected.size > 1;
+      const picked = { pointer, from: position, isGroup, x, y, atX: x, atY: y, to: position };
+      if (event.pointerType === 'mouse' || isHandle) {
+        capture(pointer);
+        setDrag({ ...picked, isMoving: false });
         return;
       }
-      if ((event.target as Element).closest('button') !== null) return;
-      setFocus(position);
-      if (!canChoose) return;
-      onEdit(event.shiftKey ? { type: 'extend', position } : { type: 'toggle', position });
-    },
-    onPointerDown: (event: PointerEvent & { readonly currentTarget: HTMLElement }) => {
-      if (!setup.canMove || event.button !== 0) return;
-      const target = event.target as Element;
-      // A finger elsewhere on the page scrolls the grid.
-      const isHandle = target.closest('[data-handle]') !== null;
-      if (!isHandle && event.pointerType !== 'mouse') return;
-      if (!isHandle && target.closest('button') !== null) return;
-      event.currentTarget.setPointerCapture(event.pointerId);
-      const { pointerId: pointer, clientX: x, clientY: y } = event;
-      setDrag({ pointer, from: position, x, y, isMoving: false, to: position });
-    },
-    onPointerMove: (event: PointerEvent) => {
-      if (drag?.pointer !== event.pointerId) return;
-      const { clientX: x, clientY: y } = event;
+      // A finger elsewhere on the page scrolls the grid, unless it rests on the page first.
+      cancelHold();
+      const timer = setTimeout(() => {
+        hold.current = undefined;
+        capture(pointer);
+        setDrag({ ...picked, isMoving: true });
+      }, HOLD_TIME);
+      hold.current = { pointer, position, x, y, timer };
+      return;
+    }
+    if (isParts && event.pointerType === 'mouse') {
+      capture(pointer);
+      setSweep({ pointer, from: position, to: position, isMoving: false });
+    }
+  };
+  const onPointerMove = (event: PointerEvent) => {
+    const { pointerId, clientX: x, clientY: y } = event;
+    const held = hold.current;
+    if (held?.pointer === pointerId && Math.hypot(x - held.x, y - held.y) > DRAG_START) {
+      cancelHold();
+    }
+    if (drag?.pointer === pointerId) {
       const isMoving = drag.isMoving || Math.hypot(x - drag.x, y - drag.y) > DRAG_START;
       if (!isMoving) return;
+      setDrag({ ...drag, isMoving, atX: x, atY: y, to: positionAt(x, y) });
+    } else if (sweep?.pointer === pointerId) {
+      const to = positionAt(x, y);
+      if (to === sweep.to) return;
       scrollNearEdge(scroller.current, y);
-      setDrag({ ...drag, isMoving, to: positionAt(x, y) });
-    },
-    onPointerUp: (event: PointerEvent) => {
-      if (drag?.pointer !== event.pointerId) return;
+      setSweep({ ...sweep, to, isMoving: true });
+    }
+  };
+  const onPointerUp = (event: PointerEvent) => {
+    if (hold.current?.pointer === event.pointerId) cancelHold();
+    if (drag?.pointer === event.pointerId) {
       setDrag(undefined);
       if (!drag.isMoving) return;
       wasDragged.current = true;
-      if (drag.to !== drag.from) {
-        onEdit({ type: 'move', from: drag.from, to: drag.to });
-        setFocus(drag.to);
+      // Pages let go of outside the grid go back where they were.
+      if (isOutside(scroller.current, event.clientX, event.clientY)) {
+        setSaid(t('pages.dropCancelled'));
+        return;
       }
-    },
-    onPointerCancel: () => {
-      setDrag(undefined);
-    },
-  });
+      const moved = editPages(pages, dragEdit(drag));
+      onEdit(dragEdit(drag));
+      const page = pages.items[drag.from]?.page;
+      const landed = moved.state.items.findIndex((item) => item.page === page);
+      moveFocus(landed < 0 ? drag.to : landed);
+    } else if (sweep?.pointer === event.pointerId) {
+      setSweep(undefined);
+      if (!sweep.isMoving) return;
+      wasDragged.current = true;
+      const from = items[sweep.from]?.page ?? sweep.from;
+      const to = items[sweep.to]?.page ?? sweep.to;
+      editParts({ type: 'add-run', from, to });
+      anchor.current = to;
+      moveFocus(sweep.to);
+    }
+  };
+  const onClick = (event: MouseEvent) => {
+    if (wasDragged.current) {
+      wasDragged.current = false;
+      return;
+    }
+    if ((event.target as Element).closest('button') !== null) return;
+    const position = positionOf(event);
+    const item = position === undefined ? undefined : items[position];
+    if (position === undefined || item === undefined) return;
+    setFocus(position);
+    const isCommand = event.ctrlKey || event.metaKey;
+    if (isParts) {
+      const { page } = item;
+      if (isCommand) editParts({ type: 'new-part', page });
+      else if (event.shiftKey && anchor.current !== undefined) {
+        editParts({ type: 'add-run', from: anchor.current, to: page });
+      } else editParts({ type: 'toggle', page });
+      anchor.current = page;
+      return;
+    }
+    // In reorder, a click picks one page; Ctrl or Cmd adds to the choice, Shift adds a run, and
+    // a finger adds or takes away one page at a time.
+    const picksOne = setup.canMove && pointerType.current === 'mouse';
+    if (picksOne && !isCommand && !event.shiftKey) {
+      const isOnly = pages.selected.size === 1 && pages.selected.has(item.page);
+      if (isOnly) return;
+      if (pages.selected.size > 0) onEdit({ type: 'select', which: 'none' });
+      onEdit({ type: 'toggle', position });
+      return;
+    }
+    onEdit(event.shiftKey ? { type: 'extend', position } : { type: 'toggle', position });
+  };
+
+  // What the cells show.
+  const owners = isParts ? partOfPages(pages.plan) : undefined;
+  const carried = new Set<number>();
+  if (drag?.isMoving === true) {
+    const picked = drag.isGroup ? (chosenPositions(pages) ?? []) : [drag.from];
+    for (const position of picked) {
+      const page = pages.items[position]?.page;
+      if (page !== undefined) carried.add(page);
+    }
+  }
+  const swept =
+    sweep?.isMoving === true
+      ? ([Math.min(sweep.from, sweep.to), Math.max(sweep.from, sweep.to)] as const)
+      : undefined;
+  /** In reorder, the place of each page in the result, from 1. Deleted pages have none. */
+  const places = new Map<number, number>();
+  if (setup.canMove) {
+    let place = 0;
+    for (const item of items) if (item.removed !== true) places.set(item.page, ++place);
+  }
 
   const rows = [];
   for (let row = firstRow; row <= lastRow; row++) {
@@ -257,28 +519,39 @@ export function PageGrid({ pages, setup, images, name, canChoose, onEdit }: Prop
       const position = row * layout.columns + column;
       const item = items[position];
       if (item === undefined) break;
-      const isMarked = setup.choice === 'remove' && pages.selected.has(item.page);
-      const dropSide =
-        drag?.isMoving === true && drag.to === position && drag.to !== drag.from
-          ? drag.to > drag.from
-            ? 'after'
-            : 'before'
-          : undefined;
+      const number = item.page + 1;
+      const owner = owners?.get(item.page);
+      const place = places.get(item.page);
+      const isRemoved = item.removed === true;
+      const isMarked = (setup.choice === 'remove' && pages.selected.has(item.page)) || isRemoved;
+      const label =
+        owner !== undefined
+          ? t('parts.pageIn', { page: number, part: owner + 1 })
+          : place !== undefined
+            ? t('pages.pageAt', { page: number, position: place })
+            : t('pages.page', { number });
+      const isSwept = swept !== undefined && position >= swept[0] && position <= swept[1];
       cells.push(
         <div
           key={item.page}
           role="gridcell"
           class="page-cell"
           data-position={position}
-          aria-selected={canChoose ? pages.selected.has(item.page) : undefined}
-          aria-label={t('pages.page', { number: item.page + 1 })}
+          aria-selected={
+            isParts
+              ? owner === plan(pages).active
+              : canChoose
+                ? pages.selected.has(item.page)
+                : undefined
+          }
+          aria-label={label}
           aria-describedby={isMarked ? `${keysId}-mark` : undefined}
           aria-colindex={column + 1}
           tabIndex={position === focused ? 0 : -1}
+          data-part={owner === undefined ? undefined : owner % PART_COLOURS}
           data-marked={isMarked}
-          data-dragged={drag?.isMoving === true && drag.from === position}
-          data-drop={dropSide}
-          {...cellEvents(position)}
+          data-carried={carried.has(item.page)}
+          data-swept={isSwept || undefined}
         >
           <Sheet
             item={item}
@@ -287,16 +560,30 @@ export function PageGrid({ pages, setup, images, name, canChoose, onEdit }: Prop
             box={layout.cell - CELL_PADDING}
           />
           <span class="page-number" aria-hidden="true">
-            {item.page + 1}
+            {setup.canMove ? (
+              <>
+                <strong>{place ?? '–'}</strong>
+                {place !== number && (
+                  <span class="page-was">{t('pages.was', { page: number })}</span>
+                )}
+              </>
+            ) : (
+              number
+            )}
           </span>
+          {owner !== undefined && (
+            <span class="part-badge" aria-hidden="true">
+              {owner + 1}
+            </span>
+          )}
           {/* A state, not a part of the name: drawn by CSS, read from the description. */}
           {isMarked && <span class="page-mark" data-text={t('pages.willGo')} />}
-          {setup.canRotate && (
+          {setup.canRotate && !setup.canMove && (
             <button
               type="button"
               class="icon-button page-action"
               tabIndex={-1}
-              aria-label={t('pages.rotatePage', { number: item.page + 1 })}
+              aria-label={t('pages.rotatePage', { number })}
               onClick={() => {
                 setFocus(position);
                 onEdit({ type: 'rotate', pages: [position], turn: 90 });
@@ -305,6 +592,18 @@ export function PageGrid({ pages, setup, images, name, canChoose, onEdit }: Prop
               <Icon name="rotate" />
             </button>
           )}
+          <button
+            type="button"
+            class="icon-button page-enlarge"
+            tabIndex={-1}
+            aria-label={t('pages.enlarge', { number })}
+            onClick={() => {
+              setFocus(position);
+              setPreview(position);
+            }}
+          >
+            <Icon name="enlarge" />
+          </button>
           {setup.canMove && (
             <span class="handle page-handle" data-handle aria-hidden="true">
               <Icon name="handle" />
@@ -331,10 +630,19 @@ export function PageGrid({ pages, setup, images, name, canChoose, onEdit }: Prop
   }
 
   const chosen = pages.selected.size;
+  const carriedCount = carried.size;
+  const grabbed = drag?.isMoving === true ? pages.items[drag.from] : undefined;
   return (
-    <section class="pages" aria-label={t('pages.label', { name })}>
-      {canChoose && <RangeField pages={pages} onEdit={onEdit} />}
-      {canChoose && (
+    <section
+      class="pages"
+      aria-label={t('pages.label', { name })}
+      onKeyDown={(event) => {
+        undoKeys(event, onEdit);
+      }}
+    >
+      {isParts && <PartsTools pages={pages} onEdit={onEdit} />}
+      {canChoose && !setup.canMove && <RangeField pages={pages} onEdit={onEdit} />}
+      {canChoose && !setup.canMove && (
         <div role="group" aria-label={t('pages.choose')} class="page-tools">
           {(['all', 'none'] as const).map((which) => (
             <button
@@ -351,7 +659,7 @@ export function PageGrid({ pages, setup, images, name, canChoose, onEdit }: Prop
           ))}
         </div>
       )}
-      {setup.canRotate && (
+      {setup.canRotate && !setup.canMove && (
         <div class="page-tools">
           {([-90, 90] as const).map((turn) => (
             <button
@@ -375,17 +683,58 @@ export function PageGrid({ pages, setup, images, name, canChoose, onEdit }: Prop
           </p>
         </div>
       )}
-      {setup.canMove && <MoveTo count={count} canMove={chosen > 0} onEdit={onEdit} />}
-      {setup.choice === 'remove' && (
+      {setup.canMove && (
+        <>
+          <HistoryTools pages={pages} onEdit={onEdit}>
+            <button
+              type="button"
+              class="button"
+              data-kind="plain"
+              onClick={() => {
+                onEdit({ type: 'reset' });
+              }}
+            >
+              {t('pages.reset')}
+            </button>
+          </HistoryTools>
+          <TileActions
+            pages={pages}
+            targets={targets()}
+            focused={focused}
+            canDelete={canDelete}
+            onMove={moveBy}
+            onEdit={onEdit}
+          />
+        </>
+      )}
+      {(setup.choice === 'remove' || canDelete) && (
         <span id={`${keysId}-mark`} hidden>
           {t('pages.willGo')}
         </span>
       )}
       <p id={keysId} class="hint">
-        {t('pages.keys')}
-        {setup.canRotate && ` ${t('pages.keysRotate')}`}
-        {setup.canMove && ` ${t('pages.keysMove')}`}
+        {isParts ? t('parts.keys') : setup.canMove ? t('pages.keysReorder') : t('pages.keys')}
+        {setup.canRotate && !setup.canMove && ` ${t('pages.keysRotate')}`}
+        {` ${t('pages.keysPreview')}`}
+        {(isParts || setup.canMove) && ` ${t('pages.keysUndo')}`}
       </p>
+      <fieldset class="page-size">
+        <legend id={sizeId}>{t('pages.size')}</legend>
+        {PAGE_SIZES.map((option) => (
+          <label key={option}>
+            <input
+              type="radio"
+              name={sizeId}
+              checked={option === size}
+              onChange={() => {
+                rememberedSize = option;
+                setSize(option);
+              }}
+            />
+            {t(`pages.size.${option}`)}
+          </label>
+        ))}
+      </fieldset>
       <div
         class="page-scroller"
         ref={scroller}
@@ -402,13 +751,313 @@ export function PageGrid({ pages, setup, images, name, canChoose, onEdit }: Prop
           aria-multiselectable={canChoose ? true : undefined}
           aria-rowcount={rowCount}
           aria-colcount={layout.columns}
+          data-carrying={drag?.isMoving === true || undefined}
           style={{ blockSize: `${String(rowCount * layout.row)}px` }}
           onKeyDown={onKeyDown}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={() => {
+            cancelHold();
+            setDrag(undefined);
+            setSweep(undefined);
+          }}
+          onClick={onClick}
+          onContextMenu={(event) => {
+            // A finger resting on a page picks it up, rather than opening a menu.
+            if (setup.canMove && pointerType.current !== 'mouse') event.preventDefault();
+          }}
         >
           {rows}
         </div>
       </div>
+      {grabbed !== undefined && drag !== undefined && (
+        <Carried
+          item={grabbed}
+          url={images.get(grabbed.page)}
+          count={carriedCount}
+          x={dir === 'rtl' ? drag.atX - innerWidth : drag.atX}
+          y={drag.atY}
+        />
+      )}
+      {isParts && <PartsList pages={pages} onEdit={onEdit} />}
+      <p class="visually-hidden" aria-live="polite">
+        {said}
+      </p>
+      {preview !== undefined && (
+        <Preview
+          pages={pages}
+          position={Math.min(preview, count - 1)}
+          images={images}
+          onMove={setPreview}
+          onClose={() => {
+            const position = preview;
+            setPreview(undefined);
+            moveFocus(position);
+          }}
+        />
+      )}
     </section>
+  );
+}
+
+const plan = (pages: PagesState) => pages.plan;
+
+/** Ctrl or Cmd with Z undoes, and with Shift, or Ctrl with Y, redoes. Text fields keep their own. */
+function undoKeys(event: KeyboardEvent, onEdit: (edit: PageEdit) => void): void {
+  if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+  if ((event.target as Element).closest('input, textarea') !== null) return;
+  const letter = letterOf(event);
+  if (letter === 'z') {
+    event.preventDefault();
+    onEdit({ type: event.shiftKey ? 'redo' : 'undo' });
+  } else if (letter === 'y') {
+    event.preventDefault();
+    onEdit({ type: 'redo' });
+  }
+}
+
+/** The letter of a key, whichever language the keyboard writes in. */
+function letterOf(event: KeyboardEvent): string | undefined {
+  const key = event.key.toLowerCase();
+  if (/^[a-z]$/.test(key)) return key;
+  return /^Key[A-Z]$/.test(event.code) ? event.code.slice(3).toLowerCase() : undefined;
+}
+
+interface TileActionsProps {
+  readonly pages: PagesState;
+  readonly targets: readonly number[];
+  readonly focused: number;
+  readonly canDelete: boolean;
+  readonly onMove: (positions: readonly number[], step: number) => void;
+  readonly onEdit: (edit: PageEdit) => void;
+}
+
+/** What can be done to the focused page, or to the chosen ones, by pointer, finger or keyboard. */
+function TileActions({ pages, targets, focused, canDelete, onMove, onEdit }: TileActionsProps) {
+  const { t, parts } = useLanguage();
+  const count = pages.items.length;
+  const first = Math.min(...targets);
+  const last = Math.max(...targets);
+  const areRemoved = targets.every((position) => pages.items[position]?.removed === true);
+  const actions = [
+    {
+      key: 'earlier',
+      icon: 'earlier' as IconName,
+      text: t('pages.earlier'),
+      isPossible: first > 0,
+      act: () => {
+        onMove(targets, -1);
+      },
+    },
+    {
+      key: 'later',
+      icon: 'later' as IconName,
+      text: t('pages.later'),
+      isPossible: last < count - 1,
+      act: () => {
+        onMove(targets, 1);
+      },
+    },
+    {
+      key: 'rotate',
+      icon: 'rotate' as IconName,
+      text: t('pages.rotateRight'),
+      isPossible: true,
+      act: () => {
+        onEdit({ type: 'rotate', pages: targets, turn: 90 });
+      },
+    },
+    ...(canDelete
+      ? [
+          {
+            key: 'delete',
+            icon: 'remove' as IconName,
+            text: t(areRemoved ? 'pages.keep' : 'pages.delete'),
+            isPossible: true,
+            act: () => {
+              onEdit({ type: 'remove', positions: targets });
+            },
+          },
+        ]
+      : []),
+  ];
+  const page = (pages.items[focused]?.page ?? 0) + 1;
+  return (
+    <div
+      role="group"
+      class="page-tools tile-actions"
+      aria-label={
+        targets.length > 1
+          ? t('pages.actionsForMany', { count: targets.length })
+          : t('pages.actionsFor', { page })
+      }
+    >
+      <p class="hint" aria-hidden="true">
+        {targets.length > 1 ? (
+          <Parts of={parts('pages.actionsForMany', { count: targets.length })} />
+        ) : (
+          t('pages.actionsFor', { page })
+        )}
+      </p>
+      {actions.map(({ key, icon, text, isPossible, act }) => (
+        <button
+          key={key}
+          type="button"
+          class="button"
+          data-kind="plain"
+          aria-disabled={!isPossible}
+          onClick={() => {
+            if (isPossible) act();
+          }}
+        >
+          <Icon name={icon} />
+          {text}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** The pages being carried, under the pointer, with their number when there are several. */
+function Carried({
+  item,
+  url,
+  count,
+  x,
+  y,
+}: {
+  item: PageItem;
+  url: string | undefined;
+  count: number;
+  x: number;
+  y: number;
+}) {
+  return (
+    <div
+      class="page-carried"
+      aria-hidden="true"
+      style={{ translate: `${String(x)}px ${String(y)}px` }}
+    >
+      <div class="page-sheet" style={{ rotate: `${String(item.rotation)}deg` }}>
+        {url === undefined ? (
+          <span class="page-placeholder">{item.page + 1}</span>
+        ) : (
+          <img src={url} alt="" />
+        )}
+      </div>
+      {count > 1 && <span class="page-count">{count}</span>}
+    </div>
+  );
+}
+
+interface PreviewProps {
+  readonly pages: PagesState;
+  readonly position: number;
+  readonly images: PageImages;
+  readonly onMove: (position: number) => void;
+  readonly onClose: () => void;
+}
+
+/** A page drawn larger, in a dialog that goes from page to page. */
+function Preview({ pages, position, images, onMove, onClose }: PreviewProps) {
+  const { locale, t } = useLanguage();
+  const { dir } = locales[locale];
+  const titleId = useId();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [picture, setPicture] = useState<Thumbnail>();
+  const item = pages.items[position];
+  const count = pages.items.length;
+  useLayoutEffect(() => {
+    const element = dialog.current;
+    if (element === null) return;
+    // The frame is as tall as its content, so the dialog opens where the page was, in view.
+    const cell = element.ownerDocument.activeElement?.getBoundingClientRect();
+    const top = Math.max(
+      8,
+      Math.min((cell?.top ?? 0) - 120, innerHeight - element.offsetHeight - 8),
+    );
+    element.style.insetBlockStart = `${String(Math.max(top, 8))}px`;
+    element.showModal();
+  }, []);
+  useEffect(() => {
+    if (item === undefined) return undefined;
+    let isCurrent = true;
+    setPicture(undefined);
+    const fit = Math.round(Math.min(Math.max(innerWidth, innerHeight) * devicePixelRatio, 2000));
+    void images.large(item.page, fit).then((drawn) => {
+      if (isCurrent) setPicture(drawn);
+    });
+    return () => {
+      isCurrent = false;
+    };
+  }, [item?.page]);
+  if (item === undefined) return null;
+  const go = (step: number) => {
+    const next = position + step;
+    if (next >= 0 && next < count) onMove(next);
+  };
+  const isTurned = item.rotation % 180 !== 0;
+  return (
+    <dialog
+      ref={dialog}
+      class="page-preview"
+      aria-labelledby={titleId}
+      onClose={onClose}
+      onKeyDown={(event) => {
+        const forward = dir === 'rtl' ? -1 : 1;
+        if (event.key === 'ArrowRight') go(forward);
+        else if (event.key === 'ArrowLeft') go(-forward);
+      }}
+    >
+      <h2 id={titleId} class="preview-title">
+        {t('pages.preview', { number: item.page + 1, count })}
+      </h2>
+      <div class="preview-sheet" data-turned={isTurned || undefined}>
+        {picture === undefined ? (
+          <p class="hint">{t('pages.drawing')}</p>
+        ) : (
+          <div style={{ rotate: `${String(item.rotation)}deg` }}>
+            <Picture of={picture} />
+          </div>
+        )}
+      </div>
+      <div class="page-tools">
+        <button
+          type="button"
+          class="button"
+          data-kind="plain"
+          aria-disabled={position === 0}
+          onClick={() => {
+            go(-1);
+          }}
+        >
+          <Icon name="earlier" />
+          {t('pages.previous')}
+        </button>
+        <button
+          type="button"
+          class="button"
+          data-kind="plain"
+          aria-disabled={position === count - 1}
+          onClick={() => {
+            go(1);
+          }}
+        >
+          {t('pages.next')}
+          <Icon name="later" />
+        </button>
+        <button
+          type="button"
+          class="button"
+          data-kind="main"
+          autofocus
+          onClick={() => dialog.current?.close()}
+        >
+          {t('pages.close')}
+        </button>
+      </div>
+    </dialog>
   );
 }
 
@@ -479,75 +1128,25 @@ function RangeField({ pages, onEdit }: { pages: PagesState; onEdit: (edit: PageE
   );
 }
 
-function MoveTo({
-  count,
-  canMove,
-  onEdit,
-}: {
-  count: number;
-  canMove: boolean;
-  onEdit: (edit: PageEdit) => void;
-}) {
-  const { t } = useLanguage();
-  const id = useId();
-  const [position, setPosition] = useState(1);
-  return (
-    <div class="page-tools">
-      <div class="number">
-        <label for={id}>{t('pages.moveTo')}</label>
-        <input
-          id={id}
-          class="text-input"
-          type="number"
-          min={1}
-          max={count}
-          step={1}
-          value={position}
-          onChange={({ currentTarget }) => {
-            const entered = Math.round(currentTarget.valueAsNumber);
-            const inside = Number.isNaN(entered) ? 1 : Math.min(Math.max(entered, 1), count);
-            currentTarget.value = String(inside);
-            setPosition(inside);
-          }}
-        />
-      </div>
-      <button
-        type="button"
-        class="button"
-        data-kind="plain"
-        disabled={!canMove}
-        onClick={() => {
-          onEdit({ type: 'move-chosen', to: position - 1 });
-        }}
-      >
-        {t('pages.move')}
-      </button>
-    </div>
-  );
-}
-
 interface View {
   readonly width: number;
   readonly height: number;
-  /** The first and last rows in view. */
-  readonly topRow: number;
-  readonly bottomRow: number;
+  readonly top: number;
 }
 
-function viewOf(element: HTMLElement): View {
-  const { scrollTop, clientWidth: width, clientHeight: height } = element;
-  const { row } = layoutFor(width);
-  return {
-    width,
-    height,
-    topRow: Math.floor(scrollTop / row),
-    bottomRow: Math.ceil((scrollTop + height) / row),
-  };
-}
+const viewOf = ({
+  scrollTop: top,
+  clientWidth: width,
+  clientHeight: height,
+}: HTMLElement): View => ({
+  width,
+  height,
+  top,
+});
 
-function layoutFor(width: number): Layout {
-  const columns = Math.max(2, Math.floor(width / MIN_CELL));
-  const cell = width > 0 ? width / columns : MIN_CELL;
+function layoutFor(width: number, minCell: number): Layout {
+  const columns = Math.max(2, Math.floor(width / minCell));
+  const cell = width > 0 ? width / columns : minCell;
   return { columns, cell, row: Math.round(cell + LABEL_BLOCK) };
 }
 
@@ -576,11 +1175,19 @@ function chosenPositions({ items, selected }: PagesState): number[] | undefined 
   return positions.length === 0 ? undefined : positions;
 }
 
-/** Scrolls the grid while a page is dragged near its top or bottom edge. */
-function scrollNearEdge(element: HTMLElement | null, y: number): void {
-  if (element === null) return;
+/** Scrolls the grid while the pointer is near its top or bottom edge. Says whether it did. */
+function scrollNearEdge(element: HTMLElement | null, y: number): boolean {
+  if (element === null) return false;
   const { top, bottom } = element.getBoundingClientRect();
   const edge = 48;
-  if (y < top + edge) element.scrollTop -= edge / 2;
-  else if (y > bottom - edge) element.scrollTop += edge / 2;
+  const before = element.scrollTop;
+  if (y < top + edge) element.scrollTop -= edge / 4;
+  else if (y > bottom - edge) element.scrollTop += edge / 4;
+  return element.scrollTop !== before;
+}
+
+function isOutside(element: HTMLElement | null, x: number, y: number): boolean {
+  if (element === null) return false;
+  const { top, bottom, left, right } = element.getBoundingClientRect();
+  return x < left || x > right || y < top || y > bottom;
 }

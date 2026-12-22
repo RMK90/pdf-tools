@@ -48,6 +48,17 @@
 
   --motion-fast: 120ms;
   --focus-ring: 3px solid var(--color-accent);
+
+  /* Parts of a split. Each is dark enough to carry --color-on-accent, and the number on every
+     part tells them apart without colour. */
+  --part-0: #1d4ed8;
+  --part-1: #b45309;
+  --part-2: #047857;
+  --part-3: #be185d;
+  --part-4: #6d28d9;
+  --part-5: #0e7490;
+  --part-6: #b91c1c;
+  --part-7: #4d7c0f;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -65,6 +76,14 @@
     --color-danger: #fca5a5;
     --color-warning: #fcd34d;
     --color-success: #86efac;
+    --part-0: #93c5fd;
+    --part-1: #fcd34d;
+    --part-2: #6ee7b7;
+    --part-3: #f9a8d4;
+    --part-4: #c4b5fd;
+    --part-5: #67e8f9;
+    --part-6: #fca5a5;
+    --part-7: #bef264;
   }
 }
 

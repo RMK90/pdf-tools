@@ -112,4 +112,6 @@ export interface PageImages {
   get(page: number): string | undefined;
   /** Calls the listener when pictures arrive. Returns a function that stops it. */
   subscribe(listener: () => void): () => void;
+  /** A larger picture of a page, "fit" pixels on its longest side. Undefined if it cannot be drawn. */
+  large(page: number, fit: number): Promise<Thumbnail | undefined>;
 }

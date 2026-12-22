@@ -5,11 +5,26 @@ const paths = {
   remove: 'M6 6l12 12M18 6L6 18',
   handle: 'M5 9h14M5 15h14',
   rotate: 'M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5',
+  enlarge: 'M10 4H4v6M14 20h6v-6M4 4l6 6M20 20l-6-6',
+  earlier: 'M15 6l-6 6 6 6',
+  later: 'M9 6l6 6-6 6',
+  undo: 'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',
+  redo: 'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',
 } as const;
 
-export function Icon({ name }: { name: keyof typeof paths }) {
+/** Icons that point along the line of text, and turn round in right-to-left text. */
+const alongTheLine = new Set(['earlier', 'later', 'undo', 'redo']);
+
+export type IconName = keyof typeof paths;
+
+export function Icon({ name }: { name: IconName }) {
   return (
-    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+    <svg
+      class="icon"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      data-flip={alongTheLine.has(name) ? true : undefined}
+    >
       <path d={paths[name]} />
     </svg>
   );

@@ -10,6 +10,7 @@ import type { JobState, Notice, OptionValues, ToolModel, ToolState } from './mod
 import { defaultsOf, OptionsPanel } from './options-panel.tsx';
 import { PageGrid } from './page-grid.tsx';
 import type { PageChoice, PageNotice, PagesState } from './pages.ts';
+import { outputParts } from './split-parts.ts';
 import { LanguageProvider, Parts, useLanguage } from './text.tsx';
 
 export interface ToolViewProps {
@@ -104,7 +105,6 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
               setup={grid}
               images={model.pageImages}
               name={isolate(files[0].file.name)}
-              canChoose={canChoose(tool.run, options)}
               onEdit={(edit) => {
                 model.editPages(edit);
               }}
@@ -119,7 +119,7 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
           <Start
             state={state}
             minFiles={tool.run.minFiles}
-            pageProblem={pageProblem(tool.run, pages, options)}
+            pageProblem={pageProblem(tool.run, pages)}
             comfortable={comfortable}
             text={labels.start}
             onStart={() => void model.start(options)}
@@ -300,36 +300,56 @@ function PageNoticeText({ change, isRemoval }: { change: PageNotice; isRemoval: 
     }
     case 'moved-many':
       return <>{t('pages.movedMany', { count: change.count, position: change.position })}</>;
+    case 'removed':
+      return (
+        <>{t(change.isRemoved ? 'pages.removed' : 'pages.restored', { count: change.count })}</>
+      );
+    case 'last-page':
+      return <>{t('pages.keepOne')}</>;
+    case 'part-page': {
+      const { page, part, isAdded, moved = 0 } = change;
+      const said = t(isAdded ? 'parts.added' : 'parts.taken', { page, part });
+      return <>{moved > 0 ? `${said} ${t('parts.fromOthers', { count: moved })}` : said}</>;
+    }
+    case 'part-pages': {
+      const said = t('parts.run', { count: change.count, part: change.part });
+      const { moved } = change;
+      return <>{moved > 0 ? `${said} ${t('parts.fromOthers', { count: moved })}` : said}</>;
+    }
+    case 'part-new': {
+      const said = t('parts.new', { part: change.part });
+      const { moved } = change;
+      return <>{moved > 0 ? `${said} ${t('parts.fromOthers', { count: moved })}` : said}</>;
+    }
+    case 'part-active':
+      return <>{t('parts.activeNow', { part: change.part })}</>;
+    case 'part-deleted':
+      return <>{t('parts.deleted', { part: change.part })}</>;
+    case 'part-placed':
+      return <>{t('parts.placed', { part: change.part, position: change.position })}</>;
+    case 'parts-made':
+      return <>{t('parts.made', { count: change.count })}</>;
+    case 'parts-cleared':
+      return <>{t('parts.cleared')}</>;
+    case 'no-bookmarks':
+      return <>{t('pages.noBookmarks')}</>;
+    case 'undone':
+      return <>{t('pages.undone')}</>;
+    case 'redone':
+      return <>{t('pages.redone')}</>;
+    case 'reset':
+      return <>{t('pages.wasReset')}</>;
   }
 }
 
-type PageProblem =
-  | 'pages.noBookmarks'
-  | 'pages.typeRanges'
-  | 'pages.chooseSome'
-  | 'pages.markSome'
-  | 'pages.keepOne';
+type PageProblem = 'parts.needsOne' | 'pages.chooseSome' | 'pages.markSome' | 'pages.keepOne';
 
-/** Splitting every few pages, at bookmarks or into single pages takes no choice of pages. */
-function canChoose(run: ToolRunner, options: OptionValues): boolean {
-  return run.operation !== 'split' || options['mode'] === 'ranges';
-}
-
-function pageProblem(
-  run: ToolRunner,
-  pages: PagesState | undefined,
-  options: OptionValues,
-): PageProblem | undefined {
+function pageProblem(run: ToolRunner, pages: PagesState | undefined): PageProblem | undefined {
   if (run.pages === undefined || pages === undefined) return undefined;
   const chosen = pages.selected.size;
-  if (run.operation === 'split') {
-    if (options['mode'] === 'bookmarks' && pages.chapters.every((page) => page === 0)) {
-      return 'pages.noBookmarks';
-    }
-    const isUnread = pages.rangeError !== undefined || pages.rangeText.trim() === '';
-    return options['mode'] === 'ranges' && isUnread ? 'pages.typeRanges' : undefined;
-  }
   switch (run.pages.choice) {
+    case 'parts':
+      return outputParts(pages.plan).length === 0 ? 'parts.needsOne' : undefined;
     case 'keep':
       return chosen === 0 ? 'pages.chooseSome' : undefined;
     case 'remove':

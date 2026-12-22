@@ -28,10 +28,15 @@ export interface ToolRunner {
 }
 
 export interface PageGridSetup {
-  /** What choosing a page means: keep it, take it out, or let the buttons act on it. */
-  readonly choice: 'keep' | 'remove' | 'act';
+  /**
+   * What choosing a page means: keep it, take it out, let the buttons act on it, or put it in a
+   * part of a split.
+   */
+  readonly choice: 'keep' | 'remove' | 'act' | 'parts';
   readonly canRotate: boolean;
   readonly canMove: boolean;
+  /** Whether pages can be marked to be left out, besides being chosen. */
+  readonly canDelete?: boolean;
 }
 
 /** Shows an option only while another one has a given value. */
