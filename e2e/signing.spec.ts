@@ -276,18 +276,17 @@ test('letters that no font has are refused, and nothing is put on the page', asy
   await expect(ui.placed).toHaveCount(0);
 });
 
-test('forms without fields are explained', async ({ page }) => {
-  const { frame, ui } = await open(page, 'fill-form');
-  for (const [name, message] of [
-    ['form-xfa-only', 'form.xfa'],
-    ['plain', 'form.none'],
-  ] as const) {
+for (const [name, message] of [
+  ['form-xfa-only', 'form.xfa'],
+  ['plain', 'form.none'],
+] as const) {
+  test(`a file that cannot be filled in is explained: ${name}`, async ({ page }) => {
+    const { frame, ui } = await open(page, 'fill-form');
     await chooseFiles(frame, [fixtureFile(name)]);
     await expect(frame.getByText(ui.t(message))).toBeVisible(WORK);
     await expect(ui.start).toBeDisabled();
-    await press(frame.getByRole('button', { name: ui.t('files.remove', { name: `${name}.pdf` }) }));
-  }
-});
+  });
+}
 
 test('a page is signed with the keyboard alone', async ({ page }) => {
   const { frame, ui } = await open(page, 'sign');
@@ -324,6 +323,7 @@ test('a form is filled in with the keyboard alone', async ({ page }) => {
   await expect(ui.stage).toHaveAttribute('data-drawn', 'true', WORK);
   const fields = frame.locator('.form-control');
   await fields.first().focus();
+  await page.keyboard.press('ControlOrMeta+a');
   await page.keyboard.type('Ann');
   // Every field that can be changed is reached with Tab, in the order of the page.
   const seen = [await frame.evaluate(() => document.activeElement?.getAttribute('data-field'))];
@@ -366,3 +366,22 @@ for (const id of ids) {
     expect(openPdf(bytes).authenticatePassword('secret')).not.toBe(0);
   });
 }
+
+test('the height of the tool does not say whether a file has a form', async ({ page }) => {
+  const heightWith = async (name: string) => {
+    const { frame, ui } = await open(page, 'fill-form');
+    await chooseFiles(frame, [fixtureFile(name)]);
+    await expect(frame.locator('.form-fill, .notice').first()).toBeVisible(WORK);
+    if (name === 'form-detailed') {
+      await expect(ui.stage).toHaveAttribute('data-drawn', 'true', WORK);
+    }
+    // Drawn for the list of files as well, which is part of the height.
+    await expect(frame.locator('[data-file] canvas, [data-file] img').first()).toBeVisible(WORK);
+    // The shell sizes the frame from what the frame reports.
+    await page.waitForTimeout(300);
+    return page.locator('#tool-frame iframe').evaluate((element) => element.clientHeight);
+  };
+  const withFields = await heightWith('form-detailed');
+  expect(await heightWith('plain')).toBe(withFields);
+  expect(await heightWith('form-xfa-only')).toBe(withFields);
+});

@@ -220,29 +220,16 @@ export function SignTool({ model, pages, state, onChange }: Props) {
         <DrawPad color={COLOURS[colour]} onDone={(content) => void make('signature', content)} />
       )}
       {way === 'type' && (
-        <form
-          class="sign-row"
-          onSubmit={(event) => {
-            event.preventDefault();
+        <TextRow
+          label={t('sign.name')}
+          value={name}
+          onInput={setName}
+          action="add-name"
+          button={t('sign.add')}
+          onAdd={() => {
             write('signature', name, 40);
           }}
-        >
-          <label for={`${id}-name`}>{t('sign.name')}</label>
-          <input
-            id={`${id}-name`}
-            class="text-input"
-            dir="auto"
-            autocomplete="off"
-            spellcheck={false}
-            value={name}
-            onInput={({ currentTarget }) => {
-              setName(currentTarget.value);
-            }}
-          />
-          <button type="submit" class="button" data-kind="plain" data-action="add-name">
-            {t('sign.add')}
-          </button>
-        </form>
+        />
       )}
       {way === 'image' && (
         <PicturePicker
@@ -255,28 +242,16 @@ export function SignTool({ model, pages, state, onChange }: Props) {
           }}
         />
       )}
-      <form
-        class="sign-row"
-        onSubmit={(event) => {
-          event.preventDefault();
+      <TextRow
+        label={t('sign.date')}
+        value={date}
+        onInput={setDate}
+        action="add-date"
+        button={t('sign.addDate')}
+        onAdd={() => {
           write('date', date, DATE_SIZE);
         }}
-      >
-        <label for={`${id}-date`}>{t('sign.date')}</label>
-        <input
-          id={`${id}-date`}
-          class="text-input"
-          dir="auto"
-          autocomplete="off"
-          value={date}
-          onInput={({ currentTarget }) => {
-            setDate(currentTarget.value);
-          }}
-        />
-        <button type="submit" class="button" data-kind="plain" data-action="add-date">
-          {t('sign.addDate')}
-        </button>
-      </form>
+      />
       <div role="alert">{problem !== undefined && <p class="problem">{t(problem)}</p>}</div>
       {made.length > 0 && (
         <ul class="sign-made" aria-label={t('sign.made')}>
@@ -362,6 +337,46 @@ export function SignTool({ model, pages, state, onChange }: Props) {
       <p role="status" class="visually-hidden">
         {said}
       </p>
+    </div>
+  );
+}
+
+interface TextRowProps {
+  readonly label: string;
+  readonly value: string;
+  readonly onInput: (value: string) => void;
+  readonly action: string;
+  readonly button: string;
+  readonly onAdd: () => void;
+}
+
+/** No form element: the sandbox of the frame lets no form be sent, so its event never comes. */
+function TextRow({ label, value, onInput, action, button, onAdd }: TextRowProps) {
+  const id = useId();
+  return (
+    <div class="sign-row">
+      <label for={id}>{label}</label>
+      <input
+        id={id}
+        class="text-input"
+        type="text"
+        dir="auto"
+        autocomplete="off"
+        spellcheck={false}
+        value={value}
+        onInput={({ currentTarget }) => {
+          onInput(currentTarget.value);
+        }}
+        onKeyDown={(event) => {
+          // Enter also ends a word that an input method is still composing.
+          if (event.key !== 'Enter' || event.isComposing) return;
+          event.preventDefault();
+          onAdd();
+        }}
+      />
+      <button type="button" class="button" data-kind="plain" data-action={action} onClick={onAdd}>
+        {button}
+      </button>
     </div>
   );
 }

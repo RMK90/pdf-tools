@@ -80,13 +80,12 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
     switch (tool.run.stage) {
       case 'sign':
         return signing.placed.length === 0 ? 'sign.needsOne' : undefined;
-      case 'form':
-        return state.form?.kind === 'fields' ? undefined : 'form.needsFields';
       case 'preview': {
         const texts = tool.fields.filter(({ type }) => type === 'text').map(({ name }) => name);
         const count = state.pages?.items.length ?? 1;
         return stampProblem(options, texts, needsPicture, picture, count);
       }
+      case 'form':
       case undefined:
         return pageProblem(tool.run, state.pages);
     }
@@ -195,6 +194,8 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
             state={state}
             minFiles={tool.run.minFiles}
             pageProblem={problem()}
+            // The tool says why itself, in a place that is there anyway.
+            isBlocked={tool.run.stage === 'form' && state.form?.kind !== 'fields'}
             comfortable={comfortable}
             text={labels.start}
             onStart={start}
@@ -217,6 +218,7 @@ interface StartProps {
   readonly minFiles: number;
   /** Why the pages as they are cannot be worked on yet. */
   readonly pageProblem: PageProblem | undefined;
+  readonly isBlocked: boolean;
   readonly comfortable: ToolViewProps['comfortable'];
   readonly text: string;
   readonly onStart: () => void;
@@ -226,6 +228,7 @@ function Start({
   state: { files },
   minFiles,
   pageProblem: problem,
+  isBlocked,
   comfortable,
   text,
   onStart,
@@ -249,7 +252,7 @@ function Start({
         class="button"
         data-kind="main"
         data-action="start"
-        disabled={missing > 0 || !isReady || problem !== undefined}
+        disabled={missing > 0 || !isReady || isBlocked || problem !== undefined}
         onClick={onStart}
       >
         {text}
@@ -423,8 +426,7 @@ type PageProblem =
   | 'pages.markSome'
   | 'pages.keepOne'
   | StampProblem
-  | 'sign.needsOne'
-  | 'form.needsFields';
+  | 'sign.needsOne';
 
 function pageProblem(run: ToolRunner, pages: PagesState | undefined): PageProblem | undefined {
   if (run.pages === undefined || pages === undefined) return undefined;

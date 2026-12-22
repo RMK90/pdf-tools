@@ -33,6 +33,8 @@ Code: `packages/pdf-core/src/stamp/`, `packages/pdf-core/src/forms/`, `packages/
 - Letters of the form's own font are used where it has them. Otherwise the text is drawn with our fonts.
 - Forms of the XFA kind only are refused with an explanation. Forms of both kinds lose their XFA part,
   since other programs would show the old values from it.
+- The form takes the same height with fields, without them and on every page, since the page around the
+  tool sees the height of the frame.
 - Scripts never run: MuJS is not in the engine. Calculated fields keep their value, which the page says.
 
 ## Flatten

@@ -63,7 +63,7 @@ None.
 - `packages/i18n/src/content/protect.ts`, `unlock.ts`: all (new)
 - `packages/i18n/src/messages/ar.ts`: `newPassword.*` (7 keys), `unlock.*` (3 keys) (new)
 - `packages/i18n/src/content/sign.ts`, `fill-form.ts`, `flatten.ts`: all (new)
-- `packages/i18n/src/messages/ar.ts`: `stage.*` (7 keys), `sign.*` (28 keys), `colour.*` (3 keys), `form.*` (5 keys), `error.unsupported-text` (new)
+- `packages/i18n/src/messages/ar.ts`: `stage.*` (7 keys), `sign.*` (29 keys), `colour.*` (3 keys), `form.*` (4 keys), `error.unsupported-text` (new)
 - `packages/i18n/src/content/watermark.ts`, `page-numbers.ts`, `header-footer.ts`: all (new)
 - `packages/i18n/src/messages/ar.ts`: `stamp.*` (5 keys) (new)
 

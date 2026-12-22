@@ -265,7 +265,6 @@ export const en = {
     'This form is in the XFA format, which cannot be filled in here. Ask the sender for an ordinary PDF form.',
   'form.noneHere': 'There are no fields on this page.',
   'form.next': 'More fields on page {page}',
-  'form.needsFields': 'Choose a file with form fields.',
   'stamp.preview': 'Preview',
   'stamp.picture': 'Picture to put on the pages',
   'stamp.needsText': 'Write some text first.',

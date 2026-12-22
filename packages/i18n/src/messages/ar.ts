@@ -356,7 +356,6 @@ export const ar = {
   'form.xfa': 'هذا النموذج بصيغة XFA التي لا يمكن تعبئتها هنا. اطلب من المرسل نموذج PDF عاديًا.',
   'form.noneHere': 'لا توجد حقول في هذه الصفحة.',
   'form.next': 'حقول أخرى في الصفحة {page}',
-  'form.needsFields': 'اختر ملفًا فيه حقول نموذج.',
   'stamp.preview': 'معاينة',
   'stamp.picture': 'الصورة التي توضع على الصفحات',
   'stamp.needsText': 'اكتب نصًا أولًا.',
