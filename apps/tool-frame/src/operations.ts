@@ -8,6 +8,7 @@ import type {
 import type { ToolRunner } from '@pdf-tools/tools';
 import { keptPages, outputParts, type PageChoice, type PageItem } from '@pdf-tools/ui';
 import { targetBytes } from './compress-plan.ts';
+import { planCrops } from './cropping.ts';
 import { resultName } from './names.ts';
 import { pageSuffix, partSuffix } from './split-plan.ts';
 import { imagesToPdf, resizeImage } from './pictures/operations.ts';
@@ -127,6 +128,22 @@ export const operations: Readonly<Record<ToolRunner['operation'], WorkspaceSetup
     return changed(engine, task, '-flattened.pdf', (id) =>
       engine.flatten(id, { forms: what !== 'comments', annotations: what !== 'forms' }),
     );
+  },
+
+  crop: async (engine, task, onProgress) => {
+    const { id, pages } = onePdf(task);
+    const crops = await planCrops(engine, id, task.options, pages, (share) => {
+      onProgress(share * SHARE_OF_MAKING);
+    });
+    return changed(engine, task, '-cropped.pdf', (copyOf) => engine.crop(copyOf, crops));
+  },
+
+  metadata: async (engine, task) => {
+    const { options, input } = task;
+    const properties = options['what'] === 'remove' ? 'remove' : input.properties;
+    // The interface shows them before it can start.
+    if (properties === undefined) throw new Error('There is nothing to write');
+    return changed(engine, task, '-properties.pdf', (id) => engine.setProperties(id, properties));
   },
 
   compress: async (engine, task, onProgress) => {

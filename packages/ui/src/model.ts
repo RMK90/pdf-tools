@@ -1,10 +1,12 @@
 import type { ErrorCode } from '@pdf-tools/frame-protocol';
 import type {
+  DocumentProperties,
   DrawnStamp,
   FormInfo,
   FormValues,
   PicturePixels,
   RemoteContent,
+  SeenBox,
   StampPlace,
 } from '@pdf-tools/pdf-core';
 import type { PageEdit, PageNotice, PagesState } from './pages.ts';
@@ -23,6 +25,7 @@ export interface WorkInput {
   readonly newPassword?: string;
   readonly stamps?: StampInput;
   readonly formValues?: FormValues;
+  readonly properties?: DocumentProperties;
   /** For stamps made of a picture. */
   readonly picture?: PicturePixels;
 }
@@ -35,6 +38,8 @@ export interface ToolState {
   readonly pages: PagesState | undefined;
   /** The fields of the file, for the tool that fills them in. */
   readonly form: FormInfo | undefined;
+  /** What the file says about itself, for the tool that changes it. */
+  readonly properties: DocumentProperties | undefined;
   /** What just happened, for people who cannot see it, or cannot see why. */
   readonly notice: Notice | undefined;
 }
@@ -155,6 +160,8 @@ export interface ToolModel {
   move(from: number, to: number): void;
   unlock(key: string, password: string): Promise<void>;
   start(options: OptionValues, input?: WorkInput): Promise<void>;
+  /** A page down to its content, with space around it in millimetres. Undefined if it is empty. */
+  trimBox(page: number, space: number): Promise<SeenBox | undefined>;
   /** What the options put where. Undefined if text has letters that no font has. */
   planStamps(options: OptionValues, input: WorkInput): Promise<StampInput | undefined>;
   /** Content of a stamp as it will be in the document. Undefined if it cannot be made. */

@@ -40,6 +40,7 @@ function show(
     showsPages:
       tool.run.pages !== undefined ? 'grid' : tool.run.stage !== undefined ? 'stage' : 'none',
     readsForm: tool.run.stage === 'form',
+    readsProperties: tool.run.editsProperties === true,
     ...(tool.run.writesText === true ? { textFonts } : {}),
     readStampPicture,
     planStamps: tool.run.stage === 'preview' ? plannerOf(tool.run.operation) : undefined,

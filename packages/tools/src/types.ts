@@ -32,12 +32,16 @@ export interface ToolRunner {
     | 'flatten'
     | 'watermark'
     | 'page-numbers'
-    | 'header-footer';
+    | 'header-footer'
+    | 'crop'
+    | 'metadata';
   /**
-   * Shows one page at a time, large: to put signatures on it, to fill in its form, or to see what the
-   * options put there. Only for tools that take one file.
+   * Shows one page at a time, large: to put signatures on it, to fill in its form, to see what the
+   * options put there, or to crop it. Only for tools that take one file.
    */
-  readonly stage?: 'sign' | 'form' | 'preview';
+  readonly stage?: 'sign' | 'form' | 'preview' | 'crop';
+  /** Shows what the file says about itself, to be changed. */
+  readonly editsProperties?: true;
   /** Asks for a picture to put on pages, while an option has a given value. */
   readonly asksPicture?: ShownWhen;
   /** Loads the fonts for text that is written into documents. */

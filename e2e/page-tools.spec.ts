@@ -102,6 +102,21 @@ const byPointer: Record<string, (page: Page, frame: Frame, ui: Ui) => Promise<vo
     );
     expect(has).toEqual([false, true, false]);
   },
+  crop: async (page, frame, ui) => {
+    await press(ui.cell(2));
+    await ui.option('left').fill('30');
+    await ui.option('left').blur();
+    await press(ui.start);
+    const result = await download(page, resultLink(frame));
+    expect(result.name).toBe('report-cropped.pdf');
+    const pdf = openPdf(result.bytes);
+    const widths = [0, 1, 2].map((at) => {
+      const [left, , right] = pdf.loadPage(at).getBounds();
+      return right - left;
+    });
+    expect(widths[1]).toBeLessThan((widths[0] ?? 0) - 80);
+    expect(widths[2]).toBe(widths[0]);
+  },
 };
 
 /** What each tool does by keyboard alone, from the first page of the grid. */
@@ -149,6 +164,15 @@ const byKeyboard: Record<string, (page: Page, ui: Ui, forward: string) => Promis
     await ui.option('text').focus();
     await page.keyboard.type('Secret');
   },
+  crop: async (page, ui, forward) => {
+    await page.keyboard.press(forward);
+    await page.keyboard.press('Space');
+    await expect(ui.status).toContainText(ui.t('pages.chosenCount', { count: 1 }));
+    await ui.option('bottom').focus();
+    await page.keyboard.press('ControlOrMeta+a');
+    await page.keyboard.type('10');
+    await page.keyboard.press('Tab');
+  },
 };
 
 /** A tool without its steps here fails, so that a new one cannot pass unseen. */
@@ -166,6 +190,7 @@ const keyboardResult: Record<string, readonly number[]> = {
   reorder: [2, 1, 3, 4, 5, 6, 7, 8],
   rotate: [1, 2, 3, 4, 5, 6, 7, 8],
   watermark: [1, 2, 3, 4, 5, 6, 7, 8],
+  crop: [1, 2, 3, 4, 5, 6, 7, 8],
 };
 
 for (const { path, locale, id } of pageTools) {

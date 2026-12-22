@@ -1,10 +1,13 @@
 import { isolate, type Locale } from '@pdf-tools/i18n';
-import type { FormValues, PicturePixels } from '@pdf-tools/pdf-core';
+import type { DocumentProperties, FormValues, PicturePixels } from '@pdf-tools/pdf-core';
 import type { FrameTool, ToolRunner } from '@pdf-tools/tools';
 import { render } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { FileList } from './file-list.tsx';
 import { FilePicker } from './file-picker.tsx';
+import { cropProblem, type CropProblem } from './crop.ts';
+import { CropStage } from './crop-stage.tsx';
+import { PropertiesForm } from './properties-form.tsx';
 import { FormFill } from './form-fill.tsx';
 import { formatBytes } from './format.ts';
 import { Result, Working } from './job.tsx';
@@ -12,7 +15,7 @@ import type { JobState, Notice, OptionValues, ToolModel, ToolState, WorkInput } 
 import { NewPassword, type NewPasswordHandle } from './new-password.tsx';
 import { defaultsOf, OptionsPanel } from './options-panel.tsx';
 import { PageGrid } from './page-grid.tsx';
-import type { PageChoice, PageNotice, PagesState } from './pages.ts';
+import { keptPages, type PageChoice, type PageNotice, type PagesState } from './pages.ts';
 import { emptySigning, signingInput, SignTool } from './sign-tool.tsx';
 import { StampPicture, StampPreview, stampProblem, type StampProblem } from './stamp-preview.tsx';
 import { outputParts } from './split-parts.ts';
@@ -57,12 +60,16 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
   useEffect(() => {
     setSigning(({ made }) => ({ ...emptySigning, made }));
     setFormValues({});
+    setProperties(undefined);
   }, [fileKey]);
   const [picture, setPicture] = useState<PicturePixels>();
   const { asksPicture } = tool.run;
   const needsPicture =
     asksPicture !== undefined &&
     [asksPicture.is].flat().includes(String(options[asksPicture.option]));
+  /** Undefined until something is changed. */
+  const [properties, setProperties] = useState<DocumentProperties>();
+  const shownProperties = properties ?? state.properties;
   const start = () => {
     const input = inputOf();
     if (input !== undefined) void model.start(options, input);
@@ -71,6 +78,9 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
   const inputOf = (): WorkInput | undefined => {
     if (tool.run.stage === 'sign') return { stamps: signingInput(signing) };
     if (tool.run.stage === 'form') return { formValues };
+    if (tool.run.editsProperties === true) {
+      return shownProperties === undefined ? undefined : { properties: shownProperties };
+    }
     if (tool.run.stage === 'preview') return picture === undefined ? {} : { picture };
     if (tool.run.asksNewPassword !== true) return {};
     const password = newPassword.current?.take();
@@ -84,6 +94,11 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
         const texts = tool.fields.filter(({ type }) => type === 'text').map(({ name }) => name);
         const count = state.pages?.items.length ?? 1;
         return stampProblem(options, texts, needsPicture, picture, count);
+      }
+      case 'crop': {
+        if (state.pages === undefined) return undefined;
+        const chosen = keptPages(state.pages, 'some').map(({ page }) => page);
+        return cropProblem(options, state.pages.shapes, chosen);
       }
       case 'form':
       case undefined:
@@ -180,6 +195,22 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
               setOptions((current) => ({ ...current, [name]: value }));
             }}
           />
+          {tool.run.stage === 'crop' && pages !== undefined && (
+            <CropStage
+              key={fileKey}
+              model={model}
+              pages={pages}
+              options={options}
+              onOptions={(change) => {
+                setOptions((current) => ({ ...current, ...change }));
+              }}
+            />
+          )}
+          {tool.run.editsProperties === true &&
+            options['what'] !== 'remove' &&
+            shownProperties !== undefined && (
+              <PropertiesForm values={shownProperties} onChange={setProperties} />
+            )}
           {needsPicture && <StampPicture model={model} onPicture={setPicture} />}
           {tool.run.stage === 'preview' && pages !== undefined && (
             <StampPreview
@@ -426,6 +457,7 @@ type PageProblem =
   | 'pages.markSome'
   | 'pages.keepOne'
   | StampProblem
+  | CropProblem
   | 'sign.needsOne';
 
 function pageProblem(run: ToolRunner, pages: PagesState | undefined): PageProblem | undefined {

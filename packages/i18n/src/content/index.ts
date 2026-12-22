@@ -3,6 +3,8 @@ import { compress } from './compress.ts';
 import { compressToSize } from './compress-to-size.ts';
 import { deletePages } from './delete-pages.ts';
 import { extractPages } from './extract-pages.ts';
+import { crop } from './crop.ts';
+import { metadata } from './metadata.ts';
 import { fillForm } from './fill-form.ts';
 import { flatten } from './flatten.ts';
 import { headerFooter } from './header-footer.ts';
@@ -41,4 +43,6 @@ export const toolContent: Readonly<Record<string, ToolContent<Locale>>> = {
   watermark,
   'page-numbers': pageNumbers,
   'header-footer': headerFooter,
+  crop,
+  metadata,
 };

@@ -1013,3 +1013,60 @@
 [dir='rtl'] .options fieldset[data-places] .choice-item {
   direction: rtl;
 }
+
+/* The part of a page that stays. What goes is darkened. */
+.crop-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.crop-layer[data-draws='true'] {
+  touch-action: none;
+  cursor: crosshair;
+}
+.crop-kept {
+  position: absolute;
+  outline: 2px solid #1d4ed8;
+  box-shadow: 0 0 0 200vmax rgb(15 23 42 / 45%);
+}
+.crop-corner {
+  position: absolute;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  touch-action: none;
+}
+.crop-corner::after {
+  content: '';
+  position: absolute;
+  inset: 0.9rem;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  background: #1d4ed8;
+}
+.crop-corner[data-corner^='top'] {
+  inset-block-start: -1.375rem;
+}
+.crop-corner[data-corner^='bottom'] {
+  inset-block-end: -1.375rem;
+}
+.crop-corner[data-corner$='left'] {
+  inset-inline-start: -1.375rem;
+}
+.crop-corner[data-corner$='right'] {
+  inset-inline-end: -1.375rem;
+}
+.crop-corner[data-corner='top-left'],
+.crop-corner[data-corner='bottom-right'] {
+  cursor: nwse-resize;
+}
+.crop-corner[data-corner='top-right'],
+.crop-corner[data-corner='bottom-left'] {
+  cursor: nesw-resize;
+}
+.properties {
+  display: grid;
+  gap: var(--space-3);
+}
+.properties .number {
+  max-inline-size: 32rem;
+}

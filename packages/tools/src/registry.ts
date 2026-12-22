@@ -1,3 +1,4 @@
+import { crop, metadata } from './edit.ts';
 import { toolContent } from '@pdf-tools/i18n';
 import { compress, compressToSize } from './compress.ts';
 import { imagesToPdf, pdfToImages, resizeImage } from './images.ts';
@@ -30,6 +31,8 @@ export const tools: readonly ToolDefinition[] = [
   watermark,
   pageNumbers,
   headerFooter,
+  crop,
+  metadata,
 ];
 
 const problems = findRegistryProblems(tools, toolContent);

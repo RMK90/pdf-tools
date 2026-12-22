@@ -8,6 +8,7 @@ import {
   type PicturePixels,
   type RemoteContent,
   type RemoteEngine,
+  type SeenBox,
 } from '@pdf-tools/pdf-core';
 import {
   checkIntake,
@@ -30,6 +31,7 @@ import {
   type UnlockReport,
   type WorkInput,
 } from '@pdf-tools/ui';
+import { withSpace } from './cropping.ts';
 import type { StampPlanner } from './stamping.ts';
 
 export interface Task {
@@ -74,6 +76,8 @@ export interface WorkspaceSetup {
   readonly showsPages: 'grid' | 'stage' | 'none';
   /** Reads the fields of the file as well. */
   readonly readsForm?: boolean;
+  /** Reads what the file says about itself. */
+  readonly readsProperties?: boolean;
   /** For tools that write text into documents. A file is ready once these are loaded. */
   readonly textFonts?: () => Promise<Readonly<Record<'arabic' | 'latin', Blob>>>;
   /** For tools whose options say what goes on the pages. */
@@ -118,6 +122,7 @@ export class Workspace implements ToolModel {
     job: { type: 'idle' },
     pages: undefined,
     form: undefined,
+    properties: undefined,
     notice: undefined,
   };
   readonly #images = new PageImageStore();
@@ -208,7 +213,7 @@ export class Workspace implements ToolModel {
     if (name === undefined || this.#state.job.type === 'working') return;
     this.#endJob();
     this.#forget(key);
-    if (this.#setup.showsPages !== 'none') this.#forgetPages();
+    this.#forgetPages();
     this.#update({
       files: this.#state.files.filter((entry) => entry.key !== key),
       notice: { type: 'removed', name },
@@ -247,6 +252,20 @@ export class Workspace implements ToolModel {
     if (this.#fileState(key)?.type === 'ready') {
       this.#passwords.set(key, password);
       this.#update({ notice: { type: 'unlocked', name: entry.file.name } });
+    }
+  }
+
+  async trimBox(page: number, space: number): Promise<SeenBox | undefined> {
+    const { pages } = this.#state;
+    const shape = pages?.shapes[page];
+    const [entry] = this.#state.files;
+    if (shape === undefined || entry?.state.type !== 'ready') return undefined;
+    try {
+      const id = await this.#idOf(entry.key, entry.file);
+      const [content] = await this.#engineSession().engine.contentBoxes(id, [page]);
+      return withSpace(content, shape, space);
+    } catch {
+      return undefined;
     }
   }
 
@@ -379,11 +398,13 @@ export class Workspace implements ToolModel {
         shown = initialPages(shapes, chapters);
       }
       const form = this.#setup.readsForm === true ? await engine.formFields(id) : undefined;
+      const properties =
+        this.#setup.readsProperties === true ? await engine.properties(id) : undefined;
       await this.#fontsReady;
       if (!this.#has(key)) return;
       this.#setFile(key, { type: 'ready', pages, thumbnail: undefined });
       // Only now, so that the grid that shows them can ask for their pictures at once.
-      if (shown !== undefined) this.#update({ pages: shown, form });
+      if ((shown ?? properties) !== undefined) this.#update({ pages: shown, form, properties });
       void this.#drawPreview(key, session, id);
     } catch (error) {
       const code = codeOf(error);
@@ -450,7 +471,9 @@ export class Workspace implements ToolModel {
 
   #forgetPages(): void {
     this.#images.clear();
-    if (this.#state.pages !== undefined) this.#update({ pages: undefined, form: undefined });
+    const { pages, form, properties } = this.#state;
+    if ((pages ?? form ?? properties) === undefined) return;
+    this.#update({ pages: undefined, form: undefined, properties: undefined });
   }
 
   #forget(key: string): void {

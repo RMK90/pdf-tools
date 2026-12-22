@@ -270,6 +270,14 @@ export const en = {
   'stamp.needsText': 'Write some text first.',
   'stamp.needsPicture': 'Choose a picture first.',
   'stamp.pastEnd': 'The file has fewer pages than the first page to number.',
+  'crop.draw':
+    'Draw a box on the page, or drag its corners. The fields for the margins do the same.',
+  'crop.needsSome': 'Draw a box or enter a margin first.',
+  'crop.nothingLeft': 'These margins leave nothing of a page.',
+  'properties.title': 'Title',
+  'properties.author': 'Author',
+  'properties.subject': 'Subject',
+  'properties.keywords': 'Keywords',
   'error.unsupported-text':
     'Some text has characters that cannot be written. Use Arabic, Latin, Greek or Cyrillic letters.',
   'footer.source': 'Source code (version {revision})',
