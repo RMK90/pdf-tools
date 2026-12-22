@@ -1,4 +1,5 @@
 import * as mupdf from 'mupdf';
+import { unzipSync } from 'fflate';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { collect, generatePdf } from '../../../fixtures/pdf.ts';
 import { fixture } from '../../../fixtures/index.ts';
@@ -157,3 +158,20 @@ function jpegSize(bytes: Uint8Array): { width: number; height: number } {
   }
   throw new Error('No size in the JPEG');
 }
+
+test('an archive holds each document as saved, under its name', async () => {
+  const engine = createMupdfEngine();
+  const one = engine.open(bytesSource(fixture('plain').make()));
+  const two = engine.assemble([{ document: one, page: 0 }]);
+  const archive = engine.archive([
+    { name: 'plain.pdf', document: one },
+    { name: 'first.pdf', document: two },
+  ]);
+  const unpacked = unzipSync(new Uint8Array(await archive.arrayBuffer()));
+  expect(Object.keys(unpacked)).toEqual(['plain.pdf', 'first.pdf']);
+  const first = mupdf.Document.openDocument(
+    unpacked['first.pdf'] ?? new Uint8Array(),
+    'application/pdf',
+  );
+  expect(first.countPages()).toBe(1);
+});

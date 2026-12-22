@@ -1,4 +1,5 @@
 import type { ErrorCode } from '@pdf-tools/frame-protocol';
+import { zipFiles } from './archive.ts';
 import * as mupdf from 'mupdf';
 import {
   cachedSource,
@@ -43,6 +44,10 @@ export function createMupdfEngine(): Engine {
     merge: (ids, options = { outline: 'keep' }, onProgress) =>
       guard(() => add(mergePdfs(ids.map(get), options, onProgress))),
     save: (id) => guard(() => save(get(id))),
+    archive: (files) =>
+      guard(() =>
+        zipFiles(files.map(({ name, document }) => ({ name, bytes: savedBytes(get(document)) }))),
+      ),
     close,
     closeAll() {
       for (const id of [...documents.keys()]) close(id);
@@ -205,6 +210,16 @@ function extractText(document: mupdf.PDFDocument, index: number): string {
   } finally {
     text.destroy();
     page.destroy();
+  }
+}
+
+function savedBytes(document: mupdf.PDFDocument): Uint8Array {
+  const buffer = document.saveToBuffer('');
+  try {
+    // Copied out of the engine's memory, which the next call may reuse.
+    return buffer.asUint8Array().slice();
+  } finally {
+    buffer.destroy();
   }
 }
 

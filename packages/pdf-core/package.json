@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@pdf-tools/frame-protocol": "workspace:*",
+    "fflate": "0.8.4",
     "mupdf": "1.28.6"
   }
 }

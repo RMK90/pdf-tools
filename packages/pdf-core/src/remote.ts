@@ -114,6 +114,7 @@ export function connectEngine(port: Port): RemoteEngine {
     assemble: call('assemble'),
     renderPage: call('renderPage'),
     renderThumbnail: call('renderThumbnail'),
+    archive: call('archive'),
     extractText: call('extractText'),
     merge: call('merge'),
     save: call('save'),

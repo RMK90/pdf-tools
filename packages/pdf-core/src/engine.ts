@@ -76,6 +76,8 @@ export interface Engine {
     onProgress?: OnProgress,
   ) => DocumentId;
   readonly save: (id: DocumentId) => Blob;
+  /** A ZIP of the documents as saved, each under the name given, in order. */
+  readonly archive: (files: readonly { name: string; document: DocumentId }[]) => Blob;
   readonly close: (id: DocumentId) => void;
   readonly closeAll: () => void;
   /** Memory reserved by the engine. It only ever grows, so this is also its peak. */

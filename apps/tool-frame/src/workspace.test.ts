@@ -45,7 +45,8 @@ function fakeEngine() {
   const start = (): EngineSession => {
     sessions++;
     open.clear();
-    return { engine, end: () => log.push('end') };
+    const thumbnails = { want: () => undefined, onThumbnail: () => () => undefined };
+    return { engine, thumbnails, end: () => log.push('end') };
   };
   const namesOf = (ids: readonly number[]) => ids.map((id) => open.get(id)?.name);
   return { log, start, namesOf, sessions: () => sessions };
