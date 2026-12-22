@@ -126,6 +126,7 @@ See `DECISIONS.md`, section Pending.
 - Cloudflare's browser check on workers.dev cannot be turned off and may turn away some automated clients.
 - The Windows build of WebKit cannot create OPFS files in tests, so that check finds nothing there to protect.
 - Chromium's emulation of a phone's screen density lays out frames of other origins too narrow. The mobile test profile uses density 1. Checked with a real density: not a fault of the site.
+- Merging two files of 100 MB stalls the page for about 135 ms in WebKit, over the budget of 100 ms. It has done so since S05 (`docs/spikes/S05-ui-framework.md`) and S10 did not change it. `bench:ui` shows it but does not enforce budgets, so nothing failed. To do: find the cause, then make `bench:ui` enforce.
 - Cropping hides and does not delete, until `redact` is built in Phase 2. The pages say so.
 - Filling in a form of both kinds (AcroForm and XFA) removes its XFA part. A form of XFA alone cannot be filled in. See `docs/tools/signing.md`.
 - Split has no quick start by file size, which SPECS 12 once listed.
