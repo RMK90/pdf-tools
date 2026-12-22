@@ -1,0 +1,53 @@
+{
+  "encryption": null,
+  "metadata": {},
+  "outline": [
+    {
+      "title": "Group",
+      "page": null,
+      "children": [
+        {
+          "title": "Page 2",
+          "page": 1,
+          "children": []
+        }
+      ]
+    }
+  ],
+  "fields": [
+    {
+      "name": "size",
+      "type": "radio"
+    },
+    {
+      "name": "name",
+      "type": "text"
+    }
+  ],
+  "attachments": [],
+  "pages": [
+    {
+      "label": "X-6",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "Form page 2",
+      "links": {
+        "internal": 0,
+        "external": 1
+      },
+      "annotations": {},
+      "widgets": 2
+    }
+  ]
+}

@@ -20,7 +20,7 @@ Owner tasks in parallel: collect the test library; run the competitor test.
 
 ## Phase 1: Browser tools and launch
 
-**Status:** begun in S05 with the owner's approval, while the gate of Phase 0 is still open: the competitor test is missing. The skeleton was deployed to staging in S06. `merge` is built. Its corpus criterion is pending.
+**Status:** begun in S05 with the owner's approval, while the gate of Phase 0 is still open: the competitor test is missing. The skeleton was deployed to staging in S06. Batch 1 is built: `merge` in S05, and `split`, `extract-pages`, `delete-pages`, `reorder` and `rotate` in S07. Their corpus criterion is pending.
 
 **Goal:** all tier 1 tools in `SPECS.md` section 12, public launch, ads enabled.
 

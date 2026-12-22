@@ -1,0 +1,66 @@
+import type { Locale } from '../locales.ts';
+import { pageQuestions } from './page-questions.ts';
+import type { ToolContent } from './types.ts';
+
+export const extractPages: ToolContent<Locale> = {
+  page: {
+    en: {
+      title: 'Extract pages from a PDF online for free',
+      description:
+        'Take the pages you need out of a PDF and save them as a new file. Free, without an account, and your file is never uploaded.',
+      h1: 'Extract pages from a PDF',
+      intro:
+        'Pick the pages you want and save them as a new PDF, or as one file for each page. Your original file stays as it is, and everything happens in your browser.',
+      howTo: [
+        'Choose your PDF file, or drop it on the tool.',
+        'Select the pages you want, or type them, such as “1-3, 5”.',
+        'If you like, choose to get one file for each page.',
+        'Select “Extract pages”, then download the result.',
+      ],
+      faq: [
+        {
+          question: 'In which order do the pages come?',
+          answer:
+            'In the order they have in your file. To change the order, use the tool for reordering pages afterwards.',
+        },
+        ...pageQuestions.en,
+      ],
+    },
+    ar: {
+      title: 'استخراج صفحات من PDF أونلاين مجانًا',
+      description:
+        'استخرج الصفحات التي تحتاجها من ملف PDF واحفظها في ملف جديد. مجانًا ومن دون حساب، ولا يُرفع ملفك أبدًا.',
+      h1: 'استخراج صفحات من PDF',
+      intro:
+        'اختر الصفحات التي تريدها واحفظها في ملف PDF جديد، أو في ملف لكل صفحة. يبقى ملفك الأصلي كما هو، ويتم كل شيء داخل متصفحك.',
+      howTo: [
+        'اختر ملف PDF، أو أفلِته فوق الأداة.',
+        'حدّد الصفحات التي تريدها، أو اكتبها مثل «1-3، 5».',
+        'اختر الحصول على ملف لكل صفحة إن أردت.',
+        'اضغط «استخرج الصفحات»، ثم نزّل النتيجة.',
+      ],
+      faq: [
+        {
+          question: 'بأي ترتيب تأتي الصفحات؟',
+          answer: 'بترتيبها في ملفك. ولتغيير الترتيب، استخدم أداة ترتيب الصفحات بعد ذلك.',
+        },
+        ...pageQuestions.ar,
+      ],
+    },
+  },
+  labels: {
+    en: {
+      start: 'Extract pages',
+      working: 'Extracting your pages…',
+      done: 'Your pages are ready.',
+      options: { separate: { label: 'One file for each page' } },
+    },
+    ar: {
+      start: 'استخرج الصفحات',
+      working: 'جارٍ استخراج صفحاتك…',
+      done: 'صفحاتك جاهزة.',
+      options: { separate: { label: 'ملف لكل صفحة' } },
+    },
+  },
+  variants: {},
+};

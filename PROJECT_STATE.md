@@ -2,13 +2,13 @@
 
 Living status file. Claude Code updates it at the end of every session. Read it first.
 
-Last updated: 2026-12-22 (after S06)
+Last updated: 2026-12-22 (after S07)
 
 ## Current position
 
 - **Phase:** 1, Browser tools and launch. Approved by the owner while the gate of Phase 0 is still open
-- **Last session:** S06, staging deployment, live verification, small fixes (done)
-- **Next session:** S07, scope to be set by the planning chat
+- **Last session:** S07, standalone mode removed, grid of pages and five page tools (done)
+- **Next session:** S08, scope to be set by the planning chat
 - **Open gate of Phase 0:** the competitor test. The deployed skeleton is done: staging, see below
 - **Gate for this phase:** every tool meets the definition of done, see `ROADMAP.md`
 
@@ -23,6 +23,7 @@ Last updated: 2026-12-22 (after S06)
 - S04: generators for every kind of test PDF, golden suite with identical results in Node and three browser engines, `corpus:scan`, `corpus:validate` and `corpus:run`, published third-party notices
 - S05: shell content policy, ad slots behind a flag that is off, tools without ads on the tool origin, design tokens with light and dark, shared tool components, merge tool with bookmarks, links, annotations, form fields and page labels kept
 - S06: staging on Cloudflare with checks of the build and of the live sites, a server redirect for the root, the tool working offline after a cancel, files with limits but no password used as they are (D-030), a phone test guide
+- S07: tool pages without ads removed (D-034); the tool origin sends visitors to the shell page. One way to assemble documents from any list of pages, which merge now uses too. Thumbnails on demand in the worker. A grid of pages for mouse, touch and keyboard, with typed ranges in any digits. `split`, `extract-pages`, `delete-pages`, `reorder` and `rotate`. Tools as cards on the home page. A manual workflow that checks staging on GitHub in all three engines
 
 ## Tools against the definition of done
 
@@ -30,7 +31,12 @@ The criteria are those of `SPECS.md` 11.2.
 
 | Tool | Met | Pending |
 | --- | --- | --- |
-| `merge` | 1, 2, 3, 5, 6, 7, 8, 9, in a frame and alone | **4, corpus pass rate: not run, because the test library is empty.** The tool counts as done only after that |
+| `merge` | 1, 2, 3, 5, 6, 7, 8, 9 | **4, corpus pass rate: not run, because the test library is empty.** The tool counts as done only after that |
+| `split` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
+| `extract-pages` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
+| `delete-pages` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
+| `reorder` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
+| `rotate` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
 
 ## In progress
 
@@ -40,7 +46,7 @@ Nothing.
 
 | Session | Scope |
 | --- | --- |
-| S07 | To be set. The interface is ready for the other page operations: split, extract, delete, reorder, rotate |
+| S08 | To be set. The next batch in `ROADMAP.md` is size: `compress` and `compress-to-size` |
 
 ### Carried to later sessions
 
@@ -49,10 +55,12 @@ Nothing.
 - Arabic extraction needs its own reordering from glyph positions (SPECS 6.4).
 - Test on real phones, with `docs/PHONE_TEST.md`. The mobile limit of 60 MB per job is provisional until then (D-025).
 - Results stay in memory. SPECS 5.3 asks for the Origin Private File System for large files; merging 200 MB works without it.
+- Split shows no marks in the grid for where each file begins when it splits every few pages or at bookmarks.
+- The grid shows thumbnails for one file only. Merge still shows the first page of each file.
 
 ## Staging
 
-Deployed from this computer with `pnpm deploy:staging`, checked with `pnpm test:live` (D-031, D-032). Kept out of search engines.
+Deployed from this computer with `pnpm deploy:staging`, checked with `pnpm test:live` (D-031, D-032). The workflow "Check staging" on GitHub runs the same check in Chromium, Firefox and WebKit, started by hand. Kept out of search engines.
 
 - Shell: https://pdf-tools-staging-shell.pdf-tools-staging.workers.dev/
 - Tool: https://pdf-tools-staging-tool.pdf-tools-staging.workers.dev/
@@ -95,7 +103,7 @@ See `DECISIONS.md`, section Pending.
 - `pdfjs-dist` bundles GPL-2.0-only fonts that must not be shipped; see `docs/THIRD_PARTY.md`.
 - When the pnpm pin changes, run the install with pnpm 12 or later. An older global pnpm does not record the pin in `pnpm-lock.yaml`, and CI then fails. The owner machine now has pnpm 12.
 - Playwright's Windows build of WebKit never moves focus to links with Tab, so the Tab-order test is skipped there. It runs on Linux in CI.
-- Security software on the owner computer adds a script to unencrypted pages in Firefox. The zero-network test ignores that host outside CI only. It also intercepts Firefox's https traffic to staging and rewrites its policy, unless the two staging hosts are excluded in it.
+- Security software on the owner computer adds a script to unencrypted pages in Firefox. The zero-network test ignores that host outside CI only. It also intercepts Firefox's https traffic to staging and rewrites its policy, so `pnpm test:live` fails in Firefox there. Firefox is checked against staging on GitHub instead.
 - workers.dev also answers plain http, and no setting there redirects it. Browsers never ask for it, since `.dev` names are https-only in them. Playwright's Windows WebKit does not know that, so the live https check skips it.
 - Cloudflare's browser check on workers.dev cannot be turned off and may turn away some automated clients.
 - The Windows build of WebKit cannot create OPFS files in tests, so that check finds nothing there to protect.
@@ -127,3 +135,4 @@ Filled in once the test library has files.
 | S04 | 2026-12-21 | s04-harness | Done: fixtures, golden suite, corpus commands and third-party notices in place |
 | S05 | 2026-12-21 | s05-ui-merge | Done: shell policy, ad slots, tools without ads, shared tool interface and merge tool in place. Corpus criterion of merge pending |
 | S06 | 2026-12-22 | s06-staging | Done: both sites on Cloudflare staging, served byte for byte with their full headers and checked on three engines |
+| S07 | 2026-12-22 | s07-page-tools | Done: standalone mode removed, page grid and five page tools built, staging checked on GitHub. Corpus criterion pending |

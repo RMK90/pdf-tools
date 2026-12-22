@@ -28,14 +28,10 @@ for (const { path, locale } of toolPages) {
     expect(await response.text()).toContain('SIL OPEN FONT LICENSE Version 1.1');
   });
 
-  test(`${path} links the notices from the footer and from the tool frame`, async ({ page }) => {
+  test(`${path} links the notices from the footer of the page only`, async ({ page }) => {
     const name = createTranslator(locale)('footer.notices');
     const frame = await openTool(page, path);
     await expect(page.locator('footer').getByRole('link', { name })).toHaveAttribute('href', file);
-
-    // A download, so that the tool and the chosen files stay where they are.
-    const downloading = page.waitForEvent('download');
-    await frame.getByRole('link', { name }).click();
-    expect((await downloading).suggestedFilename()).toBe('THIRD_PARTY_NOTICES.txt');
+    await expect(frame.getByRole('link')).toHaveCount(0);
   });
 }

@@ -104,6 +104,19 @@ async function run(engine: Engine, { operations, pages, truthFile }: RunWork): P
       expectPages(merged, engine.pageCount(id) * 2);
       engine.close(merged);
     },
+    /** What the page tools do: every page, last first, each turned. */
+    assemble() {
+      const count = engine.pageCount(id);
+      const pages = Array.from({ length: count }, (_, at) => ({
+        document: id,
+        page: count - 1 - at,
+        rotation: 90,
+      }));
+      const assembled = engine.assemble(pages);
+      expectPages(assembled, count);
+      if (engine.pageSizes(assembled).length !== count) throw new WrongResult('wrong-page-count');
+      engine.close(assembled);
+    },
     async saveReopen() {
       const saved = new Uint8Array(await engine.save(id).arrayBuffer());
       const reopened = engine.open(bytesSource(saved), password || undefined);

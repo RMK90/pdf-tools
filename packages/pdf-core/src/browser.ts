@@ -5,6 +5,7 @@ import workerUrl from './worker.ts?worker&url';
 import wasmUrl from 'mupdf/wasm?url';
 import type { EngineSession } from './index.ts';
 import { connectEngine } from './remote.ts';
+import { connectThumbnails } from './thumbnail-service.ts';
 import type { WorkerCompiled, WorkerStart } from './worker-messages.ts';
 
 /**
@@ -57,16 +58,18 @@ export function startEngine(): EngineSession {
     () => events.dispatchEvent(new Event('error')),
   );
 
+  const port = {
+    postMessage: (message: unknown, transfer: Transferable[]) => {
+      if (worker === undefined) waiting.push([message, transfer]);
+      else worker.postMessage(message, transfer);
+    },
+    addEventListener: (type: string, listener: (event: Event) => void) => {
+      events.addEventListener(type, listener);
+    },
+  };
   return {
-    engine: connectEngine({
-      postMessage: (message, transfer) => {
-        if (worker === undefined) waiting.push([message, transfer]);
-        else worker.postMessage(message, transfer);
-      },
-      addEventListener: (type, listener) => {
-        events.addEventListener(type, listener);
-      },
-    }),
+    engine: connectEngine(port),
+    thumbnails: connectThumbnails(port),
     end: () => {
       ended = true;
       worker?.terminate();

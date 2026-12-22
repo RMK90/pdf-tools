@@ -1,4 +1,5 @@
 import * as mupdf from 'mupdf';
+import { unzipSync } from 'fflate';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { collect, generatePdf } from '../../../fixtures/pdf.ts';
 import { fixture } from '../../../fixtures/index.ts';
@@ -132,4 +133,47 @@ test('renders a page to fit a square, whatever its size', () => {
     [71, 100],
     [100, 78],
   ]);
+});
+
+test('a thumbnail is a small JPEG of the page', () => {
+  const engine = createMupdfEngine();
+  const id = engine.open(bytesSource(fixture('plain').make()));
+  const bytes = engine.renderThumbnail(id, 0, 240);
+  expect([...bytes.subarray(0, 3)]).toEqual([0xff, 0xd8, 0xff]);
+  const { width, height } = jpegSize(bytes);
+  expect(Math.max(width, height)).toBe(240);
+});
+
+/** Reads the size from the JPEG header, since Node cannot decode pictures. */
+function jpegSize(bytes: Uint8Array): { width: number; height: number } {
+  for (let at = 2; at + 9 < bytes.length;) {
+    const marker = bytes[at + 1] ?? 0;
+    const length = ((bytes[at + 2] ?? 0) << 8) | (bytes[at + 3] ?? 0);
+    if (marker >= 0xc0 && marker <= 0xc2) {
+      const height = ((bytes[at + 5] ?? 0) << 8) | (bytes[at + 6] ?? 0);
+      const width = ((bytes[at + 7] ?? 0) << 8) | (bytes[at + 8] ?? 0);
+      return { width, height };
+    }
+    at += 2 + length;
+  }
+  throw new Error('No size in the JPEG');
+}
+
+test('an archive holds each file under its name', async () => {
+  const engine = createMupdfEngine();
+  const one = engine.open(bytesSource(fixture('plain').make()));
+  const two = engine.assemble([{ document: one, page: 0 }]);
+  const saved = async (id: DocumentId) =>
+    bytesSource(new Uint8Array(await engine.save(id).arrayBuffer()));
+  const archive = engine.archive([
+    { name: 'plain.pdf', source: await saved(one) },
+    { name: 'first.pdf', source: await saved(two) },
+  ]);
+  const unpacked = unzipSync(new Uint8Array(await archive.arrayBuffer()));
+  expect(Object.keys(unpacked)).toEqual(['plain.pdf', 'first.pdf']);
+  const first = mupdf.Document.openDocument(
+    unpacked['first.pdf'] ?? new Uint8Array(),
+    'application/pdf',
+  );
+  expect(first.countPages()).toBe(1);
 });

@@ -49,10 +49,25 @@ from right to left, with the buttons and the list mirrored.
 10. **Rotate the phone** while files are in the list, and again on the result. Nothing should be
     lost or cut off.
 11. **Dark mode.** Switch the phone to dark mode and look at the page again. Is all text readable?
-12. **Open without ads.** Go back to the page and tap "Open without ads" ("افتح الأداة من دون
-    إعلانات"). The tool opens on a page of its own. Merge the two small files there.
-13. **Language switch.** Use the language link at the top. It should lead to the same page in the
+12. **Language switch.** Use the language link at the top. It should lead to the same page in the
     other language.
+
+## The tools for pages
+
+Then try the five tools for the pages of one file, in English and once in Arabic. Each starts from
+the home page: https://pdf-tools-staging-shell.pdf-tools-staging.workers.dev/en/
+
+13. **Split.** Open "Split a PDF" and pick `large-55mb.pdf`. Scroll the pages to the end: small
+    pictures should follow quickly, with numbers in their place for a moment. Type `1-3, 10-` in
+    the field. Split, then download one file, and "Download all" as a ZIP.
+14. **Extract.** Open "Extract pages from a PDF" with `small-2.pdf`. Tap pages 2 and 4. Extract and
+    download: the file should have those two pages.
+15. **Delete.** Open "Delete pages from a PDF" with `small-2.pdf`. Tap page 1: it should say it
+    will be deleted. Delete and download: 4 pages are left.
+16. **Reorder.** Open "Reorder PDF pages" with `small-2.pdf`. Drag page 1 by its handle (the two
+    lines in its corner) to after page 3. Save and download: the order should be 2, 3, 1, 4, 5.
+17. **Rotate.** Open "Rotate PDF pages" with `small-1.pdf`. Tap the turn button on page 2, then
+    "Rotate left" for all. Save and download, and check the pages in the phone's viewer.
 
 If you have more than one browser on the phone (for example Chrome and Samsung Internet, or
 Safari and Firefox), repeat steps 1 to 8 in the second one.

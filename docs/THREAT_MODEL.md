@@ -46,7 +46,8 @@ Each row was attacked in Chromium, Firefox and WebKit.
 ## Architecture
 
 The tool runs in a frame inside shell pages that will carry ads (architecture A, D-026). The owner
-chose it knowing the risks below. Its conditions:
+chose it knowing the risks below. Its conditions (condition 5, a page of each tool without ads, was
+removed by D-034):
 
 | Condition | Kept by |
 | --- | --- |
@@ -54,7 +55,10 @@ chose it knowing the risks below. Its conditions:
 | 2. Every creative in a cross-origin frame. Nothing that writes creatives into the page | Review of the provider before it enters the allow-list |
 | 3. Fixed, reserved, labelled slots. Never in, over or near the tool frame. Nothing sticky, floating, overlaid or interstitial | `AdSlot`, `ads` in `packages/config`, `e2e/ads.spec.ts` |
 | 4. We say "ads cannot read your file", never "no third-party code on the page" | Review of texts |
-| 5. The tool without ads, as a page of its own on the tool origin, linked from every tool page | `apps/tool-frame`, `e2e/merge.spec.ts` |
+
+The tool origin serves only the documents of the frame, at the paths of the tool pages. Opened as a
+page, one sends people to the shell page of the same tool (`e2e/tool-origin.spec.ts`). Only the shell
+may embed it (`frame-ancestors`).
 
 The policy of the shell allows frames of the tool origin and `blob:` addresses. Firefox and WebKit treat
 saving a result as the frame going to its `blob:` address, and refuse it without that entry. It opens
@@ -64,15 +68,17 @@ documents are safe even if the policy is not there.
 
 ## Accepted risks
 
-Accepted by the owner with D-026. They exist once a third-party script runs on a shell page. Today none does.
+Accepted by the owner with D-026, and again with D-034, which removed the page without ads: no part of
+the site now avoids the shell. They exist once a third-party script runs on a shell page. Today none
+does. Conditions 1 to 4 limit them.
 
 | Risk | Detail | What limits it |
 | --- | --- | --- |
-| **The shell swaps the frame for a copy** | A shell script can remove our frame, show a look-alike and read the file the user picks there. Shown to work in all three browsers. The user cannot tell, because the address bar shows our name either way | Conditions 1 and 2: a creative in a cross-origin frame cannot do this, only the provider's own script can. Condition 5: the page without ads has no such script |
+| **The shell swaps the frame for a copy** | A shell script can remove our frame, show a look-alike and read the file the user picks there. Shown to work in all three browsers. The user cannot tell, because the address bar shows our name either way | Conditions 1 and 2: a creative in a cross-origin frame cannot do this, only the provider's own script can |
 | The shell draws over the frame | A layer on top can show fake buttons or a fake file field | The same |
 | Clickjacking of the real frame | A shell script can move the frame under the pointer. Harmless today: no click in the tool sends anything | Keep it that way: no action in the frame may release data |
-| The shell sends the user to a fake page | A script can change where "Open without ads" leads. The address bar then shows the wrong place | Condition 1 |
-| Timing and coarse height | The shell learns when work starts and ends, and the frame's height in steps of 160 px. That hints at how many files are listed | Height steps are enforced by the schema |
+| The shell sends the user to a fake page | A script can change where any link of the page leads. The address bar then shows the wrong place | Condition 1 |
+| Timing and coarse height | The shell learns when work starts and ends, and the frame's height in steps of 160 px. That hints at how many files are listed | Height steps are enforced by the schema. The pages of a file show in a box of fixed height that scrolls inside the frame, so the height says nothing about how many pages a file has |
 
 ## Other limits
 
@@ -84,12 +90,6 @@ Accepted by the owner with D-026. They exist once a third-party script runs on a
 | Browser extensions and security software | They can read or change any page. Seen in S03: an antivirus product on the owner's computer adds its own script to unencrypted pages in Firefox, inside the tool frame too, despite the policy | Outside our control. Say so in the privacy page. HTTPS does not always prevent it: in S06 the same product also intercepted HTTPS in Firefox, rewrote the policy of staging pages to allow its own host, and loaded its script there |
 | Compromise of our build or host | Whoever controls the tool origin controls everything. The host (Cloudflare, D-031) could also change files on the way, for example by adding a script | Pinned dependencies, reviewed changes, public source with the exact revision linked. `pnpm test:live` compares every served file with the local build, byte for byte, and checks every header |
 
-## The page without ads
-
-The tool origin serves every tool as a page of its own. No shell script is on it, and
-`Cross-Origin-Opener-Policy: same-origin` cuts it off from a shell page that opened it (in Chromium
-and Firefox; the WebKit build tested in S03 did not cut it off, but the address bar shows a change).
-
 ## Same site or a separate domain for the tool origin
 
 | | Subdomain (`tools.example.com`) | Separate domain (`example-tools.com`) |
@@ -98,8 +98,7 @@ and Firefox; the WebKit build tested in S03 did not cut it off, but the address 
 | Process separation in Chromium | Yes. The frame had its own process, helped by `Origin-Agent-Cluster` | Yes, by default |
 | Shared cookies | A shell script can set a cookie for the whole domain | Impossible |
 | Storage | Not partitioned from other pages of the site | Partitioned when embedded |
-| Address bar of the page without ads | The name the user knows | An unknown name at the moment of trust, which looks like phishing |
 | Cost and upkeep | One domain | Two domains, two reputations |
 
-**Recommendation: a subdomain.** The tool uses no cookies, and on the page without ads a name that the
-user knows matters more than the remaining cookie risk. To be decided with the public name (P-003).
+**Recommendation: a subdomain.** The tool uses no cookies, and one domain is cheaper to keep and
+easier to trust. To be decided with the public name (P-003).

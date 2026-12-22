@@ -55,7 +55,8 @@ for (const page of pages) {
     }
     if (page.tool) {
       const frame = browser.locator('#tool-frame iframe');
-      await expect(frame).toHaveAttribute('src', `${config.origins.tool}/`);
+      // The frame document of a tool page is at the same path on the tool origin.
+      await expect(frame).toHaveAttribute('src', new URL(page.path, config.origins.tool).href);
       await expect(frame).toHaveAttribute(
         'sandbox',
         'allow-scripts allow-same-origin allow-downloads',

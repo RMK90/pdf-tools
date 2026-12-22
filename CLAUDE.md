@@ -89,7 +89,7 @@ docs/                Project documents
 
 ## Commands
 
-Keep this list current when scripts change. `test:e2e` and `budget:check` read the output of `build`, so build first. `dev` serves the site on port 4321 and the tool frame on port 4322. `bench` takes about 90 seconds; `bench --ci` uses small files only. `bench:ui` measures the merge tool through its interface and needs `build` first. `test:e2e` needs `pnpm exec playwright install` once per Playwright version. The three `corpus:` commands need the private library and never run in CI, see `docs/TEST_LIBRARY.md`. `build` and `dev` run `notices:build` first. `SITE_ENV` (`development`, `staging`, `production`) chooses the build; a published one needs `SHELL_ORIGIN` and `TOOL_ORIGIN`, and `build` refuses one that holds a local address. `deploy:staging` needs `pnpm exec wrangler login` on this computer, a clean tree and a pushed commit: it runs every check, builds into `dist-staging` and uploads both sites. `test:live` and `bench:live` check and measure what is on staging; they never run in CI.
+Keep this list current when scripts change. `test:e2e` and `budget:check` read the output of `build`, so build first. `dev` serves the site on port 4321 and the tool frame on port 4322. `bench` takes about 90 seconds; `bench --ci` uses small files only. `bench:ui` measures the merge tool through its interface and `bench:pages` the grid of pages and the page tools; both need `build` first and take one to two minutes. `test:e2e` needs `pnpm exec playwright install` once per Playwright version. The three `corpus:` commands need the private library and never run in CI, see `docs/TEST_LIBRARY.md`. `build` and `dev` run `notices:build` first. `SITE_ENV` (`development`, `staging`, `production`) chooses the build; a published one needs `SHELL_ORIGIN` and `TOOL_ORIGIN`, and `build` refuses one that holds a local address. `build:staging` makes the staging build of both sites into `dist-staging`. `deploy:staging` needs `pnpm exec wrangler login` on this computer, a clean tree and a pushed commit: it runs every check, builds into `dist-staging` and uploads both sites. `test:live` and `bench:live` check and measure what is on staging; they never run in CI.
 
 ```
 pnpm install
@@ -106,6 +106,8 @@ pnpm licences:check
 pnpm notices:build
 pnpm bench
 pnpm bench:ui
+pnpm bench:pages
+pnpm build:staging
 pnpm deploy:staging
 pnpm test:live
 pnpm bench:live
@@ -118,9 +120,10 @@ pnpm corpus:run
 
 1. Add its text in every locale in `packages/i18n/src/content/`, and list it in `index.ts` there. This includes the labels of the tool itself: start, working, done, and every option.
 2. Add its `ToolDefinition` in `packages/tools/src/`, and list it in `registry.ts`.
-3. For a tool that runs in the browser, add its work to `apps/tool-frame/src/operations.ts`, under the name in `run.operation`. It gets open documents and options, and returns a `Blob`.
+3. For a tool that runs in the browser, add its work to `apps/tool-frame/src/operations.ts`, under the name in `run.operation`. It gets open documents and options, and returns a named file, or several with their ZIP. Name results with `resultName` (D-037).
+4. A tool for the pages of one file sets `run.pages`, and gets the grid of pages with its choice, turns and order. See `docs/tools/pages.md`.
 
-The interface needs no code. `packages/ui` builds it from the registry entry: file field, list, password prompt, options, progress, result and errors. The options panel comes from the Zod schema, which may hold choices (`z.enum`), switches (`z.boolean`) and numbers with limits, each with a default. The build also makes the page without ads on the tool origin.
+The interface needs no code. `packages/ui` builds it from the registry entry: file field, list, grid of pages, password prompt, options, progress, result and errors. The options panel comes from the Zod schema, which may hold choices (`z.enum`), switches (`z.boolean`) and numbers with limits, each with a default. `shownWhen` shows an option only for one choice of another. The build also places the frame document of each tool page on the tool origin, at the same path.
 
 Pages, language links, sitemap entries and browser tests follow from the registry. The build fails if text is missing in any locale. UI strings go in `packages/i18n/src/messages/`.
 

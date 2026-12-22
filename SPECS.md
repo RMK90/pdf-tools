@@ -50,7 +50,7 @@ The routing decision is logged as an anonymous counter (section 10) so tier 3 lo
 
 ```
 [shell origin]  apps/web        static pages, SEO, i18n, ads (later, allow-listed scripts only)
-      | embeds (iframe), and links to the same tool as a page of its own
+      | embeds (iframe)
 [tool origin]   apps/tool-frame tool UI, workers, WASM engines; no third-party scripts
       | HTTPS (tier 2 and 3 only)
 [api origin]    services/gateway  job intake, status, result, rate limits, proof-of-work
@@ -59,7 +59,7 @@ The routing decision is logged as an anonymous counter (section 10) so tier 3 lo
                 services/worker-gpu   sandboxed GPU jobs (Phase 3)
 ```
 
-The tool runs in a frame inside a shell page (architecture A, D-026). The tool origin also serves every tool as a page of its own, `/<locale>/<tool-slug>/`, without ads. Both use the same code.
+The tool runs in a frame inside a shell page (architecture A, D-026). The tool origin serves only the documents of that frame, at the same paths as the tool pages. Opened as a page, a frame document sends people to the shell page of the same tool (D-034).
 
 ## 4. Frontend
 
@@ -165,7 +165,7 @@ Third-party ad scripts must not be able to read document data.
 - The tool origin loads no third-party scripts, fonts, pixels or frames. Its Content Security Policy allows only its own origin, `blob:` and `wasm-unsafe-eval`, plus `connect-src` to the api origin.
 - Ads, consent tooling and any other third-party code load only on the shell origin.
 - Third-party scripts and frames on shell pages are limited to an allow-list in `packages/config`, enforced by the Content Security Policy of the shell. The list is empty until a recorded decision names an ad provider (D-026).
-- Every tool page links to the same tool as a page of its own on the tool origin, without ads. `frame-ancestors` lets only the shell embed the tool origin.
+- `frame-ancestors` lets only the shell embed the tool origin. There is no page of a tool without the shell (D-034).
 - Public wording: "ads cannot read your file". Never "no third-party code on the page". The accepted residual risks are in `docs/THREAT_MODEL.md`.
 - S03 includes a spike that proves a script on the shell origin cannot read files, canvases or downloads of the tool frame, on Chromium, Firefox and WebKit.
 
@@ -221,6 +221,7 @@ All job routes require the per-job secret. Responses carry `Cache-Control: no-st
 - No sticky, floating, overlay or interstitial formats.
 - No ad sits adjacent to, or styled like, a primary action or download button.
 - No interstitials, no ad-gated downloads, no incentives to view or click ads.
+- There is no version of a tool page without ads (D-034). The tool works fully with ads blocked (4.3).
 
 ## 10. Analytics
 

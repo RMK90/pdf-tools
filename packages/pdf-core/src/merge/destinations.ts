@@ -24,12 +24,27 @@ export class Destinations {
     const named = this.#sources[index] ?? new Map<string, PdfObject>();
     const renamed = this.#names.claim(named.keys(), appendNumber);
 
-    /** A target that does not exist in its own file becomes null, or it could lead to another file. */
+    /** Whether a target is on a page that exists in the source but was not copied. */
+    const isLeftBehind = (value: PdfObject, copier: Copier, isNamed = false): boolean => {
+      const name = nameBytes(value);
+      // A name stands for a page and a place, never for another name.
+      if (name !== undefined) {
+        const target = named.get(name);
+        return !isNamed && target !== undefined && isLeftBehind(target, copier, true);
+      }
+      if (value.isDictionary()) return isLeftBehind(value.get('D'), copier, isNamed);
+      return value.isArray() && value.length > 0 && copier.isPageLeftBehind(value.get(0));
+    };
+
+    /**
+     * A target that does not exist in its own file becomes null, or it could lead to another file.
+     * So does a target on a page that was left behind, and a name for one.
+     */
     const rewrite = (value: PdfObject, copier: Copier): PdfObject => {
       const name = nameBytes(value);
       if (name !== undefined) {
         const newName = renamed.get(name);
-        return newName === undefined
+        return newName === undefined || isLeftBehind(value, copier)
           ? this.#target.newNull()
           : this.#target.newByteString(toBytes(newName));
       }
@@ -48,6 +63,7 @@ export class Destinations {
 
     return {
       rewrite,
+      isLeftBehind,
       /** Needs the pages of the source to be copied. */
       copyNamed: (copier: Copier): void => {
         for (const [name, value] of named) {

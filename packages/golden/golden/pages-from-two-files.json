@@ -1,0 +1,109 @@
+{
+  "encryption": null,
+  "metadata": {},
+  "outline": [
+    {
+      "title": "Chapter 1",
+      "page": 3,
+      "children": []
+    },
+    {
+      "title": "الفصل الثاني",
+      "page": 1,
+      "children": []
+    },
+    {
+      "title": "Group",
+      "page": null,
+      "children": [
+        {
+          "title": "Page 2",
+          "page": 2,
+          "children": []
+        }
+      ]
+    }
+  ],
+  "fields": [
+    {
+      "name": "size",
+      "type": "radio"
+    },
+    {
+      "name": "name",
+      "type": "text"
+    }
+  ],
+  "attachments": [],
+  "pages": [
+    {
+      "label": "2",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "Structure page 4",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    },
+    {
+      "label": "X-6",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "Form page 2",
+      "links": {
+        "internal": 0,
+        "external": 1
+      },
+      "annotations": {},
+      "widgets": 2
+    },
+    {
+      "label": "i",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "Structure page 1",
+      "links": {
+        "internal": 1,
+        "external": 1
+      },
+      "annotations": {},
+      "widgets": 0
+    }
+  ]
+}

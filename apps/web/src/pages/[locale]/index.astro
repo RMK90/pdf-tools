@@ -28,13 +28,20 @@ const toolPages = pages.filter(
   {toolPages.length === 0 ? (
     <p class="mt-3">{t('home.empty')}</p>
   ) : (
-    <ul class="mt-3 grid gap-4 sm:grid-cols-2">
+    <ul class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {toolPages.map((toolPage) => (
-        <li>
-          <a href={encodeURI(toolPage.path)} class="font-semibold underline">
+        <li
+          data-tool-card
+          class="relative rounded-xl border border-(--color-border) bg-(--color-surface-raised) p-4 hover:border-(--color-border-control) has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-(--color-accent)"
+        >
+          {/* The link covers the whole card, so that it can be chosen anywhere on it. */}
+          <a
+            href={encodeURI(toolPage.path)}
+            class="text-lg font-semibold underline after:absolute after:inset-0 focus-visible:outline-none"
+          >
             {contentOf(toolPage).h1}
           </a>
-          <p>{contentOf(toolPage).description}</p>
+          <p class="mt-2 text-(--color-text-muted)">{contentOf(toolPage).description}</p>
         </li>
       ))}
     </ul>

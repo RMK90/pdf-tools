@@ -29,6 +29,7 @@ export type FrameStatus =
   | { readonly type: 'status'; readonly status: 'idle' | 'working' | 'done' }
   | { readonly type: 'status'; readonly status: 'error'; readonly code: ErrorCode };
 
+/** A height of zero means the empty tool, which has the same height for everyone. */
 export type FrameMessage = { readonly type: 'height'; readonly height: number } | FrameStatus;
 
 /** Heights are sent in coarse steps, because an exact height can reveal how many files are listed. */

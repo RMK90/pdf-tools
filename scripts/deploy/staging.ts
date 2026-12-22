@@ -3,30 +3,23 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { loadSiteConfig } from '@pdf-tools/config';
-import { checkBuild, readBuild } from './check-build.ts';
-import { stagingTargets, type Target } from './targets.ts';
+import {
+  STAGING_FOLDER,
+  stagingEnv,
+  stagingTargets,
+  withoutSiteSettings,
+  type Target,
+} from './targets.ts';
 
 /**
  * Checks everything, builds both sites for staging and uploads them to Cloudflare.
  * Needs a session of "pnpm exec wrangler login" on this computer. Nothing secret is stored here.
  */
-const FOLDER = 'dist-staging';
-/** This computer's environment, without any site settings it may hold. */
-const inherited = Object.fromEntries(
-  Object.entries(process.env).filter(
-    ([name]) => !['SITE_ENV', 'SHELL_ORIGIN', 'TOOL_ORIGIN', 'API_ORIGIN'].includes(name),
-  ),
-);
+// Wrangler would otherwise report how it is used.
+const noMetrics = { WRANGLER_SEND_METRICS: 'false' };
 /** The checks and the browser tests run on a development build, as in CI. */
-const local = { ...inherited, WRANGLER_SEND_METRICS: 'false' };
-const env = {
-  ...inherited,
-  SITE_ENV: 'staging',
-  SHELL_ORIGIN: stagingTargets.shell.origin,
-  TOOL_ORIGIN: stagingTargets.tool.origin,
-  // Wrangler would otherwise report how it is used.
-  WRANGLER_SEND_METRICS: 'false',
-};
+const local = { ...withoutSiteSettings(process.env), ...noMetrics };
+const env = { ...stagingEnv(process.env), ...noMetrics };
 
 const run = (command: string, options: { quiet?: boolean; local?: boolean } = {}) =>
   new Promise<{ code: number; output: string }>((resolve) => {
@@ -111,16 +104,7 @@ await step('Development build', ['pnpm build'], true);
 await step('Browser tests and budget', ['pnpm test:e2e', 'pnpm budget:check'], true);
 
 // 3. Build for staging, in folders of their own, and check what came out.
-await step('Notices', ['pnpm notices:build']);
-await step('Staging build', [
-  `pnpm --filter @pdf-tools/web exec astro build --outDir ${FOLDER}`,
-  `pnpm --filter @pdf-tools/tool-frame exec vite build --outDir ${FOLDER} --logLevel error`,
-]);
-const problems = (['shell', 'tool'] as const).flatMap((site) =>
-  checkBuild(site, readBuild(stagingTargets[site].folder(FOLDER)), loadSiteConfig(env)),
-);
-if (problems.length > 0) fail(`The staging build must not be published:\n${problems.join('\n')}`);
-console.log('ok  both builds are fit to publish');
+await step('Staging build', ['pnpm build:staging']);
 
 // 4. Upload: the tool first, so that the shell never embeds an older one.
 const configs = mkdtempSync(path.join(tmpdir(), 'pdf-tools-deploy-'));
@@ -128,7 +112,10 @@ try {
   for (const site of ['tool', 'shell'] as const) {
     const target = stagingTargets[site];
     const file = path.join(configs, `${site}.json`);
-    writeFileSync(file, JSON.stringify(wranglerConfig(target, target.folder(FOLDER)), null, 2));
+    writeFileSync(
+      file,
+      JSON.stringify(wranglerConfig(target, target.folder(STAGING_FOLDER)), null, 2),
+    );
     console.log(`\n== Upload ${site} to ${target.origin}`);
     const { code } = await run(`pnpm exec wrangler deploy --config "${file}"`);
     if (code !== 0) fail(`Uploading the ${site} site failed.`);

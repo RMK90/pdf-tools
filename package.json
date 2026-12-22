@@ -32,7 +32,9 @@
     "corpus:run": "node scripts/corpus/run.ts",
     "bench": "node scripts/bench/run.ts",
     "bench:ui": "node scripts/bench/ui.ts",
+    "bench:pages": "node scripts/bench/pages.ts",
     "bench:live": "node scripts/bench/live.ts",
+    "build:staging": "node scripts/deploy/build-staging.ts",
     "deploy:staging": "node scripts/deploy/staging.ts",
     "test:live": "playwright test --config live/playwright.config.ts",
     "prepare": "simple-git-hooks"
@@ -55,6 +57,7 @@
     "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",
     "eslint-plugin-astro": "3.2.3",
+    "fflate": "0.8.4",
     "mupdf": "1.28.6",
     "postcss": "8.5.35",
     "prettier": "3.10.3",

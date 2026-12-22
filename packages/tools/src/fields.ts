@@ -1,7 +1,8 @@
 import { z } from 'zod';
+import type { ShownWhen } from './types.ts';
 
 /** One control of the options panel, as plain data. */
-export type OptionField =
+export type OptionField = (
   | {
       readonly type: 'choice';
       readonly name: string;
@@ -16,7 +17,8 @@ export type OptionField =
       readonly max: number;
       readonly isInteger: boolean;
       readonly default: number;
-    };
+    }
+) & { readonly shownWhen?: ShownWhen };
 
 interface JsonProperty {
   readonly type?: string;

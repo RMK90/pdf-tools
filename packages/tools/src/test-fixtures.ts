@@ -11,7 +11,7 @@ export const tool = (overrides: Partial<ToolDefinition> = {}): ToolDefinition =>
   multiFile: true,
   options: z.strictObject({ level: z.number().min(1).max(9).default(5) }),
   limits: { maxBytes: 1 },
-  run: { kind: 'browser', operation: 'merge', minFiles: 2, outputName: 'merged.pdf' },
+  run: { kind: 'browser', operation: 'merge', minFiles: 2 },
   ...overrides,
 });
 

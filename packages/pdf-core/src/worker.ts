@@ -1,6 +1,7 @@
 import { provideWasm } from './wasm.ts';
 import type { ByteSource, EngineCalls } from './engine.ts';
 import { serveEngine } from './remote.ts';
+import { serveThumbnails } from './thumbnail-service.ts';
 import type { WorkerCompiled, WorkerStart } from './worker-messages.ts';
 
 declare const self: DedicatedWorkerGlobalScope;
@@ -17,7 +18,8 @@ self.addEventListener(
           })
         : wasm,
     );
-    serveEngine(self, load());
+    const engine = load();
+    serveThumbnails(self, engine, serveEngine(self, engine), pause);
   },
   { once: true },
 );
@@ -26,7 +28,12 @@ self.addEventListener(
 async function load(): Promise<EngineCalls> {
   const { createMupdfEngine } = await import('./mupdf-engine.ts');
   const engine = createMupdfEngine();
-  return { ...engine, open: (file, password) => engine.open(blobSource(file), password) };
+  return {
+    ...engine,
+    open: (file, password) => engine.open(blobSource(file), password),
+    archive: (files) =>
+      engine.archive(files.map(({ name, file }) => ({ name, source: blobSource(file) }))),
+  };
 }
 
 /** Reads a file piece by piece from disk, so that it is never in memory as a whole. */
@@ -37,4 +44,15 @@ function blobSource(blob: Blob): ByteSource {
     read: (position, length) =>
       new Uint8Array(reader.readAsArrayBuffer(blob.slice(position, position + length))),
   };
+}
+
+/** Lets messages that have arrived be handled. Faster than a timer, which waits at least 4 ms. */
+const channel = new MessageChannel();
+function pause(): Promise<void> {
+  return new Promise((resolve) => {
+    channel.port1.onmessage = () => {
+      resolve();
+    };
+    channel.port2.postMessage(null);
+  });
 }

@@ -25,7 +25,7 @@ export const merge: ToolContent<Locale> = {
         {
           question: 'Can ads read my file?',
           answer:
-            'No, ads cannot read your file. The tool runs in a separate part of the page that ads have no access to. You can also open the tool on a page without ads.',
+            'No, ads cannot read your file. The tool runs in a separate part of the page that ads have no access to.',
         },
         {
           question: 'What is kept when files are merged?',
@@ -71,7 +71,7 @@ export const merge: ToolContent<Locale> = {
         {
           question: 'هل تستطيع الإعلانات قراءة ملفي؟',
           answer:
-            'لا، لا تستطيع الإعلانات قراءة ملفك. تعمل الأداة في جزء منفصل من الصفحة لا تصل إليه الإعلانات. ويمكنك أيضًا فتح الأداة في صفحة بلا إعلانات.',
+            'لا، لا تستطيع الإعلانات قراءة ملفك. تعمل الأداة في جزء منفصل من الصفحة لا تصل إليه الإعلانات.',
         },
         {
           question: 'ما الذي يبقى بعد دمج الملفات؟',

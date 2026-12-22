@@ -42,8 +42,10 @@ interface ResultProps {
   readonly onRestart: () => void;
 }
 
-export function Result({ job: { url, name, bytes }, labels, onChange, onRestart }: ResultProps) {
+export function Result({ job, labels, onChange, onRestart }: ResultProps) {
   const { locale, t, parts } = useLanguage();
+  const { url, name, bytes, parts: files } = job;
+  const listId = useId();
   return (
     <section class="job">
       <StepHeading text={labels.done} />
@@ -52,9 +54,31 @@ export function Result({ job: { url, name, bytes }, labels, onChange, onRestart 
       </p>
       <a class="button" data-kind="main" href={url} download={name}>
         <span>
-          <Parts of={parts('result.download', { name })} />
+          <Parts
+            of={parts(files === undefined ? 'result.download' : 'result.downloadAll', { name })}
+          />
         </span>
       </a>
+      {files !== undefined && (
+        <>
+          <h3 id={listId} class="hint">
+            {t('result.files')}
+          </h3>
+          {/* Of fixed height, so that the frame does not grow with the number of files. */}
+          <ul class="results" aria-labelledby={listId} tabIndex={0}>
+            {files.map((file) => (
+              <li key={file.url}>
+                <a href={file.url} download={file.name}>
+                  <Parts of={parts('result.download', { name: file.name })} />
+                </a>{' '}
+                <span class="hint">
+                  <bdi>{formatBytes(locale, file.bytes)}</bdi>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       <div class="job-actions">
         <button type="button" class="button" data-kind="plain" onClick={onChange}>
           {t('result.change')}

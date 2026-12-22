@@ -1,16 +1,23 @@
 import type { RemoteEngine } from './remote.ts';
+import type { ThumbnailClient } from './thumbnail-service.ts';
 
 export {
   EngineError,
   type DocumentId,
   type MergeOptions,
   type OnProgress,
+  type PagePick,
+  type PageSize,
   type RenderedPage,
 } from './engine.ts';
 export type { RemoteEngine } from './remote.ts';
+export type { ThumbnailClient } from './thumbnail-service.ts';
+export type { WantedPage } from './thumbnails.ts';
 
 export interface EngineSession {
   readonly engine: RemoteEngine;
+  /** Thumbnails, drawn by the same worker between the calls of the engine. */
+  readonly thumbnails: ThumbnailClient;
   /** Stops the worker. This is the only way to give its memory back to the browser. */
   end(): void;
 }

@@ -2,8 +2,9 @@ import { defineConfig, devices } from '@playwright/test';
 import { stagingTargets } from '../scripts/deploy/targets.ts';
 
 /**
- * Tests the published staging sites. Run "pnpm deploy:staging" first. Never runs in CI: it needs
- * the network, and the build in "dist-staging" that was uploaded.
+ * Tests the published staging sites. Run "pnpm deploy:staging" first, or "pnpm build:staging" for
+ * the same commit. Never part of CI: it needs the network. It runs on GitHub by hand only, see
+ * .github/workflows/live.yml.
  *
  * The browser tests of e2e/ run here unchanged: they read the origins from the environment.
  */
@@ -14,7 +15,12 @@ Object.assign(process.env, {
   TOOL_BUILD: 'dist-staging',
 });
 
-const reused = ['e2e/isolation.spec.ts', 'e2e/pages.spec.ts', 'live/browser.spec.ts'];
+const reused = [
+  'e2e/isolation.spec.ts',
+  'e2e/pages.spec.ts',
+  'e2e/tool-origin.spec.ts',
+  'live/browser.spec.ts',
+];
 const browsers = {
   chromium: devices['Desktop Chrome'],
   firefox: devices['Desktop Firefox'],
@@ -28,7 +34,7 @@ export default defineConfig({
   timeout: 60_000,
   expect: { timeout: 15_000 },
   retries: 0,
-  reporter: 'list',
+  reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: stagingTargets.shell.origin,
     trace: 'retain-on-failure',
@@ -43,7 +49,7 @@ export default defineConfig({
         name: `${name} merge`,
         use: device,
         testMatch: 'e2e/merge.spec.ts',
-        // The full flow in each language and mode. The rest of the file needs no real host.
+        // The full flow in each language. The rest of the file needs no real host.
         grep: /merges in the chosen order without any network activity/,
       },
     ]),

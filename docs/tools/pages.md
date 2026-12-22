@@ -1,0 +1,39 @@
+# Page tools: what is kept and how
+
+`split`, `extract-pages`, `delete-pages`, `reorder` and `rotate` all make their files the same way:
+from a list of pages, each one a page of an open file with a turn to add. `merge` uses the same list,
+with every page of every file in order, so everything in `docs/tools/merge.md` holds here too.
+
+Code: `assemblePdf` in `packages/pdf-core/src/merge/index.ts`, called through `engine.assemble`.
+Proof: `packages/pdf-core/src/assemble.test.ts` and the `pages-` cases of the golden suite, which
+also run in every browser.
+
+## The rules
+
+A page that is not in the list is "left out". Anything that only belongs to pages left out is left
+out with them.
+
+| Structure | What happens |
+| --- | --- |
+| Pages | Content, all boxes and resources, as in merge. They come in the order of the list. A page may come from any open file |
+| Rotation | Added to the rotation the page has, through its `Rotate` entry. Nothing is drawn again, so nothing is lost |
+| Bookmarks | A bookmark whose page is left out goes, and the bookmarks below it take its place. A bookmark that only groups others goes when none of them is left. The rest lead to the new place of their page, in their own order |
+| Links | A link to a page left out goes. Other links inside the file lead to the new place of their page. Links out of the file stay |
+| Named destinations | A name for a page left out goes, and so do links that use it. The others stay |
+| Annotations | Travel with their page |
+| Form fields | Travel with their page. A field with widgets on several pages keeps the widgets of the pages kept. A field with none left goes |
+| Page labels | Each page keeps the label it had. Where kept pages stop following each other, a new range starts that counts on from the right number |
+| Metadata | None, as in merge. No file name of the input is written into the result |
+
+A link, bookmark or name whose target never existed in its file is not "left out": it stays as it
+was, without a target, exactly as merge treats it.
+
+## Names of the results
+
+Made in the tool frame from the name of the chosen file and what was done, for example
+`report-pages-1-3.pdf` or `report-rotated.pdf`. They are never written into the files.
+
+## Not kept
+
+The same as for merge: attachments, document scripts, the structure tree for screen readers, and the
+validity of signatures.

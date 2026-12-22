@@ -1,9 +1,12 @@
 import type { ErrorCode } from '@pdf-tools/frame-protocol';
+import type { PageEdit, PageNotice, PagesState } from './pages.ts';
 
 /** Everything the interface shows. It never holds a password. */
 export interface ToolState {
   readonly files: readonly FileEntry[];
   readonly job: JobState;
+  /** The pages of the file, for tools that show them. Known once the file is open. */
+  readonly pages: PagesState | undefined;
   /** What just happened, for people who cannot see it, or cannot see why. */
   readonly notice: Notice | undefined;
 }
@@ -35,15 +38,21 @@ export type JobState =
   | { readonly type: 'idle' }
   /** "share" goes from 0 to 1. */
   | { readonly type: 'working'; readonly share: number }
-  | {
+  | (ResultFile & {
       readonly type: 'done';
-      readonly url: string;
-      readonly name: string;
-      readonly bytes: number;
-    }
+      /** When the work made several files: each of them. The fields above are then their ZIP. */
+      readonly parts?: readonly ResultFile[];
+    })
   | { readonly type: 'failed'; readonly code: ErrorCode };
 
+export interface ResultFile {
+  readonly url: string;
+  readonly name: string;
+  readonly bytes: number;
+}
+
 export type Notice =
+  | { readonly type: 'pages'; readonly change: PageNotice }
   | { readonly type: 'added'; readonly count: number; readonly wrongType?: number }
   | { readonly type: 'too-large' }
   | {
@@ -68,8 +77,21 @@ export interface ToolModel {
   unlock(key: string, password: string): Promise<void>;
   start(options: OptionValues): Promise<void>;
   cancel(): void;
+  /** Changes the pages, for tools that show them. */
+  editPages(edit: PageEdit): void;
+  readonly pageImages: PageImages;
   /** Goes back from a result to the files it was made from. */
   edit(): void;
   /** Forgets all files. */
   restart(): void;
+}
+
+/** Pictures of the pages of the file. Kept apart from the state, as they arrive one by one. */
+export interface PageImages {
+  /** The pages that the grid shows now, by number in the document, most urgent first. */
+  want(pages: readonly number[]): void;
+  /** The address of a picture, once it has arrived. */
+  get(page: number): string | undefined;
+  /** Calls the listener when pictures arrive. Returns a function that stops it. */
+  subscribe(listener: () => void): () => void;
 }

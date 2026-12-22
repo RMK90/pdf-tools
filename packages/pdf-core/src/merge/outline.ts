@@ -9,7 +9,11 @@ export interface Bookmark {
 
 const KEPT = ['Title', 'Dest', 'A', 'C', 'F'];
 
-/** Reads the bookmarks of a source, as copies for the merged file. */
+/**
+ * Reads the bookmarks of a source, as copies for the new file. A bookmark whose page was left
+ * behind goes, and the bookmarks below it take its place. A bookmark that only groups others goes
+ * when none of them is left.
+ */
 export function copyOutline(source: Pdf, copier: Copier): Bookmark[] {
   const seen = new Set<number>();
   const below = (parent: PdfObject): Bookmark[] => {
@@ -28,12 +32,25 @@ export function copyOutline(source: Pdf, copier: Copier): Bookmark[] {
       }
       const count = item.get('Count');
       const isOpen = !(count.isNumber() && count.asNumber() < 0);
-      found.push({ entries: copier.copy(picked), isOpen, children: below(item) });
+      const children = below(item);
+      if (copier.leadsLeftBehind(picked)) {
+        found.push(...children);
+        continue;
+      }
+      // A group goes once none of its bookmarks is left. Any other bookmark stays as it was.
+      const isEmptied =
+        !hasTarget(picked) && children.length === 0 && item.get('First').isDictionary();
+      if (!isEmptied) found.push({ entries: copier.copy(picked), isOpen, children });
     }
     return found;
   };
   const outlines = catalogueOf(source).get('Outlines');
   return outlines.isDictionary() ? below(outlines) : [];
+}
+
+/** Leads somewhere: to a place in the document, or out of it. */
+function hasTarget(entries: PdfObject): boolean {
+  return !entries.get('Dest').isNull() || !entries.get('A').isNull();
 }
 
 /** One bookmark for a whole file. */

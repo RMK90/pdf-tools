@@ -75,6 +75,11 @@ export class PdfBuilder {
     return page;
   }
 
+  /** For pages written by hand with "add" and "set", whose parent is "2 0 R". */
+  setPages(pages: readonly Ref[]): void {
+    this.#pages.push(...pages);
+  }
+
   /** For example: { Title: 'Report', CreationDate: 'D:20200102030405Z' }. */
   setInfo(info: Readonly<Record<string, string>>): void {
     const entries = Object.entries(info).map(([key, value]) => `/${key} ${text(value)}`);

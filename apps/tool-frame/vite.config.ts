@@ -1,12 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { isHiddenFromSearch, loadSiteConfig, robotsTxt } from '@pdf-tools/config';
-import { sourceRevision } from '@pdf-tools/config/revision';
 import { isLocale, toolContent } from '@pdf-tools/i18n';
-import { frameTools, tools } from '@pdf-tools/tools';
+import { buildPages, frameTools, tools } from '@pdf-tools/tools';
 import { defineConfig, type Plugin } from 'vite';
 import { documentHeaders, headersFile } from './src/headers.ts';
-import { standalonePages } from './src/standalone.ts';
 
 const config = loadSiteConfig(process.env);
 const mupdfWasm = new URL('mupdf-wasm.wasm', import.meta.resolve('mupdf')).pathname.replace(
@@ -15,6 +13,13 @@ const mupdfWasm = new URL('mupdf-wasm.wasm', import.meta.resolve('mupdf')).pathn
 );
 const { origins, limits } = config;
 const shownTools = frameTools(tools, toolContent, config.locales.filter(isLocale));
+/**
+ * The frame of each tool page lives at the same path as the page. Opened on its own, it sends
+ * people to that page, so the path is all it needs (the tool and language arrive from the shell).
+ */
+const framePaths = buildPages(tools, config.locales.filter(isLocale))
+  .filter(({ tool }) => tool?.tier === 1)
+  .map(({ path }) => path);
 
 /** Texts that must be published with the software. "pnpm notices:build" writes the first one. */
 const legalTexts = {
@@ -23,9 +28,6 @@ const legalTexts = {
     '@fontsource-variable/noto-sans-arabic/LICENSE',
   ),
 };
-
-const makePages = (template: string) =>
-  standalonePages(template, shownTools, config, sourceRevision(config));
 
 /** While developing, Vite writes styles into the page, which the policy refuses. Builds do not. */
 function devHeaders(): Record<string, string> {
@@ -51,14 +53,13 @@ function hostingFiles(): Plugin {
         });
       }
       server.middlewares.use((request, response, next) => {
-        const template = readFileSync(new URL('index.html', import.meta.url), 'utf8');
         const url = decodeURI(request.url ?? '');
-        const page = makePages(template).find(({ path }) => path === url);
-        if (page === undefined) {
+        if (!framePaths.includes(url)) {
           next();
           return;
         }
-        server.transformIndexHtml(url, page.html).then((html) => {
+        const template = readFileSync(new URL('index.html', import.meta.url), 'utf8');
+        server.transformIndexHtml(url, template).then((html) => {
           response.setHeader('content-type', 'text/html; charset=utf-8');
           response.end(html);
         }, next);
@@ -66,7 +67,7 @@ function hostingFiles(): Plugin {
     },
     generateBundle(_options, bundle) {
       const index = bundle['index.html'];
-      const pages = index?.type === 'asset' ? makePages(String(index.source)) : [];
+      const frame = index?.type === 'asset' ? index.source : '';
       // Staging keeps crawlers out. Elsewhere the pages of this origin say "noindex" themselves.
       const robots = isHiddenFromSearch(config) ? { 'robots.txt': robotsTxt(config) } : {};
       const files = [
@@ -74,14 +75,14 @@ function hostingFiles(): Plugin {
         ...[...Object.keys(bundle), ...Object.keys(legalTexts), ...Object.keys(robots)].map(
           (file) => `/${file}`,
         ),
-        ...pages.map(({ path }) => encodeURI(path)),
+        ...framePaths.map((path) => encodeURI(path)),
       ].sort();
 
       const emit = (fileName: string, source: string | Uint8Array) =>
         this.emitFile({ type: 'asset', fileName, source });
       for (const [name, file] of Object.entries(legalTexts)) emit(name, readFileSync(file));
       for (const [name, text] of Object.entries(robots)) emit(name, text);
-      for (const { path, html } of pages) emit(`${path.slice(1)}index.html`, html);
+      for (const path of framePaths) emit(`${path.slice(1)}index.html`, frame);
       emit('_headers', headersFile(config));
       emit('asset-manifest.json', `${JSON.stringify(files, null, 2)}\n`);
     },

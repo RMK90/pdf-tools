@@ -27,3 +27,25 @@ export const stagingTargets = {
   shell: target('pdf-tools-staging-shell', 'apps/web'),
   tool: target('pdf-tools-staging-tool', 'apps/tool-frame'),
 } as const;
+
+/** Where each app writes its staging build. */
+export const STAGING_FOLDER = 'dist-staging';
+
+/** An environment for a staging build: the given one, with the site settings of staging. */
+export function stagingEnv(base: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  return {
+    ...withoutSiteSettings(base),
+    SITE_ENV: 'staging',
+    SHELL_ORIGIN: stagingTargets.shell.origin,
+    TOOL_ORIGIN: stagingTargets.tool.origin,
+  };
+}
+
+/** Leaves out any site settings that this computer's environment may hold. */
+export function withoutSiteSettings(base: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  return Object.fromEntries(
+    Object.entries(base).filter(
+      ([name]) => !['SITE_ENV', 'SHELL_ORIGIN', 'TOOL_ORIGIN', 'API_ORIGIN'].includes(name),
+    ),
+  );
+}

@@ -1,4 +1,4 @@
-/* The page of the frame, and the few parts around a tool that stands alone. */
+/* The page of the frame. */
 
 *,
 ::before,
@@ -33,32 +33,4 @@ a {
 
 body > #tool {
   padding: var(--space-3);
-}
-.frame-footer {
-  padding: 0 var(--space-3) var(--space-3);
-  font-size: var(--text-small);
-}
-
-.page,
-.page-bar {
-  max-inline-size: 56rem;
-  margin-inline: auto;
-  padding: var(--space-4);
-}
-.page {
-  display: grid;
-  gap: var(--space-4);
-}
-.page-bar {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--space-4);
-}
-.page-bar ul {
-  list-style: none;
-}
-.site-name {
-  font-weight: var(--weight-strong);
-  text-decoration: none;
 }

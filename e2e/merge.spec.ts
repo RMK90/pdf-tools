@@ -9,13 +9,10 @@ import {
   fixtureFile,
   merge,
   mergePages,
-  modes,
   openTool,
   pdfFile,
-  toolOrigin,
 } from './frame.ts';
-import { expectNoNetwork, isInjectedLocally } from './no-network.ts';
-import { absolute } from './site.ts';
+import { expectNoNetwork } from './no-network.ts';
 
 const openPdf = (bytes: Uint8Array): mupdf.PDFDocument => {
   const pdf = mupdf.Document.openDocument(new Uint8Array(bytes), 'application/pdf').asPDF();
@@ -25,166 +22,189 @@ const openPdf = (bytes: Uint8Array): mupdf.PDFDocument => {
 const firstLine = (pdf: mupdf.PDFDocument, page: number) =>
   pdf.loadPage(page).toStructuredText('').asText().split('\n')[0];
 
-for (const mode of modes) {
-  for (const { path, locale } of mergePages) {
-    test.describe(`${mode} ${path}`, () => {
-      const open = async (page: Page) => {
-        const frame = await openTool(page, path, mode);
-        return { frame, ui: controls(frame, locale) };
-      };
+for (const { path, locale } of mergePages) {
+  test.describe(path, () => {
+    const open = async (page: Page) => {
+      const frame = await openTool(page, path);
+      return { frame, ui: controls(frame, locale) };
+    };
 
-      test('merges in the chosen order without any network activity', async ({ page }) => {
-        let frame = page.mainFrame();
-        let merged: Uint8Array = new Uint8Array();
-        await expectNoNetwork(page, {
-          async load() {
-            ({ frame } = await open(page));
-            await chooseFiles(frame, [
-              pdfFile('one.pdf', 2),
-              pdfFile('ملف اثنان.pdf', 3),
-              fixtureFile('structure'),
-            ]);
-          },
-          async operate() {
-            const ui = controls(frame, locale);
-            await ui.moveUp('ملف اثنان.pdf').click();
-            await expect(ui.names).toHaveText(['ملف اثنان.pdf', 'one.pdf', 'structure.pdf']);
-            await merge(frame);
-            await expect(frame.getByRole('heading', { name: ui.texts.done })).toBeFocused();
-            merged = await download(page, frame);
-          },
-        });
-
-        await expect(frame.locator('html')).toHaveAttribute('lang', locale);
-        await expect(frame.locator('html')).toHaveAttribute('dir', locales[locale].dir);
-        if (mode === 'embedded') {
-          await expect(page.locator('#tool-frame iframe')).toHaveAttribute('data-status', 'done');
-        }
-        const result = openPdf(merged);
-        expect(result.countPages()).toBe(5 + openPdf(fixtureFile('structure').buffer).countPages());
-        expect(firstLine(result, 3)).toContain('one.pdf page 1 line 1');
-        // Bookmarks are kept unless asked otherwise. See packages/golden for all other structures.
-        expect(result.loadOutline()?.map(({ title }) => title)).toEqual([
-          'Chapter 1',
-          'الفصل الثاني',
-        ]);
-      });
-
-      test('works with the keyboard alone', async ({ page, browserName }) => {
-        const { frame, ui } = await open(page);
-        await ui.input.focus();
-        await expect(ui.input).toBeFocused();
-        // The system's own file dialog cannot be driven, so the files arrive as if chosen in it.
-        await chooseFiles(frame, [pdfFile('a.pdf', 1), pdfFile('b.pdf', 1), pdfFile('c.pdf', 1)]);
-
-        await ui.moveDown('a.pdf').focus();
-        await page.keyboard.press('Enter');
-        await expect(ui.names).toHaveText(['b.pdf', 'a.pdf', 'c.pdf']);
-        await expect(ui.status).toHaveText(
-          ui.t('files.moved', { name: 'a.pdf', position: 2, total: 3 }),
-        );
-        // Focus stays with the file, so that it can be moved on.
-        await expect(ui.moveDown('a.pdf')).toBeFocused();
-        await page.keyboard.press('Enter');
-        await expect(ui.names).toHaveText(['b.pdf', 'c.pdf', 'a.pdf']);
-        await expect(ui.moveDown('a.pdf')).toBeFocused();
-        await expect(ui.moveDown('a.pdf')).toHaveAttribute('aria-disabled', 'true');
-        await page.keyboard.press('Enter');
-        await expect(ui.names).toHaveText(['b.pdf', 'c.pdf', 'a.pdf']);
-
-        await ui.remove('c.pdf').focus();
-        await page.keyboard.press('Space');
-        await expect(ui.names).toHaveText(['b.pdf', 'a.pdf']);
-        await expect(ui.remove('a.pdf')).toBeFocused();
-
-        await ui.outline('keep').focus();
-        await page.keyboard.press('ArrowDown');
-        await expect(ui.outline('nest')).toBeChecked();
-        await expect(ui.outline('nest')).toBeFocused();
-        // WebKit on Windows cannot move focus with Tab, on any page.
-        if (browserName !== 'webkit') {
-          await page.keyboard.press('Tab');
-          await expect(ui.start).toBeFocused();
-        }
-        await ui.start.focus();
-        await page.keyboard.press('Enter');
-        await expect(frame.getByRole('heading', { name: ui.texts.done })).toBeFocused();
-
-        const event = page.waitForEvent('download');
-        await ui.result.focus();
-        await page.keyboard.press('Enter');
-        const saved = await event;
-        expect(saved.suggestedFilename()).toBe('merged.pdf');
-
-        await ui.change.focus();
-        await page.keyboard.press('Enter');
-        await expect(ui.names).toHaveText(['b.pdf', 'a.pdf']);
-        await expect(ui.start).toBeFocused();
-        await expect(ui.outline('nest')).toBeChecked();
-      });
-
-      test('has no accessibility problems at any step', async ({ page }) => {
-        const { frame, ui } = await open(page);
-        const check = async (step: string) => {
-          const { violations } = await new AxeBuilder({ page }).analyze();
-          const found = violations.map(({ id, nodes }) => [id, nodes.map((node) => node.html)]);
-          expect(found, step).toEqual([]);
-        };
-        await check('empty');
-        await chooseFiles(frame, [pdfFile('one.pdf', 1), fixtureFile('encrypted-aes-256')]);
-        await check('locked file');
-        await chooseFiles(frame, [{ ...pdfFile('broken.pdf', 1), buffer: Buffer.from('no') }]);
-        await check('broken file');
-        await ui.remove('broken.pdf').click();
-        await ui.remove('encrypted-aes-256.pdf').click();
-        await chooseFiles(frame, [pdfFile('two.pdf', 1)]);
-        await merge(frame);
-        await check('result');
-        await page.emulateMedia({ colorScheme: 'dark' });
-        await check('result in dark colours');
-        await ui.change.click();
-        await check('files in dark colours');
-      });
-
-      test('never scrolls sideways or inside itself', async ({ page }) => {
-        for (const width of [320, 768, 1280]) {
-          await page.setViewportSize({ width, height: 700 });
-          const { frame } = await open(page);
-          const expectFit = async () => {
-            await expect
-              .poll(() =>
-                frame.evaluate((isFrame) => {
-                  const { scrollWidth, clientWidth, scrollHeight, clientHeight } =
-                    document.documentElement;
-                  return [
-                    scrollWidth - clientWidth,
-                    isFrame ? Math.max(0, scrollHeight - clientHeight) : 0,
-                  ];
-                }, mode === 'embedded'),
-              )
-              .toEqual([0, 0]);
-          };
-          await expectFit();
-          const long = 'a-very-long-file-name-without-any-space-in-it-'.repeat(4);
+    test('merges in the chosen order without any network activity', async ({ page }) => {
+      let frame = page.mainFrame();
+      let merged: Uint8Array = new Uint8Array();
+      await expectNoNetwork(page, {
+        async load() {
+          ({ frame } = await open(page));
           await chooseFiles(frame, [
-            pdfFile(`${long}.pdf`, 1),
-            fixtureFile('encrypted-aes-256', `${long}2.pdf`),
-            ...['a', 'b', 'c', 'd'].map((name) => pdfFile(`${name}.pdf`, 1)),
+            pdfFile('one.pdf', 2),
+            pdfFile('ملف اثنان.pdf', 3),
+            fixtureFile('structure'),
           ]);
-          await expectFit();
-        }
+        },
+        async operate() {
+          const ui = controls(frame, locale);
+          await ui.moveUp('ملف اثنان.pdf').click();
+          await expect(ui.names).toHaveText(['ملف اثنان.pdf', 'one.pdf', 'structure.pdf']);
+          await merge(frame);
+          await expect(frame.getByRole('heading', { name: ui.texts.done })).toBeFocused();
+          merged = await download(page, frame);
+        },
       });
+
+      await expect(frame.locator('html')).toHaveAttribute('lang', locale);
+      await expect(frame.locator('html')).toHaveAttribute('dir', locales[locale].dir);
+      await expect(page.locator('#tool-frame iframe')).toHaveAttribute('data-status', 'done');
+      const result = openPdf(merged);
+      expect(result.countPages()).toBe(5 + openPdf(fixtureFile('structure').buffer).countPages());
+      expect(firstLine(result, 3)).toContain('one.pdf page 1 line 1');
+      // Bookmarks are kept unless asked otherwise. See packages/golden for all other structures.
+      expect(result.loadOutline()?.map(({ title }) => title)).toEqual([
+        'Chapter 1',
+        'الفصل الثاني',
+      ]);
     });
-  }
+
+    test('works with the keyboard alone', async ({ page, browserName }) => {
+      const { frame, ui } = await open(page);
+      await ui.input.focus();
+      await expect(ui.input).toBeFocused();
+      // The system's own file dialog cannot be driven, so the files arrive as if chosen in it.
+      await chooseFiles(frame, [pdfFile('a.pdf', 1), pdfFile('b.pdf', 1), pdfFile('c.pdf', 1)]);
+
+      await ui.moveDown('a.pdf').focus();
+      await page.keyboard.press('Enter');
+      await expect(ui.names).toHaveText(['b.pdf', 'a.pdf', 'c.pdf']);
+      await expect(ui.status).toHaveText(
+        ui.t('files.moved', { name: 'a.pdf', position: 2, total: 3 }),
+      );
+      // Focus stays with the file, so that it can be moved on.
+      await expect(ui.moveDown('a.pdf')).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(ui.names).toHaveText(['b.pdf', 'c.pdf', 'a.pdf']);
+      await expect(ui.moveDown('a.pdf')).toBeFocused();
+      await expect(ui.moveDown('a.pdf')).toHaveAttribute('aria-disabled', 'true');
+      await page.keyboard.press('Enter');
+      await expect(ui.names).toHaveText(['b.pdf', 'c.pdf', 'a.pdf']);
+
+      await ui.remove('c.pdf').focus();
+      await page.keyboard.press('Space');
+      await expect(ui.names).toHaveText(['b.pdf', 'a.pdf']);
+      await expect(ui.remove('a.pdf')).toBeFocused();
+
+      await ui.outline('keep').focus();
+      await page.keyboard.press('ArrowDown');
+      await expect(ui.outline('nest')).toBeChecked();
+      await expect(ui.outline('nest')).toBeFocused();
+      // WebKit on Windows cannot move focus with Tab, on any page.
+      if (browserName !== 'webkit') {
+        await page.keyboard.press('Tab');
+        await expect(ui.start).toBeFocused();
+      }
+      await ui.start.focus();
+      await page.keyboard.press('Enter');
+      await expect(frame.getByRole('heading', { name: ui.texts.done })).toBeFocused();
+
+      const event = page.waitForEvent('download');
+      await ui.result.focus();
+      await page.keyboard.press('Enter');
+      const saved = await event;
+      expect(saved.suggestedFilename()).toBe('merged.pdf');
+
+      await ui.change.focus();
+      await page.keyboard.press('Enter');
+      await expect(ui.names).toHaveText(['b.pdf', 'a.pdf']);
+      await expect(ui.start).toBeFocused();
+      await expect(ui.outline('nest')).toBeChecked();
+    });
+
+    test('has no accessibility problems at any step', async ({ page }) => {
+      const { frame, ui } = await open(page);
+      const check = async (step: string) => {
+        const { violations } = await new AxeBuilder({ page }).analyze();
+        const found = violations.map(({ id, nodes }) => [id, nodes.map((node) => node.html)]);
+        expect(found, step).toEqual([]);
+      };
+      await check('empty');
+      await chooseFiles(frame, [pdfFile('one.pdf', 1), fixtureFile('encrypted-aes-256')]);
+      await check('locked file');
+      await chooseFiles(frame, [{ ...pdfFile('broken.pdf', 1), buffer: Buffer.from('no') }]);
+      await check('broken file');
+      await ui.remove('broken.pdf').click();
+      await ui.remove('encrypted-aes-256.pdf').click();
+      await chooseFiles(frame, [pdfFile('two.pdf', 1)]);
+      await merge(frame);
+      await check('result');
+      await page.emulateMedia({ colorScheme: 'dark' });
+      await check('result in dark colours');
+      await ui.change.click();
+      await check('files in dark colours');
+    });
+
+    test('never scrolls sideways or inside itself', async ({ page }) => {
+      for (const width of [320, 768, 1280]) {
+        await page.setViewportSize({ width, height: 700 });
+        const { frame } = await open(page);
+        const expectFit = async () => {
+          await expect
+            .poll(() =>
+              frame.evaluate(() => {
+                const { scrollWidth, clientWidth, scrollHeight, clientHeight } =
+                  document.documentElement;
+                return [scrollWidth - clientWidth, Math.max(0, scrollHeight - clientHeight)];
+              }),
+            )
+            .toEqual([0, 0]);
+        };
+        await expectFit();
+        const long = 'a-very-long-file-name-without-any-space-in-it-'.repeat(4);
+        await chooseFiles(frame, [
+          pdfFile(`${long}.pdf`, 1),
+          fixtureFile('encrypted-aes-256', `${long}2.pdf`),
+          ...['a', 'b', 'c', 'd'].map((name) => pdfFile(`${name}.pdf`, 1)),
+        ]);
+        await expectFit();
+      }
+    });
+  });
 }
 
-/** The rest behaves the same in every language and mode, so one of each is enough. */
+/** The rest behaves the same in every language, so one of each is enough. */
 const start = async (page: Page, locale: Locale = 'en') => {
   const frame = await openTool(page, mergePages.find((entry) => entry.locale === locale)?.path);
   return { frame, ui: controls(frame, locale) };
 };
 
 const rowOrder = (frame: Frame) => frame.locator('[data-file] [data-name]').allTextContents();
+
+for (const locale of ['en', 'ar'] as const) {
+  test(`the empty frame in ${locale} fits its content exactly, at every width`, async ({
+    page,
+  }) => {
+    for (const width of [320, 768, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      const { frame } = await start(page, locale);
+      const frameHeight = () =>
+        page.evaluate(() => document.querySelector('#tool-frame iframe')?.clientHeight ?? 0);
+      const content = () =>
+        frame.evaluate(() => document.documentElement.getBoundingClientRect().height);
+      // The frame must not resize itself into place, so this is measured at once.
+      expect(
+        Math.abs((await frameHeight()) - (await content())),
+        `${String(width)} px`,
+      ).toBeLessThan(1);
+      await page.waitForTimeout(300);
+      expect(
+        Math.abs((await frameHeight()) - (await content())),
+        `${String(width)} px`,
+      ).toBeLessThan(1);
+
+      // From the first file on, the height grows in steps that hide how many files there are.
+      await chooseFiles(frame, [pdfFile('a.pdf', 1)]);
+      await expect.poll(frameHeight).toBeGreaterThanOrEqual(await content());
+      expect((await frameHeight()) % 160).toBe(0);
+    }
+  });
+}
 
 test('the page around the tool does not jump while the tool is in use', async ({ page }) => {
   const { frame, ui } = await start(page);
@@ -399,38 +419,3 @@ test('a file name cannot disturb the direction of the text around it', async ({ 
     ui.t('files.remove', { name: isolate('(1) report.pdf') }),
   );
 });
-
-for (const { path, locale, alternates } of mergePages) {
-  test(`standalone ${path} has its own small frame of links`, async ({ page }) => {
-    const requested: string[] = [];
-    page.on('request', (request) => requested.push(request.url()));
-    const response = await page.goto(toolOrigin + path);
-    expect(response?.headers()['cross-origin-opener-policy']).toBe('same-origin');
-    const { t } = controls(page.mainFrame(), locale);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
-    await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex');
-    await expect(page.getByRole('link', { name: t('tool.about') })).toBeVisible();
-    await expect(page.getByRole('link', { name: t('footer.notices') })).toBeVisible();
-    await expect(page.locator('footer a').first()).toHaveAttribute(
-      'href',
-      /^https:.*\/tree\/[0-9a-f]{40}$/,
-    );
-    const others = requested.filter((url) => !url.startsWith(`${toolOrigin}/`));
-    expect(others.filter((url) => !isInjectedLocally(url))).toEqual([]);
-
-    const other = locale === 'en' ? 'ar' : 'en';
-    await page.locator(`header nav a[hreflang=${other}]`).click();
-    await expect(page).toHaveURL(new URL(alternates[other] ?? '', toolOrigin).href);
-    await expect(page.locator('html')).toHaveAttribute('dir', locales[other].dir);
-  });
-
-  test(`${path} links to the tool without ads, and back`, async ({ page }) => {
-    await page.goto(path);
-    const { t } = controls(page.mainFrame(), locale);
-    await page.getByRole('link', { name: t('tool.withoutAds') }).click();
-    await expect(page).toHaveURL(new URL(path, toolOrigin).href);
-    await page.getByRole('link', { name: t('tool.about') }).click();
-    await expect(page).toHaveURL(absolute(path));
-    await expect(page.locator('#tool-frame iframe')).toBeVisible();
-  });
-}

@@ -5,6 +5,7 @@ export const operationNames = [
   'pageCount',
   'renderPage',
   'merge',
+  'assemble',
   'saveReopen',
   'extractText',
 ] as const;

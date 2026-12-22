@@ -55,8 +55,20 @@ function checkOptions(tool: ToolDefinition, content: ToolContent | undefined): s
     return [`${tool.id}: ${error instanceof Error ? error.message : String(error)}`];
   }
   const isMissing = (text: string | undefined) => text === undefined || text.trim() === '';
+  const conditions = Object.entries(tool.shownWhen ?? {}).flatMap(([name, { option, is }]) => {
+    if (!fields.some((field) => field.name === name))
+      return [`option "${name}" is shown when, but does not exist`];
+    const other = fields.find((field) => field.name === option);
+    if (other?.type !== 'choice')
+      return [`option "${name}" is shown when "${option}", which is not a choice`];
+    if (!other.choices.includes(is))
+      return [
+        `option "${name}" is shown when "${option}" is "${is}", which is not one of its choices`,
+      ];
+    return [];
+  });
 
-  return Object.entries(content?.labels ?? {}).flatMap(([locale, { options }]) => {
+  const texts = Object.entries(content?.labels ?? {}).flatMap(([locale, { options }]) => {
     const problems = fields.flatMap((field) => {
       const text = options[field.name];
       if (isMissing(text?.label)) return [`option "${field.name}" has no text`];
@@ -70,6 +82,7 @@ function checkOptions(tool: ToolDefinition, content: ToolContent | undefined): s
       .map((name) => `text "${name}" belongs to no option`);
     return [...problems, ...unknown].map((problem) => `${tool.id} (${locale}): ${problem}`);
   });
+  return [...conditions.map((problem) => `${tool.id}: ${problem}`), ...texts];
 }
 
 /** Checks ids and slugs of entries that share one URL level. */
