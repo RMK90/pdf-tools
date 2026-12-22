@@ -142,8 +142,7 @@ async function openTool(browser: Browser, id: string, file: string) {
   return { frame, grid: await grid };
 }
 
-const button = (frame: Frame, key: Parameters<typeof t>[0]) =>
-  frame.getByRole('button', { name: t(key), exact: true });
+const button = (frame: Frame, name: string) => frame.getByRole('button', { name, exact: true });
 
 interface Result {
   readonly grid: GridTimes;
@@ -161,11 +160,11 @@ async function measure(type: (typeof engines)[keyof typeof engines]): Promise<Re
     const scroll = await frame.evaluate<ScrollTimes>(MEASURE_SCROLL);
 
     const extracting = await openTool(browser, 'extract-pages', files.large);
-    await button(extracting.frame, 'pages.odd').click();
+    await button(extracting.frame, t('pages.odd')).click();
     const extract = await extracting.frame.evaluate<number>(MEASURE_WORK);
 
     const rotating = await openTool(browser, 'rotate', files.large);
-    await button(rotating.frame, 'pages.rotateRight').click();
+    await button(rotating.frame, t('pages.rotateRight')).click();
     const rotate = await rotating.frame.evaluate<number>(MEASURE_WORK);
 
     const peak = type === chromium ? await rendererPeak(browser) : undefined;

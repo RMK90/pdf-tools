@@ -155,7 +155,7 @@ async function dragPage(page: Page, ui: Ui, from: number, to: number) {
   }
   // A real finger, through the browser's own touch input. Only the handle drags; the rest scrolls.
   const cdp = await page.context().newCDPSession(page);
-  const touch = (type: string, x: number, y: number) =>
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x: number, y: number) =>
     cdp.send('Input.dispatchTouchEvent', {
       type,
       touchPoints: type === 'touchEnd' ? [] : [{ x, y }],
