@@ -45,6 +45,10 @@ export const deletePages: ToolContent<Locale> = {
       ],
     },
   },
+  summary: {
+    en: 'Take unwanted pages out of a PDF.',
+    ar: 'احذف الصفحات التي لا تريدها من ملف PDF.',
+  },
   labels: {
     en: {
       start: 'Delete pages',

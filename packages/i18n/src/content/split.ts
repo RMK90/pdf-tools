@@ -59,6 +59,10 @@ export const split: ToolContent<Locale> = {
       ],
     },
   },
+  summary: {
+    en: 'Cut a PDF into several files, by pages, every few pages or at bookmarks.',
+    ar: 'قسّم ملف PDF إلى عدة ملفات حسب الصفحات أو كل بضع صفحات أو عند الإشارات المرجعية.',
+  },
   labels: {
     en: {
       start: 'Split the file',

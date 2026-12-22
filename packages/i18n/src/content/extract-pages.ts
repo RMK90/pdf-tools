@@ -48,6 +48,10 @@ export const extractPages: ToolContent<Locale> = {
       ],
     },
   },
+  summary: {
+    en: 'Make a new PDF from only the pages you pick.',
+    ar: 'أنشئ ملف PDF جديدًا من الصفحات التي تختارها فقط.',
+  },
   labels: {
     en: {
       start: 'Extract pages',

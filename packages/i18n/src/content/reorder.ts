@@ -47,6 +47,10 @@ export const reorder: ToolContent<Locale> = {
       ],
     },
   },
+  summary: {
+    en: 'Put the pages of a PDF in a new order.',
+    ar: 'رتّب صفحات ملف PDF بترتيب جديد.',
+  },
   labels: {
     en: {
       start: 'Save the new order',

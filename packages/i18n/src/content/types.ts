@@ -34,6 +34,8 @@ export interface ToolContent<L extends string = string> {
   /** The tool page. Needs how-to steps and questions. */
   readonly page: Readonly<Record<L, PageContent>>;
   readonly labels: Readonly<Record<L, ToolLabels>>;
+  /** One short line on what the tool does, for its card on the home page. */
+  readonly summary: Readonly<Record<L, string>>;
   /** Exact-need pages by variant id. How-to steps and questions may be empty. */
   readonly variants: Readonly<Record<string, Readonly<Record<L, PageContent>>>>;
 }

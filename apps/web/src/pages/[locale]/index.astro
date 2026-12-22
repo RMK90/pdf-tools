@@ -2,7 +2,7 @@
 import { createTranslator } from '@pdf-tools/i18n';
 import type { Page } from '@pdf-tools/tools';
 import Base from '../../layouts/Base.astro';
-import { contentOf, pages } from '../../lib/site.ts';
+import { contentOf, pages, summaryOf } from '../../lib/site.ts';
 
 export function getStaticPaths() {
   return pages
@@ -41,7 +41,7 @@ const toolPages = pages.filter(
           >
             {contentOf(toolPage).h1}
           </a>
-          <p class="mt-2 text-(--color-text-muted)">{contentOf(toolPage).description}</p>
+          <p class="mt-2 text-(--color-text-muted)">{summaryOf(toolPage)}</p>
         </li>
       ))}
     </ul>

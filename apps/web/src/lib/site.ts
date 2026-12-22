@@ -30,6 +30,13 @@ export function contentOf({ id, locale, tool, variant }: Page): PageContent {
   return text[locale];
 }
 
+/** The line on the card of a tool on the home page. */
+export function summaryOf({ id, locale, tool }: Page): string {
+  const summary = toolContent[tool?.id ?? '']?.summary[locale];
+  if (summary === undefined) throw new Error(`No summary for page "${id}"`);
+  return summary;
+}
+
 function toLocale(value: string): Locale {
   if (!isLocale(value)) throw new Error(`Locale "${value}" has no catalogue in packages/i18n`);
   return value;

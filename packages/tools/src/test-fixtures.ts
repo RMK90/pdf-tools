@@ -29,5 +29,6 @@ const labels: ToolLabels = { start: 'S', working: 'W', done: 'D', options: {} };
 export const content = (...variants: string[]): ToolContent => ({
   page: { en: page, ar: page },
   labels: { en: labels, ar: labels },
+  summary: { en: 'Does a thing.', ar: 'يفعل شيئًا.' },
   variants: Object.fromEntries(variants.map((id) => [id, { en: page, ar: page }])),
 });

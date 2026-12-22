@@ -96,6 +96,10 @@ export const merge: ToolContent<Locale> = {
       ],
     },
   },
+  summary: {
+    en: 'Combine several PDF files into one, in the order you choose.',
+    ar: 'اجمع عدة ملفات PDF في ملف واحد بالترتيب الذي تختاره.',
+  },
   labels: {
     en: {
       start: 'Merge files',
