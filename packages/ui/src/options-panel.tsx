@@ -1,6 +1,6 @@
 import type { OptionLabels, ToolLabels } from '@pdf-tools/i18n';
 import type { OptionField } from '@pdf-tools/tools';
-import { useId } from 'preact/hooks';
+import { useId, useState } from 'preact/hooks';
 import type { OptionValues } from './model.ts';
 import { useLanguage } from './text.tsx';
 
@@ -95,10 +95,26 @@ function Field({ field, labels, value, onChange }: FieldProps) {
       </label>
     );
   }
+  return (
+    <NumberField field={field} label={labels?.label} value={Number(value)} onChange={onChange} />
+  );
+}
+
+interface NumberFieldProps {
+  readonly field: Extract<OptionField, { type: 'number' }>;
+  readonly label: string | undefined;
+  readonly value: number;
+  readonly onChange: (value: number) => void;
+}
+
+function NumberField({ field, label, value, onChange }: NumberFieldProps) {
+  const id = useId();
   const { min, max, isInteger } = field;
+  /** What is being typed. Without it, anything drawn meanwhile would put the old value back. */
+  const [draft, setDraft] = useState<string>();
   return (
     <div class="number">
-      <label for={id}>{labels?.label}</label>
+      <label for={id}>{label}</label>
       <input
         id={id}
         class="text-input"
@@ -106,7 +122,10 @@ function Field({ field, labels, value, onChange }: FieldProps) {
         min={min}
         max={max}
         step={isInteger ? 1 : 'any'}
-        value={Number(value)}
+        value={draft ?? value}
+        onInput={({ currentTarget }) => {
+          setDraft(currentTarget.value);
+        }}
         onChange={({ currentTarget }) => {
           // A value outside the limits goes to the nearest one inside.
           const entered = currentTarget.valueAsNumber;
@@ -115,6 +134,7 @@ function Field({ field, labels, value, onChange }: FieldProps) {
             : Math.min(Math.max(entered, min), max);
           const result = isInteger ? Math.round(inside) : inside;
           currentTarget.value = String(result);
+          setDraft(undefined);
           onChange(result);
         }}
       />

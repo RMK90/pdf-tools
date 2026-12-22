@@ -310,3 +310,16 @@ test('two options changed in one go are both kept', async ({ page }) => {
   await expect(ui.unit('kb')).toBeChecked();
   await expect(ui.target).toHaveValue('200');
 });
+
+test('a number being typed survives whatever else is drawn', async ({ page }) => {
+  const { frame, ui } = await open(page, pageOf('compress-to-size'), 'en', 'compress-to-size');
+  await ui.target.fill('200');
+  // A file that is left out is announced, as the picture of a file is drawn: at any moment.
+  await frame.evaluate(() => {
+    const dropped = new DataTransfer();
+    dropped.items.add(new File(['x'], 'notes.txt', { type: 'text/plain' }));
+    document.dispatchEvent(new DragEvent('drop', { dataTransfer: dropped, bubbles: true }));
+  });
+  await expect(frame.getByRole('status')).toContainText(ui.t('files.wrongType', { count: 1 }));
+  await expect(ui.target).toHaveValue('200');
+});
