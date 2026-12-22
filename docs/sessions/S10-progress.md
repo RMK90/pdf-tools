@@ -5,10 +5,10 @@ Read this first after a restart. One branch and one PR per batch, merged when CI
 
 | Batch | Branch | State |
 | --- | --- | --- |
-| A mobile performance | `s10a-mobile-perf` | built, in review |
-| B images | `s10b-images` | built, in review |
-| C protection | `s10c-protection` | built, in review |
-| D signing and forms | `s10d-sign-forms` | |
+| A mobile performance | `s10a-mobile-perf` | merged (#13), on staging, live checks passed |
+| B images | `s10b-images` | built, in review (#14) |
+| C protection | `s10c-protection` | built, in review (#15) |
+| D signing and forms | `s10d-sign-forms` | built, in review |
 | E text stamps | `s10e-stamps` | |
 | F crop and properties | `s10f-crop-metadata` | |
 | G links and leftovers | `s10g-links-perf` | |
@@ -22,6 +22,9 @@ Read this first after a restart. One branch and one PR per batch, merged when CI
 | `resize-image` | itself, `20kb`, `50kb`, `100kb`, `200kb` |
 | `protect` | itself |
 | `unlock` | itself |
+| `sign` | itself |
+| `fill-form` | itself |
+| `flatten` | itself |
 
 ## Tools dropped
 
@@ -41,6 +44,10 @@ None.
 - C: with limits, the owner password is random and thrown away, since the open password would otherwise lift them.
 - C: passwords are prepared as the PDF standard asks (SASLprep), and tried both ways when opening.
 - C: a file without protection comes back from unlock unchanged, with a message.
+- D: text is laid out by MuPDF and written by our own code, with Vazirmatn and Noto Sans. See `docs/spikes/S10-text.md`. So typed signatures and forms take Arabic already.
+- D: a character no font has is refused inside the frame. The page around the tool is not told.
+- D: signatures stay in memory for the next file, and are gone when the page closes.
+- D: filling in a form of both kinds takes the XFA part out, since it would show the old values.
 
 ## Arabic texts to review
 
@@ -49,7 +56,9 @@ None.
 - `packages/i18n/src/messages/ar.ts`: `picture.pixels`, `picture.was`, `picture.is`, `picture.unreached`, `picture.scaled` (new)
 - `packages/i18n/src/content/protect.ts`, `unlock.ts`: all (new)
 - `packages/i18n/src/messages/ar.ts`: `newPassword.*` (7 keys), `unlock.*` (3 keys) (new)
+- `packages/i18n/src/content/sign.ts`, `fill-form.ts`, `flatten.ts`: all (new)
+- `packages/i18n/src/messages/ar.ts`: `stage.*` (7 keys), `sign.*` (28 keys), `colour.*` (3 keys), `form.*` (5 keys), `error.unsupported-text` (new)
 
 ## Next step
 
-Merge C, deploy, start D.
+Merge B, C and D in this order, deploying after each. Then E.

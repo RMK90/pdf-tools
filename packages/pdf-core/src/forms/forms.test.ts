@@ -251,3 +251,25 @@ describe('flattening', () => {
     }
   });
 });
+
+test('flattening does not bring out what the file hides', async () => {
+  const texts = ['Hidden field', 'Hidden comment', 'Seen comment'];
+  const document = new mupdf.PDFDocument();
+  document.insertPage(-1, document.addPage([0, 0, 300, 300], 0, {}, ''));
+  const page = document.loadPage(0);
+  for (const [at, text] of texts.entries()) {
+    const comment = page.createAnnotation('FreeText');
+    comment.setRect([20, 20 + at * 60, 250, 60 + at * 60]);
+    comment.setContents(text);
+    if (text.startsWith('Hidden')) comment.setFlags(2);
+    comment.update();
+  }
+  page.update();
+  const id = engine.open(bytesSource(new Uint8Array(document.saveToBuffer('').asUint8Array())));
+  const { pdf } = await reopen(engine.flatten(id, { forms: true, annotations: true }));
+  const shown = pdf.loadPage(0).toStructuredText('').asText();
+  expect(shown).toContain('Seen comment');
+  expect(shown).not.toContain('Hidden');
+  // Also not left behind in the file.
+  expect(pdf.loadPage(0).getAnnotations()).toEqual([]);
+});
