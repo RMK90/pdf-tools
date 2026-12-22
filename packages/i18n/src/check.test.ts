@@ -75,7 +75,7 @@ describe('checkContent', () => {
 
   test('reports a summary that is missing or blank in a locale', () => {
     const content = {
-      t: { page: both, labels, summary, variants: {}, summary: { en: 'S', ar: ' ' } },
+      t: { page: both, labels, variants: {}, summary: { en: 'S', ar: ' ' } },
     };
     expect(checkContent(content, locales)).toEqual(['t (ar): "summary" is missing or blank']);
   });

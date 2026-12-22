@@ -378,9 +378,7 @@ test('merging can be cancelled and started again while offline', async ({ page }
   expect(openPdf(merged).countPages()).toBe(3000);
 });
 
-test('merging keeps the bookmarks of every file, and asks nothing about them', async ({
-  page,
-}) => {
+test('merging keeps the bookmarks of every file, and asks nothing about them', async ({ page }) => {
   const { frame } = await start(page);
   await chooseFiles(frame, [fixtureFile('structure'), pdfFile('second.pdf', 1)]);
   await expect(frame.locator('fieldset, input[type=radio]')).toHaveCount(0);
