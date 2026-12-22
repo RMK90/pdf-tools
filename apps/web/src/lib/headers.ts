@@ -30,6 +30,10 @@ export function headersFile(
     '  X-Content-Type-Options: nosniff',
     ...(isHiddenFromSearch(config) ? ['  X-Robots-Tag: noindex, nofollow'] : []),
     '',
+    // The names of these files change with their content, so browsers never have to ask again.
+    '/_astro/*',
+    '  Cache-Control: public, max-age=31536000, immutable',
+    '',
   ].join('\n');
 }
 

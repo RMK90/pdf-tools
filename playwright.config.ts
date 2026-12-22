@@ -6,6 +6,11 @@ export const goldenOrigin = 'http://localhost:4398';
 /** A build with ads turned on, for the rules about where they may be. */
 export const adsOrigin = 'http://localhost:4397';
 const adsToolOrigin = 'http://localhost:4396';
+/** A build for production, whose addresses the test itself answers. */
+export const productionOrigins = {
+  shell: 'https://shell.pdf-tools.example',
+  tool: 'https://tool.pdf-tools.example',
+};
 const isCI = Boolean(process.env.CI);
 
 export default defineConfig({
@@ -23,6 +28,7 @@ export default defineConfig({
     buildAndServeGolden(),
     buildAndServeAds('web', 'astro build', adsOrigin),
     buildAndServeAds('tool-frame', 'vite build --logLevel error', adsToolOrigin),
+    buildForProduction(),
   ],
   projects: [
     { name: 'chromium', use: devices['Desktop Chrome'] },
@@ -51,6 +57,26 @@ function buildAndServeAds(app: 'web' | 'tool-frame', build: string, origin: stri
     ...server,
     command: `pnpm --filter @pdf-tools/${app} exec ${build} --outDir dist-ads && ${server.command}`,
     env: { FEATURE_ADS: 'true', SHELL_ORIGIN: adsOrigin, TOOL_ORIGIN: adsToolOrigin },
+  };
+}
+
+/** Both sites. One is served, only so that Playwright waits for the builds. */
+function buildForProduction() {
+  const build = (app: string, command: string) =>
+    `pnpm --filter @pdf-tools/${app} exec ${command} --outDir dist-production`;
+  const server = serve('apps/tool-frame/dist-production', 'http://localhost:4395');
+  return {
+    ...server,
+    command: [
+      build('web', 'astro build'),
+      build('tool-frame', 'vite build --logLevel error'),
+      server.command,
+    ].join(' && '),
+    env: {
+      SITE_ENV: 'production',
+      SHELL_ORIGIN: productionOrigins.shell,
+      TOOL_ORIGIN: productionOrigins.tool,
+    },
   };
 }
 

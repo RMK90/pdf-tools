@@ -295,3 +295,31 @@ test('the height of the tool says nothing about whether a target was reached', a
   };
   expect(await heightFor('12')).toBe(await heightFor('300'));
 });
+
+test('two options changed in one go are both kept', async ({ page }) => {
+  const { frame, ui } = await open(page, pageOf('compress-to-size'), 'en', 'compress-to-size');
+  // Leaving the field and choosing a unit is one tap, and nothing is drawn in between.
+  await frame.evaluate(() => {
+    const field = document.querySelector<HTMLInputElement>('.options input[type=number]');
+    const unit = document.querySelector<HTMLInputElement>('.options input[type=radio]');
+    if (field === null || unit === null) throw new Error('No options');
+    field.value = '200';
+    field.dispatchEvent(new Event('change', { bubbles: true }));
+    unit.click();
+  });
+  await expect(ui.unit('kb')).toBeChecked();
+  await expect(ui.target).toHaveValue('200');
+});
+
+test('a number being typed survives whatever else is drawn', async ({ page }) => {
+  const { frame, ui } = await open(page, pageOf('compress-to-size'), 'en', 'compress-to-size');
+  await ui.target.fill('200');
+  // A file that is left out is announced, as the picture of a file is drawn: at any moment.
+  await frame.evaluate(() => {
+    const dropped = new DataTransfer();
+    dropped.items.add(new File(['x'], 'notes.txt', { type: 'text/plain' }));
+    document.dispatchEvent(new DragEvent('drop', { dataTransfer: dropped, bubbles: true }));
+  });
+  await expect(frame.getByRole('status')).toContainText(ui.t('files.wrongType', { count: 1 }));
+  await expect(ui.target).toHaveValue('200');
+});

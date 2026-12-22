@@ -4,6 +4,9 @@ import { headersFile, redirectsFile, shellPolicy } from './headers.ts';
 
 const config = loadSiteConfig({ TOOL_ORIGIN: 'https://tool.example' });
 
+/** The names of these files change with their content, so a browser never has to ask again. */
+const ASSETS = '\n/_astro/*\n  Cache-Control: public, max-age=31536000, immutable\n';
+
 test('allows scripts of this site, frames of the tool, and saving its results', () => {
   expect(shellPolicy(config)).toBe(
     "script-src 'self'; frame-src https://tool.example blob:; object-src 'none'; base-uri 'self'",
@@ -26,13 +29,13 @@ test('tells search engines to stay away from staging, on every response', () => 
     TOOL_ORIGIN: 'https://tool.example',
   });
   expect(headersFile(staging)).toBe(
-    `/*\n  Content-Security-Policy: ${shellPolicy(staging)}\n  X-Content-Type-Options: nosniff\n  X-Robots-Tag: noindex, nofollow\n`,
+    `/*\n  Content-Security-Policy: ${shellPolicy(staging)}\n  X-Content-Type-Options: nosniff\n  X-Robots-Tag: noindex, nofollow\n${ASSETS}`,
   );
 });
 
 test('writes them for every page, for static hosting', () => {
   expect(headersFile(config)).toBe(
-    `/*\n  Content-Security-Policy: ${shellPolicy(config)}\n  X-Content-Type-Options: nosniff\n`,
+    `/*\n  Content-Security-Policy: ${shellPolicy(config)}\n  X-Content-Type-Options: nosniff\n${ASSETS}`,
   );
 });
 

@@ -97,6 +97,7 @@ export default defineConfig(({ mode }) => {
     define: {
       __SHELL_ORIGIN__: JSON.stringify(origins.shell),
       __TOOLS__: JSON.stringify(shownTools),
+      __DIAGNOSTICS__: JSON.stringify(config.siteEnv !== 'production'),
       __LIMITS__: JSON.stringify(limits),
     },
     server: {

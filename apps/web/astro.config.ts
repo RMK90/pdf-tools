@@ -11,7 +11,11 @@ export default defineConfig({
   trailingSlash: 'always',
   // The policy of the pages allows script files only, so none may be written into the page.
   build: { inlineStylesheets: 'never' },
-  vite: { plugins: [tailwindcss()], build: { assetsInlineLimit: 0 } },
+  vite: {
+    plugins: [tailwindcss()],
+    build: { assetsInlineLimit: 0 },
+    define: { __DIAGNOSTICS__: JSON.stringify(config.siteEnv !== 'production') },
+  },
   integrations: [
     {
       name: 'hosting-files',

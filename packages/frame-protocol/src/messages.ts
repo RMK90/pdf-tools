@@ -11,6 +11,8 @@ export interface ShellMessage {
   readonly locale: string;
   readonly tool: string;
   readonly variant?: string;
+  /** Show measurements inside the frame. Builds for production ignore it. */
+  readonly perf?: true;
 }
 
 /** The fixed list of SPECS.md 5.2. The last two are for tools that run on a server. */
@@ -44,14 +46,22 @@ export function stepHeight(pixels: number): number {
 export function parseShellMessage(data: unknown): ShellMessage | undefined {
   const message = fieldsOf(data);
   if (message?.type !== 'init') return undefined;
-  const { locale, tool, variant } = message;
+  const { locale, tool, variant, perf } = message;
   if (!isIdentifier(locale) || !isIdentifier(tool)) return undefined;
-
-  if (hasExactly(message, ['type', 'locale', 'tool'])) return { type: 'init', locale, tool };
-  if (hasExactly(message, ['type', 'locale', 'tool', 'variant']) && isIdentifier(variant)) {
-    return { type: 'init', locale, tool, variant };
-  }
-  return undefined;
+  const hasVariant = 'variant' in message;
+  const hasPerf = 'perf' in message;
+  const keys = ['type', 'locale', 'tool'];
+  if (hasVariant) keys.push('variant');
+  if (hasPerf) keys.push('perf');
+  if (!hasExactly(message, keys) || (hasPerf && perf !== true)) return undefined;
+  if (hasVariant && !isIdentifier(variant)) return undefined;
+  return {
+    type: 'init',
+    locale,
+    tool,
+    ...(isIdentifier(variant) ? { variant } : {}),
+    ...(hasPerf ? { perf: true } : {}),
+  };
 }
 
 export function parseFrameMessage(data: unknown): FrameMessage | undefined {

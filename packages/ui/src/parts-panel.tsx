@@ -2,6 +2,7 @@ import { isolate } from '@pdf-tools/i18n';
 import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Icon } from './icon.tsx';
 import { HistoryTools, PART_COLOURS } from './history-tools.tsx';
+import { NumberInput } from './number-input.tsx';
 import type { PageEdit, PagesState } from './pages.ts';
 import { formatRanges, pagesIn, parseRanges, type RangeError } from './ranges.ts';
 import { outputParts, unassigned, type PartEdit } from './split-parts.ts';
@@ -21,7 +22,6 @@ const SPARE_ROWS = 3;
 /** Above the pages of a split: quick starts, and undo, redo and clearing. */
 export function PartsTools({ pages, onEdit }: PanelProps) {
   const { t } = useLanguage();
-  const everyId = useId();
   const [every, setEvery] = useState(2);
   const [hasNoBookmarks, setHasNoBookmarks] = useState(false);
   const edit = (change: PartEdit) => {
@@ -31,24 +31,15 @@ export function PartsTools({ pages, onEdit }: PanelProps) {
   return (
     <>
       <div role="group" aria-label={t('parts.quick')} class="page-tools">
-        <div class="number">
-          <label for={everyId}>{t('parts.everyCount')}</label>
-          <input
-            id={everyId}
-            class="text-input"
-            type="number"
-            min={1}
-            max={Math.max(count, 1)}
-            step={1}
-            value={every}
-            onChange={({ currentTarget }) => {
-              const entered = Math.round(currentTarget.valueAsNumber);
-              const inside = Number.isNaN(entered) ? 1 : Math.min(Math.max(entered, 1), count);
-              currentTarget.value = String(inside);
-              setEvery(inside);
-            }}
-          />
-        </div>
+        <NumberInput
+          label={t('parts.everyCount')}
+          value={every}
+          min={1}
+          max={Math.max(count, 1)}
+          isInteger
+          whenEmpty={1}
+          onChange={setEvery}
+        />
         <button
           type="button"
           class="button"

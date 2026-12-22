@@ -114,7 +114,9 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
             fields={tool.fields}
             labels={labels.options}
             values={options}
-            onChange={setOptions}
+            onChange={(name, value) => {
+              setOptions((current) => ({ ...current, [name]: value }));
+            }}
           />
           <Start
             state={state}

@@ -2,6 +2,7 @@ import type { OptionLabels, ToolLabels } from '@pdf-tools/i18n';
 import type { OptionField } from '@pdf-tools/tools';
 import { useId } from 'preact/hooks';
 import type { OptionValues } from './model.ts';
+import { NumberInput } from './number-input.tsx';
 import { useLanguage } from './text.tsx';
 
 interface Props {
@@ -9,7 +10,8 @@ interface Props {
   readonly fields: readonly OptionField[];
   readonly labels: ToolLabels['options'];
   readonly values: OptionValues;
-  readonly onChange: (values: OptionValues) => void;
+  /** One option at a time: two can change before the panel is drawn again. */
+  readonly onChange: (name: string, value: OptionValues[string]) => void;
 }
 
 export const defaultsOf = (fields: readonly OptionField[]): OptionValues =>
@@ -31,7 +33,7 @@ export function OptionsPanel({ fields, labels, values, onChange }: Props) {
             labels={labels[field.name]}
             value={values[field.name] ?? field.default}
             onChange={(value) => {
-              onChange({ ...values, [field.name]: value });
+              onChange(field.name, value);
             }}
           />
         ))}
@@ -96,27 +98,14 @@ function Field({ field, labels, value, onChange }: FieldProps) {
   }
   const { min, max, isInteger } = field;
   return (
-    <div class="number">
-      <label for={id}>{labels?.label}</label>
-      <input
-        id={id}
-        class="text-input"
-        type="number"
-        min={min}
-        max={max}
-        step={isInteger ? 1 : 'any'}
-        value={Number(value)}
-        onChange={({ currentTarget }) => {
-          // A value outside the limits goes to the nearest one inside.
-          const entered = currentTarget.valueAsNumber;
-          const inside = Number.isNaN(entered)
-            ? field.default
-            : Math.min(Math.max(entered, min), max);
-          const result = isInteger ? Math.round(inside) : inside;
-          currentTarget.value = String(result);
-          onChange(result);
-        }}
-      />
-    </div>
+    <NumberInput
+      label={labels?.label}
+      value={Number(value)}
+      min={min}
+      max={max}
+      isInteger={isInteger}
+      whenEmpty={field.default}
+      onChange={onChange}
+    />
   );
 }

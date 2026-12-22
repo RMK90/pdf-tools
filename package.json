@@ -34,6 +34,7 @@
     "bench:ui": "node scripts/bench/ui.ts",
     "bench:pages": "node scripts/bench/pages.ts",
     "bench:compress": "node scripts/bench/compress.ts",
+    "bench:mobile": "node scripts/bench/mobile.ts",
     "bench:live": "node scripts/bench/live.ts",
     "build:staging": "node scripts/deploy/build-staging.ts",
     "deploy:staging": "node scripts/deploy/staging.ts",

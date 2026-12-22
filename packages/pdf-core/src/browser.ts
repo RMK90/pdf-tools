@@ -6,7 +6,7 @@ import wasmUrl from 'mupdf/wasm?url';
 import type { EngineSession } from './index.ts';
 import { connectEngine } from './remote.ts';
 import { connectThumbnails } from './thumbnail-service.ts';
-import type { WorkerCompiled, WorkerStart } from './worker-messages.ts';
+import type { EngineLoad, WorkerCompiled, WorkerStart } from './worker-messages.ts';
 
 /**
  * What every worker needs, kept once it has been fetched. A worker stopped by a cancel is replaced
@@ -15,6 +15,10 @@ import type { WorkerCompiled, WorkerStart } from './worker-messages.ts';
 let script: Promise<string> | undefined;
 /** Compiled by the first worker, off the page, and given to every worker after it. */
 let wasm: WebAssembly.Module | undefined;
+let load: EngineLoad | undefined;
+
+/** How long the first worker took to load the engine. Undefined until it has. */
+export const engineLoad = (): EngineLoad | undefined => load;
 
 function keepScript(): Promise<string> {
   // While developing, the worker is many small files that load one another from the server.
@@ -48,8 +52,10 @@ export function startEngine(): EngineSession {
       worker = new Worker(url, { type: 'module' });
       worker.addEventListener('error', relay);
       worker.addEventListener('message', (event: MessageEvent<Partial<WorkerCompiled>>) => {
-        if (event.data.wasm instanceof WebAssembly.Module) wasm ??= event.data.wasm;
-        else relay(event);
+        if (event.data.wasm instanceof WebAssembly.Module) {
+          wasm ??= event.data.wasm;
+          load ??= event.data.load;
+        } else relay(event);
       });
       const start: WorkerStart = { wasm: wasm ?? new URL(wasmUrl, location.href).href };
       worker.postMessage(start);

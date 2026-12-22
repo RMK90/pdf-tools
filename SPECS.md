@@ -81,7 +81,7 @@ The tool runs in a frame inside a shell page (architecture A, D-026). The tool o
 ### 4.3 Budgets and accessibility
 
 - Tool page JavaScript before engine load: 150 KB gzipped or less.
-- Engines (WASM) load lazily on first interaction and are cached by a service worker.
+- Engines (WASM) never delay the page: they load once the tool is in view and the page is idle, or at the first interaction if that comes sooner. With Save-Data or a 2G connection they wait for the interaction. Browsers keep them for good, as their names change with their content; a service worker follows later.
 - Largest Contentful Paint under 2.5 s on a mid-range phone on 4G.
 - WCAG 2.2 AA: full keyboard operation, visible focus, screen-reader labels, colour contrast, reduced-motion support.
 - The site must work fully with ads blocked.
@@ -125,7 +125,12 @@ Drop or pick files, set options, process, preview, download. The same components
   - Longest stall of the main thread: 100 ms.
   - First screen of thumbnails: 1 s for 2,000 pages.
   - Frames over 50 ms while scrolling the pages: at most 5%.
-  - Mobile budgets stay open until the owner's test on real phones.
+- Budgets on phones, enforced by `pnpm bench:mobile` under its 4x profile: slow 4G (1.6 Mbit/s, 150 ms), page and engine 4 times slower. **Provisional** until the owner's numbers from real phones (`docs/PHONE_TEST.md`):
+  - Tool frame ready to take a file, nothing cached: 2.8 s.
+  - File open after choosing it at once, nothing cached: 35 s, nearly all of it the download of the engine.
+  - The same with the engine in the browser's cache: 330 ms.
+  - First screen of thumbnails: 820 ms for 200 pages.
+  - Longest stall of the main thread: 115 ms.
 - Large files use streams and the Origin Private File System where available.
 - **No dependency on `SharedArrayBuffer` or cross-origin isolation.** WASM builds must run single-threaded per worker. Parallelism comes from multiple workers.
 
