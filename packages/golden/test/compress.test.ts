@@ -1,10 +1,13 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { fixture } from '../../../fixtures/index.ts';
 import type { CompressPreset } from '@pdf-tools/pdf-core';
 import { nodeEngine } from '../src/node.ts';
 import { renderPdf } from '../src/raster.ts';
 import { snapshotPdf } from '../src/snapshot.ts';
 import { similarity } from '../src/ssim.ts';
+
+// Files of photographs of several MB take seconds to make and compress on a slow CI runner.
+vi.setConfig({ testTimeout: 30_000 });
 
 /**
  * The quality guard of compression: pages look nearly the same, and text and structure are

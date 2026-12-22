@@ -1,9 +1,12 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { fixtures } from '../../../fixtures/index.ts';
 import { goldenCases } from '../src/cases.ts';
 import { nodeEngine } from '../src/node.ts';
 import { differingShare, renderPdf } from '../src/raster.ts';
 import { goldenText, runOperation, snapshotPdf } from '../src/index.ts';
+
+// Files of photographs of several MB take seconds to make and compress on a slow CI runner.
+vi.setConfig({ testTimeout: 30_000 });
 
 /** The same engine as in the browser, called directly instead of through a worker. */
 /**

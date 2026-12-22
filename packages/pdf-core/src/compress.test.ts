@@ -1,9 +1,12 @@
 import * as mupdf from 'mupdf';
-import { beforeEach, describe, expect, test } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { fixture } from '../../../fixtures/index.ts';
 import { compressPdf, PRESETS, type CompressPreset } from './compress/index.ts';
 import { bytesSource, type Engine } from './engine.ts';
 import { createMupdfEngine } from './mupdf-engine.ts';
+
+// Files of photographs of several MB take seconds to make and compress on a slow CI runner.
+vi.setConfig({ testTimeout: 30_000 });
 
 let engine: Engine;
 beforeEach(() => {
@@ -187,7 +190,7 @@ describe('compressToSize', () => {
     expect(result.rasterised).toBe(false);
   });
 
-  test('gives the same file for the same input and target', { timeout: 30_000 }, async () => {
+  test('gives the same file for the same input and target', async () => {
     const first = await toSize('photos', 400_000);
     const second = await toSize('photos', 400_000);
     expect(second.output).toEqual(first.output);

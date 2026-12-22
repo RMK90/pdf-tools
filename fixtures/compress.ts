@@ -41,22 +41,32 @@ function photo(space: mupdf.ColorSpace, width: number, height: number, seed: num
     colour: Array.from({ length: n }, () => next() * 255),
   }));
   const count = blobs.length;
-  const [bx, by, br] = [
-    blobs.map((blob) => blob.x),
-    blobs.map((blob) => blob.y),
-    blobs.map((blob) => blob.radius),
-  ];
-  const colours = blobs.flatMap((blob) => blob.colour);
+  // Each weight exp(-2 (dx² + dy²)) is a part for the column times a part for the row, and the
+  // light sin(a + b) is sin a cos b + cos a sin b, so both are worked out once per column and row.
+  // By column, then by blob, so that a pixel reads its parts side by side.
+  const columns = new Float64Array(width * count);
+  for (let x = 0; x < width; x++) {
+    for (const [index, blob] of blobs.entries()) {
+      columns[x * count + index] = Math.exp(-2 * ((x - blob.x) / blob.radius) ** 2);
+    }
+  }
+  const rowParts = new Float64Array(count);
+  const across = Float64Array.from({ length: width }, (_, column) => (column / width) * 3);
+  const [sinX, cosX] = [across.map(Math.sin), across.map(Math.cos)];
+  const colours = Float64Array.from(blobs.flatMap((blob) => blob.colour));
   const weights = new Float64Array(count);
   const row = new Uint8ClampedArray(width * n);
   for (let y = 0; y < height; y++) {
+    const down = (y / height) * 2;
+    const [sinY, cosY] = [Math.sin(down), Math.cos(down)];
+    for (const [index, blob] of blobs.entries()) {
+      rowParts[index] = Math.exp(-2 * ((y - blob.y) / blob.radius) ** 2);
+    }
     for (let x = 0; x < width; x++) {
-      const light = 0.75 + 0.25 * Math.sin((x / width) * 3 + (y / height) * 2);
+      const light = 0.75 + 0.25 * ((sinX[x] ?? 0) * cosY + (cosX[x] ?? 0) * sinY);
       let total = 0;
       for (let index = 0; index < count; index++) {
-        const dx = (x - (bx[index] ?? 0)) / (br[index] ?? 1);
-        const dy = (y - (by[index] ?? 0)) / (br[index] ?? 1);
-        const weight = Math.exp(-(dx * dx + dy * dy) * 2);
+        const weight = (columns[x * count + index] ?? 0) * (rowParts[index] ?? 0);
         weights[index] = weight;
         total += weight;
       }
