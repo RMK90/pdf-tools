@@ -27,6 +27,8 @@ export function createMupdfEngine(): Engine {
   const documents = new Map<DocumentId, mupdf.PDFDocument>();
   /** Where an opened file came from, so that compression can open it again for each pass. */
   const sources = new Map<DocumentId, { source: ByteSource; password: string | undefined }>();
+  /** Copies that had something taken out. It must not stay in the saved file, unseen. */
+  const changedCopies = new Set<DocumentId>();
   let lastId = 0;
   let fonts: TextFonts | undefined;
   const textFonts = (): TextFonts => {
@@ -47,6 +49,7 @@ export function createMupdfEngine(): Engine {
     documents.get(id)?.destroy();
     documents.delete(id);
     sources.delete(id);
+    changedCopies.delete(id);
   };
   const inputOf = (id: DocumentId): Input => {
     const known = sources.get(id);
@@ -65,7 +68,9 @@ export function createMupdfEngine(): Engine {
       const copy = inputOf(id).open();
       try {
         change(copy);
-        return add(copy);
+        const copyId = add(copy);
+        changedCopies.add(copyId);
+        return copyId;
       } catch (error) {
         copy.destroy();
         throw error;
@@ -102,7 +107,8 @@ export function createMupdfEngine(): Engine {
         const { protectLike, pack = false } = options;
         const protection =
           protectLike === undefined ? '' : protectionOptions(sources.get(protectLike)?.password);
-        return save(get(id), [protection, pack ? 'compress' : ''].filter(Boolean).join());
+        const tidy = changedCopies.has(id) ? 'garbage' : '';
+        return save(get(id), [protection, tidy, pack ? 'compress' : ''].filter(Boolean).join());
       }),
     compress: (id, settings, onProgress) =>
       guard(() => {
