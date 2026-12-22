@@ -3,13 +3,18 @@ import type { ThumbnailClient } from './thumbnail-service.ts';
 
 export {
   EngineError,
+  type CompressPreset,
+  type CompressSettings,
   type DocumentId,
   type MergeOptions,
   type OnProgress,
   type PagePick,
   type PageSize,
   type RenderedPage,
+  type SizedFile,
+  type SizeSettings,
 } from './engine.ts';
+export { LADDER, PRESETS, RASTER_LADDER } from './compress/presets.ts';
 export type { RemoteEngine } from './remote.ts';
 export type { ThumbnailClient } from './thumbnail-service.ts';
 export type { WantedPage } from './thumbnails.ts';

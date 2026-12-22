@@ -1,10 +1,22 @@
 import type { ErrorCode } from '@pdf-tools/frame-protocol';
+import type { CompressSettings, SizeSettings } from './compress/presets.ts';
+
+export type { CompressPreset, CompressSettings, SizeSettings } from './compress/presets.ts';
 
 /** Random access to the bytes of a file, so that large files need not be held in memory. */
 export interface ByteSource {
   readonly size: number;
   /** May return fewer bytes than asked for. Returns none only at the end of the file. */
   read(position: number, length: number): Uint8Array;
+}
+
+/** A file made to fit a size, or the smallest the engine could make. */
+export interface SizedFile {
+  readonly file: Blob;
+  readonly unchanged: boolean;
+  readonly reached: boolean;
+  readonly rasterised: boolean;
+  readonly passes: number;
 }
 
 /** Refers to a document held by the engine. */
@@ -76,6 +88,18 @@ export interface Engine {
     onProgress?: OnProgress,
   ) => DocumentId;
   readonly save: (id: DocumentId) => Blob;
+  /** A smaller copy of an opened file (docs/tools/compress.md). Never larger than the file. */
+  readonly compress: (
+    id: DocumentId,
+    settings: CompressSettings,
+    onProgress?: OnProgress,
+  ) => { readonly file: Blob; readonly unchanged: boolean };
+  /** A copy of an opened file at or below a size, if the ladder of compression reaches it. */
+  readonly compressToSize: (
+    id: DocumentId,
+    settings: SizeSettings,
+    onProgress?: OnProgress,
+  ) => SizedFile;
   /** A ZIP of the files, each under the name given, in order. */
   readonly archive: (files: readonly { name: string; source: ByteSource }[]) => Blob;
   readonly close: (id: DocumentId) => void;

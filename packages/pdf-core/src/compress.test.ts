@@ -1,0 +1,207 @@
+import * as mupdf from 'mupdf';
+import { beforeEach, describe, expect, test } from 'vitest';
+import { fixture } from '../../../fixtures/index.ts';
+import { compressPdf, PRESETS, type CompressPreset } from './compress/index.ts';
+import { bytesSource, type Engine } from './engine.ts';
+import { createMupdfEngine } from './mupdf-engine.ts';
+
+let engine: Engine;
+beforeEach(() => {
+  engine = createMupdfEngine();
+});
+
+const open = (bytes: Uint8Array) => {
+  const pdf = mupdf.Document.openDocument(bytes, 'application/pdf').asPDF();
+  if (pdf === null) throw new Error('Not a PDF');
+  return pdf;
+};
+
+interface ImageInfo {
+  readonly width: number;
+  readonly height: number;
+  readonly filter: string;
+  readonly space: string;
+  readonly bits: number;
+  readonly hasSoftMask: boolean;
+  readonly raw: Uint8Array;
+}
+
+/** The images that the pages show, in the order the pages show them. */
+function imagesOf(pdf: mupdf.PDFDocument): ImageInfo[] {
+  const found: ImageInfo[] = [];
+  for (let index = 0; index < pdf.countPages(); index++) {
+    const xobjects = pdf.findPage(index).get('Resources').get('XObject');
+    xobjects.forEach((value) => {
+      const image = value.resolve();
+      if (image.get('Subtype').asName() !== 'Image') return;
+      const space = image.get('ColorSpace');
+      found.push({
+        width: image.get('Width').asNumber(),
+        height: image.get('Height').asNumber(),
+        filter: image.get('Filter').isName() ? image.get('Filter').asName() : '',
+        space: space.isName() ? space.asName() : space.isArray() ? space.get(0).asName() : '',
+        bits: image.get('BitsPerComponent').asNumber(),
+        hasSoftMask: !image.get('SMask').isNull(),
+        raw: new Uint8Array(value.readRawStream().asUint8Array()),
+      });
+    });
+  }
+  return found;
+}
+
+const pageText = (pdf: mupdf.PDFDocument) =>
+  Array.from({ length: pdf.countPages() }, (_, index) =>
+    pdf.loadPage(index).toStructuredText('').asText(),
+  );
+
+/** How many shapes and text runs the pages draw: these must not turn into pictures. */
+function drawn(pdf: mupdf.PDFDocument) {
+  const counts = { paths: 0, texts: 0, images: 0 };
+  for (let index = 0; index < pdf.countPages(); index++) {
+    const device = new mupdf.Device({
+      fillPath: () => {
+        counts.paths += 1;
+      },
+      fillText: () => {
+        counts.texts += 1;
+      },
+      fillImage: () => {
+        counts.images += 1;
+      },
+    });
+    pdf.loadPage(index).run(device, mupdf.Matrix.identity);
+    device.close();
+  }
+  return counts;
+}
+
+async function compress(
+  name: string,
+  preset: CompressPreset,
+  more: { grayscale?: boolean; stripMetadata?: boolean } = {},
+) {
+  const input = fixture(name).make();
+  const id = engine.open(bytesSource(input));
+  const result = engine.compress(id, { preset, ...more });
+  const output = new Uint8Array(await result.file.arrayBuffer());
+  return { input, output, unchanged: result.unchanged, before: open(input), after: open(output) };
+}
+
+describe('compress', () => {
+  test('defines each preset by resolution and quality, from light to strong', () => {
+    expect(PRESETS.light.dpi).toBeGreaterThan(PRESETS.balanced.dpi);
+    expect(PRESETS.balanced.dpi).toBeGreaterThan(PRESETS.strong.dpi);
+    expect(PRESETS.light.quality).toBeGreaterThan(PRESETS.strong.quality);
+  });
+
+  test.each(['light', 'balanced', 'strong'] as const)(
+    'brings photographs down to the resolution of %s, never above it',
+    async (preset) => {
+      const { input, output, after } = await compress('photos', preset);
+      expect(output.length).toBeLessThan(input.length);
+      for (const image of imagesOf(after)) {
+        // Shown 6 inches wide.
+        expect(image.width).toBe(Math.round(6 * PRESETS[preset].dpi));
+        expect(image.filter).toBe('DCTDecode');
+      }
+    },
+  );
+
+  test('keeps text as text and shapes as shapes', async () => {
+    const { before, after } = await compress('mixed', 'strong');
+    expect(pageText(after)).toEqual(pageText(before));
+    expect(drawn(after)).toEqual(drawn(before));
+  });
+
+  test('never makes a picture larger, and keeps one that would not get smaller', async () => {
+    const { input, output, before, after } = await compress('optimised', 'light');
+    expect(output.length).toBeLessThanOrEqual(input.length);
+    expect(imagesOf(after)).toEqual(imagesOf(before));
+  });
+
+  test('returns the input as it was when the result would not be smaller', () => {
+    const bytes = fixture('photos').make();
+    const pdf = () => open(bytes);
+    // The input claims to be smaller than any result can be.
+    const input = { open: pdf, bytes: () => bytes, size: 10 };
+    const result = compressPdf(input, { preset: 'strong' });
+    expect(result.unchanged).toBe(true);
+    expect(result.bytes).toBe(bytes);
+  });
+
+  test('keeps soft masks, CMYK and 1-bit pictures with their own compression', async () => {
+    const { before, after } = await compress('masks', 'balanced');
+    const [cmyk, faded, bits] = imagesOf(after);
+    const [, , bitsBefore] = imagesOf(before);
+    expect(cmyk).toMatchObject({ space: 'DeviceCMYK', width: 450 });
+    expect(faded).toMatchObject({ space: 'DeviceRGB', hasSoftMask: true, width: 450 });
+    expect(bits).toEqual(bitsBefore);
+  });
+
+  test('turns pictures grey only when asked', async () => {
+    const colour = await compress('mixed', 'balanced');
+    expect(imagesOf(colour.after).map(({ space }) => space)).toEqual(['DeviceRGB']);
+    const grey = await compress('mixed', 'balanced', { grayscale: true });
+    expect(imagesOf(grey.after).map(({ space }) => space)).toEqual(['DeviceGray']);
+  });
+
+  test('keeps the document properties unless asked to remove them', async () => {
+    const kept = await compress('structure', 'balanced');
+    const title = kept.before.getMetaData('info:Title');
+    expect(title).toBeTruthy();
+    expect(kept.after.getMetaData('info:Title')).toBe(title);
+    const stripped = await compress('structure', 'balanced', { stripMetadata: true });
+    expect(stripped.after.getMetaData('info:Title')).toBeFalsy();
+    expect(stripped.after.getTrailer().get('Root', 'Metadata').isNull()).toBe(true);
+  });
+
+  test('a file of text only is never larger than it was', async () => {
+    const { input, output } = await compress('plain', 'strong');
+    expect(output.length).toBeLessThanOrEqual(input.length);
+  });
+});
+
+describe('compressToSize', () => {
+  const toSize = async (name: string, target: number, rasterise = false) => {
+    const input = fixture(name).make();
+    const id = engine.open(bytesSource(input));
+    const result = engine.compressToSize(id, { target, rasterise });
+    return { input, result, output: new Uint8Array(await result.file.arrayBuffer()) };
+  };
+
+  test('reaches a target within the ladder, as close below it as the ladder allows', async () => {
+    const { input, result, output } = await toSize('photos', 400_000);
+    expect(result.reached).toBe(true);
+    expect(output.length).toBeLessThanOrEqual(400_000);
+    expect(output.length).toBeLessThan(input.length);
+    expect(result.passes).toBeLessThanOrEqual(6);
+    // A lighter step would have been over the target.
+    expect(result.rasterised).toBe(false);
+  });
+
+  test('gives the same file for the same input and target', { timeout: 30_000 }, async () => {
+    const first = await toSize('photos', 400_000);
+    const second = await toSize('photos', 400_000);
+    expect(second.output).toEqual(first.output);
+  });
+
+  test('reports the smallest size when the target is out of reach, without turning pages into pictures', async () => {
+    const { result, output, input } = await toSize('mixed', 1_000);
+    expect(result.reached).toBe(false);
+    expect(result.rasterised).toBe(false);
+    expect(output.length).toBeLessThan(input.length);
+    expect(pageText(open(output))).toEqual(pageText(open(input)));
+  });
+
+  test('turns pages into pictures only when asked, to reach a target', async () => {
+    // A colour scan: its floor is about 16 KB, and as pictures its pages make about 11 KB.
+    const without = await toSize('scan-colour', 12_000);
+    expect(without.result).toMatchObject({ reached: false, rasterised: false });
+    const { result, output } = await toSize('scan-colour', 12_000, true);
+    expect(result).toMatchObject({ reached: true, rasterised: true });
+    expect(output.length).toBeLessThanOrEqual(12_000);
+    const pdf = open(output);
+    expect(pdf.countPages()).toBe(2);
+    expect(drawn(pdf)).toEqual({ paths: 0, texts: 0, images: 2 });
+  });
+});

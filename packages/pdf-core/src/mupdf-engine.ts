@@ -2,6 +2,7 @@ import type { ErrorCode } from '@pdf-tools/frame-protocol';
 import { zipFiles } from './archive.ts';
 import * as mupdf from 'mupdf';
 import {
+  bytesSource,
   cachedSource,
   EngineError,
   type ByteSource,
@@ -11,10 +12,13 @@ import {
   type PageSize,
   type RenderedPage,
 } from './engine.ts';
+import { compressPdf, compressToSize, type Input } from './compress/index.ts';
 import { assemblePdf, mergePdfs } from './merge/index.ts';
 
 export function createMupdfEngine(): Engine {
   const documents = new Map<DocumentId, mupdf.PDFDocument>();
+  /** Where an opened file came from, so that compression can open it again for each pass. */
+  const sources = new Map<DocumentId, { source: ByteSource; password: string | undefined }>();
   let lastId = 0;
 
   const add = (document: mupdf.PDFDocument): DocumentId => {
@@ -29,10 +33,24 @@ export function createMupdfEngine(): Engine {
   const close = (id: DocumentId): void => {
     documents.get(id)?.destroy();
     documents.delete(id);
+    sources.delete(id);
+  };
+  const inputOf = (id: DocumentId): Input => {
+    const known = sources.get(id);
+    const source = known?.source ?? bytesSource(get(id).saveToBuffer('').asUint8Array().slice());
+    return {
+      open: () => openPdf(source, known?.password),
+      bytes: () => source.read(0, source.size),
+      size: source.size,
+    };
   };
 
   return {
-    open: (source, password) => add(openPdf(source, password)),
+    open: (source, password) => {
+      const id = add(openPdf(source, password));
+      sources.set(id, { source, password });
+      return id;
+    },
     pageCount: (id) => guard(() => get(id).countPages()),
     pageSizes: (id) => guard(() => pageSizes(get(id))),
     outlinePages: (id) => guard(() => outlinePages(get(id))),
@@ -44,6 +62,16 @@ export function createMupdfEngine(): Engine {
     merge: (ids, options = { outline: 'keep' }, onProgress) =>
       guard(() => add(mergePdfs(ids.map(get), options, onProgress))),
     save: (id) => guard(() => save(get(id))),
+    compress: (id, settings, onProgress) =>
+      guard(() => {
+        const { bytes, unchanged } = compressPdf(inputOf(id), settings, onProgress);
+        return { file: blobOf(bytes), unchanged };
+      }),
+    compressToSize: (id, settings, onProgress) =>
+      guard(() => {
+        const { bytes, ...result } = compressToSize(inputOf(id), settings, onProgress);
+        return { file: blobOf(bytes), ...result };
+      }),
     archive: (files) =>
       guard(() =>
         zipFiles(files.map(({ name, source }) => ({ name, bytes: source.read(0, source.size) }))),
@@ -211,6 +239,10 @@ function extractText(document: mupdf.PDFDocument, index: number): string {
     text.destroy();
     page.destroy();
   }
+}
+
+function blobOf(bytes: Uint8Array): Blob {
+  return new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'application/pdf' });
 }
 
 function save(document: mupdf.PDFDocument): Blob {

@@ -118,6 +118,8 @@ export function connectEngine(port: Port): RemoteEngine {
     extractText: call('extractText'),
     merge: call('merge'),
     save: call('save'),
+    compress: call('compress'),
+    compressToSize: call('compressToSize'),
     close: call('close'),
     closeAll: call('closeAll'),
     memoryBytes: call('memoryBytes'),

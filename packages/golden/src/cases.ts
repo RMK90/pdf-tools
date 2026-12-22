@@ -1,4 +1,4 @@
-import type { MergeOptions } from '@pdf-tools/pdf-core';
+import type { CompressSettings, MergeOptions, SizeSettings } from '@pdf-tools/pdf-core';
 import { fixture, fixtures } from '../../../fixtures/index.ts';
 import type { Operation, PlannedPage, SuiteInput } from './suite.ts';
 
@@ -55,7 +55,36 @@ export const goldenCases: readonly GoldenCase[] = [
   ),
   pages('from-two-files', ['structure', 'form-pages'], [[0, 3], { input: 1, page: 1 }, [0, 0]]),
   pages('encrypted', ['encrypted-aes-256'], [[0, 90]]),
+  // Compression: structure and text stay, pictures shrink (docs/tools/compress.md).
+  compress('structure', { preset: 'balanced' }),
+  compress('forms', { preset: 'strong' }),
+  compress('photos', { preset: 'light' }),
+  compress('mixed', { preset: 'balanced' }),
+  compress('masks', { preset: 'strong' }),
+  compress('scan-colour', { preset: 'balanced' }),
+  compress('scanned', { preset: 'strong' }),
+  compress('mixed', { preset: 'balanced', grayscale: true }, 'grey'),
+  compress('structure', { preset: 'balanced', stripMetadata: true }, 'stripped'),
+  compress('encrypted-aes-256', { preset: 'balanced' }),
+  toSize('photos', { target: 400_000 }),
+  toSize('scan-colour', { target: 12_000, rasterise: true }, 'as-pictures'),
 ];
+
+function compress(name: string, settings: CompressSettings, label?: string): GoldenCase {
+  return {
+    name: ['compress', settings.preset, ...(label ? [label] : []), name].join('-'),
+    operation: { type: 'compress', settings },
+    inputs: inputs([name]),
+  };
+}
+
+function toSize(name: string, settings: SizeSettings, label?: string): GoldenCase {
+  return {
+    name: ['compress-to', String(settings.target), ...(label ? [label] : []), name].join('-'),
+    operation: { type: 'compress-to-size', settings },
+    inputs: inputs([name]),
+  };
+}
 
 /**
  * A case of "assemble". A page is its number, [page, rotation] of the first input, or a full entry.
