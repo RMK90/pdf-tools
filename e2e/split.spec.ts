@@ -304,3 +304,18 @@ test('one file per page for 2,000 pages stays quick, and only the rows in view a
     pdfFile('long.pdf', 2000),
   );
 });
+
+test('the number of pages in each file survives whatever is drawn while it is typed', async ({
+  page,
+}) => {
+  const { frame, ui } = await open(page, tool('split'), 'en', 'split');
+  const every = frame.getByLabel(ui.t('parts.everyCount'), { exact: true });
+  await every.fill('3');
+  await frame.evaluate(() => {
+    const dropped = new DataTransfer();
+    dropped.items.add(new File(['x'], 'notes.txt', { type: 'text/plain' }));
+    document.dispatchEvent(new DragEvent('drop', { dataTransfer: dropped, bubbles: true }));
+  });
+  await expect(ui.status).toContainText(ui.t('files.wrongType', { count: 1 }));
+  await expect(every).toHaveValue('3');
+});
