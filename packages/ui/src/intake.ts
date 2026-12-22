@@ -15,7 +15,17 @@ export interface IntakeRules {
 }
 
 /** For systems that do not know the type of a file. */
-const TYPE_BY_EXTENSION: Readonly<Record<string, string>> = { pdf: 'application/pdf' };
+const TYPE_BY_EXTENSION: Readonly<Record<string, string>> = {
+  pdf: 'application/pdf',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+  webp: 'image/webp',
+  gif: 'image/gif',
+  bmp: 'image/bmp',
+  heic: 'image/heic',
+  heif: 'image/heif',
+};
 
 /** Checks chosen files before anything reads them. Above the limit, none is accepted. */
 export function checkIntake<Item extends Candidate>(

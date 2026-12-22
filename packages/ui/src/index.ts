@@ -1,4 +1,4 @@
-export { formatBytes } from './format.ts';
+export { formatBytes, formatPixels } from './format.ts';
 export { checkIntake, moveItem, type IntakeRules } from './intake.ts';
 export type * from './model.ts';
 export * from './pages.ts';

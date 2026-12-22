@@ -103,7 +103,10 @@ export function connectEngine(port: Port): RemoteEngine {
       const wantsProgress = typeof last === 'function';
       open.set(++lastId, wantsProgress ? { ...pending, onProgress: last as OnProgress } : pending);
       const sent = wantsProgress ? values.slice(0, -1) : values;
-      port.postMessage({ id: lastId, name, values: sent, wantsProgress } satisfies Call, []);
+      port.postMessage(
+        { id: lastId, name, values: sent, wantsProgress } satisfies Call,
+        sent.flatMap(transferable),
+      );
       return pending.promise;
     };
   return {
@@ -114,6 +117,9 @@ export function connectEngine(port: Port): RemoteEngine {
     assemble: call('assemble'),
     renderPage: call('renderPage'),
     renderThumbnail: call('renderThumbnail'),
+    renderPicture: call('renderPicture'),
+    newDocument: call('newDocument'),
+    addPicture: call('addPicture'),
     archive: call('archive'),
     extractText: call('extractText'),
     merge: call('merge'),

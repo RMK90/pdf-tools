@@ -18,8 +18,11 @@ export interface PageShape {
   readonly height: number;
 }
 
-/** What choosing a page means in a tool: keep it, take it out, or let the buttons act on it. */
-export type PageChoice = 'keep' | 'remove' | 'act' | 'parts';
+/**
+ * What choosing a page means in a tool: keep it, take it out, or let the buttons act on it. With
+ * "some", the tool works on the chosen pages, and on all of them while none is chosen.
+ */
+export type PageChoice = 'keep' | 'remove' | 'act' | 'parts' | 'some';
 
 /** What undo and redo go back and forth over. Choosing pages is not part of it. */
 export interface Arrangement {
@@ -375,7 +378,8 @@ function editPlan(state: PagesState, edit: PartEdit): Edited {
 export function keptPages(state: PagesState, choice: PageChoice): readonly PageItem[] {
   if (choice === 'act') return state.items.filter(({ removed }) => removed !== true);
   if (choice === 'parts') return state.items;
-  const isKept = choice === 'keep';
+  if (choice === 'some' && state.selected.size === 0) return state.items;
+  const isKept = choice !== 'remove';
   return state.items.filter(({ page }) => state.selected.has(page) === isKept);
 }
 

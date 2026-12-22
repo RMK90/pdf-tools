@@ -37,14 +37,16 @@ function samples(at: (x: number, y: number) => readonly number[], before: readon
   return deflateSync(Uint8Array.from(rows));
 }
 
+/** One block of a PNG file. */
+export function pngChunk(type: string, data: Uint8Array): Buffer {
+  const body = Buffer.concat([Buffer.from(type), data]);
+  const [length, checksum] = [Buffer.alloc(4), Buffer.alloc(4)];
+  length.writeUInt32BE(data.length);
+  checksum.writeUInt32BE(crc32(body));
+  return Buffer.concat([length, body, checksum]);
+}
+
 export function pngWithAlpha(): Uint8Array<ArrayBuffer> {
-  const chunk = (type: string, data: Uint8Array) => {
-    const body = Buffer.concat([Buffer.from(type), data]);
-    const [length, checksum] = [Buffer.alloc(4), Buffer.alloc(4)];
-    length.writeUInt32BE(data.length);
-    checksum.writeUInt32BE(crc32(body));
-    return Buffer.concat([length, body, checksum]);
-  };
   const header = Buffer.alloc(13);
   header.writeUInt32BE(SIZE, 0);
   header.writeUInt32BE(SIZE, 4);
@@ -53,13 +55,13 @@ export function pngWithAlpha(): Uint8Array<ArrayBuffer> {
   return new Uint8Array(
     Buffer.concat([
       Buffer.from('89504E470D0A1A0A', 'hex'),
-      chunk('IHDR', header),
+      pngChunk('IHDR', header),
       // Every row starts with its filter type: none.
-      chunk(
+      pngChunk(
         'IDAT',
         samples((x, y) => [...colour(x, y), opacity(y)], [0]),
       ),
-      chunk('IEND', new Uint8Array()),
+      pngChunk('IEND', new Uint8Array()),
     ]),
   );
 }

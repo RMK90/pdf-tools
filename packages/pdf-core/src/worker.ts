@@ -41,6 +41,9 @@ async function load(): Promise<EngineCalls> {
   return {
     ...engine,
     open: (file, password) => engine.open(blobSource(file), password),
+    addPicture: (id, picture, layout) => {
+      engine.addPicture(id, picture instanceof Blob ? blobSource(picture) : picture, layout);
+    },
     archive: (files) =>
       engine.archive(files.map(({ name, file }) => ({ name, source: blobSource(file) }))),
   };

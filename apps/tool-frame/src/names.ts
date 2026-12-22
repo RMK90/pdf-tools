@@ -16,7 +16,7 @@ export function resultName(input: string, suffix: string): string {
   const base = input
     .replace(HIDDEN, '')
     .trim()
-    .replace(/\.pdf$/i, '')
+    .replace(/\.(pdf|jpe?g|png|webp|gif|bmp|hei[cf])$/i, '')
     .replace(FORBIDDEN, '-')
     .replace(/\s+/g, ' ')
     .replace(/^[\s.]+|[\s.]+$/g, '');

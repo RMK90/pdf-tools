@@ -61,11 +61,13 @@ function checkOptions(tool: ToolDefinition, content: ToolContent | undefined): s
     const other = fields.find((field) => field.name === option);
     if (other?.type !== 'choice')
       return [`option "${name}" is shown when "${option}", which is not a choice`];
-    if (!other.choices.includes(is))
-      return [
-        `option "${name}" is shown when "${option}" is "${is}", which is not one of its choices`,
-      ];
-    return [];
+    return [is]
+      .flat()
+      .filter((value) => !other.choices.includes(value))
+      .map(
+        (value) =>
+          `option "${name}" is shown when "${option}" is "${value}", which is not one of its choices`,
+      );
   });
 
   const texts = Object.entries(content?.labels ?? {}).flatMap(([locale, { options }]) => {

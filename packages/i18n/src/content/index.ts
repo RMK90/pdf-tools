@@ -3,8 +3,11 @@ import { compress } from './compress.ts';
 import { compressToSize } from './compress-to-size.ts';
 import { deletePages } from './delete-pages.ts';
 import { extractPages } from './extract-pages.ts';
+import { imagesToPdf } from './images-to-pdf.ts';
 import { merge } from './merge.ts';
+import { pdfToImages } from './pdf-to-images.ts';
 import { reorder } from './reorder.ts';
+import { resizeImage } from './resize-image.ts';
 import { rotate } from './rotate.ts';
 import { split } from './split.ts';
 import type { ToolContent } from './types.ts';
@@ -19,4 +22,7 @@ export const toolContent: Readonly<Record<string, ToolContent<Locale>>> = {
   rotate,
   compress,
   'compress-to-size': compressToSize,
+  'images-to-pdf': imagesToPdf,
+  'pdf-to-images': pdfToImages,
+  'resize-image': resizeImage,
 };

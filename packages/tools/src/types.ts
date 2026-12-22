@@ -21,7 +21,12 @@ export interface ToolRunner {
     | 'reorder'
     | 'rotate'
     | 'compress'
-    | 'compress-to-size';
+    | 'compress-to-size'
+    | 'images-to-pdf'
+    | 'pdf-to-images'
+    | 'resize-image';
+  /** Set for tools whose work the browser does by itself. The PDF engine is then never loaded. */
+  readonly withoutEngine?: true;
   readonly minFiles: number;
   /** Shows the pages of the file in a grid. Only for tools that take one file. */
   readonly pages?: PageGridSetup;
@@ -30,9 +35,9 @@ export interface ToolRunner {
 export interface PageGridSetup {
   /**
    * What choosing a page means: keep it, take it out, let the buttons act on it, or put it in a
-   * part of a split.
+   * part of a split. "some" acts on the chosen pages, and on all while none is chosen.
    */
-  readonly choice: 'keep' | 'remove' | 'act' | 'parts';
+  readonly choice: 'keep' | 'remove' | 'act' | 'parts' | 'some';
   readonly canRotate: boolean;
   readonly canMove: boolean;
   /** Whether pages can be marked to be left out, besides being chosen. */
@@ -42,7 +47,7 @@ export interface PageGridSetup {
 /** Shows an option only while another one has a given value. */
 export interface ShownWhen {
   readonly option: string;
-  readonly is: string;
+  readonly is: string | readonly string[];
 }
 
 /** An exact-need page for a tool, for example "compress to 200 KB". */

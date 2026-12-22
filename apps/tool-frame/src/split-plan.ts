@@ -8,10 +8,10 @@ export function partSuffix(index: number, count: number): string {
 }
 
 /** Names a file by the pages it has, which follow on from each other. */
-export function pageSuffix(pages: readonly number[]): string {
+export function pageSuffix(pages: readonly number[], extension = 'pdf'): string {
   const first = (pages[0] ?? 0) + 1;
   const last = (pages.at(-1) ?? 0) + 1;
   return first === last
-    ? `-page-${String(first)}.pdf`
-    : `-pages-${String(first)}-${String(last)}.pdf`;
+    ? `-page-${String(first)}.${extension}`
+    : `-pages-${String(first)}-${String(last)}.${extension}`;
 }

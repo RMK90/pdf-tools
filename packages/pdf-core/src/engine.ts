@@ -1,6 +1,8 @@
 import type { ErrorCode } from '@pdf-tools/frame-protocol';
+import type { PictureLayout, PicturePixels } from './pictures/index.ts';
 import type { CompressSettings, SizeSettings } from './compress/presets.ts';
 
+export type { PictureLayout, PicturePixels } from './pictures/index.ts';
 export type { CompressPreset, CompressSettings, SizeSettings } from './compress/presets.ts';
 
 /** Random access to the bytes of a file, so that large files need not be held in memory. */
@@ -45,6 +47,15 @@ export type MergeOptions =
 export interface SaveOptions {
   /** The opened file whose protection the result takes. */
   readonly protectLike?: DocumentId;
+  /** Packs what the engine wrote itself. For documents made here rather than opened. */
+  readonly pack?: boolean;
+}
+
+/** How a page becomes a picture file. */
+export interface PictureFormat {
+  readonly format: 'png' | 'jpg';
+  /** Dots per inch. */
+  readonly dpi: number;
 }
 
 export interface PagePick {
@@ -80,6 +91,16 @@ export interface Engine {
   ) => RenderedPage;
   /** A small picture of a page, as JPEG bytes. "fit" is the longest side in pixels. */
   readonly renderThumbnail: (id: DocumentId, index: number, fit: number) => Uint8Array;
+  /** A page as a picture file. Fails as "too-large" above MAX_PICTURE_PIXELS. */
+  readonly renderPicture: (id: DocumentId, index: number, format: PictureFormat) => Blob;
+  /** A document without pages, for addPicture. */
+  readonly newDocument: () => DocumentId;
+  /** Adds a page with one picture. A JPEG goes in as it is, without what a camera wrote in it. */
+  readonly addPicture: (
+    id: DocumentId,
+    picture: ByteSource | PicturePixels,
+    layout: PictureLayout,
+  ) => void;
   /** In the order the engine finds it, which is not always reading order for Arabic. */
   readonly extractText: (id: DocumentId, index: number) => string;
   /**
@@ -123,7 +144,12 @@ export interface Engine {
 }
 
 /** The engine as a worker offers it: files arrive as blobs. */
-export type EngineCalls = Omit<Engine, 'open' | 'archive'> & {
+export type EngineCalls = Omit<Engine, 'open' | 'archive' | 'addPicture'> & {
+  readonly addPicture: (
+    id: DocumentId,
+    picture: Blob | PicturePixels,
+    layout: PictureLayout,
+  ) => void;
   readonly open: (file: Blob, password?: string) => DocumentId;
   readonly archive: (files: readonly { name: string; file: Blob }[]) => Blob;
 };

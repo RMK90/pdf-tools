@@ -1,0 +1,32 @@
+{
+  "encryption": null,
+  "metadata": {},
+  "outline": [],
+  "fields": [],
+  "attachments": [],
+  "pages": [
+    {
+      "label": "1",
+      "mediaBox": [
+        0,
+        0,
+        930,
+        1316.25
+      ],
+      "cropBox": [
+        0,
+        0,
+        930,
+        1316.25
+      ],
+      "rotation": 0,
+      "text": "",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    }
+  ]
+}

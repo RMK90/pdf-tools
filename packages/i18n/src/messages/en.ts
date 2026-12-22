@@ -195,6 +195,12 @@ export const en = {
   'size.before': 'Before',
   'size.after': 'After',
   'size.noPicture': 'No picture of this page',
+  'picture.pixels': '{size} pixels',
+  'picture.was': 'Before: {pixelsBefore} pixels, {before}.',
+  'picture.is': 'Now: {pixelsAfter} pixels, {after}.',
+  'picture.unreached':
+    'This picture cannot be brought down to {target}. The smallest it can be made is {after}.',
+  'picture.scaled': 'Lower quality was not enough, so it also has fewer pixels.',
   'error.unsupported-file': 'This is not a file that this tool can read.',
   'error.encrypted-needs-password': 'One of the files needs its password first.',
   'error.too-large': 'These files are too large for this browser. Try smaller files.',

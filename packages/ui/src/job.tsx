@@ -2,6 +2,7 @@ import type { ToolLabels } from '@pdf-tools/i18n';
 import { useId, useLayoutEffect, useRef } from 'preact/hooks';
 import { formatBytes } from './format.ts';
 import type { JobState } from './model.ts';
+import { PictureReportView } from './picture-report.tsx';
 import { SizeReportView } from './size-report.tsx';
 import { Parts, useLanguage } from './text.tsx';
 
@@ -55,6 +56,8 @@ export function Result({ job, labels, onChange, onRestart, onAsPictures }: Resul
         <p class="hint">
           <bdi>{formatBytes(locale, bytes)}</bdi>
         </p>
+      ) : 'type' in report ? (
+        <PictureReportView report={report} after={bytes} />
       ) : (
         <SizeReportView report={report} after={bytes} onAsPictures={onAsPictures} />
       )}

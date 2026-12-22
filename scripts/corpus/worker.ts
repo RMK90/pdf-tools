@@ -128,6 +128,14 @@ async function run(engine: Engine, { operations, pages, truthFile }: RunWork): P
       const text = Array.from({ length: count }, (_, page) => engine.extractText(id, page));
       if (truthFile !== undefined) measured = score(text.join('\n'), truthFile);
     },
+    /** Every page as a small picture. Large pages are refused at a high resolution, so not here. */
+    renderPicture() {
+      const count = engine.pageCount(id);
+      for (let page = 0; page < count; page++) {
+        const picture = engine.renderPicture(id, page, { format: 'jpg', dpi: 72 });
+        if (picture.size === 0) throw new WrongResult('empty');
+      }
+    },
     /** The rules of docs/tools/compress.md: never larger, the same pages, the same text. */
     async compress() {
       const { file: result } = engine.compress(id, { preset: 'balanced' }, () => undefined);

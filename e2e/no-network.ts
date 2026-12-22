@@ -7,6 +7,8 @@ interface Steps {
   readonly load: () => Promise<void>;
   /** The complete operation on documents, up to and including the download. */
   readonly operate: () => Promise<void>;
+  /** For tools that the browser serves by itself. Then the PDF engine must not be loaded at all. */
+  readonly withoutEngine?: boolean;
 }
 
 /**
@@ -15,7 +17,10 @@ interface Steps {
  * While loading, the frame may only fetch its own files, all listed in the build's manifest.
  * After that the browser is offline and no request of any kind may even be attempted.
  */
-export async function expectNoNetwork(page: Page, { load, operate }: Steps): Promise<void> {
+export async function expectNoNetwork(
+  page: Page,
+  { load, operate, withoutEngine = false }: Steps,
+): Promise<void> {
   const requests: Request[] = [];
   const sockets: string[] = [];
   page.context().on('request', (request) => {
@@ -41,7 +46,9 @@ export async function expectNoNetwork(page: Page, { load, operate }: Steps): Pro
     expect([request.method(), request.postData()]).toEqual(['GET', null]);
   }
   // Shows that requests made inside workers are seen at all.
-  expect(loading.filter((request) => request.url().endsWith('.wasm'))).toHaveLength(1);
+  expect(loading.filter((request) => request.url().endsWith('.wasm'))).toHaveLength(
+    withoutEngine ? 0 : 1,
+  );
 
   await page.context().setOffline(true);
   try {

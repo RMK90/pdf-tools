@@ -11,6 +11,9 @@ export {
   type ByteSource,
   type Engine,
   type MergeOptions,
+  type PictureFormat,
+  type PictureLayout,
+  type PicturePixels,
   type SaveOptions,
 } from './engine.ts';
 export { createMupdfEngine } from './mupdf-engine.ts';

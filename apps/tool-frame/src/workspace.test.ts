@@ -453,3 +453,41 @@ describe('the pages of a file', () => {
     });
   });
 });
+
+describe('tools for pictures', () => {
+  const picture = { width: 4, height: 2, thumbnail: undefined };
+  const readPicture = vi.fn((chosen: File) =>
+    chosen.name === 'bad.png'
+      ? Promise.reject(new EngineError('unsupported-file'))
+      : Promise.resolve(picture),
+  );
+
+  test('read pictures without opening them in the engine, and get the files themselves', async () => {
+    workspace = new Workspace(setup({ accepts: ['image/*'], readPicture }));
+    const [a, bad] = ['a.png', 'bad.png'].map(
+      (name) => new File(['x'], name, { type: 'image/png' }),
+    );
+    if (a === undefined || bad === undefined) return;
+    workspace.add([a, bad]);
+    await settle();
+    expect(workspace.state.files.map(({ state }) => state)).toEqual([
+      { type: 'ready', pages: 1, thumbnail: undefined, pixels: { width: 4, height: 2 } },
+      { type: 'failed', code: 'unsupported-file' },
+    ]);
+    workspace.remove(keyOf('bad.png'));
+    await workspace.start({});
+    expect(operate.mock.calls[0]?.[1]).toMatchObject({ ids: [], files: [a] });
+    expect(fake.log).toEqual([]);
+  });
+
+  test('never start the engine when the browser does the work by itself', async () => {
+    const local = vi.fn(() => Promise.resolve(output()));
+    workspace = new Workspace(setup({ accepts: ['image/*'], readPicture, operate: { local } }));
+    await workspace.warmUp();
+    workspace.add([new File(['x'], 'a.png', { type: 'image/png' })]);
+    await settle();
+    await workspace.start({});
+    expect(workspace.state.job.type).toBe('done');
+    expect(fake.sessions()).toBe(0);
+  });
+});

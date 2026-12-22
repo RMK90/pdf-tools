@@ -358,6 +358,7 @@ function pageProblem(run: ToolRunner, pages: PagesState | undefined): PageProble
       if (chosen === 0) return 'pages.markSome';
       return chosen === pages.items.length ? 'pages.keepOne' : undefined;
     case 'act':
+    case 'some':
       return undefined;
   }
 }

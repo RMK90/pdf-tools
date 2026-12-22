@@ -1,3 +1,4 @@
+import type { PixelSize } from './model.ts';
 import { createTranslator, type Locale } from '@pdf-tools/i18n';
 
 const KB = 1000;
@@ -33,3 +34,7 @@ export function formatSaving(locale: Locale, before: number, after: number): str
     numberingSystem: 'latn',
   }).format(Math.floor(share * scale) / scale);
 }
+
+/** Width and height, always in this order and from left to right, as cameras and forms write it. */
+export const formatPixels = ({ width, height }: PixelSize): string =>
+  `${String(width)}\u00A0×\u00A0${String(height)}`;

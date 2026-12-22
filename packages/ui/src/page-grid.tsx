@@ -678,6 +678,15 @@ export function PageGrid({ pages, setup, images, name, onEdit }: Props) {
   }
 
   const chosen = pages.selected.size;
+  const actsOn = (
+    <p class="hint">
+      {chosen === 0 ? (
+        t('pages.actsOnAll')
+      ) : (
+        <Parts of={parts('pages.actsOn', { count: chosen })} />
+      )}
+    </p>
+  );
   const carriedCount = carried.size;
   const grabbed = drag?.isMoving === true ? pages.items[drag.from] : undefined;
   return (
@@ -705,6 +714,7 @@ export function PageGrid({ pages, setup, images, name, onEdit }: Props) {
               {t(`pages.${which}`)}
             </button>
           ))}
+          {setup.choice === 'some' && actsOn}
         </div>
       )}
       {setup.canRotate && !setup.canMove && (
@@ -722,13 +732,7 @@ export function PageGrid({ pages, setup, images, name, onEdit }: Props) {
               {t(turn < 0 ? 'pages.rotateLeft' : 'pages.rotateRight')}
             </button>
           ))}
-          <p class="hint">
-            {chosen === 0 ? (
-              t('pages.actsOnAll')
-            ) : (
-              <Parts of={parts('pages.actsOn', { count: chosen })} />
-            )}
-          </p>
+          {actsOn}
         </div>
       )}
       {setup.canMove && (
