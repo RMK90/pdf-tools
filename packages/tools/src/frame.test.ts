@@ -14,6 +14,7 @@ test('gives the frame plain data: no schema, and only the texts it shows', () =>
     limits: { maxBytes: 1 },
     run: { kind: 'browser', operation: 'merge', minFiles: 2 },
     fields: [],
+    variants: {},
     text: {
       en: {
         h1: 'H',
@@ -41,4 +42,13 @@ test('an option shown only for a choice carries its condition', () => {
 
 test('leaves out tools that run on a server', () => {
   expect(frameTools([tool({ tier: 2 })], { merge: content() }, ['en'])).toEqual([]);
+});
+
+test('carries the options that each exact-need page sets', () => {
+  const sized = tool({
+    options: z.strictObject({ target: z.int().min(1).max(9).default(1) }),
+    variants: [{ id: 'small', slugs: { en: 'small', ar: 'صغير' }, options: { target: 2 } }],
+  });
+  const [entry] = frameTools([sized], { merge: content('small') }, ['en']);
+  expect(entry?.variants).toEqual({ small: { target: 2 } });
 });

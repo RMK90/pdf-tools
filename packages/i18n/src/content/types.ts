@@ -18,6 +18,8 @@ export interface OptionLabels {
   readonly label: string;
   /** Only for an option with a fixed set of values: a text for each value. */
   readonly choices?: Readonly<Record<string, string>>;
+  /** Optional, for a choice that needs saying what it does. Then every choice has one. */
+  readonly hints?: Readonly<Record<string, string>>;
 }
 
 /** What the tool itself says, as opposed to the page around it. */

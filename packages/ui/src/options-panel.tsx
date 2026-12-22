@@ -52,19 +52,31 @@ function Field({ field, labels, value, onChange }: FieldProps) {
     return (
       <fieldset>
         <legend>{labels?.label}</legend>
-        {field.choices.map((choice) => (
-          <label key={choice} class="choice">
-            <input
-              type="radio"
-              name={id}
-              checked={choice === value}
-              onChange={() => {
-                onChange(choice);
-              }}
-            />
-            {labels?.choices?.[choice]}
-          </label>
-        ))}
+        {field.choices.map((choice) => {
+          const hint = labels?.hints?.[choice];
+          const hintId = `${id}-${choice}`;
+          return (
+            <div key={choice} class="choice-item">
+              <label class="choice">
+                <input
+                  type="radio"
+                  name={id}
+                  checked={choice === value}
+                  aria-describedby={hint === undefined ? undefined : hintId}
+                  onChange={() => {
+                    onChange(choice);
+                  }}
+                />
+                {labels?.choices?.[choice]}
+              </label>
+              {hint !== undefined && (
+                <p id={hintId} class="hint choice-hint">
+                  {hint}
+                </p>
+              )}
+            </div>
+          );
+        })}
       </fieldset>
     );
   }

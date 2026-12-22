@@ -8,8 +8,13 @@ export interface FrameTool extends Pick<
   'id' | 'slugs' | 'accepts' | 'multiFile' | 'limits' | 'run'
 > {
   readonly fields: readonly OptionField[];
+  /** The options each exact-need page starts with, by variant id. */
+  readonly variants: Readonly<Record<string, PresetValues>>;
   readonly text: Readonly<Partial<Record<Locale, FrameText>>>;
 }
+
+/** Option values as an exact-need page sets them. Checked against the schema by the registry. */
+export type PresetValues = Readonly<Record<string, string | number | boolean>>;
 
 export interface FrameText {
   readonly h1: string;
@@ -24,24 +29,29 @@ export function frameTools(
 ): FrameTool[] {
   return tools
     .filter((tool) => tool.tier === 1)
-    .map(({ id, slugs, accepts, multiFile, limits, run, options, shownWhen = {} }) => ({
-      id,
-      slugs,
-      accepts,
-      multiFile,
-      limits,
-      run,
-      fields: optionFields(options).map((field) => {
-        const condition = shownWhen[field.name];
-        return condition === undefined ? field : { ...field, shownWhen: condition };
-      }),
-      text: Object.fromEntries(
-        locales.map((locale) => {
-          const text = content[id];
-          if (text === undefined) throw new Error(`No content for tool "${id}"`);
-          const { h1, description } = text.page[locale];
-          return [locale, { h1, description, labels: text.labels[locale] } satisfies FrameText];
+    .map(
+      ({ id, slugs, accepts, multiFile, limits, run, options, shownWhen = {}, variants = [] }) => ({
+        id,
+        slugs,
+        accepts,
+        multiFile,
+        limits,
+        run,
+        fields: optionFields(options).map((field) => {
+          const condition = shownWhen[field.name];
+          return condition === undefined ? field : { ...field, shownWhen: condition };
         }),
-      ),
-    }));
+        variants: Object.fromEntries(
+          variants.map((variant) => [variant.id, variant.options as PresetValues]),
+        ),
+        text: Object.fromEntries(
+          locales.map((locale) => {
+            const text = content[id];
+            if (text === undefined) throw new Error(`No content for tool "${id}"`);
+            const { h1, description } = text.page[locale];
+            return [locale, { h1, description, labels: text.labels[locale] } satisfies FrameText];
+          }),
+        ),
+      }),
+    );
 }

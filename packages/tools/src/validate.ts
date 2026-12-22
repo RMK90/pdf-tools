@@ -73,9 +73,15 @@ function checkOptions(tool: ToolDefinition, content: ToolContent | undefined): s
       const text = options[field.name];
       if (isMissing(text?.label)) return [`option "${field.name}" has no text`];
       const choices = field.type === 'choice' ? field.choices : [];
-      return choices
-        .filter((choice) => isMissing(text?.choices?.[choice]))
-        .map((choice) => `option "${field.name}": choice "${choice}" has no text`);
+      const hints = text?.hints;
+      return [
+        ...choices
+          .filter((choice) => isMissing(text?.choices?.[choice]))
+          .map((choice) => `option "${field.name}": choice "${choice}" has no text`),
+        ...(hints === undefined ? [] : choices)
+          .filter((choice) => isMissing(hints?.[choice]))
+          .map((choice) => `option "${field.name}": choice "${choice}" has no hint`),
+      ];
     });
     const unknown = Object.keys(options)
       .filter((name) => !fields.some((field) => field.name === name))

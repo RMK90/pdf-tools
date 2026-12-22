@@ -20,7 +20,7 @@ import './page.css';
 const page = document.documentElement;
 
 /** Shows a tool in the frame. */
-function show(tool: FrameTool, locale: Locale): Workspace {
+function show(tool: FrameTool, locale: Locale, variant: string | undefined): Workspace {
   const root = document.querySelector('#tool');
   if (root === null) throw new Error('The page has no place for the tool');
   const maxBytes = Math.min(tool.limits.maxBytes, __LIMITS__.refuseAboveBytes);
@@ -41,6 +41,11 @@ function show(tool: FrameTool, locale: Locale): Workspace {
     locale,
     maxBytes,
     comfortable: { bytes: (isPhone ? mobile : desktop).bytes, pages: desktop.pages },
+    // The shell names the page it is. Only a variant the registry knows is used.
+    preset:
+      variant !== undefined && Object.hasOwn(tool.variants, variant)
+        ? tool.variants[variant]
+        : undefined,
   });
   return workspace;
 }
@@ -69,7 +74,7 @@ function waitForShell(): void {
       page.lang = locale;
       page.dir = locales[locale].dir;
       document.title = tool.text[locale]?.h1 ?? '';
-      const workspace = show(tool, locale);
+      const workspace = show(tool, locale, message.variant);
       reportStatus(workspace);
       reportHeight(workspace);
     },
