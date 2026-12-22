@@ -1,3 +1,5 @@
+import type { PageCrop, SeenBox } from './crop.ts';
+import type { DocumentProperties } from './properties.ts';
 import type { ErrorCode } from '@pdf-tools/frame-protocol';
 import type { Forbidden } from './protection.ts';
 import type { PictureLayout, PicturePixels } from './pictures/index.ts';
@@ -188,6 +190,17 @@ export interface Engine {
   ) => DocumentId;
   /** A copy whose form or comments are part of the pages. */
   readonly flatten: (id: DocumentId, settings: FlattenSettings) => DocumentId;
+  /** A copy whose pages show only a part. What lies outside is hidden, not deleted. */
+  readonly crop: (id: DocumentId, crops: readonly PageCrop[]) => DocumentId;
+  /** For each page the box around everything that is not paper. Undefined for empty pages. */
+  readonly contentBoxes: (
+    id: DocumentId,
+    pages: readonly number[],
+    onProgress?: OnProgress,
+  ) => (SeenBox | undefined)[];
+  readonly properties: (id: DocumentId) => DocumentProperties;
+  /** A copy that says something else about itself, or nothing at all. */
+  readonly setProperties: (id: DocumentId, properties: DocumentProperties | 'remove') => DocumentId;
   /** A ZIP of the files, each under the name given, in order. */
   readonly archive: (files: readonly { name: string; source: ByteSource }[]) => Blob;
   readonly close: (id: DocumentId) => void;

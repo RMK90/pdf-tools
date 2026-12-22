@@ -7,6 +7,7 @@ const idle: ToolState = {
   job: { type: 'idle' },
   pages: undefined,
   form: undefined,
+  properties: undefined,
   notice: undefined,
 };
 const entry = (key: string, state: FileState) => ({ key, file: new File([], 'a.pdf'), state });

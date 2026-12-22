@@ -184,6 +184,18 @@ async function run(engine: Engine, { operations, pages, truthFile }: RunWork): P
     async flatten() {
       await expectSaved(engine.flatten(id, { forms: true, annotations: true }));
     },
+    /** The first page, down to its content. */
+    async crop() {
+      const [box] = engine.contentBoxes(id, [0]);
+      await expectSaved(engine.crop(id, box === undefined ? [] : [{ page: 0, box }]));
+    },
+    async properties() {
+      const removed = engine.setProperties(id, 'remove');
+      if (Object.values(engine.properties(removed)).some((text) => text !== '')) {
+        throw new Error('Properties are left');
+      }
+      await expectSaved(removed);
+    },
     /** The rules of docs/tools/compress.md: never larger, the same pages, the same text. */
     async compress() {
       const { file: result } = engine.compress(id, { preset: 'balanced' }, () => undefined);

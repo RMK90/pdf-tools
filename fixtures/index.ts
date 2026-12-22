@@ -16,6 +16,7 @@ import { geometryPdf } from './geometry.ts';
 import { imagesPdf, scannedPdf, scannedText } from './images.ts';
 import { collect, generatePdf } from './pdf.ts';
 import { detailedFormPdf, xfaFormPdf } from './more-forms.ts';
+import { propertiesPdf } from './properties.ts';
 import { structurePdf } from './structure.ts';
 
 export interface Fixture {
@@ -72,6 +73,8 @@ export const fixtures: readonly Fixture[] = [
   { name: 'form-xfa', make: () => xfaFormPdf('with-fields') },
   { name: 'form-xfa-only', make: () => xfaFormPdf('only') },
   { name: 'structure', make: structurePdf },
+  { name: 'properties', make: () => propertiesPdf('list') },
+  { name: 'properties-xmp', make: () => propertiesPdf('xmp') },
   { name: 'collision-first', make: () => collisionPdf('first') },
   { name: 'collision-second', make: () => collisionPdf('second') },
   { name: 'geometry', make: geometryPdf },

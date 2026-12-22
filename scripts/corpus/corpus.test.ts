@@ -168,6 +168,8 @@ describe('with files', () => {
       'stamp',
       'fillForm',
       'flatten',
+      'crop',
+      'properties',
     ];
     for (const [file] of library.filter(([, name]) => name !== 'damaged-truncated-in-dictionary')) {
       const { operations } = resultOf(file) ?? {};

@@ -361,6 +361,13 @@ export const ar = {
   'stamp.needsText': 'اكتب نصًا أولًا.',
   'stamp.needsPicture': 'اختر صورة أولًا.',
   'stamp.pastEnd': 'عدد صفحات الملف أقل من أول صفحة تريد ترقيمها.',
+  'crop.draw': 'ارسم مستطيلًا على الصفحة أو اسحب زواياه. وتؤدي حقول الهوامش الغرض نفسه.',
+  'crop.needsSome': 'ارسم مستطيلًا أو أدخل هامشًا أولًا.',
+  'crop.nothingLeft': 'لا تُبقي هذه الهوامش شيئًا من إحدى الصفحات.',
+  'properties.title': 'العنوان',
+  'properties.author': 'المؤلف',
+  'properties.subject': 'الموضوع',
+  'properties.keywords': 'الكلمات المفتاحية',
   'error.unsupported-text':
     'في النص أحرف لا يمكن كتابتها. استخدم الحروف العربية أو اللاتينية أو اليونانية أو السيريلية.',
   'footer.source': 'الشيفرة المصدرية (الإصدار {revision})',

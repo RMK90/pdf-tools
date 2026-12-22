@@ -10,6 +10,8 @@ import type {
   RenderedPage,
   SaveOptions,
   SizeSettings,
+  DocumentProperties,
+  PageCrop,
   FlattenSettings,
   FormInfo,
   FormValues,
@@ -72,6 +74,11 @@ export interface SuiteEngine {
     options: { readonly flatten: boolean },
   ) => DocumentId | Promise<DocumentId>;
   readonly flatten: (id: DocumentId, settings: FlattenSettings) => DocumentId | Promise<DocumentId>;
+  readonly crop: (id: DocumentId, crops: readonly PageCrop[]) => DocumentId | Promise<DocumentId>;
+  readonly setProperties: (
+    id: DocumentId,
+    properties: DocumentProperties | 'remove',
+  ) => DocumentId | Promise<DocumentId>;
   readonly closeAll: () => unknown;
 }
 
@@ -103,6 +110,8 @@ export type Operation =
   /** Values by the name of the field. */
   | { readonly type: 'fill-form'; readonly values: FormValues; readonly flatten: boolean }
   | { readonly type: 'flatten'; readonly settings: FlattenSettings }
+  | { readonly type: 'crop'; readonly crops: readonly PageCrop[] }
+  | { readonly type: 'set-properties'; readonly properties: DocumentProperties | 'remove' }
   /** The inputs are pictures. */
   | { readonly type: 'pictures'; readonly layout: PictureLayout }
   /** The first page as a picture, on a page of its own so that it can be looked at. */
@@ -140,7 +149,7 @@ export async function runOperation(
   const result = await resultOf(engine, operation, ids, first, inputs[0]?.password);
   // As the tools save: the pages of one file follow the password rule (D-043); merge does not.
   const isOneFile =
-    ['stamp', 'fill-form', 'flatten'].includes(operation.type) ||
+    ['stamp', 'fill-form', 'flatten', 'crop', 'set-properties'].includes(operation.type) ||
     (operation.type === 'assemble' && inputs.length === 1);
   const saved = await engine.save(result, isOneFile ? { protectLike: first } : undefined);
   const reopened = await engine.open(saved, inputs[0]?.password);
@@ -203,6 +212,10 @@ async function resultOf(
     }
     case 'flatten':
       return engine.flatten(first, operation.settings);
+    case 'crop':
+      return engine.crop(first, operation.crops);
+    case 'set-properties':
+      return engine.setProperties(first, operation.properties);
     case 'page-picture': {
       const picture = await engine.renderPicture(first, 0, operation.format);
       const layout = { page: 'image', orientation: 'auto', margin: 'none' } as const;

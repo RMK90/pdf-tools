@@ -50,3 +50,5 @@ export function openFile(path: string): OpenFile {
     },
   };
 }
+export type { PageCrop, SeenBox } from './crop.ts';
+export type { DocumentProperties } from './properties.ts';

@@ -16,6 +16,8 @@ import {
 import { compressPdf, compressToSize, type Input } from './compress/index.ts';
 import { assemblePdf, mergePdfs } from './merge/index.ts';
 import { addPicture } from './pictures/index.ts';
+import { contentBoxes, cropPages } from './crop.ts';
+import { readProperties, writeProperties } from './properties.ts';
 import { fillForm, flattenPages, readForm } from './forms/index.ts';
 import { pageFrame, seenSize } from './page-frame.ts';
 import { lockOptions, preparedPassword, protectionOptions } from './protection.ts';
@@ -160,6 +162,16 @@ export function createMupdfEngine(): Engine {
       changed(id, (copy) => {
         fillForm(copy, values, textFonts);
         if (flatten) flattenPages(copy, { forms: true, annotations: false }, textFonts);
+      }),
+    crop: (id, crops) =>
+      changed(id, (copy) => {
+        cropPages(copy, crops);
+      }),
+    contentBoxes: (id, pages, onProgress) => guard(() => contentBoxes(get(id), pages, onProgress)),
+    properties: (id) => guard(() => readProperties(get(id))),
+    setProperties: (id, properties) =>
+      changed(id, (copy) => {
+        writeProperties(copy, properties);
       }),
     flatten: (id, settings) =>
       changed(id, (copy) => {

@@ -1,0 +1,61 @@
+{
+  "encryption": null,
+  "metadata": {},
+  "outline": [],
+  "fields": [
+    {
+      "name": "notes",
+      "type": "text"
+    },
+    {
+      "name": "code",
+      "type": "text"
+    },
+    {
+      "name": "email",
+      "type": "text"
+    },
+    {
+      "name": "days",
+      "type": "listbox"
+    },
+    {
+      "name": "city",
+      "type": "text"
+    },
+    {
+      "name": "fixed",
+      "type": "text"
+    },
+    {
+      "name": "hidden",
+      "type": "text"
+    }
+  ],
+  "attachments": [],
+  "pages": [
+    {
+      "label": "1",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        30,
+        40,
+        230,
+        340
+      ],
+      "rotation": 90,
+      "text": "",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 8
+    }
+  ]
+}

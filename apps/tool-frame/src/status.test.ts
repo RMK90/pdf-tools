@@ -7,6 +7,7 @@ const state = (job: ToolState['job']): ToolState => ({
   job,
   pages: undefined,
   form: undefined,
+  properties: undefined,
   notice: undefined,
 });
 

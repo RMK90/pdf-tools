@@ -15,6 +15,8 @@ export const operationNames = [
   'stamp',
   'fillForm',
   'flatten',
+  'crop',
+  'properties',
 ] as const;
 export type OperationName = (typeof operationNames)[number];
 
