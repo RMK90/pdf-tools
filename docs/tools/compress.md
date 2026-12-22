@@ -38,7 +38,13 @@ document properties and the XMP metadata.
 **No result is larger than the input.** When it would be, the input comes back unchanged, and the
 tool says so.
 
+The result shows the first page before and after, the sizes and the saving, in a space of the same
+size whatever the outcome: the height of the frame must tell the shell nothing about the file.
+
 ## Compress to size
+
+The target is typed in KB or MB, which count in thousands (D-042): 200 KB is 200,000 bytes. Pages
+for 100, 200, 300 and 500 KB and 1 and 2 MB start with their size set.
 
 The ladder, from the largest result to the smallest:
 

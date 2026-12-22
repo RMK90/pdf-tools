@@ -110,6 +110,21 @@ browsers take about as long (`pnpm bench:compress`).
 | Bring a picture down only above 1.25 times the preset's resolution | Just above it, a smaller copy saves little and costs sharpness |
 | Keep a picture whose new data is not smaller; return the input when the file is not smaller | The rules of the session prompt |
 
+## In browsers
+
+`pnpm bench:compress`, in a worker as the tools run it, on pages of photographs:
+
+| Browser | File | Balanced (s) | To 1 MB (s) | Versions | Engine memory (MB) | Longest stall (ms) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Chromium | 10 MB | 1.1 | 3.1 | 5 | 237 | 22 |
+| Chromium | 100 MB | 10.5 | | | 357 | 2 |
+| Firefox | 10 MB | 1.2 | 3.4 | 5 | 197 | 2 |
+| Firefox | 100 MB | 12.3 | | | 357 | 3 |
+| WebKit | 10 MB | 1.2 | 3.2 | 5 | 197 | 15 |
+| WebKit | 100 MB | 11.1 | | | 298 | 16 |
+
+All within the budgets of SPECS 5.3: engine memory under 1.2 GB, no stall over 100 ms.
+
 ## Limits
 
 - The fixtures are synthetic. Real scans and phone photos have more texture: the corpus run must
