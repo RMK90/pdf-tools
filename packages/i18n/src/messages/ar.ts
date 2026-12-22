@@ -170,6 +170,8 @@ export const ar = {
   'result.downloadAll': 'نزّل الكل باسم {name}',
   'result.change': 'غيّر الملفات أو الخيارات',
   'result.restart': 'ابدأ من جديد',
+  'size.kilobytes': '{value} كيلوبايت',
+  'size.megabytes': '{value} ميجابايت',
   'size.saved': 'من {before} إلى {after}: أصغر بنسبة {saving}.',
   'size.unchanged': 'تعذّر تصغير هذا الملف، فيعود إليك كما هو بحجم {before}.',
   'size.reached': 'أصبح ضمن {target}.',

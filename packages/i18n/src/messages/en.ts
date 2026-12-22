@@ -102,6 +102,8 @@ export const en = {
   'result.downloadAll': 'Download all as {name}',
   'result.change': 'Change files or options',
   'result.restart': 'Start again',
+  'size.kilobytes': '{value} kB',
+  'size.megabytes': '{value} MB',
   'size.saved': 'From {before} to {after}: {saving} smaller.',
   'size.unchanged':
     'This file could not be made smaller, so you get it back unchanged, at {before}.',

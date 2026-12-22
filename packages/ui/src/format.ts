@@ -1,18 +1,20 @@
-import type { Locale } from '@pdf-tools/i18n';
+import { createTranslator, type Locale } from '@pdf-tools/i18n';
 
 const KB = 1000;
 const MB = 1000 * KB;
 
-/** A file size as people read it, in the units and words of the language, with Western digits. */
+/**
+ * A file size as people read it, with Western digits. The unit words come from the catalogue, so
+ * that every page spells them alike: Intl spells megabytes otherwise in Arabic.
+ */
 export function formatBytes(locale: Locale, bytes: number): string {
-  const [value, unit] = bytes < MB ? [bytes / KB, 'kilobyte'] : [bytes / MB, 'megabyte'];
-  return new Intl.NumberFormat(locale, {
-    style: 'unit',
-    unit,
-    unitDisplay: 'short',
+  const [value, unit] =
+    bytes < MB ? [bytes / KB, 'size.kilobytes'] : [bytes / MB, 'size.megabytes'];
+  const number = new Intl.NumberFormat(locale, {
     maximumFractionDigits: value < 10 ? 1 : 0,
     numberingSystem: 'latn',
   }).format(value);
+  return createTranslator(locale)(unit, { value: number });
 }
 
 /**
