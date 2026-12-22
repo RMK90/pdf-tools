@@ -1,5 +1,5 @@
 import { provideWasm } from './wasm.ts';
-import type { ByteSource, EngineCalls } from './engine.ts';
+import type { ByteSource, EngineCalls, RemoteContent, StampContent } from './engine.ts';
 import { serveEngine } from './remote.ts';
 import { serveThumbnails } from './thumbnail-service.ts';
 import type { EngineLoad, WorkerCompiled, WorkerStart } from './worker-messages.ts';
@@ -44,9 +44,21 @@ async function load(): Promise<EngineCalls> {
     addPicture: (id, picture, layout) => {
       engine.addPicture(id, picture instanceof Blob ? blobSource(picture) : picture, layout);
     },
+    useFonts: ({ arabic, latin }) => {
+      engine.useFonts({ arabic: blobSource(arabic), latin: blobSource(latin) });
+    },
+    drawStamp: (content, fit) => engine.drawStamp(localContent(content), fit),
+    stamp: (id, contents, places, onProgress) =>
+      engine.stamp(id, contents.map(localContent), places, onProgress),
     archive: (files) =>
       engine.archive(files.map(({ name, file }) => ({ name, source: blobSource(file) }))),
   };
+}
+
+function localContent(content: RemoteContent): StampContent {
+  if (content.type !== 'picture') return content;
+  const { picture } = content;
+  return { type: 'picture', picture: picture instanceof Blob ? blobSource(picture) : picture };
 }
 
 /** Reads a file piece by piece from disk, so that it is never in memory as a whole. */

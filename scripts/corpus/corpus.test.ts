@@ -165,6 +165,9 @@ describe('with files', () => {
       'renderPicture',
       'protect',
       'unlock',
+      'stamp',
+      'fillForm',
+      'flatten',
     ];
     for (const [file] of library.filter(([, name]) => name !== 'damaged-truncated-in-dictionary')) {
       const { operations } = resultOf(file) ?? {};

@@ -16,13 +16,23 @@ import {
 import { compressPdf, compressToSize, type Input } from './compress/index.ts';
 import { assemblePdf, mergePdfs } from './merge/index.ts';
 import { addPicture } from './pictures/index.ts';
+import { fillForm, flattenPages, readForm } from './forms/index.ts';
+import { pageFrame, seenSize } from './page-frame.ts';
 import { lockOptions, preparedPassword, protectionOptions } from './protection.ts';
+import { drawStamp, stampPages } from './stamp/index.ts';
+import { loadFonts, type TextFonts } from './text/fonts.ts';
+import { shapeText } from './text/shape.ts';
 
 export function createMupdfEngine(): Engine {
   const documents = new Map<DocumentId, mupdf.PDFDocument>();
   /** Where an opened file came from, so that compression can open it again for each pass. */
   const sources = new Map<DocumentId, { source: ByteSource; password: string | undefined }>();
   let lastId = 0;
+  let fonts: TextFonts | undefined;
+  const textFonts = (): TextFonts => {
+    if (fonts === undefined) throw new EngineError('engine-failure');
+    return fonts;
+  };
 
   const add = (document: mupdf.PDFDocument): DocumentId => {
     documents.set(++lastId, document);
@@ -48,6 +58,19 @@ export function createMupdfEngine(): Engine {
       size: source.size,
     };
   };
+
+  /** Changes a copy, so that the document in use can be worked on again with other choices. */
+  const changed = (id: DocumentId, change: (copy: mupdf.PDFDocument) => void): DocumentId =>
+    guard(() => {
+      const copy = inputOf(id).open();
+      try {
+        change(copy);
+        return add(copy);
+      } catch (error) {
+        copy.destroy();
+        throw error;
+      }
+    });
 
   return {
     open: (source, password) => {
@@ -109,6 +132,32 @@ export function createMupdfEngine(): Engine {
         }
         const had = input.password === undefined ? 'limits' : 'password';
         return { file: withCopy(input, (copy) => save(copy, protectionOptions(undefined))), had };
+      }),
+    useFonts: ({ arabic, latin }) => {
+      guard(() => {
+        const read = (source: ByteSource) => source.read(0, source.size).slice();
+        fonts = loadFonts(() => ({ arabic: read(arabic), latin: read(latin) }));
+      });
+    },
+    measureText: (text, style) =>
+      guard(() => {
+        const { width, height } = shapeText(textFonts(), text, style);
+        return [width, height] as const;
+      }),
+    drawStamp: (content, fit) => guard(() => drawStamp(content, fit, textFonts)),
+    stamp: (id, contents, places, onProgress) =>
+      changed(id, (copy) => {
+        stampPages(copy, contents, places, textFonts, onProgress);
+      }),
+    formFields: (id) => guard(() => readForm(get(id))),
+    fillForm: (id, values, { flatten }) =>
+      changed(id, (copy) => {
+        fillForm(copy, values, textFonts);
+        if (flatten) flattenPages(copy, { forms: true, annotations: false }, textFonts);
+      }),
+    flatten: (id, settings) =>
+      changed(id, (copy) => {
+        flattenPages(copy, settings, textFonts);
       }),
     archive: (files) =>
       guard(() =>
@@ -223,20 +272,9 @@ function assemble(
 
 /** Read from the page dictionaries, which is much faster than loading each page. */
 function pageSizes(document: mupdf.PDFDocument): PageSize[] {
-  return Array.from({ length: document.countPages() }, (_, index) => {
-    const page = document.findPage(index);
-    const box = page.getInheritable('CropBox');
-    const [x0, y0, x1, y1] = [0, 1, 2, 3].map((at) => {
-      const value = (box.isArray() ? box : page.getInheritable('MediaBox')).get(at);
-      return value.isNumber() ? value.asNumber() : 0;
-    });
-    const [width, height] = [Math.abs((x1 ?? 0) - (x0 ?? 0)), Math.abs((y1 ?? 0) - (y0 ?? 0))];
-    const rotation = page.getInheritable('Rotate');
-    const turns = rotation.isNumber() ? Math.round(rotation.asNumber() / 90) : 0;
-    // A page without a usable box is shown as A4 until it is drawn.
-    if (width === 0 || height === 0) return [595, 842] as const;
-    return turns % 2 === 0 ? ([width, height] as const) : ([height, width] as const);
-  });
+  return Array.from({ length: document.countPages() }, (_, index) =>
+    seenSize(pageFrame(document.findPage(index))),
+  );
 }
 
 function outlinePages(document: mupdf.PDFDocument): number[] {

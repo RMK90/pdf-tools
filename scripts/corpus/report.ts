@@ -12,6 +12,9 @@ export const operationNames = [
   'renderPicture',
   'protect',
   'unlock',
+  'stamp',
+  'fillForm',
+  'flatten',
 ] as const;
 export type OperationName = (typeof operationNames)[number];
 

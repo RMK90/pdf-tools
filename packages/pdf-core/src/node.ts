@@ -10,14 +10,23 @@ export {
   EngineError,
   type ByteSource,
   type Engine,
+  type FlattenSettings,
   type Forbidden,
+  type FormField,
+  type FormInfo,
+  type FormValues,
   type MergeOptions,
   type PictureFormat,
   type PictureLayout,
   type PicturePixels,
+  type RemoteContent,
   type SaveOptions,
+  type StampContent,
+  type StampPlace,
+  type TextStyle,
 } from './engine.ts';
 export { createMupdfEngine } from './mupdf-engine.ts';
+export { fontFiles } from './text/font-files.ts';
 export { protectionOptions } from './protection.ts';
 
 export interface OpenFile {

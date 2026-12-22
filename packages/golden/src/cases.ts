@@ -1,4 +1,10 @@
-import type { CompressSettings, MergeOptions, SizeSettings } from '@pdf-tools/pdf-core';
+import type {
+  CompressSettings,
+  FlattenSettings,
+  FormValues,
+  MergeOptions,
+  SizeSettings,
+} from '@pdf-tools/pdf-core';
 import { fieldsPng, photoJpeg } from '../../../fixtures/pictures.ts';
 import { AWKWARD_PASSWORD, fixture, fixtures } from '../../../fixtures/index.ts';
 import type { Operation, PlannedPage, SuiteInput } from './suite.ts';
@@ -20,6 +26,15 @@ const merge = (names: readonly string[], options?: MergeOptions): GoldenCase => 
   operation: { type: 'merge', ...(options ? { options } : {}) },
   inputs: inputs(names),
 });
+
+const filledIn = {
+  name: 'Zoë – 12 €',
+  الاسم: 'محمد بن علي',
+  agree: '',
+  size: 'Large',
+  country: ['Qatar'],
+  colours: ['Red'],
+};
 
 /** Each has a file in packages/golden/golden, which Node and every browser must match. */
 export const goldenCases: readonly GoldenCase[] = [
@@ -97,6 +112,21 @@ export const goldenCases: readonly GoldenCase[] = [
     unlock(`encrypted-${name}`),
   ),
   unlock('structure'),
+  // Text and lines on pages (docs/tools/stamps.md), also on turned and cropped ones.
+  ...['plain', 'structure', 'geometry', 'encrypted-aes-256', 'forms'].map(stamp),
+  // Forms (docs/tools/forms.md).
+  ...[false, true].flatMap((flatten) => [
+    fill('forms', filledIn, flatten),
+    fill(
+      'form-detailed',
+      { notes: 'سطر أول\nand a second', city: 'الدوحة', days: ['tu'] },
+      flatten,
+    ),
+    fill('form-xfa', { name: 'Zoë' }, flatten),
+  ]),
+  flatten('forms', { forms: true, annotations: false }),
+  flatten('structure', { forms: false, annotations: true }),
+  flatten('form-pages', { forms: true, annotations: true }),
   // Pictures to pages and back (docs/tools/images.md).
   ...(
     [
@@ -115,6 +145,53 @@ export const goldenCases: readonly GoldenCase[] = [
     inputs: inputs(['structure']),
   })),
 ];
+
+function stamp(name: string): GoldenCase {
+  return {
+    name: `stamp-${name}`,
+    operation: {
+      type: 'stamp',
+      contents: [
+        {
+          type: 'text',
+          text: 'الصفحة 1 من 3 (Draft)',
+          size: 14,
+          color: [0.7, 0, 0],
+          direction: 'rtl',
+          align: 'start',
+        },
+        {
+          type: 'strokes',
+          size: [60, 30],
+          color: [0, 0, 0.5],
+          strokes: [{ width: 2, start: [2, 28], curves: [[20, -20, 40, 50, 58, 2]] }],
+        },
+      ],
+      places: [
+        { content: 0, page: 0, at: [100, 40] },
+        { content: 1, page: 0, at: [100, 80], size: [120, 60], rotation: -20 },
+        { content: 1, page: 0, at: [150, 150], opacity: 0.3, below: true },
+      ],
+    },
+    inputs: inputs([name]),
+  };
+}
+
+function fill(name: string, values: FormValues, isFlat: boolean): GoldenCase {
+  return {
+    name: `fill-${isFlat ? 'flat-' : ''}${name}`,
+    operation: { type: 'fill-form', values, flatten: isFlat },
+    inputs: inputs([name]),
+  };
+}
+
+function flatten(name: string, settings: FlattenSettings): GoldenCase {
+  return {
+    name: `flatten-${name}`,
+    operation: { type: 'flatten', settings },
+    inputs: inputs([name]),
+  };
+}
 
 function compress(name: string, settings: CompressSettings, label?: string): GoldenCase {
   return {

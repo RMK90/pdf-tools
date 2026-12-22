@@ -1,0 +1,78 @@
+{
+  "encryption": null,
+  "metadata": {},
+  "outline": [],
+  "fields": [],
+  "attachments": [],
+  "pages": [
+    {
+      "label": "1",
+      "mediaBox": [
+        0,
+        0,
+        612,
+        792
+      ],
+      "cropBox": [
+        0,
+        0,
+        612,
+        792
+      ],
+      "rotation": 0,
+      "text": "Plain page 1 line 1: synthetic text\nPlain page 1 line 2: synthetic text\nPlain page 1 line 3: synthetic text\nPlain page 1 line 4: synthetic text\nPlain page 1 line 5: synthetic text\nPlain page 1 line 6: synthetic text\nPlain page 1 line 7: synthetic text\nPlain page 1 line 8: synthetic text\nPlain page 1 line 9: synthetic text\nPlain page 1 line 10: synthetic text\nPlain page 1 line 11: synthetic text\nPlain page 1 line 12: synthetic text\nPlain page 1 line 13: synthetic text\nPlain page 1 line 14: synthetic text\nPlain page 1 line 15: synthetic text\nPlain page 1 line 16: synthetic text\nPlain page 1 line 17: synthetic text\nPlain page 1 line 18: synthetic text\nPlain page 1 line 19: synthetic text\nPlain page 1 line 20: synthetic text\nPlain page 1 line 21: synthetic text\nPlain page 1 line 22: synthetic text\nPlain page 1 line 23: synthetic text\nPlain page 1 line 24: synthetic text\nPlain page 1 line 25: synthetic text\n\n)Draft( 3  من1 الصفحة",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    },
+    {
+      "label": "2",
+      "mediaBox": [
+        0,
+        0,
+        612,
+        792
+      ],
+      "cropBox": [
+        0,
+        0,
+        612,
+        792
+      ],
+      "rotation": 0,
+      "text": "Plain page 2 line 1: synthetic text\nPlain page 2 line 2: synthetic text\nPlain page 2 line 3: synthetic text\nPlain page 2 line 4: synthetic text\nPlain page 2 line 5: synthetic text\nPlain page 2 line 6: synthetic text\nPlain page 2 line 7: synthetic text\nPlain page 2 line 8: synthetic text\nPlain page 2 line 9: synthetic text\nPlain page 2 line 10: synthetic text\nPlain page 2 line 11: synthetic text\nPlain page 2 line 12: synthetic text\nPlain page 2 line 13: synthetic text\nPlain page 2 line 14: synthetic text\nPlain page 2 line 15: synthetic text\nPlain page 2 line 16: synthetic text\nPlain page 2 line 17: synthetic text\nPlain page 2 line 18: synthetic text\nPlain page 2 line 19: synthetic text\nPlain page 2 line 20: synthetic text\nPlain page 2 line 21: synthetic text\nPlain page 2 line 22: synthetic text\nPlain page 2 line 23: synthetic text\nPlain page 2 line 24: synthetic text\nPlain page 2 line 25: synthetic text",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    },
+    {
+      "label": "3",
+      "mediaBox": [
+        0,
+        0,
+        612,
+        792
+      ],
+      "cropBox": [
+        0,
+        0,
+        612,
+        792
+      ],
+      "rotation": 0,
+      "text": "Plain page 3 line 1: synthetic text\nPlain page 3 line 2: synthetic text\nPlain page 3 line 3: synthetic text\nPlain page 3 line 4: synthetic text\nPlain page 3 line 5: synthetic text\nPlain page 3 line 6: synthetic text\nPlain page 3 line 7: synthetic text\nPlain page 3 line 8: synthetic text\nPlain page 3 line 9: synthetic text\nPlain page 3 line 10: synthetic text\nPlain page 3 line 11: synthetic text\nPlain page 3 line 12: synthetic text\nPlain page 3 line 13: synthetic text\nPlain page 3 line 14: synthetic text\nPlain page 3 line 15: synthetic text\nPlain page 3 line 16: synthetic text\nPlain page 3 line 17: synthetic text\nPlain page 3 line 18: synthetic text\nPlain page 3 line 19: synthetic text\nPlain page 3 line 20: synthetic text\nPlain page 3 line 21: synthetic text\nPlain page 3 line 22: synthetic text\nPlain page 3 line 23: synthetic text\nPlain page 3 line 24: synthetic text\nPlain page 3 line 25: synthetic text",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    }
+  ]
+}

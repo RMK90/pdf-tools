@@ -7,6 +7,10 @@ declare module 'mupdf/wasm?url' {
   const url: string;
   export default url;
 }
+declare module '*.ttf?url' {
+  const url: string;
+  export default url;
+}
 interface ImportMeta {
   readonly env: { readonly DEV: boolean };
 }
