@@ -9,6 +9,12 @@ interface Props {
   readonly onFiles: (files: readonly File[]) => void;
 }
 
+function label(multiple: boolean, isCompact: boolean) {
+  if (multiple) return isCompact ? 'files.addMore' : 'files.choose';
+  // A tool for one file replaces the file it has.
+  return isCompact ? 'files.chooseOther' : 'files.chooseOne';
+}
+
 /** Takes files that are chosen, or dropped or pasted anywhere in the tool. */
 export function FilePicker({ accepts, multiple, isCompact, onFiles }: Props) {
   const { t } = useLanguage();
@@ -50,7 +56,7 @@ export function FilePicker({ accepts, multiple, isCompact, onFiles }: Props) {
   return (
     <div class="picker" data-over={isOver} data-compact={isCompact}>
       <label class="button" data-kind={isCompact ? 'plain' : 'main'}>
-        {t(isCompact ? 'files.addMore' : 'files.choose')}
+        {t(label(multiple, isCompact))}
         <input
           class="visually-hidden"
           type="file"
@@ -63,7 +69,7 @@ export function FilePicker({ accepts, multiple, isCompact, onFiles }: Props) {
           }}
         />
       </label>
-      <p class="hint">{t('files.hint')}</p>
+      <p class="hint">{t(multiple ? 'files.hint' : 'files.hintOne')}</p>
     </div>
   );
 }

@@ -122,7 +122,12 @@ function ToolView({ tool, model, locale, maxBytes, comfortable }: ToolViewProps)
         </>
       )}
       <Problem job={job} />
-      <Announcement notice={notice} maxBytes={maxBytes} choice={grid?.choice} />
+      <Announcement
+        notice={notice}
+        maxBytes={maxBytes}
+        multiple={tool.multiFile}
+        choice={grid?.choice}
+      />
     </div>
   );
 }
@@ -193,10 +198,11 @@ function Problem({ job }: { job: JobState }) {
 interface AnnouncementProps {
   readonly notice: Notice | undefined;
   readonly maxBytes: number;
+  readonly multiple: boolean;
   readonly choice: PageChoice | undefined;
 }
 
-function Announcement({ notice, maxBytes, choice }: AnnouncementProps) {
+function Announcement({ notice, maxBytes, multiple, choice }: AnnouncementProps) {
   // Everyone can see that a file moved. Why something did not happen has to be said.
   const isVisible =
     notice?.type === 'too-large' ||
@@ -204,12 +210,19 @@ function Announcement({ notice, maxBytes, choice }: AnnouncementProps) {
     (notice?.type === 'added' && notice.wrongType !== undefined);
   return (
     <p role="status" class={isVisible ? 'notice' : 'visually-hidden'}>
-      {notice !== undefined && <NoticeText notice={notice} maxBytes={maxBytes} choice={choice} />}
+      {notice !== undefined && (
+        <NoticeText notice={notice} maxBytes={maxBytes} multiple={multiple} choice={choice} />
+      )}
     </p>
   );
 }
 
-function NoticeText({ notice, maxBytes, choice }: AnnouncementProps & { notice: Notice }) {
+function NoticeText({
+  notice,
+  maxBytes,
+  multiple,
+  choice,
+}: AnnouncementProps & { notice: Notice }) {
   const { locale, t, parts } = useLanguage();
   switch (notice.type) {
     case 'pages':
@@ -225,7 +238,13 @@ function NoticeText({ notice, maxBytes, choice }: AnnouncementProps & { notice: 
       );
     }
     case 'too-large':
-      return <Parts of={parts('files.tooLarge', { limit: formatBytes(locale, maxBytes) })} />;
+      return (
+        <Parts
+          of={parts(multiple ? 'files.tooLarge' : 'files.tooLargeOne', {
+            limit: formatBytes(locale, maxBytes),
+          })}
+        />
+      );
     case 'moved': {
       const { name, position, total } = notice;
       return <Parts of={parts('files.moved', { name, position, total })} />;

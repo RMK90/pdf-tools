@@ -391,6 +391,32 @@ test('a second file takes the place of the first, and files above the limit are 
   await expect(frame.locator('[data-file] [data-name]')).toHaveText(['other.pdf']);
 });
 
+for (const locale of ['en', 'ar'] as const) {
+  test(`a tool for one file asks for one file, in ${locale}`, async ({ page }) => {
+    const t = createTranslator(locale);
+    const frame = await openTool(page, tool('split', locale));
+    const picker = frame.locator('.picker');
+    await expect(picker.locator('label')).toHaveText(t('files.chooseOne'));
+    await expect(picker.locator('.hint')).toHaveText(t('files.hintOne'));
+    await chooseFiles(frame, [pdfFile('report.pdf', 3)]);
+    await expect(picker.locator('label')).toHaveText(t('files.chooseOther'));
+    await frame.evaluate(() => {
+      const file = new File(['x'], 'huge.pdf', { type: 'application/pdf' });
+      Object.defineProperty(file, 'size', { value: 500_000_001 });
+      const transfer = new DataTransfer();
+      Object.defineProperty(transfer, 'files', { value: [file] });
+      document.body.dispatchEvent(
+        Object.defineProperty(new DragEvent('drop', { bubbles: true }), 'dataTransfer', {
+          value: transfer,
+        }),
+      );
+    });
+    // The words before the limit, which is formatted for the locale.
+    const [before = ''] = t('files.tooLargeOne', { limit: '\u0000' }).split('\u0000');
+    await expect(frame.getByRole('status')).toContainText(before);
+  });
+}
+
 test('turning pages is not animated for people who ask for less motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const { ui } = await open(page, tool('rotate'), 'en', 'rotate');

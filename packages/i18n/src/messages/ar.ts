@@ -25,6 +25,9 @@ export const ar = {
   'files.choose': 'اختر الملفات',
   'files.addMore': 'أضف ملفات أخرى',
   'files.hint': 'يمكنك أيضًا إفلات الملفات هنا أو لصقها.',
+  'files.chooseOne': 'اختر ملفًا',
+  'files.chooseOther': 'اختر ملفًا آخر',
+  'files.hintOne': 'يمكنك أيضًا إفلات ملف هنا أو لصقه.',
   'files.list': 'الملفات بالترتيب',
   'files.pages': {
     zero: 'بلا صفحات',
@@ -58,6 +61,7 @@ export const ar = {
     other: 'استُبعد {count} ملف لأن هذه الأداة لا تقرأ هذا النوع.',
   },
   'files.tooLarge': 'لم يُضَف شيء. الحد الأقصى لحجم الملفات معًا هو {limit}.',
+  'files.tooLargeOne': 'لم يُضَف شيء. الحد الأقصى لحجم الملف هو {limit}.',
   'files.needMore': {
     zero: 'لا حاجة إلى ملفات أخرى.',
     one: 'أضف ملفًا آخر.',
@@ -78,7 +82,7 @@ export const ar = {
   'pages.page': 'الصفحة {number}',
   'pages.choose': 'التحديد',
   'pages.all': 'الكل',
-  'pages.none': 'لا شيء',
+  'pages.none': 'إلغاء التحديد',
   'pages.odd': 'الصفحات الفردية',
   'pages.even': 'الصفحات الزوجية',
   'pages.invert': 'عكس التحديد',
