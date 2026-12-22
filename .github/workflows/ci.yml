@@ -77,7 +77,8 @@ jobs:
   e2e-browser:
     name: e2e (${{ matrix.project }})
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # About 7 minutes, but installing the system packages of the browsers once took 17.
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:

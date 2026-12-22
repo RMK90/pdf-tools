@@ -16,19 +16,20 @@ import {
   rotations,
   tool,
   type Ui,
+  press,
 } from './pages-ui.ts';
 
 /** What each tool does by mouse or finger, and what the result must be. */
 const byPointer: Record<string, (page: Page, frame: Frame, ui: Ui) => Promise<void>> = {
   // Two groups of neighbouring pages, chosen by clicking, give two files.
   split: async (page, frame, ui) => {
-    for (const number of [1, 2, 3]) await ui.cell(number).click();
-    await ui.button(ui.t('parts.add')).click();
-    for (const number of [4, 5]) await ui.cell(number).click();
+    for (const number of [1, 2, 3]) await press(ui.cell(number));
+    await press(ui.button(ui.t('parts.add')));
+    for (const number of [4, 5]) await press(ui.cell(number));
     await expect(ui.status).toHaveText(ui.t('parts.added', { page: 5, part: 2 }));
     await expect(ui.cell(3)).toHaveAttribute('data-part', '0');
     await expect(ui.cell(4)).toHaveAttribute('data-part', '1');
-    await ui.start.click();
+    await press(ui.start);
     const parts = frame.locator('.results a[download]');
     await expect(parts).toHaveCount(2);
     const first = await download(page, parts.first());
@@ -41,22 +42,22 @@ const byPointer: Record<string, (page: Page, frame: Frame, ui: Ui) => Promise<vo
     expect(pageNumbers(openPdf(unpacked['report-part-2.pdf'] ?? new Uint8Array()))).toEqual([4, 5]);
   },
   'extract-pages': async (page, frame, ui) => {
-    await ui.cell(2).click();
-    await ui.cell(5).click();
+    await press(ui.cell(2));
+    await press(ui.cell(5));
     await expect(ui.ranges).toHaveValue('2, 5');
-    await ui.start.click();
+    await press(ui.start);
     const result = await download(page, resultLink(frame));
     expect(result.name).toBe('report-extracted.pdf');
     expect(pageNumbers(openPdf(result.bytes))).toEqual([2, 5]);
   },
   'delete-pages': async (page, frame, ui) => {
-    await ui.cell(1).click();
-    await ui.cell(2).click();
+    await press(ui.cell(1));
+    await press(ui.cell(2));
     await expect(ui.cell(2).locator('.page-mark')).toBeVisible();
     // Said after its name, for people who cannot see the mark.
     await expect(ui.cell(2)).toHaveAccessibleDescription(ui.t('pages.willGo'));
     await expect(ui.status).toHaveText(ui.t('pages.marked', { page: 2 }));
-    await ui.start.click();
+    await press(ui.start);
     const result = await download(page, resultLink(frame));
     expect(result.name).toBe('report-pages-deleted.pdf');
     expect(pageNumbers(openPdf(result.bytes))).toEqual([3, 4, 5, 6, 7, 8]);
@@ -64,18 +65,18 @@ const byPointer: Record<string, (page: Page, frame: Frame, ui: Ui) => Promise<vo
   reorder: async (page, frame, ui) => {
     await dragPage(page, ui, 1, 3);
     await expect(ui.status).toHaveText(ui.t('pages.moved', { page: 1, position: 3, total: 8 }));
-    await ui.start.click();
+    await press(ui.start);
     const result = await download(page, resultLink(frame));
     expect(result.name).toBe('report-reordered.pdf');
     expect(pageNumbers(openPdf(result.bytes))).toEqual([2, 3, 1, 4, 5, 6, 7, 8]);
   },
   rotate: async (page, frame, ui) => {
-    await ui.button(ui.t('pages.rotatePage', { number: 2 })).click();
+    await press(ui.button(ui.t('pages.rotatePage', { number: 2 })));
     await expect(ui.status).toHaveText(ui.t('pages.rotated', { page: 2, degrees: 90 }));
     // With no page chosen, the buttons above the grid turn them all.
-    await ui.button(ui.t('pages.rotateLeft')).click();
+    await press(ui.button(ui.t('pages.rotateLeft')));
     await expect(ui.status).toHaveText(ui.t('pages.rotatedMany', { count: 8 }));
-    await ui.start.click();
+    await press(ui.start);
     const result = await download(page, resultLink(frame));
     expect(result.name).toBe('report-rotated.pdf');
     expect(rotations(openPdf(result.bytes))).toEqual([270, 0, 270, 270, 270, 270, 270, 270]);
@@ -162,7 +163,7 @@ for (const { path, locale, id } of pageTools) {
     test('has no accessibility problems, and fits the narrowest phone', async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 640 });
       const { frame, ui } = await open(page, path, locale, id);
-      await ui.cell(2).click();
+      await press(ui.cell(2));
       const { violations } = await new AxeBuilder({ page }).analyze();
       expect(violations.map(({ id, nodes }) => [id, nodes.map((node) => node.html)])).toEqual([]);
       const sideways = await frame.evaluate(
@@ -208,7 +209,7 @@ test('a file of 2,000 pages can be gone through to its end, and its last page ta
   expect(await ui.cells.count()).toBeLessThan(100);
   await ui.ranges.fill('last');
   await expect(ui.focused).toHaveAttribute('aria-selected', 'true');
-  await ui.start.click();
+  await press(ui.start);
   const result = await download(page, resultLink(frame));
   expect(result.name).toBe('long-page-2000.pdf');
   expect(pageNumbers(openPdf(result.bytes))).toEqual([2000]);
@@ -229,7 +230,7 @@ test('a second file takes the place of the first, and files above the limit are 
   page,
 }) => {
   const { frame, ui } = await open(page, tool('delete-pages'), 'en', 'delete-pages');
-  await ui.cell(1).click();
+  await press(ui.cell(1));
   await frame.locator('input[type=file]').setInputFiles([pdfFile('other.pdf', 3)]);
   await expect(frame.locator('[data-file] [data-name]')).toHaveText(['other.pdf']);
   await expect(ui.cells).toHaveCount(3);

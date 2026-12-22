@@ -2,7 +2,7 @@ import { expect, test, type Frame } from '@playwright/test';
 import { createTranslator } from '@pdf-tools/i18n';
 import { chooseFiles, fixtureFile, openTool, pdfFile, resultLink, toolPages } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
-import { download, openPdf } from './pages-ui.ts';
+import { download, openPdf, press } from './pages-ui.ts';
 
 const t = createTranslator('en');
 const pathOf = (id: string) => {
@@ -51,7 +51,7 @@ for (const id of Object.keys(before)) {
       },
       async operate() {
         await before[id]?.(frame);
-        await frame.locator('[data-action=start]').click();
+        await press(frame.locator('[data-action=start]'));
         const { bytes } = await download(page, resultLink(frame));
         expect(protectionOf(bytes)).toEqual({
           needsPassword: true,

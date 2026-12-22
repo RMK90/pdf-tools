@@ -65,6 +65,26 @@ export async function open(
   return { frame, ui };
 }
 
+/**
+ * Clicks a control of the tool frame once the frame has been drawn where it scrolled to. Chromium
+ * gives a click on a cross-origin frame that is not drawn yet to the page around it, and under
+ * load a long page can scroll faster than the frame draws.
+ */
+export async function press(control: Locator): Promise<void> {
+  await control.scrollIntoViewIfNeeded();
+  await control.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            resolve();
+          });
+        });
+      }),
+  );
+  await control.click();
+}
+
 export async function download(page: Page, link: Locator) {
   const event = page.waitForEvent('download');
   await link.click();
