@@ -89,10 +89,10 @@ the home page: https://pdf-tools-staging-shell.pdf-tools-staging.workers.dev/en/
 Each starts from the home page, where the tools are now in groups. Try them in English, and at least
 steps 24, 27 and 28 in Arabic too.
 
-20. **Photos to PDF.** Open "Images to PDF" and pick two photos from the phone, one of them taken
+20. **Photos to PDF.** Open "Convert images to PDF" and pick two photos from the phone, one of them taken
     upright. Both should be the right way up in the file. On an iPhone, this also tests its own
     format (HEIC).
-21. **PDF to pictures.** Open "PDF to images" with `small-1.pdf`. Download one picture, and all.
+21. **PDF to pictures.** Open "Convert a PDF to images" with `small-1.pdf`. Download one picture, and all.
 22. **Resize.** Open "Resize an image", pick a photo, and set a limit of 50 KB. The result should name its
     size, and be below 50 KB.
 23. **Protect and unlock.** Protect `small-1.pdf` with a password, and open the result in the phone's
@@ -102,7 +102,7 @@ steps 24, 27 and 28 in Arabic too.
     name as text, in Arabic too. Save and check it in the phone's viewer.
 25. **Fill in a form.** If you have a PDF form without private details, fill it in. The keyboard of
     the phone must not hide the field.
-26. **Watermark.** Open "Add a watermark" with `small-1.pdf`. Type a word in Arabic and change the angle. The
+26. **Watermark.** Open "Add a watermark to a PDF" with `small-1.pdf`. Type a word in Arabic and change the angle. The
     preview should follow, and the saved file should look the same.
 27. **Page numbers.** Add numbers with Arabic-Indic digits to `small-2.pdf`.
 28. **Crop.** Open "Crop a PDF" with `small-1.pdf`. Draw a box with a finger, then drag a corner. Try
