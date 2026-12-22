@@ -52,8 +52,16 @@ test.beforeEach(async ({ page }) => {
   await page.route(
     (url) => url.origin === config.origins.shell,
     async (route) => {
-      const headers = { ...route.request().headers(), 'x-omit-policy': '1' };
-      await route.continue({ headers });
+      // The test server leaves it out when asked. Chromium would not let a page served by the test
+      // itself load the tool from this computer, so only a published site is changed in the browser.
+      if (config.siteEnv === 'development') {
+        await route.continue({ headers: { ...route.request().headers(), 'x-omit-policy': '1' } });
+        return;
+      }
+      const response = await route.fetch();
+      const headers = { ...response.headers() };
+      delete headers['content-security-policy'];
+      await route.fulfill({ response, headers });
     },
   );
 });

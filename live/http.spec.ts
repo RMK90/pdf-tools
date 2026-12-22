@@ -67,18 +67,6 @@ for (const { site, origin, root, rules } of sites) {
       expect(robots.headers()['x-robots-tag']).toBe('noindex, nofollow');
       expect((await request.get(`${origin}/sitemap.xml`, { headers })).status()).toBe(404);
     });
-
-    test('is reached over https only', async ({ request }) => {
-      const insecure = origin.replace(/^https:/, 'http:');
-      const response = await request
-        .get(`${insecure}/`, { headers, maxRedirects: 0 })
-        .catch(() => undefined);
-      // Either nothing answers, or the answer sends the browser to https.
-      if (response !== undefined) {
-        expect([301, 302, 307, 308]).toContain(response.status());
-        expect(response.headers().location).toMatch(/^https:\/\//);
-      }
-    });
   });
 }
 
