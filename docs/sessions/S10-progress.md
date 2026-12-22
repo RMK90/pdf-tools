@@ -6,11 +6,11 @@ Read this first after a restart. One branch and one PR per batch, merged when CI
 | Batch | Branch | State |
 | --- | --- | --- |
 | A mobile performance | `s10a-mobile-perf` | merged (#13), on staging, live checks passed |
-| B images | `s10b-images` | built, in review (#14) |
+| B images | `s10b-images` | merged (#14) |
 | C protection | `s10c-protection` | built, in review (#15) |
-| D signing and forms | `s10d-sign-forms` | built, in review |
-| E text stamps | `s10e-stamps` | built, in review |
-| F crop and properties | `s10f-crop-metadata` | |
+| D signing and forms | `s10d-sign-forms` | built, in review (#16) |
+| E text stamps | `s10e-stamps` | built, in review (#17) |
+| F crop and properties | `s10f-crop-metadata` | built, in review |
 | G links and leftovers | `s10g-links-perf` | |
 
 ## Tools done
@@ -28,6 +28,8 @@ Read this first after a restart. One branch and one PR per batch, merged when CI
 | `watermark` | itself |
 | `page-numbers` | itself |
 | `header-footer` | itself |
+| `crop` | itself |
+| `metadata` | itself |
 
 ## Tools dropped
 
@@ -54,6 +56,8 @@ None.
 - E: the preview and the saved file come from one plan.
 - E: the total in "1 / N" is the last number used, so a cover that is left out is not counted.
 - E: the date of headers follows the direction of the document: Arabic for right to left, English otherwise.
+- F: what a tool takes out is dropped from the saved file. Before, the text of a flattened note stayed in it, unseen. Found in this session, never on staging.
+- F: changing properties removes the XMP part of the file, since it would keep the old values.
 
 ## Arabic texts to review
 
@@ -66,7 +70,9 @@ None.
 - `packages/i18n/src/messages/ar.ts`: `stage.*` (7 keys), `sign.*` (29 keys), `colour.*` (3 keys), `form.*` (4 keys), `error.unsupported-text` (new)
 - `packages/i18n/src/content/watermark.ts`, `page-numbers.ts`, `header-footer.ts`: all (new)
 - `packages/i18n/src/messages/ar.ts`: `stamp.*` (5 keys) (new)
+- `packages/i18n/src/content/crop.ts`, `metadata.ts`: all (new)
+- `packages/i18n/src/messages/ar.ts`: `crop.*` (3 keys), `properties.*` (4 keys) (new)
 
 ## Next step
 
-Merge B, C and D in this order, deploying after each. Then E.
+Merge C, D, E and F in this order, deploying after each. Then G.
