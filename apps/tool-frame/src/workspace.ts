@@ -257,18 +257,21 @@ export class Workspace implements ToolModel {
       }
       this.#open.set(key, { file, session, id });
       const pages = await engine.pageCount(id);
+      let shown: PagesState | undefined;
       if (this.#setup.showsPages) {
         const shapes = (await engine.pageSizes(id)).map(([width, height]) => ({ width, height }));
         // For splitting at bookmarks. A file whose outline cannot be read has none.
         const chapters = await engine.outlinePages(id).catch(() => []);
-        if (!this.#has(key)) return;
-        this.#update({ pages: initialPages(shapes, chapters) });
+        shown = initialPages(shapes, chapters);
       }
       // A file whose first page cannot be drawn may still be merged.
       const thumbnail = await engine
         .renderPage(id, 0, { fit: THUMBNAIL_SIZE })
         .catch(() => undefined);
+      if (!this.#has(key)) return;
       this.#setFile(key, { type: 'ready', pages, thumbnail });
+      // Only now, so that the grid that shows them can ask for their pictures at once.
+      if (shown !== undefined) this.#update({ pages: shown });
     } catch (error) {
       const code = codeOf(error);
       if (code === 'encrypted-needs-password') {

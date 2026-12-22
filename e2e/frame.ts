@@ -87,7 +87,9 @@ export async function chooseFiles(
   await expect(frame.locator('[data-file=opening]')).toHaveCount(0);
 }
 
-export const resultLink = (frame: Frame): Locator => frame.locator('#tool a[download]');
+/** The main link of the result: the file, or the ZIP of several. */
+export const resultLink = (frame: Frame): Locator =>
+  frame.locator('#tool a[download][data-kind=main]');
 
 export async function merge(frame: Frame): Promise<void> {
   await frame.locator('[data-action=start]').click();

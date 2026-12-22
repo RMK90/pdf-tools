@@ -21,6 +21,8 @@ interface Props {
 const MIN_CELL = 128;
 /** Below the picture: the number of the page. */
 const LABEL_BLOCK = 32;
+/** Around the picture, on both sides together: twice the padding of .page-cell. */
+const CELL_PADDING = 16;
 /** Rows drawn above and below the visible ones, so that scrolling shows no gaps. */
 const SPARE_ROWS = 2;
 /** Pictures asked for beyond the visible rows, so that they are ready when scrolled to. */
@@ -127,7 +129,8 @@ export function PageGrid({ pages, setup, images, name, canChoose, onEdit }: Prop
     const cell = grid.current?.querySelector<HTMLElement>(`[data-position="${String(target)}"]`);
     if (cell === null || cell === undefined) return;
     pendingFocus.current = undefined;
-    cell.focus({ preventScroll: true });
+    // The grid has scrolled it into view; the page around may still have to.
+    cell.focus();
   });
 
   const onKeyDown = (event: KeyboardEvent) => {
@@ -256,6 +259,7 @@ export function PageGrid({ pages, setup, images, name, canChoose, onEdit }: Prop
           data-position={position}
           aria-selected={canChoose ? pages.selected.has(item.page) : undefined}
           aria-label={t('pages.page', { number: item.page + 1 })}
+          aria-describedby={isMarked ? `${keysId}-mark` : undefined}
           aria-colindex={column + 1}
           tabIndex={position === focused ? 0 : -1}
           data-marked={isMarked}
@@ -263,11 +267,17 @@ export function PageGrid({ pages, setup, images, name, canChoose, onEdit }: Prop
           data-drop={dropSide}
           {...cellEvents(position)}
         >
-          <Sheet item={item} shape={pages.shapes[item.page]} url={images.get(item.page)} />
+          <Sheet
+            item={item}
+            shape={pages.shapes[item.page]}
+            url={images.get(item.page)}
+            box={layout.cell - CELL_PADDING}
+          />
           <span class="page-number" aria-hidden="true">
             {item.page + 1}
           </span>
-          {isMarked && <span class="page-mark">{t('pages.willGo')}</span>}
+          {/* A state, not a part of the name: drawn by CSS, read from the description. */}
+          {isMarked && <span class="page-mark" data-text={t('pages.willGo')} />}
           {setup.canRotate && (
             <button
               type="button"
@@ -353,6 +363,11 @@ export function PageGrid({ pages, setup, images, name, canChoose, onEdit }: Prop
         </div>
       )}
       {setup.canMove && <MoveTo count={count} canMove={chosen > 0} onEdit={onEdit} />}
+      {setup.choice === 'remove' && (
+        <span id={`${keysId}-mark`} hidden>
+          {t('pages.willGo')}
+        </span>
+      )}
       <p id={keysId} class="hint">
         {t('pages.keys')}
         {setup.canRotate && ` ${t('pages.keysRotate')}`}
@@ -385,24 +400,27 @@ export function PageGrid({ pages, setup, images, name, canChoose, onEdit }: Prop
   );
 }
 
-function Sheet({
-  item,
-  shape,
-  url,
-}: {
-  item: PageItem;
-  shape: PageShape | undefined;
-  url: string | undefined;
-}) {
+interface SheetProps {
+  readonly item: PageItem;
+  readonly shape: PageShape | undefined;
+  readonly url: string | undefined;
+  /** The side of the square that holds the sheet, in pixels. */
+  readonly box: number;
+}
+
+function Sheet({ item, shape, url, box }: SheetProps) {
   const { width = 1, height = 1 } = shape ?? {};
-  // The sheet fills the square that holds it, whichever way it is turned.
+  // The sheet fills the square, whichever way it is turned. Sizes are exact, because percentages
+  // of a box sized by its aspect ratio are read differently by each browser.
+  const side = Math.max(box, 0);
+  const scale = side / Math.max(width, height);
   const style = {
-    aspectRatio: `${String(width)} / ${String(height)}`,
-    [width >= height ? 'inlineSize' : 'blockSize']: '100%',
+    inlineSize: `${String(Math.round(width * scale))}px`,
+    blockSize: `${String(Math.round(height * scale))}px`,
     rotate: `${String(item.rotation)}deg`,
   };
   return (
-    <div class="page-frame">
+    <div class="page-frame" style={{ blockSize: `${String(side)}px` }}>
       <div class="page-sheet" style={style}>
         {url === undefined ? (
           <span class="page-placeholder" aria-hidden="true">

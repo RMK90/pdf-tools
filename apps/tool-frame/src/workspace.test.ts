@@ -336,6 +336,19 @@ describe('the pages of a file', () => {
     expect(changed).toHaveBeenCalledOnce();
   });
 
+  test('pictures asked for as soon as the pages are known are sent for', async () => {
+    // The grid appears with the pages, and asks for its pictures at once.
+    const stop = workspace.subscribe(({ pages }) => {
+      if (pages === undefined) return;
+      stop();
+      workspace.pageImages.want([0]);
+    });
+    await ready();
+    await vi.waitFor(() => {
+      expect(fake.wishes.at(-1)?.[1]).toEqual([0]);
+    });
+  });
+
   test('several results come with each part and one archive of them all', async () => {
     await ready();
     const part = (name: string) => ({ name, blob: new Blob([name]) });

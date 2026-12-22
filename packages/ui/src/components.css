@@ -352,15 +352,12 @@
   align-items: center;
   justify-content: center;
   inline-size: 100%;
-  aspect-ratio: 1;
-  min-block-size: 0;
 }
 .page-sheet {
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: center;
-  max-inline-size: 100%;
-  max-block-size: 100%;
   background: #ffffff;
   box-shadow: 0 0 0 1px var(--color-border);
   transition: rotate var(--motion-fast);
@@ -387,6 +384,9 @@
   color: var(--color-surface);
   font-size: var(--text-small);
   text-align: center;
+}
+.page-mark::after {
+  content: attr(data-text);
 }
 .page-action {
   position: absolute;
