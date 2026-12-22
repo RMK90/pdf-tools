@@ -39,7 +39,7 @@ Each row was attacked in Chromium, Firefox and WebKit.
 | Read, import, embed or revoke the result, knowing its exact `blob:` address | Blocked |
 | Read localStorage, sessionStorage, IndexedDB, Cache or OPFS of the frame | Blocked |
 | Load the frame's scripts or engine | Blocked |
-| Learn anything from messages | Only the tool state, an error code and a coarse height |
+| Learn anything from messages | Only the tool state, an error code and a coarse height. With `?perf=1`, outside production, the shell asks for the panel of measurements; the panel stays in the frame and nothing comes back |
 | Another website embeds the tool | Refused by `frame-ancestors` |
 | A third-party script added inside the frame | Refused by the policy, never requested |
 

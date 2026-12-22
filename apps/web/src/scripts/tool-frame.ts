@@ -26,6 +26,10 @@ if (frame && src !== undefined && locale !== undefined && tool !== undefined) {
       locale,
       tool,
       ...(variant === undefined ? {} : { variant }),
+      // Asks for measurements, for tests on real phones. Not in builds for production.
+      ...(__DIAGNOSTICS__ && new URLSearchParams(location.search).get('perf') === '1'
+        ? { perf: true as const }
+        : {}),
     });
   });
   // Set here and not in the HTML, so that the frame cannot finish loading before we listen.

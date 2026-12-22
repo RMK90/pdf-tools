@@ -87,6 +87,25 @@ the home page: https://pdf-tools-staging-shell.pdf-tools-staging.workers.dev/en/
 If you have more than one browser on the phone (for example Chrome and Samsung Internet, or
 Safari and Firefox), repeat steps 1 to 8 in the second one.
 
+## How fast it is
+
+The site can show its own measurements on staging. They never leave the phone, so a screenshot is
+the only way to share them. Do this on each phone, on mobile data if you can.
+
+20. **First visit.** Close all tabs of the site and clear the browser's cache, or use a private tab.
+    Open https://pdf-tools-staging-shell.pdf-tools-staging.workers.dev/en/merge-pdf/?perf=1 (note the
+    `?perf=1` at the end). A dashed box, "Measurements", appears under the tool. Choose `small-1.pdf`
+    and `small-2.pdf`, merge, and take a **screenshot of the box**.
+21. **Second visit.** Open the same address again, without clearing anything. Do the same and take
+    another screenshot. "Engine: download" should be far smaller now.
+22. **Many pages.** Open `/en/extract-pdf-pages/?perf=1` on the same site with `large-55mb.pdf`.
+    Wait for the pages, tap page 1, extract, and take a screenshot.
+23. **Compression.** Open `/en/compress-pdf/?perf=1` with `large-55mb.pdf`. Compress and take a
+    screenshot.
+
+The Arabic pages take `?perf=1` too. iPhones do not say how much memory they have, so the first line
+reads "not known" there.
+
 ## What to write down
 
 For each phone and browser:

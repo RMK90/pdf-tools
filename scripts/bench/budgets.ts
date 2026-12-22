@@ -1,4 +1,4 @@
-/** The desktop budgets of SPECS.md 5.3. Mobile budgets wait for the test on real phones. */
+/** The desktop budgets of SPECS.md 5.3. */
 export const budgets = {
   /** Peak WebAssembly memory of the engine, in MB, for a job of 200 MB. */
   engineMemoryFor200MB: 1200,
@@ -8,6 +8,23 @@ export const budgets = {
   firstThumbnails2000: 1000,
   /** Share of frames over 50 ms while scrolling the pages. */
   slowFrameShare: 0.05,
+} as const;
+
+/**
+ * The budgets of SPECS.md 5.3 for phones, in ms: on slow 4G, with everything 4 times slower, as
+ * "pnpm bench:mobile" emulates it. Provisional until the owner's numbers from real phones.
+ */
+export const mobileBudgets = {
+  /** From asking for the page until the tool can take a file, with nothing cached. */
+  toolReady: 2800,
+  /** From choosing a file at once until it is open, with nothing cached. */
+  engineReadyCold: 35_000,
+  /** The same, with the engine in the browser's cache. */
+  engineReadyWarm: 330,
+  /** From choosing a file of 200 pages until the pages in view show their pictures. */
+  firstThumbnails200: 820,
+  /** Longest time in which the tool does not react. */
+  mainThreadStall: 115,
 } as const;
 
 export interface Measured {

@@ -2,7 +2,7 @@ import { provideWasm } from './wasm.ts';
 import type { ByteSource, EngineCalls } from './engine.ts';
 import { serveEngine } from './remote.ts';
 import { serveThumbnails } from './thumbnail-service.ts';
-import type { WorkerCompiled, WorkerStart } from './worker-messages.ts';
+import type { EngineLoad, WorkerCompiled, WorkerStart } from './worker-messages.ts';
 
 declare const self: DedicatedWorkerGlobalScope;
 
@@ -13,7 +13,7 @@ self.addEventListener(
     provideWasm(
       typeof wasm === 'string'
         ? WebAssembly.compileStreaming(fetch(wasm)).then((compiled) => {
-            self.postMessage({ wasm: compiled } satisfies WorkerCompiled);
+            self.postMessage({ wasm: compiled, load: loadTimes(wasm) } satisfies WorkerCompiled);
             return compiled;
           })
         : wasm,
@@ -23,6 +23,16 @@ self.addEventListener(
   },
   { once: true },
 );
+
+/** Read once the engine is compiled. */
+function loadTimes(url: string): EngineLoad {
+  const [entry] = performance.getEntriesByName(url) as PerformanceResourceTiming[];
+  if (entry === undefined) return { transfer: 0, compile: 0 };
+  return {
+    transfer: entry.responseEnd - entry.startTime,
+    compile: Math.max(performance.now() - entry.responseEnd, 0),
+  };
+}
 
 // Imported on demand: the engine needs its WebAssembly module first.
 async function load(): Promise<EngineCalls> {

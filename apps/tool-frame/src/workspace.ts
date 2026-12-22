@@ -104,6 +104,17 @@ export class Workspace implements ToolModel {
     };
   }
 
+  /** Loads the engine before the first file needs it. One that fails to load is given up. */
+  async warmUp(): Promise<void> {
+    if (this.#session !== undefined) return;
+    const session = this.#engineSession();
+    try {
+      await session.engine.memoryBytes();
+    } catch {
+      this.#giveUp(session);
+    }
+  }
+
   get state(): ToolState {
     return this.#state;
   }
@@ -272,14 +283,11 @@ export class Workspace implements ToolModel {
         const chapters = await engine.outlinePages(id).catch(() => []);
         shown = initialPages(shapes, chapters);
       }
-      // A file whose first page cannot be drawn may still be merged.
-      const thumbnail = await engine
-        .renderPage(id, 0, { fit: THUMBNAIL_SIZE })
-        .catch(() => undefined);
       if (!this.#has(key)) return;
-      this.#setFile(key, { type: 'ready', pages, thumbnail });
+      this.#setFile(key, { type: 'ready', pages, thumbnail: undefined });
       // Only now, so that the grid that shows them can ask for their pictures at once.
       if (shown !== undefined) this.#update({ pages: shown });
+      void this.#drawPreview(key, session, id);
     } catch (error) {
       const code = codeOf(error);
       if (code === 'encrypted-needs-password') {
@@ -287,8 +295,25 @@ export class Workspace implements ToolModel {
         this.#setFile(key, { type: 'locked', isWrong, isChecking: false });
         return;
       }
-      if (code === 'engine-failure' && this.#session === session) this.#endSession();
+      if (code === 'engine-failure') this.#giveUp(session);
       this.#setFile(key, { type: 'failed', code });
+    }
+  }
+
+  /**
+   * The picture in the list of files. Drawn last: decoding a photograph takes a while on a phone,
+   * and neither the start button nor the grid of pages should wait for it.
+   */
+  async #drawPreview(key: string, session: EngineSession, id: DocumentId): Promise<void> {
+    if (this.#setup.showsPages) await this.#images.nextArrival();
+    if (this.#session !== session || this.#fileState(key)?.type !== 'ready') return;
+    // A file whose first page cannot be drawn may still be worked on.
+    const thumbnail = await session.engine
+      .renderPage(id, 0, { fit: THUMBNAIL_SIZE })
+      .catch(() => undefined);
+    const state = this.#fileState(key);
+    if (thumbnail !== undefined && state?.type === 'ready') {
+      this.#setFile(key, { ...state, thumbnail });
     }
   }
 
@@ -343,6 +368,10 @@ export class Workspace implements ToolModel {
   #engineSession(): EngineSession {
     this.#session ??= this.#setup.startEngine();
     return this.#session;
+  }
+
+  #giveUp(session: EngineSession): void {
+    if (this.#session === session) this.#endSession();
   }
 
   #endSession(): void {
@@ -409,6 +438,16 @@ class PageImageStore {
   subscribe(listener: () => void): () => void {
     this.#listeners.add(listener);
     return () => this.#listeners.delete(listener);
+  }
+
+  /** Settles when a picture arrives. */
+  nextArrival(): Promise<void> {
+    return new Promise((resolve) => {
+      const stop = this.subscribe(() => {
+        stop();
+        resolve();
+      });
+    });
   }
 
   /** Takes the pictures of one document from one engine. Pictures of any other are ignored. */

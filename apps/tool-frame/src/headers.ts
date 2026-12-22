@@ -27,8 +27,14 @@ export function documentHeaders(origins: SiteConfig['origins']): Headers {
   };
 }
 
-/** Extra headers for files under /assets/. No other origin has a reason to load them. */
-export const assetHeaders: Headers = { 'Cross-Origin-Resource-Policy': 'same-origin' };
+/**
+ * Extra headers for files under /assets/. No other origin has a reason to load them. Their names
+ * change with their content, so browsers keep them for good and never ask again.
+ */
+export const assetHeaders: Headers = {
+  'Cross-Origin-Resource-Policy': 'same-origin',
+  'Cache-Control': 'public, max-age=31536000, immutable',
+};
 
 /** The same rules in the "_headers" format that static hosts read. */
 export function headersFile(config: Pick<SiteConfig, 'origins' | 'siteEnv'>): string {

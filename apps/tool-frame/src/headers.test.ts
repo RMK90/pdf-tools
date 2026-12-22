@@ -31,7 +31,11 @@ test('sends the other isolation headers', () => {
     'X-Content-Type-Options': 'nosniff',
   });
   expect(documentHeaders(origins)['Permissions-Policy']).toMatch(/camera=\(\).*microphone=\(\)/);
-  expect(assetHeaders).toEqual({ 'Cross-Origin-Resource-Policy': 'same-origin' });
+  expect(assetHeaders).toEqual({
+    'Cross-Origin-Resource-Policy': 'same-origin',
+    // Their names change with their content, so a browser never has to ask again.
+    'Cache-Control': 'public, max-age=31536000, immutable',
+  });
 });
 
 test('without a server for jobs, the tool connects to its own origin only', () => {
@@ -54,5 +58,7 @@ test('tells search engines to stay away from staging, on every response', () => 
 test('writes them for static hosting', () => {
   const file = headersFile({ origins, siteEnv: 'development' });
   expect(file).toMatch(/^\/\*\n {2}Content-Security-Policy: default-src 'none'; /);
-  expect(file).toMatch(/\n\/assets\/\*\n {2}Cross-Origin-Resource-Policy: same-origin\n$/);
+  expect(file).toMatch(
+    /\n\/assets\/\*\n {2}Cross-Origin-Resource-Policy: same-origin\n {2}Cache-Control: public, max-age=31536000, immutable\n$/,
+  );
 });

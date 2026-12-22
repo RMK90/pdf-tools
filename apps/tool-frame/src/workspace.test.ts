@@ -25,7 +25,10 @@ function fakeEngine() {
   const wishes: [number, number[]][] = [];
   const listeners = new Set<(document: number, page: number, image: Blob) => void>();
   const renders: string[] = [];
+  let isBroken = false;
   const engine = {
+    memoryBytes: () =>
+      isBroken ? Promise.reject(new EngineError('engine-failure')) : Promise.resolve(1),
     open: (opened: File, password?: string) => {
       const { password: right, opensFreely = false, error } = behaviours.get(opened.name) ?? {};
       if (error !== undefined) return Promise.reject(new EngineError(error));
@@ -73,7 +76,10 @@ function fakeEngine() {
   const deliver = (document: number, page: number) => {
     for (const listener of listeners) listener(document, page, new Blob(['jpeg']));
   };
-  return { log, renders, start, namesOf, sessions: () => sessions, wishes, deliver };
+  const breakNext = (broken: boolean) => {
+    isBroken = broken;
+  };
+  return { log, renders, start, namesOf, sessions: () => sessions, wishes, deliver, breakNext };
 }
 
 let fake: ReturnType<typeof fakeEngine>;
@@ -115,6 +121,18 @@ describe('files', () => {
     expect(workspace.state.notice).toEqual({ type: 'added', count: 2 });
     await settle();
     expect(workspace.state.files[0]?.state).toMatchObject({ type: 'ready', pages: 3 });
+  });
+
+  test('can be worked on before their first page is drawn', async () => {
+    const seen: string[] = [];
+    workspace.subscribe(({ files: [entry] }) => {
+      if (entry?.state.type !== 'ready') return;
+      seen.push(entry.state.thumbnail === undefined ? 'ready' : 'drawn');
+    });
+    workspace.add([file('a.pdf')]);
+    await vi.waitFor(() => {
+      expect(seen).toEqual(['ready', 'drawn']);
+    });
   });
 
   test('a damaged file is marked and does not stop the others', async () => {
@@ -164,6 +182,34 @@ describe('files', () => {
     await vi.waitFor(() => {
       expect(fake.log).toEqual(['open a.pdf', 'close a.pdf']);
     });
+  });
+});
+
+describe('warming up', () => {
+  test('starts the engine that the first file then uses, and shows nothing of it', async () => {
+    const { state } = workspace;
+    await workspace.warmUp();
+    expect(workspace.state).toBe(state);
+    expect(fake.sessions()).toBe(1);
+    workspace.add([file('a.pdf')]);
+    await settle();
+    expect(fake.sessions()).toBe(1);
+  });
+
+  test('an engine that could not load is given up, so that the first file starts a new one', async () => {
+    fake.breakNext(true);
+    await workspace.warmUp();
+    fake.breakNext(false);
+    workspace.add([file('a.pdf')]);
+    await settle();
+    expect(fake.sessions()).toBe(2);
+    expect(states()).toEqual([['a.pdf', 'ready']]);
+  });
+
+  test('does nothing once an engine runs', async () => {
+    workspace.add([file('a.pdf')]);
+    await workspace.warmUp();
+    expect(fake.sessions()).toBe(1);
   });
 });
 
@@ -349,6 +395,23 @@ describe('the pages of a file', () => {
     expect(workspace.pageImages.get(2)).toMatch(/^blob:/);
     expect(workspace.pageImages.get(0)).toBeUndefined();
     expect(changed).toHaveBeenCalledOnce();
+  });
+
+  test('the pictures in the grid come before the one in the list of files', async () => {
+    await ready();
+    const thumbnail = () => {
+      const state = workspace.state.files[0]?.state;
+      return state?.type === 'ready' ? state.thumbnail : undefined;
+    };
+    workspace.pageImages.want([0]);
+    await vi.waitFor(() => {
+      expect(fake.wishes).toHaveLength(1);
+    });
+    expect(fake.renders).toEqual([]);
+    fake.deliver(fake.wishes[0]?.[0] ?? 0, 0);
+    await vi.waitFor(() => {
+      expect(thumbnail()).toBeDefined();
+    });
   });
 
   test('a page is drawn larger on request, to the size asked for', async () => {

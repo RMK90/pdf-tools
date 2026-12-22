@@ -7,4 +7,13 @@ export interface WorkerStart {
 /** Sent back once, so that the page can give the compiled engine to the next worker. */
 export interface WorkerCompiled {
   readonly wasm: WebAssembly.Module;
+  readonly load: EngineLoad;
+}
+
+/** How long loading the engine took, in ms. */
+export interface EngineLoad {
+  /** From asking for the file until all of it was there. Short when the browser had kept it. */
+  readonly transfer: number;
+  /** What compiling took beyond that: most of it happens while the file arrives. */
+  readonly compile: number;
 }

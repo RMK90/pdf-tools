@@ -4,13 +4,16 @@ import {
   send,
   stepHeight,
   type FrameMessage,
+  type ShellMessage,
 } from '@pdf-tools/frame-protocol';
 import { isLocale, locales, type Locale } from '@pdf-tools/i18n';
+import type { EngineSession } from '@pdf-tools/pdf-core';
 import { startEngine } from '@pdf-tools/pdf-core/browser';
 import type { FrameTool } from '@pdf-tools/tools';
 import { mountTool } from '@pdf-tools/ui';
 import { operations } from './operations.ts';
 import { statusOf } from './status.ts';
+import { scheduleWarmUp, warmUpPage } from './warm-up.ts';
 import { Workspace } from './workspace.ts';
 import '@pdf-tools/ui/tokens.css';
 import '@pdf-tools/ui/fonts.css';
@@ -20,16 +23,21 @@ import './page.css';
 const page = document.documentElement;
 
 /** Shows a tool in the frame. */
-function show(tool: FrameTool, locale: Locale, variant: string | undefined): Workspace {
+function show(
+  tool: FrameTool,
+  locale: Locale,
+  { variant, perf }: Pick<ShellMessage, 'variant' | 'perf'>,
+): Workspace {
   const root = document.querySelector('#tool');
   if (root === null) throw new Error('The page has no place for the tool');
   const maxBytes = Math.min(tool.limits.maxBytes, __LIMITS__.refuseAboveBytes);
+  let session: EngineSession | undefined;
   const workspace = new Workspace({
     accepts: tool.accepts,
     multiFile: tool.multiFile,
     showsPages: tool.run.pages !== undefined,
     maxBytes,
-    startEngine,
+    startEngine: () => (session = startEngine()),
     operate: operations[tool.run.operation],
   });
   // Phones have less memory for a page than computers. They are told by how they are operated.
@@ -47,6 +55,13 @@ function show(tool: FrameTool, locale: Locale, variant: string | undefined): Wor
         ? tool.variants[variant]
         : undefined,
   });
+  // The condition is known while building, so that no build for production holds the panel.
+  if (__DIAGNOSTICS__ && perf === true) {
+    void import('./diagnostics/index.ts').then(({ showDiagnostics }) => {
+      showDiagnostics(locale, workspace, () => session);
+    });
+  }
+  scheduleWarmUp(warmUpPage(root), () => void workspace.warmUp());
   return workspace;
 }
 
@@ -74,9 +89,9 @@ function waitForShell(): void {
       page.lang = locale;
       page.dir = locales[locale].dir;
       document.title = tool.text[locale]?.h1 ?? '';
-      const workspace = show(tool, locale, message.variant);
+      const workspace = show(tool, locale, message);
       reportStatus(workspace);
-      reportHeight(workspace);
+      reportHeight(workspace, message.perf === true);
     },
   });
 }
@@ -103,10 +118,14 @@ function reportStatus(workspace: Workspace): void {
  * it would jump under the pointer whenever a file goes or the work begins. The empty tool has the
  * same height everywhere, which the shell knows, so it is sent as zero.
  */
-function reportHeight(workspace: Workspace): void {
+function reportHeight(workspace: Workspace, hasPanel: boolean): void {
   let last = 0;
   const report = () => {
-    const isEmpty = workspace.state.files.length === 0 && workspace.state.job.type === 'idle';
+    // Below the empty tool, the panel of measurements needs room too.
+    const isEmpty =
+      !(__DIAGNOSTICS__ && hasPanel) &&
+      workspace.state.files.length === 0 &&
+      workspace.state.job.type === 'idle';
     const height = isEmpty ? 0 : stepHeight(page.getBoundingClientRect().height);
     if (height === last || (height < last && !isEmpty)) return;
     last = height;

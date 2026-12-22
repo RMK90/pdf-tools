@@ -5,6 +5,8 @@ describe('messages from the shell to the frame', () => {
   test.each([
     { type: 'init', locale: 'en', tool: 'merge' },
     { type: 'init', locale: 'ar', tool: 'compress-to-size', variant: '200-kb' },
+    { type: 'init', locale: 'en', tool: 'merge', perf: true },
+    { type: 'init', locale: 'en', tool: 'compress-to-size', variant: '200-kb', perf: true },
   ])('accepts %j', (message) => {
     expect(parseShellMessage(message)).toEqual(message);
   });
@@ -18,6 +20,14 @@ describe('messages from the shell to the frame', () => {
     ['a missing field', { type: 'init', locale: 'en' }],
     ['an extra field', { type: 'init', locale: 'en', tool: 'merge', file: 'a.pdf' }],
     ['an undefined variant', { type: 'init', locale: 'en', tool: 'merge', variant: undefined }],
+    [
+      'a wish for measurements that is not true',
+      { type: 'init', locale: 'en', tool: 'merge', perf: 'yes' },
+    ],
+    [
+      'an undefined wish for measurements',
+      { type: 'init', locale: 'en', tool: 'merge', perf: undefined },
+    ],
     ['an id that is not a plain identifier', { type: 'init', locale: 'en', tool: '../merge' }],
     ['a very long id', { type: 'init', locale: 'en', tool: 'a'.repeat(65) }],
     ['a value of the wrong type', { type: 'init', locale: 1, tool: 'merge' }],

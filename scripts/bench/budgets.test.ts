@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { budgets, overBudget } from './budgets.ts';
+import { budgets, mobileBudgets, overBudget } from './budgets.ts';
 
 test('the budgets of SPECS 5.3, for desktop', () => {
   expect(budgets).toEqual({
@@ -7,6 +7,16 @@ test('the budgets of SPECS 5.3, for desktop', () => {
     mainThreadStall: 100,
     firstThumbnails2000: 1000,
     slowFrameShare: 0.05,
+  });
+});
+
+test('the budgets of SPECS 5.3, for phones, under the 4x profile', () => {
+  expect(mobileBudgets).toEqual({
+    toolReady: 2800,
+    engineReadyCold: 35_000,
+    engineReadyWarm: 330,
+    firstThumbnails200: 820,
+    mainThreadStall: 115,
   });
 });
 
