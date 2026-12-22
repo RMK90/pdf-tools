@@ -34,5 +34,5 @@ What differs, and is therefore not covered by a corpus run:
 
 - **Reading files:** Node reads with `readSync`, browsers with `FileReaderSync`. Both feed the same block cache.
 - **Memory:** the runner allows 2 GB per file, about the limit of WebAssembly. A phone allows much less. Use `--memory` to try a lower limit.
-- **Speed:** several files run at once in Node. Use `pnpm bench` for times of the engine in browsers, and `pnpm bench:ui` for the merge tool as people use it.
+- **Speed:** several files run at once in Node. Use `pnpm bench` for times of the engine in browsers, `pnpm bench:ui` for the merge tool as people use it, and `pnpm bench:pages` for the grid of 2,000 pages and the page tools at 100 MB.
 - **Everything outside the engine:** interface, downloads, messages. The end-to-end tests cover those.

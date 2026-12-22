@@ -50,7 +50,7 @@ Status values: `proposed` (named in the plan, not yet verified), `verified` (lic
 | Tesseract.js | Latin OCR in browser | `tesseract.js` 7.0.0 | Apache-2.0 | verified | 2026-12-21 | Not installed. By default it downloads its worker, core and language data from cdn.jsdelivr.net: self-host all three (hard rule 9) |
 | Zod | Options validation | `zod` 4.6.7 | MIT | verified | 2026-12-21 | Installed. Runs while building only, not on any page |
 | Preact | Components of the tools | `preact` 11.3.0 | MIT | verified | 2026-12-21 | Installed. No dependencies of its own. See D-027 |
-| fflate | ZIP of the results of split, built in the worker | `fflate` 0.8.4 | MIT | verified | 2026-12-22 | Installed. No dependencies. Only `zipSync` is used, without compression. Released 2026-12-07 |
+| fflate | ZIP of the results of split, built in the worker | `fflate` 0.8.4 | MIT | verified | 2026-12-22 | Installed in `packages/pdf-core`, and at the root for tests that open the ZIP. No dependencies. Only `zipSync` is used, without compression. Released 2026-12-07. See D-038 |
 | Vitest | Unit tests | `vitest` 5.1.2 | MIT | verified | 2026-12-21 | Installed |
 | Playwright | E2E tests | `@playwright/test` 1.66.1 | Apache-2.0 | verified | 2026-12-21 | Installed |
 | LibreOffice | Office conversion | | MPL-2.0 | proposed | | Phase 2 |

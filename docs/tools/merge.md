@@ -3,6 +3,9 @@
 Code: `packages/pdf-core/src/merge/`. Proof: `packages/pdf-core/src/merge.test.ts` and the merge cases
 of the golden suite.
 
+Merging is the simplest case of assembling a document from a list of pages: every page of every file,
+in order. The tools for pages use the same code; what they add is in `docs/tools/pages.md`.
+
 | Structure | What happens |
 | --- | --- |
 | Pages | Content, all boxes, rotation, tab order. Fonts and images shared within a file are stored once |
