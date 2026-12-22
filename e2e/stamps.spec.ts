@@ -33,7 +33,12 @@ function controls(frame: Frame, locale: Locale, id: string) {
 }
 type Ui = ReturnType<typeof controls>;
 
-async function open(page: Page, id: string, locale: Locale = 'en', file = pdfFile('report.pdf', 3)) {
+async function open(
+  page: Page,
+  id: string,
+  locale: Locale = 'en',
+  file = pdfFile('report.pdf', 3),
+) {
   const path = toolPages.find((item) => item.id === id && item.locale === locale)?.path;
   const frame = await openTool(page, path);
   await chooseFiles(frame, [file]);
@@ -99,7 +104,7 @@ const work: Record<
       expect(textOf(pdf, at)).toContain(`${String(at + 1)} / 3`);
     }
     // The start of a line is on the right in Arabic.
-    const [found] = pdf.loadPage(0).search(title);
+    const [found] = pdf.loadPage(0).search(title, null);
     const [x = 0] = found?.[0] ?? [];
     expect(x > 300).toBe(locale === 'ar');
   },
