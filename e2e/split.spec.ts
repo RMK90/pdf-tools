@@ -3,7 +3,16 @@ import { isolate, locales, type Locale } from '@pdf-tools/i18n';
 import { unzipSync } from 'fflate';
 import { fixtureFile, pdfFile, resultLink } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
-import { controls, download, open, openPdf, pageNumbers, tool, type Ui } from './pages-ui.ts';
+import {
+  controls,
+  download,
+  open,
+  openPdf,
+  pageNumbers,
+  tool,
+  type Ui,
+  press,
+} from './pages-ui.ts';
 
 /** What split shows besides the grid: the list of files and the line about left-over pages. */
 function partsOf(frame: Frame, ui: Ui) {
@@ -18,7 +27,7 @@ function partsOf(frame: Frame, ui: Ui) {
 
 /** Splits, and gives the pages of each file made, by name. */
 async function splitResult(page: Page, frame: Frame, ui: Ui) {
-  await ui.start.click();
+  await press(ui.start);
   await expect(frame.getByRole('heading', { name: ui.labels.done })).toBeVisible();
   const links = frame.locator('.results a[download]');
   if ((await links.count()) === 0) {

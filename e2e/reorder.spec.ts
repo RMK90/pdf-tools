@@ -11,6 +11,7 @@ import {
   rotations,
   tool,
   type Ui,
+  press,
 } from './pages-ui.ts';
 
 /** The tile at a place in the grid, from 1. */
@@ -19,7 +20,7 @@ const at = (frame: Frame, position: number) =>
 
 /** Makes the file, and gives the pages of the result in order, with their turns. */
 async function result(page: Page, frame: Frame, ui: Ui) {
-  await ui.start.click();
+  await press(ui.start);
   const { name, bytes } = await download(page, resultLink(frame));
   expect(name).toBe('report-reordered.pdf');
   const pdf = openPdf(bytes);

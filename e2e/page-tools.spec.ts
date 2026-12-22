@@ -16,6 +16,7 @@ import {
   rotations,
   tool,
   type Ui,
+  press,
 } from './pages-ui.ts';
 
 /** What each tool does by mouse or finger, and what the result must be. */
@@ -28,7 +29,7 @@ const byPointer: Record<string, (page: Page, frame: Frame, ui: Ui) => Promise<vo
     await expect(ui.status).toHaveText(ui.t('parts.added', { page: 5, part: 2 }));
     await expect(ui.cell(3)).toHaveAttribute('data-part', '0');
     await expect(ui.cell(4)).toHaveAttribute('data-part', '1');
-    await ui.start.click();
+    await press(ui.start);
     const parts = frame.locator('.results a[download]');
     await expect(parts).toHaveCount(2);
     const first = await download(page, parts.first());
@@ -44,7 +45,7 @@ const byPointer: Record<string, (page: Page, frame: Frame, ui: Ui) => Promise<vo
     await ui.cell(2).click();
     await ui.cell(5).click();
     await expect(ui.ranges).toHaveValue('2, 5');
-    await ui.start.click();
+    await press(ui.start);
     const result = await download(page, resultLink(frame));
     expect(result.name).toBe('report-extracted.pdf');
     expect(pageNumbers(openPdf(result.bytes))).toEqual([2, 5]);
@@ -56,7 +57,7 @@ const byPointer: Record<string, (page: Page, frame: Frame, ui: Ui) => Promise<vo
     // Said after its name, for people who cannot see the mark.
     await expect(ui.cell(2)).toHaveAccessibleDescription(ui.t('pages.willGo'));
     await expect(ui.status).toHaveText(ui.t('pages.marked', { page: 2 }));
-    await ui.start.click();
+    await press(ui.start);
     const result = await download(page, resultLink(frame));
     expect(result.name).toBe('report-pages-deleted.pdf');
     expect(pageNumbers(openPdf(result.bytes))).toEqual([3, 4, 5, 6, 7, 8]);
@@ -64,7 +65,7 @@ const byPointer: Record<string, (page: Page, frame: Frame, ui: Ui) => Promise<vo
   reorder: async (page, frame, ui) => {
     await dragPage(page, ui, 1, 3);
     await expect(ui.status).toHaveText(ui.t('pages.moved', { page: 1, position: 3, total: 8 }));
-    await ui.start.click();
+    await press(ui.start);
     const result = await download(page, resultLink(frame));
     expect(result.name).toBe('report-reordered.pdf');
     expect(pageNumbers(openPdf(result.bytes))).toEqual([2, 3, 1, 4, 5, 6, 7, 8]);
@@ -75,7 +76,7 @@ const byPointer: Record<string, (page: Page, frame: Frame, ui: Ui) => Promise<vo
     // With no page chosen, the buttons above the grid turn them all.
     await ui.button(ui.t('pages.rotateLeft')).click();
     await expect(ui.status).toHaveText(ui.t('pages.rotatedMany', { count: 8 }));
-    await ui.start.click();
+    await press(ui.start);
     const result = await download(page, resultLink(frame));
     expect(result.name).toBe('report-rotated.pdf');
     expect(rotations(openPdf(result.bytes))).toEqual([270, 0, 270, 270, 270, 270, 270, 270]);
@@ -208,7 +209,7 @@ test('a file of 2,000 pages can be gone through to its end, and its last page ta
   expect(await ui.cells.count()).toBeLessThan(100);
   await ui.ranges.fill('last');
   await expect(ui.focused).toHaveAttribute('aria-selected', 'true');
-  await ui.start.click();
+  await press(ui.start);
   const result = await download(page, resultLink(frame));
   expect(result.name).toBe('long-page-2000.pdf');
   expect(pageNumbers(openPdf(result.bytes))).toEqual([2000]);
