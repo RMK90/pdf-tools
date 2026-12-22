@@ -1,6 +1,6 @@
 import { locales } from '@pdf-tools/i18n';
 import type { PageGridSetup } from '@pdf-tools/tools';
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Icon } from './icon.tsx';
 import type { PageImages } from './model.ts';
 import type { PageEdit, PageItem, PagesState, PageShape } from './pages.ts';
@@ -14,8 +14,6 @@ interface Props {
   readonly name: string;
   /** Whether choosing pages does anything now. Splitting every few pages, for example, does not. */
   readonly canChoose: boolean;
-  /** Pages, from 0, at which the parts of a split begin, when the split decides them. */
-  readonly partStarts?: readonly number[] | undefined;
   readonly onEdit: (edit: PageEdit) => void;
 }
 
@@ -51,13 +49,8 @@ interface Drag {
  * The pages of the file, as many as there are. Only the rows in view are drawn, inside a box of
  * fixed height, so that the height of the frame says nothing about the number of pages.
  */
-export function PageGrid({ pages, setup, images, name, canChoose, partStarts, onEdit }: Props) {
+export function PageGrid({ pages, setup, images, name, canChoose, onEdit }: Props) {
   const { locale, t, parts } = useLanguage();
-  /** The number of the part that begins at a page. */
-  const partAt = useMemo(
-    () => new Map((partStarts ?? []).map((page, index) => [page, index + 1])),
-    [partStarts],
-  );
   const { dir } = locales[locale];
   const keysId = useId();
   const scroller = useRef<HTMLDivElement>(null);
@@ -265,8 +258,6 @@ export function PageGrid({ pages, setup, images, name, canChoose, partStarts, on
       const item = items[position];
       if (item === undefined) break;
       const isMarked = setup.choice === 'remove' && pages.selected.has(item.page);
-      const part = partAt.get(item.page);
-      const partId = `${keysId}-part-${String(item.page)}`;
       const dropSide =
         drag?.isMoving === true && drag.to === position && drag.to !== drag.from
           ? drag.to > drag.from
@@ -281,7 +272,7 @@ export function PageGrid({ pages, setup, images, name, canChoose, partStarts, on
           data-position={position}
           aria-selected={canChoose ? pages.selected.has(item.page) : undefined}
           aria-label={t('pages.page', { number: item.page + 1 })}
-          aria-describedby={isMarked ? `${keysId}-mark` : part === undefined ? undefined : partId}
+          aria-describedby={isMarked ? `${keysId}-mark` : undefined}
           aria-colindex={column + 1}
           tabIndex={position === focused ? 0 : -1}
           data-marked={isMarked}
@@ -300,14 +291,6 @@ export function PageGrid({ pages, setup, images, name, canChoose, partStarts, on
           </span>
           {/* A state, not a part of the name: drawn by CSS, read from the description. */}
           {isMarked && <span class="page-mark" data-text={t('pages.willGo')} />}
-          {part !== undefined && (
-            <>
-              <span class="page-part" data-text={t('pages.part', { number: part })} />
-              <span id={partId} hidden>
-                {t('pages.partStart', { number: part })}
-              </span>
-            </>
-          )}
           {setup.canRotate && (
             <button
               type="button"
@@ -397,11 +380,6 @@ export function PageGrid({ pages, setup, images, name, canChoose, partStarts, on
         <span id={`${keysId}-mark`} hidden>
           {t('pages.willGo')}
         </span>
-      )}
-      {partStarts !== undefined && (
-        <p class="page-parts" aria-live="polite">
-          <Parts of={parts('pages.parts', { count: partStarts.length })} />
-        </p>
       )}
       <p id={keysId} class="hint">
         {t('pages.keys')}

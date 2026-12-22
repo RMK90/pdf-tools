@@ -366,37 +366,6 @@ test('splitting every few pages or at bookmarks needs no choice of pages', async
   );
 });
 
-for (const locale of ['en', 'ar'] as const) {
-  test(`the grid marks where each part begins when splitting every few pages, in ${locale}`, async ({
-    page,
-  }) => {
-    const { frame, ui } = await open(page, tool('split', locale), locale, 'split');
-    const option = (choice: string) =>
-      frame.getByLabel(ui.labels.options['mode']?.choices?.[choice] ?? '', { exact: true });
-    await option('every').check();
-    const every = frame.getByLabel(ui.labels.options['every']?.label ?? '', { exact: true });
-    await every.fill('3');
-    await every.blur();
-    // 8 pages, so parts begin at pages 1, 4 and 7.
-    for (const [part, number] of [1, 4, 7].entries()) {
-      await expect(ui.cell(number)).toHaveAccessibleDescription(
-        ui.t('pages.partStart', { number: part + 1 }),
-      );
-      await expect(ui.cell(number).locator('.page-part')).toHaveAttribute(
-        'data-text',
-        ui.t('pages.part', { number: part + 1 }),
-      );
-    }
-    await expect(ui.cell(2).locator('.page-part')).toHaveCount(0);
-    await expect(frame.locator('.page-parts')).toHaveText(ui.t('pages.parts', { count: 3 }));
-    const { violations } = await new AxeBuilder({ page }).analyze();
-    expect(violations.map(({ id, nodes }) => [id, nodes.map((node) => node.html)])).toEqual([]);
-    await option('ranges').check();
-    await expect(frame.locator('.page-part')).toHaveCount(0);
-    await expect(frame.locator('.page-parts')).toHaveCount(0);
-  });
-}
-
 test('a second file takes the place of the first, and files above the limit are refused', async ({
   page,
 }) => {

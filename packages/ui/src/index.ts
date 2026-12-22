@@ -3,5 +3,4 @@ export { checkIntake, moveItem, type IntakeRules } from './intake.ts';
 export type * from './model.ts';
 export * from './pages.ts';
 export * from './ranges.ts';
-export * from './split.ts';
 export { mountTool, type ToolViewProps } from './tool-view.tsx';

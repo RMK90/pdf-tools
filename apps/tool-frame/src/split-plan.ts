@@ -1,6 +1,9 @@
-import { parseRanges, partStarts, type SplitOptions } from '@pdf-tools/ui';
+import { parseRanges } from '@pdf-tools/ui';
 
-export type { SplitOptions };
+export interface SplitOptions {
+  readonly mode: 'ranges' | 'every' | 'bookmarks' | 'pages';
+  readonly every: number;
+}
 
 export interface SplitSource {
   readonly count: number;
@@ -11,20 +14,25 @@ export interface SplitSource {
 }
 
 /** The pages of each part, from 0, in order. */
-export function splitGroups(options: SplitOptions, source: SplitSource): number[][] {
+export function splitGroups({ mode, every }: SplitOptions, source: SplitSource): number[][] {
   const { count } = source;
   const run = (first: number, end: number) =>
     Array.from({ length: end - first }, (_, index) => first + index);
-  switch (options.mode) {
+  switch (mode) {
     case 'ranges': {
       const result = parseRanges(source.rangeText, count);
       // The button is not offered until the ranges can be read.
       if (!result.ok) throw new Error('The ranges cannot be read');
       return result.ranges.map(([first, last]) => run(first - 1, last));
     }
-    case 'every':
+    case 'every': {
+      const starts = run(0, Math.ceil(count / every)).map((part) => part * every);
+      return starts.map((start) => run(start, Math.min(start + every, count)));
+    }
     case 'bookmarks': {
-      const starts = partStarts(options, count, source.chapters) ?? [];
+      const starts = [...new Set([0, ...source.chapters])]
+        .filter((page) => page < count)
+        .sort((a, b) => a - b);
       return starts.map((start, index) => run(start, starts[index + 1] ?? count));
     }
     case 'pages':
