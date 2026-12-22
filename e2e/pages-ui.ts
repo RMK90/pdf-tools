@@ -71,7 +71,9 @@ export async function open(
  * load a long page can scroll faster than the frame draws.
  */
 export async function press(control: Locator): Promise<void> {
-  await control.scrollIntoViewIfNeeded();
+  // Scrolls to it like a click does. "scrollIntoViewIfNeeded" first waits for the frame to draw, and
+  // WebKit draws no frame that is out of view.
+  await control.hover();
   await control.evaluate(
     () =>
       new Promise<void>((resolve) => {
