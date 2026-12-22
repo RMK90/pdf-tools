@@ -171,7 +171,8 @@ The owner relays between a planning chat and Claude Code. The chat writes each s
   1. Update `PROJECT_STATE.md`.
   2. Update `docs/THIRD_PARTY.md` if dependencies changed.
   3. Append to `DECISIONS.md` if a decision was made.
-  4. Output the session report in the exact format of `docs/SESSION_REPORT_TEMPLATE.md`.
+  4. After the PR merges, delete the session branch on GitHub and locally, and prune remote-tracking refs (`git fetch --prune`). GitHub also deletes merged branches by itself.
+  5. Output the session report in the exact format of `docs/SESSION_REPORT_TEMPLATE.md`. State in it that no branch other than `main` and no open PR remains.
 - The report's "Summary for owner" is written in plain, non-technical language.
 
 ## CI
