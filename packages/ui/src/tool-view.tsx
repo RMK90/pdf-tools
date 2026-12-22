@@ -9,6 +9,7 @@ import { Result, Working } from './job.tsx';
 import type { JobState, Notice, OptionValues, ToolModel, ToolState } from './model.ts';
 import { defaultsOf, OptionsPanel } from './options-panel.tsx';
 import { PageGrid } from './page-grid.tsx';
+import { partStarts } from './split.ts';
 import type { PageChoice, PageNotice, PagesState } from './pages.ts';
 import { LanguageProvider, Parts, useLanguage } from './text.tsx';
 
@@ -100,6 +101,7 @@ function ToolView({ tool, model, locale, maxBytes, comfortable }: ToolViewProps)
               images={model.pageImages}
               name={isolate(files[0].file.name)}
               canChoose={canChoose(tool.run, options)}
+              partStarts={splitStarts(tool.run, options, pages)}
               onEdit={(edit) => {
                 model.editPages(edit);
               }}
@@ -308,6 +310,13 @@ type PageProblem =
 /** Splitting every few pages, at bookmarks or into single pages takes no choice of pages. */
 function canChoose(run: ToolRunner, options: OptionValues): boolean {
   return run.operation !== 'split' || options['mode'] === 'ranges';
+}
+
+function splitStarts(run: ToolRunner, options: OptionValues, pages: PagesState) {
+  if (run.operation !== 'split') return undefined;
+  const { mode, every } = options;
+  if (mode !== 'every' && mode !== 'bookmarks') return undefined;
+  return partStarts({ mode, every: Number(every) }, pages.items.length, pages.chapters);
 }
 
 function pageProblem(
