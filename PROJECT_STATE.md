@@ -114,6 +114,7 @@ See `DECISIONS.md`, section Pending.
 - Cloudflare's browser check on workers.dev cannot be turned off and may turn away some automated clients.
 - The Windows build of WebKit cannot create OPFS files in tests, so that check finds nothing there to protect.
 - Chromium's emulation of a phone's screen density lays out frames of other origins too narrow. The mobile test profile uses density 1. Checked with a real density: not a fault of the site.
+- Splitting 2,000 pages into 2,000 files takes about 4 seconds in Chromium, 9 in Firefox and 93 in WebKit. No budget covers it, and the page stays responsive meanwhile. The cause is not measured yet; one guess is the 2,000 files that cross from the worker one by one. See `pnpm bench:pages`.
 - Arabic text is not extracted in logical order: digits are reversed, and mixed lines are out of order.
 - Nothing was tested on a real phone. The guide is ready: `docs/PHONE_TEST.md`.
 - MuPDF repairs most damaged files, but not one that is cut off inside a dictionary.

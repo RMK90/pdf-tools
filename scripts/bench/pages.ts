@@ -229,13 +229,17 @@ interface Result {
   readonly rotate: WorkTimes;
   /** One file per page of 2,000 pages: making the plan, then making the 2,000 files. */
   readonly parts: WorkTimes;
-  readonly split: WorkTimes;
+  readonly split: WorkTimes | undefined;
   /** Carrying a page across 2,000 in reorder. */
   readonly drag: DragTimes;
   readonly memory: number | undefined;
 }
 
-async function measure(type: (typeof engines)[keyof typeof engines]): Promise<Result> {
+/** Splitting into 2,000 files is long in WebKit, so it is measured in the first run only. */
+async function measure(
+  type: (typeof engines)[keyof typeof engines],
+  splitsAll: boolean,
+): Promise<Result> {
   // A new browser every time: its memory would otherwise include earlier runs.
   const browser = await type.launch();
   try {
@@ -262,7 +266,7 @@ async function measure(type: (typeof engines)[keyof typeof engines]): Promise<Re
     const parts = await splitting.frame.evaluate<WorkTimes>(
       measureClick(t('parts.single'), t('parts.made', { count: 2000 })),
     );
-    const split = await splitting.frame.evaluate<WorkTimes>(MEASURE_WORK);
+    const split = splitsAll ? await splitting.frame.evaluate<WorkTimes>(MEASURE_WORK) : undefined;
     await splitting.page.close();
 
     const reordering = await openTool(browser, 'reorder', files.long);
@@ -289,7 +293,7 @@ try {
   // One at a time, so that runs do not slow each other down.
   for (const [browserName, type] of Object.entries(engines)) {
     const runs: Result[] = [];
-    for (let run = 0; run < RUNS; run++) runs.push(await measure(type));
+    for (let run = 0; run < RUNS; run++) runs.push(await measure(type, run === 0));
     const worst = (value: (result: Result) => number | undefined) => {
       const values = runs.map(value).filter((found) => found !== undefined);
       return values.length === 0 ? undefined : Math.max(...values);
@@ -303,7 +307,7 @@ try {
         result.extract.stall,
         result.rotate.stall,
         result.parts.stall,
-        result.split.stall,
+        result.split?.stall ?? 0,
       ),
     );
     const slowShare = worst((result) =>
@@ -345,7 +349,7 @@ try {
         shown(worst(({ extract }) => extract.time)),
         shown(worst(({ rotate }) => rotate.time)),
         shown(worst(({ parts }) => parts.time)),
-        shown(worst(({ split }) => split.time)),
+        shown(worst(({ split }) => split?.time)),
         shown(worst(({ drag }) => drag.longestFrame)),
         shown(dragShare === undefined ? undefined : dragShare * 100, 1),
         shown(worst(({ memory }) => memory)),
