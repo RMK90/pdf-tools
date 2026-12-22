@@ -79,11 +79,12 @@ test('the shell redirects its root on the server, with its headers', async ({ re
 });
 
 test('Arabic addresses resolve on both sites', async ({ request }) => {
-  for (const { origin } of sites) {
-    const response = await request.get(`${origin}/ar/${encodeURIComponent('دمج-ملفات-pdf')}/`, {
-      headers,
-    });
+  // The shell serves the page, the tool origin the frame document at the same path (D-034).
+  const slug = 'دمج-ملفات-pdf';
+  for (const { origin, root } of sites) {
+    const response = await request.get(`${origin}/ar/${encodeURIComponent(slug)}/`, { headers });
     expect(response.status(), origin).toBe(200);
-    expect(await response.text()).toContain('lang="ar"');
+    const built = readFileSync(path.join(root, 'ar', slug, 'index.html'));
+    expect(Buffer.compare(await response.body(), built), origin).toBe(0);
   }
 });

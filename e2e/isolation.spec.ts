@@ -58,10 +58,12 @@ test.beforeEach(async ({ page }) => {
         await route.continue({ headers: { ...route.request().headers(), 'x-omit-policy': '1' } });
         return;
       }
-      const response = await route.fetch();
-      const headers = { ...response.headers() };
-      delete headers['content-security-policy'];
-      await route.fulfill({ response, headers });
+      // Firefox offers zstd, which the test's own client cannot decode before handing the page back.
+      const headers = { ...route.request().headers(), 'accept-encoding': 'br, gzip' };
+      const response = await route.fetch({ headers });
+      const served = { ...response.headers() };
+      delete served['content-security-policy'];
+      await route.fulfill({ response, headers: served });
     },
   );
 });
