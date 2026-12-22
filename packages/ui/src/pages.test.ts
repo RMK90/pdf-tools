@@ -30,9 +30,6 @@ describe('choosing pages', () => {
   test.each([
     ['all', [0, 1, 2, 3, 4, 5]],
     ['none', []],
-    ['odd', [0, 2, 4]],
-    ['even', [1, 3, 5]],
-    ['invert', [0, 2, 3, 4, 5]],
   ] as const)('%s', (which, expected) => {
     const state = editPages(apply(start(), { type: 'toggle', position: 1 }), {
       type: 'select',

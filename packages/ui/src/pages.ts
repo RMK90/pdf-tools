@@ -39,7 +39,7 @@ export interface PagesState {
 export type PageEdit =
   | { readonly type: 'toggle'; readonly position: number }
   | { readonly type: 'extend'; readonly position: number }
-  | { readonly type: 'select'; readonly which: 'all' | 'none' | 'odd' | 'even' | 'invert' }
+  | { readonly type: 'select'; readonly which: 'all' | 'none' }
   | { readonly type: 'ranges'; readonly text: string }
   | {
       readonly type: 'rotate';
@@ -120,9 +120,6 @@ export function editPages(state: PagesState, edit: PageEdit): Edited {
       const which = {
         all: () => pages,
         none: () => [],
-        odd: () => pages.filter((page) => page % 2 === 0),
-        even: () => pages.filter((page) => page % 2 === 1),
-        invert: () => pages.filter((page) => !state.selected.has(page)),
       }[edit.which]();
       const selected = new Set(which);
       return {

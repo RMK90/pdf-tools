@@ -181,7 +181,9 @@ async function measure(type: (typeof engines)[keyof typeof engines]): Promise<Re
     const huge = await grids(files.huge);
 
     const extracting = await openTool(browser, 'extract-pages', files.large);
-    await button(extracting.frame, t('pages.odd')).click();
+    await extracting.frame
+      .getByRole('textbox', { name: t('pages.ranges'), exact: true })
+      .fill('1-100');
     const extract = await extracting.frame.evaluate<WorkTimes>(MEASURE_WORK);
 
     const rotating = await openTool(browser, 'rotate', files.large);

@@ -336,7 +336,7 @@ export function PageGrid({ pages, setup, images, name, canChoose, onEdit }: Prop
       {canChoose && <RangeField pages={pages} onEdit={onEdit} />}
       {canChoose && (
         <div role="group" aria-label={t('pages.choose')} class="page-tools">
-          {(['all', 'none', 'odd', 'even', 'invert'] as const).map((which) => (
+          {(['all', 'none'] as const).map((which) => (
             <button
               key={which}
               type="button"
