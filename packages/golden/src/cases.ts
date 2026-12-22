@@ -55,6 +55,8 @@ export const goldenCases: readonly GoldenCase[] = [
   ),
   pages('from-two-files', ['structure', 'form-pages'], [[0, 3], { input: 1, page: 1 }, [0, 0]]),
   pages('encrypted', ['encrypted-aes-256'], [[0, 90]]),
+  // The password rule (D-043): from RC4 to AES-256, with the same password.
+  pages('encrypted-rc4', ['encrypted-rc4-40'], [0]),
   // Compression: structure and text stay, pictures shrink (docs/tools/compress.md).
   compress('structure', { preset: 'balanced' }),
   compress('forms', { preset: 'strong' }),

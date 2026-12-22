@@ -1,5 +1,5 @@
 {
-  "encryption": null,
+  "encryption": "Standard V5 R6 256-bit AES",
   "metadata": {},
   "outline": [],
   "fields": [],

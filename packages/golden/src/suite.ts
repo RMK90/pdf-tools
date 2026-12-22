@@ -4,6 +4,7 @@ import type {
   MergeOptions,
   PagePick,
   RenderedPage,
+  SaveOptions,
   SizeSettings,
 } from '@pdf-tools/pdf-core';
 import { snapshotPdf, type PdfSnapshot } from './snapshot.ts';
@@ -19,7 +20,7 @@ export interface SuiteEngine {
     pages: readonly PagePick[],
     options?: MergeOptions,
   ) => DocumentId | Promise<DocumentId>;
-  readonly save: (id: DocumentId) => Blob | Promise<Blob>;
+  readonly save: (id: DocumentId, options?: SaveOptions) => Blob | Promise<Blob>;
   readonly compress: (
     id: DocumentId,
     settings: CompressSettings,
@@ -74,14 +75,17 @@ export async function runOperation(
   if (first === undefined) throw new Error('A case needs at least one file');
 
   const result = await resultOf(engine, operation, ids, first, inputs[0]?.password);
-  const saved = await engine.save(result);
+  // As the tools save: the pages of one file follow the password rule (D-043); merge does not.
+  const isOneFile = operation.type === 'assemble' && inputs.length === 1;
+  const saved = await engine.save(result, isOneFile ? { protectLike: first } : undefined);
   const reopened = await engine.open(saved, inputs[0]?.password);
   const picture = await engine.renderPage(reopened, 0, 1);
   await engine.closeAll();
 
   const bytes = new Uint8Array(await saved.arrayBuffer());
-  // A new document has no encryption, so only a saved or compressed input needs the password again.
-  const keepsPassword = ['save', 'compress', 'compress-to-size'].includes(operation.type);
+  // Only the pages of one file, or a saved or compressed file, need the password again.
+  const keepsPassword =
+    isOneFile || ['save', 'compress', 'compress-to-size'].includes(operation.type);
   const password = keepsPassword ? inputs[0]?.password : undefined;
   return { snapshot: snapshotPdf(bytes, password), picture };
 }

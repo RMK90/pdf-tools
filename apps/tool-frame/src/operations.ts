@@ -1,4 +1,10 @@
-import type { CompressPreset, DocumentId, OnProgress, RemoteEngine } from '@pdf-tools/pdf-core';
+import type {
+  CompressPreset,
+  DocumentId,
+  OnProgress,
+  RemoteEngine,
+  SaveOptions,
+} from '@pdf-tools/pdf-core';
 import type { ToolRunner } from '@pdf-tools/tools';
 import { keptPages, type PageChoice, type PageItem } from '@pdf-tools/ui';
 import { targetBytes } from './compress-plan.ts';
@@ -138,7 +144,10 @@ async function single(
   return { name: resultName(name, suffix), blob };
 }
 
-/** A new document of the given pages, saved. Bookmarks to the pages kept stay. */
+/**
+ * A new document of the given pages, saved. Bookmarks to the pages kept stay. Protected with the
+ * password of the file if it needed one (D-043).
+ */
 async function make(
   engine: RemoteEngine,
   document: DocumentId,
@@ -149,7 +158,7 @@ async function make(
   const made = await engine.assemble(picks, { outline: 'keep' }, (share) => {
     onProgress?.(share * SHARE_OF_MAKING);
   });
-  return saveAndClose(engine, made);
+  return saveAndClose(engine, made, { protectLike: document });
 }
 
 /** One document per group of pages, each saved and closed before the next is made. */
@@ -185,9 +194,13 @@ async function together(
   return { parts, archive: { name: archiveName, blob } };
 }
 
-async function saveAndClose(engine: RemoteEngine, document: DocumentId): Promise<Blob> {
+async function saveAndClose(
+  engine: RemoteEngine,
+  document: DocumentId,
+  options?: SaveOptions,
+): Promise<Blob> {
   try {
-    return await engine.save(document);
+    return await engine.save(document, options);
   } finally {
     await engine.close(document);
   }
