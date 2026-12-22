@@ -58,6 +58,17 @@ async function open(page: Page, path: string, locale: Locale, id: string, name =
   return { frame, ui };
 }
 
+/**
+ * Starts by keyboard, right after a row of the list changed. In the phone profile, the field that
+ * had the focus going away moves the visible part of the page, like a phone's keyboard closing,
+ * after a tap is aimed and before it lands. A person taps later; a test would miss.
+ */
+async function startByKeyboard(page: Page, ui: ReturnType<typeof controls>) {
+  await expect(ui.start).toBeEnabled(WORK);
+  await ui.start.focus();
+  await page.keyboard.press('Enter');
+}
+
 async function download(page: Page, frame: Frame) {
   const event = page.waitForEvent('download');
   await resultLink(frame).click();
@@ -225,10 +236,7 @@ test('a file compressed once comes back unchanged the second time, never larger'
   const once = await download(page, frame);
   await frame.getByRole('button', { name: ui.t('result.restart'), exact: true }).click();
   await chooseFiles(frame, [{ name: once.name, mimeType: 'application/pdf', buffer: once.bytes }]);
-  // By keyboard: on a slow phone profile the row of the new file can still move the button
-  // between the moment a click is aimed and the moment it lands.
-  await ui.start.focus();
-  await page.keyboard.press('Enter');
+  await startByKeyboard(page, ui);
   const twice = await download(page, frame);
   expect(twice.bytes.equals(once.bytes)).toBe(true);
   await expect(ui.report).toContainText(
@@ -244,7 +252,7 @@ test('a file that needs a password is compressed once it is given, and stays pro
   await chooseFiles(frame, [fixtureFile('encrypted-aes-256', 'locked.pdf')]);
   await frame.getByLabel(ui.t('password.label', { name: 'locked.pdf' })).fill('secret');
   await frame.getByRole('button', { name: ui.t('password.submit'), exact: true }).click();
-  await ui.start.click();
+  await startByKeyboard(page, ui);
   await expect(ui.pictures).toHaveCount(2, WORK);
   const { bytes } = await download(page, frame);
   const result = openPdf(bytes);
