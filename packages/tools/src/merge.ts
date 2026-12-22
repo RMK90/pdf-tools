@@ -10,5 +10,5 @@ export const merge: ToolDefinition = {
   multiFile: true,
   options: z.strictObject({ outline: z.enum(['keep', 'nest', 'none']).default('keep') }),
   limits: { maxBytes: 500_000_000 },
-  run: { kind: 'browser', operation: 'merge', minFiles: 2, outputName: 'merged.pdf' },
+  run: { kind: 'browser', operation: 'merge', minFiles: 2 },
 };

@@ -4,6 +4,7 @@ const paths = {
   down: 'M12 5v14M6 13l6 6 6-6',
   remove: 'M6 6l12 12M18 6L6 18',
   handle: 'M5 9h14M5 15h14',
+  rotate: 'M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5',
 } as const;
 
 export function Icon({ name }: { name: keyof typeof paths }) {

@@ -27,8 +27,8 @@ function show(tool: FrameTool, locale: Locale): Workspace {
   const workspace = new Workspace({
     accepts: tool.accepts,
     multiFile: tool.multiFile,
+    showsPages: tool.run.pages !== undefined,
     maxBytes,
-    outputName: tool.run.outputName,
     startEngine,
     operate: operations[tool.run.operation],
   });

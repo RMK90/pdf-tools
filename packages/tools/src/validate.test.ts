@@ -120,6 +120,38 @@ describe('findRegistryProblems', () => {
     });
   });
 
+  describe('options shown only for a choice', () => {
+    const split = (shownWhen: NonNullable<ToolDefinition['shownWhen']>) =>
+      tool({
+        options: z.strictObject({
+          mode: z.enum(['ranges', 'every']).default('ranges'),
+          every: z.int().min(1).max(9).default(2),
+        }),
+        shownWhen,
+      });
+    const problemsOf = (shownWhen: NonNullable<ToolDefinition['shownWhen']>) =>
+      findRegistryProblems([split(shownWhen)], { merge: content() })
+        .filter((problem) => problem.includes('shown'))
+        .join('\n');
+
+    test('accepts a condition on a choice of another option', () => {
+      expect(problemsOf({ every: { option: 'mode', is: 'every' } })).toBe('');
+    });
+
+    test.each([
+      ['an option that does not exist', { gone: { option: 'mode', is: 'every' } }, /"gone"/],
+      ['a condition on an unknown option', { every: { option: 'kind', is: 'a' } }, /"kind"/],
+      [
+        'a condition on an option that is not a choice',
+        { mode: { option: 'every', is: '2' } },
+        /"every"/,
+      ],
+      ['a value that is not a choice', { every: { option: 'mode', is: 'pages' } }, /"pages"/],
+    ])('reports %s', (_name, shownWhen, expected) => {
+      expect(problemsOf(shownWhen)).toMatch(expected);
+    });
+  });
+
   test('reports an option that the options panel cannot show', () => {
     const odd = tool({ options: z.strictObject({ a: z.array(z.string()).default([]) }) });
     expect(findRegistryProblems([odd], { merge: content() }).join()).toMatch(

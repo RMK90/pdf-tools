@@ -46,7 +46,7 @@ export function createMupdfEngine(): Engine {
     save: (id) => guard(() => save(get(id))),
     archive: (files) =>
       guard(() =>
-        zipFiles(files.map(({ name, document }) => ({ name, bytes: savedBytes(get(document)) }))),
+        zipFiles(files.map(({ name, source }) => ({ name, bytes: source.read(0, source.size) }))),
       ),
     close,
     closeAll() {
@@ -210,16 +210,6 @@ function extractText(document: mupdf.PDFDocument, index: number): string {
   } finally {
     text.destroy();
     page.destroy();
-  }
-}
-
-function savedBytes(document: mupdf.PDFDocument): Uint8Array {
-  const buffer = document.saveToBuffer('');
-  try {
-    // Copied out of the engine's memory, which the next call may reuse.
-    return buffer.asUint8Array().slice();
-  } finally {
-    buffer.destroy();
   }
 }
 

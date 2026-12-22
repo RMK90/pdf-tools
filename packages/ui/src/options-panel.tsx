@@ -20,17 +20,21 @@ export function OptionsPanel({ fields, labels, values, onChange }: Props) {
   if (fields.length === 0) return null;
   return (
     <section class="options" aria-label={t('options.title')}>
-      {fields.map((field) => (
-        <Field
-          key={field.name}
-          field={field}
-          labels={labels[field.name]}
-          value={values[field.name] ?? field.default}
-          onChange={(value) => {
-            onChange({ ...values, [field.name]: value });
-          }}
-        />
-      ))}
+      {fields
+        .filter(
+          ({ shownWhen }) => shownWhen === undefined || values[shownWhen.option] === shownWhen.is,
+        )
+        .map((field) => (
+          <Field
+            key={field.name}
+            field={field}
+            labels={labels[field.name]}
+            value={values[field.name] ?? field.default}
+            onChange={(value) => {
+              onChange({ ...values, [field.name]: value });
+            }}
+          />
+        ))}
     </section>
   );
 }

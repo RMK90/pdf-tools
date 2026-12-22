@@ -9,11 +9,27 @@ export type Slugs = Readonly<Record<Locale, string>>;
 /** How a tool of tier 1 does its work. Job specs for tier 2 and 3 follow in Phase 2. */
 export interface ToolRunner {
   readonly kind: 'browser';
-  /** Name of the function in apps/tool-frame/src/operations.ts. */
-  readonly operation: 'merge';
+  /**
+   * Name of the function in apps/tool-frame/src/operations.ts. It also names the results, from the
+   * name of the file and what was done (docs/tools/pages.md).
+   */
+  readonly operation: 'merge' | 'split' | 'extract-pages' | 'delete-pages' | 'reorder' | 'rotate';
   readonly minFiles: number;
-  /** Suggested name of the result. Never derived from the names of the input. */
-  readonly outputName: string;
+  /** Shows the pages of the file in a grid. Only for tools that take one file. */
+  readonly pages?: PageGridSetup;
+}
+
+export interface PageGridSetup {
+  /** What choosing a page means: keep it, take it out, or let the buttons act on it. */
+  readonly choice: 'keep' | 'remove' | 'act';
+  readonly canRotate: boolean;
+  readonly canMove: boolean;
+}
+
+/** Shows an option only while another one has a given value. */
+export interface ShownWhen {
+  readonly option: string;
+  readonly is: string;
 }
 
 /** An exact-need page for a tool, for example "compress to 200 KB". */
@@ -33,6 +49,8 @@ export interface ToolDefinition {
   readonly accepts: readonly MimePattern[];
   readonly multiFile: boolean;
   readonly options: z.ZodType;
+  /** By the name of the option. Options not listed are always shown. */
+  readonly shownWhen?: Readonly<Record<string, ShownWhen>>;
   readonly limits: {
     readonly maxBytes: number;
     readonly maxPages?: number;

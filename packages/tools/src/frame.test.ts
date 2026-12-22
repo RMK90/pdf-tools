@@ -12,7 +12,7 @@ test('gives the frame plain data: no schema, and only the texts it shows', () =>
     accepts: ['application/pdf'],
     multiFile: true,
     limits: { maxBytes: 1 },
-    run: { kind: 'browser', operation: 'merge', minFiles: 2, outputName: 'merged.pdf' },
+    run: { kind: 'browser', operation: 'merge', minFiles: 2 },
     fields: [],
     text: {
       en: {
@@ -22,6 +22,21 @@ test('gives the frame plain data: no schema, and only the texts it shows', () =>
       },
     },
   });
+});
+
+test('an option shown only for a choice carries its condition', () => {
+  const split = tool({
+    options: z.strictObject({
+      mode: z.enum(['ranges', 'every']).default('ranges'),
+      every: z.int().min(1).max(9).default(2),
+    }),
+    shownWhen: { every: { option: 'mode', is: 'every' } },
+  });
+  const [entry] = frameTools([split], { merge: content() }, ['en']);
+  expect(entry?.fields.map(({ name, shownWhen }) => [name, shownWhen])).toEqual([
+    ['mode', undefined],
+    ['every', { option: 'mode', is: 'every' }],
+  ]);
 });
 
 test('leaves out tools that run on a server', () => {

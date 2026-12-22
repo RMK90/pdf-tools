@@ -159,13 +159,15 @@ function jpegSize(bytes: Uint8Array): { width: number; height: number } {
   throw new Error('No size in the JPEG');
 }
 
-test('an archive holds each document as saved, under its name', async () => {
+test('an archive holds each file under its name', async () => {
   const engine = createMupdfEngine();
   const one = engine.open(bytesSource(fixture('plain').make()));
   const two = engine.assemble([{ document: one, page: 0 }]);
+  const saved = async (id: DocumentId) =>
+    bytesSource(new Uint8Array(await engine.save(id).arrayBuffer()));
   const archive = engine.archive([
-    { name: 'plain.pdf', document: one },
-    { name: 'first.pdf', document: two },
+    { name: 'plain.pdf', source: await saved(one) },
+    { name: 'first.pdf', source: await saved(two) },
   ]);
   const unpacked = unzipSync(new Uint8Array(await archive.arrayBuffer()));
   expect(Object.keys(unpacked)).toEqual(['plain.pdf', 'first.pdf']);

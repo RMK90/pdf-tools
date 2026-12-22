@@ -1,13 +1,15 @@
-import type { Locale } from '@pdf-tools/i18n';
-import type { FrameTool } from '@pdf-tools/tools';
+import { isolate, type Locale } from '@pdf-tools/i18n';
+import type { FrameTool, ToolRunner } from '@pdf-tools/tools';
 import { render } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { FileList } from './file-list.tsx';
 import { FilePicker } from './file-picker.tsx';
 import { formatBytes } from './format.ts';
 import { Result, Working } from './job.tsx';
-import type { JobState, Notice, ToolModel, ToolState } from './model.ts';
+import type { JobState, Notice, OptionValues, ToolModel, ToolState } from './model.ts';
 import { defaultsOf, OptionsPanel } from './options-panel.tsx';
+import { PageGrid } from './page-grid.tsx';
+import type { PageChoice, PageNotice, PagesState } from './pages.ts';
 import { LanguageProvider, Parts, useLanguage } from './text.tsx';
 
 export interface ToolViewProps {
@@ -42,7 +44,8 @@ function ToolView({ tool, model, locale, maxBytes, comfortable }: ToolViewProps)
   const root = useRef<HTMLDivElement>(null);
   useFocusAfterJob(root, state);
 
-  const { files, job, notice } = state;
+  const { files, job, notice, pages } = state;
+  const grid = tool.run.pages;
   const labels = tool.text[locale]?.labels;
   if (labels === undefined) throw new Error(`The tool has no text for "${locale}"`);
 
@@ -90,6 +93,18 @@ function ToolView({ tool, model, locale, maxBytes, comfortable }: ToolViewProps)
             }}
             onUnlock={(key, password) => void model.unlock(key, password)}
           />
+          {grid !== undefined && pages !== undefined && files[0] !== undefined && (
+            <PageGrid
+              pages={pages}
+              setup={grid}
+              images={model.pageImages}
+              name={isolate(files[0].file.name)}
+              canChoose={canChoose(tool.run, options)}
+              onEdit={(edit) => {
+                model.editPages(edit);
+              }}
+            />
+          )}
           <OptionsPanel
             fields={tool.fields}
             labels={labels.options}
@@ -99,6 +114,7 @@ function ToolView({ tool, model, locale, maxBytes, comfortable }: ToolViewProps)
           <Start
             state={state}
             minFiles={tool.run.minFiles}
+            pageProblem={pageProblem(tool.run, pages, options)}
             comfortable={comfortable}
             text={labels.start}
             onStart={() => void model.start(options)}
@@ -106,7 +122,7 @@ function ToolView({ tool, model, locale, maxBytes, comfortable }: ToolViewProps)
         </>
       )}
       <Problem job={job} />
-      <Announcement notice={notice} maxBytes={maxBytes} />
+      <Announcement notice={notice} maxBytes={maxBytes} choice={grid?.choice} />
     </div>
   );
 }
@@ -114,12 +130,21 @@ function ToolView({ tool, model, locale, maxBytes, comfortable }: ToolViewProps)
 interface StartProps {
   readonly state: ToolState;
   readonly minFiles: number;
+  /** Why the pages as they are cannot be worked on yet. */
+  readonly pageProblem: PageProblem | undefined;
   readonly comfortable: ToolViewProps['comfortable'];
   readonly text: string;
   readonly onStart: () => void;
 }
 
-function Start({ state: { files }, minFiles, comfortable, text, onStart }: StartProps) {
+function Start({
+  state: { files },
+  minFiles,
+  pageProblem: problem,
+  comfortable,
+  text,
+  onStart,
+}: StartProps) {
   const { t, parts } = useLanguage();
   const missing = minFiles - files.length;
   const hasProblem = files.some(({ state }) => state.type === 'failed' || state.type === 'locked');
@@ -139,7 +164,7 @@ function Start({ state: { files }, minFiles, comfortable, text, onStart }: Start
         class="button"
         data-kind="main"
         data-action="start"
-        disabled={missing > 0 || !isReady}
+        disabled={missing > 0 || !isReady || problem !== undefined}
         onClick={onStart}
       >
         {text}
@@ -150,6 +175,7 @@ function Start({ state: { files }, minFiles, comfortable, text, onStart }: Start
         </p>
       )}
       {missing <= 0 && hasProblem && <p class="hint">{t('files.fixFirst')}</p>}
+      {missing <= 0 && !hasProblem && problem !== undefined && <p class="hint">{t(problem)}</p>}
     </div>
   );
 }
@@ -164,7 +190,13 @@ function Problem({ job }: { job: JobState }) {
 }
 
 /** Always present, because screen readers only follow a region that was there before its text. */
-function Announcement({ notice, maxBytes }: { notice: Notice | undefined; maxBytes: number }) {
+interface AnnouncementProps {
+  readonly notice: Notice | undefined;
+  readonly maxBytes: number;
+  readonly choice: PageChoice | undefined;
+}
+
+function Announcement({ notice, maxBytes, choice }: AnnouncementProps) {
   // Everyone can see that a file moved. Why something did not happen has to be said.
   const isVisible =
     notice?.type === 'too-large' ||
@@ -172,14 +204,16 @@ function Announcement({ notice, maxBytes }: { notice: Notice | undefined; maxByt
     (notice?.type === 'added' && notice.wrongType !== undefined);
   return (
     <p role="status" class={isVisible ? 'notice' : 'visually-hidden'}>
-      {notice !== undefined && <NoticeText notice={notice} maxBytes={maxBytes} />}
+      {notice !== undefined && <NoticeText notice={notice} maxBytes={maxBytes} choice={choice} />}
     </p>
   );
 }
 
-function NoticeText({ notice, maxBytes }: { notice: Notice; maxBytes: number }) {
+function NoticeText({ notice, maxBytes, choice }: AnnouncementProps & { notice: Notice }) {
   const { locale, t, parts } = useLanguage();
   switch (notice.type) {
+    case 'pages':
+      return <PageNoticeText change={notice.change} isRemoval={choice === 'remove'} />;
     case 'added': {
       const { count, wrongType } = notice;
       return (
@@ -217,4 +251,67 @@ function useFocusAfterJob(root: { current: HTMLElement | null }, { files, job }:
     const target = files.length === 0 ? 'input[type=file]' : '[data-action=start]';
     root.current?.querySelector<HTMLElement>(target)?.focus();
   });
+}
+
+function PageNoticeText({ change, isRemoval }: { change: PageNotice; isRemoval: boolean }) {
+  const { t } = useLanguage();
+  switch (change.type) {
+    case 'chosen': {
+      const { page, isChosen } = change;
+      if (isRemoval) return <>{t(isChosen ? 'pages.marked' : 'pages.unmarked', { page })}</>;
+      const count = t('pages.chosenCount', { count: change.count });
+      return <>{`${t(isChosen ? 'pages.chosen' : 'pages.unchosen', { page })} ${count}`}</>;
+    }
+    case 'chosen-many':
+      return (
+        <>{t(isRemoval ? 'pages.markedCount' : 'pages.chosenCount', { count: change.count })}</>
+      );
+    case 'rotated':
+      return <>{t('pages.rotated', { page: change.page, degrees: change.rotation })}</>;
+    case 'rotated-many':
+      return <>{t('pages.rotatedMany', { count: change.count })}</>;
+    case 'moved': {
+      const { page, position, total } = change;
+      return <>{t('pages.moved', { page, position, total })}</>;
+    }
+    case 'moved-many':
+      return <>{t('pages.movedMany', { count: change.count, position: change.position })}</>;
+  }
+}
+
+type PageProblem =
+  | 'pages.noBookmarks'
+  | 'pages.typeRanges'
+  | 'pages.chooseSome'
+  | 'pages.markSome'
+  | 'pages.keepOne';
+
+/** Splitting every few pages, at bookmarks or into single pages takes no choice of pages. */
+function canChoose(run: ToolRunner, options: OptionValues): boolean {
+  return run.operation !== 'split' || options['mode'] === 'ranges';
+}
+
+function pageProblem(
+  run: ToolRunner,
+  pages: PagesState | undefined,
+  options: OptionValues,
+): PageProblem | undefined {
+  if (run.pages === undefined || pages === undefined) return undefined;
+  const chosen = pages.selected.size;
+  if (run.operation === 'split') {
+    if (options['mode'] === 'bookmarks' && pages.chapters.every((page) => page === 0)) {
+      return 'pages.noBookmarks';
+    }
+    const isUnread = pages.rangeError !== undefined || pages.rangeText.trim() === '';
+    return options['mode'] === 'ranges' && isUnread ? 'pages.typeRanges' : undefined;
+  }
+  switch (run.pages.choice) {
+    case 'keep':
+      return chosen === 0 ? 'pages.chooseSome' : undefined;
+    case 'remove':
+      if (chosen === 0) return 'pages.markSome';
+      return chosen === pages.items.length ? 'pages.keepOne' : undefined;
+    case 'act':
+      return undefined;
+  }
 }

@@ -1,7 +1,7 @@
 import { EngineError, type EngineSession, type RemoteEngine } from '@pdf-tools/pdf-core';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { statusOf } from './status.ts';
-import { Workspace, type Operation } from './workspace.ts';
+import { Workspace, type Operation, type Output, type WorkspaceSetup } from './workspace.ts';
 
 /** What a fake file does when it is opened. */
 interface Behaviour {
@@ -22,6 +22,8 @@ function fakeEngine() {
   const open = new Map<number, { name: string }>();
   let lastId = 0;
   let sessions = 0;
+  const wishes: [number, number[]][] = [];
+  const listeners = new Set<(document: number, page: number, image: Blob) => void>();
   const engine = {
     open: (opened: File, password?: string) => {
       const { password: right, opensFreely = false, error } = behaviours.get(opened.name) ?? {};
@@ -35,6 +37,13 @@ function fakeEngine() {
       return Promise.resolve(lastId);
     },
     pageCount: () => Promise.resolve(3),
+    pageSizes: () =>
+      Promise.resolve([
+        [100, 200],
+        [200, 100],
+        [100, 200],
+      ]),
+    outlinePages: () => Promise.resolve([0, 2]),
     renderPage: () => Promise.resolve({ width: 1, height: 1, pixels: new Uint8ClampedArray(4) }),
     close: (id: number) => {
       log.push(`close ${open.get(id)?.name ?? '?'}`);
@@ -45,11 +54,22 @@ function fakeEngine() {
   const start = (): EngineSession => {
     sessions++;
     open.clear();
-    const thumbnails = { want: () => undefined, onThumbnail: () => () => undefined };
+    const thumbnails = {
+      want: (document: number, wanted: readonly { page: number; priority: number }[]) => {
+        wishes.push([document, wanted.map(({ page }) => page)]);
+      },
+      onThumbnail: (listener: (document: number, page: number, image: Blob) => void) => {
+        listeners.add(listener);
+        return () => listeners.delete(listener);
+      },
+    };
     return { engine, thumbnails, end: () => log.push('end') };
   };
   const namesOf = (ids: readonly number[]) => ids.map((id) => open.get(id)?.name);
-  return { log, start, namesOf, sessions: () => sessions };
+  const deliver = (document: number, page: number) => {
+    for (const listener of listeners) listener(document, page, new Blob(['jpeg']));
+  };
+  return { log, start, namesOf, sessions: () => sessions, wishes, deliver };
 }
 
 let fake: ReturnType<typeof fakeEngine>;
@@ -58,15 +78,19 @@ let workspace: Workspace;
 beforeEach(() => {
   behaviours.clear();
   fake = fakeEngine();
-  operate = vi.fn<Operation>(() => Promise.resolve(new Blob(['result'])));
-  workspace = new Workspace({
-    accepts: ['application/pdf'],
-    multiFile: true,
-    maxBytes: 100,
-    outputName: 'merged.pdf',
-    startEngine: fake.start,
-    operate,
-  });
+  operate = vi.fn<Operation>(() => Promise.resolve(output()));
+  workspace = new Workspace(setup());
+});
+
+const output = (): Output => ({ name: 'merged.pdf', blob: new Blob(['result']) });
+const setup = (change: Partial<WorkspaceSetup> = {}): WorkspaceSetup => ({
+  accepts: ['application/pdf'],
+  multiFile: true,
+  showsPages: false,
+  maxBytes: 100,
+  startEngine: fake.start,
+  operate,
+  ...change,
 });
 
 const states = () => workspace.state.files.map(({ file: { name }, state }) => [name, state.type]);
@@ -193,7 +217,7 @@ describe('the job', () => {
     });
     operate.mockImplementation((_engine, _task, onProgress) => {
       onProgress(0.5);
-      return Promise.resolve(new Blob());
+      return Promise.resolve(output());
     });
     await workspace.start({});
     expect(shares).toEqual([0, 0.5]);
@@ -203,7 +227,7 @@ describe('the job', () => {
     workspace.add([file('a.pdf', { password: 'right' })]);
     await settle();
     await workspace.unlock(keyOf('a.pdf'), 'right');
-    const late = Promise.withResolvers<Blob>();
+    const late = Promise.withResolvers<Output>();
     operate.mockReturnValueOnce(late.promise);
     const cancelled = workspace.start({});
     await vi.waitFor(() => {
@@ -212,7 +236,7 @@ describe('the job', () => {
     workspace.cancel();
     expect(fake.log.at(-1)).toBe('end');
     expect(workspace.state).toMatchObject({ job: { type: 'idle' }, notice: { type: 'cancelled' } });
-    late.resolve(new Blob());
+    late.resolve(output());
     await cancelled;
     expect(workspace.state.job).toEqual({ type: 'idle' });
 
@@ -246,5 +270,88 @@ describe('the job', () => {
     workspace.restart();
     expect(states()).toEqual([]);
     revoke.mockRestore();
+  });
+});
+
+describe('the pages of a file', () => {
+  beforeEach(() => {
+    workspace = new Workspace(setup({ multiFile: false, showsPages: true }));
+  });
+  const ready = async () => {
+    workspace.add([file('a.pdf')]);
+    await vi.waitFor(() => {
+      expect(workspace.state.pages).toBeDefined();
+    });
+  };
+
+  test('are known with their shapes once the file is open, and only in tools that show them', async () => {
+    await ready();
+    expect(workspace.state.pages?.items.map(({ page }) => page)).toEqual([0, 1, 2]);
+    expect(workspace.state.pages?.shapes[1]).toEqual({ width: 200, height: 100 });
+    expect(workspace.state.pages?.chapters).toEqual([0, 2]);
+
+    workspace = new Workspace(setup());
+    workspace.add([file('b.pdf')]);
+    await settle();
+    expect(workspace.state.pages).toBeUndefined();
+  });
+
+  test('change as asked, with a notice, and go to the work', async () => {
+    await ready();
+    workspace.editPages({ type: 'toggle', position: 1 });
+    expect(workspace.state.notice).toEqual({
+      type: 'pages',
+      change: { type: 'chosen', page: 2, isChosen: true, count: 1 },
+    });
+    await workspace.start({});
+    const [task] = operate.mock.calls[0]?.slice(1, 2) as Parameters<Operation>[1][];
+    expect([...(task?.pages?.selected ?? [])]).toEqual([1]);
+  });
+
+  test('a change that changes nothing leaves the notice as it was', async () => {
+    await ready();
+    const { notice } = workspace.state;
+    workspace.editPages({ type: 'move', from: 0, to: 9 });
+    expect(workspace.state.notice).toBe(notice);
+  });
+
+  test('are forgotten with the file', async () => {
+    await ready();
+    workspace.restart();
+    expect(workspace.state.pages).toBeUndefined();
+  });
+
+  test('pictures are asked for in order of urgency, and given an address when they arrive', async () => {
+    await ready();
+    const changed = vi.fn();
+    workspace.pageImages.subscribe(changed);
+    workspace.pageImages.want([2, 0]);
+    await vi.waitFor(() => {
+      expect(fake.wishes.at(-1)?.[1]).toEqual([2, 0]);
+    });
+    const [document] = fake.wishes.at(-1) ?? [];
+    fake.deliver(document ?? 0, 2);
+    expect(workspace.pageImages.get(2)).toMatch(/^blob:/);
+    expect(workspace.pageImages.get(0)).toBeUndefined();
+    expect(changed).toHaveBeenCalledOnce();
+  });
+
+  test('several results come with each part and one archive of them all', async () => {
+    await ready();
+    const part = (name: string) => ({ name, blob: new Blob([name]) });
+    operate.mockResolvedValueOnce({
+      parts: [part('a-pages-1.pdf'), part('a-pages-2-3.pdf')],
+      archive: { name: 'a-split.zip', blob: new Blob(['zip']) },
+    });
+    await workspace.start({});
+    expect(workspace.state.job).toMatchObject({
+      type: 'done',
+      name: 'a-split.zip',
+      bytes: 3,
+      parts: [
+        { name: 'a-pages-1.pdf', bytes: 13 },
+        { name: 'a-pages-2-3.pdf', bytes: 15 },
+      ],
+    });
   });
 });

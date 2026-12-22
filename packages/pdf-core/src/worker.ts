@@ -28,7 +28,12 @@ self.addEventListener(
 async function load(): Promise<EngineCalls> {
   const { createMupdfEngine } = await import('./mupdf-engine.ts');
   const engine = createMupdfEngine();
-  return { ...engine, open: (file, password) => engine.open(blobSource(file), password) };
+  return {
+    ...engine,
+    open: (file, password) => engine.open(blobSource(file), password),
+    archive: (files) =>
+      engine.archive(files.map(({ name, file }) => ({ name, source: blobSource(file) }))),
+  };
 }
 
 /** Reads a file piece by piece from disk, so that it is never in memory as a whole. */

@@ -270,6 +270,158 @@
   gap: var(--space-2);
 }
 
+.pages {
+  display: grid;
+  gap: var(--space-3);
+}
+.page-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-2);
+}
+.page-tools .hint {
+  align-self: center;
+}
+.page-ranges .text-input {
+  inline-size: 100%;
+}
+.page-ranges .problem:empty {
+  display: none;
+}
+.page-scroller {
+  position: relative;
+  block-size: var(--page-grid-block-size);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-large);
+}
+.page-grid {
+  position: relative;
+}
+.page-row {
+  display: grid;
+  position: absolute;
+  inset-inline: 0;
+}
+.page-cell {
+  display: grid;
+  position: relative;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  min-inline-size: 0;
+  padding: var(--space-2);
+  border-radius: var(--radius-small);
+  cursor: pointer;
+  user-select: none;
+}
+.page-cell:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -3px;
+}
+.page-cell[aria-selected='true'] {
+  background: color-mix(in srgb, var(--color-accent) 18%, transparent);
+}
+.page-cell[aria-selected='true'] .page-sheet {
+  outline: 3px solid var(--color-accent);
+}
+.page-cell[data-marked='true'] .page-sheet {
+  opacity: 0.4;
+  outline-color: var(--color-danger);
+}
+.page-cell[data-dragged='true'] {
+  opacity: 0.5;
+}
+.page-cell[data-drop]::before {
+  position: absolute;
+  inset-block: var(--space-2);
+  inline-size: var(--space-1);
+  border-radius: var(--radius-small);
+  background: var(--color-accent);
+  content: '';
+}
+.page-cell[data-drop='before']::before {
+  inset-inline-start: 0;
+}
+.page-cell[data-drop='after']::before {
+  inset-inline-end: 0;
+}
+.page-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  aspect-ratio: 1;
+  min-block-size: 0;
+}
+.page-sheet {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-inline-size: 100%;
+  max-block-size: 100%;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px var(--color-border);
+  transition: rotate var(--motion-fast);
+}
+.page-sheet img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.page-placeholder {
+  color: #475569;
+  font-size: var(--text-large);
+}
+.page-number {
+  font-size: var(--text-small);
+}
+.page-mark {
+  position: absolute;
+  inset-block-start: var(--space-4);
+  inset-inline: var(--space-4);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-small);
+  background: var(--color-danger);
+  color: var(--color-surface);
+  font-size: var(--text-small);
+  text-align: center;
+}
+.page-action {
+  position: absolute;
+  inset-block-end: calc(var(--space-6) + var(--space-2));
+  inset-inline-end: var(--space-2);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px var(--color-border-control);
+}
+.page-handle {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-start: var(--space-2);
+  inline-size: var(--size-control);
+  block-size: var(--size-control);
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px var(--color-border-control);
+}
+
+.results {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  block-size: var(--results-block-size);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-large);
+  list-style: none;
+}
+.results:focus-visible {
+  outline: var(--focus-ring);
+}
+
 @media (max-width: 30rem) {
   /* The buttons go below the name, which would otherwise have no room. */
   .file {

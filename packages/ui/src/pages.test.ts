@@ -1,0 +1,121 @@
+import { describe, expect, test } from 'vitest';
+import { editPages, initialPages, keptPages, type PagesState } from './pages.ts';
+
+const sizes = (count: number) => Array.from({ length: count }, () => ({ width: 1, height: 1 }));
+const start = (count = 6) => initialPages(sizes(count));
+const chosen = (state: PagesState) => [...state.selected].sort((a, b) => a - b);
+const order = (state: PagesState) => state.items.map(({ page }) => page);
+const apply = (state: PagesState, ...edits: Parameters<typeof editPages>[1][]) =>
+  edits.reduce((current, edit) => editPages(current, edit).state, state);
+
+describe('choosing pages', () => {
+  test('a page is chosen and unchosen in turn, and the field follows', () => {
+    const once = editPages(start(), { type: 'toggle', position: 2 });
+    expect(chosen(once.state)).toEqual([2]);
+    expect(once.state.rangeText).toBe('3');
+    expect(once.notice).toEqual({ type: 'chosen', page: 3, isChosen: true, count: 1 });
+    const twice = editPages(once.state, { type: 'toggle', position: 2 });
+    expect(chosen(twice.state)).toEqual([]);
+    expect(twice.notice).toEqual({ type: 'chosen', page: 3, isChosen: false, count: 0 });
+  });
+
+  test('shift chooses everything from the last page chosen', () => {
+    const state = apply(start(), { type: 'toggle', position: 1 }, { type: 'extend', position: 4 });
+    expect(chosen(state)).toEqual([1, 2, 3, 4]);
+    expect(state.rangeText).toBe('2-5');
+    // Backwards too, and from the first page when nothing was chosen yet.
+    expect(chosen(apply(start(), { type: 'extend', position: 2 }))).toEqual([0, 1, 2]);
+  });
+
+  test.each([
+    ['all', [0, 1, 2, 3, 4, 5]],
+    ['none', []],
+    ['odd', [0, 2, 4]],
+    ['even', [1, 3, 5]],
+    ['invert', [0, 2, 3, 4, 5]],
+  ] as const)('%s', (which, expected) => {
+    const state = editPages(apply(start(), { type: 'toggle', position: 1 }), {
+      type: 'select',
+      which,
+    });
+    expect(chosen(state.state)).toEqual(expected);
+    expect(state.notice).toEqual({ type: 'chosen-many', count: expected.length });
+  });
+
+  test('typed ranges choose their pages, and are kept as typed', () => {
+    const { state, notice } = editPages(start(), { type: 'ranges', text: '٥-, 1' });
+    expect(chosen(state)).toEqual([0, 4, 5]);
+    expect(state.rangeText).toBe('٥-, 1');
+    expect(state.rangeError).toBeUndefined();
+    expect(notice).toBeUndefined();
+  });
+
+  test('a wrong range says why, and leaves the choice as it was', () => {
+    const before = apply(start(), { type: 'toggle', position: 0 });
+    const { state } = editPages(before, { type: 'ranges', text: '1, 9' });
+    expect(chosen(state)).toEqual([0]);
+    expect(state.rangeError).toEqual({ error: 'out-of-range', part: '9' });
+    // Emptying the field chooses nothing, and is not a mistake.
+    const empty = editPages(state, { type: 'ranges', text: ' ' }).state;
+    expect([chosen(empty), empty.rangeError]).toEqual([[], undefined]);
+  });
+
+  test('pages are known by their number, wherever they are moved', () => {
+    const state = apply(start(), { type: 'move', from: 0, to: 5 }, { type: 'toggle', position: 5 });
+    expect(order(state)).toEqual([1, 2, 3, 4, 5, 0]);
+    expect(state.rangeText).toBe('1');
+  });
+});
+
+describe('turning pages', () => {
+  test('one page turns a quarter at a time, either way', () => {
+    const right = editPages(start(), { type: 'rotate', pages: [1], turn: 90 });
+    expect(right.state.items[1]?.rotation).toBe(90);
+    expect(right.notice).toEqual({ type: 'rotated', page: 2, rotation: 90 });
+    const left = apply(start(), { type: 'rotate', pages: [1], turn: -90 });
+    expect(left.items[1]?.rotation).toBe(270);
+    expect(apply(left, { type: 'rotate', pages: [1], turn: 90 }).items[1]?.rotation).toBe(0);
+  });
+
+  test('several pages turn together', () => {
+    const { state, notice } = editPages(start(3), { type: 'rotate', pages: 'all', turn: 90 });
+    expect(state.items.map(({ rotation }) => rotation)).toEqual([90, 90, 90]);
+    expect(notice).toEqual({ type: 'rotated-many', count: 3 });
+  });
+});
+
+describe('moving pages', () => {
+  test('a page moves to a new place', () => {
+    const { state, notice } = editPages(start(4), { type: 'move', from: 3, to: 0 });
+    expect(order(state)).toEqual([3, 0, 1, 2]);
+    expect(notice).toEqual({ type: 'moved', page: 4, position: 1, total: 4 });
+  });
+
+  test('a move outside the list does nothing', () => {
+    const { state, notice } = editPages(start(4), { type: 'move', from: 0, to: 4 });
+    expect([order(state), notice]).toEqual([[0, 1, 2, 3], undefined]);
+  });
+
+  test('the chosen pages move together to a position, in their order', () => {
+    const chosenPages = apply(
+      start(6),
+      { type: 'toggle', position: 4 },
+      { type: 'toggle', position: 1 },
+    );
+    const { state, notice } = editPages(chosenPages, { type: 'move-chosen', to: 0 });
+    expect(order(state)).toEqual([1, 4, 0, 2, 3, 5]);
+    expect(notice).toEqual({ type: 'moved-many', count: 2, position: 1 });
+    // To the end: the position is that of the first of them.
+    const end = editPages(chosenPages, { type: 'move-chosen', to: 5 });
+    expect(order(end.state)).toEqual([0, 2, 3, 5, 1, 4]);
+    expect(end.notice).toEqual({ type: 'moved-many', count: 2, position: 5 });
+  });
+});
+
+test('what is kept depends on what choosing means', () => {
+  const state = apply(start(4), { type: 'move', from: 3, to: 0 }, { type: 'toggle', position: 2 });
+  // Order is now 3, 0, 1, 2 and page 1 is chosen.
+  expect(keptPages(state, 'keep').map(({ page }) => page)).toEqual([1]);
+  expect(keptPages(state, 'remove').map(({ page }) => page)).toEqual([3, 0, 2]);
+  expect(keptPages(state, 'act').map(({ page }) => page)).toEqual([3, 0, 1, 2]);
+});

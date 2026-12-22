@@ -30,6 +30,10 @@
   /* The empty tool: its drop zone and the padding of the frame. The shell sizes the frame by it. */
   --picker-block-size: 11rem;
   --frame-empty-block-size: calc(var(--picker-block-size) + 2 * var(--space-3));
+  /* The box of the page grid. Fixed, so that the frame does not grow with the number of pages. */
+  --page-grid-block-size: 28rem;
+  /* The box of the list of results, for the same reason. */
+  --results-block-size: 12rem;
 
   --text-small: 0.875rem;
   --text-body: 1rem;

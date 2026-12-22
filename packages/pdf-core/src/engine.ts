@@ -76,8 +76,8 @@ export interface Engine {
     onProgress?: OnProgress,
   ) => DocumentId;
   readonly save: (id: DocumentId) => Blob;
-  /** A ZIP of the documents as saved, each under the name given, in order. */
-  readonly archive: (files: readonly { name: string; document: DocumentId }[]) => Blob;
+  /** A ZIP of the files, each under the name given, in order. */
+  readonly archive: (files: readonly { name: string; source: ByteSource }[]) => Blob;
   readonly close: (id: DocumentId) => void;
   readonly closeAll: () => void;
   /** Memory reserved by the engine. It only ever grows, so this is also its peak. */
@@ -85,8 +85,9 @@ export interface Engine {
 }
 
 /** The engine as a worker offers it: files arrive as blobs. */
-export type EngineCalls = Omit<Engine, 'open'> & {
+export type EngineCalls = Omit<Engine, 'open' | 'archive'> & {
   readonly open: (file: Blob, password?: string) => DocumentId;
+  readonly archive: (files: readonly { name: string; file: Blob }[]) => Blob;
 };
 
 /** Carries only a code. Engine messages can quote the document, so they stop here. */

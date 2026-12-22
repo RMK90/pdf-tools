@@ -24,14 +24,17 @@ export function frameTools(
 ): FrameTool[] {
   return tools
     .filter((tool) => tool.tier === 1)
-    .map(({ id, slugs, accepts, multiFile, limits, run, options }) => ({
+    .map(({ id, slugs, accepts, multiFile, limits, run, options, shownWhen = {} }) => ({
       id,
       slugs,
       accepts,
       multiFile,
       limits,
       run,
-      fields: optionFields(options),
+      fields: optionFields(options).map((field) => {
+        const condition = shownWhen[field.name];
+        return condition === undefined ? field : { ...field, shownWhen: condition };
+      }),
       text: Object.fromEntries(
         locales.map((locale) => {
           const text = content[id];

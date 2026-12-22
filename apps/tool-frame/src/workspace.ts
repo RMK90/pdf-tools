@@ -7,9 +7,15 @@ import {
 } from '@pdf-tools/pdf-core';
 import {
   checkIntake,
+  editPages,
+  initialPages,
   moveItem,
   type FileState,
   type OptionValues,
+  type PageEdit,
+  type PageImages,
+  type PagesState,
+  type ResultFile,
   type ToolModel,
   type ToolState,
 } from '@pdf-tools/ui';
@@ -19,22 +25,43 @@ export interface Task {
   readonly ids: readonly DocumentId[];
   readonly names: readonly string[];
   readonly options: OptionValues;
+  /** The pages as they were arranged, for tools that show them. */
+  readonly pages: PagesState | undefined;
 }
 
+export interface NamedBlob {
+  readonly name: string;
+  readonly blob: Blob;
+}
+
+/** One file, or several together with a ZIP of them all. */
+export type Output =
+  NamedBlob | { readonly parts: readonly NamedBlob[]; readonly archive: NamedBlob };
+
 /** The work of one tool. */
-export type Operation = (engine: RemoteEngine, task: Task, onProgress: OnProgress) => Promise<Blob>;
+export type Operation = (
+  engine: RemoteEngine,
+  task: Task,
+  onProgress: OnProgress,
+) => Promise<Output>;
 
 export interface WorkspaceSetup {
   readonly accepts: readonly string[];
   readonly multiFile: boolean;
+  /** Shows the pages of the file, see ToolRunner.pages. */
+  readonly showsPages: boolean;
   readonly maxBytes: number;
-  readonly outputName: string;
   readonly startEngine: () => EngineSession;
   readonly operate: Operation;
 }
 
 /** Longest side of the picture of a first page, in pixels. Sharp on dense screens. */
 const THUMBNAIL_SIZE = 160;
+/**
+ * Addresses of page pictures kept at most. Pictures still wanted are always kept; others go, oldest
+ * first, and the worker sends them again from its cache when they are wanted again.
+ */
+const MAX_PAGE_IMAGES = 400;
 
 /** Kept apart from the state, so that the interface cannot show a password by mistake. */
 interface OpenFile {
@@ -49,7 +76,9 @@ export class Workspace implements ToolModel {
   readonly #listeners = new Set<(state: ToolState) => void>();
   readonly #open = new Map<string, OpenFile>();
   readonly #passwords = new Map<string, string>();
-  #state: ToolState = { files: [], job: { type: 'idle' }, notice: undefined };
+  #state: ToolState = { files: [], job: { type: 'idle' }, pages: undefined, notice: undefined };
+  readonly #images = new PageImageStore();
+  readonly pageImages: PageImages;
   #session: EngineSession | undefined;
   /** Files open one after another, so that the first ones can be seen early. */
   #queue = Promise.resolve();
@@ -59,6 +88,14 @@ export class Workspace implements ToolModel {
 
   constructor(setup: WorkspaceSetup) {
     this.#setup = setup;
+    this.pageImages = {
+      want: (pages) => {
+        this.#images.want(pages);
+        void this.#askForImages();
+      },
+      get: (page) => this.#images.get(page),
+      subscribe: (listener) => this.#images.subscribe(listener),
+    };
   }
 
   get state(): ToolState {
@@ -94,6 +131,7 @@ export class Workspace implements ToolModel {
     }));
     if (!multiFile && added.length > 0) {
       for (const { key } of this.#state.files) this.#forget(key);
+      this.#forgetPages();
     }
     this.#update({
       files: added.length > 0 ? [...kept, ...added] : this.#state.files,
@@ -111,6 +149,7 @@ export class Workspace implements ToolModel {
     if (name === undefined || this.#state.job.type === 'working') return;
     this.#endJob();
     this.#forget(key);
+    if (this.#setup.showsPages) this.#forgetPages();
     this.#update({
       files: this.#state.files.filter((entry) => entry.key !== key),
       notice: { type: 'removed', name },
@@ -126,6 +165,18 @@ export class Workspace implements ToolModel {
     this.#update({
       files: moveItem(files, from, to),
       notice: { type: 'moved', name: moved.file.name, position: to + 1, total: files.length },
+    });
+  }
+
+  editPages(edit: PageEdit): void {
+    const { pages, job } = this.#state;
+    if (pages === undefined || job.type === 'working') return;
+    const { state, notice } = editPages(pages, edit);
+    if (state === pages) return;
+    this.#endJob();
+    this.#update({
+      pages: state,
+      ...(notice === undefined ? {} : { notice: { type: 'pages', change: notice } }),
     });
   }
 
@@ -155,13 +206,17 @@ export class Workspace implements ToolModel {
         if (!isCurrent()) return;
       }
       const names = files.map(({ file }) => file.name);
-      const result = await this.#setup.operate(engine, { ids, names, options }, (share) => {
+      const { pages } = this.#state;
+      const output = await this.#setup.operate(engine, { ids, names, options, pages }, (share) => {
         if (isCurrent()) this.#update({ job: { type: 'working', share } });
       });
       if (!isCurrent()) return;
-      const url = URL.createObjectURL(result);
-      const { outputName: name } = this.#setup;
-      this.#update({ job: { type: 'done', url, name, bytes: result.size } });
+      if ('parts' in output) {
+        const parts = output.parts.map(offer);
+        this.#update({ job: { type: 'done', ...offer(output.archive), parts } });
+      } else {
+        this.#update({ job: { type: 'done', ...offer(output) } });
+      }
     } catch (error) {
       if (!isCurrent()) return;
       // The engine may be left in any state, so the next attempt starts a new one.
@@ -186,6 +241,7 @@ export class Workspace implements ToolModel {
     if (this.#state.job.type === 'working') return;
     this.#endJob();
     for (const { key } of this.#state.files) this.#forget(key);
+    this.#forgetPages();
     this.#update({ files: [], notice: undefined });
   }
 
@@ -201,6 +257,13 @@ export class Workspace implements ToolModel {
       }
       this.#open.set(key, { file, session, id });
       const pages = await engine.pageCount(id);
+      if (this.#setup.showsPages) {
+        const shapes = (await engine.pageSizes(id)).map(([width, height]) => ({ width, height }));
+        // For splitting at bookmarks. A file whose outline cannot be read has none.
+        const chapters = await engine.outlinePages(id).catch(() => []);
+        if (!this.#has(key)) return;
+        this.#update({ pages: initialPages(shapes, chapters) });
+      }
       // A file whose first page cannot be drawn may still be merged.
       const thumbnail = await engine
         .renderPage(id, 0, { fit: THUMBNAIL_SIZE })
@@ -228,6 +291,24 @@ export class Workspace implements ToolModel {
     return id;
   }
 
+  /** Sends the pictures wanted to the worker that holds the file, opening it again if it is gone. */
+  async #askForImages(): Promise<void> {
+    const [entry] = this.#state.files;
+    if (entry?.state.type !== 'ready' || this.#state.pages === undefined) return;
+    const id = await this.#idOf(entry.key, entry.file);
+    const session = this.#engineSession();
+    this.#images.listenTo(session, id);
+    session.thumbnails.want(
+      id,
+      this.#images.wanted.map((page, priority) => ({ page, priority })),
+    );
+  }
+
+  #forgetPages(): void {
+    this.#images.clear();
+    if (this.#state.pages !== undefined) this.#update({ pages: undefined });
+  }
+
   #forget(key: string): void {
     const known = this.#open.get(key);
     this.#open.delete(key);
@@ -251,7 +332,10 @@ export class Workspace implements ToolModel {
   #endJob(): void {
     this.#jobNumber++;
     const { job } = this.#state;
-    if (job.type === 'done') URL.revokeObjectURL(job.url);
+    if (job.type === 'done') {
+      URL.revokeObjectURL(job.url);
+      for (const { url } of job.parts ?? []) URL.revokeObjectURL(url);
+    }
     if (job.type !== 'idle') this.#update({ job: { type: 'idle' } });
   }
 
@@ -272,6 +356,71 @@ export class Workspace implements ToolModel {
   #update(change: Partial<ToolState>): void {
     this.#state = { ...this.#state, ...change };
     for (const listener of this.#listeners) listener(this.#state);
+  }
+}
+
+function offer({ name, blob }: NamedBlob): ResultFile {
+  return { url: URL.createObjectURL(blob), name, bytes: blob.size };
+}
+
+/** Addresses of the pictures of the pages of the one file, and which of them the grid wants. */
+class PageImageStore {
+  #wanted: readonly number[] = [];
+  // In the order they arrived, so that the oldest can go first.
+  readonly #urls = new Map<number, string>();
+  readonly #listeners = new Set<() => void>();
+  #source: { session: EngineSession; id: DocumentId; stop: () => void } | undefined;
+
+  get wanted(): readonly number[] {
+    return this.#wanted;
+  }
+
+  want(pages: readonly number[]): void {
+    this.#wanted = pages;
+  }
+
+  get(page: number): string | undefined {
+    return this.#urls.get(page);
+  }
+
+  subscribe(listener: () => void): () => void {
+    this.#listeners.add(listener);
+    return () => this.#listeners.delete(listener);
+  }
+
+  /** Takes the pictures of one document from one engine. Pictures of any other are ignored. */
+  listenTo(session: EngineSession, id: DocumentId): void {
+    if (this.#source?.session === session && this.#source.id === id) return;
+    this.#source?.stop();
+    const stop = session.thumbnails.onThumbnail((document, page, image) => {
+      if (document !== id) return;
+      this.#add(page, URL.createObjectURL(image));
+    });
+    this.#source = { session, id, stop };
+  }
+
+  clear(): void {
+    if (this.#source !== undefined) this.#source.session.thumbnails.want(this.#source.id, []);
+    this.#source?.stop();
+    this.#source = undefined;
+    this.#wanted = [];
+    for (const url of this.#urls.values()) URL.revokeObjectURL(url);
+    this.#urls.clear();
+  }
+
+  #add(page: number, url: string): void {
+    const old = this.#urls.get(page);
+    if (old !== undefined) URL.revokeObjectURL(old);
+    this.#urls.delete(page);
+    this.#urls.set(page, url);
+    const wanted = new Set(this.#wanted);
+    for (const [oldPage, oldUrl] of this.#urls) {
+      if (this.#urls.size <= MAX_PAGE_IMAGES) break;
+      if (wanted.has(oldPage)) continue;
+      URL.revokeObjectURL(oldUrl);
+      this.#urls.delete(oldPage);
+    }
+    for (const listener of this.#listeners) listener();
   }
 }
 
