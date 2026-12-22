@@ -5,6 +5,7 @@ import { productionOrigins } from '../playwright.config.ts';
 import { diagnosticsText } from '../apps/tool-frame/src/diagnostics/text.ts';
 import { chooseFiles, mergePages, openTool, pdfFile, toolOrigin, toolPages } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
+import { press } from './pages-ui.ts';
 
 /** The panel of measurements for testing on real phones: ?perf=1, never in production. */
 
@@ -22,7 +23,7 @@ for (const { path: toolPath, locale } of mergePages) {
         await chooseFiles(frame, [pdfFile('a.pdf', 2), pdfFile('b.pdf', 2)]);
       },
       async operate() {
-        await frame.locator('[data-action=start]').click();
+        await press(frame.locator('[data-action=start]'));
         await expect(frame.locator('a[download]')).toBeVisible();
         // Everything but the memory of the device, which only Chromium tells, now has a value.
         await expect(values().filter({ hasText: /\d/ })).not.toHaveCount(0);

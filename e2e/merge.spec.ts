@@ -13,6 +13,7 @@ import {
   pdfFile,
 } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
+import { press } from './pages-ui.ts';
 
 const openPdf = (bytes: Uint8Array): mupdf.PDFDocument => {
   const pdf = mupdf.Document.openDocument(new Uint8Array(bytes), 'application/pdf').asPDF();
@@ -43,7 +44,7 @@ for (const { path, locale } of mergePages) {
         },
         async operate() {
           const ui = controls(frame, locale);
-          await ui.moveUp('ملف اثنان.pdf').click();
+          await press(ui.moveUp('ملف اثنان.pdf'));
           await expect(ui.names).toHaveText(['ملف اثنان.pdf', 'one.pdf', 'structure.pdf']);
           await merge(frame);
           await expect(frame.getByRole('heading', { name: ui.texts.done })).toBeFocused();
@@ -124,14 +125,14 @@ for (const { path, locale } of mergePages) {
       await check('locked file');
       await chooseFiles(frame, [{ ...pdfFile('broken.pdf', 1), buffer: Buffer.from('no') }]);
       await check('broken file');
-      await ui.remove('broken.pdf').click();
-      await ui.remove('encrypted-aes-256.pdf').click();
+      await press(ui.remove('broken.pdf'));
+      await press(ui.remove('encrypted-aes-256.pdf'));
       await chooseFiles(frame, [pdfFile('two.pdf', 1)]);
       await merge(frame);
       await check('result');
       await page.emulateMedia({ colorScheme: 'dark' });
       await check('result in dark colours');
-      await ui.change.click();
+      await press(ui.change);
       await check('files in dark colours');
     });
 
@@ -213,7 +214,7 @@ test('the page around the tool does not jump while the tool is in use', async ({
   );
   await expect.poll(height).toBeGreaterThan(empty);
   heights.push(await height());
-  for (const name of ['a.pdf', 'b.pdf', 'c.pdf']) await ui.remove(name).click();
+  for (const name of ['a.pdf', 'b.pdf', 'c.pdf']) await press(ui.remove(name));
   await page.waitForTimeout(200);
   heights.push(await height());
   await merge(frame);
@@ -221,7 +222,7 @@ test('the page around the tool does not jump while the tool is in use', async ({
   heights.push(await height());
   expect(new Set(heights).size).toBe(1);
 
-  await ui.restart.click();
+  await press(ui.restart);
   await expect.poll(height).toBe(empty);
 });
 
@@ -323,11 +324,11 @@ test('files that cannot be used are explained and can be removed', async ({ page
   await expect(ui.rows.nth(1)).toContainText(ui.t('error.unsupported-file'));
   await expect(ui.rows.nth(2)).toContainText(ui.t('error.corrupt'));
   await expect(ui.start).toBeDisabled();
-  await ui.remove('text.pdf').click();
-  await ui.remove('damaged.pdf').click();
+  await press(ui.remove('text.pdf'));
+  await press(ui.remove('damaged.pdf'));
   await merge(frame);
 
-  await ui.restart.click();
+  await press(ui.restart);
   await expect(ui.rows).toHaveCount(0);
   await expect(ui.input).toBeFocused();
   await ui.input.setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('x') });
@@ -365,7 +366,7 @@ test('merging can be cancelled and started again while offline', async ({ page }
       await chooseFiles(frame, [pages('a'), pages('b')]);
     },
     async operate() {
-      await ui.start.click();
+      await press(ui.start);
       await expect(frame.getByRole('progressbar')).toBeVisible();
       await ui.cancel.click();
       await expect(ui.status).toHaveText(ui.t('progress.cancelled'));
@@ -402,7 +403,7 @@ test('a file name cannot disturb the direction of the text around it', async ({ 
     }),
   );
   expect(ends[0]).toBeCloseTo(ends[1] ?? 0, 0);
-  await ui.moveDown('(1) report.pdf').click();
+  await press(ui.moveDown('(1) report.pdf'));
   await expect(ui.status.locator('bdi').first()).toHaveText('(1) report.pdf');
   await expect(ui.remove('(1) report.pdf')).toHaveAccessibleName(
     ui.t('files.remove', { name: isolate('(1) report.pdf') }),

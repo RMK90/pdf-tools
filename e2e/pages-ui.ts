@@ -85,6 +85,12 @@ export async function press(control: Locator): Promise<void> {
   await control.click();
 }
 
+/** The same for a checkbox or radio button, which has to be marked afterwards. */
+export async function tick(control: Locator): Promise<void> {
+  await press(control);
+  await expect(control).toBeChecked();
+}
+
 export async function download(page: Page, link: Locator) {
   const event = page.waitForEvent('download');
   await link.click();
