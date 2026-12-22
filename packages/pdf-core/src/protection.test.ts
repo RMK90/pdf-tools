@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { fixture } from '../../../fixtures/index.ts';
 import { bytesSource, type DocumentId, type Engine } from './engine.ts';
 import { createMupdfEngine } from './mupdf-engine.ts';
+import { protectionOptions } from './protection.ts';
 
 // Saving with AES-256 derives keys slowly by design.
 vi.setConfig({ testTimeout: 30_000 });
@@ -101,4 +102,9 @@ test('a result saved without protectLike has no password, whatever its pages cam
   const { id } = openFixture('encrypted-aes-256');
   const result = engine.save(firstPageOf(id));
   expect((await protectionOf(result, undefined)).needsPassword).toBe(false);
+});
+
+test('a result without a password is saved with the current option, not the deprecated one', () => {
+  // MuPDF warns that "decrypt" is deprecated, and names "encrypt=none" in its place.
+  expect(protectionOptions(undefined)).toBe('encrypt=none');
 });

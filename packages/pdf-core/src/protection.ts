@@ -14,7 +14,7 @@ export function optionValue(text: string): string {
 
 /** Save options for a result, from the password its file needed, if it needed one. */
 export function protectionOptions(password: string | undefined): string {
-  if (password === undefined) return 'decrypt';
+  if (password === undefined) return 'encrypt=none';
   const value = optionValue(password);
   return `encrypt=aes-256,user-password=${value},owner-password=${value},permissions=-1`;
 }
