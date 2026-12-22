@@ -1,4 +1,5 @@
 import { formatRanges, pagesIn, parseRanges, type RangeError } from './ranges.ts';
+import { editParts, emptyPlan, type PartEdit, type SplitPlan } from './split-parts.ts';
 
 export type Rotation = 0 | 90 | 180 | 270;
 
@@ -7,6 +8,8 @@ export interface PageItem {
   readonly page: number;
   /** Added to the rotation the page has in the file. */
   readonly rotation: Rotation;
+  /** Marked to be left out, while reordering. */
+  readonly removed?: boolean;
 }
 
 /** As the page appears in the file, before any turn added here. */
@@ -16,7 +19,13 @@ export interface PageShape {
 }
 
 /** What choosing a page means in a tool: keep it, take it out, or let the buttons act on it. */
-export type PageChoice = 'keep' | 'remove' | 'act';
+export type PageChoice = 'keep' | 'remove' | 'act' | 'parts';
+
+/** What undo and redo go back and forth over. Choosing pages is not part of it. */
+export interface Arrangement {
+  readonly items: readonly PageItem[];
+  readonly plan: SplitPlan;
+}
 
 export interface PagesState {
   /** In their present order. */
@@ -34,6 +43,11 @@ export interface PagesState {
     { readonly error: Exclude<RangeError, 'empty'>; readonly part: string } | undefined;
   /** The position that shift-click and shift-arrow choose from. */
   readonly anchor: number | undefined;
+  /** The parts of a split (packages/ui/src/split-parts.ts). */
+  readonly plan: SplitPlan;
+  /** Arrangements before this one, the latest last, and those undone, the next first. */
+  readonly past: readonly Arrangement[];
+  readonly future: readonly Arrangement[];
 }
 
 export type PageEdit =
@@ -49,7 +63,14 @@ export type PageEdit =
     }
   | { readonly type: 'move'; readonly from: number; readonly to: number }
   /** Moves the chosen pages, in their order, so that the first of them is at "to". */
-  | { readonly type: 'move-chosen'; readonly to: number };
+  | { readonly type: 'move-chosen'; readonly to: number }
+  /** Marks pages to be left out, or brings them back if all of them are marked. */
+  | { readonly type: 'remove'; readonly positions: readonly number[] }
+  | { readonly type: 'parts'; readonly edit: PartEdit }
+  | { readonly type: 'undo' }
+  | { readonly type: 'redo' }
+  /** The pages in the order of the file, turned and kept as they were. */
+  | { readonly type: 'reset' };
 
 /** What changed, to be said to people who cannot see it. Pages are counted from 1. */
 export type PageNotice =
@@ -68,7 +89,33 @@ export type PageNotice =
       readonly position: number;
       readonly total: number;
     }
-  | { readonly type: 'moved-many'; readonly count: number; readonly position: number };
+  | { readonly type: 'moved-many'; readonly count: number; readonly position: number }
+  | { readonly type: 'removed'; readonly count: number; readonly isRemoved: boolean }
+  | { readonly type: 'last-page' }
+  /** Parts are counted from 1. "moved" counts pages taken from other parts. */
+  | {
+      readonly type: 'part-page';
+      readonly page: number;
+      readonly part: number;
+      readonly isAdded: boolean;
+      readonly moved?: number;
+    }
+  | {
+      readonly type: 'part-pages';
+      readonly part: number;
+      readonly count: number;
+      readonly moved: number;
+    }
+  | { readonly type: 'part-new'; readonly part: number; readonly moved: number }
+  | { readonly type: 'part-active'; readonly part: number }
+  | { readonly type: 'part-deleted'; readonly part: number }
+  | { readonly type: 'part-placed'; readonly part: number; readonly position: number }
+  | { readonly type: 'parts-made'; readonly count: number }
+  | { readonly type: 'parts-cleared' }
+  | { readonly type: 'no-bookmarks' }
+  | { readonly type: 'undone' }
+  | { readonly type: 'redone' }
+  | { readonly type: 'reset' };
 
 export function initialPages(
   shapes: readonly PageShape[],
@@ -82,8 +129,14 @@ export function initialPages(
     rangeText: '',
     rangeError: undefined,
     anchor: undefined,
+    plan: emptyPlan(),
+    past: [],
+    future: [],
   };
 }
+
+/** Steps that can be undone, at most. */
+const MAX_STEPS = 200;
 
 interface Edited {
   readonly state: PagesState;
@@ -91,6 +144,47 @@ interface Edited {
 }
 
 export function editPages(state: PagesState, edit: PageEdit): Edited {
+  if (edit.type === 'undo' || edit.type === 'redo') return travel(state, edit.type);
+  const { state: next, notice } = editOnce(state, edit);
+  return { state: remember(state, next), notice };
+}
+
+/** A change of the arrangement becomes a step that can be undone, and nothing can be redone. */
+function remember(before: PagesState, after: PagesState): PagesState {
+  // Which part is active is where the next pages go, not a change to undo.
+  if (after.items === before.items && sameParts(after.plan, before.plan)) return after;
+  const past = [...before.past, { items: before.items, plan: before.plan }].slice(-MAX_STEPS);
+  return { ...after, past, future: [] };
+}
+
+const sameParts = (one: SplitPlan, other: SplitPlan) =>
+  one.parts.length === other.parts.length &&
+  one.parts.every((part, index) => part === other.parts[index]);
+
+function travel(state: PagesState, way: 'undo' | 'redo'): Edited {
+  const present = { items: state.items, plan: state.plan };
+  if (way === 'undo') {
+    const previous = state.past.at(-1);
+    if (previous === undefined) return { state, notice: undefined };
+    return {
+      state: {
+        ...state,
+        ...previous,
+        past: state.past.slice(0, -1),
+        future: [present, ...state.future],
+      },
+      notice: { type: 'undone' },
+    };
+  }
+  const [next, ...future] = state.future;
+  if (next === undefined) return { state, notice: undefined };
+  return {
+    state: { ...state, ...next, past: [...state.past, present], future },
+    notice: { type: 'redone' },
+  };
+}
+
+function editOnce(state: PagesState, edit: Exclude<PageEdit, { type: 'undo' | 'redo' }>): Edited {
   const { items } = state;
   switch (edit.type) {
     case 'toggle': {
@@ -188,12 +282,99 @@ export function editPages(state: PagesState, edit: PageEdit): Edited {
         notice: { type: 'moved-many', count: moving.length, position: at + 1 },
       };
     }
+    case 'remove': {
+      const marking = new Set(edit.positions.filter((position) => items[position] !== undefined));
+      if (marking.size === 0) return { state, notice: undefined };
+      // Deleting pages that are all marked brings them back.
+      const isRemoved = ![...marking].every((position) => items[position]?.removed === true);
+      const marked = items.map((item, position) =>
+        marking.has(position) ? { ...item, removed: isRemoved } : item,
+      );
+      if (marked.every(({ removed }) => removed === true)) {
+        return { state, notice: { type: 'last-page' } };
+      }
+      return {
+        state: { ...state, items: marked },
+        notice: { type: 'removed', count: marking.size, isRemoved },
+      };
+    }
+    case 'reset':
+      return {
+        state: { ...state, items: state.shapes.map((_, page) => ({ page, rotation: 0 })) },
+        notice: { type: 'reset' },
+      };
+    case 'parts':
+      return editPlan(state, edit.edit);
+  }
+}
+
+function editPlan(state: PagesState, edit: PartEdit): Edited {
+  const context = { count: state.items.length, chapters: state.chapters };
+  const { plan, moved, problem } = editParts(state.plan, edit, context);
+  if (problem !== undefined) return { state, notice: { type: 'no-bookmarks' } };
+  if (plan === state.plan) return { state, notice: undefined };
+  const next = { ...state, plan };
+  const part = plan.active + 1;
+  const partOf = (page: number | undefined) => {
+    const index = plan.parts.findIndex((pages) => page !== undefined && pages.includes(page));
+    return index < 0 ? part : index + 1;
+  };
+  switch (edit.type) {
+    case 'toggle': {
+      const isAdded = plan.parts[plan.active]?.includes(edit.page) === true;
+      const notice = { type: 'part-page', page: edit.page + 1, part, isAdded } as const;
+      return {
+        state: next,
+        notice: moved.length > 0 ? { ...notice, moved: moved.length } : notice,
+      };
+    }
+    case 'add-run':
+      return {
+        state: next,
+        notice: {
+          type: 'part-pages',
+          part,
+          count: Math.abs(edit.to - edit.from) + 1,
+          moved: moved.length,
+        },
+      };
+    case 'set-pages':
+      return {
+        state: next,
+        notice: {
+          type: 'part-pages',
+          part: partOf(edit.pages[0]),
+          count: new Set(edit.pages).size,
+          moved: moved.length,
+        },
+      };
+    case 'new-part':
+      return { state: next, notice: { type: 'part-new', part, moved: moved.length } };
+    case 'activate':
+      return { state: next, notice: { type: 'part-active', part } };
+    case 'delete-part':
+      return { state: next, notice: { type: 'part-deleted', part: edit.part + 1 } };
+    case 'move-part':
+      return {
+        state: next,
+        notice: { type: 'part-placed', part: edit.from + 1, position: edit.to + 1 },
+      };
+    case 'preset':
+      return { state: next, notice: { type: 'parts-made', count: plan.parts.length } };
+    case 'rest':
+      return {
+        state: next,
+        notice: { type: 'part-pages', part, count: plan.parts.at(-1)?.length ?? 0, moved: 0 },
+      };
+    case 'clear':
+      return { state: next, notice: { type: 'parts-cleared' } };
   }
 }
 
 /** The pages the result will have, in order. */
 export function keptPages(state: PagesState, choice: PageChoice): readonly PageItem[] {
-  if (choice === 'act') return state.items;
+  if (choice === 'act') return state.items.filter(({ removed }) => removed !== true);
+  if (choice === 'parts') return state.items;
   const isKept = choice === 'keep';
   return state.items.filter(({ page }) => state.selected.has(page) === isKept);
 }
