@@ -162,8 +162,9 @@ for (const locale of both) {
         async operate() {
           await expect(ui.number('kilobytes')).toHaveValue('50');
           await press(ui.start);
-          const { name, bytes } = await result(page, resultLink(frame));
-          expect(name).toBe('IMG 1-resized.jpg');
+          const { bytes } = await result(page, resultLink(frame));
+          // WebKit on Linux saves a space as "_", so this is the name the tool asks for.
+          await expect(resultLink(frame)).toHaveAttribute('download', 'IMG 1-resized.jpg');
           expect(bytes.length).toBeLessThanOrEqual(50_000);
           expect(bytes.toString('latin1')).not.toContain('SECRET');
           // The noise that makes the photograph large changes its colours by up to 30.
