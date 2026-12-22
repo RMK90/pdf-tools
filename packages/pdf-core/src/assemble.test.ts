@@ -184,3 +184,36 @@ test('the pages of the top-level bookmarks, for splitting at them', () => {
   ]);
   expect(engine.outlinePages(engine.open(bytesSource(fixture('plain').make())))).toEqual([]);
 });
+
+test('files from groups of pages are the ones made one by one, with the same password', async () => {
+  const secret = fixture('encrypted-aes-128');
+  const { password = '' } = secret;
+  const document = engine.open(bytesSource(secret.make()), password);
+  const plain = engine.open(bytesSource(fixture('structure').make()));
+  const said: number[] = [];
+  const groups = [[0, 1], [3], [2, 0]];
+  const parts = engine.assembleEach(plain, groups, (share) => said.push(share));
+  expect(parts).toHaveLength(3);
+  for (const [at, part] of parts.entries()) {
+    const picks = (groups[at] ?? []).map((page) => ({ document: plain, page }));
+    const alone = engine.save(engine.assemble(picks), { protectLike: plain });
+    expect(await part.bytes()).toEqual(await alone.bytes());
+  }
+  expect(said).toEqual([1 / 3, 2 / 3, 1]);
+
+  const [locked] = engine.assembleEach(document, [[0]]);
+  const pdf = mupdf.Document.openDocument((await locked?.bytes()) ?? '', 'application/pdf');
+  expect(pdf.needsPassword()).toBe(true);
+  expect(pdf.authenticatePassword(password)).not.toBe(0);
+});
+
+test('thousands of files say how far they are a hundred times at most', () => {
+  const document = engine.open(bytesSource(fixture('structure').make()));
+  let said = 0;
+  engine.assembleEach(
+    document,
+    Array.from({ length: 1000 }, () => [0]),
+    () => said++,
+  );
+  expect(said).toBe(100);
+});

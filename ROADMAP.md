@@ -20,7 +20,7 @@ Owner tasks in parallel: collect the test library; run the competitor test.
 
 ## Phase 1: Browser tools and launch
 
-**Status:** begun in S05 with the owner's approval, while the gate of Phase 0 is still open: the competitor test is missing. The skeleton was deployed to staging in S06. Batch 1 is built: `merge` in S05, and `split`, `extract-pages`, `delete-pages`, `reorder` and `rotate` in S07. Batch 2 is built: `compress` and `compress-to-size` with six size pages in S08. In S09, split was rebuilt around parts that people build, reorder around dragging the pages themselves, and every single-file tool keeps the password of its input. The corpus criterion of every tool is pending.
+**Status:** begun in S05 with the owner's approval, while the gate of Phase 0 is still open: the competitor test is missing. The skeleton was deployed to staging in S06. Batch 1 is built: `merge` in S05, and `split`, `extract-pages`, `delete-pages`, `reorder` and `rotate` in S07. Batch 2 is built: `compress` and `compress-to-size` with six size pages in S08. In S09, split was rebuilt around parts that people build, reorder around dragging the pages themselves, and every single-file tool keeps the password of its input. In S10, batches 3 to 6 were built, so all 21 browser tools of `SPECS.md` section 12 are on staging, with related tools linked and the home page in groups. The corpus criterion of every tool is pending, and batches 7 (keyword research), 8 and 9 are open.
 
 **Goal:** all tier 1 tools in `SPECS.md` section 12, public launch, ads enabled.
 

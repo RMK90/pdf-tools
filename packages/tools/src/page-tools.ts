@@ -16,6 +16,8 @@ export const split: ToolDefinition = {
   ...onePdf,
   id: 'split',
   slugs: { en: 'split-pdf', ar: 'تقسيم-ملف-pdf' },
+  group: 'organise',
+  related: ['extract-pages', 'delete-pages', 'merge', 'compress'],
   options: none,
   run: {
     kind: 'browser',
@@ -29,6 +31,8 @@ export const extractPages: ToolDefinition = {
   ...onePdf,
   id: 'extract-pages',
   slugs: { en: 'extract-pdf-pages', ar: 'استخراج-صفحات-من-pdf' },
+  group: 'organise',
+  related: ['split', 'delete-pages', 'merge', 'pdf-to-images'],
   options: z.strictObject({ separate: z.boolean().default(false) }),
   run: {
     kind: 'browser',
@@ -42,6 +46,8 @@ export const deletePages: ToolDefinition = {
   ...onePdf,
   id: 'delete-pages',
   slugs: { en: 'delete-pdf-pages', ar: 'حذف-صفحات-من-pdf' },
+  group: 'organise',
+  related: ['extract-pages', 'reorder', 'split', 'rotate'],
   options: none,
   run: {
     kind: 'browser',
@@ -55,6 +61,8 @@ export const reorder: ToolDefinition = {
   ...onePdf,
   id: 'reorder',
   slugs: { en: 'reorder-pdf-pages', ar: 'ترتيب-صفحات-pdf' },
+  group: 'organise',
+  related: ['delete-pages', 'rotate', 'merge', 'page-numbers'],
   options: none,
   run: {
     kind: 'browser',
@@ -69,6 +77,8 @@ export const rotate: ToolDefinition = {
   ...onePdf,
   id: 'rotate',
   slugs: { en: 'rotate-pdf', ar: 'تدوير-صفحات-pdf' },
+  group: 'organise',
+  related: ['reorder', 'crop', 'delete-pages', 'images-to-pdf'],
   options: none,
   run: {
     kind: 'browser',

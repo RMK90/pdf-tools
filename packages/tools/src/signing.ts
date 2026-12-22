@@ -14,6 +14,8 @@ export const sign: ToolDefinition = {
   ...onePdf,
   id: 'sign',
   slugs: { en: 'sign-pdf', ar: 'توقيع-pdf' },
+  group: 'sign',
+  related: ['fill-form', 'flatten', 'protect', 'merge'],
   options: z.strictObject({}),
   run: { kind: 'browser', operation: 'sign', minFiles: 1, stage: 'sign', writesText: true },
 };
@@ -22,6 +24,8 @@ export const fillForm: ToolDefinition = {
   ...onePdf,
   id: 'fill-form',
   slugs: { en: 'fill-pdf-form', ar: 'تعبئة-نموذج-pdf' },
+  group: 'sign',
+  related: ['sign', 'flatten', 'protect', 'unlock'],
   options: z.strictObject({ flatten: z.boolean().default(false) }),
   run: { kind: 'browser', operation: 'fill-form', minFiles: 1, stage: 'form', writesText: true },
 };
@@ -30,6 +34,8 @@ export const flatten: ToolDefinition = {
   ...onePdf,
   id: 'flatten',
   slugs: { en: 'flatten-pdf', ar: 'تسطيح-pdf' },
+  group: 'sign',
+  related: ['fill-form', 'sign', 'protect', 'compress'],
   options: z.strictObject({ what: z.enum(['both', 'forms', 'comments']).default('both') }),
   run: { kind: 'browser', operation: 'flatten', minFiles: 1, writesText: true },
 };

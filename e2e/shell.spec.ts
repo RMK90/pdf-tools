@@ -2,8 +2,9 @@ import { execFileSync } from 'node:child_process';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { createTranslator, toolContent } from '@pdf-tools/i18n';
+import { groupTools } from '@pdf-tools/tools';
 import { toolPages } from './frame.ts';
-import { config, samplePages } from './site.ts';
+import { config, pages, samplePages } from './site.ts';
 
 test('the root redirects to the default locale', async ({ page }) => {
   await page.goto('/');
@@ -101,13 +102,19 @@ test('only Arabic pages load the Arabic font', async ({ page }) => {
 });
 
 for (const home of samplePages.filter((page) => page.tool === undefined)) {
-  test(`${home.path} shows every tool as a card, in the order of the registry`, async ({
-    page,
-  }) => {
+  test(`${home.path} shows every tool as a card, in groups with a heading`, async ({ page }) => {
     await page.goto(home.path);
-    const expected = toolPages.filter(
-      ({ locale, indexable }) => locale === home.locale && indexable,
+    const t = createTranslator(home.locale);
+    const listed = toolPages.flatMap((toolPage) =>
+      toolPage.locale === home.locale && toolPage.indexable && toolPage.tool
+        ? [{ group: toolPage.tool.group, page: toolPage }]
+        : [],
     );
+    const groups = groupTools(listed);
+    await expect(page.locator('main h3')).toHaveText(
+      groups.map(({ group }) => t(`group.${group}`)),
+    );
+    const expected = groups.flatMap(({ tools }) => tools.map((tool) => tool.page));
     const cards = page.locator('main [data-tool-card]');
     await expect(cards).toHaveCount(expected.length);
     for (const [index, toolPage] of expected.entries()) {
@@ -124,3 +131,20 @@ for (const home of samplePages.filter((page) => page.tool === undefined)) {
     await expect(page).toHaveURL(new RegExp(encodeURI(expected[0]?.path ?? '-')));
   });
 }
+
+test('every tool and variant page leads on to related tools in its own language', async ({
+  request,
+}) => {
+  const withTool = pages.filter(({ tool }) => tool !== undefined);
+  for (const { path, locale, tool, variant } of withTool) {
+    const html = await (await request.get(encodeURI(path))).text();
+    const block = /<section data-related[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
+    expect(block).toContain(createTranslator(locale)('tool.related'));
+    const ids = [...(variant && tool ? [tool.id] : []), ...(tool?.related ?? [])];
+    const expected = ids.map((id) => {
+      const found = pages.find((page) => page.id === id && page.locale === locale);
+      return encodeURI(found?.path ?? 'missing');
+    });
+    expect([...block.matchAll(/href="([^"]*)"/g)].map(([, href]) => href)).toEqual(expected);
+  }
+});

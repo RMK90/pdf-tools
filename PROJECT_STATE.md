@@ -2,13 +2,13 @@
 
 Living status file. Claude Code updates it at the end of every session. Read it first.
 
-Last updated: 2026-12-22 (after S09)
+Last updated: 2026-12-23 (after S10)
 
 ## Current position
 
 - **Phase:** 1, Browser tools and launch. Approved by the owner while the gate of Phase 0 is still open
-- **Last session:** S09, split rebuilt around parts, reorder around dragging pages, one password rule, repository clean-up (done)
-- **Next session:** S10, scope to be set by the planning chat
+- **Last session:** S10, speed on phones and the 13 remaining browser tools: images, protection, signing and forms, text stamps, crop and properties; related tools and groups on the home page (done)
+- **Next session:** S11, scope to be set by the planning chat
 - **Open gate of Phase 0:** the competitor test. The deployed skeleton is done: staging, see below
 - **Gate for this phase:** every tool meets the definition of done, see `ROADMAP.md`
 
@@ -26,6 +26,7 @@ Last updated: 2026-12-22 (after S09)
 - S07: tool pages without ads removed (D-034); the tool origin sends visitors to the shell page. One way to assemble documents from any list of pages, which merge now uses too. Thumbnails on demand in the worker. A grid of pages for mouse, touch and keyboard, with typed ranges in any digits. `split`, `extract-pages`, `delete-pages`, `reorder` and `rotate`. Tools as cards on the home page. A manual workflow that checks staging on GitHub in all three engines
 - S09: split builds its files from parts that people click, sweep, type or fill from quick starts, with colours and numbers, left-over pages named, undo and redo (D-044). Reorder drags the page itself, by mouse, by a held finger or by its handle, alone or with the chosen pages, and its buttons move, turn and delete pages (D-045). Every grid has three sizes and a larger view of a page (D-047). Choosing offers All and Clear only (D-046). Results of a file that needed a password keep that password with AES-256, except merge (D-043). Merged branches deleted, and GitHub deletes them after each merge
 - S08: `compress` with three presets and `compress-to-size` with a search over a fixed ladder, a last resort of pages as pictures only when chosen, and pages for 100, 200, 300 and 500 KB and 1 and 2 MB (D-041, Q-003). The result shows the first page before and after. Merge always keeps bookmarks, with no option (D-040). Tools for one file ask for a file. A summary on each home card. The budgets of SPECS 5.3, enforced by the benchmarks. The staging check tests the commit that is deployed
+- S10: seven batches, see `docs/sessions/S10-progress.md`. A: the engine loads earlier and is cached for a year, phone budgets with `bench:mobile`, measurements on screen with `?perf=1` on staging. B: `images-to-pdf`, `pdf-to-images`, `resize-image`. C: `protect`, `unlock`. D: `sign`, `fill-form`, `flatten`, with Arabic text on pages. E: `watermark`, `page-numbers`, `header-footer`. F: `crop`, `metadata`. G: related tools on every tool page, groups on the home page, the split of 2,000 pages from 93 to 6 seconds in WebKit (D-049 to D-060)
 
 ## Tools against the definition of done
 
@@ -41,6 +42,19 @@ The criteria are those of `SPECS.md` 11.2.
 | `rotate` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
 | `compress` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above. The corpus run checks every file: never larger, same pages, same text |
 | `compress-to-size` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
+| `images-to-pdf` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
+| `pdf-to-images` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
+| `resize-image` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
+| `protect` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
+| `unlock` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
+| `sign` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
+| `fill-form` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
+| `flatten` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
+| `watermark` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
+| `page-numbers` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
+| `header-footer` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
+| `crop` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
+| `metadata` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
 
 ## In progress
 
@@ -50,11 +64,10 @@ Nothing.
 
 | Session | Scope |
 | --- | --- |
-| S10 | To be set by the planning chat |
+| S11 | To be set by the planning chat |
 
 ### Carried to later sessions
 
-- Ship an Arabic font as TTF or OTF for watermark, page numbers, forms and typed signatures.
 - Arabic extraction needs its own reordering from glyph positions (SPECS 6.4).
 - Test on real phones, with `docs/PHONE_TEST.md`. The mobile limit of 60 MB per job is provisional until then (D-025).
 - Results stay in memory. SPECS 5.3 asks for the Origin Private File System for large files; merging 200 MB works without it.
@@ -75,7 +88,6 @@ Items that must be true before the public launch.
 - The production site redirects plain http to https and sends `Strict-Transport-Security`. Staging relies on browsers knowing that every `.dev` name is https-only.
 - The terms of use state that visitors should only process files they have the right to modify (D-030).
 - Keyword research for every tool and variant page in English and Arabic, with titles and slugs adjusted to it, done with the planning chat before launch.
-- Internal links between related tools, such as split, extract and delete.
 - Registration with the search engines (Google Search Console, Bing Webmaster Tools) at launch.
 
 ## Owner tasks
@@ -114,7 +126,9 @@ See `DECISIONS.md`, section Pending.
 - Cloudflare's browser check on workers.dev cannot be turned off and may turn away some automated clients.
 - The Windows build of WebKit cannot create OPFS files in tests, so that check finds nothing there to protect.
 - Chromium's emulation of a phone's screen density lays out frames of other origins too narrow. The mobile test profile uses density 1. Checked with a real density: not a fault of the site.
-- Splitting 2,000 pages into 2,000 files takes about 4 seconds in Chromium, 9 in Firefox and 93 in WebKit. No budget covers it, and the page stays responsive meanwhile. The cause is not measured yet; one guess is the 2,000 files that cross from the worker one by one. See `pnpm bench:pages`.
+- Cropping hides and does not delete, until `redact` is built in Phase 2. The pages say so.
+- Filling in a form of both kinds (AcroForm and XFA) removes its XFA part. A form of XFA alone cannot be filled in. See `docs/tools/signing.md`.
+- Split has no quick start by file size, which SPECS 12 once listed.
 - Arabic text is not extracted in logical order: digits are reversed, and mixed lines are out of order.
 - Nothing was tested on a real phone. The guide is ready: `docs/PHONE_TEST.md`.
 - MuPDF repairs most damaged files, but not one that is cut off inside a dictionary.
@@ -127,7 +141,7 @@ Filled in once the test library has files.
 
 | Metric | Value |
 | --- | --- |
-| Tools done | 0, `merge` waits for its corpus run |
+| Tools done | 0 of 21 built. Each waits for its corpus run |
 | Corpus pass rate | n/a |
 | E2E pass rate | n/a |
 | Arabic extraction CER | n/a |
@@ -146,3 +160,4 @@ Filled in once the test library has files.
 | S07 | 2026-12-22 | s07-page-tools | Done: standalone mode removed, page grid and five page tools built, staging checked on GitHub. Corpus criterion pending |
 | S08 | 2026-12-22 | s08-compress | Done: compress and compress-to-size with six size pages, merge without the bookmarks option, budgets enforced. Corpus criterion pending |
 | S09 | 2026-12-22 | s09-split-reorder | Done: split built from parts, reorder by dragging pages, one password rule, All and Clear only, branches cleaned up. Corpus criterion pending |
+| S10 | 2026-12-23 | s10a to s10g | Done: speed on phones, 13 tools in seven batches, related tools, home page in groups. Corpus criterion pending |

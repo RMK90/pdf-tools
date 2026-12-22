@@ -17,6 +17,8 @@ export const crop: ToolDefinition = {
   ...onePdf,
   id: 'crop',
   slugs: { en: 'crop-pdf', ar: 'قص-pdf' },
+  group: 'edit',
+  related: ['rotate', 'page-numbers', 'pdf-to-images', 'compress'],
   options: z.strictObject({
     how: z.enum(['margins', 'trim']).default('margins'),
     top: side,
@@ -45,6 +47,8 @@ export const metadata: ToolDefinition = {
   ...onePdf,
   id: 'metadata',
   slugs: { en: 'edit-pdf-metadata', ar: 'تعديل-خصائص-pdf' },
+  group: 'protect',
+  related: ['protect', 'flatten', 'header-footer', 'compress'],
   options: z.strictObject({ what: z.enum(['edit', 'remove']).default('edit') }),
   run: { kind: 'browser', operation: 'metadata', minFiles: 1, editsProperties: true },
 };

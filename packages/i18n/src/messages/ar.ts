@@ -10,6 +10,12 @@ export const ar = {
   'home.intro':
     'تعامل مع ملفات PDF مجانًا ومن دون إنشاء حساب. لا تُشارَك مستنداتك مع أي طرف ثالث أبدًا.',
   'home.tools': 'الأدوات',
+  'group.organise': 'تنظيم الصفحات',
+  'group.convert': 'التحويل',
+  'group.optimise': 'تصغير الحجم',
+  'group.protect': 'الحماية',
+  'group.sign': 'التوقيع والتعبئة',
+  'group.edit': 'تعديل الصفحات',
   'home.empty': 'الأدوات الأولى في الطريق إليك.',
   'tool.workspace': 'مساحة العمل: {tool}',
   'tool.howTo': {
@@ -20,6 +26,7 @@ export const ar = {
     many: 'طريقة الاستخدام في {count} خطوة',
     other: 'طريقة الاستخدام في {count} خطوة',
   },
+  'tool.related': 'أدوات ذات صلة',
   'tool.faq': 'الأسئلة الشائعة',
   'ad.label': 'إعلان',
   'files.choose': 'اختر الملفات',

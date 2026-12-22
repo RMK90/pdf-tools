@@ -20,6 +20,8 @@ export const watermark: ToolDefinition = {
   ...onePdf,
   id: 'watermark',
   slugs: { en: 'add-watermark-to-pdf', ar: 'إضافة-علامة-مائية-إلى-pdf' },
+  group: 'edit',
+  related: ['page-numbers', 'header-footer', 'protect', 'flatten'],
   options: z.strictObject({
     kind: z.enum(['text', 'picture']).default('text'),
     text: line,
@@ -76,6 +78,8 @@ export const pageNumbers: ToolDefinition = {
   ...onePdf,
   id: 'page-numbers',
   slugs: { en: 'add-page-numbers-to-pdf', ar: 'ترقيم-صفحات-pdf' },
+  group: 'edit',
+  related: ['header-footer', 'watermark', 'merge', 'reorder'],
   options: z.strictObject({
     position: z
       .enum(['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right'])
@@ -100,6 +104,8 @@ export const headerFooter: ToolDefinition = {
   ...onePdf,
   id: 'header-footer',
   slugs: { en: 'add-header-and-footer-to-pdf', ar: 'إضافة-رأس-وتذييل-إلى-pdf' },
+  group: 'edit',
+  related: ['page-numbers', 'watermark', 'metadata', 'merge'],
   options: z.strictObject({
     direction: z.enum(['ltr', 'rtl']).default('ltr'),
     headerStart: line,

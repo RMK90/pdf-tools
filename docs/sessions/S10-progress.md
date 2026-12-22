@@ -7,11 +7,11 @@ Read this first after a restart. One branch and one PR per batch, merged when CI
 | --- | --- | --- |
 | A mobile performance | `s10a-mobile-perf` | merged (#13), on staging, live checks passed |
 | B images | `s10b-images` | merged (#14) |
-| C protection | `s10c-protection` | built, in review (#15) |
+| C protection | `s10c-protection` | merged (#15) |
 | D signing and forms | `s10d-sign-forms` | built, in review (#16) |
 | E text stamps | `s10e-stamps` | built, in review (#17) |
-| F crop and properties | `s10f-crop-metadata` | built, in review |
-| G links and leftovers | `s10g-links-perf` | |
+| F crop and properties | `s10f-crop-metadata` | built, in review (#18) |
+| G links and leftovers | `s10g-links-perf` | built, in review |
 
 ## Tools done
 
@@ -58,6 +58,9 @@ None.
 - E: the date of headers follows the direction of the document: Arabic for right to left, English otherwise.
 - F: what a tool takes out is dropped from the saved file. Before, the text of a flattened note stayed in it, unseen. Found in this session, never on staging.
 - F: changing properties removes the XMP part of the file, since it would keep the old values.
+- G: a split makes all parts in one call to the worker. Every call takes 16 ms in WebKit, which made 93 s for 2,000 parts. Now 6 s, with a budget of 15 s.
+- G: a page for an exact need leads to its tool first, then to the related tools.
+- The decisions worth keeping are D-049 to D-060.
 
 ## Arabic texts to review
 
@@ -72,7 +75,8 @@ None.
 - `packages/i18n/src/messages/ar.ts`: `stamp.*` (5 keys) (new)
 - `packages/i18n/src/content/crop.ts`, `metadata.ts`: all (new)
 - `packages/i18n/src/messages/ar.ts`: `crop.*` (3 keys), `properties.*` (4 keys) (new)
+- `packages/i18n/src/messages/ar.ts`: `group.*` (6 keys), `tool.related` (new)
 
 ## Next step
 
-Merge C, D, E and F in this order, deploying after each. Then G.
+Merge D, E, F and G in this order, bringing `main` into each first, and deploying after each. Then the report.

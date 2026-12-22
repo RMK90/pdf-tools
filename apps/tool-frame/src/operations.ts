@@ -277,7 +277,7 @@ async function make(
   return saveAndClose(engine, made, { protectLike: document });
 }
 
-/** One document per group of pages, each saved and closed before the next is made. */
+/** One file per group of pages. */
 async function eachPart(
   engine: RemoteEngine,
   document: DocumentId,
@@ -285,17 +285,10 @@ async function eachPart(
   onProgress: OnProgress,
   nameOf: (group: readonly number[], index: number) => string,
 ): Promise<NamedBlob[]> {
-  const parts: NamedBlob[] = [];
-  for (const group of groups) {
-    const blob = await make(
-      engine,
-      document,
-      group.map((page) => ({ page, rotation: 0 })),
-    );
-    parts.push({ name: nameOf(group, parts.length), blob });
-    onProgress((parts.length / groups.length) * SHARE_OF_MAKING);
-  }
-  return parts;
+  const blobs = await engine.assembleEach(document, groups, (share) => {
+    onProgress(share * SHARE_OF_MAKING);
+  });
+  return blobs.map((blob, index) => ({ name: nameOf(groups[index] ?? [], index), blob }));
 }
 
 /** Several files come with a ZIP of them all, made in the worker. One file comes alone. */
