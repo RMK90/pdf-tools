@@ -98,6 +98,32 @@ function Field({ field, labels, value, onChange }: FieldProps) {
       </label>
     );
   }
+  if (field.type === 'text' || field.type === 'colour') {
+    const common = {
+      id,
+      value: String(value),
+      onInput: ({ currentTarget }: { readonly currentTarget: { readonly value: string } }) => {
+        onChange(currentTarget.value);
+      },
+    };
+    return (
+      <div class="number">
+        <label for={id}>{labels?.label}</label>
+        {field.type === 'colour' ? (
+          <input {...common} class="colour-input" type="color" />
+        ) : (
+          <input
+            {...common}
+            class="text-input"
+            type="text"
+            dir="auto"
+            autocomplete="off"
+            maxLength={field.maxLength}
+          />
+        )}
+      </div>
+    );
+  }
   const { min, max, isInteger } = field;
   return (
     <NumberInput

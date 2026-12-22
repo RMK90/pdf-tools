@@ -1,6 +1,10 @@
 import { z } from 'zod';
 import type { ShownWhen } from './types.ts';
 
+const COLOUR = '^#[0-9a-f]{6}$';
+/** A colour as the browser's own colour field gives it. */
+export const colour = z.string().regex(new RegExp(COLOUR));
+
 /** One control of the options panel, as plain data. */
 export type OptionField = (
   | {
@@ -9,6 +13,13 @@ export type OptionField = (
       readonly choices: readonly string[];
       readonly default: string;
     }
+  | {
+      readonly type: 'text';
+      readonly name: string;
+      readonly maxLength: number;
+      readonly default: string;
+    }
+  | { readonly type: 'colour'; readonly name: string; readonly default: string }
   | { readonly type: 'toggle'; readonly name: string; readonly default: boolean }
   | {
       readonly type: 'number';
@@ -24,6 +35,8 @@ interface JsonProperty {
   readonly type?: string;
   readonly enum?: readonly string[];
   readonly default?: unknown;
+  readonly pattern?: string;
+  readonly maxLength?: number;
   readonly minimum?: number;
   readonly maximum?: number;
 }
@@ -46,6 +59,11 @@ function toField(name: string, property: JsonProperty): OptionField {
   if (property.enum !== undefined && typeof value === 'string') {
     return { type: 'choice', name, choices: property.enum, default: value };
   }
+  if (type === 'string' && typeof value === 'string') {
+    if (property.pattern === COLOUR) return { type: 'colour', name, default: value };
+    const { maxLength } = property;
+    if (maxLength !== undefined) return { type: 'text', name, maxLength, default: value };
+  }
   if (type === 'boolean' && typeof value === 'boolean') {
     return { type: 'toggle', name, default: value };
   }
@@ -54,6 +72,6 @@ function toField(name: string, property: JsonProperty): OptionField {
     return { type: 'number', name, min, max, isInteger: type === 'integer', default: value };
   }
   throw new Error(
-    `The options panel cannot show option "${name}". It needs a default, and must be a choice, a switch or a number with limits`,
+    `The options panel cannot show option "${name}". It needs a default, and must be a choice, a switch, a colour, or a number or text with limits`,
   );
 }
