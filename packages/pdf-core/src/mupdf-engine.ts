@@ -14,6 +14,7 @@ import {
 } from './engine.ts';
 import { compressPdf, compressToSize, type Input } from './compress/index.ts';
 import { assemblePdf, mergePdfs } from './merge/index.ts';
+import { protectionOptions } from './protection.ts';
 
 export function createMupdfEngine(): Engine {
   const documents = new Map<DocumentId, mupdf.PDFDocument>();
@@ -48,8 +49,10 @@ export function createMupdfEngine(): Engine {
 
   return {
     open: (source, password) => {
-      const id = add(openPdf(source, password));
-      sources.set(id, { source, password });
+      const { pdf, neededPassword } = openChecked(source, password);
+      const id = add(pdf);
+      // Kept only when the file needed it, which is what the password rule asks.
+      sources.set(id, { source, password: neededPassword ? password : undefined });
       return id;
     },
     pageCount: (id) => guard(() => get(id).countPages()),
@@ -62,7 +65,13 @@ export function createMupdfEngine(): Engine {
     extractText: (id, index) => guard(() => extractText(get(id), index)),
     merge: (ids, options = { outline: 'keep' }, onProgress) =>
       guard(() => add(mergePdfs(ids.map(get), options, onProgress))),
-    save: (id) => guard(() => save(get(id))),
+    save: (id, options = {}) =>
+      guard(() => {
+        const { protectLike } = options;
+        const protection =
+          protectLike === undefined ? '' : protectionOptions(sources.get(protectLike)?.password);
+        return save(get(id), protection);
+      }),
     compress: (id, settings, onProgress) =>
       guard(() => {
         const input = inputOf(id);
@@ -97,7 +106,18 @@ export function createMupdfEngine(): Engine {
   };
 }
 
-function openPdf(source: ByteSource, password = ''): mupdf.PDFDocument {
+function openPdf(source: ByteSource, password?: string): mupdf.PDFDocument {
+  return openChecked(source, password).pdf;
+}
+
+/**
+ * Opens a file, and says whether it needed a password. Asked before the password is given:
+ * asking MuPDF afterwards spoils its decryption.
+ */
+function openChecked(
+  source: ByteSource,
+  password = '',
+): { readonly pdf: mupdf.PDFDocument; readonly neededPassword: boolean } {
   const stream = streamOf(source);
   let document: mupdf.Document;
   try {
@@ -115,11 +135,12 @@ function openPdf(source: ByteSource, password = ''): mupdf.PDFDocument {
   }
   try {
     // A file that opens without a password is used as it is, whatever limits its author set.
-    if (pdf.needsPassword() && pdf.authenticatePassword(password) === 0) {
+    const neededPassword = pdf.needsPassword();
+    if (neededPassword && pdf.authenticatePassword(password) === 0) {
       throw new EngineError('encrypted-needs-password');
     }
     if (pdf.countPages() === 0) throw new EngineError('corrupt');
-    return pdf;
+    return { pdf, neededPassword };
   } catch (error) {
     pdf.destroy();
     throw toEngineError(error, 'corrupt');
@@ -261,8 +282,8 @@ function blobOf(bytes: Uint8Array): Blob {
   return new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'application/pdf' });
 }
 
-function save(document: mupdf.PDFDocument): Blob {
-  const buffer = document.saveToBuffer('');
+function save(document: mupdf.PDFDocument, options: string): Blob {
+  const buffer = document.saveToBuffer(options);
   try {
     // The blob copies the bytes out of the engine's memory.
     return new Blob([buffer.asUint8Array() as Uint8Array<ArrayBuffer>], {

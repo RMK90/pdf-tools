@@ -1,4 +1,4 @@
-import { bytesSource, createMupdfEngine } from '@pdf-tools/pdf-core/node';
+import { bytesSource, createMupdfEngine, protectionOptions } from '@pdf-tools/pdf-core/node';
 import * as mupdf from 'mupdf';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { AWKWARD_PASSWORD, fixture } from '../../../fixtures/index.ts';
@@ -52,12 +52,11 @@ describe('merge keeps what surrounds the pages', () => {
   });
 });
 
-describe('protect accepts any password (Phase 1: protect tool)', () => {
+describe('results are protected with any password (closed in S09, D-043)', () => {
   const lock = (password: string) => {
     const document = mupdf.Document.openDocument(fixture('plain').make(), 'application/pdf');
-    // The engine takes its options as one string, so a comma in a password ends the option early.
-    // Point this at the protect operation of pdf-core as soon as that exists.
-    const saved = document.asPDF()?.saveToBuffer(`encrypt=aes-256,user-password=${password}`);
+    // The engine takes its options as one string: the value is quoted, so a comma cannot end it.
+    const saved = document.asPDF()?.saveToBuffer(protectionOptions(password));
     return new Uint8Array(saved?.asUint8Array() ?? []);
   };
   const opens = (password: string) => snapshotPdf(lock(password), password).pages.length === 3;
@@ -66,11 +65,15 @@ describe('protect accepts any password (Phase 1: protect tool)', () => {
     expect(opens('secret')).toBe(true);
   });
 
-  test.fails('a password with a comma', () => {
+  test('a password with a comma', () => {
     expect(opens('one,two')).toBe(true);
   });
 
-  test.fails('a password with commas, quotes and Arabic', () => {
+  test('a password with commas, quotes and Arabic', () => {
     expect(opens(AWKWARD_PASSWORD)).toBe(true);
+  });
+
+  test('a password with a backslash and a quote at its end', () => {
+    expect(opens('x\\y"')).toBe(true);
   });
 });

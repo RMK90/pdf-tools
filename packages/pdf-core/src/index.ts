@@ -8,6 +8,7 @@ export {
   type CompressSettings,
   type DocumentId,
   type MergeOptions,
+  type SaveOptions,
   type OnProgress,
   type PagePick,
   type PageSize,

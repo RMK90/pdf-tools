@@ -42,6 +42,11 @@ export type MergeOptions =
   | { readonly outline: 'nest'; readonly titles: readonly string[] };
 
 /** One page of a new document: a page of an open one, turned clockwise by "rotation" degrees. */
+export interface SaveOptions {
+  /** The opened file whose protection the result takes. */
+  readonly protectLike?: DocumentId;
+}
+
 export interface PagePick {
   readonly document: DocumentId;
   /** Counted from 0. */
@@ -92,7 +97,11 @@ export interface Engine {
     options?: MergeOptions,
     onProgress?: OnProgress,
   ) => DocumentId;
-  readonly save: (id: DocumentId) => Blob;
+  /**
+   * Saves a document. With protectLike, it follows the password rule (D-043): protected with the
+   * password of that opened file if it needed one, and with no password otherwise.
+   */
+  readonly save: (id: DocumentId, options?: SaveOptions) => Blob;
   /** A smaller copy of an opened file (docs/tools/compress.md). Never larger than the file. */
   readonly compress: (
     id: DocumentId,
