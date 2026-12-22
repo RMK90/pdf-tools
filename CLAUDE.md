@@ -89,7 +89,7 @@ docs/                Project documents
 
 ## Commands
 
-Keep this list current when scripts change. `test:e2e` and `budget:check` read the output of `build`, so build first. `dev` serves the site on port 4321 and the tool frame on port 4322. `bench` takes about 90 seconds; `bench --ci` uses small files only. `bench:ui` measures the merge tool through its interface and takes one to two minutes; `bench:pages` measures the grid of pages, the page tools, splitting 2,000 pages into 2,000 files and dragging a page, and takes about three and a half minutes, most of it the split in WebKit. Both need `build` first. `bench:compress` measures compression in every browser and takes about a minute. `bench:mobile` measures three tools on an emulated slow phone and slow 4G in about a minute; it needs `build` first. Every benchmark fails when a budget of `SPECS.md` 5.3 is exceeded. `test:e2e` needs `pnpm exec playwright install` once per Playwright version. The three `corpus:` commands need the private library and never run in CI, see `docs/TEST_LIBRARY.md`. `build` and `dev` run `notices:build` first. `SITE_ENV` (`development`, `staging`, `production`) chooses the build; a published one needs `SHELL_ORIGIN` and `TOOL_ORIGIN`, and `build` refuses one that holds a local address. `build:staging` makes the staging build of both sites into `dist-staging`. `deploy:staging` needs `pnpm exec wrangler login` on this computer, a clean tree and a pushed commit: it runs every check, builds into `dist-staging` and uploads both sites. `test:live` and `bench:live` check and measure what is on staging; they never run in CI.
+Keep this list current when scripts change. `test:e2e` and `budget:check` read the output of `build`, so build first. `dev` serves the site on port 4321 and the tool frame on port 4322. `bench` takes about 90 seconds; `bench --ci` uses small files only. `bench:ui` measures the merge tool through its interface and takes one to two minutes; `bench:pages` measures the grid of pages, the page tools, splitting 2,000 pages into 2,000 files and dragging a page, and takes about two minutes. Both need `build` first. `bench:compress` measures compression in every browser and takes about a minute. `bench:mobile` measures three tools on an emulated slow phone and slow 4G in about a minute; it needs `build` first. Every benchmark except `bench:ui` fails when a budget of `SPECS.md` 5.3 is exceeded. `test:e2e` needs `pnpm exec playwright install` once per Playwright version. The three `corpus:` commands need the private library and never run in CI, see `docs/TEST_LIBRARY.md`. `build` and `dev` run `notices:build` first. `SITE_ENV` (`development`, `staging`, `production`) chooses the build; a published one needs `SHELL_ORIGIN` and `TOOL_ORIGIN`, and `build` refuses one that holds a local address. `build:staging` makes the staging build of both sites into `dist-staging`. `deploy:staging` needs `pnpm exec wrangler login` on this computer, a clean tree and a pushed commit: it runs every check, builds into `dist-staging` and uploads both sites. `test:live` and `bench:live` check and measure what is on staging; they never run in CI.
 
 ```
 pnpm install
@@ -123,9 +123,10 @@ pnpm corpus:run
 1. Add its text in every locale in `packages/i18n/src/content/`, and list it in `index.ts` there. This includes the labels of the tool itself: start, working, done, and every option.
 2. Add its `ToolDefinition` in `packages/tools/src/`, and list it in `registry.ts`.
 3. For a tool that runs in the browser, add its work to `apps/tool-frame/src/operations.ts`, under the name in `run.operation`. It gets open documents and options, and returns a named file, or several with their ZIP. Name results with `resultName` (D-037).
-4. A tool for the pages of one file sets `run.pages`, and gets the grid of pages with its choice, turns, order and deletions, or the parts of a split. See `docs/tools/pages.md`.
+4. Choose its `group` on the home page and three to five `related` tools, and link to it from others: a test fails for a tool that none leads to.
+5. A tool for the pages of one file sets `run.pages`, and gets the grid of pages with its choice, turns, order and deletions, or the parts of a split. See `docs/tools/pages.md`. One with `run.stage` shows one page at a time, large: to place things (`docs/tools/signing.md`), to preview (`docs/tools/stamps.md`) or to crop (`docs/tools/edit.md`).
 
-The interface needs no code. `packages/ui` builds it from the registry entry: file field, list, grid of pages, password prompt, options, progress, result and errors. The options panel comes from the Zod schema, which may hold choices (`z.enum`), switches (`z.boolean`) and numbers with limits, each with a default. `shownWhen` shows an option only for one choice of another. The build also places the frame document of each tool page on the tool origin, at the same path.
+The interface needs no code. `packages/ui` builds it from the registry entry: file field, list, grid of pages, password prompt, options, progress, result and errors. The options panel comes from the Zod schema, which may hold choices (`z.enum`), switches (`z.boolean`) and numbers with limits, text (`z.string().max(n)`) and colours (`colour`), each with a default. `shownWhen` shows an option only for one choice of another. The build also places the frame document of each tool page on the tool origin, at the same path.
 
 Pages, language links, sitemap entries and browser tests follow from the registry. The build fails if text is missing in any locale. UI strings go in `packages/i18n/src/messages/`.
 
@@ -136,6 +137,7 @@ A tool that runs in the browser also needs an end-to-end test that uses `expectN
 See `docs/TESTING.md`. In short:
 
 - A new engine operation needs a golden case in `packages/golden/src/cases.ts`, which then runs in Node and in all browsers, and an entry in `scripts/corpus/`.
+- What a tool takes out must not stay in the saved file, unseen. Test for it in the bytes.
 - Need a new kind of PDF? Add a generator to `fixtures/index.ts`. Never commit a PDF.
 - Known gaps are `test.fails` in `packages/golden/test/known-gaps.test.ts`. When you close one, turn it into a normal test.
 - After a MuPDF update, repeat the audit of its binary in `docs/THIRD_PARTY.md`.
@@ -143,9 +145,11 @@ See `docs/TESTING.md`. In short:
 ## Tool frame rules
 
 - Documents are handled only in `apps/tool-frame`. The shell page is treated as hostile: see `docs/THREAT_MODEL.md`.
-- Nothing about a document crosses to the shell. The frame grows with the list and shrinks only when the list is empty. A new message type needs that check, in `packages/frame-protocol`.
+- Nothing about a document crosses to the shell. The frame grows with the list and shrinks only when the list is empty. Its height must not depend on what a file holds. A new message type needs that check, in `packages/frame-protocol`.
 - Use the engine through `packages/pdf-core`. Pass on error codes only, since engine messages can quote the document.
 - The state in `apps/tool-frame/src/workspace.ts` never holds a password. The interface shows whatever is in the state.
+- No `<form>` in the frame: its sandbox blocks submitting. Use a button and the Enter key.
+- Calls to the worker are slow in WebKit (16 ms each). Make one call for many small jobs.
 - In HTML, wrap inserted values (file names, sizes, revisions) in `<bdi>`. In plain text, use `isolate` from `packages/i18n`.
 
 ## Git identity

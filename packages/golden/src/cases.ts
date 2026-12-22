@@ -90,6 +90,12 @@ export const goldenCases: readonly GoldenCase[] = [
     ],
   ),
   pages('split-part-encrypted', ['encrypted-aes-128'], [1]),
+  // The parts of a split are made in one call.
+  {
+    name: 'parts-second-of-three',
+    operation: { type: 'parts', groups: [[0, 1], [2, 3], [1]], part: 1 },
+    inputs: inputs(['structure']),
+  },
   // Compression: structure and text stay, pictures shrink (docs/tools/compress.md).
   compress('structure', { preset: 'balanced' }),
   compress('forms', { preset: 'strong' }),

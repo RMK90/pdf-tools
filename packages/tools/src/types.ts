@@ -1,3 +1,4 @@
+import type { ToolGroup } from './groups.ts';
 import type { Locale } from '@pdf-tools/i18n';
 import type { z } from 'zod';
 
@@ -87,6 +88,10 @@ export interface ToolDefinition {
   readonly tier: 1 | 2 | 3;
   readonly phase: 0 | 1 | 2 | 3 | 4 | 5;
   readonly slugs: Slugs;
+  /** Where its card is on the home page. */
+  readonly group: ToolGroup;
+  /** Ids of three to five tools that people need next, linked from its pages. */
+  readonly related: readonly string[];
   readonly accepts: readonly MimePattern[];
   readonly multiFile: boolean;
   readonly options: z.ZodType;

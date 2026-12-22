@@ -6,6 +6,8 @@ export const tool = (overrides: Partial<ToolDefinition> = {}): ToolDefinition =>
   id: 'merge',
   tier: 1,
   phase: 1,
+  group: 'organise',
+  related: [],
   slugs: { en: 'merge-pdf', ar: 'دمج-الملفات' },
   accepts: ['application/pdf'],
   multiFile: true,

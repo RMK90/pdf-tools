@@ -130,6 +130,13 @@ async function run(engine: Engine, { operations, pages, truthFile }: RunWork): P
       if (engine.pageSizes(assembled).length !== count) throw new WrongResult('wrong-page-count');
       engine.close(assembled);
     },
+    /** What a split into single pages does, for the first pages. */
+    assembleEach() {
+      const pages = Array.from({ length: Math.min(engine.pageCount(id), 50) }, (_, page) => [page]);
+      const parts = engine.assembleEach(id, pages);
+      if (parts.length !== pages.length) throw new WrongResult('wrong-page-count');
+      if (parts.some(({ size }) => size === 0)) throw new WrongResult('empty');
+    },
     async saveReopen() {
       const saved = new Uint8Array(await engine.save(id).arrayBuffer());
       const reopened = engine.open(bytesSource(saved), password || undefined);

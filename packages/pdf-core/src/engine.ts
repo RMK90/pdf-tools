@@ -134,6 +134,15 @@ export interface Engine {
     options?: MergeOptions,
     onProgress?: OnProgress,
   ) => DocumentId;
+  /**
+   * One saved file per group of pages of a document, under its password rule (D-043). One call for
+   * all of them: in WebKit every call to a worker takes 16 ms, whatever it does.
+   */
+  readonly assembleEach: (
+    id: DocumentId,
+    groups: readonly (readonly number[])[],
+    onProgress?: OnProgress,
+  ) => Blob[];
   /** Makes a new document from all pages of the given ones, in order. Keeps bookmarks by default. */
   readonly merge: (
     ids: readonly DocumentId[],

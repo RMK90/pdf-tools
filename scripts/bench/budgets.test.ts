@@ -6,6 +6,7 @@ test('the budgets of SPECS 5.3, for desktop', () => {
     engineMemoryFor200MB: 1200,
     mainThreadStall: 100,
     firstThumbnails2000: 1000,
+    splitInto2000: 15_000,
     slowFrameShare: 0.05,
   });
 });

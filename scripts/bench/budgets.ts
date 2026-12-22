@@ -6,6 +6,8 @@ export const budgets = {
   mainThreadStall: 100,
   /** From choosing a file of 2,000 pages until the pages in view show their pictures, in ms. */
   firstThumbnails2000: 1000,
+  /** Splitting 2,000 pages into 2,000 files, in ms. */
+  splitInto2000: 15_000,
   /** Share of frames over 50 ms while scrolling the pages. */
   slowFrameShare: 0.05,
 } as const;

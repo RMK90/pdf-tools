@@ -84,6 +84,32 @@ the home page: https://pdf-tools-staging-shell.pdf-tools-staging.workers.dev/en/
     `secret`. Save and download. The phone's viewer should ask for `secret` again before showing
     the file. Do the same in "Compress PDF". Merge, by contrast, gives a file with no password.
 
+## The tools of S10
+
+Each starts from the home page, where the tools are now in groups. Try them in English, and at least
+steps 24, 27 and 28 in Arabic too.
+
+20. **Photos to PDF.** Open "Convert images to PDF" and pick two photos from the phone, one of them taken
+    upright. Both should be the right way up in the file. On an iPhone, this also tests its own
+    format (HEIC).
+21. **PDF to pictures.** Open "Convert a PDF to images" with `small-1.pdf`. Download one picture, and all.
+22. **Resize.** Open "Resize an image", pick a photo, and set a limit of 50 KB. The result should name its
+    size, and be below 50 KB.
+23. **Protect and unlock.** Protect `small-1.pdf` with a password, and open the result in the phone's
+    viewer. Then unlock that file again.
+24. **Sign.** Open "Sign a PDF" with `small-1.pdf`. Draw a signature with a finger: the page must not
+    scroll meanwhile. Put it on the page, drag it, and pull its corner to make it larger. Add your
+    name as text, in Arabic too. Save and check it in the phone's viewer.
+25. **Fill in a form.** If you have a PDF form without private details, fill it in. The keyboard of
+    the phone must not hide the field.
+26. **Watermark.** Open "Add a watermark to a PDF" with `small-1.pdf`. Type a word in Arabic and change the angle. The
+    preview should follow, and the saved file should look the same.
+27. **Page numbers.** Add numbers with Arabic-Indic digits to `small-2.pdf`.
+28. **Crop.** Open "Crop a PDF" with `small-1.pdf`. Draw a box with a finger, then drag a corner. Try
+    "Trim to the content".
+29. **Metadata.** Open "Edit or remove PDF metadata" with `small-1.pdf`. Set a title, save, and open the
+    result with the same tool: the title should be there. Remove everything, and check again.
+
 If you have more than one browser on the phone (for example Chrome and Samsung Internet, or
 Safari and Firefox), repeat steps 1 to 8 in the second one.
 
@@ -92,15 +118,15 @@ Safari and Firefox), repeat steps 1 to 8 in the second one.
 The site can show its own measurements on staging. They never leave the phone, so a screenshot is
 the only way to share them. Do this on each phone, on mobile data if you can.
 
-20. **First visit.** Close all tabs of the site and clear the browser's cache, or use a private tab.
+30. **First visit.** Close all tabs of the site and clear the browser's cache, or use a private tab.
     Open https://pdf-tools-staging-shell.pdf-tools-staging.workers.dev/en/merge-pdf/?perf=1 (note the
     `?perf=1` at the end). A dashed box, "Measurements", appears under the tool. Choose `small-1.pdf`
     and `small-2.pdf`, merge, and take a **screenshot of the box**.
-21. **Second visit.** Open the same address again, without clearing anything. Do the same and take
+31. **Second visit.** Open the same address again, without clearing anything. Do the same and take
     another screenshot. "Engine: download" should be far smaller now.
-22. **Many pages.** Open `/en/extract-pdf-pages/?perf=1` on the same site with `large-55mb.pdf`.
+32. **Many pages.** Open `/en/extract-pdf-pages/?perf=1` on the same site with `large-55mb.pdf`.
     Wait for the pages, tap page 1, extract, and take a screenshot.
-23. **Compression.** Open `/en/compress-pdf/?perf=1` with `large-55mb.pdf`. Compress and take a
+33. **Compression.** Open `/en/compress-pdf/?perf=1` with `large-55mb.pdf`. Compress and take a
     screenshot.
 
 The Arabic pages take `?perf=1` too. iPhones do not say how much memory they have, so the first line

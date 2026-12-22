@@ -3,7 +3,8 @@ import { createTranslator } from '@pdf-tools/i18n';
 import type { Page } from '@pdf-tools/tools';
 import Base from '../layouts/Base.astro';
 import AdSlot from './AdSlot.astro';
-import { contentOf, frameUrl } from '../lib/site.ts';
+import ToolCards from './ToolCards.astro';
+import { contentOf, frameUrl, relatedPages } from '../lib/site.ts';
 
 interface Props {
   page: Page;
@@ -66,5 +67,12 @@ const t = createTranslator(page.locale);
       ))}
     </section>
   )}
+  {/* Generated from the registry, which checks while building that every link leads somewhere. */}
+  <section data-related class="mt-10" aria-labelledby="related-tools">
+    <h2 id="related-tools" class="text-2xl font-semibold">
+      {t('tool.related')}
+    </h2>
+    <ToolCards pages={relatedPages(page)} />
+  </section>
   <AdSlot name="tool-end" locale={page.locale} />
 </Base>

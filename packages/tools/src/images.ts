@@ -8,6 +8,8 @@ export const imagesToPdf: ToolDefinition = {
   ...inBrowser,
   id: 'images-to-pdf',
   slugs: { en: 'images-to-pdf', ar: 'تحويل-الصور-إلى-pdf' },
+  group: 'convert',
+  related: ['pdf-to-images', 'resize-image', 'compress', 'merge'],
   // The whole group, so that phones offer their photographs. The content decides what is read.
   accepts: ['image/*'],
   multiFile: true,
@@ -29,6 +31,8 @@ export const pdfToImages: ToolDefinition = {
   ...inBrowser,
   id: 'pdf-to-images',
   slugs: { en: 'pdf-to-images', ar: 'تحويل-pdf-إلى-صور' },
+  group: 'convert',
+  related: ['images-to-pdf', 'extract-pages', 'resize-image', 'crop'],
   accepts: ['application/pdf'],
   multiFile: false,
   options: z.strictObject({
@@ -52,6 +56,8 @@ export const resizeImage: ToolDefinition = {
   ...inBrowser,
   id: 'resize-image',
   slugs: { en: 'resize-image', ar: 'تغيير-حجم-الصورة' },
+  group: 'optimise',
+  related: ['images-to-pdf', 'compress-to-size', 'pdf-to-images'],
   accepts: ['image/*'],
   multiFile: false,
   options: z.strictObject({

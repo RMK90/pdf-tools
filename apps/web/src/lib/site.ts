@@ -37,6 +37,16 @@ export function summaryOf({ id, locale, tool }: Page): string {
   return summary;
 }
 
+/** Where people may want to go next. From a page for an exact need, first the tool itself. */
+export function relatedPages({ tool, variant, locale }: Page): Page[] {
+  const ids = [...(variant && tool ? [tool.id] : []), ...(tool?.related ?? [])];
+  return ids.map((id) => {
+    const found = pages.find((page) => page.id === id && page.locale === locale);
+    if (found === undefined) throw new Error(`No page for the related tool "${id}"`);
+    return found;
+  });
+}
+
 function toLocale(value: string): Locale {
   if (!isLocale(value)) throw new Error(`Locale "${value}" has no catalogue in packages/i18n`);
   return value;

@@ -313,6 +313,7 @@ try {
     const slowShare = worst((result) =>
       Math.max(result.long.scroll.slowShare, result.huge.scroll.slowShare),
     );
+    const splitTime = worst(({ split }) => split?.time);
     const dragShare = worst(({ drag }) => drag.slowShare);
     const firstScreen = worst(({ long }) => long.grid.firstScreen);
     measured.push(
@@ -332,6 +333,11 @@ try {
         value: dragShare,
         budget: budgets.slowFrameShare,
       },
+      {
+        what: `${browserName}, 2,000 pages into 2,000 files (ms)`,
+        value: splitTime,
+        budget: budgets.splitInto2000,
+      },
     );
     rows.push(
       `| ${[
@@ -349,7 +355,7 @@ try {
         shown(worst(({ extract }) => extract.time)),
         shown(worst(({ rotate }) => rotate.time)),
         shown(worst(({ parts }) => parts.time)),
-        shown(worst(({ split }) => split?.time)),
+        shown(splitTime),
         shown(worst(({ drag }) => drag.longestFrame)),
         shown(dragShare === undefined ? undefined : dragShare * 100, 1),
         shown(worst(({ memory }) => memory)),

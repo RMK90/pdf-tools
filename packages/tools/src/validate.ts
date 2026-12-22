@@ -23,6 +23,7 @@ export function findRegistryProblems(
     problems.push(...checkEntries('variant', `${tool.id}/`, variants));
 
     if (text === undefined) problems.push(`${tool.id}: page content is missing`);
+    problems.push(...checkRelated(tool, tools));
     problems.push(...checkOptions(tool, text));
     for (const { id, options } of variants) {
       if (text !== undefined && !Object.hasOwn(text.variants, id)) {
@@ -44,6 +45,18 @@ export function findRegistryProblems(
     if (!tools.some((tool) => tool.id === id)) problems.push(`${id}: content has no tool`);
   }
   return problems;
+}
+
+/** Links to other tools must lead somewhere. */
+function checkRelated({ id, related }: ToolDefinition, tools: readonly ToolDefinition[]): string[] {
+  return related.flatMap((other, at) => {
+    const found = tools.find((tool) => tool.id === other);
+    if (other === id) return [`${id}: cannot be related to itself`];
+    if (related.indexOf(other) !== at) return [`${id}: related tool "${other}" is repeated`];
+    if (found === undefined) return [`${id}: related tool "${other}" does not exist`];
+    if (found.noindex === true) return [`${id}: related tool "${other}" is kept out of search`];
+    return [];
+  });
 }
 
 /** Every option needs a control in the options panel, and a text in every locale. */

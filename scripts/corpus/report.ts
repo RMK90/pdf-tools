@@ -6,6 +6,7 @@ export const operationNames = [
   'renderPage',
   'merge',
   'assemble',
+  'assembleEach',
   'saveReopen',
   'extractText',
   'compress',

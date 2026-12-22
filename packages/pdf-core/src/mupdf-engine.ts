@@ -92,6 +92,25 @@ export function createMupdfEngine(): Engine {
     outlinePages: (id) => guard(() => outlinePages(get(id))),
     assemble: (pages, options = { outline: 'keep' }, onProgress) =>
       guard(() => add(assemble(pages, get, options, onProgress))),
+    assembleEach: (id, groups, onProgress) =>
+      guard(() => {
+        const protection = protectionOptions(sources.get(id)?.password);
+        let said = 0;
+        return groups.map((group, at) => {
+          const pages = group.map((page) => ({ document: id, page }));
+          const part = assemble(pages, get, { outline: 'keep' }, undefined);
+          try {
+            return save(part, protection);
+          } finally {
+            part.destroy();
+            const share = (at + 1) / groups.length;
+            if (Math.floor(share * 100) > said) {
+              said = Math.floor(share * 100);
+              onProgress?.(share);
+            }
+          }
+        });
+      }),
     renderPage: (id, index, scale) => guard(() => render(get(id), index, scale)),
     renderThumbnail: (id, index, fit) => guard(() => thumbnail(get(id), index, fit)),
     renderPicture: (id, index, format) => guard(() => renderPicture(get(id), index, format)),

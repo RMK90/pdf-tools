@@ -159,6 +159,7 @@ describe('with files', () => {
       'renderPage',
       'merge',
       'assemble',
+      'assembleEach',
       'saveReopen',
       'extractText',
       'compress',

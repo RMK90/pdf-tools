@@ -31,6 +31,10 @@ export interface SuiteEngine {
     pages: readonly PagePick[],
     options?: MergeOptions,
   ) => DocumentId | Promise<DocumentId>;
+  readonly assembleEach: (
+    id: DocumentId,
+    groups: readonly (readonly number[])[],
+  ) => readonly Blob[] | Promise<readonly Blob[]>;
   readonly save: (id: DocumentId, options?: SaveOptions) => Blob | Promise<Blob>;
   readonly compress: (
     id: DocumentId,
@@ -98,6 +102,12 @@ export type Operation =
   | { readonly type: 'save' }
   | { readonly type: 'merge'; readonly options?: MergeOptions }
   | { readonly type: 'assemble'; readonly pages: readonly PlannedPage[] }
+  /** Every group of pages as a file of its own. The one at "part" is looked at. */
+  | {
+      readonly type: 'parts';
+      readonly groups: readonly (readonly number[])[];
+      readonly part: number;
+    }
   | { readonly type: 'compress'; readonly settings: CompressSettings }
   | { readonly type: 'compress-to-size'; readonly settings: SizeSettings }
   | { readonly type: 'protect'; readonly password: string; readonly forbid: Forbidden }
@@ -145,6 +155,11 @@ export async function runOperation(
   if (operation.type === 'protect')
     return finish(engine, await engine.protect(first, operation), operation.password);
   if (operation.type === 'unlock') return finish(engine, (await engine.unlock(first)).file);
+  if (operation.type === 'parts') {
+    const part = (await engine.assembleEach(first, operation.groups))[operation.part];
+    if (part === undefined) throw new Error('The case names a part that does not exist');
+    return finish(engine, part, inputs[0]?.password);
+  }
 
   const result = await resultOf(engine, operation, ids, first, inputs[0]?.password);
   // As the tools save: the pages of one file follow the password rule (D-043); merge does not.
@@ -182,7 +197,7 @@ async function finish(engine: SuiteEngine, saved: Blob, password?: string): Prom
 
 async function resultOf(
   engine: SuiteEngine,
-  operation: Exclude<Operation, { type: 'pictures' | 'protect' | 'unlock' }>,
+  operation: Exclude<Operation, { type: 'pictures' | 'protect' | 'unlock' | 'parts' }>,
   ids: readonly DocumentId[],
   first: DocumentId,
   password: string | undefined,

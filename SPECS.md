@@ -125,6 +125,7 @@ Drop or pick files, set options, process, preview, download. The same components
   - Longest stall of the main thread: 100 ms.
   - First screen of thumbnails: 1 s for 2,000 pages.
   - Frames over 50 ms while scrolling the pages: at most 5%.
+  - Splitting 2,000 pages into 2,000 files: 15 s.
 - Budgets on phones, enforced by `pnpm bench:mobile` under its 4x profile: slow 4G (1.6 Mbit/s, 150 ms), page and engine 4 times slower. **Provisional** until the owner's numbers from real phones (`docs/PHONE_TEST.md`):
   - Tool frame ready to take a file, nothing cached: 2.8 s.
   - File open after choosing it at once, nothing cached: 35 s, nearly all of it the download of the engine.
@@ -268,29 +269,31 @@ Tests are written red then green. Corpus runs are local only; CI uses committed 
 
 ### Phase 1, tier 1
 
+All built (S05 to S10). Each waits for its corpus run, see 11.2. Variants are pages of their own for an exact need.
+
 | ID | Function |
 | --- | --- |
 | `merge` | Combine files, reorder before merging |
-| `split` | By ranges, every N pages, by bookmarks, by size |
-| `extract-pages` | Keep selected pages |
+| `split` | By parts that people build: page by page, by ranges, every N pages, at top-level bookmarks, or one file per page. By size is not built |
+| `extract-pages` | Keep selected pages, in one file or one file per page |
 | `delete-pages` | Remove selected pages |
-| `reorder` | Drag-and-drop page order |
+| `reorder` | Drag-and-drop page order, with turning and deleting |
 | `rotate` | Per page or all pages |
 | `compress` | Preset levels |
-| `compress-to-size` | Reach a target byte size by searching image scale and quality; report clearly when the target is unreachable. Variants: 100 KB, 200 KB, 500 KB, 1 MB, 2 MB |
-| `images-to-pdf` | JPG, PNG, WebP, HEIC where decodable; page size and margins |
-| `pdf-to-images` | PNG or JPG at chosen DPI |
-| `resize-image` | Photo or signature to exact pixel size and byte limit for upload portals |
+| `compress-to-size` | Reach a target byte size by searching image scale and quality; report clearly when the target is unreachable. Variants: 100 KB, 200 KB, 300 KB, 500 KB, 1 MB, 2 MB |
+| `images-to-pdf` | JPG, PNG, WebP, and others such as HEIC where the browser decodes them; page size and margins. Variants: JPG, PNG, WebP |
+| `pdf-to-images` | PNG or JPG at chosen DPI, all or chosen pages. Variants: JPG, PNG |
+| `resize-image` | Photo or signature to exact pixel size and byte limit for upload portals. Variants: 20 KB, 50 KB, 100 KB, 200 KB |
 | `protect` | Add password and permissions |
 | `unlock` | Remove protection. A file that needs a password to open: with the password the user supplies. A file that opens without one: its permission flags are removed |
-| `watermark` | Text or image |
-| `page-numbers` | Position, format, start number, RTL-aware |
-| `header-footer` | Text with tokens |
-| `fill-form` | AcroForm fields |
+| `watermark` | Text or image, over or under the page |
+| `page-numbers` | Position, format, start number, Western or Arabic-Indic digits, RTL-aware |
+| `header-footer` | Text with tokens for page, pages and date |
+| `fill-form` | AcroForm fields, in Arabic and Latin |
 | `sign` | Drawn, typed or image signature |
 | `flatten` | Forms and annotations |
-| `crop` | Margins or box |
-| `metadata` | View and edit document properties, strip metadata |
+| `crop` | Margins, a drawn box, or trimmed to the content. Hides, does not delete |
+| `metadata` | View and edit title, author, subject and keywords, or strip all metadata |
 
 ### Phase 2, tier 1 and 2, no AI
 
