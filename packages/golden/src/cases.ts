@@ -1,6 +1,6 @@
 import type { MergeOptions } from '@pdf-tools/pdf-core';
 import { fixture, fixtures } from '../../../fixtures/index.ts';
-import type { Operation, SuiteInput } from './suite.ts';
+import type { Operation, PlannedPage, SuiteInput } from './suite.ts';
 
 export interface GoldenCase {
   readonly name: string;
@@ -38,4 +38,44 @@ export const goldenCases: readonly GoldenCase[] = [
   ].map((names) => merge(names)),
   merge(['structure', 'plain'], { outline: 'nest', titles: ['Structure', 'ملف بلا إشارات'] }),
   merge(['structure', 'plain'], { outline: 'none' }),
+  // The page tools: some pages of one or more files, in a new order, maybe turned.
+  pages('reordered', ['form-pages'], [2, 0, 1]),
+  pages('one-page-of-a-field-on-two', ['form-pages'], [1]),
+  pages('without-the-first-chapter', ['structure'], [2, 3]),
+  pages('without-a-linked-page', ['structure'], [0, 1, 3]),
+  pages(
+    'turned',
+    ['structure'],
+    [
+      [0, 90],
+      [1, 180],
+      [2, 270],
+      [3, 0],
+    ],
+  ),
+  pages('from-two-files', ['structure', 'form-pages'], [[0, 3], { input: 1, page: 1 }, [0, 0]]),
+  pages('encrypted', ['encrypted-aes-256'], [[0, 90]]),
 ];
+
+/**
+ * A case of "assemble". A page is its number, [page, rotation] of the first input, or a full entry.
+ * For two inputs, [input, page] pairs are written as entries to keep them apart from rotations.
+ */
+function pages(
+  name: string,
+  names: readonly string[],
+  picks: readonly (number | readonly [number, number] | PlannedPage)[],
+): GoldenCase {
+  const planned = picks.map((pick): PlannedPage => {
+    if (typeof pick === 'number') return { input: 0, page: pick };
+    if ('input' in pick) return pick;
+    return names.length > 1
+      ? { input: pick[0], page: pick[1] }
+      : { input: 0, page: pick[0], rotation: pick[1] };
+  });
+  return {
+    name: `pages-${name}`,
+    operation: { type: 'assemble', pages: planned },
+    inputs: inputs(names),
+  };
+}

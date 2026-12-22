@@ -1,4 +1,11 @@
-import { catalogueOf, nameOf, type Copier, type Pdf, type PdfObject } from './copier.ts';
+import {
+  catalogueOf,
+  lostAllWidgets,
+  nameOf,
+  type Copier,
+  type Pdf,
+  type PdfObject,
+} from './copier.ts';
 import { UniqueNames } from './names.ts';
 
 /**
@@ -73,7 +80,8 @@ export class Form {
     if (fields.isArray()) {
       fields.forEach((field) => {
         const copy = copier.copy(field);
-        if (!copy.isDictionary()) return;
+        // Gone with the pages it was on.
+        if (!copy.isDictionary() || lostAllWidgets(field, copy)) return;
         const ref = copy.isIndirect() ? copy : this.#target.addObject(copy);
         const name = ref.get('T');
         if (name.isString()) {

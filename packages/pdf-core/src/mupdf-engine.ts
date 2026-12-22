@@ -6,9 +6,11 @@ import {
   type ByteSource,
   type DocumentId,
   type Engine,
+  type PagePick,
+  type PageSize,
   type RenderedPage,
 } from './engine.ts';
-import { mergePdfs } from './merge/index.ts';
+import { assemblePdf, mergePdfs } from './merge/index.ts';
 
 export function createMupdfEngine(): Engine {
   const documents = new Map<DocumentId, mupdf.PDFDocument>();
@@ -31,6 +33,10 @@ export function createMupdfEngine(): Engine {
   return {
     open: (source, password) => add(openPdf(source, password)),
     pageCount: (id) => guard(() => get(id).countPages()),
+    pageSizes: (id) => guard(() => pageSizes(get(id))),
+    outlinePages: (id) => guard(() => outlinePages(get(id))),
+    assemble: (pages, options = { outline: 'keep' }, onProgress) =>
+      guard(() => add(assemble(pages, get, options, onProgress))),
     renderPage: (id, index, scale) => guard(() => render(get(id), index, scale)),
     extractText: (id, index) => guard(() => extractText(get(id), index)),
     merge: (ids, options = { outline: 'keep' }, onProgress) =>
@@ -103,6 +109,46 @@ function streamOf(source: ByteSource): mupdf.Stream {
     },
     close: () => undefined,
   });
+}
+
+/** The documents in the order they first appear, and the pages by their place in that list. */
+function assemble(
+  pages: readonly PagePick[],
+  get: (id: DocumentId) => mupdf.PDFDocument,
+  options: Parameters<typeof assemblePdf>[2],
+  onProgress: Parameters<typeof assemblePdf>[3],
+): mupdf.PDFDocument {
+  const ids = [...new Set(pages.map(({ document }) => document))];
+  const plan = pages.map(({ document, page, rotation = 0 }) => {
+    if (!Number.isInteger(page) || rotation % 90 !== 0) throw new EngineError('engine-failure');
+    return { source: ids.indexOf(document), page, rotation };
+  });
+  return assemblePdf(ids.map(get), plan, options, onProgress);
+}
+
+/** Read from the page dictionaries, which is much faster than loading each page. */
+function pageSizes(document: mupdf.PDFDocument): PageSize[] {
+  return Array.from({ length: document.countPages() }, (_, index) => {
+    const page = document.findPage(index);
+    const box = page.getInheritable('CropBox');
+    const [x0, y0, x1, y1] = [0, 1, 2, 3].map((at) => {
+      const value = (box.isArray() ? box : page.getInheritable('MediaBox')).get(at);
+      return value.isNumber() ? value.asNumber() : 0;
+    });
+    const [width, height] = [Math.abs((x1 ?? 0) - (x0 ?? 0)), Math.abs((y1 ?? 0) - (y0 ?? 0))];
+    const rotation = page.getInheritable('Rotate');
+    const turns = rotation.isNumber() ? Math.round(rotation.asNumber() / 90) : 0;
+    // A page without a usable box is shown as A4 until it is drawn.
+    if (width === 0 || height === 0) return [595, 842] as const;
+    return turns % 2 === 0 ? ([width, height] as const) : ([height, width] as const);
+  });
+}
+
+function outlinePages(document: mupdf.PDFDocument): number[] {
+  const pages = (document.loadOutline() ?? []).flatMap(({ page }) =>
+    page === undefined || page < 0 ? [] : [page],
+  );
+  return [...new Set(pages)].sort((a, b) => a - b);
 }
 
 function render(

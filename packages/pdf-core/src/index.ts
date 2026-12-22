@@ -5,6 +5,8 @@ export {
   type DocumentId,
   type MergeOptions,
   type OnProgress,
+  type PagePick,
+  type PageSize,
   type RenderedPage,
 } from './engine.ts';
 export type { RemoteEngine } from './remote.ts';

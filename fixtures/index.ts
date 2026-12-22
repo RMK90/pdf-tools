@@ -2,6 +2,7 @@ import { arabicLines, generateArabicPdf, type Line } from './arabic.ts';
 import { collisionPdf } from './collisions.ts';
 import { damage, damageKinds } from './damaged.ts';
 import { encryptedPdf, type EncryptionMethod } from './encrypted.ts';
+import { formPagesPdf } from './form-pages.ts';
 import { formPdf } from './forms.ts';
 import { geometryPdf } from './geometry.ts';
 import { imagesPdf, scannedPdf, scannedText } from './images.ts';
@@ -57,6 +58,7 @@ export const fixtures: readonly Fixture[] = [
     ...(kind === 'truncated-in-dictionary' ? { error: 'corrupt' as const } : {}),
   })),
   { name: 'forms', make: formPdf },
+  { name: 'form-pages', make: formPagesPdf },
   { name: 'structure', make: structurePdf },
   { name: 'collision-first', make: () => collisionPdf('first') },
   { name: 'collision-second', make: () => collisionPdf('second') },

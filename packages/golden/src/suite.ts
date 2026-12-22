@@ -1,4 +1,4 @@
-import type { DocumentId, MergeOptions, RenderedPage } from '@pdf-tools/pdf-core';
+import type { DocumentId, MergeOptions, PagePick, RenderedPage } from '@pdf-tools/pdf-core';
 import { snapshotPdf, type PdfSnapshot } from './snapshot.ts';
 
 /** What the suite needs from an engine. Fits the one in a worker and one that is called directly. */
@@ -6,6 +6,10 @@ export interface SuiteEngine {
   readonly open: (file: Blob, password?: string) => Promise<DocumentId>;
   readonly merge: (
     ids: readonly DocumentId[],
+    options?: MergeOptions,
+  ) => DocumentId | Promise<DocumentId>;
+  readonly assemble: (
+    pages: readonly PagePick[],
     options?: MergeOptions,
   ) => DocumentId | Promise<DocumentId>;
   readonly save: (id: DocumentId) => Blob | Promise<Blob>;
@@ -22,8 +26,17 @@ export interface SuiteInput {
   readonly password?: string | undefined;
 }
 
+/** A page for "assemble": page "page" of input "input", both counted from 0. */
+export interface PlannedPage {
+  readonly input: number;
+  readonly page: number;
+  readonly rotation?: number;
+}
+
 export type Operation =
-  { readonly type: 'save' } | { readonly type: 'merge'; readonly options?: MergeOptions };
+  | { readonly type: 'save' }
+  | { readonly type: 'merge'; readonly options?: MergeOptions }
+  | { readonly type: 'assemble'; readonly pages: readonly PlannedPage[] };
 
 export interface CaseResult {
   readonly snapshot: PdfSnapshot;
@@ -43,12 +56,36 @@ export async function runOperation(
   const [first] = ids;
   if (first === undefined) throw new Error('A case needs at least one file');
 
-  const result = operation.type === 'merge' ? await engine.merge(ids, operation.options) : first;
+  const result = await resultOf(engine, operation, ids, first);
   const saved = await engine.save(result);
   const reopened = await engine.open(saved, inputs[0]?.password);
   const picture = await engine.renderPage(reopened, 0, 1);
   await engine.closeAll();
 
   const bytes = new Uint8Array(await saved.arrayBuffer());
-  return { snapshot: snapshotPdf(bytes, inputs[0]?.password), picture };
+  // A new document has no encryption, so only a saved input needs the password again.
+  const password = operation.type === 'save' ? inputs[0]?.password : undefined;
+  return { snapshot: snapshotPdf(bytes, password), picture };
+}
+
+function resultOf(
+  engine: SuiteEngine,
+  operation: Operation,
+  ids: readonly DocumentId[],
+  first: DocumentId,
+): DocumentId | Promise<DocumentId> {
+  switch (operation.type) {
+    case 'save':
+      return first;
+    case 'merge':
+      return engine.merge(ids, operation.options);
+    case 'assemble':
+      return engine.assemble(
+        operation.pages.map(({ input, page, rotation }) => ({
+          document: ids[input] ?? first,
+          page,
+          ...(rotation === undefined ? {} : { rotation }),
+        })),
+      );
+  }
 }

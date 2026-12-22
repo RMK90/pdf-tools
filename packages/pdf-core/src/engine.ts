@@ -24,6 +24,18 @@ export type MergeOptions =
   /** One entry per file, with the bookmarks of that file below it. Needs a title for each. */
   | { readonly outline: 'nest'; readonly titles: readonly string[] };
 
+/** One page of a new document: a page of an open one, turned clockwise by "rotation" degrees. */
+export interface PagePick {
+  readonly document: DocumentId;
+  /** Counted from 0. */
+  readonly page: number;
+  /** A multiple of 90, added to the rotation the page has. */
+  readonly rotation?: number;
+}
+
+/** Width and height in points, as the page shows, after its own rotation. */
+export type PageSize = readonly [width: number, height: number];
+
 /** Gets the share of the work that is done, from 0 to 1. */
 export type OnProgress = (share: number) => void;
 
@@ -34,6 +46,10 @@ export type OnProgress = (share: number) => void;
 export interface Engine {
   readonly open: (source: ByteSource, password?: string) => DocumentId;
   readonly pageCount: (id: DocumentId) => number;
+  /** For every page, without drawing any. */
+  readonly pageSizes: (id: DocumentId) => readonly PageSize[];
+  /** The pages the top-level bookmarks lead to, in order of pages, each once. Counted from 0. */
+  readonly outlinePages: (id: DocumentId) => readonly number[];
   /** Scale 1 is 72 dots per inch. "fit" is the longest side in pixels. */
   readonly renderPage: (
     id: DocumentId,
@@ -42,6 +58,15 @@ export interface Engine {
   ) => RenderedPage;
   /** In the order the engine finds it, which is not always reading order for Arabic. */
   readonly extractText: (id: DocumentId, index: number) => string;
+  /**
+   * Makes a new document from the given pages, in order (docs/tools/pages.md). Keeps bookmarks by
+   * default. What belongs to pages left out is left out too.
+   */
+  readonly assemble: (
+    pages: readonly PagePick[],
+    options?: MergeOptions,
+    onProgress?: OnProgress,
+  ) => DocumentId;
   /** Makes a new document from all pages of the given ones, in order. Keeps bookmarks by default. */
   readonly merge: (
     ids: readonly DocumentId[],

@@ -153,7 +153,15 @@ describe('with files', () => {
 
     const rows = readRows();
     const resultOf = (file: string) => files.find(({ id }) => id === rowOf(rows, file).id);
-    const names = ['open', 'pageCount', 'renderPage', 'merge', 'saveReopen', 'extractText'];
+    const names = [
+      'open',
+      'pageCount',
+      'renderPage',
+      'merge',
+      'assemble',
+      'saveReopen',
+      'extractText',
+    ];
     for (const [file] of library.filter(([, name]) => name !== 'damaged-truncated-in-dictionary')) {
       const { operations } = resultOf(file) ?? {};
       expect(Object.keys(operations ?? {})).toEqual(names);

@@ -1,0 +1,112 @@
+{
+  "encryption": null,
+  "metadata": {},
+  "outline": [
+    {
+      "title": "Group",
+      "page": null,
+      "children": [
+        {
+          "title": "Page 2",
+          "page": 3,
+          "children": []
+        }
+      ]
+    },
+    {
+      "title": "Page 3",
+      "page": 1,
+      "children": []
+    }
+  ],
+  "fields": [
+    {
+      "name": "agree",
+      "type": "checkbox"
+    },
+    {
+      "name": "size",
+      "type": "radio"
+    },
+    {
+      "name": "name",
+      "type": "text"
+    },
+    {
+      "name": "notes",
+      "type": "text"
+    }
+  ],
+  "attachments": [],
+  "pages": [
+    {
+      "label": "X-7",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "Form page 3",
+      "links": {
+        "internal": 1,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 1
+    },
+    {
+      "label": "X-5",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "Form page 1",
+      "links": {
+        "internal": 1,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 2
+    },
+    {
+      "label": "X-6",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "Form page 2",
+      "links": {
+        "internal": 0,
+        "external": 1
+      },
+      "annotations": {},
+      "widgets": 2
+    }
+  ]
+}
