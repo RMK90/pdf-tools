@@ -9,6 +9,7 @@ import { Result, Working } from './job.tsx';
 import type { JobState, Notice, OptionValues, ToolModel, ToolState } from './model.ts';
 import { defaultsOf, OptionsPanel } from './options-panel.tsx';
 import { PageGrid } from './page-grid.tsx';
+import { partStarts } from './split.ts';
 import type { PageChoice, PageNotice, PagesState } from './pages.ts';
 import { LanguageProvider, Parts, useLanguage } from './text.tsx';
 
@@ -20,6 +21,8 @@ export interface ToolViewProps {
   readonly maxBytes: number;
   /** Above this, the work may fail on this device, so people are told before they start. */
   readonly comfortable: { readonly bytes: number; readonly pages: number };
+  /** The options an exact-need page starts with, such as a target size. */
+  readonly preset?: OptionValues | undefined;
 }
 
 /** Shows any tool that takes files and makes one, from its registry entry (SPECS.md 5.2). */
@@ -32,11 +35,11 @@ export function mountTool(root: Element, props: ToolViewProps): void {
   );
 }
 
-function ToolView({ tool, model, locale, maxBytes, comfortable }: ToolViewProps) {
+function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolViewProps) {
   const [state, setState] = useState(model.state);
   useEffect(() => model.subscribe(setState), [model]);
   // Kept here, so that the choices survive a look at the result.
-  const [options, setOptions] = useState(() => defaultsOf(tool.fields));
+  const [options, setOptions] = useState(() => ({ ...defaultsOf(tool.fields), ...preset }));
   // Always the same function, so that listeners on the page are set up once.
   const [addFiles] = useState(() => (files: readonly File[]) => {
     model.add(files);
@@ -70,6 +73,9 @@ function ToolView({ tool, model, locale, maxBytes, comfortable }: ToolViewProps)
           onRestart={() => {
             model.restart();
           }}
+          onAsPictures={() => {
+            void model.start({ ...options, rasterise: true });
+          }}
         />
       )}
       {(job.type === 'idle' || job.type === 'failed') && (
@@ -100,6 +106,7 @@ function ToolView({ tool, model, locale, maxBytes, comfortable }: ToolViewProps)
               images={model.pageImages}
               name={isolate(files[0].file.name)}
               canChoose={canChoose(tool.run, options)}
+              partStarts={splitStarts(tool.run, options, pages)}
               onEdit={(edit) => {
                 model.editPages(edit);
               }}
@@ -122,7 +129,12 @@ function ToolView({ tool, model, locale, maxBytes, comfortable }: ToolViewProps)
         </>
       )}
       <Problem job={job} />
-      <Announcement notice={notice} maxBytes={maxBytes} choice={grid?.choice} />
+      <Announcement
+        notice={notice}
+        maxBytes={maxBytes}
+        multiple={tool.multiFile}
+        choice={grid?.choice}
+      />
     </div>
   );
 }
@@ -193,10 +205,11 @@ function Problem({ job }: { job: JobState }) {
 interface AnnouncementProps {
   readonly notice: Notice | undefined;
   readonly maxBytes: number;
+  readonly multiple: boolean;
   readonly choice: PageChoice | undefined;
 }
 
-function Announcement({ notice, maxBytes, choice }: AnnouncementProps) {
+function Announcement({ notice, maxBytes, multiple, choice }: AnnouncementProps) {
   // Everyone can see that a file moved. Why something did not happen has to be said.
   const isVisible =
     notice?.type === 'too-large' ||
@@ -204,12 +217,19 @@ function Announcement({ notice, maxBytes, choice }: AnnouncementProps) {
     (notice?.type === 'added' && notice.wrongType !== undefined);
   return (
     <p role="status" class={isVisible ? 'notice' : 'visually-hidden'}>
-      {notice !== undefined && <NoticeText notice={notice} maxBytes={maxBytes} choice={choice} />}
+      {notice !== undefined && (
+        <NoticeText notice={notice} maxBytes={maxBytes} multiple={multiple} choice={choice} />
+      )}
     </p>
   );
 }
 
-function NoticeText({ notice, maxBytes, choice }: AnnouncementProps & { notice: Notice }) {
+function NoticeText({
+  notice,
+  maxBytes,
+  multiple,
+  choice,
+}: AnnouncementProps & { notice: Notice }) {
   const { locale, t, parts } = useLanguage();
   switch (notice.type) {
     case 'pages':
@@ -225,7 +245,13 @@ function NoticeText({ notice, maxBytes, choice }: AnnouncementProps & { notice: 
       );
     }
     case 'too-large':
-      return <Parts of={parts('files.tooLarge', { limit: formatBytes(locale, maxBytes) })} />;
+      return (
+        <Parts
+          of={parts(multiple ? 'files.tooLarge' : 'files.tooLargeOne', {
+            limit: formatBytes(locale, maxBytes),
+          })}
+        />
+      );
     case 'moved': {
       const { name, position, total } = notice;
       return <Parts of={parts('files.moved', { name, position, total })} />;
@@ -289,6 +315,13 @@ type PageProblem =
 /** Splitting every few pages, at bookmarks or into single pages takes no choice of pages. */
 function canChoose(run: ToolRunner, options: OptionValues): boolean {
   return run.operation !== 'split' || options['mode'] === 'ranges';
+}
+
+function splitStarts(run: ToolRunner, options: OptionValues, pages: PagesState) {
+  if (run.operation !== 'split') return undefined;
+  const { mode, every } = options;
+  if (mode !== 'every' && mode !== 'bookmarks') return undefined;
+  return partStarts({ mode, every: Number(every) }, pages.items.length, pages.chapters);
 }
 
 function pageProblem(

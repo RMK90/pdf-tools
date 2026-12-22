@@ -120,6 +120,12 @@ Drop or pick files, set options, process, preview, download. The same components
   - Desktop: up to 200 MB and 4,000 pages.
   - Mobile: up to 60 MB. Provisional until tested on real devices.
   - Above 500 MB a tool refuses the job with a clear `too-large` message.
+- Budgets on desktop, enforced by the benchmarks, which fail when one is exceeded:
+  - Peak engine memory: 1.2 GB for a job of 200 MB.
+  - Longest stall of the main thread: 100 ms.
+  - First screen of thumbnails: 1 s for 2,000 pages.
+  - Frames over 50 ms while scrolling the pages: at most 5%.
+  - Mobile budgets stay open until the owner's test on real phones.
 - Large files use streams and the Origin Private File System where available.
 - **No dependency on `SharedArrayBuffer` or cross-origin isolation.** WASM builds must run single-threaded per worker. Parallelism comes from multiple workers.
 

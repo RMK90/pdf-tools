@@ -7,12 +7,14 @@ import { createTranslator } from '@pdf-tools/i18n';
 import { buildPages, tools } from '@pdf-tools/tools';
 import { chromium, firefox, webkit, type Browser, type Frame } from '@playwright/test';
 import { generatePdf, writeFile } from '../../fixtures/pdf.ts';
+import { budgets, enforce, type Measured } from './budgets.ts';
 import { rendererPeak } from './memory.ts';
 
 /**
- * Measures the tools for pages as people use them, inside the shell page: the grid of a file of
- * 2,000 pages, and making files from one of 100 MB. Needs "pnpm build" first. Takes about two
- * minutes, as every browser runs each case twice; the slower run is reported.
+ * Measures the tools for pages as people use them, inside the shell page: the grid of files of
+ * 2,000 and 4,000 pages, and making files from one of 100 MB. Fails when a budget of SPECS 5.3 is
+ * exceeded. Needs "pnpm build" first. Takes about a minute and a half, as every browser runs each
+ * case twice; the slower run is reported.
  */
 const MB = 1_000_000;
 const RUNS = 2;
@@ -25,6 +27,7 @@ const pathOf = (id: string) =>
 const folder = mkdtempSync(path.join(tmpdir(), 'pdf-bench-pages-'));
 const files = {
   long: path.join(folder, 'long.pdf'),
+  huge: path.join(folder, 'huge.pdf'),
   large: path.join(folder, 'large.pdf'),
 };
 
@@ -116,19 +119,31 @@ const MEASURE_SCROLL = `new Promise((resolve) => {
   requestAnimationFrame(step);
 })`;
 
-/** From pressing the start button until the result can be downloaded. */
+/** From pressing the start button until the result can be downloaded, and the longest stall. */
 const MEASURE_WORK = `new Promise((resolve) => {
   const tool = document.querySelector('#tool');
   const start = document.querySelector('[data-action=start]');
   const began = performance.now();
+  let stall = 0, last = began;
+  const tick = setInterval(() => {
+    const now = performance.now();
+    stall = Math.max(stall, now - last - 10);
+    last = now;
+  }, 10);
   new MutationObserver((_, observer) => {
     if (tool.querySelector('a[download][data-kind=main]')) {
       observer.disconnect();
-      resolve(performance.now() - began);
+      clearInterval(tick);
+      resolve({ time: performance.now() - began, stall });
     }
   }).observe(tool, { subtree: true, childList: true });
   start.click();
 })`;
+
+interface WorkTimes {
+  readonly time: number;
+  readonly stall: number;
+}
 
 async function openTool(browser: Browser, id: string, file: string) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
@@ -139,16 +154,16 @@ async function openTool(browser: Browser, id: string, file: string) {
   if (frame === undefined) throw new Error('The tool frame did not load');
   const grid = frame.evaluate<GridTimes>(MEASURE_GRID);
   await input.setInputFiles(file);
-  return { frame, grid: await grid };
+  return { page, frame, grid: await grid };
 }
 
 const button = (frame: Frame, name: string) => frame.getByRole('button', { name, exact: true });
 
 interface Result {
-  readonly grid: GridTimes;
-  readonly scroll: ScrollTimes;
-  readonly extract: number;
-  readonly rotate: number;
+  readonly long: { readonly grid: GridTimes; readonly scroll: ScrollTimes };
+  readonly huge: { readonly grid: GridTimes; readonly scroll: ScrollTimes };
+  readonly extract: WorkTimes;
+  readonly rotate: WorkTimes;
   readonly memory: number | undefined;
 }
 
@@ -156,27 +171,35 @@ async function measure(type: (typeof engines)[keyof typeof engines]): Promise<Re
   // A new browser every time: its memory would otherwise include earlier runs.
   const browser = await type.launch();
   try {
-    const { frame, grid } = await openTool(browser, 'extract-pages', files.long);
-    const scroll = await frame.evaluate<ScrollTimes>(MEASURE_SCROLL);
+    const grids = async (file: string) => {
+      const { page, frame, grid } = await openTool(browser, 'extract-pages', file);
+      const scroll = await frame.evaluate<ScrollTimes>(MEASURE_SCROLL);
+      await page.close();
+      return { grid, scroll };
+    };
+    const long = await grids(files.long);
+    const huge = await grids(files.huge);
 
     const extracting = await openTool(browser, 'extract-pages', files.large);
     await button(extracting.frame, t('pages.odd')).click();
-    const extract = await extracting.frame.evaluate<number>(MEASURE_WORK);
+    const extract = await extracting.frame.evaluate<WorkTimes>(MEASURE_WORK);
 
     const rotating = await openTool(browser, 'rotate', files.large);
     await button(rotating.frame, t('pages.rotateRight')).click();
-    const rotate = await rotating.frame.evaluate<number>(MEASURE_WORK);
+    const rotate = await rotating.frame.evaluate<WorkTimes>(MEASURE_WORK);
 
     const peak = type === chromium ? await rendererPeak(browser) : undefined;
-    return { grid, scroll, extract, rotate, memory: peak === undefined ? undefined : peak / MB };
+    return { long, huge, extract, rotate, memory: peak === undefined ? undefined : peak / MB };
   } finally {
     await browser.close();
   }
 }
 
 const rows: string[] = [];
+const measured: Measured[] = [];
 try {
   writeFile(files.long, generatePdf({ kind: 'mixed', pages: 2000, bytes: 20 * MB, label: 'long' }));
+  writeFile(files.huge, generatePdf({ kind: 'mixed', pages: 4000, bytes: 20 * MB, label: 'huge' }));
   writeFile(
     files.large,
     generatePdf({ kind: 'mixed', pages: 200, bytes: 100 * MB, label: 'large' }),
@@ -185,21 +208,53 @@ try {
   for (const [browserName, type] of Object.entries(engines)) {
     const runs: Result[] = [];
     for (let run = 0; run < RUNS; run++) runs.push(await measure(type));
-    const worst = (value: (result: Result) => number | undefined, digits = 0) => {
+    const worst = (value: (result: Result) => number | undefined) => {
       const values = runs.map(value).filter((found) => found !== undefined);
-      return values.length === 0 ? 'n/a' : Math.max(...values).toFixed(digits);
+      return values.length === 0 ? undefined : Math.max(...values);
     };
+    const shown = (value: number | undefined, digits = 0) =>
+      value === undefined ? 'n/a' : value.toFixed(digits);
+    const stall = worst((result) =>
+      Math.max(
+        result.long.grid.stall,
+        result.huge.grid.stall,
+        result.extract.stall,
+        result.rotate.stall,
+      ),
+    );
+    const slowShare = worst((result) =>
+      Math.max(result.long.scroll.slowShare, result.huge.scroll.slowShare),
+    );
+    const firstScreen = worst(({ long }) => long.grid.firstScreen);
+    measured.push(
+      {
+        what: `${browserName}, first thumbnails of 2,000 pages (ms)`,
+        value: firstScreen,
+        budget: budgets.firstThumbnails2000,
+      },
+      { what: `${browserName}, longest stall (ms)`, value: stall, budget: budgets.mainThreadStall },
+      {
+        what: `${browserName}, share of slow frames`,
+        value: slowShare,
+        budget: budgets.slowFrameShare,
+      },
+    );
     rows.push(
       `| ${[
         browserName,
-        worst(({ grid }) => grid.firstScreen),
-        worst(({ grid }) => grid.stall),
-        worst(({ scroll }) => scroll.longestFrame),
-        worst(({ scroll }) => scroll.slowShare * 100, 1),
-        worst(({ scroll }) => scroll.settle),
-        worst(({ extract }) => extract),
-        worst(({ rotate }) => rotate),
-        worst(({ memory }) => memory),
+        shown(firstScreen),
+        shown(worst(({ huge }) => huge.grid.firstScreen)),
+        shown(stall),
+        shown(
+          worst((result) =>
+            Math.max(result.long.scroll.longestFrame, result.huge.scroll.longestFrame),
+          ),
+        ),
+        shown(slowShare === undefined ? undefined : slowShare * 100, 1),
+        shown(worst((result) => Math.max(result.long.scroll.settle, result.huge.scroll.settle))),
+        shown(worst(({ extract }) => extract.time)),
+        shown(worst(({ rotate }) => rotate.time)),
+        shown(worst(({ memory }) => memory)),
       ].join(' | ')} |`,
     );
   }
@@ -209,8 +264,9 @@ try {
 }
 console.log(
   [
-    '| Browser | 2,000 pages: first screen of pictures (ms) | Longest stall while opening (ms) | Scrolling: longest frame (ms) | Frames over 50 ms (%) | Pictures in view after scrolling (ms) | 100 MB: extract half (ms) | 100 MB: rotate all (ms) | Process memory (MB) |',
-    '| --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+    '| Browser | 2,000 pages: first screen of pictures (ms) | 4,000 pages: first screen (ms) | Longest stall (ms) | Scrolling: longest frame (ms) | Frames over 50 ms (%) | Pictures in view after scrolling (ms) | 100 MB: extract half (ms) | 100 MB: rotate all (ms) | Process memory (MB) |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
     ...rows,
   ].join('\n'),
 );
+enforce(measured);

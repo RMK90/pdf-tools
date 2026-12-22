@@ -1,0 +1,20 @@
+import { expect, test } from 'vitest';
+import { budgets, overBudget } from './budgets.ts';
+
+test('the budgets of SPECS 5.3, for desktop', () => {
+  expect(budgets).toEqual({
+    engineMemoryFor200MB: 1200,
+    mainThreadStall: 100,
+    firstThumbnails2000: 1000,
+    slowFrameShare: 0.05,
+  });
+});
+
+test('names each measurement that is over its budget, and passes one that is equal', () => {
+  const found = overBudget([
+    { what: 'Chromium stall', value: 120, budget: budgets.mainThreadStall },
+    { what: 'Firefox stall', value: 100, budget: budgets.mainThreadStall },
+    { what: 'WebKit memory', value: undefined, budget: 1 },
+  ]);
+  expect(found).toEqual(['Chromium stall: 120 is over the budget of 100']);
+});

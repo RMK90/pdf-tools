@@ -112,10 +112,11 @@ for (const home of samplePages.filter((page) => page.tool === undefined)) {
     await expect(cards).toHaveCount(expected.length);
     for (const [index, toolPage] of expected.entries()) {
       const card = cards.nth(index);
-      const { h1, description } = toolContent[toolPage.id]?.page[home.locale] ?? {};
+      const { h1 } = toolContent[toolPage.id]?.page[home.locale] ?? {};
+      const summary = toolContent[toolPage.id]?.summary[home.locale];
       await expect(card.getByRole('link')).toHaveAccessibleName(h1 ?? '');
       await expect(card.getByRole('link')).toHaveAttribute('href', encodeURI(toolPage.path));
-      await expect(card).toContainText(description ?? '');
+      await expect(card.locator('p')).toHaveText(summary ?? '');
     }
     // A card can be chosen anywhere on it, not only on its title.
     const box = await cards.first().boundingBox();

@@ -128,6 +128,21 @@ async function run(engine: Engine, { operations, pages, truthFile }: RunWork): P
       const text = Array.from({ length: count }, (_, page) => engine.extractText(id, page));
       if (truthFile !== undefined) measured = score(text.join('\n'), truthFile);
     },
+    /** The rules of docs/tools/compress.md: never larger, the same pages, the same text. */
+    async compress() {
+      const { file: result } = engine.compress(id, { preset: 'balanced' }, () => undefined);
+      if (result.size > readFileSync(file).length) throw new WrongResult('larger');
+      const bytes = new Uint8Array(await result.arrayBuffer());
+      const compressed = engine.open(bytesSource(bytes), password || undefined);
+      const count = engine.pageCount(id);
+      expectPages(compressed, count);
+      for (let page = 0; page < count; page++) {
+        if (engine.extractText(compressed, page) !== engine.extractText(id, page)) {
+          throw new WrongResult('text-changed');
+        }
+      }
+      engine.close(compressed);
+    },
   };
 
   let isOpen = true;

@@ -1,5 +1,13 @@
 import { arabicLines, generateArabicPdf, type Line } from './arabic.ts';
 import { collisionPdf } from './collisions.ts';
+import {
+  colourScanPdf,
+  masksPdf,
+  mixedLines,
+  mixedPdf,
+  optimisedPdf,
+  photosPdf,
+} from './compress.ts';
 import { damage, damageKinds } from './damaged.ts';
 import { encryptedPdf, type EncryptionMethod } from './encrypted.ts';
 import { formPagesPdf } from './form-pages.ts';
@@ -65,6 +73,13 @@ export const fixtures: readonly Fixture[] = [
   { name: 'geometry', make: geometryPdf },
   { name: 'images', make: imagesPdf },
   { name: 'scanned', make: () => scannedPdf(2), text: scannedText(2) },
+  // For compression: photographs, a colour scan, text with a photograph, a file that is small
+  // already, and masks with CMYK and 1-bit pictures.
+  { name: 'photos', make: photosPdf },
+  { name: 'scan-colour', make: colourScanPdf },
+  { name: 'mixed', make: mixedPdf, text: mixedLines.join('\n') },
+  { name: 'optimised', make: optimisedPdf },
+  { name: 'masks', make: masksPdf },
   lines('arabic', (line) => !/[A-Za-z0-9\u0660-\u0669\p{Mn}]/u.test(line)),
   lines('mixed', (line) => /[A-Za-z]/.test(line)),
   lines('arabic-digits', (line) => /[\u0660-\u0669]/.test(line)),

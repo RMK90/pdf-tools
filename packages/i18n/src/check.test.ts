@@ -62,18 +62,28 @@ describe('checkContent', () => {
   const both = { en: page, ar: page };
   const label = { start: 'S', working: 'W', done: 'D', options: {} };
   const labels = { en: label, ar: label };
+  const summary = { en: 'S', ar: 'S' };
   const locales = ['en', 'ar'];
 
   test('accepts complete content, with steps and questions empty on variants', () => {
     const short = { ...page, howTo: [], faq: [] };
-    const content = { t: { page: both, labels, variants: { v: { en: short, ar: short } } } };
+    const content = {
+      t: { page: both, labels, summary, variants: { v: { en: short, ar: short } } },
+    };
     expect(checkContent(content, locales)).toEqual([]);
   });
 
+  test('reports a summary that is missing or blank in a locale', () => {
+    const content = {
+      t: { page: both, labels, variants: {}, summary: { en: 'S', ar: ' ' } },
+    };
+    expect(checkContent(content, locales)).toEqual(['t (ar): "summary" is missing or blank']);
+  });
+
   test('reports a missing locale', () => {
-    expect(checkContent({ t: { page: { en: page }, labels, variants: {} } }, locales)).toEqual([
-      't (ar): content is missing',
-    ]);
+    expect(
+      checkContent({ t: { page: { en: page }, labels, summary, variants: {} } }, locales),
+    ).toEqual(['t (ar): content is missing']);
   });
 
   test.each(['title', 'description', 'h1', 'intro', 'howTo', 'faq'])(
@@ -81,7 +91,7 @@ describe('checkContent', () => {
     (field) => {
       const ar = { ...page, [field]: undefined } as never;
       const problems = checkContent(
-        { t: { page: { en: page, ar }, labels, variants: {} } },
+        { t: { page: { en: page, ar }, labels, summary, variants: {} } },
         locales,
       );
       expect(problems.join()).toContain(`t (ar): "${field}"`);
@@ -91,19 +101,19 @@ describe('checkContent', () => {
   test('reports blank steps and answers', () => {
     const ar = { ...page, howTo: [' '], faq: [{ question: 'Q', answer: '' }] };
     expect(
-      checkContent({ t: { page: { en: page, ar }, labels, variants: {} } }, locales),
+      checkContent({ t: { page: { en: page, ar }, labels, summary, variants: {} } }, locales),
     ).toHaveLength(2);
   });
 
   test('reports a different number of steps between locales, also on variants', () => {
     const ar = { ...page, howTo: [] };
-    const content = { t: { page: both, labels, variants: { v: { en: page, ar } } } };
+    const content = { t: { page: both, labels, summary, variants: { v: { en: page, ar } } } };
     expect(checkContent(content, locales).join()).toMatch(/t\/v \(ar\): "howTo"/);
   });
 
   test.each(['start', 'working', 'done'])('reports a blank "%s" label', (name) => {
     const ar = { ...label, [name]: ' ' };
-    const content = { t: { page: both, labels: { en: label, ar }, variants: {} } };
+    const content = { t: { page: both, labels: { en: label, ar }, summary, variants: {} } };
     expect(checkContent(content, locales)).toEqual([`t (ar): label "${name}" is missing or blank`]);
   });
 });

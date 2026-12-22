@@ -46,6 +46,10 @@ export const rotate: ToolContent<Locale> = {
       ],
     },
   },
+  summary: {
+    en: 'Turn some or all pages of a PDF the right way up.',
+    ar: 'دوّر بعض صفحات ملف PDF أو كلها إلى الاتجاه الصحيح.',
+  },
   labels: {
     en: {
       start: 'Save the rotation',

@@ -2,13 +2,13 @@
 
 Living status file. Claude Code updates it at the end of every session. Read it first.
 
-Last updated: 2026-12-22 (after S07)
+Last updated: 2026-12-22 (after S08)
 
 ## Current position
 
 - **Phase:** 1, Browser tools and launch. Approved by the owner while the gate of Phase 0 is still open
-- **Last session:** S07, standalone mode removed, grid of pages and five page tools (done)
-- **Next session:** S08, scope to be set by the planning chat
+- **Last session:** S08, `compress` and `compress-to-size` with six exact-need pages, and small fixes (done)
+- **Next session:** S09, the redesign of split, scope to be set by the planning chat
 - **Open gate of Phase 0:** the competitor test. The deployed skeleton is done: staging, see below
 - **Gate for this phase:** every tool meets the definition of done, see `ROADMAP.md`
 
@@ -24,6 +24,7 @@ Last updated: 2026-12-22 (after S07)
 - S05: shell content policy, ad slots behind a flag that is off, tools without ads on the tool origin, design tokens with light and dark, shared tool components, merge tool with bookmarks, links, annotations, form fields and page labels kept
 - S06: staging on Cloudflare with checks of the build and of the live sites, a server redirect for the root, the tool working offline after a cancel, files with limits but no password used as they are (D-030), a phone test guide
 - S07: tool pages without ads removed (D-034); the tool origin sends visitors to the shell page. One way to assemble documents from any list of pages, which merge now uses too. Thumbnails on demand in the worker. A grid of pages for mouse, touch and keyboard, with typed ranges in any digits. `split`, `extract-pages`, `delete-pages`, `reorder` and `rotate`. Tools as cards on the home page. A manual workflow that checks staging on GitHub in all three engines
+- S08: `compress` with three presets and `compress-to-size` with a search over a fixed ladder, a last resort of pages as pictures only when chosen, and pages for 100, 200, 300 and 500 KB and 1 and 2 MB (D-041, Q-003). The result shows the first page before and after. Merge always keeps bookmarks, with no option (D-040). Tools for one file ask for a file. A summary on each home card. The budgets of SPECS 5.3, enforced by the benchmarks. The staging check tests the commit that is deployed
 
 ## Tools against the definition of done
 
@@ -37,6 +38,8 @@ The criteria are those of `SPECS.md` 11.2.
 | `delete-pages` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
 | `reorder` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
 | `rotate` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
+| `compress` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above. The corpus run checks every file: never larger, same pages, same text |
+| `compress-to-size` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
 
 ## In progress
 
@@ -46,7 +49,7 @@ Nothing.
 
 | Session | Scope |
 | --- | --- |
-| S08 | To be set. The next batch in `ROADMAP.md` is size: `compress` and `compress-to-size` |
+| S09 | To be set. The owner plans a redesign of split |
 
 ### Carried to later sessions
 
@@ -55,8 +58,8 @@ Nothing.
 - Arabic extraction needs its own reordering from glyph positions (SPECS 6.4).
 - Test on real phones, with `docs/PHONE_TEST.md`. The mobile limit of 60 MB per job is provisional until then (D-025).
 - Results stay in memory. SPECS 5.3 asks for the Origin Private File System for large files; merging 200 MB works without it.
-- Split shows no marks in the grid for where each file begins when it splits every few pages or at bookmarks.
-- The grid shows thumbnails for one file only. Merge still shows the first page of each file.
+- The grid shows thumbnails for one file only. Merge still shows the first page of each file. A grid of the pages of every file in merge is deferred by the owner.
+- Compression: a WebAssembly JPEG encoder such as mozjpeg would make pictures about a third smaller at the same quality, and stay the same in every browser. Needs its licence checked. See `docs/spikes/S08-compress.md`.
 
 ## Staging
 
@@ -87,7 +90,7 @@ Items that must be true before the public launch.
 | --- | --- | --- |
 | Q-001 | MuPDF WASM single-threaded performance at 100 MB and 2,000 pages | Resolved in S03: met on desktop in all three browsers, about 2 seconds at most. Real phones and real files still to be tested. `docs/spikes/S03-mupdf.md` |
 | Q-002 | Cross-origin tool frame isolation on Chromium, Firefox and WebKit | Resolved in S03: the frame is sealed in all three. A hostile shell script can still replace the frame with a copy, see P-005. `docs/spikes/S03-isolation.md` |
-| Q-003 | Best method for compress-to-size. The engine is MuPDF, which can replace images; the open part is how to search scale and quality | Phase 1 |
+| Q-003 | Best method for compress-to-size | Resolved in S08: pictures brought down by MuPDF and encoded as JPEG in the worker, a fixed ladder of resolution and quality searched in at most five versions (D-041). `docs/spikes/S08-compress.md` |
 | Q-004 | Job gateway language | Phase 2 |
 | Q-005 | OCR model selection | Phase 3 |
 | Q-007 | Licences inside the MuPDF binary that the policy does not list | Resolved: allowed (D-021, D-022, D-023) |
@@ -112,6 +115,8 @@ See `DECISIONS.md`, section Pending.
 - Arabic text is not extracted in logical order: digits are reversed, and mixed lines are out of order.
 - Nothing was tested on a real phone. The guide is ready: `docs/PHONE_TEST.md`.
 - MuPDF repairs most damaged files, but not one that is cut off inside a dictionary.
+- Compression leaves pictures in indexed, Lab, Separation and DeviceN colour, and pictures with colour-key masks, as they are. Their savings come from the structure only. See `docs/tools/compress.md`.
+- A compressed file keeps its password, while the page tools save without it. Both follow the engine's default; to be decided whether they should match.
 
 ## Metrics
 
@@ -136,3 +141,4 @@ Filled in once the test library has files.
 | S05 | 2026-12-21 | s05-ui-merge | Done: shell policy, ad slots, tools without ads, shared tool interface and merge tool in place. Corpus criterion of merge pending |
 | S06 | 2026-12-22 | s06-staging | Done: both sites on Cloudflare staging, served byte for byte with their full headers and checked on three engines |
 | S07 | 2026-12-22 | s07-page-tools | Done: standalone mode removed, page grid and five page tools built, staging checked on GitHub. Corpus criterion pending |
+| S08 | 2026-12-22 | s08-compress | Done: compress and compress-to-size with six size pages, merge without the bookmarks option, budgets enforced. Corpus criterion pending |

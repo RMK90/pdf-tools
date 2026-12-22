@@ -366,6 +366,37 @@ test('splitting every few pages or at bookmarks needs no choice of pages', async
   );
 });
 
+for (const locale of ['en', 'ar'] as const) {
+  test(`the grid marks where each part begins when splitting every few pages, in ${locale}`, async ({
+    page,
+  }) => {
+    const { frame, ui } = await open(page, tool('split', locale), locale, 'split');
+    const option = (choice: string) =>
+      frame.getByLabel(ui.labels.options['mode']?.choices?.[choice] ?? '', { exact: true });
+    await option('every').check();
+    const every = frame.getByLabel(ui.labels.options['every']?.label ?? '', { exact: true });
+    await every.fill('3');
+    await every.blur();
+    // 8 pages, so parts begin at pages 1, 4 and 7.
+    for (const [part, number] of [1, 4, 7].entries()) {
+      await expect(ui.cell(number)).toHaveAccessibleDescription(
+        ui.t('pages.partStart', { number: part + 1 }),
+      );
+      await expect(ui.cell(number).locator('.page-part')).toHaveAttribute(
+        'data-text',
+        ui.t('pages.part', { number: part + 1 }),
+      );
+    }
+    await expect(ui.cell(2).locator('.page-part')).toHaveCount(0);
+    await expect(frame.locator('.page-parts')).toHaveText(ui.t('pages.parts', { count: 3 }));
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations.map(({ id, nodes }) => [id, nodes.map((node) => node.html)])).toEqual([]);
+    await option('ranges').check();
+    await expect(frame.locator('.page-part')).toHaveCount(0);
+    await expect(frame.locator('.page-parts')).toHaveCount(0);
+  });
+}
+
 test('a second file takes the place of the first, and files above the limit are refused', async ({
   page,
 }) => {
@@ -390,6 +421,32 @@ test('a second file takes the place of the first, and files above the limit are 
   await expect(ui.status).toContainText('500');
   await expect(frame.locator('[data-file] [data-name]')).toHaveText(['other.pdf']);
 });
+
+for (const locale of ['en', 'ar'] as const) {
+  test(`a tool for one file asks for one file, in ${locale}`, async ({ page }) => {
+    const t = createTranslator(locale);
+    const frame = await openTool(page, tool('split', locale));
+    const picker = frame.locator('.picker');
+    await expect(picker.locator('label')).toHaveText(t('files.chooseOne'));
+    await expect(picker.locator('.hint')).toHaveText(t('files.hintOne'));
+    await chooseFiles(frame, [pdfFile('report.pdf', 3)]);
+    await expect(picker.locator('label')).toHaveText(t('files.chooseOther'));
+    await frame.evaluate(() => {
+      const file = new File(['x'], 'huge.pdf', { type: 'application/pdf' });
+      Object.defineProperty(file, 'size', { value: 500_000_001 });
+      const transfer = new DataTransfer();
+      Object.defineProperty(transfer, 'files', { value: [file] });
+      document.body.dispatchEvent(
+        Object.defineProperty(new DragEvent('drop', { bubbles: true }), 'dataTransfer', {
+          value: transfer,
+        }),
+      );
+    });
+    // The words before the limit, which is formatted for the locale.
+    const [before = ''] = t('files.tooLargeOne', { limit: '\u0000' }).split('\u0000');
+    await expect(frame.getByRole('status')).toContainText(before);
+  });
+}
 
 test('turning pages is not animated for people who ask for less motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });

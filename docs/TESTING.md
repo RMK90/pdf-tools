@@ -36,3 +36,14 @@ What differs, and is therefore not covered by a corpus run:
 - **Memory:** the runner allows 2 GB per file, about the limit of WebAssembly. A phone allows much less. Use `--memory` to try a lower limit.
 - **Speed:** several files run at once in Node. Use `pnpm bench` for times of the engine in browsers, `pnpm bench:ui` for the merge tool as people use it, and `pnpm bench:pages` for the grid of 2,000 pages and the page tools at 100 MB.
 - **Everything outside the engine:** interface, downloads, messages. The end-to-end tests cover those.
+
+## Checking staging
+
+`pnpm test:live` checks what is deployed on staging: every file byte for byte, with its headers, and
+the browser tests that need a real host. Each page carries the commit it was built from, in its link
+to the source, so the comparison is only right against a build of that commit.
+
+On GitHub, start the workflow "Live checks of staging" by hand, from any branch. Its first job reads
+the commit from the live shell (`scripts/deploy/live-revision.ts`), accepts only a full commit id of
+this repository, and the second job checks out and builds that commit before it compares. It can run
+at any time, not only right after a deploy. Locally, run `pnpm test:live` from the deployed commit.

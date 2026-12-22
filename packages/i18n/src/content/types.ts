@@ -18,6 +18,8 @@ export interface OptionLabels {
   readonly label: string;
   /** Only for an option with a fixed set of values: a text for each value. */
   readonly choices?: Readonly<Record<string, string>>;
+  /** Optional, for a choice that needs saying what it does. Then every choice has one. */
+  readonly hints?: Readonly<Record<string, string>>;
 }
 
 /** What the tool itself says, as opposed to the page around it. */
@@ -34,6 +36,8 @@ export interface ToolContent<L extends string = string> {
   /** The tool page. Needs how-to steps and questions. */
   readonly page: Readonly<Record<L, PageContent>>;
   readonly labels: Readonly<Record<L, ToolLabels>>;
+  /** One short line on what the tool does, for its card on the home page. */
+  readonly summary: Readonly<Record<L, string>>;
   /** Exact-need pages by variant id. How-to steps and questions may be empty. */
   readonly variants: Readonly<Record<string, Readonly<Record<L, PageContent>>>>;
 }

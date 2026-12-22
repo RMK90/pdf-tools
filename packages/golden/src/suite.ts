@@ -1,4 +1,11 @@
-import type { DocumentId, MergeOptions, PagePick, RenderedPage } from '@pdf-tools/pdf-core';
+import type {
+  CompressSettings,
+  DocumentId,
+  MergeOptions,
+  PagePick,
+  RenderedPage,
+  SizeSettings,
+} from '@pdf-tools/pdf-core';
 import { snapshotPdf, type PdfSnapshot } from './snapshot.ts';
 
 /** What the suite needs from an engine. Fits the one in a worker and one that is called directly. */
@@ -13,6 +20,14 @@ export interface SuiteEngine {
     options?: MergeOptions,
   ) => DocumentId | Promise<DocumentId>;
   readonly save: (id: DocumentId) => Blob | Promise<Blob>;
+  readonly compress: (
+    id: DocumentId,
+    settings: CompressSettings,
+  ) => { readonly file: Blob } | Promise<{ readonly file: Blob }>;
+  readonly compressToSize: (
+    id: DocumentId,
+    settings: SizeSettings,
+  ) => { readonly file: Blob } | Promise<{ readonly file: Blob }>;
   readonly renderPage: (
     id: DocumentId,
     index: number,
@@ -36,7 +51,9 @@ export interface PlannedPage {
 export type Operation =
   | { readonly type: 'save' }
   | { readonly type: 'merge'; readonly options?: MergeOptions }
-  | { readonly type: 'assemble'; readonly pages: readonly PlannedPage[] };
+  | { readonly type: 'assemble'; readonly pages: readonly PlannedPage[] }
+  | { readonly type: 'compress'; readonly settings: CompressSettings }
+  | { readonly type: 'compress-to-size'; readonly settings: SizeSettings };
 
 export interface CaseResult {
   readonly snapshot: PdfSnapshot;
@@ -56,24 +73,26 @@ export async function runOperation(
   const [first] = ids;
   if (first === undefined) throw new Error('A case needs at least one file');
 
-  const result = await resultOf(engine, operation, ids, first);
+  const result = await resultOf(engine, operation, ids, first, inputs[0]?.password);
   const saved = await engine.save(result);
   const reopened = await engine.open(saved, inputs[0]?.password);
   const picture = await engine.renderPage(reopened, 0, 1);
   await engine.closeAll();
 
   const bytes = new Uint8Array(await saved.arrayBuffer());
-  // A new document has no encryption, so only a saved input needs the password again.
-  const password = operation.type === 'save' ? inputs[0]?.password : undefined;
+  // A new document has no encryption, so only a saved or compressed input needs the password again.
+  const keepsPassword = ['save', 'compress', 'compress-to-size'].includes(operation.type);
+  const password = keepsPassword ? inputs[0]?.password : undefined;
   return { snapshot: snapshotPdf(bytes, password), picture };
 }
 
-function resultOf(
+async function resultOf(
   engine: SuiteEngine,
   operation: Operation,
   ids: readonly DocumentId[],
   first: DocumentId,
-): DocumentId | Promise<DocumentId> {
+  password: string | undefined,
+): Promise<DocumentId> {
   switch (operation.type) {
     case 'save':
       return first;
@@ -87,5 +106,10 @@ function resultOf(
           ...(rotation === undefined ? {} : { rotation }),
         })),
       );
+    // The smaller file, opened as the result, keeps the password of an encrypted input.
+    case 'compress':
+      return engine.open((await engine.compress(first, operation.settings)).file, password);
+    case 'compress-to-size':
+      return engine.open((await engine.compressToSize(first, operation.settings)).file, password);
   }
 }

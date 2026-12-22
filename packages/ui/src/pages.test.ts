@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { editPages, initialPages, keptPages, type PagesState } from './pages.ts';
+import { partStarts } from './split.ts';
 
 const sizes = (count: number) => Array.from({ length: count }, () => ({ width: 1, height: 1 }));
 const start = (count = 6) => initialPages(sizes(count));
@@ -118,4 +119,19 @@ test('what is kept depends on what choosing means', () => {
   expect(keptPages(state, 'keep').map(({ page }) => page)).toEqual([1]);
   expect(keptPages(state, 'remove').map(({ page }) => page)).toEqual([3, 0, 2]);
   expect(keptPages(state, 'act').map(({ page }) => page)).toEqual([3, 0, 1, 2]);
+});
+
+describe('partStarts', () => {
+  test('every few pages, the last part may be shorter', () => {
+    expect(partStarts({ mode: 'every', every: 3 }, 8, [])).toEqual([0, 3, 6]);
+  });
+
+  test('at bookmarks, in page order, once each, within the file, always from the first page', () => {
+    expect(partStarts({ mode: 'bookmarks', every: 2 }, 8, [4, 2, 4, 9])).toEqual([0, 2, 4]);
+  });
+
+  test('no marks for typed ranges, which the field shows, or for single pages', () => {
+    expect(partStarts({ mode: 'ranges', every: 2 }, 8, [2])).toBeUndefined();
+    expect(partStarts({ mode: 'pages', every: 2 }, 8, [2])).toBeUndefined();
+  });
 });

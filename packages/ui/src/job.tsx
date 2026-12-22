@@ -2,6 +2,7 @@ import type { ToolLabels } from '@pdf-tools/i18n';
 import { useId, useLayoutEffect, useRef } from 'preact/hooks';
 import { formatBytes } from './format.ts';
 import type { JobState } from './model.ts';
+import { SizeReportView } from './size-report.tsx';
 import { Parts, useLanguage } from './text.tsx';
 
 /** A heading that takes the focus when it appears, so that the change is noticed. */
@@ -40,18 +41,23 @@ interface ResultProps {
   readonly labels: ToolLabels;
   readonly onChange: () => void;
   readonly onRestart: () => void;
+  readonly onAsPictures: () => void;
 }
 
-export function Result({ job, labels, onChange, onRestart }: ResultProps) {
+export function Result({ job, labels, onChange, onRestart, onAsPictures }: ResultProps) {
   const { locale, t, parts } = useLanguage();
-  const { url, name, bytes, parts: files } = job;
+  const { url, name, bytes, parts: files, report } = job;
   const listId = useId();
   return (
     <section class="job">
       <StepHeading text={labels.done} />
-      <p class="hint">
-        <bdi>{formatBytes(locale, bytes)}</bdi>
-      </p>
+      {report === undefined ? (
+        <p class="hint">
+          <bdi>{formatBytes(locale, bytes)}</bdi>
+        </p>
+      ) : (
+        <SizeReportView report={report} after={bytes} onAsPictures={onAsPictures} />
+      )}
       <a class="button" data-kind="main" href={url} download={name}>
         <span>
           <Parts

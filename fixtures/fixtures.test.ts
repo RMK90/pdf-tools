@@ -1,5 +1,5 @@
 import * as mupdf from 'mupdf';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { damage } from './damaged.ts';
 import { encryptedPdf, type EncryptionMethod } from './encrypted.ts';
 import { formPdf } from './forms.ts';
@@ -7,6 +7,9 @@ import { geometryPdf } from './geometry.ts';
 import { cmykJpeg, greyJpeg, imagesPdf, pngWithAlpha, scannedPdf, scannedText } from './images.ts';
 import { fixtures } from './index.ts';
 import { structurePdf } from './structure.ts';
+
+// Files of photographs of several MB take seconds to make and compress on a slow CI runner.
+vi.setConfig({ testTimeout: 30_000 });
 
 function open(bytes: Uint8Array): mupdf.PDFDocument {
   const pdf = mupdf.Document.openDocument(bytes, 'application/pdf').asPDF();

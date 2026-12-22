@@ -1,9 +1,11 @@
 import { EngineError, type RemoteEngine } from '@pdf-tools/pdf-core';
 import { startEngine } from '@pdf-tools/pdf-core/browser';
-import type { BenchResult } from './bench-result.ts';
+import type { BenchResult, CompressBenchResult } from './bench-result.ts';
 
 declare global {
   var runBench: (place: 'worker' | 'page') => Promise<BenchResult>;
+  /** Without a target, only compresses with the balanced preset. */
+  var runCompressBench: (target?: number) => Promise<CompressBenchResult>;
 }
 
 /** The engine in a worker, as the tools use it. */
@@ -71,5 +73,45 @@ globalThis.runBench = async (place) => {
     return { times, memory, error: error instanceof EngineError ? error.code : String(error) };
   } finally {
     end();
+  }
+};
+
+/** Compresses the chosen file in a worker, as the tools do, and watches the page meanwhile. */
+globalThis.runCompressBench = async (target) => {
+  const [file] = document.querySelector('input')?.files ?? [];
+  if (file === undefined) throw new Error('Choose a file');
+  let stall = 0;
+  let last = performance.now();
+  const tick = setInterval(() => {
+    const now = performance.now();
+    stall = Math.max(stall, now - last - 10);
+    last = now;
+  }, 10);
+  const session = startEngine();
+  const { engine } = session;
+  const timed = async (action: () => Promise<unknown>) => {
+    const start = performance.now();
+    await action();
+    return performance.now() - start;
+  };
+  const noop = () => undefined;
+  try {
+    const id = await engine.open(file);
+    const compress = await timed(() => engine.compress(id, { preset: 'balanced' }, noop));
+    let sized = { passes: 0, reached: false };
+    const toSize =
+      target === undefined
+        ? 0
+        : await timed(async () => {
+            sized = await engine.compressToSize(id, { target }, noop);
+          });
+    const memory = await engine.memoryBytes();
+    return { compress, toSize, memory, passes: sized.passes, reached: sized.reached, stall };
+  } catch (error) {
+    const code = error instanceof EngineError ? error.code : String(error);
+    return { compress: 0, toSize: 0, memory: 0, passes: 0, reached: false, stall, error: code };
+  } finally {
+    clearInterval(tick);
+    session.end();
   }
 };

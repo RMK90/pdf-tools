@@ -111,6 +111,11 @@ describe('findRegistryProblems', () => {
         /"mode" has no text/,
       ],
       [
+        'hints for some choices only',
+        { mode: { label: 'M', choices: { a: 'A', b: 'B' }, hints: { a: 'About A' } } },
+        /"mode".*"b" has no hint/,
+      ],
+      [
         'text for nothing',
         { mode: { label: 'M', choices: { a: 'A', b: 'B' } }, old: { label: 'O' } },
         /"old".*no option/,

@@ -8,6 +8,7 @@ export const operationNames = [
   'assemble',
   'saveReopen',
   'extractText',
+  'compress',
 ] as const;
 export type OperationName = (typeof operationNames)[number];
 

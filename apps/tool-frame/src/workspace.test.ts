@@ -208,6 +208,17 @@ describe('the job', () => {
     expect(statusOf(workspace.state)).toEqual({ type: 'status', status: 'done' });
   });
 
+  test('gives the work the size of each file, and shows what the work reports', async () => {
+    workspace.add([file('a.pdf', {}, 25)]);
+    await settle();
+    const report = { before: 25, unchanged: false, target: 20, reached: true };
+    operate.mockResolvedValueOnce({ name: 'a-compressed.pdf', blob: new Blob(['x']), report });
+    await workspace.start({});
+    const [task] = operate.mock.calls[0]?.slice(1, 2) as Parameters<Operation>[1][];
+    expect(task?.sizes).toEqual([25]);
+    expect(workspace.state.job).toMatchObject({ type: 'done', bytes: 1, report });
+  });
+
   test('reports progress', async () => {
     workspace.add([file('a.pdf')]);
     await settle();

@@ -7,6 +7,7 @@ import { parseArgs } from 'node:util';
 import { chromium, devices, firefox, webkit } from '@playwright/test';
 import type { BenchResult } from '../../apps/tool-frame/src/bench-result.ts';
 import { generatePdf, writeFile, type PdfOptions } from '../../fixtures/pdf.ts';
+import { budgets, enforce } from './budgets.ts';
 import { rendererPeak } from './memory.ts';
 
 /**
@@ -94,6 +95,20 @@ try {
 
 if (options.json !== undefined) writeFileSync(options.json, JSON.stringify(results, null, 2));
 console.log(table(results));
+// Two files of 100 MB make a job of 200 MB, the size the memory budget is set for.
+enforce(
+  results
+    .filter(
+      (result) =>
+        (cases[result.case] as PdfOptions).bytes === 100 * MB &&
+        result.profile !== 'Mobile (Chromium)',
+    )
+    .map((result) => ({
+      what: `${result.profile}, ${result.case}: engine memory (MB)`,
+      value: Math.round(Math.max(...Object.values(result.memory)) / MB),
+      budget: budgets.engineMemoryFor200MB,
+    })),
+);
 for (const { profile, case: name, outputPages, error } of results) {
   if (error !== undefined || outputPages !== cases[name].pages * 2) process.exitCode = 1;
   if (error === undefined && outputPages !== cases[name].pages * 2) {

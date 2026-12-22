@@ -16,6 +16,7 @@ import {
   type PageImages,
   type PagesState,
   type ResultFile,
+  type SizeReport,
   type ToolModel,
   type ToolState,
 } from '@pdf-tools/ui';
@@ -24,6 +25,8 @@ export interface Task {
   /** The open documents, in the order of the list. */
   readonly ids: readonly DocumentId[];
   readonly names: readonly string[];
+  /** In bytes, as the files were chosen. */
+  readonly sizes: readonly number[];
   readonly options: OptionValues;
   /** The pages as they were arranged, for tools that show them. */
   readonly pages: PagesState | undefined;
@@ -32,6 +35,7 @@ export interface Task {
 export interface NamedBlob {
   readonly name: string;
   readonly blob: Blob;
+  readonly report?: SizeReport;
 }
 
 /** One file, or several together with a ZIP of them all. */
@@ -206,8 +210,10 @@ export class Workspace implements ToolModel {
         if (!isCurrent()) return;
       }
       const names = files.map(({ file }) => file.name);
+      const sizes = files.map(({ file }) => file.size);
       const { pages } = this.#state;
-      const output = await this.#setup.operate(engine, { ids, names, options, pages }, (share) => {
+      const task = { ids, names, sizes, options, pages };
+      const output = await this.#setup.operate(engine, task, (share) => {
         if (isCurrent()) this.#update({ job: { type: 'working', share } });
       });
       if (!isCurrent()) return;
@@ -362,8 +368,9 @@ export class Workspace implements ToolModel {
   }
 }
 
-function offer({ name, blob }: NamedBlob): ResultFile {
-  return { url: URL.createObjectURL(blob), name, bytes: blob.size };
+function offer({ name, blob, report }: NamedBlob): ResultFile & { report?: SizeReport } {
+  const file = { url: URL.createObjectURL(blob), name, bytes: blob.size };
+  return report === undefined ? file : { ...file, report };
 }
 
 /** Addresses of the pictures of the pages of the one file, and which of them the grid wants. */

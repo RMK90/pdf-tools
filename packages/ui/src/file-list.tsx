@@ -128,7 +128,7 @@ function Details({ entry: { file, state } }: { entry: FileEntry }) {
   );
 }
 
-function Picture({ of: { width, height, pixels } }: { of: Thumbnail }) {
+export function Picture({ of: { width, height, pixels } }: { of: Thumbnail }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useLayoutEffect(() => {
     canvas.current?.getContext('2d')?.putImageData(new ImageData(pixels, width, height), 0, 0);

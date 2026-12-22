@@ -7,3 +7,18 @@ export interface BenchResult {
   readonly outputPages?: number;
   readonly error?: string;
 }
+
+/** What a run of the compression benchmark reports. */
+export interface CompressBenchResult {
+  /** Milliseconds: compressing with the balanced preset, and to the target size (0 without one). */
+  readonly compress: number;
+  readonly toSize: number;
+  /** Engine memory at the end, in bytes. WebAssembly memory never shrinks, so this is its peak. */
+  readonly memory: number;
+  /** Versions made while searching for the target size. */
+  readonly passes: number;
+  readonly reached: boolean;
+  /** The longest time, in milliseconds, in which the page could not react. */
+  readonly stall: number;
+  readonly error?: string;
+}
