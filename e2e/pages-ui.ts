@@ -121,20 +121,44 @@ export async function dragPage(page: Page, ui: Ui, from: number, to: number) {
     await page.mouse.up();
     return;
   }
-  // A real finger, through the browser's own touch input. Only the handle drags; the rest scrolls.
+  // Only the handle drags; the rest scrolls.
+  await swipe(page, { x: start.x + start.width / 2, y: start.y + start.height / 2 }, end);
+}
+
+interface Spot {
+  readonly x: number;
+  readonly y: number;
+}
+
+/** A real finger, through the browser's own touch input. Chromium only. */
+export async function swipe(page: Page, from: Spot, to: Spot) {
   const cdp = await page.context().newCDPSession(page);
-  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x: number, y: number) =>
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', { x, y }: Spot) =>
     cdp.send('Input.dispatchTouchEvent', {
       type,
       touchPoints: type === 'touchEnd' ? [] : [{ x, y }],
     });
-  await touch('touchStart', start.x + start.width / 2, start.y + start.height / 2);
+  await touch('touchStart', from);
   for (let step = 1; step <= 8; step++) {
-    const x = start.x + start.width / 2 + ((end.x - start.x - start.width / 2) * step) / 8;
-    const y = start.y + start.height / 2 + ((end.y - start.y - start.height / 2) * step) / 8;
-    await touch('touchMove', x, y);
+    const part = step / 8;
+    await touch('touchMove', {
+      x: from.x + (to.x - from.x) * part,
+      y: from.y + (to.y - from.y) * part,
+    });
   }
-  await touch('touchEnd', end.x, end.y);
+  await touch('touchEnd', to);
+}
+
+/** Moves a finger or the mouse from one place to another, whichever this device has. */
+export async function pull(page: Page, from: Spot, to: Spot) {
+  if (await page.evaluate(() => matchMedia('(pointer: coarse)').matches)) {
+    await swipe(page, from, to);
+    return;
+  }
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(to.x, to.y, { steps: 8 });
+  await page.mouse.up();
 }
 
 export const tool = (id: string, locale: Locale = 'en') => {

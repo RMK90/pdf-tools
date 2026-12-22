@@ -24,18 +24,14 @@ export function addPicture(
   picture: ByteSource | PicturePixels,
   layout: PictureLayout,
 ): void {
-  const { image, orientation } =
-    'pixels' in picture
-      ? { image: fromPixels(picture), orientation: 1 as const }
-      : fromFile(picture);
+  const { image, size, matrixFor } = loadPicture(picture);
   try {
-    const [width, height] = [image.getWidth(), image.getHeight()];
-    const { page, box } = placePicture(orientation > 4 ? [height, width] : [width, height], layout);
+    const { page, box } = placePicture(size, layout);
     const resources = document.newDictionary();
     const pictures = document.newDictionary();
     pictures.put('Picture', document.addImage(image));
     resources.put('XObject', pictures);
-    const matrix = placed(orientation, box).map((value) => String(Number(value.toFixed(4))));
+    const matrix = matrixFor(box).map((value) => String(Number(value.toFixed(4))));
     document.insertPage(
       -1,
       document.addPage([0, 0, ...page], 0, resources, `q ${matrix.join(' ')} cm /Picture Do Q`),
@@ -43,6 +39,30 @@ export function addPicture(
   } finally {
     image.destroy();
   }
+}
+
+export interface LoadedPicture {
+  readonly image: mupdf.Image;
+  /** In pixels, held upright. */
+  readonly size: readonly [width: number, height: number];
+  /** Draws it upright in a box. Maps a square of side 1. */
+  readonly matrixFor: (
+    box: readonly [x: number, y: number, width: number, height: number],
+  ) => readonly number[];
+}
+
+/** A picture ready to go into a document. Destroy its image after use. */
+export function loadPicture(picture: ByteSource | PicturePixels): LoadedPicture {
+  const { image, orientation } =
+    'pixels' in picture
+      ? { image: fromPixels(picture), orientation: 1 as const }
+      : fromFile(picture);
+  const [width, height] = [image.getWidth(), image.getHeight()];
+  return {
+    image,
+    size: orientation > 4 ? [height, width] : [width, height],
+    matrixFor: (box) => placed(orientation, box),
+  };
 }
 
 function fromFile(source: ByteSource): { image: mupdf.Image; orientation: Orientation } {

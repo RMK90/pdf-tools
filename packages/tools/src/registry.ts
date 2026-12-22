@@ -4,6 +4,7 @@ import { imagesToPdf, pdfToImages, resizeImage } from './images.ts';
 import { merge } from './merge.ts';
 import { deletePages, extractPages, reorder, rotate, split } from './page-tools.ts';
 import { protect, unlock } from './protection.ts';
+import { fillForm, flatten, sign } from './signing.ts';
 import type { ToolDefinition } from './types.ts';
 import { findRegistryProblems } from './validate.ts';
 
@@ -22,6 +23,9 @@ export const tools: readonly ToolDefinition[] = [
   resizeImage,
   protect,
   unlock,
+  sign,
+  fillForm,
+  flatten,
 ];
 
 const problems = findRegistryProblems(tools, toolContent);

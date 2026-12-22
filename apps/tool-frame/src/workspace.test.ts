@@ -48,6 +48,12 @@ function fakeEngine() {
         [100, 200],
       ]),
     outlinePages: () => Promise.resolve([0, 2]),
+    useFonts: () => {
+      log.push('fonts');
+      return Promise.resolve();
+    },
+    formFields: () => Promise.resolve({ kind: 'fields', fields: [] }),
+    drawStamp: () => Promise.reject(new EngineError('unsupported-text')),
     renderPage: (_id: number, page: number, size: number | { fit: number }) => {
       if (typeof size === 'object') renders.push(`${String(page)} at ${String(size.fit)}`);
       return Promise.resolve({ width: 1, height: 1, pixels: new Uint8ClampedArray(4) });
@@ -96,7 +102,7 @@ const output = (): Output => ({ name: 'merged.pdf', blob: new Blob(['result']) }
 const setup = (change: Partial<WorkspaceSetup> = {}): WorkspaceSetup => ({
   accepts: ['application/pdf'],
   multiFile: true,
-  showsPages: false,
+  showsPages: 'none',
   maxBytes: 100,
   startEngine: fake.start,
   operate,
@@ -336,7 +342,7 @@ describe('the job', () => {
 
 describe('the pages of a file', () => {
   beforeEach(() => {
-    workspace = new Workspace(setup({ multiFile: false, showsPages: true }));
+    workspace = new Workspace(setup({ multiFile: false, showsPages: 'grid' }));
   });
   const ready = async () => {
     workspace.add([file('a.pdf')]);
@@ -489,5 +495,64 @@ describe('tools for pictures', () => {
     await workspace.start({});
     expect(workspace.state.job.type).toBe('done');
     expect(fake.sessions()).toBe(0);
+  });
+});
+
+describe('tools that write on pages', () => {
+  const fonts = { arabic: new Blob(['a']), latin: new Blob(['l']) };
+  const ready = async () => {
+    workspace.add([file('a.pdf')]);
+    await settle();
+  };
+
+  test('have the fonts before a file is ready, so that nothing is fetched later', async () => {
+    let arrive: (files: typeof fonts) => void = () => undefined;
+    const textFonts = () =>
+      new Promise<typeof fonts>((resolve) => {
+        arrive = resolve;
+      });
+    workspace = new Workspace(setup({ multiFile: false, showsPages: 'stage', textFonts }));
+    workspace.add([file('a.pdf')]);
+    await vi.waitFor(() => {
+      expect(fake.log).toContain('open a.pdf');
+    });
+    expect(states()).toEqual([['a.pdf', 'opening']]);
+    arrive(fonts);
+    await settle();
+    expect(fake.log).toContain('fonts');
+    expect(states()).toEqual([['a.pdf', 'ready']]);
+  });
+
+  test('say so when the fonts cannot be loaded', async () => {
+    const textFonts = () => Promise.reject(new Error('offline'));
+    workspace = new Workspace(setup({ textFonts }));
+    await ready();
+    expect(workspace.state.files[0]?.state).toEqual({ type: 'failed', code: 'engine-failure' });
+  });
+
+  test('know the fields of a form, and forget them with the file', async () => {
+    workspace = new Workspace(setup({ multiFile: false, showsPages: 'stage', readsForm: true }));
+    await ready();
+    expect(workspace.state.form).toEqual({ kind: 'fields', fields: [] });
+    workspace.remove(keyOf('a.pdf'));
+    expect(workspace.state.form).toBeUndefined();
+    expect(workspace.state.pages).toBeUndefined();
+  });
+
+  test('hand on what was entered, and keep none of it', async () => {
+    await ready();
+    const input = { newPassword: 'geheim', formValues: { 1: 'privat' } };
+    await workspace.start({}, input);
+    expect(operate.mock.calls[0]?.[1].input).toEqual(input);
+    expect(JSON.stringify(workspace.state)).not.toMatch(/geheim|privat/);
+  });
+
+  test('tell the interface when text cannot be written, and go on', async () => {
+    await ready();
+    const bad = { type: 'text', text: '漢' } as never;
+    expect(await workspace.drawStamp(bad, 100)).toBeUndefined();
+    operate.mockRejectedValueOnce(new EngineError('unsupported-text'));
+    await workspace.start({});
+    expect(workspace.state.job).toEqual({ type: 'failed', code: 'unsupported-text' });
   });
 });

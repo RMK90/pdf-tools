@@ -356,6 +356,12 @@ importers:
 
   packages/pdf-core:
     dependencies:
+      '@expo-google-fonts/noto-sans':
+        specifier: 0.4.2
+        version: 0.4.2
+      '@expo-google-fonts/vazirmatn':
+        specifier: 0.4.1
+        version: 0.4.1
       '@pdf-tools/frame-protocol':
         specifier: workspace:*
         version: link:../frame-protocol
@@ -386,6 +392,9 @@ importers:
       '@pdf-tools/i18n':
         specifier: workspace:*
         version: link:../i18n
+      '@pdf-tools/pdf-core':
+        specifier: workspace:*
+        version: link:../pdf-core
       '@pdf-tools/tools':
         specifier: workspace:*
         version: link:../tools
@@ -988,6 +997,12 @@ packages:
   '@eslint/plugin-kit@0.7.3':
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
+
+  '@expo-google-fonts/noto-sans@0.4.2':
+    resolution: {integrity: sha512-zYD8G2ijWLxqmquoQgghNh/x9p0yxWwArD0oxO1oXY1qx5vOd4t0Kbhnu/Cx8RTy08OgA8RtxuULZFaXwVPnPw==}
+
+  '@expo-google-fonts/vazirmatn@0.4.1':
+    resolution: {integrity: sha512-sznMvxt99C4bsEcWCebs3XWb/av8z9a/Y4OQo8F7VPFT0xzzn7Whkkw6dqxcAyLYEiNNpTpa3/vp8t1/koK6Jw==}
 
   '@fontsource-variable/noto-sans-arabic@5.3.1':
     resolution: {integrity: sha512-fNsU9VEq01HZzVZnRr0KBE2RGEFDgTKorjHloJnssqFPxon1edQ5K0IcRyijbe+eFJ351BnzraW4k/VdQmf8fg==}
@@ -4161,6 +4176,10 @@ snapshots:
     dependencies:
       '@eslint/core': 1.2.1
       levn: 0.4.1
+
+  '@expo-google-fonts/noto-sans@0.4.2': {}
+
+  '@expo-google-fonts/vazirmatn@0.4.1': {}
 
   '@fontsource-variable/noto-sans-arabic@5.3.1': {}
 

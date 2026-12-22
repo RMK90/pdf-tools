@@ -1,9 +1,15 @@
 import type { ErrorCode } from '@pdf-tools/frame-protocol';
 import type { Forbidden } from './protection.ts';
 import type { PictureLayout, PicturePixels } from './pictures/index.ts';
+import type { FlattenSettings, FormInfo, FormValues } from './forms/index.ts';
+import type { StampContent, StampPlace } from './stamp/index.ts';
+import type { TextStyle } from './text/shape.ts';
 import type { CompressSettings, SizeSettings } from './compress/presets.ts';
 
 export type { Forbidden } from './protection.ts';
+export type { FlattenSettings, FormField, FormInfo, FormValues } from './forms/index.ts';
+export type { Stroke, StampContent, StampPlace } from './stamp/index.ts';
+export type { TextStyle } from './text/shape.ts';
 export type { PictureLayout, PicturePixels } from './pictures/index.ts';
 export type { CompressPreset, CompressSettings, SizeSettings } from './compress/presets.ts';
 
@@ -42,6 +48,12 @@ export interface RenderedPage {
   readonly height: number;
   /** Opaque RGBA, ready for ImageData. */
   readonly pixels: Uint8ClampedArray<ArrayBuffer>;
+}
+
+/** RGBA with see-through parts. */
+export interface DrawnStamp extends RenderedPage {
+  /** Its own size, in points. */
+  readonly size: PageSize;
 }
 
 /** What becomes of the bookmarks of merged files. */
@@ -150,6 +162,32 @@ export interface Engine {
   ) => Blob;
   /** A copy of an opened file without password and limits. Without any, the file as it was. */
   readonly unlock: (id: DocumentId) => UnlockedFile;
+  /** The two fonts that "stamp" writes text with, as TrueType files. Needed once, before text. */
+  readonly useFonts: (files: Readonly<Record<'arabic' | 'latin', ByteSource>>) => void;
+  /** How much room text takes, in points. Fails as "unsupported-text" without letters for it. */
+  readonly measureText: (text: string, style: TextStyle) => PageSize;
+  /** Content of a stamp by itself, see-through around it. "fit" is the longest side in pixels. */
+  readonly drawStamp: (content: StampContent, fit: number) => DrawnStamp;
+  /**
+   * Makes a copy of an opened file with text, pictures or strokes on its pages, as part of what
+   * the pages show (docs/tools/stamps.md). Save it with "protectLike".
+   */
+  readonly stamp: (
+    id: DocumentId,
+    contents: readonly StampContent[],
+    places: readonly StampPlace[],
+    onProgress?: OnProgress,
+  ) => DocumentId;
+  /** The fields of a form, page by page in the order of the file (docs/tools/forms.md). */
+  readonly formFields: (id: DocumentId) => FormInfo;
+  /** A copy with values in its form, which stay fields or become part of the pages. */
+  readonly fillForm: (
+    id: DocumentId,
+    values: FormValues,
+    options: { readonly flatten: boolean },
+  ) => DocumentId;
+  /** A copy whose form or comments are part of the pages. */
+  readonly flatten: (id: DocumentId, settings: FlattenSettings) => DocumentId;
   /** A ZIP of the files, each under the name given, in order. */
   readonly archive: (files: readonly { name: string; source: ByteSource }[]) => Blob;
   readonly close: (id: DocumentId) => void;
@@ -158,8 +196,23 @@ export interface Engine {
   readonly memoryBytes: () => number;
 }
 
+export type RemoteContent =
+  | Exclude<StampContent, { type: 'picture' }>
+  | { readonly type: 'picture'; readonly picture: Blob | PicturePixels };
+
 /** The engine as a worker offers it: files arrive as blobs. */
-export type EngineCalls = Omit<Engine, 'open' | 'archive' | 'addPicture'> & {
+export type EngineCalls = Omit<
+  Engine,
+  'open' | 'archive' | 'addPicture' | 'useFonts' | 'stamp' | 'drawStamp'
+> & {
+  readonly useFonts: (files: Readonly<Record<'arabic' | 'latin', Blob>>) => void;
+  readonly drawStamp: (content: RemoteContent, fit: number) => DrawnStamp;
+  readonly stamp: (
+    id: DocumentId,
+    contents: readonly RemoteContent[],
+    places: readonly StampPlace[],
+    onProgress?: OnProgress,
+  ) => DocumentId;
   readonly addPicture: (
     id: DocumentId,
     picture: Blob | PicturePixels,
@@ -169,11 +222,16 @@ export type EngineCalls = Omit<Engine, 'open' | 'archive' | 'addPicture'> & {
   readonly archive: (files: readonly { name: string; file: Blob }[]) => Blob;
 };
 
+/**
+ * The last ones say something about what a person typed or chose, so they never leave the frame.
+ */
+export type EngineErrorCode = ErrorCode | 'unsupported-text';
+
 /** Carries only a code. Engine messages can quote the document, so they stop here. */
 export class EngineError extends Error {
-  readonly code: ErrorCode;
+  readonly code: EngineErrorCode;
 
-  constructor(code: ErrorCode) {
+  constructor(code: EngineErrorCode) {
     super(code);
     this.name = 'EngineError';
     this.code = code;

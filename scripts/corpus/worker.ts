@@ -48,7 +48,7 @@ const post = (message: Message) => parentPort?.postMessage(message);
 
 limitMemory(memoryLimit);
 // Loaded after the limit is in place, because the engine reserves memory while it starts.
-const { bytesSource, createMupdfEngine, EngineError, openFile } =
+const { bytesSource, createMupdfEngine, EngineError, fontFiles, openFile } =
   await import('@pdf-tools/pdf-core/node');
 
 if (work.type === 'inspect') inspect(createMupdfEngine());
@@ -84,9 +84,22 @@ function hasUsableText(text: string): boolean {
 
 async function run(engine: Engine, { operations, pages, truthFile }: RunWork): Promise<void> {
   let id = 0;
+  engine.useFonts({
+    arabic: bytesSource(readFileSync(fontFiles.arabic)),
+    latin: bytesSource(readFileSync(fontFiles.latin)),
+  });
   let measured: Pick<FileResult, 'accuracy' | 'notScored'> = {};
   const expectPages = (document: number, expected: number) => {
     if (engine.pageCount(document) !== expected) throw new WrongResult('wrong-page-count');
+  };
+
+  /** Saved as the tools do it, it opens with the password of the file and has as many pages. */
+  const expectSaved = async (changed: number) => {
+    const saved = await engine.save(changed, { protectLike: id }).arrayBuffer();
+    engine.close(changed);
+    const reopened = engine.open(bytesSource(new Uint8Array(saved)), password || undefined);
+    expectPages(reopened, engine.pageCount(id));
+    engine.close(reopened);
   };
 
   const actions: Record<OperationName, () => void | Promise<void>> = {
@@ -149,6 +162,27 @@ async function run(engine: Engine, { operations, pages, truthFile }: RunWork): P
       const unlocked = engine.open(bytesSource(bytes));
       expectPages(unlocked, engine.pageCount(id));
       engine.close(unlocked);
+    },
+    async stamp() {
+      const last = engine.pageCount(id) - 1;
+      const text = { type: 'text', text: 'صفحة 1', size: 12, color: [0, 0, 0] } as const;
+      const stamped = engine.stamp(
+        id,
+        [{ ...text, direction: 'rtl', align: 'start' }],
+        [0, last].map((page) => ({ content: 0, page, at: [20, 20] as const, opacity: 0.5 })),
+      );
+      await expectSaved(stamped);
+    },
+    /** Every text field that may be changed gets a value, and is then made part of the page. */
+    async fillForm() {
+      const { fields } = engine.formFields(id);
+      const texts = fields.filter(({ type }) => type === 'text');
+      const values: Record<string, string> = {};
+      for (const { key } of texts) values[key] = 'أ1';
+      await expectSaved(engine.fillForm(id, values, { flatten: true }));
+    },
+    async flatten() {
+      await expectSaved(engine.flatten(id, { forms: true, annotations: true }));
     },
     /** The rules of docs/tools/compress.md: never larger, the same pages, the same text. */
     async compress() {

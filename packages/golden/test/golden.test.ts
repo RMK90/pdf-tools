@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from 'vitest';
 import { fixtures } from '../../../fixtures/index.ts';
 import { goldenCases } from '../src/cases.ts';
-import { nodeEngine } from '../src/node.ts';
+import { nodeEngine, nodeFonts } from '../src/node.ts';
 import { differingShare, renderPdf } from '../src/raster.ts';
 import { goldenText, runOperation, snapshotPdf } from '../src/index.ts';
 
@@ -16,7 +16,7 @@ vi.setConfig({ testTimeout: 30_000 });
  */
 describe('golden files', () => {
   test.each(goldenCases.map((item) => [item.name, item] as const))('%s', async (name, item) => {
-    const { snapshot } = await runOperation(nodeEngine(), item.operation, item.inputs());
+    const { snapshot } = await runOperation(nodeEngine(), item.operation, item.inputs(), nodeFonts);
     await expect(goldenText(snapshot)).toMatchFileSnapshot(`../golden/${name}.json`);
   });
 });

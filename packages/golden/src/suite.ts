@@ -10,6 +10,11 @@ import type {
   RenderedPage,
   SaveOptions,
   SizeSettings,
+  FlattenSettings,
+  FormInfo,
+  FormValues,
+  RemoteContent,
+  StampPlace,
 } from '@pdf-tools/pdf-core';
 import { snapshotPdf, type PdfSnapshot } from './snapshot.ts';
 
@@ -54,6 +59,19 @@ export interface SuiteEngine {
     index: number,
     format: PictureFormat,
   ) => Blob | Promise<Blob>;
+  readonly useFonts: (files: Readonly<Record<'arabic' | 'latin', Blob>>) => unknown;
+  readonly stamp: (
+    id: DocumentId,
+    contents: readonly RemoteContent[],
+    places: readonly StampPlace[],
+  ) => DocumentId | Promise<DocumentId>;
+  readonly formFields: (id: DocumentId) => FormInfo | Promise<FormInfo>;
+  readonly fillForm: (
+    id: DocumentId,
+    values: FormValues,
+    options: { readonly flatten: boolean },
+  ) => DocumentId | Promise<DocumentId>;
+  readonly flatten: (id: DocumentId, settings: FlattenSettings) => DocumentId | Promise<DocumentId>;
   readonly closeAll: () => unknown;
 }
 
@@ -77,6 +95,14 @@ export type Operation =
   | { readonly type: 'compress-to-size'; readonly settings: SizeSettings }
   | { readonly type: 'protect'; readonly password: string; readonly forbid: Forbidden }
   | { readonly type: 'unlock' }
+  | {
+      readonly type: 'stamp';
+      readonly contents: readonly Exclude<RemoteContent, { type: 'picture' }>[];
+      readonly places: readonly StampPlace[];
+    }
+  /** Values by the name of the field. */
+  | { readonly type: 'fill-form'; readonly values: FormValues; readonly flatten: boolean }
+  | { readonly type: 'flatten'; readonly settings: FlattenSettings }
   /** The inputs are pictures. */
   | { readonly type: 'pictures'; readonly layout: PictureLayout }
   /** The first page as a picture, on a page of its own so that it can be looked at. */
@@ -93,7 +119,11 @@ export async function runOperation(
   engine: SuiteEngine,
   operation: Operation,
   inputs: readonly SuiteInput[],
+  fonts: () => Promise<Readonly<Record<'arabic' | 'latin', Blob>>>,
 ): Promise<CaseResult> {
+  if (['stamp', 'fill-form', 'flatten'].includes(operation.type)) {
+    await engine.useFonts(await fonts());
+  }
   if (operation.type === 'pictures')
     return finish(engine, await fromPictures(engine, operation.layout, inputs));
   const ids: DocumentId[] = [];
@@ -109,7 +139,9 @@ export async function runOperation(
 
   const result = await resultOf(engine, operation, ids, first, inputs[0]?.password);
   // As the tools save: the pages of one file follow the password rule (D-043); merge does not.
-  const isOneFile = operation.type === 'assemble' && inputs.length === 1;
+  const isOneFile =
+    ['stamp', 'fill-form', 'flatten'].includes(operation.type) ||
+    (operation.type === 'assemble' && inputs.length === 1);
   const saved = await engine.save(result, isOneFile ? { protectLike: first } : undefined);
   const reopened = await engine.open(saved, inputs[0]?.password);
   const picture = await engine.renderPage(reopened, 0, 1);
@@ -159,6 +191,18 @@ async function resultOf(
           ...(rotation === undefined ? {} : { rotation }),
         })),
       );
+    case 'stamp':
+      return engine.stamp(first, operation.contents, operation.places);
+    case 'fill-form': {
+      const { fields } = await engine.formFields(first);
+      const byKey = fields.flatMap(({ key, name }) => {
+        const value = operation.values[name];
+        return value === undefined ? [] : [[key, value] as const];
+      });
+      return engine.fillForm(first, Object.fromEntries(byKey), operation);
+    }
+    case 'flatten':
+      return engine.flatten(first, operation.settings);
     case 'page-picture': {
       const picture = await engine.renderPicture(first, 0, operation.format);
       const layout = { page: 'image', orientation: 'auto', margin: 'none' } as const;

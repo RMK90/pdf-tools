@@ -10,6 +10,8 @@ const paths = {
   later: 'M9 6l6 6-6 6',
   undo: 'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',
   redo: 'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',
+  plus: 'M12 5v14M5 12h14',
+  minus: 'M5 12h14',
 } as const;
 
 /** Icons that point along the line of text, and turn round in right-to-left text. */
