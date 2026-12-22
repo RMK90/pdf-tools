@@ -9,7 +9,7 @@ Read this first after a restart. One branch and one PR per batch, merged when CI
 | B images | `s10b-images` | built, in review (#14) |
 | C protection | `s10c-protection` | built, in review (#15) |
 | D signing and forms | `s10d-sign-forms` | built, in review |
-| E text stamps | `s10e-stamps` | |
+| E text stamps | `s10e-stamps` | built, in review |
 | F crop and properties | `s10f-crop-metadata` | |
 | G links and leftovers | `s10g-links-perf` | |
 
@@ -25,6 +25,9 @@ Read this first after a restart. One branch and one PR per batch, merged when CI
 | `sign` | itself |
 | `fill-form` | itself |
 | `flatten` | itself |
+| `watermark` | itself |
+| `page-numbers` | itself |
+| `header-footer` | itself |
 
 ## Tools dropped
 
@@ -48,6 +51,9 @@ None.
 - D: a character no font has is refused inside the frame. The page around the tool is not told.
 - D: signatures stay in memory for the next file, and are gone when the page closes.
 - D: filling in a form of both kinds takes the XFA part out, since it would show the old values.
+- E: the preview and the saved file come from one plan.
+- E: the total in "1 / N" is the last number used, so a cover that is left out is not counted.
+- E: the date of headers follows the direction of the document: Arabic for right to left, English otherwise.
 
 ## Arabic texts to review
 
@@ -58,6 +64,8 @@ None.
 - `packages/i18n/src/messages/ar.ts`: `newPassword.*` (7 keys), `unlock.*` (3 keys) (new)
 - `packages/i18n/src/content/sign.ts`, `fill-form.ts`, `flatten.ts`: all (new)
 - `packages/i18n/src/messages/ar.ts`: `stage.*` (7 keys), `sign.*` (29 keys), `colour.*` (3 keys), `form.*` (4 keys), `error.unsupported-text` (new)
+- `packages/i18n/src/content/watermark.ts`, `page-numbers.ts`, `header-footer.ts`: all (new)
+- `packages/i18n/src/messages/ar.ts`: `stamp.*` (5 keys) (new)
 
 ## Next step
 

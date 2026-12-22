@@ -23,6 +23,8 @@ export interface WorkInput {
   readonly newPassword?: string;
   readonly stamps?: StampInput;
   readonly formValues?: FormValues;
+  /** For stamps made of a picture. */
+  readonly picture?: PicturePixels;
 }
 
 /** Everything the interface shows. It never holds a password. */
@@ -153,6 +155,8 @@ export interface ToolModel {
   move(from: number, to: number): void;
   unlock(key: string, password: string): Promise<void>;
   start(options: OptionValues, input?: WorkInput): Promise<void>;
+  /** What the options put where. Undefined if text has letters that no font has. */
+  planStamps(options: OptionValues, input: WorkInput): Promise<StampInput | undefined>;
   /** Content of a stamp as it will be in the document. Undefined if it cannot be made. */
   drawStamp(content: RemoteContent, fit: number): Promise<DrawnStamp | undefined>;
   /** A picture for a stamp, without its paper if asked. Undefined if it cannot be read. */

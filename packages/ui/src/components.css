@@ -967,3 +967,49 @@
 .form-control[type='radio'] {
   accent-color: #1d4ed8;
 }
+
+/* What the options put on a page, over its picture. */
+.stamp-shown {
+  position: absolute;
+  pointer-events: none;
+}
+.stamp-shown[data-stamp='below'] {
+  mix-blend-mode: multiply;
+}
+.stamp-shown canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.colour-input {
+  inline-size: 5rem;
+  block-size: var(--size-control);
+  padding: var(--space-1);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
+}
+
+/* Places on a page, where the page has them. Left is left in every language. */
+.options fieldset[data-places] {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  direction: ltr;
+  max-inline-size: 30rem;
+}
+.options fieldset[data-places] legend {
+  text-align: start;
+}
+.options fieldset[data-places] .choice-item {
+  unicode-bidi: isolate;
+}
+.options fieldset[data-places] .choice-item:has(input[value='diagonal']) {
+  grid-column: 1 / -1;
+}
+[dir='rtl'] .options fieldset[data-places] legend {
+  inline-size: 100%;
+  direction: rtl;
+}
+[dir='rtl'] .options fieldset[data-places] .choice-item {
+  direction: rtl;
+}

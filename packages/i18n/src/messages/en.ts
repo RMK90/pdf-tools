@@ -265,6 +265,11 @@ export const en = {
     'This form is in the XFA format, which cannot be filled in here. Ask the sender for an ordinary PDF form.',
   'form.noneHere': 'There are no fields on this page.',
   'form.next': 'More fields on page {page}',
+  'stamp.preview': 'Preview',
+  'stamp.picture': 'Picture to put on the pages',
+  'stamp.needsText': 'Write some text first.',
+  'stamp.needsPicture': 'Choose a picture first.',
+  'stamp.pastEnd': 'The file has fewer pages than the first page to number.',
   'error.unsupported-text':
     'Some text has characters that cannot be written. Use Arabic, Latin, Greek or Cyrillic letters.',
   'footer.source': 'Source code (version {revision})',

@@ -54,7 +54,7 @@ function Field({ field, labels, value, onChange }: FieldProps) {
   const id = useId();
   if (field.type === 'choice') {
     return (
-      <fieldset>
+      <fieldset data-places={isPlace(field.choices) ? true : undefined}>
         <legend>{labels?.label}</legend>
         {field.choices.map((choice) => {
           const hint = labels?.hints?.[choice];
@@ -65,6 +65,7 @@ function Field({ field, labels, value, onChange }: FieldProps) {
                 <input
                   type="radio"
                   name={id}
+                  value={choice}
                   checked={choice === value}
                   aria-describedby={hint === undefined ? undefined : hintId}
                   onChange={() => {
@@ -98,6 +99,32 @@ function Field({ field, labels, value, onChange }: FieldProps) {
       </label>
     );
   }
+  if (field.type === 'text' || field.type === 'colour') {
+    const common = {
+      id,
+      value: String(value),
+      onInput: ({ currentTarget }: { readonly currentTarget: { readonly value: string } }) => {
+        onChange(currentTarget.value);
+      },
+    };
+    return (
+      <div class="number">
+        <label for={id}>{labels?.label}</label>
+        {field.type === 'colour' ? (
+          <input {...common} class="colour-input" type="color" />
+        ) : (
+          <input
+            {...common}
+            class="text-input"
+            type="text"
+            dir="auto"
+            autocomplete="off"
+            maxLength={field.maxLength}
+          />
+        )}
+      </div>
+    );
+  }
   const { min, max, isInteger } = field;
   return (
     <NumberInput
@@ -111,3 +138,6 @@ function Field({ field, labels, value, onChange }: FieldProps) {
     />
   );
 }
+
+/** Choices of a place on a page are laid out like one. */
+const isPlace = (choices: readonly string[]) => choices.includes('top-left');

@@ -43,6 +43,7 @@ export function controls(frame: Frame, locale: Locale, id: string) {
     focused: frame.locator('[role=gridcell][tabindex="0"]'),
     ranges: frame.getByRole('textbox', { name: t('pages.ranges'), exact: true }),
     button,
+    option: (name: string) => frame.getByLabel(labels.options[name]?.label ?? '', { exact: true }),
     start: button(labels.start),
     change: button(t('result.change')),
     status: frame.getByRole('status'),

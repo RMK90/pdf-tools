@@ -1,5 +1,5 @@
 import { isolate, type Locale } from '@pdf-tools/i18n';
-import type { FormValues } from '@pdf-tools/pdf-core';
+import type { FormValues, PicturePixels } from '@pdf-tools/pdf-core';
 import type { FrameTool, ToolRunner } from '@pdf-tools/tools';
 import { render } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
@@ -14,6 +14,7 @@ import { defaultsOf, OptionsPanel } from './options-panel.tsx';
 import { PageGrid } from './page-grid.tsx';
 import type { PageChoice, PageNotice, PagesState } from './pages.ts';
 import { emptySigning, signingInput, SignTool } from './sign-tool.tsx';
+import { StampPicture, StampPreview, stampProblem, type StampProblem } from './stamp-preview.tsx';
 import { outputParts } from './split-parts.ts';
 import { LanguageProvider, Parts, useLanguage } from './text.tsx';
 
@@ -57,6 +58,11 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
     setSigning(({ made }) => ({ ...emptySigning, made }));
     setFormValues({});
   }, [fileKey]);
+  const [picture, setPicture] = useState<PicturePixels>();
+  const { asksPicture } = tool.run;
+  const needsPicture =
+    asksPicture !== undefined &&
+    [asksPicture.is].flat().includes(String(options[asksPicture.option]));
   const start = () => {
     const input = inputOf();
     if (input !== undefined) void model.start(options, input);
@@ -65,9 +71,24 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
   const inputOf = (): WorkInput | undefined => {
     if (tool.run.stage === 'sign') return { stamps: signingInput(signing) };
     if (tool.run.stage === 'form') return { formValues };
+    if (tool.run.stage === 'preview') return picture === undefined ? {} : { picture };
     if (tool.run.asksNewPassword !== true) return {};
     const password = newPassword.current?.take();
     return password === undefined ? undefined : { newPassword: password };
+  };
+  const problem = (): PageProblem | undefined => {
+    switch (tool.run.stage) {
+      case 'sign':
+        return signing.placed.length === 0 ? 'sign.needsOne' : undefined;
+      case 'preview': {
+        const texts = tool.fields.filter(({ type }) => type === 'text').map(({ name }) => name);
+        const count = state.pages?.items.length ?? 1;
+        return stampProblem(options, texts, needsPicture, picture, count);
+      }
+      case 'form':
+      case undefined:
+        return pageProblem(tool.run, state.pages);
+    }
   };
   const root = useRef<HTMLDivElement>(null);
   useFocusAfterJob(root, state);
@@ -159,14 +180,20 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
               setOptions((current) => ({ ...current, [name]: value }));
             }}
           />
+          {needsPicture && <StampPicture model={model} onPicture={setPicture} />}
+          {tool.run.stage === 'preview' && pages !== undefined && (
+            <StampPreview
+              key={fileKey}
+              model={model}
+              pages={pages}
+              options={options}
+              picture={needsPicture ? picture : undefined}
+            />
+          )}
           <Start
             state={state}
             minFiles={tool.run.minFiles}
-            pageProblem={
-              tool.run.stage === 'sign' && signing.placed.length === 0
-                ? 'sign.needsOne'
-                : pageProblem(tool.run, pages)
-            }
+            pageProblem={problem()}
             // The tool says why itself, in a place that is there anyway.
             isBlocked={tool.run.stage === 'form' && state.form?.kind !== 'fields'}
             comfortable={comfortable}
@@ -394,7 +421,12 @@ function PageNoticeText({ change, isRemoval }: { change: PageNotice; isRemoval: 
 }
 
 type PageProblem =
-  'parts.needsOne' | 'pages.chooseSome' | 'pages.markSome' | 'pages.keepOne' | 'sign.needsOne';
+  | 'parts.needsOne'
+  | 'pages.chooseSome'
+  | 'pages.markSome'
+  | 'pages.keepOne'
+  | StampProblem
+  | 'sign.needsOne';
 
 function pageProblem(run: ToolRunner, pages: PagesState | undefined): PageProblem | undefined {
   if (run.pages === undefined || pages === undefined) return undefined;

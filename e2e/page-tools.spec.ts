@@ -90,6 +90,18 @@ const byPointer: Record<string, (page: Page, frame: Frame, ui: Ui) => Promise<vo
     const names = Object.keys(unzipSync(new Uint8Array(all.bytes)));
     expect(names).toEqual(['report-page-2.jpg', 'report-page-5.jpg']);
   },
+  watermark: async (page, frame, ui) => {
+    await press(ui.cell(2));
+    await frame.getByLabel(ui.labels.options.text?.label ?? '', { exact: true }).fill('Secret');
+    await press(ui.start);
+    const result = await download(page, resultLink(frame));
+    expect(result.name).toBe('report-watermarked.pdf');
+    const pdf = openPdf(result.bytes);
+    const has = [0, 1, 2].map((at) =>
+      pdf.loadPage(at).toStructuredText('').asText().includes('Secret'),
+    );
+    expect(has).toEqual([false, true, false]);
+  },
 };
 
 /** What each tool does by keyboard alone, from the first page of the grid. */
@@ -130,6 +142,13 @@ const byKeyboard: Record<string, (page: Page, ui: Ui, forward: string) => Promis
     await page.keyboard.press('Space');
     await expect(ui.status).toContainText(ui.t('pages.chosenCount', { count: 1 }));
   },
+  watermark: async (page, ui, forward) => {
+    await page.keyboard.press(forward);
+    await page.keyboard.press('Space');
+    await expect(ui.status).toContainText(ui.t('pages.chosenCount', { count: 1 }));
+    await ui.option('text').focus();
+    await page.keyboard.type('Secret');
+  },
 };
 
 /** A tool without its steps here fails, so that a new one cannot pass unseen. */
@@ -146,6 +165,7 @@ const keyboardResult: Record<string, readonly number[]> = {
   'delete-pages': [3, 4, 5, 6, 7, 8],
   reorder: [2, 1, 3, 4, 5, 6, 7, 8],
   rotate: [1, 2, 3, 4, 5, 6, 7, 8],
+  watermark: [1, 2, 3, 4, 5, 6, 7, 8],
 };
 
 for (const { path, locale, id } of pageTools) {
