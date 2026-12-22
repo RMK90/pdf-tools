@@ -162,6 +162,7 @@ describe('with files', () => {
       'saveReopen',
       'extractText',
       'compress',
+      'renderPicture',
     ];
     for (const [file] of library.filter(([, name]) => name !== 'damaged-truncated-in-dictionary')) {
       const { operations } = resultOf(file) ?? {};

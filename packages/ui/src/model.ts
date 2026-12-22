@@ -19,7 +19,13 @@ export interface FileEntry {
 
 export type FileState =
   | { readonly type: 'opening' }
-  | { readonly type: 'ready'; readonly pages: number; readonly thumbnail: Thumbnail | undefined }
+  | {
+      readonly type: 'ready';
+      readonly pages: number;
+      readonly thumbnail: Thumbnail | undefined;
+      /** Of a picture, in pixels. */
+      readonly pixels?: PixelSize;
+    }
   | {
       /** Needs a password to open. A file that opens freely is used whatever limits it has. */
       readonly type: 'locked';
@@ -27,6 +33,11 @@ export type FileState =
       readonly isChecking: boolean;
     }
   | { readonly type: 'failed'; readonly code: ErrorCode };
+
+export interface PixelSize {
+  readonly width: number;
+  readonly height: number;
+}
 
 export interface Thumbnail {
   readonly width: number;
@@ -42,8 +53,8 @@ export type JobState =
       readonly type: 'done';
       /** When the work made several files: each of them. The fields above are then their ZIP. */
       readonly parts?: readonly ResultFile[];
-      /** When the work made the file smaller: by how much, and how it looks. */
-      readonly report?: SizeReport;
+      /** What the work did to the size of the file, and how it looks. */
+      readonly report?: SizeReport | PictureReport;
     })
   | { readonly type: 'failed'; readonly code: ErrorCode };
 
@@ -61,6 +72,22 @@ export interface SizeReport {
   /** The first page before and after. */
   readonly original?: Thumbnail | undefined;
   readonly result?: Thumbnail | undefined;
+}
+
+/** What became of a picture. */
+export interface PictureReport {
+  readonly type: 'picture';
+  readonly before: PictureFacts & { readonly bytes: number };
+  readonly after: PictureFacts;
+  /** The largest size asked for, in bytes, and whether the result is at or below it. */
+  readonly target?: number;
+  readonly reached?: boolean;
+  /** Lower quality was not enough, so it has fewer pixels than asked for. */
+  readonly scaled: boolean;
+}
+
+export interface PictureFacts extends PixelSize {
+  readonly picture: Thumbnail | undefined;
 }
 
 export interface ResultFile {

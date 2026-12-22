@@ -1,4 +1,5 @@
 import type { CompressSettings, MergeOptions, SizeSettings } from '@pdf-tools/pdf-core';
+import { fieldsPng, photoJpeg } from '../../../fixtures/pictures.ts';
 import { fixture, fixtures } from '../../../fixtures/index.ts';
 import type { Operation, PlannedPage, SuiteInput } from './suite.ts';
 
@@ -87,6 +88,23 @@ export const goldenCases: readonly GoldenCase[] = [
   compress('encrypted-aes-256', { preset: 'balanced' }),
   toSize('photos', { target: 400_000 }),
   toSize('scan-colour', { target: 12_000, rasterise: true }, 'as-pictures'),
+  // Pictures to pages and back (docs/tools/images.md).
+  ...(
+    [
+      { page: 'image', orientation: 'auto', margin: 'none' },
+      { page: 'a4', orientation: 'auto', margin: 'small' },
+      { page: 'letter', orientation: 'portrait', margin: 'large' },
+    ] as const
+  ).map((layout): GoldenCase => ({
+    name: `pictures-${layout.page}-${layout.orientation}-${layout.margin}`,
+    operation: { type: 'pictures', layout },
+    inputs: () => [photoJpeg({ orientation: 6 }), fieldsPng(true)].map((bytes) => ({ bytes })),
+  })),
+  ...(['png', 'jpg'] as const).map((format): GoldenCase => ({
+    name: `page-picture-${format}`,
+    operation: { type: 'page-picture', format: { format, dpi: 150 } },
+    inputs: inputs(['structure']),
+  })),
 ];
 
 function compress(name: string, settings: CompressSettings, label?: string): GoldenCase {

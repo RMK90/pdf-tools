@@ -1,6 +1,6 @@
 import { isolate } from '@pdf-tools/i18n';
 import { useLayoutEffect, useRef } from 'preact/hooks';
-import { formatBytes } from './format.ts';
+import { formatBytes, formatPixels } from './format.ts';
 import { Icon } from './icon.tsx';
 import type { FileEntry, Thumbnail } from './model.ts';
 import { PasswordPrompt } from './password-prompt.tsx';
@@ -121,7 +121,13 @@ function Details({ entry: { file, state } }: { entry: FileEntry }) {
       {state.type === 'opening' && <span>{t('files.opening')}</span>}
       {state.type === 'ready' && (
         <span>
-          <Parts of={parts('files.pages', { count: state.pages })} />
+          <Parts
+            of={
+              state.pixels === undefined
+                ? parts('files.pages', { count: state.pages })
+                : parts('picture.pixels', { size: formatPixels(state.pixels) })
+            }
+          />
         </span>
       )}
     </p>

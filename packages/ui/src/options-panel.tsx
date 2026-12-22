@@ -24,7 +24,9 @@ export function OptionsPanel({ fields, labels, values, onChange }: Props) {
     <section class="options" aria-label={t('options.title')}>
       {fields
         .filter(
-          ({ shownWhen }) => shownWhen === undefined || values[shownWhen.option] === shownWhen.is,
+          ({ shownWhen }) =>
+            shownWhen === undefined ||
+            [shownWhen.is].flat().includes(String(values[shownWhen.option])),
         )
         .map((field) => (
           <Field

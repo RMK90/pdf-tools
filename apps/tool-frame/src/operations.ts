@@ -10,13 +10,32 @@ import { keptPages, outputParts, type PageChoice, type PageItem } from '@pdf-too
 import { targetBytes } from './compress-plan.ts';
 import { resultName } from './names.ts';
 import { pageSuffix, partSuffix } from './split-plan.ts';
-import type { NamedBlob, Operation, Output, Task } from './workspace.ts';
+import { imagesToPdf, resizeImage } from './pictures/operations.ts';
+import type { NamedBlob, Output, Task, WorkspaceSetup } from './workspace.ts';
 
 /** Making a document is followed by saving it, which cannot report how far it is. */
 const SHARE_OF_MAKING = 0.9;
 
 /** The work of each tool, by the name in its registry entry. */
-export const operations: Readonly<Record<ToolRunner['operation'], Operation>> = {
+export const operations: Readonly<Record<ToolRunner['operation'], WorkspaceSetup['operate']>> = {
+  'images-to-pdf': imagesToPdf,
+  'resize-image': { local: resizeImage },
+
+  'pdf-to-images': async (engine, task, onProgress) => {
+    const { id, name, pages } = onePdf(task);
+    const format = task.options['format'] === 'png' ? 'png' : 'jpg';
+    const dpi = Number(task.options['dpi']);
+    const wanted = keptPages(pages, 'some');
+    const parts: NamedBlob[] = [];
+    // One after another, so that only one page at a time is in memory as pixels.
+    for (const { page } of wanted) {
+      const blob = await engine.renderPicture(id, page, { format, dpi });
+      parts.push({ name: resultName(name, pageSuffix([page], format)), blob });
+      onProgress((parts.length / wanted.length) * SHARE_OF_MAKING);
+    }
+    return together(engine, parts, resultName(name, '-images.zip'));
+  },
+
   merge: async (engine, task, onProgress) => {
     // Bookmarks are always kept (D-040).
     const merged = await engine.merge(task.ids, { outline: 'keep' }, (share) => {

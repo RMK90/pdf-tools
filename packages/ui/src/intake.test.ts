@@ -26,6 +26,8 @@ describe('checkIntake', () => {
     const images = { ...rules, accepts: ['image/*'] } as const;
     const chosen = [file('a.webp', 'image/webp'), file('b.pdf', 'application/pdf')];
     expect(names(checkIntake(chosen, images).accepted)).toEqual(['a.webp']);
+    // Windows does not know the photographs of some phones.
+    expect(names(checkIntake([file('b.HEIC', '')], images).accepted)).toEqual(['b.HEIC']);
   });
 
   test('refuses everything when the total is above the limit', () => {

@@ -3,6 +3,9 @@ import type {
   DocumentId,
   MergeOptions,
   PagePick,
+  PictureFormat,
+  PictureLayout,
+  PicturePixels,
   RenderedPage,
   SaveOptions,
   SizeSettings,
@@ -34,6 +37,17 @@ export interface SuiteEngine {
     index: number,
     scale: number,
   ) => RenderedPage | Promise<RenderedPage>;
+  readonly newDocument: () => DocumentId | Promise<DocumentId>;
+  readonly addPicture: (
+    id: DocumentId,
+    picture: Blob | PicturePixels,
+    layout: PictureLayout,
+  ) => unknown;
+  readonly renderPicture: (
+    id: DocumentId,
+    index: number,
+    format: PictureFormat,
+  ) => Blob | Promise<Blob>;
   readonly closeAll: () => unknown;
 }
 
@@ -54,7 +68,11 @@ export type Operation =
   | { readonly type: 'merge'; readonly options?: MergeOptions }
   | { readonly type: 'assemble'; readonly pages: readonly PlannedPage[] }
   | { readonly type: 'compress'; readonly settings: CompressSettings }
-  | { readonly type: 'compress-to-size'; readonly settings: SizeSettings };
+  | { readonly type: 'compress-to-size'; readonly settings: SizeSettings }
+  /** The inputs are pictures. */
+  | { readonly type: 'pictures'; readonly layout: PictureLayout }
+  /** The first page as a picture, on a page of its own so that it can be looked at. */
+  | { readonly type: 'page-picture'; readonly format: PictureFormat };
 
 export interface CaseResult {
   readonly snapshot: PdfSnapshot;
@@ -68,6 +86,8 @@ export async function runOperation(
   operation: Operation,
   inputs: readonly SuiteInput[],
 ): Promise<CaseResult> {
+  if (operation.type === 'pictures')
+    return finish(engine, await fromPictures(engine, operation.layout, inputs));
   const ids: DocumentId[] = [];
   for (const { bytes, password } of inputs)
     ids.push(await engine.open(new Blob([bytes]), password));
@@ -90,9 +110,25 @@ export async function runOperation(
   return { snapshot: snapshotPdf(bytes, password), picture };
 }
 
+async function fromPictures(
+  engine: SuiteEngine,
+  layout: PictureLayout,
+  pictures: readonly SuiteInput[],
+): Promise<Blob> {
+  const id = await engine.newDocument();
+  for (const { bytes } of pictures) await engine.addPicture(id, new Blob([bytes]), layout);
+  return engine.save(id, { pack: true });
+}
+
+async function finish(engine: SuiteEngine, saved: Blob): Promise<CaseResult> {
+  const picture = await engine.renderPage(await engine.open(saved), 0, 1);
+  await engine.closeAll();
+  return { snapshot: snapshotPdf(new Uint8Array(await saved.arrayBuffer())), picture };
+}
+
 async function resultOf(
   engine: SuiteEngine,
-  operation: Operation,
+  operation: Exclude<Operation, { type: 'pictures' }>,
   ids: readonly DocumentId[],
   first: DocumentId,
   password: string | undefined,
@@ -110,6 +146,12 @@ async function resultOf(
           ...(rotation === undefined ? {} : { rotation }),
         })),
       );
+    case 'page-picture': {
+      const picture = await engine.renderPicture(first, 0, operation.format);
+      const layout = { page: 'image', orientation: 'auto', margin: 'none' } as const;
+      const bytes = new Uint8Array(await picture.arrayBuffer());
+      return engine.open(await fromPictures(engine, layout, [{ bytes }]));
+    }
     // The smaller file, opened as the result, keeps the password of an encrypted input.
     case 'compress':
       return engine.open((await engine.compress(first, operation.settings)).file, password);

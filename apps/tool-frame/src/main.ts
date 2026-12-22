@@ -11,6 +11,7 @@ import type { EngineSession } from '@pdf-tools/pdf-core';
 import { startEngine } from '@pdf-tools/pdf-core/browser';
 import type { FrameTool } from '@pdf-tools/tools';
 import { mountTool } from '@pdf-tools/ui';
+import { readPicture } from './pictures/decode.ts';
 import { operations } from './operations.ts';
 import { statusOf } from './status.ts';
 import { scheduleWarmUp, warmUpPage } from './warm-up.ts';
@@ -39,6 +40,7 @@ function show(
     maxBytes,
     startEngine: () => (session = startEngine()),
     operate: operations[tool.run.operation],
+    ...(tool.accepts.every((type) => type.startsWith('image/')) ? { readPicture } : {}),
   });
   // Phones have less memory for a page than computers. They are told by how they are operated.
   const isPhone = matchMedia('(hover: none) and (pointer: coarse)').matches;

@@ -62,7 +62,7 @@ export function SizeReportView({ report, after, onAsPictures }: Props) {
   );
 }
 
-function Page({ label, picture }: { label: string; picture: Thumbnail | undefined }) {
+export function Page({ label, picture }: { label: string; picture: Thumbnail | undefined }) {
   const { t } = useLanguage();
   return (
     <figure class="size-page">

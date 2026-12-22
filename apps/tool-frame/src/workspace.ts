@@ -15,6 +15,8 @@ import {
   type PageEdit,
   type PageImages,
   type PagesState,
+  type PictureReport,
+  type PixelSize,
   type ResultFile,
   type SizeReport,
   type Thumbnail,
@@ -25,6 +27,8 @@ import {
 export interface Task {
   /** The open documents, in the order of the list. */
   readonly ids: readonly DocumentId[];
+  /** The chosen files themselves, for tools that take pictures. */
+  readonly files: readonly File[];
   readonly names: readonly string[];
   /** In bytes, as the files were chosen. */
   readonly sizes: readonly number[];
@@ -36,7 +40,7 @@ export interface Task {
 export interface NamedBlob {
   readonly name: string;
   readonly blob: Blob;
-  readonly report?: SizeReport;
+  readonly report?: SizeReport | PictureReport;
 }
 
 /** One file, or several together with a ZIP of them all. */
@@ -50,6 +54,9 @@ export type Operation = (
   onProgress: OnProgress,
 ) => Promise<Output>;
 
+/** Work that the browser does by itself, without the PDF engine. */
+export type LocalOperation = (task: Task, onProgress: OnProgress) => Promise<Output>;
+
 export interface WorkspaceSetup {
   readonly accepts: readonly string[];
   readonly multiFile: boolean;
@@ -57,7 +64,14 @@ export interface WorkspaceSetup {
   readonly showsPages: boolean;
   readonly maxBytes: number;
   readonly startEngine: () => EngineSession;
-  readonly operate: Operation;
+  readonly operate: Operation | { readonly local: LocalOperation };
+  /**
+   * For tools that take pictures: looks at one instead of opening it in the engine. Fails with the
+   * same codes.
+   */
+  readonly readPicture?: (
+    file: File,
+  ) => Promise<PixelSize & { readonly thumbnail: Thumbnail | undefined }>;
 }
 
 /** Longest side of the picture of a first page, in pixels. Sharp on dense screens. */
@@ -106,7 +120,7 @@ export class Workspace implements ToolModel {
 
   /** Loads the engine before the first file needs it. One that fails to load is given up. */
   async warmUp(): Promise<void> {
-    if (this.#session !== undefined) return;
+    if (this.#session !== undefined || 'local' in this.#setup.operate) return;
     const session = this.#engineSession();
     try {
       await session.engine.memoryBytes();
@@ -156,7 +170,9 @@ export class Workspace implements ToolModel {
     });
     for (const { key, file } of added) {
       this.#queue = this.#queue.then(async () => {
-        if (this.#has(key)) await this.#openFile(key, file);
+        if (!this.#has(key)) return;
+        if (this.#setup.readPicture === undefined) await this.#openFile(key, file);
+        else await this.#lookAt(key, this.#setup.readPicture(file));
       });
     }
   }
@@ -216,19 +232,23 @@ export class Workspace implements ToolModel {
     const isCurrent = () => number === this.#jobNumber;
     this.#update({ job: { type: 'working', share: 0 }, notice: undefined });
     try {
-      const { engine } = this.#engineSession();
+      const { operate, readPicture } = this.#setup;
       const ids: DocumentId[] = [];
-      for (const { key, file } of files) {
+      for (const { key, file } of readPicture === undefined ? files : []) {
         ids.push(await this.#idOf(key, file));
         if (!isCurrent()) return;
       }
       const names = files.map(({ file }) => file.name);
       const sizes = files.map(({ file }) => file.size);
       const { pages } = this.#state;
-      const task = { ids, names, sizes, options, pages };
-      const output = await this.#setup.operate(engine, task, (share) => {
+      const task = { ids, files: files.map(({ file }) => file), names, sizes, options, pages };
+      const onProgress = (share: number) => {
         if (isCurrent()) this.#update({ job: { type: 'working', share } });
-      });
+      };
+      const output =
+        'local' in operate
+          ? await operate.local(task, onProgress)
+          : await operate(this.#engineSession().engine, task, onProgress);
       if (!isCurrent()) return;
       if ('parts' in output) {
         const parts = output.parts.map(offer);
@@ -262,6 +282,18 @@ export class Workspace implements ToolModel {
     for (const { key } of this.#state.files) this.#forget(key);
     this.#forgetPages();
     this.#update({ files: [], notice: undefined });
+  }
+
+  async #lookAt(
+    key: string,
+    reading: ReturnType<NonNullable<WorkspaceSetup['readPicture']>>,
+  ): Promise<void> {
+    try {
+      const { width, height, thumbnail } = await reading;
+      this.#setFile(key, { type: 'ready', pages: 1, thumbnail, pixels: { width, height } });
+    } catch (error) {
+      this.#setFile(key, { type: 'failed', code: codeOf(error) });
+    }
   }
 
   /** Opens a file and puts what came of it into the state. */
@@ -410,7 +442,7 @@ export class Workspace implements ToolModel {
   }
 }
 
-function offer({ name, blob, report }: NamedBlob): ResultFile & { report?: SizeReport } {
+function offer({ name, blob, report }: NamedBlob): ResultFile & Pick<NamedBlob, 'report'> {
   const file = { url: URL.createObjectURL(blob), name, bytes: blob.size };
   return report === undefined ? file : { ...file, report };
 }

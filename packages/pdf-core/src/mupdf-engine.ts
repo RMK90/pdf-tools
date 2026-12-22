@@ -10,10 +10,12 @@ import {
   type Engine,
   type PagePick,
   type PageSize,
+  type PictureFormat,
   type RenderedPage,
 } from './engine.ts';
 import { compressPdf, compressToSize, type Input } from './compress/index.ts';
 import { assemblePdf, mergePdfs } from './merge/index.ts';
+import { addPicture } from './pictures/index.ts';
 import { protectionOptions } from './protection.ts';
 
 export function createMupdfEngine(): Engine {
@@ -62,15 +64,22 @@ export function createMupdfEngine(): Engine {
       guard(() => add(assemble(pages, get, options, onProgress))),
     renderPage: (id, index, scale) => guard(() => render(get(id), index, scale)),
     renderThumbnail: (id, index, fit) => guard(() => thumbnail(get(id), index, fit)),
+    renderPicture: (id, index, format) => guard(() => renderPicture(get(id), index, format)),
+    newDocument: () => guard(() => add(new mupdf.PDFDocument())),
+    addPicture: (id, picture, layout) => {
+      guard(() => {
+        addPicture(get(id), picture, layout);
+      });
+    },
     extractText: (id, index) => guard(() => extractText(get(id), index)),
     merge: (ids, options = { outline: 'keep' }, onProgress) =>
       guard(() => add(mergePdfs(ids.map(get), options, onProgress))),
     save: (id, options = {}) =>
       guard(() => {
-        const { protectLike } = options;
+        const { protectLike, pack = false } = options;
         const protection =
           protectLike === undefined ? '' : protectionOptions(sources.get(protectLike)?.password);
-        return save(get(id), protection);
+        return save(get(id), [protection, pack ? 'compress' : ''].filter(Boolean).join());
       }),
     compress: (id, settings, onProgress) =>
       guard(() => {
@@ -250,6 +259,36 @@ function thumbnail(document: mupdf.PDFDocument, index: number, fit: number): Uin
   try {
     // Copied out of the engine's memory, which the next call may reuse.
     return pixmap.asJPEG(THUMBNAIL_QUALITY).slice();
+  } finally {
+    pixmap.destroy();
+    page.destroy();
+  }
+}
+
+/** The most a picture of a page may have. Larger ones would fill the memory of a browser. */
+const MAX_PICTURE_PIXELS = 100_000_000;
+const PICTURE_QUALITY = 90;
+
+function renderPicture(
+  document: mupdf.PDFDocument,
+  index: number,
+  { format, dpi }: PictureFormat,
+): Blob {
+  const page = document.loadPage(index);
+  const [x0, y0, x1, y1] = page.getBounds();
+  const scale = dpi / 72;
+  if ((x1 - x0) * (y1 - y0) * scale * scale > MAX_PICTURE_PIXELS) {
+    page.destroy();
+    throw new EngineError('too-large');
+  }
+  const pixmap = page.toPixmap(mupdf.Matrix.scale(scale, scale), mupdf.ColorSpace.DeviceRGB, false);
+  try {
+    pixmap.setResolution(dpi, dpi);
+    const bytes = format === 'png' ? pixmap.asPNG() : pixmap.asJPEG(PICTURE_QUALITY);
+    // The blob copies the bytes out of the engine's memory.
+    return new Blob([bytes as Uint8Array<ArrayBuffer>], {
+      type: format === 'png' ? 'image/png' : 'image/jpeg',
+    });
   } finally {
     pixmap.destroy();
     page.destroy();
