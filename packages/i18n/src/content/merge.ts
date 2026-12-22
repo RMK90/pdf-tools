@@ -40,7 +40,7 @@ export const merge: ToolContent<Locale> = {
         {
           question: 'Can I merge files that are protected with a password?',
           answer:
-            'Yes, if you know the password. The tool asks for it, and the password stays on your device. The merged file is not protected.',
+            'Yes, if you know the password. The tool asks for it, and the password stays on your device. A file that opens without a password is merged as it is. The merged file is not protected, and limits on printing or copying are not carried over.',
         },
         {
           question: 'How large can the files be?',
@@ -76,7 +76,7 @@ export const merge: ToolContent<Locale> = {
         {
           question: 'ما الذي يبقى بعد دمج الملفات؟',
           answer:
-            'تحتفظ الصفحات بمقاسها واتجاهها، وتبقى الإشارات المرجعية والروابط والتعليقات وحقول النماذج وتسميات الصفحات. وإذا احتوى ملفان على حقل نموذج بالاسم نفسه، يُعاد تسمية الحقل اللاحق ليحتفظ كل منهما بمحتواه.',
+            'تحتفظ الصفحات بمقاسها واتجاهها، وتبقى الإشارات المرجعية والروابط والتعليقات وحقول النماذج وتسميات الصفحات. وإذا احتوى ملفان على حقل نموذج بالاسم نفسه، تُعاد تسمية الحقل اللاحق ليحتفظ كل منهما بمحتواه.',
         },
         {
           question: 'ما الذي لا يبقى؟',
@@ -86,7 +86,7 @@ export const merge: ToolContent<Locale> = {
         {
           question: 'هل يمكنني دمج ملفات محمية بكلمة مرور؟',
           answer:
-            'نعم، إذا كنت تعرف كلمة المرور. تطلبها الأداة منك وتبقى على جهازك. أما الملف المدموج فلا يكون محميًا.',
+            'نعم، إذا كنت تعرف كلمة المرور. تطلبها الأداة منك وتبقى على جهازك. أما الملف الذي يُفتح من دون كلمة مرور فيُدمج كما هو. ولا يكون الملف المدموج محميًا، ولا تنتقل إليه قيود الطباعة أو النسخ.',
         },
         {
           question: 'ما الحد الأقصى لحجم الملفات؟',

@@ -35,8 +35,25 @@ test('sends the other isolation headers', () => {
   expect(assetHeaders).toEqual({ 'Cross-Origin-Resource-Policy': 'same-origin' });
 });
 
+test('without a server for jobs, the tool connects to its own origin only', () => {
+  const policy = documentHeaders({ ...origins, api: undefined })['Content-Security-Policy'];
+  expect(policy).toContain("; connect-src 'self'; ");
+});
+
+test('tells search engines to stay away from staging, on every response', () => {
+  const staging = loadSiteConfig({
+    SITE_ENV: 'staging',
+    SHELL_ORIGIN: 'https://shell.example',
+    TOOL_ORIGIN: 'https://tool.example',
+  });
+  const [all] = headersFile(staging).split('\n\n');
+  expect(all).toMatch(/^\/\*\n/);
+  expect(all).toContain('\n  X-Robots-Tag: noindex, nofollow');
+  expect(headersFile(loadSiteConfig({}))).not.toContain('X-Robots-Tag');
+});
+
 test('writes them for static hosting', () => {
-  const file = headersFile(origins);
+  const file = headersFile({ origins, siteEnv: 'development' });
   expect(file).toMatch(/^\/\*\n {2}Content-Security-Policy: default-src 'none'; /);
   expect(file).toMatch(/\n\/assets\/\*\n {2}Cross-Origin-Resource-Policy: same-origin\n$/);
 });

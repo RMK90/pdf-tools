@@ -6,7 +6,8 @@ import { Workspace, type Operation } from './workspace.ts';
 /** What a fake file does when it is opened. */
 interface Behaviour {
   readonly password?: string;
-  readonly isRestricted?: boolean;
+  /** Has a password, but only to limit what may be done. It opens without one. */
+  readonly opensFreely?: boolean;
   readonly error?: 'corrupt' | 'engine-failure';
 }
 const behaviours = new Map<string, Behaviour>();
@@ -18,22 +19,21 @@ const file = (name: string, behaviour: Behaviour = {}, size = 10) => {
 /** Stands in for the engine in its worker. Records what is asked of it. */
 function fakeEngine() {
   const log: string[] = [];
-  const open = new Map<number, { name: string; isRestricted: boolean }>();
+  const open = new Map<number, { name: string }>();
   let lastId = 0;
   let sessions = 0;
   const engine = {
     open: (opened: File, password?: string) => {
-      const { password: right, isRestricted = false, error } = behaviours.get(opened.name) ?? {};
+      const { password: right, opensFreely = false, error } = behaviours.get(opened.name) ?? {};
       if (error !== undefined) return Promise.reject(new EngineError(error));
       const isWrong = right !== undefined && password !== right;
-      if (isWrong && !(isRestricted && password === undefined)) {
+      if (isWrong && !(opensFreely && password === undefined)) {
         return Promise.reject(new EngineError('encrypted-needs-password'));
       }
-      open.set(++lastId, { name: opened.name, isRestricted: isRestricted && isWrong });
+      open.set(++lastId, { name: opened.name });
       log.push(`open ${opened.name}`);
       return Promise.resolve(lastId);
     },
-    isRestricted: (id: number) => Promise.resolve(open.get(id)?.isRestricted ?? false),
     pageCount: () => Promise.resolve(3),
     renderPage: () => Promise.resolve({ width: 1, height: 1, pixels: new Uint8ClampedArray(4) }),
     close: (id: number) => {
@@ -139,20 +139,23 @@ describe('files', () => {
 });
 
 describe('passwords', () => {
-  test.each([
-    ['locked', { password: 'right' }],
-    ['restricted', { password: 'right', isRestricted: true }],
-  ] as const)('a %s file asks until the password is right', async (reason, behaviour) => {
-    workspace.add([file('a.pdf', behaviour)]);
+  test('a locked file asks until the password is right', async () => {
+    workspace.add([file('a.pdf', { password: 'right' })]);
     await settle();
     const state = () => workspace.state.files[0]?.state;
-    expect(state()).toEqual({ type: 'locked', reason, isWrong: false, isChecking: false });
+    expect(state()).toEqual({ type: 'locked', isWrong: false, isChecking: false });
 
     await workspace.unlock(keyOf('a.pdf'), 'wrong');
-    expect(state()).toEqual({ type: 'locked', reason, isWrong: true, isChecking: false });
+    expect(state()).toEqual({ type: 'locked', isWrong: true, isChecking: false });
     await workspace.unlock(keyOf('a.pdf'), 'right');
     expect(state()).toMatchObject({ type: 'ready' });
     expect(workspace.state.notice).toEqual({ type: 'unlocked', name: 'a.pdf' });
+  });
+
+  test('a file that opens freely is used without asking, whatever limits its author set', async () => {
+    workspace.add([file('a.pdf', { password: 'owner', opensFreely: true })]);
+    await settle();
+    expect(workspace.state.files[0]?.state).toMatchObject({ type: 'ready' });
   });
 
   test('never enter the state, which the interface could show', async () => {

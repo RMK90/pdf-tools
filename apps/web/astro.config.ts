@@ -1,8 +1,10 @@
-import { writeFile } from 'node:fs/promises';
-import { loadSiteConfig } from '@pdf-tools/config';
+import { rm, writeFile } from 'node:fs/promises';
+import { isHiddenFromSearch, loadSiteConfig } from '@pdf-tools/config';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
-import { headersFile } from './src/lib/headers.ts';
+import { headersFile, redirectsFile } from './src/lib/headers.ts';
+
+const config = loadSiteConfig(process.env);
 
 export default defineConfig({
   output: 'static',
@@ -12,10 +14,25 @@ export default defineConfig({
   vite: { plugins: [tailwindcss()], build: { assetsInlineLimit: 0 } },
   integrations: [
     {
-      name: 'hosting-headers',
+      name: 'hosting-files',
       hooks: {
-        'astro:build:done': ({ dir }) =>
-          writeFile(new URL('_headers', dir), headersFile(loadSiteConfig(process.env))),
+        // While developing, the root redirects as the static host does it with "_redirects".
+        'astro:server:setup': ({ server }) => {
+          server.middlewares.use((request, response, next) => {
+            if (request.url !== '/') {
+              next();
+              return;
+            }
+            response.writeHead(302, { location: `/${config.defaultLocale}/` });
+            response.end();
+          });
+        },
+        'astro:build:done': async ({ dir }) => {
+          await writeFile(new URL('_headers', dir), headersFile(config));
+          await writeFile(new URL('_redirects', dir), redirectsFile(config));
+          // Nothing points search engines at a site they must stay away from.
+          if (isHiddenFromSearch(config)) await rm(new URL('sitemap.xml', dir));
+        },
       },
     },
   ],

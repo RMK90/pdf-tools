@@ -1,4 +1,4 @@
-import type { SiteConfig } from '@pdf-tools/config';
+import { isHiddenFromSearch, type SiteConfig } from '@pdf-tools/config';
 
 /**
  * What shell pages may load (D-026). Scripts and frames of third parties come from a list in
@@ -21,11 +21,22 @@ export function shellPolicy({
 }
 
 /** The headers of every page, in the "_headers" format that static hosts read. */
-export function headersFile(config: Pick<SiteConfig, 'origins' | 'thirdParty'>): string {
+export function headersFile(
+  config: Pick<SiteConfig, 'origins' | 'thirdParty' | 'siteEnv'>,
+): string {
   return [
     '/*',
     `  Content-Security-Policy: ${shellPolicy(config)}`,
     '  X-Content-Type-Options: nosniff',
+    ...(isHiddenFromSearch(config) ? ['  X-Robots-Tag: noindex, nofollow'] : []),
     '',
   ].join('\n');
+}
+
+/**
+ * Redirects in the "_redirects" format of static hosts. 302, because a later choice of language
+ * by the browser would change it.
+ */
+export function redirectsFile({ defaultLocale }: Pick<SiteConfig, 'defaultLocale'>): string {
+  return `/ /${defaultLocale}/ 302\n`;
 }

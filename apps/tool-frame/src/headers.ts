@@ -1,4 +1,4 @@
-import type { SiteConfig } from '@pdf-tools/config';
+import { isHiddenFromSearch, type SiteConfig } from '@pdf-tools/config';
 
 type Headers = Readonly<Record<string, string>>;
 
@@ -13,7 +13,7 @@ export function documentHeaders(origins: SiteConfig['origins']): Headers {
       "style-src 'self'",
       "img-src 'self' blob: data:",
       "font-src 'self'",
-      `connect-src 'self' ${origins.api}`,
+      ['connect-src', "'self'", ...(origins.api === undefined ? [] : [origins.api])].join(' '),
       `frame-ancestors ${origins.shell}`,
       "base-uri 'none'",
       "form-action 'none'",
@@ -33,8 +33,12 @@ export function documentHeaders(origins: SiteConfig['origins']): Headers {
 export const assetHeaders: Headers = { 'Cross-Origin-Resource-Policy': 'same-origin' };
 
 /** The same rules in the "_headers" format that static hosts read. */
-export function headersFile(origins: SiteConfig['origins']): string {
+export function headersFile(config: Pick<SiteConfig, 'origins' | 'siteEnv'>): string {
   const rule = (path: string, headers: Headers) =>
     [path, ...Object.entries(headers).map(([name, value]) => `  ${name}: ${value}`), ''].join('\n');
-  return `${rule('/*', documentHeaders(origins))}\n${rule('/assets/*', assetHeaders)}`;
+  const all = {
+    ...documentHeaders(config.origins),
+    ...(isHiddenFromSearch(config) ? { 'X-Robots-Tag': 'noindex, nofollow' } : {}),
+  };
+  return `${rule('/*', all)}\n${rule('/assets/*', assetHeaders)}`;
 }

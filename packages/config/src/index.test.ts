@@ -1,9 +1,10 @@
 import { describe, expect, test } from 'vitest';
-import { loadSiteConfig } from './index.ts';
+import { isHiddenFromSearch, loadSiteConfig, robotsTxt } from './index.ts';
 
 describe('defaults', () => {
   test('an empty environment gives the default config', () => {
     expect(loadSiteConfig({})).toEqual({
+      siteEnv: 'development',
       SITE_NAME: 'PDF Tools',
       locales: ['en', 'ar'],
       defaultLocale: 'en',
@@ -86,8 +87,50 @@ describe('overrides', () => {
   });
 });
 
+describe('environments', () => {
+  const hosts = { SHELL_ORIGIN: 'https://shell.example', TOOL_ORIGIN: 'https://tool.example' };
+
+  test.each(['development', 'staging', 'production'])('reads SITE_ENV=%s', (siteEnv) => {
+    expect(loadSiteConfig({ SITE_ENV: siteEnv, ...hosts }).siteEnv).toBe(siteEnv);
+  });
+
+  test('a published site has no API origin until one is given', () => {
+    expect(loadSiteConfig({ SITE_ENV: 'staging', ...hosts }).origins).toEqual({
+      shell: 'https://shell.example',
+      tool: 'https://tool.example',
+    });
+  });
+
+  test('only staging is hidden from search engines', () => {
+    expect(
+      ['development', 'staging', 'production'].map((siteEnv) =>
+        isHiddenFromSearch(loadSiteConfig({ SITE_ENV: siteEnv, ...hosts })),
+      ),
+    ).toEqual([false, true, false]);
+  });
+
+  test.each([
+    ['without origins', {}, /origins\.shell/],
+    [
+      'with an origin on this computer',
+      { ...hosts, TOOL_ORIGIN: 'https://localhost:4322' },
+      /origins\.tool/,
+    ],
+    [
+      'with an address of this computer',
+      { ...hosts, SHELL_ORIGIN: 'https://127.0.0.1' },
+      /origins\.shell/,
+    ],
+    ['without https', { ...hosts, SHELL_ORIGIN: 'http://shell.example' }, /origins\.shell/],
+  ])('a published site is refused %s', (_name, env, message) => {
+    expect(() => loadSiteConfig({ SITE_ENV: 'staging', ...env })).toThrow(message);
+    expect(() => loadSiteConfig({ SITE_ENV: 'production', ...env })).toThrow(message);
+  });
+});
+
 describe('invalid input is rejected', () => {
   test.each([
+    ['unknown environment', { SITE_ENV: 'test' }, /siteEnv/],
     ['blank site name', { SITE_NAME: '  ' }, /SITE_NAME/],
     ['empty locale list', { SITE_LOCALES: '' }, /locales/],
     ['malformed locale', { SITE_LOCALES: 'en,not a locale' }, /locales/],
@@ -108,5 +151,25 @@ describe('invalid input is rejected', () => {
     ['blank ad distance', { AD_MIN_DISTANCE_PX: '' }, /ads\.adMinDistancePx/],
   ])('%s', (_name, env, message) => {
     expect(() => loadSiteConfig(env)).toThrow(message);
+  });
+});
+
+describe('robots.txt', () => {
+  const staging = loadSiteConfig({
+    SITE_ENV: 'staging',
+    SHELL_ORIGIN: 'https://shell.example',
+    TOOL_ORIGIN: 'https://tool.example',
+  });
+
+  test('keeps every crawler out of staging, and names no sitemap', () => {
+    expect(robotsTxt(staging, 'https://shell.example/sitemap.xml')).toBe(
+      'User-agent: *\nDisallow: /\n',
+    );
+  });
+
+  test('lets crawlers in elsewhere, and names the sitemap', () => {
+    expect(robotsTxt(loadSiteConfig({}), 'https://a.example/sitemap.xml')).toBe(
+      'User-agent: *\nAllow: /\n\nSitemap: https://a.example/sitemap.xml\n',
+    );
   });
 });

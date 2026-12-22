@@ -40,8 +40,6 @@ export const en = {
   'files.heavy': 'This is a lot for your device. It can take a while, or run out of memory.',
   'password.label': 'Password for {name}',
   'password.locked': 'This file is protected. Enter its password to open it.',
-  'password.restricted':
-    'The author of this file has limited what can be done with it. Enter its password to use it here.',
   'password.wrong': 'This password is not correct. Try again.',
   'password.private': 'The password stays on your device.',
   'password.submit': 'Unlock',

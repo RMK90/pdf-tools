@@ -132,9 +132,8 @@ export class Workspace implements ToolModel {
   async unlock(key: string, password: string): Promise<void> {
     const entry = this.#state.files.find((candidate) => candidate.key === key);
     if (entry?.state.type !== 'locked' || entry.state.isChecking) return;
-    const { reason } = entry.state;
-    this.#setFile(key, { type: 'locked', reason, isWrong: false, isChecking: true });
-    await this.#openFile(key, entry.file, password, reason);
+    this.#setFile(key, { type: 'locked', isWrong: false, isChecking: true });
+    await this.#openFile(key, entry.file, password);
     if (this.#fileState(key)?.type === 'ready') {
       this.#passwords.set(key, password);
       this.#update({ notice: { type: 'unlocked', name: entry.file.name } });
@@ -191,28 +190,13 @@ export class Workspace implements ToolModel {
   }
 
   /** Opens a file and puts what came of it into the state. */
-  async #openFile(
-    key: string,
-    file: File,
-    password?: string,
-    reason: 'locked' | 'restricted' = 'locked',
-  ): Promise<void> {
+  async #openFile(key: string, file: File, password?: string): Promise<void> {
     const session = this.#engineSession();
     const { engine } = session;
     try {
       const id = await engine.open(file, password);
       if (!this.#has(key)) {
         await engine.close(id);
-        return;
-      }
-      if (await engine.isRestricted(id)) {
-        await engine.close(id);
-        this.#setFile(key, {
-          type: 'locked',
-          reason: 'restricted',
-          isWrong: password !== undefined,
-          isChecking: false,
-        });
         return;
       }
       this.#open.set(key, { file, session, id });
@@ -226,7 +210,7 @@ export class Workspace implements ToolModel {
       const code = codeOf(error);
       if (code === 'encrypted-needs-password') {
         const isWrong = password !== undefined;
-        this.#setFile(key, { type: 'locked', reason, isWrong, isChecking: false });
+        this.#setFile(key, { type: 'locked', isWrong, isChecking: false });
         return;
       }
       if (code === 'engine-failure' && this.#session === session) this.#endSession();

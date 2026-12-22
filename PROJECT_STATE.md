@@ -2,14 +2,14 @@
 
 Living status file. Claude Code updates it at the end of every session. Read it first.
 
-Last updated: 2026-12-21 (after S05)
+Last updated: 2026-12-22 (after S06)
 
 ## Current position
 
 - **Phase:** 1, Browser tools and launch. Approved by the owner while the gate of Phase 0 is still open
-- **Last session:** S05, shell policy, ad slots, shared tool interface, merge tool (done)
-- **Next session:** S06, scope to be set by the planning chat
-- **Open gate of Phase 0:** the competitor test, and a deployed skeleton
+- **Last session:** S06, staging deployment, live verification, small fixes (done)
+- **Next session:** S07, scope to be set by the planning chat
+- **Open gate of Phase 0:** the competitor test. The deployed skeleton is done: staging, see below
 - **Gate for this phase:** every tool meets the definition of done, see `ROADMAP.md`
 
 ## Done
@@ -22,6 +22,7 @@ Last updated: 2026-12-21 (after S05)
 - S03: tool frame on its own origin, message protocol, isolation and zero-network tests on three engines, MuPDF in a worker, a bare merge tool in both languages, benchmarks, capability matrix, threat model
 - S04: generators for every kind of test PDF, golden suite with identical results in Node and three browser engines, `corpus:scan`, `corpus:validate` and `corpus:run`, published third-party notices
 - S05: shell content policy, ad slots behind a flag that is off, tools without ads on the tool origin, design tokens with light and dark, shared tool components, merge tool with bookmarks, links, annotations, form fields and page labels kept
+- S06: staging on Cloudflare with checks of the build and of the live sites, a server redirect for the root, the tool working offline after a cancel, files with limits but no password used as they are (D-030), a phone test guide
 
 ## Tools against the definition of done
 
@@ -39,16 +40,29 @@ Nothing.
 
 | Session | Scope |
 | --- | --- |
-| S06 | To be set. The interface is ready for the other page operations: split, extract, delete, reorder, rotate |
+| S07 | To be set. The interface is ready for the other page operations: split, extract, delete, reorder, rotate |
 
 ### Carried to later sessions
 
 - Protect tool: quote passwords in the engine's option string. Also in `known-gaps.test.ts`.
 - Ship an Arabic font as TTF or OTF for watermark, page numbers, forms and typed signatures.
 - Arabic extraction needs its own reordering from glyph positions (SPECS 6.4).
-- Test on real phones. The mobile limit of 60 MB per job is provisional until then (D-025).
-- Merge does not keep tags for screen readers, attachments and the settings of layers. See `docs/tools/merge.md`.
+- Test on real phones, with `docs/PHONE_TEST.md`. The mobile limit of 60 MB per job is provisional until then (D-025).
 - Results stay in memory. SPECS 5.3 asks for the Origin Private File System for large files; merging 200 MB works without it.
+
+## Staging
+
+Deployed from this computer with `pnpm deploy:staging`, checked with `pnpm test:live` (D-031, D-032). Kept out of search engines.
+
+- Shell: https://pdf-tools-staging-shell.pdf-tools-staging.workers.dev/
+- Tool: https://pdf-tools-staging-tool.pdf-tools-staging.workers.dev/
+
+## Launch checklist
+
+Items that must be true before the public launch.
+
+- The production site redirects plain http to https and sends `Strict-Transport-Security`. Staging relies on browsers knowing that every `.dev` name is https-only.
+- The terms of use state that visitors should only process files they have the right to modify (D-030).
 
 ## Owner tasks
 
@@ -56,6 +70,7 @@ Nothing.
 | --- | --- |
 | Collect the test library, see `docs/TEST_LIBRARY.md` | Ready to start: the commands exist |
 | Run the competitor test, see `docs/TEST_LIBRARY.md` | Not started |
+| Test staging on real phones, see `docs/PHONE_TEST.md` | Ready to start |
 | Choose the public name and domain | Open |
 
 ## Open questions
@@ -76,15 +91,18 @@ See `DECISIONS.md`, section Pending.
 
 ## Known issues
 
+- Merge drops the tagged-PDF structure (what screen readers use) and attachments, and may show optional-content layers that were hidden. See `docs/tools/merge.md`.
 - `pdfjs-dist` bundles GPL-2.0-only fonts that must not be shipped; see `docs/THIRD_PARTY.md`.
 - When the pnpm pin changes, run the install with pnpm 12 or later. An older global pnpm does not record the pin in `pnpm-lock.yaml`, and CI then fails. The owner machine now has pnpm 12.
 - Playwright's Windows build of WebKit never moves focus to links with Tab, so the Tab-order test is skipped there. It runs on Linux in CI.
-- Security software on the owner computer adds a script to unencrypted pages in Firefox. The zero-network test ignores that host outside CI only.
+- Security software on the owner computer adds a script to unencrypted pages in Firefox. The zero-network test ignores that host outside CI only. It also intercepts Firefox's https traffic to staging and rewrites its policy, unless the two staging hosts are excluded in it.
+- workers.dev also answers plain http, and no setting there redirects it. Browsers never ask for it, since `.dev` names are https-only in them. Playwright's Windows WebKit does not know that, so the live https check skips it.
+- Cloudflare's browser check on workers.dev cannot be turned off and may turn away some automated clients.
 - The Windows build of WebKit cannot create OPFS files in tests, so that check finds nothing there to protect.
 - Chromium's emulation of a phone's screen density lays out frames of other origins too narrow. The mobile test profile uses density 1. Checked with a real density: not a fault of the site.
 - A password with a comma is misread by the engine unless it is quoted. Expected failure in the golden suite.
 - Arabic text is not extracted in logical order: digits are reversed, and mixed lines are out of order.
-- Nothing was tested on a real phone.
+- Nothing was tested on a real phone. The guide is ready: `docs/PHONE_TEST.md`.
 - MuPDF repairs most damaged files, but not one that is cut off inside a dictionary.
 
 ## Metrics
@@ -108,3 +126,4 @@ Filled in once the test library has files.
 | S03 | 2026-12-21 | s03-spikes | Done: tool frame and isolation proven, MuPDF chosen as the only browser engine needed, threat model written |
 | S04 | 2026-12-21 | s04-harness | Done: fixtures, golden suite, corpus commands and third-party notices in place |
 | S05 | 2026-12-21 | s05-ui-merge | Done: shell policy, ad slots, tools without ads, shared tool interface and merge tool in place. Corpus criterion of merge pending |
+| S06 | 2026-12-22 | s06-staging | Done: both sites on Cloudflare staging, served byte for byte with their full headers and checked on three engines |

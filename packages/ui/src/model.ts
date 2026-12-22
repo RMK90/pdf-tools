@@ -18,9 +18,8 @@ export type FileState =
   | { readonly type: 'opening' }
   | { readonly type: 'ready'; readonly pages: number; readonly thumbnail: Thumbnail | undefined }
   | {
+      /** Needs a password to open. A file that opens freely is used whatever limits it has. */
       readonly type: 'locked';
-      /** "restricted" files open without a password, but their author has set limits. */
-      readonly reason: 'locked' | 'restricted';
       readonly isWrong: boolean;
       readonly isChecking: boolean;
     }

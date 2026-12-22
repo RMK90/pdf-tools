@@ -11,32 +11,30 @@ import {
 import { mergePdfs } from './merge/index.ts';
 
 export function createMupdfEngine(): Engine {
-  const documents = new Map<DocumentId, OpenPdf>();
+  const documents = new Map<DocumentId, mupdf.PDFDocument>();
   let lastId = 0;
 
-  const add = (document: OpenPdf): DocumentId => {
+  const add = (document: mupdf.PDFDocument): DocumentId => {
     documents.set(++lastId, document);
     return lastId;
   };
-  const find = (id: DocumentId): OpenPdf => {
+  const get = (id: DocumentId): mupdf.PDFDocument => {
     const document = documents.get(id);
     if (document === undefined) throw new EngineError('engine-failure');
     return document;
   };
-  const get = (id: DocumentId) => find(id).pdf;
   const close = (id: DocumentId): void => {
-    documents.get(id)?.pdf.destroy();
+    documents.get(id)?.destroy();
     documents.delete(id);
   };
 
   return {
     open: (source, password) => add(openPdf(source, password)),
     pageCount: (id) => guard(() => get(id).countPages()),
-    isRestricted: (id) => find(id).isRestricted,
     renderPage: (id, index, scale) => guard(() => render(get(id), index, scale)),
     extractText: (id, index) => guard(() => extractText(get(id), index)),
     merge: (ids, options = { outline: 'keep' }, onProgress) =>
-      guard(() => add({ pdf: mergePdfs(ids.map(get), options, onProgress), isRestricted: false })),
+      guard(() => add(mergePdfs(ids.map(get), options, onProgress))),
     save: (id) => guard(() => save(get(id))),
     close,
     closeAll() {
@@ -54,23 +52,7 @@ export function createMupdfEngine(): Engine {
   };
 }
 
-interface OpenPdf {
-  readonly pdf: mupdf.PDFDocument;
-  readonly isRestricted: boolean;
-}
-
-const PERMISSIONS = [
-  'print',
-  'print-hq',
-  'edit',
-  'copy',
-  'annotate',
-  'form',
-  'accessibility',
-  'assemble',
-] as const;
-
-function openPdf(source: ByteSource, password = ''): OpenPdf {
+function openPdf(source: ByteSource, password = ''): mupdf.PDFDocument {
   const stream = streamOf(source);
   let document: mupdf.Document;
   try {
@@ -87,14 +69,12 @@ function openPdf(source: ByteSource, password = ''): OpenPdf {
     throw new EngineError('unsupported-file');
   }
   try {
-    // Asking this tries the empty password, which would undo a later one. So it is asked once.
-    const isLocked = pdf.needsPassword();
-    const isLimited = !isLocked && PERMISSIONS.some((name) => !pdf.hasPermission(name));
-    if ((isLocked || (isLimited && password !== '')) && pdf.authenticatePassword(password) === 0) {
+    // A file that opens without a password is used as it is, whatever limits its author set.
+    if (pdf.needsPassword() && pdf.authenticatePassword(password) === 0) {
       throw new EngineError('encrypted-needs-password');
     }
     if (pdf.countPages() === 0) throw new EngineError('corrupt');
-    return { pdf, isRestricted: isLimited && password === '' };
+    return pdf;
   } catch (error) {
     pdf.destroy();
     throw toEngineError(error, 'corrupt');

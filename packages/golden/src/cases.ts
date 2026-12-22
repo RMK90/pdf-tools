@@ -33,6 +33,8 @@ export const goldenCases: readonly GoldenCase[] = [
     ['collision-first', 'collision-second'],
     ['forms', 'forms'],
     ['encrypted-aes-256', 'structure'],
+    // Opens without a password, so it is used as it is, whatever its limits.
+    ['encrypted-owner-only', 'plain'],
   ].map((names) => merge(names)),
   merge(['structure', 'plain'], { outline: 'nest', titles: ['Structure', 'ملف بلا إشارات'] }),
   merge(['structure', 'plain'], { outline: 'none' }),

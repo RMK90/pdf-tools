@@ -33,5 +33,6 @@ Named destinations follow the same rule. The result depends only on the files an
 
 ## Protected files
 
-A file that opens only with a password is opened with it. A file that opens freely but limits what may
-be done (printing, copying, changing) asks for its password as well, because the result is unprotected.
+A file that needs a password to open is opened with the password the user gives. A file that opens
+without one is merged as it is, whatever limits its author set on printing, copying or changing
+(D-030). The result carries no password and no limits.

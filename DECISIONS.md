@@ -35,6 +35,10 @@ Decision log. Append only. Decided items change only with owner approval, record
 | D-027 | 2026-12-21 | The shared tool components in `packages/ui` use Preact | Measured against Svelte, Solid and plain TypeScript, see `docs/spikes/S05-ui-framework.md`. No dependencies of its own, no build plugin, 6 KB |
 | D-028 | 2026-12-21 | When merged files use the same name for a form field or a destination, the first file keeps it and later ones get the lowest free `_2`, `_3` | Predictable, and no file overwrites another. Details in `docs/tools/merge.md` |
 | D-029 | 2026-12-21 | The shell policy also allows `blob:` in `frame-src` | Firefox and WebKit apply the policy of the shell page when a result is saved in the frame, and refuse it otherwise. Only a script that already runs on the page can make such an address |
+| D-030 | 2026-12-22 | A file that opens without a password is processed normally by every tool, whatever its permission flags, with no prompt. Output carries no limits unless the user adds them. A file that needs a password to open still needs the one the user supplies. Supersedes the reading of S05, which asked for the password of such files | Owner decision. Hard rule 12 and SPECS 2 and 12 reworded to match |
+| D-031 | 2026-12-22 | Staging is hosted on the Cloudflare free plan, as Workers static assets rather than Pages. Resolves P-004 for the staging site only | Owner chose Cloudflare. Cloudflare now points new direct-upload sites to Workers. The `_headers` and `_redirects` files and a real 404 status are documented for it, and requests for static files are free and unlimited |
+| D-032 | 2026-12-22 | Staging addresses: the workers.dev subdomain `pdf-tools-staging`, with the Workers `pdf-tools-staging-shell` and `pdf-tools-staging-tool` | Owner chose the subdomain. One Worker per origin keeps the two origins apart |
+| D-033 | 2026-12-22 | `/` on the shell is a 302 redirect of the server to the default locale | A temporary redirect, so the default locale can change later without browsers having cached it |
 
 ### Conditions of D-026
 
@@ -53,4 +57,4 @@ Defaults apply until the owner decides.
 | P-001 | Ad type: standard ads with consent banner, or ads without tracking | Standard ads with consent banner | End of Phase 1 |
 | P-002 | Monthly GPU budget while traffic is small | USD 50 | Phase 3 |
 | P-003 | Public name and domain | Open | Before Phase 1 launch |
-| P-004 | Hosting providers for static site, servers and GPU | Decide at first deployment | S02 for static, Phase 2 for servers |
+| P-004 | Hosting providers for servers and GPU, and for the production site. Staging: D-031 | Decide at first deployment | Phase 2 for servers |

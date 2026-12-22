@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { loadSiteConfig } from '@pdf-tools/config';
+import { isHiddenFromSearch, loadSiteConfig, robotsTxt } from '@pdf-tools/config';
 import { sourceRevision } from '@pdf-tools/config/revision';
 import { isLocale, toolContent } from '@pdf-tools/i18n';
 import { frameTools, tools } from '@pdf-tools/tools';
@@ -9,6 +9,10 @@ import { documentHeaders, headersFile } from './src/headers.ts';
 import { standalonePages } from './src/standalone.ts';
 
 const config = loadSiteConfig(process.env);
+const mupdfWasm = new URL('mupdf-wasm.wasm', import.meta.resolve('mupdf')).pathname.replace(
+  /^\/(?=[A-Za-z]:)/,
+  '',
+);
 const { origins, limits } = config;
 const shownTools = frameTools(tools, toolContent, config.locales.filter(isLocale));
 
@@ -63,17 +67,22 @@ function hostingFiles(): Plugin {
     generateBundle(_options, bundle) {
       const index = bundle['index.html'];
       const pages = index?.type === 'asset' ? makePages(String(index.source)) : [];
+      // Staging keeps crawlers out. Elsewhere the pages of this origin say "noindex" themselves.
+      const robots = isHiddenFromSearch(config) ? { 'robots.txt': robotsTxt(config) } : {};
       const files = [
         '/',
-        ...[...Object.keys(bundle), ...Object.keys(legalTexts)].map((file) => `/${file}`),
+        ...[...Object.keys(bundle), ...Object.keys(legalTexts), ...Object.keys(robots)].map(
+          (file) => `/${file}`,
+        ),
         ...pages.map(({ path }) => encodeURI(path)),
       ].sort();
 
       const emit = (fileName: string, source: string | Uint8Array) =>
         this.emitFile({ type: 'asset', fileName, source });
       for (const [name, file] of Object.entries(legalTexts)) emit(name, readFileSync(file));
+      for (const [name, text] of Object.entries(robots)) emit(name, text);
       for (const { path, html } of pages) emit(`${path.slice(1)}index.html`, html);
-      emit('_headers', headersFile(origins));
+      emit('_headers', headersFile(config));
       emit('asset-manifest.json', `${JSON.stringify(files, null, 2)}\n`);
     },
   };
@@ -97,7 +106,15 @@ export default defineConfig(({ mode }) => {
     // Pre-bundling would separate the engine's script from its WebAssembly file.
     optimizeDeps: { exclude: ['mupdf'] },
     oxc: { jsx: { runtime: 'automatic', importSource: 'preact' } },
-    worker: { format: 'es' },
+    resolve: {
+      // The engine's WebAssembly file, which its package does not export.
+      alias: [{ find: /^mupdf\/wasm(?=\?|$)/, replacement: mupdfWasm }],
+    },
+    worker: {
+      format: 'es',
+      // One file, so that the page can keep it in memory and start new workers from it offline.
+      rolldownOptions: { output: { codeSplitting: false } },
+    },
     build: {
       target: 'esnext',
       outDir: labPage === undefined ? 'dist' : `dist-${labPage}`,

@@ -88,6 +88,7 @@ Licences read in the upstream repositories on 2026-12-21.
 | yaml | Reads the lockfile for the licence check | `yaml` 2.9.1 | ISC | verified | 2026-12-21 | |
 | pixelmatch | Compares pictures in tests | `pixelmatch` 8.0.0, with `pngjs` 7.0.0 | ISC, MIT | verified | 2026-12-21 | Tests only, not shipped |
 | simple-git-hooks | Installs the Git identity hook | `simple-git-hooks` 2.14.0 | MIT | verified | 2026-12-21 | |
+| Wrangler | Uploads the staging sites to Cloudflare | `wrangler` 4.176.0 | MIT OR Apache-2.0 | verified | 2026-12-22 | Run from this computer only, never in CI. Its install scripts stay off (`esbuild`, `workerd` in `allowBuilds`). It pulls in `workerd` (Apache-2.0) and the `cloudflare` client, all passed by `licences:check`. Usage reports are turned off by the deploy script |
 | GitHub Actions | CI steps | `actions/checkout` 7.0.1, `actions/setup-node` 7.2.0, `actions/cache` 6.1.0, `actions/upload-artifact` 7.0.2, `pnpm/action-setup` 6.1.1 | MIT | verified | 2026-12-21 | Pinned by commit SHA |
 
 ## Browser engine assessment

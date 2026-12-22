@@ -1,6 +1,6 @@
 import { loadSiteConfig } from '@pdf-tools/config';
 import { expect, test } from 'vitest';
-import { headersFile, shellPolicy } from './headers.ts';
+import { headersFile, redirectsFile, shellPolicy } from './headers.ts';
 
 const config = loadSiteConfig({ TOOL_ORIGIN: 'https://tool.example' });
 
@@ -19,8 +19,23 @@ test('adds the hosts on the list, each where it belongs', () => {
   expect(policy).toContain('frame-src https://tool.example blob: https://b.example;');
 });
 
+test('tells search engines to stay away from staging, on every response', () => {
+  const staging = loadSiteConfig({
+    SITE_ENV: 'staging',
+    SHELL_ORIGIN: 'https://shell.example',
+    TOOL_ORIGIN: 'https://tool.example',
+  });
+  expect(headersFile(staging)).toBe(
+    `/*\n  Content-Security-Policy: ${shellPolicy(staging)}\n  X-Content-Type-Options: nosniff\n  X-Robots-Tag: noindex, nofollow\n`,
+  );
+});
+
 test('writes them for every page, for static hosting', () => {
   expect(headersFile(config)).toBe(
     `/*\n  Content-Security-Policy: ${shellPolicy(config)}\n  X-Content-Type-Options: nosniff\n`,
   );
+});
+
+test('sends the root to the default locale with a redirect of the server', () => {
+  expect(redirectsFile({ defaultLocale: 'ar' })).toBe('/ /ar/ 302\n');
 });

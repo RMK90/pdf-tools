@@ -6,7 +6,7 @@ import {
   type FrameMessage,
 } from '@pdf-tools/frame-protocol';
 import { createTranslator, isLocale, locales, type Locale } from '@pdf-tools/i18n';
-import { startEngine } from '@pdf-tools/pdf-core';
+import { startEngine } from '@pdf-tools/pdf-core/browser';
 import type { FrameTool } from '@pdf-tools/tools';
 import { mountTool } from '@pdf-tools/ui';
 import { operations } from './operations.ts';

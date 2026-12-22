@@ -34,11 +34,6 @@ export type OnProgress = (share: number) => void;
 export interface Engine {
   readonly open: (source: ByteSource, password?: string) => DocumentId;
   readonly pageCount: (id: DocumentId) => number;
-  /**
-   * True if the file opens without a password but its author has limited what may be done with it.
-   * A tool that writes an unprotected file must then ask for the password first.
-   */
-  readonly isRestricted: (id: DocumentId) => boolean;
   /** Scale 1 is 72 dots per inch. "fit" is the longest side in pixels. */
   readonly renderPage: (
     id: DocumentId,

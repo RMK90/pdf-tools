@@ -1,0 +1,81 @@
+# Testing on a phone
+
+This is a check by hand of the staging site on a real phone. It takes about 20 minutes per phone.
+The automatic tests cover desktop browsers only, so what you see on a phone is new information.
+
+Staging is a test copy. Search engines are told to stay away, and nothing on it is final.
+
+## What you need
+
+- A phone, charged, on Wi-Fi.
+- Test files on the phone. Use the five files from `pdf-tools-phone-test-files` in your Documents
+  folder: send them to yourself, or copy them over with a cable. They are made up and hold nothing
+  private. If they are gone, ask Claude Code to make them again.
+  - `small-1.pdf` (3 pages) and `small-2.pdf` (5 pages)
+  - `protected-password-secret.pdf`, which needs the password `secret` to open
+  - `limits-but-no-password.pdf`, which opens without a password but has limits on copying set by
+    its author
+  - `large-55mb.pdf` (55 MB, 200 pages)
+- Something to write on.
+
+## The addresses
+
+- English: https://pdf-tools-staging-shell.pdf-tools-staging.workers.dev/en/merge-pdf/
+- Arabic: https://pdf-tools-staging-shell.pdf-tools-staging.workers.dev/ar/دمج-ملفات-pdf/
+
+## What to try
+
+Do the whole list in English, then the whole list again in Arabic. In Arabic the page should read
+from right to left, with the buttons and the list mirrored.
+
+1. **Open the page.** Does it look right, with nothing cut off or overlapping?
+2. **Pick files.** Tap "Choose files" ("اختر الملفات") and pick `small-1.pdf` and `small-2.pdf`.
+   Both should appear in the list with their page counts.
+3. **Reorder.** Use the arrows to move the second file to the top. Then remove one file with its
+   remove button and add it again with "Add more files".
+4. **Merge.** Tap "Merge files" ("ادمج الملفات"). You should see "Your merged file is ready."
+5. **Download.** Tap the download button. Open the file in the phone's PDF viewer. It should have
+   8 pages, in the order you chose.
+6. **Password-protected file.** Tap "Start again", then pick `protected-password-secret.pdf` and
+   `small-1.pdf`. The page should ask for a password. Try a wrong one first, then `secret`. Merge
+   and download.
+7. **File with limits but no password.** Start again, pick `limits-but-no-password.pdf` and
+   `small-1.pdf`. It should merge with no question asked.
+8. **Large file.** Start again, pick `large-55mb.pdf` and `small-1.pdf`. Merge and download. Note
+   roughly how long it took. On a phone, a warning that the files are a lot for the device appears
+   only above 60 MB, so no warning is expected here.
+9. **Cancel.** Start the large merge again and tap "Cancel" while it works. Your files should still
+   be there. Merge again: it should work.
+10. **Rotate the phone** while files are in the list, and again on the result. Nothing should be
+    lost or cut off.
+11. **Dark mode.** Switch the phone to dark mode and look at the page again. Is all text readable?
+12. **Open without ads.** Go back to the page and tap "Open without ads" ("افتح الأداة من دون
+    إعلانات"). The tool opens on a page of its own. Merge the two small files there.
+13. **Language switch.** Use the language link at the top. It should lead to the same page in the
+    other language.
+
+If you have more than one browser on the phone (for example Chrome and Samsung Internet, or
+Safari and Firefox), repeat steps 1 to 8 in the second one.
+
+## What to write down
+
+For each phone and browser:
+
+- Phone model, for example "Samsung Galaxy A54" or "iPhone 13"
+- Browser and, if you can find it, its version
+- For each step that went wrong: the step number, the language, the file sizes, and what you saw.
+  A screenshot helps.
+- How long the large merge took, roughly
+- Anything that looked odd, even if it worked
+
+A filled-in example:
+
+```
+Phone: iPhone 13, Safari
+English: all fine. Large merge about 25 seconds.
+Arabic: step 3, the arrows point the wrong way. Screenshot attached.
+Dark mode: the file list has grey text on grey, hard to read.
+```
+
+Paste your notes into the planning chat. Nothing on the site reports anything back to us, so your
+notes are the only record.
