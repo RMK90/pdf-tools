@@ -8,10 +8,10 @@ Read this first after a restart. One branch and one PR per batch, merged when CI
 | A mobile performance | `s10a-mobile-perf` | merged (#13), on staging, live checks passed |
 | B images | `s10b-images` | merged (#14) |
 | C protection | `s10c-protection` | merged (#15) |
-| D signing and forms | `s10d-sign-forms` | built, in review (#16) |
-| E text stamps | `s10e-stamps` | built, in review (#17) |
+| D signing and forms | `s10d-sign-forms` | merged (#16) |
+| E text stamps | `s10e-stamps` | merged (#17) |
 | F crop and properties | `s10f-crop-metadata` | built, in review (#18) |
-| G links and leftovers | `s10g-links-perf` | built, in review |
+| G links and leftovers | `s10g-links-perf` | built, in review (#19) |
 
 ## Tools done
 
@@ -79,4 +79,4 @@ None.
 
 ## Next step
 
-Merge D, E, F and G in this order, bringing `main` into each first, and deploying after each. Then the report.
+Merge F and G in this order, bringing `main` into each first, and deploying after each. Then the report.

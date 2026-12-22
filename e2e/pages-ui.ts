@@ -96,7 +96,8 @@ export async function tick(control: Locator): Promise<void> {
 
 export async function download(page: Page, link: Locator) {
   const event = page.waitForEvent('download');
-  await link.click();
+  // The results have just made the frame grow, see "press".
+  await press(link);
   const done = await event;
   return { name: done.suggestedFilename(), bytes: readFileSync(await done.path()) };
 }
