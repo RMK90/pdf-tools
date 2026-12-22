@@ -9,7 +9,9 @@ const MB = 1000 * KB;
  */
 export function formatBytes(locale: Locale, bytes: number): string {
   const [value, unit] =
-    bytes < MB ? [bytes / KB, 'size.kilobytes'] : [bytes / MB, 'size.megabytes'];
+    bytes < MB
+      ? ([bytes / KB, 'size.kilobytes'] as const)
+      : ([bytes / MB, 'size.megabytes'] as const);
   const number = new Intl.NumberFormat(locale, {
     maximumFractionDigits: value < 10 ? 1 : 0,
     numberingSystem: 'latn',
