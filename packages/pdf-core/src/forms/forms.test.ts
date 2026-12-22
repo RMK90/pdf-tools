@@ -273,3 +273,16 @@ test('flattening does not bring out what the file hides', async () => {
   // Also not left behind in the file.
   expect(pdf.loadPage(0).getAnnotations()).toEqual([]);
 });
+
+test('what flattening takes out is not left in the saved file', async () => {
+  const document = new mupdf.PDFDocument();
+  document.insertPage(-1, document.addPage([0, 0, 300, 300], 0, {}, ''));
+  const note = document.loadPage(0).createAnnotation('Text');
+  note.setRect([20, 20, 40, 40]);
+  note.setContents('Only for my colleagues');
+  note.update();
+  const id = engine.open(bytesSource(new Uint8Array(document.saveToBuffer('').asUint8Array())));
+  const flat = engine.flatten(id, { forms: false, annotations: true });
+  const saved = await engine.save(flat, { protectLike: id }).text();
+  expect(saved).not.toContain('Only for my colleagues');
+});
