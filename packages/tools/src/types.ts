@@ -13,7 +13,15 @@ export interface ToolRunner {
    * Name of the function in apps/tool-frame/src/operations.ts. It also names the results, from the
    * name of the file and what was done (docs/tools/pages.md).
    */
-  readonly operation: 'merge' | 'split' | 'extract-pages' | 'delete-pages' | 'reorder' | 'rotate';
+  readonly operation:
+    | 'merge'
+    | 'split'
+    | 'extract-pages'
+    | 'delete-pages'
+    | 'reorder'
+    | 'rotate'
+    | 'compress'
+    | 'compress-to-size';
   readonly minFiles: number;
   /** Shows the pages of the file in a grid. Only for tools that take one file. */
   readonly pages?: PageGridSetup;

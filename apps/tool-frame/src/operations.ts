@@ -1,6 +1,7 @@
-import type { DocumentId, OnProgress, RemoteEngine } from '@pdf-tools/pdf-core';
+import type { CompressPreset, DocumentId, OnProgress, RemoteEngine } from '@pdf-tools/pdf-core';
 import type { ToolRunner } from '@pdf-tools/tools';
 import { keptPages, type PageChoice, type PageItem } from '@pdf-tools/ui';
+import { targetBytes } from './compress-plan.ts';
 import { resultName } from './names.ts';
 import { partSuffix, splitGroups, type SplitOptions } from './split-plan.ts';
 import type { NamedBlob, Operation, Output, Task } from './workspace.ts';
@@ -50,7 +51,65 @@ export const operations: Readonly<Record<ToolRunner['operation'], Operation>> = 
     single(engine, task, 'remove', '-pages-deleted.pdf', onProgress),
   reorder: (engine, task, onProgress) => single(engine, task, 'act', '-reordered.pdf', onProgress),
   rotate: (engine, task, onProgress) => single(engine, task, 'act', '-rotated.pdf', onProgress),
+
+  compress: async (engine, task, onProgress) => {
+    const { id, name, size } = oneFile(task);
+    const original = await firstPage(engine, id);
+    const { file, unchanged, preview } = await engine.compress(
+      id,
+      { preset: presetOf(task.options['preset']), ...extras(task), preview: PREVIEW_SIZE },
+      onProgress,
+    );
+    const report = { before: size, unchanged, original, result: preview };
+    return { name: resultName(name, '-compressed.pdf'), blob: file, report };
+  },
+
+  'compress-to-size': async (engine, task, onProgress) => {
+    const { id, name, size } = oneFile(task);
+    const target = targetBytes(task.options);
+    const original = await firstPage(engine, id);
+    const rasterise = task.options['rasterise'] === true;
+    const result = await engine.compressToSize(
+      id,
+      { target, ...extras(task), rasterise, preview: PREVIEW_SIZE },
+      onProgress,
+    );
+    const { file, unchanged, reached, rasterised, preview } = result;
+    const report = {
+      before: size,
+      unchanged,
+      target,
+      reached,
+      rasterised,
+      original,
+      result: preview,
+    };
+    return { name: resultName(name, '-compressed.pdf'), blob: file, report };
+  },
 };
+
+/** Longest side of the pictures of the first page before and after, in pixels. */
+const PREVIEW_SIZE = 240;
+
+const PRESETS = ['light', 'balanced', 'strong'] as const;
+const presetOf = (value: unknown): CompressPreset =>
+  PRESETS.find((preset) => preset === value) ?? 'balanced';
+
+const extras = ({ options }: Task) => ({
+  grayscale: options['grayscale'] === true,
+  stripMetadata: options['stripMetadata'] === true,
+});
+
+/** A page that cannot be drawn leaves its picture out, not the result. */
+const firstPage = (engine: RemoteEngine, id: DocumentId) =>
+  engine.renderPage(id, 0, { fit: PREVIEW_SIZE }).catch(() => undefined);
+
+function oneFile({ ids: [id], names: [name], sizes: [size] }: Task) {
+  if (id === undefined || name === undefined || size === undefined) {
+    throw new Error('Compressing needs one open file');
+  }
+  return { id, name, size };
+}
 
 /** The tools for pages take one file, whose pages are known once it is open. */
 function onePdf({ ids: [id], names: [name], pages }: Task) {

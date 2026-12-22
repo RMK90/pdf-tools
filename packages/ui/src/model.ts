@@ -42,8 +42,26 @@ export type JobState =
       readonly type: 'done';
       /** When the work made several files: each of them. The fields above are then their ZIP. */
       readonly parts?: readonly ResultFile[];
+      /** When the work made the file smaller: by how much, and how it looks. */
+      readonly report?: SizeReport;
     })
   | { readonly type: 'failed'; readonly code: ErrorCode };
+
+/** What compressing did. Stays in the frame, like everything about a document. */
+export interface SizeReport {
+  /** Size of the input, in bytes. */
+  readonly before: number;
+  /** Nothing got smaller, so the result is the input as it was. */
+  readonly unchanged: boolean;
+  /** For a target size: the target in bytes, and whether the result is at or below it. */
+  readonly target?: number;
+  readonly reached?: boolean;
+  /** Pages were turned into pictures, at the person's request. */
+  readonly rasterised?: boolean;
+  /** The first page before and after. */
+  readonly original?: Thumbnail | undefined;
+  readonly result?: Thumbnail | undefined;
+}
 
 export interface ResultFile {
   readonly url: string;

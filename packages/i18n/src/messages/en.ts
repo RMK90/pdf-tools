@@ -102,6 +102,19 @@ export const en = {
   'result.downloadAll': 'Download all as {name}',
   'result.change': 'Change files or options',
   'result.restart': 'Start again',
+  'size.saved': 'From {before} to {after}: {saving} smaller.',
+  'size.unchanged':
+    'This file could not be made smaller, so you get it back unchanged, at {before}.',
+  'size.reached': 'It fits within {target}.',
+  'size.unreached':
+    'The smallest this file can be made is {after}, above the {target} you asked for.',
+  'size.asPictures': 'Turn every page into a picture to make it smaller',
+  'size.asPicturesLoses':
+    'Last resort. Text can no longer be selected, searched or read aloud, and links, bookmarks, comments and form fields are lost.',
+  'size.pictures': 'Every page is now a picture. Text can no longer be selected or searched.',
+  'size.before': 'Before',
+  'size.after': 'After',
+  'size.noPicture': 'No picture of this page',
   'error.unsupported-file': 'This is not a file that this tool can read.',
   'error.encrypted-needs-password': 'One of the files needs its password first.',
   'error.too-large': 'These files are too large for this browser. Try smaller files.',

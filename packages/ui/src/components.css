@@ -446,3 +446,44 @@
     justify-self: end;
   }
 }
+
+.choice-hint {
+  margin-block: 0 var(--space-2);
+  padding-inline-start: calc(1.25rem + var(--space-2));
+}
+
+/* The same size whatever the outcome, so that the height of the frame tells nothing. */
+.size-report {
+  display: grid;
+  gap: var(--space-4);
+  inline-size: 100%;
+}
+.size-pictures {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-4);
+}
+.size-page {
+  margin: 0;
+  text-align: center;
+}
+.size-frame {
+  display: grid;
+  place-items: center;
+  inline-size: 15rem;
+  max-inline-size: 40vw;
+  aspect-ratio: 1;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+.size-frame canvas {
+  max-inline-size: 100%;
+  max-block-size: 100%;
+}
+.size-text {
+  block-size: 10rem;
+  overflow-y: auto;
+}
+.size-text p {
+  margin-block: 0 var(--space-2);
+}

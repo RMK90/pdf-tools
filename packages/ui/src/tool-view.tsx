@@ -21,6 +21,8 @@ export interface ToolViewProps {
   readonly maxBytes: number;
   /** Above this, the work may fail on this device, so people are told before they start. */
   readonly comfortable: { readonly bytes: number; readonly pages: number };
+  /** The options an exact-need page starts with, such as a target size. */
+  readonly preset?: OptionValues | undefined;
 }
 
 /** Shows any tool that takes files and makes one, from its registry entry (SPECS.md 5.2). */
@@ -33,11 +35,11 @@ export function mountTool(root: Element, props: ToolViewProps): void {
   );
 }
 
-function ToolView({ tool, model, locale, maxBytes, comfortable }: ToolViewProps) {
+function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolViewProps) {
   const [state, setState] = useState(model.state);
   useEffect(() => model.subscribe(setState), [model]);
   // Kept here, so that the choices survive a look at the result.
-  const [options, setOptions] = useState(() => defaultsOf(tool.fields));
+  const [options, setOptions] = useState(() => ({ ...defaultsOf(tool.fields), ...preset }));
   // Always the same function, so that listeners on the page are set up once.
   const [addFiles] = useState(() => (files: readonly File[]) => {
     model.add(files);
@@ -70,6 +72,9 @@ function ToolView({ tool, model, locale, maxBytes, comfortable }: ToolViewProps)
           }}
           onRestart={() => {
             model.restart();
+          }}
+          onAsPictures={() => {
+            void model.start({ ...options, rasterise: true });
           }}
         />
       )}

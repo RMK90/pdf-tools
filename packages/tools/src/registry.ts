@@ -1,4 +1,5 @@
 import { toolContent } from '@pdf-tools/i18n';
+import { compress, compressToSize } from './compress.ts';
 import { merge } from './merge.ts';
 import { deletePages, extractPages, reorder, rotate, split } from './page-tools.ts';
 import type { ToolDefinition } from './types.ts';
@@ -12,6 +13,8 @@ export const tools: readonly ToolDefinition[] = [
   deletePages,
   reorder,
   rotate,
+  compress,
+  compressToSize,
 ];
 
 const problems = findRegistryProblems(tools, toolContent);

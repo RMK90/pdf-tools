@@ -1,4 +1,6 @@
 import type { Locale } from '../locales.ts';
+import { compress } from './compress.ts';
+import { compressToSize } from './compress-to-size.ts';
 import { deletePages } from './delete-pages.ts';
 import { extractPages } from './extract-pages.ts';
 import { merge } from './merge.ts';
@@ -15,4 +17,6 @@ export const toolContent: Readonly<Record<string, ToolContent<Locale>>> = {
   'delete-pages': deletePages,
   reorder,
   rotate,
+  compress,
+  'compress-to-size': compressToSize,
 };
