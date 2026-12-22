@@ -11,8 +11,16 @@ import { stagingTargets, type Target } from './targets.ts';
  * Needs a session of "pnpm exec wrangler login" on this computer. Nothing secret is stored here.
  */
 const FOLDER = 'dist-staging';
+/** This computer's environment, without any site settings it may hold. */
+const inherited = Object.fromEntries(
+  Object.entries(process.env).filter(
+    ([name]) => !['SITE_ENV', 'SHELL_ORIGIN', 'TOOL_ORIGIN', 'API_ORIGIN'].includes(name),
+  ),
+);
+/** The checks and the browser tests run on a development build, as in CI. */
+const local = { ...inherited, WRANGLER_SEND_METRICS: 'false' };
 const env = {
-  ...process.env,
+  ...inherited,
   SITE_ENV: 'staging',
   SHELL_ORIGIN: stagingTargets.shell.origin,
   TOOL_ORIGIN: stagingTargets.tool.origin,
@@ -20,9 +28,13 @@ const env = {
   WRANGLER_SEND_METRICS: 'false',
 };
 
-const run = (command: string, options: { quiet?: boolean } = {}) =>
+const run = (command: string, options: { quiet?: boolean; local?: boolean } = {}) =>
   new Promise<{ code: number; output: string }>((resolve) => {
-    const child = spawn(command, { shell: true, env, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(command, {
+      shell: true,
+      env: options.local === true ? local : env,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
     let output = '';
     for (const stream of [child.stdout, child.stderr]) {
       stream.on('data', (chunk: Buffer) => {
@@ -40,10 +52,12 @@ function fail(message: string): never {
   process.exit(1);
 }
 
-async function step(name: string, commands: readonly string[]): Promise<void> {
+async function step(name: string, commands: readonly string[], local = false): Promise<void> {
   console.log(`\n== ${name}`);
   // Independent checks run side by side; their output is shown only when one fails.
-  const results = await Promise.all(commands.map((command) => run(command, { quiet: true })));
+  const results = await Promise.all(
+    commands.map((command) => run(command, { quiet: true, local })),
+  );
   for (const [index, { code, output }] of results.entries()) {
     if (code !== 0) fail(`${commands[index] ?? ''} failed:\n${output}`);
     console.log(`ok  ${commands[index] ?? ''}`);
@@ -88,15 +102,13 @@ if (git('branch', '-r', '--contains', revision) === '') {
 loadSiteConfig(env);
 
 // 2. The same checks as CI. The browser tests use the development build in "dist".
-await step('Checks', [
-  'pnpm lint',
-  'pnpm typecheck',
-  'pnpm test',
-  'pnpm i18n:check',
-  'pnpm licences:check',
-]);
-await step('Development build', ['pnpm build']);
-await step('Browser tests and budget', ['pnpm test:e2e', 'pnpm budget:check']);
+await step(
+  'Checks',
+  ['pnpm lint', 'pnpm typecheck', 'pnpm test', 'pnpm i18n:check', 'pnpm licences:check'],
+  true,
+);
+await step('Development build', ['pnpm build'], true);
+await step('Browser tests and budget', ['pnpm test:e2e', 'pnpm budget:check'], true);
 
 // 3. Build for staging, in folders of their own, and check what came out.
 await step('Notices', ['pnpm notices:build']);
