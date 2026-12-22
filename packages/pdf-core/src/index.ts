@@ -43,3 +43,5 @@ export interface EngineSession {
   /** Stops the worker. This is the only way to give its memory back to the browser. */
   end(): void;
 }
+export type { PageCrop, SeenBox } from './crop.ts';
+export type { DocumentProperties } from './properties.ts';

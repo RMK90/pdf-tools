@@ -124,6 +124,32 @@ export const goldenCases: readonly GoldenCase[] = [
     ),
     fill('form-xfa', { name: 'Zoë' }, flatten),
   ]),
+  {
+    name: 'crop-turned',
+    operation: { type: 'crop', crops: [{ page: 0, box: [40, 30, 300, 200] }] },
+    inputs: inputs(['form-detailed']),
+  },
+  {
+    name: 'crop-structure',
+    operation: {
+      type: 'crop',
+      crops: [0, 2].map((page) => ({ page, box: [30, 40, 400, 300] as const })),
+    },
+    inputs: inputs(['structure']),
+  },
+  {
+    name: 'properties-changed',
+    operation: {
+      type: 'set-properties',
+      properties: { title: 'عنوان', author: 'Ann', subject: '', keywords: 'a, b' },
+    },
+    inputs: inputs(['structure']),
+  },
+  {
+    name: 'properties-removed',
+    operation: { type: 'set-properties', properties: 'remove' },
+    inputs: inputs(['properties']),
+  },
   flatten('forms', { forms: true, annotations: false }),
   flatten('structure', { forms: false, annotations: true }),
   flatten('form-pages', { forms: true, annotations: true }),
