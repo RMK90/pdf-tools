@@ -13,7 +13,6 @@ export const merge: ToolContent<Locale> = {
       howTo: [
         'Choose your PDF files, or drop them on the tool.',
         'Drag the files into the order you want, or use the arrow buttons.',
-        'If you like, choose what happens to the bookmarks.',
         'Select “Merge files”, then download the result.',
       ],
       faq: [
@@ -59,7 +58,6 @@ export const merge: ToolContent<Locale> = {
       howTo: [
         'اختر ملفات PDF، أو أفلِتها فوق الأداة.',
         'اسحب الملفات إلى الترتيب الذي تريده، أو استخدم أزرار الأسهم.',
-        'اختر ما يحدث للإشارات المرجعية إن أردت.',
         'اضغط «ادمج الملفات»، ثم نزّل النتيجة.',
       ],
       faq: [
@@ -105,31 +103,13 @@ export const merge: ToolContent<Locale> = {
       start: 'Merge files',
       working: 'Merging your files…',
       done: 'Your merged file is ready.',
-      options: {
-        outline: {
-          label: 'Bookmarks',
-          choices: {
-            keep: 'Keep the bookmarks of every file',
-            nest: 'Group them under the name of each file',
-            none: 'Leave bookmarks out',
-          },
-        },
-      },
+      options: {},
     },
     ar: {
       start: 'ادمج الملفات',
       working: 'جارٍ دمج ملفاتك…',
       done: 'ملفك المدموج جاهز.',
-      options: {
-        outline: {
-          label: 'الإشارات المرجعية',
-          choices: {
-            keep: 'الاحتفاظ بالإشارات المرجعية لكل ملف',
-            nest: 'تجميعها تحت اسم كل ملف',
-            none: 'من دون إشارات مرجعية',
-          },
-        },
-      },
+      options: {},
     },
   },
   variants: {},

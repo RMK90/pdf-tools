@@ -8,7 +8,8 @@ export const merge: ToolDefinition = {
   slugs: { en: 'merge-pdf', ar: 'دمج-ملفات-pdf' },
   accepts: ['application/pdf'],
   multiFile: true,
-  options: z.strictObject({ outline: z.enum(['keep', 'nest', 'none']).default('keep') }),
+  // Bookmarks are always kept (D-040). The engine's other outline modes are not offered.
+  options: z.strictObject({}),
   limits: { maxBytes: 500_000_000 },
   run: { kind: 'browser', operation: 'merge', minFiles: 2 },
 };

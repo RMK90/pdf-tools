@@ -68,8 +68,6 @@ export function controls(frame: Frame, locale: Locale) {
     remove: (name: string) => button(t('files.remove', { name: isolate(name) })),
     password: (name: string) => frame.getByLabel(t('password.label', { name })),
     unlock: button(t('password.submit')),
-    outline: (choice: 'keep' | 'nest' | 'none') =>
-      frame.getByLabel(labels[locale].options.outline?.choices?.[choice] ?? '', { exact: true }),
     texts: labels[locale],
     t,
   };

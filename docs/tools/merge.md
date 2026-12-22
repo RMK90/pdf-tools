@@ -9,7 +9,7 @@ in order. The tools for pages use the same code; what they add is in `docs/tools
 | Structure | What happens |
 | --- | --- |
 | Pages | Content, all boxes, rotation, tab order. Fonts and images shared within a file are stored once |
-| Bookmarks | Option `outline`: `keep` (one list after the other), `nest` (under one entry per file, titled with the file's name) or `none`. Colour, style and open or closed state are kept |
+| Bookmarks | Always kept: the lists of the files one after the other (D-040). Colour, style and open or closed state are kept. The engine can also nest them under one entry per file (`nest`) or leave them out (`none`); the golden cases cover both, but the tool does not offer them |
 | Links | Links inside a file lead to the copied page. A link whose target does not exist in its own file is left without a target, so it can never lead into another file |
 | Named destinations | Kept, also those of old files. Renamed when two files use the same name |
 | Annotations | Kept, with replies and pop-ups |

@@ -45,6 +45,7 @@ Decision log. Append only. Decided items change only with owner approval, record
 | D-037 | 2026-12-22 | Results are named on the device from the name of the chosen file and what was done, such as `report-pages-1-3.pdf` or `report-rotated.pdf`. Names lose control and direction characters and are cut at 80 letters. They are never written into the file. `merge` keeps `merged.pdf` | People find their files by name. Nothing of the name reaches the shell or the result's metadata |
 | D-038 | 2026-12-22 | Several results also come as one ZIP, made in the worker from the saved files, without compression, with `fflate` 0.8.4 (MIT) | PDF files are compressed already. Made from the saved files, so that the parts need not stay open in the engine |
 | D-039 | 2026-12-22 | Tool problems that depend on the document, such as a file without bookmarks to split at, are explained inside the frame and keep the start button waiting. They are not error codes | Every error code reaches the shell. A new one would tell it something about the document |
+| D-040 | 2026-12-22 | The merge tool has no bookmarks option: it always keeps the bookmarks of every file, one list after the other. The engine keeps its `nest` and `none` modes and their golden cases, unexposed | Owner decision. One choice fewer for a result that nearly everyone wants |
 
 ### Conditions of D-026
 

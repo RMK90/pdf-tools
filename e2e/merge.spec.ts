@@ -91,10 +91,6 @@ for (const { path, locale } of mergePages) {
       await expect(ui.names).toHaveText(['b.pdf', 'a.pdf']);
       await expect(ui.remove('a.pdf')).toBeFocused();
 
-      await ui.outline('keep').focus();
-      await page.keyboard.press('ArrowDown');
-      await expect(ui.outline('nest')).toBeChecked();
-      await expect(ui.outline('nest')).toBeFocused();
       // WebKit on Windows cannot move focus with Tab, on any page.
       if (browserName !== 'webkit') {
         await page.keyboard.press('Tab');
@@ -114,7 +110,6 @@ for (const { path, locale } of mergePages) {
       await page.keyboard.press('Enter');
       await expect(ui.names).toHaveText(['b.pdf', 'a.pdf']);
       await expect(ui.start).toBeFocused();
-      await expect(ui.outline('nest')).toBeChecked();
     });
 
     test('has no accessibility problems at any step', async ({ page }) => {
@@ -383,21 +378,17 @@ test('merging can be cancelled and started again while offline', async ({ page }
   expect(openPdf(merged).countPages()).toBe(3000);
 });
 
-test('the bookmarks option decides what becomes of them', async ({ page }) => {
-  const { frame, ui } = await start(page);
+test('merging keeps the bookmarks of every file, and asks nothing about them', async ({
+  page,
+}) => {
+  const { frame } = await start(page);
   await chooseFiles(frame, [fixtureFile('structure'), pdfFile('second.pdf', 1)]);
-  const titles = async () =>
-    openPdf(await download(page, frame))
-      .loadOutline()
-      ?.map(({ title }) => title);
-
-  await ui.outline('nest').check();
+  await expect(frame.locator('fieldset, input[type=radio]')).toHaveCount(0);
   await merge(frame);
-  expect(await titles()).toEqual(['structure', 'second']);
-  await ui.change.click();
-  await ui.outline('none').check();
-  await merge(frame);
-  expect(await titles()).toBeUndefined();
+  const titles = (pdf: mupdf.PDFDocument) => pdf.loadOutline()?.map(({ title }) => title);
+  const kept = titles(openPdf(fixtureFile('structure').buffer));
+  expect(kept?.length).toBeGreaterThan(0);
+  expect(titles(openPdf(await download(page, frame)))).toEqual(kept);
 });
 
 test('a file name cannot disturb the direction of the text around it', async ({ page }) => {

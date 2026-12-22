@@ -1,4 +1,4 @@
-import type { DocumentId, MergeOptions, OnProgress, RemoteEngine } from '@pdf-tools/pdf-core';
+import type { DocumentId, OnProgress, RemoteEngine } from '@pdf-tools/pdf-core';
 import type { ToolRunner } from '@pdf-tools/tools';
 import { keptPages, type PageChoice, type PageItem } from '@pdf-tools/ui';
 import { resultName } from './names.ts';
@@ -11,7 +11,8 @@ const SHARE_OF_MAKING = 0.9;
 /** The work of each tool, by the name in its registry entry. */
 export const operations: Readonly<Record<ToolRunner['operation'], Operation>> = {
   merge: async (engine, task, onProgress) => {
-    const merged = await engine.merge(task.ids, mergeOptions(task), (share) => {
+    // Bookmarks are always kept (D-040).
+    const merged = await engine.merge(task.ids, { outline: 'keep' }, (share) => {
       onProgress(share * SHARE_OF_MAKING);
     });
     return { name: 'merged.pdf', blob: await saveAndClose(engine, merged) };
@@ -131,12 +132,4 @@ async function saveAndClose(engine: RemoteEngine, document: DocumentId): Promise
   } finally {
     await engine.close(document);
   }
-}
-
-function mergeOptions({ options: { outline }, names }: Task): MergeOptions {
-  if (outline === 'none') return { outline };
-  if (outline === 'nest') {
-    return { outline, titles: names.map((name) => name.replace(/\.pdf$/i, '')) };
-  }
-  return { outline: 'keep' };
 }
