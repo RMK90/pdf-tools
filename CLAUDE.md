@@ -120,7 +120,7 @@ pnpm corpus:run
 2. Add its `ToolDefinition` in `packages/tools/src/`, and list it in `registry.ts`.
 3. For a tool that runs in the browser, add its work to `apps/tool-frame/src/operations.ts`, under the name in `run.operation`. It gets open documents and options, and returns a `Blob`.
 
-The interface needs no code. `packages/ui` builds it from the registry entry: file field, list, password prompt, options, progress, result and errors. The options panel comes from the Zod schema, which may hold choices (`z.enum`), switches (`z.boolean`) and numbers with limits, each with a default. The build also makes the page without ads on the tool origin.
+The interface needs no code. `packages/ui` builds it from the registry entry: file field, list, password prompt, options, progress, result and errors. The options panel comes from the Zod schema, which may hold choices (`z.enum`), switches (`z.boolean`) and numbers with limits, each with a default. The build also places the frame document of each tool page on the tool origin, at the same path.
 
 Pages, language links, sitemap entries and browser tests follow from the registry. The build fails if text is missing in any locale. UI strings go in `packages/i18n/src/messages/`.
 

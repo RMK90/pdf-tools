@@ -49,9 +49,7 @@ from right to left, with the buttons and the list mirrored.
 10. **Rotate the phone** while files are in the list, and again on the result. Nothing should be
     lost or cut off.
 11. **Dark mode.** Switch the phone to dark mode and look at the page again. Is all text readable?
-12. **Open without ads.** Go back to the page and tap "Open without ads" ("افتح الأداة من دون
-    إعلانات"). The tool opens on a page of its own. Merge the two small files there.
-13. **Language switch.** Use the language link at the top. It should lead to the same page in the
+12. **Language switch.** Use the language link at the top. It should lead to the same page in the
     other language.
 
 If you have more than one browser on the phone (for example Chrome and Samsung Internet, or

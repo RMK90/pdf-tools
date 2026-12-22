@@ -39,6 +39,7 @@ Decision log. Append only. Decided items change only with owner approval, record
 | D-031 | 2026-12-22 | Staging is hosted on the Cloudflare free plan, as Workers static assets rather than Pages. Resolves P-004 for the staging site only | Owner chose Cloudflare. Cloudflare now points new direct-upload sites to Workers. The `_headers` and `_redirects` files and a real 404 status are documented for it, and requests for static files are free and unlimited |
 | D-032 | 2026-12-22 | Staging addresses: the workers.dev subdomain `pdf-tools-staging`, with the Workers `pdf-tools-staging-shell` and `pdf-tools-staging-tool` | Owner chose the subdomain. One Worker per origin keeps the two origins apart |
 | D-033 | 2026-12-22 | `/` on the shell is a 302 redirect of the server to the default locale | A temporary redirect, so the default locale can change later without browsers having cached it |
+| D-034 | 2026-12-22 | Standalone mode is removed. Supersedes condition 5 of D-026; conditions 1 to 4 stay in force. The tool origin serves only frame documents, and one opened as a page sends people to the shell page of the same tool and locale | Owner decision. The residual risks of architecture A stay accepted, limited by conditions 1 to 4 |
 
 ### Conditions of D-026
 
@@ -46,7 +47,7 @@ Decision log. Append only. Decided items change only with owner approval, record
 2. Only ad setups that render every creative in a cross-origin frame (SafeFrame or equivalent) are eligible. No network or wrapper that injects creatives into the page DOM.
 3. Ad slots are fixed, reserved, labelled containers. Never inside or overlapping the tool frame, never within a configured minimum distance of it, no sticky, floating, overlay or interstitial formats.
 4. Public wording must be "ads cannot read your file", never "no third-party code on the page". The residual risks in `docs/THREAT_MODEL.md` stay documented as accepted.
-5. Standalone mode: the tool origin serves each tool as a page of its own without ads, and every shell tool page links to it.
+5. Standalone mode: the tool origin serves each tool as a page of its own without ads, and every shell tool page links to it. Superseded by D-034.
 
 ## Pending
 
