@@ -176,8 +176,10 @@ async function run(engine: Engine, { operations, pages, truthFile }: RunWork): P
     /** Every text field that may be changed gets a value, and is then made part of the page. */
     async fillForm() {
       const { fields } = engine.formFields(id);
-      const values = fields.flatMap(({ key, type }) => (type === 'text' ? [[key, 'أ1']] : []));
-      await expectSaved(engine.fillForm(id, Object.fromEntries(values), { flatten: true }));
+      const texts = fields.filter(({ type }) => type === 'text');
+      const values: Record<string, string> = {};
+      for (const { key } of texts) values[key] = 'أ1';
+      await expectSaved(engine.fillForm(id, values, { flatten: true }));
     },
     async flatten() {
       await expectSaved(engine.flatten(id, { forms: true, annotations: true }));

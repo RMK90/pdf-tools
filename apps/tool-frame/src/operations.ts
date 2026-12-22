@@ -77,7 +77,8 @@ export const operations: Readonly<Record<ToolRunner['operation'], WorkspaceSetup
 
   protect: async (engine, task) => {
     const { id, name } = oneFile(task);
-    const { newPassword: password, options } = task;
+    const { options, input } = task;
+    const { newPassword: password } = input;
     // The interface does not start without one.
     if (password === undefined) throw new Error('Protecting needs a password');
     const forbid = {
@@ -95,6 +96,29 @@ export const operations: Readonly<Record<ToolRunner['operation'], WorkspaceSetup
     const { id, name } = oneFile(task);
     const { file, had } = await engine.unlock(id);
     return { name: resultName(name, '-unlocked.pdf'), blob: file, report: { type: 'unlock', had } };
+  },
+
+  sign: async (engine, task, onProgress) => {
+    const { contents = [], places = [] } = task.input.stamps ?? {};
+    return changed(engine, task, '-signed.pdf', (id) =>
+      engine.stamp(id, contents, places, (share) => {
+        onProgress(share * SHARE_OF_MAKING);
+      }),
+    );
+  },
+
+  'fill-form': async (engine, task) => {
+    const flatten = task.options['flatten'] === true;
+    return changed(engine, task, '-filled.pdf', (id) =>
+      engine.fillForm(id, task.input.formValues ?? {}, { flatten }),
+    );
+  },
+
+  flatten: async (engine, task) => {
+    const what = task.options['what'];
+    return changed(engine, task, '-flattened.pdf', (id) =>
+      engine.flatten(id, { forms: what !== 'comments', annotations: what !== 'forms' }),
+    );
   },
 
   compress: async (engine, task, onProgress) => {
@@ -132,6 +156,18 @@ export const operations: Readonly<Record<ToolRunner['operation'], WorkspaceSetup
     return { name: resultName(name, '-compressed.pdf'), blob: file, report };
   },
 };
+
+/** A changed copy of the one file, saved by the password rule (D-043). */
+async function changed(
+  engine: RemoteEngine,
+  task: Task,
+  suffix: string,
+  change: (id: DocumentId) => Promise<DocumentId>,
+): Promise<NamedBlob> {
+  const { id, name } = oneFile(task);
+  const blob = await saveAndClose(engine, await change(id), { protectLike: id });
+  return { name: resultName(name, suffix), blob };
+}
 
 /** Longest side of the pictures of the first page before and after, in pixels. */
 const PREVIEW_SIZE = 240;

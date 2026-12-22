@@ -1,16 +1,19 @@
 import { isolate, type Locale } from '@pdf-tools/i18n';
+import type { FormValues } from '@pdf-tools/pdf-core';
 import type { FrameTool, ToolRunner } from '@pdf-tools/tools';
 import { render } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { FileList } from './file-list.tsx';
 import { FilePicker } from './file-picker.tsx';
+import { FormFill } from './form-fill.tsx';
 import { formatBytes } from './format.ts';
 import { Result, Working } from './job.tsx';
-import type { JobState, Notice, OptionValues, ToolModel, ToolState } from './model.ts';
+import type { JobState, Notice, OptionValues, ToolModel, ToolState, WorkInput } from './model.ts';
 import { NewPassword, type NewPasswordHandle } from './new-password.tsx';
 import { defaultsOf, OptionsPanel } from './options-panel.tsx';
 import { PageGrid } from './page-grid.tsx';
 import type { PageChoice, PageNotice, PagesState } from './pages.ts';
+import { emptySigning, signingInput, SignTool } from './sign-tool.tsx';
 import { outputParts } from './split-parts.ts';
 import { LanguageProvider, Parts, useLanguage } from './text.tsx';
 
@@ -46,13 +49,25 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
     model.add(files);
   });
   const newPassword = useRef<NewPasswordHandle>(null);
+  const [signing, setSigning] = useState(emptySigning);
+  const [formValues, setFormValues] = useState<FormValues>({});
+  // Places on pages and values of fields belong to one file. Signatures stay for the next one.
+  const fileKey = state.files[0]?.key;
+  useEffect(() => {
+    setSigning(({ made }) => ({ ...emptySigning, made }));
+    setFormValues({});
+  }, [fileKey]);
   const start = () => {
-    if (tool.run.asksNewPassword !== true) {
-      void model.start(options);
-      return;
-    }
+    const input = inputOf();
+    if (input !== undefined) void model.start(options, input);
+  };
+  /** Undefined when something is still missing, which the interface then says. */
+  const inputOf = (): WorkInput | undefined => {
+    if (tool.run.stage === 'sign') return { stamps: signingInput(signing) };
+    if (tool.run.stage === 'form') return { formValues };
+    if (tool.run.asksNewPassword !== true) return {};
     const password = newPassword.current?.take();
-    if (password !== undefined) void model.start(options, password);
+    return password === undefined ? undefined : { newPassword: password };
   };
   const root = useRef<HTMLDivElement>(null);
   useFocusAfterJob(root, state);
@@ -120,6 +135,21 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
               }}
             />
           )}
+          {tool.run.stage === 'sign' && pages !== undefined && (
+            <SignTool model={model} pages={pages} state={signing} onChange={setSigning} />
+          )}
+          {tool.run.stage === 'form' && pages !== undefined && state.form !== undefined && (
+            <FormFill
+              key={fileKey}
+              model={model}
+              pages={pages}
+              form={state.form}
+              values={formValues}
+              onChange={(key, value) => {
+                setFormValues((current) => ({ ...current, [key]: value }));
+              }}
+            />
+          )}
           {tool.run.asksNewPassword === true && <NewPassword handle={newPassword} />}
           <OptionsPanel
             fields={tool.fields}
@@ -132,7 +162,13 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
           <Start
             state={state}
             minFiles={tool.run.minFiles}
-            pageProblem={pageProblem(tool.run, pages)}
+            pageProblem={
+              tool.run.stage === 'sign' && signing.placed.length === 0
+                ? 'sign.needsOne'
+                : tool.run.stage === 'form' && state.form?.kind !== 'fields'
+                  ? 'form.needsFields'
+                  : pageProblem(tool.run, pages)
+            }
             comfortable={comfortable}
             text={labels.start}
             onStart={start}
@@ -355,7 +391,13 @@ function PageNoticeText({ change, isRemoval }: { change: PageNotice; isRemoval: 
   }
 }
 
-type PageProblem = 'parts.needsOne' | 'pages.chooseSome' | 'pages.markSome' | 'pages.keepOne';
+type PageProblem =
+  | 'parts.needsOne'
+  | 'pages.chooseSome'
+  | 'pages.markSome'
+  | 'pages.keepOne'
+  | 'sign.needsOne'
+  | 'form.needsFields';
 
 function pageProblem(run: ToolRunner, pages: PagesState | undefined): PageProblem | undefined {
   if (run.pages === undefined || pages === undefined) return undefined;

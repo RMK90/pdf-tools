@@ -1,0 +1,35 @@
+import { z } from 'zod';
+import type { ToolDefinition } from './types.ts';
+
+/** Tools that put signatures on pages and work with forms, see docs/tools/signing.md. */
+const onePdf = {
+  tier: 1,
+  phase: 1,
+  accepts: ['application/pdf'],
+  multiFile: false,
+  limits: { maxBytes: 500_000_000 },
+} as const satisfies Partial<ToolDefinition>;
+
+export const sign: ToolDefinition = {
+  ...onePdf,
+  id: 'sign',
+  slugs: { en: 'sign-pdf', ar: 'توقيع-pdf' },
+  options: z.strictObject({}),
+  run: { kind: 'browser', operation: 'sign', minFiles: 1, stage: 'sign', writesText: true },
+};
+
+export const fillForm: ToolDefinition = {
+  ...onePdf,
+  id: 'fill-form',
+  slugs: { en: 'fill-pdf-form', ar: 'تعبئة-نموذج-pdf' },
+  options: z.strictObject({ flatten: z.boolean().default(false) }),
+  run: { kind: 'browser', operation: 'fill-form', minFiles: 1, stage: 'form', writesText: true },
+};
+
+export const flatten: ToolDefinition = {
+  ...onePdf,
+  id: 'flatten',
+  slugs: { en: 'flatten-pdf', ar: 'تسطيح-pdf' },
+  options: z.strictObject({ what: z.enum(['both', 'forms', 'comments']).default('both') }),
+  run: { kind: 'browser', operation: 'flatten', minFiles: 1, writesText: true },
+};

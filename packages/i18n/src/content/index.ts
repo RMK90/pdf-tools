@@ -3,6 +3,8 @@ import { compress } from './compress.ts';
 import { compressToSize } from './compress-to-size.ts';
 import { deletePages } from './delete-pages.ts';
 import { extractPages } from './extract-pages.ts';
+import { fillForm } from './fill-form.ts';
+import { flatten } from './flatten.ts';
 import { imagesToPdf } from './images-to-pdf.ts';
 import { merge } from './merge.ts';
 import { pdfToImages } from './pdf-to-images.ts';
@@ -10,6 +12,7 @@ import { protect } from './protect.ts';
 import { reorder } from './reorder.ts';
 import { resizeImage } from './resize-image.ts';
 import { rotate } from './rotate.ts';
+import { sign } from './sign.ts';
 import { split } from './split.ts';
 import { unlock } from './unlock.ts';
 import type { ToolContent } from './types.ts';
@@ -29,4 +32,7 @@ export const toolContent: Readonly<Record<string, ToolContent<Locale>>> = {
   'resize-image': resizeImage,
   protect,
   unlock,
+  sign,
+  'fill-form': fillForm,
+  flatten,
 };

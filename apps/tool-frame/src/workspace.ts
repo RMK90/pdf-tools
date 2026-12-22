@@ -1,8 +1,12 @@
 import {
   EngineError,
+  type EngineErrorCode,
   type DocumentId,
+  type DrawnStamp,
   type EngineSession,
   type OnProgress,
+  type PicturePixels,
+  type RemoteContent,
   type RemoteEngine,
 } from '@pdf-tools/pdf-core';
 import {
@@ -23,6 +27,7 @@ import {
   type ToolModel,
   type ToolState,
   type UnlockReport,
+  type WorkInput,
 } from '@pdf-tools/ui';
 
 export interface Task {
@@ -36,8 +41,8 @@ export interface Task {
   readonly options: OptionValues;
   /** The pages as they were arranged, for tools that show them. */
   readonly pages: PagesState | undefined;
-  /** For the tool that locks files. Handed on once, and never part of the state. */
-  readonly newPassword?: string | undefined;
+  /** What people entered. Handed on once, and never part of the state. */
+  readonly input: WorkInput;
 }
 
 export interface NamedBlob {
@@ -63,8 +68,14 @@ export type LocalOperation = (task: Task, onProgress: OnProgress) => Promise<Out
 export interface WorkspaceSetup {
   readonly accepts: readonly string[];
   readonly multiFile: boolean;
-  /** Shows the pages of the file, see ToolRunner.pages. */
-  readonly showsPages: boolean;
+  /** Shows the pages of the file: all of them small in a grid, or one at a time, large. */
+  readonly showsPages: 'grid' | 'stage' | 'none';
+  /** Reads the fields of the file as well. */
+  readonly readsForm?: boolean;
+  /** For tools that write text into documents. A file is ready once these are loaded. */
+  readonly textFonts?: () => Promise<Readonly<Record<'arabic' | 'latin', Blob>>>;
+  /** Decodes a picture to put on pages, without its paper if asked. */
+  readonly readStampPicture?: (file: File, cutsPaper: boolean) => Promise<PicturePixels>;
   readonly maxBytes: number;
   readonly startEngine: () => EngineSession;
   readonly operate: Operation | { readonly local: LocalOperation };
@@ -98,10 +109,18 @@ export class Workspace implements ToolModel {
   readonly #listeners = new Set<(state: ToolState) => void>();
   readonly #open = new Map<string, OpenFile>();
   readonly #passwords = new Map<string, string>();
-  #state: ToolState = { files: [], job: { type: 'idle' }, pages: undefined, notice: undefined };
+  #state: ToolState = {
+    files: [],
+    job: { type: 'idle' },
+    pages: undefined,
+    form: undefined,
+    notice: undefined,
+  };
   readonly #images = new PageImageStore();
   readonly pageImages: PageImages;
   #session: EngineSession | undefined;
+  /** Settles once the engine of the session can write text. */
+  #fontsReady = Promise.resolve();
   /** Files open one after another, so that the first ones can be seen early. */
   #queue = Promise.resolve();
   #lastKey = 0;
@@ -185,7 +204,7 @@ export class Workspace implements ToolModel {
     if (name === undefined || this.#state.job.type === 'working') return;
     this.#endJob();
     this.#forget(key);
-    if (this.#setup.showsPages) this.#forgetPages();
+    if (this.#setup.showsPages !== 'none') this.#forgetPages();
     this.#update({
       files: this.#state.files.filter((entry) => entry.key !== key),
       notice: { type: 'removed', name },
@@ -227,7 +246,21 @@ export class Workspace implements ToolModel {
     }
   }
 
-  async start(options: OptionValues, newPassword?: string): Promise<void> {
+  async drawStamp(content: RemoteContent, fit: number): Promise<DrawnStamp | undefined> {
+    const { engine } = this.#engineSession();
+    try {
+      await this.#fontsReady;
+      return await engine.drawStamp(content, fit);
+    } catch {
+      return undefined;
+    }
+  }
+
+  async readStampPicture(file: File, cutsPaper: boolean): Promise<PicturePixels | undefined> {
+    return this.#setup.readStampPicture?.(file, cutsPaper).catch(() => undefined);
+  }
+
+  async start(options: OptionValues, input: WorkInput = {}): Promise<void> {
     const { files, job } = this.#state;
     if (job.type === 'working' || files.some(({ state }) => state.type !== 'ready')) return;
     this.#endJob();
@@ -241,6 +274,8 @@ export class Workspace implements ToolModel {
         ids.push(await this.#idOf(key, file));
         if (!isCurrent()) return;
       }
+      await this.#fontsReady;
+      if (!isCurrent()) return;
       const names = files.map(({ file }) => file.name);
       const sizes = files.map(({ file }) => file.size);
       const { pages } = this.#state;
@@ -251,7 +286,7 @@ export class Workspace implements ToolModel {
         sizes,
         options,
         pages,
-        newPassword,
+        input,
       };
       const onProgress = (share: number) => {
         if (isCurrent()) this.#update({ job: { type: 'working', share } });
@@ -320,16 +355,18 @@ export class Workspace implements ToolModel {
       this.#open.set(key, { file, session, id });
       const pages = await engine.pageCount(id);
       let shown: PagesState | undefined;
-      if (this.#setup.showsPages) {
+      if (this.#setup.showsPages !== 'none') {
         const shapes = (await engine.pageSizes(id)).map(([width, height]) => ({ width, height }));
         // For splitting at bookmarks. A file whose outline cannot be read has none.
         const chapters = await engine.outlinePages(id).catch(() => []);
         shown = initialPages(shapes, chapters);
       }
+      const form = this.#setup.readsForm === true ? await engine.formFields(id) : undefined;
+      await this.#fontsReady;
       if (!this.#has(key)) return;
       this.#setFile(key, { type: 'ready', pages, thumbnail: undefined });
       // Only now, so that the grid that shows them can ask for their pictures at once.
-      if (shown !== undefined) this.#update({ pages: shown });
+      if (shown !== undefined) this.#update({ pages: shown, form });
       void this.#drawPreview(key, session, id);
     } catch (error) {
       const code = codeOf(error);
@@ -348,7 +385,7 @@ export class Workspace implements ToolModel {
    * and neither the start button nor the grid of pages should wait for it.
    */
   async #drawPreview(key: string, session: EngineSession, id: DocumentId): Promise<void> {
-    if (this.#setup.showsPages) await this.#images.nextArrival();
+    if (this.#setup.showsPages === 'grid') await this.#images.nextArrival();
     if (this.#session !== session || this.#fileState(key)?.type !== 'ready') return;
     // A file whose first page cannot be drawn may still be worked on.
     const thumbnail = await session.engine
@@ -396,7 +433,7 @@ export class Workspace implements ToolModel {
 
   #forgetPages(): void {
     this.#images.clear();
-    if (this.#state.pages !== undefined) this.#update({ pages: undefined });
+    if (this.#state.pages !== undefined) this.#update({ pages: undefined, form: undefined });
   }
 
   #forget(key: string): void {
@@ -409,8 +446,18 @@ export class Workspace implements ToolModel {
 
   /** The engine starts when the first file needs it, not when the page loads. */
   #engineSession(): EngineSession {
-    this.#session ??= this.#setup.startEngine();
-    return this.#session;
+    if (this.#session !== undefined) return this.#session;
+    const session = this.#setup.startEngine();
+    this.#session = session;
+    const { textFonts } = this.#setup;
+    if (textFonts !== undefined) {
+      this.#fontsReady = textFonts()
+        .catch(() => Promise.reject(new EngineError('engine-failure')))
+        .then((files) => session.engine.useFonts(files));
+      // Whoever needs them waits for them, and hears of a failure there.
+      this.#fontsReady.catch(ignore);
+    }
+    return session;
   }
 
   #giveUp(session: EngineSession): void {
@@ -529,5 +576,6 @@ class PageImageStore {
   }
 }
 
-const codeOf = (error: unknown) => (error instanceof EngineError ? error.code : 'engine-failure');
+const codeOf = (error: unknown): EngineErrorCode =>
+  error instanceof EngineError ? error.code : 'engine-failure';
 const ignore = () => undefined;

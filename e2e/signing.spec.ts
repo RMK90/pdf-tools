@@ -1,0 +1,368 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Frame, type Locator, type Page } from '@playwright/test';
+import { createTranslator, locales, toolContent, type Locale } from '@pdf-tools/i18n';
+import * as mupdf from 'mupdf';
+import { fixture } from '../fixtures/index.ts';
+import { chooseFiles, fixtureFile, openTool, pdfFile, resultLink, toolPages } from './frame.ts';
+import { expectNoNetwork } from './no-network.ts';
+import { download, openPdf, press, pull, tick } from './pages-ui.ts';
+
+/** Signatures and forms, see docs/tools/signing.md. */
+const both = Object.keys(locales) as Locale[];
+const WORK = { timeout: 30_000 };
+const ids = ['sign', 'fill-form', 'flatten'] as const;
+
+function controls(frame: Frame, locale: Locale, id: string) {
+  const t = createTranslator(locale);
+  const labels = toolContent[id]?.labels[locale];
+  if (labels === undefined) throw new Error(`The tool "${id}" has no texts`);
+  const way = (name: string) => frame.getByRole('radio', { name, exact: true });
+  return {
+    t,
+    labels,
+    way,
+    start: frame.locator('[data-action=start]'),
+    pad: frame.locator('.sign-pad'),
+    addDrawing: frame.locator('[data-action=add-drawing]'),
+    name: frame.getByLabel(t('sign.name'), { exact: true }),
+    addName: frame.locator('[data-action=add-name]'),
+    date: frame.getByLabel(t('sign.date'), { exact: true }),
+    addDate: frame.locator('[data-action=add-date]'),
+    placed: frame.locator('[data-placed]'),
+    item: (action: string) => frame.locator(`[data-item=${action}]`),
+    stage: frame.locator('.stage'),
+    later: frame.locator('[data-page=later]'),
+    field: (name: string) => frame.locator(`[data-field="${name}"]`),
+    result: frame.locator('.job'),
+  };
+}
+
+async function open(page: Page, id: string, locale: Locale = 'en') {
+  const path = toolPages.find((item) => item.id === id && item.locale === locale)?.path;
+  const frame = await openTool(page, path);
+  return { frame, ui: controls(frame, locale, id) };
+}
+
+const boxOf = async (locator: Locator) => {
+  const box = await locator.boundingBox();
+  if (box === null) throw new Error('Not visible');
+  return box;
+};
+
+async function draw(page: Page, ui: ReturnType<typeof controls>) {
+  await ui.pad.hover();
+  const { x, y, width, height } = await boxOf(ui.pad);
+  const at = (across: number, down: number) => ({ x: x + width * across, y: y + height * down });
+  await pull(page, at(0.2, 0.7), at(0.5, 0.2));
+  await pull(page, at(0.5, 0.2), at(0.8, 0.8));
+}
+
+const save = async (page: Page, frame: Frame, ui: ReturnType<typeof controls>) => {
+  await press(ui.start);
+  await expect(resultLink(frame)).toBeVisible(WORK);
+  return download(page, resultLink(frame));
+};
+
+const textOf = (pdf: mupdf.PDFDocument, page: number) =>
+  pdf.loadPage(page).toStructuredText('').asText();
+
+/** How many pixels of a page differ from the same page of another file. */
+function changedPixels(before: mupdf.PDFDocument, after: mupdf.PDFDocument, page: number) {
+  const [one, other] = [before, after].map((pdf) =>
+    pdf
+      .loadPage(page)
+      .toPixmap(mupdf.Matrix.identity, mupdf.ColorSpace.DeviceGray, false, true)
+      .getPixels(),
+  );
+  return Array.from(one ?? []).filter((value, at) => Math.abs(value - (other?.[at] ?? 0)) > 64)
+    .length;
+}
+
+const widgets = (pdf: mupdf.PDFDocument) =>
+  Array.from({ length: pdf.countPages() }, (_, page) => pdf.loadPage(page))
+    .flatMap((page) => page.getWidgets())
+    .map((widget) => [widget.getName(), widget.getValue()] as const);
+
+for (const locale of both) {
+  test(`${locale}: a page is signed by drawing and typing, without any network activity`, async ({
+    page,
+  }) => {
+    let frame = page.mainFrame();
+    let ui = controls(frame, locale, 'sign');
+    await expectNoNetwork(page, {
+      async load() {
+        ({ frame, ui } = await open(page, 'sign', locale));
+        await chooseFiles(frame, [pdfFile('report.pdf', 2)]);
+        await expect(ui.stage).toHaveAttribute('data-drawn', 'true', WORK);
+      },
+      async operate() {
+        await expect(ui.start).toBeDisabled();
+        await draw(page, ui);
+        await press(ui.addDrawing);
+        await expect(ui.placed).toHaveCount(1);
+        await expect(ui.start).toBeEnabled();
+        await press(ui.later);
+        await tick(ui.way(ui.t('sign.type')));
+        await ui.name.fill(locale === 'ar' ? 'محمد علي' : 'Ann Example');
+        await press(ui.addName);
+        await expect(ui.placed).toHaveCount(1);
+        await ui.date.fill('2026-12-22');
+        await press(ui.addDate);
+        await expect(ui.placed).toHaveCount(2);
+        const { name, bytes } = await save(page, frame, ui);
+        expect(name).toBe('report-signed.pdf');
+        const [before, after] = [openPdf(pdfFile('report.pdf', 2).buffer), openPdf(bytes)];
+        expect(changedPixels(before, after, 0)).toBeGreaterThan(100);
+        expect(textOf(after, 1)).toContain('2026-12-22');
+        if (locale === 'en') expect(textOf(after, 1)).toContain('Ann Example');
+        else for (const word of ['محمد', 'علي']) expect(textOf(after, 1)).toContain(word);
+      },
+    });
+  });
+
+  test(`${locale}: a form is filled in, without any network activity`, async ({ page }) => {
+    let frame = page.mainFrame();
+    let ui = controls(frame, locale, 'fill-form');
+    await expectNoNetwork(page, {
+      async load() {
+        ({ frame, ui } = await open(page, 'fill-form', locale));
+        await chooseFiles(frame, [fixtureFile('form-detailed', 'form.pdf')]);
+        await expect(ui.stage).toHaveAttribute('data-drawn', 'true', WORK);
+      },
+      async operate() {
+        await ui.field('notes').fill('First\nالسطر الثاني');
+        await ui.field('code').fill('12345');
+        await ui.field('days').selectOption(['mo', 'we']);
+        await ui.field('city').first().fill('عمّان');
+        // The same field in another place shows the same.
+        await expect(ui.field('city').nth(1)).toHaveValue('عمّان');
+        await expect(ui.field('fixed')).toHaveCount(0);
+        const { name, bytes } = await save(page, frame, ui);
+        expect(name).toBe('form-filled.pdf');
+        const values = new Map(widgets(openPdf(bytes)));
+        expect(values.get('code')).toBe('12345');
+        expect(values.get('city')).toBe('عمّان');
+        expect(values.get('fixed')).toBe('Do not change');
+        expect(values.get('notes')).toContain('السطر الثاني');
+        // Made part of the page, there are no fields any more.
+        await press(frame.getByRole('button', { name: ui.t('result.change') }));
+        await expect(ui.field('code')).toHaveValue('12345');
+        await tick(frame.getByRole('checkbox', { name: ui.labels.options.flatten?.label ?? '' }));
+        const flat = openPdf((await save(page, frame, ui)).bytes);
+        expect(widgets(flat)).toEqual([]);
+        expect(textOf(flat, 0)).toContain('12345');
+      },
+    });
+  });
+
+  test(`${locale}: fields and comments become part of the page, without any network activity`, async ({
+    page,
+  }) => {
+    let frame = page.mainFrame();
+    let ui = controls(frame, locale, 'flatten');
+    await expectNoNetwork(page, {
+      async load() {
+        ({ frame, ui } = await open(page, 'flatten', locale));
+        await chooseFiles(frame, [fixtureFile('forms', 'form.pdf')]);
+        await expect(ui.start).toBeEnabled(WORK);
+      },
+      async operate() {
+        const { name, bytes } = await save(page, frame, ui);
+        expect(name).toBe('form-flattened.pdf');
+        expect(widgets(openPdf(bytes))).toEqual([]);
+      },
+    });
+  });
+
+  for (const id of ids) {
+    test(`${id}, ${locale}: no accessibility problems, and fits the narrowest phone`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 320, height: 640 });
+      const { frame, ui } = await open(page, id, locale);
+      await chooseFiles(frame, [fixtureFile('form-detailed', 'a.pdf')]);
+      if (id === 'flatten') await expect(ui.start).toBeEnabled(WORK);
+      else await expect(ui.stage).toHaveAttribute('data-drawn', 'true', WORK);
+      if (id === 'sign') {
+        await press(ui.addDate);
+        await expect(ui.placed).toHaveCount(1);
+      }
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect(
+        violations.map(({ id: rule, nodes }) => [rule, nodes.map((node) => node.html)]),
+      ).toEqual([]);
+      const sideways = await frame.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(sideways).toBe(0);
+    });
+  }
+}
+
+test('a signature is dragged, resized, repeated and removed', async ({ page }) => {
+  const { frame, ui } = await open(page, 'sign', 'ar');
+  await chooseFiles(frame, [pdfFile('report.pdf', 3)]);
+  await expect(ui.stage).toHaveAttribute('data-drawn', 'true', WORK);
+  await tick(ui.way(ui.t('sign.type')));
+  await ui.name.fill('Ann');
+  await press(ui.addName);
+  await expect(ui.placed).toBeFocused();
+  await ui.placed.hover();
+  const before = await boxOf(ui.placed);
+  const middle = { x: before.x + before.width / 2, y: before.y + before.height / 2 };
+  await pull(page, middle, { x: middle.x - 40, y: middle.y - 30 });
+  const moved = await boxOf(ui.placed);
+  expect(Math.abs(moved.x - before.x + 40)).toBeLessThan(3);
+  expect(Math.abs(moved.y - before.y + 30)).toBeLessThan(3);
+
+  const corner = { x: moved.x + moved.width + 2, y: moved.y + moved.height + 2 };
+  await pull(page, corner, { x: corner.x + 30, y: corner.y });
+  const larger = await boxOf(ui.placed);
+  expect(larger.width).toBeGreaterThan(moved.width + 20);
+  expect(Math.abs(larger.x - moved.x)).toBeLessThan(2);
+  expect(larger.width / larger.height).toBeCloseTo(moved.width / moved.height, 0);
+
+  await press(ui.item('everyPage'));
+  await press(ui.later);
+  await expect(ui.placed).toHaveCount(1);
+  await press(ui.placed);
+  await press(ui.item('remove'));
+  await expect(ui.placed).toHaveCount(0);
+  const after = openPdf((await save(page, frame, ui)).bytes);
+  expect([0, 1, 2].map((at) => textOf(after, at).includes('Ann'))).toEqual([true, false, true]);
+});
+
+test('a picture of a signature loses its paper', async ({ page }) => {
+  const { frame, ui } = await open(page, 'sign');
+  await chooseFiles(frame, [pdfFile('report.pdf', 1)]);
+  await expect(ui.stage).toHaveAttribute('data-drawn', 'true', WORK);
+  await tick(ui.way(ui.t('sign.image')));
+  // Drawn by the browser: dark ink on pale paper.
+  const bytes = await frame.evaluate(async () => {
+    const canvas = document.createElement('canvas');
+    [canvas.width, canvas.height] = [300, 200];
+    const context = canvas.getContext('2d');
+    if (context === null) throw new Error('No canvas');
+    context.fillStyle = '#eeeae0';
+    context.fillRect(0, 0, 300, 200);
+    context.fillStyle = '#101050';
+    context.fillRect(100, 80, 100, 20);
+    const blob = await new Promise<Blob | null>((resolve) => {
+      canvas.toBlob(resolve, 'image/png');
+    });
+    return [...new Uint8Array((await blob?.arrayBuffer()) ?? new ArrayBuffer())];
+  });
+  const picture = { name: 'me.png', mimeType: 'image/png', buffer: Buffer.from(bytes) };
+  const input = frame.getByLabel(ui.t('sign.choosePicture'));
+  await input.setInputFiles({ ...picture, buffer: Buffer.from('no picture') });
+  await expect(frame.getByText(ui.t('sign.noPicture'))).toBeVisible();
+  await input.setInputFiles(picture);
+  await expect(ui.placed).toHaveCount(1);
+  // Cut to the ink, so five times as wide as high.
+  const { width, height } = await boxOf(ui.placed);
+  expect(width / height).toBeGreaterThan(4);
+  const after = openPdf((await save(page, frame, ui)).bytes);
+  expect(changedPixels(openPdf(pdfFile('a.pdf', 1).buffer), after, 0)).toBeGreaterThan(500);
+});
+
+test('letters that no font has are refused, and nothing is put on the page', async ({ page }) => {
+  const { frame, ui } = await open(page, 'sign');
+  await chooseFiles(frame, [pdfFile('report.pdf', 1)]);
+  await expect(ui.stage).toHaveAttribute('data-drawn', 'true', WORK);
+  await tick(ui.way(ui.t('sign.type')));
+  await ui.name.fill('漢字');
+  await press(ui.addName);
+  await expect(frame.getByText(ui.t('sign.noLetters'))).toBeVisible();
+  await expect(ui.placed).toHaveCount(0);
+});
+
+test('forms without fields are explained', async ({ page }) => {
+  const { frame, ui } = await open(page, 'fill-form');
+  for (const [name, message] of [
+    ['form-xfa-only', 'form.xfa'],
+    ['plain', 'form.none'],
+  ] as const) {
+    await chooseFiles(frame, [fixtureFile(name)]);
+    await expect(frame.getByText(ui.t(message))).toBeVisible(WORK);
+    await expect(ui.start).toBeDisabled();
+    await press(frame.getByRole('button', { name: ui.t('files.remove', { name: `${name}.pdf` }) }));
+  }
+});
+
+test('a page is signed with the keyboard alone', async ({ page }) => {
+  const { frame, ui } = await open(page, 'sign');
+  await chooseFiles(frame, [pdfFile('report.pdf', 1)]);
+  await expect(ui.stage).toHaveAttribute('data-drawn', 'true', WORK);
+  await ui.way(ui.t('sign.draw')).focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(ui.way(ui.t('sign.type'))).toBeChecked();
+  await ui.name.focus();
+  await page.keyboard.type('Ann');
+  await page.keyboard.press('Enter');
+  await expect(ui.placed).toBeFocused();
+  const before = await boxOf(ui.placed);
+  for (let step = 0; step < 3; step++) await page.keyboard.press('Shift+ArrowLeft');
+  await page.keyboard.press('ArrowUp');
+  const moved = await boxOf(ui.placed);
+  expect(moved.x).toBeLessThan(before.x - 10);
+  expect(moved.y).toBeLessThan(before.y);
+  await page.keyboard.press('+');
+  expect((await boxOf(ui.placed)).width).toBeGreaterThan(moved.width);
+  await page.keyboard.press('Delete');
+  await expect(ui.placed).toHaveCount(0);
+  await ui.date.focus();
+  await page.keyboard.press('Enter');
+  await expect(ui.placed).toBeFocused();
+  await ui.start.focus();
+  await page.keyboard.press('Enter');
+  await expect(frame.getByRole('heading', { name: ui.labels.done })).toBeFocused(WORK);
+});
+
+test('a form is filled in with the keyboard alone', async ({ page }) => {
+  const { frame, ui } = await open(page, 'fill-form');
+  await chooseFiles(frame, [fixtureFile('forms', 'form.pdf')]);
+  await expect(ui.stage).toHaveAttribute('data-drawn', 'true', WORK);
+  const fields = frame.locator('.form-control');
+  await fields.first().focus();
+  await page.keyboard.type('Ann');
+  // Every field that can be changed is reached with Tab, in the order of the page.
+  const seen = [await frame.evaluate(() => document.activeElement?.getAttribute('data-field'))];
+  for (let at = 1; at < (await fields.count()); at++) {
+    await page.keyboard.press('Tab');
+    const name = await frame.evaluate(() => document.activeElement?.getAttribute('data-field'));
+    if (name === null || name === undefined) break;
+    seen.push(name);
+  }
+  const names = await fields.evaluateAll((all) => all.map((one) => one.getAttribute('data-field')));
+  // Buttons of one group are one stop.
+  expect(seen).toEqual(names.filter((name, at) => names.indexOf(name) === at));
+  await ui.start.focus();
+  await page.keyboard.press('Enter');
+  await expect(frame.getByRole('heading', { name: ui.labels.done })).toBeFocused(WORK);
+  const { bytes } = await download(page, resultLink(frame));
+  expect(widgets(openPdf(bytes)).map(([, value]) => value)).toContain('Ann');
+});
+
+/** The rule of D-043: whatever needed a password still needs the same one. */
+for (const id of ids) {
+  test(`${id}: the result of a file that needs a password needs the same one`, async ({ page }) => {
+    const pdf = openPdf(fixture('forms').make());
+    const locked = pdf.saveToBuffer('encrypt=aes-256,user-password=secret,owner-password=other');
+    const { frame, ui } = await open(page, id);
+    await chooseFiles(frame, [
+      {
+        name: 'locked.pdf',
+        mimeType: 'application/pdf',
+        buffer: Buffer.from(locked.asUint8Array()),
+      },
+    ]);
+    await frame.getByLabel(ui.t('password.label', { name: 'locked.pdf' })).fill('secret');
+    await press(frame.getByRole('button', { name: ui.t('password.submit'), exact: true }));
+    if (id === 'sign') await press(ui.addDate);
+    await expect(ui.start).toBeEnabled(WORK);
+    const { bytes } = await save(page, frame, ui);
+    expect(openPdf(bytes).needsPassword()).toBe(true);
+    expect(openPdf(bytes).authenticatePassword('wrong')).toBe(0);
+    expect(openPdf(bytes).authenticatePassword('secret')).not.toBe(0);
+  });
+}

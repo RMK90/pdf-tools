@@ -392,6 +392,9 @@ importers:
       '@pdf-tools/i18n':
         specifier: workspace:*
         version: link:../i18n
+      '@pdf-tools/pdf-core':
+        specifier: workspace:*
+        version: link:../pdf-core
       '@pdf-tools/tools':
         specifier: workspace:*
         version: link:../tools

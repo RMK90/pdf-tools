@@ -1,5 +1,29 @@
 import type { ErrorCode } from '@pdf-tools/frame-protocol';
+import type {
+  DrawnStamp,
+  FormInfo,
+  FormValues,
+  PicturePixels,
+  RemoteContent,
+  StampPlace,
+} from '@pdf-tools/pdf-core';
 import type { PageEdit, PageNotice, PagesState } from './pages.ts';
+
+/** The last one is about what a person typed, so the page around the tool never hears of it. */
+export type ToolErrorCode = ErrorCode | 'unsupported-text';
+
+/** What goes on the pages, for tools that put things there. */
+export interface StampInput {
+  readonly contents: readonly RemoteContent[];
+  readonly places: readonly StampPlace[];
+}
+
+/** What people entered besides the options. Goes to the work, and is not part of the state. */
+export interface WorkInput {
+  readonly newPassword?: string;
+  readonly stamps?: StampInput;
+  readonly formValues?: FormValues;
+}
 
 /** Everything the interface shows. It never holds a password. */
 export interface ToolState {
@@ -7,6 +31,8 @@ export interface ToolState {
   readonly job: JobState;
   /** The pages of the file, for tools that show them. Known once the file is open. */
   readonly pages: PagesState | undefined;
+  /** The fields of the file, for the tool that fills them in. */
+  readonly form: FormInfo | undefined;
   /** What just happened, for people who cannot see it, or cannot see why. */
   readonly notice: Notice | undefined;
 }
@@ -32,7 +58,7 @@ export type FileState =
       readonly isWrong: boolean;
       readonly isChecking: boolean;
     }
-  | { readonly type: 'failed'; readonly code: ErrorCode };
+  | { readonly type: 'failed'; readonly code: ToolErrorCode };
 
 export interface PixelSize {
   readonly width: number;
@@ -56,7 +82,7 @@ export type JobState =
       /** What the work did to the size of the file, and how it looks. */
       readonly report?: SizeReport | PictureReport | UnlockReport;
     })
-  | { readonly type: 'failed'; readonly code: ErrorCode };
+  | { readonly type: 'failed'; readonly code: ToolErrorCode };
 
 /** What compressing did. Stays in the frame, like everything about a document. */
 export interface SizeReport {
@@ -126,8 +152,11 @@ export interface ToolModel {
   remove(key: string): void;
   move(from: number, to: number): void;
   unlock(key: string, password: string): Promise<void>;
-  /** The password goes straight to the work, and is kept nowhere. */
-  start(options: OptionValues, newPassword?: string): Promise<void>;
+  start(options: OptionValues, input?: WorkInput): Promise<void>;
+  /** Content of a stamp as it will be in the document. Undefined if it cannot be made. */
+  drawStamp(content: RemoteContent, fit: number): Promise<DrawnStamp | undefined>;
+  /** A picture for a stamp, without its paper if asked. Undefined if it cannot be read. */
+  readStampPicture(file: File, cutsPaper: boolean): Promise<PicturePixels | undefined>;
   cancel(): void;
   /** Changes the pages, for tools that show them. */
   editPages(edit: PageEdit): void;

@@ -761,3 +761,182 @@
 .size-text p {
   margin-block: 0 var(--space-2);
 }
+
+/* One page, large, with things to work on lying on it. */
+.stage-box {
+  display: grid;
+  gap: var(--space-2);
+}
+.stage-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.stage-gap {
+  flex: 1;
+}
+.stage-scroller {
+  block-size: var(--page-stage-block-size);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-large);
+  background: var(--color-surface-pressed);
+}
+.stage-scroller:focus-visible {
+  outline: var(--focus-ring);
+}
+.stage {
+  position: relative;
+  container-type: inline-size;
+  background: #ffffff;
+}
+.stage > canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.placed-layer {
+  position: absolute;
+  inset: 0;
+}
+.placed {
+  position: absolute;
+}
+.placed-item {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: move;
+  touch-action: none;
+}
+/* A small thing is still easy to take hold of. */
+.placed-item::before {
+  content: '';
+  position: absolute;
+  inset: min(0px, (100% - var(--size-control)) / 2);
+}
+.placed-item canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+}
+.placed-item:focus-visible,
+.placed[data-selected='true'] .placed-item {
+  outline: 2px dashed #1d4ed8;
+  outline-offset: 3px;
+}
+.placed-item:focus-visible {
+  outline-style: solid;
+}
+.placed-corner {
+  position: absolute;
+  inset-block-end: -1.5rem;
+  inset-inline-end: -1.5rem;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  cursor: nwse-resize;
+  touch-action: none;
+}
+.placed-corner::after {
+  content: '';
+  position: absolute;
+  inset: 0.9rem;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  background: #1d4ed8;
+}
+
+.sign,
+.form-fill,
+.sign-pad-box,
+.sign-image {
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+.sign-ways {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-4);
+  min-inline-size: 0;
+  border: 0;
+}
+.sign-ways legend {
+  font-weight: var(--weight-strong);
+}
+.sign-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.sign-row .text-input {
+  max-inline-size: 20rem;
+}
+.sign-pad {
+  inline-size: 100%;
+  max-inline-size: 37.5rem;
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-small);
+  /* Ink is chosen for paper, so the pad is paper in the dark as well. */
+  background: #ffffff;
+  touch-action: none;
+  cursor: crosshair;
+}
+.sign-made {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  padding: var(--space-1);
+  list-style: none;
+}
+.sign-again {
+  display: grid;
+  place-items: center;
+  inline-size: 7rem;
+  block-size: 3.5rem;
+  padding: var(--space-1);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-small);
+  background: #ffffff;
+  cursor: pointer;
+}
+.sign-again canvas {
+  max-inline-size: 100%;
+  max-block-size: 2.75rem;
+}
+
+/* On paper, so in the colours of paper whatever the theme. */
+.form-control {
+  position: absolute;
+  margin: 0;
+  padding: 0 0.2em;
+  border: 1px solid #1d4ed8;
+  border-radius: 2px;
+  background: #eff6ff;
+  color: #0f172a;
+  color-scheme: light;
+  font-family: inherit;
+  line-height: 1.2;
+  resize: none;
+}
+.form-control:required {
+  border-color: #b91c1c;
+}
+.form-control:focus-visible {
+  z-index: 1;
+  outline: 3px solid #1d4ed8;
+}
+.form-control[type='checkbox'],
+.form-control[type='radio'] {
+  accent-color: #1d4ed8;
+}

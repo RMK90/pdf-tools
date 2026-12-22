@@ -21,9 +21,15 @@ const framePaths = buildPages(tools, config.locales.filter(isLocale))
   .filter(({ tool }) => tool?.tier === 1)
   .map(({ path }) => path);
 
+const fromEngine = (file: string) =>
+  createRequire(import.meta.resolve('@pdf-tools/pdf-core')).resolve(file);
+
 /** Texts that must be published with the software. "pnpm notices:build" writes the first one. */
 const legalTexts = {
   'THIRD_PARTY_NOTICES.txt': new URL('../../THIRD_PARTY_NOTICES', import.meta.url),
+  // The fonts for text that is written into documents. They are dependencies of the engine package.
+  'licences/vazirmatn.txt': fromEngine('@expo-google-fonts/vazirmatn/LICENSE_FONT'),
+  'licences/noto-sans.txt': fromEngine('@expo-google-fonts/noto-sans/LICENSE_FONT'),
   'licences/noto-sans-arabic.txt': createRequire(import.meta.url).resolve(
     '@fontsource-variable/noto-sans-arabic/LICENSE',
   ),

@@ -8,10 +8,10 @@ import {
 } from '@pdf-tools/frame-protocol';
 import { isLocale, locales, type Locale } from '@pdf-tools/i18n';
 import type { EngineSession } from '@pdf-tools/pdf-core';
-import { startEngine } from '@pdf-tools/pdf-core/browser';
+import { startEngine, textFonts } from '@pdf-tools/pdf-core/browser';
 import type { FrameTool } from '@pdf-tools/tools';
 import { mountTool } from '@pdf-tools/ui';
-import { readPicture } from './pictures/decode.ts';
+import { readPicture, readStampPicture } from './pictures/decode.ts';
 import { operations } from './operations.ts';
 import { statusOf } from './status.ts';
 import { scheduleWarmUp, warmUpPage } from './warm-up.ts';
@@ -36,7 +36,11 @@ function show(
   const workspace = new Workspace({
     accepts: tool.accepts,
     multiFile: tool.multiFile,
-    showsPages: tool.run.pages !== undefined,
+    showsPages:
+      tool.run.pages !== undefined ? 'grid' : tool.run.stage !== undefined ? 'stage' : 'none',
+    readsForm: tool.run.stage === 'form',
+    ...(tool.run.writesText === true ? { textFonts } : {}),
+    readStampPicture,
     maxBytes,
     startEngine: () => (session = startEngine()),
     operate: operations[tool.run.operation],

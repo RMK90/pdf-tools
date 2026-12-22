@@ -2,7 +2,13 @@ import type { FileState, ToolState } from '@pdf-tools/ui';
 import { expect, test } from 'vitest';
 import { Measurements } from './measure.ts';
 
-const idle: ToolState = { files: [], job: { type: 'idle' }, pages: undefined, notice: undefined };
+const idle: ToolState = {
+  files: [],
+  job: { type: 'idle' },
+  pages: undefined,
+  form: undefined,
+  notice: undefined,
+};
 const entry = (key: string, state: FileState) => ({ key, file: new File([], 'a.pdf'), state });
 const drawn = { width: 1, height: 1, pixels: new Uint8ClampedArray(4) };
 

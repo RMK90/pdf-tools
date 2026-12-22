@@ -1,5 +1,6 @@
 import { EngineError, type PicturePixels } from '@pdf-tools/pdf-core';
 import type { PixelSize, Thumbnail } from '@pdf-tools/ui';
+import { withoutWhite } from './background.ts';
 import { pictureKind, type PictureKind } from './kind.ts';
 import type { ResizePlan } from './resize-plan.ts';
 
@@ -50,6 +51,22 @@ export async function readPicture(
   try {
     const { width, height } = picture;
     return { width, height, thumbnail: small(picture, THUMBNAIL_SIZE) };
+  } finally {
+    picture.close();
+  }
+}
+
+/** The most pixels of a picture put on a page. More is not seen at the size of a signature. */
+const STAMP_PIXELS = 4_000_000;
+
+/** A picture to put on pages, without its paper if asked. */
+export async function readStampPicture(file: File, cutsPaper: boolean): Promise<PicturePixels> {
+  const picture = await decode(file);
+  try {
+    const scale = Math.min(1, Math.sqrt(STAMP_PIXELS / (picture.width * picture.height)));
+    const drawn = pixelsOf(draw(picture, whole(picture, scale)));
+    const isPhoto = !cutsPaper && ['jpeg', 'webp-photo', 'heic'].includes(picture.kind);
+    return { ...(cutsPaper ? withoutWhite(drawn) : drawn), isPhoto };
   } finally {
     picture.close();
   }

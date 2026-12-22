@@ -26,7 +26,17 @@ export interface ToolRunner {
     | 'pdf-to-images'
     | 'resize-image'
     | 'protect'
-    | 'unlock';
+    | 'unlock'
+    | 'sign'
+    | 'fill-form'
+    | 'flatten';
+  /**
+   * Shows one page at a time, large, to work on: put signatures on it, or fill in its form. Only for
+   * tools that take one file.
+   */
+  readonly stage?: 'sign' | 'form';
+  /** Loads the fonts for text that is written into documents. */
+  readonly writesText?: true;
   /** Asks for a new password, twice, below the options. */
   readonly asksNewPassword?: true;
   /** Set for tools whose work the browser does by itself. The PDF engine is then never loaded. */
