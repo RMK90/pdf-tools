@@ -55,24 +55,41 @@ export function PageGrid({ pages, setup, images, name, canChoose, onEdit }: Prop
   const keysId = useId();
   const scroller = useRef<HTMLDivElement>(null);
   const grid = useRef<HTMLDivElement>(null);
-  const [view, setView] = useState({ top: 0, width: 0, height: 0 });
+  const [view, setView] = useState<View>({ width: 0, height: 0, topRow: 0, bottomRow: 0 });
   const [focus, setFocus] = useState(0);
   const [drag, setDrag] = useState<Drag>();
   const wasDragged = useRef(false);
+  // Pictures that arrive together are shown together, once per frame.
   const [, setVersion] = useState(0);
-  useEffect(
-    () =>
-      images.subscribe(() => {
+  useEffect(() => {
+    let frame = 0;
+    const stop = images.subscribe(() => {
+      if (frame !== 0) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
         setVersion((version) => version + 1);
-      }),
-    [images],
-  );
+      });
+    });
+    return () => {
+      stop();
+      cancelAnimationFrame(frame);
+    };
+  }, [images]);
+  /** Draws again only when other rows come into view, not on every step of a scroll. */
+  const follow = (element: HTMLElement) => {
+    const next = viewOf(element);
+    setView((current) =>
+      Object.entries(next).every(([key, value]) => current[key as keyof View] === value)
+        ? current
+        : next,
+    );
+  };
 
   useLayoutEffect(() => {
     const element = scroller.current;
     if (element === null) return undefined;
     const measure = () => {
-      setView({ top: element.scrollTop, width: element.clientWidth, height: element.clientHeight });
+      follow(element);
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -86,16 +103,12 @@ export function PageGrid({ pages, setup, images, name, canChoose, onEdit }: Prop
   const count = items.length;
   const layout = layoutFor(view.width);
   const rowCount = Math.ceil(count / layout.columns);
-  const firstRow = Math.max(0, Math.floor(view.top / layout.row) - SPARE_ROWS);
-  const lastRow = Math.min(
-    rowCount - 1,
-    Math.ceil((view.top + view.height) / layout.row) + SPARE_ROWS,
-  );
+  const firstRow = Math.max(0, view.topRow - SPARE_ROWS);
+  const lastRow = Math.min(rowCount - 1, view.bottomRow + SPARE_ROWS);
   const focused = Math.min(focus, count - 1);
 
   // The pictures in view first, from the top, then those just below and above.
-  const visibleFirst = Math.floor(view.top / layout.row);
-  const visibleLast = Math.ceil((view.top + view.height) / layout.row);
+  const { topRow: visibleFirst, bottomRow: visibleLast } = view;
   const wanted = wantedPages(items, layout.columns, visibleFirst, visibleLast, rowCount);
   const wantedKey = wanted.join(',');
   useEffect(() => {
@@ -377,8 +390,7 @@ export function PageGrid({ pages, setup, images, name, canChoose, onEdit }: Prop
         class="page-scroller"
         ref={scroller}
         onScroll={({ currentTarget }) => {
-          const { scrollTop: top, clientWidth: width, clientHeight: height } = currentTarget;
-          setView({ top, width, height });
+          follow(currentTarget);
         }}
       >
         <div
@@ -512,6 +524,25 @@ function MoveTo({
       </button>
     </div>
   );
+}
+
+interface View {
+  readonly width: number;
+  readonly height: number;
+  /** The first and last rows in view. */
+  readonly topRow: number;
+  readonly bottomRow: number;
+}
+
+function viewOf(element: HTMLElement): View {
+  const { scrollTop, clientWidth: width, clientHeight: height } = element;
+  const { row } = layoutFor(width);
+  return {
+    width,
+    height,
+    topRow: Math.floor(scrollTop / row),
+    bottomRow: Math.ceil((scrollTop + height) / row),
+  };
 }
 
 function layoutFor(width: number): Layout {
