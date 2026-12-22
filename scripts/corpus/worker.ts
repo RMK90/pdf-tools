@@ -136,6 +136,20 @@ async function run(engine: Engine, { operations, pages, truthFile }: RunWork): P
         if (picture.size === 0) throw new WrongResult('empty');
       }
     },
+    async protect() {
+      const lock = { password: 'secret', forbid: { print: true, copy: false, edit: true } };
+      const bytes = new Uint8Array(await engine.protect(id, lock).arrayBuffer());
+      const locked = engine.open(bytesSource(bytes), 'secret');
+      expectPages(locked, engine.pageCount(id));
+      engine.close(locked);
+    },
+    async unlock() {
+      const bytes = new Uint8Array(await engine.unlock(id).file.arrayBuffer());
+      // Fails if it still needed a password.
+      const unlocked = engine.open(bytesSource(bytes));
+      expectPages(unlocked, engine.pageCount(id));
+      engine.close(unlocked);
+    },
     /** The rules of docs/tools/compress.md: never larger, the same pages, the same text. */
     async compress() {
       const { file: result } = engine.compress(id, { preset: 'balanced' }, () => undefined);

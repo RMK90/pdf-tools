@@ -7,6 +7,7 @@ export {
   type CompressPreset,
   type CompressSettings,
   type DocumentId,
+  type Forbidden,
   type MergeOptions,
   type SaveOptions,
   type OnProgress,
@@ -18,6 +19,7 @@ export {
   type RenderedPage,
   type SizedFile,
   type SizeSettings,
+  type UnlockedFile,
 } from './engine.ts';
 export { LADDER, PRESETS, RASTER_LADDER } from './compress/presets.ts';
 export type { RemoteEngine } from './remote.ts';

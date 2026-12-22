@@ -6,10 +6,12 @@ import { extractPages } from './extract-pages.ts';
 import { imagesToPdf } from './images-to-pdf.ts';
 import { merge } from './merge.ts';
 import { pdfToImages } from './pdf-to-images.ts';
+import { protect } from './protect.ts';
 import { reorder } from './reorder.ts';
 import { resizeImage } from './resize-image.ts';
 import { rotate } from './rotate.ts';
 import { split } from './split.ts';
+import { unlock } from './unlock.ts';
 import type { ToolContent } from './types.ts';
 
 /** Page text by tool id. Every tool in the registry needs an entry. */
@@ -25,4 +27,6 @@ export const toolContent: Readonly<Record<string, ToolContent<Locale>>> = {
   'images-to-pdf': imagesToPdf,
   'pdf-to-images': pdfToImages,
   'resize-image': resizeImage,
+  protect,
+  unlock,
 };

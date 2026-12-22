@@ -7,7 +7,7 @@ Read this first after a restart. One branch and one PR per batch, merged when CI
 | --- | --- | --- |
 | A mobile performance | `s10a-mobile-perf` | built, in review |
 | B images | `s10b-images` | built, in review |
-| C protection | `s10c-protection` | |
+| C protection | `s10c-protection` | built, in review |
 | D signing and forms | `s10d-sign-forms` | |
 | E text stamps | `s10e-stamps` | |
 | F crop and properties | `s10f-crop-metadata` | |
@@ -20,6 +20,8 @@ Read this first after a restart. One branch and one PR per batch, merged when CI
 | `images-to-pdf` | itself, `jpg`, `png`, `webp` |
 | `pdf-to-images` | itself, `jpg`, `png` |
 | `resize-image` | itself, `20kb`, `50kb`, `100kb`, `200kb` |
+| `protect` | itself |
+| `unlock` | itself |
 
 ## Tools dropped
 
@@ -35,13 +37,19 @@ None.
 - B: resize-image works without the PDF engine, so its pages never load it.
 - B: with a limit, quality goes down to 0.45 before pixels go. An exact pixel size may then shrink, and the result says so.
 - B: pdf-to-images works on all pages while none is chosen (a new kind of choice, `some`).
+- C: the two expected-failure tests were already closed in S09 (D-043). Batch C adds the wider set of passwords.
+- C: with limits, the owner password is random and thrown away, since the open password would otherwise lift them.
+- C: passwords are prepared as the PDF standard asks (SASLprep), and tried both ways when opening.
+- C: a file without protection comes back from unlock unchanged, with a message.
 
 ## Arabic texts to review
 
 - `apps/tool-frame/src/diagnostics/text.ts`: all (new, never in production)
 - `packages/i18n/src/content/images-to-pdf.ts`, `pdf-to-images.ts`, `resize-image.ts`: all (new)
 - `packages/i18n/src/messages/ar.ts`: `picture.pixels`, `picture.was`, `picture.is`, `picture.unreached`, `picture.scaled` (new)
+- `packages/i18n/src/content/protect.ts`, `unlock.ts`: all (new)
+- `packages/i18n/src/messages/ar.ts`: `newPassword.*` (7 keys), `unlock.*` (3 keys) (new)
 
 ## Next step
 
-Merge B, deploy, start C.
+Merge C, deploy, start D.

@@ -120,6 +120,8 @@ export function connectEngine(port: Port): RemoteEngine {
     renderPicture: call('renderPicture'),
     newDocument: call('newDocument'),
     addPicture: call('addPicture'),
+    protect: call('protect'),
+    unlock: call('unlock'),
     archive: call('archive'),
     extractText: call('extractText'),
     merge: call('merge'),

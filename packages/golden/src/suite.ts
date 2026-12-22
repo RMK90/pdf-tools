@@ -1,5 +1,6 @@
 import type {
   CompressSettings,
+  Forbidden,
   DocumentId,
   MergeOptions,
   PagePick,
@@ -37,6 +38,11 @@ export interface SuiteEngine {
     index: number,
     scale: number,
   ) => RenderedPage | Promise<RenderedPage>;
+  readonly protect: (
+    id: DocumentId,
+    lock: { readonly password: string; readonly forbid: Forbidden },
+  ) => Blob | Promise<Blob>;
+  readonly unlock: (id: DocumentId) => { readonly file: Blob } | Promise<{ readonly file: Blob }>;
   readonly newDocument: () => DocumentId | Promise<DocumentId>;
   readonly addPicture: (
     id: DocumentId,
@@ -69,6 +75,8 @@ export type Operation =
   | { readonly type: 'assemble'; readonly pages: readonly PlannedPage[] }
   | { readonly type: 'compress'; readonly settings: CompressSettings }
   | { readonly type: 'compress-to-size'; readonly settings: SizeSettings }
+  | { readonly type: 'protect'; readonly password: string; readonly forbid: Forbidden }
+  | { readonly type: 'unlock' }
   /** The inputs are pictures. */
   | { readonly type: 'pictures'; readonly layout: PictureLayout }
   /** The first page as a picture, on a page of its own so that it can be looked at. */
@@ -93,6 +101,11 @@ export async function runOperation(
     ids.push(await engine.open(new Blob([bytes]), password));
   const [first] = ids;
   if (first === undefined) throw new Error('A case needs at least one file');
+
+  // Looked at as they are: saving them again would change their protection.
+  if (operation.type === 'protect')
+    return finish(engine, await engine.protect(first, operation), operation.password);
+  if (operation.type === 'unlock') return finish(engine, (await engine.unlock(first)).file);
 
   const result = await resultOf(engine, operation, ids, first, inputs[0]?.password);
   // As the tools save: the pages of one file follow the password rule (D-043); merge does not.
@@ -120,15 +133,15 @@ async function fromPictures(
   return engine.save(id, { pack: true });
 }
 
-async function finish(engine: SuiteEngine, saved: Blob): Promise<CaseResult> {
-  const picture = await engine.renderPage(await engine.open(saved), 0, 1);
+async function finish(engine: SuiteEngine, saved: Blob, password?: string): Promise<CaseResult> {
+  const picture = await engine.renderPage(await engine.open(saved, password), 0, 1);
   await engine.closeAll();
-  return { snapshot: snapshotPdf(new Uint8Array(await saved.arrayBuffer())), picture };
+  return { snapshot: snapshotPdf(new Uint8Array(await saved.arrayBuffer()), password), picture };
 }
 
 async function resultOf(
   engine: SuiteEngine,
-  operation: Exclude<Operation, { type: 'pictures' }>,
+  operation: Exclude<Operation, { type: 'pictures' | 'protect' | 'unlock' }>,
   ids: readonly DocumentId[],
   first: DocumentId,
   password: string | undefined,

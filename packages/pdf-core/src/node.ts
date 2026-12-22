@@ -10,6 +10,7 @@ export {
   EngineError,
   type ByteSource,
   type Engine,
+  type Forbidden,
   type MergeOptions,
   type PictureFormat,
   type PictureLayout,

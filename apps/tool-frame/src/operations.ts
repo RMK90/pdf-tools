@@ -75,6 +75,28 @@ export const operations: Readonly<Record<ToolRunner['operation'], WorkspaceSetup
   reorder: (engine, task, onProgress) => single(engine, task, 'act', '-reordered.pdf', onProgress),
   rotate: (engine, task, onProgress) => single(engine, task, 'act', '-rotated.pdf', onProgress),
 
+  protect: async (engine, task) => {
+    const { id, name } = oneFile(task);
+    const { newPassword: password, options } = task;
+    // The interface does not start without one.
+    if (password === undefined) throw new Error('Protecting needs a password');
+    const forbid = {
+      print: options['noPrinting'] === true,
+      copy: options['noCopying'] === true,
+      edit: options['noEditing'] === true,
+    };
+    return {
+      name: resultName(name, '-protected.pdf'),
+      blob: await engine.protect(id, { password, forbid }),
+    };
+  },
+
+  unlock: async (engine, task) => {
+    const { id, name } = oneFile(task);
+    const { file, had } = await engine.unlock(id);
+    return { name: resultName(name, '-unlocked.pdf'), blob: file, report: { type: 'unlock', had } };
+  },
+
   compress: async (engine, task, onProgress) => {
     const { id, name, size } = oneFile(task);
     const original = await firstPage(engine, id);
@@ -129,7 +151,7 @@ const firstPage = (engine: RemoteEngine, id: DocumentId) =>
 
 function oneFile({ ids: [id], names: [name], sizes: [size] }: Task) {
   if (id === undefined || name === undefined || size === undefined) {
-    throw new Error('Compressing needs one open file');
+    throw new Error('This tool needs one open file');
   }
   return { id, name, size };
 }

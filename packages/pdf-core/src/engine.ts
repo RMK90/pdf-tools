@@ -1,7 +1,9 @@
 import type { ErrorCode } from '@pdf-tools/frame-protocol';
+import type { Forbidden } from './protection.ts';
 import type { PictureLayout, PicturePixels } from './pictures/index.ts';
 import type { CompressSettings, SizeSettings } from './compress/presets.ts';
 
+export type { Forbidden } from './protection.ts';
 export type { PictureLayout, PicturePixels } from './pictures/index.ts';
 export type { CompressPreset, CompressSettings, SizeSettings } from './compress/presets.ts';
 
@@ -24,6 +26,12 @@ export interface SizedFile extends CompressedFile {
   readonly reached: boolean;
   readonly rasterised: boolean;
   readonly passes: number;
+}
+
+export interface UnlockedFile {
+  readonly file: Blob;
+  /** What protected it: a password for opening, or only limits on what may be done. */
+  readonly had: 'password' | 'limits' | 'nothing';
 }
 
 /** Refers to a document held by the engine. */
@@ -135,6 +143,13 @@ export interface Engine {
     settings: SizeSettings,
     onProgress?: OnProgress,
   ) => SizedFile;
+  /** A copy of an opened file that needs this password, with AES-256 (docs/tools/protection.md). */
+  readonly protect: (
+    id: DocumentId,
+    lock: { readonly password: string; readonly forbid: Forbidden },
+  ) => Blob;
+  /** A copy of an opened file without password and limits. Without any, the file as it was. */
+  readonly unlock: (id: DocumentId) => UnlockedFile;
   /** A ZIP of the files, each under the name given, in order. */
   readonly archive: (files: readonly { name: string; source: ByteSource }[]) => Blob;
   readonly close: (id: DocumentId) => void;

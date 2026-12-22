@@ -7,6 +7,7 @@ import { FilePicker } from './file-picker.tsx';
 import { formatBytes } from './format.ts';
 import { Result, Working } from './job.tsx';
 import type { JobState, Notice, OptionValues, ToolModel, ToolState } from './model.ts';
+import { NewPassword, type NewPasswordHandle } from './new-password.tsx';
 import { defaultsOf, OptionsPanel } from './options-panel.tsx';
 import { PageGrid } from './page-grid.tsx';
 import type { PageChoice, PageNotice, PagesState } from './pages.ts';
@@ -44,6 +45,15 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
   const [addFiles] = useState(() => (files: readonly File[]) => {
     model.add(files);
   });
+  const newPassword = useRef<NewPasswordHandle>(null);
+  const start = () => {
+    if (tool.run.asksNewPassword !== true) {
+      void model.start(options);
+      return;
+    }
+    const password = newPassword.current?.take();
+    if (password !== undefined) void model.start(options, password);
+  };
   const root = useRef<HTMLDivElement>(null);
   useFocusAfterJob(root, state);
 
@@ -110,6 +120,7 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
               }}
             />
           )}
+          {tool.run.asksNewPassword === true && <NewPassword handle={newPassword} />}
           <OptionsPanel
             fields={tool.fields}
             labels={labels.options}
@@ -124,7 +135,7 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
             pageProblem={pageProblem(tool.run, pages)}
             comfortable={comfortable}
             text={labels.start}
-            onStart={() => void model.start(options)}
+            onStart={start}
           />
         </>
       )}

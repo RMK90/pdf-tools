@@ -7,6 +7,7 @@ import { fixture } from '../fixtures/index.ts';
 import { formatBytes, formatSaving } from '../packages/ui/src/format.ts';
 import { chooseFiles, fixtureFile, openTool, resultLink } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
+import { press, tick } from './pages-ui.ts';
 import { pages } from './site.ts';
 
 const toolPages = pages.filter(({ id }) => id === 'compress' || id === 'compress-to-size');
@@ -71,7 +72,7 @@ async function startByKeyboard(page: Page, ui: ReturnType<typeof controls>) {
 
 async function download(page: Page, frame: Frame) {
   const event = page.waitForEvent('download');
-  await resultLink(frame).click();
+  await press(resultLink(frame));
   const done = await event;
   return { name: done.suggestedFilename(), bytes: readFileSync(await done.path()) };
 }
@@ -96,7 +97,7 @@ for (const locale of ['en', 'ar'] as const) {
           ({ frame, ui } = await open(page, path, locale, 'compress'));
         },
         async operate() {
-          await ui.start.click();
+          await press(ui.start);
           await expect(ui.done).toBeFocused(WORK);
           after = (await download(page, frame)).bytes.length;
         },
@@ -118,8 +119,8 @@ for (const locale of ['en', 'ar'] as const) {
         page,
       }) => {
         const { frame, ui } = await open(page, path, locale, 'compress', 'mixed');
-        await ui.preset(preset).check();
-        await ui.start.click();
+        await tick(ui.preset(preset));
+        await press(ui.start);
         const { name, bytes } = await download(page, frame);
         expect(name).toBe('mixed-compressed.pdf');
         const before = fixture('mixed').make();
@@ -142,7 +143,7 @@ for (const locale of ['en', 'ar'] as const) {
         expect(sideways).toBe(0);
       };
       await check();
-      await ui.start.click();
+      await press(ui.start);
       await expect(ui.pictures).toHaveCount(2, WORK);
       await check();
     });
@@ -159,10 +160,10 @@ for (const locale of ['en', 'ar'] as const) {
           ({ frame, ui } = await open(page, path, locale, 'compress-to-size'));
         },
         async operate() {
-          await ui.unit('kb').check();
+          await tick(ui.unit('kb'));
           await ui.target.fill('200');
           await ui.target.blur();
-          await ui.start.click();
+          await press(ui.start);
           const { bytes } = await download(page, frame);
           expect(bytes.length).toBeLessThanOrEqual(200_000);
         },
@@ -176,10 +177,10 @@ for (const locale of ['en', 'ar'] as const) {
       page,
     }) => {
       const { frame, ui } = await open(page, path, locale, 'compress-to-size', 'scan-colour');
-      await ui.unit('kb').check();
+      await tick(ui.unit('kb'));
       await ui.target.fill('12');
       await ui.target.blur();
-      await ui.start.click();
+      await press(ui.start);
       await expect(ui.done).toBeVisible(WORK);
       await expect(ui.asPictures).toBeVisible(WORK);
       await expect(ui.asPictures).toHaveAccessibleDescription(ui.t('size.asPicturesLoses'));
@@ -188,7 +189,7 @@ for (const locale of ['en', 'ar'] as const) {
       expect(kept.bytes.length).toBeGreaterThan(12_000);
       await expect(ui.report).not.toContainText(ui.t('size.pictures'));
 
-      await ui.asPictures.click();
+      await press(ui.asPictures);
       await expect(ui.report).toContainText(ui.t('size.pictures'), WORK);
       const pictures = await download(page, frame);
       expect(pictures.bytes.length).toBeLessThanOrEqual(12_000);
@@ -197,10 +198,10 @@ for (const locale of ['en', 'ar'] as const) {
     test('has no accessibility problems, and fits the narrowest phone', async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 640 });
       const { frame, ui } = await open(page, path, locale, 'compress-to-size', 'scan-colour');
-      await ui.unit('kb').check();
+      await tick(ui.unit('kb'));
       await ui.target.fill('12');
       await ui.target.blur();
-      await ui.start.click();
+      await press(ui.start);
       await expect(ui.asPictures).toBeVisible(WORK);
       const { violations } = await new AxeBuilder({ page }).analyze();
       expect(violations.map(({ id, nodes }) => [id, nodes.map((node) => node.html)])).toEqual([]);
@@ -219,7 +220,7 @@ for (const { path, locale, variant } of toolPages.filter((page) => page.variant 
     const { frame, ui } = await open(page, path, locale, 'compress-to-size');
     await expect(ui.target).toHaveValue(String(options.target));
     await expect(ui.unit(options.unit)).toBeChecked();
-    await ui.start.click();
+    await press(ui.start);
     const { bytes } = await download(page, frame);
     const limit = options.target * (options.unit === 'kb' ? 1000 : 1_000_000);
     expect(bytes.length).toBeLessThanOrEqual(limit);
@@ -231,10 +232,10 @@ test('a file compressed once comes back unchanged the second time, never larger'
   page,
 }) => {
   const { frame, ui } = await open(page, pageOf('compress'), 'en', 'compress');
-  await ui.preset('strong').check();
-  await ui.start.click();
+  await tick(ui.preset('strong'));
+  await press(ui.start);
   const once = await download(page, frame);
-  await frame.getByRole('button', { name: ui.t('result.restart'), exact: true }).click();
+  await press(frame.getByRole('button', { name: ui.t('result.restart'), exact: true }));
   await chooseFiles(frame, [{ name: once.name, mimeType: 'application/pdf', buffer: once.bytes }]);
   await startByKeyboard(page, ui);
   const twice = await download(page, frame);
@@ -251,7 +252,7 @@ test('a file that needs a password is compressed once it is given, and stays pro
   const ui = controls(frame, 'en', 'compress');
   await chooseFiles(frame, [fixtureFile('encrypted-aes-256', 'locked.pdf')]);
   await frame.getByLabel(ui.t('password.label', { name: 'locked.pdf' })).fill('secret');
-  await frame.getByRole('button', { name: ui.t('password.submit'), exact: true }).click();
+  await press(frame.getByRole('button', { name: ui.t('password.submit'), exact: true }));
   await startByKeyboard(page, ui);
   await expect(ui.pictures).toHaveCount(2, WORK);
   const { bytes } = await download(page, frame);
@@ -262,8 +263,8 @@ test('a file that needs a password is compressed once it is given, and stays pro
 
 test('grey pictures are only made when asked for', async ({ page }) => {
   const { frame, ui } = await open(page, pageOf('compress'), 'en', 'compress');
-  await ui.grayscale.check();
-  await ui.start.click();
+  await tick(ui.grayscale);
+  await press(ui.start);
   const pdf = openPdf((await download(page, frame)).bytes);
   const spaces = new Set<string>();
   for (let number = 1; number < pdf.countObjects(); number++) {
@@ -284,10 +285,10 @@ test('the height of the tool says nothing about whether a target was reached', a
       'compress-to-size',
       'scan-colour',
     );
-    await ui.unit('kb').check();
+    await tick(ui.unit('kb'));
     await ui.target.fill(target);
     await ui.target.blur();
-    await ui.start.click();
+    await press(ui.start);
     await expect(ui.pictures).toHaveCount(2, WORK);
     // The shell sizes the frame from what the frame reports.
     await page.waitForTimeout(300);

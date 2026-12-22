@@ -3,6 +3,7 @@ import { compress, compressToSize } from './compress.ts';
 import { imagesToPdf, pdfToImages, resizeImage } from './images.ts';
 import { merge } from './merge.ts';
 import { deletePages, extractPages, reorder, rotate, split } from './page-tools.ts';
+import { protect, unlock } from './protection.ts';
 import type { ToolDefinition } from './types.ts';
 import { findRegistryProblems } from './validate.ts';
 
@@ -19,6 +20,8 @@ export const tools: readonly ToolDefinition[] = [
   imagesToPdf,
   pdfToImages,
   resizeImage,
+  protect,
+  unlock,
 ];
 
 const problems = findRegistryProblems(tools, toolContent);

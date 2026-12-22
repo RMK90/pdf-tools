@@ -54,7 +54,7 @@ export type JobState =
       /** When the work made several files: each of them. The fields above are then their ZIP. */
       readonly parts?: readonly ResultFile[];
       /** What the work did to the size of the file, and how it looks. */
-      readonly report?: SizeReport | PictureReport;
+      readonly report?: SizeReport | PictureReport | UnlockReport;
     })
   | { readonly type: 'failed'; readonly code: ErrorCode };
 
@@ -72,6 +72,12 @@ export interface SizeReport {
   /** The first page before and after. */
   readonly original?: Thumbnail | undefined;
   readonly result?: Thumbnail | undefined;
+}
+
+/** What protected a file before. */
+export interface UnlockReport {
+  readonly type: 'unlock';
+  readonly had: 'password' | 'limits' | 'nothing';
 }
 
 /** What became of a picture. */
@@ -120,7 +126,8 @@ export interface ToolModel {
   remove(key: string): void;
   move(from: number, to: number): void;
   unlock(key: string, password: string): Promise<void>;
-  start(options: OptionValues): Promise<void>;
+  /** The password goes straight to the work, and is kept nowhere. */
+  start(options: OptionValues, newPassword?: string): Promise<void>;
   cancel(): void;
   /** Changes the pages, for tools that show them. */
   editPages(edit: PageEdit): void;

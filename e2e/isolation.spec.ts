@@ -13,6 +13,7 @@ import {
   toolOrigin,
 } from './frame.ts';
 import { config } from './site.ts';
+import { press } from './pages-ui.ts';
 
 /**
  * A script on the shell page, such as an advert, tries to reach the user's document.
@@ -309,7 +310,7 @@ test('messages from the frame carry nothing about the documents', async ({ page 
   await merge(frame);
   await download(page, frame);
   const broken = { ...pdfFile(`${SECRET}.pdf`, 1), buffer: Buffer.from(SECRET) };
-  await controls(frame, 'en').change.click();
+  await press(controls(frame, 'en').change);
   await chooseFiles(frame, [broken]);
   await expect(page.locator('#tool-frame iframe')).toHaveAttribute('data-status', 'error');
 
@@ -341,7 +342,7 @@ test('messages from the shell cannot reset or steer a tool in use', async ({ pag
   }, toolOrigin);
   await merge(frame);
   await expect(frame.locator('html')).toHaveAttribute('lang', 'en');
-  await controls(frame, 'en').change.click();
+  await press(controls(frame, 'en').change);
   await expect(controls(frame, 'en').rows).toHaveCount(2);
 });
 

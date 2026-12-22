@@ -13,11 +13,11 @@ const pathOf = (id: string) => {
 
 /** How each tool is made to give its result, once the locked file is open. */
 const before: Record<string, (frame: Frame) => Promise<void>> = {
-  split: (frame) => frame.getByRole('gridcell').first().click(),
-  'extract-pages': (frame) => frame.getByRole('gridcell').first().click(),
-  'delete-pages': (frame) => frame.getByRole('gridcell').first().click(),
+  split: (frame) => press(frame.getByRole('gridcell').first()),
+  'extract-pages': (frame) => press(frame.getByRole('gridcell').first()),
+  'delete-pages': (frame) => press(frame.getByRole('gridcell').first()),
   reorder: () => Promise.resolve(),
-  rotate: (frame) => frame.getByRole('button', { name: t('pages.rotateRight') }).click(),
+  rotate: (frame) => press(frame.getByRole('button', { name: t('pages.rotateRight') })),
   compress: () => Promise.resolve(),
 };
 
@@ -40,7 +40,7 @@ for (const id of Object.keys(before)) {
         frame = await openTool(page, pathOf(id));
         await chooseFiles(frame, [fixtureFile('encrypted-aes-256', 'locked.pdf')]);
         await frame.getByLabel(t('password.label', { name: 'locked.pdf' })).fill('secret');
-        await frame.getByRole('button', { name: t('password.submit'), exact: true }).click();
+        await press(frame.getByRole('button', { name: t('password.submit'), exact: true }));
         // The page tools show the pages once the file is open; compress can start at once.
         const isOpen =
           id === 'compress'
@@ -75,11 +75,11 @@ test('merge: the merged file needs no password, even from a file that needed one
         pdfFile('b.pdf', 2),
       ]);
       await frame.getByLabel(t('password.label', { name: 'locked.pdf' })).fill('secret');
-      await frame.getByRole('button', { name: t('password.submit'), exact: true }).click();
+      await press(frame.getByRole('button', { name: t('password.submit'), exact: true }));
       await expect(frame.locator('[data-action=start]')).toBeEnabled({ timeout: 30_000 });
     },
     async operate() {
-      await frame.locator('[data-action=start]').click();
+      await press(frame.locator('[data-action=start]'));
       const { bytes } = await download(page, resultLink(frame));
       expect(protectionOf(bytes).needsPassword).toBe(false);
     },

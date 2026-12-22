@@ -8,10 +8,11 @@ import {
   open,
   openPdf,
   pageNumbers,
+  press,
   rotations,
+  tick,
   tool,
   type Ui,
-  press,
 } from './pages-ui.ts';
 
 /** The tile at a place in the grid, from 1. */
@@ -226,18 +227,18 @@ test('the larger picture goes from page to page, and the size of the pages can c
     const size = (name: string) => frame.getByRole('radio', { name, exact: true });
     const width = async () => (await ui.cell(1).boundingBox())?.width ?? 0;
     const before = await width();
-    await size(ui.t('pages.size.large')).check();
+    await tick(size(ui.t('pages.size.large')));
     await expect.poll(width).toBeGreaterThan(before);
     await press(ui.button(ui.t('pages.enlarge', { number: 2 })));
     const dialog = frame.getByRole('dialog', {
       name: ui.t('pages.preview', { number: 2, count: 8 }),
     });
     await expect(dialog).toBeVisible();
-    await dialog.getByRole('button', { name: ui.t('pages.next') }).click();
+    await press(dialog.getByRole('button', { name: ui.t('pages.next') }));
     await expect(
       frame.getByRole('dialog', { name: ui.t('pages.preview', { number: 3, count: 8 }) }),
     ).toBeVisible();
-    await frame.getByRole('button', { name: ui.t('pages.close') }).click();
+    await press(frame.getByRole('button', { name: ui.t('pages.close') }));
     await expect(frame.getByRole('dialog')).toHaveCount(0);
   });
 });
