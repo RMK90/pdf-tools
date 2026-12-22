@@ -10,7 +10,7 @@ Read this first after a restart. One branch and one PR per batch, merged when CI
 | C protection | `s10c-protection` | merged (#15) |
 | D signing and forms | `s10d-sign-forms` | merged (#16) |
 | E text stamps | `s10e-stamps` | merged (#17) |
-| F crop and properties | `s10f-crop-metadata` | built, in review (#18) |
+| F crop and properties | `s10f-crop-metadata` | merged (#18) |
 | G links and leftovers | `s10g-links-perf` | built, in review (#19) |
 
 ## Tools done
@@ -79,4 +79,4 @@ None.
 
 ## Next step
 
-Merge F and G in this order, bringing `main` into each first, and deploying after each. Then the report.
+Merge G once CI is green, deploy, run the live checks, remove the branches. Then the report.

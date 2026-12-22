@@ -2,7 +2,9 @@ import { readFileSync } from 'node:fs';
 import { expect, type Frame, type Locator, type Page } from '@playwright/test';
 import { createTranslator, toolContent, type Locale } from '@pdf-tools/i18n';
 import * as mupdf from 'mupdf';
-import { chooseFiles, openTool, pdfFile, toolPages } from './frame.ts';
+import { chooseFiles, openTool, pdfFile, press, toolPages } from './frame.ts';
+
+export { press };
 
 /** The tools that show the pages of a file, each in every locale. */
 export const pageTools = toolPages.filter((page) => page.tool?.run.pages !== undefined);
@@ -64,28 +66,6 @@ export async function open(
   await chooseFiles(frame, [file]);
   await expect(ui.cells.first()).toBeVisible();
   return { frame, ui };
-}
-
-/**
- * Clicks a control of the tool frame once the frame has been drawn where it scrolled to. Chromium
- * gives a click on a cross-origin frame that is not drawn yet to the page around it, and under
- * load a long page can scroll faster than the frame draws.
- */
-export async function press(control: Locator): Promise<void> {
-  // Scrolls to it like a click does. "scrollIntoViewIfNeeded" first waits for the frame to draw, and
-  // WebKit draws no frame that is out of view.
-  await control.hover();
-  await control.evaluate(
-    () =>
-      new Promise<void>((resolve) => {
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            resolve();
-          });
-        });
-      }),
-  );
-  await control.click();
 }
 
 /** The same for a checkbox or radio button, which has to be marked afterwards. */

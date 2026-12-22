@@ -96,6 +96,28 @@ export async function merge(frame: Frame): Promise<void> {
 
 export async function download(page: Page, frame: Frame): Promise<Buffer> {
   const event = page.waitForEvent('download');
-  await resultLink(frame).click();
+  await press(resultLink(frame));
   return readFileSync(await (await event).path());
+}
+
+/**
+ * Clicks a control of the tool frame once the frame has been drawn where it scrolled to. Chromium
+ * gives a click on a cross-origin frame that is not drawn yet to the page around it, and under
+ * load a long page can scroll faster than the frame draws.
+ */
+export async function press(control: Locator): Promise<void> {
+  // Scrolls to it like a click does. "scrollIntoViewIfNeeded" first waits for the frame to draw, and
+  // WebKit draws no frame that is out of view.
+  await control.hover();
+  await control.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            resolve();
+          });
+        });
+      }),
+  );
+  await control.click();
 }
