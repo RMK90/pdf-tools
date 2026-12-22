@@ -26,9 +26,11 @@ import {
   type Thumbnail,
   type ToolModel,
   type ToolState,
+  type StampInput,
   type UnlockReport,
   type WorkInput,
 } from '@pdf-tools/ui';
+import type { StampPlanner } from './stamping.ts';
 
 export interface Task {
   /** The open documents, in the order of the list. */
@@ -74,6 +76,8 @@ export interface WorkspaceSetup {
   readonly readsForm?: boolean;
   /** For tools that write text into documents. A file is ready once these are loaded. */
   readonly textFonts?: () => Promise<Readonly<Record<'arabic' | 'latin', Blob>>>;
+  /** For tools whose options say what goes on the pages. */
+  readonly planStamps?: StampPlanner | undefined;
   /** Decodes a picture to put on pages, without its paper if asked. */
   readonly readStampPicture?: (file: File, cutsPaper: boolean) => Promise<PicturePixels>;
   readonly maxBytes: number;
@@ -243,6 +247,19 @@ export class Workspace implements ToolModel {
     if (this.#fileState(key)?.type === 'ready') {
       this.#passwords.set(key, password);
       this.#update({ notice: { type: 'unlocked', name: entry.file.name } });
+    }
+  }
+
+  async planStamps(options: OptionValues, input: WorkInput): Promise<StampInput | undefined> {
+    const { pages } = this.#state;
+    const { planStamps } = this.#setup;
+    if (planStamps === undefined || pages === undefined) return undefined;
+    const { engine } = this.#engineSession();
+    try {
+      await this.#fontsReady;
+      return await planStamps(engine, { options, input, pages });
+    } catch {
+      return undefined;
     }
   }
 

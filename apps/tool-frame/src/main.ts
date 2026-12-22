@@ -14,6 +14,7 @@ import { mountTool } from '@pdf-tools/ui';
 import { readPicture, readStampPicture } from './pictures/decode.ts';
 import { operations } from './operations.ts';
 import { statusOf } from './status.ts';
+import { stampPlanners, type StampPlanner } from './stamping.ts';
 import { scheduleWarmUp, warmUpPage } from './warm-up.ts';
 import { Workspace } from './workspace.ts';
 import '@pdf-tools/ui/tokens.css';
@@ -41,6 +42,7 @@ function show(
     readsForm: tool.run.stage === 'form',
     ...(tool.run.writesText === true ? { textFonts } : {}),
     readStampPicture,
+    planStamps: tool.run.stage === 'preview' ? plannerOf(tool.run.operation) : undefined,
     maxBytes,
     startEngine: () => (session = startEngine()),
     operate: operations[tool.run.operation],
@@ -70,6 +72,9 @@ function show(
   scheduleWarmUp(warmUpPage(root), () => void workspace.warmUp());
   return workspace;
 }
+
+const plannerOf = (operation: string): StampPlanner | undefined =>
+  Object.entries(stampPlanners).find(([name]) => name === operation)?.[1];
 
 const findTool = (id: string) => __TOOLS__.find((tool) => tool.id === id);
 

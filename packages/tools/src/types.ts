@@ -29,12 +29,17 @@ export interface ToolRunner {
     | 'unlock'
     | 'sign'
     | 'fill-form'
-    | 'flatten';
+    | 'flatten'
+    | 'watermark'
+    | 'page-numbers'
+    | 'header-footer';
   /**
-   * Shows one page at a time, large, to work on: put signatures on it, or fill in its form. Only for
-   * tools that take one file.
+   * Shows one page at a time, large: to put signatures on it, to fill in its form, or to see what the
+   * options put there. Only for tools that take one file.
    */
-  readonly stage?: 'sign' | 'form';
+  readonly stage?: 'sign' | 'form' | 'preview';
+  /** Asks for a picture to put on pages, while an option has a given value. */
+  readonly asksPicture?: ShownWhen;
   /** Loads the fonts for text that is written into documents. */
   readonly writesText?: true;
   /** Asks for a new password, twice, below the options. */

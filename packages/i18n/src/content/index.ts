@@ -5,14 +5,17 @@ import { deletePages } from './delete-pages.ts';
 import { extractPages } from './extract-pages.ts';
 import { fillForm } from './fill-form.ts';
 import { flatten } from './flatten.ts';
+import { headerFooter } from './header-footer.ts';
 import { imagesToPdf } from './images-to-pdf.ts';
 import { merge } from './merge.ts';
+import { pageNumbers } from './page-numbers.ts';
 import { pdfToImages } from './pdf-to-images.ts';
 import { protect } from './protect.ts';
 import { reorder } from './reorder.ts';
 import { resizeImage } from './resize-image.ts';
 import { rotate } from './rotate.ts';
 import { sign } from './sign.ts';
+import { watermark } from './watermark.ts';
 import { split } from './split.ts';
 import { unlock } from './unlock.ts';
 import type { ToolContent } from './types.ts';
@@ -35,4 +38,7 @@ export const toolContent: Readonly<Record<string, ToolContent<Locale>>> = {
   sign,
   'fill-form': fillForm,
   flatten,
+  watermark,
+  'page-numbers': pageNumbers,
+  'header-footer': headerFooter,
 };

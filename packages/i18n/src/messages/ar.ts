@@ -357,6 +357,11 @@ export const ar = {
   'form.noneHere': 'لا توجد حقول في هذه الصفحة.',
   'form.next': 'حقول أخرى في الصفحة {page}',
   'form.needsFields': 'اختر ملفًا فيه حقول نموذج.',
+  'stamp.preview': 'معاينة',
+  'stamp.picture': 'الصورة التي توضع على الصفحات',
+  'stamp.needsText': 'اكتب نصًا أولًا.',
+  'stamp.needsPicture': 'اختر صورة أولًا.',
+  'stamp.pastEnd': 'عدد صفحات الملف أقل من أول صفحة تريد ترقيمها.',
   'error.unsupported-text':
     'في النص أحرف لا يمكن كتابتها. استخدم الحروف العربية أو اللاتينية أو اليونانية أو السيريلية.',
   'footer.source': 'الشيفرة المصدرية (الإصدار {revision})',

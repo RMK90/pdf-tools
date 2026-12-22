@@ -1,4 +1,4 @@
-import type { PicturePixels, RemoteContent } from '@pdf-tools/pdf-core';
+import type { RemoteContent } from '@pdf-tools/pdf-core';
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { Picture } from './file-list.tsx';
 import { inkContent, smoothStroke, type Point } from './ink.ts';
@@ -6,6 +6,7 @@ import type { StampInput, Thumbnail, ToolModel } from './model.ts';
 import { PageStage } from './page-stage.tsx';
 import type { PagesState } from './pages.ts';
 import { PlacedItems } from './placed-items.tsx';
+import { PicturePicker } from './picture-picker.tsx';
 import { firstPlace, scaleBox, type Box } from './placement.ts';
 import { useLanguage } from './text.tsx';
 
@@ -244,8 +245,10 @@ export function SignTool({ model, pages, state, onChange }: Props) {
         </form>
       )}
       {way === 'image' && (
-        <ImagePicker
+        <PicturePicker
           model={model}
+          label={t('sign.choosePicture')}
+          cutsPaper
           onDone={(picture) => {
             if (picture === undefined) setProblem('sign.noPicture');
             else void make('signature', { type: 'picture', picture });
@@ -460,42 +463,4 @@ function DrawPad({
 function pathOf(points: readonly Point[]): string {
   const { start, curves } = smoothStroke(points);
   return `M${start.join(' ')}${curves.map((curve) => `C${curve.join(' ')}`).join('')}`;
-}
-
-function ImagePicker({
-  model,
-  onDone,
-}: {
-  readonly model: ToolModel;
-  readonly onDone: (picture: PicturePixels | undefined) => void;
-}) {
-  const { t } = useLanguage();
-  const id = useId();
-  const [cutsPaper, setCutsPaper] = useState(true);
-  return (
-    <div class="sign-image">
-      <label class="choice">
-        <input
-          type="checkbox"
-          checked={cutsPaper}
-          onChange={({ currentTarget }) => {
-            setCutsPaper(currentTarget.checked);
-          }}
-        />
-        {t('sign.cutPaper')}
-      </label>
-      <label for={id}>{t('sign.choosePicture')}</label>
-      <input
-        id={id}
-        type="file"
-        accept="image/*"
-        onChange={({ currentTarget }) => {
-          const [file] = currentTarget.files ?? [];
-          // So that the same picture can be chosen again.
-          currentTarget.value = '';
-          if (file !== undefined) void model.readStampPicture(file, cutsPaper).then(onDone);
-        }}
-      />
-    </div>
-  );
 }

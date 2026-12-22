@@ -11,6 +11,7 @@ import { targetBytes } from './compress-plan.ts';
 import { resultName } from './names.ts';
 import { pageSuffix, partSuffix } from './split-plan.ts';
 import { imagesToPdf, resizeImage } from './pictures/operations.ts';
+import { stampPlanners, type StampPlanner } from './stamping.ts';
 import type { NamedBlob, Output, Task, WorkspaceSetup } from './workspace.ts';
 
 /** Making a document is followed by saving it, which cannot report how far it is. */
@@ -107,6 +108,13 @@ export const operations: Readonly<Record<ToolRunner['operation'], WorkspaceSetup
     );
   },
 
+  watermark: (engine, task, onProgress) =>
+    stamped(engine, task, stampPlanners.watermark, '-watermarked.pdf', onProgress),
+  'page-numbers': (engine, task, onProgress) =>
+    stamped(engine, task, stampPlanners['page-numbers'], '-numbered.pdf', onProgress),
+  'header-footer': (engine, task, onProgress) =>
+    stamped(engine, task, stampPlanners['header-footer'], '-header-footer.pdf', onProgress),
+
   'fill-form': async (engine, task) => {
     const flatten = task.options['flatten'] === true;
     return changed(engine, task, '-filled.pdf', (id) =>
@@ -156,6 +164,22 @@ export const operations: Readonly<Record<ToolRunner['operation'], WorkspaceSetup
     return { name: resultName(name, '-compressed.pdf'), blob: file, report };
   },
 };
+
+async function stamped(
+  engine: RemoteEngine,
+  task: Task,
+  plan: StampPlanner,
+  suffix: string,
+  onProgress: OnProgress,
+): Promise<NamedBlob> {
+  const { options, input } = task;
+  const { contents, places } = await plan(engine, { options, input, pages: onePdf(task).pages });
+  return changed(engine, task, suffix, (id) =>
+    engine.stamp(id, contents, places, (share) => {
+      onProgress(share * SHARE_OF_MAKING);
+    }),
+  );
+}
 
 /** A changed copy of the one file, saved by the password rule (D-043). */
 async function changed(
