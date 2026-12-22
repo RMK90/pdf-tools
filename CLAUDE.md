@@ -89,7 +89,7 @@ docs/                Project documents
 
 ## Commands
 
-Keep this list current when scripts change. `test:e2e` and `budget:check` read the output of `build`, so build first. `dev` serves the site on port 4321 and the tool frame on port 4322. `bench` takes about 90 seconds; `bench --ci` uses small files only. `bench:ui` measures the merge tool through its interface and needs `build` first. `test:e2e` needs `pnpm exec playwright install` once per Playwright version. The three `corpus:` commands need the private library and never run in CI, see `docs/TEST_LIBRARY.md`. `build` and `dev` run `notices:build` first.
+Keep this list current when scripts change. `test:e2e` and `budget:check` read the output of `build`, so build first. `dev` serves the site on port 4321 and the tool frame on port 4322. `bench` takes about 90 seconds; `bench --ci` uses small files only. `bench:ui` measures the merge tool through its interface and needs `build` first. `test:e2e` needs `pnpm exec playwright install` once per Playwright version. The three `corpus:` commands need the private library and never run in CI, see `docs/TEST_LIBRARY.md`. `build` and `dev` run `notices:build` first. `SITE_ENV` (`development`, `staging`, `production`) chooses the build; a published one needs `SHELL_ORIGIN` and `TOOL_ORIGIN`, and `build` refuses one that holds a local address. `deploy:staging` needs `pnpm exec wrangler login` on this computer, a clean tree and a pushed commit: it runs every check, builds into `dist-staging` and uploads both sites. `test:live` and `bench:live` check and measure what is on staging; they never run in CI.
 
 ```
 pnpm install
@@ -106,6 +106,9 @@ pnpm licences:check
 pnpm notices:build
 pnpm bench
 pnpm bench:ui
+pnpm deploy:staging
+pnpm test:live
+pnpm bench:live
 pnpm corpus:scan
 pnpm corpus:validate
 pnpm corpus:run

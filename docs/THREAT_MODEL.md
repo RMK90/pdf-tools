@@ -81,8 +81,8 @@ Accepted by the owner with D-026. They exist once a third-party script runs on a
 | Cookies | Cookies ignore ports and can span subdomains, so a shell script could set one that the tool origin receives | The tool sets and reads none. A separate domain removes this |
 | Weak spots in the policy | A content policy does not cover WebRTC | Only our own code runs there. Dependencies are pinned and few |
 | A malicious document | Could exploit a bug in the engine, but only inside a WebAssembly sandbox in a worker without network access beyond our own origins | Keep MuPDF current |
-| Browser extensions and security software | They can read or change any page. Seen in S03: an antivirus product on the owner's computer adds its own script to unencrypted pages in Firefox, inside the tool frame too, despite the policy | Outside our control. Say so in the privacy page. HTTPS prevents it unless the software also intercepts HTTPS |
-| Compromise of our build or host | Whoever controls the tool origin controls everything | Pinned dependencies, reviewed changes, public source with the exact revision linked |
+| Browser extensions and security software | They can read or change any page. Seen in S03: an antivirus product on the owner's computer adds its own script to unencrypted pages in Firefox, inside the tool frame too, despite the policy | Outside our control. Say so in the privacy page. HTTPS does not always prevent it: in S06 the same product also intercepted HTTPS in Firefox, rewrote the policy of staging pages to allow its own host, and loaded its script there |
+| Compromise of our build or host | Whoever controls the tool origin controls everything. The host (Cloudflare, D-031) could also change files on the way, for example by adding a script | Pinned dependencies, reviewed changes, public source with the exact revision linked. `pnpm test:live` compares every served file with the local build, byte for byte, and checks every header |
 
 ## The page without ads
 
