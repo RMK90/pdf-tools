@@ -161,6 +161,14 @@ describe('compress', () => {
   });
 });
 
+test('a protected file stays protected, and its result can still be previewed', async () => {
+  const { make, password } = fixture('encrypted-aes-256');
+  const id = engine.open(bytesSource(make()), password);
+  const { file, preview } = engine.compress(id, { preset: 'balanced', preview: 120 });
+  expect(open(new Uint8Array(await file.arrayBuffer())).needsPassword()).toBe(true);
+  expect(Math.max(preview?.width ?? 0, preview?.height ?? 0)).toBe(120);
+});
+
 describe('compressToSize', () => {
   const toSize = async (name: string, target: number, rasterise = false) => {
     const input = fixture(name).make();

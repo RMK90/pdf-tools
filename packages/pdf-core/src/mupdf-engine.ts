@@ -39,6 +39,7 @@ export function createMupdfEngine(): Engine {
     const known = sources.get(id);
     const source = known?.source ?? bytesSource(get(id).saveToBuffer('').asUint8Array().slice());
     return {
+      password: known?.password,
       open: () => openPdf(source, known?.password),
       bytes: () => source.read(0, source.size),
       size: source.size,
@@ -64,13 +65,17 @@ export function createMupdfEngine(): Engine {
     save: (id) => guard(() => save(get(id))),
     compress: (id, settings, onProgress) =>
       guard(() => {
-        const { bytes, unchanged } = compressPdf(inputOf(id), settings, onProgress);
-        return { file: blobOf(bytes), unchanged };
+        const input = inputOf(id);
+        const { bytes, unchanged } = compressPdf(input, settings, onProgress);
+        const preview = previewOf(bytes, input.password, settings.preview);
+        return { file: blobOf(bytes), unchanged, preview };
       }),
     compressToSize: (id, settings, onProgress) =>
       guard(() => {
-        const { bytes, ...result } = compressToSize(inputOf(id), settings, onProgress);
-        return { file: blobOf(bytes), ...result };
+        const input = inputOf(id);
+        const { bytes, ...result } = compressToSize(input, settings, onProgress);
+        const preview = previewOf(bytes, input.password, settings.preview);
+        return { file: blobOf(bytes), ...result, preview };
       }),
     archive: (files) =>
       guard(() =>
@@ -238,6 +243,17 @@ function extractText(document: mupdf.PDFDocument, index: number): string {
   } finally {
     text.destroy();
     page.destroy();
+  }
+}
+
+/** The first page of a result. A result keeps the protection of its input, so needs its password. */
+function previewOf(bytes: Uint8Array, password: string | undefined, fit: number | undefined) {
+  if (fit === undefined) return undefined;
+  const pdf = openPdf(bytesSource(bytes), password);
+  try {
+    return render(pdf, 0, { fit });
+  } finally {
+    pdf.destroy();
   }
 }
 

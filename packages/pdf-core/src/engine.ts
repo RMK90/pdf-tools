@@ -11,9 +11,14 @@ export interface ByteSource {
 }
 
 /** A file made to fit a size, or the smallest the engine could make. */
-export interface SizedFile {
+export interface CompressedFile {
   readonly file: Blob;
   readonly unchanged: boolean;
+  /** The first page of the result, when asked for. */
+  readonly preview?: RenderedPage | undefined;
+}
+
+export interface SizedFile extends CompressedFile {
   readonly reached: boolean;
   readonly rasterised: boolean;
   readonly passes: number;
@@ -93,7 +98,7 @@ export interface Engine {
     id: DocumentId,
     settings: CompressSettings,
     onProgress?: OnProgress,
-  ) => { readonly file: Blob; readonly unchanged: boolean };
+  ) => CompressedFile;
   /** A copy of an opened file at or below a size, if the ladder of compression reaches it. */
   readonly compressToSize: (
     id: DocumentId,

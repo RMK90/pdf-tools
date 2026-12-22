@@ -3,6 +3,7 @@ import type { ThumbnailClient } from './thumbnail-service.ts';
 
 export {
   EngineError,
+  type CompressedFile,
   type CompressPreset,
   type CompressSettings,
   type DocumentId,

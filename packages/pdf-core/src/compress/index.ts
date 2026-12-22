@@ -31,6 +31,7 @@ export interface SizedResult extends Compressed {
 
 /** The input, opened again each time, as each pass changes the document it works on. */
 export interface Input {
+  readonly password?: string | undefined;
   readonly open: () => mupdf.PDFDocument;
   readonly bytes: () => Uint8Array;
   readonly size: number;

@@ -12,6 +12,8 @@ export interface CompressSettings {
   readonly grayscale?: boolean;
   /** Removes the document properties and the XMP metadata. */
   readonly stripMetadata?: boolean;
+  /** Longest side, in pixels, of a picture of the first page of the result. None when left out. */
+  readonly preview?: number;
 }
 
 export interface SizeSettings {
@@ -20,6 +22,8 @@ export interface SizeSettings {
   readonly stripMetadata?: boolean;
   /** The person agreed that pages may become pictures, losing their text and links. */
   readonly rasterise?: boolean;
+  /** Longest side, in pixels, of a picture of the first page of the result. None when left out. */
+  readonly preview?: number;
 }
 
 /** The presets of the compress tool (docs/tools/compress.md). */
