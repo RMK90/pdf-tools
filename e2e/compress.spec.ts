@@ -225,7 +225,10 @@ test('a file compressed once comes back unchanged the second time, never larger'
   const once = await download(page, frame);
   await frame.getByRole('button', { name: ui.t('result.restart'), exact: true }).click();
   await chooseFiles(frame, [{ name: once.name, mimeType: 'application/pdf', buffer: once.bytes }]);
-  await ui.start.click();
+  // By keyboard: on a slow phone profile the row of the new file can still move the button
+  // between the moment a click is aimed and the moment it lands.
+  await ui.start.focus();
+  await page.keyboard.press('Enter');
   const twice = await download(page, frame);
   expect(twice.bytes.equals(once.bytes)).toBe(true);
   await expect(ui.report).toContainText(
