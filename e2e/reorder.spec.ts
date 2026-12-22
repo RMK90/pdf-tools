@@ -92,7 +92,7 @@ for (const locale of ['en', 'ar'] as const) {
     test('several chosen pages move together, in their order', async ({ page }, info) => {
       test.skip(isMobile(info.project.name), 'A mouse and a keyboard');
       await flow(page, locale, async (frame, ui) => {
-        await ui.cell(2).click();
+        await press(ui.cell(2));
         await ui.cell(4).click({ modifiers: ['ControlOrMeta'] });
         await carry(page, frame, 4, 7, async () => {
           await expect(frame.locator('.page-carried .page-count')).toHaveText('2');
@@ -117,15 +117,15 @@ for (const locale of ['en', 'ar'] as const) {
 
     test('the buttons move, turn and delete the page, and keep one page', async ({ page }) => {
       await flow(page, locale, async (frame, ui) => {
-        await ui.cell(3).click();
-        await ui.button(ui.t('pages.earlier')).click();
+        await press(ui.cell(3));
+        await press(ui.button(ui.t('pages.earlier')));
         await expect(ui.status).toHaveText(ui.t('pages.moved', { page: 3, position: 2, total: 8 }));
-        await ui.button(ui.t('pages.later')).click();
-        await ui.button(ui.t('pages.later')).click();
+        await press(ui.button(ui.t('pages.later')));
+        await press(ui.button(ui.t('pages.later')));
         await expect(ui.status).toHaveText(ui.t('pages.moved', { page: 3, position: 4, total: 8 }));
-        await ui.button(ui.t('pages.rotateRight')).click();
-        await ui.cell(8).click();
-        await ui.button(ui.t('pages.delete')).click();
+        await press(ui.button(ui.t('pages.rotateRight')));
+        await press(ui.cell(8));
+        await press(ui.button(ui.t('pages.delete')));
         await expect(ui.status).toHaveText(ui.t('pages.removed', { count: 1 }));
         await expect(ui.cell(8)).toHaveAccessibleDescription(ui.t('pages.willGo'));
         expect(await result(page, frame, ui)).toEqual({
@@ -137,20 +137,20 @@ for (const locale of ['en', 'ar'] as const) {
 
     test('undo, redo and going back to the order of the file', async ({ page }) => {
       await flow(page, locale, async (frame, ui) => {
-        await ui.cell(1).click();
-        await ui.button(ui.t('pages.later')).click();
-        await ui.button(ui.t('pages.rotateRight')).click();
-        await ui.button(ui.t('pages.undo')).click();
+        await press(ui.cell(1));
+        await press(ui.button(ui.t('pages.later')));
+        await press(ui.button(ui.t('pages.rotateRight')));
+        await press(ui.button(ui.t('pages.undo')));
         await expect(ui.status).toHaveText(ui.t('pages.undone'));
-        await ui.button(ui.t('pages.undo')).click();
+        await press(ui.button(ui.t('pages.undo')));
         await expect(at(frame, 1)).toHaveAccessibleName(
           ui.t('pages.pageAt', { page: 1, position: 1 }),
         );
-        await ui.button(ui.t('pages.redo')).click();
+        await press(ui.button(ui.t('pages.redo')));
         await expect(ui.status).toHaveText(ui.t('pages.redone'));
-        await ui.button(ui.t('pages.reset')).click();
+        await press(ui.button(ui.t('pages.reset')));
         await expect(ui.status).toHaveText(ui.t('pages.wasReset'));
-        await ui.button(ui.t('pages.undo')).click();
+        await press(ui.button(ui.t('pages.undo')));
         expect((await result(page, frame, ui)).pages).toEqual([2, 1, 3, 4, 5, 6, 7, 8]);
       });
     });
@@ -228,7 +228,7 @@ test('the larger picture goes from page to page, and the size of the pages can c
     const before = await width();
     await size(ui.t('pages.size.large')).check();
     await expect.poll(width).toBeGreaterThan(before);
-    await ui.button(ui.t('pages.enlarge', { number: 2 })).click();
+    await press(ui.button(ui.t('pages.enlarge', { number: 2 })));
     const dialog = frame.getByRole('dialog', {
       name: ui.t('pages.preview', { number: 2, count: 8 }),
     });

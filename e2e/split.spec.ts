@@ -71,7 +71,7 @@ for (const locale of ['en', 'ar'] as const) {
       test.skip(isMobile(info.project.name), 'A mouse and a keyboard');
       await flow(page, locale, async (frame, ui) => {
         const parts = partsOf(frame, ui);
-        await ui.cell(2).click();
+        await press(ui.cell(2));
         await ui.cell(4).click({ modifiers: ['Shift'] });
         await expect(parts.field(1)).toHaveValue('2-4');
         // Drawn across pages 6 to 8 with the mouse, which only reaches what is in view.
@@ -95,11 +95,11 @@ for (const locale of ['en', 'ar'] as const) {
       test.skip(isMobile(info.project.name), 'A mouse and a keyboard');
       await flow(page, locale, async (frame, ui) => {
         const parts = partsOf(frame, ui);
-        await ui.cell(1).click();
-        await ui.cell(2).click();
+        await press(ui.cell(1));
+        await press(ui.cell(2));
         await ui.cell(3).click({ modifiers: ['ControlOrMeta'] });
         await expect(ui.status).toHaveText(ui.t('parts.new', { part: 2 }));
-        await ui.cell(4).click();
+        await press(ui.cell(4));
         await expect(parts.row(2)).toHaveAttribute('aria-current', 'true');
         expect(await splitResult(page, frame, ui)).toEqual({
           'report-part-1.pdf': [1, 2],
@@ -116,7 +116,7 @@ for (const locale of ['en', 'ar'] as const) {
         await parts.field(1).fill(locale === 'ar' ? '١-٣' : '1-3');
         await parts.field(1).press('Enter');
         await expect(ui.status).toHaveText(ui.t('parts.run', { count: 3, part: 1 }));
-        await ui.button(ui.t('parts.add')).click();
+        await press(ui.button(ui.t('parts.add')));
         await parts.field(2).fill('3-4, 8');
         await parts.field(2).press('Enter');
         await expect(ui.status).toHaveText(
@@ -142,11 +142,11 @@ for (const locale of ['en', 'ar'] as const) {
         const parts = partsOf(frame, ui);
         await frame.getByLabel(ui.t('parts.everyCount'), { exact: true }).fill('3');
         await frame.getByLabel(ui.t('parts.everyCount'), { exact: true }).blur();
-        await ui.button(ui.t('parts.every')).click();
+        await press(ui.button(ui.t('parts.every')));
         await expect(ui.status).toHaveText(ui.t('parts.made', { count: 3 }));
         await expect(parts.rows).toHaveCount(3);
         // The first file is the active one: page 4 moves into it from the second.
-        await ui.cell(4).click();
+        await press(ui.cell(4));
         await expect(parts.field(1)).toHaveValue('1-4');
         await expect(parts.field(2)).toHaveValue('5-6');
         expect(await splitResult(page, frame, ui)).toEqual({
@@ -159,7 +159,7 @@ for (const locale of ['en', 'ar'] as const) {
 
     test('splitting at bookmarks says so when there are none', async ({ page }) => {
       await flow(page, locale, async (frame, ui) => {
-        await ui.button(ui.t('parts.bookmarks')).click();
+        await press(ui.button(ui.t('parts.bookmarks')));
         await expect(
           frame.locator('.problem', { hasText: ui.t('pages.noBookmarks') }),
         ).toBeVisible();
@@ -172,7 +172,7 @@ for (const locale of ['en', 'ar'] as const) {
         page,
         locale,
         async (frame, ui) => {
-          await ui.button(ui.t('parts.bookmarks')).click();
+          await press(ui.button(ui.t('parts.bookmarks')));
           await expect(partsOf(frame, ui).rows).toHaveCount(2);
         },
         fixtureFile('structure'),
@@ -184,12 +184,12 @@ for (const locale of ['en', 'ar'] as const) {
         const parts = partsOf(frame, ui);
         await expect(parts.leftOver).toHaveText(ui.t('parts.start'));
         await expect(ui.start).toBeDisabled();
-        await ui.cell(1).click();
-        await ui.cell(2).click();
+        await press(ui.cell(1));
+        await press(ui.cell(2));
         await expect(parts.leftOver).toHaveText(
           ui.t('parts.unassigned', { count: 6, pages: isolate('3-8') }),
         );
-        await ui.button(ui.t('parts.rest')).click();
+        await press(ui.button(ui.t('parts.rest')));
         await expect(parts.leftOver).toHaveText(ui.t('parts.allAssigned'));
         expect(await splitResult(page, frame, ui)).toEqual({
           'report-part-1.pdf': [1, 2],
@@ -201,12 +201,12 @@ for (const locale of ['en', 'ar'] as const) {
     test('undo and redo go back and forth, and clearing starts again', async ({ page }) => {
       await flow(page, locale, async (frame, ui) => {
         const parts = partsOf(frame, ui);
-        await ui.cell(1).click();
-        await ui.cell(2).click();
-        await ui.button(ui.t('pages.undo')).click();
+        await press(ui.cell(1));
+        await press(ui.cell(2));
+        await press(ui.button(ui.t('pages.undo')));
         await expect(ui.status).toHaveText(ui.t('pages.undone'));
         await expect(parts.field(1)).toHaveValue('1');
-        await ui.button(ui.t('pages.redo')).click();
+        await press(ui.button(ui.t('pages.redo')));
         await expect(parts.field(1)).toHaveValue('1-2');
         // By keyboard too, from the grid.
         await ui.focused.focus();
@@ -214,7 +214,7 @@ for (const locale of ['en', 'ar'] as const) {
         await expect(parts.field(1)).toHaveValue('1');
         await page.keyboard.press('ControlOrMeta+Shift+z');
         await expect(parts.field(1)).toHaveValue('1-2');
-        await ui.button(ui.t('parts.clear')).click();
+        await press(ui.button(ui.t('parts.clear')));
         await expect(parts.field(1)).toHaveValue('');
         await expect(ui.start).toBeDisabled();
       });
@@ -291,7 +291,7 @@ test('one file per page for 2,000 pages stays quick, and only the rows in view a
     'en',
     async (frame, ui) => {
       const parts = partsOf(frame, ui);
-      await ui.button(ui.t('parts.single')).click();
+      await press(ui.button(ui.t('parts.single')));
       await expect(ui.status).toHaveText(ui.t('parts.made', { count: 2000 }));
       expect(await parts.rows.count()).toBeLessThan(40);
       await frame.locator('.part-scroller').evaluate((list) => {
