@@ -52,8 +52,9 @@ export function Result({ job, labels, onChange, onRestart, onAsPictures }: Resul
   return (
     <section class="job">
       <StepHeading text={labels.done} />
-      {report === undefined ? (
+      {report === undefined || ('type' in report && report.type === 'unlock') ? (
         <p class="hint">
+          {report !== undefined && `${t(`unlock.${report.had}`)} `}
           <bdi>{formatBytes(locale, bytes)}</bdi>
         </p>
       ) : 'type' in report ? (

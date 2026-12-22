@@ -1,6 +1,6 @@
 import type { CompressSettings, MergeOptions, SizeSettings } from '@pdf-tools/pdf-core';
 import { fieldsPng, photoJpeg } from '../../../fixtures/pictures.ts';
-import { fixture, fixtures } from '../../../fixtures/index.ts';
+import { AWKWARD_PASSWORD, fixture, fixtures } from '../../../fixtures/index.ts';
 import type { Operation, PlannedPage, SuiteInput } from './suite.ts';
 
 export interface GoldenCase {
@@ -88,6 +88,15 @@ export const goldenCases: readonly GoldenCase[] = [
   compress('encrypted-aes-256', { preset: 'balanced' }),
   toSize('photos', { target: 400_000 }),
   toSize('scan-colour', { target: 12_000, rasterise: true }, 'as-pictures'),
+  // Locking and unlocking (docs/tools/protection.md). Everything else in the file stays.
+  protect('structure', 'secret'),
+  protect('forms', 'كلمة سرّ 🔐'),
+  protect('encrypted-rc4-128', AWKWARD_PASSWORD),
+  protect('plain', '  two  words ', { print: true, copy: true, edit: true }),
+  ...['rc4-40', 'rc4-128', 'aes-128', 'aes-256', 'awkward-password', 'owner-only'].map((name) =>
+    unlock(`encrypted-${name}`),
+  ),
+  unlock('structure'),
   // Pictures to pages and back (docs/tools/images.md).
   ...(
     [
@@ -113,6 +122,22 @@ function compress(name: string, settings: CompressSettings, label?: string): Gol
     operation: { type: 'compress', settings },
     inputs: inputs([name]),
   };
+}
+
+function protect(
+  name: string,
+  password: string,
+  forbid = { print: false, copy: false, edit: false },
+): GoldenCase {
+  return {
+    name: `protect-${name}`,
+    operation: { type: 'protect', password, forbid },
+    inputs: inputs([name]),
+  };
+}
+
+function unlock(name: string): GoldenCase {
+  return { name: `unlock-${name}`, operation: { type: 'unlock' }, inputs: inputs([name]) };
 }
 
 function toSize(name: string, settings: SizeSettings, label?: string): GoldenCase {

@@ -24,7 +24,11 @@ export interface ToolRunner {
     | 'compress-to-size'
     | 'images-to-pdf'
     | 'pdf-to-images'
-    | 'resize-image';
+    | 'resize-image'
+    | 'protect'
+    | 'unlock';
+  /** Asks for a new password, twice, below the options. */
+  readonly asksNewPassword?: true;
   /** Set for tools whose work the browser does by itself. The PDF engine is then never loaded. */
   readonly withoutEngine?: true;
   readonly minFiles: number;

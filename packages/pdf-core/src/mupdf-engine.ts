@@ -16,7 +16,7 @@ import {
 import { compressPdf, compressToSize, type Input } from './compress/index.ts';
 import { assemblePdf, mergePdfs } from './merge/index.ts';
 import { addPicture } from './pictures/index.ts';
-import { protectionOptions } from './protection.ts';
+import { lockOptions, preparedPassword, protectionOptions } from './protection.ts';
 
 export function createMupdfEngine(): Engine {
   const documents = new Map<DocumentId, mupdf.PDFDocument>();
@@ -95,6 +95,21 @@ export function createMupdfEngine(): Engine {
         const preview = previewOf(bytes, input.password, settings.preview);
         return { file: blobOf(bytes), ...result, preview };
       }),
+    // Both save a copy opened for it, so that the document in use keeps its own protection.
+    protect: (id, { password, forbid }) =>
+      guard(() => {
+        const options = lockOptions(password, forbid);
+        return withCopy(inputOf(id), (copy) => save(copy, options));
+      }),
+    unlock: (id) =>
+      guard(() => {
+        const input = inputOf(id);
+        if (get(id).getTrailer().get('Encrypt').isNull()) {
+          return { file: blobOf(input.bytes()), had: 'nothing' } as const;
+        }
+        const had = input.password === undefined ? 'limits' : 'password';
+        return { file: withCopy(input, (copy) => save(copy, protectionOptions(undefined))), had };
+      }),
     archive: (files) =>
       guard(() =>
         zipFiles(files.map(({ name, source }) => ({ name, bytes: source.read(0, source.size) }))),
@@ -113,6 +128,15 @@ export function createMupdfEngine(): Engine {
       }
     },
   };
+}
+
+function withCopy<Result>(input: Input, work: (copy: mupdf.PDFDocument) => Result): Result {
+  const copy = input.open();
+  try {
+    return work(copy);
+  } finally {
+    copy.destroy();
+  }
 }
 
 function openPdf(source: ByteSource, password?: string): mupdf.PDFDocument {
@@ -145,7 +169,9 @@ function openChecked(
   try {
     // A file that opens without a password is used as it is, whatever limits its author set.
     const neededPassword = pdf.needsPassword();
-    if (neededPassword && pdf.authenticatePassword(password) === 0) {
+    // As typed, and as programs that follow the standard would have locked it.
+    const tries = new Set([password, preparedPassword(password)]);
+    if (neededPassword && ![...tries].some((one) => pdf.authenticatePassword(one) !== 0)) {
       throw new EngineError('encrypted-needs-password');
     }
     if (pdf.countPages() === 0) throw new EngineError('corrupt');

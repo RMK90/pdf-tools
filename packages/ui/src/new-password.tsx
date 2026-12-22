@@ -1,0 +1,84 @@
+import { useId, useImperativeHandle, useRef, useState } from 'preact/hooks';
+import type { Ref } from 'preact';
+import { useLanguage } from './text.tsx';
+
+/** The longest a PDF can have, in bytes of UTF-8. */
+const MAX_BYTES = 127;
+
+type Problem = 'newPassword.empty' | 'newPassword.different' | 'newPassword.long';
+
+export interface NewPasswordHandle {
+  /** The password, once it is usable. Otherwise says why not, and goes to the field. */
+  readonly take: () => string | undefined;
+}
+
+/**
+ * Asks for a new password twice. It stays in the two fields and is read from them once, when the
+ * work starts: neither this component nor the state of the tool ever holds it. The fields go away
+ * with the options while the work runs, and the password with them.
+ */
+export function NewPassword({ handle }: { handle: Ref<NewPasswordHandle> }) {
+  const { t } = useLanguage();
+  const id = useId();
+  const first = useRef<HTMLInputElement>(null);
+  const second = useRef<HTMLInputElement>(null);
+  const [problem, setProblem] = useState<Problem>();
+  const [isShown, setIsShown] = useState(false);
+
+  useImperativeHandle(handle, () => ({
+    take() {
+      const password = first.current?.value ?? '';
+      const found = problemOf(password, second.current?.value ?? '');
+      setProblem(found);
+      if (found === undefined) return password;
+      (found === 'newPassword.different' ? second : first).current?.focus();
+      return undefined;
+    },
+  }));
+
+  const field = (name: 'newPassword.label' | 'newPassword.again', ref: typeof first) => (
+    <div>
+      <label for={`${id}-${name}`}>{t(name)}</label>
+      <input
+        ref={ref}
+        id={`${id}-${name}`}
+        class="text-input"
+        {...(isShown ? ({ type: 'text' } as const) : ({ type: 'password' } as const))}
+        dir="auto"
+        autocomplete="off"
+        autocapitalize="none"
+        spellcheck={false}
+        aria-invalid={problem !== undefined}
+        aria-describedby={`${id}-note`}
+        onInput={() => {
+          setProblem(undefined);
+        }}
+      />
+    </div>
+  );
+  return (
+    <div class="new-password">
+      {field('newPassword.label', first)}
+      {field('newPassword.again', second)}
+      <label class="choice">
+        <input
+          type="checkbox"
+          checked={isShown}
+          onChange={({ currentTarget }) => {
+            setIsShown(currentTarget.checked);
+          }}
+        />
+        {t('newPassword.show')}
+      </label>
+      <p id={`${id}-note`} class={problem === undefined ? 'hint' : 'problem'} aria-live="polite">
+        {t(problem ?? 'newPassword.note')}
+      </p>
+    </div>
+  );
+}
+
+function problemOf(password: string, again: string): Problem | undefined {
+  if (password === '') return 'newPassword.empty';
+  if (new TextEncoder().encode(password).length > MAX_BYTES) return 'newPassword.long';
+  return password === again ? undefined : 'newPassword.different';
+}

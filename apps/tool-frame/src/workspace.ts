@@ -22,6 +22,7 @@ import {
   type Thumbnail,
   type ToolModel,
   type ToolState,
+  type UnlockReport,
 } from '@pdf-tools/ui';
 
 export interface Task {
@@ -35,12 +36,14 @@ export interface Task {
   readonly options: OptionValues;
   /** The pages as they were arranged, for tools that show them. */
   readonly pages: PagesState | undefined;
+  /** For the tool that locks files. Handed on once, and never part of the state. */
+  readonly newPassword?: string | undefined;
 }
 
 export interface NamedBlob {
   readonly name: string;
   readonly blob: Blob;
-  readonly report?: SizeReport | PictureReport;
+  readonly report?: SizeReport | PictureReport | UnlockReport;
 }
 
 /** One file, or several together with a ZIP of them all. */
@@ -224,7 +227,7 @@ export class Workspace implements ToolModel {
     }
   }
 
-  async start(options: OptionValues): Promise<void> {
+  async start(options: OptionValues, newPassword?: string): Promise<void> {
     const { files, job } = this.#state;
     if (job.type === 'working' || files.some(({ state }) => state.type !== 'ready')) return;
     this.#endJob();
@@ -241,7 +244,15 @@ export class Workspace implements ToolModel {
       const names = files.map(({ file }) => file.name);
       const sizes = files.map(({ file }) => file.size);
       const { pages } = this.#state;
-      const task = { ids, files: files.map(({ file }) => file), names, sizes, options, pages };
+      const task = {
+        ids,
+        files: files.map(({ file }) => file),
+        names,
+        sizes,
+        options,
+        pages,
+        newPassword,
+      };
       const onProgress = (share: number) => {
         if (isCurrent()) this.#update({ job: { type: 'working', share } });
       };

@@ -10,6 +10,8 @@ export const operationNames = [
   'extractText',
   'compress',
   'renderPicture',
+  'protect',
+  'unlock',
 ] as const;
 export type OperationName = (typeof operationNames)[number];
 
