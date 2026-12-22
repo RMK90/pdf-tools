@@ -38,6 +38,7 @@ export function createMupdfEngine(): Engine {
     assemble: (pages, options = { outline: 'keep' }, onProgress) =>
       guard(() => add(assemble(pages, get, options, onProgress))),
     renderPage: (id, index, scale) => guard(() => render(get(id), index, scale)),
+    renderThumbnail: (id, index, fit) => guard(() => thumbnail(get(id), index, fit)),
     extractText: (id, index) => guard(() => extractText(get(id), index)),
     merge: (ids, options = { outline: 'keep' }, onProgress) =>
       guard(() => add(mergePdfs(ids.map(get), options, onProgress))),
@@ -174,6 +175,22 @@ function render(
       }
     }
     return { width, height, pixels };
+  } finally {
+    pixmap.destroy();
+    page.destroy();
+  }
+}
+
+const THUMBNAIL_QUALITY = 75;
+
+function thumbnail(document: mupdf.PDFDocument, index: number, fit: number): Uint8Array {
+  const page = document.loadPage(index);
+  const [x0, y0, x1, y1] = page.getBounds();
+  const scale = fit / Math.max(x1 - x0, y1 - y0);
+  const pixmap = page.toPixmap(mupdf.Matrix.scale(scale, scale), mupdf.ColorSpace.DeviceRGB, false);
+  try {
+    // Copied out of the engine's memory, which the next call may reuse.
+    return pixmap.asJPEG(THUMBNAIL_QUALITY).slice();
   } finally {
     pixmap.destroy();
     page.destroy();

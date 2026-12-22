@@ -1,6 +1,7 @@
 import { provideWasm } from './wasm.ts';
 import type { ByteSource, EngineCalls } from './engine.ts';
 import { serveEngine } from './remote.ts';
+import { serveThumbnails } from './thumbnail-service.ts';
 import type { WorkerCompiled, WorkerStart } from './worker-messages.ts';
 
 declare const self: DedicatedWorkerGlobalScope;
@@ -17,7 +18,8 @@ self.addEventListener(
           })
         : wasm,
     );
-    serveEngine(self, load());
+    const engine = load();
+    serveThumbnails(self, engine, serveEngine(self, engine), pause);
   },
   { once: true },
 );
@@ -37,4 +39,15 @@ function blobSource(blob: Blob): ByteSource {
     read: (position, length) =>
       new Uint8Array(reader.readAsArrayBuffer(blob.slice(position, position + length))),
   };
+}
+
+/** Lets messages that have arrived be handled. Faster than a timer, which waits at least 4 ms. */
+const channel = new MessageChannel();
+function pause(): Promise<void> {
+  return new Promise((resolve) => {
+    channel.port1.onmessage = () => {
+      resolve();
+    };
+    channel.port2.postMessage(null);
+  });
 }

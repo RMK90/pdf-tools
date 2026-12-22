@@ -56,6 +56,8 @@ export interface Engine {
     index: number,
     scale: number | { readonly fit: number },
   ) => RenderedPage;
+  /** A small picture of a page, as JPEG bytes. "fit" is the longest side in pixels. */
+  readonly renderThumbnail: (id: DocumentId, index: number, fit: number) => Uint8Array;
   /** In the order the engine finds it, which is not always reading order for Arabic. */
   readonly extractText: (id: DocumentId, index: number) => string;
   /**

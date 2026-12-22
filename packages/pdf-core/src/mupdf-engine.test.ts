@@ -133,3 +133,27 @@ test('renders a page to fit a square, whatever its size', () => {
     [100, 78],
   ]);
 });
+
+test('a thumbnail is a small JPEG of the page', () => {
+  const engine = createMupdfEngine();
+  const id = engine.open(bytesSource(fixture('plain').make()));
+  const bytes = engine.renderThumbnail(id, 0, 240);
+  expect([...bytes.subarray(0, 3)]).toEqual([0xff, 0xd8, 0xff]);
+  const { width, height } = jpegSize(bytes);
+  expect(Math.max(width, height)).toBe(240);
+});
+
+/** Reads the size from the JPEG header, since Node cannot decode pictures. */
+function jpegSize(bytes: Uint8Array): { width: number; height: number } {
+  for (let at = 2; at + 9 < bytes.length;) {
+    const marker = bytes[at + 1] ?? 0;
+    const length = ((bytes[at + 2] ?? 0) << 8) | (bytes[at + 3] ?? 0);
+    if (marker >= 0xc0 && marker <= 0xc2) {
+      const height = ((bytes[at + 5] ?? 0) << 8) | (bytes[at + 6] ?? 0);
+      const width = ((bytes[at + 7] ?? 0) << 8) | (bytes[at + 8] ?? 0);
+      return { width, height };
+    }
+    at += 2 + length;
+  }
+  throw new Error('No size in the JPEG');
+}

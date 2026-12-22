@@ -26,12 +26,25 @@ interface Port {
   addEventListener: (type: string, listener: (event: Event) => void) => void;
 }
 
+/** What the worker knows about the calls it serves. */
+export interface Served {
+  /** Calls arrived and not yet answered. */
+  readonly isBusy: () => boolean;
+  /** Settles once every call that arrived so far is answered. */
+  readonly idle: () => Promise<void>;
+}
+
 /** Answers calls that arrive on a port. The engine may still be loading. */
-export function serveEngine(port: Port, engine: EngineCalls | Promise<EngineCalls>): void {
+export function serveEngine(port: Port, engine: EngineCalls | Promise<EngineCalls>): Served {
   // Calls run one after another, in the order they arrived.
   let queue = Promise.resolve();
+  let pending = 0;
   port.addEventListener('message', (event) => {
-    const { id, name, values, wantsProgress } = (event as MessageEvent<Call>).data;
+    const data = (event as MessageEvent<Partial<Call>>).data;
+    // Other messages on the same port are not calls, see thumbnail-service.ts.
+    if (typeof data.name !== 'string') return;
+    const { id, name, values, wantsProgress } = data as Call;
+    pending++;
     queue = queue.then(async () => {
       try {
         const method = (await engine)[name] as (...values: readonly unknown[]) => unknown;
@@ -43,9 +56,12 @@ export function serveEngine(port: Port, engine: EngineCalls | Promise<EngineCall
       } catch (error) {
         const code = error instanceof EngineError ? error.code : 'engine-failure';
         port.postMessage({ id, error: code } satisfies Answer, []);
+      } finally {
+        pending--;
       }
     });
   });
+  return { isBusy: () => pending > 0, idle: () => queue };
 }
 
 /** Moves pixels to the other side instead of copying them. */
@@ -64,6 +80,7 @@ export function connectEngine(port: Port): RemoteEngine {
 
   port.addEventListener('message', (event) => {
     const answer = (event as MessageEvent<Answer>).data;
+    if (typeof answer.id !== 'number') return;
     const call = open.get(answer.id);
     if ('progress' in answer) {
       call?.onProgress?.(answer.progress);
@@ -96,6 +113,7 @@ export function connectEngine(port: Port): RemoteEngine {
     outlinePages: call('outlinePages'),
     assemble: call('assemble'),
     renderPage: call('renderPage'),
+    renderThumbnail: call('renderThumbnail'),
     extractText: call('extractText'),
     merge: call('merge'),
     save: call('save'),
