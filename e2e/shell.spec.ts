@@ -1,7 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { createTranslator } from '@pdf-tools/i18n';
+import { createTranslator, toolContent } from '@pdf-tools/i18n';
+import { toolPages } from './frame.ts';
 import { config, samplePages } from './site.ts';
 
 test('the root redirects to the default locale', async ({ page }) => {
@@ -98,3 +99,27 @@ test('only Arabic pages load the Arabic font', async ({ page }) => {
   expect(await loaded('/en/')).toBe(0);
   expect(await loaded('/ar/')).toBe(1);
 });
+
+for (const home of samplePages.filter((page) => page.tool === undefined)) {
+  test(`${home.path} shows every tool as a card, in the order of the registry`, async ({
+    page,
+  }) => {
+    await page.goto(home.path);
+    const expected = toolPages.filter(
+      ({ locale, indexable }) => locale === home.locale && indexable,
+    );
+    const cards = page.locator('main [data-tool-card]');
+    await expect(cards).toHaveCount(expected.length);
+    for (const [index, toolPage] of expected.entries()) {
+      const card = cards.nth(index);
+      const { h1, description } = toolContent[toolPage.id]?.page[home.locale] ?? {};
+      await expect(card.getByRole('link')).toHaveAccessibleName(h1 ?? '');
+      await expect(card.getByRole('link')).toHaveAttribute('href', encodeURI(toolPage.path));
+      await expect(card).toContainText(description ?? '');
+    }
+    // A card can be chosen anywhere on it, not only on its title.
+    const box = await cards.first().boundingBox();
+    await page.mouse.click((box?.x ?? 0) + 4, (box?.y ?? 0) + (box?.height ?? 0) - 4);
+    await expect(page).toHaveURL(new RegExp(encodeURI(expected[0]?.path ?? '-')));
+  });
+}
