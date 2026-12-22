@@ -295,3 +295,18 @@ test('the height of the tool says nothing about whether a target was reached', a
   };
   expect(await heightFor('12')).toBe(await heightFor('300'));
 });
+
+test('two options changed in one go are both kept', async ({ page }) => {
+  const { frame, ui } = await open(page, pageOf('compress-to-size'), 'en', 'compress-to-size');
+  // Leaving the field and choosing a unit is one tap, and nothing is drawn in between.
+  await frame.evaluate(() => {
+    const field = document.querySelector<HTMLInputElement>('.options input[type=number]');
+    const unit = document.querySelector<HTMLInputElement>('.options input[type=radio]');
+    if (field === null || unit === null) throw new Error('No options');
+    field.value = '200';
+    field.dispatchEvent(new Event('change', { bubbles: true }));
+    unit.click();
+  });
+  await expect(ui.unit('kb')).toBeChecked();
+  await expect(ui.target).toHaveValue('200');
+});

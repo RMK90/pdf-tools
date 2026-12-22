@@ -9,7 +9,8 @@ interface Props {
   readonly fields: readonly OptionField[];
   readonly labels: ToolLabels['options'];
   readonly values: OptionValues;
-  readonly onChange: (values: OptionValues) => void;
+  /** One option at a time: two can change before the panel is drawn again. */
+  readonly onChange: (name: string, value: OptionValues[string]) => void;
 }
 
 export const defaultsOf = (fields: readonly OptionField[]): OptionValues =>
@@ -31,7 +32,7 @@ export function OptionsPanel({ fields, labels, values, onChange }: Props) {
             labels={labels[field.name]}
             value={values[field.name] ?? field.default}
             onChange={(value) => {
-              onChange({ ...values, [field.name]: value });
+              onChange(field.name, value);
             }}
           />
         ))}
