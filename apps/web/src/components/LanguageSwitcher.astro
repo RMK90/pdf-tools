@@ -17,7 +17,12 @@ const others = Object.entries(page.alternates).filter(([locale]) => locale !== p
       ([locale, path]) =>
         isLocale(locale) && (
           <li>
-            <a href={encodeURI(path)} hreflang={locale} lang={locale} class="underline">
+            <a
+              href={encodeURI(path)}
+              hreflang={locale}
+              lang={locale}
+              class="block rounded-(--radius-button) border border-(--color-border-control) px-3.5 py-2 hover:bg-(--color-surface)"
+            >
               {locales[locale].name}
             </a>
           </li>

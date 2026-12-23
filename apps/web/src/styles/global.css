@@ -14,9 +14,67 @@
     color: var(--color-heading);
     font-family: var(--font-heading);
     font-weight: var(--weight-heading);
+    text-wrap: balance;
   }
   :focus-visible {
     outline: var(--focus-ring);
     outline-offset: 2px;
+  }
+  [data-zone='top'] {
+    background: var(--color-background);
+    color: var(--color-text);
+  }
+}
+
+/* The width of a page, and of text that is read. */
+@utility page {
+  inline-size: 100%;
+  max-inline-size: calc(var(--page-inline-size) + 2 * var(--page-padding));
+  margin-inline: auto;
+  padding-inline: var(--page-padding);
+}
+@utility measure {
+  inline-size: 100%;
+  max-inline-size: 53.75rem;
+  margin-inline: auto;
+}
+@utility text-link {
+  color: var(--color-link);
+  text-decoration-line: underline;
+  text-underline-offset: 0.2em;
+  &:hover {
+    color: var(--color-accent-strong);
+  }
+}
+@utility card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+@utility row {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-row);
+  background: var(--color-surface);
+}
+/* Letters are only spaced where they do not join: never in Arabic. */
+@utility title {
+  line-height: 1.15;
+  &:dir(ltr) {
+    letter-spacing: -0.02em;
+  }
+}
+@utility eyebrow {
+  color: var(--color-link);
+  font-size: var(--text-small);
+  font-weight: var(--weight-strong);
+  &:dir(ltr) {
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+}
+/* An arrow drawn for left-to-right text turns round in the other direction. */
+@utility along-the-line {
+  &:dir(rtl) {
+    scale: -1 1;
   }
 }

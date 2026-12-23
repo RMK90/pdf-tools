@@ -3,8 +3,20 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { createTranslator, toolContent } from '@pdf-tools/i18n';
 import { groupTools } from '@pdf-tools/tools';
-import { toolPages } from './frame.ts';
+import { chooseFiles, openTool, pdfFile, toolPages } from './frame.ts';
+import { isInjectedLocally } from './no-network.ts';
 import { config, pages, samplePages } from './site.ts';
+
+const homes = samplePages.filter((page) => page.id === 'home');
+/** The tools that the home page lists, by group. */
+const listedGroups = (locale: string) =>
+  groupTools(
+    toolPages.flatMap((page) =>
+      page.locale === locale && page.indexable && page.tool
+        ? [{ group: page.tool.group, page }]
+        : [],
+    ),
+  );
 
 test('the root redirects to the default locale', async ({ page }) => {
   await page.goto('/');
@@ -82,7 +94,7 @@ test('the header mirrors between English and Arabic', async ({ page }) => {
   const nameIsLeftOfSwitcher = async (path: string) => {
     await page.goto(path);
     const name = await page.getByTestId('site-name').boundingBox();
-    const switcher = await page.locator('header nav').boundingBox();
+    const switcher = await page.locator('header nav a[hreflang]').boundingBox();
     return (name?.x ?? 0) < (switcher?.x ?? 0);
   };
   expect(await nameIsLeftOfSwitcher('/en/')).toBe(true);
@@ -113,50 +125,181 @@ test('each language loads one font of its own, and English only for headings', a
   expect(await fonts('/ar/')).toEqual(arabic);
 });
 
-for (const home of samplePages.filter((page) => page.id === 'home')) {
-  test(`${home.path} shows every tool as a card, in groups with a heading`, async ({ page }) => {
+for (const home of homes) {
+  const t = createTranslator(home.locale);
+  const groups = listedGroups(home.locale);
+
+  test(`${home.path} shows every tool as a row, in groups with a heading`, async ({ page }) => {
     await page.goto(home.path);
-    const t = createTranslator(home.locale);
-    const listed = toolPages.flatMap((toolPage) =>
-      toolPage.locale === home.locale && toolPage.indexable && toolPage.tool
-        ? [{ group: toolPage.tool.group, page: toolPage }]
-        : [],
-    );
-    const groups = groupTools(listed);
-    await expect(page.locator('main h3')).toHaveText(
-      groups.map(({ group }) => t(`group.${group}`)),
-    );
+    const panels = page.locator('main [data-group-panel]');
+    await expect(panels.locator('h2')).toHaveText(groups.map(({ group }) => t(`group.${group}`)));
+    for (const [at, { tools }] of groups.entries()) {
+      await expect(panels.nth(at)).toContainText(t('group.count', { count: tools.length }));
+    }
     const expected = groups.flatMap(({ tools }) => tools.map((tool) => tool.page));
-    const cards = page.locator('main [data-tool-card]');
-    await expect(cards).toHaveCount(expected.length);
+    const rows = page.locator('main [data-tool-card]');
+    await expect(rows).toHaveCount(expected.length);
     for (const [index, toolPage] of expected.entries()) {
-      const card = cards.nth(index);
+      const row = rows.nth(index);
       const { h1 } = toolContent[toolPage.id]?.page[home.locale] ?? {};
       const summary = toolContent[toolPage.id]?.summary[home.locale];
-      await expect(card.getByRole('link')).toHaveAccessibleName(h1 ?? '');
-      await expect(card.getByRole('link')).toHaveAttribute('href', encodeURI(toolPage.path));
-      await expect(card.locator('p')).toHaveText(summary ?? '');
+      await expect(row.getByRole('link')).toHaveAccessibleName(h1 ?? '');
+      await expect(row.getByRole('link')).toHaveAttribute('href', encodeURI(toolPage.path));
+      await expect(row.locator('p')).toHaveText(summary ?? '');
     }
-    // A card can be chosen anywhere on it, not only on its title.
-    const box = await cards.first().boundingBox();
+    // A row can be chosen anywhere on it, not only on its title.
+    await rows.first().scrollIntoViewIfNeeded();
+    const box = await rows.first().boundingBox();
     await page.mouse.click((box?.x ?? 0) + 4, (box?.y ?? 0) + (box?.height ?? 0) - 4);
     await expect(page).toHaveURL(new RegExp(encodeURI(expected[0]?.path ?? '-')));
   });
+
+  const words = {
+    en: { size: 'compress to 200 KB', other: 'PASSWORD', none: 'zebra' },
+    ar: { size: 'ضغط الى ٢٠٠ كيلوبايت', other: 'كلمه المرور', none: 'زرافة' },
+  }[home.locale];
+
+  test(`${home.path} finds tools by name, line and other words`, async ({ page }) => {
+    const requests: string[] = [];
+    await page.goto(home.path, { waitUntil: 'networkidle' });
+    page.on('request', (request) => {
+      if (!isInjectedLocally(request.url())) requests.push(request.url());
+    });
+    const field = page.getByRole('searchbox', { name: t('search.label') });
+    const status = page.getByRole('status');
+    const rows = page.locator('[data-tool-card]:visible');
+    const names = rows.getByRole('link');
+    const h1 = (id: string) => toolContent[id]?.page[home.locale].h1 ?? 'missing';
+    const all = await rows.count();
+
+    await field.fill(words.size);
+    await expect(names).toHaveText([h1('compress-to-size')]);
+    await expect(page.locator('[data-group-panel]:visible')).toHaveCount(1);
+    await expect(status).toHaveText(t('search.found', { count: 1 }));
+
+    await field.fill(words.other);
+    await expect(names).toHaveText([h1('protect'), h1('unlock')]);
+    await expect(status).toHaveText(t('search.found', { count: 2 }));
+
+    await field.fill(words.none);
+    await expect(rows).toHaveCount(0);
+    await expect(status).toHaveText(t('search.none'));
+
+    // By keyboard: Escape shows everything again, and Enter leads to the first tool found.
+    await field.press('Escape');
+    await expect(field).toHaveValue('');
+    await expect(rows).toHaveCount(all);
+    await expect(status).toBeEmpty();
+    await field.fill(words.other);
+    await field.press('Enter');
+    await expect(names.first()).toBeFocused();
+    expect(requests).toEqual([]);
+    await page.keyboard.press('Enter');
+    await expect(page.locator('h1')).toHaveText(h1('protect'));
+  });
+
+  test(`${home.path} shows every tool and no search field without scripts`, async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto(home.path);
+    await expect(page.getByRole('searchbox')).toHaveCount(0);
+    await expect(page.getByText(t('search.label'))).toHaveCount(0);
+    await expect(page.locator('[data-tool-card]:visible')).toHaveCount(
+      groups.flatMap(({ tools }) => tools).length,
+    );
+    await context.close();
+  });
+
+  test(`${home.path} leads to its tools and to the privacy page from the top`, async ({ page }) => {
+    await page.goto(home.path);
+    const header = page.locator('header');
+    await header.getByRole('link', { name: t('nav.tools') }).click();
+    await expect(page.locator('#tools')).toBeInViewport();
+    await header.getByRole('link', { name: t('nav.privacy') }).click();
+    await expect(page).toHaveURL(
+      encodeURI(pages.find((p) => p.id === 'privacy' && p.locale === home.locale)?.path ?? '-'),
+    );
+  });
 }
 
-test('every tool and variant page leads on to related tools in its own language', async ({
+test('the top of every page is dark in both colour schemes, and the rest follows', async ({
+  page,
+}) => {
+  const grounds = async (colorScheme: 'light' | 'dark') => {
+    await page.emulateMedia({ colorScheme });
+    return page.evaluate(() =>
+      ['header', 'main > [data-zone=top]', 'body'].map((selector) => {
+        const element = document.querySelector(selector) ?? document.documentElement;
+        return getComputedStyle(element).backgroundColor;
+      }),
+    );
+  };
+  const dark = 'rgb(11, 18, 32)';
+  for (const { path } of samplePages.filter(({ legal }) => legal === undefined)) {
+    await page.goto(path);
+    expect(await grounds('light'), path).toEqual([dark, dark, 'rgb(243, 244, 246)']);
+    expect(await grounds('dark'), path).toEqual([dark, dark, dark]);
+  }
+});
+
+for (const { path, locale, tool } of toolPages.filter((page) => page.id === 'merge')) {
+  test(`${path} says where it is and that it runs on the device`, async ({ page }) => {
+    const t = createTranslator(locale);
+    await page.goto(path);
+    const trail = page.getByRole('navigation', { name: t('tool.breadcrumb') });
+    const group = tool?.group ?? 'edit';
+    await expect(trail.getByRole('link')).toHaveText([t('nav.tools'), t(`group.${group}`)]);
+    await expect(page.locator('[data-local]')).toHaveText(t('tool.local'));
+    // The arrow points on, whichever way the text runs.
+    const arrow = trail.locator('svg');
+    const flip = await arrow.evaluate((icon) => getComputedStyle(icon).scale);
+    expect(flip).toBe(locale === 'ar' ? '-1 1' : 'none');
+    await trail.getByRole('link').last().click();
+    await expect(page).toHaveURL(new RegExp(`/${locale}/#group-${group}$`));
+  });
+}
+
+test('every tool and variant page leads on to its group and to related tools', async ({
   request,
 }) => {
-  const withTool = pages.filter(({ tool }) => tool !== undefined);
-  for (const { path, locale, tool, variant } of withTool) {
+  const linksIn = (html: string, name: string) => {
+    const block = new RegExp(`<section data-${name}[\\s\\S]*?</section>`).exec(html)?.[0] ?? '';
+    return [...block.matchAll(/href="([^"]*)"/g)].map(([, href]) => href);
+  };
+  for (const { id, path, locale, tool, variant } of pages) {
+    if (tool === undefined) continue;
     const html = await (await request.get(encodeURI(path))).text();
-    const block = /<section data-related[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
-    expect(block).toContain(createTranslator(locale)('tool.related'));
-    const ids = [...(variant && tool ? [tool.id] : []), ...(tool?.related ?? [])];
-    const expected = ids.map((id) => {
-      const found = pages.find((page) => page.id === id && page.locale === locale);
-      return encodeURI(found?.path ?? 'missing');
+    const siblings = listedGroups(locale)
+      .filter(({ group }) => group === tool.group)
+      .flatMap(({ tools }) => tools.map(({ page }) => page))
+      .filter((page) => page.id !== id);
+    const pathOf = (page: { path: string }) => encodeURI(page.path);
+    expect(linksIn(html, 'more'), path).toEqual(siblings.map(pathOf));
+    const wanted = [...(variant ? [tool.id] : []), ...tool.related].map((other) => {
+      const found = pages.find((page) => page.id === other && page.locale === locale);
+      if (found === undefined) throw new Error(`No page "${other}"`);
+      return found;
     });
-    expect([...block.matchAll(/href="([^"]*)"/g)].map(([, href]) => href)).toEqual(expected);
+    // Those of the same group are in the block above.
+    expect(linksIn(html, 'related'), path).toEqual(
+      wanted.filter((page) => page.tool?.group !== tool.group).map(pathOf),
+    );
+  }
+});
+
+test('the tool and the page around it are one surface in both colour schemes', async ({ page }) => {
+  const frame = await openTool(page);
+  await chooseFiles(frame, [pdfFile('one.pdf', 1), pdfFile('two.pdf', 1)]);
+  const accents = { light: 'rgb(4, 120, 87)', dark: 'rgb(52, 211, 153)' };
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    const groundOf = (element: Element) => getComputedStyle(element).backgroundColor;
+    const around = await page.locator('#tool-frame').evaluate(groundOf);
+    expect(await frame.locator('body').evaluate(groundOf)).toBe(around);
+    // Colours fade, so the last one counts.
+    await expect(frame.locator('[data-action=start]')).toHaveCSS(
+      'background-color',
+      accents[colorScheme],
+    );
   }
 });

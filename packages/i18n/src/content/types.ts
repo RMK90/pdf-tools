@@ -38,6 +38,8 @@ export interface ToolContent<L extends string = string> {
   readonly labels: Readonly<Record<L, ToolLabels>>;
   /** One short line on what the tool does, for its card on the home page. */
   readonly summary: Readonly<Record<L, string>>;
+  /** Other words people may search for on the home page. A list of its own in each language. */
+  readonly keywords: Readonly<Record<L, readonly string[]>>;
   /** Exact-need pages by variant id. How-to steps and questions may be empty. */
   readonly variants: Readonly<Record<string, Readonly<Record<L, PageContent>>>>;
 }

@@ -8,6 +8,7 @@ import {
   type Locale,
   type PageContent,
 } from '@pdf-tools/i18n';
+import { searchable } from './search.ts';
 import { privacyDrift } from './privacy.ts';
 import { buildPages, tools, type Page } from '@pdf-tools/tools';
 
@@ -64,11 +65,25 @@ export function contentOf({ id, locale, tool, variant }: Page): PageContent {
   return text[locale];
 }
 
-/** The line on the card of a tool on the home page. */
+/** The line below the name of a tool on the home page. */
 export function summaryOf({ id, locale, tool }: Page): string {
   const summary = toolContent[tool?.id ?? '']?.summary[locale];
   if (summary === undefined) throw new Error(`No summary for page "${id}"`);
   return summary;
+}
+
+/** What the search of the home page looks through, in the form it compares. */
+export function searchTextOf(page: Page): string {
+  const { keywords } = toolContent[page.tool?.id ?? ''] ?? {};
+  if (keywords === undefined) throw new Error(`No keywords for page "${page.id}"`);
+  return searchable([contentOf(page).h1, summaryOf(page), ...keywords[page.locale]]);
+}
+
+/** The other tools of the group. From a page for an exact need, its tool too. */
+export function groupPages({ id, tool, locale }: Page): Page[] {
+  return listedTools(locale)
+    .filter(({ group, page }) => group === tool?.group && page.id !== id)
+    .map(({ page }) => page);
 }
 
 /** Where people may want to go next. From a page for an exact need, first the tool itself. */

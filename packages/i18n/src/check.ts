@@ -78,7 +78,7 @@ export function checkContent(
   content: Readonly<Record<string, ToolContent>>,
   locales: readonly string[],
 ): string[] {
-  return Object.entries(content).flatMap(([id, { page, labels, summary, variants }]) => [
+  return Object.entries(content).flatMap(([id, { page, labels, summary, keywords, variants }]) => [
     ...checkPage(id, page, locales, true),
     ...locales
       // The types promise a summary. This check exists for when they are bypassed.
@@ -86,6 +86,14 @@ export function checkContent(
         isBlank((summary as Partial<Record<string, string>> | undefined)?.[locale]),
       )
       .map((locale) => `${id} (${locale}): "summary" is missing or blank`),
+    ...locales
+      .filter((locale) => {
+        const words = (keywords as Partial<Record<string, readonly string[]>> | undefined)?.[
+          locale
+        ];
+        return words === undefined || words.length === 0 || words.some(isBlank);
+      })
+      .map((locale) => `${id} (${locale}): "keywords" are missing or blank`),
     ...checkLabels(id, labels, locales),
     ...Object.entries(variants).flatMap(([variant, text]) =>
       checkPage(`${id}/${variant}`, text, locales, false),

@@ -99,6 +99,10 @@ export const headerFooter: ToolContent<Locale> = {
     en: 'Write a title, page numbers or the date on every page.',
     ar: 'اكتب عنوانًا أو رقم الصفحة أو التاريخ على كل صفحة.',
   },
+  keywords: {
+    en: ['top', 'bottom', 'date', 'title', 'letterhead'],
+    ar: ['رأس', 'تذييل', 'تاريخ', 'عنوان', 'أعلى', 'أسفل'],
+  },
   labels: {
     en: {
       start: 'Add header and footer',

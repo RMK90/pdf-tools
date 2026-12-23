@@ -229,6 +229,10 @@ test('the page around the tool does not jump while the tool is in use', async ({
 test('files can be dragged into another order', async ({ page }) => {
   const { frame, ui } = await start(page);
   await chooseFiles(frame, [pdfFile('a.pdf', 1), pdfFile('b.pdf', 1), pdfFile('c.pdf', 1)]);
+  // On a phone, the list starts below the first screen.
+  await page.locator('#tool-frame').evaluate((tool) => {
+    tool.scrollIntoView();
+  });
   const drag = async (from: number, to: number, end: 'drop' | 'escape') => {
     const source = await ui.rows.nth(from).locator('[data-handle]').boundingBox();
     const target = await ui.rows.nth(to).boundingBox();

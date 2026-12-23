@@ -1,0 +1,25 @@
+---
+import type { Locale } from '@pdf-tools/i18n';
+import { config } from '../lib/site.ts';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+{/* A placeholder for a logo, in colours of the groups of tools. */}
+<a
+  href={`/${locale}/`}
+  class="flex items-center gap-2.5 text-xl font-bold text-(--color-heading)"
+  data-testid="site-name"
+>
+  <svg aria-hidden="true" viewBox="0 0 27 27" class="size-7 shrink-0">
+    <rect width="12" height="12" rx="3" fill="#6366f1"></rect>
+    <rect width="12" height="12" rx="3" x="15" fill="#34d399"></rect>
+    <rect width="12" height="12" rx="3" y="15" fill="#f97316"></rect>
+    <rect width="12" height="12" rx="3" x="15" y="15" fill="#f43f5e"></rect>
+  </svg>
+  <bdi>{config.SITE_NAME}</bdi>
+</a>

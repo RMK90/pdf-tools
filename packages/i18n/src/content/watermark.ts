@@ -98,6 +98,10 @@ export const watermark: ToolContent<Locale> = {
     en: 'Put text or a logo across the pages of a PDF.',
     ar: 'ضع نصًا أو شعارًا على صفحات ملف PDF.',
   },
+  keywords: {
+    en: ['stamp', 'logo', 'draft', 'confidential', 'background', 'text over'],
+    ar: ['ختم', 'شعار', 'مسودة', 'سري', 'خلفية'],
+  },
   labels: {
     en: {
       start: 'Add the watermark',

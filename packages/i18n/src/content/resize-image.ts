@@ -135,6 +135,20 @@ export const resizeImage: ToolContent<Locale> = {
     en: 'Give a picture a size in pixels, or a limit such as 100 KB.',
     ar: 'حدّد مقاس الصورة بالبكسل، أو حدًا لحجمها مثل 100 كيلوبايت.',
   },
+  keywords: {
+    en: [
+      'photo',
+      'picture',
+      'smaller image',
+      'pixels',
+      'dimensions',
+      'jpg',
+      'png',
+      'compress image',
+      'KB',
+    ],
+    ar: ['صورة', 'تصغير', 'تغيير حجم', 'مقاس', 'أبعاد', 'بكسل', 'jpg', 'png', 'ضغط صورة'],
+  },
   labels: {
     en: {
       start: 'Resize the picture',

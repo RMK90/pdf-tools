@@ -1,0 +1,52 @@
+---
+import { createTranslator } from '@pdf-tools/i18n';
+import type { Page, ToolGroup } from '@pdf-tools/tools';
+import { contentOf, searchTextOf, summaryOf } from '../lib/site.ts';
+import Icon from './Icon.astro';
+
+interface Props {
+  group: ToolGroup;
+  pages: readonly Page[];
+  /** Fills both columns, with its tools side by side. */
+  isWide?: boolean;
+  class?: string;
+}
+
+const { group, pages, isWide = false, class: classes } = Astro.props;
+const t = createTranslator(pages[0]?.locale ?? 'en');
+---
+
+<section
+  data-group-panel
+  data-group={group}
+  aria-labelledby={`group-${group}`}
+  class:list={['card overflow-hidden', classes]}
+>
+  <div class="flex items-center gap-3 bg-(--group-tint) px-5 py-4 text-(--group-text)">
+    <span class="grid size-10 shrink-0 place-items-center rounded-(--radius-button) bg-(--group-solid) text-(--color-on-group)">
+      <Icon name={group} class="size-5.5" />
+    </span>
+    <h2 id={`group-${group}`} class="grow scroll-mt-6 text-lg font-semibold text-(--group-text)">
+      {t(`group.${group}`)}
+    </h2>
+    <span class="text-sm">{t('group.count', { count: pages.length })}</span>
+  </div>
+  <ul class:list={[{ 'md:grid md:grid-cols-2': isWide }]}>
+    {pages.map((page) => (
+      <li
+        data-tool-card
+        data-search={searchTextOf(page)}
+        class="relative border-t border-(--color-border) px-5 py-3 hover:bg-(--color-surface-raised) has-[a:focus-visible]:outline-3 has-[a:focus-visible]:-outline-offset-3 has-[a:focus-visible]:outline-(--color-accent)"
+      >
+        {/* The link covers the whole row, so that it can be chosen anywhere on it. */}
+        <a
+          href={encodeURI(page.path)}
+          class="font-semibold text-(--color-heading) after:absolute after:inset-0 focus-visible:outline-none"
+        >
+          {contentOf(page).h1}
+        </a>
+        <p class="text-sm text-(--color-text-muted)">{summaryOf(page)}</p>
+      </li>
+    ))}
+  </ul>
+</section>

@@ -79,6 +79,32 @@ export const compressToSize: ToolContent<Locale> = {
     en: 'Make a PDF fit an upload limit, such as 200 KB or 1 MB.',
     ar: 'اجعل ملف PDF ضمن حدّ الرفع، مثل 200 كيلوبايت أو 1 ميجابايت.',
   },
+  keywords: {
+    en: [
+      'reduce to',
+      'smaller',
+      'limit',
+      '100 KB',
+      '200 KB',
+      '300 KB',
+      '500 KB',
+      '1 MB',
+      '2 MB',
+      'kilobytes',
+      'megabytes',
+    ],
+    ar: [
+      'ضغط إلى',
+      'تصغير',
+      'حد',
+      '100 كيلوبايت',
+      '200 كيلوبايت',
+      '300 كيلوبايت',
+      '500 كيلوبايت',
+      '1 ميجابايت',
+      '2 ميجابايت',
+    ],
+  },
   labels: {
     en: {
       start: 'Make it this size',

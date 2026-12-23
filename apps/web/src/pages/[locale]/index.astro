@@ -1,9 +1,12 @@
 ---
-import { createTranslator } from '@pdf-tools/i18n';
+import { createPartsTranslator, createTranslator } from '@pdf-tools/i18n';
 import { groupTools, type Page } from '@pdf-tools/tools';
-import ToolCards from '../../components/ToolCards.astro';
+import GroupPanel from '../../components/GroupPanel.astro';
+import Icon from '../../components/Icon.astro';
+import Message from '../../components/Message.astro';
+import ToolSearch from '../../components/ToolSearch.astro';
 import Base from '../../layouts/Base.astro';
-import { listedTools, pages } from '../../lib/site.ts';
+import { legalPath, listedTools, pages, revision, sourceUrl } from '../../lib/site.ts';
 
 export function getStaticPaths() {
   return pages
@@ -16,21 +19,87 @@ interface Props {
 }
 
 const { page } = Astro.props;
-const t = createTranslator(page.locale);
-const groups = groupTools(listedTools(page.locale));
+const { locale } = page;
+const t = createTranslator(locale);
+const groups = groupTools(listedTools(locale));
+const source = createPartsTranslator(locale)('home.promiseSource', {
+  revision: revision.slice(0, 7),
+});
+const points = [
+  { title: t('home.pointUploads'), text: t('home.pointUploadsText') },
+  { title: t('home.pointAccount'), text: t('home.pointAccountText') },
+  { title: t('home.pointLanguages'), text: t('home.pointLanguagesText') },
+];
 ---
 
 <Base page={page} text={{ title: t('home.title'), description: t('home.description') }}>
-  <h1 class="text-3xl font-bold">{t('home.title')}</h1>
-  <p class="mt-3 text-lg">{t('home.intro')}</p>
-  <h2 class="mt-10 text-2xl font-semibold">{t('home.tools')}</h2>
-  {groups.length === 0 && <p class="mt-3">{t('home.empty')}</p>}
-  {groups.map(({ group, tools: inside }) => (
-    <section aria-labelledby={`group-${group}`}>
-      <h3 id={`group-${group}`} class="mt-8 text-xl font-semibold">
-        {t(`group.${group}`)}
-      </h3>
-      <ToolCards pages={inside.map(({ page: toolPage }) => toolPage)} />
+  <section data-zone="top" aria-labelledby="home-title" class="border-b border-(--color-border)">
+    <div class="page grid items-center gap-10 py-10 md:py-13 lg:grid-cols-[minmax(0,1fr)_22.5rem]">
+      <div class="flex flex-col gap-5">
+        <p class="eyebrow">{t('home.eyebrow')}</p>
+        <h1 id="home-title" class="title text-4xl md:text-5xl">
+          {t('home.title')}
+        </h1>
+        <p class="max-w-xl text-lg text-(--color-text-muted)">{t('home.intro')}</p>
+        <ToolSearch locale={locale} />
+      </div>
+      <section aria-labelledby="promise" class="card flex flex-col gap-4 p-6">
+        <h2 id="promise" class="text-lg font-semibold">
+          {t('home.promise')}
+        </h2>
+        <ul class="flex flex-col gap-4">
+          <li class="flex items-start gap-3">
+            <Icon name="check" class="size-5.5 text-(--color-accent)" />
+            {t('home.promiseBrowser')}
+          </li>
+          <li class="flex items-start gap-3">
+            <Icon name="check" class="size-5.5 text-(--color-accent)" />
+            {t('home.promiseTested')}
+          </li>
+          <li class="flex items-start gap-3">
+            <Icon name="check" class="size-5.5 text-(--color-accent)" />
+            <a href={sourceUrl} class="underline">
+              <Message parts={source} />
+            </a>
+          </li>
+        </ul>
+        <p class="border-t border-(--color-border) pt-3">
+          <a href={encodeURI(legalPath('privacy', locale))} class="text-link font-semibold">
+            {t('home.promiseMore')}
+          </a>
+        </p>
+      </section>
+    </div>
+  </section>
+
+  <div class="page flex flex-col gap-9 py-8 md:py-12">
+    <section id="tools" aria-label={t('home.tools')} class="scroll-mt-6">
+      {groups.length === 0 && <p>{t('home.empty')}</p>}
+      {/*
+        The first group is the longest, so the next two stand beside it. One that would be left
+        alone at the end fills the row.
+      */}
+      <div class="grid gap-5 md:grid-cols-2">
+        {groups.map(({ group, tools: inside }, index) => {
+          const isAlone = index === groups.length - 1 && groups.length % 2 === 0;
+          return (
+            <GroupPanel
+              group={group}
+              pages={inside.map(({ page: toolPage }) => toolPage)}
+              isWide={isAlone}
+              class={index === 0 ? 'md:row-span-2' : isAlone ? 'md:col-span-2' : ''}
+            />
+          );
+        })}
+      </div>
     </section>
-  ))}
+    <ul class="grid gap-5 md:grid-cols-3">
+      {points.map(({ title, text }) => (
+        <li>
+          <h2 class="text-lg font-semibold">{title}</h2>
+          <p class="mt-1.5 text-(--color-text-muted)">{text}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
 </Base>

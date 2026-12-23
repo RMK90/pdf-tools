@@ -97,6 +97,10 @@ export const crop: ToolContent<Locale> = {
     en: 'Cut margins, or trim each page to its content.',
     ar: 'قص الهوامش، أو قص كل صفحة حسب محتواها.',
   },
+  keywords: {
+    en: ['trim', 'cut margins', 'white space', 'borders', 'resize page'],
+    ar: ['اقتصاص', 'هوامش', 'حواف', 'بياض', 'تقليم'],
+  },
   labels: {
     en: {
       start: 'Crop the pages',

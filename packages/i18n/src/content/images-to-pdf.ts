@@ -130,6 +130,10 @@ export const imagesToPdf: ToolContent<Locale> = {
     en: 'Put photos and pictures into one PDF, in the order you choose.',
     ar: 'اجمع الصور في ملف PDF واحد بالترتيب الذي تختاره.',
   },
+  keywords: {
+    en: ['jpg to pdf', 'jpeg', 'png', 'photos', 'pictures', 'scan', 'convert'],
+    ar: ['صورة', 'صور إلى', 'jpg', 'jpeg', 'png', 'سكان', 'مسح ضوئي', 'تحويل'],
+  },
   labels: {
     en: {
       start: 'Make the PDF',

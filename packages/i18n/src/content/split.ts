@@ -93,6 +93,10 @@ export const split: ToolContent<Locale> = {
     en: 'Cut a PDF into several files: click or type the pages of each one.',
     ar: 'قسّم ملف PDF إلى عدة ملفات بالنقر على صفحات كل ملف أو كتابتها.',
   },
+  keywords: {
+    en: ['divide', 'cut', 'separate', 'break up', 'several files', 'chapters', 'by size'],
+    ar: ['فصل', 'تجزئة', 'تقطيع', 'عدة ملفات', 'فصول', 'حسب الحجم'],
+  },
   labels: {
     en: {
       start: 'Split the file',
