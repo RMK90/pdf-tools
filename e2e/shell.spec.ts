@@ -4,6 +4,7 @@ import { expect, test } from '@playwright/test';
 import { createTranslator, toolContent } from '@pdf-tools/i18n';
 import { groupTools } from '@pdf-tools/tools';
 import { chooseFiles, openTool, pdfFile, toolPages } from './frame.ts';
+import { isInjectedLocally } from './no-network.ts';
 import { config, pages, samplePages } from './site.ts';
 
 const homes = samplePages.filter((page) => page.id === 'home');
@@ -161,7 +162,9 @@ for (const home of homes) {
   test(`${home.path} finds tools by name, line and other words`, async ({ page }) => {
     const requests: string[] = [];
     await page.goto(home.path, { waitUntil: 'networkidle' });
-    page.on('request', (request) => requests.push(request.url()));
+    page.on('request', (request) => {
+      if (!isInjectedLocally(request.url())) requests.push(request.url());
+    });
     const field = page.getByRole('searchbox', { name: t('search.label') });
     const status = page.getByRole('status');
     const rows = page.locator('[data-tool-card]:visible');
