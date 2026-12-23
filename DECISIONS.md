@@ -73,6 +73,7 @@ Decision log. Append only. Decided items change only with owner approval, record
 | D-065 | 2026-12-23 | Production sends `Strict-Transport-Security: max-age=31536000`, without `includeSubDomains` or `preload` | A year is usual. The other two would bind names of the domain that the site does not use, and `preload` is hard to undo |
 | D-066 | 2026-12-23 | The settings of the public site are in `scripts/deploy/production.env`, in the repository. The environment of a computer cannot change them. Publishing needs a commit on `main` and the host name typed out | Everything in it is shown on the site anyway, and the live check can rebuild the same files from the commit |
 | D-067 | 2026-12-23 | An unknown address of the shell gets the 404 page of its language, outside of the languages the default one. The tool origin keeps an empty 404 | The host shows the nearest `404.html`. Nobody opens the tool origin directly |
+| D-068 | 2026-12-23 | MozJPEG (`@jsquash/jpeg` 1.6.0) is not used for compression, which stays as it is. Its licence would be allowed | Owner's condition was 20% smaller files at equal quality. With colour counted it saved 2% over all pictures measured, and made those with fine grain larger. See `docs/spikes/S11-jpeg-encoder.md` |
 
 ### Conditions of D-026
 

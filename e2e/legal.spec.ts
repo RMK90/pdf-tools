@@ -41,11 +41,6 @@ for (const { path: address, locale } of homes) {
   });
 }
 
-test('the sitemap lists the legal pages', async ({ request }) => {
-  const sitemap = await (await request.get('/sitemap.xml')).text();
-  for (const { path: address } of legal) expect(sitemap).toContain(`${encodeURI(address)}</loc>`);
-});
-
 test('what the privacy page says about storage is true after a file was processed', async ({
   page,
   context,

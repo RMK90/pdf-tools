@@ -73,7 +73,7 @@ Nothing.
 - Test on real phones, with `docs/PHONE_TEST.md`. The mobile limit of 60 MB per job is provisional until then (D-025).
 - Results stay in memory. SPECS 5.3 asks for the Origin Private File System for large files; merging 200 MB works without it.
 - The grid shows thumbnails for one file only. Merge still shows the first page of each file. A grid of the pages of every file in merge is deferred by the owner.
-- Compression: a WebAssembly JPEG encoder such as mozjpeg would make pictures about a third smaller at the same quality, and stay the same in every browser. Needs its licence checked. See `docs/spikes/S08-compress.md`. Deferred by the owner in S09 to a later session (backlog).
+- Compression: MozJPEG was measured in S11 and not adopted (D-068). Worth another look only with real photographs from the test library. See `docs/spikes/S11-jpeg-encoder.md`.
 
 ## Staging
 
