@@ -164,14 +164,19 @@ for (const home of homes) {
     const all = await rows.count();
 
     await field.fill(words.size);
-    await expect(names).toHaveText([h1('compress-to-size')]);
-    await expect(page.locator('[data-group-panel]:visible')).toHaveCount(1);
-    await expect(status).toHaveText(t('search.found', { count: 1 }));
+    // Photos are compressed to a size too, and that tool has a page for the same one.
+    await expect(names).toHaveText([h1('compress-to-size'), h1('resize-image')]);
+    await expect(status).toHaveText(`${t('search.found', { count: 2 })} ${t('search.exact')}`);
 
     if (home.locale === 'ar') {
-      for (const typed of ['ضغط الى 200 كيلو بايت', 'ضغط الى 10 ميجا', 'ضغط الى 10 ميجا بايت']) {
+      const both = [h1('compress-to-size'), h1('resize-image')];
+      for (const [typed, tools] of [
+        ['ضغط الى 200 كيلو بايت', both],
+        ['ضغط الى 10 ميجا', both.slice(0, 1)],
+        ['ضغط الى 10 ميجا بايت', both.slice(0, 1)],
+      ] as const) {
         await field.fill(typed);
-        await expect(names).toHaveText([h1('compress-to-size')]);
+        await expect(names).toHaveText(tools);
       }
     }
 
@@ -194,6 +199,43 @@ for (const home of homes) {
     expect(requests).toEqual([]);
     await page.keyboard.press('Enter');
     await expect(page.locator('h1')).toHaveText(h1('protect'));
+  });
+
+  test(`${home.path} offers the page for an exact need, by size, by pixels and by format`, async ({
+    page,
+  }) => {
+    await page.goto(home.path);
+    const field = page.getByRole('searchbox', { name: t('search.label') });
+    const offered = page.locator('[data-exact-need]:visible a');
+    const status = page.getByRole('status');
+    const h1 = (id: string) => {
+      const [tool = '', variant = ''] = id.split('/');
+      return toolContent[tool]?.variants[variant]?.[home.locale].h1 ?? 'missing';
+    };
+    const formats = ['images-to-pdf/png', 'pdf-to-images/png'];
+    const searches: readonly (readonly [string, readonly string[]])[] = [
+      ['5 mb', ['compress-to-size/5mb']],
+      ['5MB', ['compress-to-size/5mb']],
+      ['٥ ميجا', ['compress-to-size/5mb']],
+      ['500 kb', ['compress-to-size/500kb', 'resize-image/500kb']],
+      ['480 640', ['resize-image/480x640']],
+      ['480x640', ['resize-image/480x640']],
+      ['png', formats],
+      ['merge', []],
+      ['', []],
+    ];
+    for (const [query, ids] of searches) {
+      await field.fill(query);
+      await expect(offered, query).toHaveText(ids.map(h1));
+      if (ids.length > 0) await expect(status).toContainText(t('search.exact'));
+    }
+    // Enter leads to it before any tool.
+    await field.fill('480 640');
+    await expect(page.locator('[data-tool-card]:visible')).toHaveCount(1);
+    await field.press('Enter');
+    await expect(offered.first()).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('h1')).toHaveText(h1('resize-image/480x640'));
   });
 
   test(`${home.path} shows every tool and no search field without scripts`, async ({ browser }) => {
@@ -257,6 +299,46 @@ for (const { path, locale, tool } of toolPages.filter((page) => page.id === 'mer
   });
 }
 
+test('every tool with exact-need pages and each of those pages link to one another', async ({
+  request,
+}) => {
+  const withVariants = pages.filter(({ tool }) => tool?.variants !== undefined);
+  expect(withVariants.length).toBeGreaterThan(40);
+  for (const { id, path, locale, tool } of withVariants) {
+    const html = await (await request.get(encodeURI(path))).text();
+    const block = /<section data-exact[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
+    // The tool itself comes first, then its pages in order, without the page that is open.
+    const family = pages.filter(
+      (page) => page.tool === tool && page.locale === locale && page.id !== id,
+    );
+    expect(
+      [...block.matchAll(/href="([^"]*)"/g)].map(([, href]) => href),
+      path,
+    ).toEqual(family.map((page) => encodeURI(page.path)));
+    const heading = tool?.variantsAre === 'formats' ? 'tool.formats' : 'tool.sizes';
+    expect(block, path).toContain(createTranslator(locale)(heading));
+    // It follows the questions.
+    const questions = html.indexOf(createTranslator(locale)('tool.faq'));
+    expect(html.indexOf('<section data-exact'), path).toBeGreaterThan(questions);
+  }
+});
+
+test('a page for an exact need says what was measured, and links to the next one', async ({
+  page,
+}) => {
+  for (const { path, tool, variant, locale } of pages.filter((one) => one.variant)) {
+    const details = toolContent[tool?.id ?? '']?.variants[variant?.id ?? '']?.[locale].details;
+    if (details === undefined) throw new Error(`${path} has no facts`);
+    await page.goto(path, { waitUntil: 'commit' });
+    const section = page.locator('[data-details]');
+    await expect(section.locator('h2')).toHaveText(details.heading);
+    await expect(section.locator('h3')).toHaveText(details.items.map(({ name }) => name));
+    const id = [tool?.id, details.next.variant].filter(Boolean).join('/');
+    const next = pages.find((one) => one.id === id && one.locale === locale);
+    await expect(section.getByRole('link')).toHaveAttribute('href', encodeURI(next?.path ?? '-'));
+  }
+});
+
 test('every tool and variant page leads on to its group and to related tools', async ({
   request,
 }) => {
@@ -264,16 +346,16 @@ test('every tool and variant page leads on to its group and to related tools', a
     const block = new RegExp(`<section data-${name}[\\s\\S]*?</section>`).exec(html)?.[0] ?? '';
     return [...block.matchAll(/href="([^"]*)"/g)].map(([, href]) => href);
   };
-  for (const { id, path, locale, tool, variant } of pages) {
+  for (const { id, path, locale, tool } of pages) {
     if (tool === undefined) continue;
     const html = await (await request.get(encodeURI(path))).text();
     const siblings = listedGroups(locale)
       .filter(({ group }) => group === tool.group)
       .flatMap(({ tools }) => tools.map(({ page }) => page))
-      .filter((page) => page.id !== id);
+      .filter((page) => page.id !== id && page.id !== tool.id);
     const pathOf = (page: { path: string }) => encodeURI(page.path);
     expect(linksIn(html, 'more'), path).toEqual(siblings.map(pathOf));
-    const wanted = [...(variant ? [tool.id] : []), ...tool.related].map((other) => {
+    const wanted = tool.related.map((other) => {
       const found = pages.find((page) => page.id === other && page.locale === locale);
       if (found === undefined) throw new Error(`No page "${other}"`);
       return found;

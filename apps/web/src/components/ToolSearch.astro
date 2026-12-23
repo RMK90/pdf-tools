@@ -1,5 +1,6 @@
 ---
 import { createTranslator, type Locale } from '@pdf-tools/i18n';
+import { contentOf, exactPages, exactSearchTextOf } from '../lib/site.ts';
 
 interface Props {
   locale: Locale;
@@ -22,7 +23,12 @@ const found = Object.fromEntries(
 ---
 
 {/* Only a script can search, so without one there is no field. Styles keep its room free. */}
-<div data-tool-search data-none={t('search.none')} data-found={JSON.stringify(found)}>
+<div
+  data-tool-search
+  data-none={t('search.none')}
+  data-exact={t('search.exact')}
+  data-found={JSON.stringify(found)}
+>
   <template>
     <label for="tool-search" class="block text-sm font-medium">
       {t('search.label')}
@@ -36,6 +42,25 @@ const found = Object.fromEntries(
       class="mt-2 block w-full rounded-(--radius-button) border border-(--color-border-control) bg-(--color-surface) px-4 py-3 text-(--color-heading) placeholder:text-(--color-text-muted)"
     />
     <p role="status" class="mt-2 min-h-lh text-sm text-(--color-text-muted)"></p>
+    {/* Pages for an exact need, each shown when someone types that need. */}
+    <ul class="flex flex-wrap gap-x-2.5 gap-y-1.5">
+      {exactPages(locale).map((page) => (
+        <li
+          hidden
+          class="mt-1"
+          data-exact-need={exactSearchTextOf(page)}
+          data-of={page.tool?.id}
+          data-group={page.tool?.group}
+        >
+          <a
+            href={encodeURI(page.path)}
+            class="flex min-h-11 items-center rounded-(--radius-chip) border border-(--color-border) bg-(--group-tint) px-4 py-2 font-semibold text-(--group-text) hover:underline"
+          >
+            {contentOf(page).h1}
+          </a>
+        </li>
+      ))}
+    </ul>
   </template>
 </div>
 <script>

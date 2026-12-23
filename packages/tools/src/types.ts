@@ -104,6 +104,8 @@ export interface ToolDefinition {
   };
   readonly run: ToolRunner;
   readonly variants?: readonly VariantDefinition[];
+  /** What the variants are, for the heading over the links to them. */
+  readonly variantsAre?: 'sizes' | 'formats';
   /** Keeps this tool out of search engines, the sitemap and navigation. */
   readonly noindex?: true;
 }

@@ -35,6 +35,7 @@ export const ar = {
     many: 'عثرنا على {count} أداة.',
     other: 'عثرنا على {count} أداة.',
   },
+  'search.exact': 'لهذا الطلب بالتحديد:',
   'search.none': 'لم نعثر على أداة. جرّب كلمة أخرى، مثل «دمج» أو «توقيع».',
   'group.count': {
     zero: 'بلا أدوات',
@@ -64,6 +65,8 @@ export const ar = {
     many: 'طريقة الاستخدام في {count} خطوة',
     other: 'طريقة الاستخدام في {count} خطوة',
   },
+  'tool.sizes': 'أحجام ومقاسات محددة',
+  'tool.formats': 'الصيغ',
   'tool.related': 'أدوات ذات صلة',
   'tool.notStarted': 'لم تبدأ الأداة بعد. ربما انقطع الاتصال.',
   'tool.retry': 'حاول مرة أخرى',

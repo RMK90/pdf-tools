@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { matches, searchable } from './search.ts';
+import { asksForExact, matches, matchesExact, searchable, searchableExact } from './search.ts';
 
 const tool = (...texts: string[]) => searchable(texts);
 
@@ -47,4 +47,31 @@ test('finds a size in Arabic however its unit is typed, also while it is being t
   ])
     expect(matches(text, query), query).toBe(true);
   expect(matches(text, '3 ميجا')).toBe(false);
+});
+
+test.each(['5 mb', '5mb', '٥ ميجا', '480', 'png', 'JPEG', 'to webp'])(
+  '"%s" asks for an exact need',
+  (query) => {
+    expect(asksForExact(query)).toBe(true);
+  },
+);
+
+test.each(['', 'merge', 'compress', 'ضغط', 'pn'])('"%s" does not', (query) => {
+  expect(asksForExact(query)).toBe(false);
+});
+
+test('an exact need is found only by its own number, and by words of its tool', () => {
+  const five = searchableExact(['Compress PDF to 5MB', '5 ميجابايت', 'reduce smaller']);
+  const fifty = searchableExact(['Compress PDF to 50KB', '500KB', 'reduce smaller']);
+  for (const query of ['5 mb', '5mb', '٥ ميجا', 'reduce to 5 mb', 'compress 5'])
+    expect(matchesExact(five, query), query).toBe(true);
+  for (const query of ['5', '5 kb', '5 mb']) expect(matchesExact(fifty, query), query).toBe(false);
+  expect(matchesExact(five, 'merge 5 mb')).toBe(false);
+});
+
+test('width and height are found however they are joined', () => {
+  const text = searchableExact(['Resize an image to 480 x 640 pixels']);
+  for (const query of ['480x640', '480×640', '480*640', '480 640', '640 480'])
+    expect(matchesExact(text, query), query).toBe(true);
+  expect(matchesExact(text, '480x64')).toBe(false);
 });

@@ -8,7 +8,7 @@ import {
   type Locale,
   type PageContent,
 } from '@pdf-tools/i18n';
-import { searchable } from './search.ts';
+import { asksForExact, searchable, searchableExact } from './search.ts';
 import { privacyDrift } from './privacy.ts';
 import { buildPages, tools, type Page } from '@pdf-tools/tools';
 
@@ -79,17 +79,49 @@ export function searchTextOf(page: Page): string {
   return searchable([contentOf(page).h1, summaryOf(page), ...keywords[page.locale]]);
 }
 
-/** The other tools of the group. From a page for an exact need, its tool too. */
-export function groupPages({ id, tool, locale }: Page): Page[] {
+/** The words that find a page for an exact need: its own in every language, and those of its tool. */
+export function exactSearchTextOf(page: Page): string {
+  const { id, tool, variant, locale } = page;
+  const { keywords, page: main } = toolContent[tool?.id ?? ''] ?? {};
+  if (keywords === undefined || main === undefined) throw new Error(`No keywords for "${id}"`);
+  const own = pages
+    .filter((other) => other.tool === tool && other.variant === variant)
+    .flatMap((other) => [contentOf(other).h1, contentOf(other).title]);
+  // Other sizes and formats among the words of the tool would find this page for them.
+  const shared = [main[locale].h1, ...keywords[locale]].filter(
+    (text) => !asksForExact(text) && !UNIT.test(text),
+  );
+  return searchableExact([...own, ...shared]);
+}
+const UNIT = /\b[km]b\b|byte|كيلو|ميجا/i;
+
+/** The pages for an exact need of a language, with the tool of each. */
+export const exactPages = (locale: Locale): Page[] =>
+  pages.filter((page) => page.locale === locale && page.indexable && page.variant !== undefined);
+
+/** The tool and its pages for exact needs, without the page itself. Empty for most tools. */
+export function familyPages({ id, tool, locale }: Page): Page[] {
+  if (tool?.variants === undefined) return [];
+  return pages.filter((page) => page.tool === tool && page.locale === locale && page.id !== id);
+}
+
+/** Where a page for an exact need leads when it is not enough. */
+export function nextPage(page: Page, variant: string | undefined): Page {
+  const next = familyPages(page).find((other) => other.variant?.id === variant);
+  if (next === undefined) throw new Error(`"${page.id}" leads to no page "${variant ?? ''}"`);
+  return next;
+}
+
+/** The other tools of the group. */
+export function groupPages({ tool, locale }: Page): Page[] {
   return listedTools(locale)
-    .filter(({ group, page }) => group === tool?.group && page.id !== id)
+    .filter(({ group, page }) => group === tool?.group && page.tool !== tool)
     .map(({ page }) => page);
 }
 
-/** Where people may want to go next. From a page for an exact need, first the tool itself. */
-export function relatedPages({ tool, variant, locale }: Page): Page[] {
-  const ids = [...(variant && tool ? [tool.id] : []), ...(tool?.related ?? [])];
-  return ids.map((id) => {
+/** Where people may want to go next. */
+export function relatedPages({ tool, locale }: Page): Page[] {
+  return (tool?.related ?? []).map((id) => {
     const found = pages.find((page) => page.id === id && page.locale === locale);
     if (found === undefined) throw new Error(`No page for the related tool "${id}"`);
     return found;

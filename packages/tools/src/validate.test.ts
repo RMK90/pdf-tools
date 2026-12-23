@@ -94,6 +94,14 @@ describe('findRegistryProblems', () => {
     );
   });
 
+  test('reports variants without a word for what they are', () => {
+    const { variantsAre, ...unnamed } = tool({ variants: [variant] });
+    expect(variantsAre).toBe('sizes');
+    expect(findRegistryProblems([unnamed], { merge: content('v') }).join()).toMatch(
+      /merge: does not say what its variants are/,
+    );
+  });
+
   test('reports variant options that the tool does not accept', () => {
     const tools = [tool({ variants: [{ ...variant, options: { level: 'x' } }] })];
     expect(findRegistryProblems(tools, { merge: content('v') }).join()).toMatch(

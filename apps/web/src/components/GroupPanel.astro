@@ -34,7 +34,7 @@ const t = createTranslator(pages[0]?.locale ?? 'en');
   <ul class:list={[{ 'md:grid md:grid-cols-2': isWide }]}>
     {pages.map((page) => (
       <li
-        data-tool-card
+        data-tool-card={page.id}
         data-search={searchTextOf(page)}
         class="relative border-t border-(--color-border) px-5 py-3 hover:bg-(--color-surface-raised) has-[a:focus-visible]:outline-3 has-[a:focus-visible]:-outline-offset-3 has-[a:focus-visible]:outline-(--color-accent)"
       >

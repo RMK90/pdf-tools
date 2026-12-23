@@ -26,6 +26,9 @@ export function findRegistryProblems(
     if (text === undefined) problems.push(`${tool.id}: page content is missing`);
     problems.push(...checkRelated(tool, tools));
     problems.push(...checkOptions(tool, text));
+    if (variants.length > 0 && tool.variantsAre === undefined) {
+      problems.push(`${tool.id}: does not say what its variants are`);
+    }
     for (const { id, options } of variants) {
       if (text !== undefined && !Object.hasOwn(text.variants, id)) {
         problems.push(`${tool.id}/${id}: page content is missing`);
