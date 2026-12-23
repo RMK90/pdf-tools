@@ -25,7 +25,6 @@ const variant = (amount: number, unit: SizeUnit): Readonly<Record<Locale, PageCo
   return {
     en: {
       title: `Compress PDF to ${closed} online free`,
-      description: `Compress a PDF to ${en} or less, for a form or a portal that limits uploads. The tool finds the best quality that fits. Free, and nothing is uploaded.`,
       h1: `Compress a PDF to ${en}`,
       intro: `Many forms accept files of at most ${en}. Choose your PDF and the tool finds the best quality that fits, keeping text, links and bookmarks. It all happens in your browser.`,
       howTo: [
@@ -38,9 +37,8 @@ const variant = (amount: number, unit: SizeUnit): Readonly<Record<Locale, PageCo
     },
     ar: {
       title: `ضغط PDF إلى ${typed} مجانًا - تصغير حجم ملف PDF`,
-      description: `أداة مجانية تتيح لك ضغط PDF إلى ${typed} أو أقل، لنموذج أو بوابة تحدّد حجم الملفات. تجد الأداة أفضل جودة تناسب هذا الحجم، ولا يُرفع ملفك أبدًا.`,
       h1: `ضغط ملف PDF إلى ${ar}`,
-      intro: `تقبل نماذج كثيرة ملفات لا يتجاوز حجمها ${typed}. اختر ملف PDF وستجد الأداة أفضل جودة تناسب هذا الحجم، مع الاحتفاظ بالنصوص والروابط والإشارات المرجعية. يتم كل ذلك داخل متصفحك.`,
+      intro: `تقبل نماذج كثيرة ملفات لا يتجاوز حجمها ${typed}. اختر ملف PDF وستجد الأداة أفضل جودة تناسب هذا الحجم، مع الاحتفاظ بالنصوص والروابط والإشارات المرجعية. تعمل الأداة داخل متصفحك.`,
       howTo: [
         'اختر ملف PDF، أو أفلِته فوق الأداة.',
         `اترك الحجم ${ar}، أو غيّره.`,
@@ -79,10 +77,10 @@ export const compressToSize: ToolContent<Locale> = {
     ar: {
       title: 'ضغط PDF إلى حجم محدد مجانًا - 1 ميجا أو 500 كيلو بايت',
       description:
-        'أداة مجانية تتيح لك ضغط PDF إلى حجم محدد مثل 1 ميجا أو 500 كيلو بايت، لنموذج يحدّد حجم الملفات. تجد الأداة أفضل جودة تناسبه، ولا يُرفع ملفك أبدًا.',
+        'اضغط PDF إلى حجم محدد مثل 1 ميجا أو 500 كيلو بايت، لنموذج يحدّد حجم الملفات. تجد الأداة أفضل جودة تناسبه. مجانًا، ولا يُرفع ملفك أبدًا.',
       h1: 'ضغط ملف PDF إلى حجم محدد',
       intro:
-        'هل تحتاج إلى ضغط PDF إلى 1 ميجا أو 500 كيلو بايت؟ اكتب أكبر حجم يقبله النموذج أو البوابة، وستصغّر الأداة ملفك ليناسبه بأفضل جودة ممكنة. يبقى النص نصًا. يتم كل ذلك داخل متصفحك.',
+        'هل تحتاج إلى ضغط PDF إلى 1 ميجا أو 500 كيلو بايت؟ اكتب أكبر حجم يقبله النموذج أو البوابة، وستصغّر الأداة ملفك ليناسبه بأفضل جودة ممكنة. يبقى النص نصًا، وتعمل الأداة داخل متصفحك.',
       howTo: [
         'اختر ملف PDF، أو أفلِته فوق الأداة.',
         'اكتب أكبر حجم، بالكيلوبايت أو الميجابايت.',

@@ -92,7 +92,6 @@ const variant = (
 ): Readonly<Record<Locale, PageContent>> => ({
   en: {
     title: `PDF to ${format} converter free online - no sign-up`,
-    description: `Convert PDF to ${format} in high quality: a picture of every page, or only of the pages you choose. Free, no sign-up, and your file is never uploaded.`,
     h1: `Convert PDF to ${format}`,
     intro: `Get a ${format} picture of each page of your PDF. ${en} It all happens in your browser.`,
     howTo: howTo.en,
@@ -100,9 +99,8 @@ const variant = (
   },
   ar: {
     title: `تحويل PDF إلى ${format} مجانًا أونلاين - بجودة عالية`,
-    description: `أداة مجانية تتيح لك تحويل PDF إلى ${format} بجودة عالية: صورة لكل صفحة، أو للصفحات التي تختارها فقط. من دون حساب، ولا يُرفع ملفك أبدًا.`,
     h1: `تحويل PDF إلى ${format}`,
-    intro: `احصل على صورة ${format} لكل صفحة من ملف PDF. ${ar} يتم كل ذلك داخل متصفحك.`,
+    intro: `احصل على صورة ${format} لكل صفحة من ملف PDF. ${ar} تعمل الأداة داخل متصفحك.`,
     howTo: howTo.ar,
     ...own.ar,
   },
@@ -123,10 +121,10 @@ export const pdfToImages: ToolContent<Locale> = {
     ar: {
       title: 'تحويل PDF إلى صورة JPG أو PNG بجودة عالية مجانًا',
       description:
-        'أداة مجانية تتيح لك تحويل PDF إلى صورة JPG أو PNG بجودة عالية تصل إلى 300 نقطة في البوصة، لكل الصفحات أو لبعضها. من دون حساب، ولا يُرفع ملفك أبدًا.',
+        'حوّل ملف PDF إلى صورة JPG أو PNG بجودة عالية تصل إلى 300 نقطة في البوصة، لكل الصفحات أو لبعضها. مجانًا، ولا يُرفع ملفك أبدًا.',
       h1: 'تحويل PDF إلى صور',
       intro:
-        'يمكنك تحويل PDF إلى صور بصيغة JPG أو PNG: صورة لكل صفحة، أو للصفحات التي تختارها فقط. يتم كل ذلك داخل متصفحك.',
+        'يمكنك تحويل PDF إلى صور بصيغة JPG أو PNG: صورة لكل صفحة، أو للصفحات التي تختارها فقط. تعمل الأداة داخل متصفحك.',
       howTo: howTo.ar,
       faq: faq.ar,
     },

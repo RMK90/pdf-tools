@@ -21,12 +21,14 @@ const names = {
 
 const own = (
   locale: Locale,
+  description: string,
   heading: string,
   note: string,
   [size, quality, clear, when]: readonly [string, string, string, string],
   next: OwnText['details']['next'],
   faq: OwnText['faq'],
 ): OwnText => ({
+  description,
   details: {
     heading,
     note,
@@ -67,6 +69,7 @@ export const picturesToPdfFacts: Readonly<Record<'jpg' | 'png' | 'webp', InBoth>
   jpg: {
     en: own(
       'en',
+      'Convert JPG to PDF with the photos exactly as the camera saved them, several in one file and in your order. Free, and your pictures are never uploaded.',
       'JPG in a PDF',
       photoNote.en,
       [
@@ -94,6 +97,7 @@ export const picturesToPdfFacts: Readonly<Record<'jpg' | 'png' | 'webp', InBoth>
     ),
     ar: own(
       'ar',
+      'حوّل JPG إلى PDF بجودة عالية كما حفظتها الكاميرا، واجمع عدة صور في ملف واحد بالترتيب الذي تختاره. مجانًا، ولا تُرفع صورك أبدًا.',
       'صور JPG داخل ملف PDF',
       photoNote.ar,
       [
@@ -120,6 +124,7 @@ export const picturesToPdfFacts: Readonly<Record<'jpg' | 'png' | 'webp', InBoth>
   png: {
     en: own(
       'en',
+      'Convert PNG to PDF with every pixel and see-through part kept, several pictures in one file and in your order. Free, and your pictures are never uploaded.',
       'PNG in a PDF',
       photoNote.en,
       [
@@ -143,6 +148,7 @@ export const picturesToPdfFacts: Readonly<Record<'jpg' | 'png' | 'webp', InBoth>
     ),
     ar: own(
       'ar',
+      'حوّل PNG إلى PDF بجودة عالية مع كل بكسل وكل جزء شفاف، واجمع عدة صور في ملف واحد بترتيبك. مجانًا ومن دون حساب، ولا تُرفع صورك أبدًا.',
       'صور PNG داخل ملف PDF',
       photoNote.ar,
       [
@@ -168,6 +174,7 @@ export const picturesToPdfFacts: Readonly<Record<'jpg' | 'png' | 'webp', InBoth>
   webp: {
     en: own(
       'en',
+      'Convert WebP to PDF, so that pictures saved from websites open everywhere. Put several into one file, in your order. Free, and nothing is uploaded.',
       'WebP in a PDF',
       photoNote.en,
       [
@@ -195,6 +202,7 @@ export const picturesToPdfFacts: Readonly<Record<'jpg' | 'png' | 'webp', InBoth>
     ),
     ar: own(
       'ar',
+      'حوّل WebP إلى PDF بجودة عالية، لتُفتح الصور المحفوظة من المواقع في كل مكان، واجمع عدة صور في ملف واحد. مجانًا، ولا تُرفع صورك أبدًا.',
       'صور WebP داخل ملف PDF',
       photoNote.ar,
       [
@@ -228,6 +236,7 @@ export const pdfToPicturesFacts: Readonly<Record<'jpg' | 'png', InBoth>> = {
   jpg: {
     en: own(
       'en',
+      'Convert PDF to JPG in high quality: a picture of every page, or only of the pages you choose. Free, no sign-up, and your file is never uploaded.',
       'JPG pictures of your pages',
       pageNote.en,
       [
@@ -251,6 +260,7 @@ export const pdfToPicturesFacts: Readonly<Record<'jpg' | 'png', InBoth>> = {
     ),
     ar: own(
       'ar',
+      'حوّل PDF إلى JPG بجودة عالية: صورة لكل صفحة، أو للصفحات التي تختارها فقط. ملفات صغيرة تُفتح في كل مكان. مجانًا، ولا يُرفع ملفك أبدًا.',
       'صفحاتك بصيغة JPG',
       pageNote.ar,
       [
@@ -276,6 +286,7 @@ export const pdfToPicturesFacts: Readonly<Record<'jpg' | 'png', InBoth>> = {
   png: {
     en: own(
       'en',
+      'Save PDF pages as PNG pictures with exact text and lines: every page, or only the pages you choose. Free, no sign-up, and your file is never uploaded.',
       'PNG pictures of your pages',
       pageNote.en,
       [
@@ -298,6 +309,7 @@ export const pdfToPicturesFacts: Readonly<Record<'jpg' | 'png', InBoth>> = {
     ),
     ar: own(
       'ar',
+      'حوّل صفحات PDF إلى PNG بجودة عالية تحفظ النصوص والخطوط بدقة: كل الصفحات أو ما تختاره منها فقط. مجانًا، ولا يُرفع ملفك أبدًا.',
       'صفحاتك بصيغة PNG',
       pageNote.ar,
       [

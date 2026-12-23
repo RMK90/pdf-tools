@@ -12,10 +12,12 @@ const noteAr = `قياسات على صورتي اختبار طوليتين بد�
 
 const english = (
   size: string,
+  description: string,
   [busy, calm, use]: Items,
   next: Details['next'],
   ...faq: readonly Question[]
 ): OwnText => ({
+  description,
   details: {
     heading: `What ${size} leaves of a phone photo`,
     note: noteEn,
@@ -31,10 +33,12 @@ const english = (
 
 const arabic = (
   size: string,
+  description: string,
   [busy, calm, use]: Items,
   next: Details['next'],
   ...faq: readonly Question[]
 ): OwnText => ({
+  description,
   details: {
     heading: `ماذا يبقى من صورة الهاتف في ${size}؟`,
     note: noteAr,
@@ -53,6 +57,7 @@ function at20kb(): InBoth {
   return {
     en: english(
       '20 KB',
+      'Resize images to 20 KB or less, for a signature or a small photo in a form. The tool finds the best quality that fits. Free, and nothing is uploaded.',
       [
         `It shrank to ${en.pixels('busy')} pixels at quality ${en.quality('busy')}. Leaves and hair melt together.`,
         `With a plain background there was room for ${en.pixels('calm')} pixels at quality ${en.quality('calm')}.`,
@@ -72,6 +77,7 @@ function at20kb(): InBoth {
     ),
     ar: arabic(
       '20 كيلوبايت',
+      'صغّر حجم الصورة إلى 20 كيلو بايت أو أقل، لتوقيع أو صورة صغيرة في نموذج. تجد الأداة أفضل جودة تناسب الحجم. مجانًا، ولا تُرفع صورتك أبدًا.',
       [
         `تقلّصت إلى ${ar.pixels('busy')} بكسل بجودة ${ar.quality('busy')}، فاختلطت أوراق الشجر وخصل الشعر.`,
         `مع خلفية بسيطة اتسع المكان لعدد ${ar.pixels('calm')} بكسل بجودة ${ar.quality('calm')}.`,
@@ -97,6 +103,7 @@ function at50kb(): InBoth {
   return {
     en: english(
       '50 KB',
+      'Resize a photo to 50 KB or less, for a portrait in a form or a profile. The tool will compress the image as little as it can. Free, nothing is uploaded.',
       [
         `It kept ${en.pixels('busy')} pixels at quality ${en.quality('busy')}: recognisable, without fine texture.`,
         `It kept ${en.pixels('calm')} pixels at quality ${en.quality('calm')}, and the face stayed the clearest part.`,
@@ -118,6 +125,7 @@ function at50kb(): InBoth {
     ),
     ar: arabic(
       '50 كيلوبايت',
+      'صغّر حجم صورتك إلى 50 كيلو بايت أو أقل، لصورة شخصية في نموذج أو ملف تعريف. تختار الأداة أفضل جودة ممكنة. مجانًا، ولا تُرفع صورتك أبدًا.',
       [
         `احتفظت بعدد ${ar.pixels('busy')} بكسل بجودة ${ar.quality('busy')}: يمكن تمييز ما فيها، من دون الملمس الدقيق.`,
         `احتفظت بعدد ${ar.pixels('calm')} بكسل بجودة ${ar.quality('calm')}، وبقي الوجه أوضح ما فيها.`,
@@ -142,6 +150,7 @@ function at100kb(): InBoth {
   return {
     en: english(
       '100 KB',
+      'Compress an image to 100 KB or less, for an application or a message. Faces stay clear, and you see the result before saving. Free, nothing is uploaded.',
       [
         `It came down to ${en.pixels('busy')} pixels at quality ${en.quality('busy')}. Branches and bricks run into each other when you look closely.`,
         `It came down to ${en.pixels('calm')} pixels at quality ${en.quality('calm')}, so it looks better as well as larger.`,
@@ -160,6 +169,7 @@ function at100kb(): InBoth {
     ),
     ar: arabic(
       '100 كيلوبايت',
+      'اضغط الصورة إلى 100 كيلو بايت أو أقل، لطلب تقديم أو رسالة. تبقى الوجوه واضحة، وترى النتيجة قبل الحفظ. مجانًا ومن دون حساب، ولا تُرفع أبدًا.',
       [
         `نزلت إلى ${ar.pixels('busy')} بكسل بجودة ${ar.quality('busy')}. وعند التدقيق تتداخل الأغصان وحجارة الجدران.`,
         `نزلت إلى ${ar.pixels('calm')} بكسل بجودة ${ar.quality('calm')}، فهي أكبر وأجمل معًا.`,
@@ -185,6 +195,7 @@ function at200kb(): InBoth {
   return {
     en: english(
       '200 KB',
+      'Reduce an image to 200 KB or less, for a website or a photo of one document page. The tool finds the best quality that fits. Free, nothing is uploaded.',
       [
         `${en.pixels('busy')} pixels were left, at quality ${en.quality('busy')}. On a phone it looks much like the original.`,
         `${en.pixels('calm')} pixels were left, at quality ${en.quality('calm')}, more than many laptop screens are high.`,
@@ -203,6 +214,7 @@ function at200kb(): InBoth {
     ),
     ar: arabic(
       '200 كيلوبايت',
+      'قلّل حجم الصورة إلى 200 كيلو بايت أو أقل، لموقع أو لصورة صفحة من مستند. تجد الأداة أفضل جودة تناسب الحجم. مجانًا، ولا تُرفع صورتك أبدًا.',
       [
         `بقي منها ${ar.pixels('busy')} بكسل بجودة ${ar.quality('busy')}، وتبدو على الهاتف قريبة جدًا من الأصل.`,
         `بقي منها ${ar.pixels('calm')} بكسل بجودة ${ar.quality('calm')}، وهو ارتفاع يزيد على ارتفاع شاشات محمولة كثيرة.`,
@@ -227,6 +239,7 @@ function at500kb(): InBoth {
   return {
     en: english(
       '500 KB',
+      'Compress a photo to 500 KB or less and keep it sharp on a full screen. The tool finds the best quality that fits. Free, and your picture is never uploaded.',
       [
         `The result has ${en.pixels('busy')} pixels at quality ${en.quality('busy')}. Look closely at grass or fabric to see a difference.`,
         `The result has ${en.pixels('calm')} pixels at quality ${en.quality('calm')}, three quarters of the width it had.`,
@@ -248,6 +261,7 @@ function at500kb(): InBoth {
     ),
     ar: arabic(
       '500 كيلوبايت',
+      'خفّض حجم الصورة إلى 500 كيلو بايت أو أقل، مع بقائها حادة على شاشة كاملة. تجد الأداة أفضل جودة تناسب الحجم. مجانًا، ولا تُرفع صورتك أبدًا.',
       [
         `أصبحت ${ar.pixels('busy')} بكسل بجودة ${ar.quality('busy')}. ولن ترى فرقًا إلا إذا دققت في العشب أو القماش.`,
         `أصبحت ${ar.pixels('calm')} بكسل بجودة ${ar.quality('calm')}، أي ثلاثة أرباع عرضها الأصلي.`,
@@ -274,6 +288,7 @@ function at1mb(): InBoth {
   return {
     en: english(
       '1 MB',
+      'Reduce a photo to 1 MB or less and keep most of its pixels, enough for prints of the usual sizes. Free, no sign-up, and your photo is never uploaded.',
       [
         `It gave up about a tenth of its width and height, to ${en.pixels('busy')} pixels at quality ${en.quality('busy')}.`,
         `It kept all of its ${en.pixels('calm')} pixels. Only the quality went down, to ${en.quality('calm')}.`,
@@ -292,6 +307,7 @@ function at1mb(): InBoth {
     ),
     ar: arabic(
       '1 ميجابايت',
+      'اضغط صورتك إلى 1 ميجا أو أقل مع الاحتفاظ بمعظم بكسلاتها، بما يكفي للطباعة بالمقاسات المعتادة. مجانًا ومن دون حساب، ولا تُرفع صورتك أبدًا.',
       [
         `تخلّت عن نحو عُشر عرضها وارتفاعها، فأصبحت ${ar.pixels('busy')} بكسل بجودة ${ar.quality('busy')}.`,
         `احتفظت بكل بكسلاتها، وهي ${ar.pixels('calm')}، ونزلت الجودة وحدها إلى ${ar.quality('calm')}.`,
@@ -317,6 +333,7 @@ function at2mb(): InBoth {
   return {
     en: english(
       '2 MB',
+      'Shrink an image to 2 MB or less without a difference you can see at normal size. A photo from a phone keeps its pixels. Free, and nothing is uploaded.',
       [
         `Every pixel stayed. The file went from ${en.before('busy')} to ${en.size('busy')} through quality alone, which is now ${en.quality('busy')}.`,
         `Every pixel stayed here as well, at quality ${en.quality('calm')}. The original had ${en.before('calm')}.`,
@@ -337,6 +354,7 @@ function at2mb(): InBoth {
     ),
     ar: arabic(
       '2 ميجابايت',
+      'صغّر الصورة إلى 2 ميجا أو أقل من دون فرق تراه بالحجم العادي. تحتفظ صورة الهاتف ببكسلاتها. مجانًا ومن دون حساب، ولا تُرفع صورتك أبدًا.',
       [
         `بقي كل بكسل في مكانه. وخفض الجودة إلى ${ar.quality('busy')} كان كافيًا وحده لينزل الملف من ${ar.before('busy')} إلى ${ar.size('busy')}.`,
         `لم ينقص منها بكسل واحد أيضًا. كان حجم الأصل ${ar.before('calm')}، واستقرت الجودة عند ${ar.quality('calm')}.`,
@@ -364,6 +382,8 @@ function at480x640(): InBoth {
   const [height, width] = [String(wideShape.shownHeight), String(wideShape.keptWidth)];
   return {
     en: {
+      description:
+        'Resize a picture to 480 x 640 pixels, showing all of it or filling the whole size. Free, without an account, and your picture is never uploaded.',
       details: {
         heading: 'What happens to your photo at 480 x 640',
         note: noteEn,
@@ -404,6 +424,8 @@ function at480x640(): InBoth {
       ],
     },
     ar: {
+      description:
+        'غيّر حجم صورتك إلى 480 × 640 بكسل، مع إظهار الصورة كاملة أو ملء المقاس كله. مجانًا ومن دون حساب، ولا تُرفع صورتك إلى أي خادم أبدًا.',
       details: {
         heading: 'ماذا يحدث لصورتك عند 480 × 640؟',
         note: noteAr,

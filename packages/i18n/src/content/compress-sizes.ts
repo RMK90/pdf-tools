@@ -4,6 +4,8 @@ import type { Details, Question } from './types.ts';
 
 /** What a page for one size says besides its steps. */
 export interface OwnText {
+  /** For search engines. No two start alike: see page-heads.test.ts. */
+  readonly description: string;
   readonly details: Details;
   readonly faq: readonly Question[];
 }
@@ -14,10 +16,12 @@ const scanDpi = documentsAt('en', '2mb').dpi('scan', 1);
 
 const english = (
   size: string,
+  description: string,
   [typed, scans, photos]: Items,
   next: Details['next'],
   ...faq: readonly Question[]
 ): OwnText => ({
+  description,
   details: {
     heading: `What fits in ${size}`,
     note: `Measured on our own test files, with scans at ${scanDpi} dots per inch (DPI) and photos of ${photoText('en').megapixels} megapixels. Yours may differ.`,
@@ -33,10 +37,12 @@ const english = (
 
 const arabic = (
   size: string,
+  description: string,
   [typed, scans, photos]: Items,
   next: Details['next'],
   ...faq: readonly Question[]
 ): OwnText => ({
+  description,
   details: {
     heading: `ما الذي يتسع له حجم ${size}؟`,
     note: `قياسات على ملفات اختبار أعددناها، بمسح دقته ${scanDpi} نقطة في البوصة وصور دقتها ${photoText('ar').megapixels} ميجابكسل. وقد تختلف نتيجتك.`,
@@ -55,6 +61,7 @@ function at100kb(): InBoth {
   return {
     en: english(
       '100 KB',
+      'Compress PDF to 100 KB or less, for a form with a strict limit. There is room for one scanned page or a typed letter. Free, and nothing is uploaded.',
       [
         `Text takes little room. Our 10 typed pages were ${en.fits('typed', 10)} and passed untouched. At 50 pages, letters and fonts alone came to ${en.misses('typed', 50)}, and nothing can shrink those.`,
         `One page, and only just: ${en.fits('scan', 1)} at ${en.dpi('scan', 1)} DPI. Normal print is soft but readable. Two pages stopped at ${en.misses('scan', 2)}.`,
@@ -76,6 +83,7 @@ function at100kb(): InBoth {
     ),
     ar: arabic(
       '100 كيلوبايت',
+      'صغّر PDF إلى 100 كيلو بايت أو أقل، لنموذج أو بوابة بحدّ صارم. يتسع لصفحة ممسوحة واحدة أو لرسالة مكتوبة. مجانًا، ولا يُرفع ملفك أبدًا.',
       [
         `النص لا يشغل مساحة كبيرة. بلغ حجم 10 صفحات مكتوبة ${ar.fits('typed', 10)} ومرّت كما هي. أما 50 صفحة فبلغت حروفها وخطوطها وحدها ${ar.misses('typed', 50)}، ولا شيء يصغّرها أكثر.`,
         `صفحة واحدة بالكاد: ${ar.fits('scan', 1)} بدقة ${ar.dpi('scan', 1)} نقطة في البوصة. تفقد الحروف العادية حدّتها لكنها تُقرأ. وتوقفت الصفحتان عند ${ar.misses('scan', 2)}.`,
@@ -103,6 +111,7 @@ function at200kb(): InBoth {
   return {
     en: english(
       '200 KB',
+      'Shrink a PDF to 200 KB or less, for a certificate or an ID card in an online form. A scanned page stays clear at this size. Free, and nothing is uploaded.',
       [
         `A typed report of 50 pages is ${en.fits('typed', 50)} with its fonts, so it needs no change. A book of 200 pages is too much: its text alone fills ${en.misses('typed', 200)}.`,
         `A single page keeps ${en.dpi('scan', 1)} DPI, which is clear on a screen. With a second page, both drop to ${en.dpi('scan', 2)}. Five pages gave up at ${en.misses('scan', 5)}.`,
@@ -123,6 +132,7 @@ function at200kb(): InBoth {
     ),
     ar: arabic(
       '200 كيلوبايت',
+      'صغّر حجم ملف PDF إلى 200 كيلو بايت أو أقل، لشهادة أو بطاقة هوية في نموذج. تبقى الصفحة الممسوحة واضحة. مجانًا، ولا يُرفع ملفك أبدًا.',
       [
         `تقرير مكتوب من 50 صفحة حجمه ${ar.fits('typed', 50)} مع خطوطه، فلا يحتاج إلى أي تغيير. أما كتاب من 200 صفحة فأكبر من ذلك، لأن نصه وحده يملأ ${ar.misses('typed', 200)}.`,
         `تحتفظ الصفحة الواحدة بدقة ${ar.dpi('scan', 1)} نقطة في البوصة، وهي واضحة على الشاشة. ومع صفحة ثانية تنزل الدقة إلى ${ar.dpi('scan', 2)}. ولم تنزل خمس صفحات عن ${ar.misses('scan', 5)}.`,
@@ -149,6 +159,7 @@ function at300kb(): InBoth {
   return {
     en: english(
       '300 KB',
+      'Reduce a PDF to 300 KB or less for a form that limits uploads. One or two scanned pages stay easy to read, text stays sharp. Free, nothing is uploaded.',
       [
         `Letters, contracts and reports without pictures pass as they are: 50 pages took ${en.fits('typed', 50)}. Several hundred pages of text do not fit; ours of 200 stayed at ${en.misses('typed', 200)}.`,
         `One page at ${en.dpi('scan', 1)} DPI looks close to the paper. Two share the room at ${en.dpi('scan', 2)}. By our count ${en.most('scan')} pages is the end of the line, and five missed it with ${en.misses('scan', 5)}.`,
@@ -166,6 +177,7 @@ function at300kb(): InBoth {
     ),
     ar: arabic(
       '300 كيلوبايت',
+      'قلّل حجم PDF إلى 300 كيلو بايت أو أقل لنموذج يحدّد حجم الملفات. تبقى صفحة أو صفحتان ممسوحتان سهلة القراءة. مجانًا، ولا يُرفع ملفك أبدًا.',
       [
         `الرسائل والعقود والتقارير الخالية من الصور تمرّ كما هي: شغلت 50 صفحة ${ar.fits('typed', 50)}. أما مئات الصفحات من النص فلا تدخل، وبقيت صفحاتنا وعددها 200 عند ${ar.misses('typed', 200)}.`,
         `صفحة بدقة ${ar.dpi('scan', 1)} نقطة في البوصة تبدو قريبة من الورقة الأصلية. وتتقاسم صفحتان المساحة بدقة ${ar.dpi('scan', 2)}. والحد بحسب قياسنا ${ar.most('scan')} صفحات، وقد تجاوزته خمس صفحات بحجم ${ar.misses('scan', 5)}.`,
@@ -189,6 +201,7 @@ function at500kb(): InBoth {
   return {
     en: english(
       '500 KB',
+      'Compress your PDF to 500 KB or less, for an application with a few scanned pages. The tool finds the best quality that fits. Free, and nothing is uploaded.',
       [
         `A whole book fits. Our 200 typed pages, fonts included, were ${en.fits('typed', 200)} and came back without a change.`,
         `One page keeps ${en.dpi('scan', 1)} DPI and can be printed again. Two keep ${en.dpi('scan', 2)}, and five just fit at ${en.dpi('scan', 5)}. Ten were still ${en.misses('scan', 10)} at the end.`,
@@ -206,6 +219,7 @@ function at500kb(): InBoth {
     ),
     ar: arabic(
       '500 كيلوبايت',
+      'اضغط ملف PDF إلى 500 كيلو بايت أو أقل، لطلب فيه بضع صفحات ممسوحة. تجد الأداة أفضل جودة تناسب هذا الحجم. مجانًا، ولا يُرفع ملفك أبدًا.',
       [
         `يتسع لكتاب كامل. بلغت صفحاتنا المكتوبة وعددها 200 مع خطوطها ${ar.fits('typed', 200)}، وعادت من دون أي تغيير.`,
         `تحتفظ الصفحة الواحدة بدقة ${ar.dpi('scan', 1)} نقطة في البوصة وتصلح للطباعة من جديد. وتبقى صفحتان بدقة ${ar.dpi('scan', 2)}، وتدخل خمس صفحات بصعوبة بدقة ${ar.dpi('scan', 5)}. وبقيت عشر صفحات عند ${ar.misses('scan', 10)} في النهاية.`,
@@ -229,6 +243,7 @@ function at1mb(): InBoth {
   return {
     en: english(
       '1 MB',
+      'Reduce PDF size to 1 MB or less, for several documents in one upload. About five scanned pages stay clear on a screen. Free, and nothing is uploaded.',
       [
         `Hardly ever a problem: 200 pages used less than half of it. Only our longest test, 1,000 pages of nothing but text, stayed above, at ${en.misses('typed', 1000)}.`,
         `A single page at ${en.dpi('scan', 1)} DPI shows nearly every detail of the paper. Five pages keep ${en.dpi('scan', 5)} and are clear on a screen; ten keep ${en.dpi('scan', 10)} and turn soft. Twenty stopped at ${en.misses('scan', 20)}.`,
@@ -250,6 +265,7 @@ function at1mb(): InBoth {
     ),
     ar: arabic(
       '1 ميجابايت',
+      'خفّض حجم PDF إلى 1 ميجا أو أقل، لعدة مستندات في ملف واحد. تبقى خمس صفحات ممسوحة واضحة على الشاشة. مجانًا ومن دون حساب، ولا يُرفع ملفك أبدًا.',
       [
         `نادرًا ما تواجه مشكلة: لم تشغل 200 صفحة نصف هذه المساحة. ولم يتجاوزها إلا أطول اختبار لدينا، وهو 1000 صفحة من النص الخالص، بحجم ${ar.misses('typed', 1000)}.`,
         `صفحة واحدة بدقة ${ar.dpi('scan', 1)} نقطة في البوصة تُظهر معظم تفاصيل الورقة. وتحتفظ خمس صفحات بدقة ${ar.dpi('scan', 5)} فتبقى واضحة على الشاشة، وعشر صفحات بدقة ${ar.dpi('scan', 10)} فتقل حدّتها. وتوقفت عشرون صفحة عند ${ar.misses('scan', 20)}.`,
@@ -277,6 +293,7 @@ function at2mb(): InBoth {
   return {
     en: english(
       '2 MB',
+      'Compress any PDF to 2 MB or less for a portal that limits uploads. Short scans stay good enough to print, and text stays sharp. Free, nothing is uploaded.',
       [
         `Nearly every one passes unchanged. 200 pages took ${en.fits('typed', 200)}, and it needed 1,000 pages to go slightly over, at ${en.misses('typed', 1000)}.`,
         `A single page goes through just as it was scanned. Five keep ${en.dpi('scan', 5)} DPI, ten keep ${en.dpi('scan', 10)} and twenty keep ${en.dpi('scan', 20)}.`,
@@ -294,6 +311,7 @@ function at2mb(): InBoth {
     ),
     ar: arabic(
       '2 ميجابايت',
+      'اضغط أي ملف PDF إلى 2 ميجا أو أقل، لبوابة تحدّد حجم الملفات. تبقى المستندات الممسوحة القصيرة صالحة للطباعة. مجانًا، ولا يُرفع ملفك أبدًا.',
       [
         `تمرّ كلها تقريبًا من دون تغيير. شغلت 200 صفحة ${ar.fits('typed', 200)}، ولم يتجاوز الحدَّ قليلًا إلا ملف من 1000 صفحة بحجم ${ar.misses('typed', 1000)}.`,
         `تمرّ الصفحة الواحدة كما مُسحت تمامًا. وتحتفظ خمس صفحات بدقة ${ar.dpi('scan', 5)} نقطة في البوصة، وعشر بدقة ${ar.dpi('scan', 10)}، وعشرون بدقة ${ar.dpi('scan', 20)}.`,
@@ -321,6 +339,7 @@ function at3mb(): InBoth {
   return {
     en: english(
       '3 MB',
+      'Shrink your PDF to 3 MB or less and keep small print readable in a scan of ten pages. The tool finds the best quality that fits. Free, no uploads.',
       [
         `There is no practical limit. Even 1,000 pages of text, ${en.fits('typed', 1000)}, needed no compression.`,
         `Ten pages keep ${en.dpi('scan', 10)} DPI, enough to read small print in comfort. Twenty keep ${en.dpi('scan', 20)}. Five stay at ${en.dpi('scan', 5)}, since one step sharper would be over the limit.`,
@@ -338,6 +357,7 @@ function at3mb(): InBoth {
     ),
     ar: arabic(
       '3 ميجابايت',
+      'اجعل حجم PDF لا يتجاوز 3 ميجا، مع بقاء الخط الصغير مقروءًا في عشر صفحات ممسوحة. تجد الأداة أفضل جودة تناسبه. مجانًا، ولا يُرفع ملفك أبدًا.',
       [
         `لا حدّ عمليًا. حتى 1000 صفحة من النص، بحجم ${ar.fits('typed', 1000)}، لم تحتج إلى ضغط.`,
         `تحتفظ عشر صفحات بدقة ${ar.dpi('scan', 10)} نقطة في البوصة، وهي تكفي لقراءة الخط الصغير بارتياح. وتحتفظ عشرون بدقة ${ar.dpi('scan', 20)}. وتبقى خمس صفحات عند ${ar.dpi('scan', 5)} لأن الدرجة الأوضح منها تتجاوز الحد.`,
@@ -361,6 +381,7 @@ function at5mb(): InBoth {
   return {
     en: english(
       '5 MB',
+      'Get a PDF down to 5 MB or less, to send by email or upload to a portal. Ten scanned pages hardly change in looks. Free, and your file is never uploaded.',
       [
         `Nothing to do: 1,000 pages of text filled less than half of it. If a typed file is above 5 MB, look for pictures in it.`,
         `Five pages keep ${en.dpi('scan', 5)} DPI, ten keep ${en.dpi('scan', 10)}, and twenty keep ${en.dpi('scan', 20)}. All of these read well, and the first two print well.`,
@@ -381,6 +402,7 @@ function at5mb(): InBoth {
     ),
     ar: arabic(
       '5 ميجابايت',
+      'قلّل حجم ملف PDF إلى 5 ميجا أو أقل، لإرساله بالبريد أو رفعه إلى بوابة. لا يكاد يتغير شكل عشر صفحات ممسوحة. مجانًا، ولا يُرفع ملفك إلينا.',
       [
         `لا حاجة إلى أي شيء: لم تملأ 1000 صفحة من النص نصف هذه المساحة. وإذا تجاوز ملف مكتوب 5 ميجابايت، فابحث عن الصور فيه.`,
         `لخمس صفحات ${ar.dpi('scan', 5)} نقطة في البوصة، ولعشر ${ar.dpi('scan', 10)}، ولعشرين ${ar.dpi('scan', 20)}. القراءة سهلة فيها كلها، والأوليان جيدتان للطباعة أيضًا.`,
@@ -408,6 +430,7 @@ function at10mb(): InBoth {
   return {
     en: english(
       '10 MB',
+      'Bring a PDF to 10 MB or less, for long scans and albums of photos that are too large to send. The tool keeps the most detail that fits. Free, no uploads.',
       [
         `Text alone does not get this far. A typed file above 10 MB is full of pictures, and those are what the tool makes smaller.`,
         `Ten pages at ${en.dpi('scan', 10)} DPI can hardly be told from the original, and thirty keep a readable ${en.dpi('scan', 30)}. The room lasts for about ${en.most('scan')} pages.`,
@@ -428,6 +451,7 @@ function at10mb(): InBoth {
     ),
     ar: arabic(
       '10 ميجابايت',
+      'خفّض حجم ملف PDF إلى 10 ميجا أو أقل، للمستندات الممسوحة الطويلة وألبومات الصور. تحتفظ الأداة بأكثر التفاصيل. مجانًا، ولا يُرفع ملفك أبدًا.',
       [
         `لا يصل النص وحده إلى هذا الحجم. فالملف المكتوب الذي يتجاوز 10 ميجابايت مليء بالصور، وهي ما تصغّره الأداة.`,
         `عشر صفحات بدقة ${ar.dpi('scan', 10)} نقطة في البوصة يصعب تمييزها عن الأصل، وتحتفظ ثلاثون بدقة ${ar.dpi('scan', 30)} وهي سهلة القراءة. وتكفي المساحة لنحو ${ar.most('scan')} صفحة.`,

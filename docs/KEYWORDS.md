@@ -13,13 +13,15 @@ What people type when they look for these tools, and what the pages are called b
 
 - The title tag is the page part, " | " and `SITE_NAME`. The page part has at most 60 characters and is unique in its language.
 - The description of a tool page and of the home page has 120 to 155 characters, and is a sentence with the primary phrase and one secondary phrase. The legal pages keep the descriptions that the owner approved.
+- A description opens with the action and the primary phrase of its title. No two descriptions of a language start with the same three words, so a page for an exact need varies the verb ("Shrink a PDF to 200 KB", "Reduce a PDF to 300 KB") and names a use of its own.
+- Arabic descriptions and introductions use a direct verb («تعمل الأداة», «اضغط»), never «يتم» or «تتم» with a noun. The texts of S14 are in `docs/sessions/S14-texts.md`.
 - Titles and descriptions say only what is true of the tool.
 - "Also cover" phrases stand in the intro or the questions of the page where they read naturally, and among the words of the search on the home page. Never as a list on a page.
 - Arabic units: the interface writes «ميجابايت» and «كيلوبايت» (D-048). Titles and addresses of pages for a size use what people type, «ميجا» and «كيلو بايت», and those pages use both. The search on the home page takes all of these as the same.
 - Six Arabic pages write «بي دي اف» once in their intro.
 - After the launch, a changed address needs a redirect.
 
-`apps/web/src/lib/page-heads.test.ts` checks the lengths, that no two pages share a title or description, and the Arabic forms. `packages/tools/src/registry.test.ts` checks the addresses.
+`apps/web/src/lib/page-heads.test.ts` checks the lengths, that no two pages share a title, a description or the opening of one, and the Arabic forms. `apps/web/src/lib/page-bodies.test.ts` checks that pages do not repeat the text of others. `packages/tools/src/registry.test.ts` checks the addresses.
 
 ## The tables
 
