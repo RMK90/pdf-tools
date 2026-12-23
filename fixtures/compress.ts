@@ -83,6 +83,10 @@ function photo(space: mupdf.ColorSpace, width: number, height: number, seed: num
   return pixmap;
 }
 
+/** One such picture in colour, for tests of what a picture goes through. */
+export const photoPixmap = (width: number, height: number, seed: number): mupdf.Pixmap =>
+  photo(mupdf.ColorSpace.DeviceRGB, width, height, seed);
+
 const spaceName = (space: mupdf.ColorSpace) =>
   space.isCMYK() ? '/DeviceCMYK' : space.isGray() ? '/DeviceGray' : '/DeviceRGB';
 
