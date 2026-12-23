@@ -106,7 +106,7 @@ The steps are in `docs/LAUNCH.md`.
 | Run the competitor test, see `docs/TEST_LIBRARY.md` | Not started |
 | Test staging on real phones, see `docs/PHONE_TEST.md` | Ready to start |
 | Choose the public name and domain | Open |
-| Approve the privacy page and the terms, and have them reviewed | Drafts are on staging |
+| Approve the privacy page and the terms, and have them reviewed | Drafts are on staging, rewritten in plain language on 2026-12-23. Both still await the owner's approval and a legal review |
 | Choose the operator name, a public contact address and the governing law | Open |
 
 ## Open questions
