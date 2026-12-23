@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { checkCatalogues, checkContent } from './check.ts';
+import type { PageContent } from './content/types.ts';
 
 const arabicForms = {
   zero: 'أ',
@@ -113,6 +114,39 @@ describe('checkContent', () => {
         locales,
       ),
     ).toHaveLength(2);
+  });
+
+  test('reports facts that are blank, missing or fewer in a locale', () => {
+    const details = {
+      heading: 'H',
+      note: 'N',
+      items: [{ name: 'A', text: 'B' }],
+      next: { text: 'More', variant: 'x' },
+    };
+    const problemsOf = (ar: PageContent) =>
+      checkContent(
+        {
+          t: {
+            page: both,
+            labels,
+            summary,
+            keywords,
+            variants: { v: { en: { ...page, details }, ar } },
+          },
+        },
+        locales,
+      );
+    expect(problemsOf({ ...page, details })).toEqual([]);
+    for (const wrong of [
+      undefined,
+      { ...details, note: ' ' },
+      { ...details, items: [] },
+      { ...details, items: [{ name: 'A', text: '' }] },
+      { ...details, next: { text: 'More' } },
+    ]) {
+      const ar = wrong === undefined ? page : { ...page, details: wrong };
+      expect(problemsOf(ar).join()).toMatch(/t\/v \(ar\): "details"/);
+    }
   });
 
   test('reports a different number of steps between locales, also on variants', () => {

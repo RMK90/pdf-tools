@@ -1,4 +1,4 @@
-import type { PageContent, ToolContent, ToolLabels } from './content/types.ts';
+import type { Details, PageContent, ToolContent, ToolLabels } from './content/types.ts';
 import type { Catalogue, Message } from './format.ts';
 
 /** Compares every catalogue with the reference one and returns a line for each problem. */
@@ -133,8 +133,24 @@ function checkPage(
     if (text.faq?.some(({ question, answer }) => isBlank(question) || isBlank(answer))) {
       problems.push('"faq" has a blank question or answer');
     }
+    problems.push(...checkDetails(text.details, reference?.details));
     return problems.map((problem) => `${id} (${locale}): ${problem}`);
   });
+}
+
+function checkDetails(details: Details | undefined, reference: Details | undefined): string[] {
+  if (details === undefined) {
+    return reference === undefined ? [] : ['"details" is missing'];
+  }
+  const { heading, note, items, next } = details;
+  const problems: string[] = [];
+  const texts = [heading, note, next.text, ...items.flatMap(({ name, text }) => [name, text])];
+  if (texts.some(isBlank)) problems.push('"details" has a blank text');
+  if (items.length !== (reference?.items.length ?? 0)) {
+    problems.push('"details" has another number of items');
+  }
+  if (next.variant !== reference?.next.variant) problems.push('"details" leads to another page');
+  return problems;
 }
 
 /** The texts of options are checked against the tool registry, in packages/tools. */

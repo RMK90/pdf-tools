@@ -3,6 +3,20 @@ export interface Question {
   readonly answer: string;
 }
 
+/** What is true of one exact need and of no other, from what was measured for it. */
+export interface Details {
+  readonly heading: string;
+  /** How it was measured. */
+  readonly note: string;
+  readonly items: readonly { readonly name: string; readonly text: string }[];
+  /** Where to go when this is not enough. The link has the name of that page. */
+  readonly next: {
+    readonly text: string;
+    /** Another variant of the tool. The page of the tool itself when left out. */
+    readonly variant?: string;
+  };
+}
+
 /** The text of one page in one locale. */
 export interface PageContent {
   readonly title: string;
@@ -11,6 +25,8 @@ export interface PageContent {
   readonly intro: string;
   readonly howTo: readonly string[];
   readonly faq: readonly Question[];
+  /** Pages for an exact need have them. */
+  readonly details?: Details;
 }
 
 /** Texts of one option of a tool. */

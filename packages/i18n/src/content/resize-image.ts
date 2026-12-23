@@ -1,4 +1,5 @@
 import type { Locale } from '../locales.ts';
+import { pictureSizes } from './picture-sizes.ts';
 import { sizeTexts, type SizeUnit } from './sizes.ts';
 import type { PageContent, Question, ToolContent } from './types.ts';
 
@@ -67,6 +68,12 @@ const faq: Readonly<Record<Locale, readonly Question[]>> = {
   ],
 };
 
+function ownText(id: string) {
+  const own = pictureSizes[id];
+  if (own === undefined) throw new Error(`Nothing is written about ${id}`);
+  return own;
+}
+
 /** The sizes of the exact-need pages, as packages/tools/src/images.ts names them. */
 const sizes = [
   [20, 'KB'],
@@ -79,7 +86,8 @@ const sizes = [
 ] as const;
 
 const variant = (amount: number, unit: SizeUnit): Readonly<Record<Locale, PageContent>> => {
-  const { en, closed, ar, typed } = sizeTexts(amount, unit);
+  const { id, en, closed, ar, typed } = sizeTexts(amount, unit);
+  const own = ownText(id);
   return {
     en: {
       title: `Resize image to ${closed} free - compress image to ${en}`,
@@ -92,7 +100,7 @@ const variant = (amount: number, unit: SizeUnit): Readonly<Record<Locale, PageCo
         'Select “Resize the picture”.',
         'Compare before and after, then download the picture.',
       ],
-      faq: faq.en,
+      ...own.en,
     },
     ar: {
       title: `تصغير حجم الصورة إلى ${typed} مجانًا - ضغط الصورة`,
@@ -105,13 +113,14 @@ const variant = (amount: number, unit: SizeUnit): Readonly<Record<Locale, PageCo
         'اضغط «غيّر حجم الصورة».',
         'قارن الصورة قبل وبعد، ثم نزّلها.',
       ],
-      faq: faq.ar,
+      ...own.ar,
     },
   };
 };
 
 /** An exact size in pixels. The page says nothing about what any authority asks for. */
 const inPixels = (width: number, height: number): Readonly<Record<Locale, PageContent>> => {
+  const own = ownText(`${String(width)}x${String(height)}`);
   const [en, ar] = [`${String(width)} x ${String(height)}`, `${String(width)} × ${String(height)}`];
   return {
     en: {
@@ -125,7 +134,7 @@ const inPixels = (width: number, height: number): Readonly<Record<Locale, PageCo
         'Select “Resize the picture”.',
         'Compare before and after, then download the picture.',
       ],
-      faq: faq.en,
+      ...own.en,
     },
     ar: {
       title: `تغيير حجم الصورة إلى ${ar} بكسل مجانًا`,
@@ -138,7 +147,7 @@ const inPixels = (width: number, height: number): Readonly<Record<Locale, PageCo
         'اضغط «غيّر حجم الصورة».',
         'قارن الصورة قبل وبعد، ثم نزّلها.',
       ],
-      faq: faq.ar,
+      ...own.ar,
     },
   };
 };
