@@ -185,6 +185,21 @@ for (const locale of ['en', 'ar'] as const) {
       });
     });
 
+    test('closing the larger view leaves the focus with whoever has moved on', async ({ page }) => {
+      const { frame, ui } = await open(page, tool('reorder', locale), locale, 'reorder');
+      await ui.focused.focus();
+      await page.keyboard.press('p');
+      const dialog = frame.getByRole('dialog');
+      await expect(dialog).toBeVisible();
+      // At once, before the tool hears that the view has closed.
+      await ui.start.evaluate((start: HTMLElement) => {
+        document.querySelector('dialog')?.close();
+        start.focus();
+      });
+      await expect(frame.locator('dialog')).toHaveCount(0);
+      await expect(ui.start).toBeFocused();
+    });
+
     test('a finger held on a page picks it up, and taps choose pages', async ({ page }, info) => {
       test.skip(!isMobile(info.project.name), 'A touch screen');
       await flow(page, locale, async (frame, ui) => {
