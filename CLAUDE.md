@@ -83,13 +83,14 @@ services/worker-gpu/ GPU job workers (Phase 3)
 fixtures/            Scripts that generate synthetic test files
 corpus/              Private test library (git-ignored)
 corpus-reports/      Reports of corpus runs, ids and numbers only (git-ignored)
+competitor-test/     Files, sheet and results of the competitor test (git-ignored)
 scripts/             Dev and CI scripts
 docs/                Project documents
 ```
 
 ## Commands
 
-Keep this list current when scripts change. `test:e2e` and `budget:check` read the output of `build`, so build first. `dev` serves the site on port 4321 and the tool frame on port 4322. `bench` takes about 90 seconds; `bench --ci` uses small files only. `bench:ui` measures the merge tool through its interface and takes one to two minutes; `bench:pages` measures the grid of pages, the page tools, splitting 2,000 pages into 2,000 files and dragging a page, and takes about two minutes. Both need `build` first. `bench:compress` measures compression in every browser and takes about a minute. `bench:mobile` measures three tools on an emulated slow phone and slow 4G in about a minute; it needs `build` first. Every benchmark fails when a budget of `SPECS.md` 5.3 is exceeded. `test:e2e` needs `pnpm exec playwright install` once per Playwright version. `E2E_WORKERS=6` runs it, and the tests of a deployment, with fewer browsers at a time, for a computer that is in use or short of memory. The three `corpus:` commands need the private library and never run in CI, see `docs/TEST_LIBRARY.md`. `build` and `dev` run `notices:build` first. `SITE_ENV` (`development`, `staging`, `production`) chooses the build; a published one needs `SHELL_ORIGIN` and `TOOL_ORIGIN`, and `build` refuses one that holds a local address. `build:staging` makes the staging build of both sites into `dist-staging`. `deploy:staging` needs `pnpm exec wrangler login` on this computer, a clean tree and a pushed commit: it runs every check, builds into `dist-staging` and uploads both sites. `test:live` and `bench:live` check and measure what is on staging; they never run in CI. `deploy:production` publishes the public site, see `docs/LAUNCH.md`: only with `--confirm=<host name>`, only from `main`, and never on your own initiative. CI runs it with `--dry-run --example`. Its settings are in `scripts/deploy/production.env`.
+Keep this list current when scripts change. `test:e2e` and `budget:check` read the output of `build`, so build first. `dev` serves the site on port 4321 and the tool frame on port 4322. `bench` takes about 90 seconds; `bench --ci` uses small files only. `bench:ui` measures the merge tool through its interface and takes one to two minutes; `bench:pages` measures the grid of pages, the page tools, splitting 2,000 pages into 2,000 files and dragging a page, and takes about two minutes. Both need `build` first. `bench:compress` measures compression in every browser and takes about a minute. `bench:mobile` measures three tools on an emulated slow phone and slow 4G in about a minute; it needs `build` first. Every benchmark fails when a budget of `SPECS.md` 5.3 is exceeded. `test:e2e` needs `pnpm exec playwright install` once per Playwright version. `E2E_WORKERS=6` runs it, and the tests of a deployment, with fewer browsers at a time, for a computer that is in use or short of memory. `competitor:kit` makes the files and the sheet of the competitor test and `competitor:score` scores what the owner has downloaded, see `docs/COMPETITOR_TEST.md`; no script ever contacts another site. The three `corpus:` commands need the private library and never run in CI, see `docs/TEST_LIBRARY.md`. `build` and `dev` run `notices:build` first. `SITE_ENV` (`development`, `staging`, `production`) chooses the build; a published one needs `SHELL_ORIGIN` and `TOOL_ORIGIN`, and `build` refuses one that holds a local address. `build:staging` makes the staging build of both sites into `dist-staging`. `deploy:staging` needs `pnpm exec wrangler login` on this computer, a clean tree and a pushed commit: it runs every check, builds into `dist-staging` and uploads both sites. `test:live` and `bench:live` check and measure what is on staging; they never run in CI. `deploy:production` publishes the public site, see `docs/LAUNCH.md`: only with `--confirm=<host name>`, only from `main`, and never on your own initiative. CI runs it with `--dry-run --example`. Its settings are in `scripts/deploy/production.env`.
 
 ```
 pnpm install
@@ -119,6 +120,8 @@ pnpm bench:live
 pnpm corpus:scan
 pnpm corpus:validate
 pnpm corpus:run
+pnpm competitor:kit
+pnpm competitor:score
 ```
 
 ## Adding a tool

@@ -9,7 +9,7 @@ Last updated: 2026-12-23 (after S12)
 - **Phase:** 1, Browser tools and launch. Approved by the owner while the gate of Phase 0 is still open
 - **Last session:** S12, the visual design "Dusk" and the places for ads (done; ads are off, and nothing is live)
 - **Next session:** S13, scope to be set by the planning chat
-- **Open gate of Phase 0:** the competitor test. The deployed skeleton is done: staging, see below
+- **Open gate of Phase 0:** the competitor test. Its kit is ready, see `docs/COMPETITOR_TEST.md`. The deployed skeleton is done: staging, see below
 - **Gate for this phase:** every tool meets the definition of done, see `ROADMAP.md`
 
 ## Done
@@ -114,7 +114,7 @@ The steps are in `docs/LAUNCH.md`.
 | Task | Status |
 | --- | --- |
 | Collect the test library, see `docs/TEST_LIBRARY.md` | Ready to start: the commands exist |
-| Run the competitor test, see `docs/TEST_LIBRARY.md` | Not started |
+| Run the competitor test, see `docs/COMPETITOR_TEST.md` | Ready to start with the quick round: `pnpm competitor:kit --quick`, then 40 uploads by hand |
 | Test staging on real phones, see `docs/PHONE_TEST.md` | Ready to start |
 | Choose the public name and domain | Open |
 | Have the privacy page and the terms reviewed by a person with legal training | Open. The owner approved the wording on 2026-12-23 |

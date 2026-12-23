@@ -16,4 +16,6 @@ __pycache__/
 .DS_Store
 Thumbs.db
 corpus-reports/
+# Made by the kit, and results of other sites. Never committed.
+/competitor-test/
 THIRD_PARTY_NOTICES
