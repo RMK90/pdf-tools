@@ -88,7 +88,7 @@ jobs:
   e2e-browser:
     name: e2e (${{ matrix.project }})
     runs-on: ubuntu-latest
-    # About 7 minutes, but installing the system packages of the browsers once took 17.
+    # About 12 minutes, and at most 9 more for the system packages of the browsers.
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -108,7 +108,7 @@ jobs:
           key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
       - if: steps.browsers.outputs.cache-hit != 'true'
         run: pnpm exec playwright install chromium firefox webkit
-      - run: pnpm exec playwright install-deps chromium firefox webkit
+      - run: bash scripts/ci/install-browser-packages.sh
       - run: pnpm build
       - run: pnpm test:e2e --project=${{ matrix.project }}
       # Small files only. Shared runners are too uneven for a time limit, so this checks that it works.
