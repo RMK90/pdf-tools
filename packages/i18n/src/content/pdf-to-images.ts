@@ -132,6 +132,10 @@ export const pdfToImages: ToolContent<Locale> = {
     en: 'Turn the pages of a PDF into JPG or PNG pictures.',
     ar: 'حوّل صفحات ملف PDF إلى صور JPG أو PNG.',
   },
+  keywords: {
+    en: ['pdf to jpg', 'jpeg', 'png', 'photo', 'picture', 'convert', 'export'],
+    ar: ['صورة', 'إلى صور', 'jpg', 'jpeg', 'png', 'تحويل', 'تصدير'],
+  },
   labels: {
     en: {
       start: 'Make the pictures',

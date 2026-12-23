@@ -110,6 +110,10 @@ export const protect: ToolContent<Locale> = {
     en: 'Lock a PDF so that it only opens with your password.',
     ar: 'اقفل ملف PDF بحيث لا يُفتح إلا بكلمة مرورك.',
   },
+  keywords: {
+    en: ['lock', 'encrypt', 'password', 'secure', 'AES'],
+    ar: ['قفل', 'تشفير', 'كلمة سر', 'كلمة مرور', 'تأمين', 'حماية'],
+  },
   labels: {
     en: {
       start: 'Protect the file',

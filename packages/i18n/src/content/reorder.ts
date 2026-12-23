@@ -75,6 +75,10 @@ export const reorder: ToolContent<Locale> = {
     en: 'Put the pages of a PDF in a new order, and turn or delete pages.',
     ar: 'رتّب صفحات ملف PDF بترتيب جديد، وأدِر الصفحات أو احذفها.',
   },
+  keywords: {
+    en: ['arrange', 'move', 'sort', 'rearrange', 'organise', 'organize', 'order'],
+    ar: ['إعادة ترتيب', 'نقل', 'تنظيم', 'تغيير مكان'],
+  },
   labels: {
     en: {
       start: 'Save the new order',

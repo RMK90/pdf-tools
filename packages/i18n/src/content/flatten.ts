@@ -98,6 +98,10 @@ export const flatten: ToolContent<Locale> = {
     en: 'Make form fields and comments part of the page.',
     ar: 'اجعل حقول النماذج والتعليقات جزءًا من الصفحة.',
   },
+  keywords: {
+    en: ['lock fields', 'make permanent', 'comments', 'annotations', 'print'],
+    ar: ['تثبيت', 'تسطيح', 'حقول', 'تعليقات', 'طباعة'],
+  },
   labels: {
     en: {
       start: 'Flatten the file',

@@ -6,6 +6,7 @@ import {
   type PageContent,
 } from '@pdf-tools/i18n';
 import type { Page } from '@pdf-tools/tools';
+import Brand from '../components/Brand.astro';
 import LanguageSwitcher from '../components/LanguageSwitcher.astro';
 import Message from '../components/Message.astro';
 import { buildJsonLd, serialiseJsonLd } from '../lib/json-ld.ts';
@@ -79,29 +80,46 @@ const jsonLd = buildJsonLd({
     >
       {t('nav.skip')}
     </a>
-    <header class="border-b border-(--color-border)">
-      <div class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-4 px-4 py-3">
-        <a href={`/${locale}/`} class="text-lg font-semibold" data-testid="site-name">
-          <bdi>{SITE_NAME}</bdi>
-        </a>
-        <LanguageSwitcher page={page} />
+    <header data-zone="top" class="border-b border-(--color-border)">
+      <div class="page flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4">
+        <Brand locale={locale} />
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-medium sm:gap-x-6 sm:text-base">
+          <nav aria-label={t('nav.main')}>
+            <ul class="flex flex-wrap gap-x-4 gap-y-2 sm:gap-x-6">
+              <li>
+                <a href={`/${locale}/#tools`} class="block py-2 hover:underline">
+                  {t('nav.tools')}
+                </a>
+              </li>
+              <li>
+                <a
+                  href={encodeURI(legalPath('privacy', locale))}
+                  class="block py-2 hover:underline"
+                >
+                  {t('nav.privacy')}
+                </a>
+              </li>
+            </ul>
+          </nav>
+          <LanguageSwitcher page={page} />
+        </div>
       </div>
     </header>
-    <main id="main" tabindex="-1" class="mx-auto w-full max-w-4xl grow px-4 py-8">
+    <main id="main" tabindex="-1" class="grow">
       <slot />
     </main>
     <footer class="border-t border-(--color-border)">
-      <div class="mx-auto flex max-w-4xl flex-wrap gap-4 px-4 py-4 text-sm">
-        <a href={sourceUrl} class="underline">
+      <div class="page flex flex-wrap gap-x-6 gap-y-3 py-6 text-sm">
+        <a href={sourceUrl} class="text-link">
           <Message parts={sourceLink} />
         </a>
-        <a href="/THIRD_PARTY_NOTICES.txt" class="underline">
+        <a href="/THIRD_PARTY_NOTICES.txt" class="text-link">
           {t('footer.notices')}
         </a>
-        <a href={encodeURI(legalPath('privacy', locale))} class="underline">
+        <a href={encodeURI(legalPath('privacy', locale))} class="text-link">
           {t('footer.privacy')}
         </a>
-        <a href={encodeURI(legalPath('terms', locale))} class="underline">
+        <a href={encodeURI(legalPath('terms', locale))} class="text-link">
           {t('footer.terms')}
         </a>
       </div>

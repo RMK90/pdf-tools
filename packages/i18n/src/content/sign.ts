@@ -120,6 +120,10 @@ export const sign: ToolContent<Locale> = {
     en: 'Put your drawn, typed or photographed signature on a PDF.',
     ar: 'ضع توقيعك المرسوم أو المكتوب أو المصوَّر على ملف PDF.',
   },
+  keywords: {
+    en: ['signature', 'autograph', 'initials', 'e-sign', 'esign', 'draw'],
+    ar: ['إمضاء', 'توقيع', 'وقّع', 'رسم التوقيع'],
+  },
   labels: {
     en: {
       start: 'Save the signed file',

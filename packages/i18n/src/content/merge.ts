@@ -98,6 +98,10 @@ export const merge: ToolContent<Locale> = {
     en: 'Combine several PDF files into one, in the order you choose.',
     ar: 'اجمع عدة ملفات PDF في ملف واحد بالترتيب الذي تختاره.',
   },
+  keywords: {
+    en: ['combine', 'join', 'put together', 'unite', 'append', 'one file'],
+    ar: ['جمع', 'ضم', 'توحيد', 'تجميع', 'ملف واحد'],
+  },
   labels: {
     en: {
       start: 'Merge files',

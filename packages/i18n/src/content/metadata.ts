@@ -87,6 +87,10 @@ export const metadata: ToolContent<Locale> = {
     en: 'Change the title and author, or remove all metadata.',
     ar: 'عدّل العنوان والمؤلف، أو احذف كل البيانات الوصفية.',
   },
+  keywords: {
+    en: ['properties', 'author', 'title', 'privacy', 'hidden information', 'details'],
+    ar: ['خصائص', 'المؤلف', 'العنوان', 'بيانات وصفية', 'معلومات مخفية', 'تفاصيل'],
+  },
   labels: {
     en: {
       start: 'Save the file',

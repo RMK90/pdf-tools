@@ -1,78 +1,154 @@
 ---
-import { createTranslator } from '@pdf-tools/i18n';
+import { createPartsTranslator, createTranslator } from '@pdf-tools/i18n';
 import type { Page } from '@pdf-tools/tools';
 import Base from '../layouts/Base.astro';
 import AdSlot from './AdSlot.astro';
-import ToolCards from './ToolCards.astro';
-import { contentOf, frameUrl, relatedPages } from '../lib/site.ts';
+import Icon from './Icon.astro';
+import Message from './Message.astro';
+import ToolChips from './ToolChips.astro';
+import { contentOf, frameUrl, groupPages, relatedPages } from '../lib/site.ts';
 
 interface Props {
   page: Page;
 }
 
 const { page } = Astro.props;
+const { locale, tool } = page;
+if (tool === undefined) throw new Error(`"${page.id}" is not the page of a tool`);
 const text = contentOf(page);
-const t = createTranslator(page.locale);
+const t = createTranslator(locale);
+const siblings = groupPages(page);
+// Tools of the same group are named already.
+const related = relatedPages(page).filter((other) => other.tool?.group !== tool.group);
+const more = createPartsTranslator(locale)('tool.more', { group: t(`group.${tool.group}`) });
 ---
 
 <Base page={page} text={text}>
-  <h1 class="text-3xl font-bold">{text.h1}</h1>
-  <p class="mt-3 text-lg">{text.intro}</p>
-
-  {/*
-    The tool runs on its own origin. Scripts on this page cannot see into it (SPECS.md 7.1).
-    Each sandbox token is needed: "allow-scripts" to run the tool, "allow-same-origin" so that it
-    keeps its own origin (workers, storage and exact message checks need one), "allow-downloads"
-    to save the result. Safe together, because the frame is never on the origin of this page.
-  */}
   <section
-    id="tool-frame"
-    aria-label={t('tool.workspace', { tool: text.h1 })}
-    class="mt-8 overflow-hidden rounded-lg border border-(--color-border) bg-(--color-surface)"
+    data-zone="top"
+    data-group={tool.group}
+    aria-labelledby="tool-title"
+    class="border-b border-(--color-border)"
   >
-    <iframe
-      title={text.h1}
-      data-src={frameUrl(page)}
-      data-locale={page.locale}
-      data-tool={page.tool?.id}
-      data-variant={page.variant?.id}
-      sandbox="allow-scripts allow-same-origin allow-downloads"
-      referrerpolicy="no-referrer"
-      class="block h-(--frame-empty-block-size) w-full"
-    ></iframe>
+    <div class="page flex flex-wrap items-center gap-5 py-8">
+      <span class="grid size-12 shrink-0 place-items-center rounded-(--radius-card) bg-(--group-solid) text-(--color-on-group) sm:size-16">
+        <Icon name={tool.group} class="size-7 sm:size-8.5" />
+      </span>
+      <div class="flex min-w-0 grow basis-80 flex-col gap-2">
+        <nav
+          aria-label={t('tool.breadcrumb')}
+          class="text-sm font-medium text-(--color-text-muted)"
+        >
+          <ol class="flex flex-wrap items-center gap-1.5">
+            <li>
+              <a href={`/${locale}/#tools`} class="text-link">
+                {t('nav.tools')}
+              </a>
+            </li>
+            <li class="flex items-center gap-1.5">
+              <Icon name="next" class="size-3.5" />
+              <a href={`/${locale}/#group-${tool.group}`} class="text-link">
+                {t(`group.${tool.group}`)}
+              </a>
+            </li>
+          </ol>
+        </nav>
+        <h1 id="tool-title" class="title text-3xl sm:text-4xl">
+          {text.h1}
+        </h1>
+        <p class="max-w-prose text-(--color-text-muted) sm:text-lg">{text.intro}</p>
+      </div>
+      {tool.tier === 1 && (
+        <p
+          data-local
+          class="flex items-center gap-2 rounded-(--radius-chip) border border-(--color-border-control) bg-(--color-surface) px-3.5 py-2 text-sm font-semibold text-(--color-link)"
+        >
+          <Icon name="shield" class="size-4.5" />
+          {t('tool.local')}
+        </p>
+      )}
+    </div>
   </section>
-  <script>
-    import '../scripts/tool-frame.ts';
-  </script>
 
-  {text.howTo.length > 0 && (
-    <section class="mt-10">
-      <h2 class="text-2xl font-semibold">{t('tool.howTo', { count: text.howTo.length })}</h2>
-      <ol class="mt-3 list-decimal space-y-2 ps-6">
-        {text.howTo.map((step) => (
-          <li>{step}</li>
-        ))}
-      </ol>
+  <div class="page py-8">
+    {/*
+      The tool runs on its own origin. Scripts on this page cannot see into it (SPECS.md 7.1).
+      Each sandbox token is needed: "allow-scripts" to run the tool, "allow-same-origin" so that it
+      keeps its own origin (workers, storage and exact message checks need one), "allow-downloads"
+      to save the result. Safe together, because the frame is never on the origin of this page.
+    */}
+    <section
+      id="tool-frame"
+      aria-label={t('tool.workspace', { tool: text.h1 })}
+      class="card overflow-hidden sm:p-3"
+    >
+      <iframe
+        title={text.h1}
+        data-src={frameUrl(page)}
+        data-locale={locale}
+        data-tool={tool.id}
+        data-variant={page.variant?.id}
+        sandbox="allow-scripts allow-same-origin allow-downloads"
+        referrerpolicy="no-referrer"
+        class="block h-(--frame-empty-block-size) w-full"
+      ></iframe>
     </section>
-  )}
-  <AdSlot name="tool-middle" locale={page.locale} />
-  {text.faq.length > 0 && (
-    <section class="mt-10">
-      <h2 class="text-2xl font-semibold">{t('tool.faq')}</h2>
-      {text.faq.map(({ question, answer }) => (
-        <>
-          <h3 class="mt-4 font-semibold">{question}</h3>
-          <p class="mt-1">{answer}</p>
-        </>
-      ))}
-    </section>
-  )}
-  {/* Generated from the registry, which checks while building that every link leads somewhere. */}
-  <section data-related class="mt-10" aria-labelledby="related-tools">
-    <h2 id="related-tools" class="text-2xl font-semibold">
-      {t('tool.related')}
-    </h2>
-    <ToolCards pages={relatedPages(page)} />
-  </section>
-  <AdSlot name="tool-end" locale={page.locale} />
+    <script>
+      import '../scripts/tool-frame.ts';
+    </script>
+
+    <div class="measure">
+      {text.howTo.length > 0 && (
+        <section class="mt-12">
+          <h2 class="text-2xl">{t('tool.howTo', { count: text.howTo.length })}</h2>
+          {/* Safari takes a list without markers for no list, unless it is told. */}
+          <ol role="list" class="mt-4 space-y-3">
+            {text.howTo.map((step, index) => (
+              <li data-group={tool.group} class="row flex items-start gap-3.5 px-4 py-3.5">
+                <span
+                  aria-hidden="true"
+                  class="grid size-8 shrink-0 place-items-center rounded-full bg-(--group-tint) font-bold text-(--group-text)"
+                >
+                  {index + 1}
+                </span>
+                <span class="self-center">{step}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+      <AdSlot name="tool-middle" locale={locale} />
+      {text.faq.length > 0 && (
+        <section class="mt-12">
+          <h2 class="text-2xl">{t('tool.faq')}</h2>
+          <div class="mt-4 space-y-3">
+            {text.faq.map(({ question, answer }) => (
+              <div class="row px-5 py-4">
+                <h3 class="font-semibold">{question}</h3>
+                <p class="mt-1.5 text-(--color-text-muted)">{answer}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+      {/* Generated from the registry, which checks while building that every link leads somewhere. */}
+      {siblings.length > 0 && (
+        <section data-more class="mt-12" aria-labelledby="more-tools">
+          <h2 id="more-tools" class="text-2xl">
+            <Message parts={more} />
+          </h2>
+          <ToolChips pages={siblings} />
+        </section>
+      )}
+      {related.length > 0 && (
+        <section data-related class="mt-10" aria-labelledby="related-tools">
+          <h2 id="related-tools" class="text-2xl">
+            {t('tool.related')}
+          </h2>
+          <ToolChips pages={related} />
+        </section>
+      )}
+      <AdSlot name="tool-end" locale={locale} />
+    </div>
+  </div>
 </Base>

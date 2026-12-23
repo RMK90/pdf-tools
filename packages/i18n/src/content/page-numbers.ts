@@ -94,6 +94,10 @@ export const pageNumbers: ToolContent<Locale> = {
     en: 'Number the pages, with Western or Arabic digits.',
     ar: 'رقّم الصفحات بالأرقام 123 أو ١٢٣.',
   },
+  keywords: {
+    en: ['number', 'numbering', 'paginate', 'count'],
+    ar: ['أرقام', 'رقم', 'ترقيم', 'عدّ'],
+  },
   labels: {
     en: {
       start: 'Add the numbers',

@@ -51,6 +51,10 @@ export const compress: ToolContent<Locale> = {
     en: 'Make a PDF smaller, and keep its text, links and bookmarks.',
     ar: 'صغّر حجم ملف PDF مع الاحتفاظ بنصوصه وروابطه وإشاراته المرجعية.',
   },
+  keywords: {
+    en: ['smaller', 'reduce', 'shrink', 'size', 'optimise', 'optimize', 'light', 'email'],
+    ar: ['تصغير', 'تقليل', 'تخفيف', 'حجم', 'بريد'],
+  },
   labels: {
     en: {
       start: 'Compress the file',

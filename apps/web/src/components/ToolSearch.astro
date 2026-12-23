@@ -1,0 +1,55 @@
+---
+import { createTranslator, type Locale } from '@pdf-tools/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = createTranslator(locale);
+/** Every form a count can take, so that the script needs no catalogue. */
+const rules = new Intl.PluralRules(locale).resolvedOptions().pluralCategories;
+const sampleOf = (category: string) =>
+  Array.from({ length: 101 }, (_, count) => count).find(
+    (count) => new Intl.PluralRules(locale).select(count) === category,
+  );
+const found = Object.fromEntries(
+  rules.map((category) => {
+    const sample = sampleOf(category) ?? 0;
+    return [category, t('search.found', { count: sample }).replace(String(sample), '#')];
+  }),
+);
+---
+
+{/* Only a script can search, so without one there is no field. Styles keep its room free. */}
+<div data-tool-search data-none={t('search.none')} data-found={JSON.stringify(found)}>
+  <template>
+    <label for="tool-search" class="block text-sm font-medium">
+      {t('search.label')}
+    </label>
+    <input
+      id="tool-search"
+      type="search"
+      autocomplete="off"
+      spellcheck="false"
+      placeholder={t('search.placeholder')}
+      class="mt-2 block w-full rounded-(--radius-button) border border-(--color-border-control) bg-(--color-surface) px-4 py-3 text-(--color-heading) placeholder:text-(--color-text-muted)"
+    />
+    <p role="status" class="mt-2 min-h-lh text-sm text-(--color-text-muted)"></p>
+  </template>
+</div>
+<script>
+  import '../scripts/tool-search.ts';
+</script>
+
+<style>
+  div {
+    inline-size: 100%;
+    max-inline-size: 30rem;
+  }
+  @media (scripting: enabled) {
+    div {
+      min-block-size: 6.875rem;
+    }
+  }
+</style>

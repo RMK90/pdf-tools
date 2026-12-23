@@ -90,6 +90,10 @@ export const unlock: ToolContent<Locale> = {
     en: 'Remove a password you know, and limits on printing and copying.',
     ar: 'أزل كلمة مرور تعرفها، وقيود الطباعة والنسخ.',
   },
+  keywords: {
+    en: ['decrypt', 'open', 'remove password', 'without password', 'unprotect'],
+    ar: ['فتح', 'فك', 'إلغاء', 'كلمة سر', 'كلمة مرور', 'فك التشفير'],
+  },
   labels: {
     en: {
       start: 'Remove the protection',

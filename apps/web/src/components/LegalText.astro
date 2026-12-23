@@ -23,11 +23,11 @@ const plain = {
   if (piece.value === 'email') {
     const { contactEmail } = operator;
     return (
-      <a href={`mailto:${contactEmail}`} dir="ltr" class="underline" set:text={contactEmail} />
+      <a href={`mailto:${contactEmail}`} dir="ltr" class="text-link" set:text={contactEmail} />
     );
   }
   if (piece.value === 'source') {
-    return <a href={sourceUrl} class="underline" set:text={t('legal.source')} />;
+    return <a href={sourceUrl} class="text-link" set:text={t('legal.source')} />;
   }
   return <bdi set:text={plain[piece.value]} />;
 })}

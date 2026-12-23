@@ -2,6 +2,7 @@
 import { createTranslator, type Locale } from '@pdf-tools/i18n';
 import { groupTools } from '@pdf-tools/tools';
 import Base from '../layouts/Base.astro';
+import Icon from './Icon.astro';
 import { listedTools, pages } from '../lib/site.ts';
 
 interface Props {
@@ -20,25 +21,33 @@ if (home === undefined) throw new Error(`No home page in "${locale}"`);
   text={{ title: t('notFound.title'), description: t('notFound.text') }}
   isError
 >
-  <h1 class="text-3xl font-bold">{t('notFound.title')}</h1>
-  <p class="mt-3 text-lg">{t('notFound.text')}</p>
-  <p class="mt-6">
-    <a href={home.path} class="font-semibold underline">
-      {t('notFound.home')}
-    </a>
-  </p>
-  <nav aria-labelledby="groups" class="mt-8">
-    <h2 id="groups" class="text-xl font-semibold">
-      {t('notFound.groups')}
-    </h2>
-    <ul class="mt-3 list-disc space-y-2 ps-6">
-      {groupTools(listedTools(locale)).map(({ group }) => (
-        <li>
-          <a href={`${home.path}#group-${group}`} class="underline">
-            {t(`group.${group}`)}
-          </a>
-        </li>
-      ))}
-    </ul>
-  </nav>
+  <div class="page py-10">
+    <div class="measure">
+      <h1 class="title text-3xl sm:text-4xl">{t('notFound.title')}</h1>
+      <p class="mt-3 text-lg">{t('notFound.text')}</p>
+      <p class="mt-6">
+        <a href={home.path} class="text-link font-semibold">
+          {t('notFound.home')}
+        </a>
+      </p>
+      <nav aria-labelledby="groups" class="mt-8">
+        <h2 id="groups" class="text-xl">
+          {t('notFound.groups')}
+        </h2>
+        <ul class="mt-4 flex flex-wrap gap-2.5">
+          {groupTools(listedTools(locale)).map(({ group }) => (
+            <li data-group={group}>
+              <a
+                href={`${home.path}#group-${group}`}
+                class="flex min-h-11 items-center gap-2 rounded-(--radius-chip) border border-(--color-border) bg-(--group-tint) px-4 py-2 font-semibold text-(--group-text) hover:underline"
+              >
+                <Icon name={group} class="size-5" />
+                {t(`group.${group}`)}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  </div>
 </Base>
