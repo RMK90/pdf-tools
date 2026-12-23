@@ -293,7 +293,7 @@ Tests are written red then green. Corpus runs are local only; CI uses committed 
 
 ### Phase 1, tier 1
 
-All built (S05 to S10). Each waits for its corpus run, see 11.2. Variants are pages of their own for an exact need.
+All built (S05 to S10). Each waits for its corpus run, see 11.2. Variants are pages of their own for an exact need. Titles and addresses follow `docs/KEYWORDS.md` (D-076).
 
 | ID | Function |
 | --- | --- |
@@ -304,10 +304,10 @@ All built (S05 to S10). Each waits for its corpus run, see 11.2. Variants are pa
 | `reorder` | Drag-and-drop page order, with turning and deleting |
 | `rotate` | Per page or all pages |
 | `compress` | Preset levels |
-| `compress-to-size` | Reach a target byte size by searching image scale and quality; report clearly when the target is unreachable. Variants: 100 KB, 200 KB, 300 KB, 500 KB, 1 MB, 2 MB |
+| `compress-to-size` | Reach a target byte size by searching image scale and quality; report clearly when the target is unreachable. Variants: 100 KB, 200 KB, 300 KB, 500 KB, 1 MB, 2 MB, 3 MB, 5 MB, 10 MB |
 | `images-to-pdf` | JPG, PNG, WebP, and others such as HEIC where the browser decodes them; page size and margins. Variants: JPG, PNG, WebP |
 | `pdf-to-images` | PNG or JPG at chosen DPI, all or chosen pages. Variants: JPG, PNG |
-| `resize-image` | Photo or signature to exact pixel size and byte limit for upload portals. Variants: 20 KB, 50 KB, 100 KB, 200 KB |
+| `resize-image` | Photo or signature to exact pixel size and byte limit for upload portals. Variants: 20 KB, 50 KB, 100 KB, 200 KB, 500 KB, 1 MB, 2 MB, and 480 x 640 pixels |
 | `protect` | Add password and permissions |
 | `unlock` | Remove protection. A file that needs a password to open: with the password the user supplies. A file that opens without one: its permission flags are removed |
 | `watermark` | Text or image, over or under the page |

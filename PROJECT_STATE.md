@@ -68,6 +68,14 @@ Nothing.
 | --- | --- |
 | S13 | To be set by the planning chat |
 
+### Candidates from the keyword research
+
+Not tasks yet. See `docs/KEYWORDS.md`.
+
+- A tool to add text anywhere on a page ("add text to pdf", «الكتابة على PDF»): strong demand in both languages.
+- A physical photo size such as 4 x 6 cm: needs an option in centimetres, and a verified source for any requirement it mentions.
+- Further sizes in pixels seen in suggestions: 200x200, 400x400, 1920x1080.
+
 ### Carried to later sessions
 
 - Arabic extraction needs its own reordering from glyph positions (SPECS 6.4).
@@ -90,7 +98,7 @@ Items that must be true before the public launch.
 
 The steps are in `docs/LAUNCH.md`.
 
-- **The owner approves the privacy page and the terms, in both languages.** They are drafts.
+- The owner has approved the wording of the privacy page and the terms, in both languages (2026-12-23). They stay marked as drafts until the legal review.
 - **A person with legal training reviews both**, and the governing law is chosen with them.
 - Name, domain, operator, contact address and governing law are in `scripts/deploy/production.env`. A production build fails without them.
 - "Always Use HTTPS" is on at Cloudflare, which redirects plain http. The files of the site cannot do that. `Strict-Transport-Security` is sent by itself in production.
@@ -98,8 +106,8 @@ The steps are in `docs/LAUNCH.md`.
 - Email obfuscation, automatic web analytics, Rocket Loader and network error logging are off at Cloudflare. Otherwise the privacy page is not true.
 - The live checks of the public site pass (`pnpm test:live:production`, or the workflow "Live checks").
 - **The change that turns on ads also updates the privacy page**, in both languages: the provider, what it receives, and "ads cannot read your file". The build fails if only one of them changes.
-- Keyword research for every tool and variant page in English and Arabic, with titles and slugs adjusted to it, done with the planning chat before launch.
-- Registration with the search engines (Google Search Console, Bing Webmaster Tools) at launch. Their values go into the same settings file.
+- Keyword research with titles and addresses adjusted to it: done in S13, see `docs/KEYWORDS.md`.
+- Connect Google Search Console and Bing Webmaster Tools at launch. Their values go into the same settings file. Review the real queries against `docs/KEYWORDS.md` four to six weeks later.
 
 ## Owner tasks
 
@@ -109,8 +117,8 @@ The steps are in `docs/LAUNCH.md`.
 | Run the competitor test, see `docs/TEST_LIBRARY.md` | Not started |
 | Test staging on real phones, see `docs/PHONE_TEST.md` | Ready to start |
 | Choose the public name and domain | Open |
-| Approve the privacy page and the terms, and have them reviewed | Drafts are on staging, rewritten in plain language on 2026-12-23. Both still await the owner's approval and a legal review |
-| Decide on the ad places `tool-top` and `tool-beside` (D-072), see the pictures in `docs/design/screens/` | Open |
+| Have the privacy page and the terms reviewed by a person with legal training | Open. The owner approved the wording on 2026-12-23 |
+| Read the new titles, descriptions and questions, see `docs/sessions/S13-texts.md` | Ready to start |
 | Choose the operator name, a public contact address and the governing law | Open |
 
 ## Open questions

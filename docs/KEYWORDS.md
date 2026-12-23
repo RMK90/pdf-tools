@@ -1,0 +1,113 @@
+# Keywords, titles and addresses
+
+What people type when they look for these tools, and what the pages are called because of it. Decision D-076.
+
+## Method
+
+- **Date:** 2026-12-23, by the planning chat.
+- **Source:** Google autocomplete for about 105 seed phrases, in English (`hl=en gl=us`) and in Arabic (`hl=ar gl=sa`), and the Arabic tool names of the largest competitor.
+- **Limits:** no search volumes were available. Autocomplete says that a phrase is typed, not how often. The two countries stand for all English and all Arabic visitors, which they are not.
+- **Review:** compare with the real queries in Google Search Console and Bing Webmaster Tools four to six weeks after the launch, see `PROJECT_STATE.md`.
+
+## Rules
+
+- The title tag is the page part, " | " and `SITE_NAME`. The page part has at most 60 characters and is unique in its language.
+- The description of a tool page and of the home page has 120 to 155 characters, and is a sentence with the primary phrase and one secondary phrase. The legal pages keep the descriptions that the owner approved.
+- Titles and descriptions say only what is true of the tool.
+- "Also cover" phrases stand in the intro or the questions of the page where they read naturally, and among the words of the search on the home page. Never as a list on a page.
+- Arabic units: the interface writes «ميجابايت» and «كيلوبايت» (D-048). Titles and addresses of pages for a size use what people type, «ميجا» and «كيلو بايت», and those pages use both. The search on the home page takes all of these as the same.
+- Six Arabic pages write «بي دي اف» once in their intro.
+- After the launch, a changed address needs a redirect.
+
+`apps/web/src/lib/page-heads.test.ts` checks the lengths, that no two pages share a title or description, and the Arabic forms. `packages/tools/src/registry.test.ts` checks the addresses.
+
+## The tables
+
+As the planning chat gave them. "keep" means that the address or title stayed as it was. All of them shipped.
+
+### English, tool pages (slug: new, or "keep")
+
+| Tool | Slug | Title, page part | Also cover |
+| --- | --- | --- | --- |
+| merge | keep | Merge PDF files online free - combine PDFs into one | combine pdf, merge pdfs into one |
+| split | keep | Split PDF online free - separate pages into files | split pdf pages, into multiple files, into individual pages |
+| extract-pages | extract-pages-from-pdf | Extract pages from PDF online free | extract pages into a new pdf |
+| delete-pages | delete-pages-from-pdf | Delete pages from PDF online free - remove PDF pages | remove pages from pdf |
+| reorder | keep | Reorder PDF pages online free - rearrange and organize | rearrange pdf pages, organize pdf |
+| rotate | keep | Rotate PDF pages online free and save them | rotate pdf and save |
+| compress | keep | Compress PDF online free - reduce PDF file size | reduce pdf size, compress pdf file size |
+| compress-to-size | compress-pdf-to-specific-size | Compress PDF to a specific size - 100KB to 10MB, free | exact size, certain size |
+| images-to-pdf | keep | Image to PDF converter free - JPG, PNG and WebP to PDF | images to pdf, combine images into one pdf |
+| pdf-to-images | keep | PDF to image converter free - PDF to JPG or PNG | pdf to images, high quality |
+| resize-image | keep | Resize image online free - by pixels or to a size in KB | reduce image size in kb, compress image |
+| protect | keep | Password protect PDF free - lock a PDF with a password | lock pdf, protect pdf with password |
+| unlock | keep | Unlock PDF free - remove the password from a PDF | remove password from pdf, unlock pdf for editing |
+| sign | keep | Sign PDF online free - no sign-up, draw or type | sign pdf documents |
+| fill-form | keep | Fill PDF form online free - no sign-up PDF filler | pdf filler, fill pdf form online |
+| flatten | keep | Flatten PDF online free - make form fields permanent | flatten pdf meaning |
+| watermark | keep | Add watermark to PDF online free - text or image | watermark pdf |
+| page-numbers | keep | Add page numbers to PDF online free | |
+| header-footer | keep | Add header and footer to PDF online free | |
+| crop | keep | Crop PDF online free - trim PDF page margins | crop pdf pages |
+| metadata | keep | Remove or edit PDF metadata free - PDF metadata remover | pdf metadata editor, remove metadata from pdf |
+
+New H1 for compress-to-size: "Compress a PDF to a specific size".
+
+### English, variant pages
+
+- compress-to-size: title "Compress PDF to {N}{UNIT} online free". Add variants 3mb, 5mb, 10mb.
+- images-to-pdf: title "{FORMAT} to PDF converter free online - no sign-up".
+- pdf-to-images: title "PDF to {FORMAT} converter free online - no sign-up".
+- resize-image: title "Resize image to {N}{UNIT} free - compress image to {N} {UNIT}". Add variants 500kb, 1mb, 2mb.
+- resize-image, new pixel variant 480x640: slug resize-image-to-480x640, title "Resize image to 480 x 640 pixels online free". Options: exact size 480 by 640. Make no statement about any authority's photo rules.
+
+### Arabic, tool pages
+
+| Tool | Slug | Title, page part | Also cover |
+| --- | --- | --- | --- |
+| merge | keep | دمج ملفات PDF في ملف واحد مجانًا - دمج PDF أونلاين | دمج pdf، دمج ملفات pdf بدون إنترنت |
+| split | keep | تقسيم ملف PDF إلى عدة ملفات مجانًا - فصل صفحات PDF | تقسيم pdf إلى صفحات، إلى أجزاء، إلى ملفين |
+| extract-pages | keep | استخراج صفحات من ملف PDF مجانًا - قص صفحات معينة | قص صفحات من ملف pdf، استخراج صفحات معينة |
+| delete-pages | keep | حذف صفحات من ملف PDF مجانًا أونلاين | حذف صفحة من pdf، حذف صفحة فارغة |
+| reorder | keep | ترتيب صفحات PDF مجانًا أونلاين - إعادة ترتيب الصفحات | ترتيب صفحات في ملف pdf |
+| rotate | keep | تدوير صفحات PDF وحفظها مجانًا - تدوير ملف PDF | تدوير pdf، تدوير ملف pdf وحفظه |
+| compress | keep | ضغط ملف PDF مجانًا - تصغير وتقليل حجم PDF | تصغير حجم pdf، تقليل حجم pdf، مع الحفاظ على الجودة |
+| compress-to-size | keep | ضغط PDF إلى حجم محدد مجانًا - 1 ميجا أو 500 كيلو بايت | ضغط pdf إلى 1 ميجا |
+| images-to-pdf | keep | تحويل الصور إلى PDF مجانًا - دمج الصور في ملف PDF واحد | تحويل صورة إلى pdf، بجودة عالية |
+| pdf-to-images | تحويل-pdf-إلى-صورة | تحويل PDF إلى صورة JPG أو PNG بجودة عالية مجانًا | تحويل pdf إلى صور |
+| resize-image | keep | تغيير حجم الصورة أونلاين مجانًا - بالبكسل أو بالكيلو بايت | تصغير حجم الصورة، ضغط الصورة |
+| protect | حماية-ملف-pdf-بكلمة-سر | حماية ملف PDF بكلمة سر مجانًا - قفل ملف PDF | قفل ملف pdf، كلمة مرور |
+| unlock | إزالة-كلمة-السر-من-ملف-pdf | فتح قفل ملف PDF مجانًا - إزالة كلمة السر من PDF | إزالة كلمة المرور من ملف pdf |
+| sign | keep | توقيع ملف PDF مجانًا أونلاين - أضف توقيعك على PDF | التوقيع على ملف pdf، إضافة توقيع |
+| fill-form | keep | تعبئة نموذج PDF بالعربي مجانًا - تعبئة ملف PDF أونلاين | تعبئة pdf، تعبئة استمارة pdf، بالجوال |
+| flatten | keep | keep | |
+| watermark | إضافة-علامة-مائية-على-pdf | إضافة علامة مائية على ملف PDF مجانًا - نص أو صورة | علامة مائية pdf |
+| page-numbers | keep | ترقيم صفحات PDF بالعربي مجانًا - إضافة أرقام الصفحات | إضافة أرقام الصفحات في pdf |
+| header-footer | keep | keep | |
+| crop | قص-هوامش-pdf | قص هوامش ملف PDF مجانًا - اقتصاص صفحات PDF | اقتصاص pdf |
+| metadata | keep | keep | |
+
+New Arabic H1: watermark "إضافة علامة مائية على ملف PDF". crop "قص هوامش PDF". The interface keeps "كلمة المرور"; "كلمة السر" is for the two titles, the two slugs and one sentence on each page.
+
+### Arabic, variant pages
+
+- compress-to-size: slugs ضغط-pdf-إلى-{N}-ميجا and ضغط-pdf-إلى-{N}-كيلو-بايت. Title "ضغط PDF إلى {N} ميجا مجانًا - تصغير حجم ملف PDF" (or "{N} كيلو بايت"). Same new variants as English.
+- images-to-pdf: slugs keep. Title "تحويل {FORMAT} إلى PDF مجانًا أونلاين - في ملف واحد وبجودة عالية".
+- pdf-to-images: slugs keep. Title "تحويل PDF إلى {FORMAT} مجانًا أونلاين - بجودة عالية".
+- resize-image: slugs تصغير-حجم-الصورة-إلى-{N}-كيلو-بايت and تصغير-حجم-الصورة-إلى-{N}-ميجا. Title "تصغير حجم الصورة إلى {N} كيلو بايت مجانًا - ضغط الصورة" (or "{N} ميجا"). Same new variants as English.
+- resize-image 480x640: slug تغيير-حجم-الصورة-إلى-480-640, title "تغيير حجم الصورة إلى 480 × 640 بكسل مجانًا".
+
+### Home pages
+
+- EN title: "Free PDF tools online - merge, compress, convert, no sign-up".
+- AR title: "أدوات PDF مجانية أونلاين - دمج وضغط وتحويل بدون تسجيل".
+- Descriptions rewritten to match, keeping the privacy promise. The visible h1 of the home page stays.
+
+### New FAQ entries, EN and AR, each answered only with what the tool does
+
+- merge: can I merge without an internet connection? (same statement as the privacy page, which the zero-network tests support)
+- rotate: is the rotation saved in the file?
+- flatten: what does flattening a PDF mean?
+- unlock: can I unlock a PDF without the password? (only a file that opens without one, per D-030; never guessing)
+- crop: how do I take pages out of a PDF? (points to extract-pages; in Arabic this answers "قص صفحات")
+- extract-pages, AR only: one sentence that uses "قص صفحات من ملف PDF".
