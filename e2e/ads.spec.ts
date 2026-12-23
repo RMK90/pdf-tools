@@ -50,7 +50,9 @@ interface Box {
 
 /** Every slot that is shown, the box of the tool, and how far the page goes beyond the screen. */
 const measure = (page: Page) =>
-  page.evaluate(() => {
+  page.evaluate(async () => {
+    // The Arabic font can arrive late, and lines then change their height.
+    await document.fonts.ready;
     const boxOf = (element: Element) => {
       const { x, y, width, height } = element.getBoundingClientRect();
       return { x: x + scrollX, y: y + scrollY, width, height };
