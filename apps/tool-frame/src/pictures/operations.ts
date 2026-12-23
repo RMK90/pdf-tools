@@ -143,16 +143,32 @@ function drawSmaller(full: HTMLCanvasElement, scale: number): HTMLCanvasElement 
   });
 }
 
-function encoded(canvas: HTMLCanvasElement, type: string, quality: number): Promise<Blob> {
-  return new Promise((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => {
-        // Nothing comes when the canvas was too large for the device.
-        if (blob?.type === type) resolve(blob);
-        else reject(new EngineError('too-large'));
-      },
-      type,
-      quality,
-    );
-  });
+/** Encoding this many pixels at once blocks the page for about a quarter of a second. */
+const MOST_PIXELS_AT_ONCE = 16_000_000;
+
+/**
+ * Encodes at once where it can. "toBlob" does its work when the browser is idle, and in Chromium
+ * waits 1 to 7 seconds for that, each time. Fitting a size takes about ten tries.
+ */
+async function encoded(canvas: HTMLCanvasElement, type: string, quality: number): Promise<Blob> {
+  // Lets the page show how far it is, and answer to "Cancel".
+  await new Promise((resolve) => setTimeout(resolve));
+  const blob =
+    canvas.width * canvas.height <= MOST_PIXELS_AT_ONCE
+      ? blobOf(canvas.toDataURL(type, quality))
+      : await new Promise<Blob | null>((resolve) => {
+          canvas.toBlob(resolve, type, quality);
+        });
+  // Nothing comes when the canvas was too large for the device.
+  if (blob?.type !== type) throw new EngineError('too-large');
+  return blob;
+}
+
+/** Of an address that holds its data itself, "data:image/png;base64,...". */
+function blobOf(address: string): Blob {
+  const [head = '', data = ''] = address.split(',', 2);
+  const text = atob(data);
+  const bytes = new Uint8Array(text.length);
+  for (let at = 0; at < text.length; at++) bytes[at] = text.charCodeAt(at);
+  return new Blob([bytes], { type: /^data:([^;]+)/.exec(head)?.[1] ?? '' });
 }
