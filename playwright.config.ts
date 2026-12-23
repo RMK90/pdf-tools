@@ -19,6 +19,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: isCI,
   retries: 0,
+  // Half of the processors, unless the computer is needed for something else meanwhile.
+  workers: Number(process.env.E2E_WORKERS) || '50%',
   reporter: isCI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: { baseURL: origins.shell, trace: 'retain-on-failure', actionTimeout: 10_000 },
   // Two origins, as in production: pages on one, documents on the other. Both serve the output of
