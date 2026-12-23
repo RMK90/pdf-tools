@@ -43,6 +43,8 @@ export const en = {
   'tool.workspace': 'Workspace: {tool}',
   'tool.howTo': { one: 'How to use it, in {count} step', other: 'How to use it, in {count} steps' },
   'tool.related': 'Related tools',
+  'tool.notStarted': 'The tool has not started yet. The connection may have dropped.',
+  'tool.retry': 'Try again',
   'tool.faq': 'Frequently asked questions',
   'ad.label': 'Advertisement',
   'files.choose': 'Choose files',

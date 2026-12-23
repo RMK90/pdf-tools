@@ -16,6 +16,7 @@ const reused = [
   'e2e/isolation.spec.ts',
   'e2e/legal.spec.ts',
   'e2e/pages.spec.ts',
+  'e2e/recovery.spec.ts',
   'e2e/tool-origin.spec.ts',
   'live/browser.spec.ts',
 ];

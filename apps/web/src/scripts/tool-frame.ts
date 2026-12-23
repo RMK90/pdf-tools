@@ -1,10 +1,26 @@
 import { listen, parseFrameMessage, send } from '@pdf-tools/frame-protocol';
 
-const frame = document.querySelector<HTMLIFrameElement>('#tool-frame iframe');
+/** How long the tool may take to say that it is there. The same time is in "global.css". */
+const START_LIMIT = 10_000;
+
+const box = document.querySelector<HTMLElement>('#tool-frame');
+const frame = box?.querySelector('iframe');
+const recovery = box?.querySelector('form');
 const { src, locale, tool, variant } = frame?.dataset ?? {};
 
-if (frame && src !== undefined && locale !== undefined && tool !== undefined) {
+if (box && frame && src !== undefined && locale !== undefined && tool !== undefined) {
   const { origin } = new URL(src);
+  let timer = 0;
+
+  /** Loads the tool, for the first time or again. */
+  const start = () => {
+    box.dataset.frame = 'waiting';
+    clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      box.dataset.frame = 'late';
+    }, START_LIMIT);
+    frame.src = src;
+  };
 
   listen({
     target: window,
@@ -12,6 +28,9 @@ if (frame && src !== undefined && locale !== undefined && tool !== undefined) {
     origin,
     parse: parseFrameMessage,
     onMessage(message) {
+      // The tool says something as soon as it is there. Whatever it says, it has started.
+      clearTimeout(timer);
+      box.dataset.frame = 'ready';
       // Zero stands for the empty tool, whose height the page knows from the design tokens.
       if (message.type === 'height') {
         frame.style.height = message.height === 0 ? '' : `${String(message.height)}px`;
@@ -32,6 +51,13 @@ if (frame && src !== undefined && locale !== undefined && tool !== undefined) {
         : {}),
     });
   });
-  // Set here and not in the HTML, so that the frame cannot finish loading before we listen.
-  frame.src = src;
+
+  recovery?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    start();
+    // The button is gone now. Not the frame itself: Firefox drops the focus when a frame reloads.
+    box.focus();
+  });
+  // Started here and not in the HTML, so that the frame cannot finish loading before we listen.
+  start();
 }

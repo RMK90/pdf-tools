@@ -1,0 +1,121 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { createTranslator } from '@pdf-tools/i18n';
+import { mergePages, openTool, toolOrigin } from './frame.ts';
+import { config } from './site.ts';
+
+/** What a visitor sees when the tool does not start, whichever of its files was lost on the way. */
+
+/**
+ * Loses every request for a script of one site until the connection is back, which the function that
+ * is returned brings about. Losing one is not enough: Firefox asks again by itself.
+ */
+async function loseScripts(page: Page, origin: string): Promise<() => void> {
+  let isLost = true;
+  await page.route(
+    (url) => url.origin === origin && url.pathname.endsWith('.js'),
+    (route) => (isLost ? route.abort('connectionreset') : route.fallback()),
+  );
+  return () => {
+    isLost = false;
+  };
+}
+
+const inputOf = (page: Page) => page.frameLocator('#tool-frame iframe').locator('input[type=file]');
+
+for (const { path, locale } of mergePages) {
+  const t = createTranslator(locale);
+  const parts = (page: Page) => ({
+    message: page.locator('#tool-frame').getByRole('status'),
+    retry: page.getByRole('button', { name: t('tool.retry'), exact: true }),
+  });
+
+  test(`${path} offers to try again when the tool has not started after 10 seconds`, async ({
+    page,
+  }) => {
+    await page.clock.install();
+    const reconnect = await loseScripts(page, toolOrigin);
+    await page.goto(path);
+    const { message, retry } = parts(page);
+    await page.clock.fastForward(8000);
+    await expect(retry).toBeHidden();
+    await page.clock.fastForward(2000);
+    await expect(message).toHaveText(t('tool.notStarted'));
+    await expect(retry).toBeVisible();
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations.map(({ id }) => id)).toEqual([]);
+
+    const height = await page.locator('#tool-frame').evaluate((box) => box.clientHeight);
+    reconnect();
+    await retry.focus();
+    await page.keyboard.press('Enter');
+    await expect(retry).toBeHidden();
+    // The button is gone, so the focus goes to the place of the tool, which has a name to read out.
+    await expect(page.locator('#tool-frame')).toBeFocused();
+    await expect(inputOf(page)).toBeAttached();
+    await page.clock.fastForward(20_000);
+    await expect(retry).toBeHidden();
+    // Nothing on the page moves when the message comes or goes.
+    expect(await page.locator('#tool-frame').evaluate((box) => box.clientHeight)).toBe(height);
+    expect(new URL(page.url()).search).toBe('');
+  });
+
+  test(`${path} offers it again when the second try fails too`, async ({ page }) => {
+    await page.clock.install();
+    await loseScripts(page, toolOrigin);
+    await page.goto(path);
+    const { retry } = parts(page);
+    await page.clock.fastForward(10_000);
+    await retry.click();
+    await expect(retry).toBeHidden();
+    await page.clock.fastForward(10_000);
+    await expect(retry).toBeVisible();
+  });
+
+  // Seen on staging: the only script of the page did not arrive, so nothing in it can help.
+  test(`${path} offers it without its own script, and then loads the page again`, async ({
+    page,
+  }) => {
+    const reconnect = await loseScripts(page, config.origins.shell);
+    await page.goto(path);
+    const { message, retry } = parts(page);
+    await expect(retry).toBeHidden();
+    const delays = await page.locator('[data-recovery]').evaluate((box) =>
+      box.getAnimations().map((animation) => {
+        const { delay } = animation.effect?.getTiming() ?? {};
+        animation.finish();
+        return delay;
+      }),
+    );
+    expect(delays).toEqual([10_000]);
+    await expect(message).toHaveText(t('tool.notStarted'));
+    reconnect();
+    await retry.click();
+    await expect(inputOf(page)).toBeAttached();
+    await expect(retry).toBeHidden();
+  });
+
+  test(`${path} fits the message on a narrow phone`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.clock.install();
+    await loseScripts(page, toolOrigin);
+    await page.goto(path);
+    await page.clock.fastForward(10_000);
+    const { message, retry } = parts(page);
+    await expect(message).toBeInViewport({ ratio: 0.01 });
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBe(0);
+    const box = await retry.boundingBox();
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+  });
+}
+
+test('a tool that started shows no message', async ({ page }) => {
+  await page.clock.install();
+  await openTool(page);
+  await page.clock.fastForward(30_000);
+  await expect(page.locator('#tool-frame iframe')).toHaveAttribute('data-status', 'idle');
+  await expect(page.locator('[data-recovery]')).toBeHidden();
+});
