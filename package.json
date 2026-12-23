@@ -30,6 +30,8 @@
     "corpus:scan": "node scripts/corpus/scan.ts",
     "corpus:validate": "node scripts/corpus/validate.ts",
     "corpus:run": "node scripts/corpus/run.ts",
+    "competitor:kit": "node scripts/competitor/kit.ts",
+    "competitor:score": "node scripts/competitor/score.ts",
     "bench": "node scripts/bench/run.ts",
     "bench:ui": "node scripts/bench/ui.ts",
     "bench:pages": "node scripts/bench/pages.ts",

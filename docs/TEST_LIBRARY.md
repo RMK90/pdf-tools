@@ -109,9 +109,11 @@ Purpose: confirm that the gaps this project targets are real before building for
 
 **Use public or synthetic documents only.** Do not upload private documents to other sites.
 
+The kit makes the 20 files and the sheet, and scores most of the results. **How to run it, step by step: `docs/COMPETITOR_TEST.md`.** Uploads and downloads are done by hand: no script contacts another site.
+
 ### Protocol
 
-1. Pick 20 test files: 8 Arabic digital, 6 Arabic scanned, 3 mixed, 3 tables.
+1. Use the 20 files of the kit: 8 Arabic digital, 6 Arabic scanned, 3 mixed, 3 tables. All of them are synthetic.
 2. Run each through the top five sites for these tasks: PDF to Word, PDF to text or OCR, compress, edit a line of text.
 3. Score each result from 0 to 3:
    - 0: failed or unusable
@@ -129,3 +131,13 @@ site,task,file_id,score,free_or_paid,uploaded,notes
 ### What decides the gate
 
 The gap is real if the average Arabic score across the five sites is 2 or lower on at least two of the four tasks. If competitors already score 3 on Arabic, raise it with the planning chat before Phase 2.
+
+### The quick round
+
+A quick round may come first (D-078): four files (1 Arabic digital, 2 Arabic scanned, 1 mixed) and two tasks, PDF to Word and PDF to text or OCR. Its verdict is provisional:
+
+| Averages of the two tasks | Verdict |
+| --- | --- |
+| Both 2 or lower | The gap counts as shown |
+| Both above 2.5 | The gap counts as not shown |
+| Anything else | Run the full round |

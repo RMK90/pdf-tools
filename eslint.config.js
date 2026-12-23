@@ -12,6 +12,7 @@ export default defineConfig(
     '**/coverage/',
     'corpus/',
     'corpus-reports/',
+    'competitor-test/',
     'playwright-report/',
     'test-results/',
   ]),
