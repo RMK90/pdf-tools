@@ -1,5 +1,7 @@
 import { strToU8, zipSync } from 'fflate';
 import { expect, test } from 'vitest';
+import { arabicLines, generateArabicPdf } from '../../fixtures/arabic.ts';
+import { collect } from '../../fixtures/pdf.ts';
 import { documents, truthOf } from './documents.ts';
 import { drawDocument } from './draw.ts';
 import { measureText } from './measure.ts';
@@ -57,6 +59,15 @@ test.each(documents.filter(({ scan }) => scan === undefined))(
     expect(result).toMatchObject({ score: 3, digits: 1 });
   },
 );
+
+/** Written by hand, with one glyph for lam-alef, as most programs do. MuPDF alone has 33% errors. */
+test('reads Arabic as other programs write it', () => {
+  for (const mapping of ['letters', 'presentation'] as const) {
+    const pdf = collect(generateArabicPdf(arabicLines, mapping));
+    const truth = arabicLines.map(({ source }) => source).join('\n');
+    expect(measureText(truth, readResult('x.pdf', pdf))).toMatchObject({ score: 3, digits: 1 });
+  }
+});
 
 test('reads plain text in the encodings of Windows', () => {
   expect(readResult('a.txt', strToU8('\uFEFFمرحبا'))).toEqual(['مرحبا']);

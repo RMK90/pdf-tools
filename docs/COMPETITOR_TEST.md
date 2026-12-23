@@ -117,6 +117,8 @@ For the two tasks about text, the script reads the text of the result and compar
 
 Spaces, line breaks, stretched letters and the shape of digits (1 or ١) do not count. Missing diacritics do. A file that can be read in more than one way, such as a table from the left or from the right, counts with the best one. So the scores are, if anything, too kind to the other sites. The script judges text and not looks: fonts, colours and places are not scored.
 
+One limit is known: in a PDF result of the two files with full diacritics (`ar-digital-04` and `ar-scanned-06`), some marks are read at the wrong letter, so a correct result can get a 2. Neither file is in the quick round. Word and text results are not affected.
+
 For `compress`:
 
 | Score | Meaning |
