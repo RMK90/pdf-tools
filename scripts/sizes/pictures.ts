@@ -122,17 +122,11 @@ async function useTool(browser: Browser, address: string, file: Chosen): Promise
 }
 
 /**
- * Clicks once the frame has been drawn where it scrolled to, like "press" in e2e/frame.ts: under
- * load, Chromium gives an earlier click to the page around the frame, and the tool never starts.
- * Text, because scripts have no types for pages.
+ * Clicks without the mouse, which needs a page that is drawn. Under load, Chromium gives a click to
+ * the page around a frame that is not drawn yet, and WebKit on Windows can stop drawing for a
+ * minute. What is measured here is files; e2e/pictures.spec.ts clicks as people do.
  */
-async function press(control: Locator): Promise<void> {
-  await control.hover();
-  await control.evaluate(
-    'new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))',
-  );
-  await control.click();
-}
+const press = (control: Locator): Promise<void> => control.dispatchEvent('click');
 
 /** Width and height in the frame header of a JPEG. */
 function sizeOf(bytes: Buffer): [number, number] {
