@@ -89,16 +89,28 @@ test('the header mirrors between English and Arabic', async ({ page }) => {
   expect(await nameIsLeftOfSwitcher('/ar/')).toBe(false);
 });
 
-test('only Arabic pages load the Arabic font', async ({ page }) => {
-  const loaded = async (path: string) => {
+test('each language loads one font of its own, and English only for headings', async ({ page }) => {
+  const fonts = async (path: string) => {
     await page.goto(path);
     return page.evaluate(async () => {
       await document.fonts.ready;
-      return [...document.fonts].filter((font) => font.status === 'loaded').length;
+      const nameOf = (family: string) => family.split(',')[0]?.replaceAll(/["']/g, '');
+      const all = [...document.querySelectorAll('body, body *')];
+      return {
+        loaded: [...document.fonts]
+          .filter((font) => font.status === 'loaded')
+          .map(({ family }) => nameOf(family)),
+        headings: all
+          .filter((element) => nameOf(getComputedStyle(element).fontFamily) === 'Space Grotesk')
+          .filter((element) => element.closest('h1, h2, h3') === null).length,
+        h1: nameOf(getComputedStyle(document.querySelector('h1') ?? document.body).fontFamily),
+      };
     });
   };
-  expect(await loaded('/en/')).toBe(0);
-  expect(await loaded('/ar/')).toBe(1);
+  const english = { loaded: ['Space Grotesk'], headings: 0, h1: 'Space Grotesk' };
+  const arabic = { loaded: ['Noto Sans Arabic'], headings: 0, h1: 'Noto Sans Arabic' };
+  expect(await fonts('/en/')).toEqual(english);
+  expect(await fonts('/ar/')).toEqual(arabic);
 });
 
 for (const home of samplePages.filter((page) => page.id === 'home')) {

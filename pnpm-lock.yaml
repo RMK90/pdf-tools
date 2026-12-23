@@ -300,6 +300,9 @@ importers:
       '@fontsource-variable/noto-sans-arabic':
         specifier: 5.3.1
         version: 5.3.1
+      '@fontsource-variable/space-grotesk':
+        specifier: 5.3.1
+        version: 5.3.1
       '@pdf-tools/config':
         specifier: workspace:*
         version: link:../../packages/config
@@ -384,6 +387,9 @@ importers:
   packages/ui:
     dependencies:
       '@fontsource-variable/noto-sans-arabic':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource-variable/space-grotesk':
         specifier: 5.3.1
         version: 5.3.1
       '@pdf-tools/frame-protocol':
@@ -1006,6 +1012,9 @@ packages:
 
   '@fontsource-variable/noto-sans-arabic@5.3.1':
     resolution: {integrity: sha512-fNsU9VEq01HZzVZnRr0KBE2RGEFDgTKorjHloJnssqFPxon1edQ5K0IcRyijbe+eFJ351BnzraW4k/VdQmf8fg==}
+
+  '@fontsource-variable/space-grotesk@5.3.1':
+    resolution: {integrity: sha512-GhwnT6YFaclGwj/9pICM7l1TIXxlV1SH4m2hc0dFkkrmonervA/Hl88sMblYVYMFxfDVLaUQ7Hr4xw8lqM4+Dg==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -4182,6 +4191,8 @@ snapshots:
   '@expo-google-fonts/vazirmatn@0.4.1': {}
 
   '@fontsource-variable/noto-sans-arabic@5.3.1': {}
+
+  '@fontsource-variable/space-grotesk@5.3.1': {}
 
   '@humanfs/core@0.19.2':
     dependencies:
