@@ -1,6 +1,13 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { isHiddenFromSearch, type SiteConfig } from '@pdf-tools/config';
+import {
+  isHiddenFromSearch,
+  placeholderTexts,
+  privacyFacts,
+  strictTransport,
+  type SiteConfig,
+} from '@pdf-tools/config';
+import { tools } from '@pdf-tools/tools';
 
 /** Text files of a build, by path relative to its folder, with "/" between folders. */
 export type BuiltFiles = ReadonlyMap<string, string>;
@@ -11,15 +18,13 @@ const LOCAL_ORIGIN =
   /(?:https?:)?\/\/(?:localhost|[\w-]+\.localhost|127(?:\.\d{1,3}){3}|\[::1\]|0\.0\.0\.0)(?::\d+)?/gi;
 
 /** Lists what is wrong with a build that is about to be published. Empty if nothing is. */
-export function checkBuild(
-  site: Site,
-  files: BuiltFiles,
-  config: Pick<SiteConfig, 'origins' | 'siteEnv'>,
-): string[] {
+export function checkBuild(site: Site, files: BuiltFiles, config: SiteConfig): string[] {
   const problems: string[] = [];
   const required = [
     '_headers',
-    ...(site === 'shell' ? ['_redirects'] : []),
+    ...(site === 'shell'
+      ? ['_redirects', '404.html', ...config.locales.map((locale) => `${locale}/404.html`)]
+      : []),
     'THIRD_PARTY_NOTICES.txt',
     ...(site === 'shell' || isHiddenFromSearch(config) ? ['robots.txt'] : []),
   ];
@@ -47,13 +52,61 @@ export function checkBuild(
       problems.push('robots.txt does not keep search engines away');
     }
     if (files.has('sitemap.xml')) problems.push('sitemap.xml must not exist in staging');
+  } else {
+    problems.push(...productionProblems(site, files, config));
   }
+  if (site === 'shell') problems.push(...privacyProblems(files, config));
 
   for (const [name, text] of files) {
     for (const origin of new Set(text.match(LOCAL_ORIGIN)))
       problems.push(`${name} names ${origin}`);
   }
   return problems;
+}
+
+function productionProblems(site: Site, files: BuiltFiles, config: SiteConfig): string[] {
+  const problems: string[] = [];
+  const headers = files.get('_headers') ?? '';
+  for (const [name, value] of Object.entries(strictTransport(config))) {
+    if (!headers.includes(`${name}: ${value}`)) {
+      problems.push(`_headers does not send ${name}: ${value}`);
+    }
+  }
+  if (headers.includes('X-Robots-Tag')) {
+    problems.push('_headers hides the site from search engines');
+  }
+  if (/^Disallow: \/$/m.test(files.get('robots.txt') ?? '')) {
+    problems.push('robots.txt hides the site from search engines');
+  }
+  if (site === 'shell' && !files.has('sitemap.xml')) problems.push('sitemap.xml is missing');
+  for (const [name, text] of files) {
+    for (const placeholder of placeholderTexts) {
+      if (text.includes(placeholder)) problems.push(`${name} shows the placeholder ${placeholder}`);
+    }
+  }
+  return problems;
+}
+
+/** The privacy page carries the facts that it was built for. They must be those of this config. */
+function privacyProblems(files: BuiltFiles, config: SiteConfig): string[] {
+  const expected = JSON.stringify(
+    privacyFacts(
+      config,
+      tools.map(({ tier }) => tier),
+    ),
+  );
+  const stated = [...files].flatMap(([name, text]) => {
+    const facts = /data-privacy-facts="([^"]*)"/.exec(text)?.[1];
+    return facts === undefined ? [] : [{ name, facts: facts.replace(/&#34;|&quot;/g, '"') }];
+  });
+  if (stated.length !== config.locales.length) {
+    return [
+      `${String(stated.length)} privacy pages, expected one for each of ${String(config.locales.length)} languages`,
+    ];
+  }
+  return stated
+    .filter(({ facts }) => facts !== expected)
+    .map(({ name }) => `${name} states other facts than the config`);
 }
 
 const TEXT = new Set(['.html', '.js', '.css', '.txt', '.json', '.xml', '.svg', '.webmanifest', '']);

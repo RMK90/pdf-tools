@@ -2,6 +2,7 @@ import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import path from 'node:path';
 import { headersFor, parseHeadersFile } from './headers.ts';
+import { nearestNotFound } from './not-found.ts';
 import { parseRedirectsFile, redirectFor } from './redirects.ts';
 
 /**
@@ -51,12 +52,13 @@ const respond: Parameters<typeof createServer>[1] = (request, response) => {
     response.end();
     return;
   }
+  const shown = found ? file : nearestNotFound(root, pathname);
   response.writeHead(found ? 200 : 404, {
-    'content-type': types[path.extname(file)] ?? 'application/octet-stream',
+    'content-type': types[path.extname(shown ?? file)] ?? 'application/octet-stream',
     'cache-control': 'no-store',
     ...headers,
   });
-  if (found) createReadStream(file).pipe(response);
+  if (shown !== undefined) createReadStream(shown).pipe(response);
   else response.end();
 };
 

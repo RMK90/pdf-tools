@@ -1,5 +1,6 @@
 import type { ErrorCode } from '@pdf-tools/frame-protocol';
 import { zipFiles } from './archive.ts';
+import { blobOf } from './blob.ts';
 import * as mupdf from 'mupdf';
 import {
   bytesSource,
@@ -19,6 +20,7 @@ import { addPicture } from './pictures/index.ts';
 import { contentBoxes, cropPages } from './crop.ts';
 import { readProperties, writeProperties } from './properties.ts';
 import { fillForm, flattenPages, readForm } from './forms/index.ts';
+import { partsBySize } from './parts-by-size.ts';
 import { pageFrame, seenSize } from './page-frame.ts';
 import { lockOptions, preparedPassword, protectionOptions } from './protection.ts';
 import { drawStamp, stampPages } from './stamp/index.ts';
@@ -111,6 +113,28 @@ export function createMupdfEngine(): Engine {
           }
         });
       }),
+    partsBySize: (id, maxBytes, onProgress) =>
+      guard(() => {
+        const protection = protectionOptions(sources.get(id)?.password);
+        const sizeOf = (first: number, count: number) => {
+          const pages = Array.from({ length: count }, (_, at) => ({
+            document: id,
+            page: first + at,
+          }));
+          const part = assemble(pages, get, { outline: 'keep' }, undefined);
+          try {
+            const buffer = part.saveToBuffer(protection);
+            try {
+              return buffer.getLength() + SPARE_BYTES;
+            } finally {
+              buffer.destroy();
+            }
+          } finally {
+            part.destroy();
+          }
+        };
+        return partsBySize(get(id).countPages(), maxBytes, sizeOf, onProgress);
+      }),
     renderPage: (id, index, scale) => guard(() => render(get(id), index, scale)),
     renderThumbnail: (id, index, fit) => guard(() => thumbnail(get(id), index, fit)),
     renderPicture: (id, index, format) => guard(() => renderPicture(get(id), index, format)),
@@ -136,14 +160,14 @@ export function createMupdfEngine(): Engine {
         const input = inputOf(id);
         const { bytes, unchanged } = compressPdf(input, settings, onProgress);
         const preview = previewOf(bytes, input.password, settings.preview);
-        return { file: blobOf(bytes), unchanged, preview };
+        return { file: blobOf(bytes, PDF_TYPE), unchanged, preview };
       }),
     compressToSize: (id, settings, onProgress) =>
       guard(() => {
         const input = inputOf(id);
         const { bytes, ...result } = compressToSize(input, settings, onProgress);
         const preview = previewOf(bytes, input.password, settings.preview);
-        return { file: blobOf(bytes), ...result, preview };
+        return { file: blobOf(bytes, PDF_TYPE), ...result, preview };
       }),
     // Both save a copy opened for it, so that the document in use keeps its own protection.
     protect: (id, { password, forbid }) =>
@@ -155,7 +179,7 @@ export function createMupdfEngine(): Engine {
       guard(() => {
         const input = inputOf(id);
         if (get(id).getTrailer().get('Encrypt').isNull()) {
-          return { file: blobOf(input.bytes()), had: 'nothing' } as const;
+          return { file: blobOf(input.bytes(), PDF_TYPE), had: 'nothing' } as const;
         }
         const had = input.password === undefined ? 'limits' : 'password';
         return { file: withCopy(input, (copy) => save(copy, protectionOptions(undefined))), had };
@@ -351,6 +375,9 @@ function render(
 }
 
 const THUMBNAIL_QUALITY = 75;
+const PDF_TYPE = 'application/pdf';
+/** Encryption is random, so that two files of the same pages can differ by some bytes. */
+const SPARE_BYTES = 1000;
 
 function thumbnail(document: mupdf.PDFDocument, index: number, fit: number): Uint8Array {
   const page = document.loadPage(index);
@@ -387,9 +414,7 @@ function renderPicture(
     pixmap.setResolution(dpi, dpi);
     const bytes = format === 'png' ? pixmap.asPNG() : pixmap.asJPEG(PICTURE_QUALITY);
     // The blob copies the bytes out of the engine's memory.
-    return new Blob([bytes as Uint8Array<ArrayBuffer>], {
-      type: format === 'png' ? 'image/png' : 'image/jpeg',
-    });
+    return blobOf(bytes, format === 'png' ? 'image/png' : 'image/jpeg');
   } finally {
     pixmap.destroy();
     page.destroy();
@@ -418,17 +443,11 @@ function previewOf(bytes: Uint8Array, password: string | undefined, fit: number 
   }
 }
 
-function blobOf(bytes: Uint8Array): Blob {
-  return new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'application/pdf' });
-}
-
 function save(document: mupdf.PDFDocument, options: string): Blob {
   const buffer = document.saveToBuffer(options);
   try {
     // The blob copies the bytes out of the engine's memory.
-    return new Blob([buffer.asUint8Array() as Uint8Array<ArrayBuffer>], {
-      type: 'application/pdf',
-    });
+    return blobOf(buffer.asUint8Array(), PDF_TYPE);
   } finally {
     buffer.destroy();
   }

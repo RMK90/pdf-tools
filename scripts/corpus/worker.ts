@@ -137,6 +137,16 @@ async function run(engine: Engine, { operations, pages, truthFile }: RunWork): P
       if (parts.length !== pages.length) throw new WrongResult('wrong-page-count');
       if (parts.some(({ size }) => size === 0)) throw new WrongResult('empty');
     },
+    /** Parts of at most a third of the file, or single pages that are larger alone. */
+    partsBySize() {
+      const limit = Math.max(Math.ceil(engine.save(id).size / 3), 20_000);
+      const { parts, tooLarge } = engine.partsBySize(id, limit);
+      if (parts.flat().length !== engine.pageCount(id)) throw new WrongResult('wrong-page-count');
+      const files = engine.assembleEach(id, parts);
+      const isOver = ({ size }: Blob, at: number) =>
+        size > limit && !tooLarge.includes(parts[at]?.[0] ?? -1);
+      if (files.some(isOver)) throw new WrongResult('over-size');
+    },
     async saveReopen() {
       const saved = new Uint8Array(await engine.save(id).arrayBuffer());
       const reopened = engine.open(bytesSource(saved), password || undefined);

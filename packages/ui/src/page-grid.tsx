@@ -3,7 +3,7 @@ import type { PageGridSetup } from '@pdf-tools/tools';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Picture } from './file-list.tsx';
 import { Icon, type IconName } from './icon.tsx';
-import type { PageImages, Thumbnail } from './model.ts';
+import type { PageImages, Thumbnail, ToolModel } from './model.ts';
 import {
   editPages,
   type PageEdit,
@@ -23,6 +23,7 @@ interface Props {
   /** Of the file, for the name of the grid. */
   readonly name: string;
   readonly onEdit: (edit: PageEdit) => void;
+  readonly onPartsBySize: ToolModel['partsBySize'];
 }
 
 export type PageSize = 'small' | 'medium' | 'large';
@@ -93,7 +94,7 @@ interface Hold {
  * The pages of the file, as many as there are. Only the rows in view are drawn, inside a box of
  * fixed height, so that the height of the frame says nothing about the number of pages.
  */
-export function PageGrid({ pages, setup, images, name, onEdit }: Props) {
+export function PageGrid({ pages, setup, images, name, onEdit, onPartsBySize }: Props) {
   const { locale, t, parts } = useLanguage();
   const { dir } = locales[locale];
   const keysId = useId();
@@ -697,7 +698,7 @@ export function PageGrid({ pages, setup, images, name, onEdit }: Props) {
         undoKeys(event, onEdit);
       }}
     >
-      {isParts && <PartsTools pages={pages} onEdit={onEdit} />}
+      {isParts && <PartsTools pages={pages} onEdit={onEdit} onPartsBySize={onPartsBySize} />}
       {canChoose && !setup.canMove && <RangeField pages={pages} onEdit={onEdit} />}
       {canChoose && !setup.canMove && (
         <div role="group" aria-label={t('pages.choose')} class="page-tools">

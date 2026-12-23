@@ -24,6 +24,12 @@ export type PartEdit =
   /** The pages typed for a part. They replace its pages. */
   | { readonly type: 'set-pages'; readonly part: number; readonly pages: readonly number[] }
   | { readonly type: 'preset'; readonly preset: SplitPreset; readonly every?: number }
+  /** Parts that the engine worked out, because only it knows how large they get. */
+  | {
+      readonly type: 'preset';
+      readonly preset: 'size';
+      readonly parts: readonly (readonly number[])[];
+    }
   /** Puts the pages in no part into a new part. */
   | { readonly type: 'rest' }
   | { readonly type: 'clear' };
@@ -100,6 +106,7 @@ export function editParts(plan: SplitPlan, edit: PartEdit, context: PartContext)
       return gather(cleared, edit.part, pages, active);
     }
     case 'preset': {
+      if (edit.preset === 'size') return { plan: { parts: edit.parts, active: 0 }, moved: [] };
       const made = presetParts(edit, context);
       if (made === undefined) return { ...unchanged, problem: 'no-bookmarks' };
       return { plan: { parts: made, active: 0 }, moved: [] };

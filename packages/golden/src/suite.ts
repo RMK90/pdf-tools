@@ -16,6 +16,7 @@ import type {
   FormInfo,
   FormValues,
   RemoteContent,
+  SizedParts,
   StampPlace,
 } from '@pdf-tools/pdf-core';
 import { snapshotPdf, type PdfSnapshot } from './snapshot.ts';
@@ -35,6 +36,7 @@ export interface SuiteEngine {
     id: DocumentId,
     groups: readonly (readonly number[])[],
   ) => readonly Blob[] | Promise<readonly Blob[]>;
+  readonly partsBySize: (id: DocumentId, maxBytes: number) => SizedParts | Promise<SizedParts>;
   readonly save: (id: DocumentId, options?: SaveOptions) => Blob | Promise<Blob>;
   readonly compress: (
     id: DocumentId,
@@ -108,6 +110,8 @@ export type Operation =
       readonly groups: readonly (readonly number[])[];
       readonly part: number;
     }
+  /** The parts for files of at most this size. The one at "part" is looked at. */
+  | { readonly type: 'parts-by-size'; readonly maxBytes: number; readonly part: number }
   | { readonly type: 'compress'; readonly settings: CompressSettings }
   | { readonly type: 'compress-to-size'; readonly settings: SizeSettings }
   | { readonly type: 'protect'; readonly password: string; readonly forbid: Forbidden }
@@ -155,8 +159,12 @@ export async function runOperation(
   if (operation.type === 'protect')
     return finish(engine, await engine.protect(first, operation), operation.password);
   if (operation.type === 'unlock') return finish(engine, (await engine.unlock(first)).file);
-  if (operation.type === 'parts') {
-    const part = (await engine.assembleEach(first, operation.groups))[operation.part];
+  if (operation.type === 'parts' || operation.type === 'parts-by-size') {
+    const groups =
+      operation.type === 'parts'
+        ? operation.groups
+        : (await engine.partsBySize(first, operation.maxBytes)).parts;
+    const part = (await engine.assembleEach(first, groups))[operation.part];
     if (part === undefined) throw new Error('The case names a part that does not exist');
     return finish(engine, part, inputs[0]?.password);
   }
@@ -197,7 +205,10 @@ async function finish(engine: SuiteEngine, saved: Blob, password?: string): Prom
 
 async function resultOf(
   engine: SuiteEngine,
-  operation: Exclude<Operation, { type: 'pictures' | 'protect' | 'unlock' | 'parts' }>,
+  operation: Exclude<
+    Operation,
+    { type: 'pictures' | 'protect' | 'unlock' | 'parts' | 'parts-by-size' }
+  >,
   ids: readonly DocumentId[],
   first: DocumentId,
   password: string | undefined,

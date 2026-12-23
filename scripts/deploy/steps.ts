@@ -1,0 +1,132 @@
+import { spawn, spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { loadSiteConfig } from '@pdf-tools/config';
+import { checkBuild, readBuild } from './check-build.ts';
+import { withoutSiteSettings, type Target } from './targets.ts';
+import { workerConfig } from './worker-config.ts';
+
+/** The steps that deployments to staging and to production share. */
+
+export type Targets = Readonly<Record<'shell' | 'tool', Target>>;
+type Env = NodeJS.ProcessEnv;
+
+// Wrangler would otherwise report how it is used.
+const noMetrics = { WRANGLER_SEND_METRICS: 'false' };
+
+export function fail(message: string): never {
+  console.error(`\n${message}`);
+  process.exit(1);
+}
+
+function run(command: string, env: Env, quiet = false) {
+  return new Promise<{ code: number; output: string }>((resolve) => {
+    const child = spawn(command, {
+      shell: true,
+      env: { ...env, ...noMetrics },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    let output = '';
+    for (const stream of [child.stdout, child.stderr]) {
+      stream.on('data', (chunk: Buffer) => {
+        output += chunk.toString();
+        if (!quiet) process.stdout.write(chunk);
+      });
+    }
+    child.on('close', (code) => {
+      resolve({ code: code ?? 1, output });
+    });
+  });
+}
+
+/** Independent commands run side by side. Their output is shown only when one fails. */
+async function step(name: string, commands: readonly string[], env: Env): Promise<void> {
+  console.log(`\n== ${name}`);
+  const results = await Promise.all(commands.map((command) => run(command, env, true)));
+  for (const [index, { code, output }] of results.entries()) {
+    if (code !== 0) fail(`${commands[index] ?? ''} failed:\n${output}`);
+    console.log(`ok  ${commands[index] ?? ''}`);
+  }
+}
+
+/** Needs the person at the keyboard, so it comes first. */
+export async function checkLogin(): Promise<void> {
+  const whoami = await run('pnpm exec wrangler whoami', process.env, true);
+  if (whoami.code !== 0 || /not authenticated/i.test(whoami.output)) {
+    fail('Not logged in to Cloudflare. Run "pnpm exec wrangler login" and try again.');
+  }
+}
+
+function git(...args: string[]): { ok: boolean; output: string } {
+  const { status, stdout } = spawnSync('git', args, { encoding: 'utf8' });
+  return { ok: status === 0, output: stdout.trim() };
+}
+
+/** The site links to its exact source, so that must be on GitHub, unchanged. */
+export function checkSource({ mainOnly }: { mainOnly: boolean }): void {
+  if (git('status', '--porcelain').output !== '') {
+    fail('The working tree has changes. Commit them first: the site links to the exact source.');
+  }
+  if (mainOnly) {
+    if (!git('fetch', '--quiet', 'origin', 'main').ok) fail('GitHub could not be reached.');
+    if (!git('merge-base', '--is-ancestor', 'HEAD', 'origin/main').ok) {
+      fail('This commit is not on "main" on GitHub. Only merged work goes live.');
+    }
+  } else if (git('branch', '-r', '--contains', 'HEAD').output === '') {
+    fail('This commit is not on GitHub yet. Push it first: the site links to the exact source.');
+  }
+}
+
+/** The same checks as CI, on a development build. */
+export async function checkEverything(): Promise<void> {
+  const local = withoutSiteSettings(process.env);
+  await step(
+    'Checks',
+    ['pnpm lint', 'pnpm typecheck', 'pnpm test', 'pnpm i18n:check', 'pnpm licences:check'],
+    local,
+  );
+  await step('Development build', ['pnpm build'], local);
+  await step('Browser tests and budget', ['pnpm test:e2e', 'pnpm budget:check'], local);
+}
+
+/** Builds both sites into a folder of their own and checks that they are fit to publish. */
+export async function buildSites(targets: Targets, env: Env, folder: string): Promise<void> {
+  const config = loadSiteConfig(env);
+  await step('Notices', ['pnpm notices:build'], env);
+  await step(
+    `Build for ${config.siteEnv}`,
+    [
+      `pnpm --filter @pdf-tools/web exec astro build --outDir ${folder}`,
+      `pnpm --filter @pdf-tools/tool-frame exec vite build --outDir ${folder} --logLevel error`,
+    ],
+    env,
+  );
+  const problems = (['shell', 'tool'] as const).flatMap((site) =>
+    checkBuild(site, readBuild(targets[site].folder(folder)), config).map(
+      (problem) => `${site}: ${problem}`,
+    ),
+  );
+  if (problems.length > 0) fail(`This build must not be published:\n${problems.join('\n')}`);
+  console.log('Both builds are fit to publish.');
+}
+
+/** The tool goes first, so that the shell never embeds an older one. */
+export async function upload(targets: Targets, folder: string, dryRun = false): Promise<void> {
+  const configs = mkdtempSync(path.join(tmpdir(), 'pdf-tools-deploy-'));
+  try {
+    for (const site of ['tool', 'shell'] as const) {
+      const target = targets[site];
+      const file = path.join(configs, `${site}.json`);
+      writeFileSync(file, JSON.stringify(workerConfig(site, target, target.folder(folder))));
+      console.log(`\n== ${dryRun ? 'Check the upload of' : 'Upload'} ${site} to ${target.origin}`);
+      const { code } = await run(
+        `pnpm exec wrangler deploy --config "${file}"${dryRun ? ' --dry-run' : ''}`,
+        process.env,
+      );
+      if (code !== 0) fail(`Uploading the ${site} site failed.`);
+    }
+  } finally {
+    rmSync(configs, { recursive: true, force: true });
+  }
+}

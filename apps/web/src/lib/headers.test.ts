@@ -1,4 +1,5 @@
 import { loadSiteConfig } from '@pdf-tools/config';
+import { exampleProduction } from '@pdf-tools/config/example';
 import { expect, test } from 'vitest';
 import { headersFile, redirectsFile, shellPolicy } from './headers.ts';
 
@@ -37,6 +38,12 @@ test('writes them for every page, for static hosting', () => {
   expect(headersFile(config)).toBe(
     `/*\n  Content-Security-Policy: ${shellPolicy(config)}\n  X-Content-Type-Options: nosniff\n${ASSETS}`,
   );
+});
+
+test('production also tells browsers to stay on https', () => {
+  const production = loadSiteConfig(exampleProduction);
+  expect(headersFile(production)).toContain('\n  Strict-Transport-Security: max-age=31536000\n');
+  expect(headersFile(production)).not.toContain('X-Robots-Tag');
 });
 
 test('sends the root to the default locale with a redirect of the server', () => {

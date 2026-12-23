@@ -1,4 +1,5 @@
 import { zipSync, type Zippable } from 'fflate';
+import { blobOf } from './blob.ts';
 
 export interface ArchiveFile {
   readonly name: string;
@@ -14,7 +15,7 @@ export function zipFiles(files: readonly ArchiveFile[]): Blob {
   for (const { name, bytes } of files) entries[unique(name, entries)] = [bytes, { level: 0 }];
   // fflate dates entries now unless told otherwise; a fixed date says nothing about the device.
   const archive = zipSync(entries, { mtime: new Date('1980-01-01T00:00:00Z') });
-  return new Blob([archive], { type: 'application/zip' });
+  return blobOf(archive, 'application/zip');
 }
 
 function unique(name: string, taken: Zippable): string {

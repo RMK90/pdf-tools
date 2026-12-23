@@ -1,0 +1,7 @@
+---
+import NotFound from '../components/NotFound.astro';
+import { defaultLocale } from '../lib/site.ts';
+---
+
+{/* For addresses outside of the languages. The host shows the nearest 404.html of an address. */}
+<NotFound locale={defaultLocale} />

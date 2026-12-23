@@ -1,12 +1,79 @@
 # pdf-tools (working title)
 
-Free PDF tools that respect your privacy. No accounts, no limits on everyday tools, and your documents are never shared with third parties.
+A free website with PDF tools, in English and Arabic. No account, no limits on everyday tools, and
+your files stay on your device: every tool runs in your browser.
 
-- Most tools run entirely in your browser. The file never leaves your device.
-- English and Arabic, with proper right-to-left support.
-- Open source under AGPL-3.0-or-later.
+Not public yet. See `PROJECT_STATE.md` for where the project stands.
 
-Status: early development. See `PROJECT_STATE.md`.
+## The tools
+
+| Group | Tools |
+| --- | --- |
+| Organise pages | Merge, split, extract pages, delete pages, reorder, rotate |
+| Convert | Images to PDF, PDF to images, resize an image |
+| Reduce size | Compress, compress to a set size |
+| Protect | Add a password, remove a password you know |
+| Sign and fill in | Sign with a drawn, typed or uploaded signature, fill in a form, flatten |
+| Edit pages | Watermark, page numbers, header and footer, crop, edit or remove metadata |
+
+Tools for scans, Office files and Arabic text extraction are planned, see `ROADMAP.md`. They will run
+on servers of this project, never on services of others.
+
+## How privacy is enforced
+
+Not by promise only. These hold in the code, and tests fail when one of them breaks.
+
+- **The tools live on an origin of their own.** The pages of the site are on one origin, the tools in
+  a frame from another. Scripts of a page, such as future ads, cannot read what is in the frame. Tests
+  play a hostile page in Chromium, Firefox and WebKit.
+- **The tool origin may talk to nobody.** Its content security policy allows requests to itself only.
+  A test for every tool processes a file in a real browser and fails if anything is requested
+  meanwhile.
+- **Nothing about a document crosses to the page around it.** The two exchange a short list of messages:
+  a state, an error code and a coarse height. No names, no page counts, no text.
+- **Nothing is stored.** No cookies, no browser storage. A test looks in all of it after a file was
+  processed.
+- **The privacy page is checked too.** The build fails when it says something else than the
+  configuration about ads, analytics, other companies or where the tools run.
+- **You can compare.** Every page links to the exact source it was built from, and a check compares every
+  file on the site with that source, byte for byte.
+
+What this does not cover is written down as well: `docs/THREAT_MODEL.md`.
+
+## Run it yourself
+
+You need Git, Node and a recent pnpm (tested from 10.34). pnpm switches to the pinned pnpm and Node versions itself.
+
+```
+pnpm install
+pnpm exec playwright install chromium firefox webkit
+pnpm dev
+```
+
+The site is then at http://localhost:4321, the tools at http://localhost:4322.
+
+## Test it
+
+```
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm i18n:check
+pnpm licences:check
+pnpm build
+pnpm budget:check
+pnpm test:e2e
+```
+
+These also run in CI. `pnpm bench` and its variants measure speed against the budgets of `SPECS.md`. The
+PDF files of the tests are made by scripts in `fixtures/`: the repository holds none. More in
+`docs/TESTING.md`.
+
+Name, addresses, operator and feature flags are settings, in `packages/config`, with environment
+variables such as `SITE_NAME`. If you run a copy of the site for others, set your own, and link to your source as
+the licence asks (`SOURCE_REPOSITORY`).
+
+Contributors: a Git hook accepts only GitHub no-reply commit emails. Set yours with `git config user.email "<id>+<login>@users.noreply.github.com"`.
 
 ## Documents
 
@@ -17,36 +84,11 @@ Status: early development. See `PROJECT_STATE.md`.
 | `DECISIONS.md` | Decision log |
 | `PROJECT_STATE.md` | Current status |
 | `CLAUDE.md` | Working instructions for Claude Code |
+| `docs/THREAT_MODEL.md` | What is protected against whom, and what is not |
+| `docs/LAUNCH.md` | The steps to put the site on its own domain |
 | `docs/THIRD_PARTY.md` | Dependency licence policy and register |
 | `docs/TEST_LIBRARY.md` | Test library and competitor test protocol |
 
-## Development
-
-You need Git, Node and a recent pnpm (tested from 10.34). pnpm switches to the pinned pnpm and Node versions itself.
-
-```
-pnpm install
-pnpm exec playwright install chromium firefox webkit
-pnpm dev
-```
-
-Checks, as run in CI:
-
-```
-pnpm lint
-pnpm typecheck
-pnpm test
-pnpm i18n:check
-pnpm build
-pnpm budget:check
-pnpm test:e2e
-pnpm licences:check
-```
-
-Site settings (name, locales, origins, feature flags) are in `packages/config` and can be overridden with environment variables such as `SITE_NAME`.
-
-Contributors: a Git hook accepts only GitHub no-reply commit emails. Set yours with `git config user.email "<id>+<login>@users.noreply.github.com"`.
-
 ## Licence
 
-AGPL-3.0-or-later. See `LICENSE`.
+AGPL-3.0-or-later. See `LICENSE`. Parts made by others keep their own licences, see `docs/THIRD_PARTY.md`.

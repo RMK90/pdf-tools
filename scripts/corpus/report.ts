@@ -7,6 +7,7 @@ export const operationNames = [
   'merge',
   'assemble',
   'assembleEach',
+  'partsBySize',
   'saveReopen',
   'extractText',
   'compress',

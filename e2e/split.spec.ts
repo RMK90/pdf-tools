@@ -1,6 +1,7 @@
 import { expect, test, type Frame, type Page } from '@playwright/test';
 import { isolate, locales, type Locale } from '@pdf-tools/i18n';
 import { unzipSync } from 'fflate';
+import { collect, generatePdf } from '../fixtures/pdf.ts';
 import { fixtureFile, pdfFile, resultLink } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
 import {
@@ -60,6 +61,13 @@ async function flow(
     },
   });
 }
+
+/** Eight pages of 250 KB each. */
+const heavyFile = () => ({
+  name: 'report.pdf',
+  mimeType: 'application/pdf',
+  buffer: Buffer.from(collect(generatePdf({ kind: 'mixed', pages: 8, bytes: 2_000_000 }))),
+});
 
 const isMobile = (name: string) => name === 'mobile';
 
@@ -155,6 +163,59 @@ for (const locale of ['en', 'ar'] as const) {
           'report-part-3.pdf': [7, 8],
         });
       });
+    });
+
+    test('files of at most a size can be started from, then changed by hand', async ({ page }) => {
+      await flow(
+        page,
+        locale,
+        async (frame, ui) => {
+          const parts = partsOf(frame, ui);
+          const limit = frame.getByLabel(ui.t('parts.sizeLimit'), { exact: true });
+          await limit.fill('0.8');
+          await limit.blur();
+          await press(ui.button(ui.t('parts.bySize')));
+          await expect(ui.status).toHaveText(ui.t('parts.made', { count: 3 }));
+          await expect(parts.field(1)).toHaveValue('1-3');
+          await expect(parts.field(3)).toHaveValue('7-8');
+          await press(ui.start);
+          await expect(frame.getByRole('heading', { name: ui.labels.done })).toBeVisible();
+          const { bytes } = await download(page, resultLink(frame));
+          const files = Object.values(unzipSync(new Uint8Array(bytes)));
+          expect(files.map((file) => pageNumbers(openPdf(file)))).toEqual([
+            [1, 2, 3],
+            [4, 5, 6],
+            [7, 8],
+          ]);
+          for (const file of files) expect(file.length).toBeLessThanOrEqual(800_000);
+          await press(ui.change);
+          await press(ui.cell(4));
+          await expect(parts.field(1)).toHaveValue('1-4');
+        },
+        heavyFile(),
+      );
+    });
+
+    test('a page over the size gets a file of its own, and the tool says so', async ({ page }) => {
+      await flow(
+        page,
+        locale,
+        async (frame, ui) => {
+          const limit = frame.getByLabel(ui.t('parts.sizeLimit'), { exact: true });
+          await limit.fill('0.2');
+          await limit.press('Enter');
+          // By keyboard, as the other button of the quick start.
+          await ui.button(ui.t('parts.bySize')).focus();
+          await page.keyboard.press('Enter');
+          await expect(partsOf(frame, ui).rows).toHaveCount(8);
+          const note = ui.t('parts.tooLarge', { count: 8, pages: '1-8', size: '#' });
+          await expect(frame.locator('.parts-note')).toContainText(note.split('#')[1] ?? '-');
+          await expect(frame.locator('.parts-note')).toContainText('1-8');
+          await press(ui.button(ui.t('parts.every')));
+          await expect(frame.locator('.parts-note')).toHaveText('');
+        },
+        heavyFile(),
+      );
     });
 
     test('splitting at bookmarks says so when there are none', async ({ page }) => {

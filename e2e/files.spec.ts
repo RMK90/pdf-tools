@@ -1,7 +1,7 @@
 import { globSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
-import { absolute, pages } from './site.ts';
+import { absolute, config, pages } from './site.ts';
 
 test('the sitemap lists every indexable page and nothing else', async ({ request }) => {
   const xml = await (await request.get('/sitemap.xml')).text();
@@ -26,7 +26,12 @@ test('the build writes exactly the expected files, with NFC names', () => {
   const dist = path.join(import.meta.dirname, '../apps/web/dist');
   const files = globSync('**/*.html', { cwd: dist }).map((file) => file.replaceAll('\\', '/'));
   // The root has no page: the server redirects it (see _redirects).
-  const expected = pages.map((page) => `${page.path.slice(1)}index.html`);
+  // Unknown addresses get the nearest 404.html.
+  const expected = [
+    ...pages.map((page) => `${page.path.slice(1)}index.html`),
+    '404.html',
+    ...config.locales.map((locale) => `${locale}/404.html`),
+  ];
   expect(files.sort()).toEqual(expected.sort());
   expect(files).toContain('ar/دمج-ملفات-pdf/index.html'.normalize('NFC'));
 });

@@ -43,6 +43,42 @@ const DEVELOPMENT_ORIGINS = {
   api: 'http://localhost:8080',
 };
 
+/** Stands for a value that only the owner can give. No production build accepts one. */
+const PLACEHOLDERS = {
+  OPERATOR_NAME: '[OPERATOR NAME]',
+  CONTACT_EMAIL: 'contact@placeholder.invalid',
+  GOVERNING_LAW_EN: '[GOVERNING LAW]',
+  GOVERNING_LAW_AR: '[القانون الواجب التطبيق]',
+} as const;
+
+/** What a page shows while a setting is missing. */
+export const placeholderTexts: readonly string[] = Object.values(PLACEHOLDERS);
+
+/** Every environment variable that the config reads. */
+export const siteSettings = [
+  'SITE_ENV',
+  'SITE_NAME',
+  'SITE_LOCALES',
+  'SITE_DEFAULT_LOCALE',
+  'SHELL_ORIGIN',
+  'TOOL_ORIGIN',
+  'API_ORIGIN',
+  'SOURCE_REPOSITORY',
+  'SOURCE_REVISION',
+  'FEATURE_ADS',
+  'AD_MIN_DISTANCE_PX',
+  'OPERATOR_NAME',
+  'CONTACT_EMAIL',
+  'GOVERNING_LAW_EN',
+  'GOVERNING_LAW_AR',
+  'GOOGLE_SITE_VERIFICATION',
+  'BING_SITE_VERIFICATION',
+] as const;
+
+const text = z.string().trim().min(1);
+/** What a search engine gives to prove that a site is one's own. */
+const token = z.string().regex(/^[\w-]+$/, 'must be the value alone, without markup');
+
 const siteConfigSchema = z
   .object({
     siteEnv: z.enum(siteEnvs).default('development'),
@@ -70,6 +106,8 @@ const siteConfigSchema = z
     }),
     flags: z.object({
       ads: z.stringbool({ truthy: ['true'], falsy: ['false'] }).default(false),
+      /** There are none yet. On purpose not read from the environment. */
+      analytics: z.boolean().default(false),
     }),
     ads: z.object({
       /** Empty space that is kept between an ad and everything else, the tool frame above all. */
@@ -91,6 +129,24 @@ const siteConfigSchema = z
     thirdParty: z
       .object({ scriptOrigins: z.array(secureOrigin), frameOrigins: z.array(secureOrigin) })
       .default({ scriptOrigins: [], frameOrigins: [] }),
+    /** Serves the files of both sites, and so sees the requests for them (D-031). */
+    hosting: z.object({ provider: text }).default({ provider: 'Cloudflare' }),
+    /** Who answers for the site, as the legal pages say. */
+    operator: z.object({
+      name: text.default(PLACEHOLDERS.OPERATOR_NAME),
+      contactEmail: z.email().default(PLACEHOLDERS.CONTACT_EMAIL),
+      /** As it reads in a sentence, in the language of each page. */
+      governingLaw: z.object({
+        en: text.default(PLACEHOLDERS.GOVERNING_LAW_EN),
+        ar: text.default(PLACEHOLDERS.GOVERNING_LAW_AR),
+      }),
+    }),
+    /** When the text of a legal page last changed. Change it together with the text. */
+    legal: z
+      .object({ privacyUpdated: z.iso.date(), termsUpdated: z.iso.date() })
+      .default({ privacyUpdated: '2026-12-23', termsUpdated: '2026-12-23' }),
+    /** Shown on every page of the shell once given. */
+    verification: z.object({ google: token.optional(), bing: token.optional() }),
     /** Limits per job for tools that run in the browser, over all files together (D-025). */
     limits: z
       .object({
@@ -149,11 +205,73 @@ export function loadSiteConfig(env: Env = {}): SiteConfig {
     source: { repository: env.SOURCE_REPOSITORY, revision: env.SOURCE_REVISION },
     flags: { ads: env.FEATURE_ADS },
     ads: { adMinDistancePx: env.AD_MIN_DISTANCE_PX },
+    operator: {
+      name: env.OPERATOR_NAME,
+      contactEmail: env.CONTACT_EMAIL,
+      governingLaw: { en: env.GOVERNING_LAW_EN, ar: env.GOVERNING_LAW_AR },
+    },
+    verification: { google: env.GOOGLE_SITE_VERIFICATION, bing: env.BING_SITE_VERIFICATION },
   });
   if (!result.success) {
     throw new Error(`Invalid site config\n${z.prettifyError(result.error)}`);
   }
+  if (result.data.siteEnv === 'production') {
+    // The default name is a working title, so the real one must be given, even if it is the same.
+    const missing = [
+      ...(env.SITE_NAME === undefined ? ['SITE_NAME'] : []),
+      ...placeholdersIn(result.data),
+    ];
+    if (missing.length > 0) {
+      throw new Error(`A production build needs real values for ${missing.join(', ')}`);
+    }
+  }
   return result.data;
+}
+
+/** The settings that still hold a placeholder. */
+export function placeholdersIn({ operator }: Pick<SiteConfig, 'operator'>): string[] {
+  const values: Record<keyof typeof PLACEHOLDERS, string> = {
+    OPERATOR_NAME: operator.name,
+    CONTACT_EMAIL: operator.contactEmail,
+    GOVERNING_LAW_EN: operator.governingLaw.en,
+    GOVERNING_LAW_AR: operator.governingLaw.ar,
+  };
+  return Object.entries(values)
+    .filter(([, value]) => placeholderTexts.includes(value))
+    .map(([name]) => name);
+}
+
+/**
+ * Browsers that have been here once never ask over plain http again. Not for other names of the
+ * domain, which may have uses of their own.
+ */
+export function strictTransport({
+  siteEnv,
+}: Pick<SiteConfig, 'siteEnv'>): Readonly<Record<string, string>> {
+  return siteEnv === 'production' ? { 'Strict-Transport-Security': 'max-age=31536000' } : {};
+}
+
+/** What the privacy page depends on. The page states these, and a build fails when they differ. */
+export interface PrivacyFacts {
+  /** Where the tools run: 1 is the browser. */
+  readonly tiers: readonly number[];
+  readonly thirdParties: readonly string[];
+  readonly analytics: boolean;
+  readonly ads: boolean;
+  readonly hosting: string;
+}
+
+export function privacyFacts(
+  { thirdParty, flags, hosting }: Pick<SiteConfig, 'thirdParty' | 'flags' | 'hosting'>,
+  tiers: readonly number[],
+): PrivacyFacts {
+  return {
+    tiers: [...new Set(tiers)].sort(),
+    thirdParties: [...new Set([...thirdParty.scriptOrigins, ...thirdParty.frameOrigins])].sort(),
+    analytics: flags.analytics,
+    ads: flags.ads,
+    hosting: hosting.provider,
+  };
 }
 
 /** A staging site must not show up in search results, nor compete with the real one later. */

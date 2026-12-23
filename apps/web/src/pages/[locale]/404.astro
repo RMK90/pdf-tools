@@ -1,0 +1,16 @@
+---
+import type { Locale } from '@pdf-tools/i18n';
+import NotFound from '../../components/NotFound.astro';
+import { siteLocales } from '../../lib/site.ts';
+
+/** Built as a folder like every page, then put where hosts look for it: see astro.config.ts. */
+export function getStaticPaths() {
+  return siteLocales.map((locale) => ({ params: { locale }, props: { locale } }));
+}
+
+interface Props {
+  locale: Locale;
+}
+---
+
+<NotFound locale={Astro.props.locale} />

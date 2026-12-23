@@ -116,6 +116,7 @@ export function connectEngine(port: Port): RemoteEngine {
     outlinePages: call('outlinePages'),
     assemble: call('assemble'),
     assembleEach: call('assembleEach'),
+    partsBySize: call('partsBySize'),
     renderPage: call('renderPage'),
     renderThumbnail: call('renderThumbnail'),
     renderPicture: call('renderPicture'),

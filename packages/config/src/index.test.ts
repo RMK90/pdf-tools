@@ -1,5 +1,21 @@
 import { describe, expect, test } from 'vitest';
-import { isHiddenFromSearch, loadSiteConfig, robotsTxt } from './index.ts';
+import {
+  isHiddenFromSearch,
+  loadSiteConfig,
+  placeholdersIn,
+  privacyFacts,
+  robotsTxt,
+  strictTransport,
+} from './index.ts';
+
+/** What a production build needs besides its origins. */
+const real = {
+  SITE_NAME: 'Example',
+  OPERATOR_NAME: 'Example Operator',
+  CONTACT_EMAIL: 'contact@pdf-tools.example',
+  GOVERNING_LAW_EN: 'the law of Examplia',
+  GOVERNING_LAW_AR: 'قانون إكزامبليا',
+};
 
 describe('defaults', () => {
   test('an empty environment gives the default config', () => {
@@ -13,7 +29,7 @@ describe('defaults', () => {
         tool: 'http://localhost:4322',
         api: 'http://localhost:8080',
       },
-      flags: { ads: false },
+      flags: { ads: false, analytics: false },
       ads: {
         adMinDistancePx: 120,
         slots: {
@@ -22,6 +38,14 @@ describe('defaults', () => {
         },
       },
       thirdParty: { scriptOrigins: [], frameOrigins: [] },
+      hosting: { provider: 'Cloudflare' },
+      operator: {
+        name: '[OPERATOR NAME]',
+        contactEmail: 'contact@placeholder.invalid',
+        governingLaw: { en: '[GOVERNING LAW]', ar: '[القانون الواجب التطبيق]' },
+      },
+      legal: { privacyUpdated: '2026-12-23', termsUpdated: '2026-12-23' },
+      verification: {},
       limits: {
         desktop: { bytes: 200_000_000, pages: 4000 },
         mobile: { bytes: 60_000_000 },
@@ -61,7 +85,7 @@ describe('overrides', () => {
     ['true', true],
     ['false', false],
   ])('reads FEATURE_ADS=%s', (value, expected) => {
-    expect(loadSiteConfig({ FEATURE_ADS: value }).flags).toEqual({ ads: expected });
+    expect(loadSiteConfig({ FEATURE_ADS: value }).flags.ads).toBe(expected);
   });
 
   test('reads the source repository and revision', () => {
@@ -82,6 +106,24 @@ describe('overrides', () => {
     expect(loadSiteConfig(env).thirdParty).toEqual({ scriptOrigins: [], frameOrigins: [] });
   });
 
+  test('reads who runs the site, with a governing law in each language', () => {
+    expect(loadSiteConfig(real).operator).toEqual({
+      name: 'Example Operator',
+      contactEmail: 'contact@pdf-tools.example',
+      governingLaw: { en: 'the law of Examplia', ar: 'قانون إكزامبليا' },
+    });
+  });
+
+  test('reads the values that prove the site to search engines', () => {
+    const env = { GOOGLE_SITE_VERIFICATION: 'abc-DEF_123', BING_SITE_VERIFICATION: '0A1B' };
+    expect(loadSiteConfig(env).verification).toEqual({ google: 'abc-DEF_123', bing: '0A1B' });
+  });
+
+  // The privacy page says that there is none. Turning it on is a change of the code and the page.
+  test('analytics cannot be turned on from outside', () => {
+    expect(loadSiteConfig({ FEATURE_ANALYTICS: 'true' }).flags.analytics).toBe(false);
+  });
+
   test('ignores unrelated variables', () => {
     expect(loadSiteConfig({ PATH: '/bin' })).toEqual(loadSiteConfig({}));
   });
@@ -91,7 +133,7 @@ describe('environments', () => {
   const hosts = { SHELL_ORIGIN: 'https://shell.example', TOOL_ORIGIN: 'https://tool.example' };
 
   test.each(['development', 'staging', 'production'])('reads SITE_ENV=%s', (siteEnv) => {
-    expect(loadSiteConfig({ SITE_ENV: siteEnv, ...hosts }).siteEnv).toBe(siteEnv);
+    expect(loadSiteConfig({ SITE_ENV: siteEnv, ...hosts, ...real }).siteEnv).toBe(siteEnv);
   });
 
   test('a published site has no API origin until one is given', () => {
@@ -104,7 +146,7 @@ describe('environments', () => {
   test('only staging is hidden from search engines', () => {
     expect(
       ['development', 'staging', 'production'].map((siteEnv) =>
-        isHiddenFromSearch(loadSiteConfig({ SITE_ENV: siteEnv, ...hosts })),
+        isHiddenFromSearch(loadSiteConfig({ SITE_ENV: siteEnv, ...hosts, ...real })),
       ),
     ).toEqual([false, true, false]);
   });
@@ -124,7 +166,36 @@ describe('environments', () => {
     ['without https', { ...hosts, SHELL_ORIGIN: 'http://shell.example' }, /origins\.shell/],
   ])('a published site is refused %s', (_name, env, message) => {
     expect(() => loadSiteConfig({ SITE_ENV: 'staging', ...env })).toThrow(message);
-    expect(() => loadSiteConfig({ SITE_ENV: 'production', ...env })).toThrow(message);
+    expect(() => loadSiteConfig({ SITE_ENV: 'production', ...env, ...real })).toThrow(message);
+  });
+
+  test.each(Object.keys(real))('production is refused without %s', (name) => {
+    const env = { SITE_ENV: 'production', ...hosts, ...real, [name]: undefined };
+    expect(() => loadSiteConfig(env)).toThrow(new RegExp(`real values.*${name}`));
+  });
+
+  test('production is refused while a placeholder is given as the value', () => {
+    const env = { SITE_ENV: 'production', ...hosts, ...real, OPERATOR_NAME: '[OPERATOR NAME]' };
+    expect(() => loadSiteConfig(env)).toThrow(/OPERATOR_NAME/);
+  });
+
+  test('elsewhere placeholders are allowed, and listed', () => {
+    const staging = loadSiteConfig({ SITE_ENV: 'staging', ...hosts });
+    expect(placeholdersIn(staging)).toEqual([
+      'OPERATOR_NAME',
+      'CONTACT_EMAIL',
+      'GOVERNING_LAW_EN',
+      'GOVERNING_LAW_AR',
+    ]);
+    expect(placeholdersIn(loadSiteConfig(real))).toEqual([]);
+  });
+
+  test('only production tells browsers to stay on https', () => {
+    const headerOf = (siteEnv: string) =>
+      strictTransport(loadSiteConfig({ SITE_ENV: siteEnv, ...hosts, ...real }));
+    expect(headerOf('production')).toEqual({ 'Strict-Transport-Security': 'max-age=31536000' });
+    expect(headerOf('staging')).toEqual({});
+    expect(headerOf('development')).toEqual({});
   });
 });
 
@@ -148,6 +219,8 @@ describe('invalid input is rejected', () => {
     ['shortened revision', { SOURCE_REVISION: '0123abc' }, /source\.revision/],
     ['flag that is not true or false', { FEATURE_ADS: 'yes' }, /flags\.ads/],
     ['negative ad distance', { AD_MIN_DISTANCE_PX: '-1' }, /ads\.adMinDistancePx/],
+    ['email that is none', { CONTACT_EMAIL: 'me' }, /operator\.contactEmail/],
+    ['verification with markup', { GOOGLE_SITE_VERIFICATION: '"><' }, /verification\.google/],
     ['blank ad distance', { AD_MIN_DISTANCE_PX: '' }, /ads\.adMinDistancePx/],
   ])('%s', (_name, env, message) => {
     expect(() => loadSiteConfig(env)).toThrow(message);
@@ -171,5 +244,20 @@ describe('robots.txt', () => {
     expect(robotsTxt(loadSiteConfig({}), 'https://a.example/sitemap.xml')).toBe(
       'User-agent: *\nAllow: /\n\nSitemap: https://a.example/sitemap.xml\n',
     );
+  });
+});
+
+test('the facts that the privacy page states come from the config and the tiers in use', () => {
+  const config = loadSiteConfig({ FEATURE_ADS: 'true' });
+  const thirdParty = {
+    scriptOrigins: ['https://b.example', 'https://a.example'],
+    frameOrigins: ['https://a.example'],
+  };
+  expect(privacyFacts({ ...config, thirdParty }, [2, 1, 1])).toEqual({
+    tiers: [1, 2],
+    thirdParties: ['https://a.example', 'https://b.example'],
+    analytics: false,
+    ads: true,
+    hosting: 'Cloudflare',
   });
 });

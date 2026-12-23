@@ -7,7 +7,7 @@ const hidden = tool({ id: 'hidden', slugs: { en: 'hidden', ar: 'مخفي' }, noi
 const pages = buildPages([tool({ variants }), hidden], ['en', 'ar']);
 
 describe('buildPages', () => {
-  test('creates home, tool and variant pages in every locale', () => {
+  test('creates home, tool, variant and legal pages in every locale', () => {
     expect(pages.map((page) => page.path)).toEqual([
       '/en/',
       '/ar/',
@@ -19,6 +19,10 @@ describe('buildPages', () => {
       '/ar/مخفي/',
       '/en/hidden/small/',
       '/ar/مخفي/صغير/',
+      '/en/privacy/',
+      '/ar/سياسة-الخصوصية/',
+      '/en/terms/',
+      '/ar/شروط-الاستخدام/',
     ]);
   });
 
@@ -36,9 +40,22 @@ describe('buildPages', () => {
     expect(ids).toEqual(['hidden', 'hidden', 'hidden/v', 'hidden/v']);
   });
 
+  test('legal pages can be found by search engines, and belong to no tool', () => {
+    const legal = pages.filter((page) => page.legal !== undefined);
+    expect(legal.map(({ id, legal: which }) => [id, which])).toEqual([
+      ['privacy', 'privacy'],
+      ['privacy', 'privacy'],
+      ['terms', 'terms'],
+      ['terms', 'terms'],
+    ]);
+    expect(legal.every(({ indexable, tool: owner }) => indexable && owner === undefined)).toBe(
+      true,
+    );
+  });
+
   test('builds only the requested locales', () => {
     const [home, ...rest] = buildPages([tool()], ['ar']);
     expect(home?.alternates).toEqual({ ar: '/ar/' });
-    expect(rest).toHaveLength(1);
+    expect(rest).toHaveLength(3);
   });
 });

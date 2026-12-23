@@ -229,6 +229,8 @@ interface Result {
   readonly rotate: WorkTimes;
   /** One file per page of 2,000 pages: making the plan, then making the 2,000 files. */
   readonly parts: WorkTimes;
+  /** Working out the files of at most 10 MB of one of 100 MB. */
+  readonly bySize: WorkTimes;
   readonly split: WorkTimes | undefined;
   /** Carrying a page across 2,000 in reorder. */
   readonly drag: DragTimes;
@@ -266,6 +268,12 @@ async function measure(
     const parts = await splitting.frame.evaluate<WorkTimes>(
       measureClick(t('parts.single'), t('parts.made', { count: 2000 })),
     );
+    const sizing = await openTool(browser, 'split', files.large);
+    // Eleven files of at most 10 MB, the size that the tool starts with.
+    const bySize = await sizing.frame.evaluate<WorkTimes>(
+      measureClick(t('parts.bySize'), t('parts.made', { count: 11 })),
+    );
+    await sizing.page.close();
     const split = splitsAll ? await splitting.frame.evaluate<WorkTimes>(MEASURE_WORK) : undefined;
     await splitting.page.close();
 
@@ -275,7 +283,7 @@ async function measure(
 
     const peak = type === chromium ? await rendererPeak(browser) : undefined;
     const memory = peak === undefined ? undefined : peak / MB;
-    return { long, huge, extract, rotate, parts, split, drag, memory };
+    return { long, huge, extract, rotate, parts, bySize, split, drag, memory };
   } finally {
     await browser.close();
   }
@@ -307,6 +315,7 @@ try {
         result.extract.stall,
         result.rotate.stall,
         result.parts.stall,
+        result.bySize.stall,
         result.split?.stall ?? 0,
       ),
     );
@@ -356,6 +365,7 @@ try {
         shown(worst(({ rotate }) => rotate.time)),
         shown(worst(({ parts }) => parts.time)),
         shown(splitTime),
+        shown(worst(({ bySize }) => bySize.time)),
         shown(worst(({ drag }) => drag.longestFrame)),
         shown(dragShare === undefined ? undefined : dragShare * 100, 1),
         shown(worst(({ memory }) => memory)),
@@ -368,8 +378,8 @@ try {
 }
 console.log(
   [
-    '| Browser | 2,000 pages: first screen of pictures (ms) | 4,000 pages: first screen (ms) | Longest stall (ms) | Scrolling: longest frame (ms) | Frames over 50 ms (%) | Pictures in view after scrolling (ms) | 100 MB: extract half (ms) | 100 MB: rotate all (ms) | 2,000 parts: plan (ms) | 2,000 parts: split (ms) | Dragging: longest frame (ms) | Dragging: frames over 50 ms (%) | Process memory (MB) |',
-    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+    '| Browser | 2,000 pages: first screen of pictures (ms) | 4,000 pages: first screen (ms) | Longest stall (ms) | Scrolling: longest frame (ms) | Frames over 50 ms (%) | Pictures in view after scrolling (ms) | 100 MB: extract half (ms) | 100 MB: rotate all (ms) | 2,000 parts: plan (ms) | 2,000 parts: split (ms) | 100 MB: find files of 10 MB (ms) | Dragging: longest frame (ms) | Dragging: frames over 50 ms (%) | Process memory (MB) |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
     ...rows,
   ].join('\n'),
 );

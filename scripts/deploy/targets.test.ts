@@ -1,0 +1,83 @@
+import { readFileSync } from 'node:fs';
+import { loadSiteConfig, siteSettings } from '@pdf-tools/config';
+import { exampleProduction, exampleSettings as example } from '@pdf-tools/config/example';
+import { describe, expect, test } from 'vitest';
+import {
+  PRODUCTION_SETTINGS,
+  productionEnv,
+  productionTargets,
+  readSettings,
+  stagingEnv,
+  stagingTargets,
+} from './targets.ts';
+import { workerConfig } from './worker-config.ts';
+
+describe('settings of a production site', () => {
+  test('the file of the repository offers every setting that a launch needs', () => {
+    const names = readFileSync(PRODUCTION_SETTINGS, 'utf8').matchAll(/^(\w+)=/gm);
+    expect([...names].map(([, name]) => name).sort()).toEqual(
+      [...Object.keys(example), 'GOOGLE_SITE_VERIFICATION', 'BING_SITE_VERIFICATION'].sort(),
+    );
+  });
+
+  test('a blank line in the file is a setting that is not given', () => {
+    expect(readSettings('# note\nSITE_NAME="My Site"\nCONTACT_EMAIL=\n')).toEqual({
+      SITE_NAME: 'My Site',
+    });
+  });
+
+  test('a name that the site does not know is a typing error', () => {
+    expect(() => readSettings('SITENAME=x')).toThrow(/SITENAME/);
+  });
+
+  test('only the file counts, not what this computer happens to have set', () => {
+    const base = { PATH: '/bin', FEATURE_ADS: 'true', SITE_ENV: 'staging', OPERATOR_NAME: 'X' };
+    expect(productionEnv(base, example)).toEqual({ PATH: '/bin', ...exampleProduction });
+    const staging = stagingEnv(base);
+    expect(staging).toMatchObject({ PATH: '/bin', SITE_ENV: 'staging' });
+    expect(staging).not.toHaveProperty('FEATURE_ADS');
+    expect(staging).not.toHaveProperty('OPERATOR_NAME');
+  });
+
+  test('the config reads no setting that the list leaves out', () => {
+    const seen = new Set<string>();
+    loadSiteConfig(
+      new Proxy(
+        {},
+        {
+          get: (_target, name) => {
+            seen.add(String(name));
+            return undefined;
+          },
+        },
+      ),
+    );
+    expect([...seen].sort()).toEqual([...siteSettings].sort());
+  });
+});
+
+describe('the Workers', () => {
+  const targets = productionTargets(example);
+
+  test('production answers at its own names only', () => {
+    expect(workerConfig('shell', targets.shell, 'out')).toMatchObject({
+      name: 'pdf-tools-shell',
+      routes: [{ pattern: 'shell.pdf-tools.example', custom_domain: true }],
+      workers_dev: false,
+      preview_urls: false,
+      observability: { enabled: false },
+    });
+    expect(targets.tool.origin).toBe('https://tool.pdf-tools.example');
+  });
+
+  test('staging stays at workers.dev', () => {
+    const config = workerConfig('shell', stagingTargets.shell, 'out');
+    expect(config).toMatchObject({ workers_dev: true, preview_urls: false });
+    expect(config).not.toHaveProperty('routes');
+  });
+
+  test('the shell has pages for unknown addresses, the tool origin plain answers', () => {
+    expect(workerConfig('shell', targets.shell, 'out').assets.not_found_handling).toBe('404-page');
+    expect(workerConfig('tool', targets.tool, 'out').assets.not_found_handling).toBe('none');
+  });
+});

@@ -1,6 +1,14 @@
-import { loadSiteConfig } from '@pdf-tools/config';
+import { loadSiteConfig, privacyFacts } from '@pdf-tools/config';
 import { sourceRevision } from '@pdf-tools/config/revision';
-import { isLocale, toolContent, type Locale, type PageContent } from '@pdf-tools/i18n';
+import {
+  isLocale,
+  statedPrivacyFacts,
+  toolContent,
+  type LegalId,
+  type Locale,
+  type PageContent,
+} from '@pdf-tools/i18n';
+import { privacyDrift } from './privacy.ts';
 import { buildPages, tools, type Page } from '@pdf-tools/tools';
 
 export const config = loadSiteConfig(process.env);
@@ -12,9 +20,35 @@ export const pages = buildPages(tools, siteLocales);
 export const revision = sourceRevision(config);
 export const sourceUrl = `${config.source.repository}/tree/${revision}`;
 
+/** What is true of this build. The privacy page carries it, for the checks of a deployment. */
+export const facts = privacyFacts(
+  config,
+  tools.map(({ tier }) => tier),
+);
+const drift = privacyDrift(statedPrivacyFacts, facts, config.siteEnv);
+if (drift.length > 0) {
+  throw new Error(`The privacy page is not true of this build\n${drift.join('\n')}`);
+}
+
 /** Absolute, percent-encoded URL on the shell origin. */
 export function absoluteUrl(path: string): string {
   return new URL(path, config.origins.shell).href;
+}
+
+/** The tools that the home page shows, with the group of each. */
+export function listedTools(locale: Locale) {
+  return pages.flatMap((page) =>
+    page.locale === locale && page.indexable && page.tool && page.variant === undefined
+      ? [{ group: page.tool.group, page }]
+      : [],
+  );
+}
+
+/** The path of a legal page, for the links at the bottom of every page. */
+export function legalPath(id: LegalId, locale: Locale): string {
+  const found = pages.find((page) => page.legal === id && page.locale === locale);
+  if (found === undefined) throw new Error(`No page "${id}" in "${locale}"`);
+  return found.path;
 }
 
 /** The frame document of a tool page: on the tool origin, at the same path. */

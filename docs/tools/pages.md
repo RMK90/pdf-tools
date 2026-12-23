@@ -33,9 +33,16 @@ was, without a target, exactly as merge treats it.
 
 A split is a list of parts that people build (`packages/ui/src/split-parts.ts`). Each part is one
 file, and a page is in at most one part, so pages next to each other in two parts always make two
-files. Pages in no part are left out, and the tool names them. Quick starts (every few pages, at
-top-level bookmarks, one file per page) fill a plan that can still be changed by hand. Undo and redo
+files. Pages in no part are left out, and the tool names them. Quick starts (every few pages, by
+file size, at top-level bookmarks, one file per page) fill a plan that can still be changed by hand. Undo and redo
 cover parts, order, turns and deletions; choosing pages and making a part active are not steps.
+
+**By file size** (`packages/pdf-core/src/parts-by-size.ts`). A megabyte is 1,000,000 bytes, as in the
+compress tools. Pages share fonts and pictures, so sizes cannot be added up: the engine saves trial
+files and searches for the last page that still fits, starting from a guess by the part before. Each
+file gets as many pages as fit, with 1 KB to spare for what a password adds. A page that is too large
+alone becomes a file of its own, and the tool says how many there are. Changing the parts by hand
+afterwards may exceed the limit again.
 
 ## Names of the results
 

@@ -67,6 +67,9 @@ the home page: https://pdf-tools-staging-shell.pdf-tools-staging.workers.dev/en/
 14. **Split, quick start.** Start again with `small-2.pdf`. Set "Pages in each file" to 2 and tap
     "Every few pages": three files. Tap the row of file 1, then tap page 3: it moves into file 1.
     Tap "One file per page": five files. Split and download all.
+    Then start again with `large-55mb.pdf`. Set "Largest size of a file (MB)" to 10 and tap "By file size"
+    ("حسب حجم الملف"). It counts for a moment, then the list shows several files. Split and download
+    one: the phone should show it as 10 MB or less. Note roughly how long the counting took.
 15. **Extract.** Open "Extract pages from a PDF" with `small-2.pdf`. Tap pages 2 and 4. Extract and
     download: the file should have those two pages.
 16. **Delete.** Open "Delete pages from a PDF" with `small-2.pdf`. Tap page 1: it should say it

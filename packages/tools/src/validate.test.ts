@@ -18,6 +18,13 @@ describe('findRegistryProblems', () => {
     expect(findRegistryProblems(tools, { merge: content('v'), split: content('v') })).toEqual([]);
   });
 
+  test('a tool cannot take the address of a legal page', () => {
+    const taken = tool({ slugs: { en: 'privacy', ar: 'دمج' } });
+    expect(findRegistryProblems([taken], { merge: content() }).join()).toMatch(
+      /slug "privacy" is repeated/,
+    );
+  });
+
   test.each([
     ['repeated tool id', [tool(), { ...second, id: 'merge' }], /tool id "merge" is repeated/],
     [

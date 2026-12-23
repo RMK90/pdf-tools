@@ -7,10 +7,10 @@ export const split: ToolContent<Locale> = {
     en: {
       title: 'Split a PDF online for free',
       description:
-        'Split a PDF into several files: click the pages of each file, type them, or split every few pages, at bookmarks or into single pages. Free, without an account, and your file is never uploaded.',
+        'Split a PDF into several files: click the pages of each file, type them, or split every few pages, by file size, at bookmarks or into single pages. Free, without an account, and your file is never uploaded.',
       h1: 'Split a PDF',
       intro:
-        'Cut one PDF into several smaller files. Build each file by clicking its pages, or start from every few pages, the chapter bookmarks, or one file per page, and change it from there. It all happens in your browser.',
+        'Cut one PDF into several smaller files. Build each file by clicking its pages, or start from every few pages, a largest file size, the chapter bookmarks, or one file per page, and change it from there. It all happens in your browser.',
       howTo: [
         'Choose your PDF file, or drop it on the tool.',
         'Click the pages of the first file. Select “Add another file”, then click the pages of the next one. You can also type the pages of each file, or start with a quick choice such as every few pages.',
@@ -38,16 +38,21 @@ export const split: ToolContent<Locale> = {
           answer:
             'A new file starts at every page that a top-level bookmark leads to, such as each chapter. Pages before the first bookmark become a file of their own. You can change the files afterwards.',
         },
+        {
+          question: 'How do I split a PDF into files small enough to send?',
+          answer:
+            'Type the largest size of a file, such as 10 MB for an email, and select “By file size”. Each file takes as many pages as fit, in their order, and is never above that size. The tool measures the real files, so this can take a few seconds for a large PDF. A page that is larger by itself gets a file of its own, and the tool tells you which. To make such pages smaller, compress the PDF first. Files you change by hand afterwards are not measured again.',
+        },
         ...pageQuestions.en,
       ],
     },
     ar: {
       title: 'تقسيم ملف PDF أونلاين مجانًا',
       description:
-        'قسّم ملف PDF إلى عدة ملفات: انقر صفحات كل ملف أو اكتبها، أو قسّمه كل بضع صفحات أو عند الإشارات المرجعية أو إلى صفحات منفردة. مجانًا ومن دون حساب، ولا يُرفع ملفك أبدًا.',
+        'قسّم ملف PDF إلى عدة ملفات: انقر صفحات كل ملف أو اكتبها، أو قسّمه كل بضع صفحات أو حسب حجم الملف أو عند الإشارات المرجعية أو إلى صفحات منفردة. مجانًا ومن دون حساب، ولا يُرفع ملفك أبدًا.',
       h1: 'تقسيم ملف PDF',
       intro:
-        'قسّم ملف PDF واحدًا إلى ملفات أصغر. كوّن كل ملف بالنقر على صفحاته، أو ابدأ بالتقسيم كل بضع صفحات أو عند الإشارات المرجعية للفصول أو بملف لكل صفحة، ثم عدّل ما تشاء. يتم كل ذلك داخل متصفحك.',
+        'قسّم ملف PDF واحدًا إلى ملفات أصغر. كوّن كل ملف بالنقر على صفحاته، أو ابدأ بالتقسيم كل بضع صفحات أو بحجم أقصى للملف أو عند الإشارات المرجعية للفصول أو بملف لكل صفحة، ثم عدّل ما تشاء. يتم كل ذلك داخل متصفحك.',
       howTo: [
         'اختر ملف PDF، أو أفلِته فوق الأداة.',
         'انقر صفحات الملف الأول. ثم اضغط «أضف ملفًا آخر» وانقر صفحات الملف التالي. ويمكنك أيضًا كتابة صفحات كل ملف، أو البدء باختيار سريع مثل التقسيم كل بضع صفحات.',
@@ -74,6 +79,11 @@ export const split: ToolContent<Locale> = {
           question: 'ماذا يعني التقسيم عند الإشارات المرجعية؟',
           answer:
             'يبدأ ملف جديد عند كل صفحة تؤدي إليها إشارة مرجعية رئيسية، مثل كل فصل. وتصبح الصفحات التي تسبق أول إشارة ملفًا مستقلًا. ويمكنك تعديل الملفات بعد ذلك.',
+        },
+        {
+          question: 'كيف أقسّم ملف PDF إلى ملفات صغيرة يمكن إرسالها؟',
+          answer:
+            'اكتب أقصى حجم للملف، مثل 10 ميجابايت للبريد الإلكتروني، ثم اضغط «حسب حجم الملف». يأخذ كل ملف أكبر عدد من الصفحات يتسع له، بترتيبها، ولا يتجاوز هذا الحجم أبدًا. تقيس الأداة الملفات الفعلية، لذلك قد يستغرق الأمر بضع ثوانٍ مع الملفات الكبيرة. وإذا كانت صفحة واحدة أكبر من هذا الحجم وُضعت في ملف مستقل، وتخبرك الأداة برقمها. ولتصغير مثل هذه الصفحات، اضغط ملف PDF أولًا. ولا تعيد الأداة قياس الملفات التي تعدّلها يدويًا بعد ذلك.',
         },
         ...pageQuestions.ar,
       ],

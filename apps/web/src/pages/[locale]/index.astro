@@ -3,11 +3,11 @@ import { createTranslator } from '@pdf-tools/i18n';
 import { groupTools, type Page } from '@pdf-tools/tools';
 import ToolCards from '../../components/ToolCards.astro';
 import Base from '../../layouts/Base.astro';
-import { pages } from '../../lib/site.ts';
+import { listedTools, pages } from '../../lib/site.ts';
 
 export function getStaticPaths() {
   return pages
-    .filter((page) => !page.tool)
+    .filter((page) => page.id === 'home')
     .map((page) => ({ params: { locale: page.locale }, props: { page } }));
 }
 
@@ -17,13 +17,7 @@ interface Props {
 
 const { page } = Astro.props;
 const t = createTranslator(page.locale);
-const groups = groupTools(
-  pages.flatMap((toolPage) => {
-    const { locale, indexable, tool, variant } = toolPage;
-    const isListed = locale === page.locale && indexable && variant === undefined;
-    return isListed && tool !== undefined ? [{ group: tool.group, page: toolPage }] : [];
-  }),
-);
+const groups = groupTools(listedTools(page.locale));
 ---
 
 <Base page={page} text={{ title: t('home.title'), description: t('home.description') }}>

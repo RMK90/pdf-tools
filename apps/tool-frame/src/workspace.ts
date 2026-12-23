@@ -9,6 +9,7 @@ import {
   type RemoteContent,
   type RemoteEngine,
   type SeenBox,
+  type SizedParts,
 } from '@pdf-tools/pdf-core';
 import {
   checkIntake,
@@ -265,6 +266,20 @@ export class Workspace implements ToolModel {
       const [content] = await this.#engineSession().engine.contentBoxes(id, [page]);
       return withSpace(content, shape, space);
     } catch {
+      return undefined;
+    }
+  }
+
+  async partsBySize(maxBytes: number, onProgress?: OnProgress): Promise<SizedParts | undefined> {
+    const [entry] = this.#state.files;
+    if (entry?.state.type !== 'ready') return undefined;
+    const session = this.#engineSession();
+    try {
+      const id = await this.#idOf(entry.key, entry.file);
+      const found = await session.engine.partsBySize(id, maxBytes, onProgress);
+      return this.#has(entry.key) ? found : undefined;
+    } catch {
+      this.#giveUp(session);
       return undefined;
     }
   }

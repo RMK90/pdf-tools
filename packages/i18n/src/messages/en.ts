@@ -166,6 +166,13 @@ export const en = {
   'parts.every': 'Every few pages',
   'parts.bookmarks': 'At bookmarks',
   'parts.single': 'One file per page',
+  'parts.sizeLimit': 'Largest size of a file (MB)',
+  'parts.bySize': 'By file size',
+  'parts.measuring': 'Working out which pages fit…',
+  'parts.tooLarge': {
+    one: 'Page {pages} is larger than {size} by itself, so it gets a file of its own.',
+    other: 'Pages {pages} are each larger than {size}, so each one gets a file of its own.',
+  },
   'parts.clear': 'Clear all',
   'parts.needsOne': 'Put at least one page in a file.',
   'parts.keys':
@@ -289,4 +296,13 @@ export const en = {
     'Some text has characters that cannot be written. Use Arabic, Latin, Greek or Cyrillic letters.',
   'footer.source': 'Source code (version {revision})',
   'footer.notices': 'Third-party notices',
+  'footer.privacy': 'Privacy',
+  'footer.terms': 'Terms of use',
+  'legal.updated': 'Last updated: {date}',
+  'legal.source': 'this version of the source code',
+  'notFound.title': 'Page not found',
+  'notFound.text':
+    'There is no page at this address. It may have moved, or the address may be mistyped.',
+  'notFound.home': 'Go to the home page',
+  'notFound.groups': 'Or look for a tool',
 } as const satisfies Catalogue;

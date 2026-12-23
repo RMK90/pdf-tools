@@ -1,8 +1,9 @@
 import type { Locale } from '@pdf-tools/i18n';
+import type { LegalId } from '@pdf-tools/i18n';
 import type { Slugs, ToolDefinition, VariantDefinition } from './types.ts';
 
 export interface Page {
-  /** The same for every locale of a page: "home", a tool id, or "tool/variant". */
+  /** The same for every locale of a page: "home", a tool id, "tool/variant", or a legal page. */
   readonly id: string;
   readonly locale: Locale;
   /** Unencoded path with a leading and trailing slash. */
@@ -12,7 +13,14 @@ export interface Page {
   readonly indexable: boolean;
   readonly tool?: ToolDefinition;
   readonly variant?: VariantDefinition;
+  readonly legal?: LegalId;
 }
+
+/** Pages about the site itself. Every page links to them. */
+export const legalPages: readonly { readonly id: LegalId; readonly slugs: Slugs }[] = [
+  { id: 'privacy', slugs: { en: 'privacy', ar: 'سياسة-الخصوصية' } },
+  { id: 'terms', slugs: { en: 'terms', ar: 'شروط-الاستخدام' } },
+];
 
 /** Lists every page of the site. Routes, links, the sitemap and tests all come from this list. */
 export function buildPages(tools: readonly ToolDefinition[], locales: readonly Locale[]): Page[] {
@@ -41,5 +49,8 @@ export function buildPages(tools: readonly ToolDefinition[], locales: readonly L
         ),
       ];
     }),
+    ...legalPages.flatMap(({ id, slugs }) =>
+      inEveryLocale({ id, indexable: true, legal: id }, slugs),
+    ),
   ];
 }

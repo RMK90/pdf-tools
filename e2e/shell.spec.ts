@@ -101,7 +101,7 @@ test('only Arabic pages load the Arabic font', async ({ page }) => {
   expect(await loaded('/ar/')).toBe(1);
 });
 
-for (const home of samplePages.filter((page) => page.tool === undefined)) {
+for (const home of samplePages.filter((page) => page.id === 'home')) {
   test(`${home.path} shows every tool as a card, in groups with a heading`, async ({ page }) => {
     await page.goto(home.path);
     const t = createTranslator(home.locale);

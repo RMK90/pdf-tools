@@ -1,22 +1,20 @@
 import { defineConfig, devices } from '@playwright/test';
-import { stagingTargets } from '../scripts/deploy/targets.ts';
+import { liveSites } from '../scripts/deploy/targets.ts';
 
 /**
- * Tests the published staging sites. Run "pnpm deploy:staging" first, or "pnpm build:staging" for
- * the same commit. Never part of CI: it needs the network. It runs on GitHub by hand only, see
+ * Tests the published staging sites, or the public ones with LIVE_SITE=production, which
+ * production.config.ts sets. Run "pnpm deploy:staging" first, or "pnpm build:staging" for the same
+ * commit. Never part of CI: it needs the network. It runs on GitHub by hand only, see
  * .github/workflows/live.yml.
  *
  * The browser tests of e2e/ run here unchanged: they read the origins from the environment.
  */
-Object.assign(process.env, {
-  SITE_ENV: 'staging',
-  SHELL_ORIGIN: stagingTargets.shell.origin,
-  TOOL_ORIGIN: stagingTargets.tool.origin,
-  TOOL_BUILD: 'dist-staging',
-});
+const { targets, env, folder } = liveSites(process.env);
+Object.assign(process.env, env, { TOOL_BUILD: folder });
 
 const reused = [
   'e2e/isolation.spec.ts',
+  'e2e/legal.spec.ts',
   'e2e/pages.spec.ts',
   'e2e/tool-origin.spec.ts',
   'live/browser.spec.ts',
@@ -36,7 +34,7 @@ export default defineConfig({
   retries: 0,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
-    baseURL: stagingTargets.shell.origin,
+    baseURL: targets.shell.origin,
     trace: 'retain-on-failure',
     actionTimeout: 15_000,
   },

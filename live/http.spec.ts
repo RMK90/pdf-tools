@@ -2,11 +2,13 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test, type APIResponse } from '@playwright/test';
 import { headersFor, parseHeadersFile } from '../scripts/static-server/headers.ts';
-import { stagingTargets } from '../scripts/deploy/targets.ts';
+import { nearestNotFound } from '../scripts/static-server/not-found.ts';
+import { liveSites } from '../scripts/deploy/targets.ts';
 
-const FOLDER = 'dist-staging';
+const { targets, folder: FOLDER, env } = liveSites(process.env);
+const isPublic = env.SITE_ENV === 'production';
 const sites = (['shell', 'tool'] as const).map((site) => {
-  const { origin, folder } = stagingTargets[site];
+  const { origin, folder } = targets[site];
   const root = path.resolve(folder(FOLDER));
   return {
     site,
@@ -18,18 +20,22 @@ const sites = (['shell', 'tool'] as const).map((site) => {
 
 /** Every file that is uploaded and served, by the path a browser asks for. */
 function servedFiles(root: string): { file: string; url: string }[] {
-  return readdirSync(root, { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile() && !entry.name.startsWith('_'))
-    .map((entry) => {
-      const file = path
-        .relative(root, path.join(entry.parentPath, entry.name))
-        .replaceAll('\\', '/');
-      return { file, url: `/${file.replace(/(^|\/)index\.html$/, '$1')}` };
-    });
+  return (
+    readdirSync(root, { recursive: true, withFileTypes: true })
+      // The pages for unknown addresses are checked there.
+      .filter(({ name }) => !name.startsWith('_') && name !== '404.html')
+      .filter((entry) => entry.isFile())
+      .map((entry) => {
+        const file = path
+          .relative(root, path.join(entry.parentPath, entry.name))
+          .replaceAll('\\', '/');
+        return { file, url: `/${file.replace(/(^|\/)index\.html$/, '$1')}` };
+      })
+  );
 }
 
 /** Asks as a browser does, accepting compressed answers. */
-const headers = { 'accept-encoding': 'br, gzip', 'user-agent': 'Mozilla/5.0 (staging check)' };
+const headers = { 'accept-encoding': 'br, gzip', 'user-agent': 'Mozilla/5.0 (live check)' };
 
 function expectHeaders(response: APIResponse, expected: Record<string, string>): void {
   const actual = response.headers();
@@ -56,12 +62,47 @@ for (const { site, origin, root, rules } of sites) {
     });
 
     test('answers an unknown address with a real 404 and the same headers', async ({ request }) => {
-      const response = await request.get(`${origin}/no-such-page/`, { headers });
-      expect(response.status()).toBe(404);
-      expectHeaders(response, headersFor(rules, '/no-such-page/'));
+      for (const address of ['/no-such-page/', '/en/no-such-page/', '/ar/no-such-page']) {
+        const response = await request.get(origin + address, { headers });
+        expect(response.status(), address).toBe(404);
+        expectHeaders(response, headersFor(rules, address));
+        // The shell answers with the page in the language of the address, the tool with nothing.
+        const page = nearestNotFound(root, address);
+        expect(page !== undefined, address).toBe(site === 'shell');
+        const expected = page === undefined ? Buffer.alloc(0) : readFileSync(page);
+        expect(Buffer.compare(await response.body(), expected), address).toBe(0);
+      }
+    });
+
+    test('sends plain http to https, and nothing about failed connections elsewhere', async ({
+      request,
+    }) => {
+      // workers.dev has no settings for these, see "Known issues" in PROJECT_STATE.md.
+      test.skip(!isPublic, 'only the public site has a zone with settings of its own');
+      const response = await request.get(`${origin.replace(/^https:/, 'http:')}/en/`, {
+        headers,
+        maxRedirects: 0,
+      });
+      expect([301, 308]).toContain(response.status());
+      expect(response.headers().location).toBe(`${origin}/en/`);
+      const secure = await request.get(`${origin}/robots.txt`, { headers });
+      expect(secure.headers()['strict-transport-security']).toBe('max-age=31536000');
+      expect(secure.headers()).not.toHaveProperty('nel');
+      expect(secure.headers()).not.toHaveProperty('report-to');
+    });
+
+    test('lets search engines in', async ({ request }) => {
+      test.skip(!isPublic, 'staging keeps them out');
+      const page = await request.get(`${origin}/en/`, { headers });
+      expect(page.headers()).not.toHaveProperty('x-robots-tag');
+      if (site === 'tool') return;
+      const robots = await request.get(`${origin}/robots.txt`, { headers });
+      expect(await robots.text()).toContain(`Allow: /\n\nSitemap: ${origin}/sitemap.xml`);
+      expect((await request.get(`${origin}/sitemap.xml`, { headers })).status()).toBe(200);
     });
 
     test('keeps search engines out', async ({ request }) => {
+      test.skip(isPublic, 'the public site lets them in');
       const robots = await request.get(`${origin}/robots.txt`, { headers });
       expect(await robots.text()).toBe('User-agent: *\nDisallow: /\n');
       expect(robots.headers()['x-robots-tag']).toBe('noindex, nofollow');
