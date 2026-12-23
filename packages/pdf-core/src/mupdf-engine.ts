@@ -20,6 +20,7 @@ import { addPicture } from './pictures/index.ts';
 import { contentBoxes, cropPages } from './crop.ts';
 import { readProperties, writeProperties } from './properties.ts';
 import { fillForm, flattenPages, readForm } from './forms/index.ts';
+import { partsBySize } from './parts-by-size.ts';
 import { pageFrame, seenSize } from './page-frame.ts';
 import { lockOptions, preparedPassword, protectionOptions } from './protection.ts';
 import { drawStamp, stampPages } from './stamp/index.ts';
@@ -111,6 +112,28 @@ export function createMupdfEngine(): Engine {
             }
           }
         });
+      }),
+    partsBySize: (id, maxBytes, onProgress) =>
+      guard(() => {
+        const protection = protectionOptions(sources.get(id)?.password);
+        const sizeOf = (first: number, count: number) => {
+          const pages = Array.from({ length: count }, (_, at) => ({
+            document: id,
+            page: first + at,
+          }));
+          const part = assemble(pages, get, { outline: 'keep' }, undefined);
+          try {
+            const buffer = part.saveToBuffer(protection);
+            try {
+              return buffer.getLength() + SPARE_BYTES;
+            } finally {
+              buffer.destroy();
+            }
+          } finally {
+            part.destroy();
+          }
+        };
+        return partsBySize(get(id).countPages(), maxBytes, sizeOf, onProgress);
       }),
     renderPage: (id, index, scale) => guard(() => render(get(id), index, scale)),
     renderThumbnail: (id, index, fit) => guard(() => thumbnail(get(id), index, fit)),
@@ -353,6 +376,8 @@ function render(
 
 const THUMBNAIL_QUALITY = 75;
 const PDF_TYPE = 'application/pdf';
+/** Encryption is random, so that two files of the same pages can differ by some bytes. */
+const SPARE_BYTES = 1000;
 
 function thumbnail(document: mupdf.PDFDocument, index: number, fit: number): Uint8Array {
   const page = document.loadPage(index);

@@ -600,6 +600,13 @@
 .parts-status p {
   margin: 0 0 var(--space-2);
 }
+/* Two lines are kept free, so that a note does not change the height of the frame. */
+.parts-note {
+  min-block-size: 2lh;
+}
+.parts-note p {
+  margin: 0;
+}
 .parts-title {
   margin: 0;
   font-size: var(--text-body);

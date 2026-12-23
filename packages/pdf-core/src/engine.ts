@@ -2,6 +2,7 @@ import type { PageCrop, SeenBox } from './crop.ts';
 import type { DocumentProperties } from './properties.ts';
 import type { ErrorCode } from '@pdf-tools/frame-protocol';
 import type { Forbidden } from './protection.ts';
+import type { SizedParts } from './parts-by-size.ts';
 import type { PictureLayout, PicturePixels } from './pictures/index.ts';
 import type { FlattenSettings, FormInfo, FormValues } from './forms/index.ts';
 import type { StampContent, StampPlace } from './stamp/index.ts';
@@ -9,6 +10,7 @@ import type { TextStyle } from './text/shape.ts';
 import type { CompressSettings, SizeSettings } from './compress/presets.ts';
 
 export type { Forbidden } from './protection.ts';
+export type { SizedParts } from './parts-by-size.ts';
 export type { FlattenSettings, FormField, FormInfo, FormValues } from './forms/index.ts';
 export type { Stroke, StampContent, StampPlace } from './stamp/index.ts';
 export type { TextStyle } from './text/shape.ts';
@@ -143,6 +145,11 @@ export interface Engine {
     groups: readonly (readonly number[])[],
     onProgress?: OnProgress,
   ) => Blob[];
+  /**
+   * How to split a document so that no file that "assembleEach" makes of it is over a size. A page
+   * that is over it alone gets a part of its own.
+   */
+  readonly partsBySize: (id: DocumentId, maxBytes: number, onProgress?: OnProgress) => SizedParts;
   /** Makes a new document from all pages of the given ones, in order. Keeps bookmarks by default. */
   readonly merge: (
     ids: readonly DocumentId[],

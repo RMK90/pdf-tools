@@ -160,6 +160,7 @@ describe('with files', () => {
       'merge',
       'assemble',
       'assembleEach',
+      'partsBySize',
       'saveReopen',
       'extractText',
       'compress',

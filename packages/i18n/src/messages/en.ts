@@ -166,6 +166,13 @@ export const en = {
   'parts.every': 'Every few pages',
   'parts.bookmarks': 'At bookmarks',
   'parts.single': 'One file per page',
+  'parts.sizeLimit': 'Largest size of a file (MB)',
+  'parts.bySize': 'By file size',
+  'parts.measuring': 'Working out which pages fit…',
+  'parts.tooLarge': {
+    one: 'Page {pages} is larger than {size} by itself, so it gets a file of its own.',
+    other: 'Pages {pages} are each larger than {size}, so each one gets a file of its own.',
+  },
   'parts.clear': 'Clear all',
   'parts.needsOne': 'Put at least one page in a file.',
   'parts.keys':

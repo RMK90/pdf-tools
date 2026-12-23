@@ -96,6 +96,11 @@ export const goldenCases: readonly GoldenCase[] = [
     operation: { type: 'parts', groups: [[0, 1], [2, 3], [1]], part: 1 },
     inputs: inputs(['structure']),
   },
+  {
+    name: 'parts-by-size',
+    operation: { type: 'parts-by-size', maxBytes: 45_000, part: 1 },
+    inputs: inputs(['plain']),
+  },
   // Compression: structure and text stay, pictures shrink (docs/tools/compress.md).
   compress('structure', { preset: 'balanced' }),
   compress('forms', { preset: 'strong' }),

@@ -131,6 +131,16 @@ describe('presets fill a plan that can still be edited', () => {
     );
   });
 
+  test('by file size, with the parts that the engine worked out', () => {
+    const parts = [[0, 1, 2], [3], [4, 5, 6, 7, 8, 9]];
+    const made = apply(plan([[1]]), { type: 'preset', preset: 'size', parts });
+    expect(made).toEqual(plan(parts, 0));
+    expect(apply(made, { type: 'toggle', page: 3 }).parts).toEqual([
+      [0, 1, 2, 3],
+      [4, 5, 6, 7, 8, 9],
+    ]);
+  });
+
   test('at bookmarks, in a file without any, changes nothing and says why', () => {
     const before = plan([[1]]);
     const result = editParts(

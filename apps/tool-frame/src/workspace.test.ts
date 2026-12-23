@@ -48,6 +48,11 @@ function fakeEngine() {
         [100, 200],
       ]),
     outlinePages: () => Promise.resolve([0, 2]),
+    partsBySize: (_id: number, maxBytes: number, onProgress?: (share: number) => void) => {
+      if (maxBytes === 13) return Promise.reject(new EngineError('engine-failure'));
+      onProgress?.(1);
+      return Promise.resolve({ parts: [[0, 1], [2]], tooLarge: [2] });
+    },
     useFonts: () => {
       log.push('fonts');
       return Promise.resolve();
@@ -425,6 +430,29 @@ describe('the pages of a file', () => {
     const large = await workspace.pageImages.large(1, 900);
     expect(large).toEqual({ width: 1, height: 1, pixels: new Uint8ClampedArray(4) });
     expect(fake.renders).toContain('1 at 900');
+  });
+
+  test('are cut into files of a size by the engine, which may start again after a failure', async () => {
+    workspace = new Workspace(setup({ showsPages: 'grid' }));
+    expect(await workspace.partsBySize(500)).toBeUndefined();
+    workspace.add([file('a.pdf')]);
+    await settle();
+    const shares: number[] = [];
+    const found = await workspace.partsBySize(500, (share) => shares.push(share));
+    expect(found).toEqual({ parts: [[0, 1], [2]], tooLarge: [2] });
+    expect(shares).toEqual([1]);
+    expect(await workspace.partsBySize(13)).toBeUndefined();
+    expect(fake.log.at(-1)).toBe('end');
+    expect(await workspace.partsBySize(500)).toBeDefined();
+  });
+
+  test('of a file that is gone by then come to nothing', async () => {
+    workspace = new Workspace(setup({ showsPages: 'grid' }));
+    workspace.add([file('a.pdf')]);
+    await settle();
+    const found = workspace.partsBySize(500);
+    workspace.remove(keyOf('a.pdf'));
+    expect(await found).toBeUndefined();
   });
 
   test('pictures asked for as soon as the pages are known are sent for', async () => {

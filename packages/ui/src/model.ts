@@ -7,6 +7,7 @@ import type {
   PicturePixels,
   RemoteContent,
   SeenBox,
+  SizedParts,
   StampPlace,
 } from '@pdf-tools/pdf-core';
 import type { PageEdit, PageNotice, PagesState } from './pages.ts';
@@ -162,6 +163,14 @@ export interface ToolModel {
   start(options: OptionValues, input?: WorkInput): Promise<void>;
   /** A page down to its content, with space around it in millimetres. Undefined if it is empty. */
   trimBox(page: number, space: number): Promise<SeenBox | undefined>;
+  /**
+   * The parts of a split into files of at most this size, and the pages that are over it alone.
+   * Undefined if they cannot be worked out, or if the file is gone by then.
+   */
+  partsBySize(
+    maxBytes: number,
+    onProgress?: (share: number) => void,
+  ): Promise<SizedParts | undefined>;
   /** What the options put where. Undefined if text has letters that no font has. */
   planStamps(options: OptionValues, input: WorkInput): Promise<StampInput | undefined>;
   /** Content of a stamp as it will be in the document. Undefined if it cannot be made. */

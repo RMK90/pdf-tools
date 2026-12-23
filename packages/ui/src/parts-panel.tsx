@@ -1,7 +1,9 @@
 import { isolate } from '@pdf-tools/i18n';
 import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { formatBytes } from './format.ts';
 import { Icon } from './icon.tsx';
 import { HistoryTools, PART_COLOURS } from './history-tools.tsx';
+import type { ToolModel } from './model.ts';
 import { NumberInput } from './number-input.tsx';
 import type { PageEdit, PagesState } from './pages.ts';
 import { formatRanges, pagesIn, parseRanges, type RangeError } from './ranges.ts';
@@ -19,15 +21,63 @@ const ROW = 120;
 const ROWS_IN_VIEW = 3.5;
 const SPARE_ROWS = 3;
 
+/** In MB, as the interface counts them: a mail that takes 10 MB takes a file of this size. */
+const FIRST_LIMIT = 10;
+const MB = 1_000_000;
+/** Runs of pages named at most, so that the note stays short. */
+const NAMED_RUNS = 5;
+
+/** What came of a quick start, besides the parts it made. */
+type Note =
+  | { readonly type: 'no-bookmarks' | 'failed' }
+  | { readonly type: 'measuring'; readonly share: number }
+  | { readonly type: 'too-large'; readonly pages: readonly number[]; readonly limit: number };
+
 /** Above the pages of a split: quick starts, and undo, redo and clearing. */
-export function PartsTools({ pages, onEdit }: PanelProps) {
+export function PartsTools({
+  pages,
+  onEdit,
+  onPartsBySize,
+}: PanelProps & { readonly onPartsBySize: ToolModel['partsBySize'] }) {
   const { t } = useLanguage();
   const [every, setEvery] = useState(2);
-  const [hasNoBookmarks, setHasNoBookmarks] = useState(false);
+  const [limit, setLimit] = useState(FIRST_LIMIT);
+  const [note, setNote] = useState<Note>();
+  const isMeasuring = note?.type === 'measuring';
   const edit = (change: PartEdit) => {
     onEdit({ type: 'parts', edit: change });
   };
+  const startBySize = async () => {
+    const maxBytes = Math.round(limit * MB);
+    setNote({ type: 'measuring', share: 0 });
+    const found = await onPartsBySize(maxBytes, (share) => {
+      setNote({ type: 'measuring', share });
+    });
+    if (found === undefined) {
+      setNote({ type: 'failed' });
+      return;
+    }
+    const { parts, tooLarge } = found;
+    setNote(
+      tooLarge.length === 0 ? undefined : { type: 'too-large', pages: tooLarge, limit: maxBytes },
+    );
+    edit({ type: 'preset', preset: 'size', parts });
+  };
   const count = pages.items.length;
+  const button = (label: string, onClick: () => void) => (
+    <button
+      type="button"
+      class="button"
+      data-kind="plain"
+      aria-disabled={isMeasuring}
+      onClick={() => {
+        // The parts being worked out would replace what is made now.
+        if (!isMeasuring) onClick();
+      }}
+    >
+      {label}
+    </button>
+  );
   return (
     <>
       <div role="group" aria-label={t('parts.quick')} class="page-tools">
@@ -40,55 +90,73 @@ export function PartsTools({ pages, onEdit }: PanelProps) {
           whenEmpty={1}
           onChange={setEvery}
         />
-        <button
-          type="button"
-          class="button"
-          data-kind="plain"
-          onClick={() => {
-            setHasNoBookmarks(false);
-            edit({ type: 'preset', preset: 'every', every });
-          }}
-        >
-          {t('parts.every')}
-        </button>
-        <button
-          type="button"
-          class="button"
-          data-kind="plain"
-          onClick={() => {
-            setHasNoBookmarks(pages.chapters.length === 0);
-            edit({ type: 'preset', preset: 'bookmarks' });
-          }}
-        >
-          {t('parts.bookmarks')}
-        </button>
-        <button
-          type="button"
-          class="button"
-          data-kind="plain"
-          onClick={() => {
-            setHasNoBookmarks(false);
-            edit({ type: 'preset', preset: 'pages' });
-          }}
-        >
-          {t('parts.single')}
-        </button>
+        {button(t('parts.every'), () => {
+          setNote(undefined);
+          edit({ type: 'preset', preset: 'every', every });
+        })}
+        {button(t('parts.bookmarks'), () => {
+          setNote(pages.chapters.length === 0 ? { type: 'no-bookmarks' } : undefined);
+          edit({ type: 'preset', preset: 'bookmarks' });
+        })}
+        {button(t('parts.single'), () => {
+          setNote(undefined);
+          edit({ type: 'preset', preset: 'pages' });
+        })}
+        <NumberInput
+          label={t('parts.sizeLimit')}
+          value={limit}
+          min={0.1}
+          max={500}
+          isInteger={false}
+          whenEmpty={FIRST_LIMIT}
+          onChange={setLimit}
+        />
+        {button(t('parts.bySize'), () => void startBySize())}
       </div>
-      {hasNoBookmarks && <p class="problem">{t('pages.noBookmarks')}</p>}
+      <NoteLine note={note} />
       <HistoryTools pages={pages} onEdit={onEdit}>
-        <button
-          type="button"
-          class="button"
-          data-kind="plain"
-          onClick={() => {
-            edit({ type: 'clear' });
-          }}
-        >
-          {t('parts.clear')}
-        </button>
+        {button(t('parts.clear'), () => {
+          setNote(undefined);
+          edit({ type: 'clear' });
+        })}
       </HistoryTools>
     </>
   );
+}
+
+function NoteLine({ note }: { readonly note: Note | undefined }) {
+  const { locale, t, parts } = useLanguage();
+  const id = useId();
+  // Always there, so that screen readers notice what appears in it.
+  return (
+    <div class="parts-note" aria-live="polite">
+      {note?.type === 'measuring' && (
+        <>
+          <p id={id}>{t('parts.measuring')}</p>
+          <progress class="progress" aria-labelledby={id} value={note.share} max={1} />
+        </>
+      )}
+      {note?.type === 'no-bookmarks' && <p class="problem">{t('pages.noBookmarks')}</p>}
+      {note?.type === 'failed' && <p class="problem">{t('error.engine-failure')}</p>}
+      {note?.type === 'too-large' && (
+        <p class="warning">
+          <Parts
+            of={parts('parts.tooLarge', {
+              count: note.pages.length,
+              pages: someRanges(note.pages),
+              size: formatBytes(locale, note.limit),
+            })}
+          />
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** The first of many runs of pages, such as "1-3, 8, 10…". */
+function someRanges(pages: readonly number[]): string {
+  const runs = formatRanges(pages).split(', ');
+  return `${runs.slice(0, NAMED_RUNS).join(', ')}${runs.length > NAMED_RUNS ? '…' : ''}`;
 }
 
 /** Below the pages of a split: what is left over, and the list of the files to make. */

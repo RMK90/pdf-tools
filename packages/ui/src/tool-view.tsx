@@ -166,6 +166,7 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
               setup={grid}
               images={model.pageImages}
               name={isolate(files[0].file.name)}
+              onPartsBySize={(maxBytes, onProgress) => model.partsBySize(maxBytes, onProgress)}
               onEdit={(edit) => {
                 model.editPages(edit);
               }}
