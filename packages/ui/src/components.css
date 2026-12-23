@@ -1016,6 +1016,8 @@
   max-inline-size: 30rem;
 }
 .options fieldset[data-places] legend {
+  /* WebKit gives the legend a cell of the grid. */
+  grid-column: 1 / -1;
   text-align: start;
 }
 .options fieldset[data-places] .choice-item {

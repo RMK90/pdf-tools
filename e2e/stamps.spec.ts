@@ -243,3 +243,24 @@ for (const [id, field] of [
     expect(openPdf(bytes).authenticatePassword('secret')).not.toBe(0);
   });
 }
+
+for (const locale of ['en', 'ar'] as const) {
+  test(`the places are laid out like the page, in ${locale}`, async ({ page }) => {
+    const { frame } = await open(page, 'page-numbers', locale);
+    const places = frame.locator('fieldset[data-places]');
+    const legend = await places.locator('legend').boundingBox();
+    const radios = places.locator('input');
+    await expect(radios).toHaveCount(6);
+    const at = await radios.evaluateAll((all) =>
+      all.map((radio) => {
+        const { x, y } = radio.closest('.choice-item')?.getBoundingClientRect() ?? { x: 0, y: 0 };
+        return [Math.round(x), Math.round(y)];
+      }),
+    );
+    // Three above and three below, each under its own.
+    const [columns, rows] = [new Set(at.map(([x]) => x)), new Set(at.map(([, y]) => y))];
+    expect([columns.size, rows.size]).toEqual([3, 2]);
+    const first = await radios.first().boundingBox();
+    expect((legend?.y ?? 0) + (legend?.height ?? 0)).toBeLessThanOrEqual(first?.y ?? 0);
+  });
+}

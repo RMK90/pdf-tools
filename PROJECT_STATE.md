@@ -144,7 +144,7 @@ See `DECISIONS.md`, section Pending.
 - Cropping hides and does not delete, until `redact` is built in Phase 2. The pages say so.
 - Filling in a form of both kinds (AcroForm and XFA) removes its XFA part. A form of XFA alone cannot be filled in. See `docs/tools/signing.md`.
 - Arabic text is not extracted in logical order: digits are reversed, and mixed lines are out of order.
-- Browser tests in WebKit on Windows can time out while the computer does other work, waiting for a control to be drawn: compress-to-size once in S10, pictures and reorder once in S12. All passed when nothing else ran. Keep the computer free during `pnpm deploy:staging`.
+- Playwright's WebKit on Windows rarely stops drawing a page for 10 seconds or more, and the test that waits for it fails. Seen once in S10 and three times in S12, always while the test had the browser offline. The recording shows the tool in view, with nothing going on. 320 repeats of the same tests passed, and CI on Linux never showed it, so the cause is not known. Such a deployment stops and can be started again.
 - Nothing was tested on a real phone. The guide is ready: `docs/PHONE_TEST.md`.
 - MuPDF repairs most damaged files, but not one that is cut off inside a dictionary.
 - Compression leaves pictures in indexed, Lab, Separation and DeviceN colour, and pictures with colour-key masks, as they are. Their savings come from the structure only. See `docs/tools/compress.md`.
