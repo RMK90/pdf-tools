@@ -1,0 +1,1059 @@
+{
+  "documents": [
+    {
+      "kind": "typed",
+      "pages": 1,
+      "target": "100kb",
+      "before": 9254,
+      "after": 9254,
+      "reached": true,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 10,
+      "target": "100kb",
+      "before": 29776,
+      "after": 29776,
+      "reached": true,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 50,
+      "target": "100kb",
+      "before": 118597,
+      "after": 110217,
+      "reached": false,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 200,
+      "target": "100kb",
+      "before": 452363,
+      "after": 420506,
+      "reached": false,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 1000,
+      "target": "100kb",
+      "before": 2234940,
+      "after": 2077760,
+      "reached": false,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 1,
+      "target": "200kb",
+      "before": 9254,
+      "after": 9254,
+      "reached": true,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 10,
+      "target": "200kb",
+      "before": 29776,
+      "after": 29776,
+      "reached": true,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 50,
+      "target": "200kb",
+      "before": 118597,
+      "after": 118597,
+      "reached": true,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 200,
+      "target": "200kb",
+      "before": 452363,
+      "after": 420506,
+      "reached": false,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 1000,
+      "target": "200kb",
+      "before": 2234940,
+      "after": 2077760,
+      "reached": false,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 1,
+      "target": "300kb",
+      "before": 9254,
+      "after": 9254,
+      "reached": true,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 10,
+      "target": "300kb",
+      "before": 29776,
+      "after": 29776,
+      "reached": true,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 50,
+      "target": "300kb",
+      "before": 118597,
+      "after": 118597,
+      "reached": true,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 200,
+      "target": "300kb",
+      "before": 452363,
+      "after": 420506,
+      "reached": false,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 1000,
+      "target": "300kb",
+      "before": 2234940,
+      "after": 2077760,
+      "reached": false,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 1,
+      "target": "500kb",
+      "before": 9254,
+      "after": 9254,
+      "reached": true,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 10,
+      "target": "500kb",
+      "before": 29776,
+      "after": 29776,
+      "reached": true,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 50,
+      "target": "500kb",
+      "before": 118597,
+      "after": 118597,
+      "reached": true,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 200,
+      "target": "500kb",
+      "before": 452363,
+      "after": 452363,
+      "reached": true,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 1000,
+      "target": "500kb",
+      "before": 2234940,
+      "after": 2077760,
+      "reached": false,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 1,
+      "target": "1mb",
+      "before": 9254,
+      "after": 9254,
+      "reached": true,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 10,
+      "target": "1mb",
+      "before": 29776,
+      "after": 29776,
+      "reached": true,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 50,
+      "target": "1mb",
+      "before": 118597,
+      "after": 118597,
+      "reached": true,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 200,
+      "target": "1mb",
+      "before": 452363,
+      "after": 452363,
+      "reached": true,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 1000,
+      "target": "1mb",
+      "before": 2234940,
+      "after": 2077760,
+      "reached": false,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 1,
+      "target": "2mb",
+      "before": 9254,
+      "after": 9254,
+      "reached": true,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 10,
+      "target": "2mb",
+      "before": 29776,
+      "after": 29776,
+      "reached": true,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 50,
+      "target": "2mb",
+      "before": 118597,
+      "after": 118597,
+      "reached": true,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 200,
+      "target": "2mb",
+      "before": 452363,
+      "after": 452363,
+      "reached": true,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 1000,
+      "target": "2mb",
+      "before": 2234940,
+      "after": 2077760,
+      "reached": false,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 1,
+      "target": "3mb",
+      "before": 9254,
+      "after": 9254,
+      "reached": true,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 10,
+      "target": "3mb",
+      "before": 29776,
+      "after": 29776,
+      "reached": true,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 50,
+      "target": "3mb",
+      "before": 118597,
+      "after": 118597,
+      "reached": true,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 200,
+      "target": "3mb",
+      "before": 452363,
+      "after": 452363,
+      "reached": true,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 1000,
+      "target": "3mb",
+      "before": 2234940,
+      "after": 2234940,
+      "reached": true,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 1,
+      "target": "5mb",
+      "before": 9254,
+      "after": 9254,
+      "reached": true,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 10,
+      "target": "5mb",
+      "before": 29776,
+      "after": 29776,
+      "reached": true,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 50,
+      "target": "5mb",
+      "before": 118597,
+      "after": 118597,
+      "reached": true,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 200,
+      "target": "5mb",
+      "before": 452363,
+      "after": 452363,
+      "reached": true,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 1000,
+      "target": "5mb",
+      "before": 2234940,
+      "after": 2234940,
+      "reached": true,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 1,
+      "target": "10mb",
+      "before": 9254,
+      "after": 9254,
+      "reached": true,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 10,
+      "target": "10mb",
+      "before": 29776,
+      "after": 29776,
+      "reached": true,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 50,
+      "target": "10mb",
+      "before": 118597,
+      "after": 118597,
+      "reached": true,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 200,
+      "target": "10mb",
+      "before": 452363,
+      "after": 452363,
+      "reached": true,
+      "dpi": null
+    },
+    {
+      "kind": "typed",
+      "pages": 1000,
+      "target": "10mb",
+      "before": 2234940,
+      "after": 2234940,
+      "reached": true,
+      "dpi": null
+    },
+    {
+      "kind": "scan",
+      "pages": 1,
+      "target": "100kb",
+      "before": 1485201,
+      "after": 68709,
+      "reached": true,
+      "dpi": 72
+    },
+    {
+      "kind": "scan",
+      "pages": 2,
+      "target": "100kb",
+      "before": 2967551,
+      "after": 137024,
+      "reached": false,
+      "dpi": 72
+    },
+    {
+      "kind": "scan",
+      "pages": 5,
+      "target": "100kb",
+      "before": 7419653,
+      "after": 341755,
+      "reached": false,
+      "dpi": 72
+    },
+    {
+      "kind": "scan",
+      "pages": 10,
+      "target": "100kb",
+      "before": 14836466,
+      "after": 683089,
+      "reached": false,
+      "dpi": 72
+    },
+    {
+      "kind": "scan",
+      "pages": 1,
+      "target": "200kb",
+      "before": 1485201,
+      "after": 151689,
+      "reached": true,
+      "dpi": 100
+    },
+    {
+      "kind": "scan",
+      "pages": 2,
+      "target": "200kb",
+      "before": 2967551,
+      "after": 137024,
+      "reached": true,
+      "dpi": 72
+    },
+    {
+      "kind": "scan",
+      "pages": 5,
+      "target": "200kb",
+      "before": 7419653,
+      "after": 341755,
+      "reached": false,
+      "dpi": 72
+    },
+    {
+      "kind": "scan",
+      "pages": 10,
+      "target": "200kb",
+      "before": 14836466,
+      "after": 683089,
+      "reached": false,
+      "dpi": 72
+    },
+    {
+      "kind": "scan",
+      "pages": 1,
+      "target": "300kb",
+      "before": 1485201,
+      "after": 229060,
+      "reached": true,
+      "dpi": 120
+    },
+    {
+      "kind": "scan",
+      "pages": 2,
+      "target": "300kb",
+      "before": 2967551,
+      "after": 207702,
+      "reached": true,
+      "dpi": 85
+    },
+    {
+      "kind": "scan",
+      "pages": 5,
+      "target": "300kb",
+      "before": 7419653,
+      "after": 341755,
+      "reached": false,
+      "dpi": 72
+    },
+    {
+      "kind": "scan",
+      "pages": 10,
+      "target": "300kb",
+      "before": 14836466,
+      "after": 683089,
+      "reached": false,
+      "dpi": 72
+    },
+    {
+      "kind": "scan",
+      "pages": 1,
+      "target": "500kb",
+      "before": 1485201,
+      "after": 338648,
+      "reached": true,
+      "dpi": 150
+    },
+    {
+      "kind": "scan",
+      "pages": 2,
+      "target": "500kb",
+      "before": 2967551,
+      "after": 457832,
+      "reached": true,
+      "dpi": 120
+    },
+    {
+      "kind": "scan",
+      "pages": 5,
+      "target": "500kb",
+      "before": 7419653,
+      "after": 341755,
+      "reached": true,
+      "dpi": 72
+    },
+    {
+      "kind": "scan",
+      "pages": 10,
+      "target": "500kb",
+      "before": 14836466,
+      "after": 683089,
+      "reached": false,
+      "dpi": 72
+    },
+    {
+      "kind": "scan",
+      "pages": 1,
+      "target": "1mb",
+      "before": 1485201,
+      "after": 817868,
+      "reached": true,
+      "dpi": 220
+    },
+    {
+      "kind": "scan",
+      "pages": 5,
+      "target": "1mb",
+      "before": 7419653,
+      "after": 757576,
+      "reached": true,
+      "dpi": 100
+    },
+    {
+      "kind": "scan",
+      "pages": 10,
+      "target": "1mb",
+      "before": 14836466,
+      "after": 683089,
+      "reached": true,
+      "dpi": 72
+    },
+    {
+      "kind": "scan",
+      "pages": 20,
+      "target": "1mb",
+      "before": 29672616,
+      "after": 1365660,
+      "reached": false,
+      "dpi": 72
+    },
+    {
+      "kind": "scan",
+      "pages": 1,
+      "target": "2mb",
+      "before": 1485201,
+      "after": 1485201,
+      "reached": true,
+      "dpi": 300
+    },
+    {
+      "kind": "scan",
+      "pages": 5,
+      "target": "2mb",
+      "before": 7419653,
+      "after": 1689604,
+      "reached": true,
+      "dpi": 150
+    },
+    {
+      "kind": "scan",
+      "pages": 10,
+      "target": "2mb",
+      "before": 14836466,
+      "after": 1515198,
+      "reached": true,
+      "dpi": 100
+    },
+    {
+      "kind": "scan",
+      "pages": 20,
+      "target": "2mb",
+      "before": 29672616,
+      "after": 1365660,
+      "reached": true,
+      "dpi": 72
+    },
+    {
+      "kind": "scan",
+      "pages": 1,
+      "target": "3mb",
+      "before": 1485201,
+      "after": 1485201,
+      "reached": true,
+      "dpi": 300
+    },
+    {
+      "kind": "scan",
+      "pages": 5,
+      "target": "3mb",
+      "before": 7419653,
+      "after": 1689604,
+      "reached": true,
+      "dpi": 150
+    },
+    {
+      "kind": "scan",
+      "pages": 10,
+      "target": "3mb",
+      "before": 14836466,
+      "after": 2287126,
+      "reached": true,
+      "dpi": 120
+    },
+    {
+      "kind": "scan",
+      "pages": 20,
+      "target": "3mb",
+      "before": 29672616,
+      "after": 2072431,
+      "reached": true,
+      "dpi": 85
+    },
+    {
+      "kind": "scan",
+      "pages": 5,
+      "target": "5mb",
+      "before": 7419653,
+      "after": 4090231,
+      "reached": true,
+      "dpi": 220
+    },
+    {
+      "kind": "scan",
+      "pages": 10,
+      "target": "5mb",
+      "before": 14836466,
+      "after": 3377871,
+      "reached": true,
+      "dpi": 150
+    },
+    {
+      "kind": "scan",
+      "pages": 20,
+      "target": "5mb",
+      "before": 29672616,
+      "after": 4573742,
+      "reached": true,
+      "dpi": 120
+    },
+    {
+      "kind": "scan",
+      "pages": 10,
+      "target": "10mb",
+      "before": 14836466,
+      "after": 8181381,
+      "reached": true,
+      "dpi": 220
+    },
+    {
+      "kind": "scan",
+      "pages": 30,
+      "target": "10mb",
+      "before": 44508766,
+      "after": 6860327,
+      "reached": true,
+      "dpi": 120
+    },
+    {
+      "kind": "photos",
+      "pages": 1,
+      "target": "100kb",
+      "before": 3538493,
+      "after": 73706,
+      "reached": true,
+      "dpi": 85
+    },
+    {
+      "kind": "photos",
+      "pages": 2,
+      "target": "100kb",
+      "before": 6352725,
+      "after": 75377,
+      "reached": true,
+      "dpi": 72
+    },
+    {
+      "kind": "photos",
+      "pages": 5,
+      "target": "100kb",
+      "before": 16243294,
+      "after": 196090,
+      "reached": false,
+      "dpi": 72
+    },
+    {
+      "kind": "photos",
+      "pages": 10,
+      "target": "100kb",
+      "before": 31762336,
+      "after": 374862,
+      "reached": false,
+      "dpi": 72
+    },
+    {
+      "kind": "photos",
+      "pages": 1,
+      "target": "200kb",
+      "before": 3538493,
+      "after": 191166,
+      "reached": true,
+      "dpi": 120
+    },
+    {
+      "kind": "photos",
+      "pages": 2,
+      "target": "200kb",
+      "before": 6352725,
+      "after": 191556,
+      "reached": true,
+      "dpi": 100
+    },
+    {
+      "kind": "photos",
+      "pages": 5,
+      "target": "200kb",
+      "before": 16243294,
+      "after": 196090,
+      "reached": true,
+      "dpi": 72
+    },
+    {
+      "kind": "photos",
+      "pages": 10,
+      "target": "200kb",
+      "before": 31762336,
+      "after": 374862,
+      "reached": false,
+      "dpi": 72
+    },
+    {
+      "kind": "photos",
+      "pages": 1,
+      "target": "300kb",
+      "before": 3538493,
+      "after": 191166,
+      "reached": true,
+      "dpi": 120
+    },
+    {
+      "kind": "photos",
+      "pages": 2,
+      "target": "300kb",
+      "before": 6352725,
+      "after": 191556,
+      "reached": true,
+      "dpi": 100
+    },
+    {
+      "kind": "photos",
+      "pages": 5,
+      "target": "300kb",
+      "before": 16243294,
+      "after": 196090,
+      "reached": true,
+      "dpi": 72
+    },
+    {
+      "kind": "photos",
+      "pages": 10,
+      "target": "300kb",
+      "before": 31762336,
+      "after": 374862,
+      "reached": false,
+      "dpi": 72
+    },
+    {
+      "kind": "photos",
+      "pages": 1,
+      "target": "500kb",
+      "before": 3538493,
+      "after": 311804,
+      "reached": true,
+      "dpi": 150
+    },
+    {
+      "kind": "photos",
+      "pages": 2,
+      "target": "500kb",
+      "before": 6352725,
+      "after": 318901,
+      "reached": true,
+      "dpi": 120
+    },
+    {
+      "kind": "photos",
+      "pages": 5,
+      "target": "500kb",
+      "before": 16243294,
+      "after": 497942,
+      "reached": true,
+      "dpi": 100
+    },
+    {
+      "kind": "photos",
+      "pages": 10,
+      "target": "500kb",
+      "before": 31762336,
+      "after": 374862,
+      "reached": true,
+      "dpi": 72
+    },
+    {
+      "kind": "photos",
+      "pages": 1,
+      "target": "1mb",
+      "before": 3538493,
+      "after": 764483,
+      "reached": true,
+      "dpi": 220
+    },
+    {
+      "kind": "photos",
+      "pages": 5,
+      "target": "1mb",
+      "before": 16243294,
+      "after": 827965,
+      "reached": true,
+      "dpi": 120
+    },
+    {
+      "kind": "photos",
+      "pages": 10,
+      "target": "1mb",
+      "before": 31762336,
+      "after": 955748,
+      "reached": true,
+      "dpi": 100
+    },
+    {
+      "kind": "photos",
+      "pages": 20,
+      "target": "1mb",
+      "before": 63524356,
+      "after": 749209,
+      "reached": true,
+      "dpi": 72
+    },
+    {
+      "kind": "photos",
+      "pages": 1,
+      "target": "2mb",
+      "before": 3538493,
+      "after": 1503769,
+      "reached": true,
+      "dpi": 300
+    },
+    {
+      "kind": "photos",
+      "pages": 5,
+      "target": "2mb",
+      "before": 16243294,
+      "after": 1360514,
+      "reached": true,
+      "dpi": 150
+    },
+    {
+      "kind": "photos",
+      "pages": 10,
+      "target": "2mb",
+      "before": 31762336,
+      "after": 1592475,
+      "reached": true,
+      "dpi": 120
+    },
+    {
+      "kind": "photos",
+      "pages": 20,
+      "target": "2mb",
+      "before": 63524356,
+      "after": 1910987,
+      "reached": true,
+      "dpi": 100
+    },
+    {
+      "kind": "photos",
+      "pages": 1,
+      "target": "3mb",
+      "before": 3538493,
+      "after": 1503769,
+      "reached": true,
+      "dpi": 300
+    },
+    {
+      "kind": "photos",
+      "pages": 5,
+      "target": "3mb",
+      "before": 16243294,
+      "after": 2500110,
+      "reached": true,
+      "dpi": 200
+    },
+    {
+      "kind": "photos",
+      "pages": 10,
+      "target": "3mb",
+      "before": 31762336,
+      "after": 2622240,
+      "reached": true,
+      "dpi": 150
+    },
+    {
+      "kind": "photos",
+      "pages": 20,
+      "target": "3mb",
+      "before": 63524356,
+      "after": 1910987,
+      "reached": true,
+      "dpi": 100
+    },
+    {
+      "kind": "photos",
+      "pages": 5,
+      "target": "5mb",
+      "before": 16243294,
+      "after": 3393067,
+      "reached": true,
+      "dpi": 220
+    },
+    {
+      "kind": "photos",
+      "pages": 10,
+      "target": "5mb",
+      "before": 31762336,
+      "after": 4831658,
+      "reached": true,
+      "dpi": 200
+    },
+    {
+      "kind": "photos",
+      "pages": 20,
+      "target": "5mb",
+      "before": 63524356,
+      "after": 3184434,
+      "reached": true,
+      "dpi": 120
+    },
+    {
+      "kind": "photos",
+      "pages": 10,
+      "target": "10mb",
+      "before": 31762336,
+      "after": 6571936,
+      "reached": true,
+      "dpi": 220
+    },
+    {
+      "kind": "photos",
+      "pages": 30,
+      "target": "10mb",
+      "before": 95286376,
+      "after": 7865659,
+      "reached": true,
+      "dpi": 150
+    }
+  ],
+  "pagePictures": [
+    { "kind": "typed", "format": "jpg", "dpi": 72, "width": 595, "height": 842, "bytes": 178050 },
+    { "kind": "typed", "format": "png", "dpi": 72, "width": 595, "height": 842, "bytes": 101722 },
+    {
+      "kind": "typed",
+      "format": "jpg",
+      "dpi": 150,
+      "width": 1240,
+      "height": 1755,
+      "bytes": 521300
+    },
+    {
+      "kind": "typed",
+      "format": "png",
+      "dpi": 150,
+      "width": 1240,
+      "height": 1755,
+      "bytes": 383312
+    },
+    {
+      "kind": "typed",
+      "format": "jpg",
+      "dpi": 300,
+      "width": 2480,
+      "height": 3509,
+      "bytes": 1321658
+    },
+    {
+      "kind": "typed",
+      "format": "png",
+      "dpi": 300,
+      "width": 2480,
+      "height": 3509,
+      "bytes": 730425
+    },
+    { "kind": "scan", "format": "jpg", "dpi": 72, "width": 595, "height": 842, "bytes": 160430 },
+    { "kind": "scan", "format": "png", "dpi": 72, "width": 595, "height": 842, "bytes": 490457 },
+    { "kind": "scan", "format": "jpg", "dpi": 150, "width": 1240, "height": 1755, "bytes": 548194 },
+    {
+      "kind": "scan",
+      "format": "png",
+      "dpi": 150,
+      "width": 1240,
+      "height": 1755,
+      "bytes": 2022257
+    },
+    {
+      "kind": "scan",
+      "format": "jpg",
+      "dpi": 300,
+      "width": 2480,
+      "height": 3509,
+      "bytes": 1753949
+    },
+    { "kind": "scan", "format": "png", "dpi": 300, "width": 2480, "height": 3509, "bytes": 7596164 }
+  ]
+}

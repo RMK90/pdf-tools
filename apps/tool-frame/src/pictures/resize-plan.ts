@@ -1,4 +1,8 @@
-import type { PixelSize } from '@pdf-tools/ui';
+/** Defined here, so that this file needs nothing of the interface and runs anywhere. */
+interface PixelSize {
+  readonly width: number;
+  readonly height: number;
+}
 
 export type Resize =
   | { readonly type: 'keep' }

@@ -22,6 +22,8 @@
     "format": "prettier --write .",
     "typecheck": "tsc -p tsconfig.json && tsc -p e2e && tsc -p live && pnpm -r run typecheck",
     "test": "vitest run",
+    "test:sizes": "vitest run --config scripts/sizes/vitest.config.ts",
+    "sizes:measure": "node scripts/sizes/measure.ts",
     "test:e2e": "playwright test",
     "notices:build": "node scripts/notices/build.ts",
     "licences:check": "node scripts/licences/check.ts",

@@ -11,7 +11,7 @@ const IMAGE = '/Type /XObject /Subtype /Image';
 const INCH = 72;
 
 /** A small, fixed random source (mulberry32). */
-function random(seed: number): () => number {
+export function random(seed: number): () => number {
   let state = seed >>> 0;
   return () => {
     state = (state + 0x6d2b79f5) >>> 0;
@@ -172,7 +172,7 @@ export function photoPagesPdf(pages: number): Uint8Array<ArrayBuffer> {
 }
 
 /** A JPEG with a comment segment right after its start marker. */
-function withComment(jpeg: Uint8Array, text: string): Uint8Array {
+export function withComment(jpeg: Uint8Array, text: string): Uint8Array {
   const comment = new TextEncoder().encode(text);
   const length = comment.length + 2;
   const segment = new Uint8Array([0xff, 0xfe, length >> 8, length & 0xff, ...comment]);
