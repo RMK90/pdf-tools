@@ -8,6 +8,7 @@ import { photoPagesPdf } from '../../fixtures/compress.ts';
 import { generatePdf, writeFile } from '../../fixtures/pdf.ts';
 import { enforce, mobileBudgets } from './budgets.ts';
 import { openLane, type Lane } from './slow-server.ts';
+import { RECORD_STALLS, saveStallTrace } from './trace.ts';
 
 /**
  * Measures the tools as a phone meets them: inside the shell page, on a slow 4G line, with the
@@ -85,6 +86,7 @@ interface Opened {
 async function open(context: BrowserContext, lane: Lane, id: string, slowdown: number) {
   const page = await context.newPage();
   await page.addInitScript(WATCH);
+  await page.addInitScript(RECORD_STALLS);
   // The page and the frame are separate processes, and each is slowed down by itself.
   const slow = async (target: Parameters<BrowserContext['newCDPSession']>[0]) => {
     const session = await context.newCDPSession(target);
@@ -122,7 +124,15 @@ const work = (frame: Frame) =>
     document.querySelector('[data-action=start]').click();
     return ${since('started', "document.querySelector('a[download][data-kind=main]')")};
   })()`);
-const stallOf = (frame: Frame) => frame.evaluate<number>('window.bench.stall');
+/** Only the milder setting has a budget, so only its runs leave a trace. */
+async function stallOf(frame: Frame, step: string, slowdown: number): Promise<number> {
+  const stall = await frame.evaluate<number>('window.bench.stall');
+  if (slowdown === SLOWDOWNS[0]) {
+    const name = `mobile, ${step}`;
+    await saveStallTrace(frame, { name, stall, budget: mobileBudgets.mainThreadStall });
+  }
+  return stall;
+}
 
 type Times = Readonly<Record<string, number>>;
 
@@ -160,18 +170,18 @@ async function warm(slowdown: number, port: number): Promise<Times> {
     const ready = await choose(merge.frame, [file('small')], ALL_READY);
     const twoOpen = await choose(merge.frame, [file('five-a'), file('five-b')], ALL_READY);
     const merging = await work(merge.frame);
-    const mergeStall = await stallOf(merge.frame);
+    const mergeStall = await stallOf(merge.frame, 'merge', slowdown);
     await merge.page.close();
 
     const grid = await open(context, lane, 'extract-pages', slowdown);
     const drawn = await choose(grid.frame, [file('pages')], ALL_DRAWN);
-    const gridStall = await stallOf(grid.frame);
+    const gridStall = await stallOf(grid.frame, '200 pages', slowdown);
     await grid.page.close();
 
     const compress = await open(context, lane, 'compress', slowdown);
     const opened = await choose(compress.frame, [file('photos')], ALL_READY);
     const compressing = await work(compress.frame);
-    const compressStall = await stallOf(compress.frame);
+    const compressStall = await stallOf(compress.frame, 'compress', slowdown);
     await compress.page.close();
     return {
       'warm: tool ready': merge.interactive,

@@ -2,23 +2,28 @@ import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { parseArgs } from 'node:util';
 import { loadSiteConfig } from '@pdf-tools/config';
 import { createTranslator } from '@pdf-tools/i18n';
 import { buildPages, tools } from '@pdf-tools/tools';
 import { chromium, firefox, webkit, type Browser, type Frame, type Page } from '@playwright/test';
 import { generatePdf, writeFile } from '../../fixtures/pdf.ts';
-import { budgets, enforce, type Measured } from './budgets.ts';
+import { budgets, enforce, mobileBudgets, type Measured } from './budgets.ts';
 import { rendererPeak } from './memory.ts';
 import { largestPaint } from './paint.ts';
+import { RECORD_STALLS, saveStallTrace } from './trace.ts';
 
 /**
  * Measures the tools for pages as people use them, inside the shell page: the grid of files of
  * 2,000 and 4,000 pages, making files from one of 100 MB, splitting 2,000 pages into 2,000 files,
  * and carrying a page across 2,000 in reorder. Fails when a budget of SPECS 5.3 is
- * exceeded. First it reports the Largest Contentful Paint of the home page and a tool page on a slow
- * phone, which has no budget yet. Needs "pnpm build" first. Takes about a minute and a half, as every browser runs each
- * case twice; the slower run is reported.
+ * exceeded, and then leaves a trace of a run that stalled. First it measures the Largest Contentful
+ * Paint of the home page and a tool page on a slow phone. Needs "pnpm build" first. Takes about two
+ * minutes, as every browser runs each case twice; the slower run is reported.
+ *
+ *   pnpm bench:pages --paint   only the Largest Contentful Paint, in half a minute; CI runs it
  */
+const { values: options } = parseArgs({ options: { paint: { type: 'boolean', default: false } } });
 const MB = 1_000_000;
 const RUNS = 2;
 const engines = { Chromium: chromium, Firefox: firefox, WebKit: webkit };
@@ -27,22 +32,6 @@ const t = createTranslator('en');
 const { origins } = loadSiteConfig(process.env);
 const pathOf = (id: string) =>
   buildPages(tools, ['en']).find((page) => page.id === id && !page.variant)?.path ?? '';
-const folder = mkdtempSync(path.join(tmpdir(), 'pdf-bench-pages-'));
-const files = {
-  long: path.join(folder, 'long.pdf'),
-  huge: path.join(folder, 'huge.pdf'),
-  large: path.join(folder, 'large.pdf'),
-};
-
-const servers = [
-  ['apps/web/dist', origins.shell],
-  ['apps/tool-frame/dist', origins.tool],
-].map(([dist = '', origin = '']) =>
-  spawn(process.execPath, ['scripts/static-server/serve.ts', dist, new URL(origin).port], {
-    stdio: 'inherit',
-  }),
-);
-
 interface GridTimes {
   /** From choosing the file until every page in view shows its picture. */
   readonly firstScreen: number;
@@ -212,6 +201,7 @@ async function measureDrag(page: Page, frame: Frame): Promise<DragTimes> {
 
 async function openTool(browser: Browser, id: string, file: string) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  await page.addInitScript(RECORD_STALLS);
   await page.goto(origins.shell + pathOf(id));
   const input = page.frameLocator('#tool-frame iframe').locator('input[type=file]');
   await input.waitFor({ state: 'attached' });
@@ -241,42 +231,76 @@ interface Result {
 
 /** Splitting into 2,000 files is long in WebKit, so it is measured in the first run only. */
 async function measure(
+  browserName: string,
   type: (typeof engines)[keyof typeof engines],
   splitsAll: boolean,
 ): Promise<Result> {
+  /** Leaves a trace if this step of the run is what goes over the budget. */
+  const traced = async <Times extends { readonly stall: number }>(
+    frame: Frame,
+    step: string,
+    times: Times,
+  ): Promise<Times> => {
+    const name = `pages, ${browserName}, ${step}`;
+    await saveStallTrace(frame, { name, stall: times.stall, budget: budgets.mainThreadStall });
+    return times;
+  };
   // A new browser every time: its memory would otherwise include earlier runs.
   const browser = await type.launch();
   try {
-    const grids = async (file: string) => {
+    const grids = async (step: string, file: string) => {
       const { page, frame, grid } = await openTool(browser, 'extract-pages', file);
+      await traced(frame, step, grid);
       const scroll = await frame.evaluate<ScrollTimes>(MEASURE_SCROLL);
       await page.close();
       return { grid, scroll };
     };
-    const long = await grids(files.long);
-    const huge = await grids(files.huge);
+    const long = await grids('grid of 2000', files.long);
+    const huge = await grids('grid of 4000', files.huge);
 
     const extracting = await openTool(browser, 'extract-pages', files.large);
     await extracting.frame
       .getByRole('textbox', { name: t('pages.ranges'), exact: true })
       .fill('1-100');
-    const extract = await extracting.frame.evaluate<WorkTimes>(MEASURE_WORK);
+    const extract = await traced(
+      extracting.frame,
+      'extract',
+      await extracting.frame.evaluate<WorkTimes>(MEASURE_WORK),
+    );
 
     const rotating = await openTool(browser, 'rotate', files.large);
     await button(rotating.frame, t('pages.rotateRight')).click();
-    const rotate = await rotating.frame.evaluate<WorkTimes>(MEASURE_WORK);
+    const rotate = await traced(
+      rotating.frame,
+      'rotate',
+      await rotating.frame.evaluate<WorkTimes>(MEASURE_WORK),
+    );
 
     const splitting = await openTool(browser, 'split', files.long);
-    const parts = await splitting.frame.evaluate<WorkTimes>(
-      measureClick(t('parts.single'), t('parts.made', { count: 2000 })),
+    const parts = await traced(
+      splitting.frame,
+      'plan 2000 parts',
+      await splitting.frame.evaluate<WorkTimes>(
+        measureClick(t('parts.single'), t('parts.made', { count: 2000 })),
+      ),
     );
     const sizing = await openTool(browser, 'split', files.large);
     // Eleven files of at most 10 MB, the size that the tool starts with.
-    const bySize = await sizing.frame.evaluate<WorkTimes>(
-      measureClick(t('parts.bySize'), t('parts.made', { count: 11 })),
+    const bySize = await traced(
+      sizing.frame,
+      'parts by size',
+      await sizing.frame.evaluate<WorkTimes>(
+        measureClick(t('parts.bySize'), t('parts.made', { count: 11 })),
+      ),
     );
     await sizing.page.close();
-    const split = splitsAll ? await splitting.frame.evaluate<WorkTimes>(MEASURE_WORK) : undefined;
+    const split = splitsAll
+      ? await traced(
+          splitting.frame,
+          'split into 2000',
+          await splitting.frame.evaluate<WorkTimes>(MEASURE_WORK),
+        )
+      : undefined;
     await splitting.page.close();
 
     const reordering = await openTool(browser, 'reorder', files.long);
@@ -292,20 +316,52 @@ async function measure(
 }
 
 /** Mostly waiting for a slow line, so all pages are measured side by side, before anything else. */
-const painted = await Promise.all(
+const paints = await Promise.all(
   (['en', 'ar'] as const).flatMap((locale, row) =>
     ['home', 'merge'].map(async (id, column) => {
       const path =
         buildPages(tools, ['en', 'ar']).find((page) => page.id === id && page.locale === locale)
           ?.path ?? '';
-      const { time, element } = await largestPaint(path, 4440 + row * 4 + column * 2);
-      return `| ${id}, ${locale} | ${time.toFixed(0)} | ${element} |`;
+      const paint = await largestPaint(path, 4440 + row * 4 + column * 2);
+      return { page: `${id}, ${locale}`, ...paint };
     }),
   ),
 );
+console.log(
+  [
+    '| Slow 4G, 4x slower, first visit | Largest Contentful Paint (ms) | Element |',
+    '| --- | --- | --- |',
+    ...paints.map(({ page, time, element }) => `| ${page} | ${time.toFixed(0)} | ${element} |`),
+    '',
+  ].join('\n'),
+);
 
 const rows: string[] = [];
-const measured: Measured[] = [];
+const measured: Measured[] = paints.map(({ page, time }) => ({
+  what: `${page}, Largest Contentful Paint (ms)`,
+  value: Math.round(time),
+  budget: mobileBudgets.largestPaint,
+}));
+if (options.paint) {
+  enforce(measured);
+  // The servers and the files are for the rest, which this run leaves out.
+  process.exit();
+}
+
+const servers = [
+  ['apps/web/dist', origins.shell],
+  ['apps/tool-frame/dist', origins.tool],
+].map(([dist = '', origin = '']) =>
+  spawn(process.execPath, ['scripts/static-server/serve.ts', dist, new URL(origin).port], {
+    stdio: 'inherit',
+  }),
+);
+const folder = mkdtempSync(path.join(tmpdir(), 'pdf-bench-pages-'));
+const files = {
+  long: path.join(folder, 'long.pdf'),
+  huge: path.join(folder, 'huge.pdf'),
+  large: path.join(folder, 'large.pdf'),
+};
 try {
   writeFile(files.long, generatePdf({ kind: 'mixed', pages: 2000, bytes: 20 * MB, label: 'long' }));
   writeFile(files.huge, generatePdf({ kind: 'mixed', pages: 4000, bytes: 20 * MB, label: 'huge' }));
@@ -316,7 +372,7 @@ try {
   // One at a time, so that runs do not slow each other down.
   for (const [browserName, type] of Object.entries(engines)) {
     const runs: Result[] = [];
-    for (let run = 0; run < RUNS; run++) runs.push(await measure(type, run === 0));
+    for (let run = 0; run < RUNS; run++) runs.push(await measure(browserName, type, run === 0));
     const worst = (value: (result: Result) => number | undefined) => {
       const values = runs.map(value).filter((found) => found !== undefined);
       return values.length === 0 ? undefined : Math.max(...values);
@@ -396,15 +452,6 @@ console.log(
     '| Browser | 2,000 pages: first screen of pictures (ms) | 4,000 pages: first screen (ms) | Longest stall (ms) | Scrolling: longest frame (ms) | Frames over 50 ms (%) | Pictures in view after scrolling (ms) | 100 MB: extract half (ms) | 100 MB: rotate all (ms) | 2,000 parts: plan (ms) | 2,000 parts: split (ms) | 100 MB: find files of 10 MB (ms) | Dragging: longest frame (ms) | Dragging: frames over 50 ms (%) | Process memory (MB) |',
     '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
     ...rows,
-  ].join('\n'),
-);
-console.log(
-  [
-    '',
-    '| Slow 4G, 4x slower, first visit | Largest Contentful Paint (ms) | Element |',
-    '| --- | --- | --- |',
-    ...painted,
-    '',
   ].join('\n'),
 );
 enforce(measured);

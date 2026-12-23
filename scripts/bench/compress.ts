@@ -7,6 +7,7 @@ import { chromium, firefox, webkit } from '@playwright/test';
 import type { CompressBenchResult } from '../../apps/tool-frame/src/bench-result.ts';
 import { photoPagesPdf } from '../../fixtures/compress.ts';
 import { budgets, enforce, type Measured } from './budgets.ts';
+import { RECORD_STALLS, saveStallTrace } from './trace.ts';
 
 /**
  * Measures compression in real browsers, in a worker as the tools run it: a file of photographs of
@@ -58,11 +59,17 @@ try {
       const browser = await type.launch();
       try {
         const page = await browser.newPage();
+        await page.addInitScript(RECORD_STALLS);
         await page.goto(`http://localhost:${port}/bench.html`);
         await page.setInputFiles('input', fileOf(name));
         const call =
           target === undefined ? 'runCompressBench()' : `runCompressBench(${String(target)})`;
         const result = await page.evaluate<CompressBenchResult>(call);
+        await saveStallTrace(page.mainFrame(), {
+          name: `compress, ${browserName}, ${name}`,
+          stall: result.stall,
+          budget: budgets.mainThreadStall,
+        });
         rows.push({ browser: browserName, case: name, ...result });
         console.error(`${browserName}, ${name}: done`);
       } finally {

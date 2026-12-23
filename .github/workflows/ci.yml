@@ -121,6 +121,9 @@ jobs:
       # Small files only. Shared runners are too uneven for a time limit, so this checks that it works.
       - if: matrix.project == 'chromium'
         run: pnpm bench --ci
+      # The server and the browser are slowed down here, far below the speed of any runner.
+      - if: matrix.project == 'chromium'
+        run: pnpm bench:pages --paint
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

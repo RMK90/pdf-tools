@@ -8,10 +8,11 @@ import { chromium, firefox, webkit } from '@playwright/test';
 import { generatePdf, writeFile, type PdfOptions } from '../../fixtures/pdf.ts';
 import { budgets, enforce, type Measured } from './budgets.ts';
 import { rendererPeak } from './memory.ts';
+import { RECORD_STALLS, saveStallTrace } from './trace.ts';
 
 /**
  * Measures the merge tool as people use it: inside the shell page, from choosing two files to the
- * finished result. Fails when a budget of SPECS 5.3 is exceeded. Needs "pnpm build" first. Takes about a minute.
+ * finished result. Fails when a budget of SPECS 5.3 is exceeded, and leaves a trace of every run that stalled for too long. Needs "pnpm build" first. Takes about a minute.
  */
 const MB = 1_000_000;
 const cases = {
@@ -88,7 +89,7 @@ try {
   for (const [browserName, type] of Object.entries(engines)) {
     for (const name of Object.keys(cases)) {
       const runs = [];
-      for (let run = 0; run < RUNS; run++) runs.push(await measure(type, name));
+      for (let run = 0; run < RUNS; run++) runs.push(await measure(browserName, type, name));
       measured.push({
         what: `${browserName}, two files of ${name}, longest stall (ms)`,
         value: middle(runs.map(({ stall }) => stall)),
@@ -117,6 +118,7 @@ console.log(
 enforce(measured);
 
 async function measure(
+  browserName: string,
   type: (typeof engines)[keyof typeof engines],
   name: string,
 ): Promise<Times & { memory: number | undefined }> {
@@ -124,6 +126,7 @@ async function measure(
   const browser = await type.launch();
   try {
     const page = await browser.newPage();
+    await page.addInitScript(RECORD_STALLS);
     await page.goto(origins.shell + toolPath);
     const frame = page.frameLocator('#tool-frame iframe');
     const input = frame.locator('input[type=file]');
@@ -135,6 +138,11 @@ async function measure(
     await input.setInputFiles([fileOf(name, 'A'), fileOf(name, 'B')]);
     const result = await times;
     if (!(result.open > 0 && result.merge > 0)) throw new Error('Nothing was measured');
+    await saveStallTrace(inside, {
+      name: `merge, ${browserName}, two files of ${name}`,
+      stall: result.stall,
+      budget: budgets.mainThreadStall,
+    });
     const peak = type === chromium ? await rendererPeak(browser) : undefined;
     return { ...result, memory: peak === undefined ? undefined : peak / MB };
   } finally {

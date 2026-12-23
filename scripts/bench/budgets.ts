@@ -27,6 +27,8 @@ export const mobileBudgets = {
   firstThumbnails200: 820,
   /** Longest time in which the tool does not react. */
   mainThreadStall: 115,
+  /** Largest Contentful Paint of the home page and a tool page on a first visit. */
+  largestPaint: 2000,
 } as const;
 
 export interface Measured {
@@ -34,6 +36,13 @@ export interface Measured {
   /** Not measured in this browser, when undefined. */
   readonly value: number | undefined;
   readonly budget: number;
+}
+
+/** The run in the middle, when sorted by a value. */
+export function medianBy<Run>(runs: readonly Run[], value: (run: Run) => number): Run {
+  const middle = runs.toSorted((a, b) => value(a) - value(b))[Math.floor(runs.length / 2)];
+  if (middle === undefined) throw new Error('Nothing was measured');
+  return middle;
 }
 
 /** What went over its budget, one line each. */
