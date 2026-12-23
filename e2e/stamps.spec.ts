@@ -134,6 +134,16 @@ for (const locale of both) {
       expect(
         violations.map(({ id: rule, nodes }) => [rule, nodes.map((node) => node.html)]),
       ).toEqual([]);
+      // With wide letters too, as some systems have.
+      await frame.evaluate(() => {
+        const wide = new CSSStyleSheet();
+        wide.replaceSync('* { font-family: Verdana, "DejaVu Sans" !important; }');
+        document.adoptedStyleSheets = [wide];
+      });
+      const sticksOut = await frame
+        .locator('fieldset[data-places] label')
+        .evaluateAll((labels) => labels.filter((l) => l.scrollWidth > l.clientWidth).length);
+      expect(sticksOut).toBe(0);
       const sideways = await frame.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );

@@ -58,7 +58,7 @@
   --radius-chip: 999px;
 
   --page-inline-size: 75rem;
-  --page-padding: 1.5rem;
+  --page-padding: 1rem;
 
   /* Large enough for a finger (WCAG 2.5.5). */
   --size-control: 2.75rem;
@@ -227,5 +227,12 @@
 @media (prefers-reduced-motion: reduce) {
   :root {
     --motion-fast: 0ms;
+  }
+}
+
+/* A phone keeps its width for the tool. */
+@media (width >= 40rem) {
+  :root {
+    --page-padding: 1.5rem;
   }
 }
