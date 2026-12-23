@@ -6,11 +6,12 @@ import { loadSiteConfig } from '@pdf-tools/config';
 import { buildPages, tools } from '@pdf-tools/tools';
 import { chromium, firefox, webkit } from '@playwright/test';
 import { generatePdf, writeFile, type PdfOptions } from '../../fixtures/pdf.ts';
+import { budgets, enforce, type Measured } from './budgets.ts';
 import { rendererPeak } from './memory.ts';
 
 /**
  * Measures the merge tool as people use it: inside the shell page, from choosing two files to the
- * finished result. Needs "pnpm build" first. Takes about a minute.
+ * finished result. Fails when a budget of SPECS 5.3 is exceeded. Needs "pnpm build" first. Takes about a minute.
  */
 const MB = 1_000_000;
 const cases = {
@@ -77,6 +78,7 @@ const MEASURE_IN_PAGE = `new Promise((resolve) => {
 })`;
 
 const rows: string[] = [];
+const measured: Measured[] = [];
 try {
   for (const [name, options] of Object.entries(cases)) {
     for (const label of ['A', 'B'])
@@ -87,6 +89,11 @@ try {
     for (const name of Object.keys(cases)) {
       const runs = [];
       for (let run = 0; run < RUNS; run++) runs.push(await measure(type, name));
+      measured.push({
+        what: `${browserName}, two files of ${name}, longest stall (ms)`,
+        value: middle(runs.map(({ stall }) => stall)),
+        budget: budgets.mainThreadStall,
+      });
       const cells = [
         median(runs.map(({ open }) => open)),
         median(runs.map(({ merge }) => merge)),
@@ -107,6 +114,7 @@ console.log(
     ...rows,
   ].join('\n'),
 );
+enforce(measured);
 
 async function measure(
   type: (typeof engines)[keyof typeof engines],
@@ -134,7 +142,12 @@ async function measure(
   }
 }
 
-function median(values: readonly (number | undefined)[]): string {
+function middle(values: readonly (number | undefined)[]): number | undefined {
   const sorted = values.filter((value) => value !== undefined).sort((a, b) => a - b);
-  return sorted[Math.floor(sorted.length / 2)]?.toFixed(0) ?? 'n/a';
+  const value = sorted[Math.floor(sorted.length / 2)];
+  return value === undefined ? undefined : Math.round(value);
+}
+
+function median(values: readonly (number | undefined)[]): string {
+  return String(middle(values) ?? 'n/a');
 }
