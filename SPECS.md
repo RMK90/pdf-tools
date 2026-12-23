@@ -137,6 +137,8 @@ Drop or pick files, set options, process, preview, download. The same components
   - The same with the engine in the browser's cache: 330 ms.
   - First screen of thumbnails: 820 ms for 200 pages.
   - Longest stall of the main thread: 115 ms.
+- Largest Contentful Paint of the home page and a tool page, in both languages: 2.0 s on a first visit under the same 4x profile, median of five visits. Enforced by `pnpm bench:pages`, and on every change in CI by `pnpm bench:pages --paint` (D-082).
+- A benchmark that finds a stall over its budget saves a trace of that run in `bench-traces/`.
 - Large files use streams and the Origin Private File System where available.
 - **No dependency on `SharedArrayBuffer` or cross-origin isolation.** WASM builds must run single-threaded per worker. Parallelism comes from multiple workers.
 
@@ -273,7 +275,8 @@ Self-hosted and cookieless. Events are the counters allowed in 7.3, sent from th
 | Golden file | Vitest plus fixtures | Each tool on synthetic fixtures; compare structure, page count, text, rasterised pages within tolerance |
 | Corpus run | `pnpm corpus:run` | Each tool across the private corpus; produces pass rate, failures by category, CER and WER for Arabic |
 | E2E | Playwright | Full flow per tool on Chromium, Firefox, WebKit, plus mobile viewports, in EN and AR |
-| Performance | Scripted benchmarks | Time and peak memory at 1, 10 and 100 MB |
+| Performance | Scripted benchmarks | Time and peak memory at 1, 10 and 100 MB; Largest Contentful Paint |
+| Site | Playwright, Vitest | Every indexable page within two clicks of its home page, and equal to the sitemap; no page repeats the text of another; figures on exact-need pages measured again |
 
 Tests are written red then green. Corpus runs are local only; CI uses committed fixtures.
 
@@ -288,12 +291,13 @@ Tests are written red then green. Corpus runs are local only; CI uses committed 
 7. No new dependency without a `docs/THIRD_PARTY.md` entry.
 8. Page content present in both locales: title, description, how-to steps, FAQ.
 9. Tier 1 tools pass the zero-network test (`expectNoNetwork`) in EN and AR on all three engines.
+10. Each exact-need page has facts and questions of its own in both locales, with figures from measured data only, and is linked from its tool and its siblings (D-081).
 
 ## 12. Tool catalogue
 
 ### Phase 1, tier 1
 
-All built (S05 to S10). Each waits for its corpus run, see 11.2. Variants are pages of their own for an exact need. Titles and addresses follow `docs/KEYWORDS.md` (D-076).
+All built (S05 to S10). Each waits for its corpus run, see 11.2. Variants are pages of their own for an exact need. Titles and addresses follow `docs/KEYWORDS.md` (D-076). Each variant says what was measured for it, see `docs/tools/measured-sizes.md`, and the tool and its variants link to one another (D-081).
 
 | ID | Function |
 | --- | --- |

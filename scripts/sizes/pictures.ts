@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { buildPages, tools } from '@pdf-tools/tools';
-import type { Browser } from '@playwright/test';
+import type { Browser, Locator } from '@playwright/test';
 import { phonePhoto, PHONE_PHOTO } from '../../fixtures/everyday.ts';
 import { resizePlan } from '../../apps/tool-frame/src/pictures/resize-plan.ts';
 import { jpegQuality } from './jpeg-quality.ts';
@@ -110,15 +110,28 @@ async function useTool(browser: Browser, address: string, file: Chosen): Promise
     await page.goto(address);
     const frame = page.frameLocator('#tool-frame iframe');
     await frame.locator('input[type=file]').setInputFiles(file);
-    await frame.locator('[data-action=start]:enabled').click();
+    await press(frame.locator('[data-action=start]:enabled'));
     const link = frame.locator('a[download][data-kind=main]');
     await link.waitFor();
     const event = page.waitForEvent('download');
-    await link.click();
+    await press(link);
     return readFileSync(await (await event).path());
   } finally {
     await page.close();
   }
+}
+
+/**
+ * Clicks once the frame has been drawn where it scrolled to, like "press" in e2e/frame.ts: under
+ * load, Chromium gives an earlier click to the page around the frame, and the tool never starts.
+ * Text, because scripts have no types for pages.
+ */
+async function press(control: Locator): Promise<void> {
+  await control.hover();
+  await control.evaluate(
+    'new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))',
+  );
+  await control.click();
 }
 
 /** Width and height in the frame header of a JPEG. */

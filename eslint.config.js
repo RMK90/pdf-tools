@@ -13,6 +13,7 @@ export default defineConfig(
     'corpus/',
     'corpus-reports/',
     'competitor-test/',
+    'bench-traces/',
     'playwright-report/',
     'test-results/',
   ]),

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { budgets, mobileBudgets, overBudget } from './budgets.ts';
+import { budgets, medianBy, mobileBudgets, overBudget } from './budgets.ts';
 
 test('the budgets of SPECS 5.3, for desktop', () => {
   expect(budgets).toEqual({
@@ -18,6 +18,7 @@ test('the budgets of SPECS 5.3, for phones, under the 4x profile', () => {
     engineReadyWarm: 330,
     firstThumbnails200: 820,
     mainThreadStall: 115,
+    largestPaint: 2000,
   });
 });
 
@@ -28,4 +29,9 @@ test('names each measurement that is over its budget, and passes one that is equ
     { what: 'WebKit memory', value: undefined, budget: 1 },
   ]);
   expect(found).toEqual(['Chromium stall: 120 is over the budget of 100']);
+});
+
+test('the median is the middle of the runs, whatever their order', () => {
+  expect(medianBy([5, 1, 9, 2, 3], (value) => value)).toBe(3);
+  expect(() => medianBy([], (value: number) => value)).toThrow();
 });

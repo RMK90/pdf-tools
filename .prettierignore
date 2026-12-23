@@ -13,3 +13,4 @@ docs/design/
 playwright-report/
 test-results/
 /competitor-test/
+/bench-traces/

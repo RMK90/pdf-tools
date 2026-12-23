@@ -19,3 +19,5 @@ corpus-reports/
 # Made by the kit, and results of other sites. Never committed.
 /competitor-test/
 THIRD_PARTY_NOTICES
+# Made by a benchmark when the interface stalls for too long.
+/bench-traces/

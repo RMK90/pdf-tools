@@ -2,13 +2,13 @@
 
 Living status file. Claude Code updates it at the end of every session. Read it first.
 
-Last updated: 2026-12-23 (after S13)
+Last updated: 2026-12-24 (after S14)
 
 ## Current position
 
 - **Phase:** 1, Browser tools and launch. Approved by the owner while the gate of Phase 0 is still open
-- **Last session:** S13, recovery when a tool does not start, and titles and addresses from the keyword research (done; nothing is live)
-- **Next session:** S14, scope to be set by the planning chat
+- **Last session:** S14, pages for exact sizes with content of their own, Arabic descriptions, enforced speed budget (done; nothing is live)
+- **Next session:** S15, scope to be set by the planning chat
 - **Open gate of Phase 0:** the competitor test. Its kit is ready, see `docs/COMPETITOR_TEST.md`. The deployed skeleton is done: staging, see below
 - **Gate for this phase:** every tool meets the definition of done, see `ROADMAP.md`
 
@@ -31,6 +31,7 @@ Last updated: 2026-12-23 (after S13)
 - S12: design tokens with a contrast test for every pair, Space Grotesk for Latin headings (D-069, D-070). New header, home page with a search for tools, tool pages, legal pages and 404 (D-071). The tool frame in the same look (D-073). Twelve places for ads with their own switches, tested in three builds, all off by default through `FEATURE_ADS` (D-072). Privacy page and terms in plain language, same meaning. A run of the tool tests in dark colours, and `scripts/design/screens.ts`, which takes the pictures in `docs/design/screens/`. The production dry run is a required check on `main`
 - S13: a tool that does not start says so after 10 seconds and offers "Try again" (D-075). System packages of the browsers on GitHub have a time limit, a second try at another mirror, and only what a job needs. Largest Contentful Paint is in `bench:pages`, without a budget yet. Titles, descriptions, addresses and questions follow `docs/KEYWORDS.md` (D-076), with 7 new pages for an exact need in each language. Every such page has a zero-network test. Resizing a picture to a size no longer waits for an idle browser (D-077)
 - S13c: the kit for the competitor test, `pnpm competitor:kit` and `pnpm competitor:score`, with 20 synthetic files, a sheet, scores and a report. The owner uploads and downloads by hand (D-078, D-079)
+- S14: every size and format page has facts and questions of its own, from measuring the tools (`pnpm sizes:measure`, `docs/tools/measured-sizes.md`), is linked from its tool and its siblings, and is offered by the search of the home page. A crawl test, and a test that no page repeats another (D-081). All 44 Arabic descriptions rewritten, with direct verbs (D-083, `docs/sessions/S14-texts.md`). Largest Contentful Paint has an enforced budget of 2,000 ms, also in CI (D-082). Benchmarks leave a trace of a run that stalls, see `scripts/bench/trace.ts`. The service worker waits until after launch (D-080)
 
 ## Tools against the definition of done
 
@@ -68,7 +69,7 @@ Nothing.
 
 | Session | Scope |
 | --- | --- |
-| S14 | To be set by the planning chat |
+| S15 | To be set by the planning chat |
 
 ### Candidates from the keyword research
 
@@ -81,6 +82,8 @@ Not tasks yet. See `docs/KEYWORDS.md`.
 ### Carried to later sessions
 
 - Arabic extraction needs its own reordering from glyph positions (SPECS 6.4).
+- A service worker, after launch (D-080).
+- Tool pages still share up to 85% of their text, through common questions that the owner approved. See D-081.
 - Test on real phones, with `docs/PHONE_TEST.md`. The mobile limit of 60 MB per job is provisional until then (D-025).
 - Results stay in memory. SPECS 5.3 asks for the Origin Private File System for large files; merging 200 MB works without it.
 - The grid shows thumbnails for one file only. Merge still shows the first page of each file. A grid of the pages of every file in merge is deferred by the owner.
@@ -100,7 +103,7 @@ Items that must be true before the public launch.
 
 The steps are in `docs/LAUNCH.md`.
 
-- The owner has approved the wording of the privacy page and the terms, in both languages (2026-12-23). They stay marked as drafts until the legal review.
+- **The owner has read and approved the privacy page and the terms**, in both languages. Open. So far only the planning chat has reviewed the wording (2026-12-23). They stay marked as drafts until this and the legal review are done.
 - **A person with legal training reviews both**, and the governing law is chosen with them.
 - Name, domain, operator, contact address and governing law are in `scripts/deploy/production.env`. A production build fails without them.
 - "Always Use HTTPS" is on at Cloudflare, which redirects plain http. The files of the site cannot do that. `Strict-Transport-Security` is sent by itself in production.
@@ -119,8 +122,9 @@ The steps are in `docs/LAUNCH.md`.
 | Run the competitor test, see `docs/COMPETITOR_TEST.md` | Ready to start with the quick round: `pnpm competitor:kit --quick`, then 40 uploads by hand |
 | Test staging on real phones, see `docs/PHONE_TEST.md` | Ready to start |
 | Choose the public name and domain | Open |
-| Have the privacy page and the terms reviewed by a person with legal training | Open. The owner approved the wording on 2026-12-23 |
-| Read the new titles, descriptions and questions, see `docs/sessions/S13-texts.md` | Ready to start |
+| Have the privacy page and the terms reviewed by a person with legal training | Open |
+| Read and approve the privacy page and the terms | Open. The planning chat reviewed the wording on 2026-12-23, which is not the owner's approval |
+| Read the new Arabic descriptions and the text of the size pages, see `docs/sessions/S14-texts.md` | Ready to start. The Arabic interface keys, addresses, titles, introductions and questions of S13 are approved |
 | Choose the operator name, a public contact address and the governing law | Open |
 
 ## Open questions
@@ -191,3 +195,4 @@ Filled in once the test library has files.
 | S12 | 2026-12-23 | s12-legal-wording, s12a to s12e | Done: design "Dusk" on every page and in the tools, search for tools, places for ads with ads off, legal pages in plain language. Corpus criterion pending |
 | S13 | 2026-12-23 | s13a-robustness, s13b-keywords | Done: "Try again" for a tool that does not start, steadier checks, titles and addresses from the keyword research, 14 new pages. Corpus criterion pending |
 | S13c | 2026-12-23 | s13c-competitor-kit | Done: competitor test kit. The test itself waits for the owner |
+| S14 | 2026-12-24 | s14a-variants, s14b-descriptions, s14c-budgets | Done: exact-need pages with measured content, links and search, Arabic descriptions, enforced speed budget. Corpus criterion pending |

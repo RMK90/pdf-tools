@@ -1,9 +1,10 @@
 import { chromium, devices } from '@playwright/test';
+import { medianBy } from './budgets.ts';
 import { openLane } from './slow-server.ts';
 
 /** The phone of "pnpm bench:mobile" at its milder setting, for which SPECS 5.3 has budgets. */
 const SLOWDOWN = 4;
-const RUNS = 3;
+const RUNS = 5;
 /** Nothing larger appears after this time without a load or a tap, in ms. */
 const SETTLED = 1500;
 
@@ -23,7 +24,7 @@ export interface Paint {
 
 /**
  * Largest Contentful Paint of a page on a first visit, on a slow phone and slow 4G: the median of
- * three visits, each with an empty cache. Every page needs two free ports of its own.
+ * five visits, each with an empty cache. Every page needs two free ports of its own.
  */
 export async function largestPaint(path: string, port: number): Promise<Paint> {
   const lane = openLane(port, SLOWDOWN);
@@ -43,9 +44,7 @@ export async function largestPaint(path: string, port: number): Promise<Paint> {
       paints.push(await page.evaluate<Paint>('window.largestPaint'));
       await context.close();
     }
-    const middle = paints.toSorted((a, b) => a.time - b.time)[Math.floor(RUNS / 2)];
-    if (middle === undefined) throw new Error('No paint was measured');
-    return middle;
+    return medianBy(paints, ({ time }) => time);
   } finally {
     await browser.close();
     lane.close();

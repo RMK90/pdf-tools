@@ -20,7 +20,7 @@ Owner tasks in parallel: collect the test library; run the competitor test.
 
 ## Phase 1: Browser tools and launch
 
-**Status:** begun in S05 with the owner's approval, while the gate of Phase 0 is still open: the competitor test is missing. The skeleton was deployed to staging in S06. Batch 1 is built: `merge` in S05, and `split`, `extract-pages`, `delete-pages`, `reorder` and `rotate` in S07. Batch 2 is built: `compress` and `compress-to-size` with six size pages in S08. In S09, split was rebuilt around parts that people build, reorder around dragging the pages themselves, and every single-file tool keeps the password of its input. In S10, batches 3 to 6 were built, so all 21 browser tools of `SPECS.md` section 12 are on staging, with related tools linked and the home page in groups. S11 did most of batch 8: drafts of the privacy page and the terms, a 404 page, and the way to production, tested but not used. S12 gave the site and the tools their visual design and prepared the places for ads of batch 9, with ads off. The corpus criterion of every tool is pending. Open are batch 7 (keyword research), the rest of batch 8 (service worker, name and domain, going live) and the rest of batch 9: the provider, consent and turning ads on.
+**Status:** begun in S05 with the owner's approval, while the gate of Phase 0 is still open: the competitor test is missing. The skeleton was deployed to staging in S06. Batch 1 is built: `merge` in S05, and `split`, `extract-pages`, `delete-pages`, `reorder` and `rotate` in S07. Batch 2 is built: `compress` and `compress-to-size` with six size pages in S08. In S09, split was rebuilt around parts that people build, reorder around dragging the pages themselves, and every single-file tool keeps the password of its input. In S10, batches 3 to 6 were built, so all 21 browser tools of `SPECS.md` section 12 are on staging, with related tools linked and the home page in groups. S11 did most of batch 8: drafts of the privacy page and the terms, a 404 page, and the way to production, tested but not used. S12 gave the site and the tools their visual design and prepared the places for ads of batch 9, with ads off. The corpus criterion of every tool is pending. S13 finished batch 7 with titles and addresses from the keyword research, and S14 gave each page for an exact need content of its own, measured with the tools. Open are the rest of batch 8 (name and domain, approval of the legal pages, going live; the service worker follows after launch, D-080) and the rest of batch 9: the provider, consent and turning ads on.
 
 **Goal:** all tier 1 tools in `SPECS.md` section 12, public launch, ads enabled.
 
@@ -33,7 +33,7 @@ Suggested batches, one or two sessions each:
 5. Forms and signing: `fill-form`, `sign`, `flatten`
 6. Remaining: `crop`, `metadata`
 7. Content: how-to and FAQ text for every tool page in EN and AR
-8. Launch: privacy page, terms, source link, service worker caching, performance pass, deployment
+8. Launch: privacy page, terms, source link, performance pass, deployment. Service worker caching after launch (D-080)
 9. Ads: consent flow and ad placements on the shell origin
 
 **Gate:** every tool meets the definition of done on Chromium, Firefox, WebKit and mobile viewports, with files up to 100 MB on desktop.
