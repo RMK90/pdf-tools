@@ -31,6 +31,33 @@ describe.each(siteLocales)('in %s', (locale) => {
       .filter(([, length]) => length < 120 || length > 155);
     expect(wrong).toEqual([]);
   });
+
+  test('no two descriptions start with the same three words', () => {
+    const openings = inLocale(locale).map((page) => openingOf(headOf(page).description));
+    expect(openings.filter((opening, at) => openings.indexOf(opening) !== at)).toEqual([]);
+  });
+});
+
+/** Without vowel marks and punctuation, which do not make another opening. */
+const openingOf = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/\p{M}/gu, '')
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean)
+    .slice(0, 3)
+    .join(' ');
+
+/** "The merging is done" instead of "merge": bureaucratic, and no answer to who does it. */
+test('Arabic descriptions and introductions use direct verbs', () => {
+  const texts = pages
+    .filter(({ locale, legal }) => locale === 'ar' && legal === undefined)
+    .flatMap((page) =>
+      page.id === 'home'
+        ? [headOf(page).description, createTranslator('ar')('home.intro')]
+        : [contentOf(page).description, contentOf(page).intro],
+    );
+  expect(texts.filter((text) => /(?<!\p{L})[وف]?[يت]تم(?!\p{L})/u.test(text))).toEqual([]);
 });
 
 /** Owner decision D-076: the interface has one form, and people type others. */
