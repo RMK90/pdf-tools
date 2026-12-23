@@ -192,6 +192,8 @@ export function PageGrid({ pages, setup, images, name, onEdit, onPartsBySize }: 
 
   /** Shows a page, scrolling it into view, and puts the focus on it if asked. */
   const pendingFocus = useRef<number | undefined>(undefined);
+  /** The larger view has closed, and by the next drawing the person may be somewhere else. */
+  const afterPreview = useRef(false);
   const moveFocus = (position: number, takesFocus = true) => {
     const target = Math.min(Math.max(position, 0), count - 1);
     setFocus(target);
@@ -210,7 +212,12 @@ export function PageGrid({ pages, setup, images, name, onEdit, onPartsBySize }: 
     const cell = grid.current?.querySelector<HTMLElement>(`[data-position="${String(target)}"]`);
     if (cell === null || cell === undefined) return;
     pendingFocus.current = undefined;
-    cell.focus();
+    const active = cell.ownerDocument.activeElement;
+    const isElsewhere =
+      active !== null && active !== cell.ownerDocument.body && !grid.current?.contains(active);
+    const mayTake = !(afterPreview.current && isElsewhere);
+    afterPreview.current = false;
+    if (mayTake) cell.focus();
   });
   // A new size keeps the page with the focus in view.
   useLayoutEffect(() => {
@@ -846,6 +853,7 @@ export function PageGrid({ pages, setup, images, name, onEdit, onPartsBySize }: 
           onClose={() => {
             const position = preview;
             setPreview(undefined);
+            afterPreview.current = true;
             moveFocus(position);
           }}
         />
