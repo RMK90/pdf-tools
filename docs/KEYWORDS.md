@@ -12,7 +12,7 @@ What people type when they look for these tools, and what the pages are called b
 ## Rules
 
 - The title tag is the page part, " | " and `SITE_NAME`. The page part has at most 60 characters and is unique in its language.
-- The description of a tool page and of the home page has 120 to 155 characters, and is a sentence with the primary phrase and one secondary phrase. The legal pages keep the descriptions that the owner approved.
+- The description of a tool page and of the home page has 120 to 155 characters, and is a sentence with the primary phrase and one secondary phrase. The legal pages keep descriptions of their own, which the owner has still to approve.
 - A description opens with the action and the primary phrase of its title. No two descriptions of a language start with the same three words, so a page for an exact need varies the verb ("Shrink a PDF to 200 KB", "Reduce a PDF to 300 KB") and names a use of its own.
 - Arabic descriptions and introductions use a direct verb («تعمل الأداة», «اضغط»), never «يتم» or «تتم» with a noun. The texts of S14 are in `docs/sessions/S14-texts.md`.
 - Titles and descriptions say only what is true of the tool.
