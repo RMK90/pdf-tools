@@ -13,7 +13,7 @@ const { pages } = Astro.props;
   {pages.map((page) => (
     <li
       data-tool-card
-      class="relative rounded-xl border border-(--color-border) bg-(--color-surface-raised) p-4 hover:border-(--color-border-control) has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-(--color-accent)"
+      class="relative rounded-xl border border-(--color-border) bg-(--color-surface) p-4 hover:border-(--color-border-control) has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-(--color-accent)"
     >
       {/* The link covers the whole card, so that it can be chosen anywhere on it. */}
       <a

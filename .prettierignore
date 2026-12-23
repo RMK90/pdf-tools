@@ -8,5 +8,7 @@ dist-*/
 packages/golden/golden/
 .astro/
 coverage/
+# Pictures of what the design is to be, kept as they were handed over. No part of any build.
+docs/design/
 playwright-report/
 test-results/

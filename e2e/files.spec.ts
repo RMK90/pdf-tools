@@ -21,6 +21,11 @@ test('the font licence is published', async ({ request }) => {
   expect(text).toContain('SIL OPEN FONT LICENSE Version 1.1');
 });
 
+test('the licence of the heading font is published', async ({ request }) => {
+  const text = await (await request.get('/licences/space-grotesk.txt')).text();
+  expect(text).toContain('SIL OPEN FONT LICENSE Version 1.1');
+});
+
 // Runs on Windows locally and on Linux in CI, against the same expected names.
 test('the build writes exactly the expected files, with NFC names', () => {
   const dist = path.join(import.meta.dirname, '../apps/web/dist');

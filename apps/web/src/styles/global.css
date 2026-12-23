@@ -1,12 +1,20 @@
 @import 'tailwindcss';
 @import '@pdf-tools/ui/tokens.css';
 @import '@pdf-tools/ui/fonts.css';
+@import '@pdf-tools/ui/heading-font.css';
 
 :root {
   --default-font-family: var(--font-body);
 }
 
 @layer base {
+  h1,
+  h2,
+  h3 {
+    color: var(--color-heading);
+    font-family: var(--font-heading);
+    font-weight: var(--weight-heading);
+  }
   :focus-visible {
     outline: var(--focus-ring);
     outline-offset: 2px;

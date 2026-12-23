@@ -1,20 +1,26 @@
 /*
- * Design tokens. Neutral on purpose: no brand is chosen yet. Both sites use them, so the tool and
- * the page around it look alike in light and dark.
+ * Design tokens of the direction "Dusk" (D-069). Both sites use them, so the tool and the page around
+ * it look alike in light and dark. A page has two zones: the top, marked data-zone="top", is dark in
+ * every colour scheme, and the rest follows the scheme.
+ *
+ * "scripts/design/tokens.test.ts" checks the contrast of every pair of colours that is used.
  */
 :root {
   color-scheme: light dark;
 
+  --color-background: #f3f4f6;
   --color-surface: #ffffff;
-  --color-surface-raised: #f8fafc;
-  --color-surface-pressed: #e2e8f0;
-  --color-text: #0f172a;
-  --color-text-muted: #475569;
-  --color-border: #cbd5e1;
+  --color-surface-raised: #f9fafb;
+  --color-surface-pressed: #e5e7eb;
+  --color-text: #111827;
+  --color-text-muted: #4b5563;
+  --color-heading: #111827;
+  --color-link: #047857;
+  --color-border: #e5e7eb;
   /* Borders that mark a control need more contrast than decoration (WCAG 1.4.11). */
-  --color-border-control: #64748b;
-  --color-accent: #1d4ed8;
-  --color-accent-strong: #1e40af;
+  --color-border-control: #6b7280;
+  --color-accent: #047857;
+  --color-accent-strong: #064e3b;
   --color-on-accent: #ffffff;
   --color-danger: #b91c1c;
   --color-warning: #92400e;
@@ -43,13 +49,22 @@
   --leading-body: 1.5;
   --weight-strong: 600;
 
+  --weight-heading: 700;
+
   --radius-small: 0.375rem;
   --radius-large: 0.75rem;
+  --radius-card: 1rem;
+  --radius-row: 0.75rem;
+  --radius-button: 0.625rem;
+  --radius-chip: 999px;
+
+  --page-inline-size: 75rem;
+  --page-padding: 1.5rem;
+
   /* Large enough for a finger (WCAG 2.5.5). */
   --size-control: 2.75rem;
 
   --motion-fast: 120ms;
-  --focus-ring: 3px solid var(--color-accent);
 
   /* Parts of a split. Each is dark enough to carry --color-on-accent, and the number on every
      part tells them apart without colour. */
@@ -61,20 +76,84 @@
   --part-5: #0e7490;
   --part-6: #b91c1c;
   --part-7: #4d7c0f;
+
+  /* The groups of tools. Never the only sign: each has a name and an icon as well. */
+  --color-on-group: #ffffff;
+  --group-organise-solid: #4f46e5;
+  --group-organise-tint: #eef2ff;
+  --group-organise-text: #312e81;
+  --group-convert-solid: #0f766e;
+  --group-convert-tint: #f0fdfa;
+  --group-convert-text: #134e4a;
+  --group-optimise-solid: #c2410c;
+  --group-optimise-tint: #fff7ed;
+  --group-optimise-text: #7c2d12;
+  --group-protect-solid: #be123c;
+  --group-protect-tint: #fff1f2;
+  --group-protect-text: #881337;
+  --group-sign-solid: #7e22ce;
+  --group-sign-tint: #faf5ff;
+  --group-sign-text: #581c87;
+  --group-edit-solid: #15803d;
+  --group-edit-tint: #f0fdf4;
+  --group-edit-text: #14532d;
 }
 
+/* The same values twice, since a selector cannot be shared with a media query. A test compares them. */
+[data-zone='top'] {
+  color-scheme: dark;
+  --color-background: #0b1220;
+  --color-surface: #131c31;
+  --color-surface-raised: #1a2540;
+  --color-surface-pressed: #26324d;
+  --color-text: #e5e7eb;
+  --color-text-muted: #b6c0d1;
+  --color-heading: #ffffff;
+  --color-link: #6ee7b7;
+  --color-border: #26324d;
+  --color-border-control: #5f7199;
+  --color-accent: #34d399;
+  --color-accent-strong: #6ee7b7;
+  --color-on-accent: #052e1b;
+  --color-danger: #fca5a5;
+  --color-warning: #fcd34d;
+  --color-success: #86efac;
+  --part-0: #93c5fd;
+  --part-1: #fcd34d;
+  --part-2: #6ee7b7;
+  --part-3: #f9a8d4;
+  --part-4: #c4b5fd;
+  --part-5: #67e8f9;
+  --part-6: #fca5a5;
+  --part-7: #bef264;
+  --group-organise-tint: #1a1f45;
+  --group-organise-text: #a5b4fc;
+  --group-convert-tint: #0f2a2c;
+  --group-convert-text: #5eead4;
+  --group-optimise-tint: #33190f;
+  --group-optimise-text: #fdba74;
+  --group-protect-tint: #35121f;
+  --group-protect-text: #fda4af;
+  --group-sign-tint: #2a1740;
+  --group-sign-text: #d8b4fe;
+  --group-edit-tint: #10291c;
+  --group-edit-text: #86efac;
+}
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-surface: #0f172a;
-    --color-surface-raised: #1e293b;
-    --color-surface-pressed: #334155;
-    --color-text: #f1f5f9;
-    --color-text-muted: #cbd5e1;
-    --color-border: #475569;
-    --color-border-control: #94a3b8;
-    --color-accent: #93c5fd;
-    --color-accent-strong: #bfdbfe;
-    --color-on-accent: #0f172a;
+    --color-background: #0b1220;
+    --color-surface: #131c31;
+    --color-surface-raised: #1a2540;
+    --color-surface-pressed: #26324d;
+    --color-text: #e5e7eb;
+    --color-text-muted: #b6c0d1;
+    --color-heading: #ffffff;
+    --color-link: #6ee7b7;
+    --color-border: #26324d;
+    --color-border-control: #5f7199;
+    --color-accent: #34d399;
+    --color-accent-strong: #6ee7b7;
+    --color-on-accent: #052e1b;
     --color-danger: #fca5a5;
     --color-warning: #fcd34d;
     --color-success: #86efac;
@@ -86,7 +165,57 @@
     --part-5: #67e8f9;
     --part-6: #fca5a5;
     --part-7: #bef264;
+    --group-organise-tint: #1a1f45;
+    --group-organise-text: #a5b4fc;
+    --group-convert-tint: #0f2a2c;
+    --group-convert-text: #5eead4;
+    --group-optimise-tint: #33190f;
+    --group-optimise-text: #fdba74;
+    --group-protect-tint: #35121f;
+    --group-protect-text: #fda4af;
+    --group-sign-tint: #2a1740;
+    --group-sign-text: #d8b4fe;
+    --group-edit-tint: #10291c;
+    --group-edit-text: #86efac;
   }
+}
+
+/* Set in each zone, because a value that names another one is worked out where it is set. */
+:root,
+[data-zone='top'] {
+  --focus-ring: 3px solid var(--color-accent);
+}
+
+/* An element with a group gets its colours. */
+[data-group='organise'] {
+  --group-solid: var(--group-organise-solid);
+  --group-tint: var(--group-organise-tint);
+  --group-text: var(--group-organise-text);
+}
+[data-group='convert'] {
+  --group-solid: var(--group-convert-solid);
+  --group-tint: var(--group-convert-tint);
+  --group-text: var(--group-convert-text);
+}
+[data-group='optimise'] {
+  --group-solid: var(--group-optimise-solid);
+  --group-tint: var(--group-optimise-tint);
+  --group-text: var(--group-optimise-text);
+}
+[data-group='protect'] {
+  --group-solid: var(--group-protect-solid);
+  --group-tint: var(--group-protect-tint);
+  --group-text: var(--group-protect-text);
+}
+[data-group='sign'] {
+  --group-solid: var(--group-sign-solid);
+  --group-tint: var(--group-sign-tint);
+  --group-text: var(--group-sign-text);
+}
+[data-group='edit'] {
+  --group-solid: var(--group-edit-solid);
+  --group-tint: var(--group-edit-tint);
+  --group-text: var(--group-edit-text);
 }
 
 @media (prefers-reduced-motion: reduce) {

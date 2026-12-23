@@ -67,6 +67,7 @@ Status values: `proposed` (named in the plan, not yet verified), `verified` (lic
 | Vazirmatn Regular | Arabic text written into documents, and the letters embedded there | `@expo-google-fonts/vazirmatn` 0.4.1 | OFL-1.1 (font), MIT (package) | verified | 2026-12-22 | Installed. 124 KB, loaded only by tools that write text. No reserved font name. Its licence allows embedding in documents. The tool origin publishes it at `/licences/vazirmatn.txt`. Chosen over the Noto Arabic fonts, see `docs/spikes/S10-text.md` |
 | Noto Sans Regular | Latin, Greek and Cyrillic text written into documents | `@expo-google-fonts/noto-sans` 0.4.2 | OFL-1.1 (font), MIT (package) | verified | 2026-12-22 | Installed. 629 KB, loaded with the font above. Licence text at `/licences/noto-sans.txt` |
 | Noto Sans Arabic | Arabic text of the site | `@fontsource-variable/noto-sans-arabic` 5.3.1 | OFL-1.1 | verified | 2026-12-21 | Installed. Only the Arabic subset is shipped (166 KB). Both sites publish the licence text at `/licences/noto-sans-arabic.txt` |
+| Space Grotesk | Headings of the English site | `@fontsource-variable/space-grotesk` 5.3.1 | OFL-1.1 | verified | 2026-12-23 | Installed. Only the Latin subset is shipped (22 KB), and only by the shell. No reserved font name. Licence text at `/licences/space-grotesk.txt` |
 
 ### Development tooling
 
