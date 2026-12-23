@@ -15,7 +15,17 @@ const origin = z.string().refine(
 
 /** Width and height in CSS pixels. */
 const size = z.tuple([z.int().positive(), z.int().positive()]);
-const slot = z.object({ mobile: size, tablet: size, desktop: size });
+/** A place for an ad. On a kind of screen without a size, it is not there. */
+const slot = z.object({
+  /** Each place can be left out by itself while ads are on. */
+  enabled: z.boolean().default(true),
+  mobile: size.optional(),
+  tablet: size.optional(),
+  desktop: size.optional(),
+});
+type AdSlot = z.infer<typeof slot>;
+/** More than this many on one page would crowd a phone. */
+const MOST_ADS_ON_PHONES = 3;
 
 /** An origin with its scheme, so that a content policy allows nothing else. */
 const secureOrigin = origin.refine((value) => value.startsWith('https://'), {
@@ -67,6 +77,7 @@ export const siteSettings = [
   'SOURCE_REVISION',
   'FEATURE_ADS',
   'AD_MIN_DISTANCE_PX',
+  'AD_SLOTS',
   'OPERATOR_NAME',
   'CONTACT_EMAIL',
   'GOVERNING_LAW_EN',
@@ -110,16 +121,36 @@ const siteConfigSchema = z
       analytics: z.boolean().default(false),
     }),
     ads: z.object({
-      /** Empty space that is kept between an ad and everything else, the tool frame above all. */
+      /** Empty space that is kept between an ad and the tool frame, in every direction. */
       adMinDistancePx: z
         .string()
         .regex(/^\d+$/, 'must be a whole number of pixels')
         .transform(Number)
         .default(120),
-      /** The only places for ads, and the space reserved there on each kind of screen. */
-      slots: z.record(z.string().regex(/^[a-z]+(-[a-z]+)*$/), slot).default({
-        'tool-middle': { mobile: [250, 250], tablet: [728, 90], desktop: [728, 90] },
-        'tool-end': { mobile: [250, 250], tablet: [300, 250], desktop: [300, 250] },
+      /**
+       * The only places for ads, and the space reserved there on each kind of screen: phones,
+       * from 48rem, and from 72rem. The first word is the kind of page. AD_SLOTS changes which are
+       * used.
+       */
+      slots: z.record(z.string().regex(/^(?:home|tool)(-[a-z]+)+$/), slot).default({
+        'home-top': { enabled: true, mobile: [320, 100], tablet: [728, 90], desktop: [970, 90] },
+        'home-side': { enabled: true, desktop: [300, 600] },
+        'home-side-lower': { enabled: true, desktop: [300, 250] },
+        'home-feed': { enabled: true, mobile: [300, 250], tablet: [728, 90], desktop: [728, 90] },
+        'home-end': { enabled: true, mobile: [300, 250], tablet: [728, 90], desktop: [970, 250] },
+        // Above and beside the tool: each waits for a decision of the owner (D-072).
+        'tool-top': { enabled: false, tablet: [728, 90], desktop: [970, 90] },
+        'tool-beside': { enabled: false, desktop: [300, 600] },
+        'tool-below': { enabled: true, mobile: [300, 250], tablet: [728, 90], desktop: [728, 90] },
+        'tool-content': {
+          enabled: true,
+          mobile: [300, 250],
+          tablet: [336, 280],
+          desktop: [336, 280],
+        },
+        'tool-side': { enabled: true, desktop: [300, 250] },
+        'tool-side-lower': { enabled: true, desktop: [300, 600] },
+        'tool-end': { enabled: true, mobile: [300, 250], tablet: [728, 90], desktop: [970, 250] },
       }),
     }),
     /**
@@ -215,6 +246,17 @@ export function loadSiteConfig(env: Env = {}): SiteConfig {
   if (!result.success) {
     throw new Error(`Invalid site config\n${z.prettifyError(result.error)}`);
   }
+  if (env.AD_SLOTS !== undefined) {
+    // A copy, since the default is one object for every config.
+    result.data.ads = {
+      ...result.data.ads,
+      slots: enableOnly(result.data.ads.slots, env.AD_SLOTS),
+    };
+  }
+  const crowded = tooManyOnPhones(result.data.ads.slots);
+  if (crowded.length > 0) {
+    throw new Error(`Invalid site config\nToo many ads on phones: ${crowded.join(', ')}`);
+  }
   if (result.data.siteEnv === 'production') {
     // The default name is a working title, so the real one must be given, even if it is the same.
     const missing = [
@@ -226,6 +268,35 @@ export function loadSiteConfig(env: Env = {}): SiteConfig {
     }
   }
   return result.data;
+}
+
+/** Uses the places of a comma-separated list, or "all", and no others. */
+function enableOnly(slots: Record<string, AdSlot>, list: string): Record<string, AdSlot> {
+  const names = list
+    .split(',')
+    .map((name) => name.trim())
+    .filter(Boolean);
+  const unknown = names.filter((name) => name !== 'all' && !Object.hasOwn(slots, name));
+  if (unknown.length > 0) {
+    throw new Error(`Invalid site config\nAD_SLOTS names unknown places: ${unknown.join(', ')}`);
+  }
+  return Object.fromEntries(
+    Object.entries(slots).map(([name, place]) => [
+      name,
+      { ...place, enabled: names.includes('all') || names.includes(name) },
+    ]),
+  );
+}
+
+/** The kinds of page that would show more ads on a phone than one page may. */
+export function tooManyOnPhones(slots: Readonly<Record<string, AdSlot>>): string[] {
+  return ['home', 'tool'].filter((kind) => {
+    const shown = Object.entries(slots).filter(
+      ([name, { enabled, mobile }]) =>
+        name.startsWith(`${kind}-`) && enabled && mobile !== undefined,
+    );
+    return shown.length > MOST_ADS_ON_PHONES;
+  });
 }
 
 /** The settings that still hold a placeholder. */

@@ -1,34 +1,42 @@
 ---
 import { createTranslator, type Locale } from '@pdf-tools/i18n';
+import { showsAd } from '../lib/ads.ts';
 import { config } from '../lib/site.ts';
 
 interface Props {
   /** One of the slots in packages/config. */
   name: string;
   locale: Locale;
+  class?: string;
 }
 
 /*
  * A place for an ad (D-026, condition 3). Its size is reserved before anything loads, so that
  * nothing moves. It stands in the flow of the page, away from the tool, and never follows the
- * reader. With the flag off it does not exist.
+ * reader. With the flag off, or the slot turned off, it does not exist.
  */
-const { name, locale } = Astro.props;
-const { flags, ads } = config;
-const sizes = ads.slots[name];
-if (sizes === undefined) throw new Error(`There is no ad slot "${name}" in the config`);
+const { name, locale, class: classes } = Astro.props;
+const sizes = (['mobile', 'tablet', 'desktop'] as const).flatMap((screen) => {
+  const size = config.ads.slots[name]?.[screen];
+  return size === undefined ? [] : [{ screen, size }];
+});
 const label = createTranslator(locale)('ad.label');
-const style = [
-  `--ad-distance: ${ads.adMinDistancePx}px`,
-  ...Object.entries(sizes).flatMap(([screen, [width, height]]) => [
-    `--ad-${screen}-inline: ${width}px`,
-    `--ad-${screen}-block: ${height}px`,
-  ]),
-].join('; ');
+const style = sizes
+  .flatMap(({ screen, size: [width, height] }) => [
+    `--ad-${screen}-inline: ${String(width)}px`,
+    `--ad-${screen}-block: ${String(height)}px`,
+  ])
+  .join('; ');
 ---
 
-{flags.ads && (
-  <aside data-ad-slot={name} aria-label={label} style={style}>
+{showsAd(name) && (
+  <aside
+    data-ad-slot={name}
+    data-on={sizes.map(({ screen }) => screen).join(' ')}
+    aria-label={label}
+    style={style}
+    class={classes}
+  >
     <p>{label}</p>
     <div data-ad-space />
   </aside>
@@ -36,30 +44,48 @@ const style = [
 
 <style>
   aside {
+    --inline: var(--ad-mobile-inline);
+    --block: var(--ad-mobile-block);
+    /* An ad may be wider than the text of a narrow screen. It then reaches into the margins. */
+    --own-inline: max(100%, var(--inline));
     display: grid;
     justify-items: center;
-    margin-block: var(--ad-distance);
+    inline-size: var(--own-inline);
+    margin-inline: calc((100% - var(--own-inline)) / 2);
   }
   p {
     color: var(--color-text-muted);
     font-size: var(--text-small);
   }
   div {
-    inline-size: var(--ad-mobile-inline);
-    block-size: var(--ad-mobile-block);
+    inline-size: var(--inline);
+    block-size: var(--block);
     contain: strict;
     background: var(--color-surface-raised);
   }
-  @media (width >= 48rem) {
-    div {
-      inline-size: var(--ad-tablet-inline);
-      block-size: var(--ad-tablet-block);
+  @media (width < 48rem) {
+    aside:not([data-on~='mobile']) {
+      display: none;
     }
   }
-  @media (width >= 64rem) {
-    div {
-      inline-size: var(--ad-desktop-inline);
-      block-size: var(--ad-desktop-block);
+  @media (width >= 48rem) {
+    aside {
+      --inline: var(--ad-tablet-inline);
+      --block: var(--ad-tablet-block);
+    }
+  }
+  @media (48rem <= width < 72rem) {
+    aside:not([data-on~='tablet']) {
+      display: none;
+    }
+  }
+  @media (width >= 72rem) {
+    aside {
+      --inline: var(--ad-desktop-inline);
+      --block: var(--ad-desktop-block);
+    }
+    aside:not([data-on~='desktop']) {
+      display: none;
     }
   }
 </style>

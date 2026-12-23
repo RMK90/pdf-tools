@@ -1,0 +1,23 @@
+---
+import type { Locale } from '@pdf-tools/i18n';
+import { showsAd } from '../lib/ads.ts';
+import AdSlot from './AdSlot.astro';
+
+interface Props {
+  names: readonly string[];
+  locale: Locale;
+  /** The first block of the reading content, so that both start on one line. */
+  class?: string;
+}
+
+/** Ads beside the content of a wide screen. The column exists only if one of them does. */
+const { names, locale, class: classes } = Astro.props;
+---
+
+{names.some(showsAd) && (
+  <div data-ad-column class:list={['hidden wide:grid content-start gap-6', classes]}>
+    {names.map((name) => (
+      <AdSlot name={name} locale={locale} />
+    ))}
+  </div>
+)}

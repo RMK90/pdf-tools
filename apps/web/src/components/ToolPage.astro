@@ -2,11 +2,13 @@
 import { createPartsTranslator, createTranslator } from '@pdf-tools/i18n';
 import type { Page } from '@pdf-tools/tools';
 import Base from '../layouts/Base.astro';
+import { adDistance, showsAd } from '../lib/ads.ts';
+import AdColumn from './AdColumn.astro';
 import AdSlot from './AdSlot.astro';
 import Icon from './Icon.astro';
 import Message from './Message.astro';
 import ToolChips from './ToolChips.astro';
-import { contentOf, frameUrl, groupPages, relatedPages } from '../lib/site.ts';
+import { config, contentOf, frameUrl, groupPages, relatedPages } from '../lib/site.ts';
 
 interface Props {
   page: Page;
@@ -20,15 +22,27 @@ const t = createTranslator(locale);
 const siblings = groupPages(page);
 // Tools of the same group are named already.
 const related = relatedPages(page).filter((other) => other.tool?.group !== tool.group);
+const side = ['tool-side', 'tool-side-lower'];
+const hasSide = side.some(showsAd);
 const more = createPartsTranslator(locale)('tool.more', { group: t(`group.${tool.group}`) });
 ---
 
 <Base page={page} text={text}>
+  {showsAd('tool-top') && (
+    <div data-zone="top" class="max-md:hidden">
+      <div class="page pt-4">
+        <AdSlot name="tool-top" locale={locale} />
+      </div>
+    </div>
+  )}
   <section
     data-zone="top"
     data-group={tool.group}
     aria-labelledby="tool-title"
     class="border-b border-(--color-border)"
+    style={
+      showsAd('tool-top') ? `min-block-size: ${String(config.ads.adMinDistancePx)}px` : undefined
+    }
   >
     <div class="page flex flex-wrap items-center gap-5 py-8">
       <span class="grid size-12 shrink-0 place-items-center rounded-(--radius-card) bg-(--group-solid) text-(--color-on-group) sm:size-16">
@@ -70,85 +84,105 @@ const more = createPartsTranslator(locale)('tool.more', { group: t(`group.${tool
     </div>
   </section>
 
-  <div class="page py-8">
-    {/*
+  <div class="page py-8" style={adDistance}>
+    <div
+      class:list={[
+        {
+          'wide:grid wide:grid-cols-[minmax(0,1fr)_18.75rem] wide:items-start wide:gap-(--ad-distance)':
+            showsAd('tool-beside'),
+        },
+      ]}
+    >
+      {/*
       The tool runs on its own origin. Scripts on this page cannot see into it (SPECS.md 7.1).
       Each sandbox token is needed: "allow-scripts" to run the tool, "allow-same-origin" so that it
       keeps its own origin (workers, storage and exact message checks need one), "allow-downloads"
       to save the result. Safe together, because the frame is never on the origin of this page.
     */}
-    <section
-      id="tool-frame"
-      aria-label={t('tool.workspace', { tool: text.h1 })}
-      class="card overflow-hidden sm:p-3"
-    >
-      <iframe
-        title={text.h1}
-        data-src={frameUrl(page)}
-        data-locale={locale}
-        data-tool={tool.id}
-        data-variant={page.variant?.id}
-        sandbox="allow-scripts allow-same-origin allow-downloads"
-        referrerpolicy="no-referrer"
-        class="block h-(--frame-empty-block-size) w-full"
-      ></iframe>
-    </section>
+      <section
+        id="tool-frame"
+        aria-label={t('tool.workspace', { tool: text.h1 })}
+        class="card overflow-hidden sm:p-3"
+      >
+        <iframe
+          title={text.h1}
+          data-src={frameUrl(page)}
+          data-locale={locale}
+          data-tool={tool.id}
+          data-variant={page.variant?.id}
+          sandbox="allow-scripts allow-same-origin allow-downloads"
+          referrerpolicy="no-referrer"
+          class="block h-(--frame-empty-block-size) w-full"
+        ></iframe>
+      </section>
+      <AdSlot name="tool-beside" locale={locale} />
+    </div>
     <script>
       import '../scripts/tool-frame.ts';
     </script>
+    <AdSlot name="tool-below" locale={locale} class="mt-(--ad-distance)" />
 
-    <div class="measure">
-      {text.howTo.length > 0 && (
-        <section class="mt-12">
-          <h2 class="text-2xl">{t('tool.howTo', { count: text.howTo.length })}</h2>
-          {/* Safari takes a list without markers for no list, unless it is told. */}
-          <ol role="list" class="mt-4 space-y-3">
-            {text.howTo.map((step, index) => (
-              <li data-group={tool.group} class="row flex items-start gap-3.5 px-4 py-3.5">
-                <span
-                  aria-hidden="true"
-                  class="grid size-8 shrink-0 place-items-center rounded-full bg-(--group-tint) font-bold text-(--group-text)"
-                >
-                  {index + 1}
-                </span>
-                <span class="self-center">{step}</span>
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
-      <AdSlot name="tool-middle" locale={locale} />
-      {text.faq.length > 0 && (
-        <section class="mt-12">
-          <h2 class="text-2xl">{t('tool.faq')}</h2>
-          <div class="mt-4 space-y-3">
-            {text.faq.map(({ question, answer }) => (
-              <div class="row px-5 py-4">
-                <h3 class="font-semibold">{question}</h3>
-                <p class="mt-1.5 text-(--color-text-muted)">{answer}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-      {/* Generated from the registry, which checks while building that every link leads somewhere. */}
-      {siblings.length > 0 && (
-        <section data-more class="mt-12" aria-labelledby="more-tools">
-          <h2 id="more-tools" class="text-2xl">
-            <Message parts={more} />
-          </h2>
-          <ToolChips pages={siblings} />
-        </section>
-      )}
-      {related.length > 0 && (
-        <section data-related class="mt-10" aria-labelledby="related-tools">
-          <h2 id="related-tools" class="text-2xl">
-            {t('tool.related')}
-          </h2>
-          <ToolChips pages={related} />
-        </section>
-      )}
-      <AdSlot name="tool-end" locale={locale} />
+    <div
+      class:list={[{ 'wide:grid wide:grid-cols-[minmax(0,1fr)_18.75rem] wide:gap-10': hasSide }]}
+    >
+      <div class="measure">
+        {text.howTo.length > 0 && (
+          <section class="mt-12">
+            <h2 class="text-2xl">{t('tool.howTo', { count: text.howTo.length })}</h2>
+            {/* Safari takes a list without markers for no list, unless it is told. */}
+            <ol role="list" class="mt-4 space-y-3">
+              {text.howTo.map((step, index) => (
+                <li data-group={tool.group} class="row flex items-start gap-3.5 px-4 py-3.5">
+                  <span
+                    aria-hidden="true"
+                    class="grid size-8 shrink-0 place-items-center rounded-full bg-(--group-tint) font-bold text-(--group-text)"
+                  >
+                    {index + 1}
+                  </span>
+                  <span class="self-center">{step}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+        {text.howTo.length > 0 && <AdSlot name="tool-content" locale={locale} class="mt-12" />}
+        {text.faq.length > 0 && (
+          <section class="mt-12">
+            <h2 class="text-2xl">{t('tool.faq')}</h2>
+            <div class="mt-4 space-y-3">
+              {text.faq.map(({ question, answer }) => (
+                <div class="row px-5 py-4">
+                  <h3 class="font-semibold">{question}</h3>
+                  <p class="mt-1.5 text-(--color-text-muted)">{answer}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+        {/* Generated from the registry, which checks while building that every link leads somewhere. */}
+        {siblings.length > 0 && (
+          <section data-more class="mt-12" aria-labelledby="more-tools">
+            <h2 id="more-tools" class="text-2xl">
+              <Message parts={more} />
+            </h2>
+            <ToolChips pages={siblings} />
+          </section>
+        )}
+        {related.length > 0 && (
+          <section data-related class="mt-10" aria-labelledby="related-tools">
+            <h2 id="related-tools" class="text-2xl">
+              {t('tool.related')}
+            </h2>
+            <ToolChips pages={related} />
+          </section>
+        )}
+      </div>
+      <AdColumn
+        names={side}
+        locale={locale}
+        class={showsAd('tool-below') ? 'mt-12' : 'mt-(--ad-distance)'}
+      />
     </div>
+    <AdSlot name="tool-end" locale={locale} class="mt-12" />
   </div>
 </Base>
