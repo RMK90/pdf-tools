@@ -2,13 +2,13 @@
 
 Living status file. Claude Code updates it at the end of every session. Read it first.
 
-Last updated: 2026-12-23 (after S12)
+Last updated: 2026-12-23 (after S13)
 
 ## Current position
 
 - **Phase:** 1, Browser tools and launch. Approved by the owner while the gate of Phase 0 is still open
-- **Last session:** S12, the visual design "Dusk" and the places for ads (done; ads are off, and nothing is live)
-- **Next session:** S13, scope to be set by the planning chat
+- **Last session:** S13, recovery when a tool does not start, and titles and addresses from the keyword research (done; nothing is live)
+- **Next session:** S14, scope to be set by the planning chat
 - **Open gate of Phase 0:** the competitor test. The deployed skeleton is done: staging, see below
 - **Gate for this phase:** every tool meets the definition of done, see `ROADMAP.md`
 
@@ -29,6 +29,7 @@ Last updated: 2026-12-23 (after S12)
 - S10: seven batches, see `docs/sessions/S10-progress.md`. A: the engine loads earlier and is cached for a year, phone budgets with `bench:mobile`, measurements on screen with `?perf=1` on staging. B: `images-to-pdf`, `pdf-to-images`, `resize-image`. C: `protect`, `unlock`. D: `sign`, `fill-form`, `flatten`, with Arabic text on pages. E: `watermark`, `page-numbers`, `header-footer`. F: `crop`, `metadata`. G: related tools on every tool page, groups on the home page, the split of 2,000 pages from 93 to 6 seconds in WebKit (D-049 to D-060)
 - S11: merging 200 MB no longer holds the page in WebKit, and `bench:ui` enforces the budgets (D-061). Split by file size (D-062). Privacy page and terms in both languages, with a check that the privacy page is true of the config (D-063, D-064). A 404 page in each language (D-067). Production build with HSTS, `deploy:production` with a dry run in CI, live checks for the public site, values for search engines, `docs/LAUNCH.md` (D-065, D-066). Closing the larger view of a page no longer takes the focus back from someone who has moved on
 - S12: design tokens with a contrast test for every pair, Space Grotesk for Latin headings (D-069, D-070). New header, home page with a search for tools, tool pages, legal pages and 404 (D-071). The tool frame in the same look (D-073). Twelve places for ads with their own switches, tested in three builds, all off by default through `FEATURE_ADS` (D-072). Privacy page and terms in plain language, same meaning. A run of the tool tests in dark colours, and `scripts/design/screens.ts`, which takes the pictures in `docs/design/screens/`. The production dry run is a required check on `main`
+- S13: a tool that does not start says so after 10 seconds and offers "Try again" (D-075). System packages of the browsers on GitHub have a time limit, a second try at another mirror, and only what a job needs. Largest Contentful Paint is in `bench:pages`, without a budget yet. Titles, descriptions, addresses and questions follow `docs/KEYWORDS.md` (D-076), with 7 new pages for an exact need in each language. Every such page has a zero-network test. Resizing a picture to a size no longer waits for an idle browser (D-077)
 
 ## Tools against the definition of done
 
@@ -66,7 +67,7 @@ Nothing.
 
 | Session | Scope |
 | --- | --- |
-| S13 | To be set by the planning chat |
+| S14 | To be set by the planning chat |
 
 ### Candidates from the keyword research
 
@@ -187,3 +188,4 @@ Filled in once the test library has files.
 | S10 | 2026-12-23 | s10a to s10g | Done: speed on phones, 13 tools in seven batches, related tools, home page in groups. Corpus criterion pending |
 | S11 | 2026-12-23 | s11-launch-groundwork | Done: WebKit stall fixed, split by file size, drafts of the legal pages, 404 page, production build and deployment ready and tested without going live. Corpus criterion pending |
 | S12 | 2026-12-23 | s12-legal-wording, s12a to s12e | Done: design "Dusk" on every page and in the tools, search for tools, places for ads with ads off, legal pages in plain language. Corpus criterion pending |
+| S13 | 2026-12-23 | s13a-robustness, s13b-keywords | Done: "Try again" for a tool that does not start, steadier checks, titles and addresses from the keyword research, 14 new pages. Corpus criterion pending |
