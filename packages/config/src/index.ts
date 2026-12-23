@@ -138,7 +138,7 @@ const siteConfigSchema = z
         'home-side-lower': { enabled: true, desktop: [300, 250] },
         'home-feed': { enabled: true, mobile: [300, 250], tablet: [728, 90], desktop: [728, 90] },
         'home-end': { enabled: true, mobile: [300, 250], tablet: [728, 90], desktop: [970, 250] },
-        // Above and beside the tool: each waits for a decision of the owner (D-072).
+        // Above and beside the tool: built and tested, and off for launch (D-074).
         'tool-top': { enabled: false, tablet: [728, 90], desktop: [970, 90] },
         'tool-beside': { enabled: false, desktop: [300, 600] },
         'tool-below': { enabled: true, mobile: [300, 250], tablet: [728, 90], desktop: [728, 90] },
