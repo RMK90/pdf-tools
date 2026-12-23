@@ -1,4 +1,4 @@
-import { isHiddenFromSearch, type SiteConfig } from '@pdf-tools/config';
+import { isHiddenFromSearch, strictTransport, type SiteConfig } from '@pdf-tools/config';
 
 /**
  * What shell pages may load (D-026). Scripts and frames of third parties come from a list in
@@ -28,6 +28,7 @@ export function headersFile(
     '/*',
     `  Content-Security-Policy: ${shellPolicy(config)}`,
     '  X-Content-Type-Options: nosniff',
+    ...Object.entries(strictTransport(config)).map(([name, value]) => `  ${name}: ${value}`),
     ...(isHiddenFromSearch(config) ? ['  X-Robots-Tag: noindex, nofollow'] : []),
     '',
     // The names of these files change with their content, so browsers never have to ask again.

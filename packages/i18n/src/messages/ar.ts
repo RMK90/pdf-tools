@@ -390,4 +390,12 @@ export const ar = {
     'في النص أحرف لا يمكن كتابتها. استخدم الحروف العربية أو اللاتينية أو اليونانية أو السيريلية.',
   'footer.source': 'الشيفرة المصدرية (الإصدار {revision})',
   'footer.notices': 'تراخيص مكونات الجهات الخارجية',
+  'footer.privacy': 'الخصوصية',
+  'footer.terms': 'شروط الاستخدام',
+  'legal.updated': 'آخر تحديث: {date}',
+  'legal.source': 'هذا الإصدار من الشيفرة المصدرية',
+  'notFound.title': 'الصفحة غير موجودة',
+  'notFound.text': 'لا توجد صفحة على هذا العنوان. ربما نُقلت، أو ربما كُتب العنوان بشكل غير صحيح.',
+  'notFound.home': 'انتقل إلى الصفحة الرئيسية',
+  'notFound.groups': 'أو ابحث عن أداة',
 } as const satisfies Record<keyof typeof en, Message>;

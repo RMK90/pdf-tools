@@ -1,5 +1,6 @@
 import type { ToolContent } from '@pdf-tools/i18n';
 import { optionFields, type OptionField } from './fields.ts';
+import { legalPages } from './pages.ts';
 import type { Slugs, ToolDefinition } from './types.ts';
 
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -15,7 +16,7 @@ export function findRegistryProblems(
   tools: readonly ToolDefinition[],
   content: Readonly<Record<string, ToolContent>>,
 ): string[] {
-  const problems = [...checkEntries('tool', '', tools)];
+  const problems = [...checkEntries('tool', '', [...legalPages, ...tools])];
 
   for (const tool of tools) {
     const variants = tool.variants ?? [];

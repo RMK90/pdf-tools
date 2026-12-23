@@ -1,6 +1,8 @@
 import type { PageContent } from '@pdf-tools/i18n';
 
 export interface JsonLdInput {
+  /** An app unless said otherwise. */
+  readonly type?: 'WebPage';
   readonly url: string;
   readonly locale: string;
   readonly name: string;
@@ -15,7 +17,11 @@ export interface JsonLd {
 }
 
 export function buildJsonLd(input: JsonLdInput): JsonLd {
-  const { url, locale, name, description, howTo, faq } = input;
+  const { type, url, locale, name, description, howTo, faq } = input;
+  if (type === 'WebPage') {
+    const page = { '@type': type, name, description, url, inLanguage: locale };
+    return { '@context': 'https://schema.org', '@graph': [page] };
+  }
   const graph: JsonLd['@graph'][number][] = [
     {
       '@type': 'WebApplication',

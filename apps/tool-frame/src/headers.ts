@@ -1,4 +1,4 @@
-import { isHiddenFromSearch, type SiteConfig } from '@pdf-tools/config';
+import { isHiddenFromSearch, strictTransport, type SiteConfig } from '@pdf-tools/config';
 
 type Headers = Readonly<Record<string, string>>;
 
@@ -42,6 +42,7 @@ export function headersFile(config: Pick<SiteConfig, 'origins' | 'siteEnv'>): st
     [path, ...Object.entries(headers).map(([name, value]) => `  ${name}: ${value}`), ''].join('\n');
   const all = {
     ...documentHeaders(config.origins),
+    ...strictTransport(config),
     ...(isHiddenFromSearch(config) ? { 'X-Robots-Tag': 'noindex, nofollow' } : {}),
   };
   return `${rule('/*', all)}\n${rule('/assets/*', assetHeaders)}`;

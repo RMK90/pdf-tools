@@ -1,4 +1,5 @@
 import { loadSiteConfig } from '@pdf-tools/config';
+import { exampleProduction } from '@pdf-tools/config/example';
 import { expect, test } from 'vitest';
 import { assetHeaders, documentHeaders, headersFile } from './headers.ts';
 
@@ -53,6 +54,13 @@ test('tells search engines to stay away from staging, on every response', () => 
   expect(all).toMatch(/^\/\*\n/);
   expect(all).toContain('\n  X-Robots-Tag: noindex, nofollow');
   expect(headersFile(loadSiteConfig({}))).not.toContain('X-Robots-Tag');
+});
+
+test('production also tells browsers to stay on https', () => {
+  const production = loadSiteConfig(exampleProduction);
+  const [all] = headersFile(production).split('\n\n');
+  expect(all).toContain('\n  Strict-Transport-Security: max-age=31536000');
+  expect(all).not.toContain('X-Robots-Tag');
 });
 
 test('writes them for static hosting', () => {

@@ -9,17 +9,19 @@ import type { Page } from '@pdf-tools/tools';
 import LanguageSwitcher from '../components/LanguageSwitcher.astro';
 import Message from '../components/Message.astro';
 import { buildJsonLd, serialiseJsonLd } from '../lib/json-ld.ts';
-import { absoluteUrl, config, defaultLocale, revision, sourceUrl } from '../lib/site.ts';
+import { absoluteUrl, config, defaultLocale, legalPath, revision, sourceUrl } from '../lib/site.ts';
 import '../styles/global.css';
 
 interface Props {
   page: Page;
   text: Pick<PageContent, 'title' | 'description'> & Partial<Pick<PageContent, 'howTo' | 'faq'>>;
+  /** Shown for an address without a page, so it must not name an address of its own. */
+  isError?: boolean;
 }
 
-const { page, text } = Astro.props;
+const { page, text, isError = false } = Astro.props;
 const { locale, alternates } = page;
-const { SITE_NAME } = config;
+const { SITE_NAME, verification } = config;
 const t = createTranslator(locale);
 const sourceLink = createPartsTranslator(locale)('footer.source', {
   revision: revision.slice(0, 7),
@@ -28,9 +30,10 @@ const url = absoluteUrl(page.path);
 const title = `${text.title} | ${SITE_NAME}`;
 const fallback = alternates[defaultLocale];
 const jsonLd = buildJsonLd({
+  ...(page.legal === undefined ? {} : { type: 'WebPage' as const }),
   url,
   locale,
-  name: page.tool ? text.title : SITE_NAME,
+  name: page.tool || page.legal ? text.title : SITE_NAME,
   description: text.description,
   howTo: text.howTo ?? [],
   faq: text.faq ?? [],
@@ -45,23 +48,29 @@ const jsonLd = buildJsonLd({
     <title>{title}</title>
     <meta name="description" content={text.description} />
     {!page.indexable && <meta name="robots" content="noindex" />}
-    <link rel="canonical" href={url} />
-    {Object.entries(alternates).map(([lang, path]) => (
-      <link rel="alternate" hreflang={lang} href={absoluteUrl(path)} />
-    ))}
-    {fallback && <link rel="alternate" hreflang="x-default" href={absoluteUrl(fallback)} />}
+    {verification.google && <meta name="google-site-verification" content={verification.google} />}
+    {verification.bing && <meta name="msvalidate.01" content={verification.bing} />}
+    {!isError && (
+      <>
+        <link rel="canonical" href={url} />
+        {Object.entries(alternates).map(([lang, path]) => (
+          <link rel="alternate" hreflang={lang} href={absoluteUrl(path)} />
+        ))}
+        {fallback && <link rel="alternate" hreflang="x-default" href={absoluteUrl(fallback)} />}
+      </>
+    )}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:title" content={text.title} />
     <meta property="og:description" content={text.description} />
-    <meta property="og:url" content={url} />
+    {!isError && <meta property="og:url" content={url} />}
     <meta property="og:locale" content={locales[locale].openGraph} />
     {Object.entries(locales)
       .filter(([other]) => other !== locale && other in alternates)
       .map(([, { openGraph }]) => (
         <meta property="og:locale:alternate" content={openGraph} />
       ))}
-    <script is:inline type="application/ld+json" set:html={serialiseJsonLd(jsonLd)} />
+    {!isError && <script is:inline type="application/ld+json" set:html={serialiseJsonLd(jsonLd)} />}
   </head>
   <body class="flex min-h-dvh flex-col bg-(--color-surface) text-(--color-text)">
     <a
@@ -88,6 +97,12 @@ const jsonLd = buildJsonLd({
         </a>
         <a href="/THIRD_PARTY_NOTICES.txt" class="underline">
           {t('footer.notices')}
+        </a>
+        <a href={encodeURI(legalPath('privacy', locale))} class="underline">
+          {t('footer.privacy')}
+        </a>
+        <a href={encodeURI(legalPath('terms', locale))} class="underline">
+          {t('footer.terms')}
         </a>
       </div>
     </footer>

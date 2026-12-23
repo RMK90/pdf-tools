@@ -1,4 +1,5 @@
 import { loadSiteConfig } from '@pdf-tools/config';
+import { exampleProduction } from '@pdf-tools/config/example';
 import { defineConfig, devices } from '@playwright/test';
 
 const { origins } = loadSiteConfig(process.env);
@@ -8,8 +9,8 @@ export const adsOrigin = 'http://localhost:4397';
 const adsToolOrigin = 'http://localhost:4396';
 /** A build for production, whose addresses the test itself answers. */
 export const productionOrigins = {
-  shell: 'https://shell.pdf-tools.example',
-  tool: 'https://tool.pdf-tools.example',
+  shell: exampleProduction.SHELL_ORIGIN as string,
+  tool: exampleProduction.TOOL_ORIGIN as string,
 };
 const isCI = Boolean(process.env.CI);
 
@@ -72,11 +73,7 @@ function buildForProduction() {
       build('tool-frame', 'vite build --logLevel error'),
       server.command,
     ].join(' && '),
-    env: {
-      SITE_ENV: 'production',
-      SHELL_ORIGIN: productionOrigins.shell,
-      TOOL_ORIGIN: productionOrigins.tool,
-    },
+    env: { ...exampleProduction, GOOGLE_SITE_VERIFICATION: 'example-google' },
   };
 }
 

@@ -1,0 +1,33 @@
+---
+import { createTranslator, splitLegal, type Locale } from '@pdf-tools/i18n';
+import { config, sourceUrl } from '../lib/site.ts';
+
+interface Props {
+  text: string;
+  locale: Locale;
+}
+
+const { text, locale } = Astro.props;
+const { operator, hosting } = config;
+const t = createTranslator(locale);
+const plain = {
+  operator: operator.name,
+  hosting: hosting.provider,
+  law: operator.governingLaw[locale],
+};
+---
+
+{/* "set:text" leaves no space around a value, which would show before a comma. */}
+{splitLegal(text).map((piece) => {
+  if (typeof piece === 'string') return piece;
+  if (piece.value === 'email') {
+    const { contactEmail } = operator;
+    return (
+      <a href={`mailto:${contactEmail}`} dir="ltr" class="underline" set:text={contactEmail} />
+    );
+  }
+  if (piece.value === 'source') {
+    return <a href={sourceUrl} class="underline" set:text={t('legal.source')} />;
+  }
+  return <bdi set:text={plain[piece.value]} />;
+})}

@@ -31,6 +31,19 @@ test('leaves out steps and questions that do not exist', () => {
   expect(result['@graph'].map((node) => node['@type'])).toEqual(['WebApplication']);
 });
 
+test('a legal page is a page, not an app', () => {
+  const result = buildJsonLd({ ...input, howTo: [], faq: [], type: 'WebPage' });
+  expect(result['@graph']).toEqual([
+    {
+      '@type': 'WebPage',
+      name: 'Tool',
+      url: input.url,
+      description: 'Does a thing',
+      inLanguage: 'en',
+    },
+  ]);
+});
+
 test('cannot close the script element it is written into', () => {
   const text = serialiseJsonLd({ a: '</script><b>' });
   expect(text).not.toContain('<');

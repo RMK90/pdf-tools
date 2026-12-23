@@ -1,4 +1,4 @@
-import { rm, writeFile } from 'node:fs/promises';
+import { rename, rm, rmdir, writeFile } from 'node:fs/promises';
 import { isHiddenFromSearch, loadSiteConfig } from '@pdf-tools/config';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
@@ -34,6 +34,14 @@ export default defineConfig({
         'astro:build:done': async ({ dir }) => {
           await writeFile(new URL('_headers', dir), headersFile(config));
           await writeFile(new URL('_redirects', dir), redirectsFile(config));
+          // Hosts look for a file with this name next to the pages, not for a folder.
+          for (const locale of config.locales) {
+            await rename(
+              new URL(`${locale}/404/index.html`, dir),
+              new URL(`${locale}/404.html`, dir),
+            );
+            await rmdir(new URL(`${locale}/404/`, dir));
+          }
           // Nothing points search engines at a site they must stay away from.
           if (isHiddenFromSearch(config)) await rm(new URL('sitemap.xml', dir));
         },

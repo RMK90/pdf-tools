@@ -296,4 +296,13 @@ export const en = {
     'Some text has characters that cannot be written. Use Arabic, Latin, Greek or Cyrillic letters.',
   'footer.source': 'Source code (version {revision})',
   'footer.notices': 'Third-party notices',
+  'footer.privacy': 'Privacy',
+  'footer.terms': 'Terms of use',
+  'legal.updated': 'Last updated: {date}',
+  'legal.source': 'this version of the source code',
+  'notFound.title': 'Page not found',
+  'notFound.text':
+    'There is no page at this address. It may have moved, or the address may be mistyped.',
+  'notFound.home': 'Go to the home page',
+  'notFound.groups': 'Or look for a tool',
 } as const satisfies Catalogue;

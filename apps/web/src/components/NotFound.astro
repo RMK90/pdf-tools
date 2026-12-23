@@ -1,0 +1,44 @@
+---
+import { createTranslator, type Locale } from '@pdf-tools/i18n';
+import { groupTools } from '@pdf-tools/tools';
+import Base from '../layouts/Base.astro';
+import { listedTools, pages } from '../lib/site.ts';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = createTranslator(locale);
+const home = pages.find((page) => page.id === 'home' && page.locale === locale);
+if (home === undefined) throw new Error(`No home page in "${locale}"`);
+---
+
+{/* The language switcher leads to the home pages: the address has no page in any language. */}
+<Base
+  page={{ ...home, indexable: false }}
+  text={{ title: t('notFound.title'), description: t('notFound.text') }}
+  isError
+>
+  <h1 class="text-3xl font-bold">{t('notFound.title')}</h1>
+  <p class="mt-3 text-lg">{t('notFound.text')}</p>
+  <p class="mt-6">
+    <a href={home.path} class="font-semibold underline">
+      {t('notFound.home')}
+    </a>
+  </p>
+  <nav aria-labelledby="groups" class="mt-8">
+    <h2 id="groups" class="text-xl font-semibold">
+      {t('notFound.groups')}
+    </h2>
+    <ul class="mt-3 list-disc space-y-2 ps-6">
+      {groupTools(listedTools(locale)).map(({ group }) => (
+        <li>
+          <a href={`${home.path}#group-${group}`} class="underline">
+            {t(`group.${group}`)}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</Base>
