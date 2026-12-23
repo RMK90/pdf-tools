@@ -48,7 +48,7 @@ Versions shown are installed and pinned exactly. Phase 0 and 1 choices were lice
 | Site | Astro 7.5.2, static output, islands for interactive parts |
 | Config validation | Zod 4.6.7 |
 | Lint and format | ESLint 10.17.0 with typescript-eslint 8.76.0, Prettier 3.10.3 |
-| Styling | Tailwind CSS 4.3.5 with logical properties; Noto Sans Arabic for Arabic text |
+| Styling | Tailwind CSS 4.3.5 with logical properties; Noto Sans Arabic for Arabic text; Space Grotesk for Latin headings of the site, never in the tool frame (D-070) |
 | Translations | `packages/i18n`, on `Intl.PluralRules` |
 | Tool frame | Vite 8.4.4, static output |
 | Tool components | `packages/ui`, Preact 11.3.0 (D-027), plain CSS on design tokens |
@@ -123,7 +123,7 @@ pnpm corpus:run
 
 ## Adding a tool
 
-1. Add its text in every locale in `packages/i18n/src/content/`, and list it in `index.ts` there. This includes the labels of the tool itself: start, working, done, and every option.
+1. Add its text in every locale in `packages/i18n/src/content/`, and list it in `index.ts` there. This includes the labels of the tool itself: start, working, done, and every option, and `keywords`: other words that people search for on the home page.
 2. Add its `ToolDefinition` in `packages/tools/src/`, and list it in `registry.ts`.
 3. For a tool that runs in the browser, add its work to `apps/tool-frame/src/operations.ts`, under the name in `run.operation`. It gets open documents and options, and returns a named file, or several with their ZIP. Name results with `resultName` (D-037).
 4. Choose its `group` on the home page and three to five `related` tools, and link to it from others: a test fails for a tool that none leads to.
@@ -134,6 +134,15 @@ The interface needs no code. `packages/ui` builds it from the registry entry: fi
 Pages, language links, sitemap entries and browser tests follow from the registry. The build fails if text is missing in any locale. UI strings go in `packages/i18n/src/messages/`.
 
 A tool that runs in the browser also needs an end-to-end test that uses `expectNoNetwork` from `e2e/no-network.ts`. Helpers for tests of the page tools are in `e2e/pages-ui.ts`.
+
+## Design
+
+- The look is "Dusk" (D-069). Its references in `docs/design/` are never shipped, linked or imported, and no check of shipped code reads them.
+- Colours, corners and sizes are tokens in `packages/ui/src/tokens.css`, for the site and the tool frame alike. Never write a colour elsewhere. A new pair of colours goes into `scripts/design/tokens.test.ts`, which computes its contrast.
+- `data-zone="top"` makes a part of a page dark in every scheme. `data-group` gives it the colours of a group of tools.
+- Places for ads are in `ads.slots` of the site config (`SPECS.md` section 9). `e2e/ads.spec.ts` checks them in three builds with ads on. In a page, room for an ad is made only when `showsAd` says so.
+- `pnpm exec node scripts/design/screens.ts --out=<folder>` takes pictures of the home page and a tool page in both languages and schemes; `--ads` shows every place for ads.
+- The Playwright project `dark` runs the tests of the tools in dark colours. A test file for a new kind of tool belongs in its list in `playwright.config.ts`.
 
 ## Legal pages
 
