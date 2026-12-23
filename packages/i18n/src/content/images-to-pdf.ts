@@ -86,16 +86,16 @@ const variant = (
   ar: string,
 ): Readonly<Record<Locale, PageContent>> => ({
   en: {
-    title: `${format} to PDF: convert online for free`,
-    description: `Turn ${format} pictures into one PDF, in the order you choose. Free, without an account, and your pictures are never uploaded.`,
+    title: `${format} to PDF converter free online - no sign-up`,
+    description: `Convert ${format} to PDF in your browser and combine several pictures into one file, in the order you choose. Free, and your pictures are never uploaded.`,
     h1: `Convert ${format} to PDF`,
     intro: `Put one or more ${format} pictures into a PDF, a page for each. ${en} It all happens in your browser.`,
     howTo: howTo.en,
     faq: faq.en,
   },
   ar: {
-    title: `تحويل ${format} إلى PDF أونلاين مجانًا`,
-    description: `حوّل صور ${format} إلى ملف PDF واحد بالترتيب الذي تختاره. مجانًا ومن دون حساب، ولا تُرفع صورك أبدًا.`,
+    title: `تحويل ${format} إلى PDF مجانًا أونلاين - في ملف واحد وبجودة عالية`,
+    description: `أداة مجانية تتيح لك تحويل ${format} إلى PDF بجودة عالية، وجمع عدة صور في ملف واحد بالترتيب الذي تختاره. من دون حساب، ولا تُرفع صورك أبدًا.`,
     h1: `تحويل صور ${format} إلى PDF`,
     intro: `ضع صورة ${format} أو أكثر في ملف PDF، لكل صورة صفحة. ${ar} يتم كل ذلك داخل متصفحك.`,
     howTo: howTo.ar,
@@ -106,22 +106,22 @@ const variant = (
 export const imagesToPdf: ToolContent<Locale> = {
   page: {
     en: {
-      title: 'Convert images to PDF online for free',
+      title: 'Image to PDF converter free - JPG, PNG and WebP to PDF',
       description:
-        'Turn JPG, PNG, WebP and other pictures into one PDF. Choose the order, the page size and the margin. Free, without an account, and your pictures are never uploaded.',
+        'Use this image to PDF converter to combine JPG, PNG and WebP images into one PDF, in the order you choose. Free, and your pictures are never uploaded.',
       h1: 'Convert images to PDF',
       intro:
-        'Put photos, scans or drawings into one PDF, a page for each picture. Photos keep their quality and come out the right way up. It all happens in your browser.',
+        'Combine images into one PDF, a page for each picture: photos, scans or drawings. Photos keep their quality and come out the right way up. It all happens in your browser.',
       howTo: howTo.en,
       faq: faq.en,
     },
     ar: {
-      title: 'تحويل الصور إلى PDF أونلاين مجانًا',
+      title: 'تحويل الصور إلى PDF مجانًا - دمج الصور في ملف PDF واحد',
       description:
-        'حوّل صور JPG وPNG وWebP وغيرها إلى ملف PDF واحد. اختر الترتيب وحجم الصفحة والهامش. مجانًا ومن دون حساب، ولا تُرفع صورك أبدًا.',
+        'أداة مجانية تتيح لك تحويل الصور إلى PDF بصيغ JPG وPNG وWebP وغيرها، ودمجها في ملف واحد بالترتيب الذي تختاره. من دون حساب، ولا تُرفع صورك أبدًا.',
       h1: 'تحويل الصور إلى PDF',
       intro:
-        'ضع الصور أو المستندات الممسوحة أو الرسوم في ملف PDF واحد، لكل صورة صفحة. تحتفظ الصور بجودتها وتظهر في وضعها الصحيح. يتم كل ذلك داخل متصفحك.',
+        'سواء أردت تحويل صورة إلى PDF أو جمع عدة صور في ملف واحد، تحصل كل صورة على صفحة بجودة عالية وفي وضعها الصحيح. يتم كل ذلك داخل متصفحك.',
       howTo: howTo.ar,
       faq: faq.ar,
     },
@@ -131,8 +131,29 @@ export const imagesToPdf: ToolContent<Locale> = {
     ar: 'اجمع الصور في ملف PDF واحد بالترتيب الذي تختاره.',
   },
   keywords: {
-    en: ['jpg to pdf', 'jpeg', 'png', 'photos', 'pictures', 'scan', 'convert'],
-    ar: ['صورة', 'صور إلى', 'jpg', 'jpeg', 'png', 'سكان', 'مسح ضوئي', 'تحويل'],
+    en: [
+      'jpg to pdf',
+      'jpeg',
+      'png',
+      'photos',
+      'pictures',
+      'scan',
+      'convert',
+      'images to pdf',
+      'combine images into one pdf',
+    ],
+    ar: [
+      'صورة',
+      'صور إلى',
+      'jpg',
+      'jpeg',
+      'png',
+      'سكان',
+      'مسح ضوئي',
+      'تحويل',
+      'تحويل صورة إلى pdf',
+      'بجودة عالية',
+    ],
   },
   labels: {
     en: {

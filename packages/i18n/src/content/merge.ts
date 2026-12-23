@@ -4,12 +4,12 @@ import type { ToolContent } from './types.ts';
 export const merge: ToolContent<Locale> = {
   page: {
     en: {
-      title: 'Merge PDF files online for free',
+      title: 'Merge PDF files online free - combine PDFs into one',
       description:
-        'Combine PDF files into one, in any order, for free and without an account. Your files are merged in your browser and never uploaded.',
+        'Merge PDF files in your browser and combine PDFs into one, in the order you choose. Free, without an account, and your files are never uploaded.',
       h1: 'Merge PDF files',
       intro:
-        'Combine two or more PDF files into one, in the order you choose. The work happens in your browser, so your files never leave your device.',
+        'Combine PDF documents, or merge many PDFs into one, in the order you choose. The work happens in your browser, so your files never leave your device.',
       howTo: [
         'Choose your PDF files, or drop them on the tool.',
         'Drag the files into the order you want, or use the arrow buttons.',
@@ -20,6 +20,11 @@ export const merge: ToolContent<Locale> = {
           question: 'Are my files uploaded?',
           answer:
             'No. The files are opened and merged inside your browser. Once your files are open, the tool even works without an internet connection.',
+        },
+        {
+          question: 'Can I merge PDF files without an internet connection?',
+          answer:
+            'Yes, once the page is open and your files are in the list. Try it yourself: open the tool, choose your files, then disconnect from the internet. The tool keeps working.',
         },
         {
           question: 'Can ads read my file?',
@@ -49,12 +54,12 @@ export const merge: ToolContent<Locale> = {
       ],
     },
     ar: {
-      title: 'دمج ملفات PDF أونلاين مجانًا',
+      title: 'دمج ملفات PDF في ملف واحد مجانًا - دمج PDF أونلاين',
       description:
-        'ادمج ملفات PDF في ملف واحد بالترتيب الذي تريده، مجانًا ومن دون حساب. يتم الدمج داخل متصفحك ولا تُرفع ملفاتك إلى أي خادم.',
+        'أداة مجانية تتيح لك دمج ملفات PDF في ملف واحد بالترتيب الذي تختاره. يتم دمج PDF داخل متصفحك ومن دون حساب، ولا تُرفع ملفاتك أبدًا.',
       h1: 'دمج ملفات PDF',
       intro:
-        'اجمع ملفَّي PDF أو أكثر في ملف واحد بالترتيب الذي تختاره. يتم العمل داخل متصفحك، فلا تغادر ملفاتك جهازك أبدًا.',
+        'اجمع ملفَّي PDF (بي دي اف) أو أكثر في ملف واحد بالترتيب الذي تختاره. يتم دمج PDF داخل متصفحك، فلا تغادر ملفاتك جهازك أبدًا.',
       howTo: [
         'اختر ملفات PDF، أو أفلِتها فوق الأداة.',
         'اسحب الملفات إلى الترتيب الذي تريده، أو استخدم أزرار الأسهم.',
@@ -65,6 +70,11 @@ export const merge: ToolContent<Locale> = {
           question: 'هل تُرفع ملفاتي إلى الإنترنت؟',
           answer:
             'لا. تُفتح الملفات وتُدمج داخل متصفحك. وبعد فتح ملفاتك تعمل الأداة حتى من دون اتصال بالإنترنت.',
+        },
+        {
+          question: 'هل يمكنني دمج ملفات PDF بدون إنترنت؟',
+          answer:
+            'نعم، بعد فتح الصفحة واختيار ملفاتك. جرّب بنفسك: افتح الأداة، واختر ملفاتك، ثم اقطع الاتصال بالإنترنت. ستواصل الأداة عملها.',
         },
         {
           question: 'هل تستطيع الإعلانات قراءة ملفي؟',
@@ -99,8 +109,17 @@ export const merge: ToolContent<Locale> = {
     ar: 'اجمع عدة ملفات PDF في ملف واحد بالترتيب الذي تختاره.',
   },
   keywords: {
-    en: ['combine', 'join', 'put together', 'unite', 'append', 'one file'],
-    ar: ['جمع', 'ضم', 'توحيد', 'تجميع', 'ملف واحد'],
+    en: [
+      'combine',
+      'join',
+      'put together',
+      'unite',
+      'append',
+      'one file',
+      'combine pdf',
+      'merge pdfs into one',
+    ],
+    ar: ['جمع', 'ضم', 'توحيد', 'تجميع', 'ملف واحد', 'دمج pdf', 'دمج ملفات pdf بدون إنترنت'],
   },
   labels: {
     en: {

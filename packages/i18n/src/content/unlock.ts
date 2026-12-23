@@ -4,12 +4,12 @@ import type { ToolContent } from './types.ts';
 export const unlock: ToolContent<Locale> = {
   page: {
     en: {
-      title: 'Remove the password from a PDF online for free',
+      title: 'Unlock PDF free - remove the password from a PDF',
       description:
-        'Know the password of a PDF, and tired of typing it? Remove it, along with limits on printing and copying. Free, without an account. Nothing is uploaded.',
+        'Unlock PDF files whose password you know: remove the password, and any limits on printing, copying and editing. Free, and nothing is uploaded.',
       h1: 'Remove the password from a PDF',
       intro:
-        'Enter the password once and get a copy that opens without it. Limits on printing, copying and changes are removed as well. It all happens in your browser.',
+        'Enter the password once and get a copy that opens without it. Limits on printing, copying and changes are removed as well, which unlocks the PDF for editing. It all happens in your browser.',
       howTo: [
         'Choose your PDF file, or drop it on the tool.',
         'If it asks for a password, enter it.',
@@ -18,9 +18,9 @@ export const unlock: ToolContent<Locale> = {
       ],
       faq: [
         {
-          question: 'Can this tool open a file whose password I do not know?',
+          question: 'Can I unlock a PDF without the password?',
           answer:
-            'No. It does not guess or crack passwords. A file that needs a password to open is only unlocked with the password you enter.',
+            'Only a file that opens without one. Its limits on printing, copying and changes are then removed. A file that needs a password to open is only unlocked with the password you enter. The tool never guesses or cracks passwords.',
         },
         {
           question: 'My file opens, but I cannot print or copy. Does this help?',
@@ -45,12 +45,12 @@ export const unlock: ToolContent<Locale> = {
       ],
     },
     ar: {
-      title: 'إزالة كلمة المرور من ملف PDF أونلاين مجانًا',
+      title: 'فتح قفل ملف PDF مجانًا - إزالة كلمة السر من PDF',
       description:
-        'تعرف كلمة مرور ملف PDF ولا تريد كتابتها كل مرة؟ أزلها مع قيود الطباعة والنسخ. مجانًا ومن دون حساب، ولا يُرفع أي شيء.',
+        'أداة مجانية تتيح لك فتح قفل ملف PDF تعرف كلمة مروره، وإزالة كلمة المرور منه مع قيود الطباعة والنسخ والتعديل. من دون حساب، ولا يُرفع أي شيء.',
       h1: 'إزالة كلمة المرور من ملف PDF',
       intro:
-        'اكتب كلمة المرور مرة واحدة واحصل على نسخة تُفتح من دونها. وتُزال أيضًا قيود الطباعة والنسخ والتعديل. يتم كل ذلك داخل متصفحك.',
+        'اكتب كلمة السر مرة واحدة واحصل على نسخة تُفتح من دونها. وتُزال أيضًا قيود الطباعة والنسخ والتعديل. يتم كل ذلك داخل متصفحك.',
       howTo: [
         'اختر ملف PDF، أو أفلِته فوق الأداة.',
         'إذا طلب كلمة مرور، فاكتبها.',
@@ -59,9 +59,9 @@ export const unlock: ToolContent<Locale> = {
       ],
       faq: [
         {
-          question: 'هل تفتح هذه الأداة ملفًا لا أعرف كلمة مروره؟',
+          question: 'هل يمكنني فتح قفل ملف PDF من دون كلمة المرور؟',
           answer:
-            'لا. لا تخمّن الأداة كلمات المرور ولا تكسرها. والملف الذي يحتاج إلى كلمة مرور لا يُفتح إلا بالكلمة التي تكتبها.',
+            'فقط إذا كان الملف يُفتح من دونها، فتُزال عندها قيود الطباعة والنسخ والتعديل. أما الملف الذي يحتاج إلى كلمة مرور لفتحه، فلا يُفتح إلا بالكلمة التي تكتبها. ولا تخمّن الأداة كلمات المرور ولا تكسرها أبدًا.',
         },
         {
           question: 'يُفتح ملفي لكن لا يمكنني طباعته أو النسخ منه. هل تفيدني الأداة؟',
@@ -91,8 +91,24 @@ export const unlock: ToolContent<Locale> = {
     ar: 'أزل كلمة مرور تعرفها، وقيود الطباعة والنسخ.',
   },
   keywords: {
-    en: ['decrypt', 'open', 'remove password', 'without password', 'unprotect'],
-    ar: ['فتح', 'فك', 'إلغاء', 'كلمة سر', 'كلمة مرور', 'فك التشفير'],
+    en: [
+      'decrypt',
+      'open',
+      'remove password',
+      'without password',
+      'unprotect',
+      'remove password from pdf',
+      'unlock pdf for editing',
+    ],
+    ar: [
+      'فتح',
+      'فك',
+      'إلغاء',
+      'كلمة سر',
+      'كلمة مرور',
+      'فك التشفير',
+      'إزالة كلمة المرور من ملف pdf',
+    ],
   },
   labels: {
     en: {

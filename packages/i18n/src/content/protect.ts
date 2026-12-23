@@ -4,12 +4,12 @@ import type { ToolContent } from './types.ts';
 export const protect: ToolContent<Locale> = {
   page: {
     en: {
-      title: 'Protect a PDF with a password online for free',
+      title: 'Password protect PDF free - lock a PDF with a password',
       description:
-        'Lock a PDF with a password and strong AES-256 encryption. Free, without an account. Your file and your password never leave your device.',
+        'Password protect PDF files with strong AES-256 encryption, and lock a PDF so that only your password opens it. Free, and nothing is ever uploaded.',
       h1: 'Protect a PDF with a password',
       intro:
-        'Lock your PDF so that it only opens with the password you choose. You can also ask programs not to allow printing, copying or changes. It all happens in your browser.',
+        'Lock a PDF so that it only opens with the password you choose. You can also ask programs not to allow printing, copying or changes. It all happens in your browser.',
       howTo: [
         'Choose your PDF file, or drop it on the tool.',
         'Type a password, and type it again.',
@@ -55,12 +55,12 @@ export const protect: ToolContent<Locale> = {
       ],
     },
     ar: {
-      title: 'حماية ملف PDF بكلمة مرور أونلاين مجانًا',
+      title: 'حماية ملف PDF بكلمة سر مجانًا - قفل ملف PDF',
       description:
-        'اقفل ملف PDF بكلمة مرور وبتشفير AES-256 القوي. مجانًا ومن دون حساب. لا يغادر ملفك ولا كلمة مرورك جهازك أبدًا.',
+        'أداة مجانية تتيح لك حماية ملف PDF بكلمة مرور وبتشفير AES-256 القوي، فلا يُفتح إلا بها. يتم قفل الملف على جهازك، ولا يُرسل الملف ولا كلمة المرور.',
       h1: 'حماية ملف PDF بكلمة مرور',
       intro:
-        'اقفل ملف PDF بحيث لا يُفتح إلا بكلمة المرور التي تختارها. ويمكنك أيضًا أن تطلب من البرامج عدم السماح بالطباعة أو النسخ أو التعديل. يتم كل ذلك داخل متصفحك.',
+        'تتيح لك الأداة قفل ملف PDF بكلمة سر تختارها، فلا يُفتح إلا بها. ويمكنك أيضًا أن تطلب من البرامج عدم السماح بالطباعة أو النسخ أو التعديل. يتم كل ذلك داخل متصفحك.',
       howTo: [
         'اختر ملف PDF، أو أفلِته فوق الأداة.',
         'اكتب كلمة مرور، ثم اكتبها مرة أخرى.',
@@ -111,8 +111,8 @@ export const protect: ToolContent<Locale> = {
     ar: 'اقفل ملف PDF بحيث لا يُفتح إلا بكلمة مرورك.',
   },
   keywords: {
-    en: ['lock', 'encrypt', 'password', 'secure', 'AES'],
-    ar: ['قفل', 'تشفير', 'كلمة سر', 'كلمة مرور', 'تأمين', 'حماية'],
+    en: ['lock', 'encrypt', 'password', 'secure', 'AES', 'lock pdf', 'protect pdf with password'],
+    ar: ['قفل', 'تشفير', 'كلمة سر', 'كلمة مرور', 'تأمين', 'حماية', 'قفل ملف pdf'],
   },
   labels: {
     en: {

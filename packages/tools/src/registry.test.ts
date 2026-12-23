@@ -1,3 +1,4 @@
+import { buildPages } from './pages.ts';
 import { expect, test } from 'vitest';
 import { groups, groupTools } from './groups.ts';
 import { tools } from './registry.ts';
@@ -25,3 +26,28 @@ test('a group without tools is left out', () => {
 });
 
 const byId = (one: { id: string }, other: { id: string }) => one.id.localeCompare(other.id);
+
+/** The addresses chosen in docs/KEYWORDS.md. After the launch, changing one needs a redirect. */
+test('pages have the addresses that people search for', () => {
+  const paths = buildPages(tools, ['en', 'ar']).map(({ path }) => path);
+  const sizes = ['100kb', '200kb', '300kb', '500kb', '1mb', '2mb', '3mb', '5mb', '10mb'];
+  const pictureSizes = ['20kb', '50kb', '100kb', '200kb', '500kb', '1mb', '2mb'];
+  const inArabic = (size: string) => size.replace(/kb$/, '-كيلو-بايت').replace(/mb$/, '-ميجا');
+  expect(paths).toEqual(
+    expect.arrayContaining([
+      '/en/extract-pages-from-pdf/',
+      '/en/delete-pages-from-pdf/',
+      ...sizes.map((size) => `/en/compress-pdf-to-specific-size/compress-pdf-to-${size}/`),
+      ...sizes.map((size) => `/ar/ضغط-ملف-pdf-إلى-حجم-محدد/ضغط-pdf-إلى-${inArabic(size)}/`),
+      ...pictureSizes.map((size) => `/en/resize-image/resize-image-to-${size}/`),
+      ...pictureSizes.map((size) => `/ar/تغيير-حجم-الصورة/تصغير-حجم-الصورة-إلى-${inArabic(size)}/`),
+      '/en/resize-image/resize-image-to-480x640/',
+      '/ar/تغيير-حجم-الصورة/تغيير-حجم-الصورة-إلى-480-640/',
+      '/ar/تحويل-pdf-إلى-صورة/',
+      '/ar/حماية-ملف-pdf-بكلمة-سر/',
+      '/ar/إزالة-كلمة-السر-من-ملف-pdf/',
+      '/ar/إضافة-علامة-مائية-على-pdf/',
+      '/ar/قص-هوامش-pdf/',
+    ]),
+  );
+});

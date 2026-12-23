@@ -30,7 +30,7 @@ export const split: ToolDefinition = {
 export const extractPages: ToolDefinition = {
   ...onePdf,
   id: 'extract-pages',
-  slugs: { en: 'extract-pdf-pages', ar: 'استخراج-صفحات-من-pdf' },
+  slugs: { en: 'extract-pages-from-pdf', ar: 'استخراج-صفحات-من-pdf' },
   group: 'organise',
   related: ['split', 'delete-pages', 'merge', 'pdf-to-images'],
   options: z.strictObject({ separate: z.boolean().default(false) }),
@@ -45,7 +45,7 @@ export const extractPages: ToolDefinition = {
 export const deletePages: ToolDefinition = {
   ...onePdf,
   id: 'delete-pages',
-  slugs: { en: 'delete-pdf-pages', ar: 'حذف-صفحات-من-pdf' },
+  slugs: { en: 'delete-pages-from-pdf', ar: 'حذف-صفحات-من-pdf' },
   group: 'organise',
   related: ['extract-pages', 'reorder', 'split', 'rotate'],
   options: none,

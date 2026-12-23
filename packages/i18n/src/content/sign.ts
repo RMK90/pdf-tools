@@ -4,12 +4,12 @@ import type { ToolContent } from './types.ts';
 export const sign: ToolContent<Locale> = {
   page: {
     en: {
-      title: 'Sign a PDF online for free',
+      title: 'Sign PDF online free - no sign-up, draw or type',
       description:
-        'Draw, type or add a picture of your signature and put it on any page of a PDF, with the date. Free, without an account. Nothing is uploaded.',
+        'Sign PDF documents online with a signature that you draw, type or add as a picture, and put the date beside it. Free, no sign-up, nothing is uploaded.',
       h1: 'Sign a PDF',
       intro:
-        'Draw your signature, type your name or use a picture of it, then drag it to its place. This is a visual signature, like ink on paper. It is not a certificate-based digital signature.',
+        'Sign PDF documents by drawing your signature, typing your name or using a picture of it, then drag it to its place. This is a visual signature, like ink on paper. It is not a certificate-based digital signature.',
       howTo: [
         'Choose your PDF file, or drop it on the tool.',
         'Draw your signature, type your name, or choose a picture of it, then add it to the page.',
@@ -60,12 +60,12 @@ export const sign: ToolContent<Locale> = {
       ],
     },
     ar: {
-      title: 'توقيع ملف PDF أونلاين مجانًا',
+      title: 'توقيع ملف PDF مجانًا أونلاين - أضف توقيعك على PDF',
       description:
-        'ارسم توقيعك أو اكتبه أو أضف صورته، وضعه على أي صفحة من ملف PDF مع التاريخ. مجانًا ومن دون حساب، ولا يُرفع أي شيء.',
+        'أداة مجانية تتيح لك توقيع ملف PDF أونلاين: ارسم توقيعك أو اكتبه أو أضف صورته إلى أي صفحة مع التاريخ. من دون حساب، ولا يُرفع أي شيء أبدًا.',
       h1: 'توقيع ملف PDF',
       intro:
-        'ارسم توقيعك أو اكتب اسمك أو استخدم صورة لتوقيعك، ثم اسحبه إلى مكانه. هذا توقيع مرئي يشبه الحبر على الورق، وليس توقيعًا رقميًا معتمدًا على شهادة.',
+        'يمكنك التوقيع على ملف PDF (بي دي اف) برسم توقيعك أو كتابة اسمك أو إضافة توقيع من صورة، ثم سحبه إلى مكانه. هذا توقيع مرئي يشبه الحبر على الورق، وليس توقيعًا رقميًا معتمدًا على شهادة.',
       howTo: [
         'اختر ملف PDF، أو أفلِته فوق الأداة.',
         'ارسم توقيعك أو اكتب اسمك أو اختر صورة لتوقيعك، ثم أضفه إلى الصفحة.',
@@ -121,8 +121,8 @@ export const sign: ToolContent<Locale> = {
     ar: 'ضع توقيعك المرسوم أو المكتوب أو المصوَّر على ملف PDF.',
   },
   keywords: {
-    en: ['signature', 'autograph', 'initials', 'e-sign', 'esign', 'draw'],
-    ar: ['إمضاء', 'توقيع', 'وقّع', 'رسم التوقيع'],
+    en: ['signature', 'autograph', 'initials', 'e-sign', 'esign', 'draw', 'sign pdf documents'],
+    ar: ['إمضاء', 'توقيع', 'وقّع', 'رسم التوقيع', 'التوقيع على ملف pdf', 'إضافة توقيع'],
   },
   labels: {
     en: {

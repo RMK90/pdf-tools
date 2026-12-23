@@ -4,12 +4,12 @@ import type { ToolContent } from './types.ts';
 export const crop: ToolContent<Locale> = {
   page: {
     en: {
-      title: 'Crop a PDF online for free',
+      title: 'Crop PDF online free - trim PDF page margins',
       description:
-        'Cut the margins of PDF pages by drawing a box, entering millimetres or trimming to the content. Hidden parts stay in the file. Nothing is uploaded.',
+        'Crop PDF pages by drawing a box, entering the margins or trimming to the content. What is cut is hidden and stays in the file. Nothing is uploaded.',
       h1: 'Crop a PDF',
       intro:
-        'Show only a part of the pages: draw a box, enter the margins, or let the tool trim each page to its content. Cropping hides what is outside the box. It does not delete it from the file.',
+        'Crop PDF pages to show only a part of them: draw a box, enter the margins, or let the tool trim each page to its content. Cropping hides what is outside the box. It does not delete it from the file.',
       howTo: [
         'Choose your PDF file, or drop it on the tool.',
         'Choose the pages, or leave them all unchosen for every page.',
@@ -42,6 +42,11 @@ export const crop: ToolContent<Locale> = {
           answer: 'The same margins are taken off the edges of each page.',
         },
         {
+          question: 'How do I take pages out of a PDF?',
+          answer:
+            'Use the tool “Extract pages from a PDF”. It saves the pages you choose as a new file. Cropping only changes how much of each page is shown.',
+        },
+        {
           question: 'Is my file uploaded?',
           answer:
             'No. The pages are cropped in your browser, on your device, and the file is never sent to a server.',
@@ -49,12 +54,12 @@ export const crop: ToolContent<Locale> = {
       ],
     },
     ar: {
-      title: 'قص صفحات PDF أونلاين مجانًا',
+      title: 'قص هوامش ملف PDF مجانًا - اقتصاص صفحات PDF',
       description:
-        'قص هوامش صفحات PDF برسم مستطيل أو بإدخال المليمترات أو حسب المحتوى. تبقى الأجزاء المخفية في الملف. مجانًا ومن دون رفع أي شيء.',
-      h1: 'قص صفحات PDF',
+        'أداة مجانية تتيح لك قص هوامش ملف PDF برسم مستطيل أو بإدخال المليمترات أو حسب المحتوى. يُخفي الاقتصاص الأجزاء ولا يحذفها، ولا يُرفع ملفك أبدًا.',
+      h1: 'قص هوامش PDF',
       intro:
-        'أظهر جزءًا فقط من الصفحات: ارسم مستطيلًا أو أدخل الهوامش أو دع الأداة تقص كل صفحة حسب محتواها. القص يخفي ما هو خارج المستطيل ولا يحذفه من الملف.',
+        'عند اقتصاص PDF يظهر جزء فقط من الصفحات: ارسم مستطيلًا أو أدخل الهوامش أو دع الأداة تقص كل صفحة حسب محتواها. القص يخفي ما هو خارج المستطيل ولا يحذفه من الملف.',
       howTo: [
         'اختر ملف PDF، أو أفلِته فوق الأداة.',
         'اختر الصفحات، أو اتركها من دون اختيار ليشمل القص كل الصفحات.',
@@ -87,6 +92,11 @@ export const crop: ToolContent<Locale> = {
           answer: 'تُقص الهوامش نفسها من حواف كل صفحة.',
         },
         {
+          question: 'كيف يمكنني قص صفحات من ملف PDF؟',
+          answer:
+            'لقص صفحات كاملة وحفظها في ملف جديد، استخدم أداة «استخراج صفحات من PDF». أما هذه الأداة فتغيّر الجزء الظاهر من كل صفحة فقط.',
+        },
+        {
           question: 'هل يُرفع ملفي؟',
           answer: 'لا. تُقص الصفحات داخل متصفحك وعلى جهازك، ولا يُرسل الملف إلى أي خادم أبدًا.',
         },
@@ -98,8 +108,8 @@ export const crop: ToolContent<Locale> = {
     ar: 'قص الهوامش، أو قص كل صفحة حسب محتواها.',
   },
   keywords: {
-    en: ['trim', 'cut margins', 'white space', 'borders', 'resize page'],
-    ar: ['اقتصاص', 'هوامش', 'حواف', 'بياض', 'تقليم'],
+    en: ['trim', 'cut margins', 'white space', 'borders', 'resize page', 'crop pdf pages'],
+    ar: ['اقتصاص', 'هوامش', 'حواف', 'بياض', 'تقليم', 'اقتصاص pdf'],
   },
   labels: {
     en: {

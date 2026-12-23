@@ -5,12 +5,12 @@ import type { ToolContent } from './types.ts';
 export const reorder: ToolContent<Locale> = {
   page: {
     en: {
-      title: 'Reorder PDF pages online for free',
+      title: 'Reorder PDF pages online free - rearrange and organize',
       description:
-        'Put the pages of a PDF in a new order by dragging them, turn them, or delete the ones you do not need. Free, without an account, and your file is never uploaded.',
+        'Reorder PDF pages by dragging them, rearrange several at once, and turn or delete pages as you go. Free, without an account, and nothing is uploaded.',
       h1: 'Reorder PDF pages',
       intro:
-        'Drag the pages of your PDF into the order you want. You can also turn pages and delete the ones you do not need, all in one go. Everything happens in your browser, so your file never leaves your device.',
+        'Rearrange PDF pages by dragging them into the order you want. To organise a PDF in one go, you can also turn pages and delete the ones you do not need. Everything happens in your browser, so your file never leaves your device.',
       howTo: [
         'Choose your PDF file, or drop it on the tool.',
         'Drag a page from anywhere on it to its new place: the other pages move aside to show where it will land. On a phone, hold your finger on the page until it lifts, or drag it at once by its handle.',
@@ -38,12 +38,12 @@ export const reorder: ToolContent<Locale> = {
       ],
     },
     ar: {
-      title: 'ترتيب صفحات PDF أونلاين مجانًا',
+      title: 'ترتيب صفحات PDF مجانًا أونلاين - إعادة ترتيب الصفحات',
       description:
-        'رتّب صفحات ملف PDF من جديد بسحبها، وأدِرها، أو احذف ما لا تحتاج إليه. مجانًا ومن دون حساب، ولا يُرفع ملفك أبدًا.',
+        'أداة مجانية تتيح لك ترتيب صفحات PDF بالسحب، وإعادة ترتيب عدة صفحات معًا، وتدويرها أو حذف ما لا تحتاج إليه. من دون حساب، ولا يُرفع ملفك أبدًا.',
       h1: 'ترتيب صفحات PDF',
       intro:
-        'اسحب صفحات ملف PDF إلى الترتيب الذي تريده. ويمكنك أيضًا تدوير الصفحات وحذف ما لا تحتاج إليه في الخطوة نفسها. يتم كل شيء داخل متصفحك، فلا يغادر ملفك جهازك أبدًا.',
+        'لتغيير ترتيب صفحات في ملف PDF، اسحبها إلى الترتيب الذي تريده. ويمكنك أيضًا تدوير الصفحات وحذف ما لا تحتاج إليه في الخطوة نفسها. يتم كل شيء داخل متصفحك، فلا يغادر ملفك جهازك أبدًا.',
       howTo: [
         'اختر ملف PDF، أو أفلِته فوق الأداة.',
         'اسحب الصفحة من أي مكان فيها إلى موضعها الجديد، فتتنحّى الصفحات الأخرى لتُظهر أين ستستقر. وعلى الهاتف، اضغط بإصبعك على الصفحة حتى ترتفع، أو اسحبها فورًا من مقبضها.',
@@ -76,8 +76,18 @@ export const reorder: ToolContent<Locale> = {
     ar: 'رتّب صفحات ملف PDF بترتيب جديد، وأدِر الصفحات أو احذفها.',
   },
   keywords: {
-    en: ['arrange', 'move', 'sort', 'rearrange', 'organise', 'organize', 'order'],
-    ar: ['إعادة ترتيب', 'نقل', 'تنظيم', 'تغيير مكان'],
+    en: [
+      'arrange',
+      'move',
+      'sort',
+      'rearrange',
+      'organise',
+      'organize',
+      'order',
+      'rearrange pdf pages',
+      'organize pdf',
+    ],
+    ar: ['إعادة ترتيب', 'نقل', 'تنظيم', 'تغيير مكان', 'ترتيب صفحات في ملف pdf'],
   },
   labels: {
     en: {

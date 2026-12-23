@@ -17,12 +17,12 @@ export const extraLabels: Readonly<Record<Locale, Readonly<Record<string, Option
 export const compress: ToolContent<Locale> = {
   page: {
     en: {
-      title: 'Compress a PDF online for free',
+      title: 'Compress PDF online free - reduce PDF file size',
       description:
-        'Make a PDF smaller for email and uploads. Choose how much smaller, keep your text, links and bookmarks. Free, without an account, and your file is never uploaded.',
+        'Compress PDF files for email and uploads, and choose how far to reduce the file size. Text and links stay. Free, and your file is never uploaded.',
       h1: 'Compress a PDF',
       intro:
-        'Make a PDF file smaller by bringing its pictures down to the size they need. Text stays sharp and searchable, and you see the first page before you download. It all happens in your browser.',
+        'Reduce PDF size by bringing the pictures of the file down to the size they need. Text stays sharp and searchable, and you see the first page before you download. It all happens in your browser.',
       howTo: [
         'Choose your PDF file, or drop it on the tool.',
         'Choose how much smaller to make it.',
@@ -32,12 +32,12 @@ export const compress: ToolContent<Locale> = {
       faq: compressQuestions.en,
     },
     ar: {
-      title: 'ضغط ملف PDF أونلاين مجانًا',
+      title: 'ضغط ملف PDF مجانًا - تصغير وتقليل حجم PDF',
       description:
-        'صغّر حجم ملف PDF لإرساله بالبريد أو رفعه. اختر مقدار التصغير واحتفظ بالنصوص والروابط والإشارات المرجعية. مجانًا ومن دون حساب، ولا يُرفع ملفك أبدًا.',
+        'أداة مجانية تتيح لك ضغط ملف PDF لإرساله بالبريد أو رفعه إلى موقع. اختر مقدار تقليل الحجم، وتبقى النصوص والروابط. من دون حساب، ولا يُرفع ملفك إلينا.',
       h1: 'ضغط ملف PDF',
       intro:
-        'صغّر حجم ملف PDF بتخفيض صوره إلى الحجم الذي تحتاجه. يبقى النص واضحًا وقابلًا للبحث، وترى الصفحة الأولى قبل التنزيل. يتم كل ذلك داخل متصفحك.',
+        'تعمل الأداة على تصغير حجم PDF بتخفيض صوره إلى الدقة التي تحتاجها. يبقى النص واضحًا وقابلًا للبحث. ولتقليل حجم PDF مع الحفاظ على جودة الصور قدر الإمكان، اختر «أصغر قليلًا». وترى الصفحة الأولى قبل التنزيل، ويتم كل ذلك داخل متصفحك.',
       howTo: [
         'اختر ملف PDF، أو أفلِته فوق الأداة.',
         'اختر مقدار التصغير.',
@@ -52,8 +52,28 @@ export const compress: ToolContent<Locale> = {
     ar: 'صغّر حجم ملف PDF مع الاحتفاظ بنصوصه وروابطه وإشاراته المرجعية.',
   },
   keywords: {
-    en: ['smaller', 'reduce', 'shrink', 'size', 'optimise', 'optimize', 'light', 'email'],
-    ar: ['تصغير', 'تقليل', 'تخفيف', 'حجم', 'بريد'],
+    en: [
+      'smaller',
+      'reduce',
+      'shrink',
+      'size',
+      'optimise',
+      'optimize',
+      'light',
+      'email',
+      'reduce pdf size',
+      'compress pdf file size',
+    ],
+    ar: [
+      'تصغير',
+      'تقليل',
+      'تخفيف',
+      'حجم',
+      'بريد',
+      'تصغير حجم pdf',
+      'تقليل حجم pdf',
+      'مع الحفاظ على الجودة',
+    ],
   },
   labels: {
     en: {

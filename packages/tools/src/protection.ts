@@ -13,7 +13,7 @@ const onePdf = {
 export const protect: ToolDefinition = {
   ...onePdf,
   id: 'protect',
-  slugs: { en: 'protect-pdf', ar: 'حماية-ملف-pdf-بكلمة-مرور' },
+  slugs: { en: 'protect-pdf', ar: 'حماية-ملف-pdf-بكلمة-سر' },
   group: 'protect',
   related: ['unlock', 'metadata', 'watermark', 'sign'],
   options: z.strictObject({
@@ -27,7 +27,7 @@ export const protect: ToolDefinition = {
 export const unlock: ToolDefinition = {
   ...onePdf,
   id: 'unlock',
-  slugs: { en: 'unlock-pdf', ar: 'إزالة-كلمة-المرور-من-pdf' },
+  slugs: { en: 'unlock-pdf', ar: 'إزالة-كلمة-السر-من-ملف-pdf' },
   group: 'protect',
   related: ['protect', 'merge', 'compress', 'fill-form'],
   options: z.strictObject({}),

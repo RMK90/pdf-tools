@@ -59,6 +59,12 @@ async function open(page: Page, id: string, locale: Locale = 'en') {
   return { frame, ui: controls(frame, locale, id.split('/')[0] ?? id) };
 }
 
+/** Stands in until the page is opened, which "expectNoNetwork" has to see. */
+const notOpenYet = (page: Page, locale: Locale, id: string) => ({
+  frame: page.mainFrame(),
+  ui: controls(page.mainFrame(), locale, id.split('/')[0] ?? id),
+});
+
 async function result(page: Page, link: Locator) {
   await expect(link).toBeVisible(WORK);
   const event = page.waitForEvent('download');
@@ -238,6 +244,103 @@ for (const locale of both) {
         await check();
       });
     }
+  });
+}
+
+/** Every exact-need page of these tools, from the registry, in both languages. */
+const variantsOf = (id: string) => pages.filter((page) => page.tool?.id === id && page.variant);
+
+for (const { id, path, locale, variant } of variantsOf('resize-image')) {
+  test(`${path} starts at its size and gives it, without any network activity`, async ({
+    page,
+  }) => {
+    const options = variant?.options as { kilobytes?: number; width?: number; height?: number };
+    const { kilobytes, width, height } = options;
+    let { frame, ui } = notOpenYet(page, locale, id);
+    // Larger than most of the sizes, and of another shape than the one in pixels.
+    const large = photoJpeg({ size: [1200, 800], noise: 60 });
+    await expectNoNetwork(page, {
+      withoutEngine: true,
+      async load() {
+        ({ frame, ui } = await open(page, id, locale));
+        await chooseFiles(frame, [picture('photo.jpg', large, 'image/jpeg')]);
+      },
+      async operate() {
+        for (const [name, value] of Object.entries({ kilobytes, width, height })) {
+          if (value !== undefined) await expect(ui.number(name)).toHaveValue(String(value));
+        }
+        await press(ui.start);
+        const { bytes } = await result(page, resultLink(frame));
+        if (kilobytes !== undefined) expect(bytes.length).toBeLessThanOrEqual(kilobytes * 1000);
+        if (width !== undefined) expect(sizeOf(bytes)).toEqual([width, height]);
+      },
+    });
+  });
+}
+
+/** Chromium answers "toBlob" in an idle moment, or after 1 to 7 seconds, for each of many tries. */
+test('resizing does not wait for a moment in which the browser is idle', async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.toBlob = () => undefined;
+  });
+  const { frame, ui } = await open(page, 'resize-image/100kb');
+  const large = photoJpeg({ size: [1200, 800], noise: 60 });
+  await chooseFiles(frame, [picture('photo.jpg', large, 'image/jpeg')]);
+  await press(ui.start);
+  await expect(resultLink(frame)).toBeVisible();
+});
+
+for (const { id, path, locale, variant } of variantsOf('images-to-pdf')) {
+  test(`${path} makes a PDF of its kind of picture, without any network activity`, async ({
+    page,
+  }) => {
+    const kinds: Record<string, ReturnType<typeof picture>> = {
+      jpg: photo(),
+      png: picture('drawing.png', fieldsPng(true), 'image/png'),
+      webp: picture('site.webp', fieldsWebp(), 'image/webp'),
+    };
+    const file = kinds[variant?.id ?? ''];
+    if (file === undefined) throw new Error(`No picture for ${id}`);
+    let { frame, ui } = notOpenYet(page, locale, id);
+    await expectNoNetwork(page, {
+      async load() {
+        ({ frame, ui } = await open(page, id, locale));
+        await chooseFiles(frame, [file]);
+        await press(ui.start);
+        await expect(resultLink(frame)).toBeVisible();
+        await press(frame.getByRole('button', { name: ui.t('result.restart') }));
+      },
+      async operate() {
+        await chooseFiles(frame, [file, file]);
+        await press(ui.start);
+        const pdf = openPdf((await result(page, resultLink(frame))).bytes);
+        expect(pdf.countPages()).toBe(2);
+        expectUpright(drawn(pdf, 0), file.name);
+      },
+    });
+  });
+}
+
+for (const { id, path, locale, variant } of variantsOf('pdf-to-images')) {
+  test(`${path} makes pictures of its kind, without any network activity`, async ({ page }) => {
+    const format = variant?.id ?? '';
+    let { frame, ui } = notOpenYet(page, locale, id);
+    await expectNoNetwork(page, {
+      async load() {
+        ({ frame, ui } = await open(page, id, locale));
+        await chooseFiles(frame, [pdfFile('report.pdf', 1)]);
+        await expect(frame.locator('.page-cell img').first()).toBeVisible();
+      },
+      async operate() {
+        await expect(ui.choice('format', format)).toBeChecked();
+        await press(ui.start);
+        const { name, bytes } = await result(page, resultLink(frame));
+        expect(name).toBe(`report-page-1.${format}`);
+        expect(bytes.subarray(0, 4).toString('latin1')).toBe(
+          format === 'png' ? '\u0089PNG' : '\u00ff\u00d8\u00ff\u00e0',
+        );
+      },
+    });
   });
 }
 

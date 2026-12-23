@@ -19,7 +19,7 @@ const line = z.string().max(120).default('');
 export const watermark: ToolDefinition = {
   ...onePdf,
   id: 'watermark',
-  slugs: { en: 'add-watermark-to-pdf', ar: 'إضافة-علامة-مائية-إلى-pdf' },
+  slugs: { en: 'add-watermark-to-pdf', ar: 'إضافة-علامة-مائية-على-pdf' },
   group: 'edit',
   related: ['page-numbers', 'header-footer', 'protect', 'flatten'],
   options: z.strictObject({

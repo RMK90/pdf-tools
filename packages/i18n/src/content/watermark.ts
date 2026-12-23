@@ -4,12 +4,12 @@ import type { ToolContent } from './types.ts';
 export const watermark: ToolContent<Locale> = {
   page: {
     en: {
-      title: 'Add a watermark to a PDF for free',
+      title: 'Add watermark to PDF online free - text or image',
       description:
-        'Put text or a picture over or under the pages of a PDF, in English or Arabic, with a live preview. Free, without an account. Nothing is uploaded.',
+        'Add a watermark to a PDF, as text or an image, over or under the pages, and see it before you save. Free, without an account, and nothing is uploaded.',
       h1: 'Add a watermark to a PDF',
       intro:
-        'Write “Draft”, “Confidential” or your name across the pages, or use your logo. Choose the place, size, angle and strength, and see it on the page before you save.',
+        'Watermark a PDF with “Draft”, “Confidential” or your name across the pages, or use your logo. Choose the place, size, angle and strength, and see it on the page before you save.',
       howTo: [
         'Choose your PDF file, or drop it on the tool.',
         'Choose the pages, or leave them all unchosen for every page.',
@@ -50,12 +50,12 @@ export const watermark: ToolContent<Locale> = {
       ],
     },
     ar: {
-      title: 'إضافة علامة مائية إلى PDF مجانًا',
+      title: 'إضافة علامة مائية على ملف PDF مجانًا - نص أو صورة',
       description:
-        'ضع نصًا أو صورة فوق صفحات ملف PDF أو تحتها، بالعربية أو الإنجليزية، مع معاينة مباشرة. مجانًا ومن دون حساب، ولا يُرفع أي شيء.',
-      h1: 'إضافة علامة مائية إلى PDF',
+        'أداة مجانية تتيح لك إضافة علامة مائية على ملف PDF، نصًا أو صورة، فوق الصفحات أو تحتها، مع معاينة مباشرة. من دون حساب، ولا يُرفع أي شيء أبدًا.',
+      h1: 'إضافة علامة مائية على ملف PDF',
       intro:
-        'اكتب «مسودة» أو «سري» أو اسمك على الصفحات، أو استخدم شعارك. اختر المكان والحجم والزاوية والوضوح، وشاهد النتيجة على الصفحة قبل الحفظ.',
+        'ضع علامة مائية على PDF، مثل «مسودة» أو «سري» أو اسمك، أو استخدم شعارك. اختر المكان والحجم والزاوية والوضوح، وشاهد النتيجة على الصفحة قبل الحفظ.',
       howTo: [
         'اختر ملف PDF، أو أفلِته فوق الأداة.',
         'اختر الصفحات، أو اتركها من دون اختيار لتشمل العلامة كل الصفحات.',
@@ -99,8 +99,8 @@ export const watermark: ToolContent<Locale> = {
     ar: 'ضع نصًا أو شعارًا على صفحات ملف PDF.',
   },
   keywords: {
-    en: ['stamp', 'logo', 'draft', 'confidential', 'background', 'text over'],
-    ar: ['ختم', 'شعار', 'مسودة', 'سري', 'خلفية'],
+    en: ['stamp', 'logo', 'draft', 'confidential', 'background', 'text over', 'watermark pdf'],
+    ar: ['ختم', 'شعار', 'مسودة', 'سري', 'خلفية', 'علامة مائية pdf'],
   },
   labels: {
     en: {

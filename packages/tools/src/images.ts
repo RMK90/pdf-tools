@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { sizeSlug } from './sizes.ts';
 import type { ToolDefinition, VariantDefinition } from './types.ts';
 
 /** Tools that take or make pictures, see docs/tools/images.md. */
@@ -30,7 +31,7 @@ export const imagesToPdf: ToolDefinition = {
 export const pdfToImages: ToolDefinition = {
   ...inBrowser,
   id: 'pdf-to-images',
-  slugs: { en: 'pdf-to-images', ar: 'تحويل-pdf-إلى-صور' },
+  slugs: { en: 'pdf-to-images', ar: 'تحويل-pdf-إلى-صورة' },
   group: 'convert',
   related: ['images-to-pdf', 'extract-pages', 'resize-image', 'crop'],
   accepts: ['application/pdf'],
@@ -51,6 +52,16 @@ export const pdfToImages: ToolDefinition = {
     options: { format },
   })),
 };
+
+const pictureSizes = [
+  [20, 'kb'],
+  [50, 'kb'],
+  [100, 'kb'],
+  [200, 'kb'],
+  [500, 'kb'],
+  [1, 'mb'],
+  [2, 'mb'],
+] as const;
 
 export const resizeImage: ToolDefinition = {
   ...inBrowser,
@@ -76,13 +87,20 @@ export const resizeImage: ToolDefinition = {
     kilobytes: { option: 'limit', is: 'most' },
   },
   run: { kind: 'browser', operation: 'resize-image', minFiles: 1, withoutEngine: true },
-  // Sizes that upload forms often ask for.
-  variants: [20, 50, 100, 200].map((kilobytes): VariantDefinition => ({
-    id: `${String(kilobytes)}kb`,
-    slugs: {
-      en: `resize-image-to-${String(kilobytes)}kb`,
-      ar: `تصغير-حجم-الصورة-إلى-${String(kilobytes)}-كيلوبايت`,
+  variants: [
+    // Sizes that upload forms often ask for.
+    ...pictureSizes.map(([amount, unit]): VariantDefinition => ({
+      id: `${String(amount)}${unit}`,
+      slugs: {
+        en: `resize-image-to-${String(amount)}${unit}`,
+        ar: `تصغير-حجم-الصورة-إلى-${sizeSlug(amount, unit)}`,
+      },
+      options: { limit: 'most', kilobytes: unit === 'kb' ? amount : amount * 1000 },
+    })),
+    {
+      id: '480x640',
+      slugs: { en: 'resize-image-to-480x640', ar: 'تغيير-حجم-الصورة-إلى-480-640' },
+      options: { size: 'exact', width: 480, height: 640 },
     },
-    options: { limit: 'most', kilobytes },
-  })),
+  ],
 };

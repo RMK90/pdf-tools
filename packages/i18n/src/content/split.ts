@@ -5,12 +5,12 @@ import type { ToolContent } from './types.ts';
 export const split: ToolContent<Locale> = {
   page: {
     en: {
-      title: 'Split a PDF online for free',
+      title: 'Split PDF online free - separate pages into files',
       description:
-        'Split a PDF into several files: click the pages of each file, type them, or split every few pages, by file size, at bookmarks or into single pages. Free, without an account, and your file is never uploaded.',
+        'Split PDF pages into multiple files or into single pages: click them, type ranges or set a size. Free, without an account, and nothing is uploaded.',
       h1: 'Split a PDF',
       intro:
-        'Cut one PDF into several smaller files. Build each file by clicking its pages, or start from every few pages, a largest file size, the chapter bookmarks, or one file per page, and change it from there. It all happens in your browser.',
+        'Split PDF pages into multiple files, or into individual pages. Build each file by clicking its pages, or start from every few pages, a largest file size, the chapter bookmarks, or one file per page, and change it from there. It all happens in your browser.',
       howTo: [
         'Choose your PDF file, or drop it on the tool.',
         'Click the pages of the first file. Select “Add another file”, then click the pages of the next one. You can also type the pages of each file, or start with a quick choice such as every few pages.',
@@ -47,12 +47,12 @@ export const split: ToolContent<Locale> = {
       ],
     },
     ar: {
-      title: 'تقسيم ملف PDF أونلاين مجانًا',
+      title: 'تقسيم ملف PDF إلى عدة ملفات مجانًا - فصل صفحات PDF',
       description:
-        'قسّم ملف PDF إلى عدة ملفات: انقر صفحات كل ملف أو اكتبها، أو قسّمه كل بضع صفحات أو حسب حجم الملف أو عند الإشارات المرجعية أو إلى صفحات منفردة. مجانًا ومن دون حساب، ولا يُرفع ملفك أبدًا.',
+        'أداة مجانية تتيح لك تقسيم ملف PDF إلى عدة ملفات أو فصل صفحاته، بالنقر أو بكتابة الأرقام أو حسب الحجم. من دون حساب، ولا يُرفع ملفك أبدًا.',
       h1: 'تقسيم ملف PDF',
       intro:
-        'قسّم ملف PDF واحدًا إلى ملفات أصغر. كوّن كل ملف بالنقر على صفحاته، أو ابدأ بالتقسيم كل بضع صفحات أو بحجم أقصى للملف أو عند الإشارات المرجعية للفصول أو بملف لكل صفحة، ثم عدّل ما تشاء. يتم كل ذلك داخل متصفحك.',
+        'يمكنك تقسيم PDF (بي دي اف) إلى صفحات منفردة أو إلى أجزاء أو إلى ملفين. كوّن كل ملف بالنقر على صفحاته، أو ابدأ بالتقسيم كل بضع صفحات أو بحجم أقصى للملف أو عند الإشارات المرجعية للفصول أو بملف لكل صفحة، ثم عدّل ما تشاء. يتم كل ذلك داخل متصفحك.',
       howTo: [
         'اختر ملف PDF، أو أفلِته فوق الأداة.',
         'انقر صفحات الملف الأول. ثم اضغط «أضف ملفًا آخر» وانقر صفحات الملف التالي. ويمكنك أيضًا كتابة صفحات كل ملف، أو البدء باختيار سريع مثل التقسيم كل بضع صفحات.',
@@ -94,8 +94,29 @@ export const split: ToolContent<Locale> = {
     ar: 'قسّم ملف PDF إلى عدة ملفات بالنقر على صفحات كل ملف أو كتابتها.',
   },
   keywords: {
-    en: ['divide', 'cut', 'separate', 'break up', 'several files', 'chapters', 'by size'],
-    ar: ['فصل', 'تجزئة', 'تقطيع', 'عدة ملفات', 'فصول', 'حسب الحجم'],
+    en: [
+      'divide',
+      'cut',
+      'separate',
+      'break up',
+      'several files',
+      'chapters',
+      'by size',
+      'split pdf pages',
+      'into multiple files',
+      'into individual pages',
+    ],
+    ar: [
+      'فصل',
+      'تجزئة',
+      'تقطيع',
+      'عدة ملفات',
+      'فصول',
+      'حسب الحجم',
+      'تقسيم pdf إلى صفحات',
+      'إلى أجزاء',
+      'إلى ملفين',
+    ],
   },
   labels: {
     en: {
