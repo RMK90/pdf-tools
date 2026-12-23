@@ -2,13 +2,13 @@
 
 Living status file. Claude Code updates it at the end of every session. Read it first.
 
-Last updated: 2026-12-23 (after S11)
+Last updated: 2026-12-23 (after S12)
 
 ## Current position
 
 - **Phase:** 1, Browser tools and launch. Approved by the owner while the gate of Phase 0 is still open
-- **Last session:** S11, hardening and launch groundwork: split by file size, legal pages as drafts, 404 page, the way to production (done; nothing is live)
-- **Next session:** S12, scope to be set by the planning chat
+- **Last session:** S12, the visual design "Dusk" and the places for ads (done; ads are off, and nothing is live)
+- **Next session:** S13, scope to be set by the planning chat
 - **Open gate of Phase 0:** the competitor test. The deployed skeleton is done: staging, see below
 - **Gate for this phase:** every tool meets the definition of done, see `ROADMAP.md`
 
@@ -28,6 +28,7 @@ Last updated: 2026-12-23 (after S11)
 - S08: `compress` with three presets and `compress-to-size` with a search over a fixed ladder, a last resort of pages as pictures only when chosen, and pages for 100, 200, 300 and 500 KB and 1 and 2 MB (D-041, Q-003). The result shows the first page before and after. Merge always keeps bookmarks, with no option (D-040). Tools for one file ask for a file. A summary on each home card. The budgets of SPECS 5.3, enforced by the benchmarks. The staging check tests the commit that is deployed
 - S10: seven batches, see `docs/sessions/S10-progress.md`. A: the engine loads earlier and is cached for a year, phone budgets with `bench:mobile`, measurements on screen with `?perf=1` on staging. B: `images-to-pdf`, `pdf-to-images`, `resize-image`. C: `protect`, `unlock`. D: `sign`, `fill-form`, `flatten`, with Arabic text on pages. E: `watermark`, `page-numbers`, `header-footer`. F: `crop`, `metadata`. G: related tools on every tool page, groups on the home page, the split of 2,000 pages from 93 to 6 seconds in WebKit (D-049 to D-060)
 - S11: merging 200 MB no longer holds the page in WebKit, and `bench:ui` enforces the budgets (D-061). Split by file size (D-062). Privacy page and terms in both languages, with a check that the privacy page is true of the config (D-063, D-064). A 404 page in each language (D-067). Production build with HSTS, `deploy:production` with a dry run in CI, live checks for the public site, values for search engines, `docs/LAUNCH.md` (D-065, D-066). Closing the larger view of a page no longer takes the focus back from someone who has moved on
+- S12: design tokens with a contrast test for every pair, Space Grotesk for Latin headings (D-069, D-070). New header, home page with a search for tools, tool pages, legal pages and 404 (D-071). The tool frame in the same look (D-073). Twelve places for ads with their own switches, tested in three builds, all off by default through `FEATURE_ADS` (D-072). Privacy page and terms in plain language, same meaning. A run of the tool tests in dark colours, and `scripts/design/screens.ts`, which takes the pictures in `docs/design/screens/`. The production dry run is a required check on `main`
 
 ## Tools against the definition of done
 
@@ -65,7 +66,7 @@ Nothing.
 
 | Session | Scope |
 | --- | --- |
-| S12 | To be set by the planning chat |
+| S13 | To be set by the planning chat |
 
 ### Carried to later sessions
 
@@ -109,6 +110,7 @@ The steps are in `docs/LAUNCH.md`.
 | Test staging on real phones, see `docs/PHONE_TEST.md` | Ready to start |
 | Choose the public name and domain | Open |
 | Approve the privacy page and the terms, and have them reviewed | Drafts are on staging, rewritten in plain language on 2026-12-23. Both still await the owner's approval and a legal review |
+| Decide on the ad places `tool-top` and `tool-beside` (D-072), see the pictures in `docs/design/screens/` | Open |
 | Choose the operator name, a public contact address and the governing law | Open |
 
 ## Open questions
@@ -142,7 +144,7 @@ See `DECISIONS.md`, section Pending.
 - Cropping hides and does not delete, until `redact` is built in Phase 2. The pages say so.
 - Filling in a form of both kinds (AcroForm and XFA) removes its XFA part. A form of XFA alone cannot be filled in. See `docs/tools/signing.md`.
 - Arabic text is not extracted in logical order: digits are reversed, and mixed lines are out of order.
-- One browser test of compress-to-size timed out once in WebKit on Windows under full load, waiting for a control to be drawn, and then passed 80 times. Watch for it.
+- Playwright's WebKit on Windows rarely stops drawing a page for 10 seconds or more, and the test that waits for it fails. Seen once in S10 and three times in S12, always while the test had the browser offline. The recording shows the tool in view, with nothing going on. 320 repeats of the same tests passed, and CI on Linux never showed it, so the cause is not known. Such a deployment stops and can be started again.
 - Nothing was tested on a real phone. The guide is ready: `docs/PHONE_TEST.md`.
 - MuPDF repairs most damaged files, but not one that is cut off inside a dictionary.
 - Compression leaves pictures in indexed, Lab, Separation and DeviceN colour, and pictures with colour-key masks, as they are. Their savings come from the structure only. See `docs/tools/compress.md`.
@@ -175,3 +177,4 @@ Filled in once the test library has files.
 | S09 | 2026-12-22 | s09-split-reorder | Done: split built from parts, reorder by dragging pages, one password rule, All and Clear only, branches cleaned up. Corpus criterion pending |
 | S10 | 2026-12-23 | s10a to s10g | Done: speed on phones, 13 tools in seven batches, related tools, home page in groups. Corpus criterion pending |
 | S11 | 2026-12-23 | s11-launch-groundwork | Done: WebKit stall fixed, split by file size, drafts of the legal pages, 404 page, production build and deployment ready and tested without going live. Corpus criterion pending |
+| S12 | 2026-12-23 | s12-legal-wording, s12a to s12e | Done: design "Dusk" on every page and in the tools, search for tools, places for ads with ads off, legal pages in plain language. Corpus criterion pending |

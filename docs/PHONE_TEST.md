@@ -28,7 +28,8 @@ Staging is a test copy. Search engines are told to stay away, and nothing on it 
 Do the whole list in English, then the whole list again in Arabic. In Arabic the page should read
 from right to left, with the buttons and the list mirrored.
 
-1. **Open the page.** Does it look right, with nothing cut off or overlapping?
+1. **Open the page.** Does it look right, with nothing cut off or overlapping? The top of the page,
+   with the name of the tool, is dark. The rest is light, or dark when the phone is in dark mode.
 2. **Pick files.** Tap "Choose files" ("اختر الملفات") and pick `small-1.pdf` and `small-2.pdf`.
    Both should appear in the list with their page counts.
 3. **Reorder.** Use the arrows to move the second file to the top. Then remove one file with its
@@ -49,8 +50,23 @@ from right to left, with the buttons and the list mirrored.
 10. **Rotate the phone** while files are in the list, and again on the result. Nothing should be
     lost or cut off.
 11. **Dark mode.** Switch the phone to dark mode and look at the page again. Is all text readable?
+    The tool and the page around it should look like one piece, not like two.
 12. **Language switch.** Use the language link at the top. It should lead to the same page in the
     other language.
+
+## The home page
+
+Do this in both languages: https://pdf-tools-staging-shell.pdf-tools-staging.workers.dev/en/ and the
+same with `/ar/`.
+
+- **Look.** The menu at the top may take two lines. Nothing should be cut off, and each group of
+  tools has its own colour.
+- **Search.** Tap "Find a tool" and type `200`. The list below should shrink to the tools that fit, and a
+  line says how many. Then type nonsense: a line says that nothing was found. Clear the field, and
+  all tools are back.
+- **Search in Arabic.** Type `كلمه` without the dots of the last letter, then `ضغط`. Tools should be found
+  for both.
+- **Zoom.** The page must not zoom in by itself when you tap the search field.
 
 ## The tools for pages
 

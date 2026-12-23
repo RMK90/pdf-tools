@@ -48,6 +48,12 @@ export default defineConfig({
   ],
   projects: [
     { name: 'chromium', use: devices['Desktop Chrome'] },
+    // The tools whose tests look at what is visible, chosen or in a state, in dark colours.
+    {
+      name: 'dark',
+      use: { ...devices['Desktop Chrome'], colorScheme: 'dark' },
+      testMatch: /\/(merge|page-tools|split|reorder|signing|stamps|edit)\.spec\.ts$/,
+    },
     { name: 'firefox', use: devices['Desktop Firefox'] },
     { name: 'webkit', use: devices['Desktop Safari'] },
     // With another density, Chromium's emulation lays out frames of other origins far too narrow.

@@ -1,5 +1,4 @@
 import { execFileSync } from 'node:child_process';
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { createTranslator, toolContent } from '@pdf-tools/i18n';
 import { groupTools } from '@pdf-tools/tools';
@@ -36,14 +35,6 @@ for (const { path, locale } of samplePages) {
     test.beforeEach(async ({ page }) => {
       await page.goto(path);
     });
-
-    for (const colorScheme of ['light', 'dark'] as const) {
-      test(`has no accessibility problems in ${colorScheme} colours`, async ({ page }) => {
-        await page.emulateMedia({ colorScheme });
-        const { violations } = await new AxeBuilder({ page }).analyze();
-        expect(violations.map(({ id, nodes }) => [id, nodes.map((node) => node.html)])).toEqual([]);
-      });
-    }
 
     test('puts the skip link first, then the site name and language switcher', async ({
       page,

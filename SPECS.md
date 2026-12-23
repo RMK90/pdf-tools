@@ -70,6 +70,9 @@ The tool runs in a frame inside a shell page (architecture A, D-026). The tool o
 - Locales at launch: `en`, `ar`. Locale list is config-driven so more can be added without code changes.
 - Every page: canonical URL, `hreflang` alternates for all locales, Open Graph tags, JSON-LD (`WebApplication`, plus `HowTo` or `FAQPage` where the page has that content), entry in a generated sitemap.
 - Slugs are translated per locale (Arabic pages use Arabic slugs), mapped in the tool registry.
+- Design "Dusk" (D-069), built from the tokens in `packages/ui/src/tokens.css`. A top zone (header, hero of the home page, title band of a tool) is dark in every colour scheme; the body follows the scheme of the browser, and so does the tool frame. Every group of tools has a colour of its own.
+- Home: hero with the promise card and the search for tools, then one panel per group, then three points. Tool page: title band with breadcrumb and, for tier 1, "Runs on your device"; the tool; steps, questions, the other tools of the group, and related tools of other groups.
+- The search filters the tools of the home page by name, description and a list of other words per tool and language (`keywords` in `packages/i18n`). It runs on the device and sends nothing. Arabic matches without diacritics and tatweel, and alef forms, ya and alef maqsura, ta marbuta and ha count as equal. Without JavaScript there is no field, and every tool shows.
 
 ### 4.2 i18n and RTL
 
@@ -83,6 +86,7 @@ The tool runs in a frame inside a shell page (architecture A, D-026). The tool o
 - Tool page JavaScript before engine load: 150 KB gzipped or less.
 - Engines (WASM) never delay the page: they load once the tool is in view and the page is idle, or at the first interaction if that comes sooner. With Save-Data or a 2G connection they wait for the interaction. Browsers keep them for good, as their names change with their content; a service worker follows later.
 - Largest Contentful Paint under 2.5 s on a mid-range phone on 4G.
+- Colours are checked in pairs by `scripts/design/tokens.test.ts`: 4.5:1 for text, 3:1 for borders of controls, marks and focus.
 - WCAG 2.2 AA: full keyboard operation, visible focus, screen-reader labels, colour contrast, reduced-motion support.
 - The site must work fully with ads blocked.
 
@@ -230,6 +234,25 @@ All job routes require the per-job secret. Responses carry `Cache-Control: no-st
 - Ad code loads on the shell origin only, after consent where the law requires it.
 - Only ad setups that render every creative in a cross-origin frame (SafeFrame or equivalent) are eligible. No network or wrapper that puts creatives into the page itself.
 - Ad slots are fixed, reserved and labelled containers. They never sit inside or over the tool frame, and never closer to it than `adMinDistancePx` in the site config.
+- The places and their sizes are in `ads.slots` of the site config, each with its own `enabled`. `AD_SLOTS` enables a list of them, or `all`, for a build. A place without a size for a kind of screen is absent there. Phones: below 48rem. Desktop: from 72rem.
+
+| Slot | Desktop | Tablet | Phone | Default |
+| --- | --- | --- | --- | --- |
+| `home-top`, under the hero | 970x90 | 728x90 | 320x100 | on |
+| `home-side`, beside the groups | 300x600 | - | - | on |
+| `home-side-lower`, below it | 300x250 | - | - | on |
+| `home-feed`, between rows of groups | 728x90 | 728x90 | 300x250 | on |
+| `home-end`, before the footer | 970x250 | 728x90 | 300x250 | on |
+| `tool-top`, above the title band | 970x90 | 728x90 | - | off, owner decides |
+| `tool-beside`, beside the tool | 300x600 | - | - | off, owner decides |
+| `tool-below`, under the tool | 728x90 | 728x90 | 300x250 | on |
+| `tool-content`, between steps and questions | 336x280 | 336x280 | 300x250 | on |
+| `tool-side`, beside the reading content | 300x250 | - | - | on |
+| `tool-side-lower`, below it | 300x600 | - | - | on |
+| `tool-end`, before the footer | 970x250 | 728x90 | 300x250 | on |
+
+- No page shows more than three ads on a phone. The config refuses a set that would.
+- `tool-beside` is dropped where the distance cannot be kept, never shrunk. Without ads, a page has no empty column and no reserved gap.
 - No sticky, floating, overlay or interstitial formats.
 - No ad sits adjacent to, or styled like, a primary action or download button.
 - No interstitials, no ad-gated downloads, no incentives to view or click ads.
