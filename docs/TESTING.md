@@ -43,7 +43,7 @@ What differs, and is therefore not covered by a corpus run:
 the browser tests that need a real host. Each page carries the commit it was built from, in its link
 to the source, so the comparison is only right against a build of that commit.
 
-On GitHub, start the workflow "Live checks of staging" by hand, from any branch. Its first job reads
+On GitHub, start the workflow "Live checks" by hand, from any branch. Its first job reads
 the commit from the live shell (`scripts/deploy/live-revision.ts`), accepts only a full commit id of
 this repository, and the second job checks out and builds that commit before it compares. It can run
 at any time, not only right after a deploy. Locally, run `pnpm test:live` from the deployed commit.

@@ -42,12 +42,15 @@ describe('settings of a production site', () => {
   test('the config reads no setting that the list leaves out', () => {
     const seen = new Set<string>();
     loadSiteConfig(
-      new Proxy({}, {
-        get: (_target, name) => {
-          seen.add(String(name));
-          return undefined;
+      new Proxy(
+        {},
+        {
+          get: (_target, name) => {
+            seen.add(String(name));
+            return undefined;
+          },
         },
-      }),
+      ),
     );
     expect([...seen].sort()).toEqual([...siteSettings].sort());
   });

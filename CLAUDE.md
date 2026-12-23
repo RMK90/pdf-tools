@@ -89,7 +89,7 @@ docs/                Project documents
 
 ## Commands
 
-Keep this list current when scripts change. `test:e2e` and `budget:check` read the output of `build`, so build first. `dev` serves the site on port 4321 and the tool frame on port 4322. `bench` takes about 90 seconds; `bench --ci` uses small files only. `bench:ui` measures the merge tool through its interface and takes one to two minutes; `bench:pages` measures the grid of pages, the page tools, splitting 2,000 pages into 2,000 files and dragging a page, and takes about two minutes. Both need `build` first. `bench:compress` measures compression in every browser and takes about a minute. `bench:mobile` measures three tools on an emulated slow phone and slow 4G in about a minute; it needs `build` first. Every benchmark except `bench:ui` fails when a budget of `SPECS.md` 5.3 is exceeded. `test:e2e` needs `pnpm exec playwright install` once per Playwright version. The three `corpus:` commands need the private library and never run in CI, see `docs/TEST_LIBRARY.md`. `build` and `dev` run `notices:build` first. `SITE_ENV` (`development`, `staging`, `production`) chooses the build; a published one needs `SHELL_ORIGIN` and `TOOL_ORIGIN`, and `build` refuses one that holds a local address. `build:staging` makes the staging build of both sites into `dist-staging`. `deploy:staging` needs `pnpm exec wrangler login` on this computer, a clean tree and a pushed commit: it runs every check, builds into `dist-staging` and uploads both sites. `test:live` and `bench:live` check and measure what is on staging; they never run in CI.
+Keep this list current when scripts change. `test:e2e` and `budget:check` read the output of `build`, so build first. `dev` serves the site on port 4321 and the tool frame on port 4322. `bench` takes about 90 seconds; `bench --ci` uses small files only. `bench:ui` measures the merge tool through its interface and takes one to two minutes; `bench:pages` measures the grid of pages, the page tools, splitting 2,000 pages into 2,000 files and dragging a page, and takes about two minutes. Both need `build` first. `bench:compress` measures compression in every browser and takes about a minute. `bench:mobile` measures three tools on an emulated slow phone and slow 4G in about a minute; it needs `build` first. Every benchmark fails when a budget of `SPECS.md` 5.3 is exceeded. `test:e2e` needs `pnpm exec playwright install` once per Playwright version. The three `corpus:` commands need the private library and never run in CI, see `docs/TEST_LIBRARY.md`. `build` and `dev` run `notices:build` first. `SITE_ENV` (`development`, `staging`, `production`) chooses the build; a published one needs `SHELL_ORIGIN` and `TOOL_ORIGIN`, and `build` refuses one that holds a local address. `build:staging` makes the staging build of both sites into `dist-staging`. `deploy:staging` needs `pnpm exec wrangler login` on this computer, a clean tree and a pushed commit: it runs every check, builds into `dist-staging` and uploads both sites. `test:live` and `bench:live` check and measure what is on staging; they never run in CI. `deploy:production` publishes the public site, see `docs/LAUNCH.md`: only with `--confirm=<host name>`, only from `main`, and never on your own initiative. CI runs it with `--dry-run --example`. Its settings are in `scripts/deploy/production.env`.
 
 ```
 pnpm install
@@ -111,7 +111,10 @@ pnpm bench:compress
 pnpm bench:mobile
 pnpm build:staging
 pnpm deploy:staging
+pnpm build:production
+pnpm deploy:production
 pnpm test:live
+pnpm test:live:production
 pnpm bench:live
 pnpm corpus:scan
 pnpm corpus:validate
@@ -131,6 +134,12 @@ The interface needs no code. `packages/ui` builds it from the registry entry: fi
 Pages, language links, sitemap entries and browser tests follow from the registry. The build fails if text is missing in any locale. UI strings go in `packages/i18n/src/messages/`.
 
 A tool that runs in the browser also needs an end-to-end test that uses `expectNoNetwork` from `e2e/no-network.ts`. Helpers for tests of the page tools are in `e2e/pages-ui.ts`.
+
+## Legal pages
+
+- The privacy page and the terms are in `packages/i18n/src/legal/`, in every locale, built alike. Values such as `{operator}` come from the site config.
+- What the privacy page says must be true of the code. `statedPrivacyFacts` there repeats its claims about tiers, other companies, analytics, ads and the host, and a build fails when the config differs. Change the text first, then the facts, then the date in `legal` of the config. Do the same when you store something, log something or add a request: no check finds those.
+- Both are drafts until the owner approves them and a lawyer has reviewed them.
 
 ## Testing the engine
 

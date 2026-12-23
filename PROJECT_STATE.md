@@ -2,13 +2,13 @@
 
 Living status file. Claude Code updates it at the end of every session. Read it first.
 
-Last updated: 2026-12-23 (after S10)
+Last updated: 2026-12-23 (after S11)
 
 ## Current position
 
 - **Phase:** 1, Browser tools and launch. Approved by the owner while the gate of Phase 0 is still open
-- **Last session:** S10, speed on phones and the 13 remaining browser tools: images, protection, signing and forms, text stamps, crop and properties; related tools and groups on the home page (done)
-- **Next session:** S11, scope to be set by the planning chat
+- **Last session:** S11, hardening and launch groundwork: split by file size, legal pages as drafts, 404 page, the way to production (done; nothing is live)
+- **Next session:** S12, scope to be set by the planning chat
 - **Open gate of Phase 0:** the competitor test. The deployed skeleton is done: staging, see below
 - **Gate for this phase:** every tool meets the definition of done, see `ROADMAP.md`
 
@@ -27,6 +27,7 @@ Last updated: 2026-12-23 (after S10)
 - S09: split builds its files from parts that people click, sweep, type or fill from quick starts, with colours and numbers, left-over pages named, undo and redo (D-044). Reorder drags the page itself, by mouse, by a held finger or by its handle, alone or with the chosen pages, and its buttons move, turn and delete pages (D-045). Every grid has three sizes and a larger view of a page (D-047). Choosing offers All and Clear only (D-046). Results of a file that needed a password keep that password with AES-256, except merge (D-043). Merged branches deleted, and GitHub deletes them after each merge
 - S08: `compress` with three presets and `compress-to-size` with a search over a fixed ladder, a last resort of pages as pictures only when chosen, and pages for 100, 200, 300 and 500 KB and 1 and 2 MB (D-041, Q-003). The result shows the first page before and after. Merge always keeps bookmarks, with no option (D-040). Tools for one file ask for a file. A summary on each home card. The budgets of SPECS 5.3, enforced by the benchmarks. The staging check tests the commit that is deployed
 - S10: seven batches, see `docs/sessions/S10-progress.md`. A: the engine loads earlier and is cached for a year, phone budgets with `bench:mobile`, measurements on screen with `?perf=1` on staging. B: `images-to-pdf`, `pdf-to-images`, `resize-image`. C: `protect`, `unlock`. D: `sign`, `fill-form`, `flatten`, with Arabic text on pages. E: `watermark`, `page-numbers`, `header-footer`. F: `crop`, `metadata`. G: related tools on every tool page, groups on the home page, the split of 2,000 pages from 93 to 6 seconds in WebKit (D-049 to D-060)
+- S11: merging 200 MB no longer holds the page in WebKit, and `bench:ui` enforces the budgets (D-061). Split by file size (D-062). Privacy page and terms in both languages, with a check that the privacy page is true of the config (D-063, D-064). A 404 page in each language (D-067). Production build with HSTS, `deploy:production` with a dry run in CI, live checks for the public site, values for search engines, `docs/LAUNCH.md` (D-065, D-066)
 
 ## Tools against the definition of done
 
@@ -64,7 +65,7 @@ Nothing.
 
 | Session | Scope |
 | --- | --- |
-| S11 | To be set by the planning chat |
+| S12 | To be set by the planning chat |
 
 ### Carried to later sessions
 
@@ -76,7 +77,7 @@ Nothing.
 
 ## Staging
 
-Deployed from this computer with `pnpm deploy:staging`, checked with `pnpm test:live` (D-031, D-032). The workflow "Check staging" on GitHub runs the same check in Chromium, Firefox and WebKit, started by hand. Kept out of search engines.
+Deployed from this computer with `pnpm deploy:staging`, checked with `pnpm test:live` (D-031, D-032). The workflow "Live checks" on GitHub runs the same check in Chromium, Firefox and WebKit, started by hand. Kept out of search engines.
 
 - Shell: https://pdf-tools-staging-shell.pdf-tools-staging.workers.dev/
 - Tool: https://pdf-tools-staging-tool.pdf-tools-staging.workers.dev/
@@ -85,10 +86,17 @@ Deployed from this computer with `pnpm deploy:staging`, checked with `pnpm test:
 
 Items that must be true before the public launch.
 
-- The production site redirects plain http to https and sends `Strict-Transport-Security`. Staging relies on browsers knowing that every `.dev` name is https-only.
-- The terms of use state that visitors should only process files they have the right to modify (D-030).
+The steps are in `docs/LAUNCH.md`.
+
+- **The owner approves the privacy page and the terms, in both languages.** They are drafts.
+- **A person with legal training reviews both**, and the governing law is chosen with them.
+- Name, domain, operator, contact address and governing law are in `scripts/deploy/production.env`. A production build fails without them.
+- "Always Use HTTPS" is on at Cloudflare, which redirects plain http. The files of the site cannot do that. `Strict-Transport-Security` is sent by itself in production.
+- Email obfuscation, automatic web analytics, Rocket Loader and network error logging are off at Cloudflare. Otherwise the privacy page is not true.
+- The live checks of the public site pass (`pnpm test:live:production`, or the workflow "Live checks").
+- **The change that turns on ads also updates the privacy page**, in both languages: the provider, what it receives, and "ads cannot read your file". The build fails if only one of them changes.
 - Keyword research for every tool and variant page in English and Arabic, with titles and slugs adjusted to it, done with the planning chat before launch.
-- Registration with the search engines (Google Search Console, Bing Webmaster Tools) at launch.
+- Registration with the search engines (Google Search Console, Bing Webmaster Tools) at launch. Their values go into the same settings file.
 
 ## Owner tasks
 
@@ -98,6 +106,8 @@ Items that must be true before the public launch.
 | Run the competitor test, see `docs/TEST_LIBRARY.md` | Not started |
 | Test staging on real phones, see `docs/PHONE_TEST.md` | Ready to start |
 | Choose the public name and domain | Open |
+| Approve the privacy page and the terms, and have them reviewed | Drafts are on staging |
+| Choose the operator name, a public contact address and the governing law | Open |
 
 ## Open questions
 
@@ -126,10 +136,9 @@ See `DECISIONS.md`, section Pending.
 - Cloudflare's browser check on workers.dev cannot be turned off and may turn away some automated clients.
 - The Windows build of WebKit cannot create OPFS files in tests, so that check finds nothing there to protect.
 - Chromium's emulation of a phone's screen density lays out frames of other origins too narrow. The mobile test profile uses density 1. Checked with a real density: not a fault of the site.
-- Merging two files of 100 MB stalls the page for about 135 ms in WebKit, over the budget of 100 ms. It has done so since S05 (`docs/spikes/S05-ui-framework.md`) and S10 did not change it. `bench:ui` shows it but does not enforce budgets, so nothing failed. To do: find the cause, then make `bench:ui` enforce.
+- Cloudflare adds `NEL` and `Report-To` headers on workers.dev, so some browsers report failed connections to it. It cannot be turned off there. The privacy page says so. On the public site it should be off, see `docs/LAUNCH.md`.
 - Cropping hides and does not delete, until `redact` is built in Phase 2. The pages say so.
 - Filling in a form of both kinds (AcroForm and XFA) removes its XFA part. A form of XFA alone cannot be filled in. See `docs/tools/signing.md`.
-- Split has no quick start by file size, which SPECS 12 once listed.
 - Arabic text is not extracted in logical order: digits are reversed, and mixed lines are out of order.
 - Nothing was tested on a real phone. The guide is ready: `docs/PHONE_TEST.md`.
 - MuPDF repairs most damaged files, but not one that is cut off inside a dictionary.
@@ -162,3 +171,4 @@ Filled in once the test library has files.
 | S08 | 2026-12-22 | s08-compress | Done: compress and compress-to-size with six size pages, merge without the bookmarks option, budgets enforced. Corpus criterion pending |
 | S09 | 2026-12-22 | s09-split-reorder | Done: split built from parts, reorder by dragging pages, one password rule, All and Clear only, branches cleaned up. Corpus criterion pending |
 | S10 | 2026-12-23 | s10a to s10g | Done: speed on phones, 13 tools in seven batches, related tools, home page in groups. Corpus criterion pending |
+| S11 | 2026-12-23 | s11-launch-groundwork | Done: WebKit stall fixed, split by file size, drafts of the legal pages, 404 page, production build and deployment ready and tested without going live. Corpus criterion pending |
