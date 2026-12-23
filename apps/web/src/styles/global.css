@@ -26,6 +26,29 @@
   }
 }
 
+/*
+ * The message for a tool that did not start. Hidden, it is not read out either, and it keeps its
+ * place, so that nothing moves. The script of the page sets data-frame. Without that script, the
+ * message comes by itself after the same time as START_LIMIT in "tool-frame.ts".
+ */
+@layer components {
+  [data-recovery] {
+    visibility: hidden;
+    animation: recovery 0s linear 10s forwards;
+  }
+  [data-frame] > [data-recovery] {
+    animation: none;
+  }
+  [data-frame='late'] > [data-recovery] {
+    visibility: visible;
+  }
+  @keyframes recovery {
+    to {
+      visibility: visible;
+    }
+  }
+}
+
 /* From this width there is room beside the content. The same in AdSlot.astro. */
 @custom-variant wide (@media (width >= 72rem));
 

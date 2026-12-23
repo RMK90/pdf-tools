@@ -5,6 +5,7 @@ import {
   chooseFiles,
   controls,
   download,
+  draw,
   manifest,
   merge,
   openTool,
@@ -144,9 +145,11 @@ test('the shell does not notice files being picked, dropped or pasted', async ({
   if (browserName === 'chromium') {
     const path = testInfo.outputPath('secret-contract-real.pdf');
     writeFileSync(path, pdfFile('x', 1).buffer);
-    const box = await page.locator('#tool-frame iframe').boundingBox();
+    // The browser gives a file dropped on a frame that is not drawn yet to the page around it.
+    await draw(controls(frame, 'en').rows.first());
+    const box = await controls(frame, 'en').rows.first().boundingBox();
     const cdp = await page.context().newCDPSession(page);
-    const point = { x: (box?.x ?? 0) + 30, y: (box?.y ?? 0) + 30 };
+    const point = { x: (box?.x ?? 0) + 10, y: (box?.y ?? 0) + 10 };
     const data = { items: [], files: [path], dragOperationsMask: 1 };
     for (const type of ['dragEnter', 'dragOver', 'drop'] as const) {
       await cdp.send('Input.dispatchDragEvent', { type, ...point, data });

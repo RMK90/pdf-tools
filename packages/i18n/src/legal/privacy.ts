@@ -74,7 +74,7 @@ export const privacy: LegalContent<Locale> = {
         id: 'check',
         heading: 'You can check this yourself',
         body: [
-          'This site is open source. The page you are reading was made from {source}. Anyone can read there what it does.',
+          'This site is open source. The page you are reading was made from {source}. Anyone can read there what the site does.',
           'You can also try it. Open a tool, choose a file, then disconnect from the internet. The tool keeps working.',
         ],
       },
@@ -115,7 +115,7 @@ export const privacy: LegalContent<Locale> = {
         id: 'hosting',
         heading: 'ما الذي تراه شركة الاستضافة',
         body: [
-          'توصل شركة {hosting} ملفات هذا الموقع إلى متصفحك. ليحصل عليها، لا بد أن يرسل إليها بعض البيانات، كما يحدث في أي موقع. يرسل عنوان IP الخاص بك، وعنوان الصفحة أو الملف، ووقت الطلب، وتفاصيل مثل نوع متصفحك ولغته. تعالج {hosting} هذه البيانات وفق سياسة الخصوصية الخاصة بها.',
+          'توصل شركة {hosting} ملفات هذا الموقع إلى متصفحك. ليحصل متصفحك على هذه الملفات، لا بد أن يرسل إلى {hosting} بعض البيانات، كما يحدث في أي موقع. يرسل عنوان IP الخاص بك، وعنوان الصفحة أو الملف، ووقت الطلب، وتفاصيل مثل نوع متصفحك ولغته. تعالج {hosting} هذه البيانات وفق سياسة الخصوصية الخاصة بها.',
           'إذا لم يستطع متصفحك الوصول إلى الموقع، فقد تجعله {hosting} يرسل تقريرًا قصيرًا عن فشل الاتصال. يذكر التقرير عنوان الصفحة ونوع الخطأ.',
           'لا يشمل أي من هذا ملفاتك ولا أي شيء عنها. لا تعرض لنا {hosting} سوى أرقام إجمالية، مثل عدد الطلبات.',
         ],
@@ -152,7 +152,7 @@ export const privacy: LegalContent<Locale> = {
         id: 'check',
         heading: 'تحقق بنفسك',
         body: [
-          'هذا الموقع مفتوح المصدر. بُنيت الصفحة التي تقرؤها من {source}. يستطيع أي شخص أن يقرأ هناك ما تفعله.',
+          'هذا الموقع مفتوح المصدر. بُنيت الصفحة التي تقرؤها من {source}. يستطيع أي شخص أن يقرأ هناك ما يفعله الموقع.',
           'يمكنك أيضًا أن تجرّب. افتح أداة، واختر ملفًا، ثم اقطع الاتصال بالإنترنت. ستواصل الأداة عملها.',
         ],
       },

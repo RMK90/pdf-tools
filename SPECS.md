@@ -89,6 +89,7 @@ The tool runs in a frame inside a shell page (architecture A, D-026). The tool o
 - Colours are checked in pairs by `scripts/design/tokens.test.ts`: 4.5:1 for text, 3:1 for borders of controls, marks and focus.
 - WCAG 2.2 AA: full keyboard operation, visible focus, screen-reader labels, colour contrast, reduced-motion support.
 - The site must work fully with ads blocked.
+- A tool that has not started after 10 seconds is said so in its place, with a "Try again" button. This also works when the script of the page itself was lost (D-075).
 
 ## 5. Tool framework
 
@@ -243,8 +244,8 @@ All job routes require the per-job secret. Responses carry `Cache-Control: no-st
 | `home-side-lower`, below it | 300x250 | - | - | on |
 | `home-feed`, between rows of groups | 728x90 | 728x90 | 300x250 | on |
 | `home-end`, before the footer | 970x250 | 728x90 | 300x250 | on |
-| `tool-top`, above the title band | 970x90 | 728x90 | - | off, owner decides |
-| `tool-beside`, beside the tool | 300x600 | - | - | off, owner decides |
+| `tool-top`, above the title band | 970x90 | 728x90 | - | off for launch, D-074 |
+| `tool-beside`, beside the tool | 300x600 | - | - | off for launch, D-074 |
 | `tool-below`, under the tool | 728x90 | 728x90 | 300x250 | on |
 | `tool-content`, between steps and questions | 336x280 | 336x280 | 300x250 | on |
 | `tool-side`, beside the reading content | 300x250 | - | - | on |

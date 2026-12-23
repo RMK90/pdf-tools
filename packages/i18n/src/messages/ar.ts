@@ -64,6 +64,8 @@ export const ar = {
     other: 'طريقة الاستخدام في {count} خطوة',
   },
   'tool.related': 'أدوات ذات صلة',
+  'tool.notStarted': 'لم تبدأ الأداة بعد. ربما انقطع الاتصال.',
+  'tool.retry': 'حاول مرة أخرى',
   'tool.faq': 'الأسئلة الشائعة',
   'ad.label': 'إعلان',
   'files.choose': 'اختر الملفات',

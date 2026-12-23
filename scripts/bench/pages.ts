@@ -9,12 +9,14 @@ import { chromium, firefox, webkit, type Browser, type Frame, type Page } from '
 import { generatePdf, writeFile } from '../../fixtures/pdf.ts';
 import { budgets, enforce, type Measured } from './budgets.ts';
 import { rendererPeak } from './memory.ts';
+import { largestPaint } from './paint.ts';
 
 /**
  * Measures the tools for pages as people use them, inside the shell page: the grid of files of
  * 2,000 and 4,000 pages, making files from one of 100 MB, splitting 2,000 pages into 2,000 files,
  * and carrying a page across 2,000 in reorder. Fails when a budget of SPECS 5.3 is
- * exceeded. Needs "pnpm build" first. Takes about a minute and a half, as every browser runs each
+ * exceeded. First it reports the Largest Contentful Paint of the home page and a tool page on a slow
+ * phone, which has no budget yet. Needs "pnpm build" first. Takes about a minute and a half, as every browser runs each
  * case twice; the slower run is reported.
  */
 const MB = 1_000_000;
@@ -289,6 +291,19 @@ async function measure(
   }
 }
 
+/** Mostly waiting for a slow line, so all pages are measured side by side, before anything else. */
+const painted = await Promise.all(
+  (['en', 'ar'] as const).flatMap((locale, row) =>
+    ['home', 'merge'].map(async (id, column) => {
+      const path =
+        buildPages(tools, ['en', 'ar']).find((page) => page.id === id && page.locale === locale)
+          ?.path ?? '';
+      const { time, element } = await largestPaint(path, 4440 + row * 4 + column * 2);
+      return `| ${id}, ${locale} | ${time.toFixed(0)} | ${element} |`;
+    }),
+  ),
+);
+
 const rows: string[] = [];
 const measured: Measured[] = [];
 try {
@@ -381,6 +396,15 @@ console.log(
     '| Browser | 2,000 pages: first screen of pictures (ms) | 4,000 pages: first screen (ms) | Longest stall (ms) | Scrolling: longest frame (ms) | Frames over 50 ms (%) | Pictures in view after scrolling (ms) | 100 MB: extract half (ms) | 100 MB: rotate all (ms) | 2,000 parts: plan (ms) | 2,000 parts: split (ms) | 100 MB: find files of 10 MB (ms) | Dragging: longest frame (ms) | Dragging: frames over 50 ms (%) | Process memory (MB) |',
     '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
     ...rows,
+  ].join('\n'),
+);
+console.log(
+  [
+    '',
+    '| Slow 4G, 4x slower, first visit | Largest Contentful Paint (ms) | Element |',
+    '| --- | --- | --- |',
+    ...painted,
+    '',
   ].join('\n'),
 );
 enforce(measured);

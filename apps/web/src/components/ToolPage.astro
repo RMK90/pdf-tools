@@ -101,8 +101,9 @@ const more = createPartsTranslator(locale)('tool.more', { group: t(`group.${tool
     */}
       <section
         id="tool-frame"
+        tabindex="-1"
         aria-label={t('tool.workspace', { tool: text.h1 })}
-        class="card overflow-hidden sm:p-3"
+        class="card grid overflow-hidden sm:p-3"
       >
         <iframe
           title={text.h1}
@@ -112,8 +113,21 @@ const more = createPartsTranslator(locale)('tool.more', { group: t(`group.${tool
           data-variant={page.variant?.id}
           sandbox="allow-scripts allow-same-origin allow-downloads"
           referrerpolicy="no-referrer"
-          class="block h-(--frame-empty-block-size) w-full"
+          class="block h-(--frame-empty-block-size) w-full [grid-area:1/1]"
         ></iframe>
+        {/*
+        Covers the empty tool when it has not started in time. "tool-frame.ts" shows it and hides it.
+        If that script was lost itself, the styles show it, and the button loads the page again.
+      */}
+        <form
+          data-recovery
+          class="flex flex-col items-center justify-center gap-4 bg-(--color-surface) p-4 text-center [grid-area:1/1]"
+        >
+          <p role="status">{t('tool.notStarted')}</p>
+          <button class="min-h-(--size-control) rounded-(--radius-button) bg-(--color-accent) px-6 py-2 font-semibold text-(--color-on-accent) hover:bg-(--color-accent-strong)">
+            {t('tool.retry')}
+          </button>
+        </form>
       </section>
       <AdSlot name="tool-beside" locale={locale} />
     </div>
