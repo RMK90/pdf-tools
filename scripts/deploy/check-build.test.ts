@@ -1,4 +1,5 @@
 import { loadSiteConfig } from '@pdf-tools/config';
+import { exampleProduction } from '@pdf-tools/config/example';
 import { expect, test } from 'vitest';
 import { checkBuild, type BuiltFiles } from './check-build.ts';
 
@@ -7,6 +8,23 @@ const config = loadSiteConfig({
   SHELL_ORIGIN: 'https://shell.example',
   TOOL_ORIGIN: 'https://tool.example',
 });
+
+/** As the page carries them, for a site like today's. */
+const facts = `<article data-privacy-facts="${JSON.stringify({
+  tiers: [1],
+  thirdParties: [],
+  analytics: false,
+  ads: false,
+  hosting: 'Cloudflare',
+}).replaceAll('"', '&#34;')}">`;
+const pages = [
+  ['en/index.html', '<a href="https://tool.example/en/merge-pdf/">'],
+  ['en/privacy/index.html', facts],
+  ['ar/سياسة-الخصوصية/index.html', facts],
+  ['404.html', ''],
+  ['en/404.html', ''],
+  ['ar/404.html', ''],
+] as const;
 
 const shell = (): Map<string, string> =>
   new Map([
@@ -17,7 +35,7 @@ const shell = (): Map<string, string> =>
     ['_redirects', '/ /en/ 302\n'],
     ['robots.txt', 'User-agent: *\nDisallow: /\n'],
     ['THIRD_PARTY_NOTICES.txt', 'Notices'],
-    ['en/index.html', '<a href="https://tool.example/en/merge-pdf/">'],
+    ...pages,
   ]);
 const tool = (): Map<string, string> =>
   new Map([
@@ -80,5 +98,65 @@ test('refuses staging builds that invite search engines', () => {
     '_headers does not keep search engines away',
     'robots.txt does not keep search engines away',
     'sitemap.xml must not exist in staging',
+  ]);
+});
+
+test('refuses a shell without a page for unknown addresses in each language', () => {
+  const files = shell();
+  files.delete('ar/404.html');
+  expect(check('shell', files)).toEqual(['ar/404.html is missing']);
+});
+
+test('refuses a privacy page that says something else than the config', () => {
+  const files = shell();
+  files.set('en/privacy/index.html', facts.replace('&#34;ads&#34;:false', '&#34;ads&#34;:true'));
+  expect(check('shell', files)).toEqual([
+    'en/privacy/index.html states other facts than the config',
+  ]);
+  files.delete('en/privacy/index.html');
+  expect(check('shell', files)).toEqual(['1 privacy pages, expected one for each of 2 languages']);
+});
+
+const production = loadSiteConfig(exampleProduction);
+const https = 'Strict-Transport-Security: max-age=31536000';
+const live = (): Map<string, string> =>
+  new Map([
+    [
+      '_headers',
+      `/*\n  Content-Security-Policy: frame-src ${production.origins.tool} blob:\n  ${https}\n`,
+    ],
+    ['_redirects', '/ /en/ 302\n'],
+    ['robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${production.origins.shell}/sitemap.xml\n`],
+    ['sitemap.xml', '<urlset/>'],
+    ['THIRD_PARTY_NOTICES.txt', 'Notices'],
+    ...pages,
+  ]);
+
+test('accepts a complete production build', () => {
+  expect(checkBuild('shell', live(), production)).toEqual([]);
+});
+
+test('refuses a production build that hides from search engines or allows plain http', () => {
+  const files = live();
+  files.set(
+    '_headers',
+    `/*\n  Content-Security-Policy: frame-src ${production.origins.tool} blob:\n  X-Robots-Tag: noindex, nofollow\n`,
+  );
+  files.set('robots.txt', 'User-agent: *\nDisallow: /\n');
+  files.delete('sitemap.xml');
+  expect(checkBuild('shell', files, production)).toEqual([
+    `_headers does not send ${https}`,
+    '_headers hides the site from search engines',
+    'robots.txt hides the site from search engines',
+    'sitemap.xml is missing',
+  ]);
+});
+
+test('refuses a production build that still shows a placeholder', () => {
+  const files = live();
+  files.set('en/terms/index.html', 'By [OPERATOR NAME], contact@placeholder.invalid');
+  expect(checkBuild('shell', files, production)).toEqual([
+    'en/terms/index.html shows the placeholder [OPERATOR NAME]',
+    'en/terms/index.html shows the placeholder contact@placeholder.invalid',
   ]);
 });

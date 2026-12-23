@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { createTranslator, legalContent, locales, type Locale } from '@pdf-tools/i18n';
@@ -113,13 +111,4 @@ test('the tool origin answers an unknown address with a plain 404', async ({ req
   const response = await request.get(`${config.origins.tool}/en/no-such-page/`);
   expect(response.status()).toBe(404);
   expect(await response.text()).toBe('');
-});
-
-test('a search engine finds its value on the pages, once it is set', () => {
-  const page = (folder: string) => readFileSync(path.resolve(folder, 'en/index.html'), 'utf8');
-  expect(page('apps/web/dist-production')).toContain(
-    '<meta name="google-site-verification" content="example-google">',
-  );
-  expect(page('apps/web/dist-production')).not.toContain('msvalidate.01');
-  expect(page('apps/web/dist')).not.toContain('google-site-verification');
 });

@@ -1,6 +1,6 @@
 import { appendFileSync } from 'node:fs';
 import { loadSiteConfig } from '@pdf-tools/config';
-import { stagingEnv, stagingTargets } from './targets.ts';
+import { liveSites } from './targets.ts';
 
 /**
  * The commit that the live shell was built from, read from its link to the source (AGPL). Only a
@@ -20,8 +20,9 @@ export function revisionIn(html: string, repository: string): string {
 
 // Run as a script: prints the revision, and gives it to the next steps of a GitHub workflow.
 if (import.meta.main) {
-  const { source } = loadSiteConfig(stagingEnv(process.env));
-  const response = await fetch(`${stagingTargets.shell.origin}/`);
+  const { env, targets } = liveSites(process.env);
+  const { source } = loadSiteConfig(env);
+  const response = await fetch(`${targets.shell.origin}/`);
   if (!response.ok) throw new Error(`The live shell answered ${String(response.status)}`);
   const revision = revisionIn(await response.text(), source.repository);
   console.log(revision);

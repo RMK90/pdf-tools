@@ -38,7 +38,10 @@
     "bench:live": "node scripts/bench/live.ts",
     "build:staging": "node scripts/deploy/build-staging.ts",
     "deploy:staging": "node scripts/deploy/staging.ts",
+    "build:production": "node scripts/deploy/build-production.ts",
+    "deploy:production": "node scripts/deploy/production.ts",
     "test:live": "playwright test --config live/playwright.config.ts",
+    "test:live:production": "playwright test --config live/production.config.ts",
     "prepare": "simple-git-hooks"
   },
   "simple-git-hooks": {

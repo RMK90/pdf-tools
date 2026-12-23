@@ -51,6 +51,30 @@ const PLACEHOLDERS = {
   GOVERNING_LAW_AR: '[القانون الواجب التطبيق]',
 } as const;
 
+/** What a page shows while a setting is missing. */
+export const placeholderTexts: readonly string[] = Object.values(PLACEHOLDERS);
+
+/** Every environment variable that the config reads. */
+export const siteSettings = [
+  'SITE_ENV',
+  'SITE_NAME',
+  'SITE_LOCALES',
+  'SITE_DEFAULT_LOCALE',
+  'SHELL_ORIGIN',
+  'TOOL_ORIGIN',
+  'API_ORIGIN',
+  'SOURCE_REPOSITORY',
+  'SOURCE_REVISION',
+  'FEATURE_ADS',
+  'AD_MIN_DISTANCE_PX',
+  'OPERATOR_NAME',
+  'CONTACT_EMAIL',
+  'GOVERNING_LAW_EN',
+  'GOVERNING_LAW_AR',
+  'GOOGLE_SITE_VERIFICATION',
+  'BING_SITE_VERIFICATION',
+] as const;
+
 const text = z.string().trim().min(1);
 /** What a search engine gives to prove that a site is one's own. */
 const token = z.string().regex(/^[\w-]+$/, 'must be the value alone, without markup');
@@ -213,7 +237,7 @@ export function placeholdersIn({ operator }: Pick<SiteConfig, 'operator'>): stri
     GOVERNING_LAW_AR: operator.governingLaw.ar,
   };
   return Object.entries(values)
-    .filter(([, value]) => Object.values<string>(PLACEHOLDERS).includes(value))
+    .filter(([, value]) => placeholderTexts.includes(value))
     .map(([name]) => name);
 }
 
