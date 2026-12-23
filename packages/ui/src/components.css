@@ -29,7 +29,7 @@
   max-inline-size: 100%;
   padding: var(--space-2) var(--space-6);
   border: 1px solid var(--color-border-control);
-  border-radius: var(--radius-small);
+  border-radius: var(--radius-button);
   background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
@@ -70,7 +70,8 @@
   block-size: var(--picker-block-size);
   padding: var(--space-4);
   border: 2px dashed var(--color-border-control);
-  border-radius: var(--radius-large);
+  border-radius: var(--radius-row);
+  background: var(--color-surface-raised);
   text-align: center;
   transition: background-color var(--motion-fast);
 }
@@ -112,8 +113,8 @@
   position: relative;
   padding: var(--space-2);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-small);
-  background: var(--color-surface);
+  border-radius: var(--radius-row);
+  background: var(--color-surface-raised);
 }
 /* With a single file there is nothing to drag. */
 .file:not(:has(.handle)) {
@@ -149,7 +150,7 @@
 .preview canvas {
   max-inline-size: 100%;
   max-block-size: 100%;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-control);
 }
 .file-name {
   overflow-wrap: anywhere;
@@ -168,7 +169,7 @@
   inline-size: var(--size-control);
   block-size: var(--size-control);
   border: 0;
-  border-radius: var(--radius-small);
+  border-radius: var(--radius-button);
   background: none;
   color: var(--color-text);
   cursor: pointer;
@@ -177,7 +178,8 @@
   background: var(--color-surface-pressed);
 }
 .icon-button[aria-disabled='true'] {
-  color: var(--color-border);
+  color: var(--color-text-muted);
+  opacity: 0.45;
   cursor: default;
 }
 .icon {
@@ -210,7 +212,7 @@
   min-block-size: var(--size-control);
   padding-inline: var(--space-3);
   border: 1px solid var(--color-border-control);
-  border-radius: var(--radius-small);
+  border-radius: var(--radius-button);
   background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
@@ -261,6 +263,7 @@
   gap: var(--space-3);
 }
 .step {
+  color: var(--color-heading);
   font-size: var(--text-large);
   font-weight: var(--weight-strong);
 }
@@ -304,7 +307,8 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-large);
+  background: var(--color-background);
+  border-radius: var(--radius-row);
 }
 .page-grid {
   position: relative;
@@ -350,8 +354,8 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  background: #ffffff;
-  box-shadow: 0 0 0 1px var(--color-border);
+  background: var(--color-paper);
+  box-shadow: 0 0 0 1px var(--color-border-control);
   transition: rotate var(--motion-fast);
 }
 .page-sheet img {
@@ -360,7 +364,7 @@
   block-size: 100%;
 }
 .page-placeholder {
-  color: #475569;
+  color: var(--color-on-paper);
   font-size: var(--text-large);
 }
 .page-number {
@@ -393,7 +397,7 @@
   inset-inline-start: var(--space-2);
   inline-size: var(--size-control);
   block-size: var(--size-control);
-  border-radius: var(--radius-small);
+  border-radius: var(--radius-button);
   background: var(--color-surface);
   box-shadow: 0 0 0 1px var(--color-border-control);
   touch-action: none;
@@ -534,6 +538,9 @@
   padding: 0;
   border: 0;
 }
+.page-size input {
+  accent-color: var(--color-accent);
+}
 .page-size legend {
   float: inline-start;
   margin-inline-end: var(--space-2);
@@ -559,7 +566,7 @@
   margin-inline: auto;
   padding: var(--space-4);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-large);
+  border-radius: var(--radius-card);
   background: var(--color-surface);
   color: var(--color-text);
 }
@@ -584,8 +591,8 @@
   max-block-size: 28rem;
   inline-size: auto;
   block-size: auto;
-  background: #ffffff;
-  box-shadow: 0 0 0 1px var(--color-border);
+  background: var(--color-paper);
+  box-shadow: 0 0 0 1px var(--color-border-control);
 }
 .preview-sheet[data-turned] canvas {
   max-inline-size: 28rem;
@@ -616,7 +623,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-large);
+  border-radius: var(--radius-row);
 }
 .part-list {
   position: relative;
@@ -707,11 +714,15 @@
   padding: var(--space-2) var(--space-3);
   overflow-y: auto;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-large);
+  border-radius: var(--radius-row);
   list-style: none;
 }
 .results:focus-visible {
   outline: var(--focus-ring);
+}
+
+.results a {
+  color: var(--color-link);
 }
 
 @media (max-width: 30rem) {
@@ -815,8 +826,8 @@
   overflow: auto;
   overscroll-behavior: contain;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-large);
-  background: var(--color-surface-pressed);
+  border-radius: var(--radius-row);
+  background: var(--color-background);
 }
 .stage-scroller:focus-visible {
   outline: var(--focus-ring);
@@ -824,7 +835,7 @@
 .stage {
   position: relative;
   container-type: inline-size;
-  background: #ffffff;
+  background: var(--color-paper);
 }
 .stage > canvas {
   display: block;
@@ -865,7 +876,7 @@
 }
 .placed-item:focus-visible,
 .placed[data-selected='true'] .placed-item {
-  outline: 2px dashed #1d4ed8;
+  outline: 2px dashed var(--color-paper-mark);
   outline-offset: 3px;
 }
 .placed-item:focus-visible {
@@ -884,9 +895,9 @@
   content: '';
   position: absolute;
   inset: 0.9rem;
-  border: 2px solid #ffffff;
+  border: 2px solid var(--color-paper);
   border-radius: 50%;
-  background: #1d4ed8;
+  background: var(--color-paper-mark);
 }
 
 .sign,
@@ -920,9 +931,9 @@
   inline-size: 100%;
   max-inline-size: 37.5rem;
   border: 1px solid var(--color-border-control);
-  border-radius: var(--radius-small);
+  border-radius: var(--radius-row);
   /* Ink is chosen for paper, so the pad is paper in the dark as well. */
-  background: #ffffff;
+  background: var(--color-paper);
   touch-action: none;
   cursor: crosshair;
 }
@@ -940,8 +951,8 @@
   block-size: 3.5rem;
   padding: var(--space-1);
   border: 1px solid var(--color-border-control);
-  border-radius: var(--radius-small);
-  background: #ffffff;
+  border-radius: var(--radius-button);
+  background: var(--color-paper);
   cursor: pointer;
 }
 .sign-again canvas {
@@ -954,25 +965,25 @@
   position: absolute;
   margin: 0;
   padding: 0 0.2em;
-  border: 1px solid #1d4ed8;
+  border: 1px solid var(--color-paper-mark);
   border-radius: 2px;
-  background: #eff6ff;
-  color: #0f172a;
+  background: var(--color-paper-field);
+  color: var(--color-on-paper);
   color-scheme: light;
   font-family: inherit;
   line-height: 1.2;
   resize: none;
 }
 .form-control:required {
-  border-color: #b91c1c;
+  border-color: var(--color-paper-danger);
 }
 .form-control:focus-visible {
   z-index: 1;
-  outline: 3px solid #1d4ed8;
+  outline: 3px solid var(--color-paper-mark);
 }
 .form-control[type='checkbox'],
 .form-control[type='radio'] {
-  accent-color: #1d4ed8;
+  accent-color: var(--color-paper-mark);
 }
 
 /* What the options put on a page, over its picture. */
@@ -993,7 +1004,7 @@
   block-size: var(--size-control);
   padding: var(--space-1);
   border: 1px solid var(--color-border-control);
-  border-radius: var(--radius-small);
+  border-radius: var(--radius-button);
   background: var(--color-surface);
 }
 
@@ -1033,7 +1044,7 @@
 }
 .crop-kept {
   position: absolute;
-  outline: 2px solid #1d4ed8;
+  outline: 2px solid var(--color-paper-mark);
   box-shadow: 0 0 0 200vmax rgb(15 23 42 / 45%);
 }
 .crop-corner {
@@ -1046,9 +1057,9 @@
   content: '';
   position: absolute;
   inset: 0.9rem;
-  border: 2px solid #ffffff;
+  border: 2px solid var(--color-paper);
   border-radius: 50%;
-  background: #1d4ed8;
+  background: var(--color-paper-mark);
 }
 .crop-corner[data-corner^='top'] {
   inset-block-start: -1.375rem;

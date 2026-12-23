@@ -45,6 +45,8 @@ const pairs: readonly (readonly [string, readonly string[], number])[] = [
   // The accent also draws the focus ring. Borders of controls: WCAG 1.4.11.
   ...['accent', 'border-control'].map((name) => [name, grounds, 3] as const),
   ['on-accent', ['accent', 'accent-strong'], 4.5],
+  ['on-paper', ['paper', 'paper-field'], 4.5],
+  ...['paper-mark', 'paper-danger'].map((name) => [name, ['paper', 'paper-field'], 3] as const),
 ];
 
 for (const [scheme, colours] of Object.entries({ light, dark, top })) {
