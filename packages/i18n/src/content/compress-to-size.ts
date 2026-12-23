@@ -1,5 +1,6 @@
 import type { Locale } from '../locales.ts';
 import { extraLabels } from './compress.ts';
+import { compressSizes } from './compress-sizes.ts';
 import { compressQuestions } from './compress-questions.ts';
 import { sizeTexts, type SizeUnit } from './sizes.ts';
 import type { PageContent, ToolContent } from './types.ts';
@@ -18,7 +19,9 @@ const sizes = [
 ] as const;
 
 const variant = (amount: number, unit: SizeUnit): Readonly<Record<Locale, PageContent>> => {
-  const { en, closed, ar, typed } = sizeTexts(amount, unit);
+  const { id, en, closed, ar, typed } = sizeTexts(amount, unit);
+  const own = compressSizes[id];
+  if (own === undefined) throw new Error(`Nothing is written about ${id}`);
   return {
     en: {
       title: `Compress PDF to ${closed} online free`,
@@ -31,7 +34,7 @@ const variant = (amount: number, unit: SizeUnit): Readonly<Record<Locale, PageCo
         'Select “Make it this size”.',
         'Compare the first pages and the sizes, then download your file.',
       ],
-      faq: compressQuestions.en,
+      ...own.en,
     },
     ar: {
       title: `ضغط PDF إلى ${typed} مجانًا - تصغير حجم ملف PDF`,
@@ -44,7 +47,7 @@ const variant = (amount: number, unit: SizeUnit): Readonly<Record<Locale, PageCo
         'اضغط «صغّره إلى هذا الحجم».',
         'قارن الصفحتين الأوليين والحجمين، ثم نزّل ملفك.',
       ],
-      faq: compressQuestions.ar,
+      ...own.ar,
     },
   };
 };

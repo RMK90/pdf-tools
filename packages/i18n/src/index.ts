@@ -1,7 +1,10 @@
 export { isolate } from './bidi.ts';
 export { checkCatalogues, checkContent } from './check.ts';
 export { toolContent } from './content/index.ts';
+export { measuredFigures } from './content/measured/index.ts';
+export { bodyText, sharedShare } from './similarity.ts';
 export type {
+  Details,
   OptionLabels,
   PageContent,
   Question,

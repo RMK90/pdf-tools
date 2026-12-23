@@ -1,4 +1,6 @@
 import type { Locale } from '../locales.ts';
+import type { OwnText } from './compress-sizes.ts';
+import { picturesToPdfFacts } from './format-facts.ts';
 import type { PageContent, Question, ToolContent } from './types.ts';
 
 const faq: Readonly<Record<Locale, readonly Question[]>> = {
@@ -82,6 +84,7 @@ const howTo: Readonly<Record<Locale, readonly string[]>> = {
 
 const variant = (
   format: string,
+  own: Readonly<Record<Locale, OwnText>>,
   en: string,
   ar: string,
 ): Readonly<Record<Locale, PageContent>> => ({
@@ -91,7 +94,7 @@ const variant = (
     h1: `Convert ${format} to PDF`,
     intro: `Put one or more ${format} pictures into a PDF, a page for each. ${en} It all happens in your browser.`,
     howTo: howTo.en,
-    faq: faq.en,
+    ...own.en,
   },
   ar: {
     title: `تحويل ${format} إلى PDF مجانًا أونلاين - في ملف واحد وبجودة عالية`,
@@ -99,7 +102,7 @@ const variant = (
     h1: `تحويل صور ${format} إلى PDF`,
     intro: `ضع صورة ${format} أو أكثر في ملف PDF، لكل صورة صفحة. ${ar} يتم كل ذلك داخل متصفحك.`,
     howTo: howTo.ar,
-    faq: faq.ar,
+    ...own.ar,
   },
 });
 
@@ -196,16 +199,19 @@ export const imagesToPdf: ToolContent<Locale> = {
   variants: {
     jpg: variant(
       'JPG',
+      picturesToPdfFacts.jpg,
       'Your photos go in as they are, without losing quality.',
       'تدخل صورك في الملف كما هي من دون أن تفقد جودتها.',
     ),
     png: variant(
       'PNG',
+      picturesToPdfFacts.png,
       'Every pixel stays, and so do see-through parts.',
       'يبقى كل بكسل كما هو، وكذلك الأجزاء الشفافة.',
     ),
     webp: variant(
       'WebP',
+      picturesToPdfFacts.webp,
       'Useful for pictures saved from websites, which many programs cannot open.',
       'مفيد للصور المحفوظة من المواقع، والتي لا تفتحها برامج كثيرة.',
     ),

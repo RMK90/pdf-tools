@@ -90,7 +90,7 @@ docs/                Project documents
 
 ## Commands
 
-Keep this list current when scripts change. `test:e2e` and `budget:check` read the output of `build`, so build first. `dev` serves the site on port 4321 and the tool frame on port 4322. `bench` takes about 90 seconds; `bench --ci` uses small files only. `bench:ui` measures the merge tool through its interface and takes one to two minutes; `bench:pages` measures the grid of pages, the page tools, splitting 2,000 pages into 2,000 files and dragging a page, and takes about two minutes. Both need `build` first. `bench:compress` measures compression in every browser and takes about a minute. `bench:mobile` measures three tools on an emulated slow phone and slow 4G in about a minute; it needs `build` first. Every benchmark fails when a budget of `SPECS.md` 5.3 is exceeded. `test:e2e` needs `pnpm exec playwright install` once per Playwright version. `E2E_WORKERS=6` runs it, and the tests of a deployment, with fewer browsers at a time, for a computer that is in use or short of memory. `competitor:kit` makes the files and the sheet of the competitor test and `competitor:score` scores what the owner has downloaded, see `docs/COMPETITOR_TEST.md`; no script ever contacts another site. The three `corpus:` commands need the private library and never run in CI, see `docs/TEST_LIBRARY.md`. `build` and `dev` run `notices:build` first. `SITE_ENV` (`development`, `staging`, `production`) chooses the build; a published one needs `SHELL_ORIGIN` and `TOOL_ORIGIN`, and `build` refuses one that holds a local address. `build:staging` makes the staging build of both sites into `dist-staging`. `deploy:staging` needs `pnpm exec wrangler login` on this computer, a clean tree and a pushed commit: it runs every check, builds into `dist-staging` and uploads both sites. `test:live` and `bench:live` check and measure what is on staging; they never run in CI. `deploy:production` publishes the public site, see `docs/LAUNCH.md`: only with `--confirm=<host name>`, only from `main`, and never on your own initiative. CI runs it with `--dry-run --example`. Its settings are in `scripts/deploy/production.env`.
+Keep this list current when scripts change. `test:e2e` and `budget:check` read the output of `build`, so build first. `dev` serves the site on port 4321 and the tool frame on port 4322. `bench` takes about 90 seconds; `bench --ci` uses small files only. `bench:ui` measures the merge tool through its interface and takes one to two minutes; `bench:pages` measures the grid of pages, the page tools, splitting 2,000 pages into 2,000 files and dragging a page, and takes about two minutes. Both need `build` first. `bench:compress` measures compression in every browser and takes about a minute. `bench:mobile` measures three tools on an emulated slow phone and slow 4G in about a minute; it needs `build` first. Every benchmark fails when a budget of `SPECS.md` 5.3 is exceeded. `test:e2e` needs `pnpm exec playwright install` once per Playwright version. `E2E_WORKERS=6` runs it, and the tests of a deployment, with fewer browsers at a time, for a computer that is in use or short of memory. `competitor:kit` makes the files and the sheet of the competitor test and `competitor:score` scores what the owner has downloaded, see `docs/COMPETITOR_TEST.md`; no script ever contacts another site. The three `corpus:` commands need the private library and never run in CI, see `docs/TEST_LIBRARY.md`. `sizes:measure` measures again what the pages for exact sizes say and `test:sizes` checks it, each in one to two minutes, see `docs/tools/measured-sizes.md`. `build` and `dev` run `notices:build` first. `SITE_ENV` (`development`, `staging`, `production`) chooses the build; a published one needs `SHELL_ORIGIN` and `TOOL_ORIGIN`, and `build` refuses one that holds a local address. `build:staging` makes the staging build of both sites into `dist-staging`. `deploy:staging` needs `pnpm exec wrangler login` on this computer, a clean tree and a pushed commit: it runs every check, builds into `dist-staging` and uploads both sites. `test:live` and `bench:live` check and measure what is on staging; they never run in CI. `deploy:production` publishes the public site, see `docs/LAUNCH.md`: only with `--confirm=<host name>`, only from `main`, and never on your own initiative. CI runs it with `--dry-run --example`. Its settings are in `scripts/deploy/production.env`.
 
 ```
 pnpm install
@@ -101,6 +101,8 @@ pnpm format
 pnpm typecheck
 pnpm test
 pnpm test:e2e
+pnpm test:sizes
+pnpm sizes:measure
 pnpm i18n:check
 pnpm budget:check
 pnpm licences:check
@@ -139,6 +141,11 @@ Titles, descriptions and addresses follow the rules and lengths of `docs/KEYWORD
 Pages, language links, sitemap entries and browser tests follow from the registry. The build fails if text is missing in any locale. UI strings go in `packages/i18n/src/messages/`.
 
 A tool that runs in the browser also needs an end-to-end test that uses `expectNoNetwork` from `e2e/no-network.ts`. Helpers for tests of the page tools are in `e2e/pages-ui.ts`.
+
+## Pages for an exact need
+
+- A tool with `variants` says in `variantsAre` whether they are sizes or formats. The links between the tool and its pages, and the search on the home page, follow from the registry. `e2e/crawl.spec.ts` checks that every page is two clicks from its home page at most.
+- Each such page has `details` and questions that are true for it alone. Every figure on it comes from measured data: `docs/tools/measured-sizes.md`. A test fails if two pages say too much alike.
 
 ## Design
 

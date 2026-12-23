@@ -21,6 +21,7 @@ export const imagesToPdf: ToolDefinition = {
   }),
   shownWhen: { orientation: { option: 'page', is: ['a4', 'letter'] } },
   run: { kind: 'browser', operation: 'images-to-pdf', minFiles: 1 },
+  variantsAre: 'formats',
   variants: (['jpg', 'png', 'webp'] as const).map((format): VariantDefinition => ({
     id: format,
     slugs: { en: `${format}-to-pdf`, ar: `تحويل-${format}-إلى-pdf` },
@@ -46,6 +47,7 @@ export const pdfToImages: ToolDefinition = {
     minFiles: 1,
     pages: { choice: 'some', canRotate: false, canMove: false },
   },
+  variantsAre: 'formats',
   variants: (['jpg', 'png'] as const).map((format): VariantDefinition => ({
     id: format,
     slugs: { en: `pdf-to-${format}`, ar: `تحويل-pdf-إلى-${format}` },
@@ -87,6 +89,7 @@ export const resizeImage: ToolDefinition = {
     kilobytes: { option: 'limit', is: 'most' },
   },
   run: { kind: 'browser', operation: 'resize-image', minFiles: 1, withoutEngine: true },
+  variantsAre: 'sizes',
   variants: [
     // Sizes that upload forms often ask for.
     ...pictureSizes.map(([amount, unit]): VariantDefinition => ({

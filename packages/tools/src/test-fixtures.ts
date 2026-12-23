@@ -11,6 +11,7 @@ export const tool = (overrides: Partial<ToolDefinition> = {}): ToolDefinition =>
   slugs: { en: 'merge-pdf', ar: 'دمج-الملفات' },
   accepts: ['application/pdf'],
   multiFile: true,
+  variantsAre: 'sizes',
   options: z.strictObject({ level: z.number().min(1).max(9).default(5) }),
   limits: { maxBytes: 1 },
   run: { kind: 'browser', operation: 'merge', minFiles: 2 },

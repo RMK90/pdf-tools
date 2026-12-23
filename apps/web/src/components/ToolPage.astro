@@ -8,7 +8,15 @@ import AdSlot from './AdSlot.astro';
 import Icon from './Icon.astro';
 import Message from './Message.astro';
 import ToolChips from './ToolChips.astro';
-import { config, contentOf, frameUrl, groupPages, relatedPages } from '../lib/site.ts';
+import {
+  config,
+  contentOf,
+  familyPages,
+  frameUrl,
+  groupPages,
+  nextPage,
+  relatedPages,
+} from '../lib/site.ts';
 
 interface Props {
   page: Page;
@@ -19,6 +27,9 @@ const { locale, tool } = page;
 if (tool === undefined) throw new Error(`"${page.id}" is not the page of a tool`);
 const text = contentOf(page);
 const t = createTranslator(locale);
+const { details } = text;
+const next = details && nextPage(page, details.next.variant);
+const family = familyPages(page);
 const siblings = groupPages(page);
 // Tools of the same group are named already.
 const related = relatedPages(page).filter((other) => other.tool?.group !== tool.group);
@@ -160,6 +171,26 @@ const more = createPartsTranslator(locale)('tool.more', { group: t(`group.${tool
           </section>
         )}
         {text.howTo.length > 0 && <AdSlot name="tool-content" locale={locale} class="mt-12" />}
+        {details && next && (
+          <section data-details class="mt-12">
+            <h2 class="text-2xl">{details.heading}</h2>
+            <p class="mt-3 text-sm text-(--color-text-muted)">{details.note}</p>
+            <div class="mt-4 space-y-3">
+              {details.items.map(({ name, text: fact }) => (
+                <div class="row px-5 py-4">
+                  <h3 class="font-semibold">{name}</h3>
+                  <p class="mt-1.5 text-(--color-text-muted)">{fact}</p>
+                </div>
+              ))}
+            </div>
+            <p class="mt-4">
+              {details.next.text}{' '}
+              <a href={encodeURI(next.path)} class="text-link font-semibold">
+                {contentOf(next).h1}
+              </a>
+            </p>
+          </section>
+        )}
         {text.faq.length > 0 && (
           <section class="mt-12">
             <h2 class="text-2xl">{t('tool.faq')}</h2>
@@ -171,6 +202,14 @@ const more = createPartsTranslator(locale)('tool.more', { group: t(`group.${tool
                 </div>
               ))}
             </div>
+          </section>
+        )}
+        {family.length > 0 && (
+          <section data-exact class="mt-12" aria-labelledby="exact-needs">
+            <h2 id="exact-needs" class="text-2xl">
+              {t(tool.variantsAre === 'formats' ? 'tool.formats' : 'tool.sizes')}
+            </h2>
+            <ToolChips pages={family} />
           </section>
         )}
         {/* Generated from the registry, which checks while building that every link leads somewhere. */}

@@ -1,4 +1,6 @@
 import type { Locale } from '../locales.ts';
+import type { OwnText } from './compress-sizes.ts';
+import { pdfToPicturesFacts } from './format-facts.ts';
 import type { PageContent, Question, ToolContent } from './types.ts';
 
 const faq: Readonly<Record<Locale, readonly Question[]>> = {
@@ -84,6 +86,7 @@ const howTo: Readonly<Record<Locale, readonly string[]>> = {
 
 const variant = (
   format: string,
+  own: Readonly<Record<Locale, OwnText>>,
   en: string,
   ar: string,
 ): Readonly<Record<Locale, PageContent>> => ({
@@ -93,7 +96,7 @@ const variant = (
     h1: `Convert PDF to ${format}`,
     intro: `Get a ${format} picture of each page of your PDF. ${en} It all happens in your browser.`,
     howTo: howTo.en,
-    faq: faq.en,
+    ...own.en,
   },
   ar: {
     title: `تحويل PDF إلى ${format} مجانًا أونلاين - بجودة عالية`,
@@ -101,7 +104,7 @@ const variant = (
     h1: `تحويل PDF إلى ${format}`,
     intro: `احصل على صورة ${format} لكل صفحة من ملف PDF. ${ar} يتم كل ذلك داخل متصفحك.`,
     howTo: howTo.ar,
-    faq: faq.ar,
+    ...own.ar,
   },
 });
 
@@ -203,11 +206,13 @@ export const pdfToImages: ToolContent<Locale> = {
   variants: {
     jpg: variant(
       'JPG',
+      pdfToPicturesFacts.jpg,
       'JPG files are small and open everywhere.',
       'ملفات JPG صغيرة وتُفتح في كل مكان.',
     ),
     png: variant(
       'PNG',
+      pdfToPicturesFacts.png,
       'PNG keeps text and drawings perfectly clean.',
       'تحافظ صيغة PNG على وضوح النصوص والرسوم تمامًا.',
     ),

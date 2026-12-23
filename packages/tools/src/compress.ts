@@ -54,6 +54,7 @@ export const compressToSize: ToolDefinition = {
     ...extras,
   }),
   run: { kind: 'browser', operation: 'compress-to-size', minFiles: 1 },
+  variantsAre: 'sizes',
   variants: targets.map(([amount, unit]): VariantDefinition => ({
     id: `${String(amount)}${unit}`,
     slugs: {
