@@ -1013,6 +1013,12 @@
 .options fieldset[data-places] .choice-item:has(input[value='diagonal']) {
   grid-column: 1 / -1;
 }
+@media (max-width: 30rem) {
+  .options fieldset[data-places] .choice {
+    gap: var(--space-1);
+    font-size: var(--text-small);
+  }
+}
 [dir='rtl'] .options fieldset[data-places] legend {
   inline-size: 100%;
   direction: rtl;
