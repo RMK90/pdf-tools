@@ -213,18 +213,31 @@ for (const locale of ['en', 'ar'] as const) {
   });
 }
 
-/** Every exact-need page, from the registry: it starts at its size and reaches it. */
+/** Every exact-need page, from the registry: it starts at its size and keeps within it. */
 for (const { path, locale, variant } of toolPages.filter((page) => page.variant !== undefined)) {
-  test(`${path} starts at its size and reaches it`, async ({ page }) => {
+  test(`${path} starts at its size and keeps within it, without any network activity`, async ({
+    page,
+  }) => {
     const { options } = variant as unknown as { options: { target: number; unit: 'kb' | 'mb' } };
-    const { frame, ui } = await open(page, path, locale, 'compress-to-size');
-    await expect(ui.target).toHaveValue(String(options.target));
-    await expect(ui.unit(options.unit)).toBeChecked();
-    await press(ui.start);
-    const { bytes } = await download(page, frame);
     const limit = options.target * (options.unit === 'kb' ? 1000 : 1_000_000);
-    expect(bytes.length).toBeLessThanOrEqual(limit);
-    expect(bytes.length).toBeLessThan(photos.length);
+    let frame = page.mainFrame();
+    let ui = controls(frame, locale, 'compress-to-size');
+    await expectNoNetwork(page, {
+      async load() {
+        ({ frame, ui } = await open(page, path, locale, 'compress-to-size'));
+      },
+      async operate() {
+        await expect(ui.target).toHaveValue(String(options.target));
+        await expect(ui.unit(options.unit)).toBeChecked();
+        await press(ui.start);
+        await expect(ui.done).toBeVisible(WORK);
+        const { bytes } = await download(page, frame);
+        expect(bytes.length).toBeLessThanOrEqual(limit);
+        // A file that is small enough already may come back as it was.
+        if (limit < photos.length) expect(bytes.length).toBeLessThan(photos.length);
+        else expect(bytes.length).toBeLessThanOrEqual(photos.length);
+      },
+    });
   });
 }
 

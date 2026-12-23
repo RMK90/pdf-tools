@@ -17,6 +17,9 @@ function plain(text: string): string {
       .toLowerCase()
       .replace(/[^\p{L}\p{N}]+/gu, ' ')
       .trim()
+      // Kilobyte and megabyte are typed as one word, as two, or without "byte" (D-076).
+      .replace(/(كيلو|ميجا) ?بايت(?!\p{L})/gu, '$1بايت')
+      .replace(/(?<!\p{L})(كيلو|ميجا)(?!\p{L})/gu, '$1بايت')
   );
 }
 

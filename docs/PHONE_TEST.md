@@ -143,7 +143,7 @@ the only way to share them. Do this on each phone, on mobile data if you can.
     and `small-2.pdf`, merge, and take a **screenshot of the box**.
 31. **Second visit.** Open the same address again, without clearing anything. Do the same and take
     another screenshot. "Engine: download" should be far smaller now.
-32. **Many pages.** Open `/en/extract-pdf-pages/?perf=1` on the same site with `large-55mb.pdf`.
+32. **Many pages.** Open `/en/extract-pages-from-pdf/?perf=1` on the same site with `large-55mb.pdf`.
     Wait for the pages, tap page 1, extract, and take a screenshot.
 33. **Compression.** Open `/en/compress-pdf/?perf=1` with `large-55mb.pdf`. Compress and take a
     screenshot.

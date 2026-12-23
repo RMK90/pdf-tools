@@ -168,6 +168,13 @@ for (const home of homes) {
     await expect(page.locator('[data-group-panel]:visible')).toHaveCount(1);
     await expect(status).toHaveText(t('search.found', { count: 1 }));
 
+    if (home.locale === 'ar') {
+      for (const typed of ['ضغط الى 200 كيلو بايت', 'ضغط الى 10 ميجا', 'ضغط الى 10 ميجا بايت']) {
+        await field.fill(typed);
+        await expect(names).toHaveText([h1('compress-to-size')]);
+      }
+    }
+
     await field.fill(words.other);
     await expect(names).toHaveText([h1('protect'), h1('unlock')]);
     await expect(status).toHaveText(t('search.found', { count: 2 }));

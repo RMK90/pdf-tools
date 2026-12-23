@@ -4,12 +4,12 @@ import type { ToolContent } from './types.ts';
 export const fillForm: ToolContent<Locale> = {
   page: {
     en: {
-      title: 'Fill in a PDF form online for free',
+      title: 'Fill PDF form online free - no sign-up PDF filler',
       description:
-        'Fill in the fields of a PDF form in your browser, in English or Arabic, and save it. Free, without an account. What you enter never leaves your device.',
+        'Fill PDF form fields in English or Arabic with a free PDF filler that runs in your browser. No sign-up, and what you enter never leaves your device.',
       h1: 'Fill in a PDF form',
       intro:
-        'Open a form and fill in its fields right on the page: text, checkboxes and choices. Save it so that it can still be changed, or make your answers part of the page.',
+        'Use this PDF filler to fill in a PDF form online, right on the page: text, checkboxes and choices. Save it so that it can still be changed, or make your answers part of the page.',
       howTo: [
         'Choose your PDF form, or drop it on the tool.',
         'Fill in the fields. The Tab key goes from one to the next.',
@@ -55,12 +55,12 @@ export const fillForm: ToolContent<Locale> = {
       ],
     },
     ar: {
-      title: 'تعبئة نموذج PDF أونلاين مجانًا',
+      title: 'تعبئة نموذج PDF بالعربي مجانًا - تعبئة ملف PDF أونلاين',
       description:
-        'عبّئ حقول نموذج PDF داخل متصفحك بالعربية أو الإنجليزية ثم احفظه. مجانًا ومن دون حساب. لا يغادر ما تكتبه جهازك أبدًا.',
+        'أداة مجانية تتيح لك تعبئة نموذج PDF بالعربي أو بالإنجليزية ثم حفظه. تتم تعبئة الملف داخل متصفحك ومن دون حساب، ولا يغادر ما تكتبه جهازك أبدًا.',
       h1: 'تعبئة نموذج PDF',
       intro:
-        'افتح النموذج وعبّئ حقوله على الصفحة مباشرة: النصوص ومربعات الاختيار والقوائم. واحفظه قابلًا للتعديل، أو اجعل إجاباتك جزءًا من الصفحة.',
+        'تتيح لك الأداة تعبئة PDF (بي دي اف) على الصفحة مباشرة، على الكمبيوتر أو بالجوال: النصوص ومربعات الاختيار والقوائم. ويمكنك بعد تعبئة استمارة PDF أن تحفظها قابلة للتعديل، أو تجعل إجاباتك جزءًا من الصفحة.',
       howTo: [
         'اختر نموذج PDF، أو أفلِته فوق الأداة.',
         'عبّئ الحقول. ينقلك مفتاح Tab من حقل إلى آخر.',
@@ -111,8 +111,27 @@ export const fillForm: ToolContent<Locale> = {
     ar: 'عبّئ حقول نموذج PDF بالعربية أو الإنجليزية.',
   },
   keywords: {
-    en: ['form', 'fields', 'application', 'type', 'complete', 'fill out'],
-    ar: ['استمارة', 'نموذج', 'حقول', 'ملء', 'طلب', 'كتابة'],
+    en: [
+      'form',
+      'fields',
+      'application',
+      'type',
+      'complete',
+      'fill out',
+      'pdf filler',
+      'fill pdf form online',
+    ],
+    ar: [
+      'استمارة',
+      'نموذج',
+      'حقول',
+      'ملء',
+      'طلب',
+      'كتابة',
+      'تعبئة pdf',
+      'تعبئة استمارة pdf',
+      'بالجوال',
+    ],
   },
   labels: {
     en: {

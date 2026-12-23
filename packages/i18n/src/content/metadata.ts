@@ -4,12 +4,12 @@ import type { ToolContent } from './types.ts';
 export const metadata: ToolContent<Locale> = {
   page: {
     en: {
-      title: 'Edit or remove PDF metadata for free',
+      title: 'Remove or edit PDF metadata free - PDF metadata remover',
       description:
-        'See and change the title, author, subject and keywords of a PDF, or remove all its metadata before you share it. Free, nothing is uploaded.',
+        'Remove metadata from PDF files before you share them, or edit the title, author, subject and keywords. Free, and your file is never uploaded.',
       h1: 'Edit or remove PDF metadata',
       intro:
-        'A PDF says things about itself that are not on its pages: its title, who wrote it, and with which program and when. Change them, or remove them all before you share the file.',
+        'A PDF says things about itself that are not on its pages: its title, who wrote it, and with which program and when. Use this PDF metadata editor to change them, or remove them all before you share the file.',
       howTo: [
         'Choose your PDF file, or drop it on the tool.',
         'Change the title, author, subject or keywords, or choose to remove everything.',
@@ -46,7 +46,7 @@ export const metadata: ToolContent<Locale> = {
     ar: {
       title: 'تعديل خصائص PDF أو حذفها مجانًا',
       description:
-        'اعرض عنوان ملف PDF ومؤلفه وموضوعه وكلماته المفتاحية وعدّلها، أو احذف كل بياناته الوصفية قبل مشاركته. مجانًا ومن دون رفع أي شيء.',
+        'أداة مجانية تتيح لك تعديل خصائص PDF مثل العنوان والمؤلف والموضوع، أو حذف كل بياناته الوصفية قبل مشاركته. من دون حساب، ولا يُرفع ملفك أبدًا.',
       h1: 'تعديل خصائص PDF أو حذفها',
       intro:
         'يحمل ملف PDF معلومات عن نفسه لا تظهر على صفحاته: عنوانه ومن كتبه وبأي برنامج ومتى. عدّلها، أو احذفها كلها قبل مشاركة الملف.',
@@ -88,7 +88,16 @@ export const metadata: ToolContent<Locale> = {
     ar: 'عدّل العنوان والمؤلف، أو احذف كل البيانات الوصفية.',
   },
   keywords: {
-    en: ['properties', 'author', 'title', 'privacy', 'hidden information', 'details'],
+    en: [
+      'properties',
+      'author',
+      'title',
+      'privacy',
+      'hidden information',
+      'details',
+      'pdf metadata editor',
+      'remove metadata from pdf',
+    ],
     ar: ['خصائص', 'المؤلف', 'العنوان', 'بيانات وصفية', 'معلومات مخفية', 'تفاصيل'],
   },
   labels: {

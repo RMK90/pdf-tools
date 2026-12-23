@@ -16,9 +16,9 @@ const side = z.number().min(0).max(5000).default(0);
 export const crop: ToolDefinition = {
   ...onePdf,
   id: 'crop',
-  slugs: { en: 'crop-pdf', ar: 'قص-pdf' },
+  slugs: { en: 'crop-pdf', ar: 'قص-هوامش-pdf' },
   group: 'edit',
-  related: ['rotate', 'page-numbers', 'pdf-to-images', 'compress'],
+  related: ['extract-pages', 'rotate', 'page-numbers', 'pdf-to-images', 'compress'],
   options: z.strictObject({
     how: z.enum(['margins', 'trim']).default('margins'),
     top: side,

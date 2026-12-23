@@ -131,6 +131,8 @@ pnpm corpus:run
 
 The interface needs no code. `packages/ui` builds it from the registry entry: file field, list, grid of pages, password prompt, options, progress, result and errors. The options panel comes from the Zod schema, which may hold choices (`z.enum`), switches (`z.boolean`) and numbers with limits, text (`z.string().max(n)`) and colours (`colour`), each with a default. `shownWhen` shows an option only for one choice of another. The build also places the frame document of each tool page on the tool origin, at the same path.
 
+Titles, descriptions and addresses follow the rules and lengths of `docs/KEYWORDS.md`, and a test checks them.
+
 Pages, language links, sitemap entries and browser tests follow from the registry. The build fails if text is missing in any locale. UI strings go in `packages/i18n/src/messages/`.
 
 A tool that runs in the browser also needs an end-to-end test that uses `expectNoNetwork` from `e2e/no-network.ts`. Helpers for tests of the page tools are in `e2e/pages-ui.ts`.

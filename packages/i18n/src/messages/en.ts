@@ -8,8 +8,9 @@ export const en = {
   'nav.tools': 'All tools',
   'nav.privacy': 'How privacy works',
   'home.title': 'Free and private PDF tools',
+  'home.pageTitle': 'Free PDF tools online - merge, compress, convert, no sign-up',
   'home.description':
-    'Free PDF tools in English and Arabic. No accounts, and your documents are never shared with third parties.',
+    'Free PDF tools to merge, compress, convert and sign, in English and Arabic, with no sign-up. Your documents are never shared with third parties.',
   'home.intro':
     'Work with PDF files for free, without an account. Your documents are never shared with third parties.',
   'home.eyebrow': 'Runs in your browser',

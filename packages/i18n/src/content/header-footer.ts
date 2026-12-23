@@ -4,9 +4,9 @@ import type { ToolContent } from './types.ts';
 export const headerFooter: ToolContent<Locale> = {
   page: {
     en: {
-      title: 'Add a header and footer to a PDF for free',
+      title: 'Add header and footer to PDF online free',
       description:
-        'Write a header and footer on every page of a PDF, with page numbers and the date, in English or Arabic. Free, without an account, nothing uploaded.',
+        'Add a header and footer to a PDF, with page numbers and the date, in English or Arabic, and see them before you save. Free, and nothing is uploaded.',
       h1: 'Add a header and footer to a PDF',
       intro:
         'Write a title, a name or a note at the top and bottom of every page: at the start, in the middle and at the end of the line. The page number and today’s date fill themselves in.',
@@ -52,7 +52,7 @@ export const headerFooter: ToolContent<Locale> = {
     ar: {
       title: 'إضافة رأس وتذييل إلى PDF مجانًا',
       description:
-        'اكتب رأسًا وتذييلًا على كل صفحات ملف PDF مع أرقام الصفحات والتاريخ، بالعربية أو الإنجليزية. مجانًا ومن دون حساب أو رفع.',
+        'أداة مجانية تتيح لك إضافة رأس وتذييل إلى PDF مع أرقام الصفحات والتاريخ، بالعربية أو الإنجليزية، ومعاينتها قبل الحفظ. من دون حساب أو رفع للملف.',
       h1: 'إضافة رأس وتذييل إلى PDF',
       intro:
         'اكتب عنوانًا أو اسمًا أو ملاحظة في أعلى كل صفحة وأسفلها: في بداية السطر ووسطه ونهايته. ويُملأ رقم الصفحة وتاريخ اليوم تلقائيًا.',

@@ -4,9 +4,9 @@ import type { ToolContent } from './types.ts';
 export const pageNumbers: ToolContent<Locale> = {
   page: {
     en: {
-      title: 'Add page numbers to a PDF for free',
+      title: 'Add page numbers to PDF online free',
       description:
-        'Number the pages of a PDF at the top or bottom, as 1, 1 / 9 or Page 1 of 9, with Western or Arabic digits. Free, nothing is uploaded.',
+        'Add page numbers to a PDF at the top or bottom, as 1, 1 / 9 or Page 1 of 9, with Western or Arabic digits. Free, and your file is never uploaded.',
       h1: 'Add page numbers to a PDF',
       intro:
         'Choose where the numbers go and how they look, and see them on the page before you save. You can leave out a cover page and start with any number.',
@@ -49,12 +49,12 @@ export const pageNumbers: ToolContent<Locale> = {
       ],
     },
     ar: {
-      title: 'ترقيم صفحات PDF أونلاين مجانًا',
+      title: 'ترقيم صفحات PDF بالعربي مجانًا - إضافة أرقام الصفحات',
       description:
-        'رقّم صفحات ملف PDF في الأعلى أو الأسفل، مثل 1 أو 1 / 9 أو صفحة 1 من 9، بالأرقام 123 أو ١٢٣. مجانًا ومن دون رفع أي شيء.',
+        'أداة مجانية تتيح لك ترقيم صفحات PDF بالعربي في الأعلى أو الأسفل، مثل «صفحة 1 من 9»، بالأرقام 123 أو ١٢٣. من دون حساب، ولا يُرفع ملفك أبدًا.',
       h1: 'ترقيم صفحات PDF',
       intro:
-        'اختر مكان الأرقام وشكلها، وشاهدها على الصفحة قبل الحفظ. يمكنك ترك صفحة الغلاف من دون رقم والبدء بأي رقم تريده.',
+        'عند إضافة أرقام الصفحات في PDF (بي دي اف)، اختر مكانها وشكلها وشاهدها على الصفحة قبل الحفظ. يمكنك ترك صفحة الغلاف من دون رقم والبدء بأي رقم تريده.',
       howTo: [
         'اختر ملف PDF، أو أفلِته فوق الأداة.',
         'اختر مكان الأرقام وصيغتها وشكلها.',
@@ -96,7 +96,7 @@ export const pageNumbers: ToolContent<Locale> = {
   },
   keywords: {
     en: ['number', 'numbering', 'paginate', 'count'],
-    ar: ['أرقام', 'رقم', 'ترقيم', 'عدّ'],
+    ar: ['أرقام', 'رقم', 'ترقيم', 'عدّ', 'إضافة أرقام الصفحات في pdf'],
   },
   labels: {
     en: {

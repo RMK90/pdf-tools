@@ -1,4 +1,5 @@
 import type { Locale } from '../locales.ts';
+import { sizeTexts, type SizeUnit } from './sizes.ts';
 import type { PageContent, Question, ToolContent } from './types.ts';
 
 const faq: Readonly<Record<Locale, readonly Question[]>> = {
@@ -66,12 +67,23 @@ const faq: Readonly<Record<Locale, readonly Question[]>> = {
   ],
 };
 
-const variant = (kilobytes: number): Readonly<Record<Locale, PageContent>> => {
-  const [en, ar] = [`${String(kilobytes)} KB`, `${String(kilobytes)} كيلوبايت`];
+/** The sizes of the exact-need pages, as packages/tools/src/images.ts names them. */
+const sizes = [
+  [20, 'KB'],
+  [50, 'KB'],
+  [100, 'KB'],
+  [200, 'KB'],
+  [500, 'KB'],
+  [1, 'MB'],
+  [2, 'MB'],
+] as const;
+
+const variant = (amount: number, unit: SizeUnit): Readonly<Record<Locale, PageContent>> => {
+  const { en, closed, ar, typed } = sizeTexts(amount, unit);
   return {
     en: {
-      title: `Resize an image to ${en} online for free`,
-      description: `Make a photo or picture ${en} or smaller, for a form or an application. Free, without an account, and your picture is never uploaded.`,
+      title: `Resize image to ${closed} free - compress image to ${en}`,
+      description: `Resize an image to ${en} or less for a form or an application. The tool will compress the image to the best quality that fits. Nothing is uploaded.`,
       h1: `Resize an image to ${en}`,
       intro: `Many forms accept photos of at most ${en}. Choose your picture and the tool finds the best quality that fits. It all happens in your browser.`,
       howTo: [
@@ -83,10 +95,10 @@ const variant = (kilobytes: number): Readonly<Record<Locale, PageContent>> => {
       faq: faq.en,
     },
     ar: {
-      title: `تصغير حجم الصورة إلى ${ar} أونلاين مجانًا`,
-      description: `صغّر صورتك إلى ${ar} أو أقل لنموذج أو طلب تقديم. مجانًا ومن دون حساب، ولا تُرفع صورتك أبدًا.`,
+      title: `تصغير حجم الصورة إلى ${typed} مجانًا - ضغط الصورة`,
+      description: `أداة مجانية تتيح لك تصغير حجم الصورة إلى ${typed} أو أقل، لنموذج أو طلب تقديم. يتم ضغط الصورة بأفضل جودة تناسب الحجم، ولا تُرفع أبدًا.`,
       h1: `تصغير حجم الصورة إلى ${ar}`,
-      intro: `تقبل نماذج كثيرة صورًا لا يتجاوز حجمها ${ar}. اختر صورتك وستجد الأداة أفضل جودة تناسب هذا الحجم. يتم كل ذلك داخل متصفحك.`,
+      intro: `تقبل نماذج كثيرة صورًا لا يتجاوز حجمها ${typed}. اختر صورتك وستجد الأداة أفضل جودة تناسب هذا الحجم. يتم كل ذلك داخل متصفحك.`,
       howTo: [
         'اختر صورتك، أو أفلِتها فوق الأداة.',
         `اترك الحد ${ar}. وإذا طلب النموذج مقاسًا بالبكسل أيضًا، فاكتبه.`,
@@ -98,15 +110,48 @@ const variant = (kilobytes: number): Readonly<Record<Locale, PageContent>> => {
   };
 };
 
+/** An exact size in pixels. The page says nothing about what any authority asks for. */
+const inPixels = (width: number, height: number): Readonly<Record<Locale, PageContent>> => {
+  const [en, ar] = [`${String(width)} x ${String(height)}`, `${String(width)} × ${String(height)}`];
+  return {
+    en: {
+      title: `Resize image to ${en} pixels online free`,
+      description: `Resize an image to ${en} pixels, showing all of the picture or filling the whole size. Free, without an account, and your picture is never uploaded.`,
+      h1: `Resize an image to ${en} pixels`,
+      intro: `Get a picture that is exactly ${String(width)} pixels wide and ${String(height)} pixels high. Show all of it, with room added where the shape differs, or fill the size and cut off the sides. It all happens in your browser.`,
+      howTo: [
+        'Choose your picture, or drop it on the tool.',
+        `Leave the size at ${String(width)} by ${String(height)}, and choose what happens if the shape differs.`,
+        'Select “Resize the picture”.',
+        'Compare before and after, then download the picture.',
+      ],
+      faq: faq.en,
+    },
+    ar: {
+      title: `تغيير حجم الصورة إلى ${ar} بكسل مجانًا`,
+      description: `أداة مجانية تتيح لك تغيير حجم الصورة إلى ${ar} بكسل، مع إظهار الصورة كاملة أو ملء المقاس كله. من دون حساب، ولا تُرفع صورتك إلى أي خادم أبدًا.`,
+      h1: `تغيير حجم الصورة إلى ${ar} بكسل`,
+      intro: `احصل على صورة عرضها ${String(width)} بكسل وارتفاعها ${String(height)} بكسل بالضبط. أظهِر الصورة كاملة مع مساحة حولها عند اختلاف الشكل، أو املأ المقاس مع قص الأطراف الزائدة. يتم كل ذلك داخل متصفحك.`,
+      howTo: [
+        'اختر صورتك، أو أفلِتها فوق الأداة.',
+        `اترك العرض ${String(width)} والارتفاع ${String(height)}، واختر ما يحدث إذا اختلف الشكل.`,
+        'اضغط «غيّر حجم الصورة».',
+        'قارن الصورة قبل وبعد، ثم نزّلها.',
+      ],
+      faq: faq.ar,
+    },
+  };
+};
+
 export const resizeImage: ToolContent<Locale> = {
   page: {
     en: {
-      title: 'Resize an image online for free',
+      title: 'Resize image online free - by pixels or to a size in KB',
       description:
-        'Change the size of a photo in pixels, or make it fit a limit such as 100 KB. Free, without an account, and your picture is never uploaded.',
+        'Resize an image to exact pixels, or reduce its file size to a number of KB for a form with a limit. Free, and your picture is never uploaded.',
       h1: 'Resize an image',
       intro:
-        'Give a picture an exact size in pixels, bring it under a limit in kilobytes, or both. You see it before and after. It all happens in your browser.',
+        'Give a picture an exact size in pixels, reduce the image size in KB, or both. To compress an image, set the largest size the file may have. You see it before and after, and it all happens in your browser.',
       howTo: [
         'Choose your picture, or drop it on the tool.',
         'Enter a size in pixels, a limit in kilobytes, or both.',
@@ -116,12 +161,12 @@ export const resizeImage: ToolContent<Locale> = {
       faq: faq.en,
     },
     ar: {
-      title: 'تغيير حجم الصورة أونلاين مجانًا',
+      title: 'تغيير حجم الصورة أونلاين مجانًا - بالبكسل أو بالكيلو بايت',
       description:
-        'غيّر مقاس الصورة بالبكسل، أو صغّرها لتناسب حدًا مثل 100 كيلوبايت. مجانًا ومن دون حساب، ولا تُرفع صورتك أبدًا.',
+        'أداة مجانية تتيح لك تغيير حجم الصورة بالبكسل، أو ضغط الصورة لتناسب حدًا بالكيلو بايت مثل 100 أو 200. من دون حساب، ولا تُرفع صورتك أبدًا.',
       h1: 'تغيير حجم الصورة',
       intro:
-        'امنح الصورة مقاسًا محددًا بالبكسل، أو اجعلها ضمن حدّ بالكيلوبايت، أو كليهما. وترى الصورة قبل وبعد. يتم كل ذلك داخل متصفحك.',
+        'امنح الصورة مقاسًا محددًا بالبكسل، أو اختر تصغير حجم الصورة إلى حدّ بالكيلو بايت، أو كليهما. ويتم ضغط الصورة بأفضل جودة تناسب هذا الحد. وترى الصورة قبل وبعد، ويتم كل ذلك داخل متصفحك.',
       howTo: [
         'اختر صورتك، أو أفلِتها فوق الأداة.',
         'اكتب مقاسًا بالبكسل، أو حدًا بالكيلوبايت، أو كليهما.',
@@ -146,8 +191,21 @@ export const resizeImage: ToolContent<Locale> = {
       'png',
       'compress image',
       'KB',
+      'reduce image size in kb',
     ],
-    ar: ['صورة', 'تصغير', 'تغيير حجم', 'مقاس', 'أبعاد', 'بكسل', 'jpg', 'png', 'ضغط صورة'],
+    ar: [
+      'صورة',
+      'تصغير',
+      'تغيير حجم',
+      'مقاس',
+      'أبعاد',
+      'بكسل',
+      'jpg',
+      'png',
+      'ضغط صورة',
+      'تصغير حجم الصورة',
+      'ضغط الصورة',
+    ],
   },
   labels: {
     en: {
@@ -219,7 +277,10 @@ export const resizeImage: ToolContent<Locale> = {
       },
     },
   },
-  variants: Object.fromEntries(
-    [20, 50, 100, 200].map((size) => [`${String(size)}kb`, variant(size)]),
-  ),
+  variants: {
+    ...Object.fromEntries(
+      sizes.map(([amount, unit]) => [sizeTexts(amount, unit).id, variant(amount, unit)]),
+    ),
+    '480x640': inPixels(480, 640),
+  },
 };

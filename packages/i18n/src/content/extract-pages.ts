@@ -5,12 +5,12 @@ import type { ToolContent } from './types.ts';
 export const extractPages: ToolContent<Locale> = {
   page: {
     en: {
-      title: 'Extract pages from a PDF online for free',
+      title: 'Extract pages from PDF online free',
       description:
-        'Take the pages you need out of a PDF and save them as a new file. Free, without an account, and your file is never uploaded.',
+        'Extract pages from PDF files and save them as a new PDF, or as one file for each page. Free, without an account, and your file is never uploaded.',
       h1: 'Extract pages from a PDF',
       intro:
-        'Pick the pages you want and save them as a new PDF, or as one file for each page. Your original file stays as it is, and everything happens in your browser.',
+        'Pick the pages you want and extract them into a new PDF, or into one file for each page. Your original file stays as it is, and everything happens in your browser.',
       howTo: [
         'Choose your PDF file, or drop it on the tool.',
         'Select the pages you want, or type them, such as “1-3, 5”.',
@@ -27,12 +27,12 @@ export const extractPages: ToolContent<Locale> = {
       ],
     },
     ar: {
-      title: 'استخراج صفحات من PDF أونلاين مجانًا',
+      title: 'استخراج صفحات من ملف PDF مجانًا - قص صفحات معينة',
       description:
-        'استخرج الصفحات التي تحتاجها من ملف PDF واحفظها في ملف جديد. مجانًا ومن دون حساب، ولا يُرفع ملفك أبدًا.',
+        'أداة مجانية تتيح لك استخراج صفحات من ملف PDF وحفظها في ملف جديد. اختر صفحات معينة بالنقر أو بكتابة أرقامها. من دون حساب، ولا يُرفع ملفك أبدًا.',
       h1: 'استخراج صفحات من PDF',
       intro:
-        'اختر الصفحات التي تريدها واحفظها في ملف PDF جديد، أو في ملف لكل صفحة. يبقى ملفك الأصلي كما هو، ويتم كل شيء داخل متصفحك.',
+        'تتيح لك هذه الأداة قص صفحات من ملف PDF وحفظها في ملف جديد. ويمكنك استخراج صفحات معينة في ملف واحد، أو في ملف لكل صفحة. يبقى ملفك الأصلي كما هو، ويتم كل شيء داخل متصفحك.',
       howTo: [
         'اختر ملف PDF، أو أفلِته فوق الأداة.',
         'حدّد الصفحات التي تريدها، أو اكتبها مثل «1-3، 5».',
@@ -53,8 +53,22 @@ export const extractPages: ToolContent<Locale> = {
     ar: 'أنشئ ملف PDF جديدًا من الصفحات التي تختارها فقط.',
   },
   keywords: {
-    en: ['take out', 'keep pages', 'save pages', 'pull out', 'select pages'],
-    ar: ['اقتطاع', 'حفظ صفحات', 'اختيار صفحات', 'سحب صفحات'],
+    en: [
+      'take out',
+      'keep pages',
+      'save pages',
+      'pull out',
+      'select pages',
+      'extract pages into a new pdf',
+    ],
+    ar: [
+      'اقتطاع',
+      'حفظ صفحات',
+      'اختيار صفحات',
+      'سحب صفحات',
+      'قص صفحات من ملف pdf',
+      'استخراج صفحات معينة',
+    ],
   },
   labels: {
     en: {

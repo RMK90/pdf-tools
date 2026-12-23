@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { sizeSlug } from './sizes.ts';
 import type { ToolDefinition, VariantDefinition } from './types.ts';
 
 /** Both tools make one file smaller, see docs/tools/compress.md. */
@@ -30,18 +31,21 @@ export const compress: ToolDefinition = {
 
 /** Sizes that upload forms often ask for. */
 const targets = [
-  { amount: 100, unit: 'kb', ar: '100-كيلوبايت' },
-  { amount: 200, unit: 'kb', ar: '200-كيلوبايت' },
-  { amount: 300, unit: 'kb', ar: '300-كيلوبايت' },
-  { amount: 500, unit: 'kb', ar: '500-كيلوبايت' },
-  { amount: 1, unit: 'mb', ar: '1-ميجابايت' },
-  { amount: 2, unit: 'mb', ar: '2-ميجابايت' },
+  [100, 'kb'],
+  [200, 'kb'],
+  [300, 'kb'],
+  [500, 'kb'],
+  [1, 'mb'],
+  [2, 'mb'],
+  [3, 'mb'],
+  [5, 'mb'],
+  [10, 'mb'],
 ] as const;
 
 export const compressToSize: ToolDefinition = {
   ...onePdf,
   id: 'compress-to-size',
-  slugs: { en: 'compress-pdf-to-size', ar: 'ضغط-ملف-pdf-إلى-حجم-محدد' },
+  slugs: { en: 'compress-pdf-to-specific-size', ar: 'ضغط-ملف-pdf-إلى-حجم-محدد' },
   group: 'optimise',
   related: ['compress', 'split', 'resize-image', 'delete-pages'],
   options: z.strictObject({
@@ -50,9 +54,12 @@ export const compressToSize: ToolDefinition = {
     ...extras,
   }),
   run: { kind: 'browser', operation: 'compress-to-size', minFiles: 1 },
-  variants: targets.map(({ amount, unit, ar }): VariantDefinition => ({
+  variants: targets.map(([amount, unit]): VariantDefinition => ({
     id: `${String(amount)}${unit}`,
-    slugs: { en: `compress-pdf-to-${String(amount)}${unit}`, ar: `ضغط-ملف-pdf-إلى-${ar}` },
+    slugs: {
+      en: `compress-pdf-to-${String(amount)}${unit}`,
+      ar: `ضغط-pdf-إلى-${sizeSlug(amount, unit)}`,
+    },
     options: { target: amount, unit },
   })),
 };

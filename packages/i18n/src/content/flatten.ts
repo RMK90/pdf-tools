@@ -4,9 +4,9 @@ import type { ToolContent } from './types.ts';
 export const flatten: ToolContent<Locale> = {
   page: {
     en: {
-      title: 'Flatten a PDF online for free',
+      title: 'Flatten PDF online free - make form fields permanent',
       description:
-        'Make form fields and comments part of the pages of a PDF, so that everyone sees the same and nothing can be clicked away. Free, nothing is uploaded.',
+        'Flatten PDF files to make form fields and comments a permanent part of the page, so that everyone sees the same. Free, and nothing is uploaded.',
       h1: 'Flatten a PDF',
       intro:
         'Turn form fields, comments and drawings into an ordinary part of the page. The file looks the same everywhere, prints with everything on it, and can no longer be filled in.',
@@ -18,9 +18,9 @@ export const flatten: ToolContent<Locale> = {
       ],
       faq: [
         {
-          question: 'What does flattening do?',
+          question: 'What does flattening a PDF mean?',
           answer:
-            'Fields, comments, stamps and drawings lie on top of a page as separate things. Flattening draws them into the page itself. They look the same, but they can no longer be filled in, moved or deleted with a click.',
+            'Fields, comments, stamps and drawings lie on top of a page as separate things. Flattening a PDF means drawing them into the page itself. They look the same, but they can no longer be filled in, moved or deleted with a click.',
         },
         {
           question: 'Can I undo it?',
@@ -52,7 +52,7 @@ export const flatten: ToolContent<Locale> = {
     ar: {
       title: 'تسطيح ملف PDF أونلاين مجانًا',
       description:
-        'اجعل حقول النماذج والتعليقات جزءًا من صفحات ملف PDF، فيرى الجميع الشيء نفسه ولا يُزال شيء بنقرة. مجانًا ومن دون رفع أي شيء.',
+        'أداة مجانية تتيح لك تسطيح ملف PDF، فتصبح حقول النماذج والتعليقات جزءًا من الصفحة ويرى الجميع الشيء نفسه. من دون حساب، ولا يُرفع ملفك أبدًا.',
       h1: 'تسطيح ملف PDF',
       intro:
         'حوّل حقول النماذج والتعليقات والرسومات إلى جزء عادي من الصفحة. يبدو الملف نفسه في كل مكان، ويُطبع بكل ما عليه، ولا يعود قابلًا للتعبئة.',
@@ -64,9 +64,9 @@ export const flatten: ToolContent<Locale> = {
       ],
       faq: [
         {
-          question: 'ماذا يفعل التسطيح؟',
+          question: 'ما معنى تسطيح ملف PDF؟',
           answer:
-            'الحقول والتعليقات والأختام والرسومات عناصر منفصلة فوق الصفحة. يرسمها التسطيح داخل الصفحة نفسها، فيبقى شكلها كما هو، لكن لا يمكن بعد ذلك تعبئتها أو نقلها أو حذفها بنقرة.',
+            'الحقول والتعليقات والأختام والرسومات عناصر منفصلة فوق الصفحة. ومعنى التسطيح أن تُرسم داخل الصفحة نفسها، فيبقى شكلها كما هو، لكن لا يمكن بعد ذلك تعبئتها أو نقلها أو حذفها بنقرة.',
         },
         {
           question: 'هل يمكنني التراجع عنه؟',
@@ -99,7 +99,14 @@ export const flatten: ToolContent<Locale> = {
     ar: 'اجعل حقول النماذج والتعليقات جزءًا من الصفحة.',
   },
   keywords: {
-    en: ['lock fields', 'make permanent', 'comments', 'annotations', 'print'],
+    en: [
+      'lock fields',
+      'make permanent',
+      'comments',
+      'annotations',
+      'print',
+      'flatten pdf meaning',
+    ],
     ar: ['تثبيت', 'تسطيح', 'حقول', 'تعليقات', 'طباعة'],
   },
   labels: {
