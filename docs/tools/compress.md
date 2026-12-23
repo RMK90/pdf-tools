@@ -44,7 +44,7 @@ size whatever the outcome: the height of the frame must tell the shell nothing a
 ## Compress to size
 
 The target is typed in KB or MB, which count in thousands (D-042): 200 KB is 200,000 bytes. Pages
-for 100, 200, 300 and 500 KB and 1 and 2 MB start with their size set.
+for 100, 200, 300 and 500 KB and 1, 2, 3, 5 and 10 MB start with their size set.
 
 The ladder, from the largest result to the smallest:
 

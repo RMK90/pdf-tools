@@ -39,6 +39,7 @@ The chosen pages, or all while none is chosen, one after another. JPEG quality 9
 The PDF engine is not loaded (`run.withoutEngine`). The picture is drawn on a canvas, in halves while
 it is more than twice too large, and encoded by the browser, so nothing of the original file is left.
 
-With a limit, JPEG quality goes from 0.92 down to 0.45 first; only then pixels go too, which the
+Up to 16 megapixels, each try is encoded at once: in Chromium, `toBlob` waits for an idle moment, or 1
+to 7 seconds (D-077). With a limit, JPEG quality goes from 0.92 down to 0.45 first; only then pixels go too, which the
 result says. That can also happen to an exact size in pixels. PNG has only pixels to give. If the limit
 cannot be reached, the smallest version is offered and named as such. Kilobytes are 1,000 bytes.
