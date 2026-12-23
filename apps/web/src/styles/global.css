@@ -26,6 +26,9 @@
   }
 }
 
+/* From this width there is room beside the content. The same in AdSlot.astro. */
+@custom-variant wide (@media (width >= 72rem));
+
 /* The width of a page, and of text that is read. */
 @utility page {
   inline-size: 100%;

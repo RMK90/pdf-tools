@@ -4,9 +4,20 @@ import { defineConfig, devices } from '@playwright/test';
 
 const { origins } = loadSiteConfig(process.env);
 export const goldenOrigin = 'http://localhost:4398';
-/** A build with ads turned on, for the rules about where they may be. */
-export const adsOrigin = 'http://localhost:4397';
-const adsToolOrigin = 'http://localhost:4396';
+/**
+ * Builds with ads turned on, for the rules about where they may be: with every slot, with those that
+ * the config enables, and with a few that stand alone.
+ */
+export const adBuilds = [
+  { name: 'every slot', folder: 'dist-ads', ports: [4397, 4396], slots: 'all' },
+  { name: 'the default slots', folder: 'dist-ads-default', ports: [4394, 4393], slots: undefined },
+  {
+    name: 'single slots',
+    folder: 'dist-ads-some',
+    ports: [4392, 4391],
+    slots: 'home-side-lower,tool-beside,tool-side-lower',
+  },
+].map((build) => ({ ...build, origin: `http://localhost:${String(build.ports[0])}` }));
 /** A build for production, whose addresses the test itself answers. */
 export const productionOrigins = {
   shell: exampleProduction.SHELL_ORIGIN as string,
@@ -27,8 +38,10 @@ export default defineConfig({
     serve('apps/web/dist', origins.shell),
     serve('apps/tool-frame/dist', origins.tool),
     buildAndServeGolden(),
-    buildAndServeAds('web', 'astro build', adsOrigin),
-    buildAndServeAds('tool-frame', 'vite build --logLevel error', adsToolOrigin),
+    ...adBuilds.flatMap((build) => [
+      buildAndServeAds('web', 'astro build', build),
+      buildAndServeAds('tool-frame', 'vite build --logLevel error', build),
+    ]),
     buildForProduction(),
   ],
   projects: [
@@ -52,12 +65,22 @@ function buildAndServeGolden() {
   };
 }
 
-function buildAndServeAds(app: 'web' | 'tool-frame', build: string, origin: string) {
-  const server = serve(`apps/${app}/dist-ads`, origin);
+function buildAndServeAds(
+  app: 'web' | 'tool-frame',
+  build: string,
+  { folder, ports, origin, slots }: (typeof adBuilds)[number],
+) {
+  const tool = `http://localhost:${String(ports[1])}`;
+  const server = serve(`apps/${app}/${folder}`, app === 'web' ? origin : tool);
   return {
     ...server,
-    command: `pnpm --filter @pdf-tools/${app} exec ${build} --outDir dist-ads && ${server.command}`,
-    env: { FEATURE_ADS: 'true', SHELL_ORIGIN: adsOrigin, TOOL_ORIGIN: adsToolOrigin },
+    command: `pnpm --filter @pdf-tools/${app} exec ${build} --outDir ${folder} && ${server.command}`,
+    env: {
+      FEATURE_ADS: 'true',
+      SHELL_ORIGIN: origin,
+      TOOL_ORIGIN: tool,
+      ...(slots === undefined ? {} : { AD_SLOTS: slots }),
+    },
   };
 }
 

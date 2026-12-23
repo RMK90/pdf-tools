@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import {
   isHiddenFromSearch,
   loadSiteConfig,
+  tooManyOnPhones,
   placeholdersIn,
   privacyFacts,
   robotsTxt,
@@ -16,6 +17,8 @@ const real = {
   GOVERNING_LAW_EN: 'the law of Examplia',
   GOVERNING_LAW_AR: 'قانون إكزامبليا',
 };
+
+const on = <Sizes extends object>(sizes: Sizes) => ({ enabled: true, ...sizes });
 
 describe('defaults', () => {
   test('an empty environment gives the default config', () => {
@@ -33,8 +36,19 @@ describe('defaults', () => {
       ads: {
         adMinDistancePx: 120,
         slots: {
-          'tool-middle': { mobile: [250, 250], tablet: [728, 90], desktop: [728, 90] },
-          'tool-end': { mobile: [250, 250], tablet: [300, 250], desktop: [300, 250] },
+          'home-top': on({ mobile: [320, 100], tablet: [728, 90], desktop: [970, 90] }),
+          'home-side': on({ desktop: [300, 600] }),
+          'home-side-lower': on({ desktop: [300, 250] }),
+          'home-feed': on({ mobile: [300, 250], tablet: [728, 90], desktop: [728, 90] }),
+          'home-end': on({ mobile: [300, 250], tablet: [728, 90], desktop: [970, 250] }),
+          // These two wait for a decision of the owner.
+          'tool-top': { enabled: false, tablet: [728, 90], desktop: [970, 90] },
+          'tool-beside': { enabled: false, desktop: [300, 600] },
+          'tool-below': on({ mobile: [300, 250], tablet: [728, 90], desktop: [728, 90] }),
+          'tool-content': on({ mobile: [300, 250], tablet: [336, 280], desktop: [336, 280] }),
+          'tool-side': on({ desktop: [300, 250] }),
+          'tool-side-lower': on({ desktop: [300, 600] }),
+          'tool-end': on({ mobile: [300, 250], tablet: [728, 90], desktop: [970, 250] }),
         },
       },
       thirdParty: { scriptOrigins: [], frameOrigins: [] },
@@ -98,6 +112,34 @@ describe('overrides', () => {
 
   test('reads the distance between ads and the tool', () => {
     expect(loadSiteConfig({ AD_MIN_DISTANCE_PX: '200' }).ads.adMinDistancePx).toBe(200);
+  });
+
+  test('AD_SLOTS names the places that are used', () => {
+    const enabled = (value: string) =>
+      Object.entries(loadSiteConfig({ AD_SLOTS: value }).ads.slots)
+        .filter(([, slot]) => slot.enabled)
+        .map(([name]) => name);
+    expect(enabled('home-end, tool-top')).toEqual(['home-end', 'tool-top']);
+    expect(enabled('all')).toHaveLength(12);
+    expect(enabled('')).toEqual([]);
+    expect(() => enabled('home-end,sidebar')).toThrow(/AD_SLOTS.*sidebar/s);
+  });
+
+  test('AD_SLOTS of one config leaves the next one alone', () => {
+    const { slots } = loadSiteConfig({}).ads;
+    const before = structuredClone(slots);
+    loadSiteConfig({ AD_SLOTS: 'tool-top' });
+    expect(loadSiteConfig({}).ads.slots).toEqual(before);
+    expect(slots).toEqual(before);
+  });
+
+  test('no page can show more than three ads on a phone', () => {
+    const [size] = [[300, 250] as [number, number]];
+    const slot = (name: string) => [name, { enabled: true, mobile: size }] as const;
+    const four = ['home-a', 'home-b', 'home-c', 'home-d'].map(slot);
+    expect(tooManyOnPhones(Object.fromEntries(four))).toEqual(['home']);
+    expect(tooManyOnPhones(Object.fromEntries([...four.slice(1), slot('tool-a')]))).toEqual([]);
+    expect(tooManyOnPhones(loadSiteConfig({ AD_SLOTS: 'all' }).ads.slots)).toEqual([]);
   });
 
   // An ad provider needs a recorded decision (D-026), so a build setting must not be enough.

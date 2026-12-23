@@ -1,11 +1,14 @@
 ---
 import { createPartsTranslator, createTranslator } from '@pdf-tools/i18n';
 import { groupTools, type Page } from '@pdf-tools/tools';
+import AdColumn from '../../components/AdColumn.astro';
+import AdSlot from '../../components/AdSlot.astro';
 import GroupPanel from '../../components/GroupPanel.astro';
 import Icon from '../../components/Icon.astro';
 import Message from '../../components/Message.astro';
 import ToolSearch from '../../components/ToolSearch.astro';
 import Base from '../../layouts/Base.astro';
+import { showsAd } from '../../lib/ads.ts';
 import { legalPath, listedTools, pages, revision, sourceUrl } from '../../lib/site.ts';
 
 export function getStaticPaths() {
@@ -25,6 +28,7 @@ const groups = groupTools(listedTools(locale));
 const source = createPartsTranslator(locale)('home.promiseSource', {
   revision: revision.slice(0, 7),
 });
+const side = ['home-side', 'home-side-lower'];
 const points = [
   { title: t('home.pointUploads'), text: t('home.pointUploadsText') },
   { title: t('home.pointAccount'), text: t('home.pointAccountText') },
@@ -73,26 +77,39 @@ const points = [
   </section>
 
   <div class="page flex flex-col gap-9 py-8 md:py-12">
-    <section id="tools" aria-label={t('home.tools')} class="scroll-mt-6">
-      {groups.length === 0 && <p>{t('home.empty')}</p>}
-      {/*
+    <AdSlot name="home-top" locale={locale} />
+    <div
+      class:list={[
+        { 'wide:grid wide:grid-cols-[minmax(0,1fr)_18.75rem] wide:gap-10': side.some(showsAd) },
+      ]}
+    >
+      <section id="tools" aria-label={t('home.tools')} class="scroll-mt-6">
+        {groups.length === 0 && <p>{t('home.empty')}</p>}
+        {/*
         The first group is the longest, so the next two stand beside it. One that would be left
         alone at the end fills the row.
       */}
-      <div class="grid gap-5 md:grid-cols-2">
-        {groups.map(({ group, tools: inside }, index) => {
-          const isAlone = index === groups.length - 1 && groups.length % 2 === 0;
-          return (
-            <GroupPanel
-              group={group}
-              pages={inside.map(({ page: toolPage }) => toolPage)}
-              isWide={isAlone}
-              class={index === 0 ? 'md:row-span-2' : isAlone ? 'md:col-span-2' : ''}
-            />
-          );
-        })}
-      </div>
-    </section>
+        <div class="grid gap-5 md:grid-cols-2">
+          {groups.map(({ group, tools: inside }, index) => {
+            const isAlone = index === groups.length - 1 && groups.length % 2 === 0;
+            return (
+              <>
+                {index === 3 && (
+                  <AdSlot name="home-feed" locale={locale} class="my-4 md:col-span-2" />
+                )}
+                <GroupPanel
+                  group={group}
+                  pages={inside.map(({ page: toolPage }) => toolPage)}
+                  isWide={isAlone}
+                  class={index === 0 ? 'md:row-span-2' : isAlone ? 'md:col-span-2' : ''}
+                />
+              </>
+            );
+          })}
+        </div>
+      </section>
+      <AdColumn names={side} locale={locale} />
+    </div>
     <ul class="grid gap-5 md:grid-cols-3">
       {points.map(({ title, text }) => (
         <li>
@@ -101,5 +118,6 @@ const points = [
         </li>
       ))}
     </ul>
+    <AdSlot name="home-end" locale={locale} />
   </div>
 </Base>
