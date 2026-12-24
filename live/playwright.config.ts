@@ -1,4 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
+import { availableParallelism, freemem } from 'node:os';
+import { browserWorkers } from '../scripts/ci/browser-workers.ts';
 import { liveSites } from '../scripts/deploy/targets.ts';
 
 /**
@@ -29,6 +31,11 @@ const browsers = {
 export default defineConfig({
   testDir: '..',
   fullyParallel: true,
+  workers: browserWorkers({
+    processors: availableParallelism(),
+    freeBytes: freemem(),
+    wanted: process.env.E2E_WORKERS,
+  }),
   // The network is slower than a local server, and the first engine load is 4.8 MB.
   timeout: 60_000,
   expect: { timeout: 15_000 },

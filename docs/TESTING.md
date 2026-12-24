@@ -37,6 +37,18 @@ What differs, and is therefore not covered by a corpus run:
 - **Speed:** several files run at once in Node. Use `pnpm bench` for times of the engine in browsers, `pnpm bench:ui` for the merge tool as people use it, and `pnpm bench:pages` for the grid of 2,000 pages and the page tools at 100 MB.
 - **Everything outside the engine:** interface, downloads, messages. The end-to-end tests cover those.
 
+## How many browsers at a time
+
+`scripts/ci/browser-workers.ts` decides for `pnpm test:e2e` and `pnpm test:live`, when they start:
+
+- half of the processors, but
+- no more than the free memory carries, at 2 GB for each browser after 4 GB are left for the rest, and
+- at least one.
+
+With 24 processors and 17 GB free that is 6, and on GitHub 2. Six browsers together were measured at up to 6.2 GB; tests
+with large files take more. `E2E_WORKERS=3` sets the number by hand. On GitHub, Firefox and WebKit run in two parts each,
+side by side, and the required check `e2e` passes only when all parts passed.
+
 ## Checking staging
 
 `pnpm test:live` checks what is deployed on staging: every file byte for byte, with its headers, and

@@ -1,6 +1,8 @@
 import { loadSiteConfig } from '@pdf-tools/config';
 import { exampleProduction } from '@pdf-tools/config/example';
 import { defineConfig, devices } from '@playwright/test';
+import { availableParallelism, freemem } from 'node:os';
+import { browserWorkers } from './scripts/ci/browser-workers.ts';
 
 const { origins } = loadSiteConfig(process.env);
 export const goldenOrigin = 'http://localhost:4398';
@@ -30,8 +32,12 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: isCI,
   retries: 0,
-  // Half of the processors, unless the computer is needed for something else meanwhile.
-  workers: Number(process.env.E2E_WORKERS) || '50%',
+  // Half of the processors, or as many as the free memory carries. E2E_WORKERS overrides it.
+  workers: browserWorkers({
+    processors: availableParallelism(),
+    freeBytes: freemem(),
+    wanted: process.env.E2E_WORKERS,
+  }),
   reporter: isCI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: { baseURL: origins.shell, trace: 'retain-on-failure', actionTimeout: 10_000 },
   // Two origins, as in production: pages on one, documents on the other. Both serve the output of
