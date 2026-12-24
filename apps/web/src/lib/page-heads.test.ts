@@ -1,4 +1,10 @@
-import { createTranslator, legalContent, type Locale } from '@pdf-tools/i18n';
+import {
+  catalogues,
+  createTranslator,
+  legalContent,
+  toolContent,
+  type Locale,
+} from '@pdf-tools/i18n';
 import { describe, expect, test } from 'vitest';
 import { contentOf, pages, siteLocales } from './site.ts';
 
@@ -49,15 +55,39 @@ const openingOf = (text: string) =>
     .join(' ');
 
 /** "The merging is done" instead of "merge": bureaucratic, and no answer to who does it. */
-test('Arabic descriptions and introductions use direct verbs', () => {
-  const texts = pages
-    .filter(({ locale, legal }) => locale === 'ar' && legal === undefined)
-    .flatMap((page) =>
-      page.id === 'home'
-        ? [headOf(page).description, createTranslator('ar')('home.intro')]
-        : [contentOf(page).description, contentOf(page).intro],
-    );
+test('Arabic text uses direct verbs, on every page and in the tools', () => {
+  const texts = [toolContent, legalContent, catalogues].flatMap((all) => textsIn(all, 'ar'));
+  expect(texts.length).toBeGreaterThan(1500);
   expect(texts.filter((text) => /(?<!\p{L})[وف]?[يت]تم(?!\p{L})/u.test(text))).toEqual([]);
+});
+
+/** Every text of a language, however deep it lies. */
+function textsIn(source: unknown, locale: Locale, isInside = false): string[] {
+  if (typeof source === 'string') return isInside ? [source] : [];
+  if (typeof source !== 'object' || source === null) return [];
+  return Object.entries(source).flatMap(([name, value]) => {
+    if (!isInside && siteLocales.some((other) => other === name && other !== locale)) return [];
+    return textsIn(value, locale, isInside || name === locale);
+  });
+}
+
+/**
+ * What came out of measuring examples is typical, not promised: every file is different. A sentence
+ * about how the result looks says "usually", or the page says what the size suits.
+ */
+const OUTCOMES = {
+  en: /\b(stays?|clear|sharp|readable|easy to read|hardly|enough|difference|keeps?|room|print)\b/i,
+  ar: /(?<!\p{L})[وف]?(يبقى|تبقى|بقاء|بقائها|واضحة?|حادة|مقروء|صالحة?|تصلح|يكاد|يكفي|فرق|تحتفظ|يتسع|الاحتفاظ)/u,
+} as const;
+const TYPICAL = { en: /\busually\b/i, ar: /عادةً/ } as const;
+
+test.each(siteLocales)('in %s, a page for a size does not promise what was measured', (locale) => {
+  const sized = inLocale(locale).filter(({ variant }) => /^\d+[km]b$/.test(variant?.id ?? ''));
+  expect(sized.length).toBeGreaterThan(10);
+  const promises = sized
+    .flatMap((page) => contentOf(page).description.split(/(?<=\.)\s+/))
+    .filter((sentence) => OUTCOMES[locale].test(sentence) && !TYPICAL[locale].test(sentence));
+  expect(promises).toEqual([]);
 });
 
 /** Owner decision D-076: the interface has one form, and people type others. */
@@ -77,7 +107,7 @@ test('Arabic pages for a size use both forms of its unit', () => {
 });
 
 test('Arabic pages say the name of the format once as people pronounce it', () => {
-  const ids = ['merge', 'split', 'delete-pages', 'sign', 'fill-form', 'page-numbers'];
+  const ids = ['merge', 'split', 'delete-pages', 'sign', 'add-text', 'fill-form', 'page-numbers'];
   for (const page of pages.filter(({ id, locale }) => locale === 'ar' && ids.includes(id))) {
     expect(contentOf(page).intro.split('بي دي اف'), page.path).toHaveLength(2);
   }

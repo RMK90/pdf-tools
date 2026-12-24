@@ -29,7 +29,34 @@ export const compress: ToolContent<Locale> = {
         'Select “Compress the file”.',
         'Compare the first pages and the sizes, then download your file.',
       ],
-      faq: compressQuestions.en,
+      faq: [
+        {
+          question: 'Which of the three sizes should I choose?',
+          answer:
+            '“Smaller” suits most files: pictures are kept at 150 dots per inch, which is clear on a screen. Choose “A little smaller” (220) for something you will print, and “Much smaller” (100) when only the size counts. You can go back and try another.',
+        },
+        {
+          question: 'How much smaller will my file be?',
+          answer:
+            'That depends on what is in it. Scans and photographs shrink the most, often to a fraction. A file of mostly text has little to give. You see both sizes before you download.',
+        },
+        {
+          question: 'What is made smaller?',
+          answer:
+            'Mostly the pictures: photographs and scans are brought down to the resolution they need on the page and saved as JPEG. The rest of the file is packed more tightly, and unused parts and page thumbnails are removed.',
+        },
+        {
+          question: 'What stays as it was?',
+          answer:
+            'Text stays text, so you can still select, search and copy it. Bookmarks, links, comments, form fields and attachments are kept, and so are black and white scans, transparent parts and colour profiles. A file that needs a password to open needs the same password afterwards, with AES-256 encryption. Limits on printing or copying are not carried over.',
+        },
+        {
+          question: 'Can the file get larger?',
+          answer:
+            'No. If the result would not be smaller, you get your file back unchanged, and the tool tells you so. That happens with files that are already well compressed, or that hold mostly text.',
+        },
+        ...compressQuestions.en,
+      ],
     },
     ar: {
       title: 'ضغط ملف PDF مجانًا - تصغير وتقليل حجم PDF',
@@ -44,7 +71,34 @@ export const compress: ToolContent<Locale> = {
         'اضغط «اضغط الملف».',
         'قارن الصفحتين الأوليين والحجمين، ثم نزّل ملفك.',
       ],
-      faq: compressQuestions.ar,
+      faq: [
+        {
+          question: 'أي الخيارات الثلاثة أختار؟',
+          answer:
+            'يناسب «أصغر» معظم الملفات: تبقى الصور بدقة 150 نقطة في البوصة، وهي واضحة على الشاشة. اختر «أصغر قليلًا» (220) لما ستطبعه، و«أصغر بكثير» (100) عندما لا يهمك إلا الحجم. ويمكنك الرجوع وتجربة خيار آخر.',
+        },
+        {
+          question: 'كم سيصغر ملفي؟',
+          answer:
+            'يتوقف ذلك على محتواه. أكثر ما يصغر هو الصفحات الممسوحة والصور الفوتوغرافية، وكثيرًا ما تصل إلى جزء بسيط من حجمها. أما الملف الذي يغلب عليه النص فلا يصغر إلا قليلًا. وترى الحجمين قبل التنزيل.',
+        },
+        {
+          question: 'ما الذي يُصغَّر؟',
+          answer:
+            'الصور في الأساس: تُخفَّض دقة الصور الفوتوغرافية والممسوحة إلى ما تحتاجه على الصفحة وتُحفظ بصيغة JPEG. ويُضغط باقي الملف بإحكام أكبر، وتُحذف الأجزاء غير المستخدمة والصور المصغّرة للصفحات.',
+        },
+        {
+          question: 'ما الذي يبقى كما هو؟',
+          answer:
+            'يبقى النص نصًا، فيمكنك تحديده والبحث فيه ونسخه. وتبقى الإشارات المرجعية والروابط والتعليقات وحقول النماذج والمرفقات، وكذلك المسح بالأبيض والأسود والأجزاء الشفافة وملفات تعريف الألوان. والملف الذي يحتاج إلى كلمة مرور لفتحه يحتاج إلى كلمة المرور نفسها بعد الضغط، بتشفير AES-256. ولا تنتقل قيود الطباعة أو النسخ.',
+        },
+        {
+          question: 'هل يمكن أن يكبر الملف؟',
+          answer:
+            'لا. إذا لم تكن النتيجة أصغر، يعود إليك ملفك كما هو وتخبرك الأداة بذلك. ويحدث هذا مع الملفات المضغوطة جيدًا من قبل، أو التي يغلب عليها النص.',
+        },
+        ...compressQuestions.ar,
+      ],
     },
   },
   summary: {

@@ -71,6 +71,31 @@ export const compressToSize: ToolContent<Locale> = {
           answer:
             'The size you type is an upper limit. The tool looks for the best quality that stays within it, so the file is usually a little smaller, not exactly that size.',
         },
+        {
+          question: 'How does the tool find the right quality?',
+          answer:
+            'It makes up to five versions of your file, from pictures in print quality down to small ones, and measures each. You get the best version that is not larger than the size you typed. If your file already fits, its pictures are not touched.',
+        },
+        {
+          question: 'Why is a size sometimes out of reach?',
+          answer:
+            'Because text, fonts and drawings are not reduced, and pictures only down to 72 dots per inch, where they can still be read. When even that version is above your target, the tool says so and offers it with its size.',
+        },
+        {
+          question: 'What can I do when the file is still too large?',
+          answer:
+            'Turn the pictures grey, or split the PDF into two files and send both. As a last resort the tool offers to turn every page into one picture. Text can then no longer be selected, searched or read aloud, and links, comments and form fields are gone, so keep your original.',
+        },
+        {
+          question: 'The form counts in KB. Is that the same here?',
+          answer:
+            'One KB is 1,000 bytes here, and one MB is 1,000,000. Some systems count 1,024 bytes to a KB, which is a little more, so a file that fits here fits there too.',
+        },
+        {
+          question: 'Can I still search the text and use the links?',
+          answer:
+            'Yes, as long as you do not turn the pages into pictures. A password that the file needs to open is kept too.',
+        },
         ...compressQuestions.en,
       ],
     },
@@ -92,6 +117,31 @@ export const compressToSize: ToolContent<Locale> = {
           question: 'هل أحصل على الحجم المطلوب بالضبط؟',
           answer:
             'الحجم الذي تكتبه حدّ أقصى. تبحث الأداة عن أفضل جودة لا تتجاوزه، فيكون الملف عادةً أصغر منه قليلًا، لا مساويًا له تمامًا.',
+        },
+        {
+          question: 'كيف تجد الأداة الجودة المناسبة؟',
+          answer:
+            'تصنع من ملفك حتى خمس نسخ، من صور بجودة الطباعة نزولًا إلى صور صغيرة، وتقيس كل نسخة. وتحصل على أفضل نسخة لا يزيد حجمها على ما كتبته. وإذا كان ملفك ضمن الحجم من البداية، فلا تُمسّ صوره.',
+        },
+        {
+          question: 'لماذا يتعذّر الوصول إلى حجم معيّن أحيانًا؟',
+          answer:
+            'لأن النصوص والخطوط والرسوم لا تُصغَّر، ولا تنزل دقة الصور عن 72 نقطة في البوصة حتى تبقى مقروءة. وإذا تجاوزت هذه النسخة أيضًا الحجم المطلوب، تخبرك الأداة بذلك وتعرضها عليك مع حجمها.',
+        },
+        {
+          question: 'ماذا أفعل إذا بقي الملف كبيرًا؟',
+          answer:
+            'حوّل الصور إلى الرمادي، أو قسّم ملف PDF إلى ملفين وأرسلهما. وكحلّ أخير تعرض عليك الأداة تحويل كل صفحة إلى صورة واحدة. عندها لا يمكن تحديد النص أو البحث فيه أو قراءته بصوت عالٍ، وتختفي الروابط والتعليقات وحقول النماذج، فاحتفظ بملفك الأصلي.',
+        },
+        {
+          question: 'يحسب النموذج بالكيلوبايت، فهل الحساب هنا مماثل؟',
+          answer:
+            'الكيلوبايت هنا 1000 بايت، والميجابايت 1000000 بايت. وتحسب بعض الأنظمة الكيلوبايت 1024 بايت، وهو أكبر قليلًا، فالملف الذي يناسب الحجم هنا يناسبه هناك أيضًا.',
+        },
+        {
+          question: 'هل يبقى البحث في النص واستخدام الروابط ممكنًا؟',
+          answer:
+            'نعم، ما دمت لم تحوّل الصفحات إلى صور. وتبقى كذلك كلمة المرور التي يحتاجها الملف لفتحه.',
         },
         ...compressQuestions.ar,
       ],

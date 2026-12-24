@@ -8,8 +8,8 @@ import { contentOf, pages, siteLocales } from './site.ts';
  * purpose.
  */
 const MOST_SHARED = 0.4;
-/** The pages of tools share questions about files and pages. No more than they did in S14. */
-const MOST_SHARED_BY_TOOLS = 0.86;
+/** The pages of tools share steps and a few questions about files (D-086). */
+const MOST_SHARED_BY_TOOLS = 0.6;
 
 const bodies = pages.filter(({ tool }) => tool !== undefined);
 
@@ -33,6 +33,21 @@ describe.each(siteLocales)('in %s', (locale) => {
         .filter(({ share, most }) => share > most),
     );
     expect(alike).toEqual([]);
+  });
+
+  test('a tool shares at most three questions with other tools', () => {
+    const mains = bodies.filter((one) => one.variant === undefined && one.locale === locale);
+    const answers = mains.flatMap((page) => contentOf(page).faq.map(({ answer }) => answer));
+    const tooMany = mains
+      .map((page) => {
+        const shared = contentOf(page).faq.filter(
+          ({ answer }) => answers.filter((other) => other === answer).length > 1,
+        );
+        return { page: page.id, shared: shared.length };
+      })
+      .filter(({ shared }) => shared > 3);
+    expect(mains.length).toBeGreaterThan(20);
+    expect(tooMany).toEqual([]);
   });
 
   test('every page for an exact need has facts, questions and a next step of its own', () => {

@@ -27,6 +27,21 @@ export const rotate: ToolContent<Locale> = {
           answer:
             'No. The file only records which way up each page is shown. Text stays text, and pictures are not touched.',
         },
+        {
+          question: 'How do I turn only some of the pages?',
+          answer:
+            'Use the button on a page to turn that one. For several, click them or type their numbers, such as “2, 4, 6-9”, and then select “Rotate left” or “Rotate right”.',
+        },
+        {
+          question: 'Why does my viewer turn the page back again?',
+          answer:
+            'Turning a page in a viewer often changes only what you see on that screen. Here the direction is written into the file, so the next person sees it the right way up too.',
+        },
+        {
+          question: 'Can I straighten a page that was scanned at an angle?',
+          answer:
+            'No. Pages turn by quarters only: 90, 180 or 270 degrees. A page that is a few degrees off stays that way.',
+        },
         ...pageQuestions.en,
       ],
     },
@@ -51,6 +66,21 @@ export const rotate: ToolContent<Locale> = {
         {
           question: 'هل يقلل التدوير من الجودة؟',
           answer: 'لا. يسجّل الملف فقط الاتجاه الذي تُعرض به كل صفحة. يبقى النص نصًا، ولا تُمسّ الصور.',
+        },
+        {
+          question: 'كيف أدوّر بعض الصفحات فقط؟',
+          answer:
+            'استخدم الزر الموجود على الصفحة لتدويرها وحدها. ولتدوير عدة صفحات، انقرها أو اكتب أرقامها مثل «2، 4، 6-9»، ثم اضغط «تدوير لليسار» أو «تدوير لليمين».',
+        },
+        {
+          question: 'لماذا تعود الصفحة إلى اتجاهها القديم في برنامج العرض؟',
+          answer:
+            'كثيرًا ما يغيّر التدوير في برنامج العرض ما تراه على شاشتك فقط. أما هنا فيُكتب الاتجاه داخل الملف، فيراه من يفتحه بعدك صحيحًا أيضًا.',
+        },
+        {
+          question: 'هل يمكنني تعديل صفحة مُسحت مائلة؟',
+          answer:
+            'لا. تدور الصفحات بأرباع الدورة فقط: 90 أو 180 أو 270 درجة. والصفحة المائلة بضع درجات تبقى كما هي.',
         },
         ...pageQuestions.ar,
       ],

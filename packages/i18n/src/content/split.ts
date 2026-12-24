@@ -43,6 +43,11 @@ export const split: ToolContent<Locale> = {
           answer:
             'Type the largest size of a file, such as 10 MB for an email, and select “By file size”. Each file takes as many pages as fit, in their order, and is never above that size. The tool measures the real files, so this can take a few seconds for a large PDF. A page that is larger by itself gets a file of its own, and the tool tells you which. To make such pages smaller, compress the PDF first. Files you change by hand afterwards are not measured again.',
         },
+        {
+          question: 'Do the chapters and links still work in the new files?',
+          answer:
+            'Each new file keeps the bookmarks and links that lead to its own pages. Those that lead to a page in another file are left out, since they would lead nowhere. Comments and form fields go with their page.',
+        },
         ...pageQuestions.en,
       ],
     },
@@ -84,6 +89,11 @@ export const split: ToolContent<Locale> = {
           question: 'كيف أقسّم ملف PDF إلى ملفات صغيرة يمكن إرسالها؟',
           answer:
             'اكتب أقصى حجم للملف، مثل 10 ميجابايت للبريد الإلكتروني، ثم اضغط «حسب حجم الملف». يأخذ كل ملف أكبر عدد من الصفحات يتسع له، بترتيبها، ولا يتجاوز هذا الحجم أبدًا. تقيس الأداة الملفات الفعلية، لذلك قد يستغرق الأمر بضع ثوانٍ مع الملفات الكبيرة. وإذا كانت صفحة واحدة أكبر من هذا الحجم وُضعت في ملف مستقل، وتخبرك الأداة برقمها. ولتصغير مثل هذه الصفحات، استخدم أداة «ضغط ملف PDF» أولًا. ولا تعيد الأداة قياس الملفات التي تعدّلها يدويًا بعد ذلك.',
+        },
+        {
+          question: 'هل تبقى الفصول والروابط صالحة في الملفات الجديدة؟',
+          answer:
+            'يحتفظ كل ملف جديد بالإشارات المرجعية والروابط التي تؤدي إلى صفحاته. أما التي تؤدي إلى صفحة في ملف آخر فتُستبعد، لأنها لن تؤدي إلى شيء. وتنتقل التعليقات وحقول النماذج مع صفحاتها.',
         },
         ...pageQuestions.ar,
       ],

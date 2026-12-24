@@ -150,7 +150,7 @@ function at100kb(): InBoth {
   return {
     en: english(
       '100 KB',
-      'Compress an image to 100 KB or less, for an application or a message. Faces stay clear, and you see the result before saving. Free, nothing is uploaded.',
+      'Compress an image to 100 KB or less, for an application or a message. Faces usually stay clear, and you see the result first. Free, nothing is uploaded.',
       [
         `It came down to ${en.pixels('busy')} pixels at quality ${en.quality('busy')}. Branches and bricks run into each other when you look closely.`,
         `It came down to ${en.pixels('calm')} pixels at quality ${en.quality('calm')}, so it looks better as well as larger.`,
@@ -169,7 +169,7 @@ function at100kb(): InBoth {
     ),
     ar: arabic(
       '100 كيلوبايت',
-      'اضغط الصورة إلى 100 كيلو بايت أو أقل، لطلب تقديم أو رسالة. تبقى الوجوه واضحة، وترى النتيجة قبل الحفظ. مجانًا ومن دون حساب، ولا تُرفع أبدًا.',
+      'اضغط الصورة إلى 100 كيلو بايت أو أقل، لطلب تقديم أو رسالة. تبقى الوجوه واضحة عادةً، وترى النتيجة قبل الحفظ. مجانًا ومن دون حساب، ولا تُرفع أبدًا.',
       [
         `نزلت إلى ${ar.pixels('busy')} بكسل بجودة ${ar.quality('busy')}. وعند التدقيق تتداخل الأغصان وحجارة الجدران.`,
         `نزلت إلى ${ar.pixels('calm')} بكسل بجودة ${ar.quality('calm')}، فهي أكبر وأجمل معًا.`,
@@ -239,7 +239,7 @@ function at500kb(): InBoth {
   return {
     en: english(
       '500 KB',
-      'Compress a photo to 500 KB or less and keep it sharp on a full screen. The tool finds the best quality that fits. Free, and your picture is never uploaded.',
+      'Compress a photo to 500 KB or less, a size that suits a full screen. The tool finds the best quality that fits. Free, and your picture is never uploaded.',
       [
         `The result has ${en.pixels('busy')} pixels at quality ${en.quality('busy')}. Look closely at grass or fabric to see a difference.`,
         `The result has ${en.pixels('calm')} pixels at quality ${en.quality('calm')}, three quarters of the width it had.`,
@@ -261,7 +261,7 @@ function at500kb(): InBoth {
     ),
     ar: arabic(
       '500 كيلوبايت',
-      'خفّض حجم الصورة إلى 500 كيلو بايت أو أقل، مع بقائها حادة على شاشة كاملة. تجد الأداة أفضل جودة تناسب الحجم. مجانًا، ولا تُرفع صورتك أبدًا.',
+      'خفّض حجم الصورة إلى 500 كيلو بايت أو أقل، وهو حجم يناسب العرض على شاشة كاملة. تجد الأداة أفضل جودة تناسب الحجم. مجانًا، ولا تُرفع صورتك أبدًا.',
       [
         `أصبحت ${ar.pixels('busy')} بكسل بجودة ${ar.quality('busy')}. ولن ترى فرقًا إلا إذا دققت في العشب أو القماش.`,
         `أصبحت ${ar.pixels('calm')} بكسل بجودة ${ar.quality('calm')}، أي ثلاثة أرباع عرضها الأصلي.`,
@@ -288,7 +288,7 @@ function at1mb(): InBoth {
   return {
     en: english(
       '1 MB',
-      'Reduce a photo to 1 MB or less and keep most of its pixels, enough for prints of the usual sizes. Free, no sign-up, and your photo is never uploaded.',
+      'Reduce a photo to 1 MB or less. It usually keeps most of its pixels, enough for common print sizes. Free, no sign-up, and your photo is never uploaded.',
       [
         `It gave up about a tenth of its width and height, to ${en.pixels('busy')} pixels at quality ${en.quality('busy')}.`,
         `It kept all of its ${en.pixels('calm')} pixels. Only the quality went down, to ${en.quality('calm')}.`,
@@ -307,7 +307,7 @@ function at1mb(): InBoth {
     ),
     ar: arabic(
       '1 ميجابايت',
-      'اضغط صورتك إلى 1 ميجا أو أقل مع الاحتفاظ بمعظم بكسلاتها، بما يكفي للطباعة بالمقاسات المعتادة. مجانًا ومن دون حساب، ولا تُرفع صورتك أبدًا.',
+      'اضغط صورتك إلى 1 ميجا أو أقل. تحتفظ الصورة عادةً بمعظم بكسلاتها، بما يكفي للطباعة بالمقاسات المعتادة. مجانًا ومن دون حساب، ولا تُرفع صورتك أبدًا.',
       [
         `تخلّت عن نحو عُشر عرضها وارتفاعها، فأصبحت ${ar.pixels('busy')} بكسل بجودة ${ar.quality('busy')}.`,
         `احتفظت بكل بكسلاتها، وهي ${ar.pixels('calm')}، ونزلت الجودة وحدها إلى ${ar.quality('calm')}.`,
@@ -333,7 +333,7 @@ function at2mb(): InBoth {
   return {
     en: english(
       '2 MB',
-      'Shrink an image to 2 MB or less without a difference you can see at normal size. A photo from a phone keeps its pixels. Free, and nothing is uploaded.',
+      'Shrink an image to 2 MB or less. At normal size you usually see no difference, and photos from a phone keep their pixels. Free, and nothing is uploaded.',
       [
         `Every pixel stayed. The file went from ${en.before('busy')} to ${en.size('busy')} through quality alone, which is now ${en.quality('busy')}.`,
         `Every pixel stayed here as well, at quality ${en.quality('calm')}. The original had ${en.before('calm')}.`,
@@ -354,7 +354,7 @@ function at2mb(): InBoth {
     ),
     ar: arabic(
       '2 ميجابايت',
-      'صغّر الصورة إلى 2 ميجا أو أقل من دون فرق تراه بالحجم العادي. تحتفظ صورة الهاتف ببكسلاتها. مجانًا ومن دون حساب، ولا تُرفع صورتك أبدًا.',
+      'صغّر الصورة إلى 2 ميجا أو أقل. لا تلاحظ عادةً فرقًا بالحجم العادي، وتحتفظ صورة الهاتف ببكسلاتها. مجانًا ومن دون حساب، ولا تُرفع صورتك أبدًا.',
       [
         `بقي كل بكسل في مكانه. وخفض الجودة إلى ${ar.quality('busy')} كان كافيًا وحده لينزل الملف من ${ar.before('busy')} إلى ${ar.size('busy')}.`,
         `لم ينقص منها بكسل واحد أيضًا. كان حجم الأصل ${ar.before('calm')}، واستقرت الجودة عند ${ar.quality('calm')}.`,

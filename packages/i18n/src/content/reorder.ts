@@ -34,6 +34,11 @@ export const reorder: ToolContent<Locale> = {
           answer:
             'Yes. Move to a page with the arrow keys, then hold Alt and press an arrow key to move the page. R turns it right and Shift+R left, Delete marks it for deletion, and Ctrl+Z undoes.',
         },
+        {
+          question: 'Do bookmarks still lead to the right page?',
+          answer:
+            'Yes. Bookmarks and links follow their page to its new place. The list of bookmarks keeps its own order, so it may no longer match the order of the pages.',
+        },
         ...pageQuestions.en,
       ],
     },
@@ -66,6 +71,11 @@ export const reorder: ToolContent<Locale> = {
           question: 'هل يمكنني نقل الصفحات باستخدام لوحة المفاتيح؟',
           answer:
             'نعم. انتقل إلى الصفحة بمفاتيح الأسهم، ثم اضغط مع الاستمرار على Alt واضغط سهمًا لنقل الصفحة. ويديرها R لليمين وShift+R لليسار، ويعلّمها Delete للحذف، ويتراجع Ctrl+Z عن آخر تغيير.',
+        },
+        {
+          question: 'هل تبقى الإشارات المرجعية تؤدي إلى الصفحة الصحيحة؟',
+          answer:
+            'نعم. تتبع الإشارات المرجعية والروابط صفحاتها إلى موضعها الجديد. أما قائمة الإشارات فتحتفظ بترتيبها، وقد لا تطابق بعد ذلك ترتيب الصفحات.',
         },
         ...pageQuestions.ar,
       ],
