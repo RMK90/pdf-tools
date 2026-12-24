@@ -95,6 +95,13 @@ Decision log. Append only. Decided items change only with owner approval, record
 | D-087 | 2026-12-24 | A description does not promise what was measured on examples. It says "usually" or «عادةً», or what a size suits (owner). A test checks the descriptions of the pages for a size |
 | D-088 | 2026-12-24 | Session reports are kept in the repo, as `docs/sessions/S<NN>-report.md`, from S14 on (owner) |
 | D-089 | 2026-12-24 | The number of browser tests at a time follows the free memory as well as the processors: 2 GB for each after 4 GB for the rest. `E2E_WORKERS` overrides it. In CI, Firefox and WebKit run in two parts each. The required check `e2e` waits for all parts |
+| D-090 | 2026-12-24 | The public name is `UnseenKit`, one word with a capital U and K, in Latin letters in both languages (owner). Resolves P-003, and supersedes the open name in D-002. The repository, the packages and the Workers keep `pdf-tools`. Code still reads the name from the config only |
+| D-091 | 2026-12-24 | The domain is `unseenkit.com`, registered by the owner at Cloudflare Registrar on 2026-12-24, in the account of staging. Pages at `https://www.unseenkit.com`, tools at `https://tool.unseenkit.com`. The production site runs on Cloudflare Workers static assets, as staging does (D-031). Resolves P-004 for the production site only (owner) |
+| D-092 | 2026-12-24 | The logo of the launch is the mark of four rounded squares, with the name in the heading font (owner). Icons and the pictures for sharing are made by a script and committed, not made by the build: a build needs no browser, and the live checks compare files byte for byte across computers. A test compares their source. A site with another name gets the pictures without a name. Staging takes the name, the operator, the address and the law from `scripts/deploy/production.env`, so that people review what goes live |
+| D-093 | 2026-12-24 | The operator is `unseenkit.com`, for as long as the whole service is free (owner, after asking a lawyer they know). Rule: when a paid or premium service is added, a company is founded and becomes the operator. A change that adds a paid service must change the operator in the same change |
+| D-094 | 2026-12-24 | The owner approves the privacy page and the terms, in both languages. By the owner's report, the same lawyer found both fine. This is the owner's report, not a written legal opinion. The sentence about mail to the contact address was added the same day, by order of the owner |
+| D-095 | 2026-12-24 | Contact address: `contact@unseenkit.com`. Cloudflare forwards it to a mailbox of the owner at another provider, which is never written down here. Governing law: the laws of the United Arab Emirates, «قوانين دولة الإمارات العربية المتحدة». Proposed by the planning chat, and the owner did not object. The lawyer has not confirmed this wording yet |
+| D-096 | 2026-12-24 | Answers to S15 (owner): how other programs copy our Arabic text is acceptable for the launch, and the page says so. No bold text in `add-text` for now: demand after the launch decides. The Arabic of S15 is approved, with four changes made in S16 |
 
 ### Conditions of D-026
 
@@ -112,5 +119,4 @@ Defaults apply until the owner decides.
 | --- | --- | --- | --- |
 | P-001 | Ad type: standard ads with consent banner, or ads without tracking | Standard ads with consent banner | End of Phase 1 |
 | P-002 | Monthly GPU budget while traffic is small | USD 50 | Phase 3 |
-| P-003 | Public name and domain | Open | Before Phase 1 launch |
-| P-004 | Hosting providers for servers and GPU, and for the production site. Staging: D-031 | Decide at first deployment | Phase 2 for servers |
+| P-004 | Hosting providers for servers and GPU. Staging: D-031. Production site: D-091 | Decide at first deployment | Phase 2 for servers |

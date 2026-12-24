@@ -84,7 +84,8 @@ Not tasks yet. See `docs/KEYWORDS.md`.
 
 - Arabic extraction needs its own reordering from glyph positions (SPECS 6.4).
 - A service worker, after launch (D-080).
-- Bold text in `add-text` needs a bold font for each script, which the site does not ship.
+- Bold text in `add-text` needs a bold font for each script, which the site does not ship. Not now: demand after the launch decides (D-096).
+- Look into the spaces that pdf.js drops between Arabic words of the text we write. No date (D-096).
 - Test on real phones, with `docs/PHONE_TEST.md`. The mobile limit of 60 MB per job is provisional until then (D-025).
 - Results stay in memory. SPECS 5.3 asks for the Origin Private File System for large files; merging 200 MB works without it.
 - The grid shows thumbnails for one file only. Merge still shows the first page of each file. A grid of the pages of every file in merge is deferred by the owner.
@@ -104,9 +105,10 @@ Items that must be true before the public launch.
 
 The steps are in `docs/LAUNCH.md`.
 
-- **The owner has read and approved the privacy page and the terms**, in both languages. Open. So far only the planning chat has reviewed the wording (2026-12-23). They stay marked as drafts until this and the legal review are done.
-- **A person with legal training reviews both**, and the governing law is chosen with them.
-- Name, domain, operator, contact address and governing law are in `scripts/deploy/production.env`. A production build fails without them.
+- Done: the owner has approved the privacy page and the terms, in both languages (2026-12-24). By the owner's report, a lawyer they know found both fine. That is the owner's report, not a written legal opinion (D-094).
+- **The lawyer confirms the wording of the governing law**, in both languages. Open (D-095).
+- Done: name, domain, operator, contact address and governing law are in `scripts/deploy/production.env`.
+- The operator stays `unseenkit.com` only while everything is free (D-093).
 - "Always Use HTTPS" is on at Cloudflare, which redirects plain http. The files of the site cannot do that. `Strict-Transport-Security` is sent by itself in production.
 - When the host's failure reports are turned off on the public domain, remove the sentence about them from the privacy page in the same change, in both languages.
 - Email obfuscation, automatic web analytics, Rocket Loader and network error logging are off at Cloudflare. Otherwise the privacy page is not true.
@@ -122,11 +124,13 @@ The steps are in `docs/LAUNCH.md`.
 | Collect the test library, see `docs/TEST_LIBRARY.md` | Ready to start: the commands exist |
 | Run the competitor test, see `docs/COMPETITOR_TEST.md` | Ready to start with the quick round: `pnpm competitor:kit --quick`, then 40 uploads by hand |
 | Test staging on real phones, see `docs/PHONE_TEST.md` | Ready to start |
-| Choose the public name and domain | Open |
-| Have the privacy page and the terms reviewed by a person with legal training | Open |
-| Read and approve the privacy page and the terms | Open. The planning chat reviewed the wording on 2026-12-23, which is not the owner's approval |
-| Read the Arabic of the new tool, the new questions and the 12 changed descriptions, see `docs/sessions/S15-texts.md` | Ready to start. The Arabic texts of S13 and S14 are approved |
-| Choose the operator name, a public contact address and the governing law | Open |
+| Choose the public name and domain | Done: UnseenKit, `unseenkit.com` (D-090, D-091) |
+| Have the privacy page and the terms reviewed by a person with legal training | Done by the owner's report: a lawyer they know found both fine. No written legal opinion (D-094) |
+| Read and approve the privacy page and the terms | Done on 2026-12-24 (D-094) |
+| Have the lawyer confirm the wording of the governing law | Open (D-095) |
+| Set the five settings of the domain at Cloudflare, see `docs/LAUNCH.md` step 3 | Open |
+| Read the Arabic of the new tool, the new questions and the 12 changed descriptions, see `docs/sessions/S15-texts.md` | Done: approved with four changes, made in S16 (D-096) |
+| Choose the operator name, a public contact address and the governing law | Done (D-093, D-095) |
 
 ## Open questions
 

@@ -5,7 +5,7 @@ export interface ProductionPlan {
   readonly settings: Settings;
   /** Does everything except uploading. */
   readonly dryRun: boolean;
-  /** Uses a made-up site, so that this path stays tested while there is no real one. */
+  /** Uses a made-up site: CI tests this path without the settings of the real one. */
   readonly example: boolean;
 }
 

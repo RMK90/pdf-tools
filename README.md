@@ -1,9 +1,11 @@
-# pdf-tools (working title)
+# UnseenKit
+
+The source code of UnseenKit. The repository and its packages are called `pdf-tools`.
 
 A free website with PDF tools, in English and Arabic. No account, no limits on everyday tools, and
 your files stay on your device: every tool runs in your browser.
 
-Not public yet. See `PROJECT_STATE.md` for where the project stands.
+Not public yet: it will be at https://www.unseenkit.com. See `PROJECT_STATE.md` for where the project stands.
 
 ## The tools
 
@@ -70,8 +72,9 @@ PDF files of the tests are made by scripts in `fixtures/`: the repository holds 
 `docs/TESTING.md`.
 
 Name, addresses, operator and feature flags are settings, in `packages/config`, with environment
-variables such as `SITE_NAME`. If you run a copy of the site for others, set your own, and link to your source as
-the licence asks (`SOURCE_REPOSITORY`).
+variables such as `SITE_NAME`. The settings of the public site are in
+`scripts/deploy/production.env`. If you run a copy of the site for others, put your own name, operator and addresses
+there, and link to your source as the licence asks (`SOURCE_REPOSITORY`).
 
 Contributors: a Git hook accepts only GitHub no-reply commit emails. Set yours with `git config user.email "<id>+<login>@users.noreply.github.com"`.
 

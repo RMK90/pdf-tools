@@ -83,6 +83,12 @@
   --color-paper-mark: #047857;
   --color-paper-danger: #b91c1c;
 
+  /* The four squares of the mark, in every colour scheme. */
+  --mark-0: #6366f1;
+  --mark-1: #34d399;
+  --mark-2: #f97316;
+  --mark-3: #f43f5e;
+
   /* The groups of tools. Never the only sign: each has a name and an icon as well. */
   --color-on-group: #ffffff;
   --group-organise-solid: #4f46e5;

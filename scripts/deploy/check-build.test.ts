@@ -22,6 +22,7 @@ const pages = [
   ['en/privacy/index.html', facts],
   ['ar/سياسة-الخصوصية/index.html', facts],
   ['404.html', ''],
+  ['favicon.svg', ''],
   ['en/404.html', ''],
   ['ar/404.html', ''],
 ] as const;

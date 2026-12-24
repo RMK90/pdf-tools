@@ -38,10 +38,24 @@ export const stagingTargets = {
 /** Where each app writes its staging build. */
 export const STAGING_FOLDER = 'dist-staging';
 
+/** What staging takes from the settings of the public site, so that people review what goes live. */
+const SHOWN_ON_STAGING = [
+  'SITE_NAME',
+  'OPERATOR_NAME',
+  'CONTACT_EMAIL',
+  'GOVERNING_LAW_EN',
+  'GOVERNING_LAW_AR',
+];
+
 /** An environment for a staging build: the given one, with the site settings of staging. */
-export function stagingEnv(base: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+export function stagingEnv(
+  base: NodeJS.ProcessEnv,
+  settings: Settings = readSettings(),
+): NodeJS.ProcessEnv {
+  const shown = Object.entries(settings).filter(([name]) => SHOWN_ON_STAGING.includes(name));
   return {
     ...withoutSiteSettings(base),
+    ...Object.fromEntries(shown),
     SITE_ENV: 'staging',
     SHELL_ORIGIN: stagingTargets.shell.origin,
     TOOL_ORIGIN: stagingTargets.tool.origin,

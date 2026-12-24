@@ -351,6 +351,7 @@ export const en = {
   'properties.keywords': 'Keywords',
   'error.unsupported-text':
     'Some text has characters that cannot be written. Use Arabic, Latin, Greek or Cyrillic letters.',
+  'share.line': 'Free PDF tools that run in your browser',
   'footer.source': 'Source code (version {revision})',
   'footer.notices': 'Third-party notices',
   'footer.privacy': 'Privacy',

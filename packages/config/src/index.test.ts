@@ -58,7 +58,7 @@ describe('defaults', () => {
         contactEmail: 'contact@placeholder.invalid',
         governingLaw: { en: '[GOVERNING LAW]', ar: '[القانون الواجب التطبيق]' },
       },
-      legal: { privacyUpdated: '2026-12-23', termsUpdated: '2026-12-23' },
+      legal: { privacyUpdated: '2026-12-24', termsUpdated: '2026-12-23' },
       verification: {},
       limits: {
         desktop: { bytes: 200_000_000, pages: 4000 },

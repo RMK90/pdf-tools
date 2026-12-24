@@ -175,7 +175,7 @@ const siteConfigSchema = z
     /** When the text of a legal page last changed. Change it together with the text. */
     legal: z
       .object({ privacyUpdated: z.iso.date(), termsUpdated: z.iso.date() })
-      .default({ privacyUpdated: '2026-12-23', termsUpdated: '2026-12-23' }),
+      .default({ privacyUpdated: '2026-12-24', termsUpdated: '2026-12-23' }),
     /** Shown on every page of the shell once given. */
     verification: z.object({ google: token.optional(), bing: token.optional() }),
     /** Limits per job for tools that run in the browser, over all files together (D-025). */
@@ -258,7 +258,7 @@ export function loadSiteConfig(env: Env = {}): SiteConfig {
     throw new Error(`Invalid site config\nToo many ads on phones: ${crowded.join(', ')}`);
   }
   if (result.data.siteEnv === 'production') {
-    // The default name is a working title, so the real one must be given, even if it is the same.
+    // The default name stands for no site, so the real one must be given, even if it is the same.
     const missing = [
       ...(env.SITE_NAME === undefined ? ['SITE_NAME'] : []),
       ...placeholdersIn(result.data),

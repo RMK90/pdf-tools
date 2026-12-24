@@ -1,7 +1,10 @@
 import type { Locale } from '../locales.ts';
 import type { LegalContent } from './types.ts';
 
-/** A draft. It needs the approval of the owner and a legal review before the launch. */
+/**
+ * Approved by the owner on 2026-12-24 (D-094). By the owner's report, a lawyer they know found them
+ * fine. That is no written legal opinion.
+ */
 export const terms: LegalContent<Locale> = {
   en: {
     title: 'Terms of use',
