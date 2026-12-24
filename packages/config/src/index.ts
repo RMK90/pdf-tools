@@ -160,7 +160,8 @@ const siteConfigSchema = z
           desktop: [336, 280],
         },
         'tool-side': { enabled: true, desktop: [300, 250] },
-        'tool-side-lower': { enabled: true, desktop: [300, 600] },
+        // Off for the start: short pages would have many ads for little text (D-107).
+        'tool-side-lower': { enabled: false, desktop: [300, 600] },
         'tool-end': { enabled: true, mobile: [300, 250], tablet: [728, 90], desktop: [970, 250] },
       }),
     }),

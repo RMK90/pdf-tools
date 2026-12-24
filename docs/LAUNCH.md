@@ -134,7 +134,7 @@ At Google, once the site is approved (https://adsense.google.com):
 2. **Ads, By ad unit, Display ads:** make one unit for each place, choose "Fixed" as its size, and copy the
    number after `data-ad-slot`. The size of the box on the page counts, whatever is chosen there. The
    places in use: `home-top`, `home-side`, `home-side-lower`, `home-feed`, `home-end`, `tool-below`,
-   `tool-content`, `tool-side`, `tool-side-lower`, `tool-end`.
+   `tool-content`, `tool-side`, `tool-end`.
 3. **Privacy & messaging, European regulations, Create:** choose the site, the three choices "Consent",
    "Do not consent" and "Manage options", and give `https://www.unseenkit.com/en/privacy/` as the
    address of the privacy policy. Publish it. Arabic is not among the languages of this message, so
