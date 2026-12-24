@@ -26,14 +26,20 @@ export interface Paint {
  * Largest Contentful Paint of a page on a first visit, on a slow phone and slow 4G: the median of
  * five visits, each with an empty cache. Every page needs two free ports of its own.
  */
-export async function largestPaint(path: string, port: number): Promise<Paint> {
-  const lane = openLane(port, SLOWDOWN);
+export async function largestPaint(
+  path: string,
+  port: number,
+  build?: Parameters<typeof openLane>[2],
+): Promise<Paint> {
+  const lane = openLane(port, SLOWDOWN, build);
   const browser = await chromium.launch();
   try {
     lane.setSlow(true);
     const paints: Paint[] = [];
     for (let run = 0; run < RUNS; run++) {
       const context = await browser.newContext({ ...devices['Pixel 7'], deviceScaleFactor: 1 });
+      // With ads, nothing is asked of Google here. Its script comes after the page is drawn.
+      await context.route(/^https:/, (route) => route.fulfill({ body: '' }));
       const page = await context.newPage();
       await page.addInitScript(WATCH);
       const session = await context.newCDPSession(page);

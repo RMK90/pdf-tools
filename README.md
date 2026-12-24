@@ -26,15 +26,18 @@ on servers of this project, never on services of others.
 Not by promise only. These hold in the code, and tests fail when one of them breaks.
 
 - **The tools live on an origin of their own.** The pages of the site are on one origin, the tools in
-  a frame from another. Scripts of a page, such as future ads, cannot read what is in the frame. Tests
+  a frame from another. Scripts of a page, ads included, cannot read what is in the frame. Tests
   play a hostile page in Chromium, Firefox and WebKit.
+- **Ads change nothing for the tools.** They are off today. A test runs a tool in three browsers with ads
+  around it, and fails if the tool asks for anything.
 - **The tool origin may talk to nobody.** Its content security policy allows requests to itself only.
   A test for every tool processes a file in a real browser and fails if anything is requested
   meanwhile.
 - **Nothing about a document crosses to the page around it.** The two exchange a short list of messages:
   a state, an error code and a coarse height. No names, no page counts, no text.
-- **Nothing is stored.** No cookies, no browser storage. A test looks in all of it after a file was
-  processed.
+- **The tools store nothing.** No cookies, no browser storage. A test looks in all of it after a file was
+  processed. When ads are on, Google may store something for the pages around the tools, and the
+  privacy page says so.
 - **The privacy page is checked too.** The build fails when it says something else than the
   configuration about ads, analytics, other companies or where the tools run.
 - **You can compare.** Every page links to the exact source it was built from, and a check compares every

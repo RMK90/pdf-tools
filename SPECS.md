@@ -49,7 +49,7 @@ The routing decision is logged as an anonymous counter (section 10) so tier 3 lo
 ### 3.3 Components
 
 ```
-[shell origin]  apps/web        static pages, SEO, i18n, ads (later, allow-listed scripts only)
+[shell origin]  apps/web        static pages, SEO, i18n, ads (behind a flag, Google AdSense only)
       | embeds (iframe)
 [tool origin]   apps/tool-frame tool UI, workers, WASM engines; no third-party scripts
       | HTTPS (tier 2 and 3 only)
@@ -183,7 +183,7 @@ Third-party ad scripts must not be able to read document data.
 - The tool UI and all document handling run on a dedicated **tool origin**, embedded in shell pages as a sandboxed cross-origin iframe.
 - The tool origin loads no third-party scripts, fonts, pixels or frames. Its Content Security Policy allows only its own origin, `blob:` and `wasm-unsafe-eval`, plus `connect-src` to the api origin.
 - Ads, consent tooling and any other third-party code load only on the shell origin.
-- Third-party scripts and frames on shell pages are limited to an allow-list in `packages/config`, enforced by the Content Security Policy of the shell. The list is empty until a recorded decision names an ad provider (D-026).
+- The only third-party script admitted on shell pages is the AdSense loader, and trust extends to what it loads (D-026, condition 1, as reworded in D-103). With ads off, the Content Security Policy of the shell admits scripts and frames of this project only. With ads on, it trusts scripts by hash and what they load, and admits frames of any https address, since Google supports no list of origins.
 - `frame-ancestors` lets only the shell embed the tool origin. There is no page of a tool without the shell (D-034).
 - Public wording: "ads cannot read your file". Never "no third-party code on the page". The accepted residual risks are in `docs/THREAT_MODEL.md`.
 - S03 includes a spike that proves a script on the shell origin cannot read files, canvases or downloads of the tool frame, on Chromium, Firefox and WebKit.
@@ -233,8 +233,8 @@ All job routes require the per-job secret. Responses carry `Cache-Control: no-st
 
 ## 9. Ads and consent
 
-- Ads are off by default behind a config flag and are added at the end of Phase 1.
-- Ad code loads on the shell origin only, after consent where the law requires it.
+- Ads come from Google AdSense (D-103), behind the flag `FEATURE_ADS`, which is off by default. Standard, personalised ads (D-104).
+- Ad code loads on the shell origin only, after the page is drawn. In the EEA, the UK and Switzerland, Google's own message asks for consent before personalised ads. Where it applies, "Privacy settings" in the footer opens it again.
 - Only ad setups that render every creative in a cross-origin frame (SafeFrame or equivalent) are eligible. No network or wrapper that puts creatives into the page itself.
 - Ad slots are fixed, reserved and labelled containers. They never sit inside or over the tool frame, and never closer to it than `adMinDistancePx` in the site config.
 - The places and their sizes are in `ads.slots` of the site config, each with its own `enabled`. `AD_SLOTS` enables a list of them, or `all`, for a build. A place without a size for a kind of screen is absent there. Phones: below 48rem. Desktop: from 72rem.
@@ -254,6 +254,8 @@ All job routes require the per-job secret. Responses carry `Cache-Control: no-st
 | `tool-side-lower`, below it | 300x600 | - | - | on |
 | `tool-end`, before the footer | 970x250 | 728x90 | 300x250 | on |
 
+- Each place has its own ad unit, in `AD_UNITS`. A place without one has no ad and takes no room. Manual units only, never Auto ads. The build for staging asks for test ads.
+- The privacy page, the terms and the 404 page have no ads.
 - No page shows more than three ads on a phone. The config refuses a set that would.
 - `tool-beside` is dropped where the distance cannot be kept, never shrunk. Without ads, a page has no empty column and no reserved gap.
 - No sticky, floating, overlay or interstitial formats.

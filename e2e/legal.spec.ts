@@ -1,9 +1,16 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { createTranslator, legalContent, locales, type Locale } from '@pdf-tools/i18n';
+import {
+  createTranslator,
+  legalContent as textsWithoutAds,
+  legalContentWithAds,
+  locales,
+  type Locale,
+} from '@pdf-tools/i18n';
 import { chooseFiles, download, merge, openTool, pdfFile } from './frame.ts';
 import { config, pages } from './site.ts';
 
+const legalContent = config.flags.ads ? legalContentWithAds : textsWithoutAds;
 const legal = pages.filter((page) => page.legal !== undefined);
 const homes = pages.filter(({ id }) => id === 'home');
 const pathOf = (id: string, locale: Locale) =>
@@ -96,8 +103,9 @@ test('what the privacy page says about storage is true after a file was processe
   await chooseFiles(frame, [pdfFile('one.pdf', 1), pdfFile('two.pdf', 2)]);
   await merge(frame);
   await download(page, frame);
-  expect(await context.cookies()).toEqual([]);
-  for (const place of [page.mainFrame(), frame]) {
+  // With ads, Google may keep something for the pages, as the privacy page says. Never for the tool.
+  if (!config.flags.ads) expect(await context.cookies()).toEqual([]);
+  for (const place of config.flags.ads ? [frame] : [page.mainFrame(), frame]) {
     const kept = await place.evaluate(async () => ({
       local: localStorage.length,
       session: sessionStorage.length,

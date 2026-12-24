@@ -1,5 +1,5 @@
 import { loadSiteConfig, privacyFacts } from '@pdf-tools/config';
-import { statedPrivacyFacts } from '@pdf-tools/i18n';
+import { statedPrivacyFacts, statedPrivacyFactsWithAds } from '@pdf-tools/i18n';
 import { tools } from '@pdf-tools/tools';
 import { expect, test } from 'vitest';
 import { privacyDrift } from './privacy.ts';
@@ -8,7 +8,12 @@ const tiers = tools.map(({ tier }) => tier);
 const actual = privacyFacts(loadSiteConfig({}), tiers);
 
 test('the privacy page is true of the site as it is configured', () => {
-  expect(privacyDrift(statedPrivacyFacts, actual, 'production')).toEqual([]);
+  expect(privacyDrift(statedPrivacyFacts, actual)).toEqual([]);
+  const withAds = privacyFacts(loadSiteConfig({ FEATURE_ADS: 'true' }), tiers);
+  expect(privacyDrift(statedPrivacyFactsWithAds, withAds)).toEqual([]);
+  // Neither text does for the other site.
+  expect(privacyDrift(statedPrivacyFacts, withAds)).toHaveLength(2);
+  expect(privacyDrift(statedPrivacyFactsWithAds, actual)).toHaveLength(2);
 });
 
 test.each([
@@ -26,14 +31,5 @@ test.each([
     'hosting: the page says "Cloudflare", the site has "Other"',
   ],
 ])('%s that the page does not know about is found', (_name, change, line) => {
-  for (const siteEnv of ['staging', 'production'] as const) {
-    expect(privacyDrift(statedPrivacyFacts, { ...actual, ...change }, siteEnv)).toEqual([line]);
-  }
-});
-
-test('ads may be tried out on this computer, and nothing else', () => {
-  const changed = { ...actual, ads: true, analytics: true };
-  expect(privacyDrift(statedPrivacyFacts, changed, 'development')).toEqual([
-    'analytics: the page says false, the site has true',
-  ]);
+  expect(privacyDrift(statedPrivacyFacts, { ...actual, ...change })).toEqual([line]);
 });

@@ -1,6 +1,7 @@
 /**
- * A paragraph, or a list. Texts may hold {operator}, {email}, {hosting}, {law} and {source}, which
- * the page fills in from the site config. {email} and {source} become links.
+ * A paragraph, or a list. Texts may hold {operator}, {email}, {hosting}, {law}, {source},
+ * {googlePartnerSites} and {googleAdSettings}, which the page fills in. {email}, {source} and the last
+ * two become links.
  */
 export type LegalBlock = string | readonly string[];
 
@@ -21,5 +22,13 @@ export interface LegalText {
 
 export type LegalContent<L extends string = string> = Readonly<Record<L, LegalText>>;
 
-export const legalValues = ['operator', 'email', 'hosting', 'law', 'source'] as const;
+export const legalValues = [
+  'operator',
+  'email',
+  'hosting',
+  'law',
+  'source',
+  'googlePartnerSites',
+  'googleAdSettings',
+] as const;
 export type LegalValue = (typeof legalValues)[number];

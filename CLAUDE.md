@@ -68,7 +68,7 @@ Versions shown are installed and pinned exactly. Phase 0 and 1 choices were lice
 ## Repo layout
 
 ```
-apps/web/            Astro site (shell origin: pages, SEO, ads later)
+apps/web/            Astro site (shell origin: pages, SEO, ads)
 apps/tool-frame/     Tool UI served from the isolated tool origin
 packages/config/      Typed site config with environment overrides
 packages/frame-protocol/ Typed messages between shell page and tool frame
@@ -155,13 +155,20 @@ A tool that runs in the browser also needs an end-to-end test that uses `expectN
 - The look is "Dusk" (D-069). Its references in `docs/design/` are never shipped, linked or imported, and no check of shipped code reads them.
 - Colours, corners and sizes are tokens in `packages/ui/src/tokens.css`, for the site and the tool frame alike. Never write a colour elsewhere. A new pair of colours goes into `scripts/design/tokens.test.ts`, which computes its contrast.
 - `data-zone="top"` makes a part of a page dark in every scheme. `data-group` gives it the colours of a group of tools.
-- Places for ads are in `ads.slots` of the site config (`SPECS.md` section 9). `e2e/ads.spec.ts` checks them in three builds with ads on. In a page, room for an ad is made only when `showsAd` says so.
+- Places for ads are in `ads.slots` of the site config (`SPECS.md` section 9). `e2e/ads.spec.ts` checks them in three builds with ads on. In a page, room for an ad is made only when `showsAd` says so, which also needs a number for the place in `AD_UNITS`.
 - `pnpm exec node scripts/design/screens.ts --out=<folder>` takes pictures of the home page and a tool page in both languages and schemes; `--ads` shows every place for ads.
 - The Playwright project `dark` runs the tests of the tools in dark colours. A test file for a new kind of tool belongs in its list in `playwright.config.ts`.
 
+## Ads
+
+- Google AdSense, behind `FEATURE_ADS`: off on the public site, in test mode on staging (D-103 to D-106). Turning them on is the owner's step: `docs/LAUNCH.md`, "When ads start".
+- `apps/web/src/scripts/ads.ts` loads Google's script. With ads on, the policy trusts scripts by hash, so the build starts the scripts of a page from one small script (`src/lib/starter.ts`). Never write another script into a page.
+- With ads off, the pages and their headers must hold nothing of this.
+- No test in CI may ask Google for anything. Use `standInForGoogle` from `e2e/google-ads.ts` in every test that opens a build with ads. Only the live checks meet the real one.
+
 ## Legal pages
 
-- The privacy page and the terms are in `packages/i18n/src/legal/`, in every locale, built alike. Values such as `{operator}` come from the site config.
+- The privacy page and the terms are in `packages/i18n/src/legal/`, in every locale, built alike. The privacy page has two texts, without and with ads (`privacy-with-ads.ts`), and the flag chooses: change both. Values such as `{operator}` come from the site config.
 - What the privacy page says must be true of the code. `statedPrivacyFacts` there repeats its claims about tiers, other companies, analytics, ads and the host, and a build fails when the config differs. Change the text first, then the facts, then the date in `legal` of the config. Do the same when you store something, log something or add a request: no check finds those.
 - The owner has approved both (D-094). Any further change of their text needs the owner's approval.
 - The operator is the domain only while everything is free. A change that adds a paid service must change the operator in the same change (D-093).

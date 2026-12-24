@@ -4,6 +4,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { chromium } from '@playwright/test';
 import { buildPages, tools } from '@pdf-tools/tools';
+import { adUnits } from '../../playwright.config.ts';
 import { collect, generatePdf } from '../../fixtures/pdf.ts';
 
 /**
@@ -27,7 +28,7 @@ const env = {
   ...process.env,
   SHELL_ORIGIN: shell,
   TOOL_ORIGIN: tool,
-  ...(values.ads ? { FEATURE_ADS: 'true', AD_SLOTS: 'all' } : {}),
+  ...(values.ads ? { FEATURE_ADS: 'true', AD_SLOTS: 'all', AD_UNITS: adUnits } : {}),
 };
 const run = (args: string) => {
   const { status } = spawnSync(`pnpm ${args}`, { shell: true, stdio: 'inherit', env });
@@ -56,6 +57,8 @@ try {
   await Promise.all(
     shots.map(async ({ id, locale, path: address, colorScheme, width }) => {
       const page = await browser.newPage({ colorScheme, viewport: { width, height: 800 } });
+      // The places for ads show as empty boxes. Google is never asked.
+      await page.route(/^https:/, (route) => route.abort());
       await page.goto(shell + encodeURI(address), { waitUntil: 'networkidle' });
       if (values.files && id !== 'home') {
         const frame = page.frames().find((candidate) => candidate.url().startsWith(tool));

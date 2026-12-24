@@ -4,6 +4,7 @@ import {
   checkContent,
   checkLegal,
   legalContent,
+  legalContentWithAds,
   locales,
   toolContent,
 } from '@pdf-tools/i18n';
@@ -12,6 +13,7 @@ const problems = [
   ...checkCatalogues(catalogues, 'en'),
   ...checkContent(toolContent, Object.keys(locales)),
   ...checkLegal(legalContent, Object.keys(locales)),
+  ...checkLegal(legalContentWithAds, Object.keys(locales)),
 ];
 
 for (const problem of problems) console.error(problem);

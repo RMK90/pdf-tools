@@ -3,17 +3,19 @@ import { loadSiteConfig } from '@pdf-tools/config';
 import { createTranslator } from '@pdf-tools/i18n';
 import { adBuilds } from '../playwright.config.ts';
 import { toolPages } from './frame.ts';
+import { standInForGoogle } from './google-ads.ts';
 import { pages } from './site.ts';
 
 /**
  * The layout rules of D-026, on builds with FEATURE_ADS=true: one with every slot, one as the config
- * has it, and one with a few. No ad provider is involved: the test itself puts a frame of its own
- * into each slot.
+ * has it, and one with a few. A stand-in answers for the ad provider, so that Google is never asked.
  */
 const builds = adBuilds.map(({ name, origin, slots }) => {
   const env = slots === undefined ? {} : { AD_SLOTS: slots };
   return { name, origin, ads: loadSiteConfig(env).ads };
 });
+test.beforeEach(({ context }) => standInForGoogle(context));
+
 type Build = (typeof builds)[number];
 type Screen = 'mobile' | 'tablet' | 'desktop';
 
@@ -60,7 +62,7 @@ const measure = (page: Page) =>
     const tool = document.querySelector('#tool-frame');
     const { scrollWidth, clientWidth } = document.documentElement;
     return {
-      slots: [...document.querySelectorAll('[data-ad-slot]')]
+      slots: [...document.querySelectorAll('aside[data-ad-slot]')]
         .filter((slot) => slot.checkVisibility())
         .map((slot) => {
           const space = slot.querySelector('[data-ad-space]')?.getBoundingClientRect();
@@ -153,7 +155,7 @@ for (const { path, id, locale } of [...homePages, ...toolPages]) {
       checkLayout(before, everySlot, expected);
 
       for (const { name } of expected) {
-        const slot = page.locator(`[data-ad-slot=${name}]`);
+        const slot = page.locator(`aside[data-ad-slot=${name}]`);
         await expect(slot.getByText(createTranslator(locale)('ad.label'))).toBeVisible();
         // Neither the slot nor anything around it may follow the reader or lie on top.
         const positions = await slot.evaluate((node) => {
@@ -186,7 +188,7 @@ for (const { path, id, locale } of [...homePages, ...toolPages]) {
       if (browserName === 'chromium') {
         // Scrolls to the slots, since only shifts on the screen count.
         for (const { name } of expected) {
-          await page.locator(`[data-ad-slot=${name}]`).scrollIntoViewIfNeeded();
+          await page.locator(`aside[data-ad-slot=${name}]`).scrollIntoViewIfNeeded();
         }
         const shift = await page.evaluate(
           (since) =>

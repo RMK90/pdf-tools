@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { checkLegal, splitLegal } from './check.ts';
-import { legalContent } from './index.ts';
+import { legalContent, legalContentWithAds } from './index.ts';
 import type { LegalText } from './types.ts';
 
 const text = (change: Partial<LegalText> = {}): LegalText => ({
@@ -17,6 +17,24 @@ const section = (body: LegalText['sections'][number]['body'], id = 'one') => ({
 
 test('the legal pages say the same things in every language', () => {
   expect(checkLegal(legalContent, ['en', 'ar'])).toEqual([]);
+  expect(checkLegal(legalContentWithAds, ['en', 'ar'])).toEqual([]);
+});
+
+test('with ads, only the section on them and the line on cookies are another text', () => {
+  expect(legalContentWithAds.terms).toBe(legalContent.terms);
+  for (const locale of ['en', 'ar'] as const) {
+    const without = legalContent.privacy[locale];
+    const withAds = legalContentWithAds.privacy[locale];
+    expect({ ...withAds, sections: [] }).toEqual({ ...without, sections: [] });
+    const other = withAds.sections.filter(
+      (section, at) => JSON.stringify(section) !== JSON.stringify(without.sections[at]),
+    );
+    expect(other.map(({ id }) => id)).toEqual(['not-collected', 'third-parties']);
+    const lines = (text: typeof without) =>
+      text.sections.find(({ id }) => id === 'not-collected')?.body.flat() ?? [];
+    const changed = lines(withAds).filter((line) => !lines(without).includes(line));
+    expect(changed).toEqual([expect.stringContaining('Google')]);
+  }
 });
 
 test.each([

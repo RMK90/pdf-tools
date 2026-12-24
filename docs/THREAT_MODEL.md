@@ -52,8 +52,8 @@ removed by D-034):
 
 | Condition | Kept by |
 | --- | --- |
-| 1. Third-party scripts only from an allow-list, empty until a recorded decision names a provider | `thirdParty` in `packages/config`, the CSP in `apps/web/src/lib/headers.ts`, `e2e/shell-policy.spec.ts` |
-| 2. Every creative in a cross-origin frame. Nothing that writes creatives into the page | Review of the provider before it enters the allow-list |
+| 1. The only third-party script admitted is the AdSense loader, and trust extends to what it loads (D-103) | `apps/web/src/scripts/ads.ts`, the policy in `apps/web/src/lib/headers.ts`, `e2e/shell-policy.spec.ts` without ads and `e2e/ads-on.spec.ts` with them |
+| 2. Every creative in a cross-origin frame. Nothing that writes creatives into the page | How AdSense shows its ads: in frames of Google's own origins, checked with the real script in all three browsers (S19). `live/browser.spec.ts` repeats it on a site with ads |
 | 3. Fixed, reserved, labelled slots. Never in, over or near the tool frame. Nothing sticky, floating, overlaid or interstitial | `AdSlot`, `ads` in `packages/config`, `e2e/ads.spec.ts` |
 | 4. We say "ads cannot read your file", never "no third-party code on the page" | Review of texts |
 
@@ -61,7 +61,15 @@ The tool origin serves only the documents of the frame, at the paths of the tool
 page, one sends people to the shell page of the same tool (`e2e/tool-origin.spec.ts`). Only the shell
 may embed it (`frame-ancestors`).
 
-The policy of the shell allows frames of the tool origin and `blob:` addresses. Firefox and WebKit treat
+**The policy of the shell with ads.** Google supports no list of origins, since they change without
+notice. So the policy trusts scripts by hash (`'sha256-…' 'strict-dynamic'`): the build writes one small
+script into each page, which starts ours, and only what a trusted script loads may run. `'unsafe-inline'`,
+`https:` and `http:` stand there for old browsers; those that know hashes ignore them. `'unsafe-eval'` is
+what Google asks for. `frame-src` admits any https address, because Google does not say which ones it
+uses. This gives an attacker little: a script that may add a frame is trusted already. Without ads, the
+policy admits this project's own scripts and frames only.
+
+Without ads, the policy of the shell allows frames of the tool origin and `blob:` addresses. Firefox and WebKit treat
 saving a result as the frame going to its `blob:` address, and refuse it without that entry. It opens
 nothing to third parties: only a script that already runs on the page can make such an address, and it
 could fill a frame without one. The isolation tests run without the shell policy, to show that the
@@ -70,8 +78,8 @@ documents are safe even if the policy is not there.
 ## Accepted risks
 
 Accepted by the owner with D-026, and again with D-034, which removed the page without ads: no part of
-the site now avoids the shell. They exist once a third-party script runs on a shell page. Today none
-does. Conditions 1 to 4 limit them.
+the site now avoids the shell. They exist once a third-party script runs on a shell page: Google's, when
+ads are on. On the public site they are off, on staging they are on. Conditions 1 to 4 limit them.
 
 | Risk | Detail | What limits it |
 | --- | --- | --- |
@@ -85,7 +93,7 @@ does. Conditions 1 to 4 limit them.
 
 | Risk | Detail | Mitigation |
 | --- | --- | --- |
-| Cookies | Cookies ignore ports and can span subdomains, so a shell script could set one that the tool origin receives | The tool sets and reads none. A separate domain removes this |
+| Cookies | Cookies ignore ports and can span subdomains, so a shell script could set one that the tool origin receives | The tool sets and reads none. With ads, Google may set cookies for the whole domain, and browsers would then send those to the tool origin too. They hold Google's own identifiers and nothing of a document. A separate domain removes this |
 | Weak spots in the policy | A content policy does not cover WebRTC | Only our own code runs there. Dependencies are pinned and few |
 | A malicious document | Could exploit a bug in the engine, but only inside a WebAssembly sandbox in a worker without network access beyond our own origins | Keep MuPDF current |
 | Browser extensions and security software | They can read or change any page. Seen in S03: an antivirus product on the owner's computer adds its own script to unencrypted pages in Firefox, inside the tool frame too, despite the policy | Outside our control. Say so in the privacy page. HTTPS does not always prevent it: in S06 the same product also intercepted HTTPS in Firefox, rewrote the policy of staging pages to allow its own host, and loaded its script there |

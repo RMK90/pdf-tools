@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'vitest';
+import { exampleProduction } from './example.ts';
 import {
+  isAdTest,
   isHiddenFromSearch,
   loadSiteConfig,
   tooManyOnPhones,
@@ -7,6 +9,7 @@ import {
   privacyFacts,
   robotsTxt,
   strictTransport,
+  type Env,
 } from './index.ts';
 
 /** What a production build needs besides its origins. */
@@ -34,6 +37,8 @@ describe('defaults', () => {
       },
       flags: { ads: false, analytics: false },
       ads: {
+        provider: { name: 'Google AdSense', publisher: 'pub-8148155136735662' },
+        units: {},
         adMinDistancePx: 120,
         slots: {
           'home-top': on({ mobile: [320, 100], tablet: [728, 90], desktop: [970, 90] }),
@@ -51,7 +56,6 @@ describe('defaults', () => {
           'tool-end': on({ mobile: [300, 250], tablet: [728, 90], desktop: [970, 250] }),
         },
       },
-      thirdParty: { scriptOrigins: [], frameOrigins: [] },
       hosting: { provider: 'Cloudflare' },
       operator: {
         name: '[OPERATOR NAME]',
@@ -125,6 +129,36 @@ describe('overrides', () => {
     expect(() => enabled('home-end,sidebar')).toThrow(/AD_SLOTS.*sidebar/s);
   });
 
+  test('AD_UNITS names the ad unit of each place', () => {
+    expect(
+      loadSiteConfig({ AD_UNITS: 'home-top=1234567890, tool-end=0987654321' }).ads.units,
+    ).toEqual({ 'home-top': '1234567890', 'tool-end': '0987654321' });
+    expect(() => loadSiteConfig({ AD_UNITS: 'sidebar=1234567890' })).toThrow(/AD_UNITS.*sidebar/s);
+    expect(() => loadSiteConfig({ AD_UNITS: 'home-top=12"><' })).toThrow(/ads\.units/);
+    expect(() => loadSiteConfig({ AD_UNITS: 'home-top' })).toThrow(/ads\.units/);
+  });
+
+  test('the privacy page changes its date with the text, when ads start', () => {
+    const updated = (env: Env) => loadSiteConfig(env).legal.privacyUpdated;
+    expect(updated({ ADS_SINCE: '2027-02-01' })).toBe('2026-12-24');
+    expect(updated({ FEATURE_ADS: 'true', ADS_SINCE: '2027-02-01' })).toBe('2027-02-01');
+    expect(updated({ FEATURE_ADS: 'true' })).toBe('2026-12-25');
+    expect(() => updated({ FEATURE_ADS: 'true', ADS_SINCE: 'soon' })).toThrow(/privacyUpdated/);
+    expect(() => updated({ FEATURE_ADS: 'true', ADS_SINCE: '2026-01-01' })).toThrow(/ADS_SINCE/);
+  });
+
+  test('ads are real in production only', () => {
+    expect(isAdTest(loadSiteConfig({}))).toBe(true);
+    expect(isAdTest(loadSiteConfig(exampleProduction))).toBe(false);
+  });
+
+  test('ads in production need their units, and the day they start', () => {
+    const ads = { ...exampleProduction, FEATURE_ADS: 'true' };
+    expect(() => loadSiteConfig(ads)).toThrow(/ADS_SINCE, AD_UNITS/);
+    const given = { ADS_SINCE: '2027-02-01', AD_UNITS: 'home-top=1234567890' };
+    expect(loadSiteConfig({ ...ads, ...given }).flags.ads).toBe(true);
+  });
+
   test('AD_SLOTS of one config leaves the next one alone', () => {
     const { slots } = loadSiteConfig({}).ads;
     const before = structuredClone(slots);
@@ -143,9 +177,9 @@ describe('overrides', () => {
   });
 
   // An ad provider needs a recorded decision (D-026), so a build setting must not be enough.
-  test('the allow-list of third parties cannot be changed from outside', () => {
-    const env = { THIRD_PARTY: 'https://ads.example', SCRIPT_ORIGINS: 'https://ads.example' };
-    expect(loadSiteConfig(env).thirdParty).toEqual({ scriptOrigins: [], frameOrigins: [] });
+  test('the company behind the ads cannot be changed from outside', () => {
+    const env = { AD_PROVIDER: 'Other', AD_PUBLISHER: 'pub-1', THIRD_PARTY: 'https://ads.example' };
+    expect(loadSiteConfig(env).ads.provider).toEqual(loadSiteConfig({}).ads.provider);
   });
 
   test('reads who runs the site, with a governing law in each language', () => {
@@ -290,16 +324,18 @@ describe('robots.txt', () => {
 });
 
 test('the facts that the privacy page states come from the config and the tiers in use', () => {
-  const config = loadSiteConfig({ FEATURE_ADS: 'true' });
-  const thirdParty = {
-    scriptOrigins: ['https://b.example', 'https://a.example'],
-    frameOrigins: ['https://a.example'],
-  };
-  expect(privacyFacts({ ...config, thirdParty }, [2, 1, 1])).toEqual({
+  const facts = (env: Env) => privacyFacts(loadSiteConfig(env), [2, 1, 1]);
+  const off = {
     tiers: [1, 2],
-    thirdParties: ['https://a.example', 'https://b.example'],
+    thirdParties: [],
     analytics: false,
-    ads: true,
+    ads: false,
     hosting: 'Cloudflare',
+  };
+  expect(facts({})).toEqual(off);
+  expect(facts({ FEATURE_ADS: 'true' })).toEqual({
+    ...off,
+    thirdParties: ['Google AdSense'],
+    ads: true,
   });
 });

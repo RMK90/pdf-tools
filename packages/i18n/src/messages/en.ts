@@ -50,7 +50,8 @@ export const en = {
   'tool.notStarted': 'The tool has not started yet. The connection may have dropped.',
   'tool.retry': 'Try again',
   'tool.faq': 'Frequently asked questions',
-  'ad.label': 'Advertisement',
+  // One of the two labels that Google allows above its ads, in the words of its own help pages.
+  'ad.label': 'Advertisements',
   'files.choose': 'Choose files',
   'files.addMore': 'Add more files',
   'files.hint': 'You can also drop files here, or paste them.',
@@ -357,8 +358,11 @@ export const en = {
   'footer.notices': 'Third-party notices',
   'footer.privacy': 'Privacy',
   'footer.terms': 'Terms of use',
+  'footer.privacySettings': 'Privacy settings',
   'legal.updated': 'Last updated: {date}',
   'legal.source': 'this version of the source code',
+  'legal.partnerSites': 'How Google uses information from sites that use its services',
+  'legal.adSettings': 'your Google ad settings',
   'notFound.title': 'Page not found',
   'notFound.text':
     'There is no page at this address. It may have moved, or the address may be mistyped.',

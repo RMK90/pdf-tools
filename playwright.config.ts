@@ -19,7 +19,15 @@ export const adBuilds = [
     ports: [4392, 4391],
     slots: 'home-side-lower,tool-beside,tool-side-lower',
   },
-].map((build) => ({ ...build, origin: `http://localhost:${String(build.ports[0])}` }));
+].map((build) => ({
+  ...build,
+  origin: `http://localhost:${String(build.ports[0])}`,
+  tool: `http://localhost:${String(build.ports[1])}`,
+}));
+/** Made-up ad units, one for every place. The tests answer for Google themselves. */
+export const adUnits = Object.keys(loadSiteConfig({}).ads.slots)
+  .map((name, at) => `${name}=${String(1_000_000_000 + at)}`)
+  .join(',');
 /** A build for production, whose addresses the test itself answers. */
 export const productionOrigins = {
   shell: exampleProduction.SHELL_ORIGIN as string,
@@ -82,15 +90,15 @@ function buildAndServeGolden() {
 function buildAndServeAds(
   app: 'web' | 'tool-frame',
   build: string,
-  { folder, ports, origin, slots }: (typeof adBuilds)[number],
+  { folder, origin, tool, slots }: (typeof adBuilds)[number],
 ) {
-  const tool = `http://localhost:${String(ports[1])}`;
   const server = serve(`apps/${app}/${folder}`, app === 'web' ? origin : tool);
   return {
     ...server,
     command: `pnpm --filter @pdf-tools/${app} exec ${build} --outDir ${folder} && ${server.command}`,
     env: {
       FEATURE_ADS: 'true',
+      AD_UNITS: adUnits,
       SHELL_ORIGIN: origin,
       TOOL_ORIGIN: tool,
       ...(slots === undefined ? {} : { AD_SLOTS: slots }),

@@ -14,13 +14,13 @@ test('allows scripts of this site, frames of the tool, and saving its results', 
   );
 });
 
-test('adds the hosts on the list, each where it belongs', () => {
-  const policy = shellPolicy({
-    ...config,
-    thirdParty: { scriptOrigins: ['https://a.example'], frameOrigins: ['https://b.example'] },
-  });
-  expect(policy).toContain("script-src 'self' https://a.example;");
-  expect(policy).toContain('frame-src https://tool.example blob: https://b.example;');
+test('with ads, trusts our starting script by its hash, and what that loads', () => {
+  const ads = loadSiteConfig({ TOOL_ORIGIN: 'https://tool.example', FEATURE_ADS: 'true' });
+  expect(shellPolicy(ads, ['sha256-a=', 'sha256-b='])).toBe(
+    "script-src 'sha256-a=' 'sha256-b=' 'unsafe-inline' 'unsafe-eval' 'strict-dynamic' https: http:; frame-src https://tool.example blob: https:; object-src 'none'; base-uri 'none'",
+  );
+  // Without a hash, "unsafe-inline" would count, and every script could run.
+  expect(() => shellPolicy(ads)).toThrow(/hash/);
 });
 
 test('tells search engines to stay away from staging, on every response', () => {

@@ -13,7 +13,7 @@ interface Props {
 /*
  * A place for an ad (D-026, condition 3). Its size is reserved before anything loads, so that
  * nothing moves. It stands in the flow of the page, away from the tool, and never follows the
- * reader. With the flag off, or the slot turned off, it does not exist.
+ * reader. With the flag off, the slot turned off or no ad unit for it, it does not exist.
  */
 const { name, locale, class: classes } = Astro.props;
 const sizes = (['mobile', 'tablet', 'desktop'] as const).flatMap((screen) => {
@@ -38,7 +38,7 @@ const style = sizes
     class={classes}
   >
     <p>{label}</p>
-    <div data-ad-space />
+    <div data-ad-space data-ad-unit={config.ads.units[name]} />
   </aside>
 )}
 

@@ -1,10 +1,34 @@
-import { rename, rm, rmdir, writeFile } from 'node:fs/promises';
-import { isHiddenFromSearch, loadSiteConfig } from '@pdf-tools/config';
+import { glob, readFile, rename, rm, rmdir, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { isAdTest, isHiddenFromSearch, loadSiteConfig } from '@pdf-tools/config';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 import { headersFile, redirectsFile } from './src/lib/headers.ts';
+import { withStarter } from './src/lib/starter.ts';
 
 const config = loadSiteConfig(process.env);
+
+/** Starts the scripts of every page in the way that the policy with ads trusts. */
+async function startScripts(dir: URL): Promise<string[]> {
+  const hashes = new Set<string>();
+  const cwd = fileURLToPath(dir);
+  for await (const name of glob('**/*.html', { cwd })) {
+    const file = new URL(encodeURI(name.replaceAll('\\', '/')), dir);
+    const { html, hash } = withStarter(await readFile(file, 'utf8'));
+    await writeFile(file, html);
+    hashes.add(hash);
+  }
+  return [...hashes].sort();
+}
+
+async function removeAdScript(dir: URL): Promise<void> {
+  const found: string[] = [];
+  for await (const name of glob('_astro/Ads.astro_*.js', { cwd: fileURLToPath(dir) })) {
+    found.push(name);
+  }
+  if (found.length !== 1) throw new Error('The script for ads was not found');
+  for (const name of found) await rm(new URL(name.replaceAll('\\', '/'), dir));
+}
 
 export default defineConfig({
   output: 'static',
@@ -14,7 +38,13 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
     build: { assetsInlineLimit: 0 },
-    define: { __DIAGNOSTICS__: JSON.stringify(config.siteEnv !== 'production') },
+    define: {
+      __DIAGNOSTICS__: JSON.stringify(config.siteEnv !== 'production'),
+      __ADS__: JSON.stringify({
+        publisher: config.ads.provider.publisher,
+        isTest: isAdTest(config),
+      }),
+    },
   },
   integrations: [
     {
@@ -32,7 +62,10 @@ export default defineConfig({
           });
         },
         'astro:build:done': async ({ dir }) => {
-          await writeFile(new URL('_headers', dir), headersFile(config));
+          const hashes = config.flags.ads ? await startScripts(dir) : [];
+          // Astro builds the script of every component, whether a page has it or not.
+          if (!config.flags.ads) await removeAdScript(dir);
+          await writeFile(new URL('_headers', dir), headersFile(config, hashes));
           await writeFile(new URL('_redirects', dir), redirectsFile(config));
           // Hosts look for a file with this name next to the pages, not for a folder.
           for (const locale of config.locales) {

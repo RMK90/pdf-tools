@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { isInjectedLocally } from './no-network.ts';
 import { config, samplePages } from './site.ts';
 
-/** Pages allow scripts and frames from this site only, until D-026 names an ad provider. */
+/** Without ads, pages allow scripts and frames of this site only. With ads: e2e/ads-on.spec.ts. */
 
 for (const { path } of samplePages) {
   test(`${path} sends the policy`, async ({ request }) => {

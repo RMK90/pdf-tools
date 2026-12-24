@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { loadSiteConfig, placeholdersIn, siteSettings } from '@pdf-tools/config';
+import { isAdTest, loadSiteConfig, placeholdersIn, siteSettings } from '@pdf-tools/config';
 import { exampleProduction, exampleSettings as example } from '@pdf-tools/config/example';
 import { describe, expect, test } from 'vitest';
 import {
@@ -16,7 +16,14 @@ describe('settings of a production site', () => {
   test('the file of the repository offers every setting that a launch needs', () => {
     const names = readFileSync(PRODUCTION_SETTINGS, 'utf8').matchAll(/^(\w+)=/gm);
     expect([...names].map(([, name]) => name).sort()).toEqual(
-      [...Object.keys(example), 'GOOGLE_SITE_VERIFICATION', 'BING_SITE_VERIFICATION'].sort(),
+      [
+        ...Object.keys(example),
+        'GOOGLE_SITE_VERIFICATION',
+        'BING_SITE_VERIFICATION',
+        'FEATURE_ADS',
+        'AD_UNITS',
+        'ADS_SINCE',
+      ].sort(),
     );
   });
 
@@ -35,7 +42,6 @@ describe('settings of a production site', () => {
     expect(productionEnv(base, example)).toEqual({ PATH: '/bin', ...exampleProduction });
     const staging = stagingEnv(base, {});
     expect(staging).toMatchObject({ PATH: '/bin', SITE_ENV: 'staging' });
-    expect(staging).not.toHaveProperty('FEATURE_ADS');
     expect(staging).not.toHaveProperty('OPERATOR_NAME');
   });
 
@@ -49,7 +55,23 @@ describe('settings of a production site', () => {
       GOVERNING_LAW_AR: example.GOVERNING_LAW_AR,
       SHELL_ORIGIN: stagingTargets.shell.origin,
       TOOL_ORIGIN: stagingTargets.tool.origin,
+      FEATURE_ADS: 'true',
+      AD_UNITS: expect.any(String) as string,
     });
+  });
+
+  test('staging shows ads as a test, in every place that the public site would use', () => {
+    const staging = loadSiteConfig(stagingEnv({}));
+    expect([staging.flags.ads, isAdTest(staging)]).toEqual([true, true]);
+    const used = Object.entries(staging.ads.slots).filter(([, { enabled }]) => enabled);
+    expect(Object.keys(staging.ads.units)).toEqual(used.map(([name]) => name));
+    // Once the owner has made the units, staging uses those.
+    const given = { AD_UNITS: 'home-top=1234567890', ADS_SINCE: '2027-02-01' };
+    expect(stagingEnv({}, given)).toMatchObject(given);
+  });
+
+  test('the public site has no ads until the owner turns them on', () => {
+    expect(loadSiteConfig(productionEnv({}, readSettings())).flags.ads).toBe(false);
   });
 
   test('the settings of the repository are complete, so nothing on staging is left open', () => {

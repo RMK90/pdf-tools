@@ -123,11 +123,35 @@ the meta tags. So `GOOGLE_SITE_VERIFICATION` and `BING_SITE_VERIFICATION` stay e
 The sitemap to submit at both is `https://www.unseenkit.com/sitemap.xml`. The tool origin is not
 registered.
 
-## Later: when ads start
+## When ads start
 
-The owner has applied to Google AdSense, which verifies the site through `https://www.unseenkit.com/ads.txt`
-(D-102). The file is made by `apps/web/src/pages/ads.txt.ts`, and turns no ads on.
+Everything is built and off (D-103 to D-106). Staging shows ads in test mode.
 
-The change that turns on ads must also change the privacy page, in both languages: it names the
-provider, says what it receives, and keeps "ads cannot read your file". The build fails if only one of
-them changes. It also needs a decision on consent (P-001) and the conditions of D-026.
+At Google, once the site is approved (https://adsense.google.com):
+
+1. **Ads, By site, unseenkit.com, edit: turn "Auto ads" off.** They would put ads anywhere, also over the
+   page. Our places are fixed.
+2. **Ads, By ad unit, Display ads:** make one unit for each place, choose "Fixed" as its size, and copy the
+   number after `data-ad-slot`. The size of the box on the page counts, whatever is chosen there. The
+   places in use: `home-top`, `home-side`, `home-side-lower`, `home-feed`, `home-end`, `tool-below`,
+   `tool-content`, `tool-side`, `tool-side-lower`, `tool-end`.
+3. **Privacy & messaging, European regulations, Create:** choose the site, the three choices "Consent",
+   "Do not consent" and "Manage options", and give `https://www.unseenkit.com/en/privacy/` as the
+   address of the privacy policy. Publish it. Arabic is not among the languages of this message, so
+   leave English as the default. Without this message, no personalised ads may be shown in the EEA, the UK and
+   Switzerland.
+
+Then, in one change, in `scripts/deploy/production.env`:
+
+```
+FEATURE_ADS=true
+AD_UNITS=home-top=1234567890, home-side=…
+ADS_SINCE=2027-01-31
+```
+
+`ADS_SINCE` is the day ads start, which the privacy page shows. A place without a number has no ad. The
+build fails if the flag is on and one of the other two is missing. The policy of the pages, the privacy
+page and the footer follow from the flag. Merge it, deploy staging and look at it, then publish as in
+step 8 and run the live checks as in step 9. To turn ads off again, set `FEATURE_ADS=false` and publish.
+
+`ads.txt` is made from the publisher in the site config, whether ads are on or not.
