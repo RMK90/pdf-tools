@@ -2,6 +2,9 @@ import { expect, test } from '@playwright/test';
 import { locales } from '@pdf-tools/i18n';
 import { absolute, config, pages } from './site.ts';
 
+/** Width and height in the header of a PNG file. */
+const sizeOf = (png: Buffer) => [png.readUInt32BE(16), png.readUInt32BE(20)];
+
 for (const page of pages) {
   test(`${page.path} has the right language, links and metadata`, async ({ page: browser }) => {
     const response = await browser.goto(page.path);
@@ -75,3 +78,41 @@ for (const page of pages) {
     }
   });
 }
+
+test('every page has the icons and a picture for sharing, and those exist', async ({ request }) => {
+  const addresses = [
+    ...pages.map(({ path, locale }) => ({ path, locale })),
+    ...config.locales.map((locale) => ({ path: `/${locale}/no-such-page/`, locale })),
+  ];
+  const linked = new Map<string, string>();
+  for (const { path, locale } of addresses) {
+    const html = await (await request.get(encodeURI(path))).text();
+    /** The value of an attribute of the one tag that holds the given text. */
+    const only = (marker: string, attribute: string) => {
+      const tags = [...html.matchAll(/<(?:link|meta)\s[^>]*>/g)].filter(([tag]) =>
+        tag.includes(marker),
+      );
+      expect(tags.length, `${path}: ${marker}`).toBe(1);
+      return new RegExp(`\\s${attribute}="([^"]*)"`).exec(tags[0]?.[0] ?? '')?.[1] ?? '';
+    };
+    linked.set(only('image/svg+xml', 'href'), 'svg');
+    linked.set(only('sizes="32x32"', 'href'), '32,32');
+    linked.set(only('rel="apple-touch-icon"', 'href'), '180,180');
+    expect(only('name="theme-color"', 'content')).toMatch(/^#[0-9a-f]{6}$/);
+    const picture = only('property="og:image"', 'content');
+    expect(picture, path).toBe(absolute(`/share-${locale}.png`));
+    linked.set(new URL(picture).pathname, '1200,630');
+    expect(only('property="og:image:width"', 'content')).toBe('1200');
+    expect(only('property="og:image:height"', 'content')).toBe('630');
+    expect(only('property="og:image:alt"', 'content')).not.toBe('');
+    expect(only('name="twitter:card"', 'content')).toBe('summary_large_image');
+  }
+  expect(linked.size).toBe(3 + config.locales.length);
+  for (const [address, size] of linked) {
+    const response = await request.get(address);
+    expect(response.status(), address).toBe(200);
+    const type = size === 'svg' ? 'image/svg+xml' : 'image/png';
+    expect(response.headers()['content-type'], address).toContain(type);
+    if (size !== 'svg') expect(sizeOf(await response.body()).join(), address).toBe(size);
+  }
+});

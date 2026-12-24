@@ -23,7 +23,12 @@ export function checkBuild(site: Site, files: BuiltFiles, config: SiteConfig): s
   const required = [
     '_headers',
     ...(site === 'shell'
-      ? ['_redirects', '404.html', ...config.locales.map((locale) => `${locale}/404.html`)]
+      ? [
+          '_redirects',
+          '404.html',
+          'favicon.svg',
+          ...config.locales.map((locale) => `${locale}/404.html`),
+        ]
       : []),
     'THIRD_PARTY_NOTICES.txt',
     ...(site === 'shell' || isHiddenFromSearch(config) ? ['robots.txt'] : []),

@@ -1,36 +1,34 @@
 # Going live
 
-The steps for the owner to put the site on its own domain, in order. Nothing here is done yet.
-Everything up to step 6 can be undone. Step 7 makes the site public.
+The steps for the owner to put the site on its own domain, in order. Everything up to step 6 can be
+undone. Step 7 makes the site public.
+
+**Done:** steps 1, 2 and 4 (S16). **Left:** the settings of step 3, the confirmation of the lawyer for
+the wording of the governing law, and steps 5 to 9. The launch checklist in `PROJECT_STATE.md` lists
+what else must be true first.
 
 Menu names at Cloudflare are those of 2026-12-23 and may move. The tests of step 8 say whether the
 result is right, whatever the menus are called.
 
-## 1. Before you start
+## 1. Decisions (done)
 
-Go through "Launch checklist" in `PROJECT_STATE.md`. The two legal pages are drafts: approve them,
-and have someone with legal training review them, first.
+- **The public name:** UnseenKit (D-090).
+- **Who runs the site:** `unseenkit.com`, only while everything is free. With the first paid service, a
+  company becomes the operator, in the same change (D-093).
+- **The contact address:** `contact@unseenkit.com`. Cloudflare Email Routing forwards it (D-095).
+- **The governing law:** the laws of the United Arab Emirates (D-095). **Left:** the lawyer confirms the
+  wording, in English and Arabic.
+- **The legal pages:** approved by the owner (D-094).
 
-Decide:
+## 2. The domain (done, except the redirect)
 
-- **The public name** (P-003), and that no one else holds a trademark on it.
-- **Who runs the site**: the name of a person or company, as the privacy page and the terms show it.
-- **A contact address** for the site, at the new domain or another one. Do not use a private address:
-  it will be public and will receive spam.
-- **The governing law** of the terms, in English and Arabic. Ask the legal reviewer.
+`unseenkit.com` is registered at Cloudflare, with renewal by itself and the lock against transfers.
+The pages will be at `www.unseenkit.com` and the tools at `tool.unseenkit.com` (D-091). They differ
+because that wall keeps ads away from documents. Create no DNS records for them: the deployment does
+that, and an existing record with the same name stops it.
 
-## 2. Register the domain
-
-Buy the domain at any registrar, or at Cloudflare. Turn on renewal by itself and the lock against
-transfers. If it is bought elsewhere, add it at Cloudflare ("Add a domain", Free plan) and set the
-two name servers that Cloudflare shows at the registrar. Wait until Cloudflare says "Active".
-
-The site needs two host names, one for the pages and one for the tools. They must differ, because
-that wall keeps ads away from documents. For example `www.<domain>` and `tool.<domain>`. Create no DNS
-records for them: the deployment does that, and an existing record with the same name stops it.
-
-If visitors should also reach the bare domain, add a redirect rule for it at Cloudflare (Rules,
-Redirect Rules, template "Redirect from root to WWW") after step 7.
+**Left, after step 7:** visitors who type the bare domain reach nothing until it has a redirect rule at
+Cloudflare: Rules, Redirect Rules, template "Redirect from root to WWW".
 
 ## 3. Settings of the domain at Cloudflare
 
@@ -52,14 +50,15 @@ fails while the headers are sent. If they stay, ask Cloudflare support for a per
 
 Leave everything else at its default. Never add an app, a "Zaraz" tool or a snippet to the domain.
 
-## 4. Fill in the settings of the site
+## 4. Settings of the site (done)
 
-Edit `scripts/deploy/production.env`. Its comments explain each line. Everything in it is public. Then:
+They are in `scripts/deploy/production.env`. Its comments explain each line. Everything in it is public.
+Staging shows the same name, operator, address and law. To change one:
 
-1. Check both legal pages with the real values: they show the operator, the address and the law.
-2. If their text changed after the review, change `legal` in `packages/config/src/index.ts` to the
-   date of the change.
-3. Commit through a pull request, as any change. Production is only ever built from `main`.
+1. Check both legal pages with the new value.
+2. If the text of a legal page changes, change its date in `legal` in `packages/config/src/index.ts`.
+3. After a change of the name, run `pnpm pictures:build`. A test asks for it.
+4. Commit through a pull request, as any change. Production is only ever built from `main`.
 
 A production build fails while a value is missing, so a placeholder can never go live.
 
@@ -82,10 +81,10 @@ pnpm exec wrangler login
 ## 7. Publish
 
 ```
-pnpm deploy:production --confirm=<host name of the pages>
+pnpm deploy:production --confirm=www.unseenkit.com
 ```
 
-For example `--confirm=www.<domain>`. Without the exact name it refuses and tells you what to type.
+Without the exact name it refuses and tells you what to type.
 Cloudflare creates the DNS records and the certificates by itself. That can take a few minutes, during which
 a browser may show a certificate error.
 
@@ -112,7 +111,7 @@ from the Worker at Cloudflare instead.
 2. Bing Webmaster Tools: add the site, choose "HTML Meta Tag", and copy the value of `content` to
    `BING_SITE_VERIFICATION`. Bing can also take the site over from Google.
 3. Commit, merge and publish again (step 7), then press "Verify" at both.
-4. Submit the sitemap at both: `https://<host name of the pages>/sitemap.xml`.
+4. Submit the sitemap at both: `https://www.unseenkit.com/sitemap.xml`.
 
 Keep the values afterwards: both check again from time to time. The tool origin is not registered.
 

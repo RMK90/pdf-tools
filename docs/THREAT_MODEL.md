@@ -103,4 +103,4 @@ does. Conditions 1 to 4 limit them.
 | Cost and upkeep | One domain | Two domains, two reputations |
 
 **Recommendation: a subdomain.** The tool uses no cookies, and one domain is cheaper to keep and
-easier to trust. To be decided with the public name (P-003).
+easier to trust. Decided so: `www.unseenkit.com` and `tool.unseenkit.com` (D-091).

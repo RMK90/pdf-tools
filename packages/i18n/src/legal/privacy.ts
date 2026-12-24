@@ -14,7 +14,10 @@ export const statedPrivacyFacts = {
   hosting: 'Cloudflare',
 } as const;
 
-/** A draft. It needs the approval of the owner and a legal review before the launch. */
+/**
+ * Approved by the owner on 2026-12-24 (D-094). By the owner's report, a lawyer they know found it
+ * fine. That is no written legal opinion.
+ */
 export const privacy: LegalContent<Locale> = {
   en: {
     title: 'Privacy',
@@ -82,7 +85,7 @@ export const privacy: LegalContent<Locale> = {
         id: 'contact',
         heading: 'Questions and your rights',
         body: [
-          '{operator} runs this site. If you have a question about privacy, write to {email}. We then receive your email address and what you write. We use them only to answer you. Please do not send us your documents.',
+          '{operator} runs this site. If you have a question about privacy, write to {email}. {hosting} forwards mail for this address to our mailbox at another email provider, so your message passes through both. We then receive your email address and what you write. We use them only to answer you. Please do not send us your documents.',
           'We hold no data about visitors, so there is normally nothing we could show you, correct or delete. If you think your data is not handled properly, you may also complain to the data protection authority where you live.',
         ],
       },
@@ -160,7 +163,7 @@ export const privacy: LegalContent<Locale> = {
         id: 'contact',
         heading: 'أسئلتك وحقوقك',
         body: [
-          'يدير هذا الموقع {operator}. إذا كان لديك سؤال عن الخصوصية، فراسلنا على {email}. يصلنا عندها عنوان بريدك الإلكتروني وما تكتبه، ولا نستخدمهما إلا للرد عليك. نرجو ألا ترسل إلينا مستنداتك.',
+          'يدير هذا الموقع {operator}. إذا كان لديك سؤال عن الخصوصية، فراسلنا على {email}. تحوّل {hosting} الرسائل المرسلة إلى هذا العنوان إلى صندوق بريدنا لدى مزوّد بريد آخر، فتمرّ رسالتك عبرهما. يصلنا عندها عنوان بريدك الإلكتروني وما تكتبه، ولا نستخدمهما إلا للرد عليك. نرجو ألا ترسل إلينا مستنداتك.',
           'لا نحتفظ بأي بيانات عن الزوار، لذلك لا يوجد لدينا عادةً ما نعرضه عليك أو نصححه أو نحذفه. إذا رأيت أن بياناتك لا تُعالج كما ينبغي، فيحق لك أيضًا أن تشتكي إلى الجهة المسؤولة عن حماية البيانات حيث تقيم.',
         ],
       },

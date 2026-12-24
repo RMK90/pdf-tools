@@ -1,5 +1,6 @@
 ---
 import type { Locale } from '@pdf-tools/i18n';
+import { MARK_SIZE, SQUARE_CORNER, SQUARE_SIZE, squares } from '../lib/mark.ts';
 import { config } from '../lib/site.ts';
 
 interface Props {
@@ -9,17 +10,22 @@ interface Props {
 const { locale } = Astro.props;
 ---
 
-{/* A placeholder for a logo, in colours of the groups of tools. */}
 <a
   href={`/${locale}/`}
   class="flex items-center gap-2.5 text-xl font-bold text-(--color-heading)"
   data-testid="site-name"
 >
-  <svg aria-hidden="true" viewBox="0 0 27 27" class="size-7 shrink-0">
-    <rect width="12" height="12" rx="3" fill="#6366f1"></rect>
-    <rect width="12" height="12" rx="3" x="15" fill="#34d399"></rect>
-    <rect width="12" height="12" rx="3" y="15" fill="#f97316"></rect>
-    <rect width="12" height="12" rx="3" x="15" y="15" fill="#f43f5e"></rect>
+  <svg aria-hidden="true" viewBox={`0 0 ${MARK_SIZE} ${MARK_SIZE}`} class="size-7 shrink-0">
+    {squares.map(({ x, y }, at) => (
+      <rect
+        x={x}
+        y={y}
+        width={SQUARE_SIZE}
+        height={SQUARE_SIZE}
+        rx={SQUARE_CORNER}
+        fill={`var(--mark-${at})`}
+      />
+    ))}
   </svg>
   <bdi>{config.SITE_NAME}</bdi>
 </a>

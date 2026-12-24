@@ -1,6 +1,6 @@
 # SPECS.md
 
-Product and technical specification. Codename `pdf-tools`. Changes to sections 1, 7 and 11 need owner approval.
+Product and technical specification. Public name: UnseenKit (D-090). Codename and repository: `pdf-tools`. Changes to sections 1, 7 and 11 need owner approval.
 
 ## 1. Product promises
 
@@ -68,7 +68,7 @@ The tool runs in a frame inside a shell page (architecture A, D-026). The tool o
 - Astro, static output. No server rendering at request time.
 - Routes: `/<locale>/` home, `/<locale>/<tool-slug>/` one page per tool, `/<locale>/<tool-slug>/<variant>/` for exact-need variants (for example compress to 200 KB).
 - Locales at launch: `en`, `ar`. Locale list is config-driven so more can be added without code changes.
-- Every page: canonical URL, `hreflang` alternates for all locales, Open Graph tags, JSON-LD (`WebApplication`, plus `HowTo` or `FAQPage` where the page has that content), entry in a generated sitemap.
+- Every page: canonical URL, `hreflang` alternates for all locales, Open Graph tags with a picture for sharing in the language of the page, icons, JSON-LD (`WebApplication`, plus `HowTo` or `FAQPage` where the page has that content), entry in a generated sitemap.
 - Slugs are translated per locale (Arabic pages use Arabic slugs), mapped in the tool registry.
 - Design "Dusk" (D-069), built from the tokens in `packages/ui/src/tokens.css`. A top zone (header, hero of the home page, title band of a tool) is dark in every colour scheme; the body follows the scheme of the browser, and so does the tool frame. Every group of tools has a colour of its own.
 - Home: hero with the promise card and the search for tools, then one panel per group, then three points. Tool page: title band with breadcrumb and, for tier 1, "Runs on your device"; the tool; steps, questions, the other tools of the group, and related tools of other groups.

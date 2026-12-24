@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { loadSiteConfig, siteSettings } from '@pdf-tools/config';
+import { loadSiteConfig, placeholdersIn, siteSettings } from '@pdf-tools/config';
 import { exampleProduction, exampleSettings as example } from '@pdf-tools/config/example';
 import { describe, expect, test } from 'vitest';
 import {
@@ -33,10 +33,28 @@ describe('settings of a production site', () => {
   test('only the file counts, not what this computer happens to have set', () => {
     const base = { PATH: '/bin', FEATURE_ADS: 'true', SITE_ENV: 'staging', OPERATOR_NAME: 'X' };
     expect(productionEnv(base, example)).toEqual({ PATH: '/bin', ...exampleProduction });
-    const staging = stagingEnv(base);
+    const staging = stagingEnv(base, {});
     expect(staging).toMatchObject({ PATH: '/bin', SITE_ENV: 'staging' });
     expect(staging).not.toHaveProperty('FEATURE_ADS');
     expect(staging).not.toHaveProperty('OPERATOR_NAME');
+  });
+
+  test('staging shows the name, operator, address and law of the public site, at its own addresses', () => {
+    expect(stagingEnv({}, { ...example, GOOGLE_SITE_VERIFICATION: 'abc' })).toEqual({
+      SITE_ENV: 'staging',
+      SITE_NAME: example.SITE_NAME,
+      OPERATOR_NAME: example.OPERATOR_NAME,
+      CONTACT_EMAIL: example.CONTACT_EMAIL,
+      GOVERNING_LAW_EN: example.GOVERNING_LAW_EN,
+      GOVERNING_LAW_AR: example.GOVERNING_LAW_AR,
+      SHELL_ORIGIN: stagingTargets.shell.origin,
+      TOOL_ORIGIN: stagingTargets.tool.origin,
+    });
+  });
+
+  test('the settings of the repository are complete, so nothing on staging is left open', () => {
+    expect(() => loadSiteConfig(productionEnv({}, readSettings()))).not.toThrow();
+    expect(placeholdersIn(loadSiteConfig(stagingEnv({})))).toEqual([]);
   });
 
   test('the config reads no setting that the list leaves out', () => {

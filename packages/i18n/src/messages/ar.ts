@@ -458,6 +458,7 @@ export const ar = {
   'properties.keywords': 'الكلمات المفتاحية',
   'error.unsupported-text':
     'في النص أحرف لا يمكن كتابتها. استخدم الحروف العربية أو اللاتينية أو اليونانية أو السيريلية.',
+  'share.line': 'أدوات PDF مجانية تعمل داخل متصفحك',
   'footer.source': 'الشيفرة المصدرية (الإصدار {revision})',
   'footer.notices': 'تراخيص مكونات الجهات الخارجية',
   'footer.privacy': 'الخصوصية',
