@@ -328,7 +328,7 @@ export const en = {
   'text.keys': 'The Enter key opens a text to change it.',
   'text.item': 'Text: {text}',
   'text.typing': 'Your text. The Escape key finishes it.',
-  'text.tooMany': 'A file can have {count} added things at most. Remove one to add another.',
+  'text.tooMany': 'A file can have {count} added items at most. Remove one to add another.',
   'text.full': 'A box of text can have {count} characters at most. Add another box to go on.',
   'text.needsOne': 'Add some text or a mark to a page first.',
   'form.none': 'This file has no form fields to fill in.',
