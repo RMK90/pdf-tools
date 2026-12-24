@@ -43,6 +43,7 @@
     "bench:live": "node scripts/bench/live.ts",
     "build:staging": "node scripts/deploy/build-staging.ts",
     "deploy:staging": "node scripts/deploy/staging.ts",
+    "check:zone": "node scripts/deploy/zone-probe.ts",
     "build:production": "node scripts/deploy/build-production.ts",
     "deploy:production": "node scripts/deploy/production.ts",
     "test:live": "playwright test --config live/playwright.config.ts",

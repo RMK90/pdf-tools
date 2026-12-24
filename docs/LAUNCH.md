@@ -1,13 +1,13 @@
 # Going live
 
-The steps for the owner to put the site on its own domain, in order. Everything up to step 6 can be
-undone. Step 7 makes the site public.
+The steps for the owner to put the site on its own domain, in order. Everything up to step 7 can be
+undone. Step 8 makes the site public.
 
 **Done:** steps 1, 2 and 4 (S16). **Left:** the settings of step 3, the confirmation of the lawyer for
-the wording of the governing law, and steps 5 to 9. The launch checklist in `PROJECT_STATE.md` lists
+the wording of the governing law, and steps 5 to 10. The launch checklist in `PROJECT_STATE.md` lists
 what else must be true first.
 
-Menu names at Cloudflare are those of 2026-12-23 and may move. The tests of step 8 say whether the
+Menu names at Cloudflare are those of 2026-12-23 and may move. The tests of step 9 say whether the
 result is right, whatever the menus are called.
 
 ## 1. Decisions (done)
@@ -27,7 +27,7 @@ The pages will be at `www.unseenkit.com` and the tools at `tool.unseenkit.com` (
 because that wall keeps ads away from documents. Create no DNS records for them: the deployment does
 that, and an existing record with the same name stops it.
 
-**Left, after step 7:** visitors who type the bare domain reach nothing until it has a redirect rule at
+**Left, after step 8:** visitors who type the bare domain reach nothing until it has a redirect rule at
 Cloudflare: Rules, Redirect Rules, template "Redirect from root to WWW".
 
 ## 3. Settings of the domain at Cloudflare
@@ -43,10 +43,14 @@ off (or on, where it says so).
 | Speed, Optimization | Rocket Loader | Off | It changes and adds scripts |
 | Network | Network Error Logging | Off | Browsers would report failed connections to Cloudflare |
 
+Checked on 2026-12-24, with step 7 below: Web Analytics and Network Error Logging were on and must be turned
+off. Always Use HTTPS could not be judged. Obfuscation and Rocket Loader changed nothing. Look at all five
+switches all the same: Cloudflare's documentation says that obfuscation can leave pages of a Worker alone.
+
 If the menu has no Network Error Logging, use Cloudflare's API: `PATCH /zones/<zone id>/settings/nel`
 with `{"value":{"enabled":false}}`. Some users report that the headers stay for a while, or stay
-altogether. The privacy page mentions these reports, so it is true either way. The check of step 8
-fails while the headers are sent. If they stay, ask Cloudflare support for a permanent opt-out.
+altogether. The privacy page mentions these reports, so it is true either way. The checks of steps 7 and
+9 fail while the headers are sent. If they stay, ask Cloudflare support for a permanent opt-out.
 
 Leave everything else at its default. Never add an app, a "Zaraz" tool or a snippet to the domain.
 
@@ -78,7 +82,18 @@ It runs every check and every browser test, builds the real site and checks it, 
 pnpm exec wrangler login
 ```
 
-## 7. Publish
+## 7. Check the settings of the domain
+
+```
+pnpm check:zone
+```
+
+It puts a small page at `probe.unseenkit.com`, compares what is served with what was uploaded, prints
+one line for each setting of step 3, and removes the page and its address again. It takes a minute, or
+up to ten while Cloudflare makes the certificate. It changes no setting. Go on only when every line
+says "right". "UNCLEAR" means that Cloudflare answered with an error of its own: run it again.
+
+## 8. Publish
 
 ```
 pnpm deploy:production --confirm=www.unseenkit.com
@@ -91,7 +106,7 @@ a browser may show a certificate error.
 After the first visit over https, a browser refuses plain http for a year (`Strict-Transport-Security`).
 So do not move the site to a host without https later.
 
-## 8. Verify
+## 9. Verify
 
 On GitHub: Actions, "Live checks", "Run workflow", site **production**. It compares every file with the
 source, checks the headers, the redirect to https, the settings of step 3 and the tools in three
@@ -104,13 +119,13 @@ If something is wrong, `pnpm exec wrangler rollback --name pdf-tools-shell` brin
 before (`pdf-tools-tool` for the tools). On the first deployment there is none: remove the domain
 from the Worker at Cloudflare instead.
 
-## 9. Search engines
+## 10. Search engines
 
 1. Google Search Console: add a property of the kind "URL prefix" for the address of the pages. Choose
    "HTML tag" and copy only the value of `content` to `GOOGLE_SITE_VERIFICATION`.
 2. Bing Webmaster Tools: add the site, choose "HTML Meta Tag", and copy the value of `content` to
    `BING_SITE_VERIFICATION`. Bing can also take the site over from Google.
-3. Commit, merge and publish again (step 7), then press "Verify" at both.
+3. Commit, merge and publish again (step 8), then press "Verify" at both.
 4. Submit the sitemap at both: `https://www.unseenkit.com/sitemap.xml`.
 
 Keep the values afterwards: both check again from time to time. The tool origin is not registered.

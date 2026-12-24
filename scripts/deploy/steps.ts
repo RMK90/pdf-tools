@@ -20,7 +20,7 @@ export function fail(message: string): never {
   process.exit(1);
 }
 
-function run(command: string, env: Env, quiet = false) {
+export function run(command: string, env: Env, quiet = false) {
   return new Promise<{ code: number; output: string }>((resolve) => {
     const child = spawn(command, {
       shell: true,
