@@ -77,7 +77,10 @@ const TRACES = {
   rocket: /rocket-loader|type="[0-9a-f]+-text\/javascript"/,
 };
 
-/** One line for each setting, and one for changes that belong to none of them. */
+/**
+ * One line for each setting, and one for changes that belong to none of them. Network Error Logging
+ * may be on: the privacy page names its reports (D-101).
+ */
 export function judgeZone(
   { plain, page, script }: Answers,
   files: ReturnType<typeof probeFiles>,
@@ -86,9 +89,6 @@ export function judgeZone(
 ): Line[] {
   const redirects = [301, 308].includes(plain.status) && plain.headers.location === `${origin}/`;
   const secure = [page, script];
-  const reports = [plain, ...secure].some(({ headers }) =>
-    ['nel', 'report-to'].some((name) => headers[name] !== undefined),
-  );
   const [email, analytics, rocket] = [TRACES.email, TRACES.analytics, TRACES.rocket].map((trace) =>
     trace.test(page.body),
   );
@@ -123,12 +123,6 @@ export function judgeZone(
       setting: 'Rocket Loader',
       result: rightIf(rocket !== true),
       menu: 'Speed, Optimization',
-      change: 'turn it off',
-    },
-    {
-      setting: 'Network Error Logging',
-      result: rightIf(!reports),
-      menu: 'Network',
       change: 'turn it off',
     },
     {

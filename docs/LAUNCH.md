@@ -41,16 +41,13 @@ off (or on, where it says so).
 | Security, Settings | Email Address Obfuscation | Off | It is on by default, rewrites our contact address and adds a script |
 | Analytics & Logs, Web Analytics | Automatic setup for this domain | Disabled | It can be on by default and adds a script that counts visitors |
 | Speed, Optimization | Rocket Loader | Off | It changes and adds scripts |
-| Network | Network Error Logging | Off | Browsers would report failed connections to Cloudflare |
 
-Checked on 2026-12-24, with step 7 below: Web Analytics and Network Error Logging were on and must be turned
-off. Always Use HTTPS could not be judged. Obfuscation and Rocket Loader changed nothing. Look at all five
-switches all the same: Cloudflare's documentation says that obfuscation can leave pages of a Worker alone.
+Checked on 2026-12-24, with step 7 below: Web Analytics was on and must be turned off. Always Use HTTPS could
+not be judged. Obfuscation and Rocket Loader changed nothing. Look at all four switches all the same:
+Cloudflare's documentation says that obfuscation can leave pages of a Worker alone.
 
-If the menu has no Network Error Logging, use Cloudflare's API: `PATCH /zones/<zone id>/settings/nel`
-with `{"value":{"enabled":false}}`. Some users report that the headers stay for a while, or stay
-altogether. The privacy page mentions these reports, so it is true either way. The checks of steps 7 and
-9 fail while the headers are sent. If they stay, ask Cloudflare support for a permanent opt-out.
+Network Error Logging stays on (D-101): some browsers report failed connections to Cloudflare. The privacy page
+says so, and that sentence stays for as long as the setting does.
 
 Leave everything else at its default. Never add an app, a "Zaraz" tool or a snippet to the domain.
 

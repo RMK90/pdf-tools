@@ -53,7 +53,7 @@ describe('the probe', () => {
 describe('the answers of a zone', () => {
   test('with the right settings, every line is right', () => {
     expect(wrong(good)).toEqual([]);
-    expect(judgeZone(good, files, target, config)).toHaveLength(6);
+    expect(judgeZone(good, files, target, config)).toHaveLength(5);
   });
 
   test.each([
@@ -100,20 +100,20 @@ describe('the answers of a zone', () => {
       ),
       'Speed, Optimization',
     ],
-    [
-      'Network Error Logging',
-      // Recorded on unseenkit.com on 2026-12-24, without the signature in the address.
-      served(page, {
-        nel: '{"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}',
-        'report-to':
-          '{"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://b.nel.cloudflare.com/report?s=0"}]}',
-      }),
-      'Network',
-    ],
   ])('%s set wrong is found, alone, with its menu', (setting, answers, menu) => {
     const found = wrong(answers);
     expect(found.map((line) => line.setting)).toEqual([setting]);
     expect(found[0]?.menu).toBe(menu);
+  });
+
+  test('reports of failed connections to Cloudflare are accepted, and the privacy page names them', () => {
+    // Recorded on unseenkit.com on 2026-12-24, without the signature in the address.
+    const headers = {
+      nel: '{"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}',
+      'report-to':
+        '{"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://b.nel.cloudflare.com/report?s=0"}]}',
+    };
+    expect(wrong(served(page, headers))).toEqual([]);
   });
 
   test('two wrong settings are both found', () => {

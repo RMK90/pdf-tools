@@ -74,10 +74,8 @@ for (const { site, origin, root, rules } of sites) {
       }
     });
 
-    test('sends plain http to https, and nothing about failed connections elsewhere', async ({
-      request,
-    }) => {
-      // workers.dev has no settings for these, see "Known issues" in PROJECT_STATE.md.
+    test('sends plain http to https', async ({ request }) => {
+      // workers.dev has no setting for this, see "Known issues" in PROJECT_STATE.md.
       test.skip(!isPublic, 'only the public site has a zone with settings of its own');
       const response = await request.get(`${origin.replace(/^https:/, 'http:')}/en/`, {
         headers,
@@ -87,8 +85,6 @@ for (const { site, origin, root, rules } of sites) {
       expect(response.headers().location).toBe(`${origin}/en/`);
       const secure = await request.get(`${origin}/robots.txt`, { headers });
       expect(secure.headers()['strict-transport-security']).toBe('max-age=31536000');
-      expect(secure.headers()).not.toHaveProperty('nel');
-      expect(secure.headers()).not.toHaveProperty('report-to');
     });
 
     test('lets search engines in', async ({ request }) => {
