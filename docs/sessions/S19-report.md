@@ -66,7 +66,7 @@ In `scripts/deploy/production.env`, in one change: `FEATURE_ADS=true`, `AD_UNITS
 | 3 Consent | Footer button, only where Google says a choice exists |
 | 4 Privacy page | Your text for ads, chosen by the flag. Both addresses of Google answer. Other sentences: `docs/sessions/S19-texts.md` |
 | 5 Tests | Google is never asked in CI, a stand-in answers |
-| With ads off, nothing changes | Production build before and after the ads work compared file by file: all 94 pages, the headers and the rest are the same, except one unused style rule and the file name that follows from it. The later change to the ad boxes, which are not on those pages, came after that comparison |
+| With ads off, nothing changes | Production build before and after the ads work compared file by file: all 94 pages, the headers and the rest are the same, except one unused style rule and the file name that follows from it. The later change to the ad boxes, which are not on those pages, came after that comparison. On the tool origin, the headers are the same and the script has a new name, because it carries the new texts of this session and the signing fix |
 | Largest Contentful Paint with ads | 1,180 to 1,456 ms on GitHub. Budget: 2,000 ms. CI now measures it each time, with Google's script left out |
 
 ## Not completed or deferred
