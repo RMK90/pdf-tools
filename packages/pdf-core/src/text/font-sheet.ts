@@ -14,6 +14,8 @@ interface Used {
   readonly entries: Map<string, Entry>;
 }
 
+const RIGHT_TO_LEFT = /[\p{Script=Arabic}\p{Script=Hebrew}]/u;
+
 /** The names of the fonts in the resources. Unlikely to be taken on a page that has its own. */
 const RESOURCE = { arabic: 'StampArabic', latin: 'StampLatin' } as const;
 
@@ -33,16 +35,27 @@ export class FontSheet {
   }
 
   /** The operators that draw shaped text with its box at the origin. */
-  draw({ glyphs }: ShapedText, size: number): string {
+  draw({ glyphs, lines }: ShapedText, size: number): string {
+    const byLine = Map.groupBy(glyphs, ({ line }) => line);
+    return [...byLine].map(([at, own]) => this.#line(own, lines[at] ?? '', size)).join('\n');
+  }
+
+  /**
+   * Readers guess at the order of a line with right-to-left text, and several guess wrong. Those
+   * that know "ActualText" are told (docs/spikes/S10-text.md).
+   */
+  #line(glyphs: ShapedText['glyphs'], text: string, size: number): string {
     const lines = ['BT'];
     let current: FontName | undefined;
-    for (const { font, glyph, text, x, y } of glyphs) {
+    for (const { font, glyph, text: letters, x, y } of glyphs) {
       if (font !== current) lines.push(`/${RESOURCE[font]} ${number(size)} Tf`);
       current = font;
-      const code = this.#codeOf(font, glyph, text);
+      const code = this.#codeOf(font, glyph, letters);
       lines.push(`1 0 0 1 ${number(x)} ${number(y)} Tm <${hex(code)}> Tj`);
     }
-    return [...lines, 'ET'].join('\n');
+    const drawn = [...lines, 'ET'].join('\n');
+    if (!RIGHT_TO_LEFT.test(text)) return drawn;
+    return `/Span <</ActualText <feff${codesOf(text)}>>> BDC\n${drawn}\nEMC`;
   }
 
   /** The fonts used so far, for the resources of what was drawn. */
@@ -166,10 +179,7 @@ function fontBox(file: Uint8Array): readonly [number, number, number, number] {
 function lettersOf(entries: readonly Entry[]): string {
   const lines = entries
     .filter(({ text }) => text !== '')
-    .map(({ code, text }) => {
-      const letters = Array.from({ length: text.length }, (_, at) => hex(text.charCodeAt(at)));
-      return `<${hex(code)}> <${letters.join('')}>`;
-    });
+    .map(({ code, text }) => `<${hex(code)}> <${codesOf(text)}>`);
   // A block may hold 100 entries.
   const blocks = Array.from({ length: Math.ceil(lines.length / 100) }, (_, index) => {
     const block = lines.slice(index * 100, (index + 1) * 100);
@@ -192,5 +202,8 @@ function tagOf(glyphs: readonly number[]): string {
   }).join('');
 }
 
+/** In UTF-16, as a PDF writes text between angle brackets. */
+const codesOf = (text: string) =>
+  Array.from({ length: text.length }, (_, at) => hex(text.charCodeAt(at))).join('');
 const hex = (value: number) => value.toString(16).padStart(4, '0');
 export const number = (value: number) => String(Number(value.toFixed(3)));

@@ -29,6 +29,7 @@ export interface ToolRunner {
     | 'protect'
     | 'unlock'
     | 'sign'
+    | 'add-text'
     | 'fill-form'
     | 'flatten'
     | 'watermark'
@@ -37,10 +38,10 @@ export interface ToolRunner {
     | 'crop'
     | 'metadata';
   /**
-   * Shows one page at a time, large: to put signatures on it, to fill in its form, to see what the
+   * Shows one page at a time, large: to put signatures or text on it, to fill in its form, to see what the
    * options put there, or to crop it. Only for tools that take one file.
    */
-  readonly stage?: 'sign' | 'form' | 'preview' | 'crop';
+  readonly stage?: 'sign' | 'text' | 'form' | 'preview' | 'crop';
   /** Shows what the file says about itself, to be changed. */
   readonly editsProperties?: true;
   /** Asks for a picture to put on pages, while an option has a given value. */

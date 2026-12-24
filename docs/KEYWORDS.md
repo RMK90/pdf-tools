@@ -9,6 +9,13 @@ What people type when they look for these tools, and what the pages are called b
 - **Limits:** no search volumes were available. Autocomplete says that a phrase is typed, not how often. The two countries stand for all English and all Arabic visitors, which they are not.
 - **Review:** compare with the real queries in Google Search Console and Bing Webmaster Tools four to six weeks after the launch, see `PROJECT_STATE.md`.
 
+## Evidence for `add-text`
+
+Seen by the planning chat as Google autocomplete suggestions on 2026-12-24, with the method and the limits above:
+
+- English: "add text to pdf", "write on pdf", "type on pdf".
+- Arabic: «الكتابة على ملف pdf», also with «مجانًا», «بالجوال» and «بالعربي», and «اضافة نص على ملف pdf».
+
 ## Rules
 
 - The title tag is the page part, " | " and `SITE_NAME`. The page part has at most 60 characters and is unique in its language.
@@ -18,7 +25,7 @@ What people type when they look for these tools, and what the pages are called b
 - Titles and descriptions say only what is true of the tool.
 - "Also cover" phrases stand in the intro or the questions of the page where they read naturally, and among the words of the search on the home page. Never as a list on a page.
 - Arabic units: the interface writes «ميجابايت» and «كيلوبايت» (D-048). Titles and addresses of pages for a size use what people type, «ميجا» and «كيلو بايت», and those pages use both. The search on the home page takes all of these as the same.
-- Six Arabic pages write «بي دي اف» once in their intro.
+- Seven Arabic pages write «بي دي اف» once in their intro.
 - After the launch, a changed address needs a redirect.
 
 `apps/web/src/lib/page-heads.test.ts` checks the lengths, that no two pages share a title, a description or the opening of one, and the Arabic forms. `apps/web/src/lib/page-bodies.test.ts` checks that pages do not repeat the text of others. `packages/tools/src/registry.test.ts` checks the addresses.
@@ -45,6 +52,7 @@ As the planning chat gave them. "keep" means that the address or title stayed as
 | protect | keep | Password protect PDF free - lock a PDF with a password | lock pdf, protect pdf with password |
 | unlock | keep | Unlock PDF free - remove the password from a PDF | remove password from pdf, unlock pdf for editing |
 | sign | keep | Sign PDF online free - no sign-up, draw or type | sign pdf documents |
+| add-text | add-text-to-pdf | Add text to PDF online free - write or type on a PDF | write on pdf, type on pdf, fill in a pdf without form fields |
 | fill-form | keep | Fill PDF form online free - no sign-up PDF filler | pdf filler, fill pdf form online |
 | flatten | keep | Flatten PDF online free - make form fields permanent | flatten pdf meaning |
 | watermark | keep | Add watermark to PDF online free - text or image | watermark pdf |
@@ -81,6 +89,7 @@ New H1 for compress-to-size: "Compress a PDF to a specific size".
 | protect | حماية-ملف-pdf-بكلمة-سر | حماية ملف PDF بكلمة سر مجانًا - قفل ملف PDF | قفل ملف pdf، كلمة مرور |
 | unlock | إزالة-كلمة-السر-من-ملف-pdf | فتح قفل ملف PDF مجانًا - إزالة كلمة السر من PDF | إزالة كلمة المرور من ملف pdf |
 | sign | keep | توقيع ملف PDF مجانًا أونلاين - أضف توقيعك على PDF | التوقيع على ملف pdf، إضافة توقيع |
+| add-text | الكتابة-على-ملف-pdf | الكتابة على ملف PDF بالعربي مجانًا - إضافة نص على PDF | إضافة نص على ملف pdf، الكتابة على ملف pdf بالجوال، بي دي اف |
 | fill-form | keep | تعبئة نموذج PDF بالعربي مجانًا - تعبئة ملف PDF أونلاين | تعبئة pdf، تعبئة استمارة pdf، بالجوال |
 | flatten | keep | keep | |
 | watermark | إضافة-علامة-مائية-على-pdf | إضافة علامة مائية على ملف PDF مجانًا - نص أو صورة | علامة مائية pdf |

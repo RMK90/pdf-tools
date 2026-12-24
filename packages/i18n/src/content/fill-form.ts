@@ -20,7 +20,7 @@ export const fillForm: ToolContent<Locale> = {
         {
           question: 'Why does it say that my file has no fields?',
           answer:
-            'The file only looks like a form: its lines and boxes are drawn, and nothing in it can be filled in. You can write on such a page with the signing tool, by typing text and dragging it to its place.',
+            'The file only looks like a form: its lines and boxes are drawn, and nothing in it can be filled in. You can write on such a page with the tool “Add text to a PDF”: click a place and type.',
         },
         {
           question: 'Why can some official forms not be filled in here?',
@@ -71,7 +71,7 @@ export const fillForm: ToolContent<Locale> = {
         {
           question: 'لماذا تقول الأداة إن ملفي بلا حقول؟',
           answer:
-            'لأن الملف يشبه النموذج في شكله فقط: خطوطه ومربعاته مرسومة، ولا شيء فيه قابل للتعبئة. يمكنك الكتابة على صفحة كهذه بأداة التوقيع، بأن تكتب نصًا وتسحبه إلى مكانه.',
+            'لأن الملف يشبه النموذج في شكله فقط: خطوطه ومربعاته مرسومة، ولا شيء فيه قابل للتعبئة. يمكنك الكتابة على صفحة كهذه بأداة «الكتابة على ملف PDF»: انقر على المكان واكتب.',
         },
         {
           question: 'لماذا لا يمكن تعبئة بعض النماذج الرسمية هنا؟',

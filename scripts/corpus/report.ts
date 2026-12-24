@@ -15,6 +15,7 @@ export const operationNames = [
   'protect',
   'unlock',
   'stamp',
+  'addText',
   'fillForm',
   'flatten',
   'crop',

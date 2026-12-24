@@ -1,10 +1,13 @@
 import type { ComponentChildren } from 'preact';
 import { Icon } from './icon.tsx';
-import type { PageEdit, PagesState } from './pages.ts';
 import { useLanguage } from './text.tsx';
 
 /** Colours of parts, which repeat after this many. The number on each part tells them apart. */
 export const PART_COLOURS = 8;
+
+export interface HistoryEdit {
+  readonly type: 'undo' | 'redo';
+}
 
 /** Undo and redo, and whatever else starts again, such as a reset. */
 export function HistoryTools({
@@ -12,8 +15,8 @@ export function HistoryTools({
   onEdit,
   children,
 }: {
-  pages: PagesState;
-  onEdit: (edit: PageEdit) => void;
+  pages: { readonly past: readonly unknown[]; readonly future: readonly unknown[] };
+  onEdit: (edit: HistoryEdit) => void;
   children?: ComponentChildren;
 }) {
   const { t } = useLanguage();
@@ -40,4 +43,27 @@ export function HistoryTools({
       {children}
     </div>
   );
+}
+
+const TYPING = 'textarea, input:not([type=radio], [type=checkbox])';
+
+/** Ctrl or Cmd with Z undoes, and with Shift, or Ctrl with Y, redoes. Text fields keep their own. */
+export function undoKeys(event: KeyboardEvent, onEdit: (edit: HistoryEdit) => void): void {
+  if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+  if ((event.target as Element).closest(TYPING) !== null) return;
+  const letter = letterOf(event);
+  if (letter === 'z') {
+    event.preventDefault();
+    onEdit({ type: event.shiftKey ? 'redo' : 'undo' });
+  } else if (letter === 'y') {
+    event.preventDefault();
+    onEdit({ type: 'redo' });
+  }
+}
+
+/** The letter of a key, whichever language the keyboard writes in. */
+export function letterOf(event: KeyboardEvent): string | undefined {
+  const key = event.key.toLowerCase();
+  if (/^[a-z]$/.test(key)) return key;
+  return /^Key[A-Z]$/.test(event.code) ? event.code.slice(3).toLowerCase() : undefined;
 }

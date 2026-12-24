@@ -16,14 +16,20 @@ import { RECORD_STALLS, saveStallTrace } from './trace.ts';
 /**
  * Measures the tools for pages as people use them, inside the shell page: the grid of files of
  * 2,000 and 4,000 pages, making files from one of 100 MB, splitting 2,000 pages into 2,000 files,
- * and carrying a page across 2,000 in reorder. Fails when a budget of SPECS 5.3 is
+ * carrying a page across 2,000 in reorder, and typing on a page and saving 100 texts on 200 pages. Fails when a budget of SPECS 5.3 is
  * exceeded, and then leaves a trace of a run that stalled. First it measures the Largest Contentful
  * Paint of the home page and a tool page on a slow phone. Needs "pnpm build" first. Takes about two
  * minutes, as every browser runs each case twice; the slower run is reported.
  *
  *   pnpm bench:pages --paint   only the Largest Contentful Paint, in half a minute; CI runs it
+ *   pnpm bench:pages --text    only typing and saving text
  */
-const { values: options } = parseArgs({ options: { paint: { type: 'boolean', default: false } } });
+const { values: options } = parseArgs({
+  options: {
+    paint: { type: 'boolean', default: false },
+    text: { type: 'boolean', default: false },
+  },
+});
 const MB = 1_000_000;
 const RUNS = 2;
 const engines = { Chromium: chromium, Firefox: firefox, WebKit: webkit };
@@ -200,6 +206,13 @@ async function measureDrag(page: Page, frame: Frame): Promise<DragTimes> {
 }
 
 async function openTool(browser: Browser, id: string, file: string) {
+  const { page, frame, input } = await openEmpty(browser, id);
+  const grid = frame.evaluate<GridTimes>(MEASURE_GRID);
+  await input.setInputFiles(file);
+  return { page, frame, grid: await grid };
+}
+
+async function openEmpty(browser: Browser, id: string) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   await page.addInitScript(RECORD_STALLS);
   await page.goto(origins.shell + pathOf(id));
@@ -207,9 +220,7 @@ async function openTool(browser: Browser, id: string, file: string) {
   await input.waitFor({ state: 'attached' });
   const frame = page.frames().find((candidate) => candidate.url().startsWith(origins.tool));
   if (frame === undefined) throw new Error('The tool frame did not load');
-  const grid = frame.evaluate<GridTimes>(MEASURE_GRID);
-  await input.setInputFiles(file);
-  return { page, frame, grid: await grid };
+  return { page, frame, input };
 }
 
 const button = (frame: Frame, name: string) => frame.getByRole('button', { name, exact: true });
@@ -229,12 +240,78 @@ interface Result {
   readonly memory: number | undefined;
 }
 
+type Engine = (typeof engines)[keyof typeof engines];
+
+interface TextTimes {
+  /** The longest stall while typing and placing. */
+  readonly typing: number;
+  readonly save: WorkTimes;
+}
+
+const FOUR_PAGES_ON = `(async () => {
+  for (let step = 0; step < 4; step++) {
+    document.querySelector('[data-page=later]').click();
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  }
+})()`;
+
+/** Texts that are added to a file of 200 pages, two on every fourth page. */
+const TEXTS = 100;
+
+/**
+ * Types on a page, counting the longest time in which the page did not react, then saves a file
+ * with 100 texts. The keys come as fast as the browser takes them, which no hand does.
+ */
+async function measureTexts(browserName: string, type: Engine): Promise<TextTimes> {
+  const browser = await type.launch();
+  try {
+    const { page, frame, input } = await openEmpty(browser, 'add-text');
+    await input.setInputFiles(files.pages);
+    const times = await typeAndSave(page, frame);
+    for (const [step, stall] of [
+      ['typing', times.typing],
+      ['save texts', times.save.stall],
+    ] as const) {
+      const name = `pages, ${browserName}, ${step}`;
+      await saveStallTrace(frame, { name, stall, budget: budgets.mainThreadStall });
+    }
+    return times;
+  } finally {
+    await browser.close();
+  }
+}
+
+async function typeAndSave(page: Page, frame: Frame): Promise<TextTimes> {
+  await frame.locator('.stage[data-drawn=true]').waitFor();
+  const add = frame.locator('[data-action=add-item]');
+  await frame.evaluate(`(() => {
+    window.benchStall = 0;
+    let last = performance.now();
+    window.benchTick = setInterval(() => {
+      const now = performance.now();
+      window.benchStall = Math.max(window.benchStall, now - last - 10);
+      last = now;
+    }, 10);
+  })()`);
+  for (let count = 1; count <= TEXTS; count++) {
+    await add.click();
+    const text = `Text ${String(count)} الاسم محمد`;
+    // The first one by key, to measure typing. The others as if pasted.
+    if (count === 1) await page.keyboard.type(text.repeat(10));
+    else await page.keyboard.insertText(text);
+    await page.keyboard.press('Escape');
+    // Four pages on, by one call: a hundred real clicks would take longer than all else.
+    if (count % 2 === 0 && count < TEXTS) await frame.evaluate(FOUR_PAGES_ON);
+  }
+  const typing = await frame.evaluate<number>(
+    '(() => { clearInterval(window.benchTick); return window.benchStall; })()',
+  );
+  const save = await frame.evaluate<WorkTimes>(MEASURE_WORK);
+  return { typing, save };
+}
+
 /** Splitting into 2,000 files is long in WebKit, so it is measured in the first run only. */
-async function measure(
-  browserName: string,
-  type: (typeof engines)[keyof typeof engines],
-  splitsAll: boolean,
-): Promise<Result> {
+async function measure(browserName: string, type: Engine, splitsAll: boolean): Promise<Result> {
   /** Leaves a trace if this step of the run is what goes over the budget. */
   const traced = async <Times extends { readonly stall: number }>(
     frame: Frame,
@@ -317,7 +394,7 @@ async function measure(
 
 /** Mostly waiting for a slow line, so all pages are measured side by side, before anything else. */
 const paints = await Promise.all(
-  (['en', 'ar'] as const).flatMap((locale, row) =>
+  (options.text ? [] : (['en', 'ar'] as const)).flatMap((locale, row) =>
     ['home', 'merge'].map(async (id, column) => {
       const path =
         buildPages(tools, ['en', 'ar']).find((page) => page.id === id && page.locale === locale)
@@ -327,16 +404,18 @@ const paints = await Promise.all(
     }),
   ),
 );
-console.log(
-  [
-    '| Slow 4G, 4x slower, first visit | Largest Contentful Paint (ms) | Element |',
-    '| --- | --- | --- |',
-    ...paints.map(({ page, time, element }) => `| ${page} | ${time.toFixed(0)} | ${element} |`),
-    '',
-  ].join('\n'),
-);
+if (paints.length > 0)
+  console.log(
+    [
+      '| Slow 4G, 4x slower, first visit | Largest Contentful Paint (ms) | Element |',
+      '| --- | --- | --- |',
+      ...paints.map(({ page, time, element }) => `| ${page} | ${time.toFixed(0)} | ${element} |`),
+      '',
+    ].join('\n'),
+  );
 
 const rows: string[] = [];
+const textRows: string[] = [];
 const measured: Measured[] = paints.map(({ page, time }) => ({
   what: `${page}, Largest Contentful Paint (ms)`,
   value: Math.round(time),
@@ -361,8 +440,31 @@ const files = {
   long: path.join(folder, 'long.pdf'),
   huge: path.join(folder, 'huge.pdf'),
   large: path.join(folder, 'large.pdf'),
+  pages: path.join(folder, 'pages.pdf'),
 };
 try {
+  writeFile(files.pages, generatePdf({ kind: 'mixed', pages: 200, bytes: 5 * MB, label: 'pages' }));
+  for (const [browserName, type] of Object.entries(engines)) {
+    const runs: TextTimes[] = [];
+    for (let run = 0; run < RUNS; run++) runs.push(await measureTexts(browserName, type));
+    const worst = (value: (times: TextTimes) => number) => Math.round(Math.max(...runs.map(value)));
+    const [typing, stall] = [worst((times) => times.typing), worst(({ save }) => save.stall)];
+    const budget = budgets.mainThreadStall;
+    measured.push(
+      { what: `${browserName}, longest stall while typing (ms)`, value: typing, budget },
+      { what: `${browserName}, longest stall while saving texts (ms)`, value: stall, budget },
+    );
+    const time = worst(({ save }) => save.time);
+    textRows.push(`| ${[browserName, typing, time, stall].map(String).join(' | ')} |`);
+  }
+  console.log(
+    [
+      '| 100 texts on 200 pages | Typing: longest stall (ms) | Saving (ms) | Saving: longest stall (ms) |',
+      '| --- | --- | --- | --- |',
+      ...textRows,
+      '',
+    ].join('\n'),
+  );
   writeFile(files.long, generatePdf({ kind: 'mixed', pages: 2000, bytes: 20 * MB, label: 'long' }));
   writeFile(files.huge, generatePdf({ kind: 'mixed', pages: 4000, bytes: 20 * MB, label: 'huge' }));
   writeFile(
@@ -370,7 +472,7 @@ try {
     generatePdf({ kind: 'mixed', pages: 200, bytes: 100 * MB, label: 'large' }),
   );
   // One at a time, so that runs do not slow each other down.
-  for (const [browserName, type] of Object.entries(engines)) {
+  for (const [browserName, type] of options.text ? [] : Object.entries(engines)) {
     const runs: Result[] = [];
     for (let run = 0; run < RUNS; run++) runs.push(await measure(browserName, type, run === 0));
     const worst = (value: (result: Result) => number | undefined) => {
@@ -447,11 +549,12 @@ try {
   for (const server of servers) server.kill();
   rmSync(folder, { recursive: true, force: true });
 }
-console.log(
-  [
-    '| Browser | 2,000 pages: first screen of pictures (ms) | 4,000 pages: first screen (ms) | Longest stall (ms) | Scrolling: longest frame (ms) | Frames over 50 ms (%) | Pictures in view after scrolling (ms) | 100 MB: extract half (ms) | 100 MB: rotate all (ms) | 2,000 parts: plan (ms) | 2,000 parts: split (ms) | 100 MB: find files of 10 MB (ms) | Dragging: longest frame (ms) | Dragging: frames over 50 ms (%) | Process memory (MB) |',
-    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
-    ...rows,
-  ].join('\n'),
-);
+if (rows.length > 0)
+  console.log(
+    [
+      '| Browser | 2,000 pages: first screen of pictures (ms) | 4,000 pages: first screen (ms) | Longest stall (ms) | Scrolling: longest frame (ms) | Frames over 50 ms (%) | Pictures in view after scrolling (ms) | 100 MB: extract half (ms) | 100 MB: rotate all (ms) | 2,000 parts: plan (ms) | 2,000 parts: split (ms) | 100 MB: find files of 10 MB (ms) | Dragging: longest frame (ms) | Dragging: frames over 50 ms (%) | Process memory (MB) |',
+      '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+      ...rows,
+    ].join('\n'),
+  );
 enforce(measured);

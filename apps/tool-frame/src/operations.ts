@@ -100,14 +100,8 @@ export const operations: Readonly<Record<ToolRunner['operation'], WorkspaceSetup
     return { name: resultName(name, '-unlocked.pdf'), blob: file, report: { type: 'unlock', had } };
   },
 
-  sign: async (engine, task, onProgress) => {
-    const { contents = [], places = [] } = task.input.stamps ?? {};
-    return changed(engine, task, '-signed.pdf', (id) =>
-      engine.stamp(id, contents, places, (share) => {
-        onProgress(share * SHARE_OF_MAKING);
-      }),
-    );
-  },
+  sign: (engine, task, onProgress) => placed(engine, task, '-signed.pdf', onProgress),
+  'add-text': (engine, task, onProgress) => placed(engine, task, '-text-added.pdf', onProgress),
 
   watermark: (engine, task, onProgress) =>
     stamped(engine, task, stampPlanners.watermark, '-watermarked.pdf', onProgress),
@@ -182,6 +176,17 @@ export const operations: Readonly<Record<ToolRunner['operation'], WorkspaceSetup
   },
 };
 
+/** Puts what people placed on the pages, each thing where they left it. */
+async function placed(
+  engine: RemoteEngine,
+  task: Task,
+  suffix: string,
+  onProgress: OnProgress,
+): Promise<NamedBlob> {
+  return stampedCopy(engine, task, suffix, task.input.stamps, onProgress);
+}
+
+/** Puts what the options say on the pages. */
 async function stamped(
   engine: RemoteEngine,
   task: Task,
@@ -190,7 +195,17 @@ async function stamped(
   onProgress: OnProgress,
 ): Promise<NamedBlob> {
   const { options, input } = task;
-  const { contents, places } = await plan(engine, { options, input, pages: onePdf(task).pages });
+  const stamps = await plan(engine, { options, input, pages: onePdf(task).pages });
+  return stampedCopy(engine, task, suffix, stamps, onProgress);
+}
+
+function stampedCopy(
+  engine: RemoteEngine,
+  task: Task,
+  suffix: string,
+  { contents, places }: NonNullable<Task['input']['stamps']> = { contents: [], places: [] },
+  onProgress: OnProgress,
+): Promise<NamedBlob> {
   return changed(engine, task, suffix, (id) =>
     engine.stamp(id, contents, places, (share) => {
       onProgress(share * SHARE_OF_MAKING);

@@ -135,6 +135,28 @@ describe('how it looks', () => {
     expect(pixels[35 * 200 + 25]).toBeLessThan(200);
   });
 
+  test('text can have paper of its own, which covers what is under it', async () => {
+    const black = pageWith('', '0 g 0 0 200 100 re f');
+    const text = {
+      type: 'text',
+      text: 'IIII',
+      size: 20,
+      color: BLACK,
+      direction: 'auto',
+      align: 'start',
+    } as const;
+    const lightAt = async (content: StampContent) => {
+      const pdf = await stamp(black, [content], [at(20, 30)]);
+      const pixels = pdf
+        .loadPage(0)
+        .toPixmap(mupdf.Matrix.identity, mupdf.ColorSpace.DeviceGray, false)
+        .getPixels();
+      return pixels[32 * 200 + 22];
+    };
+    expect(await lightAt(text)).toBe(0);
+    expect(await lightAt({ ...text, background: [1, 1, 1] })).toBe(255);
+  });
+
   test('a picture, upright and with its proportions', async () => {
     const picture: StampContent = {
       type: 'picture',
@@ -161,6 +183,22 @@ describe('what happens to the document', () => {
     // They ignore a state restored without having been saved, so the scale stays.
     const page = pageWith('', '2 0 0 2 0 0 cm Q 10 10 20 20 re f');
     expect(inkBox(await stamp(page, [square], [at(300, 300)]))).toEqual([20, 40, 60, 80]);
+  });
+
+  test('what people wrote is content for programs that read aloud, a stamp is not', async () => {
+    const contentWith = async (more: Partial<StampPlace>) => {
+      const pdf = await stamp(pageWith(''), [square], [at(20, 30, more)]);
+      let all = '';
+      pdf
+        .findPage(0)
+        .get('Contents')
+        .forEach((piece) => {
+          all += piece.readStream().asString();
+        });
+      return all;
+    };
+    expect(await contentWith({})).toContain('/Artifact BMC');
+    expect(await contentWith({ isContent: true })).not.toContain('/Artifact');
   });
 
   test('the same content on many pages is stored once', async () => {

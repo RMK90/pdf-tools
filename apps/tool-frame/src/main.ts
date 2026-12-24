@@ -12,6 +12,7 @@ import { startEngine, textFonts } from '@pdf-tools/pdf-core/browser';
 import type { FrameTool } from '@pdf-tools/tools';
 import { mountTool } from '@pdf-tools/ui';
 import { readPicture, readStampPicture } from './pictures/decode.ts';
+import { pageFonts } from './page-fonts.ts';
 import { operations } from './operations.ts';
 import { statusOf } from './status.ts';
 import { stampPlanners, type StampPlanner } from './stamping.ts';
@@ -39,9 +40,11 @@ function show(
     multiFile: tool.multiFile,
     showsPages:
       tool.run.pages !== undefined ? 'grid' : tool.run.stage !== undefined ? 'stage' : 'none',
-    readsForm: tool.run.stage === 'form',
+    readsForm: tool.run.stage === 'form' || tool.run.stage === 'text',
     readsProperties: tool.run.editsProperties === true,
-    ...(tool.run.writesText === true ? { textFonts } : {}),
+    ...(tool.run.writesText === true
+      ? { textFonts: tool.run.stage === 'text' ? pageFonts : textFonts }
+      : {}),
     readStampPicture,
     planStamps: tool.run.stage === 'preview' ? plannerOf(tool.run.operation) : undefined,
     maxBytes,

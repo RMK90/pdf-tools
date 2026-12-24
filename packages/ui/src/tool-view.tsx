@@ -17,6 +17,8 @@ import { defaultsOf, OptionsPanel } from './options-panel.tsx';
 import { PageGrid } from './page-grid.tsx';
 import { keptPages, type PageChoice, type PageNotice, type PagesState } from './pages.ts';
 import { emptySigning, signingInput, SignTool } from './sign-tool.tsx';
+import { emptyText, textInput } from './text-items.ts';
+import { TextTool } from './text-tool.tsx';
 import { StampPicture, StampPreview, stampProblem, type StampProblem } from './stamp-preview.tsx';
 import { outputParts } from './split-parts.ts';
 import { LanguageProvider, Parts, useLanguage } from './text.tsx';
@@ -54,11 +56,13 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
   });
   const newPassword = useRef<NewPasswordHandle>(null);
   const [signing, setSigning] = useState(emptySigning);
+  const [texts, setTexts] = useState(emptyText);
   const [formValues, setFormValues] = useState<FormValues>({});
   // Places on pages and values of fields belong to one file. Signatures stay for the next one.
   const fileKey = state.files[0]?.key;
   useEffect(() => {
     setSigning(({ made }) => ({ ...emptySigning, made }));
+    setTexts(emptyText);
     setFormValues({});
     setProperties(undefined);
   }, [fileKey]);
@@ -77,6 +81,7 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
   /** Undefined when something is still missing, which the interface then says. */
   const inputOf = (): WorkInput | undefined => {
     if (tool.run.stage === 'sign') return { stamps: signingInput(signing) };
+    if (tool.run.stage === 'text') return { stamps: textInput(texts) };
     if (tool.run.stage === 'form') return { formValues };
     if (tool.run.editsProperties === true) {
       return shownProperties === undefined ? undefined : { properties: shownProperties };
@@ -90,6 +95,8 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
     switch (tool.run.stage) {
       case 'sign':
         return signing.placed.length === 0 ? 'sign.needsOne' : undefined;
+      case 'text':
+        return texts.items.length === 0 ? 'text.needsOne' : undefined;
       case 'preview': {
         const texts = tool.fields.filter(({ type }) => type === 'text').map(({ name }) => name);
         const count = state.pages?.items.length ?? 1;
@@ -174,6 +181,16 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
           )}
           {tool.run.stage === 'sign' && pages !== undefined && (
             <SignTool model={model} pages={pages} state={signing} onChange={setSigning} />
+          )}
+          {tool.run.stage === 'text' && pages !== undefined && (
+            <TextTool
+              key={fileKey}
+              model={model}
+              pages={pages}
+              form={state.form}
+              state={texts}
+              onChange={setTexts}
+            />
           )}
           {tool.run.stage === 'form' && pages !== undefined && state.form !== undefined && (
             <FormFill
@@ -459,7 +476,8 @@ type PageProblem =
   | 'pages.keepOne'
   | StampProblem
   | CropProblem
-  | 'sign.needsOne';
+  | 'sign.needsOne'
+  | 'text.needsOne';
 
 function pageProblem(run: ToolRunner, pages: PagesState | undefined): PageProblem | undefined {
   if (run.pages === undefined || pages === undefined) return undefined;

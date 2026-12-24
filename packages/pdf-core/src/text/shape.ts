@@ -2,13 +2,19 @@ import * as mupdf from 'mupdf';
 import { EngineError } from '../engine.ts';
 import { pairBrackets } from './brackets.ts';
 import type { FontName, TextFonts } from './fonts.ts';
+import { directionOf, fitText } from './wrap.ts';
 
 export interface TextStyle {
   /** In points. */
   readonly size: number;
-  /** Where lines begin, and how neighbouring runs of both directions are ordered. */
-  readonly direction: 'ltr' | 'rtl';
+  /**
+   * Where lines begin, and how neighbouring runs of both directions are ordered. "auto" takes it
+   * from the first letter of each paragraph.
+   */
+  readonly direction: 'ltr' | 'rtl' | 'auto';
   readonly align: 'start' | 'center' | 'end';
+  /** In points. Longer lines are broken. Without it, only where the text has a line break. */
+  readonly maxWidth?: number;
 }
 
 export interface Glyph {
@@ -20,10 +26,14 @@ export interface Glyph {
   /** From the left and the bottom of the box, in points. */
   readonly x: number;
   readonly y: number;
+  /** Its position in the list of lines. */
+  readonly line: number;
 }
 
-/** Text as glyphs in a box, in the order they are written: from left to right in each line. */
+/** Text as glyphs in a box, in the order in which the text is read. */
 export interface ShapedText {
+  /** What each line says. */
+  readonly lines: readonly string[];
   readonly glyphs: readonly Glyph[];
   readonly width: number;
   readonly height: number;
@@ -39,36 +49,45 @@ const LAYOUT_WIDTH = 30_000;
 
 /**
  * Turns text into glyphs with the layout engine of MuPDF, which joins Arabic letters, places
- * marks and orders runs of both directions. Lines break only where the text has a line break.
+ * marks and orders runs of both directions.
  */
 export function shapeText(fonts: TextFonts, text: string, style: TextStyle): ShapedText {
-  const { size, direction, align } = style;
+  const { size, align, maxWidth } = style;
+  const scale = size / LAYOUT_SIZE;
   const lines = text
     .replaceAll('\t', ' ')
     .split(/\r\n?|\n/)
-    .map((line) => shapeLine(fonts, line, direction));
-  const scale = size / LAYOUT_SIZE;
+    .flatMap((paragraph) => {
+      const direction = style.direction === 'auto' ? directionOf(paragraph) : style.direction;
+      const shape = (line: string) => shapeLine(fonts, line, direction);
+      const pieces =
+        maxWidth === undefined
+          ? [paragraph]
+          : fitText(paragraph, maxWidth / scale, (piece) => shape(piece).width);
+      return pieces.map((piece) => ({ ...shape(piece), text: piece, direction }));
+    });
   const width = Math.max(...lines.map((line) => line.width)) * scale;
-  const toRight = {
-    start: direction === 'rtl' ? 1 : 0,
-    center: 0.5,
-    end: direction === 'rtl' ? 0 : 1,
-  };
   const pitch = LINE_HEIGHT * size;
   return {
+    lines: lines.map((line) => line.text),
     width,
     height: lines.length * pitch,
     glyphs: lines.flatMap((line, index) => {
+      const startsRight = line.direction === 'rtl' ? 1 : 0;
+      const toRight = { start: startsRight, center: 0.5, end: 1 - startsRight };
       const left = (width - line.width * scale) * toRight[align];
       const baseline = (lines.length - index) * pitch - BASELINE * size;
       return line.glyphs.map((glyph) => ({
         ...glyph,
         x: left + glyph.x * scale,
         y: baseline + glyph.y * scale,
+        line: index,
       }));
     }),
   };
 }
+
+type Direction = 'ltr' | 'rtl';
 
 interface Placed {
   readonly font: FontName;
@@ -77,14 +96,13 @@ interface Placed {
   readonly x: number;
   readonly y: number;
   readonly isRtl: boolean;
-  readonly run: number;
 }
 
 function shapeLine(
   fonts: TextFonts,
   line: string,
-  direction: TextStyle['direction'],
-): { readonly glyphs: readonly Omit<Placed, 'isRtl' | 'run'>[]; readonly width: number } {
+  direction: Direction,
+): { readonly glyphs: readonly Omit<Placed, 'isRtl'>[]; readonly width: number } {
   if (line === '') return { glyphs: [], width: 0 };
   if (/\p{Cc}/u.test(line)) throw new EngineError('unsupported-text');
   const placed = layOut(fonts, pairBrackets(line, direction), direction);
@@ -92,20 +110,22 @@ function shapeLine(
   const left = Math.min(...placed.map(({ x }) => x));
   return {
     width: right - left,
-    glyphs: inWritingOrder(fonts, placed).map(({ font, glyph, text, x, y }) => ({
-      font,
-      glyph,
-      text,
-      x: x - left,
-      y,
-    })),
+    glyphs: placed
+      .flatMap((glyph) => oneByOne(fonts, glyph))
+      .map(({ font, glyph, text, x, y }) => ({
+        font,
+        glyph,
+        text,
+        x: x - left,
+        y,
+      })),
   };
 }
 
 const advanceOf = (fonts: TextFonts, { font, glyph }: Pick<Placed, 'font' | 'glyph'>) =>
   fonts[font].font.advanceGlyph(glyph) * LAYOUT_SIZE;
 
-function layOut(fonts: TextFonts, line: string, direction: TextStyle['direction']): Placed[] {
+function layOut(fonts: TextFonts, line: string, direction: Direction): Placed[] {
   mupdf.installLoadFontFunction((name, script) => {
     if (name === 'latin') return fonts.latin.font;
     return script === 'Arabic' ? fonts.arabic.font : null;
@@ -129,7 +149,6 @@ function layOut(fonts: TextFonts, line: string, direction: TextStyle['direction'
 
 function read(fonts: TextFonts, page: mupdf.Page): Placed[] {
   const placed: Placed[] = [];
-  let run = 0;
   let baseline: number | undefined;
   const strange: number[] = [];
   const nameOf = (font: mupdf.Font): FontName | undefined =>
@@ -137,9 +156,6 @@ function read(fonts: TextFonts, page: mupdf.Page): Placed[] {
   const device = new mupdf.Device({
     fillText(text) {
       text.walk({
-        beginSpan() {
-          run++;
-        },
         showGlyph(font, matrix, glyph, unicode, _mode, level) {
           // Marks of direction have done their work.
           if (unicode === 0x200e || unicode === 0x200f) return;
@@ -159,7 +175,7 @@ function read(fonts: TextFonts, page: mupdf.Page): Placed[] {
           // Letters rest on the line. Marks are placed from it.
           baseline ??= y;
           const isRtl = level % 2 === 1;
-          placed.push({ font: name, glyph, text: letter, x, y: baseline - y, isRtl, run });
+          placed.push({ font: name, glyph, text: letter, x, y: baseline - y, isRtl });
         },
       });
     },
@@ -175,38 +191,21 @@ function read(fonts: TextFonts, page: mupdf.Page): Placed[] {
 }
 
 /**
- * The order in which programs that make PDFs write glyphs, and in which readers expect them when
- * someone searches or copies: every line from left to right, also where it reads the other way.
- */
-function inWritingOrder(fonts: TextFonts, placed: readonly Placed[]): Placed[] {
-  const runs: Placed[][] = [];
-  for (const glyph of placed) {
-    const last = runs.at(-1);
-    if (last?.[0]?.run === glyph.run && last[0].isRtl === glyph.isRtl) last.push(glyph);
-    else runs.push([glyph]);
-  }
-  const left = (run: readonly Placed[]) => Math.min(...run.map(({ x }) => x));
-  return runs
-    .sort((one, other) => left(one) - left(other))
-    .flatMap((run) =>
-      run[0]?.isRtl === true ? run.toReversed().flatMap((glyph) => oneByOne(fonts, glyph)) : run,
-    );
-}
-
-/**
- * Readers turn right-to-left text around letter by letter, which would swap the letters of a glyph
- * that stands for two, such as lam-alef. So the glyph stands for the first, and blanks on top of
- * it for the others.
+ * Some readers turn the letters of a right-to-left glyph that stands for several around, such as
+ * those of lam-alef. So the glyph stands for the first, and blanks on top of it for the others.
  */
 function oneByOne(fonts: TextFonts, glyph: Placed): Placed[] {
   const [first = '', ...others] = glyph.text;
-  if (others.length === 0) return [glyph];
+  if (!glyph.isRtl || others.length === 0) return [glyph];
   const step = advanceOf(fonts, glyph) / (others.length + 1);
   const blank = fonts[glyph.font].font.encodeCharacter(' '.charCodeAt(0));
   return [
-    ...others
-      .reverse()
-      .map((text, index) => ({ ...glyph, glyph: blank, text, x: glyph.x + step * index })),
     { ...glyph, text: first },
+    ...others.map((text, index) => ({
+      ...glyph,
+      glyph: blank,
+      text,
+      x: glyph.x + step * (others.length - 1 - index),
+    })),
   ];
 }

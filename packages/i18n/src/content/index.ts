@@ -1,4 +1,5 @@
 import type { Locale } from '../locales.ts';
+import { addText } from './add-text.ts';
 import { compress } from './compress.ts';
 import { compressToSize } from './compress-to-size.ts';
 import { deletePages } from './delete-pages.ts';
@@ -38,6 +39,7 @@ export const toolContent: Readonly<Record<string, ToolContent<Locale>>> = {
   protect,
   unlock,
   sign,
+  'add-text': addText,
   'fill-form': fillForm,
   flatten,
   watermark,

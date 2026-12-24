@@ -1,9 +1,11 @@
-import type {
-  CompressSettings,
-  FlattenSettings,
-  FormValues,
-  MergeOptions,
-  SizeSettings,
+import {
+  markContent,
+  marks,
+  type CompressSettings,
+  type FlattenSettings,
+  type FormValues,
+  type MergeOptions,
+  type SizeSettings,
 } from '@pdf-tools/pdf-core';
 import { fieldsPng, photoJpeg } from '../../../fixtures/pictures.ts';
 import { AWKWARD_PASSWORD, fixture, fixtures } from '../../../fixtures/index.ts';
@@ -35,6 +37,18 @@ const filledIn = {
   country: ['Qatar'],
   colours: ['Red'],
 };
+
+/** What each box of text says. The file has to give back exactly this, see test/add-text.test.ts. */
+export const typedTexts = [
+  { text: 'Full name: Zoë Ünal', align: 'start' },
+  { text: 'الاسم الكامل: محمد بن علي', align: 'start' },
+  { text: 'افتح ملف PDF باستخدام Chrome (12) الآن', align: 'start' },
+  { text: 'كَتَبَ مُحَمَّدٌ لا إلى الأَبَد', align: 'start' },
+  { text: 'رقم 1234 و ١٢٣٤', align: 'start' },
+  { text: 'Street 12\nشارع ١٢\nDoha', align: 'start' },
+  { text: 'one\nand a longer line', align: 'center' },
+  { text: 'واحد\nوسطر أطول منه', align: 'end' },
+] as const;
 
 /** Each has a file in packages/golden/golden, which Node and every browser must match. */
 export const goldenCases: readonly GoldenCase[] = [
@@ -125,6 +139,8 @@ export const goldenCases: readonly GoldenCase[] = [
   unlock('structure'),
   // Text and lines on pages (docs/tools/stamps.md), also on turned and cropped ones.
   ...['plain', 'structure', 'geometry', 'encrypted-aes-256', 'forms'].map(stamp),
+  // Text that people type (docs/tools/add-text.md), on pages of every kind.
+  ...['plain', 'structure', 'geometry', 'encrypted-aes-256', 'forms'].map(addText),
   // Forms (docs/tools/forms.md).
   ...[false, true].flatMap((flatten) => [
     fill('forms', filledIn, flatten),
@@ -209,6 +225,51 @@ function stamp(name: string): GoldenCase {
         { content: 1, page: 0, at: [100, 80], size: [120, 60], rotation: -20 },
         { content: 1, page: 0, at: [150, 150], opacity: 0.3, below: true },
       ],
+    },
+    inputs: inputs([name]),
+  };
+}
+
+function addText(name: string): GoldenCase {
+  const colours = [
+    [0, 0, 0],
+    [0.05, 0.15, 0.6],
+    [0.7, 0.05, 0.05],
+  ] as const;
+  const text = { type: 'text', size: 9, direction: 'auto', maxWidth: 190 } as const;
+  const white = { background: [1, 1, 1] } as const;
+  // The crop box of one page is only 200 by 300 points, so everything stays inside that.
+  const pages = name === 'geometry' ? [0, 1, 2, 3, 4, 5, 6, 7] : [0];
+  const heights = typedTexts.map((one) => one.text.split('\n').length * 16 + 4);
+  const top = (at: number) => 20 + heights.slice(0, at).reduce((sum, height) => sum + height, 0);
+  return {
+    name: `add-text-${name}`,
+    operation: {
+      type: 'stamp',
+      contents: [
+        ...typedTexts.map((one, at) => ({
+          ...text,
+          ...one,
+          color: colours[at % colours.length] ?? colours[0],
+          ...(at === 2 ? white : {}),
+        })),
+        ...marks.map((mark, at) => markContent(mark, colours[at] ?? colours[0])),
+      ],
+      places: pages.flatMap((page) => [
+        ...typedTexts.map((_, content) => ({
+          content,
+          page,
+          at: [5, top(content)] as const,
+          isContent: true,
+        })),
+        ...marks.map((_, at) => ({
+          content: typedTexts.length + at,
+          page,
+          at: [20 + at * 20, 270] as const,
+          size: [14, 14] as const,
+          isContent: true,
+        })),
+      ]),
     },
     inputs: inputs([name]),
   };
