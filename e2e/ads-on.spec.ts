@@ -7,7 +7,8 @@ import { adBuilds, adUnits } from '../playwright.config.ts';
 import { chooseFiles, controls, download, merge, pdfFile } from './frame.ts';
 import { isAskedOfGoogle, standInForGoogle } from './google-ads.ts';
 import { expectNoNetwork } from './no-network.ts';
-import { pages } from './site.ts';
+import { config, pages } from './site.ts';
+import { expectValuesInPlace } from './values.ts';
 
 /**
  * The build that goes live once ads are turned on, with a stand-in for Google. What the page around
@@ -108,6 +109,10 @@ for (const { path, id } of samples) {
         all.map((frame) => (frame as HTMLIFrameElement).contentDocument === null),
       );
     expect(frames).toEqual(units.map(() => true));
+
+    // Our page around the ads. What Google puts into its frames is not ours.
+    const found = await new AxeBuilder({ page }).exclude('ins').exclude('iframe').analyze();
+    expect(found.violations.map((violation) => violation.id)).toEqual([]);
 
     if (id === 'merge') {
       const toolBox = await page.locator('#tool-frame').boundingBox();
@@ -210,6 +215,17 @@ test('an ad goes when its place changes size, and is not asked for again', async
   expect(asked()).toBe(before);
 });
 
+test('ads come also when the tool does not start', async ({ page, context }) => {
+  await standInForGoogle(context);
+  await page.clock.install();
+  await page.route(`${tool}/**`, (route) => route.abort());
+  await page.goto(`${shell}/en/merge-pdf/`);
+  await expect(page.locator('#tool-frame')).toHaveAttribute('data-frame', 'waiting');
+  await page.clock.runFor(11_000);
+  await expect(page.locator('#tool-frame')).toHaveAttribute('data-frame', 'late');
+  await settled(page);
+});
+
 /** The one that matters most: ads around the tool change nothing about what the tool sends. */
 for (const { path, locale } of mergePages) {
   test(`${path} sends nothing from the tool while ads around it do`, async ({ page, context }) => {
@@ -262,6 +278,7 @@ for (const { path, locale } of pages.filter(({ legal }) => legal === 'privacy'))
     ]) {
       await expect(section.locator(`a[href="${address}"]`)).toHaveCount(1);
     }
+    if (locale === 'ar') await expectValuesInPlace(page, ['Google', config.operator.name]);
     // Every Latin name stands apart from the sentence around it, as the operator does.
     const loose = await section.locator('p').evaluateAll((all) =>
       all.map((text) => {

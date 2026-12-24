@@ -41,7 +41,11 @@ async function injectListeners(page: Page): Promise<void> {
           target.addEventListener(type, () => window.seen.events.push(type), true);
         }
       }
-      window.addEventListener('message', (event) => window.seen.messages.push(event.data), true);
+      window.addEventListener('message', (event) => {
+        // Only what the tool says. Ads around it have frames that talk too.
+        const tool = document.querySelector('#tool-frame iframe').contentWindow;
+        if (event.source === tool) window.seen.messages.push(event.data);
+      }, true);
     `,
   });
 }
