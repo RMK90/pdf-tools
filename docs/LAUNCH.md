@@ -3,9 +3,8 @@
 The steps for the owner to put the site on its own domain, in order. Everything up to step 7 can be
 undone. Step 8 makes the site public.
 
-**Done:** steps 1, 2 and 4, and a rehearsal of step 5 on 2026-12-24 (S16). **Left:** the settings of step 3, the confirmation of the lawyer for
-the wording of the governing law, and steps 5 to 10. The launch checklist in `PROJECT_STATE.md` lists
-what else must be true first.
+**Live since 2026-12-24, 15:34 UTC** (S18, commit fdc8cf7). **Left:** the redirect rule of step 2, step 10, and
+the lawyer's confirmation of the wording of the governing law, which did not hold the launch (D-099).
 
 Menu names at Cloudflare are those of 2026-12-23 and may move. The tests of step 9 say whether the
 result is right, whatever the menus are called.
@@ -23,11 +22,11 @@ result is right, whatever the menus are called.
 ## 2. The domain (done, except the redirect)
 
 `unseenkit.com` is registered at Cloudflare, with renewal by itself and the lock against transfers.
-The pages will be at `www.unseenkit.com` and the tools at `tool.unseenkit.com` (D-091). They differ
+The pages are at `www.unseenkit.com` and the tools at `tool.unseenkit.com` (D-091). They differ
 because that wall keeps ads away from documents. Create no DNS records for them: the deployment does
 that, and an existing record with the same name stops it.
 
-**Left, after step 8:** visitors who type the bare domain reach nothing until it has a redirect rule at
+**Left:** visitors who type the bare domain reach nothing until it has a redirect rule at
 Cloudflare: Rules, Redirect Rules, template "Redirect from root to WWW".
 
 ## 3. Settings of the domain at Cloudflare

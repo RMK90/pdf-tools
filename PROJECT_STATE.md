@@ -2,13 +2,14 @@
 
 Living status file. Claude Code updates it at the end of every session. Read it first.
 
-Last updated: 2026-12-24 (after S17)
+Last updated: 2026-12-24 (after S18)
 
 ## Current position
 
 - **Phase:** 1, Browser tools and launch. Approved by the owner while the gate of Phase 0 is still open
-- **Last session:** S17, bold text in `add-text` (done; nothing is live)
-- **Next session:** S18, scope to be set by the planning chat
+- **Live:** https://www.unseenkit.com, since 2026-12-24, 15:34 UTC, from commit fdc8cf7
+- **Last session:** S18, the launch (done)
+- **Next session:** S19, scope to be set by the planning chat
 - **Open gate of Phase 0:** the competitor test. Its kit is ready, see `docs/COMPETITOR_TEST.md`. The deployed skeleton is done: staging, see below
 - **Gate for this phase:** every tool meets the definition of done, see `ROADMAP.md`
 
@@ -34,6 +35,7 @@ Last updated: 2026-12-24 (after S17)
 - S14: every size and format page has facts and questions of its own, from measuring the tools (`pnpm sizes:measure`, `docs/tools/measured-sizes.md`), is linked from its tool and its siblings, and is offered by the search of the home page. A crawl test, and a test that no page repeats another (D-081). All 44 Arabic descriptions rewritten, with direct verbs (D-083, `docs/sessions/S14-texts.md`). Largest Contentful Paint has an enforced budget of 2,000 ms, also in CI (D-082). Benchmarks leave a trace of a run that stalls, see `scripts/bench/trace.ts`. The service worker waits until after launch (D-080)
 - S15: `add-text`, the 22nd browser tool: text, marks and the date anywhere on a page, with undo and redo (D-084). Text that any tool writes is stored in reading order (D-085). The resize handle no longer covers small things on a phone. Tool pages share at most three questions and 60% of their text (D-086). Descriptions of size pages promise nothing (D-087). No Arabic text says «يتم» or «تتم». Browser tests follow the free memory, Firefox and WebKit run in two parts in CI (D-089). Session reports are kept in `docs/sessions/` (D-088)
 - S16: the name UnseenKit, operator, address and governing law in `scripts/deploy/production.env`, which staging shows too (D-090 to D-095). Icons and pictures for sharing, made by `pnpm pictures:build` and committed. A sentence about forwarded mail on the privacy page. `pnpm check:zone` checks the settings of the domain with a page that it removes again (D-097). The production deployment was rehearsed with the real values and passed
+- S18: the public site was published on 2026-12-24 at 15:34 UTC, from commit fdc8cf7. `pnpm check:zone` said "right" for every setting just before, and the live checks passed just after
 - S17: bold in `add-text`, for a whole box, with Vazirmatn Bold and Noto Sans Bold, which only this tool loads (D-098). `bench:pages --text` mixes both weights, and `bench:mobile` measures a first visit to this tool
 
 ## Tools against the definition of done
@@ -73,7 +75,7 @@ Nothing.
 
 | Session | Scope |
 | --- | --- |
-| S18 | To be set by the planning chat |
+| S19 | To be set by the planning chat |
 
 ### Candidates from the keyword research
 
@@ -103,7 +105,7 @@ Deployed from this computer with `pnpm deploy:staging`, checked with `pnpm test:
 
 ## Launch checklist
 
-Items that must be true before the public launch.
+The site went live on 2026-12-24 (S18). What is still open here did not hold the launch, by decision of the owner (D-099).
 
 The steps are in `docs/LAUNCH.md`.
 
@@ -115,8 +117,8 @@ The steps are in `docs/LAUNCH.md`.
 - Network Error Logging stays on at Cloudflare (D-101). If it is ever turned off, remove the sentence about its reports from the privacy page in the same change, in both languages.
 - Done: `pnpm deploy:production --dry-run` passed with the real values on 2026-12-24. The real deployment runs every check again.
 - Email obfuscation, automatic web analytics and Rocket Loader are off at Cloudflare. Otherwise the privacy page is not true.
-- **`pnpm check:zone` says "right" for every setting** of the domain, before the launch. On 2026-12-24 it did not: see `docs/LAUNCH.md` step 3.
-- The live checks of the public site pass (`pnpm test:live:production`, or the workflow "Live checks").
+- Done: `pnpm check:zone` said "right" for every setting of the domain on 2026-12-24, just before the launch.
+- Done: the live checks of the public site passed on 2026-12-24 (`pnpm test:live:production`, or the workflow "Live checks"). Repeat them after every deployment.
 - **The change that turns on ads also updates the privacy page**, in both languages: the provider, what it receives, and "ads cannot read your file". The build fails if only one of them changes.
 - Keyword research with titles and addresses adjusted to it: done in S13, see `docs/KEYWORDS.md`.
 - Connect Google Search Console and Bing Webmaster Tools at launch. Their values go into the same settings file. Review the real queries against `docs/KEYWORDS.md` four to six weeks later.
@@ -132,7 +134,9 @@ The steps are in `docs/LAUNCH.md`.
 | Have the privacy page and the terms reviewed by a person with legal training | Done by the owner's report: a lawyer they know found both fine. No written legal opinion (D-094) |
 | Read and approve the privacy page and the terms | Done on 2026-12-24 (D-094) |
 | Have the lawyer confirm the wording of the governing law | Open (D-095) |
-| Set the four settings of the domain at Cloudflare, see `docs/LAUNCH.md` step 3 | Open |
+| Set the four settings of the domain at Cloudflare, see `docs/LAUNCH.md` step 3 | Done on 2026-12-24, checked with `pnpm check:zone` |
+| Add the redirect rule from `unseenkit.com` to `www.unseenkit.com`, see `docs/LAUNCH.md` step 2 | Open |
+| Register the site with Google and Bing, see `docs/LAUNCH.md` step 10 | Open, after the redirect rule |
 | Read the Arabic of the new tool, the new questions and the 12 changed descriptions, see `docs/sessions/S15-texts.md` | Done: approved with four changes, made in S16 (D-096) |
 | Choose the operator name, a public contact address and the governing law | Done (D-093, D-095) |
 
@@ -210,3 +214,4 @@ Filled in once the test library has files.
 | S15 | 2026-12-24 | s15a-add-text, s15b-texts, s15c-checks, s15d-report | Done: tool for adding text, questions of their own for seven tool pages, steadier and faster checks. Corpus criterion pending |
 | S16 | 2026-12-24 | s16a-name, s16b-texts, s16c-zone, s16d-report | Done: public name, settings, icons, check of the domain, rehearsal of the launch. Two settings of the domain must still change |
 | S17 | 2026-12-24 | s17-bold, s17b-report | Done: bold text in `add-text`, on staging. Corpus criterion pending |
+| S18 | 2026-12-24 | s18a-nel, s18b-launch | Done: the public site is live, from commit fdc8cf7 |
