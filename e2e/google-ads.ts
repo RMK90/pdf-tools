@@ -62,6 +62,10 @@ export async function standInForGoogle(
   { hasChoice = false } = {},
 ): Promise<StandIn> {
   const seen: StandIn = { asked: [], others: [] };
+  // Counted here and not in the route: Firefox reports what it asks for while offline, but routes none of it.
+  context.on('request', (request) => {
+    if (isAskedOfGoogle(request.url())) seen.asked.push(request);
+  });
   await context.route(
     ({ protocol, hostname }) => protocol.startsWith('http') && hostname !== 'localhost',
     async (route) => {
@@ -71,7 +75,6 @@ export async function standInForGoogle(
         return;
       }
       const headers = { 'access-control-allow-origin': '*' };
-      if (isAskedOfGoogle(url)) seen.asked.push(route.request());
       if (url.startsWith(`${LOADER}?`)) {
         await route.fulfill({ headers, contentType: 'text/javascript', body: loader(hasChoice) });
       } else if (url.startsWith(`${AD}?`)) {

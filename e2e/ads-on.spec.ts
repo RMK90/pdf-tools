@@ -228,17 +228,17 @@ for (const { path, locale } of mergePages) {
         frame = found;
         await settled(page);
         await chooseFiles(frame, [pdfFile('one.pdf', 2), pdfFile('two.pdf', 1)]);
-        before = google.asked.length;
       },
       async operate() {
+        before = google.asked.length;
         await merge(frame);
         const { done } = controls(frame, locale).texts;
         await expect(frame.getByRole('heading', { name: done })).toBeFocused();
         await download(page, frame);
+        // The ads were not quiet meanwhile, or this would prove nothing.
+        await expect.poll(() => google.asked.length).toBeGreaterThan(before);
       },
     });
-    // The ads were not quiet meanwhile, or this would prove nothing.
-    expect(google.asked.length).toBeGreaterThan(before);
     expect(google.asked.some((request) => request.frame() === frame)).toBe(false);
     // Google cannot put anything into the tool or the storage of its origin either.
     expect(await frame.evaluate(() => [document.cookie, localStorage.length])).toEqual(['', 0]);
