@@ -3,8 +3,8 @@
 The steps for the owner to put the site on its own domain, in order. Everything up to step 7 can be
 undone. Step 8 makes the site public.
 
-**Live since 2026-12-24, 15:34 UTC** (S18, commit fdc8cf7). **Left:** the redirect rule of step 2, step 10, and
-the lawyer's confirmation of the wording of the governing law, which did not hold the launch (D-099).
+**Live since 2026-12-24, 15:34 UTC** (S18, commit fdc8cf7). **Left:** the
+lawyer's confirmation of the wording of the governing law, which did not hold the launch (D-099).
 
 Menu names at Cloudflare are those of 2026-12-23 and may move. The tests of step 9 say whether the
 result is right, whatever the menus are called.
@@ -26,8 +26,7 @@ The pages are at `www.unseenkit.com` and the tools at `tool.unseenkit.com` (D-09
 because that wall keeps ads away from documents. Create no DNS records for them: the deployment does
 that, and an existing record with the same name stops it.
 
-**Left:** visitors who type the bare domain reach nothing until it has a redirect rule at
-Cloudflare: Rules, Redirect Rules, template "Redirect from root to WWW".
+Visitors who type the bare domain are sent to "www" by a redirect rule at Cloudflare: Rules, Redirect Rules, template "Redirect from root to WWW".
 
 ## 3. Settings of the domain at Cloudflare
 
@@ -117,16 +116,17 @@ from the Worker at Cloudflare instead.
 
 ## 10. Search engines
 
-1. Google Search Console: add a property of the kind "URL prefix" for the address of the pages. Choose
-   "HTML tag" and copy only the value of `content` to `GOOGLE_SITE_VERIFICATION`.
-2. Bing Webmaster Tools: add the site, choose "HTML Meta Tag", and copy the value of `content` to
-   `BING_SITE_VERIFICATION`. Bing can also take the site over from Google.
-3. Commit, merge and publish again (step 8), then press "Verify" at both.
-4. Submit the sitemap at both: `https://www.unseenkit.com/sitemap.xml`.
+**Verified:** the owner verified the site with Google and Bing through a DNS record at Cloudflare, not through
+the meta tags. So `GOOGLE_SITE_VERIFICATION` and `BING_SITE_VERIFICATION` stay empty in
+`scripts/deploy/production.env`. Keep the DNS record: both check again from time to time.
 
-Keep the values afterwards: both check again from time to time. The tool origin is not registered.
+The sitemap to submit at both is `https://www.unseenkit.com/sitemap.xml`. The tool origin is not
+registered.
 
 ## Later: when ads start
+
+The owner has applied to Google AdSense, which verifies the site through `https://www.unseenkit.com/ads.txt`
+(D-102). The file is made by `apps/web/src/pages/ads.txt.ts`, and turns no ads on.
 
 The change that turns on ads must also change the privacy page, in both languages: it names the
 provider, says what it receives, and keeps "ads cannot read your file". The build fails if only one of
