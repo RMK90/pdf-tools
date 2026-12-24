@@ -95,10 +95,13 @@ export function SignTool({ model, pages, state, onChange }: Props) {
   useEffect(() => {
     if (focusNext.current === undefined) return;
     const { key, from } = focusNext.current;
+    const item = root.current?.querySelector<HTMLElement>(`[data-placed="${String(key)}"]`);
+    // The effect of an earlier render can still run before the page shows it. Then the next one does this.
+    if (!item) return;
     focusNext.current = undefined;
     const now = document.activeElement;
     if (now !== from && now !== document.body && now !== null) return;
-    root.current?.querySelector<HTMLElement>(`[data-placed="${String(key)}"]`)?.focus();
+    item.focus();
   });
 
   const put = ({ id: madeId, size, kind }: Made, from = document.activeElement) => {
