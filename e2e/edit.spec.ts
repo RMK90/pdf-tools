@@ -194,7 +194,8 @@ for (const id of ['crop', 'metadata']) {
   test(`${id}: the result of a file that needs a password needs the same one`, async ({ page }) => {
     const locked = openPdf(fixture('plain').make())
       .saveToBuffer('encrypt=aes-256,user-password=secret,owner-password=other')
-      .asUint8Array();
+      .asUint8Array()
+      .slice();
     const path = toolPages.find((item) => item.id === id && item.locale === 'en')?.path;
     const frame = await openTool(page, path);
     const ui = controls(frame, 'en', id);

@@ -3,7 +3,7 @@
 The steps for the owner to put the site on its own domain, in order. Everything up to step 7 can be
 undone. Step 8 makes the site public.
 
-**Done:** steps 1, 2 and 4 (S16). **Left:** the settings of step 3, the confirmation of the lawyer for
+**Done:** steps 1, 2 and 4, and a rehearsal of step 5 on 2026-12-24 (S16). **Left:** the settings of step 3, the confirmation of the lawyer for
 the wording of the governing law, and steps 5 to 10. The launch checklist in `PROJECT_STATE.md` lists
 what else must be true first.
 

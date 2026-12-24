@@ -226,7 +226,8 @@ for (const [id, field] of [
     const pdf = openPdf(fixture('plain').make());
     const locked = pdf
       .saveToBuffer('encrypt=aes-256,user-password=secret,owner-password=other')
-      .asUint8Array();
+      .asUint8Array()
+      .slice();
     const path = toolPages.find((item) => item.id === id && item.locale === 'en')?.path;
     const frame = await openTool(page, path);
     const ui = controls(frame, 'en', id);
