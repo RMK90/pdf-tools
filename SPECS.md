@@ -251,7 +251,7 @@ All job routes require the per-job secret. Responses carry `Cache-Control: no-st
 | `tool-below`, under the tool | 728x90 | 728x90 | 300x250 | on |
 | `tool-content`, between steps and questions | 336x280 | 336x280 | 300x250 | on |
 | `tool-side`, beside the reading content | 300x250 | - | - | on |
-| `tool-side-lower`, below it | 300x600 | - | - | on |
+| `tool-side-lower`, below it | 300x600 | - | - | off for the start, D-107 |
 | `tool-end`, before the footer | 970x250 | 728x90 | 300x250 | on |
 
 - Each place has its own ad unit, in `AD_UNITS`. A place without one has no ad and takes no room. Manual units only, never Auto ads. The build for staging asks for test ads.

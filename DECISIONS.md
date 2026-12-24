@@ -112,6 +112,8 @@ Decision log. Append only. Decided items change only with owner approval, record
 | D-104 | 2026-12-25 | Resolves P-001: standard, personalised ads (owner). Consent is asked by Google's own message (Privacy & messaging, a certified consent platform), in the EEA, the UK and Switzerland only. The footer of every page then has "Privacy settings", which opens the message again, and only for visitors to whom it applies |
 | D-105 | 2026-12-25 | The privacy page has a second text for a site with ads, written by the owner. The build takes the one that fits `FEATURE_ADS`, and shows the day given in `ADS_SINCE`. No ads on the privacy page, the terms and the 404 page (owner) |
 | D-106 | 2026-12-25 | Ads are manual units of a fixed size in the places of `ads.slots`, one ad unit for each place in `AD_UNITS`. A place without one has no ad and takes no room. No Auto ads. Staging shows ads in test mode, the public site none until the owner turns them on |
+| D-107 | 2026-12-25 | The ad place `tool-side-lower` (300x600) is off for the start (owner). It stays built and tested, and is revisited with real income data. Short tool pages would otherwise have five ads next to about 230 words, and Google forbids more ads than content |
+| D-108 | 2026-12-25 | The public site is published again now, with ads off, so that the fix for the focus of a new signature reaches it (owner) |
 
 ### Conditions of D-026
 

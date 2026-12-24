@@ -46,13 +46,13 @@ describe('defaults', () => {
           'home-side-lower': on({ desktop: [300, 250] }),
           'home-feed': on({ mobile: [300, 250], tablet: [728, 90], desktop: [728, 90] }),
           'home-end': on({ mobile: [300, 250], tablet: [728, 90], desktop: [970, 250] }),
-          // These two wait for a decision of the owner.
+          // Off for the start, by decision of the owner (D-074, D-107).
           'tool-top': { enabled: false, tablet: [728, 90], desktop: [970, 90] },
           'tool-beside': { enabled: false, desktop: [300, 600] },
           'tool-below': on({ mobile: [300, 250], tablet: [728, 90], desktop: [728, 90] }),
           'tool-content': on({ mobile: [300, 250], tablet: [336, 280], desktop: [336, 280] }),
           'tool-side': on({ desktop: [300, 250] }),
-          'tool-side-lower': on({ desktop: [300, 600] }),
+          'tool-side-lower': { enabled: false, desktop: [300, 600] },
           'tool-end': on({ mobile: [300, 250], tablet: [728, 90], desktop: [970, 250] }),
         },
       },
