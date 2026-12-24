@@ -2,14 +2,15 @@
 
 Living status file. Claude Code updates it at the end of every session. Read it first.
 
-Last updated: 2026-12-24 (after S18)
+Last updated: 2026-12-25 (after S19)
 
 ## Current position
 
 - **Phase:** 1, Browser tools and launch. Approved by the owner while the gate of Phase 0 is still open
 - **Live:** https://www.unseenkit.com, since 2026-12-24, 15:34 UTC, from commit fdc8cf7
-- **Last session:** S18, the launch (done)
-- **Next session:** S19, scope to be set by the planning chat
+- **Ads:** built and off on the public site. On in test mode on staging (D-103 to D-106)
+- **Last session:** S19, Google AdSense prepared (done)
+- **Next session:** S20, scope to be set by the planning chat
 - **Open gate of Phase 0:** the competitor test. Its kit is ready, see `docs/COMPETITOR_TEST.md`. The deployed skeleton is done: staging, see below
 - **Gate for this phase:** every tool meets the definition of done, see `ROADMAP.md`
 
@@ -37,6 +38,7 @@ Last updated: 2026-12-24 (after S18)
 - S16: the name UnseenKit, operator, address and governing law in `scripts/deploy/production.env`, which staging shows too (D-090 to D-095). Icons and pictures for sharing, made by `pnpm pictures:build` and committed. A sentence about forwarded mail on the privacy page. `pnpm check:zone` checks the settings of the domain with a page that it removes again (D-097). The production deployment was rehearsed with the real values and passed
 - S18: the public site was published on 2026-12-24 at 15:34 UTC, from commit fdc8cf7. `pnpm check:zone` said "right" for every setting just before, and the live checks passed just after
 - S17: bold in `add-text`, for a whole box, with Vazirmatn Bold and Noto Sans Bold, which only this tool loads (D-098). `bench:pages --text` mixes both weights, and `bench:mobile` measures a first visit to this tool
+- S19: Google AdSense behind `FEATURE_ADS`, off on the public site. A policy with hashes for pages with ads, one ad unit for each place, Google's consent message with "Privacy settings" in the footer, a second text of the privacy page. Checked on staging with the real script in three browsers. Fixed: a new signature did not always get the focus
 
 ## Tools against the definition of done
 
@@ -75,7 +77,7 @@ Nothing.
 
 | Session | Scope |
 | --- | --- |
-| S19 | To be set by the planning chat |
+| S20 | To be set by the planning chat. Waiting: approval by Google, then the steps in `docs/LAUNCH.md`, "When ads start" |
 
 ### Candidates from the keyword research
 
@@ -119,7 +121,7 @@ The steps are in `docs/LAUNCH.md`.
 - Email obfuscation, automatic web analytics and Rocket Loader are off at Cloudflare. Otherwise the privacy page is not true.
 - Done: `pnpm check:zone` said "right" for every setting of the domain on 2026-12-24, just before the launch.
 - Done: the live checks of the public site passed on 2026-12-24 (`pnpm test:live:production`, or the workflow "Live checks"). Repeat them after every deployment.
-- **The change that turns on ads also updates the privacy page**, in both languages: the provider, what it receives, and "ads cannot read your file". The build fails if only one of them changes.
+- Ads: `docs/LAUNCH.md`, "When ads start". The privacy page, the policy and the footer follow from the flag.
 - Keyword research with titles and addresses adjusted to it: done in S13, see `docs/KEYWORDS.md`.
 - Connect Google Search Console and Bing Webmaster Tools at launch. Done by the owner through a DNS record, not the meta tags. Review the real queries against `docs/KEYWORDS.md` four to six weeks later.
 
@@ -138,6 +140,8 @@ The steps are in `docs/LAUNCH.md`.
 | Add the redirect rule from `unseenkit.com` to `www.unseenkit.com`, see `docs/LAUNCH.md` step 2 | Done, seen working on 2026-12-24 |
 | Verify the site with Google and Bing, see `docs/LAUNCH.md` step 10 | Done through a DNS record |
 | Apply to Google AdSense | Applied. Google checks `ads.txt` (D-102). No ads are on |
+| After approval: Auto ads off, ten ad units, the European message, see `docs/LAUNCH.md` | Waits for Google |
+| Decide whether `tool-side-lower` is on from the start, see `docs/sessions/S19-report.md` | Open |
 | Read the Arabic of the new tool, the new questions and the 12 changed descriptions, see `docs/sessions/S15-texts.md` | Done: approved with four changes, made in S16 (D-096) |
 | Choose the operator name, a public contact address and the governing law | Done (D-093, D-095) |
 
@@ -176,6 +180,8 @@ See `DECISIONS.md`, section Pending.
 - The white background of `add-text` covers and does not delete. The tool and its page say so.
 - Live checks can fail when one request to workers.dev is lost. After S12 part C, one page had no address in its tool frame: the only script of that page had not arrived. S13 reproduced the exact picture on staging by dropping that request, by answering it with a 503 and with the wrong type. Ruled out: a message lost in the handshake (it never began), and a frame that is ready before the page listens (the page listens first, then sets the address; the script of the frame runs before its load event). Visitors now get "Try again" (D-075). Which of the three it was cannot be told: repeating a run on GitHub deletes its recording, so start a new run instead.
 - Playwright's WebKit on Windows rarely stops drawing a page for 10 seconds or more, and the test that waits for it fails. Seen once in S10 and three times in S12, always while the test had the browser offline. The recording shows the tool in view, with nothing going on. 320 repeats of the same tests passed, and CI on Linux never showed it, so the cause is not known. Seen again in S14, in the measurement of pictures, which waits for a drawn page for five seconds at most and then goes on. Such a deployment stops and can be started again.
+- Real ads and the real consent message were not seen yet: Google shows them only after its approval. Google's consent message has no Arabic.
+- The fix for the focus of a new signature (S19) is not on the public site until the next publication.
 - Nothing was tested on a real phone. The guide is ready: `docs/PHONE_TEST.md`.
 - MuPDF repairs most damaged files, but not one that is cut off inside a dictionary.
 - Compression leaves pictures in indexed, Lab, Separation and DeviceN colour, and pictures with colour-key masks, as they are. Their savings come from the structure only. See `docs/tools/compress.md`.
@@ -216,3 +222,4 @@ Filled in once the test library has files.
 | S16 | 2026-12-24 | s16a-name, s16b-texts, s16c-zone, s16d-report | Done: public name, settings, icons, check of the domain, rehearsal of the launch. Two settings of the domain must still change |
 | S17 | 2026-12-24 | s17-bold, s17b-report | Done: bold text in `add-text`, on staging. Corpus criterion pending |
 | S18 | 2026-12-24 | s18a-nel, s18b-launch | Done: the public site is live, from commit fdc8cf7 |
+| S19 | 2026-12-25 | s19a-ads, s19b-report | Done: Google AdSense prepared, ads off on the public site and in test mode on staging |
