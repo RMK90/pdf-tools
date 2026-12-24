@@ -4,7 +4,7 @@ import { config } from './site.ts';
 export function showsAd(name: string): boolean {
   const slot = config.ads.slots[name];
   if (slot === undefined) throw new Error(`There is no ad slot "${name}" in the config`);
-  return config.flags.ads && slot.enabled;
+  return config.flags.ads && slot.enabled && config.ads.units[name] !== undefined;
 }
 
 /** The distance to the tool for the styles of a page. Nothing in a build without ads. */

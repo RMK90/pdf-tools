@@ -108,10 +108,14 @@ Decision log. Append only. Decided items change only with owner approval, record
 | D-100 | 2026-12-24 | Bold in `add-text` stays as built in S17 (owner): a file chosen at once on a first visit over slow mobile data opens 1.6 seconds later, and that is accepted |
 | D-101 | 2026-12-24 | Network Error Logging stays on at Cloudflare for the public site (owner). The privacy page names these reports and keeps that sentence. `pnpm check:zone` and the live checks accept the `NEL` and `Report-To` headers |
 | D-102 | 2026-12-24 | The pages site serves `ads.txt` with the owner's Google AdSense account, so that Google can verify the site (owner). It turns no ads on. Consent (P-001) and the conditions of D-026 must be settled before any ad is shown |
+| D-103 | 2026-12-25 | The ad provider is Google AdSense, publisher `pub-8148155136735662` (owner). Condition 1 of D-026 is reworded below: AdSense supports no list of origins, so the pages admit its loader and trust what that loads. With ads, the policy of the pages trusts scripts by hash, with `strict-dynamic`, and allows frames of any https address. Without ads it stays as it was. The tool origin does not change |
+| D-104 | 2026-12-25 | Resolves P-001: standard, personalised ads (owner). Consent is asked by Google's own message (Privacy & messaging, a certified consent platform), in the EEA, the UK and Switzerland only. The footer of every page then has "Privacy settings", which opens the message again, and only for visitors to whom it applies |
+| D-105 | 2026-12-25 | The privacy page has a second text for a site with ads, written by the owner. The build takes the one that fits `FEATURE_ADS`, and shows the day given in `ADS_SINCE`. No ads on the privacy page, the terms and the 404 page (owner) |
+| D-106 | 2026-12-25 | Ads are manual units of a fixed size in the places of `ads.slots`, one ad unit for each place in `AD_UNITS`. A place without one has no ad and takes no room. No Auto ads. Staging shows ads in test mode, the public site none until the owner turns them on |
 
 ### Conditions of D-026
 
-1. Third-party scripts on shell pages are limited to an explicit allow-list enforced by a shell CSP. The list is empty until an ad provider is chosen by a recorded decision.
+1. The only third-party script admitted on shell pages is the AdSense loader, and trust extends to what it loads. (Reworded by the owner in D-103. Before: an explicit allow-list of origins, enforced by a shell CSP.)
 2. Only ad setups that render every creative in a cross-origin frame (SafeFrame or equivalent) are eligible. No network or wrapper that injects creatives into the page DOM.
 3. Ad slots are fixed, reserved, labelled containers. Never inside or overlapping the tool frame, never within a configured minimum distance of it, no sticky, floating, overlay or interstitial formats.
 4. Public wording must be "ads cannot read your file", never "no third-party code on the page". The residual risks in `docs/THREAT_MODEL.md` stay documented as accepted.
@@ -123,6 +127,5 @@ Defaults apply until the owner decides.
 
 | ID | Question | Default | Needed by |
 | --- | --- | --- | --- |
-| P-001 | Ad type: standard ads with consent banner, or ads without tracking | Standard ads with consent banner | End of Phase 1 |
 | P-002 | Monthly GPU budget while traffic is small | USD 50 | Phase 3 |
 | P-004 | Hosting providers for servers and GPU. Staging: D-031. Production site: D-091 | Decide at first deployment | Phase 2 for servers |

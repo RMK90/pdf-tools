@@ -1,9 +1,17 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { createTranslator, legalContent, locales, type Locale } from '@pdf-tools/i18n';
+import {
+  createTranslator,
+  legalContent as textsWithoutAds,
+  legalContentWithAds,
+  locales,
+  type Locale,
+} from '@pdf-tools/i18n';
 import { chooseFiles, download, merge, openTool, pdfFile } from './frame.ts';
 import { config, pages } from './site.ts';
+import { expectValuesInPlace } from './values.ts';
 
+const legalContent = config.flags.ads ? legalContentWithAds : textsWithoutAds;
 const legal = pages.filter((page) => page.legal !== undefined);
 const homes = pages.filter(({ id }) => id === 'home');
 const pathOf = (id: string, locale: Locale) =>
@@ -31,47 +39,8 @@ for (const { path: address, locale, legal: id } of legal) {
 for (const { path: address } of legal.filter(({ locale }) => locale === 'ar')) {
   test(`${address} keeps what is around a filled-in value on its side`, async ({ page }) => {
     await page.goto(address);
-    // Every sentence on one line: a line break would part a value from what is around it.
-    await page.addStyleTag({ content: 'main :is(p, li) { white-space: nowrap }' });
-    // Where the last sign before each value, the value and the first sign after it are drawn.
-    const placed = await page.locator('main :is(p, li) > :is(bdi, a)').evaluateAll((values) => {
-      const box = (node: Node, at: number) => {
-        const range = document.createRange();
-        range.setStart(node, at);
-        range.setEnd(node, at + 1);
-        return range.getBoundingClientRect();
-      };
-      const middle = ({ left, right }: DOMRect) => (left + right) / 2;
-      return values.map((value) => {
-        const inside = value.firstChild;
-        const [before, after] = [value.previousSibling, value.nextSibling];
-        if (!(inside instanceof Text) || !(before instanceof Text) || !(after instanceof Text))
-          throw new Error(`"${value.textContent}" does not stand in a sentence`);
-        const text = value.textContent;
-        const latin = /^[\x20-\x7e]+$/.test(text);
-        const first = box(inside, 0);
-        const last = box(inside, text.length - 1);
-        const previous = box(before, before.data.trimEnd().length - 1);
-        const next = box(after, after.data.length - after.data.trimStart().length);
-        return {
-          text,
-          inside: latin ? middle(first) < middle(last) : middle(first) > middle(last),
-          before: Math.min(middle(previous) - middle(first), middle(previous) - middle(last)) > 0,
-          after: Math.max(middle(next) - middle(first), middle(next) - middle(last)) < 0,
-        };
-      });
-    });
     const { name, contactEmail } = config.operator;
-    for (const value of [name, contactEmail]) {
-      const same = placed.filter(({ text }) => text === value);
-      expect(same.length, value).toBeGreaterThan(0);
-      for (const { inside, before, after } of same)
-        expect({ inside, before, after }, value).toEqual({
-          inside: true,
-          before: true,
-          after: true,
-        });
-    }
+    await expectValuesInPlace(page, [name, contactEmail]);
   });
 }
 
@@ -96,8 +65,9 @@ test('what the privacy page says about storage is true after a file was processe
   await chooseFiles(frame, [pdfFile('one.pdf', 1), pdfFile('two.pdf', 2)]);
   await merge(frame);
   await download(page, frame);
-  expect(await context.cookies()).toEqual([]);
-  for (const place of [page.mainFrame(), frame]) {
+  // With ads, Google may keep something for the pages, as the privacy page says. Never for the tool.
+  if (!config.flags.ads) expect(await context.cookies()).toEqual([]);
+  for (const place of config.flags.ads ? [frame] : [page.mainFrame(), frame]) {
     const kept = await place.evaluate(async () => ({
       local: localStorage.length,
       session: sessionStorage.length,

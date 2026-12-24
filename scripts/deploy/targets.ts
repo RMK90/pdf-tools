@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parseEnv } from 'node:util';
-import { siteSettings } from '@pdf-tools/config';
+import { loadSiteConfig, siteSettings } from '@pdf-tools/config';
 
 /** A site on Cloudflare: a Worker that serves a build folder at an address. */
 export interface Target {
@@ -45,9 +45,20 @@ const SHOWN_ON_STAGING = [
   'CONTACT_EMAIL',
   'GOVERNING_LAW_EN',
   'GOVERNING_LAW_AR',
+  'AD_UNITS',
+  'ADS_SINCE',
 ];
 
-/** An environment for a staging build: the given one, with the site settings of staging. */
+/**
+ * Made-up ad units, for as long as the owner has none. Google answers them with an empty ad, so the
+ * places show where ads will be.
+ */
+const EXAMPLE_UNITS = Object.entries(loadSiteConfig({}).ads.slots)
+  .filter(([, { enabled }]) => enabled)
+  .map(([name], at) => `${name}=${String(1_000_000_000 + at)}`)
+  .join(',');
+
+/** An environment for a staging build: the given one, with the settings of staging and test ads. */
 export function stagingEnv(
   base: NodeJS.ProcessEnv,
   settings: Settings = readSettings(),
@@ -55,6 +66,8 @@ export function stagingEnv(
   const shown = Object.entries(settings).filter(([name]) => SHOWN_ON_STAGING.includes(name));
   return {
     ...withoutSiteSettings(base),
+    FEATURE_ADS: 'true',
+    AD_UNITS: EXAMPLE_UNITS,
     ...Object.fromEntries(shown),
     SITE_ENV: 'staging',
     SHELL_ORIGIN: stagingTargets.shell.origin,

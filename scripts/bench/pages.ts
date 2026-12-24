@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
@@ -8,6 +8,7 @@ import { createTranslator } from '@pdf-tools/i18n';
 import { buildPages, tools } from '@pdf-tools/tools';
 import { chromium, firefox, webkit, type Browser, type Frame, type Page } from '@playwright/test';
 import { generatePdf, writeFile } from '../../fixtures/pdf.ts';
+import { adBuilds } from '../../playwright.config.ts';
 import { budgets, enforce, mobileBudgets, type Measured } from './budgets.ts';
 import { rendererPeak } from './memory.ts';
 import { largestPaint } from './paint.ts';
@@ -395,16 +396,27 @@ async function measure(browserName: string, type: Engine, splitsAll: boolean): P
   }
 }
 
+/** The build with ads is one of "pnpm test:e2e", and is measured too when it is there. */
+const withAds = adBuilds.find(({ slots }) => slots === undefined);
+const paintBuilds = [
+  undefined,
+  ...(withAds && existsSync(`apps/web/${withAds.folder}/_headers`)
+    ? [{ folder: withAds.folder, shell: withAds.origin, tool: withAds.tool }]
+    : []),
+];
+
 /** Mostly waiting for a slow line, so all pages are measured side by side, before anything else. */
 const paints = await Promise.all(
-  (options.text ? [] : (['en', 'ar'] as const)).flatMap((locale, row) =>
-    ['home', 'merge'].map(async (id, column) => {
-      const path =
-        buildPages(tools, ['en', 'ar']).find((page) => page.id === id && page.locale === locale)
-          ?.path ?? '';
-      const paint = await largestPaint(path, 4440 + row * 4 + column * 2);
-      return { page: `${id}, ${locale}`, ...paint };
-    }),
+  (options.text ? [] : paintBuilds).flatMap((build, at) =>
+    (['en', 'ar'] as const).flatMap((locale, row) =>
+      ['home', 'merge'].map(async (id, column) => {
+        const path =
+          buildPages(tools, ['en', 'ar']).find((page) => page.id === id && page.locale === locale)
+            ?.path ?? '';
+        const paint = await largestPaint(path, 4440 + at * 8 + row * 4 + column * 2, build);
+        return { page: `${id}, ${locale}${build ? ', with ads' : ''}`, ...paint };
+      }),
+    ),
   ),
 );
 if (paints.length > 0)

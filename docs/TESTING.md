@@ -49,6 +49,17 @@ With 24 processors and 17 GB free that is 6, and on GitHub 2. Six browsers toget
 with large files take more. `E2E_WORKERS=3` sets the number by hand. On GitHub, Firefox and WebKit run in two parts each,
 side by side, and the required check `e2e` passes only when all parts passed.
 
+## Ads
+
+`e2e/ads.spec.ts` checks the places for ads in three builds, and `e2e/ads-on.spec.ts` everything else in the
+build that goes live with ads: which units are asked for, the policy, the choice about consent, the
+privacy page, and that a tool sends nothing meanwhile. `e2e/google-ads.ts` answers in the place of
+Google, whose servers are never asked in CI. `pnpm bench:pages --paint` also measures the build with ads
+when the browser tests have made it.
+
+Staging has ads on, so the live checks meet the real script of Google there. They expect requests to
+Google from the pages, none from the tool, and that our policy refuses nothing.
+
 ## Checking staging
 
 `pnpm test:live` checks what is deployed on staging: every file byte for byte, with its headers, and

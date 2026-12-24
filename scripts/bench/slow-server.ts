@@ -37,6 +37,12 @@ export interface Lane {
   readonly close: () => void;
 }
 
+const DEVELOPMENT = {
+  folder: 'dist',
+  shell: 'http://localhost:4321',
+  tool: 'http://localhost:4322',
+};
+
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Compressing the engine takes a moment, and is the same for every lane. */
@@ -56,7 +62,11 @@ function compress(bytes: Buffer): Buffer {
  * covers requests of workers too. The worker script is served with its engine slowed down, since
  * browsers can only slow down pages.
  */
-export function openLane(shellPort: number, slowdown: number): Lane {
+export function openLane(
+  shellPort: number,
+  slowdown: number,
+  build: { readonly folder: string; readonly shell: string; readonly tool: string } = DEVELOPMENT,
+): Lane {
   const shell = `http://localhost:${String(shellPort)}`;
   const tool = `http://localhost:${String(shellPort + 1)}`;
   let isSlow = false;
@@ -129,16 +139,14 @@ export function openLane(shellPort: number, slowdown: number): Lane {
     });
   };
 
-  /** The build names the ports of development. */
+  /** The build names ports of its own. */
   function relocate(text: string): string {
-    return text
-      .replaceAll('http://localhost:4321', shell)
-      .replaceAll('http://localhost:4322', tool);
+    return text.replaceAll(build.shell, shell).replaceAll(build.tool, tool);
   }
 
   const servers = [
-    ...serve('apps/web/dist', shellPort),
-    ...serve('apps/tool-frame/dist', shellPort + 1),
+    ...serve(`apps/web/${build.folder}`, shellPort),
+    ...serve(`apps/tool-frame/${build.folder}`, shellPort + 1),
   ];
   return {
     shell,

@@ -27,10 +27,8 @@ type AdSlot = z.infer<typeof slot>;
 /** More than this many on one page would crowd a phone. */
 const MOST_ADS_ON_PHONES = 3;
 
-/** An origin with its scheme, so that a content policy allows nothing else. */
-const secureOrigin = origin.refine((value) => value.startsWith('https://'), {
-  error: 'must use https',
-});
+/** The text of the privacy page about ads is of this day, and the one without them of the other. */
+const PRIVACY_UPDATED = { withAds: '2026-12-25', withoutAds: '2026-12-24' };
 
 /** Where a build goes. Staging and production are published, development stays on this computer. */
 const siteEnvs = ['development', 'staging', 'production'] as const;
@@ -78,6 +76,8 @@ export const siteSettings = [
   'FEATURE_ADS',
   'AD_MIN_DISTANCE_PX',
   'AD_SLOTS',
+  'AD_UNITS',
+  'ADS_SINCE',
   'OPERATOR_NAME',
   'CONTACT_EMAIL',
   'GOVERNING_LAW_EN',
@@ -121,6 +121,17 @@ const siteConfigSchema = z
       analytics: z.boolean().default(false),
     }),
     ads: z.object({
+      /**
+       * The only company whose script the pages may load, and the owner's account there. Public: it is
+       * in ads.txt. On purpose not read from the environment.
+       */
+      provider: z
+        .object({ name: text, publisher: z.string().regex(/^pub-\d+$/) })
+        .default({ name: 'Google AdSense', publisher: 'pub-8148155136735662' }),
+      /** The ad unit of each place, by the number that AdSense gives it. A place without one is not there. */
+      units: z
+        .record(z.string(), z.string().regex(/^\d+$/, 'must be a number of AdSense'))
+        .default({}),
       /** Empty space that is kept between an ad and the tool frame, in every direction. */
       adMinDistancePx: z
         .string()
@@ -153,13 +164,6 @@ const siteConfigSchema = z
         'tool-end': { enabled: true, mobile: [300, 250], tablet: [728, 90], desktop: [970, 250] },
       }),
     }),
-    /**
-     * Third parties that shell pages may load scripts and frames from (D-026). Empty until a
-     * recorded decision names an ad provider. On purpose not read from the environment.
-     */
-    thirdParty: z
-      .object({ scriptOrigins: z.array(secureOrigin), frameOrigins: z.array(secureOrigin) })
-      .default({ scriptOrigins: [], frameOrigins: [] }),
     /** Serves the files of both sites, and so sees the requests for them (D-031). */
     hosting: z.object({ provider: text }).default({ provider: 'Cloudflare' }),
     /** Who answers for the site, as the legal pages say. */
@@ -173,9 +177,10 @@ const siteConfigSchema = z
       }),
     }),
     /** When the text of a legal page last changed. Change it together with the text. */
-    legal: z
-      .object({ privacyUpdated: z.iso.date(), termsUpdated: z.iso.date() })
-      .default({ privacyUpdated: '2026-12-24', termsUpdated: '2026-12-23' }),
+    legal: z.object({
+      privacyUpdated: z.iso.date().default(PRIVACY_UPDATED.withoutAds),
+      termsUpdated: z.iso.date().default('2026-12-23'),
+    }),
     /** Shown on every page of the shell once given. */
     verification: z.object({ google: token.optional(), bing: token.optional() }),
     /** Limits per job for tools that run in the browser, over all files together (D-025). */
@@ -218,6 +223,7 @@ export type SiteConfig = z.infer<typeof siteConfigSchema>;
 /** Builds the site config from defaults plus environment overrides. Throws on invalid input. */
 export function loadSiteConfig(env: Env = {}): SiteConfig {
   const isDevelopment = (env.SITE_ENV ?? 'development') === 'development';
+  const adsSince = env.ADS_SINCE ?? PRIVACY_UPDATED.withAds;
   const origins = {
     shell: env.SHELL_ORIGIN,
     tool: env.TOOL_ORIGIN,
@@ -235,7 +241,9 @@ export function loadSiteConfig(env: Env = {}): SiteConfig {
     origins,
     source: { repository: env.SOURCE_REPOSITORY, revision: env.SOURCE_REVISION },
     flags: { ads: env.FEATURE_ADS },
-    ads: { adMinDistancePx: env.AD_MIN_DISTANCE_PX },
+    ads: { adMinDistancePx: env.AD_MIN_DISTANCE_PX, units: unitsIn(env.AD_UNITS) },
+    // The privacy page has another text with ads, which starts to be true on the day they start.
+    legal: env.FEATURE_ADS === 'true' ? { privacyUpdated: adsSince } : {},
     operator: {
       name: env.OPERATOR_NAME,
       contactEmail: env.CONTACT_EMAIL,
@@ -246,6 +254,7 @@ export function loadSiteConfig(env: Env = {}): SiteConfig {
   if (!result.success) {
     throw new Error(`Invalid site config\n${z.prettifyError(result.error)}`);
   }
+  checkAds(result.data);
   if (env.AD_SLOTS !== undefined) {
     // A copy, since the default is one object for every config.
     result.data.ads = {
@@ -262,12 +271,41 @@ export function loadSiteConfig(env: Env = {}): SiteConfig {
     const missing = [
       ...(env.SITE_NAME === undefined ? ['SITE_NAME'] : []),
       ...placeholdersIn(result.data),
+      ...(result.data.flags.ads
+        ? ['ADS_SINCE', 'AD_UNITS'].filter((name) => env[name] === undefined)
+        : []),
     ];
     if (missing.length > 0) {
       throw new Error(`A production build needs real values for ${missing.join(', ')}`);
     }
   }
   return result.data;
+}
+
+/** Reads "place=number, place=number". What is not of that form is left for the schema to refuse. */
+function unitsIn(list: string | undefined): Record<string, string> | undefined {
+  return (list &&
+    Object.fromEntries(
+      list
+        .split(',')
+        .map((item) => item.trim().split('='))
+        .map(([name = '', unit = '']) => [name, unit]),
+    )) as Record<string, string> | undefined;
+}
+
+function checkAds({ ads, flags, legal }: SiteConfig): void {
+  const unknown = Object.keys(ads.units).filter((name) => !Object.hasOwn(ads.slots, name));
+  if (unknown.length > 0) {
+    throw new Error(`Invalid site config\nAD_UNITS names unknown places: ${unknown.join(', ')}`);
+  }
+  if (flags.ads && legal.privacyUpdated < PRIVACY_UPDATED.withAds) {
+    throw new Error('Invalid site config\nADS_SINCE is before the text about ads was written');
+  }
+}
+
+/** Google counts no views or clicks of ads that are asked for as a test. */
+export function isAdTest({ siteEnv }: Pick<SiteConfig, 'siteEnv'>): boolean {
+  return siteEnv !== 'production';
 }
 
 /** Uses the places of a comma-separated list, or "all", and no others. */
@@ -333,12 +371,12 @@ export interface PrivacyFacts {
 }
 
 export function privacyFacts(
-  { thirdParty, flags, hosting }: Pick<SiteConfig, 'thirdParty' | 'flags' | 'hosting'>,
+  { ads, flags, hosting }: Pick<SiteConfig, 'ads' | 'flags' | 'hosting'>,
   tiers: readonly number[],
 ): PrivacyFacts {
   return {
     tiers: [...new Set(tiers)].sort(),
-    thirdParties: [...new Set([...thirdParty.scriptOrigins, ...thirdParty.frameOrigins])].sort(),
+    thirdParties: flags.ads ? [ads.provider.name] : [],
     analytics: flags.analytics,
     ads: flags.ads,
     hosting: hosting.provider,

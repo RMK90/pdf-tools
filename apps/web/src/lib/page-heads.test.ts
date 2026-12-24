@@ -2,6 +2,7 @@ import {
   catalogues,
   createTranslator,
   legalContent,
+  legalContentWithAds,
   toolContent,
   type Locale,
 } from '@pdf-tools/i18n';
@@ -56,7 +57,9 @@ const openingOf = (text: string) =>
 
 /** "The merging is done" instead of "merge": bureaucratic, and no answer to who does it. */
 test('Arabic text uses direct verbs, on every page and in the tools', () => {
-  const texts = [toolContent, legalContent, catalogues].flatMap((all) => textsIn(all, 'ar'));
+  const texts = [toolContent, legalContent, legalContentWithAds, catalogues].flatMap((all) =>
+    textsIn(all, 'ar'),
+  );
   expect(texts.length).toBeGreaterThan(1500);
   expect(texts.filter((text) => /(?<!\p{L})[وف]?[يت]تم(?!\p{L})/u.test(text))).toEqual([]);
 });

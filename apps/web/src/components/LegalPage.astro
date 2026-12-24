@@ -1,9 +1,9 @@
 ---
-import { createTranslator, legalContent, type LegalId } from '@pdf-tools/i18n';
+import { createTranslator, type LegalId } from '@pdf-tools/i18n';
 import type { Page } from '@pdf-tools/tools';
 import Base from '../layouts/Base.astro';
 import LegalText from './LegalText.astro';
-import { config, facts } from '../lib/site.ts';
+import { config, facts, legalTexts } from '../lib/site.ts';
 
 interface Props {
   page: Page;
@@ -13,7 +13,7 @@ interface Props {
 const { page, legal } = Astro.props;
 const { locale } = page;
 const t = createTranslator(locale);
-const text = legalContent[legal][locale];
+const text = legalTexts[legal][locale];
 const updated = legal === 'privacy' ? config.legal.privacyUpdated : config.legal.termsUpdated;
 const date = new Intl.DateTimeFormat(locale, {
   dateStyle: 'long',

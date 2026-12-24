@@ -2,7 +2,10 @@ import { loadSiteConfig, privacyFacts } from '@pdf-tools/config';
 import { sourceRevision } from '@pdf-tools/config/revision';
 import {
   isLocale,
+  legalContent,
+  legalContentWithAds,
   statedPrivacyFacts,
+  statedPrivacyFactsWithAds,
   toolContent,
   type LegalId,
   type Locale,
@@ -26,7 +29,10 @@ export const facts = privacyFacts(
   config,
   tools.map(({ tier }) => tier),
 );
-const drift = privacyDrift(statedPrivacyFacts, facts, config.siteEnv);
+/** The privacy page has a text for each state, and each text says what must be true for it. */
+export const legalTexts = config.flags.ads ? legalContentWithAds : legalContent;
+const stated = config.flags.ads ? statedPrivacyFactsWithAds : statedPrivacyFacts;
+const drift = privacyDrift(stated, facts);
 if (drift.length > 0) {
   throw new Error(`The privacy page is not true of this build\n${drift.join('\n')}`);
 }

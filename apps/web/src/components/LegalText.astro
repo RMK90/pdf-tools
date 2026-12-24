@@ -15,11 +15,23 @@ const plain = {
   hosting: hosting.provider,
   law: operator.governingLaw[locale],
 };
+const links = {
+  googlePartnerSites: {
+    href: 'https://policies.google.com/technologies/partner-sites',
+    text: t('legal.partnerSites'),
+  },
+  googleAdSettings: { href: 'https://adssettings.google.com', text: t('legal.adSettings') },
+};
+/** The names of Google in a text, which run in another direction in Arabic. */
+const parts = (words: string) => words.split(/(Google AdSense|Google)/);
+const isName = (part: string) => part.startsWith('Google');
 ---
 
 {/* "set:text" leaves no space around a value, which would show before a comma. */}
 {splitLegal(text).map((piece) => {
-  if (typeof piece === 'string') return piece;
+  if (typeof piece === 'string') {
+    return parts(piece).map((part) => (isName(part) ? <bdi set:text={part} /> : part));
+  }
   if (piece.value === 'email') {
     const { contactEmail } = operator;
     return (
@@ -28,6 +40,14 @@ const plain = {
   }
   if (piece.value === 'source') {
     return <a href={sourceUrl} class="text-link" set:text={t('legal.source')} />;
+  }
+  if (piece.value === 'googlePartnerSites' || piece.value === 'googleAdSettings') {
+    const { href, text: name } = links[piece.value];
+    return (
+      <a href={href} class="text-link">
+        {parts(name).map((part) => (isName(part) ? <bdi set:text={part} /> : part))}
+      </a>
+    );
   }
   return <bdi set:text={plain[piece.value]} />;
 })}

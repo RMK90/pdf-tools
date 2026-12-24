@@ -1,0 +1,18 @@
+---
+import { createTranslator, type Locale } from '@pdf-tools/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+/** On every page of a build with ads, at the bottom. Hidden until Google says that a choice exists. */
+const { locale } = Astro.props;
+const t = createTranslator(locale);
+---
+
+<button type="button" data-privacy-settings hidden class="text-link">
+  {t('footer.privacySettings')}
+</button>
+<script>
+  import '../scripts/ads.ts';
+</script>

@@ -12,8 +12,9 @@ export type {
   ToolLabels,
 } from './content/types.ts';
 export { checkLegal, splitLegal } from './legal/check.ts';
-export { legalContent, type LegalId } from './legal/index.ts';
+export { legalContent, legalContentWithAds, type LegalId } from './legal/index.ts';
 export { statedPrivacyFacts } from './legal/privacy.ts';
+export { statedPrivacyFactsWithAds } from './legal/privacy-with-ads.ts';
 export type { LegalBlock, LegalText, LegalValue } from './legal/types.ts';
 export { isLocale, locales, type Locale, type LocaleInfo } from './locales.ts';
 export type { MessagePart } from './format.ts';
