@@ -51,6 +51,15 @@
   border-color: var(--color-accent-strong);
   background: var(--color-accent-strong);
 }
+.button[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.button[aria-pressed='true']:hover {
+  border-color: var(--color-accent-strong);
+  background: var(--color-accent-strong);
+}
 .button[data-kind]:disabled {
   border-color: var(--color-border);
   background: var(--color-surface-pressed);
@@ -995,6 +1004,8 @@
   outline: 2px solid var(--color-paper-mark);
   outline-offset: 2px;
   font-family: 'Page Latin', 'Page Arabic', sans-serif;
+  /* Bold letters come from the bold fonts that the file gets, never from thickened ones. */
+  font-synthesis: none;
   line-height: 1.6;
 }
 .typing[data-paper='true'] {

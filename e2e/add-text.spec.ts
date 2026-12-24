@@ -25,6 +25,7 @@ function controls(frame: Frame, locale: Locale) {
     add: frame.locator('[data-action=add-item]'),
     typing: frame.getByRole('textbox', { name: t('text.typing') }),
     size: frame.getByLabel(t('text.size'), { exact: true }),
+    bold: button(t('text.bold')),
     paper: frame.locator('[data-option=paper]'),
     layer: frame.locator('.placed-layer'),
     placed: frame.locator('[data-placed]'),
@@ -72,6 +73,21 @@ const added = (bytes: Uint8Array, page = 0, before = pdfFile('report.pdf', 2).bu
     writtenLines(openPdf(before).loadPage(page)).length,
   );
 
+/** The fonts of the text that was added to a page. */
+function fontsOf(bytes: Uint8Array, page = 0): string[] {
+  const names = new Set<string>();
+  openPdf(bytes)
+    .loadPage(page)
+    .getObject()
+    .get('Resources', 'XObject')
+    .forEach((drawing) => {
+      drawing.get('Resources', 'Font').forEach((font) => {
+        names.add(font.get('BaseFont').asName().slice(7));
+      });
+    });
+  return [...names].sort();
+}
+
 const lines = {
   en: ['Name: Zoë', 'Second line محمد 12'],
   ar: ['الاسم: محمد علي', 'رقم ١٢٣ في Doha 45'],
@@ -106,14 +122,18 @@ for (const locale of both) {
         await press(ui.later);
         await expect(ui.placed).toHaveCount(0);
         await tick(ui.choice(ui.t('sign.date')));
+        await press(ui.bold);
         await press(ui.add);
         await expect(ui.placed).toHaveCount(1);
+        await expect(ui.placed.locator('canvas')).toBeVisible();
 
         const { name, bytes } = await save(page, frame, ui);
         expect(name).toBe('report-text-added.pdf');
         expect(added(bytes)).toEqual([first, second]);
         const today = new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(new Date());
         expect(added(bytes, 1)).toEqual([today]);
+        expect(fontsOf(bytes, 1).every((font) => font.endsWith('-Bold'))).toBe(true);
+        expect(fontsOf(bytes, 0).every((font) => font.endsWith('-Regular'))).toBe(true);
       },
     });
   });
@@ -140,22 +160,26 @@ for (const locale of both) {
     expect(sideways).toBe(0);
   });
 
-  test(`${locale}: what is typed looks as it will on the page`, async ({ page }) => {
-    const { ui } = await open(page, locale);
-    await clickPage(page, ui, 0.5, 0.2);
-    await page.keyboard.type(lines[locale][0]);
-    const typed = await boxOf(ui.typing);
-    await page.keyboard.press('Escape');
-    await expect(ui.placed.locator('canvas')).toBeVisible();
-    const drawn = await boxOf(ui.placed);
-    for (const side of ['x', 'y', 'width', 'height'] as const) {
-      expect(Math.abs(drawn[side] - typed[side]), side).toBeLessThan(4);
-    }
-    // From where the page was clicked, in the direction of the writing.
-    const stage = await boxOf(ui.stage);
-    const start = locale === 'ar' ? drawn.x + drawn.width : drawn.x;
-    expect(Math.abs(start - (stage.x + stage.width / 2))).toBeLessThan(3);
-  });
+  for (const isBold of [false, true])
+    test(`${locale}: what is typed looks as it will on the page, bold: ${String(isBold)}`, async ({
+      page,
+    }) => {
+      const { ui } = await open(page, locale);
+      if (isBold) await press(ui.bold);
+      await clickPage(page, ui, 0.5, 0.2);
+      await page.keyboard.type(lines[locale][0]);
+      const typed = await boxOf(ui.typing);
+      await page.keyboard.press('Escape');
+      await expect(ui.placed.locator('canvas')).toBeVisible();
+      const drawn = await boxOf(ui.placed);
+      for (const side of ['x', 'y', 'width', 'height'] as const) {
+        expect(Math.abs(drawn[side] - typed[side]), side).toBeLessThan(4);
+      }
+      // From where the page was clicked, in the direction of the writing.
+      const stage = await boxOf(ui.stage);
+      const start = locale === 'ar' ? drawn.x + drawn.width : drawn.x;
+      expect(Math.abs(start - (stage.x + stage.width / 2))).toBeLessThan(3);
+    });
 }
 
 test('a text is dragged, resized, changed and removed, and each can be undone', async ({
@@ -204,6 +228,72 @@ test('a text is dragged, resized, changed and removed, and each can be undone', 
   await page.keyboard.press('ControlOrMeta+z');
   await expect(ui.placed).toHaveCount(1);
   expect(added((await save(page, frame, ui)).bytes)).toEqual(['Anna']);
+});
+
+test('bold is for a whole box, can be undone, and is kept for the next box', async ({ page }) => {
+  const { frame, ui } = await open(page);
+  await expect(ui.bold).toHaveAttribute('aria-pressed', 'false');
+  await clickPage(page, ui, 0.2, 0.2);
+  await page.keyboard.type('Regular محمد');
+  await page.keyboard.press('Escape');
+  await expect(ui.placed.locator('canvas')).toBeVisible();
+  const before = await boxOf(ui.placed);
+
+  // Of the box that is chosen.
+  await press(ui.bold);
+  await expect(ui.bold).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(async () => (await boxOf(ui.placed)).width).toBeGreaterThan(before.width + 2);
+  await press(ui.undo);
+  await expect.poll(async () => (await boxOf(ui.placed)).width).toBeLessThan(before.width + 1);
+  await press(ui.placed);
+  await expect(ui.bold).toHaveAttribute('aria-pressed', 'false');
+  await press(ui.redo);
+  await expect.poll(async () => (await boxOf(ui.placed)).width).toBeGreaterThan(before.width + 2);
+  await press(ui.undo);
+
+  // The last choice was bold, so the next box is.
+  await clickPage(page, ui, 0.2, 0.5);
+  await expect(ui.bold).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.type('Bold علي');
+  await page.keyboard.press('Escape');
+  await expect(ui.placed).toHaveCount(2);
+  const { bytes } = await save(page, frame, ui);
+  expect(added(bytes)).toEqual(['Regular محمد', 'Bold علي']);
+  expect(fontsOf(bytes)).toEqual([
+    'NotoSans-Bold',
+    'NotoSans-Regular',
+    'Vazirmatn-Bold',
+    'Vazirmatn-Regular',
+  ]);
+});
+
+test('bold is switched while typing, by its keys and by its button, and typing goes on', async ({
+  page,
+}) => {
+  const { frame, ui } = await open(page, 'ar');
+  await clickPage(page, ui, 0.7, 0.2);
+  await page.keyboard.type('محمد');
+  await page.keyboard.press('ControlOrMeta+b');
+  await expect(ui.bold).toHaveAttribute('aria-pressed', 'true');
+  await expect(ui.typing).toBeFocused();
+  await expect(ui.typing).toHaveCSS('font-weight', '700');
+  await press(ui.bold);
+  await expect(ui.bold).toHaveAttribute('aria-pressed', 'false');
+  await expect(ui.typing).toBeFocused();
+  await press(ui.bold);
+  await page.keyboard.type(' علي');
+  await expect(ui.typing).toHaveValue('محمد علي');
+  await page.keyboard.press('Escape');
+  await expect(ui.placed).toBeFocused();
+  // By keyboard on the button too, for the box that is chosen.
+  await ui.bold.focus();
+  await page.keyboard.press('Space');
+  await expect(ui.bold).toHaveAttribute('aria-pressed', 'false');
+  await page.keyboard.press('Enter');
+  await expect(ui.bold).toHaveAttribute('aria-pressed', 'true');
+  const { bytes } = await save(page, frame, ui);
+  expect(added(bytes)).toEqual(['محمد علي']);
+  expect(fontsOf(bytes).every((font) => font.endsWith('-Bold'))).toBe(true);
 });
 
 test('text is added, moved, changed and removed with the keyboard alone', async ({ page }) => {

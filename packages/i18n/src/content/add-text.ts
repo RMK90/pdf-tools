@@ -13,7 +13,7 @@ export const addText: ToolContent<Locale> = {
       howTo: [
         'Choose your PDF file, or drop it on the tool.',
         'Choose what to add: text, a tick, a cross, a dot or the date. Then click the place on the page.',
-        'Type your text. Drag it to move it, and change its size, colour or alignment.',
+        'Type your text. Drag it to move it, and change its size, colour, weight or alignment.',
         'Select “Save the file”, then download it.',
       ],
       faq: [
@@ -35,7 +35,7 @@ export const addText: ToolContent<Locale> = {
         {
           question: 'Can I write Arabic and English in one line?',
           answer:
-            'Yes. Every line takes its direction from its first word, and Arabic letters are joined. Digits stay as you type them, 123 or ١٢٣. There is one style of letters for each script, and no bold.',
+            'Yes. Every line takes its direction from its first word, and Arabic letters are joined. Digits stay as you type them, 123 or ١٢٣. You can make a box of text bold. There is no italic.',
         },
         {
           question: 'Can the text I add be selected and searched?',
@@ -64,7 +64,7 @@ export const addText: ToolContent<Locale> = {
       howTo: [
         'اختر ملف PDF، أو أفلِته فوق الأداة.',
         'اختر ما تضيفه: نصًا أو علامة صح أو علامة خطأ أو نقطة أو التاريخ. ثم انقر على مكانه في الصفحة.',
-        'اكتب النص، واسحبه لنقله، وغيّر حجمه أو لونه أو محاذاته.',
+        'اكتب النص، واسحبه لنقله، وغيّر حجمه أو لونه أو سماكته أو محاذاته.',
         'اضغط «احفظ الملف»، ثم نزّله.',
       ],
       faq: [
@@ -86,7 +86,7 @@ export const addText: ToolContent<Locale> = {
         {
           question: 'هل يمكنني كتابة العربية والإنجليزية في سطر واحد؟',
           answer:
-            'نعم. يأخذ كل سطر اتجاهه من أول كلمة فيه، وتتصل الحروف العربية بشكل صحيح. وتبقى الأرقام كما تكتبها، 123 أو ١٢٣. ويتوفر خط واحد للعربية وخط واحد للحروف اللاتينية، ولا يتوفر خط عريض.',
+            'نعم. يأخذ كل سطر اتجاهه من أول كلمة فيه، وتتصل الحروف العربية بشكل صحيح. وتبقى الأرقام كما تكتبها، 123 أو ١٢٣. ويمكنك جعل مربع النص بخط عريض، ولا يتوفر خط مائل.',
         },
         {
           question: 'هل يمكن تحديد النص المضاف والبحث فيه؟',

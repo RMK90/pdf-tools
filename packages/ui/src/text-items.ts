@@ -54,6 +54,8 @@ export interface TextBox extends Item {
   readonly at: Spot;
   readonly text: string;
   readonly align: Alignment;
+  /** The whole box. Marks have no bold. */
+  readonly isBold: boolean;
   readonly hasPaper: boolean;
   /** Longer lines are broken, in points. */
   readonly wrap: number;
@@ -66,7 +68,7 @@ export interface MarkItem extends Item {
 }
 
 export type TextItem = TextBox | MarkItem;
-export type ItemStyle = Pick<TextBox, 'size' | 'colour' | 'align' | 'hasPaper'>;
+export type ItemStyle = Pick<TextBox, 'size' | 'colour' | 'align' | 'isBold' | 'hasPaper'>;
 /** Of a drawn text, as multiples of the size of its letters. */
 export type Extent = readonly [width: number, height: number];
 
@@ -94,13 +96,15 @@ export function newItem(
   key: number,
   page: number,
   { x, y }: Spot,
-  { size, colour, align, hasPaper }: ItemStyle,
+  { size, colour, ...ofText }: ItemStyle,
   shape: PageShape,
 ): TextItem {
   if (kind === 'text') {
     const top = between(y - (size * LINE_HEIGHT) / 2, 0, shape.height - size * LINE_HEIGHT);
     const at = { x, y: top };
-    return { key, page, kind, at, text: '', size, colour, align, hasPaper, wrap: shape.width };
+    const { align, isBold, hasPaper } = ofText;
+    const style = { size, colour, align, isBold, hasPaper };
+    return { key, page, kind, at, text: '', ...style, wrap: shape.width };
   }
   const side = Math.round(size * MARK_SHARE);
   const at = {
@@ -154,9 +158,19 @@ export function realigned(item: TextBox, align: Alignment, extent: Extent | unde
 export function contentOf(item: TextItem): RemoteContent {
   const color = TEXT_COLOURS[item.colour];
   if (item.kind !== 'text') return markContent(item.kind, color);
-  const { text, size, align, wrap: maxWidth, hasPaper } = item;
+  const { text, size, align, wrap: maxWidth, isBold, hasPaper } = item;
   const background = hasPaper ? ({ background: [1, 1, 1] } as const) : {};
-  return { type: 'text', text, size, color, direction: 'auto', align, maxWidth, ...background };
+  return {
+    type: 'text',
+    text,
+    size,
+    color,
+    direction: 'auto',
+    align,
+    maxWidth,
+    ...(isBold ? { bold: true } : {}),
+    ...background,
+  };
 }
 
 /**
@@ -178,7 +192,8 @@ export function pictureOf(item: TextItem): {
   const unit = 20;
   const wrap = (item.wrap * unit) / item.size;
   const content = contentOf({ ...item, size: unit, wrap });
-  const name = JSON.stringify([item.text, item.colour, item.align, item.hasPaper, wrap.toFixed(2)]);
+  const { text, colour, align, isBold, hasPaper } = item;
+  const name = JSON.stringify([text, colour, align, isBold, hasPaper, wrap.toFixed(2)]);
   return { name, content, unit };
 }
 

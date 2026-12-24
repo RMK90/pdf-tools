@@ -3,10 +3,12 @@ import {
   amend,
   boxOf,
   change,
+  contentOf,
   emptyText,
   fitted,
   MAX_ITEMS,
   newItem,
+  pictureOf,
   realigned,
   resized,
   textInput,
@@ -17,7 +19,13 @@ import {
 } from './text-items.ts';
 
 const page = { width: 600, height: 800 };
-const style = { size: 10, colour: 'black', align: 'start', hasPaper: false } as const;
+const style = {
+  size: 10,
+  colour: 'black',
+  align: 'start',
+  isBold: false,
+  hasPaper: false,
+} as const;
 const box = (key: number, text: string, more: Partial<TextBox> = {}): TextBox => ({
   ...(newItem('text', key, 0, { x: 100, y: 100 }, style, page) as TextBox),
   text,
@@ -71,6 +79,23 @@ describe('where text goes', () => {
       x: 0,
       y: 0,
     });
+  });
+});
+
+describe('bold', () => {
+  test('goes into the work, and is drawn apart from the same text in regular', () => {
+    const [regular, bold] = [box(1, 'Name'), box(2, 'Name', { isBold: true })];
+    expect(contentOf(bold)).toMatchObject({ type: 'text', text: 'Name', bold: true });
+    expect(contentOf(regular)).not.toHaveProperty('bold');
+    expect(pictureOf(bold).name).not.toBe(pictureOf(regular).name);
+    const { contents } = textInput({ ...emptyText, items: [regular, bold] });
+    expect(contents).toHaveLength(2);
+  });
+
+  test('is taken by a new box, and never by a mark', () => {
+    const wanted = { ...style, isBold: true };
+    expect(newItem('text', 1, 0, { x: 0, y: 0 }, wanted, page)).toMatchObject({ isBold: true });
+    expect(newItem('tick', 1, 0, { x: 0, y: 0 }, wanted, page)).not.toHaveProperty('isBold');
   });
 });
 
