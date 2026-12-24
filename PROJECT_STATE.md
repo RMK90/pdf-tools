@@ -2,13 +2,13 @@
 
 Living status file. Claude Code updates it at the end of every session. Read it first.
 
-Last updated: 2026-12-24 (after S16)
+Last updated: 2026-12-24 (after S17)
 
 ## Current position
 
 - **Phase:** 1, Browser tools and launch. Approved by the owner while the gate of Phase 0 is still open
-- **Last session:** S16, the public name UnseenKit, its domain and settings, a rehearsal of the launch (done; nothing is live)
-- **Next session:** S17, bold text in `add-text`
+- **Last session:** S17, bold text in `add-text` (done; nothing is live)
+- **Next session:** S18, scope to be set by the planning chat
 - **Open gate of Phase 0:** the competitor test. Its kit is ready, see `docs/COMPETITOR_TEST.md`. The deployed skeleton is done: staging, see below
 - **Gate for this phase:** every tool meets the definition of done, see `ROADMAP.md`
 
@@ -34,6 +34,7 @@ Last updated: 2026-12-24 (after S16)
 - S14: every size and format page has facts and questions of its own, from measuring the tools (`pnpm sizes:measure`, `docs/tools/measured-sizes.md`), is linked from its tool and its siblings, and is offered by the search of the home page. A crawl test, and a test that no page repeats another (D-081). All 44 Arabic descriptions rewritten, with direct verbs (D-083, `docs/sessions/S14-texts.md`). Largest Contentful Paint has an enforced budget of 2,000 ms, also in CI (D-082). Benchmarks leave a trace of a run that stalls, see `scripts/bench/trace.ts`. The service worker waits until after launch (D-080)
 - S15: `add-text`, the 22nd browser tool: text, marks and the date anywhere on a page, with undo and redo (D-084). Text that any tool writes is stored in reading order (D-085). The resize handle no longer covers small things on a phone. Tool pages share at most three questions and 60% of their text (D-086). Descriptions of size pages promise nothing (D-087). No Arabic text says «يتم» or «تتم». Browser tests follow the free memory, Firefox and WebKit run in two parts in CI (D-089). Session reports are kept in `docs/sessions/` (D-088)
 - S16: the name UnseenKit, operator, address and governing law in `scripts/deploy/production.env`, which staging shows too (D-090 to D-095). Icons and pictures for sharing, made by `pnpm pictures:build` and committed. A sentence about forwarded mail on the privacy page. `pnpm check:zone` checks the settings of the domain with a page that it removes again (D-097). The production deployment was rehearsed with the real values and passed
+- S17: bold in `add-text`, for a whole box, with Vazirmatn Bold and Noto Sans Bold, which only this tool loads (D-098). `bench:pages --text` mixes both weights, and `bench:mobile` measures a first visit to this tool
 
 ## Tools against the definition of done
 
@@ -72,7 +73,7 @@ Nothing.
 
 | Session | Scope |
 | --- | --- |
-| S17 | Bold text in `add-text`, by decision of the owner. On staging only |
+| S18 | To be set by the planning chat |
 
 ### Candidates from the keyword research
 
@@ -83,6 +84,7 @@ Not tasks yet. See `docs/KEYWORDS.md`.
 
 ### Carried to later sessions
 
+- Bold in `watermark`, `page-numbers` and `header-footer`, if the owner wants it. What it costs is in `docs/sessions/S17-report.md`.
 - Arabic extraction needs its own reordering from glyph positions (SPECS 6.4).
 - A service worker, after launch (D-080).
 - Look into the spaces that pdf.js drops between Arabic words of the text we write. No date (D-096).
@@ -207,3 +209,4 @@ Filled in once the test library has files.
 | S14 | 2026-12-24 | s14a-variants, s14b-descriptions, s14c-budgets, s14d-steady-sizes | Done: exact-need pages with measured content, links and search, Arabic descriptions, enforced speed budget. Corpus criterion pending |
 | S15 | 2026-12-24 | s15a-add-text, s15b-texts, s15c-checks, s15d-report | Done: tool for adding text, questions of their own for seven tool pages, steadier and faster checks. Corpus criterion pending |
 | S16 | 2026-12-24 | s16a-name, s16b-texts, s16c-zone, s16d-report | Done: public name, settings, icons, check of the domain, rehearsal of the launch. Two settings of the domain must still change |
+| S17 | 2026-12-24 | s17-bold, s17b-report | Done: bold text in `add-text`, on staging. Corpus criterion pending |
