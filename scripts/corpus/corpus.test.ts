@@ -140,68 +140,81 @@ describe('with files', () => {
   });
 
   // Every operation on every file, each file in a process of its own.
-  test('run checks every file and writes a report without any content', { timeout: 30_000 }, async () => {
-    const { code, output } = await command('run');
-    expect(code).toBe(0);
+  test(
+    'run checks every file and writes a report without any content',
+    { timeout: 30_000 },
+    async () => {
+      const { code, output } = await command('run');
+      expect(code).toBe(0);
 
-    const [report = ''] = readdirSync(reports);
-    const read = (name: string) => readFileSync(path.join(reports, report, name), 'utf8');
-    const { files, summary } = JSON.parse(read('report.json')) as {
-      files: FileResult[];
-      summary: Summary;
-    };
-    expect(files).toHaveLength(library.length);
+      const [report = ''] = readdirSync(reports);
+      const read = (name: string) => readFileSync(path.join(reports, report, name), 'utf8');
+      const { files, summary } = JSON.parse(read('report.json')) as {
+        files: FileResult[];
+        summary: Summary;
+      };
+      expect(files).toHaveLength(library.length);
 
-    const rows = readRows();
-    const resultOf = (file: string) => files.find(({ id }) => id === rowOf(rows, file).id);
-    const names = [
-      'open',
-      'pageCount',
-      'renderPage',
-      'merge',
-      'assemble',
-      'assembleEach',
-      'partsBySize',
-      'saveReopen',
-      'extractText',
-      'compress',
-      'renderPicture',
-      'protect',
-      'unlock',
-      'stamp',
-      'addText',
-      'fillForm',
-      'flatten',
-      'crop',
-      'properties',
-    ];
-    for (const [file] of library.filter(([, name]) => name !== 'damaged-truncated-in-dictionary')) {
-      const { operations } = resultOf(file) ?? {};
-      expect(Object.keys(operations ?? {})).toEqual(names);
-      for (const result of Object.values(operations ?? {})) expect(result.status).toBe('passed');
-    }
-    expect(resultOf('edge/private broken.pdf')?.operations).toMatchObject({
-      open: { status: 'failed', code: 'corrupt' },
-      merge: { status: 'skipped' },
-    });
+      const rows = readRows();
+      const resultOf = (file: string) => files.find(({ id }) => id === rowOf(rows, file).id);
+      const names = [
+        'open',
+        'pageCount',
+        'renderPage',
+        'merge',
+        'assemble',
+        'assembleEach',
+        'partsBySize',
+        'saveReopen',
+        'extractText',
+        'compress',
+        'renderPicture',
+        'protect',
+        'unlock',
+        'stamp',
+        'addText',
+        'fillForm',
+        'flatten',
+        'crop',
+        'properties',
+      ];
+      for (const [file] of library.filter(
+        ([, name]) => name !== 'damaged-truncated-in-dictionary',
+      )) {
+        const { operations } = resultOf(file) ?? {};
+        expect(Object.keys(operations ?? {})).toEqual(names);
+        for (const result of Object.values(operations ?? {})) expect(result.status).toBe('passed');
+      }
+      expect(resultOf('edge/private broken.pdf')?.operations).toMatchObject({
+        open: { status: 'failed', code: 'corrupt' },
+        merge: { status: 'skipped' },
+      });
 
-    // Known from S03: digits come out reversed, and a scan has no text at all.
-    const accuracyOf = (category: string) =>
-      summary.accuracy.find((entry) => entry.category === category);
-    expect(accuracyOf('ar-digital')?.characterErrorRate).toBeGreaterThan(0.1);
-    expect(accuracyOf('ar-digital')?.characterErrorRate).toBeLessThan(0.3);
-    expect(accuracyOf('en-scanned')).toMatchObject({ characterErrorRate: 1, wordErrorRate: 1 });
+      // Known from S03: digits come out reversed, and a scan has no text at all.
+      const accuracyOf = (category: string) =>
+        summary.accuracy.find((entry) => entry.category === category);
+      expect(accuracyOf('ar-digital')?.characterErrorRate).toBeGreaterThan(0.1);
+      expect(accuracyOf('ar-digital')?.characterErrorRate).toBeLessThan(0.3);
+      expect(accuracyOf('en-scanned')).toMatchObject({ characterErrorRate: 1, wordErrorRate: 1 });
 
-    const written = globSync('**/*', { cwd: path.join(reports, report), withFileTypes: true })
-      .filter((entry) => entry.isFile())
-      .map((entry) => readFileSync(path.join(entry.parentPath, entry.name), 'utf8'));
-    expect(written.length).toBeGreaterThanOrEqual(2);
-    const everything = [output, ...written].join('\n');
-    for (const secret of [/private/i, /سري/, /synthetic text/, /Structure page/, /الطلب/, /\.pdf/i])
-      expect(everything).not.toMatch(secret);
-    expect(everything).not.toContain(AWKWARD_PASSWORD);
-    expect(everything).not.toContain(path.basename(folder));
-  });
+      const written = globSync('**/*', { cwd: path.join(reports, report), withFileTypes: true })
+        .filter((entry) => entry.isFile())
+        .map((entry) => readFileSync(path.join(entry.parentPath, entry.name), 'utf8'));
+      expect(written.length).toBeGreaterThanOrEqual(2);
+      const everything = [output, ...written].join('\n');
+      for (const secret of [
+        /private/i,
+        /سري/,
+        /synthetic text/,
+        /Structure page/,
+        /الطلب/,
+        /\.pdf/i,
+      ])
+        expect(everything).not.toMatch(secret);
+      expect(everything).not.toContain(AWKWARD_PASSWORD);
+      expect(everything).not.toContain(path.basename(folder));
+    },
+  );
 
   test('run can be limited to operations, categories and a number of files', async () => {
     const options = ['--op', 'renderPage', '--category', 'en-digital', '--limit', '1'];
