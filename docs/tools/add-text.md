@@ -49,10 +49,21 @@ tests beside the code, the `add-text-*` golden cases with `packages/golden/test/
 ## Speed
 
 `pnpm bench:pages --text` types on a page and saves 100 texts on 200 pages, within the budgets of SPECS 5.3.
-Measured on 2026-12-24 on the owner's computer, the slower of two runs:
+Every other box is bold. Measured on 2026-12-24 on the owner's computer, the slower of two runs:
 
 | Browser | Typing and placing: longest stall | Saving | Saving: longest stall |
 | --- | --- | --- | --- |
-| Chromium | 57 ms | 154 ms | 2 ms |
-| Firefox | 10 ms | 160 ms | 2 ms |
-| WebKit | 30 ms | 170 ms | 10 ms |
+| Chromium | 91 ms | 188 ms | 9 ms |
+| Firefox | 15 ms | 200 ms | 2 ms |
+| WebKit | 16 ms | 180 ms | 15 ms |
+
+What bold added to the tool, on the same day:
+
+| | Before | With bold |
+| --- | --- | --- |
+| Loaded, engine included | 11.57 MB, 5.10 MB compressed | 12.33 MB, 5.46 MB compressed |
+| First visit on slow 4G, phone 4 times slower: the tool can take a file | 2,302 ms | 2,289 ms |
+| The same visit: a file chosen at once is open | 28.6 s | 30.2 s |
+| Largest Contentful Paint, English and Arabic | 1,168 and 1,268 ms | 1,172 and 1,252 ms |
+
+`pnpm bench:mobile` measures the visits, `pnpm bench:pages --paint` the paint of other pages in the same way.
