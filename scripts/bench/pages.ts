@@ -259,7 +259,7 @@ const FOUR_PAGES_ON = `(async () => {
 const TEXTS = 100;
 
 /**
- * Types on a page, counting the longest time in which the page did not react, then saves a file
+ * Types on a page, in regular and in bold, counting the longest time in which the page did not react, then saves a file
  * with 100 texts. The keys come as fast as the browser takes them, which no hand does.
  */
 async function measureTexts(browserName: string, type: Engine): Promise<TextTimes> {
@@ -299,6 +299,9 @@ async function typeAndSave(page: Page, frame: Frame): Promise<TextTimes> {
     // The first one by key, to measure typing. The others as if pasted.
     if (count === 1) await page.keyboard.type(text.repeat(10));
     else await page.keyboard.insertText(text);
+    // A new box takes the weight of the last one, so every other box is bold.
+    await page.keyboard.press('ControlOrMeta+b');
+    if (count === 1) await page.keyboard.type(text.repeat(10));
     await page.keyboard.press('Escape');
     // Four pages on, by one call: a hundred real clicks would take longer than all else.
     if (count % 2 === 0 && count < TEXTS) await frame.evaluate(FOUR_PAGES_ON);

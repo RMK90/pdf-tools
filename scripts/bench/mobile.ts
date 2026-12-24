@@ -137,17 +137,18 @@ async function stallOf(frame: Frame, step: string, slowdown: number): Promise<nu
 type Times = Readonly<Record<string, number>>;
 
 /** A first visit, with nothing in the cache. */
-async function cold(slowdown: number, port: number, dwell: number): Promise<Times> {
+async function cold(slowdown: number, port: number, dwell: number, id = 'merge'): Promise<Times> {
   const lane = openLane(port, slowdown);
   const browser = await chromium.launch();
   try {
     lane.setSlow(true);
     const context = await newPhone(browser);
-    const { page, frame, interactive } = await open(context, lane, 'merge', slowdown);
+    const { page, frame, interactive } = await open(context, lane, id, slowdown);
     await page.waitForTimeout(dwell);
     const ready = await choose(frame, [file('small')], ALL_READY);
+    const name = id === 'merge' ? 'cold' : `cold, ${id}`;
     return dwell === 0
-      ? { 'cold: tool ready': interactive, 'cold: file open, chosen at once': ready }
+      ? { [`${name}: tool ready`]: interactive, [`${name}: file open, chosen at once`]: ready }
       : { 'cold: file open, chosen after 10 s': ready };
   } finally {
     await browser.close();
@@ -223,7 +224,12 @@ try {
     SLOWDOWNS.map(async (slowdown, index) => {
       const port = 4400 + index * 20;
       // Waiting for the network is most of a first visit, so both can run beside the rest.
-      const first = [cold(slowdown, port, 0), cold(slowdown, port + 2, LOOKING_AROUND)];
+      const first = [
+        cold(slowdown, port, 0),
+        cold(slowdown, port + 2, LOOKING_AROUND),
+        // The tool that loads the most: four fonts besides the engine.
+        cold(slowdown, port + 6, 0, 'add-text'),
+      ];
       const runs: Times[] = [];
       for (let run = 0; run < RUNS; run++) runs.push(await warm(slowdown, port + 4));
       const names = Object.keys(runs[0] ?? {});
