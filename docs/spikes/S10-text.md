@@ -37,6 +37,16 @@ both kinds of digits, brackets) were read back with four readers. Lines that cam
 | pdf.js (Firefox) | 3 | 4 |
 | PDFium (Chrome) | 3 | 12 |
 
+Bold was added to `add-text` in S17. The same fourteen lines were read back in bold and in regular on 2026-12-24:
+MuPDF 4, Xpdf 6, pdf.js 4 and PDFium 12 in both, and each line gave the same letters in both. Four more:
+
+| Line, the same in bold and in regular | MuPDF | Xpdf | pdf.js | PDFium |
+| --- | --- | --- | --- | --- |
+| Arabic: الاسم الكامل محمد بن علي | as typed | as typed | not as typed | as typed |
+| Latin: Full name: Zoe Unal | as typed | as typed | as typed | as typed |
+| Mixed: افتح ملف PDF باستخدام Chrome الآن | not as typed | not as typed | not as typed | as typed |
+| Four lines on a page, two of them bold | 4 of 4 | 0 of 4: it joins lines | 2 of 4 | 4 of 4 |
+
 Each reader guesses the order anew, so none gives all lines back. The file itself does:
 `fixtures/written-text.ts` reads the letters in the order of the file, and the tests compare that with what was typed.
 
@@ -47,6 +57,10 @@ Noto Arabic fonts draw the dots of letters as separate glyphs: 38 of 173 glyphs 
 letter, which spoils copied text. Vazirmatn, Amiri, Cairo, Almarai and IBM Plex Sans Arabic have one
 glyph for each letter. Vazirmatn is the smallest with no reserved font name. Licences are in
 `docs/THIRD_PARTY.md`.
+
+Bold has the same families (S17): Vazirmatn Bold (127 KB) and Noto Sans Bold (631 KB), of the versions of the regular
+files. Each has exactly the characters of its regular file, 811 and 3,094. For 301 samples (43 Arabic letters,
+alone, joined, with marks and after lam) Vazirmatn Bold gave as many glyphs as Regular, 731, and none without a letter.
 
 ## Checked
 
@@ -60,6 +74,8 @@ glyph for each letter. Vazirmatn is the smallest with no reserved font name. Lic
   Arabic-Indic digits and breaks lines where the direction changes.
 - MuPDF does not follow the rule for brackets around text of the other direction (UAX #9, N0).
   `brackets.ts` adds invisible marks that give the right result.
-- One regular style. No Hebrew, Chinese, Japanese, Korean, Indic or emoji: such text is refused with a
+- Regular, and bold in `add-text`. No italic. No Hebrew, Chinese, Japanese, Korean, Indic or emoji: such text is refused with a
   message, never drawn as boxes.
 - MuPDF keeps fonts by name for as long as its worker lives, so they are given to it once.
+- It also remembers the one font it found by itself for Arabic, whatever the weight. So `shape.ts` names the font for
+  Arabic letters. Never ask its layout for bold (`<b>`, `font-weight`): it thickens the regular font from then on.

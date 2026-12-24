@@ -106,7 +106,7 @@ the home page: https://pdf-tools-staging-shell.pdf-tools-staging.workers.dev/en/
 ## The tools for one file
 
 Each starts from the home page, where the tools are now in groups. Try them in English, and at least
-steps 24, 27, 28 and 30 to 32 in Arabic too.
+steps 24, 27, 28 and 30 to 34 in Arabic too.
 
 20. **Photos to PDF.** Open "Convert images to PDF" and pick two photos from the phone, one of them taken
     upright. Both should be the right way up in the file. On an iPhone, this also tests its own
@@ -141,6 +141,12 @@ steps 24, 27, 28 and 30 to 32 in Arabic too.
     Save, and check in the phone's viewer that everything is where you put it. Press on the Arabic text
     to select it, copy it, and paste it into a message: write down what arrives.
 
+33. **Bold.** Open "Add text to a PDF" again with `small-1.pdf`, in Arabic. Tap the page and type your name in Arabic.
+    While the keyboard is open, tap "خط عريض" ("Bold"): the keyboard should stay, and the letters become thick at once.
+    Type a word in English after it. Tap elsewhere: nothing should jump or change its look.
+34. **Bold again.** Tap another place and type: this box should be bold too. Tap "خط عريض": it becomes thin. Tap "Undo"
+    and "Redo". Save, and compare both boxes in the phone's viewer with what you saw on the page.
+
 If you have more than one browser on the phone (for example Chrome and Samsung Internet, or
 Safari and Firefox), repeat steps 1 to 8 in the second one.
 
@@ -149,15 +155,15 @@ Safari and Firefox), repeat steps 1 to 8 in the second one.
 The site can show its own measurements on staging. They never leave the phone, so a screenshot is
 the only way to share them. Do this on each phone, on mobile data if you can.
 
-33. **First visit.** Close all tabs of the site and clear the browser's cache, or use a private tab.
+35. **First visit.** Close all tabs of the site and clear the browser's cache, or use a private tab.
     Open https://pdf-tools-staging-shell.pdf-tools-staging.workers.dev/en/merge-pdf/?perf=1 (note the
     `?perf=1` at the end). A dashed box, "Measurements", appears under the tool. Choose `small-1.pdf`
     and `small-2.pdf`, merge, and take a **screenshot of the box**.
-34. **Second visit.** Open the same address again, without clearing anything. Do the same and take
+36. **Second visit.** Open the same address again, without clearing anything. Do the same and take
     another screenshot. "Engine: download" should be far smaller now.
-35. **Many pages.** Open `/en/extract-pages-from-pdf/?perf=1` on the same site with `large-55mb.pdf`.
+37. **Many pages.** Open `/en/extract-pages-from-pdf/?perf=1` on the same site with `large-55mb.pdf`.
     Wait for the pages, tap page 1, extract, and take a screenshot.
-36. **Compression.** Open `/en/compress-pdf/?perf=1` with `large-55mb.pdf`. Compress and take a
+38. **Compression.** Open `/en/compress-pdf/?perf=1` with `large-55mb.pdf`. Compress and take a
     screenshot.
 
 The Arabic pages take `?perf=1` too. iPhones do not say how much memory they have, so the first line

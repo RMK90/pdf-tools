@@ -14,8 +14,10 @@ tests beside the code, the `add-text-*` golden cases with `packages/golden/test/
 - The date is ordinary text. Marks are lines, not letters, so they are not found as text.
 - Every paragraph takes its direction from its first word. Arabic grows to the left of the place that
   was clicked, Latin to the right. Lines break at the edge of the page.
-- Size 6 to 72 points, four colours that can be read on white, three alignments. No bold: the fonts that
-  are shipped have one style.
+- Size 6 to 72 points, four colours that can be read on white, three alignments.
+- Bold is for a whole box, not for single words, and also for the date. The button "Bold", or Ctrl+B or Cmd+B while
+  typing. A new box takes the last choice, as with size and colour. Marks have no bold. There is no italic.
+  The letters come from Vazirmatn Bold and Noto Sans Bold, never thickened by the browser or the engine.
 - The last 100 actions can be undone, with buttons or keys. One drag, or typing in one box, is one action.
 - At most 500 things in a file and 1,000 characters in a box. The tool says so when a limit is reached.
 
@@ -33,12 +35,14 @@ tests beside the code, the `add-text-*` golden cases with `packages/golden/test/
 - Real text with embedded fonts, on top of the page, in the order it was typed. Page contents, fields,
   links, bookmarks and metadata stay as they were. Places follow the page as it is seen, so turned and
   cropped pages work.
+- Each font is in the file once, with only the letters that are used: at most four, two regular and two bold.
 - D-043 applies: a file that needed a password to open needs the same one afterwards.
 
 ## Privacy
 
 - The stage has a fixed height, and both notes about form fields take the same room, so the height of the
   frame says nothing about the file.
+- All four fonts are loaded with the engine, before a file is ready. No other tool loads the bold ones.
 - The fonts of the box people type in are the files that the engine has already loaded. Fonts named in a
   style sheet would be asked for with the first letter, while a document is open.
 
