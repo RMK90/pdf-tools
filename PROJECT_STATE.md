@@ -2,13 +2,13 @@
 
 Living status file. Claude Code updates it at the end of every session. Read it first.
 
-Last updated: 2026-12-24 (after S14)
+Last updated: 2026-12-24 (after S15)
 
 ## Current position
 
 - **Phase:** 1, Browser tools and launch. Approved by the owner while the gate of Phase 0 is still open
-- **Last session:** S14, pages for exact sizes with content of their own, Arabic descriptions, enforced speed budget (done; nothing is live)
-- **Next session:** S15, scope to be set by the planning chat
+- **Last session:** S15, a tool to add text to a PDF, questions of their own for the tool pages, steadier checks (done; nothing is live)
+- **Next session:** S16, scope to be set by the planning chat
 - **Open gate of Phase 0:** the competitor test. Its kit is ready, see `docs/COMPETITOR_TEST.md`. The deployed skeleton is done: staging, see below
 - **Gate for this phase:** every tool meets the definition of done, see `ROADMAP.md`
 
@@ -32,6 +32,7 @@ Last updated: 2026-12-24 (after S14)
 - S13: a tool that does not start says so after 10 seconds and offers "Try again" (D-075). System packages of the browsers on GitHub have a time limit, a second try at another mirror, and only what a job needs. Largest Contentful Paint is in `bench:pages`, without a budget yet. Titles, descriptions, addresses and questions follow `docs/KEYWORDS.md` (D-076), with 7 new pages for an exact need in each language. Every such page has a zero-network test. Resizing a picture to a size no longer waits for an idle browser (D-077)
 - S13c: the kit for the competitor test, `pnpm competitor:kit` and `pnpm competitor:score`, with 20 synthetic files, a sheet, scores and a report. The owner uploads and downloads by hand (D-078, D-079)
 - S14: every size and format page has facts and questions of its own, from measuring the tools (`pnpm sizes:measure`, `docs/tools/measured-sizes.md`), is linked from its tool and its siblings, and is offered by the search of the home page. A crawl test, and a test that no page repeats another (D-081). All 44 Arabic descriptions rewritten, with direct verbs (D-083, `docs/sessions/S14-texts.md`). Largest Contentful Paint has an enforced budget of 2,000 ms, also in CI (D-082). Benchmarks leave a trace of a run that stalls, see `scripts/bench/trace.ts`. The service worker waits until after launch (D-080)
+- S15: `add-text`, the 22nd browser tool: text, marks and the date anywhere on a page, with undo and redo (D-084). Text that any tool writes is stored in reading order (D-085). The resize handle no longer covers small things on a phone. Tool pages share at most three questions and 60% of their text (D-086). Descriptions of size pages promise nothing (D-087). No Arabic text says «يتم» or «تتم». Browser tests follow the free memory, Firefox and WebKit run in two parts in CI (D-089). Session reports are kept in `docs/sessions/` (D-088)
 
 ## Tools against the definition of done
 
@@ -53,6 +54,7 @@ The criteria are those of `SPECS.md` 11.2.
 | `protect` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
 | `unlock` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
 | `sign` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
+| `add-text` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
 | `fill-form` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
 | `flatten` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
 | `watermark` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
@@ -69,13 +71,12 @@ Nothing.
 
 | Session | Scope |
 | --- | --- |
-| S15 | To be set by the planning chat |
+| S16 | To be set by the planning chat |
 
 ### Candidates from the keyword research
 
 Not tasks yet. See `docs/KEYWORDS.md`.
 
-- A tool to add text anywhere on a page ("add text to pdf", «الكتابة على PDF»): strong demand in both languages.
 - A physical photo size such as 4 x 6 cm: needs an option in centimetres, and a verified source for any requirement it mentions.
 - Further sizes in pixels seen in suggestions: 200x200, 400x400, 1920x1080.
 
@@ -83,7 +84,7 @@ Not tasks yet. See `docs/KEYWORDS.md`.
 
 - Arabic extraction needs its own reordering from glyph positions (SPECS 6.4).
 - A service worker, after launch (D-080).
-- Tool pages still share up to 85% of their text, through common questions that the owner approved. See D-081.
+- Bold text in `add-text` needs a bold font for each script, which the site does not ship.
 - Test on real phones, with `docs/PHONE_TEST.md`. The mobile limit of 60 MB per job is provisional until then (D-025).
 - Results stay in memory. SPECS 5.3 asks for the Origin Private File System for large files; merging 200 MB works without it.
 - The grid shows thumbnails for one file only. Merge still shows the first page of each file. A grid of the pages of every file in merge is deferred by the owner.
@@ -124,7 +125,7 @@ The steps are in `docs/LAUNCH.md`.
 | Choose the public name and domain | Open |
 | Have the privacy page and the terms reviewed by a person with legal training | Open |
 | Read and approve the privacy page and the terms | Open. The planning chat reviewed the wording on 2026-12-23, which is not the owner's approval |
-| Read the new Arabic descriptions and the text of the size pages, see `docs/sessions/S14-texts.md` | Ready to start. The Arabic interface keys, addresses, titles, introductions and questions of S13 are approved |
+| Read the Arabic of the new tool, the new questions and the 12 changed descriptions, see `docs/sessions/S15-texts.md` | Ready to start. The Arabic texts of S13 and S14 are approved |
 | Choose the operator name, a public contact address and the governing law | Open |
 
 ## Open questions
@@ -158,8 +159,10 @@ See `DECISIONS.md`, section Pending.
 - Cropping hides and does not delete, until `redact` is built in Phase 2. The pages say so.
 - Filling in a form of both kinds (AcroForm and XFA) removes its XFA part. A form of XFA alone cannot be filled in. See `docs/tools/signing.md`.
 - Arabic text is not extracted in logical order: digits are reversed, and mixed lines are out of order.
+- Text that our tools write is in reading order in the file, but programs that copy it guess the order anew. PDFium (Chrome) turns brackets around in Arabic lines, pdf.js (Firefox) drops spaces between Arabic words, and MuPDF reverses Arabic-Indic digits. See `docs/spikes/S10-text.md`.
+- The white background of `add-text` covers and does not delete. The tool and its page say so.
 - Live checks can fail when one request to workers.dev is lost. After S12 part C, one page had no address in its tool frame: the only script of that page had not arrived. S13 reproduced the exact picture on staging by dropping that request, by answering it with a 503 and with the wrong type. Ruled out: a message lost in the handshake (it never began), and a frame that is ready before the page listens (the page listens first, then sets the address; the script of the frame runs before its load event). Visitors now get "Try again" (D-075). Which of the three it was cannot be told: repeating a run on GitHub deletes its recording, so start a new run instead.
-- Playwright's WebKit on Windows rarely stops drawing a page for 10 seconds or more, and the test that waits for it fails. Seen once in S10 and three times in S12, always while the test had the browser offline. The recording shows the tool in view, with nothing going on. 320 repeats of the same tests passed, and CI on Linux never showed it, so the cause is not known. Seen again in S14, in the measurement of pictures, which no longer needs the page to be drawn. Such a deployment stops and can be started again.
+- Playwright's WebKit on Windows rarely stops drawing a page for 10 seconds or more, and the test that waits for it fails. Seen once in S10 and three times in S12, always while the test had the browser offline. The recording shows the tool in view, with nothing going on. 320 repeats of the same tests passed, and CI on Linux never showed it, so the cause is not known. Seen again in S14, in the measurement of pictures, which waits for a drawn page for five seconds at most and then goes on. Such a deployment stops and can be started again.
 - Nothing was tested on a real phone. The guide is ready: `docs/PHONE_TEST.md`.
 - MuPDF repairs most damaged files, but not one that is cut off inside a dictionary.
 - Compression leaves pictures in indexed, Lab, Separation and DeviceN colour, and pictures with colour-key masks, as they are. Their savings come from the structure only. See `docs/tools/compress.md`.
@@ -171,7 +174,7 @@ Filled in once the test library has files.
 
 | Metric | Value |
 | --- | --- |
-| Tools done | 0 of 21 built. Each waits for its corpus run |
+| Tools done | 0 of 22 built. Each waits for its corpus run |
 | Corpus pass rate | n/a |
 | E2E pass rate | n/a |
 | Arabic extraction CER | n/a |
@@ -196,3 +199,4 @@ Filled in once the test library has files.
 | S13 | 2026-12-23 | s13a-robustness, s13b-keywords | Done: "Try again" for a tool that does not start, steadier checks, titles and addresses from the keyword research, 14 new pages. Corpus criterion pending |
 | S13c | 2026-12-23 | s13c-competitor-kit | Done: competitor test kit. The test itself waits for the owner |
 | S14 | 2026-12-24 | s14a-variants, s14b-descriptions, s14c-budgets, s14d-steady-sizes | Done: exact-need pages with measured content, links and search, Arabic descriptions, enforced speed budget. Corpus criterion pending |
+| S15 | 2026-12-24 | s15a-add-text, s15b-texts, s15c-checks, s15d-report | Done: tool for adding text, questions of their own for seven tool pages, steadier and faster checks. Corpus criterion pending |

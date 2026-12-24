@@ -265,6 +265,31 @@ test('letters that no font has are said, and can be corrected', async ({ page })
   await expect(frame.getByText(ui.t('sign.noLetters'))).toHaveCount(0);
 });
 
+test('both limits are said, and nothing is added beyond them', async ({ page }) => {
+  const { frame, ui } = await open(page);
+  await press(ui.add);
+  await ui.typing.fill('a'.repeat(1000));
+  await expect(frame.getByText(ui.t('text.full', { count: 1000 }))).toBeVisible();
+  await page.keyboard.type('b');
+  await expect(ui.typing).toHaveValue('a'.repeat(1000));
+  await page.keyboard.press('Escape');
+  await expect(ui.placed).toHaveCount(1);
+
+  await tick(ui.choice(ui.t('text.dot')));
+  // Without the mouse, which would take a minute for so many. One at a time, as people click.
+  await ui.add.evaluate(async (button: HTMLElement) => {
+    for (let count = 0; count < 500; count++) {
+      button.click();
+      await new Promise((resolve) => setTimeout(resolve));
+    }
+  });
+  await expect(frame.getByText(ui.t('text.tooMany', { count: 500 }))).toBeVisible();
+  await expect(ui.placed).toHaveCount(500);
+  await press(ui.item('remove'));
+  await expect(ui.placed).toHaveCount(499);
+  await expect(frame.getByText(ui.t('text.tooMany', { count: 500 }))).toHaveCount(0);
+});
+
 /** The rule of D-043: whatever needed a password still needs the same one. */
 test('the result of a file that needs a password needs the same one, and keeps its fields', async ({
   page,
