@@ -13,7 +13,7 @@ Not public yet. See `PROJECT_STATE.md` for where the project stands.
 | Convert | Images to PDF, PDF to images, resize an image |
 | Reduce size | Compress, compress to a set size |
 | Protect | Add a password, remove a password you know |
-| Sign and fill in | Sign with a drawn, typed or uploaded signature, fill in a form, flatten |
+| Sign and fill in | Sign with a drawn, typed or uploaded signature, add text, marks and dates anywhere, fill in a form, flatten |
 | Edit pages | Watermark, page numbers, header and footer, crop, edit or remove metadata |
 
 Tools for scans, Office files and Arabic text extraction are planned, see `ROADMAP.md`. They will run

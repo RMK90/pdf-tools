@@ -297,7 +297,7 @@ Tests are written red then green. Corpus runs are local only; CI uses committed 
 
 ### Phase 1, tier 1
 
-All built (S05 to S10). Each waits for its corpus run, see 11.2. Variants are pages of their own for an exact need. Titles and addresses follow `docs/KEYWORDS.md` (D-076). Each variant says what was measured for it, see `docs/tools/measured-sizes.md`, and the tool and its variants link to one another (D-081).
+All built (S05 to S10, `add-text` in S15). Each waits for its corpus run, see 11.2. Variants are pages of their own for an exact need. Titles and addresses follow `docs/KEYWORDS.md` (D-076). Each variant says what was measured for it, see `docs/tools/measured-sizes.md`, and the tool and its variants link to one another (D-081).
 
 | ID | Function |
 | --- | --- |
@@ -319,6 +319,7 @@ All built (S05 to S10). Each waits for its corpus run, see 11.2. Variants are pa
 | `header-footer` | Text with tokens for page, pages and date |
 | `fill-form` | AcroForm fields, in Arabic and Latin |
 | `sign` | Drawn, typed or image signature |
+| `add-text` | Type text, marks and the date anywhere on a page, in Arabic and Latin. Adds only: cannot change or remove what is in the file (D-084) |
 | `flatten` | Forms and annotations |
 | `crop` | Margins, a drawn box, or trimmed to the content. Hides, does not delete |
 | `metadata` | View and edit title, author, subject and keywords, or strip all metadata |

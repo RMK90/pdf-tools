@@ -25,8 +25,20 @@ MuPDF contains HarfBuzz and a bidirectional algorithm. A second shaper would do 
    for both fonts.
 3. `wrap.ts` breaks lines for form fields.
 
-Runs from right to left are written in the order they are seen, which is what readers of PDF text
-expect. `ActualText` was tried and made copied text worse in two of three readers, so it is not used.
+Since S15 text is written in the order it is read, one block per line, and lines with Arabic also carry
+`ActualText` (D-085). Until then, runs from right to left were written in the order they are seen, and
+the order of mixed lines was wrong in most readers. Fourteen lines (Arabic, Latin, mixed, marks,
+both kinds of digits, brackets) were read back with four readers. Lines that came back exactly as typed:
+
+| Reader | Before | Now |
+| --- | --- | --- |
+| MuPDF | 3 | 4 |
+| Xpdf (`pdftotext` 4.06) | 5 | 6 |
+| pdf.js (Firefox) | 3 | 4 |
+| PDFium (Chrome) | 3 | 12 |
+
+Each reader guesses the order anew, so none gives all lines back. The file itself does:
+`fixtures/written-text.ts` reads the letters in the order of the file, and the tests compare that with what was typed.
 
 ## Fonts
 
@@ -43,7 +55,9 @@ glyph for each letter. Vazirmatn is the smallest with no reserved font name. Lic
 
 ## Limits
 
-- The order of words in a line that mixes both directions depends on the reader that copies it.
+- The order of words in a line that mixes both directions depends on the reader that copies it. PDFium turns
+  brackets around in Arabic lines, pdf.js drops spaces between Arabic words, and MuPDF reverses
+  Arabic-Indic digits and breaks lines where the direction changes.
 - MuPDF does not follow the rule for brackets around text of the other direction (UAX #9, N0).
   `brackets.ts` adds invisible marks that give the right result.
 - One regular style. No Hebrew, Chinese, Japanese, Korean, Indic or emoji: such text is refused with a
