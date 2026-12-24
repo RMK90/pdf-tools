@@ -32,6 +32,7 @@ export {
   type UnlockedFile,
 } from './engine.ts';
 export { LADDER, PRESETS, RASTER_LADDER } from './compress/presets.ts';
+export { directionOf } from './text/wrap.ts';
 export { MARK_SIZE, markContent, marks, type Mark } from './stamp/marks.ts';
 export type { RemoteEngine } from './remote.ts';
 export type { ThumbnailClient } from './thumbnail-service.ts';

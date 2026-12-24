@@ -11,7 +11,7 @@ import {
   type PagesState,
   type PageShape,
 } from './pages.ts';
-import { HistoryTools, PART_COLOURS } from './history-tools.tsx';
+import { HistoryTools, letterOf, PART_COLOURS, undoKeys } from './history-tools.tsx';
 import { PartsList, PartsTools } from './parts-panel.tsx';
 import { partOfPages, type PartEdit } from './split-parts.ts';
 import { Parts, useLanguage } from './text.tsx';
@@ -863,27 +863,6 @@ export function PageGrid({ pages, setup, images, name, onEdit, onPartsBySize }: 
 }
 
 const plan = (pages: PagesState) => pages.plan;
-
-/** Ctrl or Cmd with Z undoes, and with Shift, or Ctrl with Y, redoes. Text fields keep their own. */
-function undoKeys(event: KeyboardEvent, onEdit: (edit: PageEdit) => void): void {
-  if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
-  if ((event.target as Element).closest('input, textarea') !== null) return;
-  const letter = letterOf(event);
-  if (letter === 'z') {
-    event.preventDefault();
-    onEdit({ type: event.shiftKey ? 'redo' : 'undo' });
-  } else if (letter === 'y') {
-    event.preventDefault();
-    onEdit({ type: 'redo' });
-  }
-}
-
-/** The letter of a key, whichever language the keyboard writes in. */
-function letterOf(event: KeyboardEvent): string | undefined {
-  const key = event.key.toLowerCase();
-  if (/^[a-z]$/.test(key)) return key;
-  return /^Key[A-Z]$/.test(event.code) ? event.code.slice(3).toLowerCase() : undefined;
-}
 
 interface TileActionsProps {
   readonly pages: PagesState;

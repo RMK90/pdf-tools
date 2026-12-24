@@ -5,7 +5,7 @@ import { imagesToPdf, pdfToImages, resizeImage } from './images.ts';
 import { merge } from './merge.ts';
 import { deletePages, extractPages, reorder, rotate, split } from './page-tools.ts';
 import { protect, unlock } from './protection.ts';
-import { fillForm, flatten, sign } from './signing.ts';
+import { addText, fillForm, flatten, sign } from './signing.ts';
 import { headerFooter, pageNumbers, watermark } from './stamps.ts';
 import type { ToolDefinition } from './types.ts';
 import { findRegistryProblems } from './validate.ts';
@@ -26,6 +26,7 @@ export const tools: readonly ToolDefinition[] = [
   protect,
   unlock,
   sign,
+  addText,
   fillForm,
   flatten,
   watermark,

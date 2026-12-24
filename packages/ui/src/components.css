@@ -874,6 +874,12 @@
   block-size: 100%;
   pointer-events: none;
 }
+.placed-layer[data-adds='true'] {
+  cursor: crosshair;
+}
+.placed[data-problem='true'] .placed-item {
+  outline: 2px solid var(--color-paper-danger);
+}
 .placed-item:focus-visible,
 .placed[data-selected='true'] .placed-item {
   outline: 2px dashed var(--color-paper-mark);
@@ -882,19 +888,24 @@
 .placed-item:focus-visible {
   outline-style: solid;
 }
+/* Reaches into a small thing by a quarter at most, so that a finger can still take hold of that. */
 .placed-corner {
   position: absolute;
-  inset-block-end: -1.5rem;
-  inset-inline-end: -1.5rem;
+  inset-block-end: calc(min(1.25rem, 25%) - 2.75rem);
+  inset-inline-end: calc(min(1.25rem, 25%) - 2.75rem);
   inline-size: 2.75rem;
   block-size: 2.75rem;
   cursor: nwse-resize;
   touch-action: none;
 }
-.placed-corner::after {
+.placed[data-selected='true']::after {
   content: '';
   position: absolute;
-  inset: 0.9rem;
+  inset-block-end: -0.475rem;
+  inset-inline-end: -0.475rem;
+  inline-size: 0.95rem;
+  block-size: 0.95rem;
+  pointer-events: none;
   border: 2px solid var(--color-paper);
   border-radius: 50%;
   background: var(--color-paper-mark);
@@ -958,6 +969,65 @@
 .sign-again canvas {
   max-inline-size: 100%;
   max-block-size: 2.75rem;
+}
+
+/* Two texts in one place, so that its height is the same whichever is shown. */
+.text-notice {
+  display: grid;
+}
+.text-notice > * {
+  grid-area: 1 / 1;
+}
+.text-notice > [data-shown='false'] {
+  visibility: hidden;
+}
+.text-style {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+/* Where people type on the page. As large as its text, which the hidden copy measures. */
+.typing {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  inline-size: max-content;
+  outline: 2px solid var(--color-paper-mark);
+  outline-offset: 2px;
+  font-family: 'Page Latin', 'Page Arabic', sans-serif;
+  line-height: 1.6;
+}
+.typing[data-paper='true'] {
+  background: var(--color-paper);
+}
+.typing[data-side='middle'] {
+  transform: translateX(-50%);
+}
+.typing > * {
+  grid-area: 1 / 1;
+  min-inline-size: 0.6em;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  text-align: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  unicode-bidi: plaintext;
+}
+.typing-size {
+  visibility: hidden;
+}
+.typing textarea {
+  /* Never wider than the text: a text area has a width of its own. */
+  inline-size: 0;
+  min-inline-size: 100%;
+  block-size: 100%;
+  outline: none;
+  overflow: hidden;
+  background: none;
+  color: inherit;
+  resize: none;
 }
 
 /* On paper, so in the colours of paper whatever the theme. */
