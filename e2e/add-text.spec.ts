@@ -73,7 +73,7 @@ const added = (bytes: Uint8Array, page = 0, before = pdfFile('report.pdf', 2).bu
     writtenLines(openPdf(before).loadPage(page)).length,
   );
 
-/** The fonts of the text that was added to a page. */
+/** The fonts that the text added to a page is written with. */
 function fontsOf(bytes: Uint8Array, page = 0): string[] {
   const names = new Set<string>();
   openPdf(bytes)
@@ -81,9 +81,13 @@ function fontsOf(bytes: Uint8Array, page = 0): string[] {
     .getObject()
     .get('Resources', 'XObject')
     .forEach((drawing) => {
-      drawing.get('Resources', 'Font').forEach((font) => {
-        names.add(font.get('BaseFont').asName().slice(7));
-      });
+      // Its list of fonts may name more than it uses.
+      for (const [, name = ''] of drawing
+        .readStream()
+        .asString()
+        .matchAll(/\/(\w+) [\d.]+ Tf/g)) {
+        names.add(drawing.get('Resources', 'Font', name, 'BaseFont').asName().slice(7));
+      }
     });
   return [...names].sort();
 }
@@ -242,13 +246,17 @@ test('bold is for a whole box, can be undone, and is kept for the next box', asy
   // Of the box that is chosen.
   await press(ui.bold);
   await expect(ui.bold).toHaveAttribute('aria-pressed', 'true');
-  await expect.poll(async () => (await boxOf(ui.placed)).width).toBeGreaterThan(before.width + 2);
+  await expect
+    .poll(async () => (await boxOf(ui.placed)).width)
+    .toBeGreaterThan(before.width * 1.02);
   await press(ui.undo);
-  await expect.poll(async () => (await boxOf(ui.placed)).width).toBeLessThan(before.width + 1);
+  await expect.poll(async () => (await boxOf(ui.placed)).width).toBeLessThan(before.width * 1.01);
   await press(ui.placed);
   await expect(ui.bold).toHaveAttribute('aria-pressed', 'false');
   await press(ui.redo);
-  await expect.poll(async () => (await boxOf(ui.placed)).width).toBeGreaterThan(before.width + 2);
+  await expect
+    .poll(async () => (await boxOf(ui.placed)).width)
+    .toBeGreaterThan(before.width * 1.02);
   await press(ui.undo);
 
   // The last choice was bold, so the next box is.
@@ -341,6 +349,28 @@ test('long text breaks at the edge of the page, and an empty box is not kept', a
   await expect(ui.placed.locator('canvas')).toBeVisible();
   const [stage, text] = [await boxOf(ui.stage), await boxOf(ui.placed)];
   expect(text.x + text.width).toBeLessThanOrEqual(stage.x + stage.width + 1);
+});
+
+test('lines of long bold text break where they broke while it was typed', async ({ page }) => {
+  const { ui } = await open(page);
+  await press(ui.bold);
+  for (const [down, text] of [
+    [0.2, 'Every word of this has to stay on the page, whatever its length is.'],
+    [0.6, 'كل كلمة في هذا النص تبقى داخل الصفحة مع PDF و Chrome مهما كان طوله اليوم وغدًا.'],
+  ] as const) {
+    await clickPage(page, ui, 0.55, down);
+    await page.keyboard.type(text);
+    const typed = await boxOf(ui.typing);
+    await page.keyboard.press('Escape');
+    const drawn = ui.placed.last();
+    await expect(drawn.locator('canvas')).toBeVisible();
+    const box = await boxOf(drawn);
+    // As many lines, and as wide as the longest of them.
+    expect(Math.abs(box.height - typed.height)).toBeLessThan(4);
+    expect(box.height).toBeGreaterThan(box.width / 10);
+    // Forget the choice, so that the next click begins a new box.
+    await page.keyboard.press('Tab');
+  }
 });
 
 test('letters that no font has are said, and can be corrected', async ({ page }) => {
