@@ -21,6 +21,26 @@ export const deletePages: ToolContent<Locale> = {
           question: 'Can I delete every page?',
           answer: 'No. At least one page has to stay, so that the result is still a document.',
         },
+        {
+          question: 'Can someone bring the deleted pages back?',
+          answer:
+            'Not from the new file: the pages are not hidden, they are not in it. Your original still has them, so keep it if you may need them, and send only the new one.',
+        },
+        {
+          question: 'How do I remove blank pages?',
+          answer:
+            'Look for them in the small pictures of the pages and click each one. The tool does not search for blank pages by itself, because a page that looks empty can still hold a stamp or a note.',
+        },
+        {
+          question: 'I marked the wrong page. What now?',
+          answer:
+            'Click it again to keep it, or select “Clear” to begin again. Nothing is deleted until you select “Delete pages”, and the file on your device is never changed.',
+        },
+        {
+          question: 'Do the printed page numbers change?',
+          answer:
+            'No. A number that is printed on a page is part of it, so a gap stays where pages were removed. Bookmarks and links to a removed page are taken out with it.',
+        },
         ...pageQuestions.en,
       ],
     },
@@ -40,6 +60,26 @@ export const deletePages: ToolContent<Locale> = {
         {
           question: 'هل يمكنني حذف كل الصفحات؟',
           answer: 'لا. يجب أن تبقى صفحة واحدة على الأقل حتى تظل النتيجة مستندًا.',
+        },
+        {
+          question: 'هل يستطيع أحد استعادة الصفحات المحذوفة؟',
+          answer:
+            'ليس من الملف الجديد: لا تُخفى الصفحات فيه، بل لا وجود لها. وتبقى في ملفك الأصلي، فاحتفظ به إن كنت قد تحتاج إليها، وأرسل الملف الجديد وحده.',
+        },
+        {
+          question: 'كيف أحذف الصفحات الفارغة؟',
+          answer:
+            'ابحث عنها في الصور المصغّرة للصفحات وانقر كل واحدة منها. لا تبحث الأداة عن الصفحات الفارغة بنفسها، فالصفحة التي تبدو فارغة قد يكون فيها ختم أو ملاحظة.',
+        },
+        {
+          question: 'حدّدت صفحة بالخطأ، فماذا أفعل؟',
+          answer:
+            'انقرها مرة أخرى للاحتفاظ بها، أو اضغط «إلغاء التحديد» لتبدأ من جديد. لا يُحذف شيء قبل أن تضغط «احذف الصفحات»، ولا يتغير الملف الموجود على جهازك أبدًا.',
+        },
+        {
+          question: 'هل تتغير أرقام الصفحات المطبوعة؟',
+          answer:
+            'لا. الرقم المطبوع على الصفحة جزء منها، لذلك تبقى فجوة في الترقيم مكان الصفحات المحذوفة. وتُزال معها الإشارات المرجعية والروابط التي كانت تؤدي إليها.',
         },
         ...pageQuestions.ar,
       ],

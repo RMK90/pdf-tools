@@ -1,23 +1,16 @@
 import type { Locale } from '../locales.ts';
 import type { Question } from './types.ts';
 
-/** Questions that every tool for the pages of one file answers the same way. */
+/**
+ * What every tool for the pages of one file answers the same way: upload, passwords and size. All
+ * other questions belong to one tool (D-086).
+ */
 export const pageQuestions: Readonly<Record<Locale, readonly Question[]>> = {
   en: [
     {
       question: 'Is my file uploaded?',
       answer:
-        'No. The file is opened and changed inside your browser. Once it is open, the tool even works without an internet connection.',
-    },
-    {
-      question: 'Can ads read my file?',
-      answer:
-        'No, ads cannot read your file. The tool runs in a separate part of the page that ads have no access to.',
-    },
-    {
-      question: 'What happens to bookmarks, links and form fields?',
-      answer:
-        'The pages you keep stay as they were, with their size, links, comments and form fields. Bookmarks and links that lead to pages you left out are removed. Page labels stay with their pages.',
+        'No. The file is opened and changed inside your browser, in a separate part of the page that ads have no access to. Once it is open, the tool even works without an internet connection.',
     },
     {
       question: 'Can I use a file that is protected with a password?',
@@ -33,17 +26,8 @@ export const pageQuestions: Readonly<Record<Locale, readonly Question[]>> = {
   ar: [
     {
       question: 'هل يُرفع ملفي إلى الإنترنت؟',
-      answer: 'لا. يُفتح الملف ويُعدَّل داخل متصفحك. وبعد فتحه تعمل الأداة حتى من دون اتصال بالإنترنت.',
-    },
-    {
-      question: 'هل تستطيع الإعلانات قراءة ملفي؟',
       answer:
-        'لا، لا تستطيع الإعلانات قراءة ملفك. تعمل الأداة في جزء منفصل من الصفحة لا تصل إليه الإعلانات.',
-    },
-    {
-      question: 'ماذا يحدث للإشارات المرجعية والروابط وحقول النماذج؟',
-      answer:
-        'تبقى الصفحات التي تحتفظ بها كما هي، بمقاسها وروابطها وتعليقاتها وحقول نماذجها. وتُحذف الإشارات المرجعية والروابط التي تؤدي إلى صفحات استبعدتها. وتبقى تسميات الصفحات مع صفحاتها.',
+        'لا. يُفتح الملف ويُعدَّل داخل متصفحك، في جزء منفصل من الصفحة لا تصل إليه الإعلانات. وبعد فتحه تعمل الأداة حتى من دون اتصال بالإنترنت.',
     },
     {
       question: 'هل يمكنني استخدام ملف محمي بكلمة مرور؟',

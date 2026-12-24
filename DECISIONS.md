@@ -91,6 +91,8 @@ Decision log. Append only. Decided items change only with owner approval, record
 | D-083 | 2026-12-24 | Descriptions open with the action, and no two of a locale start with the same three words. Arabic descriptions and introductions use direct verbs, never «يتم» or «تتم» with a noun (owner) |
 | D-084 | 2026-12-24 | A new browser tool of Phase 1, `add-text`: text, marks and the date anywhere on a page (owner). It adds only. It says that it cannot change or remove text of the file, and that a white background covers and does not delete. No bold, since the shipped fonts have one style |
 | D-085 | 2026-12-24 | Text that tools write into files is stored in the order it is read, one block per line, with `ActualText` on lines that hold Arabic. This holds for every tool that writes text. Copied lines are right more often than before in all four readers that were compared, most of all in Chrome. Numbers in `docs/spikes/S10-text.md` |
+| D-086 | 2026-12-24 | A main tool page shares at most three questions with others: upload, size limits, passwords. All other questions are its own (owner). Two main tool pages of a locale may share 60% of their text, instead of the 86% of D-081. Tests enforce both |
+| D-087 | 2026-12-24 | A description does not promise what was measured on examples. It says "usually" or «عادةً», or what a size suits (owner). A test checks the descriptions of the pages for a size |
 
 ### Conditions of D-026
 

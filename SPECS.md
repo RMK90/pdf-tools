@@ -291,7 +291,7 @@ Tests are written red then green. Corpus runs are local only; CI uses committed 
 7. No new dependency without a `docs/THIRD_PARTY.md` entry.
 8. Page content present in both locales: title, description, how-to steps, FAQ.
 9. Tier 1 tools pass the zero-network test (`expectNoNetwork`) in EN and AR on all three engines.
-10. Each exact-need page has facts and questions of its own in both locales, with figures from measured data only, and is linked from its tool and its siblings (D-081).
+10. Each exact-need page has facts and questions of its own in both locales, with figures from measured data only, and is linked from its tool and its siblings (D-081). What such a page says of measured results is typical, not promised: its description says "usually", or what the size suits (D-087). A main tool page shares at most three questions with others, and at most 60% of its text with any (D-086).
 
 ## 12. Tool catalogue
 
