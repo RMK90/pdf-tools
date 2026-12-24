@@ -104,6 +104,9 @@ Decision log. Append only. Decided items change only with owner approval, record
 | D-096 | 2026-12-24 | Answers to S15 (owner): how other programs copy our Arabic text is acceptable for the launch, and the page says so. No bold text in `add-text` for now: demand after the launch decides. The Arabic of S15 is approved, with four changes made in S16 |
 | D-097 | 2026-12-24 | The settings of the domain are checked before the launch with a page that is put up at `probe.unseenkit.com` for a minute and always removed (owner). It needs no API token and changes no setting |
 | D-098 | 2026-12-24 | `add-text` offers bold now, for a whole box of text (owner). This replaces "No bold text in `add-text` for now" in D-096 and in the prompt of S16, and "No bold, since the shipped fonts have one style" in D-084. The letters come from Vazirmatn Bold and Noto Sans Bold, never thickened. Only `add-text` loads them, together with the regular fonts, before a file is ready. No italic |
+| D-099 | 2026-12-24 | The site goes live now (owner). The lawyer's confirmation of the wording of the governing law (D-095) stays open and does not hold the launch |
+| D-100 | 2026-12-24 | Bold in `add-text` stays as built in S17 (owner): a file chosen at once on a first visit over slow mobile data opens 1.6 seconds later, and that is accepted |
+| D-101 | 2026-12-24 | Network Error Logging stays on at Cloudflare for the public site (owner). The privacy page names these reports and keeps that sentence. `pnpm check:zone` and the live checks accept the `NEL` and `Report-To` headers |
 
 ### Conditions of D-026
 

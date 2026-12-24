@@ -112,9 +112,9 @@ The steps are in `docs/LAUNCH.md`.
 - Done: name, domain, operator, contact address and governing law are in `scripts/deploy/production.env`.
 - The operator stays `unseenkit.com` only while everything is free (D-093).
 - "Always Use HTTPS" is on at Cloudflare, which redirects plain http. The files of the site cannot do that. `Strict-Transport-Security` is sent by itself in production.
-- When the host's failure reports are turned off on the public domain, remove the sentence about them from the privacy page in the same change, in both languages.
+- Network Error Logging stays on at Cloudflare (D-101). If it is ever turned off, remove the sentence about its reports from the privacy page in the same change, in both languages.
 - Done: `pnpm deploy:production --dry-run` passed with the real values on 2026-12-24. The real deployment runs every check again.
-- Email obfuscation, automatic web analytics, Rocket Loader and network error logging are off at Cloudflare. Otherwise the privacy page is not true.
+- Email obfuscation, automatic web analytics and Rocket Loader are off at Cloudflare. Otherwise the privacy page is not true.
 - **`pnpm check:zone` says "right" for every setting** of the domain, before the launch. On 2026-12-24 it did not: see `docs/LAUNCH.md` step 3.
 - The live checks of the public site pass (`pnpm test:live:production`, or the workflow "Live checks").
 - **The change that turns on ads also updates the privacy page**, in both languages: the provider, what it receives, and "ads cannot read your file". The build fails if only one of them changes.
@@ -132,7 +132,7 @@ The steps are in `docs/LAUNCH.md`.
 | Have the privacy page and the terms reviewed by a person with legal training | Done by the owner's report: a lawyer they know found both fine. No written legal opinion (D-094) |
 | Read and approve the privacy page and the terms | Done on 2026-12-24 (D-094) |
 | Have the lawyer confirm the wording of the governing law | Open (D-095) |
-| Set the five settings of the domain at Cloudflare, see `docs/LAUNCH.md` step 3 | Open |
+| Set the four settings of the domain at Cloudflare, see `docs/LAUNCH.md` step 3 | Open |
 | Read the Arabic of the new tool, the new questions and the 12 changed descriptions, see `docs/sessions/S15-texts.md` | Done: approved with four changes, made in S16 (D-096) |
 | Choose the operator name, a public contact address and the governing law | Done (D-093, D-095) |
 
@@ -163,7 +163,7 @@ See `DECISIONS.md`, section Pending.
 - Cloudflare's browser check on workers.dev cannot be turned off and may turn away some automated clients.
 - The Windows build of WebKit cannot create OPFS files in tests, so that check finds nothing there to protect.
 - Chromium's emulation of a phone's screen density lays out frames of other origins too narrow. The mobile test profile uses density 1. Checked with a real density: not a fault of the site.
-- Cloudflare adds `NEL` and `Report-To` headers on workers.dev, so some browsers report failed connections to it. It cannot be turned off there. The privacy page says so. On the public site it should be off, see `docs/LAUNCH.md`.
+- Cloudflare adds `NEL` and `Report-To` headers on workers.dev, so some browsers report failed connections to it. It cannot be turned off there, and stays on for the public site too (D-101). The privacy page says so.
 - Cropping hides and does not delete, until `redact` is built in Phase 2. The pages say so.
 - Filling in a form of both kinds (AcroForm and XFA) removes its XFA part. A form of XFA alone cannot be filled in. See `docs/tools/signing.md`.
 - Arabic text is not extracted in logical order: digits are reversed, and mixed lines are out of order.
