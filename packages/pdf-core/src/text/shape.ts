@@ -1,7 +1,8 @@
 import * as mupdf from 'mupdf';
 import { EngineError } from '../engine.ts';
 import { pairBrackets } from './brackets.ts';
-import type { FontName, TextFonts } from './fonts.ts';
+import type { FontName } from './font-set.ts';
+import { fontNamed, type TextFonts } from './fonts.ts';
 import { directionOf, fitText } from './wrap.ts';
 
 export interface TextStyle {
@@ -15,6 +16,8 @@ export interface TextStyle {
   readonly align: 'start' | 'center' | 'end';
   /** In points. Longer lines are broken. Without it, only where the text has a line break. */
   readonly maxWidth?: number;
+  /** With letters from the bold fonts, which not every tool brings. */
+  readonly bold?: boolean;
 }
 
 export interface Glyph {
@@ -52,14 +55,14 @@ const LAYOUT_WIDTH = 30_000;
  * marks and orders runs of both directions.
  */
 export function shapeText(fonts: TextFonts, text: string, style: TextStyle): ShapedText {
-  const { size, align, maxWidth } = style;
+  const { size, align, maxWidth, bold = false } = style;
   const scale = size / LAYOUT_SIZE;
   const lines = text
     .replaceAll('\t', ' ')
     .split(/\r\n?|\n/)
     .flatMap((paragraph) => {
       const direction = style.direction === 'auto' ? directionOf(paragraph) : style.direction;
-      const shape = (line: string) => shapeLine(fonts, line, direction);
+      const shape = (line: string) => shapeLine(fonts, line, direction, bold);
       const pieces =
         maxWidth === undefined
           ? [paragraph]
@@ -89,6 +92,9 @@ export function shapeText(fonts: TextFonts, text: string, style: TextStyle): Sha
 
 type Direction = 'ltr' | 'rtl';
 
+/** Letters, digits and signs of Arabic writing, also those that it shares with others. */
+const ARABIC = /\p{Script_Extensions=Arabic}/u;
+
 interface Placed {
   readonly font: FontName;
   readonly glyph: number;
@@ -102,10 +108,11 @@ function shapeLine(
   fonts: TextFonts,
   line: string,
   direction: Direction,
+  bold: boolean,
 ): { readonly glyphs: readonly Omit<Placed, 'isRtl'>[]; readonly width: number } {
   if (line === '') return { glyphs: [], width: 0 };
   if (/\p{Cc}/u.test(line)) throw new EngineError('unsupported-text');
-  const placed = layOut(fonts, pairBrackets(line, direction), direction);
+  const placed = layOut(fonts, pairBrackets(line, direction), direction, bold);
   const right = Math.max(...placed.map((glyph) => glyph.x + advanceOf(fonts, glyph)));
   const left = Math.min(...placed.map(({ x }) => x));
   return {
@@ -123,22 +130,41 @@ function shapeLine(
 }
 
 const advanceOf = (fonts: TextFonts, { font, glyph }: Pick<Placed, 'font' | 'glyph'>) =>
-  fonts[font].font.advanceGlyph(glyph) * LAYOUT_SIZE;
+  fontNamed(fonts, font).font.advanceGlyph(glyph) * LAYOUT_SIZE;
 
-function layOut(fonts: TextFonts, line: string, direction: Direction): Placed[] {
-  mupdf.installLoadFontFunction((name, script) => {
-    if (name === 'latin') return fonts.latin.font;
-    return script === 'Arabic' ? fonts.arabic.font : null;
-  });
+function layOut(fonts: TextFonts, line: string, direction: Direction, bold: boolean): Placed[] {
+  const [arabic, latin] = bold
+    ? (['arabicBold', 'latinBold'] as const)
+    : (['arabic', 'latin'] as const);
+  const own = [arabic, latin].map((name) => [name, fontNamed(fonts, name).font] as const);
+  mupdf.installLoadFontFunction((name) => own.find(([one]) => one === name)?.[1] ?? null);
+  // The engine remembers one font for all Arabic text, bold or not, once it had to look for one
+  // itself. So the letters that need it name it.
+  const isArabic = (letter: string) =>
+    ARABIC.test(letter) &&
+    fontNamed(fonts, latin).font.encodeCharacter(letter.codePointAt(0) ?? 0) === 0;
+  const runs: { readonly isArabic: boolean; text: string }[] = [];
+  for (const letter of line) {
+    const [last, is] = [runs.at(-1), isArabic(letter)];
+    if (last?.isArabic === is) last.text += letter;
+    else runs.push({ isArabic: is, text: letter });
+  }
   // The parser would read "&amp;amp;" twice, so what follows an ampersand is kept apart from it.
-  const escaped = line.replace(/[&<]/g, (sign) => (sign === '<' ? '&lt;' : '&amp;<span></span>'));
-  const html = `<html><head><style>@page { margin: 0 } body { margin: 0; font-family: latin } p { margin: 0; white-space: pre; font-size: ${String(LAYOUT_SIZE)}px }</style></head><body><p dir="${direction}">${escaped}</p></body></html>`;
+  // Never by "b" or a bold style: the engine would thicken the letters of the font from then on.
+  const escaped = runs
+    .map((run) =>
+      run.isArabic
+        ? `<span>${run.text}</span>`
+        : run.text.replace(/[&<]/g, (sign) => (sign === '<' ? '&lt;' : '&amp;<span></span>')),
+    )
+    .join('');
+  const html = `<html><head><style>@page { margin: 0 } body { margin: 0; font-family: ${latin} } span { font-family: ${arabic} } p { margin: 0; white-space: pre; font-size: ${String(LAYOUT_SIZE)}px }</style></head><body><p dir="${direction}">${escaped}</p></body></html>`;
   const document = mupdf.Document.openDocument(new TextEncoder().encode(html), 'text/html');
   try {
     document.layout(LAYOUT_WIDTH, 1000, LAYOUT_SIZE);
     const page = document.loadPage(0);
     try {
-      return read(fonts, page);
+      return read(own, page);
     } finally {
       page.destroy();
     }
@@ -147,12 +173,12 @@ function layOut(fonts: TextFonts, line: string, direction: Direction): Placed[] 
   }
 }
 
-function read(fonts: TextFonts, page: mupdf.Page): Placed[] {
+function read(fonts: readonly (readonly [FontName, mupdf.Font])[], page: mupdf.Page): Placed[] {
   const placed: Placed[] = [];
   let baseline: number | undefined;
   const strange: number[] = [];
   const nameOf = (font: mupdf.Font): FontName | undefined =>
-    (['arabic', 'latin'] as const).find((name) => fonts[name].font.pointer === font.pointer);
+    fonts.find(([, one]) => one.pointer === font.pointer)?.[0];
   const device = new mupdf.Device({
     fillText(text) {
       text.walk({
@@ -198,7 +224,7 @@ function oneByOne(fonts: TextFonts, glyph: Placed): Placed[] {
   const [first = '', ...others] = glyph.text;
   if (!glyph.isRtl || others.length === 0) return [glyph];
   const step = advanceOf(fonts, glyph) / (others.length + 1);
-  const blank = fonts[glyph.font].font.encodeCharacter(' '.charCodeAt(0));
+  const blank = fontNamed(fonts, glyph.font).font.encodeCharacter(' '.charCodeAt(0));
   return [
     { ...glyph, text: first },
     ...others.map((text, index) => ({

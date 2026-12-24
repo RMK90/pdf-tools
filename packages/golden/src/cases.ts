@@ -50,6 +50,16 @@ export const typedTexts = [
   { text: 'واحد\nوسطر أطول منه', align: 'end' },
 ] as const;
 
+/** The same page with bold and regular boxes: Arabic, Latin and mixed lines. */
+export const boldTexts = [
+  { text: 'الاسم الكامل: محمد بن علي', align: 'start', bold: true },
+  { text: 'Full name: Zoë Ünal', align: 'start', bold: true },
+  { text: 'افتح ملف PDF باستخدام Chrome (12) ١٢', align: 'start', bold: true },
+  { text: 'الاسم الكامل: محمد بن علي', align: 'start' },
+  { text: 'Full name: Zoë Ünal', align: 'start' },
+  { text: 'كَتَبَ لا إله\nand a second line', align: 'center', bold: true },
+] as const;
+
 /** Each has a file in packages/golden/golden, which Node and every browser must match. */
 export const goldenCases: readonly GoldenCase[] = [
   ...fixtures
@@ -140,7 +150,8 @@ export const goldenCases: readonly GoldenCase[] = [
   // Text and lines on pages (docs/tools/stamps.md), also on turned and cropped ones.
   ...['plain', 'structure', 'geometry', 'encrypted-aes-256', 'forms'].map(stamp),
   // Text that people type (docs/tools/add-text.md), on pages of every kind.
-  ...['plain', 'structure', 'geometry', 'encrypted-aes-256', 'forms'].map(addText),
+  ...['plain', 'structure', 'geometry', 'encrypted-aes-256', 'forms'].map((name) => addText(name)),
+  addText('plain', boldTexts, 'bold-plain'),
   // Forms (docs/tools/forms.md).
   ...[false, true].flatMap((flatten) => [
     fill('forms', filledIn, flatten),
@@ -230,7 +241,11 @@ function stamp(name: string): GoldenCase {
   };
 }
 
-function addText(name: string): GoldenCase {
+function addText(
+  name: string,
+  texts: typeof typedTexts | typeof boldTexts = typedTexts,
+  suffix = name,
+): GoldenCase {
   const colours = [
     [0, 0, 0],
     [0.05, 0.15, 0.6],
@@ -240,14 +255,14 @@ function addText(name: string): GoldenCase {
   const white = { background: [1, 1, 1] } as const;
   // The crop box of one page is only 200 by 300 points, so everything stays inside that.
   const pages = name === 'geometry' ? [0, 1, 2, 3, 4, 5, 6, 7] : [0];
-  const heights = typedTexts.map((one) => one.text.split('\n').length * 16 + 4);
+  const heights = texts.map((one) => one.text.split('\n').length * 16 + 4);
   const top = (at: number) => 20 + heights.slice(0, at).reduce((sum, height) => sum + height, 0);
   return {
-    name: `add-text-${name}`,
+    name: `add-text-${suffix}`,
     operation: {
       type: 'stamp',
       contents: [
-        ...typedTexts.map((one, at) => ({
+        ...texts.map((one, at) => ({
           ...text,
           ...one,
           color: colours[at % colours.length] ?? colours[0],
@@ -256,14 +271,14 @@ function addText(name: string): GoldenCase {
         ...marks.map((mark, at) => markContent(mark, colours[at] ?? colours[0])),
       ],
       places: pages.flatMap((page) => [
-        ...typedTexts.map((_, content) => ({
+        ...texts.map((_, content) => ({
           content,
           page,
           at: [5, top(content)] as const,
           isContent: true,
         })),
         ...marks.map((_, at) => ({
-          content: typedTexts.length + at,
+          content: texts.length + at,
           page,
           at: [20 + at * 20, 270] as const,
           size: [14, 14] as const,

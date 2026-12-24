@@ -1,5 +1,5 @@
 import { goldenText, runOperation, type Operation } from '@pdf-tools/golden';
-import { startEngine, textFonts } from '@pdf-tools/pdf-core/browser';
+import { boldTextFonts, startEngine } from '@pdf-tools/pdf-core/browser';
 
 interface GoldenResult {
   /** The snapshot, exactly as it stands in a golden file. */
@@ -22,7 +22,12 @@ globalThis.runGolden = async (operation, inputs) => {
       bytes: Uint8Array.fromBase64(base64),
       password,
     }));
-    const { snapshot, picture } = await runOperation(session.engine, operation, files, textFonts);
+    const { snapshot, picture } = await runOperation(
+      session.engine,
+      operation,
+      files,
+      boldTextFonts,
+    );
     const pixels = new Uint8Array(picture.pixels.buffer);
     const { width, height } = picture;
     return { text: goldenText(snapshot), picture: { width, height, base64: pixels.toBase64() } };

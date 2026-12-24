@@ -11,6 +11,7 @@ export {
   type ByteSource,
   type Engine,
   type FlattenSettings,
+  type FontSet,
   type Forbidden,
   type FormField,
   type FormInfo,

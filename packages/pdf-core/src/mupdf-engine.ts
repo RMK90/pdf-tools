@@ -24,6 +24,7 @@ import { partsBySize } from './parts-by-size.ts';
 import { pageFrame, seenSize } from './page-frame.ts';
 import { lockOptions, preparedPassword, protectionOptions } from './protection.ts';
 import { drawStamp, stampPages } from './stamp/index.ts';
+import { mapFonts } from './text/font-set.ts';
 import { loadFonts, type TextFonts } from './text/fonts.ts';
 import { shapeText } from './text/shape.ts';
 
@@ -184,10 +185,10 @@ export function createMupdfEngine(): Engine {
         const had = input.password === undefined ? 'limits' : 'password';
         return { file: withCopy(input, (copy) => save(copy, protectionOptions(undefined))), had };
       }),
-    useFonts: ({ arabic, latin }) => {
+    useFonts: (files) => {
       guard(() => {
         const read = (source: ByteSource) => source.read(0, source.size).slice();
-        fonts = loadFonts(() => ({ arabic: read(arabic), latin: read(latin) }));
+        fonts = loadFonts(() => mapFonts(files, read));
       });
     },
     measureText: (text, style) =>

@@ -4,8 +4,10 @@
 import workerUrl from './worker.ts?worker&url';
 import arabicFont from '@expo-google-fonts/vazirmatn/400Regular/Vazirmatn_400Regular.ttf?url';
 import latinFont from '@expo-google-fonts/noto-sans/400Regular/NotoSans_400Regular.ttf?url';
+import arabicBoldFont from '@expo-google-fonts/vazirmatn/700Bold/Vazirmatn_700Bold.ttf?url';
+import latinBoldFont from '@expo-google-fonts/noto-sans/700Bold/NotoSans_700Bold.ttf?url';
 import wasmUrl from 'mupdf/wasm?url';
-import type { EngineSession } from './index.ts';
+import type { EngineSession, FontSet } from './index.ts';
 import { connectEngine } from './remote.ts';
 import { connectThumbnails } from './thumbnail-service.ts';
 import type { EngineLoad, WorkerCompiled, WorkerStart } from './worker-messages.ts';
@@ -22,23 +24,35 @@ let load: EngineLoad | undefined;
 /** How long the first worker took to load the engine. Undefined until it has. */
 export const engineLoad = (): EngineLoad | undefined => load;
 
-let fonts: Promise<Record<'arabic' | 'latin', Blob>> | undefined;
+const fonts = new Map<string, Promise<Blob>>();
 
-/** The fonts for "useFonts". Only tools that write text load them, and once is enough. */
-export function textFonts(): Promise<Readonly<Record<'arabic' | 'latin', Blob>>> {
-  const get = async (url: string) => {
-    const response = await fetch(url);
+/** Once is enough. A font that did not load is asked for again. */
+function font(url: string): Promise<Blob> {
+  const known = fonts.get(url);
+  if (known !== undefined) return known;
+  const loading = fetch(url).then((response) => {
     if (!response.ok) throw new Error('A font did not load');
     return response.blob();
-  };
-  fonts ??= Promise.all([get(arabicFont), get(latinFont)]).then(
-    ([arabic, latin]) => ({ arabic, latin }),
-    (error: unknown) => {
-      fonts = undefined;
-      throw error;
-    },
-  );
-  return fonts;
+  });
+  fonts.set(url, loading);
+  loading.catch(() => fonts.delete(url));
+  return loading;
+}
+
+/** The fonts for "useFonts". Only tools that write text load them. */
+export async function textFonts(): Promise<FontSet<Blob>> {
+  const [arabic, latin] = await Promise.all([font(arabicFont), font(latinFont)]);
+  return { arabic, latin };
+}
+
+/** With bold, twice as much to load. Only for tools that offer it. */
+export async function boldTextFonts(): Promise<Required<FontSet<Blob>>> {
+  const [regular, arabicBold, latinBold] = await Promise.all([
+    textFonts(),
+    font(arabicBoldFont),
+    font(latinBoldFont),
+  ]);
+  return { ...regular, arabicBold, latinBold };
 }
 
 function keepScript(): Promise<string> {

@@ -1,5 +1,6 @@
 import * as mupdf from 'mupdf';
-import type { FontName, TextFont, TextFonts } from './fonts.ts';
+import type { FontName } from './font-set.ts';
+import { fontNamed, type TextFont, type TextFonts } from './fonts.ts';
 import type { ShapedText } from './shape.ts';
 
 /** A code of the font in the document: which glyph it draws, and which letters it stands for. */
@@ -17,7 +18,12 @@ interface Used {
 const RIGHT_TO_LEFT = /[\p{Script=Arabic}\p{Script=Hebrew}]/u;
 
 /** The names of the fonts in the resources. Unlikely to be taken on a page that has its own. */
-const RESOURCE = { arabic: 'StampArabic', latin: 'StampLatin' } as const;
+const RESOURCE = {
+  arabic: 'StampArabic',
+  latin: 'StampLatin',
+  arabicBold: 'StampArabicBold',
+  latinBold: 'StampLatinBold',
+} as const satisfies Record<FontName, string>;
 
 /**
  * The fonts of one document that text is added to. A code is made for every pair of glyph and
@@ -67,7 +73,7 @@ export class FontSheet {
 
   finish(): void {
     for (const [name, { reference, entries }] of this.#used) {
-      const font = fontObject(this.#document, this.#fonts[name], [...entries.values()]);
+      const font = fontObject(this.#document, fontNamed(this.#fonts, name), [...entries.values()]);
       reference.writeObject(font);
     }
   }
@@ -93,7 +99,7 @@ function fontObject(
   source: TextFont,
   entries: readonly Entry[],
 ): object {
-  const { font, file, title } = source;
+  const { font, file, title, stem } = source;
   const glyphs = [...new Set(entries.map(({ glyph }) => glyph))].sort((a, b) => a - b);
   // Plain strings become names of the PDF.
   const name = `${tagOf(glyphs)}+${title}`;
@@ -113,7 +119,7 @@ function fontObject(
     Ascent: y1,
     Descent: y0,
     CapHeight: 700,
-    StemV: 80,
+    StemV: stem,
     FontFile2: packed(onlyGlyphs(source, glyphs)),
   });
   const descendant = document.addObject({

@@ -1,6 +1,7 @@
 import { provideWasm } from './wasm.ts';
 import type { ByteSource, EngineCalls, RemoteContent, StampContent } from './engine.ts';
 import { serveEngine } from './remote.ts';
+import { mapFonts } from './text/font-set.ts';
 import { serveThumbnails } from './thumbnail-service.ts';
 import type { EngineLoad, WorkerCompiled, WorkerStart } from './worker-messages.ts';
 
@@ -44,8 +45,8 @@ async function load(): Promise<EngineCalls> {
     addPicture: (id, picture, layout) => {
       engine.addPicture(id, picture instanceof Blob ? blobSource(picture) : picture, layout);
     },
-    useFonts: ({ arabic, latin }) => {
-      engine.useFonts({ arabic: blobSource(arabic), latin: blobSource(latin) });
+    useFonts: (files) => {
+      engine.useFonts(mapFonts(files, blobSource));
     },
     drawStamp: (content, fit) => engine.drawStamp(localContent(content), fit),
     stamp: (id, contents, places, onProgress) =>
