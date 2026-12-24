@@ -112,6 +112,7 @@ The steps are in `docs/LAUNCH.md`.
 - "Always Use HTTPS" is on at Cloudflare, which redirects plain http. The files of the site cannot do that. `Strict-Transport-Security` is sent by itself in production.
 - When the host's failure reports are turned off on the public domain, remove the sentence about them from the privacy page in the same change, in both languages.
 - Email obfuscation, automatic web analytics, Rocket Loader and network error logging are off at Cloudflare. Otherwise the privacy page is not true.
+- **`pnpm check:zone` says "right" for every setting** of the domain, before the launch. On 2026-12-24 it did not: see `docs/LAUNCH.md` step 3.
 - The live checks of the public site pass (`pnpm test:live:production`, or the workflow "Live checks").
 - **The change that turns on ads also updates the privacy page**, in both languages: the provider, what it receives, and "ads cannot read your file". The build fails if only one of them changes.
 - Keyword research with titles and addresses adjusted to it: done in S13, see `docs/KEYWORDS.md`.
