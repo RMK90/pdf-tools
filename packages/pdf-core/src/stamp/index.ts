@@ -26,7 +26,13 @@ export interface Stroke {
 
 /** Something to put on pages. Written once, however many places it goes to. */
 export type StampContent =
-  | ({ readonly type: 'text'; readonly text: string; readonly color: Color } & TextStyle)
+  | ({
+      readonly type: 'text';
+      readonly text: string;
+      readonly color: Color;
+      /** Fills the box of the text, which hides what is under it and does not remove it. */
+      readonly background?: Color;
+    } & TextStyle)
   | { readonly type: 'picture'; readonly picture: ByteSource | PicturePixels }
   | {
       readonly type: 'strokes';
@@ -51,6 +57,8 @@ export interface StampPlace {
   readonly opacity?: number;
   /** Under what the page shows, instead of on top of it. */
   readonly below?: boolean;
+  /** Something that people wrote, which programs read aloud. Decoration if not said. */
+  readonly isContent?: boolean;
 }
 
 interface Drawn {
@@ -130,7 +138,14 @@ function draw(
       const shaped = shapeText(fonts(), content.text, content);
       const size = [shaped.width, shaped.height] as const;
       if (sheet === undefined) throw new Error('Text needs fonts');
-      const operators = `${rgb(content.color)} rg\n${sheet.draw(shaped, content.size)}`;
+      const { background } = content;
+      const operators = [
+        ...(background === undefined
+          ? []
+          : [`${rgb(background)} rg 0 0 ${size.map(number).join(' ')} re f`]),
+        `${rgb(content.color)} rg`,
+        sheet.draw(shaped, content.size),
+      ].join('\n');
       return { form: form(document, size, operators, { Font: sheet.dictionary() }), size };
     }
     case 'picture': {
@@ -207,8 +222,9 @@ class PageWriter {
         const state =
           opacity < 1 ? `/${nameFor(states, this.#opacity(opacity), 'StampState')} gs ` : '';
         const matrix = mupdf.Matrix.concat(placeMatrix(place, content.size), toPage);
+        const drawing = `q ${state}${matrix.map(number).join(' ')} cm /${name} Do Q`;
         // Not part of what the document says, for programs that read it aloud.
-        return `/Artifact BMC q ${state}${matrix.map(number).join(' ')} cm /${name} Do Q EMC`;
+        return place.isContent === true ? drawing : `/Artifact BMC ${drawing} EMC`;
       });
     const below = operators(places.filter((place) => place.below === true));
     const above = operators(places.filter((place) => place.below !== true));

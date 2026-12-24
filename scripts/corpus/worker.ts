@@ -190,6 +190,22 @@ async function run(engine: Engine, { operations, pages, truthFile }: RunWork): P
       );
       await expectSaved(stamped);
     },
+    async addText() {
+      const last = engine.pageCount(id) - 1;
+      const text = { type: 'text', size: 12, direction: 'auto', align: 'start' } as const;
+      const boxes = ['Name: محمد 12', 'سطر أول\nand a second'].map(
+        (typed) => ({ ...text, text: typed, color: [0, 0, 0], background: [1, 1, 1] }) as const,
+      );
+      const places = [0, last].flatMap((page) =>
+        boxes.map((_, content) => ({
+          content,
+          page,
+          at: [20, 20 + content * 40] as const,
+          isContent: true,
+        })),
+      );
+      await expectSaved(engine.stamp(id, boxes, places));
+    },
     /** Every text field that may be changed gets a value, and is then made part of the page. */
     async fillForm() {
       const { fields } = engine.formFields(id);

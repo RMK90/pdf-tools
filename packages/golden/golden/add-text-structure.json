@@ -1,0 +1,138 @@
+{
+  "encryption": null,
+  "metadata": {
+    "Author": "Fixture generator",
+    "CreationDate": "<date>",
+    "ModDate": "<date>",
+    "Producer": "<producer>",
+    "Title": "Structure sample"
+  },
+  "outline": [
+    {
+      "title": "Chapter 1",
+      "page": 1,
+      "children": [
+        {
+          "title": "Section 1.1",
+          "page": 2,
+          "children": [
+            {
+              "title": "Detail 1.1.1",
+              "page": 3,
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "الفصل الثاني",
+      "page": 4,
+      "children": []
+    }
+  ],
+  "fields": [],
+  "attachments": [
+    "notes.txt"
+  ],
+  "pages": [
+    {
+      "label": "i",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "Structure page 1\n\nFull name: Zoë Ünal\n\nالاسم الكامل: محمد بن علي\n\nافتح ملف PDF\n باستخدام Chrome (12)\n الآن\n\nكَتَبَ مُحَمَّدٌ لا إلى الأَبَد\n\nرقم 1234\n و \n٤٣٢١\n\nStreet 12\n\n٢١ عراش\n\nDoha\n\none\n\nand a longer line\n\nواحد\n\nوسطر أطول منه",
+      "links": {
+        "internal": 2,
+        "external": 1
+      },
+      "annotations": {},
+      "widgets": 0
+    },
+    {
+      "label": "ii",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "Structure page 2",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {
+        "FreeText": 1,
+        "Highlight": 1,
+        "Ink": 1,
+        "Square": 1,
+        "Text": 1
+      },
+      "widgets": 0
+    },
+    {
+      "label": "1",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "Structure page 3",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    },
+    {
+      "label": "2",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "Structure page 4",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    }
+  ]
+}

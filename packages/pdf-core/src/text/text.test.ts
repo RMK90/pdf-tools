@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import * as mupdf from 'mupdf';
 import { describe, expect, test } from 'vitest';
+import { writtenLines } from '../../../../fixtures/written-text.ts';
 import { FontSheet } from './font-sheet.ts';
 import { loadFonts, type TextFonts } from './fonts.ts';
 import { shapeText, type TextStyle } from './shape.ts';
@@ -104,7 +105,63 @@ describe('shaping', () => {
   });
 });
 
+describe('several paragraphs', () => {
+  test('each runs in the direction of its first letter', () => {
+    const { glyphs, width } = shape('Name\nالاسم\n12', { direction: 'auto' });
+    const xOf = (text: string) => glyphs.find((glyph) => glyph.text === text)?.x ?? NaN;
+    expect(xOf('N')).toBeCloseTo(0, 1);
+    expect(width - xOf('ا')).toBeLessThan(10);
+    // Without a letter, from left to right, as browsers do.
+    expect(xOf('1')).toBeCloseTo(0, 1);
+  });
+
+  test('break where the room ends, and keep the direction of the paragraph', () => {
+    const text = 'الشارع الأول PDF tools بناية 12';
+    const maxWidth = 100;
+    const { lines, width, height, glyphs } = shape(text, { direction: 'auto', maxWidth });
+    expect(lines.length).toBeGreaterThan(1);
+    expect(lines.join(' ')).toBe(text);
+    expect(width).toBeLessThanOrEqual(maxWidth + 0.5);
+    expect(height).toBeCloseTo(lines.length * 32, 5);
+    for (const at of lines.keys()) {
+      const right = Math.max(...glyphs.filter(({ line }) => line === at).map(({ x }) => x));
+      expect(width - right).toBeLessThan(20);
+    }
+  });
+
+  test('a word with no room is broken, so that nothing leaves the page', () => {
+    const { lines, width } = shape('a verylongaddresswithoutanyspace', { maxWidth: 80 });
+    expect(width).toBeLessThanOrEqual(80.5);
+    expect(lines.join('').replaceAll(' ', '')).toBe('averylongaddresswithoutanyspace');
+  });
+
+  test('stay whole while there is room', () => {
+    expect(shape('one two\n\nthree', { maxWidth: 500 }).lines).toEqual(['one two', '', 'three']);
+  });
+});
+
 describe('writing', () => {
+  test.each([
+    'رقم ١٢٣٤ هنا',
+    '٢٤/١٢/٢٠٢٦',
+    'افتح ملف PDF باستخدام Chrome الآن',
+    'Name: محمد علي (Doha)',
+    'كَتَبَ لا إله',
+    'هاتف: +974 5555 1234',
+    'السعر 12.50 ريال (تقريبا)',
+    'first line\nالسطر الثاني\nthird',
+  ])('letters are in the file in the order they were typed: %s', (text) => {
+    expect(writtenLines(pageOf(text, { direction: 'auto' })).join('\n')).toBe(text);
+  });
+
+  test('lines with Arabic say what they read as, for readers that take their word for it', () => {
+    const contentOf = (text: string) =>
+      new FontSheet(new mupdf.PDFDocument(), fonts).draw(shape(text), 20);
+    const [, code = ''] = /ActualText <([0-9a-f]+)>/.exec(contentOf('لا PDF')) ?? [];
+    expect(Buffer.from(code, 'hex').swap16().toString('utf16le')).toBe('\ufeffلا PDF');
+    expect(contentOf('PDF')).not.toContain('ActualText');
+  });
+
   test('looks exactly as the engine draws the same text itself', () => {
     const text = 'كَتَبَ لا إلى PDF ١٢';
     const page = pageOf(text);
