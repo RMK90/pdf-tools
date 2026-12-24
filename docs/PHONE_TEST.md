@@ -142,7 +142,8 @@ steps 24, 27, 28 and 30 to 34 in Arabic too.
     to select it, copy it, and paste it into a message: write down what arrives.
 
 33. **Bold.** Open "Add text to a PDF" again with `small-1.pdf`, in Arabic. Tap the page and type your name in Arabic.
-    While the keyboard is open, tap "خط عريض" ("Bold"): the keyboard should stay, and the letters become thick at once.
+    While the keyboard is open, scroll up and tap "خط عريض" ("Bold"): the keyboard should stay, and the letters
+    become thick at once. Write down if the button is hard to reach.
     Type a word in English after it. Tap elsewhere: nothing should jump or change its look.
 34. **Bold again.** Tap another place and type: this box should be bold too. Tap "خط عريض": it becomes thin. Tap "Undo"
     and "Redo". Save, and compare both boxes in the phone's viewer with what you saw on the page.

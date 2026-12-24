@@ -139,7 +139,8 @@ describe('with files', () => {
     expect(output).toContain(`${first.id}: `);
   });
 
-  test('run checks every file and writes a report without any content', async () => {
+  // Every operation on every file, each file in a process of its own.
+  test('run checks every file and writes a report without any content', { timeout: 30_000 }, async () => {
     const { code, output } = await command('run');
     expect(code).toBe(0);
 
