@@ -107,6 +107,17 @@ for (const { site, origin, root, rules } of sites) {
   });
 }
 
+test('ads.txt is plain text on the shell, and not on the tool origin', async ({ request }) => {
+  const [shell, tool] = sites.map(({ origin }) => `${origin}/ads.txt`);
+  const response = await request.get(shell ?? '', { headers, maxRedirects: 0 });
+  expect(response.status()).toBe(200);
+  expect(response.headers()['content-type']).toMatch(/^text\/plain/);
+  expect(await response.text()).toBe(
+    'google.com, pub-8148155136735662, DIRECT, f08c47fec0942fa0\n',
+  );
+  expect((await request.get(tool ?? '', { headers })).status()).toBe(404);
+});
+
 test('the shell redirects its root on the server, with its headers', async ({ request }) => {
   const { origin, rules } = sites[0] ?? { origin: '', rules: [] };
   const response = await request.get(`${origin}/`, { headers, maxRedirects: 0 });

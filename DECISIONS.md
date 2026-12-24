@@ -107,6 +107,7 @@ Decision log. Append only. Decided items change only with owner approval, record
 | D-099 | 2026-12-24 | The site goes live now (owner). The lawyer's confirmation of the wording of the governing law (D-095) stays open and does not hold the launch |
 | D-100 | 2026-12-24 | Bold in `add-text` stays as built in S17 (owner): a file chosen at once on a first visit over slow mobile data opens 1.6 seconds later, and that is accepted |
 | D-101 | 2026-12-24 | Network Error Logging stays on at Cloudflare for the public site (owner). The privacy page names these reports and keeps that sentence. `pnpm check:zone` and the live checks accept the `NEL` and `Report-To` headers |
+| D-102 | 2026-12-24 | The pages site serves `ads.txt` with the owner's Google AdSense account, so that Google can verify the site (owner). It turns no ads on. Consent (P-001) and the conditions of D-026 must be settled before any ad is shown |
 
 ### Conditions of D-026
 

@@ -121,7 +121,7 @@ The steps are in `docs/LAUNCH.md`.
 - Done: the live checks of the public site passed on 2026-12-24 (`pnpm test:live:production`, or the workflow "Live checks"). Repeat them after every deployment.
 - **The change that turns on ads also updates the privacy page**, in both languages: the provider, what it receives, and "ads cannot read your file". The build fails if only one of them changes.
 - Keyword research with titles and addresses adjusted to it: done in S13, see `docs/KEYWORDS.md`.
-- Connect Google Search Console and Bing Webmaster Tools at launch. Their values go into the same settings file. Review the real queries against `docs/KEYWORDS.md` four to six weeks later.
+- Connect Google Search Console and Bing Webmaster Tools at launch. Done by the owner through a DNS record, not the meta tags. Review the real queries against `docs/KEYWORDS.md` four to six weeks later.
 
 ## Owner tasks
 
@@ -135,8 +135,9 @@ The steps are in `docs/LAUNCH.md`.
 | Read and approve the privacy page and the terms | Done on 2026-12-24 (D-094) |
 | Have the lawyer confirm the wording of the governing law | Open (D-095) |
 | Set the four settings of the domain at Cloudflare, see `docs/LAUNCH.md` step 3 | Done on 2026-12-24, checked with `pnpm check:zone` |
-| Add the redirect rule from `unseenkit.com` to `www.unseenkit.com`, see `docs/LAUNCH.md` step 2 | Open |
-| Register the site with Google and Bing, see `docs/LAUNCH.md` step 10 | Open, after the redirect rule |
+| Add the redirect rule from `unseenkit.com` to `www.unseenkit.com`, see `docs/LAUNCH.md` step 2 | Done, seen working on 2026-12-24 |
+| Verify the site with Google and Bing, see `docs/LAUNCH.md` step 10 | Done through a DNS record |
+| Apply to Google AdSense | Applied. Google checks `ads.txt` (D-102). No ads are on |
 | Read the Arabic of the new tool, the new questions and the 12 changed descriptions, see `docs/sessions/S15-texts.md` | Done: approved with four changes, made in S16 (D-096) |
 | Choose the operator name, a public contact address and the governing law | Done (D-093, D-095) |
 
