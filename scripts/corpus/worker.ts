@@ -87,6 +87,8 @@ async function run(engine: Engine, { operations, pages, truthFile }: RunWork): P
   engine.useFonts({
     arabic: bytesSource(readFileSync(fontFiles.arabic)),
     latin: bytesSource(readFileSync(fontFiles.latin)),
+    arabicBold: bytesSource(readFileSync(fontFiles.arabicBold)),
+    latinBold: bytesSource(readFileSync(fontFiles.latinBold)),
   });
   let measured: Pick<FileResult, 'accuracy' | 'notScored'> = {};
   const expectPages = (document: number, expected: number) => {
@@ -194,7 +196,14 @@ async function run(engine: Engine, { operations, pages, truthFile }: RunWork): P
       const last = engine.pageCount(id) - 1;
       const text = { type: 'text', size: 12, direction: 'auto', align: 'start' } as const;
       const boxes = ['Name: محمد 12', 'سطر أول\nand a second'].map(
-        (typed) => ({ ...text, text: typed, color: [0, 0, 0], background: [1, 1, 1] }) as const,
+        (typed, at) =>
+          ({
+            ...text,
+            text: typed,
+            bold: at === 1,
+            color: [0, 0, 0],
+            background: [1, 1, 1],
+          }) as const,
       );
       const places = [0, last].flatMap((page) =>
         boxes.map((_, content) => ({

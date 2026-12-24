@@ -319,7 +319,7 @@ All built (S05 to S10, `add-text` in S15). Each waits for its corpus run, see 11
 | `header-footer` | Text with tokens for page, pages and date |
 | `fill-form` | AcroForm fields, in Arabic and Latin |
 | `sign` | Drawn, typed or image signature |
-| `add-text` | Type text, marks and the date anywhere on a page, in Arabic and Latin. Adds only: cannot change or remove what is in the file (D-084) |
+| `add-text` | Type text (regular or bold, D-098), marks and the date anywhere on a page, in Arabic and Latin. Adds only: cannot change or remove what is in the file (D-084) |
 | `flatten` | Forms and annotations |
 | `crop` | Margins, a drawn box, or trimmed to the content. Hides, does not delete |
 | `metadata` | View and edit title, author, subject and keywords, or strip all metadata |

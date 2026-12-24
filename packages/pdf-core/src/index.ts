@@ -28,6 +28,7 @@ export {
   type RemoteContent,
   type StampPlace,
   type Stroke,
+  type FontSet,
   type TextStyle,
   type UnlockedFile,
 } from './engine.ts';

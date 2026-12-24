@@ -1,7 +1,7 @@
 import { marks, type FormInfo } from '@pdf-tools/pdf-core';
 import type { MessageKey } from '@pdf-tools/i18n';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { HistoryTools, undoKeys, type HistoryEdit } from './history-tools.tsx';
+import { HistoryTools, letterOf, undoKeys, type HistoryEdit } from './history-tools.tsx';
 import type { Thumbnail, ToolModel } from './model.ts';
 import { NumberInput } from './number-input.tsx';
 import { PageStage } from './page-stage.tsx';
@@ -76,6 +76,7 @@ export function TextTool({ model, pages, form, state, onChange }: Props) {
     size: 12,
     colour: 'black',
     align: 'start',
+    isBold: false,
     hasPaper: false,
   });
   const [selected, setSelected] = useState<number>();
@@ -102,7 +103,7 @@ export function TextTool({ model, pages, form, state, onChange }: Props) {
 
   const extentOf = (item: TextItem) => drawn.get(pictureOf(item).name)?.extent;
   const current = items.find(({ key }) => key === selected);
-  const shownStyle: ItemStyle = current === undefined ? style : { ...style, ...current };
+  const shownStyle: ItemStyle = { ...style, ...current, ...draft };
 
   const add = (at: Spot) => {
     if (shape === undefined) return;
@@ -205,12 +206,26 @@ export function TextTool({ model, pages, form, state, onChange }: Props) {
     setStyle((before) => ({ ...before, ...wanted }));
     if (current === undefined || shape === undefined) return;
     if (current.kind !== 'text') {
+      if (wanted.colour === undefined && wanted.size === undefined) return;
       const { colour = current.colour, size = current.size } = wanted;
       alter({ ...current, colour, size });
       return;
     }
     const { align = current.align, ...others } = wanted;
     alter(fitted({ ...realigned(current, align, extentOf(current)), ...others }, shape));
+  };
+  /** Also while a box is typed in, which stays open. */
+  const toggleBold = () => {
+    const wanted = { isBold: !shownStyle.isBold };
+    if (draft === undefined) {
+      restyle(wanted);
+      return;
+    }
+    const after = { ...draft, ...wanted };
+    setStyle((before) => ({ ...before, ...wanted }));
+    setDraft(after);
+    // An empty box is not among the others yet.
+    if (items.some(({ key }) => key === after.key)) alter(after);
   };
   const undo = ({ type: way }: HistoryEdit) => {
     if (state[way === 'undo' ? 'past' : 'future'].length === 0) return;
@@ -311,6 +326,23 @@ export function TextTool({ model, pages, form, state, onChange }: Props) {
           }}
         />
         <div>
+          <button
+            type="button"
+            class="button"
+            data-kind="plain"
+            data-option="bold"
+            aria-pressed={shownStyle.isBold}
+            aria-keyshortcuts="Control+B Meta+B"
+            onMouseDown={(event) => {
+              // The box that is being typed in keeps the focus, and phones their keyboard.
+              if (draft !== undefined) event.preventDefault();
+            }}
+            onClick={toggleBold}
+          >
+            {t('text.bold')}
+          </button>
+        </div>
+        <div>
           <label class="choice">
             <input
               type="checkbox"
@@ -372,6 +404,7 @@ export function TextTool({ model, pages, form, state, onChange }: Props) {
             item={draft}
             page={shape}
             onText={type}
+            onBold={toggleBold}
             onMeasured={(extent) => {
               // Shown in this place until the engine has drawn the text.
               const { name } = pictureOf(draft);
@@ -544,13 +577,14 @@ interface TypingProps {
   readonly item: TextBox;
   readonly page: PageShape;
   readonly onText: (text: string) => void;
+  readonly onBold: () => void;
   /** Its size in multiples of the size of its letters. */
   readonly onMeasured: (extent: Extent) => void;
   readonly onDone: (byKey: boolean) => void;
 }
 
 /** The box people type in, as large as its text, with the letters that the file will have. */
-function Typing({ item, page, onText, onMeasured, onDone }: TypingProps) {
+function Typing({ item, page, onText, onBold, onMeasured, onDone }: TypingProps) {
   const { t } = useLanguage();
   const box = useRef<HTMLDivElement>(null);
   const area = useRef<HTMLTextAreaElement>(null);
@@ -575,6 +609,7 @@ function Typing({ item, page, onText, onMeasured, onDone }: TypingProps) {
         maxInlineSize: share(item.wrap, page.width),
         fontSize: `${String((item.size / page.width) * 100)}cqi`,
         textAlign: item.align,
+        fontWeight: item.isBold ? 700 : 400,
         color: `rgb(${TEXT_COLOURS[item.colour].map((part) => Math.round(part * 255)).join(' ')})`,
       }}
     >
@@ -595,6 +630,13 @@ function Typing({ item, page, onText, onMeasured, onDone }: TypingProps) {
           onText(currentTarget.value);
         }}
         onKeyDown={(event) => {
+          const isShortcut = (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey;
+          if (isShortcut && letterOf(event) === 'b') {
+            // Firefox would open its bookmarks.
+            event.preventDefault();
+            if (!event.repeat) onBold();
+            return;
+          }
           if (event.key !== 'Escape' || event.isComposing) return;
           event.preventDefault();
           onDone(true);

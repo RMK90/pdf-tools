@@ -85,7 +85,6 @@ Not tasks yet. See `docs/KEYWORDS.md`.
 
 - Arabic extraction needs its own reordering from glyph positions (SPECS 6.4).
 - A service worker, after launch (D-080).
-- Bold text in `add-text` needs a bold font for each script, which the site does not ship. Not now: demand after the launch decides (D-096).
 - Look into the spaces that pdf.js drops between Arabic words of the text we write. No date (D-096).
 - Test on real phones, with `docs/PHONE_TEST.md`. The mobile limit of 60 MB per job is provisional until then (D-025).
 - Results stay in memory. SPECS 5.3 asks for the Origin Private File System for large files; merging 200 MB works without it.

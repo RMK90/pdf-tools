@@ -4,6 +4,7 @@ import {
   type DocumentId,
   type DrawnStamp,
   type EngineSession,
+  type FontSet,
   type OnProgress,
   type PicturePixels,
   type RemoteContent,
@@ -80,7 +81,7 @@ export interface WorkspaceSetup {
   /** Reads what the file says about itself. */
   readonly readsProperties?: boolean;
   /** For tools that write text into documents. A file is ready once these are loaded. */
-  readonly textFonts?: () => Promise<Readonly<Record<'arabic' | 'latin', Blob>>>;
+  readonly textFonts?: () => Promise<FontSet<Blob>>;
   /** For tools whose options say what goes on the pages. */
   readonly planStamps?: StampPlanner | undefined;
   /** Decodes a picture to put on pages, without its paper if asked. */

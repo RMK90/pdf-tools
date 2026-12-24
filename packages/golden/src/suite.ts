@@ -13,6 +13,7 @@ import type {
   DocumentProperties,
   PageCrop,
   FlattenSettings,
+  FontSet,
   FormInfo,
   FormValues,
   RemoteContent,
@@ -67,7 +68,7 @@ export interface SuiteEngine {
     index: number,
     format: PictureFormat,
   ) => Blob | Promise<Blob>;
-  readonly useFonts: (files: Readonly<Record<'arabic' | 'latin', Blob>>) => unknown;
+  readonly useFonts: (files: FontSet<Blob>) => unknown;
   readonly stamp: (
     id: DocumentId,
     contents: readonly RemoteContent[],
@@ -142,7 +143,7 @@ export async function runOperation(
   engine: SuiteEngine,
   operation: Operation,
   inputs: readonly SuiteInput[],
-  fonts: () => Promise<Readonly<Record<'arabic' | 'latin', Blob>>>,
+  fonts: () => Promise<FontSet<Blob>>,
 ): Promise<CaseResult> {
   if (['stamp', 'fill-form', 'flatten'].includes(operation.type)) {
     await engine.useFonts(await fonts());

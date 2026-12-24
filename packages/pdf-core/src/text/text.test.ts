@@ -10,6 +10,8 @@ import { fontFiles } from './font-files.ts';
 const fonts: TextFonts = loadFonts(() => ({
   arabic: readFileSync(fontFiles.arabic),
   latin: readFileSync(fontFiles.latin),
+  arabicBold: readFileSync(fontFiles.arabicBold),
+  latinBold: readFileSync(fontFiles.latinBold),
 }));
 const style = { size: 20, direction: 'rtl', align: 'start' } as const;
 const shape = (text: string, change: Partial<TextStyle> = {}) =>
@@ -105,6 +107,61 @@ describe('shaping', () => {
   });
 });
 
+describe('bold', () => {
+  const samples = [
+    'الاسم الكامل: محمد بن علي',
+    'Full name: Zoë, Ελλ, Привет',
+    'افتح ملف PDF باستخدام Chrome (12) الآن',
+    'كَتَبَ مُحَمَّدٌ لا إلى الأَبَد، نعم؟',
+    'می‌خواهم 1234 و ١٢٣٤',
+    'Name: محمد & <علي> (Doha)',
+  ];
+
+  test.each(samples)('has the glyphs and the order of regular, in fonts of its own: %s', (text) => {
+    const of = (bold: boolean) => shape(text, { bold, direction: 'auto' });
+    const names = { arabic: 'arabicBold', latin: 'latinBold' } as Record<string, string>;
+    const seen = ({ glyphs }: ReturnType<typeof of>) =>
+      glyphs.map(({ font, glyph, text: letters }) => [names[font] ?? font, glyph, letters]);
+    // The fonts of one family number their glyphs alike.
+    expect(seen(of(true))).toEqual(seen(of(false)));
+    expect(of(true).glyphs.every(({ font }) => font.endsWith('Bold'))).toBe(true);
+    expect(of(false).glyphs.some(({ font }) => font.endsWith('Bold'))).toBe(false);
+  });
+
+  test('is wider, and measured with its own letters', () => {
+    for (const text of ['مرحبا بكم', 'hello there']) {
+      expect(shape(text, { bold: true }).width).toBeGreaterThan(shape(text).width);
+    }
+  });
+
+  test('has one glyph for each letter, so that copied text is not spoiled', () => {
+    const alphabet =
+      'ا أ إ آ ء ؤ ئ ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي ى ة پ چ ژ گ';
+    for (const letter of alphabet.split(' ')) {
+      const { glyphs } = shape(`ب${letter}ب${letter}`, { bold: true });
+      expect(glyphs.map(({ text }) => text)).toEqual(['ب', letter, 'ب', letter]);
+    }
+  });
+
+  test('is refused where the tool did not bring its fonts', () => {
+    const { arabic, latin } = fonts;
+    expect(() => shapeText({ arabic, latin }, 'a', { ...style, bold: true })).toThrow(
+      'engine-failure',
+    );
+  });
+
+  test.each(samples)('is in the file in the order it was typed: %s', (text) => {
+    const page = pageOf(text, { direction: 'auto', bold: true });
+    expect(writtenLines(page).join('\n')).toBe(text);
+    page
+      .getObject()
+      .get('Resources', 'Font')
+      .forEach((font) => {
+        expect(font.get('BaseFont').asName()).toMatch(/^[A-Z]{6}\+(Vazirmatn|NotoSans)-Bold$/);
+      });
+  });
+});
+
 describe('several paragraphs', () => {
   test('each runs in the direction of its first letter', () => {
     const { glyphs, width } = shape('Name\nالاسم\n12', { direction: 'auto' });
@@ -162,15 +219,21 @@ describe('writing', () => {
     expect(contentOf('PDF')).not.toContain('ActualText');
   });
 
-  test('looks exactly as the engine draws the same text itself', () => {
-    const text = 'كَتَبَ لا إلى PDF ١٢';
-    const page = pageOf(text);
+  test.each([
+    ['كَتَبَ لا إلى PDF ١٢', false],
+    ['كَتَبَ لا إلى PDF ١٢', true],
+    ['The final offer, Ünïcode', true],
+  ])('looks exactly as the engine draws the same text itself: %s, bold: %s', (text, bold) => {
+    const page = pageOf(text, { bold });
     const grey = (from: mupdf.Page) => {
       const pixmap = from.toPixmap(mupdf.Matrix.scale(2, 2), mupdf.ColorSpace.DeviceGray, false);
       return { ink: pixmap.getPixels().map((value) => 255 - value), width: pixmap.getWidth() };
     };
-    const shaped = shape(text);
-    const html = `<html><style>@page{margin:0}body{margin:0;font:20px latin;white-space:pre}p{margin:0;line-height:${String(shaped.height)}px}</style><p dir="rtl">${text}</p></html>`;
+    const shaped = shape(text, { bold });
+    // Each script names its font: the engine finds none for Arabic letters by itself.
+    const [arabic, latin] = bold ? ['arabicBold', 'latinBold'] : ['arabic', 'latin'];
+    const named = text.replace(/\p{Script_Extensions=Arabic}+/gu, '<span>$&</span>');
+    const html = `<html><style>@page{margin:0}body{margin:0;font:20px ${latin};white-space:pre}span{font-family:${arabic}}p{margin:0;line-height:${String(shaped.height)}px}</style><p dir="rtl">${named}</p></html>`;
     const own = mupdf.Document.openDocument(new TextEncoder().encode(html), 'text/html');
     own.layout(shaped.width, 200, 20);
     const [ours, theirs] = [grey(page), grey(own.loadPage(0))];

@@ -1,5 +1,11 @@
 import { readFile } from 'node:fs/promises';
-import { bytesSource, createMupdfEngine, fontFiles } from '@pdf-tools/pdf-core/node';
+import {
+  bytesSource,
+  createMupdfEngine,
+  fontFiles,
+  type ByteSource,
+  type FontSet,
+} from '@pdf-tools/pdf-core/node';
 import type { SuiteEngine } from './suite.ts';
 
 /** The engine in this process, with files given as blobs, as they are in browsers. */
@@ -10,8 +16,11 @@ export function nodeEngine(): SuiteEngine {
     addPicture: async (id, picture, layout) => {
       engine.addPicture(id, picture instanceof Blob ? await source(picture) : picture, layout);
     },
-    useFonts: async ({ arabic, latin }) => {
-      engine.useFonts({ arabic: await source(arabic), latin: await source(latin) });
+    useFonts: async (files) => {
+      const sources = await Promise.all(
+        Object.entries(files).map(async ([name, file]) => [name, await source(file)] as const),
+      );
+      engine.useFonts(Object.fromEntries(sources) as unknown as FontSet<ByteSource>);
     },
     stamp: async (id, contents, places) =>
       engine.stamp(
@@ -35,7 +44,12 @@ export function nodeEngine(): SuiteEngine {
 const source = async (blob: Blob) => bytesSource(new Uint8Array(await blob.arrayBuffer()));
 
 /** The fonts for stamps, as the tool frame serves them. */
-export async function nodeFonts(): Promise<Record<'arabic' | 'latin', Blob>> {
+export async function nodeFonts(): Promise<FontSet<Blob>> {
   const read = async (file: string) => new Blob([await readFile(file)]);
-  return { arabic: await read(fontFiles.arabic), latin: await read(fontFiles.latin) };
+  return {
+    arabic: await read(fontFiles.arabic),
+    latin: await read(fontFiles.latin),
+    arabicBold: await read(fontFiles.arabicBold),
+    latinBold: await read(fontFiles.latinBold),
+  };
 }

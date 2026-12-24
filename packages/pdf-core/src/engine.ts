@@ -6,6 +6,7 @@ import type { SizedParts } from './parts-by-size.ts';
 import type { PictureLayout, PicturePixels } from './pictures/index.ts';
 import type { FlattenSettings, FormInfo, FormValues } from './forms/index.ts';
 import type { StampContent, StampPlace } from './stamp/index.ts';
+import type { FontSet } from './text/font-set.ts';
 import type { TextStyle } from './text/shape.ts';
 import type { CompressSettings, SizeSettings } from './compress/presets.ts';
 
@@ -13,6 +14,7 @@ export type { Forbidden } from './protection.ts';
 export type { SizedParts } from './parts-by-size.ts';
 export type { FlattenSettings, FormField, FormInfo, FormValues } from './forms/index.ts';
 export type { Stroke, StampContent, StampPlace } from './stamp/index.ts';
+export type { FontSet } from './text/font-set.ts';
 export type { TextStyle } from './text/shape.ts';
 export type { PictureLayout, PicturePixels } from './pictures/index.ts';
 export type { CompressPreset, CompressSettings, SizeSettings } from './compress/presets.ts';
@@ -180,8 +182,8 @@ export interface Engine {
   ) => Blob;
   /** A copy of an opened file without password and limits. Without any, the file as it was. */
   readonly unlock: (id: DocumentId) => UnlockedFile;
-  /** The two fonts that "stamp" writes text with, as TrueType files. Needed once, before text. */
-  readonly useFonts: (files: Readonly<Record<'arabic' | 'latin', ByteSource>>) => void;
+  /** The fonts that "stamp" writes text with, as TrueType files. Needed once, before text. */
+  readonly useFonts: (files: FontSet<ByteSource>) => void;
   /** How much room text takes, in points. Fails as "unsupported-text" without letters for it. */
   readonly measureText: (text: string, style: TextStyle) => PageSize;
   /** Content of a stamp by itself, see-through around it. "fit" is the longest side in pixels. */
@@ -234,7 +236,7 @@ export type EngineCalls = Omit<
   Engine,
   'open' | 'archive' | 'addPicture' | 'useFonts' | 'stamp' | 'drawStamp'
 > & {
-  readonly useFonts: (files: Readonly<Record<'arabic' | 'latin', Blob>>) => void;
+  readonly useFonts: (files: FontSet<Blob>) => void;
   readonly drawStamp: (content: RemoteContent, fit: number) => DrawnStamp;
   readonly stamp: (
     id: DocumentId,

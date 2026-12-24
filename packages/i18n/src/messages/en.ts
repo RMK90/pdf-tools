@@ -321,6 +321,7 @@ export const en = {
   'text.start': 'Start',
   'text.center': 'Centre',
   'text.end': 'End',
+  'text.bold': 'Bold',
   'text.paper': 'White background',
   'text.paperNote':
     'Covers what is underneath, but does not delete it. It stays in the file and can be recovered, so do not hide private information with it.',
