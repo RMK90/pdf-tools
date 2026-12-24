@@ -93,6 +93,8 @@ Decision log. Append only. Decided items change only with owner approval, record
 | D-085 | 2026-12-24 | Text that tools write into files is stored in the order it is read, one block per line, with `ActualText` on lines that hold Arabic. This holds for every tool that writes text. Copied lines are right more often than before in all four readers that were compared, most of all in Chrome. Numbers in `docs/spikes/S10-text.md` |
 | D-086 | 2026-12-24 | A main tool page shares at most three questions with others: upload, size limits, passwords. All other questions are its own (owner). Two main tool pages of a locale may share 60% of their text, instead of the 86% of D-081. Tests enforce both |
 | D-087 | 2026-12-24 | A description does not promise what was measured on examples. It says "usually" or «عادةً», or what a size suits (owner). A test checks the descriptions of the pages for a size |
+| D-088 | 2026-12-24 | Session reports are kept in the repo, as `docs/sessions/S<NN>-report.md`, from S14 on (owner) |
+| D-089 | 2026-12-24 | The number of browser tests at a time follows the free memory as well as the processors: 2 GB for each after 4 GB for the rest. `E2E_WORKERS` overrides it. In CI, Firefox and WebKit run in two parts each. The required check `e2e` waits for all parts |
 
 ### Conditions of D-026
 

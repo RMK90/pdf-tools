@@ -88,17 +88,21 @@ jobs:
 
   # One job per browser, side by side: the whole suite takes too long for one runner.
   e2e-browser:
-    name: e2e (${{ matrix.project }})
+    name: e2e (${{ matrix.project }}${{ matrix.part && format(' {0} of 2', matrix.part) }})
     runs-on: ubuntu-latest
-    # About 12 minutes, and at most 9 more for the system packages of the browsers.
+    # At most 13 minutes, and at most 9 more for the system packages of the browsers. Firefox and
+    # WebKit need up to 18 for all tests, so each has two jobs with half of them.
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        project: [chromium, dark, firefox, webkit, mobile]
         include:
           - { project: chromium, packages: chromium firefox webkit }
           - { project: dark, packages: chromium }
+          - { project: firefox, part: 1 }
+          - { project: firefox, part: 2 }
+          - { project: webkit, part: 1 }
+          - { project: webkit, part: 2 }
           - { project: mobile, packages: chromium }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -117,7 +121,7 @@ jobs:
       # The benchmark of the first one runs in every browser.
       - run: bash scripts/ci/install-browser-packages.sh ${{ matrix.packages || matrix.project }}
       - run: pnpm build
-      - run: pnpm test:e2e --project=${{ matrix.project }}
+      - run: pnpm test:e2e --project=${{ matrix.project }} --shard=${{ matrix.part || 1 }}/${{ matrix.part && 2 || 1 }}
       # Small files only. Shared runners are too uneven for a time limit, so this checks that it works.
       - if: matrix.project == 'chromium'
         run: pnpm bench --ci
@@ -127,11 +131,12 @@ jobs:
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-report-${{ matrix.project }}
+          name: playwright-report-${{ matrix.project }}${{ matrix.part }}
           path: playwright-report/
           retention-days: 7
 
-  # The check that branch protection requires: passes only when every browser passed.
+  # The check that branch protection requires: passes only when every job above passed,
+  # each part of a browser included.
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 5

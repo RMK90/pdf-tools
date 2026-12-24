@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
+import { setTimeout } from 'node:timers/promises';
 import { buildPages, tools } from '@pdf-tools/tools';
 import type { Browser, Locator } from '@playwright/test';
+import { draw } from '../../e2e/draw.ts';
 import { phonePhoto, PHONE_PHOTO } from '../../fixtures/everyday.ts';
 import { resizePlan } from '../../apps/tool-frame/src/pictures/resize-plan.ts';
 import { jpegQuality } from './jpeg-quality.ts';
@@ -121,12 +123,20 @@ async function useTool(browser: Browser, address: string, file: Chosen): Promise
   }
 }
 
+/** Longest wait for a drawn frame. WebKit on Windows can stop drawing for a minute. */
+const DRAWN_WITHIN = 5_000;
+
 /**
- * Clicks without the mouse, which needs a page that is drawn. Under load, Chromium gives a click to
- * the page around a frame that is not drawn yet, and WebKit on Windows can stop drawing for a
- * minute. What is measured here is files; e2e/pictures.spec.ts clicks as people do.
+ * Acts once the control is enabled and the frame is drawn where it scrolled to, as the test for
+ * dropped files does. A frame that is still not drawn after a while does not stop the measurement:
+ * the click then needs no mouse and so no drawn page. What is measured here is files;
+ * e2e/pictures.spec.ts clicks as people do.
  */
-const press = (control: Locator): Promise<void> => control.dispatchEvent('click');
+async function press(control: Locator): Promise<void> {
+  await control.waitFor();
+  await Promise.race([draw(control).catch(() => undefined), setTimeout(DRAWN_WITHIN)]);
+  await control.dispatchEvent('click');
+}
 
 /** Width and height in the frame header of a JPEG. */
 function sizeOf(bytes: Buffer): [number, number] {

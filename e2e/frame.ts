@@ -3,7 +3,10 @@ import { expect, type Frame, type Locator, type Page } from '@playwright/test';
 import { createTranslator, isolate, toolContent, type Locale } from '@pdf-tools/i18n';
 import { collect, generatePdf } from '../fixtures/pdf.ts';
 import { fixture } from '../fixtures/index.ts';
+import { draw } from './draw.ts';
 import { config, pages } from './site.ts';
+
+export { draw };
 
 export const toolOrigin = config.origins.tool;
 
@@ -98,23 +101,6 @@ export async function download(page: Page, frame: Frame): Promise<Buffer> {
   const event = page.waitForEvent('download');
   await press(resultLink(frame));
   return readFileSync(await (await event).path());
-}
-
-/** Scrolls to something in the tool frame and waits until the frame has been drawn there. */
-export async function draw(target: Locator): Promise<void> {
-  // Scrolls to it like a click does. "scrollIntoViewIfNeeded" first waits for the frame to draw, and
-  // WebKit draws no frame that is out of view.
-  await target.hover();
-  await target.evaluate(
-    () =>
-      new Promise<void>((resolve) => {
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            resolve();
-          });
-        });
-      }),
-  );
 }
 
 /**
