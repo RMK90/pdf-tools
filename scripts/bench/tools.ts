@@ -7,7 +7,7 @@ import { loadSiteConfig } from '@pdf-tools/config';
 import { buildPages, tools } from '@pdf-tools/tools';
 import { chromium, firefox, webkit, type Frame } from '@playwright/test';
 import { budgets, enforce, type Measured } from './budgets.ts';
-import { sizes, toolCases, type SizeName } from './tool-cases.ts';
+import { sizes, toolCases } from './tool-cases.ts';
 import { RECORD_STALLS, saveStallTrace } from './trace.ts';
 
 /**
@@ -20,7 +20,7 @@ import { RECORD_STALLS, saveStallTrace } from './trace.ts';
  */
 const engines = { Chromium: chromium, Firefox: firefox, WebKit: webkit };
 /** 200 MB is measured in the engine alone: what counts there is memory, which is the same anywhere. */
-const inBrowsers = (Object.keys(sizes) as SizeName[]).filter((size) => size !== '200 MB');
+const pdfSizes = Object.keys(sizes).filter((size) => size !== '200 MB');
 const LIMIT = 180_000;
 
 const asked = process.argv.slice(2);
@@ -85,6 +85,7 @@ const rows: string[] = [];
 const measured: Measured[] = [];
 try {
   for (const id of ids) {
+    const inBrowsers = toolCases[id]?.inputs ?? pdfSizes;
     const files = new Map(
       inBrowsers.map((size) => [size, toolCases[id]?.files(folder, size) ?? []]),
     );
@@ -132,8 +133,8 @@ async function run(
   id: string,
   browserName: string,
   type: (typeof engines)[keyof typeof engines],
-  size: SizeName,
-  files: ReadonlyMap<SizeName, string[]>,
+  size: string,
+  files: ReadonlyMap<string, string[]>,
 ): Promise<Times> {
   const address = buildPages(tools, ['en']).find((page) => page.id === id)?.path ?? '';
   // A new browser every time: its memory would otherwise include earlier runs.

@@ -14,6 +14,8 @@ import { merge } from './merge.ts';
 import { pageNumbers } from './page-numbers.ts';
 import { pdfToImages } from './pdf-to-images.ts';
 import { protect } from './protect.ts';
+import { compressImage } from './compress-image.ts';
+import { convertImage } from './convert-image.ts';
 import { repair } from './repair.ts';
 import { reorder } from './reorder.ts';
 import { resizeImage } from './resize-image.ts';
@@ -49,4 +51,6 @@ export const toolContent: Readonly<Record<string, ToolContent<Locale>>> = {
   crop,
   metadata,
   repair,
+  'convert-image': convertImage,
+  'compress-image': compressImage,
 };

@@ -37,7 +37,9 @@ export interface ToolRunner {
     | 'header-footer'
     | 'crop'
     | 'metadata'
-    | 'repair';
+    | 'repair'
+    | 'convert-image'
+    | 'compress-image';
   /**
    * Shows one page at a time, large: to put signatures or text on it, to fill in its form, to see what the
    * options put there, or to crop it. Only for tools that take one file.

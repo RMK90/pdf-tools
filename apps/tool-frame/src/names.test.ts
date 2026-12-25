@@ -8,6 +8,8 @@ test.each([
   ['no extension', '-rotated.pdf', 'no extension-rotated.pdf'],
   ['photo.JPEG', '.pdf', 'photo.pdf'],
   ['IMG_1.heic', '-resized.jpg', 'IMG_1-resized.jpg'],
+  ['picture.jfif', '.jpg', 'picture.jpg'],
+  ['photo.avif', '.jpg', 'photo.jpg'],
   ['archive.tar.pdf', '-rotated.pdf', 'archive.tar-rotated.pdf'],
 ])('%s with %s', (input, suffix, expected) => {
   expect(resultName(input, suffix)).toBe(expected);

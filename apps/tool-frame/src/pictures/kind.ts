@@ -1,6 +1,8 @@
-export type PictureKind = 'jpeg' | 'png' | 'gif' | 'bmp' | 'webp-photo' | 'webp-exact' | 'heic';
+export type PictureKind =
+  'jpeg' | 'png' | 'gif' | 'bmp' | 'webp-photo' | 'webp-exact' | 'heic' | 'avif';
 
 /** Brands of the container that phones store photographs in. */
+const AVIF = ['avif', 'avis'];
 const HEIC = ['heic', 'heix', 'hevc', 'heim', 'heis', 'mif1', 'msf1'];
 
 /**
@@ -14,6 +16,7 @@ export function pictureKind(bytes: Uint8Array): PictureKind | undefined {
   if (text(0, 8) === '\x89PNG\r\n\x1a\n') return 'png';
   if (/^GIF8[79]a$/.test(text(0, 6))) return 'gif';
   if (text(0, 2) === 'BM' && bytes.length > 26) return 'bmp';
+  if (text(4, 8) === 'ftyp' && AVIF.includes(text(8, 12))) return 'avif';
   if (text(4, 8) === 'ftyp' && HEIC.includes(text(8, 12))) return 'heic';
   if (text(0, 4) === 'RIFF' && text(8, 12) === 'WEBP') {
     // The extended format says so first, and has the picture itself in a later part.

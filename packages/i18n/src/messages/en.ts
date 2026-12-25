@@ -284,6 +284,14 @@ export const en = {
   'picture.unreached':
     'This picture cannot be brought down to {target}. The smallest it can be made is {after}.',
   'picture.scaled': 'Lower quality was not enough, so it also has fewer pixels.',
+  'picture.same-format':
+    'The picture had this format already, so you get the same file with everything stored in it.',
+  'picture.not-smaller': 'It could not be made smaller, so you get the file as it was.',
+  'picture.fewer-pixels': 'This device cannot draw so many pixels at once, so there are fewer now.',
+  'pictures.each': '{before} before, {after} now.',
+  'pictures.notSmaller': 'Together they are {after}. They were {before} before.',
+  'error.unwritable-format':
+    'This browser cannot write pictures in this format. Choose JPG or PNG instead.',
   'error.unsupported-file': 'This is not a file that this tool can read.',
   'error.encrypted-needs-password': 'One of the files needs its password first.',
   'error.too-large': 'These files are too large for this browser. Try smaller files.',

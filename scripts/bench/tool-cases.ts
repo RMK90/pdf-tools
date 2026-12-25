@@ -1,11 +1,15 @@
 import type { Frame } from '@playwright/test';
 import type { ByteSource, Engine } from '@pdf-tools/pdf-core/node';
+import { writeFileSync } from 'node:fs';
+import { photoJpeg } from '../../fixtures/pictures.ts';
 import { generatePdf, writeFile, type PdfOptions } from '../../fixtures/pdf.ts';
 
 /** What "pnpm bench:tools" measures, by the id of the tool. */
 export interface ToolCase {
+  /** What it is measured with in browsers, when not with the PDF files of "sizes". */
+  readonly inputs?: readonly string[];
   /** Writes the files that people would choose, and returns their paths. */
-  readonly files: (folder: string, size: SizeName) => string[];
+  readonly files: (folder: string, size: string) => string[];
   /** What people do between choosing the files and starting. */
   readonly prepare?: (frame: Frame) => Promise<void>;
   /** The work of the tool in the engine alone, for its memory with 200 MB. */
@@ -21,16 +25,33 @@ export const sizes = {
 } as const satisfies Record<string, PdfOptions>;
 export type SizeName = keyof typeof sizes;
 
-const pathOf = (folder: string, size: SizeName, label: string) =>
+const sizeOf = (size: string): PdfOptions => {
+  const found = Object.entries(sizes).find(([name]) => name === size);
+  if (found === undefined) throw new Error(`There is no size "${size}"`);
+  return found[1];
+};
+
+const pathOf = (folder: string, size: string, label: string) =>
   `${folder}/${size.replace(/\W+/g, '-')}-${label}.pdf`;
 
 /** The trailer is lost, so that the engine has to look for every object. */
-function damaged(folder: string, size: SizeName): string[] {
+function damaged(folder: string, size: string): string[] {
   const path = pathOf(folder, size, 'damaged');
-  const chunks = [...generatePdf(sizes[size])];
+  const chunks = [...generatePdf(sizeOf(size))];
   writeFile(path, chunks.slice(0, -1));
   return [path];
 }
+
+/** Photographs as a phone takes them, of 12 megapixels each. */
+const photos = {
+  inputs: ['1 photo', '10 photos'],
+  files: (folder: string, size: string) =>
+    Array.from({ length: parseInt(size, 10) }, (_, at) => {
+      const path = `${folder}/photo-${String(at)}.jpg`;
+      writeFileSync(path, photoJpeg({ size: [4000, 3000], noise: 40, orientation: 6 }));
+      return path;
+    }),
+} satisfies ToolCase;
 
 export const toolCases: Readonly<Record<string, ToolCase>> = {
   repair: {
@@ -41,4 +62,9 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
       if (outcome !== 'whole') throw new Error(`Not repaired: ${outcome}`);
     },
   },
+  'convert-image': {
+    ...photos,
+    prepare: (frame) => frame.locator('input[value=png]').check(),
+  },
+  'compress-image': photos,
 };

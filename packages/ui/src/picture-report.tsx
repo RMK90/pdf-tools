@@ -39,6 +39,7 @@ export function PictureReportView({ report, after }: Props) {
           </p>
         )}
         {scaled && <p>{t('picture.scaled')}</p>}
+        {report.note !== undefined && <p>{t(`picture.${report.note}`)}</p>}
       </div>
     </div>
   );

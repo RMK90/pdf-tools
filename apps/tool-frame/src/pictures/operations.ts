@@ -4,6 +4,7 @@ import { resultName } from '../names.ts';
 import type { LocalOperation, Operation } from '../workspace.ts';
 import { decode, draw, drawableShare, pixelsFor, release, small } from './decode.ts';
 import { pictureKind } from './kind.ts';
+import { blobOf } from './data-url.ts';
 import { fitToBytes, resizePlan, type Resize } from './resize-plan.ts';
 
 /** Making the document is followed by saving it, which cannot report how far it is. */
@@ -162,13 +163,4 @@ async function encoded(canvas: HTMLCanvasElement, type: string, quality: number)
   // Nothing comes when the canvas was too large for the device.
   if (blob?.type !== type) throw new EngineError('too-large');
   return blob;
-}
-
-/** Of an address that holds its data itself, "data:image/png;base64,...". */
-function blobOf(address: string): Blob {
-  const [head = '', data = ''] = address.split(',', 2);
-  const text = atob(data);
-  const bytes = new Uint8Array(text.length);
-  for (let at = 0; at < text.length; at++) bytes[at] = text.charCodeAt(at);
-  return new Blob([bytes], { type: /^data:([^;]+)/.exec(head)?.[1] ?? '' });
 }

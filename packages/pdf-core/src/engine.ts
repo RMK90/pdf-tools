@@ -286,7 +286,7 @@ export type EngineCalls = Omit<
 /**
  * The last ones say something about what a person typed or chose, so they never leave the frame.
  */
-export type EngineErrorCode = ErrorCode | 'unsupported-text';
+export type EngineErrorCode = ErrorCode | 'unsupported-text' | 'unwritable-format';
 
 /** Carries only a code. Engine messages can quote the document, so they stop here. */
 export class EngineError extends Error {
