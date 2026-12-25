@@ -229,7 +229,7 @@ for (const locale of both) {
     const [stage, kept] = [await ui.stage.boundingBox(), await ui.kept.boundingBox()];
     expect((kept?.width ?? 0) / (stage?.width ?? 1)).toBeCloseTo(0.5, 1);
     await tick(frame.getByRole('radio', { name: ui.t('crop.onlyThis') }));
-    await drawBox(page, ui, [0.7, 0.05], [0.95, 0.5]);
+    await drawBox(page, ui, [0.95, 0.5], [0.7, 0.05]);
     const second = sharesOf((await save(page, frame, ui)).pdf);
     expect(second[0]?.[0]).toBeCloseTo(0.5, 1);
     expect(second[1]?.[0]).toBeCloseTo(0.25, 1);
