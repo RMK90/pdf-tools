@@ -5,12 +5,12 @@ Read this first after a restart. One branch and one PR per batch. After CI is gr
 | Batch | Branch | State |
 | --- | --- | --- |
 | A `repair` | `s22a-repair` | public since 2026-12-25 (#58), live checks passed on both sites |
-| B `convert-image`, `compress-image` | `s22b-images` | merged (#59), on its way to staging and production |
-| C Arabic text library, `pdf-to-text` | `s22c-text` | merged (#60), waits for B |
+| B `convert-image`, `compress-image` | `s22b-images` | public since 2026-12-25 (#59), live checks passed on both sites |
+| C Arabic text library, `pdf-to-text` | `s22c-text` | merged (#60), on its way to staging and production |
 | D `crop-image` | `s22d-crop-image` | merged (#61), waits for C |
 | E `bates` | `s22e-bates` | merged (#62), waits for D |
 | F `compare` (needs C) | `s22f-compare` | merged (#63), waits for E |
-| G `redact` (needs C, staging only) | `s22g-redact` | #64 open; `stagingOnly` keeps it out of the public build |
+| G `redact` (needs C, staging only) | `s22g-redact` | merged (#64), goes to staging after F; `stagingOnly` keeps it out of the public build |
 
 ## Notes for the report
 

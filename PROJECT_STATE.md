@@ -41,6 +41,7 @@ Last updated: 2026-12-25 (after S21)
 - S19: Google AdSense behind `FEATURE_ADS`, off on the public site. A policy with hashes for pages with ads, one ad unit for each place, Google's consent message with "Privacy settings" in the footer, a second text of the privacy page. Checked on staging with the real script in three browsers. Fixed: a new signature did not always get the focus
 - S20: bold in `watermark`, `page-numbers` and `header-footer`, one switch for each tool, off by default (D-109). `offersBold` in the registry says which tools load the bold fonts. A browser test compares the preview with the saved file. Published the same day
 - S21: pull requests that change only text skip the heavy jobs of CI (D-110). `bates` and `repair` can run in the browser, and so can `compare`, `pdf-to-text` and `redact`, with limits: `docs/spikes/S21-browser-phase2.md`, with prototypes in `scripts/spikes/phase2/`. Nothing was published
+- S22: eight browser tools in seven batches, see `docs/sessions/S22-progress.md` (D-111 to D-118): `repair`; `convert-image` with five pages for pairs of formats, and `compress-image`; `packages/reading`, which puts the letters of a page into reading order, Arabic included, and `pdf-to-text`; `crop-image`; `bates`; `compare`; `redact`, for staging only. How each works, its limits and its speed: `docs/tools/`
 
 ## Tools against the definition of done
 
@@ -70,6 +71,14 @@ The criteria are those of `SPECS.md` 11.2.
 | `header-footer` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
 | `crop` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
 | `metadata` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
+| `repair` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
+| `convert-image` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
+| `compress-image` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
+| `pdf-to-text` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
+| `crop-image` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
+| `bates` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
+| `compare` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
+| `redact` | 1, 2, 3, 5, 6, 7, 8, 9, on staging only | **4**, as above, and the check by the owner (D-114) |
 
 ## In progress
 
@@ -85,12 +94,10 @@ Nothing.
 
 Not tasks yet. See `docs/KEYWORDS.md`.
 
-- A physical photo size such as 4 x 6 cm: needs an option in centimetres, and a verified source for any requirement it mentions.
 - Further sizes in pixels seen in suggestions: 200x200, 400x400, 1920x1080.
 
 ### Carried to later sessions
 
-- Arabic extraction needs its own reordering from glyph positions (SPECS 6.4).
 - A service worker, after launch (D-080).
 - Look into the spaces that pdf.js drops between Arabic words of the text we write. No date (D-096).
 - Test on real phones, with `docs/PHONE_TEST.md`. The mobile limit of 60 MB per job is provisional until then (D-025).
@@ -143,6 +150,8 @@ The steps are in `docs/LAUNCH.md`.
 | Apply to Google AdSense | Applied. Google checks `ads.txt` (D-102). No ads are on |
 | After approval: Auto ads off, nine ad units, the European message, see `docs/LAUNCH.md` | Waits for Google |
 | Decide whether `tool-side-lower` is on from the start | Done: off, to be revisited with real income data (D-107) |
+| Try to break `redact` on staging, see `docs/tools/redact.md`, "Trying to break it". Then decide on publishing it (D-114) | Ready to start |
+| Read the Arabic of the new tools, see `docs/sessions/S22-texts.md` | Ready to start |
 | Read the Arabic of the new tool, the new questions and the 12 changed descriptions, see `docs/sessions/S15-texts.md` | Done: approved with four changes, made in S16 (D-096) |
 | Choose the operator name, a public contact address and the governing law | Done (D-093, D-095) |
 
@@ -174,9 +183,10 @@ See `DECISIONS.md`, section Pending.
 - The Windows build of WebKit cannot create OPFS files in tests, so that check finds nothing there to protect.
 - Chromium's emulation of a phone's screen density lays out frames of other origins too narrow. The mobile test profile uses density 1. Checked with a real density: not a fault of the site.
 - Cloudflare adds `NEL` and `Report-To` headers on workers.dev, so some browsers report failed connections to it. It cannot be turned off there, and stays on for the public site too (D-101). The privacy page says so.
-- Cropping hides and does not delete, until `redact` is built in Phase 2. The pages say so.
+- Cropping hides and does not delete. The pages say so. `redact` deletes, and is on staging only.
 - Filling in a form of both kinds (AcroForm and XFA) removes its XFA part. A form of XFA alone cannot be filled in. See `docs/tools/signing.md`.
-- Arabic text is not extracted in logical order: digits are reversed, and mixed lines are out of order.
+- The engine alone gives Arabic text in the wrong order. `packages/reading` puts it right for `pdf-to-text` and `compare`, measured on made-up files only. What stays wrong is in `docs/tools/pdf-to-text.md`.
+- Safari before 16.4 has no canvas in workers. There the page stands still for about 3 seconds while a PNG of 12 megapixels is made.
 - Text that our tools write is in reading order in the file, but programs that copy it guess the order anew. PDFium (Chrome) turns brackets around in Arabic lines, pdf.js (Firefox) drops spaces between Arabic words, and MuPDF reverses Arabic-Indic digits. See `docs/spikes/S10-text.md`.
 - The white background of `add-text` covers and does not delete. The tool and its page say so.
 - Live checks can fail when one request to workers.dev is lost. After S12 part C, one page had no address in its tool frame: the only script of that page had not arrived. S13 reproduced the exact picture on staging by dropping that request, by answering it with a 503 and with the wrong type. Ruled out: a message lost in the handshake (it never began), and a frame that is ready before the page listens (the page listens first, then sets the address; the script of the frame runs before its load event). Visitors now get "Try again" (D-075). Which of the three it was cannot be told: repeating a run on GitHub deletes its recording, so start a new run instead.
@@ -193,7 +203,7 @@ Filled in once the test library has files.
 
 | Metric | Value |
 | --- | --- |
-| Tools done | 0 of 22 built. Each waits for its corpus run |
+| Tools done | 0 of 30 built. Each waits for its corpus run |
 | Corpus pass rate | n/a |
 | E2E pass rate | n/a |
 | Arabic extraction CER | n/a |
