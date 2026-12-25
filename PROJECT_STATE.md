@@ -2,15 +2,15 @@
 
 Living status file. Claude Code updates it at the end of every session. Read it first.
 
-Last updated: 2026-12-25 (after S21)
+Last updated: 2026-12-26 (after S22)
 
 ## Current position
 
 - **Phase:** 1, Browser tools and launch. Approved by the owner while the gate of Phase 0 is still open
-- **Live:** https://www.unseenkit.com, since 2026-12-24, 15:34 UTC. Now from commit 8d067e9, published on 2026-12-25 shortly before 09:50 UTC, with ads off
+- **Live:** https://www.unseenkit.com, since 2026-12-24, 15:34 UTC. Now from commit 0bd8a63, published on 2026-12-25 shortly before 20:00 UTC, with ads off
 - **Ads:** built and off on the public site. On in test mode on staging (D-103 to D-106)
-- **Last session:** S21, faster CI for text, and a study of Phase 2 tools in the browser (done)
-- **Next session:** S22, scope to be set by the planning chat
+- **Last session:** S22, eight more browser tools: seven public, `redact` on staging only (done)
+- **Next session:** S23, scope to be set by the planning chat
 - **Open gate of Phase 0:** the competitor test. Its kit is ready, see `docs/COMPETITOR_TEST.md`. The deployed skeleton is done: staging, see below
 - **Gate for this phase:** every tool meets the definition of done, see `ROADMAP.md`
 
@@ -88,7 +88,7 @@ Nothing.
 
 | Session | Scope |
 | --- | --- |
-| S22 | To be set by the planning chat. The study `docs/spikes/S21-browser-phase2.md` proposes `repair`, then `bates`. Waiting: approval by Google, then the steps in `docs/LAUNCH.md`, "When ads start" |
+| S23 | To be set by the planning chat. Proposals: `docs/sessions/S22-report.md`. Waiting: the check of `redact` by the owner (D-114), the reading of the Arabic texts, and approval by Google, then the steps in `docs/LAUNCH.md`, "When ads start" |
 
 ### Candidates from the keyword research
 
@@ -236,3 +236,4 @@ Filled in once the test library has files.
 | S19c | 2026-12-25 | s19c-side-lower, s19d-report | Done: `tool-side-lower` off, the public site published again with the signing fix, ads off |
 | S20 | 2026-12-25 | s20-bold-stamps, s20b-report | Done: bold in `watermark`, `page-numbers` and `header-footer`, public. Corpus criterion pending |
 | S21 | 2026-12-25 | s21a-text-only-ci, s21b-browser-phase2, s21c-report | Done: CI skips the heavy jobs for text, study of five Phase 2 tools in the browser |
+| S22 | 2026-12-25 to 2026-12-26 | s22a-repair to s22i-report | Done: eight browser tools. Seven are public, `redact` is on staging until the owner has checked it. Corpus criterion pending |
