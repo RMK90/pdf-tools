@@ -1,0 +1,164 @@
+import { execFile, spawn } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { promisify } from 'node:util';
+import { loadSiteConfig } from '@pdf-tools/config';
+import { buildPages, tools } from '@pdf-tools/tools';
+import { chromium, firefox, webkit, type Frame } from '@playwright/test';
+import { budgets, enforce, type Measured } from './budgets.ts';
+import { sizes, toolCases, type SizeName } from './tool-cases.ts';
+import { RECORD_STALLS, saveStallTrace } from './trace.ts';
+
+/**
+ * Measures tools as people use them, in every browser, one run at a time:
+ *
+ *   pnpm bench:tools                 all that "tool-cases.ts" lists
+ *   pnpm bench:tools repair bates    only these
+ *
+ * Fails when a budget of SPECS 5.3 is exceeded. Needs "pnpm build" first. About a minute a tool.
+ */
+const engines = { Chromium: chromium, Firefox: firefox, WebKit: webkit };
+/** 200 MB is measured in the engine alone: what counts there is memory, which is the same anywhere. */
+const inBrowsers = (Object.keys(sizes) as SizeName[]).filter((size) => size !== '200 MB');
+const LIMIT = 180_000;
+
+const asked = process.argv.slice(2);
+const unknown = asked.filter((id) => !Object.hasOwn(toolCases, id));
+if (unknown.length > 0) throw new Error(`Nothing is known about: ${unknown.join(', ')}`);
+const ids = asked.length > 0 ? asked : Object.keys(toolCases);
+
+const { origins } = loadSiteConfig(process.env);
+const folder = mkdtempSync(path.join(tmpdir(), 'pdf-bench-tools-'));
+const servers = [
+  ['apps/web/dist', origins.shell],
+  ['apps/tool-frame/dist', origins.tool],
+].map(([dist = '', origin = '']) =>
+  spawn(process.execPath, ['scripts/static-server/serve.ts', dist, new URL(origin).port], {
+    stdio: 'inherit',
+  }),
+);
+
+/** Runs inside the tool, so that the time this script needs to notice a change is not counted. */
+const WATCH = `(() => {
+  const watch = window.benchWatch = { stall: 0, chosen: 0, ready: 0 };
+  let last = performance.now();
+  setInterval(() => {
+    const now = performance.now();
+    if (watch.chosen > 0) watch.stall = Math.max(watch.stall, now - last - 10);
+    last = now;
+  }, 10);
+  document.addEventListener('change', (event) => {
+    if (watch.chosen === 0 && event.target.type === 'file') watch.chosen = performance.now();
+  }, true);
+  new MutationObserver(() => {
+    if (watch.ready === 0 && document.querySelector('[data-file]') && !document.querySelector('[data-file=opening]'))
+      watch.ready = performance.now();
+  }).observe(document.querySelector('#tool'), { subtree: true, childList: true, attributes: true });
+})()`;
+/** The policy of the tool allows no "waitForFunction". */
+const READY = `new Promise((resolve) => {
+  const timer = setInterval(() => {
+    if (window.benchWatch.ready === 0) return;
+    clearInterval(timer);
+    resolve();
+  }, 20);
+})`;
+const START = `new Promise((resolve, reject) => {
+  const tool = document.querySelector('#tool');
+  const from = performance.now();
+  new MutationObserver(() => {
+    if (tool.querySelector('.job-actions')) resolve({ work: performance.now() - from, ...window.benchWatch });
+    if (tool.querySelector('[role=alert] .problem')) reject(new Error('The tool failed'));
+  }).observe(tool, { subtree: true, childList: true });
+  document.querySelector('[data-action=start]').click();
+})`;
+
+interface Times {
+  readonly work: number;
+  readonly stall: number;
+  readonly chosen: number;
+  readonly ready: number;
+}
+
+const rows: string[] = [];
+const measured: Measured[] = [];
+try {
+  for (const id of ids) {
+    const files = new Map(
+      inBrowsers.map((size) => [size, toolCases[id]?.files(folder, size) ?? []]),
+    );
+    const memory = await engineMemory(id);
+    if (memory !== undefined) {
+      rows.push(`| ${id} | engine alone | 200 MB | | | | ${String(memory)} |`);
+      const what = `${id}, engine memory for 200 MB (MB)`;
+      measured.push({ what, value: memory, budget: budgets.engineMemoryFor200MB });
+    }
+    for (const [browserName, type] of Object.entries(engines)) {
+      for (const size of inBrowsers) {
+        const { chosen, ready, work, stall } = await run(id, browserName, type, size, files);
+        const cells = [ready - chosen, work, stall].map((value) => String(Math.round(value)));
+        rows.push(`| ${[id, browserName, size, ...cells, ''].join(' | ')} |`);
+        const what = `${id}, ${browserName}, ${size}, longest stall (ms)`;
+        measured.push({ what, value: Math.round(stall), budget: budgets.mainThreadStall });
+      }
+    }
+  }
+} finally {
+  for (const server of servers) server.kill();
+  rmSync(folder, { recursive: true, force: true });
+}
+console.log(
+  [
+    '| Tool | Browser | File | Open (ms) | Work (ms) | Longest stall (ms) | Engine memory (MB) |',
+    '| --- | --- | --- | --- | --- | --- | --- |',
+    ...rows,
+  ].join('\n'),
+);
+enforce(measured);
+
+/** In a process of its own, since the memory of the engine only ever grows. */
+async function engineMemory(id: string): Promise<number | undefined> {
+  if (toolCases[id]?.engine === undefined) return undefined;
+  const { stdout } = await promisify(execFile)(process.execPath, [
+    'scripts/bench/tool-memory.ts',
+    id,
+    folder,
+  ]);
+  return Number(stdout.trim().split('\n').at(-1));
+}
+
+async function run(
+  id: string,
+  browserName: string,
+  type: (typeof engines)[keyof typeof engines],
+  size: SizeName,
+  files: ReadonlyMap<SizeName, string[]>,
+): Promise<Times> {
+  const address = buildPages(tools, ['en']).find((page) => page.id === id)?.path ?? '';
+  // A new browser every time: its memory would otherwise include earlier runs.
+  const browser = await type.launch();
+  try {
+    const page = await browser.newPage();
+    page.setDefaultTimeout(LIMIT);
+    await page.addInitScript(RECORD_STALLS);
+    await page.goto(origins.shell + address);
+    const input = page.frameLocator('#tool-frame iframe').locator('input[type=file]').first();
+    await input.waitFor({ state: 'attached' });
+    const frame = page.frames().find((one) => one.url().startsWith(origins.tool)) as Frame;
+    await frame.evaluate(WATCH);
+    await input.setInputFiles(files.get(size) ?? []);
+    await frame.evaluate(READY);
+    await toolCases[id]?.prepare?.(frame);
+    await frame.locator('[data-action=start]:enabled').waitFor();
+    const times = await frame.evaluate<Times>(START);
+    await saveStallTrace(frame, {
+      name: `${id}, ${browserName}, ${size}`,
+      stall: times.stall,
+      budget: budgets.mainThreadStall,
+    });
+    return times;
+  } finally {
+    await browser.close();
+  }
+}
