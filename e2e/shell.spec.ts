@@ -212,7 +212,13 @@ for (const home of homes) {
       const [tool = '', variant = ''] = id.split('/');
       return toolContent[tool]?.variants[variant]?.[home.locale].h1 ?? 'missing';
     };
-    const formats = ['images-to-pdf/png', 'pdf-to-images/png'];
+    const formats = [
+      'images-to-pdf/png',
+      'pdf-to-images/png',
+      'convert-image/png-to-jpg',
+      'convert-image/jpg-to-png',
+      'convert-image/webp-to-png',
+    ];
     const searches: readonly (readonly [string, readonly string[]])[] = [
       ['5 mb', ['compress-to-size/5mb']],
       ['5MB', ['compress-to-size/5mb']],
