@@ -21,7 +21,7 @@ test('trimming says which pages were empty', async () => {
   const engine = { contentBoxes: () => Promise.resolve(found) } as unknown as RemoteEngine;
   const pages = initialPages([page, page]);
   const task = { options: { space: 0 }, input: { cropping: { ...noCrop, how: 'trim' as const } } };
-  const { crops, report } = await planCrops(engine, 1 as DocumentId, task, pages);
+  const { crops, report } = await planCrops(engine, 1, task, pages);
   expect(crops).toEqual([{ page: 0, box: [100, 100, 50, 50] }]);
   expect(report).toEqual({ type: 'crop', cropped: [0], nothingLeft: [], empty: [1] });
 });
