@@ -3,7 +3,8 @@
  * of the window, so 100vh here is what people see. Logical properties only.
  */
 .tool[data-fills] {
-  --stage-room: var(--space-3);
+  /* Half of what can be pulled at the edge of a box. */
+  --stage-room: 1.375rem;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
 }

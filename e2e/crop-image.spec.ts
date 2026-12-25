@@ -27,12 +27,12 @@ const photo = () =>
     'image/jpeg',
   );
 
-const box = (frame: Frame) => frame.locator('[data-crop-box]');
+const box = (frame: Frame) => frame.locator('[data-box]');
 const said = (frame: Frame) => frame.locator('[data-crop-size]');
 
 /** From one place on the picture to another, both as shares of its width and height. */
 async function drag(page: Page, frame: Frame, from: [number, number], to: [number, number]) {
-  const layer = frame.locator('.crop-layer');
+  const layer = frame.locator('.box-layer');
   await layer.scrollIntoViewIfNeeded();
   const area = await layer.boundingBox();
   if (area === null) throw new Error('There is no picture to draw on');
@@ -58,8 +58,8 @@ for (const locale of both) {
         await expect(box(frame)).toBeVisible(WORK);
       },
       async operate() {
-        // The top left quarter, which has one colour. The picture stands upright, as it is seen.
-        await drag(page, frame, [0.1, 0.1], [0.45, 0.45]);
+        // The top left quarter, which has one colour, begun away from the handles. The picture stands upright, as it is seen.
+        await drag(page, frame, [0.45, 0.45], [0.1, 0.1]);
         await press(ui.start);
         const { name, bytes } = await result(page, resultLink(frame));
         expect(name).toBe('IMG_1-cropped.jpg');

@@ -1,16 +1,17 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
+import { moveWithin, resizeWithin, type Grip, type Hold, type Point } from './box-drag.ts';
+import { Grips, useBoxDrag } from './box-frame.tsx';
 import type { ToolModel } from './model.ts';
 import { PageStage, placeStyle } from './page-stage.tsx';
 import type { PagesState } from './pages.ts';
-import { firstPlace, moveBox, type Box } from './placement.ts';
+import { firstPlace, type Box } from './placement.ts';
 import {
   addBoxes,
-  boxBetween,
   changeBox,
   removeBox,
   noBoxes,
-  resizeBox,
+  SMALLEST,
   type RedactBox,
   type RedactBoxes,
 } from './redact-boxes.ts';
@@ -26,16 +27,6 @@ interface Props {
   readonly children?: ComponentChildren;
 }
 
-interface Point {
-  readonly x: number;
-  readonly y: number;
-}
-/** What the pointer that is down does. Places are in points of the page. */
-type Drag = { readonly pointer: number; readonly from: Point } & (
-  | { readonly does: 'draw'; readonly to: Point }
-  | { readonly does: 'move' | 'resize'; readonly key: number; readonly box: Box }
-);
-
 /** How far an arrow key moves or stretches a box, in points. */
 const NUDGE = 3;
 /** The size of a box that a button adds, in points: about two words. */
@@ -48,14 +39,21 @@ const ARROWS: Readonly<Record<string, Point>> = {
   ArrowDown: { x: 0, y: NUDGE },
 };
 
+/** How far from a box a mouse still pulls it, in pixels. */
+const NEAR = 8;
+const isWithin = (at: Point, { x, y, width, height }: Box, room: number) =>
+  at.x >= x - room && at.x <= x + width + room && at.y >= y - room && at.y <= y + height + room;
+
 /** One page at a time, to draw boxes over what goes. The buttons and keys can do all of it too. */
 export function RedactTool({ model, pages, colour, state, onChange, children }: Props) {
   const { t } = useLanguage();
   const keysId = useId();
   const [page, setPage] = useState(0);
   const [draws, setDraws] = useState(true);
-  const [drag, setDrag] = useState<Drag>();
-  const layer = useRef<HTMLDivElement>(null);
+  const [drawn, setDrawn] = useState<Box>();
+  const rules = { area: pages.shapes[page] ?? { width: 1, height: 1 }, least: SMALLEST };
+  const { layer, placeOf, begin, follows } = useBoxDrag(rules);
+  const shape = rules.area;
   /** The chosen box takes the focus, so that the keys work at once. */
   const takesFocus = useRef(false);
   /** Only then it may be out of sight. */
@@ -69,7 +67,6 @@ export function RedactTool({ model, pages, colour, state, onChange, children }: 
     addedByButton.current = false;
   });
 
-  const shape = pages.shapes[page] ?? { width: 1, height: 1 };
   const here = state.boxes.filter((one) => one.page === page);
   const selected = here.find(({ key }) => key === state.selected);
   const select = (key: number | undefined) => {
@@ -80,63 +77,64 @@ export function RedactTool({ model, pages, colour, state, onChange, children }: 
     layer.current?.closest<HTMLElement>('.stage-scroller')?.focus({ preventScroll: true });
   };
 
-  const placeOf = (event: PointerEvent): Point => {
-    const area = layer.current?.getBoundingClientRect();
-    if (area === undefined || area.width === 0) return { x: 0, y: 0 };
-    return {
-      x: ((event.clientX - area.left) / area.width) * shape.width,
-      y: ((event.clientY - area.top) / area.height) * shape.height,
-    };
+  const draw = (event: PointerEvent) => {
+    if (!draws) return;
+    let last: Box | undefined;
+    const from = { ...placeOf(event), width: 0, height: 0 };
+    begin(
+      event,
+      'draw',
+      from,
+      (box) => {
+        last = box;
+        setDrawn(box);
+      },
+      (isKept) => {
+        const box = isKept ? last : undefined;
+        setDrawn(undefined);
+        if (box === undefined) select(undefined);
+        else {
+          takesFocus.current = true;
+          onChange((before) => addBoxes(before, [{ page, box }]));
+        }
+      },
+    );
   };
-  const begin = (event: PointerEvent, drag: (at: Point) => Drag) => {
-    if (event.button !== 0) return;
-    event.stopPropagation();
-    layer.current?.setPointerCapture(event.pointerId);
-    setDrag(drag(placeOf(event)));
-  };
-  const hold = (event: PointerEvent, { key, box }: RedactBox, does: 'move' | 'resize') => {
+  const hold = (event: PointerEvent, { key, box }: RedactBox, how: Hold) => {
     takesFocus.current = true;
     select(key);
-    begin(event, (from) => ({ pointer: event.pointerId, from, does, key, box }));
+    begin(event, how, box, (to) => {
+      onChange((before) => changeBox(before, key, to));
+    });
   };
-  const follow = (event: PointerEvent) => {
-    if (drag?.pointer !== event.pointerId) return;
-    const to = placeOf(event);
-    if (drag.does === 'draw') {
-      setDrag({ ...drag, to });
+  /**
+   * What can be pulled reaches far out for a finger, over the next line and its box. A mouse is exact,
+   * so further out it means what lies there.
+   */
+  const pull = (event: PointerEvent, one: RedactBox, grip: Grip) => {
+    const at = placeOf(event);
+    const near = (NEAR * shape.width) / Math.max(1, layer.current?.clientWidth ?? 1);
+    if (event.pointerType === 'touch' || isWithin(at, one.box, near)) {
+      hold(event, one, grip);
       return;
     }
-    const by = { x: to.x - drag.from.x, y: to.y - drag.from.y };
-    const change = drag.does === 'move' ? moveBox : resizeBox;
-    const box = change(drag.box, by, shape);
-    onChange((before) => changeBox(before, drag.key, box));
-  };
-  const end = (event: PointerEvent, isKept: boolean) => {
-    if (drag?.pointer !== event.pointerId) return;
-    setDrag(undefined);
-    if (drag.does !== 'draw') return;
-    const box = isKept ? boxBetween(drag.from, placeOf(event), shape) : undefined;
-    if (box === undefined) select(undefined);
-    else {
-      takesFocus.current = true;
-      onChange((before) => addBoxes(before, [{ page, box }]));
-    }
+    const other = here.findLast(({ box }) => isWithin(at, box, 0));
+    if (other === undefined) draw(event);
+    else hold(event, other, 'move');
   };
   const onKeyDown = (event: KeyboardEvent, { key, box }: RedactBox) => {
     const by = ARROWS[event.key];
     if (by !== undefined) {
-      const change = event.shiftKey ? resizeBox : moveBox;
-      onChange((before) => changeBox(before, key, change(box, by, shape)));
+      const change = event.shiftKey ? resizeWithin : moveWithin;
+      onChange((before) => changeBox(before, key, change(box, by, rules)));
     } else if (event.key === 'Delete' || event.key === 'Backspace') remove(key);
     else return;
     event.preventDefault();
   };
-  const drawn = drag?.does === 'draw' ? boxBetween(drag.from, drag.to, shape) : undefined;
   return (
     <Workspace
       side={
         <>
-          {' '}
           <p class="hint">{t('redact.hint')}</p>
           <div class="stage-tools" role="group" aria-label={t('redact.tools')}>
             <button
@@ -184,7 +182,6 @@ export function RedactTool({ model, pages, colour, state, onChange, children }: 
       }
       stage={
         <>
-          {' '}
           <PageStage
             shapes={pages.shapes}
             images={model.pageImages}
@@ -193,36 +190,17 @@ export function RedactTool({ model, pages, colour, state, onChange, children }: 
             help={<p id={keysId}>{t('redact.keys')}</p>}
           >
             <div
-              ref={layer}
-              class="redact-layer"
+              class="box-layer redact-layer"
               data-draws={draws}
               data-colour={colour}
-              // A press would give the focus to the area that scrolls, and a browser may scroll to it
-              // then, away from under the pointer.
-              onMouseDown={(event) => {
-                event.preventDefault();
-              }}
-              onPointerDown={(event) => {
-                if (!draws) return;
-                begin(event, (from) => ({
-                  pointer: event.pointerId,
-                  from,
-                  does: 'draw',
-                  to: from,
-                }));
-              }}
-              onPointerMove={follow}
-              onPointerUp={(event) => {
-                end(event, true);
-              }}
-              onPointerCancel={(event) => {
-                end(event, false);
-              }}
+              onPointerDown={draw}
+              {...follows}
             >
               {here.map((one, index) => (
                 <div
                   key={one.key}
                   class="placed"
+                  data-box=""
                   data-selected={one.key === state.selected}
                   style={placeStyle(one.box, shape)}
                 >
@@ -243,10 +221,9 @@ export function RedactTool({ model, pages, colour, state, onChange, children }: 
                     }}
                   />
                   {one.key === state.selected && (
-                    <span
-                      class="placed-corner"
-                      onPointerDown={(event) => {
-                        hold(event, one, 'resize');
+                    <Grips
+                      onHold={(event, grip) => {
+                        pull(event, one, grip);
                       }}
                     />
                   )}

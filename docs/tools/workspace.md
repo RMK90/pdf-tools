@@ -25,3 +25,21 @@ for the page around the tool. Proof: `e2e/workspace.spec.ts`, for every such too
   its parts in either.
 - Messages of the tool and problems stand in one place (`.says`), which does not move the page.
 - A tool for several files (`bates`) shows their list beside the page.
+
+## Boxes
+
+Code: `box-drag.ts` (where a box goes when it is pulled) and `box-frame.tsx` (the pointer, the parts to pull, the
+keys). Used by `crop`, `crop-image` and `redact`. Proof: `box-drag.test.ts` and `e2e/box.spec.ts`: every corner and
+edge, and a move, three times in a row, each within 2 pixels of the pointer, by mouse in three engines and by
+finger in Chromium, the only one that Playwright can tell to drag with a finger.
+
+- The layer over the page holds the pointer from the press to the release. It is never replaced meanwhile, and what
+  a drag needs is kept outside the state. The browser's own dragging of pictures and choosing of text is off there:
+  it took the pointer away, so that only the first movements of a later drag counted.
+- A drag on a corner or an edge moves that part, inside the box moves it, and outside draws a new one. A box over
+  everything cannot move, so a drag in it draws.
+- The parts to pull are 44 pixels to hit, and stand out over the edge of the page. Into a small box they reach by a
+  quarter, so that it can still be moved.
+- When a page is enlarged, one finger outside the box moves the page. `redact` has a button for that instead.
+- In `redact`, the parts to pull of the chosen box lie over the lines next to it. A mouse more than 8 pixels away
+  from the box means what lies there: another box, or a new one. A finger gets all 44 pixels.

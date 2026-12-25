@@ -27,7 +27,7 @@ function controls(frame: Frame, locale: Locale, id: string) {
     labels,
     start: frame.locator('[data-action=start]'),
     stage: frame.locator('.stage'),
-    kept: frame.locator('[data-kept]'),
+    kept: frame.locator('[data-box]'),
     property: (name: string) => frame.locator(`[data-property=${name}]`),
     field: (name: string) => frame.getByLabel(labels.options[name]?.label ?? '', { exact: true }),
     choice: (name: string, choice: string) =>
@@ -157,7 +157,7 @@ test('trimming goes by the content of each page, and only on the chosen ones', a
 
 test('a corner of the box can be dragged, and the fields follow', async ({ page }) => {
   const { frame, ui } = await open(page, 'crop', 'ar', pdfFile('report.pdf', 1));
-  const corner = frame.locator('[data-corner=top-left]');
+  const corner = frame.locator('[data-grip=top-left]');
   await ui.stage.hover({ position: { x: 20, y: 20 } });
   const box = await corner.boundingBox();
   if (box === null) throw new Error('No corner');

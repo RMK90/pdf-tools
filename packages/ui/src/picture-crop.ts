@@ -1,3 +1,4 @@
+import type { BoxRules } from './box-drag.ts';
 import type { OptionValues, PixelSize } from './model.ts';
 import type { Box } from './placement.ts';
 
@@ -40,14 +41,18 @@ export function cropTarget(options: OptionValues): CropTarget {
   return { ratio: Number(width) / Number(height), isRound: false };
 }
 
-type Point = Readonly<Record<'x' | 'y', number>>;
 type Ratio = CropTarget['ratio'];
 
 /** A press that moves less than this share of the picture was not meant as a drawing. */
 const LEAST_DRAWN = 0.005;
 
-const between = (value: number, least: number, most: number) =>
-  Math.min(Math.max(value, least), most);
+/** How the box behaves on a picture: in whole pixels, and in the shape that was chosen. */
+export const pictureRules = (picture: PixelSize, ratio: Ratio): BoxRules => ({
+  area: picture,
+  ratio,
+  least: Math.max(1, Math.max(picture.width, picture.height) * LEAST_DRAWN),
+  isWhole: true,
+});
 
 /** The largest box of a shape, in the middle. */
 export function startCrop(picture: PixelSize, ratio: Ratio): Box {
@@ -64,51 +69,4 @@ function largest({ width, height }: PixelSize, ratio: Ratio): [number, number] {
   if (ratio === undefined) return [Math.floor(width), Math.floor(height)];
   const wide = Math.min(width, height * ratio);
   return [Math.max(1, Math.round(wide)), Math.max(1, Math.round(wide / ratio))];
-}
-
-/** From the corner that stays to the pointer. Undefined if that is hardly anything. */
-export function boxFrom(from: Point, to: Point, picture: PixelSize, ratio: Ratio): Box | undefined {
-  const [isLeft, isUp] = [to.x < from.x, to.y < from.y];
-  const room = {
-    width: isLeft ? from.x : picture.width - from.x,
-    height: isUp ? from.y : picture.height - from.y,
-  };
-  let width = Math.min(Math.abs(to.x - from.x), room.width);
-  let height = Math.min(Math.abs(to.y - from.y), room.height);
-  if (ratio !== undefined) {
-    // The side that was drawn further decides, as far as there is room.
-    const [mostWide] = largest(room, ratio);
-    width = Math.min(Math.max(width, height * ratio), mostWide);
-    height = width / ratio;
-  }
-  const least = Math.max(1, Math.max(picture.width, picture.height) * LEAST_DRAWN);
-  if (width < least || height < least) return undefined;
-  [width, height] = [Math.round(width), Math.round(height)];
-  return {
-    x: Math.round(isLeft ? Math.max(0, from.x - width) : from.x),
-    y: Math.round(isUp ? Math.max(0, from.y - height) : from.y),
-    width,
-    height,
-  };
-}
-
-export const moveCrop = (box: Box, by: Point, picture: PixelSize): Box => ({
-  ...box,
-  x: between(box.x + by.x, 0, picture.width - box.width),
-  y: between(box.y + by.y, 0, picture.height - box.height),
-});
-
-/** Another size with the same top left corner. */
-export function resizeCrop(box: Box, by: Point, picture: PixelSize, ratio: Ratio): Box {
-  const room = { width: picture.width - box.x, height: picture.height - box.y };
-  if (ratio === undefined) {
-    return {
-      ...box,
-      width: between(box.width + by.x, 1, room.width),
-      height: between(box.height + by.y, 1, room.height),
-    };
-  }
-  const [most] = largest(room, ratio);
-  const width = between(box.width + by.x + by.y * ratio, 1, most);
-  return { ...box, width: Math.round(width), height: Math.max(1, Math.round(width / ratio)) };
 }
