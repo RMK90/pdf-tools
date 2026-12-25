@@ -35,6 +35,26 @@ language; start and end follow the direction of the document, which is an option
 - The date is written out in Arabic for documents from right to left and in English otherwise.
 - Text stays on one line. Long texts can touch, which the preview shows.
 
+## Bold
+
+- One switch for each tool, off at first (D-109). In `header-footer` it is for all six places, and a picture as
+  watermark has none. There is no italic.
+- The letters come from Vazirmatn Bold and Noto Sans Bold, as in `docs/tools/add-text.md`, never thickened.
+- A watermark is measured in the letters it is written with. Its width stays the share of the page that was
+  chosen, so a bold one is a little lower, not wider.
+- The bold fonts are loaded with the engine, before a file is ready (`offersBold` in the registry), so the
+  switch asks for nothing while a file is open.
+
+What it added to each of the three, measured on 2026-12-25 on the owner's computer:
+
+| | Before | With bold |
+| --- | --- | --- |
+| Loaded by the tool, engine included, compressed | 5.10 MB | 5.46 MB |
+| First visit on slow 4G, phone 4 times slower: the tool can take a file | 2.8 s | 2.8 s |
+| The same visit: a file chosen at once is open | 28.7 s | 30.8 s |
+| Largest Contentful Paint, English | 1,164 to 1,168 ms | 1,160 to 1,168 ms |
+| Largest Contentful Paint, Arabic | 1,252 ms | 1,252 to 1,256 ms |
+
 ## Limits
 
 Letters without a font are refused, in the preview and in the work. The page around the tool is not

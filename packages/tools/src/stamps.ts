@@ -15,6 +15,8 @@ const digits = z.enum(['western', 'arabic']).default('western');
 /** In millimetres. */
 const margin = z.int().min(3).max(50).default(10);
 const line = z.string().max(120).default('');
+/** For everything that the tool writes (D-109). */
+const bold = z.boolean().default(false);
 
 export const watermark: ToolDefinition = {
   ...onePdf,
@@ -25,6 +27,7 @@ export const watermark: ToolDefinition = {
   options: z.strictObject({
     kind: z.enum(['text', 'picture']).default('text'),
     text: line,
+    bold,
     colour: colour.default('#b91c1c'),
     position: z
       .enum([
@@ -47,6 +50,7 @@ export const watermark: ToolDefinition = {
   }),
   shownWhen: {
     text: { option: 'kind', is: 'text' },
+    bold: { option: 'kind', is: 'text' },
     colour: { option: 'kind', is: 'text' },
     rotation: {
       option: 'position',
@@ -71,6 +75,7 @@ export const watermark: ToolDefinition = {
     stage: 'preview',
     asksPicture: { option: 'kind', is: 'picture' },
     writesText: true,
+    offersBold: true,
   },
 };
 
@@ -90,6 +95,7 @@ export const pageNumbers: ToolDefinition = {
     start: z.int().min(0).max(100_000).default(1),
     margin,
     size: z.int().min(6).max(36).default(11),
+    bold,
   }),
   run: {
     kind: 'browser',
@@ -97,6 +103,7 @@ export const pageNumbers: ToolDefinition = {
     minFiles: 1,
     stage: 'preview',
     writesText: true,
+    offersBold: true,
   },
 };
 
@@ -117,6 +124,7 @@ export const headerFooter: ToolDefinition = {
     digits,
     margin,
     size: z.int().min(6).max(36).default(10),
+    bold,
   }),
   run: {
     kind: 'browser',
@@ -124,5 +132,6 @@ export const headerFooter: ToolDefinition = {
     minFiles: 1,
     stage: 'preview',
     writesText: true,
+    offersBold: true,
   },
 };

@@ -48,6 +48,8 @@ export interface ToolRunner {
   readonly asksPicture?: ShownWhen;
   /** Loads the fonts for text that is written into documents. */
   readonly writesText?: true;
+  /** Loads the bold fonts too, which is as much again. For tools that write text and offer bold. */
+  readonly offersBold?: true;
   /** Asks for a new password, twice, below the options. */
   readonly asksNewPassword?: true;
   /** Set for tools whose work the browser does by itself. The PDF engine is then never loaded. */

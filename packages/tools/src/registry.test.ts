@@ -1,5 +1,6 @@
 import { buildPages } from './pages.ts';
 import { expect, test } from 'vitest';
+import { optionFields } from './fields.ts';
 import { groups, groupTools } from './groups.ts';
 import { tools } from './registry.ts';
 
@@ -50,4 +51,24 @@ test('pages have the addresses that people search for', () => {
       '/ar/قص-هوامش-pdf/',
     ]),
   );
+});
+
+/** Bold letters are 0.36 MB more to load (D-109). */
+test('only tools that offer bold load the bold fonts', () => {
+  const loads = tools.filter(({ run }) => run.offersBold === true);
+  expect(loads.map(({ id }) => id).toSorted()).toEqual([
+    'add-text',
+    'header-footer',
+    'page-numbers',
+    'watermark',
+  ]);
+  const hasSwitch = tools.filter(({ options }) =>
+    optionFields(options).some(({ name }) => name === 'bold'),
+  );
+  expect(hasSwitch.map(({ id }) => id).toSorted()).toEqual([
+    'header-footer',
+    'page-numbers',
+    'watermark',
+  ]);
+  for (const { options } of hasSwitch) expect(options.parse({})).toMatchObject({ bold: false });
 });

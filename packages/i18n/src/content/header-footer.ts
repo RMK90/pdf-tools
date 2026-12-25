@@ -147,6 +147,9 @@ export const headerFooter: ToolContent<Locale> = {
         size: {
           label: 'Size of the letters, in points',
         },
+        bold: {
+          label: 'Bold',
+        },
       },
     },
     ar: {
@@ -191,6 +194,9 @@ export const headerFooter: ToolContent<Locale> = {
         },
         size: {
           label: 'حجم الخط، بالنقاط',
+        },
+        bold: {
+          label: 'خط عريض',
         },
       },
     },

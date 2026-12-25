@@ -28,7 +28,14 @@ export const addText: ToolDefinition = {
   group: 'sign',
   related: ['fill-form', 'sign', 'flatten', 'page-numbers'],
   options: z.strictObject({}),
-  run: { kind: 'browser', operation: 'add-text', minFiles: 1, stage: 'text', writesText: true },
+  run: {
+    kind: 'browser',
+    operation: 'add-text',
+    minFiles: 1,
+    stage: 'text',
+    writesText: true,
+    offersBold: true,
+  },
 };
 
 export const fillForm: ToolDefinition = {

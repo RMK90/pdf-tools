@@ -44,7 +44,9 @@ export const stampPlanners = {
     }
     const text = String(options['text']).trim();
     if (text === '') return nothing;
-    const style = { size: 48, direction: directionOf(text), align: 'start' } as const;
+    const bold = options['bold'] === true;
+    // Measured in the letters it is written with: bold ones are wider.
+    const style = { size: 48, direction: directionOf(text), align: 'start', bold } as const;
     const size = await engine.measureText(text, style);
     return {
       contents: [{ type: 'text', text, color: colourOf(String(options['colour'])), ...style }],

@@ -8,7 +8,7 @@ import {
 } from '@pdf-tools/frame-protocol';
 import { isLocale, locales, type Locale } from '@pdf-tools/i18n';
 import type { EngineSession } from '@pdf-tools/pdf-core';
-import { startEngine, textFonts } from '@pdf-tools/pdf-core/browser';
+import { boldTextFonts, startEngine, textFonts } from '@pdf-tools/pdf-core/browser';
 import type { FrameTool } from '@pdf-tools/tools';
 import { mountTool } from '@pdf-tools/ui';
 import { readPicture, readStampPicture } from './pictures/decode.ts';
@@ -42,9 +42,7 @@ function show(
       tool.run.pages !== undefined ? 'grid' : tool.run.stage !== undefined ? 'stage' : 'none',
     readsForm: tool.run.stage === 'form' || tool.run.stage === 'text',
     readsProperties: tool.run.editsProperties === true,
-    ...(tool.run.writesText === true
-      ? { textFonts: tool.run.stage === 'text' ? pageFonts : textFonts }
-      : {}),
+    ...(tool.run.writesText === true ? { textFonts: fontsFor(tool.run) } : {}),
     readStampPicture,
     planStamps: tool.run.stage === 'preview' ? plannerOf(tool.run.operation) : undefined,
     maxBytes,
@@ -75,6 +73,13 @@ function show(
   }
   scheduleWarmUp(warmUpPage(root), () => void workspace.warmUp());
   return workspace;
+}
+
+/** Bold is as much again to load, so only tools that offer it do. */
+function fontsFor({ stage, offersBold }: FrameTool['run']) {
+  // People type on the page there, in the letters of the file.
+  if (stage === 'text') return pageFonts;
+  return offersBold === true ? boldTextFonts : textFonts;
 }
 
 const plannerOf = (operation: string): StampPlanner | undefined =>

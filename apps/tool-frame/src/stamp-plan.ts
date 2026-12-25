@@ -33,6 +33,7 @@ export interface PageNumberOptions {
   /** In millimetres. */
   readonly margin: number;
   readonly size: number;
+  readonly bold: boolean;
 }
 
 const FORMATS: Readonly<
@@ -48,11 +49,11 @@ export function pageNumberPlan(
   options: PageNumberOptions,
   pages: readonly PageShape[],
 ): StampInput {
-  const { position, format, digits, start, firstPage, margin, size } = options;
+  const { position, format, digits, start, firstPage, margin, size, bold } = options;
   const [down, across] = position.split('-') as ['top' | 'bottom', Across];
   // The last number, not the count of pages, so that no page says "7 / 5".
   const last = start + pages.length - firstPage;
-  const plan = new Plan(size, format === 'words-ar' ? 'rtl' : 'ltr');
+  const plan = new Plan(size, format === 'words-ar' ? 'rtl' : 'ltr', bold);
   for (const [page, shape] of pages.entries()) {
     if (page < firstPage - 1) continue;
     const text = FORMATS[format](start + page - firstPage + 1, last);
@@ -72,6 +73,8 @@ export interface HeaderFooterOptions {
   readonly digits: Digits;
   readonly margin: number;
   readonly size: number;
+  /** For all six places. */
+  readonly bold: boolean;
 }
 
 const PLACES = [
@@ -88,14 +91,14 @@ export function headerFooterPlan(
   pages: readonly PageShape[],
   date: string,
 ): StampInput {
-  const { direction, digits, margin, size } = options;
+  const { direction, digits, margin, size, bold } = options;
   const isLtr = direction === 'ltr';
   const sides = {
     start: isLtr ? 'left' : 'right',
     center: 'center',
     end: isLtr ? 'right' : 'left',
   } as const;
-  const plan = new Plan(size, direction);
+  const plan = new Plan(size, direction, bold);
   for (const [page, shape] of pages.entries()) {
     const values: Readonly<Record<string, string>> = {
       page: inDigits(String(page + 1), digits),
@@ -181,10 +184,12 @@ class Plan implements StampInput {
   readonly #known = new Map<string, number>();
   readonly #size: number;
   readonly #direction: 'ltr' | 'rtl';
+  readonly #bold: boolean;
 
-  constructor(size: number, direction: 'ltr' | 'rtl') {
+  constructor(size: number, direction: 'ltr' | 'rtl', bold: boolean) {
     this.#size = size;
     this.#direction = direction;
+    this.#bold = bold;
   }
 
   write(text: string, page: number, place: Pick<StampPlace, 'at' | 'anchor'>): void {
@@ -199,6 +204,7 @@ class Plan implements StampInput {
         color: INK,
         direction: this.#direction,
         align: 'start',
+        bold: this.#bold,
       });
     }
     this.places.push({ content, page, ...place });

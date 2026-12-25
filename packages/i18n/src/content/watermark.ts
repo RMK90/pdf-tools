@@ -118,6 +118,9 @@ export const watermark: ToolContent<Locale> = {
         text: {
           label: 'Text of the watermark',
         },
+        bold: {
+          label: 'Bold',
+        },
         colour: {
           label: 'Colour',
         },
@@ -168,6 +171,9 @@ export const watermark: ToolContent<Locale> = {
         },
         text: {
           label: 'نص العلامة المائية',
+        },
+        bold: {
+          label: 'خط عريض',
         },
         colour: {
           label: 'اللون',

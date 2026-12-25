@@ -316,9 +316,9 @@ All built (S05 to S10, `add-text` in S15). Each waits for its corpus run, see 11
 | `resize-image` | Photo or signature to exact pixel size and byte limit for upload portals. Variants: 20 KB, 50 KB, 100 KB, 200 KB, 500 KB, 1 MB, 2 MB, and 480 x 640 pixels |
 | `protect` | Add password and permissions |
 | `unlock` | Remove protection. A file that needs a password to open: with the password the user supplies. A file that opens without one: its permission flags are removed |
-| `watermark` | Text or image, over or under the page |
-| `page-numbers` | Position, format, start number, Western or Arabic-Indic digits, RTL-aware |
-| `header-footer` | Text with tokens for page, pages and date |
+| `watermark` | Text (regular or bold, D-109) or image, over or under the page |
+| `page-numbers` | Position, format, start number, Western or Arabic-Indic digits, regular or bold (D-109), RTL-aware |
+| `header-footer` | Text with tokens for page, pages and date, all regular or all bold (D-109) |
 | `fill-form` | AcroForm fields, in Arabic and Latin |
 | `sign` | Drawn, typed or image signature |
 | `add-text` | Type text (regular or bold, D-098), marks and the date anywhere on a page, in Arabic and Latin. Adds only: cannot change or remove what is in the file (D-084) |

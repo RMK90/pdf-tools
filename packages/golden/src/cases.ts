@@ -6,6 +6,7 @@ import {
   type FormValues,
   type MergeOptions,
   type SizeSettings,
+  type StampPlace,
 } from '@pdf-tools/pdf-core';
 import { fieldsPng, photoJpeg } from '../../../fixtures/pictures.ts';
 import { AWKWARD_PASSWORD, fixture, fixtures } from '../../../fixtures/index.ts';
@@ -152,6 +153,38 @@ export const goldenCases: readonly GoldenCase[] = [
   // Text that people type (docs/tools/add-text.md), on pages of every kind.
   ...['plain', 'structure', 'geometry', 'encrypted-aes-256', 'forms'].map((name) => addText(name)),
   addText('plain', boldTexts, 'bold-plain'),
+  // What the tools with a switch for bold write (docs/tools/stamps.md), in both scripts.
+  boldStamp(
+    'watermark',
+    [{ text: 'سري - Draft ١٢', size: 48, color: [0.73, 0.11, 0.11], direction: 'rtl' }],
+    [{ at: [300, 300], anchor: [0.5, 0.5], size: [240, 48], rotation: -53, opacity: 0.3 }],
+  ),
+  boldStamp(
+    'page-numbers',
+    [
+      { text: 'صفحة ١٢٣ من ٤٥٦', size: 11, color: [0.1, 0.1, 0.1], direction: 'rtl' },
+      { text: 'Page 7 of 890', size: 11, color: [0.1, 0.1, 0.1], direction: 'ltr' },
+    ],
+    [
+      { at: [150, 28], anchor: [0.5, 0] },
+      { at: [150, 380], anchor: [0.5, 1] },
+    ],
+  ),
+  boldStamp(
+    'header-footer',
+    [
+      { text: 'تقرير PDF السنوي', size: 10, color: [0.1, 0.1, 0.1], direction: 'rtl' },
+      { text: '٢٥ ديسمبر ٢٠٢٦', size: 10, color: [0.1, 0.1, 0.1], direction: 'rtl' },
+      { text: 'Annual report: Zoë', size: 10, color: [0.1, 0.1, 0.1], direction: 'ltr' },
+      { text: '1 / 3', size: 10, color: [0.1, 0.1, 0.1], direction: 'ltr' },
+    ],
+    [
+      { at: [280, 28], anchor: [1, 0] },
+      { at: [28, 60], anchor: [0, 0] },
+      { at: [28, 350], anchor: [0, 1] },
+      { at: [280, 380], anchor: [1, 1] },
+    ],
+  ),
   // Forms (docs/tools/forms.md).
   ...[false, true].flatMap((flatten) => [
     fill('forms', filledIn, flatten),
@@ -238,6 +271,27 @@ function stamp(name: string): GoldenCase {
       ],
     },
     inputs: inputs([name]),
+  };
+}
+
+function boldStamp(
+  tool: string,
+  texts: readonly {
+    readonly text: string;
+    readonly size: number;
+    readonly color: readonly [number, number, number];
+    readonly direction: 'ltr' | 'rtl';
+  }[],
+  places: readonly Omit<StampPlace, 'content' | 'page'>[],
+): GoldenCase {
+  return {
+    name: `${tool}-bold-plain`,
+    operation: {
+      type: 'stamp',
+      contents: texts.map((one) => ({ type: 'text', align: 'start', bold: true, ...one })),
+      places: places.map((place, content) => ({ content, page: 0, ...place })),
+    },
+    inputs: inputs(['plain']),
   };
 }
 

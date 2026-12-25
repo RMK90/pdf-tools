@@ -74,7 +74,7 @@ alone, joined, with marks and after lam) Vazirmatn Bold gave as many glyphs as R
   Arabic-Indic digits and breaks lines where the direction changes.
 - MuPDF does not follow the rule for brackets around text of the other direction (UAX #9, N0).
   `brackets.ts` adds invisible marks that give the right result.
-- Regular, and bold in `add-text`. No italic. No Hebrew, Chinese, Japanese, Korean, Indic or emoji: such text is refused with a
+- Regular, and bold in `add-text` and, since S20, in `watermark`, `page-numbers` and `header-footer`. No italic. No Hebrew, Chinese, Japanese, Korean, Indic or emoji: such text is refused with a
   message, never drawn as boxes.
 - MuPDF keeps fonts by name for as long as its worker lives, so they are given to it once.
 - It also remembers the one font it found by itself for Arabic, whatever the weight. So `shape.ts` names the font for
