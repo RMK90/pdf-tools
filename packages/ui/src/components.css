@@ -794,16 +794,18 @@
 }
 .compare-mark {
   position: absolute;
-  /* Outside of the words, which stay readable. */
+  /* Thin, so that the letters beside the words stay readable. */
   outline: 2px solid var(--color-paper-mark);
-  outline-offset: 1px;
 }
 [data-of='before'] .compare-mark {
   outline-color: var(--color-paper-danger);
   outline-style: dashed;
 }
 .compare-mark[data-active='true'] {
-  outline-width: 4px;
+  background: color-mix(in srgb, var(--color-paper-mark) 25%, transparent);
+}
+[data-of='before'] .compare-mark[data-active='true'] {
+  background: color-mix(in srgb, var(--color-paper-danger) 25%, transparent);
 }
 .compare-list {
   block-size: var(--results-block-size);

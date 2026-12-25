@@ -24,5 +24,17 @@ The page of the tool names them.
 ## The view
 
 - Two pages side by side. Below 40 rem one at a time, with a switch that follows the difference: words taken out are on the first page, new ones on the second.
-- Marks go around the words and never over them. Before is dashed, after is solid, so that colour is not the only sign.
+- Marks go around the words. Before is dashed, after is solid, so that colour is not the only sign. The current one is filled lightly.
 - Every box has a fixed height. The frame is as high for no difference as for a thousand, since its height is known to the page around it.
+
+## Speed and memory
+
+`pnpm bench:tools compare`, two files of the size named, on the development computer.
+
+| | 2 x 100 MB | 2 x 2,000 pages | Longest stall |
+| --- | --- | --- | --- |
+| Chromium | 2.7 s | 10.3 s | 15 ms |
+| Firefox | 4.2 s | 17.2 s | 10 ms |
+| WebKit | 4.5 s | 24.1 s | 30 ms |
+
+The engine needs 143 MB for two files of 200 MB. All within `SPECS.md` 5.3.
