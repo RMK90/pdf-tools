@@ -204,9 +204,13 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
           onBox={(box) => {
             setDrawnCrop({ key: crop.key, box });
           }}
-        >
-          {panel}
-        </PictureCropStage>
+          fields={tool.fields}
+          labels={labels.options}
+          options={options}
+          onOption={(name, value) => {
+            change({ [name]: value });
+          }}
+        />
       );
     }
     // Not open yet, or locked. The list of several files says which.

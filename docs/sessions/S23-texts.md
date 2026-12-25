@@ -30,3 +30,57 @@
 | Page: step 2 | Draw a box around the part to keep. It counts for all pages, and “Only this page” gives a page its own. | ارسم مستطيلًا حول الجزء الذي تريد إبقاءه. ينطبق على كل الصفحات، ويمنح خيار «هذه الصفحة فقط» الصفحة مستطيلًا خاصًا بها. |
 | Page: step 3 | Or trim to the content, or open “Exact margins”. To crop only some pages, choose them under “Pages”. | أو اختر القص حسب المحتوى، أو افتح «هوامش دقيقة». ولقص بعض الصفحات فقط، اخترها من قسم «الصفحات». |
 | Page: answer on sizes | The box is kept as a share of each page, so it fits pages of any size, and a page can have a box of its own. Exact margins are the same on every page. If they leave nothing of a page, it stays as it is, and the result names it. | يُحفظ المستطيل كنسبة من كل صفحة، فيناسب الصفحات بكل مقاساتها، ويمكن أن يكون لأي صفحة مستطيل خاص بها. أما الهوامش الدقيقة فهي نفسها في كل الصفحات. وإذا لم تُبقِ شيئًا من صفحة، بقيت كما هي وذكرتها النتيجة. |
+
+## D: `crop-image`, and the Arabic of S22
+
+As changed, one line each. The titles and addresses are the same.
+
+
+`convert-image-pages.ts`
+
+- 'تفضّل المواقع صيغة WebP لأن ملفاتها صغيرة، لكن البرامج القديمة والطابعات ونماذج الرفع ترفضها كثيرًا. أما بصيغة JPG فتفتح الصورة نفسها في كل مكان تقريبًا.'
+- 'غيّر JFIF إلى JPG من دون أي فقد: إنها الصورة نفسها بامتداد آخر. حوّل صورة أو مجموعة كاملة مجانًا ومن دون رفعها إلى الإنترنت.'
+- 'يحفظ نظام Windows أحيانًا صور المواقع بالامتداد ‎.jfif فترفضها النماذج. وهي في داخلها ملفات JPG عادية. تعطيها هذه الصفحة الامتداد الذي تعرفه كل البرامج.'
+- howTo: ['أضف ملفات ‎.jfif.', 'اضغط «حوّل». لا يوجد ما تضبطه.', 'نزّلها بالامتداد ‎.jpg.']
+- ['ما الذي يتغير', 'الامتداد فقط. وتحصل على الصورة التي في الداخل كما هي.']
+- 'اسم الطريقة القياسية لحفظ صورة JPG، وتتبعها كل ملفات JPG تقريبًا. ولا يظهر هذا الامتداد إلا بسبب إعداد في Windows.'
+- 'نعم، والنتيجة نفسها. توفّر عليك هذه الصفحة العمل عندما تكون الملفات كثيرة، أو عندما لا يسمح لك الهاتف أو جهاز العمل بتغيير الامتداد.'
+
+`convert-image.ts`
+
+- 'حوّل الصور إلى JPG أو PNG أو WebP، صورة واحدة أو مجموعة كاملة. يجري التحويل داخل متصفحك، فلا يُرسل شيء إلى أي مكان.'
+
+`crop-image.ts`
+
+- 'Draw a box around the part to keep. Pull its corners or edges to change it, and drag it to move it.'
+- 'For a fixed shape or an exact size, choose one below the picture, such as “Square” or “4 × 6 cm”.'
+- 'Choose “Circle”. The result is a PNG whose corners are see-through, so the picture looks round on any background. JPG cannot do that.'
+- 'قص الصورة برسم إطار عليها، أو بمقاس محدد بالبكسل أو السنتيمتر مثل 4×6، أو بشكل دائري. مجانًا ومن دون حساب، ولا تغادر الصورة جهازك.'
+- 'أبقِ من الصورة الجزء المهم فقط. ارسم إطارًا عليها، أو اختر شكلًا ثابتًا مثل المربع، أو مقاسًا محددًا مثل 4×6 سم. ويحدث كل ذلك داخل متصفحك.'
+- 'ارسم إطارًا حول الجزء الذي تريد إبقاءه. اسحب زواياه أو حوافه لتغييره، واسحبه من داخله لتحريكه.'
+- 'لشكل ثابت أو مقاس محدد، اختر ما تريد من أسفل الصورة، مثل «مربع» أو «4 × 6 سم».'
+- 'اختر «4 × 6 سم»، فيحافظ الإطار على هذا الشكل عندما تحرّكه. تحصل الصورة على 300 نقطة في البوصة، وتكتب الأداة ذلك في الملف، فيطبعها أي برنامج يطبع بالحجم الفعلي بعرض 4 وارتفاع 6 سنتيمترات. ولمقاس آخر اختر «بالسنتيمتر».'
+- 'اختر «دائرة». تكون النتيجة صورة PNG زواياها شفافة، فتبدو دائرية فوق أي خلفية. ولا تستطيع JPG ذلك.'
+- 'لا مع «أي شكل» أو الأشكال الثابتة: يحتفظ الجزء الباقي بعدد بكسلاته. أما مع المقاس المحدد فيحتاج الإطار الصغير إلى تكبير، وتخبرك الأداة عندما يحدث ذلك.'
+- 'نعم. ارسم بإصبعك على الهاتف. وبلوحة المفاتيح انتقل إلى الإطار بمفتاح Tab: تحرّكه الأسهم، وتغيّر حجمه مع Shift.'
+- '4x5': '4:5'
+- '3x2': '3:2'
+- '16x9': '16:9'
+- '9x16': '9:16'
+- round: 'Circle'
+- '4x5': '4:5'
+- '3x2': '3:2'
+- '16x9': '16:9'
+- '9x16': '9:16'
+- round: 'دائرة'
+
+`ar.ts`
+
+- 'ارسم إطارًا حول الجزء الذي تريد إبقاءه. اسحب زواياه أو حوافه لتغييره، واسحبه من داخله لتحريكه. وبلوحة المفاتيح: تحرّكه الأسهم، وتغيّر حجمه مع Shift.'
+- 'cropImage.size': 'في الإطار {size} بكسل.'
+- 'options.current': '{option}: {choice}'
+
+`en.ts`
+
+- 'Draw a box around the part to keep. Pull its corners or edges to change it, and drag it to move it. With the keyboard, arrow keys move it, and with Shift they change its size.'
+- 'options.current': '{option}: {choice}'

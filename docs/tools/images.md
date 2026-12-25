@@ -88,7 +88,9 @@ the result to the worker (`connect.ts`). The small picture in the list of files 
 ## Crop an image
 
 `crop-image` uses the same worker (`crop` in `picture-plan.ts`). The box is drawn on the picture in
-`packages/ui/src/picture-crop-stage.tsx`, its arithmetic is in `picture-crop.ts`. Proof: the tests beside them,
+`packages/ui/src/picture-crop-stage.tsx`, its sizes are in `picture-crop.ts`, and the box is the shared one of
+`docs/tools/workspace.md`. The shapes stand in one row below the picture, fields for a size show only when one is
+chosen, and the format is folded and says what is chosen. Proof: the tests beside them,
 `density.test.ts` and `e2e/crop-image.spec.ts`.
 
 - A box is in pixels of the picture as it is seen, whichever way the camera was held.

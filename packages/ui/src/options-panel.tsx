@@ -50,6 +50,31 @@ export function OptionsPanel({ fields, labels, values, onChange }: Props) {
   );
 }
 
+/** A choice in one row of small buttons, which can be moved sideways where it does not fit. */
+export function ChoiceRow({ field, labels, value, onChange }: FieldProps) {
+  const id = useId();
+  if (field.type !== 'choice') return null;
+  return (
+    <fieldset class="choice-row">
+      <legend class="visually-hidden">{labels?.label}</legend>
+      {field.choices.map((choice) => (
+        <label key={choice}>
+          <input
+            type="radio"
+            name={id}
+            value={choice}
+            checked={choice === value}
+            onChange={() => {
+              onChange(choice);
+            }}
+          />
+          <span>{labels?.choices?.[choice]}</span>
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
 interface FieldProps {
   readonly field: OptionField;
   readonly labels: OptionLabels | undefined;
