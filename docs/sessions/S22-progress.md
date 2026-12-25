@@ -4,13 +4,13 @@ Read this first after a restart. One branch and one PR per batch. After CI is gr
 
 | Batch | Branch | State |
 | --- | --- | --- |
-| A `repair` | `s22a-repair` | merged (#58), going to staging |
-| B `convert-image`, `compress-image` | `s22b-images` | built, tested in all browsers here, PR open |
-| C Arabic text library, `pdf-to-text` | `s22c-text` | built, tested in all browsers here |
-| D `crop-image` | `s22d-crop-image` | built, tested in all browsers here |
-| E `bates` | `s22e-bates` | built, tested in all browsers here, #62 |
-| F `compare` (needs C) | `s22f-compare` | built, tested in all browsers here, #63 |
-| G `redact` (needs C, staging only) | `s22g-redact` | |
+| A `repair` | `s22a-repair` | public since 2026-12-25 (#58), live checks passed on both sites |
+| B `convert-image`, `compress-image` | `s22b-images` | merged (#59), on its way to staging and production |
+| C Arabic text library, `pdf-to-text` | `s22c-text` | merged (#60), waits for B |
+| D `crop-image` | `s22d-crop-image` | merged (#61), waits for C |
+| E `bates` | `s22e-bates` | merged (#62), waits for D |
+| F `compare` (needs C) | `s22f-compare` | merged (#63), waits for E |
+| G `redact` (needs C, staging only) | `s22g-redact` | in work; `stagingOnly` keeps it out of the public build |
 
 ## Notes for the report
 

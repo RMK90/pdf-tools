@@ -11,7 +11,7 @@ import {
 } from './images.ts';
 import { merge } from './merge.ts';
 import { deletePages, extractPages, reorder, rotate, split } from './page-tools.ts';
-import { protect, unlock } from './protection.ts';
+import { protect, redact, unlock } from './protection.ts';
 import { repair } from './repair.ts';
 import { addText, fillForm, flatten, sign } from './signing.ts';
 import { bates, headerFooter, pageNumbers, watermark } from './stamps.ts';
@@ -50,6 +50,7 @@ export const tools: readonly ToolDefinition[] = [
   pdfToText,
   compare,
   cropImage,
+  redact,
 ];
 
 const problems = findRegistryProblems(tools, toolContent);

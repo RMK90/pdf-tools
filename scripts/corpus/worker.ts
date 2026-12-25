@@ -174,6 +174,16 @@ async function run(engine: Engine, { operations, pages, truthFile }: RunWork): P
       engine.close(copy);
       if (total > 0) throw new WrongResult('different');
     },
+    /** A band over the first page. The result was checked by the tool itself. */
+    async redact() {
+      const box = { x: 0.2, y: 0.1, width: 0.3, height: 0.2 };
+      const result = engine.redact(id, [{ page: 0, box }], { colour: 'black' });
+      if (result.outcome === 'refused') throw new WrongResult('refused');
+      const bytes = new Uint8Array(await result.file.arrayBuffer());
+      const redacted = engine.open(bytesSource(bytes), password || undefined);
+      expectPages(redacted, engine.pageCount(id));
+      engine.close(redacted);
+    },
     /** Every page as a small picture. Large pages are refused at a high resolution, so not here. */
     renderPicture() {
       const count = engine.pageCount(id);

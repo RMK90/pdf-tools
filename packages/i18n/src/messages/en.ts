@@ -354,6 +354,44 @@ export const en = {
   'error.engine-failure': 'Something went wrong. Please try again.',
   'error.cap-reached': 'You have reached the limit for now. Please try again later.',
   'error.server-busy': 'The server is busy. Please try again in a few minutes.',
+  'redact.needsOne': 'Draw a box over something first.',
+  'redact.hint':
+    'Draw a box over everything that should go. A letter, note or form field that a box touches goes as a whole. Bookmarks, tags for screen readers, attachments and properties go from the whole file.',
+  'redact.draw': 'Draw boxes',
+  'redact.scroll': 'Move the page',
+  'redact.mode': 'What a finger or the mouse does',
+  'redact.tools': 'Boxes',
+  'redact.add': 'Add a box',
+  'redact.remove': 'Remove this box',
+  'redact.removeAll': 'Remove all boxes',
+  'redact.box': 'Box {number}',
+  'redact.count': { one: '{count} box in the file', other: '{count} boxes in the file' },
+  'redact.keys': 'Arrow keys move the box, and with Shift they change its size. Delete removes it.',
+  'redact.finished': 'Finished pages with boxes',
+  'redact.elsewhere': 'The same words in other places',
+  'redact.none':
+    'The removed words were not found in the rest of the text. Pictures and scans cannot be searched.',
+  'redact.more':
+    'Mark what should go too, then redact again. Pictures and scans cannot be searched.',
+  'redact.place': { one: '{text}: {count} place', other: '{text}: {count} places' },
+  'redact.inNote': { one: 'In {count} note or link', other: 'In {count} notes or links' },
+  'redact.mark': 'Mark',
+  'redact.markThese': 'Mark {text} everywhere',
+  'redact.markNotes': 'Mark these notes and links',
+  'redact.guess':
+    'The size of a box shows about how long a word was. Wider boxes make guessing harder.',
+  'redact.cut': 'Only {shown} of {total} places are listed. Redact again to find the others.',
+  'redact.pictures':
+    'A picture that you marked is also on these pages, and is whole there: {pages}.',
+  'redact.signed': 'The digital signature was removed, since the file has changed.',
+  'redact.notes': 'Good to know',
+  'redact.refused': 'You get no file, because it would not be safe',
+  'redact.left':
+    'Something under a box could not be taken out completely. A file that only looks redacted would be worse than none.',
+  'redact.changed':
+    'Something outside the boxes would have changed as well, so the result could not be trusted.',
+  'redact.advice':
+    'Turn the pages into pictures, make a PDF of them, and redact that one. Your file is as it was.',
   'stage.name': 'The page',
   'stage.page': 'Page {page} of {total}',
   'stage.previous': 'Previous page',

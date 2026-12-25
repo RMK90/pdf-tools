@@ -1,6 +1,7 @@
 import type * as mupdf from 'mupdf';
 import type { RedactColour } from '../engine.ts';
-import { areaIn, type Area, type Six } from './shapes.ts';
+import { isUnder, lettersOf } from './letters.ts';
+import { areaIn, overlaps as shareMore, type Area, type Six } from './shapes.ts';
 import { HOLDERS, insideOf, pagesOf, TELLING } from './hidden.ts';
 import { entriesOf, itemsOf } from './walk.ts';
 
@@ -9,8 +10,8 @@ export interface CutPage {
   readonly page: number;
   /** What people marked. */
   readonly marks: readonly mupdf.Rect[];
-  /** What is painted: the marks, and the whole letters that they cut. */
-  readonly boxes: readonly mupdf.Rect[];
+  /** Whether they are painted yet. */
+  readonly isPainted: boolean;
   /** Pictures that were made JPEG again, which are not quite even inside. */
   readonly jpegs: number;
 }
@@ -44,9 +45,9 @@ export function isClean(
     try {
       return (
         !hasNoteIn(page, cut.marks) &&
-        !hasLetterIn(page, cut.marks) &&
+        !hasLetterIn(mu, page, cut.marks) &&
         !hasDrawingIn(mu, document, page, cut) &&
-        isEven(mu, page, cut.boxes, colour)
+        isEven(mu, page, cut.marks, colour)
       );
     } finally {
       page.destroy();
@@ -54,9 +55,7 @@ export function isClean(
   });
 }
 
-const overlaps = (one: Area, other: Area, by = ROUNDING) =>
-  Math.min(one[2], other[2]) - Math.max(one[0], other[0]) > by &&
-  Math.min(one[3], other[3]) - Math.max(one[1], other[1]) > by;
+const overlaps = (one: Area, other: Area, by = ROUNDING) => shareMore(one, other, by);
 
 function hasNoTellingKeys(document: mupdf.PDFDocument): boolean {
   const trailer = document.getTrailer();
@@ -83,37 +82,18 @@ const hasNoteIn = (page: mupdf.PDFPage, marks: readonly mupdf.Rect[]) =>
     marks.some((mark) => overlaps(note.getBounds(), mark)),
   );
 
-/** Whitespace has no ink, and says nothing but that there were several words. */
-function hasLetterIn(page: mupdf.PDFPage, marks: readonly mupdf.Rect[]): boolean {
-  return letterBoxes(page).some(
-    ({ text, box }) => text.trim() !== '' && marks.some((mark) => overlaps(box, mark)),
+/** Whitespace says nothing but that there were several words. */
+export const hasLetterIn = (mu: typeof mupdf, page: mupdf.PDFPage, marks: readonly mupdf.Rect[]) =>
+  lettersOf(mu, page).some(
+    (letter) => letter.text.trim() !== '' && marks.some((mark) => isUnder(letter, mark)),
   );
-}
-
-export function letterBoxes(page: mupdf.PDFPage): { readonly text: string; readonly box: Area }[] {
-  const letters: { text: string; box: Area }[] = [];
-  const text = page.toStructuredText('preserve-whitespace,ignore-actualtext,clip=no');
-  try {
-    text.walk({
-      onChar(letter, _origin, _font, _size, quad) {
-        const xs = [quad[0], quad[2], quad[4], quad[6]];
-        const ys = [quad[1], quad[3], quad[5], quad[7]];
-        const box: Area = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
-        letters.push({ text: letter, box });
-      },
-    });
-  } finally {
-    text.destroy();
-  }
-  return letters;
-}
 
 /** Follows everything that the page draws, whether it can be seen or not. */
 export function hasDrawingIn(
   mu: typeof mupdf,
   document: mupdf.PDFDocument,
   page: mupdf.PDFPage,
-  { marks, boxes, jpegs }: CutPage,
+  { marks, isPainted, jpegs }: CutPage,
 ): boolean {
   const found = { left: 0, painted: 0, uneven: 0, shades: 0 };
   const left = () => {
@@ -126,7 +106,7 @@ export function hasDrawingIn(
     const wide: Area = [area[0] - half, area[1] - half, area[2] + half, area[3] + half];
     if (!isMarked(wide)) return;
     // Our own boxes, each once.
-    if (lineWidth === 0 && boxes.some((box) => isAt(box, area))) found.painted++;
+    if (lineWidth === 0 && isPainted && marks.some((box) => isAt(box, area))) found.painted++;
     else left();
   };
   const onLimit = (path: mupdf.Path, matrix: mupdf.Matrix) => {
@@ -175,7 +155,7 @@ export function hasDrawingIn(
   } finally {
     device.destroy();
   }
-  if (found.left > 0 || found.painted > boxes.length) return true;
+  if (found.left > 0 || found.painted > marks.length) return true;
   if (found.uneven > jpegs * marks.length) return true;
   // A gradient tells nothing. One made of triangles can be a picture.
   return found.shades > 0 && hasMesh(document);

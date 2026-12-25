@@ -3,11 +3,12 @@ import { blobOf } from '../blob.ts';
 import type { Elsewhere, Mark, OnProgress, RedactColour, Redacted, ShareBox } from '../engine.ts';
 import { drawingStates } from '../stamp/balance.ts';
 import { wordsOf, type Word } from '../text/words.ts';
-import { hasDrawingIn, isClean, letterBoxes, type CutPage } from './check.ts';
+import { hasDrawingIn, hasLetterIn, isClean, type CutPage } from './check.ts';
+import { isUnder, lettersOf, lettersUnder } from './letters.ts';
 import { withoutIdlePatterns } from './content.ts';
 import { fontsOf, forgetLetters } from './fonts.ts';
 import { clearDocument, forgetFields, forgetUnused, ownResources, pagesOf } from './hidden.ts';
-import { markedRuns, rarestFirst, saysAny, searchFor } from './search.ts';
+import { markedRuns, rarestFirst, saysAny, searchFor, type Spot } from './search.ts';
 import { areaIn, cutShapes, meet, type Area, type Six } from './shapes.ts';
 import { bytesOf, contentOf, itemsOf, walkPage } from './walk.ts';
 
@@ -54,7 +55,7 @@ export function redactPdf(
 
     const hasLayers = showAllLayers(document);
     const before = wordsOf(document, reading(0, READ));
-    const runs = [...byPage].flatMap(([page, boxes]) => markedRuns(before[page] ?? [], boxes));
+    const runs: string[][] = [];
 
     const pages = pagesOf(document);
     ownResources(pages);
@@ -63,9 +64,17 @@ export function redactPdf(
     const changed = new Set<number>();
     const cuts: CutPage[] = [];
     for (const [page, boxes] of byPage) {
-      const { cut, lost, under, isLeft } = cutPage(mu, document, pages, page, boxes, colour);
+      const { cut, middles, lost, under, isLeft } = cutPage(
+        mu,
+        document,
+        pages,
+        page,
+        boxes,
+        colour,
+      );
       if (isLeft) return { outcome: 'refused', reason: 'left' };
       cuts.push(cut);
+      runs.push(...markedRuns(before[page] ?? [], middles));
       for (const one of lost) changed.add(one);
       for (const one of under) touched.add(one);
       onProgress(READ + (cuts.length / byPage.size) * CUT);
@@ -164,6 +173,8 @@ function cutPage(
   colour: RedactColour,
 ): {
   readonly cut: CutPage;
+  /** Where the letters were that each mark took, in shares of the page. */
+  readonly middles: readonly (readonly Spot[])[];
   readonly lost: ReadonlySet<number>;
   readonly under: ReadonlySet<number>;
   readonly isLeft: boolean;
@@ -177,10 +188,11 @@ function cutPage(
     x0 + (x + width) * (x1 - x0),
     y0 + (y + height) * (y1 - y0),
   ]);
-  const boxes = [...marks, ...lettersCutBy(page, marks)];
+  const letters = lettersOf(mu, page);
+  const byMark = marks.map((mark) => lettersUnder(letters, mark));
   const lost = forgetNotes(document, pages, page, marks);
   const toPage = mu.Matrix.invert(page.getTransform()) as Six;
-  const areas = boxes.map((box) => areaIn(box, toPage));
+  const areas = marks.map((box) => areaIn(box, toPage));
   page.destroy();
 
   const under = picturesUnder(dictionary, areas);
@@ -188,16 +200,28 @@ function cutPage(
   dictionary.put('Contents', document.addStream(cutShapes(contentOf(dictionary), areas), {}));
   page = document.loadPage(at);
   try {
-    const mark = page.createAnnotation('Redact');
-    mark.setQuadPoints(boxes.map(([a, b, c, d]) => [a, b, c, b, a, d, c, d]));
-    const { REDACT_IMAGE_PIXELS, REDACT_LINE_ART_REMOVE_IF_TOUCHED, REDACT_TEXT_REMOVE } =
-      mu.PDFPage;
+    const { REDACT_IMAGE_PIXELS, REDACT_LINE_ART_REMOVE_IF_TOUCHED, REDACT_TEXT_NONE } = mu.PDFPage;
+    page.createAnnotation('Redact').setQuadPoints(marks.map(quadOf));
     // The engine only knows black boxes, so they are painted below.
     page.applyRedactions(
       false,
       REDACT_IMAGE_PIXELS,
       REDACT_LINE_ART_REMOVE_IF_TOUCHED,
-      REDACT_TEXT_REMOVE,
+      REDACT_TEXT_NONE,
+    );
+    forgetText(
+      mu,
+      page,
+      byMark.flat().map(({ middle }) => middle),
+    );
+    // A font that says something else than the file about its widths has its middle elsewhere.
+    const rest = lettersOf(mu, page).filter((letter) =>
+      marks.some((mark) => isUnder(letter, mark)),
+    );
+    forgetText(
+      mu,
+      page,
+      rest.flatMap(({ place, start }) => (start === undefined ? [place] : [place, start])),
     );
   } finally {
     page.destroy();
@@ -205,44 +229,31 @@ function cutPage(
   forgetPatterns(document, dictionary);
   // Once without any allowance, before pictures are packed again and boxes hide the rest.
   page = document.loadPage(at);
-  const isLeft = hasDrawingIn(mu, document, page, { page: at, marks, boxes: [], jpegs: 0 });
+  const isLeft =
+    hasLetterIn(mu, page, marks) ||
+    hasDrawingIn(mu, document, page, { page: at, marks, isPainted: false, jpegs: 0 });
   page.destroy();
   const jpegs = makeJpegs(mu, document, dictionary, pictures);
   paint(document, dictionary, areas, colour);
-  return { cut: { page: at, marks, boxes, jpegs }, lost, under, isLeft };
+  const middles = byMark.map((own) =>
+    own.map(({ middle: [a, b, c, d] }) => ({
+      x: ((a + c) / 2 - x0) / (x1 - x0),
+      y: ((b + d) / 2 - y0) / (y1 - y0),
+    })),
+  );
+  return { cut: { page: at, marks, isPainted: true, jpegs }, middles, lost, under, isLeft };
 }
 
-/** The engine keeps a letter that is less than about half inside. Its whole box goes instead. */
-function lettersCutBy(page: mupdf.PDFPage, marks: readonly mupdf.Rect[]): mupdf.Rect[] {
-  const cut: Area[] = [];
-  for (const { box } of letterBoxes(page)) {
-    const isCut = marks.some(
-      (mark) =>
-        Math.min(box[2], mark[2]) - Math.max(box[0], mark[0]) > 0.01 &&
-        Math.min(box[3], mark[3]) - Math.max(box[1], mark[1]) > 0.01,
-    );
-    const isInside = marks.some(
-      (mark) => box[0] >= mark[0] && box[1] >= mark[1] && box[2] <= mark[2] && box[3] <= mark[3],
-    );
-    if (!isCut || isInside) continue;
-    // Letters of a line, one after the other, make one box.
-    const last = cut.at(-1);
-    const isNext =
-      last !== undefined &&
-      Math.abs(last[1] - box[1]) < 0.5 &&
-      Math.abs(last[3] - box[3]) < 0.5 &&
-      Math.max(last[0], box[0]) - Math.min(last[2], box[2]) < 0.5;
-    if (!isNext) cut.push(box);
-    else
-      cut[cut.length - 1] = [
-        Math.min(last[0], box[0]),
-        Math.min(last[1], box[1]),
-        Math.max(last[2], box[2]),
-        Math.max(last[3], box[3]),
-      ];
-  }
-  return cut.map((box): mupdf.Rect => [...box]);
+/** Takes out the letters in which these places are, and nothing else. */
+function forgetText(mu: typeof mupdf, page: mupdf.PDFPage, places: readonly Area[]): void {
+  if (places.length === 0) return;
+  const { REDACT_IMAGE_NONE, REDACT_LINE_ART_NONE, REDACT_TEXT_REMOVE } = mu.PDFPage;
+  const mark = page.createAnnotation('Redact');
+  mark.setQuadPoints(places.map(quadOf));
+  page.applyRedactions(false, REDACT_IMAGE_NONE, REDACT_LINE_ART_NONE, REDACT_TEXT_REMOVE);
 }
+
+const quadOf = ([a, b, c, d]: Area): mupdf.Quad => [a, b, c, b, a, d, c, d];
 
 /** Notes, links and fields that a mark touches, with the answers to them. Returns pages that lost one. */
 function forgetNotes(

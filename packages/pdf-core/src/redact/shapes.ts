@@ -340,3 +340,8 @@ function leftOf([[x0, y0], [x1, y1]]: Line, areas: readonly Area[], reach: numbe
     return `${p.map(written).join(' ')} m ${q.map(written).join(' ')} l S`;
   });
 }
+
+/** Whether two areas share more than this, both ways. */
+export const overlaps = (one: Area, other: Area, by: number): boolean =>
+  Math.min(one[2], other[2]) - Math.max(one[0], other[0]) > by &&
+  Math.min(one[3], other[3]) - Math.max(one[1], other[1]) > by;

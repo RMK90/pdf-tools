@@ -43,12 +43,14 @@ export interface ToolRunner {
     | 'compress-image'
     | 'pdf-to-text'
     | 'compare'
-    | 'crop-image';
+    | 'crop-image'
+    | 'redact';
   /**
    * Shows one page at a time, large: to put signatures or text on it, to fill in its form, to see what the
-   * options put there, or to crop it. A tool that takes several files shows the first.
+   * options put there, to crop it, or to
+   * mark what goes. A tool that takes several files shows the first.
    */
-  readonly stage?: 'sign' | 'text' | 'form' | 'preview' | 'crop';
+  readonly stage?: 'sign' | 'text' | 'form' | 'preview' | 'crop' | 'redact';
   /** Shows what the file says about itself, to be changed. */
   readonly editsProperties?: true;
   /** Shows the picture that was chosen, with a box around the part that stays. */
@@ -124,6 +126,11 @@ export interface ToolDefinition {
   readonly variants?: readonly VariantDefinition[];
   /** What the variants are, for the heading over the links to them. */
   readonly variantsAre?: 'sizes' | 'formats';
+  /**
+   * Leaves this tool out of the public site, until the owner has checked it (D-114). It is in every
+   * other build.
+   */
+  readonly stagingOnly?: true;
   /** Keeps this tool out of search engines, the sitemap and navigation. */
   readonly noindex?: true;
 }

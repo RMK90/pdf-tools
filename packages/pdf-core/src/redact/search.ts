@@ -5,17 +5,25 @@ import type { Word } from '../text/words.ts';
 const bare = (word: string) => word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
 const coreOf = ({ key }: Pick<Word, 'key'>) => bare(key).toLocaleLowerCase('en');
 
-const isIn = (box: ShareBox, mark: ShareBox) =>
-  Math.min(box.x + box.width, mark.x + mark.width) - Math.max(box.x, mark.x) > 0.0001 &&
-  Math.min(box.y + box.height, mark.y + mark.height) - Math.max(box.y, mark.y) > 0.0001;
+/** A place on a page, in shares of its width and height. */
+export type Spot = Readonly<Record<'x' | 'y', number>>;
 
-/** Runs of words that a box touches, in reading order: a name is looked for as a whole. */
-export function markedRuns(words: readonly Word[], marks: readonly ShareBox[]): string[][] {
+const holds = ({ x, y, width, height }: ShareBox, spots: readonly Spot[]) =>
+  spots.some((spot) => spot.x > x && spot.x < x + width && spot.y > y && spot.y < y + height);
+
+/**
+ * Runs of words that lost a letter, in reading order: a name is looked for as a whole. Each mark
+ * gives the middles of the letters it took.
+ */
+export function markedRuns(
+  words: readonly Word[],
+  marks: readonly (readonly Spot[])[],
+): string[][] {
   const runs: string[][] = [];
   for (const mark of marks) {
     let run: string[] = [];
     for (const word of [...words, undefined]) {
-      const core = word === undefined || !isIn(word.box, mark) ? undefined : coreOf(word);
+      const core = word === undefined || !holds(word.box, mark) ? undefined : coreOf(word);
       if (core !== undefined) {
         if (core !== '') run.push(core);
         continue;

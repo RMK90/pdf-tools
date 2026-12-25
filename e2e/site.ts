@@ -1,8 +1,9 @@
 import { loadSiteConfig } from '@pdf-tools/config';
 import { isLocale } from '@pdf-tools/i18n';
-import { buildPages, tools } from '@pdf-tools/tools';
+import { buildPages, publishedTools, tools as allTools } from '@pdf-tools/tools';
 
 export const config = loadSiteConfig(process.env);
+const tools = publishedTools(allTools, config.siteEnv);
 
 /** Every page the build must contain. New registry entries are tested without new test code. */
 export const pages = buildPages(tools, config.locales.filter(isLocale));

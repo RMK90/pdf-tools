@@ -1,4 +1,7 @@
 import * as mupdf from 'mupdf';
+import { comparedPdf } from '../../../../fixtures/compare.ts';
+import { documents } from '../../../../scripts/competitor/documents.ts';
+import { drawDocument } from '../../../../scripts/competitor/draw.ts';
 import { beforeAll, expect, test } from 'vitest';
 import { PdfBuilder } from '../../../../fixtures/builder.ts';
 import {
@@ -109,6 +112,113 @@ test('a picture that the same page shows once more is named too', async () => {
   pdf.addPage({ images: `/Im ${image}`, content: twice });
   const { report } = await redacted(pdf.build(), [mark([110, 150, 190, 230])]);
   expect(report.pictures).toEqual([0]);
+});
+
+test('marking the places that were found takes those words, and not the lines beside them', async () => {
+  const lines = ['Rent of Miriam Haddad', 'is due to Miriam Haddad', 'on the first day'];
+  const file = comparedPdf([{ lines, leading: 13 }, { lines: ['Signed: Miriam Haddad'] }]);
+  const first = await redacted(file, [mark([108, 51, 186, 58])]);
+  expect(first.report.elsewhere.map(({ page, text }) => [page, text])).toEqual([
+    [0, 'Miriam Haddad'],
+    [1, 'Miriam Haddad'],
+  ]);
+  const more = first.report.elsewhere.flatMap(({ page, boxes }) =>
+    boxes.map((box) => ({ page, box })),
+  );
+  const { report, id } = await redacted(file, [mark([108, 51, 186, 58]), ...more]);
+  expect(report.total).toBe(0);
+  expect(
+    engine
+      .extractText(id, 0)
+      .split(/\s*\n\s*/)
+      .filter(Boolean),
+  ).toEqual(['Rent of', 'is due to', 'on the first day']);
+  expect(engine.extractText(id, 1).trim()).toBe('Signed:');
+});
+
+test.each([11, 12, 13, 14, 18])(
+  'only the letters whose ink a box touches go, in lines %s points apart',
+  async (leading) => {
+    const lines = ['above high text', 'middle SECRET text', 'below hidden text'];
+    const { id } = await redacted(comparedPdf([{ lines, leading }]), [
+      // Through the capital letters of the middle line, not as high as they are.
+      mark([102, 60 + leading - 6, 146, 60 + leading - 2]),
+    ]);
+    expect(
+      engine
+        .extractText(id, 0)
+        .split(/\s*\n\s*/)
+        .filter(Boolean)
+        .join('|'),
+    ).toMatch(/^above high text\|middle\|?\s*text\|below hidden text$/);
+  },
+);
+
+test('a letter goes when a box only touches its tip or its tail', async () => {
+  const file = comparedPdf([{ lines: ['one lamp', 'two gaps'] }]);
+  const tip = await redacted(file, [mark([80, 51.5, 130, 52.5])]);
+  expect(engine.extractText(tip.id, 0)).toMatch(/one\s+amp/);
+  const tail = await redacted(file, [mark([80, 81.5, 130, 82.5])]);
+  expect(engine.extractText(tail.id, 0)).toMatch(/two\s+a\s*s/);
+});
+
+test('vowel marks go with their letter, wherever the font puts them', async () => {
+  const file = fixture('text-diacritics').make();
+  const { id } = await redacted(file, [mark([50, 55, 300, 80])]);
+  expect(engine.extractText(id, 0).split('\n')[0]?.trim()).toBe('');
+  const [found] = documents.filter(({ id: name }) => name === 'ar-digital-04');
+  if (found === undefined) throw new Error('No document');
+  const drawn = drawDocument(found);
+  const all = await redacted(drawn, [{ page: 0, box: { x: 0, y: 0, width: 1, height: 0.3 } }]);
+  const inks = engine
+    .letters(all.id, 0)
+    .filter(({ text, baseline }) => text.trim() !== '' && baseline < 240);
+  expect(inks).toEqual([]);
+});
+
+/** Boxes at places like chance would choose them, through words, letters, vowel marks and scans. */
+test.each(['ar-digital-04', 'ar-digital-06', 'ar-scanned-01', 'mixed-01'])(
+  'with the box taken away there is nothing below it: %s',
+  async (name) => {
+    const drawn = documents.find(({ id }) => id === name);
+    if (drawn === undefined) throw new Error(`No document "${name}"`);
+    const file = drawDocument(drawn);
+    for (let run = 0; run < 6; run++) {
+      const place = { x: 0.05 + run * 0.13, y: 0.08 + run * 0.031 };
+      const box = { ...place, width: 0.12 + run * 0.02, height: 0.01 + run * 0.012 };
+      const { bytes } = await redacted(file, [{ page: 0, box }]);
+      const open = mupdf.Document.openDocument(bytes, 'application/pdf').asPDF();
+      if (open === null) throw new Error('Not a PDF');
+      const contents = open.findPage(0).get('Contents');
+      contents.get(contents.length - 1).writeStream('Q');
+      const page = open.loadPage(0);
+      const seen = page.toPixmap(mupdf.Matrix.scale(3, 3), mupdf.ColorSpace.DeviceGray, false);
+      const [width, height] = [seen.getWidth(), seen.getHeight()];
+      let darkest = 255;
+      for (let y = Math.ceil(box.y * height) + 2; y < (box.y + box.height) * height - 2; y++)
+        for (let x = Math.ceil(box.x * width) + 2; x < (box.x + box.width) * width - 2; x++)
+          darkest = Math.min(darkest, seen.getPixels()[y * seen.getStride() + x] ?? 0);
+      expect(darkest, `run ${String(run)}`).toBeGreaterThan(240);
+    }
+  },
+  20_000,
+);
+
+test('text without ink, as in the text layer of a scan, goes by its place', async () => {
+  const pdf = new PdfBuilder();
+  const empty = pdf.add('', Buffer.from('500 0 d0'));
+  const names = Array.from({ length: 26 }, (_, at) => `/g${String(at)}`);
+  const font = pdf.add(
+    `<< /Type /Font /Subtype /Type3 /FontBBox [0 0 500 700] /FontMatrix [0.001 0 0 0.001 0 0] /FirstChar 65 /LastChar 90 /Widths [${names.map(() => '500').join(' ')}] /Encoding << /Differences [65 ${names.join(' ')}] >> /CharProcs << ${names.map((name) => `${name} ${empty}`).join(' ')} >> >>`,
+  );
+  const contents = pdf.add('', Buffer.from('BT /E 12 Tf 3 Tr 100 700 Td (SECRET KEEP) Tj ET'));
+  const page = pdf.add(
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents ${contents} /Resources << /Font << /E ${font} >> >> >>`,
+  );
+  pdf.setPages([page]);
+  const { id } = await redacted(pdf.build(), [mark([99, 134, 136, 143])]);
+  const text = engine.extractText(id, 0);
+  expect(text).not.toMatch(/[SCRT]/);
 });
 
 test('a letter that the edge cuts goes as a whole, and its neighbours stay', async () => {

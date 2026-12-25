@@ -23,6 +23,9 @@ import type {
   RepairedFile,
   SizedParts,
   StampPlace,
+  RedactColour,
+  Redacted,
+  RedactMark,
 } from '@pdf-tools/pdf-core';
 import { snapshotPdf, type PdfSnapshot } from './snapshot.ts';
 
@@ -32,6 +35,11 @@ export interface SuiteEngine {
   readonly openDamaged: (file: Blob, password?: string) => Promise<DocumentId>;
   readonly repair: (id: DocumentId) => RepairedFile | Promise<RepairedFile>;
   readonly compare: (before: DocumentId, after: DocumentId) => Comparison | Promise<Comparison>;
+  readonly redact: (
+    id: DocumentId,
+    marks: readonly RedactMark[],
+    settings: { readonly colour: RedactColour },
+  ) => Redacted | Promise<Redacted>;
   readonly merge: (
     ids: readonly DocumentId[],
     options?: MergeOptions,
@@ -129,6 +137,8 @@ export type Operation =
   | { readonly type: 'read-text' }
   /** Makes no file. The first input is looked at, with what is different in the second. */
   | { readonly type: 'compare' }
+  /** Marks in shares of the page, as the tool gives them. */
+  | { readonly type: 'redact'; readonly marks: readonly RedactMark[] }
   /** The input may be too damaged for "open". */
   | { readonly type: 'repair' }
   | {
@@ -193,6 +203,11 @@ export async function runOperation(
     const file = new Blob([input?.bytes ?? new Uint8Array()]);
     const { snapshot, picture } = await finish(engine, file, input?.password);
     return { snapshot: { ...snapshot, compared }, picture };
+  }
+  if (operation.type === 'redact') {
+    const redacted = await engine.redact(first, operation.marks, { colour: 'black' });
+    if (redacted.outcome !== 'done') throw new Error(`Refused: ${redacted.reason}`);
+    return finish(engine, redacted.file, inputs[0]?.password);
   }
   // Looked at as they are: saving them again would change their protection.
   if (operation.type === 'protect')
@@ -270,6 +285,7 @@ async function resultOf(
         | 'repair'
         | 'read-text'
         | 'compare'
+        | 'redact'
         | 'parts'
         | 'parts-by-size';
     }

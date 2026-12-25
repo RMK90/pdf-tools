@@ -51,6 +51,16 @@ const tool = (): Map<string, string> =>
 
 const check = (site: 'shell' | 'tool', files: BuiltFiles) => checkBuild(site, files, config);
 
+test('refuses a tool on the public site that only staging may have', () => {
+  const production = loadSiteConfig(exampleProduction);
+  const name = 'en/redact-pdf/index.html';
+  const expected = `${name} belongs to a tool that is not published yet`;
+  for (const site of ['shell', 'tool'] as const) {
+    expect(checkBuild(site, new Map([[name, '']]), production)).toContain(expected);
+    expect(checkBuild(site, new Map([[name, '']]), config)).not.toContain(expected);
+  }
+});
+
 test('accepts complete builds', () => {
   expect(check('shell', shell())).toEqual([]);
   expect(check('tool', tool())).toEqual([]);

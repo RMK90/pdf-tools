@@ -9,6 +9,7 @@ import {
   type StampPlace,
 } from '@pdf-tools/pdf-core';
 import { comparedContracts } from '../../../fixtures/compare.ts';
+import { SECRET_BOX, secretPdf } from '../../../fixtures/redact.ts';
 import { damageCases } from '../../../fixtures/damage-cases.ts';
 import { fieldsPng, photoJpeg } from '../../../fixtures/pictures.ts';
 import { AWKWARD_PASSWORD, fixture, fixtures } from '../../../fixtures/index.ts';
@@ -171,6 +172,20 @@ export const goldenCases: readonly GoldenCase[] = [
     operation: { type: 'compare' },
     inputs: inputs(['text-arabic', 'text-mixed']),
   },
+  // What is under a mark goes (docs/tools/redact.md): the words, and all else the file says.
+  {
+    name: 'redact-secret',
+    operation: { type: 'redact', marks: [{ page: 0, box: SECRET_BOX }] },
+    inputs: () => [{ bytes: secretPdf() }],
+  },
+  ...['text-arabic', 'geometry', 'forms', 'encrypted-aes-256'].map((name): GoldenCase => ({
+    name: `redact-${name.replace('text-', '')}`,
+    operation: {
+      type: 'redact',
+      marks: [{ page: 0, box: { x: 0.3, y: 0.05, width: 0.35, height: 0.2 } }],
+    },
+    inputs: inputs([name]),
+  })),
   // Text and lines on pages (docs/tools/stamps.md), also on turned and cropped ones.
   ...['plain', 'structure', 'geometry', 'encrypted-aes-256', 'forms'].map(stamp),
   // Text that people type (docs/tools/add-text.md), on pages of every kind.

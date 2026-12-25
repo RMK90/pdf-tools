@@ -10,12 +10,9 @@ const line = (text: string): Word[] =>
     startsLine: at === 0,
     box: { x: at / 10, y: 0.1, width: 0.09, height: 0.02 },
   }));
-const over = (from: number, count: number) => ({
-  x: from / 10 + 0.02,
-  y: 0.11,
-  width: count / 10 - 0.05,
-  height: 0.001,
-});
+/** The middles of the letters of these words. */
+const over = (from: number, count: number) =>
+  Array.from({ length: count }, (_, at) => ({ x: (from + at) / 10 + 0.045, y: 0.11 }));
 const found = (marked: string, [from, count]: readonly [number, number], rest: string) =>
   searchFor(markedRuns(line(marked), [over(from, count)]))(4, line(rest)).map(({ text }) => text);
 
@@ -41,7 +38,11 @@ test('finds Arabic words with the article and with other endings', () => {
 });
 
 test('the rarest words come first, and all are counted', () => {
-  const place = (text: string, page: number) => ({ page, text, boxes: [over(0, 1)] });
+  const place = (text: string, page: number) => ({
+    page,
+    text,
+    boxes: [{ x: 0, y: 0, width: 1, height: 1 }],
+  });
   const places = [
     place('Page', 0),
     place('Haddad', 1),

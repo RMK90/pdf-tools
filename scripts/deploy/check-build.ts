@@ -7,7 +7,7 @@ import {
   strictTransport,
   type SiteConfig,
 } from '@pdf-tools/config';
-import { tools } from '@pdf-tools/tools';
+import { publishedTools, tools } from '@pdf-tools/tools';
 
 /** Text files of a build, by path relative to its folder, with "/" between folders. */
 export type BuiltFiles = ReadonlyMap<string, string>;
@@ -34,6 +34,13 @@ export function checkBuild(site: Site, files: BuiltFiles, config: SiteConfig): s
     ...(site === 'shell' || isHiddenFromSearch(config) ? ['robots.txt'] : []),
   ];
   for (const name of required) if (!files.has(name)) problems.push(`${name} is missing`);
+  const published = new Set(publishedTools(tools, config.siteEnv).map(({ id }) => id));
+  const early = tools
+    .filter(({ id }) => !published.has(id))
+    .flatMap(({ slugs }) => Object.values(slugs));
+  for (const name of files.keys())
+    if (name.split('/').some((part) => early.includes(part)))
+      problems.push(`${name} belongs to a tool that is not published yet`);
 
   const headers = files.get('_headers') ?? '';
   const { shell, tool } = config.origins;

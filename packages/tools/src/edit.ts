@@ -48,7 +48,7 @@ export const metadata: ToolDefinition = {
   id: 'metadata',
   slugs: { en: 'edit-pdf-metadata', ar: 'تعديل-خصائص-pdf' },
   group: 'protect',
-  related: ['protect', 'flatten', 'header-footer', 'compress'],
+  related: ['protect', 'redact', 'flatten', 'header-footer', 'compress'],
   options: z.strictObject({ what: z.enum(['edit', 'remove']).default('edit') }),
   run: { kind: 'browser', operation: 'metadata', minFiles: 1, editsProperties: true },
 };

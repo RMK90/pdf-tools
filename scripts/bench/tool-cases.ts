@@ -132,6 +132,19 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
       if (total > 0) throw new Error(`${String(total)} differences`);
     },
   },
+  redact: {
+    files: whole,
+    prepare: async (frame) => {
+      await frame.getByRole('button', { name: 'Add a box' }).click();
+    },
+    engine: (engine, [file]) => {
+      if (file === undefined) throw new Error('No file');
+      const box = { x: 0.1, y: 0.05, width: 0.3, height: 0.3 };
+      const marks = [0, 1, 2, 3].map((page) => ({ page, box }));
+      const { outcome } = engine.redact(engine.open(file), marks, { colour: 'black' });
+      if (outcome !== 'done') throw new Error('Refused');
+    },
+  },
   'pdf-to-text': {
     files: whole,
     engine: (engine, [file]) => {
