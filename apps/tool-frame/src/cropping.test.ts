@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import type { DocumentId, RemoteEngine } from '@pdf-tools/pdf-core';
+import type { RemoteEngine } from '@pdf-tools/pdf-core';
 import { initialPages, noCrop } from '@pdf-tools/ui';
 import { planCrops, withSpace } from './cropping.ts';
 
