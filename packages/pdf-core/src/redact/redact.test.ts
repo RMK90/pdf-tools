@@ -1,4 +1,6 @@
 import * as mupdf from 'mupdf';
+import { greyJpeg2000 } from '../../../../fixtures/jpeg2000.ts';
+import { hasLetterIn, isClean } from './check.ts';
 import { comparedPdf } from '../../../../fixtures/compare.ts';
 import { documents } from '../../../../scripts/competitor/documents.ts';
 import { drawDocument } from '../../../../scripts/competitor/draw.ts';
@@ -219,6 +221,43 @@ test('text without ink, as in the text layer of a scan, goes by its place', asyn
   const { id } = await redacted(pdf.build(), [mark([99, 134, 136, 143])]);
   const text = engine.extractText(id, 0);
   expect(text).not.toMatch(/[SCRT]/);
+});
+
+test('a JPEG 2000 picture leaves nothing of itself under a box', async () => {
+  const pdf = new PdfBuilder();
+  const image = pdf.add(
+    '/Type /XObject /Subtype /Image /Width 64 /Height 64 /Filter /JPXDecode',
+    greyJpeg2000(64),
+  );
+  pdf.addPage({ images: `/Im ${image}`, content: 'q 320 0 0 320 100 400 cm /Im Do Q' });
+  const file = pdf.build();
+  expect(
+    new Set([210, 250, 290].map((x) => pixel(engine.open(bytesSource(file)), [x, 240]).join())),
+  ).not.toEqual(new Set(['255,255,255']));
+  const { bytes } = await redacted(file, [mark([200, 180, 340, 300])]);
+  expect(readObjects(bytes).filter(({ body }) => body.includes('JPXDecode'))).toEqual([]);
+});
+
+/** The engine alone leaves what is said besides the page. The check has to see each of these. */
+test('the check fails for a file that the engine redacted alone', () => {
+  const open = () => {
+    const document = mupdf.Document.openDocument(secretPdf(), 'application/pdf').asPDF();
+    if (document === null) throw new Error('Not a PDF');
+    return document;
+  };
+  const cut = { page: 0, marks: [[...SECRET_AREA] as mupdf.Rect], isPainted: true, jpegs: 0 };
+  const document = open();
+  const page = document.loadPage(0);
+  if (!(page instanceof mupdf.PDFPage)) throw new Error('Not a PDF');
+  expect(hasLetterIn(mupdf, page, cut.marks)).toBe(true);
+  page.createAnnotation('Redact').setRect([...SECRET_AREA]);
+  page.applyRedactions(true, 2, 2, 0);
+  const saved = mupdf.Document.openDocument(
+    document.saveToBuffer('garbage').asUint8Array().slice(),
+    'application/pdf',
+  ).asPDF();
+  if (saved === null) throw new Error('Not a PDF');
+  expect(isClean(mupdf, saved, [cut], 'black')).toBe(false);
 });
 
 test('a letter that the edge cuts goes as a whole, and its neighbours stay', async () => {

@@ -1,0 +1,59 @@
+# Take out what is under a box
+
+How `redact` works. Code: `packages/pdf-core/src/redact/`, `packages/ui/src/redact-tool.tsx`, `packages/ui/src/redact-report.tsx`. On staging only until the owner has checked it (D-114): `stagingOnly` in the registry leaves it out of the build of the public site, and `scripts/deploy/check-build.ts` refuses a build that has it.
+
+## What goes
+
+1. **Letters.** A letter goes as a whole when its own ink is under a box. Its place in the line is not used for that: places are as high as the line and reach into the lines above and below, so whole words beside a box would go unseen. Text without ink, as in the text layer of a scan, goes by the core of its place. Vowel marks go with their letter. This holds for text that is white, invisible, on a hidden layer, in a form, in a pattern or in a font of drawings.
+2. **Pictures.** The pixels under a box become white, also in masks. What was a JPEG becomes a JPEG again. A picture that the engine cannot read goes as a whole. On other pages, and in other places of the same page, a shared picture stays whole, and the result names those pages.
+3. **Shapes.** Upright rectangles and straight lines are cut. Any other shape that a box touches goes as a whole, and so does one that is filled with a pattern.
+4. **Notes, links and form fields** that a box touches go as a whole, with the answers to them. A field goes with its value, on every page that shows it.
+5. **From the whole file, always (D-113):** bookmarks, tags, `ActualText` and other labels, attachments, properties, XMP, scripts, named places, thumbnails, earlier versions, signatures, names of layers. Only entries on a list of known ones stay (`hidden.ts`), so a new kind of entry goes too.
+6. **Fonts** keep only what the file still shows: their programs, their lists of letters, widths and names.
+
+Only the box that was drawn is painted. So nothing is ever hidden without being taken out.
+
+## The check of the result
+
+The result is saved, opened again and searched before it is handed over (`check.ts`):
+
+- no earlier version, and none of the entries above;
+- no letter, note, shape or picture part under a box, seen or not;
+- every box has only its colour;
+- the words of all pages without a box are the same as before, except where a field was taken out.
+
+If anything is found there is no file, only the reason and the advice to make pictures of the pages first.
+
+## The same words elsewhere
+
+Words that lost a letter are looked for in the whole result: first as they stood together, then one by one. Words under four letters (three in Arabic) count only as part of more, and numbers from two digits. Rare words come first. The person can look at each place and mark all places of a word at once. At most 1,000 places are listed, and the notes say so.
+
+## Limits
+
+The page of the tool names those that people have to know.
+
+- The size of a box, and the gap beside it, show how long a word was.
+- Words in pictures are not searched. Neither are other spellings.
+- Of a turned picture the engine clears the upright rectangle in the picture itself, which is more than the box.
+- The file gets harder to use with a screen reader, since the tags go.
+- Gradients made of triangles can hold a picture and cannot be cut. Such a file is refused.
+- A person can still mark the wrong place. That is why the finished pages are shown.
+
+## Evidence
+
+- One secret in about 20 places of a file (`fixtures/redact.ts`), read again by a reader that shares no code with the engine (`packages/pdf-core/test/second-reader.ts`): nothing left.
+- 1,320 boxes at random places in 56 documents, most of them Arabic, black and white. With the box taken away again no ink was below in any of 1,200 looks (the rest are files with a password). Xpdf found text in 478 of 1,152 places before and in none after. No file was refused. A small version of this is a test.
+- Formats of pictures: JPEG, fax, JBIG2, tables of colours, inks, stencils, a turned picture, and JPEG 2000. The last one was tested with one plain grey picture only, as nothing here can encode the format.
+- The first rule for letters took parts of the next line when lines are close. No reader of text notices that, as nothing is left. It was found with a test for the lines beside a box.
+
+## Trying to break it
+
+What a second person should try, best with files from other programs:
+
+1. Copy everything from the result, and search it for the word in two other programs.
+2. Open the result in a text editor and in a program that shows the objects of a PDF.
+3. Boxes that only touch a word, on turned and cropped pages, and very small ones.
+4. Scans with a text layer from other programs, and scans in unusual formats.
+5. Filled forms, comments with answers, signed files, layers, files with a password.
+6. A name that a line break or a hyphen divides, or that is spelled in two ways.
+7. Whether anything beside the boxes is missing or looks different.
