@@ -121,6 +121,23 @@ export const en = {
     'The end of this file is missing, as after a download that stopped. The part that is needed to read the pages was there. Download the file again, or ask the sender for it.',
   'repair.unreadable':
     'No page that can be read was found in this file. Get it again from where it came from.',
+  'text.title.none': 'This file has no text',
+  'text.none':
+    'Its pages are empty, or they are pictures of text, as from a scanner. This tool does not read what a picture shows.',
+  'text.without': {
+    one: 'Page {pages} has no text. It is empty, or a picture of text as from a scanner.',
+    other: 'Pages {pages} have no text. They are empty, or pictures of text as from a scanner.',
+  },
+  'text.unreadable': {
+    one: 'The file does not say which letter {count} of its signs stands for. It appears as a box or a question mark.',
+    other:
+      'The file does not say which letters {count} of its signs stand for. They appear as boxes or question marks.',
+  },
+  'text.all': 'The text',
+  'text.beginning': 'The beginning of the text',
+  'text.copy': 'Copy all of the text',
+  'text.copied': 'Copied.',
+  'text.notCopied': 'This browser did not allow copying. Download the text instead.',
   'options.title': 'Options',
   'pages.label': 'Pages of {name}',
   'pages.page': 'Page {number}',

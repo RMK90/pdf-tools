@@ -8,6 +8,7 @@ import type { FlattenSettings, FormInfo, FormValues } from './forms/index.ts';
 import type { StampContent, StampPlace } from './stamp/index.ts';
 import type { FontSet } from './text/font-set.ts';
 import type { TextStyle } from './text/shape.ts';
+import type { Letter } from '@pdf-tools/reading';
 import type { CompressSettings, SizeSettings } from './compress/presets.ts';
 
 export type { Forbidden } from './protection.ts';
@@ -67,6 +68,13 @@ export type RepairedFile =
       readonly isOrderUnsure: boolean;
     })
   | { readonly outcome: 'nothing'; readonly reason: 'end-missing' | 'unreadable' };
+
+/** The text of a file, page by page, in the order in which it is read. */
+export interface FileText {
+  readonly pages: readonly string[];
+  /** Letters that the file draws without saying which they are. */
+  readonly unreadable: number;
+}
 
 /** Refers to a document held by the engine. */
 export type DocumentId = number;
@@ -158,6 +166,8 @@ export interface Engine {
   ) => void;
   /** In the order the engine finds it, which is not always reading order for Arabic. */
   readonly extractText: (id: DocumentId, index: number) => string;
+  /** Every letter of a page with its place, for packages/reading. */
+  readonly letters: (id: DocumentId, index: number) => readonly Letter[];
   /**
    * Makes a new document from the given pages, in order (docs/tools/pages.md). Keeps bookmarks by
    * default. What belongs to pages left out is left out too.
@@ -263,8 +273,10 @@ export type RemoteContent =
 /** The engine as a worker offers it: files arrive as blobs. */
 export type EngineCalls = Omit<
   Engine,
-  'open' | 'openDamaged' | 'archive' | 'addPicture' | 'useFonts' | 'stamp' | 'drawStamp'
+  'open' | 'openDamaged' | 'archive' | 'addPicture' | 'useFonts' | 'stamp' | 'drawStamp' | 'letters'
 > & {
+  /** The text of all pages in reading order (docs/tools/pdf-to-text.md). */
+  readonly readText: (id: DocumentId, onProgress?: OnProgress) => FileText;
   readonly useFonts: (files: FontSet<Blob>) => void;
   readonly drawStamp: (content: RemoteContent, fit: number) => DrawnStamp;
   readonly stamp: (

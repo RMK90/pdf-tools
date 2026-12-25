@@ -1,0 +1,172 @@
+import { describe, expect, test } from 'vitest';
+import { readPage, readPages, textOf } from '../src/index.ts';
+import { lettersFrom, mirrored, type SeenLine } from './seen.ts';
+
+const read = (...lines: (string | SeenLine)[]) => textOf(readPage(lettersFrom(...lines)));
+
+describe('order of a line', () => {
+  test.each([
+    ['Latin', 'Hello world', 'Hello world'],
+    ['Arabic', mirrored('مرحبا بكم'), 'مرحبا بكم'],
+    ['a number in Arabic', `${mirrored(' دينار')}350${mirrored('المبلغ ')}`, 'المبلغ 350 دينار'],
+    ['an amount', `${mirrored(' دينار')}1,250.75${mirrored('المبلغ ')}`, 'المبلغ 1,250.75 دينار'],
+    ['a date', `15/03/2026${mirrored('بتاريخ ')}`, 'بتاريخ 15/03/2026'],
+    // The bidirectional algorithm shows the parts of such a date from the right after Arabic letters.
+    ['a date with hyphens', `2026-08-31${mirrored('قبل ')}`, 'قبل 31-08-2026'],
+    ['Arabic digits', `١٫٢٥${mirrored('السعر ')}`, 'السعر ١٫٢٥'],
+    ['two numbers', `11${mirrored(' من أصل ')}9${mirrored('حضر ')}`, 'حضر 9 من أصل 11'],
+    ['Latin words in Arabic', `Karim Haddad${mirrored('السيد ')}`, 'السيد Karim Haddad'],
+    ['a Latin name with a number', `ThinkPad X1${mirrored('من نوع ')}`, 'من نوع ThinkPad X1'],
+    ['an address', `office@example.org${mirrored('إلى ')}`, 'إلى office@example.org'],
+    [
+      'Arabic in Latin',
+      `The sign said ${mirrored('أهلا وسهلا')} in red`,
+      'The sign said أهلا وسهلا in red',
+    ],
+    ['a price in Latin', 'drops from $1,800 to $1,650.', 'drops from $1,800 to $1,650.'],
+  ])('%s', (_, seen, meant) => {
+    // The direction of the page decides where a line has as much of both.
+    const page = /^\p{Script=Arabic}/u.test(meant)
+      ? 'هذه صفحة باللغة العربية'
+      : 'A page in English';
+    const isRtl = page !== 'A page in English';
+    expect(read(isRtl ? mirrored(page) : page, seen)).toBe(`${page}\n${meant}`);
+  });
+
+  test('a line in Arabic stays one on a page that is mostly English', () => {
+    const seen = `${mirrored(' الآن')}Chrome${mirrored(' باستخدام ')}PDF${mirrored('افتح ملف ')}`;
+    const page = 'All the rest of this page is written in English';
+    expect(read(page, seen)).toBe(`${page}\nافتح ملف PDF باستخدام Chrome الآن`);
+    // Arabic after an English label does not turn the line around.
+    expect(read(page, `Name: ${mirrored('محمد عبد الله')}`)).toBe(`${page}\nName: محمد عبد الله`);
+  });
+
+  test('brackets are the right way round, whichever of the two a file stores', () => {
+    expect(read(`)${mirrored('للعائلة')}( ${mirrored('تأمين')}`)).toBe('تأمين (للعائلة)');
+    expect(read(`(${mirrored('للعائلة')}) ${mirrored('تأمين')}`)).toBe('تأمين (للعائلة)');
+    expect(read('a (b) c')).toBe('a (b) c');
+  });
+});
+
+describe('letters', () => {
+  test('shapes become the letters they stand for, also lam with alef', () => {
+    expect(read('\uFE91\uFEFC\uFEB3')).toBe('سلاب');
+    expect(read('\uFB01ne')).toBe('fine');
+  });
+
+  test('vowel marks stay with their letter', () => {
+    expect(read(mirrored('مُحَمَّد'))).toBe('مُحَمَّد');
+  });
+
+  test('a mark that a file gives after another line goes to its own', () => {
+    const [above, below] = [mirrored('الآن'), mirrored('رسالة')].map((seen, at) =>
+      lettersFrom({ seen, y: 100 + at * 14 }),
+    );
+    const last = below?.[0];
+    if (above === undefined || below === undefined || last === undefined) throw new Error('Empty');
+    const mark = { ...last, text: '\u064E', right: last.left, isFirst: false };
+    expect(textOf(readPage([...above, mark, ...below]))).toBe('الآن\nرسالةَ');
+  });
+
+  test('a letter without width goes to the one it was drawn with', () => {
+    const letters = lettersFrom(mirrored('سلم'));
+    const lam = letters[1];
+    if (lam === undefined) throw new Error('There is no lam');
+    const alef = { ...lam, text: 'ا', left: lam.right, right: lam.right };
+    expect(textOf(readPage(letters.toSpliced(2, 0, alef)))).toBe('سلام');
+  });
+
+  test('signs that nobody sees are left out', () => {
+    expect(read('soft\u200E\u0007')).toBe('soft');
+  });
+
+  test('text drawn twice to look bold is read once', () => {
+    const letters = lettersFrom('Total');
+    const again = letters.map((own) => ({ ...own, left: own.left + 0.2, right: own.right + 0.2 }));
+    expect(textOf(readPage([...letters, ...again]))).toBe('Total');
+  });
+});
+
+describe('letters that share a shape with those of another language', () => {
+  test('in Arabic they are Arabic', () => {
+    // As Arial, Tahoma and Times give them back.
+    expect(read(mirrored('الریاضیات علی اللجنة'))).toBe('الرياضيات على اللجنة');
+    expect(read(mirrored('ھذا الکتاب للمدرسة'))).toBe('هذا الكتاب للمدرسة');
+    expect(read(mirrored('المدرسة '), `۱۲۳${mirrored('الرقم ')}`)).toContain('الرقم ١٢٣');
+  });
+
+  test('Persian and Urdu keep theirs', () => {
+    expect(read(mirrored('این کتاب کوچک گلهای بهاری است'))).toBe('این کتاب کوچک گلهای بهاری است');
+    expect(read(mirrored('بچوں کے لیے لکھی گئی ہے'))).toBe('بچوں کے لیے لکھی گئی ہے');
+  });
+
+  test('a word that says nothing goes with the rest of the file', () => {
+    const pages = [lettersFrom(mirrored('سریع')), lettersFrom(mirrored('اللغة العربیة والمدرسة'))];
+    expect(readPages(pages).map(textOf)).toEqual(['سريع', 'اللغة العربية والمدرسة']);
+    const persian = [lettersFrom(mirrored('سریع')), lettersFrom(mirrored('چاپ گلهای پنج'))];
+    expect(readPages(persian).map(textOf)[0]).toBe('سریع');
+  });
+});
+
+describe('the page', () => {
+  test('cells of a row have a tab between them, from the right in Arabic', () => {
+    expect(read('Place\tKm', 'Aqaba\t330')).toBe('Place\tKm\nAqaba\t330');
+    const row = (price: string, name: string) => `${price}\t${mirrored(name)}`;
+    expect(read(row(mirrored('السعر'), 'المادة'), row('12', 'طحين'))).toBe(
+      'المادة\tالسعر\nطحين\t12',
+    );
+  });
+
+  test('columns are read one after the other', () => {
+    const left = [
+      'These lines stand in the first',
+      'of two columns, and they fill',
+      'all of the room they have got',
+    ];
+    const right = [
+      'Here the second column begins',
+      'which must be read only after',
+      'the first one came to its end',
+    ];
+    const lines = left.flatMap((seen, at) => [
+      { seen, y: 100 + at * 14 },
+      { seen: right[at] ?? '', left: 240, y: 100 + at * 14 },
+    ]);
+    expect(read(...lines)).toBe([...left, ...right].join('\n'));
+  });
+
+  test('lines are read from the top, whatever order the file has', () => {
+    expect(read({ seen: 'second', y: 200 }, { seen: 'first', y: 100 })).toBe('first\nsecond');
+  });
+
+  test('turned text comes after the rest and is read as if it stood upright', () => {
+    const page = readPage(
+      lettersFrom({ seen: 'DRAFT copy', y: 10, turn: -90 }, { seen: 'The text', y: 300 }),
+    );
+    expect(textOf(page)).toBe('The text\nDRAFT copy');
+  });
+
+  test('an empty page has no text', () => {
+    expect(readPage([])).toEqual({ lines: [] });
+    expect(read('   ')).toBe('');
+  });
+});
+
+describe('places of words', () => {
+  test('each word has a box around its letters', () => {
+    const [line] = readPage(lettersFrom('one two')).lines;
+    expect(line?.cells).toEqual([
+      [
+        { text: 'one', box: [50, 91, 65, 102] },
+        { text: 'two', box: [70, 91, 85, 102] },
+      ],
+    ]);
+  });
+
+  test('words of a turned line have their box where the page shows them', () => {
+    const [line] = readPage(lettersFrom({ seen: 'up', y: 100, turn: -90 })).lines;
+    // Measured on the page turned back, x runs up the page and y to the right.
+    const [word] = line?.cells[0] ?? [];
+    expect(word?.box.map(Math.round)).toEqual([91, -60, 102, -50]);
+  });
+});

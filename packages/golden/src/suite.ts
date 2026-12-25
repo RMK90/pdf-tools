@@ -12,6 +12,7 @@ import type {
   SizeSettings,
   DocumentProperties,
   PageCrop,
+  FileText,
   FlattenSettings,
   FontSet,
   FormInfo,
@@ -41,6 +42,7 @@ export interface SuiteEngine {
     groups: readonly (readonly number[])[],
   ) => readonly Blob[] | Promise<readonly Blob[]>;
   readonly partsBySize: (id: DocumentId, maxBytes: number) => SizedParts | Promise<SizedParts>;
+  readonly readText: (id: DocumentId) => FileText | Promise<FileText>;
   readonly save: (id: DocumentId, options?: SaveOptions) => Blob | Promise<Blob>;
   readonly compress: (
     id: DocumentId,
@@ -120,6 +122,8 @@ export type Operation =
   | { readonly type: 'compress-to-size'; readonly settings: SizeSettings }
   | { readonly type: 'protect'; readonly password: string; readonly forbid: Forbidden }
   | { readonly type: 'unlock' }
+  /** Makes no file. The input is looked at, with its text as it was read. */
+  | { readonly type: 'read-text' }
   /** The input may be too damaged for "open". */
   | { readonly type: 'repair' }
   | {
@@ -169,6 +173,13 @@ export async function runOperation(
   const [first] = ids;
   if (first === undefined) throw new Error('A case needs at least one file');
 
+  if (operation.type === 'read-text') {
+    const { pages } = await engine.readText(first);
+    const [input] = inputs;
+    const file = new Blob([input?.bytes ?? new Uint8Array()]);
+    const { snapshot, picture } = await finish(engine, file, input?.password);
+    return { snapshot: { ...snapshot, read: pages }, picture };
+  }
   // Looked at as they are: saving them again would change their protection.
   if (operation.type === 'protect')
     return finish(engine, await engine.protect(first, operation), operation.password);
@@ -221,7 +232,7 @@ async function resultOf(
   engine: SuiteEngine,
   operation: Exclude<
     Operation,
-    { type: 'pictures' | 'protect' | 'unlock' | 'repair' | 'parts' | 'parts-by-size' }
+    { type: 'pictures' | 'protect' | 'unlock' | 'repair' | 'read-text' | 'parts' | 'parts-by-size' }
   >,
   ids: readonly DocumentId[],
   first: DocumentId,

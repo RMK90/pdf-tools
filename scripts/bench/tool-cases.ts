@@ -1,5 +1,5 @@
 import type { Frame } from '@playwright/test';
-import type { ByteSource, Engine } from '@pdf-tools/pdf-core/node';
+import { readText, type ByteSource, type Engine } from '@pdf-tools/pdf-core/node';
 import { writeFileSync } from 'node:fs';
 import { photoJpeg } from '../../fixtures/pictures.ts';
 import { generatePdf, writeFile, type PdfOptions } from '../../fixtures/pdf.ts';
@@ -48,6 +48,12 @@ function damaged(folder: string, size: string): string[] {
   return [path];
 }
 
+function whole(folder: string, size: string): string[] {
+  const path = pathOf(folder, size, 'whole');
+  writeFile(path, generatePdf(sizeOf(size)));
+  return [path];
+}
+
 /** Photographs as a phone takes them, of 12 megapixels each. */
 const photos = {
   needsWorkerCanvas: true,
@@ -74,4 +80,11 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
     prepare: (frame) => frame.locator('input[value=png]').check(),
   },
   'compress-image': photos,
+  'pdf-to-text': {
+    files: whole,
+    engine: (engine, [file]) => {
+      if (file === undefined) throw new Error('No file');
+      if (readText(engine, engine.open(file)).pages.length === 0) throw new Error('No pages');
+    },
+  },
 };

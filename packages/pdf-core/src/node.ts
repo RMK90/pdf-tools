@@ -10,6 +10,7 @@ export {
   EngineError,
   type ByteSource,
   type Engine,
+  type FileText,
   type FlattenSettings,
   type FontSet,
   type Forbidden,
@@ -27,6 +28,7 @@ export {
   type TextStyle,
 } from './engine.ts';
 export { createMupdfEngine } from './mupdf-engine.ts';
+export { readText } from './text/read-text.ts';
 export { fontFiles } from './text/font-files.ts';
 export { protectionOptions } from './protection.ts';
 

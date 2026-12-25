@@ -16,6 +16,7 @@ import { pdfToImages } from './pdf-to-images.ts';
 import { protect } from './protect.ts';
 import { compressImage } from './compress-image.ts';
 import { convertImage } from './convert-image.ts';
+import { pdfToText } from './pdf-to-text.ts';
 import { repair } from './repair.ts';
 import { reorder } from './reorder.ts';
 import { resizeImage } from './resize-image.ts';
@@ -53,4 +54,5 @@ export const toolContent: Readonly<Record<string, ToolContent<Locale>>> = {
   repair,
   'convert-image': convertImage,
   'compress-image': compressImage,
+  'pdf-to-text': pdfToText,
 };

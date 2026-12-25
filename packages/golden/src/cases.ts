@@ -151,6 +151,14 @@ export const goldenCases: readonly GoldenCase[] = [
   unlock('structure'),
   // Files that the engine opens by itself, that it does not, and that lost something for good.
   ...['wrong offsets', 'list of pages lost', 'cut in half', 'locked, wrong offsets'].map(repair),
+  // Reading order (docs/tools/pdf-to-text.md): both directions, shapes for letters, turned pages.
+  ...['text-arabic', 'text-mixed', 'text-arabic-digits', 'geometry', 'encrypted-aes-256'].map(
+    (name): GoldenCase => ({
+      name: `read-text-${name.replace('text-', '')}`,
+      operation: { type: 'read-text' },
+      inputs: inputs([name]),
+    }),
+  ),
   // Text and lines on pages (docs/tools/stamps.md), also on turned and cropped ones.
   ...['plain', 'structure', 'geometry', 'encrypted-aes-256', 'forms'].map(stamp),
   // Text that people type (docs/tools/add-text.md), on pages of every kind.

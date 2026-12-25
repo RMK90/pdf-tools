@@ -139,6 +139,7 @@ export function connectEngine(port: Port): RemoteEngine {
     setProperties: call('setProperties'),
     archive: call('archive'),
     extractText: call('extractText'),
+    readText: call('readText'),
     merge: call('merge'),
     save: call('save'),
     compress: call('compress'),

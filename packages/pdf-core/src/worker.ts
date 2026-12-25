@@ -2,6 +2,7 @@ import { provideWasm } from './wasm.ts';
 import type { ByteSource, EngineCalls, RemoteContent, StampContent } from './engine.ts';
 import { serveEngine } from './remote.ts';
 import { mapFonts } from './text/font-set.ts';
+import { readText } from './text/read-text.ts';
 import { serveThumbnails } from './thumbnail-service.ts';
 import type { EngineLoad, WorkerCompiled, WorkerStart } from './worker-messages.ts';
 
@@ -42,6 +43,7 @@ async function load(): Promise<EngineCalls> {
   return {
     ...engine,
     open: (file, password) => engine.open(blobSource(file), password),
+    readText: (id, onProgress) => readText(engine, id, onProgress),
     openDamaged: (file, password) => engine.openDamaged(blobSource(file), password),
     addPicture: (id, picture, layout) => {
       engine.addPicture(id, picture instanceof Blob ? blobSource(picture) : picture, layout);

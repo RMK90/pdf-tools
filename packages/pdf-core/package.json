@@ -20,6 +20,7 @@
     "@expo-google-fonts/noto-sans": "0.4.2",
     "@expo-google-fonts/vazirmatn": "0.4.1",
     "@pdf-tools/frame-protocol": "workspace:*",
+    "@pdf-tools/reading": "workspace:*",
     "fflate": "0.8.4",
     "mupdf": "1.28.6"
   }

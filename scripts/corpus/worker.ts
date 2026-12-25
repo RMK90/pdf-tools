@@ -48,7 +48,7 @@ const post = (message: Message) => parentPort?.postMessage(message);
 
 limitMemory(memoryLimit);
 // Loaded after the limit is in place, because the engine reserves memory while it starts.
-const { bytesSource, createMupdfEngine, EngineError, fontFiles, openFile } =
+const { bytesSource, createMupdfEngine, EngineError, fontFiles, openFile, readText } =
   await import('@pdf-tools/pdf-core/node');
 
 if (work.type === 'inspect') inspect(createMupdfEngine());
@@ -157,8 +157,12 @@ async function run(engine: Engine, { operations, pages, truthFile }: RunWork): P
     },
     extractText() {
       const count = engine.pageCount(id);
-      const text = Array.from({ length: count }, (_, page) => engine.extractText(id, page));
-      if (truthFile !== undefined) measured = score(text.join('\n'), truthFile);
+      for (let page = 0; page < count; page++) engine.extractText(id, page);
+    },
+    /** As the tool reads it (docs/tools/pdf-to-text.md), so this is the one whose errors count. */
+    readText() {
+      const { pages } = readText(engine, id);
+      if (truthFile !== undefined) measured = score(pages.join('\n'), truthFile);
     },
     /** Every page as a small picture. Large pages are refused at a high resolution, so not here. */
     renderPicture() {

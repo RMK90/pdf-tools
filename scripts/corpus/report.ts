@@ -10,6 +10,7 @@ export const operationNames = [
   'partsBySize',
   'saveReopen',
   'extractText',
+  'readText',
   'compress',
   'renderPicture',
   'protect',

@@ -28,6 +28,7 @@ import { lockOptions, preparedPassword, protectionOptions } from './protection.t
 import { drawStamp, stampPages } from './stamp/index.ts';
 import { mapFonts } from './text/font-set.ts';
 import { loadFonts, type TextFonts } from './text/fonts.ts';
+import { lettersOf } from './text/letters.ts';
 import { shapeText } from './text/shape.ts';
 
 export function createMupdfEngine(): Engine {
@@ -171,6 +172,15 @@ export function createMupdfEngine(): Engine {
       });
     },
     extractText: (id, index) => guard(() => extractText(get(id), index)),
+    letters: (id, index) =>
+      guard(() => {
+        const page = get(id).loadPage(index);
+        try {
+          return lettersOf(page);
+        } finally {
+          page.destroy();
+        }
+      }),
     merge: (ids, options = { outline: 'keep' }, onProgress) =>
       guard(() => add(mergePdfs(ids.map(get), options, onProgress))),
     save: (id, options = {}) =>
