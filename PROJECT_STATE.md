@@ -183,7 +183,7 @@ See `DECISIONS.md`, section Pending.
 - Playwright's WebKit on Windows rarely stops drawing a page for 10 seconds or more, and the test that waits for it fails. Seen once in S10 and three times in S12, always while the test had the browser offline. The recording shows the tool in view, with nothing going on. 320 repeats of the same tests passed, and CI on Linux never showed it, so the cause is not known. Seen again in S14, in the measurement of pictures, which waits for a drawn page for five seconds at most and then goes on. Such a deployment stops and can be started again.
 - Real ads and the real consent message were not seen yet: Google shows them only after its approval. Google's consent message has no Arabic.
 - Nothing was tested on a real phone. The guide is ready: `docs/PHONE_TEST.md`.
-- MuPDF repairs most damaged files, but not one that is cut off inside a dictionary.
+- MuPDF repairs most damaged files, but not one that is cut off inside a dictionary. The other tools refuse such a file and lead to `repair`, which opens it.
 - Compression leaves pictures in indexed, Lab, Separation and DeviceN colour, and pictures with colour-key masks, as they are. Their savings come from the structure only. See `docs/tools/compress.md`.
 - A file that compression cannot make smaller comes back exactly as it was, so a file that needed a password keeps its own encryption, which may be older than AES-256 (D-043).
 
