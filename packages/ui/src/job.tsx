@@ -3,6 +3,7 @@ import type { Elsewhere } from '@pdf-tools/pdf-core';
 import { useId, useLayoutEffect, useRef } from 'preact/hooks';
 import { formatBytes, formatSaving } from './format.ts';
 import { CompareView } from './compare-view.tsx';
+import { CropReportView } from './crop-report.tsx';
 import type { AnswerReport, JobState, RedactedReport, RepairReport, ToolModel } from './model.ts';
 import { PictureReportView } from './picture-report.tsx';
 import { RedactRefusal, RedactReportView } from './redact-report.tsx';
@@ -126,6 +127,8 @@ export function Result({
         <RedactReportView report={report} model={model} onMark={onMark} />
       ) : report !== undefined && 'type' in report && report.type === 'text' ? (
         <TextReportView report={report} />
+      ) : report !== undefined && 'type' in report && report.type === 'crop' ? (
+        <CropReportView report={report} />
       ) : report === undefined || ('type' in report && report.type === 'unlock') ? (
         <p class="hint">
           {report !== undefined && `${t(`unlock.${report.had}`)} `}

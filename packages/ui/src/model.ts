@@ -13,6 +13,7 @@ import type {
   SizedParts,
   StampPlace,
 } from '@pdf-tools/pdf-core';
+import type { CropState } from './crop.ts';
 import type { Box } from './placement.ts';
 import type { PageEdit, PageNotice, PagesState } from './pages.ts';
 
@@ -33,6 +34,8 @@ export interface WorkInput {
   readonly properties?: DocumentProperties;
   /** The part of a picture that stays, in its pixels. */
   readonly crop?: Box;
+  /** What stays of the pages. The margins are among the options. */
+  readonly cropping?: CropState;
   /** What to take out of the pages. */
   readonly marks?: readonly RedactMark[];
   /** For stamps made of a picture. */
@@ -103,7 +106,8 @@ export type JobState =
         | UnlockReport
         | RepairReport
         | TextReport
-        | RedactedReport;
+        | RedactedReport
+        | CropReport;
     })
   /** The work ended with something to say and no file. */
   | { readonly type: 'answered'; readonly report: AnswerReport }
@@ -137,6 +141,15 @@ export type TextReport = { readonly type: 'text' } & (
       readonly unreadable: number;
     }
 );
+
+/** Which pages were cropped, counted from 0. It stays in the frame. */
+export interface CropReport {
+  readonly type: 'crop';
+  readonly cropped: readonly number[];
+  /** Left as they are: the margins would leave nothing of them, or trimming found nothing. */
+  readonly nothingLeft: readonly number[];
+  readonly empty: readonly number[];
+}
 
 /** What two files do not share. It stays in the frame, like everything about a document. */
 export type CompareReport = { readonly type: 'compare' } & Comparison;

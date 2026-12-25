@@ -9,11 +9,11 @@ export const crop: ToolContent<Locale> = {
         'Crop PDF pages by drawing a box, entering the margins or trimming to the content. What is cut is hidden and stays in the file. Nothing is uploaded.',
       h1: 'Crop a PDF',
       intro:
-        'Crop PDF pages to show only a part of them: draw a box, enter the margins, or let the tool trim each page to its content. Cropping hides what is outside the box. It does not delete it from the file.',
+        'Crop PDF pages to show only a part of them: draw one box for pages of any size, or let the tool trim each page to its content. Cropping hides what is outside the box. It does not delete it from the file.',
       howTo: [
         'Choose your PDF file, or drop it on the tool.',
-        'Choose the pages, or leave them all unchosen for every page.',
-        'Draw a box on the page, enter the margins, or trim to the content.',
+        'Draw a box around the part to keep. It counts for all pages, and “Only this page” gives a page its own.',
+        'Or trim to the content, or open “Exact margins”. To crop only some pages, choose them under “Pages”.',
         'Select “Crop the pages”, then download the file.',
       ],
       faq: [
@@ -39,7 +39,8 @@ export const crop: ToolContent<Locale> = {
         },
         {
           question: 'What happens on pages of different sizes?',
-          answer: 'The same margins are taken off the edges of each page.',
+          answer:
+            'The box is kept as a share of each page, so it fits pages of any size, and a page can have a box of its own. Exact margins are the same on every page. If they leave nothing of a page, it stays as it is, and the result names it.',
         },
         {
           question: 'How do I take pages out of a PDF?',
@@ -59,11 +60,11 @@ export const crop: ToolContent<Locale> = {
         'قص هوامش ملف PDF برسم مستطيل أو بإدخال المليمترات أو حسب المحتوى. يُخفي الاقتصاص الأجزاء ولا يحذفها من الملف. مجانًا، ولا يُرفع ملفك أبدًا.',
       h1: 'قص هوامش PDF',
       intro:
-        'عند اقتصاص PDF يظهر جزء فقط من الصفحات: ارسم مستطيلًا أو أدخل الهوامش أو دع الأداة تقص كل صفحة حسب محتواها. القص يخفي ما هو خارج المستطيل ولا يحذفه من الملف.',
+        'عند اقتصاص PDF يظهر جزء فقط من الصفحات: ارسم مستطيلًا واحدًا يناسب الصفحات بكل مقاساتها، أو دع الأداة تقص كل صفحة حسب محتواها. القص يخفي ما هو خارج المستطيل ولا يحذفه من الملف.',
       howTo: [
         'اختر ملف PDF، أو أفلِته فوق الأداة.',
-        'اختر الصفحات، أو اتركها من دون اختيار ليشمل القص كل الصفحات.',
-        'ارسم مستطيلًا على الصفحة أو أدخل الهوامش أو اختر القص حسب المحتوى.',
+        'ارسم مستطيلًا حول الجزء الذي تريد إبقاءه. ينطبق على كل الصفحات، ويمنح خيار «هذه الصفحة فقط» الصفحة مستطيلًا خاصًا بها.',
+        'أو اختر القص حسب المحتوى، أو افتح «هوامش دقيقة». ولقص بعض الصفحات فقط، اخترها من قسم «الصفحات».',
         'اضغط «قص الصفحات»، ثم نزّل الملف.',
       ],
       faq: [
@@ -89,7 +90,8 @@ export const crop: ToolContent<Locale> = {
         },
         {
           question: 'ماذا يحدث إذا اختلفت مقاسات الصفحات؟',
-          answer: 'تُقص الهوامش نفسها من حواف كل صفحة.',
+          answer:
+            'يُحفظ المستطيل كنسبة من كل صفحة، فيناسب الصفحات بكل مقاساتها، ويمكن أن يكون لأي صفحة مستطيل خاص بها. أما الهوامش الدقيقة فهي نفسها في كل الصفحات. وإذا لم تُبقِ شيئًا من صفحة، بقيت كما هي وذكرتها النتيجة.',
         },
         {
           question: 'كيف يمكنني قص صفحات من ملف PDF؟',
@@ -117,13 +119,6 @@ export const crop: ToolContent<Locale> = {
       working: 'Cropping the pages…',
       done: 'Your cropped file is ready. What was cut is hidden, not deleted.',
       options: {
-        how: {
-          label: 'How to crop',
-          choices: {
-            margins: 'By a box or margins',
-            trim: 'Trim to the content',
-          },
-        },
         top: {
           label: 'Top, in millimetres',
         },
@@ -146,13 +141,6 @@ export const crop: ToolContent<Locale> = {
       working: 'جارٍ قص الصفحات…',
       done: 'ملفك المقصوص جاهز. ما قُصّ مخفي وليس محذوفًا.',
       options: {
-        how: {
-          label: 'طريقة القص',
-          choices: {
-            margins: 'بمستطيل أو هوامش',
-            trim: 'حسب المحتوى',
-          },
-        },
         top: {
           label: 'من الأعلى، بالمليمتر',
         },

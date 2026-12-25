@@ -6,7 +6,7 @@ Read this first after a restart. One branch and one PR per batch. After CI is gr
 | --- | --- | --- |
 | A layout | `s23a-layout` | built and tested, PR open |
 | B box | `s23b-box` | built and tested |
-| C `crop` | `s23c-crop` | |
+| C `crop` | `s23c-crop` | built and tested |
 | D `crop-image` | `s23d-crop-image` | |
 | E `header-footer` | `s23e-header-footer` | |
 | F the other tools, and `compare` | `s23f-rest` | |
@@ -21,3 +21,5 @@ Read this first after a restart. One branch and one PR per batch. After CI is gr
 
 - B: a mouse far out on a handle in `redact` means what lies there, or two lines close together could not both be covered.
 - A: the frame says only that it wants to fill the window. The page around it takes the height from the window.
+- C: the way to crop follows from what was used last: drawing a box, typing a margin, or the button for trimming. There is no choice to make first.
+- C: `useOnAll` also takes away the boxes of single pages, since the box then counts for every page.

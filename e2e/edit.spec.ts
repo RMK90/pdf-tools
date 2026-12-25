@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Frame, type Page } from '@playwright/test';
-import { createTranslator, locales, toolContent, type Locale } from '@pdf-tools/i18n';
+import { createTranslator, isolate, locales, toolContent, type Locale } from '@pdf-tools/i18n';
+import * as mupdf from 'mupdf';
 import { fixture } from '../fixtures/index.ts';
 import {
   chooseFiles,
@@ -143,7 +144,7 @@ for (const locale of both) {
 
 test('trimming goes by the content of each page, and only on the chosen ones', async ({ page }) => {
   const { frame, ui } = await open(page, 'crop', 'en', pdfFile('report.pdf', 2));
-  await tick(ui.choice('how', 'trim'));
+  await press(frame.getByRole('button', { name: ui.t('crop.trim') }));
   await press(frame.getByRole('gridcell').nth(0));
   const whole = await ui.stage.boundingBox();
   await expect
@@ -168,13 +169,114 @@ test('a corner of the box can be dragged, and the fields follow', async ({ page 
   expect(Number(await ui.field('top').inputValue())).toBeGreaterThan(5);
 });
 
-test('margins that leave nothing are explained', async ({ page }) => {
-  const { frame, ui } = await open(page, 'crop', 'en', pdfFile('report.pdf', 1));
+/** A4, A4 on its side, and Letter. */
+function mixedSizes() {
+  const pdf = new mupdf.PDFDocument();
+  for (const [width, height] of [
+    [595, 842],
+    [842, 595],
+    [612, 792],
+  ] as const) {
+    pdf.insertPage(-1, pdf.addPage([0, 0, width, height], 0, {}, ''));
+  }
+  const buffer = Buffer.from(pdf.saveToBuffer('').asUint8Array().slice());
+  return { name: 'mixed.pdf', mimeType: 'application/pdf', buffer };
+}
+/** Draws a box between two places, in shares of the page. */
+async function drawBox(page: Page, ui: Ui, from: readonly number[], to: readonly number[]) {
+  await expect(ui.stage).toHaveAttribute('data-drawn', 'true', WORK);
+  const area = await ui.stage.boundingBox();
+  if (area === null) throw new Error('No page');
+  const at = ([x = 0, y = 0]: readonly number[]) => ({
+    x: area.x + x * area.width,
+    y: area.y + y * area.height,
+  });
+  await pull(page, at(from), at(to));
+}
+/** The size of every page, as shares of what it was. */
+const sharesOf = (pdf: mupdf.PDFDocument) =>
+  (
+    [
+      [595, 842],
+      [842, 595],
+      [612, 792],
+    ] as const
+  ).map(([width, height], at) => {
+    const [wide, high] = sizeOf(pdf, at);
+    return [wide / width, high / height];
+  });
+
+for (const locale of both) {
+  test(`${locale}: one box fits pages of any size, and a page can have its own`, async ({
+    page,
+  }) => {
+    const { frame, ui } = await open(page, 'crop', locale, mixedSizes());
+    await drawBox(page, ui, [0.1, 0.1], [0.6, 0.9]);
+    await expect(ui.start).toBeEnabled();
+    const first = await save(page, frame, ui);
+    for (const [wide = 0, high = 0] of sharesOf(first.pdf)) {
+      expect(Math.abs(wide - 0.5)).toBeLessThan(0.02);
+      expect(Math.abs(high - 0.8)).toBeLessThan(0.02);
+    }
+    await expect(
+      frame.getByText(ui.t('crop.cropped', { count: 3, pages: isolate('1-3') })),
+    ).toBeVisible();
+
+    await press(frame.getByRole('button', { name: ui.t('result.change') }));
+    await expect(ui.stage).toHaveAttribute('data-drawn', 'true', WORK);
+    await press(frame.getByRole('button', { name: ui.t('stage.next') }));
+    // The box is there on a page of another size, too.
+    const [stage, kept] = [await ui.stage.boundingBox(), await ui.kept.boundingBox()];
+    expect((kept?.width ?? 0) / (stage?.width ?? 1)).toBeCloseTo(0.5, 1);
+    await tick(frame.getByRole('radio', { name: ui.t('crop.onlyThis') }));
+    await drawBox(page, ui, [0.7, 0.05], [0.95, 0.5]);
+    const second = sharesOf((await save(page, frame, ui)).pdf);
+    expect(second[0]?.[0]).toBeCloseTo(0.5, 1);
+    expect(second[1]?.[0]).toBeCloseTo(0.25, 1);
+    expect(second[2]?.[0]).toBeCloseTo(0.5, 1);
+
+    await press(frame.getByRole('button', { name: ui.t('result.change') }));
+    await press(frame.getByRole('button', { name: ui.t('stage.next') }));
+    await press(frame.getByRole('button', { name: ui.t('crop.useOnAll') }));
+    const third = sharesOf((await save(page, frame, ui)).pdf);
+    for (const [wide = 0] of third) expect(wide).toBeCloseTo(0.25, 1);
+  });
+}
+
+test('a page that the margins leave nothing of is named, and the rest is cropped', async ({
+  page,
+}) => {
+  const { frame, ui } = await open(page, 'crop', 'en', mixedSizes());
   await expect(frame.getByText(ui.t('crop.needsSome'))).toBeVisible();
-  await ui.field('left').fill('900');
-  await ui.field('left').blur();
+  // More than the 210 mm that A4 on its side is high.
+  await ui.field('top').fill('220');
+  await ui.field('top').blur();
+  const skipped = ui.t('crop.skipped', { count: 1, pages: isolate('2') });
+  await expect(frame.getByText(skipped)).toBeVisible();
+  const { pdf } = await save(page, frame, ui);
+  await expect(frame.getByText(skipped)).toBeVisible();
+  await expect(
+    frame.getByText(ui.t('crop.cropped', { count: 2, pages: isolate('1, 3') })),
+  ).toBeVisible();
+  expect(sizeOf(pdf, 1)).toEqual([842, 595]);
+  expect(sizeOf(pdf, 0)[1]).toBeLessThan(300);
+
+  await press(frame.getByRole('button', { name: ui.t('result.change') }));
+  await unfold(frame);
+  await ui.field('top').fill('900');
+  await ui.field('top').blur();
   await expect(frame.getByText(ui.t('crop.nothingLeft'))).toBeVisible();
   await expect(ui.start).toBeDisabled();
+});
+
+test('the arrow keys move the box, and change its size with Shift', async ({ page }) => {
+  const { frame, ui } = await open(page, 'crop', 'en', pdfFile('report.pdf', 1));
+  await ui.kept.focus();
+  for (let time = 0; time < 10; time++) await page.keyboard.press('Shift+ArrowUp');
+  for (let time = 0; time < 4; time++) await page.keyboard.press('ArrowDown');
+  expect(Number(await ui.field('top').inputValue())).toBeGreaterThan(5);
+  expect(Number(await ui.field('bottom').inputValue())).toBeGreaterThan(10);
+  await save(page, frame, ui);
 });
 
 test('both work with the keyboard alone', async ({ page }) => {
@@ -214,6 +316,7 @@ for (const id of ['crop', 'metadata']) {
     ]);
     await frame.getByLabel(ui.t('password.label', { name: 'locked.pdf' })).fill('secret');
     await press(frame.getByRole('button', { name: ui.t('password.submit'), exact: true }));
+    if (id === 'crop') await unfold(frame);
     if (id === 'crop') {
       await ui.field('top').fill('10');
       await ui.field('top').blur();

@@ -1,7 +1,7 @@
 # Crop pages, and what a file says about itself
 
 Code: `packages/pdf-core/src/crop.ts` and `properties.ts`, `apps/tool-frame/src/cropping.ts`, and
-`crop.ts`, `crop-stage.tsx` and `properties-form.tsx` in `packages/ui/src/`. Proof: the tests beside the
+`crop.ts`, `crop-stage.tsx`, `crop-report.tsx` and `properties-form.tsx` in `packages/ui/src/`. Proof: the tests beside the
 code, the `crop-*` and `properties-*` golden cases, and `e2e/edit.spec.ts`.
 
 ## Crop
@@ -10,9 +10,13 @@ code, the `crop-*` and `properties-*` golden cases, and `e2e/edit.spec.ts`.
   cropped before included. Never opens up what is hidden already.
 - Hides, and does not delete. The first paragraph, the first question and the result say so, since people
   crop to hide private things.
-- A box drawn on the page and the four margins are the same values. So the keyboard can do all of it.
-- The same margins come off the edges of every chosen page. A page with nothing left keeps the tool from
-  starting.
+- Three ways: a box, exact margins, or trimming to the content. The last one that was used counts.
+- A box is kept as a share of the page, so one box fits pages of any size. It counts for all chosen pages.
+  "Only this page" gives a page a box of its own, and "Use on all pages" copies that to every page.
+- Exact margins are folded away. They say in millimetres where the box is, and a number typed there counts from
+  then on, the same on every page. A page they leave nothing of stays as it is; the tool names it before and after,
+  and crops the rest. Only when that is every page, the tool does not start.
+- The result says which pages were cropped, in a place of fixed height.
 - Trimming draws each page at 900 pixels and takes the box around everything darker than 240 of 255, with
   the chosen space around it. Empty pages stay. Grey edges of scans count as content, which the page says.
 

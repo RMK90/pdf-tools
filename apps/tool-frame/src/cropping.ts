@@ -1,12 +1,14 @@
 import type { DocumentId, OnProgress, PageCrop, RemoteEngine, SeenBox } from '@pdf-tools/pdf-core';
 import {
+  cropPlan,
   keptPages,
-  marginBox,
   marginsOf,
-  type OptionValues,
+  noCrop,
+  type CropReport,
   type PageShape,
   type PagesState,
 } from '@pdf-tools/ui';
+import type { Task } from './workspace.ts';
 
 const POINTS_PER_MM = 72 / 25.4;
 
@@ -24,23 +26,37 @@ export function withSpace(
   return [left, top, right - left, bottom - top];
 }
 
-/** What each chosen page will show. */
+/** What each chosen page will show, and which of them stay as they are. */
 export async function planCrops(
   engine: RemoteEngine,
   id: DocumentId,
-  options: OptionValues,
+  { options, input: { cropping = noCrop } }: Pick<Task, 'options' | 'input'>,
   pages: PagesState,
   onProgress?: OnProgress,
-): Promise<PageCrop[]> {
+): Promise<{ readonly crops: readonly PageCrop[]; readonly report: CropReport }> {
   const chosen = keptPages(pages, 'some').map(({ page }) => page);
-  const isTrim = options['how'] === 'trim';
-  const found = isTrim ? await engine.contentBoxes(id, chosen, onProgress) : [];
-  return chosen.flatMap((page, at) => {
+  const said = (
+    crops: readonly PageCrop[],
+    left: Partial<Pick<CropReport, 'nothingLeft' | 'empty'>>,
+  ) => ({
+    crops,
+    report: {
+      type: 'crop' as const,
+      cropped: crops.map(({ page }) => page),
+      nothingLeft: [],
+      empty: [],
+      ...left,
+    },
+  });
+  if (cropping.how !== 'trim') {
+    const { crops, nothingLeft } = cropPlan(cropping, marginsOf(options), pages.shapes, chosen);
+    return said(crops, { nothingLeft });
+  }
+  const found = await engine.contentBoxes(id, chosen, onProgress);
+  const crops = chosen.flatMap((page, at) => {
     const shape = pages.shapes[page];
-    if (shape === undefined) return [];
-    const box = isTrim
-      ? withSpace(found[at], shape, Number(options['space']))
-      : marginBox(shape, marginsOf(options));
+    const box = shape && withSpace(found[at], shape, Number(options['space']));
     return box === undefined ? [] : [{ page, box }];
   });
+  return said(crops, { empty: chosen.filter((_, at) => found[at] === undefined) });
 }

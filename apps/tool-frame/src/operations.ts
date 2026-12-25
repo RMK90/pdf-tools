@@ -151,10 +151,13 @@ export const operations: Readonly<Record<ToolRunner['operation'], WorkspaceSetup
 
   crop: async (engine, task, onProgress) => {
     const { id, pages } = onePdf(task);
-    const crops = await planCrops(engine, id, task.options, pages, (share) => {
+    const { crops, report } = await planCrops(engine, id, task, pages, (share) => {
       onProgress(share * SHARE_OF_MAKING);
     });
-    return changed(engine, task, '-cropped.pdf', (copyOf) => engine.crop(copyOf, crops));
+    const done = await changed(engine, task, '-cropped.pdf', (copyOf) =>
+      engine.crop(copyOf, crops),
+    );
+    return { ...done, report };
   },
 
   metadata: async (engine, task) => {
