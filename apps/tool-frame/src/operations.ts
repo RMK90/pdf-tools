@@ -181,6 +181,11 @@ export const operations: Readonly<Record<ToolRunner['operation'], WorkspaceSetup
     };
   },
 
+  compare: async (engine, { ids: [before, after] }, onProgress) => {
+    if (before === undefined || after === undefined) throw new Error('Comparing needs two files');
+    return { report: { type: 'compare', ...(await engine.compare(before, after, onProgress)) } };
+  },
+
   repair: async (engine, task, onProgress) => {
     const { id, name } = oneFile(task);
     const result = await engine.repair(id, onProgress);

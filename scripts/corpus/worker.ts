@@ -164,6 +164,16 @@ async function run(engine: Engine, { operations, pages, truthFile }: RunWork): P
       const { pages } = readText(engine, id);
       if (truthFile !== undefined) measured = score(pages.join('\n'), truthFile);
     },
+    /** A file and a copy that the engine saved are the same document. */
+    async compare() {
+      const copy = engine.open(
+        bytesSource(new Uint8Array(await engine.save(id).arrayBuffer())),
+        password || undefined,
+      );
+      const { total } = engine.compare(id, copy);
+      engine.close(copy);
+      if (total > 0) throw new WrongResult('different');
+    },
     /** Every page as a small picture. Large pages are refused at a high resolution, so not here. */
     renderPicture() {
       const count = engine.pageCount(id);

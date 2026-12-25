@@ -113,6 +113,7 @@ export function connectEngine(port: Port): RemoteEngine {
     open: call('open'),
     openDamaged: call('openDamaged'),
     repair: call('repair'),
+    compare: call('compare'),
     pageCount: call('pageCount'),
     pageSizes: call('pageSizes'),
     outlinePages: call('outlinePages'),

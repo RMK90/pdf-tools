@@ -25,6 +25,7 @@ import {
   type PictureNote,
   type PixelSize,
   type ResultFile,
+  type CompareReport,
   type JobState,
   type RepairReport,
   type Thumbnail,
@@ -65,7 +66,7 @@ export interface NamedBlob {
 export type Output =
   | NamedBlob
   | { readonly parts: readonly NamedBlob[]; readonly archive: NamedBlob }
-  | { readonly report: RepairReport | TextReport };
+  | { readonly report: RepairReport | TextReport | CompareReport };
 
 /** The work of one tool. */
 export type Operation = (
@@ -170,7 +171,7 @@ export class Workspace implements ToolModel {
       },
       get: (page) => this.#images.get(page),
       subscribe: (listener) => this.#images.subscribe(listener),
-      large: (page, fit) => this.#drawLarge(page, fit),
+      large: (page, fit) => this.drawPage(0, page, fit),
     };
   }
 
@@ -506,9 +507,8 @@ export class Workspace implements ToolModel {
     return id;
   }
 
-  /** Sends the pictures wanted to the worker that holds the file, opening it again if it is gone. */
-  async #drawLarge(page: number, fit: number): Promise<Thumbnail | undefined> {
-    const [entry] = this.#state.files;
+  async drawPage(file: number, page: number, fit: number): Promise<Thumbnail | undefined> {
+    const entry = this.#state.files[file];
     if (entry?.state.type !== 'ready') return undefined;
     try {
       const id = await this.#idOf(entry.key, entry.file);
@@ -518,6 +518,7 @@ export class Workspace implements ToolModel {
     }
   }
 
+  /** Sends the pictures wanted to the worker that holds the file, opening it again if it is gone. */
   async #askForImages(): Promise<void> {
     const [entry] = this.#state.files;
     if (entry?.state.type !== 'ready' || this.#state.pages === undefined) return;

@@ -119,6 +119,19 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
       );
     },
   },
+  compare: {
+    // The same content twice, so that every page is read and drawn, as for two versions.
+    files: (folder, size) => {
+      const copy = pathOf(folder, size, 'copy');
+      writeFile(copy, generatePdf(sizeOf(size)));
+      return [...whole(folder, size), copy];
+    },
+    engine: (engine, [before, after]) => {
+      if (before === undefined || after === undefined) throw new Error('No files');
+      const { total } = engine.compare(engine.open(before), engine.open(after));
+      if (total > 0) throw new Error(`${String(total)} differences`);
+    },
+  },
   'pdf-to-text': {
     files: whole,
     engine: (engine, [file]) => {

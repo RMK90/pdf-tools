@@ -42,6 +42,7 @@ export interface ToolRunner {
     | 'convert-image'
     | 'compress-image'
     | 'pdf-to-text'
+    | 'compare'
     | 'crop-image';
   /**
    * Shows one page at a time, large: to put signatures or text on it, to fill in its form, to see what the

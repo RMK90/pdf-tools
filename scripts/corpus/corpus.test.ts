@@ -168,6 +168,7 @@ describe('with files', () => {
         'saveReopen',
         'extractText',
         'readText',
+        'compare',
         'compress',
         'renderPicture',
         'protect',
