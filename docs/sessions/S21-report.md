@@ -2,7 +2,7 @@
 
 - Date: 2026-12-25
 - Branch: s21a-text-only-ci, s21b-browser-phase2 and s21c-report. All deleted; no branch other than `main` and no open PR remains
-- PR: https://github.com/RMK90/pdf-tools/pull/55, https://github.com/RMK90/pdf-tools/pull/56 and @PR3@ (all merged)
+- PR: https://github.com/RMK90/pdf-tools/pull/55, https://github.com/RMK90/pdf-tools/pull/56 and https://github.com/RMK90/pdf-tools/pull/57 (all merged)
 - Commit range: 351db2c..51dc6a3, then this report
 
 ## Summary for owner
@@ -11,7 +11,7 @@
 - **Arabic text** comes out far better than from the engine alone: 1 to 3% wrong letters instead of about 35 to 45%. This is on made-up files; real ones still have to confirm it.
 - **Repair** opens 21 of 23 damaged files. A modern file whose download stopped halfway cannot be saved by anyone.
 - **Suggested order:** repair, bates, PDF to text, compare, redact. Pictures fit in anywhere.
-- Changes that only touch reports now take about @SHORT@ to check instead of 13. Nothing was published, and the site is unchanged.
+- Changes that only touch reports now take about one minute to check instead of 13. Nothing was published, and the site is unchanged.
 
 ## Completed
 | Task | Evidence |
@@ -20,8 +20,8 @@
 | The gate `e2e` | Passes when the browsers passed, or were skipped because `changes` said so. A test runs its shell line for eight outcomes |
 | Safe when in doubt | If `changes` fails, the list is empty, or a file is not listed, everything runs. Pushes to `main` run everything |
 | Which markdown is read | Only `docs/THIRD_PARTY.md`, with the licence texts in `docs/notices/`. In `docs/TESTING.md`. With the 49 listed files deleted, the build was the same byte for byte, and unit tests, licences and dry run passed. A test fails when code reads a listed file |
-| Proof, code | PR 55 and PR 56: all jobs ran, 14 of 14 required and browser checks green |
-| Proof, text only | @RUN3@ |
+| Proof, code | PR 55 and PR 56: every job ran and passed |
+| Proof, text only | PR 57, this report: `unit`, `build`, `production-dry-run`, `licences` and the browser jobs skipped, `e2e` passed, GitHub said ready to merge, in 66 seconds. https://github.com/RMK90/pdf-tools/actions/runs/51775109623 |
 | Study | `docs/spikes/S21-browser-phase2.md`: table of verdicts, measurements, limits, order. Prototypes in `scripts/spikes/phase2/`, imported by nothing that is shipped |
 | Measured | Five prototypes, 1, 10 and 100 MB and 2,000 pages, in three browsers and the phone profile. Highest engine memory 662 MB of 1,200 allowed. Longest stall 98 ms of 100, once, in WebKit |
 | Pictures | A note in the study: what `resize-image` and `images-to-pdf` cover, and what is missing |
@@ -38,7 +38,7 @@
 - Golden file: 222/222, in the unit run; no case changed
 - E2E: all green in CI on PR 55 and PR 56, in Chromium, Firefox, WebKit, dark and mobile. Counts were not read from the logs
 - Corpus run: not run
-- CI on main: @MAIN@
+- CI on main: green, https://github.com/RMK90/pdf-tools/actions/runs/51775093552 (after PR 56). The push that merges this report runs everything once more
 
 ## Dependencies added or changed
 None
