@@ -7,6 +7,9 @@ import { FileList } from './file-list.tsx';
 import { FilePicker } from './file-picker.tsx';
 import { cropProblem, type CropProblem } from './crop.ts';
 import { CropStage } from './crop-stage.tsx';
+import { cropTarget, startCrop } from './picture-crop.ts';
+import { PictureCropStage } from './picture-crop-stage.tsx';
+import type { Box } from './placement.ts';
 import { PropertiesForm } from './properties-form.tsx';
 import { FormFill } from './form-fill.tsx';
 import { formatBytes } from './format.ts';
@@ -66,6 +69,9 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
     setFormValues({});
     setProperties(undefined);
   }, [fileKey]);
+  /** The part of a picture that was drawn, for the file and the shape it was drawn for. */
+  const [drawnCrop, setDrawnCrop] = useState<{ readonly key: string; readonly box: Box }>();
+  const crop = tool.run.cropsPicture === true ? cropOf(state, options, drawnCrop) : undefined;
   const [picture, setPicture] = useState<PicturePixels>();
   const { asksPicture } = tool.run;
   const needsPicture =
@@ -86,6 +92,7 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
     if (tool.run.editsProperties === true) {
       return shownProperties === undefined ? undefined : { properties: shownProperties };
     }
+    if (tool.run.cropsPicture === true) return crop && { crop: crop.box };
     if (tool.run.stage === 'preview') return picture === undefined ? {} : { picture };
     if (tool.run.asksNewPassword !== true) return {};
     const password = newPassword.current?.take();
@@ -235,6 +242,14 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
               }}
             />
           )}
+          {crop !== undefined && (
+            <PictureCropStage
+              {...crop}
+              onBox={(box) => {
+                setDrawnCrop({ key: crop.key, box });
+              }}
+            />
+          )}
           {tool.run.editsProperties === true &&
             options['what'] !== 'remove' &&
             shownProperties !== undefined && (
@@ -271,6 +286,22 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
       />
     </div>
   );
+}
+
+/** What to crop, and the box that stays: the one that was drawn, or as large as it can be. */
+function cropOf(
+  { files: [entry] }: ToolState,
+  options: OptionValues,
+  drawn: { readonly key: string; readonly box: Box } | undefined,
+) {
+  if (entry?.state.type !== 'ready' || entry.state.pixels === undefined) return undefined;
+  const { file, state } = entry;
+  const { pixels } = state;
+  const target = cropTarget(options);
+  if (pixels === undefined || Number.isNaN(target.ratio)) return undefined;
+  const key = `${entry.key} ${String(target.ratio)}`;
+  const box = drawn?.key === key ? drawn.box : startCrop(pixels, target.ratio);
+  return { key, file, pixels, target, box };
 }
 
 interface StartProps {

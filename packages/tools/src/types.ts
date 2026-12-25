@@ -40,7 +40,8 @@ export interface ToolRunner {
     | 'repair'
     | 'convert-image'
     | 'compress-image'
-    | 'pdf-to-text';
+    | 'pdf-to-text'
+    | 'crop-image';
   /**
    * Shows one page at a time, large: to put signatures or text on it, to fill in its form, to see what the
    * options put there, or to crop it. Only for tools that take one file.
@@ -48,6 +49,8 @@ export interface ToolRunner {
   readonly stage?: 'sign' | 'text' | 'form' | 'preview' | 'crop';
   /** Shows what the file says about itself, to be changed. */
   readonly editsProperties?: true;
+  /** Shows the picture that was chosen, with a box around the part that stays. */
+  readonly cropsPicture?: true;
   /** Asks for a picture to put on pages, while an option has a given value. */
   readonly asksPicture?: ShownWhen;
   /** Loads the fonts for text that is written into documents. */

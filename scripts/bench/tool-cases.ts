@@ -80,6 +80,12 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
     prepare: (frame) => frame.locator('input[value=png]').check(),
   },
   'compress-image': photos,
+  'crop-image': {
+    ...photos,
+    inputs: ['1 photo'],
+    // Not by the pointer: the picture may still be coming, and moves what is below it.
+    prepare: (frame) => frame.locator('input[value="4x6cm"]').press('Space'),
+  },
   'pdf-to-text': {
     files: whole,
     engine: (engine, [file]) => {

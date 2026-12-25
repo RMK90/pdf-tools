@@ -138,6 +138,12 @@ export const en = {
   'text.copy': 'Copy all of the text',
   'text.copied': 'Copied.',
   'text.notCopied': 'This browser did not allow copying. Download the text instead.',
+  'cropImage.stage': 'Your picture',
+  'cropImage.how':
+    'Draw a box around the part to keep. Drag the box to move it, or its corners to change it. On a keyboard: arrow keys move it, and with Shift they change its size.',
+  'cropImage.box': 'The part that stays',
+  'cropImage.size': 'The box has {size} pixels.',
+  'cropImage.enlarged': 'That is less than the size you chose, so the result can look soft.',
   'options.title': 'Options',
   'pages.label': 'Pages of {name}',
   'pages.page': 'Page {number}',

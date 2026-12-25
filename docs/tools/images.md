@@ -84,3 +84,21 @@ Who decodes matters. In Chromium and WebKit a worker does it without the page no
 element of the page costs it 0.2 s. In Firefox it is the other way round, so there the page decodes and moves
 the result to the worker (`connect.ts`). The small picture in the list of files is made the same way
 (`look.ts`), for every tool that takes pictures.
+
+## Crop an image
+
+`crop-image` uses the same worker (`crop` in `picture-plan.ts`). The box is drawn on the picture in
+`packages/ui/src/picture-crop-stage.tsx`, its arithmetic is in `picture-crop.ts`. Proof: the tests beside them,
+`density.test.ts` and `e2e/crop-image.spec.ts`.
+
+- A box is in pixels of the picture as it is seen, whichever way the camera was held.
+- "Any shape", fixed shapes and the circle keep the pixels of the box. A size in pixels or centimetres scales
+  the box to it, and the tool says when that enlarges it.
+- Centimetres are at 300 dots per inch, written into the file (JFIF or `pHYs`), so that it prints in that size.
+- A circle is a PNG with see-through corners. Otherwise the format stays, or becomes PNG for GIF, BMP and
+  exact WebP, and JPG for the rest.
+- Nothing a camera wrote is in the result, nor what was cut off.
+- The page says nothing about the rules of any office for photographs.
+
+Measured with a photograph of 12 megapixels to 4 x 6 cm: 0.4 s in Chromium, 0.3 s in Firefox and 0.5 s in
+Playwright's WebKit; the longest stall was 20, 5 and 246 ms.

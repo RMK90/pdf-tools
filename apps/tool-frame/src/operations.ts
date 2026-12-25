@@ -142,6 +142,8 @@ export const operations: Readonly<Record<ToolRunner['operation'], WorkspaceSetup
     return changed(engine, task, '-properties.pdf', (id) => engine.setProperties(id, properties));
   },
 
+  'crop-image': onDemand(async () => (await import('./pictures/batch.ts')).cropImage),
+
   'pdf-to-text': async (engine, task, onProgress) => {
     const { id, name } = oneFile(task);
     const { pages, unreadable } = await engine.readText(id, onProgress);

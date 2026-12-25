@@ -1,11 +1,13 @@
 import { EngineError, type EngineErrorCode } from '@pdf-tools/pdf-core';
 import { zipFiles } from '@pdf-tools/pdf-core/archive';
+import { withDensity } from './density.ts';
 import { pictureKind } from './kind.ts';
 import { palettePng } from './palette-png.ts';
 import {
   mimeTypes,
   outputOf,
   type OutputFormat,
+  type PictureCrop,
   type PictureOutput,
   type PictureWork,
 } from './picture-plan.ts';
@@ -87,13 +89,21 @@ export async function makePicture<Canvas extends PixelSize & CanvasImageSource>(
     });
     if ('keeps' in output) return asItWas(output.keeps, 'same-format');
 
-    const share = Math.min(1, Math.sqrt(maxPixels / (picture.width * picture.height)));
-    const canvas = drawn(surface, picture, scaled(picture, share), output.format === 'jpg');
+    const crop = work.type === 'crop' ? work : undefined;
+    const part = crop?.box ?? { x: 0, y: 0, ...sizeOf(picture) };
+    const wanted = crop?.size ?? part;
+    const share = Math.min(1, Math.sqrt(maxPixels / (wanted.width * wanted.height)));
+    const canvas = drawn(surface, picture, part, scaled(wanted, share), output.format === 'jpg');
+    if (crop?.isRound === true) cutRound(contextOf(surface, canvas), canvas);
     let blob: Blob;
     try {
       blob = await encoded(surface, canvas, output);
     } finally {
       release(canvas);
+    }
+    if (crop?.dpi !== undefined) {
+      const dense = withDensity(new Uint8Array(await blob.arrayBuffer()), crop.dpi);
+      blob = new Blob([dense], { type: blob.type });
     }
     if (work.type === 'compress' && blob.size >= file.size) {
       // Another format would not be the same file, so then the new one is handed over all the same.
@@ -166,10 +176,11 @@ const scaled = ({ width, height }: PixelSize, share: number): PixelSize => ({
   height: Math.max(1, Math.floor(height * share)),
 });
 
-/** A picture on a new canvas, in the size asked for. */
+/** A part of a picture on a new canvas, in the size asked for. */
 function drawn<Canvas extends PixelSize & CanvasImageSource>(
   surface: Surface<Canvas>,
   { image, width, height }: OpenPicture,
+  part: PictureCrop['box'],
   size: PixelSize,
   isOnWhite: boolean,
 ): Canvas {
@@ -185,17 +196,28 @@ function drawn<Canvas extends PixelSize & CanvasImageSource>(
       context.drawImage(last, 0, 0, to.width, to.height);
       release(last);
     } else {
-      context.drawImage(image, 0, 0, to.width, to.height);
+      // All of the picture, so that only the part falls on the canvas. Asked for a part, WebKit takes
+      // it from the photograph as it lay in the camera, not as it is seen.
+      const [wide, high] = [to.width / part.width, to.height / part.height];
+      context.drawImage(image, -part.x * wide, -part.y * high, width * wide, height * high);
     }
     return canvas;
   };
   // Far smaller in one step would skip pixels and leave jagged edges. Halves do not.
-  let now = sizeOf({ width, height });
+  let now = sizeOf(part);
   while (now.width > size.width * 2 && now.height > size.height * 2) {
     now = { width: Math.ceil(now.width / 2), height: Math.ceil(now.height / 2) };
     last = draw(now);
   }
   return draw(size);
+}
+
+/** Leaves only what is inside the largest circle, with a soft edge. */
+function cutRound(context: Context, { width, height }: PixelSize): void {
+  context.globalCompositeOperation = 'destination-in';
+  context.beginPath();
+  context.ellipse(width / 2, height / 2, width / 2, height / 2, 0, 0, 2 * Math.PI);
+  context.fill();
 }
 
 async function encoded<Canvas extends PixelSize & CanvasImageSource>(
@@ -228,7 +250,7 @@ function factsOf<Canvas extends PixelSize & CanvasImageSource>(
   const { width, height } = picture;
   if (preview === undefined) return { width, height, picture: undefined };
   const size = scaled(picture, Math.min(1, preview / Math.max(width, height)));
-  const canvas = drawn(surface, picture, size, true);
+  const canvas = drawn(surface, picture, { x: 0, y: 0, width, height }, size, true);
   try {
     const { data } = contextOf(surface, canvas).getImageData(0, 0, canvas.width, canvas.height);
     return { width, height, picture: { width: canvas.width, height: canvas.height, pixels: data } };
