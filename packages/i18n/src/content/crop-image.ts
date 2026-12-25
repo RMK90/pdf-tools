@@ -12,8 +12,8 @@ export const cropImage: ToolContent<Locale> = {
         'Cut a picture down to the part that matters. Draw a box on it, keep a fixed shape such as a square, or ask for an exact size such as 4 × 6 cm. All of it happens in your browser.',
       howTo: [
         'Choose a picture.',
-        'Choose a shape or a size, or leave it at “Any shape”.',
-        'Draw a box around the part to keep, and move it until it fits.',
+        'Draw a box around the part to keep. Pull its corners or edges to change it, and drag it to move it.',
+        'For a fixed shape or an exact size, choose one below the picture, such as “Square” or “4 × 6 cm”.',
         'Select “Crop”, then download the picture.',
       ],
       faq: [
@@ -25,7 +25,7 @@ export const cropImage: ToolContent<Locale> = {
         {
           question: 'How do I crop an image to a circle?',
           answer:
-            'Choose “Circle, as PNG”. The result is a PNG whose corners are see-through, so the picture looks round on any background. JPG cannot do that.',
+            'Choose “Circle”. The result is a PNG whose corners are see-through, so the picture looks round on any background. JPG cannot do that.',
         },
         {
           question: 'Does cropping make my photo less sharp?',
@@ -52,31 +52,31 @@ export const cropImage: ToolContent<Locale> = {
     ar: {
       title: 'قص الصور أونلاين مجانًا - قص الصورة بمقاس محدد',
       description:
-        'قص الصورة برسم مربع عليها، أو بمقاس محدد بالبكسل أو السنتيمتر مثل 4×6، أو بشكل دائري. مجانًا ومن دون حساب، ولا تغادر الصورة جهازك.',
+        'قص الصورة برسم إطار عليها، أو بمقاس محدد بالبكسل أو السنتيمتر مثل 4×6، أو بشكل دائري. مجانًا ومن دون حساب، ولا تغادر الصورة جهازك.',
       h1: 'قص الصور',
       intro:
-        'أبقِ من الصورة الجزء المهم فقط. ارسم مربعًا عليها، أو اختر شكلًا ثابتًا مثل المربع، أو مقاسًا محددًا مثل 4×6 سم. ويحدث كل ذلك داخل متصفحك.',
+        'أبقِ من الصورة الجزء المهم فقط. ارسم إطارًا عليها، أو اختر شكلًا ثابتًا مثل المربع، أو مقاسًا محددًا مثل 4×6 سم. ويحدث كل ذلك داخل متصفحك.',
       howTo: [
         'اختر صورة.',
-        'اختر شكلًا أو مقاسًا، أو اترك الخيار على «أي شكل».',
-        'ارسم مربعًا حول الجزء الذي تريده، وحرّكه حتى يناسبك.',
+        'ارسم إطارًا حول الجزء الذي تريد إبقاءه. اسحب زواياه أو حوافه لتغييره، واسحبه من داخله لتحريكه.',
+        'لشكل ثابت أو مقاس محدد، اختر ما تريد من أسفل الصورة، مثل «مربع» أو «4 × 6 سم».',
         'اضغط «قص الصورة»، ثم نزّلها.',
       ],
       faq: [
         {
           question: 'كيف أقص الصورة بمقاس 4×6؟',
           answer:
-            'اختر «4 × 6 سم»، فيحافظ المربع على هذا الشكل عندما تحرّكه. تحصل الصورة على 300 نقطة في البوصة، وتكتب الأداة ذلك في الملف، فيطبعها أي برنامج يطبع بالحجم الفعلي بعرض 4 وارتفاع 6 سنتيمترات. ولمقاس آخر اختر «بالسنتيمتر».',
+            'اختر «4 × 6 سم»، فيحافظ الإطار على هذا الشكل عندما تحرّكه. تحصل الصورة على 300 نقطة في البوصة، وتكتب الأداة ذلك في الملف، فيطبعها أي برنامج يطبع بالحجم الفعلي بعرض 4 وارتفاع 6 سنتيمترات. ولمقاس آخر اختر «بالسنتيمتر».',
         },
         {
           question: 'كيف أقص الصورة بشكل دائري؟',
           answer:
-            'اختر «دائرة، بصيغة PNG». تكون النتيجة صورة PNG زواياها شفافة، فتبدو دائرية فوق أي خلفية. ولا تستطيع JPG ذلك.',
+            'اختر «دائرة». تكون النتيجة صورة PNG زواياها شفافة، فتبدو دائرية فوق أي خلفية. ولا تستطيع JPG ذلك.',
         },
         {
           question: 'هل تفقد الصورة وضوحها بعد القص؟',
           answer:
-            'لا مع «أي شكل» أو الأشكال الثابتة: يحتفظ الجزء الباقي بعدد بكسلاته. أما مع المقاس المحدد فيحتاج المربع الصغير إلى تكبير، وتخبرك الأداة عندما يحدث ذلك.',
+            'لا مع «أي شكل» أو الأشكال الثابتة: يحتفظ الجزء الباقي بعدد بكسلاته. أما مع المقاس المحدد فيحتاج الإطار الصغير إلى تكبير، وتخبرك الأداة عندما يحدث ذلك.',
         },
         {
           question: 'هل يُحذف الجزء المقصوص فعلًا؟',
@@ -86,7 +86,7 @@ export const cropImage: ToolContent<Locale> = {
         {
           question: 'هل تعمل الأداة من دون فأرة؟',
           answer:
-            'نعم. ارسم بإصبعك على الهاتف. وبلوحة المفاتيح انتقل إلى المربع بمفتاح Tab: تحرّكه الأسهم، وتغيّر حجمه مع Shift.',
+            'نعم. ارسم بإصبعك على الهاتف. وبلوحة المفاتيح انتقل إلى الإطار بمفتاح Tab: تحرّكه الأسهم، وتغيّر حجمه مع Shift.',
         },
         {
           question: 'هل تصلح النتيجة لصورة جواز السفر؟',
@@ -115,11 +115,11 @@ export const cropImage: ToolContent<Locale> = {
           choices: {
             free: 'Any shape',
             '1x1': 'Square',
-            '4x5': '4 to 5, upright',
-            '3x2': '3 to 2, like a print',
-            '16x9': '16 to 9, wide',
-            '9x16': '9 to 16, a phone screen',
-            round: 'Circle, as PNG',
+            '4x5': '4:5',
+            '3x2': '3:2',
+            '16x9': '16:9',
+            '9x16': '9:16',
+            round: 'Circle',
             '4x6cm': '4 × 6 cm',
             cm: 'Centimetres',
             pixels: 'Pixels',
@@ -145,11 +145,11 @@ export const cropImage: ToolContent<Locale> = {
           choices: {
             free: 'أي شكل',
             '1x1': 'مربع',
-            '4x5': '4 إلى 5، طولي',
-            '3x2': '3 إلى 2، مثل الصور المطبوعة',
-            '16x9': '16 إلى 9، عريض',
-            '9x16': '9 إلى 16، شاشة هاتف',
-            round: 'دائرة، بصيغة PNG',
+            '4x5': '4:5',
+            '3x2': '3:2',
+            '16x9': '16:9',
+            '9x16': '9:16',
+            round: 'دائرة',
             '4x6cm': '4 × 6 سم',
             cm: 'بالسنتيمتر',
             pixels: 'بالبكسل',

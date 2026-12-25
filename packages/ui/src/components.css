@@ -246,6 +246,45 @@
 .options legend {
   font-weight: var(--weight-strong);
 }
+.choice-row {
+  display: flex;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  /* Room for the ring around the one that has the focus. */
+  padding: var(--space-1);
+  overflow-x: auto;
+  border: 0;
+}
+.choice-row label {
+  position: relative;
+  flex: none;
+  cursor: pointer;
+}
+.choice-row input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.choice-row span {
+  display: grid;
+  place-items: center;
+  min-block-size: var(--size-control);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-button);
+  background: var(--color-surface);
+  font-size: var(--text-small);
+  white-space: nowrap;
+}
+.choice-row input:checked + span {
+  border-color: transparent;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.choice-row input:focus-visible + span {
+  outline: var(--focus-ring);
+}
 .choice {
   display: flex;
   align-items: center;
