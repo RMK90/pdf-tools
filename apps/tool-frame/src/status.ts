@@ -4,6 +4,7 @@ import type { ToolErrorCode, ToolState } from '@pdf-tools/ui';
 /** What the page around the tool may know. Never add names, sizes or counts. */
 export function statusOf({ files, job, notice }: ToolState): FrameStatus {
   if (job.type === 'working' || job.type === 'done') return { type: 'status', status: job.type };
+  if (job.type === 'answered') return { type: 'status', status: 'done' };
   if (job.type === 'failed') return failure(job.code);
 
   for (const { state } of files) if (state.type === 'failed') return failure(state.code);

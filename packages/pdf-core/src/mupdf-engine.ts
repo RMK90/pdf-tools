@@ -13,6 +13,7 @@ import {
   type PageSize,
   type PictureFormat,
   type RenderedPage,
+  type RepairedFile,
 } from './engine.ts';
 import { compressPdf, compressToSize, type Input } from './compress/index.ts';
 import { assemblePdf, mergePdfs } from './merge/index.ts';
@@ -20,6 +21,7 @@ import { addPicture } from './pictures/index.ts';
 import { contentBoxes, cropPages } from './crop.ts';
 import { readProperties, writeProperties } from './properties.ts';
 import { fillForm, flattenPages, readForm } from './forms/index.ts';
+import { examine, fillLostPages, openDamaged, savedBytes, wasPdf, type Damaged } from './repair.ts';
 import { partsBySize } from './parts-by-size.ts';
 import { pageFrame, seenSize } from './page-frame.ts';
 import { lockOptions, preparedPassword, protectionOptions } from './protection.ts';
@@ -34,6 +36,8 @@ export function createMupdfEngine(): Engine {
   const sources = new Map<DocumentId, { source: ByteSource; password: string | undefined }>();
   /** Copies that had something taken out. It must not stay in the saved file, unseen. */
   const changedCopies = new Set<DocumentId>();
+  /** Files from "openDamaged". Those without a page have no document. */
+  const damaged = new Map<DocumentId, Damaged>();
   let lastId = 0;
   let fonts: TextFonts | undefined;
   const textFonts = (): TextFonts => {
@@ -55,6 +59,7 @@ export function createMupdfEngine(): Engine {
     documents.delete(id);
     sources.delete(id);
     changedCopies.delete(id);
+    damaged.delete(id);
   };
   const inputOf = (id: DocumentId): Input => {
     const known = sources.get(id);
@@ -90,7 +95,27 @@ export function createMupdfEngine(): Engine {
       sources.set(id, { source, password: neededPassword ? password : undefined });
       return id;
     },
-    pageCount: (id) => guard(() => get(id).countPages()),
+    openDamaged: (source, password) => {
+      if (!wasPdf(source)) throw new EngineError('unsupported-file');
+      const found = openDamaged(source, (from) => openChecked(from, password, true));
+      const { opened } = found;
+      const id = opened === undefined ? ++lastId : add(opened.pdf);
+      damaged.set(id, found);
+      if (opened !== undefined) {
+        const known = opened.neededPassword ? password : undefined;
+        sources.set(id, { source: opened.source, password: known });
+      }
+      return id;
+    },
+    repair: (id, onProgress) =>
+      guard(() => {
+        const found = damaged.get(id);
+        if (found === undefined) throw new EngineError('engine-failure');
+        return repair(found, sources.get(id)?.password, onProgress);
+      }),
+    // Of a damaged file, there may be nothing to count.
+    pageCount: (id) =>
+      guard(() => (damaged.has(id) && !documents.has(id) ? 0 : get(id).countPages())),
     pageSizes: (id) => guard(() => pageSizes(get(id))),
     outlinePages: (id) => guard(() => outlinePages(get(id))),
     assemble: (pages, options = { outline: 'keep' }, onProgress) =>
@@ -250,6 +275,43 @@ function withCopy<Result>(input: Input, work: (copy: mupdf.PDFDocument) => Resul
   }
 }
 
+/** Looking at the damaged file is about this share of the work, and checking the result the rest. */
+const SHARE_OF_LOOKING = 0.5;
+
+function repair(
+  { opened, wasRescued, isOrderUnsure, hasEnd }: Damaged,
+  password: string | undefined,
+  onProgress?: (share: number) => void,
+): RepairedFile {
+  const nothing = {
+    outcome: 'nothing',
+    reason: hasEnd ? 'unreadable' : 'end-missing',
+  } as const;
+  if (opened === undefined) return nothing;
+  const { pdf } = opened;
+  fillLostPages(pdf);
+  const found = examine(pdf, (share) => onProgress?.(share * SHARE_OF_LOOKING));
+  // Without what locked it, a file opens freely and shows nothing. That is not a repaired file.
+  if (found.empty.length === found.pages) return nothing;
+  const isComplete = found.empty.length === 0 && found.damagedPictures.length === 0;
+  // Asked only now, since the engine notices some damage while it reads the pages.
+  if (!wasRescued && !pdf.wasRepaired() && isComplete) return { outcome: 'sound' };
+
+  const bytes = savedBytes(pdf, `garbage,${protectionOptions(password)}`);
+  // What is handed over must open like any other file, and hold what we say it holds.
+  const again = openPdf(bytesSource(bytes), password);
+  try {
+    const seen = examine(again, (share) => {
+      onProgress?.(SHARE_OF_LOOKING + share * (1 - SHARE_OF_LOOKING));
+    });
+    if (again.wasRepaired() || JSON.stringify(seen) !== JSON.stringify(found)) return nothing;
+  } finally {
+    again.destroy();
+  }
+  const outcome = isComplete && !isOrderUnsure ? 'whole' : 'partly';
+  return { outcome, ...found, isOrderUnsure, file: blobOf(bytes, PDF_TYPE) };
+}
+
 function openPdf(source: ByteSource, password?: string): mupdf.PDFDocument {
   return openChecked(source, password).pdf;
 }
@@ -261,6 +323,7 @@ function openPdf(source: ByteSource, password?: string): mupdf.PDFDocument {
 function openChecked(
   source: ByteSource,
   password = '',
+  mayBeEmpty = false,
 ): { readonly pdf: mupdf.PDFDocument; readonly neededPassword: boolean } {
   const stream = streamOf(source);
   let document: mupdf.Document;
@@ -285,7 +348,7 @@ function openChecked(
     if (neededPassword && ![...tries].some((one) => pdf.authenticatePassword(one) !== 0)) {
       throw new EngineError('encrypted-needs-password');
     }
-    if (pdf.countPages() === 0) throw new EngineError('corrupt');
+    if (!mayBeEmpty && pdf.countPages() === 0) throw new EngineError('corrupt');
     return { pdf, neededPassword };
   } catch (error) {
     pdf.destroy();

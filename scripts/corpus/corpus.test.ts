@@ -177,6 +177,7 @@ describe('with files', () => {
         'flatten',
         'crop',
         'properties',
+        'repair',
       ];
       for (const [file] of library.filter(
         ([, name]) => name !== 'damaged-truncated-in-dictionary',

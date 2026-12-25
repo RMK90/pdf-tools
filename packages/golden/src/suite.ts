@@ -17,6 +17,7 @@ import type {
   FormInfo,
   FormValues,
   RemoteContent,
+  RepairedFile,
   SizedParts,
   StampPlace,
 } from '@pdf-tools/pdf-core';
@@ -25,6 +26,8 @@ import { snapshotPdf, type PdfSnapshot } from './snapshot.ts';
 /** What the suite needs from an engine. Fits the one in a worker and one that is called directly. */
 export interface SuiteEngine {
   readonly open: (file: Blob, password?: string) => Promise<DocumentId>;
+  readonly openDamaged: (file: Blob, password?: string) => Promise<DocumentId>;
+  readonly repair: (id: DocumentId) => RepairedFile | Promise<RepairedFile>;
   readonly merge: (
     ids: readonly DocumentId[],
     options?: MergeOptions,
@@ -117,6 +120,8 @@ export type Operation =
   | { readonly type: 'compress-to-size'; readonly settings: SizeSettings }
   | { readonly type: 'protect'; readonly password: string; readonly forbid: Forbidden }
   | { readonly type: 'unlock' }
+  /** The input may be too damaged for "open". */
+  | { readonly type: 'repair' }
   | {
       readonly type: 'stamp';
       readonly contents: readonly Exclude<RemoteContent, { type: 'picture' }>[];
@@ -150,6 +155,14 @@ export async function runOperation(
   }
   if (operation.type === 'pictures')
     return finish(engine, await fromPictures(engine, operation.layout, inputs));
+  if (operation.type === 'repair') {
+    const [input] = inputs;
+    if (input === undefined) throw new Error('A case needs at least one file');
+    const damaged = await engine.openDamaged(new Blob([input.bytes]), input.password);
+    const repaired = await engine.repair(damaged);
+    if (!('file' in repaired)) throw new Error(`Not repaired: ${repaired.outcome}`);
+    return finish(engine, repaired.file, input.password);
+  }
   const ids: DocumentId[] = [];
   for (const { bytes, password } of inputs)
     ids.push(await engine.open(new Blob([bytes]), password));
@@ -208,7 +221,7 @@ async function resultOf(
   engine: SuiteEngine,
   operation: Exclude<
     Operation,
-    { type: 'pictures' | 'protect' | 'unlock' | 'parts' | 'parts-by-size' }
+    { type: 'pictures' | 'protect' | 'unlock' | 'repair' | 'parts' | 'parts-by-size' }
   >,
   ids: readonly DocumentId[],
   first: DocumentId,

@@ -49,6 +49,7 @@ export const en = {
   'tool.related': 'Related tools',
   'tool.notStarted': 'The tool has not started yet. The connection may have dropped.',
   'tool.retry': 'Try again',
+  'tool.tryRepair': 'The tool found a damaged file. This may bring its pages back:',
   'tool.faq': 'Frequently asked questions',
   // One of the two labels that Google allows above its ads, in the words of its own help pages.
   'ad.label': 'Advertisements',
@@ -92,6 +93,34 @@ export const en = {
   'unlock.password': 'The password is gone. This file opens freely.',
   'unlock.limits': 'The limits are gone. This file never needed a password to open.',
   'unlock.nothing': 'This file had no password and no limits, so you get it back unchanged.',
+  'repair.title.sound': 'No damage was found',
+  'repair.title.whole': 'All pages are back',
+  'repair.title.partly': 'Part of the file is back',
+  'repair.title.nothing': 'Nothing could be brought back',
+  'repair.sound': 'Every page can be read, so nothing was changed. Keep using your own file.',
+  'repair.whole': {
+    one: 'The new file has {count} page and opens like any other.',
+    other: 'The new file has {count} pages and opens like any other.',
+  },
+  'repair.partly': {
+    one: 'The new file has {count} page.',
+    other: 'The new file has {count} pages.',
+  },
+  'repair.order':
+    'The list of the pages was lost. Some pages may be missing, and their order may be wrong.',
+  'repair.empty': {
+    one: 'Page {pages} came back empty. What was on it is lost.',
+    other: 'Pages {pages} came back empty. What was on them is lost.',
+  },
+  'repair.pictures': {
+    one: 'Page {pages} has a picture that is lost or incomplete.',
+    other: 'Pages {pages} have pictures that are lost or incomplete.',
+  },
+  'repair.keep': 'If you can, get the file again from where it came from.',
+  'repair.end-missing':
+    'The end of this file is missing, as after a download that stopped. The part that is needed to read the pages was there. Download the file again, or ask the sender for it.',
+  'repair.unreadable':
+    'No page that can be read was found in this file. Get it again from where it came from.',
   'options.title': 'Options',
   'pages.label': 'Pages of {name}',
   'pages.page': 'Page {number}',

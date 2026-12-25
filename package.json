@@ -38,6 +38,7 @@
     "bench": "node scripts/bench/run.ts",
     "bench:ui": "node scripts/bench/ui.ts",
     "bench:pages": "node scripts/bench/pages.ts",
+    "bench:tools": "node scripts/bench/tools.ts",
     "bench:compress": "node scripts/bench/compress.ts",
     "bench:mobile": "node scripts/bench/mobile.ts",
     "bench:live": "node scripts/bench/live.ts",

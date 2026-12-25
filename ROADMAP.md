@@ -42,12 +42,14 @@ Suggested batches, one or two sessions each:
 
 **Goal:** tier 2 pipeline and the rule-based Arabic layer.
 
+**Batch before the gateway: browser tools (D-111, D-112).** Built in S22 while the gates of Phase 0 and Phase 1 are still open, since they need no server: `repair`; `convert-image` and `compress-image`; the Arabic text library and `pdf-to-text`; `crop-image`; `bates`; `compare`; `redact`, which stays on staging until the owner has checked it (D-114).
+
 1. Gateway, queue, sandboxed CPU worker, proof-of-work, rate limits, deletion guarantees
 2. `office-to-pdf`
-3. Arabic text rules library with ground-truth tests
-4. `pdf-to-text`, `pdf-to-word`, `pdf-to-excel` for digital files
-5. `edit-text`, `redact`, `compare`, `bates`
-6. `pdfa`, `repair`, `ocr-latin`
+3. Arabic text rules library with ground-truth tests on the corpus (the library itself: see the batch above)
+4. `pdf-to-word`, `pdf-to-excel` for digital files
+5. `edit-text`
+6. `pdfa`, `ocr-latin`
 7. Public results page comparing Arabic conversion quality against named competitors
 
 **Gate:** Arabic digital files convert measurably better than on the top five competitor sites, on the corpus, with results published.

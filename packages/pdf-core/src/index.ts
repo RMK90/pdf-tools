@@ -26,6 +26,7 @@ export {
   type SizedFile,
   type SizeSettings,
   type RemoteContent,
+  type RepairedFile,
   type StampPlace,
   type Stroke,
   type FontSet,

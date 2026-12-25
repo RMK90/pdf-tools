@@ -8,6 +8,7 @@ import {
   type SizeSettings,
   type StampPlace,
 } from '@pdf-tools/pdf-core';
+import { damageCases } from '../../../fixtures/damage-cases.ts';
 import { fieldsPng, photoJpeg } from '../../../fixtures/pictures.ts';
 import { AWKWARD_PASSWORD, fixture, fixtures } from '../../../fixtures/index.ts';
 import type { Operation, PlannedPage, SuiteInput } from './suite.ts';
@@ -148,6 +149,8 @@ export const goldenCases: readonly GoldenCase[] = [
     unlock(`encrypted-${name}`),
   ),
   unlock('structure'),
+  // Files that the engine opens by itself, that it does not, and that lost something for good.
+  ...['wrong offsets', 'list of pages lost', 'cut in half', 'locked, wrong offsets'].map(repair),
   // Text and lines on pages (docs/tools/stamps.md), also on turned and cropped ones.
   ...['plain', 'structure', 'geometry', 'encrypted-aes-256', 'forms'].map(stamp),
   // Text that people type (docs/tools/add-text.md), on pages of every kind.
@@ -377,6 +380,19 @@ function protect(
     name: `protect-${name}`,
     operation: { type: 'protect', password, forbid },
     inputs: inputs([name]),
+  };
+}
+
+/** A case of fixtures/damage-cases.ts, by its name there. */
+function repair(name: string): GoldenCase {
+  return {
+    name: `repair-${name.replaceAll(/\W+/g, '-')}`,
+    operation: { type: 'repair' },
+    inputs: () => {
+      const found = damageCases().find((item) => item.name === name);
+      if (found === undefined) throw new Error(`There is no case "${name}"`);
+      return [{ bytes: found.file, password: found.password }];
+    },
   };
 }
 

@@ -238,6 +238,18 @@ async function run(engine: Engine, { operations, pages, truthFile }: RunWork): P
       }
       await expectSaved(removed);
     },
+    /** Whatever it says, a file that opens for the other tools must not come back with fewer pages. */
+    async repair() {
+      const damaged = engine.openDamaged(openFile(file).source, password || undefined);
+      const result = engine.repair(damaged);
+      engine.close(damaged);
+      if (result.outcome === 'nothing') throw new WrongResult('empty');
+      if (!('file' in result)) return;
+      const bytes = new Uint8Array(await result.file.arrayBuffer());
+      const repaired = engine.open(bytesSource(bytes), password || undefined);
+      expectPages(repaired, engine.pageCount(id));
+      engine.close(repaired);
+    },
     /** The rules of docs/tools/compress.md: never larger, the same pages, the same text. */
     async compress() {
       const { file: result } = engine.compress(id, { preset: 'balanced' }, () => undefined);

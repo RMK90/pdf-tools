@@ -29,7 +29,7 @@ export const unlock: ToolDefinition = {
   id: 'unlock',
   slugs: { en: 'unlock-pdf', ar: 'إزالة-كلمة-السر-من-ملف-pdf' },
   group: 'protect',
-  related: ['protect', 'merge', 'compress', 'fill-form'],
+  related: ['protect', 'merge', 'compress', 'fill-form', 'repair'],
   options: z.strictObject({}),
   run: { kind: 'browser', operation: 'unlock', minFiles: 1 },
 };

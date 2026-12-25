@@ -1,8 +1,9 @@
 import type { ToolLabels } from '@pdf-tools/i18n';
 import { useId, useLayoutEffect, useRef } from 'preact/hooks';
 import { formatBytes } from './format.ts';
-import type { JobState } from './model.ts';
+import type { JobState, RepairReport } from './model.ts';
 import { PictureReportView } from './picture-report.tsx';
+import { RepairReportView } from './repair-report.tsx';
 import { SizeReportView } from './size-report.tsx';
 import { Parts, useLanguage } from './text.tsx';
 
@@ -37,6 +38,42 @@ export function Working({ job, labels, onCancel }: WorkingProps) {
   );
 }
 
+type Report = Extract<JobState, { type: 'done' }>['report'];
+const isRepair = (report: Report): report is RepairReport =>
+  report !== undefined && 'type' in report && report.type === 'repair';
+
+interface AnswerProps {
+  readonly report: RepairReport;
+  readonly onChange: () => void;
+  readonly onRestart: () => void;
+}
+
+/** What the work found out, when there is no file to hand over. */
+export function Answer({ report, onChange, onRestart }: AnswerProps) {
+  const { t } = useLanguage();
+  return (
+    <section class="job">
+      <StepHeading text={t(`repair.title.${report.outcome}`)} />
+      <RepairReportView report={report} />
+      <GoOn onChange={onChange} onRestart={onRestart} />
+    </section>
+  );
+}
+
+function GoOn({ onChange, onRestart }: Pick<AnswerProps, 'onChange' | 'onRestart'>) {
+  const { t } = useLanguage();
+  return (
+    <div class="job-actions">
+      <button type="button" class="button" data-kind="plain" onClick={onChange}>
+        {t('result.change')}
+      </button>
+      <button type="button" class="button" data-kind="plain" onClick={onRestart}>
+        {t('result.restart')}
+      </button>
+    </div>
+  );
+}
+
 interface ResultProps {
   readonly job: Extract<JobState, { type: 'done' }>;
   readonly labels: ToolLabels;
@@ -49,10 +86,13 @@ export function Result({ job, labels, onChange, onRestart, onAsPictures }: Resul
   const { locale, t, parts } = useLanguage();
   const { url, name, bytes, parts: files, report } = job;
   const listId = useId();
+  const headingOf = (of: Report) => (isRepair(of) ? t(`repair.title.${of.outcome}`) : undefined);
   return (
     <section class="job">
-      <StepHeading text={labels.done} />
-      {report === undefined || ('type' in report && report.type === 'unlock') ? (
+      <StepHeading text={headingOf(report) ?? labels.done} />
+      {isRepair(report) ? (
+        <RepairReportView report={report} />
+      ) : report === undefined || ('type' in report && report.type === 'unlock') ? (
         <p class="hint">
           {report !== undefined && `${t(`unlock.${report.had}`)} `}
           <bdi>{formatBytes(locale, bytes)}</bdi>
@@ -89,14 +129,7 @@ export function Result({ job, labels, onChange, onRestart, onAsPictures }: Resul
           </ul>
         </>
       )}
-      <div class="job-actions">
-        <button type="button" class="button" data-kind="plain" onClick={onChange}>
-          {t('result.change')}
-        </button>
-        <button type="button" class="button" data-kind="plain" onClick={onRestart}>
-          {t('result.restart')}
-        </button>
-      </div>
+      <GoOn onChange={onChange} onRestart={onRestart} />
     </section>
   );
 }

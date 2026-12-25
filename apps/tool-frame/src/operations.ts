@@ -140,6 +140,18 @@ export const operations: Readonly<Record<ToolRunner['operation'], WorkspaceSetup
     return changed(engine, task, '-properties.pdf', (id) => engine.setProperties(id, properties));
   },
 
+  repair: async (engine, task, onProgress) => {
+    const { id, name } = oneFile(task);
+    const result = await engine.repair(id, onProgress);
+    if (!('file' in result)) return { report: { type: 'repair', ...result } };
+    const { file, ...found } = result;
+    return {
+      name: resultName(name, '-repaired.pdf'),
+      blob: file,
+      report: { type: 'repair', ...found },
+    };
+  },
+
   compress: async (engine, task, onProgress) => {
     const { id, name, size } = oneFile(task);
     const original = await firstPage(engine, id);
