@@ -49,7 +49,10 @@ function show(
     readsProperties: tool.run.editsProperties === true,
     ...(tool.run.writesText === true ? { textFonts: fontsFor(tool.run) } : {}),
     readStampPicture,
-    planStamps: tool.run.stage === 'preview' ? plannerOf(tool.run.operation) : undefined,
+    planStamps:
+      tool.run.stage === 'preview' || tool.run.stage === 'header'
+        ? plannerOf(tool.run.operation)
+        : undefined,
     maxBytes,
     startEngine: () => (session = startEngine({ withMore: tool.run.needsMoreEngine === true })),
     operate: operations[tool.run.operation],

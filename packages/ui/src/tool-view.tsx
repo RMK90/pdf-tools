@@ -1,4 +1,4 @@
-import { isolate, type Locale } from '@pdf-tools/i18n';
+import { isolate, locales, type Locale } from '@pdf-tools/i18n';
 import type { DocumentProperties, FormValues, PicturePixels } from '@pdf-tools/pdf-core';
 import type { FrameTool, PageGridSetup, ToolRunner } from '@pdf-tools/tools';
 import { render } from 'preact';
@@ -14,6 +14,7 @@ import type { Box } from './placement.ts';
 import { addBoxes, noBoxes, redactMarks } from './redact-boxes.ts';
 import { RedactTool } from './redact-tool.tsx';
 import { PropertiesForm } from './properties-form.tsx';
+import { HeaderSlots, HeaderStarts } from './header-slots.tsx';
 import { FormFill } from './form-fill.tsx';
 import { formatBytes } from './format.ts';
 import { Answer, Result, Working } from './job.tsx';
@@ -64,7 +65,12 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
   const [state, setState] = useState(model.state);
   useEffect(() => model.subscribe(setState), [model]);
   // Kept here, so that the choices survive a look at the result.
-  const [options, setOptions] = useState(() => ({ ...defaultsOf(tool.fields), ...preset }));
+  const [options, setOptions] = useState<OptionValues>(() => ({
+    ...defaultsOf(tool.fields),
+    // A header in an Arabic page is most likely for an Arabic document.
+    ...(tool.run.stage === 'header' ? { direction: locales[locale].dir } : {}),
+    ...preset,
+  }));
   // Always the same function, so that listeners on the page are set up once.
   const [addFiles] = useState(() => (files: readonly File[]) => {
     model.add(files);
@@ -113,6 +119,7 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
       return shownProperties === undefined ? undefined : { properties: shownProperties };
     }
     if (tool.run.cropsPicture === true) return crop && { crop: crop.box };
+    if (tool.run.stage === 'header') return {};
     if (tool.run.stage === 'preview') return picture === undefined ? {} : { picture };
     if (tool.run.asksNewPassword !== true) return {};
     const password = newPassword.current?.take();
@@ -126,6 +133,7 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
         return texts.items.length === 0 ? 'text.needsOne' : undefined;
       case 'redact':
         return redacted.boxes.length === 0 ? 'redact.needsOne' : undefined;
+      case 'header':
       case 'preview': {
         // A number is enough. The text around it is up to people.
         if (tool.run.numbersFiles === true) return undefined;
@@ -286,6 +294,27 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
             {needsPicture && <StampPicture model={model} onPicture={setPicture} />}
             {panel}
             {which}
+          </StampPreview>
+        );
+      case 'header':
+        return (
+          <StampPreview
+            {...common}
+            options={options}
+            picture={undefined}
+            firstFile={undefined}
+            over={(shape) => <HeaderSlots shape={shape} options={options} onOptions={change} />}
+          >
+            <HeaderStarts options={options} onOptions={change} />
+            <OptionsPanel
+              // The texts are written on the page.
+              fields={tool.fields.filter(({ type }) => type !== 'text')}
+              labels={labels.options}
+              values={options}
+              onChange={(name, value) => {
+                change({ [name]: value });
+              }}
+            />
           </StampPreview>
         );
       case undefined:

@@ -47,10 +47,9 @@ export interface ToolRunner {
     | 'redact';
   /**
    * Shows one page at a time, large: to put signatures or text on it, to fill in its form, to see what the
-   * options put there, to crop it, or to
-   * mark what goes. A tool that takes several files shows the first.
+   * options put there, to write its header and footer, to crop it, or to mark what goes. A tool that takes several files shows the first.
    */
-  readonly stage?: 'sign' | 'text' | 'form' | 'preview' | 'crop' | 'redact';
+  readonly stage?: 'sign' | 'text' | 'form' | 'preview' | 'header' | 'crop' | 'redact';
   /** Shows what the file says about itself, to be changed. */
   readonly editsProperties?: true;
   /** Shows the picture that was chosen, with a box around the part that stays. */

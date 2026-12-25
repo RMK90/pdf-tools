@@ -1299,6 +1299,87 @@
   inline-size: 100%;
   block-size: 100%;
 }
+.slots {
+  position: absolute;
+  inset: 0;
+}
+.slot {
+  position: absolute;
+  inline-size: 32%;
+  padding: 0;
+  border: 1px dashed var(--color-paper-mark);
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--color-paper-mark);
+  font-size: 1.25rem;
+  cursor: text;
+}
+.slot[data-empty='true'],
+.slot:hover {
+  background: color-mix(in srgb, var(--color-paper-mark) 8%, transparent);
+}
+.slot[aria-expanded='true'] {
+  border: 2px solid var(--color-paper-mark);
+}
+.slot:focus-visible {
+  outline: 2px solid var(--color-paper-mark);
+  outline-offset: 2px;
+}
+.slot[data-place^='top'] {
+  inset-block-start: 0;
+}
+.slot[data-place^='bottom'] {
+  inset-block-end: 0;
+}
+.slot[data-place$='left'] {
+  inset-inline-start: 0;
+}
+.slot[data-place$='center'] {
+  inset-inline-start: 34%;
+}
+.slot[data-place$='right'] {
+  inset-inline-end: 0;
+}
+/* Beside the place that is chosen, never over it. */
+.slot-field {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0;
+  display: grid;
+  gap: var(--space-2);
+  max-inline-size: 28rem;
+  margin-inline: auto;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-button);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.slot-field label {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-small);
+}
+.slot-field .text-input {
+  inline-size: 100%;
+  max-inline-size: none;
+}
+.slot-inserts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.slot-inserts .button {
+  padding-inline: var(--space-2);
+  font-size: var(--text-small);
+}
+.slot-starts {
+  display: grid;
+  gap: var(--space-2);
+}
+.slot-title {
+  font-weight: var(--weight-strong);
+}
 .colour-input {
   inline-size: 5rem;
   block-size: var(--size-control);

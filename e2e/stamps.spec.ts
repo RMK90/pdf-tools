@@ -59,6 +59,13 @@ async function save(page: Page, frame: Frame, ui: Ui) {
   return { name, pdf: openPdf(bytes), bytes };
 }
 
+/** Types into one of the six places on the page. */
+async function writeAt(frame: Frame, place: string, text: string) {
+  await press(frame.locator(`[data-slot=${place}]`));
+  await expect(frame.locator('[data-slot-text]')).toBeFocused();
+  await frame.locator('[data-slot-text]').fill(text);
+}
+
 /** Everything that was written on the page, in letters of one weight. */
 function expectWeight(pdf: mupdf.PDFDocument, page: number, isBold: boolean) {
   const fonts = writtenFonts(pdf.loadPage(page));
@@ -104,9 +111,8 @@ const work: Record<
   'header-footer': async (page, frame, ui, locale, isBold) => {
     const title = locale === 'ar' ? 'تقرير' : 'Report';
     await expect(ui.start).toBeDisabled();
-    if (locale === 'ar') await tick(ui.choice('direction', 'rtl'));
-    await ui.field('headerStart').fill(title);
-    await ui.field('footerCenter').fill('{page} / {pages}');
+    await writeAt(frame, 'headerStart', title);
+    await writeAt(frame, 'footerCenter', '{page} / {pages}');
     await expect(ui.shown).toHaveCount(2);
     const { name, pdf } = await save(page, frame, ui);
     expect(name).toBe('report-header-footer.pdf');
@@ -236,7 +242,10 @@ for (const id of ids) {
       await tick(ui.choice('position', 'middle-center'));
       await ui.field('opacity').fill('100');
     }
-    for (const [name, value] of Object.entries(compared[id])) await ui.field(name).fill(value);
+    for (const [name, value] of Object.entries(compared[id])) {
+      if (name === 'headerCenter') await writeAt(frame, name, value);
+      else await ui.field(name).fill(value);
+    }
     await ui.field(id === 'watermark' ? 'opacity' : 'size').blur();
     await expect(ui.shown).toHaveCount(1);
 
@@ -333,13 +342,99 @@ test('a picture under the pages is the watermark', async ({ page }) => {
 
 test('letters that no font has are refused while typing', async ({ page }) => {
   const { frame, ui } = await open(page, 'header-footer');
-  await ui.field('headerEnd').fill('漢字');
+  await writeAt(frame, 'headerEnd', '漢字');
   await expect(frame.getByText(ui.t('sign.noLetters'))).toBeVisible();
-  await ui.field('headerEnd').fill('Kanji');
+  await writeAt(frame, 'headerEnd', 'Kanji');
   await expect(frame.getByText(ui.t('sign.noLetters'))).toHaveCount(0);
-  await ui.field('headerEnd').fill('漢字');
+  await writeAt(frame, 'headerEnd', '漢字');
   await press(ui.start);
   await expect(frame.getByText(ui.t('error.unsupported-text'))).toBeVisible(WORK);
+});
+
+for (const locale of both) {
+  test(`header-footer, ${locale}: what is typed shows in its place, which mirrors`, async ({
+    page,
+  }) => {
+    const { frame, ui } = await open(page, 'header-footer', locale);
+    const slots = frame.locator('[data-slot]');
+    await expect(slots).toHaveCount(6);
+    const middleOf = async (at: ReturnType<Frame['locator']>) => {
+      const box = await at.boundingBox();
+      if (box === null) throw new Error('Not in view');
+      return [box.x + box.width / 2, box.y + box.height / 2] as const;
+    };
+    const names = [
+      'headerStart',
+      'headerCenter',
+      'headerEnd',
+      'footerStart',
+      'footerCenter',
+      'footerEnd',
+    ];
+    const at = new Map<string, readonly [number, number]>();
+    for (const name of names) at.set(name, await middleOf(frame.locator(`[data-slot=${name}]`)));
+    const x = (name: string) => at.get(name)?.[0] ?? 0;
+    // The start of a line is on the right in Arabic.
+    const sign = locale === 'ar' ? -1 : 1;
+    expect((x('headerCenter') - x('headerStart')) * sign).toBeGreaterThan(50);
+    expect((x('footerEnd') - x('footerCenter')) * sign).toBeGreaterThan(50);
+
+    for (const [index, name] of names.entries()) {
+      await writeAt(frame, name, `T${String(index)}`);
+      await expect(ui.shown).toHaveCount(index + 1);
+      const slot = await frame.locator(`[data-slot=${name}]`).boundingBox();
+      const [left, top] = await middleOf(ui.shown.nth(index));
+      if (slot === null) throw new Error('No place');
+      expect(left > slot.x && left < slot.x + slot.width).toBe(true);
+      expect(top > slot.y && top < slot.y + slot.height).toBe(true);
+    }
+  });
+}
+
+test('header-footer: buttons write page numbers and the date, and nobody types braces', async ({
+  page,
+}) => {
+  const { frame, ui } = await open(page, 'header-footer');
+  await writeAt(frame, 'headerStart', 'Report ');
+  await press(frame.getByRole('button', { name: ui.t('header.insertPage'), exact: true }));
+  await expect(frame.locator('[data-slot-text]')).toBeFocused();
+  await press(frame.locator('[data-slot=headerEnd]'));
+  await press(frame.getByRole('button', { name: ui.t('header.insertDate'), exact: true }));
+  await press(frame.locator('[data-slot=footerEnd]'));
+  await press(frame.getByRole('button', { name: ui.t('header.insertCount'), exact: true }));
+  await expect(ui.shown).toHaveCount(3);
+  const { pdf } = await save(page, frame, ui);
+  expect(textOf(pdf, 1)).toContain('Report 2');
+  expect(textOf(pdf, 1)).toContain('Page 2 of 3');
+  expect(textOf(pdf, 1)).toContain(String(new Date().getFullYear()));
+});
+
+test('header-footer: a ready start is one press, and leaves other places alone', async ({
+  page,
+}) => {
+  const { frame, ui } = await open(page, 'header-footer');
+  await writeAt(frame, 'headerStart', 'Report');
+  await press(frame.getByRole('button', { name: ui.t('header.start.page') }));
+  await expect(ui.shown).toHaveCount(2);
+  const { pdf } = await save(page, frame, ui);
+  expect(textOf(pdf, 2)).toContain('Report');
+  expect(writtenLines(pdf.loadPage(2))).toContain('3');
+});
+
+test('header-footer: works with the keyboard alone', async ({ page }) => {
+  const { frame, ui } = await open(page, 'header-footer');
+  const slot = frame.locator('[data-slot=headerCenter]');
+  await slot.focus();
+  await page.keyboard.press('Enter');
+  await expect(frame.locator('[data-slot-text]')).toBeFocused();
+  await page.keyboard.type('Title');
+  await page.keyboard.press('Escape');
+  await expect(frame.locator('[data-slot-text]')).toHaveCount(0);
+  await expect(slot).toBeFocused();
+  await expect(slot).toHaveAccessibleName(/Title/);
+  await ui.start.focus();
+  await page.keyboard.press('Enter');
+  await expect(frame.getByRole('heading', { name: ui.labels.done })).toBeFocused(WORK);
 });
 
 test('numbering that begins after the last page is explained', async ({ page }) => {
@@ -352,20 +447,21 @@ test('numbering that begins after the last page is explained', async ({ page }) 
 
 for (const [id, field] of [
   ['page-numbers', 'size'],
-  ['header-footer', 'headerCenter'],
+  ['header-footer', 'size'],
   ['watermark', 'text'],
 ] as const) {
-  test(`${id}: works with the keyboard alone`, async ({ page }) => {
-    const { frame, ui } = await open(page, id);
-    await ui.field(field).focus();
-    await page.keyboard.press('ControlOrMeta+a');
-    await page.keyboard.type('12');
-    await page.keyboard.press('Tab');
-    await expect(ui.shown).toHaveCount(1);
-    await ui.start.focus();
-    await page.keyboard.press('Enter');
-    await expect(frame.getByRole('heading', { name: ui.labels.done })).toBeFocused(WORK);
-  });
+  if (id !== 'header-footer')
+    test(`${id}: works with the keyboard alone`, async ({ page }) => {
+      const { frame, ui } = await open(page, id);
+      await ui.field(field).focus();
+      await page.keyboard.press('ControlOrMeta+a');
+      await page.keyboard.type('12');
+      await page.keyboard.press('Tab');
+      await expect(ui.shown).toHaveCount(1);
+      await ui.start.focus();
+      await page.keyboard.press('Enter');
+      await expect(frame.getByRole('heading', { name: ui.labels.done })).toBeFocused(WORK);
+    });
 
   test(`${id}: the result of a file that needs a password needs the same one`, async ({ page }) => {
     const pdf = openPdf(fixture('plain').make());
@@ -383,6 +479,7 @@ for (const [id, field] of [
     await press(frame.getByRole('button', { name: ui.t('password.submit'), exact: true }));
     await expect(ui.stage).toHaveAttribute('data-drawn', 'true', WORK);
     await unfold(frame);
+    if (id === 'header-footer') await writeAt(frame, 'headerCenter', 'Title');
     await ui.field(field).fill('12');
     const { bytes } = await save(page, frame, ui);
     expect(openPdf(bytes).needsPassword()).toBe(true);

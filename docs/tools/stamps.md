@@ -77,3 +77,14 @@ told. Old numbers and headers are part of the page and stay.
 ## Speed of `bates`
 
 `pnpm bench:tools bates`, a file of the size named together with one of 10 MB, on the development computer: 100 MB in 1.4 to 1.6 s, 2,000 pages in 1.5 to 1.6 s. The longest stall is 17 ms in Chromium, 13 ms in Firefox and 44 ms in WebKit. The engine needs 528 MB for 200 MB.
+
+## Writing on the page (`header-footer`)
+
+Code: `packages/ui/src/header-slots.tsx`.
+
+- Six places lie on the picture of the page, where the text will print. They mirror with the direction of the
+  document, which begins with that of the page's language. Selecting one opens a field next to it, never over it.
+- Buttons write the page number, "Page X of Y" in the language of the document, and the date. They write the same
+  words in braces as before, so the plan and the results are the same.
+- A ready start fills only the places it names. What is written elsewhere stays.
+- Direction, digits, distance, size and bold are under "More options".
