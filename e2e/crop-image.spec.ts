@@ -58,8 +58,8 @@ for (const locale of both) {
         await expect(box(frame)).toBeVisible(WORK);
       },
       async operate() {
-        // The top left quarter, which has one colour. The picture stands upright, as it is seen.
-        await drag(page, frame, [0.1, 0.1], [0.45, 0.45]);
+        // The top left quarter, which has one colour, begun away from the handles. The picture stands upright, as it is seen.
+        await drag(page, frame, [0.45, 0.45], [0.1, 0.1]);
         await press(ui.start);
         const { name, bytes } = await result(page, resultLink(frame));
         expect(name).toBe('IMG_1-cropped.jpg');
