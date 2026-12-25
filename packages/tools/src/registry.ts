@@ -14,7 +14,7 @@ import { deletePages, extractPages, reorder, rotate, split } from './page-tools.
 import { protect, unlock } from './protection.ts';
 import { repair } from './repair.ts';
 import { addText, fillForm, flatten, sign } from './signing.ts';
-import { headerFooter, pageNumbers, watermark } from './stamps.ts';
+import { bates, headerFooter, pageNumbers, watermark } from './stamps.ts';
 import { pdfToText } from './text.ts';
 import type { ToolDefinition } from './types.ts';
 import { findRegistryProblems } from './validate.ts';
@@ -40,6 +40,7 @@ export const tools: readonly ToolDefinition[] = [
   flatten,
   watermark,
   pageNumbers,
+  bates,
   headerFooter,
   crop,
   metadata,

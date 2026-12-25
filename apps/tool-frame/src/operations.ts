@@ -6,13 +6,13 @@ import type {
   SaveOptions,
 } from '@pdf-tools/pdf-core';
 import type { ToolRunner } from '@pdf-tools/tools';
-import { keptPages, outputParts, type PageChoice, type PageItem } from '@pdf-tools/ui';
+import { batesFirsts, keptPages, outputParts, type PageChoice, type PageItem } from '@pdf-tools/ui';
 import { targetBytes } from './compress-plan.ts';
 import { planCrops } from './cropping.ts';
 import { resultName } from './names.ts';
 import { pageSuffix, partSuffix } from './split-plan.ts';
 import { imagesToPdf, resizeImage } from './pictures/operations.ts';
-import { stampPlanners, type StampPlanner } from './stamping.ts';
+import { batesStamps, stampPlanners, type StampPlanner } from './stamping.ts';
 import type { LocalOperation, NamedBlob, Output, Task, WorkspaceSetup } from './workspace.ts';
 
 /** Making a document is followed by saving it, which cannot report how far it is. */
@@ -111,6 +111,29 @@ export const operations: Readonly<Record<ToolRunner['operation'], WorkspaceSetup
     stamped(engine, task, stampPlanners['page-numbers'], '-numbered.pdf', onProgress),
   'header-footer': (engine, task, onProgress) =>
     stamped(engine, task, stampPlanners['header-footer'], '-header-footer.pdf', onProgress),
+
+  bates: async (engine, { ids, names, options }, onProgress) => {
+    const shapes = await Promise.all(ids.map((id) => engine.pageSizes(id)));
+    const firsts = batesFirsts(
+      Number(options['start']),
+      shapes.map(({ length }) => length),
+    );
+    const all = shapes.reduce((sum, { length }) => sum + length, 0);
+    const parts: NamedBlob[] = [];
+    let done = 0;
+    // One after another, so that only one copy at a time is in the engine.
+    for (const [index, id] of ids.entries()) {
+      const pages = (shapes[index] ?? []).map(([width, height]) => ({ width, height }));
+      const { contents, places } = batesStamps(options, firsts[index] ?? 0, pages);
+      const copy = await engine.stamp(id, contents, places, (share) => {
+        onProgress(((done + share * pages.length) / all) * SHARE_OF_MAKING);
+      });
+      const blob = await saveAndClose(engine, copy, { protectLike: id });
+      parts.push({ name: resultName(names[index] ?? '', '-numbered.pdf'), blob });
+      done += pages.length;
+    }
+    return together(engine, parts, 'numbered-files.zip');
+  },
 
   'fill-form': async (engine, task) => {
     const flatten = task.options['flatten'] === true;

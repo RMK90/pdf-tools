@@ -59,6 +59,8 @@ test('pages have the addresses that people search for', () => {
       '/ar/تحويل-pdf-إلى-نص/',
       '/en/crop-image/',
       '/ar/قص-الصور/',
+      '/en/bates-numbering-pdf/',
+      '/ar/ترقيم-ملفات-pdf/',
     ]),
   );
 });
@@ -68,6 +70,7 @@ test('only tools that offer bold load the bold fonts', () => {
   const loads = tools.filter(({ run }) => run.offersBold === true);
   expect(loads.map(({ id }) => id).toSorted()).toEqual([
     'add-text',
+    'bates',
     'header-footer',
     'page-numbers',
     'watermark',
@@ -76,6 +79,7 @@ test('only tools that offer bold load the bold fonts', () => {
     optionFields(options).some(({ name }) => name === 'bold'),
   );
   expect(hasSwitch.map(({ id }) => id).toSorted()).toEqual([
+    'bates',
     'header-footer',
     'page-numbers',
     'watermark',

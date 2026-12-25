@@ -7,6 +7,7 @@ import {
   type WorkInput,
 } from '@pdf-tools/ui';
 import {
+  batesPlan,
   headerFooterPlan,
   pageNumberPlan,
   watermarkPlaces,
@@ -57,6 +58,10 @@ export const stampPlanners = {
   'page-numbers': (_engine, { options, pages }) =>
     Promise.resolve(pageNumberPlan(options as unknown as PageNumberOptions, pages.shapes)),
 
+  /** Of the first file, which the preview shows. The work gives the others their first number. */
+  bates: (_engine, { options, pages }) =>
+    Promise.resolve(batesStamps(options, Number(options['start']), pages.shapes)),
+
   'header-footer': (_engine, { options, pages }) => {
     const wanted = options as unknown as HeaderFooterOptions;
     // By the direction of the document, which says more about its language than the page does.
@@ -65,6 +70,18 @@ export const stampPlanners = {
     return Promise.resolve(headerFooterPlan(wanted, pages.shapes, date.format(new Date())));
   },
 } satisfies Record<string, StampPlanner>;
+
+export const batesStamps = (
+  options: OptionValues,
+  first: number,
+  shapes: PagesState['shapes'],
+): StampInput =>
+  batesPlan(
+    options,
+    first,
+    directionOf(`${String(options['prefix'])}${String(options['suffix'])}`),
+    shapes,
+  );
 
 const directionOf = (text: string) =>
   /^[^\p{L}]*[\p{Script=Arabic}\p{Script=Hebrew}]/u.test(text) ? 'rtl' : 'ltr';

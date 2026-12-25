@@ -528,3 +528,77 @@ Made from the sources of the pages, one section per batch, for the review of the
 | `cropImage.box` | The part that stays | الجزء الذي يبقى |
 | `cropImage.size` | The box has {size} pixels. | في المربع {size} بكسل. |
 | `cropImage.enlarged` | That is less than the size you chose, so the result can look soft. | هذا أقل من المقاس الذي اخترته، فقد تبدو النتيجة أقل وضوحًا. |
+
+## Batch E: `bates`
+
+### `bates`
+
+#### English
+
+- Title: Bates numbering for PDF online free - add Bates stamps
+- Description: Put Bates stamps on one PDF or on multiple PDFs at once. The count runs on from file to file, with your own text around it, and nothing is uploaded.
+- H1: Add Bates numbers to PDFs
+- Introduction: Give every page in a set of files a number that occurs only once, such as ABC-000123. The list shows where each file begins and ends before you start.
+- Steps:
+  1. Add all the files of the set.
+  2. Bring them into the right order.
+  3. Write the text around the number, and choose the first number and how many digits it has.
+  4. Compare the numbers in the list, then select “Number the files” and download them.
+- Questions:
+  - **What is Bates numbering?** A way to mark a set of documents so that each page can be named without doubt. Law firms, auditors and archives use it: “see ABC-000123” means one page and no other.
+  - **Which file gets the first numbers?** The one at the top of the list. When you move a file, the first and last number of every file change with it, and you see that at once.
+  - **How do I continue an earlier set?** Enter the number that follows the last one you gave out, with the same text and the same count of digits.
+  - **What happens after 999 with three digits?** 1000 follows. A number is never cut and never starts again. Choose enough digits from the beginning, and your files and lists sort in the right order.
+  - **Do I get one PDF or several?** As many as you added. You can download them one by one or together in a ZIP file. If you need a single PDF, merge the files first and number the result.
+  - **Can the stamps be found by search?** Yes, they are text and not a picture. That also means that a PDF editor can change them. If that worries you, protect the finished files.
+
+#### Arabic
+
+- Title: ترقيم ملفات PDF بتسلسل واحد مجانًا - ترقيم Bates
+- Description: رقّم عدة ملفات PDF بتسلسل واحد يستمر من ملف إلى الذي يليه، مع نص قبل الرقم أو بعده وأصفار في أوله. مجانًا ومن دون رفع الملفات.
+- H1: ترقيم ملفات PDF بتسلسل واحد
+- Introduction: أعطِ كل صفحة في مجموعة ملفات رقمًا لا يتكرر، مثل ABC-000123. تعرض القائمة أول رقم وآخر رقم في كل ملف قبل أن تبدأ.
+- Steps:
+  1. أضف كل ملفات المجموعة.
+  2. رتّبها بالترتيب الصحيح.
+  3. اكتب النص الذي يحيط بالرقم، واختر الرقم الأول وعدد خاناته.
+  4. راجع الأرقام في القائمة، ثم اضغط «رقّم الملفات» ونزّلها.
+- Questions:
+  - **ما هو ترقيم Bates؟** طريقة لوسم مجموعة مستندات حتى تشير إلى أي صفحة منها بلا لبس. تستخدمها مكاتب المحاماة والمدققون ودور الأرشيف: «انظر ABC-000123» تعني صفحة واحدة لا غير.
+  - **أي ملف يأخذ الأرقام الأولى؟** الملف الأول في القائمة. وعندما تنقل ملفًا يتغير معه أول رقم وآخر رقم في كل ملف، وترى ذلك فورًا.
+  - **كيف أكمل مجموعة رقّمتها من قبل؟** أدخل الرقم الذي يلي آخر رقم استخدمته، مع النص نفسه وعدد الخانات نفسه.
+  - **ماذا يأتي بعد 999 إذا اخترت ثلاث خانات؟** يأتي 1000. لا تقطع الأداة أي رقم ولا تعود إلى البداية. اختر عدد خانات كافيًا من أول مرة لتبقى ملفاتك وقوائمك مرتبة.
+  - **هل أحصل على ملف واحد أم على عدة ملفات؟** على عدد الملفات التي أضفتها، واحدًا واحدًا أو معًا في ملف ZIP. وإن أردت ملفًا واحدًا، فادمج الملفات أولًا ثم رقّم الناتج.
+  - **هل يجد البحث هذه الأرقام؟** نعم، فهي نص وليست صورة. ويعني ذلك أيضًا أن برنامج تحرير PDF يستطيع تغييرها. وإن كان ذلك يقلقك، فاحمِ الملفات بعد ترقيمها.
+
+#### Card, search words and tool
+
+- Card: One sequence of numbers over several files. | رقّم صفحات عدة ملفات بتسلسل واحد.
+- Search words: bates stamp pdf, multiple pdfs, legal, exhibit, sequence, numbering | ترقيم، تسلسل، أرقام متسلسلة، عدة ملفات، مستندات قانونية، bates
+- start: Number the files | رقّم الملفات
+- working: Numbering the pages… | جارٍ ترقيم الصفحات…
+- done: Your numbered files are ready. | ملفاتك المرقّمة جاهزة.
+- options.prefix.label: Text before the number | النص قبل الرقم
+- options.start.label: First number | الرقم الأول
+- options.length.label: Digits of a number, with zeros in front | عدد خانات الرقم، مع أصفار في أوله
+- options.suffix.label: Text after the number | النص بعد الرقم
+- options.position.label: Place | المكان
+- options.position.choices.bottom-right: Bottom right | أسفل اليمين
+- options.position.choices.bottom-center: Bottom centre | أسفل الوسط
+- options.position.choices.bottom-left: Bottom left | أسفل اليسار
+- options.position.choices.top-right: Top right | أعلى اليمين
+- options.position.choices.top-center: Top centre | أعلى الوسط
+- options.position.choices.top-left: Top left | أعلى اليسار
+- options.digits.label: Digits | شكل الأرقام
+- options.digits.choices.western: 1 2 3 | 1 2 3
+- options.digits.choices.arabic: ١ ٢ ٣ | ١ ٢ ٣
+- options.margin.label: Distance from the edge, in millimetres | المسافة من الحافة، بالمليمتر
+- options.size.label: Size of the letters, in points | حجم الخط، بالنقاط
+- options.bold.label: Bold | خط عريض
+
+### Messages
+
+| Key | English | Arabic |
+| --- | --- | --- |
+| `stamp.firstFile` | This is {name}, the first file in the list. | هذا {name}، الملف الأول في القائمة. |
+| `bates.range` | {first} to {last} | من {first} إلى {last} |

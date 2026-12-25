@@ -7,6 +7,7 @@ import { FileList } from './file-list.tsx';
 import { FilePicker } from './file-picker.tsx';
 import { cropProblem, type CropProblem } from './crop.ts';
 import { CropStage } from './crop-stage.tsx';
+import { batesFirsts, batesNumber } from './bates.ts';
 import { cropTarget, startCrop } from './picture-crop.ts';
 import { PictureCropStage } from './picture-crop-stage.tsx';
 import type { Box } from './placement.ts';
@@ -105,6 +106,8 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
       case 'text':
         return texts.items.length === 0 ? 'text.needsOne' : undefined;
       case 'preview': {
+        // A number is enough. The text around it is up to people.
+        if (tool.run.numbersFiles === true) return undefined;
         const texts = tool.fields.filter(({ type }) => type === 'text').map(({ name }) => name);
         const count = state.pages?.items.length ?? 1;
         return stampProblem(options, texts, needsPicture, picture, count);
@@ -184,6 +187,7 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
               model.remove(key);
             }}
             onUnlock={(key, password) => void model.unlock(key, password)}
+            {...(tool.run.numbersFiles === true ? { numbers: numbersOf(state, options) } : {})}
           />
           {grid !== undefined && pages !== undefined && files[0] !== undefined && (
             <PageGrid
@@ -263,6 +267,7 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
               pages={pages}
               options={options}
               picture={needsPicture ? picture : undefined}
+              firstFile={files.length > 1 ? files[0]?.file.name : undefined}
             />
           )}
           <Start
@@ -286,6 +291,16 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
       />
     </div>
   );
+}
+
+/** The first and last number of each file, as far as its pages and those before it are known. */
+function numbersOf({ files }: ToolState, options: OptionValues) {
+  const counts = files.map(({ state }) => (state.type === 'ready' ? state.pages : undefined));
+  return batesFirsts(Number(options['start']), counts).map((first, index) => {
+    const count = counts[index];
+    if (first === undefined || count === undefined) return undefined;
+    return [batesNumber(options, first), batesNumber(options, first + count - 1)] as const;
+  });
 }
 
 /** What to crop, and the box that stays: the one that was drawn, or as large as it can be. */

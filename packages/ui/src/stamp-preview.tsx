@@ -1,4 +1,5 @@
 import type { DrawnStamp, PicturePixels, RemoteContent, StampPlace } from '@pdf-tools/pdf-core';
+import { isolate } from '@pdf-tools/i18n';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Picture } from './file-list.tsx';
 import type { OptionValues, ToolModel } from './model.ts';
@@ -12,6 +13,8 @@ interface Props {
   readonly pages: PagesState;
   readonly options: OptionValues;
   readonly picture: PicturePixels | undefined;
+  /** Name of the file shown, where there are others. */
+  readonly firstFile: string | undefined;
 }
 
 interface Shown {
@@ -24,7 +27,7 @@ const PAUSE = 150;
 const PICTURE_PIXELS = 900;
 
 /** One page with what will be on it, drawn from the same plan as the document. */
-export function StampPreview({ model, pages, options, picture }: Props) {
+export function StampPreview({ model, pages, options, picture, firstFile }: Props) {
   const { t } = useLanguage();
   const [page, setPage] = useState(0);
   const [shown, setShown] = useState<readonly Shown[]>([]);
@@ -58,6 +61,9 @@ export function StampPreview({ model, pages, options, picture }: Props) {
   const shape = shapes[page];
   return (
     <section class="form-fill" aria-label={t('stamp.preview')}>
+      {firstFile !== undefined && (
+        <p class="hint">{t('stamp.firstFile', { name: isolate(firstFile) })}</p>
+      )}
       <PageStage shapes={shapes} images={model.pageImages} page={page} onPage={setPage}>
         {shape !== undefined &&
           shown.map(({ place, drawn }, index) => {

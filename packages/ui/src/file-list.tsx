@@ -13,9 +13,11 @@ interface Props {
   readonly onMove: (from: number, to: number) => void;
   readonly onRemove: (key: string) => void;
   readonly onUnlock: (key: string, password: string) => void;
+  /** The first and last number of each file, for the tool that numbers them. */
+  readonly numbers?: readonly (readonly [first: string, last: string] | undefined)[];
 }
 
-export function FileList({ files, canReorder, onMove, onRemove, onUnlock }: Props) {
+export function FileList({ files, canReorder, onMove, onRemove, onUnlock, numbers }: Props) {
   const { t } = useLanguage();
   const { list, rowProps } = useReorder(onMove);
   /** What to focus after the next change, since rows that move or go lose the focus. */
@@ -80,6 +82,7 @@ export function FileList({ files, canReorder, onMove, onRemove, onUnlock }: Prop
                 <bdi data-name="">{file.name}</bdi>
               </p>
               <Details entry={entry} />
+              {numbers?.[index] !== undefined && <Numbers of={numbers[index]} />}
             </div>
             <div class="file-actions">
               {canReorder && mover(-1, index === 0)}
@@ -109,6 +112,19 @@ export function FileList({ files, canReorder, onMove, onRemove, onUnlock }: Prop
         );
       })}
     </ol>
+  );
+}
+
+function Numbers({ of: [first, last] }: { of: readonly [string, string] }) {
+  const { t } = useLanguage();
+  return (
+    <p class="file-numbers" data-numbers="">
+      {first === last ? (
+        <bdi>{first}</bdi>
+      ) : (
+        t('bates.range', { first: isolate(first), last: isolate(last) })
+      )}
+    </p>
   );
 }
 

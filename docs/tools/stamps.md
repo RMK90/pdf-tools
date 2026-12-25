@@ -29,6 +29,20 @@ language; start and end follow the direction of the document, which is an option
 - N is the last number used, not the number of pages. A cover that is left out does not count, and no
   page says "7 / 5".
 
+## One sequence over several files (`bates`)
+
+Code: `packages/ui/src/bates.ts` counts, for the list, the preview and the work alike. Proof: `bates.test.ts` and
+`e2e/bates.spec.ts`.
+
+- Text before and after the number, up to 40 characters each, a first number, and 1 to 12 digits with zeros in
+  front. A longer number is never cut.
+- The order of the list decides. The list shows the first and last number of each file as soon as the pages of
+  the files before it are known. The preview shows the first file.
+- Only the number is written in Arabic-Indic digits if asked, not the digits in the text around it. The line runs
+  in the direction of that text.
+- Every file is changed and saved by itself, one after another, and keeps its password (D-043). Several come as
+  a ZIP and one by one, one file as a PDF.
+
 ## Header and footer
 
 - Six places. `{page}`, `{pages}` and `{date}` are filled in; anything else in braces stays.

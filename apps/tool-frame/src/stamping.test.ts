@@ -40,6 +40,8 @@ const written = [
   ['page-numbers', { format: 'words-en', start: 456 }, 'Page 456 of'],
   ['header-footer', { headerStart: 'تقرير {page}', direction: 'rtl', digits: 'arabic' }, 'تقرير ١'],
   ['header-footer', { footerEnd: 'Report {page}' }, 'Report 1'],
+  ['bates', { prefix: 'ABC-', start: 41 }, 'ABC-000041'],
+  ['bates', { prefix: 'وثيقة ', length: 4, digits: 'arabic' }, 'وثيقة ٠٠٠١'],
 ] as const;
 
 for (const [id, options, text] of written) {
