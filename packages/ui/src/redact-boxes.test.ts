@@ -1,40 +1,15 @@
 import { expect, test } from 'vitest';
 import {
   addBoxes,
-  boxBetween,
   changeBox,
   groupPlaces,
   noBoxes,
   redactMarks,
   removeBox,
-  resizeBox,
 } from './redact-boxes.ts';
 
 const page = { width: 600, height: 800 };
 const box = { x: 60, y: 80, width: 120, height: 40 };
-
-test('a box is drawn from any corner, and stays on the page', () => {
-  expect(boxBetween({ x: 100, y: 200 }, { x: 40, y: 150 }, page)).toEqual({
-    x: 40,
-    y: 150,
-    width: 60,
-    height: 50,
-  });
-  expect(boxBetween({ x: 500, y: 700 }, { x: 900, y: 900 }, page)).toEqual({
-    x: 500,
-    y: 700,
-    width: 100,
-    height: 100,
-  });
-  // A click is not a box.
-  expect(boxBetween({ x: 100, y: 200 }, { x: 102, y: 203 }, page)).toBeUndefined();
-});
-
-test('width and height change by themselves', () => {
-  expect(resizeBox(box, { x: 30, y: -10 }, page)).toEqual({ ...box, width: 150, height: 30 });
-  expect(resizeBox(box, { x: -500, y: -500 }, page)).toEqual({ ...box, width: 4, height: 4 });
-  expect(resizeBox(box, { x: 5000, y: 5000 }, page)).toEqual({ ...box, width: 540, height: 720 });
-});
 
 test('boxes are added, changed and removed, and the last one is chosen', () => {
   const two = addBoxes(noBoxes, [

@@ -5,7 +5,7 @@ Read this first after a restart. One branch and one PR per batch. After CI is gr
 | Batch | Branch | State |
 | --- | --- | --- |
 | A layout | `s23a-layout` | built and tested, PR open |
-| B box | `s23b-box` | |
+| B box | `s23b-box` | built and tested |
 | C `crop` | `s23c-crop` | |
 | D `crop-image` | `s23d-crop-image` | |
 | E `header-footer` | `s23e-header-footer` | |
@@ -19,4 +19,5 @@ Read this first after a restart. One branch and one PR per batch. After CI is gr
 
 ## Decisions
 
+- B: a mouse far out on a handle in `redact` means what lies there, or two lines close together could not both be covered.
 - A: the frame says only that it wants to fill the window. The page around it takes the height from the window.

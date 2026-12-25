@@ -85,6 +85,10 @@ export function Stage({ shape, name, isDrawn, help, bar, onWidth, children }: St
           dir="ltr"
           data-drawn={isDrawn}
           data-enlarged={scale > 1}
+          // The browser would drag the picture itself, and take the pointer away from what lies there.
+          onDragStart={(event) => {
+            event.preventDefault();
+          }}
           style={{
             '--zoom': scale,
             '--ratio': shape.width / shape.height,

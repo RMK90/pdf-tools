@@ -959,6 +959,7 @@
   outline: var(--focus-ring);
 }
 .stage {
+  user-select: none;
   position: relative;
   /* As wide as its box, times the zoom. In a workspace all of it fits instead. */
   inline-size: calc(100% * var(--zoom, 1));
@@ -1041,15 +1042,6 @@
 }
 
 /* The page stays readable under a box while boxes are drawn. The result shows them as they are. */
-.redact-layer {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-}
-.redact-layer[data-draws='true'] {
-  touch-action: none;
-  cursor: crosshair;
-}
 .redact-box {
   background: color-mix(in srgb, var(--color-on-paper) 45%, transparent);
   outline: 1px solid var(--color-on-paper);
@@ -1309,64 +1301,117 @@
   direction: rtl;
 }
 
-/* The part of a page that stays. What goes is darkened. */
-.crop-layer {
+/* Boxes on a page or a picture. What can be pulled stands out over the edge of it. */
+.box-layer {
   position: absolute;
   inset: 0;
-  overflow: hidden;
 }
-.crop-layer[data-draws='true'] {
+.box-layer[data-draws='true'] {
   touch-action: none;
   cursor: crosshair;
 }
-.crop-kept[data-crop-box] {
+.stage[data-enlarged='true'] > .box-layer:not(.redact-layer) {
+  touch-action: pan-x pan-y;
+}
+/* What goes is darkened, up to the edge of the page and no further. */
+.box-rest {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.box-rest > div {
+  position: absolute;
+  box-shadow: 0 0 0 200vmax rgb(15 23 42 / 55%);
+}
+.box-kept {
+  position: absolute;
+  outline: 2px solid var(--color-paper-mark);
+}
+.box-kept[tabindex] {
   touch-action: none;
   cursor: move;
 }
-.crop-kept[data-round='true'] {
-  border-radius: 50%;
-}
-.crop-kept:focus-visible {
+.box-kept:focus-visible {
   outline: var(--focus-ring);
 }
-.crop-kept {
-  position: absolute;
-  outline: 2px solid var(--color-paper-mark);
-  box-shadow: 0 0 0 200vmax rgb(15 23 42 / 45%);
+.box-rest > [data-round='true'],
+.box-kept[data-round='true'] {
+  border-radius: 50%;
 }
-.crop-corner {
+
+/* 44 pixels to hit. Half of that reaches into the box, or less if it is small, so that a finger can still
+   move it. */
+.grip {
+  --in: min(1.375rem, 25%);
+  --out: calc(var(--in) - 2.75rem);
   position: absolute;
-  inline-size: 2.75rem;
-  block-size: 2.75rem;
   touch-action: none;
 }
-.crop-corner::after {
-  content: '';
-  position: absolute;
-  inset: 0.9rem;
-  border: 2px solid var(--color-paper);
-  border-radius: 50%;
-  background: var(--color-paper-mark);
+.grip:not([data-grip='left'], [data-grip='right']) {
+  block-size: 2.75rem;
+  cursor: ns-resize;
 }
-.crop-corner[data-corner^='top'] {
-  inset-block-start: -1.375rem;
+.grip:not([data-grip='top'], [data-grip='bottom']) {
+  inline-size: 2.75rem;
+  cursor: ew-resize;
 }
-.crop-corner[data-corner^='bottom'] {
-  inset-block-end: -1.375rem;
+.grip[data-grip^='top'] {
+  inset-block-start: var(--out);
 }
-.crop-corner[data-corner$='left'] {
-  inset-inline-start: -1.375rem;
+.grip[data-grip^='bottom'] {
+  inset-block-end: var(--out);
 }
-.crop-corner[data-corner$='right'] {
-  inset-inline-end: -1.375rem;
+.grip[data-grip$='left'] {
+  inset-inline-start: var(--out);
 }
-.crop-corner[data-corner='top-left'],
-.crop-corner[data-corner='bottom-right'] {
+.grip[data-grip$='right'] {
+  inset-inline-end: var(--out);
+}
+/* An edge can be pulled anywhere between its corners. */
+.grip:is([data-grip='top'], [data-grip='bottom']) {
+  inset-inline: var(--in);
+}
+.grip:is([data-grip='left'], [data-grip='right']) {
+  inset-block: var(--in);
+}
+.grip:is([data-grip='top-left'], [data-grip='bottom-right']) {
   cursor: nwse-resize;
 }
-.crop-corner[data-corner='top-right'],
-.crop-corner[data-corner='bottom-left'] {
+.grip:is([data-grip='top-right'], [data-grip='bottom-left']) {
   cursor: nesw-resize;
+}
+/* What is seen of them, right on the corner or in the middle of the edge. */
+.knob {
+  --size: 1rem;
+  position: absolute;
+  inline-size: var(--size);
+  block-size: var(--size);
+  margin: calc(var(--size) / -2);
+  pointer-events: none;
+  border: 2px solid var(--color-paper);
+  border-radius: 0.5rem;
+  background: var(--color-paper-mark);
+  box-shadow: 0 0 0 1px var(--color-paper-mark);
+}
+.redact-layer .knob {
+  --size: 0.75rem;
+}
+.knob[data-knob] {
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+}
+.knob[data-knob^='top'] {
+  inset-block-start: 0;
+}
+.knob[data-knob^='bottom'] {
+  inset-block-start: 100%;
+}
+.knob[data-knob$='left'] {
+  inset-inline-start: 0;
+}
+.knob[data-knob$='right'] {
+  inset-inline-start: 100%;
 }
 .properties {
   display: grid;
