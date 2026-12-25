@@ -46,6 +46,28 @@ export interface UnlockedFile {
   readonly had: 'password' | 'limits' | 'nothing';
 }
 
+/** What was found on the pages of a damaged file. Pages are counted from 0. */
+export interface RepairFindings {
+  readonly pages: number;
+  /** Pages that had content, and came back without any. */
+  readonly empty: readonly number[];
+  /** Pages with a picture that cannot be read. */
+  readonly damagedPictures: readonly number[];
+}
+
+/** What came of repairing a file (docs/tools/repair.md). */
+export type RepairedFile =
+  /** No damage was found, so there is nothing to hand over. */
+  | { readonly outcome: 'sound' }
+  | (RepairFindings & {
+      /** "whole" only if every page the file lists is back, with all that can be checked. */
+      readonly outcome: 'whole' | 'partly';
+      readonly file: Blob;
+      /** The list of pages was lost: some may be missing, and the order may be wrong. */
+      readonly isOrderUnsure: boolean;
+    })
+  | { readonly outcome: 'nothing'; readonly reason: 'end-missing' | 'unreadable' };
+
 /** Refers to a document held by the engine. */
 export type DocumentId = number;
 
@@ -104,6 +126,13 @@ export type OnProgress = (share: number) => void;
  */
 export interface Engine {
   readonly open: (source: ByteSource, password?: string) => DocumentId;
+  /**
+   * Opens what is left of a damaged file, for "repair" only. Fails without the password of a file
+   * that has one, and for files that never were a PDF. Anything else opens, with no page at worst.
+   */
+  readonly openDamaged: (source: ByteSource, password?: string) => DocumentId;
+  /** A sound copy of a file from "openDamaged", and what is missing in it. */
+  readonly repair: (id: DocumentId, onProgress?: OnProgress) => RepairedFile;
   readonly pageCount: (id: DocumentId) => number;
   /** For every page, without drawing any. */
   readonly pageSizes: (id: DocumentId) => readonly PageSize[];
@@ -234,7 +263,7 @@ export type RemoteContent =
 /** The engine as a worker offers it: files arrive as blobs. */
 export type EngineCalls = Omit<
   Engine,
-  'open' | 'archive' | 'addPicture' | 'useFonts' | 'stamp' | 'drawStamp'
+  'open' | 'openDamaged' | 'archive' | 'addPicture' | 'useFonts' | 'stamp' | 'drawStamp'
 > & {
   readonly useFonts: (files: FontSet<Blob>) => void;
   readonly drawStamp: (content: RemoteContent, fit: number) => DrawnStamp;
@@ -250,6 +279,7 @@ export type EngineCalls = Omit<
     layout: PictureLayout,
   ) => void;
   readonly open: (file: Blob, password?: string) => DocumentId;
+  readonly openDamaged: (file: Blob, password?: string) => DocumentId;
   readonly archive: (files: readonly { name: string; file: Blob }[]) => Blob;
 };
 

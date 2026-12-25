@@ -20,6 +20,7 @@ export const operationNames = [
   'flatten',
   'crop',
   'properties',
+  'repair',
 ] as const;
 export type OperationName = (typeof operationNames)[number];
 

@@ -37,6 +37,7 @@ export function nodeEngine(): SuiteEngine {
         ),
         places,
       ),
+    openDamaged: async (file, password) => engine.openDamaged(await source(file), password),
     open: async (file, password) => engine.open(await source(file), password),
   };
 }
