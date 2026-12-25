@@ -115,6 +115,7 @@ Decision log. Append only. Decided items change only with owner approval, record
 | D-107 | 2026-12-25 | The ad place `tool-side-lower` (300x600) is off for the start (owner). It stays built and tested, and is revisited with real income data. Short tool pages would otherwise have five ads next to about 230 words, and Google forbids more ads than content |
 | D-108 | 2026-12-25 | The public site is published again now, with ads off, so that the fix for the focus of a new signature reaches it (owner) |
 | D-109 | 2026-12-25 | `watermark`, `page-numbers` and `header-footer` offer bold too, with the fonts and the writing of D-098 (owner). One switch for each tool, off by default, and one for all six fields of `header-footer`. Only these three and `add-text` load the bold fonts, before a file is ready. This replaces "Only `add-text` loads them" in D-098. No italic |
+| D-110 | 2026-12-25 | A pull request that changes only files that no build and no test reads skips `unit`, `build`, `production-dry-run`, `licences` and the browser tests (owner). `lint` and `typecheck` always run. `scripts/ci/text-only.ts` lists the files that may be skipped, and anything else is a full run, as is every push to `main` | A report took 13 minutes to check. A list of what may be skipped fails on the safe side |
 
 ### Conditions of D-026
 

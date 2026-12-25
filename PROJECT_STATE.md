@@ -2,15 +2,15 @@
 
 Living status file. Claude Code updates it at the end of every session. Read it first.
 
-Last updated: 2026-12-25 (after S20)
+Last updated: 2026-12-25 (after S21)
 
 ## Current position
 
 - **Phase:** 1, Browser tools and launch. Approved by the owner while the gate of Phase 0 is still open
 - **Live:** https://www.unseenkit.com, since 2026-12-24, 15:34 UTC. Now from commit 8d067e9, published on 2026-12-25 shortly before 09:50 UTC, with ads off
 - **Ads:** built and off on the public site. On in test mode on staging (D-103 to D-106)
-- **Last session:** S20, bold in three more tools (done)
-- **Next session:** S21, scope to be set by the planning chat
+- **Last session:** S21, faster CI for text, and a study of Phase 2 tools in the browser (done)
+- **Next session:** S22, scope to be set by the planning chat
 - **Open gate of Phase 0:** the competitor test. Its kit is ready, see `docs/COMPETITOR_TEST.md`. The deployed skeleton is done: staging, see below
 - **Gate for this phase:** every tool meets the definition of done, see `ROADMAP.md`
 
@@ -40,6 +40,7 @@ Last updated: 2026-12-25 (after S20)
 - S17: bold in `add-text`, for a whole box, with Vazirmatn Bold and Noto Sans Bold (D-098). `bench:pages --text` mixes both weights, and `bench:mobile` measures a first visit to this tool
 - S19: Google AdSense behind `FEATURE_ADS`, off on the public site. A policy with hashes for pages with ads, one ad unit for each place, Google's consent message with "Privacy settings" in the footer, a second text of the privacy page. Checked on staging with the real script in three browsers. Fixed: a new signature did not always get the focus
 - S20: bold in `watermark`, `page-numbers` and `header-footer`, one switch for each tool, off by default (D-109). `offersBold` in the registry says which tools load the bold fonts. A browser test compares the preview with the saved file. Published the same day
+- S21: pull requests that change only text skip the heavy jobs of CI (D-110). `bates` and `repair` can run in the browser, and so can `compare`, `pdf-to-text` and `redact`, with limits: `docs/spikes/S21-browser-phase2.md`, with prototypes in `scripts/spikes/phase2/`. Nothing was published
 
 ## Tools against the definition of done
 
@@ -78,7 +79,7 @@ Nothing.
 
 | Session | Scope |
 | --- | --- |
-| S21 | To be set by the planning chat. Waiting: approval by Google, then the steps in `docs/LAUNCH.md`, "When ads start" |
+| S22 | To be set by the planning chat. The study `docs/spikes/S21-browser-phase2.md` proposes `repair`, then `bates`. Waiting: approval by Google, then the steps in `docs/LAUNCH.md`, "When ads start" |
 
 ### Candidates from the keyword research
 
@@ -224,3 +225,4 @@ Filled in once the test library has files.
 | S19 | 2026-12-25 | s19a-ads, s19b-report | Done: Google AdSense prepared, ads off on the public site and in test mode on staging |
 | S19c | 2026-12-25 | s19c-side-lower, s19d-report | Done: `tool-side-lower` off, the public site published again with the signing fix, ads off |
 | S20 | 2026-12-25 | s20-bold-stamps, s20b-report | Done: bold in `watermark`, `page-numbers` and `header-footer`, public. Corpus criterion pending |
+| S21 | 2026-12-25 | s21a-text-only-ci, s21b-browser-phase2, s21c-report | Done: CI skips the heavy jobs for text, study of five Phase 2 tools in the browser |
