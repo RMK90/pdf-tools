@@ -1,9 +1,14 @@
 import type { RemoteContent, StampPlace } from '@pdf-tools/pdf-core';
-import type { StampInput } from '@pdf-tools/ui';
+import {
+  batesNumber,
+  inDigits,
+  type Digits,
+  type OptionValues,
+  type StampInput,
+} from '@pdf-tools/ui';
 
 /** Where text and pictures go on the pages, see docs/tools/stamps.md. In points. */
 
-export type Digits = 'western' | 'arabic';
 type Across = 'left' | 'center' | 'right';
 type Down = 'top' | 'middle' | 'bottom';
 
@@ -17,11 +22,6 @@ const SHARE = { left: 0, center: 0.5, right: 1, top: 0, middle: 0.5, bottom: 1 }
 const INK = [0.1, 0.1, 0.1] as const;
 /** Between a watermark and the edges of the page. */
 const EDGE = 24;
-
-export const inDigits = (text: string, digits: Digits): string =>
-  digits === 'western'
-    ? text
-    : text.replace(/\d/g, (digit) => String.fromCharCode(0x0660 + Number(digit)));
 
 export interface PageNumberOptions {
   readonly position: `${'top' | 'bottom'}-${Across}`;
@@ -58,6 +58,30 @@ export function pageNumberPlan(
     if (page < firstPage - 1) continue;
     const text = FORMATS[format](start + page - firstPage + 1, last);
     plan.write(inDigits(text, digits), page, atMargin(shape, down, across, margin));
+  }
+  return plan;
+}
+
+export interface BatesOptions {
+  readonly position: `${'top' | 'bottom'}-${Across}`;
+  readonly margin: number;
+  readonly size: number;
+  readonly bold: boolean;
+}
+
+/** One file of a sequence. "first" is the number of its first page. */
+export function batesPlan(
+  options: OptionValues,
+  first: number,
+  direction: 'ltr' | 'rtl',
+  pages: readonly PageShape[],
+): StampInput {
+  // The interface makes the options from the same schema, so they have these types.
+  const { position, margin, size, bold } = options as unknown as BatesOptions;
+  const [down, across] = position.split('-') as ['top' | 'bottom', Across];
+  const plan = new Plan(size, direction, bold);
+  for (const [page, shape] of pages.entries()) {
+    plan.write(batesNumber(options, first + page), page, atMargin(shape, down, across, margin));
   }
   return plan;
 }

@@ -531,6 +531,8 @@ export const ar = {
   'stamp.picture': 'الصورة التي توضع على الصفحات',
   'stamp.needsText': 'اكتب نصًا أولًا.',
   'stamp.needsPicture': 'اختر صورة أولًا.',
+  'stamp.firstFile': 'هذا {name}، الملف الأول في القائمة.',
+  'bates.range': 'من {first} إلى {last}',
   'stamp.pastEnd': 'عدد صفحات الملف أقل من أول صفحة تريد ترقيمها.',
   'crop.draw': 'ارسم مستطيلًا على الصفحة أو اسحب زواياه. وتؤدي حقول الهوامش الغرض نفسه.',
   'crop.needsSome': 'ارسم مستطيلًا أو أدخل هامشًا أولًا.',

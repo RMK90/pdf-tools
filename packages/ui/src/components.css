@@ -168,7 +168,8 @@
   max-block-size: 100%;
   border: 1px solid var(--color-border-control);
 }
-.file-name {
+.file-name,
+.file-numbers {
   overflow-wrap: anywhere;
 }
 .file-text .hint {

@@ -138,6 +138,8 @@ export class Workspace implements ToolModel {
   readonly #listeners = new Set<(state: ToolState) => void>();
   readonly #open = new Map<string, OpenFile>();
   readonly #passwords = new Map<string, string>();
+  /** For tools that take several files and show the pages of the first. */
+  readonly #pagesOf = new Map<string, PagesState>();
   #state: ToolState = {
     files: [],
     job: { type: 'idle' },
@@ -246,6 +248,7 @@ export class Workspace implements ToolModel {
       files: this.#state.files.filter((entry) => entry.key !== key),
       notice: { type: 'removed', name },
     });
+    this.#showFirst();
   }
 
   move(from: number, to: number): void {
@@ -258,6 +261,7 @@ export class Workspace implements ToolModel {
       files: moveItem(files, from, to),
       notice: { type: 'moved', name: moved.file.name, position: to + 1, total: files.length },
     });
+    this.#showFirst();
   }
 
   editPages(edit: PageEdit): void {
@@ -450,7 +454,12 @@ export class Workspace implements ToolModel {
       if (!this.#has(key)) return;
       this.#setFile(key, { type: 'ready', pages, thumbnail: undefined });
       // Only now, so that the grid that shows them can ask for their pictures at once.
-      if ((shown ?? properties) !== undefined) this.#update({ pages: shown, form, properties });
+      if (this.#setup.multiFile && shown !== undefined) {
+        this.#pagesOf.set(key, shown);
+        this.#showFirst();
+      } else if ((shown ?? properties) !== undefined) {
+        this.#update({ pages: shown, form, properties });
+      }
       void this.#drawPreview(key, session, id);
     } catch (error) {
       const code = codeOf(error);
@@ -521,6 +530,15 @@ export class Workspace implements ToolModel {
     );
   }
 
+  /** The pages of the file that is first in the list now, once it is open. */
+  #showFirst(): void {
+    if (this.#pagesOf.size === 0) return;
+    const pages = this.#pagesOf.get(this.#state.files[0]?.key ?? '');
+    if (pages === this.#state.pages) return;
+    this.#images.clear();
+    this.#update({ pages });
+  }
+
   #forgetPages(): void {
     this.#images.clear();
     const { pages, form, properties } = this.#state;
@@ -532,6 +550,7 @@ export class Workspace implements ToolModel {
     const known = this.#open.get(key);
     this.#open.delete(key);
     this.#passwords.delete(key);
+    this.#pagesOf.delete(key);
     // Fails only if the engine is gone, and the document with it.
     if (known?.session === this.#session) known?.session.engine.close(known.id).catch(ignore);
   }

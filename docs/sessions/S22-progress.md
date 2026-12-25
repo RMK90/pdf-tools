@@ -8,7 +8,7 @@ Read this first after a restart. One branch and one PR per batch. After CI is gr
 | B `convert-image`, `compress-image` | `s22b-images` | built, tested in all browsers here, PR open |
 | C Arabic text library, `pdf-to-text` | `s22c-text` | built, tested in all browsers here |
 | D `crop-image` | `s22d-crop-image` | built, tested in all browsers here |
-| E `bates` | `s22e-bates` | |
+| E `bates` | `s22e-bates` | built, tested in all browsers here |
 | F `compare` (needs C) | `s22f-compare` | |
 | G `redact` (needs C, staging only) | `s22g-redact` | |
 
@@ -28,3 +28,4 @@ Read this first after a restart. One branch and one PR per batch. After CI is gr
 - C: the library is `packages/reading`. It knows no engine: letters with their places go in, text comes out. Letters are read in the engine's worker, which is one file, so every tool loads about 3 kB more (compressed).
 - C: lines are not joined into paragraphs. No rule was reliable in both languages.
 - D: a size in centimetres is made at 300 dots per inch, and that is written into the file.
+- E: the preview shows the first file of the list. Each file comes back by itself, never merged.

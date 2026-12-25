@@ -11,6 +11,7 @@ import { flatten } from './flatten.ts';
 import { headerFooter } from './header-footer.ts';
 import { imagesToPdf } from './images-to-pdf.ts';
 import { merge } from './merge.ts';
+import { bates } from './bates.ts';
 import { pageNumbers } from './page-numbers.ts';
 import { pdfToImages } from './pdf-to-images.ts';
 import { protect } from './protect.ts';
@@ -49,6 +50,7 @@ export const toolContent: Readonly<Record<string, ToolContent<Locale>>> = {
   flatten,
   watermark,
   'page-numbers': pageNumbers,
+  bates,
   'header-footer': headerFooter,
   crop,
   metadata,

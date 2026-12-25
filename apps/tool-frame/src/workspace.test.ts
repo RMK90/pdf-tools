@@ -46,12 +46,16 @@ function fakeEngine() {
       return Promise.resolve(lastId);
     },
     pageCount: () => Promise.resolve(3),
-    pageSizes: () =>
-      Promise.resolve([
-        [100, 200],
-        [200, 100],
-        [100, 200],
-      ]),
+    pageSizes: (id: number) =>
+      Promise.resolve(
+        open.get(id)?.name === 'one-page.pdf'
+          ? [[50, 50]]
+          : [
+              [100, 200],
+              [200, 100],
+              [100, 200],
+            ],
+      ),
     outlinePages: () => Promise.resolve([0, 2]),
     partsBySize: (_id: number, maxBytes: number, onProgress?: (share: number) => void) => {
       if (maxBytes === 13) return Promise.reject(new EngineError('engine-failure'));
@@ -575,6 +579,20 @@ describe('tools that write on pages', () => {
     await settle();
     expect(fake.log).toContain('fonts');
     expect(states()).toEqual([['a.pdf', 'ready']]);
+  });
+
+  test('show the pages of the first file, whichever that is', async () => {
+    workspace = new Workspace(setup({ showsPages: 'stage' }));
+    const shown = () => workspace.state.pages?.shapes.length;
+    workspace.add([file('a.pdf'), file('one-page.pdf')]);
+    await settle();
+    expect(shown()).toBe(3);
+    workspace.move(1, 0);
+    expect(shown()).toBe(1);
+    workspace.remove(keyOf('one-page.pdf'));
+    expect(shown()).toBe(3);
+    workspace.remove(keyOf('a.pdf'));
+    expect(shown()).toBeUndefined();
   });
 
   test('say so when the fonts cannot be loaded', async () => {

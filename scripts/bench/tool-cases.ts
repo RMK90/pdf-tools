@@ -1,5 +1,11 @@
 import type { Frame } from '@playwright/test';
-import { readText, type ByteSource, type Engine } from '@pdf-tools/pdf-core/node';
+import {
+  fontFiles,
+  openFile,
+  readText,
+  type ByteSource,
+  type Engine,
+} from '@pdf-tools/pdf-core/node';
 import { writeFileSync } from 'node:fs';
 import { photoJpeg } from '../../fixtures/pictures.ts';
 import { generatePdf, writeFile, type PdfOptions } from '../../fixtures/pdf.ts';
@@ -54,6 +60,8 @@ function whole(folder: string, size: string): string[] {
   return [path];
 }
 
+const isNew = (path: string, at: number, all: readonly string[]) => all.indexOf(path) === at;
+
 /** Photographs as a phone takes them, of 12 megapixels each. */
 const photos = {
   needsWorkerCanvas: true,
@@ -85,6 +93,31 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
     inputs: ['1 photo'],
     // Not by the pointer: the picture may still be coming, and moves what is below it.
     prepare: (frame) => frame.locator('input[value="4x6cm"]').press('Space'),
+  },
+  bates: {
+    // Two files, so that there is a sequence and a ZIP.
+    files: (folder, size) => [...whole(folder, size), ...whole(folder, '10 MB')].filter(isNew),
+    engine: (engine, [file]) => {
+      if (file === undefined) throw new Error('No file');
+      const font = (path: string) => openFile(path).source;
+      const { arabic, latin, arabicBold, latinBold } = fontFiles;
+      engine.useFonts({
+        arabic: font(arabic),
+        latin: font(latin),
+        arabicBold: font(arabicBold),
+        latinBold: font(latinBold),
+      });
+      const id = engine.open(file);
+      const text = { type: 'text', text: 'ABC-000001', size: 10, color: [0, 0, 0] } as const;
+      const places = Array.from({ length: engine.pageCount(id) }, (_, page) => ({
+        content: 0,
+        page,
+        at: [20, 20] as const,
+      }));
+      engine.save(
+        engine.stamp(id, [{ ...text, direction: 'ltr', align: 'start', bold: false }], places),
+      );
+    },
   },
   'pdf-to-text': {
     files: whole,

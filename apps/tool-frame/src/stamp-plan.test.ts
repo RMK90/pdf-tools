@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { headerFooterPlan, inDigits, pageNumberPlan, watermarkPlaces } from './stamp-plan.ts';
+import { inDigits } from '@pdf-tools/ui';
+import { headerFooterPlan, pageNumberPlan, watermarkPlaces } from './stamp-plan.ts';
 
 const page = { width: 600, height: 800 };
 const pages = [page, page, { width: 800, height: 600 }];

@@ -84,7 +84,7 @@ export const pageNumbers: ToolDefinition = {
   id: 'page-numbers',
   slugs: { en: 'add-page-numbers-to-pdf', ar: 'ترقيم-صفحات-pdf' },
   group: 'edit',
-  related: ['header-footer', 'watermark', 'merge', 'reorder'],
+  related: ['header-footer', 'bates', 'watermark', 'merge', 'reorder'],
   options: z.strictObject({
     position: z
       .enum(['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right'])
@@ -102,6 +102,39 @@ export const pageNumbers: ToolDefinition = {
     operation: 'page-numbers',
     minFiles: 1,
     stage: 'preview',
+    writesText: true,
+    offersBold: true,
+  },
+};
+
+/** For all files together, in the order of the list. */
+export const bates: ToolDefinition = {
+  ...onePdf,
+  phase: 2,
+  multiFile: true,
+  id: 'bates',
+  slugs: { en: 'bates-numbering-pdf', ar: 'ترقيم-ملفات-pdf' },
+  group: 'edit',
+  related: ['page-numbers', 'merge', 'header-footer', 'protect'],
+  options: z.strictObject({
+    prefix: z.string().max(40).default(''),
+    start: z.int().min(0).max(999_999_999).default(1),
+    length: z.int().min(1).max(12).default(6),
+    suffix: z.string().max(40).default(''),
+    position: z
+      .enum(['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right'])
+      .default('bottom-right'),
+    digits,
+    margin,
+    size: z.int().min(6).max(36).default(10),
+    bold,
+  }),
+  run: {
+    kind: 'browser',
+    operation: 'bates',
+    minFiles: 1,
+    stage: 'preview',
+    numbersFiles: true,
     writesText: true,
     offersBold: true,
   },

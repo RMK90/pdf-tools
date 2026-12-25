@@ -34,6 +34,7 @@ export interface ToolRunner {
     | 'flatten'
     | 'watermark'
     | 'page-numbers'
+    | 'bates'
     | 'header-footer'
     | 'crop'
     | 'metadata'
@@ -44,7 +45,7 @@ export interface ToolRunner {
     | 'crop-image';
   /**
    * Shows one page at a time, large: to put signatures or text on it, to fill in its form, to see what the
-   * options put there, or to crop it. Only for tools that take one file.
+   * options put there, or to crop it. A tool that takes several files shows the first.
    */
   readonly stage?: 'sign' | 'text' | 'form' | 'preview' | 'crop';
   /** Shows what the file says about itself, to be changed. */
@@ -59,6 +60,8 @@ export interface ToolRunner {
   readonly offersBold?: true;
   /** Asks for a new password, twice, below the options. */
   readonly asksNewPassword?: true;
+  /** Numbers the pages of all files in one sequence, which the list of files then shows. */
+  readonly numbersFiles?: true;
   /** Takes files that no other tool can open. The work then says what is left of them. */
   readonly takesDamaged?: true;
   /** Set for tools whose work the browser does by itself. The PDF engine is then never loaded. */
