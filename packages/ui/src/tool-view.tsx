@@ -28,7 +28,7 @@ import { outputParts } from './split-parts.ts';
 import { LanguageProvider, Parts, useLanguage } from './text.tsx';
 
 export interface ToolViewProps {
-  readonly tool: Pick<FrameTool, 'accepts' | 'multiFile' | 'run' | 'fields' | 'text'>;
+  readonly tool: Pick<FrameTool, 'accepts' | 'multiFile' | 'limits' | 'run' | 'fields' | 'text'>;
   readonly model: ToolModel;
   readonly locale: Locale;
   /** Above this, nothing is accepted. For all files together. */
@@ -158,6 +158,7 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
       )}
       {job.type === 'answered' && (
         <Answer
+          model={model}
           report={job.report}
           onChange={() => {
             model.edit();
@@ -273,6 +274,7 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
           <Start
             state={state}
             minFiles={tool.run.minFiles}
+            maxFiles={tool.limits.maxFiles}
             pageProblem={problem()}
             // The tool says why itself, in a place that is there anyway.
             isBlocked={tool.run.stage === 'form' && state.form?.kind !== 'fields'}
@@ -322,6 +324,7 @@ function cropOf(
 interface StartProps {
   readonly state: ToolState;
   readonly minFiles: number;
+  readonly maxFiles: number | undefined;
   /** Why the pages as they are cannot be worked on yet. */
   readonly pageProblem: PageProblem | undefined;
   readonly isBlocked: boolean;
@@ -333,6 +336,7 @@ interface StartProps {
 function Start({
   state: { files },
   minFiles,
+  maxFiles = Infinity,
   pageProblem: problem,
   isBlocked,
   comfortable,
@@ -341,6 +345,7 @@ function Start({
 }: StartProps) {
   const { t, parts } = useLanguage();
   const missing = minFiles - files.length;
+  const extra = files.length - maxFiles;
   const hasProblem = files.some(({ state }) => state.type === 'failed' || state.type === 'locked');
   const isReady = files.every(({ state }) => state.type === 'ready');
 
@@ -358,7 +363,7 @@ function Start({
         class="button"
         data-kind="main"
         data-action="start"
-        disabled={missing > 0 || !isReady || isBlocked || problem !== undefined}
+        disabled={missing > 0 || extra > 0 || !isReady || isBlocked || problem !== undefined}
         onClick={onStart}
       >
         {text}
@@ -366,6 +371,11 @@ function Start({
       {missing > 0 && (
         <p class="hint">
           <Parts of={parts('files.needMore', { count: missing })} />
+        </p>
+      )}
+      {extra > 0 && (
+        <p class="hint">
+          <Parts of={parts('files.tooMany', { count: extra })} />
         </p>
       )}
       {missing <= 0 && hasProblem && <p class="hint">{t('files.fixFirst')}</p>}

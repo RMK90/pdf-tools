@@ -1,7 +1,8 @@
 import type { ToolLabels } from '@pdf-tools/i18n';
 import { useId, useLayoutEffect, useRef } from 'preact/hooks';
 import { formatBytes, formatSaving } from './format.ts';
-import type { JobState, RepairReport, TextReport } from './model.ts';
+import { CompareView } from './compare-view.tsx';
+import type { CompareReport, JobState, RepairReport, TextReport, ToolModel } from './model.ts';
 import { PictureReportView } from './picture-report.tsx';
 import { RepairReportView } from './repair-report.tsx';
 import { SizeReportView } from './size-report.tsx';
@@ -44,20 +45,28 @@ const isRepair = (report: Report): report is RepairReport =>
   report !== undefined && 'type' in report && report.type === 'repair';
 
 interface AnswerProps {
-  readonly report: RepairReport | TextReport;
+  readonly model: ToolModel;
+  readonly report: RepairReport | TextReport | CompareReport;
   readonly onChange: () => void;
   readonly onRestart: () => void;
 }
 
 /** What the work found out, when there is no file to hand over. */
-export function Answer({ report, onChange, onRestart }: AnswerProps) {
+export function Answer({ model, report, onChange, onRestart }: AnswerProps) {
   const { t } = useLanguage();
+  const title = () => {
+    if (report.type === 'repair') return t(`repair.title.${report.outcome}`);
+    if (report.type === 'text') return t('text.title.none');
+    return report.total === 0
+      ? t('compare.title.same')
+      : t('compare.title.different', { count: report.total });
+  };
   return (
     <section class="job">
-      <StepHeading
-        text={t(isRepair(report) ? `repair.title.${report.outcome}` : 'text.title.none')}
-      />
-      {isRepair(report) ? <RepairReportView report={report} /> : <TextReportView report={report} />}
+      <StepHeading text={title()} />
+      {report.type === 'repair' && <RepairReportView report={report} />}
+      {report.type === 'text' && <TextReportView report={report} />}
+      {report.type === 'compare' && <CompareView report={report} model={model} />}
       <GoOn onChange={onChange} onRestart={onRestart} />
     </section>
   );

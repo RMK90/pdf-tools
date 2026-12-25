@@ -79,6 +79,34 @@ export interface FileText {
 /** Refers to a document held by the engine. */
 export type DocumentId = number;
 
+/** A place on a page, in shares of its width and height, from the top left corner. */
+export type ShareBox = Readonly<Record<'x' | 'y' | 'width' | 'height', number>>;
+
+/** What two versions of a document do not share (docs/tools/compare.md). */
+export interface Comparison {
+  /** Those with differences, or the first one if there are none. */
+  readonly pairs: readonly PagePair[];
+  /** Of all differences. Only the first ones are listed. */
+  readonly total: number;
+  /** Pages of each file that have no text, counted from 0. */
+  readonly textless: readonly [readonly number[], readonly number[]];
+}
+
+export interface PagePair {
+  /** Counted from 0. A page that was put in or taken out is alone. */
+  readonly pages: readonly [before: number | undefined, after: number | undefined];
+  readonly differences: readonly Difference[];
+}
+
+export interface Difference {
+  /** "page" is a page with hardly a word in common, "picture" is what looks different besides text. */
+  readonly kind: 'text' | 'picture' | 'page' | 'size' | 'page-added' | 'page-removed';
+  /** The words, for "text". One is empty where words were put in or taken out. */
+  readonly before: string;
+  readonly after: string;
+  readonly boxes: readonly [before: readonly ShareBox[], after: readonly ShareBox[]];
+}
+
 export interface RenderedPage {
   readonly width: number;
   readonly height: number;
@@ -141,6 +169,8 @@ export interface Engine {
   readonly openDamaged: (source: ByteSource, password?: string) => DocumentId;
   /** A sound copy of a file from "openDamaged", and what is missing in it. */
   readonly repair: (id: DocumentId, onProgress?: OnProgress) => RepairedFile;
+  /** Finds what is different between two versions of a document. */
+  readonly compare: (before: DocumentId, after: DocumentId, onProgress?: OnProgress) => Comparison;
   readonly pageCount: (id: DocumentId) => number;
   /** For every page, without drawing any. */
   readonly pageSizes: (id: DocumentId) => readonly PageSize[];

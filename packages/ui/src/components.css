@@ -755,6 +755,103 @@
   outline: var(--focus-ring);
 }
 
+/* Two versions of a page, and the list of what is different. */
+.compare {
+  display: grid;
+  gap: var(--space-3);
+  inline-size: 100%;
+  container-type: inline-size;
+}
+.compare-pages {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.compare-sides {
+  display: none;
+  gap: var(--space-2);
+}
+.compare-sides > [aria-pressed='true'] {
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+.compare-page {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  margin: 0;
+}
+/* One line, however long the name of the file is. */
+.compare-page figcaption {
+  overflow: hidden;
+  font-size: var(--text-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.compare-page .hint {
+  padding: var(--space-3);
+}
+.compare-mark {
+  position: absolute;
+  /* Thin, so that the letters beside the words stay readable. */
+  outline: 2px solid var(--color-paper-mark);
+}
+[data-of='before'] .compare-mark {
+  outline-color: var(--color-paper-danger);
+  outline-style: dashed;
+}
+.compare-mark[data-active='true'] {
+  background: color-mix(in srgb, var(--color-paper-mark) 25%, transparent);
+}
+[data-of='before'] .compare-mark[data-active='true'] {
+  background: color-mix(in srgb, var(--color-paper-danger) 25%, transparent);
+}
+.compare-list {
+  block-size: var(--results-block-size);
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  position: relative;
+  list-style: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-row);
+}
+.compare-list button {
+  display: grid;
+  inline-size: 100%;
+  min-block-size: var(--size-control);
+  padding: var(--space-2) var(--space-3);
+  overflow-wrap: anywhere;
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  background: none;
+  border: 0;
+  border-inline-start: 4px solid transparent;
+  cursor: pointer;
+}
+.compare-list button[aria-current='true'] {
+  background: var(--color-surface-pressed);
+  border-inline-start-color: var(--color-accent);
+}
+.compare-list button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -3px;
+}
+@container (max-width: 40rem) {
+  .compare-sides {
+    display: flex;
+  }
+  .compare-pages {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .compare-pages[data-side='0'] > [data-of='after'],
+  .compare-pages[data-side='1'] > [data-of='before'] {
+    display: none;
+  }
+}
+
 .results a {
   color: var(--color-link);
 }

@@ -8,6 +8,7 @@ import {
   type SizeSettings,
   type StampPlace,
 } from '@pdf-tools/pdf-core';
+import { comparedContracts } from '../../../fixtures/compare.ts';
 import { damageCases } from '../../../fixtures/damage-cases.ts';
 import { fieldsPng, photoJpeg } from '../../../fixtures/pictures.ts';
 import { AWKWARD_PASSWORD, fixture, fixtures } from '../../../fixtures/index.ts';
@@ -159,6 +160,17 @@ export const goldenCases: readonly GoldenCase[] = [
       inputs: inputs([name]),
     }),
   ),
+  // Two versions of a file (docs/tools/compare.md): words, a drawing, a page put in, and Arabic.
+  {
+    name: 'compare-contract',
+    operation: { type: 'compare' },
+    inputs: () => comparedContracts().map((bytes) => ({ bytes })),
+  },
+  {
+    name: 'compare-arabic',
+    operation: { type: 'compare' },
+    inputs: inputs(['text-arabic', 'text-mixed']),
+  },
   // Text and lines on pages (docs/tools/stamps.md), also on turned and cropped ones.
   ...['plain', 'structure', 'geometry', 'encrypted-aes-256', 'forms'].map(stamp),
   // Text that people type (docs/tools/add-text.md), on pages of every kind.

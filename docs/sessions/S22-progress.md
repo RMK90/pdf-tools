@@ -8,8 +8,8 @@ Read this first after a restart. One branch and one PR per batch. After CI is gr
 | B `convert-image`, `compress-image` | `s22b-images` | built, tested in all browsers here, PR open |
 | C Arabic text library, `pdf-to-text` | `s22c-text` | built, tested in all browsers here |
 | D `crop-image` | `s22d-crop-image` | built, tested in all browsers here |
-| E `bates` | `s22e-bates` | built, tested in all browsers here |
-| F `compare` (needs C) | `s22f-compare` | |
+| E `bates` | `s22e-bates` | built, tested in all browsers here, #62 |
+| F `compare` (needs C) | `s22f-compare` | built, tested in all browsers here, #63 |
 | G `redact` (needs C, staging only) | `s22g-redact` | |
 
 ## Notes for the report
@@ -29,3 +29,5 @@ Read this first after a restart. One branch and one PR per batch. After CI is gr
 - C: lines are not joined into paragraphs. No rule was reliable in both languages.
 - D: a size in centimetres is made at 300 dots per inch, and that is written into the file.
 - E: the preview shows the first file of the list. Each file comes back by itself, never merged.
+- F: a line that only went to the next page is no difference. A page with hardly a word in common is one difference, not hundreds.
+- F: `limits.maxFiles` is now enforced by the interface. Only `compare` sets it.

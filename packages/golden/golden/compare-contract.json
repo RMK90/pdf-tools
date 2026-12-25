@@ -1,0 +1,61 @@
+{
+  "encryption": null,
+  "metadata": {},
+  "outline": [],
+  "fields": [],
+  "attachments": [],
+  "pages": [
+    {
+      "label": "1",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "The tenant pays a rent of 350 each month.\n\nThe rent is due on the first day.\n\nEither side may end this contract.",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    },
+    {
+      "label": "2",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "Signed by both sides\n\nin two copies",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    }
+  ],
+  "compared": [
+    "0 > 0 | text | \"350\" > \"390\" | 33 6 3 2 > 33 6 3 2",
+    "0 > 0 | text | \"\" > \"Pets are not allowed.\" |  > 10 8 19 2",
+    "0 > 0 | picture | \"\" > \"\" | 50 59 16 6 > 50 59 16 6",
+    "none > 1 | page-added | \"\" > \"\" |  > "
+  ]
+}

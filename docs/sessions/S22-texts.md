@@ -602,3 +602,84 @@ Made from the sources of the pages, one section per batch, for the review of the
 | --- | --- | --- |
 | `stamp.firstFile` | This is {name}, the first file in the list. | هذا {name}، الملف الأول في القائمة. |
 | `bates.range` | {first} to {last} | من {first} إلى {last} |
+
+## Batch F: `compare`
+
+### `compare`
+
+#### English
+
+- Title: Compare PDF files online free - find the differences
+- Description: Compare two PDFs side by side and highlight the differences in words, drawings and pages. Step through each change in a list. Both files stay with you.
+- H1: Compare two PDFs
+- Introduction: See what changed between two versions of a contract, a report or a drawing. The words that differ are marked on both pages, and a list leads you from one change to the next.
+- Steps:
+  1. Add the older version first, then the newer one. You can swap them in the list.
+  2. Select “Compare”.
+  3. Go through the changes with the arrows or in the list. Zoom in to read small print.
+  4. On a phone, switch between “Before” and “After”.
+- Questions:
+  - **What counts as a difference?** A word that was changed, put in or taken out, a page that is new or gone, another page size, and anything else that looks different, such as a drawing or a stamp. A word that only moved to the next line does not count.
+  - **Can it compare scanned documents?** Only by their look. A scan is a picture of a page and has no words in it. Two scans of the same sheet always differ a little, so expect many marks that mean nothing.
+  - **What happens when a page was moved?** The tool looks for pages in the same order. A page that moved shows as taken out in one place and new in another, or as changed.
+  - **Why is so much marked although the text is the same?** Lines, tables and pictures that moved down a page look different there, even if nobody touched them. The words are compared by themselves, so look for entries in the list that quote words.
+  - **Does it work with Arabic?** Usually, yes. The words are put into reading order first, whichever way the file stores them. Vowel marks and unusual fonts can still lead to a difference that is none.
+  - **Can I rely on it for a contract?** Use it to find the places to read, not in place of reading. Text inside pictures is only seen as a picture, and notes that a program hides are not compared.
+
+#### Arabic
+
+- Title: مقارنة بين ملفين PDF مجانًا أونلاين - إظهار الفروق
+- Description: قارن بين ملفين PDF جنبًا إلى جنب، وشاهد الفروق في الكلمات والرسوم والصفحات معلّمة على الصفحة وفي قائمة. مجانًا، ويبقى الملفان على جهازك.
+- H1: مقارنة بين ملفين PDF
+- Introduction: اعرف ما الذي تغيّر بين نسختين من عقد أو تقرير أو رسم. تعلّم الأداة الكلمات المختلفة على الصفحتين، وتنقلك القائمة من فرق إلى الذي يليه.
+- Steps:
+  1. أضف النسخة القديمة أولًا ثم الجديدة. يمكنك تبديلهما في القائمة.
+  2. اضغط «قارن».
+  3. انتقل بين الفروق بالأسهم أو من القائمة. كبّر العرض لقراءة الخط الصغير.
+  4. على الهاتف بدّل بين «قبل» و«بعد».
+- Questions:
+  - **ما الذي تعدّه الأداة فرقًا؟** كلمة تغيّرت أو أُضيفت أو حُذفت، وصفحة جديدة أو محذوفة، ومقاس صفحة مختلف، وكل ما يختلف شكله مثل رسم أو ختم. أما الكلمة التي انتقلت إلى السطر التالي فقط فلا تُحسب.
+  - **هل تقارن الملفات الممسوحة ضوئيًا؟** تقارن شكلها فقط. المسح الضوئي صورة للصفحة ولا كلمات فيه. ويختلف مسحان للورقة نفسها قليلًا في كل مرة، فتوقّع علامات كثيرة لا معنى لها.
+  - **ماذا لو انتقلت صفحة من مكانها؟** تبحث الأداة عن الصفحات بالترتيب نفسه. لذلك تظهر الصفحة المنقولة محذوفة في مكان وجديدة في مكان آخر، أو تظهر متغيّرة.
+  - **لماذا توجد علامات كثيرة والنص لم يتغير؟** تبدو الخطوط والجداول والصور التي نزلت في الصفحة مختلفة هناك، ولو لم يلمسها أحد. تقارن الأداة الكلمات وحدها، فابحث في القائمة عن الفروق التي تذكر كلمات.
+  - **هل تعمل مع النصوص العربية؟** نعم في العادة. ترتّب الأداة الكلمات بترتيب القراءة أولًا كيفما حفظها الملف. وقد يؤدي التشكيل أو خط غير مألوف إلى فرق غير حقيقي.
+  - **هل أعتمد عليها في مراجعة عقد؟** استخدمها لتعرف أين تقرأ، لا بدل القراءة. ترى الأداة النص داخل الصور صورة فقط، ولا تقارن الملاحظات التي يخفيها البرنامج.
+
+#### Card, search words and tool
+
+- Card: See what changed between two versions of a file. | اعرف ما تغيّر بين نسختين من ملف.
+- Search words: compare two pdfs side by side, highlight differences, pdf diff, versions, changes | مقارنة ملفات pdf، الفرق بين ملفين، فروق، نسختين، تغييرات
+- start: Compare | قارن
+- working: Comparing your files… | جارٍ مقارنة الملفين…
+- done: This is what changed. | هذا ما تغيّر.
+
+### Messages
+
+| Key | English | Arabic |
+| --- | --- | --- |
+| `files.tooMany` | one: Take {count} file out of the list to continue. / other: Take {count} files out of the list to continue. | zero: لا حاجة إلى إزالة أي ملف. / one: أزِل ملفًا واحدًا من القائمة للمتابعة. / two: أزِل ملفين من القائمة للمتابعة. / few: أزِل {count} ملفات من القائمة للمتابعة. / many: أزِل {count} ملفًا من القائمة للمتابعة. / other: أزِل {count} ملفًا من القائمة للمتابعة. |
+| `compare.title.same` | No differences were found | لا فروق بين الملفين |
+| `compare.title.different` | one: {count} difference / other: {count} differences | zero: لا فروق / one: فرق واحد / two: فرقان / few: {count} فروق / many: {count} فرقًا / other: {count} فرقًا |
+| `compare.textless` | Some pages have no text, as in a scan. Only how they look was compared, so every speck counts. | في بعض الصفحات لا يوجد نص، كما في المسح الضوئي. قارنت الأداة شكلها فقط، لذلك تُحسب كل نقطة فيها. |
+| `compare.cut` | one: Only the first one is listed. / other: Only the first {count} are listed. | zero: لا تعرض القائمة شيئًا. / one: تعرض القائمة الفرق الأول فقط. / two: تعرض القائمة أول فرقين فقط. / few: تعرض القائمة أول {count} فروق فقط. / many: تعرض القائمة أول {count} فرقًا فقط. / other: تعرض القائمة أول {count} فرقًا فقط. |
+| `compare.previous` | Previous difference | الفرق السابق |
+| `compare.next` | Next difference | الفرق التالي |
+| `compare.step` | {number} of {total} | {number} من {total} |
+| `compare.larger` | Show the pages larger | تكبير عرض الصفحات |
+| `compare.smaller` | Show the pages smaller | تصغير عرض الصفحات |
+| `compare.which` | File to show | الملف المعروض |
+| `compare.before` | Before | قبل |
+| `compare.after` | After | بعد |
+| `compare.noPage` | This file has no such page. | لا توجد هذه الصفحة في هذا الملف. |
+| `compare.list` | All differences | كل الفروق |
+| `compare.added` | Added: {after} | أُضيف: {after} |
+| `compare.removed` | Taken out: {before} | حُذف: {before} |
+| `compare.changed` | {before} became {after} | تغيّر {before} إلى {after} |
+| `compare.picture` | Something other than the words looks different | يختلف شكل شيء غير الكلمات |
+| `compare.page` | These pages have hardly a word in common | لا تكاد الصفحتان تشتركان في كلمة |
+| `compare.size` | The page has another size | تغيّر مقاس الصفحة |
+| `compare.pageAdded` | This page is new | هذه الصفحة جديدة |
+| `compare.pageRemoved` | This page was taken out | حُذفت هذه الصفحة |
+| `compare.onPage` | Page {page} | الصفحة {page} |
+| `compare.onPages` | Page {before} before, page {after} after | الصفحة {before} قبل، والصفحة {after} بعد |
+

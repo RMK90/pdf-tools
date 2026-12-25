@@ -1,5 +1,6 @@
 import type { ErrorCode } from '@pdf-tools/frame-protocol';
 import type {
+  Comparison,
   DocumentProperties,
   DrawnStamp,
   FormInfo,
@@ -95,7 +96,7 @@ export type JobState =
         SizeReport | PictureReport | PicturesReport | UnlockReport | RepairReport | TextReport;
     })
   /** The work ended with something to say and no file. */
-  | { readonly type: 'answered'; readonly report: RepairReport | TextReport }
+  | { readonly type: 'answered'; readonly report: RepairReport | TextReport | CompareReport }
   | { readonly type: 'failed'; readonly code: ToolErrorCode };
 
 /** What came of a damaged file. Pages are counted from 0. */
@@ -123,6 +124,9 @@ export type TextReport = { readonly type: 'text' } & (
       readonly unreadable: number;
     }
 );
+
+/** What two files do not share. It stays in the frame, like everything about a document. */
+export type CompareReport = { readonly type: 'compare' } & Comparison;
 
 /** What compressing did. Stays in the frame, like everything about a document. */
 export interface SizeReport {
@@ -217,6 +221,8 @@ export interface ToolModel {
     maxBytes: number,
     onProgress?: (share: number) => void,
   ): Promise<SizedParts | undefined>;
+  /** A page of the first or second file, for tools that show several. Undefined if it cannot be drawn. */
+  drawPage(file: number, page: number, fit: number): Promise<Thumbnail | undefined>;
   /** What the options put where. Undefined if text has letters that no font has. */
   planStamps(options: OptionValues, input: WorkInput): Promise<StampInput | undefined>;
   /** Content of a stamp as it will be in the document. Undefined if it cannot be made. */

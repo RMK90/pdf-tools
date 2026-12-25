@@ -61,6 +61,8 @@ test('pages have the addresses that people search for', () => {
       '/ar/قص-الصور/',
       '/en/bates-numbering-pdf/',
       '/ar/ترقيم-ملفات-pdf/',
+      '/en/compare-pdf/',
+      '/ar/مقارنة-ملفين-pdf/',
     ]),
   );
 });

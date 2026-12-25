@@ -1,4 +1,6 @@
 import type {
+  Comparison,
+  ShareBox,
   CompressSettings,
   Forbidden,
   DocumentId,
@@ -29,6 +31,7 @@ export interface SuiteEngine {
   readonly open: (file: Blob, password?: string) => Promise<DocumentId>;
   readonly openDamaged: (file: Blob, password?: string) => Promise<DocumentId>;
   readonly repair: (id: DocumentId) => RepairedFile | Promise<RepairedFile>;
+  readonly compare: (before: DocumentId, after: DocumentId) => Comparison | Promise<Comparison>;
   readonly merge: (
     ids: readonly DocumentId[],
     options?: MergeOptions,
@@ -124,6 +127,8 @@ export type Operation =
   | { readonly type: 'unlock' }
   /** Makes no file. The input is looked at, with its text as it was read. */
   | { readonly type: 'read-text' }
+  /** Makes no file. The first input is looked at, with what is different in the second. */
+  | { readonly type: 'compare' }
   /** The input may be too damaged for "open". */
   | { readonly type: 'repair' }
   | {
@@ -180,6 +185,15 @@ export async function runOperation(
     const { snapshot, picture } = await finish(engine, file, input?.password);
     return { snapshot: { ...snapshot, read: pages }, picture };
   }
+  if (operation.type === 'compare') {
+    const [, second] = ids;
+    if (second === undefined) throw new Error('Comparing needs two files');
+    const compared = linesOf(await engine.compare(first, second));
+    const [input] = inputs;
+    const file = new Blob([input?.bytes ?? new Uint8Array()]);
+    const { snapshot, picture } = await finish(engine, file, input?.password);
+    return { snapshot: { ...snapshot, compared }, picture };
+  }
   // Looked at as they are: saving them again would change their protection.
   if (operation.type === 'protect')
     return finish(engine, await engine.protect(first, operation), operation.password);
@@ -212,6 +226,22 @@ export async function runOperation(
   return { snapshot: snapshotPdf(bytes, password), picture };
 }
 
+/** One line for each difference, with its places in percent of the page. */
+function linesOf({ pairs }: Comparison): string[] {
+  const place = ({ x, y, width, height }: ShareBox) =>
+    [x, y, width, height].map((share) => Math.round(share * 100)).join(' ');
+  return pairs.flatMap(({ pages, differences }) =>
+    differences.map(({ kind, before, after, boxes }) =>
+      [
+        pages.map((page) => page ?? 'none').join(' > '),
+        kind,
+        `"${before}" > "${after}"`,
+        boxes.map((side) => side.map(place).join(', ')).join(' > '),
+      ].join(' | '),
+    ),
+  );
+}
+
 async function fromPictures(
   engine: SuiteEngine,
   layout: PictureLayout,
@@ -232,7 +262,17 @@ async function resultOf(
   engine: SuiteEngine,
   operation: Exclude<
     Operation,
-    { type: 'pictures' | 'protect' | 'unlock' | 'repair' | 'read-text' | 'parts' | 'parts-by-size' }
+    {
+      type:
+        | 'pictures'
+        | 'protect'
+        | 'unlock'
+        | 'repair'
+        | 'read-text'
+        | 'compare'
+        | 'parts'
+        | 'parts-by-size';
+    }
   >,
   ids: readonly DocumentId[],
   first: DocumentId,
