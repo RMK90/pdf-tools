@@ -122,6 +122,31 @@ async function pullEverything(frame: Frame, drag: Drag) {
 }
 
 for (const id of TOOLS) {
+  test(`${id}: a new box is there from the first movements, also along a line`, async ({
+    page,
+  }) => {
+    const frame = await open(page, id);
+    const area = await rectOf(frame.locator('.stage'));
+    const [wide, high] = [area.right - area.left, area.bottom - area.top];
+    // Until it is let go, `redact` has it beside its boxes.
+    const drawn = frame.locator(id === 'redact' ? '.redact-layer > .placed' : '[data-box]').last();
+    for (const [across, down] of [
+      [0.2, 0.3],
+      [0.2, 0.7],
+    ] as const) {
+      const [x, y] = [area.left + wide * across, area.top + high * down];
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      for (const far of [8, 16, 24, 80]) {
+        await page.mouse.move(x + far, y);
+        await expect
+          .poll(async () => Math.abs((await rectOf(drawn)).right - x - far))
+          .toBeLessThanOrEqual(CLOSE);
+      }
+      await page.mouse.up();
+    }
+  });
+
   test(`${id}: every part of the box follows the pointer, three times in a row`, async ({
     page,
   }) => {
