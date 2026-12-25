@@ -23,17 +23,15 @@ import {
   type PageImages,
   type PagesState,
   type PictureNote,
-  type PictureReport,
-  type PicturesReport,
   type PixelSize,
   type ResultFile,
+  type JobState,
   type RepairReport,
-  type SizeReport,
   type Thumbnail,
   type ToolModel,
   type ToolState,
   type StampInput,
-  type UnlockReport,
+  type TextReport,
   type WorkInput,
 } from '@pdf-tools/ui';
 import { withSpace } from './cropping.ts';
@@ -57,7 +55,7 @@ export interface Task {
 export interface NamedBlob {
   readonly name: string;
   readonly blob: Blob;
-  readonly report?: SizeReport | PictureReport | PicturesReport | UnlockReport | RepairReport;
+  readonly report?: NonNullable<Extract<JobState, { type: 'done' }>['report']>;
   /** For one of several files: the size of what it was made from, and what to say about it. */
   readonly before?: number;
   readonly note?: PictureNote;
@@ -67,7 +65,7 @@ export interface NamedBlob {
 export type Output =
   | NamedBlob
   | { readonly parts: readonly NamedBlob[]; readonly archive: NamedBlob }
-  | { readonly report: RepairReport };
+  | { readonly report: RepairReport | TextReport };
 
 /** The work of one tool. */
 export type Operation = (

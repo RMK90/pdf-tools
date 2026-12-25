@@ -8,6 +8,7 @@ export {
   type CompressSettings,
   type DocumentId,
   type DrawnStamp,
+  type FileText,
   type EngineErrorCode,
   type FlattenSettings,
   type Forbidden,

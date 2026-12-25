@@ -74,6 +74,7 @@ packages/config/      Typed site config with environment overrides
 packages/frame-protocol/ Typed messages between shell page and tool frame
 packages/pdf-core/   Engine wrappers, workers, tool implementations (browser)
 packages/golden/      Structure and picture comparison of PDFs, golden files (tests only)
+packages/reading/    Reading order of text from the places of its letters, Arabic included
 packages/tools/      Declarative tool registry
 packages/i18n/       Message catalogues (en, ar) and helpers
 packages/ui/         Design tokens for both sites, and the components of every tool

@@ -1,0 +1,203 @@
+{
+  "encryption": null,
+  "metadata": {},
+  "outline": [],
+  "fields": [],
+  "attachments": [],
+  "pages": [
+    {
+      "label": "1",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "A4",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    },
+    {
+      "label": "2",
+      "mediaBox": [
+        0,
+        0,
+        792,
+        612
+      ],
+      "cropBox": [
+        0,
+        0,
+        792,
+        612
+      ],
+      "rotation": 0,
+      "text": "Letter, landscape",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    },
+    {
+      "label": "3",
+      "mediaBox": [
+        0,
+        0,
+        420,
+        595
+      ],
+      "cropBox": [
+        0,
+        0,
+        420,
+        595
+      ],
+      "rotation": 0,
+      "text": "A5",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    },
+    {
+      "label": "4",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 90,
+      "text": "A4, turned by 90",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    },
+    {
+      "label": "5",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 180,
+      "text": "A4, turned by 180",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    },
+    {
+      "label": "6",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 270,
+      "text": "A4, turned by 270",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    },
+    {
+      "label": "7",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        40,
+        540,
+        240,
+        840
+      ],
+      "rotation": 0,
+      "text": "Cropped",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    },
+    {
+      "label": "8",
+      "mediaBox": [
+        -100,
+        -200,
+        200,
+        200
+      ],
+      "cropBox": [
+        -100,
+        -200,
+        200,
+        200
+      ],
+      "rotation": 0,
+      "text": "Origin outside the corner",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    }
+  ],
+  "read": [
+    "A4",
+    "Letter, landscape",
+    "A5",
+    "A4, turned by 90",
+    "A4, turned by 180",
+    "A4, turned by 270",
+    "Cropped",
+    "Origin outside the corner"
+  ]
+}

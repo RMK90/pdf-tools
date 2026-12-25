@@ -34,6 +34,8 @@ export interface PdfSnapshot {
   readonly fields: readonly FormField[];
   readonly attachments: readonly string[];
   readonly pages: readonly PageSnapshot[];
+  /** Each page in reading order, in the cases that read it. */
+  readonly read?: readonly string[];
 }
 
 export function openPdf(bytes: Uint8Array, password?: string): mupdf.PDFDocument {

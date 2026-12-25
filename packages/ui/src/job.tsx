@@ -1,10 +1,11 @@
 import type { ToolLabels } from '@pdf-tools/i18n';
 import { useId, useLayoutEffect, useRef } from 'preact/hooks';
 import { formatBytes, formatSaving } from './format.ts';
-import type { JobState, RepairReport } from './model.ts';
+import type { JobState, RepairReport, TextReport } from './model.ts';
 import { PictureReportView } from './picture-report.tsx';
 import { RepairReportView } from './repair-report.tsx';
 import { SizeReportView } from './size-report.tsx';
+import { TextReportView } from './text-report.tsx';
 import { Parts, useLanguage } from './text.tsx';
 
 /** A heading that takes the focus when it appears, so that the change is noticed. */
@@ -43,7 +44,7 @@ const isRepair = (report: Report): report is RepairReport =>
   report !== undefined && 'type' in report && report.type === 'repair';
 
 interface AnswerProps {
-  readonly report: RepairReport;
+  readonly report: RepairReport | TextReport;
   readonly onChange: () => void;
   readonly onRestart: () => void;
 }
@@ -53,8 +54,10 @@ export function Answer({ report, onChange, onRestart }: AnswerProps) {
   const { t } = useLanguage();
   return (
     <section class="job">
-      <StepHeading text={t(`repair.title.${report.outcome}`)} />
-      <RepairReportView report={report} />
+      <StepHeading
+        text={t(isRepair(report) ? `repair.title.${report.outcome}` : 'text.title.none')}
+      />
+      {isRepair(report) ? <RepairReportView report={report} /> : <TextReportView report={report} />}
       <GoOn onChange={onChange} onRestart={onRestart} />
     </section>
   );
@@ -92,6 +95,8 @@ export function Result({ job, labels, onChange, onRestart, onAsPictures }: Resul
       <StepHeading text={headingOf(report) ?? labels.done} />
       {isRepair(report) ? (
         <RepairReportView report={report} />
+      ) : report !== undefined && 'type' in report && report.type === 'text' ? (
+        <TextReportView report={report} />
       ) : report === undefined || ('type' in report && report.type === 'unlock') ? (
         <p class="hint">
           {report !== undefined && `${t(`unlock.${report.had}`)} `}

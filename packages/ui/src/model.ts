@@ -88,10 +88,11 @@ export type JobState =
       /** When the work made several files: each of them. The fields above are then their ZIP. */
       readonly parts?: readonly ResultFile[];
       /** What the work did to the size of the file, and how it looks. */
-      readonly report?: SizeReport | PictureReport | PicturesReport | UnlockReport | RepairReport;
+      readonly report?:
+        SizeReport | PictureReport | PicturesReport | UnlockReport | RepairReport | TextReport;
     })
   /** The work ended with something to say and no file. */
-  | { readonly type: 'answered'; readonly report: RepairReport }
+  | { readonly type: 'answered'; readonly report: RepairReport | TextReport }
   | { readonly type: 'failed'; readonly code: ToolErrorCode };
 
 /** What came of a damaged file. Pages are counted from 0. */
@@ -104,6 +105,19 @@ export type RepairReport = { readonly type: 'repair' } & (
       readonly empty: readonly number[];
       readonly damagedPictures: readonly number[];
       readonly isOrderUnsure: boolean;
+    }
+);
+
+/** The text of a file. It stays in the frame, like everything about a document. */
+export type TextReport = { readonly type: 'text' } & (
+  | { readonly outcome: 'none' }
+  | {
+      readonly outcome: 'found';
+      readonly text: string;
+      /** Pages without any text, counted from 0. */
+      readonly without: readonly number[];
+      /** Letters that the file draws without saying which they are. */
+      readonly unreadable: number;
     }
 );
 

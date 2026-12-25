@@ -4,6 +4,7 @@ import {
   createMupdfEngine,
   fontFiles,
   type ByteSource,
+  readText,
   type FontSet,
 } from '@pdf-tools/pdf-core/node';
 import type { SuiteEngine } from './suite.ts';
@@ -13,6 +14,7 @@ export function nodeEngine(): SuiteEngine {
   const engine = createMupdfEngine();
   return {
     ...engine,
+    readText: (id) => readText(engine, id),
     addPicture: async (id, picture, layout) => {
       engine.addPicture(id, picture instanceof Blob ? await source(picture) : picture, layout);
     },

@@ -55,6 +55,8 @@ test('pages have the addresses that people search for', () => {
       '/ar/تحويل-صيغة-الصورة/تحويل-webp-إلى-png/',
       '/en/compress-image/',
       '/ar/ضغط-الصور/',
+      '/en/pdf-to-text/',
+      '/ar/تحويل-pdf-إلى-نص/',
     ]),
   );
 });

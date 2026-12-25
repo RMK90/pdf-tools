@@ -39,7 +39,8 @@ export interface ToolRunner {
     | 'metadata'
     | 'repair'
     | 'convert-image'
-    | 'compress-image';
+    | 'compress-image'
+    | 'pdf-to-text';
   /**
    * Shows one page at a time, large: to put signatures or text on it, to fill in its form, to see what the
    * options put there, or to crop it. Only for tools that take one file.

@@ -142,6 +142,20 @@ export const operations: Readonly<Record<ToolRunner['operation'], WorkspaceSetup
     return changed(engine, task, '-properties.pdf', (id) => engine.setProperties(id, properties));
   },
 
+  'pdf-to-text': async (engine, task, onProgress) => {
+    const { id, name } = oneFile(task);
+    const { pages, unreadable } = await engine.readText(id, onProgress);
+    const without = pages.flatMap((text, page) => (text === '' ? [page] : []));
+    if (without.length === pages.length) return { report: { type: 'text', outcome: 'none' } };
+    // An empty line between pages.
+    const text = pages.filter((page) => page !== '').join('\n\n');
+    return {
+      name: resultName(name, '.txt'),
+      blob: new Blob([text, '\n'], { type: 'text/plain;charset=utf-8' }),
+      report: { type: 'text', outcome: 'found', text, without, unreadable },
+    };
+  },
+
   repair: async (engine, task, onProgress) => {
     const { id, name } = oneFile(task);
     const result = await engine.repair(id, onProgress);

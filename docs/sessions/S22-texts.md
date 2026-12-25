@@ -385,3 +385,67 @@ Made from the sources of the pages, one section per batch, for the review of the
 | `pictures.each` | {before} before, {after} now. | كان {before} وصار {after}. |
 | `pictures.notSmaller` | Together they are {after}. They were {before} before. | حجمها معًا {after}، وكان {before}. |
 | `error.unwritable-format` | This browser cannot write pictures in this format. Choose JPG or PNG instead. | لا يستطيع هذا المتصفح حفظ الصور بهذه الصيغة. اختر JPG أو PNG بدلًا منها. |
+
+## Batch C: `pdf-to-text`
+
+### `pdf-to-text`
+
+#### English
+
+- Title: PDF to text converter free online - extract text from PDF
+- Description: Extract the text of a PDF to copy it or save it as a .txt file. Handles English, Arabic and both on one page. Free, and your file is never uploaded.
+- H1: Convert a PDF to text
+- Introduction: Get the words out of a PDF without its layout, to quote them, search them or work on them elsewhere. Copy text from the PDF with one press, or keep it as a plain .txt file.
+- Steps:
+  1. Choose a PDF file.
+  2. Select “Get the text”.
+  3. Look at the beginning of the text to see whether it is what you need.
+  4. Copy all of it, or download the .txt file.
+- Questions:
+  - **Why does my scanned PDF give no text?** A scan is a photograph of a page. It shows letters, but there are none in the file. This tool takes out text that is there, and does not read pictures. It tells you which pages have no text.
+  - **Does it work with Arabic?** Usually, yes. Many PDF files store Arabic backwards or as shapes instead of letters. The tool works out the reading order from where the letters stand on the page, also with numbers and English words in between.
+  - **What can come out wrong?** Vowel marks in some files, headings that are half in one language and half in another, notes in the margin, and tables with merged cells. Check names, dates and amounts against the PDF before you use them.
+  - **What happens to tables and columns?** Columns of text come one after the other. In a table, each row becomes a line with tabs between its cells, so you can paste a simple one into a spreadsheet.
+  - **Does each line of the PDF stay a line?** Yes. A PDF does not say where a paragraph ends, so the tool does not guess. Lines stay as they are on the page, with an empty line between two pages.
+  - **Which programs open the .txt file?** Every text editor and word processor. The file is saved as UTF-8, which has the letters of all languages. If you see strange signs instead of Arabic, choose UTF-8 when you open it.
+
+#### Arabic
+
+- Title: تحويل PDF إلى نص قابل للنسخ مجانًا - استخراج النص من PDF
+- Description: استخرج النص من ملف PDF لتنسخه أو تحفظه بصيغة txt. تقرأ الأداة العربية والإنجليزية ولو اجتمعتا في صفحة واحدة. مجانًا، ومن دون رفع الملف.
+- H1: تحويل PDF إلى نص
+- Introduction: خذ الكلمات من ملف PDF من دون تنسيقه، لتقتبسها أو تبحث فيها أو تعمل عليها في برنامج آخر. يمكنك نسخ النص من PDF بضغطة واحدة، أو حفظه في ملف txt.
+- Steps:
+  1. اختر ملف PDF.
+  2. اضغط «استخرج النص».
+  3. انظر إلى بداية النص لتعرف هل هو ما تحتاجه.
+  4. انسخ النص كله، أو نزّل ملف txt.
+- Questions:
+  - **لماذا لا يخرج نص من ملفي الممسوح ضوئيًا؟** المسح الضوئي صورة للصفحة. تُظهر الصورة حروفًا، لكن الملف لا يحتوي عليها. تستخرج هذه الأداة النص الموجود ولا تقرأ الصور، وتخبرك بالصفحات التي لا نص فيها.
+  - **هل تخرج العربية بترتيب صحيح؟** نعم في العادة. تحفظ ملفات PDF كثيرة العربية معكوسة، أو تحفظ أشكال الحروف بدل الحروف. تحدد الأداة ترتيب القراءة من مواضع الحروف على الصفحة، حتى مع الأرقام والكلمات الإنجليزية بينها.
+  - **ما الذي قد يخرج خاطئًا؟** التشكيل في بعض الملفات، والعناوين التي نصفها بلغة ونصفها بأخرى، والملاحظات في الهامش، والجداول ذات الخلايا المدمجة. قارن الأسماء والتواريخ والمبالغ بملف PDF قبل استخدامها.
+  - **ماذا يحدث للجداول والأعمدة؟** تخرج أعمدة النص واحدًا بعد الآخر. ويصبح كل صف في الجدول سطرًا بين خلاياه علامات جدولة، فيمكنك لصق جدول بسيط في برنامج جداول.
+  - **هل يبقى كل سطر سطرًا؟** نعم. لا يحدد ملف PDF أين تنتهي الفقرة، ولا تخمّن الأداة ذلك. تبقى الأسطر كما هي على الصفحة، وبين كل صفحتين سطر فارغ.
+  - **أي برنامج يفتح ملف txt؟** كل محررات النصوص وبرامج الكتابة. تحفظ الأداة الملف بترميز UTF-8 الذي يشمل حروف كل اللغات. وإن ظهرت رموز غريبة بدل العربية، فاختر UTF-8 عند فتح الملف.
+
+#### Card, search words and tool
+
+- Card: Take the text out of a PDF, to copy it or save it as .txt. | استخرج النص من ملف PDF لتنسخه أو تحفظه بصيغة txt.
+- Search words: pdf to txt, extract text, copy text from pdf, plain text, words, arabic | txt، نسخ النص من pdf، استخراج النص، نسخ الكتابة، كلمات
+- start: Get the text | استخرج النص
+- working: Reading your file… | جارٍ قراءة ملفك…
+- done: Here is the text. | هذا هو النص.
+
+### Messages
+
+| Key | English | Arabic |
+| --- | --- | --- |
+| `text.title.none` | This file has no text | لا يوجد نص في هذا الملف |
+| `text.none` | Its pages are empty, or they are pictures of text, as from a scanner. This tool does not read what a picture shows. | صفحاته فارغة، أو هي صور لنص كما ينتجها الماسح الضوئي. ولا تقرأ هذه الأداة ما تُظهره الصور. |
+| `text.without` | one: Page {pages} has no text. It is empty, or a picture of text as from a scanner. / other: Pages {pages} have no text. They are empty, or pictures of text as from a scanner. | zero: في كل الصفحات نص: {pages}. / one: لا نص في الصفحة {pages}. هي فارغة، أو صورة لنص كما ينتجها الماسح الضوئي. / two: لا نص في الصفحتين {pages}. هما فارغتان، أو صورتان لنص كما ينتجهما الماسح الضوئي. / few: لا نص في الصفحات {pages}. هي فارغة، أو صور لنص كما ينتجها الماسح الضوئي. / many: لا نص في الصفحات {pages}. هي فارغة، أو صور لنص كما ينتجها الماسح الضوئي. / other: لا نص في الصفحات {pages}. هي فارغة، أو صور لنص كما ينتجها الماسح الضوئي. |
+| `text.unreadable` | one: The file does not say which letter {count} of its signs stands for. It appears as a box or a question mark. / other: The file does not say which letters {count} of its signs stand for. They appear as boxes or question marks. | zero: يحدد الملف كل حروفه. / one: لا يحدد الملف أي حرف يمثله رمز واحد فيه. يظهر على شكل مربع أو علامة استفهام. / two: لا يحدد الملف أي حرفين يمثلهما رمزان فيه. يظهران على شكل مربعين أو علامتي استفهام. / few: لا يحدد الملف أي حروف تمثلها {count} رموز فيه. تظهر على شكل مربعات أو علامات استفهام. / many: لا يحدد الملف أي حروف يمثلها {count} رمزًا فيه. تظهر على شكل مربعات أو علامات استفهام. / other: لا يحدد الملف أي حروف يمثلها {count} رمز فيه. تظهر على شكل مربعات أو علامات استفهام. |
+| `text.all` | The text | النص |
+| `text.beginning` | The beginning of the text | بداية النص |
+| `text.copy` | Copy all of the text | انسخ النص كله |
+| `text.copied` | Copied. | نُسخ النص. |
+| `text.notCopied` | This browser did not allow copying. Download the text instead. | لم يسمح هذا المتصفح بالنسخ. نزّل النص بدلًا من ذلك. |

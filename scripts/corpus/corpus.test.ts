@@ -167,6 +167,7 @@ describe('with files', () => {
         'partsBySize',
         'saveReopen',
         'extractText',
+        'readText',
         'compress',
         'renderPicture',
         'protect',
@@ -191,11 +192,10 @@ describe('with files', () => {
         merge: { status: 'skipped' },
       });
 
-      // Known from S03: digits come out reversed, and a scan has no text at all.
+      // The rules of packages/reading put digits and words in order. A scan has no text at all.
       const accuracyOf = (category: string) =>
         summary.accuracy.find((entry) => entry.category === category);
-      expect(accuracyOf('ar-digital')?.characterErrorRate).toBeGreaterThan(0.1);
-      expect(accuracyOf('ar-digital')?.characterErrorRate).toBeLessThan(0.3);
+      expect(accuracyOf('ar-digital')).toMatchObject({ characterErrorRate: 0, wordErrorRate: 0 });
       expect(accuracyOf('en-scanned')).toMatchObject({ characterErrorRate: 1, wordErrorRate: 1 });
 
       const written = globSync('**/*', { cwd: path.join(reports, report), withFileTypes: true })

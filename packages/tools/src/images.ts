@@ -34,7 +34,7 @@ export const pdfToImages: ToolDefinition = {
   id: 'pdf-to-images',
   slugs: { en: 'pdf-to-images', ar: 'تحويل-pdf-إلى-صورة' },
   group: 'convert',
-  related: ['images-to-pdf', 'extract-pages', 'resize-image', 'crop'],
+  related: ['images-to-pdf', 'pdf-to-text', 'extract-pages', 'resize-image', 'crop'],
   accepts: ['application/pdf'],
   multiFile: false,
   options: z.strictObject({

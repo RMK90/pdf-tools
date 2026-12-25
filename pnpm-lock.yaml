@@ -368,12 +368,17 @@ importers:
       '@pdf-tools/frame-protocol':
         specifier: workspace:*
         version: link:../frame-protocol
+      '@pdf-tools/reading':
+        specifier: workspace:*
+        version: link:../reading
       fflate:
         specifier: 0.8.4
         version: 0.8.4
       mupdf:
         specifier: 1.28.6
         version: 1.28.6
+
+  packages/reading: {}
 
   packages/tools:
     dependencies:
