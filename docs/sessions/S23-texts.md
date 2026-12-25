@@ -84,3 +84,29 @@ As changed, one line each. The titles and addresses are the same.
 
 - 'Draw a box around the part to keep. Pull its corners or edges to change it, and drag it to move it. With the keyboard, arrow keys move it, and with Shift they change its size.'
 - 'options.current': '{option}: {choice}'
+
+## E: `header-footer`
+
+| Place | English | Arabic |
+| --- | --- | --- |
+| `header.how` | Select a place on the page and type. The page shows it as it will be. | اختر مكانًا على الصفحة واكتب. وتُظهر الصفحة النتيجة كما ستكون. |
+| `header.starts` | Ready starts | بدايات جاهزة |
+| `header.start.page` | Page number, bottom centre | رقم الصفحة في أسفل الوسط |
+| `header.start.count` | Page X of Y, bottom centre | صفحة X من Y في أسفل الوسط |
+| `header.start.date` | Date at the top, page number at the bottom | التاريخ في الأعلى ورقم الصفحة في الأسفل |
+| `header.insertPage` | Page number | رقم الصفحة |
+| `header.insertCount` | Page X of Y | صفحة X من Y |
+| `header.insertDate` | Date | التاريخ |
+| `header.top-left` | Top left | أعلى اليسار |
+| `header.top-center` | Top centre | أعلى الوسط |
+| `header.top-right` | Top right | أعلى اليمين |
+| `header.bottom-left` | Bottom left | أسفل اليسار |
+| `header.bottom-center` | Bottom centre | أسفل الوسط |
+| `header.bottom-right` | Bottom right | أسفل اليمين |
+| Page: intro | Write a title, a name or a note right on the page: select one of six places at the top and bottom, and type. Buttons add the page number and today’s date, and every page gets its own. | اكتب عنوانًا أو اسمًا أو ملاحظة على الصفحة مباشرة: اختر أحد ستة أماكن في أعلاها وأسفلها، ثم اكتب. وتضيف الأزرار رقم الصفحة وتاريخ اليوم، ولكل صفحة رقمها. |
+| Page: step 1 | Choose your PDF file, or drop it on the tool. | اختر ملف PDF، أو أفلِته فوق الأداة. |
+| Page: step 2 | Select a place at the top or bottom of the page and type, or begin with a ready start. | اختر مكانًا في أعلى الصفحة أو أسفلها واكتب، أو ابدأ ببداية جاهزة. |
+| Page: step 3 | Add the page number, “Page X of Y” or the date with the buttons below the text. Size, bold and direction are under “More options”. | أضف رقم الصفحة أو «صفحة X من Y» أو التاريخ بالأزرار أسفل النص. وتجد حجم الخط والخط العريض والاتجاه في «خيارات أخرى». |
+| Page: step 4 | Select “Add header and footer”, then download the file. | اضغط «أضف الرأس والتذييل»، ثم نزّل الملف. |
+| Page: question 1 | How do I add “Page 3 of 12”? Select a place and then “Page X of Y”. The field shows {page} and {pages}, and each page gets its own number there. You can change the words around them. | كيف أضيف «صفحة 3 من 12»؟ اختر مكانًا ثم اضغط «صفحة X من Y». يظهر في الحقل {page} و{pages}، وتحصل كل صفحة على رقمها في مكانهما. ويمكنك تغيير الكلمات من حولهما. |
+| Page: question 2 | What does the direction of the document change? What you wrote on the left goes to the right, and the other way round. The date and “Page X of Y” are written in Arabic for a document from right to left, such as an Arabic one. | ماذا يغيّر اتجاه المستند؟ ينتقل ما كتبته على اليمين إلى اليسار، والعكس. ويُكتب التاريخ و«صفحة X من Y» بالعربية إذا كان اتجاه المستند من اليمين إلى اليسار. |

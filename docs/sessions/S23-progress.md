@@ -4,11 +4,11 @@ Read this first after a restart. One branch and one PR per batch. After CI is gr
 
 | Batch | Branch | State |
 | --- | --- | --- |
-| A layout | `s23a-layout` | built and tested, PR open |
-| B box | `s23b-box` | built and tested |
+| A layout | `s23a-layout` | merged (#67), being published |
+| B box | `s23b-box` | PR #68 open |
 | C `crop` | `s23c-crop` | built and tested |
 | D `crop-image` | `s23d-crop-image` | built and tested |
-| E `header-footer` | `s23e-header-footer` | |
+| E `header-footer` | `s23e-header-footer` | built and tested |
 | F the other tools, and `compare` | `s23f-rest` | |
 
 ## Notes for the report
@@ -24,3 +24,5 @@ Read this first after a restart. One branch and one PR per batch. After CI is gr
 - C: the way to crop follows from what was used last: drawing a box, typing a margin, or the button for trimming. There is no choice to make first.
 - C: `useOnAll` also takes away the boxes of single pages, since the box then counts for every page.
 - D: in Arabic, the box of `crop-image` is called إطار everywhere, not only in the two places of the review, and the page for JFIF says امتداد everywhere.
+- E: "Page X of Y" writes `Page {page} of {pages}`, or `صفحة {page} من {pages}` when the document runs from right to left. The direction begins with that of the page's language.
+- E: the field shows the words in braces, since the owner wanted the same words written. Nobody has to type them.

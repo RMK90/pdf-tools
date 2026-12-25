@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { Picture } from './file-list.tsx';
 import type { OptionValues, ToolModel } from './model.ts';
 import { PageStage, placeStyle } from './page-stage.tsx';
-import type { PagesState } from './pages.ts';
+import type { PageShape, PagesState } from './pages.ts';
 import { PicturePicker } from './picture-picker.tsx';
 import { useLanguage } from './text.tsx';
 import { Workspace } from './workspace.tsx';
@@ -17,6 +17,8 @@ interface Props {
   readonly picture: PicturePixels | undefined;
   /** Name of the file shown, where there are others. */
   readonly firstFile: string | undefined;
+  /** Lies over the page, to work on. */
+  readonly over?: (shape: PageShape) => ComponentChildren;
   /** The options, beside it. */
   readonly children: ComponentChildren;
 }
@@ -31,7 +33,7 @@ const PAUSE = 150;
 const PICTURE_PIXELS = 900;
 
 /** One page with what will be on it, drawn from the same plan as the document. */
-export function StampPreview({ model, pages, options, picture, firstFile, children }: Props) {
+export function StampPreview({ model, pages, options, picture, firstFile, over, children }: Props) {
   const { t } = useLanguage();
   const [page, setPage] = useState(0);
   const [shown, setShown] = useState<readonly Shown[]>([]);
@@ -92,6 +94,7 @@ export function StampPreview({ model, pages, options, picture, firstFile, childr
                   </div>
                 );
               })}
+            {shape !== undefined && over?.(shape)}
           </PageStage>
           <div role="alert">{isRefused && <p class="problem">{t('sign.noLetters')}</p>}</div>
         </>

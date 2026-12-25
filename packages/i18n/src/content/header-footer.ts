@@ -9,23 +9,23 @@ export const headerFooter: ToolContent<Locale> = {
         'Add a header and footer to a PDF, with page numbers and the date, in English or Arabic, and see them before you save. Free, and nothing is uploaded.',
       h1: 'Add a header and footer to a PDF',
       intro:
-        'Write a title, a name or a note at the top and bottom of every page: at the start, in the middle and at the end of the line. The page number and today’s date fill themselves in.',
+        'Write a title, a name or a note right on the page: select one of six places at the top and bottom, and type. Buttons add the page number and today’s date, and every page gets its own.',
       howTo: [
         'Choose your PDF file, or drop it on the tool.',
-        'Choose the direction of the document, from left to right or from right to left.',
-        'Write the texts. {page} becomes the page number, {pages} the number of pages and {date} today’s date.',
-        'Look at the preview, then select “Add header and footer” and download the file.',
+        'Select a place at the top or bottom of the page and type, or begin with a ready start.',
+        'Add the page number, “Page X of Y” or the date with the buttons below the text. Size, bold and direction are under “More options”.',
+        'Select “Add header and footer”, then download the file.',
       ],
       faq: [
         {
-          question: 'What do {page}, {pages} and {date} do?',
+          question: 'How do I add “Page 3 of 12”?',
           answer:
-            'They are replaced on each page: by its number, by the number of pages, and by today’s date. For example, “{page} of {pages}” becomes “3 of 12”.',
+            'Select a place and then “Page X of Y”. The field shows {page} and {pages}, and each page gets its own number there. You can change the words around them.',
         },
         {
-          question: 'Where are the start and the end?',
+          question: 'What does the direction of the document change?',
           answer:
-            'In a document from left to right, the start is on the left. In a document from right to left, such as an Arabic one, it is on the right.',
+            'What you wrote on the left goes to the right, and the other way round. The date and “Page X of Y” are written in Arabic for a document from right to left, such as an Arabic one.',
         },
         {
           question: 'Which language is the date in?',
@@ -55,23 +55,23 @@ export const headerFooter: ToolContent<Locale> = {
         'أضف رأسًا وتذييلًا إلى PDF مع أرقام الصفحات والتاريخ، بالعربية أو الإنجليزية، وشاهدهما قبل الحفظ. مجانًا، ولا يُرفع ملفك أبدًا.',
       h1: 'إضافة رأس وتذييل إلى PDF',
       intro:
-        'اكتب عنوانًا أو اسمًا أو ملاحظة في أعلى كل صفحة وأسفلها: في بداية السطر ووسطه ونهايته. ويُملأ رقم الصفحة وتاريخ اليوم تلقائيًا.',
+        'اكتب عنوانًا أو اسمًا أو ملاحظة على الصفحة مباشرة: اختر أحد ستة أماكن في أعلاها وأسفلها، ثم اكتب. وتضيف الأزرار رقم الصفحة وتاريخ اليوم، ولكل صفحة رقمها.',
       howTo: [
         'اختر ملف PDF، أو أفلِته فوق الأداة.',
-        'اختر اتجاه المستند، من اليمين إلى اليسار أو من اليسار إلى اليمين.',
-        'اكتب النصوص. يتحول {page} إلى رقم الصفحة، و{pages} إلى عدد الصفحات، و{date} إلى تاريخ اليوم.',
-        'راجع المعاينة، ثم اضغط «أضف الرأس والتذييل» ونزّل الملف.',
+        'اختر مكانًا في أعلى الصفحة أو أسفلها واكتب، أو ابدأ ببداية جاهزة.',
+        'أضف رقم الصفحة أو «صفحة X من Y» أو التاريخ بالأزرار أسفل النص. وتجد حجم الخط والخط العريض والاتجاه في «خيارات أخرى».',
+        'اضغط «أضف الرأس والتذييل»، ثم نزّل الملف.',
       ],
       faq: [
         {
-          question: 'ماذا تفعل {page} و{pages} و{date}؟',
+          question: 'كيف أضيف «صفحة 3 من 12»؟',
           answer:
-            'تُستبدل في كل صفحة برقمها وبعدد الصفحات وبتاريخ اليوم. فمثلًا يتحول «{page} من {pages}» إلى «3 من 12».',
+            'اختر مكانًا ثم اضغط «صفحة X من Y». يظهر في الحقل {page} و{pages}، وتحصل كل صفحة على رقمها في مكانهما. ويمكنك تغيير الكلمات من حولهما.',
         },
         {
-          question: 'أين البداية وأين النهاية؟',
+          question: 'ماذا يغيّر اتجاه المستند؟',
           answer:
-            'في المستند المكتوب من اليمين إلى اليسار، كالعربي، تكون البداية على اليمين. وفي المستند المكتوب من اليسار إلى اليمين تكون على اليسار.',
+            'ينتقل ما كتبته على اليمين إلى اليسار، والعكس. ويُكتب التاريخ و«صفحة X من Y» بالعربية إذا كان اتجاه المستند من اليمين إلى اليسار.',
         },
         {
           question: 'بأي لغة يُكتب التاريخ؟',
