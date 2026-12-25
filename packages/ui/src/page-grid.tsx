@@ -15,6 +15,7 @@ import { HistoryTools, letterOf, PART_COLOURS, undoKeys } from './history-tools.
 import { PartsList, PartsTools } from './parts-panel.tsx';
 import { partOfPages, type PartEdit } from './split-parts.ts';
 import { Parts, useLanguage } from './text.tsx';
+import { Help } from './workspace.tsx';
 
 interface Props {
   readonly pages: PagesState;
@@ -24,6 +25,8 @@ interface Props {
   readonly name: string;
   readonly onEdit: (edit: PageEdit) => void;
   readonly onPartsBySize: ToolModel['partsBySize'];
+  /** Beside a page that is worked on, where how the keys work is behind a button. */
+  readonly isAside?: boolean;
 }
 
 export type PageSize = 'small' | 'medium' | 'large';
@@ -94,7 +97,15 @@ interface Hold {
  * The pages of the file, as many as there are. Only the rows in view are drawn, inside a box of
  * fixed height, so that the height of the frame says nothing about the number of pages.
  */
-export function PageGrid({ pages, setup, images, name, onEdit, onPartsBySize }: Props) {
+export function PageGrid({
+  pages,
+  setup,
+  images,
+  name,
+  onEdit,
+  onPartsBySize,
+  isAside = false,
+}: Props) {
   const { locale, t, parts } = useLanguage();
   const { dir } = locales[locale];
   const keysId = useId();
@@ -697,6 +708,12 @@ export function PageGrid({ pages, setup, images, name, onEdit, onPartsBySize }: 
   );
   const carriedCount = carried.size;
   const grabbed = drag?.isMoving === true ? pages.items[drag.from] : undefined;
+  const keys = [
+    isParts ? t('parts.keys') : setup.canMove ? t('pages.keysReorder') : t('pages.keys'),
+    ...(setup.canRotate && !setup.canMove ? [t('pages.keysRotate')] : []),
+    t('pages.keysPreview'),
+    ...(isParts || setup.canMove ? [t('pages.keysUndo')] : []),
+  ].join(' ');
   return (
     <section
       class="pages"
@@ -772,12 +789,18 @@ export function PageGrid({ pages, setup, images, name, onEdit, onPartsBySize }: 
           {t('pages.willGo')}
         </span>
       )}
-      <p id={keysId} class="hint">
-        {isParts ? t('parts.keys') : setup.canMove ? t('pages.keysReorder') : t('pages.keys')}
-        {setup.canRotate && !setup.canMove && ` ${t('pages.keysRotate')}`}
-        {` ${t('pages.keysPreview')}`}
-        {(isParts || setup.canMove) && ` ${t('pages.keysUndo')}`}
-      </p>
+      {isAside ? (
+        <div class="stage-pages">
+          <span class="stage-gap" />
+          <Help>
+            <p id={keysId}>{keys}</p>
+          </Help>
+        </div>
+      ) : (
+        <p id={keysId} class="hint">
+          {keys}
+        </p>
+      )}
       <fieldset class="page-size">
         <legend id={sizeId}>{t('pages.size')}</legend>
         {PAGE_SIZES.map((option) => (

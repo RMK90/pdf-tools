@@ -1,63 +1,59 @@
 import type { ComponentChildren } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Picture } from './file-list.tsx';
 import { Icon } from './icon.tsx';
 import type { PageImages, Thumbnail } from './model.ts';
 import type { PageShape } from './pages.ts';
 import { useLanguage } from './text.tsx';
+import { Help } from './workspace.tsx';
 
-interface Props {
-  readonly shapes: readonly PageShape[];
-  readonly images: PageImages;
-  /** Counted from 0. */
-  readonly page: number;
-  readonly onPage: (page: number) => void;
-  /** Lies on top of the page. Places in it are shares of its width and height. */
+/** Times the size at which all of it is in view. */
+const ZOOMS = [0.5, 0.75, 1, 1.5, 2, 3, 4] as const;
+const WHOLE = ZOOMS.indexOf(1);
+
+interface StageProps {
+  /** Of what lies there. Only the proportions count. */
+  readonly shape: PageShape;
+  readonly name: string;
+  readonly isDrawn: boolean;
+  /** How it is used, behind a button. */
+  readonly help?: ComponentChildren;
+  /** At the start of the line above it. */
+  readonly bar?: ComponentChildren;
+  /** Told how wide it is shown, in pixels, whenever that changes much. */
+  readonly onWidth?: (width: number) => void;
+  /** Places in it are shares of its width and height. */
   readonly children: ComponentChildren;
 }
 
-const ZOOMS = [1, 1.5, 2, 3] as const;
-/** The longest side of a page picture. More would not be seen, and fills the memory of phones. */
-const MAX_PIXELS = 2400;
-
 /**
- * One page, large, with things to work on lying on top of it. The box around it has a fixed
- * height, so that the height of the frame says nothing about the page.
+ * Something large to work on. All of it is in view at first, and it can be made larger and smaller
+ * from there. The box around it has a height of its own, which says nothing about what it holds.
  */
-export function PageStage({ shapes, images, page, onPage, children }: Props) {
+export function Stage({ shape, name, isDrawn, help, bar, onWidth, children }: StageProps) {
   const { t } = useLanguage();
   const stage = useRef<HTMLDivElement>(null);
-  const [zoom, setZoom] = useState(0);
-  const [picture, setPicture] = useState<{ readonly page: number; readonly image: Thumbnail }>();
-  const shape = shapes[page] ?? { width: 1, height: 1 };
+  const [zoom, setZoom] = useState(WHOLE);
   const scale = ZOOMS[zoom] ?? 1;
-
-  useEffect(() => {
-    let isCurrent = true;
-    const width = (stage.current?.clientWidth ?? 600) * devicePixelRatio;
-    const longest = width * Math.max(1, shape.height / shape.width);
-    void images.large(page, Math.round(Math.min(longest, MAX_PIXELS))).then((image) => {
-      if (isCurrent && image !== undefined) setPicture({ page, image });
+  const tell = useRef(onWidth);
+  tell.current = onWidth;
+  useLayoutEffect(() => {
+    const element = stage.current;
+    if (element === null) return undefined;
+    let told = 0;
+    const observer = new ResizeObserver(() => {
+      const width = element.clientWidth;
+      // Small changes are not worth another picture.
+      if (width === 0 || (width <= told && width > told / 2)) return;
+      told = width * 1.1;
+      tell.current?.(told);
     });
+    observer.observe(element);
     return () => {
-      isCurrent = false;
+      observer.disconnect();
     };
-  }, [images, page, scale, shape.height, shape.width]);
+  }, []);
 
-  const step = (name: 'earlier' | 'later', to: number, label: string) => (
-    <button
-      type="button"
-      class="icon-button"
-      data-page={name}
-      aria-label={label}
-      aria-disabled={shapes[to] === undefined}
-      onClick={() => {
-        if (shapes[to] !== undefined) onPage(to);
-      }}
-    >
-      <Icon name={name} />
-    </button>
-  );
   const enlarge = (to: number, icon: 'plus' | 'minus', label: string) => (
     <button
       type="button"
@@ -75,30 +71,100 @@ export function PageStage({ shapes, images, page, onPage, children }: Props) {
   return (
     <div class="stage-box">
       <div class="stage-pages">
-        {step('earlier', page - 1, t('stage.previous'))}
-        <span aria-live="polite">{t('stage.page', { page: page + 1, total: shapes.length })}</span>
-        {step('later', page + 1, t('stage.next'))}
+        {bar}
         <span class="stage-gap" />
+        {help !== undefined && <Help>{help}</Help>}
         {enlarge(zoom - 1, 'minus', t('stage.smaller'))}
         {enlarge(zoom + 1, 'plus', t('stage.larger'))}
       </div>
-      <div class="stage-scroller" tabIndex={0} role="group" aria-label={t('stage.name')}>
+      <div class="stage-scroller" tabIndex={0} role="group" aria-label={name}>
         {/* Places on a page are the same in every language, so this part does not mirror. */}
         <div
           ref={stage}
           class="stage"
           dir="ltr"
-          data-drawn={picture?.page === page}
+          data-drawn={isDrawn}
+          data-enlarged={scale > 1}
           style={{
-            inlineSize: `${String(scale * 100)}%`,
+            '--zoom': scale,
+            '--ratio': shape.width / shape.height,
             aspectRatio: `${String(shape.width)} / ${String(shape.height)}`,
           }}
         >
-          {picture?.page === page && <Picture of={picture.image} />}
           {children}
         </div>
       </div>
     </div>
+  );
+}
+
+interface Props {
+  readonly shapes: readonly PageShape[];
+  readonly images: PageImages;
+  /** Counted from 0. */
+  readonly page: number;
+  readonly onPage: (page: number) => void;
+  readonly help?: ComponentChildren;
+  /** Lies on top of the page. Places in it are shares of its width and height. */
+  readonly children: ComponentChildren;
+}
+
+/** The longest side of a page picture. More would not be seen, and fills the memory of phones. */
+const MAX_PIXELS = 2400;
+
+/** One page, large, with things to work on lying on top of it, and the way to the other pages. */
+export function PageStage({ shapes, images, page, onPage, help, children }: Props) {
+  const { t } = useLanguage();
+  const [width, setWidth] = useState(0);
+  const [picture, setPicture] = useState<{ readonly page: number; readonly image: Thumbnail }>();
+  const shape = shapes[page] ?? { width: 1, height: 1 };
+
+  useEffect(() => {
+    if (width === 0) return undefined;
+    let isCurrent = true;
+    const longest = width * devicePixelRatio * Math.max(1, shape.height / shape.width);
+    void images.large(page, Math.round(Math.min(longest, MAX_PIXELS))).then((image) => {
+      if (isCurrent && image !== undefined) setPicture({ page, image });
+    });
+    return () => {
+      isCurrent = false;
+    };
+  }, [images, page, width, shape.height, shape.width]);
+
+  const step = (name: 'earlier' | 'later', to: number, label: string) => (
+    <button
+      type="button"
+      class="icon-button"
+      data-page={name}
+      aria-label={label}
+      aria-disabled={shapes[to] === undefined}
+      onClick={() => {
+        if (shapes[to] !== undefined) onPage(to);
+      }}
+    >
+      <Icon name={name} />
+    </button>
+  );
+  return (
+    <Stage
+      shape={shape}
+      name={t('stage.name')}
+      isDrawn={picture?.page === page}
+      help={help}
+      onWidth={setWidth}
+      bar={
+        <>
+          {step('earlier', page - 1, t('stage.previous'))}
+          <span aria-live="polite">
+            {t('stage.page', { page: page + 1, total: shapes.length })}
+          </span>
+          {step('later', page + 1, t('stage.next'))}
+        </>
+      }
+    >
+      {picture?.page === page && <Picture of={picture.image} />}
+      {children}
+    </Stage>
   );
 }
 

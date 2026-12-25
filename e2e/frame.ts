@@ -88,6 +88,17 @@ export async function chooseFiles(
   await expect(frame.locator('[data-file=opening]')).toHaveCount(0);
 }
 
+/** Opens everything that is folded away beside a page, such as "More options". */
+export async function unfold(frame: Frame): Promise<void> {
+  await expect(frame.locator('.stage')).toBeAttached({ timeout: 30_000 });
+  await frame.locator('details[data-fold]').evaluateAll((folds) => {
+    for (const fold of folds) (fold as HTMLDetailsElement).open = true;
+  });
+  await expect(frame.locator('details[data-fold] > .fold-content')).toHaveCount(
+    await frame.locator('details[data-fold]').count(),
+  );
+}
+
 /** The main link of the result: the file, or the ZIP of several. */
 export const resultLink = (frame: Frame): Locator =>
   frame.locator('#tool a[download][data-kind=main]');

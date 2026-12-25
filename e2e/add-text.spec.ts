@@ -426,7 +426,7 @@ test('the result of a file that needs a password needs the same one, and keeps i
 test('the height of the tool does not say whether a file has a form', async ({ page }) => {
   const heightWith = async (name: 'form-detailed' | 'plain') => {
     const { frame } = await open(page, 'en', fixtureFile(name, 'a.pdf'));
-    await expect(frame.locator('[data-file] canvas, [data-file] img').first()).toBeVisible(WORK);
+    await expect(frame.locator('.stage[data-drawn=true]')).toBeVisible(WORK);
     // The shell sizes the frame from what the frame reports.
     await page.waitForTimeout(300);
     return page.locator('#tool-frame iframe').evaluate((element) => element.clientHeight);

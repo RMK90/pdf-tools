@@ -186,6 +186,21 @@ describe('findRegistryProblems', () => {
     });
   });
 
+  test('reports an option that is folded away but does not exist', () => {
+    const problems = (moreOptions: readonly string[]) =>
+      findRegistryProblems(
+        [
+          tool({
+            options: z.strictObject({ size: z.int().min(1).max(9).default(2) }),
+            moreOptions,
+          }),
+        ],
+        { merge: content() },
+      ).filter((problem) => problem.includes('folded'));
+    expect(problems(['size'])).toEqual([]);
+    expect(problems(['gone'])).toEqual([expect.stringContaining('"gone"')]);
+  });
+
   test('reports an option that the options panel cannot show', () => {
     const odd = tool({ options: z.strictObject({ a: z.array(z.string()).default([]) }) });
     expect(findRegistryProblems([odd], { merge: content() }).join()).toMatch(

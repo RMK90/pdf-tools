@@ -87,6 +87,10 @@ function checkOptions(tool: ToolDefinition, content: ToolContent | undefined): s
       );
   });
 
+  const folded = (tool.moreOptions ?? [])
+    .filter((name) => !fields.some((field) => field.name === name))
+    .map((name) => `option "${name}" is folded away, but does not exist`);
+
   const texts = Object.entries(content?.labels ?? {}).flatMap(([locale, { options }]) => {
     const problems = fields.flatMap((field) => {
       const text = options[field.name];
@@ -107,7 +111,7 @@ function checkOptions(tool: ToolDefinition, content: ToolContent | undefined): s
       .map((name) => `text "${name}" belongs to no option`);
     return [...problems, ...unknown].map((problem) => `${tool.id} (${locale}): ${problem}`);
   });
-  return [...conditions.map((problem) => `${tool.id}: ${problem}`), ...texts];
+  return [...[...conditions, ...folded].map((problem) => `${tool.id}: ${problem}`), ...texts];
 }
 
 /** Checks ids and slugs of entries that share one URL level. */

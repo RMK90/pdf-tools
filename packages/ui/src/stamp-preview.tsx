@@ -1,5 +1,6 @@
 import type { DrawnStamp, PicturePixels, RemoteContent, StampPlace } from '@pdf-tools/pdf-core';
 import { isolate } from '@pdf-tools/i18n';
+import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Picture } from './file-list.tsx';
 import type { OptionValues, ToolModel } from './model.ts';
@@ -7,6 +8,7 @@ import { PageStage, placeStyle } from './page-stage.tsx';
 import type { PagesState } from './pages.ts';
 import { PicturePicker } from './picture-picker.tsx';
 import { useLanguage } from './text.tsx';
+import { Workspace } from './workspace.tsx';
 
 interface Props {
   readonly model: ToolModel;
@@ -15,6 +17,8 @@ interface Props {
   readonly picture: PicturePixels | undefined;
   /** Name of the file shown, where there are others. */
   readonly firstFile: string | undefined;
+  /** The options, beside it. */
+  readonly children: ComponentChildren;
 }
 
 interface Shown {
@@ -27,7 +31,7 @@ const PAUSE = 150;
 const PICTURE_PIXELS = 900;
 
 /** One page with what will be on it, drawn from the same plan as the document. */
-export function StampPreview({ model, pages, options, picture, firstFile }: Props) {
+export function StampPreview({ model, pages, options, picture, firstFile, children }: Props) {
   const { t } = useLanguage();
   const [page, setPage] = useState(0);
   const [shown, setShown] = useState<readonly Shown[]>([]);
@@ -60,35 +64,40 @@ export function StampPreview({ model, pages, options, picture, firstFile }: Prop
 
   const shape = shapes[page];
   return (
-    <section class="form-fill" aria-label={t('stamp.preview')}>
-      {firstFile !== undefined && (
-        <p class="hint">{t('stamp.firstFile', { name: isolate(firstFile) })}</p>
-      )}
-      <PageStage shapes={shapes} images={model.pageImages} page={page} onPage={setPage}>
-        {shape !== undefined &&
-          shown.map(({ place, drawn }, index) => {
-            const [width, height] = place.size ?? drawn.size;
-            const [across, down] = place.anchor ?? [0, 0];
-            const [x, y] = [place.at[0] - across * width, place.at[1] - down * height];
-            return (
-              <div
-                key={index}
-                class="stamp-shown"
-                data-stamp={place.below === true ? 'below' : 'above'}
-                style={{
-                  ...placeStyle({ x, y, width, height }, shape),
-                  opacity: String(place.opacity ?? 1),
-                  rotate: `${String(place.rotation ?? 0)}deg`,
-                  transformOrigin: `${String(across * 100)}% ${String(down * 100)}%`,
-                }}
-              >
-                <Picture of={drawn} />
-              </div>
-            );
-          })}
-      </PageStage>
-      <div role="alert">{isRefused && <p class="problem">{t('sign.noLetters')}</p>}</div>
-    </section>
+    <Workspace
+      stage={
+        <>
+          {firstFile !== undefined && (
+            <p class="hint">{t('stamp.firstFile', { name: isolate(firstFile) })}</p>
+          )}
+          <PageStage shapes={shapes} images={model.pageImages} page={page} onPage={setPage}>
+            {shape !== undefined &&
+              shown.map(({ place, drawn }, index) => {
+                const [width, height] = place.size ?? drawn.size;
+                const [across, down] = place.anchor ?? [0, 0];
+                const [x, y] = [place.at[0] - across * width, place.at[1] - down * height];
+                return (
+                  <div
+                    key={index}
+                    class="stamp-shown"
+                    data-stamp={place.below === true ? 'below' : 'above'}
+                    style={{
+                      ...placeStyle({ x, y, width, height }, shape),
+                      opacity: String(place.opacity ?? 1),
+                      rotate: `${String(place.rotation ?? 0)}deg`,
+                      transformOrigin: `${String(across * 100)}% ${String(down * 100)}%`,
+                    }}
+                  >
+                    <Picture of={drawn} />
+                  </div>
+                );
+              })}
+          </PageStage>
+          <div role="alert">{isRefused && <p class="problem">{t('sign.noLetters')}</p>}</div>
+        </>
+      }
+      side={children}
+    />
   );
 }
 

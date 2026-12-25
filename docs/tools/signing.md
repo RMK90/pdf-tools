@@ -12,7 +12,7 @@ Code: `packages/pdf-core/src/stamp/`, `packages/pdf-core/src/forms/`, `packages/
   larger steps), plus, minus and Delete. The buttons below the page do the same.
 - Places are in points from the top left corner of the page as it is seen, turned pages included. The
   stage does not mirror in Arabic, because a place on paper is the same in every language.
-- The box around the stage has a fixed height, so the page around the tool learns nothing about the file.
+- The tool fills the window as `workspace.md` says, so the page around it learns nothing about the file.
 - What is on the stage is drawn by the engine from the same content that goes into the file.
 
 ## Sign
@@ -33,8 +33,7 @@ Code: `packages/pdf-core/src/stamp/`, `packages/pdf-core/src/forms/`, `packages/
 - Letters of the form's own font are used where it has them. Otherwise the text is drawn with our fonts.
 - Forms of the XFA kind only are refused with an explanation. Forms of both kinds lose their XFA part,
   since other programs would show the old values from it.
-- The form takes the same height with fields, without them and on every page, since the page around the
-  tool sees the height of the frame.
+- The tool takes the same height with fields, without them and on every page (`workspace.md`).
 - Scripts never run: MuJS is not in the engine. Calculated fields keep their value, which the page says.
 
 ## Flatten

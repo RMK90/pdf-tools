@@ -29,7 +29,11 @@ export type OptionField = (
       readonly isInteger: boolean;
       readonly default: number;
     }
-) & { readonly shownWhen?: ShownWhen };
+) & {
+  readonly shownWhen?: ShownWhen;
+  /** Folded away under "More options". */
+  readonly isExtra?: true;
+};
 
 interface JsonProperty {
   readonly type?: string;

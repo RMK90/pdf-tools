@@ -39,7 +39,7 @@ Each row was attacked in Chromium, Firefox and WebKit.
 | Read, import, embed or revoke the result, knowing its exact `blob:` address | Blocked |
 | Read localStorage, sessionStorage, IndexedDB, Cache or OPFS of the frame | Blocked |
 | Load the frame's scripts or engine | Blocked |
-| Learn anything from messages | Only the tool state, an error code and a coarse height. With `?perf=1`, outside production, the shell asks for the panel of measurements; the panel stays in the frame and nothing comes back |
+| Learn anything from messages | Only the tool state, an error code, a coarse height, and that the tool wants to fill the window. With `?perf=1`, outside production, the shell asks for the panel of measurements; the panel stays in the frame and nothing comes back |
 | Reload the frame, as "Try again" does | Possible for any script on the page. It ends the work in the tool and reveals nothing |
 | Another website embeds the tool | Refused by `frame-ancestors` |
 | A third-party script added inside the frame | Refused by the policy, never requested |
@@ -87,7 +87,7 @@ ads are on. On the public site they are off, on staging they are on. Conditions 
 | The shell draws over the frame | A layer on top can show fake buttons or a fake file field | The same |
 | Clickjacking of the real frame | A shell script can move the frame under the pointer. Harmless today: no click in the tool sends anything | Keep it that way: no action in the frame may release data |
 | The shell sends the user to a fake page | A script can change where any link of the page leads. The address bar then shows the wrong place | Condition 1 |
-| Timing and coarse height | The shell learns when work starts and ends, and the frame's height in steps of 160 px. That hints at how many files are listed | Height steps are enforced by the schema. The pages of a file show in a box of fixed height that scrolls inside the frame, so the height says nothing about how many pages a file has |
+| Timing and coarse height | The shell learns when work starts and ends, and the frame's height in steps of 160 px. That hints at how many files are listed | Height steps are enforced by the schema. The pages of a file show in a box of fixed height that scrolls inside the frame, so the height says nothing about how many pages a file has. A tool that shows one page to work on asks to fill the window (`fill`) as soon as a file is chosen, whatever the file holds, and the shell takes the height from the window |
 
 ## Other limits
 

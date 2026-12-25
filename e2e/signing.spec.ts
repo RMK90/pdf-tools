@@ -398,12 +398,10 @@ test('the height of the tool does not say whether a file has a form', async ({ p
   const heightWith = async (name: string) => {
     const { frame, ui } = await open(page, 'fill-form');
     await chooseFiles(frame, [fixtureFile(name)]);
-    await expect(frame.locator('.form-fill, .notice').first()).toBeVisible(WORK);
+    await expect(frame.locator('.stage, .notice').first()).toBeVisible(WORK);
     if (name === 'form-detailed') {
       await expect(ui.stage).toHaveAttribute('data-drawn', 'true', WORK);
     }
-    // Drawn for the list of files as well, which is part of the height.
-    await expect(frame.locator('[data-file] canvas, [data-file] img').first()).toBeVisible(WORK);
     // The shell sizes the frame from what the frame reports.
     await page.waitForTimeout(300);
     return page.locator('#tool-frame iframe').evaluate((element) => element.clientHeight);

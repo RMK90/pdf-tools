@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, type Frame, type Locator, type Page } from '@playwright/test';
 import { createTranslator, toolContent, type Locale } from '@pdf-tools/i18n';
 import * as mupdf from 'mupdf';
-import { chooseFiles, openTool, pdfFile, press, toolPages } from './frame.ts';
+import { chooseFiles, openTool, pdfFile, press, toolPages, unfold } from './frame.ts';
 
 export { press };
 
@@ -64,6 +64,9 @@ export async function open(
   const frame = await openTool(page, path);
   const ui = controls(frame, locale, id);
   await chooseFiles(frame, [file]);
+  // Beside a page that is worked on, the grid is folded away.
+  if (toolPages.some((one) => one.id === id && one.tool?.run.stage !== undefined))
+    await unfold(frame);
   await expect(ui.cells.first()).toBeVisible();
   return { frame, ui };
 }

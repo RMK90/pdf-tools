@@ -1,11 +1,13 @@
 import { isolate } from '@pdf-tools/i18n';
+import type { ComponentChildren } from 'preact';
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { formatPixels } from './format.ts';
 import type { PixelSize } from './model.ts';
-import { placeStyle } from './page-stage.tsx';
+import { placeStyle, Stage } from './page-stage.tsx';
 import { boxFrom, moveCrop, resizeCrop, type CropTarget } from './picture-crop.ts';
 import type { Box } from './placement.ts';
 import { useLanguage } from './text.tsx';
+import { Workspace } from './workspace.tsx';
 
 interface Props {
   readonly file: File;
@@ -13,6 +15,7 @@ interface Props {
   readonly target: CropTarget;
   readonly box: Box;
   readonly onBox: (box: Box) => void;
+  readonly children: ComponentChildren;
 }
 
 const CORNERS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'] as const;
@@ -40,7 +43,7 @@ const ARROWS: Readonly<Record<string, Point>> = {
  * A picture with the part that stays. Draw a new one beside it, drag it, or pull its corners. The arrow
  * keys move it, and change its size with Shift.
  */
-export function PictureCropStage({ file, pixels, target, box, onBox }: Props) {
+export function PictureCropStage({ file, pixels, target, box, onBox, children }: Props) {
   const { t } = useLanguage();
   const hintId = useId();
   const layer = useRef<HTMLDivElement>(null);
@@ -107,57 +110,65 @@ export function PictureCropStage({ file, pixels, target, box, onBox }: Props) {
 
   const isEnlarged = target.size !== undefined && box.width < target.size.width - 1;
   return (
-    <section class="form-fill" aria-label={t('cropImage.stage')}>
-      <p class="hint" id={hintId}>
-        {t('cropImage.how')}
-      </p>
-      <div class="picture-stage">
-        {/* Left is left in every language here, so this part does not mirror. */}
-        <div
-          ref={layer}
-          class="crop-layer"
-          dir="ltr"
-          data-draws="true"
-          style={{ '--ratio': pixels.width / pixels.height }}
-          onPointerDown={(event) => {
-            begin(event, 'picture');
-          }}
-          onPointerMove={follow}
-          onPointerUp={end}
-          onPointerCancel={end}
-        >
-          {url !== undefined && <img src={url} alt="" draggable={false} />}
-          <div
-            class="crop-kept"
-            data-crop-box
-            data-round={target.isRound}
-            tabIndex={0}
-            role="group"
-            aria-label={t('cropImage.box')}
-            aria-describedby={hintId}
-            style={placeStyle(box, pixels)}
-            onKeyDown={pressKey}
-            onPointerDown={(event) => {
-              begin(event, 'box');
-            }}
+    <Workspace
+      side={children}
+      stage={
+        <>
+          <Stage
+            shape={pixels}
+            name={t('cropImage.stage')}
+            isDrawn={url !== undefined}
+            help={<p id={hintId}>{t('cropImage.how')}</p>}
+            bar={
+              <span data-crop-size role="status">
+                {t('cropImage.size', { size: isolate(formatPixels(box)) })}
+              </span>
+            }
           >
-            {CORNERS.map((corner) => (
-              <span
-                key={corner}
-                class="crop-corner"
-                data-corner={corner}
+            {url !== undefined && <img src={url} alt="" draggable={false} />}
+            <div
+              ref={layer}
+              class="crop-layer"
+              data-draws="true"
+              onPointerDown={(event) => {
+                begin(event, 'picture');
+              }}
+              onPointerMove={follow}
+              onPointerUp={end}
+              onPointerCancel={end}
+            >
+              <div
+                class="crop-kept"
+                data-crop-box
+                data-round={target.isRound}
+                tabIndex={0}
+                role="group"
+                aria-label={t('cropImage.box')}
+                aria-describedby={hintId}
+                style={placeStyle(box, pixels)}
+                onKeyDown={pressKey}
                 onPointerDown={(event) => {
-                  begin(event, corner);
+                  begin(event, 'box');
                 }}
-              />
-            ))}
-          </div>
-        </div>
-      </div>
-      <p class="hint" data-crop-size role="status">
-        {t('cropImage.size', { size: isolate(formatPixels(box)) })}
-        {isEnlarged && ` ${t('cropImage.enlarged')}`}
-      </p>
-    </section>
+              >
+                {CORNERS.map((corner) => (
+                  <span
+                    key={corner}
+                    class="crop-corner"
+                    data-corner={corner}
+                    onPointerDown={(event) => {
+                      begin(event, corner);
+                    }}
+                  />
+                ))}
+              </div>
+            </div>
+          </Stage>
+          <p class="hint stage-note" role="status">
+            {isEnlarged && t('cropImage.enlarged')}
+          </p>
+        </>
+      }
+    />
   );
 }

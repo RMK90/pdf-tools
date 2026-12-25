@@ -40,7 +40,7 @@ tests beside the code, the `add-text-*` golden cases with `packages/golden/test/
 
 ## Privacy
 
-- The stage has a fixed height, and both notes about form fields take the same room, so the height of the
+- The tool fills the window (`workspace.md`), and both notes about form fields take the same room, so the height of the
   frame says nothing about the file.
 - All four fonts are loaded with the engine, before a file is ready. Only the tools that offer bold load the
   bold ones: this one and those of `docs/tools/stamps.md`.

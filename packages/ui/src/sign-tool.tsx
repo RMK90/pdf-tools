@@ -9,6 +9,7 @@ import { PlacedItems } from './placed-items.tsx';
 import { PicturePicker } from './picture-picker.tsx';
 import { firstPlace, scaleBox, type Box } from './placement.ts';
 import { useLanguage } from './text.tsx';
+import { Workspace } from './workspace.tsx';
 
 /** Something that was drawn, typed or chosen, and can go on any number of pages. */
 interface Made {
@@ -189,164 +190,179 @@ export function SignTool({ model, pages, state, onChange }: Props) {
     return t(one?.kind === 'date' ? 'sign.dateNumber' : 'sign.number', { number });
   };
   return (
-    <div class="sign" ref={root}>
-      <fieldset class="sign-ways">
-        <legend>{t('sign.how')}</legend>
-        {WAYS.map((one) => (
-          <label class="choice" key={one}>
-            <input
-              type="radio"
-              name={`${id}-way`}
-              value={one}
-              checked={way === one}
-              onChange={() => {
-                setWay(one);
-                setProblem(undefined);
+    <Workspace
+      root={root}
+      side={
+        <>
+          {' '}
+          <fieldset class="sign-ways">
+            <legend>{t('sign.how')}</legend>
+            {WAYS.map((one) => (
+              <label class="choice" key={one}>
+                <input
+                  type="radio"
+                  name={`${id}-way`}
+                  value={one}
+                  checked={way === one}
+                  onChange={() => {
+                    setWay(one);
+                    setProblem(undefined);
+                  }}
+                />
+                {t(`sign.${one}`)}
+              </label>
+            ))}
+          </fieldset>
+          <fieldset class="sign-ways">
+            <legend>{t('sign.colour')}</legend>
+            {colourNames.map((one) => (
+              <label class="choice" key={one}>
+                <input
+                  type="radio"
+                  name={`${id}-colour`}
+                  value={one}
+                  checked={colour === one}
+                  onChange={() => {
+                    setColour(one);
+                  }}
+                />
+                {t(`colour.${one}`)}
+              </label>
+            ))}
+          </fieldset>
+          {way === 'draw' && (
+            <DrawPad
+              color={COLOURS[colour]}
+              onDone={(content) => void make('signature', content)}
+            />
+          )}
+          {way === 'type' && (
+            <TextRow
+              label={t('sign.name')}
+              value={name}
+              onInput={setName}
+              action="add-name"
+              button={t('sign.add')}
+              onAdd={() => {
+                write('signature', name, 40);
               }}
             />
-            {t(`sign.${one}`)}
-          </label>
-        ))}
-      </fieldset>
-      <fieldset class="sign-ways">
-        <legend>{t('sign.colour')}</legend>
-        {colourNames.map((one) => (
-          <label class="choice" key={one}>
-            <input
-              type="radio"
-              name={`${id}-colour`}
-              value={one}
-              checked={colour === one}
-              onChange={() => {
-                setColour(one);
+          )}
+          {way === 'image' && (
+            <PicturePicker
+              model={model}
+              label={t('sign.choosePicture')}
+              cutsPaper
+              onDone={(picture) => {
+                if (picture === undefined) setProblem('sign.noPicture');
+                else void make('signature', { type: 'picture', picture });
               }}
             />
-            {t(`colour.${one}`)}
-          </label>
-        ))}
-      </fieldset>
-      {way === 'draw' && (
-        <DrawPad color={COLOURS[colour]} onDone={(content) => void make('signature', content)} />
-      )}
-      {way === 'type' && (
-        <TextRow
-          label={t('sign.name')}
-          value={name}
-          onInput={setName}
-          action="add-name"
-          button={t('sign.add')}
-          onAdd={() => {
-            write('signature', name, 40);
-          }}
-        />
-      )}
-      {way === 'image' && (
-        <PicturePicker
-          model={model}
-          label={t('sign.choosePicture')}
-          cutsPaper
-          onDone={(picture) => {
-            if (picture === undefined) setProblem('sign.noPicture');
-            else void make('signature', { type: 'picture', picture });
-          }}
-        />
-      )}
-      <TextRow
-        label={t('sign.date')}
-        value={date}
-        onInput={setDate}
-        action="add-date"
-        button={t('sign.addDate')}
-        onAdd={() => {
-          write('date', date, DATE_SIZE);
-        }}
-      />
-      <div role="alert">{problem !== undefined && <p class="problem">{t(problem)}</p>}</div>
-      {made.length > 0 && (
-        <ul class="sign-made" aria-label={t('sign.made')}>
-          {made.map((one) => (
-            <li key={one.id}>
-              <button
-                type="button"
-                class="sign-again"
-                aria-label={t('sign.putAgain', { name: labelOf(one.id) })}
-                onClick={() => {
-                  put(one);
-                }}
-              >
-                <Picture of={one.picture} />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      <PageStage
-        shapes={pages.shapes}
-        images={model.pageImages}
-        page={page}
-        onPage={(to) => {
-          setSelected(undefined);
-          onChange((before) => ({ ...before, page: to }));
-        }}
-      >
-        {shape !== undefined && (
-          <PlacedItems
-            page={shape}
-            selected={selected}
-            items={placed
-              .filter((one) => one.page === page)
-              .flatMap(({ key, made: madeId, box }) => {
-                const one = made.find((candidate) => candidate.id === madeId);
-                if (one === undefined) return [];
-                return [{ key, box, picture: one.picture, name: labelOf(madeId) }];
-              })}
-            onSelect={setSelected}
-            onChange={change}
-            onRemove={remove}
+          )}
+          <TextRow
+            label={t('sign.date')}
+            value={date}
+            onInput={setDate}
+            action="add-date"
+            button={t('sign.addDate')}
+            onAdd={() => {
+              write('date', date, DATE_SIZE);
+            }}
           />
-        )}
-      </PageStage>
-      <div class="stage-tools" role="group" aria-label={t('sign.chosen')}>
-        {(
-          [
-            [
-              'smaller',
-              () => {
-                resize(1 / 1.2);
-              },
-            ],
-            [
-              'larger',
-              () => {
-                resize(1.2);
-              },
-            ],
-            ['everyPage', onEveryPage],
-            [
-              'remove',
-              () => {
-                if (current !== undefined) remove(current.key);
-              },
-            ],
-          ] as const
-        ).map(([action, act]) => (
-          <button
-            key={action}
-            type="button"
-            class="button"
-            data-kind="plain"
-            data-item={action}
-            disabled={current === undefined}
-            onClick={act}
+          <div role="alert">{problem !== undefined && <p class="problem">{t(problem)}</p>}</div>
+          {made.length > 0 && (
+            <ul class="sign-made" aria-label={t('sign.made')}>
+              {made.map((one) => (
+                <li key={one.id}>
+                  <button
+                    type="button"
+                    class="sign-again"
+                    aria-label={t('sign.putAgain', { name: labelOf(one.id) })}
+                    onClick={() => {
+                      put(one);
+                    }}
+                  >
+                    <Picture of={one.picture} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      }
+      stage={
+        <>
+          {' '}
+          <PageStage
+            shapes={pages.shapes}
+            images={model.pageImages}
+            page={page}
+            help={<p>{t('stage.keys')}</p>}
+            onPage={(to) => {
+              setSelected(undefined);
+              onChange((before) => ({ ...before, page: to }));
+            }}
           >
-            {t(`sign.${action}`)}
-          </button>
-        ))}
-      </div>
-      <p role="status" class="visually-hidden">
-        {said}
-      </p>
-    </div>
+            {shape !== undefined && (
+              <PlacedItems
+                page={shape}
+                selected={selected}
+                items={placed
+                  .filter((one) => one.page === page)
+                  .flatMap(({ key, made: madeId, box }) => {
+                    const one = made.find((candidate) => candidate.id === madeId);
+                    if (one === undefined) return [];
+                    return [{ key, box, picture: one.picture, name: labelOf(madeId) }];
+                  })}
+                onSelect={setSelected}
+                onChange={change}
+                onRemove={remove}
+              />
+            )}
+          </PageStage>
+          <div class="stage-tools" role="group" aria-label={t('sign.chosen')}>
+            {(
+              [
+                [
+                  'smaller',
+                  () => {
+                    resize(1 / 1.2);
+                  },
+                ],
+                [
+                  'larger',
+                  () => {
+                    resize(1.2);
+                  },
+                ],
+                ['everyPage', onEveryPage],
+                [
+                  'remove',
+                  () => {
+                    if (current !== undefined) remove(current.key);
+                  },
+                ],
+              ] as const
+            ).map(([action, act]) => (
+              <button
+                key={action}
+                type="button"
+                class="button"
+                data-kind="plain"
+                data-item={action}
+                disabled={current === undefined}
+                onClick={act}
+              >
+                {t(`sign.${action}`)}
+              </button>
+            ))}
+          </div>
+          <p role="status" class="visually-hidden">
+            {said}
+          </p>
+        </>
+      }
+    />
   );
 }
 
