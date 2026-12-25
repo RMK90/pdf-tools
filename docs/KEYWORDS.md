@@ -124,3 +124,38 @@ New Arabic H1: watermark "إضافة علامة مائية على ملف PDF". c
 - unlock: can I unlock a PDF without the password? (only a file that opens without one, per D-030; never guessing)
 - crop: how do I take pages out of a PDF? (points to extract-pages; in Arabic this answers "قص صفحات")
 - extract-pages, AR only: one sentence that uses "قص صفحات من ملف PDF".
+
+## Tools of S22
+
+From the planning chat (Google autocomplete, en-US and ar-SA, 2026-12-25). Titles and addresses are used exactly as written.
+
+### English
+
+| Tool | Slug | Title | H1 | Also cover |
+| --- | --- | --- | --- | --- |
+| repair | repair-pdf | Repair PDF online free - fix a corrupted or damaged PDF | Repair a PDF | pdf repair tool, fix corrupted pdf, pdf won't open |
+| convert-image | image-converter | Image converter free online - JPG, PNG, WebP and more | Convert an image | |
+| compress-image | compress-image | Compress image online free - reduce JPG and PNG file size | Compress an image | |
+| pdf-to-text | pdf-to-text | PDF to text converter free online - extract text from PDF | Convert a PDF to text | pdf to txt, copy text from pdf |
+| crop-image | crop-image | Crop image online free - crop a photo to an exact size | Crop an image | crop photo, crop image to circle |
+| bates | bates-numbering-pdf | Bates numbering for PDF online free - add Bates stamps | Add Bates numbers to PDFs | bates stamp pdf, multiple pdfs |
+| compare | compare-pdf | Compare PDF files online free - find the differences | Compare two PDFs | compare two pdfs side by side, highlight differences, pdf diff |
+| redact | redact-pdf | Redact PDF online free - black out text permanently | Redact a PDF | blackout pdf, hide text in pdf, remove text from pdf |
+
+### Arabic
+
+| Tool | Slug | Title | H1 | Also cover |
+| --- | --- | --- | --- | --- |
+| repair | إصلاح-ملف-pdf | إصلاح ملف PDF تالف مجانًا أونلاين - ملف PDF لا يفتح | إصلاح ملف PDF | معطوب، فتح ملف pdf تالف، ملف pdf لا يفتح |
+| convert-image | تحويل-صيغة-الصورة | تحويل صيغة الصورة إلى JPG أو PNG مجانًا أونلاين | تحويل صيغة الصورة | |
+| compress-image | ضغط-الصور | ضغط الصور مجانًا أونلاين - تصغير حجم صور JPG و PNG | ضغط الصور | |
+| pdf-to-text | تحويل-pdf-إلى-نص | تحويل PDF إلى نص قابل للنسخ مجانًا - استخراج النص من PDF | تحويل PDF إلى نص | txt، نسخ النص من pdf |
+| crop-image | قص-الصور | قص الصور أونلاين مجانًا - قص الصورة بمقاس محدد | قص الصور | قص الصورة 4×6، قص الصورة بشكل دائري |
+| bates | ترقيم-ملفات-pdf | ترقيم ملفات PDF بتسلسل واحد مجانًا - ترقيم Bates | ترقيم ملفات PDF بتسلسل واحد | |
+| compare | مقارنة-ملفين-pdf | مقارنة بين ملفين PDF مجانًا أونلاين - إظهار الفروق | مقارنة بين ملفين PDF | مقارنة ملفات pdf |
+| redact | حذف-نص-من-pdf | حذف نص من ملف PDF نهائيًا مجانًا - طمس وإخفاء النص | حذف نص من ملف PDF نهائيًا | مسح الكتابة من pdf |
+
+- `convert-image`, pages for a pair of formats: slug `{a}-to-{b}` and `تحويل-{a}-إلى-{b}`. Titles "{A} to {B} converter free online - no sign-up" and "تحويل {A} إلى {B} مجانًا أونلاين - بجودة عالية". Pairs: png-to-jpg, jpg-to-png, webp-to-jpg, webp-to-png, jfif-to-jpg, avif-to-jpg. No page for HEIC.
+- `repair`: never "recover" by itself, and nothing that reads like getting a password back.
+- `pdf-to-text`: no «العربي» in the title yet (D-115).
+- `redact`: never "edit text". The Arabic interface says «طمس».

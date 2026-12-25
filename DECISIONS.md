@@ -116,6 +116,11 @@ Decision log. Append only. Decided items change only with owner approval, record
 | D-108 | 2026-12-25 | The public site is published again now, with ads off, so that the fix for the focus of a new signature reaches it (owner) |
 | D-109 | 2026-12-25 | `watermark`, `page-numbers` and `header-footer` offer bold too, with the fonts and the writing of D-098 (owner). One switch for each tool, off by default, and one for all six fields of `header-footer`. Only these three and `add-text` load the bold fonts, before a file is ready. This replaces "Only `add-text` loads them" in D-098. No italic |
 | D-110 | 2026-12-25 | A pull request that changes only files that no build and no test reads skips `unit`, `build`, `production-dry-run`, `licences` and the browser tests (owner). `lint` and `typecheck` always run. `scripts/ci/text-only.ts` lists the files that may be skipped, and anything else is a full run, as is every push to `main` | A report took 13 minutes to check. A list of what may be skipped fails on the safe side |
+| D-111 | 2026-12-25 | The browser tools of the study `docs/spikes/S21-browser-phase2.md` are built now, before the gateway, although the gates of Phase 0 and Phase 1 are still open (owner). The gates stay as written | They need no server, so nothing has to wait for one |
+| D-112 | 2026-12-25 | Order, one batch each: `repair`; `convert-image` and `compress-image`; the Arabic text library and `pdf-to-text`; `crop-image`; `bates`; `compare`; `redact` (owner). `compare` moves to tier 1. This changes `SPECS.md` 3.1 and 12, and `ROADMAP.md` | Study S21: all of them can run in the browser |
+| D-113 | 2026-12-25 | `redact` always removes bookmarks, tags, attachments and properties from the whole file, and says so. It opens its own result and refuses to hand it over if anything is left (owner) | What is blacked out must not remain anywhere else |
+| D-114 | 2026-12-25 | `redact` goes to staging only. It is published after the owner has checked it (owner) | A mistake there does harm that cannot be undone |
+| D-115 | 2026-12-25 | `pdf-to-text` is published with an Arabic title that does not name Arabic text. Its corpus criterion stays open (owner) | Quality in Arabic is not measured on real files yet |
 
 ### Conditions of D-026
 

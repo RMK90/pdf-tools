@@ -29,8 +29,8 @@ Supporting goals:
 
 | Tier | Runs on | Used for | File leaves device |
 | --- | --- | --- | --- |
-| 1 | Browser: WASM in Web Workers | Page operations, compression, protection, signing, forms, images, simple edits | No |
-| 2 | CPU servers operated by the project | Office conversions, PDF to Word or Excel for digital files, Latin OCR, PDF/A, compare | Yes, ephemeral |
+| 1 | Browser: WASM in Web Workers | Page operations, compression, protection, signing, forms, images, simple edits, repair, text of digital files, compare, redaction (D-112) | No |
+| 2 | CPU servers operated by the project | Office conversions, PDF to Word or Excel for digital files, Latin OCR, PDF/A | Yes, ephemeral |
 | 3 | GPU servers operated by the project | Arabic OCR on scans, scanned PDF to Word or Excel, complex tables | Yes, ephemeral |
 
 A tool always runs at the lowest tier that meets its quality bar and performance budget.
@@ -326,20 +326,30 @@ All built (S05 to S10, `add-text` in S15). Each waits for its corpus run, see 11
 | `crop` | Margins, a drawn box, or trimmed to the content. Hides, does not delete |
 | `metadata` | View and edit title, author, subject and keywords, or strip all metadata |
 
-### Phase 2, tier 1 and 2, no AI
+### Browser tools of Phase 2, tier 1
+
+Built before the gateway by decision of the owner (D-111, D-112), in this order. What each can and cannot do is in `docs/spikes/S21-browser-phase2.md` and, once built, in `docs/tools/`.
+
+| ID | Function |
+| --- | --- |
+| `repair` | Bring back the pages of damaged files, and say what is missing |
+| `convert-image` | Pictures to JPG or PNG, several at once. Pages for pairs of formats |
+| `compress-image` | JPG and PNG files smaller at a chosen quality, with the same number of pixels |
+| `pdf-to-text` | Logical-order text, Arabic rules applied |
+| `crop-image` | A drawn box, fixed ratios, an exact size in pixels or centimetres, or a circle |
+| `bates` | One sequence of numbers over several files |
+| `compare` | Text and visual differences between two files |
+| `redact` | Remove content under redaction areas, not just cover it; verify by re-extraction. On staging only until the owner has checked it (D-114) |
+
+### Phase 2, tier 2, no AI
 
 | ID | Function |
 | --- | --- |
 | `office-to-pdf` | DOCX, XLSX, PPTX, ODF to PDF |
 | `pdf-to-word` | Digital PDFs: paragraphs, fonts, simple tables, images, RTL-aware |
 | `pdf-to-excel` | Digital PDFs: ruled and simple unruled tables |
-| `pdf-to-text` | Logical-order text, Arabic rules applied |
 | `edit-text` | Replace text in a line, add text and images |
-| `redact` | Remove content under redaction areas, not just cover it; verify by re-extraction |
-| `compare` | Text and visual differences between two files |
-| `bates` | Sequential page stamping |
 | `pdfa` | Convert and validate |
-| `repair` | Rebuild damaged files |
 | `ocr-latin` | Searchable PDF for Latin-script scans |
 
 ### Phase 3, tier 3
