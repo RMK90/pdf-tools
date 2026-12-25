@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import type { ToolModel } from './model.ts';
 import { PageStage, placeStyle } from './page-stage.tsx';
@@ -14,6 +15,7 @@ import {
   type RedactBoxes,
 } from './redact-boxes.ts';
 import { useLanguage } from './text.tsx';
+import { Workspace } from './workspace.tsx';
 
 interface Props {
   readonly model: Pick<ToolModel, 'pageImages'>;
@@ -21,6 +23,7 @@ interface Props {
   readonly colour: string;
   readonly state: RedactBoxes;
   readonly onChange: (change: (before: RedactBoxes) => RedactBoxes) => void;
+  readonly children?: ComponentChildren;
 }
 
 interface Point {
@@ -46,7 +49,7 @@ const ARROWS: Readonly<Record<string, Point>> = {
 };
 
 /** One page at a time, to draw boxes over what goes. The buttons and keys can do all of it too. */
-export function RedactTool({ model, pages, colour, state, onChange }: Props) {
+export function RedactTool({ model, pages, colour, state, onChange, children }: Props) {
   const { t } = useLanguage();
   const keysId = useId();
   const [page, setPage] = useState(0);
@@ -130,131 +133,150 @@ export function RedactTool({ model, pages, colour, state, onChange }: Props) {
   };
   const drawn = drag?.does === 'draw' ? boxBetween(drag.from, drag.to, shape) : undefined;
   return (
-    <section class="sign" aria-label={t('redact.tools')}>
-      <p class="hint">{t('redact.hint')}</p>
-      <div class="stage-tools" role="group" aria-label={t('redact.mode')}>
-        {([true, false] as const).map((one) => (
-          <button
-            key={String(one)}
-            type="button"
-            class="button"
-            data-kind="plain"
-            aria-pressed={draws === one}
-            onClick={() => {
-              setDraws(one);
-            }}
-          >
-            {t(one ? 'redact.draw' : 'redact.scroll')}
-          </button>
-        ))}
-      </div>
-      <PageStage shapes={pages.shapes} images={model.pageImages} page={page} onPage={setPage}>
-        <div
-          ref={layer}
-          class="redact-layer"
-          data-draws={draws}
-          data-colour={colour}
-          // A press would give the focus to the area that scrolls, and a browser may scroll to it
-          // then, away from under the pointer.
-          onMouseDown={(event) => {
-            event.preventDefault();
-          }}
-          onPointerDown={(event) => {
-            if (!draws) return;
-            begin(event, (from) => ({ pointer: event.pointerId, from, does: 'draw', to: from }));
-          }}
-          onPointerMove={follow}
-          onPointerUp={(event) => {
-            end(event, true);
-          }}
-          onPointerCancel={(event) => {
-            end(event, false);
-          }}
-        >
-          {here.map((one, index) => (
-            <div
-              key={one.key}
-              class="placed"
-              data-selected={one.key === state.selected}
-              style={placeStyle(one.box, shape)}
+    <Workspace
+      side={
+        <>
+          {' '}
+          <p class="hint">{t('redact.hint')}</p>
+          <div class="stage-tools" role="group" aria-label={t('redact.tools')}>
+            <button
+              type="button"
+              class="button"
+              data-kind="plain"
+              onClick={() => {
+                const others = here.map(({ box }) => box);
+                const box = firstPlace(ADDED, shape, others, true);
+                takesFocus.current = true;
+                addedByButton.current = true;
+                onChange((before) => addBoxes(before, [{ page, box }]));
+              }}
             >
-              <button
-                type="button"
-                class="placed-item redact-box"
-                aria-label={t('redact.box', { number: index + 1 })}
-                aria-describedby={keysId}
-                aria-pressed={one.key === state.selected}
-                onPointerDown={(event) => {
-                  hold(event, one, 'move');
-                }}
-                onFocus={() => {
-                  select(one.key);
-                }}
-                onKeyDown={(event) => {
-                  onKeyDown(event, one);
-                }}
-              />
-              {one.key === state.selected && (
-                <span
-                  class="placed-corner"
-                  onPointerDown={(event) => {
-                    hold(event, one, 'resize');
-                  }}
-                />
+              {t('redact.add')}
+            </button>
+            <button
+              type="button"
+              class="button"
+              data-kind="plain"
+              disabled={selected === undefined}
+              onClick={() => {
+                if (selected !== undefined) remove(selected.key);
+              }}
+            >
+              {t('redact.remove')}
+            </button>
+            <button
+              type="button"
+              class="button"
+              data-kind="plain"
+              disabled={state.boxes.length === 0}
+              onClick={() => {
+                onChange((before) => ({ ...noBoxes, lastKey: before.lastKey }));
+              }}
+            >
+              {t('redact.removeAll')}
+            </button>
+            <span role="status" class="hint">
+              {t('redact.count', { count: state.boxes.length })}
+            </span>
+          </div>
+          {children}
+        </>
+      }
+      stage={
+        <>
+          {' '}
+          <PageStage
+            shapes={pages.shapes}
+            images={model.pageImages}
+            page={page}
+            onPage={setPage}
+            help={<p id={keysId}>{t('redact.keys')}</p>}
+          >
+            <div
+              ref={layer}
+              class="redact-layer"
+              data-draws={draws}
+              data-colour={colour}
+              // A press would give the focus to the area that scrolls, and a browser may scroll to it
+              // then, away from under the pointer.
+              onMouseDown={(event) => {
+                event.preventDefault();
+              }}
+              onPointerDown={(event) => {
+                if (!draws) return;
+                begin(event, (from) => ({
+                  pointer: event.pointerId,
+                  from,
+                  does: 'draw',
+                  to: from,
+                }));
+              }}
+              onPointerMove={follow}
+              onPointerUp={(event) => {
+                end(event, true);
+              }}
+              onPointerCancel={(event) => {
+                end(event, false);
+              }}
+            >
+              {here.map((one, index) => (
+                <div
+                  key={one.key}
+                  class="placed"
+                  data-selected={one.key === state.selected}
+                  style={placeStyle(one.box, shape)}
+                >
+                  <button
+                    type="button"
+                    class="placed-item redact-box"
+                    aria-label={t('redact.box', { number: index + 1 })}
+                    aria-describedby={keysId}
+                    aria-pressed={one.key === state.selected}
+                    onPointerDown={(event) => {
+                      hold(event, one, 'move');
+                    }}
+                    onFocus={() => {
+                      select(one.key);
+                    }}
+                    onKeyDown={(event) => {
+                      onKeyDown(event, one);
+                    }}
+                  />
+                  {one.key === state.selected && (
+                    <span
+                      class="placed-corner"
+                      onPointerDown={(event) => {
+                        hold(event, one, 'resize');
+                      }}
+                    />
+                  )}
+                </div>
+              ))}
+              {drawn !== undefined && (
+                <div class="placed" style={placeStyle(drawn, shape)}>
+                  <span class="placed-item redact-box" />
+                </div>
               )}
             </div>
-          ))}
-          {drawn !== undefined && (
-            <div class="placed" style={placeStyle(drawn, shape)}>
-              <span class="placed-item redact-box" />
-            </div>
-          )}
-        </div>
-      </PageStage>
-      <span id={keysId} hidden>
-        {t('redact.keys')}
-      </span>
-      <div class="stage-tools" role="group" aria-label={t('redact.tools')}>
-        <button
-          type="button"
-          class="button"
-          data-kind="plain"
-          onClick={() => {
-            const others = here.map(({ box }) => box);
-            const box = firstPlace(ADDED, shape, others, true);
-            takesFocus.current = true;
-            addedByButton.current = true;
-            onChange((before) => addBoxes(before, [{ page, box }]));
-          }}
-        >
-          {t('redact.add')}
-        </button>
-        <button
-          type="button"
-          class="button"
-          data-kind="plain"
-          disabled={selected === undefined}
-          onClick={() => {
-            if (selected !== undefined) remove(selected.key);
-          }}
-        >
-          {t('redact.remove')}
-        </button>
-        <button
-          type="button"
-          class="button"
-          data-kind="plain"
-          disabled={state.boxes.length === 0}
-          onClick={() => {
-            onChange((before) => ({ ...noBoxes, lastKey: before.lastKey }));
-          }}
-        >
-          {t('redact.removeAll')}
-        </button>
-        <span role="status" class="hint">
-          {t('redact.count', { count: state.boxes.length })}
-        </span>
-      </div>
-    </section>
+          </PageStage>
+          <div class="stage-tools" role="group" aria-label={t('redact.mode')}>
+            {([true, false] as const).map((one) => (
+              <button
+                key={String(one)}
+                type="button"
+                class="button"
+                data-kind="plain"
+                aria-pressed={draws === one}
+                onClick={() => {
+                  setDraws(one);
+                }}
+              >
+                {t(one ? 'redact.draw' : 'redact.scroll')}
+              </button>
+            ))}
+          </div>
+        </>
+      }
+    />
   );
 }

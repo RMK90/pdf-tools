@@ -67,6 +67,7 @@ export const watermark: ToolDefinition = {
       ],
     },
   },
+  moreOptions: ['rotation', 'layer'],
   run: {
     kind: 'browser',
     operation: 'watermark',
@@ -97,6 +98,7 @@ export const pageNumbers: ToolDefinition = {
     size: z.int().min(6).max(36).default(11),
     bold,
   }),
+  moreOptions: ['margin', 'size', 'bold'],
   run: {
     kind: 'browser',
     operation: 'page-numbers',
@@ -129,6 +131,7 @@ export const bates: ToolDefinition = {
     size: z.int().min(6).max(36).default(10),
     bold,
   }),
+  moreOptions: ['margin', 'size', 'bold'],
   run: {
     kind: 'browser',
     operation: 'bates',
@@ -159,6 +162,7 @@ export const headerFooter: ToolDefinition = {
     size: z.int().min(6).max(36).default(10),
     bold,
   }),
+  moreOptions: ['digits', 'margin', 'size', 'bold'],
   run: {
     kind: 'browser',
     operation: 'header-footer',

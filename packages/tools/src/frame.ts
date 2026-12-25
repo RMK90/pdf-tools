@@ -30,7 +30,18 @@ export function frameTools(
   return tools
     .filter((tool) => tool.tier === 1)
     .map(
-      ({ id, slugs, accepts, multiFile, limits, run, options, shownWhen = {}, variants = [] }) => ({
+      ({
+        id,
+        slugs,
+        accepts,
+        multiFile,
+        limits,
+        run,
+        options,
+        shownWhen = {},
+        moreOptions = [],
+        variants = [],
+      }) => ({
         id,
         slugs,
         accepts,
@@ -39,7 +50,11 @@ export function frameTools(
         run,
         fields: optionFields(options).map((field) => {
           const condition = shownWhen[field.name];
-          return condition === undefined ? field : { ...field, shownWhen: condition };
+          return {
+            ...field,
+            ...(condition === undefined ? {} : { shownWhen: condition }),
+            ...(moreOptions.includes(field.name) ? { isExtra: true as const } : {}),
+          };
         }),
         variants: Object.fromEntries(
           variants.map((variant) => [variant.id, variant.options as PresetValues]),

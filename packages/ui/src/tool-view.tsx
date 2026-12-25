@@ -1,6 +1,6 @@
 import { isolate, type Locale } from '@pdf-tools/i18n';
 import type { DocumentProperties, FormValues, PicturePixels } from '@pdf-tools/pdf-core';
-import type { FrameTool, ToolRunner } from '@pdf-tools/tools';
+import type { FrameTool, PageGridSetup, ToolRunner } from '@pdf-tools/tools';
 import { render } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { FileList } from './file-list.tsx';
@@ -17,7 +17,15 @@ import { PropertiesForm } from './properties-form.tsx';
 import { FormFill } from './form-fill.tsx';
 import { formatBytes } from './format.ts';
 import { Answer, Result, Working } from './job.tsx';
-import type { JobState, Notice, OptionValues, ToolModel, ToolState, WorkInput } from './model.ts';
+import type {
+  FileEntry,
+  JobState,
+  Notice,
+  OptionValues,
+  ToolModel,
+  ToolState,
+  WorkInput,
+} from './model.ts';
 import { NewPassword, type NewPasswordHandle } from './new-password.tsx';
 import { defaultsOf, OptionsPanel } from './options-panel.tsx';
 import { PageGrid } from './page-grid.tsx';
@@ -28,6 +36,7 @@ import { TextTool } from './text-tool.tsx';
 import { StampPicture, StampPreview, stampProblem, type StampProblem } from './stamp-preview.tsx';
 import { outputParts } from './split-parts.ts';
 import { LanguageProvider, Parts, useLanguage } from './text.tsx';
+import { fillsWindow, Fold, hasStage } from './workspace.tsx';
 
 export interface ToolViewProps {
   readonly tool: Pick<FrameTool, 'accepts' | 'multiFile' | 'limits' | 'run' | 'fields' | 'text'>;
@@ -139,8 +148,139 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
   const labels = tool.text[locale]?.labels;
   if (labels === undefined) throw new Error(`The tool has no text for "${locale}"`);
 
+  const { t } = useLanguage();
+  const isIdle = job.type === 'idle' || job.type === 'failed';
+  const fills = fillsWindow(tool.run, state);
+  const change = (some: OptionValues) => {
+    setOptions((current) => ({ ...current, ...some }));
+  };
+  const list = (
+    <FileList
+      files={files}
+      canReorder={tool.multiFile && files.length > 1}
+      onMove={(from, to) => {
+        model.move(from, to);
+      }}
+      onRemove={(key) => {
+        model.remove(key);
+      }}
+      onUnlock={(key, password) => void model.unlock(key, password)}
+      {...(tool.run.numbersFiles === true ? { numbers: numbersOf(state, options) } : {})}
+    />
+  );
+  const panel = (
+    <OptionsPanel
+      fields={tool.fields}
+      labels={labels.options}
+      values={options}
+      onChange={(name, value) => {
+        change({ [name]: value });
+      }}
+    />
+  );
+  const gridOf = ({ file }: FileEntry, of: PagesState, setup: PageGridSetup, isAside = false) => (
+    <PageGrid
+      pages={of}
+      setup={setup}
+      images={model.pageImages}
+      name={isolate(file.name)}
+      isAside={isAside}
+      onPartsBySize={(maxBytes, onProgress) => model.partsBySize(maxBytes, onProgress)}
+      onEdit={(edit) => {
+        model.editPages(edit);
+      }}
+    />
+  );
+  /** The tool with its page, and beside it whatever else can be chosen. */
+  const stageTool = () => {
+    const [first] = files;
+    if (crop !== undefined) {
+      return (
+        <PictureCropStage
+          {...crop}
+          onBox={(box) => {
+            setDrawnCrop({ key: crop.key, box });
+          }}
+        >
+          {panel}
+        </PictureCropStage>
+      );
+    }
+    // Not open yet, or locked. The list of several files says which.
+    if (pages === undefined || first === undefined) return tool.multiFile ? list : null;
+    // On all pages unless someone says otherwise, which few do.
+    const which = grid !== undefined && (
+      <Fold
+        name="pages"
+        title={
+          pages.selected.size === 0
+            ? t('pages.onAll')
+            : t('pages.onSome', { count: pages.selected.size })
+        }
+      >
+        {gridOf(first, pages, grid, true)}
+      </Fold>
+    );
+    const common = { key: fileKey, model, pages };
+    switch (tool.run.stage) {
+      case 'sign':
+        return <SignTool model={model} pages={pages} state={signing} onChange={setSigning} />;
+      case 'text':
+        return <TextTool {...common} form={state.form} state={texts} onChange={setTexts} />;
+      case 'redact':
+        return (
+          <RedactTool
+            {...common}
+            colour={String(options['colour'])}
+            state={redacted}
+            onChange={setRedacted}
+          >
+            {panel}
+          </RedactTool>
+        );
+      case 'form':
+        return (
+          state.form !== undefined && (
+            <FormFill
+              {...common}
+              form={state.form}
+              values={formValues}
+              onChange={(key, value) => {
+                setFormValues((current) => ({ ...current, [key]: value }));
+              }}
+            >
+              {panel}
+            </FormFill>
+          )
+        );
+      case 'crop':
+        return (
+          <CropStage {...common} options={options} onOptions={change}>
+            {panel}
+            {which}
+          </CropStage>
+        );
+      case 'preview':
+        return (
+          <StampPreview
+            {...common}
+            options={options}
+            picture={needsPicture ? picture : undefined}
+            firstFile={files.length > 1 ? first.file.name : undefined}
+          >
+            {tool.multiFile && list}
+            {needsPicture && <StampPicture model={model} onPicture={setPicture} />}
+            {panel}
+            {which}
+          </StampPreview>
+        );
+      case undefined:
+        return null;
+    }
+  };
+
   return (
-    <div class="tool" ref={root}>
+    <div class="tool" data-fills={fills ? '' : undefined} ref={root}>
       {job.type === 'working' && (
         <Working
           job={job}
@@ -186,118 +326,37 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
           }}
         />
       )}
-      {(job.type === 'idle' || job.type === 'failed') && (
-        <FilePicker
-          accepts={tool.accepts}
-          multiple={tool.multiFile}
-          isCompact={files.length > 0}
-          onFiles={addFiles}
-        />
+      {isIdle && (
+        <div class="source">
+          <FilePicker
+            accepts={tool.accepts}
+            multiple={tool.multiFile}
+            isCompact={files.length > 0}
+            isInLine={fills}
+            onFiles={addFiles}
+          />
+          {/* Several files stand beside the page, and one in a line with the way to change it. */}
+          {files.length > 0 && !(fills && tool.multiFile) && list}
+        </div>
       )}
-      {(job.type === 'idle' || job.type === 'failed') && files.length > 0 && (
+      {isIdle && files.length > 0 && (
         <>
-          <FileList
-            files={files}
-            canReorder={tool.multiFile && files.length > 1}
-            onMove={(from, to) => {
-              model.move(from, to);
-            }}
-            onRemove={(key) => {
-              model.remove(key);
-            }}
-            onUnlock={(key, password) => void model.unlock(key, password)}
-            {...(tool.run.numbersFiles === true ? { numbers: numbersOf(state, options) } : {})}
-          />
-          {grid !== undefined && pages !== undefined && files[0] !== undefined && (
-            <PageGrid
-              pages={pages}
-              setup={grid}
-              images={model.pageImages}
-              name={isolate(files[0].file.name)}
-              onPartsBySize={(maxBytes, onProgress) => model.partsBySize(maxBytes, onProgress)}
-              onEdit={(edit) => {
-                model.editPages(edit);
-              }}
-            />
-          )}
-          {tool.run.stage === 'sign' && pages !== undefined && (
-            <SignTool model={model} pages={pages} state={signing} onChange={setSigning} />
-          )}
-          {tool.run.stage === 'text' && pages !== undefined && (
-            <TextTool
-              key={fileKey}
-              model={model}
-              pages={pages}
-              form={state.form}
-              state={texts}
-              onChange={setTexts}
-            />
-          )}
-          {tool.run.stage === 'redact' && pages !== undefined && (
-            <RedactTool
-              key={fileKey}
-              model={model}
-              pages={pages}
-              colour={String(options['colour'])}
-              state={redacted}
-              onChange={setRedacted}
-            />
-          )}
-          {tool.run.stage === 'form' && pages !== undefined && state.form !== undefined && (
-            <FormFill
-              key={fileKey}
-              model={model}
-              pages={pages}
-              form={state.form}
-              values={formValues}
-              onChange={(key, value) => {
-                setFormValues((current) => ({ ...current, [key]: value }));
-              }}
-            />
-          )}
-          {tool.run.asksNewPassword === true && <NewPassword handle={newPassword} />}
-          <OptionsPanel
-            fields={tool.fields}
-            labels={labels.options}
-            values={options}
-            onChange={(name, value) => {
-              setOptions((current) => ({ ...current, [name]: value }));
-            }}
-          />
-          {tool.run.stage === 'crop' && pages !== undefined && (
-            <CropStage
-              key={fileKey}
-              model={model}
-              pages={pages}
-              options={options}
-              onOptions={(change) => {
-                setOptions((current) => ({ ...current, ...change }));
-              }}
-            />
-          )}
-          {crop !== undefined && (
-            <PictureCropStage
-              {...crop}
-              onBox={(box) => {
-                setDrawnCrop({ key: crop.key, box });
-              }}
-            />
-          )}
-          {tool.run.editsProperties === true &&
-            options['what'] !== 'remove' &&
-            shownProperties !== undefined && (
-              <PropertiesForm values={shownProperties} onChange={setProperties} />
-            )}
-          {needsPicture && <StampPicture model={model} onPicture={setPicture} />}
-          {tool.run.stage === 'preview' && pages !== undefined && (
-            <StampPreview
-              key={fileKey}
-              model={model}
-              pages={pages}
-              options={options}
-              picture={needsPicture ? picture : undefined}
-              firstFile={files.length > 1 ? files[0]?.file.name : undefined}
-            />
+          {hasStage(tool.run) ? (
+            stageTool()
+          ) : (
+            <>
+              {grid !== undefined &&
+                pages !== undefined &&
+                files[0] !== undefined &&
+                gridOf(files[0], pages, grid)}
+              {tool.run.asksNewPassword === true && <NewPassword handle={newPassword} />}
+              {panel}
+              {tool.run.editsProperties === true &&
+                options['what'] !== 'remove' &&
+                shownProperties !== undefined && (
+                  <PropertiesForm values={shownProperties} onChange={setProperties} />
+                )}
+            </>
           )}
           <Start
             state={state}
@@ -312,13 +371,15 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
           />
         </>
       )}
-      <Problem job={job} />
-      <Announcement
-        notice={notice}
-        maxBytes={maxBytes}
-        multiple={tool.multiFile}
-        choice={grid?.choice}
-      />
+      <div class="says">
+        <Problem job={job} />
+        <Announcement
+          notice={notice}
+          maxBytes={maxBytes}
+          multiple={tool.multiFile}
+          choice={grid?.choice}
+        />
+      </div>
     </div>
   );
 }

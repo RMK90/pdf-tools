@@ -34,7 +34,13 @@ if (box && frame && src !== undefined && locale !== undefined && tool !== undefi
       box.dataset.frame = 'ready';
       // Zero stands for the empty tool, whose height the page knows from the design tokens.
       if (message.type === 'height') {
+        delete box.dataset.fills;
         frame.style.height = message.height === 0 ? '' : `${String(message.height)}px`;
+      } else if (message.type === 'fill') {
+        frame.style.height = '';
+        // The styles give it the height of the window. All of the tool is then in view.
+        box.dataset.fills = '';
+        box.scrollIntoView({ block: 'start', behavior: 'instant' });
       } else {
         frame.dataset.status = message.status;
         if (damaged) damaged.hidden = !(message.status === 'error' && message.code === 'corrupt');

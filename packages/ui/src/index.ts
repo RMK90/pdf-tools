@@ -5,6 +5,7 @@ export * from './crop.ts';
 export * from './pages.ts';
 export * from './split-parts.ts';
 export * from './ranges.ts';
+export { fillsWindow } from './workspace.tsx';
 export { mountTool, type ToolViewProps } from './tool-view.tsx';
 export * from './picture-crop.ts';
 export * from './bates.ts';

@@ -4,7 +4,7 @@ import { createTranslator, locales, toolContent, type Locale } from '@pdf-tools/
 import * as mupdf from 'mupdf';
 import { fixture } from '../fixtures/index.ts';
 import { writtenFonts, writtenLines } from '../fixtures/written-text.ts';
-import { chooseFiles, openTool, pdfFile, resultLink, toolPages } from './frame.ts';
+import { chooseFiles, openTool, pdfFile, resultLink, toolPages, unfold } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
 import { download, openPdf, press, tick } from './pages-ui.ts';
 
@@ -45,6 +45,7 @@ async function open(
   await chooseFiles(frame, [file]);
   const ui = controls(frame, locale, id);
   await expect(ui.stage).toHaveAttribute('data-drawn', 'true', WORK);
+  await unfold(frame);
   return { frame, ui };
 }
 
@@ -241,7 +242,11 @@ for (const id of ids) {
 
     let regular: Box | undefined;
     for (const isBold of [false, true]) {
-      if (isBold) await tick(ui.field('bold'));
+      // Folded again after a look at the result.
+      if (isBold) {
+        await unfold(frame);
+        await tick(ui.field('bold'));
+      }
       const { pdf, bytes } = await save(page, frame, ui);
       expectWeight(pdf, 0, isBold);
       const saved = addedInk(openPdf(buffer), pdf);
@@ -377,6 +382,7 @@ for (const [id, field] of [
     await frame.getByLabel(ui.t('password.label', { name: 'locked.pdf' })).fill('secret');
     await press(frame.getByRole('button', { name: ui.t('password.submit'), exact: true }));
     await expect(ui.stage).toHaveAttribute('data-drawn', 'true', WORK);
+    await unfold(frame);
     await ui.field(field).fill('12');
     const { bytes } = await save(page, frame, ui);
     expect(openPdf(bytes).needsPassword()).toBe(true);

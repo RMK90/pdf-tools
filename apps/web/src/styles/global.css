@@ -49,6 +49,22 @@
   }
 }
 
+/*
+ * A tool with a page to work on takes the height of the window, less the edge of its card. Not less
+ * than it needs, on a phone that lies on its side.
+ */
+#tool-frame[data-fills] > iframe {
+  block-size: clamp(30rem, 100svh - 0.5rem - 2px, 68rem);
+}
+@media (width >= 40rem) {
+  #tool-frame[data-fills] > iframe {
+    block-size: clamp(30rem, 100svh - 2rem - 2px, 68rem);
+  }
+}
+#tool-frame {
+  scroll-margin-block-start: 0.25rem;
+}
+
 /* From this width there is room beside the content. The same in AdSlot.astro. */
 @custom-variant wide (@media (width >= 72rem));
 

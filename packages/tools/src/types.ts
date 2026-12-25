@@ -117,6 +117,8 @@ export interface ToolDefinition {
   readonly options: z.ZodType;
   /** By the name of the option. Options not listed are always shown. */
   readonly shownWhen?: Readonly<Record<string, ShownWhen>>;
+  /** Options that most people leave alone. They are folded away under "More options". */
+  readonly moreOptions?: readonly string[];
   readonly limits: {
     readonly maxBytes: number;
     readonly maxPages?: number;

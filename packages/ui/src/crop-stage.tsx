@@ -1,4 +1,5 @@
 import type { SeenBox } from '@pdf-tools/pdf-core';
+import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { boxToMargins, marginBox, marginsOf } from './crop.ts';
 import type { OptionValues, ToolModel } from './model.ts';
@@ -6,12 +7,14 @@ import { PageStage, placeStyle } from './page-stage.tsx';
 import { keptPages, type PagesState } from './pages.ts';
 import type { Box } from './placement.ts';
 import { useLanguage } from './text.tsx';
+import { Workspace } from './workspace.tsx';
 
 interface Props {
   readonly model: ToolModel;
   readonly pages: PagesState;
   readonly options: OptionValues;
   readonly onOptions: (change: OptionValues) => void;
+  readonly children: ComponentChildren;
 }
 
 const CORNERS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'] as const;
@@ -30,7 +33,7 @@ const SMALLEST = 8;
  * One page with the part that stays. Drawing on it sets the margins, and the fields for the margins
  * show there: whatever the pointer can do, the keyboard does in the fields.
  */
-export function CropStage({ model, pages, options, onOptions }: Props) {
+export function CropStage({ model, pages, options, onOptions, children }: Props) {
   const { t } = useLanguage();
   const [page, setPage] = useState(0);
   const [trimmed, setTrimmed] = useState<{ readonly key: string; readonly box?: SeenBox }>();
@@ -96,36 +99,43 @@ export function CropStage({ model, pages, options, onOptions }: Props) {
     if (drag?.pointer === event.pointerId) setDrag(undefined);
   };
   return (
-    <section class="form-fill" aria-label={t('stamp.preview')}>
-      {!isTrim && <p class="hint">{t('crop.draw')}</p>}
-      <PageStage shapes={pages.shapes} images={model.pageImages} page={page} onPage={setPage}>
-        <div
-          ref={layer}
-          class="crop-layer"
-          data-draws={!isTrim && isChosen}
-          onPointerDown={(event) => {
-            begin(event);
-          }}
-          onPointerMove={follow}
-          onPointerUp={end}
-          onPointerCancel={end}
-        >
-          <div class="crop-kept" data-kept style={placeStyle(box, shape)}>
-            {!isTrim &&
-              isChosen &&
-              CORNERS.map((corner) => (
-                <span
-                  key={corner}
-                  class="crop-corner"
-                  data-corner={corner}
-                  onPointerDown={(event) => {
-                    begin(event, corner);
-                  }}
-                />
-              ))}
+    <Workspace
+      side={
+        <>
+          {!isTrim && <p class="hint">{t('crop.draw')}</p>}
+          {children}
+        </>
+      }
+      stage={
+        <PageStage shapes={pages.shapes} images={model.pageImages} page={page} onPage={setPage}>
+          <div
+            ref={layer}
+            class="crop-layer"
+            data-draws={!isTrim && isChosen}
+            onPointerDown={(event) => {
+              begin(event);
+            }}
+            onPointerMove={follow}
+            onPointerUp={end}
+            onPointerCancel={end}
+          >
+            <div class="crop-kept" data-kept style={placeStyle(box, shape)}>
+              {!isTrim &&
+                isChosen &&
+                CORNERS.map((corner) => (
+                  <span
+                    key={corner}
+                    class="crop-corner"
+                    data-corner={corner}
+                    onPointerDown={(event) => {
+                      begin(event, corner);
+                    }}
+                  />
+                ))}
+            </div>
           </div>
-        </div>
-      </PageStage>
-    </section>
+        </PageStage>
+      }
+    />
   );
 }

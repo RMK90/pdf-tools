@@ -4,6 +4,7 @@ import { useId } from 'preact/hooks';
 import type { OptionValues } from './model.ts';
 import { NumberInput } from './number-input.tsx';
 import { useLanguage } from './text.tsx';
+import { Fold } from './workspace.tsx';
 
 interface Props {
   /** Made from the options schema of the tool, see packages/tools/src/fields.ts. */
@@ -20,25 +21,31 @@ export const defaultsOf = (fields: readonly OptionField[]): OptionValues =>
 export function OptionsPanel({ fields, labels, values, onChange }: Props) {
   const { t } = useLanguage();
   if (fields.length === 0) return null;
+  const shown = fields.filter(
+    ({ shownWhen }) =>
+      shownWhen === undefined || [shownWhen.is].flat().includes(String(values[shownWhen.option])),
+  );
+  const controls = (some: readonly OptionField[]) =>
+    some.map((field) => (
+      <Field
+        key={field.name}
+        field={field}
+        labels={labels[field.name]}
+        value={values[field.name] ?? field.default}
+        onChange={(value) => {
+          onChange(field.name, value);
+        }}
+      />
+    ));
+  const extra = shown.filter(({ isExtra }) => isExtra === true);
   return (
     <section class="options" aria-label={t('options.title')}>
-      {fields
-        .filter(
-          ({ shownWhen }) =>
-            shownWhen === undefined ||
-            [shownWhen.is].flat().includes(String(values[shownWhen.option])),
-        )
-        .map((field) => (
-          <Field
-            key={field.name}
-            field={field}
-            labels={labels[field.name]}
-            value={values[field.name] ?? field.default}
-            onChange={(value) => {
-              onChange(field.name, value);
-            }}
-          />
-        ))}
+      {controls(shown.filter(({ isExtra }) => isExtra !== true))}
+      {extra.length > 0 && (
+        <Fold name="more" title={t('options.more')}>
+          {controls(extra)}
+        </Fold>
+      )}
     </section>
   );
 }

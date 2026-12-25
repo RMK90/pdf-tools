@@ -40,6 +40,21 @@ test('an option shown only for a choice carries its condition', () => {
   ]);
 });
 
+test('an option that is folded away is marked', () => {
+  const stamp = tool({
+    options: z.strictObject({
+      text: z.string().max(9).default(''),
+      margin: z.int().min(1).max(9).default(2),
+    }),
+    moreOptions: ['margin'],
+  });
+  const [entry] = frameTools([stamp], { merge: content() }, ['en']);
+  expect(entry?.fields.map(({ name, isExtra }) => [name, isExtra])).toEqual([
+    ['text', undefined],
+    ['margin', true],
+  ]);
+});
+
 test('leaves out tools that run on a server', () => {
   expect(frameTools([tool({ tier: 2 })], { merge: content() }, ['en'])).toEqual([]);
 });

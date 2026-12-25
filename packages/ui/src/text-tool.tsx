@@ -34,6 +34,7 @@ import {
   type TextState,
 } from './text-items.ts';
 import { useLanguage } from './text.tsx';
+import { Workspace } from './workspace.tsx';
 
 interface Props {
   readonly model: ToolModel;
@@ -266,213 +267,229 @@ export function TextTool({ model, pages, form, state, onChange }: Props) {
         : undefined;
   const hasFields = form?.kind === 'fields';
   return (
-    <div class="sign" ref={root}>
-      {/* Both texts always take their room, so that the height says nothing about the file. */}
-      <div class="text-notice">
-        <p class="hint" data-shown={!hasFields} aria-hidden={hasFields}>
-          {t('text.only')}
-        </p>
-        <p class="hint" data-shown={hasFields} aria-hidden={!hasFields}>
-          {t('text.hasFields')}
-        </p>
-      </div>
-      <Choices
-        legend={t('text.what')}
-        name={`${id}-kind`}
-        choices={KINDS.map((one) => [one, t(NAMES[one])])}
-        value={kind}
-        onChange={setKind}
-      />
-      <div class="stage-tools">
-        <button
-          type="button"
-          class="button"
-          data-kind="plain"
-          data-action="add-item"
-          onClick={addInTheMiddle}
-        >
-          {t('text.add')}
-        </button>
-        <p class="hint">{t('text.how')}</p>
-      </div>
-      <div class="text-style">
-        <NumberInput
-          label={t('text.size')}
-          value={Math.round(shownStyle.size * 10) / 10}
-          min={SIZES.min}
-          max={SIZES.max}
-          isInteger={false}
-          whenEmpty={12}
-          onChange={(size) => {
-            restyle({ size });
-          }}
-        />
-        <Choices
-          legend={t('text.colour')}
-          name={`${id}-colour`}
-          choices={colourNames.map((one) => [one, t(`colour.${one}`)])}
-          value={shownStyle.colour}
-          onChange={(colour) => {
-            restyle({ colour });
-          }}
-        />
-        <Choices
-          legend={t('text.align')}
-          name={`${id}-align`}
-          choices={alignments.map((one) => [one, t(`text.${one}`)])}
-          value={shownStyle.align}
-          onChange={(align) => {
-            restyle({ align });
-          }}
-        />
-        <div>
-          <button
-            type="button"
-            class="button"
-            data-kind="plain"
-            data-option="bold"
-            aria-pressed={shownStyle.isBold}
-            aria-keyshortcuts="Control+B Meta+B"
-            onMouseDown={(event) => {
-              // The box that is being typed in keeps the focus, and phones their keyboard.
-              if (draft !== undefined) event.preventDefault();
-            }}
-            onClick={toggleBold}
-          >
-            {t('text.bold')}
-          </button>
-        </div>
-        <div>
-          <label class="choice">
-            <input
-              type="checkbox"
-              data-option="paper"
-              checked={shownStyle.hasPaper}
-              aria-describedby={`${id}-paper`}
-              onChange={({ currentTarget }) => {
-                restyle({ hasPaper: currentTarget.checked });
+    <Workspace
+      root={root}
+      side={
+        <>
+          {' '}
+          {/* Both texts always take their room, so that the height says nothing about the file. */}
+          <div class="text-notice">
+            <p class="hint" data-shown={!hasFields} aria-hidden={hasFields}>
+              {t('text.only')}
+            </p>
+            <p class="hint" data-shown={hasFields} aria-hidden={!hasFields}>
+              {t('text.hasFields')}
+            </p>
+          </div>
+          <Choices
+            legend={t('text.what')}
+            name={`${id}-kind`}
+            choices={KINDS.map((one) => [one, t(NAMES[one])])}
+            value={kind}
+            onChange={setKind}
+          />
+          <div class="stage-tools">
+            <button
+              type="button"
+              class="button"
+              data-kind="plain"
+              data-action="add-item"
+              onClick={addInTheMiddle}
+            >
+              {t('text.add')}
+            </button>
+            <p class="hint">{t('text.how')}</p>
+          </div>
+          <div class="text-style">
+            <NumberInput
+              label={t('text.size')}
+              value={Math.round(shownStyle.size * 10) / 10}
+              min={SIZES.min}
+              max={SIZES.max}
+              isInteger={false}
+              whenEmpty={12}
+              onChange={(size) => {
+                restyle({ size });
               }}
             />
-            {t('text.paper')}
-          </label>
-          <p id={`${id}-paper`} class="hint choice-hint">
-            {t('text.paperNote')}
-          </p>
-        </div>
-      </div>
-      <div role="alert">{problem !== undefined && <p class="problem">{problem}</p>}</div>
-      <HistoryTools pages={state} onEdit={undo} />
-      <PageStage
-        shapes={pages.shapes}
-        images={model.pageImages}
-        page={page}
-        onPage={(to) => {
-          setSelected(undefined);
-          onChange((before) => ({ ...before, page: to, group: undefined }));
-        }}
-      >
-        {shape !== undefined && (
-          <PlacedItems
-            page={shape}
-            selected={selected}
-            hint={t('text.keys')}
-            items={items
-              .filter((item) => item.page === page && item.key !== draft?.key)
-              .flatMap((item) => {
-                const { picture, extent, hasFailed } = drawn.get(pictureOf(item).name) ?? {};
-                if (item.kind === 'text' && extent === undefined) return [];
-                const box = boxOf(item, extent);
-                const isBad = hasFailed === true ? { hasProblem: true } : {};
-                return [{ key: item.key, box, picture, name: nameOf(item), ...isBad }];
-              })}
-            onSelect={setSelected}
-            onChange={place}
-            onSettle={settle}
-            onRemove={remove}
-            onOpen={open}
-            onBlank={(at) => {
-              if (endsTyping.current) {
-                endsTyping.current = false;
-                setSelected(undefined);
-              } else add(at);
-            }}
-          />
-        )}
-        {shape !== undefined && draft !== undefined && (
-          <Typing
-            key={draft.key}
-            item={draft}
-            page={shape}
-            onText={type}
-            onBold={toggleBold}
-            onMeasured={(extent) => {
-              // Shown in this place until the engine has drawn the text.
-              const { name } = pictureOf(draft);
-              if (!drawn.has(name)) drawn.set(name, { extent });
-            }}
-            onDone={(byKey) => {
-              endsTyping.current = draft.text.trim() !== '';
-              stopTyping(byKey);
-            }}
-          />
-        )}
-      </PageStage>
-      <div class="stage-tools" role="group" aria-label={t('sign.chosen')}>
-        {(
-          [
-            [
-              'edit',
-              'text.edit',
-              () => {
-                open(current?.key ?? 0);
-              },
-              current?.kind === 'text',
-            ],
-            [
-              'smaller',
-              'sign.smaller',
-              () => {
-                scale(1 / 1.2);
-              },
-              current !== undefined,
-            ],
-            [
-              'larger',
-              'sign.larger',
-              () => {
-                scale(1.2);
-              },
-              current !== undefined,
-            ],
-            [
-              'remove',
-              'sign.remove',
-              () => {
-                remove(current?.key ?? 0);
-              },
-              current !== undefined,
-            ],
-          ] as const
-        ).map(([action, label, act, isPossible]) => (
-          <button
-            key={action}
-            type="button"
-            class="button"
-            data-kind="plain"
-            data-item={action}
-            disabled={!isPossible}
-            onClick={() => {
-              act();
+            <Choices
+              legend={t('text.colour')}
+              name={`${id}-colour`}
+              choices={colourNames.map((one) => [one, t(`colour.${one}`)])}
+              value={shownStyle.colour}
+              onChange={(colour) => {
+                restyle({ colour });
+              }}
+            />
+            <Choices
+              legend={t('text.align')}
+              name={`${id}-align`}
+              choices={alignments.map((one) => [one, t(`text.${one}`)])}
+              value={shownStyle.align}
+              onChange={(align) => {
+                restyle({ align });
+              }}
+            />
+            <div>
+              <button
+                type="button"
+                class="button"
+                data-kind="plain"
+                data-option="bold"
+                aria-pressed={shownStyle.isBold}
+                aria-keyshortcuts="Control+B Meta+B"
+                onMouseDown={(event) => {
+                  // The box that is being typed in keeps the focus, and phones their keyboard.
+                  if (draft !== undefined) event.preventDefault();
+                }}
+                onClick={toggleBold}
+              >
+                {t('text.bold')}
+              </button>
+            </div>
+            <div>
+              <label class="choice">
+                <input
+                  type="checkbox"
+                  data-option="paper"
+                  checked={shownStyle.hasPaper}
+                  aria-describedby={`${id}-paper`}
+                  onChange={({ currentTarget }) => {
+                    restyle({ hasPaper: currentTarget.checked });
+                  }}
+                />
+                {t('text.paper')}
+              </label>
+              <p id={`${id}-paper`} class="hint choice-hint">
+                {t('text.paperNote')}
+              </p>
+            </div>
+          </div>
+          <div role="alert">{problem !== undefined && <p class="problem">{problem}</p>}</div>
+          <HistoryTools pages={state} onEdit={undo} />
+        </>
+      }
+      stage={
+        <>
+          {' '}
+          <PageStage
+            shapes={pages.shapes}
+            images={model.pageImages}
+            page={page}
+            help={
+              <p>
+                {t('stage.keys')} {t('text.keys')}
+              </p>
+            }
+            onPage={(to) => {
+              setSelected(undefined);
+              onChange((before) => ({ ...before, page: to, group: undefined }));
             }}
           >
-            {t(label)}
-          </button>
-        ))}
-      </div>
-      <p role="status" class="visually-hidden">
-        {said}
-      </p>
-    </div>
+            {shape !== undefined && (
+              <PlacedItems
+                page={shape}
+                selected={selected}
+                hint={t('text.keys')}
+                items={items
+                  .filter((item) => item.page === page && item.key !== draft?.key)
+                  .flatMap((item) => {
+                    const { picture, extent, hasFailed } = drawn.get(pictureOf(item).name) ?? {};
+                    if (item.kind === 'text' && extent === undefined) return [];
+                    const box = boxOf(item, extent);
+                    const isBad = hasFailed === true ? { hasProblem: true } : {};
+                    return [{ key: item.key, box, picture, name: nameOf(item), ...isBad }];
+                  })}
+                onSelect={setSelected}
+                onChange={place}
+                onSettle={settle}
+                onRemove={remove}
+                onOpen={open}
+                onBlank={(at) => {
+                  if (endsTyping.current) {
+                    endsTyping.current = false;
+                    setSelected(undefined);
+                  } else add(at);
+                }}
+              />
+            )}
+            {shape !== undefined && draft !== undefined && (
+              <Typing
+                key={draft.key}
+                item={draft}
+                page={shape}
+                onText={type}
+                onBold={toggleBold}
+                onMeasured={(extent) => {
+                  // Shown in this place until the engine has drawn the text.
+                  const { name } = pictureOf(draft);
+                  if (!drawn.has(name)) drawn.set(name, { extent });
+                }}
+                onDone={(byKey) => {
+                  endsTyping.current = draft.text.trim() !== '';
+                  stopTyping(byKey);
+                }}
+              />
+            )}
+          </PageStage>
+          <div class="stage-tools" role="group" aria-label={t('sign.chosen')}>
+            {(
+              [
+                [
+                  'edit',
+                  'text.edit',
+                  () => {
+                    open(current?.key ?? 0);
+                  },
+                  current?.kind === 'text',
+                ],
+                [
+                  'smaller',
+                  'sign.smaller',
+                  () => {
+                    scale(1 / 1.2);
+                  },
+                  current !== undefined,
+                ],
+                [
+                  'larger',
+                  'sign.larger',
+                  () => {
+                    scale(1.2);
+                  },
+                  current !== undefined,
+                ],
+                [
+                  'remove',
+                  'sign.remove',
+                  () => {
+                    remove(current?.key ?? 0);
+                  },
+                  current !== undefined,
+                ],
+              ] as const
+            ).map(([action, label, act, isPossible]) => (
+              <button
+                key={action}
+                type="button"
+                class="button"
+                data-kind="plain"
+                data-item={action}
+                disabled={!isPossible}
+                onClick={() => {
+                  act();
+                }}
+              >
+                {t(label)}
+              </button>
+            ))}
+          </div>
+          <p role="status" class="visually-hidden">
+            {said}
+          </p>
+        </>
+      }
+    />
   );
 }
 

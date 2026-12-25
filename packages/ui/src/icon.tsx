@@ -12,6 +12,7 @@ const paths = {
   redo: 'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',
   plus: 'M12 5v14M5 12h14',
   minus: 'M5 12h14',
+  help: 'M9 9a3 3 0 1 1 4.6 2.5c-1.1.7-1.6 1.3-1.6 2.5M12 17.8v.2',
 } as const;
 
 /** Icons that point along the line of text, and turn round in right-to-left text. */

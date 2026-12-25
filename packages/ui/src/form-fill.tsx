@@ -1,9 +1,11 @@
 import type { FormField, FormInfo, FormValues } from '@pdf-tools/pdf-core';
+import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import type { ToolModel } from './model.ts';
 import { PageStage, placeStyle } from './page-stage.tsx';
 import type { PagesState } from './pages.ts';
 import { useLanguage } from './text.tsx';
+import { Workspace } from './workspace.tsx';
 
 interface Props {
   readonly model: ToolModel;
@@ -12,73 +14,82 @@ interface Props {
   /** What was entered so far, by the key of the field. */
   readonly values: FormValues;
   readonly onChange: (key: string, value: FormValues[string]) => void;
+  readonly children: ComponentChildren;
 }
 
 /**
  * The fields of a form as controls of the browser, each where the page shows it. As high with fields
  * as without, on every page: the page around the tool sees the height, and must learn nothing.
  */
-export function FormFill({ model, pages, form, values, onChange }: Props) {
+export function FormFill({ model, pages, form, values, onChange, children }: Props) {
   const { t } = useLanguage();
   const editable = form.fields.filter(({ isReadOnly }) => !isReadOnly);
   const withFields = [...new Set(editable.map(({ page }) => page))].sort((a, b) => a - b);
   const [page, setPage] = useState(withFields[0] ?? 0);
   if (form.kind !== 'fields') {
     return (
-      <div class="form-fill" data-fixed>
-        <p class="notice" role="status">
-          {t(form.kind === 'xfa' ? 'form.xfa' : 'form.none')}
-        </p>
-      </div>
+      <Workspace
+        side={children}
+        stage={
+          <p class="notice" role="status">
+            {t(form.kind === 'xfa' ? 'form.xfa' : 'form.none')}
+          </p>
+        }
+      />
     );
   }
   const shape = pages.shapes[page] ?? { width: 1, height: 1 };
   const here = editable.filter((field) => field.page === page);
   const next = withFields.find((one) => one > page);
   return (
-    <div class="form-fill" data-fixed>
-      <PageStage shapes={pages.shapes} images={model.pageImages} page={page} onPage={setPage}>
-        {here.map((field, index) => (
-          <Control
-            // A field can be shown in several places, all with the same key.
-            key={`${field.key}-${String(index)}`}
-            field={field}
-            value={values[field.key] ?? field.value}
-            style={{
-              ...placeStyle(
-                {
-                  x: field.box[0],
-                  y: field.box[1],
-                  width: field.box[2],
-                  height: field.box[3],
-                },
-                shape,
-              ),
-              fontSize: `${String((textSize(field) / shape.width) * 100)}cqi`,
-            }}
-            onChange={(value) => {
-              onChange(field.key, value);
-            }}
-          />
-        ))}
-      </PageStage>
-      <div class="form-next">
-        {next !== undefined && (
-          <button
-            type="button"
-            class="button"
-            data-kind="plain"
-            data-action="next-fields"
-            onClick={() => {
-              setPage(next);
-            }}
-          >
-            {t('form.next', { page: next + 1 })}
-          </button>
-        )}
-        {here.length === 0 && <p class="hint">{t('form.noneHere')}</p>}
-      </div>
-    </div>
+    <Workspace
+      side={children}
+      stage={
+        <>
+          <PageStage shapes={pages.shapes} images={model.pageImages} page={page} onPage={setPage}>
+            {here.map((field, index) => (
+              <Control
+                // A field can be shown in several places, all with the same key.
+                key={`${field.key}-${String(index)}`}
+                field={field}
+                value={values[field.key] ?? field.value}
+                style={{
+                  ...placeStyle(
+                    {
+                      x: field.box[0],
+                      y: field.box[1],
+                      width: field.box[2],
+                      height: field.box[3],
+                    },
+                    shape,
+                  ),
+                  fontSize: `${String((textSize(field) / shape.width) * 100)}cqi`,
+                }}
+                onChange={(value) => {
+                  onChange(field.key, value);
+                }}
+              />
+            ))}
+          </PageStage>
+          <div class="form-next">
+            {next !== undefined && (
+              <button
+                type="button"
+                class="button"
+                data-kind="plain"
+                data-action="next-fields"
+                onClick={() => {
+                  setPage(next);
+                }}
+              >
+                {t('form.next', { page: next + 1 })}
+              </button>
+            )}
+            {here.length === 0 && <p class="hint">{t('form.noneHere')}</p>}
+          </div>
+        </>
+      }
+    />
   );
 }
 

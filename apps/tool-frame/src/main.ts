@@ -10,7 +10,7 @@ import { isLocale, locales, type Locale } from '@pdf-tools/i18n';
 import type { EngineSession } from '@pdf-tools/pdf-core';
 import { boldTextFonts, startEngine, textFonts } from '@pdf-tools/pdf-core/browser';
 import type { FrameTool } from '@pdf-tools/tools';
-import { mountTool } from '@pdf-tools/ui';
+import { fillsWindow, mountTool } from '@pdf-tools/ui';
 import { readStampPicture } from './pictures/decode.ts';
 import { pageFonts } from './page-fonts.ts';
 import { operations } from './operations.ts';
@@ -21,6 +21,7 @@ import { Workspace } from './workspace.ts';
 import '@pdf-tools/ui/tokens.css';
 import '@pdf-tools/ui/fonts.css';
 import '@pdf-tools/ui/components.css';
+import '@pdf-tools/ui/workspace.css';
 import './page.css';
 
 const page = document.documentElement;
@@ -120,7 +121,7 @@ function waitForShell(): void {
       document.title = tool.text[locale]?.h1 ?? '';
       const workspace = show(tool, locale, message);
       reportStatus(workspace);
-      reportHeight(workspace, message.perf === true);
+      reportHeight(tool, workspace, message.perf === true);
     },
   });
 }
@@ -145,18 +146,25 @@ function reportStatus(workspace: Workspace): void {
 /**
  * The frame grows with the list and shrinks only when the list is empty. Otherwise the page around
  * it would jump under the pointer whenever a file goes or the work begins. The empty tool has the
- * same height everywhere, which the shell knows, so it is sent as zero.
+ * same height everywhere, which the shell knows, so it is sent as zero. A tool with a page to work on
+ * takes the window instead, and more than that only for a result that needs it.
  */
-function reportHeight(workspace: Workspace, hasPanel: boolean): void {
-  let last = 0;
+function reportHeight({ run }: FrameTool, workspace: Workspace, hasPanel: boolean): void {
+  let last: number | 'fill' = 0;
   const report = () => {
     // Below the empty tool, the panel of measurements needs room too.
     const isEmpty =
       !(__DIAGNOSTICS__ && hasPanel) &&
       workspace.state.files.length === 0 &&
       workspace.state.job.type === 'idle';
+    if (fillsWindow(run, workspace.state)) {
+      if (last !== 'fill') tellShell({ type: 'fill' });
+      last = 'fill';
+      return;
+    }
     const height = isEmpty ? 0 : stepHeight(page.getBoundingClientRect().height);
-    if (height === last || (height < last && !isEmpty)) return;
+    const now = last === 'fill' ? window.innerHeight : last;
+    if (height === last || (height <= now && !isEmpty)) return;
     last = height;
     tellShell({ type: 'height', height });
   };
