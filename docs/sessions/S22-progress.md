@@ -18,6 +18,8 @@ Read this first after a restart. One branch and one PR per batch. After CI is gr
 - There is no `corpus/` folder on this computer, so nothing could be run on it.
 - Playwright's WebKit on Windows has no canvas in workers, like Safari before 16.4. There the page stands still while pictures are made: 3 s for a PNG of 12 megapixels. All other browsers stay under 20 ms.
 
+- The first deployment of C stopped at one test: the height of the frame for a short and a long text. The test measured a frame that was still shrinking, the tool was right: the corrected test (`05c0ec7`, part of batch F) passed 60 of 60 times. C to E still have the old test, so one of their deployments can stop there again. Then it is run again as a whole.
+
 ## Decisions
 
 - A: a list of pages that was lost always means "partly back".
