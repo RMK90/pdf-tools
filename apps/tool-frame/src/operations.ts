@@ -186,6 +186,19 @@ export const operations: Readonly<Record<ToolRunner['operation'], WorkspaceSetup
     return { report: { type: 'compare', ...(await engine.compare(before, after, onProgress)) } };
   },
 
+  redact: async (engine, task, onProgress) => {
+    const { id, name } = oneFile(task);
+    const colour = task.options['colour'] === 'white' ? 'white' : 'black';
+    const result = await engine.redact(id, task.input.marks ?? [], { colour }, onProgress);
+    if (result.outcome === 'refused') return { report: { type: 'redact', ...result } };
+    const { file, ...found } = result;
+    return {
+      name: resultName(name, '-redacted.pdf'),
+      blob: file,
+      report: { type: 'redact', ...found },
+    };
+  },
+
   repair: async (engine, task, onProgress) => {
     const { id, name } = oneFile(task);
     const result = await engine.repair(id, onProgress);

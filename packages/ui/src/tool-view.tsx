@@ -11,6 +11,8 @@ import { batesFirsts, batesNumber } from './bates.ts';
 import { cropTarget, startCrop } from './picture-crop.ts';
 import { PictureCropStage } from './picture-crop-stage.tsx';
 import type { Box } from './placement.ts';
+import { addBoxes, noBoxes, redactMarks } from './redact-boxes.ts';
+import { RedactTool } from './redact-tool.tsx';
 import { PropertiesForm } from './properties-form.tsx';
 import { FormFill } from './form-fill.tsx';
 import { formatBytes } from './format.ts';
@@ -61,12 +63,14 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
   const newPassword = useRef<NewPasswordHandle>(null);
   const [signing, setSigning] = useState(emptySigning);
   const [texts, setTexts] = useState(emptyText);
+  const [redacted, setRedacted] = useState(noBoxes);
   const [formValues, setFormValues] = useState<FormValues>({});
   // Places on pages and values of fields belong to one file. Signatures stay for the next one.
   const fileKey = state.files[0]?.key;
   useEffect(() => {
     setSigning(({ made }) => ({ ...emptySigning, made }));
     setTexts(emptyText);
+    setRedacted(noBoxes);
     setFormValues({});
     setProperties(undefined);
   }, [fileKey]);
@@ -90,6 +94,9 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
     if (tool.run.stage === 'sign') return { stamps: signingInput(signing) };
     if (tool.run.stage === 'text') return { stamps: textInput(texts) };
     if (tool.run.stage === 'form') return { formValues };
+    if (tool.run.stage === 'redact') {
+      return { marks: redactMarks(redacted, state.pages?.shapes ?? []) };
+    }
     if (tool.run.editsProperties === true) {
       return shownProperties === undefined ? undefined : { properties: shownProperties };
     }
@@ -105,6 +112,8 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
         return signing.placed.length === 0 ? 'sign.needsOne' : undefined;
       case 'text':
         return texts.items.length === 0 ? 'text.needsOne' : undefined;
+      case 'redact':
+        return redacted.boxes.length === 0 ? 'redact.needsOne' : undefined;
       case 'preview': {
         // A number is enough. The text around it is up to people.
         if (tool.run.numbersFiles === true) return undefined;
@@ -150,6 +159,15 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
           }}
           onRestart={() => {
             model.restart();
+          }}
+          model={model}
+          onMark={(places) => {
+            const shapes = pages?.shapes ?? [];
+            const more = places.flatMap(({ page, boxes }) =>
+              boxes.map((box) => ({ page, box: onPage(box, shapes[page]) })),
+            );
+            setRedacted((before) => addBoxes(before, more));
+            model.edit();
           }}
           onAsPictures={() => {
             void model.start({ ...options, rasterise: true });
@@ -213,6 +231,16 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
               form={state.form}
               state={texts}
               onChange={setTexts}
+            />
+          )}
+          {tool.run.stage === 'redact' && pages !== undefined && (
+            <RedactTool
+              key={fileKey}
+              model={model}
+              pages={pages}
+              colour={String(options['colour'])}
+              state={redacted}
+              onChange={setRedacted}
             />
           )}
           {tool.run.stage === 'form' && pages !== undefined && state.form !== undefined && (
@@ -320,6 +348,17 @@ function cropOf(
   const box = drawn?.key === key ? drawn.box : startCrop(pixels, target.ratio);
   return { key, file, pixels, target, box };
 }
+
+/** From shares of a page to its points. */
+const onPage = (
+  { x, y, width, height }: Box,
+  shape: { readonly width: number; readonly height: number } = { width: 1, height: 1 },
+): Box => ({
+  x: x * shape.width,
+  y: y * shape.height,
+  width: width * shape.width,
+  height: height * shape.height,
+});
 
 interface StartProps {
   readonly state: ToolState;
@@ -544,7 +583,8 @@ type PageProblem =
   | StampProblem
   | CropProblem
   | 'sign.needsOne'
-  | 'text.needsOne';
+  | 'text.needsOne'
+  | 'redact.needsOne';
 
 function pageProblem(run: ToolRunner, pages: PagesState | undefined): PageProblem | undefined {
   if (run.pages === undefined || pages === undefined) return undefined;

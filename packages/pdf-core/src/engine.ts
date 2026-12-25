@@ -82,6 +82,38 @@ export type DocumentId = number;
 /** A place on a page, in shares of its width and height, from the top left corner. */
 export type ShareBox = Readonly<Record<'x' | 'y' | 'width' | 'height', number>>;
 
+/** A box that was drawn on a page, counted from 0, to take out what is under it. */
+export interface Mark {
+  readonly page: number;
+  readonly box: ShareBox;
+}
+export type RedactColour = 'black' | 'white';
+
+/** Words that were taken out and are still in another place. */
+export interface Elsewhere {
+  readonly page: number;
+  /** Empty when only a note or link holds them, which the page does not show. */
+  readonly text: string;
+  /** One for each line. */
+  readonly boxes: readonly ShareBox[];
+}
+
+export type Redacted =
+  | {
+      readonly outcome: 'done';
+      readonly file: Blob;
+      /** The marked pages, counted from 0. */
+      readonly pages: readonly number[];
+      /** Where the words still are, the rarest first. Not all of them, "total" counts all. */
+      readonly elsewhere: readonly Elsewhere[];
+      readonly total: number;
+      /** Other pages that show a picture of which something was cut. */
+      readonly pictures: readonly number[];
+      readonly wasSigned: boolean;
+    }
+  /** "left": something under a mark could not be taken out. "changed": something else changed too. */
+  | { readonly outcome: 'refused'; readonly reason: 'left' | 'changed' };
+
 /** What two versions of a document do not share (docs/tools/compare.md). */
 export interface Comparison {
   /** Those with differences, or the first one if there are none. */
@@ -169,6 +201,16 @@ export interface Engine {
   readonly openDamaged: (source: ByteSource, password?: string) => DocumentId;
   /** A sound copy of a file from "openDamaged", and what is missing in it. */
   readonly repair: (id: DocumentId, onProgress?: OnProgress) => RepairedFile;
+  /**
+   * Takes out what is under the marks, for good, and all that the file says besides its pages. The
+   * result was opened and searched before it is handed over (docs/tools/redact.md).
+   */
+  readonly redact: (
+    id: DocumentId,
+    marks: readonly Mark[],
+    settings: { readonly colour: RedactColour },
+    onProgress?: OnProgress,
+  ) => Redacted;
   /** Finds what is different between two versions of a document. */
   readonly compare: (before: DocumentId, after: DocumentId, onProgress?: OnProgress) => Comparison;
   readonly pageCount: (id: DocumentId) => number;

@@ -359,6 +359,21 @@ describe('the job', () => {
     expect(fake.sessions()).toBe(2);
   });
 
+  test('the result can be looked at, with the password of the file, until people go on', async () => {
+    workspace.add([file('a.pdf', { password: 'right' })]);
+    await settle();
+    await workspace.unlock(keyOf('a.pdf'), 'right');
+    expect(await workspace.drawResult(0, 50)).toBeUndefined();
+    behaviours.set('', { password: 'right' });
+    await workspace.start({});
+    expect(await workspace.drawResult(1, 50)).toMatchObject({ width: 1 });
+    expect(await workspace.drawResult(2, 50)).toMatchObject({ width: 1 });
+    expect(fake.log.filter((line) => line === 'open ')).toHaveLength(1);
+    workspace.edit();
+    expect(fake.log.at(-1)).toBe('close ');
+    expect(await workspace.drawResult(0, 50)).toBeUndefined();
+  });
+
   test('its result is given back when the files change or everything starts again', async () => {
     const revoke = vi.spyOn(URL, 'revokeObjectURL');
     workspace.add([file('a.pdf')]);

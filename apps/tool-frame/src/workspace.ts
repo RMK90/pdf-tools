@@ -14,6 +14,7 @@ import {
 } from '@pdf-tools/pdf-core';
 import {
   checkIntake,
+  type AnswerReport,
   editPages,
   initialPages,
   moveItem,
@@ -25,14 +26,11 @@ import {
   type PictureNote,
   type PixelSize,
   type ResultFile,
-  type CompareReport,
   type JobState,
-  type RepairReport,
   type Thumbnail,
   type ToolModel,
   type ToolState,
   type StampInput,
-  type TextReport,
   type WorkInput,
 } from '@pdf-tools/ui';
 import { withSpace } from './cropping.ts';
@@ -66,7 +64,7 @@ export interface NamedBlob {
 export type Output =
   | NamedBlob
   | { readonly parts: readonly NamedBlob[]; readonly archive: NamedBlob }
-  | { readonly report: RepairReport | TextReport | CompareReport };
+  | { readonly report: AnswerReport };
 
 /** The work of one tool. */
 export type Operation = (
@@ -159,6 +157,8 @@ export class Workspace implements ToolModel {
   #lastKey = 0;
   /** Ends what a job left running. */
   #job = new AbortController();
+  /** The one file a job made, to look at. It is opened when somebody does. */
+  #result: { readonly blob: Blob; open?: Omit<OpenFile, 'file'> } | undefined;
   /** Tells a job from the ones before it that were cancelled. */
   #jobNumber = 0;
 
@@ -383,6 +383,7 @@ export class Workspace implements ToolModel {
         const parts = output.parts.map(offer);
         this.#update({ job: { type: 'done', ...offer(output.archive), parts } });
       } else if ('blob' in output) {
+        this.#result = { blob: output.blob };
         this.#update({ job: { type: 'done', ...offer(output) } });
       } else {
         this.#update({ job: { type: 'answered', report: output.report } });
@@ -518,6 +519,28 @@ export class Workspace implements ToolModel {
     }
   }
 
+  async drawResult(page: number, fit: number): Promise<Thumbnail | undefined> {
+    const result = this.#result;
+    const [entry] = this.#state.files;
+    if (result === undefined || entry === undefined) return undefined;
+    const session = this.#engineSession();
+    try {
+      if (result.open?.session !== session) {
+        // It has the password of the file it was made from (D-043).
+        const password = this.#passwords.get(entry.key);
+        const id = await session.engine.open(new File([result.blob], ''), password);
+        // Somebody went on, or a second question was faster.
+        if (this.#result !== result || result.open?.session === session) {
+          await session.engine.close(id);
+        } else result.open = { session, id };
+      }
+      if (result.open === undefined) return undefined;
+      return await session.engine.renderPage(result.open.id, page, { fit });
+    } catch {
+      return undefined;
+    }
+  }
+
   /** Sends the pictures wanted to the worker that holds the file, opening it again if it is gone. */
   async #askForImages(): Promise<void> {
     const [entry] = this.#state.files;
@@ -586,6 +609,9 @@ export class Workspace implements ToolModel {
     this.#jobNumber++;
     this.#job.abort();
     this.#job = new AbortController();
+    const shown = this.#result?.open;
+    this.#result = undefined;
+    if (shown?.session === this.#session) shown?.session.engine.close(shown.id).catch(ignore);
     const { job } = this.#state;
     if (job.type === 'done') {
       URL.revokeObjectURL(job.url);

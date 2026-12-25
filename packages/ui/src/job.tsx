@@ -1,9 +1,11 @@
 import type { ToolLabels } from '@pdf-tools/i18n';
+import type { Elsewhere } from '@pdf-tools/pdf-core';
 import { useId, useLayoutEffect, useRef } from 'preact/hooks';
 import { formatBytes, formatSaving } from './format.ts';
 import { CompareView } from './compare-view.tsx';
-import type { CompareReport, JobState, RepairReport, TextReport, ToolModel } from './model.ts';
+import type { AnswerReport, JobState, RedactedReport, RepairReport, ToolModel } from './model.ts';
 import { PictureReportView } from './picture-report.tsx';
+import { RedactRefusal, RedactReportView } from './redact-report.tsx';
 import { RepairReportView } from './repair-report.tsx';
 import { SizeReportView } from './size-report.tsx';
 import { TextReportView } from './text-report.tsx';
@@ -44,9 +46,12 @@ type Report = Extract<JobState, { type: 'done' }>['report'];
 const isRepair = (report: Report): report is RepairReport =>
   report !== undefined && 'type' in report && report.type === 'repair';
 
+const isRedact = (report: Report): report is RedactedReport =>
+  report !== undefined && 'type' in report && report.type === 'redact';
+
 interface AnswerProps {
   readonly model: ToolModel;
-  readonly report: RepairReport | TextReport | CompareReport;
+  readonly report: AnswerReport;
   readonly onChange: () => void;
   readonly onRestart: () => void;
 }
@@ -57,6 +62,7 @@ export function Answer({ model, report, onChange, onRestart }: AnswerProps) {
   const title = () => {
     if (report.type === 'repair') return t(`repair.title.${report.outcome}`);
     if (report.type === 'text') return t('text.title.none');
+    if (report.type === 'redact') return t('redact.refused');
     return report.total === 0
       ? t('compare.title.same')
       : t('compare.title.different', { count: report.total });
@@ -66,6 +72,7 @@ export function Answer({ model, report, onChange, onRestart }: AnswerProps) {
       <StepHeading text={title()} />
       {report.type === 'repair' && <RepairReportView report={report} />}
       {report.type === 'text' && <TextReportView report={report} />}
+      {report.type === 'redact' && <RedactRefusal reason={report.reason} />}
       {report.type === 'compare' && <CompareView report={report} model={model} />}
       <GoOn onChange={onChange} onRestart={onRestart} />
     </section>
@@ -92,9 +99,20 @@ interface ResultProps {
   readonly onChange: () => void;
   readonly onRestart: () => void;
   readonly onAsPictures: () => void;
+  readonly model: ToolModel;
+  /** Marks more places of the same words, and goes back. */
+  readonly onMark: (places: readonly Elsewhere[]) => void;
 }
 
-export function Result({ job, labels, onChange, onRestart, onAsPictures }: ResultProps) {
+export function Result({
+  job,
+  labels,
+  onChange,
+  onRestart,
+  onAsPictures,
+  model,
+  onMark,
+}: ResultProps) {
   const { locale, t, parts } = useLanguage();
   const { url, name, bytes, parts: files, report } = job;
   const listId = useId();
@@ -104,6 +122,8 @@ export function Result({ job, labels, onChange, onRestart, onAsPictures }: Resul
       <StepHeading text={headingOf(report) ?? labels.done} />
       {isRepair(report) ? (
         <RepairReportView report={report} />
+      ) : isRedact(report) ? (
+        <RedactReportView report={report} model={model} onMark={onMark} />
       ) : report !== undefined && 'type' in report && report.type === 'text' ? (
         <TextReportView report={report} />
       ) : report === undefined || ('type' in report && report.type === 'unlock') ? (

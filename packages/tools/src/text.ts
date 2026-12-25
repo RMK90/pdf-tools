@@ -28,5 +28,5 @@ export const compare: ToolDefinition = {
   multiFile: true,
   options: z.strictObject({}),
   limits: { maxBytes: 500_000_000, maxFiles: 2 },
-  run: { kind: 'browser', operation: 'compare', minFiles: 2 },
+  run: { kind: 'browser', operation: 'compare', needsMoreEngine: true, minFiles: 2 },
 };

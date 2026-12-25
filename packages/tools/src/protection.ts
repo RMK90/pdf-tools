@@ -15,7 +15,7 @@ export const protect: ToolDefinition = {
   id: 'protect',
   slugs: { en: 'protect-pdf', ar: 'حماية-ملف-pdf-بكلمة-سر' },
   group: 'protect',
-  related: ['unlock', 'metadata', 'watermark', 'sign'],
+  related: ['unlock', 'redact', 'metadata', 'watermark', 'sign'],
   options: z.strictObject({
     noPrinting: z.boolean().default(false),
     noCopying: z.boolean().default(false),
@@ -32,4 +32,23 @@ export const unlock: ToolDefinition = {
   related: ['protect', 'merge', 'compress', 'fill-form', 'repair'],
   options: z.strictObject({}),
   run: { kind: 'browser', operation: 'unlock', minFiles: 1 },
+};
+
+/** Takes out what is under a box, for good, see docs/tools/redact.md. */
+export const redact: ToolDefinition = {
+  ...onePdf,
+  id: 'redact',
+  phase: 2,
+  slugs: { en: 'redact-pdf', ar: 'حذف-نص-من-pdf' },
+  group: 'protect',
+  related: ['metadata', 'protect', 'pdf-to-images', 'compare', 'flatten'],
+  options: z.strictObject({ colour: z.enum(['black', 'white']).default('black') }),
+  run: {
+    kind: 'browser',
+    operation: 'redact',
+    minFiles: 1,
+    stage: 'redact',
+    needsMoreEngine: true,
+  },
+  stagingOnly: true,
 };

@@ -683,3 +683,96 @@ Made from the sources of the pages, one section per batch, for the review of the
 | `compare.onPage` | Page {page} | الصفحة {page} |
 | `compare.onPages` | Page {before} before, page {after} after | الصفحة {before} قبل، والصفحة {after} بعد |
 
+
+## Batch G: `redact` (staging only)
+
+### `redact`
+
+#### English
+
+- Title: Redact PDF online free - black out text permanently
+- Description: Black out names, numbers and pictures in a PDF for good. What is under a box is removed from the file, not just covered. Your file stays on your device.
+- H1: Redact a PDF
+- Introduction: Draw boxes over what nobody should read. The tool takes the letters and the parts of pictures under them out of the file, and then opens the result to check that nothing is left there.
+- Steps:
+  1. Choose your PDF, or drop it on the tool.
+  2. Draw a box over everything that should go. Make boxes a little wider than the words.
+  3. Choose black or white, and select “Redact”.
+  4. Look at each finished page, and at the list of places where the same words still are.
+  5. Download the new file. Keep the original where only you can open it.
+- Questions:
+  - **Is the text really gone, or only covered?** It is gone. Many programs only draw a black box on top, and the words below can still be copied. This tool takes the letters out of the file, then reads its own result again. If anything is left under a box, you get no file.
+  - **What else is removed from the file?** Bookmarks, attachments, scripts, properties such as title and author, and the tags that screen readers use, always and for the whole file, since words can hide there. This makes the new file harder to use for people who rely on a screen reader.
+  - **Can someone still guess what was there?** Sometimes. The size of a box shows about how long a word was. If only a few names are possible, that can be enough. Draw boxes wider than the words, or over the whole line.
+  - **Is the same name removed on other pages too?** Only what you mark goes. Afterwards the tool searches the rest of the text for the same words and lists where they are, so that you can mark them as well. It cannot search in pictures, and it does not know other spellings or nicknames.
+  - **Does it work on scans and photos?** Yes. The part of the picture under a box is wiped out. If the scan also has text to search in, the letters under the box go too. Look for the same words on other pages yourself, since a picture cannot be searched.
+  - **What if the tool refuses my file?** Then something under a box could not be taken out safely, and a file that only looks redacted would be worse than none. Turn the pages into pictures, make a PDF of them, and redact that one.
+  - **What happens to a signature or a form?** A digital signature is removed, because the file is no longer the one that was signed. A form field that a box touches goes as a whole, also where the same value is shown in another place. The other fields can still be filled in.
+
+#### Arabic
+
+- Title: حذف نص من ملف PDF نهائيًا مجانًا - طمس وإخفاء النص
+- Description: اطمس الأسماء والأرقام والصور في ملف PDF نهائيًا. تحذف الأداة ما تحت المستطيل من الملف نفسه ولا تكتفي بتغطيته، ويبقى ملفك على جهازك.
+- H1: حذف نص من ملف PDF نهائيًا
+- Introduction: ارسم مستطيلات فوق ما لا تريد أن يقرأه أحد. تحذف الأداة الحروف وأجزاء الصور التي تحتها من الملف، ثم تفتح الملف الناتج لتتأكد من أن شيئًا لم يبقَ هناك.
+- Steps:
+  1. اختر ملف PDF، أو أفلِته فوق الأداة.
+  2. ارسم مستطيلًا فوق كل ما تريد حذفه، واجعله أعرض قليلًا من الكلمات.
+  3. اختر الأسود أو الأبيض، ثم اضغط «اطمس».
+  4. راجع كل صفحة بعد الطمس، وراجع قائمة المواضع التي بقيت فيها الكلمات نفسها.
+  5. نزّل الملف الجديد، واحتفظ بالأصل في مكان لا يفتحه غيرك.
+- Questions:
+  - **هل يُحذف النص فعلًا أم يُغطّى فقط؟** يُحذف. ترسم برامج كثيرة مستطيلًا أسود فوق الكلمات فقط، فيبقى نسخها من تحته ممكنًا. أما هذه الأداة فتحذف الحروف من الملف ثم تقرأ الناتج من جديد. وإذا بقي شيء تحت أحد المستطيلات فلن تعطيك ملفًا.
+  - **ما الذي تحذفه الأداة أيضًا من الملف؟** تحذف دائمًا ومن الملف كله الإشارات المرجعية والمرفقات والبرامج النصية، وخصائص مثل العنوان والمؤلف، والوسوم التي تعتمد عليها قارئات الشاشة، لأن الكلمات قد تختبئ فيها. لذلك يصعب استخدام الملف الجديد على من يعتمد على قارئ شاشة.
+  - **هل يستطيع أحد تخمين ما كان مكتوبًا؟** أحيانًا. يكشف حجم المستطيل طول الكلمة تقريبًا، وقد يكفي ذلك إذا كانت الأسماء المحتملة قليلة. ارسم المستطيل أعرض من الكلمات، أو فوق السطر كله.
+  - **هل تحذف الأداة الاسم نفسه من الصفحات الأخرى؟** لا تحذف إلا ما تحدده. وبعد الطمس تبحث عن الكلمات نفسها في بقية النص وتعرض لك مواضعها لتحددها أيضًا. لكنها لا تبحث داخل الصور، ولا تعرف الكتابات الأخرى للاسم أو الألقاب.
+  - **هل تعمل على الصور والملفات الممسوحة ضوئيًا؟** نعم. تمحو الأداة جزء الصورة الذي تحت المستطيل، وتحذف معه حروف النص القابل للبحث إن وُجد. ابحث بنفسك عن الكلمات نفسها في الصفحات الأخرى، لأن الأداة لا تبحث داخل الصور.
+  - **ماذا أفعل إذا رفضت الأداة ملفي؟** معنى ذلك أن شيئًا تحت أحد المستطيلات تعذّر حذفه بأمان، والملف الذي يبدو مطموسًا وليس كذلك أسوأ من عدمه. حوّل الصفحات إلى صور، واصنع منها ملف PDF، ثم اطمس فيه ما تريد.
+  - **ماذا يحدث للتوقيع الرقمي وحقول النموذج؟** تزيل الأداة التوقيع الرقمي لأن الملف لم يعد هو الذي وُقّع. أما حقل النموذج الذي يلمسه مستطيل فتحذفه كاملًا، حتى حيث تظهر القيمة نفسها في موضع آخر. وتبقى الحقول الأخرى قابلة للتعبئة.
+
+#### Card, search words and tool
+
+- Card: Black out text and pictures so that they are really gone. | اطمس النصوص والصور بحيث تُحذف فعلًا من الملف.
+- Search words: blackout pdf, hide text in pdf, remove text from pdf, black out, censor, names | طمس، إخفاء النص، مسح الكتابة من pdf، تغطية، تظليل بالأسود، أسماء
+- start: Redact | اطمس
+- working: Taking it out and checking the result… | جارٍ الحذف وفحص الناتج…
+- done: It is gone. Look at each page before you save. | حُذف ما حددته. راجع كل صفحة قبل الحفظ.
+- options.colour.label: Colour of the boxes | لون المستطيلات
+- options.colour.choices.black: Black | أسود
+- options.colour.choices.white: White | أبيض
+
+### Messages
+
+| Key | English | Arabic |
+| --- | --- | --- |
+| `redact.needsOne` | Draw a box over something first. | ارسم مستطيلًا فوق شيء أولًا. |
+| `redact.hint` | Draw a box over everything that should go. A letter, note or form field that a box touches goes as a whole. Bookmarks, tags for screen readers, attachments and properties go from the whole file. | ارسم مستطيلًا فوق كل ما تريد طمسه. يُحذف كاملًا كل حرف أو تعليق أو حقل يلمسه المستطيل. وتُحذف من الملف كله الإشارات المرجعية ووسوم قارئات الشاشة والمرفقات والخصائص. |
+| `redact.draw` | Draw boxes | ارسم المستطيلات |
+| `redact.scroll` | Move the page | حرّك الصفحة |
+| `redact.mode` | What a finger or the mouse does | ما يفعله الإصبع أو الفأرة |
+| `redact.tools` | Boxes | المستطيلات |
+| `redact.add` | Add a box | أضف مستطيلًا |
+| `redact.remove` | Remove this box | أزِل هذا المستطيل |
+| `redact.removeAll` | Remove all boxes | أزِل كل المستطيلات |
+| `redact.box` | Box {number} | المستطيل {number} |
+| `redact.count` | one: {count} box in the file / other: {count} boxes in the file | zero: لا مستطيلات في الملف / one: مستطيل واحد في الملف / two: مستطيلان في الملف / few: {count} مستطيلات في الملف / many: {count} مستطيلًا في الملف / other: {count} مستطيل في الملف |
+| `redact.keys` | Arrow keys move the box, and with Shift they change its size. Delete removes it. | تحرّك مفاتيح الأسهم المستطيل، وتغيّر حجمه مع Shift. ويزيله مفتاح Delete. |
+| `redact.finished` | Finished pages with boxes | الصفحات بعد الطمس |
+| `redact.elsewhere` | The same words in other places | الكلمات نفسها في مواضع أخرى |
+| `redact.none` | The removed words were not found in the rest of the text. Pictures and scans cannot be searched. | لم تجد الأداة الكلمات المحذوفة في بقية النص. ولا يمكنها البحث داخل الصور والصفحات الممسوحة ضوئيًا. |
+| `redact.more` | Mark what should go too, then redact again. Pictures and scans cannot be searched. | حدّد ما تريد طمسه أيضًا، ثم اطمس مرة أخرى. ولا يمكن للأداة البحث داخل الصور والصفحات الممسوحة ضوئيًا. |
+| `redact.place` | one: {text}: {count} place / other: {text}: {count} places | zero: {text}: لا مواضع / one: {text}: موضع واحد / two: {text}: موضعان / few: {text}: {count} مواضع / many: {text}: {count} موضعًا / other: {text}: {count} موضع |
+| `redact.inNote` | one: In {count} note or link / other: In {count} notes or links | zero: لا تعليقات ولا روابط / one: في تعليق أو رابط واحد / two: في تعليقين أو رابطين / few: في {count} تعليقات أو روابط / many: في {count} تعليقًا أو رابطًا / other: في {count} تعليق أو رابط |
+| `redact.mark` | Mark | حدّد |
+| `redact.markThese` | Mark {text} everywhere | حدّد {text} في كل المواضع |
+| `redact.markNotes` | Mark these notes and links | حدّد هذه التعليقات والروابط |
+| `redact.guess` | The size of a box shows about how long a word was. Wider boxes make guessing harder. | يكشف حجم المستطيل طول الكلمة تقريبًا. المستطيلات الأعرض تصعّب التخمين. |
+| `redact.cut` | Only {shown} of {total} places are listed. Redact again to find the others. | تعرض القائمة {shown} من {total} من المواضع. اطمس مرة أخرى لتجد البقية. |
+| `redact.pictures` | A picture that you marked is also on these pages, and is whole there: {pages}. | تظهر صورة حددتها في هذه الصفحات أيضًا، وهي كاملة هناك: {pages}. |
+| `redact.signed` | The digital signature was removed, since the file has changed. | أُزيل التوقيع الرقمي لأن الملف تغيّر. |
+| `redact.notes` | Good to know | من المفيد أن تعرف |
+| `redact.refused` | You get no file, because it would not be safe | لن تحصل على ملف، لأنه لن يكون آمنًا |
+| `redact.left` | Something under a box could not be taken out completely. A file that only looks redacted would be worse than none. | تعذّر حذف شيء تحت أحد المستطيلات بالكامل. والملف الذي يبدو مطموسًا وليس كذلك أسوأ من عدمه. |
+| `redact.changed` | Something outside the boxes would have changed as well, so the result could not be trusted. | كان شيء خارج المستطيلات سيتغيّر أيضًا، فلا يمكن الوثوق بالناتج. |
+| `redact.advice` | Turn the pages into pictures, make a PDF of them, and redact that one. Your file is as it was. | حوّل الصفحات إلى صور، واصنع منها ملف PDF، ثم اطمس فيه ما تريد. لم يتغيّر ملفك. |
+

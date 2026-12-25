@@ -3,9 +3,11 @@ import type {
   Comparison,
   DocumentProperties,
   DrawnStamp,
+  Elsewhere,
   FormInfo,
   FormValues,
   PicturePixels,
+  RedactMark,
   RemoteContent,
   SeenBox,
   SizedParts,
@@ -31,6 +33,8 @@ export interface WorkInput {
   readonly properties?: DocumentProperties;
   /** The part of a picture that stays, in its pixels. */
   readonly crop?: Box;
+  /** What to take out of the pages. */
+  readonly marks?: readonly RedactMark[];
   /** For stamps made of a picture. */
   readonly picture?: PicturePixels;
 }
@@ -93,11 +97,20 @@ export type JobState =
       readonly parts?: readonly ResultFile[];
       /** What the work did to the size of the file, and how it looks. */
       readonly report?:
-        SizeReport | PictureReport | PicturesReport | UnlockReport | RepairReport | TextReport;
+        | SizeReport
+        | PictureReport
+        | PicturesReport
+        | UnlockReport
+        | RepairReport
+        | TextReport
+        | RedactedReport;
     })
   /** The work ended with something to say and no file. */
-  | { readonly type: 'answered'; readonly report: RepairReport | TextReport | CompareReport }
+  | { readonly type: 'answered'; readonly report: AnswerReport }
   | { readonly type: 'failed'; readonly code: ToolErrorCode };
+
+/** What a tool can say without a file. */
+export type AnswerReport = RepairReport | TextReport | CompareReport | RefusedReport;
 
 /** What came of a damaged file. Pages are counted from 0. */
 export type RepairReport = { readonly type: 'repair' } & (
@@ -127,6 +140,27 @@ export type TextReport = { readonly type: 'text' } & (
 
 /** What two files do not share. It stays in the frame, like everything about a document. */
 export type CompareReport = { readonly type: 'compare' } & Comparison;
+
+/** What was taken out, and where the words still are. It stays in the frame. */
+export interface RedactedReport {
+  readonly type: 'redact';
+  readonly outcome: 'done';
+  /** With boxes, counted from 0. */
+  readonly pages: readonly number[];
+  readonly elsewhere: readonly Elsewhere[];
+  /** All places, also those not listed. */
+  readonly total: number;
+  /** Pages that show a marked picture once more, whole. */
+  readonly pictures: readonly number[];
+  readonly wasSigned: boolean;
+}
+
+/** The result did not pass its own check, so nobody gets it. */
+export interface RefusedReport {
+  readonly type: 'redact';
+  readonly outcome: 'refused';
+  readonly reason: 'left' | 'changed';
+}
 
 /** What compressing did. Stays in the frame, like everything about a document. */
 export interface SizeReport {
@@ -223,6 +257,8 @@ export interface ToolModel {
   ): Promise<SizedParts | undefined>;
   /** A page of the first or second file, for tools that show several. Undefined if it cannot be drawn. */
   drawPage(file: number, page: number, fit: number): Promise<Thumbnail | undefined>;
+  /** A page of the file that was made, before it is saved. Undefined if it cannot be drawn. */
+  drawResult(page: number, fit: number): Promise<Thumbnail | undefined>;
   /** What the options put where. Undefined if text has letters that no font has. */
   planStamps(options: OptionValues, input: WorkInput): Promise<StampInput | undefined>;
   /** Content of a stamp as it will be in the document. Undefined if it cannot be made. */

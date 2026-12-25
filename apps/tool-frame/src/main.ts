@@ -50,7 +50,7 @@ function show(
     readStampPicture,
     planStamps: tool.run.stage === 'preview' ? plannerOf(tool.run.operation) : undefined,
     maxBytes,
-    startEngine: () => (session = startEngine()),
+    startEngine: () => (session = startEngine({ withMore: tool.run.needsMoreEngine === true })),
     operate: operations[tool.run.operation],
     ...(takesPictures(tool)
       ? { readPicture: async (file: File) => (await import('./pictures/look.ts')).look(file) }

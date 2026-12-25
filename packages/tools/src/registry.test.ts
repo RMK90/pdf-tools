@@ -63,6 +63,8 @@ test('pages have the addresses that people search for', () => {
       '/ar/ترقيم-ملفات-pdf/',
       '/en/compare-pdf/',
       '/ar/مقارنة-ملفين-pdf/',
+      '/en/redact-pdf/',
+      '/ar/حذف-نص-من-pdf/',
     ]),
   );
 });

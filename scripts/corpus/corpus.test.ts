@@ -169,6 +169,7 @@ describe('with files', () => {
         'extractText',
         'readText',
         'compare',
+        'redact',
         'compress',
         'renderPicture',
         'protect',

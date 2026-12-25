@@ -3,7 +3,7 @@ import { arabicLines, generateArabicPdf } from '../../../../fixtures/arabic.ts';
 import { comparedPdf, type ComparedPage } from '../../../../fixtures/compare.ts';
 import { collect } from '../../../../fixtures/pdf.ts';
 import { bytesSource, type Comparison } from '../engine.ts';
-import { createMupdfEngine } from '../mupdf-engine.ts';
+import { createMupdfEngine } from '../node.ts';
 
 function compare(before: Uint8Array, after: Uint8Array): Comparison {
   const engine = createMupdfEngine();

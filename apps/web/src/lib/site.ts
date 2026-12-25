@@ -13,9 +13,10 @@ import {
 } from '@pdf-tools/i18n';
 import { asksForExact, searchable, searchableExact } from './search.ts';
 import { privacyDrift } from './privacy.ts';
-import { buildPages, tools, type Page } from '@pdf-tools/tools';
+import { buildPages, publishedTools, tools as allTools, type Page } from '@pdf-tools/tools';
 
 export const config = loadSiteConfig(process.env);
+const tools = publishedTools(allTools, config.siteEnv);
 
 export const siteLocales = config.locales.map(toLocale);
 export const defaultLocale = toLocale(config.defaultLocale);

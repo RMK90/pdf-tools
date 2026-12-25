@@ -2,11 +2,12 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { isHiddenFromSearch, loadSiteConfig, robotsTxt } from '@pdf-tools/config';
 import { isLocale, toolContent } from '@pdf-tools/i18n';
-import { buildPages, frameTools, tools } from '@pdf-tools/tools';
+import { buildPages, frameTools, publishedTools, tools as allTools } from '@pdf-tools/tools';
 import { defineConfig, type Plugin } from 'vite';
 import { documentHeaders, headersFile } from './src/headers.ts';
 
 const config = loadSiteConfig(process.env);
+const tools = publishedTools(allTools, config.siteEnv);
 const mupdfWasm = new URL('mupdf-wasm.wasm', import.meta.resolve('mupdf')).pathname.replace(
   /^\/(?=[A-Za-z]:)/,
   '',

@@ -122,6 +122,8 @@ Decision log. Append only. Decided items change only with owner approval, record
 | D-114 | 2026-12-25 | `redact` goes to staging only. It is published after the owner has checked it (owner) | A mistake there does harm that cannot be undone |
 | D-115 | 2026-12-25 | `pdf-to-text` is published with an Arabic title that does not name Arabic text. Its corpus criterion stays open (owner) | Quality in Arabic is not measured on real files yet |
 | D-116 | 2026-12-25 | Pictures are made in a worker. Browsers without a canvas in workers (Safari before 16.4, Playwright's WebKit on Windows) do it on the page, and `bench:tools` reports their stall without holding it against the budget | There is no other way in such a browser, and all current ones have the canvas: 3 ms for a photograph in WebKit on Linux, against 0.4 to 3 s on Windows |
+| D-117 | 2026-12-25 | The engine's worker comes in two files. The larger one, with the code for comparing and redacting, loads only in the tools that need it | New code loads only where it is used, and the first file stays small for every other tool |
+| D-118 | 2026-12-25 | `redact` takes a letter when its own ink is under a box, not its place in the line. Only the box that was drawn is painted | Places reach into the lines beside them, so words that nobody marked were lost unseen |
 
 ### Conditions of D-026
 

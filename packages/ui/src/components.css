@@ -1042,6 +1042,76 @@
   background: var(--color-paper-mark);
 }
 
+/* The page stays readable under a box while boxes are drawn. The result shows them as they are. */
+.redact-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.redact-layer[data-draws='true'] {
+  touch-action: none;
+  cursor: crosshair;
+}
+.redact-box {
+  background: color-mix(in srgb, var(--color-on-paper) 45%, transparent);
+  outline: 1px solid var(--color-on-paper);
+}
+.redact-layer[data-colour='white'] .redact-box {
+  background: color-mix(in srgb, var(--color-paper) 65%, transparent);
+}
+.redact-report {
+  display: grid;
+  gap: var(--space-2);
+}
+.redact-list {
+  block-size: var(--results-block-size);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  overflow: auto;
+  position: relative;
+  list-style: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-row);
+}
+.redact-list[data-short] {
+  block-size: calc(2.5 * var(--size-control));
+}
+.redact-list:focus-visible {
+  outline: var(--focus-ring);
+}
+.redact-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.redact-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.redact-list li > button:first-child {
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: var(--size-control);
+  padding: var(--space-2);
+  overflow-wrap: anywhere;
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  background: none;
+  border: 0;
+  border-inline-start: 4px solid transparent;
+  cursor: pointer;
+}
+.redact-list li > button:first-child[aria-current='true'] {
+  background: var(--color-surface-pressed);
+  border-inline-start-color: var(--color-accent);
+}
+.redact-list li > button:first-child:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -3px;
+}
+
 .sign,
 .form-fill,
 .sign-pad-box,
