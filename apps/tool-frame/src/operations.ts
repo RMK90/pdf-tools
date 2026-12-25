@@ -196,7 +196,7 @@ function onDemand(load: () => Promise<LocalOperation>): WorkspaceSetup['operate'
     local: async (...given) => (await load())(...given),
     prepare: async () => {
       await load();
-      await (await import('./pictures/batch.ts')).prepare();
+      await (await import('./pictures/connect.ts')).prepare();
     },
   };
 }

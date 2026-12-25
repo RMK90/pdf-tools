@@ -8,6 +8,12 @@ import { generatePdf, writeFile, type PdfOptions } from '../../fixtures/pdf.ts';
 export interface ToolCase {
   /** What it is measured with in browsers, when not with the PDF files of "sizes". */
   readonly inputs?: readonly string[];
+  /**
+   * Its work needs a canvas in a worker, which every current browser has. Playwright's WebKit on Windows
+   * has none, like Safari before 16.4. There the page does the work and stands still meanwhile, which is
+   * reported and not held against the budget (docs/tools/images.md).
+   */
+  readonly needsWorkerCanvas?: boolean;
   /** Writes the files that people would choose, and returns their paths. */
   readonly files: (folder: string, size: string) => string[];
   /** What people do between choosing the files and starting. */
@@ -44,6 +50,7 @@ function damaged(folder: string, size: string): string[] {
 
 /** Photographs as a phone takes them, of 12 megapixels each. */
 const photos = {
+  needsWorkerCanvas: true,
   inputs: ['1 photo', '10 photos'],
   files: (folder: string, size: string) =>
     Array.from({ length: parseInt(size, 10) }, (_, at) => {

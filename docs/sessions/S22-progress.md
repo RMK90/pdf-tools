@@ -4,8 +4,8 @@ Read this first after a restart. One branch and one PR per batch. After CI is gr
 
 | Batch | Branch | State |
 | --- | --- | --- |
-| A `repair` | `s22a-repair` | in work |
-| B `convert-image`, `compress-image` | `s22b-images` | |
+| A `repair` | `s22a-repair` | merged (#58), going to staging |
+| B `convert-image`, `compress-image` | `s22b-images` | built, tested in all browsers here, PR open |
 | C Arabic text library, `pdf-to-text` | `s22c-text` | |
 | D `crop-image` | `s22d-crop-image` | |
 | E `bates` | `s22e-bates` | |
@@ -16,9 +16,12 @@ Read this first after a restart. One branch and one PR per batch. After CI is gr
 
 - The prompt says SPECS 12 lists "all nine tools". The batches name eight, and those are listed.
 - There is no `corpus/` folder on this computer, so nothing could be run on it.
+- Playwright's WebKit on Windows has no canvas in workers, like Safari before 16.4. There the page stands still while pictures are made: 3 s for a PNG of 12 megapixels. All other browsers stay under 20 ms.
 
 ## Decisions
 
 - A: a list of pages that was lost always means "partly back".
 - A: the link to `repair` is in the page around the tool, since the sandbox of the frame lets no link lead out.
 - A: `pnpm bench:tools <id>` measures any new tool; `scripts/bench/tool-cases.ts` says with which files.
+- B: a worker does the work, and since this batch also the small picture in the list of files, for every tool that takes pictures. Firefox decodes on the page and moves the result over, the others in the worker (`docs/tools/images.md`, D-116).
+- B: no page for AVIF to JPG. Playwright's WebKit reads no AVIF.

@@ -11,7 +11,7 @@ import type { EngineSession } from '@pdf-tools/pdf-core';
 import { boldTextFonts, startEngine, textFonts } from '@pdf-tools/pdf-core/browser';
 import type { FrameTool } from '@pdf-tools/tools';
 import { mountTool } from '@pdf-tools/ui';
-import { readPicture, readStampPicture } from './pictures/decode.ts';
+import { readStampPicture } from './pictures/decode.ts';
 import { pageFonts } from './page-fonts.ts';
 import { operations } from './operations.ts';
 import { statusOf } from './status.ts';
@@ -24,6 +24,9 @@ import '@pdf-tools/ui/components.css';
 import './page.css';
 
 const page = document.documentElement;
+
+const takesPictures = ({ accepts }: FrameTool) =>
+  accepts.every((type) => type.startsWith('image/'));
 
 /** Shows a tool in the frame. */
 function show(
@@ -49,8 +52,13 @@ function show(
     maxBytes,
     startEngine: () => (session = startEngine()),
     operate: operations[tool.run.operation],
-    ...(tool.accepts.every((type) => type.startsWith('image/')) ? { readPicture } : {}),
+    ...(takesPictures(tool)
+      ? { readPicture: async (file: File) => (await import('./pictures/look.ts')).look(file) }
+      : {}),
   });
+  if (takesPictures(tool)) {
+    void import('./pictures/look.ts').then(({ prepareLook }) => prepareLook());
+  }
   // Phones have less memory for a page than computers. They are told by how they are operated.
   const isPhone = matchMedia('(hover: none) and (pointer: coarse)').matches;
   const { desktop, mobile } = __LIMITS__;

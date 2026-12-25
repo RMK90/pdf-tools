@@ -5,7 +5,7 @@ import { pictureKind, type PictureKind } from './kind.ts';
 import type { ResizePlan } from './resize-plan.ts';
 
 /** Longest side of the picture in the list of files, in pixels. */
-const THUMBNAIL_SIZE = 160;
+export const THUMBNAIL_SIZE = 160;
 /**
  * The most pixels drawn at once. Phones refuse larger canvases without saying so, and show
  * nothing. Computers have more room.

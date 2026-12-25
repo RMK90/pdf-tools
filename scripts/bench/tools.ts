@@ -68,7 +68,11 @@ const START = `new Promise((resolve, reject) => {
   const tool = document.querySelector('#tool');
   const from = performance.now();
   new MutationObserver(() => {
-    if (tool.querySelector('.job-actions')) resolve({ work: performance.now() - from, ...window.benchWatch });
+    if (tool.querySelector('.job-actions')) resolve({
+      work: performance.now() - from,
+      workerCanvas: typeof OffscreenCanvas !== 'undefined',
+      ...window.benchWatch,
+    });
     if (tool.querySelector('[role=alert] .problem')) reject(new Error('The tool failed'));
   }).observe(tool, { subtree: true, childList: true });
   document.querySelector('[data-action=start]').click();
@@ -79,10 +83,14 @@ interface Times {
   readonly stall: number;
   readonly chosen: number;
   readonly ready: number;
+  /** Whether workers have a canvas. */
+  readonly workerCanvas: boolean;
 }
 
 const rows: string[] = [];
 const measured: Measured[] = [];
+/** Not held against the budget: these browsers have no canvas in workers. */
+const onPage: string[] = [];
 try {
   for (const id of ids) {
     const inBrowsers = toolCases[id]?.inputs ?? pdfSizes;
@@ -97,11 +105,18 @@ try {
     }
     for (const [browserName, type] of Object.entries(engines)) {
       for (const size of inBrowsers) {
-        const { chosen, ready, work, stall } = await run(id, browserName, type, size, files);
+        const { chosen, ready, work, stall, workerCanvas } = await run(
+          id,
+          browserName,
+          type,
+          size,
+          files,
+        );
         const cells = [ready - chosen, work, stall].map((value) => String(Math.round(value)));
         rows.push(`| ${[id, browserName, size, ...cells, ''].join(' | ')} |`);
         const what = `${id}, ${browserName}, ${size}, longest stall (ms)`;
-        measured.push({ what, value: Math.round(stall), budget: budgets.mainThreadStall });
+        if (toolCases[id]?.needsWorkerCanvas === true && !workerCanvas) onPage.push(what);
+        else measured.push({ what, value: Math.round(stall), budget: budgets.mainThreadStall });
       }
     }
   }
@@ -116,6 +131,8 @@ console.log(
     ...rows,
   ].join('\n'),
 );
+if (onPage.length > 0)
+  console.log(`No canvas in workers, so the page did the work:\n- ${onPage.join('\n- ')}`);
 enforce(measured);
 
 /** In a process of its own, since the memory of the engine only ever grows. */

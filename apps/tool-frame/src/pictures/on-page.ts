@@ -1,5 +1,11 @@
 import { blobOf } from './data-url.ts';
-import { answer, type PictureAnswer, type PictureRequest, type Surface } from './make.ts';
+import {
+  answer,
+  type DecodeRequest,
+  type PictureAnswer,
+  type PictureRequest,
+  type Surface,
+} from './make.ts';
 
 /**
  * The same work without a worker, for browsers whose workers have no canvas, and for kinds of
@@ -30,6 +36,17 @@ const surface: Surface<HTMLCanvasElement> = {
     return blobOf(canvas.toDataURL(type, quality));
   },
 };
+
+/** Decodes for a worker. The browser does it apart from the page, and moves the result over. */
+export async function decodeFor({ decode, port }: DecodeRequest): Promise<void> {
+  try {
+    const { image, close } = await surface.open(decode);
+    const bitmap = await createImageBitmap(image).finally(close);
+    port.postMessage(bitmap, [bitmap]);
+  } catch {
+    port.postMessage(undefined);
+  }
+}
 
 export const answerOnPage = (request: PictureRequest): Promise<PictureAnswer> =>
   answer(surface, request);

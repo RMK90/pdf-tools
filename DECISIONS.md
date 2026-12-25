@@ -121,6 +121,7 @@ Decision log. Append only. Decided items change only with owner approval, record
 | D-113 | 2026-12-25 | `redact` always removes bookmarks, tags, attachments and properties from the whole file, and says so. It opens its own result and refuses to hand it over if anything is left (owner) | What is blacked out must not remain anywhere else |
 | D-114 | 2026-12-25 | `redact` goes to staging only. It is published after the owner has checked it (owner) | A mistake there does harm that cannot be undone |
 | D-115 | 2026-12-25 | `pdf-to-text` is published with an Arabic title that does not name Arabic text. Its corpus criterion stays open (owner) | Quality in Arabic is not measured on real files yet |
+| D-116 | 2026-12-25 | Pictures are made in a worker. Browsers without a canvas in workers (Safari before 16.4, Playwright's WebKit on Windows) do it on the page, and `bench:tools` reports their stall without holding it against the budget | There is no other way in such a browser, and all current ones have the canvas: 3 ms for a photograph in WebKit on Linux, against 0.4 to 3 s on Windows |
 
 ### Conditions of D-026
 

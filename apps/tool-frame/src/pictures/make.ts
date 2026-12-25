@@ -52,7 +52,7 @@ export interface MadePicture {
 }
 
 /** What a page and a worker each do in their own way. */
-export interface Surface<Canvas extends PixelSize> {
+export interface Surface<Canvas extends PixelSize & CanvasImageSource> {
   readonly open: (file: Blob) => Promise<OpenPicture>;
   readonly canvas: (width: number, height: number) => Canvas;
   /** Kept in ordinary memory: every canvas here is read back. */
@@ -67,7 +67,7 @@ export interface OpenPicture {
   readonly close: () => void;
 }
 
-export async function makePicture<Canvas extends PixelSize>(
+export async function makePicture<Canvas extends PixelSize & CanvasImageSource>(
   surface: Surface<Canvas>,
   { file, work, maxPixels, preview }: PictureJob,
 ): Promise<MadePicture> {
@@ -88,7 +88,7 @@ export async function makePicture<Canvas extends PixelSize>(
     if ('keeps' in output) return asItWas(output.keeps, 'same-format');
 
     const share = Math.min(1, Math.sqrt(maxPixels / (picture.width * picture.height)));
-    const canvas = drawn(surface, picture, share, output.format === 'jpg');
+    const canvas = drawn(surface, picture, scaled(picture, share), output.format === 'jpg');
     let blob: Blob;
     try {
       blob = await encoded(surface, canvas, output);
@@ -119,6 +119,22 @@ export async function makePicture<Canvas extends PixelSize>(
   }
 }
 
+/** The size of a picture and a small version of it. */
+async function seen<Canvas extends PixelSize & CanvasImageSource>(
+  surface: Surface<Canvas>,
+  file: Blob,
+  preview: number,
+): Promise<Facts> {
+  if (pictureKind(new Uint8Array(await file.arrayBuffer())) === undefined)
+    throw new EngineError('unsupported-file');
+  const picture = await open(surface, file, false);
+  try {
+    return factsOf(surface, picture, preview);
+  } finally {
+    picture.close();
+  }
+}
+
 async function open(
   surface: Pick<Surface<never>, 'open'>,
   file: Blob,
@@ -134,7 +150,7 @@ async function open(
 
 type Context = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 
-function contextOf<Canvas extends PixelSize>(
+function contextOf<Canvas extends PixelSize & CanvasImageSource>(
   surface: Pick<Surface<Canvas>, 'context'>,
   canvas: Canvas,
 ): Context {
@@ -144,26 +160,45 @@ function contextOf<Canvas extends PixelSize>(
   return context;
 }
 
-function drawn<Canvas extends PixelSize>(
+const sizeOf = ({ width, height }: PixelSize): PixelSize => ({ width, height });
+const scaled = ({ width, height }: PixelSize, share: number): PixelSize => ({
+  width: Math.max(1, Math.floor(width * share)),
+  height: Math.max(1, Math.floor(height * share)),
+});
+
+/** A picture on a new canvas, in the size asked for. */
+function drawn<Canvas extends PixelSize & CanvasImageSource>(
   surface: Surface<Canvas>,
   { image, width, height }: OpenPicture,
-  share: number,
+  size: PixelSize,
   isOnWhite: boolean,
 ): Canvas {
-  const canvas = surface.canvas(
-    Math.max(1, Math.floor(width * share)),
-    Math.max(1, Math.floor(height * share)),
-  );
-  const context = contextOf(surface, canvas);
-  if (isOnWhite) {
-    context.fillStyle = 'white';
-    context.fillRect(0, 0, canvas.width, canvas.height);
+  let last: Canvas | undefined;
+  const draw = (to: PixelSize): Canvas => {
+    const canvas = surface.canvas(to.width, to.height);
+    const context = contextOf(surface, canvas);
+    if (isOnWhite) {
+      context.fillStyle = 'white';
+      context.fillRect(0, 0, to.width, to.height);
+    }
+    if (last !== undefined) {
+      context.drawImage(last, 0, 0, to.width, to.height);
+      release(last);
+    } else {
+      context.drawImage(image, 0, 0, to.width, to.height);
+    }
+    return canvas;
+  };
+  // Far smaller in one step would skip pixels and leave jagged edges. Halves do not.
+  let now = sizeOf({ width, height });
+  while (now.width > size.width * 2 && now.height > size.height * 2) {
+    now = { width: Math.ceil(now.width / 2), height: Math.ceil(now.height / 2) };
+    last = draw(now);
   }
-  context.drawImage(image, 0, 0, canvas.width, canvas.height);
-  return canvas;
+  return draw(size);
 }
 
-async function encoded<Canvas extends PixelSize>(
+async function encoded<Canvas extends PixelSize & CanvasImageSource>(
   surface: Surface<Canvas>,
   canvas: Canvas,
   { format, quality, colours }: Exclude<PictureOutput, { keeps: OutputFormat }>,
@@ -185,14 +220,15 @@ async function encoded<Canvas extends PixelSize>(
   return blob;
 }
 
-function factsOf<Canvas extends PixelSize>(
+function factsOf<Canvas extends PixelSize & CanvasImageSource>(
   surface: Surface<Canvas>,
   picture: OpenPicture,
   preview: number | undefined,
 ): Facts {
   const { width, height } = picture;
   if (preview === undefined) return { width, height, picture: undefined };
-  const canvas = drawn(surface, picture, Math.min(1, preview / Math.max(width, height)), true);
+  const size = scaled(picture, Math.min(1, preview / Math.max(width, height)));
+  const canvas = drawn(surface, picture, size, true);
   try {
     const { data } = contextOf(surface, canvas).getImageData(0, 0, canvas.width, canvas.height);
     return { width, height, picture: { width: canvas.width, height: canvas.height, pixels: data } };
@@ -217,15 +253,27 @@ export async function zip(files: readonly { name: string; blob: Blob }[]): Promi
 /** What goes to the worker and what comes back. Only codes of errors, never their text. */
 export type PictureRequest =
   | { readonly picture: PictureJob }
+  | { readonly look: Blob; readonly preview: number }
   | { readonly zip: readonly { readonly name: string; readonly blob: Blob }[] };
+/** Name of a worker that lets the page decode pictures. */
+export const PAGE_DECODES = 'page-decodes';
+export interface DecodeRequest {
+  readonly decode: Blob;
+  /** Takes the picture, or nothing if the page cannot read it. */
+  readonly port: MessagePort;
+}
 export type PictureAnswer =
-  { readonly made: MadePicture } | { readonly zipped: Blob } | { readonly error: EngineErrorCode };
+  | { readonly made: MadePicture }
+  | { readonly seen: Facts }
+  | { readonly zipped: Blob }
+  | { readonly error: EngineErrorCode };
 
-export async function answer<Canvas extends PixelSize>(
+export async function answer<Canvas extends PixelSize & CanvasImageSource>(
   surface: Surface<Canvas>,
   request: PictureRequest,
 ): Promise<PictureAnswer> {
   try {
+    if ('look' in request) return { seen: await seen(surface, request.look, request.preview) };
     return 'zip' in request
       ? { zipped: await zip(request.zip) }
       : { made: await makePicture(surface, request.picture) };
