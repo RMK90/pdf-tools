@@ -16,6 +16,7 @@ import {
   groupPages,
   nextPage,
   relatedPages,
+  toolPage,
 } from '../lib/site.ts';
 
 interface Props {
@@ -28,6 +29,11 @@ if (tool === undefined) throw new Error(`"${page.id}" is not the page of a tool`
 const text = contentOf(page);
 const t = createTranslator(locale);
 const { details } = text;
+// The tool says only that a file is damaged. Its frame cannot lead anywhere, so the page does.
+const repairPage =
+  tool.id !== 'repair' && tool.accepts.includes('application/pdf')
+    ? toolPage('repair', locale)
+    : undefined;
 const next = details && nextPage(page, details.next.variant);
 const family = familyPages(page);
 const siblings = groupPages(page);
@@ -142,6 +148,16 @@ const more = createPartsTranslator(locale)('tool.more', { group: t(`group.${tool
       </section>
       <AdSlot name="tool-beside" locale={locale} />
     </div>
+    {repairPage && (
+      <div role="status">
+        <p data-damaged hidden class="row mt-4 px-5 py-4">
+          {t('tool.tryRepair')}{' '}
+          <a href={encodeURI(repairPage.path)} class="text-link font-semibold">
+            {contentOf(repairPage).h1}
+          </a>
+        </p>
+      </div>
+    )}
     <script>
       import '../scripts/tool-frame.ts';
     </script>

@@ -119,7 +119,8 @@ function Details({ entry: { file, state } }: { entry: FileEntry }) {
     <p class="hint">
       <bdi>{formatBytes(locale, file.size)}</bdi>
       {state.type === 'opening' && <span>{t('files.opening')}</span>}
-      {state.type === 'ready' && (
+      {/* A damaged file may have no page that can be found. */}
+      {state.type === 'ready' && state.pages > 0 && (
         <span>
           <Parts
             of={

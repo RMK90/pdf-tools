@@ -36,7 +36,8 @@ export interface ToolRunner {
     | 'page-numbers'
     | 'header-footer'
     | 'crop'
-    | 'metadata';
+    | 'metadata'
+    | 'repair';
   /**
    * Shows one page at a time, large: to put signatures or text on it, to fill in its form, to see what the
    * options put there, or to crop it. Only for tools that take one file.
@@ -52,6 +53,8 @@ export interface ToolRunner {
   readonly offersBold?: true;
   /** Asks for a new password, twice, below the options. */
   readonly asksNewPassword?: true;
+  /** Takes files that no other tool can open. The work then says what is left of them. */
+  readonly takesDamaged?: true;
   /** Set for tools whose work the browser does by itself. The PDF engine is then never loaded. */
   readonly withoutEngine?: true;
   readonly minFiles: number;

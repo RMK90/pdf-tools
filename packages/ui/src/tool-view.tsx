@@ -10,7 +10,7 @@ import { CropStage } from './crop-stage.tsx';
 import { PropertiesForm } from './properties-form.tsx';
 import { FormFill } from './form-fill.tsx';
 import { formatBytes } from './format.ts';
-import { Result, Working } from './job.tsx';
+import { Answer, Result, Working } from './job.tsx';
 import type { JobState, Notice, OptionValues, ToolModel, ToolState, WorkInput } from './model.ts';
 import { NewPassword, type NewPasswordHandle } from './new-password.tsx';
 import { defaultsOf, OptionsPanel } from './options-panel.tsx';
@@ -143,6 +143,17 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
           }}
           onAsPictures={() => {
             void model.start({ ...options, rasterise: true });
+          }}
+        />
+      )}
+      {job.type === 'answered' && (
+        <Answer
+          report={job.report}
+          onChange={() => {
+            model.edit();
+          }}
+          onRestart={() => {
+            model.restart();
           }}
         />
       )}
@@ -392,7 +403,7 @@ function NoticeText({
 
 /** Puts the focus where people can go on, when what they had focused is gone. */
 function useFocusAfterJob(root: { current: HTMLElement | null }, { files, job }: ToolState): void {
-  const isBusy = job.type === 'working' || job.type === 'done';
+  const isBusy = ['working', 'done', 'answered'].includes(job.type);
   const before = useRef({ isBusy, count: files.length });
   useLayoutEffect(() => {
     const { isBusy: wasBusy, count } = before.current;

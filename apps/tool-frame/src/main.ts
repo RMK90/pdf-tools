@@ -40,6 +40,7 @@ function show(
     multiFile: tool.multiFile,
     showsPages:
       tool.run.pages !== undefined ? 'grid' : tool.run.stage !== undefined ? 'stage' : 'none',
+    takesDamaged: tool.run.takesDamaged === true,
     readsForm: tool.run.stage === 'form' || tool.run.stage === 'text',
     readsProperties: tool.run.editsProperties === true,
     ...(tool.run.writesText === true ? { textFonts: fontsFor(tool.run) } : {}),

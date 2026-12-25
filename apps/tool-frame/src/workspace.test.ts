@@ -27,6 +27,11 @@ function fakeEngine() {
   const renders: string[] = [];
   let isBroken = false;
   const engine = {
+    openDamaged: (opened: File) => {
+      open.set(++lastId, { name: opened.name });
+      log.push(`openDamaged ${opened.name}`);
+      return Promise.resolve(lastId);
+    },
     memoryBytes: () =>
       isBroken ? Promise.reject(new EngineError('engine-failure')) : Promise.resolve(1),
     open: (opened: File, password?: string) => {
@@ -144,6 +149,27 @@ describe('files', () => {
     await vi.waitFor(() => {
       expect(seen).toEqual(['ready', 'drawn']);
     });
+  });
+
+  test('a tool for damaged files opens what the others refuse', async () => {
+    workspace = new Workspace(setup({ takesDamaged: true }));
+    workspace.add([file('bad.pdf', { error: 'corrupt' })]);
+    await settle();
+    expect(states()).toEqual([['bad.pdf', 'ready']]);
+    expect(fake.log).toContain('openDamaged bad.pdf');
+  });
+
+  test('work that has only something to say offers no file', async () => {
+    const report = { type: 'repair', outcome: 'sound' } as const;
+    operate.mockResolvedValue({ report });
+    workspace.add([file('a.pdf')]);
+    await settle();
+    await workspace.start({});
+    expect(workspace.state.job).toEqual({ type: 'answered', report });
+    // The page around the tool cannot tell it from a result.
+    expect(statusOf(workspace.state)).toEqual({ type: 'status', status: 'done' });
+    workspace.edit();
+    expect(workspace.state.job).toEqual({ type: 'idle' });
   });
 
   test('a damaged file is marked and does not stop the others', async () => {

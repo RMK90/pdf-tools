@@ -88,9 +88,24 @@ export type JobState =
       /** When the work made several files: each of them. The fields above are then their ZIP. */
       readonly parts?: readonly ResultFile[];
       /** What the work did to the size of the file, and how it looks. */
-      readonly report?: SizeReport | PictureReport | UnlockReport;
+      readonly report?: SizeReport | PictureReport | UnlockReport | RepairReport;
     })
+  /** The work ended with something to say and no file. */
+  | { readonly type: 'answered'; readonly report: RepairReport }
   | { readonly type: 'failed'; readonly code: ToolErrorCode };
+
+/** What came of a damaged file. Pages are counted from 0. */
+export type RepairReport = { readonly type: 'repair' } & (
+  | { readonly outcome: 'sound' }
+  | { readonly outcome: 'nothing'; readonly reason: 'end-missing' | 'unreadable' }
+  | {
+      readonly outcome: 'whole' | 'partly';
+      readonly pages: number;
+      readonly empty: readonly number[];
+      readonly damagedPictures: readonly number[];
+      readonly isOrderUnsure: boolean;
+    }
+);
 
 /** What compressing did. Stays in the frame, like everything about a document. */
 export interface SizeReport {

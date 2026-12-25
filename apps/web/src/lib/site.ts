@@ -125,13 +125,16 @@ export function groupPages({ tool, locale }: Page): Page[] {
     .map(({ page }) => page);
 }
 
+/** The page of a tool by its id. */
+export function toolPage(id: string, locale: Locale): Page {
+  const found = pages.find((page) => page.id === id && page.locale === locale);
+  if (found === undefined) throw new Error(`No page for the tool "${id}"`);
+  return found;
+}
+
 /** Where people may want to go next. */
 export function relatedPages({ tool, locale }: Page): Page[] {
-  return (tool?.related ?? []).map((id) => {
-    const found = pages.find((page) => page.id === id && page.locale === locale);
-    if (found === undefined) throw new Error(`No page for the related tool "${id}"`);
-    return found;
-  });
+  return (tool?.related ?? []).map((id) => toolPage(id, locale));
 }
 
 function toLocale(value: string): Locale {

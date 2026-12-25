@@ -5,6 +5,7 @@ const START_LIMIT = 10_000;
 
 const box = document.querySelector<HTMLElement>('#tool-frame');
 const frame = box?.querySelector('iframe');
+const damaged = document.querySelector<HTMLElement>('[data-damaged]');
 const recovery = box?.querySelector('form');
 const { src, locale, tool, variant } = frame?.dataset ?? {};
 
@@ -34,7 +35,10 @@ if (box && frame && src !== undefined && locale !== undefined && tool !== undefi
       // Zero stands for the empty tool, whose height the page knows from the design tokens.
       if (message.type === 'height') {
         frame.style.height = message.height === 0 ? '' : `${String(message.height)}px`;
-      } else frame.dataset.status = message.status;
+      } else {
+        frame.dataset.status = message.status;
+        if (damaged) damaged.hidden = !(message.status === 'error' && message.code === 'corrupt');
+      }
     },
   });
 

@@ -25,6 +25,7 @@ import {
   type PictureReport,
   type PixelSize,
   type ResultFile,
+  type RepairReport,
   type SizeReport,
   type Thumbnail,
   type ToolModel,
@@ -54,12 +55,14 @@ export interface Task {
 export interface NamedBlob {
   readonly name: string;
   readonly blob: Blob;
-  readonly report?: SizeReport | PictureReport | UnlockReport;
+  readonly report?: SizeReport | PictureReport | UnlockReport | RepairReport;
 }
 
-/** One file, or several together with a ZIP of them all. */
+/** One file, several together with a ZIP of them all, or only something to say. */
 export type Output =
-  NamedBlob | { readonly parts: readonly NamedBlob[]; readonly archive: NamedBlob };
+  | NamedBlob
+  | { readonly parts: readonly NamedBlob[]; readonly archive: NamedBlob }
+  | { readonly report: RepairReport };
 
 /** The work of one tool. */
 export type Operation = (
@@ -76,6 +79,8 @@ export interface WorkspaceSetup {
   readonly multiFile: boolean;
   /** Shows the pages of the file: all of them small in a grid, or one at a time, large. */
   readonly showsPages: 'grid' | 'stage' | 'none';
+  /** Opens files that are damaged beyond what the engine repairs by itself. */
+  readonly takesDamaged?: boolean;
   /** Reads the fields of the file as well. */
   readonly readsForm?: boolean;
   /** Reads what the file says about itself. */
@@ -351,8 +356,10 @@ export class Workspace implements ToolModel {
       if ('parts' in output) {
         const parts = output.parts.map(offer);
         this.#update({ job: { type: 'done', ...offer(output.archive), parts } });
-      } else {
+      } else if ('blob' in output) {
         this.#update({ job: { type: 'done', ...offer(output) } });
+      } else {
+        this.#update({ job: { type: 'answered', report: output.report } });
       }
     } catch (error) {
       if (!isCurrent()) return;
@@ -399,7 +406,7 @@ export class Workspace implements ToolModel {
     const session = this.#engineSession();
     const { engine } = session;
     try {
-      const id = await engine.open(file, password);
+      const id = await this.#openIn(engine, file, password);
       if (!this.#has(key)) {
         await engine.close(id);
         return;
@@ -451,12 +458,18 @@ export class Workspace implements ToolModel {
     }
   }
 
+  #openIn(engine: RemoteEngine, file: File, password?: string): Promise<DocumentId> {
+    return this.#setup.takesDamaged === true
+      ? engine.openDamaged(file, password)
+      : engine.open(file, password);
+  }
+
   /** Opens the file again if the engine that held it is gone. */
   async #idOf(key: string, file: File): Promise<DocumentId> {
     const session = this.#engineSession();
     const known = this.#open.get(key);
     if (known?.session === session) return known.id;
-    const id = await session.engine.open(file, this.#passwords.get(key));
+    const id = await this.#openIn(session.engine, file, this.#passwords.get(key));
     this.#open.set(key, { file, session, id });
     return id;
   }

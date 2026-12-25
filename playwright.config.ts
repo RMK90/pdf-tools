@@ -66,7 +66,8 @@ export default defineConfig({
     {
       name: 'dark',
       use: { ...devices['Desktop Chrome'], colorScheme: 'dark' },
-      testMatch: /\/(merge|page-tools|split|reorder|signing|add-text|stamps|edit)\.spec\.ts$/,
+      testMatch:
+        /\/(merge|page-tools|split|reorder|signing|add-text|stamps|edit|repair)\.spec\.ts$/,
     },
     { name: 'firefox', use: devices['Desktop Firefox'] },
     { name: 'webkit', use: devices['Desktop Safari'] },

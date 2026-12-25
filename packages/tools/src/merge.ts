@@ -7,7 +7,7 @@ export const merge: ToolDefinition = {
   phase: 1,
   slugs: { en: 'merge-pdf', ar: 'دمج-ملفات-pdf' },
   group: 'organise',
-  related: ['split', 'reorder', 'compress', 'page-numbers'],
+  related: ['split', 'reorder', 'compress', 'page-numbers', 'repair'],
   accepts: ['application/pdf'],
   multiFile: true,
   // Bookmarks are always kept (D-040). The engine's other outline modes are not offered.
