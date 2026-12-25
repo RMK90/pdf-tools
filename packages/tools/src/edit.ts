@@ -20,20 +20,12 @@ export const crop: ToolDefinition = {
   group: 'edit',
   related: ['extract-pages', 'rotate', 'page-numbers', 'pdf-to-images', 'compress'],
   options: z.strictObject({
-    how: z.enum(['margins', 'trim']).default('margins'),
     top: side,
     right: side,
     bottom: side,
     left: side,
     space: z.int().min(0).max(50).default(5),
   }),
-  shownWhen: {
-    top: { option: 'how', is: 'margins' },
-    right: { option: 'how', is: 'margins' },
-    bottom: { option: 'how', is: 'margins' },
-    left: { option: 'how', is: 'margins' },
-    space: { option: 'how', is: 'trim' },
-  },
   run: {
     kind: 'browser',
     operation: 'crop',

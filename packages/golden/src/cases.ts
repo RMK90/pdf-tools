@@ -27,6 +27,25 @@ const inputs = (names: readonly string[]) => () =>
     return { bytes: make(), password };
   });
 
+/** How large people see the pages of the fixture "geometry", in points. */
+const GEOMETRY = [
+  [595, 842],
+  [792, 612],
+  [420, 595],
+  [842, 595],
+  [595, 842],
+  [842, 595],
+  [200, 300],
+  [300, 400],
+] as const;
+type Four = readonly [number, number, number, number];
+const shareOfPage = ([width, height]: readonly [number, number], [x, y, w, h]: Four): Four => [
+  x * width,
+  y * height,
+  w * width,
+  h * height,
+];
+
 const merge = (names: readonly string[], options?: MergeOptions): GoldenCase => ({
   name: ['merge', ...(options ? [options.outline] : []), ...names].join('-'),
   operation: { type: 'merge', ...(options ? { options } : {}) },
@@ -245,6 +264,27 @@ export const goldenCases: readonly GoldenCase[] = [
       crops: [0, 2].map((page) => ({ page, box: [30, 40, 400, 300] as const })),
     },
     inputs: inputs(['structure']),
+  },
+  {
+    // One box, as the same share of pages of every size, turned ones included.
+    name: 'crop-mixed-sizes',
+    operation: {
+      type: 'crop',
+      crops: GEOMETRY.map((size, page) => ({ page, box: shareOfPage(size, [0.1, 0.2, 0.6, 0.5]) })),
+    },
+    inputs: inputs(['geometry']),
+  },
+  {
+    // The third page has a box of its own, and the fifth is left alone.
+    name: 'crop-own-box',
+    operation: {
+      type: 'crop',
+      crops: GEOMETRY.map((size, page) => ({
+        page,
+        box: shareOfPage(size, page === 2 ? [0.5, 0, 0.5, 0.25] : [0, 0, 0.75, 1]),
+      })).filter(({ page }) => page !== 4),
+    },
+    inputs: inputs(['geometry']),
   },
   {
     name: 'properties-changed',

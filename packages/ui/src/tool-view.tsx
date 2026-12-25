@@ -5,7 +5,7 @@ import { render } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { FileList } from './file-list.tsx';
 import { FilePicker } from './file-picker.tsx';
-import { cropProblem, type CropProblem } from './crop.ts';
+import { cropProblem, marginsOf, noCrop, type CropProblem } from './crop.ts';
 import { CropStage } from './crop-stage.tsx';
 import { batesFirsts, batesNumber } from './bates.ts';
 import { cropTarget, startCrop } from './picture-crop.ts';
@@ -73,6 +73,7 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
   const [signing, setSigning] = useState(emptySigning);
   const [texts, setTexts] = useState(emptyText);
   const [redacted, setRedacted] = useState(noBoxes);
+  const [cropping, setCropping] = useState(noCrop);
   const [formValues, setFormValues] = useState<FormValues>({});
   // Places on pages and values of fields belong to one file. Signatures stay for the next one.
   const fileKey = state.files[0]?.key;
@@ -80,6 +81,7 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
     setSigning(({ made }) => ({ ...emptySigning, made }));
     setTexts(emptyText);
     setRedacted(noBoxes);
+    setCropping(noCrop);
     setFormValues({});
     setProperties(undefined);
   }, [fileKey]);
@@ -103,6 +105,7 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
     if (tool.run.stage === 'sign') return { stamps: signingInput(signing) };
     if (tool.run.stage === 'text') return { stamps: textInput(texts) };
     if (tool.run.stage === 'form') return { formValues };
+    if (tool.run.stage === 'crop') return { cropping };
     if (tool.run.stage === 'redact') {
       return { marks: redactMarks(redacted, state.pages?.shapes ?? []) };
     }
@@ -133,7 +136,7 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
       case 'crop': {
         if (state.pages === undefined) return undefined;
         const chosen = keptPages(state.pages, 'some').map(({ page }) => page);
-        return cropProblem(options, state.pages.shapes, chosen);
+        return cropProblem(cropping, marginsOf(options), state.pages.shapes, chosen);
       }
       case 'form':
       case undefined:
@@ -255,8 +258,15 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
         );
       case 'crop':
         return (
-          <CropStage {...common} options={options} onOptions={change}>
-            {panel}
+          <CropStage
+            {...common}
+            state={cropping}
+            onChange={setCropping}
+            fields={tool.fields}
+            labels={labels.options}
+            options={options}
+            onOptions={change}
+          >
             {which}
           </CropStage>
         );

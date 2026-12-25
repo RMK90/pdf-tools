@@ -1313,6 +1313,14 @@
 .stage[data-enlarged='true'] > .box-layer:not(.redact-layer) {
   touch-action: pan-x pan-y;
 }
+.crop-report {
+  block-size: 5rem;
+  align-content: start;
+  overflow-y: auto;
+}
+.crop-report:focus-visible {
+  outline: var(--focus-ring);
+}
 /* What goes is darkened, up to the edge of the page and no further. */
 .box-rest {
   position: absolute;
