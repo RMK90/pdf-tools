@@ -239,28 +239,24 @@ for (const id of ids) {
     await ui.field(id === 'watermark' ? 'opacity' : 'size').blur();
     await expect(ui.shown).toHaveCount(1);
 
-    const inks: Box[] = [];
+    let regular: Box | undefined;
     for (const isBold of [false, true]) {
       if (isBold) await tick(ui.field('bold'));
-      // The preview follows after a short pause, so it is asked until it has the new letters.
-      let preview: Box = [0, 0, 0, 0];
-      await expect(async () => {
-        preview = await previewInk(frame);
-        if (isBold) expect(preview).not.toEqual(inks[0]);
-      }).toPass(WORK);
-      inks.push(preview);
-
       const { pdf, bytes } = await save(page, frame, ui);
       expectWeight(pdf, 0, isBold);
       const saved = addedInk(openPdf(buffer), pdf);
-      for (const [side, share] of saved.entries()) {
-        // In shares of the page: a point and a half of its 600 by 800.
-        expect(Math.abs(share - (preview[side] ?? 0)) * 600, `side ${String(side)}`).toBeLessThan(
-          2.5,
-        );
-      }
       await press(frame.getByRole('button', { name: ui.t('result.change'), exact: true }));
-      await expect(ui.shown).toHaveCount(1);
+      // The preview follows the options after a short pause, so it is asked until it has caught up.
+      await expect(async () => {
+        const preview = await previewInk(frame);
+        for (const [side, share] of saved.entries()) {
+          // In shares of the page, which is 600 points wide: at most two and a half points.
+          const apart = Math.abs(share - (preview[side] ?? 0)) * 600;
+          expect(apart, `side ${String(side)}`).toBeLessThan(2.5);
+        }
+        expect(preview).not.toEqual(regular);
+        regular ??= preview;
+      }).toPass(WORK);
       if (!isBold) continue;
       // Opened again, the tool shows the saved page and takes it as any other.
       const again = await open(page, id, 'en', { ...file, buffer: Buffer.from(bytes) });
