@@ -2,15 +2,15 @@
 
 Living status file. Claude Code updates it at the end of every session. Read it first.
 
-Last updated: 2026-12-26 (after S22)
+Last updated: 2026-12-26 (after S23)
 
 ## Current position
 
 - **Phase:** 1, Browser tools and launch. Approved by the owner while the gate of Phase 0 is still open
 - **Live:** https://www.unseenkit.com, since 2026-12-24, 15:34 UTC. Now from commit 0bd8a63, published on 2026-12-25 shortly before 20:00 UTC, with ads off
 - **Ads:** built and off on the public site. On in test mode on staging (D-103 to D-106)
-- **Last session:** S22, eight more browser tools: seven public, `redact` on staging only (done)
-- **Next session:** S23, scope to be set by the planning chat
+- **Last session:** S23, every tool with a page to work on rebuilt around one layout (done)
+- **Next session:** S24, scope to be set by the planning chat
 - **Open gate of Phase 0:** the competitor test. Its kit is ready, see `docs/COMPETITOR_TEST.md`. The deployed skeleton is done: staging, see below
 - **Gate for this phase:** every tool meets the definition of done, see `ROADMAP.md`
 
@@ -42,6 +42,7 @@ Last updated: 2026-12-26 (after S22)
 - S20: bold in `watermark`, `page-numbers` and `header-footer`, one switch for each tool, off by default (D-109). `offersBold` in the registry says which tools load the bold fonts. A browser test compares the preview with the saved file. Published the same day
 - S21: pull requests that change only text skip the heavy jobs of CI (D-110). `bates` and `repair` can run in the browser, and so can `compare`, `pdf-to-text` and `redact`, with limits: `docs/spikes/S21-browser-phase2.md`, with prototypes in `scripts/spikes/phase2/`. Nothing was published
 - S22: eight browser tools in seven batches, see `docs/sessions/S22-progress.md` (D-111 to D-118): `repair`; `convert-image` with five pages for pairs of formats, and `compress-image`; `packages/reading`, which puts the letters of a page into reading order, Arabic included, and `pdf-to-text`; `crop-image`; `bates`; `compare`; `redact`, for staging only. How each works, its limits and its speed: `docs/tools/`
+- S23: every tool that shows a page or a picture was rebuilt around one layout, in six batches, see `docs/sessions/S23-progress.md` (D-119 to D-122). The page fits the window with the main button in view, on a desk and on a phone. One box with eight handles for `crop`, `crop-image` and `redact`, which follows the pointer every time. `crop` keeps a box as a share of each page, `header-footer` is written on the page, `compare` shows the pages with the differences beside them. Pictures before and after: `docs/sessions/S23-shots/`
 
 ## Tools against the definition of done
 
@@ -88,7 +89,7 @@ Nothing.
 
 | Session | Scope |
 | --- | --- |
-| S23 | To be set by the planning chat. Proposals: `docs/sessions/S22-report.md`. Waiting: the check of `redact` by the owner (D-114), the reading of the Arabic texts, and approval by Google, then the steps in `docs/LAUNCH.md`, "When ads start" |
+| S24 | To be set by the planning chat. Proposals: `docs/sessions/S23-report.md`. Waiting: the check of `redact` by the owner (D-114), the reading of the new Arabic texts, and approval by Google, then the steps in `docs/LAUNCH.md`, "When ads start" |
 
 ### Candidates from the keyword research
 
@@ -151,7 +152,8 @@ The steps are in `docs/LAUNCH.md`.
 | After approval: Auto ads off, nine ad units, the European message, see `docs/LAUNCH.md` | Waits for Google |
 | Decide whether `tool-side-lower` is on from the start | Done: off, to be revisited with real income data (D-107) |
 | Try to break `redact` on staging, see `docs/tools/redact.md`, "Trying to break it". Then decide on publishing it (D-114) | Ready to start |
-| Read the Arabic of the new tools, see `docs/sessions/S22-texts.md` | Ready to start |
+| Read the Arabic of the new tools, see `docs/sessions/S22-texts.md` | Done: corrections made in S23 |
+| Read the Arabic of `crop`, `crop-image` and `header-footer`, see `docs/sessions/S23-texts.md` | Ready to start |
 | Read the Arabic of the new tool, the new questions and the 12 changed descriptions, see `docs/sessions/S15-texts.md` | Done: approved with four changes, made in S16 (D-096) |
 | Choose the operator name, a public contact address and the governing law | Done (D-093, D-095) |
 
