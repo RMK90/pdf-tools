@@ -67,6 +67,8 @@ export interface ToolRunner {
   readonly takesDamaged?: true;
   /** Set for tools whose work the browser does by itself. The PDF engine is then never loaded. */
   readonly withoutEngine?: true;
+  /** Loads the larger worker, which can also compare and redact. */
+  readonly needsMoreEngine?: true;
   readonly minFiles: number;
   /** Shows the pages of the file in a grid. Only for tools that take one file. */
   readonly pages?: PageGridSetup;

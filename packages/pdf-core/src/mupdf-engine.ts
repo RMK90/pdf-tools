@@ -21,8 +21,8 @@ import { addPicture } from './pictures/index.ts';
 import { contentBoxes, cropPages } from './crop.ts';
 import { readProperties, writeProperties } from './properties.ts';
 import { fillForm, flattenPages, readForm } from './forms/index.ts';
-import { comparePdfs } from './compare/index.ts';
 import { examine, fillLostPages, openDamaged, savedBytes, wasPdf, type Damaged } from './repair.ts';
+import type { MoreEngine } from './more.ts';
 import { partsBySize } from './parts-by-size.ts';
 import { pageFrame, seenSize } from './page-frame.ts';
 import { lockOptions, preparedPassword, protectionOptions } from './protection.ts';
@@ -32,7 +32,12 @@ import { loadFonts, type TextFonts } from './text/fonts.ts';
 import { lettersOf } from './text/letters.ts';
 import { shapeText } from './text/shape.ts';
 
-export function createMupdfEngine(): Engine {
+/** Without "more", comparing and redacting fail: they load only in the tools that need them. */
+export function createMupdfEngine(more?: MoreEngine): Engine {
+  const withMore = (): MoreEngine => {
+    if (more === undefined) throw new EngineError('engine-failure');
+    return more;
+  };
   const documents = new Map<DocumentId, mupdf.PDFDocument>();
   /** Where an opened file came from, so that compression can open it again for each pass. */
   const sources = new Map<DocumentId, { source: ByteSource; password: string | undefined }>();
@@ -110,7 +115,22 @@ export function createMupdfEngine(): Engine {
       return id;
     },
     compare: (before, after, onProgress) =>
-      guard(() => comparePdfs(mupdf, [get(before), get(after)], onProgress)),
+      guard(() => withMore().comparePdfs(mupdf, [get(before), get(after)], onProgress)),
+    redact: (id, marks, { colour }, onProgress) =>
+      guard(() => {
+        const { open, password } = inputOf(id);
+        return withMore().redactPdf(
+          mupdf,
+          {
+            open,
+            reopen: (bytes) => openPdf(bytesSource(bytes), password),
+            saveOptions: protectionOptions(password),
+          },
+          marks,
+          colour,
+          onProgress,
+        );
+      }),
     repair: (id, onProgress) =>
       guard(() => {
         const found = damaged.get(id);

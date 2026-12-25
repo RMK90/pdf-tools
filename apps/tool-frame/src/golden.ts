@@ -16,7 +16,7 @@ declare global {
 
 /** Runs one case of the golden suite with the engine in its worker, as the tools use it. */
 globalThis.runGolden = async (operation, inputs) => {
-  const session = startEngine();
+  const session = startEngine({ withMore: true });
   try {
     const files = inputs.map(({ base64, password }) => ({
       bytes: Uint8Array.fromBase64(base64),

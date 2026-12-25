@@ -2,6 +2,7 @@
 // eslint-disable-next-line @typescript-eslint/triple-slash-reference -- they declare modules, so there is nothing to import
 /// <reference path="./assets.d.ts" />
 import workerUrl from './worker.ts?worker&url';
+import moreWorkerUrl from './worker-more.ts?worker&url';
 import arabicFont from '@expo-google-fonts/vazirmatn/400Regular/Vazirmatn_400Regular.ttf?url';
 import latinFont from '@expo-google-fonts/noto-sans/400Regular/NotoSans_400Regular.ttf?url';
 import arabicBoldFont from '@expo-google-fonts/vazirmatn/700Bold/Vazirmatn_700Bold.ttf?url';
@@ -16,7 +17,7 @@ import type { EngineLoad, WorkerCompiled, WorkerStart } from './worker-messages.
  * What every worker needs, kept once it has been fetched. A worker stopped by a cancel is replaced
  * from memory, so the tool keeps working without a network once the engine has loaded.
  */
-let script: Promise<string> | undefined;
+const scripts = new Map<string, Promise<string>>();
 /** Compiled by the first worker, off the page, and given to every worker after it. */
 let wasm: WebAssembly.Module | undefined;
 let load: EngineLoad | undefined;
@@ -55,25 +56,25 @@ export async function boldTextFonts(): Promise<Required<FontSet<Blob>>> {
   return { ...regular, arabicBold, latinBold };
 }
 
-function keepScript(): Promise<string> {
+function keepScript(source: string): Promise<string> {
   // While developing, the worker is many small files that load one another from the server.
-  script ??= import.meta.env.DEV
-    ? Promise.resolve(workerUrl)
-    : fetch(workerUrl)
-        .then((response) => response.blob())
-        .then(
-          (blob) => URL.createObjectURL(blob),
-          (error: unknown) => {
-            // Try again on the next start, for instance once the network is back.
-            script = undefined;
-            throw error;
-          },
-        );
+  if (import.meta.env.DEV) return Promise.resolve(source);
+  const known = scripts.get(source);
+  if (known !== undefined) return known;
+  const script = fetch(source)
+    .then((response) => response.blob())
+    .then((blob) => URL.createObjectURL(blob));
+  scripts.set(source, script);
+  // Try again on the next start, for instance once the network is back.
+  script.catch(() => scripts.delete(source));
   return script;
 }
 
-/** Starts a worker and loads the engine into it. Call it on first use, not on page load. */
-export function startEngine(): EngineSession {
+/**
+ * Starts a worker and loads the engine into it. Call it on first use, not on page load. With
+ * "withMore" it can also compare and redact.
+ */
+export function startEngine({ withMore = false } = {}): EngineSession {
   // Calls wait here until the worker exists. Answers and failures come from the worker itself.
   const waiting: [unknown, Transferable[]][] = [];
   const events = new EventTarget();
@@ -81,7 +82,7 @@ export function startEngine(): EngineSession {
   let worker: Worker | undefined;
   let ended = false;
 
-  keepScript().then(
+  keepScript(withMore ? moreWorkerUrl : workerUrl).then(
     (url) => {
       if (ended) return;
       worker = new Worker(url, { type: 'module' });

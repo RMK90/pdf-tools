@@ -1,5 +1,7 @@
 import { closeSync, fstatSync, openSync, readSync } from 'node:fs';
 import type { ByteSource } from './engine.ts';
+import { more } from './more.ts';
+import { createMupdfEngine as create } from './mupdf-engine.ts';
 
 /**
  * The engine for scripts and tests in Node. Everything above the byte source is the code that runs
@@ -27,7 +29,8 @@ export {
   type StampPlace,
   type TextStyle,
 } from './engine.ts';
-export { createMupdfEngine } from './mupdf-engine.ts';
+/** The whole engine. */
+export const createMupdfEngine = () => create(more);
 export { readText } from './text/read-text.ts';
 export { fontFiles } from './text/font-files.ts';
 export { protectionOptions } from './protection.ts';
