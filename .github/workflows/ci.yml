@@ -17,6 +17,28 @@ env:
 
 # GitHub-hosted runners only (D-009).
 jobs:
+  # Whether a pull request changes only text that no build and no test reads (docs/TESTING.md). If so, the
+  # heavy jobs below are skipped, which GitHub counts as passed. If this job fails, or on a push to
+  # main, everything runs. Never use "paths-ignore": a required check would then never report.
+  changes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      text-only: ${{ steps.files.outputs.text-only }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The merge commit and what it was merged into.
+          fetch-depth: 2
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - id: files
+        run: node scripts/ci/text-only.ts
+
   lint:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -39,6 +61,8 @@ jobs:
       - run: pnpm typecheck
 
   unit:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.text-only != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -51,6 +75,8 @@ jobs:
       - run: pnpm test:sizes
 
   build:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.text-only != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -63,6 +89,8 @@ jobs:
 
   # The way to production, on a made-up site: build, checks and Worker settings, without an upload.
   production-dry-run:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.text-only != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -73,6 +101,8 @@ jobs:
       - run: pnpm deploy:production --dry-run --example
 
   licences:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.text-only != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -89,6 +119,8 @@ jobs:
   # One job per browser, side by side: the whole suite takes too long for one runner.
   e2e-browser:
     name: e2e (${{ matrix.project }}${{ matrix.part && format(' {0} of 2', matrix.part) }})
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.text-only != 'true' }}
     runs-on: ubuntu-latest
     # At most 13 minutes, and at most 9 more for the system packages of the browsers. Firefox and
     # WebKit need up to 18 for all tests, so each has two jobs with half of them.
@@ -136,13 +168,15 @@ jobs:
           retention-days: 7
 
   # The check that branch protection requires: passes only when every job above passed,
-  # each part of a browser included.
+  # each part of a browser included, or when they were skipped on purpose.
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    needs: e2e-browser
+    needs: [changes, e2e-browser]
     if: always()
     steps:
-      - run: test "$RESULT" = success
+      - run: test "$RESULT" = success || test "$RESULT $CHANGES $TEXT_ONLY" = 'skipped success true'
         env:
           RESULT: ${{ needs.e2e-browser.result }}
+          CHANGES: ${{ needs.changes.result }}
+          TEXT_ONLY: ${{ needs.changes.outputs.text-only }}

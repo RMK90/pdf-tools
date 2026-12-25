@@ -49,6 +49,23 @@ With 24 processors and 17 GB free that is 6, and on GitHub 2. Six browsers toget
 with large files take more. `E2E_WORKERS=3` sets the number by hand. On GitHub, Firefox and WebKit run in two parts each,
 side by side, and the required check `e2e` passes only when all parts passed.
 
+## Pull requests that change only text
+
+The first job of CI, `changes`, looks at the files of a pull request (`scripts/ci/text-only.ts`). If no build and no test
+reads any of them, `unit`, `build`, `production-dry-run`, `licences` and the browser tests are skipped. `lint` and
+`typecheck` always run. A push to `main` always runs everything.
+
+- **Skipped for:** `docs/sessions/`, the markdown in `docs/spikes/` and `docs/tools/`, the markdown at the top of the repo,
+  and the documents that `text-only.ts` names. Checked on 2026-12-25: with all of them deleted, the build gives
+  the same files, and the unit tests, the licence check and the production dry run pass.
+- **Read, so always a full run:** `docs/THIRD_PARTY.md` (the notices of both sites, the licence check and
+  `e2e/notices.spec.ts`) and `docs/notices/` (licence texts that become part of the notices).
+- **Anything else is a full run**, a new document too, until someone adds it to `text-only.ts`. A test fails when code
+  reads a file that is on that list.
+- The required check `e2e` passes when the browser tests passed, or were skipped because `changes` said so. If
+  `changes` fails, everything runs. Do not use `paths-ignore`: the check would never report, and the pull
+  request could not be merged.
+
 ## Ads
 
 `e2e/ads.spec.ts` checks the places for ads in three builds, and `e2e/ads-on.spec.ts` everything else in the
