@@ -7,7 +7,7 @@ Last updated: 2026-12-25 (after S19)
 ## Current position
 
 - **Phase:** 1, Browser tools and launch. Approved by the owner while the gate of Phase 0 is still open
-- **Live:** https://www.unseenkit.com, since 2026-12-24, 15:34 UTC, from commit fdc8cf7
+- **Live:** https://www.unseenkit.com, since 2026-12-24, 15:34 UTC. Now from commit 7b151a3, published on 2026-12-24 shortly before 23:57 UTC, with ads off
 - **Ads:** built and off on the public site. On in test mode on staging (D-103 to D-106)
 - **Last session:** S19, Google AdSense prepared (done)
 - **Next session:** S20, scope to be set by the planning chat
@@ -140,8 +140,8 @@ The steps are in `docs/LAUNCH.md`.
 | Add the redirect rule from `unseenkit.com` to `www.unseenkit.com`, see `docs/LAUNCH.md` step 2 | Done, seen working on 2026-12-24 |
 | Verify the site with Google and Bing, see `docs/LAUNCH.md` step 10 | Done through a DNS record |
 | Apply to Google AdSense | Applied. Google checks `ads.txt` (D-102). No ads are on |
-| After approval: Auto ads off, ten ad units, the European message, see `docs/LAUNCH.md` | Waits for Google |
-| Decide whether `tool-side-lower` is on from the start, see `docs/sessions/S19-report.md` | Open |
+| After approval: Auto ads off, nine ad units, the European message, see `docs/LAUNCH.md` | Waits for Google |
+| Decide whether `tool-side-lower` is on from the start | Done: off, to be revisited with real income data (D-107) |
 | Read the Arabic of the new tool, the new questions and the 12 changed descriptions, see `docs/sessions/S15-texts.md` | Done: approved with four changes, made in S16 (D-096) |
 | Choose the operator name, a public contact address and the governing law | Done (D-093, D-095) |
 
@@ -181,7 +181,6 @@ See `DECISIONS.md`, section Pending.
 - Live checks can fail when one request to workers.dev is lost. After S12 part C, one page had no address in its tool frame: the only script of that page had not arrived. S13 reproduced the exact picture on staging by dropping that request, by answering it with a 503 and with the wrong type. Ruled out: a message lost in the handshake (it never began), and a frame that is ready before the page listens (the page listens first, then sets the address; the script of the frame runs before its load event). Visitors now get "Try again" (D-075). Which of the three it was cannot be told: repeating a run on GitHub deletes its recording, so start a new run instead.
 - Playwright's WebKit on Windows rarely stops drawing a page for 10 seconds or more, and the test that waits for it fails. Seen once in S10 and three times in S12, always while the test had the browser offline. The recording shows the tool in view, with nothing going on. 320 repeats of the same tests passed, and CI on Linux never showed it, so the cause is not known. Seen again in S14, in the measurement of pictures, which waits for a drawn page for five seconds at most and then goes on. Such a deployment stops and can be started again.
 - Real ads and the real consent message were not seen yet: Google shows them only after its approval. Google's consent message has no Arabic.
-- The fix for the focus of a new signature (S19) is not on the public site until the next publication.
 - Nothing was tested on a real phone. The guide is ready: `docs/PHONE_TEST.md`.
 - MuPDF repairs most damaged files, but not one that is cut off inside a dictionary.
 - Compression leaves pictures in indexed, Lab, Separation and DeviceN colour, and pictures with colour-key masks, as they are. Their savings come from the structure only. See `docs/tools/compress.md`.
@@ -223,3 +222,4 @@ Filled in once the test library has files.
 | S17 | 2026-12-24 | s17-bold, s17b-report | Done: bold text in `add-text`, on staging. Corpus criterion pending |
 | S18 | 2026-12-24 | s18a-nel, s18b-launch | Done: the public site is live, from commit fdc8cf7 |
 | S19 | 2026-12-25 | s19a-ads, s19b-report | Done: Google AdSense prepared, ads off on the public site and in test mode on staging |
+| S19c | 2026-12-25 | s19c-side-lower, s19d-report | Done: `tool-side-lower` off, the public site published again with the signing fix, ads off |
