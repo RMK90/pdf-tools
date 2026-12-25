@@ -211,3 +211,36 @@
     padding: var(--space-1);
   }
 }
+
+/* Two versions side by side, with the differences beside them. */
+[data-fills] > [data-answer='compare'] {
+  display: contents;
+}
+.workspace-stage > .compare {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-block-size: 0;
+}
+.compare > .compare-pages {
+  flex: 1;
+  min-block-size: 0;
+}
+.compare-page {
+  grid-template-rows: auto minmax(0, 1fr);
+  min-block-size: 0;
+}
+@media (width >= 48rem) {
+  [data-answer='compare'] > h2 {
+    grid-area: source;
+  }
+  [data-answer='compare'] > .job-actions {
+    grid-area: start;
+  }
+  [data-answer='compare'] .workspace-side {
+    grid-template-rows: auto minmax(8rem, 1fr);
+  }
+  [data-answer='compare'] .compare-list {
+    block-size: 100%;
+  }
+}

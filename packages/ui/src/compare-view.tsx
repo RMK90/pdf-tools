@@ -5,6 +5,7 @@ import { Picture } from './file-list.tsx';
 import { Icon } from './icon.tsx';
 import type { CompareReport, Thumbnail, ToolModel } from './model.ts';
 import { useLanguage } from './text.tsx';
+import { Workspace } from './workspace.tsx';
 
 interface Props {
   readonly report: CompareReport;
@@ -49,94 +50,102 @@ export function CompareView({ report: { pairs, total, textless }, model }: Props
     if (before !== after) setSide(before ? 0 : 1);
   };
   return (
-    <div class="compare">
-      <div class="report">
-        {textless.some((pages) => pages.length > 0) && <p>{t('compare.textless')}</p>}
-        {all.length < total && <p>{t('compare.cut', { count: all.length })}</p>}
-      </div>
-      <div class="stage-pages">
-        <IconButton
-          name="earlier"
-          label={t('compare.previous')}
-          isOff={at === 0}
-          onPress={() => {
-            go(at - 1);
-          }}
-        />
-        <span aria-live="polite" data-step="">
-          {all.length === 0 ? '–' : t('compare.step', { number: at + 1, total: all.length })}
-        </span>
-        <IconButton
-          name="later"
-          label={t('compare.next')}
-          isOff={at >= all.length - 1}
-          onPress={() => {
-            go(at + 1);
-          }}
-        />
-        <span class="stage-gap" />
-        <IconButton
-          name="minus"
-          label={t('compare.smaller')}
-          isOff={zoom === 0}
-          onPress={() => {
-            setZoom(Math.max(0, zoom - 1));
-          }}
-        />
-        <IconButton
-          name="plus"
-          label={t('compare.larger')}
-          isOff={zoom === ZOOMS.length - 1}
-          onPress={() => {
-            setZoom(Math.min(ZOOMS.length - 1, zoom + 1));
-          }}
-        />
-      </div>
-      <div class="compare-sides" role="group" aria-label={t('compare.which')}>
-        {SIDES.map((one) => (
-          <button
-            key={one}
-            type="button"
-            class="button"
-            data-kind="plain"
-            aria-pressed={side === one}
-            onClick={() => {
-              setSide(one);
-            }}
-          >
-            {t(one === 0 ? 'compare.before' : 'compare.after')}
-          </button>
-        ))}
-      </div>
-      <div class="compare-pages" data-side={side}>
-        {SIDES.map((one) => (
-          <Page
-            key={one}
-            side={one}
-            name={names[one] ?? ''}
-            model={model}
-            pair={pair}
-            shown={shown?.difference}
-            scale={ZOOMS[zoom] ?? 1}
-          />
-        ))}
-      </div>
-      <ol class="compare-list" ref={list} aria-label={t('compare.list')}>
-        {all.map(({ pair: of, difference }, index) => (
-          <li key={index}>
-            <button
-              type="button"
-              aria-current={index === at}
-              onClick={() => {
-                go(index);
+    <Workspace
+      stage={
+        <div class="compare">
+          <div class="stage-pages">
+            <IconButton
+              name="earlier"
+              label={t('compare.previous')}
+              isOff={at === 0}
+              onPress={() => {
+                go(at - 1);
               }}
-            >
-              <Said of={difference} pair={of} />
-            </button>
-          </li>
-        ))}
-      </ol>
-    </div>
+            />
+            <span aria-live="polite" data-step="">
+              {all.length === 0 ? '–' : t('compare.step', { number: at + 1, total: all.length })}
+            </span>
+            <IconButton
+              name="later"
+              label={t('compare.next')}
+              isOff={at >= all.length - 1}
+              onPress={() => {
+                go(at + 1);
+              }}
+            />
+            <span class="stage-gap" />
+            <IconButton
+              name="minus"
+              label={t('compare.smaller')}
+              isOff={zoom === 0}
+              onPress={() => {
+                setZoom(Math.max(0, zoom - 1));
+              }}
+            />
+            <IconButton
+              name="plus"
+              label={t('compare.larger')}
+              isOff={zoom === ZOOMS.length - 1}
+              onPress={() => {
+                setZoom(Math.min(ZOOMS.length - 1, zoom + 1));
+              }}
+            />
+          </div>
+          <div class="compare-sides" role="group" aria-label={t('compare.which')}>
+            {SIDES.map((one) => (
+              <button
+                key={one}
+                type="button"
+                class="button"
+                data-kind="plain"
+                aria-pressed={side === one}
+                onClick={() => {
+                  setSide(one);
+                }}
+              >
+                {t(one === 0 ? 'compare.before' : 'compare.after')}
+              </button>
+            ))}
+          </div>
+          <div class="compare-pages" data-side={side}>
+            {SIDES.map((one) => (
+              <Page
+                key={one}
+                side={one}
+                name={names[one] ?? ''}
+                model={model}
+                pair={pair}
+                shown={shown?.difference}
+                scale={ZOOMS[zoom] ?? 1}
+              />
+            ))}
+          </div>
+        </div>
+      }
+      side={
+        <>
+          <div class="report">
+            {textless.some((pages) => pages.length > 0) && <p>{t('compare.textless')}</p>}
+            {all.length < total && <p>{t('compare.cut', { count: all.length })}</p>}
+          </div>
+          <ol class="compare-list" ref={list} aria-label={t('compare.list')}>
+            {all.map(({ pair: of, difference }, index) => (
+              <li key={index}>
+                <button
+                  type="button"
+                  aria-current={index === at}
+                  onClick={() => {
+                    go(index);
+                  }}
+                >
+                  <Said of={difference} pair={of} />
+                </button>
+              </li>
+            ))}
+          </ol>
+        </>
+      }
+    />
   );
 }
 
@@ -202,6 +211,8 @@ function Page({ side, name, model, pair, shown, scale }: PageProps) {
     };
   }, [model, side, page, scale]);
   const isDrawn = picture !== undefined && picture.page === page;
+  // Until it is drawn, as high as most pages are.
+  const size = isDrawn ? picture.image : { width: 1, height: 1.414 };
 
   // Moves only the box, never the page around it.
   useLayoutEffect(() => {
@@ -229,10 +240,9 @@ function Page({ side, name, model, pair, shown, scale }: PageProps) {
             dir="ltr"
             data-drawn={isDrawn}
             style={{
-              inlineSize: `${String(scale * 100)}%`,
-              aspectRatio: isDrawn
-                ? `${String(picture.image.width)} / ${String(picture.image.height)}`
-                : '1 / 1.414',
+              '--zoom': scale,
+              '--ratio': size.width / size.height,
+              aspectRatio: `${String(size.width)} / ${String(size.height)}`,
             }}
           >
             {isDrawn && <Picture of={picture.image} />}

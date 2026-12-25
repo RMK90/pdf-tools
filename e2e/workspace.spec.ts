@@ -133,3 +133,33 @@ test('nothing moves when the file is taken out again, and the page starts over',
     .poll(async () => (await page.locator('#tool-frame iframe').boundingBox())?.height)
     .toBeLessThan(300);
 });
+
+for (const locale of both) {
+  for (const [width, height] of [
+    [1280, 900],
+    [390, 844],
+  ] as const) {
+    test(`compare, ${locale}: pages and the way through the differences are in view at ${String(width)} x ${String(height)}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      const frame = await openTool(
+        page,
+        toolPages.find((item) => item.id === 'compare' && item.locale === locale)?.path,
+      );
+      await chooseFiles(frame, [pdfFile('before.pdf', 2), pdfFile('after.pdf', 3)]);
+      await frame.locator('[data-action=start]').click();
+      const sheet = frame.locator('.stage[data-drawn=true]:visible').first();
+      await expect(sheet).toBeVisible(WORK);
+      const next = frame.locator('[data-go=later]');
+      await expect
+        .poll(async () => (await placeOf(frame.locator('.stage-scroller:visible').first())).end)
+        .toBeLessThanOrEqual(height);
+      expect((await placeOf(next)).y).toBeGreaterThanOrEqual(0);
+      expect((await placeOf(next)).end).toBeLessThan(height);
+      expect((await placeOf(sheet)).y).toBeLessThan(height / 2);
+      // All of a page at first, as in the other tools.
+      expect((await placeOf(sheet)).end).toBeLessThanOrEqual(height);
+    });
+  }
+}

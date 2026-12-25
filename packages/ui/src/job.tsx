@@ -69,7 +69,7 @@ export function Answer({ model, report, onChange, onRestart }: AnswerProps) {
       : t('compare.title.different', { count: report.total });
   };
   return (
-    <section class="job">
+    <section class="job" data-answer={report.type}>
       <StepHeading text={title()} />
       {report.type === 'repair' && <RepairReportView report={report} />}
       {report.type === 'text' && <TextReportView report={report} />}
