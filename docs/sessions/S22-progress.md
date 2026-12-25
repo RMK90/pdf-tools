@@ -20,6 +20,7 @@ Read this first after a restart. One branch and one PR per batch. After CI is gr
 
 - The first deployment of C stopped at one test: the height of the frame for a short and a long text. The test measured a frame that was still shrinking, the tool was right: the corrected test (`05c0ec7`, part of batch F) passed 60 of 60 times. It stopped the third run too, so C, D and E are published from commits that add only the corrected test to their batch (`da034bc`, `328ee3f`, `6314f9f`).
 - `pnpm check:zone` failed twice for C at "Files as uploaded", and then passed twice. The first time Cloudflare answered with error 1104 for the page that had just been put up; the second time left no record, as only the first of three looks was printed. Now every look that is not right is printed. The check may be repeated once in a deployment, and has to pass as a whole.
+- The computer went down unexpectedly on 2026-12-25 at 21:08 (UTC+4), while CI ran for #65. No deployment was cut off. #65 was merged after the restart, and C goes on from the check of the domain. The way to staging of a batch now runs while GitHub checks the public site for the batch before; nothing goes public before those checks have passed.
 
 ## Decisions
 
