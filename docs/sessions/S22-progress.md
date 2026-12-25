@@ -8,9 +8,9 @@ Read this first after a restart. One branch and one PR per batch. After CI is gr
 | B `convert-image`, `compress-image` | `s22b-images` | public since 2026-12-25 (#59), live checks passed on both sites |
 | C Arabic text library, `pdf-to-text` | `s22c-text` | public since 2026-12-25 (#60, #65), live checks passed on both sites |
 | D `crop-image` | `s22d-crop-image` | public since 2026-12-25 (#61, #65), live checks passed on both sites |
-| E `bates` | `s22e-bates` | merged (#62), goes public together with F |
-| F `compare` (needs C) | `s22f-compare` | merged (#63), on its way to staging and production, with E |
-| G `redact` (needs C, staging only) | `s22g-redact` | merged (#64), goes to staging after F; `stagingOnly` keeps it out of the public build |
+| E `bates` | `s22e-bates` | public since 2026-12-25 (#62), together with F, live checks passed on both sites |
+| F `compare` (needs C) | `s22f-compare` | public since 2026-12-25 (#63), with E, live checks passed on both sites |
+| G `redact` (needs C, staging only) | `s22g-redact` | on staging since 2026-12-25 (#64), live checks passed; `stagingOnly` keeps it out of the public build |
 
 ## Notes for the report
 

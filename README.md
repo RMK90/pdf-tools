@@ -11,14 +11,14 @@ Live since 24 December 2026 at https://www.unseenkit.com. See `PROJECT_STATE.md`
 
 | Group | Tools |
 | --- | --- |
-| Organise pages | Merge, split, extract pages, delete pages, reorder, rotate |
-| Convert | Images to PDF, PDF to images, resize an image |
-| Reduce size | Compress, compress to a set size |
-| Protect | Add a password, remove a password you know |
+| Organise pages | Merge, split, extract pages, delete pages, reorder, rotate, compare two files |
+| Convert | Images to PDF, PDF to images, PDF to text, convert an image |
+| Reduce size | Compress, compress to a set size, compress or resize an image |
+| Protect | Add a password, remove a password you know, edit or remove metadata |
 | Sign and fill in | Sign with a drawn, typed or uploaded signature, add text, marks and dates anywhere, fill in a form, flatten |
-| Edit pages | Watermark, page numbers, header and footer, crop, edit or remove metadata |
+| Edit pages | Watermark, page numbers, Bates numbers, header and footer, crop a PDF or an image, repair a damaged file |
 
-Tools for scans, Office files and Arabic text extraction are planned, see `ROADMAP.md`. They will run
+Tools for scans and Office files are planned, see `ROADMAP.md`. They will run
 on servers of this project, never on services of others.
 
 ## How privacy is enforced
