@@ -8,8 +8,8 @@ Read this first after a restart. One branch and one PR per batch. After CI is gr
 | B `convert-image`, `compress-image` | `s22b-images` | built, tested in all browsers here, PR open |
 | C Arabic text library, `pdf-to-text` | `s22c-text` | built, tested in all browsers here |
 | D `crop-image` | `s22d-crop-image` | built, tested in all browsers here |
-| E `bates` | `s22e-bates` | built |
-| F `compare` (needs C) | `s22f-compare` | built |
+| E `bates` | `s22e-bates` | built, tested in all browsers here, #62 |
+| F `compare` (needs C) | `s22f-compare` | built, tested in all browsers here, #63 |
 | G `redact` (needs C, staging only) | `s22g-redact` | |
 
 ## Notes for the report
