@@ -34,3 +34,21 @@ export function writtenLines(page: mupdf.Page): string[] {
   }
   return lines;
 }
+
+/** The fonts that the text which a tool put on a page is written with. */
+export function writtenFonts(page: mupdf.PDFPage): string[] {
+  const names = new Set<string>();
+  page
+    .getObject()
+    .get('Resources', 'XObject')
+    .forEach((drawing) => {
+      // Its list of fonts may name more than it uses.
+      for (const [, name = ''] of drawing
+        .readStream()
+        .asString()
+        .matchAll(/\/(\w+) [\d.]+ Tf/g)) {
+        names.add(drawing.get('Resources', 'Font', name, 'BaseFont').asName().slice(7));
+      }
+    });
+  return [...names].sort();
+}

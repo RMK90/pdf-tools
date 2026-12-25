@@ -122,8 +122,8 @@ steps 24, 27, 28 and 30 to 34 in Arabic too.
 25. **Fill in a form.** If you have a PDF form without private details, fill it in. The keyboard of
     the phone must not hide the field.
 26. **Watermark.** Open "Add a watermark to a PDF" with `small-1.pdf`. Type a word in Arabic and change the angle. The
-    preview should follow, and the saved file should look the same.
-27. **Page numbers.** Add numbers with Arabic-Indic digits to `small-2.pdf`.
+    preview should follow, and the saved file should look the same. Turn on "Bold" ("خط عريض") and compare again.
+27. **Page numbers.** Add numbers with Arabic-Indic digits to `small-2.pdf`, once with "Bold" on.
 28. **Crop.** Open "Crop a PDF" with `small-1.pdf`. Draw a box with a finger, then drag a corner. Try
     "Trim to the content".
 29. **Metadata.** Open "Edit or remove PDF metadata" with `small-1.pdf`. Set a title, save, and open the

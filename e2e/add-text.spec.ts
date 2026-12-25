@@ -3,7 +3,7 @@ import { expect, test, type Frame, type Locator, type Page } from '@playwright/t
 import { createTranslator, locales, toolContent, type Locale } from '@pdf-tools/i18n';
 import type * as mupdf from 'mupdf';
 import { fixture } from '../fixtures/index.ts';
-import { writtenLines } from '../fixtures/written-text.ts';
+import { writtenFonts, writtenLines } from '../fixtures/written-text.ts';
 import { chooseFiles, fixtureFile, openTool, pdfFile, resultLink, toolPages } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
 import { download, openPdf, press, pull, tick } from './pages-ui.ts';
@@ -74,23 +74,7 @@ const added = (bytes: Uint8Array, page = 0, before = pdfFile('report.pdf', 2).bu
   );
 
 /** The fonts that the text added to a page is written with. */
-function fontsOf(bytes: Uint8Array, page = 0): string[] {
-  const names = new Set<string>();
-  openPdf(bytes)
-    .loadPage(page)
-    .getObject()
-    .get('Resources', 'XObject')
-    .forEach((drawing) => {
-      // Its list of fonts may name more than it uses.
-      for (const [, name = ''] of drawing
-        .readStream()
-        .asString()
-        .matchAll(/\/(\w+) [\d.]+ Tf/g)) {
-        names.add(drawing.get('Resources', 'Font', name, 'BaseFont').asName().slice(7));
-      }
-    });
-  return [...names].sort();
-}
+const fontsOf = (bytes: Uint8Array, page = 0) => writtenFonts(openPdf(bytes).loadPage(page));
 
 const lines = {
   en: ['Name: Zoë', 'Second line محمد 12'],

@@ -24,6 +24,7 @@ describe('page numbers', () => {
     firstPage: 1,
     margin: 10,
     size: 11,
+    bold: false,
   } as const;
 
   test('go to every page', () => {
@@ -53,6 +54,14 @@ describe('page numbers', () => {
     const { places: low } = pageNumberPlan(options, pages);
     expect(low[0]).toMatchObject({ at: [300, 800 - 10 * MM], anchor: [0.5, 1] });
   });
+  test('are all bold, or none is', () => {
+    const bold = (is: boolean) =>
+      pageNumberPlan({ ...options, bold: is }, pages).contents.map(
+        (one) => one.type === 'text' && one.bold === true,
+      );
+    expect(bold(true)).toEqual([true, true, true]);
+    expect(bold(false)).toEqual([false, false, false]);
+  });
   test('beyond the last page there are none', () => {
     expect(pageNumberPlan({ ...options, firstPage: 9 }, pages).places).toEqual([]);
   });
@@ -70,6 +79,7 @@ describe('header and footer', () => {
     digits: 'western',
     margin: 10,
     size: 10,
+    bold: false,
   } as const;
 
   test('fill in page, pages and date', () => {
@@ -89,6 +99,22 @@ describe('header and footer', () => {
     const plan = headerFooterPlan({ ...empty, headerCenter: 'Draft' }, pages, '');
     expect(plan.contents).toHaveLength(1);
     expect(plan.places).toHaveLength(3);
+  });
+  test('one switch makes all six places bold', () => {
+    const six = {
+      headerStart: 'a',
+      headerCenter: 'b',
+      headerEnd: 'c',
+      footerStart: 'd',
+      footerCenter: 'e',
+      footerEnd: 'f',
+    };
+    const bold = (is: boolean) =>
+      headerFooterPlan({ ...empty, ...six, bold: is }, pages, '').contents.map(
+        (one) => one.type === 'text' && one.bold === true,
+      );
+    expect(bold(true)).toEqual(Array(6).fill(true));
+    expect(bold(false)).toEqual(Array(6).fill(false));
   });
   test('empty places, and places with spaces only, get nothing', () => {
     expect(headerFooterPlan({ ...empty, headerEnd: '  ' }, pages, '').places).toEqual([]);

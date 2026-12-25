@@ -114,6 +114,7 @@ Decision log. Append only. Decided items change only with owner approval, record
 | D-106 | 2026-12-25 | Ads are manual units of a fixed size in the places of `ads.slots`, one ad unit for each place in `AD_UNITS`. A place without one has no ad and takes no room. No Auto ads. Staging shows ads in test mode, the public site none until the owner turns them on |
 | D-107 | 2026-12-25 | The ad place `tool-side-lower` (300x600) is off for the start (owner). It stays built and tested, and is revisited with real income data. Short tool pages would otherwise have five ads next to about 230 words, and Google forbids more ads than content |
 | D-108 | 2026-12-25 | The public site is published again now, with ads off, so that the fix for the focus of a new signature reaches it (owner) |
+| D-109 | 2026-12-25 | `watermark`, `page-numbers` and `header-footer` offer bold too, with the fonts and the writing of D-098 (owner). One switch for each tool, off by default, and one for all six fields of `header-footer`. Only these three and `add-text` load the bold fonts, before a file is ready. This replaces "Only `add-text` loads them" in D-098. No italic |
 
 ### Conditions of D-026
 

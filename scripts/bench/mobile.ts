@@ -227,7 +227,7 @@ try {
       const first = [
         cold(slowdown, port, 0),
         cold(slowdown, port + 2, LOOKING_AROUND),
-        // The tool that loads the most: four fonts besides the engine.
+        // One of the four tools that load the most: four fonts besides the engine.
         cold(slowdown, port + 6, 0, 'add-text'),
       ];
       const runs: Times[] = [];

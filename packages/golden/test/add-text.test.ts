@@ -4,7 +4,9 @@ import { expect, test } from 'vitest';
 import { writtenLines } from '../../../fixtures/written-text.ts';
 import { goldenCases } from '../src/cases.ts';
 
-const cases = goldenCases.filter(({ name }) => name.startsWith('add-text-'));
+const cases = goldenCases.filter(
+  ({ name }) => name.startsWith('add-text-') || name.endsWith('-bold-plain'),
+);
 
 async function saved({ operation, inputs }: (typeof cases)[number]) {
   if (operation.type !== 'stamp') throw new Error('Adding text is a stamp');

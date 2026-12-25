@@ -42,7 +42,8 @@ tests beside the code, the `add-text-*` golden cases with `packages/golden/test/
 
 - The stage has a fixed height, and both notes about form fields take the same room, so the height of the
   frame says nothing about the file.
-- All four fonts are loaded with the engine, before a file is ready. No other tool loads the bold ones.
+- All four fonts are loaded with the engine, before a file is ready. Only the tools that offer bold load the
+  bold ones: this one and those of `docs/tools/stamps.md`.
 - The fonts of the box people type in are the files that the engine has already loaded. Fonts named in a
   style sheet would be asked for with the first letter, while a document is open.
 

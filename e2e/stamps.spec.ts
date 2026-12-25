@@ -3,7 +3,7 @@ import { expect, test, type Frame, type Page } from '@playwright/test';
 import { createTranslator, locales, toolContent, type Locale } from '@pdf-tools/i18n';
 import * as mupdf from 'mupdf';
 import { fixture } from '../fixtures/index.ts';
-import { writtenLines } from '../fixtures/written-text.ts';
+import { writtenFonts, writtenLines } from '../fixtures/written-text.ts';
 import { chooseFiles, openTool, pdfFile, resultLink, toolPages } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
 import { download, openPdf, press, tick } from './pages-ui.ts';
@@ -58,12 +58,19 @@ async function save(page: Page, frame: Frame, ui: Ui) {
   return { name, pdf: openPdf(bytes), bytes };
 }
 
+/** Everything that was written on the page, in letters of one weight. */
+function expectWeight(pdf: mupdf.PDFDocument, page: number, isBold: boolean) {
+  const fonts = writtenFonts(pdf.loadPage(page));
+  expect(fonts.length).toBeGreaterThan(0);
+  expect(fonts.filter((font) => font.endsWith('-Bold') !== isBold)).toEqual([]);
+}
+
 /** For each tool: what is entered, and what the result has to say. */
 const work: Record<
   (typeof ids)[number],
-  (page: Page, frame: Frame, ui: Ui, locale: Locale) => Promise<void>
+  (page: Page, frame: Frame, ui: Ui, locale: Locale, isBold: boolean) => Promise<void>
 > = {
-  watermark: async (page, frame, ui, locale) => {
+  watermark: async (page, frame, ui, locale, isBold) => {
     const word = locale === 'ar' ? 'سري' : 'Secret';
     await expect(ui.start).toBeDisabled();
     await ui.field('text').fill(word);
@@ -76,8 +83,9 @@ const work: Record<
     const { name, pdf } = await save(page, frame, ui);
     expect(name).toBe('report-watermarked.pdf');
     expect([0, 1, 2].map((at) => textOf(pdf, at).includes(word))).toEqual([false, true, false]);
+    expectWeight(pdf, 1, isBold);
   },
-  'page-numbers': async (page, frame, ui, locale) => {
+  'page-numbers': async (page, frame, ui, locale, isBold) => {
     await tick(ui.choice('format', locale === 'ar' ? 'words-ar' : 'of'));
     if (locale === 'ar') await tick(ui.choice('digits', 'arabic'));
     await ui.field('firstPage').fill('2');
@@ -89,9 +97,10 @@ const work: Record<
     expect(name).toBe('report-numbered.pdf');
     const expected = locale === 'ar' ? ['صفحة', '٢'] : ['2 / 2'];
     for (const part of expected) expect(textOf(pdf, 2)).toContain(part);
+    expectWeight(pdf, 2, isBold);
     expect(textOf(pdf, 0)).toBe(textOf(openPdf(pdfFile('report.pdf', 3).buffer), 0));
   },
-  'header-footer': async (page, frame, ui, locale) => {
+  'header-footer': async (page, frame, ui, locale, isBold) => {
     const title = locale === 'ar' ? 'تقرير' : 'Report';
     await expect(ui.start).toBeDisabled();
     if (locale === 'ar') await tick(ui.choice('direction', 'rtl'));
@@ -102,6 +111,7 @@ const work: Record<
     expect(name).toBe('report-header-footer.pdf');
     for (const at of [0, 1, 2]) {
       expect(textOf(pdf, at)).toContain(title);
+      expectWeight(pdf, at, isBold);
       // Read from the right in Arabic, and stored in the order it is read (D-085).
       expect(writtenLines(pdf.loadPage(at))).toContain(`${String(at + 1)} / 3`);
     }
@@ -114,16 +124,24 @@ const work: Record<
 
 for (const locale of both) {
   for (const id of ids) {
-    test(`${id}, ${locale}: the pages show it, without any network activity`, async ({ page }) => {
-      let frame = page.mainFrame();
-      let ui = controls(frame, locale, id);
-      await expectNoNetwork(page, {
-        async load() {
-          ({ frame, ui } = await open(page, id, locale));
-        },
-        operate: () => work[id](page, frame, ui, locale),
+    for (const isBold of [false, true])
+      test(`${id}, ${locale}, bold: ${String(isBold)}: the pages show it, without any network activity`, async ({
+        page,
+      }) => {
+        let frame = page.mainFrame();
+        let ui = controls(frame, locale, id);
+        await expectNoNetwork(page, {
+          async load() {
+            ({ frame, ui } = await open(page, id, locale));
+          },
+          async operate() {
+            // Off until someone wants it. Its fonts are here already, or this would ask for them.
+            await expect(ui.field('bold')).not.toBeChecked();
+            if (isBold) await tick(ui.field('bold'));
+            await work[id](page, frame, ui, locale, isBold);
+          },
+        });
       });
-    });
 
     test(`${id}, ${locale}: no accessibility problems, and fits the narrowest phone`, async ({
       page,
@@ -151,6 +169,132 @@ for (const locale of both) {
     });
   }
 }
+
+/** What is written for the comparison below, in both scripts, and where the tool has it by itself. */
+const compared = {
+  watermark: { text: 'سري Draft ١٢' },
+  'page-numbers': { size: '36' },
+  'header-footer': { headerCenter: 'تقرير Report ٢٠', size: '30' },
+} as const;
+
+/** The box around everything darker or more coloured than the paper, in shares of the page. */
+type Box = readonly [left: number, top: number, right: number, bottom: number];
+
+/** The ink of the preview, by itself, where it lies on the page. Only for text that is not turned. */
+const previewInk = (frame: Frame) =>
+  frame.locator('[data-stamp]').evaluate((shown): Box => {
+    const canvas = shown.querySelector('canvas');
+    const pixels = canvas?.getContext('2d')?.getImageData(0, 0, canvas.width, canvas.height).data;
+    const page = shown.closest('.stage')?.getBoundingClientRect();
+    if (canvas === null || pixels === undefined || page === undefined) throw new Error('No ink');
+    let [left, top, right, bottom] = [canvas.width, canvas.height, 0, 0];
+    for (let y = 0; y < canvas.height; y++) {
+      for (let x = 0; x < canvas.width; x++) {
+        if ((pixels[(y * canvas.width + x) * 4 + 3] ?? 0) < 128) continue;
+        [left, top] = [Math.min(left, x), Math.min(top, y)];
+        [right, bottom] = [Math.max(right, x + 1), Math.max(bottom, y + 1)];
+      }
+    }
+    const box = shown.getBoundingClientRect();
+    const across = (x: number) => (box.x + (x / canvas.width) * box.width - page.x) / page.width;
+    const down = (y: number) => (box.y + (y / canvas.height) * box.height - page.y) / page.height;
+    return [across(left), down(top), across(right), down(bottom)];
+  });
+
+/** What the first page shows now and did not show before. */
+function addedInk(before: mupdf.PDFDocument, after: mupdf.PDFDocument): Box {
+  const SCALE = 2;
+  const [old, now] = [before, after].map((pdf) =>
+    pdf
+      .loadPage(0)
+      .toPixmap(mupdf.Matrix.scale(SCALE, SCALE), mupdf.ColorSpace.DeviceGray, false, true),
+  );
+  if (old === undefined || now === undefined) throw new Error('No pages');
+  const [width, height] = [now.getWidth(), now.getHeight()];
+  const [was, is] = [old.getPixels(), now.getPixels()];
+  let [left, top, right, bottom] = [width, height, 0, 0];
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const at = y * width + x;
+      if (Math.abs((was[at] ?? 0) - (is[at] ?? 0)) < 64) continue;
+      [left, top] = [Math.min(left, x), Math.min(top, y)];
+      [right, bottom] = [Math.max(right, x + 1), Math.max(bottom, y + 1)];
+    }
+  }
+  return [left / width, top / height, right / width, bottom / height];
+}
+
+for (const id of ids) {
+  test(`${id}: the preview shows what is saved, regular and bold`, async ({ page }) => {
+    const empty = new mupdf.PDFDocument();
+    empty.insertPage(-1, empty.addPage([0, 0, 600, 800], 0, {}, ''));
+    const buffer = Buffer.from(empty.saveToBuffer('').asUint8Array().slice());
+    const file = { name: 'empty.pdf', mimeType: 'application/pdf', buffer };
+    const { frame, ui } = await open(page, id, 'en', file);
+    if (id === 'watermark') {
+      await tick(ui.choice('position', 'middle-center'));
+      await ui.field('opacity').fill('100');
+    }
+    for (const [name, value] of Object.entries(compared[id])) await ui.field(name).fill(value);
+    await ui.field(id === 'watermark' ? 'opacity' : 'size').blur();
+    await expect(ui.shown).toHaveCount(1);
+
+    const inks: Box[] = [];
+    for (const isBold of [false, true]) {
+      if (isBold) await tick(ui.field('bold'));
+      // The preview follows after a short pause, so it is asked until it has the new letters.
+      let preview: Box = [0, 0, 0, 0];
+      await expect(async () => {
+        preview = await previewInk(frame);
+        if (isBold) expect(preview).not.toEqual(inks[0]);
+      }).toPass(WORK);
+      inks.push(preview);
+
+      const { pdf, bytes } = await save(page, frame, ui);
+      expectWeight(pdf, 0, isBold);
+      const saved = addedInk(openPdf(buffer), pdf);
+      for (const [side, share] of saved.entries()) {
+        // In shares of the page: a point and a half of its 600 by 800.
+        expect(Math.abs(share - (preview[side] ?? 0)) * 600, `side ${String(side)}`).toBeLessThan(
+          2.5,
+        );
+      }
+      await press(frame.getByRole('button', { name: ui.t('result.change'), exact: true }));
+      await expect(ui.shown).toHaveCount(1);
+      if (!isBold) continue;
+      // Opened again, the tool shows the saved page and takes it as any other.
+      const again = await open(page, id, 'en', { ...file, buffer: Buffer.from(bytes) });
+      await expect(again.ui.field('bold')).not.toBeChecked();
+    }
+  });
+}
+
+/** Everything a tool that writes text loads until a file is open. */
+for (const { id, tool, path } of toolPages.filter(({ locale }) => locale === 'en')) {
+  const run = tool?.run;
+  if (run?.kind !== 'browser' || run.writesText !== true) continue;
+  test(`${id}: loads the bold fonts only if it offers bold`, async ({ page }) => {
+    const fonts: string[] = [];
+    page.on('request', (request) => {
+      const name = /(\w+)_(Regular|\d+[A-Za-z]+)-[^/]*\.ttf$/.exec(request.url())?.[0];
+      if (name !== undefined) fonts.push(name);
+    });
+    const frame = await openTool(page, path);
+    await chooseFiles(frame, [pdfFile('report.pdf', 1)]);
+    await expect(frame.locator('[data-file]:not([data-file=opening])')).toHaveCount(1, WORK);
+    expect(fonts.filter((name) => name.includes('Regular'))).toHaveLength(2);
+    expect(fonts.filter((name) => name.includes('Bold'))).toHaveLength(
+      run.offersBold === true ? 2 : 0,
+    );
+  });
+}
+
+test('a picture as watermark has no switch for bold', async ({ page }) => {
+  const { ui } = await open(page, 'watermark');
+  await expect(ui.field('bold')).toBeVisible();
+  await tick(ui.choice('kind', 'picture'));
+  await expect(ui.field('bold')).toHaveCount(0);
+});
 
 test('a picture under the pages is the watermark', async ({ page }) => {
   const { frame, ui } = await open(page, 'watermark');
