@@ -5,18 +5,21 @@ Read this first after a restart. One branch and one PR per batch. After CI is gr
 | Batch | Branch | State |
 | --- | --- | --- |
 | A `repair` | `s22a-repair` | public since 2026-12-25 (#58), live checks passed on both sites |
-| B `convert-image`, `compress-image` | `s22b-images` | merged (#59), on its way to staging and production |
-| C Arabic text library, `pdf-to-text` | `s22c-text` | merged (#60), waits for B |
+| B `convert-image`, `compress-image` | `s22b-images` | public since 2026-12-25 (#59), live checks passed on both sites |
+| C Arabic text library, `pdf-to-text` | `s22c-text` | merged (#60), on its way to staging and production |
 | D `crop-image` | `s22d-crop-image` | merged (#61), waits for C |
 | E `bates` | `s22e-bates` | merged (#62), waits for D |
 | F `compare` (needs C) | `s22f-compare` | merged (#63), waits for E |
-| G `redact` (needs C, staging only) | `s22g-redact` | #64 open; `stagingOnly` keeps it out of the public build |
+| G `redact` (needs C, staging only) | `s22g-redact` | merged (#64), goes to staging after F; `stagingOnly` keeps it out of the public build |
 
 ## Notes for the report
 
 - The prompt says SPECS 12 lists "all nine tools". The batches name eight, and those are listed.
 - There is no `corpus/` folder on this computer, so nothing could be run on it.
 - Playwright's WebKit on Windows has no canvas in workers, like Safari before 16.4. There the page stands still while pictures are made: 3 s for a PNG of 12 megapixels. All other browsers stay under 20 ms.
+
+- The first deployment of C stopped at one test: the height of the frame for a short and a long text. The test measured a frame that was still shrinking, the tool was right: the corrected test (`05c0ec7`, part of batch F) passed 60 of 60 times. It stopped the third run too, so C, D and E are published from commits that add only the corrected test to their batch (`da034bc`, `328ee3f`, `6314f9f`).
+- `pnpm check:zone` failed twice for C at "Files as uploaded", and then passed twice. The first time Cloudflare answered with error 1104 for the page that had just been put up; the second time left no record, as only the first of three looks was printed. Now every look that is not right is printed. The check may be repeated once in a deployment, and has to pass as a whole.
 
 ## Decisions
 

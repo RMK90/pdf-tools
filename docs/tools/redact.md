@@ -46,6 +46,18 @@ The page of the tool names those that people have to know.
 - Formats of pictures: JPEG, fax, JBIG2, tables of colours, inks, stencils, a turned picture, and JPEG 2000. The last one was tested with one plain grey picture only, as nothing here can encode the format.
 - The first rule for letters took parts of the next line when lines are close. No reader of text notices that, as nothing is left. It was found with a test for the lines beside a box.
 
+## Speed and memory
+
+`pnpm bench:tools redact`, on the development computer.
+
+| | 100 MB | 2,000 pages | Longest stall |
+| --- | --- | --- | --- |
+| Chromium | 2.1 s | 6.9 s | 20 ms |
+| Firefox | 2.5 s | 10.8 s | 9 ms |
+| WebKit | 2.4 s | 7.0 s | 61 ms |
+
+The engine needs 533 MB for a file of 200 MB. All within `SPECS.md` 5.3.
+
 ## Trying to break it
 
 What a second person should try, best with files from other programs:

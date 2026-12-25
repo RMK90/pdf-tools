@@ -108,8 +108,9 @@ async function look(servers: Resolver): Promise<Line[]> {
       ask(`${target.origin}/probe.js`, servers),
     ]);
     const lines = judgeZone({ plain, page, script }, files, target, config);
-    if (lines.some(({ result }) => result !== 'right') && count === 0) {
-      console.log(`\nWhat is served, for the record:\n${JSON.stringify({ plain, page }, null, 2)}`);
+    if (lines.some(({ result }) => result !== 'right')) {
+      const served = JSON.stringify({ plain, page, script }, null, 2);
+      console.log(`\nWhat is served, look ${String(count + 1)} of ${String(LOOKS)}:\n${served}`);
     }
     looks.push(lines);
     await wait(BETWEEN_TRIES);
