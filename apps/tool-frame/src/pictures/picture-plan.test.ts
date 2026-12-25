@@ -36,3 +36,16 @@ test('a lower quality is lower in every format', () => {
   expect(numbers).toEqual(numbers.toSorted((one, other) => (other[0] ?? 0) - (one[0] ?? 0)));
   expect(new Set(numbers.map(([, colours]) => colours)).size).toBe(3);
 });
+
+test('a crop keeps the kind of picture, and is a PNG where something must be see-through', () => {
+  const crop = {
+    type: 'crop',
+    box: { x: 0, y: 0, width: 9, height: 9 },
+    isRound: false,
+  } as const;
+  expect(outputOf('jpeg', crop)).toEqual({ format: 'jpg', quality: 0.92 });
+  expect(outputOf('heic', crop)).toMatchObject({ format: 'jpg' });
+  expect(outputOf('webp-exact', crop)).toEqual({ format: 'png' });
+  expect(outputOf('png', { ...crop, format: 'jpg' })).toMatchObject({ format: 'jpg' });
+  expect(outputOf('jpeg', { ...crop, format: 'jpg', isRound: true })).toEqual({ format: 'png' });
+});

@@ -96,6 +96,54 @@ export const compressImage: ToolDefinition = {
   run: { kind: 'browser', operation: 'compress-image', minFiles: 1, withoutEngine: true },
 };
 
+/** Shapes that are one choice. The others take two numbers. */
+const cropShapes = [
+  'free',
+  '1x1',
+  '4x5',
+  '3x2',
+  '16x9',
+  '9x16',
+  'round',
+  '4x6cm',
+  'cm',
+  'pixels',
+] as const;
+
+export const cropImage: ToolDefinition = {
+  ...inBrowser,
+  id: 'crop-image',
+  phase: 2,
+  slugs: { en: 'crop-image', ar: 'قص-الصور' },
+  group: 'edit',
+  related: ['resize-image', 'compress-image', 'convert-image', 'images-to-pdf'],
+  accepts: ['image/*'],
+  multiFile: false,
+  options: z.strictObject({
+    shape: z.enum(cropShapes).default('free'),
+    widthCm: z.number().min(0.5).max(50).default(5),
+    heightCm: z.number().min(0.5).max(50).default(5),
+    width: z.int().min(1).max(10_000).default(800),
+    height: z.int().min(1).max(10_000).default(800),
+    format: z.enum(['same', 'jpg', 'png']).default('same'),
+  }),
+  shownWhen: {
+    widthCm: { option: 'shape', is: 'cm' },
+    heightCm: { option: 'shape', is: 'cm' },
+    width: { option: 'shape', is: 'pixels' },
+    height: { option: 'shape', is: 'pixels' },
+    // A round picture needs the see-through corners of a PNG.
+    format: { option: 'shape', is: cropShapes.filter((shape) => shape !== 'round') },
+  },
+  run: {
+    kind: 'browser',
+    operation: 'crop-image',
+    minFiles: 1,
+    withoutEngine: true,
+    cropsPicture: true,
+  },
+};
+
 const pictureSizes = [
   [20, 'kb'],
   [50, 'kb'],
@@ -111,7 +159,7 @@ export const resizeImage: ToolDefinition = {
   id: 'resize-image',
   slugs: { en: 'resize-image', ar: 'تغيير-حجم-الصورة' },
   group: 'optimise',
-  related: ['compress-image', 'convert-image', 'images-to-pdf', 'compress-to-size'],
+  related: ['compress-image', 'crop-image', 'convert-image', 'images-to-pdf', 'compress-to-size'],
   accepts: ['image/*'],
   multiFile: false,
   options: z.strictObject({

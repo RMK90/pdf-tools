@@ -10,6 +10,7 @@ import type {
   SizedParts,
   StampPlace,
 } from '@pdf-tools/pdf-core';
+import type { Box } from './placement.ts';
 import type { PageEdit, PageNotice, PagesState } from './pages.ts';
 
 /** The last ones are about what a person typed or chose. The page around the tool never hears of them. */
@@ -27,6 +28,8 @@ export interface WorkInput {
   readonly stamps?: StampInput;
   readonly formValues?: FormValues;
   readonly properties?: DocumentProperties;
+  /** The part of a picture that stays, in its pixels. */
+  readonly crop?: Box;
   /** For stamps made of a picture. */
   readonly picture?: PicturePixels;
 }

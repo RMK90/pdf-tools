@@ -1155,6 +1155,38 @@
   touch-action: none;
   cursor: crosshair;
 }
+/* Of fixed height, so that the frame does not tell the shape of a picture. */
+.picture-stage {
+  --stage-block-size: min(26rem, 60vh);
+  display: grid;
+  place-items: center;
+  block-size: var(--stage-block-size);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-row);
+}
+.picture-stage .crop-layer {
+  position: relative;
+  inset: auto;
+  inline-size: min(100%, calc(var(--stage-block-size) * var(--ratio)));
+  aspect-ratio: var(--ratio);
+}
+.picture-stage img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  user-select: none;
+}
+.picture-stage .crop-kept {
+  touch-action: none;
+  cursor: move;
+}
+.crop-kept[data-round='true'] {
+  border-radius: 50%;
+}
+.crop-kept:focus-visible {
+  outline: var(--focus-ring);
+}
 .crop-kept {
   position: absolute;
   outline: 2px solid var(--color-paper-mark);

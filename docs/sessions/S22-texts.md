@@ -449,3 +449,82 @@ Made from the sources of the pages, one section per batch, for the review of the
 | `text.copy` | Copy all of the text | انسخ النص كله |
 | `text.copied` | Copied. | نُسخ النص. |
 | `text.notCopied` | This browser did not allow copying. Download the text instead. | لم يسمح هذا المتصفح بالنسخ. نزّل النص بدلًا من ذلك. |
+
+## Batch D: `crop-image`
+
+### `crop-image`
+
+#### English
+
+- Title: Crop image online free - crop a photo to an exact size
+- Description: Crop a photo by drawing a box on it, or to an exact size in pixels or centimetres. You can also crop an image to a circle. Free and without upload.
+- H1: Crop an image
+- Introduction: Cut a picture down to the part that matters. Draw a box on it, keep a fixed shape such as a square, or ask for an exact size such as 4 × 6 cm. All of it happens in your browser.
+- Steps:
+  1. Choose a picture.
+  2. Choose a shape or a size, or leave it at “Any shape”.
+  3. Draw a box around the part to keep, and move it until it fits.
+  4. Select “Crop”, then download the picture.
+- Questions:
+  - **How do I crop a photo to 4 × 6 cm?** Choose “4 × 6 cm”. The box then keeps that shape while you move it. The picture gets 300 dots per inch, and that is written into the file, so a program that prints in actual size prints 4 by 6 centimetres. For other sizes, choose “Centimetres”.
+  - **How do I crop an image to a circle?** Choose “Circle, as PNG”. The result is a PNG whose corners are see-through, so the picture looks round on any background. JPG cannot do that.
+  - **Does cropping make my photo less sharp?** Not with “Any shape” or a fixed shape: the part you keep has as many pixels as before. With an exact size, a small box has to be enlarged. The tool tells you when that is so.
+  - **Is the part that I cut off really gone?** Yes, from the new file. The picture is drawn anew with only the part you kept, and without the place or the camera that a phone stores. Your own file stays as it is.
+  - **Can I use it without a mouse?** Yes. Draw with a finger on a phone. On a keyboard, go to the box with the Tab key: the arrow keys move it, and together with Shift they change its size.
+  - **Is this right for a passport photo?** The tool gives the size you choose, and nothing more. What a photo for a document has to look like differs from place to place, so check the rules of the office that asks for it.
+
+#### Arabic
+
+- Title: قص الصور أونلاين مجانًا - قص الصورة بمقاس محدد
+- Description: قص الصورة برسم مربع عليها، أو بمقاس محدد بالبكسل أو السنتيمتر مثل 4×6، أو بشكل دائري. مجانًا ومن دون حساب، ولا تغادر الصورة جهازك.
+- H1: قص الصور
+- Introduction: أبقِ من الصورة الجزء المهم فقط. ارسم مربعًا عليها، أو اختر شكلًا ثابتًا مثل المربع، أو مقاسًا محددًا مثل 4×6 سم. ويحدث كل ذلك داخل متصفحك.
+- Steps:
+  1. اختر صورة.
+  2. اختر شكلًا أو مقاسًا، أو اترك الخيار على «أي شكل».
+  3. ارسم مربعًا حول الجزء الذي تريده، وحرّكه حتى يناسبك.
+  4. اضغط «قص الصورة»، ثم نزّلها.
+- Questions:
+  - **كيف أقص الصورة بمقاس 4×6؟** اختر «4 × 6 سم»، فيحافظ المربع على هذا الشكل عندما تحرّكه. تحصل الصورة على 300 نقطة في البوصة، وتكتب الأداة ذلك في الملف، فيطبعها أي برنامج يطبع بالحجم الفعلي بعرض 4 وارتفاع 6 سنتيمترات. ولمقاس آخر اختر «بالسنتيمتر».
+  - **كيف أقص الصورة بشكل دائري؟** اختر «دائرة، بصيغة PNG». تكون النتيجة صورة PNG زواياها شفافة، فتبدو دائرية فوق أي خلفية. ولا تستطيع JPG ذلك.
+  - **هل تفقد الصورة وضوحها بعد القص؟** لا مع «أي شكل» أو الأشكال الثابتة: يحتفظ الجزء الباقي بعدد بكسلاته. أما مع المقاس المحدد فيحتاج المربع الصغير إلى تكبير، وتخبرك الأداة عندما يحدث ذلك.
+  - **هل يُحذف الجزء المقصوص فعلًا؟** نعم، من الملف الجديد. ترسم الأداة الصورة من جديد بالجزء الذي أبقيته فقط، ومن دون المكان ونوع الكاميرا اللذين يحفظهما الهاتف. ويبقى ملفك الأصلي كما هو.
+  - **هل تعمل الأداة من دون فأرة؟** نعم. ارسم بإصبعك على الهاتف. وبلوحة المفاتيح انتقل إلى المربع بمفتاح Tab: تحرّكه الأسهم، وتغيّر حجمه مع Shift.
+  - **هل تصلح النتيجة لصورة جواز السفر؟** تعطيك الأداة المقاس الذي تختاره، ولا شيء أكثر. وتختلف شروط صور الوثائق من مكان إلى آخر، فراجع شروط الجهة التي تطلبها.
+
+#### Card, search words and tool
+
+- Card: Cut a photo to a part, an exact size or a circle. | قص جزءًا من الصورة، أو بمقاس محدد، أو بشكل دائري.
+- Search words: crop photo, crop picture, circle, round, 4x6, square, cut, trim | قص الصورة، قص الصورة 4×6، 4x6، دائري، دائرة، مربع، قطع
+- start: Crop | قص الصورة
+- working: Cropping your picture… | جارٍ قص صورتك…
+- done: Your picture is ready. | صورتك جاهزة.
+- options.shape.label: Shape and size | الشكل والمقاس
+- options.shape.choices.free: Any shape | أي شكل
+- options.shape.choices.1x1: Square | مربع
+- options.shape.choices.4x5: 4 to 5, upright | 4 إلى 5، طولي
+- options.shape.choices.3x2: 3 to 2, like a print | 3 إلى 2، مثل الصور المطبوعة
+- options.shape.choices.16x9: 16 to 9, wide | 16 إلى 9، عريض
+- options.shape.choices.9x16: 9 to 16, a phone screen | 9 إلى 16، شاشة هاتف
+- options.shape.choices.round: Circle, as PNG | دائرة، بصيغة PNG
+- options.shape.choices.4x6cm: 4 × 6 cm | 4 × 6 سم
+- options.shape.choices.cm: Centimetres | بالسنتيمتر
+- options.shape.choices.pixels: Pixels | بالبكسل
+- options.widthCm.label: Width in centimetres | العرض بالسنتيمتر
+- options.heightCm.label: Height in centimetres | الارتفاع بالسنتيمتر
+- options.width.label: Width in pixels | العرض بالبكسل
+- options.height.label: Height in pixels | الارتفاع بالبكسل
+- options.format.label: Format | الصيغة
+- options.format.choices.same: Like the original | مثل الأصل
+- options.format.choices.jpg: JPG | JPG
+- options.format.choices.png: PNG | PNG
+
+### Messages
+
+| Key | English | Arabic |
+| --- | --- | --- |
+| `cropImage.stage` | Your picture | صورتك |
+| `cropImage.how` | Draw a box around the part to keep. Drag the box to move it, or its corners to change it. On a keyboard: arrow keys move it, and with Shift they change its size. | ارسم مربعًا حول الجزء الذي تريد إبقاءه. اسحب المربع لتحريكه، أو اسحب زواياه لتغييره. وبلوحة المفاتيح: تحرّكه الأسهم، وتغيّر حجمه مع Shift. |
+| `cropImage.box` | The part that stays | الجزء الذي يبقى |
+| `cropImage.size` | The box has {size} pixels. | في المربع {size} بكسل. |
+| `cropImage.enlarged` | That is less than the size you chose, so the result can look soft. | هذا أقل من المقاس الذي اخترته، فقد تبدو النتيجة أقل وضوحًا. |

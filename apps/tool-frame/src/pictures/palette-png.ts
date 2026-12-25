@@ -232,11 +232,11 @@ async function write(
   return new Blob(
     [
       Uint8Array.of(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a),
-      chunk('IHDR', header),
-      chunk('PLTE', colours),
-      ...(opacities.some((value) => value < 255) ? [chunk('tRNS', opacities)] : []),
-      chunk('IDAT', await deflated(rows)),
-      chunk('IEND', new Uint8Array()),
+      pngChunk('IHDR', header),
+      pngChunk('PLTE', colours),
+      ...(opacities.some((value) => value < 255) ? [pngChunk('tRNS', opacities)] : []),
+      pngChunk('IDAT', await deflated(rows)),
+      pngChunk('IEND', new Uint8Array()),
     ],
     { type: 'image/png' },
   );
@@ -247,7 +247,7 @@ async function deflated(bytes: Uint8Array<ArrayBuffer>): Promise<Uint8Array> {
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 
-function chunk(type: string, data: Uint8Array): Uint8Array<ArrayBuffer> {
+export function pngChunk(type: string, data: Uint8Array): Uint8Array<ArrayBuffer> {
   const bytes = new Uint8Array(data.length + 12);
   const view = new DataView(bytes.buffer);
   view.setUint32(0, data.length);

@@ -1,5 +1,5 @@
 import { EngineError } from '@pdf-tools/pdf-core';
-import type { OptionValues, PictureReport } from '@pdf-tools/ui';
+import { cropTarget, type OptionValues, type PictureReport } from '@pdf-tools/ui';
 import { resultName } from '../names.ts';
 import type { LocalOperation, NamedBlob } from '../workspace.ts';
 import { maxPixels } from './decode.ts';
@@ -23,6 +23,25 @@ export const compressImage: LocalOperation = (task, onProgress, signal) =>
     suffix: '-compressed',
     archive: 'compressed-images.zip',
   });
+
+export const cropImage: LocalOperation = (task, onProgress, signal) => {
+  const box = task.input.crop;
+  if (box === undefined) throw new Error('Cropping needs a box');
+  const { isRound, size, dpi } = cropTarget(task.options);
+  const format = (['jpg', 'png'] as const).find((known) => known === task.options['format']);
+  return each(task, onProgress, signal, {
+    work: {
+      type: 'crop',
+      box,
+      isRound,
+      ...(size === undefined ? {} : { size }),
+      ...(dpi === undefined ? {} : { dpi }),
+      ...(format === undefined ? {} : { format }),
+    },
+    suffix: '-cropped',
+    archive: 'cropped-images.zip',
+  });
+};
 
 const oneOf = <Value extends string>(
   values: readonly [Value, ...Value[]],
