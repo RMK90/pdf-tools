@@ -245,3 +245,22 @@ export function fieldsWebp(): Uint8Array<ArrayBuffer> {
 /** Starts like a photograph of a recent phone, but holds none. */
 export const heicStub = (): Uint8Array<ArrayBuffer> =>
   new Uint8Array(Buffer.from('\0\0\0\x18ftypheic\0\0\0\0mif1heic', 'latin1'));
+
+/**
+ * The four fields as an AVIF. Its picture is one AV1 frame that Chromium's video encoder made of
+ * them, in the smallest container that holds a picture. Nothing in Node can encode the format.
+ */
+export const fieldsAvif = (): Uint8Array<ArrayBuffer> =>
+  new Uint8Array(
+    Buffer.from(
+      [
+        'AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADSbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAA',
+        'AAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAD6AAAAYwAAACNpaW5mAAAA',
+        'AAABAAAAFWluZmUCAAAAAAEAAGF2MDEAAAAAVmlwcnAAAAA4aXBjbwAAABRpc3BlAAAAAAAAAGAAAABAAAAAEHBp',
+        'eGkAAAAAAwgICAAAAAxhdjFDgQAMAAAAABZpcG1hAAAAAAAAAAEAAQMBAoMAAABrbWRhdAoNAAAAAy3/wBogIaAw',
+        'gDJSEEUABBBBCAAQtFrM25k82hmSobd/Y5nkjYBxAneg4yD6XqhqaRcL7yWqSvIYRzpZvr6wngfsWB4cB+qLe9Fv',
+        'X/OuLv+m5yRnwiG1vIB0CNNO+A==',
+      ].join(''),
+      'base64',
+    ),
+  );

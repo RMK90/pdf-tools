@@ -12,8 +12,8 @@ import type {
 } from '@pdf-tools/pdf-core';
 import type { PageEdit, PageNotice, PagesState } from './pages.ts';
 
-/** The last one is about what a person typed, so the page around the tool never hears of it. */
-export type ToolErrorCode = ErrorCode | 'unsupported-text';
+/** The last ones are about what a person typed or chose. The page around the tool never hears of them. */
+export type ToolErrorCode = ErrorCode | 'unsupported-text' | 'unwritable-format';
 
 /** What goes on the pages, for tools that put things there. */
 export interface StampInput {
@@ -88,7 +88,7 @@ export type JobState =
       /** When the work made several files: each of them. The fields above are then their ZIP. */
       readonly parts?: readonly ResultFile[];
       /** What the work did to the size of the file, and how it looks. */
-      readonly report?: SizeReport | PictureReport | UnlockReport | RepairReport;
+      readonly report?: SizeReport | PictureReport | PicturesReport | UnlockReport | RepairReport;
     })
   /** The work ended with something to say and no file. */
   | { readonly type: 'answered'; readonly report: RepairReport }
@@ -139,6 +139,17 @@ export interface PictureReport {
   readonly reached?: boolean;
   /** Lower quality was not enough, so it has fewer pixels than asked for. */
   readonly scaled: boolean;
+  readonly note?: PictureNote;
+}
+
+/** Worth a word: it had the format already, got no smaller, or has fewer pixels than before. */
+export type PictureNote = 'same-format' | 'not-smaller' | 'fewer-pixels';
+
+/** What became of several pictures together, in bytes. */
+export interface PicturesReport {
+  readonly type: 'pictures';
+  readonly before: number;
+  readonly after: number;
 }
 
 export interface PictureFacts extends PixelSize {
@@ -149,6 +160,9 @@ export interface ResultFile {
   readonly url: string;
   readonly name: string;
   readonly bytes: number;
+  /** Size of the file it was made from, where that is worth comparing. */
+  readonly before?: number;
+  readonly note?: PictureNote;
 }
 
 export type Notice =

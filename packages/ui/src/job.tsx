@@ -1,6 +1,6 @@
 import type { ToolLabels } from '@pdf-tools/i18n';
 import { useId, useLayoutEffect, useRef } from 'preact/hooks';
-import { formatBytes } from './format.ts';
+import { formatBytes, formatSaving } from './format.ts';
 import type { JobState, RepairReport } from './model.ts';
 import { PictureReportView } from './picture-report.tsx';
 import { RepairReportView } from './repair-report.tsx';
@@ -97,6 +97,16 @@ export function Result({ job, labels, onChange, onRestart, onAsPictures }: Resul
           {report !== undefined && `${t(`unlock.${report.had}`)} `}
           <bdi>{formatBytes(locale, bytes)}</bdi>
         </p>
+      ) : 'type' in report && report.type === 'pictures' ? (
+        <p>
+          <Parts
+            of={parts(report.after < report.before ? 'size.saved' : 'pictures.notSmaller', {
+              before: formatBytes(locale, report.before),
+              after: formatBytes(locale, report.after),
+              saving: formatSaving(locale, report.before, report.after),
+            })}
+          />
+        </p>
       ) : 'type' in report ? (
         <PictureReportView report={report} after={bytes} />
       ) : (
@@ -122,7 +132,17 @@ export function Result({ job, labels, onChange, onRestart, onAsPictures }: Resul
                   <Parts of={parts('result.download', { name: file.name })} />
                 </a>{' '}
                 <span class="hint">
-                  <bdi>{formatBytes(locale, file.bytes)}</bdi>
+                  {file.before === undefined || file.before === file.bytes ? (
+                    <bdi>{formatBytes(locale, file.bytes)}</bdi>
+                  ) : (
+                    <Parts
+                      of={parts('pictures.each', {
+                        before: formatBytes(locale, file.before),
+                        after: formatBytes(locale, file.bytes),
+                      })}
+                    />
+                  )}
+                  {file.note !== undefined && ` ${t(`picture.${file.note}`)}`}
                 </span>
               </li>
             ))}

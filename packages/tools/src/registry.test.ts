@@ -49,6 +49,12 @@ test('pages have the addresses that people search for', () => {
       '/ar/إزالة-كلمة-السر-من-ملف-pdf/',
       '/ar/إضافة-علامة-مائية-على-pdf/',
       '/ar/قص-هوامش-pdf/',
+      '/en/repair-pdf/',
+      '/ar/إصلاح-ملف-pdf/',
+      '/en/image-converter/png-to-jpg/',
+      '/ar/تحويل-صيغة-الصورة/تحويل-webp-إلى-png/',
+      '/en/compress-image/',
+      '/ar/ضغط-الصور/',
     ]),
   );
 });

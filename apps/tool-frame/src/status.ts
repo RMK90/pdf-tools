@@ -11,8 +11,8 @@ export function statusOf({ files, job, notice }: ToolState): FrameStatus {
   return notice?.type === 'too-large' ? failure('too-large') : { type: 'status', status: 'idle' };
 }
 
-/** The page is not told that something typed cannot be written: that says what was typed. */
+/** The page is not told what a person typed or chose. */
 const failure = (code: ToolErrorCode): FrameStatus =>
-  code === 'unsupported-text'
+  code === 'unsupported-text' || code === 'unwritable-format'
     ? { type: 'status', status: 'idle' }
     : { type: 'status', status: 'error', code };

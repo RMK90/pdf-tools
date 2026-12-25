@@ -10,7 +10,7 @@ export const imagesToPdf: ToolDefinition = {
   id: 'images-to-pdf',
   slugs: { en: 'images-to-pdf', ar: 'تحويل-الصور-إلى-pdf' },
   group: 'convert',
-  related: ['pdf-to-images', 'resize-image', 'compress', 'merge'],
+  related: ['pdf-to-images', 'convert-image', 'resize-image', 'compress', 'merge'],
   // The whole group, so that phones offer their photographs. The content decides what is read.
   accepts: ['image/*'],
   multiFile: true,
@@ -55,6 +55,47 @@ export const pdfToImages: ToolDefinition = {
   })),
 };
 
+export const convertImage: ToolDefinition = {
+  ...inBrowser,
+  id: 'convert-image',
+  phase: 2,
+  slugs: { en: 'image-converter', ar: 'تحويل-صيغة-الصورة' },
+  group: 'convert',
+  related: ['compress-image', 'resize-image', 'images-to-pdf', 'pdf-to-images'],
+  accepts: ['image/*'],
+  multiFile: true,
+  options: z.strictObject({ format: z.enum(['jpg', 'png', 'webp']).default('jpg') }),
+  run: { kind: 'browser', operation: 'convert-image', minFiles: 1, withoutEngine: true },
+  variantsAre: 'formats',
+  // Only pairs that every tested browser can read. None of them can read AVIF everywhere.
+  variants: (
+    [
+      ['png', 'jpg'],
+      ['jpg', 'png'],
+      ['webp', 'jpg'],
+      ['webp', 'png'],
+      ['jfif', 'jpg'],
+    ] as const
+  ).map(([from, to]): VariantDefinition => ({
+    id: `${from}-to-${to}`,
+    slugs: { en: `${from}-to-${to}`, ar: `تحويل-${from}-إلى-${to}` },
+    options: { format: to },
+  })),
+};
+
+export const compressImage: ToolDefinition = {
+  ...inBrowser,
+  id: 'compress-image',
+  phase: 2,
+  slugs: { en: 'compress-image', ar: 'ضغط-الصور' },
+  group: 'optimise',
+  related: ['resize-image', 'convert-image', 'compress', 'images-to-pdf'],
+  accepts: ['image/*'],
+  multiFile: true,
+  options: z.strictObject({ quality: z.enum(['high', 'medium', 'low']).default('medium') }),
+  run: { kind: 'browser', operation: 'compress-image', minFiles: 1, withoutEngine: true },
+};
+
 const pictureSizes = [
   [20, 'kb'],
   [50, 'kb'],
@@ -70,7 +111,7 @@ export const resizeImage: ToolDefinition = {
   id: 'resize-image',
   slugs: { en: 'resize-image', ar: 'تغيير-حجم-الصورة' },
   group: 'optimise',
-  related: ['images-to-pdf', 'compress-to-size', 'pdf-to-images'],
+  related: ['compress-image', 'convert-image', 'images-to-pdf', 'compress-to-size'],
   accepts: ['image/*'],
   multiFile: false,
   options: z.strictObject({

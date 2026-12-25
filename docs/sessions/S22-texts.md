@@ -73,3 +73,315 @@ Made from the sources of the pages, one section per batch, for the review of the
 | `repair.end-missing` | The end of this file is missing, as after a download that stopped. The part that is needed to read the pages was there. Download the file again, or ask the sender for it. | آخر هذا الملف مفقود، كما يحدث عندما يتوقف التنزيل. وكان فيه الجزء اللازم لقراءة الصفحات. نزّل الملف مرة أخرى، أو اطلبه من مرسله. |
 | `repair.unreadable` | No page that can be read was found in this file. Get it again from where it came from. | لم تجد الأداة في هذا الملف أي صفحة يمكن قراءتها. احصل عليه مرة أخرى من مصدره. |
 
+## Batch B: `convert-image` and `compress-image`
+
+### `convert-image`
+
+#### English
+
+- Title: Image converter free online - JPG, PNG, WebP and more
+- Description: Free image converter for JPG, PNG, WebP, GIF and BMP. Pick a format, add as many pictures as you like, and keep them on your device the whole time.
+- H1: Convert an image
+- Introduction: Turn pictures into JPG, PNG or WebP, one or a whole batch. Your browser does the work, so nothing is sent anywhere.
+- Steps:
+  1. Add one or more pictures. They may be of different kinds.
+  2. Choose the format you need.
+  3. Select “Convert”.
+  4. Download the picture. Several come together in a ZIP file, or one by one.
+- Questions:
+  - **Which formats can the converter read?** JPG (also with the endings .jpeg and .jfif), PNG, WebP, GIF and BMP. AVIF and HEIC work only where the browser itself can show them. If yours cannot, the tool says so next to the picture.
+  - **Which format should I choose?** JPG for photos: small, and accepted everywhere. PNG for screenshots, drawings and logos: exact, with see-through parts. WebP for your own website: usually the smallest, but not every program opens it.
+  - **Does converting to PNG remove the background?** No. A PNG can have see-through parts, but the converter does not make any. What was see-through before stays so in PNG and WebP, and becomes white in JPG.
+  - **Do my pictures lose quality?** Not in PNG, which keeps every pixel. JPG and WebP are written at a high quality, where you should not see a difference. A picture that has the chosen format already is handed over untouched.
+  - **Is the place where a photo was taken still in the new file?** No, a converted picture holds nothing but the picture. The exception is one that already had the chosen format: it stays as it was, with everything stored in it.
+  - **Why does my browser refuse to write WebP?** Some browsers can show WebP but not write it. The tool checks every result, and tells you instead of handing over a file of another kind.
+
+#### Arabic
+
+- Title: تحويل صيغة الصورة إلى JPG أو PNG مجانًا أونلاين
+- Description: حوّل صيغة الصورة بين JPG وPNG وWebP، أو من GIF وBMP إليها. اختر الصيغة وأضف ما تشاء من الصور، وتبقى على جهازك طوال الوقت. مجانًا ومن دون حساب.
+- H1: تحويل صيغة الصورة
+- Introduction: حوّل الصور إلى JPG أو PNG أو WebP، صورة واحدة أو مجموعة كاملة. يقوم متصفحك بالعمل، فلا يُرسل شيء إلى أي مكان.
+- Steps:
+  1. أضف صورة أو أكثر، ويمكن أن تكون من أنواع مختلفة.
+  2. اختر الصيغة التي تحتاجها.
+  3. اضغط «حوّل».
+  4. نزّل الصورة. وتأتي الصور المتعددة معًا في ملف ZIP، أو واحدة واحدة.
+- Questions:
+  - **ما الصيغ التي تقرؤها الأداة؟** JPG (وبنهايتي ‎.jpeg و‎.jfif أيضًا) وPNG وWebP وGIF وBMP. أما AVIF وHEIC فتعملان فقط حيث يستطيع المتصفح نفسه عرضهما. وإن لم يستطع متصفحك ذلك، تخبرك الأداة بجانب الصورة.
+  - **أي صيغة أختار؟** JPG للصور الفوتوغرافية: صغيرة ومقبولة في كل مكان. PNG للقطات الشاشة والرسوم والشعارات: دقيقة وفيها أجزاء شفافة. WebP لموقعك: هي الأصغر عادةً، لكن لا تفتحها كل البرامج.
+  - **هل يزيل التحويل إلى PNG خلفية الصورة؟** لا. يمكن أن تحتوي صورة PNG على أجزاء شفافة، لكن الأداة لا تصنعها. وما كان شفافًا من قبل يبقى شفافًا في PNG وWebP، ويصبح أبيض في JPG.
+  - **هل تفقد الصور جودتها عند تغيير الصيغة؟** ليس في PNG، فهي تحتفظ بكل بكسل. وتحفظ الأداة JPG وWebP بجودة عالية لا يُفترض أن تلاحظ معها فرقًا. أما الصورة التي هي بالصيغة المختارة أصلًا فتحصل عليها كما هي.
+  - **هل يبقى مكان التقاط الصورة في الملف الجديد؟** لا، لا تحمل الصورة المحوّلة إلا الصورة نفسها. والاستثناء صورة كانت بالصيغة المختارة أصلًا: تبقى كما كانت بكل ما هو محفوظ فيها.
+  - **لماذا يرفض متصفحي الحفظ بصيغة WebP؟** تستطيع بعض المتصفحات عرض WebP ولا تستطيع حفظها. تتحقق الأداة من كل نتيجة، وتخبرك بذلك بدل أن تعطيك ملفًا من نوع آخر.
+
+#### Card, search words and tool
+
+- Card: Turn pictures into JPG, PNG or WebP, many at once. | حوّل الصور إلى JPG أو PNG أو WebP، عدة صور معًا.
+- Search words: image converter, jpg, jpeg, png, webp, jfif, avif, gif, bmp, photo format | تحويل الصور، صيغة، امتداد، jpg، jpeg، png، webp، jfif، avif
+- start: Convert | حوّل
+- working: Converting your pictures… | جارٍ تحويل صورك…
+- done: Your pictures are ready. | صورك جاهزة.
+- options.format.label: New format | الصيغة الجديدة
+- options.format.choices.jpg: JPG | JPG
+- options.format.choices.png: PNG | PNG
+- options.format.choices.webp: WebP | WebP
+- options.format.hints.jpg: Small, for photos. See-through parts become white. | صغيرة، للصور الفوتوغرافية. تصبح الأجزاء الشفافة بيضاء.
+- options.format.hints.png: Exact, for drawings and screenshots. Does not remove a background. | دقيقة، للرسوم ولقطات الشاشة. لا تزيل الخلفية.
+- options.format.hints.webp: Usually the smallest. Not every program opens it. | الأصغر عادةً. لا تفتحها كل البرامج.
+
+### `convert-image/png-to-jpg`
+
+#### English
+
+- Title: PNG to JPG converter free online - no sign-up
+- Description: Turn PNG pictures into JPG files that are far smaller for photos and open everywhere. Several at once, free, and nothing is ever uploaded.
+- H1: Convert PNG to JPG
+- Introduction: A photo saved as PNG is many times larger than it needs to be. Save it as JPG here, one picture or a whole folder of them, right in your browser.
+- Steps:
+  1. Add your PNG pictures.
+  2. Leave the format at JPG and select “Convert”.
+  3. Download the picture, or all of them in one ZIP file.
+- Details:
+  - Size: Our photo took 24.9 MB as PNG and 3.5 MB as JPG.
+  - See-through parts: JPG has none. They become white, so a logo without a background gets a white box around it.
+  - Sharp edges: Letters and thin lines can get faint smudges. Keep screenshots as PNG.
+- Questions:
+  - **Why did the size of my screenshot hardly change?** PNG is made for pictures with large areas of one colour, and is already small there. JPG saves room on photos, where every pixel is a little different.
+  - **Can I choose another colour than white behind my logo?** Not here. Put the logo on the background you want in a drawing program first, then convert it.
+
+#### Arabic
+
+- Title: تحويل PNG إلى JPG مجانًا أونلاين - بجودة عالية
+- Description: حوّل صور PNG إلى JPG لتصبح الصور الفوتوغرافية أصغر بكثير وتفتح في كل مكان. عدة صور معًا، مجانًا ومن دون حساب، ولا يُرفع شيء إلى الإنترنت.
+- H1: تحويل PNG إلى JPG
+- Introduction: الصورة الفوتوغرافية المحفوظة بصيغة PNG أكبر مما تحتاج بمرات. احفظها هنا بصيغة JPG، صورة واحدة أو مجموعة كاملة، داخل متصفحك مباشرة.
+- Steps:
+  1. أضف صور PNG.
+  2. اترك الصيغة على JPG واضغط «حوّل».
+  3. نزّل الصورة، أو كل الصور في ملف ZIP واحد.
+- Details:
+  - الحجم: بلغت صورتنا 24.9 ميجابايت بصيغة PNG و3.5 ميجابايت بصيغة JPG.
+  - الأجزاء الشفافة: لا توجد في JPG، فتصبح بيضاء. لذلك يظهر حول الشعار الذي لا خلفية له مربع أبيض.
+  - الحواف الحادة: قد تظهر شوائب خفيفة حول الحروف والخطوط الرفيعة. اترك لقطات الشاشة PNG.
+- Questions:
+  - **لماذا لم يتغير حجم لقطة الشاشة تقريبًا؟** صُممت PNG للصور التي فيها مساحات كبيرة بلون واحد، وهي صغيرة فيها أصلًا. أما JPG فتوفّر في الصور الفوتوغرافية، حيث يختلف كل بكسل قليلًا عن جاره.
+  - **هل يمكنني اختيار لون غير الأبيض خلف الشعار؟** ليس هنا. ضع الشعار على الخلفية التي تريدها في برنامج رسم أولًا، ثم حوّله.
+
+### `convert-image/jpg-to-png`
+
+#### English
+
+- Title: JPG to PNG converter free online - no sign-up
+- Description: Save JPG photos as PNG for programs and forms that take nothing else. Works on many files at a time, free, and your photos stay on your device.
+- H1: Convert JPG to PNG
+- Introduction: Some programs, printers and games ask for PNG. This turns your JPG into one without losing anything more. It does not remove the background of a picture.
+- Steps:
+  1. Choose the JPG photos you want to change.
+  2. Check that PNG is chosen, then select “Convert”.
+  3. Save the new files. A ZIP holds them all if there are several.
+- Details:
+  - File size: Expect more, not less: 3.5 MB as JPG became 24.9 MB as PNG.
+  - Quality: It stays as it is. PNG keeps every pixel of the JPG, with any smudges that the JPG had.
+  - Background: It stays too. PNG can hold see-through parts, but converting does not make any.
+- Questions:
+  - **Does a JPG look better once it is a PNG?** No. What a JPG has lost does not come back. The gain is only that nothing more is lost when you edit the PNG and save it again and again.
+  - **Will I get a transparent background?** No. White stays white. To make a background see-through, you need a program that cuts out the subject.
+
+#### Arabic
+
+- Title: تحويل JPG إلى PNG مجانًا أونلاين - بجودة عالية
+- Description: احفظ صور JPG بصيغة PNG للبرامج والنماذج التي لا تقبل غيرها. تعمل الأداة على ملفات كثيرة معًا، مجانًا، وتبقى صورك على جهازك.
+- H1: تحويل JPG إلى PNG
+- Introduction: تطلب بعض البرامج والطابعات والألعاب صيغة PNG. تحوّل هذه الصفحة صورة JPG إليها من دون أن تفقد شيئًا إضافيًا. وهي لا تزيل خلفية الصورة.
+- Steps:
+  1. اختر صور JPG التي تريد تغييرها.
+  2. تأكد من اختيار PNG، ثم اضغط «حوّل».
+  3. احفظ الملفات الجديدة. وإذا كانت عدة ملفات، تجدها كلها في ملف ZIP.
+- Details:
+  - حجم الملف: توقّع زيادة لا نقصانًا: 3.5 ميجابايت بصيغة JPG صارت 24.9 ميجابايت بصيغة PNG.
+  - الجودة: تبقى كما هي. تحتفظ PNG بكل بكسل من صورة JPG، ومعه أي شوائب كانت فيها.
+  - الخلفية: تبقى أيضًا. تستطيع PNG حفظ أجزاء شفافة، لكن التحويل لا يصنعها.
+- Questions:
+  - **هل تتحسن صورة JPG عندما تصبح PNG؟** لا. ما فقدته صورة JPG لا يعود. الفائدة الوحيدة أنها لا تفقد المزيد عندما تعدّل صورة PNG وتحفظها مرة بعد مرة.
+  - **هل أحصل على خلفية شفافة؟** لا. يبقى الأبيض أبيض. ولجعل الخلفية شفافة تحتاج إلى برنامج يقص العنصر من الصورة.
+
+### `convert-image/webp-to-jpg`
+
+#### English
+
+- Title: WebP to JPG converter free online - no sign-up
+- Description: Got a WebP from a website that your program will not open? Change it to JPG here, one or many. Free, no account, and the files stay with you.
+- H1: Convert WebP to JPG
+- Introduction: Websites like WebP because it is small. Older programs, printers and upload forms often refuse it. As a JPG, the same picture opens practically anywhere.
+- Steps:
+  1. Drop the WebP files on the tool, or pick them from your folder.
+  2. JPG is already chosen. Select “Convert”.
+  3. Download the result, or the ZIP with every picture in it.
+- Details:
+  - How large it gets: The test photo grew from 1.1 MB as WebP to 3.5 MB as JPG.
+  - How it looks: It is saved once more, at a high quality. You should not see a difference on a photo.
+  - Moving pictures: A JPG cannot move. You get the first picture of a moving WebP.
+- Questions:
+  - **Why do pictures I save from websites end in .webp?** The site sends that format to make its pages load faster, and your browser saves what it was sent. Nothing is wrong with the picture.
+  - **Is it enough to rename the file to .jpg?** No. The name changes, but what is inside does not. Some programs look inside and still refuse it.
+
+#### Arabic
+
+- Title: تحويل WebP إلى JPG مجانًا أونلاين - بجودة عالية
+- Description: هل حفظت صورة WebP من موقع ولا يفتحها برنامجك؟ غيّرها هنا إلى JPG، صورة واحدة أو صورًا كثيرة. مجانًا ومن دون حساب، وتبقى الملفات عندك.
+- H1: تحويل WebP إلى JPG
+- Introduction: تحب المواقع صيغة WebP لأنها صغيرة، لكن البرامج القديمة والطابعات ونماذج الرفع ترفضها كثيرًا. أما بصيغة JPG فتفتح الصورة نفسها في كل مكان تقريبًا.
+- Steps:
+  1. أفلِت ملفات WebP فوق الأداة، أو اخترها من مجلدك.
+  2. صيغة JPG مختارة مسبقًا. اضغط «حوّل».
+  3. نزّل النتيجة، أو ملف ZIP وفيه كل الصور.
+- Details:
+  - كم يصبح حجمها: كبرت صورة الاختبار من 1.1 ميجابايت بصيغة WebP إلى 3.5 ميجابايت بصيغة JPG.
+  - كيف تبدو: تُحفظ مرة أخرى بجودة عالية، ولا يُفترض أن تلاحظ فرقًا في صورة فوتوغرافية.
+  - الصور المتحركة: لا تتحرك صورة JPG. تحصل على أول صورة من ملف WebP المتحرك.
+- Questions:
+  - **لماذا تنتهي الصور التي أحفظها من المواقع بـ ‎.webp؟** يرسل الموقع هذه الصيغة لتُفتح صفحاته أسرع، ويحفظ متصفحك ما وصله. ولا عيب في الصورة.
+  - **هل يكفي أن أغيّر اسم الملف إلى ‎.jpg؟** لا. يتغير الاسم ولا يتغير ما في داخله. وتنظر بعض البرامج إلى الداخل فترفضه أيضًا.
+
+### `convert-image/webp-to-png`
+
+#### English
+
+- Title: WebP to PNG converter free online - no sign-up
+- Description: Make a PNG from a WebP and keep its see-through parts, for logos, stickers and drawings. Free for any number of files, all on your own device.
+- H1: Convert WebP to PNG
+- Introduction: For a logo, a sticker or a drawing, PNG is the safe choice: clear parts stay clear and edges stay clean. The background of a photo is not removed.
+- Steps:
+  1. Pick your WebP pictures.
+  2. Keep PNG as the new format and select “Convert”.
+  3. Save the PNG. Several arrive together as a ZIP.
+- Details:
+  - Clear parts: They stay see-through. A WebP with a solid background keeps that background, since converting does not remove one.
+  - Detail: Every pixel you see in the WebP is in the PNG.
+  - Room it takes: Little for flat colours, a lot for photos: the test photo went from 1.1 MB to 24.9 MB.
+- Questions:
+  - **My sticker moves. What happens to it?** The PNG shows its first picture and does not move.
+  - **Can I edit the PNG afterwards?** Yes, in nearly every drawing program, and saving it again costs no quality.
+
+#### Arabic
+
+- Title: تحويل WebP إلى PNG مجانًا أونلاين - بجودة عالية
+- Description: اصنع صورة PNG من WebP مع بقاء أجزائها الشفافة، للشعارات والملصقات والرسوم. مجانًا لأي عدد من الملفات، وكل ذلك على جهازك وحده.
+- H1: تحويل WebP إلى PNG
+- Introduction: للشعار أو الملصق أو الرسم، صيغة PNG هي الخيار الآمن: تبقى الأجزاء الشفافة شفافة والحواف نظيفة. ولا تُزال خلفية الصور الفوتوغرافية.
+- Steps:
+  1. اختر صور WebP.
+  2. أبقِ PNG صيغةً جديدة واضغط «حوّل».
+  3. احفظ صورة PNG. وتصل الصور المتعددة معًا في ملف ZIP.
+- Details:
+  - الأجزاء الشفافة: تبقى شفافة. أما صورة WebP ذات الخلفية المصمتة فتحتفظ بخلفيتها، لأن التحويل لا يزيل الخلفية.
+  - التفاصيل: كل بكسل تراه في WebP موجود في PNG.
+  - المساحة: قليلة للألوان المسطحة وكبيرة للصور الفوتوغرافية: انتقلت صورة الاختبار من 1.1 ميجابايت إلى 24.9 ميجابايت.
+- Questions:
+  - **ملصقي متحرك. ماذا يحدث له؟** تُظهر صورة PNG أول صورة منه ولا تتحرك.
+  - **هل أستطيع تعديل صورة PNG بعد ذلك؟** نعم، في معظم برامج الرسم، ولا يفقدها الحفظ من جديد شيئًا من جودتها.
+
+### `convert-image/jfif-to-jpg`
+
+#### English
+
+- Title: JFIF to JPG converter free online - no sign-up
+- Description: Change JFIF to JPG with no loss at all: it is the same kind of picture under another ending. Do a whole batch for free, without uploading it.
+- H1: Convert JFIF to JPG
+- Introduction: Windows sometimes saves pictures from the web with the ending .jfif, and then forms turn them away. Inside, they are ordinary JPG files. This gives them the ending that everything knows.
+- Steps:
+  1. Add the .jfif files.
+  2. Select “Convert”. There is nothing to set.
+  3. Download them with the ending .jpg.
+- Details:
+  - What changes: Only the ending of the name. The picture inside is handed over untouched.
+  - What it costs: Nothing: no pixel changes, and the file has exactly the same size.
+  - What stays inside: Everything, also a place or a date if the file holds one. To remove those, use the tool that resizes images.
+- Questions:
+  - **What is a JFIF file?** JFIF is the name of the standard way to store a JPG picture. Practically every JPG file follows it. The ending only shows up because of a setting in Windows.
+  - **Could I just rename it myself?** Yes, that does the same. This page saves you the work for many files, and where a phone or a company computer does not let you change the ending.
+
+#### Arabic
+
+- Title: تحويل JFIF إلى JPG مجانًا أونلاين - بجودة عالية
+- Description: غيّر JFIF إلى JPG من دون أي فقد: إنها الصورة نفسها بنهاية اسم أخرى. حوّل مجموعة كاملة مجانًا ومن دون رفعها إلى الإنترنت.
+- H1: تحويل JFIF إلى JPG
+- Introduction: يحفظ نظام Windows أحيانًا صور المواقع بنهاية ‎.jfif فترفضها النماذج. وهي في داخلها ملفات JPG عادية. تعطيها هذه الصفحة النهاية التي تعرفها كل البرامج.
+- Steps:
+  1. أضف ملفات ‎.jfif.
+  2. اضغط «حوّل». لا يوجد ما تضبطه.
+  3. نزّلها بنهاية ‎.jpg.
+- Details:
+  - ما الذي يتغير: نهاية الاسم فقط. وتحصل على الصورة التي في الداخل كما هي.
+  - ما الذي تخسره: لا شيء: لا يتغير أي بكسل، ويبقى حجم الملف نفسه تمامًا.
+  - ما الذي يبقى في الداخل: كل شيء، حتى المكان أو التاريخ إن كان الملف يحملهما. ولحذفهما استخدم أداة تغيير حجم الصورة.
+- Questions:
+  - **ما هو ملف JFIF؟** اسم الطريقة القياسية لحفظ صورة JPG، وتتبعها كل ملفات JPG تقريبًا. ولا تظهر هذه النهاية إلا بسبب إعداد في Windows.
+  - **هل يمكنني تغيير الاسم بنفسي؟** نعم، والنتيجة نفسها. توفّر عليك هذه الصفحة العمل عندما تكون الملفات كثيرة، أو عندما لا يسمح لك الهاتف أو جهاز العمل بتغيير نهاية الاسم.
+
+### `compress-image`
+
+#### English
+
+- Title: Compress image online free - reduce JPG and PNG file size
+- Description: Compress images without changing their width and height: choose the quality, then compare the sizes before and after. Free, with nothing to upload.
+- H1: Compress an image
+- Introduction: Photos from a phone are often larger than an e-mail or a website needs. Choose how much quality to keep, and the file shrinks while the picture keeps all of its pixels.
+- Steps:
+  1. Add the pictures you want to make smaller.
+  2. Choose a quality. “Balanced” is a good start.
+  3. Select “Compress”.
+  4. Compare the sizes, and look at the picture. Then download it, or go back and try another quality.
+- Questions:
+  - **What happens to a JPG, and what to a PNG?** A JPG is saved again with less fine detail. A PNG gets a shorter list of colours, up to 256, and keeps its see-through parts. A PNG with few colours loses nothing at all. WebP stays WebP, and other kinds become JPG.
+  - **I need the picture below a number of KB. How do I do that?** Use the tool “Resize an image” for that. You enter the limit there, and it looks for the best quality that fits. This tool lets you choose the quality instead, and shows you the size that comes of it.
+  - **Which quality should I choose?** Try “Balanced” and look at faces, writing and smooth skies. If you see marks there, take “Best looking”. “Smallest file” is for previews and messages, where size matters more than looks.
+  - **Why did a picture not get smaller?** It was probably compressed before. When the new version would not be smaller, you get your file back as it was, and the tool says so.
+  - **Should I compress a picture twice?** Better not. Each time, a JPG loses a little more, and the second time saves little. Start again from the original with a lower quality.
+  - **Does the tool remove what my camera stored in the photo?** Yes, a compressed picture has no place, date or camera in it. A file that could not be made smaller stays as it was, with all of that.
+
+#### Arabic
+
+- Title: ضغط الصور مجانًا أونلاين - تصغير حجم صور JPG و PNG
+- Description: اضغط الصور من دون تغيير عرضها وارتفاعها: اختر الجودة، ثم قارن الحجم قبل الضغط وبعده. مجانًا ومن دون حساب، ولا حاجة إلى رفع أي صورة.
+- H1: ضغط الصور
+- Introduction: صور الهاتف أكبر غالبًا مما يحتاجه البريد أو الموقع. اختر مقدار الجودة الذي تريد الاحتفاظ به، فيصغر الملف وتحتفظ الصورة بكل بكسلاتها.
+- Steps:
+  1. أضف الصور التي تريد تصغير حجمها.
+  2. اختر الجودة. «متوازنة» بداية جيدة.
+  3. اضغط «اضغط الصور».
+  4. قارن الأحجام وانظر إلى الصورة، ثم نزّلها، أو ارجع وجرّب جودة أخرى.
+- Questions:
+  - **ماذا يحدث لصورة JPG، وماذا يحدث لصورة PNG؟** تحفظ الأداة صورة JPG من جديد بتفاصيل دقيقة أقل. وتعطي صورة PNG قائمة ألوان أقصر، حتى 256 لونًا، مع بقاء أجزائها الشفافة. ولا تفقد صورة PNG القليلة الألوان شيئًا. وتبقى WebP كما هي في صيغتها، وتصبح الأنواع الأخرى JPG.
+  - **أحتاج إلى صورة أقل من عدد محدد من الكيلوبايت. كيف؟** استخدم لذلك أداة «تغيير حجم الصورة». تكتب فيها الحد، فتبحث عن أفضل جودة تناسبه. أما هنا فتختار الجودة بنفسك، وترى الحجم الناتج عنها.
+  - **أي جودة أختار؟** جرّب «متوازنة» وانظر إلى الوجوه والكتابة والسماء الصافية. فإن رأيت فيها شوائب، فاختر «الأجمل». أما «أصغر ملف» فللمعاينات والرسائل، حيث يهم الحجم أكثر من الشكل.
+  - **لماذا لم تصغر إحدى الصور؟** ربما كانت مضغوطة من قبل. عندما لا تكون النسخة الجديدة أصغر، تعيد إليك الأداة ملفك كما كان وتخبرك بذلك.
+  - **هل أضغط الصورة مرتين؟** الأفضل ألا تفعل. تفقد صورة JPG في كل مرة شيئًا إضافيًا، ولا توفّر المرة الثانية إلا القليل. ابدأ من الصورة الأصلية بجودة أقل.
+  - **هل تحذف الأداة ما حفظته الكاميرا في الصورة؟** نعم، لا تحمل الصورة المضغوطة مكانًا ولا تاريخًا ولا نوع كاميرا. أما الملف الذي تعذّر تصغيره فيبقى كما كان بكل ذلك.
+
+#### Card, search words and tool
+
+- Card: Make JPG and PNG files smaller, and see the size before and after. | صغّر ملفات JPG وPNG، وقارن الحجم قبل وبعد.
+- Search words: compress image, compress jpg, compress png, smaller photo, reduce, quality, webp | ضغط الصورة، تصغير، تقليل حجم الصورة، جودة، jpg، png، webp
+- start: Compress | اضغط الصور
+- working: Compressing your pictures… | جارٍ ضغط صورك…
+- done: Your pictures are ready. | صورك جاهزة.
+- options.quality.label: Quality | الجودة
+- options.quality.choices.high: Best looking | الأجمل
+- options.quality.choices.medium: Balanced | متوازنة
+- options.quality.choices.low: Smallest file | أصغر ملف
+- options.quality.hints.high: Hard to tell from the original. | يصعب تمييزها عن الأصل.
+- options.quality.hints.medium: For websites and e-mail. | للمواقع والبريد.
+- options.quality.hints.low: Marks can show. For previews and messages. | قد تظهر شوائب. للمعاينات والرسائل.
+
+### Messages
+
+| Key | English | Arabic |
+| --- | --- | --- |
+| `picture.same-format` | The picture had this format already, so you get the same file with everything stored in it. | الصورة بهذه الصيغة أصلًا، لذلك تحصل على الملف نفسه بكل ما هو محفوظ فيه. |
+| `picture.not-smaller` | It could not be made smaller, so you get the file as it was. | تعذّر تصغير الملف أكثر، لذلك تحصل عليه كما كان. |
+| `picture.fewer-pixels` | This device cannot draw so many pixels at once, so there are fewer now. | لا يستطيع هذا الجهاز رسم هذا العدد من البكسلات دفعة واحدة، فقلّ عددها. |
+| `pictures.each` | {before} before, {after} now. | كان {before} وصار {after}. |
+| `pictures.notSmaller` | Together they are {after}. They were {before} before. | حجمها معًا {after}، وكان {before}. |
+| `error.unwritable-format` | This browser cannot write pictures in this format. Choose JPG or PNG instead. | لا يستطيع هذا المتصفح حفظ الصور بهذه الصيغة. اختر JPG أو PNG بدلًا منها. |

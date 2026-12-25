@@ -1,4 +1,4 @@
-# Images to PDF, PDF to images, resize an image: what changes and what is kept
+# Tools for pictures: what changes and what is kept
 
 Code: `packages/pdf-core/src/pictures/` (pages from pictures), `renderPicture` in
 `packages/pdf-core/src/mupdf-engine.ts` (pictures from pages) and `apps/tool-frame/src/pictures/`
@@ -9,8 +9,9 @@ Code: `packages/pdf-core/src/pictures/` (pages from pictures), `renderPicture` i
 ## Reading a picture
 
 What a file is, is decided by its content, never by its name. JPG, PNG, WebP, GIF (first picture),
-BMP and HEIC are taken. The browser decodes them; HEIC only where it can, otherwise the file is
-marked `unsupported-file`. A known kind that cannot be decoded is `corrupt`. SVG is refused.
+BMP, HEIC and AVIF are taken. The browser decodes them; HEIC and AVIF only where it can, otherwise the
+file is marked `unsupported-file`. Playwright's WebKit reads no AVIF on Windows, so there is no page for
+AVIF to JPG. A known kind that cannot be decoded is `corrupt`. SVG is refused.
 
 ## Images to PDF
 
@@ -43,3 +44,43 @@ Up to 16 megapixels, each try is encoded at once: in Chromium, `toBlob` waits fo
 to 7 seconds (D-077). With a limit, JPEG quality goes from 0.92 down to 0.45 first; only then pixels go too, which the
 result says. That can also happen to an exact size in pixels. PNG has only pixels to give. If the limit
 cannot be reached, the smallest version is offered and named as such. Kilobytes are 1,000 bytes.
+
+## Convert and compress
+
+Code: `make.ts` does the work and knows no page. `worker.ts` runs it in a worker, `on-page.ts` on the page:
+in browsers whose workers have no canvas (Playwright's WebKit on Windows; Safari has it since 16.4), and as a
+second try for a picture that a worker cannot read. `batch.ts` says what to do, `connect.ts` starts either, and only these tools load them.
+Proof: `palette-png.test.ts`, `picture-plan.test.ts` and `e2e/image-tools.spec.ts`.
+
+| Input | Converted | Compressed |
+| --- | --- | --- |
+| Already the chosen format | The same bytes, with the usual ending. A JFIF is a JPG | |
+| To JPG or WebP | Quality 92. See-through parts become white in JPG | JPG and WebP at 82, 68 or 45 |
+| To PNG | Every pixel | At most 256, 128 or 48 colours, spread so that areas keep their colour on average. With no more colours than that, every pixel stays exact |
+| GIF, BMP, HEIC, AVIF | | Become JPG |
+
+- Several pictures come as a ZIP and one by one, each with its size before and after.
+- Compressing never changes the number of pixels, and hands back the file as it was if nothing is saved.
+- Only a device that cannot draw so many pixels (16 million on phones) makes fewer, and the result says so.
+- What a browser wrote is checked by its first bytes. One that cannot write WebP gives a PNG without a word;
+  that ends in `unwritable-format`, which the page around the tool never hears of.
+- Firefox saves a WebP and also opens it in a new tab. That is how it treats every site.
+
+Measured with `pnpm bench:tools convert-image compress-image`, photographs of 12 megapixels:
+
+| Tool | Chromium | Firefox | Playwright's WebKit on Windows |
+| --- | --- | --- | --- |
+| Convert to PNG, 1 photograph | 0.9 s | 0.8 s | 3.6 s |
+| Convert to PNG, 10 | 7.7 s | 7.9 s | 34 s |
+| Compress, 1 | 0.7 s | 0.4 s | 1.1 s |
+| Compress, 10 | 4.9 s | 3.7 s | 8.6 s |
+| Longest stall of the page | 19 ms | 14 ms | 3.0 s converting, 0.45 s compressing |
+
+The last column is what Safari before 16.4 does: without a canvas in workers, the page does the work. The
+budget of 100 ms is not held against it. WebKit on Linux has the canvas; there, decoding such a photograph in
+a worker held the page for 3 ms (GitHub's runner, 2026-12-25).
+
+Who decodes matters. In Chromium and WebKit a worker does it without the page noticing, while an image
+element of the page costs it 0.2 s. In Firefox it is the other way round, so there the page decodes and moves
+the result to the worker (`connect.ts`). The small picture in the list of files is made the same way
+(`look.ts`), for every tool that takes pictures.

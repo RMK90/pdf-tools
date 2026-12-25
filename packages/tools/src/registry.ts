@@ -1,7 +1,7 @@
 import { crop, metadata } from './edit.ts';
 import { toolContent } from '@pdf-tools/i18n';
 import { compress, compressToSize } from './compress.ts';
-import { imagesToPdf, pdfToImages, resizeImage } from './images.ts';
+import { imagesToPdf, pdfToImages, resizeImage, convertImage, compressImage } from './images.ts';
 import { merge } from './merge.ts';
 import { deletePages, extractPages, reorder, rotate, split } from './page-tools.ts';
 import { protect, unlock } from './protection.ts';
@@ -36,6 +36,8 @@ export const tools: readonly ToolDefinition[] = [
   crop,
   metadata,
   repair,
+  convertImage,
+  compressImage,
 ];
 
 const problems = findRegistryProblems(tools, toolContent);

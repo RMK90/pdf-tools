@@ -22,7 +22,9 @@ import {
   type PageEdit,
   type PageImages,
   type PagesState,
+  type PictureNote,
   type PictureReport,
+  type PicturesReport,
   type PixelSize,
   type ResultFile,
   type RepairReport,
@@ -55,7 +57,10 @@ export interface Task {
 export interface NamedBlob {
   readonly name: string;
   readonly blob: Blob;
-  readonly report?: SizeReport | PictureReport | UnlockReport | RepairReport;
+  readonly report?: SizeReport | PictureReport | PicturesReport | UnlockReport | RepairReport;
+  /** For one of several files: the size of what it was made from, and what to say about it. */
+  readonly before?: number;
+  readonly note?: PictureNote;
 }
 
 /** One file, several together with a ZIP of them all, or only something to say. */
@@ -72,7 +77,12 @@ export type Operation = (
 ) => Promise<Output>;
 
 /** Work that the browser does by itself, without the PDF engine. */
-export type LocalOperation = (task: Task, onProgress: OnProgress) => Promise<Output>;
+export type LocalOperation = (
+  task: Task,
+  onProgress: OnProgress,
+  /** Aborted once nobody waits for the work any more. */
+  signal: AbortSignal,
+) => Promise<Output>;
 
 export interface WorkspaceSetup {
   readonly accepts: readonly string[];
@@ -93,7 +103,13 @@ export interface WorkspaceSetup {
   readonly readStampPicture?: (file: File, cutsPaper: boolean) => Promise<PicturePixels>;
   readonly maxBytes: number;
   readonly startEngine: () => EngineSession;
-  readonly operate: Operation | { readonly local: LocalOperation };
+  readonly operate:
+    | Operation
+    | {
+        readonly local: LocalOperation;
+        /** Loads what only this work needs. A file is ready once it is there. */
+        readonly prepare?: () => Promise<unknown>;
+      };
   /**
    * For tools that take pictures: looks at one instead of opening it in the engine. Fails with the
    * same codes.
@@ -140,6 +156,8 @@ export class Workspace implements ToolModel {
   /** Files open one after another, so that the first ones can be seen early. */
   #queue = Promise.resolve();
   #lastKey = 0;
+  /** Ends what a job left running. */
+  #job = new AbortController();
   /** Tells a job from the ones before it that were cancelled. */
   #jobNumber = 0;
 
@@ -158,7 +176,12 @@ export class Workspace implements ToolModel {
 
   /** Loads the engine before the first file needs it. One that fails to load is given up. */
   async warmUp(): Promise<void> {
-    if (this.#session !== undefined || 'local' in this.#setup.operate) return;
+    if ('local' in this.#setup.operate) {
+      // Whoever needs it asks again, and hears of a failure then.
+      await this.#setup.operate.prepare?.().catch(ignore);
+      return;
+    }
+    if (this.#session !== undefined) return;
     const session = this.#engineSession();
     try {
       await session.engine.memoryBytes();
@@ -350,7 +373,7 @@ export class Workspace implements ToolModel {
       };
       const output =
         'local' in operate
-          ? await operate.local(task, onProgress)
+          ? await operate.local(task, onProgress, this.#job.signal)
           : await operate(this.#engineSession().engine, task, onProgress);
       if (!isCurrent()) return;
       if ('parts' in output) {
@@ -395,6 +418,8 @@ export class Workspace implements ToolModel {
   ): Promise<void> {
     try {
       const { width, height, thumbnail } = await reading;
+      const { operate } = this.#setup;
+      if ('local' in operate) await operate.prepare?.();
       this.#setFile(key, { type: 'ready', pages: 1, thumbnail, pixels: { width, height } });
     } catch (error) {
       this.#setFile(key, { type: 'failed', code: codeOf(error) });
@@ -541,6 +566,8 @@ export class Workspace implements ToolModel {
 
   #endJob(): void {
     this.#jobNumber++;
+    this.#job.abort();
+    this.#job = new AbortController();
     const { job } = this.#state;
     if (job.type === 'done') {
       URL.revokeObjectURL(job.url);
@@ -569,9 +596,8 @@ export class Workspace implements ToolModel {
   }
 }
 
-function offer({ name, blob, report }: NamedBlob): ResultFile & Pick<NamedBlob, 'report'> {
-  const file = { url: URL.createObjectURL(blob), name, bytes: blob.size };
-  return report === undefined ? file : { ...file, report };
+function offer({ blob, ...rest }: NamedBlob): ResultFile & Pick<NamedBlob, 'report'> {
+  return { url: URL.createObjectURL(blob), bytes: blob.size, ...rest };
 }
 
 /** Addresses of the pictures of the pages of the one file, and which of them the grid wants. */

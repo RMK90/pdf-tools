@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import {
   animatedGif,
+  fieldsAvif,
   fieldsBmp,
   fieldsPng,
   fieldsWebp,
@@ -16,6 +17,7 @@ test.each([
   ['bmp', fieldsBmp()],
   ['webp-exact', fieldsWebp()],
   ['heic', heicStub()],
+  ['avif', fieldsAvif()],
 ])('knows %s by its content', (kind, bytes) => {
   expect(pictureKind(bytes)).toBe(kind);
 });

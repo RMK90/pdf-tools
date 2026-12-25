@@ -5,12 +5,12 @@ import { pictureKind, type PictureKind } from './kind.ts';
 import type { ResizePlan } from './resize-plan.ts';
 
 /** Longest side of the picture in the list of files, in pixels. */
-const THUMBNAIL_SIZE = 160;
+export const THUMBNAIL_SIZE = 160;
 /**
  * The most pixels drawn at once. Phones refuse larger canvases without saying so, and show
  * nothing. Computers have more room.
  */
-const maxPixels = () =>
+export const maxPixels = () =>
   matchMedia('(hover: none) and (pointer: coarse)').matches ? 16_000_000 : 100_000_000;
 
 /** A decoded picture. The browser shows it upright, as its camera was held. */
@@ -38,7 +38,7 @@ export async function decode(file: Blob): Promise<Decoded> {
   } catch {
     close();
     // Only some browsers can read photographs of recent phones.
-    throw new EngineError(kind === 'heic' ? 'unsupported-file' : 'corrupt');
+    throw new EngineError(kind === 'heic' || kind === 'avif' ? 'unsupported-file' : 'corrupt');
   }
   return { kind, element, width: element.naturalWidth, height: element.naturalHeight, close };
 }
@@ -65,7 +65,7 @@ export async function readStampPicture(file: File, cutsPaper: boolean): Promise<
   try {
     const scale = Math.min(1, Math.sqrt(STAMP_PIXELS / (picture.width * picture.height)));
     const drawn = pixelsOf(draw(picture, whole(picture, scale)));
-    const isPhoto = !cutsPaper && ['jpeg', 'webp-photo', 'heic'].includes(picture.kind);
+    const isPhoto = !cutsPaper && ['jpeg', 'webp-photo', 'heic', 'avif'].includes(picture.kind);
     return { ...(cutsPaper ? withoutWhite(drawn) : drawn), isPhoto };
   } finally {
     picture.close();
@@ -82,7 +82,7 @@ export function small(picture: Decoded, fit: number): Thumbnail {
 /** The pixels of a picture that a PDF cannot hold as it is. */
 export function pixelsFor(picture: Decoded): PicturePixels {
   const scale = Math.min(1, Math.sqrt(maxPixels() / (picture.width * picture.height)));
-  const isPhoto = picture.kind === 'webp-photo' || picture.kind === 'heic';
+  const isPhoto = ['webp-photo', 'heic', 'avif'].includes(picture.kind);
   return { ...pixelsOf(draw(picture, whole(picture, scale))), isPhoto };
 }
 

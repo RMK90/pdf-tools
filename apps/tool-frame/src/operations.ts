@@ -13,7 +13,7 @@ import { resultName } from './names.ts';
 import { pageSuffix, partSuffix } from './split-plan.ts';
 import { imagesToPdf, resizeImage } from './pictures/operations.ts';
 import { stampPlanners, type StampPlanner } from './stamping.ts';
-import type { NamedBlob, Output, Task, WorkspaceSetup } from './workspace.ts';
+import type { LocalOperation, NamedBlob, Output, Task, WorkspaceSetup } from './workspace.ts';
 
 /** Making a document is followed by saving it, which cannot report how far it is. */
 const SHARE_OF_MAKING = 0.9;
@@ -22,6 +22,8 @@ const SHARE_OF_MAKING = 0.9;
 export const operations: Readonly<Record<ToolRunner['operation'], WorkspaceSetup['operate']>> = {
   'images-to-pdf': imagesToPdf,
   'resize-image': { local: resizeImage },
+  'convert-image': onDemand(async () => (await import('./pictures/batch.ts')).convertImage),
+  'compress-image': onDemand(async () => (await import('./pictures/batch.ts')).compressImage),
 
   'pdf-to-images': async (engine, task, onProgress) => {
     const { id, name, pages } = onePdf(task);
@@ -187,6 +189,17 @@ export const operations: Readonly<Record<ToolRunner['operation'], WorkspaceSetup
     return { name: resultName(name, '-compressed.pdf'), blob: file, report };
   },
 };
+
+/** Work on pictures whose code only the tools that need it load. */
+function onDemand(load: () => Promise<LocalOperation>): WorkspaceSetup['operate'] {
+  return {
+    local: async (...given) => (await load())(...given),
+    prepare: async () => {
+      await load();
+      await (await import('./pictures/connect.ts')).prepare();
+    },
+  };
+}
 
 /** Puts what people placed on the pages, each thing where they left it. */
 async function placed(

@@ -67,9 +67,18 @@ export default defineConfig({
       name: 'dark',
       use: { ...devices['Desktop Chrome'], colorScheme: 'dark' },
       testMatch:
-        /\/(merge|page-tools|split|reorder|signing|add-text|stamps|edit|repair)\.spec\.ts$/,
+        /\/(merge|page-tools|split|reorder|signing|add-text|stamps|edit|repair|image-tools)\.spec\.ts$/,
     },
-    { name: 'firefox', use: devices['Desktop Firefox'] },
+    {
+      name: 'firefox',
+      use: {
+        ...devices['Desktop Firefox'],
+        // Firefox saves a WebP and opens it in a tab as well. Playwright then sees no download.
+        launchOptions: {
+          firefoxUserPrefs: { 'browser.download.viewableInternally.enabledTypes': '' },
+        },
+      },
+    },
     { name: 'webkit', use: devices['Desktop Safari'] },
     // With another density, Chromium's emulation lays out frames of other origins far too narrow.
     { name: 'mobile', use: { ...devices['Pixel 7'], deviceScaleFactor: 1 } },

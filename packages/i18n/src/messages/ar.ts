@@ -410,6 +410,13 @@ export const ar = {
   'picture.is': 'الآن: {pixelsAfter} بكسل، {after}.',
   'picture.unreached': 'لا يمكن تصغير هذه الصورة إلى {target}. أصغر حجم ممكن هو {after}.',
   'picture.scaled': 'لم يكفِ خفض الجودة، فقُلّل عدد البكسلات أيضًا.',
+  'picture.same-format': 'الصورة بهذه الصيغة أصلًا، لذلك تحصل على الملف نفسه بكل ما هو محفوظ فيه.',
+  'picture.not-smaller': 'تعذّر تصغير الملف أكثر، لذلك تحصل عليه كما كان.',
+  'picture.fewer-pixels': 'لا يستطيع هذا الجهاز رسم هذا العدد من البكسلات دفعة واحدة، فقلّ عددها.',
+  'pictures.each': 'كان {before} وصار {after}.',
+  'pictures.notSmaller': 'حجمها معًا {after}، وكان {before}.',
+  'error.unwritable-format':
+    'لا يستطيع هذا المتصفح حفظ الصور بهذه الصيغة. اختر JPG أو PNG بدلًا منها.',
   'error.unsupported-file': 'لا تستطيع هذه الأداة قراءة هذا الملف.',
   'error.encrypted-needs-password': 'يحتاج أحد الملفات إلى كلمة مروره أولًا.',
   'error.too-large': 'هذه الملفات أكبر مما يتحمله هذا المتصفح. جرّب ملفات أصغر.',
