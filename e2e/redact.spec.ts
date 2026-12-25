@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Frame, type Page } from '@playwright/test';
 import { createTranslator, isolate, locales, toolContent, type Locale } from '@pdf-tools/i18n';
 import { comparedPdf } from '../fixtures/compare.ts';
-import { chooseFiles, download, openTool, resultLink, toolPages } from './frame.ts';
+import { chooseFiles, download, draw, openTool, resultLink, toolPages } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
 import { openPdf, press } from './pages-ui.ts';
 
@@ -26,7 +26,7 @@ const letter = () =>
     ]),
   );
 /** Around the name on the first page, in shares of the page. */
-const OVER = { from: [0.17, 0.052], to: [0.33, 0.08] } as const;
+const OVER = { from: [0.174, 0.056], to: [0.3, 0.076] } as const;
 
 function controls(frame: Frame, locale: Locale) {
   const t = createTranslator(locale);
@@ -58,7 +58,7 @@ async function drawBox(
   { from, to }: { from: readonly number[]; to: readonly number[] },
 ) {
   await expect(ui.stage).toHaveAttribute('data-drawn', 'true', WORK);
-  await ui.stage.locator('..').scrollIntoViewIfNeeded();
+  await draw(ui.stage.locator('..'));
   const area = await ui.stage.boundingBox();
   if (area === null) throw new Error('No page');
   const at = ([x = 0, y = 0]: readonly number[]) =>

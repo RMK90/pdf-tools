@@ -53,12 +53,17 @@ export function RedactTool({ model, pages, colour, state, onChange }: Props) {
   const [draws, setDraws] = useState(true);
   const [drag, setDrag] = useState<Drag>();
   const layer = useRef<HTMLDivElement>(null);
-  /** A box that the button added takes the focus, so that the keys work at once. */
+  /** The chosen box takes the focus, so that the keys work at once. */
   const takesFocus = useRef(false);
+  /** Only then it may be out of sight. */
+  const addedByButton = useRef(false);
   useEffect(() => {
     if (!takesFocus.current) return;
     takesFocus.current = false;
-    layer.current?.querySelector<HTMLElement>('[data-selected=true] > button')?.focus();
+    layer.current
+      ?.querySelector<HTMLElement>('[data-selected=true] > button')
+      ?.focus({ preventScroll: !addedByButton.current });
+    addedByButton.current = false;
   });
 
   const shape = pages.shapes[page] ?? { width: 1, height: 1 };
@@ -87,6 +92,7 @@ export function RedactTool({ model, pages, colour, state, onChange }: Props) {
     setDrag(drag(placeOf(event)));
   };
   const hold = (event: PointerEvent, { key, box }: RedactBox, does: 'move' | 'resize') => {
+    takesFocus.current = true;
     select(key);
     begin(event, (from) => ({ pointer: event.pointerId, from, does, key, box }));
   };
@@ -108,7 +114,10 @@ export function RedactTool({ model, pages, colour, state, onChange }: Props) {
     if (drag.does !== 'draw') return;
     const box = isKept ? boxBetween(drag.from, placeOf(event), shape) : undefined;
     if (box === undefined) select(undefined);
-    else onChange((before) => addBoxes(before, [{ page, box }]));
+    else {
+      takesFocus.current = true;
+      onChange((before) => addBoxes(before, [{ page, box }]));
+    }
   };
   const onKeyDown = (event: KeyboardEvent, { key, box }: RedactBox) => {
     const by = ARROWS[event.key];
@@ -145,6 +154,11 @@ export function RedactTool({ model, pages, colour, state, onChange }: Props) {
           class="redact-layer"
           data-draws={draws}
           data-colour={colour}
+          // A press would give the focus to the area that scrolls, and a browser may scroll to it
+          // then, away from under the pointer.
+          onMouseDown={(event) => {
+            event.preventDefault();
+          }}
           onPointerDown={(event) => {
             if (!draws) return;
             begin(event, (from) => ({ pointer: event.pointerId, from, does: 'draw', to: from }));
@@ -209,6 +223,7 @@ export function RedactTool({ model, pages, colour, state, onChange }: Props) {
             const others = here.map(({ box }) => box);
             const box = firstPlace(ADDED, shape, others, true);
             takesFocus.current = true;
+            addedByButton.current = true;
             onChange((before) => addBoxes(before, [{ page, box }]));
           }}
         >

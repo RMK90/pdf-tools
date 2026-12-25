@@ -10,7 +10,7 @@ Read this first after a restart. One branch and one PR per batch. After CI is gr
 | D `crop-image` | `s22d-crop-image` | merged (#61), waits for C |
 | E `bates` | `s22e-bates` | merged (#62), waits for D |
 | F `compare` (needs C) | `s22f-compare` | merged (#63), waits for E |
-| G `redact` (needs C, staging only) | `s22g-redact` | in work; `stagingOnly` keeps it out of the public build |
+| G `redact` (needs C, staging only) | `s22g-redact` | #64 open; `stagingOnly` keeps it out of the public build |
 
 ## Notes for the report
 
@@ -31,3 +31,5 @@ Read this first after a restart. One branch and one PR per batch. After CI is gr
 - E: the preview shows the first file of the list. Each file comes back by itself, never merged.
 - F: a line that only went to the next page is no difference. A page with hardly a word in common is one difference, not hundreds.
 - F: `limits.maxFiles` is now enforced by the interface. Only `compare` sets it.
+- G: a letter goes when its own ink is under a box (D-118). The first rule took parts of close lines too, and missed Arabic vowel marks. Random boxes on 56 documents found both.
+- G: the worker comes in two files (D-117). Sizes are in the session report.
