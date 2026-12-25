@@ -126,6 +126,32 @@ test('an exact size in pixels keeps its shape while the box is drawn', async ({ 
   expect(sizeOf(bytes)).toEqual([300, 100]);
 });
 
+for (const locale of both) {
+  test(`${locale}: the shapes stand in rows below the picture, and a size is asked for only when chosen`, async ({
+    page,
+  }) => {
+    const { frame, ui } = await open(page, 'crop-image', locale);
+    await chooseFiles(frame, [photo()]);
+    await expect(box(frame)).toBeVisible(WORK);
+    const [stage, row] = [
+      await frame.locator('.stage-scroller').boundingBox(),
+      await frame.locator('.choice-row').boundingBox(),
+    ];
+    if (stage === null || row === null) throw new Error('Not in view');
+    expect(row.y).toBeGreaterThanOrEqual(stage.y + stage.height);
+    // Ten shapes in a column would be higher than the picture.
+    expect(row.height).toBeLessThan(120);
+    expect(stage.height).toBeGreaterThan(row.height * 3);
+
+    await expect(ui.number('width')).toHaveCount(0);
+    await expect(frame.locator('details[data-fold=format]')).not.toHaveAttribute('open');
+    await press(ui.choice('shape', 'pixels'));
+    await expect(ui.number('width')).toBeVisible();
+    await press(ui.choice('shape', '4x6cm'));
+    await expect(ui.number('width')).toHaveCount(0);
+  });
+}
+
 test('a picture that gets more pixels than were cut out is named', async ({ page }) => {
   const { frame, ui } = await open(page, 'crop-image');
   await chooseFiles(frame, [picture('small.png', fieldsPng(false), 'image/png')]);
