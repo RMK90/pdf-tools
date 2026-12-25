@@ -73,3 +73,7 @@ What it added to each of the three, measured on 2026-12-25 on the owner's comput
 
 Letters without a font are refused, in the preview and in the work. The page around the tool is not
 told. Old numbers and headers are part of the page and stay.
+
+## Speed of `bates`
+
+`pnpm bench:tools bates`, a file of the size named together with one of 10 MB, on the development computer: 100 MB in 1.4 to 1.6 s, 2,000 pages in 1.5 to 1.6 s. The longest stall is 17 ms in Chromium, 13 ms in Firefox and 44 ms in WebKit. The engine needs 528 MB for 200 MB.
