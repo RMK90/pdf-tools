@@ -12,7 +12,8 @@ Read this first after a restart. One publication at the end, from a green `main`
 | E: favourites and recent tools, sentence on the privacy page | done, #79 |
 | F: a line while the tool loads | done, #79 |
 | `docs/sessions/S25-texts.md` | done, #79 |
-| Staging, live checks, publication, report | see the report |
+| Speed as before the new features | done, #80 |
+| Staging, live checks, publication, report | done, see the report |
 
 ## Decisions
 

@@ -2,15 +2,15 @@
 
 Living status file. Claude Code updates it at the end of every session. Read it first.
 
-Last updated: 2026-12-26 (after S24)
+Last updated: 2026-12-26 (after S25)
 
 ## Current position
 
 - **Phase:** 1, Browser tools and launch. Approved by the owner while the gate of Phase 0 is still open
-- **Live:** https://www.unseenkit.com, since 2026-12-24, 15:34 UTC. Now from commit ef1c3a7, published on 2026-12-26, 12:55 UTC, with ads off
+- **Live:** https://www.unseenkit.com, since 2026-12-24, 15:34 UTC. Now from commit de49875, published on 2026-12-26, 18:14 UTC, with ads off
 - **Ads:** built and off on the public site. On in test mode on staging (D-103 to D-106)
-- **Last session:** S24, previews and one layout for every tool, and `redact` public (done)
-- **Next session:** S25, scope to be set by the planning chat
+- **Last session:** S25, every text plain and brief, and the friendliness round (done)
+- **Next session:** S26, scope to be set by the planning chat
 - **Open gate of Phase 0:** the competitor test. Its kit is ready, see `docs/COMPETITOR_TEST.md`. The deployed skeleton is done: staging, see below
 - **Gate for this phase:** every tool meets the definition of done, see `ROADMAP.md`
 
@@ -91,7 +91,7 @@ Nothing.
 
 | Session | Scope |
 | --- | --- |
-| S25 | To be set by the planning chat. Proposals: `docs/sessions/S24-report.md`. Waiting: the reading of the new Arabic texts, a test on real phones, and approval by Google, then the steps in `docs/LAUNCH.md`, "When ads start" |
+| S26 | To be set by the planning chat. Proposals, with a plan for installing the site and offline use: `docs/sessions/S25-report.md`. Waiting: the reading of the new Arabic texts, a test on real phones, and approval by Google, then the steps in `docs/LAUNCH.md`, "When ads start" |
 
 ### Candidates from the keyword research
 
@@ -157,6 +157,7 @@ The steps are in `docs/LAUNCH.md`.
 | Read the Arabic of the new tools, see `docs/sessions/S22-texts.md` | Done: corrections made in S23 |
 | Read the Arabic of `crop`, `crop-image` and `header-footer`, see `docs/sessions/S23-texts.md` | Ready to start |
 | Read the new sentences of S24, see `docs/sessions/S24-texts.md` | Ready to start |
+| Read the Arabic of S25, see `docs/sessions/S25-texts.md`, and the About page. This covers the texts of S23 and S24 too | Ready to start |
 | Try the new layout on a real phone, above all the viewer with two fingers | Ready to start |
 | Read the Arabic of the new tool, the new questions and the 12 changed descriptions, see `docs/sessions/S15-texts.md` | Done: approved with four changes, made in S16 (D-096) |
 | Choose the operator name, a public contact address and the governing law | Done (D-093, D-095) |
@@ -197,6 +198,8 @@ See `DECISIONS.md`, section Pending.
 - The white background of `add-text` covers and does not delete. The tool and its page say so.
 - Live checks can fail when one request to workers.dev is lost. After S12 part C, one page had no address in its tool frame: the only script of that page had not arrived. S13 reproduced the exact picture on staging by dropping that request, by answering it with a 503 and with the wrong type. Ruled out: a message lost in the handshake (it never began), and a frame that is ready before the page listens (the page listens first, then sets the address; the script of the frame runs before its load event). Visitors now get "Try again" (D-075). Which of the three it was cannot be told: repeating a run on GitHub deletes its recording, so start a new run instead.
 - Playwright's WebKit on Windows rarely stops drawing a page for 10 seconds or more, and the test that waits for it fails. Seen once in S10 and three times in S12, always while the test had the browser offline. The recording shows the tool in view, with nothing going on. 320 repeats of the same tests passed, and CI on Linux never showed it, so the cause is not known. Seen again in S14, in the measurement of pictures, which waits for a drawn page for five seconds at most and then goes on. Such a deployment stops and can be started again.
+- `pnpm test:live` cannot pass in Firefox on the owner's computer while Kaspersky puts its script into pages: the page never comes to rest (S25). The workflow "Live checks" on GitHub is the one to trust.
+- `bench:mobile` is at the edge of its budget for the first thumbnails of 200 pages (820 ms): 792 to 841 ms, the same before and after S25. A run can fail by chance.
 - Rarely, a test browser stops drawing for 10 seconds right after a test takes it offline, and the test fails. WebKit on Windows did so again in S23 (a watermark, once in 6,075 tests; 24 repeats passed). Chromium on GitHub does it too, in the tests of `split`: once on 2026-12-24 and twice on `main` in S23, after #71 and #72. The recordings show the last picture within 0.1 seconds of going offline, while the page was scrolling. 40 repeats passed here, before and after S23. The cause is not known. S24: cause still not found. `expectNoNetwork` now checks that the browser draws, tries again, and at last skips the test with a note (D-127). It covers a stall at the moment of going offline, not one that begins later.
 - Typing in `add-text`: the 39 to 124 ms measured before were a flood of keys without a pause, for which Chromium holds back timers. At 100 keys a second the longest stall is 24 ms (D-126).
 - Real ads and the real consent message were not seen yet: Google shows them only after its approval. Google's consent message has no Arabic.
@@ -247,3 +250,4 @@ Filled in once the test library has files.
 | S22 | 2026-12-25 to 2026-12-26 | s22a-repair to s22i-report | Done: eight browser tools. Seven are public, `redact` is on staging until the owner has checked it. Corpus criterion pending |
 | S23 | 2026-12-26 | s23a to s23g-close | Done: one layout for every tool that shows a page to work on, public. Corpus criterion pending |
 | S24 | 2026-12-26 | s24-redact-public, s24a-shell, s24b-close | Done: `redact` public, previews and one layout for every tool. Corpus criterion pending |
+| S25 | 2026-12-26 | s25a-texts, s25b-speed, s25c-report | Done: every text rewritten in both languages, going on with another tool, About page, favourites, a way to report a problem. Corpus criterion pending |
