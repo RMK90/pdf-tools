@@ -50,6 +50,8 @@ export const en = {
   'tool.notStarted': 'The tool has not started yet. The connection may have dropped.',
   'tool.retry': 'Try again',
   'tool.tryRepair': 'The tool found a damaged file. This may bring its pages back:',
+  'tool.readMore': 'Read more',
+  'tool.readLess': 'Show less',
   'tool.faq': 'Frequently asked questions',
   // One of the two labels that Google allows above its ads, in the words of its own help pages.
   'ad.label': 'Advertisements',

@@ -1,0 +1,91 @@
+import { expect, test, type Locator } from '@playwright/test';
+import { createTranslator, toolContent } from '@pdf-tools/i18n';
+import { chooseFiles, openTool, toolPages } from './frame.ts';
+import { filesFor } from './tool-files.ts';
+
+/** What people see of every tool without scrolling (SPECS.md 11.2), see docs/tools/workspace.md. */
+const windows = [
+  { width: 1280, height: 900, toolBy: 290 },
+  { width: 390, height: 844, toolBy: 350 },
+];
+const WORK = { timeout: 30_000 };
+const inEnglish = toolPages.filter(({ locale }) => locale === 'en');
+const some = toolPages.filter(({ id }) => ['split', 'compress', 'images-to-pdf'].includes(id));
+
+async function placeOf(target: Locator) {
+  const box = await target.boundingBox();
+  if (box === null) throw new Error('Not to be seen');
+  return { ...box, end: box.y + box.height };
+}
+
+for (const { width, height, toolBy } of windows) {
+  const size = `${String(width)} x ${String(height)}`;
+
+  test(`no tool begins further down than ${String(toolBy)} px at ${size}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    for (const { path } of toolPages) {
+      await page.goto(path, { waitUntil: 'domcontentloaded' });
+      const { y } = await placeOf(page.locator('#tool-frame'));
+      expect.soft(y, path).toBeLessThanOrEqual(toolBy);
+    }
+  });
+
+  for (const { id, path } of [...inEnglish, ...some.filter(({ locale }) => locale === 'ar')]) {
+    test(`${path}: the file and the main control are in the first window at ${size}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      const frame = await openTool(page, path);
+      await chooseFiles(frame, filesFor(id));
+      const view = frame.locator('[data-view]:visible').first();
+      const start = frame.locator('[data-action=start]');
+      await expect(view).toBeVisible(WORK);
+      // The page around the tool gives it the window, which takes a moment.
+      await expect.poll(async () => (await placeOf(start)).end).toBeLessThanOrEqual(height);
+      const [seen, main] = [await placeOf(view), await placeOf(start)];
+      expect(main.y).toBeGreaterThanOrEqual(0);
+      expect(seen.y).toBeGreaterThanOrEqual(0);
+      expect(seen.y).toBeLessThan(height / 3);
+      // Large enough to recognise the file, and not under the button.
+      expect(seen.width).toBeGreaterThan(width * 0.5);
+      expect(seen.height).toBeGreaterThan(height * 0.2);
+      const isBeside = main.x >= seen.x + seen.width || main.x + main.width <= seen.x;
+      expect(isBeside || main.y >= seen.end).toBe(true);
+      // One line for the file, and nothing of the large drop zone.
+      expect((await placeOf(frame.locator('.source'))).height).toBeLessThan(70);
+      await expect(frame.locator('.help-text')).toBeHidden();
+      // What will happen stands beside the button.
+      await expect(frame.locator('.start .hint, .start .will')).not.toHaveText('');
+      expect((await placeOf(frame.locator('.start'))).end).toBeLessThanOrEqual(height + 1);
+    });
+  }
+}
+
+for (const { path, locale, id } of toolPages.filter((page) => page.id === 'split')) {
+  test(`${path}: a narrow screen shows two lines of the introduction, and the rest on demand`, async ({
+    page,
+  }) => {
+    const t = createTranslator(locale);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(path);
+    const intro = page.locator('[data-intro] p');
+    await expect(intro).toHaveText(toolContent[id]?.page[locale].intro ?? '-');
+    const lines = () =>
+      intro.evaluate((element) =>
+        Math.round(element.clientHeight / parseFloat(getComputedStyle(element).lineHeight)),
+      );
+    expect(await lines()).toBe(2);
+    const more = page.getByRole('button', { name: t('tool.readMore'), exact: true });
+    await expect(more).toHaveAttribute('aria-expanded', 'false');
+    await more.click();
+    expect(await lines()).toBeGreaterThan(2);
+    await page.getByRole('button', { name: t('tool.readLess'), exact: true }).click();
+    expect(await lines()).toBe(2);
+
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await expect(more).toBeHidden();
+    expect(
+      await intro.evaluate((element) => element.scrollHeight <= element.clientHeight + 1),
+    ).toBe(true);
+  });
+}

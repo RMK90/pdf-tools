@@ -1,0 +1,19 @@
+import { photoJpeg } from '../fixtures/pictures.ts';
+import { fixtureFile, pdfFile } from './frame.ts';
+import { picture } from './picture-ui.ts';
+
+const photo = (name: string, size: [number, number]) =>
+  picture(name, photoJpeg({ size }), 'image/jpeg');
+
+/** Files that people could choose for a tool, for the tests that go through all of them. */
+export function filesFor(id: string) {
+  if (id === 'images-to-pdf' || id === 'convert-image' || id === 'compress-image') {
+    return [photo('photo.jpg', [1200, 800]), photo('tall.jpg', [900, 1200])];
+  }
+  if (id === 'crop-image' || id === 'resize-image') return [photo('photo.jpg', [1200, 800])];
+  if (id === 'fill-form') return [fixtureFile('form-detailed', 'form.pdf')];
+  if (id === 'merge' || id === 'compare' || id === 'bates') {
+    return [pdfFile('first.pdf', 3), pdfFile('second.pdf', 4)];
+  }
+  return [pdfFile('report.pdf', 8)];
+}

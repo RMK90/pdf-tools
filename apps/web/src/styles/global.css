@@ -65,6 +65,36 @@
   scroll-margin-block-start: 0.25rem;
 }
 
+/*
+ * The introduction of a tool on a narrow screen, so that the tool comes soon. "tool-frame.ts" opens it.
+ * Without scripts all of it shows.
+ */
+[data-intro] button {
+  min-block-size: 1.5rem;
+}
+[data-intro][data-open] [data-when='closed'],
+[data-intro]:not([data-open]) [data-when='open'] {
+  display: none;
+}
+/* All of it is in view anyway. The button keeps its place, so that nothing moves. */
+[data-intro][data-fits] button {
+  visibility: hidden;
+}
+@media (width < 48rem) and (scripting: enabled) {
+  [data-intro]:not([data-open]) p {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+}
+@media (scripting: none) {
+  [data-intro] button {
+    display: none;
+  }
+}
+
 /* From this width there is room beside the content. The same in AdSlot.astro. */
 @custom-variant wide (@media (width >= 72rem));
 

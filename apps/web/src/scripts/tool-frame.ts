@@ -71,3 +71,19 @@ if (box && frame && src !== undefined && locale !== undefined && tool !== undefi
   // Started here and not in the HTML, so that the frame cannot finish loading before we listen.
   start();
 }
+
+/** The rest of the introduction on a narrow screen. */
+const intro = document.querySelector<HTMLElement>('[data-intro]');
+const more = intro?.querySelector('button');
+if (intro && more) {
+  const text = intro.querySelector('p');
+  const measure = () => {
+    if (text === null || 'open' in intro.dataset) return;
+    intro.toggleAttribute('data-fits', text.scrollHeight <= text.clientHeight + 1);
+  };
+  new ResizeObserver(measure).observe(intro);
+  more.addEventListener('click', () => {
+    const isOpen = intro.toggleAttribute('data-open');
+    more.setAttribute('aria-expanded', String(isOpen));
+  });
+}

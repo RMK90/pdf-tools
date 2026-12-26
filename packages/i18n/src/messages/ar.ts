@@ -71,6 +71,8 @@ export const ar = {
   'tool.notStarted': 'لم تبدأ الأداة بعد. ربما انقطع الاتصال.',
   'tool.retry': 'حاول مرة أخرى',
   'tool.tryRepair': 'وجدت الأداة ملفًا تالفًا. قد تعيد هذه الأداة صفحاته:',
+  'tool.readMore': 'اقرأ المزيد',
+  'tool.readLess': 'اعرض أقل',
   'tool.faq': 'الأسئلة الشائعة',
   // One of the two labels that Google allows above its ads, in the words of its own help pages.
   'ad.label': 'إعلانات',
