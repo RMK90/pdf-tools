@@ -50,5 +50,4 @@ export const redact: ToolDefinition = {
     stage: 'redact',
     needsMoreEngine: true,
   },
-  stagingOnly: true,
 };

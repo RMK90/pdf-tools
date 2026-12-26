@@ -94,7 +94,8 @@ says "right". "UNCLEAR" means that Cloudflare answered with an error of its own:
 pnpm deploy:production --confirm=www.unseenkit.com
 ```
 
-Without the exact name it refuses and tells you what to type.
+Without the exact name it refuses and tells you what to type. It also refuses a commit for which CI on
+`main` is not green (D-124). It asks GitHub with `gh`, so log in once with `gh auth login`.
 Cloudflare creates the DNS records and the certificates by itself. That can take a few minutes, during which
 a browser may show a certificate error.
 

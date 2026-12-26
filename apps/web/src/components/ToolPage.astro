@@ -211,10 +211,21 @@ const more = createPartsTranslator(locale)('tool.more', { group: t(`group.${tool
           <section class="mt-12">
             <h2 class="text-2xl">{t('tool.faq')}</h2>
             <div class="mt-4 space-y-3">
-              {text.faq.map(({ question, answer }) => (
+              {text.faq.map(({ question, answer, next: other }) => (
                 <div class="row px-5 py-4">
                   <h3 class="font-semibold">{question}</h3>
                   <p class="mt-1.5 text-(--color-text-muted)">{answer}</p>
+                  {other && (
+                    <p data-answer-link class="mt-1.5 text-(--color-text-muted)">
+                      {other.text}{' '}
+                      <a
+                        href={encodeURI(toolPage(other.tool, locale).path)}
+                        class="text-link font-semibold"
+                      >
+                        {contentOf(toolPage(other.tool, locale)).h1}
+                      </a>
+                    </p>
+                  )}
                 </div>
               ))}
             </div>

@@ -1,6 +1,14 @@
 import { loadSiteConfig } from '@pdf-tools/config';
 import { productionPlan } from './production-plan.ts';
-import { buildSites, checkEverything, checkLogin, checkSource, fail, upload } from './steps.ts';
+import {
+  buildSites,
+  checkCi,
+  checkEverything,
+  checkLogin,
+  checkSource,
+  fail,
+  upload,
+} from './steps.ts';
 import { PRODUCTION_FOLDER, productionEnv, productionTargets, readSettings } from './targets.ts';
 
 /**
@@ -27,6 +35,7 @@ const { dryRun, example, env, targets } = prepare();
 if (!example) {
   if (!dryRun) await checkLogin();
   checkSource({ mainOnly: true });
+  if (!dryRun) checkCi();
   await checkEverything();
 }
 await buildSites(targets, env, PRODUCTION_FOLDER);

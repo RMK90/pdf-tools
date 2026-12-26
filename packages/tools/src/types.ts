@@ -128,8 +128,8 @@ export interface ToolDefinition {
   /** What the variants are, for the heading over the links to them. */
   readonly variantsAre?: 'sizes' | 'formats';
   /**
-   * Leaves this tool out of the public site, until the owner has checked it (D-114). It is in every
-   * other build.
+   * Leaves this tool out of the public site, until the owner has checked it, as `redact` was (D-114).
+   * It is in every other build.
    */
   readonly stagingOnly?: true;
   /** Keeps this tool out of search engines, the sitemap and navigation. */

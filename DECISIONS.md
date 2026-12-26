@@ -128,6 +128,8 @@ Decision log. Append only. Decided items change only with owner approval, record
 | D-120 | 2026-12-26 | The tool frame may say that it wants to fill the window, and nothing else: no height and no reason. The page around it takes the height from the window and moves the tool to its top | The page and its controls fit together only so. The message comes for every file alike, and tells nothing about it |
 | D-121 | 2026-12-26 | `crop` keeps a box as a share of each page. One box is for all chosen pages, and a page can have a box of its own. Exact margins stay, folded away; a page they leave nothing of is skipped and named (owner). The way to crop follows from what was used last, so there is no choice to make first | One box in millimetres did not fit pages of different sizes. This changes the results of `crop`, and of no other tool |
 | D-122 | 2026-12-26 | `header-footer` is written on the picture of the page, in six places that mirror with the direction of the document (owner). The direction begins with that of the page's language. Buttons write the same words in braces as before | Nobody has to know a place by its name, or type braces |
+| D-123 | 2026-12-26 | `redact` is published (owner). The owner tried it on staging with files from other programs and found nothing left under the boxes. This fulfils D-114 | The check that D-114 asked for is done |
+| D-124 | 2026-12-26 | A deployment to production refuses unless CI on `main` is green for the commit it publishes (owner) | What goes live was tested in every browser, not only on one computer |
 
 ### Conditions of D-026
 

@@ -26,6 +26,10 @@ export const crop: ToolContent<Locale> = {
           question: 'How do I remove the hidden part for good?',
           answer:
             'Crop the file, turn its pages into pictures with the tool for PDF to images, and make a new PDF from the pictures. The text can then no longer be selected.',
+          next: {
+            text: 'Or, before you crop, take private details out of the file itself:',
+            tool: 'redact',
+          },
         },
         {
           question: 'What does “trim to the content” do?',
@@ -77,6 +81,7 @@ export const crop: ToolContent<Locale> = {
           question: 'كيف أزيل الجزء المخفي نهائيًا؟',
           answer:
             'قص الملف، ثم حوّل صفحاته إلى صور بأداة تحويل PDF إلى صور، ثم أنشئ ملف PDF جديدًا من الصور. ولن يمكن بعد ذلك تحديد النص.',
+          next: { text: 'أو احذف المعلومات الخاصة من الملف نفسه قبل قصّه:', tool: 'redact' },
         },
         {
           question: 'ماذا يفعل القص حسب المحتوى؟',

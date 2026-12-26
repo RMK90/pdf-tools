@@ -1,5 +1,6 @@
 import { loadSiteConfig } from '@pdf-tools/config';
 import { exampleProduction } from '@pdf-tools/config/example';
+import { tools } from '@pdf-tools/tools';
 import { expect, test } from 'vitest';
 import { checkBuild, type BuiltFiles } from './check-build.ts';
 
@@ -55,9 +56,15 @@ test('refuses a tool on the public site that only staging may have', () => {
   const production = loadSiteConfig(exampleProduction);
   const name = 'en/redact-pdf/index.html';
   const expected = `${name} belongs to a tool that is not published yet`;
+  const held = tools.map((one) =>
+    one.id === 'redact' ? { ...one, stagingOnly: true as const } : one,
+  );
   for (const site of ['shell', 'tool'] as const) {
-    expect(checkBuild(site, new Map([[name, '']]), production)).toContain(expected);
-    expect(checkBuild(site, new Map([[name, '']]), config)).not.toContain(expected);
+    const files = new Map([[name, '']]);
+    expect(checkBuild(site, files, production, held)).toContain(expected);
+    expect(checkBuild(site, files, config, held)).not.toContain(expected);
+    // Published since D-123.
+    expect(checkBuild(site, files, production)).not.toContain(expected);
   }
 });
 

@@ -79,7 +79,7 @@ The criteria are those of `SPECS.md` 11.2.
 | `crop-image` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
 | `bates` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
 | `compare` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
-| `redact` | 1, 2, 3, 5, 6, 7, 8, 9, on staging only | **4**, as above, and the check by the owner (D-114) |
+| `redact` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
 
 ## In progress
 
@@ -151,7 +151,7 @@ The steps are in `docs/LAUNCH.md`.
 | Apply to Google AdSense | Applied. Google checks `ads.txt` (D-102). No ads are on |
 | After approval: Auto ads off, nine ad units, the European message, see `docs/LAUNCH.md` | Waits for Google |
 | Decide whether `tool-side-lower` is on from the start | Done: off, to be revisited with real income data (D-107) |
-| Try to break `redact` on staging, see `docs/tools/redact.md`, "Trying to break it". Then decide on publishing it (D-114) | Ready to start |
+| Try to break `redact` on staging, see `docs/tools/redact.md`, "Trying to break it". Then decide on publishing it (D-114) | Done: nothing found under the boxes, so it is published (D-123) |
 | Read the Arabic of the new tools, see `docs/sessions/S22-texts.md` | Done: corrections made in S23 |
 | Read the Arabic of `crop`, `crop-image` and `header-footer`, see `docs/sessions/S23-texts.md` | Ready to start |
 | Read the Arabic of the new tool, the new questions and the 12 changed descriptions, see `docs/sessions/S15-texts.md` | Done: approved with four changes, made in S16 (D-096) |
@@ -185,7 +185,7 @@ See `DECISIONS.md`, section Pending.
 - The Windows build of WebKit cannot create OPFS files in tests, so that check finds nothing there to protect.
 - Chromium's emulation of a phone's screen density lays out frames of other origins too narrow. The mobile test profile uses density 1. Checked with a real density: not a fault of the site.
 - Cloudflare adds `NEL` and `Report-To` headers on workers.dev, so some browsers report failed connections to it. It cannot be turned off there, and stays on for the public site too (D-101). The privacy page says so.
-- Cropping hides and does not delete. The pages say so. `redact` deletes, and is on staging only.
+- Cropping hides and does not delete. The pages say so. `redact` deletes.
 - Filling in a form of both kinds (AcroForm and XFA) removes its XFA part. A form of XFA alone cannot be filled in. See `docs/tools/signing.md`.
 - The engine alone gives Arabic text in the wrong order. `packages/reading` puts it right for `pdf-to-text` and `compare`, measured on made-up files only. What stays wrong is in `docs/tools/pdf-to-text.md`.
 - Safari before 16.4 has no canvas in workers. There the page stands still for about 3 seconds while a PNG of 12 megapixels is made.

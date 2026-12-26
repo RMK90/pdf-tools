@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { loadSiteConfig } from '@pdf-tools/config';
 import { checkBuild, readBuild } from './check-build.ts';
+import { ciProblem, type WorkflowRun } from './ci-state.ts';
 import { withoutSiteSettings, type Target } from './targets.ts';
 import { workerConfig } from './worker-config.ts';
 
@@ -76,6 +77,20 @@ export function checkSource({ mainOnly }: { mainOnly: boolean }): void {
   } else if (git('branch', '-r', '--contains', 'HEAD').output === '') {
     fail('This commit is not on GitHub yet. Push it first: the site links to the exact source.');
   }
+}
+
+/** Production takes only a commit that CI on "main" found good (D-124). Needs the GitHub CLI. */
+export function checkCi(): void {
+  const { output: commit } = git('rev-parse', 'HEAD');
+  const { status, stdout } = spawnSync(
+    'gh',
+    ['run', 'list', '--branch=main', `--commit=${commit}`, '--json=name,status,conclusion'],
+    { encoding: 'utf8' },
+  );
+  if (status !== 0) fail('GitHub did not say how CI went. Run "gh auth status" and try again.');
+  const problem = ciProblem(JSON.parse(stdout) as WorkflowRun[]);
+  if (problem !== undefined) fail(`${problem} Nothing was uploaded.`);
+  console.log('CI on "main" is green for this commit.');
 }
 
 /** The same checks as CI, on a development build. */

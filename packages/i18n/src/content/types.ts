@@ -1,6 +1,8 @@
 export interface Question {
   readonly question: string;
   readonly answer: string;
+  /** A tool that does what is asked, after a few words. The link has the name of its page. */
+  readonly next?: { readonly text: string; readonly tool: string };
 }
 
 /** What is true of one exact need and of no other, from what was measured for it. */

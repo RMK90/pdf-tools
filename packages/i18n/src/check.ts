@@ -133,6 +133,14 @@ function checkPage(
     if (text.faq?.some(({ question, answer }) => isBlank(question) || isBlank(answer))) {
       problems.push('"faq" has a blank question or answer');
     }
+    const leadsTo = (faq: PageContent['faq'] | undefined) =>
+      faq?.map(({ next }) => next?.tool ?? '').join();
+    if (leadsTo(text.faq) !== leadsTo(reference?.faq)) {
+      problems.push('"faq" leads to other tools than in the reference');
+    }
+    if (text.faq?.some(({ next }) => next !== undefined && isBlank(next.text))) {
+      problems.push('"faq" has a link without words before it');
+    }
     problems.push(...checkDetails(text.details, reference?.details));
     return problems.map((problem) => `${id} (${locale}): ${problem}`);
   });

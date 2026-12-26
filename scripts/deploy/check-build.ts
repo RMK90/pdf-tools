@@ -18,7 +18,12 @@ const LOCAL_ORIGIN =
   /(?:https?:)?\/\/(?:localhost|[\w-]+\.localhost|127(?:\.\d{1,3}){3}|\[::1\]|0\.0\.0\.0)(?::\d+)?/gi;
 
 /** Lists what is wrong with a build that is about to be published. Empty if nothing is. */
-export function checkBuild(site: Site, files: BuiltFiles, config: SiteConfig): string[] {
+export function checkBuild(
+  site: Site,
+  files: BuiltFiles,
+  config: SiteConfig,
+  all = tools,
+): string[] {
   const problems: string[] = [];
   const required = [
     '_headers',
@@ -34,8 +39,8 @@ export function checkBuild(site: Site, files: BuiltFiles, config: SiteConfig): s
     ...(site === 'shell' || isHiddenFromSearch(config) ? ['robots.txt'] : []),
   ];
   for (const name of required) if (!files.has(name)) problems.push(`${name} is missing`);
-  const published = new Set(publishedTools(tools, config.siteEnv).map(({ id }) => id));
-  const early = tools
+  const published = new Set(publishedTools(all, config.siteEnv).map(({ id }) => id));
+  const early = all
     .filter(({ id }) => !published.has(id))
     .flatMap(({ slugs }) => Object.values(slugs));
   for (const name of files.keys())

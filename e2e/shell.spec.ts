@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { expect, test } from '@playwright/test';
-import { createTranslator, toolContent } from '@pdf-tools/i18n';
+import { createTranslator, locales, toolContent, type Locale } from '@pdf-tools/i18n';
 import { groupTools } from '@pdf-tools/tools';
 import { chooseFiles, openTool, pdfFile, toolPages } from './frame.ts';
 import { isInjectedLocally } from './no-network.ts';
@@ -389,3 +389,18 @@ test('the tool and the page around it are one surface in both colour schemes', a
     );
   }
 });
+
+for (const locale of Object.keys(locales) as Locale[]) {
+  test(`${locale}: the answer about hidden parts on the page of crop leads to redact`, async ({
+    page,
+  }) => {
+    const [crop, redact] = ['crop', 'redact'].map((id) =>
+      toolPages.find((item) => item.id === id && item.locale === locale),
+    );
+    await page.goto(crop?.path ?? '');
+    const link = page.locator('[data-answer-link] a');
+    await expect(link).toHaveText(toolContent.redact?.page[locale].h1 ?? '-');
+    await link.click();
+    await expect(page).toHaveURL(new URL(redact?.path ?? '', page.url()).href);
+  });
+}
