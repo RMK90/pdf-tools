@@ -1,6 +1,6 @@
 # Take out what is under a box
 
-How `redact` works. Code: `packages/pdf-core/src/redact/`, `packages/ui/src/redact-tool.tsx`, `packages/ui/src/redact-report.tsx`. On staging only until the owner has checked it (D-114): `stagingOnly` in the registry leaves it out of the build of the public site, and `scripts/deploy/check-build.ts` refuses a build that has it.
+How `redact` works. Code: `packages/pdf-core/src/redact/`, `packages/ui/src/redact-tool.tsx`, `packages/ui/src/redact-report.tsx`. Public since the owner tried it on staging with files from other programs and found nothing left under the boxes (D-114, D-123).
 
 ## What goes
 

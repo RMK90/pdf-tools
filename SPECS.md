@@ -339,7 +339,7 @@ Built before the gateway by decision of the owner (D-111, D-112), in this order.
 | `crop-image` | A drawn box, fixed ratios, an exact size in pixels or centimetres, or a circle |
 | `bates` | One sequence of numbers over several files |
 | `compare` | Text and visual differences between two files |
-| `redact` | Remove content under redaction areas, not just cover it; verify by re-extraction. On staging only until the owner has checked it (D-114) |
+| `redact` | Remove content under redaction areas, not just cover it; verify by re-extraction. Checked by the owner and public (D-114, D-123) |
 
 ### Phase 2, tier 2, no AI
 

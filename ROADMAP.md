@@ -42,7 +42,7 @@ Suggested batches, one or two sessions each:
 
 **Goal:** tier 2 pipeline and the rule-based Arabic layer.
 
-**Batch before the gateway: browser tools (D-111, D-112).** Built in S22 while the gates of Phase 0 and Phase 1 are still open, since they need no server: `repair`; `convert-image` and `compress-image`; the Arabic text library and `pdf-to-text`; `crop-image`; `bates`; `compare`; `redact`, which stays on staging until the owner has checked it (D-114).
+**Batch before the gateway: browser tools (D-111, D-112).** Built in S22 while the gates of Phase 0 and Phase 1 are still open, since they need no server: `repair`; `convert-image` and `compress-image`; the Arabic text library and `pdf-to-text`; `crop-image`; `bates`; `compare`; `redact`, public since the owner checked it (D-114, D-123).
 
 1. Gateway, queue, sandboxed CPU worker, proof-of-work, rate limits, deletion guarantees
 2. `office-to-pdf`
