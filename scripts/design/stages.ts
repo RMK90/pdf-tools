@@ -107,7 +107,7 @@ try {
     const frame = page.frameLocator('#tool-frame iframe');
     const start = frame.locator('[data-action=start]');
     if ((await start.count()) === 0) return;
-    if (id === 'split') await frame.locator('[data-way=every] button').click();
+    if (id === 'split') await frame.locator('.page-gap').nth(2).click();
     if (id === 'extract-pages' || id === 'delete-pages') {
       await frame.locator('[role=gridcell]').first().click();
     }

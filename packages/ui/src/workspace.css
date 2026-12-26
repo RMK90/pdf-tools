@@ -176,8 +176,41 @@
   [data-fills] > .start > .button {
     inline-size: 100%;
   }
+  /* In a split the page scrolls, and nothing in it does. The bar has a line for the files. */
+  [data-split] .page-scroller {
+    max-block-size: none;
+    overflow: visible;
+  }
+  .files-sheet .part-scroller {
+    overflow: visible;
+  }
+  .files-sheet .parts-title {
+    display: none;
+  }
+  .split-ways > .number {
+    max-inline-size: none;
+  }
+  .split-ways[data-has-field='true'] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
+  }
+  .split-ways > :is(.split-ask, .parts-note) {
+    grid-column: 1 / -1;
+  }
+  [data-lists-files='true'] > .start-says {
+    display: flex;
+    align-items: center;
+    order: -1;
+    min-block-size: var(--size-control);
+  }
+  [data-lists-files='true']:has(> .files-line) > .start-says {
+    display: none;
+  }
+  html:has([data-lists-files='true']) {
+    scroll-padding-block-end: 8rem;
+  }
   /* What gets the focus is not left under the button. */
-  html:has([data-fills]) {
+  html:has([data-fills]):not(:has([data-lists-files='true'])) {
     scroll-padding-block-end: 6rem;
   }
 }
@@ -260,30 +293,15 @@
     overflow: visible;
   }
 
-  /* The files of a split, with little above them, so that three can be seen. */
-  .workspace-side .ways {
-    gap: 0;
-  }
-  .workspace-side .ways .choice {
-    min-block-size: 2.5rem;
-  }
-  .workspace-side .way-content {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-  }
-  .workspace-side .way-content > .button:first-child {
-    grid-column: 1 / -1;
-  }
-  .workspace-side :is(.ways ~ .page-tools, .parts-status > .page-tools) > .button {
+  /* The files that pages are picked for, with little above them. */
+  .workspace-side .parts-status > .page-tools > .button {
     padding-inline: var(--space-3);
   }
-  .workspace-side .parts-note {
-    min-block-size: 0;
+  .workspace-side > .parts[data-cuts] {
+    grid-template-rows: auto minmax(0, 1fr);
+    align-content: start;
   }
-  .workspace-side .parts-note:empty {
-    margin-block-end: calc(-1 * var(--space-3));
-  }
-  .workspace-side > .parts {
+  .workspace-side > .parts:not([data-cuts]) {
     grid-template: 'status status' auto 'title tools' auto 'list list' minmax(0, 1fr) / auto minmax(
         0,
         1fr
@@ -301,12 +319,14 @@
     grid-area: tools;
     justify-content: end;
   }
-  .workspace-side .parts-title {
+  .workspace-side .parts:not([data-cuts]) > .parts-title {
     grid-area: title;
   }
   .workspace-side .part-scroller {
-    grid-area: list;
     align-self: start;
+  }
+  .workspace-side .parts:not([data-cuts]) > .part-scroller {
+    grid-area: list;
   }
   .workspace-side .part-row {
     --size-control: 2.5rem;
@@ -347,8 +367,8 @@
   }
 }
 
-/* In a window with room for all of the ways and a file, the list of files takes what is left. */
-@media (width >= 48rem) and (height >= 54rem) {
+/* Only the list of the files of a split stands there, so it takes the room and scrolls. */
+@media (width >= 48rem) {
   .workspace-side:has(> .parts) {
     display: flex;
     flex-direction: column;

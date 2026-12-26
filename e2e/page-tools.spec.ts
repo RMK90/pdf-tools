@@ -5,6 +5,7 @@ import { unzipSync } from 'fflate';
 import { chooseFiles, openTool, pdfFile, resultLink } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
 import {
+  chooseWay,
   controls,
   download,
   dragPage,
@@ -23,6 +24,7 @@ import {
 const byPointer: Record<string, (page: Page, frame: Frame, ui: Ui) => Promise<void>> = {
   // Two groups of neighbouring pages, chosen by clicking, give two files.
   split: async (page, frame, ui) => {
+    await chooseWay(frame, 'pick');
     for (const number of [1, 2, 3]) await press(ui.cell(number));
     await press(ui.button(ui.t('parts.add')));
     for (const number of [4, 5]) await press(ui.cell(number));
@@ -212,6 +214,7 @@ for (const { path, locale, id } of pageTools) {
 
     test('works with the keyboard alone', async ({ page }) => {
       const { frame, ui } = await open(page, path, locale, id);
+      if (id === 'split') await chooseWay(frame, 'pick');
       await ui.focused.focus();
       await expect(ui.focused).toHaveAccessibleName(pageName(ui.t('pages.page', { number: 1 })));
       const forward = locales[locale].dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
@@ -234,6 +237,7 @@ for (const { path, locale, id } of pageTools) {
     test('has no accessibility problems, and fits the narrowest phone', async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 640 });
       const { frame, ui } = await open(page, path, locale, id);
+      if (id === 'split') await chooseWay(frame, 'pick');
       await press(ui.cell(2));
       const { violations } = await new AxeBuilder({ page }).analyze();
       expect(violations.map(({ id, nodes }) => [id, nodes.map((node) => node.html)])).toEqual([]);

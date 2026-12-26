@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { createTranslator } from './translate.ts';
+import { catalogues, createTranslator } from './translate.ts';
 
 test('translates with the catalogue of the locale', () => {
   expect(createTranslator('en')('nav.language')).toBe('Language');
@@ -18,4 +18,21 @@ test('call sites are type-checked', () => {
   expect(() => t('footer.source', { version: 'x' })).toThrow();
   // @ts-expect-error count must be a number
   expect(() => t('files.pages', { count: '2' })).toThrow();
+});
+
+test('on a touch screen, every message that says "click" says "tap"', () => {
+  const clicks = { en: /\bclick/i, ar: /انقر|النقر/ } as const;
+  for (const locale of ['en', 'ar'] as const) {
+    const entries = Object.entries(catalogues[locale]).map(
+      ([key, message]) => [key, JSON.stringify(message)] as const,
+    );
+    const texts = new Map(entries);
+    for (const [key, text] of entries) {
+      if (key.endsWith('.tap')) expect(text, key).not.toMatch(clicks[locale]);
+      else if (clicks[locale].test(text)) expect([...texts.keys()]).toContain(`${key}.tap`);
+    }
+  }
+  expect(createTranslator('en')('text.how')).toContain('click');
+  expect(createTranslator('en', { isTouch: true })('text.how')).toContain('tap');
+  expect(createTranslator('ar', { isTouch: true })('nav.language')).toBe('اللغة');
 });

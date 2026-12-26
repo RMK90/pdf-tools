@@ -37,23 +37,26 @@ Proof: `e2e/one-scrollbar.spec.ts`, for every tool.
 - Beside the page, one thing scrolls at most: the panel (`.workspace-side`), or one list in it, never both.
 - A list that draws only its rows in view does not scroll by itself there. `scroll-box.ts` finds what scrolls it, so
   the styles decide. Name a new list in the rule in `workspace.css`, and use `useSeen`, `seenOf` and `showIn`.
-- `split` is the exception: from 54 rem of height its list of files takes the room that is left and scrolls, and the
-  panel does not. Three files fit in a window of 900 pixels. In a lower one the panel scrolls, with all of the list.
+- `split` is the exception: its list of files takes the room that is left and scrolls, at any height, and the panel
+  does not.
 - `compare` gives its list what is left, too.
-- Below 48 rem of width, lists keep their own height and scroll by themselves, as before.
+- On a narrow screen the page of `split` scrolls, and nothing in it. Its list of files opens over the page. The other
+  tools still have lists and grids there that keep their own height and scroll by themselves.
 
 ## What stands on the stage
 
 | Tools | Stage |
 | --- | --- |
-| `split`, `extract-pages`, `delete-pages`, `reorder`, `rotate`, `pdf-to-images` | The grid of pages. About five in a row on a wide screen and two on a phone, with a button each for larger and smaller. Its box is as high as its pages, up to the room there is |
+| `split`, `extract-pages`, `delete-pages`, `reorder`, `rotate`, `pdf-to-images` | The grid of pages. About five in a row on a wide screen and two on a phone, three in `split`, with a button each for larger and smaller. Its box is as high as its pages, up to the room there is |
 | Those with `run.stage` | One page, large, to work on |
 | All others | `FileView`: the first page, or the picture, with the others one step away. `images-to-pdf` shows the page as it will be made. Picture tools say the size now and the size to come |
 
 - `pdf-to-images` also shows one page with the pixels it will get (`sample-page.tsx`), counted as the engine does.
 - `convert-image` and `compress-image` say what the first result will weigh by making it, 0.3 seconds after the last
   change, apart from any job. They do so only where that does not hold the page (`tryOut`).
-- In `split`, each automatic way is one choice that shows its own field, and one button divides the pages.
+- In `split`, each way applies as soon as it is chosen, and again as its field changes: `split.md`.
+- What the tool says about clicking says "Tap" where a finger is the pointer. A message with "click" has a twin with
+  the ending `.tap`, in both languages; a test finds the ones without. The pages around the tool keep "Click".
 - In `header-footer`, a place with text also says it at a size that can be read, beside the place. The page itself
   stays true to the result.
 

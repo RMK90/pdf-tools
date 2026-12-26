@@ -1,5 +1,5 @@
 import { formatRanges, pagesIn, parseRanges, type RangeError } from './ranges.ts';
-import { editParts, emptyPlan, type PartEdit, type SplitPlan } from './split-parts.ts';
+import { editParts, outputParts, startPlan, type PartEdit, type SplitPlan } from './split-parts.ts';
 
 export type Rotation = 0 | 90 | 180 | 270;
 
@@ -115,7 +115,7 @@ export type PageNotice =
   | { readonly type: 'part-placed'; readonly part: number; readonly position: number }
   | { readonly type: 'parts-made'; readonly count: number }
   | { readonly type: 'parts-cleared' }
-  | { readonly type: 'no-bookmarks' }
+  | { readonly type: 'cuts-removed' }
   | { readonly type: 'undone' }
   | { readonly type: 'redone' }
   | { readonly type: 'reset' };
@@ -132,7 +132,7 @@ export function initialPages(
     rangeText: '',
     rangeError: undefined,
     anchor: undefined,
-    plan: emptyPlan(),
+    plan: startPlan(shapes.length),
     past: [],
     future: [],
   };
@@ -156,11 +156,20 @@ export function editPages(state: PagesState, edit: PageEdit): Edited {
 function remember(before: PagesState, after: PagesState): PagesState {
   // Which part is active is where the next pages go, not a change to undo.
   if (after.items === before.items && sameParts(after.plan, before.plan)) return after;
+  // A number is typed digit by digit, and a size is worked out later. That is one step, not many.
+  const isSameStep =
+    before.plan.isAsMade && after.plan.isAsMade && before.plan.way === after.plan.way;
+  if (isSameStep) return { ...after, future: [] };
   const past = [...before.past, { items: before.items, plan: before.plan }].slice(-MAX_STEPS);
   return { ...after, past, future: [] };
 }
 
 const sameParts = (one: SplitPlan, other: SplitPlan) =>
+  one.way === other.way &&
+  one.every === other.every &&
+  one.limit === other.limit &&
+  one.out === other.out &&
+  one.isWaiting === other.isWaiting &&
   one.parts.length === other.parts.length &&
   one.parts.every((part, index) => part === other.parts[index]);
 
@@ -313,8 +322,7 @@ function editOnce(state: PagesState, edit: Exclude<PageEdit, { type: 'undo' | 'r
 
 function editPlan(state: PagesState, edit: PartEdit): Edited {
   const context = { count: state.items.length, chapters: state.chapters };
-  const { plan, moved, problem } = editParts(state.plan, edit, context);
-  if (problem !== undefined) return { state, notice: { type: 'no-bookmarks' } };
+  const { plan, moved } = editParts(state.plan, edit, context);
   if (plan === state.plan) return { state, notice: undefined };
   const next = { ...state, plan };
   const part = plan.active + 1;
@@ -362,16 +370,31 @@ function editPlan(state: PagesState, edit: PartEdit): Edited {
         state: next,
         notice: { type: 'part-placed', part: edit.from + 1, position: edit.to + 1 },
       };
-    case 'preset':
-      return { state: next, notice: { type: 'parts-made', count: plan.parts.length } };
+    case 'way':
+    case 'cut':
+    case 'leave-out':
+    case 'every':
+    case 'limit':
+    case 'sized':
+      return { state: next, notice: filesMade(plan) };
     case 'rest':
       return {
         state: next,
         notice: { type: 'part-pages', part, count: plan.parts.at(-1)?.length ?? 0, moved: 0 },
       };
     case 'clear':
-      return { state: next, notice: { type: 'parts-cleared' } };
+      return {
+        state: next,
+        notice: { type: plan.way === 'pick' ? 'parts-cleared' : 'cuts-removed' },
+      };
   }
+}
+
+function filesMade(plan: SplitPlan): PageNotice | undefined {
+  if (plan.isWaiting) return undefined;
+  const count = outputParts(plan).length;
+  if (plan.way !== 'pick' && plan.parts.length === 1) return { type: 'cuts-removed' };
+  return count === 0 ? undefined : { type: 'parts-made', count };
 }
 
 /** The pages the result will have, in order. */

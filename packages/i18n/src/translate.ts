@@ -26,11 +26,24 @@ type Translator<Result> = <K extends MessageKey>(
 
 export type Translate = Translator<string>;
 
-export function createTranslator(locale: Locale): Translate {
-  return (key, ...values) => formatMessage(locale, catalogues[locale][key], values[0]);
+export interface Device {
+  /** People tap here rather than click: a message with a twin called "….tap" is said by that one. */
+  readonly isTouch?: boolean;
+}
+
+const messageOf = (locale: Locale, key: MessageKey, { isTouch = false }: Device) => {
+  const catalogue: Catalogue = catalogues[locale];
+  return (isTouch ? catalogue[`${key}.tap`] : undefined) ?? catalogues[locale][key];
+};
+
+export function createTranslator(locale: Locale, device: Device = {}): Translate {
+  return (key, ...values) => formatMessage(locale, messageOf(locale, key, device), values[0]);
 }
 
 /** For messages with inserted values in HTML: wrap each part of type "value" in <bdi>. */
-export function createPartsTranslator(locale: Locale): Translator<MessagePart[]> {
-  return (key, ...values) => formatParts(locale, catalogues[locale][key], values[0]);
+export function createPartsTranslator(
+  locale: Locale,
+  device: Device = {},
+): Translator<MessagePart[]> {
+  return (key, ...values) => formatParts(locale, messageOf(locale, key, device), values[0]);
 }

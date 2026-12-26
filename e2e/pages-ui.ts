@@ -38,7 +38,7 @@ export function controls(frame: Frame, locale: Locale, id: string) {
   const button = (name: string) => frame.getByRole('button', { name, exact: true });
   return {
     grid: frame.getByRole('grid'),
-    cells: frame.getByRole('gridcell'),
+    cells: frame.locator('.page-cell'),
     // Named "Page 3", or with more after a comma: "Page 3, in file 2" or "Page 3, at position 1".
     cell: (number: number) =>
       frame.getByRole('gridcell', { name: pageName(t('pages.page', { number })) }),
@@ -70,6 +70,43 @@ export async function open(
   await expect(ui.cells.first()).toBeVisible();
   return { frame, ui };
 }
+
+export type SplitWay = 'cuts' | 'every' | 'pages' | 'size' | 'bookmarks' | 'pick';
+
+/** How to split: buttons beside one another, and one list of them on a phone. */
+export async function chooseWay(frame: Frame, way: SplitWay): Promise<void> {
+  const list = frame.locator('select[data-ways]');
+  const radio = frame.locator(`[data-way=${way}] input`);
+  await expect(list.or(radio)).toBeVisible();
+  if ((await list.count()) > 0) {
+    await list.selectOption(way);
+    await expect(list).toHaveValue(way);
+  } else {
+    await radio.check();
+  }
+}
+
+/** On a phone the list of files opens over the page. Beside the pages it is there already. */
+export async function showFiles(frame: Frame): Promise<void> {
+  const line = frame.locator('[data-files]');
+  if ((await line.count()) > 0) await press(line);
+  await expect(frame.locator('.parts')).toBeVisible();
+}
+export async function hideFiles(frame: Frame): Promise<void> {
+  const close = frame.locator('.files-sheet [data-close]');
+  if ((await close.count()) > 0) await press(close);
+  await expect(frame.locator('.files-sheet')).toHaveCount(0);
+}
+
+/** Does something in the list of files, wherever it stands. */
+export async function inFiles(frame: Frame, act: () => Promise<void>): Promise<void> {
+  await showFiles(frame);
+  await act();
+  await hideFiles(frame);
+}
+
+/** The place to cut after a page, by the name that people see or hear. */
+export const cutAfter = (ui: Ui, page: number): Locator => ui.button(ui.t('parts.cut', { page }));
 
 /** The same for a checkbox or radio button, which has to be marked afterwards. */
 export async function tick(control: Locator): Promise<void> {

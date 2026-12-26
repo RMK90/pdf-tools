@@ -1,24 +1,30 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef } from 'preact/hooks';
 
 /**
  * Long lists draw only their rows in view. Which box scrolls them is for the styles to say: the box
- * of the list itself, or the panel around it, so that never one scrolls inside the other.
+ * of the list itself, the panel around it, or else the page, so that never one scrolls in another.
  */
 export function scrollerOf(box: HTMLElement): HTMLElement {
   for (let at: HTMLElement | null = box; at !== null; at = at.parentElement) {
     if (/auto|scroll/.test(getComputedStyle(at).overflowY)) return at;
   }
-  return box;
+  return pageOf(box);
 }
 
+const pageOf = ({ ownerDocument }: HTMLElement): HTMLElement => ownerDocument.documentElement;
+
 /** How far down in what scrolls the box begins. */
-const startIn = (scroller: HTMLElement, box: HTMLElement): number =>
-  scroller === box
-    ? 0
-    : box.getBoundingClientRect().top -
-      scroller.getBoundingClientRect().top -
-      scroller.clientTop +
-      scroller.scrollTop;
+const startIn = (scroller: HTMLElement, box: HTMLElement): number => {
+  if (scroller === box) return 0;
+  // The page moves as a whole, so its own place says how far it is scrolled.
+  if (scroller === pageOf(box)) return box.getBoundingClientRect().top + scroller.scrollTop;
+  return (
+    box.getBoundingClientRect().top -
+    scroller.getBoundingClientRect().top -
+    scroller.clientTop +
+    scroller.scrollTop
+  );
+};
 
 /** What can be seen of a box: how far it is scrolled, and the height there is for it. */
 export function seenOf(box: HTMLElement): { readonly top: number; readonly height: number } {
@@ -31,10 +37,11 @@ export function seenOf(box: HTMLElement): { readonly top: number; readonly heigh
 export function showIn(box: HTMLElement, from: number, to: number): void {
   const scroller = scrollerOf(box);
   const start = startIn(scroller, box);
+  // What the main button covers at the end of the page is not in view.
+  const covered = Number.parseFloat(getComputedStyle(scroller).scrollPaddingBlockEnd) || 0;
+  const height = scroller.clientHeight - covered;
   if (start + from < scroller.scrollTop) scroller.scrollTop = start + from;
-  else if (start + to > scroller.scrollTop + scroller.clientHeight) {
-    scroller.scrollTop = start + to - scroller.clientHeight;
-  }
+  else if (start + to > scroller.scrollTop + height) scroller.scrollTop = start + to - height;
 }
 
 /** Calls back when other parts of the box may have come into view: it or what is around it changed. */
@@ -53,31 +60,15 @@ export function useSeen(find: () => HTMLElement | null, onSeen: (box: HTMLElemen
     look();
     const observer = new ResizeObserver(look);
     observer.observe(box);
-    const panel = box.closest('.workspace-side');
+    const panel = box.closest('.workspace-side, .files-sheet');
     if (panel !== null) observer.observe(panel);
     // Scrolling does not bubble, but it can be caught on its way down.
     document.addEventListener('scroll', onScroll, { capture: true, passive: true });
+    addEventListener('resize', look);
     return () => {
       observer.disconnect();
       document.removeEventListener('scroll', onScroll, { capture: true });
+      removeEventListener('resize', look);
     };
   }, []);
-}
-
-/** Whether the options stand beside the page, as in workspace.css. */
-const BESIDE = '(width >= 48rem)';
-export function useIsBeside(): boolean {
-  const [isBeside, setIsBeside] = useState(() => matchMedia(BESIDE).matches);
-  useEffect(() => {
-    const query = matchMedia(BESIDE);
-    const change = () => {
-      setIsBeside(query.matches);
-    };
-    change();
-    query.addEventListener('change', change);
-    return () => {
-      query.removeEventListener('change', change);
-    };
-  }, []);
-  return isBeside;
 }

@@ -60,9 +60,10 @@ const ALL_IN_VIEW_DRAWN = `() => {
   const scroller = document.querySelector('.page-scroller');
   if (!scroller) return false;
   const box = scroller.getBoundingClientRect();
-  const cells = [...document.querySelectorAll('[role=gridcell]')].filter((cell) => {
+  const cells = [...document.querySelectorAll('.page-cell')].filter((cell) => {
     const { top, bottom } = cell.getBoundingClientRect();
-    return bottom > box.top && top < box.bottom;
+    // On a phone the grid of a split is as long as its pages, and the window shows a part of it.
+    return bottom > Math.max(box.top, 0) && top < Math.min(box.bottom, innerHeight);
   });
   return cells.length > 0 && cells.every((cell) => {
     const image = cell.querySelector('img');
@@ -144,10 +145,10 @@ interface WorkTimes {
   readonly stall: number;
 }
 
-/** From a click on a button of the tool until the frame says what changed, and the longest stall. */
-const measureClick = (name: string, said: string) => `new Promise((resolve) => {
+/** From choosing a way to split until the frame says what changed, and the longest stall. */
+const measureWay = (way: string, said: string) => `new Promise((resolve) => {
   const status = document.querySelector('[role=status]');
-  const button = [...document.querySelectorAll('button')].find((found) => found.textContent === ${JSON.stringify(name)});
+  const button = document.querySelector('[data-way=${way}] input');
   const began = performance.now();
   let stall = 0, last = began;
   const tick = setInterval(() => {
@@ -360,23 +361,19 @@ async function measure(browserName: string, type: Engine, splitsAll: boolean): P
     );
 
     const splitting = await openTool(browser, 'split', files.long);
-    await splitting.frame.locator('[data-way=pages] input').check();
     const parts = await traced(
       splitting.frame,
       'plan 2000 parts',
       await splitting.frame.evaluate<WorkTimes>(
-        measureClick(t('parts.apply'), t('parts.made', { count: 2000 })),
+        measureWay('pages', t('parts.made', { count: 2000 })),
       ),
     );
     const sizing = await openTool(browser, 'split', files.large);
-    await sizing.frame.locator('[data-way=size] input').check();
     // Eleven files of at most 10 MB, the size that the tool starts with.
     const bySize = await traced(
       sizing.frame,
       'parts by size',
-      await sizing.frame.evaluate<WorkTimes>(
-        measureClick(t('parts.apply'), t('parts.made', { count: 11 })),
-      ),
+      await sizing.frame.evaluate<WorkTimes>(measureWay('size', t('parts.made', { count: 11 }))),
     );
     await sizing.page.close();
     const split = splitsAll

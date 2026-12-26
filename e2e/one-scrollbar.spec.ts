@@ -1,7 +1,7 @@
 import { locales, type Locale } from '@pdf-tools/i18n';
 import { expect, test, type Frame } from '@playwright/test';
 import { chooseFiles, openTool, pdfFile, toolPages, unfold } from './frame.ts';
-import { open, tool } from './pages-ui.ts';
+import { chooseWay, hideFiles, open, showFiles, tool } from './pages-ui.ts';
 import { filesFor } from './tool-files.ts';
 
 /** Beside the page, one thing scrolls at most, see docs/tools/workspace.md. */
@@ -24,7 +24,7 @@ for (const locale of both) {
     [1280, 900],
     [1920, 1080],
   ] as const) {
-    test(`split, ${locale}, ${String(width)} x ${String(height)}: three files fit, and of twelve only their list scrolls`, async ({
+    test(`split, ${locale}, ${String(width)} x ${String(height)}: three files fit, and of many only their list scrolls`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height });
@@ -33,42 +33,90 @@ for (const locale of both) {
         tool('split', locale),
         locale,
         'split',
-        pdfFile('report.pdf', 12),
+        pdfFile('report.pdf', 24),
       );
-      const rows = frame.locator('.part-row');
+      const rows = frame.locator('.cut-file');
+      await chooseWay(frame, 'every');
       const divide = async (every: number, files: number) => {
-        await frame.locator('[data-way=every] input[type=radio]').check();
         await frame.getByLabel(ui.t('parts.everyCount'), { exact: true }).fill(String(every));
-        await frame.locator('.way-content .button').click();
-        await expect(ui.start).toBeEnabled();
         await expect(rows.first()).toHaveAttribute('aria-setsize', String(files));
       };
-      await divide(4, 3);
-      for (const way of ['every', 'pages', 'bookmarks', 'size']) {
-        await frame.locator(`[data-way=${way}] input[type=radio]`).check();
-        await expect.poll(() => scrolling(frame), way).toEqual([]);
-      }
-      await expect(rows).toHaveCount(3);
-      // All of the last row can be seen, above the button.
-      await expect(rows.last()).toBeInViewport({ ratio: 1 });
-      await expect(ui.start).toBeInViewport({ ratio: 1 });
-      for (const title of await rows.locator('.part-title').all()) {
-        await expect(title).toContainText(ui.t('parts.file', { number: 1 }).replace('1', ''));
-        expect(await title.evaluate((box) => box.scrollWidth <= box.clientWidth)).toBe(true);
-      }
+      const threeFit = async () => {
+        await expect(rows).toHaveCount(3);
+        // All of the last row can be seen, above the button.
+        await expect(rows.last()).toBeInViewport({ ratio: 1 });
+        await expect(ui.start).toBeInViewport({ ratio: 1 });
+        expect(await scrolling(frame)).toEqual([]);
+      };
+      await divide(8, 3);
+      await threeFit();
       // Five pages stand in a row beside it, at least.
-      const columns = await frame.locator('.page-grid').getAttribute('aria-colcount');
+      const columns = await frame.locator('.page-grid').getAttribute('data-columns');
       expect(Number(columns)).toBeGreaterThanOrEqual(5);
-
-      await divide(1, 12);
+      await divide(1, 24);
       await expect.poll(() => scrolling(frame)).toEqual(['part-scroller']);
       await frame.locator('.part-scroller').evaluate((list) => {
         list.scrollTop = list.scrollHeight;
       });
-      await expect(frame.locator('[data-part-row="11"]')).toBeInViewport({ ratio: 1 });
+      await expect(frame.locator('[data-cut-file="23"]')).toBeInViewport({ ratio: 1 });
       await expect(ui.start).toBeInViewport({ ratio: 1 });
+
+      // The same where pages are picked for each file, with its name in full.
+      await chooseWay(frame, 'pick');
+      const picked = frame.locator('.part-row');
+      await expect(picked.first()).toHaveAttribute('aria-setsize', '24');
+      await expect.poll(() => scrolling(frame)).toEqual(['part-scroller']);
+      await chooseWay(frame, 'every');
+      await divide(8, 3);
+      await chooseWay(frame, 'pick');
+      await expect(picked).toHaveCount(3);
+      await expect(picked.last()).toBeInViewport({ ratio: 1 });
+      expect(await scrolling(frame)).toEqual([]);
+      for (const title of await picked.locator('.part-title').all()) {
+        await expect(title).toContainText(ui.t('parts.file', { number: 1 }).replace('1', ''));
+        expect(await title.evaluate((box) => box.scrollWidth <= box.clientWidth)).toBe(true);
+      }
     });
   }
+
+  test(`split, ${locale}, on a phone: the page scrolls, and nothing in it`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const { frame, ui } = await open(
+      page,
+      tool('split', locale),
+      locale,
+      'split',
+      pdfFile('report.pdf', 40),
+    );
+    /** The boxes that can scroll and hold more than they show, apart from the page itself. */
+    const within = () =>
+      frame.evaluate(() =>
+        [...document.querySelectorAll('body, body *')]
+          .filter((box) => /auto|scroll/.test(getComputedStyle(box).overflowY))
+          .filter((box) => box.scrollHeight > box.clientHeight + 1)
+          .map((box) => box.className),
+      );
+    await expect(frame.locator('.page-row').first().locator('.page-cell')).toHaveCount(3);
+    for (const way of ['cuts', 'every', 'pages', 'pick'] as const) {
+      await chooseWay(frame, way);
+      await expect.poll(within, way).toEqual([]);
+      await expect(ui.start).toBeInViewport({ ratio: 1 });
+    }
+    // The last pages are drawn as the page scrolls, and the button stays.
+    await frame.evaluate(() => {
+      document.documentElement.scrollTop = document.documentElement.scrollHeight;
+    });
+    await expect(frame.locator('[data-position="39"]')).toBeInViewport({ ratio: 0.9 });
+    await expect(ui.start).toBeInViewport({ ratio: 1 });
+    // The list lies over the page, which does not scroll meanwhile.
+    await showFiles(frame);
+    await expect.poll(within).toEqual(['files-sheet']);
+    expect(await frame.evaluate(() => getComputedStyle(document.documentElement).overflowY)).toBe(
+      'hidden',
+    );
+    await hideFiles(frame);
+    await expect(frame.locator('[data-files]')).toBeFocused();
+  });
 }
 
 for (const height of [900, 640]) {
@@ -80,7 +128,7 @@ for (const height of [900, 640]) {
       const frame = await openTool(page, path);
       await chooseFiles(frame, id === 'split' ? [pdfFile('report.pdf', 40)] : filesFor(id));
       await expect(frame.locator('[data-view]:visible').first()).toBeVisible(WORK);
-      if (id === 'split') await frame.locator('.way-content .button').click();
+      if (id === 'split') await chooseWay(frame, 'pages');
       const counted = async () => (await scrolling(frame)).length;
       await expect.poll(counted).toBeLessThanOrEqual(1);
       if ((await frame.locator('details[data-fold]').count()) > 0) await unfold(frame);

@@ -620,29 +620,136 @@
 .tile-actions .hint {
   flex-basis: 100%;
 }
-/* Each way to make the files at once, with its own field once it is chosen. */
-.ways {
-  display: grid;
-  gap: var(--space-1);
-  min-inline-size: 0;
-  border: 0;
-}
-.ways legend {
-  font-weight: var(--weight-strong);
-}
-.way {
-  padding-inline: var(--space-2);
-  border: 1px solid transparent;
-  border-radius: var(--radius-row);
-}
-.way[data-chosen='true'] {
-  border-color: var(--color-border-control);
-  background: var(--color-surface-raised);
-}
-.way-content {
+/* How to split, above the pages. */
+.split-ways {
   display: grid;
   gap: var(--space-2);
-  padding-block-end: var(--space-2);
+}
+.split-ways .choice-row {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+.split-ways legend {
+  padding: 0 0 var(--space-1);
+  font-weight: var(--weight-strong);
+}
+.split-ways label:not([data-way]) {
+  font-weight: var(--weight-strong);
+}
+.split-ask {
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-row);
+  background: var(--color-surface-raised);
+}
+.split-ask > p {
+  margin: 0 0 var(--space-2);
+}
+.split-hint {
+  margin: 0;
+}
+
+/* A place to cut, over the end of one page and the beginning of the next. */
+.page-gap {
+  --gap: 1.5rem;
+  display: grid;
+  position: absolute;
+  z-index: 1;
+  inset-block: 0;
+  inset-inline-end: calc(var(--gap) / -2);
+  /* The scissors are wider, and must not make the column so. */
+  grid-template-columns: 100%;
+  place-items: center;
+  inline-size: var(--gap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  cursor: pointer;
+}
+.page-gap::before {
+  position: absolute;
+  inset-block: var(--space-1);
+  inset-inline-start: calc(50% - 1px);
+  border-inline-start: 2px dashed var(--color-border-control);
+  content: '';
+  opacity: 0.55;
+}
+.page-gap[aria-pressed='true']::before {
+  inset-block: 0;
+  inset-inline-start: calc(50% - 2px);
+  border-inline-start: 4px solid var(--color-text);
+  opacity: 1;
+}
+/*
+ * Beyond the last page of a row there is less room. The place to hit is as large, and lies more over
+ * the page. The line stands beside the page all the same.
+ */
+.page-gap[data-at-end] {
+  --scissors: end;
+  inset-inline-end: calc(-1 * var(--beyond));
+}
+.page-gap[data-at-end]::before {
+  inset-inline: auto calc(var(--beyond) - 1px);
+}
+.page-gap[data-at-end][aria-pressed='true']::before {
+  inset-inline-end: calc(var(--beyond) - 2px);
+}
+.page-gap > span {
+  display: grid;
+  position: relative;
+  place-items: center;
+  justify-self: var(--scissors, center);
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: var(--radius-chip);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px var(--color-border-control);
+  opacity: 0;
+}
+.page-gap[aria-pressed='true'] > span {
+  background: var(--color-text);
+  color: var(--color-surface);
+}
+.page-gap:is(:hover, :focus-visible) > span {
+  opacity: 1;
+}
+.page-gap:is(:hover, :focus-visible)::before {
+  opacity: 1;
+}
+.page-gap:focus-visible {
+  outline: none;
+}
+.page-gap:focus-visible > span {
+  outline: var(--focus-ring);
+}
+/* What stands on the page itself comes first where both could be meant. */
+.page-cell:has(> .page-gap) {
+  cursor: default;
+}
+.page-cell > .page-enlarge {
+  z-index: 2;
+}
+@media (pointer: coarse) {
+  .page-gap {
+    --gap: 2.75rem;
+  }
+  .page-gap > span {
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    opacity: 1;
+  }
+  .page-gap .icon {
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+}
+.page-cell[data-out] .page-sheet {
+  opacity: 0.3;
+}
+.page-cell[data-out] .page-number {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
 }
 
 /* The files of a split. */
@@ -653,9 +760,8 @@
 .parts-status p {
   margin: 0 0 var(--space-2);
 }
-/* Two lines are kept free, so that a note does not change the height of the frame. */
-.parts-note {
-  min-block-size: 2lh;
+.parts-note:empty {
+  display: none;
 }
 .parts-note p {
   margin: 0;
@@ -749,6 +855,118 @@
   font-size: var(--text-small);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* The files between cuts: what will be made, one line each. */
+.cut-file {
+  display: grid;
+  position: absolute;
+  box-sizing: border-box;
+  inset-inline: 0;
+  grid-template-columns: 1.75rem minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-2);
+  padding-inline: var(--space-2);
+  border-block-end: 1px solid var(--color-border);
+  border-inline-start: 6px solid var(--part, var(--color-border-control));
+}
+.cut-file .part-swatch {
+  grid-area: auto;
+}
+.cut-file[data-out='true'] .part-swatch {
+  background: none;
+  color: var(--color-text-muted);
+}
+.cut-file-pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-2);
+  margin: 0;
+  line-height: 1.25;
+}
+.cut-file-pages .hint {
+  font-size: var(--text-small);
+}
+.cut-file[data-out='true'] strong {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}
+.cut-file .button {
+  min-block-size: var(--size-control);
+  padding-inline: var(--space-3);
+}
+.cut-file .button[aria-pressed='true'] {
+  background: var(--color-surface-pressed);
+}
+
+/* On the narrowest phones the buttons need the room. */
+@media (width < 24rem) {
+  [data-split] .stage-pages {
+    gap: 0;
+  }
+  [data-split] .stage-pages > span:not(.stage-gap) {
+    display: none;
+  }
+}
+
+/* On a phone: the files in one line, and their list over the page. */
+.files-line {
+  display: flex;
+  gap: var(--space-2);
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+.files-line > .button {
+  flex: none;
+  min-block-size: var(--size-control);
+  padding-inline: var(--space-3);
+}
+.files-line > [data-files] {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+.files-line > [data-files] > span {
+  overflow: hidden;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.files-line .icon {
+  flex: none;
+}
+.files-sheet {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: 100%;
+  max-block-size: none;
+  margin: 0;
+  padding: var(--space-3);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.files-sheet > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-block-end: var(--space-2);
+}
+.files-sheet h2 {
+  margin: 0;
+  font-size: var(--text-large);
+}
+html:has(.files-sheet[open]) {
+  overflow: hidden;
 }
 
 /* What was made, to look at. */

@@ -6,12 +6,14 @@ const money: Record<Locale, { readonly without: string; readonly withAds: string
   en: {
     without:
       'Ads will pay for this site. None are shown yet. When they are, Google will learn which page you opened, but ads can’t read your file.',
-    withAds: 'Ads pay for this site. They can’t read your file.',
+    withAds:
+      'Ads pay for this site. Google learns which page you opened, but ads can’t read your file.',
   },
   ar: {
     without:
       'ستموَّل تكاليف الموقع من الإعلانات، ولا يُعرض أي منها حتى الآن. وعندما تظهر، ستعرف Google أي صفحة فتحتها، لكن الإعلانات لن تستطيع قراءة ملفك.',
-    withAds: 'تموَّل تكاليف الموقع من الإعلانات، وهي لا تستطيع قراءة ملفك.',
+    withAds:
+      'الإعلانات تموّل هذا الموقع. تعرف Google أي صفحة فتحتها، لكن الإعلانات لا تستطيع قراءة ملفك.',
   },
 };
 
