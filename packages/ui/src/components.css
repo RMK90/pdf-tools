@@ -1762,7 +1762,6 @@
   inset-block-start: 0;
   inset-inline: 0;
   z-index: 3;
-  overflow: hidden;
   pointer-events: none;
 }
 .loading::before {
@@ -1776,14 +1775,17 @@
 .loading:has(p)::before {
   display: block;
 }
+/* In the empty tool, below the other words. */
 .loading > p {
-  padding: var(--space-2) var(--space-4);
+  position: absolute;
+  inset-block-start: calc(var(--picker-block-size) - 1rem);
+  inset-inline: 0;
+  text-align: center;
   color: var(--color-text-muted);
   font-size: var(--text-small);
 }
 /* With a file in place there is no room for the words, and the file says that it is opening. */
 [data-fills] > .loading > p {
-  position: absolute;
   clip-path: inset(50%);
 }
 @keyframes loading {
