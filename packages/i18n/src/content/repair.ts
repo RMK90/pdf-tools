@@ -6,110 +6,80 @@ export const repair: ToolContent<Locale> = {
     en: {
       title: 'Repair PDF online free - fix a corrupted or damaged PDF',
       description:
-        'Repair a PDF that is damaged or will not open, and see which pages came back and which did not. This PDF repair tool is free and uploads nothing.',
+        "Repair a PDF that's damaged or won't open, and see which pages came back. This free PDF repair tool runs in your browser, with nothing uploaded.",
       h1: 'Repair a PDF',
       intro:
-        'When a PDF won’t open, part of it is often still there. This PDF repair tool looks for the pages, puts them into a new file and tells you exactly what is missing. It works in your browser, on your device.',
+        "When a PDF won't open, some of it is often still there. This PDF repair tool finds the pages, puts them in a new file and tells you what's missing.",
       howTo: [
-        'Choose the damaged PDF file, or drop it on the tool.',
-        'Select “Repair the file”.',
-        'Read which pages came back, and whether any of them is empty.',
-        'Download the new file. Keep the damaged one until you have looked through the result.',
+        'Click Repair PDF.',
+        'Check which pages came back, and whether any are empty.',
+        'Download the new file, and keep the damaged one for now.',
       ],
       faq: [
         {
-          question: 'Which damage can be fixed?',
+          question: 'What kind of damage can be fixed?',
           answer:
-            'Damage to the structure of the file: a broken or missing table of contents that programs read first, a lost beginning, wrong lengths, or extra data in front. To fix a corrupted PDF of this kind, the tool finds the pages in the file itself and writes that structure again.',
+            'Broken structure: a missing page index, a lost beginning or extra data in front. To fix a corrupted PDF like this, its structure is rebuilt from the pages that are found.',
         },
         {
-          question: 'Why did nothing come back from my download?',
+          question: 'Why did nothing come back?',
           answer:
-            'Many PDF files keep the list of their pages at the very end. If a download stopped early, that part never arrived, and no program can work it out. Download the file again, or ask the sender for it once more.',
+            'A download probably stopped early. Many PDFs keep their page list at the very end, and without it no program can help. Download the file again.',
         },
         {
-          question: 'Why are some pages empty?',
+          question: "My PDF won't open. Is it damaged?",
           answer:
-            'The file still names those pages, but what was on them is gone. The tool gives the numbers of such pages, so that you know what to ask for. It also names pages with a picture that cannot be read.',
+            "Not always. It may need a password, or be another file type named .pdf. You'll see which. If no damage is found, try another program.",
         },
         {
-          question: 'Can the tool miss some damage?',
-          answer:
-            'Yes. It checks that every page can be read, that it shows something, and that its pictures are complete. It cannot tell that a word or a line is missing, or that a picture has wrong colours. Look through the pages before you rely on the new file.',
+          question: 'Is my file uploaded?',
+          answer: "No. It's repaired on your device, and your original isn't changed.",
         },
-        {
-          question: 'My PDF won’t open. Is it always damaged?',
-          answer:
-            'No. It may need a password, or be another kind of file with the ending .pdf. The tool tells you which. If it finds no damage, it changes nothing: try another program to open the file.',
-        },
-        {
-          question: 'What if the damaged file has a password?',
-          answer:
-            'The tool asks for it, and the repaired file needs the same one. If the part that holds the encryption is lost, the pages cannot be read any more, even with the right password.',
-        },
-        {
-          question: 'Does the damaged file leave my device?',
-          answer:
-            'No. It is read and repaired in your browser. Your original file is not changed either: you get a new one.',
-        },
+      ],
+      goodToKnow: [
+        'Empty pages, and pages with unreadable images, are listed by number.',
+        'Not all damage can be detected, such as a missing line or wrong colours. Look through the pages before you rely on the file.',
+        'A repaired file keeps its password. If the encryption data is lost, not even the right password helps.',
       ],
     },
     ar: {
       title: 'إصلاح ملف PDF تالف مجانًا أونلاين - ملف PDF لا يفتح',
       description:
-        'أصلح ملف PDF تالفًا أو معطوبًا لا يفتح، واعرف أي صفحات عادت وأيها لم تعد. تعمل الأداة مجانًا ومن دون حساب، ولا يُرفع ملفك إلى الإنترنت أبدًا.',
+        'أصلح ملف PDF تالفًا أو معطوبًا لا يفتح، واعرف أي صفحات عادت وأيها لم تعد. مجانًا وبدون تسجيل، ولا يُرفع ملفك إلى أي مكان أبدًا.',
       h1: 'إصلاح ملف PDF',
       intro:
-        'عندما يكون ملف PDF معطوبًا ولا يفتح، يبقى جزء منه موجودًا في الغالب. تبحث الأداة عن الصفحات وتضعها في ملف جديد، وتخبرك بما ينقص بالتحديد. وتعمل داخل متصفحك وعلى جهازك.',
+        'عندما يكون ملف PDF معطوبًا ولا يفتح، يبقى جزء منه في الغالب. لإصلاحه أو فتح ملف PDF تالف، تُجمع الصفحات التي يُعثر عليها في ملف جديد، وتعرف ما ينقص. لا يُرفع ملفك.',
       howTo: [
-        'اختر ملف PDF التالف، أو أفلِته فوق الأداة.',
         'اضغط «أصلح الملف».',
-        'اقرأ أي صفحات عادت، وهل بينها صفحات فارغة.',
-        'نزّل الملف الجديد. واحتفظ بالملف التالف حتى تراجع النتيجة.',
+        'راجع الصفحات التي عادت، وهل بينها صفحات فارغة.',
+        'نزّل الملف الجديد، واحتفظ بالتالف مؤقتًا.',
       ],
       faq: [
         {
           question: 'ما الأعطال التي يمكن إصلاحها؟',
           answer:
-            'الأعطال في بنية الملف: فهرس داخلي مكسور أو مفقود تقرؤه البرامج أولًا، أو بداية ضائعة، أو أطوال خاطئة، أو بيانات زائدة في أوله. تجد الأداة الصفحات في الملف نفسه، ثم تكتب هذه البنية من جديد.',
+            'عطل في بنية الملف: فهرس صفحات مفقود أو بداية ضائعة أو بيانات زائدة في أوله. تُبنى البنية من جديد من الصفحات التي يُعثر عليها.',
         },
         {
-          question: 'لماذا لم يعد شيء من الملف الذي نزّلته؟',
+          question: 'لماذا لم يعد شيء من ملفي؟',
           answer:
-            'تحفظ ملفات PDF كثيرة قائمة صفحاتها في آخر الملف. فإذا توقف التنزيل مبكرًا، لم يصل هذا الجزء، ولا يستطيع أي برنامج أن يستنتجه. نزّل الملف مرة أخرى، أو اطلبه من مرسله من جديد.',
+            'غالبًا لأن التنزيل توقف مبكرًا. تحفظ ملفات PDF كثيرة قائمة صفحاتها في آخرها، ولا ينفع من دونها أي برنامج. نزّل الملف من جديد.',
         },
         {
-          question: 'لماذا بعض الصفحات فارغة؟',
+          question: 'ملف PDF لا يفتح عندي. هل هو تالف؟',
           answer:
-            'ما زال الملف يذكر هذه الصفحات، لكن محتواها ضاع. تعطيك الأداة أرقامها لتعرف ما الذي تطلبه. وتذكر أيضًا الصفحات التي فيها صورة لا يمكن قراءتها.',
+            'ليس دائمًا. قد يحتاج إلى كلمة مرور، أو يكون ملفًا من نوع آخر ينتهي اسمه بـ .pdf، وستعرف ذلك هنا. وإن لم يظهر عطل، فجرّب برنامجًا آخر.',
         },
-        {
-          question: 'هل يمكن أن تفوت الأداةَ بعضُ الأعطال؟',
-          answer:
-            'نعم. تتحقق الأداة من أن كل صفحة تُقرأ وتُظهر شيئًا وأن صورها كاملة. لكنها لا تعرف أن كلمة أو سطرًا ناقص، ولا أن ألوان صورة خاطئة. راجع الصفحات قبل أن تعتمد على الملف الجديد.',
-        },
-        {
-          question: 'ملف PDF لا يفتح عندي. هل هو تالف دائمًا؟',
-          answer:
-            'لا. قد يحتاج إلى كلمة مرور، أو يكون ملفًا من نوع آخر ينتهي اسمه بـ ‎.pdf. تخبرك الأداة بذلك. وإذا لم تجد عطلًا فلا تغيّر شيئًا: جرّب عندها فتح الملف ببرنامج آخر.',
-        },
-        {
-          question: 'ماذا لو كان الملف التالف محميًا بكلمة مرور؟',
-          answer:
-            'تطلب الأداة كلمة المرور، ويحتاج الملف بعد إصلاحه إلى الكلمة نفسها. أما إذا ضاع الجزء الخاص بالتشفير، فلا يمكن قراءة الصفحات بعد ذلك حتى بكلمة المرور الصحيحة.',
-        },
-        {
-          question: 'هل يغادر الملف التالف جهازي؟',
-          answer:
-            'لا. تقرأ الأداة الملف وتصلحه داخل متصفحك. ولا يتغير ملفك الأصلي أيضًا، بل تحصل على ملف جديد.',
-        },
+        { question: 'هل يُرفع ملفي؟', answer: 'لا. يجري الإصلاح على جهازك، ولا يتغير ملفك الأصلي.' },
+      ],
+      goodToKnow: [
+        'تُذكر بالأرقام الصفحات الفارغة والصفحات التي لا يمكن قراءة صورها.',
+        'لا يمكن اكتشاف كل عطل، مثل سطر ناقص أو ألوان خاطئة. راجع الصفحات قبل أن تعتمد على الملف.',
+        'يحتفظ الملف بكلمة مروره. وإذا ضاعت بيانات التشفير، فلا تنفع حتى الكلمة الصحيحة.',
       ],
     },
   },
-  summary: {
-    en: 'Bring back the pages of a damaged file, and see what is missing.',
-    ar: 'أعد صفحات ملف تالف، واعرف ما ينقص منه.',
-  },
+  summary: { en: 'Get pages back from a damaged PDF.', ar: 'استعد صفحات ملف PDF تالف.' },
   keywords: {
     en: [
       'fix',
@@ -124,18 +94,8 @@ export const repair: ToolContent<Locale> = {
     ar: ['تالف', 'معطوب', 'لا يفتح', 'تصليح', 'خراب', 'فتح ملف pdf تالف', 'ملف pdf لا يفتح'],
   },
   labels: {
-    en: {
-      start: 'Repair the file',
-      working: 'Looking for the pages…',
-      done: 'The file was examined.',
-      options: {},
-    },
-    ar: {
-      start: 'أصلح الملف',
-      working: 'جارٍ البحث عن الصفحات…',
-      done: 'انتهى فحص الملف.',
-      options: {},
-    },
+    en: { start: 'Repair PDF', working: 'Repairing…', done: 'Your PDF was checked', options: {} },
+    ar: { start: 'أصلح الملف', working: 'جارٍ الإصلاح…', done: 'انتهى فحص الملف', options: {} },
   },
   variants: {},
 };

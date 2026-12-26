@@ -7,99 +7,80 @@ export const convertImage: ToolContent<Locale> = {
     en: {
       title: 'Image converter free online - JPG, PNG, WebP and more',
       description:
-        'Free image converter for JPG, PNG, WebP, GIF and BMP. Pick a format, add as many pictures as you like, and keep them on your device the whole time.',
+        'Convert images to JPG, PNG or WebP, one or a whole batch. Reads GIF and BMP too. Free, no sign-up, and nothing is uploaded.',
       h1: 'Convert an image',
       intro:
-        'Turn pictures into JPG, PNG or WebP, one or a whole batch. Your browser does the work, so nothing is sent anywhere.',
+        'Convert images to JPG, PNG or WebP, one at a time or many at once. It all happens in your browser, so nothing is uploaded.',
       howTo: [
-        'Add one or more pictures. They may be of different kinds.',
-        'Choose the format you need.',
-        'Select “Convert”.',
-        'Download the picture. Several come together in a ZIP file, or one by one.',
+        'Add images, in any mix of formats.',
+        'Choose the new format.',
+        'Click Convert images, then download each one or a ZIP.',
       ],
       faq: [
         {
-          question: 'Which formats can the converter read?',
-          answer:
-            'JPG (also with the endings .jpeg and .jfif), PNG, WebP, GIF and BMP. AVIF and HEIC work only where the browser itself can show them. If yours cannot, the tool says so next to the picture.',
-        },
-        {
           question: 'Which format should I choose?',
           answer:
-            'JPG for photos: small, and accepted everywhere. PNG for screenshots, drawings and logos: exact, with see-through parts. WebP for your own website: usually the smallest, but not every program opens it.',
+            'JPG for photos: small, and accepted everywhere. PNG for screenshots and logos: exact, with transparency. WebP for websites: usually the smallest, but not every program opens it.',
+        },
+        {
+          question: 'Do images lose quality?',
+          answer:
+            "Not in PNG. JPG and WebP are saved at high quality, where you shouldn't see a difference.",
         },
         {
           question: 'Does converting to PNG remove the background?',
           answer:
-            'No. A PNG can have see-through parts, but the converter does not make any. What was see-through before stays so in PNG and WebP, and becomes white in JPG.',
+            'No. Transparent areas stay transparent in PNG and WebP and turn white in JPG, but no new ones are made.',
         },
-        {
-          question: 'Do my pictures lose quality?',
-          answer:
-            'Not in PNG, which keeps every pixel. JPG and WebP are written at a high quality, where you should not see a difference. A picture that has the chosen format already is handed over untouched.',
-        },
-        {
-          question: 'Is the place where a photo was taken still in the new file?',
-          answer:
-            'No, a converted picture holds nothing but the picture. The exception is one that already had the chosen format: it stays as it was, with everything stored in it.',
-        },
-        {
-          question: 'Why does my browser refuse to write WebP?',
-          answer:
-            'Some browsers can show WebP but not write it. The tool checks every result, and tells you instead of handing over a file of another kind.',
-        },
+        { question: 'Are my images uploaded?', answer: "No. They're converted on your device." },
+      ],
+      goodToKnow: [
+        'Reads JPG, JPEG, JFIF, PNG, WebP, GIF and BMP. AVIF and HEIC work only in browsers that can show them.',
+        'Location and camera details are removed. An image already in the chosen format is returned untouched, details included.',
+        "Some browsers can't save WebP. You'll get a message, not a file in the wrong format.",
+        'Need images in one document? Turn them into a PDF instead.',
       ],
     },
     ar: {
       title: 'تحويل صيغة الصورة إلى JPG أو PNG مجانًا أونلاين',
       description:
-        'حوّل صيغة الصورة بين JPG وPNG وWebP، أو من GIF وBMP إليها. اختر الصيغة وأضف ما تشاء من الصور، وتبقى على جهازك طوال الوقت. مجانًا ومن دون حساب.',
+        'حوّل صيغة الصورة إلى JPG أو PNG أو WebP، صورة واحدة أو عدة صور معًا، ومن GIF وBMP أيضًا. مجانًا وبدون تسجيل، ولا تُرفع صورك أبدًا.',
       h1: 'تحويل صيغة الصورة',
       intro:
-        'حوّل الصور إلى JPG أو PNG أو WebP، صورة واحدة أو مجموعة كاملة. يجري التحويل داخل متصفحك، فلا يُرسل شيء إلى أي مكان.',
+        'حوّل الصور إلى JPG أو PNG أو WebP، واحدة واحدة أو معًا. يجري التحويل داخل متصفحك، ولا تُرفع صورك.',
       howTo: [
-        'أضف صورة أو أكثر، ويمكن أن تكون من أنواع مختلفة.',
-        'اختر الصيغة التي تحتاجها.',
-        'اضغط «حوّل».',
-        'نزّل الصورة. وتأتي الصور المتعددة معًا في ملف ZIP، أو واحدةً تلو الأخرى.',
+        'أضف الصور، ولو اختلفت صيغها.',
+        'اختر الصيغة الجديدة.',
+        'اضغط «حوّل الصور»، ثم نزّلها منفصلة أو في ملف ZIP.',
       ],
       faq: [
         {
-          question: 'ما الصيغ التي تقرؤها الأداة؟',
-          answer:
-            'JPG (وبالامتدادين ‎.jpeg و‎.jfif أيضًا) وPNG وWebP وGIF وBMP. أما AVIF وHEIC فتعملان فقط حيث يستطيع المتصفح نفسه عرضهما. وإن لم يستطع متصفحك ذلك، تخبرك الأداة بجانب الصورة.',
-        },
-        {
           question: 'أي صيغة أختار؟',
           answer:
-            'JPG للصور الفوتوغرافية: صغيرة ومقبولة في كل مكان. PNG للقطات الشاشة والرسوم والشعارات: دقيقة وفيها أجزاء شفافة. WebP لموقعك: هي الأصغر عادةً، لكن لا تفتحها كل البرامج.',
+            'JPG للصور الفوتوغرافية: صغيرة ومقبولة في كل مكان. وPNG للقطات الشاشة والشعارات: دقيقة وتدعم الشفافية. وWebP للمواقع: الأصغر عادةً، ولا تفتحها كل البرامج.',
+        },
+        {
+          question: 'هل تفقد الصورة جودتها عند التحويل؟',
+          answer: 'لا في PNG. أما JPG وWebP فتُحفظان بجودة عالية لا يُفترض أن تلاحظ معها فرقًا.',
         },
         {
           question: 'هل يزيل التحويل إلى PNG خلفية الصورة؟',
           answer:
-            'لا. يمكن أن تحتوي صورة PNG على أجزاء شفافة، لكن الأداة لا تصنعها. وما كان شفافًا من قبل يبقى شفافًا في PNG وWebP، ويصبح أبيض في JPG.',
+            'لا. الأجزاء الشفافة تبقى شفافة في PNG وWebP وتصبح بيضاء في JPG، ولا تُضاف شفافية جديدة.',
         },
-        {
-          question: 'هل تفقد الصور جودتها عند تغيير الصيغة؟',
-          answer:
-            'ليس في PNG، فهي تحتفظ بكل بكسل. وتحفظ الأداة JPG وWebP بجودة عالية لا يُفترض أن تلاحظ معها فرقًا. أما الصورة التي هي بالصيغة المختارة أصلًا فتحصل عليها كما هي.',
-        },
-        {
-          question: 'هل يبقى مكان التقاط الصورة في الملف الجديد؟',
-          answer:
-            'لا، لا تحمل الصورة المحوّلة إلا الصورة نفسها. والاستثناء صورة كانت بالصيغة المختارة أصلًا: تبقى كما كانت بكل ما هو محفوظ فيها.',
-        },
-        {
-          question: 'لماذا يرفض متصفحي الحفظ بصيغة WebP؟',
-          answer:
-            'تستطيع بعض المتصفحات عرض WebP ولا تستطيع حفظها. تتحقق الأداة من كل نتيجة، وتخبرك بذلك بدل أن تعطيك ملفًا من نوع آخر.',
-        },
+        { question: 'هل تُرفع صوري؟', answer: 'لا. يجري التحويل على جهازك.' },
+      ],
+      goodToKnow: [
+        'تُقبل صيغ JPG وJPEG وJFIF وPNG وWebP وGIF وBMP. ولا تعمل AVIF وHEIC إلا في متصفح يعرضها.',
+        'يُحذف مكان التصوير وبيانات الكاميرا. أما الصورة التي بالصيغة المطلوبة أصلًا فتعود كما هي ببياناتها.',
+        'لا تستطيع بعض المتصفحات الحفظ بصيغة WebP. تظهر لك عندها رسالة، لا ملف بصيغة أخرى.',
+        'تريد الصور في مستند واحد؟ حوّلها إلى PDF بدلًا من ذلك.',
       ],
     },
   },
   summary: {
-    en: 'Turn pictures into JPG, PNG or WebP, many at once.',
-    ar: 'حوّل الصور إلى JPG أو PNG أو WebP، عدة صور معًا.',
+    en: 'Change images to JPG, PNG or WebP, many at once.',
+    ar: 'حوّل عدة صور معًا إلى JPG أو PNG أو WebP.',
   },
   keywords: {
     en: [
@@ -118,25 +99,25 @@ export const convertImage: ToolContent<Locale> = {
   },
   labels: {
     en: {
-      start: 'Convert',
-      working: 'Converting your pictures…',
-      done: 'Your pictures are ready.',
+      start: 'Convert images',
+      working: 'Converting…',
+      done: 'Your images are ready',
       options: {
         format: {
           label: 'New format',
           choices: { jpg: 'JPG', png: 'PNG', webp: 'WebP' },
           hints: {
-            jpg: 'Small, for photos. See-through parts become white.',
-            png: 'Exact, for drawings and screenshots. Does not remove a background.',
+            jpg: 'Small, for photos. Transparent areas turn white.',
+            png: "Exact, for drawings and screenshots. Doesn't remove a background.",
             webp: 'Usually the smallest. Not every program opens it.',
           },
         },
       },
     },
     ar: {
-      start: 'حوّل',
-      working: 'جارٍ تحويل صورك…',
-      done: 'صورك جاهزة.',
+      start: 'حوّل الصور',
+      working: 'جارٍ التحويل…',
+      done: 'صورك جاهزة',
       options: {
         format: {
           label: 'الصيغة الجديدة',

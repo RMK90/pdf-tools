@@ -11,6 +11,7 @@ export const imagesToPdf: ToolDefinition = {
   slugs: { en: 'images-to-pdf', ar: 'تحويل-الصور-إلى-pdf' },
   group: 'convert',
   related: ['pdf-to-images', 'convert-image', 'resize-image', 'compress', 'merge'],
+  next: ['compress', 'page-numbers', 'merge'],
   // The whole group, so that phones offer their photographs. The content decides what is read.
   accepts: ['image/*'],
   multiFile: true,
@@ -35,6 +36,7 @@ export const pdfToImages: ToolDefinition = {
   slugs: { en: 'pdf-to-images', ar: 'تحويل-pdf-إلى-صورة' },
   group: 'convert',
   related: ['images-to-pdf', 'pdf-to-text', 'extract-pages', 'resize-image', 'crop'],
+  next: ['convert-image', 'compress-image', 'resize-image'],
   accepts: ['application/pdf'],
   multiFile: false,
   options: z.strictObject({
@@ -62,6 +64,7 @@ export const convertImage: ToolDefinition = {
   slugs: { en: 'image-converter', ar: 'تحويل-صيغة-الصورة' },
   group: 'convert',
   related: ['compress-image', 'resize-image', 'images-to-pdf', 'pdf-to-images'],
+  next: ['images-to-pdf', 'compress-image', 'resize-image'],
   accepts: ['image/*'],
   multiFile: true,
   options: z.strictObject({ format: z.enum(['jpg', 'png', 'webp']).default('jpg') }),
@@ -90,6 +93,7 @@ export const compressImage: ToolDefinition = {
   slugs: { en: 'compress-image', ar: 'ضغط-الصور' },
   group: 'optimise',
   related: ['resize-image', 'convert-image', 'compress', 'images-to-pdf'],
+  next: ['images-to-pdf', 'convert-image'],
   accepts: ['image/*'],
   multiFile: true,
   options: z.strictObject({ quality: z.enum(['high', 'medium', 'low']).default('medium') }),
@@ -117,6 +121,7 @@ export const cropImage: ToolDefinition = {
   slugs: { en: 'crop-image', ar: 'قص-الصور' },
   group: 'edit',
   related: ['resize-image', 'compress-image', 'convert-image', 'images-to-pdf'],
+  next: ['resize-image', 'compress-image', 'images-to-pdf'],
   accepts: ['image/*'],
   multiFile: false,
   options: z.strictObject({
@@ -160,6 +165,7 @@ export const resizeImage: ToolDefinition = {
   slugs: { en: 'resize-image', ar: 'تغيير-حجم-الصورة' },
   group: 'optimise',
   related: ['compress-image', 'crop-image', 'convert-image', 'images-to-pdf', 'compress-to-size'],
+  next: ['convert-image', 'crop-image', 'images-to-pdf'],
   accepts: ['image/*'],
   multiFile: false,
   options: z.strictObject({

@@ -25,6 +25,7 @@ const TYPE_BY_EXTENSION: Readonly<Record<string, string>> = {
   bmp: 'image/bmp',
   heic: 'image/heic',
   heif: 'image/heif',
+  txt: 'text/plain',
 };
 
 /** Checks chosen files before anything reads them. Above the limit, none is accepted. */
@@ -32,9 +33,7 @@ export function checkIntake<Item extends Candidate>(
   files: readonly Item[],
   { accepts, usedBytes, maxBytes }: IntakeRules,
 ): { accepted: Item[]; wrongType: number; isTooLarge: boolean } {
-  const accepted = files.filter((file) =>
-    accepts.some((pattern) => matches(pattern, typeOf(file))),
-  );
+  const accepted = files.filter((file) => takesType(accepts, typeOf(file)));
   const wrongType = files.length - accepted.length;
   const total = accepted.reduce((sum, { size }) => sum + size, usedBytes);
   return total > maxBytes
@@ -42,10 +41,14 @@ export function checkIntake<Item extends Candidate>(
     : { accepted, wrongType, isTooLarge: false };
 }
 
-function typeOf({ name, type }: Candidate): string {
+/** The MIME type of a file, by its name if the system does not know it. */
+export function typeOf({ name, type }: Pick<Candidate, 'name' | 'type'>): string {
   if (type !== '' && type !== 'application/octet-stream') return type;
   return TYPE_BY_EXTENSION[name.split('.').at(-1)?.toLowerCase() ?? ''] ?? '';
 }
+
+export const takesType = (accepts: readonly string[], type: string) =>
+  accepts.some((pattern) => matches(pattern, type));
 
 const matches = (pattern: string, type: string) =>
   pattern.endsWith('/*') ? type.startsWith(pattern.slice(0, -1)) : type === pattern;

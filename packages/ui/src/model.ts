@@ -44,6 +44,8 @@ export interface WorkInput {
 
 /** Everything the interface shows. It never holds a password. */
 export interface ToolState {
+  /** Whether people wait for what the tool needs, which a slow connection can take a while to bring. */
+  readonly isLoading?: boolean;
   readonly files: readonly FileEntry[];
   readonly job: JobState;
   /** The pages of the file, for tools that show them. Known once the file is open. */

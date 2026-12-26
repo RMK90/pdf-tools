@@ -23,7 +23,8 @@ for (const { path: address, locale, legal: id } of legal) {
     const text = legalContent[id ?? 'privacy'][locale];
     await expect(page.locator('h2')).toHaveText(text.sections.map(({ heading }) => heading));
     const updated = id === 'terms' ? config.legal.termsUpdated : config.legal.privacyUpdated;
-    await expect(page.locator('time')).toHaveAttribute('datetime', updated);
+    if (id === 'about') await expect(page.locator('time')).toHaveCount(0);
+    else await expect(page.locator('time')).toHaveAttribute('datetime', updated);
     const main = page.locator('main');
     await expect(main).toContainText(config.operator.name);
     // No value left open, and no space before a comma or full stop.
@@ -47,7 +48,7 @@ for (const { path: address } of legal.filter(({ locale }) => locale === 'ar')) {
 for (const { path: address, locale } of homes) {
   test(`${address} leads to the legal pages in its own language`, async ({ page }) => {
     const t = createTranslator(locale);
-    for (const id of ['privacy', 'terms'] as const) {
+    for (const id of ['about', 'privacy', 'terms'] as const) {
       await page.goto(address);
       const link = page.locator('footer').getByRole('link', { name: t(`footer.${id}`) });
       await expect(link).toHaveAttribute('href', pathOf(id, locale));
@@ -69,13 +70,15 @@ test('what the privacy page says about storage is true after a file was processe
   if (!config.flags.ads) expect(await context.cookies()).toEqual([]);
   for (const place of config.flags.ads ? [frame] : [page.mainFrame(), frame]) {
     const kept = await place.evaluate(async () => ({
-      local: localStorage.length,
+      local: Object.entries(localStorage),
       session: sessionStorage.length,
       caches: (await caches.keys()).length,
       databases: (await indexedDB.databases()).length,
       workers: (await navigator.serviceWorker.getRegistrations()).length,
     }));
-    expect(kept).toEqual({ local: 0, session: 0, caches: 0, databases: 0, workers: 0 });
+    // The page around the tool keeps which tool it was, for the home page. The tool keeps nothing.
+    const local = place === frame ? [] : [['recent', '["merge"]']];
+    expect(kept).toEqual({ local, session: 0, caches: 0, databases: 0, workers: 0 });
   }
 });
 

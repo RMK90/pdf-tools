@@ -96,9 +96,47 @@ function GoOn({ onChange, onRestart }: Pick<AnswerProps, 'onChange' | 'onRestart
   );
 }
 
+export interface NextTools {
+  /** The tools that take what was made. */
+  readonly offered: () => readonly { readonly id: string; readonly name: string }[];
+  readonly open: (id: string) => void;
+}
+
+/** The tools that usually follow. The result goes there by itself. */
+function GoOnWith({ next }: { next: NextTools }) {
+  const { t } = useLanguage();
+  const id = useId();
+  const offered = next.offered();
+  if (offered.length === 0) return null;
+  return (
+    <div class="job-next" role="group" aria-labelledby={id}>
+      <h3 id={id} class="hint">
+        {t('result.next')}
+      </h3>
+      <div class="job-actions">
+        {offered.map((tool) => (
+          <button
+            key={tool.id}
+            type="button"
+            class="button"
+            data-kind="plain"
+            data-next={tool.id}
+            onClick={() => {
+              next.open(tool.id);
+            }}
+          >
+            {tool.name}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 interface ResultProps {
   readonly job: Extract<JobState, { type: 'done' }>;
   readonly labels: ToolLabels;
+  readonly next: NextTools;
   readonly onChange: () => void;
   readonly onRestart: () => void;
   readonly onAsPictures: () => void;
@@ -108,7 +146,7 @@ interface ResultProps {
 }
 
 export function Result(props: ResultProps) {
-  const { job, labels, onChange, onRestart, model, onMark } = props;
+  const { job, labels, next, onChange, onRestart, model, onMark } = props;
   const { t, parts } = useLanguage();
   const { url, name, parts: files, report } = job;
   const listId = useId();
@@ -154,6 +192,7 @@ export function Result(props: ResultProps) {
             />
           </span>
         </a>
+        <GoOnWith next={next} />
         <GoOn onChange={onChange} onRestart={onRestart} />
       </div>
     </section>

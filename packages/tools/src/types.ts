@@ -111,6 +111,11 @@ export interface ToolDefinition {
   readonly group: ToolGroup;
   /** Ids of three to five tools that people need next, linked from its pages. */
   readonly related: readonly string[];
+  /**
+   * Ids of the two or three tools that usually follow, offered with the result. The result goes there
+   * without a download. None for a tool whose result no other tool takes, or not without a password.
+   */
+  readonly next: readonly string[];
   readonly accepts: readonly MimePattern[];
   readonly multiFile: boolean;
   readonly options: z.ZodType;

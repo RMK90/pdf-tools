@@ -1,16 +1,16 @@
 import { listen, parseFrameMessage, send } from '@pdf-tools/frame-protocol';
+import { addRecent, browserStorage } from '../lib/kept-tools.ts';
+import { showPage } from './show-page.ts';
 
 /** How long the tool may take to say that it is there. The same time is in "global.css". */
 const START_LIMIT = 10_000;
 
 const box = document.querySelector<HTMLElement>('#tool-frame');
 const frame = box?.querySelector('iframe');
-const damaged = document.querySelector<HTMLElement>('[data-damaged]');
 const recovery = box?.querySelector('form');
-const { src, locale, tool, variant } = frame?.dataset ?? {};
 
-if (box && frame && src !== undefined && locale !== undefined && tool !== undefined) {
-  const { origin } = new URL(src);
+if (box && frame?.dataset.src !== undefined) {
+  const { origin } = new URL(frame.dataset.src);
   let timer = 0;
 
   /** Loads the tool, for the first time or again. */
@@ -20,7 +20,7 @@ if (box && frame && src !== undefined && locale !== undefined && tool !== undefi
     timer = window.setTimeout(() => {
       box.dataset.frame = 'late';
     }, START_LIMIT);
-    frame.src = src;
+    frame.src = frame.dataset.src ?? '';
   };
 
   listen({
@@ -41,15 +41,27 @@ if (box && frame && src !== undefined && locale !== undefined && tool !== undefi
         // The styles give it the height of the window. All of the tool is then in view.
         box.dataset.fills = '';
         box.scrollIntoView({ block: 'start', behavior: 'instant' });
+      } else if (message.type === 'open') {
+        // Only a tool that this page names itself can follow.
+        const onward = JSON.parse(frame.dataset.onward ?? '{}') as Record<string, string>;
+        const path = Object.hasOwn(onward, message.tool) ? onward[message.tool] : undefined;
+        if (path !== undefined) void showPage(path).then(setUpIntro);
       } else {
         frame.dataset.status = message.status;
+        const storage = browserStorage();
+        if (message.status === 'done' && storage && frame.dataset.tool !== undefined) {
+          addRecent(storage, frame.dataset.tool);
+        }
+        // Looked up each time, since going on with another tool replaces it.
+        const damaged = document.querySelector<HTMLElement>('[data-damaged]');
         if (damaged) damaged.hidden = !(message.status === 'error' && message.code === 'corrupt');
       }
     },
   });
 
   frame.addEventListener('load', () => {
-    if (frame.contentWindow === null) return;
+    const { locale, tool, variant } = frame.dataset;
+    if (frame.contentWindow === null || locale === undefined || tool === undefined) return;
     send(frame.contentWindow, origin, {
       type: 'init',
       locale,
@@ -73,9 +85,10 @@ if (box && frame && src !== undefined && locale !== undefined && tool !== undefi
 }
 
 /** The rest of the introduction on a narrow screen. */
-const intro = document.querySelector<HTMLElement>('[data-intro]');
-const more = intro?.querySelector('button');
-if (intro && more) {
+function setUpIntro(): void {
+  const intro = document.querySelector<HTMLElement>('[data-intro]');
+  const more = intro?.querySelector('button');
+  if (!intro || !more) return;
   const text = intro.querySelector('p');
   const measure = () => {
     if (text === null || 'open' in intro.dataset) return;
@@ -92,3 +105,4 @@ if (intro && more) {
     more.setAttribute('aria-expanded', String(isOpen));
   });
 }
+setUpIntro();

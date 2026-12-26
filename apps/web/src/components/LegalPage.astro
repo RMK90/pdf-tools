@@ -14,12 +14,19 @@ const { page, legal } = Astro.props;
 const { locale } = page;
 const t = createTranslator(locale);
 const text = legalTexts[legal][locale];
-const updated = legal === 'privacy' ? config.legal.privacyUpdated : config.legal.termsUpdated;
-const date = new Intl.DateTimeFormat(locale, {
-  dateStyle: 'long',
-  numberingSystem: 'latn',
-  timeZone: 'UTC',
-}).format(new Date(updated));
+/** The page about the site changes with it, and carries no date. */
+const updated = {
+  privacy: config.legal.privacyUpdated,
+  terms: config.legal.termsUpdated,
+  about: undefined,
+}[legal];
+const date =
+  updated &&
+  new Intl.DateTimeFormat(locale, {
+    dateStyle: 'long',
+    numberingSystem: 'latn',
+    timeZone: 'UTC',
+  }).format(new Date(updated));
 ---
 
 <Base page={page} text={text}>
@@ -29,9 +36,11 @@ const date = new Intl.DateTimeFormat(locale, {
   >
     <div class="measure">
       <h1 class="title text-3xl sm:text-4xl">{text.h1}</h1>
-      <p class="mt-2 text-sm text-(--color-text-muted)">
-        <time datetime={updated}>{t('legal.updated', { date })}</time>
-      </p>
+      {date && (
+        <p class="mt-2 text-sm text-(--color-text-muted)">
+          <time datetime={updated}>{t('legal.updated', { date })}</time>
+        </p>
+      )}
       <p class="mt-4 text-lg">
         <LegalText text={text.intro} locale={locale} />
       </p>

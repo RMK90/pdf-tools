@@ -23,14 +23,31 @@ Seen by the planning chat as Google autocomplete suggestions on 2026-12-24, with
 - A description opens with the action and the primary phrase of its title. No two descriptions of a language start with the same three words, so a page for an exact need varies the verb ("Shrink a PDF to 200 KB", "Reduce a PDF to 300 KB") and names a use of its own.
 - All Arabic text uses a direct verb («تعمل الأداة», «اضغط»), never «يتم» or «تتم» with a noun: descriptions, introductions, steps, answers and labels. Texts that changed are in `docs/sessions/S14-texts.md` and `S15-texts.md`.
 - A description does not promise what was measured on examples. It says "usually" or «عادةً», or what a size suits (D-087).
-- A main tool page shares at most three questions with others: upload, size limits and passwords (D-086).
+- No question is asked on more than two tools, apart from the one on privacy (S25, in place of the three of D-086).
 - Titles and descriptions say only what is true of the tool.
-- "Also cover" phrases stand in the intro or the questions of the page where they read naturally, and among the words of the search on the home page. Never as a list on a page.
+- "Also cover" phrases stand in the intro or the questions of the page where they read naturally, and among the words of the search on the home page. Never as a list on a page. A test reads the phrases from the tables below: all words of a phrase stand in one sentence of its page.
 - Arabic units: the interface writes «ميجابايت» and «كيلوبايت» (D-048). Titles and addresses of pages for a size use what people type, «ميجا» and «كيلو بايت», and those pages use both. The search on the home page takes all of these as the same.
-- Seven Arabic pages write «بي دي اف» once in their intro.
+- Six Arabic pages write «بي دي اف» once in their intro: split, delete-pages, sign, add-text, fill-form and page-numbers.
 - After the launch, a changed address needs a redirect.
 
 `apps/web/src/lib/page-heads.test.ts` checks the lengths, that no two pages share a title, a description or the opening of one, the Arabic forms, and that pages for a size promise nothing. `apps/web/src/lib/page-bodies.test.ts` checks that pages do not repeat the text of others. `packages/tools/src/registry.test.ts` checks the addresses.
+
+## Writing
+
+How every text a visitor reads is written, since S25. `merge` and `compress` are the owner's model pages: read them before writing a new one. `apps/web/src/lib/page-writing.test.ts` checks what a test can check, and is named in brackets below as "tested".
+
+- **Tone:** plain and brief. Contractions and "you" are fine. No filler that sells: easily, simply, seamlessly, effortlessly, powerful, «بسهولة», «ببساطة» (tested).
+- **Say what the screen does not show.** A sentence that describes a button, a list or a preview that is in view goes out.
+- **The tool is rarely the subject.** "You get the smallest version", not "The tool makes".
+- **Words people use:** click, tap, image (not picture), grayscale (not grey), rotate 90°, works offline, dpi, "isn't supported" (not "the tool declines"). Otherwise British spelling: colour, centre, organise. Quotation marks are curly, apostrophes straight.
+- **Steps:** at most three, a few words each (tested: 14 words). None that only says to choose a file or to download, unless the page has nothing else to say. They name the button as it is on the screen.
+- **Questions:** three to five, only what a person would ask. One about privacy, none about ads, which belong on the privacy page. Answers of at most 35 words, in one or two short sentences (tested).
+- **Good to know:** a list under the questions with the rare facts, one line each: what is kept, what is lost, limits (tested: 28 words).
+- **Buttons** carry the tool's name: "Merge PDF", "Extract text". While working: "Merging…". When done: "Your PDF is ready".
+- **Messages** say what happened or what to do, in one sentence: "Select at least one page."
+- **Length:** at least 220 words that a visitor reads on a tool page, with its headings and the names of the tools it links to (tested). Fill a thin page with useful facts, never with filler.
+- **True:** nothing may say more than the tool does (D-087). Figures come from `docs/tools/measured-sizes.md`.
+- **Arabic is written as Arabic,** not translated line by line: short sentences, a direct verb, «انقر» and «اضغط» on what is on the screen. The number of steps, questions and facts is the same in both languages.
 
 ## The tables
 

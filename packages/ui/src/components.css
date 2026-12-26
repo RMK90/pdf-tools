@@ -100,7 +100,8 @@
   max-inline-size: 65ch;
 }
 
-.hint {
+.hint,
+.picker-promise {
   color: var(--color-text-muted);
   font-size: var(--text-small);
 }
@@ -337,6 +338,10 @@
   inline-size: 100%;
   block-size: 0.75rem;
   accent-color: var(--color-accent);
+}
+.job-next {
+  display: grid;
+  gap: var(--space-2);
 }
 .job-actions {
   display: flex;
@@ -1750,4 +1755,48 @@
   place-items: center;
   block-size: 100%;
   color: var(--color-on-paper);
+}
+
+/* A line that moves along the top while the tool loads on a slow connection. */
+.loading {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.loading::before {
+  display: none;
+  block-size: 0.25rem;
+  inline-size: 40%;
+  background: var(--color-accent);
+  content: '';
+  animation: loading 1.4s ease-in-out infinite alternate;
+}
+.loading:has(p)::before {
+  display: block;
+}
+/* In the empty tool, below the other words. */
+.loading > p {
+  position: absolute;
+  inset-block-start: calc(var(--picker-block-size) - 1rem);
+  inset-inline: 0;
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+}
+/* With a file in place there is no room for the words, and the file says that it is opening. */
+[data-fills] > .loading > p {
+  clip-path: inset(50%);
+}
+@keyframes loading {
+  to {
+    margin-inline-start: 60%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading::before {
+    inline-size: 100%;
+    animation: none;
+  }
 }

@@ -18,6 +18,7 @@ import {
   editPages,
   initialPages,
   moveItem,
+  typeOf,
   type FileState,
   type OptionValues,
   type PageEdit,
@@ -126,6 +127,9 @@ const THUMBNAIL_SIZE = 160;
  */
 const MAX_PAGE_IMAGES = 400;
 
+/** What loads faster than this in milliseconds needs no line that says so. */
+export const LOADING_SHOWS = 400;
+
 /** Kept apart from the state, so that the interface cannot show a password by mistake. */
 interface OpenFile {
   readonly file: File;
@@ -154,6 +158,8 @@ export class Workspace implements ToolModel {
   #session: EngineSession | undefined;
   /** Settles once the engine of the session can write text. */
   #fontsReady = Promise.resolve();
+  /** What the tool waits for, before it can do anything. */
+  #loading: Promise<unknown> | undefined;
   /** Files open one after another, so that the first ones can be seen early. */
   #queue = Promise.resolve();
   #lastKey = 0;
@@ -162,7 +168,7 @@ export class Workspace implements ToolModel {
   /** The files a job made, to look at. Each is opened when somebody does. */
   #result:
     | {
-        readonly blobs: readonly Blob[];
+        readonly files: readonly Pick<NamedBlob, 'name' | 'blob'>[];
         /** The one that a person just gave it. Forgotten with the result. */
         readonly password: string | undefined;
         open?: Omit<OpenFile, 'file'> & { readonly part: number };
@@ -190,7 +196,9 @@ export class Workspace implements ToolModel {
   async warmUp(): Promise<void> {
     if ('local' in this.#setup.operate) {
       // Whoever needs it asks again, and hears of a failure then.
-      await this.#setup.operate.prepare?.().catch(ignore);
+      const preparing = this.#setup.operate.prepare?.();
+      if (preparing !== undefined) this.#waitFor(preparing);
+      await preparing?.catch(ignore);
       return;
     }
     if (this.#session !== undefined) return;
@@ -391,11 +399,11 @@ export class Workspace implements ToolModel {
           : await operate(this.#engineSession().engine, task, onProgress);
       if (!isCurrent()) return;
       if ('parts' in output) {
-        this.#result = { blobs: output.parts.map(({ blob }) => blob), password: input.newPassword };
+        this.#result = { files: output.parts, password: input.newPassword };
         const parts = output.parts.map(offer);
         this.#update({ job: { type: 'done', ...offer(output.archive), parts } });
       } else if ('blob' in output) {
-        this.#result = { blobs: [output.blob], password: input.newPassword };
+        this.#result = { files: [output], password: input.newPassword };
         this.#update({ job: { type: 'done', ...offer(output) } });
       } else {
         this.#update({ job: { type: 'answered', report: output.report } });
@@ -425,6 +433,26 @@ export class Workspace implements ToolModel {
     this.#endJob();
     for (const { key } of this.#state.files) this.#forget(key);
     this.#forgetPages();
+    this.#update({ files: [], notice: undefined });
+  }
+
+  /**
+   * The files of a result, for the next tool. Without the ZIP of them all. A password does not go with
+   * them: the next tool asks for it again.
+   */
+  results(): File[] {
+    return (this.#result?.files ?? []).map(
+      ({ name, blob }) => new File([blob], name, { type: typeOf({ name, type: '' }) }),
+    );
+  }
+
+  /** Lets go of everything, before another tool takes the place of this one. */
+  end(): void {
+    this.#listeners.clear();
+    this.#endJob();
+    for (const { key } of this.#state.files) this.#forget(key);
+    this.#forgetPages();
+    this.#endSession();
     this.#update({ files: [], notice: undefined });
   }
 
@@ -548,7 +576,7 @@ export class Workspace implements ToolModel {
   ): Promise<Found | undefined> {
     const result = this.#result;
     const { files } = this.#state;
-    const blob = result?.blobs[part];
+    const blob = result?.files[part]?.blob;
     // As many results as files belong to them in order. All others come from the first.
     const entry = files[part] ?? files[0];
     if (result === undefined || blob === undefined || entry === undefined) {
@@ -659,7 +687,26 @@ export class Workspace implements ToolModel {
       // Whoever needs them waits for them, and hears of a failure there.
       this.#fontsReady.catch(ignore);
     }
+    this.#waitFor(Promise.all([session.engine.memoryBytes(), this.#fontsReady]));
     return session;
+  }
+
+  /** Says so when it takes long enough for people to wonder. */
+  #waitFor(loading: Promise<unknown>): void {
+    this.#loading = loading;
+    const timer = setTimeout(() => {
+      if (this.#loading === loading) this.#update({ isLoading: true });
+    }, LOADING_SHOWS);
+    const done = () => {
+      clearTimeout(timer);
+      if (this.#loading === loading) this.#stopWaiting();
+    };
+    loading.then(done, done);
+  }
+
+  #stopWaiting(): void {
+    this.#loading = undefined;
+    if (this.#state.isLoading === true) this.#update({ isLoading: false });
   }
 
   #giveUp(session: EngineSession): void {
@@ -669,6 +716,7 @@ export class Workspace implements ToolModel {
   #endSession(): void {
     this.#session?.end();
     this.#session = undefined;
+    this.#stopWaiting();
     this.#queue = Promise.resolve();
     this.#looks = Promise.resolve();
   }

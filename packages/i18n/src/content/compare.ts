@@ -6,100 +6,79 @@ export const compare: ToolContent<Locale> = {
     en: {
       title: 'Compare PDF files online free - find the differences',
       description:
-        'Compare two PDFs side by side and highlight the differences in words, drawings and pages. Step through each change in a list. Both files stay with you.',
+        'Compare two PDFs side by side and highlight differences in words, drawings and pages. Free, no sign-up, and both files stay on your device.',
       h1: 'Compare two PDFs',
       intro:
-        'See what changed between two versions of a contract, a report or a drawing. The words that differ are marked on both pages, and a list leads you from one change to the next.',
+        'This PDF diff shows what changed between two versions of a contract, report or drawing. Changes are marked on both pages, and a list takes you through them.',
       howTo: [
-        'Add the older version first, then the newer one. You can swap them in the list.',
-        'Select “Compare”.',
-        'Go through the changes with the arrows or in the list. Zoom in to read small print.',
-        'On a phone, switch between “Before” and “After”.',
+        'Add the older version first, then the newer one.',
+        'Click Compare PDFs.',
+        'Step through the changes with the arrows or the list.',
       ],
       faq: [
         {
           question: 'What counts as a difference?',
           answer:
-            'A word that was changed, put in or taken out, a page that is new or gone, another page size, and anything else that looks different, such as a drawing or a stamp. A word that only moved to the next line does not count.',
+            "Words that were changed, added or removed, new or missing pages, a new page size, and anything else that looks different. A word that only moved to the next line doesn't count.",
         },
         {
-          question: 'Can it compare scanned documents?',
+          question: 'Can I compare scanned PDFs?',
           answer:
-            'Only by their look. A scan is a picture of a page and has no words in it. Two scans of the same sheet always differ a little, so expect many marks that mean nothing.',
+            'Only by how they look, since scans contain no words. Two scans of the same sheet always differ slightly, so expect many false marks.',
         },
         {
-          question: 'What happens when a page was moved?',
+          question: 'Why is so much marked when the text is the same?',
           answer:
-            'The tool looks for pages in the same order. A page that moved shows as taken out in one place and new in another, or as changed.',
+            'Tables and images that moved down the page look different there. Check the list for entries that quote words.',
         },
-        {
-          question: 'Why is so much marked although the text is the same?',
-          answer:
-            'Lines, tables and pictures that moved down a page look different there, even if nobody touched them. The words are compared by themselves, so look for entries in the list that quote words.',
-        },
-        {
-          question: 'Does it work with Arabic?',
-          answer:
-            'Usually, yes. The words are put into reading order first, whichever way the file stores them. Vowel marks and unusual fonts can still lead to a difference that is none.',
-        },
-        {
-          question: 'Can I rely on it for a contract?',
-          answer:
-            'Use it to find the places to read, not in place of reading. Text inside pictures is only seen as a picture, and notes that a program hides are not compared.',
-        },
+        { question: 'Are my files uploaded?', answer: "No. They're compared on your device." },
+      ],
+      goodToKnow: [
+        "Use it to find what to read, not instead of reading. Text inside images and hidden notes aren't compared as words.",
+        'A page that moved shows up as removed in one place and new in another, or as changed.',
+        'Arabic usually works. Vowel marks and unusual fonts can cause false differences.',
+        'On a phone, switch between Before and After.',
       ],
     },
     ar: {
       title: 'مقارنة بين ملفين PDF مجانًا أونلاين - إظهار الفروق',
       description:
-        'قارن بين ملفين PDF جنبًا إلى جنب، وشاهد الفروق في الكلمات والرسوم والصفحات معلّمة على الصفحة وفي قائمة. مجانًا، ويبقى الملفان على جهازك.',
+        'قارن بين ملفين PDF جنبًا إلى جنب وشاهد الفروق في الكلمات والرسوم والصفحات. مجانًا وبدون تسجيل، ولا يغادر أي من الملفين جهازك.',
       h1: 'مقارنة بين ملفين PDF',
       intro:
-        'اعرف ما الذي تغيّر بين نسختين من عقد أو تقرير أو رسم. تعلّم الأداة الكلمات المختلفة على الصفحتين، وتنقلك القائمة من فرق إلى الذي يليه.',
+        'مقارنة ملفات PDF تُظهر ما تغيّر بين نسختين من عقد أو تقرير أو رسم. ترى الفروق معلّمة على الصفحتين، وتنتقل بينها من القائمة.',
       howTo: [
-        'أضف النسخة القديمة أولًا ثم الجديدة. يمكنك تبديلهما في القائمة.',
-        'اضغط «قارن».',
-        'انتقل بين الفروق بالأسهم أو من القائمة. كبّر العرض لقراءة الخط الصغير.',
-        'على الهاتف بدّل بين «قبل» و«بعد».',
+        'أضف النسخة القديمة أولًا، ثم الجديدة.',
+        'اضغط «قارن الملفين».',
+        'انتقل بين الفروق بالأسهم أو من القائمة.',
       ],
       faq: [
         {
-          question: 'ما الذي تعدّه الأداة فرقًا؟',
+          question: 'ما الذي يُعد فرقًا؟',
           answer:
-            'كلمة تغيّرت أو أُضيفت أو حُذفت، وصفحة جديدة أو محذوفة، ومقاس صفحة مختلف، وكل ما يختلف شكله مثل رسم أو ختم. أما الكلمة التي انتقلت إلى السطر التالي فقط فلا تُحسب.',
+            'كلمة تغيرت أو أُضيفت أو حُذفت، وصفحة جديدة أو ناقصة، ومقاس صفحة مختلف، وكل ما تغيّر شكله. أما الكلمة التي نزلت إلى السطر التالي فلا تُعد فرقًا.',
         },
         {
-          question: 'هل تقارن الملفات الممسوحة ضوئيًا؟',
+          question: 'هل يمكن مقارنة ملفات ممسوحة ضوئيًا؟',
           answer:
-            'تقارن شكلها فقط. المسح الضوئي صورة للصفحة ولا كلمات فيه. ويختلف مسحان للورقة نفسها قليلًا في كل مرة، فتوقّع علامات كثيرة لا معنى لها.',
+            'حسب شكلها فقط، إذ لا كلمات فيها. ومسحان للورقة نفسها يختلفان قليلًا دائمًا، فتوقّع علامات كثيرة بلا معنى.',
         },
         {
-          question: 'ماذا لو انتقلت صفحة من مكانها؟',
+          question: 'لماذا العلامات كثيرة والنص لم يتغير؟',
           answer:
-            'تبحث الأداة عن الصفحات بالترتيب نفسه. لذلك تظهر الصفحة المنقولة محذوفة في مكان وجديدة في مكان آخر، أو تظهر متغيّرة.',
+            'لأن الجداول والصور التي نزلت في الصفحة يختلف شكلها هناك. ابحث في القائمة عن الفروق التي تذكر كلمات.',
         },
-        {
-          question: 'لماذا توجد علامات كثيرة والنص لم يتغير؟',
-          answer:
-            'تبدو الخطوط المرسومة والجداول والصور التي نزلت في الصفحة مختلفة هناك، ولو لم يلمسها أحد. تقارن الأداة الكلمات وحدها، فابحث في القائمة عن الفروق التي تذكر كلمات.',
-        },
-        {
-          question: 'هل تعمل مع النصوص العربية؟',
-          answer:
-            'نعم في العادة. ترتّب الأداة الكلمات بترتيب القراءة أولًا كيفما حفظها الملف. وقد يؤدي التشكيل أو خط غير مألوف إلى فرق غير حقيقي.',
-        },
-        {
-          question: 'هل أعتمد عليها في مراجعة عقد؟',
-          answer:
-            'استخدمها لتعرف أين تقرأ، لا بدل القراءة. ترى الأداة النص داخل الصور صورة فقط، ولا تقارن الملاحظات التي يخفيها البرنامج.',
-        },
+        { question: 'هل يُرفع الملفان؟', answer: 'لا. تجري المقارنة على جهازك.' },
+      ],
+      goodToKnow: [
+        'استخدمها لتعرف ما تقرؤه، لا بدل القراءة. ولا يُقارن النص داخل الصور والملاحظات المخفية ككلمات.',
+        'الصفحة التي انتقلت تظهر محذوفة من مكان وجديدة في آخر، أو متغيرة.',
+        'تعمل مع العربية في العادة، وقد يسبب التشكيل والخطوط غير الشائعة فروقًا غير حقيقية.',
+        'على الهاتف، بدّل بين «قبل» و«بعد».',
       ],
     },
   },
-  summary: {
-    en: 'See what changed between two versions of a file.',
-    ar: 'اعرف ما تغيّر بين نسختين من ملف.',
-  },
+  summary: { en: 'See what changed between two versions.', ar: 'اعرف ما تغيّر بين نسختين.' },
   keywords: {
     en: [
       'compare two pdfs side by side',
@@ -111,13 +90,8 @@ export const compare: ToolContent<Locale> = {
     ar: ['مقارنة ملفات pdf', 'الفرق بين ملفين', 'فروق', 'نسختين', 'تغييرات'],
   },
   labels: {
-    en: {
-      start: 'Compare',
-      working: 'Comparing your files…',
-      done: 'This is what changed.',
-      options: {},
-    },
-    ar: { start: 'قارن', working: 'جارٍ مقارنة الملفين…', done: 'هذا ما تغيّر.', options: {} },
+    en: { start: 'Compare PDFs', working: 'Comparing…', done: 'Differences', options: {} },
+    ar: { start: 'قارن الملفين', working: 'جارٍ المقارنة…', done: 'الفروق', options: {} },
   },
   variants: {},
 };

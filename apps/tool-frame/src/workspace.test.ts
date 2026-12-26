@@ -1,7 +1,13 @@
 import { EngineError, type EngineSession, type RemoteEngine } from '@pdf-tools/pdf-core';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { statusOf } from './status.ts';
-import { Workspace, type Operation, type Output, type WorkspaceSetup } from './workspace.ts';
+import {
+  LOADING_SHOWS,
+  Workspace,
+  type Operation,
+  type Output,
+  type WorkspaceSetup,
+} from './workspace.ts';
 
 /** What a fake file does when it is opened. */
 interface Behaviour {
@@ -247,6 +253,29 @@ describe('warming up', () => {
     expect(states()).toEqual([['a.pdf', 'ready']]);
   });
 
+  test('says that it loads when that takes long, and stops saying so', async () => {
+    vi.useFakeTimers();
+    try {
+      let arrive = () => {};
+      const slow = new Promise<never>((resolve) => {
+        arrive = resolve as () => void;
+      });
+      workspace = new Workspace(setup({ textFonts: () => slow }));
+      void workspace.warmUp();
+      await vi.advanceTimersByTimeAsync(LOADING_SHOWS - 1);
+      expect(workspace.state.isLoading).toBeUndefined();
+      await vi.advanceTimersByTimeAsync(1);
+      expect(workspace.state.isLoading).toBe(true);
+      // The page around the tool is told nothing new.
+      expect(statusOf(workspace.state)).toEqual({ type: 'status', status: 'idle' });
+      arrive();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(workspace.state.isLoading).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   test('does nothing once an engine runs', async () => {
     workspace.add([file('a.pdf')]);
     await workspace.warmUp();
@@ -279,6 +308,46 @@ describe('passwords', () => {
     await settle();
     await workspace.unlock(keyOf('a.pdf'), 'right');
     expect(JSON.stringify(workspace.state)).not.toContain('right');
+  });
+});
+
+describe('going on with another tool', () => {
+  test('hands over what was made, with its names and types, and nothing before that', async () => {
+    workspace.add([file('a.pdf')]);
+    await settle();
+    expect(workspace.results()).toEqual([]);
+    await workspace.start({});
+    const [made] = workspace.results();
+    expect([made?.name, made?.type, await made?.text()]).toEqual([
+      'merged.pdf',
+      'application/pdf',
+      'result',
+    ]);
+  });
+
+  test('hands over each of several files, and not their ZIP', async () => {
+    const parts = ['a-1.png', 'a-2.png'].map((name) => ({ name, blob: new Blob([name]) }));
+    operate.mockResolvedValue({ parts, archive: { name: 'a.zip', blob: new Blob(['zip']) } });
+    workspace.add([file('a.pdf')]);
+    await settle();
+    await workspace.start({});
+    expect(workspace.results().map(({ name, type }) => [name, type])).toEqual([
+      ['a-1.png', 'image/png'],
+      ['a-2.png', 'image/png'],
+    ]);
+  });
+
+  test('ends with nothing left: no file, no result, no engine, no listener', async () => {
+    workspace.add([file('a.pdf')]);
+    await settle();
+    await workspace.start({});
+    const seen = vi.fn();
+    workspace.subscribe(seen);
+    workspace.end();
+    expect(workspace.results()).toEqual([]);
+    expect(workspace.state.files).toEqual([]);
+    expect(fake.log).toContain('end');
+    expect(seen).not.toHaveBeenCalled();
   });
 });
 

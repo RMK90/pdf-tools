@@ -129,6 +129,9 @@ const jsonLd = buildJsonLd({
         <a href="/THIRD_PARTY_NOTICES.txt" class="text-link">
           {t('footer.notices')}
         </a>
+        <a href={encodeURI(legalPath('about', locale))} class="text-link">
+          {t('footer.about')}
+        </a>
         <a href={encodeURI(legalPath('privacy', locale))} class="text-link">
           {t('footer.privacy')}
         </a>

@@ -6,16 +6,16 @@ type InBoth = Readonly<Record<Locale, OwnText>>;
 
 const names = {
   en: {
-    size: 'Size of the file',
+    size: 'File size',
     quality: 'Quality',
-    clear: 'See-through parts',
-    when: 'When to choose it',
+    clear: 'Transparent areas',
+    when: 'Good for',
   },
   ar: {
     size: 'حجم الملف',
     quality: 'الجودة',
     clear: 'الأجزاء الشفافة',
-    when: 'متى تختارها',
+    when: 'متى تناسبك',
   },
 } as const;
 
@@ -27,6 +27,7 @@ const own = (
   [size, quality, clear, when]: readonly [string, string, string, string],
   next: OwnText['details']['next'],
   faq: OwnText['faq'],
+  goodToKnow: OwnText['goodToKnow'],
 ): OwnText => ({
   description,
   details: {
@@ -41,15 +42,24 @@ const own = (
     next,
   },
   faq,
+  goodToKnow,
 });
 
 const photoNote = {
-  en: `Measured with this tool on one test photo of ${photoText('en').megapixels} megapixels, saved in each format.`,
-  ar: `قسنا هذه الأرقام بهذه الأداة على صورة اختبار واحدة بدقة ${photoText('ar').megapixels} ميجابكسل، محفوظة بكل صيغة.`,
+  en: `Measured on one test photo of ${photoText('en').megapixels} megapixels, saved in each format.`,
+  ar: `قياسات على صورة اختبار واحدة بدقة ${photoText('ar').megapixels} ميجابكسل، محفوظة بكل صيغة.`,
 } as const;
 const pageNote = {
-  en: 'Measured with this tool on two A4 test pages, one typed and one scanned in colour.',
-  ar: 'قسنا هذه الأرقام بهذه الأداة على صفحتي اختبار بمقاس A4، إحداهما مكتوبة والأخرى ممسوحة بالألوان.',
+  en: 'Measured on two A4 test pages, one typed and one scanned in colour.',
+  ar: 'قياسات على صفحتي اختبار بمقاس A4، إحداهما مكتوبة والأخرى ممسوحة بالألوان.',
+} as const;
+const imagesUploaded = {
+  en: { question: 'Are my images uploaded?', answer: 'No. The PDF is created on your device.' },
+  ar: { question: 'هل تُرفع صوري؟', answer: 'لا. يُنشأ ملف PDF على جهازك.' },
+} as const;
+const fileUploaded = {
+  en: { question: 'Is my file uploaded?', answer: 'No. The images are made on your device.' },
+  ar: { question: 'هل يُرفع ملفي؟', answer: 'لا. تُنشأ الصور على جهازك.' },
 } as const;
 
 const formats = (locale: Locale) => ({
@@ -69,163 +79,189 @@ export const picturesToPdfFacts: Readonly<Record<'jpg' | 'png' | 'webp', InBoth>
   jpg: {
     en: own(
       'en',
-      'Convert JPG to PDF with the photos exactly as the camera saved them, several in one file and in your order. Free, and your pictures are never uploaded.',
+      'Convert JPG to PDF without losing quality. Put several photos into one file, in the order you want. Free, no sign-up, and nothing is uploaded.',
       'JPG in a PDF',
       photoNote.en,
       [
-        `The PDF is as large as the photos in it: a JPG of ${enPhoto.jpg.file} gave a PDF of ${enPhoto.jpg.pdf}.`,
-        'Nothing is lost. A PDF can hold a JPG just as the camera saved it, so the tool does not save it again.',
-        'JPG has none. What was clear in a drawing became white, or black, when it was saved as JPG.',
-        'For photos, and for paper that you photographed with a phone.',
+        `The PDF is as large as its images: a JPG of ${enPhoto.jpg.file} gave a PDF of ${enPhoto.jpg.pdf}.`,
+        'Nothing is lost. A PDF can hold a JPG exactly as the camera saved it.',
+        'JPG has none. They turned white or black when the image was saved as JPG.',
+        'Photos, and paper that you photographed with your phone.',
       ],
-      {
-        text: 'For screenshots and drawings, the other format keeps edges cleaner:',
-        variant: 'png',
-      },
+      { text: 'Screenshots and drawings have cleaner edges in this format:', variant: 'png' },
       [
         {
-          question: 'How do I get a small PDF from many JPG photos?',
+          question: 'How do I keep a PDF of many JPGs small?',
           answer:
-            'Make the PDF here first, with the photos in full quality. Then use the tool that compresses a PDF to a size you choose. It brings all of the photos down together, so that they look alike.',
+            'Create the PDF at full quality first, then compress it to a size you choose. All images are then reduced together and look alike.',
         },
         {
-          question: 'Is a JPEG file the same as a JPG file?',
+          question: 'Is a JPEG the same as a JPG?',
           answer:
-            'Yes. Old systems allowed only three letters at the end of a file name, and both spellings stayed. The tool looks at what is in the file, not at its name.',
+            'Yes. Older systems allowed only three letters at the end of a file name, so both spellings stayed.',
         },
+        imagesUploaded.en,
+      ],
+      [
+        'Photos come out the right way up, however you held the phone.',
+        'Location, date and camera details are left out of the PDF.',
+        'JPG, PNG and other formats can go into the same PDF.',
       ],
     ),
     ar: own(
       'ar',
-      'حوّل JPG إلى PDF بجودة عالية كما حفظتها الكاميرا، واجمع عدة صور في ملف واحد بالترتيب الذي تختاره. مجانًا، ولا تُرفع صورك أبدًا.',
+      'حوّل JPG إلى PDF بجودة عالية كما حفظتها الكاميرا، واجمع عدة صور في ملف واحد بالترتيب الذي تختاره. مجانًا وبدون تسجيل، ولا تُرفع صورك أبدًا.',
       'صور JPG داخل ملف PDF',
       photoNote.ar,
       [
-        `حجم ملف PDF من حجم الصور التي فيه: صورة JPG حجمها ${arPhoto.jpg.file} أعطت ملف PDF حجمه ${arPhoto.jpg.pdf}.`,
-        'لا يضيع شيء. يستطيع ملف PDF أن يحمل صورة JPG كما حفظتها الكاميرا تمامًا، فلا تحفظها الأداة من جديد.',
-        'لا وجود لها في JPG. ما كان شفافًا في الرسم صار أبيض أو أسود عند حفظه بهذه الصيغة.',
+        `حجم ملف PDF من حجم صوره: صورة JPG حجمها ${arPhoto.jpg.file} أعطت ملفًا حجمه ${arPhoto.jpg.pdf}.`,
+        'لا يضيع شيء. يحمل ملف PDF صورة JPG كما حفظتها الكاميرا تمامًا.',
+        'لا توجد في JPG. صارت بيضاء أو سوداء عند حفظ الصورة بهذه الصيغة.',
         'للصور الفوتوغرافية، وللأوراق التي صوّرتها بالهاتف.',
       ],
-      { text: 'للقطات الشاشة والرسوم، تحافظ الصيغة الأخرى على حواف أنظف:', variant: 'png' },
+      { text: 'لقطات الشاشة والرسوم حوافها أنقى بهذه الصيغة:', variant: 'png' },
       [
         {
           question: 'كيف أحصل على ملف PDF صغير من صور JPG كثيرة؟',
           answer:
-            'أنشئ ملف PDF هنا أولًا والصور بجودتها الكاملة، ثم استخدم أداة ضغط PDF إلى حجم تحدده. فهي تصغّر الصور كلها معًا، فتبدو متجانسة.',
+            'أنشئ الملف بالجودة الكاملة أولًا، ثم اضغطه إلى حجم تختاره. فتصغر الصور كلها معًا وتبدو متجانسة.',
         },
         {
           question: 'هل ملف JPEG هو نفسه ملف JPG؟',
           answer:
-            'نعم. كانت الأنظمة القديمة لا تسمح إلا بثلاثة أحرف في نهاية اسم الملف، فبقيت الكتابتان. وتنظر الأداة إلى محتوى الملف لا إلى اسمه.',
+            'نعم. كانت الأنظمة القديمة لا تسمح إلا بثلاثة أحرف في نهاية الاسم، فبقيت الكتابتان.',
         },
+        imagesUploaded.ar,
+      ],
+      [
+        'تظهر الصور بالاتجاه الصحيح، كيفما أمسكت الهاتف.',
+        'لا ينتقل إلى ملف PDF مكان التصوير ولا تاريخه ولا بيانات الكاميرا.',
+        'يمكن جمع JPG وPNG وصيغ أخرى في ملف PDF واحد.',
       ],
     ),
   },
   png: {
     en: own(
       'en',
-      'Convert PNG to PDF with every pixel and see-through part kept, several pictures in one file and in your order. Free, and your pictures are never uploaded.',
+      'Convert PNG to PDF with every pixel and transparent area kept, several images in one file and in your order. Free, and nothing is uploaded.',
       'PNG in a PDF',
       photoNote.en,
       [
-        `Large for photos. As a PNG our photo took ${enPhoto.png.file}, and ${enPhoto.png.pdf} in the PDF; as a JPG it was ${enPhoto.jpg.file}. A screenshot or a drawing with few colours stays small.`,
-        'Every pixel is kept exactly, in the picture and in the PDF. Thin lines and letters have no smudges around them.',
-        'They stay see-through. On an empty page you see white there, as on paper.',
-        'For screenshots, diagrams, logos and signatures with a clear background.',
+        `Large for photos: ours took ${enPhoto.png.file} as PNG and ${enPhoto.png.pdf} in the PDF, but ${enPhoto.jpg.file} as JPG. Screenshots and simple drawings stay small.`,
+        'Every pixel is kept exactly, so thin lines and letters stay clean.',
+        'They stay transparent. On an empty page you see white there.',
+        'Screenshots, diagrams, logos and signatures with a transparent background.',
       ],
       { text: 'For photos, this format makes far smaller files:', variant: 'jpg' },
       [
         {
-          question: 'My PDF from PNG pictures is huge. What can I do?',
-          answer: `If the pictures are photos, save them as JPG and start again: ours needed ${enPhoto.jpg.file} instead of ${enPhoto.png.file}. Or keep this PDF and compress it, which turns the photos in it into JPG for you.`,
+          question: 'My PDF of PNG images is huge. What can I do?',
+          answer: `Save photos as JPG and start again: ours needed ${enPhoto.jpg.file} instead of ${enPhoto.png.file}. Or compress the PDF, which does this for you.`,
         },
         {
           question: 'Do screenshots stay readable in the PDF?',
           answer:
-            'Yes, exactly as readable as on your screen. A long one fills a tall page if you leave the page size at “Same as the picture”. On A4 it is shrunk to fit, and its text with it.',
+            'Yes, as sharp as on your screen. Keep the page size at “Same as the image” for long ones, because A4 shrinks them to fit.',
         },
+        imagesUploaded.en,
+      ],
+      [
+        'Transparent areas of a logo or a signature stay transparent inside the PDF.',
+        'You can mix PNG with JPG, WebP, GIF and BMP in one PDF.',
       ],
     ),
     ar: own(
       'ar',
-      'حوّل PNG إلى PDF بجودة عالية مع كل بكسل وكل جزء شفاف، واجمع عدة صور في ملف واحد بترتيبك. مجانًا ومن دون حساب، ولا تُرفع صورك أبدًا.',
+      'حوّل PNG إلى PDF بجودة عالية مع كل بكسل وكل جزء شفاف، واجمع عدة صور في ملف واحد بترتيبك. مجانًا وبدون تسجيل، ولا تُرفع صورك أبدًا.',
       'صور PNG داخل ملف PDF',
       photoNote.ar,
       [
-        `كبير للصور الفوتوغرافية. بلغ حجم صورتنا بصيغة PNG ‏${arPhoto.png.file}، وفي ملف PDF ‏${arPhoto.png.pdf}، بينما كانت بصيغة JPG ‏${arPhoto.jpg.file}. أما لقطة الشاشة أو الرسم القليل الألوان فيبقى صغيرًا.`,
-        'يبقى كل بكسل كما هو، في الصورة وفي ملف PDF. ولا تظهر حول الخطوط الرفيعة والحروف أي شوائب.',
-        'تبقى شفافة. وعلى صفحة فارغة ترى مكانها أبيض كالورق.',
+        `كبير للصور الفوتوغرافية: بلغت صورتنا ‏${arPhoto.png.file} بصيغة PNG و‏${arPhoto.png.pdf} داخل PDF، مقابل ‏${arPhoto.jpg.file} بصيغة JPG. أما لقطات الشاشة والرسوم البسيطة فتبقى صغيرة.`,
+        'يبقى كل بكسل كما هو، فتظل الخطوط الرفيعة والحروف نقية.',
+        'تبقى شفافة. وعلى صفحة فارغة ترى مكانها أبيض.',
         'للقطات الشاشة والمخططات والشعارات والتواقيع ذات الخلفية الشفافة.',
       ],
       { text: 'للصور الفوتوغرافية، تنتج هذه الصيغة ملفات أصغر بكثير:', variant: 'jpg' },
       [
         {
           question: 'ملف PDF من صور PNG ضخم. ماذا أفعل؟',
-          answer: `إذا كانت الصور فوتوغرافية، فاحفظها بصيغة JPG وابدأ من جديد: احتاجت صورتنا إلى ${arPhoto.jpg.file} بدلًا من ${arPhoto.png.file}. أو احتفظ بهذا الملف واضغطه، فيحوّل الضغط الصور التي فيه إلى JPG.`,
+          answer: `احفظ الصور الفوتوغرافية بصيغة JPG وابدأ من جديد: احتاجت صورتنا إلى ${arPhoto.jpg.file} بدلًا من ${arPhoto.png.file}. أو اضغط ملف PDF، فيحدث ذلك تلقائيًا.`,
         },
         {
           question: 'هل تبقى لقطات الشاشة مقروءة في ملف PDF؟',
           answer:
-            'نعم، بالوضوح نفسه الذي تراه على شاشتك. وتملأ اللقطة الطويلة صفحة طويلة إذا تركت حجم الصفحات «بحجم الصورة». أما على ورقة A4 فتُصغَّر لتناسبها، ويصغر نصها معها.',
+            'نعم، بالوضوح الذي تراه على شاشتك. واترك مقاس الصفحة «بمقاس الصورة» للقطات الطويلة، لأن A4 يصغّرها لتناسبه.',
         },
+        imagesUploaded.ar,
+      ],
+      [
+        'تبقى الأجزاء الشفافة في الشعار أو التوقيع شفافة داخل ملف PDF.',
+        'يمكنك جمع PNG مع JPG وWebP وGIF وBMP في ملف PDF واحد.',
       ],
     ),
   },
   webp: {
     en: own(
       'en',
-      'Convert WebP to PDF, so that pictures saved from websites open everywhere. Put several into one file, in your order. Free, and nothing is uploaded.',
+      'Convert WebP to PDF, so images saved from websites open everywhere. Put several into one file, in your order. Free, and nothing is uploaded.',
       'WebP in a PDF',
       photoNote.en,
       [
-        `Expect the PDF to be larger than the picture: a WebP of ${enPhoto.webp.file} became a PDF of ${enPhoto.webp.pdf}. A PDF has no place for the WebP format itself.`,
-        'Photos are saved once more, as JPG of high quality. You should not see a difference. A WebP that was saved without loss keeps every pixel.',
-        'They stay see-through, as they do with PNG.',
-        'When a website gave you this format and the person you write to needs something that opens everywhere.',
+        `The PDF gets larger than the image: a WebP of ${enPhoto.webp.file} became a PDF of ${enPhoto.webp.pdf}, because a PDF can't hold WebP itself.`,
+        "Photos are saved again as high-quality JPG, and you shouldn't see a difference. A lossless WebP keeps every pixel.",
+        'They stay transparent.',
+        'Images from a website, for someone who needs a file that opens everywhere.',
       ],
       {
-        text: 'If you have the same picture in this format, use it, as it goes in untouched:',
+        text: 'Have the same image in this format? Use it, because it goes in unchanged:',
         variant: 'jpg',
       },
       [
         {
-          question: 'Why did my picture arrive as WebP at all?',
+          question: 'Why did my image arrive as WebP?',
           answer:
-            'Websites like it because it makes pages load faster. When you save a picture from such a page, you get the file as the page used it. Many programs for documents and printing do not know the format, and a PDF gets around that.',
+            "Websites use it because pages load faster. When you save an image, you get the file the page used, and many document and print programs can't open it.",
         },
         {
-          question: 'Can WebP and other pictures go into the same PDF?',
-          answer:
-            'Yes. Add them all to the list, in any mix of WebP, JPG, PNG, GIF and BMP. Each one is treated in the way that suits its format, and gets a page of its own.',
+          question: 'Can I mix WebP with other images in one PDF?',
+          answer: 'Yes. Add WebP, JPG, PNG, GIF and BMP together. Each image gets its own page.',
         },
+        imagesUploaded.en,
+      ],
+      [
+        'Only the first frame of an animated WebP is used.',
+        'Very large WebP photos can lose some resolution on a phone.',
+        'To print a WebP, convert it to PDF first. Almost every printer accepts a PDF.',
       ],
     ),
     ar: own(
       'ar',
-      'حوّل WebP إلى PDF بجودة عالية، لتُفتح الصور المحفوظة من المواقع في كل مكان، واجمع عدة صور في ملف واحد. مجانًا، ولا تُرفع صورك أبدًا.',
+      'حوّل WebP إلى PDF بجودة عالية، لتُفتح الصور المحفوظة من المواقع في كل مكان، واجمع عدة صور في ملف واحد. مجانًا وبدون تسجيل، ولا تُرفع صورك.',
       'صور WebP داخل ملف PDF',
       photoNote.ar,
       [
-        `توقّع أن يكون ملف PDF أكبر من الصورة: صورة WebP حجمها ${arPhoto.webp.file} أصبحت ملف PDF حجمه ${arPhoto.webp.pdf}، لأن ملفات PDF لا تستوعب صيغة WebP نفسها.`,
-        'تُحفظ الصور الفوتوغرافية مرة أخرى بصيغة JPG وبجودة عالية، ولا يُفترض أن تلاحظ فرقًا. أما صورة WebP المحفوظة بلا فقد فتحتفظ بكل بكسل.',
-        'تبقى شفافة، كما في صيغة PNG.',
-        'عندما يعطيك موقع ما هذه الصيغة، ويحتاج من تراسله إلى ملف يُفتح في كل مكان.',
+        `يكون ملف PDF أكبر من الصورة: صورة WebP حجمها ${arPhoto.webp.file} أصبحت ملفًا حجمه ${arPhoto.webp.pdf}، لأن PDF لا يستوعب صيغة WebP نفسها.`,
+        'تُحفظ الصور الفوتوغرافية من جديد بصيغة JPG وبجودة عالية لا تلاحظ معها فرقًا. أما صورة WebP المحفوظة بلا فقد فتحتفظ بكل بكسل.',
+        'تبقى شفافة.',
+        'لصور حفظتها من موقع، وتريد إرسالها في ملف يُفتح في كل مكان.',
       ],
-      {
-        text: 'إذا كانت لديك الصورة نفسها بهذه الصيغة فاستخدمها، فهي تدخل الملف كما هي:',
-        variant: 'jpg',
-      },
+      { text: 'لديك الصورة نفسها بهذه الصيغة؟ استخدمها، فهي تدخل الملف كما هي:', variant: 'jpg' },
       [
         {
-          question: 'لماذا وصلتني الصورة بصيغة WebP أصلًا؟',
+          question: 'لماذا وصلتني الصورة بصيغة WebP؟',
           answer:
-            'تفضّلها المواقع لأنها تسرّع فتح الصفحات. وعندما تحفظ صورة من صفحة كهذه، تحصل على الملف كما استخدمته الصفحة. ولا تعرف برامج كثيرة للمستندات والطباعة هذه الصيغة، وملف PDF يحل المشكلة.',
+            'تستخدمها المواقع لتُفتح صفحاتها أسرع، وعند حفظ الصورة تحصل على الملف نفسه. ولا تفتحها برامج كثيرة للمستندات والطباعة.',
         },
         {
           question: 'هل يمكن جمع WebP وصور أخرى في ملف PDF واحد؟',
-          answer:
-            'نعم. أضفها كلها إلى القائمة، بأي خليط من WebP وJPG وPNG وGIF وBMP. تعامل الأداة كل صورة بما يناسب صيغتها، وتعطيها صفحة خاصة بها.',
+          answer: 'نعم. أضف WebP وJPG وPNG وGIF وBMP معًا، ولكل صورة صفحة.',
         },
+        imagesUploaded.ar,
+      ],
+      [
+        'من صورة WebP المتحركة تُستخدم اللقطة الأولى فقط.',
+        'قد تفقد صور WebP الكبيرة جدًا بعض الدقة على الهاتف.',
+        'لطباعة صورة WebP، حوّلها إلى PDF أولًا، فكل الطابعات تقريبًا تقبله.',
       ],
     ),
   },
@@ -236,98 +272,118 @@ export const pdfToPicturesFacts: Readonly<Record<'jpg' | 'png', InBoth>> = {
   jpg: {
     en: own(
       'en',
-      'Convert PDF to JPG in high quality: a picture of every page, or only of the pages you choose. Free, no sign-up, and your file is never uploaded.',
-      'JPG pictures of your pages',
+      'Convert PDF to JPG in high quality: an image of every page, or only of the pages you choose. Free, no sign-up, and your file is never uploaded.',
+      'JPG images of your pages',
       pageNote.en,
       [
-        `A scanned page at 150 DPI came to ${enPage('scan', 'jpg', 150).size}, against ${enPage('scan', 'png', 150).size} as PNG. For a typed page it is the other way round: ${enPage('typed', 'jpg', 150).size} against ${enPage('typed', 'png', 150).size}.`,
-        'High, but not exact. If you enlarge a letter many times, you find faint marks around it.',
-        'None. The page gets a white ground.',
-        'For pages with photos, for scans, and for a chat or a website that accepts nothing else.',
+        `A scanned page at 150 dpi was ${enPage('scan', 'jpg', 150).size}, against ${enPage('scan', 'png', 150).size} as PNG. A typed page was ${enPage('typed', 'jpg', 150).size}, against ${enPage('typed', 'png', 150).size}.`,
+        'High, but not exact. Zoom in far and you see faint marks around letters.',
+        'None. Pages get a white background.',
+        "Pages with photos, scans, and any chat or website that won't take a PDF.",
       ],
       { text: 'For pages of text and drawings, compare the other format:', variant: 'png' },
       [
         {
-          question: 'How large is a page as a JPG picture?',
-          answer: `It grows with the resolution. Our scanned page was ${enPage('scan', 'jpg', 72).size} at 72 DPI, ${enPage('scan', 'jpg', 150).size} at 150 and ${enPage('scan', 'jpg', 300).size} at 300. At 150 DPI an A4 page has ${enPage('scan', 'jpg', 150).pixels} pixels.`,
+          question: 'How large is a page as a JPG?',
+          answer: `Our scanned page was ${enPage('scan', 'jpg', 72).size} at 72 dpi, ${enPage('scan', 'jpg', 150).size} at 150 and ${enPage('scan', 'jpg', 300).size} at 300. At 150 dpi, an A4 page has ${enPage('scan', 'jpg', 150).pixels} pixels.`,
         },
         {
-          question: 'Can I turn the JPG pictures back into a PDF?',
+          question: 'Can I turn the JPGs back into a PDF?',
           answer:
-            'Yes, with the tool that converts images to PDF. The new file looks the same, but its pages are pictures: their text can no longer be selected or searched. So keep the PDF you started from.',
+            "Yes, with Convert images to PDF. The pages look the same, but their text can't be selected or searched any more, so keep the original.",
         },
+        fileUploaded.en,
+      ],
+      [
+        'One page gives one JPG. Several come in a ZIP, numbered in page order.',
+        'Links, form fields and searchable text are not part of an image.',
       ],
     ),
     ar: own(
       'ar',
-      'حوّل PDF إلى JPG بجودة عالية: صورة لكل صفحة، أو للصفحات التي تختارها فقط. ملفات صغيرة تُفتح في كل مكان. مجانًا، ولا يُرفع ملفك أبدًا.',
+      'حوّل PDF إلى JPG بجودة عالية: صورة لكل صفحة، أو للصفحات التي تختارها فقط. ملفات صغيرة تُفتح في كل مكان. مجانًا وبدون تسجيل، ولا يُرفع ملفك.',
       'صفحاتك بصيغة JPG',
       pageNote.ar,
       [
-        `بلغت صفحة ممسوحة بدقة 150 نقطة في البوصة ${arPage('scan', 'jpg', 150).size}، مقابل ${arPage('scan', 'png', 150).size} بصيغة PNG. والعكس صحيح مع صفحة مكتوبة: ${arPage('typed', 'jpg', 150).size} مقابل ${arPage('typed', 'png', 150).size}.`,
-        'عالية لكنها ليست مطابقة تمامًا. إذا كبّرت حرفًا مرات كثيرة، وجدت حوله آثارًا خفيفة.',
-        'لا توجد. تحصل الصفحة على خلفية بيضاء.',
-        'للصفحات التي فيها صور، وللمستندات الممسوحة، ولمحادثة أو موقع لا يقبل غيرها.',
+        `بلغت صفحة ممسوحة بدقة 150 نقطة في البوصة ${arPage('scan', 'jpg', 150).size}، مقابل ${arPage('scan', 'png', 150).size} بصيغة PNG. وبلغت صفحة مكتوبة ${arPage('typed', 'jpg', 150).size} مقابل ${arPage('typed', 'png', 150).size}.`,
+        'عالية لكنها ليست مطابقة تمامًا. عند التكبير الشديد ترى آثارًا خفيفة حول الحروف.',
+        'لا توجد. تصبح خلفية الصفحة بيضاء.',
+        'للصفحات التي فيها صور، وللمستندات الممسوحة، ولمحادثة أو موقع لا يقبل PDF.',
       ],
       { text: 'لصفحات النصوص والرسوم، قارن بالصيغة الأخرى:', variant: 'png' },
       [
         {
           question: 'كم يبلغ حجم الصفحة بصيغة JPG؟',
-          answer: `يكبر مع الدقة. بلغت صفحتنا الممسوحة ${arPage('scan', 'jpg', 72).size} بدقة 72 نقطة في البوصة، و${arPage('scan', 'jpg', 150).size} بدقة 150، و${arPage('scan', 'jpg', 300).size} بدقة 300. وعند 150 نقطة في البوصة تكون صفحة A4 بمقاس ${arPage('scan', 'jpg', 150).pixels} بكسل.`,
+          answer: `بلغت صفحتنا الممسوحة ${arPage('scan', 'jpg', 72).size} بدقة 72 نقطة في البوصة، و${arPage('scan', 'jpg', 150).size} بدقة 150، و${arPage('scan', 'jpg', 300).size} بدقة 300. ومقاس صفحة A4 بدقة 150 هو ${arPage('scan', 'jpg', 150).pixels} بكسل.`,
         },
         {
-          question: 'هل يمكنني إعادة صور JPG إلى ملف PDF؟',
+          question: 'هل يمكن إعادة صور JPG إلى ملف PDF؟',
           answer:
-            'نعم، بأداة تحويل الصور إلى PDF. يبدو الملف الجديد مثل الأول، لكن صفحاته صور، فلا يعود النص قابلًا للتحديد أو البحث. لذلك احتفظ بملف PDF الذي بدأت منه.',
+            'نعم، بأداة «تحويل الصور إلى PDF». تبدو الصفحات كما كانت، لكن نصها لا يعود قابلًا للتحديد أو البحث، فاحتفظ بالأصل.',
         },
+        fileUploaded.ar,
+      ],
+      [
+        'الصفحة الواحدة تعطي صورة JPG، والصفحات المتعددة تصل في ملف ZIP مرقّمة بترتيبها.',
+        'لا تنتقل إلى الصورة الروابط ولا حقول النماذج ولا النص القابل للبحث.',
       ],
     ),
   },
   png: {
     en: own(
       'en',
-      'Save PDF pages as PNG pictures with exact text and lines: every page, or only the pages you choose. Free, no sign-up, and your file is never uploaded.',
-      'PNG pictures of your pages',
+      'Save PDF pages as PNG images with exact text and lines: every page, or only the pages you choose. Free, no sign-up, and your file is never uploaded.',
+      'PNG images of your pages',
       pageNote.en,
       [
-        `Small for text, large for scans. At 300 DPI our typed page took ${enPage('typed', 'png', 300).size} and the scanned one ${enPage('scan', 'png', 300).size}.`,
-        'Exact. Every pixel is as the page was drawn, and saving the picture again changes nothing.',
-        'PNG could have them, but here each page is drawn on white, so that it looks like paper on any background.',
-        'For text, tables, charts and plans, and for pictures that you want to work on further.',
+        `Small for text, large for scans. At 300 dpi our typed page was ${enPage('typed', 'png', 300).size} and the scanned one ${enPage('scan', 'png', 300).size}.`,
+        'Exact. Saving the image again changes nothing.',
+        'None. Pages are drawn on white, so they look like paper on any background.',
+        'Text, tables, charts and plans, and images you want to edit further.',
       ],
       { text: 'For scans and photos, this one is far smaller:', variant: 'jpg' },
       [
         {
           question: 'Which resolution should I choose for PNG?',
-          answer: `150 DPI for slides and websites, which gives an A4 page ${enPage('typed', 'png', 150).pixels} pixels. 300 DPI for print or for cutting out details, with ${enPage('typed', 'png', 300).pixels} pixels. Text does not get blurred at either, it only gets finer.`,
+          answer: `150 dpi for slides and websites (${enPage('typed', 'png', 150).pixels} pixels for an A4 page), 300 dpi for print or for cutting out details (${enPage('typed', 'png', 300).pixels} pixels).`,
         },
         {
-          question: 'Is there any reason to prefer PNG for a scan?',
-          answer: `Only if you want to edit it or run text recognition on it and need every grain. It looks the same as a JPG, at ${enPage('scan', 'png', 150).size} instead of ${enPage('scan', 'jpg', 150).size} for one page at 150 DPI.`,
+          question: 'Is PNG ever better for a scan?',
+          answer: `Only if you want to edit it or run text recognition on it. It looks the same as a JPG, at ${enPage('scan', 'png', 150).size} instead of ${enPage('scan', 'jpg', 150).size} for a page at 150 dpi.`,
         },
+        fileUploaded.en,
+      ],
+      [
+        'Letters are drawn anew at the resolution you pick, so typed text is sharp at any of them.',
+        'One page gives one PNG. Several come in a ZIP.',
       ],
     ),
     ar: own(
       'ar',
-      'حوّل صفحات PDF إلى PNG بجودة عالية تحفظ النصوص والخطوط بدقة: كل الصفحات أو ما تختاره منها فقط. مجانًا، ولا يُرفع ملفك أبدًا.',
+      'احفظ صفحات PDF بصيغة PNG بجودة عالية تصون النصوص والخطوط بدقة: كل الصفحات أو ما تختاره منها فقط. مجانًا وبدون تسجيل، ولا يُرفع ملفك أبدًا.',
       'صفحاتك بصيغة PNG',
       pageNote.ar,
       [
-        `صغير للنصوص وكبير للمستندات الممسوحة. بدقة 300 نقطة في البوصة شغلت صفحتنا المكتوبة ${arPage('typed', 'png', 300).size}، والممسوحة ${arPage('scan', 'png', 300).size}.`,
-        'مطابقة تمامًا. كل بكسل كما رُسمت الصفحة، ولا يتغير شيء عند حفظ الصورة مرة أخرى.',
-        'تسمح بها صيغة PNG، لكن الصفحات تُرسم هنا على خلفية بيضاء لتبدو كالورق فوق أي لون.',
-        'للنصوص والجداول والرسوم البيانية والمخططات، وللصور التي تريد مواصلة العمل عليها.',
+        `صغير للنصوص وكبير للمستندات الممسوحة. بدقة 300 نقطة في البوصة بلغت صفحتنا المكتوبة ${arPage('typed', 'png', 300).size} والممسوحة ${arPage('scan', 'png', 300).size}.`,
+        'مطابقة تمامًا. ولا يتغير شيء عند حفظ الصورة من جديد.',
+        'لا توجد. تُرسم الصفحات على خلفية بيضاء، فتبدو كالورق فوق أي لون.',
+        'للنصوص والجداول والرسوم البيانية والمخططات، وللصور التي تريد تعديلها لاحقًا.',
       ],
       { text: 'للمستندات الممسوحة والصور الفوتوغرافية، هذه أصغر بكثير:', variant: 'jpg' },
       [
         {
           question: 'أي دقة أختار مع PNG؟',
-          answer: `150 نقطة في البوصة للعروض والمواقع، فتكون صفحة A4 بمقاس ${arPage('typed', 'png', 150).pixels} بكسل. و300 للطباعة أو لاقتطاع التفاصيل، بمقاس ${arPage('typed', 'png', 300).pixels} بكسل. ولا يصبح النص ضبابيًا في أي منهما، بل يزداد دقة فقط.`,
+          answer: `150 نقطة في البوصة للعروض والمواقع (صفحة A4 بمقاس ${arPage('typed', 'png', 150).pixels} بكسل)، و300 للطباعة أو لاقتطاع التفاصيل (${arPage('typed', 'png', 300).pixels} بكسل).`,
         },
         {
-          question: 'هل من سبب لتفضيل PNG لمستند ممسوح؟',
-          answer: `فقط إذا أردت تعديله أو استخراج نصه آليًا واحتجت إلى كل تفصيل فيه. فهو يبدو مثل JPG، لكن بحجم ${arPage('scan', 'png', 150).size} بدلًا من ${arPage('scan', 'jpg', 150).size} لصفحة واحدة بدقة 150 نقطة في البوصة.`,
+          question: 'هل تكون PNG أفضل لمستند ممسوح؟',
+          answer: `فقط إذا أردت تعديله أو استخراج نصه آليًا. فهو يبدو مثل JPG، لكن بحجم ${arPage('scan', 'png', 150).size} بدلًا من ${arPage('scan', 'jpg', 150).size} لصفحة بدقة 150 نقطة في البوصة.`,
         },
+        fileUploaded.ar,
+      ],
+      [
+        'تُرسم الحروف من جديد بالدقة التي تختارها، فيبقى النص المكتوب حادًا في كل منها.',
+        'الصفحة الواحدة تعطي صورة PNG، والصفحات المتعددة تصل في ملف ZIP.',
       ],
     ),
   },

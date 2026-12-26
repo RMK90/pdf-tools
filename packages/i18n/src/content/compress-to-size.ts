@@ -1,7 +1,6 @@
 import type { Locale } from '../locales.ts';
 import { extraLabels } from './compress.ts';
 import { compressSizes } from './compress-sizes.ts';
-import { compressQuestions } from './compress-questions.ts';
 import { sizeTexts, type SizeUnit } from './sizes.ts';
 import type { PageContent, ToolContent } from './types.ts';
 
@@ -26,25 +25,18 @@ const variant = (amount: number, unit: SizeUnit): Readonly<Record<Locale, PageCo
     en: {
       title: `Compress PDF to ${closed} online free`,
       h1: `Compress a PDF to ${en}`,
-      intro: `Many forms accept files of at most ${en}. Choose your PDF and the tool finds the best quality that fits, keeping text, links and bookmarks. It all happens in your browser.`,
+      intro: `Need a PDF of ${en} or less? You get the best quality that fits. Text, links and bookmarks stay as they are, and nothing is uploaded.`,
       howTo: [
-        'Choose your PDF file, or drop it on the tool.',
-        `Leave the size at ${en}, or change it.`,
-        'Select “Make it this size”.',
-        'Compare the first pages and the sizes, then download your file.',
+        `Leave the size at ${en}, or enter another.`,
+        'Click Compress PDF, compare, and download.',
       ],
       ...own.en,
     },
     ar: {
       title: `ضغط PDF إلى ${typed} مجانًا - تصغير حجم ملف PDF`,
       h1: `ضغط ملف PDF إلى ${ar}`,
-      intro: `تقبل نماذج كثيرة ملفات لا يتجاوز حجمها ${typed}. اختر ملف PDF وستجد الأداة أفضل جودة تناسب هذا الحجم، مع الاحتفاظ بالنصوص والروابط والإشارات المرجعية. تعمل الأداة داخل متصفحك.`,
-      howTo: [
-        'اختر ملف PDF، أو أفلِته فوق الأداة.',
-        `اترك الحجم ${ar}، أو غيّره.`,
-        'اضغط «صغّره إلى هذا الحجم».',
-        'قارن الصفحتين الأوليين والحجمين، ثم نزّل ملفك.',
-      ],
+      intro: `احصل على ملف PDF لا يتجاوز ${typed} بأفضل جودة ممكنة. تبقى النصوص والروابط كما هي، ولا يُرفع ملفك.`,
+      howTo: [`اترك الحجم ${ar}، أو اكتب غيره.`, 'اضغط «اضغط الملف»، قارن ثم نزّل.'],
       ...own.ar,
     },
   };
@@ -55,101 +47,76 @@ export const compressToSize: ToolContent<Locale> = {
     en: {
       title: 'Compress PDF to a specific size - 100KB to 10MB, free',
       description:
-        'Compress a PDF to a specific size, such as 200 KB or 1 MB, for a form that limits uploads. The tool finds the best quality that fits. Free, no uploads.',
+        'Compress PDFs to a specific size, such as 200 KB or 1 MB, for a form with an upload limit. Free, no sign-up, and nothing is uploaded.',
       h1: 'Compress a PDF to a specific size',
       intro:
-        'Need a PDF of a certain size? Type the largest size your form or portal accepts, and the tool makes your PDF fit with the best quality it can. Text stays text. It all happens in your browser.',
-      howTo: [
-        'Choose your PDF file, or drop it on the tool.',
-        'Type the largest size, in KB or MB.',
-        'Select “Make it this size”.',
-        'Compare the first pages and the sizes, then download your file.',
-      ],
+        'Need a PDF of a certain size? Enter the limit in KB or MB and get the best quality that fits. Text stays text, and nothing is uploaded.',
+      howTo: ['Enter the maximum size, in KB or MB.', 'Click Compress PDF, compare, and download.'],
       faq: [
         {
-          question: 'Can I get an exact size?',
+          question: 'Will I get the exact size?',
           answer:
-            'The size you type is an upper limit. The tool looks for the best quality that stays within it, so the file is usually a little smaller, not exactly that size.',
+            "You'll get a file at or below the size you enter, usually a little smaller. The limit is never exceeded without telling you.",
         },
         {
-          question: 'How does the tool find the right quality?',
+          question: "What if my PDF can't get that small?",
           answer:
-            'It makes up to five versions of your file, from pictures in print quality down to small ones, and measures each. You get the best version that is not larger than the size you typed. If your file already fits, its pictures are not touched.',
+            'You get the smallest version and its size. Try grayscale images, or split the PDF in two. Turning every page into an image is the last resort.',
         },
         {
-          question: 'Why is a size sometimes out of reach?',
+          question: 'Is 1 MB counted as 1,000 or 1,024 KB?',
           answer:
-            'Because text, fonts and drawings are not reduced, and pictures only down to 72 dots per inch, where they can still be read. When even that version is above your target, the tool says so and offers it with its size.',
+            'One KB is 1,000 bytes here, and one MB is 1,000 KB. Sites that count 1,024 allow slightly more, so your file fits there too.',
         },
         {
-          question: 'What can I do when the file is still too large?',
-          answer:
-            'Turn the pictures grey, or split the PDF into two files and send both. As a last resort the tool offers to turn every page into one picture. Text can then no longer be selected, searched or read aloud, and links, comments and form fields are gone, so keep your original.',
+          question: 'Is my file uploaded?',
+          answer: 'No. Every version is made and measured on your device.',
         },
-        {
-          question: 'The form counts in KB. Is that the same here?',
-          answer:
-            'One KB is 1,000 bytes here, and one MB is 1,000,000. Some systems count 1,024 bytes to a KB, which is a little more, so a file that fits here fits there too.',
-        },
-        {
-          question: 'Can I still search the text and use the links?',
-          answer:
-            'Yes, as long as you do not turn the pages into pictures. A password that the file needs to open is kept too.',
-        },
-        ...compressQuestions.en,
+      ],
+      goodToKnow: [
+        "Up to five versions are made, and you get the best one that fits. If your file already fits, its images aren't touched.",
+        "Images go down to 72 dpi at most. Text, fonts and drawings aren't reduced, so some files can't get very small.",
+        "Turning pages into images removes links, comments and form fields, and text can't be selected or searched any more.",
+        'A password-protected file keeps its password.',
       ],
     },
     ar: {
       title: 'ضغط PDF إلى حجم محدد مجانًا - 1 ميجا أو 500 كيلو بايت',
       description:
-        'اضغط PDF إلى حجم محدد مثل 1 ميجا أو 500 كيلو بايت، لنموذج يحدّد حجم الملفات. تجد الأداة أفضل جودة تناسبه. مجانًا، ولا يُرفع ملفك أبدًا.',
+        'اضغط PDF إلى حجم محدد، مثل 1 ميجا أو 500 كيلو بايت، ليقبله نموذج يحدّ حجم الملفات. مجانًا وبدون تسجيل، ولا يُرفع ملفك إلى أي مكان.',
       h1: 'ضغط ملف PDF إلى حجم محدد',
       intro:
-        'هل تحتاج إلى ضغط PDF إلى 1 ميجا أو 500 كيلو بايت؟ اكتب أكبر حجم يقبله النموذج أو البوابة، وستصغّر الأداة ملفك ليناسبه بأفضل جودة ممكنة. يبقى النص نصًا، وتعمل الأداة داخل متصفحك.',
-      howTo: [
-        'اختر ملف PDF، أو أفلِته فوق الأداة.',
-        'اكتب أكبر حجم، بالكيلوبايت أو الميجابايت.',
-        'اضغط «صغّره إلى هذا الحجم».',
-        'قارن الصفحتين الأوليين والحجمين، ثم نزّل ملفك.',
-      ],
+        'هل تحتاج إلى ضغط PDF إلى 1 ميجا أو 500 كيلو بايت؟ اكتب الحد، وتحصل على أفضل جودة تناسبه. يبقى النص نصًا، ولا يُرفع ملفك.',
+      howTo: ['اكتب الحجم الأقصى، بالكيلوبايت أو الميجابايت.', 'اضغط «اضغط الملف»، قارن ثم نزّل.'],
       faq: [
         {
           question: 'هل أحصل على الحجم المطلوب بالضبط؟',
           answer:
-            'الحجم الذي تكتبه حدّ أقصى. تبحث الأداة عن أفضل جودة لا تتجاوزه، فيكون الملف عادةً أصغر منه قليلًا، لا مساويًا له تمامًا.',
+            'تحصل على ملف بالحجم الذي كتبته أو أصغر منه قليلًا في العادة. وإذا تعذّر ذلك، فستعرف قبل التنزيل.',
         },
         {
-          question: 'كيف تجد الأداة الجودة المناسبة؟',
+          question: 'ماذا لو لم يصل الملف إلى هذا الحجم؟',
           answer:
-            'تصنع من ملفك حتى خمس نسخ، من صور بجودة الطباعة نزولًا إلى صور صغيرة، وتقيس كل نسخة. وتحصل على أفضل نسخة لا يزيد حجمها على ما كتبته. وإذا كان ملفك ضمن الحجم من البداية، فلا تُمسّ صوره.',
+            'تحصل على أصغر نسخة ممكنة مع حجمها. جرّب الصور بتدرج الرمادي، أو قسّم الملف إلى ملفين. وآخر الحلول تحويل كل صفحة إلى صورة.',
         },
         {
-          question: 'لماذا يتعذّر الوصول إلى حجم معيّن أحيانًا؟',
+          question: 'هل الميجابايت هنا 1000 كيلوبايت أم 1024؟',
           answer:
-            'لأن النصوص والخطوط والرسوم لا تُصغَّر، ولا تنزل دقة الصور عن 72 نقطة في البوصة حتى تبقى مقروءة. وإذا تجاوزت هذه النسخة أيضًا الحجم المطلوب، تخبرك الأداة بذلك وتعرضها عليك مع حجمها.',
+            'الكيلوبايت هنا 1000 بايت، والميجابايت 1000 كيلوبايت. والمواقع التي تحسب 1024 تسمح بأكثر قليلًا، فيناسبها ملفك أيضًا.',
         },
-        {
-          question: 'ماذا أفعل إذا بقي الملف كبيرًا؟',
-          answer:
-            'حوّل الصور إلى الرمادي، أو قسّم ملف PDF إلى ملفين وأرسلهما. وكحلّ أخير تعرض عليك الأداة تحويل كل صفحة إلى صورة واحدة. عندها لا يمكن تحديد النص أو البحث فيه أو قراءته بصوت عالٍ، وتختفي الروابط والتعليقات وحقول النماذج، فاحتفظ بملفك الأصلي.',
-        },
-        {
-          question: 'يحسب النموذج بالكيلوبايت، فهل الحساب هنا مماثل؟',
-          answer:
-            'الكيلوبايت هنا 1000 بايت، والميجابايت 1000000 بايت. وتحسب بعض الأنظمة الكيلوبايت 1024 بايت، وهو أكبر قليلًا، فالملف الذي يناسب الحجم هنا يناسبه هناك أيضًا.',
-        },
-        {
-          question: 'هل يبقى البحث في النص واستخدام الروابط ممكنًا؟',
-          answer:
-            'نعم، ما دمت لم تحوّل الصفحات إلى صور. وتبقى كذلك كلمة المرور التي يحتاجها الملف لفتحه.',
-        },
-        ...compressQuestions.ar,
+        { question: 'هل يُرفع ملفي؟', answer: 'لا. تُصنع كل النسخ وتُقاس على جهازك.' },
+      ],
+      goodToKnow: [
+        'تُجرَّب خمس نسخ على الأكثر، وتحصل على أفضل نسخة ضمن الحد. وإذا كان ملفك ضمنه أصلًا، لا تُمس صوره.',
+        'لا تقل دقة الصور عن 72 نقطة في البوصة، ولا تُصغَّر النصوص والخطوط والرسوم، فبعض الملفات لا يصغر كثيرًا.',
+        'تحويل الصفحات إلى صور يزيل الروابط والتعليقات وحقول النماذج، ولا يعود النص قابلًا للتحديد أو البحث.',
+        'الملف المحمي بكلمة مرور يحتفظ بها.',
       ],
     },
   },
   summary: {
-    en: 'Make a PDF fit an upload limit, such as 200 KB or 1 MB.',
-    ar: 'اجعل ملف PDF ضمن حدّ الرفع، مثل 200 كيلوبايت أو 1 ميجابايت.',
+    en: 'Get a PDF under a limit, such as 200 KB or 1 MB.',
+    ar: 'اجعل ملف PDF أقل من حد معين، مثل 200 كيلوبايت أو 1 ميجابايت.',
   },
   keywords: {
     en: [
@@ -188,21 +155,21 @@ export const compressToSize: ToolContent<Locale> = {
   },
   labels: {
     en: {
-      start: 'Make it this size',
-      working: 'Finding the best quality that fits…',
-      done: 'Your file is ready.',
+      start: 'Compress PDF',
+      working: 'Compressing…',
+      done: 'Your PDF is ready',
       options: {
-        target: { label: 'Largest size' },
+        target: { label: 'Maximum size' },
         unit: { label: 'Unit', choices: { kb: 'KB', mb: 'MB' } },
         ...extraLabels.en,
       },
     },
     ar: {
-      start: 'صغّره إلى هذا الحجم',
-      working: 'جارٍ البحث عن أفضل جودة تناسب الحجم…',
-      done: 'ملفك جاهز.',
+      start: 'اضغط الملف',
+      working: 'جارٍ الضغط…',
+      done: 'ملفك جاهز',
       options: {
-        target: { label: 'أكبر حجم' },
+        target: { label: 'الحجم الأقصى' },
         unit: { label: 'الوحدة', choices: { kb: 'كيلوبايت', mb: 'ميجابايت' } },
         ...extraLabels.ar,
       },

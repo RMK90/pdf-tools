@@ -6,108 +6,83 @@ export const merge: ToolContent<Locale> = {
     en: {
       title: 'Merge PDF files online free - combine PDFs into one',
       description:
-        'Merge PDF files in your browser and combine PDFs into one, in the order you choose. Free, without an account, and your files are never uploaded.',
+        'Merge PDF files and combine PDFs into one, in any order. Free, no sign-up, and nothing is uploaded: it all runs in your browser.',
       h1: 'Merge PDF files',
       intro:
-        'Combine PDF documents, or merge many PDFs into one, in the order you choose. The work happens in your browser, so your files never leave your device.',
+        'Combine PDFs into one file, in any order. Everything runs in your browser, so nothing is uploaded.',
       howTo: [
-        'Choose your PDF files, or drop them on the tool.',
-        'Drag the files into the order you want, or use the arrow buttons.',
-        'Select “Merge files”, then download the result.',
+        'Add your PDFs.',
+        'Drag them into the order you want.',
+        'Click Merge PDF and download.',
       ],
       faq: [
         {
+          question: 'Is there a limit on files or size?',
+          answer:
+            'No limit on the number of files. Size depends on your device: about 200 MB in total on a computer, 60 MB on a phone.',
+        },
+        {
           question: 'Are my files uploaded?',
           answer:
-            'No. The files are opened and merged inside your browser. Once your files are open, the tool even works without an internet connection.',
+            "No. They're merged on your device, and it even works offline once the page has loaded.",
         },
         {
-          question: 'Can I merge PDF files without an internet connection?',
-          answer:
-            'Yes, once the page is open and your files are in the list. Try it yourself: open the tool, choose your files, then disconnect from the internet. The tool keeps working.',
+          question: 'Can I merge password-protected PDFs?',
+          answer: 'Yes, if you know the password. The merged file comes out without one.',
         },
         {
-          question: 'Can ads read my file?',
+          question: 'Do bookmarks, links and form fields survive?',
           answer:
-            'No, ads cannot read your file. The tool runs in a separate part of the page that ads have no access to.',
+            "Yes, along with comments and page sizes. Digital signatures don't, so sign again after merging.",
         },
-        {
-          question: 'What is kept when files are merged?',
-          answer:
-            'Pages keep their size and rotation. Bookmarks, links, comments, form fields and page labels are kept too. If two files have a form field with the same name, the later one is renamed so that both keep their content.',
-        },
-        {
-          question: 'What is not kept?',
-          answer:
-            'Titles, authors and other details about the original files, files attached to a document, and the validity of digital signatures. A signature vouches for the original file, so sign again after merging.',
-        },
-        {
-          question: 'Can I merge files that are protected with a password?',
-          answer:
-            'Yes, if you know the password. The tool asks for it, and the password stays on your device. A file that opens without a password is merged as it is. The merged file is not protected, and limits on printing or copying are not carried over.',
-        },
-        {
-          question: 'How large can the files be?',
-          answer:
-            'On a computer, up to about 200 MB in total works well. On a phone, stay below about 60 MB. Above 500 MB in total the tool declines.',
-        },
+      ],
+      goodToKnow: [
+        "Attachments and document properties (title, author) aren't carried over.",
+        'If two files have a form field with the same name, the second is renamed so both keep their values.',
+        'A file that opens without a password is merged as it is, even if printing or copying was limited.',
+        'Need only some pages of a file? Extract them first, then merge.',
+        "Files above 500 MB in total can't be added.",
       ],
     },
     ar: {
       title: 'دمج ملفات PDF في ملف واحد مجانًا - دمج PDF أونلاين',
       description:
-        'ادمج ملفات PDF في ملف واحد بالترتيب الذي تختاره، مجانًا ومن دون حساب. يعمل دمج PDF داخل متصفحك، فلا تُرفع ملفاتك إلى أي خادم أبدًا.',
+        'ادمج ملفات PDF في ملف واحد بالترتيب الذي تريده، بلا حد لعدد الملفات. مجانًا وبدون تسجيل، ولا يُرفع أي ملف: كل شيء يجري داخل متصفحك.',
       h1: 'دمج ملفات PDF',
       intro:
-        'اجمع ملفَّي PDF (بي دي اف) أو أكثر في ملف واحد بالترتيب الذي تختاره. يعمل دمج PDF داخل متصفحك، فلا تغادر ملفاتك جهازك أبدًا.',
-      howTo: [
-        'اختر ملفات PDF، أو أفلِتها فوق الأداة.',
-        'اسحب الملفات إلى الترتيب الذي تريده، أو استخدم أزرار الأسهم.',
-        'اضغط «ادمج الملفات»، ثم نزّل النتيجة.',
-      ],
+        'ادمج عدة ملفات PDF في ملف واحد بالترتيب الذي تريده. كل شيء يجري داخل متصفحك، ولا يُرفع أي ملف.',
+      howTo: ['أضف ملفات PDF.', 'اسحبها لترتيبها.', 'اضغط «ادمج الملفات» ثم نزّل الملف.'],
       faq: [
         {
-          question: 'هل تُرفع ملفاتي إلى الإنترنت؟',
+          question: 'هل يوجد حد لعدد الملفات أو حجمها؟',
           answer:
-            'لا. تُفتح الملفات وتُدمج داخل متصفحك. وبعد فتح ملفاتك تعمل الأداة حتى من دون اتصال بالإنترنت.',
+            'لا حد لعدد الملفات. أما الحجم فيحدده جهازك: نحو 200 ميجابايت في المجموع على الكمبيوتر، و60 ميجابايت على الهاتف.',
         },
         {
-          question: 'هل يمكنني دمج ملفات PDF بدون إنترنت؟',
+          question: 'هل يمكن دمج ملفات PDF بدون إنترنت؟',
           answer:
-            'نعم، بعد فتح الصفحة واختيار ملفاتك. جرّب بنفسك: افتح الأداة، واختر ملفاتك، ثم اقطع الاتصال بالإنترنت. ستواصل الأداة عملها.',
+            'نعم. يجري الدمج على جهازك ولا يُرفع أي ملف، فتعمل الأداة حتى بعد قطع الاتصال ما دامت الصفحة مفتوحة.',
         },
         {
-          question: 'هل تستطيع الإعلانات قراءة ملفي؟',
-          answer:
-            'لا، لا تستطيع الإعلانات قراءة ملفك. تعمل الأداة في جزء منفصل من الصفحة لا تصل إليه الإعلانات.',
+          question: 'هل يمكن دمج ملفات محمية بكلمة مرور؟',
+          answer: 'نعم، إذا كنت تعرف كلمة المرور. ويخرج الملف المدمج بلا كلمة مرور.',
         },
         {
-          question: 'ما الذي يبقى بعد دمج الملفات؟',
+          question: 'هل تبقى الإشارات المرجعية والروابط وحقول النماذج؟',
           answer:
-            'تحتفظ الصفحات بمقاسها واتجاهها، وتبقى الإشارات المرجعية والروابط والتعليقات وحقول النماذج وتسميات الصفحات. وإذا احتوى ملفان على حقل نموذج بالاسم نفسه، تُعاد تسمية الحقل اللاحق ليحتفظ كل منهما بمحتواه.',
+            'نعم، ومعها التعليقات ومقاسات الصفحات. أما التوقيعات الرقمية فتفقد صلاحيتها، فوقّع من جديد بعد الدمج.',
         },
-        {
-          question: 'ما الذي لا يبقى؟',
-          answer:
-            'لا يبقى العنوان واسم المؤلف وسائر بيانات الملفات الأصلية، ولا الملفات المرفقة بالمستند، ولا صلاحية التوقيعات الرقمية. فالتوقيع يخص الملف الأصلي، لذا وقّع من جديد بعد الدمج.',
-        },
-        {
-          question: 'هل يمكنني دمج ملفات محمية بكلمة مرور؟',
-          answer:
-            'نعم، إذا كنت تعرف كلمة المرور. تطلبها الأداة منك وتبقى على جهازك. أما الملف الذي يُفتح من دون كلمة مرور فيُدمج كما هو. ولا يكون الملف المدموج محميًا، ولا تنتقل إليه قيود الطباعة أو النسخ.',
-        },
-        {
-          question: 'ما الحد الأقصى لحجم الملفات؟',
-          answer:
-            'على الكمبيوتر تعمل الأداة جيدًا حتى نحو 200 ميجابايت في المجموع، وعلى الهاتف يُفضَّل ألا تتجاوز 60 ميجابايت. ولا تقبل الأداة أكثر من 500 ميجابايت في المجموع.',
-        },
+      ],
+      goodToKnow: [
+        'لا تنتقل المرفقات ولا خصائص الملف مثل العنوان والمؤلف.',
+        'إذا تكرر اسم حقل في ملفين، يُعاد تسمية الثاني ليحتفظ كل حقل بقيمته.',
+        'الملف الذي يُفتح بلا كلمة مرور يُدمج كما هو، حتى لو كانت الطباعة أو النسخ مقيدة فيه.',
+        'تحتاج إلى بعض صفحات ملف فقط؟ استخرجها أولًا، ثم ادمجها.',
+        'لا يمكن إضافة ملفات يتجاوز مجموعها 500 ميجابايت.',
       ],
     },
   },
-  summary: {
-    en: 'Combine several PDF files into one, in the order you choose.',
-    ar: 'اجمع عدة ملفات PDF في ملف واحد بالترتيب الذي تختاره.',
-  },
+  summary: { en: 'Combine several PDFs into one file.', ar: 'اجمع عدة ملفات PDF في ملف واحد.' },
   keywords: {
     en: [
       'combine',
@@ -122,18 +97,8 @@ export const merge: ToolContent<Locale> = {
     ar: ['جمع', 'ضم', 'توحيد', 'تجميع', 'ملف واحد', 'دمج pdf', 'دمج ملفات pdf بدون إنترنت'],
   },
   labels: {
-    en: {
-      start: 'Merge files',
-      working: 'Merging your files…',
-      done: 'Your merged file is ready.',
-      options: {},
-    },
-    ar: {
-      start: 'ادمج الملفات',
-      working: 'جارٍ دمج ملفاتك…',
-      done: 'ملفك المدموج جاهز.',
-      options: {},
-    },
+    en: { start: 'Merge PDF', working: 'Merging…', done: 'Your PDF is ready', options: {} },
+    ar: { start: 'ادمج الملفات', working: 'جارٍ الدمج…', done: 'ملفك جاهز', options: {} },
   },
   variants: {},
 };

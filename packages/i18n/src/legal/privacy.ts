@@ -16,7 +16,8 @@ export const statedPrivacyFacts = {
 
 /**
  * Approved by the owner on 2026-12-24 (D-094). By the owner's report, a lawyer they know found it
- * fine. That is no written legal opinion.
+ * fine. That is no written legal opinion. The sentence on favourite and recent tools was added at the
+ * owner's request on 2026-12-26 (S25).
  */
 export const privacy: LegalContent<Locale> = {
   en: {
@@ -32,7 +33,7 @@ export const privacy: LegalContent<Locale> = {
         heading: 'Your files never leave your device',
         body: [
           'Every tool on this site runs inside your browser, on your own device. Your files are never sent anywhere, not to us and not to anyone else. The same goes for their names, what is in them, the passwords you type and the signatures you make.',
-          'The page keeps all of this in memory while you work. It is gone when you close the page. None of it is stored on your device, except the files you choose to download.',
+          'The page keeps all of this in memory while you work. It is gone when you close the page. None of it is stored on your device, except the files you choose to download. Your favourite tools and the ones you used last are kept in your browser only, to show them on the home page.',
           'Your browser does keep copies of the site’s own files, such as the program that works on PDFs. This makes the site open faster next time. The copies are the same for every visitor and hold nothing about you.',
         ],
       },
@@ -110,7 +111,7 @@ export const privacy: LegalContent<Locale> = {
         heading: 'ملفاتك لا تغادر جهازك',
         body: [
           'تعمل كل أدوات الموقع داخل متصفحك، على جهازك أنت. لا تُرسل ملفاتك إلى أي مكان، لا إلينا ولا إلى أي جهة أخرى. ينطبق ذلك أيضًا على أسماء الملفات ومحتواها، وكلمات المرور التي تكتبها، والتوقيعات التي تنشئها.',
-          'تحتفظ الصفحة بكل هذا في الذاكرة أثناء عملك، ويختفي عندما تغلقها. لا يُحفظ منه شيء على جهازك سوى الملفات التي تختار تنزيلها.',
+          'تحتفظ الصفحة بكل هذا في الذاكرة أثناء عملك، ويختفي عندما تغلقها. لا يُحفظ منه شيء على جهازك سوى الملفات التي تختار تنزيلها. تبقى أدواتك المفضلة والأدوات التي استخدمتها مؤخرًا في متصفحك فقط، لتظهر في الصفحة الرئيسية.',
           'يحتفظ متصفحك بنسخ من ملفات الموقع نفسه، مثل البرنامج الذي يعالج ملفات PDF، ليفتح الموقع أسرع في المرة القادمة. هذه النسخ واحدة لدى كل الزوار، وليس فيها أي شيء عنك.',
         ],
       },

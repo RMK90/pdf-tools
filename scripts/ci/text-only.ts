@@ -10,7 +10,7 @@ export const unread: readonly RegExp[] = [
   /^docs\/sessions\/[^/]+$/,
   /^docs\/(spikes|tools)\/[^/]+\.md$/,
   /^(CLAUDE|DECISIONS|PROJECT_STATE|README|ROADMAP|SPECS)\.md$/,
-  /^docs\/(COMPETITOR_TEST|KEYWORDS|LAUNCH|PHONE_TEST|SESSION_REPORT_TEMPLATE|TESTING|TEST_LIBRARY|THREAT_MODEL)\.md$/,
+  /^docs\/(COMPETITOR_TEST|LAUNCH|PHONE_TEST|SESSION_REPORT_TEMPLATE|TESTING|TEST_LIBRARY|THREAT_MODEL)\.md$/,
 ];
 
 /** An empty list is a mistake in asking for it, never a reason to skip anything. */

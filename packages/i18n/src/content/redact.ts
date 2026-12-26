@@ -6,111 +6,91 @@ export const redact: ToolContent<Locale> = {
     en: {
       title: 'Redact PDF online free - black out text permanently',
       description:
-        'Black out names, numbers and pictures in a PDF for good. What is under a box is removed from the file, not just covered. Your file stays on your device.',
+        "Black out text, names and images in a PDF for good. What's under a box is removed from the file, not just covered. Nothing is uploaded.",
       h1: 'Redact a PDF',
       intro:
-        'Draw boxes over what nobody should read. The tool takes the letters and the parts of pictures under them out of the file, and then opens the result to check that nothing is left there.',
+        'Remove text from a PDF for good, and images too. Draw boxes over what nobody should read. Everything under them is deleted, not just hidden, and the result is checked before you get it.',
       howTo: [
-        'Choose your PDF, or drop it on the tool.',
-        'Draw a box over everything that should go. Make boxes a little wider than the words.',
-        'Choose black or white, and select “Redact”.',
-        'Look at each finished page, and at the list of places where the same words still are.',
-        'Download the new file. Keep the original where only you can open it.',
+        'Draw a box over everything that should go, a little wider than the words.',
+        'Click Redact PDF, then check each page and the list of repeated words.',
+        'Download, and keep the original somewhere private.',
       ],
       faq: [
         {
-          question: 'Is the text really gone, or only covered?',
+          question: 'Is the text really gone?',
           answer:
-            'It is gone. Many programs only draw a black box on top, and the words below can still be copied. This tool takes the letters out of the file, then reads its own result again. If anything is left under a box, you get no file.',
-        },
-        {
-          question: 'What else is removed from the file?',
-          answer:
-            'Bookmarks, attachments, scripts, properties such as title and author, and the tags that screen readers use, always and for the whole file, since words can hide there. This makes the new file harder to use for people who rely on a screen reader.',
-        },
-        {
-          question: 'Can someone still guess what was there?',
-          answer:
-            'Sometimes. The size of a box shows about how long a word was. If only a few names are possible, that can be enough. Draw boxes wider than the words, or over the whole line.',
+            "Yes. To hide text in a PDF, many programs only draw a box over it. Here it's removed, and if anything is left under a box, you get no file.",
         },
         {
           question: 'Is the same name removed on other pages too?',
           answer:
-            'Only what you mark goes. Afterwards the tool searches the rest of the text for the same words and lists where they are, so that you can mark them as well. It cannot search in pictures, and it does not know other spellings or nicknames.',
+            "Only what you mark. Afterwards, you see where else the same words appear and can mark them too. Images can't be searched, and other spellings aren't found.",
         },
         {
-          question: 'Does it work on scans and photos?',
+          question: 'Can someone guess what was there?',
           answer:
-            'Yes. The part of the picture under a box is wiped out. If the scan also has text to search in, the letters under the box go too. Look for the same words on other pages yourself, since a picture cannot be searched.',
+            'Sometimes. The length of a box hints at the length of a word. Draw boxes wider than the words, or over the whole line.',
         },
         {
-          question: 'What if the tool refuses my file?',
+          question: 'Does it work on scans?',
           answer:
-            'Then something under a box could not be taken out safely, and a file that only looks redacted would be worse than none. Turn the pages into pictures, make a PDF of them, and redact that one.',
+            'Yes. That part of the image is wiped, along with any searchable text under the box. Look for repeats on other pages yourself.',
         },
-        {
-          question: 'What happens to a signature or a form?',
-          answer:
-            'A digital signature is removed, because the file is no longer the one that was signed. A form field that a box touches goes as a whole, also where the same value is shown in another place. The other fields can still be filled in.',
-        },
+        { question: 'Is my file uploaded?', answer: "No. It's redacted on your device." },
+      ],
+      goodToKnow: [
+        'Bookmarks, attachments, scripts, properties and screen reader tags are always removed from the whole file, since words can hide there. That makes it less accessible.',
+        'Digital signatures are removed. A form field that a box touches goes completely, wherever its value appears.',
+        'To check a blackout PDF yourself, try to select or copy the text under a box. Nothing should be there.',
+        "If something can't be removed safely, you get no file. Convert the pages to images, make a PDF of them and redact that.",
       ],
     },
     ar: {
       title: 'حذف نص من ملف PDF نهائيًا مجانًا - طمس وإخفاء النص',
       description:
-        'اطمس الأسماء والأرقام والصور في ملف PDF نهائيًا. تحذف الأداة ما تحت المستطيل من الملف نفسه ولا تكتفي بتغطيته، ويبقى ملفك على جهازك.',
+        'اطمس النصوص والأسماء والصور في ملف PDF نهائيًا. ما تحت المستطيل يُحذف من الملف ولا يُغطّى فقط. مجانًا وبدون تسجيل، ولا يُرفع ملفك.',
       h1: 'حذف نص من ملف PDF نهائيًا',
       intro:
-        'ارسم مستطيلات فوق ما لا تريد أن يقرأه أحد. تحذف الأداة الحروف وأجزاء الصور التي تحتها من الملف، ثم تفتح الملف الناتج لتتأكد من أن شيئًا لم يبقَ هناك.',
+        'ارسم مستطيلات فوق ما لا تريد أن يقرأه أحد. مسح الكتابة من PDF هنا حذف فعلي للنص والصور لا إخفاء، ويُفحص الملف قبل أن تحصل عليه.',
       howTo: [
-        'اختر ملف PDF، أو أفلِته فوق الأداة.',
-        'ارسم مستطيلًا فوق كل ما تريد حذفه، واجعله أعرض قليلًا من الكلمات.',
-        'اختر الأسود أو الأبيض، ثم اضغط «اطمس».',
-        'راجع كل صفحة بعد الطمس، وراجع قائمة المواضع التي بقيت فيها الكلمات نفسها.',
-        'نزّل الملف الجديد، واحتفظ بالأصل في مكان لا يفتحه غيرك.',
+        'ارسم مستطيلًا فوق كل ما تريد حذفه، أعرض قليلًا من الكلمات.',
+        'اضغط «اطمس النص»، ثم راجع كل صفحة وقائمة الكلمات المتكررة.',
+        'نزّل الملف، واحفظ الأصل في مكان خاص.',
       ],
       faq: [
         {
-          question: 'هل يُحذف النص فعلًا أم يُغطّى فقط؟',
+          question: 'هل يُحذف النص فعلًا؟',
           answer:
-            'يُحذف. ترسم برامج كثيرة مستطيلًا أسود فوق الكلمات فقط، فيبقى نسخها من تحته ممكنًا. أما هذه الأداة فتحذف الحروف من الملف ثم تقرأ الناتج من جديد. وإذا بقي شيء تحت أحد المستطيلات فلن تعطيك ملفًا.',
+            'نعم. ترسم برامج كثيرة مستطيلًا فوق النص فقط، أما هنا فيُحذف. وإذا بقي شيء تحت مستطيل، فلن تحصل على ملف.',
         },
         {
-          question: 'ما الذي تحذفه الأداة أيضًا من الملف؟',
+          question: 'هل يُحذف الاسم نفسه من الصفحات الأخرى؟',
           answer:
-            'تحذف دائمًا ومن الملف كله الإشارات المرجعية والمرفقات والبرامج النصية، وخصائص مثل العنوان والمؤلف، والوسوم التي تعتمد عليها قارئات الشاشة، لأن الكلمات قد تختبئ فيها. لذلك يصعب استخدام الملف الجديد على من يعتمد على قارئ شاشة.',
+            'يُحذف ما تحدده فقط. بعدها ترى أين بقيت الكلمات نفسها وتستطيع تحديدها أيضًا. لا يشمل البحث الصور ولا الاسم إذا كُتب بشكل آخر.',
         },
         {
-          question: 'هل يستطيع أحد تخمين ما كان مكتوبًا؟',
+          question: 'هل يمكن تخمين ما كان مكتوبًا؟',
           answer:
-            'أحيانًا. يكشف حجم المستطيل طول الكلمة تقريبًا، وقد يكفي ذلك إذا كانت الأسماء المحتملة قليلة. ارسم المستطيل أعرض من الكلمات، أو فوق السطر كله.',
+            'أحيانًا، لأن طول المستطيل يدل على طول الكلمة. ارسمه أعرض من الكلمات أو فوق السطر كله.',
         },
         {
-          question: 'هل تحذف الأداة الاسم نفسه من الصفحات الأخرى؟',
+          question: 'هل يعمل مع الملفات الممسوحة ضوئيًا؟',
           answer:
-            'لا تحذف إلا ما تحدده. وبعد الطمس تبحث عن الكلمات نفسها في بقية النص وتعرض لك مواضعها لتحددها أيضًا. لكنها لا تبحث داخل الصور، ولا تعرف الكتابات الأخرى للاسم أو الألقاب.',
+            'نعم. يُمسح ذلك الجزء من الصورة، ومعه أي نص قابل للبحث تحت المستطيل. وابحث بنفسك عن التكرار في الصفحات الأخرى.',
         },
-        {
-          question: 'هل تعمل على الصور والملفات الممسوحة ضوئيًا؟',
-          answer:
-            'نعم. تمحو الأداة جزء الصورة الذي تحت المستطيل، وتحذف معه حروف النص القابل للبحث إن وُجد. ابحث بنفسك عن الكلمات نفسها في الصفحات الأخرى، لأن الأداة لا تبحث داخل الصور.',
-        },
-        {
-          question: 'ماذا أفعل إذا رفضت الأداة ملفي؟',
-          answer:
-            'معنى ذلك أن شيئًا تحت أحد المستطيلات تعذّر حذفه بأمان، والملف الذي يبدو مطموسًا وليس كذلك أسوأ من عدمه. حوّل الصفحات إلى صور، واصنع منها ملف PDF، ثم اطمس فيه ما تريد.',
-        },
-        {
-          question: 'ماذا يحدث للتوقيع الرقمي وحقول النموذج؟',
-          answer:
-            'تزيل الأداة التوقيع الرقمي لأن الملف لم يعد هو الذي وُقّع. أما حقل النموذج الذي يلمسه مستطيل فتحذفه كاملًا، حتى حيث تظهر القيمة نفسها في موضع آخر. وتبقى الحقول الأخرى قابلة للتعبئة.',
-        },
+        { question: 'هل يُرفع ملفي؟', answer: 'لا. يجري الطمس على جهازك.' },
+      ],
+      goodToKnow: [
+        'تُحذف دائمًا من الملف كله الإشارات المرجعية والمرفقات والبرامج النصية والخصائص ووسوم قارئ الشاشة، فقد تختبئ فيها كلمات. ويصعب بذلك استخدامه مع قارئ الشاشة.',
+        'يُحذف التوقيع الرقمي. ويُحذف حقل النموذج الذي يلمسه مستطيل كاملًا، حيثما ظهرت قيمته.',
+        'إذا تعذّر حذف شيء بأمان، فلن تحصل على ملف. حوّل الصفحات إلى صور، وأنشئ منها ملف PDF ثم اطمسه.',
+        'للتحقق بنفسك، حاول تحديد النص تحت مستطيل أو نسخه. ينبغي ألا تجد شيئًا.',
       ],
     },
   },
   summary: {
-    en: 'Black out text and pictures so that they are really gone.',
-    ar: 'اطمس النصوص والصور بحيث تُحذف فعلًا من الملف.',
+    en: 'Remove text and images for good, not just cover them.',
+    ar: 'احذف النصوص والصور فعلًا، لا بتغطيتها.',
   },
   keywords: {
     en: [
@@ -125,20 +105,16 @@ export const redact: ToolContent<Locale> = {
   },
   labels: {
     en: {
-      start: 'Redact',
-      working: 'Taking it out and checking the result…',
-      done: 'It is gone. Look at each page before you save.',
-      options: {
-        colour: { label: 'Colour of the boxes', choices: { black: 'Black', white: 'White' } },
-      },
+      start: 'Redact PDF',
+      working: 'Redacting and checking…',
+      done: 'Redacted. Check each page before you download.',
+      options: { colour: { label: 'Box colour', choices: { black: 'Black', white: 'White' } } },
     },
     ar: {
-      start: 'اطمس',
-      working: 'جارٍ الحذف وفحص الناتج…',
-      done: 'حُذف ما حددته. راجع كل صفحة قبل الحفظ.',
-      options: {
-        colour: { label: 'لون المستطيلات', choices: { black: 'أسود', white: 'أبيض' } },
-      },
+      start: 'اطمس النص',
+      working: 'جارٍ الطمس والفحص…',
+      done: 'انتهى الطمس. راجع كل صفحة قبل التنزيل.',
+      options: { colour: { label: 'لون المستطيل', choices: { black: 'أسود', white: 'أبيض' } } },
     },
   },
   variants: {},

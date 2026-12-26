@@ -133,6 +133,13 @@ export function toolPage(id: string, locale: Locale): Page {
   return found;
 }
 
+/** The pages of the tools that a result can go on to, by the id of the tool. */
+export function onwardPages({ tool, locale }: Page): Record<string, string> {
+  return Object.fromEntries(
+    (tool?.next ?? []).map((id) => [id, encodeURI(toolPage(id, locale).path)]),
+  );
+}
+
 /** Where people may want to go next. */
 export function relatedPages({ tool, locale }: Page): Page[] {
   return (tool?.related ?? []).map((id) => toolPage(id, locale));

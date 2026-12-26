@@ -11,6 +11,7 @@ test('gives the frame plain data: no schema, and only the texts it shows', () =>
     slugs: { en: 'merge-pdf', ar: 'دمج-الملفات' },
     accepts: ['application/pdf'],
     multiFile: true,
+    next: [],
     limits: { maxBytes: 1 },
     run: { kind: 'browser', operation: 'merge', minFiles: 2 },
     fields: [],

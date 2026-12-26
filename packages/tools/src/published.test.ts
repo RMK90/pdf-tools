@@ -9,7 +9,7 @@ test('a tool for staging only is not on the public site, and no other tool leads
   const shown = publishedTools(held('redact'), 'production');
   expect(shown).toHaveLength(tools.length - 1);
   expect(shown.map(({ id }) => id)).not.toContain('redact');
-  expect(shown.flatMap(({ related }) => related)).not.toContain('redact');
+  expect(shown.flatMap(({ related, next }) => [...related, ...next])).not.toContain('redact');
 });
 
 test.each(['development', 'staging'] as const)('%s has every tool', (siteEnv) => {

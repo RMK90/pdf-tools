@@ -8,6 +8,7 @@ export const tool = (overrides: Partial<ToolDefinition> = {}): ToolDefinition =>
   phase: 1,
   group: 'organise',
   related: [],
+  next: [],
   slugs: { en: 'merge-pdf', ar: 'دمج-الملفات' },
   accepts: ['application/pdf'],
   multiFile: true,
@@ -25,6 +26,7 @@ const page: PageContent = {
   intro: 'I',
   howTo: ['S'],
   faq: [{ question: 'Q', answer: 'A' }],
+  goodToKnow: ['F'],
 };
 
 const labels: ToolLabels = { start: 'S', working: 'W', done: 'D', options: {} };

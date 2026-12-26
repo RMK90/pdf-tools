@@ -123,7 +123,7 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
     files: whole,
     prepare: async (frame) => {
       await frame.locator('[data-fold=margins] > summary').click();
-      const top = frame.getByLabel('Top, in millimetres', { exact: true });
+      const top = frame.getByLabel('Top in mm', { exact: true });
       await top.fill('20');
       await top.press('Enter');
     },
@@ -159,7 +159,7 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
   redact: {
     files: whole,
     prepare: async (frame) => {
-      await frame.getByRole('button', { name: 'Add a box' }).click();
+      await frame.getByRole('button', { name: 'Add box' }).click();
     },
     engine: (engine, [file]) => {
       if (file === undefined) throw new Error('No file');

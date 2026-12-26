@@ -6,137 +6,95 @@ export const sign: ToolContent<Locale> = {
     en: {
       title: 'Sign PDF online free - no sign-up, draw or type',
       description:
-        'Sign PDF documents online with a signature that you draw, type or add as a picture, and put the date beside it. Free, no sign-up, nothing is uploaded.',
+        'Sign a PDF online: draw or type your signature, or add an image of it, with the date if you need it. Free, no sign-up, nothing uploaded.',
       h1: 'Sign a PDF',
       intro:
-        'Sign PDF documents by drawing your signature, typing your name or using a picture of it, then drag it to its place. This is a visual signature, like ink on paper. It is not a certificate-based digital signature.',
+        "Sign PDF documents by drawing your signature, typing your name or using a photo of it. It's a visual signature, like ink on paper, not a certificate-based one.",
       howTo: [
-        'Choose your PDF file, or drop it on the tool.',
-        'Draw your signature, type your name, or choose a picture of it, then add it to the page.',
-        'Drag it to its place and make it larger or smaller. Add the date if you need it.',
-        'Select “Save the signed file”, then download it.',
+        'Draw or type your signature, or add an image of it.',
+        'Drag it into place and resize it. Add the date if needed.',
+        'Click Sign PDF and download.',
       ],
       faq: [
         {
           question: 'Is this a digital signature?',
           answer:
-            'No. It is a visual signature: a drawing on the page. It has no certificate, so it does not prove who signed or whether the file was changed later. Whether it is enough depends on the law where you are and on who receives the document. If a certificate is asked for, use a service for that.',
-        },
-        {
-          question: 'Is my signature stored?',
-          answer:
-            'No. It is kept only while this page is open, so that you can put it in several places. It is gone when you close or reload the page.',
+            "No, it's a visual one, without a certificate. It doesn't prove who signed or that the file is unchanged. Whether that's enough depends on the law and on who receives it.",
         },
         {
           question: 'Can I sign several pages?',
           answer:
-            'Yes. Go to another page and select your signature again to put it there, or use “On every page” to put it in the same place on all pages.',
+            'Yes. Add your signature again on another page, or use “On every page” to put it in the same place throughout.',
         },
         {
-          question: 'How does the picture of my signature look best?',
+          question: 'How do I use a photo of my signature?',
           answer:
-            'Sign with a dark pen on white paper and take a photo in good light. The tool can take the paper out, so that only the ink is on the page.',
+            'Sign with a dark pen on white paper and take a photo in good light. The paper can be removed, so only the ink shows.',
         },
         {
-          question: 'Can I type my name in Arabic?',
+          question: 'Is my file or signature uploaded?',
           answer:
-            'Yes. Arabic letters are joined correctly, also together with Latin letters and numbers. There is one style of letters for each script.',
+            'No. Both stay on your device, and your signature is gone when you close the page.',
         },
-        {
-          question: 'Can others move or delete the signature?',
-          answer:
-            'It becomes part of the page, so it cannot be moved like a comment. Someone with a PDF editor could still change it, as with anything on a page.',
-        },
-        {
-          question: 'My file already has a certificate-based signature. What happens to it?',
-          answer:
-            'It is no longer valid, because the file changes. Put the visual signature on first, and sign with a certificate last.',
-        },
-        {
-          question: 'Is my file uploaded?',
-          answer:
-            'No. Everything happens in your browser, on your device. Neither the file nor your signature is ever sent to a server.',
-        },
+      ],
+      goodToKnow: [
+        'You can type your name in Arabic or English. There is one lettering style for each.',
+        "The signature becomes part of the page. It can't be moved like a comment, but a PDF editor could still change it.",
+        'An existing certificate-based signature becomes invalid. Add the visual one first and sign with a certificate last.',
+        'If a certificate is required, use a service that issues one.',
+        'Is the document a form? Fill it in first and sign it last.',
       ],
     },
     ar: {
       title: 'توقيع ملف PDF مجانًا أونلاين - أضف توقيعك على PDF',
       description:
-        'وقّع ملف PDF أونلاين: ارسم توقيعك أو اكتبه أو أضف صورته إلى أي صفحة، وضع التاريخ بجانبه. مجانًا ومن دون حساب، ولا يُرفع أي شيء أبدًا.',
+        'وقّع ملف PDF أونلاين: ارسم توقيعك أو اكتبه أو أضف صورته، وضع التاريخ بجانبه إن احتجت. مجانًا وبدون تسجيل، ولا يُرفع ملفك أبدًا.',
       h1: 'توقيع ملف PDF',
       intro:
-        'يمكنك التوقيع على ملف PDF (بي دي اف) برسم توقيعك أو كتابة اسمك أو إضافة توقيع من صورة، ثم سحبه إلى مكانه. هذا توقيع مرئي يشبه الحبر على الورق، وليس توقيعًا رقميًا معتمدًا على شهادة.',
+        'يمكنك التوقيع على ملف PDF (بي دي اف) برسم توقيعك أو كتابة اسمك أو إضافة توقيع من صورة. هذا توقيع مرئي كالحبر على الورق، وليس توقيعًا رقميًا بشهادة.',
       howTo: [
-        'اختر ملف PDF، أو أفلِته فوق الأداة.',
-        'ارسم توقيعك أو اكتب اسمك أو اختر صورة لتوقيعك، ثم أضفه إلى الصفحة.',
-        'اسحبه إلى مكانه وكبّره أو صغّره. وأضف التاريخ إن احتجت إليه.',
-        'اضغط «احفظ الملف الموقّع»، ثم نزّله.',
+        'ارسم توقيعك أو اكتبه أو أضف صورته.',
+        'اسحبه إلى مكانه وغيّر حجمه، وأضف التاريخ إن احتجت.',
+        'اضغط «وقّع الملف» ثم نزّله.',
       ],
       faq: [
         {
           question: 'هل هذا توقيع رقمي؟',
           answer:
-            'لا. إنه توقيع مرئي، أي رسم على الصفحة. لا يحمل شهادة، فلا يثبت هوية الموقّع ولا أن الملف لم يتغير بعد ذلك. ويتوقف قبوله على القانون في بلدك وعلى الجهة التي تتسلّم المستند. وإذا طُلب منك توقيع بشهادة، فاستخدم خدمة مخصصة لذلك.',
+            'لا، بل توقيع مرئي بلا شهادة. لا يثبت من وقّع ولا أن الملف لم يتغير. وكفايته تعتمد على القانون وعلى الجهة التي تستلم المستند.',
         },
         {
-          question: 'هل يُحفظ توقيعي؟',
+          question: 'هل يمكن توقيع عدة صفحات؟',
           answer:
-            'لا. يبقى ما دامت هذه الصفحة مفتوحة فقط، لتضعه في أكثر من مكان. ويزول عند إغلاق الصفحة أو إعادة تحميلها.',
+            'نعم. أضف توقيعك من جديد في صفحة أخرى، أو اختر «في كل الصفحات» لوضعه في المكان نفسه فيها كلها.',
         },
         {
-          question: 'هل يمكنني توقيع عدة صفحات؟',
+          question: 'كيف أستخدم صورة توقيعي؟',
           answer:
-            'نعم. انتقل إلى صفحة أخرى واضغط على توقيعك لوضعه فيها، أو استخدم «على كل الصفحات» لوضعه في المكان نفسه من جميع الصفحات.',
+            'وقّع بقلم داكن على ورقة بيضاء وصوّرها في إضاءة جيدة. يمكن إزالة الورقة من الصورة ليظهر الحبر وحده.',
         },
         {
-          question: 'كيف تبدو صورة توقيعي أفضل؟',
-          answer:
-            'وقّع بقلم داكن على ورقة بيضاء وصوّرها في إضاءة جيدة. تستطيع الأداة إزالة الورقة من الصورة، فلا يبقى على الصفحة إلا الحبر.',
+          question: 'هل يُرفع ملفي أو توقيعي؟',
+          answer: 'لا. يبقى كلاهما على جهازك، ويختفي توقيعك عندما تغلق الصفحة.',
         },
-        {
-          question: 'هل يمكنني كتابة اسمي بالعربية؟',
-          answer:
-            'نعم. تتصل الحروف العربية بشكل صحيح، حتى مع الحروف اللاتينية والأرقام. ويتوفر شكل خط واحد لكل كتابة.',
-        },
-        {
-          question: 'هل يستطيع الآخرون نقل التوقيع أو حذفه؟',
-          answer:
-            'يصبح التوقيع جزءًا من الصفحة، فلا يمكن نقله مثل التعليق. لكن من لديه محرّر PDF يستطيع تغييره كأي شيء آخر على الصفحة.',
-        },
-        {
-          question: 'في ملفي توقيع معتمد على شهادة. ماذا يحدث له؟',
-          answer:
-            'لا يبقى صالحًا لأن الملف يتغير. ضع التوقيع المرئي أولًا، ثم وقّع بالشهادة في النهاية.',
-        },
-        {
-          question: 'هل يُرفع ملفي؟',
-          answer:
-            'لا. تضع الأداة توقيعك على الصفحة داخل متصفحك وعلى جهازك، ولا يُرسل الملف ولا توقيعك إلى أي خادم أبدًا.',
-        },
+      ],
+      goodToKnow: [
+        'يمكنك كتابة اسمك بالعربية أو الإنجليزية، ولكل منهما خط واحد.',
+        'يصبح التوقيع جزءًا من الصفحة، فلا يُنقل كالتعليق، لكن برنامج تحرير PDF يستطيع تغييره.',
+        'إذا كان في الملف توقيع بشهادة، فسيفقد صلاحيته. أضف التوقيع المرئي أولًا ثم وقّع بالشهادة.',
+        'إذا كانت الشهادة مطلوبة، فاستخدم جهة تصدرها.',
+        'هل المستند نموذج؟ املأه أولًا ووقّعه أخيرًا.',
       ],
     },
   },
-  summary: {
-    en: 'Put your drawn, typed or photographed signature on a PDF.',
-    ar: 'ضع توقيعك المرسوم أو المكتوب أو المصوَّر على ملف PDF.',
-  },
+  summary: { en: 'Draw, type or add your signature.', ar: 'ارسم توقيعك أو اكتبه أو أضف صورته.' },
   keywords: {
     en: ['signature', 'autograph', 'initials', 'e-sign', 'esign', 'draw', 'sign pdf documents'],
     ar: ['إمضاء', 'توقيع', 'وقّع', 'رسم التوقيع', 'التوقيع على ملف pdf', 'إضافة توقيع'],
   },
   labels: {
-    en: {
-      start: 'Save the signed file',
-      working: 'Signing your file…',
-      done: 'Your signed file is ready.',
-      options: {},
-    },
-    ar: {
-      start: 'احفظ الملف الموقّع',
-      working: 'جارٍ توقيع ملفك…',
-      done: 'ملفك الموقّع جاهز.',
-      options: {},
-    },
+    en: { start: 'Sign PDF', working: 'Signing…', done: 'Your PDF is ready', options: {} },
+    ar: { start: 'وقّع الملف', working: 'جارٍ التوقيع…', done: 'ملفك جاهز', options: {} },
   },
   variants: {},
 };

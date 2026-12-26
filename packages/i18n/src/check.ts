@@ -118,7 +118,7 @@ function checkPage(
     for (const field of ['title', 'description', 'h1', 'intro'] as const) {
       if (isBlank(text[field])) problems.push(`"${field}" is missing or blank`);
     }
-    for (const field of ['howTo', 'faq'] as const) {
+    for (const field of ['howTo', 'faq', 'goodToKnow'] as const) {
       const items = text[field];
       const wanted = reference?.[field].length ?? 0;
       if (items === undefined) {
@@ -130,6 +130,7 @@ function checkPage(
       }
     }
     if (text.howTo?.some(isBlank)) problems.push('"howTo" has a blank step');
+    if (text.goodToKnow?.some(isBlank)) problems.push('"goodToKnow" has a blank line');
     if (text.faq?.some(({ question, answer }) => isBlank(question) || isBlank(answer))) {
       problems.push('"faq" has a blank question or answer');
     }

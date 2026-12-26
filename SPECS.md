@@ -71,7 +71,7 @@ The tool runs in a frame inside a shell page (architecture A, D-026). The tool o
 - Every page: canonical URL, `hreflang` alternates for all locales, Open Graph tags with a picture for sharing in the language of the page, icons, JSON-LD (`WebApplication`, plus `HowTo` or `FAQPage` where the page has that content), entry in a generated sitemap.
 - Slugs are translated per locale (Arabic pages use Arabic slugs), mapped in the tool registry.
 - Design "Dusk" (D-069), built from the tokens in `packages/ui/src/tokens.css`. A top zone (header, hero of the home page, title band of a tool) is dark in every colour scheme; the body follows the scheme of the browser, and so does the tool frame. Every group of tools has a colour of its own.
-- Home: hero with the promise card and the search for tools, then one panel per group, then three points. Tool page: title band with breadcrumb and, for tier 1, "Runs on your device"; the tool; steps, questions, the other tools of the group, and related tools of other groups.
+- Home: hero with the promise card and the search for tools, then one panel per group, then three points. Tool page: title band with breadcrumb and, for tier 1, "Runs on your device"; the tool; at most three steps, three to five questions, a short list "Good to know", the other tools of the group, and related tools of other groups.
 - The search filters the tools of the home page by name, description and a list of other words per tool and language (`keywords` in `packages/i18n`). It runs on the device and sends nothing. Arabic matches without diacritics and tatweel, and alef forms, ya and alef maqsura, ta marbuta and ha count as equal. Without JavaScript there is no field, and every tool shows.
 
 ### 4.2 i18n and RTL
@@ -291,9 +291,9 @@ Tests are written red then green. Corpus runs are local only; CI uses committed 
 5. Performance within the budgets in sections 4.3 and 5.3.
 6. Accessibility checks pass (automated axe run plus keyboard walkthrough).
 7. No new dependency without a `docs/THIRD_PARTY.md` entry.
-8. Page content present in both locales: title, description, how-to steps, FAQ.
+8. Page content present in both locales: title, description, how-to steps, FAQ, and the list "Good to know", written by the rules in `docs/KEYWORDS.md`, "Writing".
 9. Tier 1 tools pass the zero-network test (`expectNoNetwork`) in EN and AR on all three engines.
-10. Each exact-need page has facts and questions of its own in both locales, with figures from measured data only, and is linked from its tool and its siblings (D-081). What such a page says of measured results is typical, not promised: its description says "usually", or what the size suits (D-087). A main tool page shares at most three questions with others, and at most 60% of its text with any (D-086).
+10. Each exact-need page has facts and questions of its own in both locales, with figures from measured data only, and is linked from its tool and its siblings (D-081). What such a page says of measured results is typical, not promised: its description says "usually", or what the size suits (D-087). No question is asked on more than two tools, apart from the one on privacy, and a main tool page shares at most 60% of its text with any (D-086).
 11. Usable at a glance: after a file is chosen, a recognisable view of it and the main control are inside the first window at 1280x900 and 390x844, and the person can look at the result before downloading it, where a look is possible (D-125).
 
 ## 12. Tool catalogue

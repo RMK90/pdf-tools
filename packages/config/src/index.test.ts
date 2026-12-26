@@ -62,7 +62,7 @@ describe('defaults', () => {
         contactEmail: 'contact@placeholder.invalid',
         governingLaw: { en: '[GOVERNING LAW]', ar: '[القانون الواجب التطبيق]' },
       },
-      legal: { privacyUpdated: '2026-12-24', termsUpdated: '2026-12-23' },
+      legal: { privacyUpdated: '2026-12-26', termsUpdated: '2026-12-23' },
       verification: {},
       limits: {
         desktop: { bytes: 200_000_000, pages: 4000 },
@@ -140,9 +140,9 @@ describe('overrides', () => {
 
   test('the privacy page changes its date with the text, when ads start', () => {
     const updated = (env: Env) => loadSiteConfig(env).legal.privacyUpdated;
-    expect(updated({ ADS_SINCE: '2027-02-01' })).toBe('2026-12-24');
+    expect(updated({ ADS_SINCE: '2027-02-01' })).toBe('2026-12-26');
     expect(updated({ FEATURE_ADS: 'true', ADS_SINCE: '2027-02-01' })).toBe('2027-02-01');
-    expect(updated({ FEATURE_ADS: 'true' })).toBe('2026-12-25');
+    expect(updated({ FEATURE_ADS: 'true' })).toBe('2026-12-26');
     expect(() => updated({ FEATURE_ADS: 'true', ADS_SINCE: 'soon' })).toThrow(/privacyUpdated/);
     expect(() => updated({ FEATURE_ADS: 'true', ADS_SINCE: '2026-01-01' })).toThrow(/ADS_SINCE/);
   });

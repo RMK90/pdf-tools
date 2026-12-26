@@ -179,7 +179,7 @@ test('takes two files, neither one nor three', async ({ page }) => {
   await expect(ui.start).toBeDisabled();
   await chooseFiles(frame, [pdfFile('two.pdf', 1), pdfFile('three.pdf', 1)]);
   await expect(ui.start).toBeDisabled();
-  await expect(frame.getByText('Take 1 file out of the list')).toBeVisible();
+  await expect(frame.getByText('Remove 1 file to continue.')).toBeVisible();
   await press(frame.getByRole('button', { name: /^Remove .*three/ }));
   await expect(ui.start).toBeEnabled();
 });

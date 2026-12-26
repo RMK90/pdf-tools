@@ -24,7 +24,7 @@ export function findRegistryProblems(
     problems.push(...checkEntries('variant', `${tool.id}/`, variants));
 
     if (text === undefined) problems.push(`${tool.id}: page content is missing`);
-    problems.push(...checkRelated(tool, tools));
+    problems.push(...checkRelated(tool, tools), ...checkNext(tool, tools));
     problems.push(...checkOptions(tool, text));
     if (variants.length > 0 && tool.variantsAre === undefined) {
       problems.push(`${tool.id}: does not say what its variants are`);
@@ -60,6 +60,16 @@ function checkRelated({ id, related }: ToolDefinition, tools: readonly ToolDefin
     if (found === undefined) return [`${id}: related tool "${other}" does not exist`];
     if (found.noindex === true) return [`${id}: related tool "${other}" is kept out of search`];
     return [];
+  });
+}
+
+/** A result goes on only to tools that exist. */
+function checkNext({ id, next }: ToolDefinition, tools: readonly ToolDefinition[]): string[] {
+  return next.flatMap((other, at) => {
+    if (other === id) return [`${id}: cannot be next to itself`];
+    if (next.indexOf(other) !== at) return [`${id}: next tool "${other}" is repeated`];
+    const isThere = tools.some((tool) => tool.id === other);
+    return isThere ? [] : [`${id}: next tool "${other}" does not exist`];
   });
 }
 

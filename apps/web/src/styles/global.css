@@ -42,7 +42,34 @@
   [data-frame='late'] > [data-recovery] {
     visibility: visible;
   }
+  /* A line that moves while a slow connection brings the tool. The tool has the same one inside. */
+  [data-frame='waiting']::before {
+    grid-area: 1 / 1;
+    align-self: start;
+    z-index: 1;
+    inline-size: 40%;
+    block-size: 0.25rem;
+    background: var(--color-accent);
+    content: '';
+    animation:
+      recovery 0s linear 0.4s both,
+      arriving 1.4s ease-in-out infinite alternate;
+  }
+  @keyframes arriving {
+    to {
+      margin-inline-start: 60%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-frame='waiting']::before {
+      inline-size: 100%;
+      animation: recovery 0s linear 0.4s both;
+    }
+  }
   @keyframes recovery {
+    from {
+      visibility: hidden;
+    }
     to {
       visibility: visible;
     }

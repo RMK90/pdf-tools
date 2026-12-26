@@ -22,6 +22,7 @@ export const compress: ToolDefinition = {
   slugs: { en: 'compress-pdf', ar: 'ضغط-ملف-pdf' },
   group: 'optimise',
   related: ['compress-to-size', 'merge', 'split', 'protect'],
+  next: ['protect', 'merge'],
   options: z.strictObject({
     preset: z.enum(['light', 'balanced', 'strong']).default('balanced'),
     ...extras,
@@ -48,6 +49,7 @@ export const compressToSize: ToolDefinition = {
   slugs: { en: 'compress-pdf-to-specific-size', ar: 'ضغط-ملف-pdf-إلى-حجم-محدد' },
   group: 'optimise',
   related: ['compress', 'split', 'resize-image', 'delete-pages'],
+  next: ['protect', 'merge'],
   options: z.strictObject({
     target: z.int().min(1).max(500_000).default(1),
     unit: z.enum(['kb', 'mb']).default('mb'),

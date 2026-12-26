@@ -34,10 +34,14 @@ export type FrameStatus =
 /**
  * A height of zero means the empty tool, which has the same height for everyone. "fill" asks for the
  * height of the window, for a tool that shows one page to work on. It says that there is a file, which
- * the shell knows anyway, and nothing about it.
+ * the shell knows anyway, and nothing about it. "open" names the tool that a person went on with, as a
+ * click on its link would. The result stays in the frame, and nothing about it is said.
  */
 export type FrameMessage =
-  { readonly type: 'height'; readonly height: number } | { readonly type: 'fill' } | FrameStatus;
+  | { readonly type: 'height'; readonly height: number }
+  | { readonly type: 'fill' }
+  | { readonly type: 'open'; readonly tool: string }
+  | FrameStatus;
 
 /** Heights are sent in coarse steps, because an exact height can reveal how many files are listed. */
 export const HEIGHT_STEP = 160;
@@ -78,6 +82,12 @@ export function parseFrameMessage(data: unknown): FrameMessage | undefined {
       : undefined;
   }
   if (message?.type === 'fill') return hasExactly(message, ['type']) ? { type: 'fill' } : undefined;
+  if (message?.type === 'open') {
+    const { tool } = message;
+    return hasExactly(message, ['type', 'tool']) && isIdentifier(tool)
+      ? { type: 'open', tool }
+      : undefined;
+  }
   if (message?.type !== 'status') return undefined;
 
   const { status, code } = message;

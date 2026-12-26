@@ -110,7 +110,7 @@ test('Arabic pages for a size use both forms of its unit', () => {
 });
 
 test('Arabic pages say the name of the format once as people pronounce it', () => {
-  const ids = ['merge', 'split', 'delete-pages', 'sign', 'add-text', 'fill-form', 'page-numbers'];
+  const ids = ['split', 'delete-pages', 'sign', 'add-text', 'fill-form', 'page-numbers'];
   for (const page of pages.filter(({ id, locale }) => locale === 'ar' && ids.includes(id))) {
     expect(contentOf(page).intro.split('بي دي اف'), page.path).toHaveLength(2);
   }

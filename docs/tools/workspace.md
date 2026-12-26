@@ -82,3 +82,15 @@ finger in Chromium, the only one that Playwright can tell to drag with a finger.
 - When a page is enlarged, one finger outside the box moves the page. `redact` has a button for that instead.
 - In `redact`, the parts to pull of the chosen box lie over the lines next to it. A mouse more than 8 pixels away
   from the box means what lies there: another box, or a new one. A finger gets all 44 pixels.
+
+## Going on with another tool
+
+A result offers the tools in `next` of the registry entry, as far as they take what was made: `apps/tool-frame/src/next.ts`. Several files go only to a tool that takes several. A click
+
+1. takes the files of the result out of the `Workspace`, which then ends, with its engine and its passwords,
+2. shows the other tool in the same frame and adds the files to it, as if they had been chosen,
+3. tells the page `{ type: 'open', tool }`. `apps/web/src/scripts/show-page.ts` fetches the page of that tool and replaces every `data-part`, the head and the address. The frame and the places for ads stay as they are.
+
+A result with a password is locked in the next tool, which asks for it. Without a network the tool goes on, and the page hides the texts of the tool before. "Back" loads the page before, with an empty tool.
+
+A new part of the tool page that depends on the tool needs a `data-part`, or it stays as it was.

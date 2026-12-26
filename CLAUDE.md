@@ -136,13 +136,13 @@ pnpm competitor:score
 1. Add its text in every locale in `packages/i18n/src/content/`, and list it in `index.ts` there. This includes the labels of the tool itself: start, working, done, and every option, and `keywords`: other words that people search for on the home page.
 2. Add its `ToolDefinition` in `packages/tools/src/`, and list it in `registry.ts`.
 3. For a tool that runs in the browser, add its work to `apps/tool-frame/src/operations.ts`, under the name in `run.operation`. It gets open documents and options, and returns a named file, or several with their ZIP. Name results with `resultName` (D-037).
-4. Choose its `group` on the home page and three to five `related` tools, and link to it from others: a test fails for a tool that none leads to.
+4. Choose its `group` on the home page and three to five `related` tools, and link to it from others: a test fails for a tool that none leads to. `next` names the two or three tools that usually follow, which take its result without a download (D-129).
 5. A tool for the pages of one file sets `run.pages`, and gets the grid of pages with its choice, turns, order and deletions, or the parts of a split. See `docs/tools/pages.md`. One with `run.stage` shows one page at a time, large: to place things (`docs/tools/signing.md`, `docs/tools/add-text.md`), to preview (`docs/tools/stamps.md`), to crop (`docs/tools/edit.md`) or to redact (`docs/tools/redact.md`). Every tool, also without these, shares one layout, `docs/tools/workspace.md`: render the tool in `Workspace`, open any closer look with `useViewer()`, and name the options that most people leave alone in `moreOptions`.
 6. `stagingOnly` keeps a tool out of the build of the public site; none has it now, and `check-build.ts` refuses a build that has it (D-114). `run.needsMoreEngine` loads the larger worker file, with the code for comparing and redacting (D-117).
 
 The interface needs no code. `packages/ui` builds it from the registry entry: file field, list, grid of pages, password prompt, options, progress, result and errors. The options panel comes from the Zod schema, which may hold choices (`z.enum`), switches (`z.boolean`) and numbers with limits, text (`z.string().max(n)`) and colours (`colour`), each with a default. `shownWhen` shows an option only for one choice of another. The build also places the frame document of each tool page on the tool origin, at the same path.
 
-Titles, descriptions and addresses follow the rules and lengths of `docs/KEYWORDS.md`, and a test checks them.
+Titles, descriptions and addresses follow the rules and lengths of `docs/KEYWORDS.md`, and a test checks them. **Every text a visitor reads follows "Writing" there:** plain and brief, at most three steps, three to five questions with short answers, and a list `goodToKnow` of rare facts, one line each. Read the pages `merge` and `compress` first: they are the owner's models.
 
 Pages, language links, sitemap entries and browser tests follow from the registry. The build fails if text is missing in any locale. UI strings go in `packages/i18n/src/messages/`.
 
@@ -172,6 +172,7 @@ A tool that runs in the browser also needs an end-to-end test that uses `expectN
 
 ## Legal pages
 
+- The About page (`about.ts` there) is built and checked alike, but is no legal text and has no date. It too has a text without and with ads.
 - The privacy page and the terms are in `packages/i18n/src/legal/`, in every locale, built alike. The privacy page has two texts, without and with ads (`privacy-with-ads.ts`), and the flag chooses: change both. Values such as `{operator}` come from the site config.
 - What the privacy page says must be true of the code. `statedPrivacyFacts` there repeats its claims about tiers, other companies, analytics, ads and the host, and a build fails when the config differs. Change the text first, then the facts, then the date in `legal` of the config. Do the same when you store something, log something or add a request: no check finds those.
 - The owner has approved both (D-094). Any further change of their text needs the owner's approval.

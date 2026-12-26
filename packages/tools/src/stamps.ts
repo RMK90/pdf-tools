@@ -24,6 +24,7 @@ export const watermark: ToolDefinition = {
   slugs: { en: 'add-watermark-to-pdf', ar: 'إضافة-علامة-مائية-على-pdf' },
   group: 'edit',
   related: ['page-numbers', 'header-footer', 'protect', 'flatten'],
+  next: ['page-numbers', 'flatten', 'protect'],
   options: z.strictObject({
     kind: z.enum(['text', 'picture']).default('text'),
     text: line,
@@ -86,6 +87,7 @@ export const pageNumbers: ToolDefinition = {
   slugs: { en: 'add-page-numbers-to-pdf', ar: 'ترقيم-صفحات-pdf' },
   group: 'edit',
   related: ['header-footer', 'bates', 'watermark', 'merge', 'reorder'],
+  next: ['watermark', 'compress', 'protect'],
   options: z.strictObject({
     position: z
       .enum(['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right'])
@@ -118,6 +120,7 @@ export const bates: ToolDefinition = {
   slugs: { en: 'bates-numbering-pdf', ar: 'ترقيم-ملفات-pdf' },
   group: 'edit',
   related: ['page-numbers', 'merge', 'header-footer', 'protect'],
+  next: ['merge', 'compress', 'protect'],
   options: z.strictObject({
     prefix: z.string().max(40).default(''),
     start: z.int().min(0).max(999_999_999).default(1),
@@ -149,6 +152,7 @@ export const headerFooter: ToolDefinition = {
   slugs: { en: 'add-header-and-footer-to-pdf', ar: 'إضافة-رأس-وتذييل-إلى-pdf' },
   group: 'edit',
   related: ['page-numbers', 'watermark', 'metadata', 'merge'],
+  next: ['watermark', 'compress', 'protect'],
   options: z.strictObject({
     direction: z.enum(['ltr', 'rtl']).default('ltr'),
     headerStart: line,

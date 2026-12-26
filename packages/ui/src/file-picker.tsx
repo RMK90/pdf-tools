@@ -70,6 +70,7 @@ export function FilePicker({ accepts, multiple, isCompact, onFiles }: Props) {
         />
       </label>
       <p class="hint">{t(multiple ? 'files.hint' : 'files.hintOne')}</p>
+      {!isCompact && <p class="picker-promise">{t('files.promise')}</p>}
     </div>
   );
 }

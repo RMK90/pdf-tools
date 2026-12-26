@@ -11,7 +11,7 @@ const t = createTranslator(page.locale);
 const others = Object.entries(page.alternates).filter(([locale]) => locale !== page.locale);
 ---
 
-<nav aria-label={t('nav.language')}>
+<nav data-part="languages" aria-label={t('nav.language')}>
   <ul class="flex gap-4">
     {others.map(
       ([locale, path]) =>
