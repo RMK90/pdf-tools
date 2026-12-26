@@ -17,7 +17,7 @@
 ## Completed
 | Task | Evidence |
 | --- | --- |
-| A: one layout | #67, public. `docs/tools/workspace.md`, `e2e/workspace.spec.ts`: every such tool at 1280x900 and 390x844, in both languages. The stage begins 120 to 134 px below the top of the tool, before up to 2,064 |
+| A: one layout | #67, public. `docs/tools/workspace.md`, `e2e/workspace.spec.ts`: every such tool at 1280x900 and 390x844, in both languages. The stage begins 120 to 195 px below the top of the tool, before up to 2,064 |
 | B: one box | #68, public (`redact` on staging). `e2e/box.spec.ts`: eight handles and a move, three drags each in 30 steps, within 2 px. Cause of finding 3: the browser began its own dragging of the picture and took the pointer away |
 | C: `crop` | #70, public. `docs/tools/edit.md`. New golden cases `crop-mixed-sizes` and `crop-own-box` |
 | D: `crop-image`, and the Arabic corrections of S22 | #71, public. `docs/tools/images.md` |
