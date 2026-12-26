@@ -1,8 +1,8 @@
 # Session report: S24 previews and one layout for every tool
 
 - Date: 2026-12-26
-- Branch: s24-redact-public, s24a-shell, s24b-close
-- PR: https://github.com/RMK90/pdf-tools/pull/74 (merged), https://github.com/RMK90/pdf-tools/pull/75 (merged), https://github.com/RMK90/pdf-tools/pull/76 (merged)
+- Branch: s24-redact-public, s24a-shell, s24b-close, s24c-report
+- PR: https://github.com/RMK90/pdf-tools/pull/74 (merged), https://github.com/RMK90/pdf-tools/pull/75 (merged), https://github.com/RMK90/pdf-tools/pull/76 (merged), and a last one for this text
 - Commit range: dea7579..ef1c3a7, and the closing pull request
 
 ## Summary for owner
@@ -40,6 +40,7 @@ The main button stood as low as 1,711 px on a wide screen and 2,312 px on a phon
 - Golden file: 240/240 (part of the unit tests)
 - E2E on `main` at ef1c3a7, passed and skipped: Chromium 1577 and 8, Firefox 1575 and 10, WebKit 1576 and 9, phone profile 1571 and 14, dark 322 and 5. None failed
 - Live checks: staging and the public site green, https://github.com/RMK90/pdf-tools/actions/runs/51950746884
+- After the correction (#76), passed and skipped: Chromium 1580 and 5, Firefox 1576 and 9, WebKit 1576 and 9, phone profile 1573 and 12, dark 322 and 5. None failed
 - Corpus run: not run
 - CI on main: green, https://github.com/RMK90/pdf-tools/actions/runs/51943076390
 
@@ -60,7 +61,7 @@ None
 None
 
 ## Rule conflicts or risks noticed
-- **My first version of the offline guard skipped two tests it should not have** (D-127): in Chromium, that the tool sends nothing while ads are around it, in both languages. It took ad frames out of view for a stalled browser. S24 was published before I saw it. The public site has no ads, and the tests were not skipped in the other browsers. Corrected in the closing pull request, where all 448 offline tests in four browser profiles ran and passed on this computer, none skipped. No code of the site changed for it.
+- **My first version of the offline guard skipped six tests on `main` that it should not have** (D-127): three in Chromium, two on the phone profile and one in Firefox. Four are known: that the tool sends nothing while ads are around it, in both languages, in Chromium and on the phone profile. The other two were not named by CI, but ran again after the correction. The guard took ad frames out of view for a stalled browser. S24 was published before I saw it. The public site has no ads. Corrected in #76, whose CI ran them all: the only skip more than before S24 in each browser is a viewer test for touch or for a keyboard. No code of the site changed for it.
 - CI did not name skipped tests. A test skipped by the guard now leaves a warning on the page of the run.
 - The spacing test for ads now compares to a hundredth of a pixel, since Firefox reports 119.99997 for 120. The spacing itself did not change.
 
