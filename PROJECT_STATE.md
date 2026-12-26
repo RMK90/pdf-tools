@@ -2,15 +2,15 @@
 
 Living status file. Claude Code updates it at the end of every session. Read it first.
 
-Last updated: 2026-12-26 (after S25)
+Last updated: 2026-12-27 (after S26)
 
 ## Current position
 
 - **Phase:** 1, Browser tools and launch. Approved by the owner while the gate of Phase 0 is still open
-- **Live:** https://www.unseenkit.com, since 2026-12-24, 15:34 UTC. Now from commit de49875, published on 2026-12-26, 18:14 UTC, with ads off
+- **Live:** https://www.unseenkit.com, since 2026-12-24, 15:34 UTC. Now from commit 49d9c76, published on 2026-12-26, 21:28 UTC, with ads off
 - **Ads:** built and off on the public site. On in test mode on staging (D-103 to D-106)
-- **Last session:** S25, every text plain and brief, and the friendliness round (done)
-- **Next session:** S26, scope to be set by the planning chat
+- **Last session:** S26, corrections to the texts, installing the site, one scrollbar beside the page (done)
+- **Next session:** S27, scope to be set by the planning chat
 - **Open gate of Phase 0:** the competitor test. Its kit is ready, see `docs/COMPETITOR_TEST.md`. The deployed skeleton is done: staging, see below
 - **Gate for this phase:** every tool meets the definition of done, see `ROADMAP.md`
 
@@ -45,6 +45,7 @@ Last updated: 2026-12-26 (after S25)
 - S23: every tool that shows a page or a picture was rebuilt around one layout, in six batches, see `docs/sessions/S23-progress.md` (D-119 to D-122). The page fits the window with the main button in view, on a desk and on a phone. One box with eight handles for `crop`, `crop-image` and `redact`, which follows the pointer every time. `crop` keeps a box as a share of each page, `header-footer` is written on the page, `compare` shows the pages with the differences beside them. Pictures before and after: `docs/sessions/S23-shots/`
 - S24: `redact` is public (D-123), and production needs a green CI on `main` (D-124). Every tool has the layout of S23 (D-125): a recognisable view of the file and the main button in the first window, on a desk and on a phone. Larger page grids, one viewer for every thumbnail, a look at every result before it is downloaded, `docs/tools/workspace.md`. Pictures before and after: `docs/sessions/S24-shots/`
 - S25: every text rewritten in both languages, plain and brief, with tests for the rules (D-128, `docs/sessions/S25-texts.md`). A result goes on to the next tool without a download (D-129). An About page, "Report a problem", favourites and recent tools (D-130), a line beside the first button, and one that moves while the tool loads
+- S26: at most five lines under "Good to know", Arabic intros with a verb (D-131, `docs/sessions/S26-texts.md`). The site can be installed, without a service worker (D-132). Beside the page one thing scrolls at most, in every tool (D-133)
 
 ## Tools against the definition of done
 
@@ -91,7 +92,7 @@ Nothing.
 
 | Session | Scope |
 | --- | --- |
-| S26 | To be set by the planning chat. Proposals, with a plan for installing the site and offline use: `docs/sessions/S25-report.md`. Waiting: the reading of the new Arabic texts, a test on real phones, and approval by Google, then the steps in `docs/LAUNCH.md`, "When ads start" |
+| S27 | To be set by the planning chat. Proposals: `docs/sessions/S26-report.md`. Offline use is steps 2 to 5 of the plan in `docs/sessions/S25-report.md`. Waiting: the reading of the new Arabic texts, a test on real phones, and approval by Google, then the steps in `docs/LAUNCH.md`, "When ads start" |
 
 ### Candidates from the keyword research
 
@@ -157,7 +158,8 @@ The steps are in `docs/LAUNCH.md`.
 | Read the Arabic of the new tools, see `docs/sessions/S22-texts.md` | Done: corrections made in S23 |
 | Read the Arabic of `crop`, `crop-image` and `header-footer`, see `docs/sessions/S23-texts.md` | Ready to start |
 | Read the new sentences of S24, see `docs/sessions/S24-texts.md` | Ready to start |
-| Read the Arabic of S25, see `docs/sessions/S25-texts.md`, and the About page. This covers the texts of S23 and S24 too | Ready to start |
+| Read the Arabic of S25, see `docs/sessions/S25-texts.md`, with the changes in `docs/sessions/S26-texts.md`. This covers the texts of S23 and S24 too. The About page is approved | Ready to start |
+| Install the site once on a phone and on a computer, in both languages | Ready to start |
 | Try the new layout on a real phone, above all the viewer with two fingers | Ready to start |
 | Read the Arabic of the new tool, the new questions and the 12 changed descriptions, see `docs/sessions/S15-texts.md` | Done: approved with four changes, made in S16 (D-096) |
 | Choose the operator name, a public contact address and the governing law | Done (D-093, D-095) |
@@ -251,3 +253,4 @@ Filled in once the test library has files.
 | S23 | 2026-12-26 | s23a to s23g-close | Done: one layout for every tool that shows a page to work on, public. Corpus criterion pending |
 | S24 | 2026-12-26 | s24-redact-public, s24a-shell, s24b-close | Done: `redact` public, previews and one layout for every tool. Corpus criterion pending |
 | S25 | 2026-12-26 | s25a-texts, s25b-speed, s25c-report | Done: every text rewritten in both languages, going on with another tool, About page, favourites, a way to report a problem. Corpus criterion pending |
+| S26 | 2026-12-26 to 2026-12-27 | s26-corrections, s26b-report | Done: corrections to the texts, the site can be installed, one scrollbar beside the page. Corpus criterion pending |

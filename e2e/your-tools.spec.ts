@@ -26,6 +26,8 @@ for (const { path, locale } of pages.filter(({ id }) => id === 'home')) {
     expect(await page.evaluate(() => localStorage.getItem('recent'))).toBeNull();
     await chooseFiles(frame, [pdfFile('one.pdf', 1), pdfFile('two.pdf', 1)]);
     await merge(frame);
+    // The page around the tool hears of the result a moment after it is shown.
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('recent'))).toContain('merge');
     await page.goto(path);
     await expect(chips).toHaveText([h1('split'), h1('merge')]);
     const { violations } = await new AxeBuilder({ page }).analyze();
