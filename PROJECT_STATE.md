@@ -7,7 +7,7 @@ Last updated: 2026-12-26 (after S24)
 ## Current position
 
 - **Phase:** 1, Browser tools and launch. Approved by the owner while the gate of Phase 0 is still open
-- **Live:** https://www.unseenkit.com, since 2026-12-24, 15:34 UTC. Now from commit @@LIVE@@, with ads off
+- **Live:** https://www.unseenkit.com, since 2026-12-24, 15:34 UTC. Now from commit ef1c3a7, published on 2026-12-26, 12:55 UTC, with ads off
 - **Ads:** built and off on the public site. On in test mode on staging (D-103 to D-106)
 - **Last session:** S24, previews and one layout for every tool, and `redact` public (done)
 - **Next session:** S25, scope to be set by the planning chat

@@ -3,7 +3,7 @@
 - Date: 2026-12-26
 - Branch: s24-redact-public, s24a-shell, s24b-close
 - PR: https://github.com/RMK90/pdf-tools/pull/74 (merged), https://github.com/RMK90/pdf-tools/pull/75 (merged), @@PR@@
-- Commit range: dea7579..@@LIVE@@
+- Commit range: dea7579..ef1c3a7, and the closing pull request
 
 ## Summary for owner
 - "Redact a PDF" is public, with a link to it from the crop page.
@@ -36,7 +36,12 @@ The main button stood as low as 1,711 px on a wide screen and 2,312 px on a phon
 | One branch for each batch, staging for each batch | The shared parts of B carry C, D and E | One pull request and one staging for A to F |
 
 ## Test results
-@@TESTS@@
+- Unit: 1889/1889
+- Golden file: 240/240 (part of the unit tests)
+- E2E on `main` at ef1c3a7, passed and skipped: Chromium 1577 and 8, Firefox 1575 and 10, WebKit 1576 and 9, phone profile 1571 and 14, dark 322 and 5. None failed
+- Live checks: staging and the public site green, https://github.com/RMK90/pdf-tools/actions/runs/51950746884
+- Corpus run: not run
+- CI on main: green, https://github.com/RMK90/pdf-tools/actions/runs/51943076390
 
 ## Dependencies added or changed
 None
@@ -55,7 +60,8 @@ None
 None
 
 ## Rule conflicts or risks noticed
-- A skipped offline test proves nothing for that tool in that browser. The same proof still runs in the other browsers and language. Skips show in the report of the run.
+- **My first version of the offline guard skipped two tests it should not have** (D-127): in Chromium, that the tool sends nothing while ads are around it, in both languages. It took ad frames out of view for a stalled browser. S24 was published before I saw it. The public site has no ads, and the tests were not skipped in the other browsers. Corrected in the closing pull request, where all 448 offline tests in four browser profiles ran and passed on this computer, none skipped. No code of the site changed for it.
+- CI did not name skipped tests. A test skipped by the guard now leaves a warning on the page of the run.
 - The spacing test for ads now compares to a hundredth of a pixel, since Firefox reports 119.99997 for 120. The spacing itself did not change.
 
 ## State files updated
