@@ -9,7 +9,7 @@ Read this first after a restart. One branch and one PR per batch. After CI is gr
 | C `crop` | `s23c-crop` | built and tested |
 | D `crop-image` | `s23d-crop-image` | built and tested |
 | E `header-footer` | `s23e-header-footer` | built and tested |
-| F the other tools, and `compare` | `s23f-rest` | |
+| F the other tools, and `compare` | `s23f-rest` | built and tested |
 
 ## Notes for the report
 

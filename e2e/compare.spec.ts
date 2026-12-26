@@ -150,11 +150,16 @@ test('two files that are the same say so, and the frame is as high as with diffe
   page,
 }) => {
   const { frame, ui } = await open(page);
+  /** Of the frame, and of everything in it. */
+  const heights = async () => [
+    await page.locator('#tool-frame iframe').evaluate((element) => element.clientHeight),
+    await frame.evaluate(() => document.documentElement.scrollHeight),
+  ];
   const heightWith = async (files: Parameters<typeof chooseFiles>[1]) => {
     await chooseFiles(frame, files);
     await press(ui.start);
     await expect(ui.page('after').locator('[data-drawn=true]')).toBeAttached(WORK);
-    const height = await frame.evaluate(() => document.querySelector('.job')?.clientHeight);
+    const height = await heights();
     await press(frame.getByRole('button', { name: ui.t('result.restart') }));
     return height;
   };
@@ -165,7 +170,7 @@ test('two files that are the same say so, and the frame is as high as with diffe
   await expect(frame.getByRole('heading', { name: ui.t('compare.title.same') })).toBeFocused(WORK);
   await expect(ui.rows).toHaveCount(0);
   await expect(ui.page('after').locator('[data-drawn=true]')).toBeAttached(WORK);
-  expect(await frame.evaluate(() => document.querySelector('.job')?.clientHeight)).toBe(different);
+  expect(await heights()).toEqual(different);
 });
 
 test('takes two files, neither one nor three', async ({ page }) => {

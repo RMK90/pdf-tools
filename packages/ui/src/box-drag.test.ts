@@ -58,7 +58,16 @@ describe('without a shape to keep', () => {
   });
 
   test('a press that hardly moved draws nothing', () => {
-    expect(dragged('draw', 40, 3)).toBeUndefined();
+    expect(dragged('draw', 4, 3)).toBeUndefined();
+  });
+
+  test('a new box is there at once, also when it is drawn along a line', () => {
+    expect(dragged('draw', 40, 0)).toEqual({ x: 500, y: 300, width: 40, height: 10 });
+    expect(dragged('draw', 40, -3)).toEqual({ x: 500, y: 290, width: 40, height: 10 });
+    expect(dragged('draw', -2, 6)).toEqual({ x: 490, y: 300, width: 10, height: 10 });
+    // At the edge there is no room on that side.
+    const corner = { from: { x: 500, y: 800 }, to: { x: 540, y: 800 } };
+    expect(dragged('draw', 0, 0, corner)).toEqual({ x: 500, y: 790, width: 40, height: 10 });
   });
 
   test('ends on whole pixels if asked', () => {

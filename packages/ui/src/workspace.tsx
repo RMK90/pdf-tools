@@ -14,7 +14,9 @@ export const hasStage = ({ stage, cropsPicture }: ToolRunner): boolean =>
  * together. The page around the tool is told, and learns nothing else than that there is a file.
  */
 export const fillsWindow = (run: ToolRunner, { files, job }: ToolState): boolean =>
-  hasStage(run) && files.length > 0 && (job.type === 'idle' || job.type === 'failed');
+  // What two files do not share is shown on their pages, also when that is nothing.
+  (job.type === 'answered' && job.report.type === 'compare') ||
+  (hasStage(run) && files.length > 0 && (job.type === 'idle' || job.type === 'failed'));
 
 interface WorkspaceProps {
   readonly root?: Ref<HTMLDivElement>;

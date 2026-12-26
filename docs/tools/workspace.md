@@ -25,6 +25,8 @@ for the page around the tool. Proof: `e2e/workspace.spec.ts`, for every such too
   its parts in either.
 - Messages of the tool and problems stand in one place (`.says`), which does not move the page.
 - A tool for several files (`bates`) shows their list beside the page.
+- `compare` takes the same layout once it has an answer: the pages on one side, the differences beside them. It does
+  so for files that are the same, too, so the page around the tool learns nothing.
 
 ## Boxes
 

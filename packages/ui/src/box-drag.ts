@@ -27,7 +27,7 @@ interface Size {
 /** How boxes behave on a page or a picture. All sizes are in its own unit. */
 export interface BoxRules {
   readonly area: Size;
-  /** No box gets thinner, and a press that moves less draws nothing. */
+  /** No box gets thinner, and a press that moves less than half of it draws nothing. */
   readonly least: number;
   /** Width by height. Undefined if any shape will do. */
   readonly ratio?: number | undefined;
@@ -120,8 +120,25 @@ function draw(from: Point, to: Point, rules: BoxRules): Box | undefined {
     width = Math.min(Math.max(width, height * ratio), room.width, room.height * ratio);
     height = width / ratio;
   }
-  if (width < least || height < least) return undefined;
-  return tidy({ x: isLeft ? x - width : x, y: isUp ? y - height : y, width, height }, rules);
+  // Seen from the first movements. Someone who draws along a line would otherwise wait for it.
+  if (Math.max(width, height) < least / 2) return undefined;
+  if (ratio === undefined) {
+    width = Math.max(width, least);
+    height = Math.max(height, least);
+  } else {
+    width = Math.max(width, least, least * ratio);
+    height = width / ratio;
+  }
+  // Next to an edge there may be less room than that.
+  return tidy(
+    {
+      x: between(isLeft ? x - width : x, 0, area.width - width),
+      y: between(isUp ? y - height : y, 0, area.height - height),
+      width,
+      height,
+    },
+    rules,
+  );
 }
 
 /** Inside the area, whatever is asked. */
