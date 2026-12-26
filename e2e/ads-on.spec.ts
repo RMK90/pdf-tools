@@ -4,7 +4,7 @@ import { expect, test, type Frame, type Page } from '@playwright/test';
 import { loadSiteConfig } from '@pdf-tools/config';
 import { createTranslator, legalContentWithAds } from '@pdf-tools/i18n';
 import { adBuilds, adUnits } from '../playwright.config.ts';
-import { chooseFiles, controls, download, merge, pdfFile } from './frame.ts';
+import { chooseFiles, controls, download, merge, pdfFile, press } from './frame.ts';
 import { isAskedOfGoogle, standInForGoogle } from './google-ads.ts';
 import { expectNoNetwork } from './no-network.ts';
 import { config, pages } from './site.ts';
@@ -226,6 +226,29 @@ test('ads come also when the tool does not start', async ({ page, context }) => 
   await settled(page);
 });
 
+test('going on with another tool leaves the ads as they are and asks for none', async ({
+  page,
+  context,
+}) => {
+  const google = await standInForGoogle(context);
+  await violations(page);
+  await page.goto(`${shell}/en/merge-pdf/`);
+  await expect(page.locator('#tool-frame iframe')).toHaveAttribute('data-status', 'idle');
+  const frame = page.frames().find((candidate) => candidate.url().startsWith(tool));
+  if (frame === undefined) throw new Error('The tool frame did not load');
+  await settled(page);
+  const asked = () =>
+    google.asked.filter((request) => request.url().includes('/pagead/ads?')).length;
+  const before = [asked(), await unitsOf(page)];
+  await chooseFiles(frame, [pdfFile('one.pdf', 2), pdfFile('two.pdf', 1)]);
+  await merge(frame);
+  await press(frame.locator('[data-next=compress]'));
+  await expect(page).toHaveURL(`${shell}/en/compress-pdf/`);
+  await expect(frame.locator('[data-file=ready]')).toHaveCount(1);
+  expect([asked(), await unitsOf(page)]).toEqual(before);
+  expect(await violated(page)).toEqual([]);
+});
+
 /** The one that matters most: ads around the tool change nothing about what the tool sends. */
 for (const { path, locale } of mergePages) {
   test(`${path} sends nothing from the tool while ads around it do`, async ({ page, context }) => {
@@ -268,7 +291,7 @@ for (const { path, locale } of pages.filter(({ legal }) => legal === 'privacy'))
     await page.goto(shell + encodeURI(path));
     const text = legalContentWithAds.privacy[locale];
     await expect(page.locator('h2')).toHaveText(text.sections.map(({ heading }) => heading));
-    await expect(page.locator('time')).toHaveAttribute('datetime', '2026-12-25');
+    await expect(page.locator('time')).toHaveAttribute('datetime', '2026-12-26');
     const main = page.locator('main');
     expect(await main.innerText()).not.toMatch(/[{}]| [,.،]/);
     const section = page.locator('section[aria-labelledby=third-parties]');
