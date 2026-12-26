@@ -66,13 +66,10 @@ export const pdfToImages: ToolContent<Locale> = {
         { question: 'Is my file uploaded?', answer: 'No. The images are made on your device.' },
       ],
       goodToKnow: [
-        'You get one image per page. With more than one, download them separately or as a ZIP.',
         "Very large pages, such as posters, may not fit in the browser's memory at 300 dpi. A lower resolution helps.",
-        'You see how many pixels a page will have before you convert.',
         "Text in an image can't be selected or searched, and links no longer work. Keep the PDF.",
         'Pages always get a white background, also in PNG.',
         'Form answers and comments on a page show in its image.',
-        'Images are named after your file and numbered by page.',
       ],
     },
     ar: {
@@ -81,7 +78,7 @@ export const pdfToImages: ToolContent<Locale> = {
         'حوّل صفحات PDF إلى صور JPG أو PNG بجودة عالية تصل إلى 300 نقطة في البوصة، كلها أو بعضها. مجانًا وبدون تسجيل، ولا يُرفع ملفك.',
       h1: 'تحويل PDF إلى صور',
       intro:
-        'يمكنك تحويل PDF إلى صور بصيغة JPG أو PNG: صورة لكل صفحة، أو للصفحات التي تختارها فقط. لا يُرفع ملفك.',
+        'حوّل كل صفحة من ملف PDF إلى صورة JPG أو PNG، أو الصفحات التي تختارها فقط. يجري تحويل PDF إلى صور على جهازك، ولا يُرفع ملفك.',
       howTo: [
         'اختر الصفحات، أو اتركها كلها.',
         'اختر JPG أو PNG والدقة.',
@@ -104,13 +101,10 @@ export const pdfToImages: ToolContent<Locale> = {
         { question: 'هل يُرفع ملفي؟', answer: 'لا. تُنشأ الصور على جهازك.' },
       ],
       goodToKnow: [
-        'تحصل على صورة لكل صفحة. وإذا كانت أكثر من واحدة، نزّلها منفصلة أو في ملف ZIP.',
         'قد لا تتسع ذاكرة المتصفح للصفحات الكبيرة جدًا، كالملصقات، بدقة 300. اختر دقة أقل.',
-        'ترى عدد بكسلات الصفحة قبل التحويل.',
         'لا يمكن تحديد النص في الصورة أو البحث فيه، ولا تعمل الروابط، فاحتفظ بملف PDF.',
         'خلفية الصفحات بيضاء دائمًا، حتى في PNG.',
         'تظهر في الصورة إجابات النموذج والتعليقات الموجودة على الصفحة.',
-        'تحمل كل صورة اسم ملفك ورقم صفحتها، فيسهل ترتيب الصور.',
       ],
     },
   },

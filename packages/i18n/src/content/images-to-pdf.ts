@@ -70,7 +70,6 @@ export const imagesToPdf: ToolContent<Locale> = {
         'Transparent areas stay transparent, and only the first frame of an animated GIF is used.',
         'Very large WebP and HEIC photos can lose some resolution on a phone.',
         'The PDF is about as large as the images in it. Compress it afterwards if a form limits the size.',
-        'Pick A4 or Letter if you want to print, and “Same as the image” for the screen.',
       ],
     },
     ar: {
@@ -79,7 +78,7 @@ export const imagesToPdf: ToolContent<Locale> = {
         'حوّل الصور إلى PDF بصيغ JPG وPNG وWebP وغيرها، كل صورة في صفحة وبالترتيب الذي تريده. مجانًا وبدون تسجيل، ولا تُرفع صورك أبدًا.',
       h1: 'تحويل الصور إلى PDF',
       intro:
-        'يمكنك تحويل صورة إلى PDF أو جمع عدة صور في ملف واحد بجودة عالية، صورة في كل صفحة وبالاتجاه الصحيح. لا تُرفع صورك.',
+        'اجمع صورك في ملف PDF واحد بجودة عالية، صورة في كل صفحة وبالاتجاه الصحيح. ويمكن أيضًا تحويل صورة واحدة إلى PDF. لا تُرفع صورك.',
       howTo: ['اسحب الصور لترتيبها.', 'اختر مقاس الصفحة والهامش.', 'اضغط «أنشئ ملف PDF» ثم نزّله.'],
       faq: [
         {
@@ -103,7 +102,6 @@ export const imagesToPdf: ToolContent<Locale> = {
         'تبقى الأجزاء الشفافة شفافة، ولا تُستخدم من صورة GIF المتحركة إلا اللقطة الأولى.',
         'قد تفقد صور WebP وHEIC الكبيرة جدًا شيئًا من دقتها على الهاتف.',
         'حجم ملف PDF قريب من مجموع أحجام الصور. اضغطه بعد ذلك إذا كان النموذج يحدّ الحجم.',
-        'اختر A4 أو Letter للطباعة، و«بمقاس الصورة» للعرض على الشاشة.',
       ],
     },
   },

@@ -15,6 +15,7 @@ const { targets, env, folder } = liveSites(process.env);
 Object.assign(process.env, env, { TOOL_BUILD: folder });
 
 const reused = [
+  'e2e/install.spec.ts',
   'e2e/isolation.spec.ts',
   'e2e/legal.spec.ts',
   'e2e/pages.spec.ts',

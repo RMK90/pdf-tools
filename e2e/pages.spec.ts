@@ -98,6 +98,7 @@ test('every page has the icons and a picture for sharing, and those exist', asyn
     linked.set(only('image/svg+xml', 'href'), 'svg');
     linked.set(only('sizes="32x32"', 'href'), '32,32');
     linked.set(only('rel="apple-touch-icon"', 'href'), '180,180');
+    expect(only('rel="manifest"', 'href'), path).toBe(`/${locale}/manifest.webmanifest`);
     expect(only('name="theme-color"', 'content')).toMatch(/^#[0-9a-f]{6}$/);
     const picture = only('property="og:image"', 'content');
     expect(picture, path).toBe(absolute(`/share-${locale}.png`));

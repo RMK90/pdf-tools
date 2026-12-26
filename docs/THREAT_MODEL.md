@@ -61,6 +61,11 @@ The tool origin serves only the documents of the frame, at the paths of the tool
 page, one sends people to the shell page of the same tool (`e2e/tool-origin.spec.ts`). Only the shell
 may embed it (`frame-ancestors`).
 
+**The site as an app.** It can be installed (D-132). An installed app may offer itself for opening files,
+or as a target for sharing. The system then hands the file to the shell page, not to the frame, so the
+manifest has neither. `e2e/install.spec.ts` compares all of it exactly. There is no service worker on
+either origin.
+
 **The policy of the shell with ads.** Google supports no list of origins, since they change without
 notice. So the policy trusts scripts by hash (`'sha256-…' 'strict-dynamic'`): the build writes one small
 script into each page, which starts ours, and only what a trusted script loads may run. `'unsafe-inline'`,

@@ -32,7 +32,10 @@ export function checkBuild(
           '_redirects',
           '404.html',
           'favicon.svg',
-          ...config.locales.map((locale) => `${locale}/404.html`),
+          ...config.locales.flatMap((locale) => [
+            `${locale}/404.html`,
+            `${locale}/manifest.webmanifest`,
+          ]),
         ]
       : []),
     'THIRD_PARTY_NOTICES.txt',

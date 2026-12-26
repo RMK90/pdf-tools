@@ -12,6 +12,7 @@ import LanguageSwitcher from '../components/LanguageSwitcher.astro';
 import Message from '../components/Message.astro';
 import { buildJsonLd, serialiseJsonLd } from '../lib/json-ld.ts';
 import { TOP_COLOUR } from '../lib/colours.ts';
+import { manifestPath } from '../lib/manifest.ts';
 import { absoluteUrl, config, defaultLocale, legalPath, revision, sourceUrl } from '../lib/site.ts';
 import { SHARE_SIZE, shareAlt, sharePath } from '../lib/share.ts';
 import '../styles/global.css';
@@ -55,6 +56,7 @@ const jsonLd = buildJsonLd({
     <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href={manifestPath(locale)} />
     {!page.indexable && <meta name="robots" content="noindex" />}
     {verification.google && <meta name="google-site-verification" content={verification.google} />}
     {verification.bing && <meta name="msvalidate.01" content={verification.bing} />}

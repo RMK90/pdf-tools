@@ -38,10 +38,8 @@ export const rotate: ToolContent<Locale> = {
       ],
       goodToKnow: [
         'With no page selected, “Rotate left” and “Rotate right” rotate the whole file.',
-        'You can type pages too, such as 2, 4, 6-9.',
         "If the PDF needs a password, the new file keeps it. Limits on printing or copying aren't carried over.",
         'Works well up to about 200 MB and 4,000 pages on a computer, or 60 MB on a phone.',
-        'Is a page upside down? Click its rotate button twice.',
         'Pages keep their size, so a rotated PDF prints on the same paper.',
       ],
     },
@@ -51,7 +49,7 @@ export const rotate: ToolContent<Locale> = {
         'دوّر صفحات PDF بزاوية 90° أو 180° أو 270° واحفظها بالاتجاه الصحيح، صفحة واحدة أو الملف كله. مجانًا وبدون تسجيل، ولا يُرفع ملفك.',
       h1: 'تدوير صفحات PDF',
       intro:
-        'يمكنك تدوير ملف PDF وحفظه بالاتجاه الصحيح، صفحة واحدة أو كل الصفحات. لا تتغير الجودة، ولا يُرفع ملفك.',
+        'دوّر صفحة واحدة أو كل صفحات الملف. وعند تدوير ملف PDF وحفظه بالاتجاه الصحيح لا تتغير الجودة، ولا يُرفع ملفك.',
       howTo: [
         'اضغط زر التدوير على الصفحة. ولتدوير عدة صفحات، حدّدها أولًا.',
         'اضغط «احفظ التغييرات» ثم نزّل الملف.',
@@ -77,10 +75,8 @@ export const rotate: ToolContent<Locale> = {
       ],
       goodToKnow: [
         'إذا لم تحدّد أي صفحة، يدوّر الزران «يسارًا» و«يمينًا» الملف كله.',
-        'يمكنك كتابة أرقام الصفحات أيضًا، مثل 2، 4، 6-9.',
         'إذا كان الملف محميًا بكلمة مرور، يبقى الملف الجديد محميًا بها. ولا تنتقل قيود الطباعة أو النسخ.',
         'يعمل جيدًا حتى نحو 200 ميجابايت و4000 صفحة على الكمبيوتر، و60 ميجابايت على الهاتف.',
-        'الصفحة مقلوبة رأسًا على عقب؟ انقر زر تدويرها مرتين.',
         'تحتفظ الصفحات بمقاسها، فيُطبع الملف على الورق نفسه.',
       ],
     },

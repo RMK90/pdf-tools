@@ -37,7 +37,6 @@ export const compare: ToolContent<Locale> = {
         "Use it to find what to read, not instead of reading. Text inside images and hidden notes aren't compared as words.",
         'A page that moved shows up as removed in one place and new in another, or as changed.',
         'Arabic usually works. Vowel marks and unusual fonts can cause false differences.',
-        'On a phone, switch between Before and After.',
       ],
     },
     ar: {
@@ -74,7 +73,6 @@ export const compare: ToolContent<Locale> = {
         'استخدمها لتعرف ما تقرؤه، لا بدل القراءة. ولا يُقارن النص داخل الصور والملاحظات المخفية ككلمات.',
         'الصفحة التي انتقلت تظهر محذوفة من مكان وجديدة في آخر، أو متغيرة.',
         'تعمل مع العربية في العادة، وقد يسبب التشكيل والخطوط غير الشائعة فروقًا غير حقيقية.',
-        'على الهاتف، بدّل بين «قبل» و«بعد».',
       ],
     },
   },

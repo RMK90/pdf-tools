@@ -96,6 +96,11 @@ export function pictures(name: string): Picture[] {
     icon('favicon-32', 32, 32),
     // iOS rounds the corners itself and shows black where a picture is see-through.
     icon('apple-touch-icon', 180, 108, topColourIn(tokens)),
+    // For the site as an app. Systems cut the last one to a shape of their own, so its mark stays
+    // within the inner circle of 80%.
+    icon('app-192', 192, 116, topColourIn(tokens)),
+    icon('app-512', 512, 308, topColourIn(tokens)),
+    icon('app-maskable-512', 512, 256, topColourIn(tokens)),
     ...(Object.keys(locales) as Locale[]).flatMap((locale) => [
       share(`share-${locale}`, locale, name),
       share(`plain-${locale}`, locale),

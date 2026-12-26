@@ -38,7 +38,6 @@ export const bates: ToolContent<Locale> = {
         'After 999 with three digits comes 1000. Choose enough digits at the start, so files and lists sort correctly.',
         'The stamps are searchable text, so a PDF editor can change them. Protect the finished files if that matters.',
         'Text and numbers together identify one page and no other, so never reuse a range.',
-        'Keep a list of which range belongs to which file. You see both before you start.',
       ],
     },
     ar: {
@@ -75,7 +74,6 @@ export const bates: ToolContent<Locale> = {
         'يأتي بعد 999 بثلاث خانات الرقم 1000. اختر خانات كافية من البداية ليبقى ترتيب الملفات صحيحًا.',
         'الأرقام نص يمكن البحث عنه، فيستطيع برنامج تحرير PDF تغييرها. احمِ الملفات بعد الترقيم إن كان ذلك يهمك.',
         'يدل النص والرقم معًا على صفحة واحدة فقط، فلا تستخدم النطاق نفسه مرتين.',
-        'احتفظ بقائمة بنطاق كل ملف، فأنت ترى النطاقات قبل أن تبدأ.',
       ],
     },
   },

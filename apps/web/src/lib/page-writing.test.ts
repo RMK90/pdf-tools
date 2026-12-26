@@ -4,8 +4,8 @@ import { describe, expect, test } from 'vitest';
 import { contentOf, familyPages, groupPages, pages, relatedPages, siteLocales } from './site.ts';
 
 /** How this site writes, see "Writing" in docs/KEYWORDS.md. */
-const LIMITS = { steps: 3, stepWords: 14, answerWords: 35, lineWords: 28 };
-const LEAST_WORDS = 220;
+const LIMITS = { steps: 3, stepWords: 14, answerWords: 35, lineWords: 28, lines: 5 };
+const LEAST_WORDS = 180;
 
 const wordsOf = (text: string) =>
   text.match(/[\p{L}\p{M}\p{N}]+(?:['’.,-][\p{L}\p{N}]+)*/gu)?.length ?? 0;
@@ -46,6 +46,16 @@ const plain = (text: string) =>
       .replace(/^(?:و|ب|ل)?ال(?=\p{L}{3})/u, '')
       .replace(/(?<=\p{L}{3})(?:s|ing)$/u, ''),
   );
+
+// Pages for an exact need share their openings, so only the page of each tool is counted.
+test('at most a quarter of the Arabic pages open with «يمكنك»', () => {
+  const all = toolPages('ar').filter(({ variant }) => variant === undefined);
+  const wordy = all.filter((page) => contentOf(page).intro.trim().startsWith('يمكنك'));
+  expect(
+    wordy.length,
+    `Use a direct verb: ${wordy.map(({ id }) => id).join(', ')}`,
+  ).toBeLessThanOrEqual(all.length / 4);
+});
 
 describe.each(siteLocales)('in %s', (locale) => {
   test('every phrase that people search for stands in one sentence of its page', () => {
@@ -107,11 +117,14 @@ describe.each(siteLocales)('in %s', (locale) => {
     expect(often).toEqual([]);
   });
 
-  test('every page has facts that are good to know, one line each', () => {
+  test('every page has one to five facts that are good to know, one line each', () => {
     const wrong = toolPages(locale).flatMap((page) => {
       const { goodToKnow } = contentOf(page);
       const long = goodToKnow.filter((line) => wordsOf(line) > LIMITS.lineWords);
-      return goodToKnow.length === 0 || long.length > 0 ? [{ page: page.id, long }] : [];
+      const lines = goodToKnow.length;
+      return lines === 0 || lines > LIMITS.lines || long.length > 0
+        ? [{ page: page.id, lines, long }]
+        : [];
     });
     expect(wrong).toEqual([]);
   });

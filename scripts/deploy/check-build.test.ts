@@ -26,6 +26,8 @@ const pages = [
   ['favicon.svg', ''],
   ['en/404.html', ''],
   ['ar/404.html', ''],
+  ['en/manifest.webmanifest', ''],
+  ['ar/manifest.webmanifest', ''],
 ] as const;
 
 const shell = (): Map<string, string> =>

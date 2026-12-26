@@ -6,6 +6,7 @@ import { PageStage, placeStyle } from './page-stage.tsx';
 import { formatRanges } from './ranges.ts';
 import { groupPlaces, type PlaceGroup } from './redact-boxes.ts';
 import { useLanguage } from './text.tsx';
+import { useIsBeside } from './scroll-box.ts';
 import { Workspace } from './workspace.tsx';
 
 interface Props {
@@ -43,6 +44,31 @@ export function RedactReportView({ report, model, onMark }: Props) {
     text === ''
       ? t('redact.inNote', { count: places.length })
       : t('redact.place', { count: places.length, text: isolate(text) });
+  // Beside the page the panel scrolls as a whole, so a long list of pages comes after the words.
+  const isBeside = useIsBeside();
+  const finished = (
+    <>
+      <h3 id={`${id}-pages`} class="hint">
+        {t('redact.finished')}
+      </h3>
+      <ul class="redact-list" data-short aria-labelledby={`${id}-pages`} tabIndex={0}>
+        {pages.map((one) => (
+          <li key={one}>
+            <button
+              type="button"
+              aria-current={one === page}
+              onClick={() => {
+                setShown(undefined);
+                setPage(one);
+              }}
+            >
+              {t('stage.page', { page: one + 1, total: model.state.pages?.shapes.length ?? 0 })}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
   return (
     <Workspace
       stage={
@@ -62,25 +88,7 @@ export function RedactReportView({ report, model, onMark }: Props) {
       }
       side={
         <>
-          <h3 id={`${id}-pages`} class="hint">
-            {t('redact.finished')}
-          </h3>
-          <ul class="redact-list" data-short aria-labelledby={`${id}-pages`} tabIndex={0}>
-            {pages.map((one) => (
-              <li key={one}>
-                <button
-                  type="button"
-                  aria-current={one === page}
-                  onClick={() => {
-                    setShown(undefined);
-                    setPage(one);
-                  }}
-                >
-                  {t('stage.page', { page: one + 1, total: model.state.pages?.shapes.length ?? 0 })}
-                </button>
-              </li>
-            ))}
-          </ul>
+          {!isBeside && finished}
           <h3 id={`${id}-words`} class="hint">
             {t('redact.elsewhere')}
           </h3>
@@ -130,6 +138,7 @@ export function RedactReportView({ report, model, onMark }: Props) {
             {wasSigned && <p>{t('redact.signed')}</p>}
             <p>{t('redact.guess')}</p>
           </div>
+          {isBeside && finished}
         </>
       }
     />

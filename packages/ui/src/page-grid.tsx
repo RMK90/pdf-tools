@@ -13,6 +13,7 @@ import {
 } from './pages.ts';
 import { HistoryTools, letterOf, PART_COLOURS, undoKeys } from './history-tools.tsx';
 import { PartsList, PartsTools } from './parts-panel.tsx';
+import { scrollerOf, seenOf, showIn, useSeen } from './scroll-box.ts';
 import { partOfPages, type PartEdit } from './split-parts.ts';
 import { Parts, useLanguage } from './text.tsx';
 import { useViewer } from './viewer.tsx';
@@ -35,7 +36,7 @@ interface Props {
 export type PageSize = 'small' | 'medium' | 'large';
 const PAGE_SIZES: readonly PageSize[] = ['small', 'medium', 'large'];
 /** The narrowest a cell gets at each size: five in a row on a computer, and two on a phone. */
-const MIN_CELLS: Record<PageSize, number> = { small: 104, medium: 160, large: 240 };
+const MIN_CELLS: Record<PageSize, number> = { small: 104, medium: 156, large: 240 };
 /** Chosen for as long as the frame is open, and never stored. */
 let rememberedSize: PageSize = 'medium';
 /** Below the picture: the number of the page. */
@@ -160,19 +161,7 @@ export function PageGrid({
         : next,
     );
   };
-  useLayoutEffect(() => {
-    const element = scroller.current;
-    if (element === null) return undefined;
-    const measure = () => {
-      follow(element);
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    return () => {
-      observer.disconnect();
-    };
-  }, []);
+  useSeen(() => scroller.current, follow);
 
   // While pages are carried, the grid shows where they would land, and the pages around move
   // aside to make room.
@@ -222,10 +211,7 @@ export function PageGrid({
     const element = scroller.current;
     if (element === null) return;
     const top = Math.floor(target / layout.columns) * layout.row;
-    if (top < element.scrollTop) element.scrollTop = top;
-    else if (top + layout.row > element.scrollTop + element.clientHeight) {
-      element.scrollTop = top + layout.row - element.clientHeight;
-    }
+    showIn(element, top, top + layout.row);
     // At once: WebKit may tell of the scrolling late, and until then the page is not there to focus.
     follow(element);
   };
@@ -243,8 +229,10 @@ export function PageGrid({
     if (mayTake) cell.focus();
   });
   // A new size keeps the page with the focus in view.
+  const sizeBefore = useRef(size);
   useLayoutEffect(() => {
-    moveFocus(focused, false);
+    if (sizeBefore.current !== size) moveFocus(focused, false);
+    sizeBefore.current = size;
   }, [size]);
 
   /** Opens the closer look, and comes back to the page that was looked at last. */
@@ -850,14 +838,7 @@ export function PageGrid({
         {resize(-1, 'minus', t('pages.smaller'))}
         {resize(1, 'plus', t('pages.larger'))}
       </div>
-      <div
-        class="page-scroller"
-        data-view=""
-        ref={scroller}
-        onScroll={({ currentTarget }) => {
-          follow(currentTarget);
-        }}
-      >
+      <div class="page-scroller" data-view="" ref={scroller}>
         <div
           ref={grid}
           role="grid"
@@ -1135,15 +1116,7 @@ interface View {
   readonly top: number;
 }
 
-const viewOf = ({
-  scrollTop: top,
-  clientWidth: width,
-  clientHeight: height,
-}: HTMLElement): View => ({
-  width,
-  height,
-  top,
-});
+const viewOf = (box: HTMLElement): View => ({ width: box.clientWidth, ...seenOf(box) });
 
 function layoutFor(width: number, minCell: number, minColumns: number, ratio: number): Layout {
   const columns = Math.max(minColumns, Math.floor(width / minCell));
@@ -1190,8 +1163,9 @@ function chosenPositions({ items, selected }: PagesState): number[] | undefined 
 }
 
 /** Scrolls the grid while the pointer is near its top or bottom edge. Says whether it did. */
-function scrollNearEdge(element: HTMLElement | null, y: number): boolean {
-  if (element === null) return false;
+function scrollNearEdge(box: HTMLElement | null, y: number): boolean {
+  if (box === null) return false;
+  const element = scrollerOf(box);
   const { top, bottom } = element.getBoundingClientRect();
   const edge = 48;
   const before = element.scrollTop;

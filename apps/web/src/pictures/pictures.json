@@ -9,6 +9,18 @@
       "source": "70d5bf1c41da1cf61e6d1d08f7d741a238a1f5b496294cc6c9ee3d59dc428c06",
       "file": "6ba5c42f8f1edec17c22d94848395ffa1227693a66ef2911620e4aa669c15852"
     },
+    "app-192": {
+      "source": "45f4c4b6651f08dc8783d5a0b6e1dba12e7abce35ca516a84b401dc39f616df0",
+      "file": "801d55352d4477abfbccae44193847633b8d9cfb1febb873e840a19493de6776"
+    },
+    "app-512": {
+      "source": "b89477e1946b1f64c0d23aaaeaf3de5ce9de4f4f99799160d70fcd593a2056d9",
+      "file": "4d73b43785d476c231c65413f5ef3a96569fc71273003792a44059e825d1e807"
+    },
+    "app-maskable-512": {
+      "source": "c1d60144b6e79755a786cb12488ab390f9ff155df9b9b051eecd447fb8c43716",
+      "file": "45e76ff704057f9d9fa8825496159d8d9dc3b789a7c59ec7aa52e46bf108831f"
+    },
     "share-en": {
       "source": "468616dba366de3d01dca68e8c99fd0b0400a2282c86446ae69dadf42b08abf1",
       "file": "1a07e6257869666ab6f58362fce57018d40266339cb3f3e87acdc0e4ef2911f7"

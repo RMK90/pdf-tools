@@ -30,6 +30,18 @@ those that show a page to work on, at 1280x900 and 390x844, in all three engines
 - `compare` takes the same layout once it has an answer: the pages on one side, the differences beside them. It does
   so for files that are the same, too, so the page around the tool learns nothing.
 
+## One scrollbar
+
+Proof: `e2e/one-scrollbar.spec.ts`, for every tool.
+
+- Beside the page, one thing scrolls at most: the panel (`.workspace-side`), or one list in it, never both.
+- A list that draws only its rows in view does not scroll by itself there. `scroll-box.ts` finds what scrolls it, so
+  the styles decide. Name a new list in the rule in `workspace.css`, and use `useSeen`, `seenOf` and `showIn`.
+- `split` is the exception: from 54 rem of height its list of files takes the room that is left and scrolls, and the
+  panel does not. Three files fit in a window of 900 pixels. In a lower one the panel scrolls, with all of the list.
+- `compare` gives its list what is left, too.
+- Below 48 rem of width, lists keep their own height and scroll by themselves, as before.
+
 ## What stands on the stage
 
 | Tools | Stage |

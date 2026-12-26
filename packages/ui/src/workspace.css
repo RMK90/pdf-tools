@@ -233,6 +233,10 @@
   .tool[data-fills]:has(> .pages) {
     grid-template-columns: minmax(0, 1fr) 17rem;
   }
+  /* The files of a split need more, and five pages still fit. */
+  .tool[data-fills]:has(> .pages .parts) {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+  }
   /* While it works, and what came of it. */
   [data-fills] > .job:not([data-answer='compare'], [data-result]) {
     grid-row: source / start;
@@ -248,6 +252,117 @@
     overscroll-behavior: contain;
     /* So that the ring around something at the edge is not cut off. */
     padding: var(--space-1);
+  }
+  /* The panel scrolls, so nothing in it does (scroll-box.ts). Two lists have rules of their own. */
+  .workspace-side :is(.page-scroller, .part-scroller, .redact-list, .crop-report) {
+    block-size: auto;
+    max-block-size: none;
+    overflow: visible;
+  }
+
+  /* The files of a split, with little above them, so that three can be seen. */
+  .workspace-side .ways {
+    gap: 0;
+  }
+  .workspace-side .ways .choice {
+    min-block-size: 2.5rem;
+  }
+  .workspace-side .way-content {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+  .workspace-side .way-content > .button:first-child {
+    grid-column: 1 / -1;
+  }
+  .workspace-side :is(.ways ~ .page-tools, .parts-status > .page-tools) > .button {
+    padding-inline: var(--space-3);
+  }
+  .workspace-side .parts-note {
+    min-block-size: 0;
+  }
+  .workspace-side .parts-note:empty {
+    margin-block-end: calc(-1 * var(--space-3));
+  }
+  .workspace-side > .parts {
+    grid-template: 'status status' auto 'title tools' auto 'list list' minmax(0, 1fr) / auto minmax(
+        0,
+        1fr
+      );
+    align-items: center;
+  }
+  .workspace-side .parts-status {
+    display: contents;
+  }
+  .workspace-side .parts-status > p {
+    grid-area: status;
+    margin: 0;
+  }
+  .workspace-side .parts-status > .page-tools {
+    grid-area: tools;
+    justify-content: end;
+  }
+  .workspace-side .parts-title {
+    grid-area: title;
+  }
+  .workspace-side .part-scroller {
+    grid-area: list;
+    align-self: start;
+  }
+  .workspace-side .part-row {
+    --size-control: 2.5rem;
+    grid-template-columns: 1.75rem minmax(0, 1fr) auto auto;
+    grid-template-rows: 1.5rem auto;
+    grid-template-areas:
+      'swatch title title title'
+      'handle pages moves remove';
+    column-gap: var(--space-1);
+    padding-block: 3px;
+  }
+  .workspace-side .part-swatch {
+    block-size: 1.375rem;
+  }
+  .workspace-side .part-row .icon-button {
+    inline-size: 2rem;
+  }
+  .workspace-side .part-handle {
+    inline-size: 1.75rem;
+  }
+  /* The field says which pages, and the colour which file is in turn. */
+  .workspace-side .part-typed {
+    display: none;
+  }
+  .workspace-side .part-active {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  /* A problem takes the place of the name; the number beside it stays. */
+  .workspace-side .part-problem {
+    grid-area: title;
+  }
+  .workspace-side .part-row:has(.part-problem:not(:empty)) .part-title {
+    opacity: 0;
+  }
+}
+
+/* In a window with room for all of the ways and a file, the list of files takes what is left. */
+@media (width >= 48rem) and (height >= 54rem) {
+  .workspace-side:has(> .parts) {
+    display: flex;
+    flex-direction: column;
+  }
+  .workspace-side:has(> .parts) > * {
+    flex: none;
+  }
+  .workspace-side > .parts {
+    flex: 0 1 auto;
+    min-block-size: 0;
+  }
+  .workspace-side .part-scroller {
+    overflow-y: auto;
+    max-block-size: 100%;
   }
 }
 

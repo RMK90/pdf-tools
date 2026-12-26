@@ -369,9 +369,12 @@ test('one file per page for 2,000 pages stays quick, and only the rows in view a
       await divide(frame, ui, 'pages');
       await expect(ui.status).toHaveText(ui.t('parts.made', { count: 2000 }));
       expect(await parts.rows.count()).toBeLessThan(40);
-      await frame.locator('.part-scroller').evaluate((list) => {
-        list.scrollTop = list.scrollHeight;
-      });
+      // In a window this low the panel scrolls with the list in it. On a phone the list does.
+      for (const box of ['.part-scroller', '.workspace-side']) {
+        await frame.locator(box).evaluate((element) => {
+          element.scrollTop = element.scrollHeight;
+        });
+      }
       await expect(parts.row(2000)).toContainText(ui.t('parts.file', { number: 2000 }));
       await expect(parts.field(2000)).toHaveValue('2000');
       await expect(ui.start).toBeEnabled();

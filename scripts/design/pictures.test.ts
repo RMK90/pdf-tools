@@ -14,7 +14,14 @@ describe('the committed pictures', () => {
   test('are the icons, and two pictures for sharing in every language: with the name and without', () => {
     const shared = Object.keys(locales).flatMap((locale) => [`share-${locale}`, `plain-${locale}`]);
     expect(Object.keys(recorded.pictures).sort()).toEqual(
-      ['apple-touch-icon', 'favicon-32', ...shared].sort(),
+      [
+        'app-192',
+        'app-512',
+        'app-maskable-512',
+        'apple-touch-icon',
+        'favicon-32',
+        ...shared,
+      ].sort(),
     );
   });
 

@@ -39,7 +39,6 @@ export const reorder: ToolContent<Locale> = {
       ],
       goodToKnow: [
         'Links and bookmarks still lead to the right page. The bookmark list keeps its own order.',
-        'Each page shows its old number, so you can always see what moved.',
         "If the PDF needs a password, the new file keeps it. Limits on printing or copying aren't carried over.",
         'Works well up to about 200 MB and 4,000 pages on a computer, or 60 MB on a phone.',
       ],
@@ -78,7 +77,6 @@ export const reorder: ToolContent<Locale> = {
       ],
       goodToKnow: [
         'تبقى الروابط والإشارات المرجعية تؤدي إلى صفحاتها الصحيحة، أما قائمة الإشارات فتحتفظ بترتيبها القديم.',
-        'يظهر على كل صفحة رقمها القديم، فتعرف دائمًا ما الذي انتقل.',
         'إذا كان الملف محميًا بكلمة مرور، يبقى الملف الجديد محميًا بها. ولا تنتقل قيود الطباعة أو النسخ.',
         'يعمل جيدًا حتى نحو 200 ميجابايت و4000 صفحة على الكمبيوتر، و60 ميجابايت على الهاتف.',
       ],
