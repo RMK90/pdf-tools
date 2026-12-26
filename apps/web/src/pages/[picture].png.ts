@@ -1,4 +1,5 @@
 import { shareFile, sharePath } from '../lib/share.ts';
+import { APP_ICONS } from '../lib/manifest.ts';
 import { siteLocales } from '../lib/site.ts';
 
 /** The committed pictures, see scripts/design/pictures.ts. */
@@ -10,7 +11,7 @@ const files = import.meta.glob<string>('../pictures/*.png', {
 
 export function getStaticPaths() {
   return [
-    ...['favicon-32', 'apple-touch-icon'].map((name) => ({
+    ...['favicon-32', 'apple-touch-icon', ...APP_ICONS.map(({ file }) => file)].map((name) => ({
       params: { picture: name },
       props: { file: name },
     })),
