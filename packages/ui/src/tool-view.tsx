@@ -346,10 +346,10 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
       <>
         {tool.multiFile && list}
         {tool.run.asksNewPassword === true && <NewPassword handle={newPassword} />}
-        {panel}
         {tool.run.operation === 'pdf-to-images' && pages !== undefined && (
           <SamplePage model={model} pages={pages} dpi={Number(options['dpi'])} />
         )}
+        {panel}
         {tool.run.editsProperties === true &&
           options['what'] !== 'remove' &&
           shownProperties !== undefined && (

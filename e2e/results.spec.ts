@@ -34,9 +34,12 @@ for (const [width, height] of [
       await press(frame.locator('[data-action=start]'));
       const made = frame.locator('[data-made] button');
       await expect(made).toHaveCount(pictures, WORK);
-      const first = made.first().locator('canvas, img');
+      const first = made.first().locator('canvas, img:not([hidden])').first();
       await expect(first).toBeVisible(WORK);
-      expect((await first.boundingBox())?.width ?? 0).toBeGreaterThan(width === 1280 ? 100 : 90);
+      // Asked again, since the small picture may give way to the large one just then.
+      await expect
+        .poll(async () => (await first.boundingBox())?.width ?? 0)
+        .toBeGreaterThan(width === 1280 ? 100 : 90);
       const save = frame.locator('.job a[data-kind=main]');
       const box = await save.boundingBox();
       expect(box?.y ?? -1).toBeGreaterThanOrEqual(0);
@@ -44,7 +47,7 @@ for (const [width, height] of [
       // All of them, also those that are not in view yet.
       // The row, since WebKit has no place yet for what is in a row that was never in view.
       await frame.locator('[data-made] > :last-child').scrollIntoViewIfNeeded();
-      await expect(made.last().locator('canvas, img')).toBeVisible(WORK);
+      await expect(made.last().locator('canvas, img:not([hidden])').first()).toBeVisible(WORK);
       await press(made.first());
       await expect(frame.locator('.viewer-picture > *')).toBeVisible();
       await frame.locator('[data-viewer=close]').click();
@@ -60,6 +63,10 @@ test('pdf-to-images shows one page at the chosen settings, with the pixels it re
   await chooseFiles(frame, filesFor('pdf-to-images'));
   const sample = frame.locator('.sample');
   await expect(sample.locator('canvas')).toBeVisible(WORK);
+  // Seen at once beside the pages. On a phone the options come below them.
+  if ((page.viewportSize()?.width ?? 0) >= 1280) {
+    await expect(sample.locator('canvas')).toBeInViewport({ ratio: 0.99 });
+  }
   const said: string[] = [];
   for (const dpi of ['72', '300']) {
     await tick(frame.locator(`input[type=radio][value="${dpi}"]`));

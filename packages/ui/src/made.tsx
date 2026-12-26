@@ -46,17 +46,6 @@ function whenSeen(element: Element, onSeen: () => void): () => void {
   };
 }
 
-/** The address of a picture once it can be shown at once, so that nothing is empty meanwhile. */
-async function loaded(image: Look | undefined): Promise<Look | undefined> {
-  if (typeof image !== 'string') return image;
-  const picture = new Image();
-  picture.src = image;
-  return picture.decode().then(
-    () => image,
-    () => undefined,
-  );
-}
-
 interface MadeProps {
   /** What it shows, for people who cannot see it. */
   readonly name: string;
@@ -72,17 +61,17 @@ function Made({ name, draw, first, onLook }: MadeProps) {
   const root = useRef<HTMLButtonElement>(null);
   const [image, setImage] = useState<Look | undefined>(first);
   const [isMissing, setIsMissing] = useState(false);
+  /** The small picture stays until the large one is there, so that nothing is empty meanwhile. */
+  const [isLoaded, setIsLoaded] = useState(false);
   useEffect(() => {
     if (root.current === null) return undefined;
     let isCurrent = true;
     const stop = whenSeen(root.current, () => {
-      void draw()
-        .then(loaded)
-        .then((drawn) => {
-          if (!isCurrent) return;
-          if (drawn !== undefined) setImage(drawn);
-          else setIsMissing(true);
-        });
+      void draw().then((drawn) => {
+        if (!isCurrent) return;
+        if (drawn !== undefined) setImage(drawn);
+        else setIsMissing(true);
+      });
     });
     return () => {
       isCurrent = false;
@@ -98,13 +87,20 @@ function Made({ name, draw, first, onLook }: MadeProps) {
       aria-label={t('result.look', { name })}
       onClick={onLook}
     >
-      {image === undefined ? (
-        isMissing && <span class="hint">{t('size.noPicture')}</span>
-      ) : typeof image === 'string' ? (
-        <img src={image} alt="" draggable={false} decoding="async" />
-      ) : (
-        <Picture of={image} />
+      {typeof image === 'string' && (
+        <img
+          src={image}
+          alt=""
+          hidden={!isLoaded}
+          draggable={false}
+          onLoad={() => {
+            setIsLoaded(true);
+          }}
+        />
       )}
+      {typeof image === 'object' && <Picture of={image} />}
+      {typeof image === 'string' && !isLoaded && first !== undefined && <Picture of={first} />}
+      {image === undefined && isMissing && <span class="hint">{t('size.noPicture')}</span>}
     </button>
   );
 }

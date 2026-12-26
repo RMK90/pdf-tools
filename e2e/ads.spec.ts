@@ -80,14 +80,20 @@ const measure = (page: Page) =>
   });
 
 type Rect = Pick<Box, 'x' | 'y' | 'width' | 'height'>;
-/** The empty space between two boxes, below zero if they overlap. */
+/**
+ * The empty space between two boxes, below zero if they overlap. To a hundredth of a pixel: Firefox
+ * places boxes in fractions, so that 120 can come out as 119.99997.
+ */
 const gapBetween = (a: Rect, b: Rect) =>
-  Math.max(
-    b.y - (a.y + a.height),
-    a.y - (b.y + b.height),
-    b.x - (a.x + a.width),
-    a.x - (b.x + b.width),
-  );
+  Math.round(
+    100 *
+      Math.max(
+        b.y - (a.y + a.height),
+        a.y - (b.y + b.height),
+        b.x - (a.x + a.width),
+        a.x - (b.x + b.width),
+      ),
+  ) / 100;
 
 function checkLayout(
   { slots, tool, overflow, width }: Awaited<ReturnType<typeof measure>>,
