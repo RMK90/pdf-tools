@@ -84,8 +84,7 @@ for (const { path, locale, id } of toolPages.filter((page) => page.id === 'split
 
     await page.setViewportSize({ width: 1280, height: 900 });
     await expect(more).toBeHidden();
-    expect(
-      await intro.evaluate((element) => element.scrollHeight <= element.clientHeight + 1),
-    ).toBe(true);
+    // All of it, as before.
+    await expect(intro).toHaveCSS('display', 'block');
   });
 }

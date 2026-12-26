@@ -79,7 +79,12 @@ if (intro && more) {
   const text = intro.querySelector('p');
   const measure = () => {
     if (text === null || 'open' in intro.dataset) return;
-    intro.toggleAttribute('data-fits', text.scrollHeight <= text.clientHeight + 1);
+    // Opened for a moment that nobody sees: not every browser counts the lines that are cut off.
+    const shown = text.clientHeight;
+    intro.toggleAttribute('data-open', true);
+    const isAll = text.clientHeight <= shown;
+    intro.toggleAttribute('data-open', false);
+    intro.toggleAttribute('data-fits', isAll);
   };
   new ResizeObserver(measure).observe(intro);
   more.addEventListener('click', () => {
