@@ -6,108 +6,89 @@ export const fillForm: ToolContent<Locale> = {
     en: {
       title: 'Fill PDF form online free - no sign-up PDF filler',
       description:
-        'Fill PDF form fields in English or Arabic with a free PDF filler that runs in your browser. No sign-up, and what you enter never leaves your device.',
+        'Fill in PDF form fields in English or Arabic with a free PDF filler. No sign-up, and nothing you enter leaves your device.',
       h1: 'Fill in a PDF form',
       intro:
-        'Use this PDF filler to fill in a PDF form online, right on the page: text, checkboxes and choices. Save it so that it can still be changed, or make your answers part of the page.',
+        'Fill a PDF form online, right on the page, with this free PDF filler. Keep the fields editable, or make your answers permanent. Nothing is uploaded.',
       howTo: [
-        'Choose your PDF form, or drop it on the tool.',
-        'Fill in the fields. The Tab key goes from one to the next.',
-        'Choose whether the form should still be fillable afterwards.',
-        'Select “Save the form”, then download it.',
+        'Fill in the fields. Tab jumps to the next one.',
+        'Choose whether the answers can still be changed.',
+        'Click Save changes and download.',
       ],
       faq: [
         {
-          question: 'Why does it say that my file has no fields?',
+          question: 'Why does my form have no fields?',
           answer:
-            'The file only looks like a form: its lines and boxes are drawn, and nothing in it can be filled in. You can write on such a page with the tool “Add text to a PDF”: click a place and type.',
+            'It only looks like a form: its lines and boxes are just drawn. Use “Add text to a PDF” to type on it.',
         },
         {
-          question: 'Why can some official forms not be filled in here?',
+          question: "Why can't some official forms be filled in here?",
           answer:
-            'They are made in the XFA format, which only few programs can show. The page often says “Please wait”. The tool tells you when a file is of this kind. Ask the sender for an ordinary PDF form.',
+            'They use the XFA format, and often say “Please wait”. Few programs can show it. Ask the sender for a standard PDF form.',
         },
         {
-          question: 'Are totals and other calculated fields worked out?',
+          question: 'Are totals calculated?',
           answer:
-            'No. Scripts inside documents never run here, for your safety. Fields that a script would work out keep the value they have, and you can fill them in yourself. Checks that the form would make are not made either.',
+            "No. Scripts inside documents never run here, for your safety. Enter totals yourself, and check your answers, since the form can't.",
         },
         {
-          question: 'Can I write Arabic?',
+          question: 'Is what I type uploaded?',
           answer:
-            'Yes. Arabic is written with joined letters and from right to left. If you open the form in another program and change such a field there, that program uses its own font, which may not have Arabic letters.',
+            "No. The form is filled in and saved on your device, and your answers aren't stored.",
         },
-        {
-          question: 'What does “part of the page” mean?',
-          answer:
-            'Your answers become ordinary text on the page and the fields are gone. Everyone sees the same thing, and nobody can change an answer by clicking on it.',
-        },
-        {
-          question: 'Can I sign the form?',
-          answer:
-            'Fields for a certificate-based signature are left empty. To put a drawing of your signature on the page, use the signing tool afterwards.',
-        },
-        {
-          question: 'Is what I enter uploaded?',
-          answer:
-            'No. The form is filled in and saved in your browser, on your device. Neither the file nor your answers are ever sent to a server or stored.',
-        },
+      ],
+      goodToKnow: [
+        'Making answers permanent turns them into normal text. Nobody can change them by clicking.',
+        'Arabic is written with joined letters, right to left. Another program may use a font without Arabic if you edit the field there.',
+        'Signature fields stay empty. To add a drawn signature, use “Sign a PDF” afterwards.',
+        'Fields that a script would calculate keep the value they had.',
+        'Print or read through the finished form once before you send it.',
       ],
     },
     ar: {
       title: 'تعبئة نموذج PDF بالعربي مجانًا - تعبئة ملف PDF أونلاين',
       description:
-        'عبّئ نموذج PDF بالعربي أو بالإنجليزية داخل متصفحك، واحفظه قابلًا للتعديل أو نهائيًا. مجانًا ومن دون حساب، ولا يغادر ما تكتبه جهازك أبدًا.',
+        'عبّئ نموذج PDF بالعربي أو الإنجليزي على الصفحة مباشرة، واحفظه قابلًا للتعديل أو نهائيًا. مجانًا وبدون تسجيل، ولا يُرفع ما تكتبه.',
       h1: 'تعبئة نموذج PDF',
       intro:
-        'تتيح لك الأداة تعبئة PDF (بي دي اف) على الصفحة مباشرة، على الكمبيوتر أو بالجوال: النصوص ومربعات الاختيار والقوائم. ويمكنك بعد تعبئة استمارة PDF أن تحفظها قابلة للتعديل، أو تجعل إجاباتك جزءًا من الصفحة.',
+        'يمكنك تعبئة PDF (بي دي اف) على الصفحة مباشرة، على الكمبيوتر أو بالجوال. وبعد تعبئة استمارة PDF، احفظها قابلة للتعديل أو اجعل إجاباتك نهائية. لا يُرفع شيء.',
       howTo: [
-        'اختر نموذج PDF، أو أفلِته فوق الأداة.',
-        'عبّئ الحقول. ينقلك مفتاح Tab من حقل إلى آخر.',
-        'اختر هل يبقى النموذج قابلًا للتعبئة بعد ذلك.',
-        'اضغط «احفظ النموذج»، ثم نزّله.',
+        'عبّئ الحقول. ينقلك مفتاح Tab إلى الحقل التالي.',
+        'اختر هل تبقى الإجابات قابلة للتعديل.',
+        'اضغط «احفظ التغييرات» ثم نزّل الملف.',
       ],
       faq: [
         {
-          question: 'لماذا تقول الأداة إن ملفي بلا حقول؟',
+          question: 'لماذا لا توجد حقول في نموذجي؟',
           answer:
-            'لأن الملف يشبه النموذج في شكله فقط: خطوطه ومربعاته مرسومة، ولا شيء فيه قابل للتعبئة. يمكنك الكتابة على صفحة كهذه بأداة «الكتابة على ملف PDF»: انقر على المكان واكتب.',
+            'لأنه يشبه النموذج فقط: خطوطه ومربعاته مرسومة. استخدم «الكتابة على ملف PDF» لتكتب عليه.',
         },
         {
-          question: 'لماذا لا يمكن تعبئة بعض النماذج الرسمية هنا؟',
+          question: 'لماذا لا تعمل بعض النماذج الرسمية هنا؟',
           answer:
-            'لأنها بصيغة XFA التي لا تعرضها إلا برامج قليلة، وغالبًا ما تظهر في صفحتها عبارة «يُرجى الانتظار». تخبرك الأداة عندما يكون الملف من هذا النوع. اطلب من المرسل نموذج PDF عاديًا.',
+            'لأنها بصيغة XFA، وكثيرًا ما تظهر فيها عبارة «Please wait». لا تعرضها إلا برامج قليلة، فاطلب من المرسل نموذج PDF عاديًا.',
         },
         {
-          question: 'هل تُحسب المجاميع والحقول المحسوبة الأخرى؟',
+          question: 'هل تُحسب المجاميع تلقائيًا؟',
           answer:
-            'لا. لا تُشغَّل هنا البرامج النصية الموجودة داخل المستندات، حرصًا على سلامتك. تبقى الحقول التي كانت ستُحسب بقيمتها الحالية، ويمكنك تعبئتها بنفسك. ولا يُجرى كذلك التحقق الذي كان النموذج سيجريه.',
-        },
-        {
-          question: 'هل يمكنني الكتابة بالعربية؟',
-          answer:
-            'نعم. تُكتب العربية بحروف متصلة ومن اليمين إلى اليسار. وإذا فتحت النموذج في برنامج آخر وعدّلت حقلًا كهذا، فسيستخدم ذلك البرنامج خطه الخاص، وقد لا تكون فيه حروف عربية.',
-        },
-        {
-          question: 'ما معنى «جزء من الصفحة»؟',
-          answer:
-            'تصبح إجاباتك نصًا عاديًا على الصفحة وتختفي الحقول. يرى الجميع الشيء نفسه، ولا يستطيع أحد تغيير إجابة بالنقر عليها.',
-        },
-        {
-          question: 'هل يمكنني توقيع النموذج؟',
-          answer:
-            'تبقى حقول التوقيع المعتمد على شهادة فارغة. ولوضع رسم لتوقيعك على الصفحة، استخدم أداة التوقيع بعد ذلك.',
+            'لا. لا تعمل هنا البرامج النصية داخل المستندات، حفاظًا على سلامتك. اكتب المجاميع بنفسك وراجع إجاباتك، فالنموذج لن يفحصها.',
         },
         {
           question: 'هل يُرفع ما أكتبه؟',
-          answer:
-            'لا. يُعبّأ النموذج ويُحفظ داخل متصفحك وعلى جهازك، ولا يُرسل الملف ولا إجاباتك إلى أي خادم أبدًا، ولا تُخزَّن.',
+          answer: 'لا. تجري التعبئة والحفظ على جهازك، ولا تُخزَّن إجاباتك.',
         },
+      ],
+      goodToKnow: [
+        'جعل الإجابات نهائية يحوّلها إلى نص عادي لا يتغير بنقرة.',
+        'تُكتب العربية بحروف متصلة من اليمين إلى اليسار. وإذا عدّلت الحقل في برنامج آخر، فقد يستخدم خطًا بلا حروف عربية.',
+        'تبقى حقول التوقيع فارغة. لإضافة توقيع مرسوم، استخدم «توقيع ملف PDF» بعد التعبئة.',
+        'الحقول التي يحسبها النموذج آليًا تبقى بقيمتها السابقة.',
+        'راجع النموذج كاملًا مرة واحدة قبل إرساله.',
       ],
     },
   },
   summary: {
-    en: 'Fill in the fields of a PDF form, in English or Arabic.',
+    en: 'Fill in PDF form fields, in English or Arabic.',
     ar: 'عبّئ حقول نموذج PDF بالعربية أو الإنجليزية.',
   },
   keywords: {
@@ -135,20 +116,16 @@ export const fillForm: ToolContent<Locale> = {
   },
   labels: {
     en: {
-      start: 'Save the form',
-      working: 'Saving your form…',
-      done: 'Your form is ready.',
-      options: {
-        flatten: { label: 'Make my answers part of the page, so that they are no longer fields' },
-      },
+      start: 'Save changes',
+      working: 'Saving…',
+      done: 'Your PDF is ready',
+      options: { flatten: { label: "Make answers permanent, so they can't be edited" } },
     },
     ar: {
-      start: 'احفظ النموذج',
-      working: 'جارٍ حفظ النموذج…',
-      done: 'نموذجك جاهز.',
-      options: {
-        flatten: { label: 'اجعل إجاباتي جزءًا من الصفحة، فلا تبقى حقولًا' },
-      },
+      start: 'احفظ التغييرات',
+      working: 'جارٍ الحفظ…',
+      done: 'ملفك جاهز',
+      options: { flatten: { label: 'اجعل الإجابات نهائية، فلا يمكن تعديلها' } },
     },
   },
   variants: {},

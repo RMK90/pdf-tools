@@ -6,92 +6,82 @@ export const pageNumbers: ToolContent<Locale> = {
     en: {
       title: 'Add page numbers to PDF online free',
       description:
-        'Add page numbers to a PDF at the top or bottom, as 1, 1 / 9 or Page 1 of 9, with Western or Arabic digits. Free, and your file is never uploaded.',
+        'Add page numbers to a PDF, top or bottom, as 1, 1 / 9 or Page 1 of 9, in Western or Arabic digits. Free, and nothing is uploaded.',
       h1: 'Add page numbers to a PDF',
       intro:
-        'Choose where the numbers go and how they look, and see them on the page before you save. You can leave out a cover page and start with any number.',
+        'Choose where page numbers go and how they look, and see them on the page before you save. You can skip the cover and start at any number.',
       howTo: [
-        'Choose your PDF file, or drop it on the tool.',
-        'Choose the place, the form and the digits of the numbers.',
-        'To leave out a cover, set the first page to number to 2.',
-        'Look at the preview, then select “Add the numbers” and download the file.',
+        'Choose the position and format.',
+        'To skip a cover, set “First page to number” to 2.',
+        'Click Add page numbers and download.',
       ],
       faq: [
         {
-          question: 'How do I leave out the cover page?',
+          question: 'How do I skip the cover page?',
           answer: 'Set “First page to number” to 2. The second page then gets the first number.',
         },
         {
-          question: 'What does the total count in “1 / 9”?',
+          question: 'What if the pages already have numbers?',
           answer:
-            'It is the last number that is used. If the cover has no number, it is not counted.',
+            "The new ones are added on top, and the old ones stay. They're part of the page and can't be removed here.",
         },
         {
-          question: 'Can the numbers be Arabic?',
+          question: 'A number covers my text. What can I do?',
           answer:
-            'Yes. You can choose the digits ١ ٢ ٣ and the form “صفحة ١ من ٩”, whatever language the document is in.',
+            'Move it to another corner, or use a smaller margin or font size. The preview shows how it looks.',
         },
-        {
-          question: 'What if the pages have numbers already?',
-          answer:
-            'The new ones are added to them. The old ones stay, because they are part of the page.',
-        },
-        {
-          question: 'A number covers text on my page. What can I do?',
-          answer:
-            'Choose another place, a smaller margin or smaller digits. The preview shows the result.',
-        },
-        {
-          question: 'Is my file uploaded?',
-          answer:
-            'No. Everything happens in your browser, on your device. Neither the file nor what you write is ever sent to a server.',
-        },
+        { question: 'Is my file uploaded?', answer: 'No. The numbers are added on your device.' },
+      ],
+      goodToKnow: [
+        "In “1 / 9”, the total is the last number used. A cover without a number isn't counted.",
+        'Arabic digits (١ ٢ ٣) and “صفحة ١ من ٩” work in a document of any language.',
+        'You can start from any number, which helps when a document continues another one.',
+        'Numbering several files in one sequence? Use Bates numbers.',
+        'Merge or reorder first and add numbers last, so they match the final order.',
+        'The numbers are part of the page, so they print and show in every viewer.',
+        'Select Bold or a larger size if the pages will be printed small.',
       ],
     },
     ar: {
       title: 'ترقيم صفحات PDF بالعربي مجانًا - إضافة أرقام الصفحات',
       description:
-        'رقّم صفحات PDF بالعربي في الأعلى أو الأسفل، مثل «صفحة 1 من 9»، بالأرقام 123 أو ١٢٣. مجانًا ومن دون حساب، ولا يُرفع ملفك أبدًا.',
+        'رقّم صفحات PDF بالعربي، في أعلى الصفحة أو أسفلها، مثل «صفحة 1 من 9» وبالأرقام 123 أو ١٢٣. مجانًا وبدون تسجيل، ولا يُرفع ملفك.',
       h1: 'ترقيم صفحات PDF',
       intro:
-        'عند إضافة أرقام الصفحات في PDF (بي دي اف)، اختر مكانها وشكلها وشاهدها على الصفحة قبل الحفظ. يمكنك ترك صفحة الغلاف من دون رقم والبدء بأي رقم تريده.',
+        'عند إضافة أرقام الصفحات في PDF (بي دي اف)، اختر المكان والشكل وشاهد الأرقام على الصفحة قبل الحفظ. يمكنك تخطي الغلاف والبدء بأي رقم.',
       howTo: [
-        'اختر ملف PDF، أو أفلِته فوق الأداة.',
-        'اختر مكان الأرقام وصيغتها وشكلها.',
-        'لترك الغلاف من دون رقم، اجعل أول صفحة تُرقَّم هي 2.',
-        'راجع المعاينة، ثم اضغط «أضف الأرقام» ونزّل الملف.',
+        'اختر مكان الأرقام وشكلها.',
+        'لتخطي الغلاف، اجعل «أول صفحة تُرقَّم» 2.',
+        'اضغط «أضف أرقام الصفحات» ثم نزّل الملف.',
       ],
       faq: [
         {
-          question: 'كيف أترك صفحة الغلاف من دون رقم؟',
-          answer: 'اجعل «أول صفحة تُرقَّم» هي 2، فتحصل الصفحة الثانية على الرقم الأول.',
-        },
-        {
-          question: 'ماذا يعني المجموع في «1 / 9»؟',
-          answer: 'هو آخر رقم مستخدم. فإذا كان الغلاف بلا رقم، فإنه لا يُحسب.',
-        },
-        {
-          question: 'هل يمكن أن تكون الأرقام بالشكل ١ ٢ ٣؟',
-          answer: 'نعم. يمكنك اختيار الأرقام ١ ٢ ٣ والصيغة «صفحة ١ من ٩» مهما كانت لغة المستند.',
+          question: 'كيف أترك الغلاف بلا رقم؟',
+          answer: 'اجعل «أول صفحة تُرقَّم» 2، فتأخذ الصفحة الثانية الرقم الأول.',
         },
         {
           question: 'ماذا لو كانت الصفحات مرقّمة من قبل؟',
-          answer: 'تُضاف الأرقام الجديدة إليها، وتبقى القديمة لأنها جزء من الصفحة.',
+          answer: 'تُضاف الأرقام الجديدة وتبقى القديمة، لأنها جزء من الصفحة ولا يمكن إزالتها هنا.',
         },
         {
-          question: 'يغطي الرقم نصًا في صفحتي. ماذا أفعل؟',
-          answer: 'اختر مكانًا آخر أو هامشًا أصغر أو حجمًا أصغر. تعرض المعاينة النتيجة.',
+          question: 'يغطي الرقم نصًا في صفحتي. ما الحل؟',
+          answer: 'انقله إلى زاوية أخرى، أو صغّر الهامش أو حجم الخط. تُظهر لك المعاينة النتيجة.',
         },
-        {
-          question: 'هل يُرفع ملفي؟',
-          answer:
-            'لا. تُرقَّم الصفحات داخل متصفحك وعلى جهازك، ولا يُرسل الملف ولا ما تكتبه إلى أي خادم أبدًا.',
-        },
+        { question: 'هل يُرفع ملفي؟', answer: 'لا. تُضاف الأرقام على جهازك.' },
+      ],
+      goodToKnow: [
+        'المجموع في «1 / 9» هو آخر رقم مستخدم، ولا يدخل فيه الغلاف غير المرقّم.',
+        'يمكنك استخدام الأرقام ١ ٢ ٣ وعبارة «صفحة ١ من ٩» في مستند بأي لغة.',
+        'ابدأ بأي رقم إذا كان المستند تكملة لمستند آخر.',
+        'لترقيم عدة ملفات بتسلسل واحد، استخدم ترقيم Bates.',
+        'ادمج الملفات أو رتّب الصفحات أولًا، وأضف الأرقام في النهاية.',
+        'الأرقام جزء من الصفحة، فتُطبع وتظهر في كل البرامج.',
+        'اختر خطًا عريضًا أو أكبر إذا كنت ستطبع الصفحات بمقاس صغير.',
       ],
     },
   },
   summary: {
-    en: 'Number the pages, with Western or Arabic digits.',
+    en: 'Number the pages, in Western or Arabic digits.',
     ar: 'رقّم الصفحات بالأرقام 123 أو ١٢٣.',
   },
   keywords: {
@@ -100,12 +90,12 @@ export const pageNumbers: ToolContent<Locale> = {
   },
   labels: {
     en: {
-      start: 'Add the numbers',
-      working: 'Numbering the pages…',
-      done: 'Your numbered file is ready.',
+      start: 'Add page numbers',
+      working: 'Adding page numbers…',
+      done: 'Your PDF is ready',
       options: {
         position: {
-          label: 'Place',
+          label: 'Position',
           choices: {
             'top-left': 'Top left',
             'top-center': 'Top centre',
@@ -116,7 +106,7 @@ export const pageNumbers: ToolContent<Locale> = {
           },
         },
         format: {
-          label: 'Form',
+          label: 'Format',
           choices: {
             number: '1',
             of: '1 / 9',
@@ -124,34 +114,18 @@ export const pageNumbers: ToolContent<Locale> = {
             'words-ar': 'صفحة 1 من 9',
           },
         },
-        digits: {
-          label: 'Digits',
-          choices: {
-            western: '1 2 3',
-            arabic: '١ ٢ ٣',
-          },
-        },
-        firstPage: {
-          label: 'First page to number',
-        },
-        start: {
-          label: 'Its number',
-        },
-        margin: {
-          label: 'Distance from the edge, in millimetres',
-        },
-        size: {
-          label: 'Size of the letters, in points',
-        },
-        bold: {
-          label: 'Bold',
-        },
+        digits: { label: 'Digits', choices: { western: '1 2 3', arabic: '١ ٢ ٣' } },
+        firstPage: { label: 'First page to number' },
+        start: { label: 'Start at' },
+        margin: { label: 'Distance from the edge in mm' },
+        size: { label: 'Font size in points' },
+        bold: { label: 'Bold' },
       },
     },
     ar: {
-      start: 'أضف الأرقام',
-      working: 'جارٍ ترقيم الصفحات…',
-      done: 'ملفك المرقّم جاهز.',
+      start: 'أضف أرقام الصفحات',
+      working: 'جارٍ الترقيم…',
+      done: 'ملفك جاهز',
       options: {
         position: {
           label: 'المكان',
@@ -165,7 +139,7 @@ export const pageNumbers: ToolContent<Locale> = {
           },
         },
         format: {
-          label: 'الصيغة',
+          label: 'الشكل',
           choices: {
             number: '1',
             of: '1 / 9',
@@ -173,28 +147,12 @@ export const pageNumbers: ToolContent<Locale> = {
             'words-ar': 'صفحة 1 من 9',
           },
         },
-        digits: {
-          label: 'الأرقام',
-          choices: {
-            western: '1 2 3',
-            arabic: '١ ٢ ٣',
-          },
-        },
-        firstPage: {
-          label: 'أول صفحة تُرقَّم',
-        },
-        start: {
-          label: 'رقمها',
-        },
-        margin: {
-          label: 'المسافة من الحافة، بالمليمتر',
-        },
-        size: {
-          label: 'حجم الخط، بالنقاط',
-        },
-        bold: {
-          label: 'خط عريض',
-        },
+        digits: { label: 'الأرقام', choices: { western: '1 2 3', arabic: '١ ٢ ٣' } },
+        firstPage: { label: 'أول صفحة تُرقَّم' },
+        start: { label: 'ابدأ من الرقم' },
+        margin: { label: 'المسافة من الحافة (مم)' },
+        size: { label: 'حجم الخط بالنقاط' },
+        bold: { label: 'خط عريض' },
       },
     },
   },

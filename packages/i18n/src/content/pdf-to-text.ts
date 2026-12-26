@@ -6,112 +6,86 @@ export const pdfToText: ToolContent<Locale> = {
     en: {
       title: 'PDF to text converter free online - extract text from PDF',
       description:
-        'Extract the text of a PDF to copy it or save it as a .txt file. Handles English, Arabic and both on one page. Free, and your file is never uploaded.',
+        'Extract text from a PDF, then copy it or save it as a TXT file. Works with English and Arabic. Free, no sign-up, nothing uploaded.',
       h1: 'Convert a PDF to text',
       intro:
-        'Get the words out of a PDF without its layout, to quote them, search them or work on them elsewhere. Copy text from the PDF with one press, or keep it as a plain .txt file.',
+        'Copy text from a PDF in one click, or convert PDF to TXT. You get the words without the layout. Nothing is uploaded.',
       howTo: [
-        'Choose a PDF file.',
-        'Select “Get the text”.',
-        'Look at the beginning of the text to see whether it is what you need.',
+        'Click Extract text and check the beginning.',
         'Copy all of it, or download the .txt file.',
       ],
       faq: [
         {
           question: 'Why does my scanned PDF give no text?',
           answer:
-            'A scan is a photograph of a page. It shows letters, but there are none in the file. This tool takes out text that is there, and does not read pictures. It tells you which pages have no text.',
+            "A scan is a photo of a page: it shows letters, but the file has none. Text in images isn't read here, and you'll see which pages have no text.",
         },
         {
           question: 'Does it work with Arabic?',
           answer:
-            'Usually, yes. Many PDF files store Arabic backwards or as shapes instead of letters. The tool works out the reading order from where the letters stand on the page, also with numbers and English words in between.',
-        },
-        {
-          question: 'What can come out wrong?',
-          answer:
-            'Vowel marks in some files, headings that are half in one language and half in another, notes in the margin, and tables with merged cells. Check names, dates and amounts against the PDF before you use them.',
+            'Usually, yes. Many PDFs store Arabic backwards or as shapes, so the reading order is worked out from where the letters stand on the page.',
         },
         {
           question: 'What happens to tables and columns?',
           answer:
-            'Columns of text come one after the other. In a table, each row becomes a line with tabs between its cells, so you can paste a simple one into a spreadsheet.',
+            'Columns follow one another. Each table row becomes one line with tabs between cells, so simple tables can be pasted into a spreadsheet.',
         },
-        {
-          question: 'Does each line of the PDF stay a line?',
-          answer:
-            'Yes. A PDF does not say where a paragraph ends, so the tool does not guess. Lines stay as they are on the page, with an empty line between two pages.',
-        },
-        {
-          question: 'Which programs open the .txt file?',
-          answer:
-            'Every text editor and word processor. The file is saved as UTF-8, which has the letters of all languages. If you see strange signs instead of Arabic, choose UTF-8 when you open it.',
-        },
+        { question: 'Is my file uploaded?', answer: 'No. The text is read on your device.' },
+      ],
+      goodToKnow: [
+        'Vowel marks, side notes, mixed-language headings and merged cells can come out wrong. Check names, dates and amounts.',
+        'Lines stay as they are on the page, with an empty line between pages.',
+        'The file is saved as UTF-8. If you see strange characters instead of Arabic, choose UTF-8 when you open it.',
+        "Images, fonts and colours aren't part of a text file. Keep the PDF for the layout.",
+        'Every text editor and word processor opens the file.',
       ],
     },
     ar: {
       title: 'تحويل PDF إلى نص قابل للنسخ مجانًا - استخراج النص من PDF',
       description:
-        'استخرج النص من ملف PDF لتنسخه أو تحفظه بصيغة txt. تقرأ الأداة العربية والإنجليزية ولو اجتمعتا في صفحة واحدة. مجانًا، ومن دون رفع الملف.',
+        'استخرج النص من ملف PDF لتنسخه أو تحفظه في ملف TXT. يعمل مع العربية والإنجليزية. مجانًا وبدون تسجيل، ولا يُرفع ملفك إلى الإنترنت.',
       h1: 'تحويل PDF إلى نص',
       intro:
-        'خذ الكلمات من ملف PDF من دون تنسيقه، لتقتبسها أو تبحث فيها أو تعمل عليها في برنامج آخر. يمكنك نسخ النص من PDF بضغطة واحدة، أو حفظه في ملف txt.',
-      howTo: [
-        'اختر ملف PDF.',
-        'اضغط «استخرج النص».',
-        'انظر إلى بداية النص لتعرف هل هو ما تحتاجه.',
-        'انسخ النص كله، أو نزّل ملف txt.',
-      ],
+        'تحتاج إلى نسخ النص من PDF؟ انسخه بضغطة واحدة، أو احفظه في ملف txt. تحصل على الكلمات من دون التنسيق. لا يُرفع ملفك.',
+      howTo: ['اضغط «استخرج النص» وراجع بدايته.', 'انسخ النص كله، أو نزّل ملف txt.'],
       faq: [
         {
           question: 'لماذا لا يخرج نص من ملفي الممسوح ضوئيًا؟',
           answer:
-            'المسح الضوئي صورة للصفحة. تُظهر الصورة حروفًا، لكن الملف لا يحتوي عليها. تستخرج هذه الأداة النص الموجود ولا تقرأ الصور، وتخبرك بالصفحات التي لا نص فيها.',
+            'لأن المسح صورة للصفحة: ترى حروفًا، لكن الملف خالٍ منها. لا يُقرأ هنا النص الذي في الصور، وستعرف أي الصفحات بلا نص.',
         },
         {
-          question: 'هل تخرج العربية بترتيب صحيح؟',
+          question: 'هل يخرج النص العربي بترتيب صحيح؟',
           answer:
-            'نعم في العادة. تحفظ ملفات PDF كثيرة العربية معكوسة، أو تحفظ أشكال الحروف بدل الحروف. تحدد الأداة ترتيب القراءة من مواضع الحروف على الصفحة، حتى مع الأرقام والكلمات الإنجليزية بينها.',
-        },
-        {
-          question: 'ما الذي قد يخرج خاطئًا؟',
-          answer:
-            'التشكيل في بعض الملفات، والعناوين التي نصفها بلغة ونصفها بأخرى، والملاحظات في الهامش، والجداول ذات الخلايا المدمجة. قارن الأسماء والتواريخ والمبالغ بملف PDF قبل استخدامها.',
+            'نعم في العادة. تحفظ ملفات كثيرة العربية معكوسة أو أشكالًا، لذلك يُستنتج ترتيب القراءة من مواضع الحروف على الصفحة.',
         },
         {
           question: 'ماذا يحدث للجداول والأعمدة؟',
           answer:
-            'تخرج أعمدة النص واحدًا بعد الآخر. ويصبح كل صف في الجدول سطرًا بين خلاياه علامات جدولة، فيمكنك لصق جدول بسيط في برنامج جداول.',
+            'تأتي الأعمدة واحدًا بعد آخر. ويصبح كل صف في الجدول سطرًا تفصل بين خلاياه علامات جدولة، فيمكن لصق الجداول البسيطة في برنامج جداول.',
         },
-        {
-          question: 'هل يبقى كل سطر سطرًا؟',
-          answer:
-            'نعم. لا يحدد ملف PDF أين تنتهي الفقرة، ولا تخمّن الأداة ذلك. تبقى الأسطر كما هي على الصفحة، وبين كل صفحتين سطر فارغ.',
-        },
-        {
-          question: 'أي برنامج يفتح ملف txt؟',
-          answer:
-            'كل محررات النصوص وبرامج الكتابة. تحفظ الأداة الملف بترميز UTF-8 الذي يشمل حروف كل اللغات. وإن ظهرت رموز غريبة بدل العربية، فاختر UTF-8 عند فتح الملف.',
-        },
+        { question: 'هل يُرفع ملفي؟', answer: 'لا. يُقرأ النص على جهازك.' },
+      ],
+      goodToKnow: [
+        'قد يخطئ التشكيل والحواشي الجانبية والعناوين المختلطة اللغة والخلايا المدمجة. راجع الأسماء والتواريخ والمبالغ.',
+        'تبقى الأسطر كما هي على الصفحة، ويفصل سطر فارغ بين الصفحات.',
+        'يُحفظ الملف بترميز UTF-8. إذا ظهرت رموز غريبة بدل العربية، فاختر UTF-8 عند فتحه.',
+        'لا يحتوي الملف النصي على الصور والخطوط والألوان، فاحتفظ بملف PDF للتنسيق.',
+        'يُفتح الملف في كل محررات النصوص وبرامج الكتابة.',
       ],
     },
   },
   summary: {
-    en: 'Take the text out of a PDF, to copy it or save it as .txt.',
-    ar: 'استخرج النص من ملف PDF لتنسخه أو تحفظه بصيغة txt.',
+    en: 'Copy the text of a PDF, or save it as a TXT file.',
+    ar: 'انسخ نص ملف PDF، أو احفظه في ملف txt.',
   },
   keywords: {
     en: ['pdf to txt', 'extract text', 'copy text from pdf', 'plain text', 'words', 'arabic'],
     ar: ['txt', 'نسخ النص من pdf', 'استخراج النص', 'نسخ الكتابة', 'كلمات'],
   },
   labels: {
-    en: {
-      start: 'Get the text',
-      working: 'Reading your file…',
-      done: 'Here is the text.',
-      options: {},
-    },
-    ar: { start: 'استخرج النص', working: 'جارٍ قراءة ملفك…', done: 'هذا هو النص.', options: {} },
+    en: { start: 'Extract text', working: 'Extracting…', done: 'Extracted text', options: {} },
+    ar: { start: 'استخرج النص', working: 'جارٍ الاستخراج…', done: 'النص المستخرج', options: {} },
   },
   variants: {},
 };

@@ -6,128 +6,101 @@ export const watermark: ToolContent<Locale> = {
     en: {
       title: 'Add watermark to PDF online free - text or image',
       description:
-        'Add a watermark to a PDF, as text or an image, over or under the pages, and see it before you save. Free, without an account, and nothing is uploaded.',
+        'Add a watermark to a PDF, as text or an image, and preview it before you save. Set size, angle and opacity. Free, and nothing is uploaded.',
       h1: 'Add a watermark to a PDF',
       intro:
-        'Watermark a PDF with “Draft”, “Confidential” or your name across the pages, or use your logo. Choose the place, size, angle and strength, and see it on the page before you save.',
+        'Watermark a PDF with “Draft”, “Confidential”, your name or your logo. Set the position, size, angle and opacity, and see it on the page as you go.',
       howTo: [
-        'Choose your PDF file, or drop it on the tool.',
-        'Choose the pages, or leave them all unchosen for every page.',
-        'Write the text or choose a picture, and set its place, size and strength.',
-        'Look at the preview, then select “Add the watermark” and download the file.',
+        'Type your text or choose an image.',
+        'Set position, size and opacity. Select pages to mark only some.',
+        'Click Add watermark and download.',
       ],
       faq: [
         {
-          question: 'Can a watermark be removed again?',
+          question: 'Can a watermark be removed?',
           answer:
-            'Someone with a PDF editor can remove it, so it is a notice, not a protection. Keep your original, because this site cannot take a watermark out again.',
+            "Yes, by someone with a PDF editor. It's a notice, not protection. Keep your original, because it can't be taken out here.",
         },
         {
-          question: 'Can I write the watermark in Arabic?',
+          question: "Why can't I see a watermark placed under the page?",
           answer:
-            'Yes. Arabic letters are joined correctly and written from right to left, also together with Latin letters and numbers.',
+            'Scans and pages with a coloured background cover it. Put it over the page with a lower opacity.',
         },
         {
-          question: 'Why do I not see a watermark that is under the page?',
+          question: 'Which image works best for a logo?',
           answer:
-            'Scanned pages and pages with a coloured background cover everything below them. Put the watermark over the page instead, with less strength.',
+            'A PNG with a transparent background. White paper around a logo can also be removed for you.',
         },
-        {
-          question: 'Can the text of the watermark be found by searching?',
-          answer:
-            'Yes. It is real text, so a search finds it, and it may appear in text that is copied from the page.',
-        },
-        {
-          question: 'Which pictures work best?',
-          answer:
-            'A PNG file with a see-through background. The tool can also take white paper out of a picture.',
-        },
-        {
-          question: 'Is my file uploaded?',
-          answer:
-            'No. Everything happens in your browser, on your device. Neither the file nor what you write is ever sent to a server.',
-        },
+        { question: 'Is my file uploaded?', answer: 'No. The watermark is added on your device.' },
+      ],
+      goodToKnow: [
+        'Arabic text works, with joined letters, also mixed with English and numbers.',
+        'The watermark is real text. It shows up in searches and can appear in copied text.',
+        'To stop people opening the file at all, protect it with a password as well.',
+        'Put it under the page to keep text readable, or over it to cover images too.',
+        'Marking several versions? Put a name or a date in the text, so you know which copy is which.',
+        'Pages keep their text, links and quality.',
+        'Not sure about the look? Try 45° and a low opacity for “Draft”.',
       ],
     },
     ar: {
       title: 'إضافة علامة مائية على ملف PDF مجانًا - نص أو صورة',
       description:
-        'أضف علامة مائية على ملف PDF، نصًا أو صورة، فوق الصفحات أو تحتها، وشاهدها قبل الحفظ. مجانًا ومن دون حساب، ولا يُرفع أي شيء أبدًا.',
+        'أضف علامة مائية على ملف PDF، نصًا أو صورة، وشاهدها على الصفحة قبل الحفظ. اختر الحجم والزاوية والشفافية. مجانًا، ولا يُرفع ملفك.',
       h1: 'إضافة علامة مائية على ملف PDF',
       intro:
-        'ضع علامة مائية على PDF، مثل «مسودة» أو «سري» أو اسمك، أو استخدم شعارك. اختر المكان والحجم والزاوية والوضوح، وشاهد النتيجة على الصفحة قبل الحفظ.',
+        'ضع علامة مائية على PDF، مثل «مسودة» أو «سري» أو اسمك أو شعارك. اختر المكان والحجم والزاوية والشفافية، وشاهد النتيجة على الصفحة أثناء العمل.',
       howTo: [
-        'اختر ملف PDF، أو أفلِته فوق الأداة.',
-        'اختر الصفحات، أو اتركها من دون اختيار لتشمل العلامة كل الصفحات.',
-        'اكتب النص أو اختر صورة، وحدّد المكان والحجم والوضوح.',
-        'راجع المعاينة، ثم اضغط «أضف العلامة المائية» ونزّل الملف.',
+        'اكتب النص أو اختر صورة.',
+        'اضبط المكان والحجم والشفافية. ولبعض الصفحات فقط، حدّدها.',
+        'اضغط «أضف العلامة المائية» ثم نزّل الملف.',
       ],
       faq: [
         {
-          question: 'هل يمكن إزالة العلامة المائية لاحقًا؟',
+          question: 'هل يمكن إزالة العلامة المائية؟',
           answer:
-            'يستطيع من لديه محرّر PDF إزالتها، فهي تنبيه وليست حماية. احتفظ بملفك الأصلي، لأن هذا الموقع لا يستطيع إزالة العلامة بعد إضافتها.',
+            'نعم، لمن لديه برنامج تحرير PDF، فهي تنبيه وليست حماية. احتفظ بالأصل، لأن إزالتها غير ممكنة هنا.',
         },
         {
-          question: 'هل يمكنني كتابة العلامة المائية بالعربية؟',
-          answer:
-            'نعم. تتصل الحروف العربية بشكل صحيح وتُكتب من اليمين إلى اليسار، حتى مع الحروف اللاتينية والأرقام.',
+          question: 'لماذا لا تظهر العلامة الموضوعة تحت الصفحة؟',
+          answer: 'تغطيها الصفحات الممسوحة ضوئيًا والخلفيات الملونة. ضعها فوق الصفحة بشفافية أكبر.',
         },
         {
-          question: 'لماذا لا أرى العلامة الموضوعة تحت الصفحة؟',
-          answer:
-            'تغطي الصفحات الممسوحة ضوئيًا والصفحات ذات الخلفية الملوّنة كل ما تحتها. ضع العلامة فوق الصفحة بدلًا من ذلك، وبوضوح أقل.',
+          question: 'ما أفضل صورة للشعار؟',
+          answer: 'صورة PNG بخلفية شفافة. ويمكن أيضًا إزالة الورق الأبيض من حول الشعار.',
         },
-        {
-          question: 'هل يمكن العثور على نص العلامة بالبحث؟',
-          answer: 'نعم. إنه نص حقيقي، فيجده البحث، وقد يظهر ضمن النص المنسوخ من الصفحة.',
-        },
-        {
-          question: 'ما أنسب الصور؟',
-          answer: 'ملف PNG بخلفية شفافة. وتستطيع الأداة أيضًا إزالة الورقة البيضاء من الصورة.',
-        },
-        {
-          question: 'هل يُرفع ملفي؟',
-          answer:
-            'لا. تُضاف العلامة المائية داخل متصفحك وعلى جهازك، ولا يُرسل الملف ولا ما تكتبه إلى أي خادم أبدًا.',
-        },
+        { question: 'هل يُرفع ملفي؟', answer: 'لا. تُضاف العلامة على جهازك.' },
+      ],
+      goodToKnow: [
+        'تُكتب العربية بحروف متصلة، ويمكن خلطها بالإنجليزية والأرقام.',
+        'العلامة نص حقيقي، فتظهر في نتائج البحث وقد تظهر في النص المنسوخ.',
+        'لمنع فتح الملف أصلًا، احمه بكلمة مرور أيضًا.',
+        'ضعها تحت الصفحة ليبقى النص مقروءًا، أو فوقها لتغطي الصور أيضًا.',
+        'تُعدّ عدة نسخ؟ اكتب اسمًا أو تاريخًا في النص لتميّز كل نسخة.',
+        'تحتفظ الصفحات بنصها وروابطها وجودتها.',
+        'لا تعرف أي شكل تختار؟ جرّب لكلمة «مسودة» زاوية 45 درجة وشفافية عالية.',
       ],
     },
   },
-  summary: {
-    en: 'Put text or a logo across the pages of a PDF.',
-    ar: 'ضع نصًا أو شعارًا على صفحات ملف PDF.',
-  },
+  summary: { en: 'Add text or a logo across the pages.', ar: 'أضف نصًا أو شعارًا على الصفحات.' },
   keywords: {
     en: ['stamp', 'logo', 'draft', 'confidential', 'background', 'text over', 'watermark pdf'],
     ar: ['ختم', 'شعار', 'مسودة', 'سري', 'خلفية', 'علامة مائية pdf'],
   },
   labels: {
     en: {
-      start: 'Add the watermark',
-      working: 'Adding the watermark…',
-      done: 'Your file with the watermark is ready.',
+      start: 'Add watermark',
+      working: 'Adding watermark…',
+      done: 'Your PDF is ready',
       options: {
-        kind: {
-          label: 'Watermark',
-          choices: {
-            text: 'Text',
-            picture: 'Picture',
-          },
-        },
-        text: {
-          label: 'Text of the watermark',
-        },
-        bold: {
-          label: 'Bold',
-        },
-        colour: {
-          label: 'Colour',
-        },
+        kind: { label: 'Watermark', choices: { text: 'Text', picture: 'Image' } },
+        text: { label: 'Watermark text' },
+        bold: { label: 'Bold' },
+        colour: { label: 'Colour' },
         position: {
-          label: 'Place',
+          label: 'Position',
           choices: {
-            diagonal: 'From corner to corner',
+            diagonal: 'Diagonal',
             'top-left': 'Top left',
             'top-center': 'Top centre',
             'top-right': 'Top right',
@@ -139,49 +112,25 @@ export const watermark: ToolContent<Locale> = {
             'bottom-right': 'Bottom right',
           },
         },
-        rotation: {
-          label: 'Turned clockwise, in degrees',
-        },
-        size: {
-          label: 'Width, in percent of the page',
-        },
-        opacity: {
-          label: 'Strength, in percent',
-        },
-        layer: {
-          label: 'Layer',
-          choices: {
-            above: 'Over the page',
-            below: 'Under the page',
-          },
-        },
+        rotation: { label: 'Rotation in degrees, clockwise' },
+        size: { label: 'Width in % of the page' },
+        opacity: { label: 'Opacity in %' },
+        layer: { label: 'Layer', choices: { above: 'Over the page', below: 'Under the page' } },
       },
     },
     ar: {
       start: 'أضف العلامة المائية',
-      working: 'جارٍ إضافة العلامة المائية…',
-      done: 'ملفك مع العلامة المائية جاهز.',
+      working: 'جارٍ إضافة العلامة…',
+      done: 'ملفك جاهز',
       options: {
-        kind: {
-          label: 'العلامة المائية',
-          choices: {
-            text: 'نص',
-            picture: 'صورة',
-          },
-        },
-        text: {
-          label: 'نص العلامة المائية',
-        },
-        bold: {
-          label: 'خط عريض',
-        },
-        colour: {
-          label: 'اللون',
-        },
+        kind: { label: 'العلامة المائية', choices: { text: 'نص', picture: 'صورة' } },
+        text: { label: 'نص العلامة' },
+        bold: { label: 'خط عريض' },
+        colour: { label: 'اللون' },
         position: {
           label: 'المكان',
           choices: {
-            diagonal: 'من زاوية إلى زاوية',
+            diagonal: 'مائلة',
             'top-left': 'أعلى اليسار',
             'top-center': 'أعلى الوسط',
             'top-right': 'أعلى اليمين',
@@ -193,22 +142,10 @@ export const watermark: ToolContent<Locale> = {
             'bottom-right': 'أسفل اليمين',
           },
         },
-        rotation: {
-          label: 'الدوران مع عقارب الساعة، بالدرجات',
-        },
-        size: {
-          label: 'العرض، كنسبة مئوية من الصفحة',
-        },
-        opacity: {
-          label: 'الوضوح، كنسبة مئوية',
-        },
-        layer: {
-          label: 'الطبقة',
-          choices: {
-            above: 'فوق الصفحة',
-            below: 'تحت الصفحة',
-          },
-        },
+        rotation: { label: 'الدوران بالدرجات، مع عقارب الساعة' },
+        size: { label: 'العرض (% من الصفحة)' },
+        opacity: { label: 'درجة الظهور (%)' },
+        layer: { label: 'الطبقة', choices: { above: 'فوق الصفحة', below: 'تحت الصفحة' } },
       },
     },
   },

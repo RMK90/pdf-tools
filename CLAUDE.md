@@ -142,7 +142,7 @@ pnpm competitor:score
 
 The interface needs no code. `packages/ui` builds it from the registry entry: file field, list, grid of pages, password prompt, options, progress, result and errors. The options panel comes from the Zod schema, which may hold choices (`z.enum`), switches (`z.boolean`) and numbers with limits, text (`z.string().max(n)`) and colours (`colour`), each with a default. `shownWhen` shows an option only for one choice of another. The build also places the frame document of each tool page on the tool origin, at the same path.
 
-Titles, descriptions and addresses follow the rules and lengths of `docs/KEYWORDS.md`, and a test checks them.
+Titles, descriptions and addresses follow the rules and lengths of `docs/KEYWORDS.md`, and a test checks them. **Every text a visitor reads follows "Writing" there:** plain and brief, at most three steps, three to five questions with short answers, and a list `goodToKnow` of rare facts, one line each. Read the pages `merge` and `compress` first: they are the owner's models.
 
 Pages, language links, sitemap entries and browser tests follow from the registry. The build fails if text is missing in any locale. UI strings go in `packages/i18n/src/messages/`.
 

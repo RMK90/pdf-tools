@@ -1,5 +1,4 @@
 import type { Locale } from '../locales.ts';
-import { pageQuestions } from './page-questions.ts';
 import type { ToolContent } from './types.ts';
 
 export const extractPages: ToolContent<Locale> = {
@@ -7,90 +6,85 @@ export const extractPages: ToolContent<Locale> = {
     en: {
       title: 'Extract pages from PDF online free',
       description:
-        'Extract pages from PDF files and save them as a new PDF, or as one file for each page. Free, without an account, and your file is never uploaded.',
+        "Extract pages from a PDF into a new PDF, or save each page as its own file. Free, no sign-up, and your file isn't uploaded.",
       h1: 'Extract pages from a PDF',
       intro:
-        'Pick the pages you want and extract them into a new PDF, or into one file for each page. Your original file stays as it is, and everything happens in your browser.',
+        "Extract pages into a new PDF, or into one file per page. Your original isn't changed, and nothing is uploaded.",
       howTo: [
-        'Choose your PDF file, or drop it on the tool.',
-        'Select the pages you want, or type them, such as “1-3, 5”.',
-        'If you like, choose to get one file for each page.',
-        'Select “Extract pages”, then download the result.',
+        'Click the pages you want, or type them: 1-3, 5.',
+        'Turn on “One file per page” if you want them separate.',
+        'Click Extract pages and download.',
       ],
       faq: [
         {
-          question: 'In which order do the pages come?',
+          question: 'Can I save each page as a separate file?',
           answer:
-            'In the order they have in your file. To change the order, use the tool for reordering pages afterwards.',
+            'Yes. Select the pages, or All, and turn on “One file per page”. Download them one by one or as a ZIP, with the page number in each name.',
         },
         {
-          question: 'Can I save every page as a file of its own?',
+          question: 'Do the pages lose quality?',
           answer:
-            'Yes. Choose the pages, or “All”, and tick “One file for each page”. You can then download the files one by one or together as a ZIP. The page number is in the name of each file.',
+            "No. They're copied exactly, so text stays selectable, and images and page size stay the same.",
         },
         {
-          question: 'Are the pages also taken out of my original?',
-          answer:
-            'No. You get a copy of them, and the file you chose is not changed. To get the file without these pages instead, use the tool “Delete pages from a PDF”.',
+          question: 'How do I keep everything except a few pages?',
+          answer: 'Use “Delete pages from a PDF”. It saves the file without the pages you mark.',
         },
         {
-          question: 'Do extracted pages lose quality?',
+          question: 'Is my file uploaded?',
           answer:
-            'No. They are copied, not printed again. Text can still be selected, and pictures keep their resolution, and the page keeps its size.',
+            'No. The pages are copied on your device, and it works offline once the file is open.',
         },
-        {
-          question: 'What else comes along with a page?',
-          answer:
-            'Its comments, its form fields, and the bookmarks and links between the pages you chose. The title and the author of the original are not copied into the new file.',
-        },
-        ...pageQuestions.en,
+      ],
+      goodToKnow: [
+        'Pages come out in their original order. To change it, reorder the new file.',
+        "Comments, form fields, and bookmarks and links between the pages you picked come along. The title and author don't.",
+        "If the PDF needs a password, the new file keeps it. Limits on printing or copying aren't carried over.",
+        'Works well up to about 200 MB and 4,000 pages on a computer, or 60 MB on a phone.',
       ],
     },
     ar: {
       title: 'استخراج صفحات من ملف PDF مجانًا - قص صفحات معينة',
       description:
-        'استخرج صفحات من ملف PDF واحفظها في ملف جديد أو في ملف لكل صفحة. اختر صفحات معينة بالنقر أو بكتابة أرقامها. مجانًا، ولا يُرفع ملفك أبدًا.',
+        'استخرج صفحات من ملف PDF إلى ملف جديد، أو احفظ كل صفحة في ملف مستقل. انقر الصفحات أو اكتب أرقامها. مجانًا وبدون تسجيل، ولا يُرفع ملفك.',
       h1: 'استخراج صفحات من PDF',
       intro:
-        'تتيح لك هذه الأداة قص صفحات من ملف PDF وحفظها في ملف جديد. ويمكنك استخراج صفحات معينة في ملف واحد، أو في ملف لكل صفحة. يبقى ملفك الأصلي كما هو، ولا يغادر متصفحك.',
+        'يمكنك قص صفحات من ملف PDF وحفظها في ملف جديد، أو استخراج صفحات معينة في ملف لكل صفحة. لا يتغير ملفك الأصلي، ولا يُرفع.',
       howTo: [
-        'اختر ملف PDF، أو أفلِته فوق الأداة.',
-        'حدّد الصفحات التي تريدها، أو اكتبها مثل «1-3، 5».',
-        'اختر الحصول على ملف لكل صفحة إن أردت.',
-        'اضغط «استخرج الصفحات»، ثم نزّل النتيجة.',
+        'انقر الصفحات التي تريدها، أو اكتبها: 1-3، 5.',
+        'فعّل «ملف لكل صفحة» إن أردتها منفصلة.',
+        'اضغط «استخرج الصفحات» ثم نزّل.',
       ],
       faq: [
         {
-          question: 'بأي ترتيب تأتي الصفحات؟',
-          answer: 'بترتيبها في ملفك. ولتغيير الترتيب، استخدم أداة ترتيب الصفحات بعد ذلك.',
+          question: 'هل يمكن حفظ كل صفحة في ملف مستقل؟',
+          answer:
+            'نعم. حدّد الصفحات أو اختر «الكل»، ثم فعّل «ملف لكل صفحة». نزّلها واحدًا واحدًا أو في ملف ZIP، ورقم الصفحة في اسم كل ملف.',
         },
         {
-          question: 'هل يمكنني حفظ كل صفحة في ملف مستقل؟',
-          answer:
-            'نعم. اختر الصفحات أو اضغط «الكل»، ثم فعّل «ملف لكل صفحة». بعد ذلك نزّل الملفات واحدًا واحدًا أو معًا في ملف ZIP. ويحمل اسم كل ملف رقم صفحته.',
+          question: 'هل تفقد الصفحات جودتها؟',
+          answer: 'لا. تُنسخ كما هي: يبقى النص قابلًا للتحديد، ولا تتغير الصور ولا مقاس الصفحة.',
         },
         {
-          question: 'هل تختفي الصفحات من ملفي الأصلي؟',
-          answer:
-            'لا. تحصل على نسخة منها، ولا يتغير الملف الذي اخترته. وإذا أردت الملف من دون هذه الصفحات، فاستخدم أداة «حذف صفحات من PDF».',
+          question: 'كيف أحتفظ بالملف كله ما عدا صفحات قليلة؟',
+          answer: 'استخدم «حذف صفحات من ملف PDF»، فهي تحفظ الملف من دون الصفحات التي تحددها.',
         },
         {
-          question: 'هل تفقد الصفحات المستخرجة جودتها؟',
-          answer:
-            'لا. تُنسخ الصفحات كما هي ولا تُطبع من جديد. يبقى النص قابلًا للتحديد، وتحتفظ الصور بدقتها والصفحة بمقاسها.',
+          question: 'هل يُرفع ملفي؟',
+          answer: 'لا. تُنسخ الصفحات على جهازك، ويستمر العمل بلا إنترنت بعد فتح الملف.',
         },
-        {
-          question: 'ماذا ينتقل مع الصفحة أيضًا؟',
-          answer:
-            'تعليقاتها وحقول نماذجها، والإشارات المرجعية والروابط بين الصفحات التي اخترتها. ولا يُنسخ عنوان الملف الأصلي ولا اسم مؤلفه إلى الملف الجديد.',
-        },
-        ...pageQuestions.ar,
+      ],
+      goodToKnow: [
+        'تخرج الصفحات بترتيبها الأصلي. لتغييره، رتّب صفحات الملف الجديد.',
+        'تنتقل مع الصفحات تعليقاتها وحقولها والروابط والإشارات التي بينها، ولا ينتقل العنوان ولا المؤلف.',
+        'إذا كان الملف محميًا بكلمة مرور، يبقى الملف الجديد محميًا بها. ولا تنتقل قيود الطباعة أو النسخ.',
+        'يعمل جيدًا حتى نحو 200 ميجابايت و4000 صفحة على الكمبيوتر، و60 ميجابايت على الهاتف.',
       ],
     },
   },
   summary: {
-    en: 'Make a new PDF from only the pages you pick.',
-    ar: 'أنشئ ملف PDF جديدًا من الصفحات التي تختارها فقط.',
+    en: 'Save the pages you pick as a new PDF.',
+    ar: 'احفظ الصفحات التي تختارها في ملف PDF جديد.',
   },
   keywords: {
     en: [
@@ -113,14 +107,14 @@ export const extractPages: ToolContent<Locale> = {
   labels: {
     en: {
       start: 'Extract pages',
-      working: 'Extracting your pages…',
-      done: 'Your pages are ready.',
-      options: { separate: { label: 'One file for each page' } },
+      working: 'Extracting…',
+      done: 'Your pages are ready',
+      options: { separate: { label: 'One file per page' } },
     },
     ar: {
       start: 'استخرج الصفحات',
-      working: 'جارٍ استخراج صفحاتك…',
-      done: 'صفحاتك جاهزة.',
+      working: 'جارٍ الاستخراج…',
+      done: 'صفحاتك جاهزة',
       options: { separate: { label: 'ملف لكل صفحة' } },
     },
   },

@@ -6,98 +6,80 @@ export const headerFooter: ToolContent<Locale> = {
     en: {
       title: 'Add header and footer to PDF online free',
       description:
-        'Add a header and footer to a PDF, with page numbers and the date, in English or Arabic, and see them before you save. Free, and nothing is uploaded.',
+        'Add a header and footer to a PDF, with page numbers, the date or your own text, in English or Arabic. Free, and nothing is uploaded.',
       h1: 'Add a header and footer to a PDF',
       intro:
-        'Write a title, a name or a note right on the page: select one of six places at the top and bottom, and type. Buttons add the page number and today’s date, and every page gets its own.',
+        "Type a title, a name or a note right on the page, in any of six places. Page numbers and today's date are one click away. Nothing is uploaded.",
       howTo: [
-        'Choose your PDF file, or drop it on the tool.',
-        'Select a place at the top or bottom of the page and type, or begin with a quick start.',
-        'Add the page number, “Page X of Y” or the date with the buttons below the text. Size, bold and direction are under “More options”.',
-        'Select “Add header and footer”, then download the file.',
+        'Click a place at the top or bottom of the page and type.',
+        'Add the page number or the date with the buttons.',
+        'Click Add header and footer and download.',
       ],
       faq: [
         {
           question: 'How do I add “Page 3 of 12”?',
           answer:
-            'Select a place and then “Page X of Y”. The field shows {page} and {pages}, and each page gets its own number there. You can change the words around them.',
-        },
-        {
-          question: 'What does the direction of the document change?',
-          answer:
-            'What you wrote on the left goes to the right, and the other way round. The date and “Page X of Y” are written in Arabic for a document from right to left, such as an Arabic one.',
+            "Click a place, then “Page X of Y”. You'll see {page} and {pages}, which become the right numbers on each page. You can edit the words around them.",
         },
         {
           question: 'Which language is the date in?',
           answer:
-            'Arabic for a document from right to left, English otherwise. You can also write the date yourself.',
+            'English, or Arabic if the document direction is right to left. You can also type the date yourself.',
         },
         {
-          question: 'What happens to long texts?',
+          question: 'What if the PDF already has a header?',
           answer:
-            'They stay on one line and can run into the text beside them. The preview shows it. Use a smaller size or fewer words.',
+            'The old one stays and yours is added on top. Change the distance from the edge if they overlap.',
         },
-        {
-          question: 'What if the file has a header already?',
-          answer:
-            'The new text is added on top of the page, and the old one stays. Choose another distance from the edge if they touch.',
-        },
-        {
-          question: 'Is my file uploaded?',
-          answer:
-            'No. Everything happens in your browser, on your device. Neither the file nor what you write is ever sent to a server.',
-        },
+        { question: 'Is my file uploaded?', answer: 'No. The text is added on your device.' },
+      ],
+      goodToKnow: [
+        'Long text stays on one line and can run into the text beside it. The preview shows this.',
+        'Font size, bold and document direction are under “More options”.',
+        'Right to left swaps the two sides, and writes the date and “Page X of Y” in Arabic.',
+        'The text goes on every page. To leave out a cover, split it off first and merge it back afterwards.',
       ],
     },
     ar: {
       title: 'إضافة رأس وتذييل إلى PDF مجانًا',
       description:
-        'أضف رأسًا وتذييلًا إلى PDF مع أرقام الصفحات والتاريخ، بالعربية أو الإنجليزية، وشاهدهما قبل الحفظ. مجانًا، ولا يُرفع ملفك أبدًا.',
+        'أضف رأسًا وتذييلًا إلى ملف PDF مع أرقام الصفحات أو التاريخ أو أي نص، بالعربية أو الإنجليزية. مجانًا وبدون تسجيل، ولا يُرفع ملفك.',
       h1: 'إضافة رأس وتذييل إلى PDF',
       intro:
-        'اكتب عنوانًا أو اسمًا أو ملاحظة على الصفحة مباشرة: اختر أحد ستة أماكن في أعلاها وأسفلها، ثم اكتب. وتضيف الأزرار رقم الصفحة وتاريخ اليوم، ولكل صفحة رقمها.',
+        'اكتب عنوانًا أو اسمًا أو ملاحظة على الصفحة مباشرة، في أي من ستة أماكن. ورقم الصفحة وتاريخ اليوم بضغطة زر. لا يُرفع ملفك.',
       howTo: [
-        'اختر ملف PDF، أو أفلِته فوق الأداة.',
-        'اختر مكانًا في أعلى الصفحة أو أسفلها واكتب، أو ابدأ بقالب جاهز.',
-        'أضف رقم الصفحة أو «صفحة X من Y» أو التاريخ بالأزرار أسفل النص. وتجد حجم الخط والخط العريض والاتجاه في «خيارات أخرى».',
-        'اضغط «أضف الرأس والتذييل»، ثم نزّل الملف.',
+        'انقر مكانًا في أعلى الصفحة أو أسفلها واكتب.',
+        'أضف رقم الصفحة أو التاريخ بالأزرار.',
+        'اضغط «أضف الرأس والتذييل» ثم نزّل الملف.',
       ],
       faq: [
         {
           question: 'كيف أضيف «صفحة 3 من 12»؟',
           answer:
-            'اختر مكانًا ثم اضغط «صفحة X من Y». يظهر في الحقل {page} و{pages}، وتحصل كل صفحة على رقمها في مكانهما. ويمكنك تغيير الكلمات من حولهما.',
-        },
-        {
-          question: 'ماذا يغيّر اتجاه المستند؟',
-          answer:
-            'ينتقل ما كتبته على اليمين إلى اليسار، والعكس. ويُكتب التاريخ و«صفحة X من Y» بالعربية إذا كان اتجاه المستند من اليمين إلى اليسار.',
+            'انقر المكان ثم «صفحة X من Y». يظهر {page} و{pages}، ويحل محلهما الرقم الصحيح في كل صفحة. ويمكنك تغيير الكلمات من حولهما.',
         },
         {
           question: 'بأي لغة يُكتب التاريخ؟',
           answer:
-            'بالعربية إذا كان اتجاه المستند من اليمين إلى اليسار، وبالإنجليزية في غير ذلك. ويمكنك أيضًا كتابة التاريخ بنفسك.',
-        },
-        {
-          question: 'ماذا يحدث للنصوص الطويلة؟',
-          answer:
-            'تبقى في سطر واحد وقد تتداخل مع النص المجاور، وتُظهر المعاينة ذلك. استخدم حجمًا أصغر أو كلمات أقل.',
+            'بالعربية إذا كان اتجاه المستند من اليمين إلى اليسار، وإلا فبالإنجليزية. ويمكنك كتابة التاريخ بنفسك.',
         },
         {
           question: 'ماذا لو كان في الملف رأس من قبل؟',
-          answer: 'يُضاف النص الجديد فوق الصفحة ويبقى القديم. اختر مسافة أخرى من الحافة إذا تلامسا.',
+          answer: 'يبقى القديم ويُضاف الجديد فوقه. غيّر المسافة من الحافة إذا تداخلا.',
         },
-        {
-          question: 'هل يُرفع ملفي؟',
-          answer:
-            'لا. تُكتب الترويسة والتذييل داخل متصفحك وعلى جهازك، ولا يُرسل الملف ولا ما تكتبه إلى أي خادم أبدًا.',
-        },
+        { question: 'هل يُرفع ملفي؟', answer: 'لا. يُضاف النص على جهازك.' },
+      ],
+      goodToKnow: [
+        'يبقى النص الطويل في سطر واحد وقد يتداخل مع ما بجانبه. يظهر ذلك في المعاينة.',
+        'حجم الخط والخط العريض واتجاه المستند تحت «خيارات أخرى».',
+        'الاتجاه من اليمين إلى اليسار يبدّل الجانبين، ويكتب التاريخ و«صفحة X من Y» بالعربية.',
+        'يظهر النص على كل الصفحات. ولاستثناء الغلاف، افصله أولًا في ملف وحده، ثم ادمجه مع الملف بعد إضافة الرأس والتذييل.',
       ],
     },
   },
   summary: {
-    en: 'Write a title, page numbers or the date on every page.',
-    ar: 'اكتب عنوانًا أو رقم الصفحة أو التاريخ على كل صفحة.',
+    en: 'Add a title, page numbers or the date to every page.',
+    ar: 'أضف عنوانًا أو رقم الصفحة أو التاريخ إلى كل صفحة.',
   },
   keywords: {
     en: ['top', 'bottom', 'date', 'title', 'letterhead'],
@@ -106,98 +88,44 @@ export const headerFooter: ToolContent<Locale> = {
   labels: {
     en: {
       start: 'Add header and footer',
-      working: 'Writing on the pages…',
-      done: 'Your file with header and footer is ready.',
+      working: 'Adding header and footer…',
+      done: 'Your PDF is ready',
       options: {
         direction: {
-          label: 'Direction of the document',
-          choices: {
-            ltr: 'Left to right',
-            rtl: 'Right to left',
-          },
+          label: 'Document direction',
+          choices: { ltr: 'Left to right', rtl: 'Right to left' },
         },
-        headerStart: {
-          label: 'Header, start',
-        },
-        headerCenter: {
-          label: 'Header, middle',
-        },
-        headerEnd: {
-          label: 'Header, end',
-        },
-        footerStart: {
-          label: 'Footer, start',
-        },
-        footerCenter: {
-          label: 'Footer, middle',
-        },
-        footerEnd: {
-          label: 'Footer, end',
-        },
-        digits: {
-          label: 'Digits',
-          choices: {
-            western: '1 2 3',
-            arabic: '١ ٢ ٣',
-          },
-        },
-        margin: {
-          label: 'Distance from the edge, in millimetres',
-        },
-        size: {
-          label: 'Size of the letters, in points',
-        },
-        bold: {
-          label: 'Bold',
-        },
+        headerStart: { label: 'Header, start' },
+        headerCenter: { label: 'Header, middle' },
+        headerEnd: { label: 'Header, end' },
+        footerStart: { label: 'Footer, start' },
+        footerCenter: { label: 'Footer, middle' },
+        footerEnd: { label: 'Footer, end' },
+        digits: { label: 'Digits', choices: { western: '1 2 3', arabic: '١ ٢ ٣' } },
+        margin: { label: 'Distance from the edge in mm' },
+        size: { label: 'Font size in points' },
+        bold: { label: 'Bold' },
       },
     },
     ar: {
       start: 'أضف الرأس والتذييل',
-      working: 'جارٍ الكتابة على الصفحات…',
-      done: 'ملفك مع الرأس والتذييل جاهز.',
+      working: 'جارٍ إضافة الرأس والتذييل…',
+      done: 'ملفك جاهز',
       options: {
         direction: {
           label: 'اتجاه المستند',
-          choices: {
-            ltr: 'من اليسار إلى اليمين',
-            rtl: 'من اليمين إلى اليسار',
-          },
+          choices: { ltr: 'من اليسار إلى اليمين', rtl: 'من اليمين إلى اليسار' },
         },
-        headerStart: {
-          label: 'الرأس، البداية',
-        },
-        headerCenter: {
-          label: 'الرأس، الوسط',
-        },
-        headerEnd: {
-          label: 'الرأس، النهاية',
-        },
-        footerStart: {
-          label: 'التذييل، البداية',
-        },
-        footerCenter: {
-          label: 'التذييل، الوسط',
-        },
-        footerEnd: {
-          label: 'التذييل، النهاية',
-        },
-        digits: {
-          label: 'الأرقام',
-          choices: {
-            western: '1 2 3',
-            arabic: '١ ٢ ٣',
-          },
-        },
-        margin: {
-          label: 'المسافة من الحافة، بالمليمتر',
-        },
-        size: {
-          label: 'حجم الخط، بالنقاط',
-        },
-        bold: {
-          label: 'خط عريض',
-        },
+        headerStart: { label: 'الرأس، البداية' },
+        headerCenter: { label: 'الرأس، الوسط' },
+        headerEnd: { label: 'الرأس، النهاية' },
+        footerStart: { label: 'التذييل، البداية' },
+        footerCenter: { label: 'التذييل، الوسط' },
+        footerEnd: { label: 'التذييل، النهاية' },
+        digits: { label: 'الأرقام', choices: { western: '1 2 3', arabic: '١ ٢ ٣' } },
+        margin: { label: 'المسافة من الحافة (مم)' },
+        size: { label: 'حجم الخط بالنقاط' },
+        bold: { label: 'خط عريض' },
       },
     },
   },

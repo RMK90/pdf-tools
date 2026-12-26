@@ -6,133 +6,106 @@ export const protect: ToolContent<Locale> = {
     en: {
       title: 'Password protect PDF free - lock a PDF with a password',
       description:
-        'Password protect PDF files with strong AES-256 encryption, and lock a PDF so that only your password opens it. Free, and nothing is ever uploaded.',
+        'Password protect a PDF with AES-256 encryption, so it only opens with your password. Free, no sign-up, and nothing is uploaded.',
       h1: 'Protect a PDF with a password',
       intro:
-        'Lock a PDF so that it only opens with the password you choose. You can also ask programs not to allow printing, copying or changes. It all happens in your browser.',
+        'Lock a PDF so it only opens with your password. You can also limit printing, copying and editing. Nothing is uploaded.',
       howTo: [
-        'Choose your PDF file, or drop it on the tool.',
-        'Type a password, and type it again.',
-        'If you like, choose what should not be allowed.',
-        'Select “Protect the file”, then download it.',
+        'Enter a password twice.',
+        'Choose what to limit, if anything.',
+        'Click Protect PDF and download.',
       ],
       faq: [
         {
           question: 'How strong is the protection?',
           answer:
-            'The file is encrypted with AES-256, the strongest kind that PDF files have. It is as good as your password: a long one that nobody can guess is safe, and a short or common one is not.',
+            "The file is encrypted with AES-256, the strongest option PDFs have. It's as good as your password, so use a long one that's hard to guess.",
         },
         {
           question: 'What if I forget the password?',
           answer:
-            'Then the file cannot be opened, not by us either. The password is not stored or sent anywhere, so nobody can recover it. Keep your original in a safe place.',
+            "Then nobody can open the file, including us. The password isn't stored anywhere, so keep your original somewhere safe.",
         },
         {
-          question: 'Do the limits on printing, copying and changing really stop people?',
+          question: 'Do limits on printing and copying really work?',
           answer:
-            'Only in programs that respect them. Anyone who can open the file with its password can find a program that ignores such limits. The password is what protects the content.',
+            "Only in programs that respect them. Anyone with the password can find one that doesn't, so rely on the password itself.",
         },
         {
-          question: 'Which characters can I use in the password?',
-          answer:
-            'All of them, including spaces, Arabic letters and symbols, up to 127 bytes, which is about 60 Arabic or 127 English letters. Some programs do not take emoji or are strict about accents, so letters and digits are the safest choice.',
+          question: 'Is my file or password uploaded?',
+          answer: 'No. The file is encrypted on your device, and the password never leaves it.',
         },
-        {
-          question: 'Can I change the password of a file that already has one?',
-          answer:
-            'Yes. Open it here with its present password, then choose a new one. The old one no longer works for the new file.',
-        },
-        {
-          question: 'What happens to a digital signature?',
-          answer:
-            'A certificate-based signature is no longer valid once the file is saved in a new form. Protect the file first and sign it afterwards.',
-        },
-        {
-          question: 'Is my file or my password uploaded?',
-          answer:
-            'No. The file is encrypted in your browser, on your device. Neither the file nor the password is ever sent to a server.',
-        },
+      ],
+      goodToKnow: [
+        'To change the password of a protected PDF, open it here with the current one and set a new one.',
+        'A digital signature becomes invalid. Protect the file first, then sign it.',
+        'Passwords can have up to 127 letters and digits, or about 60 Arabic letters. Some programs have trouble with emoji and accents.',
+        'Send the password by another way than the file, such as a call or a message.',
+        'Merging or converting the file later may drop the password, so protect it last.',
       ],
     },
     ar: {
       title: 'حماية ملف PDF بكلمة سر مجانًا - قفل ملف PDF',
       description:
-        'احمِ ملف PDF بكلمة سر وبتشفير AES-256 القوي، فلا يُفتح إلا بها. تقفل الأداة الملف على جهازك، ولا ترسل الملف ولا كلمة السر إلى أي خادم.',
+        'احمِ ملف PDF بكلمة سر وبتشفير AES-256، فلا يفتحه إلا من يعرفها. مجانًا وبدون تسجيل، ولا يُرفع الملف ولا كلمة السر إلى أي خادم.',
       h1: 'حماية ملف PDF بكلمة مرور',
       intro:
-        'تتيح لك الأداة قفل ملف PDF بكلمة سر تختارها، فلا يُفتح إلا بها. ويمكنك أيضًا أن تطلب من البرامج عدم السماح بالطباعة أو النسخ أو التعديل. تعمل الأداة داخل متصفحك.',
-      howTo: [
-        'اختر ملف PDF، أو أفلِته فوق الأداة.',
-        'اكتب كلمة مرور، ثم اكتبها مرة أخرى.',
-        'اختر ما لا تريد السماح به، إن شئت.',
-        'اضغط «احمِ الملف»، ثم نزّله.',
-      ],
+        'يمكنك قفل ملف PDF بكلمة سر، فلا يُفتح إلا بها. ويمكنك أيضًا تقييد الطباعة والنسخ والتعديل. لا يُرفع ملفك.',
+      howTo: ['اكتب كلمة المرور مرتين.', 'اختر ما تريد منعه، إن شئت.', 'اضغط «احمِ الملف» ثم نزّله.'],
       faq: [
         {
           question: 'ما مدى قوة الحماية؟',
           answer:
-            'يُشفَّر الملف بتشفير AES-256، وهو أقوى تشفير متاح في ملفات PDF. وتعتمد قوته على كلمة المرور: الطويلة التي لا يمكن تخمينها آمنة، والقصيرة أو الشائعة ليست كذلك.',
+            'يُشفَّر الملف بمعيار AES-256، وهو الأقوى في ملفات PDF. لكن الحماية بقوة كلمة المرور، فاختر كلمة طويلة يصعب تخمينها.',
         },
         {
           question: 'ماذا لو نسيت كلمة المرور؟',
           answer:
-            'لن يمكن فتح الملف عندها، ولا حتى من جهتنا. لا تُحفظ كلمة المرور ولا تُرسل إلى أي مكان، فلا يستطيع أحد استعادتها. احتفظ بملفك الأصلي في مكان آمن.',
+            'لن يستطيع أحد فتح الملف، ولا نحن. لا تُحفظ كلمة المرور في أي مكان، فاحتفظ بالأصل في مكان آمن.',
         },
         {
-          question: 'هل تمنع قيود الطباعة والنسخ والتعديل الآخرين فعلًا؟',
+          question: 'هل يمنع تقييد الطباعة والنسخ ذلك فعلًا؟',
           answer:
-            'في البرامج التي تلتزم بها فقط. فمن يستطيع فتح الملف بكلمة مروره يمكنه أن يجد برنامجًا يتجاهل هذه القيود. كلمة المرور هي التي تحمي المحتوى.',
+            'فقط في البرامج التي تلتزم به. ومن يعرف كلمة المرور قد يجد برنامجًا لا يلتزم، فاعتمد على كلمة المرور نفسها.',
         },
         {
-          question: 'ما الأحرف التي يمكنني استخدامها في كلمة المرور؟',
-          answer:
-            'جميعها، ومنها المسافات والحروف العربية والرموز، حتى 127 بايت، أي نحو 60 حرفًا عربيًا أو 127 حرفًا إنجليزيًا. بعض البرامج لا تقبل الرموز التعبيرية أو تتشدد في التشكيل، لذلك تبقى الحروف والأرقام الخيار الأضمن.',
+          question: 'هل يُرفع ملفي أو كلمة المرور؟',
+          answer: 'لا. يُشفَّر الملف على جهازك، ولا تغادره كلمة المرور.',
         },
-        {
-          question: 'هل يمكنني تغيير كلمة مرور ملف محمي من قبل؟',
-          answer:
-            'نعم. افتحه هنا بكلمة مروره الحالية، ثم اختر كلمة جديدة. ولا تعود الكلمة القديمة صالحة للملف الجديد.',
-        },
-        {
-          question: 'ماذا يحدث للتوقيع الرقمي؟',
-          answer:
-            'لا يبقى التوقيع المعتمد على شهادة صالحًا بعد حفظ الملف بشكل جديد. احمِ الملف أولًا ثم وقّعه.',
-        },
-        {
-          question: 'هل يُرفع ملفي أو كلمة مروري؟',
-          answer:
-            'لا. يُشفَّر الملف داخل متصفحك وعلى جهازك، ولا يُرسل الملف ولا كلمة المرور إلى أي خادم أبدًا.',
-        },
+      ],
+      goodToKnow: [
+        'لتغيير كلمة مرور ملف محمي، افتحه هنا بالكلمة الحالية ثم اكتب كلمة جديدة.',
+        'يفقد التوقيع الرقمي صلاحيته، فاحمِ الملف أولًا ثم وقّعه.',
+        'تتسع كلمة المرور لنحو 60 حرفًا عربيًا أو 127 حرفًا إنجليزيًا ورقمًا. وقد لا تقبل بعض البرامج الرموز التعبيرية.',
+        'أرسل كلمة المرور بطريقة غير التي ترسل بها الملف، كمكالمة أو رسالة.',
+        'قد يزيل دمج الملف أو تحويله لاحقًا كلمة المرور، فاجعل الحماية آخر خطوة.',
       ],
     },
   },
-  summary: {
-    en: 'Lock a PDF so that it only opens with your password.',
-    ar: 'اقفل ملف PDF بحيث لا يُفتح إلا بكلمة مرورك.',
-  },
+  summary: { en: 'Lock a PDF with a password.', ar: 'اقفل ملف PDF بكلمة مرور.' },
   keywords: {
     en: ['lock', 'encrypt', 'password', 'secure', 'AES', 'lock pdf', 'protect pdf with password'],
     ar: ['قفل', 'تشفير', 'كلمة سر', 'كلمة مرور', 'تأمين', 'حماية', 'قفل ملف pdf'],
   },
   labels: {
     en: {
-      start: 'Protect the file',
-      working: 'Encrypting your file…',
-      done: 'Your file is protected.',
+      start: 'Protect PDF',
+      working: 'Encrypting…',
+      done: 'Your PDF is ready',
       options: {
-        noPrinting: { label: 'Do not allow printing' },
-        noCopying: { label: 'Do not allow copying text and pictures' },
-        noEditing: { label: 'Do not allow changes, notes or filling in' },
+        noPrinting: { label: 'Block printing' },
+        noCopying: { label: 'Block copying text and images' },
+        noEditing: { label: 'Block editing, comments and form filling' },
       },
     },
     ar: {
       start: 'احمِ الملف',
-      working: 'جارٍ تشفير ملفك…',
-      done: 'ملفك محمي.',
+      working: 'جارٍ التشفير…',
+      done: 'ملفك جاهز',
       options: {
         noPrinting: { label: 'منع الطباعة' },
-        noCopying: { label: 'منع نسخ النصوص والصور' },
-        noEditing: { label: 'منع التعديل وإضافة الملاحظات وتعبئة الحقول' },
+        noCopying: { label: 'منع نسخ النص والصور' },
+        noEditing: { label: 'منع التعديل والتعليق وتعبئة النماذج' },
       },
     },
   },

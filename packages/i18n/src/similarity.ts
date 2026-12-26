@@ -4,7 +4,7 @@ import type { PageContent } from './content/types.ts';
 const RUN = 4;
 
 /** What a page says between its header and its links, as one text. */
-export function bodyText({ h1, intro, howTo, details, faq }: PageContent): string {
+export function bodyText({ h1, intro, howTo, details, faq, goodToKnow }: PageContent): string {
   return [
     h1,
     intro,
@@ -18,6 +18,7 @@ export function bodyText({ h1, intro, howTo, details, faq }: PageContent): strin
           details.next.text,
         ]),
     ...faq.flatMap(({ question, answer }) => [question, answer]),
+    ...goodToKnow,
   ].join('\n');
 }
 

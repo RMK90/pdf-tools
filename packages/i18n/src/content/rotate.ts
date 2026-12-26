@@ -1,5 +1,4 @@
 import type { Locale } from '../locales.ts';
-import { pageQuestions } from './page-questions.ts';
 import type { ToolContent } from './types.ts';
 
 export const rotate: ToolContent<Locale> = {
@@ -7,88 +6,88 @@ export const rotate: ToolContent<Locale> = {
     en: {
       title: 'Rotate PDF pages online free and save them',
       description:
-        'Rotate PDF pages by 90, 180 or 270 degrees, one page or the whole file, and save them without losing quality. Free, and your file is never uploaded.',
+        'Rotate PDF pages 90°, 180° or 270°, one page or the whole file, and save them for good. Free, no sign-up, and nothing is uploaded.',
       h1: 'Rotate PDF pages',
       intro:
-        'Rotate a PDF and save it the right way up: turn single pages or the whole file by a quarter, a half or three quarters. The pages are not redrawn, so nothing is lost. Everything happens in your browser.',
+        "Rotate a PDF and save it the right way up, one page or all of them. Quality doesn't change, and nothing is uploaded.",
       howTo: [
-        'Choose your PDF file, or drop it on the tool.',
-        'Turn single pages with their button. Or select pages, or none for all of them, and turn them left or right.',
-        'Select “Save the rotation”, then download the result.',
+        'Click the rotate button on a page. To rotate several, select them first.',
+        'Click Save changes and download.',
       ],
       faq: [
         {
           question: 'Is the rotation saved in the file?',
           answer:
-            'Yes. The file you download keeps the new direction of its pages, wherever you open it. Your original stays as it is.',
+            'Yes. The PDF you download opens the right way up everywhere. Rotating a page in a viewer often changes only your own screen.',
         },
         {
-          question: 'Does rotating lower the quality?',
+          question: 'Does rotating reduce the quality?',
           answer:
-            'No. The file only records which way up each page is shown. Text stays text, and pictures are not touched.',
+            'No. Only the direction of the page is changed, so text and images stay exactly as they were.',
         },
         {
-          question: 'How do I turn only some of the pages?',
+          question: 'Can I straighten a crooked scan?',
           answer:
-            'Use the button on a page to turn that one. For several, click them or type their numbers, such as “2, 4, 6-9”, and then select “Rotate left” or “Rotate right”.',
+            "No. Pages rotate 90° at a time, so a page that's a few degrees off stays that way.",
         },
         {
-          question: 'Why does my viewer turn the page back again?',
+          question: 'Is my file uploaded?',
           answer:
-            'Turning a page in a viewer often changes only what you see on that screen. Here the direction is written into the file, so the next person sees it the right way up too.',
+            'No. The pages are rotated on your device, and it works offline once the file is open.',
         },
-        {
-          question: 'Can I straighten a page that was scanned at an angle?',
-          answer:
-            'No. Pages turn by quarters only: 90, 180 or 270 degrees. A page that is a few degrees off stays that way.',
-        },
-        ...pageQuestions.en,
+      ],
+      goodToKnow: [
+        'With no page selected, “Rotate left” and “Rotate right” rotate the whole file.',
+        'You can type pages too, such as 2, 4, 6-9.',
+        "If the PDF needs a password, the new file keeps it. Limits on printing or copying aren't carried over.",
+        'Works well up to about 200 MB and 4,000 pages on a computer, or 60 MB on a phone.',
+        'Is a page upside down? Click its rotate button twice.',
+        'Pages keep their size, so a rotated PDF prints on the same paper.',
       ],
     },
     ar: {
       title: 'تدوير صفحات PDF وحفظها مجانًا - تدوير ملف PDF',
       description:
-        'دوّر صفحات PDF بزاوية 90 أو 180 أو 270 درجة واحفظها من دون فقدان الجودة، صفحة واحدة أو الملف كله. مجانًا، ولا يُرفع ملفك أبدًا.',
+        'دوّر صفحات PDF بزاوية 90° أو 180° أو 270° واحفظها بالاتجاه الصحيح، صفحة واحدة أو الملف كله. مجانًا وبدون تسجيل، ولا يُرفع ملفك.',
       h1: 'تدوير صفحات PDF',
       intro:
-        'يمكنك تدوير PDF كاملًا أو صفحات مفردة منه ربع دورة أو نصف دورة أو ثلاثة أرباعها، ثم حفظه. لا يُعاد رسم الصفحات، فلا يضيع شيء. تعمل الأداة داخل متصفحك.',
+        'يمكنك تدوير ملف PDF وحفظه بالاتجاه الصحيح، صفحة واحدة أو كل الصفحات. لا تتغير الجودة، ولا يُرفع ملفك.',
       howTo: [
-        'اختر ملف PDF، أو أفلِته فوق الأداة.',
-        'دوّر الصفحات المفردة بزرّها، أو حدّد صفحات، أو لا تحدّد شيئًا لتشملها كلها، ثم دوّرها يمينًا أو يسارًا.',
-        'اضغط «احفظ التدوير»، ثم نزّل النتيجة.',
+        'اضغط زر التدوير على الصفحة. ولتدوير عدة صفحات، حدّدها أولًا.',
+        'اضغط «احفظ التغييرات» ثم نزّل الملف.',
       ],
       faq: [
         {
           question: 'هل يُحفظ التدوير في الملف؟',
           answer:
-            'نعم. يحتفظ الملف الذي تنزّله بالاتجاه الجديد لصفحاته أينما فتحته. ويبقى ملفك الأصلي كما هو.',
+            'نعم. يُفتح الملف الذي تنزّله بالاتجاه الصحيح في كل مكان. أما التدوير في برنامج العرض فكثيرًا ما يغيّر ما تراه على شاشتك فقط.',
         },
         {
-          question: 'هل يقلل التدوير من الجودة؟',
-          answer: 'لا. يسجّل الملف فقط الاتجاه الذي تُعرض به كل صفحة. يبقى النص نصًا، ولا تُمسّ الصور.',
+          question: 'هل يقلل التدوير الجودة؟',
+          answer: 'لا. يتغير اتجاه الصفحة فقط، ويبقى النص والصور كما كانت تمامًا.',
         },
         {
-          question: 'كيف أدوّر بعض الصفحات فقط؟',
-          answer:
-            'استخدم الزر الموجود على الصفحة لتدويرها وحدها. ولتدوير عدة صفحات، انقرها أو اكتب أرقامها مثل «2، 4، 6-9»، ثم اضغط «تدوير لليسار» أو «تدوير لليمين».',
+          question: 'هل يمكن تعديل صفحة مُسحت مائلة؟',
+          answer: 'لا. تدور الصفحات 90° في كل مرة، فالصفحة المائلة بضع درجات تبقى مائلة.',
         },
         {
-          question: 'لماذا تعود الصفحة إلى اتجاهها القديم في برنامج العرض؟',
-          answer:
-            'كثيرًا ما يغيّر التدوير في برنامج العرض ما تراه على شاشتك فقط. أما هنا فيُكتب الاتجاه داخل الملف، فيراه من يفتحه بعدك صحيحًا أيضًا.',
+          question: 'هل يُرفع ملفي؟',
+          answer: 'لا. يجري التدوير على جهازك، ويستمر العمل بلا إنترنت بعد فتح الملف.',
         },
-        {
-          question: 'هل يمكنني تعديل صفحة مُسحت مائلة؟',
-          answer:
-            'لا. تدور الصفحات بأرباع الدورة فقط: 90 أو 180 أو 270 درجة. والصفحة المائلة بضع درجات تبقى كما هي.',
-        },
-        ...pageQuestions.ar,
+      ],
+      goodToKnow: [
+        'إذا لم تحدّد أي صفحة، يدوّر الزران «يسارًا» و«يمينًا» الملف كله.',
+        'يمكنك كتابة أرقام الصفحات أيضًا، مثل 2، 4، 6-9.',
+        'إذا كان الملف محميًا بكلمة مرور، يبقى الملف الجديد محميًا بها. ولا تنتقل قيود الطباعة أو النسخ.',
+        'يعمل جيدًا حتى نحو 200 ميجابايت و4000 صفحة على الكمبيوتر، و60 ميجابايت على الهاتف.',
+        'الصفحة مقلوبة رأسًا على عقب؟ انقر زر تدويرها مرتين.',
+        'تحتفظ الصفحات بمقاسها، فيُطبع الملف على الورق نفسه.',
       ],
     },
   },
   summary: {
-    en: 'Turn some or all pages of a PDF the right way up.',
-    ar: 'دوّر بعض صفحات ملف PDF أو كلها إلى الاتجاه الصحيح.',
+    en: 'Rotate one page or the whole PDF, and save it.',
+    ar: 'دوّر صفحة واحدة أو الملف كله واحفظه.',
   },
   keywords: {
     en: [
@@ -103,18 +102,8 @@ export const rotate: ToolContent<Locale> = {
     ar: ['لف', 'قلب', 'اتجاه', 'أفقي', 'عمودي', 'تدوير pdf', 'تدوير ملف pdf وحفظه'],
   },
   labels: {
-    en: {
-      start: 'Save the rotation',
-      working: 'Rotating your pages…',
-      done: 'Your file is ready.',
-      options: {},
-    },
-    ar: {
-      start: 'احفظ التدوير',
-      working: 'جارٍ تدوير صفحاتك…',
-      done: 'ملفك جاهز.',
-      options: {},
-    },
+    en: { start: 'Save changes', working: 'Saving…', done: 'Your PDF is ready', options: {} },
+    ar: { start: 'احفظ التغييرات', working: 'جارٍ الحفظ…', done: 'ملفك جاهز', options: {} },
   },
   variants: {},
 };

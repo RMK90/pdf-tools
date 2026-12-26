@@ -183,7 +183,7 @@ const more = createPartsTranslator(locale)('tool.more', { group: t(`group.${tool
       <div class="measure">
         {text.howTo.length > 0 && (
           <section class="mt-12">
-            <h2 class="text-2xl">{t('tool.howTo', { count: text.howTo.length })}</h2>
+            <h2 class="text-2xl">{t('tool.howTo')}</h2>
             {/* Safari takes a list without markers for no list, unless it is told. */}
             <ol role="list" class="mt-4 space-y-3">
               {text.howTo.map((step, index) => (
@@ -243,6 +243,16 @@ const more = createPartsTranslator(locale)('tool.more', { group: t(`group.${tool
                 </div>
               ))}
             </div>
+          </section>
+        )}
+        {text.goodToKnow.length > 0 && (
+          <section data-facts class="mt-12">
+            <h2 class="text-2xl">{t('tool.goodToKnow')}</h2>
+            <ul class="mt-4 list-disc space-y-2 ps-5 text-(--color-text-muted)">
+              {text.goodToKnow.map((line) => (
+                <li>{line}</li>
+              ))}
+            </ul>
           </section>
         )}
         {family.length > 0 && (

@@ -1,5 +1,4 @@
 import type { Locale } from '../locales.ts';
-import { pageQuestions } from './page-questions.ts';
 import type { ToolContent } from './types.ts';
 
 export const split: ToolContent<Locale> = {
@@ -7,101 +6,90 @@ export const split: ToolContent<Locale> = {
     en: {
       title: 'Split PDF online free - separate pages into files',
       description:
-        'Split PDF pages into multiple files or into single pages: click them, type ranges or set a size. Free, without an account, and nothing is uploaded.',
+        'Split a PDF into multiple files or individual pages: click the pages, type ranges or set a size limit. Free, no sign-up, nothing uploaded.',
       h1: 'Split a PDF',
       intro:
-        'Split PDF pages into multiple files, or into individual pages. Build each file by clicking its pages, or start from every few pages, a largest file size, the chapter bookmarks, or one file per page, and change it from there. It all happens in your browser.',
+        'Split PDF pages into multiple files or into individual pages. Click the pages for each file, type ranges like 1-3, or split by file size or bookmarks. Nothing is uploaded.',
       howTo: [
-        'Choose your PDF file, or drop it on the tool.',
-        'Click the pages of the first file. Select “Add another file”, then click the pages of the next one. You can also type the pages of each file, or start with a quick choice such as every few pages.',
-        'Pages that are in no file are named below the pages. Select “Put the rest in a new file” to keep them too.',
-        'Select “Split the file”, then download each file, or all of them together as one ZIP file.',
+        'Click the pages for the first file, or pick a quick start.',
+        'Click “Add another file” and choose its pages.',
+        'Click Split PDF, then download the files or one ZIP.',
       ],
       faq: [
         {
-          question: 'How do I put pages in different files?',
+          question: 'How do I split a PDF into files small enough to email?',
           answer:
-            'Each file has its own colour and number, shown on its pages. Clicking a page puts it in the file you are working on, and clicking it again takes it out. “Add another file” starts the next one. On a computer, Shift-click adds every page from the last one you clicked, dragging across pages adds them all, and Ctrl-click (Cmd-click on a Mac) starts a new file with that page.',
+            'Enter a maximum size, such as 10 MB, and choose “By file size”. Each file gets as many pages as fit, in order.',
         },
         {
-          question: 'Can I type the pages instead?',
+          question: "What happens to pages I don't put in a file?",
           answer:
-            'Yes. Every file in the list has a field for its pages, such as “1-3, 5, 8-”. Commas separate pages of the same file, “8-” goes to the end, and “last” is the last page. A page that is already in another file moves to this one, and the tool tells you.',
+            "They're left out. You see their numbers below the pages, and “Put the rest in a new file” adds them all.",
         },
         {
-          question: 'What happens to pages I did not put in a file?',
+          question: 'Can I split by chapter?',
           answer:
-            'They are left out. The tool names them under the pages, and “Put the rest in a new file” puts them all in one more file.',
+            'Yes, if the PDF has bookmarks. “At bookmarks” starts a new file at each top-level one, and you can move pages around afterwards.',
         },
         {
-          question: 'What does splitting at bookmarks do?',
+          question: 'Is my file uploaded?',
           answer:
-            'A new file starts at every page that a top-level bookmark leads to, such as each chapter. Pages before the first bookmark become a file of their own. You can change the files afterwards.',
+            "No. It's split on your device, and that keeps working offline once the file is open.",
         },
-        {
-          question: 'How do I split a PDF into files small enough to send?',
-          answer:
-            'Type the largest size of a file, such as 10 MB for an email, and select “By file size”. Each file takes as many pages as fit, in their order, and is never above that size. The tool measures the real files, so this can take a few seconds for a large PDF. A page that is larger by itself gets a file of its own, and the tool tells you which. To make such pages smaller, compress the PDF first. Files you change by hand afterwards are not measured again.',
-        },
-        {
-          question: 'Do the chapters and links still work in the new files?',
-          answer:
-            'Each new file keeps the bookmarks and links that lead to its own pages. Those that lead to a page in another file are left out, since they would lead nowhere. Comments and form fields go with their page.',
-        },
-        ...pageQuestions.en,
+      ],
+      goodToKnow: [
+        'Links and bookmarks to pages that end up in another file are removed. Comments and form fields stay with their page.',
+        'Shift-click adds a range of pages. Ctrl-click (Cmd-click on a Mac) starts a new file at that page.',
+        "A single page above your size limit gets its own file. Compress the PDF first if that's too large.",
+        'If the PDF needs a password, every new file keeps it.',
+        'Works well up to about 200 MB and 4,000 pages on a computer, or 60 MB on a phone.',
       ],
     },
     ar: {
       title: 'تقسيم ملف PDF إلى عدة ملفات مجانًا - فصل صفحات PDF',
       description:
-        'قسّم ملف PDF إلى عدة ملفات أو افصل صفحاته، بالنقر عليها أو بكتابة أرقامها أو حسب الحجم. مجانًا ومن دون حساب، ولا يُرفع ملفك أبدًا.',
+        'قسّم ملف PDF إلى عدة ملفات أو إلى صفحات منفردة: انقر الصفحات أو اكتب أرقامها أو حدّد حجمًا أقصى. مجانًا وبدون تسجيل، ولا يُرفع ملفك.',
       h1: 'تقسيم ملف PDF',
       intro:
-        'يمكنك تقسيم PDF (بي دي اف) إلى صفحات منفردة أو إلى أجزاء أو إلى ملفين. كوّن كل ملف بالنقر على صفحاته، أو ابدأ بالتقسيم كل بضع صفحات أو بحجم أقصى للملف أو عند الإشارات المرجعية للفصول أو بملف لكل صفحة، ثم عدّل ما تشاء. تعمل الأداة داخل متصفحك.',
+        'يمكنك تقسيم PDF (بي دي اف) إلى صفحات منفردة أو إلى أجزاء أو إلى ملفين. انقر صفحات كل ملف، أو اكتب أرقامها مثل 1-3، أو قسّم حسب الحجم أو الفصول. لا يُرفع ملفك.',
       howTo: [
-        'اختر ملف PDF، أو أفلِته فوق الأداة.',
-        'انقر صفحات الملف الأول. ثم اضغط «أضف ملفًا آخر» وانقر صفحات الملف التالي. ويمكنك أيضًا كتابة صفحات كل ملف، أو البدء باختيار سريع مثل التقسيم كل بضع صفحات.',
-        'تظهر أسفل الصفحات أرقام الصفحات التي لم تدخل أي ملف. اضغط «ضع الباقي في ملف جديد» للاحتفاظ بها أيضًا.',
-        'اضغط «قسّم الملف»، ثم نزّل كل ملف على حدة، أو نزّلها كلها معًا في ملف ZIP واحد.',
+        'انقر صفحات الملف الأول، أو ابدأ بتقسيم جاهز.',
+        'اضغط «أضف ملفًا آخر» وانقر صفحاته.',
+        'اضغط «قسّم الملف»، ثم نزّل الملفات أو ملف ZIP واحدًا.',
       ],
       faq: [
         {
-          question: 'كيف أضع الصفحات في ملفات مختلفة؟',
+          question: 'كيف أقسّم ملف PDF إلى ملفات تصلح للإرسال بالبريد؟',
           answer:
-            'لكل ملف لون ورقم يظهران على صفحاته. النقر على صفحة يضعها في الملف الذي تعمل عليه، والنقر عليها مرة أخرى يُخرجها منه. ويبدأ الزر «أضف ملفًا آخر» الملف التالي. وعلى الكمبيوتر، يضيف النقر مع Shift كل الصفحات من آخر صفحة نقرتها، ويضيف السحب فوق الصفحات كل ما يمر عليه، ويبدأ النقر مع Ctrl (أو Cmd على Mac) ملفًا جديدًا بتلك الصفحة.',
-        },
-        {
-          question: 'هل يمكنني كتابة الصفحات بدلًا من ذلك؟',
-          answer:
-            'نعم. لكل ملف في القائمة حقل لصفحاته، مثل «1-3، 5، 8-». تفصل الفواصل بين صفحات الملف نفسه، و«8-» تعني حتى النهاية، و«الأخيرة» تعني الصفحة الأخيرة. ويمكنك كتابة الأرقام بالشكلين: 123 أو ١٢٣. وإذا كانت الصفحة في ملف آخر انتقلت إلى هذا الملف، وتخبرك الأداة بذلك.',
+            'اكتب الحجم الأقصى، مثل 10 ميجابايت، واختر «حسب الحجم». يأخذ كل ملف ما يتسع له من الصفحات بالترتيب.',
         },
         {
           question: 'ماذا يحدث للصفحات التي لم أضعها في أي ملف؟',
           answer:
-            'تُستبعد. تذكرها الأداة أسفل الصفحات، ويضعها الزر «ضع الباقي في ملف جديد» كلها في ملف إضافي.',
+            'لا تدخل في النتيجة. ترى أرقامها أسفل الصفحات، ويضعها زر «ضع الباقي في ملف جديد» كلها في ملف واحد.',
         },
         {
-          question: 'ماذا يعني التقسيم عند الإشارات المرجعية؟',
+          question: 'هل يمكن التقسيم حسب الفصول؟',
           answer:
-            'يبدأ ملف جديد عند كل صفحة تؤدي إليها إشارة مرجعية رئيسية، مثل كل فصل. وتصبح الصفحات التي تسبق أول إشارة ملفًا مستقلًا. ويمكنك تعديل الملفات بعد ذلك.',
+            'نعم، إذا كانت في الملف إشارات مرجعية. يبدأ «عند الإشارات المرجعية» ملفًا جديدًا عند كل إشارة رئيسية، ويمكنك تعديل التقسيم بعدها.',
         },
         {
-          question: 'كيف أقسّم ملف PDF إلى ملفات صغيرة يمكن إرسالها؟',
-          answer:
-            'اكتب أقصى حجم للملف، مثل 10 ميجابايت للبريد الإلكتروني، ثم اضغط «حسب حجم الملف». يأخذ كل ملف أكبر عدد من الصفحات يتسع له، بترتيبها، ولا يتجاوز هذا الحجم أبدًا. تقيس الأداة الملفات الفعلية، لذلك قد يستغرق الأمر بضع ثوانٍ مع الملفات الكبيرة. وإذا كانت صفحة واحدة أكبر من هذا الحجم وُضعت في ملف مستقل، وتخبرك الأداة برقمها. ولتصغير مثل هذه الصفحات، استخدم أداة «ضغط ملف PDF» أولًا. ولا تعيد الأداة قياس الملفات التي تعدّلها يدويًا بعد ذلك.',
+          question: 'هل يُرفع ملفي؟',
+          answer: 'لا. يجري التقسيم على جهازك، ويستمر حتى بلا إنترنت بعد فتح الملف.',
         },
-        {
-          question: 'هل تبقى الفصول والروابط صالحة في الملفات الجديدة؟',
-          answer:
-            'يحتفظ كل ملف جديد بالإشارات المرجعية والروابط التي تؤدي إلى صفحاته. أما التي تؤدي إلى صفحة في ملف آخر فتُستبعد، لأنها لن تؤدي إلى شيء. وتنتقل التعليقات وحقول النماذج مع صفحاتها.',
-        },
-        ...pageQuestions.ar,
+      ],
+      goodToKnow: [
+        'تُحذف الروابط والإشارات التي تؤدي إلى صفحة صارت في ملف آخر، وتبقى التعليقات وحقول النماذج مع صفحاتها.',
+        'على الكمبيوتر، يضيف النقر مع Shift كل الصفحات بين نقرتين، ويبدأ النقر مع Ctrl (أو Cmd على ماك) ملفًا جديدًا.',
+        'الصفحة التي يتجاوز حجمها وحدها الحد تأخذ ملفًا مستقلًا. اضغط ملف PDF أولًا إن كان ذلك كبيرًا.',
+        'إذا كان الملف محميًا بكلمة مرور، تبقى الكلمة نفسها على كل ملف جديد.',
+        'يعمل جيدًا حتى نحو 200 ميجابايت و4000 صفحة على الكمبيوتر، و60 ميجابايت على الهاتف.',
       ],
     },
   },
   summary: {
-    en: 'Cut a PDF into several files: click or type the pages of each one.',
-    ar: 'قسّم ملف PDF إلى عدة ملفات بالنقر على صفحات كل ملف أو كتابتها.',
+    en: 'Cut a PDF into several files, or into single pages.',
+    ar: 'قسّم ملف PDF إلى عدة ملفات أو صفحات منفردة.',
   },
   keywords: {
     en: [
@@ -129,18 +117,8 @@ export const split: ToolContent<Locale> = {
     ],
   },
   labels: {
-    en: {
-      start: 'Split the file',
-      working: 'Splitting your file…',
-      done: 'Your files are ready.',
-      options: {},
-    },
-    ar: {
-      start: 'قسّم الملف',
-      working: 'جارٍ تقسيم ملفك…',
-      done: 'ملفاتك جاهزة.',
-      options: {},
-    },
+    en: { start: 'Split PDF', working: 'Splitting…', done: 'Your PDFs are ready', options: {} },
+    ar: { start: 'قسّم الملف', working: 'جارٍ التقسيم…', done: 'ملفاتك جاهزة', options: {} },
   },
   variants: {},
 };

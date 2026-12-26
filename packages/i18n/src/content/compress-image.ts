@@ -6,100 +6,86 @@ export const compressImage: ToolContent<Locale> = {
     en: {
       title: 'Compress image online free - reduce JPG and PNG file size',
       description:
-        'Compress images without changing their width and height: choose the quality, then compare the sizes before and after. Free, with nothing to upload.',
+        'Compress images without changing their width and height. Pick a quality and compare file sizes before and after. Free, nothing uploaded.',
       h1: 'Compress an image',
       intro:
-        'Photos from a phone are often larger than an e-mail or a website needs. Choose how much quality to keep, and the file shrinks while the picture keeps all of its pixels.',
+        'Make photos small enough for email or a website. Pick a quality: the file shrinks, and the image keeps all its pixels. Nothing is uploaded.',
       howTo: [
-        'Add the pictures you want to make smaller.',
-        'Choose a quality. “Balanced” is a good start.',
-        'Select “Compress”.',
-        'Compare the sizes, and look at the picture. Then download it, or go back and try another quality.',
+        'Add one or more images.',
+        'Pick a quality. Balanced is a good start.',
+        'Click Compress images, compare, and download.',
       ],
       faq: [
         {
-          question: 'What happens to a JPG, and what to a PNG?',
-          answer:
-            'A JPG is saved again with less fine detail. A PNG gets a shorter list of colours, up to 256, and keeps its see-through parts. A PNG with few colours loses nothing at all. WebP stays WebP, and other kinds become JPG.',
-        },
-        {
-          question: 'I need the picture below a number of KB. How do I do that?',
-          answer:
-            'Use the tool “Resize an image” for that. You enter the limit there, and it looks for the best quality that fits. This tool lets you choose the quality instead, and shows you the size that comes of it.',
-        },
-        {
           question: 'Which quality should I choose?',
           answer:
-            'Try “Balanced” and look at faces, writing and smooth skies. If you see marks there, take “Best looking”. “Smallest file” is for previews and messages, where size matters more than looks.',
+            'Start with Balanced and check faces, text and smooth skies. If you see marks, choose “Best looking”. “Smallest file” is for previews and messages.',
         },
         {
-          question: 'Why did a picture not get smaller?',
+          question: 'How do I get an image under a number of KB?',
           answer:
-            'It was probably compressed before. When the new version would not be smaller, you get your file back as it was, and the tool says so.',
+            'Use “Resize an image”. Enter the limit there, and you get the best quality that fits.',
         },
         {
-          question: 'Should I compress a picture twice?',
+          question: "Why didn't my image get smaller?",
           answer:
-            'Better not. Each time, a JPG loses a little more, and the second time saves little. Start again from the original with a lower quality.',
+            "It was probably compressed before. If the new version isn't smaller, you get your original back.",
         },
-        {
-          question: 'Does the tool remove what my camera stored in the photo?',
-          answer:
-            'Yes, a compressed picture has no place, date or camera in it. A file that could not be made smaller stays as it was, with all of that.',
-        },
+        { question: 'Are my images uploaded?', answer: "No. They're compressed on your device." },
+      ],
+      goodToKnow: [
+        'JPG loses some fine detail. PNG is limited to 256 colours and keeps transparency. If it has fewer colours, nothing is lost.',
+        'WebP stays WebP. Other formats become JPG.',
+        'Location, date and camera details are removed, unless you get your original back.',
+        "Don't compress a JPG twice. Start from the original with a lower quality.",
+        'Several images at once are fine, and you see the size of each before and after.',
+        'On a website, smaller images make pages load faster, most of all on phones.',
+        'For printing, choose “Best looking” or send the original.',
+        'Each image keeps its name and its place in the list.',
       ],
     },
     ar: {
       title: 'ضغط الصور مجانًا أونلاين - تصغير حجم صور JPG و PNG',
       description:
-        'اضغط الصور من دون تغيير عرضها وارتفاعها: اختر الجودة، ثم قارن الحجم قبل الضغط وبعده. مجانًا ومن دون حساب، ولا حاجة إلى رفع أي صورة.',
+        'اضغط الصور من دون تغيير عرضها وارتفاعها: اختر الجودة وقارن الحجم قبل الضغط وبعده. مجانًا وبدون تسجيل، ولا تُرفع صورك إلى أي مكان.',
       h1: 'ضغط الصور',
       intro:
-        'صور الهاتف أكبر غالبًا مما يحتاجه البريد أو الموقع. اختر مقدار الجودة الذي تريد الاحتفاظ به، فيصغر الملف وتحتفظ الصورة بكل بكسلاتها.',
+        'صغّر الصور لإرسالها بالبريد أو نشرها في موقع. اختر الجودة، فيصغر الملف وتبقى كل بكسلات الصورة. لا تُرفع صورك.',
       howTo: [
-        'أضف الصور التي تريد تصغير حجمها.',
-        'اختر الجودة. «متوازنة» بداية جيدة.',
-        'اضغط «اضغط الصور».',
-        'قارن الأحجام وانظر إلى الصورة، ثم نزّلها، أو ارجع وجرّب جودة أخرى.',
+        'أضف صورة أو أكثر.',
+        'اختر الجودة، و«متوازنة» بداية جيدة.',
+        'اضغط «اضغط الصور»، قارن ثم نزّل.',
       ],
       faq: [
         {
-          question: 'ماذا يحدث لصورة JPG، وماذا يحدث لصورة PNG؟',
-          answer:
-            'تحفظ الأداة صورة JPG من جديد بتفاصيل دقيقة أقل. وتعطي صورة PNG قائمة ألوان أقصر، حتى 256 لونًا، مع بقاء أجزائها الشفافة. ولا تفقد صورة PNG القليلة الألوان شيئًا. وتبقى WebP كما هي في صيغتها، وتصبح الأنواع الأخرى JPG.',
-        },
-        {
-          question: 'أحتاج إلى صورة أقل من عدد محدد من الكيلوبايت. كيف؟',
-          answer:
-            'استخدم لذلك أداة «تغيير حجم الصورة». تكتب فيها الحد، فتبحث عن أفضل جودة تناسبه. أما هنا فتختار الجودة بنفسك، وترى الحجم الناتج عنها.',
-        },
-        {
           question: 'أي جودة أختار؟',
           answer:
-            'جرّب «متوازنة» وانظر إلى الوجوه والكتابة والسماء الصافية. فإن رأيت فيها شوائب، فاختر «الأجمل». أما «أصغر ملف» فللمعاينات والرسائل، حيث يهم الحجم أكثر من الشكل.',
+            'ابدأ بـ«متوازنة» وراجع الوجوه والكتابة والسماء. إن رأيت شوائب، فاختر «الأجمل». أما «أصغر ملف» فللمعاينات والرسائل.',
         },
         {
-          question: 'لماذا لم تصغر إحدى الصور؟',
-          answer:
-            'ربما كانت مضغوطة من قبل. عندما لا تكون النسخة الجديدة أصغر، تعيد إليك الأداة ملفك كما كان وتخبرك بذلك.',
+          question: 'كيف أجعل الصورة أقل من حجم معين بالكيلوبايت؟',
+          answer: 'استخدم «تغيير حجم الصورة» واكتب الحد هناك، فتحصل على أفضل جودة تناسبه.',
         },
         {
-          question: 'هل أضغط الصورة مرتين؟',
+          question: 'لماذا لم تصغر صورتي؟',
           answer:
-            'الأفضل ألا تفعل. تفقد صورة JPG في كل مرة شيئًا إضافيًا، ولا توفّر المرة الثانية إلا القليل. ابدأ من الصورة الأصلية بجودة أقل.',
+            'غالبًا لأنها مضغوطة من قبل. إذا لم تكن النسخة الجديدة أصغر، تعود إليك صورتك الأصلية.',
         },
-        {
-          question: 'هل تحذف الأداة ما حفظته الكاميرا في الصورة؟',
-          answer:
-            'نعم، لا تحمل الصورة المضغوطة مكانًا ولا تاريخًا ولا نوع كاميرا. أما الملف الذي تعذّر تصغيره فيبقى كما كان بكل ذلك.',
-        },
+        { question: 'هل تُرفع صوري؟', answer: 'لا. يجري الضغط على جهازك.' },
+      ],
+      goodToKnow: [
+        'تفقد JPG بعض التفاصيل الدقيقة. وتقتصر PNG على 256 لونًا وتبقى شفافيتها، ولا تفقد شيئًا إن كانت ألوانها أقل.',
+        'تبقى WebP بصيغتها، وتتحول الصيغ الأخرى إلى JPG.',
+        'يُحذف مكان التصوير وتاريخه وبيانات الكاميرا، إلا إذا عادت إليك الصورة الأصلية.',
+        'لا تضغط صورة JPG مرتين. ابدأ من الأصل بجودة أقل.',
+        'يمكنك ضغط عدة صور معًا، وترى حجم كل منها قبل الضغط وبعده.',
+        'في المواقع، تجعل الصور الأصغر الصفحات تُفتح أسرع، خاصة على الهاتف.',
+        'للطباعة، اختر «الأجمل» أو أرسل الأصل.',
+        'تحتفظ كل صورة باسمها الأصلي، وبمكانها في القائمة التي أضفتها.',
       ],
     },
   },
-  summary: {
-    en: 'Make JPG and PNG files smaller, and see the size before and after.',
-    ar: 'صغّر ملفات JPG وPNG، وقارن الحجم قبل وبعد.',
-  },
+  summary: { en: 'Make JPG and PNG files smaller.', ar: 'صغّر حجم صور JPG وPNG.' },
   keywords: {
     en: [
       'compress image',
@@ -114,16 +100,16 @@ export const compressImage: ToolContent<Locale> = {
   },
   labels: {
     en: {
-      start: 'Compress',
-      working: 'Compressing your pictures…',
-      done: 'Your pictures are ready.',
+      start: 'Compress images',
+      working: 'Compressing…',
+      done: 'Your images are ready',
       options: {
         quality: {
           label: 'Quality',
           choices: { high: 'Best looking', medium: 'Balanced', low: 'Smallest file' },
           hints: {
             high: 'Hard to tell from the original.',
-            medium: 'For websites and e-mail.',
+            medium: 'For websites and email.',
             low: 'Marks can show. For previews and messages.',
           },
         },
@@ -131,8 +117,8 @@ export const compressImage: ToolContent<Locale> = {
     },
     ar: {
       start: 'اضغط الصور',
-      working: 'جارٍ ضغط صورك…',
-      done: 'صورك جاهزة.',
+      working: 'جارٍ الضغط…',
+      done: 'صورك جاهزة',
       options: {
         quality: {
           label: 'الجودة',

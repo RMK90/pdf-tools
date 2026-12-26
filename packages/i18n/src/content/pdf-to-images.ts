@@ -1,87 +1,15 @@
 import type { Locale } from '../locales.ts';
 import type { OwnText } from './compress-sizes.ts';
 import { pdfToPicturesFacts } from './format-facts.ts';
-import type { PageContent, Question, ToolContent } from './types.ts';
-
-const faq: Readonly<Record<Locale, readonly Question[]>> = {
-  en: [
-    {
-      question: 'Should I choose JPG or PNG?',
-      answer:
-        'JPG makes small files and suits photos and scans. PNG keeps every pixel exactly, so text and drawings have clean edges, but the files are larger.',
-    },
-    {
-      question: 'Which resolution do I need?',
-      answer:
-        '72 DPI is enough for a quick look on a screen. 150 DPI is sharp on most screens. 300 DPI is for printing, and makes the largest files.',
-    },
-    {
-      question: 'Do I get one file or several?',
-      answer:
-        'One picture for each page. With more than one page, you can download each picture, or all of them together as a ZIP file.',
-    },
-    {
-      question: 'Does this take the photos out of my PDF?',
-      answer:
-        'No. It makes a picture of each whole page, as you see it. It does not pull out the separate photos that a page contains.',
-    },
-    {
-      question: 'Why does it say the pages are too large?',
-      answer:
-        'Posters and plans can be so large that a picture of them at a high resolution does not fit in the memory of a browser. Choose a lower resolution and try again.',
-    },
-    {
-      question: 'Is my file uploaded?',
-      answer:
-        'No. The pictures are made in your browser, on your device. Your file is never sent to a server.',
-    },
-  ],
-  ar: [
-    {
-      question: 'هل أختار JPG أم PNG؟',
-      answer:
-        'ينتج JPG ملفات صغيرة ويناسب الصور والمستندات الممسوحة. أما PNG فيحفظ كل بكسل بدقة، فتبقى حواف النصوص والرسوم واضحة، لكن ملفاته أكبر.',
-    },
-    {
-      question: 'ما الدقة التي أحتاجها؟',
-      answer:
-        'تكفي 72 نقطة في البوصة لنظرة سريعة على الشاشة، و150 واضحة على معظم الشاشات، و300 للطباعة وتنتج أكبر الملفات.',
-    },
-    {
-      question: 'هل أحصل على ملف واحد أم عدة ملفات؟',
-      answer:
-        'صورة لكل صفحة. وعندما تكون الصفحات أكثر من واحدة، يمكنك تنزيل كل صورة وحدها أو تنزيلها كلها معًا في ملف ZIP.',
-    },
-    {
-      question: 'هل تستخرج هذه الأداة الصور الموجودة داخل ملف PDF؟',
-      answer:
-        'لا. تصنع الأداة صورة لكل صفحة كاملة كما تراها، ولا تستخرج الصور المنفصلة الموجودة في الصفحة.',
-    },
-    {
-      question: 'لماذا تظهر رسالة بأن الملفات كبيرة جدًا؟',
-      answer:
-        'قد تكون الملصقات والمخططات كبيرة إلى حدّ لا تتسع معه ذاكرة المتصفح لصورتها بدقة عالية. اختر دقة أقل وحاول من جديد.',
-    },
-    {
-      question: 'هل يُرفع ملفي؟',
-      answer: 'لا. تُصنع الصور داخل متصفحك وعلى جهازك، ولا يُرسل ملفك إلى أي خادم أبدًا.',
-    },
-  ],
-};
+import type { PageContent, ToolContent } from './types.ts';
 
 const howTo: Readonly<Record<Locale, readonly string[]>> = {
   en: [
-    'Choose your PDF file, or drop it on the tool.',
-    'Choose the pages you want, or leave them all.',
-    'Choose the format and the resolution.',
-    'Select “Make the pictures”, then download them.',
+    'Click the pages you want, or keep them all.',
+    'Pick a resolution.',
+    'Click Convert to images and download.',
   ],
-  ar: [
-    'اختر ملف PDF، أو أفلِته فوق الأداة.',
-    'اختر الصفحات التي تريدها، أو اتركها كلها.',
-    'اختر الصيغة والدقة.',
-    'اضغط «أنشئ الصور»، ثم نزّلها.',
-  ],
+  ar: ['اختر الصفحات التي تريدها، أو اتركها كلها.', 'اختر الدقة.', 'اضغط «حوّل إلى صور» ثم نزّلها.'],
 };
 
 const variant = (
@@ -93,14 +21,14 @@ const variant = (
   en: {
     title: `PDF to ${format} converter free online - no sign-up`,
     h1: `Convert PDF to ${format}`,
-    intro: `Get a ${format} picture of each page of your PDF. ${en} It all happens in your browser.`,
+    intro: `Turn each page of your PDF into a ${format} image. ${en} Nothing is uploaded.`,
     howTo: howTo.en,
     ...own.en,
   },
   ar: {
     title: `تحويل PDF إلى ${format} مجانًا أونلاين - بجودة عالية`,
     h1: `تحويل PDF إلى ${format}`,
-    intro: `احصل على صورة ${format} لكل صفحة من ملف PDF. ${ar} تعمل الأداة داخل متصفحك.`,
+    intro: `حوّل كل صفحة من ملف PDF إلى صورة ${format}. ${ar} لا يُرفع ملفك.`,
     howTo: howTo.ar,
     ...own.ar,
   },
@@ -111,27 +39,84 @@ export const pdfToImages: ToolContent<Locale> = {
     en: {
       title: 'PDF to image converter free - PDF to JPG or PNG',
       description:
-        'Use this PDF to image converter to turn pages into JPG or PNG pictures in high quality, at up to 300 DPI. Free, and your file is never uploaded.',
+        'Convert PDF pages to JPG or PNG images in high quality, up to 300 dpi. Pick all pages or only some. Free, no sign-up, nothing uploaded.',
       h1: 'Convert a PDF to images',
       intro:
-        'Turn a PDF into images in high quality: a picture of every page, or only of the pages you choose, as JPG or PNG. It all happens in your browser.',
-      howTo: howTo.en,
-      faq: faq.en,
+        'Convert a PDF to images in high quality: every page, or only the ones you pick, as JPG or PNG. Nothing is uploaded.',
+      howTo: [
+        'Pick the pages, or keep them all.',
+        'Choose JPG or PNG and a resolution.',
+        'Click Convert to images and download.',
+      ],
+      faq: [
+        {
+          question: 'Should I choose JPG or PNG?',
+          answer:
+            'JPG for photos and scans: the files are small. PNG for text and drawings: edges stay crisp, but the files are larger.',
+        },
+        {
+          question: 'Which resolution do I need?',
+          answer:
+            '150 dpi is sharp on most screens. Use 300 dpi for printing, and 72 dpi for a quick look.',
+        },
+        {
+          question: 'Can I get the photos out of a PDF this way?',
+          answer: 'No. You get an image of each whole page, not the separate photos on it.',
+        },
+        { question: 'Is my file uploaded?', answer: 'No. The images are made on your device.' },
+      ],
+      goodToKnow: [
+        'You get one image per page. With more than one, download them separately or as a ZIP.',
+        "Very large pages, such as posters, may not fit in the browser's memory at 300 dpi. A lower resolution helps.",
+        'You see how many pixels a page will have before you convert.',
+        "Text in an image can't be selected or searched, and links no longer work. Keep the PDF.",
+        'Pages always get a white background, also in PNG.',
+        'Form answers and comments on a page show in its image.',
+        'Images are named after your file and numbered by page.',
+      ],
     },
     ar: {
       title: 'تحويل PDF إلى صورة JPG أو PNG بجودة عالية مجانًا',
       description:
-        'حوّل ملف PDF إلى صورة JPG أو PNG بجودة عالية تصل إلى 300 نقطة في البوصة، لكل الصفحات أو لبعضها. مجانًا، ولا يُرفع ملفك أبدًا.',
+        'حوّل صفحات PDF إلى صور JPG أو PNG بجودة عالية تصل إلى 300 نقطة في البوصة، كلها أو بعضها. مجانًا وبدون تسجيل، ولا يُرفع ملفك.',
       h1: 'تحويل PDF إلى صور',
       intro:
-        'يمكنك تحويل PDF إلى صور بصيغة JPG أو PNG: صورة لكل صفحة، أو للصفحات التي تختارها فقط. تعمل الأداة داخل متصفحك.',
-      howTo: howTo.ar,
-      faq: faq.ar,
+        'يمكنك تحويل PDF إلى صور بصيغة JPG أو PNG: صورة لكل صفحة، أو للصفحات التي تختارها فقط. لا يُرفع ملفك.',
+      howTo: [
+        'اختر الصفحات، أو اتركها كلها.',
+        'اختر JPG أو PNG والدقة.',
+        'اضغط «حوّل إلى صور» ثم نزّلها.',
+      ],
+      faq: [
+        {
+          question: 'هل أختار JPG أم PNG؟',
+          answer:
+            'JPG للصور والصفحات الممسوحة ضوئيًا، وملفاتها صغيرة. وPNG للنصوص والرسوم، فحوافها أوضح لكن ملفاتها أكبر.',
+        },
+        {
+          question: 'ما الدقة المناسبة؟',
+          answer: '150 نقطة في البوصة واضحة على معظم الشاشات. اختر 300 للطباعة، و72 لنظرة سريعة.',
+        },
+        {
+          question: 'هل أحصل بهذا على الصور الموجودة داخل الملف؟',
+          answer: 'لا. تحصل على صورة لكل صفحة كاملة، لا على الصور المنفصلة التي فيها.',
+        },
+        { question: 'هل يُرفع ملفي؟', answer: 'لا. تُنشأ الصور على جهازك.' },
+      ],
+      goodToKnow: [
+        'تحصل على صورة لكل صفحة. وإذا كانت أكثر من واحدة، نزّلها منفصلة أو في ملف ZIP.',
+        'قد لا تتسع ذاكرة المتصفح للصفحات الكبيرة جدًا، كالملصقات، بدقة 300. اختر دقة أقل.',
+        'ترى عدد بكسلات الصفحة قبل التحويل.',
+        'لا يمكن تحديد النص في الصورة أو البحث فيه، ولا تعمل الروابط، فاحتفظ بملف PDF.',
+        'خلفية الصفحات بيضاء دائمًا، حتى في PNG.',
+        'تظهر في الصورة إجابات النموذج والتعليقات الموجودة على الصفحة.',
+        'تحمل كل صورة اسم ملفك ورقم صفحتها، فيسهل ترتيب الصور.',
+      ],
     },
   },
   summary: {
-    en: 'Turn the pages of a PDF into JPG or PNG pictures.',
-    ar: 'حوّل صفحات ملف PDF إلى صور JPG أو PNG.',
+    en: 'Save PDF pages as JPG or PNG images.',
+    ar: 'احفظ صفحات PDF صورًا بصيغة JPG أو PNG.',
   },
   keywords: {
     en: [
@@ -149,9 +134,9 @@ export const pdfToImages: ToolContent<Locale> = {
   },
   labels: {
     en: {
-      start: 'Make the pictures',
-      working: 'Making a picture of each page…',
-      done: 'Your pictures are ready.',
+      start: 'Convert to images',
+      working: 'Converting…',
+      done: 'Your images are ready',
       options: {
         format: {
           label: 'Format',
@@ -163,7 +148,7 @@ export const pdfToImages: ToolContent<Locale> = {
         },
         dpi: {
           label: 'Resolution',
-          choices: { '72': '72 DPI', '150': '150 DPI', '300': '300 DPI' },
+          choices: { '72': '72 dpi', '150': '150 dpi', '300': '300 dpi' },
           hints: {
             '72': 'For a quick look on a screen.',
             '150': 'Sharp on most screens.',
@@ -173,9 +158,9 @@ export const pdfToImages: ToolContent<Locale> = {
       },
     },
     ar: {
-      start: 'أنشئ الصور',
-      working: 'جارٍ إنشاء صورة لكل صفحة…',
-      done: 'صورك جاهزة.',
+      start: 'حوّل إلى صور',
+      working: 'جارٍ التحويل…',
+      done: 'صورك جاهزة',
       options: {
         format: {
           label: 'الصيغة',
@@ -211,7 +196,7 @@ export const pdfToImages: ToolContent<Locale> = {
     png: variant(
       'PNG',
       pdfToPicturesFacts.png,
-      'PNG keeps text and drawings perfectly clean.',
+      'PNG keeps text and drawings perfectly sharp.',
       'تحافظ صيغة PNG على وضوح النصوص والرسوم تمامًا.',
     ),
   },

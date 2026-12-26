@@ -59,6 +59,7 @@ describe('checkContent', () => {
     intro: 'I',
     howTo: ['One'],
     faq: [{ question: 'Q', answer: 'A' }],
+    goodToKnow: ['F'],
   };
   const both = { en: page, ar: page };
   const label = { start: 'S', working: 'W', done: 'D', options: {} };
@@ -68,7 +69,7 @@ describe('checkContent', () => {
   const locales = ['en', 'ar'];
 
   test('accepts complete content, with steps and questions empty on variants', () => {
-    const short = { ...page, howTo: [], faq: [] };
+    const short = { ...page, howTo: [], faq: [], goodToKnow: [] };
     const content = {
       t: { page: both, labels, summary, keywords, variants: { v: { en: short, ar: short } } },
     };
@@ -94,7 +95,7 @@ describe('checkContent', () => {
     ).toEqual(['t (ar): content is missing']);
   });
 
-  test.each(['title', 'description', 'h1', 'intro', 'howTo', 'faq'])(
+  test.each(['title', 'description', 'h1', 'intro', 'howTo', 'faq', 'goodToKnow'])(
     'reports a missing %s on a tool page',
     (field) => {
       const ar = { ...page, [field]: undefined } as never;

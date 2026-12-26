@@ -1,72 +1,7 @@
 import type { Locale } from '../locales.ts';
 import { pictureSizes } from './picture-sizes.ts';
 import { sizeTexts, type SizeUnit } from './sizes.ts';
-import type { PageContent, Question, ToolContent } from './types.ts';
-
-const faq: Readonly<Record<Locale, readonly Question[]>> = {
-  en: [
-    {
-      question: 'Which pictures can I use?',
-      answer:
-        'JPG, PNG, WebP, GIF and BMP, and HEIC photos in browsers that can show them, such as Safari. The result is a JPG or a PNG. Of a moving GIF, only the first picture is kept.',
-    },
-    {
-      question: 'How is a picture made to fit a number of kilobytes?',
-      answer:
-        'The tool first lowers the quality of the JPG, step by step, to the best that fits. If that is not enough, it also takes pixels away, and tells you so. A kilobyte is counted as 1,000 bytes, so the result also fits where 1,024 are counted.',
-    },
-    {
-      question: 'Can every picture reach the size I ask for?',
-      answer:
-        'Nearly every picture can, but a small limit costs detail. If it cannot be done, you get the smallest version the tool could make, and its size. PNG has no quality to lower, so choose JPG for small limits.',
-    },
-    {
-      question: 'My form asks for an exact size in pixels. What should I choose?',
-      answer:
-        'Choose “Exact size in pixels” and enter the width and height. “Show all of it” adds white around the picture where the shapes differ, or see-through room in a PNG. “Fill the size” cuts off the sides instead. With a very small limit in kilobytes as well, the picture may need fewer pixels than you asked for. The result shows its size, so check it.',
-    },
-    {
-      question: 'What happens to the place and date stored in a photo?',
-      answer:
-        'They are removed, along with everything else a camera or phone stores in the file. Your original stays as it is.',
-    },
-    {
-      question: 'Is my picture uploaded?',
-      answer:
-        'No. It is resized in your browser, on your device. Your picture is never sent to a server.',
-    },
-  ],
-  ar: [
-    {
-      question: 'ما الصور التي يمكنني استخدامها؟',
-      answer:
-        'صور JPG وPNG وWebP وGIF وBMP، وصور HEIC في المتصفحات القادرة على عرضها مثل Safari. وتكون النتيجة بصيغة JPG أو PNG. ومن صورة GIF المتحركة تُحفظ الصورة الأولى فقط.',
-    },
-    {
-      question: 'كيف تُصغَّر الصورة إلى عدد محدد من الكيلوبايت؟',
-      answer:
-        'تخفض الأداة أولًا جودة JPG تدريجيًا إلى أفضل جودة تناسب الحجم. فإن لم يكفِ ذلك، تقلّل عدد البكسلات أيضًا وتخبرك بذلك. ويُحسب الكيلوبايت 1000 بايت، فتناسب النتيجة أيضًا الجهات التي تحسبه 1024.',
-    },
-    {
-      question: 'هل يمكن لكل صورة أن تصل إلى الحجم الذي أطلبه؟',
-      answer:
-        'معظم الصور يمكنها ذلك، لكن الحد الصغير يُفقدها بعض التفاصيل. وإذا تعذّر الأمر، تحصل على أصغر نسخة أمكن إنشاؤها مع حجمها. ولا يمكن خفض جودة صيغة PNG، فاختر JPG للأحجام الصغيرة.',
-    },
-    {
-      question: 'يطلب النموذج مقاسًا محددًا بالبكسل. ماذا أختار؟',
-      answer:
-        'اختر «مقاس محدد بالبكسل» واكتب العرض والارتفاع. يضيف خيار «إظهار الصورة كاملة» مساحة بيضاء حول الصورة عند اختلاف الشكل، أو مساحة شفافة في PNG. أما «ملء المقاس» فيقصّ الأطراف الزائدة. وإذا حددت معه حدًا صغيرًا جدًا بالكيلوبايت، فقد تحتاج الصورة إلى بكسلات أقل مما طلبت. تعرض النتيجة مقاسها، فتحقق منه.',
-    },
-    {
-      question: 'ماذا يحدث للمكان والتاريخ المحفوظين في الصورة؟',
-      answer: 'يُحذفان مع كل ما تحفظه الكاميرا أو الهاتف في الملف. ويبقى ملفك الأصلي كما هو.',
-    },
-    {
-      question: 'هل تُرفع صورتي؟',
-      answer: 'لا. يُغيَّر حجم الصورة داخل متصفحك وعلى جهازك، ولا تُرسل إلى أي خادم أبدًا.',
-    },
-  ],
-};
+import type { PageContent, ToolContent } from './types.ts';
 
 function ownText(id: string) {
   const own = pictureSizes[id];
@@ -92,24 +27,20 @@ const variant = (amount: number, unit: SizeUnit): Readonly<Record<Locale, PageCo
     en: {
       title: `Resize image to ${closed} free - compress image to ${en}`,
       h1: `Resize an image to ${en}`,
-      intro: `Many forms accept photos of at most ${en}. Choose your picture and the tool finds the best quality that fits. It all happens in your browser.`,
+      intro: `Get a photo down to ${en} or less, at the best quality that fits. Nothing is uploaded.`,
       howTo: [
-        'Choose your picture, or drop it on the tool.',
-        `Leave the limit at ${en}. If the form also asks for a size in pixels, enter it.`,
-        'Select “Resize the picture”.',
-        'Compare before and after, then download the picture.',
+        `Leave the limit at ${en}. Add a pixel size if needed.`,
+        'Click Resize image, compare, and download.',
       ],
       ...own.en,
     },
     ar: {
       title: `تصغير حجم الصورة إلى ${typed} مجانًا - ضغط الصورة`,
       h1: `تصغير حجم الصورة إلى ${ar}`,
-      intro: `تقبل نماذج كثيرة صورًا لا يتجاوز حجمها ${typed}. اختر صورتك وستجد الأداة أفضل جودة تناسب هذا الحجم. تعمل الأداة داخل متصفحك.`,
+      intro: `صغّر صورتك إلى ${typed} أو أقل بأفضل جودة ممكنة. لا تُرفع صورتك.`,
       howTo: [
-        'اختر صورتك، أو أفلِتها فوق الأداة.',
-        `اترك الحد ${ar}. وإذا طلب النموذج مقاسًا بالبكسل أيضًا، فاكتبه.`,
-        'اضغط «غيّر حجم الصورة».',
-        'قارن الصورة قبل وبعد، ثم نزّلها.',
+        `اترك الحد ${ar}. وإذا طلب النموذج مقاسًا بالبكسل، فاكتبه أيضًا.`,
+        'اضغط «غيّر حجم الصورة»، قارن ثم نزّل.',
       ],
       ...own.ar,
     },
@@ -124,24 +55,20 @@ const inPixels = (width: number, height: number): Readonly<Record<Locale, PageCo
     en: {
       title: `Resize image to ${en} pixels online free`,
       h1: `Resize an image to ${en} pixels`,
-      intro: `Get a picture that is exactly ${String(width)} pixels wide and ${String(height)} pixels high. Show all of it, with room added where the shape differs, or fill the size and cut off the sides. It all happens in your browser.`,
+      intro: `Get an image exactly ${String(width)} pixels wide and ${String(height)} pixels high. Show all of it with space around it, or fill the size and cut off the sides. Nothing is uploaded.`,
       howTo: [
-        'Choose your picture, or drop it on the tool.',
-        `Leave the size at ${String(width)} by ${String(height)}, and choose what happens if the shape differs.`,
-        'Select “Resize the picture”.',
-        'Compare before and after, then download the picture.',
+        'If the shape differs, show the whole image or fill the size.',
+        'Click Resize image, compare, and download.',
       ],
       ...own.en,
     },
     ar: {
       title: `تغيير حجم الصورة إلى ${ar} بكسل مجانًا`,
       h1: `تغيير حجم الصورة إلى ${ar} بكسل`,
-      intro: `احصل على صورة عرضها ${String(width)} بكسل وارتفاعها ${String(height)} بكسل بالضبط. أظهِر الصورة كاملة مع مساحة حولها عند اختلاف الشكل، أو املأ المقاس مع قص الأطراف الزائدة. تعمل الأداة داخل متصفحك.`,
+      intro: `احصل على صورة عرضها ${String(width)} بكسل وارتفاعها ${String(height)} بكسل بالضبط. أظهرها كاملة مع مساحة حولها، أو املأ المقاس مع قص الأطراف. لا تُرفع صورتك.`,
       howTo: [
-        'اختر صورتك، أو أفلِتها فوق الأداة.',
-        `اترك العرض ${String(width)} والارتفاع ${String(height)}، واختر ما يحدث إذا اختلف الشكل.`,
-        'اضغط «غيّر حجم الصورة».',
-        'قارن الصورة قبل وبعد، ثم نزّلها.',
+        'اختر ما يحدث إذا اختلف الشكل: إظهار الصورة كاملة أو ملء المقاس.',
+        'اضغط «غيّر حجم الصورة»، قارن ثم نزّل.',
       ],
       ...own.ar,
     },
@@ -153,37 +80,79 @@ export const resizeImage: ToolContent<Locale> = {
     en: {
       title: 'Resize image online free - by pixels or to a size in KB',
       description:
-        'Resize an image to exact pixels, or reduce its file size to a number of KB for a form with a limit. Free, and your picture is never uploaded.',
+        'Resize an image to exact pixels, or reduce its file size to a limit in KB for an upload form. Free, no sign-up, and nothing is uploaded.',
       h1: 'Resize an image',
       intro:
-        'Give a picture an exact size in pixels, reduce the image size in KB, or both. To compress an image, set the largest size the file may have. You see it before and after, and it all happens in your browser.',
+        'Set an exact size in pixels, reduce the image size in KB, or do both. To compress an image, enter the largest file size it may have. Nothing is uploaded.',
       howTo: [
-        'Choose your picture, or drop it on the tool.',
-        'Enter a size in pixels, a limit in kilobytes, or both.',
-        'Select “Resize the picture”.',
-        'Compare before and after, then download the picture.',
+        'Enter a size in pixels, a limit in KB, or both.',
+        'Click Resize image, compare, and download.',
       ],
-      faq: faq.en,
+      faq: [
+        {
+          question: 'How do I get an image under a number of KB?',
+          answer:
+            "Choose “Maximum size in KB” and enter the limit. JPG quality is lowered only as far as needed. If that isn't enough, the image gets fewer pixels too.",
+        },
+        {
+          question: 'My form asks for exact pixels. What do I choose?',
+          answer:
+            '“Exact size in pixels”. If the shape differs, “Show the whole image” adds white space around it and “Fill the size” cuts off the sides.',
+        },
+        {
+          question: 'Can any image reach a small limit?',
+          answer:
+            "Almost any, but small limits cost detail. If it can't be done, you get the smallest version and its size. Choose JPG, since PNG has no quality to lower.",
+        },
+        { question: 'Is my image uploaded?', answer: "No. It's resized on your device." },
+      ],
+      goodToKnow: [
+        'JPG, PNG, WebP, GIF and BMP work, and HEIC in browsers that can show it, such as Safari. You get a JPG or a PNG.',
+        'Location, date and camera details are removed.',
+        'With both exact pixels and a tight limit, the result may have fewer pixels than you asked for. Its size is shown.',
+        'One KB is 1,000 bytes here, so the result also fits where 1,024 are counted.',
+      ],
     },
     ar: {
       title: 'تغيير حجم الصورة أونلاين مجانًا - بالبكسل أو بالكيلو بايت',
       description:
-        'غيّر حجم الصورة بالبكسل، أو اضغطها لتناسب حدًا بالكيلو بايت مثل 100 أو 200 في نموذج أو طلب. مجانًا ومن دون حساب، ولا تُرفع صورتك أبدًا.',
+        'غيّر حجم الصورة بالبكسل، أو صغّرها إلى حد بالكيلو بايت ليقبلها نموذج أو طلب إلكتروني. مجانًا وبدون تسجيل، ولا تُرفع صورتك أبدًا.',
       h1: 'تغيير حجم الصورة',
       intro:
-        'امنح الصورة مقاسًا محددًا بالبكسل، أو اختر تصغير حجم الصورة إلى حدّ بالكيلو بايت، أو كليهما. وعند ضغط الصورة تختار الأداة أفضل جودة تناسب هذا الحد. وترى الصورة قبل وبعد، ولا تغادر متصفحك.',
+        'حدّد مقاس الصورة بالبكسل، أو اختر تصغير حجم الصورة إلى حد بالكيلو بايت، أو كليهما. عند ضغط الصورة تحصل على أفضل جودة تناسب الحد. لا تُرفع صورتك.',
       howTo: [
-        'اختر صورتك، أو أفلِتها فوق الأداة.',
-        'اكتب مقاسًا بالبكسل، أو حدًا بالكيلوبايت، أو كليهما.',
-        'اضغط «غيّر حجم الصورة».',
-        'قارن الصورة قبل وبعد، ثم نزّلها.',
+        'اكتب المقاس بالبكسل، أو الحد بالكيلوبايت، أو كليهما.',
+        'اضغط «غيّر حجم الصورة»، قارن ثم نزّل.',
       ],
-      faq: faq.ar,
+      faq: [
+        {
+          question: 'كيف أجعل الصورة أقل من عدد معين من الكيلوبايت؟',
+          answer:
+            'اختر «حجم أقصى بالكيلوبايت» واكتب الحد. تنخفض جودة JPG بقدر الحاجة فقط، وإن لم يكفِ ذلك يقل عدد البكسلات أيضًا.',
+        },
+        {
+          question: 'يطلب النموذج مقاسًا محددًا بالبكسل. ماذا أختار؟',
+          answer:
+            '«مقاس محدد بالبكسل». وإذا اختلف الشكل، يضيف «إظهار الصورة كاملة» مساحة بيضاء حولها، ويقص «ملء المقاس» الأطراف.',
+        },
+        {
+          question: 'هل تصل كل صورة إلى حجم صغير جدًا؟',
+          answer:
+            'تقريبًا كلها، لكن على حساب التفاصيل. وإن تعذّر ذلك، تحصل على أصغر نسخة مع حجمها. اختر JPG، لأن جودة PNG لا تُخفَّض.',
+        },
+        { question: 'هل تُرفع صورتي؟', answer: 'لا. يتغير حجمها على جهازك.' },
+      ],
+      goodToKnow: [
+        'تُقبل صيغ JPG وPNG وWebP وGIF وBMP، وHEIC في المتصفحات التي تعرضها مثل Safari. والنتيجة JPG أو PNG.',
+        'يُحذف من الصورة مكان التقاطها وتاريخها وبيانات الكاميرا.',
+        'إذا طلبت مقاسًا محددًا مع حد صغير، فقد تقل البكسلات عما طلبت. يظهر المقاس مع النتيجة.',
+        'الكيلوبايت هنا 1000 بايت، فتناسب النتيجة أيضًا من يحسبه 1024.',
+      ],
     },
   },
   summary: {
-    en: 'Give a picture a size in pixels, or a limit such as 100 KB.',
-    ar: 'حدّد مقاس الصورة بالبكسل، أو حدًا لحجمها مثل 100 كيلوبايت.',
+    en: 'Set an image to exact pixels, or under a limit such as 100 KB.',
+    ar: 'حدّد مقاس الصورة بالبكسل، أو حدًا مثل 100 كيلوبايت.',
   },
   keywords: {
     en: [
@@ -214,69 +183,60 @@ export const resizeImage: ToolContent<Locale> = {
   },
   labels: {
     en: {
-      start: 'Resize the picture',
-      working: 'Resizing your picture…',
-      done: 'Your picture is ready.',
+      start: 'Resize image',
+      working: 'Resizing…',
+      done: 'Your image is ready',
       options: {
         size: {
           label: 'Size in pixels',
-          choices: { keep: 'Keep the size it has', exact: 'Exact size in pixels' },
+          choices: { keep: 'Keep the current size', exact: 'Exact size in pixels' },
         },
-        width: { label: 'Width, in pixels' },
-        height: { label: 'Height, in pixels' },
+        width: { label: 'Width in pixels' },
+        height: { label: 'Height in pixels' },
         fit: {
           label: 'If the shape differs',
-          choices: { fit: 'Show all of it', crop: 'Fill the size' },
-          hints: {
-            fit: 'Adds room around the picture.',
-            crop: 'Cuts off what is too much at the sides.',
-          },
+          choices: { fit: 'Show the whole image', crop: 'Fill the size' },
+          hints: { fit: 'Adds space around the image.', crop: 'Cuts off the sides.' },
         },
         limit: {
-          label: 'Size of the file',
-          choices: { none: 'Best quality', most: 'At most a number of kilobytes' },
+          label: 'File size',
+          choices: { none: 'Best quality', most: 'Maximum size in KB' },
         },
-        kilobytes: { label: 'Largest size, in KB' },
+        kilobytes: { label: 'Maximum size in KB' },
         format: {
           label: 'Format',
           choices: { jpg: 'JPG', png: 'PNG' },
           hints: {
-            jpg: 'Small files. See-through parts become white.',
-            png: 'Exact, with larger files. Keeps see-through parts.',
+            jpg: 'Small files. Transparent areas turn white.',
+            png: 'Exact, but larger. Keeps transparency.',
           },
         },
       },
     },
     ar: {
       start: 'غيّر حجم الصورة',
-      working: 'جارٍ تغيير حجم صورتك…',
-      done: 'صورتك جاهزة.',
+      working: 'جارٍ تغيير الحجم…',
+      done: 'صورتك جاهزة',
       options: {
         size: {
           label: 'المقاس بالبكسل',
-          choices: { keep: 'الاحتفاظ بالمقاس الحالي', exact: 'مقاس محدد بالبكسل' },
+          choices: { keep: 'المقاس الحالي', exact: 'مقاس محدد بالبكسل' },
         },
         width: { label: 'العرض بالبكسل' },
         height: { label: 'الارتفاع بالبكسل' },
         fit: {
           label: 'إذا اختلف الشكل',
           choices: { fit: 'إظهار الصورة كاملة', crop: 'ملء المقاس' },
-          hints: {
-            fit: 'تُضاف مساحة حول الصورة.',
-            crop: 'تُقصّ الأطراف الزائدة.',
-          },
+          hints: { fit: 'تُضاف مساحة حول الصورة.', crop: 'تُقص الأطراف.' },
         },
-        limit: {
-          label: 'حجم الملف',
-          choices: { none: 'أفضل جودة', most: 'عدد محدد من الكيلوبايت على الأكثر' },
-        },
-        kilobytes: { label: 'أكبر حجم بالكيلوبايت' },
+        limit: { label: 'حجم الملف', choices: { none: 'أفضل جودة', most: 'حجم أقصى بالكيلوبايت' } },
+        kilobytes: { label: 'الحجم الأقصى بالكيلوبايت' },
         format: {
           label: 'الصيغة',
           choices: { jpg: 'JPG', png: 'PNG' },
           hints: {
             jpg: 'ملفات صغيرة. تصبح الأجزاء الشفافة بيضاء.',
-            png: 'مطابقة تمامًا، وملفاتها أكبر. تبقى الأجزاء الشفافة.',
+            png: 'مطابقة للأصل لكنها أكبر. تبقى الشفافية.',
           },
         },
       },

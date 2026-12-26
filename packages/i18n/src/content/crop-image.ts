@@ -6,98 +6,85 @@ export const cropImage: ToolContent<Locale> = {
     en: {
       title: 'Crop image online free - crop a photo to an exact size',
       description:
-        'Crop a photo by drawing a box on it, or to an exact size in pixels or centimetres. You can also crop an image to a circle. Free and without upload.',
+        'Crop a photo with a box, or to an exact size in pixels or centimetres. You can also crop an image to a circle. Free, and nothing is uploaded.',
       h1: 'Crop an image',
       intro:
-        'Cut a picture down to the part that matters. Draw a box on it, keep a fixed shape such as a square, or ask for an exact size such as 4 × 6 cm. All of it happens in your browser.',
+        'Draw a box around the part to keep, choose a shape such as a square or circle, or set an exact size such as 4 × 6 cm. Nothing is uploaded.',
       howTo: [
-        'Choose a picture.',
-        'Draw a box around the part to keep. Pull its corners or edges to change it, and drag it to move it.',
-        'For a fixed shape or an exact size, choose one below the picture, such as “Square” or “4 × 6 cm”.',
-        'Select “Crop”, then download the picture.',
+        'Draw a box, then drag its corners to adjust it.',
+        'Or choose a shape or size, such as Square or 4 × 6 cm.',
+        'Click Crop image and download.',
       ],
       faq: [
         {
           question: 'How do I crop a photo to 4 × 6 cm?',
           answer:
-            'Choose “4 × 6 cm”. The box then keeps that shape while you move it. The picture gets 300 dots per inch, and that is written into the file, so a program that prints in actual size prints 4 by 6 centimetres. For other sizes, choose “Centimetres”.',
+            'Choose “4 × 6 cm” and move the box. The image is saved at 300 dpi, so it prints at that size when you print at actual size.',
         },
         {
           question: 'How do I crop an image to a circle?',
           answer:
-            'Choose “Circle”. The result is a PNG whose corners are see-through, so the picture looks round on any background. JPG cannot do that.',
+            "Choose Circle. You get a PNG with transparent corners, which JPG doesn't support.",
         },
         {
-          question: 'Does cropping make my photo less sharp?',
+          question: 'Does cropping make a photo less sharp?',
           answer:
-            'Not with “Any shape” or a fixed shape: the part you keep has as many pixels as before. With an exact size, a small box has to be enlarged. The tool tells you when that is so.',
-        },
-        {
-          question: 'Is the part that I cut off really gone?',
-          answer:
-            'Yes, from the new file. The picture is drawn anew with only the part you kept, and without the place or the camera that a phone stores. Your own file stays as it is.',
-        },
-        {
-          question: 'Can I use it without a mouse?',
-          answer:
-            'Yes. Draw with a finger on a phone. On a keyboard, go to the box with the Tab key: the arrow keys move it, and together with Shift they change its size.',
+            "Not with a free or fixed shape: the pixels you keep are unchanged. With an exact size, a small box has to be enlarged, and you're told when that happens.",
         },
         {
           question: 'Is this right for a passport photo?',
           answer:
-            'The tool gives the size you choose, and nothing more. What a photo for a document has to look like differs from place to place, so check the rules of the office that asks for it.',
+            'You get the size you choose, nothing more. Rules differ by country, so check what the office asks for.',
         },
+        { question: 'Is my image uploaded?', answer: "No. It's cropped on your device." },
+      ],
+      goodToKnow: [
+        "The part you cut off isn't in the new file, and neither are location and camera details. Your original isn't changed.",
+        'With a keyboard, Tab goes to the box, arrow keys move it, and Shift with an arrow key resizes it.',
       ],
     },
     ar: {
       title: 'قص الصور أونلاين مجانًا - قص الصورة بمقاس محدد',
       description:
-        'قص الصورة برسم إطار عليها، أو بمقاس محدد بالبكسل أو السنتيمتر مثل 4×6، أو بشكل دائري. مجانًا ومن دون حساب، ولا تغادر الصورة جهازك.',
+        'قص الصورة برسم مربع عليها، أو بمقاس محدد بالبكسل أو السنتيمتر مثل 4×6، أو بشكل دائري. مجانًا وبدون تسجيل، ولا تُرفع صورتك أبدًا.',
       h1: 'قص الصور',
       intro:
-        'أبقِ من الصورة الجزء المهم فقط. ارسم إطارًا عليها، أو اختر شكلًا ثابتًا مثل المربع، أو مقاسًا محددًا مثل 4×6 سم. ويحدث كل ذلك داخل متصفحك.',
+        'ارسم مربعًا حول الجزء الذي تريده، أو اختر شكلًا مثل المربع أو الدائرة، أو مقاسًا محددًا: مثلًا قص الصورة 4×6 سم. لا تُرفع صورتك.',
       howTo: [
-        'اختر صورة.',
-        'ارسم إطارًا حول الجزء الذي تريد إبقاءه. اسحب زواياه أو حوافه لتغييره، واسحبه من داخله لتحريكه.',
-        'لشكل ثابت أو مقاس محدد، اختر ما تريد من أسفل الصورة، مثل «مربع» أو «4 × 6 سم».',
-        'اضغط «قص الصورة»، ثم نزّلها.',
+        'ارسم مربعًا، ثم اسحب زواياه لتعديله.',
+        'أو اختر شكلًا أو مقاسًا، مثل «مربع» أو «4 × 6 سم».',
+        'اضغط «قص الصورة» ثم نزّلها.',
       ],
       faq: [
         {
           question: 'كيف أقص الصورة بمقاس 4×6؟',
           answer:
-            'اختر «4 × 6 سم»، فيحافظ الإطار على هذا الشكل عندما تحرّكه. تحصل الصورة على 300 نقطة في البوصة، وتكتب الأداة ذلك في الملف، فيطبعها أي برنامج يطبع بالحجم الفعلي بعرض 4 وارتفاع 6 سنتيمترات. ولمقاس آخر اختر «بالسنتيمتر».',
+            'اختر «4 × 6 سم» وحرّك المربع. تُحفظ الصورة بدقة 300 نقطة في البوصة، فتُطبع بهذا المقاس عندما تطبعها بالحجم الفعلي.',
         },
         {
           question: 'كيف أقص الصورة بشكل دائري؟',
-          answer:
-            'اختر «دائرة». تكون النتيجة صورة PNG زواياها شفافة، فتبدو دائرية فوق أي خلفية. ولا تستطيع JPG ذلك.',
+          answer: 'اختر «دائرة». تحصل على صورة PNG زواياها شفافة، وهو ما لا تدعمه JPG.',
         },
         {
-          question: 'هل تفقد الصورة وضوحها بعد القص؟',
+          question: 'هل يقل وضوح الصورة بعد القص؟',
           answer:
-            'لا مع «أي شكل» أو الأشكال الثابتة: يحتفظ الجزء الباقي بعدد بكسلاته. أما مع المقاس المحدد فيحتاج الإطار الصغير إلى تكبير، وتخبرك الأداة عندما يحدث ذلك.',
-        },
-        {
-          question: 'هل يُحذف الجزء المقصوص فعلًا؟',
-          answer:
-            'نعم، من الملف الجديد. ترسم الأداة الصورة من جديد بالجزء الذي أبقيته فقط، ومن دون المكان ونوع الكاميرا اللذين يحفظهما الهاتف. ويبقى ملفك الأصلي كما هو.',
-        },
-        {
-          question: 'هل تعمل الأداة من دون فأرة؟',
-          answer:
-            'نعم. ارسم بإصبعك على الهاتف. وبلوحة المفاتيح انتقل إلى الإطار بمفتاح Tab: تحرّكه الأسهم، وتغيّر حجمه مع Shift.',
+            'لا مع الشكل الحر أو الثابت، إذ تبقى البكسلات كما هي. أما مع مقاس محدد فقد تُكبَّر مساحة صغيرة، وستعرف متى يحدث ذلك.',
         },
         {
           question: 'هل تصلح النتيجة لصورة جواز السفر؟',
           answer:
-            'تعطيك الأداة المقاس الذي تختاره، ولا شيء أكثر. وتختلف شروط صور الوثائق من مكان إلى آخر، فراجع شروط الجهة التي تطلبها.',
+            'تحصل على المقاس الذي تختاره فقط. تختلف الشروط من بلد إلى آخر، فراجع ما تطلبه الجهة.',
         },
+        { question: 'هل تُرفع صورتي؟', answer: 'لا. يجري القص على جهازك.' },
+      ],
+      goodToKnow: [
+        'الجزء المقصوص ليس في الملف الجديد، ولا مكان التصوير ولا بيانات الكاميرا. ولا تتغير صورتك الأصلية.',
+        'بلوحة المفاتيح، ينقلك Tab إلى المربع وتحركه الأسهم، ويغيّر Shift مع سهم حجمه.',
       ],
     },
   },
   summary: {
-    en: 'Cut a photo to a part, an exact size or a circle.',
+    en: 'Crop to a part, an exact size or a circle.',
     ar: 'قص جزءًا من الصورة، أو بمقاس محدد، أو بشكل دائري.',
   },
   keywords: {
@@ -106,14 +93,14 @@ export const cropImage: ToolContent<Locale> = {
   },
   labels: {
     en: {
-      start: 'Crop',
-      working: 'Cropping your picture…',
-      done: 'Your picture is ready.',
+      start: 'Crop image',
+      working: 'Cropping…',
+      done: 'Your image is ready',
       options: {
         shape: {
           label: 'Shape and size',
           choices: {
-            free: 'Any shape',
+            free: 'Free shape',
             '1x1': 'Square',
             '4x5': '4:5',
             '3x2': '3:2',
@@ -131,19 +118,19 @@ export const cropImage: ToolContent<Locale> = {
         height: { label: 'Height in pixels' },
         format: {
           label: 'Format',
-          choices: { same: 'Like the original', jpg: 'JPG', png: 'PNG' },
+          choices: { same: 'Same as the original', jpg: 'JPG', png: 'PNG' },
         },
       },
     },
     ar: {
       start: 'قص الصورة',
-      working: 'جارٍ قص صورتك…',
-      done: 'صورتك جاهزة.',
+      working: 'جارٍ القص…',
+      done: 'صورتك جاهزة',
       options: {
         shape: {
           label: 'الشكل والمقاس',
           choices: {
-            free: 'أي شكل',
+            free: 'شكل حر',
             '1x1': 'مربع',
             '4x5': '4:5',
             '3x2': '3:2',
@@ -159,10 +146,7 @@ export const cropImage: ToolContent<Locale> = {
         heightCm: { label: 'الارتفاع بالسنتيمتر' },
         width: { label: 'العرض بالبكسل' },
         height: { label: 'الارتفاع بالبكسل' },
-        format: {
-          label: 'الصيغة',
-          choices: { same: 'مثل الأصل', jpg: 'JPG', png: 'PNG' },
-        },
+        format: { label: 'الصيغة', choices: { same: 'صيغة الأصل', jpg: 'JPG', png: 'PNG' } },
       },
     },
   },

@@ -22,10 +22,9 @@ describe('createPartsTranslator', () => {
   });
 
   test('uses the plural form of the locale', () => {
-    expect(createPartsTranslator('ar')('tool.howTo', { count: 3 })).toEqual([
-      { type: 'text', text: 'طريقة الاستخدام في ' },
+    expect(createPartsTranslator('ar')('files.pages', { count: 3 })).toEqual([
       { type: 'value', text: '3' },
-      { type: 'text', text: ' خطوات' },
+      { type: 'text', text: ' صفحات' },
     ]);
   });
 });

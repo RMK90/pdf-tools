@@ -27,6 +27,8 @@ export interface PageContent {
   readonly intro: string;
   readonly howTo: readonly string[];
   readonly faq: readonly Question[];
+  /** Rare facts, one line each: what is kept, what is lost, limits. Below the questions. */
+  readonly goodToKnow: readonly string[];
   /** Pages for an exact need have them. */
   readonly details?: Details;
 }

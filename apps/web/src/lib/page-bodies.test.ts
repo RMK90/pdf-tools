@@ -66,12 +66,13 @@ describe.each(siteLocales)('in %s', (locale) => {
 
   test('every figure on those pages was measured', () => {
     for (const page of bodies.filter((one) => one.variant && one.locale === locale)) {
-      const { details, faq } = contentOf(page);
+      const { details, faq, goodToKnow } = contentOf(page);
       const texts = [
         ...(details?.items.map(({ text }) => text) ?? []),
         details?.note ?? '',
         details?.next.text ?? '',
         ...faq.map(({ question, answer }) => `${question} ${answer}`),
+        ...goodToKnow,
       ];
       const allowed = measuredFigures(locale);
       const unknown = texts.flatMap((text) =>

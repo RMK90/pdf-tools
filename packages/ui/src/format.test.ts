@@ -14,7 +14,7 @@ test('a saving rounds down, so that a small change never reads as none or as all
 
 test('sizes use the unit words of the catalogue, in Arabic «ميجابايت»', () => {
   expect(formatBytes('en', 2_500_000)).toBe('2.5 MB');
-  expect(formatBytes('en', 16_000)).toBe('16 kB');
+  expect(formatBytes('en', 16_000)).toBe('16 KB');
   expect(formatBytes('ar', 2_500_000)).toBe('2.5 ميجابايت');
   expect(formatBytes('ar', 16_000)).toBe('16 كيلوبايت');
 });

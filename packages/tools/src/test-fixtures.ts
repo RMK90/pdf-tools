@@ -25,6 +25,7 @@ const page: PageContent = {
   intro: 'I',
   howTo: ['S'],
   faq: [{ question: 'Q', answer: 'A' }],
+  goodToKnow: ['F'],
 };
 
 const labels: ToolLabels = { start: 'S', working: 'W', done: 'D', options: {} };

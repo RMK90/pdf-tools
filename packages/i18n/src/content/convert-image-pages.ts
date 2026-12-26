@@ -13,8 +13,13 @@ const [arJpg, arPng, arWebp] = (['jpg', 'png', 'webp'] as const).map(
 ) as [string, string, string];
 
 const note = {
-  en: `Sizes measured on one test photo of ${photoText('en').megapixels} megapixels, saved in each format.`,
-  ar: `قسنا الأحجام على صورة اختبار واحدة بدقة ${photoText('ar').megapixels} ميجابكسل، محفوظة بكل صيغة.`,
+  en: `Measured on one test photo of ${photoText('en').megapixels} megapixels, saved in each format.`,
+  ar: `قياسات على صورة اختبار واحدة بدقة ${photoText('ar').megapixels} ميجابكسل، محفوظة بكل صيغة.`,
+} as const;
+
+const uploaded = {
+  en: { question: 'Are my images uploaded?', answer: "No. They're converted on your device." },
+  ar: { question: 'هل تُرفع صوري؟', answer: 'لا. تُحوَّل على جهازك.' },
 } as const;
 
 interface Own {
@@ -24,10 +29,11 @@ interface Own {
   readonly items: readonly (readonly [name: string, text: string])[];
   readonly next: { readonly text: string; readonly variant?: Pair };
   readonly faq: readonly (readonly [question: string, answer: string])[];
+  readonly goodToKnow: readonly string[];
 }
 
 function pageOf(locale: Locale, from: string, to: string, own: Own): PageContent {
-  const { description, intro, howTo, items, next, faq } = own;
+  const { description, intro, howTo, items, next, faq, goodToKnow } = own;
   return {
     title:
       locale === 'en'
@@ -43,7 +49,8 @@ function pageOf(locale: Locale, from: string, to: string, own: Own): PageContent
       items: items.map(([name, text]) => ({ name, text })),
       next,
     },
-    faq: faq.map(([question, answer]) => ({ question, answer })),
+    faq: [...faq.map(([question, answer]) => ({ question, answer })), uploaded[locale]],
+    goodToKnow,
   };
 }
 
@@ -51,172 +58,164 @@ export const convertImagePages: Readonly<Record<Pair, Readonly<Record<Locale, Pa
   'png-to-jpg': {
     en: pageOf('en', 'PNG', 'JPG', {
       description:
-        'Turn PNG pictures into JPG files that are far smaller for photos and open everywhere. Several at once, free, and nothing is ever uploaded.',
+        'Turn PNG images into JPG files that are far smaller for photos and open everywhere. Several at once, free, and nothing is ever uploaded.',
       intro:
-        'A photo saved as PNG is many times larger than it needs to be. Save it as JPG here, one picture or a whole folder of them, right in your browser.',
-      howTo: [
-        'Add your PNG pictures.',
-        'Leave the format at JPG and select “Convert”.',
-        'Download the picture, or all of them in one ZIP file.',
-      ],
+        'A photo saved as PNG is many times larger than it needs to be. Save it as JPG, one image or a whole folder at once.',
+      howTo: ['Add your PNG images.', 'Click Convert images, then download each one or a ZIP.'],
       items: [
-        ['Size', `Our photo took ${enPng} as PNG and ${enJpg} as JPG.`],
+        ['File size', `Our photo was ${enPng} as PNG and ${enJpg} as JPG.`],
         [
-          'See-through parts',
-          'JPG has none. They become white, so a logo without a background gets a white box around it.',
+          'Transparent areas',
+          'They turn white, so a logo without a background gets a white box around it.',
         ],
         ['Sharp edges', 'Letters and thin lines can get faint smudges. Keep screenshots as PNG.'],
       ],
       next: { text: 'Need to go the other way?', variant: 'jpg-to-png' },
       faq: [
         [
-          'Why did the size of my screenshot hardly change?',
-          'PNG is made for pictures with large areas of one colour, and is already small there. JPG saves room on photos, where every pixel is a little different.',
+          'Why did my screenshot hardly get smaller?',
+          'PNG is already small for large areas of one colour. JPG saves space on photos, where every pixel is a little different.',
         ],
         [
-          'Can I choose another colour than white behind my logo?',
-          'Not here. Put the logo on the background you want in a drawing program first, then convert it.',
+          'Can I put another colour than white behind my logo?',
+          'Not here. Place the logo on the background you want in a drawing program first, then convert it.',
         ],
+      ],
+      goodToKnow: [
+        'JPG is saved at high quality, and on a photo you see no difference at normal size.',
+        'Nearly every upload form and print shop accepts JPG. Fewer accept PNG.',
+        'Keep the PNG if you plan to edit the image again.',
       ],
     }),
     ar: pageOf('ar', 'PNG', 'JPG', {
       description:
-        'حوّل صور PNG إلى JPG لتصبح الصور الفوتوغرافية أصغر بكثير وتفتح في كل مكان. عدة صور معًا، مجانًا ومن دون حساب، ولا يُرفع شيء إلى الإنترنت.',
+        'حوّل صور PNG إلى JPG لتصبح الصور الفوتوغرافية أصغر بكثير وتفتح في كل مكان. عدة صور معًا، مجانًا وبدون تسجيل، ولا يُرفع شيء إلى الإنترنت.',
       intro:
-        'الصورة الفوتوغرافية المحفوظة بصيغة PNG أكبر مما تحتاج بمرات. احفظها هنا بصيغة JPG، صورة واحدة أو مجموعة كاملة، داخل متصفحك مباشرة.',
-      howTo: [
-        'أضف صور PNG.',
-        'اترك الصيغة على JPG واضغط «حوّل».',
-        'نزّل الصورة، أو كل الصور في ملف ZIP واحد.',
-      ],
+        'الصورة الفوتوغرافية بصيغة PNG أكبر مما تحتاج بمرات. احفظها بصيغة JPG، صورة واحدة أو مجموعة كاملة معًا.',
+      howTo: ['أضف صور PNG.', 'اضغط «حوّل الصور»، ثم نزّل كل صورة وحدها أو ملف ZIP.'],
       items: [
-        ['الحجم', `بلغت صورتنا ${arPng} بصيغة PNG و${arJpg} بصيغة JPG.`],
-        [
-          'الأجزاء الشفافة',
-          'لا توجد في JPG، فتصبح بيضاء. لذلك يظهر حول الشعار الذي لا خلفية له مربع أبيض.',
-        ],
+        ['حجم الملف', `بلغت صورتنا ${arPng} بصيغة PNG و${arJpg} بصيغة JPG.`],
+        ['الأجزاء الشفافة', 'تصبح بيضاء، فيظهر حول الشعار الذي لا خلفية له مربع أبيض.'],
         ['الحواف الحادة', 'قد تظهر شوائب خفيفة حول الحروف والخطوط الرفيعة. اترك لقطات الشاشة PNG.'],
       ],
-      next: { text: 'هل تريد العكس؟', variant: 'jpg-to-png' },
+      next: { text: 'تريد العكس؟', variant: 'jpg-to-png' },
       faq: [
         [
-          'لماذا لم يتغير حجم لقطة الشاشة تقريبًا؟',
-          'صُممت PNG للصور التي فيها مساحات كبيرة بلون واحد، وهي صغيرة فيها أصلًا. أما JPG فتوفّر في الصور الفوتوغرافية، حيث يختلف كل بكسل قليلًا عن جاره.',
+          'لماذا لم تصغر لقطة الشاشة إلا قليلًا؟',
+          'لأن PNG صغيرة أصلًا مع المساحات الواسعة من لون واحد. أما JPG فتوفّر المساحة في الصور الفوتوغرافية، حيث يختلف كل بكسل قليلًا.',
         ],
         [
-          'هل يمكنني اختيار لون غير الأبيض خلف الشعار؟',
+          'هل يمكن وضع لون غير الأبيض خلف الشعار؟',
           'ليس هنا. ضع الشعار على الخلفية التي تريدها في برنامج رسم أولًا، ثم حوّله.',
         ],
+      ],
+      goodToKnow: [
+        'تُحفظ JPG بجودة عالية، ولا ترى فرقًا في صورة فوتوغرافية بالحجم العادي.',
+        'تقبل كل النماذج ومحلات الطباعة تقريبًا صيغة JPG، ويقبل PNG عدد أقل منها.',
+        'احتفظ بصورة PNG إذا كنت ستعدّلها لاحقًا.',
       ],
     }),
   },
   'jpg-to-png': {
     en: pageOf('en', 'JPG', 'PNG', {
       description:
-        'Save JPG photos as PNG for programs and forms that take nothing else. Works on many files at a time, free, and your photos stay on your device.',
+        'Save JPG photos as PNG for programs and forms that accept nothing else. Works on many files at once, free, and nothing is uploaded.',
       intro:
-        'Some programs, printers and games ask for PNG. This turns your JPG into one without losing anything more. It does not remove the background of a picture.',
-      howTo: [
-        'Choose the JPG photos you want to change.',
-        'Check that PNG is chosen, then select “Convert”.',
-        'Save the new files. A ZIP holds them all if there are several.',
-      ],
+        "Some programs, printers and games ask for PNG. Convert your JPG without losing anything more. The background isn't removed.",
+      howTo: ['Add your JPG photos.', 'Click Convert images, then download each one or a ZIP.'],
       items: [
-        ['File size', `Expect more, not less: ${enJpg} as JPG became ${enPng} as PNG.`],
-        [
-          'Quality',
-          'It stays as it is. PNG keeps every pixel of the JPG, with any smudges that the JPG had.',
-        ],
+        ['File size', `It grows: ${enJpg} as JPG became ${enPng} as PNG.`],
+        ['Quality', 'Unchanged. PNG keeps every pixel of the JPG, including any smudges it had.'],
         [
           'Background',
-          'It stays too. PNG can hold see-through parts, but converting does not make any.',
+          "Unchanged. PNG can hold transparent areas, but converting doesn't make any.",
         ],
       ],
       next: { text: 'Is the file now too large? Go back with this page:', variant: 'png-to-jpg' },
       faq: [
         [
-          'Does a JPG look better once it is a PNG?',
-          'No. What a JPG has lost does not come back. The gain is only that nothing more is lost when you edit the PNG and save it again and again.',
+          'Does a JPG look better as a PNG?',
+          "No. What the JPG lost doesn't come back. But nothing more is lost when you edit the PNG and save it again.",
         ],
         [
           'Will I get a transparent background?',
-          'No. White stays white. To make a background see-through, you need a program that cuts out the subject.',
+          'No, white stays white. For that you need a program that cuts out the subject.',
         ],
+      ],
+      goodToKnow: [
+        'Location and camera details in the photo are removed.',
+        'Photos taken sideways come out the right way up.',
+        "If a form only complains about the file size, compress the JPG instead. PNG won't help.",
       ],
     }),
     ar: pageOf('ar', 'JPG', 'PNG', {
       description:
-        'احفظ صور JPG بصيغة PNG للبرامج والنماذج التي لا تقبل غيرها. تعمل الأداة على ملفات كثيرة معًا، مجانًا، وتبقى صورك على جهازك.',
+        'احفظ صور JPG بصيغة PNG للبرامج والنماذج التي لا تقبل غيرها. حوّل ملفات كثيرة معًا، مجانًا وبدون تسجيل، وتبقى صورك على جهازك.',
       intro:
-        'تطلب بعض البرامج والطابعات والألعاب صيغة PNG. تحوّل هذه الصفحة صورة JPG إليها من دون أن تفقد شيئًا إضافيًا. وهي لا تزيل خلفية الصورة.',
-      howTo: [
-        'اختر صور JPG التي تريد تغييرها.',
-        'تأكد من اختيار PNG، ثم اضغط «حوّل».',
-        'احفظ الملفات الجديدة. وإذا كانت عدة ملفات، تجدها كلها في ملف ZIP.',
-      ],
+        'تطلب بعض البرامج والطابعات والألعاب صيغة PNG. حوّل صورة JPG إليها من دون أن تفقد شيئًا إضافيًا. ولا تُزال خلفية الصورة.',
+      howTo: ['أضف صور JPG.', 'اضغط «حوّل الصور»، ثم نزّل كل صورة وحدها أو ملف ZIP.'],
       items: [
-        ['حجم الملف', `توقّع زيادة لا نقصانًا: ${arJpg} بصيغة JPG صارت ${arPng} بصيغة PNG.`],
-        ['الجودة', 'تبقى كما هي. تحتفظ PNG بكل بكسل من صورة JPG، ومعه أي شوائب كانت فيها.'],
-        ['الخلفية', 'تبقى أيضًا. تستطيع PNG حفظ أجزاء شفافة، لكن التحويل لا يصنعها.'],
+        ['حجم الملف', `يزيد: ${arJpg} بصيغة JPG صارت ${arPng} بصيغة PNG.`],
+        ['الجودة', 'لا تتغير. تحتفظ PNG بكل بكسل من صورة JPG، ومعه أي شوائب كانت فيها.'],
+        ['الخلفية', 'لا تتغير. تستطيع PNG حفظ أجزاء شفافة، لكن التحويل لا يصنعها.'],
       ],
-      next: { text: 'هل صار الملف كبيرًا جدًا؟ ارجع عبر هذه الصفحة:', variant: 'png-to-jpg' },
+      next: { text: 'صار الملف كبيرًا جدًا؟ ارجع عبر هذه الصفحة:', variant: 'png-to-jpg' },
       faq: [
         [
           'هل تتحسن صورة JPG عندما تصبح PNG؟',
-          'لا. ما فقدته صورة JPG لا يعود. الفائدة الوحيدة أنها لا تفقد المزيد عندما تعدّل صورة PNG وتحفظها مرة بعد مرة.',
+          'لا، ما فقدته لا يعود. لكنها لا تفقد المزيد عندما تعدّل صورة PNG وتحفظها من جديد.',
         ],
         [
           'هل أحصل على خلفية شفافة؟',
-          'لا. يبقى الأبيض أبيض. ولجعل الخلفية شفافة تحتاج إلى برنامج يقص العنصر من الصورة.',
+          'لا، يبقى الأبيض أبيض. تحتاج لذلك إلى برنامج يقص العنصر من الصورة.',
         ],
+      ],
+      goodToKnow: [
+        'يُحذف من الصورة مكان التقاطها وبيانات الكاميرا.',
+        'الصور الملتقطة بالعرض تظهر بالاتجاه الصحيح.',
+        'إذا كانت مشكلة النموذج في حجم الملف فقط، فاضغط صورة JPG بدلًا من تحويلها، لأن PNG أكبر.',
       ],
     }),
   },
   'webp-to-jpg': {
     en: pageOf('en', 'WebP', 'JPG', {
       description:
-        'Got a WebP from a website that your program will not open? Change it to JPG here, one or many. Free, no account, and the files stay with you.',
+        "Got a WebP from a website that your program won't open? Change it to JPG here, one or many. Free, no sign-up, and the files stay with you.",
       intro:
-        'Websites like WebP because it is small. Older programs, printers and upload forms often refuse it. As a JPG, the same picture opens practically anywhere.',
-      howTo: [
-        'Drop the WebP files on the tool, or pick them from your folder.',
-        'JPG is already chosen. Select “Convert”.',
-        'Download the result, or the ZIP with every picture in it.',
-      ],
+        'Websites like WebP because it is small, but older programs, printers and upload forms often refuse it. As a JPG, the same image opens practically anywhere.',
+      howTo: ['Add your WebP files.', 'Click Convert images, then download each one or a ZIP.'],
       items: [
-        ['How large it gets', `The test photo grew from ${enWebp} as WebP to ${enJpg} as JPG.`],
-        [
-          'How it looks',
-          'It is saved once more, at a high quality. You should not see a difference on a photo.',
-        ],
-        ['Moving pictures', 'A JPG cannot move. You get the first picture of a moving WebP.'],
+        ['File size', `Our test photo grew from ${enWebp} as WebP to ${enJpg} as JPG.`],
+        ['Quality', "It's saved again at high quality. You shouldn't see a difference on a photo."],
+        ['Animation', "A JPG can't move. You get the first frame of an animated WebP."],
       ],
-      next: { text: 'For a logo or a drawing with see-through parts:', variant: 'webp-to-png' },
+      next: { text: 'For a logo or a drawing with transparent areas:', variant: 'webp-to-png' },
       faq: [
         [
-          'Why do pictures I save from websites end in .webp?',
-          'The site sends that format to make its pages load faster, and your browser saves what it was sent. Nothing is wrong with the picture.',
+          'Why do images I save from websites end in .webp?',
+          'The site sends that format so its pages load faster, and your browser saves what it was sent. Nothing is wrong with the image.',
         ],
         [
-          'Is it enough to rename the file to .jpg?',
-          'No. The name changes, but what is inside does not. Some programs look inside and still refuse it.',
+          'Can I just rename the file to .jpg?',
+          "No. The name changes, but the content doesn't, and some programs still refuse it.",
         ],
+      ],
+      goodToKnow: [
+        'Transparent areas turn white.',
+        'Location and camera details, if there are any, are removed.',
+        "Need it in a document? You don't have to convert first: WebP can go straight into a PDF.",
       ],
     }),
     ar: pageOf('ar', 'WebP', 'JPG', {
       description:
-        'هل حفظت صورة WebP من موقع ولا يفتحها برنامجك؟ غيّرها هنا إلى JPG، صورة واحدة أو صورًا كثيرة. مجانًا ومن دون حساب، وتبقى الملفات عندك.',
+        'هل حفظت صورة WebP من موقع ولا يفتحها برنامجك؟ غيّرها هنا إلى JPG، صورة واحدة أو صورًا كثيرة. مجانًا وبدون تسجيل، وتبقى الملفات عندك.',
       intro:
-        'تفضّل المواقع صيغة WebP لأن ملفاتها صغيرة، لكن البرامج القديمة والطابعات ونماذج الرفع ترفضها كثيرًا. أما بصيغة JPG فتفتح الصورة نفسها في كل مكان تقريبًا.',
-      howTo: [
-        'أفلِت ملفات WebP فوق الأداة، أو اخترها من مجلدك.',
-        'صيغة JPG مختارة مسبقًا. اضغط «حوّل».',
-        'نزّل النتيجة، أو ملف ZIP وفيه كل الصور.',
-      ],
+        'تفضّل المواقع صيغة WebP لصغر ملفاتها، لكن البرامج القديمة والطابعات ونماذج الرفع ترفضها كثيرًا. أما JPG فتفتح في كل مكان تقريبًا.',
+      howTo: ['أضف ملفات WebP.', 'اضغط «حوّل الصور»، ثم نزّل كل صورة وحدها أو ملف ZIP.'],
       items: [
-        ['كم يصبح حجمها', `كبرت صورة الاختبار من ${arWebp} بصيغة WebP إلى ${arJpg} بصيغة JPG.`],
-        ['كيف تبدو', 'تُحفظ مرة أخرى بجودة عالية، ولا يُفترض أن تلاحظ فرقًا في صورة فوتوغرافية.'],
-        ['الصور المتحركة', 'لا تتحرك صورة JPG. تحصل على أول صورة من ملف WebP المتحرك.'],
+        ['حجم الملف', `كبرت صورة الاختبار من ${arWebp} بصيغة WebP إلى ${arJpg} بصيغة JPG.`],
+        ['الجودة', 'تُحفظ من جديد بجودة عالية، ولا يُفترض أن تلاحظ فرقًا في صورة فوتوغرافية.'],
+        ['الحركة', 'لا تتحرك صورة JPG. تحصل على اللقطة الأولى من ملف WebP المتحرك.'],
       ],
       next: { text: 'لشعار أو رسم فيه أجزاء شفافة:', variant: 'webp-to-png' },
       faq: [
@@ -225,65 +224,62 @@ export const convertImagePages: Readonly<Record<Pair, Readonly<Record<Locale, Pa
           'يرسل الموقع هذه الصيغة لتُفتح صفحاته أسرع، ويحفظ متصفحك ما وصله. ولا عيب في الصورة.',
         ],
         [
-          'هل يكفي أن أغيّر اسم الملف إلى ‎.jpg؟',
-          'لا. يتغير الاسم ولا يتغير ما في داخله. وتنظر بعض البرامج إلى الداخل فترفضه أيضًا.',
+          'هل يكفي تغيير اسم الملف إلى ‎.jpg؟',
+          'لا. يتغير الاسم ولا يتغير المحتوى، وتبقى بعض البرامج ترفضه.',
         ],
+      ],
+      goodToKnow: [
+        'تصبح الأجزاء الشفافة بيضاء.',
+        'يُحذف مكان التصوير وبيانات الكاميرا، إن وُجدت.',
+        'تحتاجها في مستند؟ لا داعي للتحويل أولًا: يمكن وضع WebP في ملف PDF مباشرة.',
       ],
     }),
   },
   'webp-to-png': {
     en: pageOf('en', 'WebP', 'PNG', {
       description:
-        'Make a PNG from a WebP and keep its see-through parts, for logos, stickers and drawings. Free for any number of files, all on your own device.',
+        'Make a PNG from a WebP and keep its transparent areas, for logos, stickers and drawings. Free for any number of files, and nothing is uploaded.',
       intro:
-        'For a logo, a sticker or a drawing, PNG is the safe choice: clear parts stay clear and edges stay clean. The background of a photo is not removed.',
-      howTo: [
-        'Pick your WebP pictures.',
-        'Keep PNG as the new format and select “Convert”.',
-        'Save the PNG. Several arrive together as a ZIP.',
-      ],
+        "PNG is the safe choice for a logo, a sticker or a drawing: transparent areas stay transparent and edges stay clean. A photo's background isn't removed.",
+      howTo: ['Add your WebP images.', 'Click Convert images, then download each one or a ZIP.'],
       items: [
+        ['Transparent areas', 'They stay transparent. A solid background stays too.'],
+        ['Quality', 'Every pixel you see in the WebP is in the PNG.'],
         [
-          'Clear parts',
-          'They stay see-through. A WebP with a solid background keeps that background, since converting does not remove one.',
-        ],
-        ['Detail', 'Every pixel you see in the WebP is in the PNG.'],
-        [
-          'Room it takes',
-          `Little for flat colours, a lot for photos: the test photo went from ${enWebp} to ${enPng}.`,
+          'File size',
+          `Small for flat colours, large for photos: our test photo went from ${enWebp} to ${enPng}.`,
         ],
       ],
       next: { text: 'For photos, this pair gives much smaller files:', variant: 'webp-to-jpg' },
       faq: [
         [
-          'My sticker moves. What happens to it?',
-          'The PNG shows its first picture and does not move.',
+          'My sticker is animated. What happens to it?',
+          "The PNG shows its first frame and doesn't move.",
         ],
         [
           'Can I edit the PNG afterwards?',
           'Yes, in nearly every drawing program, and saving it again costs no quality.',
         ],
       ],
+      goodToKnow: [
+        "If the WebP already had smudges from being compressed, they're in the PNG too.",
+        'Older office programs open PNG but not WebP.',
+        'For a website, keep the WebP. It loads faster.',
+        'Location and camera details, if there are any, are removed.',
+      ],
     }),
     ar: pageOf('ar', 'WebP', 'PNG', {
       description:
-        'اصنع صورة PNG من WebP مع بقاء أجزائها الشفافة، للشعارات والملصقات والرسوم. مجانًا لأي عدد من الملفات، وكل ذلك على جهازك وحده.',
+        'اصنع صورة PNG من WebP مع بقاء أجزائها الشفافة، للشعارات والملصقات والرسوم. مجانًا وبدون تسجيل لأي عدد من الملفات، ولا تُرفع صورك أبدًا.',
       intro:
-        'للشعار أو الملصق أو الرسم، صيغة PNG هي الخيار الآمن: تبقى الأجزاء الشفافة شفافة والحواف نظيفة. ولا تُزال خلفية الصور الفوتوغرافية.',
-      howTo: [
-        'اختر صور WebP.',
-        'اترك الصيغة الجديدة على PNG واضغط «حوّل».',
-        'احفظ صورة PNG. وتصل الصور المتعددة معًا في ملف ZIP.',
-      ],
+        'صيغة PNG هي الخيار الآمن للشعار أو الملصق أو الرسم: تبقى الأجزاء الشفافة شفافة والحواف نقية. ولا تُزال خلفية الصور الفوتوغرافية.',
+      howTo: ['أضف صور WebP.', 'اضغط «حوّل الصور»، ثم نزّل كل صورة وحدها أو ملف ZIP.'],
       items: [
+        ['الأجزاء الشفافة', 'تبقى شفافة، وتبقى الخلفية المصمتة كما هي أيضًا.'],
+        ['الجودة', 'كل بكسل تراه في WebP موجود في PNG.'],
         [
-          'الأجزاء الشفافة',
-          'تبقى شفافة. أما صورة WebP ذات الخلفية المصمتة فتحتفظ بخلفيتها، لأن التحويل لا يزيل الخلفية.',
-        ],
-        ['التفاصيل', 'كل بكسل تراه في WebP موجود في PNG.'],
-        [
-          'مساحة التخزين',
-          `قليلة للألوان المسطحة وكبيرة للصور الفوتوغرافية: انتقلت صورة الاختبار من ${arWebp} إلى ${arPng}.`,
+          'حجم الملف',
+          `صغير للألوان المسطحة وكبير للصور الفوتوغرافية: انتقلت صورة الاختبار من ${arWebp} إلى ${arPng}.`,
         ],
       ],
       next: {
@@ -291,72 +287,78 @@ export const convertImagePages: Readonly<Record<Pair, Readonly<Record<Locale, Pa
         variant: 'webp-to-jpg',
       },
       faq: [
-        ['ملصقي متحرك. ماذا يحدث له؟', 'تُظهر صورة PNG أول صورة منه ولا تتحرك.'],
+        ['ملصقي متحرك. ماذا يحدث له؟', 'تُظهر صورة PNG لقطته الأولى ولا تتحرك.'],
         [
           'هل أستطيع تعديل صورة PNG بعد ذلك؟',
           'نعم، في معظم برامج الرسم، ولا يفقدها الحفظ من جديد شيئًا من جودتها.',
         ],
+      ],
+      goodToKnow: [
+        'إذا كانت في صورة WebP شوائب من ضغطها، فستبقى في PNG.',
+        'تفتح برامج المكتب القديمة صور PNG ولا تفتح WebP.',
+        'إذا كانت الصورة لموقع إلكتروني، فاحتفظ بصيغة WebP، لأنها تُحمَّل أسرع.',
+        'يُحذف مكان التصوير وبيانات الكاميرا، إن وُجدت.',
       ],
     }),
   },
   'jfif-to-jpg': {
     en: pageOf('en', 'JFIF', 'JPG', {
       description:
-        'Change JFIF to JPG with no loss at all: it is the same kind of picture under another ending. Do a whole batch for free, without uploading it.',
+        "Change JFIF to JPG with no loss at all: it's the same kind of image with another ending. Convert a whole batch for free, with nothing uploaded.",
       intro:
-        'Windows sometimes saves pictures from the web with the ending .jfif, and then forms turn them away. Inside, they are ordinary JPG files. This gives them the ending that everything knows.',
-      howTo: [
-        'Add the .jfif files.',
-        'Select “Convert”. There is nothing to set.',
-        'Download them with the ending .jpg.',
-      ],
+        'Windows sometimes saves images from the web with the ending .jfif, and forms refuse them. Inside, they are ordinary JPG files. Give them the ending that everything knows.',
+      howTo: ['Add the .jfif files.', "Click Convert images. There's nothing to set."],
       items: [
-        [
-          'What changes',
-          'Only the ending of the name. The picture inside is handed over untouched.',
-        ],
-        ['What it costs', 'Nothing: no pixel changes, and the file has exactly the same size.'],
+        ['What changes', 'Only the ending of the name.'],
+        ['What it costs', 'Nothing. No pixel changes, and the file size stays exactly the same.'],
         [
           'What stays inside',
-          'Everything, also a place or a date if the file holds one. To remove those, use the tool that resizes images.',
+          'Everything, including a location or a date if the file has one. Resize the image to remove those.',
         ],
       ],
-      next: { text: 'For other kinds of pictures, use the page for all formats:' },
+      next: { text: 'For other formats, use the main page:' },
       faq: [
         [
           'What is a JFIF file?',
-          'JFIF is the name of the standard way to store a JPG picture. Practically every JPG file follows it. The ending only shows up because of a setting in Windows.',
+          'JFIF is the standard way to store a JPG, and practically every JPG follows it. The ending only shows up because of a Windows setting.',
         ],
         [
           'Could I just rename it myself?',
-          'Yes, that does the same. This page saves you the work for many files, and where a phone or a company computer does not let you change the ending.',
+          "Yes, the result is the same. This saves time with many files, or on a phone or work computer that won't let you change the ending.",
         ],
+      ],
+      goodToKnow: [
+        'JPG, JPEG, JFIF and JPE are four endings for the same format.',
+        "Because the image isn't saved again, you can do this as often as you like.",
+        'To avoid .jfif when you save an image, type .jpg at the end of the name yourself.',
       ],
     }),
     ar: pageOf('ar', 'JFIF', 'JPG', {
       description:
-        'غيّر JFIF إلى JPG من دون أي فقد: إنها الصورة نفسها بامتداد آخر. حوّل صورة أو مجموعة كاملة مجانًا ومن دون رفعها إلى الإنترنت.',
+        'غيّر JFIF إلى JPG من دون أي فقد: إنها الصورة نفسها بامتداد آخر. حوّل صورة أو مجموعة كاملة مجانًا وبدون تسجيل، ومن دون رفعها إلى الإنترنت.',
       intro:
-        'يحفظ نظام Windows أحيانًا صور المواقع بالامتداد ‎.jfif فترفضها النماذج. وهي في داخلها ملفات JPG عادية. تعطيها هذه الصفحة الامتداد الذي تعرفه كل البرامج.',
-      howTo: ['أضف ملفات ‎.jfif.', 'اضغط «حوّل». لا يوجد ما تضبطه.', 'نزّلها بالامتداد ‎.jpg.'],
+        'يحفظ Windows أحيانًا صور المواقع بالامتداد ‎.jfif فترفضها النماذج. وهي في داخلها ملفات JPG عادية. أعطها الامتداد الذي تعرفه كل البرامج.',
+      howTo: ['أضف ملفات ‎.jfif.', 'اضغط «حوّل الصور»، ولا يوجد ما تضبطه.'],
       items: [
-        ['ما الذي يتغير', 'الامتداد فقط. وتحصل على الصورة التي في الداخل كما هي.'],
-        ['ما الذي تخسره', 'لا شيء: لا يتغير أي بكسل، ويبقى حجم الملف نفسه تمامًا.'],
-        [
-          'ما الذي يبقى في الداخل',
-          'كل شيء، حتى المكان أو التاريخ إن كان الملف يحملهما. ولحذفهما استخدم أداة تغيير حجم الصورة.',
-        ],
+        ['ما الذي يتغير', 'امتداد الاسم فقط.'],
+        ['ما الذي تخسره', 'لا شيء. لا يتغير أي بكسل، ويبقى حجم الملف نفسه تمامًا.'],
+        ['ما الذي يبقى في الداخل', 'كل شيء، حتى المكان والتاريخ إن وُجدا. ولحذفهما غيّر حجم الصورة.'],
       ],
-      next: { text: 'لأنواع الصور الأخرى، استخدم صفحة كل الصيغ:' },
+      next: { text: 'للصيغ الأخرى، استخدم الصفحة الرئيسية للأداة:' },
       faq: [
         [
           'ما هو ملف JFIF؟',
-          'اسم الطريقة القياسية لحفظ صورة JPG، وتتبعها كل ملفات JPG تقريبًا. ولا يظهر هذا الامتداد إلا بسبب إعداد في Windows.',
+          'إنه الطريقة القياسية لحفظ صورة JPG، وتتبعها كل ملفات JPG تقريبًا. ولا يظهر هذا الامتداد إلا بسبب إعداد في Windows.',
         ],
         [
           'هل يمكنني تغيير الاسم بنفسي؟',
-          'نعم، والنتيجة نفسها. توفّر عليك هذه الصفحة العمل عندما تكون الملفات كثيرة، أو عندما لا يسمح لك الهاتف أو جهاز العمل بتغيير الامتداد.',
+          'نعم، والنتيجة نفسها. وهذا أسرع مع ملفات كثيرة، أو على هاتف أو جهاز عمل لا يسمح بتغيير الامتداد.',
         ],
+      ],
+      goodToKnow: [
+        'JPG وJPEG وJFIF وJPE أربعة امتدادات للصيغة نفسها.',
+        'لا تُحفظ الصورة من جديد، فيمكنك تكرار ذلك كما تشاء.',
+        'لتتجنب ‎.jfif عند حفظ صورة، اكتب ‎.jpg في نهاية الاسم بنفسك.',
       ],
     }),
   },
