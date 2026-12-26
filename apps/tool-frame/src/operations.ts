@@ -11,6 +11,7 @@ import { targetBytes } from './compress-plan.ts';
 import { planCrops } from './cropping.ts';
 import { resultName } from './names.ts';
 import { pageSuffix, partSuffix } from './split-plan.ts';
+import { hasCanvasInWorkers } from './pictures/connect.ts';
 import { imagesToPdf, resizeImage } from './pictures/operations.ts';
 import { batesStamps, stampPlanners, type StampPlanner } from './stamping.ts';
 import type { LocalOperation, NamedBlob, Output, Task, WorkspaceSetup } from './workspace.ts';
@@ -258,6 +259,7 @@ function onDemand(load: () => Promise<LocalOperation>): WorkspaceSetup['operate'
       await load();
       await (await import('./pictures/connect.ts')).prepare();
     },
+    isApart: hasCanvasInWorkers,
   };
 }
 

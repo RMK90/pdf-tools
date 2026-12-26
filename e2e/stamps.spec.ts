@@ -391,6 +391,44 @@ for (const locale of both) {
   });
 }
 
+for (const [width, height] of [
+  [1280, 900],
+  [390, 844],
+] as const) {
+  test(`header-footer: places lie inside the page, and what they say can be read, at ${String(width)}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    const { frame, ui } = await open(page, 'header-footer');
+    const sheet = await ui.stage.boundingBox();
+    if (sheet === null) throw new Error('No page');
+    const slots = frame.locator('[data-slot]');
+    await expect(slots).toHaveCount(6);
+    for (const slot of await slots.all()) {
+      const box = await slot.boundingBox();
+      if (box === null) throw new Error('No place');
+      expect(box.x).toBeGreaterThan(sheet.x + 1);
+      expect(box.y).toBeGreaterThan(sheet.y + 1);
+      expect(box.x + box.width).toBeLessThan(sheet.x + sheet.width - 1);
+      expect(box.y + box.height).toBeLessThan(sheet.y + sheet.height - 1);
+    }
+    await press(frame.getByRole('button', { name: ui.t('header.start.count') }));
+    const said = frame.locator('[data-slot-says=footerCenter]');
+    await expect(said).toHaveText('Page 1 of 3');
+    const letters = await said.evaluate((tag) => parseFloat(getComputedStyle(tag).fontSize));
+    expect(letters).toBeGreaterThanOrEqual(12);
+    // Beside the place, so that the page itself stays as the result will be.
+    const [tag, place] = [
+      await said.boundingBox(),
+      await frame.locator('[data-slot=footerCenter]').boundingBox(),
+    ];
+    expect((tag?.y ?? 0) + (tag?.height ?? 0)).toBeLessThanOrEqual((place?.y ?? 0) + 1);
+    // For the page in view.
+    await press(ui.later);
+    await expect(said).toHaveText('Page 2 of 3');
+  });
+}
+
 test('header-footer: buttons write page numbers and the date, and nobody types braces', async ({
   page,
 }) => {
@@ -409,7 +447,7 @@ test('header-footer: buttons write page numbers and the date, and nobody types b
   expect(textOf(pdf, 1)).toContain(String(new Date().getFullYear()));
 });
 
-test('header-footer: a ready start is one press, and leaves other places alone', async ({
+test('header-footer: a quick start is one press, and leaves other places alone', async ({
   page,
 }) => {
   const { frame, ui } = await open(page, 'header-footer');

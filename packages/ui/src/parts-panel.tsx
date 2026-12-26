@@ -1,4 +1,5 @@
 import { isolate } from '@pdf-tools/i18n';
+import type { ComponentChildren } from 'preact';
 import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { formatBytes } from './format.ts';
 import { Icon } from './icon.tsx';
@@ -33,13 +34,18 @@ type Note =
   | { readonly type: 'measuring'; readonly share: number }
   | { readonly type: 'too-large'; readonly pages: readonly number[]; readonly limit: number };
 
-/** Above the pages of a split: quick starts, and undo, redo and clearing. */
+const WAYS = ['every', 'pages', 'bookmarks', 'size'] as const;
+type Way = (typeof WAYS)[number];
+
+/** Beside the pages of a split: the ways to make the files at once, and undo, redo and clearing. */
 export function PartsTools({
   pages,
   onEdit,
   onPartsBySize,
 }: PanelProps & { readonly onPartsBySize: ToolModel['partsBySize'] }) {
   const { t } = useLanguage();
+  const waysId = useId();
+  const [way, setWay] = useState<Way>('every');
   const [every, setEvery] = useState(2);
   const [limit, setLimit] = useState(FIRST_LIMIT);
   const [note, setNote] = useState<Note>();
@@ -64,6 +70,56 @@ export function PartsTools({
     edit({ type: 'preset', preset: 'size', parts });
   };
   const count = pages.items.length;
+  /** Each way to make the files at once, with the field that belongs to it. */
+  const ways: Record<Way, { label: string; field?: ComponentChildren; act: () => void }> = {
+    every: {
+      label: t('parts.every'),
+      field: (
+        <NumberInput
+          label={t('parts.everyCount')}
+          value={every}
+          min={1}
+          max={Math.max(count, 1)}
+          isInteger
+          whenEmpty={1}
+          onChange={setEvery}
+        />
+      ),
+      act: () => {
+        setNote(undefined);
+        edit({ type: 'preset', preset: 'every', every });
+      },
+    },
+    pages: {
+      label: t('parts.single'),
+      act: () => {
+        setNote(undefined);
+        edit({ type: 'preset', preset: 'pages' });
+      },
+    },
+    bookmarks: {
+      label: t('parts.bookmarks'),
+      act: () => {
+        setNote(pages.chapters.length === 0 ? { type: 'no-bookmarks' } : undefined);
+        edit({ type: 'preset', preset: 'bookmarks' });
+      },
+    },
+    size: {
+      label: t('parts.bySize'),
+      field: (
+        <NumberInput
+          label={t('parts.sizeLimit')}
+          value={limit}
+          min={0.1}
+          max={500}
+          isInteger={false}
+          whenEmpty={FIRST_LIMIT}
+          onChange={setLimit}
+        />
+      ),
+      act: () => void startBySize(),
+    },
+  };
   const button = (label: string, onClick: () => void) => (
     <button
       type="button"
@@ -80,39 +136,33 @@ export function PartsTools({
   );
   return (
     <>
-      <div role="group" aria-label={t('parts.quick')} class="page-tools">
-        <NumberInput
-          label={t('parts.everyCount')}
-          value={every}
-          min={1}
-          max={Math.max(count, 1)}
-          isInteger
-          whenEmpty={1}
-          onChange={setEvery}
-        />
-        {button(t('parts.every'), () => {
-          setNote(undefined);
-          edit({ type: 'preset', preset: 'every', every });
+      <fieldset class="ways">
+        <legend>{t('parts.quick')}</legend>
+        {WAYS.map((name) => {
+          const { label, field, act } = ways[name];
+          return (
+            <div key={name} class="way" data-way={name} data-chosen={name === way}>
+              <label class="choice">
+                <input
+                  type="radio"
+                  name={waysId}
+                  checked={name === way}
+                  onChange={() => {
+                    setWay(name);
+                  }}
+                />
+                {label}
+              </label>
+              {name === way && (
+                <div class="way-content">
+                  {field}
+                  {button(t('parts.apply'), act)}
+                </div>
+              )}
+            </div>
+          );
         })}
-        {button(t('parts.bookmarks'), () => {
-          setNote(pages.chapters.length === 0 ? { type: 'no-bookmarks' } : undefined);
-          edit({ type: 'preset', preset: 'bookmarks' });
-        })}
-        {button(t('parts.single'), () => {
-          setNote(undefined);
-          edit({ type: 'preset', preset: 'pages' });
-        })}
-        <NumberInput
-          label={t('parts.sizeLimit')}
-          value={limit}
-          min={0.1}
-          max={500}
-          isInteger={false}
-          whenEmpty={FIRST_LIMIT}
-          onChange={setLimit}
-        />
-        {button(t('parts.bySize'), () => void startBySize())}
-      </div>
+      </fieldset>
       <NoteLine note={note} />
       <HistoryTools pages={pages} onEdit={onEdit}>
         {button(t('parts.clear'), () => {
@@ -283,7 +333,6 @@ export function PartsList({ pages, onEdit }: PanelProps) {
       <p class="parts-title">
         <strong>{t('parts.label')}</strong>
       </p>
-      <p class="hint">{t('parts.listKeys')}</p>
       <div
         ref={scroller}
         class="part-scroller"

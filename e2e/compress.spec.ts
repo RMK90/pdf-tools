@@ -45,7 +45,7 @@ function controls(frame: Frame, locale: Locale, id: string) {
     grayscale: frame.getByRole('checkbox', { name: options['grayscale']?.label ?? '' }),
     asPictures: button(t('size.asPictures')),
     report: frame.locator('.size-text'),
-    pictures: frame.locator('.size-frame canvas'),
+    pictures: frame.locator('.size-frame :is(canvas, img:not([hidden]))'),
     done: frame.getByRole('heading', { name: labels.done }),
     labels,
     t,

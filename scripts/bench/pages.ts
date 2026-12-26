@@ -258,10 +258,12 @@ const FOUR_PAGES_ON = `(async () => {
 
 /** Texts that are added to a file of 200 pages, two on every fourth page. */
 const TEXTS = 100;
+const BETWEEN_KEYS = { delay: 10 };
 
 /**
  * Types on a page, in regular and in bold, counting the longest time in which the page did not react, then saves a file
- * with 100 texts. The keys come as fast as the browser takes them, which no hand does.
+ * with 100 texts. A key comes every 10 ms, several times faster than any hand. Without a pause between
+ * them Chromium holds back timers for the sake of the keys, and this would measure the keys themselves.
  */
 async function measureTexts(browserName: string, type: Engine): Promise<TextTimes> {
   const browser = await type.launch();
@@ -298,11 +300,11 @@ async function typeAndSave(page: Page, frame: Frame): Promise<TextTimes> {
     await add.click();
     const text = `Text ${String(count)} الاسم محمد`;
     // The first one by key, to measure typing. The others as if pasted.
-    if (count === 1) await page.keyboard.type(text.repeat(10));
+    if (count === 1) await page.keyboard.type(text.repeat(10), BETWEEN_KEYS);
     else await page.keyboard.insertText(text);
     // A new box takes the weight of the last one, so every other box is bold.
     await page.keyboard.press('ControlOrMeta+b');
-    if (count === 1) await page.keyboard.type(text.repeat(10));
+    if (count === 1) await page.keyboard.type(text.repeat(10), BETWEEN_KEYS);
     await page.keyboard.press('Escape');
     // Four pages on, by one call: a hundred real clicks would take longer than all else.
     if (count % 2 === 0 && count < TEXTS) await frame.evaluate(FOUR_PAGES_ON);
@@ -358,20 +360,22 @@ async function measure(browserName: string, type: Engine, splitsAll: boolean): P
     );
 
     const splitting = await openTool(browser, 'split', files.long);
+    await splitting.frame.locator('[data-way=pages] input').check();
     const parts = await traced(
       splitting.frame,
       'plan 2000 parts',
       await splitting.frame.evaluate<WorkTimes>(
-        measureClick(t('parts.single'), t('parts.made', { count: 2000 })),
+        measureClick(t('parts.apply'), t('parts.made', { count: 2000 })),
       ),
     );
     const sizing = await openTool(browser, 'split', files.large);
+    await sizing.frame.locator('[data-way=size] input').check();
     // Eleven files of at most 10 MB, the size that the tool starts with.
     const bySize = await traced(
       sizing.frame,
       'parts by size',
       await sizing.frame.evaluate<WorkTimes>(
-        measureClick(t('parts.bySize'), t('parts.made', { count: 11 })),
+        measureClick(t('parts.apply'), t('parts.made', { count: 11 })),
       ),
     );
     await sizing.page.close();

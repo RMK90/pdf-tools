@@ -10,10 +10,10 @@ import { collect, generatePdf } from '../../fixtures/pdf.ts';
 import { photoJpeg } from '../../fixtures/pictures.ts';
 
 /**
- * Takes a picture of every tool with a page or picture to work on, in the window as people see it
- * after choosing a file, and prints where its parts are. Needs "pnpm build" first.
+ * Takes a picture of every tool, in the window as people see it after choosing a file, and prints
+ * where its parts are. With --results, the result as well. Needs "pnpm build" first.
  *
- *   node scripts/design/stages.ts --out=<folder> [--locale=ar] [--tool=crop] [--label=before]
+ *   node scripts/design/stages.ts --out=<folder> [--locale=ar] [--tool=crop,split] [--label=before]
  */
 const { values } = parseArgs({
   options: {
@@ -21,6 +21,7 @@ const { values } = parseArgs({
     locale: { type: 'string', default: 'en' },
     tool: { type: 'string' },
     label: { type: 'string', default: 'after' },
+    results: { type: 'boolean', default: false },
   },
 });
 const { origins } = loadSiteConfig(process.env);
@@ -45,13 +46,20 @@ const made = (name: string, bytes: Uint8Array, mimeType = 'application/pdf') => 
   mimeType,
   buffer: Buffer.from(bytes),
 });
+const photo = (name: string, size: [number, number]) =>
+  made(name, photoJpeg({ size }), 'image/jpeg');
+const only = values.tool?.split(',');
 const filesFor = (id: string) => {
-  if (id === 'crop-image')
-    return [made('photo.jpg', photoJpeg({ size: [1200, 800] }), 'image/jpeg')];
+  if (id === 'images-to-pdf' || id === 'convert-image' || id === 'compress-image') {
+    return [photo('photo.jpg', [1200, 800]), photo('tall.jpg', [900, 1200])];
+  }
+  if (id === 'crop-image' || id === 'resize-image') return [photo('photo.jpg', [1200, 800])];
+  if (id === 'merge') return [pdf('first.pdf', 3), pdf('second.pdf', 4)];
   if (id === 'fill-form') return [made('form.pdf', fixture('form-detailed').make())];
   if (id === 'compare') return [pdf('before.pdf', 3), pdf('after.pdf', 4)];
   return [pdf('report.pdf', 8)];
 };
+const AT_ONCE = 6;
 const sizes = [
   { name: '1280', viewport: { width: 1280, height: 900 } },
   { name: '390', viewport: { width: 390, height: 844 } },
@@ -62,19 +70,24 @@ try {
   mkdirSync(values.out, { recursive: true });
   const pages = buildPages(tools, ['en', 'ar']).filter(
     ({ id, locale, tool, variant }) =>
+      tool !== undefined &&
       locale === values.locale &&
       !variant &&
-      (values.tool === undefined || id === values.tool) &&
-      (tool?.run.stage !== undefined || tool?.run.cropsPicture === true || id === 'compare'),
+      (only === undefined || only.includes(id)),
   );
   const shoot = async (page: Page, id: string, address: string, size: string) => {
     await page.goto(origins.shell + encodeURI(address));
     const frame = page.frameLocator('#tool-frame iframe');
     await frame.locator('input[type=file]').setInputFiles(filesFor(id));
     if (id === 'compare') await frame.locator('[data-action=start]').click();
-    const stage = frame.locator('.stage-scroller:visible, .picture-stage').first();
+    // What people see of their file: a page to work on, the grid of pages, or the small picture.
+    const stage = frame
+      .locator(
+        '.stage-scroller:visible, .page-scroller:visible, [data-view]:visible, .preview:visible',
+      )
+      .first();
     await stage.waitFor();
-    await page.waitForTimeout(2000);
+    await page.waitForTimeout(1200);
     const top = async (selector: string) => {
       const found = frame.locator(selector).first();
       if ((await found.count()) === 0) return undefined;
@@ -89,15 +102,41 @@ try {
       path: path.join(values.out, `${id}-${values.locale}-${size}-${values.label}.png`),
     });
   };
-  for (const { name, viewport } of sizes) {
-    await Promise.all(
-      pages.map(async ({ id, path: address }) => {
-        const page = await browser.newPage({ viewport });
-        await shoot(page, id, address, name);
+  /** Of the tools that can start without anything being typed or placed. */
+  const shootResult = async (page: Page, id: string, size: string) => {
+    const frame = page.frameLocator('#tool-frame iframe');
+    const start = frame.locator('[data-action=start]');
+    if ((await start.count()) === 0) return;
+    if (id === 'split') await frame.locator('[data-way=every] button').click();
+    if (id === 'extract-pages' || id === 'delete-pages') {
+      await frame.locator('[role=gridcell]').first().click();
+    }
+    if (id === 'protect') {
+      for (const field of await frame.locator('input[type=password]').all()) {
+        await field.fill('secret');
+      }
+    }
+    if (await start.isDisabled()) return;
+    await start.click();
+    await frame.locator('#tool a[download][data-kind=main], [data-answer]').first().waitFor();
+    await page.waitForTimeout(1200);
+    await page.screenshot({
+      path: path.join(values.out, `${id}-${values.locale}-${size}-${values.label}-result.png`),
+    });
+  };
+  const shots = pages.flatMap((page) => sizes.map((size) => ({ page, size })));
+  // A few at a time, so that none waits for the processor.
+  await Promise.all(
+    Array.from({ length: AT_ONCE }, async () => {
+      for (let shot = shots.shift(); shot !== undefined; shot = shots.shift()) {
+        const { page: at, size } = shot;
+        const page = await browser.newPage({ viewport: size.viewport });
+        await shoot(page, at.id, at.path, size.name);
+        if (values.results) await shootResult(page, at.id, size.name);
         await page.close();
-      }),
-    );
-  }
+      }
+    }),
+  );
 } finally {
   await browser.close();
   for (const server of servers) server.kill();

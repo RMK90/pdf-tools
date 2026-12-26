@@ -106,6 +106,8 @@ export interface WorkspaceSetup {
         readonly local: LocalOperation;
         /** Loads what only this work needs. A file is ready once it is there. */
         readonly prepare?: () => Promise<unknown>;
+        /** Whether a worker does it, so that it can also be tried out while people choose. */
+        readonly isApart?: () => boolean;
       };
   /**
    * For tools that take pictures: looks at one instead of opening it in the engine. Fails with the
@@ -157,8 +159,17 @@ export class Workspace implements ToolModel {
   #lastKey = 0;
   /** Ends what a job left running. */
   #job = new AbortController();
-  /** The one file a job made, to look at. It is opened when somebody does. */
-  #result: { readonly blob: Blob; open?: Omit<OpenFile, 'file'> } | undefined;
+  /** The files a job made, to look at. Each is opened when somebody does. */
+  #result:
+    | {
+        readonly blobs: readonly Blob[];
+        /** The one that a person just gave it. Forgotten with the result. */
+        readonly password: string | undefined;
+        open?: Omit<OpenFile, 'file'> & { readonly part: number };
+      }
+    | undefined;
+  /** Settles after the last question about a result. */
+  #looks: Promise<unknown> = Promise.resolve();
   /** Tells a job from the ones before it that were cancelled. */
   #jobNumber = 0;
 
@@ -380,10 +391,11 @@ export class Workspace implements ToolModel {
           : await operate(this.#engineSession().engine, task, onProgress);
       if (!isCurrent()) return;
       if ('parts' in output) {
+        this.#result = { blobs: output.parts.map(({ blob }) => blob), password: input.newPassword };
         const parts = output.parts.map(offer);
         this.#update({ job: { type: 'done', ...offer(output.archive), parts } });
       } else if ('blob' in output) {
-        this.#result = { blob: output.blob };
+        this.#result = { blobs: [output.blob], password: input.newPassword };
         this.#update({ job: { type: 'done', ...offer(output) } });
       } else {
         this.#update({ job: { type: 'answered', report: output.report } });
@@ -519,23 +531,78 @@ export class Workspace implements ToolModel {
     }
   }
 
-  async drawResult(page: number, fit: number): Promise<Thumbnail | undefined> {
+  drawResult(page: number, fit: number, part = 0): Promise<Thumbnail | undefined> {
+    return this.#inResult(part, (engine, id) => engine.renderPage(id, page, { fit }));
+  }
+
+  resultPages(part = 0): Promise<readonly PixelSize[] | undefined> {
+    return this.#inResult(part, async (engine, id) =>
+      (await engine.pageSizes(id)).map(([width, height]) => ({ width, height })),
+    );
+  }
+
+  /** One question after another, so that only one of many files is open at a time. */
+  #inResult<Found>(
+    part: number,
+    ask: (engine: RemoteEngine, id: DocumentId) => Promise<Found>,
+  ): Promise<Found | undefined> {
     const result = this.#result;
-    const [entry] = this.#state.files;
-    if (result === undefined || entry === undefined) return undefined;
-    const session = this.#engineSession();
-    try {
-      if (result.open?.session !== session) {
-        // It has the password of the file it was made from (D-043).
-        const password = this.#passwords.get(entry.key);
-        const id = await session.engine.open(new File([result.blob], ''), password);
-        // Somebody went on, or a second question was faster.
-        if (this.#result !== result || result.open?.session === session) {
-          await session.engine.close(id);
-        } else result.open = { session, id };
+    const { files } = this.#state;
+    const blob = result?.blobs[part];
+    // As many results as files belong to them in order. All others come from the first.
+    const entry = files[part] ?? files[0];
+    if (result === undefined || blob === undefined || entry === undefined) {
+      return Promise.resolve(undefined);
+    }
+    const answer = this.#looks.then(async () => {
+      // Somebody went on.
+      if (this.#result !== result) return undefined;
+      const session = this.#engineSession();
+      try {
+        if (result.open?.session !== session || result.open.part !== part) {
+          const before = result.open;
+          delete result.open;
+          if (before?.session === session) await session.engine.close(before.id);
+          // It has the password of the file it was made from (D-043), or its new one.
+          const password = result.password ?? this.#passwords.get(entry.key);
+          const id = await session.engine.open(new File([blob], ''), password);
+          if (this.#result !== result) {
+            await session.engine.close(id);
+            return undefined;
+          }
+          result.open = { session, id, part };
+        }
+        return await ask(session.engine, result.open.id);
+      } catch {
+        return undefined;
       }
-      if (result.open === undefined) return undefined;
-      return await session.engine.renderPage(result.open.id, page, { fit });
+    });
+    this.#looks = answer.then(ignore);
+    return answer;
+  }
+
+  async tryOut(
+    file: number,
+    options: OptionValues,
+    signal: AbortSignal,
+  ): Promise<number | undefined> {
+    const { operate } = this.#setup;
+    const entry = this.#state.files[file];
+    if (entry?.state.type !== 'ready' || !('local' in operate)) return undefined;
+    if (operate.isApart?.() !== true) return undefined;
+    const { file: picture } = entry;
+    const task = {
+      ids: [],
+      files: [picture],
+      names: [picture.name],
+      sizes: [picture.size],
+      options,
+      pages: undefined,
+      input: {},
+    };
+    try {
+      const output = await operate.local(task, ignore, signal);
+      return 'blob' in output ? output.blob.size : undefined;
     } catch {
       return undefined;
     }
@@ -603,6 +670,7 @@ export class Workspace implements ToolModel {
     this.#session?.end();
     this.#session = undefined;
     this.#queue = Promise.resolve();
+    this.#looks = Promise.resolve();
   }
 
   #endJob(): void {

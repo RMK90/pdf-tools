@@ -2,8 +2,9 @@ import { isolate } from '@pdf-tools/i18n';
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { formatBytes, formatPixels } from './format.ts';
 import { Icon } from './icon.tsx';
-import type { FileEntry, Thumbnail } from './model.ts';
+import type { FileEntry } from './model.ts';
 import { PasswordPrompt } from './password-prompt.tsx';
+import { Picture } from './picture.tsx';
 import { Parts, useLanguage } from './text.tsx';
 import { useReorder } from './use-reorder.ts';
 
@@ -13,11 +14,21 @@ interface Props {
   readonly onMove: (from: number, to: number) => void;
   readonly onRemove: (key: string) => void;
   readonly onUnlock: (key: string, password: string) => void;
+  /** Opens the closer look at a file. */
+  readonly onLook: (index: number) => void;
   /** The first and last number of each file, for the tool that numbers them. */
   readonly numbers?: readonly (readonly [first: string, last: string] | undefined)[];
 }
 
-export function FileList({ files, canReorder, onMove, onRemove, onUnlock, numbers }: Props) {
+export function FileList({
+  files,
+  canReorder,
+  onMove,
+  onRemove,
+  onUnlock,
+  onLook,
+  numbers,
+}: Props) {
   const { t } = useLanguage();
   const { list, rowProps } = useReorder(onMove);
   /** What to focus after the next change, since rows that move or go lose the focus. */
@@ -74,9 +85,20 @@ export function FileList({ files, canReorder, onMove, onRemove, onUnlock, number
                 <Icon name="handle" />
               </span>
             )}
-            <span class="preview" aria-hidden="true">
-              {state.type === 'ready' && state.thumbnail && <Picture of={state.thumbnail} />}
-            </span>
+            {state.type === 'ready' && state.thumbnail ? (
+              <button
+                type="button"
+                class="preview"
+                aria-label={t('files.look', { name })}
+                onClick={() => {
+                  onLook(index);
+                }}
+              >
+                <Picture of={state.thumbnail} />
+              </button>
+            ) : (
+              <span class="preview" aria-hidden="true" />
+            )}
             <div class="file-text">
               <p class="file-name">
                 <bdi data-name="">{file.name}</bdi>
@@ -149,12 +171,4 @@ function Details({ entry: { file, state } }: { entry: FileEntry }) {
       )}
     </p>
   );
-}
-
-export function Picture({ of: { width, height, pixels } }: { of: Thumbnail }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  useLayoutEffect(() => {
-    canvas.current?.getContext('2d')?.putImageData(new ImageData(pixels, width, height), 0, 0);
-  }, [pixels, width, height]);
-  return <canvas ref={canvas} width={width} height={height} />;
 }

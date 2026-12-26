@@ -107,7 +107,7 @@ for (const locale of both) {
           await expect(ui.report).toContainText(ui.t('size.reached', { target }));
           const [width = 0, height = 0] = sizeOf(bytes);
           await expect(ui.report).toContainText(formatPixels({ width, height }));
-          await expect(frame.locator('.size-frame canvas')).toHaveCount(2);
+          await expect(frame.locator('.size-frame :is(canvas, img:not([hidden]))')).toHaveCount(2);
         },
       });
     });

@@ -330,7 +330,7 @@ for (const locale of ['en', 'ar'] as const) {
     await expect(picker.locator('label')).toHaveText(t('files.chooseOne'));
     await expect(picker.locator('.hint')).toHaveText(t('files.hintOne'));
     await chooseFiles(frame, [pdfFile('report.pdf', 3)]);
-    await expect(picker.locator('label')).toHaveText(t('files.chooseOther'));
+    await expect(picker.locator('label')).toHaveText(t('files.change'));
     await frame.evaluate(() => {
       const file = new File(['x'], 'huge.pdf', { type: 'application/pdf' });
       Object.defineProperty(file, 'size', { value: 500_000_001 });

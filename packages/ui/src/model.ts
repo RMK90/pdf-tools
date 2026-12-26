@@ -270,8 +270,18 @@ export interface ToolModel {
   ): Promise<SizedParts | undefined>;
   /** A page of the first or second file, for tools that show several. Undefined if it cannot be drawn. */
   drawPage(file: number, page: number, fit: number): Promise<Thumbnail | undefined>;
-  /** A page of the file that was made, before it is saved. Undefined if it cannot be drawn. */
-  drawResult(page: number, fit: number): Promise<Thumbnail | undefined>;
+  /**
+   * A page of the file that was made, before it is saved, or of one of several. Undefined if it cannot
+   * be drawn.
+   */
+  drawResult(page: number, fit: number, part?: number): Promise<Thumbnail | undefined>;
+  /** The shapes of its pages. Undefined if it cannot be opened. */
+  resultPages(part?: number): Promise<readonly PixelSize[] | undefined>;
+  /**
+   * How large the first result would be for one of the pictures, in bytes. Made apart from any job, and
+   * only where that does not hold the page. Undefined otherwise.
+   */
+  tryOut(file: number, options: OptionValues, signal: AbortSignal): Promise<number | undefined>;
   /** What the options put where. Undefined if text has letters that no font has. */
   planStamps(options: OptionValues, input: WorkInput): Promise<StampInput | undefined>;
   /** Content of a stamp as it will be in the document. Undefined if it cannot be made. */

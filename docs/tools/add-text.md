@@ -50,7 +50,7 @@ tests beside the code, the `add-text-*` golden cases with `packages/golden/test/
 ## Speed
 
 `pnpm bench:pages --text` types on a page and saves 100 texts on 200 pages, within the budgets of SPECS 5.3.
-Every other box is bold. Measured on 2026-12-24 on the owner's computer, the slower of two runs:
+Every other box is bold. A key comes every 10 ms (D-126). Measured on 2026-12-24 on the owner's computer, the slower of two runs:
 
 | Browser | Typing and placing: longest stall | Saving | Saving: longest stall |
 | --- | --- | --- | --- |

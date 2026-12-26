@@ -146,8 +146,8 @@ test('a long text is shown in part and copied as a whole, and the frame does not
     await chooseFiles(frame, [file('long.pdf', bytes)]);
     await press(ui.start);
     await expect(ui.text).toBeVisible(WORK);
-    // Not the height of the document, which is that of the frame until the page has made it smaller.
-    heights.push(await frame.evaluate(() => document.querySelector('.job')?.clientHeight ?? 0));
+    // What the page around it can see.
+    heights.push(await page.locator('iframe').evaluate((element) => element.clientHeight));
     const whole = await copied(frame, () => press(ui.copy));
     expect(whole).toContain(`Long page ${String(pages)}`);
     expect((await ui.text.textContent())?.length).toBeLessThan(25_000);

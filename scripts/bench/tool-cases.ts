@@ -119,6 +119,30 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
       );
     },
   },
+  crop: {
+    files: whole,
+    prepare: async (frame) => {
+      await frame.locator('[data-fold=margins] > summary').click();
+      const top = frame.getByLabel('Top, in millimetres', { exact: true });
+      await top.fill('20');
+      await top.press('Enter');
+    },
+    engine: (engine, [file]) => {
+      if (file === undefined) throw new Error('No file');
+      const id = engine.open(file);
+      const crops = engine.pageSizes(id).map(([width, height], page) => ({
+        page,
+        box: [20, 20, width - 40, height - 40] as const,
+      }));
+      engine.save(engine.crop(id, crops));
+    },
+  },
+  'header-footer': {
+    files: whole,
+    // A number on every page, and the date.
+    prepare: (frame) =>
+      frame.getByRole('button', { name: 'Date at the top, page number at the bottom' }).click(),
+  },
   compare: {
     // The same content twice, so that every page is read and drawn, as for two versions.
     files: (folder, size) => {

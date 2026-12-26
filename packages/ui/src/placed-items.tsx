@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from 'preact/hooks';
-import { Picture } from './file-list.tsx';
+import { Picture } from './picture.tsx';
 import type { Thumbnail } from './model.ts';
 import { placeStyle } from './page-stage.tsx';
 import type { PageShape } from './pages.ts';

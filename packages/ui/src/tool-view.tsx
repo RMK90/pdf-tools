@@ -1,10 +1,11 @@
 import { isolate, locales, type Locale } from '@pdf-tools/i18n';
 import type { DocumentProperties, FormValues, PicturePixels } from '@pdf-tools/pdf-core';
 import type { FrameTool, PageGridSetup, ToolRunner } from '@pdf-tools/tools';
-import { render } from 'preact';
+import { render, type ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { FileList } from './file-list.tsx';
 import { FilePicker } from './file-picker.tsx';
+import { FileView, useLookAtFile } from './file-view.tsx';
 import { cropProblem, marginsOf, noCrop, type CropProblem } from './crop.ts';
 import { CropStage } from './crop-stage.tsx';
 import { batesFirsts, batesNumber } from './bates.ts';
@@ -14,6 +15,7 @@ import type { Box } from './placement.ts';
 import { addBoxes, noBoxes, redactMarks } from './redact-boxes.ts';
 import { RedactTool } from './redact-tool.tsx';
 import { PropertiesForm } from './properties-form.tsx';
+import { SamplePage } from './sample-page.tsx';
 import { HeaderSlots, HeaderStarts } from './header-slots.tsx';
 import { FormFill } from './form-fill.tsx';
 import { formatBytes } from './format.ts';
@@ -37,7 +39,9 @@ import { TextTool } from './text-tool.tsx';
 import { StampPicture, StampPreview, stampProblem, type StampProblem } from './stamp-preview.tsx';
 import { outputParts } from './split-parts.ts';
 import { LanguageProvider, Parts, useLanguage } from './text.tsx';
-import { fillsWindow, Fold, hasStage } from './workspace.tsx';
+import { ViewerProvider } from './viewer.tsx';
+import { willDo, type Will } from './will.ts';
+import { fillsWindow, Fold, hasStage, Workspace } from './workspace.tsx';
 
 export interface ToolViewProps {
   readonly tool: Pick<FrameTool, 'accepts' | 'multiFile' | 'limits' | 'run' | 'fields' | 'text'>;
@@ -55,7 +59,9 @@ export interface ToolViewProps {
 export function mountTool(root: Element, props: ToolViewProps): void {
   render(
     <LanguageProvider locale={props.locale}>
-      <ToolView {...props} />
+      <ViewerProvider>
+        <ToolView {...props} />
+      </ViewerProvider>
     </LanguageProvider>,
     root,
   );
@@ -161,7 +167,8 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
 
   const { t } = useLanguage();
   const isIdle = job.type === 'idle' || job.type === 'failed';
-  const fills = fillsWindow(tool.run, state);
+  const fills = fillsWindow(state);
+  const onLook = useLookAtFile(model, files);
   const change = (some: OptionValues) => {
     setOptions((current) => ({ ...current, ...some }));
   };
@@ -176,6 +183,7 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
         model.remove(key);
       }}
       onUnlock={(key, password) => void model.unlock(key, password)}
+      onLook={onLook}
       {...(tool.run.numbersFiles === true ? { numbers: numbersOf(state, options) } : {})}
     />
   );
@@ -189,18 +197,25 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
       }}
     />
   );
-  const gridOf = ({ file }: FileEntry, of: PagesState, setup: PageGridSetup, isAside = false) => (
+  const gridOf = (
+    { file }: FileEntry,
+    of: PagesState,
+    setup: PageGridSetup,
+    beside?: ComponentChildren,
+  ) => (
     <PageGrid
       pages={of}
       setup={setup}
       images={model.pageImages}
       name={isolate(file.name)}
-      isAside={isAside}
+      isAside={beside === undefined}
       onPartsBySize={(maxBytes, onProgress) => model.partsBySize(maxBytes, onProgress)}
       onEdit={(edit) => {
         model.editPages(edit);
       }}
-    />
+    >
+      {beside}
+    </PageGrid>
   );
   /** The tool with its page, and beside it whatever else can be chosen. */
   const stageTool = () => {
@@ -233,7 +248,7 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
             : t('pages.onSome', { count: pages.selected.size })
         }
       >
-        {gridOf(first, pages, grid, true)}
+        {gridOf(first, pages, grid)}
       </Fold>
     );
     const common = { key: fileKey, model, pages };
@@ -303,7 +318,9 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
             options={options}
             picture={undefined}
             firstFile={undefined}
-            over={(shape) => <HeaderSlots shape={shape} options={options} onOptions={change} />}
+            over={(shape, texts) => (
+              <HeaderSlots shape={shape} options={options} texts={texts} onOptions={change} />
+            )}
           >
             <HeaderStarts options={options} onOptions={change} />
             <OptionsPanel
@@ -322,8 +339,42 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
     }
   };
 
+  /** The other tools: the pages or the file, and beside it what can be chosen. */
+  const plainTool = () => {
+    const [first] = files;
+    const side = (
+      <>
+        {tool.multiFile && list}
+        {tool.run.asksNewPassword === true && <NewPassword handle={newPassword} />}
+        {tool.run.operation === 'pdf-to-images' && pages !== undefined && (
+          <SamplePage model={model} pages={pages} dpi={Number(options['dpi'])} />
+        )}
+        {panel}
+        {tool.run.editsProperties === true &&
+          options['what'] !== 'remove' &&
+          shownProperties !== undefined && (
+            <PropertiesForm values={shownProperties} onChange={setProperties} />
+          )}
+      </>
+    );
+    if (grid !== undefined && pages !== undefined && first !== undefined) {
+      return gridOf(first, pages, grid, side);
+    }
+    return (
+      <Workspace
+        stage={<FileView run={tool.run} model={model} files={files} options={options} />}
+        side={side}
+      />
+    );
+  };
+
   return (
-    <div class="tool" data-fills={fills ? '' : undefined} ref={root}>
+    <div
+      class="tool"
+      data-fills={fills ? '' : undefined}
+      data-many={tool.multiFile && !hasStage(tool.run) ? '' : undefined}
+      ref={root}
+    >
       {job.type === 'working' && (
         <Working
           job={job}
@@ -375,7 +426,6 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
             accepts={tool.accepts}
             multiple={tool.multiFile}
             isCompact={files.length > 0}
-            isInLine={fills}
             onFiles={addFiles}
           />
           {/* Several files stand beside the page, and one in a line with the way to change it. */}
@@ -384,23 +434,7 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
       )}
       {isIdle && files.length > 0 && (
         <>
-          {hasStage(tool.run) ? (
-            stageTool()
-          ) : (
-            <>
-              {grid !== undefined &&
-                pages !== undefined &&
-                files[0] !== undefined &&
-                gridOf(files[0], pages, grid)}
-              {tool.run.asksNewPassword === true && <NewPassword handle={newPassword} />}
-              {panel}
-              {tool.run.editsProperties === true &&
-                options['what'] !== 'remove' &&
-                shownProperties !== undefined && (
-                  <PropertiesForm values={shownProperties} onChange={setProperties} />
-                )}
-            </>
-          )}
+          {hasStage(tool.run) ? stageTool() : plainTool()}
           <Start
             state={state}
             minFiles={tool.run.minFiles}
@@ -410,6 +444,7 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
             isBlocked={tool.run.stage === 'form' && state.form?.kind !== 'fields'}
             comfortable={comfortable}
             text={labels.start}
+            will={willDo(tool.run, state, options)}
             onStart={start}
           />
         </>
@@ -473,6 +508,8 @@ interface StartProps {
   readonly isBlocked: boolean;
   readonly comfortable: ToolViewProps['comfortable'];
   readonly text: string;
+  /** What it will do, in a few words. */
+  readonly will: Will | undefined;
   readonly onStart: () => void;
 }
 
@@ -484,6 +521,7 @@ function Start({
   isBlocked,
   comfortable,
   text,
+  will,
   onStart,
 }: StartProps) {
   const { t, parts } = useLanguage();
@@ -498,6 +536,14 @@ function Start({
     0,
   );
   const isHeavy = bytes > comfortable.bytes || pages > comfortable.pages;
+  const says = () => {
+    if (missing > 0) return <Parts of={parts('files.needMore', { count: missing })} />;
+    if (extra > 0) return <Parts of={parts('files.tooMany', { count: extra })} />;
+    if (hasProblem) return t('files.fixFirst');
+    if (problem !== undefined) return t(problem);
+    if (will === undefined || isBlocked) return null;
+    return 'count' in will ? <Parts of={parts(will.key, { count: will.count })} /> : t(will.key);
+  };
   return (
     <div class="start">
       {isHeavy && <p class="warning">{t('files.heavy')}</p>}
@@ -511,18 +557,8 @@ function Start({
       >
         {text}
       </button>
-      {missing > 0 && (
-        <p class="hint">
-          <Parts of={parts('files.needMore', { count: missing })} />
-        </p>
-      )}
-      {extra > 0 && (
-        <p class="hint">
-          <Parts of={parts('files.tooMany', { count: extra })} />
-        </p>
-      )}
-      {missing <= 0 && hasProblem && <p class="hint">{t('files.fixFirst')}</p>}
-      {missing <= 0 && !hasProblem && problem !== undefined && <p class="hint">{t(problem)}</p>}
+      {/* Always one line, so that the button does not move when it changes. */}
+      <p class="hint start-says">{says()}</p>
     </div>
   );
 }

@@ -12,6 +12,8 @@ const paths = {
   redo: 'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',
   plus: 'M12 5v14M5 12h14',
   minus: 'M5 12h14',
+  fitPage: 'M6 3h12v18H6zM9 8l3-3 3 3M9 16l3 3 3-3',
+  fitWidth: 'M3 4v16M21 4v16M6 12h12M9 9l-3 3 3 3M15 9l3 3-3 3',
   help: 'M9 9a3 3 0 1 1 4.6 2.5c-1.1.7-1.6 1.3-1.6 2.5M12 17.8v.2',
 } as const;
 

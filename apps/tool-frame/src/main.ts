@@ -124,7 +124,7 @@ function waitForShell(): void {
       document.title = tool.text[locale]?.h1 ?? '';
       const workspace = show(tool, locale, message);
       reportStatus(workspace);
-      reportHeight(tool, workspace, message.perf === true);
+      reportHeight(workspace, message.perf === true);
     },
   });
 }
@@ -149,10 +149,10 @@ function reportStatus(workspace: Workspace): void {
 /**
  * The frame grows with the list and shrinks only when the list is empty. Otherwise the page around
  * it would jump under the pointer whenever a file goes or the work begins. The empty tool has the
- * same height everywhere, which the shell knows, so it is sent as zero. A tool with a page to work on
- * takes the window instead, and more than that only for a result that needs it.
+ * same height everywhere, which the shell knows, so it is sent as zero. A tool with a file takes the
+ * window instead.
  */
-function reportHeight({ run }: FrameTool, workspace: Workspace, hasPanel: boolean): void {
+function reportHeight(workspace: Workspace, hasPanel: boolean): void {
   let last: number | 'fill' = 0;
   const report = () => {
     // Below the empty tool, the panel of measurements needs room too.
@@ -160,7 +160,7 @@ function reportHeight({ run }: FrameTool, workspace: Workspace, hasPanel: boolea
       !(__DIAGNOSTICS__ && hasPanel) &&
       workspace.state.files.length === 0 &&
       workspace.state.job.type === 'idle';
-    if (fillsWindow(run, workspace.state)) {
+    if (fillsWindow(workspace.state)) {
       if (last !== 'fill') tellShell({ type: 'fill' });
       last = 'fill';
       return;

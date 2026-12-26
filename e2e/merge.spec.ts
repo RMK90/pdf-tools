@@ -136,18 +136,20 @@ for (const { path, locale } of mergePages) {
       await check('files in dark colours');
     });
 
-    test('never scrolls sideways or inside itself', async ({ page }) => {
+    test('never scrolls sideways, and on a wide screen not inside itself', async ({ page }) => {
       for (const width of [320, 768, 1280]) {
         await page.setViewportSize({ width, height: 700 });
         const { frame } = await open(page);
-        const expectFit = async () => {
+        const expectFit = async (scrolls = false) => {
           await expect
             .poll(() =>
-              frame.evaluate(() => {
-                const { scrollWidth, clientWidth, scrollHeight, clientHeight } =
-                  document.documentElement;
-                return [scrollWidth - clientWidth, Math.max(0, scrollHeight - clientHeight)];
-              }),
+              frame
+                .evaluate(() => {
+                  const { scrollWidth, clientWidth, scrollHeight, clientHeight } =
+                    document.documentElement;
+                  return [scrollWidth - clientWidth, Math.max(0, scrollHeight - clientHeight)];
+                })
+                .then(([across = 0, down = 0]) => [across, scrolls ? 0 : down]),
             )
             .toEqual([0, 0]);
         };
@@ -158,7 +160,8 @@ for (const { path, locale } of mergePages) {
           fixtureFile('encrypted-aes-256', `${long}2.pdf`),
           ...['a', 'b', 'c', 'd'].map((name) => pdfFile(`${name}.pdf`, 1)),
         ]);
-        await expectFit();
+        // Below one another, the options come after the page. Side by side, all is in view.
+        await expectFit(width < 1280);
       }
     });
   });
@@ -194,10 +197,13 @@ for (const locale of ['en', 'ar'] as const) {
         `${String(width)} px`,
       ).toBeLessThan(1);
 
-      // From the first file on, the height grows in steps that hide how many files there are.
+      // From the first file on, the frame has the height of the window, whatever the files hold.
       await chooseFiles(frame, [pdfFile('a.pdf', 1)]);
-      await expect.poll(frameHeight).toBeGreaterThanOrEqual(await content());
-      expect((await frameHeight()) % 160).toBe(0);
+      await expect.poll(frameHeight).toBeGreaterThan(700);
+      const height = await frameHeight();
+      await chooseFiles(frame, [pdfFile('b.pdf', 40), pdfFile('c.pdf', 2)]);
+      await expect(frame.locator('[data-file=ready]')).toHaveCount(3);
+      expect(await frameHeight()).toBe(height);
     }
   });
 }
@@ -230,8 +236,8 @@ test('files can be dragged into another order', async ({ page }) => {
   const { frame, ui } = await start(page);
   await chooseFiles(frame, [pdfFile('a.pdf', 1), pdfFile('b.pdf', 1), pdfFile('c.pdf', 1)]);
   // On a phone, the list starts below the first screen.
-  await page.locator('#tool-frame').evaluate((tool) => {
-    tool.scrollIntoView();
+  await ui.rows.nth(2).evaluate((row) => {
+    row.scrollIntoView({ block: 'end' });
   });
   const drag = async (from: number, to: number, end: 'drop' | 'escape') => {
     const source = await ui.rows.nth(from).locator('[data-handle]').boundingBox();

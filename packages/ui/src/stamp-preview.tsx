@@ -2,7 +2,7 @@ import type { DrawnStamp, PicturePixels, RemoteContent, StampPlace } from '@pdf-
 import { isolate } from '@pdf-tools/i18n';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { Picture } from './file-list.tsx';
+import { Picture } from './picture.tsx';
 import type { OptionValues, ToolModel } from './model.ts';
 import { PageStage, placeStyle } from './page-stage.tsx';
 import type { PageShape, PagesState } from './pages.ts';
@@ -17,8 +17,8 @@ interface Props {
   readonly picture: PicturePixels | undefined;
   /** Name of the file shown, where there are others. */
   readonly firstFile: string | undefined;
-  /** Lies over the page, to work on. */
-  readonly over?: (shape: PageShape) => ComponentChildren;
+  /** Lies over the page, to work on. "texts" is what will be on this page, in the order of the places. */
+  readonly over?: (shape: PageShape, texts: readonly string[]) => ComponentChildren;
   /** The options, beside it. */
   readonly children: ComponentChildren;
 }
@@ -26,6 +26,7 @@ interface Props {
 interface Shown {
   readonly place: StampPlace;
   readonly drawn: DrawnStamp;
+  readonly text: string;
 }
 
 /** Waits for a pause in typing before anything is drawn, in milliseconds. */
@@ -49,7 +50,8 @@ export function StampPreview({ model, pages, options, picture, firstFile, over, 
         here.map(async (place) => {
           const content = plan?.contents[place.content];
           const drawn = content === undefined ? undefined : await draw(content);
-          return drawn === undefined ? undefined : { place, drawn };
+          const text = content?.type === 'text' ? content.text : '';
+          return drawn === undefined ? undefined : { place, drawn, text };
         }),
       );
       if (!isCurrent) return;
@@ -94,7 +96,11 @@ export function StampPreview({ model, pages, options, picture, firstFile, over, 
                   </div>
                 );
               })}
-            {shape !== undefined && over?.(shape)}
+            {shape !== undefined &&
+              over?.(
+                shape,
+                shown.map(({ text }) => text),
+              )}
           </PageStage>
           <div role="alert">{isRefused && <p class="problem">{t('sign.noLetters')}</p>}</div>
         </>
