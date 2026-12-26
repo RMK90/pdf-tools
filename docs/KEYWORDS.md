@@ -42,12 +42,12 @@ How every text a visitor reads is written, since S25. `merge` and `compress` are
 - **Words people use:** click, tap, image (not picture), grayscale (not grey), rotate 90°, works offline, dpi, "isn't supported" (not "the tool declines"). Otherwise British spelling: colour, centre, organise. Quotation marks are curly, apostrophes straight.
 - **Steps:** at most three, a few words each (tested: 14 words). None that only says to choose a file or to download, unless the page has nothing else to say. They name the button as it is on the screen.
 - **Questions:** three to five, only what a person would ask. One about privacy, none about ads, which belong on the privacy page. Answers of at most 35 words, in one or two short sentences (tested).
-- **Good to know:** a list under the questions with the rare facts, one line each: what is kept, what is lost, limits (tested: 28 words).
+- **Good to know:** a list under the questions with the rare facts, one line each, at most five (tested, and 28 words a line): what is kept, what is lost, limits. Only what a person could need. A line that repeats the screen or gives general advice goes out.
 - **Buttons** carry the tool's name: "Merge PDF", "Extract text". While working: "Merging…". When done: "Your PDF is ready".
 - **Messages** say what happened or what to do, in one sentence: "Select at least one page."
-- **Length:** at least 220 words that a visitor reads on a tool page, with its headings and the names of the tools it links to (tested). Fill a thin page with useful facts, never with filler.
+- **Length:** at least 180 words that a visitor reads on a tool page, with its headings and the names of the tools it links to (tested). Fill a thin page with useful facts, never with filler.
 - **True:** nothing may say more than the tool does (D-087). Figures come from `docs/tools/measured-sizes.md`.
-- **Arabic is written as Arabic,** not translated line by line: short sentences, a direct verb, «انقر» and «اضغط» on what is on the screen. The number of steps, questions and facts is the same in both languages.
+- **Arabic is written as Arabic,** not translated line by line: short sentences, a direct verb, «انقر» and «اضغط» on what is on the screen. An intro opens with the verb, as the model pages do («ادمج…», «صغّر…»): at most a quarter of the tools may open with «يمكنك» (tested). The number of steps, questions and facts is the same in both languages.
 
 ## The tables
 

@@ -37,7 +37,6 @@ export const pdfToText: ToolContent<Locale> = {
         'Lines stay as they are on the page, with an empty line between pages.',
         'The file is saved as UTF-8. If you see strange characters instead of Arabic, choose UTF-8 when you open it.',
         "Images, fonts and colours aren't part of a text file. Keep the PDF for the layout.",
-        'Every text editor and word processor opens the file.',
       ],
     },
     ar: {
@@ -71,7 +70,6 @@ export const pdfToText: ToolContent<Locale> = {
         'تبقى الأسطر كما هي على الصفحة، ويفصل سطر فارغ بين الصفحات.',
         'يُحفظ الملف بترميز UTF-8. إذا ظهرت رموز غريبة بدل العربية، فاختر UTF-8 عند فتحه.',
         'لا يحتوي الملف النصي على الصور والخطوط والألوان، فاحتفظ بملف PDF للتنسيق.',
-        'يُفتح الملف في كل محررات النصوص وبرامج الكتابة.',
       ],
     },
   },

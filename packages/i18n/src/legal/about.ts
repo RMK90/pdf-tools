@@ -5,12 +5,12 @@ import type { LegalContent } from './types.ts';
 const money: Record<Locale, { readonly without: string; readonly withAds: string }> = {
   en: {
     without:
-      'Ads will pay for this site. None are shown yet. When they are, they can’t read your file.',
+      'Ads will pay for this site. None are shown yet. When they are, Google will learn which page you opened, but ads can’t read your file.',
     withAds: 'Ads pay for this site. They can’t read your file.',
   },
   ar: {
     without:
-      'ستموَّل تكاليف الموقع من الإعلانات، ولا يُعرض أي منها حتى الآن. وعندما تظهر، لن تستطيع قراءة ملفك.',
+      'ستموَّل تكاليف الموقع من الإعلانات، ولا يُعرض أي منها حتى الآن. وعندما تظهر، ستعرف Google أي صفحة فتحتها، لكن الإعلانات لن تستطيع قراءة ملفك.',
     withAds: 'تموَّل تكاليف الموقع من الإعلانات، وهي لا تستطيع قراءة ملفك.',
   },
 };
@@ -92,7 +92,7 @@ const text = (ads: 'without' | 'withAds'): LegalContent<Locale> => ({
             'اقطع الإنترنت: أوقف الواي فاي أو افصل الكابل.',
             'شغّل الأداة واحفظ النتيجة.',
           ],
-          'ستعمل كالمعتاد، لأن جهازك هو الذي يقوم بالعمل. وإن أردت التدقيق أكثر، فراقب تبويب الشبكة في أدوات المطوّر في متصفحك: لن تجد ملفك في أي طلب.',
+          'ستعمل كالمعتاد، لأن العمل كله يجري على جهازك. وإن أردت التدقيق أكثر، فراقب تبويب الشبكة في أدوات المطوّر في متصفحك: لن تجد ملفك في أي طلب.',
         ],
       },
       {

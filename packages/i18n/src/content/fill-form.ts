@@ -42,7 +42,6 @@ export const fillForm: ToolContent<Locale> = {
         'Arabic is written with joined letters, right to left. Another program may use a font without Arabic if you edit the field there.',
         'Signature fields stay empty. To add a drawn signature, use “Sign a PDF” afterwards.',
         'Fields that a script would calculate keep the value they had.',
-        'Print or read through the finished form once before you send it.',
       ],
     },
     ar: {
@@ -51,7 +50,7 @@ export const fillForm: ToolContent<Locale> = {
         'عبّئ نموذج PDF بالعربي أو الإنجليزي على الصفحة مباشرة، واحفظه قابلًا للتعديل أو نهائيًا. مجانًا وبدون تسجيل، ولا يُرفع ما تكتبه.',
       h1: 'تعبئة نموذج PDF',
       intro:
-        'يمكنك تعبئة PDF (بي دي اف) على الصفحة مباشرة، على الكمبيوتر أو بالجوال. وبعد تعبئة استمارة PDF، احفظها قابلة للتعديل أو اجعل إجاباتك نهائية. لا يُرفع شيء.',
+        'عبّئ نموذج PDF (بي دي اف) على الصفحة مباشرة، على الكمبيوتر أو بالجوال. وبعد تعبئة استمارة PDF، احفظها قابلة للتعديل أو اجعل إجاباتك نهائية. لا يُرفع شيء.',
       howTo: [
         'عبّئ الحقول. ينقلك مفتاح Tab إلى الحقل التالي.',
         'اختر هل تبقى الإجابات قابلة للتعديل.',
@@ -83,7 +82,6 @@ export const fillForm: ToolContent<Locale> = {
         'تُكتب العربية بحروف متصلة من اليمين إلى اليسار. وإذا عدّلت الحقل في برنامج آخر، فقد يستخدم خطًا بلا حروف عربية.',
         'تبقى حقول التوقيع فارغة. لإضافة توقيع مرسوم، استخدم «توقيع ملف PDF» بعد التعبئة.',
         'الحقول التي يحسبها النموذج آليًا تبقى بقيمتها السابقة.',
-        'راجع النموذج كاملًا مرة واحدة قبل إرساله.',
       ],
     },
   },

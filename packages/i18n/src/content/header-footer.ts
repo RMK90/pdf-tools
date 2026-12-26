@@ -35,7 +35,6 @@ export const headerFooter: ToolContent<Locale> = {
       ],
       goodToKnow: [
         'Long text stays on one line and can run into the text beside it. The preview shows this.',
-        'Font size, bold and document direction are under “More options”.',
         'Right to left swaps the two sides, and writes the date and “Page X of Y” in Arabic.',
         'The text goes on every page. To leave out a cover, split it off first and merge it back afterwards.',
       ],
@@ -71,7 +70,6 @@ export const headerFooter: ToolContent<Locale> = {
       ],
       goodToKnow: [
         'يبقى النص الطويل في سطر واحد وقد يتداخل مع ما بجانبه. يظهر ذلك في المعاينة.',
-        'حجم الخط والخط العريض واتجاه المستند تحت «خيارات أخرى».',
         'الاتجاه من اليمين إلى اليسار يبدّل الجانبين، ويكتب التاريخ و«صفحة X من Y» بالعربية.',
         'يظهر النص على كل الصفحات. ولاستثناء الغلاف، افصله أولًا في ملف وحده، ثم ادمجه مع الملف بعد إضافة الرأس والتذييل.',
       ],

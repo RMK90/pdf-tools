@@ -32,12 +32,9 @@ export const flatten: ToolContent<Locale> = {
       goodToKnow: [
         'Text inside a closed note is lost, and only its icon stays. Highlights, drawings, stamps and text boxes are kept as you see them.',
         "Links, bookmarks and selectable text stay. Pages aren't turned into images.",
-        'Flatten a filled-in form before you send it, so every program shows the same answers.',
-        'You can flatten only the form fields and leave the comments, or the other way round.',
         'Printers and older viewers sometimes leave out form answers. Flattening avoids that.',
         'A digital signature becomes invalid, because the file changes. Flatten first, then sign.',
         "To hide information for good, redact it. Flattening doesn't remove what's underneath.",
-        'Page size and quality stay the same.',
       ],
     },
     ar: {
@@ -67,12 +64,9 @@ export const flatten: ToolContent<Locale> = {
       goodToKnow: [
         'يضيع النص الذي داخل ملاحظة مغلقة ولا تبقى إلا أيقونتها. أما التظليل والرسومات والأختام ومربعات النص فتبقى كما تراها.',
         'تبقى الروابط والإشارات المرجعية، ويبقى النص قابلًا للتحديد، فالصفحات لا تتحول إلى صور.',
-        'سطّح النموذج بعد تعبئته وقبل إرساله، لتظهر الإجابات نفسها في كل البرامج.',
-        'يمكنك تسطيح الحقول وحدها وترك التعليقات، أو العكس.',
         'قد لا تُظهر بعض الطابعات والبرامج القديمة إجابات النموذج، والتسطيح يمنع ذلك.',
         'يصبح التوقيع الرقمي غير صالح لأن الملف يتغير. سطّح أولًا، ثم وقّع.',
         'لإخفاء معلومات نهائيًا استخدم الطمس، لأن التسطيح لا يحذف ما تحت العناصر.',
-        'يبقى مقاس الصفحات وجودتها كما هما.',
       ],
     },
   },

@@ -35,11 +35,9 @@ export const pageNumbers: ToolContent<Locale> = {
       goodToKnow: [
         "In “1 / 9”, the total is the last number used. A cover without a number isn't counted.",
         'Arabic digits (١ ٢ ٣) and “صفحة ١ من ٩” work in a document of any language.',
-        'You can start from any number, which helps when a document continues another one.',
         'Numbering several files in one sequence? Use Bates numbers.',
         'Merge or reorder first and add numbers last, so they match the final order.',
         'The numbers are part of the page, so they print and show in every viewer.',
-        'Select Bold or a larger size if the pages will be printed small.',
       ],
     },
     ar: {
@@ -72,11 +70,9 @@ export const pageNumbers: ToolContent<Locale> = {
       goodToKnow: [
         'المجموع في «1 / 9» هو آخر رقم مستخدم، ولا يدخل فيه الغلاف غير المرقّم.',
         'يمكنك استخدام الأرقام ١ ٢ ٣ وعبارة «صفحة ١ من ٩» في مستند بأي لغة.',
-        'ابدأ بأي رقم إذا كان المستند تكملة لمستند آخر.',
         'لترقيم عدة ملفات بتسلسل واحد، استخدم ترقيم Bates.',
         'ادمج الملفات أو رتّب الصفحات أولًا، وأضف الأرقام في النهاية.',
         'الأرقام جزء من الصفحة، فتُطبع وتظهر في كل البرامج.',
-        'اختر خطًا عريضًا أو أكبر إذا كنت ستطبع الصفحات بمقاس صغير.',
       ],
     },
   },

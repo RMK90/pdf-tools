@@ -37,7 +37,6 @@ export const deletePages: ToolContent<Locale> = {
         },
       ],
       goodToKnow: [
-        'Clicked the wrong page? Click it again to keep it. Nothing is deleted until you click Delete pages.',
         'Bookmarks and links that lead to a deleted page are removed with it.',
         'At least one page has to stay.',
         "If the PDF needs a password, the new file keeps it. Limits on printing or copying aren't carried over.",
@@ -50,7 +49,7 @@ export const deletePages: ToolContent<Locale> = {
         'احذف صفحات من ملف PDF واحفظ الباقي في ملف جديد. انقر الصفحة الفارغة أو أي صفحة لا تحتاجها، أو اكتب رقمها. مجانًا، ولا يُرفع ملفك.',
       h1: 'حذف صفحات من PDF',
       intro:
-        'يمكنك حذف صفحة من PDF (بي دي اف) أو عدة صفحات بالنقر عليها، أو حذف صفحة فارغة لا تحتاجها. لا يتغير ملفك الأصلي، ولا يُرفع.',
+        'احذف الصفحات التي لا تحتاجها من ملف PDF (بي دي اف) بالنقر عليها. وينفع النقر أيضًا عند حذف صفحة فارغة من PDF. لا يتغير ملفك الأصلي، ولا يُرفع.',
       howTo: [
         'انقر الصفحات التي تريد حذفها، أو اكتبها: 2، 4-6.',
         'اضغط «احذف الصفحات» ثم نزّل الملف.',
@@ -76,7 +75,6 @@ export const deletePages: ToolContent<Locale> = {
         },
       ],
       goodToKnow: [
-        'نقرت صفحة بالخطأ؟ انقرها مرة أخرى لتبقى. لا يُحذف شيء قبل أن تضغط «احذف الصفحات».',
         'تُحذف مع الصفحة الإشارات المرجعية والروابط التي تؤدي إليها.',
         'لا بد أن تبقى في الملف صفحة واحدة على الأقل.',
         'إذا كان الملف محميًا بكلمة مرور، يبقى الملف الجديد محميًا بها. ولا تنتقل قيود الطباعة أو النسخ.',

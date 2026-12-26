@@ -38,7 +38,6 @@ export const metadata: ToolContent<Locale> = {
         'A digital signature becomes invalid, and a PDF/A file loses its PDF/A label.',
         'To hide names that are printed on the pages, use “Redact a PDF”.',
         'Leave a field empty to remove just that detail.',
-        'Sending a document outside your company? Check its metadata first.',
       ],
     },
     ar: {
@@ -76,7 +75,6 @@ export const metadata: ToolContent<Locale> = {
         'يفقد التوقيع الرقمي صلاحيته، ويفقد ملف PDF/A وصفه بأنه كذلك.',
         'لإخفاء أسماء مكتوبة على الصفحات، استخدم «حذف نص من ملف PDF نهائيًا».',
         'اترك الحقل فارغًا لحذف هذه المعلومة وحدها.',
-        'سترسل مستندًا إلى خارج شركتك؟ راجع بياناته الوصفية أولًا.',
       ],
     },
   },
