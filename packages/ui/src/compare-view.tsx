@@ -1,7 +1,7 @@
 import { isolate, type MessageKey } from '@pdf-tools/i18n';
 import type { Difference, PagePair, ShareBox } from '@pdf-tools/pdf-core';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { Picture } from './file-list.tsx';
+import { Picture } from './picture.tsx';
 import { Icon } from './icon.tsx';
 import type { CompareReport, Thumbnail, ToolModel } from './model.ts';
 import { useLanguage } from './text.tsx';

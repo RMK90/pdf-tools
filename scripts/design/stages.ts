@@ -82,7 +82,9 @@ try {
     if (id === 'compare') await frame.locator('[data-action=start]').click();
     // What people see of their file: a page to work on, the grid of pages, or the small picture.
     const stage = frame
-      .locator('.stage-scroller:visible, .page-scroller:visible, [data-view]:visible, .preview:visible')
+      .locator(
+        '.stage-scroller:visible, .page-scroller:visible, [data-view]:visible, .preview:visible',
+      )
       .first();
     await stage.waitFor();
     await page.waitForTimeout(1200);

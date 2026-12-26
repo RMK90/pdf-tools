@@ -1,6 +1,6 @@
 /*
- * Tools with a page or picture to work on (docs/tools/workspace.md). The frame then has the height
- * of the window, so 100vh here is what people see. Logical properties only.
+ * Every tool that has a file (docs/tools/workspace.md). The frame then has the height of the window,
+ * so 100vh here is what people see. Logical properties only.
  */
 .tool[data-fills] {
   /* Half of what can be pulled at the edge of a box. */
@@ -123,6 +123,11 @@
   margin: auto;
 }
 
+/* One line is kept free, so that the button stays where it is. */
+.start-says {
+  min-block-size: 1lh;
+}
+
 /* The main button and what is said about it. */
 .says {
   display: grid;
@@ -141,8 +146,17 @@
 
 /* Below one another. The button stays at the end of the window. */
 @media (width < 48rem) {
-  .workspace-stage .stage-scroller {
+  .workspace-stage .stage-scroller,
+  .stage-empty {
     block-size: max(16rem, 52vh);
+  }
+  .workspace-stage .page-scroller {
+    max-block-size: max(18rem, 60vh);
+  }
+  /* The order of the files is what matters here, so their list comes into view too. */
+  [data-many] .stage-scroller,
+  [data-many] .stage-empty {
+    block-size: max(12rem, 34vh);
   }
   [data-fills] > .says {
     order: -1;
@@ -155,6 +169,9 @@
     padding: var(--space-2) var(--space-3);
     border-block-start: 1px solid var(--color-border);
     background: var(--color-surface);
+  }
+  [data-fills] > .start {
+    gap: var(--space-1);
   }
   [data-fills] > .start > .button {
     inline-size: 100%;
@@ -202,6 +219,28 @@
   .workspace-stage .stage-scroller {
     block-size: auto;
     min-block-size: 0;
+  }
+  .workspace-stage > .stage-empty {
+    flex: 1;
+  }
+  /* As high as its pages, up to the room there is. */
+  .workspace-stage > .page-scroller {
+    flex: 0 1 auto;
+    min-block-size: 0;
+    max-block-size: none;
+  }
+  /* Room for five pages in a row beside it. */
+  .tool[data-fills]:has(> .pages) {
+    grid-template-columns: minmax(0, 1fr) 17rem;
+  }
+  /* While it works, and what came of it. */
+  [data-fills] > .job:not([data-answer='compare']) {
+    grid-row: source / start;
+    grid-column: stage / side;
+    align-content: start;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--space-1);
   }
   .workspace-side {
     grid-area: side;

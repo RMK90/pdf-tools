@@ -1,9 +1,9 @@
 import { locales } from '@pdf-tools/i18n';
 import type { PageGridSetup } from '@pdf-tools/tools';
+import type { ComponentChildren } from 'preact';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { Picture } from './file-list.tsx';
 import { Icon, type IconName } from './icon.tsx';
-import type { PageImages, Thumbnail, ToolModel } from './model.ts';
+import type { PageImages, ToolModel } from './model.ts';
 import {
   editPages,
   type PageEdit,
@@ -15,6 +15,7 @@ import { HistoryTools, letterOf, PART_COLOURS, undoKeys } from './history-tools.
 import { PartsList, PartsTools } from './parts-panel.tsx';
 import { partOfPages, type PartEdit } from './split-parts.ts';
 import { Parts, useLanguage } from './text.tsx';
+import { useViewer } from './viewer.tsx';
 import { Help } from './workspace.tsx';
 
 interface Props {
@@ -25,23 +26,24 @@ interface Props {
   readonly name: string;
   readonly onEdit: (edit: PageEdit) => void;
   readonly onPartsBySize: ToolModel['partsBySize'];
-  /** Beside a page that is worked on, where how the keys work is behind a button. */
+  /** Beside a page that is worked on, instead of being what people work on. */
   readonly isAside?: boolean;
+  /** Whatever else can be chosen. It stands beside the pages. */
+  readonly children?: ComponentChildren;
 }
 
 export type PageSize = 'small' | 'medium' | 'large';
 const PAGE_SIZES: readonly PageSize[] = ['small', 'medium', 'large'];
-/**
- * The narrowest a cell gets at each size. Two cells fit side by side on the narrowest phone, and
- * a small one still holds two 44-pixel buttons.
- */
-const MIN_CELLS: Record<PageSize, number> = { small: 104, medium: 128, large: 200 };
+/** The narrowest a cell gets at each size: five in a row on a computer, and two on a phone. */
+const MIN_CELLS: Record<PageSize, number> = { small: 104, medium: 160, large: 240 };
 /** Chosen for as long as the frame is open, and never stored. */
 let rememberedSize: PageSize = 'medium';
 /** Below the picture: the number of the page. */
 const LABEL_BLOCK = 32;
 /** Around the picture, on both sides together: twice the padding of .page-cell. */
-const CELL_PADDING = 16;
+const CELL_PADDING = 8;
+/** Times its width that a picture gets in height at most. Longer pages are drawn narrower. */
+const MAX_RATIO = 1.45;
 /** Rows drawn above and below the visible ones, so that scrolling shows no gaps. */
 const SPARE_ROWS = 2;
 /** Pictures asked for beyond the visible rows, so that they are ready when scrolled to. */
@@ -55,6 +57,8 @@ interface Layout {
   readonly columns: number;
   readonly cell: number;
   readonly row: number;
+  /** The room for the picture of a page. */
+  readonly box: PageShape;
 }
 
 /** Pages being carried to a new place. */
@@ -94,8 +98,9 @@ interface Hold {
 }
 
 /**
- * The pages of the file, as many as there are. Only the rows in view are drawn, inside a box of
- * fixed height, so that the height of the frame says nothing about the number of pages.
+ * The pages of the file, as many as there are. Only the rows in view are drawn. The box is as high
+ * as its rows, up to the room there is. The frame has the height of the window all the while, so that
+ * says nothing about the number of pages to the page around it.
  */
 export function PageGrid({
   pages,
@@ -105,11 +110,12 @@ export function PageGrid({
   onEdit,
   onPartsBySize,
   isAside = false,
+  children,
 }: Props) {
   const { locale, t, parts } = useLanguage();
   const { dir } = locales[locale];
   const keysId = useId();
-  const sizeId = useId();
+  const look = useViewer();
   const scroller = useRef<HTMLDivElement>(null);
   const grid = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<View>({ width: 0, height: 0, top: 0 });
@@ -117,7 +123,6 @@ export function PageGrid({
   const [focus, setFocus] = useState(0);
   const [drag, setDrag] = useState<Drag>();
   const [sweep, setSweep] = useState<Sweep>();
-  const [preview, setPreview] = useState<number>();
   const [said, setSaid] = useState('');
   const hold = useRef<Hold>(undefined);
   const wasDragged = useRef(false);
@@ -179,7 +184,12 @@ export function PageGrid({
   const { items } = shown;
   const count = items.length;
   // Large pages may fill the width of a phone, one to a row.
-  const layout = layoutFor(view.width, minCell, size === 'large' ? 1 : 2);
+  const layout = layoutFor(
+    view.width,
+    minCell,
+    size === 'large' ? 1 : 2,
+    ratioOf(pages.shapes, setup.canRotate),
+  );
   const rowCount = Math.ceil(count / layout.columns);
   const topRow = Math.floor(view.top / layout.row);
   const bottomRow = Math.ceil((view.top + view.height) / layout.row);
@@ -234,6 +244,26 @@ export function PageGrid({
   useLayoutEffect(() => {
     moveFocus(focused, false);
   }, [size]);
+
+  /** Opens the closer look, and comes back to the page that was looked at last. */
+  const enlarge = (position: number) => {
+    setFocus(position);
+    look({
+      count,
+      at: position,
+      titleOf: (at) => t('pages.preview', { number: (items[at]?.page ?? 0) + 1, count }),
+      draw: (at, fit) => images.large(items[at]?.page ?? 0, fit),
+      turnOf: (at) => items[at]?.rotation ?? 0,
+      onClose: (at) => {
+        afterPreview.current = true;
+        comeBack.current(at);
+        // Also when it is the page that had the focus, which would not be drawn again.
+        setVersion((version) => version + 1);
+      },
+    });
+  };
+  const comeBack = useRef(moveFocus);
+  comeBack.current = moveFocus;
 
   const editParts = (edit: PartEdit) => {
     onEdit({ type: 'parts', edit });
@@ -396,7 +426,7 @@ export function PageGrid({
       onEdit({ type: 'rotate', pages: [focused], turn: event.shiftKey ? -90 : 90 });
     } else if (!isCommand && letter === 'p') {
       event.preventDefault();
-      setPreview(focused);
+      enlarge(focused);
     } else if (event.key === 'Delete' || event.key === 'Backspace') {
       if (setup.choice === 'remove') {
         event.preventDefault();
@@ -627,7 +657,7 @@ export function PageGrid({
             item={item}
             shape={pages.shapes[item.page]}
             url={images.get(item.page)}
-            box={layout.cell - CELL_PADDING}
+            box={layout.box}
           />
           <span class="page-number" aria-hidden="true">
             {setup.canMove ? (
@@ -665,8 +695,7 @@ export function PageGrid({
             tabIndex={-1}
             aria-label={t('pages.enlarge', { number })}
             onClick={() => {
-              setFocus(position);
-              setPreview(position);
+              enlarge(position);
             }}
           >
             <Icon name="enlarge" />
@@ -713,15 +742,30 @@ export function PageGrid({
     ...(setup.canRotate && !setup.canMove ? [t('pages.keysRotate')] : []),
     t('pages.keysPreview'),
     ...(isParts || setup.canMove ? [t('pages.keysUndo')] : []),
+    ...(isParts ? [t('parts.listKeys')] : []),
   ].join(' ');
-  return (
-    <section
-      class="pages"
-      aria-label={t('pages.label', { name })}
-      onKeyDown={(event) => {
-        undoKeys(event, onEdit);
-      }}
-    >
+  const resize = (by: -1 | 1, icon: IconName, label: string) => {
+    const next = PAGE_SIZES[PAGE_SIZES.indexOf(size) + by];
+    return (
+      <button
+        type="button"
+        class="icon-button"
+        data-page-size={icon}
+        aria-label={label}
+        title={label}
+        aria-disabled={next === undefined}
+        onClick={() => {
+          if (next === undefined) return;
+          rememberedSize = next;
+          setSize(next);
+        }}
+      >
+        <Icon name={icon} />
+      </button>
+    );
+  };
+  const tools = (
+    <>
       {isParts && <PartsTools pages={pages} onEdit={onEdit} onPartsBySize={onPartsBySize} />}
       {canChoose && !setup.canMove && <RangeField pages={pages} onEdit={onEdit} />}
       {canChoose && !setup.canMove && (
@@ -789,37 +833,24 @@ export function PageGrid({
           {t('pages.willGo')}
         </span>
       )}
-      {isAside ? (
-        <div class="stage-pages">
-          <span class="stage-gap" />
-          <Help>
-            <p id={keysId}>{keys}</p>
-          </Help>
-        </div>
-      ) : (
-        <p id={keysId} class="hint">
-          {keys}
-        </p>
-      )}
-      <fieldset class="page-size">
-        <legend id={sizeId}>{t('pages.size')}</legend>
-        {PAGE_SIZES.map((option) => (
-          <label key={option}>
-            <input
-              type="radio"
-              name={sizeId}
-              checked={option === size}
-              onChange={() => {
-                rememberedSize = option;
-                setSize(option);
-              }}
-            />
-            {t(`pages.size.${option}`)}
-          </label>
-        ))}
-      </fieldset>
+    </>
+  );
+  const stage = (
+    <>
+      <div class="stage-pages">
+        <span>
+          <Parts of={parts('files.pages', { count })} />
+        </span>
+        <span class="stage-gap" />
+        <Help>
+          <p id={keysId}>{keys}</p>
+        </Help>
+        {resize(-1, 'minus', t('pages.smaller'))}
+        {resize(1, 'plus', t('pages.larger'))}
+      </div>
       <div
         class="page-scroller"
+        data-view=""
         ref={scroller}
         onScroll={({ currentTarget }) => {
           follow(currentTarget);
@@ -863,23 +894,36 @@ export function PageGrid({
           y={drag.atY}
         />
       )}
-      {isParts && <PartsList pages={pages} onEdit={onEdit} />}
       <p class="visually-hidden" aria-live="polite">
         {said}
       </p>
-      {preview !== undefined && (
-        <Preview
-          pages={pages}
-          position={Math.min(preview, count - 1)}
-          images={images}
-          onMove={setPreview}
-          onClose={() => {
-            const position = preview;
-            setPreview(undefined);
-            afterPreview.current = true;
-            moveFocus(position);
-          }}
-        />
+    </>
+  );
+  const rest = (
+    <>
+      {tools}
+      {isParts && <PartsList pages={pages} onEdit={onEdit} />}
+      {children}
+    </>
+  );
+  return (
+    <section
+      class={isAside ? 'pages' : 'pages workspace'}
+      aria-label={t('pages.label', { name })}
+      onKeyDown={(event) => {
+        undoKeys(event, onEdit);
+      }}
+    >
+      {isAside ? (
+        <>
+          {rest}
+          {stage}
+        </>
+      ) : (
+        <>
+          <div class="workspace-stage">{stage}</div>
+          <div class="workspace-side">{rest}</div>
+        </>
       )}
     </section>
   );
@@ -1014,141 +1058,29 @@ function Carried({
   );
 }
 
-interface PreviewProps {
-  readonly pages: PagesState;
-  readonly position: number;
-  readonly images: PageImages;
-  readonly onMove: (position: number) => void;
-  readonly onClose: () => void;
-}
-
-/** A page drawn larger, in a dialog that goes from page to page. */
-function Preview({ pages, position, images, onMove, onClose }: PreviewProps) {
-  const { locale, t } = useLanguage();
-  const { dir } = locales[locale];
-  const titleId = useId();
-  const dialog = useRef<HTMLDialogElement>(null);
-  const [picture, setPicture] = useState<Thumbnail>();
-  const item = pages.items[position];
-  const count = pages.items.length;
-  // The frame is as tall as its content, and the screen shows only part of it: the dialog
-  // opens by the page it shows, which is in view, rather than in the middle of the frame. It is
-  // placed again once the picture has come, and has its full size.
-  const place = () => {
-    const element = dialog.current;
-    if (element === null) return;
-    const cell = element.ownerDocument.querySelector(`[data-position="${String(position)}"]`);
-    const top = (cell?.getBoundingClientRect().top ?? 0) - 48;
-    const room = innerHeight - element.offsetHeight - 8;
-    element.style.insetBlockStart = `${String(Math.max(8, Math.min(top, room)))}px`;
-  };
-  useLayoutEffect(() => {
-    dialog.current?.showModal();
-    place();
-  }, []);
-  useLayoutEffect(place, [picture]);
-  useEffect(() => {
-    if (item === undefined) return undefined;
-    let isCurrent = true;
-    setPicture(undefined);
-    const fit = Math.round(Math.min(Math.max(innerWidth, innerHeight) * devicePixelRatio, 2000));
-    void images.large(item.page, fit).then((drawn) => {
-      if (isCurrent) setPicture(drawn);
-    });
-    return () => {
-      isCurrent = false;
-    };
-  }, [item?.page]);
-  if (item === undefined) return null;
-  const go = (step: number) => {
-    const next = position + step;
-    if (next >= 0 && next < count) onMove(next);
-  };
-  const isTurned = item.rotation % 180 !== 0;
-  return (
-    <dialog
-      ref={dialog}
-      class="page-preview"
-      aria-labelledby={titleId}
-      onClose={onClose}
-      onKeyDown={(event) => {
-        const forward = dir === 'rtl' ? -1 : 1;
-        if (event.key === 'ArrowRight') go(forward);
-        else if (event.key === 'ArrowLeft') go(-forward);
-      }}
-    >
-      <h2 id={titleId} class="preview-title">
-        {t('pages.preview', { number: item.page + 1, count })}
-      </h2>
-      <div class="preview-sheet" data-turned={isTurned || undefined}>
-        {picture === undefined ? (
-          <p class="hint">{t('pages.drawing')}</p>
-        ) : (
-          <div style={{ rotate: `${String(item.rotation)}deg` }}>
-            <Picture of={picture} />
-          </div>
-        )}
-      </div>
-      <div class="page-tools">
-        <button
-          type="button"
-          class="button"
-          data-kind="plain"
-          aria-disabled={position === 0}
-          onClick={() => {
-            go(-1);
-          }}
-        >
-          <Icon name="earlier" />
-          {t('pages.previous')}
-        </button>
-        <button
-          type="button"
-          class="button"
-          data-kind="plain"
-          aria-disabled={position === count - 1}
-          onClick={() => {
-            go(1);
-          }}
-        >
-          {t('pages.next')}
-          <Icon name="later" />
-        </button>
-        <button
-          type="button"
-          class="button"
-          data-kind="main"
-          autofocus
-          onClick={() => dialog.current?.close()}
-        >
-          {t('pages.close')}
-        </button>
-      </div>
-    </dialog>
-  );
-}
-
 interface SheetProps {
   readonly item: PageItem;
   readonly shape: PageShape | undefined;
   readonly url: string | undefined;
-  /** The side of the square that holds the sheet, in pixels. */
-  readonly box: number;
+  /** The room for it, in pixels. */
+  readonly box: PageShape;
 }
 
 function Sheet({ item, shape, url, box }: SheetProps) {
   const { width = 1, height = 1 } = shape ?? {};
-  // The sheet fills the square, whichever way it is turned. Sizes are exact, because percentages
-  // of a box sized by its aspect ratio are read differently by each browser.
-  const side = Math.max(box, 0);
-  const scale = side / Math.max(width, height);
+  // As large as fits, the way it is turned. Sizes are exact, because percentages of a box sized by its
+  // aspect ratio are read differently by each browser.
+  const isTurned = item.rotation % 180 !== 0;
+  const scale = isTurned
+    ? Math.min(box.width / height, box.height / width)
+    : Math.min(box.width / width, box.height / height);
   const style = {
     inlineSize: `${String(Math.round(width * scale))}px`,
     blockSize: `${String(Math.round(height * scale))}px`,
     rotate: `${String(item.rotation)}deg`,
   };
   return (
-    <div class="page-frame" style={{ blockSize: `${String(side)}px` }}>
+    <div class="page-frame" style={{ blockSize: `${String(box.height)}px` }}>
       <div class="page-sheet" style={style}>
         {url === undefined ? (
           <span class="page-placeholder" aria-hidden="true">
@@ -1211,10 +1143,23 @@ const viewOf = ({
   top,
 });
 
-function layoutFor(width: number, minCell: number, minColumns: number): Layout {
+function layoutFor(width: number, minCell: number, minColumns: number, ratio: number): Layout {
   const columns = Math.max(minColumns, Math.floor(width / minCell));
   const cell = width > 0 ? width / columns : minCell;
-  return { columns, cell, row: Math.round(cell + LABEL_BLOCK) };
+  const across = Math.max(cell - CELL_PADDING, 0);
+  const box = { width: across, height: Math.round(across * ratio) };
+  return { columns, cell, box, row: box.height + CELL_PADDING + LABEL_BLOCK };
+}
+
+/** How much higher than wide the room for a page is, for all pages alike. */
+function ratioOf(shapes: readonly PageShape[], canRotate: boolean): number {
+  let most = 0;
+  for (const { width, height } of shapes) {
+    most = Math.max(most, height / width);
+    // A page that lies on its side has to fit too.
+    if (canRotate) most = Math.max(most, width / height);
+  }
+  return most === 0 ? MAX_RATIO : Math.min(most, MAX_RATIO);
 }
 
 /** The pages in view, from the top, then those below and above them. */

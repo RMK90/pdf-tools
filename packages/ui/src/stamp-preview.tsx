@@ -2,7 +2,7 @@ import type { DrawnStamp, PicturePixels, RemoteContent, StampPlace } from '@pdf-
 import { isolate } from '@pdf-tools/i18n';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { Picture } from './file-list.tsx';
+import { Picture } from './picture.tsx';
 import type { OptionValues, ToolModel } from './model.ts';
 import { PageStage, placeStyle } from './page-stage.tsx';
 import type { PageShape, PagesState } from './pages.ts';

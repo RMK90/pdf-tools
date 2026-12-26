@@ -10,7 +10,6 @@ import {
   pageNumbers,
   press,
   rotations,
-  tick,
   tool,
   type Ui,
 } from './pages-ui.ts';
@@ -239,21 +238,20 @@ test('the larger picture goes from page to page, and the size of the pages can c
   page,
 }) => {
   await flow(page, 'en', async (frame, ui) => {
-    const size = (name: string) => frame.getByRole('radio', { name, exact: true });
     const width = async () => (await ui.cell(1).boundingBox())?.width ?? 0;
     const before = await width();
-    await tick(size(ui.t('pages.size.large')));
+    await press(ui.button(ui.t('pages.larger')));
     await expect.poll(width).toBeGreaterThan(before);
     await press(ui.button(ui.t('pages.enlarge', { number: 2 })));
     const dialog = frame.getByRole('dialog', {
       name: ui.t('pages.preview', { number: 2, count: 8 }),
     });
     await expect(dialog).toBeVisible();
-    await press(dialog.getByRole('button', { name: ui.t('pages.next') }));
+    await press(dialog.getByRole('button', { name: ui.t('viewer.next') }));
     await expect(
       frame.getByRole('dialog', { name: ui.t('pages.preview', { number: 3, count: 8 }) }),
     ).toBeVisible();
-    await press(frame.getByRole('button', { name: ui.t('pages.close') }));
+    await press(frame.getByRole('button', { name: ui.t('viewer.close') }));
     await expect(frame.getByRole('dialog')).toHaveCount(0);
   });
 });

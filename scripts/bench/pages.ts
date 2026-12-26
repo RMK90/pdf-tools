@@ -358,20 +358,22 @@ async function measure(browserName: string, type: Engine, splitsAll: boolean): P
     );
 
     const splitting = await openTool(browser, 'split', files.long);
+    await splitting.frame.locator('[data-way=pages] input').check();
     const parts = await traced(
       splitting.frame,
       'plan 2000 parts',
       await splitting.frame.evaluate<WorkTimes>(
-        measureClick(t('parts.single'), t('parts.made', { count: 2000 })),
+        measureClick(t('parts.apply'), t('parts.made', { count: 2000 })),
       ),
     );
     const sizing = await openTool(browser, 'split', files.large);
+    await sizing.frame.locator('[data-way=size] input').check();
     // Eleven files of at most 10 MB, the size that the tool starts with.
     const bySize = await traced(
       sizing.frame,
       'parts by size',
       await sizing.frame.evaluate<WorkTimes>(
-        measureClick(t('parts.bySize'), t('parts.made', { count: 11 })),
+        measureClick(t('parts.apply'), t('parts.made', { count: 11 })),
       ),
     );
     await sizing.page.close();

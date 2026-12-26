@@ -1,4 +1,4 @@
-import { Picture } from './file-list.tsx';
+import { Picture } from './picture.tsx';
 import { formatBytes, formatSaving } from './format.ts';
 import type { SizeReport, Thumbnail } from './model.ts';
 import { Parts, useLanguage } from './text.tsx';

@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { Picture } from './file-list.tsx';
+import { Picture } from './picture.tsx';
 import { Icon } from './icon.tsx';
 import type { PageImages, Thumbnail } from './model.ts';
 import type { PageShape } from './pages.ts';
@@ -22,6 +22,8 @@ interface StageProps {
   readonly bar?: ComponentChildren;
   /** Told how wide it is shown, in pixels, whenever that changes much. */
   readonly onWidth?: (width: number) => void;
+  /** Opens the closer look. It has the larger and smaller sizes, so the stage has none then. */
+  readonly onLook?: () => void;
   /** Places in it are shares of its width and height. */
   readonly children: ComponentChildren;
 }
@@ -30,7 +32,7 @@ interface StageProps {
  * Something large to work on. All of it is in view at first, and it can be made larger and smaller
  * from there. The box around it has a height of its own, which says nothing about what it holds.
  */
-export function Stage({ shape, name, isDrawn, help, bar, onWidth, children }: StageProps) {
+export function Stage({ shape, name, isDrawn, help, bar, onWidth, onLook, children }: StageProps) {
   const { t } = useLanguage();
   const stage = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(WHOLE);
@@ -74,10 +76,24 @@ export function Stage({ shape, name, isDrawn, help, bar, onWidth, children }: St
         {bar}
         <span class="stage-gap" />
         {help !== undefined && <Help>{help}</Help>}
-        {enlarge(zoom - 1, 'minus', t('stage.smaller'))}
-        {enlarge(zoom + 1, 'plus', t('stage.larger'))}
+        {onLook === undefined ? (
+          <>
+            {enlarge(zoom - 1, 'minus', t('stage.smaller'))}
+            {enlarge(zoom + 1, 'plus', t('stage.larger'))}
+          </>
+        ) : (
+          <button
+            type="button"
+            class="icon-button"
+            data-look=""
+            aria-label={t('stage.larger')}
+            onClick={onLook}
+          >
+            <Icon name="enlarge" />
+          </button>
+        )}
       </div>
-      <div class="stage-scroller" tabIndex={0} role="group" aria-label={name}>
+      <div class="stage-scroller" data-view="" tabIndex={0} role="group" aria-label={name}>
         {/* Places on a page are the same in every language, so this part does not mirror. */}
         <div
           ref={stage}
@@ -85,6 +101,9 @@ export function Stage({ shape, name, isDrawn, help, bar, onWidth, children }: St
           dir="ltr"
           data-drawn={isDrawn}
           data-enlarged={scale > 1}
+          data-opens={onLook !== undefined || undefined}
+          // The button above does the same for a keyboard.
+          onClick={onLook}
           // The browser would drag the picture itself, and take the pointer away from what lies there.
           onDragStart={(event) => {
             event.preventDefault();

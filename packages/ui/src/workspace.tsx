@@ -10,13 +10,11 @@ export const hasStage = ({ stage, cropsPicture }: ToolRunner): boolean =>
   stage !== undefined || cropsPicture === true;
 
 /**
- * Whether the tool takes the height of the window, so that the page and its controls are in view
- * together. The page around the tool is told, and learns nothing else than that there is a file.
+ * Whether the tool takes the height of the window, so that the file and the controls are in view
+ * together. The page around the tool is told, and learns nothing else than that there is a file: the
+ * height is the same whatever the file holds and whatever is done with it.
  */
-export const fillsWindow = (run: ToolRunner, { files, job }: ToolState): boolean =>
-  // What two files do not share is shown on their pages, also when that is nothing.
-  (job.type === 'answered' && job.report.type === 'compare') ||
-  (hasStage(run) && files.length > 0 && (job.type === 'idle' || job.type === 'failed'));
+export const fillsWindow = ({ files }: ToolState): boolean => files.length > 0;
 
 interface WorkspaceProps {
   readonly root?: Ref<HTMLDivElement>;

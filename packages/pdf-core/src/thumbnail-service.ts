@@ -2,8 +2,11 @@ import type { DocumentId, EngineCalls } from './engine.ts';
 import type { Served } from './remote.ts';
 import { ByteCache, ThumbnailQueue, type WantedPage } from './thumbnails.ts';
 
-/** Longest side of a thumbnail in pixels: sharp at twice the size of a cell of the page grid. */
-export const THUMBNAIL_SIZE = 240;
+/**
+ * Longest side of a thumbnail in pixels: sharp at one and a half times the size of a cell of the
+ * page grid. More would take longer to draw than it is worth.
+ */
+export const THUMBNAIL_SIZE = 360;
 /** About two thousand thumbnails. Each one is a JPEG of 10 to 20 KB. */
 const CACHE_BYTES = 32 * 1024 * 1024;
 

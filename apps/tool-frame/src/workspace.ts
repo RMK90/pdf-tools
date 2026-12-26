@@ -106,6 +106,8 @@ export interface WorkspaceSetup {
         readonly local: LocalOperation;
         /** Loads what only this work needs. A file is ready once it is there. */
         readonly prepare?: () => Promise<unknown>;
+        /** Whether a worker does it, so that it can also be tried out while people choose. */
+        readonly isApart?: () => boolean;
       };
   /**
    * For tools that take pictures: looks at one instead of opening it in the engine. Fails with the
@@ -536,6 +538,33 @@ export class Workspace implements ToolModel {
       }
       if (result.open === undefined) return undefined;
       return await session.engine.renderPage(result.open.id, page, { fit });
+    } catch {
+      return undefined;
+    }
+  }
+
+  async tryOut(
+    file: number,
+    options: OptionValues,
+    signal: AbortSignal,
+  ): Promise<number | undefined> {
+    const { operate } = this.#setup;
+    const entry = this.#state.files[file];
+    if (entry?.state.type !== 'ready' || !('local' in operate)) return undefined;
+    if (operate.isApart?.() !== true) return undefined;
+    const { file: picture } = entry;
+    const task = {
+      ids: [],
+      files: [picture],
+      names: [picture.name],
+      sizes: [picture.size],
+      options,
+      pages: undefined,
+      input: {},
+    };
+    try {
+      const output = await operate.local(task, ignore, signal);
+      return 'blob' in output ? output.blob.size : undefined;
     } catch {
       return undefined;
     }

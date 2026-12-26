@@ -13,6 +13,7 @@ import {
   tool,
   type Ui,
   press,
+  tick,
 } from './pages-ui.ts';
 
 /** What split shows besides the grid: the list of files and the line about left-over pages. */
@@ -60,6 +61,18 @@ async function flow(
       await run(frame, ui);
     },
   });
+}
+
+type Way = 'every' | 'pages' | 'bookmarks' | 'size';
+const way = (frame: Frame, name: Way) => frame.locator(`[data-way=${name}] input[type=radio]`);
+
+/** Makes the files in one of the automatic ways, which shows its own field and button. */
+async function divide(frame: Frame, ui: Ui, name: Way) {
+  await tick(way(frame, name));
+  await expect(frame.locator('.way-content')).toHaveCount(1);
+  await press(
+    frame.locator(`[data-way=${name}]`).getByRole('button', { name: ui.t('parts.apply') }),
+  );
 }
 
 /** Eight pages of 250 KB each. */
@@ -150,7 +163,7 @@ for (const locale of ['en', 'ar'] as const) {
         const parts = partsOf(frame, ui);
         await frame.getByLabel(ui.t('parts.everyCount'), { exact: true }).fill('3');
         await frame.getByLabel(ui.t('parts.everyCount'), { exact: true }).blur();
-        await press(ui.button(ui.t('parts.every')));
+        await divide(frame, ui, 'every');
         await expect(ui.status).toHaveText(ui.t('parts.made', { count: 3 }));
         await expect(parts.rows).toHaveCount(3);
         // The first file is the active one: page 4 moves into it from the second.
@@ -171,10 +184,11 @@ for (const locale of ['en', 'ar'] as const) {
         locale,
         async (frame, ui) => {
           const parts = partsOf(frame, ui);
+          await tick(way(frame, 'size'));
           const limit = frame.getByLabel(ui.t('parts.sizeLimit'), { exact: true });
           await limit.fill('0.8');
           await limit.blur();
-          await press(ui.button(ui.t('parts.bySize')));
+          await divide(frame, ui, 'size');
           await expect(ui.status).toHaveText(ui.t('parts.made', { count: 3 }));
           await expect(parts.field(1)).toHaveValue('1-3');
           await expect(parts.field(3)).toHaveValue('7-8');
@@ -201,17 +215,17 @@ for (const locale of ['en', 'ar'] as const) {
         page,
         locale,
         async (frame, ui) => {
+          await tick(way(frame, 'size'));
           const limit = frame.getByLabel(ui.t('parts.sizeLimit'), { exact: true });
           await limit.fill('0.2');
           await limit.press('Enter');
-          // By keyboard, as the other button of the quick start.
-          await ui.button(ui.t('parts.bySize')).focus();
+          await ui.button(ui.t('parts.apply')).focus();
           await page.keyboard.press('Enter');
           await expect(partsOf(frame, ui).rows).toHaveCount(8);
           const note = ui.t('parts.tooLarge', { count: 8, pages: '1-8', size: '#' });
           await expect(frame.locator('.parts-note')).toContainText(note.split('#')[1] ?? '-');
           await expect(frame.locator('.parts-note')).toContainText('1-8');
-          await press(ui.button(ui.t('parts.every')));
+          await divide(frame, ui, 'every');
           await expect(frame.locator('.parts-note')).toHaveText('');
         },
         heavyFile(),
@@ -220,7 +234,7 @@ for (const locale of ['en', 'ar'] as const) {
 
     test('splitting at bookmarks says so when there are none', async ({ page }) => {
       await flow(page, locale, async (frame, ui) => {
-        await press(ui.button(ui.t('parts.bookmarks')));
+        await divide(frame, ui, 'bookmarks');
         await expect(
           frame.locator('.problem', { hasText: ui.t('pages.noBookmarks') }),
         ).toBeVisible();
@@ -233,7 +247,7 @@ for (const locale of ['en', 'ar'] as const) {
         page,
         locale,
         async (frame, ui) => {
-          await press(ui.button(ui.t('parts.bookmarks')));
+          await divide(frame, ui, 'bookmarks');
           await expect(partsOf(frame, ui).rows).toHaveCount(2);
         },
         fixtureFile('structure'),
@@ -352,7 +366,7 @@ test('one file per page for 2,000 pages stays quick, and only the rows in view a
     'en',
     async (frame, ui) => {
       const parts = partsOf(frame, ui);
-      await press(ui.button(ui.t('parts.single')));
+      await divide(frame, ui, 'pages');
       await expect(ui.status).toHaveText(ui.t('parts.made', { count: 2000 }));
       expect(await parts.rows.count()).toBeLessThan(40);
       await frame.locator('.part-scroller').evaluate((list) => {

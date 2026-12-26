@@ -1,6 +1,6 @@
 import type { RemoteContent } from '@pdf-tools/pdf-core';
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
-import { Picture } from './file-list.tsx';
+import { Picture } from './picture.tsx';
 import { inkContent, smoothStroke, type Point } from './ink.ts';
 import type { StampInput, Thumbnail, ToolModel } from './model.ts';
 import { PageStage } from './page-stage.tsx';
