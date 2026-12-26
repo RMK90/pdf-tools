@@ -4,12 +4,12 @@ Read this first after a restart. One branch and one PR per batch. After CI is gr
 
 | Batch | Branch | State |
 | --- | --- | --- |
-| A layout | `s23a-layout` | merged (#67), being published |
-| B box | `s23b-box` | PR #68 open |
-| C `crop` | `s23c-crop` | built and tested |
-| D `crop-image` | `s23d-crop-image` | built and tested |
-| E `header-footer` | `s23e-header-footer` | built and tested |
-| F the other tools, and `compare` | `s23f-rest` | built and tested |
+| A layout | `s23a-layout` | merged (#67), public |
+| B box | `s23b-box` | merged (#68), public |
+| C `crop` | `s23c-crop` | merged (#70), public |
+| D `crop-image` | `s23d-crop-image` | merged (#71), public |
+| E `header-footer` | `s23e-header-footer` | merged (#72), public |
+| F the other tools, and `compare` | `s23f-rest` | merged (#69), public |
 
 ## Notes for the report
 
@@ -26,3 +26,4 @@ Read this first after a restart. One branch and one PR per batch. After CI is gr
 - D: in Arabic, the box of `crop-image` is called إطار everywhere, not only in the two places of the review, and the page for JFIF says امتداد everywhere.
 - E: "Page X of Y" writes `Page {page} of {pages}`, or `صفحة {page} من {pages}` when the document runs from right to left. The direction begins with that of the page's language.
 - E: the field shows the words in braces, since the owner wanted the same words written. Nobody has to type them.
+- F: the owner said that a new box starts slowly. Besides finding 3, a new box waited until the pointer had gone far enough in both directions. It now comes after half the least size in either.

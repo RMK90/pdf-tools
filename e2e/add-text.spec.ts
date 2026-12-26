@@ -170,6 +170,29 @@ for (const locale of both) {
     });
 }
 
+test('what was placed follows the pointer, three times in a row', async ({ page }) => {
+  const { ui } = await open(page, 'en');
+  await clickPage(page, ui, 0.4, 0.4);
+  await page.keyboard.type('Ann');
+  await clickPage(page, ui, 0.2, 0.1);
+  await expect(ui.placed.locator('canvas')).toBeVisible();
+  for (const [across, down] of [
+    [-40, -30],
+    [55, 20],
+    [-15, 25],
+  ] as const) {
+    const before = await boxOf(ui.placed);
+    const middle = { x: before.x + before.width / 2, y: before.y + before.height / 2 };
+    await page.mouse.move(middle.x, middle.y);
+    await page.mouse.down();
+    await page.mouse.move(middle.x + across, middle.y + down, { steps: 30 });
+    await page.mouse.up();
+    const after = await boxOf(ui.placed);
+    expect(Math.abs(after.x - before.x - across)).toBeLessThanOrEqual(2);
+    expect(Math.abs(after.y - before.y - down)).toBeLessThanOrEqual(2);
+  }
+});
+
 test('a text is dragged, resized, changed and removed, and each can be undone', async ({
   page,
 }) => {
