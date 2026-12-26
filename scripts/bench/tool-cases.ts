@@ -122,10 +122,10 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
   crop: {
     files: whole,
     prepare: async (frame) => {
-      await frame.locator('.stage[data-drawn=true]').press('Tab');
-      const more = frame.locator('details.more:not([open]) > summary');
-      if ((await more.count()) > 0) await more.click();
-      await frame.getByLabel('Top, in millimetres', { exact: true }).fill('20');
+      await frame.locator('[data-fold=margins] > summary').click();
+      const top = frame.getByLabel('Top, in millimetres', { exact: true });
+      await top.fill('20');
+      await top.press('Enter');
     },
     engine: (engine, [file]) => {
       if (file === undefined) throw new Error('No file');

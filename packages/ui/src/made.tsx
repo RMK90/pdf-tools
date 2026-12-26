@@ -10,7 +10,7 @@ import { useViewer } from './viewer.tsx';
 /** What was made, to look at before it is saved. Each thumbnail opens the closer look. */
 
 type Done = Extract<JobState, { type: 'done' }>;
-type Image = Thumbnail | string;
+type Look = Thumbnail | string;
 
 /** Pages shown as thumbnails. The closer look has all of them. */
 const FIRST_PAGES = 12;
@@ -46,10 +46,21 @@ function whenSeen(element: Element, onSeen: () => void): () => void {
   };
 }
 
+/** The address of a picture once it can be shown at once, so that nothing is empty meanwhile. */
+async function loaded(image: Look | undefined): Promise<Look | undefined> {
+  if (typeof image !== 'string') return image;
+  const picture = new Image();
+  picture.src = image;
+  return picture.decode().then(
+    () => image,
+    () => undefined,
+  );
+}
+
 interface MadeProps {
   /** What it shows, for people who cannot see it. */
   readonly name: string;
-  readonly draw: () => Promise<Image | undefined>;
+  readonly draw: () => Promise<Look | undefined>;
   /** Shown until it is drawn. */
   readonly first?: Thumbnail | undefined;
   readonly onLook: () => void;
@@ -59,17 +70,19 @@ interface MadeProps {
 function Made({ name, draw, first, onLook }: MadeProps) {
   const { t } = useLanguage();
   const root = useRef<HTMLButtonElement>(null);
-  const [image, setImage] = useState<Image | undefined>(first);
+  const [image, setImage] = useState<Look | undefined>(first);
   const [isMissing, setIsMissing] = useState(false);
   useEffect(() => {
     if (root.current === null) return undefined;
     let isCurrent = true;
     const stop = whenSeen(root.current, () => {
-      void draw().then((drawn) => {
-        if (!isCurrent) return;
-        if (drawn !== undefined) setImage(drawn);
-        else setIsMissing(true);
-      });
+      void draw()
+        .then(loaded)
+        .then((drawn) => {
+          if (!isCurrent) return;
+          if (drawn !== undefined) setImage(drawn);
+          else setIsMissing(true);
+        });
     });
     return () => {
       isCurrent = false;
@@ -253,7 +266,7 @@ export function BeforeAfter({
   }, []);
   if (!isPages && source === undefined) return null;
   const names = [t('size.before'), t('size.after')];
-  const draw = (at: number, fit: number): Promise<Image | undefined> => {
+  const draw = (at: number, fit: number): Promise<Look | undefined> => {
     if (!isPages) return Promise.resolve(at === 0 ? source : job.url);
     return at === 0 ? model.drawPage(0, 0, fit) : model.drawResult(0, fit);
   };
