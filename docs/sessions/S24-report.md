@@ -2,7 +2,7 @@
 
 - Date: 2026-12-26
 - Branch: s24-redact-public, s24a-shell, s24b-close
-- PR: https://github.com/RMK90/pdf-tools/pull/74 (merged), https://github.com/RMK90/pdf-tools/pull/75 (merged), @@PR@@
+- PR: https://github.com/RMK90/pdf-tools/pull/74 (merged), https://github.com/RMK90/pdf-tools/pull/75 (merged), https://github.com/RMK90/pdf-tools/pull/76 (merged)
 - Commit range: dea7579..ef1c3a7, and the closing pull request
 
 ## Summary for owner
