@@ -55,9 +55,12 @@
       recovery 0s linear 0.4s both,
       arriving 1.4s ease-in-out infinite alternate;
   }
+  [data-frame='waiting']:dir(rtl) {
+    --arriving-way: -150%;
+  }
   @keyframes arriving {
     to {
-      margin-inline-start: 60%;
+      transform: translateX(var(--arriving-way, 150%));
     }
   }
   @media (prefers-reduced-motion: reduce) {

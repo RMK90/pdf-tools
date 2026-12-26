@@ -383,7 +383,7 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset, next }: 
       ref={root}
     >
       {/* Always there, so that screen readers hear its text when it comes. */}
-      <div aria-live="polite" class="loading">
+      <div aria-live="polite" class="loading" data-on={state.isLoading === true}>
         {state.isLoading === true && <p>{t('files.loading')}</p>}
       </div>
       {job.type === 'working' && (

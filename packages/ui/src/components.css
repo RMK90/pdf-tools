@@ -1773,7 +1773,7 @@
   content: '';
   animation: loading 1.4s ease-in-out infinite alternate;
 }
-.loading:has(p)::before {
+.loading[data-on='true']::before {
   display: block;
 }
 /* In the empty tool, below the other words. */
@@ -1789,9 +1789,13 @@
 [data-fills] > .loading > p {
   clip-path: inset(50%);
 }
+.loading:dir(rtl) {
+  --loading-way: -150%;
+}
+/* Moved without a new layout, since the page is busy with the tool just then. */
 @keyframes loading {
   to {
-    margin-inline-start: 60%;
+    transform: translateX(var(--loading-way, 150%));
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -332,6 +332,8 @@ test('every tool with exact-need pages and each of those pages link to one anoth
 test('a page for an exact need says what was measured, and links to the next one', async ({
   page,
 }) => {
+  // 54 pages, one after another: a slow runner needs over 30 seconds.
+  test.slow();
   for (const { path, tool, variant, locale } of pages.filter((one) => one.variant)) {
     const details = toolContent[tool?.id ?? '']?.variants[variant?.id ?? '']?.[locale].details;
     if (details === undefined) throw new Error(`${path} has no facts`);

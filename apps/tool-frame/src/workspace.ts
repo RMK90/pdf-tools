@@ -691,11 +691,13 @@ export class Workspace implements ToolModel {
     return session;
   }
 
-  /** Says so when it takes long enough for people to wonder. */
+  /** Says so when it takes long enough for people to wonder. A file says itself that it is opening. */
   #waitFor(loading: Promise<unknown>): void {
     this.#loading = loading;
     const timer = setTimeout(() => {
-      if (this.#loading === loading) this.#update({ isLoading: true });
+      if (this.#loading === loading && this.#state.files.length === 0) {
+        this.#update({ isLoading: true });
+      }
     }, LOADING_SHOWS);
     const done = () => {
       clearTimeout(timer);

@@ -1,5 +1,4 @@
 import { listen, parseFrameMessage, send } from '@pdf-tools/frame-protocol';
-import { addRecent, browserStorage } from '../lib/kept-tools.ts';
 import { showPage } from './show-page.ts';
 
 /** How long the tool may take to say that it is there. The same time is in "global.css". */
@@ -12,6 +11,19 @@ const recovery = box?.querySelector('form');
 if (box && frame?.dataset.src !== undefined) {
   const { origin } = new URL(frame.dataset.src);
   let timer = 0;
+  /** Loaded once the tool is there, so that the tool does not wait for it. */
+  let kept: Promise<typeof import('../lib/kept-tools.ts')> | undefined;
+
+  /** For the recent tools of the home page. Nothing depends on it. */
+  const remember = async (tool: string | undefined) => {
+    try {
+      const { addRecent, browserStorage } = (await kept) ?? {};
+      const storage = browserStorage?.();
+      if (storage && tool !== undefined) addRecent?.(storage, tool);
+    } catch {
+      // The script did not load.
+    }
+  };
 
   /** Loads the tool, for the first time or again. */
   const start = () => {
@@ -32,6 +44,7 @@ if (box && frame?.dataset.src !== undefined) {
       // The tool says something as soon as it is there. Whatever it says, it has started.
       clearTimeout(timer);
       box.dataset.frame = 'ready';
+      kept ??= import('../lib/kept-tools.ts');
       // Zero stands for the empty tool, whose height the page knows from the design tokens.
       if (message.type === 'height') {
         delete box.dataset.fills;
@@ -48,10 +61,7 @@ if (box && frame?.dataset.src !== undefined) {
         if (path !== undefined) void showPage(path).then(setUpIntro);
       } else {
         frame.dataset.status = message.status;
-        const storage = browserStorage();
-        if (message.status === 'done' && storage && frame.dataset.tool !== undefined) {
-          addRecent(storage, frame.dataset.tool);
-        }
+        if (message.status === 'done') void remember(frame.dataset.tool);
         // Looked up each time, since going on with another tool replaces it.
         const damaged = document.querySelector<HTMLElement>('[data-damaged]');
         if (damaged) damaged.hidden = !(message.status === 'error' && message.code === 'corrupt');

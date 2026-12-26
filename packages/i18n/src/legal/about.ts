@@ -104,6 +104,8 @@ const text = (ads: 'without' | 'withAds'): LegalContent<Locale> => ({
   },
 });
 
-/** Not a legal text. It stands with them because it is built, checked and linked alike. */
+/**
+ * Not a legal text. It stands with them because it is built, checked and linked alike.
+ */
 export const about: LegalContent<Locale> = text('without');
 export const aboutWithAds: LegalContent<Locale> = text('withAds');

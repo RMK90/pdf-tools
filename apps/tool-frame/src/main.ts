@@ -26,6 +26,8 @@ import '@pdf-tools/ui/workspace.css';
 import './page.css';
 
 const page = document.documentElement;
+/** The build writes the list wherever this name stands, so it stands here only. */
+const tools: readonly FrameTool[] = __TOOLS__;
 
 const takesPictures = ({ accepts }: FrameTool) =>
   accepts.every((type) => type.startsWith('image/'));
@@ -87,7 +89,7 @@ function show(
       offered: () =>
         nextTools(
           tool,
-          __TOOLS__,
+          tools,
           workspace.results().map(({ type }) => type),
         ).map(({ id, text }) => ({ id, name: text[locale]?.labels.start ?? '' })),
       open: (id) => {
@@ -115,7 +117,7 @@ function fontsFor({ stage, offersBold }: FrameTool['run']) {
 const plannerOf = (operation: string): StampPlanner | undefined =>
   Object.entries(stampPlanners).find(([name]) => name === operation)?.[1];
 
-const findTool = (id: string) => __TOOLS__.find((tool) => tool.id === id);
+const findTool = (id: string) => tools.find((tool) => tool.id === id);
 
 // This origin only serves the frame. Opened as a page, it leads to the page of the same tool.
 if (window.parent === window) location.replace(new URL(location.pathname, __SHELL_ORIGIN__));
