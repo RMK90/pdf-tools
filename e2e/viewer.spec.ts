@@ -32,7 +32,9 @@ for (const [width, height, least, most] of [
     'rotate',
     'pdf-to-images',
   ]) {
-    test(`${id}: thumbnails are at least ${String(least)} px wide at ${String(width)}, and no control covers more than a tenth`, async ({
+    // The column of files beside a split is wider (D-133).
+    const needed = id === 'split' ? least - 10 : least;
+    test(`${id}: thumbnails are at least ${String(needed)} px wide at ${String(width)}, and no control covers more than a tenth`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height });
@@ -56,7 +58,7 @@ for (const [width, height, least, most] of [
             (document.querySelector('.page-grid')?.getBoundingClientRect().height ?? 0),
         };
       });
-      expect(sheet).toBeGreaterThanOrEqual(least);
+      expect(sheet).toBeGreaterThanOrEqual(needed);
       expect(shares.length).toBeGreaterThan(0);
       for (const share of shares) expect(share).toBeLessThan(0.1);
       expect(room).toBeLessThan(2);

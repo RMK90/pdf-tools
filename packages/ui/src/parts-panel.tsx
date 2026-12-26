@@ -8,6 +8,7 @@ import type { ToolModel } from './model.ts';
 import { NumberInput } from './number-input.tsx';
 import type { PageEdit, PagesState } from './pages.ts';
 import { formatRanges, pagesIn, parseRanges, type RangeError } from './ranges.ts';
+import { seenOf, showIn, useIsBeside, useSeen } from './scroll-box.ts';
 import { outputParts, unassigned, type PartEdit } from './split-parts.ts';
 import { Parts, useLanguage } from './text.tsx';
 
@@ -17,8 +18,8 @@ interface PanelProps {
 }
 
 /** Rows of the list of parts are this tall, so that only those in view are drawn. */
-const ROW = 120;
-/** Rows in view at most; more scroll. */
+const ROW = { below: 120, beside: 74 };
+/** Below the pages, rows in view at most; more scroll. Beside them, as many as there is room for. */
 const ROWS_IN_VIEW = 3.5;
 const SPARE_ROWS = 3;
 
@@ -221,38 +222,40 @@ export function PartsList({ pages, onEdit }: PanelProps) {
   };
   const scroller = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLOListElement>(null);
-  const [top, setTop] = useState(0);
-  const [height, setHeight] = useState(ROW * ROWS_IN_VIEW);
+  const isBeside = useIsBeside();
+  const row = isBeside ? ROW.beside : ROW.below;
+  const [{ top, height }, setSeen] = useState({ top: 0, height: row * ROWS_IN_VIEW });
+  useSeen(
+    () => scroller.current,
+    (box) => {
+      const next = seenOf(box);
+      setSeen((seen) => (seen.top === next.top && seen.height === next.height ? seen : next));
+    },
+  );
   const [moving, setMoving] = useState<{ pointer: number; from: number; to: number }>();
   const total = plan.parts.length;
-  const first = Math.max(0, Math.floor(top / ROW) - SPARE_ROWS);
-  const last = Math.min(total - 1, Math.ceil((top + height) / ROW) + SPARE_ROWS);
+  const first = Math.max(0, Math.floor(top / row) - SPARE_ROWS);
+  const last = Math.min(total - 1, Math.ceil((top + height) / row) + SPARE_ROWS);
 
   /** Puts the focus on a row, scrolling it into view first. */
   const pendingFocus = useRef<number | undefined>(undefined);
   const focusRow = (index: number) => {
-    const element = scroller.current;
     pendingFocus.current = index;
-    if (element === null) return;
-    const rowTop = index * ROW;
-    if (rowTop < element.scrollTop) element.scrollTop = rowTop;
-    else if (rowTop + ROW > element.scrollTop + element.clientHeight) {
-      element.scrollTop = rowTop + ROW - element.clientHeight;
-    }
+    if (scroller.current !== null) showIn(scroller.current, index * row, (index + 1) * row);
   };
   useLayoutEffect(() => {
     const index = pendingFocus.current;
     if (index === undefined) return;
-    const row = list.current?.querySelector<HTMLElement>(`[data-part-row="${String(index)}"]`);
-    if (row === null || row === undefined) return;
+    const item = list.current?.querySelector<HTMLElement>(`[data-part-row="${String(index)}"]`);
+    if (item === null || item === undefined) return;
     pendingFocus.current = undefined;
-    row.focus();
+    item.focus();
   });
 
   const rowAt = (y: number) => {
     const rect = list.current?.getBoundingClientRect();
     if (rect === undefined) return 0;
-    return Math.min(Math.max(Math.floor((y - rect.top) / ROW), 0), total - 1);
+    return Math.min(Math.max(Math.floor((y - rect.top) / row), 0), total - 1);
   };
 
   const rows = [];
@@ -263,6 +266,7 @@ export function PartsList({ pages, onEdit }: PanelProps) {
       <PartRow
         key={index}
         index={index}
+        height={row}
         part={part}
         total={total}
         count={count}
@@ -336,17 +340,13 @@ export function PartsList({ pages, onEdit }: PanelProps) {
       <div
         ref={scroller}
         class="part-scroller"
-        style={{ blockSize: `${String(Math.min(total, ROWS_IN_VIEW) * ROW)}px` }}
-        onScroll={({ currentTarget }) => {
-          setTop(currentTarget.scrollTop);
-          setHeight(currentTarget.clientHeight);
-        }}
+        style={isBeside ? {} : { blockSize: `${String(Math.min(total, ROWS_IN_VIEW) * row)}px` }}
       >
         <ol
           ref={list}
           class="part-list"
           aria-label={t('parts.label')}
-          style={{ blockSize: `${String(total * ROW)}px` }}
+          style={{ blockSize: `${String(total * row)}px` }}
           onPointerMove={(event) => {
             if (moving?.pointer !== event.pointerId) return;
             const to = rowAt(event.clientY);
@@ -376,6 +376,8 @@ export function PartsList({ pages, onEdit }: PanelProps) {
 
 interface RowProps {
   readonly index: number;
+  /** In pixels. */
+  readonly height: number;
   readonly part: readonly number[];
   readonly total: number;
   /** Pages in the file. */
@@ -389,6 +391,7 @@ interface RowProps {
 
 function PartRow({
   index,
+  height,
   part,
   total,
   count,
@@ -434,7 +437,7 @@ function PartRow({
       aria-posinset={number}
       aria-setsize={total}
       tabIndex={isActive ? 0 : -1}
-      style={{ insetBlockStart: `${String(index * ROW)}px`, blockSize: `${String(ROW)}px` }}
+      style={{ insetBlockStart: `${String(index * height)}px`, blockSize: `${String(height)}px` }}
       onFocusIn={() => {
         if (!isActive) onEdit({ type: 'activate', part: index });
       }}
@@ -465,8 +468,10 @@ function PartRow({
         ) : (
           <>
             <Parts of={parts('parts.pageCount', { count: part.length })} />
-            {' · '}
-            <bdi dir="ltr">{typed}</bdi>
+            <span class="part-typed">
+              {' · '}
+              <bdi dir="ltr">{typed}</bdi>
+            </span>
           </>
         )}
         {isActive && <span class="part-active">{` · ${t('parts.active')}`}</span>}
