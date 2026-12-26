@@ -1,0 +1,53 @@
+---
+import { createTranslator, type Locale } from '@pdf-tools/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const t = createTranslator(Astro.props.locale);
+---
+
+{/* Filled from what this browser keeps, see "kept-tools.ts". Empty on a first visit. */}
+<section data-your-tools hidden aria-label={t('yours.label')} class="flex flex-col gap-3">
+  <template>
+    <li>
+      <a class="flex min-h-11 items-center rounded-(--radius-chip) border border-(--color-border) bg-(--group-tint) px-4 py-2 font-semibold text-(--group-text) hover:underline"></a>
+    </li>
+  </template>
+  <div data-favourites hidden>
+    <h2 class="text-sm font-medium">{t('yours.favourites')}</h2>
+    <ul class="mt-2 flex flex-wrap gap-2.5"></ul>
+  </div>
+  <div data-recent hidden>
+    <div class="flex items-center gap-4">
+      <h2 class="text-sm font-medium">{t('yours.recent')}</h2>
+      <button type="button" data-forget class="text-link min-h-6 cursor-pointer text-sm">
+        {t('yours.forget')}
+      </button>
+    </div>
+    <ul class="mt-2 flex flex-wrap gap-2.5"></ul>
+  </div>
+</section>
+<template data-star={t('yours.star', { tool: '#' })}>
+  <button
+    type="button"
+    aria-pressed="false"
+    class="absolute inset-y-0 end-2 z-10 my-auto grid size-11 cursor-pointer place-items-center rounded-(--radius-button) text-(--color-text-muted) hover:text-(--color-accent) aria-pressed:text-(--color-accent) [&[aria-pressed=true]_path]:fill-current"
+  >
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linejoin="round"
+      class="size-5"
+    >
+      <path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"></path>
+    </svg>
+  </button>
+</template>
+<script>
+  import '../scripts/your-tools.ts';
+</script>

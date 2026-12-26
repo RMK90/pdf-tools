@@ -9,6 +9,7 @@ export const repair: ToolDefinition = {
   slugs: { en: 'repair-pdf', ar: 'إصلاح-ملف-pdf' },
   group: 'edit',
   related: ['merge', 'compress', 'unlock', 'pdf-to-images'],
+  next: ['compress', 'merge'],
   accepts: ['application/pdf'],
   multiFile: false,
   options: z.strictObject({}),

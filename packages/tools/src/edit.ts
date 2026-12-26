@@ -19,6 +19,7 @@ export const crop: ToolDefinition = {
   slugs: { en: 'crop-pdf', ar: 'قص-هوامش-pdf' },
   group: 'edit',
   related: ['extract-pages', 'rotate', 'page-numbers', 'pdf-to-images', 'compress'],
+  next: ['page-numbers', 'compress', 'pdf-to-images'],
   options: z.strictObject({
     top: side,
     right: side,
@@ -41,6 +42,7 @@ export const metadata: ToolDefinition = {
   slugs: { en: 'edit-pdf-metadata', ar: 'تعديل-خصائص-pdf' },
   group: 'protect',
   related: ['protect', 'redact', 'flatten', 'header-footer', 'compress'],
+  next: ['protect', 'compress'],
   options: z.strictObject({ what: z.enum(['edit', 'remove']).default('edit') }),
   run: { kind: 'browser', operation: 'metadata', minFiles: 1, editsProperties: true },
 };

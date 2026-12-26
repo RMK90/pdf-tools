@@ -23,6 +23,8 @@ describe('buildPages', () => {
       '/ar/سياسة-الخصوصية/',
       '/en/terms/',
       '/ar/شروط-الاستخدام/',
+      '/en/about/',
+      '/ar/عن-الموقع/',
     ]);
   });
 
@@ -47,6 +49,8 @@ describe('buildPages', () => {
       ['privacy', 'privacy'],
       ['terms', 'terms'],
       ['terms', 'terms'],
+      ['about', 'about'],
+      ['about', 'about'],
     ]);
     expect(legal.every(({ indexable, tool: owner }) => indexable && owner === undefined)).toBe(
       true,
@@ -56,6 +60,6 @@ describe('buildPages', () => {
   test('builds only the requested locales', () => {
     const [home, ...rest] = buildPages([tool()], ['ar']);
     expect(home?.alternates).toEqual({ ar: '/ar/' });
-    expect(rest).toHaveLength(3);
+    expect(rest).toHaveLength(4);
   });
 });

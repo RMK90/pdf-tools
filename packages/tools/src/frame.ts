@@ -5,7 +5,7 @@ import type { ToolDefinition } from './types.ts';
 /** What the tool frame knows about a tool. Plain data, written into its script by the build. */
 export interface FrameTool extends Pick<
   ToolDefinition,
-  'id' | 'slugs' | 'accepts' | 'multiFile' | 'limits' | 'run'
+  'id' | 'slugs' | 'accepts' | 'multiFile' | 'next' | 'limits' | 'run'
 > {
   readonly fields: readonly OptionField[];
   /** The options each exact-need page starts with, by variant id. */
@@ -35,6 +35,7 @@ export function frameTools(
         slugs,
         accepts,
         multiFile,
+        next,
         limits,
         run,
         options,
@@ -46,6 +47,7 @@ export function frameTools(
         slugs,
         accepts,
         multiFile,
+        next,
         limits,
         run,
         fields: optionFields(options).map((field) => {

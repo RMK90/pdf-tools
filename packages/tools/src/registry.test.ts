@@ -12,6 +12,15 @@ test('every tool leads on to three to five others, and every tool can be reached
   expect(tools.map(({ id }) => id).filter((id) => !reached.has(id))).toEqual([]);
 });
 
+test('after a result, two or three tools follow, except where none can', () => {
+  // A protected file would ask for its password again, and text and answers go nowhere.
+  const ends = ['protect', 'pdf-to-text', 'compare'];
+  for (const { id, next } of tools) {
+    const isRight = ends.includes(id) ? next.length === 0 : next.length === 2 || next.length === 3;
+    expect([id, isRight]).toEqual([id, true]);
+  }
+});
+
 test('the home page has every tool once, in groups that are not empty', () => {
   const grouped = groupTools(tools);
   expect(grouped.map(({ group }) => group)).toEqual(groups);

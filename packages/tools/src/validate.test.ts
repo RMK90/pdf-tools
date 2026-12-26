@@ -52,6 +52,16 @@ describe('findRegistryProblems', () => {
     expect(problems[0]).toMatch(expected);
   });
 
+  test.each([
+    ['a tool that does not exist', ['compress'], /next tool "compress" does not exist/],
+    ['itself', ['merge'], /cannot be next to itself/],
+    ['one tool twice', ['split', 'split'], /next tool "split" is repeated/],
+  ])('reports a result that goes on to %s', (_name, next, expected) => {
+    const all = [tool({ next }), second];
+    const texts = Object.fromEntries(all.map(({ id }) => [id, content()]));
+    expect(findRegistryProblems(all, texts).join()).toMatch(expected);
+  });
+
   test('reports variant ids and slugs repeated within a tool', () => {
     const tools = [tool({ variants: [variant, variant] })];
     const problems = findRegistryProblems(tools, { merge: content('v') }).join('\n');

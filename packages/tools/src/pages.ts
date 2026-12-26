@@ -20,6 +20,7 @@ export interface Page {
 export const legalPages: readonly { readonly id: LegalId; readonly slugs: Slugs }[] = [
   { id: 'privacy', slugs: { en: 'privacy', ar: 'سياسة-الخصوصية' } },
   { id: 'terms', slugs: { en: 'terms', ar: 'شروط-الاستخدام' } },
+  { id: 'about', slugs: { en: 'about', ar: 'عن-الموقع' } },
 ];
 
 /** Lists every page of the site. Routes, links, the sitemap and tests all come from this list. */

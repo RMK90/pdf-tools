@@ -19,7 +19,7 @@ import { SamplePage } from './sample-page.tsx';
 import { HeaderSlots, HeaderStarts } from './header-slots.tsx';
 import { FormFill } from './form-fill.tsx';
 import { formatBytes } from './format.ts';
-import { Answer, Result, Working } from './job.tsx';
+import { Answer, Result, Working, type NextTools } from './job.tsx';
 import type {
   FileEntry,
   JobState,
@@ -53,6 +53,8 @@ export interface ToolViewProps {
   readonly comfortable: { readonly bytes: number; readonly pages: number };
   /** The options an exact-need page starts with, such as a target size. */
   readonly preset?: OptionValues | undefined;
+  /** Goes on with the result in another tool. */
+  readonly next: NextTools;
 }
 
 /** Shows any tool that takes files and makes one, from its registry entry (SPECS.md 5.2). */
@@ -67,7 +69,12 @@ export function mountTool(root: Element, props: ToolViewProps): void {
   );
 }
 
-function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolViewProps) {
+/** Takes the tool away, so that another one can be shown in its place. */
+export function unmountTool(root: Element): void {
+  render(null, root);
+}
+
+function ToolView({ tool, model, locale, maxBytes, comfortable, preset, next }: ToolViewProps) {
   const [state, setState] = useState(model.state);
   useEffect(() => model.subscribe(setState), [model]);
   // Kept here, so that the choices survive a look at the result.
@@ -375,6 +382,10 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
       data-many={tool.multiFile && !hasStage(tool.run) ? '' : undefined}
       ref={root}
     >
+      {/* Always there, so that screen readers hear its text when it comes. */}
+      <div role="status" class="loading">
+        {state.isLoading === true && <p>{t('files.loading')}</p>}
+      </div>
       {job.type === 'working' && (
         <Working
           job={job}
@@ -388,6 +399,7 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
         <Result
           job={job}
           labels={labels}
+          next={next}
           onChange={() => {
             model.edit();
           }}

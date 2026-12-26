@@ -9,5 +9,9 @@ export function publishedTools(
   const hidden = new Set(tools.filter(({ stagingOnly }) => stagingOnly).map(({ id }) => id));
   return tools
     .filter(({ id }) => !hidden.has(id))
-    .map((tool) => ({ ...tool, related: tool.related.filter((id) => !hidden.has(id)) }));
+    .map((tool) => ({
+      ...tool,
+      related: tool.related.filter((id) => !hidden.has(id)),
+      next: tool.next.filter((id) => !hidden.has(id)),
+    }));
 }

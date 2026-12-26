@@ -28,7 +28,7 @@ type AdSlot = z.infer<typeof slot>;
 const MOST_ADS_ON_PHONES = 3;
 
 /** The text of the privacy page about ads is of this day, and the one without them of the other. */
-const PRIVACY_UPDATED = { withAds: '2026-12-25', withoutAds: '2026-12-24' };
+const PRIVACY_UPDATED = { withAds: '2026-12-26', withoutAds: '2026-12-26' };
 
 /** Where a build goes. Staging and production are published, development stays on this computer. */
 const siteEnvs = ['development', 'staging', 'production'] as const;

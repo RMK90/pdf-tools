@@ -10,7 +10,8 @@ import { isLocale, locales, type Locale } from '@pdf-tools/i18n';
 import type { EngineSession } from '@pdf-tools/pdf-core';
 import { boldTextFonts, startEngine, textFonts } from '@pdf-tools/pdf-core/browser';
 import type { FrameTool } from '@pdf-tools/tools';
-import { fillsWindow, mountTool } from '@pdf-tools/ui';
+import { fillsWindow, mountTool, unmountTool } from '@pdf-tools/ui';
+import { nextTools } from './next.ts';
 import { readStampPicture } from './pictures/decode.ts';
 import { pageFonts } from './page-fonts.ts';
 import { operations } from './operations.ts';
@@ -29,14 +30,19 @@ const page = document.documentElement;
 const takesPictures = ({ accepts }: FrameTool) =>
   accepts.every((type) => type.startsWith('image/'));
 
+function placeOfTool(): Element {
+  const root = document.querySelector('#tool');
+  if (root === null) throw new Error('The page has no place for the tool');
+  return root;
+}
+
 /** Shows a tool in the frame. */
 function show(
   tool: FrameTool,
   locale: Locale,
   { variant, perf }: Pick<ShellMessage, 'variant' | 'perf'>,
 ): Workspace {
-  const root = document.querySelector('#tool');
-  if (root === null) throw new Error('The page has no place for the tool');
+  const root = placeOfTool();
   const maxBytes = Math.min(tool.limits.maxBytes, __LIMITS__.refuseAboveBytes);
   let session: EngineSession | undefined;
   const workspace = new Workspace({
@@ -77,6 +83,17 @@ function show(
       variant !== undefined && Object.hasOwn(tool.variants, variant)
         ? tool.variants[variant]
         : undefined,
+    next: {
+      offered: () =>
+        nextTools(
+          tool,
+          __TOOLS__,
+          workspace.results().map(({ type }) => type),
+        ).map(({ id, text }) => ({ id, name: text[locale]?.labels.start ?? '' })),
+      open: (id) => {
+        goOn(workspace, id, locale);
+      },
+    },
   });
   // The condition is known while building, so that no build for production holds the panel.
   if (__DIAGNOSTICS__ && perf === true) {
@@ -121,12 +138,45 @@ function waitForShell(): void {
 
       page.lang = locale;
       page.dir = locales[locale].dir;
-      document.title = tool.text[locale]?.h1 ?? '';
-      const workspace = show(tool, locale, message);
-      reportStatus(workspace);
-      reportHeight(workspace, message.perf === true);
+      start(tool, locale, message);
     },
   });
+}
+
+/** Ends the messages about the tool that is shown now. */
+let stopReports = () => {};
+
+function start(
+  tool: FrameTool,
+  locale: Locale,
+  message: Pick<ShellMessage, 'variant' | 'perf'>,
+): Workspace {
+  document.title = tool.text[locale]?.h1 ?? '';
+  const workspace = show(tool, locale, message);
+  const stops = [reportStatus(workspace), reportHeight(workspace, message.perf === true)];
+  stopReports = () => {
+    for (const stop of stops) stop();
+  };
+  return workspace;
+}
+
+/**
+ * Goes on with the result in another tool, because a person clicked its name here. The files go from
+ * one tool to the other in the memory of this page and are stored nowhere. The page around the frame
+ * hears only which tool it is, to show its texts.
+ */
+function goOn(from: Workspace, id: string, locale: Locale): void {
+  const tool = findTool(id);
+  const files = from.results();
+  if (tool === undefined || files.length === 0) return;
+  stopReports();
+  from.end();
+  const root = placeOfTool();
+  unmountTool(root);
+  tellShell({ type: 'open', tool: id });
+  start(tool, locale, {}).add(files);
+  // The button that was clicked is gone.
+  root.querySelector<HTMLElement>('input[type=file]')?.focus();
 }
 
 const tellShell = (message: FrameMessage) => {
@@ -134,7 +184,7 @@ const tellShell = (message: FrameMessage) => {
 };
 
 /** Sends a status only when it changes, so that the shell cannot count what people do. */
-function reportStatus(workspace: Workspace): void {
+function reportStatus(workspace: Workspace): () => void {
   let last = '';
   const report = () => {
     const status = statusOf(workspace.state);
@@ -142,8 +192,9 @@ function reportStatus(workspace: Workspace): void {
     last = JSON.stringify(status);
     tellShell(status);
   };
-  workspace.subscribe(report);
+  const stop = workspace.subscribe(report);
   report();
+  return stop;
 }
 
 /**
@@ -152,7 +203,7 @@ function reportStatus(workspace: Workspace): void {
  * same height everywhere, which the shell knows, so it is sent as zero. A tool with a file takes the
  * window instead.
  */
-function reportHeight(workspace: Workspace, hasPanel: boolean): void {
+function reportHeight(workspace: Workspace, hasPanel: boolean): () => void {
   let last: number | 'fill' = 0;
   const report = () => {
     // Below the empty tool, the panel of measurements needs room too.
@@ -171,6 +222,11 @@ function reportHeight(workspace: Workspace, hasPanel: boolean): void {
     last = height;
     tellShell({ type: 'height', height });
   };
-  new ResizeObserver(report).observe(page);
-  workspace.subscribe(report);
+  const observer = new ResizeObserver(report);
+  observer.observe(page);
+  const stop = workspace.subscribe(report);
+  return () => {
+    observer.disconnect();
+    stop();
+  };
 }

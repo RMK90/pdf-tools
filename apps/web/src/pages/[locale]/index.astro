@@ -7,6 +7,7 @@ import GroupPanel from '../../components/GroupPanel.astro';
 import Icon from '../../components/Icon.astro';
 import Message from '../../components/Message.astro';
 import ToolSearch from '../../components/ToolSearch.astro';
+import YourTools from '../../components/YourTools.astro';
 import Base from '../../layouts/Base.astro';
 import { showsAd } from '../../lib/ads.ts';
 import { legalPath, listedTools, pages, revision, sourceUrl } from '../../lib/site.ts';
@@ -46,6 +47,7 @@ const points = [
         </h1>
         <p class="max-w-xl text-lg text-(--color-text-muted)">{t('home.intro')}</p>
         <ToolSearch locale={locale} />
+        <YourTools locale={locale} />
       </div>
       <section aria-labelledby="promise" class="card flex flex-col gap-4 p-6">
         <h2 id="promise" class="text-lg font-semibold">

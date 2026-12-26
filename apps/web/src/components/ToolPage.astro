@@ -15,6 +15,7 @@ import {
   frameUrl,
   groupPages,
   nextPage,
+  onwardPages,
   relatedPages,
   toolPage,
 } from '../lib/site.ts';
@@ -39,6 +40,8 @@ const family = familyPages(page);
 const siblings = groupPages(page);
 // Tools of the same group are named already.
 const related = relatedPages(page).filter((other) => other.tool?.group !== tool.group);
+const subject = t('tool.reportSubject', { tool: text.h1, site: config.SITE_NAME });
+const problemMail = `mailto:${config.operator.contactEmail}?subject=${encodeURIComponent(subject)}`;
 const side = ['tool-side', 'tool-side-lower'];
 const hasSide = side.some(showsAd);
 const more = createPartsTranslator(locale)('tool.more', { group: t(`group.${tool.group}`) });
@@ -53,6 +56,7 @@ const more = createPartsTranslator(locale)('tool.more', { group: t(`group.${tool
     </div>
   )}
   <section
+    data-part="top"
     data-zone="top"
     data-group={tool.group}
     aria-labelledby="tool-title"
@@ -142,6 +146,7 @@ const more = createPartsTranslator(locale)('tool.more', { group: t(`group.${tool
           data-locale={locale}
           data-tool={tool.id}
           data-variant={page.variant?.id}
+          data-onward={JSON.stringify(onwardPages(page))}
           sandbox="allow-scripts allow-same-origin allow-downloads"
           referrerpolicy="no-referrer"
           class="block h-(--frame-empty-block-size) w-full [grid-area:1/1]"
@@ -162,16 +167,22 @@ const more = createPartsTranslator(locale)('tool.more', { group: t(`group.${tool
       </section>
       <AdSlot name="tool-beside" locale={locale} />
     </div>
-    {repairPage && (
-      <div role="status">
+    <div role="status" data-part="damaged">
+      {repairPage && (
         <p data-damaged hidden class="row mt-4 px-5 py-4">
           {t('tool.tryRepair')}{' '}
           <a href={encodeURI(repairPage.path)} class="text-link font-semibold">
             {contentOf(repairPage).h1}
           </a>
         </p>
-      </div>
-    )}
+      )}
+    </div>
+    <p data-part="report" class="mt-3 text-sm text-(--color-text-muted)">
+      <a href={problemMail} class="text-link inline-block min-h-6 font-medium">
+        {t('tool.report')}
+      </a>{' '}
+      {t('tool.reportNote')}
+    </p>
     <script>
       import '../scripts/tool-frame.ts';
     </script>
@@ -181,105 +192,109 @@ const more = createPartsTranslator(locale)('tool.more', { group: t(`group.${tool
       class:list={[{ 'wide:grid wide:grid-cols-[minmax(0,1fr)_18.75rem] wide:gap-10': hasSide }]}
     >
       <div class="measure">
-        {text.howTo.length > 0 && (
-          <section class="mt-12">
-            <h2 class="text-2xl">{t('tool.howTo')}</h2>
-            {/* Safari takes a list without markers for no list, unless it is told. */}
-            <ol role="list" class="mt-4 space-y-3">
-              {text.howTo.map((step, index) => (
-                <li data-group={tool.group} class="row flex items-start gap-3.5 px-4 py-3.5">
-                  <span
-                    aria-hidden="true"
-                    class="grid size-8 shrink-0 place-items-center rounded-full bg-(--group-tint) font-bold text-(--group-text)"
-                  >
-                    {index + 1}
-                  </span>
-                  <span class="self-center">{step}</span>
-                </li>
-              ))}
-            </ol>
-          </section>
-        )}
+        <div data-part="steps">
+          {text.howTo.length > 0 && (
+            <section class="mt-12">
+              <h2 class="text-2xl">{t('tool.howTo')}</h2>
+              {/* Safari takes a list without markers for no list, unless it is told. */}
+              <ol role="list" class="mt-4 space-y-3">
+                {text.howTo.map((step, index) => (
+                  <li data-group={tool.group} class="row flex items-start gap-3.5 px-4 py-3.5">
+                    <span
+                      aria-hidden="true"
+                      class="grid size-8 shrink-0 place-items-center rounded-full bg-(--group-tint) font-bold text-(--group-text)"
+                    >
+                      {index + 1}
+                    </span>
+                    <span class="self-center">{step}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+        </div>
         {text.howTo.length > 0 && <AdSlot name="tool-content" locale={locale} class="mt-12" />}
-        {details && next && (
-          <section data-details class="mt-12">
-            <h2 class="text-2xl">{details.heading}</h2>
-            <p class="mt-3 text-sm text-(--color-text-muted)">{details.note}</p>
-            <div class="mt-4 space-y-3">
-              {details.items.map(({ name, text: fact }) => (
-                <div class="row px-5 py-4">
-                  <h3 class="font-semibold">{name}</h3>
-                  <p class="mt-1.5 text-(--color-text-muted)">{fact}</p>
-                </div>
-              ))}
-            </div>
-            <p class="mt-4">
-              {details.next.text}{' '}
-              <a href={encodeURI(next.path)} class="text-link font-semibold">
-                {contentOf(next).h1}
-              </a>
-            </p>
-          </section>
-        )}
-        {text.faq.length > 0 && (
-          <section class="mt-12">
-            <h2 class="text-2xl">{t('tool.faq')}</h2>
-            <div class="mt-4 space-y-3">
-              {text.faq.map(({ question, answer, next: other }) => (
-                <div class="row px-5 py-4">
-                  <h3 class="font-semibold">{question}</h3>
-                  <p class="mt-1.5 text-(--color-text-muted)">{answer}</p>
-                  {other && (
-                    <p data-answer-link class="mt-1.5 text-(--color-text-muted)">
-                      {other.text}{' '}
-                      <a
-                        href={encodeURI(toolPage(other.tool, locale).path)}
-                        class="text-link font-semibold"
-                      >
-                        {contentOf(toolPage(other.tool, locale)).h1}
-                      </a>
-                    </p>
-                  )}
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-        {text.goodToKnow.length > 0 && (
-          <section data-facts class="mt-12">
-            <h2 class="text-2xl">{t('tool.goodToKnow')}</h2>
-            <ul class="mt-4 list-disc space-y-2 ps-5 text-(--color-text-muted)">
-              {text.goodToKnow.map((line) => (
-                <li>{line}</li>
-              ))}
-            </ul>
-          </section>
-        )}
-        {family.length > 0 && (
-          <section data-exact class="mt-12" aria-labelledby="exact-needs">
-            <h2 id="exact-needs" class="text-2xl">
-              {t(tool.variantsAre === 'formats' ? 'tool.formats' : 'tool.sizes')}
-            </h2>
-            <ToolChips pages={family} />
-          </section>
-        )}
-        {/* Generated from the registry, which checks while building that every link leads somewhere. */}
-        {siblings.length > 0 && (
-          <section data-more class="mt-12" aria-labelledby="more-tools">
-            <h2 id="more-tools" class="text-2xl">
-              <Message parts={more} />
-            </h2>
-            <ToolChips pages={siblings} />
-          </section>
-        )}
-        {related.length > 0 && (
-          <section data-related class="mt-10" aria-labelledby="related-tools">
-            <h2 id="related-tools" class="text-2xl">
-              {t('tool.related')}
-            </h2>
-            <ToolChips pages={related} />
-          </section>
-        )}
+        <div data-part="about">
+          {details && next && (
+            <section data-details class="mt-12">
+              <h2 class="text-2xl">{details.heading}</h2>
+              <p class="mt-3 text-sm text-(--color-text-muted)">{details.note}</p>
+              <div class="mt-4 space-y-3">
+                {details.items.map(({ name, text: fact }) => (
+                  <div class="row px-5 py-4">
+                    <h3 class="font-semibold">{name}</h3>
+                    <p class="mt-1.5 text-(--color-text-muted)">{fact}</p>
+                  </div>
+                ))}
+              </div>
+              <p class="mt-4">
+                {details.next.text}{' '}
+                <a href={encodeURI(next.path)} class="text-link font-semibold">
+                  {contentOf(next).h1}
+                </a>
+              </p>
+            </section>
+          )}
+          {text.faq.length > 0 && (
+            <section class="mt-12">
+              <h2 class="text-2xl">{t('tool.faq')}</h2>
+              <div class="mt-4 space-y-3">
+                {text.faq.map(({ question, answer, next: other }) => (
+                  <div class="row px-5 py-4">
+                    <h3 class="font-semibold">{question}</h3>
+                    <p class="mt-1.5 text-(--color-text-muted)">{answer}</p>
+                    {other && (
+                      <p data-answer-link class="mt-1.5 text-(--color-text-muted)">
+                        {other.text}{' '}
+                        <a
+                          href={encodeURI(toolPage(other.tool, locale).path)}
+                          class="text-link font-semibold"
+                        >
+                          {contentOf(toolPage(other.tool, locale)).h1}
+                        </a>
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+          {text.goodToKnow.length > 0 && (
+            <section data-facts class="mt-12">
+              <h2 class="text-2xl">{t('tool.goodToKnow')}</h2>
+              <ul class="mt-4 list-disc space-y-2 ps-5 text-(--color-text-muted)">
+                {text.goodToKnow.map((line) => (
+                  <li>{line}</li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {family.length > 0 && (
+            <section data-exact class="mt-12" aria-labelledby="exact-needs">
+              <h2 id="exact-needs" class="text-2xl">
+                {t(tool.variantsAre === 'formats' ? 'tool.formats' : 'tool.sizes')}
+              </h2>
+              <ToolChips pages={family} />
+            </section>
+          )}
+          {/* Generated from the registry, which checks while building that every link leads somewhere. */}
+          {siblings.length > 0 && (
+            <section data-more class="mt-12" aria-labelledby="more-tools">
+              <h2 id="more-tools" class="text-2xl">
+                <Message parts={more} />
+              </h2>
+              <ToolChips pages={siblings} />
+            </section>
+          )}
+          {related.length > 0 && (
+            <section data-related class="mt-10" aria-labelledby="related-tools">
+              <h2 id="related-tools" class="text-2xl">
+                {t('tool.related')}
+              </h2>
+              <ToolChips pages={related} />
+            </section>
+          )}
+        </div>
       </div>
       <AdColumn
         names={side}

@@ -18,6 +18,7 @@ export const split: ToolDefinition = {
   slugs: { en: 'split-pdf', ar: 'تقسيم-ملف-pdf' },
   group: 'organise',
   related: ['extract-pages', 'delete-pages', 'merge', 'compress'],
+  next: ['compress', 'protect', 'merge'],
   options: none,
   run: {
     kind: 'browser',
@@ -33,6 +34,7 @@ export const extractPages: ToolDefinition = {
   slugs: { en: 'extract-pages-from-pdf', ar: 'استخراج-صفحات-من-pdf' },
   group: 'organise',
   related: ['split', 'delete-pages', 'merge', 'pdf-to-images'],
+  next: ['compress', 'merge', 'protect'],
   options: z.strictObject({ separate: z.boolean().default(false) }),
   run: {
     kind: 'browser',
@@ -48,6 +50,7 @@ export const deletePages: ToolDefinition = {
   slugs: { en: 'delete-pages-from-pdf', ar: 'حذف-صفحات-من-pdf' },
   group: 'organise',
   related: ['extract-pages', 'reorder', 'split', 'rotate'],
+  next: ['compress', 'page-numbers', 'reorder'],
   options: none,
   run: {
     kind: 'browser',
@@ -63,6 +66,7 @@ export const reorder: ToolDefinition = {
   slugs: { en: 'reorder-pdf-pages', ar: 'ترتيب-صفحات-pdf' },
   group: 'organise',
   related: ['delete-pages', 'rotate', 'merge', 'page-numbers'],
+  next: ['page-numbers', 'compress', 'protect'],
   options: none,
   run: {
     kind: 'browser',
@@ -79,6 +83,7 @@ export const rotate: ToolDefinition = {
   slugs: { en: 'rotate-pdf', ar: 'تدوير-صفحات-pdf' },
   group: 'organise',
   related: ['reorder', 'crop', 'delete-pages', 'images-to-pdf'],
+  next: ['crop', 'reorder', 'compress'],
   options: none,
   run: {
     kind: 'browser',
