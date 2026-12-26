@@ -22,6 +22,8 @@ for (const { width, height, toolBy } of windows) {
   const size = `${String(width)} x ${String(height)}`;
 
   test(`no tool begins further down than ${String(toolBy)} px at ${size}`, async ({ page }) => {
+    // Every tool page in both languages, one after another: a slow runner needs over 30 seconds.
+    test.slow();
     await page.setViewportSize({ width, height });
     for (const { path } of toolPages) {
       await page.goto(path, { waitUntil: 'domcontentloaded' });
