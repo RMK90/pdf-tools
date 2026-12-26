@@ -196,7 +196,7 @@ test('the frame is as high whatever is found', async ({ page }) => {
     await drawBox(page, ui, OVER);
     await press(ui.start);
     await expect(ui.done).toBeFocused(WORK);
-    const height = await frame.evaluate(() => document.querySelector('.job')?.clientHeight);
+    const height = await page.locator('iframe').evaluate((element) => element.clientHeight);
     await press(ui.button(ui.t('result.restart')));
     return height;
   };

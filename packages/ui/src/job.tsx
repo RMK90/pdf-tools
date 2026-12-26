@@ -4,6 +4,7 @@ import { useId, useLayoutEffect, useRef } from 'preact/hooks';
 import { formatBytes, formatSaving } from './format.ts';
 import { CompareView } from './compare-view.tsx';
 import { CropReportView } from './crop-report.tsx';
+import { BeforeAfter, MadeFile, MadeFiles } from './made.tsx';
 import type { AnswerReport, JobState, RedactedReport, RepairReport, ToolModel } from './model.ts';
 import { PictureReportView } from './picture-report.tsx';
 import { RedactRefusal, RedactReportView } from './redact-report.tsx';
@@ -11,6 +12,7 @@ import { RepairReportView } from './repair-report.tsx';
 import { SizeReportView } from './size-report.tsx';
 import { TextReportView } from './text-report.tsx';
 import { Parts, useLanguage } from './text.tsx';
+import { Workspace } from './workspace.tsx';
 
 /** A heading that takes the focus when it appears, so that the change is noticed. */
 function StepHeading({ id, text }: { id?: string; text: string }) {
@@ -105,36 +107,83 @@ interface ResultProps {
   readonly onMark: (places: readonly Elsewhere[]) => void;
 }
 
-export function Result({
-  job,
-  labels,
-  onChange,
-  onRestart,
-  onAsPictures,
-  model,
-  onMark,
-}: ResultProps) {
-  const { locale, t, parts } = useLanguage();
-  const { url, name, bytes, parts: files, report } = job;
+export function Result(props: ResultProps) {
+  const { job, labels, onChange, onRestart, model, onMark } = props;
+  const { t, parts } = useLanguage();
+  const { url, name, parts: files, report } = job;
   const listId = useId();
-  const headingOf = (of: Report) => (isRepair(of) ? t(`repair.title.${of.outcome}`) : undefined);
+  const title = isRepair(report) ? t(`repair.title.${report.outcome}`) : labels.done;
   return (
-    <section class="job">
-      <StepHeading text={headingOf(report) ?? labels.done} />
-      {isRepair(report) ? (
-        <RepairReportView report={report} />
-      ) : isRedact(report) ? (
+    <section class="job" data-result="">
+      <StepHeading text={title} />
+      {isRedact(report) ? (
         <RedactReportView report={report} model={model} onMark={onMark} />
-      ) : report !== undefined && 'type' in report && report.type === 'text' ? (
-        <TextReportView report={report} />
-      ) : report !== undefined && 'type' in report && report.type === 'crop' ? (
-        <CropReportView report={report} />
-      ) : report === undefined || ('type' in report && report.type === 'unlock') ? (
+      ) : (
+        <Workspace
+          stage={
+            files !== undefined ? (
+              <>
+                <h3 id={listId} class="hint">
+                  {t('result.files')}
+                </h3>
+                <MadeFiles files={files} model={model} titleId={listId} />
+              </>
+            ) : report !== undefined && 'type' in report && report.type === 'text' ? (
+              <TextReportView report={report} />
+            ) : report !== undefined && 'type' in report && report.type === 'picture' ? (
+              <BeforeAfter
+                job={job}
+                model={model}
+                before={report.before.picture}
+                after={report.after.picture}
+              />
+            ) : report !== undefined && !('type' in report) ? (
+              <BeforeAfter job={job} model={model} before={report.original} after={report.result} />
+            ) : (
+              <MadeFile job={job} model={model} />
+            )
+          }
+          side={<ResultWords {...props} />}
+        />
+      )}
+      <div class="job-end">
+        <a class="button" data-kind="main" href={url} download={name}>
+          <span>
+            <Parts
+              of={parts(files === undefined ? 'result.download' : 'result.downloadAll', { name })}
+            />
+          </span>
+        </a>
+        <GoOn onChange={onChange} onRestart={onRestart} />
+      </div>
+    </section>
+  );
+}
+
+/** What came of the work, in words. */
+function ResultWords({ job: { bytes, report }, onAsPictures }: ResultProps) {
+  const { locale, t, parts } = useLanguage();
+  const size = <bdi>{formatBytes(locale, bytes)}</bdi>;
+  if (report === undefined) return <p class="hint">{size}</p>;
+  if (!('type' in report)) {
+    return <SizeReportView report={report} after={bytes} onAsPictures={onAsPictures} />;
+  }
+  switch (report.type) {
+    case 'repair':
+      return <RepairReportView report={report} />;
+    case 'crop':
+      return <CropReportView report={report} />;
+    case 'picture':
+      return <PictureReportView report={report} after={bytes} />;
+    case 'unlock':
+      return (
         <p class="hint">
-          {report !== undefined && `${t(`unlock.${report.had}`)} `}
-          <bdi>{formatBytes(locale, bytes)}</bdi>
+          {`${t(`unlock.${report.had}`)} `}
+          {size}
         </p>
-      ) : 'type' in report && report.type === 'pictures' ? (
+      );
+    case 'pictures':
+      return (
         <p>
           <Parts
             of={parts(report.after < report.before ? 'size.saved' : 'pictures.notSmaller', {
@@ -144,49 +193,9 @@ export function Result({
             })}
           />
         </p>
-      ) : 'type' in report ? (
-        <PictureReportView report={report} after={bytes} />
-      ) : (
-        <SizeReportView report={report} after={bytes} onAsPictures={onAsPictures} />
-      )}
-      <a class="button" data-kind="main" href={url} download={name}>
-        <span>
-          <Parts
-            of={parts(files === undefined ? 'result.download' : 'result.downloadAll', { name })}
-          />
-        </span>
-      </a>
-      {files !== undefined && (
-        <>
-          <h3 id={listId} class="hint">
-            {t('result.files')}
-          </h3>
-          {/* Of fixed height, so that the frame does not grow with the number of files. */}
-          <ul class="results" aria-labelledby={listId} tabIndex={0}>
-            {files.map((file) => (
-              <li key={file.url}>
-                <a href={file.url} download={file.name}>
-                  <Parts of={parts('result.download', { name: file.name })} />
-                </a>{' '}
-                <span class="hint">
-                  {file.before === undefined || file.before === file.bytes ? (
-                    <bdi>{formatBytes(locale, file.bytes)}</bdi>
-                  ) : (
-                    <Parts
-                      of={parts('pictures.each', {
-                        before: formatBytes(locale, file.before),
-                        after: formatBytes(locale, file.bytes),
-                      })}
-                    />
-                  )}
-                  {file.note !== undefined && ` ${t(`picture.${file.note}`)}`}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      <GoOn onChange={onChange} onRestart={onRestart} />
-    </section>
-  );
+      );
+    case 'redact':
+    case 'text':
+      return null;
+  }
 }

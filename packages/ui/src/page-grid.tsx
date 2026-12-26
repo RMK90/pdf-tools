@@ -226,6 +226,8 @@ export function PageGrid({
     else if (top + layout.row > element.scrollTop + element.clientHeight) {
       element.scrollTop = top + layout.row - element.clientHeight;
     }
+    // At once: WebKit may tell of the scrolling late, and until then the page is not there to focus.
+    follow(element);
   };
   useLayoutEffect(() => {
     const target = pendingFocus.current;

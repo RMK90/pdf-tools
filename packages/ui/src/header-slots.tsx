@@ -22,6 +22,8 @@ const LONGEST = 120;
 interface Props {
   readonly shape: PageShape;
   readonly options: OptionValues;
+  /** What the places that have text say on this page, with its number and the date. */
+  readonly texts: readonly string[];
   readonly onOptions: (change: OptionValues) => void;
 }
 
@@ -36,7 +38,7 @@ const tokensOf = (options: OptionValues) =>
   }) as const;
 
 /** The places on the page where text goes. The one that is chosen opens a field next to it. */
-export function HeaderSlots({ shape, options, onOptions }: Props) {
+export function HeaderSlots({ shape, options, texts, onOptions }: Props) {
   const { locale, t } = useLanguage();
   const [open, setOpen] = useState<Slot[0]>();
   const layer = useRef<HTMLDivElement>(null);
@@ -51,6 +53,9 @@ export function HeaderSlots({ shape, options, onOptions }: Props) {
   };
   // As high as the text and its distance from the edge.
   const deep = Number(options['margin']) * POINTS_PER_MM + Number(options['size']) * 1.5;
+  const block = `max(2.75rem, ${String((deep / shape.height) * 100)}%)`;
+  const filled = SLOTS.map(([name]) => name).filter((name) => String(options[name]).trim() !== '');
+  const openEdge = SLOTS.find(([name]) => name === open)?.[1];
   const close = () => {
     if (open !== undefined) {
       layer.current?.querySelector<HTMLElement>(`[data-slot=${open}]`)?.focus();
@@ -95,7 +100,7 @@ export function HeaderSlots({ shape, options, onOptions }: Props) {
             data-slot={name}
             data-place={place}
             data-empty={text === ''}
-            style={{ blockSize: `max(2.75rem, ${String((deep / shape.height) * 100)}%)` }}
+            style={{ blockSize: block }}
             aria-expanded={open === name}
             aria-label={text === '' ? label : `${label}: ${text}`}
             onClick={() => {
@@ -105,6 +110,23 @@ export function HeaderSlots({ shape, options, onOptions }: Props) {
           >
             {text === '' && <span aria-hidden="true">+</span>}
           </button>,
+          // At its true size, a line of a whole page can hardly be read. The field takes this room.
+          filled.includes(name) && openEdge !== edge && (
+            <span
+              key={`${name}-says`}
+              class="slot-says"
+              data-slot-says={name}
+              data-place={place}
+              dir="auto"
+              aria-hidden="true"
+              style={{
+                [edge === 'top' ? 'insetBlockStart' : 'insetBlockEnd']: `calc(${block} + 0.5rem)`,
+              }}
+            >
+              {/* Until it is drawn, what was typed. */}
+              {(texts.length === filled.length ? texts[filled.indexOf(name)] : undefined) ?? text}
+            </span>
+          ),
           open === name && (
             <div
               key={`${name}-field`}
@@ -114,8 +136,7 @@ export function HeaderSlots({ shape, options, onOptions }: Props) {
               role="group"
               aria-label={label}
               style={{
-                [edge === 'top' ? 'insetBlockStart' : 'insetBlockEnd']:
-                  `calc(max(2.75rem, ${String((deep / shape.height) * 100)}%) + 0.5rem)`,
+                [edge === 'top' ? 'insetBlockStart' : 'insetBlockEnd']: `calc(${block} + 0.75rem)`,
               }}
             >
               <label>
@@ -161,7 +182,7 @@ export function HeaderSlots({ shape, options, onOptions }: Props) {
 }
 
 /** What most people want, in one press. Places that are not named keep their text. */
-export function HeaderStarts({ options, onOptions }: Omit<Props, 'shape'>) {
+export function HeaderStarts({ options, onOptions }: Omit<Props, 'shape' | 'texts'>) {
   const { t } = useLanguage();
   const tokens = tokensOf(options);
   const starts = {

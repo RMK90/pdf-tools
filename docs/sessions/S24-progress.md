@@ -1,14 +1,13 @@
 # S24 progress
 
-Read this first after a restart. One branch and one PR per batch, each on top of the one before. After CI is green: merge, staging, live checks. Production once at the end, from a green `main`, with ads off. `redact` stays on staging.
+Read this first after a restart. One branch and one PR per batch, each on top of the one before. After CI is green: merge, staging, live checks. Production once at the end, from a green `main`, with ads off. `redact` is published on its own, before the rest (D-123).
 
 | Batch | Branch | State |
 | --- | --- | --- |
-| A shell page, B shared parts | `s24a-shell` | in progress |
-| C page grids | `s24c-grids` | |
-| D a real view of the file | `s24d-views` | |
-| E results | `s24e-results` | |
-| F left open by S23 | `s24f-rest` | |
+| `redact` public, green `main` before production | `s24-redact-public` | merged (#74), being published |
+| A to F, all of the layout | `s24a-shell` | written, final checks to do |
+
+The batches grew into one another (the shared parts of B carry C, D and E), so they are one branch.
 
 ## Plan
 
@@ -21,11 +20,11 @@ Read this first after a restart. One branch and one PR per batch, each on top of
 
 ### Added to F by the owner during the session: Arabic from the full read of S22
 
-- [ ] `convert-image`, answer on formats: «وبنهايتي ‎.jpeg و‎.jfif أيضًا» becomes «وبالامتدادين ‎.jpeg و‎.jfif أيضًا»
-- [ ] `convert-image`, step 4: «أو واحدة واحدة» becomes «أو واحدةً تلو الأخرى»
-- [ ] `webp-to-png`, step 2: «أبقِ PNG صيغةً جديدة» becomes «اترك الصيغة الجديدة على PNG»
-- [ ] `webp-to-png`, facts: the label «المساحة» becomes «مساحة التخزين»
-- [ ] `compare`, answer on many marks: «تبدو الخطوط والجداول والصور» becomes «تبدو الخطوط المرسومة والجداول والصور»
+- [x] `convert-image`, answer on formats: «وبنهايتي ‎.jpeg و‎.jfif أيضًا» becomes «وبالامتدادين ‎.jpeg و‎.jfif أيضًا»
+- [x] `convert-image`, step 4: «أو واحدة واحدة» becomes «أو واحدةً تلو الأخرى»
+- [x] `webp-to-png`, step 2: «أبقِ PNG صيغةً جديدة» becomes «اترك الصيغة الجديدة على PNG»
+- [x] `webp-to-png`, facts: the label «المساحة» becomes «مساحة التخزين»
+- [x] `compare`, answer on many marks: «تبدو الخطوط والجداول والصور» becomes «تبدو الخطوط المرسومة والجداول والصور»
 
 ## Decisions
 

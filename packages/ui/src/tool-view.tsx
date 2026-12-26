@@ -15,6 +15,7 @@ import type { Box } from './placement.ts';
 import { addBoxes, noBoxes, redactMarks } from './redact-boxes.ts';
 import { RedactTool } from './redact-tool.tsx';
 import { PropertiesForm } from './properties-form.tsx';
+import { SamplePage } from './sample-page.tsx';
 import { HeaderSlots, HeaderStarts } from './header-slots.tsx';
 import { FormFill } from './form-fill.tsx';
 import { formatBytes } from './format.ts';
@@ -317,7 +318,9 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
             options={options}
             picture={undefined}
             firstFile={undefined}
-            over={(shape) => <HeaderSlots shape={shape} options={options} onOptions={change} />}
+            over={(shape, texts) => (
+              <HeaderSlots shape={shape} options={options} texts={texts} onOptions={change} />
+            )}
           >
             <HeaderStarts options={options} onOptions={change} />
             <OptionsPanel
@@ -344,6 +347,9 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset }: ToolVi
         {tool.multiFile && list}
         {tool.run.asksNewPassword === true && <NewPassword handle={newPassword} />}
         {panel}
+        {tool.run.operation === 'pdf-to-images' && pages !== undefined && (
+          <SamplePage model={model} pages={pages} dpi={Number(options['dpi'])} />
+        )}
         {tool.run.editsProperties === true &&
           options['what'] !== 'remove' &&
           shownProperties !== undefined && (

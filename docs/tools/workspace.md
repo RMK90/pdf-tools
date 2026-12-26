@@ -1,32 +1,69 @@
-# The workspace: one layout for every tool that shows a page
+# The workspace: one layout for every tool
 
 Code: `packages/ui/src/workspace.tsx`, `workspace.css` and `page-stage.tsx`; `apps/web/src/scripts/tool-frame.ts`
-for the page around the tool. Proof: `e2e/workspace.spec.ts`, for every such tool, in both languages and at
-1280x900 and 390x844.
+for the page around the tool. Proof: `e2e/first-window.spec.ts` for every tool and `e2e/workspace.spec.ts` for
+those that show a page to work on, at 1280x900 and 390x844, in all three engines.
 
 ## What it does
 
-- Before a file is chosen, the tool looks like any other.
+- Before a file is chosen, the tool is a drop zone in the page. On narrow screens the introduction above it shows
+  two lines and a button for the rest, so that the tool comes sooner. The whole text is in the page.
 - Once a file is chosen, the tool fills the window, and the page moves so that the tool begins at its top. The
   drop zone becomes one line with the name of the file and "Change file".
 - From 48 rem of width, the page to work on stands on one side and the options beside it. The options scroll, the
   page and the main button stay.
 - On narrower screens the page comes first, then the options. The main button stays at the bottom of the window.
 - The whole page fits at first. Minus and plus go from half to four times that size.
+- Beside the main button a few words say what it will do, such as "3 files will be made" (`will.ts`).
 - How the keys work is behind the "?" button. The keys work whether it is open or not.
-- The grid of pages is folded under "Pages: all", and says how many are chosen. Options named in `moreOptions` of
+- In tools that show a page to work on, the grid of pages is folded under "Pages: all", and says how many are chosen. Options named in `moreOptions` of
   the registry are folded under "More options". What is folded is made when it is opened the first time.
 
 ## Rules
 
-- Whether the tool fills the window depends on the kind of tool and on a file being there, never on what is in the
-  file. The frame sends `fill`, without a value; the page around it takes the height from the window.
+- A tool fills the window as soon as it has a file, in every state, also while it works and with its result. That
+  never depends on what is in the file. The frame sends `fill`, without a value; the page around it takes the height from the window.
 - Every part of a tool stands in `Workspace`, as `stage` or as `side`. Both share one root, so that a tool finds
   its parts in either.
 - Messages of the tool and problems stand in one place (`.says`), which does not move the page.
 - A tool for several files (`bates`) shows their list beside the page.
 - `compare` takes the same layout once it has an answer: the pages on one side, the differences beside them. It does
   so for files that are the same, too, so the page around the tool learns nothing.
+
+## What stands on the stage
+
+| Tools | Stage |
+| --- | --- |
+| `split`, `extract-pages`, `delete-pages`, `reorder`, `rotate`, `pdf-to-images` | The grid of pages. About five in a row on a wide screen and two on a phone, with a button each for larger and smaller. Its box is as high as its pages, up to the room there is |
+| Those with `run.stage` | One page, large, to work on |
+| All others | `FileView`: the first page, or the picture, with the others one step away. `images-to-pdf` shows the page as it will be made. Picture tools say the size now and the size to come |
+
+- `pdf-to-images` also shows one page with the pixels it will get (`sample-page.tsx`), counted as the engine does.
+- `convert-image` and `compress-image` say what the first result will weigh by making it, 0.3 seconds after the last
+  change, apart from any job. They do so only where that does not hold the page (`tryOut`).
+- In `split`, each automatic way is one choice that shows its own field, and one button divides the pages.
+- In `header-footer`, a place with text also says it at a size that can be read, beside the place. The page itself
+  stays true to the result.
+
+## The closer look
+
+Code: `viewer.tsx` and `viewer-zoom.ts`. Proof: `e2e/viewer.spec.ts` and `viewer-zoom.test.ts`.
+
+One viewer for every thumbnail, page and result: `useViewer()` opens it with the number of things, their names and
+how to draw one. Fit to page, fit to width, larger, smaller, previous and next, by button, key or wheel, and by two
+fingers. Escape closes it, the focus stays inside and goes back to where it came from.
+
+## Results
+
+Code: `made.tsx` and `job.tsx`. Proof: `e2e/results.spec.ts`.
+
+- What was made stands on one side, what is said about it and the download on the other. On a phone the download
+  stays at the bottom of the window.
+- A PDF shows its first 12 pages, and the viewer has all of them. Several files show one thumbnail each. Pictures
+  show themselves. Compressing and the picture tools show before and after.
+- A thumbnail is drawn when it comes into view, from the file that was made, never from the one that was chosen.
+  `Workspace` keeps one result open at a time. A result with a new password is opened with it. The password is
+  kept with the result, never in the state, and is forgotten with it.
 
 ## Boxes
 

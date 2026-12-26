@@ -374,6 +374,40 @@ describe('the job', () => {
     expect(await workspace.drawResult(0, 50)).toBeUndefined();
   });
 
+  test('each of several results can be looked at, with one of them open at a time', async () => {
+    operate.mockResolvedValue({
+      parts: [
+        { name: 'one.pdf', blob: new Blob(['1']) },
+        { name: 'two.pdf', blob: new Blob(['2']) },
+      ],
+      archive: { name: 'all.zip', blob: new Blob(['z']) },
+    });
+    behaviours.set('', {});
+    workspace.add([file('a.pdf')]);
+    await settle();
+    await workspace.start({});
+    const looks = [workspace.drawResult(0, 50), workspace.drawResult(0, 50, 1)];
+    expect(await Promise.all(looks)).toEqual([
+      expect.objectContaining({ width: 1 }),
+      expect.objectContaining({ width: 1 }),
+    ]);
+    expect(await workspace.resultPages(1)).toHaveLength(3);
+    expect(await workspace.drawResult(0, 50, 2)).toBeUndefined();
+    expect(fake.log.slice(-3)).toEqual(['open ', 'close ', 'open ']);
+  });
+
+  test('a result with a new password is opened with it, and the state never holds it', async () => {
+    behaviours.set('', { password: 'new' });
+    workspace.add([file('a.pdf')]);
+    await settle();
+    await workspace.start({}, { newPassword: 'new' });
+    expect(await workspace.resultPages()).toHaveLength(3);
+    expect(JSON.stringify(workspace.state)).not.toContain('new');
+    workspace.edit();
+    await workspace.start({});
+    expect(await workspace.resultPages()).toBeUndefined();
+  });
+
   test('its result is given back when the files change or everything starts again', async () => {
     const revoke = vi.spyOn(URL, 'revokeObjectURL');
     workspace.add([file('a.pdf')]);

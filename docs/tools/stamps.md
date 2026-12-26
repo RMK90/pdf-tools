@@ -86,5 +86,5 @@ Code: `packages/ui/src/header-slots.tsx`.
   document, which begins with that of the page's language. Selecting one opens a field next to it, never over it.
 - Buttons write the page number, "Page X of Y" in the language of the document, and the date. They write the same
   words in braces as before, so the plan and the results are the same.
-- A ready start fills only the places it names. What is written elsewhere stays.
+- A quick start fills only the places it names. What is written elsewhere stays.
 - Direction, digits, distance, size and bold are under "More options".

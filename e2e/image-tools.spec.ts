@@ -116,7 +116,7 @@ for (const locale of both) {
           await expect(ui.report).toContainText(formatBytes(locale, before.length));
           await expect(ui.report).toContainText(formatBytes(locale, bytes.length));
           await expect(ui.report).toContainText(formatPixels({ width: 1200, height: 800 }));
-          await expect(frame.locator('.size-frame canvas')).toHaveCount(2);
+          await expect(frame.locator('.size-frame :is(canvas, img)')).toHaveCount(2);
           sizes.push(bytes.length);
           await press(frame.getByRole('button', { name: ui.t('result.change') }));
         }

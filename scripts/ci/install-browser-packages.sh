@@ -13,11 +13,26 @@ node=$(command -v node)
 printf 'Acquire::Retries "3";\nAcquire::http::Timeout "20";\nAcquire::https::Timeout "20";\n' |
   sudo tee /etc/apt/apt.conf.d/99-slow-mirrors > /dev/null
 
+# The package manager may still be ending when the one who started it is gone, and holds its lock until
+# then: a second try next to it would fail at once.
+is_installing() { pgrep -x 'apt|apt-get|dpkg' > /dev/null; }
+wait_until_stopped() {
+  for _ in $(seq "$1"); do
+    is_installing || return 0
+    sleep 1
+  done
+  return 1
+}
+
 for try in 1 2; do
   # As root from here, so that the limit also stops the package manager, which would keep its lock.
   sudo timeout --kill-after=10 "$LIMIT" \
     "$node" node_modules/@playwright/test/cli.js install-deps "${browsers[@]}" && exit 0
   echo "::warning::Try $try to install the system packages failed or took over $LIMIT seconds"
+  if ! wait_until_stopped 60; then
+    sudo pkill -KILL -x 'apt|apt-get|dpkg'
+    wait_until_stopped 10
+  fi
   # The mirror of the host of the runners comes first in the list. The others are of Ubuntu itself.
   if grep -qs '//archive\.ubuntu\.com' "$MIRRORS"; then sudo sed -i '/azure\./d' "$MIRRORS"; fi
   # A stopped installation may have left packages half set up.

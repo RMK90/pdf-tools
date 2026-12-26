@@ -12,7 +12,7 @@ export const headerFooter: ToolContent<Locale> = {
         'Write a title, a name or a note right on the page: select one of six places at the top and bottom, and type. Buttons add the page number and today’s date, and every page gets its own.',
       howTo: [
         'Choose your PDF file, or drop it on the tool.',
-        'Select a place at the top or bottom of the page and type, or begin with a ready start.',
+        'Select a place at the top or bottom of the page and type, or begin with a quick start.',
         'Add the page number, “Page X of Y” or the date with the buttons below the text. Size, bold and direction are under “More options”.',
         'Select “Add header and footer”, then download the file.',
       ],
@@ -58,7 +58,7 @@ export const headerFooter: ToolContent<Locale> = {
         'اكتب عنوانًا أو اسمًا أو ملاحظة على الصفحة مباشرة: اختر أحد ستة أماكن في أعلاها وأسفلها، ثم اكتب. وتضيف الأزرار رقم الصفحة وتاريخ اليوم، ولكل صفحة رقمها.',
       howTo: [
         'اختر ملف PDF، أو أفلِته فوق الأداة.',
-        'اختر مكانًا في أعلى الصفحة أو أسفلها واكتب، أو ابدأ ببداية جاهزة.',
+        'اختر مكانًا في أعلى الصفحة أو أسفلها واكتب، أو ابدأ بقالب جاهز.',
         'أضف رقم الصفحة أو «صفحة X من Y» أو التاريخ بالأزرار أسفل النص. وتجد حجم الخط والخط العريض والاتجاه في «خيارات أخرى».',
         'اضغط «أضف الرأس والتذييل»، ثم نزّل الملف.',
       ],

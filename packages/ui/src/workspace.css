@@ -234,7 +234,7 @@
     grid-template-columns: minmax(0, 1fr) 17rem;
   }
   /* While it works, and what came of it. */
-  [data-fills] > .job:not([data-answer='compare']) {
+  [data-fills] > .job:not([data-answer='compare'], [data-result]) {
     grid-row: source / start;
     grid-column: stage / side;
     align-content: start;
@@ -248,6 +248,36 @@
     overscroll-behavior: contain;
     /* So that the ring around something at the edge is not cut off. */
     padding: var(--space-1);
+  }
+}
+
+/* What was made, what is said about it, and the way to save it, which stays in view. */
+[data-fills] > [data-result] {
+  display: contents;
+}
+@media (width < 48rem) {
+  .job-end {
+    display: contents;
+  }
+  .job-end > [data-kind='main'] {
+    position: sticky;
+    z-index: 2;
+    inset-block-end: var(--space-2);
+  }
+}
+@media (width >= 48rem) {
+  [data-result] > h2 {
+    grid-area: source;
+  }
+  .job-end {
+    grid-area: start;
+    display: grid;
+    gap: var(--space-2);
+  }
+  [data-result] .workspace-stage > :is(.results, .made-pages, .text-preview) {
+    flex: 0 1 auto;
+    block-size: auto;
+    min-block-size: 0;
   }
 }
 

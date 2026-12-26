@@ -272,7 +272,7 @@ export const convertImagePages: Readonly<Record<Pair, Readonly<Record<Locale, Pa
         'للشعار أو الملصق أو الرسم، صيغة PNG هي الخيار الآمن: تبقى الأجزاء الشفافة شفافة والحواف نظيفة. ولا تُزال خلفية الصور الفوتوغرافية.',
       howTo: [
         'اختر صور WebP.',
-        'أبقِ PNG صيغةً جديدة واضغط «حوّل».',
+        'اترك الصيغة الجديدة على PNG واضغط «حوّل».',
         'احفظ صورة PNG. وتصل الصور المتعددة معًا في ملف ZIP.',
       ],
       items: [
@@ -282,7 +282,7 @@ export const convertImagePages: Readonly<Record<Pair, Readonly<Record<Locale, Pa
         ],
         ['التفاصيل', 'كل بكسل تراه في WebP موجود في PNG.'],
         [
-          'المساحة',
+          'مساحة التخزين',
           `قليلة للألوان المسطحة وكبيرة للصور الفوتوغرافية: انتقلت صورة الاختبار من ${arWebp} إلى ${arPng}.`,
         ],
       ],

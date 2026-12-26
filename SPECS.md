@@ -294,6 +294,7 @@ Tests are written red then green. Corpus runs are local only; CI uses committed 
 8. Page content present in both locales: title, description, how-to steps, FAQ.
 9. Tier 1 tools pass the zero-network test (`expectNoNetwork`) in EN and AR on all three engines.
 10. Each exact-need page has facts and questions of its own in both locales, with figures from measured data only, and is linked from its tool and its siblings (D-081). What such a page says of measured results is typical, not promised: its description says "usually", or what the size suits (D-087). A main tool page shares at most three questions with others, and at most 60% of its text with any (D-086).
+11. Usable at a glance: after a file is chosen, a recognisable view of it and the main control are inside the first window at 1280x900 and 390x844, and the person can look at the result before downloading it, where a look is possible (D-125).
 
 ## 12. Tool catalogue
 

@@ -746,17 +746,80 @@
   white-space: nowrap;
 }
 
-.results {
+/* What was made, to look at. */
+.made {
   display: grid;
+  place-items: center;
+  inline-size: 100%;
+  min-block-size: 6rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+.made > canvas,
+.made > img {
+  display: block;
+  max-inline-size: 100%;
+  max-block-size: 100%;
+  background: var(--color-paper);
+  box-shadow: 0 0 0 1px var(--color-border-control);
+}
+.results,
+.made-pages {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
   align-content: start;
-  gap: var(--space-2);
-  block-size: var(--results-block-size);
+  gap: var(--space-4) var(--space-3);
   margin: 0;
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-3);
   overflow-y: auto;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-row);
+  background: var(--color-background);
   list-style: none;
+}
+.results > li,
+.made-pages > li {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: var(--space-1);
+  min-inline-size: 0;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+/* Those far away cost nothing: a split can make thousands. */
+.results > li {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 14rem;
+}
+.results .made,
+.made-pages .made {
+  block-size: 12rem;
+}
+.made-pages[data-single] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.made-pages[data-single] .made {
+  block-size: auto;
+}
+.made-pages[data-single] .made > canvas {
+  max-block-size: 60vh;
+}
+.made-one {
+  display: grid;
+  place-items: center;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-row);
+  background: var(--color-background);
+}
+.made-one .made > img {
+  max-block-size: 60vh;
+}
+.made-count:empty {
+  display: none;
 }
 .results:focus-visible {
   outline: var(--focus-ring);
@@ -899,37 +962,39 @@
   padding-inline-start: calc(1.25rem + var(--space-2));
 }
 
-/* The same size whatever the outcome, so that the height of the frame tells nothing. */
-.size-report {
+/* One page as a picture with the chosen pixels. */
+.sample {
   display: grid;
-  gap: var(--space-4);
-  inline-size: 100%;
+  gap: var(--space-1);
+  margin: 0;
 }
+.sample .made > canvas {
+  max-block-size: 14rem;
+}
+
+/* Before and after, side by side. */
 .size-pictures {
-  display: flex;
-  justify-content: center;
-  gap: var(--space-4);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
 }
 .size-page {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
   margin: 0;
   text-align: center;
 }
 .size-frame {
   display: grid;
   place-items: center;
-  inline-size: 15rem;
-  max-inline-size: 40vw;
-  aspect-ratio: 1;
+  padding: var(--space-2);
   border: 1px solid var(--color-border);
-  background: var(--color-surface);
+  border-radius: var(--radius-row);
+  background: var(--color-background);
 }
-.size-frame canvas {
-  max-inline-size: 100%;
-  max-block-size: 100%;
-}
-.size-text {
-  block-size: 10rem;
-  overflow-y: auto;
+.size-frame .made > :is(canvas, img) {
+  max-block-size: 60vh;
 }
 .size-text p {
   margin-block: 0 var(--space-2);
@@ -1109,10 +1174,6 @@
 }
 .redact-layer[data-colour='white'] .redact-box {
   background: color-mix(in srgb, var(--color-paper) 65%, transparent);
-}
-.redact-report {
-  display: grid;
-  gap: var(--space-2);
 }
 .redact-list {
   block-size: var(--results-block-size);
@@ -1325,9 +1386,12 @@
   position: absolute;
   inset: 0;
 }
-.slot {
+.slot,
+.slot-says {
   position: absolute;
-  inline-size: 32%;
+  inline-size: 31%;
+}
+.slot {
   padding: 0;
   border: 1px dashed var(--color-paper-mark);
   border-radius: var(--radius-small);
@@ -1347,20 +1411,37 @@
   outline: 2px solid var(--color-paper-mark);
   outline-offset: 2px;
 }
+/* Inside the page, so that its own edge can be seen. */
 .slot[data-place^='top'] {
-  inset-block-start: 0;
+  inset-block-start: 0.25rem;
 }
 .slot[data-place^='bottom'] {
-  inset-block-end: 0;
+  inset-block-end: 0.25rem;
 }
-.slot[data-place$='left'] {
-  inset-inline-start: 0;
+:is(.slot, .slot-says)[data-place$='left'] {
+  inset-inline-start: 0.25rem;
 }
-.slot[data-place$='center'] {
-  inset-inline-start: 34%;
+:is(.slot, .slot-says)[data-place$='center'] {
+  inset-inline-start: 34.5%;
 }
-.slot[data-place$='right'] {
-  inset-inline-end: 0;
+:is(.slot, .slot-says)[data-place$='right'] {
+  inset-inline-end: 0.25rem;
+}
+/* What a place says, large enough to read. The page below it stays as the result will be. */
+.slot-says {
+  display: -webkit-box;
+  overflow: hidden;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-small);
+  line-height: 1.4;
+  text-align: center;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 /* Beside the place that is chosen, never over it. */
 .slot-field {
