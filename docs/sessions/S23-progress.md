@@ -4,12 +4,12 @@ Read this first after a restart. One branch and one PR per batch. After CI is gr
 
 | Batch | Branch | State |
 | --- | --- | --- |
-| A layout | `s23a-layout` | merged (#67), being published |
-| B box | `s23b-box` | PR #68 open |
-| C `crop` | `s23c-crop` | built and tested |
-| D `crop-image` | `s23d-crop-image` | built and tested |
-| E `header-footer` | `s23e-header-footer` | built and tested |
-| F the other tools, and `compare` | `s23f-rest` | built and tested |
+| A layout | `s23a-layout` | merged (#67), public |
+| B box | `s23b-box` | merged (#68), public |
+| C `crop` | `s23c-crop` | merged (#70), public |
+| D `crop-image` | `s23d-crop-image` | merged (#71), public |
+| E `header-footer` | `s23e-header-footer` | merged (#72), public |
+| F the other tools, and `compare` | `s23f-rest` | merged (#69), public |
 
 ## Notes for the report
 
