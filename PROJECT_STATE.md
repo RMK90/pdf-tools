@@ -2,15 +2,15 @@
 
 Living status file. Claude Code updates it at the end of every session. Read it first.
 
-Last updated: 2026-12-26 (after S23)
+Last updated: 2026-12-26 (after S24)
 
 ## Current position
 
 - **Phase:** 1, Browser tools and launch. Approved by the owner while the gate of Phase 0 is still open
-- **Live:** https://www.unseenkit.com, since 2026-12-24, 15:34 UTC. Now from commit 7db4c91, published on 2026-12-26, 05:18 UTC, with ads off
+- **Live:** https://www.unseenkit.com, since 2026-12-24, 15:34 UTC. Now from commit @@LIVE@@, with ads off
 - **Ads:** built and off on the public site. On in test mode on staging (D-103 to D-106)
-- **Last session:** S23, every tool with a page to work on rebuilt around one layout (done)
-- **Next session:** S24, scope to be set by the planning chat
+- **Last session:** S24, previews and one layout for every tool, and `redact` public (done)
+- **Next session:** S25, scope to be set by the planning chat
 - **Open gate of Phase 0:** the competitor test. Its kit is ready, see `docs/COMPETITOR_TEST.md`. The deployed skeleton is done: staging, see below
 - **Gate for this phase:** every tool meets the definition of done, see `ROADMAP.md`
 
@@ -43,6 +43,7 @@ Last updated: 2026-12-26 (after S23)
 - S21: pull requests that change only text skip the heavy jobs of CI (D-110). `bates` and `repair` can run in the browser, and so can `compare`, `pdf-to-text` and `redact`, with limits: `docs/spikes/S21-browser-phase2.md`, with prototypes in `scripts/spikes/phase2/`. Nothing was published
 - S22: eight browser tools in seven batches, see `docs/sessions/S22-progress.md` (D-111 to D-118): `repair`; `convert-image` with five pages for pairs of formats, and `compress-image`; `packages/reading`, which puts the letters of a page into reading order, Arabic included, and `pdf-to-text`; `crop-image`; `bates`; `compare`; `redact`, for staging only. How each works, its limits and its speed: `docs/tools/`
 - S23: every tool that shows a page or a picture was rebuilt around one layout, in six batches, see `docs/sessions/S23-progress.md` (D-119 to D-122). The page fits the window with the main button in view, on a desk and on a phone. One box with eight handles for `crop`, `crop-image` and `redact`, which follows the pointer every time. `crop` keeps a box as a share of each page, `header-footer` is written on the page, `compare` shows the pages with the differences beside them. Pictures before and after: `docs/sessions/S23-shots/`
+- S24: `redact` is public (D-123), and production needs a green CI on `main` (D-124). Every tool has the layout of S23 (D-125): a recognisable view of the file and the main button in the first window, on a desk and on a phone. Larger page grids, one viewer for every thumbnail, a look at every result before it is downloaded, `docs/tools/workspace.md`. Pictures before and after: `docs/sessions/S24-shots/`
 
 ## Tools against the definition of done
 
@@ -50,36 +51,36 @@ The criteria are those of `SPECS.md` 11.2.
 
 | Tool | Met | Pending |
 | --- | --- | --- |
-| `merge` | 1, 2, 3, 5, 6, 7, 8, 9 | **4, corpus pass rate: not run, because the test library is empty.** The tool counts as done only after that |
-| `split` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
-| `extract-pages` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
-| `delete-pages` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
-| `reorder` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
-| `rotate` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
-| `compress` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above. The corpus run checks every file: never larger, same pages, same text |
-| `compress-to-size` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
-| `images-to-pdf` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
-| `pdf-to-images` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
-| `resize-image` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
-| `protect` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
-| `unlock` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
-| `sign` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
-| `add-text` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
-| `fill-form` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
-| `flatten` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
-| `watermark` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
-| `page-numbers` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
-| `header-footer` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
-| `crop` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
-| `metadata` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
-| `repair` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
-| `convert-image` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
-| `compress-image` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
-| `pdf-to-text` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
-| `crop-image` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
-| `bates` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
-| `compare` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
-| `redact` | 1, 2, 3, 5, 6, 7, 8, 9 | **4**, as above |
+| `merge` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4, corpus pass rate: not run, because the test library is empty.** The tool counts as done only after that |
+| `split` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above |
+| `extract-pages` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above |
+| `delete-pages` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above |
+| `reorder` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above |
+| `rotate` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above |
+| `compress` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above. The corpus run checks every file: never larger, same pages, same text |
+| `compress-to-size` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above |
+| `images-to-pdf` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above |
+| `pdf-to-images` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above |
+| `resize-image` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above |
+| `protect` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above |
+| `unlock` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above |
+| `sign` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above |
+| `add-text` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above |
+| `fill-form` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above |
+| `flatten` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above |
+| `watermark` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above |
+| `page-numbers` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above |
+| `header-footer` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above |
+| `crop` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above |
+| `metadata` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above |
+| `repair` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above |
+| `convert-image` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above |
+| `compress-image` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above |
+| `pdf-to-text` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above |
+| `crop-image` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above |
+| `bates` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above |
+| `compare` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above |
+| `redact` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above |
 
 ## In progress
 
@@ -89,7 +90,7 @@ Nothing.
 
 | Session | Scope |
 | --- | --- |
-| S24 | To be set by the planning chat. Proposals: `docs/sessions/S23-report.md`. Waiting: the check of `redact` by the owner (D-114), the reading of the new Arabic texts, and approval by Google, then the steps in `docs/LAUNCH.md`, "When ads start" |
+| S25 | To be set by the planning chat. Proposals: `docs/sessions/S24-report.md`. Waiting: the reading of the new Arabic texts, a test on real phones, and approval by Google, then the steps in `docs/LAUNCH.md`, "When ads start" |
 
 ### Candidates from the keyword research
 
@@ -154,6 +155,8 @@ The steps are in `docs/LAUNCH.md`.
 | Try to break `redact` on staging, see `docs/tools/redact.md`, "Trying to break it". Then decide on publishing it (D-114) | Done: nothing found under the boxes, so it is published (D-123) |
 | Read the Arabic of the new tools, see `docs/sessions/S22-texts.md` | Done: corrections made in S23 |
 | Read the Arabic of `crop`, `crop-image` and `header-footer`, see `docs/sessions/S23-texts.md` | Ready to start |
+| Read the new sentences of S24, see `docs/sessions/S24-texts.md` | Ready to start |
+| Try the new layout on a real phone, above all the viewer with two fingers | Ready to start |
 | Read the Arabic of the new tool, the new questions and the 12 changed descriptions, see `docs/sessions/S15-texts.md` | Done: approved with four changes, made in S16 (D-096) |
 | Choose the operator name, a public contact address and the governing law | Done (D-093, D-095) |
 
@@ -193,8 +196,8 @@ See `DECISIONS.md`, section Pending.
 - The white background of `add-text` covers and does not delete. The tool and its page say so.
 - Live checks can fail when one request to workers.dev is lost. After S12 part C, one page had no address in its tool frame: the only script of that page had not arrived. S13 reproduced the exact picture on staging by dropping that request, by answering it with a 503 and with the wrong type. Ruled out: a message lost in the handshake (it never began), and a frame that is ready before the page listens (the page listens first, then sets the address; the script of the frame runs before its load event). Visitors now get "Try again" (D-075). Which of the three it was cannot be told: repeating a run on GitHub deletes its recording, so start a new run instead.
 - Playwright's WebKit on Windows rarely stops drawing a page for 10 seconds or more, and the test that waits for it fails. Seen once in S10 and three times in S12, always while the test had the browser offline. The recording shows the tool in view, with nothing going on. 320 repeats of the same tests passed, and CI on Linux never showed it, so the cause is not known. Seen again in S14, in the measurement of pictures, which waits for a drawn page for five seconds at most and then goes on. Such a deployment stops and can be started again.
-- Rarely, a test browser stops drawing for 10 seconds right after a test takes it offline, and the test fails. WebKit on Windows did so again in S23 (a watermark, once in 6,075 tests; 24 repeats passed). Chromium on GitHub does it too, in the tests of `split`: once on 2026-12-24 and twice on `main` in S23, after #71 and #72. The recordings show the last picture within 0.1 seconds of going offline, while the page was scrolling. 40 repeats passed here, before and after S23. The cause is not known.
-- Typing in `add-text` in Chromium stalls for 39 to 124 ms at most, with a budget of 100 (`pnpm bench:pages --text`). It was the same before S23.
+- Rarely, a test browser stops drawing for 10 seconds right after a test takes it offline, and the test fails. WebKit on Windows did so again in S23 (a watermark, once in 6,075 tests; 24 repeats passed). Chromium on GitHub does it too, in the tests of `split`: once on 2026-12-24 and twice on `main` in S23, after #71 and #72. The recordings show the last picture within 0.1 seconds of going offline, while the page was scrolling. 40 repeats passed here, before and after S23. The cause is not known. S24: cause still not found. `expectNoNetwork` now checks that the browser draws, tries again, and at last skips the test with a note (D-127). It covers a stall at the moment of going offline, not one that begins later.
+- Typing in `add-text`: the 39 to 124 ms measured before were a flood of keys without a pause, for which Chromium holds back timers. At 100 keys a second the longest stall is 24 ms (D-126).
 - Real ads and the real consent message were not seen yet: Google shows them only after its approval. Google's consent message has no Arabic.
 - Nothing was tested on a real phone. The guide is ready: `docs/PHONE_TEST.md`.
 - MuPDF repairs most damaged files, but not one that is cut off inside a dictionary. The other tools refuse such a file and lead to `repair`, which opens it.
@@ -241,3 +244,5 @@ Filled in once the test library has files.
 | S20 | 2026-12-25 | s20-bold-stamps, s20b-report | Done: bold in `watermark`, `page-numbers` and `header-footer`, public. Corpus criterion pending |
 | S21 | 2026-12-25 | s21a-text-only-ci, s21b-browser-phase2, s21c-report | Done: CI skips the heavy jobs for text, study of five Phase 2 tools in the browser |
 | S22 | 2026-12-25 to 2026-12-26 | s22a-repair to s22i-report | Done: eight browser tools. Seven are public, `redact` is on staging until the owner has checked it. Corpus criterion pending |
+| S23 | 2026-12-26 | s23a to s23g-close | Done: one layout for every tool that shows a page to work on, public. Corpus criterion pending |
+| S24 | 2026-12-26 | s24-redact-public, s24a-shell, s24b-close | Done: `redact` public, previews and one layout for every tool. Corpus criterion pending |
