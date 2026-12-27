@@ -1,11 +1,11 @@
-import type { Locale } from '../locales.ts';
+import type { LegalLocale } from '../locales.ts';
 import type { LegalContent } from './types.ts';
 
 /**
  * Approved by the owner on 2026-12-24 (D-094). By the owner's report, a lawyer they know found them
  * fine. That is no written legal opinion.
  */
-export const terms: LegalContent<Locale> = {
+export const terms: LegalContent<LegalLocale> = {
   en: {
     title: 'Terms of use',
     description:

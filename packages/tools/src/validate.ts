@@ -1,4 +1,4 @@
-import type { ToolContent } from '@pdf-tools/i18n';
+import { locales, type ToolContent } from '@pdf-tools/i18n';
 import { optionFields, type OptionField } from './fields.ts';
 import { legalPages } from './pages.ts';
 import type { Slugs, ToolDefinition } from './types.ts';
@@ -20,6 +20,14 @@ export function findRegistryProblems(
 
   for (const tool of tools) {
     const variants = tool.variants ?? [];
+    for (const [id, { slugs }] of [
+      [tool.id, tool] as const,
+      ...variants.map((variant) => [`${tool.id}/${variant.id}`, variant] as const),
+    ]) {
+      for (const locale of Object.keys(locales)) {
+        if (!Object.hasOwn(slugs, locale)) problems.push(`${id} (${locale}): address is missing`);
+      }
+    }
     const text = content[tool.id];
     problems.push(...checkEntries('variant', `${tool.id}/`, variants));
 

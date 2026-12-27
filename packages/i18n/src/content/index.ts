@@ -1,66 +1,40 @@
 import type { Locale } from '../locales.ts';
-import { addText } from './add-text.ts';
-import { compress } from './compress.ts';
-import { compressToSize } from './compress-to-size.ts';
-import { deletePages } from './delete-pages.ts';
-import { extractPages } from './extract-pages.ts';
-import { crop } from './crop.ts';
-import { metadata } from './metadata.ts';
-import { fillForm } from './fill-form.ts';
-import { flatten } from './flatten.ts';
-import { headerFooter } from './header-footer.ts';
-import { imagesToPdf } from './images-to-pdf.ts';
-import { merge } from './merge.ts';
-import { bates } from './bates.ts';
-import { compare } from './compare.ts';
-import { redact } from './redact.ts';
-import { pageNumbers } from './page-numbers.ts';
-import { pdfToImages } from './pdf-to-images.ts';
-import { protect } from './protect.ts';
-import { compressImage } from './compress-image.ts';
-import { cropImage } from './crop-image.ts';
-import { convertImage } from './convert-image.ts';
-import { pdfToText } from './pdf-to-text.ts';
-import { repair } from './repair.ts';
-import { reorder } from './reorder.ts';
-import { resizeImage } from './resize-image.ts';
-import { rotate } from './rotate.ts';
-import { sign } from './sign.ts';
-import { watermark } from './watermark.ts';
-import { split } from './split.ts';
-import { unlock } from './unlock.ts';
-import type { ToolContent } from './types.ts';
+import { ar } from './ar/index.ts';
+import { en } from './en/index.ts';
+import type { LocalContent, ToolContent } from './types.ts';
 
-/** Page text by tool id. Every tool in the registry needs an entry. */
-export const toolContent: Readonly<Record<string, ToolContent<Locale>>> = {
-  merge,
-  split,
-  'extract-pages': extractPages,
-  'delete-pages': deletePages,
-  reorder,
-  rotate,
-  compress,
-  'compress-to-size': compressToSize,
-  'images-to-pdf': imagesToPdf,
-  'pdf-to-images': pdfToImages,
-  'resize-image': resizeImage,
-  protect,
-  unlock,
-  sign,
-  'add-text': addText,
-  'fill-form': fillForm,
-  flatten,
-  watermark,
-  compare,
-  redact,
-  'page-numbers': pageNumbers,
-  bates,
-  'header-footer': headerFooter,
-  crop,
-  metadata,
-  repair,
-  'convert-image': convertImage,
-  'compress-image': compressImage,
-  'pdf-to-text': pdfToText,
-  'crop-image': cropImage,
-};
+/** One folder for each language, all built alike. "checkContent" compares them with the first. */
+const byLocale: Readonly<Record<Locale, Readonly<Record<string, LocalContent>>>> = { en, ar };
+
+/** Page text by tool id, and then by language. */
+export const toolContent: Readonly<Record<string, ToolContent<Locale>>> = Object.fromEntries(
+  Object.keys(en).map((id) => [id, inEveryLocale(id)]),
+);
+
+function inEveryLocale(id: string): ToolContent<Locale> {
+  const all = Object.entries(byLocale).map(([locale, content]) => {
+    const text = content[id];
+    if (text === undefined) throw new Error(`${id} (${locale}): content is missing`);
+    return [locale, text] as const;
+  });
+  const each = <Part>(part: (text: LocalContent) => Part) =>
+    Object.fromEntries(all.map(([locale, text]) => [locale, part(text)])) as Record<Locale, Part>;
+  const variants = new Set(all.flatMap(([, text]) => Object.keys(text.variants)));
+  return {
+    page: each(({ page }) => page),
+    labels: each(({ labels }) => labels),
+    name: each(({ name }) => name),
+    summary: each(({ summary }) => summary),
+    keywords: each(({ keywords }) => keywords),
+    variants: Object.fromEntries(
+      [...variants].map((variant) => [
+        variant,
+        each((text) => {
+          const page = text.variants[variant];
+          if (page === undefined) throw new Error(`${id}/${variant}: missing in a language`);
+          return page;
+        }),
+      ]),
+    ),
+  };
+}

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { slugsOf } from './addresses/index.ts';
 import type { ToolDefinition } from './types.ts';
 
 /** Tools that change the pages of one file, see docs/tools/pages.md. */
@@ -15,7 +16,7 @@ const none = z.strictObject({});
 export const split: ToolDefinition = {
   ...onePdf,
   id: 'split',
-  slugs: { en: 'split-pdf', ar: 'تقسيم-ملف-pdf' },
+  slugs: slugsOf('split'),
   group: 'organise',
   related: ['extract-pages', 'delete-pages', 'merge', 'compress'],
   next: ['compress', 'protect', 'merge'],
@@ -31,7 +32,7 @@ export const split: ToolDefinition = {
 export const extractPages: ToolDefinition = {
   ...onePdf,
   id: 'extract-pages',
-  slugs: { en: 'extract-pages-from-pdf', ar: 'استخراج-صفحات-من-pdf' },
+  slugs: slugsOf('extract-pages'),
   group: 'organise',
   related: ['split', 'delete-pages', 'merge', 'pdf-to-images'],
   next: ['compress', 'merge', 'protect'],
@@ -47,7 +48,7 @@ export const extractPages: ToolDefinition = {
 export const deletePages: ToolDefinition = {
   ...onePdf,
   id: 'delete-pages',
-  slugs: { en: 'delete-pages-from-pdf', ar: 'حذف-صفحات-من-pdf' },
+  slugs: slugsOf('delete-pages'),
   group: 'organise',
   related: ['extract-pages', 'reorder', 'split', 'rotate'],
   next: ['compress', 'page-numbers', 'reorder'],
@@ -63,7 +64,7 @@ export const deletePages: ToolDefinition = {
 export const reorder: ToolDefinition = {
   ...onePdf,
   id: 'reorder',
-  slugs: { en: 'reorder-pdf-pages', ar: 'ترتيب-صفحات-pdf' },
+  slugs: slugsOf('reorder'),
   group: 'organise',
   related: ['delete-pages', 'rotate', 'merge', 'page-numbers'],
   next: ['page-numbers', 'compress', 'protect'],
@@ -80,7 +81,7 @@ export const reorder: ToolDefinition = {
 export const rotate: ToolDefinition = {
   ...onePdf,
   id: 'rotate',
-  slugs: { en: 'rotate-pdf', ar: 'تدوير-صفحات-pdf' },
+  slugs: slugsOf('rotate'),
   group: 'organise',
   related: ['reorder', 'crop', 'delete-pages', 'images-to-pdf'],
   next: ['crop', 'reorder', 'compress'],

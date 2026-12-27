@@ -54,16 +54,27 @@ export interface ToolLabels {
   readonly options: Readonly<Record<string, OptionLabels>>;
 }
 
-export interface ToolContent<L extends string = string> {
+/** Everything about one tool in one language: one file in the folder of that language. */
+export interface LocalContent {
   /** The tool page. Needs how-to steps and questions. */
+  readonly page: PageContent;
+  readonly labels: ToolLabels;
+  /** Its name in two or three words, for a button that leads to it. */
+  readonly name: string;
+  /** One short line on what the tool does, for its card on the home page. */
+  readonly summary: string;
+  /** Other words people may search for on the home page. A list of its own in each language. */
+  readonly keywords: readonly string[];
+  /** Exact-need pages by variant id. */
+  readonly variants: Readonly<Record<string, PageContent>>;
+}
+
+/** The same in every language, as the sites read it. */
+export interface ToolContent<L extends string = string> {
   readonly page: Readonly<Record<L, PageContent>>;
   readonly labels: Readonly<Record<L, ToolLabels>>;
-  /** Its name in two or three words, for a button that leads to it. */
   readonly name: Readonly<Record<L, string>>;
-  /** One short line on what the tool does, for its card on the home page. */
   readonly summary: Readonly<Record<L, string>>;
-  /** Other words people may search for on the home page. A list of its own in each language. */
   readonly keywords: Readonly<Record<L, readonly string[]>>;
-  /** Exact-need pages by variant id. How-to steps and questions may be empty. */
   readonly variants: Readonly<Record<string, Readonly<Record<L, PageContent>>>>;
 }

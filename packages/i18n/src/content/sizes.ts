@@ -1,20 +1,31 @@
 /** Sizes in the texts of the exact-need pages. */
 export type SizeUnit = 'KB' | 'MB';
+type Size = readonly [amount: number, unit: SizeUnit];
 
-/**
- * A size in every form that a page needs. In Arabic, the interface writes the unit in full (D-048),
- * and people who search type it in short or in two words. Pages use both (D-076).
- */
-export function sizeTexts(amount: number, unit: SizeUnit) {
-  const number = String(amount);
-  const [full, typed] = unit === 'KB' ? ['كيلوبايت', 'كيلو بايت'] : ['ميجابايت', 'ميجا'];
-  return {
-    /** Of the variant in the tool registry. */
-    id: `${number}${unit.toLowerCase()}`,
-    en: `${number} ${unit}`,
-    /** As it is typed in English: "500KB". */
-    closed: `${number}${unit}`,
-    ar: `${number} ${full}`,
-    typed: `${number} ${typed}`,
-  };
-}
+/** The sizes of the exact-need pages, as packages/tools/src/compress.ts names them. */
+export const documentSizes: readonly Size[] = [
+  [100, 'KB'],
+  [200, 'KB'],
+  [300, 'KB'],
+  [500, 'KB'],
+  [1, 'MB'],
+  [2, 'MB'],
+  [3, 'MB'],
+  [5, 'MB'],
+  [10, 'MB'],
+];
+
+/** The same for pictures, as packages/tools/src/images.ts names them. */
+export const pictureSizeList: readonly Size[] = [
+  [20, 'KB'],
+  [50, 'KB'],
+  [100, 'KB'],
+  [200, 'KB'],
+  [500, 'KB'],
+  [1, 'MB'],
+  [2, 'MB'],
+];
+
+/** Of the variant in the tool registry. */
+export const sizeId = (amount: number, unit: SizeUnit): string =>
+  `${String(amount)}${unit.toLowerCase()}`;

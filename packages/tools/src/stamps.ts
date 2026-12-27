@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { slugsOf } from './addresses/index.ts';
 import { colour } from './fields.ts';
 import type { ToolDefinition } from './types.ts';
 
@@ -21,7 +22,7 @@ const bold = z.boolean().default(false);
 export const watermark: ToolDefinition = {
   ...onePdf,
   id: 'watermark',
-  slugs: { en: 'add-watermark-to-pdf', ar: 'إضافة-علامة-مائية-على-pdf' },
+  slugs: slugsOf('watermark'),
   group: 'edit',
   related: ['page-numbers', 'header-footer', 'protect', 'flatten'],
   next: ['page-numbers', 'flatten', 'protect'],
@@ -84,7 +85,7 @@ export const watermark: ToolDefinition = {
 export const pageNumbers: ToolDefinition = {
   ...onePdf,
   id: 'page-numbers',
-  slugs: { en: 'add-page-numbers-to-pdf', ar: 'ترقيم-صفحات-pdf' },
+  slugs: slugsOf('page-numbers'),
   group: 'edit',
   related: ['header-footer', 'bates', 'watermark', 'merge', 'reorder'],
   next: ['watermark', 'compress', 'protect'],
@@ -117,7 +118,7 @@ export const bates: ToolDefinition = {
   phase: 2,
   multiFile: true,
   id: 'bates',
-  slugs: { en: 'bates-numbering-pdf', ar: 'ترقيم-ملفات-pdf' },
+  slugs: slugsOf('bates'),
   group: 'edit',
   related: ['page-numbers', 'merge', 'header-footer', 'protect'],
   next: ['merge', 'compress', 'protect'],
@@ -149,7 +150,7 @@ export const bates: ToolDefinition = {
 export const headerFooter: ToolDefinition = {
   ...onePdf,
   id: 'header-footer',
-  slugs: { en: 'add-header-and-footer-to-pdf', ar: 'إضافة-رأس-وتذييل-إلى-pdf' },
+  slugs: slugsOf('header-footer'),
   group: 'edit',
   related: ['page-numbers', 'watermark', 'metadata', 'merge'],
   next: ['watermark', 'compress', 'protect'],

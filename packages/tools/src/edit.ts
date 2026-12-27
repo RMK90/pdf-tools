@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { slugsOf } from './addresses/index.ts';
 import type { ToolDefinition } from './types.ts';
 
 /** Tools that change what pages show and what a file says about itself, see docs/tools/edit.md. */
@@ -16,7 +17,7 @@ const side = z.number().min(0).max(5000).default(0);
 export const crop: ToolDefinition = {
   ...onePdf,
   id: 'crop',
-  slugs: { en: 'crop-pdf', ar: 'قص-هوامش-pdf' },
+  slugs: slugsOf('crop'),
   group: 'edit',
   related: ['extract-pages', 'rotate', 'page-numbers', 'pdf-to-images', 'compress'],
   next: ['page-numbers', 'compress', 'pdf-to-images'],
@@ -39,7 +40,7 @@ export const crop: ToolDefinition = {
 export const metadata: ToolDefinition = {
   ...onePdf,
   id: 'metadata',
-  slugs: { en: 'edit-pdf-metadata', ar: 'تعديل-خصائص-pdf' },
+  slugs: slugsOf('metadata'),
   group: 'protect',
   related: ['protect', 'redact', 'flatten', 'header-footer', 'compress'],
   next: ['protect', 'compress'],

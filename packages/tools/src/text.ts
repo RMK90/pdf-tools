@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { slugsOf } from './addresses/index.ts';
 import type { ToolDefinition } from './types.ts';
 
 /** Takes the text out of a PDF, see docs/tools/pdf-to-text.md. */
@@ -6,7 +7,7 @@ export const pdfToText: ToolDefinition = {
   id: 'pdf-to-text',
   tier: 1,
   phase: 2,
-  slugs: { en: 'pdf-to-text', ar: 'تحويل-pdf-إلى-نص' },
+  slugs: slugsOf('pdf-to-text'),
   group: 'convert',
   related: ['pdf-to-images', 'compare', 'extract-pages', 'add-text', 'compress'],
   next: [],
@@ -22,7 +23,7 @@ export const compare: ToolDefinition = {
   id: 'compare',
   tier: 1,
   phase: 2,
-  slugs: { en: 'compare-pdf', ar: 'مقارنة-ملفين-pdf' },
+  slugs: slugsOf('compare'),
   group: 'organise',
   related: ['pdf-to-text', 'merge', 'metadata', 'bates'],
   next: [],

@@ -10,12 +10,32 @@ import pictures from './pictures.json' with { type: 'json' };
 export type DocumentKind = 'typed' | 'scan' | 'photos';
 export type PictureKind = 'busy' | 'calm';
 
-const units = { en: ['KB', 'MB'], ar: ['كيلوبايت', 'ميجابايت'] } as const;
+/** How each language writes a figure. The digits are Western everywhere (SPECS.md 4.2). */
+interface Figures {
+  readonly kilo: string;
+  readonly mega: string;
+  /** Between width and height. */
+  readonly by: string;
+  /** Whether thousands are set apart, as "Intl" does it for the language. */
+  readonly groups: boolean;
+}
+const figures: Readonly<Record<Locale, Figures>> = {
+  en: { kilo: 'KB', mega: 'MB', by: ' by ', groups: true },
+  ar: { kilo: 'كيلوبايت', mega: 'ميجابايت', by: ' × ', groups: false },
+};
+
+const asNumber = (locale: Locale, value: number) =>
+  new Intl.NumberFormat(locale, {
+    numberingSystem: 'latn',
+    useGrouping: figures[locale].groups,
+  }).format(value);
 
 /** Rounded, as no two documents are alike: "69 KB", "340 KB", "1.5 MB". */
 export function sizeText(locale: Locale, bytes: number): string {
-  const [kilo, mega] = units[locale];
-  if (bytes >= 995_000) return `${String(Number((bytes / 1_000_000).toFixed(1)))} ${mega}`;
+  const { kilo, mega } = figures[locale];
+  if (bytes >= 995_000) {
+    return `${asNumber(locale, Number((bytes / 1_000_000).toFixed(1)))} ${mega}`;
+  }
   const step = bytes >= 100_000 ? 10 : 1;
   return `${String(Math.round(bytes / 1000 / step) * step)} ${kilo}`;
 }
@@ -68,9 +88,6 @@ export function documentsAt(locale: Locale, target: string) {
   };
 }
 
-const asNumber = (locale: Locale, value: number) =>
-  locale === 'en' ? value.toLocaleString('en') : String(value);
-
 /** Rounded, except for a side that kept all of its pixels. */
 function sideText(locale: Locale, side: number): string {
   if (side === pictures.photo.width || side === pictures.photo.height || side <= 640) {
@@ -81,9 +98,8 @@ function sideText(locale: Locale, side: number): string {
   return asNumber(locale, Math.round(side / step) * step);
 }
 
-const by = { en: ' by ', ar: ' × ' } as const;
 const pixels = (locale: Locale, { width, height }: { width: number; height: number }) =>
-  `${sideText(locale, width)}${by[locale]}${sideText(locale, height)}`;
+  `${sideText(locale, width)}${figures[locale].by}${sideText(locale, height)}`;
 
 /** What the photographs come to at one target. */
 export function picturesAt(locale: Locale, target: string) {
@@ -132,7 +148,7 @@ export function pagePicture(
   const { width, height, bytes } = found;
   return {
     size: sizeText(locale, bytes),
-    pixels: `${asNumber(locale, width)}${by[locale]}${asNumber(locale, height)}`,
+    pixels: `${asNumber(locale, width)}${figures[locale].by}${asNumber(locale, height)}`,
   };
 }
 
