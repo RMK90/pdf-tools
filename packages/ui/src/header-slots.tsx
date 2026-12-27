@@ -1,4 +1,4 @@
-import { locales } from '@pdf-tools/i18n';
+import { locales } from '@pdf-tools/i18n/words';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { OptionValues } from './model.ts';
 import type { PageShape } from './pages.ts';

@@ -1,6 +1,6 @@
 import type { OwnText } from './compress-sizes.ts';
 import { picturesToPdfFacts } from './format-facts.ts';
-import type { PageContent, LocalContent } from '../types.ts';
+import type { LocalContent, PageContent } from '../types.ts';
 
 const howTo: readonly string[] = [
   'اسحب الصور لترتيبها.',
@@ -8,11 +8,11 @@ const howTo: readonly string[] = [
   'اضغط «أنشئ ملف PDF» ثم نزّله.',
 ];
 
-const variant = (format: string, own: OwnText, en: string, ar: string): PageContent => ({
+const variant = (format: string, own: OwnText, line: string): PageContent => ({
   title: `تحويل ${format} إلى PDF مجانًا أونلاين - في ملف واحد وبجودة عالية`,
   h1: `تحويل صور ${format} إلى PDF`,
-  intro: `اجمع صور ${format} في ملف PDF واحد، صورة في كل صفحة. ${ar} لا تُرفع صورك.`,
-  howTo: howTo,
+  intro: `اجمع صور ${format} في ملف PDF واحد، صورة في كل صفحة. ${line} لا تُرفع صورك.`,
+  howTo,
   ...own,
 });
 
@@ -80,23 +80,8 @@ export const imagesToPdf: LocalContent = {
     },
   },
   variants: {
-    jpg: variant(
-      'JPG',
-      picturesToPdfFacts.jpg,
-      'Photos go in unchanged, with no loss of quality.',
-      'تدخل الصور كما هي من دون أي فقد في الجودة.',
-    ),
-    png: variant(
-      'PNG',
-      picturesToPdfFacts.png,
-      'Every pixel is kept, and so is transparency.',
-      'يبقى كل بكسل كما هو، وكذلك الأجزاء الشفافة.',
-    ),
-    webp: variant(
-      'WebP',
-      picturesToPdfFacts.webp,
-      "Handy for images saved from websites, which many programs can't open.",
-      'مفيد لصور المواقع التي لا تفتحها برامج كثيرة.',
-    ),
+    jpg: variant('JPG', picturesToPdfFacts.jpg, 'تدخل الصور كما هي من دون أي فقد في الجودة.'),
+    png: variant('PNG', picturesToPdfFacts.png, 'يبقى كل بكسل كما هو، وكذلك الأجزاء الشفافة.'),
+    webp: variant('WebP', picturesToPdfFacts.webp, 'مفيد لصور المواقع التي لا تفتحها برامج كثيرة.'),
   },
 };

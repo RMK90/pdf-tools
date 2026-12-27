@@ -1,4 +1,4 @@
-import { isolate, type ToolLabels } from '@pdf-tools/i18n';
+import { isolate, type ToolLabels } from '@pdf-tools/i18n/words';
 import type { OptionField } from '@pdf-tools/tools';
 import { useEffect, useId, useState } from 'preact/hooks';
 import { CropBox } from './box-frame.tsx';

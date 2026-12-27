@@ -1,5 +1,5 @@
 import type { DrawnStamp, PicturePixels, RemoteContent, StampPlace } from '@pdf-tools/pdf-core';
-import { isolate } from '@pdf-tools/i18n';
+import { isolate } from '@pdf-tools/i18n/words';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Picture } from './picture.tsx';

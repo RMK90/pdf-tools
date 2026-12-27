@@ -1,4 +1,4 @@
-import { isolate, type MessageKey } from '@pdf-tools/i18n';
+import { isolate, type MessageKey } from '@pdf-tools/i18n/words';
 import type { Difference, PagePair, ShareBox } from '@pdf-tools/pdf-core';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Picture } from './picture.tsx';

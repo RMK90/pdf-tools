@@ -1,5 +1,5 @@
 import type { PixelSize } from './model.ts';
-import { createTranslator, type Locale } from '@pdf-tools/i18n';
+import { createTranslator, type Locale } from '@pdf-tools/i18n/words';
 
 const KB = 1000;
 const MB = 1000 * KB;

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { catalogues, createTranslator } from './translate.ts';
+import { catalogues, createTranslator } from './index.ts';
 
 test('translates with the catalogue of the locale', () => {
   expect(createTranslator('en')('nav.language')).toBe('Language');

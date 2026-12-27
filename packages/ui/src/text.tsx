@@ -4,7 +4,7 @@ import {
   type Locale,
   type MessagePart,
   type Translate,
-} from '@pdf-tools/i18n';
+} from '@pdf-tools/i18n/words';
 import { createContext, type ComponentChildren } from 'preact';
 import { useContext, useMemo } from 'preact/hooks';
 import { useMedia } from './media.ts';

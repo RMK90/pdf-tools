@@ -1,7 +1,7 @@
 import { extraLabels } from './compress.ts';
 import { compressSizes } from './compress-sizes.ts';
 import { documentSizes, sizeId, type SizeUnit } from '../sizes.ts';
-import type { PageContent, LocalContent } from '../types.ts';
+import type { LocalContent, PageContent } from '../types.ts';
 
 const variant = (amount: number, unit: SizeUnit): PageContent => {
   const id = sizeId(amount, unit);

@@ -1,14 +1,13 @@
 import { expect, test } from 'vitest';
 import { z } from 'zod';
-import { frameTools } from './frame.ts';
+import { frameTexts, frameTools } from './frame.ts';
 import { content, tool } from './test-fixtures.ts';
 
-test('gives the frame plain data: no schema, and only the texts it shows', () => {
-  const [entry] = frameTools([tool({ options: z.strictObject({}) })], { merge: content() }, ['en']);
+test('gives the frame plain data: no schema and no texts', () => {
+  const [entry] = frameTools([tool({ options: z.strictObject({}) })]);
   expect(JSON.parse(JSON.stringify(entry))).toEqual(entry);
   expect(entry).toEqual({
     id: 'merge',
-    slugs: { en: 'merge-pdf', ar: 'دمج-الملفات' },
     accepts: ['application/pdf'],
     multiFile: true,
     next: [],
@@ -16,14 +15,6 @@ test('gives the frame plain data: no schema, and only the texts it shows', () =>
     run: { kind: 'browser', operation: 'merge', minFiles: 2 },
     fields: [],
     variants: {},
-    text: {
-      en: {
-        h1: 'H',
-        name: 'Thing',
-        description: 'D',
-        labels: { start: 'S', working: 'W', done: 'D', options: {} },
-      },
-    },
   });
 });
 
@@ -35,7 +26,7 @@ test('an option shown only for a choice carries its condition', () => {
     }),
     shownWhen: { every: { option: 'mode', is: 'every' } },
   });
-  const [entry] = frameTools([split], { merge: content() }, ['en']);
+  const [entry] = frameTools([split]);
   expect(entry?.fields.map(({ name, shownWhen }) => [name, shownWhen])).toEqual([
     ['mode', undefined],
     ['every', { option: 'mode', is: 'every' }],
@@ -50,7 +41,7 @@ test('an option that is folded away is marked', () => {
     }),
     moreOptions: ['margin'],
   });
-  const [entry] = frameTools([stamp], { merge: content() }, ['en']);
+  const [entry] = frameTools([stamp]);
   expect(entry?.fields.map(({ name, isExtra }) => [name, isExtra])).toEqual([
     ['text', undefined],
     ['margin', true],
@@ -58,7 +49,7 @@ test('an option that is folded away is marked', () => {
 });
 
 test('leaves out tools that run on a server', () => {
-  expect(frameTools([tool({ tier: 2 })], { merge: content() }, ['en'])).toEqual([]);
+  expect(frameTools([tool({ tier: 2 })])).toEqual([]);
 });
 
 test('carries the options that each exact-need page sets', () => {
@@ -66,6 +57,18 @@ test('carries the options that each exact-need page sets', () => {
     options: z.strictObject({ target: z.int().min(1).max(9).default(1) }),
     variants: [{ id: 'small', slugs: { en: 'small', ar: 'صغير' }, options: { target: 2 } }],
   });
-  const [entry] = frameTools([sized], { merge: content('small') }, ['en']);
+  const [entry] = frameTools([sized]);
   expect(entry?.variants).toEqual({ small: { target: 2 } });
+});
+
+test('gives the texts of one language only', () => {
+  const texts = frameTexts([tool(), tool({ id: 'far', tier: 2 })], { merge: content() }, 'ar');
+  expect(texts).toEqual({
+    merge: {
+      h1: 'H',
+      name: 'شيء',
+      description: 'D',
+      labels: { start: 'S', working: 'W', done: 'D', options: {} },
+    },
+  });
 });

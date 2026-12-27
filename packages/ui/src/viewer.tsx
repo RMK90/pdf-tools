@@ -1,4 +1,4 @@
-import { locales } from '@pdf-tools/i18n';
+import { locales } from '@pdf-tools/i18n/words';
 import { createContext, type ComponentChildren } from 'preact';
 import { useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Picture } from './picture.tsx';

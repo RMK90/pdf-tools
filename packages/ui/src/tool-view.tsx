@@ -1,4 +1,4 @@
-import { isolate, locales, type Locale } from '@pdf-tools/i18n';
+import { isolate, locales, type Locale, type ToolLabels } from '@pdf-tools/i18n/words';
 import type { DocumentProperties, FormValues, PicturePixels } from '@pdf-tools/pdf-core';
 import type { FrameTool, PageGridSetup, ToolRunner } from '@pdf-tools/tools';
 import { render, type ComponentChildren } from 'preact';
@@ -50,7 +50,9 @@ import { willDo, type Will } from './will.ts';
 import { fillsWindow, Fold, hasStage, Workspace } from './workspace.tsx';
 
 export interface ToolViewProps {
-  readonly tool: Pick<FrameTool, 'accepts' | 'multiFile' | 'limits' | 'run' | 'fields' | 'text'>;
+  readonly tool: Pick<FrameTool, 'accepts' | 'multiFile' | 'limits' | 'run' | 'fields'>;
+  /** What the tool says itself, in the language of the page. */
+  readonly labels: ToolLabels;
   readonly model: ToolModel;
   readonly locale: Locale;
   /** Above this, nothing is accepted. For all files together. */
@@ -80,7 +82,16 @@ export function unmountTool(root: Element): void {
   render(null, root);
 }
 
-function ToolView({ tool, model, locale, maxBytes, comfortable, preset, next }: ToolViewProps) {
+function ToolView({
+  tool,
+  labels,
+  model,
+  locale,
+  maxBytes,
+  comfortable,
+  preset,
+  next,
+}: ToolViewProps) {
   const [state, setState] = useState(model.state);
   useEffect(() => model.subscribe(setState), [model]);
   // Kept here, so that the choices survive a look at the result.
@@ -189,8 +200,6 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset, next }: 
 
   const { files, job, notice, pages } = state;
   const grid = tool.run.pages;
-  const labels = tool.text[locale]?.labels;
-  if (labels === undefined) throw new Error(`The tool has no text for "${locale}"`);
 
   const { t } = useLanguage();
   const isBeside = useIsBeside();

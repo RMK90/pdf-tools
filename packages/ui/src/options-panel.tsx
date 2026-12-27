@@ -1,4 +1,4 @@
-import type { OptionLabels, ToolLabels } from '@pdf-tools/i18n';
+import type { OptionLabels, ToolLabels } from '@pdf-tools/i18n/words';
 import type { OptionField } from '@pdf-tools/tools';
 import { useId } from 'preact/hooks';
 import { Chips, PlacePicker, type Chip } from './chips.tsx';

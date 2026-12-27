@@ -33,9 +33,8 @@ const own = (
   goodToKnow,
 });
 
-const photoNote =
-  `Measured on one test photo of ${photoText('en').megapixels} megapixels, saved in each format.` as const;
-const pageNote = 'Measured on two A4 test pages, one typed and one scanned in colour.' as const;
+const photoNote = `Measured on one test photo of ${photoText('en').megapixels} megapixels, saved in each format.`;
+const pageNote = 'Measured on two A4 test pages, one typed and one scanned in colour.';
 const imagesUploaded = {
   question: 'Are my images uploaded?',
   answer: 'No. The PDF is created on your device.',
@@ -45,16 +44,13 @@ const fileUploaded = {
   answer: 'No. The images are made on your device.',
 } as const;
 
-const formats = () => ({
+const photo = {
   jpg: formatOf('en', 'jpg'),
   png: formatOf('en', 'png'),
   webp: formatOf('en', 'webp'),
-});
-const pageOf = () => (kind: 'typed' | 'scan', format: 'jpg' | 'png', dpi: 72 | 150 | 300) =>
+};
+const page = (kind: 'typed' | 'scan', format: 'jpg' | 'png', dpi: 72 | 150 | 300) =>
   pagePicture('en', kind, format, dpi);
-
-const photo = formats();
-const page = pageOf();
 
 /** Pictures into a PDF, by the id of the variant. */
 export const picturesToPdfFacts: Readonly<Record<'jpg' | 'png' | 'webp', OwnText>> = {

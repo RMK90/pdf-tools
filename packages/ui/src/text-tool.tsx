@@ -1,5 +1,5 @@
 import { marks, type FormInfo } from '@pdf-tools/pdf-core';
-import type { MessageKey } from '@pdf-tools/i18n';
+import type { MessageKey } from '@pdf-tools/i18n/words';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Chips } from './chips.tsx';
 import { HistoryTools, letterOf, undoKeys, type HistoryEdit } from './history-tools.tsx';

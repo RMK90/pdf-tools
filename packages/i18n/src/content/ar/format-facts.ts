@@ -33,26 +33,21 @@ const own = (
   goodToKnow,
 });
 
-const photoNote =
-  `قياسات على صورة اختبار واحدة بدقة ${photoText('ar').megapixels} ميجابكسل، محفوظة بكل صيغة.` as const;
-const pageNote =
-  'قياسات على صفحتي اختبار بمقاس A4، إحداهما مكتوبة والأخرى ممسوحة بالألوان.' as const;
+const photoNote = `قياسات على صورة اختبار واحدة بدقة ${photoText('ar').megapixels} ميجابكسل، محفوظة بكل صيغة.`;
+const pageNote = 'قياسات على صفحتي اختبار بمقاس A4، إحداهما مكتوبة والأخرى ممسوحة بالألوان.';
 const imagesUploaded = {
   question: 'هل تُرفع صوري؟',
   answer: 'لا. يُنشأ ملف PDF على جهازك.',
 } as const;
 const fileUploaded = { question: 'هل يُرفع ملفي؟', answer: 'لا. تُنشأ الصور على جهازك.' } as const;
 
-const formats = () => ({
+const photo = {
   jpg: formatOf('ar', 'jpg'),
   png: formatOf('ar', 'png'),
   webp: formatOf('ar', 'webp'),
-});
-const pageOf = () => (kind: 'typed' | 'scan', format: 'jpg' | 'png', dpi: 72 | 150 | 300) =>
+};
+const page = (kind: 'typed' | 'scan', format: 'jpg' | 'png', dpi: 72 | 150 | 300) =>
   pagePicture('ar', kind, format, dpi);
-
-const photo = formats();
-const page = pageOf();
 
 /** Pictures into a PDF, by the id of the variant. */
 export const picturesToPdfFacts: Readonly<Record<'jpg' | 'png' | 'webp', OwnText>> = {

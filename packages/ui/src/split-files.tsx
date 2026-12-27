@@ -1,4 +1,4 @@
-import { isolate } from '@pdf-tools/i18n';
+import { isolate } from '@pdf-tools/i18n/words';
 import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { PART_COLOURS, undoKeys } from './history-tools.tsx';
 import { Icon } from './icon.tsx';

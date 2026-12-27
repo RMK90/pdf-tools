@@ -1,4 +1,4 @@
-import { isolate } from '@pdf-tools/i18n';
+import { isolate } from '@pdf-tools/i18n/words';
 import { placePicture, type PictureLayout } from '@pdf-tools/pdf-core';
 import type { ToolRunner } from '@pdf-tools/tools';
 import type { ComponentChildren } from 'preact';

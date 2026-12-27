@@ -1,3 +1,12 @@
+import { catalogues } from './catalogues.ts';
+import { isLocale } from './locales.ts';
+import { useCatalogue } from './translate.ts';
+
+for (const [locale, catalogue] of Object.entries(catalogues)) {
+  if (isLocale(locale)) useCatalogue(locale, catalogue);
+}
+
+export { catalogues };
 export { isolate } from './bidi.ts';
 export { checkCatalogues, checkContent } from './check.ts';
 export { toolContent } from './content/index.ts';
@@ -28,7 +37,6 @@ export {
 } from './locales.ts';
 export type { MessagePart } from './format.ts';
 export {
-  catalogues,
   createPartsTranslator,
   createTranslator,
   type MessageKey,

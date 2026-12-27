@@ -1,4 +1,4 @@
-import { isolate } from '@pdf-tools/i18n';
+import { isolate } from '@pdf-tools/i18n/words';
 import { useId, useRef, useState } from 'preact/hooks';
 import type { TextReport } from './model.ts';
 import { formatRanges } from './ranges.ts';

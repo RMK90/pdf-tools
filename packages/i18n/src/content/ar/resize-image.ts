@@ -1,7 +1,7 @@
 import { pictureSizes } from './picture-sizes.ts';
 import { pictureSizeList, sizeId, type SizeUnit } from '../sizes.ts';
 import { sizeTexts } from './size-texts.ts';
-import type { PageContent, LocalContent } from '../types.ts';
+import type { LocalContent, PageContent } from '../types.ts';
 
 function ownText(id: string) {
   const own = pictureSizes[id];

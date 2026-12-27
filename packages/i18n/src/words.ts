@@ -1,0 +1,15 @@
+/**
+ * For the tool frame: everything about languages but their words. The frame loads those of the one
+ * language it shows, and passes them to "useCatalogue". "index.ts" brings the words of all.
+ */
+export { isolate } from './bidi.ts';
+export type { OptionLabels, ToolLabels } from './content/types.ts';
+export type { Catalogue, MessagePart } from './format.ts';
+export { isLocale, locales, type Locale } from './locales.ts';
+export {
+  createPartsTranslator,
+  createTranslator,
+  useCatalogue,
+  type MessageKey,
+  type Translate,
+} from './translate.ts';

@@ -1,4 +1,4 @@
-import { locales } from '@pdf-tools/i18n';
+import { locales } from '@pdf-tools/i18n/words';
 import type { PageGridSetup } from '@pdf-tools/tools';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';

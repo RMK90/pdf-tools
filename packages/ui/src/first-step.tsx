@@ -1,4 +1,4 @@
-import type { MessageKey } from '@pdf-tools/i18n';
+import type { MessageKey } from '@pdf-tools/i18n/words';
 import { useLanguage } from './text.tsx';
 
 export type FirstStepKey = Extract<MessageKey, `first.${string}`>;

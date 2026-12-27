@@ -1,6 +1,6 @@
 import type { OwnText } from './compress-sizes.ts';
 import { pdfToPicturesFacts } from './format-facts.ts';
-import type { PageContent, LocalContent } from '../types.ts';
+import type { LocalContent, PageContent } from '../types.ts';
 
 const howTo: readonly string[] = [
   'Click the pages you want, or keep them all.',
@@ -8,11 +8,11 @@ const howTo: readonly string[] = [
   'Click Convert to images and download.',
 ];
 
-const variant = (format: string, own: OwnText, en: string, ar: string): PageContent => ({
+const variant = (format: string, own: OwnText, line: string): PageContent => ({
   title: `PDF to ${format} converter free online - no sign-up`,
   h1: `Convert PDF to ${format}`,
-  intro: `Turn each page of your PDF into a ${format} image. ${en} Nothing is uploaded.`,
-  howTo: howTo,
+  intro: `Turn each page of your PDF into a ${format} image. ${line} Nothing is uploaded.`,
+  howTo,
   ...own,
 });
 
@@ -91,17 +91,7 @@ export const pdfToImages: LocalContent = {
     },
   },
   variants: {
-    jpg: variant(
-      'JPG',
-      pdfToPicturesFacts.jpg,
-      'JPG files are small and open everywhere.',
-      'ملفات JPG صغيرة وتُفتح في كل مكان.',
-    ),
-    png: variant(
-      'PNG',
-      pdfToPicturesFacts.png,
-      'PNG keeps text and drawings perfectly sharp.',
-      'تحافظ صيغة PNG على وضوح النصوص والرسوم تمامًا.',
-    ),
+    jpg: variant('JPG', pdfToPicturesFacts.jpg, 'JPG files are small and open everywhere.'),
+    png: variant('PNG', pdfToPicturesFacts.png, 'PNG keeps text and drawings perfectly sharp.'),
   },
 };

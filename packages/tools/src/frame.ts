@@ -5,17 +5,17 @@ import type { ToolDefinition } from './types.ts';
 /** What the tool frame knows about a tool. Plain data, written into its script by the build. */
 export interface FrameTool extends Pick<
   ToolDefinition,
-  'id' | 'slugs' | 'accepts' | 'multiFile' | 'next' | 'limits' | 'run'
+  'id' | 'accepts' | 'multiFile' | 'next' | 'limits' | 'run'
 > {
   readonly fields: readonly OptionField[];
   /** The options each exact-need page starts with, by variant id. */
   readonly variants: Readonly<Record<string, PresetValues>>;
-  readonly text: Readonly<Partial<Record<Locale, FrameText>>>;
 }
 
 /** Option values as an exact-need page sets them. Checked against the schema by the registry. */
 export type PresetValues = Readonly<Record<string, string | number | boolean>>;
 
+/** What the frame says about a tool, in the one language that it loads. */
 export interface FrameText {
   readonly h1: string;
   /** For a button that leads to the tool from another one. */
@@ -24,17 +24,12 @@ export interface FrameText {
   readonly labels: ToolLabels;
 }
 
-export function frameTools(
-  tools: readonly ToolDefinition[],
-  content: Readonly<Record<string, ToolContent<Locale>>>,
-  locales: readonly Locale[],
-): FrameTool[] {
+export function frameTools(tools: readonly ToolDefinition[]): FrameTool[] {
   return tools
     .filter((tool) => tool.tier === 1)
     .map(
       ({
         id,
-        slugs,
         accepts,
         multiFile,
         next,
@@ -46,7 +41,6 @@ export function frameTools(
         variants = [],
       }) => ({
         id,
-        slugs,
         accepts,
         multiFile,
         next,
@@ -63,22 +57,25 @@ export function frameTools(
         variants: Object.fromEntries(
           variants.map((variant) => [variant.id, variant.options as PresetValues]),
         ),
-        text: Object.fromEntries(
-          locales.map((locale) => {
-            const text = content[id];
-            if (text === undefined) throw new Error(`No content for tool "${id}"`);
-            const { h1, description } = text.page[locale];
-            return [
-              locale,
-              {
-                h1,
-                name: text.name[locale],
-                description,
-                labels: text.labels[locale],
-              } satisfies FrameText,
-            ];
-          }),
-        ),
       }),
     );
+}
+
+/** The texts of the tools in the frame, by tool id. */
+export function frameTexts(
+  tools: readonly ToolDefinition[],
+  content: Readonly<Record<string, ToolContent<Locale>>>,
+  locale: Locale,
+): Record<string, FrameText> {
+  return Object.fromEntries(
+    tools
+      .filter(({ tier }) => tier === 1)
+      .map(({ id }) => {
+        const text = content[id];
+        if (text === undefined) throw new Error(`No content for tool "${id}"`);
+        const { h1, description } = text.page[locale];
+        const { name, labels } = text;
+        return [id, { h1, name: name[locale], description, labels: labels[locale] }];
+      }),
+  );
 }

@@ -1,4 +1,4 @@
-import { isolate } from '@pdf-tools/i18n';
+import { isolate } from '@pdf-tools/i18n/words';
 import type { Elsewhere } from '@pdf-tools/pdf-core';
 import { useId, useMemo, useState } from 'preact/hooks';
 import type { RedactedReport, RefusedReport, ToolModel } from './model.ts';
