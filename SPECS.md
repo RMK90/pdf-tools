@@ -305,7 +305,7 @@ All built (S05 to S10, `add-text` in S15). Each waits for its corpus run, see 11
 | ID | Function |
 | --- | --- |
 | `merge` | Combine files, reorder before merging |
-| `split` | By parts that people build: page by page, by ranges, every N pages, at top-level bookmarks, one file per page, or files of at most a given size |
+| `split` | By cuts between pages, every N pages, one file per page, by file size, at top-level bookmarks, or by picking the pages of each file |
 | `extract-pages` | Keep selected pages, in one file or one file per page |
 | `delete-pages` | Remove selected pages |
 | `reorder` | Drag-and-drop page order, with turning and deleting |

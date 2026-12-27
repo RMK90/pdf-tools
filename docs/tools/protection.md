@@ -22,6 +22,7 @@ Code: `packages/pdf-core/src/protection.ts`, `protect` and `unlock` in
 
 ## Unlock
 
+- One step: the password and "Unlock PDF", or Enter. A wrong password keeps the field, with its text chosen.
 - A file that needs a password to open is unlocked only with the password the person enters. Nothing
   guesses (hard rule 12).
 - Limits on a file that opens freely are removed without asking (D-030).

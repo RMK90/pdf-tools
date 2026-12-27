@@ -143,6 +143,12 @@ Decision log. Append only. Decided items change only with owner approval, record
 | D-135 | 2026-12-27 | On a phone the page of `split` scrolls, and nothing in it. Three pages stand in a row there, about 100 pixels wide, less than the 120 of S24. The list of files opens over the page (owner; the list as a layer: S27) | A grid that scrolls in a page that scrolls catches the finger. Three pages in a row show enough of a file to cut it |
 | D-136 | 2026-12-27 | Words of the tool that say "Click" say "Tap" where a finger is the pointer, in both languages. The pages around the tool keep "Click" (owner) | The pages are built once for everyone, the tool knows its pointer |
 | D-137 | 2026-12-27 | Once ads are on, the About page says that Google learns which page was opened, but that ads cannot read the file (owner) | The page says the same as the privacy page |
+| D-138 | 2026-12-27 | `extract-pages`, `delete-pages`, `reorder`, `rotate` and `pdf-to-images` have the phone layout of `split`: the page scrolls and nothing in it does. Three pages in a row, two in `rotate`. In the cut ways of `split` a tap on a page enlarges it, without an icon (owner) | One way for every grid. In `reorder` holding and dragging work with it: a finger that moves at once scrolls, one that rests first carries the page |
+| D-139 | 2026-12-27 | No result from nothing: where the file would come back as it was, the main button waits and says why (owner) | A person who downloads an unchanged file thinks that the tool failed |
+| D-140 | 2026-12-27 | One line above the page names the first action and goes after it. On a phone, what has to be decided comes before lists and second looks. Buttons for a chosen thing appear once one is chosen (owner). `docs/tools/first-visit.md` lists it for every tool | A first-time visitor has to see at once what to do |
+| D-141 | 2026-12-27 | Every tool has a short `name` beside its headings and labels. "Continue with" uses it (owner) | It showed the label of the main button, "Save changes" |
+| D-142 | 2026-12-27 | `resize-image` has three fields from the start: width, height and maximum size. Empty means "as it is" (owner). One side alone gives the other in proportion, and the lock can be opened | Two questions had to be answered before a number could be typed |
+| D-143 | 2026-12-27 | "Report a problem" leads to the address on the About page, no longer to a mail program (owner) | On a computer without one, nothing happened |
 
 ### Conditions of D-026
 
