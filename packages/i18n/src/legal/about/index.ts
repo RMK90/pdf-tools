@@ -2,9 +2,10 @@ import type { Locale } from '../../locales.ts';
 import type { LegalContent, LegalText } from '../types.ts';
 import { ar } from './ar.ts';
 import { en } from './en.ts';
+import { es } from './es.ts';
 
 type Ads = 'without' | 'withAds';
-const byLocale: Readonly<Record<Locale, (ads: Ads) => LegalText>> = { en, ar };
+const byLocale: Readonly<Record<Locale, (ads: Ads) => LegalText>> = { en, ar, es };
 
 const text = (ads: Ads) =>
   Object.fromEntries(

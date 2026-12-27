@@ -36,6 +36,14 @@
     "plain-ar": {
       "source": "bfa055742caa1bfb9602e8267798af5a8f4dc102fe6b0c0de684a9b6669a1268",
       "file": "ef16f3b216a588bd8d4373c6559dcd93c689e47190bdc699aa73ae1334b083f5"
+    },
+    "share-es": {
+      "source": "61c90d73bd89508af7ee5aa39ee113a2aff252162f949f064aefe7e5e3ff5ecb",
+      "file": "0448dde09e9e2bfc59ecf6748d28dc19c8ee1cc67339b33ae3dd6283c765fad4"
+    },
+    "plain-es": {
+      "source": "521e66227687d46c29dc8c41aec337875e83284941a3e815798da4fe61490fb0",
+      "file": "6c83f085a67bb084edb5b8a04aa66d1d1e7d6d8abe43aa450a52168cb52af350"
     }
   }
 }

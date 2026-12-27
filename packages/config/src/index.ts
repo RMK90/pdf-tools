@@ -98,7 +98,7 @@ const siteConfigSchema = z
       .array(locale)
       .min(1)
       .refine((list) => new Set(list).size === list.length, { error: 'must not repeat a locale' })
-      .default(['en', 'ar']),
+      .default(['en', 'ar', 'es']),
     defaultLocale: locale.default('en'),
     /** Set by the environment. While developing, each has a default on this computer. */
     origins: z.object({

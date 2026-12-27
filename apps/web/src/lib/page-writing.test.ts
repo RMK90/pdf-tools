@@ -42,7 +42,13 @@ function phrasesToCover(locale: Locale): readonly (readonly [tool: string, phras
 
 /** The words of a text without the endings and beginnings that a sentence gives them. */
 const plain = (text: string) =>
-  (text.toLowerCase().match(/[\p{L}\p{M}\p{N}×'’]+/gu) ?? []).map((word) =>
+  // "2mb" is typed for "2 MB".
+  (
+    text
+      .toLowerCase()
+      .replace(/(\d)(?=\p{L})/gu, '$1 ')
+      .match(/[\p{L}\p{M}\p{N}×'’]+/gu) ?? []
+  ).map((word) =>
     word
       .replace(/\u064B\u0627$|\u0627\u064B$/, '')
       .replace(/[\u064B-\u0652]/g, '')

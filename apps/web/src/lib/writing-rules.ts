@@ -66,6 +66,24 @@ export const writingRules: Readonly<Record<Locale, WritingRules>> = {
     quoted: /«([^»]+)»/g,
     limits: LIMITS,
   },
+  es: {
+    // The first line sells. The second is said on one side of the ocean only, or is not "tú".
+    banned: new RegExp(
+      `(?<!\\p{L})(?:${[
+        'fácil(?:es|mente)?|(?:simple|sencilla|cómoda|rápida)mente|sin (?:esfuerzo|complicaciones)|en segundos|potentes?|intuitiv[oa]s?|perfect[oa]s?|al instante|de forma (?:sencilla|rápida)',
+        'ordenador(?:es)?|computador(?:a|as|es)?|móvil(?:es)?|celular(?:es)?|ficheros?|vosotros|ustedes|usted|haga clic|seleccione|pulse|cliquea|pincha',
+      ].join('|')})(?!\\p{L})`,
+      'iu',
+    ),
+    privacy: /(?<!\p{L})(se suben?|sin conexión)(?!\p{L})/iu,
+    ads: /(?<!\p{L})(anuncios?|publicidad)(?!\p{L})/iu,
+    outcomes:
+      /(?<!\p{L})(quedan?|nítid[oa]s?|clar[oa]s?|legibles?|leerse|verse|apenas|suficientes?|diferencias?|conservan?|caben|imprimir)(?!\p{L})/iu,
+    typical: /(?<!\p{L})(normalmente|suelen?)(?!\p{L})/iu,
+    quoted: /“([^”]+)”/g,
+    clicked: /(?<!\p{L})(?:Haz clic en|Toca) (\p{Lu}[^.]*)/gu,
+    limits: LIMITS,
+  },
 };
 
 /** What stands in quotation marks and is an example, not something on the screen. In any language. */
@@ -73,6 +91,7 @@ export const examples: readonly string[] = [
   'ABC-000123',
   'Please wait',
   'Page 3 of 12',
+  'Página 3 de 12',
   'صفحة 3 من 12',
   'صفحة ١ من ٩',
 ];

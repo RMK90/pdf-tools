@@ -48,6 +48,7 @@ describe('settings of a production site', () => {
   test('staging shows the name, operator, address and law of the public site, at its own addresses', () => {
     expect(stagingEnv({}, { ...example, GOOGLE_SITE_VERIFICATION: 'abc' })).toEqual({
       SITE_ENV: 'staging',
+      SITE_LOCALES: 'en,ar,es',
       SITE_NAME: example.SITE_NAME,
       OPERATOR_NAME: example.OPERATOR_NAME,
       CONTACT_EMAIL: example.CONTACT_EMAIL,
