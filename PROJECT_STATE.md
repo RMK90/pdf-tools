@@ -2,16 +2,16 @@
 
 Living status file. Claude Code updates it at the end of every session. Read it first.
 
-Last updated: 2026-12-27 (after S30)
+Last updated: 2026-12-27 (after S31)
 
 ## Current position
 
 - **Phase:** 1, Browser tools and launch. Approved by the owner while the gate of Phase 0 is still open
-- **Live:** https://www.unseenkit.com, since 2026-12-24, 15:34 UTC. Now from commit 34267f8, published on 2026-12-27, 16:31 UTC, with ads off, in English, Arabic and Spanish
+- **Live:** https://www.unseenkit.com, since 2026-12-24, 15:34 UTC. Now from commit 0c04268, published on 2026-12-27, 19:48 UTC, with ads off, in English, Arabic, Spanish, Portuguese (Brazil), French, German and Italian
 - **Ads:** built and off on the public site. On in test mode on staging (D-103 to D-106)
-- **Last session:** S30, Spanish public, and Portuguese (Brazil), French, German and Italian complete on staging (done). They go public when the owner says so: `SITE_LOCALES` in `scripts/deploy/production.env`
-- **Checks:** "What runs when" in `docs/TESTING.md`. Last weekly run: green on 2026-12-27. **The next one will fail in one test, three times, until the public site is published again:** "the language switcher leads to the same page in Arabic" clicked the single link of two languages. It is corrected on `main`, but the weekly run tests the commit that is live
-- **Next session:** the corrections to the samples of the four languages, and those that the owner approves to the public site. Then Persian
+- **Last session:** S31, corrections to Portuguese, French, German and Italian, all four public, and a publication in two uploads that GitHub checks (done)
+- **Checks:** "What runs when" in `docs/TESTING.md`. Last weekly run: green on 2026-12-27. All live checks of the public site: green on 2026-12-27 after the publication, 845 passed, in 8 minutes
+- **Next session:** Persian, when the owner says so
 - **Open gate of Phase 0:** the competitor test. Its kit is ready, see `docs/COMPETITOR_TEST.md`. The deployed skeleton is done: staging, see below
 - **Gate for this phase:** every tool meets the definition of done, see `ROADMAP.md`
 
@@ -52,6 +52,7 @@ Last updated: 2026-12-27 (after S30)
 - S27b: every check runs once for a change (D-145 to D-150): `pnpm test:changed` before a push, CI on the pull request in 12 minutes, smoke checks after a deployment in half a minute, and everything in every browser on Mondays
 - S29: the site follows a list of languages, `SITE_LOCALES` (D-151 to D-155, `docs/LANGUAGES.md`): one folder of texts and one list of addresses for each, a tool that loads the words of its page only, a menu for more than two languages, sentences that are never built from pieces, and tests with rules for each language, which also find a quoted label that the screen no longer has. Spanish is complete, on staging only. Texts: `docs/sessions/S29-texts.md`
 - S30: Spanish is public. Portuguese (Brazil), French, German and Italian are complete, on staging only (D-159, D-160). An option that names languages shows that of the page and English, the others folded away (D-156). A publication keeps the script and style files of the version before for seven days (D-157), and the check after it waits until the new version answers everywhere (D-158). A page for an exact need may be there in one language alone: images to 70 KB, in Portuguese
+- S31: Portuguese (Brazil), French, German and Italian are public, with the corrections of the owner. German `flatten` is "PDF glätten" (D-165). A publication uploads the new scripts beside the old version first, and the new pages when those answer everywhere (D-161). GitHub checks each deployment, and the public site takes only a version whose check of staging is green (D-162). The weekly live checks open every page in Chromium and a fixed sample in Firefox and WebKit (D-163)
 
 ## Tools against the definition of done
 
@@ -98,7 +99,7 @@ Nothing.
 
 | Session | Scope |
 | --- | --- |
-| S30 | Corrections to the Spanish samples and its publication, if the owner says so. Then Portuguese (Brazil), French, German and Italian together, later Persian, then Urdu and Simplified Chinese. Offline use is steps 2 to 5 of the plan in `docs/sessions/S25-report.md`. Waiting: the reading of the new Arabic texts, a test on real phones, and approval by Google, then the steps in `docs/LAUNCH.md`, "When ads start" |
+| S32 | Persian, then Urdu and Simplified Chinese. Offline use is steps 2 to 5 of the plan in `docs/sessions/S25-report.md`. Waiting: the reading of the new Arabic texts, a test on real phones, and approval by Google, then the steps in `docs/LAUNCH.md`, "When ads start" |
 
 ### Candidates from the keyword research
 
@@ -118,7 +119,7 @@ Not tasks yet. See `docs/KEYWORDS.md`.
 
 ## Staging
 
-Deployed from this computer with `pnpm deploy:staging`, checked with `pnpm test:smoke` (D-031, D-148). `pnpm test:live`, or the workflow "Live checks" on GitHub, started by hand, checks all of it. Kept out of search engines.
+Deployed from this computer with `pnpm deploy:staging`, which ends with the short checks on GitHub (D-031, D-162). `pnpm test:live`, or the workflow "Live checks" on GitHub, started by hand, checks all of it. Kept out of search engines.
 
 - Shell: https://pdf-tools-staging-shell.pdf-tools-staging.workers.dev/
 - Tool: https://pdf-tools-staging-tool.pdf-tools-staging.workers.dev/
@@ -138,7 +139,7 @@ The steps are in `docs/LAUNCH.md`.
 - Done: `pnpm deploy:production --dry-run` passed with the real values on 2026-12-24. The real deployment runs every check again.
 - Email obfuscation, automatic web analytics and Rocket Loader are off at Cloudflare. Otherwise the privacy page is not true.
 - Done: `pnpm check:zone` said "right" for every setting of the domain on 2026-12-24, just before the launch.
-- Done: the live checks of the public site passed on 2026-12-24 (`pnpm test:live:production`, or the workflow "Live checks"). After every deployment `pnpm test:smoke:production` runs, and all of them once a week.
+- Done: the live checks of the public site passed on 2026-12-24 (`pnpm test:live:production`, or the workflow "Live checks"). After every deployment the short ones run on GitHub, and all of them once a week.
 - Ads: `docs/LAUNCH.md`, "When ads start". The privacy page, the policy and the footer follow from the flag.
 - Keyword research with titles and addresses adjusted to it: done in S13, see `docs/KEYWORDS.md`.
 - Connect Google Search Console and Bing Webmaster Tools at launch. Done by the owner through a DNS record, not the meta tags. Review the real queries against `docs/KEYWORDS.md` four to six weeks later.
@@ -168,7 +169,7 @@ The steps are in `docs/LAUNCH.md`.
 | Install the site once on a phone and on a computer, in both languages | Ready to start |
 | Try the new split on a real phone, and read its Arabic, see `docs/sessions/S27-texts.md` | Ready to start |
 | Have samples of the Spanish tool pages and interface checked by the planning chat. Then say whether Spanish goes public | Done: public since S30 |
-| Have the content folders `pt`, `fr`, `de` and `it` checked by the planning chat, with the unsure sentences in `docs/sessions/S30-report.md`. Then say which of them go public | Ready to start |
+| Have the content folders `pt`, `fr`, `de` and `it` checked by the planning chat, with the unsure sentences in `docs/sessions/S30-report.md`. Then say which of them go public | Done: public since S31 |
 | Try the new layout on a real phone, above all the viewer with two fingers | Ready to start |
 | Read the Arabic of the new tool, the new questions and the 12 changed descriptions, see `docs/sessions/S15-texts.md` | Done: approved with four changes, made in S16 (D-096) |
 | Choose the operator name, a public contact address and the governing law | Done (D-093, D-095) |
@@ -197,8 +198,9 @@ See `DECISIONS.md`, section Pending.
 - Playwright's Windows build of WebKit never moves focus to links with Tab, so the Tab-order test is skipped there. It runs on Linux in CI.
 - Security software on the owner computer adds a script to unencrypted pages in Firefox. The zero-network test ignores that host outside CI only. It also intercepts Firefox's https traffic to staging and rewrites its policy, so `pnpm test:live` fails in Firefox there. Firefox is checked against staging on GitHub instead.
 - workers.dev also answers plain http, and no setting there redirects it. Browsers never ask for it, since `.dev` names are https-only in them. Playwright's Windows WebKit does not know that, so the live https check skips it.
-- For up to two and a half minutes after a publication Cloudflare gives some requests the version before. A page from before then still finds its scripts, since they are published again for seven days (S30). One gap is left: a page of the new version whose request for a new script reaches a server that still has the old one. It has to be loaded again. The way to close it is to publish the new scripts first, beside the old pages, and the new pages after that.
-- The connection of the owner computer to Cloudflare lost 2 to 7 of 40 requests in S30, and to another site as well, while GitHub lost none. The smoke checks then fail in tests that change from run to run, always by a time limit. Start "Live checks" on GitHub for a clear answer.
+- For up to two and a half minutes after an upload Cloudflare gives some requests the version before. A page from before still finds its scripts for seven days (S30), and a new page finds its own, which are uploaded first (S31)
+- The connection of the owner computer to Cloudflare lost 2 to 7 of 40 requests in S30, while GitHub lost none. Smoke checks from there fail by time limits that change from run to run. They decide nothing: each deployment is checked on GitHub (S31)
+- One WebKit test in CI counted the engine file twice (`merge`, Spanish, first visit, S30). It passed 15 of 15 alone and when run again. The cause is not known. Look into it only if it happens again
 - Cloudflare's browser check on workers.dev cannot be turned off and may turn away some automated clients.
 - The Windows build of WebKit cannot create OPFS files in tests, so that check finds nothing there to protect.
 - Chromium's emulation of a phone's screen density lays out frames of other origins too narrow. The mobile test profile uses density 1. Checked with a real density: not a fault of the site.
@@ -270,3 +272,4 @@ Filled in once the test library has files.
 | S27b | 2026-12-27 | s27b-lighter-checks, s27b-report | Done: each check runs once for a change, a weekly run for the rest. Nothing published |
 | S29 | 2026-12-27 | s29-ten-languages, s29-spanish, s29-report | Done: ready for ten languages, public. Spanish complete, on staging only. Corpus criterion pending |
 | S30 | 2026-12-27 | s30-spanish-public, s30-languages, s30-report | Done: Spanish public. Portuguese (Brazil), French, German and Italian complete, on staging only. Corpus criterion pending |
+| S31 | 2026-12-27 | s31-four-languages-public, s31-report | Done: Portuguese (Brazil), French, German and Italian public. Two uploads for a publication, checked on GitHub. Corpus criterion pending |
