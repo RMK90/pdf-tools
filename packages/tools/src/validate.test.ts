@@ -3,7 +3,13 @@ import { describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { content, tool as toolWithOptions } from './test-fixtures.ts';
 import type { ToolDefinition } from './types.ts';
-import { findRegistryProblems } from './validate.ts';
+import * as validate from './validate.ts';
+
+/** Of the two languages that the registries here have, however many the site has. */
+const findRegistryProblems = (
+  tools: readonly ToolDefinition[],
+  texts: Readonly<Record<string, ToolContent>>,
+) => validate.findRegistryProblems(tools, texts, ['en', 'ar']);
 
 /** Without options, so that tests about other things need no texts for them. */
 const tool = (overrides: Partial<ToolDefinition> = {}) =>

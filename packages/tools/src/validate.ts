@@ -15,6 +15,7 @@ const SLUG = /^[\p{Ll}\p{Lo}\p{Mn}\p{Nd}]+(-[\p{Ll}\p{Lo}\p{Mn}\p{Nd}]+)*$/u;
 export function findRegistryProblems(
   tools: readonly ToolDefinition[],
   content: Readonly<Record<string, ToolContent>>,
+  languages: readonly string[] = Object.keys(locales),
 ): string[] {
   const problems = [...checkEntries('tool', '', [...legalPages, ...tools])];
 
@@ -24,7 +25,7 @@ export function findRegistryProblems(
       [tool.id, tool] as const,
       ...variants.map((variant) => [`${tool.id}/${variant.id}`, variant] as const),
     ]) {
-      for (const locale of Object.keys(locales)) {
+      for (const locale of languages) {
         if (!Object.hasOwn(slugs, locale)) problems.push(`${id} (${locale}): address is missing`);
       }
     }
