@@ -10,7 +10,6 @@ import {
   colourAt,
   decoded,
   expectNear,
-  expectUpright,
   notOpenYet,
   open,
   picture,
@@ -93,14 +92,16 @@ for (const locale of both) {
   });
 }
 
-test('nothing drawn keeps the whole picture', async ({ page }) => {
+test('a box that is put back around everything has nothing to cut off', async ({ page }) => {
   const { frame, ui } = await open(page, 'crop-image');
   await chooseFiles(frame, [photo()]);
   await expect(box(frame)).toBeVisible(WORK);
-  await press(ui.start);
-  const { bytes } = await result(page, resultLink(frame));
-  expect(sizeOf(bytes)).toEqual([1200, 800]);
-  expectUpright(decoded(bytes), 'whole');
+  await expect(ui.start).toBeDisabled();
+  await box(frame).focus();
+  await page.keyboard.press('Shift+ArrowLeft');
+  await expect(ui.start).toBeEnabled();
+  await page.keyboard.press('Shift+ArrowRight');
+  await expect(ui.start).toBeDisabled();
 });
 
 test('4 x 6 cm has the pixels for printing, and the file says so', async ({ page }) => {
@@ -177,6 +178,8 @@ test('see-through parts stay in a PNG', async ({ page }) => {
   const { frame, ui } = await open(page, 'crop-image');
   await chooseFiles(frame, [picture('logo.png', fieldsPng(true), 'image/png')]);
   await expect(box(frame)).toBeVisible(WORK);
+  await box(frame).focus();
+  await page.keyboard.press('Shift+ArrowLeft');
   await press(ui.start);
   const { name, bytes } = await result(page, resultLink(frame));
   expect(name).toBe('logo-cropped.png');

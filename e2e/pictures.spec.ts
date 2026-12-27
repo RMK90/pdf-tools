@@ -171,6 +171,7 @@ for (const locale of both) {
           expect(sideways).toBe(0);
         };
         await check();
+        if (id === 'resize-image') await ui.number('width').fill('300');
         await press(ui.start);
         await expect(resultLink(frame)).toBeVisible(WORK);
         await check();
@@ -326,8 +327,7 @@ test('what is no picture, or a damaged one, is explained and can be removed', as
 test('an exact size shows all of the picture, or is filled by it', async ({ page }) => {
   const { frame, ui } = await open(page, 'resize-image');
   await chooseFiles(frame, [photo()]);
-  await expect(ui.number('width')).toHaveCount(0);
-  await press(ui.choice('size', 'exact'));
+  await press(frame.getByRole('button', { name: ui.t('picture.lock') }));
   await ui.number('width').fill('300');
   await ui.number('height').fill('300');
   await press(ui.start);
@@ -350,7 +350,6 @@ test('says so when a picture cannot be made as small as asked', async ({ page })
   const { frame, ui } = await open(page, 'resize-image');
   const noisy = photoJpeg({ size: [3000, 2000], noise: 200 });
   await chooseFiles(frame, [picture('noise.jpg', noisy, 'image/jpeg')]);
-  await press(ui.choice('limit', 'most'));
   await ui.number('kilobytes').fill('5');
   await press(ui.choice('format', 'png'));
   await press(ui.start);
@@ -391,11 +390,7 @@ test('a page too large for a picture is refused, and works at a lower resolution
 test('the picture tools work with the keyboard alone', async ({ page }) => {
   const { frame, ui } = await open(page, 'resize-image');
   await chooseFiles(frame, [photo()]);
-  await ui.choice('size', 'keep').focus();
-  await page.keyboard.press('ArrowDown');
-  await expect(ui.choice('size', 'exact')).toBeChecked();
   await ui.number('width').focus();
-  await page.keyboard.press('ControlOrMeta+a');
   await page.keyboard.type('120');
   await ui.start.focus();
   await page.keyboard.press('Enter');
@@ -406,5 +401,5 @@ test('the picture tools work with the keyboard alone', async ({ page }) => {
   await resultLink(frame).focus();
   const event = page.waitForEvent('download');
   await page.keyboard.press('Enter');
-  expect(sizeOf(readFileSync(await (await event).path()))).toEqual([120, 800]);
+  expect(sizeOf(readFileSync(await (await event).path()))).toEqual([120, 80]);
 });

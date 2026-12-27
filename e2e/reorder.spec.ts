@@ -191,12 +191,13 @@ for (const locale of ['en', 'ar'] as const) {
       const dialog = frame.getByRole('dialog');
       await expect(dialog).toBeVisible();
       // At once, before the tool hears that the view has closed.
-      await ui.start.evaluate((start: HTMLElement) => {
+      const file = frame.locator('input[type=file]');
+      await file.evaluate((input: HTMLElement) => {
         document.querySelector('dialog')?.close();
-        start.focus();
+        input.focus();
       });
       await expect(frame.locator('dialog')).toHaveCount(0);
-      await expect(ui.start).toBeFocused();
+      await expect(file).toBeFocused();
     });
 
     test('a finger held on a page picks it up, and taps choose pages', async ({ page }, info) => {

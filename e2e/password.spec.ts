@@ -16,7 +16,7 @@ const before: Record<string, (frame: Frame) => Promise<void>> = {
   split: (frame) => press(frame.locator('.page-gap').first()),
   'extract-pages': (frame) => press(frame.getByRole('gridcell').first()),
   'delete-pages': (frame) => press(frame.getByRole('gridcell').first()),
-  reorder: () => Promise.resolve(),
+  reorder: (frame) => press(frame.getByRole('button', { name: t('pages.later'), exact: true })),
   rotate: (frame) => press(frame.getByRole('button', { name: t('pages.rotateRight') })),
   compress: () => Promise.resolve(),
 };

@@ -71,6 +71,7 @@ try {
         }));
         await frame
           ?.locator('input[type=file]')
+          .first()
           .setInputFiles(made.slice(0, id === 'merge' ? 2 : 1));
         await page.waitForTimeout(3000);
       }

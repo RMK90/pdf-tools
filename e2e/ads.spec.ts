@@ -152,7 +152,7 @@ for (const { path, id, locale } of [...homePages, ...toolPages]) {
       const hasTool = id !== 'home';
       if (hasTool) {
         const frame = page.frameLocator('#tool-frame iframe');
-        await expect(frame.locator('input[type=file]')).toBeAttached();
+        await expect(frame.locator('input[type=file]').first()).toBeAttached();
         await expect(page.locator('#tool-frame iframe')).toHaveAttribute('data-status', 'idle');
       }
       const expected = expectedOn(everySlot, id, screen);

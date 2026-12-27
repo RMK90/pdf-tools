@@ -1,7 +1,7 @@
 import { createTranslator, locales, toolContent, type Locale } from '@pdf-tools/i18n';
 import { expect, test, type Frame, type Page } from '@playwright/test';
 import { photoJpeg } from '../fixtures/pictures.ts';
-import { chooseFiles, openTool, press, toolPages } from './frame.ts';
+import { chooseFiles, fixtureFile, openTool, press, toolPages } from './frame.ts';
 import { filesFor } from './tool-files.ts';
 
 /** What someone meets who has never seen a tool, see docs/tools/first-visit.md. */
@@ -181,6 +181,31 @@ for (const locale of both) {
     await expect(first).toBeVisible();
     await expect(first).toHaveText(t('first.sign'));
   });
+}
+
+for (const { width, height } of [WIDE, PHONE]) {
+  for (const id of ['unlock', 'rotate', 'sign']) {
+    test(`${id}, ${String(width)}: a locked file asks for its password, below its line`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      const path = toolPages.find((one) => one.id === id && one.locale === 'en')?.path;
+      const frame = await openTool(page, path);
+      await chooseFiles(frame, [fixtureFile('encrypted-aes-256', 'locked.pdf')]);
+      const boxes = await Promise.all(
+        ['.source', '.password', '.start'].map((part) => frame.locator(part).boundingBox()),
+      );
+      const [source, password, start] = boxes.map((box) => ({
+        top: box?.y ?? 0,
+        end: (box?.y ?? 0) + (box?.height ?? 0),
+      }));
+      expect(password?.top).toBeGreaterThanOrEqual(source?.end ?? Infinity);
+      if (width === WIDE.width) expect(start?.top).toBeGreaterThanOrEqual(password?.end ?? 0);
+      expect((source?.end ?? 0) - (source?.top ?? 0)).toBeLessThan(70);
+      await expect(frame.locator('[data-view]')).toHaveCount(0);
+      await expect(frame.locator('.start-says')).toHaveText('Enter the password.');
+    });
+  }
 }
 
 test('a JPG with another name can still become a JPG', async ({ page }) => {

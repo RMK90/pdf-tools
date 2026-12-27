@@ -7,6 +7,7 @@ import { FileList } from './file-list.tsx';
 import { FilePicker } from './file-picker.tsx';
 import { FileView, useLookAtFile } from './file-view.tsx';
 import { cropProblem, marginsOf, noCrop, type CropProblem } from './crop.ts';
+import { CompareFiles } from './compare-files.tsx';
 import { CropStage } from './crop-stage.tsx';
 import { batesFirsts, batesNumber } from './bates.ts';
 import { cropTarget, startCrop } from './picture-crop.ts';
@@ -15,6 +16,7 @@ import type { Box } from './placement.ts';
 import { addBoxes, noBoxes, redactMarks } from './redact-boxes.ts';
 import { RedactTool } from './redact-tool.tsx';
 import { PropertiesForm } from './properties-form.tsx';
+import { PasswordPrompt, type PasswordPromptHandle } from './password-prompt.tsx';
 import { ResizePanel } from './resize-panel.tsx';
 import { SamplePage } from './sample-page.tsx';
 import { HeaderSlots, HeaderStarts } from './header-slots.tsx';
@@ -100,7 +102,10 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset, next }: 
   const [addFiles] = useState(() => (files: readonly File[]) => {
     model.add(files);
   });
+  /** Of a comparison: the only file there is, is the newer version. */
+  const [isOnlyNewer, setIsOnlyNewer] = useState(false);
   const newPassword = useRef<NewPasswordHandle>(null);
+  const prompt = useRef<PasswordPromptHandle>(null);
   const [signing, setSigning] = useState(emptySigning);
   const [texts, setTexts] = useState(emptyText);
   const [redacted, setRedacted] = useState(noBoxes);
@@ -206,7 +211,7 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset, next }: 
       onRemove={(key) => {
         model.remove(key);
       }}
-      onUnlock={(key, password) => void model.unlock(key, password)}
+      onUnlock={tool.multiFile ? (key, password) => void model.unlock(key, password) : undefined}
       onLook={onLook}
       {...(tool.run.numbersFiles === true ? { numbers: numbersOf(state, options) } : {})}
     />
@@ -251,6 +256,16 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset, next }: 
       {beside}
     </PageGrid>
   );
+  /** The one file there is, for as long as it needs a password. There is nothing else to do then. */
+  const locked = !tool.multiFile && files[0]?.state.type === 'locked' ? files[0] : undefined;
+  const lockedState = locked?.state.type === 'locked' ? locked.state : undefined;
+  const isCompare = tool.run.operation === 'compare';
+  const onlyUnlocks = tool.run.operation === 'unlock';
+  const unlock = async (key: string, password: string) => {
+    await model.unlock(key, password);
+    // One step: a file that opens is given back without its password at once.
+    if (onlyUnlocks && model.state.files[0]?.state.type === 'ready') await model.start(options, {});
+  };
   /** For work on all pages unless someone says otherwise, which few do. */
   const foldedGrid = (entry: FileEntry, of: PagesState, setup: PageGridSetup) => (
     <Fold
@@ -423,6 +438,8 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset, next }: 
     <div
       class="tool"
       data-fills={fills ? '' : undefined}
+      data-compare={isCompare && isIdle ? '' : undefined}
+      data-locked={locked !== undefined && isIdle ? '' : undefined}
       data-many={tool.multiFile && !hasStage(tool.run) ? '' : undefined}
       ref={root}
     >
@@ -476,7 +493,17 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset, next }: 
           }}
         />
       )}
-      {isIdle && (
+      {isIdle && isCompare && (
+        <CompareFiles
+          model={model}
+          files={files}
+          accepts={tool.accepts}
+          isOnlyNewer={isOnlyNewer}
+          onOnlyNewer={setIsOnlyNewer}
+          onLook={onLook}
+        />
+      )}
+      {isIdle && !isCompare && (
         <div class="source">
           <FilePicker
             accepts={tool.accepts}
@@ -490,7 +517,18 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset, next }: 
       )}
       {isIdle && files.length > 0 && (
         <>
-          {hasStage(tool.run) ? stageTool() : plainTool()}
+          {isCompare ? null : locked !== undefined && lockedState !== undefined ? (
+            <PasswordPrompt
+              name={locked.file.name}
+              state={lockedState}
+              handle={onlyUnlocks ? prompt : undefined}
+              onSubmit={(password) => void unlock(locked.key, password)}
+            />
+          ) : hasStage(tool.run) ? (
+            stageTool()
+          ) : (
+            plainTool()
+          )}
           <Start
             state={state}
             minFiles={tool.run.minFiles}
@@ -501,7 +539,17 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset, next }: 
             comfortable={comfortable}
             text={labels.start}
             will={willDo(tool.run, state, options)}
-            onStart={start}
+            missing={
+              isCompare ? (isOnlyNewer ? 'compare.needsOlder' : 'compare.needsNewer') : undefined
+            }
+            canUnlock={onlyUnlocks && lockedState?.isChecking === false}
+            onStart={
+              locked === undefined
+                ? start
+                : () => {
+                    prompt.current?.submit();
+                  }
+            }
             files={
               !isBeside && grid?.choice === 'parts' && pages !== undefined ? (
                 <FilesLine
@@ -576,6 +624,10 @@ interface StartProps {
   readonly text: string;
   /** What it will do, in a few words. */
   readonly will: Will | undefined;
+  /** Says which file is missing, where that matters. */
+  readonly missing: 'compare.needsOlder' | 'compare.needsNewer' | undefined;
+  /** It takes the password that is asked for, and goes on with it. */
+  readonly canUnlock: boolean;
   readonly onStart: () => void;
   /** On a phone: what will be made, in one line above the button. */
   readonly files: ComponentChildren;
@@ -590,6 +642,8 @@ function Start({
   comfortable,
   text,
   will,
+  missing: missingSays,
+  canUnlock,
   onStart,
   files: filesLine,
 }: StartProps) {
@@ -606,8 +660,12 @@ function Start({
   );
   const isHeavy = bytes > comfortable.bytes || pages > comfortable.pages;
   const says = () => {
+    if (missing > 0 && missingSays !== undefined) return t(missingSays);
     if (missing > 0) return <Parts of={parts('files.needMore', { count: missing })} />;
     if (extra > 0) return <Parts of={parts('files.tooMany', { count: extra })} />;
+    if (hasProblem && files.length === 1) {
+      return t(files[0]?.state.type === 'locked' ? 'password.enter' : 'files.chooseOther');
+    }
     if (hasProblem) return t('files.fixFirst');
     if (problem !== undefined) return t(problem);
     if (will === undefined || isBlocked) return null;
@@ -622,7 +680,9 @@ function Start({
         class="button"
         data-kind="main"
         data-action="start"
-        disabled={missing > 0 || extra > 0 || !isReady || isBlocked || problem !== undefined}
+        disabled={
+          !canUnlock && (missing > 0 || extra > 0 || !isReady || isBlocked || problem !== undefined)
+        }
         onClick={onStart}
       >
         {text}

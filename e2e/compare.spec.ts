@@ -173,16 +173,55 @@ test('two files that are the same say so, and the frame is as high as with diffe
   expect(await heights()).toEqual(different);
 });
 
-test('takes two files, neither one nor three', async ({ page }) => {
-  const { frame, ui } = await open(page);
-  await chooseFiles(frame, [pdfFile('one.pdf', 1)]);
-  await expect(ui.start).toBeDisabled();
-  await chooseFiles(frame, [pdfFile('two.pdf', 1), pdfFile('three.pdf', 1)]);
-  await expect(ui.start).toBeDisabled();
-  await expect(frame.getByText('Remove 1 file to continue.')).toBeVisible();
-  await press(frame.getByRole('button', { name: /^Remove .*three/ }));
-  await expect(ui.start).toBeEnabled();
-});
+for (const [width, height] of [
+  [1280, 900],
+  [390, 844],
+] as const) {
+  test(`two named places, each with its own button, at ${String(width)}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const { frame, ui } = await open(page);
+    const place = (version: string) => frame.locator(`[data-place=${version}]`);
+    const choose = (version: string, name: string) =>
+      place(version)
+        .locator('input[type=file]')
+        .setInputFiles([pdfFile(name, 2)]);
+    const names = () =>
+      Promise.all(
+        ['older', 'newer'].map(async (version) =>
+          (await place(version).locator('[data-name]').allInnerTexts()).join(),
+        ),
+      );
+    await expect(place('older')).toContainText(ui.t('compare.older'));
+    await expect(place('newer')).toContainText(ui.t('compare.newer'));
+
+    // The newer one first.
+    await choose('newer', 'new.pdf');
+    await expect(frame.locator('.start-says')).toHaveText(ui.t('compare.needsOlder'));
+    expect(await names()).toEqual(['', 'new.pdf']);
+    await expect(ui.start).toBeDisabled();
+    await choose('older', 'old.pdf');
+    await expect.poll(names).toEqual(['old.pdf', 'new.pdf']);
+    await expect(ui.start).toBeEnabled(WORK);
+
+    // Both first pages beside one another, and no way through pages or to more files.
+    const pages = frame.locator('.compare-place .stage canvas');
+    await expect(pages).toHaveCount(2, WORK);
+    const boxes = await Promise.all([pages.nth(0).boundingBox(), pages.nth(1).boundingBox()]);
+    expect(boxes[0]?.y).toBeCloseTo(boxes[1]?.y ?? 0, 0);
+    await expect(pages.first()).toBeInViewport({ ratio: 1 });
+    await expect(frame.getByText(ui.t('files.addMore'))).toHaveCount(0);
+    await expect(ui.start).toBeInViewport({ ratio: 1 });
+
+    await press(frame.locator('[data-swap]'));
+    await expect.poll(names).toEqual(['new.pdf', 'old.pdf']);
+    // One is changed, and one is taken out.
+    await choose('older', 'other.pdf');
+    await expect.poll(names).toEqual(['other.pdf', 'old.pdf']);
+    await press(place('older').locator('[data-remove]'));
+    await expect.poll(names).toEqual(['', 'old.pdf']);
+    await expect(ui.start).toBeDisabled();
+  });
+}
 
 test('scans are compared by their look, and that is said', async ({ page }) => {
   const { frame, ui } = await open(page);

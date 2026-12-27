@@ -112,12 +112,12 @@
 }
 
 /* All of the page is in view, with some room around it for what can be taken hold of at its edge. */
-.workspace-stage .stage-scroller {
+:is(.workspace-stage, .compare-place) .stage-scroller {
   display: grid;
   container-type: size;
   padding: var(--stage-room);
 }
-.workspace-stage .stage {
+:is(.workspace-stage, .compare-place) .stage {
   --whole: min(100cqi - 1px, (100cqb - 1px) * var(--ratio));
   inline-size: calc(var(--whole) * var(--zoom));
   margin: auto;
@@ -155,6 +155,9 @@
   .workspace-stage .stage-scroller,
   .stage-empty {
     block-size: max(16rem, 52vh);
+  }
+  .compare-place .stage-scroller {
+    block-size: 15rem;
   }
   /* The order of the files is what matters here, so their list comes into view too. */
   [data-many] .stage-scroller,
@@ -226,7 +229,6 @@
   }
   /* The buttons of the chosen item stand in one line. */
   .item-tools > .stage-tools {
-    flex-wrap: nowrap;
     gap: var(--space-1);
   }
   .item-tools .button {
@@ -282,6 +284,40 @@
     column-gap: var(--space-4);
     block-size: calc(100vh - 2 * var(--space-3));
   }
+  /* Both first pages, with all of the width. */
+  .tool[data-fills][data-compare] {
+    grid-template: 'says' auto 'places' minmax(0, 1fr) 'start' auto / minmax(0, 1fr);
+  }
+  [data-fills] > .compare-files {
+    grid-area: places;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  [data-fills] > .compare-files > .compare-place {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+  }
+  .compare-place > .stage-box {
+    flex: 1;
+    grid-template-rows: auto minmax(0, 1fr);
+    align-self: stretch;
+    min-block-size: 0;
+  }
+  .compare-place > .button {
+    align-self: center;
+  }
+  [data-compare] > .start {
+    justify-self: center;
+    inline-size: min(100%, 23rem);
+  }
+  /* Only a password to enter: one column, and no empty page beside it. */
+  .tool[data-locked] {
+    grid-template: 'source' auto 'says' auto 'password' auto 'start' auto / minmax(0, 30rem);
+    align-content: start;
+  }
+  [data-locked] > .password {
+    grid-area: password;
+  }
   [data-fills] > .source {
     grid-area: source;
   }
@@ -308,7 +344,7 @@
   .workspace-stage > .stage-box:has(> .first-step) {
     grid-template-rows: auto auto minmax(0, 1fr);
   }
-  .workspace-stage .stage-scroller {
+  :is(.workspace-stage, .compare-place) .stage-scroller {
     block-size: auto;
     min-block-size: 0;
   }

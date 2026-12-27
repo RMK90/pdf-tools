@@ -12,6 +12,7 @@ const paths = {
   reset: 'M4 4v6h6M4.6 10a8 8 0 1 1-.2 5',
   locked: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
   unlocked: 'M6 11h12v9H6zM8.5 11V7a3.5 3.5 0 0 1 6.8-1.2',
+  swap: 'M4 8h15l-3.5-3.5M20 16H5l3.5 3.5',
   redo: 'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',
   plus: 'M12 5v14M5 12h14',
   minus: 'M5 12h14',

@@ -166,7 +166,12 @@ interface ViewProps {
   readonly onLook: () => void;
 }
 
-function PageView({ leaf: { index, page }, model, bar, onLook }: ViewProps) {
+export function PageView({
+  leaf: { index, page },
+  model,
+  bar,
+  onLook,
+}: Omit<ViewProps, 'leaf'> & { readonly leaf: Pick<Leaf, 'index' | 'page'> }) {
   const { t } = useLanguage();
   const [width, setWidth] = useState(0);
   const [image, setImage] = useState<Thumbnail>();

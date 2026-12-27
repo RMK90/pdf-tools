@@ -93,6 +93,67 @@
   background: var(--color-surface-pressed);
 }
 
+/* Two places for two versions, beside one another on a phone too. */
+.compare-files {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-items: stretch;
+  gap: var(--space-2) var(--space-3);
+  text-align: center;
+}
+.compare-files[data-empty] {
+  align-content: center;
+  gap: var(--space-2) var(--space-3);
+  block-size: var(--picker-block-size);
+  padding: var(--space-3);
+  border: 2px dashed var(--color-border-control);
+  border-radius: var(--radius-row);
+  background: var(--color-surface-raised);
+}
+.compare-files[data-over='true'] {
+  outline: var(--focus-ring);
+}
+.compare-files > :not(.compare-place) {
+  grid-column: 1 / -1;
+  justify-self: center;
+}
+.compare-files > [data-swap] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.compare-place {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+.compare-place h2 {
+  font-size: inherit;
+  font-weight: var(--weight-strong);
+}
+.compare-place > .button {
+  justify-self: center;
+  max-inline-size: 100%;
+}
+.compare-place-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.compare-place-file > .hint {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: var(--space-2);
+}
+.compare-place-file .file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* What came of the work, in a few sentences. */
 .report {
   display: grid;
