@@ -393,7 +393,7 @@ test('a page too large for a picture is refused, and works at a lower resolution
   expect(sizeOf(bytes)).toEqual([3000, 3000]);
 });
 
-test('the picture tools work with the keyboard alone', async ({ page }) => {
+test('the picture tools work with the keyboard alone @cross', async ({ page }) => {
   const { frame, ui } = await open(page, 'resize-image');
   await chooseFiles(frame, [photo()]);
   await ui.number('width').focus();

@@ -155,7 +155,7 @@ for (const locale of ['en', 'ar'] as const) {
       });
     });
 
-    test('works by keyboard alone', async ({ page }) => {
+    test('works by keyboard alone @cross', async ({ page }) => {
       await flow(page, locale, async (frame, ui) => {
         await ui.focused.focus();
         await page.keyboard.press(`Alt+${forward}`);

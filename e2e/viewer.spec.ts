@@ -114,7 +114,9 @@ test('the viewer goes from page to page and changes its size by mouse', async ({
   await expect(viewer(frame)).toHaveCount(0);
 });
 
-test('the viewer works by keyboard, keeps the focus, and gives it back', async ({ page }, info) => {
+test('the viewer works by keyboard, keeps the focus, and gives it back @cross', async ({
+  page,
+}, info) => {
   test.skip(info.project.name === 'mobile', 'A keyboard');
   const frame = await openGrid(page);
   await frame.locator('[data-gap][tabindex="0"]').focus();

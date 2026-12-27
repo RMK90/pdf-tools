@@ -311,7 +311,9 @@ test('bold is switched while typing, by its keys and by its button, and typing g
   expect(fontsOf(bytes).every((font) => font.endsWith('-Bold'))).toBe(true);
 });
 
-test('text is added, moved, changed and removed with the keyboard alone', async ({ page }) => {
+test('text is added, moved, changed and removed with the keyboard alone @cross', async ({
+  page,
+}) => {
   const { frame, ui } = await open(page);
   await ui.add.focus();
   await page.keyboard.press('Enter');

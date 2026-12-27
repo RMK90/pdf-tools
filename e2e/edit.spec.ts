@@ -279,7 +279,7 @@ test('the arrow keys move the box, and change its size with Shift', async ({ pag
   await save(page, frame, ui);
 });
 
-test('both work with the keyboard alone', async ({ page }) => {
+test('both work with the keyboard alone @cross', async ({ page }) => {
   const crop = await open(page, 'crop', 'en', pdfFile('report.pdf', 1));
   await crop.ui.field('top').focus();
   await page.keyboard.press('ControlOrMeta+a');

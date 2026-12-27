@@ -194,7 +194,7 @@ The table with the reasons is in `docs/TESTING.md`, "What runs when" (D-145 to D
 
 - Benchmarks here only after a change of the engine, the workers, the grid of pages or the viewer.
 - Never leave out: the proofs that a tool sends nothing, with and without ads; the header and policy checks; the golden files; the licence check; the guard before a deployment.
-- A test for the whole flow of a tool, for dragging, for right to left or for something browsers do differently has `@cross` at the end of its title, and so runs in Firefox and WebKit too.
+- A test for the whole flow of a tool, for dragging, for the keyboard alone, for right to left or for something browsers do differently has `@cross` at the end of its title, and so runs in Firefox and WebKit too.
 
 ## Testing the engine
 

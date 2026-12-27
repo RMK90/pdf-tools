@@ -469,7 +469,9 @@ for (const locale of ['en', 'ar'] as const) {
       );
     });
 
-    test('works by keyboard alone, from the pages to the list of files', async ({ page }, info) => {
+    test('works by keyboard alone, from the pages to the list of files @cross', async ({
+      page,
+    }, info) => {
       test.skip(isMobile(info.project.name), 'A keyboard');
       await flow(
         page,

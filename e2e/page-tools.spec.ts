@@ -212,7 +212,7 @@ for (const { path, locale, id } of pageTools) {
       await expect(frame.locator('html')).toHaveAttribute('dir', locales[locale].dir);
     });
 
-    test('works with the keyboard alone', async ({ page }) => {
+    test('works with the keyboard alone @cross', async ({ page }) => {
       const { frame, ui } = await open(page, path, locale, id);
       if (id === 'split') await chooseWay(frame, 'pick');
       await ui.focused.focus();

@@ -144,7 +144,9 @@ test('says that the order may be wrong when the list of pages was lost', async (
   await expect(ui.result).toContainText(ui.t('repair.order'));
 });
 
-test('a damaged file with a password asks for it, by keyboard, and keeps it', async ({ page }) => {
+test('a damaged file with a password asks for it, by keyboard, and keeps it @cross', async ({
+  page,
+}) => {
   const { frame, ui } = await open(page);
   await chooseFiles(frame, [damaged('locked, wrong offsets', 'locked.pdf')]);
   await expect(ui.start).toBeDisabled();

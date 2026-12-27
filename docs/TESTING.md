@@ -23,7 +23,8 @@ Decided in S27b (D-145 to D-150). Each check runs once for a change, at the plac
   and policies, and the golden files. They are marked `@cross`, and `scripts/e2e/tags.test.ts` fails when one is not. The
   licence check is part of every pull request, deployment and weekly run. The guard before a deployment always runs.
 - **`@cross` in the title of a test** also makes it run in Firefox and WebKit on a pull request. Mark a test for a new
-  tool's whole flow, for dragging, for the layout from right to left, and for whatever browsers do differently.
+  tool's whole flow, for dragging, for working by keyboard alone, for the layout from right to left, and for whatever browsers do
+  differently. The keyboard is there because only Firefox once showed that a new signature lost the focus (S19).
 - **`@smoke`** marks what runs on the real sites after a deployment.
 - **A failed browser test on GitHub:** run and fix that file alone. If it passes when run alone, note it in the report.
 - **Benchmarks on this computer** only after a change of the engine, the workers, the grid of pages or the viewer.

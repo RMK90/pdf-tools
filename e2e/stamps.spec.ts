@@ -459,7 +459,7 @@ test('header-footer: a quick start is one press, and leaves other places alone',
   expect(writtenLines(pdf.loadPage(2))).toContain('3');
 });
 
-test('header-footer: works with the keyboard alone', async ({ page }) => {
+test('header-footer: works with the keyboard alone @cross', async ({ page }) => {
   const { frame, ui } = await open(page, 'header-footer');
   const slot = frame.locator('[data-slot=headerCenter]');
   await slot.focus();
@@ -489,7 +489,7 @@ for (const [id, field] of [
   ['watermark', 'text'],
 ] as const) {
   if (id !== 'header-footer')
-    test(`${id}: works with the keyboard alone`, async ({ page }) => {
+    test(`${id}: works with the keyboard alone @cross`, async ({ page }) => {
       const { frame, ui } = await open(page, id);
       await ui.field(field).focus();
       await page.keyboard.press('ControlOrMeta+a');

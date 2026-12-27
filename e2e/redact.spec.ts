@@ -132,7 +132,7 @@ for (const locale of both) {
   });
 }
 
-test('boxes are made, moved, stretched and removed with the keyboard', async ({ page }) => {
+test('boxes are made, moved, stretched and removed with the keyboard @cross', async ({ page }) => {
   const { frame, ui } = await open(page);
   await chooseFiles(frame, [letter()]);
   await press(ui.button(ui.t('redact.add')));

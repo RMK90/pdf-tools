@@ -67,7 +67,7 @@ for (const { path, locale } of mergePages) {
       ]);
     });
 
-    test('works with the keyboard alone', async ({ page, browserName }) => {
+    test('works with the keyboard alone @cross', async ({ page, browserName }) => {
       const { frame, ui } = await open(page);
       await ui.input.focus();
       await expect(ui.input).toBeFocused();

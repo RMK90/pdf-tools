@@ -288,7 +288,7 @@ for (const [name, message] of [
   });
 }
 
-test('a page is signed with the keyboard alone', async ({ page }) => {
+test('a page is signed with the keyboard alone @cross', async ({ page }) => {
   const { frame, ui } = await open(page, 'sign');
   await chooseFiles(frame, [pdfFile('report.pdf', 1)]);
   await expect(ui.stage).toHaveAttribute('data-drawn', 'true', WORK);
@@ -317,7 +317,7 @@ test('a page is signed with the keyboard alone', async ({ page }) => {
   await expect(frame.getByRole('heading', { name: ui.labels.done })).toBeFocused(WORK);
 });
 
-test('a form is filled in with the keyboard alone', async ({ page }) => {
+test('a form is filled in with the keyboard alone @cross', async ({ page }) => {
   const { frame, ui } = await open(page, 'fill-form');
   await chooseFiles(frame, [fixtureFile('forms', 'form.pdf')]);
   await expect(ui.stage).toHaveAttribute('data-drawn', 'true', WORK);

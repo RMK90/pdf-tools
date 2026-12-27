@@ -119,7 +119,8 @@ jobs:
       - run: pnpm licences:check
 
   # Side by side, in parts of about eight minutes. Chromium and the phone profile run every test, Firefox
-  # and WebKit those marked @cross: a flow of each tool, dragging, right to left, policies, golden files.
+  # and WebKit those marked @cross: a flow of each tool, dragging, the keyboard, right to left, policies,
+  # golden files.
   e2e-browser:
     name: e2e (${{ matrix.project }}${{ matrix.part && format(' {0} of {1}', matrix.part, matrix.parts) }})
     needs: changes
@@ -175,6 +176,7 @@ jobs:
       - uses: ./.github/actions/browsers
         with:
           packages: chromium firefox webkit
+      - run: pnpm build
       - run: pnpm bench --ci
 
   # The check that branch protection requires: passes only when every job above passed,

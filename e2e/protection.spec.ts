@@ -177,7 +177,7 @@ test('limits go without a password, and a free file comes back as it was', async
   expect(new Uint8Array(bytes)).toEqual(fixture('plain').make());
 });
 
-test('a file is locked and unlocked again with the keyboard alone', async ({ page }) => {
+test('a file is locked and unlocked again with the keyboard alone @cross', async ({ page }) => {
   const { frame, ui } = await open(page, 'protect');
   await chooseFiles(frame, [pdfFile('report.pdf', 1)]);
   await ui.first.focus();

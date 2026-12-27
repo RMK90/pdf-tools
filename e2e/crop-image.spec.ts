@@ -186,7 +186,7 @@ test('see-through parts stay in a PNG', async ({ page }) => {
   expect(decoded(bytes).getAlpha()).toBe(1);
 });
 
-test('everything the pointer does, the keyboard does too', async ({ page }) => {
+test('everything the pointer does, the keyboard does too @cross', async ({ page }) => {
   const { frame, ui } = await open(page, 'crop-image');
   await chooseFiles(frame, [photo()]);
   await expect(box(frame)).toBeVisible(WORK);
