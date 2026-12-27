@@ -70,6 +70,8 @@ const smoke: Project[] = [
 
 export default defineConfig({
   testDir: '..',
+  // Right after a deployment, only when the new version answers everywhere.
+  ...(process.env.LIVE_SUITE === 'smoke' ? { globalSetup: './new-version.ts' } : {}),
   // A folder for each site, since a run empties its own, and both may be checked at once.
   outputDir: `../test-results/live-${process.env.LIVE_SITE ?? 'staging'}`,
   fullyParallel: true,

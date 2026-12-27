@@ -7,6 +7,7 @@ import {
   checkLogin,
   checkSource,
   fail,
+  keepOldFiles,
   upload,
 } from './steps.ts';
 import { PRODUCTION_FOLDER, productionEnv, productionTargets, readSettings } from './targets.ts';
@@ -39,6 +40,7 @@ if (!example) {
   await checkEverything();
 }
 await buildSites(targets, env, PRODUCTION_FOLDER);
+if (!dryRun) await keepOldFiles(targets, PRODUCTION_FOLDER);
 await upload(targets, PRODUCTION_FOLDER, dryRun);
 console.log(
   dryRun

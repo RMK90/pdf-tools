@@ -1,9 +1,10 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test, type APIResponse } from '@playwright/test';
 import { headersFor, parseHeadersFile } from '../scripts/static-server/headers.ts';
 import { nearestNotFound } from '../scripts/static-server/not-found.ts';
 import { liveSites } from '../scripts/deploy/targets.ts';
+import { eightAtATime, pagesAndSample, servedFiles } from './served.ts';
 
 const { targets, folder: FOLDER, env } = liveSites(process.env);
 const isPublic = env.SITE_ENV === 'production';
@@ -18,38 +19,6 @@ const sites = (['shell', 'tool'] as const).map((site) => {
     rules: parseHeadersFile(readFileSync(path.join(root, '_headers'), 'utf8')),
   };
 });
-
-/** Every file that is uploaded and served, by the path a browser asks for. */
-function servedFiles(root: string): { file: string; url: string }[] {
-  return (
-    readdirSync(root, { recursive: true, withFileTypes: true })
-      // The pages for unknown addresses are checked there.
-      .filter(({ name }) => !name.startsWith('_') && name !== '404.html')
-      .filter((entry) => entry.isFile())
-      .map((entry) => {
-        const file = path
-          .relative(root, path.join(entry.parentPath, entry.name))
-          .replaceAll('\\', '/');
-        return { file, url: `/${file.replace(/(^|\/)index\.html$/, '$1')}` };
-      })
-  );
-}
-
-/** Every page, and the first file of each other kind, by the ending of its name. */
-function pagesAndSample(files: ReturnType<typeof servedFiles>) {
-  const isPage = ({ file }: { file: string }) => file.endsWith('.html');
-  const others = files.filter((one) => !isPage(one));
-  const byKind = new Map(others.map((one) => [path.extname(one.file), one]));
-  return [...files.filter(isPage), ...byKind.values()];
-}
-
-async function eightAtATime<Item>(items: readonly Item[], work: (item: Item) => Promise<void>) {
-  const left = [...items];
-  const line = async () => {
-    for (let item = left.shift(); item !== undefined; item = left.shift()) await work(item);
-  };
-  await Promise.all(Array.from({ length: 8 }, line));
-}
 
 /** Asks as a browser does, accepting compressed answers. */
 const headers = { 'accept-encoding': 'br, gzip', 'user-agent': 'Mozilla/5.0 (live check)' };

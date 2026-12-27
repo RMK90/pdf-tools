@@ -5,6 +5,7 @@ import path from 'node:path';
 import { loadSiteConfig } from '@pdf-tools/config';
 import { checkBuild, readBuild } from './check-build.ts';
 import { ciProblem, skipsBrowserTests, testedCommit, type WorkflowRun } from './ci-state.ts';
+import { KEPT_DAYS, keepPreviousFiles } from './kept-files.ts';
 import { withoutSiteSettings, type Target } from './targets.ts';
 import { workerConfig } from './worker-config.ts';
 
@@ -152,6 +153,20 @@ export async function buildSites(targets: Targets, env: Env, folder: string): Pr
   );
   if (problems.length > 0) fail(`This build must not be published:\n${problems.join('\n')}`);
   console.log('Both builds are fit to publish.');
+}
+
+/** Pages from before a publication still find their files after it, see kept-files.ts. */
+export async function keepOldFiles(targets: Targets, folder: string): Promise<void> {
+  console.log('\n== Files of the version before');
+  for (const site of ['tool', 'shell'] as const) {
+    const { origin, folder: at } = targets[site];
+    try {
+      const count = await keepPreviousFiles({ root: at(folder), origin });
+      console.log(`ok  ${site}: ${String(count)} kept, for ${String(KEPT_DAYS)} days`);
+    } catch (error) {
+      fail(`${error instanceof Error ? error.message : String(error)}. Nothing was uploaded.`);
+    }
+  }
 }
 
 /** The tool goes first, so that the shell never embeds an older one. */
