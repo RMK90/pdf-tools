@@ -40,3 +40,8 @@ test('the example site can be tried out, and never published', () => {
 test('refuses an option that it does not know, rather than ignore it', () => {
   expect(() => productionPlan(['--dry-run', '--dryrun'], settings)).toThrow(/--dryrun/);
 });
+
+test('may take the browser tests from CI, which changes nothing else in the plan', () => {
+  const plan = productionPlan([confirm], settings);
+  expect(productionPlan([confirm, '--browser-tests-from-ci'], settings)).toEqual(plan);
+});

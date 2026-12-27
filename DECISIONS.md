@@ -149,6 +149,7 @@ Decision log. Append only. Decided items change only with owner approval, record
 | D-141 | 2026-12-27 | Every tool has a short `name` beside its headings and labels. "Continue with" uses it (owner) | It showed the label of the main button, "Save changes" |
 | D-142 | 2026-12-27 | `resize-image` has three fields from the start: width, height and maximum size. Empty means "as it is" (owner). One side alone gives the other in proportion, and the lock can be opened | Two questions had to be answered before a number could be typed |
 | D-143 | 2026-12-27 | "Report a problem" leads to the address on the About page, no longer to a mail program (owner) | On a computer without one, nothing happened |
+| D-144 | 2026-12-27 | `deploy:staging` and `deploy:production` take `--browser-tests-from-ci`: they leave out their own browser run only when CI on `main` passed for the exact commit, and refuse otherwise (owner) | The same tests ran three times for one commit |
 
 ### Conditions of D-026
 

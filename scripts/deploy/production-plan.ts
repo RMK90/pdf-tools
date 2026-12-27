@@ -13,7 +13,9 @@ export interface ProductionPlan {
 export function productionPlan(args: readonly string[], file: Settings): ProductionPlan {
   const dryRun = args.includes('--dry-run');
   const example = args.includes('--example');
-  const unknown = args.filter((arg) => !/^--(dry-run|example|confirm(=.*)?)$/.test(arg));
+  const unknown = args.filter(
+    (arg) => !/^--(dry-run|example|browser-tests-from-ci|confirm(=.*)?)$/.test(arg),
+  );
   if (unknown.length > 0) throw new Error(`Unknown option ${unknown.join(' ')}`);
   if (example && !dryRun) throw new Error('--example works with --dry-run only');
 
