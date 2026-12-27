@@ -50,6 +50,22 @@ export const diagnosticsText: Readonly<Record<Locale, DiagnosticsText>> = {
     megabytes: 'MB',
     milliseconds: 'ms',
   },
+  pt: {
+    title: 'Medições',
+    note: 'Só para testes. Elas não saem deste dispositivo: faça uma captura de tela para compartilhar.',
+    device: 'Memória do dispositivo',
+    cores: 'Núcleos do processador',
+    transfer: 'Motor: download',
+    compile: 'Motor: preparação',
+    open: 'Abrir os arquivos',
+    firstThumbnail: 'Primeira imagem de uma página',
+    work: 'Último trabalho',
+    memory: 'Memória máxima do motor',
+    unknown: 'desconhecido',
+    gigabytes: 'GB',
+    megabytes: 'MB',
+    milliseconds: 'ms',
+  },
 };
 
 export interface DiagnosticsText {

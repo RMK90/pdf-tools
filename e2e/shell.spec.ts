@@ -150,6 +150,7 @@ for (const home of homes) {
     ar: { size: 'ضغط الى ٢٠٠ كيلوبايت', other: 'كلمه المرور', none: 'زرافة' },
     // Without its accents, as most people type it.
     es: { size: 'comprimir a 200 KB', other: 'CONTRASEÑA', none: 'cebra' },
+    pt: { size: 'comprimir para 200 KB', other: 'SENHA', none: 'zebra' },
   }[home.locale];
 
   test(`${home.path} finds tools by name, line and other words`, async ({ page }) => {

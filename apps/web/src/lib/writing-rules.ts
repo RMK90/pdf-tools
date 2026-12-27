@@ -84,6 +84,25 @@ export const writingRules: Readonly<Record<Locale, WritingRules>> = {
     clicked: /(?<!\p{L})(?:Haz clic en|Toca) (\p{Lu}[^.]*)/gu,
     limits: LIMITS,
   },
+  pt: {
+    // The first line sells. The second is said in Portugal only.
+    banned: new RegExp(
+      `(?<!\\p{L})(?:${[
+        'fácil|fáceis|facilmente|(?:simples|rapida|instantanea|tranquila)mente|sem (?:esforço|complicação|complicações)|em segundos|num instante|poderos[oa]s?|intuitiv[oa]s?|perfeit[oa]s?|de forma (?:simples|fácil|rápida)',
+        'ficheiros?|utilizador(?:es)?|descarreg\\p{L}*|ecrãs?|telemóve(?:l|is)|palavras?-passe|registos?|contactos?|sec(?:ção|ções)|partilh\\p{L}*|vós|vosso',
+      ].join('|')})(?!\\p{L})`,
+      'iu',
+    ),
+    // Something can also be sent by e-mail, so the question names a server.
+    privacy: /(?<!\p{L})(enviad[oa]s? para algum servidor|sem internet)(?!\p{L})/iu,
+    ads: /(?<!\p{L})(anúncios?|publicidade)(?!\p{L})/iu,
+    outcomes:
+      /(?<!\p{L})(ficam?|nítid[oa]s?|clar[oa]s?|legíve(?:l|is)|ler|quase|bastante|suficientes?|diferenças?|mant[êé]m|(?<!que )cabem?|imprimir)(?!\p{L})/iu,
+    typical: /(?<!\p{L})(normalmente|costumam?)(?!\p{L})/iu,
+    quoted: /“([^”]+)”/g,
+    clicked: /(?<!\p{L})(?:Clique em|Toque em) (\p{Lu}[^.]*)/gu,
+    limits: LIMITS,
+  },
 };
 
 /** What stands in quotation marks and is an example, not something on the screen. In any language. */

@@ -22,6 +22,15 @@
     },
     {
       "kind": "busy",
+      "target": "70kb",
+      "before": 3528294,
+      "after": 69930,
+      "width": 510,
+      "height": 680,
+      "quality": 58
+    },
+    {
+      "kind": "busy",
       "target": "100kb",
       "before": 3528294,
       "after": 99254,
@@ -91,6 +100,15 @@
       "width": 592,
       "height": 789,
       "quality": 45
+    },
+    {
+      "kind": "calm",
+      "target": "70kb",
+      "before": 2817427,
+      "after": 69801,
+      "width": 712,
+      "height": 950,
+      "quality": 48
     },
     {
       "kind": "calm",
