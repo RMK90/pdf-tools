@@ -91,7 +91,7 @@ export const watermark: ToolContent<Locale> = {
       done: 'Your PDF is ready',
       options: {
         kind: { label: 'Watermark', choices: { text: 'Text', picture: 'Image' } },
-        text: { label: 'Watermark text' },
+        text: { label: 'Watermark text', starts: ['Draft', 'Confidential', 'Copy'] },
         bold: { label: 'Bold' },
         colour: { label: 'Colour' },
         position: {
@@ -121,7 +121,7 @@ export const watermark: ToolContent<Locale> = {
       done: 'ملفك جاهز',
       options: {
         kind: { label: 'العلامة المائية', choices: { text: 'نص', picture: 'صورة' } },
-        text: { label: 'نص العلامة' },
+        text: { label: 'نص العلامة', starts: ['مسودة', 'سري', 'نسخة'] },
         bold: { label: 'خط عريض' },
         colour: { label: 'اللون' },
         position: {

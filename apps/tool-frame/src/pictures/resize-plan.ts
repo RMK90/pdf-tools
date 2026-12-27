@@ -1,4 +1,4 @@
-export { resizePlan, type Resize, type ResizePlan } from '@pdf-tools/ui/resize-plan.ts';
+export { resizeOf, resizePlan, type Resize, type ResizePlan } from '@pdf-tools/ui/resize-plan.ts';
 
 export interface Fitted {
   readonly blob: Blob;

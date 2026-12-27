@@ -1,11 +1,12 @@
 import type { RemoteContent } from '@pdf-tools/pdf-core';
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
+import { Chips } from './chips.tsx';
 import { Picture } from './picture.tsx';
 import { inkContent, smoothStroke, type Point } from './ink.ts';
 import type { StampInput, Thumbnail, ToolModel } from './model.ts';
 import { PageStage } from './page-stage.tsx';
 import type { PagesState } from './pages.ts';
-import { PlacedItems } from './placed-items.tsx';
+import { ItemTools, PlacedItems } from './placed-items.tsx';
 import { PicturePicker } from './picture-picker.tsx';
 import { firstPlace, scaleBox, type Box } from './placement.ts';
 import { useLanguage } from './text.tsx';
@@ -32,9 +33,11 @@ export interface SignState {
   readonly made: readonly Made[];
   readonly placed: readonly Placement[];
   readonly page: number;
+  /** Something was put into its place. */
+  readonly hasMoved: boolean;
 }
 
-export const emptySigning: SignState = { made: [], placed: [], page: 0 };
+export const emptySigning: SignState = { made: [], placed: [], page: 0, hasMoved: false };
 
 /** What the work needs: each thing once, and all its places. */
 export function signingInput({ made, placed }: SignState): StampInput {
@@ -74,10 +77,11 @@ let lastId = 0;
 /** Makes signatures and dates, and puts them on pages. */
 export function SignTool({ model, pages, state, onChange }: Props) {
   const { locale, t } = useLanguage();
-  const id = useId();
   const root = useRef<HTMLDivElement>(null);
   const [way, setWay] = useState<(typeof WAYS)[number]>('draw');
   const [colour, setColour] = useState<Colour>('black');
+  // Kept here, as a phone that is turned shows the pad in another place.
+  const [strokes, setStrokes] = useState<Strokes>([]);
   const [name, setName] = useState('');
   const [date, setDate] = useState(() =>
     new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(new Date()),
@@ -85,7 +89,7 @@ export function SignTool({ model, pages, state, onChange }: Props) {
   const [selected, setSelected] = useState<number>();
   const [problem, setProblem] = useState<'sign.noLetters' | 'sign.noPicture'>();
   const [said, setSaid] = useState('');
-  const { made, placed, page } = state;
+  const { made, placed, page, hasMoved } = state;
   const shape = pages.shapes[page];
 
   /**
@@ -145,6 +149,7 @@ export function SignTool({ model, pages, state, onChange }: Props) {
   const change = (key: number, box: Box) => {
     onChange((current) => ({
       ...current,
+      hasMoved: true,
       placed: current.placed.map((one) => (one.key === key ? { ...one, box } : one)),
     }));
   };
@@ -192,46 +197,27 @@ export function SignTool({ model, pages, state, onChange }: Props) {
   return (
     <Workspace
       root={root}
-      side={
+      first={
         <>
-          {' '}
-          <fieldset class="sign-ways">
-            <legend>{t('sign.how')}</legend>
-            {WAYS.map((one) => (
-              <label class="choice" key={one}>
-                <input
-                  type="radio"
-                  name={`${id}-way`}
-                  value={one}
-                  checked={way === one}
-                  onChange={() => {
-                    setWay(one);
-                    setProblem(undefined);
-                  }}
-                />
-                {t(`sign.${one}`)}
-              </label>
-            ))}
-          </fieldset>
-          <fieldset class="sign-ways">
-            <legend>{t('sign.colour')}</legend>
-            {colourNames.map((one) => (
-              <label class="choice" key={one}>
-                <input
-                  type="radio"
-                  name={`${id}-colour`}
-                  value={one}
-                  checked={colour === one}
-                  onChange={() => {
-                    setColour(one);
-                  }}
-                />
-                {t(`colour.${one}`)}
-              </label>
-            ))}
-          </fieldset>
+          <Chips
+            label={t('sign.how')}
+            chips={WAYS.map((one) => ({ value: one, label: t(`sign.${one}`) }))}
+            value={way}
+            onChange={(one) => {
+              setWay(one);
+              setProblem(undefined);
+            }}
+          />
+          <Chips
+            label={t('sign.colour')}
+            chips={colourNames.map((one) => ({ value: one, label: t(`colour.${one}`) }))}
+            value={colour}
+            onChange={setColour}
+          />
           {way === 'draw' && (
             <DrawPad
+              strokes={strokes}
+              onStrokes={setStrokes}
               color={COLOURS[colour]}
               onDone={(content) => void make('signature', content)}
             />
@@ -259,6 +245,10 @@ export function SignTool({ model, pages, state, onChange }: Props) {
               }}
             />
           )}
+        </>
+      }
+      side={
+        <>
           <TextRow
             label={t('sign.date')}
             value={date}
@@ -298,6 +288,7 @@ export function SignTool({ model, pages, state, onChange }: Props) {
             images={model.pageImages}
             page={page}
             help={<p>{t('stage.keys')}</p>}
+            first={{ step: 'first.sign', isNeeded: made.length > 0 && !hasMoved }}
             onPage={(to) => {
               setSelected(undefined);
               onChange((before) => ({ ...before, page: to }));
@@ -320,7 +311,7 @@ export function SignTool({ model, pages, state, onChange }: Props) {
               />
             )}
           </PageStage>
-          <div class="stage-tools" role="group" aria-label={t('sign.chosen')}>
+          <ItemTools isShown={current !== undefined}>
             {(
               [
                 [
@@ -350,13 +341,12 @@ export function SignTool({ model, pages, state, onChange }: Props) {
                 class="button"
                 data-kind="plain"
                 data-item={action}
-                disabled={current === undefined}
                 onClick={act}
               >
                 {t(`sign.${action}`)}
               </button>
             ))}
-          </div>
+          </ItemTools>
           <p role="status" class="visually-hidden">
             {said}
           </p>
@@ -409,15 +399,20 @@ function TextRow({ label, value, onInput, action, button, onAdd }: TextRowProps)
 /** Of the drawing area, in its own units. */
 const PAD = { width: 600, height: 200, pen: 5 } as const;
 
+type Strokes = readonly (readonly Point[])[];
+
 function DrawPad({
   color,
+  strokes,
+  onStrokes: setStrokes,
   onDone,
 }: {
+  readonly strokes: Strokes;
+  readonly onStrokes: (change: Strokes | ((before: Strokes) => Strokes)) => void;
   readonly color: readonly [number, number, number];
   readonly onDone: (content: RemoteContent) => void;
 }) {
   const { t } = useLanguage();
-  const [strokes, setStrokes] = useState<readonly (readonly Point[])[]>([]);
   const pointer = useRef<number>(undefined);
   const pad = useRef<SVGSVGElement>(null);
 

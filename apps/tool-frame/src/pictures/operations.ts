@@ -1,11 +1,11 @@
 import { EngineError, type PictureLayout, type RemoteEngine } from '@pdf-tools/pdf-core';
-import type { OptionValues, PictureReport } from '@pdf-tools/ui';
+import type { PictureReport } from '@pdf-tools/ui';
 import { resultName } from '../names.ts';
 import type { LocalOperation, Operation } from '../workspace.ts';
 import { decode, draw, drawableShare, pixelsFor, release, small } from './decode.ts';
 import { pictureKind } from './kind.ts';
 import { blobOf } from './data-url.ts';
-import { fitToBytes, resizePlan, type Resize } from './resize-plan.ts';
+import { fitToBytes, resizeOf, resizePlan } from './resize-plan.ts';
 
 /** Making the document is followed by saving it, which cannot report how far it is. */
 const SHARE_OF_MAKING = 0.9;
@@ -63,14 +63,12 @@ const PNG = { type: 'image/png', extension: 'png', background: undefined } as co
 /** One picture in another size, drawn anew, so that nothing a camera wrote is left in it. */
 export const resizeImage: LocalOperation = async ({ files: [file], options }, onProgress) => {
   if (file === undefined) throw new Error('Resizing needs one picture');
-  const target =
-    options['limit'] === 'most' && typeof options['kilobytes'] === 'number'
-      ? options['kilobytes'] * 1000
-      : undefined;
+  const most = Number(options['kilobytes']);
+  const target = most > 0 ? most * 1000 : undefined;
   const { type, extension, background } = options['format'] === 'png' ? PNG : JPEG;
   const picture = await decode(file);
   try {
-    const plan = resizePlan(picture, resizeOf(options));
+    const plan = resizePlan(picture, resizeOf(options, picture));
     const share = drawableShare(plan.canvas);
     const full = draw(picture, share === 1 ? plan : scaled(plan, share), background);
     let tries = 0;
@@ -114,13 +112,6 @@ export const resizeImage: LocalOperation = async ({ files: [file], options }, on
     picture.close();
   }
 };
-
-function resizeOf({ size, fit, width, height }: OptionValues): Resize {
-  if (size !== 'exact' || typeof width !== 'number' || typeof height !== 'number') {
-    return { type: 'keep' };
-  }
-  return { type: fit === 'crop' ? 'crop' : 'fit', width, height };
-}
 
 function scaled(plan: ReturnType<typeof resizePlan>, share: number): typeof plan {
   const [x, y, width, height] = plan.to;

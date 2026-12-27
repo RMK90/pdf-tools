@@ -35,6 +35,8 @@ export interface PageContent {
 
 /** Texts of one option of a tool. */
 export interface OptionLabels {
+  /** Of a text: what people often write, to be put in with one click. */
+  readonly starts?: readonly string[];
   readonly label: string;
   /** Only for an option with a fixed set of values: a text for each value. */
   readonly choices?: Readonly<Record<string, string>>;

@@ -630,6 +630,24 @@
 .tile-actions.page-sticky .hint {
   flex: 1;
 }
+/* What can be done to the chosen item of a page. Without one, the room is there all the same. */
+.item-tools {
+  min-block-size: var(--size-control);
+}
+.text-starts {
+  display: grid;
+  gap: var(--space-2);
+}
+/* A width and a height, and between them whether one follows from the other. */
+.resize {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  gap: var(--space-1);
+}
+.resize .text-input {
+  inline-size: 100%;
+}
 /* Above the pages, and in view for as long as they scroll by. */
 .page-sticky {
   position: sticky;
@@ -1746,36 +1764,98 @@ html:has(.files-sheet[open]) {
   background: var(--color-surface);
 }
 
-/* Places on a page, where the page has them. Left is left in every language. */
-.options fieldset[data-places] {
+/* A choice of a few short ones: its name and the choices, on one line where both fit. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-3);
+  min-inline-size: 0;
+}
+.chips-label {
+  margin-inline-end: auto;
+  font-weight: var(--weight-strong);
+}
+.chips > .choice-row {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+.chips > .hint {
+  flex-basis: 100%;
+}
+/* A small page with its places. Left is left in every language. */
+.place-page {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  position: relative;
+  grid-template-columns: repeat(3, 2.75rem);
   direction: ltr;
-  max-inline-size: 30rem;
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
 }
-.options fieldset[data-places] legend {
-  /* WebKit gives the legend a cell of the grid. */
-  grid-column: 1 / -1;
-  text-align: start;
+.place-page > label {
+  display: grid;
+  position: relative;
+  place-items: center;
+  block-size: 2rem;
+  cursor: pointer;
 }
-.options fieldset[data-places] .choice-item {
-  unicode-bidi: isolate;
-}
-.options fieldset[data-places] .choice-item:has(input[value='diagonal']) {
-  grid-column: 1 / -1;
-}
-@media (max-width: 30rem) {
-  .options fieldset[data-places] .choice {
-    gap: var(--space-1);
-    font-size: var(--text-small);
+@media (pointer: coarse) and (width < 48rem) {
+  .place-page > label {
+    block-size: var(--size-control);
   }
 }
-[dir='rtl'] .options fieldset[data-places] legend {
-  inline-size: 100%;
-  direction: rtl;
+.place-page > [data-row='top'] {
+  grid-row: 1;
 }
-[dir='rtl'] .options fieldset[data-places] .choice-item {
-  direction: rtl;
+.place-page > [data-row='middle'] {
+  grid-row: 2;
+}
+.place-page > [data-row='bottom'] {
+  grid-row: 3;
+}
+.place-page > [data-column='left'] {
+  grid-column: 1;
+}
+.place-page > [data-column='center'] {
+  grid-column: 2;
+}
+.place-page > [data-column='right'] {
+  grid-column: 3;
+}
+.place-page input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.place-page span {
+  inline-size: 1.5rem;
+  block-size: 0.75rem;
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-small);
+}
+.place-page label:hover span {
+  background: var(--color-surface-pressed);
+}
+.place-page input:checked + span {
+  border-color: transparent;
+  background: var(--color-accent);
+}
+.place-page input:focus-visible + span {
+  outline: var(--focus-ring);
+}
+/* A label beside its field. */
+.number[data-inline] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  max-inline-size: none;
+}
+.number[data-inline] > .text-input {
+  flex: none;
+  inline-size: 8rem;
 }
 
 /* Boxes on a page or a picture. What can be pulled stands out over the edge of it. */

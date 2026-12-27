@@ -25,6 +25,7 @@ import {
   type PageImages,
   type PagesState,
   type PictureNote,
+  type PictureFormat,
   type PixelSize,
   type ResultFile,
   type JobState,
@@ -114,9 +115,12 @@ export interface WorkspaceSetup {
    * For tools that take pictures: looks at one instead of opening it in the engine. Fails with the
    * same codes.
    */
-  readonly readPicture?: (
-    file: File,
-  ) => Promise<PixelSize & { readonly thumbnail: Thumbnail | undefined }>;
+  readonly readPicture?: (file: File) => Promise<
+    PixelSize & {
+      readonly thumbnail: Thumbnail | undefined;
+      readonly format?: PictureFormat;
+    }
+  >;
 }
 
 /** Longest side of the picture of a first page, in pixels. Sharp on dense screens. */
@@ -461,10 +465,16 @@ export class Workspace implements ToolModel {
     reading: ReturnType<NonNullable<WorkspaceSetup['readPicture']>>,
   ): Promise<void> {
     try {
-      const { width, height, thumbnail } = await reading;
+      const { width, height, thumbnail, format } = await reading;
       const { operate } = this.#setup;
       if ('local' in operate) await operate.prepare?.();
-      this.#setFile(key, { type: 'ready', pages: 1, thumbnail, pixels: { width, height } });
+      this.#setFile(key, {
+        type: 'ready',
+        pages: 1,
+        thumbnail,
+        pixels: { width, height },
+        ...(format === undefined ? {} : { format }),
+      });
     } catch (error) {
       this.#setFile(key, { type: 'failed', code: codeOf(error) });
     }

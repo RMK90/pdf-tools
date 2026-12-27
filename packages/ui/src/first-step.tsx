@@ -3,14 +3,14 @@ import { useLanguage } from './text.tsx';
 
 export type FirstStepKey = Extract<MessageKey, `first.${string}`>;
 
-interface Props {
+export interface FirstStepProps {
   readonly step: FirstStepKey;
   /** Until the first action. The line keeps its room afterwards, so that nothing below it moves. */
   readonly isNeeded: boolean;
 }
 
 /** Names the first action, directly above what it is done to. */
-export function FirstStep({ step, isNeeded }: Props) {
+export function FirstStep({ step, isNeeded }: FirstStepProps) {
   const { t } = useLanguage();
   return (
     <p class="first-step" data-needed={isNeeded}>

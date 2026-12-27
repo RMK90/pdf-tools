@@ -2,6 +2,7 @@ import type { ToolRunner } from '@pdf-tools/tools';
 import type { ComponentChildren, Ref } from 'preact';
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { Icon } from './icon.tsx';
+import { useIsBeside } from './media.ts';
 import type { ToolState } from './model.ts';
 import { useLanguage } from './text.tsx';
 
@@ -20,16 +21,23 @@ interface WorkspaceProps {
   readonly root?: Ref<HTMLDivElement>;
   /** What people work on. In view all the time. */
   readonly stage: ComponentChildren;
+  /** What has to be done before anything on the stage. Above it on narrow screens. */
+  readonly first?: ComponentChildren;
   /** Beside the stage, or below it on narrow screens. Scrolls by itself. */
   readonly side: ComponentChildren;
 }
 
 /** The two parts of every tool with a stage, see docs/tools/workspace.md. */
-export function Workspace({ root, stage, side }: WorkspaceProps) {
+export function Workspace({ root, first, stage, side }: WorkspaceProps) {
+  const isBeside = useIsBeside();
   return (
     <div class="workspace" {...(root === undefined ? {} : { ref: root })}>
+      {first !== undefined && !isBeside && <div class="workspace-first">{first}</div>}
       <div class="workspace-stage">{stage}</div>
-      <div class="workspace-side">{side}</div>
+      <div class="workspace-side">
+        {isBeside && first}
+        {side}
+      </div>
     </div>
   );
 }

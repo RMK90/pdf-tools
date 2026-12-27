@@ -123,6 +123,12 @@
   margin: auto;
 }
 
+.workspace-first {
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
 /* One line is kept free, so that the button stays where it is. */
 .start-says {
   min-block-size: 1lh;
@@ -218,6 +224,16 @@
     block-size: 1px;
     white-space: nowrap;
   }
+  /* The buttons of the chosen item stand in one line. */
+  .item-tools > .stage-tools {
+    flex-wrap: nowrap;
+    gap: var(--space-1);
+  }
+  .item-tools .button {
+    padding-inline: var(--space-2);
+    font-size: var(--text-small);
+    white-space: nowrap;
+  }
   .page-choose {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -289,6 +305,9 @@
     grid-template-rows: auto minmax(0, 1fr);
     min-block-size: 0;
   }
+  .workspace-stage > .stage-box:has(> .first-step) {
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
   .workspace-stage .stage-scroller {
     block-size: auto;
     min-block-size: 0;
@@ -325,6 +344,10 @@
     overscroll-behavior: contain;
     /* So that the ring around something at the edge is not cut off. */
     padding: var(--space-1);
+  }
+  /* All of it is to be in view at 1280 x 900 (docs/tools/workspace.md). */
+  .workspace-side .options {
+    gap: var(--space-2);
   }
   /* The panel scrolls, so nothing in it does (scroll-box.ts). Two lists have rules of their own. */
   .workspace-side :is(.page-scroller, .part-scroller, .redact-list, .crop-report) {

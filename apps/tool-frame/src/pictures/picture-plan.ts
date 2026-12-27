@@ -46,7 +46,7 @@ const BEST = 0.92;
 const QUALITY: Readonly<Record<Quality, number>> = { high: 0.82, medium: 0.68, low: 0.45 };
 const COLOURS: Readonly<Record<Quality, number>> = { high: 256, medium: 128, low: 48 };
 
-const formatOf = (kind: PictureKind): OutputFormat | undefined => {
+export const formatOf = (kind: PictureKind): OutputFormat | undefined => {
   if (kind === 'jpeg') return 'jpg';
   if (kind === 'png') return 'png';
   return kind === 'webp-photo' || kind === 'webp-exact' ? 'webp' : undefined;

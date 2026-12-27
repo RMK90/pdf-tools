@@ -1,7 +1,9 @@
 import { connect, hasCanvasInWorkers, keepScript } from './connect.ts';
 import { readPicture, THUMBNAIL_SIZE } from './decode.ts';
+import { pictureKind } from './kind.ts';
+import { formatOf, type OutputFormat } from './picture-plan.ts';
 
-type Seen = Awaited<ReturnType<typeof readPicture>>;
+type Seen = Awaited<ReturnType<typeof readPicture>> & { readonly format?: OutputFormat };
 
 /** Loads the worker, so that looking at a picture needs no network. Without it the page looks. */
 export async function prepareLook(): Promise<void> {
@@ -15,9 +17,21 @@ let queue: Promise<unknown> = Promise.resolve();
  * the small version, one at a time, and the page does not stand still.
  */
 export function look(file: File): Promise<Seen> {
-  const seen = queue.then(async () => (await inWorker(file)) ?? (await readPicture(file)));
+  const seen = queue.then(async () => ({
+    ...((await inWorker(file)) ?? (await readPicture(file))),
+    ...(await named(file)),
+  }));
   queue = seen.catch(() => undefined);
   return seen;
+}
+
+/** A picture has a format when its content and its name agree: a JPG called ".jfif" does not yet. */
+async function named(file: File): Promise<{ readonly format?: OutputFormat }> {
+  const kind = pictureKind(new Uint8Array(await file.slice(0, 64).arrayBuffer()));
+  const format = kind && formatOf(kind);
+  const [, extension = ''] = /\.(\w+)$/.exec(file.name.toLowerCase()) ?? [];
+  const isNamed = extension === format || (format === 'jpg' && extension === 'jpeg');
+  return format !== undefined && isNamed ? { format } : {};
 }
 
 /** Nothing when a worker cannot do it. The page then tries, and knows the reason if it cannot. */

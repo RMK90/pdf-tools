@@ -2,7 +2,7 @@ import { isolate, locales, type Locale } from '@pdf-tools/i18n';
 import type { DocumentProperties, FormValues, PicturePixels } from '@pdf-tools/pdf-core';
 import type { FrameTool, PageGridSetup, ToolRunner } from '@pdf-tools/tools';
 import { render, type ComponentChildren } from 'preact';
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useMemo, useState } from 'preact/hooks';
 import { FileList } from './file-list.tsx';
 import { FilePicker } from './file-picker.tsx';
 import { FileView, useLookAtFile } from './file-view.tsx';
@@ -15,6 +15,7 @@ import type { Box } from './placement.ts';
 import { addBoxes, noBoxes, redactMarks } from './redact-boxes.ts';
 import { RedactTool } from './redact-tool.tsx';
 import { PropertiesForm } from './properties-form.tsx';
+import { ResizePanel } from './resize-panel.tsx';
 import { SamplePage } from './sample-page.tsx';
 import { HeaderSlots, HeaderStarts } from './header-slots.tsx';
 import { FormFill } from './form-fill.tsx';
@@ -42,6 +43,7 @@ import { FilesLine } from './split-files.tsx';
 import { splitProblem, type SplitProblem } from './split-parts.ts';
 import { LanguageProvider, Parts, useLanguage } from './text.tsx';
 import { ViewerProvider } from './viewer.tsx';
+import { freeFormat, unchangedProblem, type UnchangedProblem } from './unchanged.ts';
 import { willDo, type Will } from './will.ts';
 import { fillsWindow, Fold, hasStage, Workspace } from './workspace.tsx';
 
@@ -80,12 +82,20 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset, next }: 
   const [state, setState] = useState(model.state);
   useEffect(() => model.subscribe(setState), [model]);
   // Kept here, so that the choices survive a look at the result.
-  const [options, setOptions] = useState<OptionValues>(() => ({
+  const [chosen, setOptions] = useState<OptionValues>(() => ({
     ...defaultsOf(tool.fields),
     // A header in an Arabic page is most likely for an Arabic document.
     ...(tool.run.stage === 'header' ? { direction: locales[locale].dir } : {}),
     ...preset,
   }));
+  // Until someone chooses a format, it is one that the files do not have.
+  const [hasFormat, setHasFormat] = useState(preset?.['format'] !== undefined);
+  const suggested =
+    tool.run.operation === 'convert-image' && !hasFormat ? freeFormat(state.files) : undefined;
+  const options = useMemo(
+    () => (suggested === undefined ? chosen : { ...chosen, format: suggested }),
+    [chosen, suggested],
+  );
   // Always the same function, so that listeners on the page are set up once.
   const [addFiles] = useState(() => (files: readonly File[]) => {
     model.add(files);
@@ -163,7 +173,10 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset, next }: 
       }
       case 'form':
       case undefined:
-        return pageProblem(tool.run, state.pages);
+        return (
+          pageProblem(tool.run, state.pages) ??
+          unchangedProblem(tool.run, state, options, crop?.box)
+        );
     }
   };
   const root = useRef<HTMLDivElement>(null);
@@ -180,6 +193,7 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset, next }: 
   const fills = fillsWindow(state);
   const onLook = useLookAtFile(model, files);
   const change = (some: OptionValues) => {
+    if (some['format'] !== undefined) setHasFormat(true);
     setOptions((current) => ({ ...current, ...some }));
   };
   const list = (
@@ -197,16 +211,26 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset, next }: 
       {...(tool.run.numbersFiles === true ? { numbers: numbersOf(state, options) } : {})}
     />
   );
-  const panel = (
-    <OptionsPanel
-      fields={tool.fields}
-      labels={labels.options}
-      values={options}
-      onChange={(name, value) => {
-        change({ [name]: value });
-      }}
-    />
-  );
+  const firstPixels = files[0]?.state.type === 'ready' ? files[0].state.pixels : undefined;
+  const panel =
+    tool.run.operation === 'resize-image' ? (
+      <ResizePanel
+        fields={tool.fields}
+        labels={labels.options}
+        options={options}
+        pixels={firstPixels}
+        onOptions={change}
+      />
+    ) : (
+      <OptionsPanel
+        fields={tool.fields}
+        labels={labels.options}
+        values={options}
+        onChange={(name, value) => {
+          change({ [name]: value });
+        }}
+      />
+    );
   const gridOf = (
     { file }: FileEntry,
     of: PagesState,
@@ -245,6 +269,7 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset, next }: 
       return (
         <PictureCropStage
           {...crop}
+          isMoved={drawnCrop?.key === crop.key}
           onBox={(box) => {
             setDrawnCrop({ key: crop.key, box });
           }}
@@ -314,10 +339,11 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset, next }: 
             picture={needsPicture ? picture : undefined}
             firstFile={files.length > 1 ? first.file.name : undefined}
           >
-            {tool.multiFile && list}
+            {isBeside && tool.multiFile && list}
             {needsPicture && <StampPicture model={model} onPicture={setPicture} />}
             {panel}
             {which}
+            {!isBeside && tool.multiFile && list}
           </StampPreview>
         );
       case 'header':
@@ -366,9 +392,11 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset, next }: 
         </div>
       );
     }
+    // On a phone, what has to be decided comes before the list, unless that is all there is.
+    const isListFirst = tool.multiFile && (isBeside || tool.fields.length === 0);
     const side = (
       <>
-        {tool.multiFile && list}
+        {isListFirst && list}
         {tool.run.asksNewPassword === true && <NewPassword handle={newPassword} />}
         {sample}
         {panel}
@@ -377,6 +405,7 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset, next }: 
           shownProperties !== undefined && (
             <PropertiesForm values={shownProperties} onChange={setProperties} />
           )}
+        {tool.multiFile && !isListFirst && list}
       </>
     );
     if (grid !== undefined && pages !== undefined && first !== undefined) {
@@ -757,6 +786,7 @@ function PageNoticeText({ change, isRemoval }: { change: PageNotice; isRemoval: 
 }
 
 type PageProblem =
+  | UnchangedProblem
   | SplitProblem
   | 'pages.chooseSome'
   | 'pages.markSome'
