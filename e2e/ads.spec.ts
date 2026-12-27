@@ -28,11 +28,13 @@ const viewports = [
 const screenAt = (width: number): Screen =>
   width >= 1152 ? 'desktop' : width >= 768 ? 'tablet' : 'mobile';
 
-const homePages = pages.filter(({ id, locale }) => id === 'home' && toolLocales.includes(locale));
+const homePages = pages.filter(
+  ({ id, locale }) => id === 'home' && toolLocales.some((one) => one === locale),
+);
 const mergePages = toolPages.filter(({ id }) => id === 'merge');
 /** Pages for an exact need can be short, so what is below the tool comes close to it. */
 const shortPages = pages.filter(
-  ({ variant, locale }) => variant?.id === '200kb' && toolLocales.includes(locale),
+  ({ variant, locale }) => variant?.id === '200kb' && toolLocales.some((one) => one === locale),
 );
 
 /** The slots a page has on a screen, with the size of each, in the order of the page. */

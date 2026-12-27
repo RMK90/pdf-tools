@@ -12,7 +12,10 @@ export const toolOrigin = config.origins.tool;
 
 /** Tool pages without a variant, in the languages in which the tools are tested. */
 export const toolPages = pages.filter(
-  (page) => page.tool !== undefined && !page.variant && toolLocales.includes(page.locale),
+  (page) =>
+    page.tool !== undefined &&
+    !page.variant &&
+    toolLocales.some((locale) => locale === page.locale),
 );
 export const mergePages = toolPages.filter((page) => page.id === 'merge');
 
