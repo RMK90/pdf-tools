@@ -7,7 +7,7 @@ export const de = {
   'nav.main': 'Hauptmenü',
   'nav.tools': 'Alle Tools',
   'nav.privacy': 'So funktioniert der Datenschutz',
-  'home.title': 'Kostenlose PDF-Tools mit Datenschutz',
+  'home.title': 'Kostenlose PDF-Tools ohne Hochladen',
   'home.pageTitle': 'PDF-Tools kostenlos online - zusammenfügen, komprimieren',
   'home.description':
     'Kostenlose PDF-Tools zum Zusammenfügen, Komprimieren und Umwandeln, ohne Anmeldung, in {languages}. Ihre Dokumente werden nie weitergegeben.',
@@ -292,7 +292,7 @@ export const de = {
   'pages.drawing': 'Seite wird geladen…',
   'parts.label': 'Neue Dateien',
   'parts.how': 'Wie möchten Sie teilen?',
-  'parts.byHand': 'Wo ich es sage',
+  'parts.byHand': 'Wo ich möchte',
   'parts.pick': 'Seiten für jede Datei wählen',
   'parts.hint': 'Klicken Sie zwischen zwei Seiten, um dort zu schneiden.',
   'parts.hint.tap': 'Tippen Sie auf die Schere zwischen zwei Seiten, um dort zu schneiden.',
@@ -648,7 +648,8 @@ export const de = {
   'footer.privacySettings': 'Datenschutzeinstellungen',
   'legal.updated': 'Zuletzt geändert: {date}',
   'legal.source': 'dieser Version des Quellcodes',
-  'legal.partnerSites': 'Wie Google Daten von Websites verwendet, die Google-Dienste nutzen',
+  'legal.partnerSites':
+    'Wie wir Daten von Websites oder Apps verwenden, auf bzw. in denen unsere Dienste genutzt werden',
   'legal.adSettings': 'Ihre Google-Einstellungen für Werbung',
   'notFound.title': 'Seite nicht gefunden',
   'notFound.text':

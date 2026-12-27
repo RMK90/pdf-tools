@@ -37,7 +37,7 @@ export const fillForm: LocalContent = {
     ],
     goodToKnow: [
       'Le risposte definitive diventano testo normale. Nessuno può cambiarle con un clic.',
-      'Puoi scrivere anche in arabo. Se poi modifichi il campo in un altro programma, il suo carattere potrebbe non avere quelle lettere.',
+      'Le lettere accentate funzionano. Se poi modifichi il campo in un altro programma, il carattere potrebbe essere diverso.',
       'I campi per la firma restano vuoti. Per aggiungere una firma disegnata, usa poi “Firmare un PDF”.',
       'I campi che uno script calcolerebbe mantengono il valore che avevano.',
     ],

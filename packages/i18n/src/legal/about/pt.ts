@@ -28,7 +28,7 @@ export const pt = (ads: keyof typeof money): LegalText => ({
       id: 'code',
       heading: 'O código é aberto',
       body: [
-        'Qualquer pessoa pode ler como as ferramentas funcionam. Esta página foi gerada a partir de {source}, sob a licença AGPL-3.0-or-later.',
+        'Qualquer pessoa pode ler como as ferramentas funcionam. Esta página foi gerada a partir {source}, sob a licença AGPL-3.0-or-later.',
       ],
     },
     {

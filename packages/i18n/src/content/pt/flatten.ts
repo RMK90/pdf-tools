@@ -16,7 +16,7 @@ export const flatten: LocalContent = {
       {
         question: 'O que significa achatar um PDF e para que serve?',
         answer:
-          'Campos, comentários e carimbos ficam por cima da página. Achatar os desenha nela: a aparência é a mesma, mas ninguém mais preenche, move ou apaga com um clique.',
+          'Campos, comentários e carimbos ficam por cima da página. Achatar desenha tudo isso na própria página: a aparência é a mesma, mas ninguém mais preenche, move ou apaga com um clique.',
       },
       {
         question: 'Dá para desfazer?',

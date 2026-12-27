@@ -315,7 +315,7 @@ export const it = {
   ),
   'parts.allAssigned': 'Ogni pagina è in un file.',
   'parts.everyCount': 'Pagine in ogni file',
-  'parts.every': 'Ogni tot pagine',
+  'parts.every': 'A gruppi di pagine',
   'parts.bookmarks': 'Ai segnalibri',
   'parts.single': 'Un file per pagina',
   'parts.sizeLimit': 'Dimensione massima del file (MB)',
@@ -495,7 +495,7 @@ export const it = {
   'sign.putAgain': 'Aggiungi a questa pagina: {name}',
   'sign.number': 'Firma {number}',
   'sign.dateNumber': 'Data {number}',
-  'sign.placed': 'Aggiunto a pagina {page}.',
+  'sign.placed': 'Elemento aggiunto a pagina {page}.',
   'sign.removed': 'Rimosso.',
   'sign.everywhere': 'Aggiunto a tutte le {count} pagine.',
   'sign.chosen': 'Elemento selezionato',
@@ -568,7 +568,7 @@ export const it = {
   'stamp.pastEnd': 'Il file ha meno pagine.',
   'crop.draw':
     'Trascina per disegnare un riquadro intorno alla parte da tenere. Trascina gli angoli o i bordi per ridimensionarlo. Con la tastiera: le frecce lo spostano, Maiusc con una freccia lo ridimensiona.',
-  'crop.trim': 'Adatta al contenuto',
+  'crop.trim': 'Ritaglia sul contenuto',
   'crop.scope': 'Applica a',
   'crop.allPages': 'Tutte le pagine',
   'crop.selectedPages': 'Tutte le pagine selezionate',
@@ -604,7 +604,8 @@ export const it = {
   'footer.privacySettings': 'Impostazioni sulla privacy',
   'legal.updated': 'Ultimo aggiornamento: {date}',
   'legal.source': 'questa versione del codice sorgente',
-  'legal.partnerSites': 'Come Google usa le informazioni dei siti che utilizzano i suoi servizi',
+  'legal.partnerSites':
+    'Modalità di utilizzo da parte di Google delle informazioni fornite da app o siti che usano i suoi servizi',
   'legal.adSettings': 'le tue impostazioni degli annunci Google',
   'notFound.title': 'Pagina non trovata',
   'notFound.text':

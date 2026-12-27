@@ -100,8 +100,8 @@ function at70kb(): OwnText {
     '70 KB',
     'Leve uma imagem a 70 KB ou menos, quando um cadastro ou uma inscrição pede esse limite para a foto. Grátis, sem cadastro aqui e sem enviar nada.',
     [
-      `Ficou com ${at.pixels('busy')} pixels e qualidade ${at.quality('busy')}. Cabelo, grama e tecido viram manchas quando você amplia.`,
-      `Ficou com ${at.pixels('calm')} pixels e qualidade ${at.quality('calm')}. Olhos e boca têm contorno limpo.`,
+      `Ficou com ${at.pixels('busy')} pixels e qualidade ${at.quality('busy')}.`,
+      `Ficou com ${at.pixels('calm')} pixels e qualidade ${at.quality('calm')}.`,
       'A foto de rosto de uma inscrição, um currículo ou uma carteirinha. Não serve para a foto de um documento que alguém precise ler.',
     ],
     {

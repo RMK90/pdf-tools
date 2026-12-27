@@ -8,6 +8,7 @@ export type { OptionLabels, ToolLabels } from './content/types.ts';
 export type { Catalogue, MessagePart } from './format.ts';
 export { isLastPage } from './typed.ts';
 export { isLocale, locales, type Locale } from './locales.ts';
+export { headingPieces } from './unbroken.ts';
 export {
   createPartsTranslator,
   createTranslator,

@@ -19,14 +19,14 @@ export const pdfToText: LocalContent = {
           'Ein Scan ist ein Foto der Seite: Er zeigt Buchstaben, die Datei enthält aber keine. Text in Bildern wird hier nicht erkannt. Sie sehen, welche Seiten keinen Text haben.',
       },
       {
-        question: 'Geht das auch mit Arabisch?',
+        question: 'Kommen Umlaute und ß richtig an?',
         answer:
-          'Meistens ja. Viele PDF-Dateien speichern Arabisch rückwärts oder als Formen. Die Reihenfolge wird deshalb daraus bestimmt, wo die Buchstaben auf der Seite stehen.',
+          'Meistens ja. Manche PDF-Dateien geben nicht an, welcher Buchstabe zu einem Zeichen gehört. Dann sehen Sie eine Meldung, und an der Stelle steht ein Kästchen oder ein Fragezeichen.',
       },
       {
         question: 'Was wird aus Tabellen und Spalten?',
         answer:
-          'Spalten folgen aufeinander. Jede Tabellenzeile wird eine Zeile mit Tabulatoren zwischen den Zellen. Schlichte Tabellen lassen sich so in eine Tabellenkalkulation einfügen.',
+          'Spalten folgen aufeinander. Jede Tabellenzeile wird eine Zeile mit Tabulatoren zwischen den Zellen. Einfache Tabellen lassen sich so in eine Tabellenkalkulation einfügen.',
       },
       {
         question: 'Wird meine Datei hochgeladen?',
@@ -34,7 +34,7 @@ export const pdfToText: LocalContent = {
       },
     ],
     goodToKnow: [
-      'Randnotizen, Überschriften in zwei Sprachen und verbundene Zellen können falsch herauskommen. Prüfen Sie Namen, Daten und Beträge.',
+      'Randnotizen und verbundene Zellen können falsch herauskommen. Prüfen Sie Namen, Daten und Beträge.',
       'Zeilen bleiben wie auf der Seite, mit einer Leerzeile zwischen den Seiten.',
       'Die Datei wird als UTF-8 gespeichert. Sehen Sie seltsame Zeichen statt Umlauten, wählen Sie beim Öffnen UTF-8.',
       'Bilder, Schriften und Farben gehören nicht in eine Textdatei. Behalten Sie die PDF für das Layout.',

@@ -42,7 +42,7 @@ export const redact: LocalContent = {
     goodToKnow: [
       "Signets, pièces jointes, scripts, propriétés et balises pour lecteurs d'écran sont toujours supprimés, car ils peuvent contenir des mots. Le fichier devient moins accessible.",
       'Les signatures numériques sont supprimées. Un champ de formulaire touché par un rectangle disparaît en entier, partout où sa valeur apparaît.',
-      'Censurer un PDF en noir doit enlever le texte : essayez de sélectionner ce qui est sous un rectangle. Rien ne doit venir.',
+      "Noircir un texte dans un PDF doit vraiment l'enlever : essayez de sélectionner ce qui est sous un rectangle. Rien ne doit venir.",
       'Si un élément ne peut pas être supprimé sans risque, vous ne recevez pas de fichier. Convertissez alors les pages en images, faites-en un PDF et caviardez-le.',
     ],
   },

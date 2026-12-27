@@ -2,7 +2,11 @@ import type { Locale } from '@pdf-tools/i18n';
 
 /** How this site writes in each language, see "Writing" in docs/KEYWORDS.md. For the tests only. */
 export interface WritingRules {
-  /** Words that sell, and words that people do not use for what they mean. */
+  /**
+   * Words that sell, and words that people do not use for what they mean. They are banned as praise of
+   * the tool, not in their plain sense: "einfache Tabelle", or "simplement" for "only" (owner, S31).
+   * A text that needs such a sense makes the pattern narrower.
+   */
   readonly banned: RegExp;
   /** In the one question about privacy, and in no other. */
   readonly privacy: RegExp;
@@ -125,7 +129,7 @@ export const writingRules: Readonly<Record<Locale, WritingRules>> = {
     // The first line sells. The second is said in one country only, is English, or is not "vous".
     banned: new RegExp(
       `(?<!\\p{L})(?:${[
-        "facile(?:s|ment)?|simplement|rapidement|aisément|sans (?:effort|peine|souci)|en (?:quelques|un seul|un) (?:secondes?|clics?)|instantanément|puissante?s?|intuiti(?:f|ve)s?|parfaite?(?:s|ment)?|d'un simple clic",
+        "facile(?:s|ment)?|(?:tout|très) simplement|rapidement|aisément|sans (?:effort|peine|souci)|en (?:quelques|un seul|un) (?:secondes?|clics?)|instantanément|puissante?s?|intuiti(?:f|ve)s?|parfaite?(?:s|ment)?|d'un simple clic",
         'courriels?|télévers\\p{L}*|cellulaires?|GSM|natel|septante|huitante|nonante|upload\\p{L}*|digita(?:le?s?|ux)|supportée?s?|PDFs|tu|toi|tes',
       ].join('|')})(?!\\p{L})`,
       'iu',

@@ -16,7 +16,7 @@ export const pageNumbers: LocalContent = {
     ],
     faq: [
       {
-        question: 'Wie kann ich in eine PDF Seitenzahlen erst ab Seite 3 einfügen?',
+        question: 'Wie beginne ich die Seitenzahlen erst auf Seite 3?',
         answer:
           'Setzen Sie „Erste Seite mit Zahl“ auf 3. Die dritte Seite bekommt dann die erste Zahl. Welche das ist, bestimmt „Beginnen mit“.',
       },

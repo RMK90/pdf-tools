@@ -2,6 +2,7 @@
 import { createTranslator, type LegalId } from '@pdf-tools/i18n';
 import type { Page } from '@pdf-tools/tools';
 import Base from '../layouts/Base.astro';
+import HeadingText from './HeadingText.astro';
 import LegalText from './LegalText.astro';
 import { config, facts, legalTextOf } from '../lib/site.ts';
 
@@ -35,7 +36,9 @@ const date =
     data-privacy-facts={legal === 'privacy' ? JSON.stringify(facts) : undefined}
   >
     <div class="measure">
-      <h1 class="title text-3xl sm:text-4xl">{text.h1}</h1>
+      <h1 class="title text-3xl sm:text-4xl">
+        <HeadingText text={text.h1} />
+      </h1>
       {date && (
         <p class="mt-2 text-sm text-(--color-text-muted)">
           <time datetime={updated}>{t('legal.updated', { date })}</time>
@@ -47,7 +50,7 @@ const date =
       {text.sections.map(({ id, heading, body }) => (
         <section aria-labelledby={id}>
           <h2 id={id} class="mt-8 text-2xl">
-            {heading}
+            <HeadingText text={heading} />
           </h2>
           {body.map((block) =>
             typeof block === 'string' ? (

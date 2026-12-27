@@ -37,7 +37,7 @@ export const compare: LocalContent = {
     goodToKnow: [
       'Das Tool zeigt, was Sie lesen sollten, ersetzt das Lesen aber nicht. Text in Bildern und verborgene Notizen werden nicht als Wörter verglichen.',
       'Eine verschobene Seite erscheint an einer Stelle als entfernt und an einer anderen als neu, oder als geändert.',
-      'Arabisch geht meistens. Vokalzeichen und seltene Schriften können falsche Unterschiede ergeben.',
+      'Seltene Schriften können falsche Unterschiede ergeben.',
     ],
   },
   name: 'PDFs vergleichen',

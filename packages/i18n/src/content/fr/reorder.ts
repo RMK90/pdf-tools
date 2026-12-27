@@ -7,7 +7,7 @@ export const reorder: LocalContent = {
       "Réorganisez les pages d'un PDF en les faisant glisser à leur place, et pivotez ou supprimez celles qu'il faut. Gratuit et sans inscription.",
     h1: "Réorganiser les pages d'un PDF",
     intro:
-      "Faites glisser les pages dans leur nouvel ordre. Vous pouvez organiser les pages d'un PDF en une fois, car ici on les pivote et on les supprime aussi. Rien n'est envoyé sur Internet.",
+      "Faites glisser les pages dans leur nouvel ordre. Vous pouvez organiser les pages d'un PDF en une fois, car vous pouvez aussi les pivoter et les supprimer ici. Rien n'est envoyé sur Internet.",
     howTo: [
       "Faites glisser chaque page. Sur un téléphone, maintenez d'abord le doigt dessus.",
       'Pivotez ou supprimez des pages si besoin.',

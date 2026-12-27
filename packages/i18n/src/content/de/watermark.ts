@@ -35,7 +35,7 @@ export const watermark: LocalContent = {
       },
     ],
     goodToKnow: [
-      'Auch arabischer Text geht, mit verbundenen Buchstaben und gemischt mit lateinischer Schrift und Zahlen.',
+      'Der Text darf Umlaute und ß enthalten, und auch arabische, griechische oder kyrillische Buchstaben.',
       'Das Wasserzeichen ist echter Text. Die Suche findet es, und es kann in kopiertem Text auftauchen.',
       'Soll niemand die Datei öffnen können, schützen Sie sie zusätzlich mit einem Passwort.',
       'Unter der Seite bleibt der Text gut lesbar, über der Seite liegt es auch auf Bildern.',

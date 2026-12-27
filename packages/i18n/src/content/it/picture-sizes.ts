@@ -6,7 +6,7 @@ type Items = readonly [busy: string, calm: string, use: string];
 type Asked = readonly [question: string, answer: string];
 
 const photo = photoText('it');
-const note = `Misurato con due foto di prova da ${photo.megapixels} megapixel (${photo.pixels}). La qualità di un JPG va da 1 a 100.`;
+const note = `Due foto di prova da ${photo.megapixels} megapixel (${photo.pixels}). La qualità di un JPG va da 1 a 100.`;
 
 const uploaded = {
   question: 'La mia immagine viene caricata su un server?',
@@ -23,11 +23,11 @@ const textOf = (
 ): OwnText => ({
   description,
   details: {
-    heading: `Che cosa resta di una foto del telefono in ${size}`,
+    heading: `Una foto del telefono in ${size}`,
     note,
     items: [
       { name: 'Una foto piena di dettagli', text: busy },
-      { name: 'Una tranquilla, come un ritratto', text: calm },
+      { name: 'Una foto con poco dettaglio, come un ritratto', text: calm },
       { name: 'A che cosa serve', text: use },
     ],
     next,
@@ -109,7 +109,7 @@ function at100kb(): OwnText {
     [
       [
         'Perché due foto finiscono con pixel diversi?',
-        `I dettagli occupano spazio. Un albero cambia da un pixel all'altro, un muro no. Così la foto tranquilla ha mantenuto ${at.pixels('calm')} pixel e l'altra ${at.pixels('busy')}.`,
+        `I dettagli occupano spazio. Un albero cambia da un pixel all'altro, un muro no. Così la foto con poco dettaglio ha mantenuto ${at.pixels('calm')} pixel e l'altra ${at.pixels('busy')}.`,
       ],
       [
         "Meglio un'immagine piccola e nitida o una grande e sfocata?",
@@ -159,7 +159,7 @@ function at500kb(): OwnText {
       'Vederla a schermo intero, foto di documenti con caratteri piccoli e piccole stampe su carta.',
     ],
     {
-      text: 'Perché una foto tranquilla mantenga tutti i suoi pixel, raddoppia il limite: {page}',
+      text: 'Perché anche un ritratto mantenga tutti i suoi pixel, raddoppia il limite: {page}',
       variant: '1mb',
     },
     [
@@ -203,7 +203,7 @@ function at1mb(): OwnText {
         "Poco. Più megapixel vuol dire più da togliere, quindi i risultati si somigliano. Conta di più che cosa c'è nella foto.",
       ],
     ],
-    'Una scena tranquilla, come la neve, mantiene più pixel di un mercato affollato.',
+    'Una scena uniforme, come la neve, mantiene più pixel di un mercato affollato.',
     'Invii più foto per email? Dieci come queste fanno circa 10 MB.',
   );
 }

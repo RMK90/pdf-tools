@@ -166,7 +166,7 @@ export const pdfToPicturesFacts: Readonly<Record<'jpg' | 'png', OwnText>> = {
         answer: `La nostra pagina scansionata occupava ${page('scan', 'jpg', 72).size} a 72 dpi, ${page('scan', 'jpg', 150).size} a 150 e ${page('scan', 'jpg', 300).size} a 300. A 150 dpi, una pagina A4 ha ${page('scan', 'jpg', 150).pixels} pixel.`,
       },
       {
-        question: 'Posso far tornare i JPG un PDF?',
+        question: 'Posso rimettere i JPG in un PDF?',
         answer:
           "Sì, con “Convertire immagini in PDF”. Le pagine si vedono uguali, ma il testo non si può più selezionare né cercare, quindi conserva l'originale.",
       },

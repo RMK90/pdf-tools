@@ -28,7 +28,7 @@ export const compress: LocalContent = {
       {
         question: 'De combien le fichier va-t-il diminuer ?',
         answer:
-          'Cela dépend du fichier. Les scans et les PDF pleins de photos fondent souvent. Un PDF de texte seul change à peine. Vous voyez les deux tailles avant de télécharger.',
+          'Cela dépend du fichier. Les scans et les PDF pleins de photos deviennent souvent bien plus légers. Un PDF de texte seul change à peine. Vous voyez les deux tailles avant de télécharger.',
       },
       {
         question: 'Puis-je compresser un PDF sans inscription ?',

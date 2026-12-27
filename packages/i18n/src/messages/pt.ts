@@ -613,8 +613,9 @@ export const pt = {
   'footer.legalLanguage': 'A página de privacidade e os termos estão em inglês.',
   'footer.privacySettings': 'Configurações de privacidade',
   'legal.updated': 'Última atualização: {date}',
-  'legal.source': 'esta versão do código-fonte',
-  'legal.partnerSites': 'Como o Google usa informações dos sites que utilizam os serviços dele',
+  'legal.source': 'desta versão do código-fonte',
+  'legal.partnerSites':
+    'Como o Google usa informações de sites ou apps que utilizam nossos serviços',
   'legal.adSettings': 'suas configurações de anúncios do Google',
   'notFound.title': 'Página não encontrada',
   'notFound.text':

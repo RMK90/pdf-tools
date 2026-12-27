@@ -80,7 +80,7 @@ export const watermark: LocalContent = {
       rotation: { label: 'Rotation en degrés, vers la droite' },
       size: { label: 'Largeur en % de la page' },
       opacity: { label: 'Opacité en %' },
-      layer: { label: 'Plan', choices: { above: 'Sur la page', below: 'Sous la page' } },
+      layer: { label: 'Placement', choices: { above: 'Sur la page', below: 'Sous la page' } },
     },
   },
   variants: {},

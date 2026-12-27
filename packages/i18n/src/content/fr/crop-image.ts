@@ -25,7 +25,7 @@ export const cropImage: LocalContent = {
           'Choisissez Cercle. Vous recevez un PNG aux coins transparents, ce que le JPG ne permet pas.',
       },
       {
-        question: 'La photo est-elle moins belle ensuite ?',
+        question: 'La photo perd-elle en qualité ?',
         answer:
           'Pas avec une forme libre ou fixe : les pixels gardés ne changent pas. Avec une taille exacte, un petit cadre doit être agrandi, et un message vous prévient.',
       },

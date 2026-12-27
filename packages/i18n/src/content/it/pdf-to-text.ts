@@ -19,9 +19,9 @@ export const pdfToText: LocalContent = {
           'Una scansione è la foto di una pagina: mostra lettere, ma il file non ne contiene. Qui il testo nelle immagini non viene letto, e vedrai quali pagine non ne hanno.',
       },
       {
-        question: "Funziona con l'arabo?",
+        question: 'Le lettere accentate escono giuste?',
         answer:
-          "Di solito sì. Molti PDF salvano l'arabo al contrario o come forme, quindi l'ordine si ricava da dove stanno le lettere sulla pagina.",
+          'Di solito sì. Alcuni PDF non indicano a quale lettera corrisponde ogni segno. In quel caso vedi un avviso, e al posto della lettera un quadratino o un punto interrogativo.',
       },
       {
         question: 'Che cosa succede a tabelle e colonne?',
@@ -34,7 +34,7 @@ export const pdfToText: LocalContent = {
       },
     ],
     goodToKnow: [
-      'Note a margine, titoli in più lingue e celle unite possono uscire male. Controlla nomi, date e importi.',
+      'Note a margine e celle unite possono uscire male. Controlla nomi, date e importi.',
       "Le righe restano come sulla pagina, con una riga vuota tra una pagina e l'altra.",
       'Il file viene salvato in UTF-8. Se al posto degli accenti vedi caratteri strani, scegli UTF-8 quando lo apri.',
       "Immagini, caratteri tipografici e colori non entrano in un file di testo. Conserva il PDF per l'impaginazione.",

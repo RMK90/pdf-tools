@@ -23,7 +23,7 @@ export const pdfToImages: LocalContent = {
       "Convertissez les pages d'un PDF en images JPG ou PNG, jusqu'à 300 dpi. Toutes, ou seulement celles de votre choix. Gratuit et sans inscription.",
     h1: 'Convertir un PDF en images',
     intro:
-      "Passez un PDF en image haute qualité : toutes les pages, ou seulement celles de votre choix, en JPG ou en PNG. Rien n'est envoyé sur Internet.",
+      "Convertissez un PDF en images de haute qualité : toutes les pages, ou seulement celles de votre choix, en JPG ou en PNG. Rien n'est envoyé sur Internet.",
     howTo: [
       'Choisissez les pages, ou gardez-les toutes.',
       'Choisissez JPG ou PNG et une résolution.',

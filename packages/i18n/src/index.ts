@@ -38,6 +38,7 @@ export {
   type LocaleInfo,
 } from './locales.ts';
 export type { MessagePart } from './format.ts';
+export { headingPieces } from './unbroken.ts';
 export {
   createPartsTranslator,
   createTranslator,

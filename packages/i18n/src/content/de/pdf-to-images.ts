@@ -36,9 +36,9 @@ export const pdfToImages: LocalContent = {
           'JPG für Fotos und Scans: Die Dateien sind klein. PNG für Text und Zeichnungen: Die Kanten sind sauber, die Dateien aber größer.',
       },
       {
-        question: 'Wann sollte ich eine PDF in ein Bild umwandeln, das eine hohe Auflösung hat?',
+        question: 'Welche Auflösung brauche ich?',
         answer:
-          'Zum Drucken, dort mit 300 dpi. Auf den meisten Bildschirmen sind 150 dpi scharf, und für einen kurzen Blick genügen 72 dpi.',
+          'Zum Drucken 300 dpi. Auf den meisten Bildschirmen sind 150 dpi scharf, und für einen kurzen Blick genügen 72 dpi.',
       },
       {
         question: 'Bekomme ich so die Fotos aus einer PDF heraus?',
