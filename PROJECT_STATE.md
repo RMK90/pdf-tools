@@ -2,15 +2,15 @@
 
 Living status file. Claude Code updates it at the end of every session. Read it first.
 
-Last updated: 2026-12-27 (after S26)
+Last updated: 2026-12-27 (after S27)
 
 ## Current position
 
 - **Phase:** 1, Browser tools and launch. Approved by the owner while the gate of Phase 0 is still open
-- **Live:** https://www.unseenkit.com, since 2026-12-24, 15:34 UTC. Now from commit 49d9c76, published on 2026-12-26, 21:28 UTC, with ads off
+- **Live:** https://www.unseenkit.com, since 2026-12-24, 15:34 UTC. Now from commit 91f15bd, published on 2026-12-27, 02:00 UTC, with ads off
 - **Ads:** built and off on the public site. On in test mode on staging (D-103 to D-106)
-- **Last session:** S26, corrections to the texts, installing the site, one scrollbar beside the page (done)
-- **Next session:** S27, scope to be set by the planning chat
+- **Last session:** S27, split rebuilt around cuts between pages (done)
+- **Next session:** S28, scope to be set by the planning chat
 - **Open gate of Phase 0:** the competitor test. Its kit is ready, see `docs/COMPETITOR_TEST.md`. The deployed skeleton is done: staging, see below
 - **Gate for this phase:** every tool meets the definition of done, see `ROADMAP.md`
 
@@ -46,6 +46,7 @@ Last updated: 2026-12-27 (after S26)
 - S24: `redact` is public (D-123), and production needs a green CI on `main` (D-124). Every tool has the layout of S23 (D-125): a recognisable view of the file and the main button in the first window, on a desk and on a phone. Larger page grids, one viewer for every thumbnail, a look at every result before it is downloaded, `docs/tools/workspace.md`. Pictures before and after: `docs/sessions/S24-shots/`
 - S25: every text rewritten in both languages, plain and brief, with tests for the rules (D-128, `docs/sessions/S25-texts.md`). A result goes on to the next tool without a download (D-129). An About page, "Report a problem", favourites and recent tools (D-130), a line beside the first button, and one that moves while the tool loads
 - S26: at most five lines under "Good to know", Arabic intros with a verb (D-131, `docs/sessions/S26-texts.md`). The site can be installed, without a service worker (D-132). Beside the page one thing scrolls at most, in every tool (D-133)
+- S27: `split` opens on cuts between pages, with every way applied at once and the files as a result (D-134, `docs/tools/split.md`). On a phone its page scrolls and nothing in it does, with three pages in a row (D-135). The tools say "Tap" to a finger (D-136). The About page has its sentence for when ads are on (D-137). Texts: `docs/sessions/S27-texts.md`, pictures: `docs/sessions/S27-shots/`
 
 ## Tools against the definition of done
 
@@ -92,7 +93,7 @@ Nothing.
 
 | Session | Scope |
 | --- | --- |
-| S27 | To be set by the planning chat. Proposals: `docs/sessions/S26-report.md`. Offline use is steps 2 to 5 of the plan in `docs/sessions/S25-report.md`. Waiting: the reading of the new Arabic texts, a test on real phones, and approval by Google, then the steps in `docs/LAUNCH.md`, "When ads start" |
+| S28 | To be set by the planning chat. Proposals: `docs/sessions/S27-report.md`. Offline use is steps 2 to 5 of the plan in `docs/sessions/S25-report.md`. Waiting: the reading of the new Arabic texts, a test on real phones, and approval by Google, then the steps in `docs/LAUNCH.md`, "When ads start" |
 
 ### Candidates from the keyword research
 
@@ -160,6 +161,7 @@ The steps are in `docs/LAUNCH.md`.
 | Read the new sentences of S24, see `docs/sessions/S24-texts.md` | Ready to start |
 | Read the Arabic of S25, see `docs/sessions/S25-texts.md`, with the changes in `docs/sessions/S26-texts.md`. This covers the texts of S23 and S24 too. The About page is approved | Ready to start |
 | Install the site once on a phone and on a computer, in both languages | Ready to start |
+| Try the new split on a real phone, and read its Arabic, see `docs/sessions/S27-texts.md` | Ready to start |
 | Try the new layout on a real phone, above all the viewer with two fingers | Ready to start |
 | Read the Arabic of the new tool, the new questions and the 12 changed descriptions, see `docs/sessions/S15-texts.md` | Done: approved with four changes, made in S16 (D-096) |
 | Choose the operator name, a public contact address and the governing law | Done (D-093, D-095) |
