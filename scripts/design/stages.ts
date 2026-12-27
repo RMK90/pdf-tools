@@ -54,7 +54,8 @@ const filesFor = (id: string) => {
   if (id === 'images-to-pdf' || id === 'convert-image' || id === 'compress-image') {
     return [photo('photo.jpg', [1200, 800]), photo('tall.jpg', [900, 1200])];
   }
-  if (id.startsWith('crop-image') || id === 'resize-image') return [photo('photo.jpg', [1200, 800])];
+  if (id.startsWith('crop-image') || id === 'resize-image')
+    return [photo('photo.jpg', [1200, 800])];
   if (id === 'merge') return [pdf('first.pdf', 3), pdf('second.pdf', 4)];
   if (id === 'fill-form') return [made('form.pdf', fixture('form-detailed').make())];
   if (id === 'compare') return [pdf('before.pdf', 3), pdf('after.pdf', 4)];
@@ -124,7 +125,10 @@ try {
     await frame.locator('#tool a[download][data-kind=main], [data-answer]').first().waitFor();
     await page.waitForTimeout(1200);
     await page.screenshot({
-      path: path.join(values.out, `${fileName(id)}-${values.locale}-${size}-${values.label}-result.png`),
+      path: path.join(
+        values.out,
+        `${fileName(id)}-${values.locale}-${size}-${values.label}-result.png`,
+      ),
     });
   };
   const shots = pages.flatMap((page) => sizes.map((size) => ({ page, size })));
