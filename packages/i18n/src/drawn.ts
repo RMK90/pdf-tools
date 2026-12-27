@@ -7,6 +7,7 @@ import { locales, type Locale } from './locales.ts';
 const count: Readonly<Record<Locale, readonly [before: string, between: string]>> = {
   en: ['Page', 'of'],
   ar: ['صفحة', 'من'],
+  es: ['Página', 'de'],
 };
 
 /** "Page 1 of 9", also with marks such as "{page}" in place of the numbers. */

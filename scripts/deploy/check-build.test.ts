@@ -26,6 +26,9 @@ const pages = [
   ['favicon.svg', ''],
   ['en/404.html', ''],
   ['ar/404.html', ''],
+  // Without a privacy page of its own.
+  ['es/404.html', ''],
+  ['es/manifest.webmanifest', ''],
   ['en/manifest.webmanifest', ''],
   ['ar/manifest.webmanifest', ''],
 ] as const;

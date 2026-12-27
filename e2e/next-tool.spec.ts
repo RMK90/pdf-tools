@@ -60,9 +60,10 @@ for (const { path, locale } of mergePages) {
     await expect(
       page.getByText(toolContent.compress?.page[locale].faq[0]?.question ?? ''),
     ).toHaveCount(1);
-    await expect(page.locator('[data-part=languages] a')).toHaveAttribute(
+    const other = locale === 'en' ? 'ar' : 'en';
+    await expect(page.locator(`[data-part=languages] a[hreflang=${other}]`)).toHaveAttribute(
       'href',
-      encodeURI(pathOf('compress', locale === 'en' ? 'ar' : 'en')),
+      encodeURI(pathOf('compress', other)),
     );
     await expect(frameOf(page)).toHaveAttribute('data-tool', 'compress');
     expect(await page.evaluate(() => (window as unknown as Window).isSamePage)).toBe(true);

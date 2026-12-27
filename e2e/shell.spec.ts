@@ -85,7 +85,7 @@ test('the header mirrors between English and Arabic @cross', async ({ page }) =>
   const nameIsLeftOfSwitcher = async (path: string) => {
     await page.goto(path);
     const name = await page.getByTestId('site-name').boundingBox();
-    const switcher = await page.locator('header nav a[hreflang]').boundingBox();
+    const switcher = await page.locator('header [data-part=languages]').boundingBox();
     return (name?.x ?? 0) < (switcher?.x ?? 0);
   };
   expect(await nameIsLeftOfSwitcher('/en/')).toBe(true);
@@ -148,6 +148,8 @@ for (const home of homes) {
   const words = {
     en: { size: 'compress to 200 KB', other: 'PASSWORD', none: 'zebra' },
     ar: { size: 'ضغط الى ٢٠٠ كيلوبايت', other: 'كلمه المرور', none: 'زرافة' },
+    // Without its accents, as most people type it.
+    es: { size: 'comprimir a 200 KB', other: 'CONTRASEÑA', none: 'cebra' },
   }[home.locale];
 
   test(`${home.path} finds tools by name, line and other words`, async ({ page }) => {

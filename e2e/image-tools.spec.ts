@@ -162,7 +162,10 @@ const sources: Readonly<Record<string, () => Uint8Array>> = {
   jfif: () => photoJpeg({}),
 };
 for (const { id, path, locale, variant } of pages.filter(
-  (one) => one.tool?.id === 'convert-image' && one.variant && toolLocales.includes(one.locale),
+  (one) =>
+    one.tool?.id === 'convert-image' &&
+    one.variant &&
+    toolLocales.some((locale) => locale === one.locale),
 )) {
   test(`${path} makes its format of its format, without any network activity @cross`, async ({
     page,

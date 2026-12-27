@@ -236,13 +236,15 @@
     font-size: var(--text-small);
     white-space: nowrap;
   }
+  /* Where the words of the buttons are long, they go below the field instead of squeezing it. */
   .page-choose {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    display: flex;
+    flex-wrap: wrap;
     align-items: start;
     gap: var(--space-2);
   }
   .page-choose > .page-ranges {
+    flex: 1 1 5.5rem;
     max-inline-size: none;
   }
   .stage-pages.page-sticky {

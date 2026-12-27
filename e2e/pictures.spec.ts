@@ -184,7 +184,10 @@ for (const locale of both) {
 
 /** Every exact-need page of these tools, from the registry, in both languages. */
 const variantsOf = (id: string) =>
-  pages.filter((page) => page.tool?.id === id && page.variant && toolLocales.includes(page.locale));
+  pages.filter(
+    (page) =>
+      page.tool?.id === id && page.variant && toolLocales.some((one) => one === page.locale),
+  );
 
 for (const { id, path, locale, variant } of variantsOf('resize-image')) {
   test(`${path} starts at its size and gives it, without any network activity @cross`, async ({

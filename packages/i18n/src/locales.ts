@@ -10,6 +10,7 @@ export interface LocaleInfo {
 export const locales = {
   en: { name: 'English', dir: 'ltr', openGraph: 'en_US' },
   ar: { name: 'العربية', dir: 'rtl', openGraph: 'ar_AR' },
+  es: { name: 'Español', dir: 'ltr', openGraph: 'es_ES' },
 } as const satisfies Record<string, LocaleInfo>;
 
 export type Locale = keyof typeof locales;

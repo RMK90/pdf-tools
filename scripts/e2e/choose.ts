@@ -15,6 +15,7 @@ export const siteSpecs: readonly string[] = [
   'isolation',
   'legal',
   'merge',
+  'new-language',
   'next-tool',
   'notices',
   'one-scrollbar',

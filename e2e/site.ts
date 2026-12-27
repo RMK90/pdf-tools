@@ -11,9 +11,9 @@ export const siteLocales = config.locales.filter(isLocale);
  * The languages in which every tool is tested in full: one for each direction. The code is the same in
  * the others, so they have the tests of "new-language.spec.ts" (docs/TESTING.md, "A language more").
  */
-export const toolLocales: readonly Locale[] = siteLocales.filter((locale) =>
-  ['en', 'ar'].includes(locale),
-);
+export const toolLocales = siteLocales.filter((locale) => locale === 'en' || locale === 'ar');
+/** The languages that have those tests of their own instead. */
+export const otherLocales = siteLocales.filter((locale) => locale !== 'en' && locale !== 'ar');
 
 /** Every page the build must contain. New registry entries are tested without new test code. */
 export const pages = buildPages(tools, siteLocales);

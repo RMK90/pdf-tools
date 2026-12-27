@@ -22,12 +22,14 @@ interface Figures {
 const figures: Readonly<Record<Locale, Figures>> = {
   en: { kilo: 'KB', mega: 'MB', by: ' by ', groups: true },
   ar: { kilo: 'كيلوبايت', mega: 'ميجابايت', by: ' × ', groups: false },
+  es: { kilo: 'KB', mega: 'MB', by: ' por ', groups: true },
 };
 
 const asNumber = (locale: Locale, value: number) =>
   new Intl.NumberFormat(locale, {
     numberingSystem: 'latn',
-    useGrouping: figures[locale].groups,
+    // "auto" as each language does it: 1,000 in English, 1000 and 10.000 in Spanish.
+    useGrouping: figures[locale].groups ? 'auto' : false,
   }).format(value);
 
 /** Rounded, as no two documents are alike: "69 KB", "340 KB", "1.5 MB". */

@@ -40,8 +40,8 @@ test('what runs on the real site after a deployment is in it too', () => {
   expect(untagged(smoke)).toEqual([]);
 });
 
-test('what runs once, in Chromium alone, only reads pages', () => {
+test('what runs once, in Chromium alone, reads pages or measures labels', () => {
   const once = tests.filter(({ title }) => title.includes('@once'));
-  expect(once.map(({ file }) => file)).toEqual(['pages.spec.ts']);
+  expect(once.map(({ file }) => file)).toEqual(['new-language.spec.ts', 'pages.spec.ts']);
   expect(once.filter(({ title }) => title.includes('@cross'))).toEqual([]);
 });

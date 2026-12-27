@@ -176,3 +176,55 @@ From the planning chat (Google autocomplete, en-US and ar-SA, 2026-12-25). Title
 - `repair`: never "recover" by itself, and nothing that reads like getting a password back.
 - `pdf-to-text`: no «العربي» in the title yet (D-115).
 - `redact`: never "edit text". The Arabic interface says «طمس».
+
+## Spanish
+
+From the planning chat (Google autocomplete, `hl=es gl=es`, eight phrases again with `hl=es-419 gl=mx`, and the names on ilovepdf.com, 2026-12-27), merged from `docs/unseenkit-names-five-languages.md` in S29. On staging only until the owner says otherwise. No search volumes, and one country stands for each side of the ocean.
+
+- **Basis:** A = Google marks the phrase as a popular search. B = suggested with the usual additions (free, online). C = weak or no suggestions, and the first to check in Search Console later.
+- **Addresses** are lower case and ASCII only: `paginas`, `contrasena`. After the language is public, changing one needs a redirect.
+- **Neutral, with "tú":** archivo, teléfono, PC, "haz clic". Never ordenador, computadora, móvil, celular, fichero or "usted" (tested). Quotation marks are curly, as in English. Decimals with a comma, from `Intl`.
+- **No filler:** fácil, fácilmente, simplemente, sencillamente, cómodamente, rápidamente, sin esfuerzo, sin complicaciones, en segundos, al instante, potente, intuitivo, perfecto (tested).
+- **Never promised:** a password removed "sin saberla"; an "editable" text, OCR or Word from `pdf-to-text`; a signature with a certificate; a watermark taken out.
+
+### Spanish, tool pages
+
+| Language | Tool | Address | Title, page part | H1 | Also cover | Basis |
+| --- | --- | --- | --- | --- | --- | --- |
+| es | merge | `unir-pdf` | Unir PDF online gratis - juntar archivos PDF en uno | Unir archivos PDF | juntar pdf en uno solo; combinar pdf en un solo archivo | A |
+| es | split | `dividir-pdf` | Dividir PDF online gratis - separar páginas en archivos | Dividir un PDF | separar pdf por páginas; separar pdf en dos | A |
+| es | extract-pages | `extraer-paginas-pdf` | Extraer páginas de un PDF online gratis | Extraer páginas de un PDF | - | B |
+| es | delete-pages | `eliminar-paginas-pdf` | Eliminar páginas de un PDF online gratis y sin registro | Eliminar páginas de un PDF | - | B |
+| es | reorder | `ordenar-paginas-pdf` | Ordenar páginas de un PDF online gratis | Ordenar las páginas de un PDF | organizar pdf | B |
+| es | rotate | `girar-pdf` | Girar PDF online gratis y guardarlo - rotar páginas | Girar las páginas de un PDF | rotar pdf; girar pdf 90 grados | A |
+| es | compress | `comprimir-pdf` | Comprimir PDF online gratis - reducir el tamaño del PDF | Comprimir un PDF | reducir tamaño pdf sin perder calidad; comprimir pdf al máximo | A |
+| es | compress-to-size | `comprimir-pdf-a-un-tamano` | Comprimir PDF a un tamaño concreto - de 100 KB a 10 MB | Comprimir un PDF a un tamaño concreto | comprimir pdf a 2mb | B |
+| es | images-to-pdf | `imagen-a-pdf` | Convertir imagen a PDF gratis - JPG, PNG y WebP a PDF | Convertir imágenes a PDF | - | A |
+| es | pdf-to-images | `pdf-a-imagen` | Convertir PDF a imagen gratis - PDF a JPG o PNG | Convertir un PDF a imágenes | pdf a imagen sin perder calidad; pdf a imagen alta calidad | A |
+| es | resize-image | `redimensionar-imagen` | Redimensionar imagen online gratis - en píxeles o en KB | Redimensionar una imagen | cambiar tamaño de imagen | A |
+| es | protect | `proteger-pdf-con-contrasena` | Proteger PDF con contraseña gratis - poner clave a un PDF | Proteger un PDF con contraseña | poner contraseña a un pdf | B |
+| es | unlock | `quitar-contrasena-pdf` | Quitar contraseña de un PDF gratis - desbloquear PDF | Quitar la contraseña de un PDF | desbloquear pdf | A |
+| es | sign | `firmar-pdf` | Firmar PDF online gratis - sin registro, dibuja o escribe | Firmar un PDF | - | C |
+| es | add-text | `escribir-en-pdf` | Escribir en un PDF online gratis - añadir texto | Escribir en un PDF | añadir texto a pdf | B |
+| es | fill-form | `rellenar-pdf` | Rellenar PDF online gratis - formularios sin registro | Rellenar un formulario PDF | rellenar pdf y firmar | B |
+| es | flatten | `aplanar-pdf` | Aplanar PDF online gratis - fijar los campos del formulario | Aplanar un PDF | qué significa aplanar un pdf; para qué sirve aplanar pdf | B |
+| es | watermark | `marca-de-agua-pdf` | Añadir marca de agua a un PDF gratis - texto o imagen | Añadir una marca de agua a un PDF | - | B |
+| es | compare | `comparar-pdf` | Comparar PDF online gratis - encontrar las diferencias | Comparar dos PDF | - | B |
+| es | redact | `censurar-pdf` | Censurar PDF online gratis - tachar texto para siempre | Censurar un PDF | tachar pdf en negro; ocultar texto pdf; testar pdf | B |
+| es | page-numbers | `numerar-paginas-pdf` | Numerar páginas de un PDF online gratis | Numerar las páginas de un PDF | - | B |
+| es | bates | `numeracion-bates-pdf` | Numeración Bates para PDF online gratis | Añadir numeración Bates a varios PDF | - | C |
+| es | header-footer | `encabezado-y-pie-de-pagina-pdf` | Añadir encabezado y pie de página a un PDF gratis | Añadir encabezado y pie de página a un PDF | poner encabezado pdf | C |
+| es | crop | `recortar-pdf` | Recortar PDF online gratis - quitar márgenes de página | Recortar un PDF | - | A |
+| es | metadata | `metadatos-pdf` | Eliminar o editar metadatos de un PDF gratis | Editar o eliminar los metadatos de un PDF | ver metadatos pdf; borrar metadatos pdf | B |
+| es | repair | `reparar-pdf` | Reparar PDF dañado online gratis - PDF corrupto | Reparar un PDF | reparar pdf corrupto | B |
+| es | convert-image | `convertir-imagen` | Convertidor de imágenes gratis - JPG, PNG, WebP y más | Convertir una imagen | convertir imagen a jpg; convertir imagen a png | B |
+| es | compress-image | `comprimir-imagen` | Comprimir imágenes online gratis - reducir JPG y PNG | Comprimir una imagen | comprimir imagen sin perder calidad | A |
+| es | pdf-to-text | `pdf-a-texto` | Convertir PDF a texto gratis - extraer el texto de un PDF | Convertir un PDF a texto | pdf a texto plano; pdf a texto seleccionable | B |
+| es | crop-image | `recortar-imagen` | Recortar imagen online gratis - a medida o en círculo | Recortar una imagen | recortar imagen en círculo | A |
+
+### Spanish, pages for an exact need
+
+- compress-to-size: `comprimir-pdf-a-{n}{unit}`, "Comprimir PDF a {N} {UNIT} online gratis".
+- resize-image: `comprimir-imagen-a-{n}{unit}`, "Comprimir imagen a {N} {UNIT} gratis - reducir una foto". The size in pixels: `redimensionar-imagen-a-480x640`, "Redimensionar imagen a 480 x 640 píxeles online gratis".
+- images-to-pdf, pdf-to-images, convert-image: `jpg-a-pdf`, `pdf-a-jpg`, `png-a-jpg` and so on, "{A} a {B} online gratis - convertir sin registro".
+- Home page: "Herramientas PDF gratis online - unir, comprimir y convertir".
