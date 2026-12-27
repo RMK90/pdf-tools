@@ -45,7 +45,7 @@ async function drag(page: Page, frame: Frame, from: [number, number], to: [numbe
 }
 
 for (const locale of both) {
-  test(`${locale}: what is drawn is what stays, without the engine or any network activity`, async ({
+  test(`${locale}: what is drawn is what stays, without the engine or any network activity @cross`, async ({
     page,
   }) => {
     let { frame, ui } = notOpenYet(page, locale, 'crop-image');

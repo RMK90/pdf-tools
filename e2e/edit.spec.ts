@@ -66,7 +66,7 @@ function sizeOf(pdf: ReturnType<typeof openPdf>, page: number) {
 }
 
 for (const locale of both) {
-  test(`crop, ${locale}: by a box drawn on the page, without any network activity`, async ({
+  test(`crop, ${locale}: by a box drawn on the page, without any network activity @cross`, async ({
     page,
   }) => {
     let frame = page.mainFrame();
@@ -95,7 +95,7 @@ for (const locale of both) {
     });
   });
 
-  test(`metadata, ${locale}: changed, then removed, without any network activity`, async ({
+  test(`metadata, ${locale}: changed, then removed, without any network activity @cross`, async ({
     page,
   }) => {
     let frame = page.mainFrame();

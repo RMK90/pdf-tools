@@ -77,7 +77,7 @@ const textOf = (bytes: Uint8Array) => {
 };
 
 for (const locale of both) {
-  test(`${locale}: takes out a name, finds it again and takes it out there too, without any network activity`, async ({
+  test(`${locale}: takes out a name, finds it again and takes it out there too, without any network activity @cross`, async ({
     page,
   }) => {
     let { frame, ui } = { frame: page.mainFrame(), ui: controls(page.mainFrame(), locale) };

@@ -33,7 +33,9 @@ function protectionOf(bytes: Uint8Array) {
 }
 
 for (const id of Object.keys(before)) {
-  test(`${id}: the result of a file that needs a password needs the same one`, async ({ page }) => {
+  test(`${id}: the result of a file that needs a password needs the same one @cross`, async ({
+    page,
+  }) => {
     let frame = page.mainFrame();
     await expectNoNetwork(page, {
       async load() {
@@ -63,7 +65,7 @@ for (const id of Object.keys(before)) {
   });
 }
 
-test('merge: the merged file needs no password, even from a file that needed one', async ({
+test('merge: the merged file needs no password, even from a file that needed one @cross', async ({
   page,
 }) => {
   let frame = page.mainFrame();

@@ -147,13 +147,15 @@ for (const id of TOOLS) {
     }
   });
 
-  test(`${id}: every part of the box follows the pointer, three times in a row`, async ({
+  test(`${id}: every part of the box follows the pointer, three times in a row @cross`, async ({
     page,
   }) => {
     await pullEverything(await open(page, id), byMouse(page));
   });
 
-  test(`${id}, ar: a corner follows the pointer in a page that mirrors`, async ({ page }) => {
+  test(`${id}, ar: a corner follows the pointer in a page that mirrors @cross`, async ({
+    page,
+  }) => {
     const frame = await open(page, id, 'ar');
     const drag = byMouse(page);
     await drawFirst(frame, drag);

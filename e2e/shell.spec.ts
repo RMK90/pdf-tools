@@ -81,7 +81,7 @@ for (const { path, locale } of samplePages) {
   });
 }
 
-test('the header mirrors between English and Arabic', async ({ page }) => {
+test('the header mirrors between English and Arabic @cross', async ({ page }) => {
   const nameIsLeftOfSwitcher = async (path: string) => {
     await page.goto(path);
     const name = await page.getByTestId('site-name').boundingBox();

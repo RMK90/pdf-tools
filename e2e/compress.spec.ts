@@ -86,7 +86,7 @@ for (const locale of ['en', 'ar'] as const) {
   test.describe(`compress, in ${locale}`, () => {
     const path = pageOf('compress', locale);
 
-    test('works without any network activity, and shows the saving and both first pages', async ({
+    test('works without any network activity, and shows the saving and both first pages @cross', async ({
       page,
     }) => {
       let frame = page.mainFrame();
@@ -152,7 +152,7 @@ for (const locale of ['en', 'ar'] as const) {
   test.describe(`compress to size, in ${locale}`, () => {
     const path = pageOf('compress-to-size', locale);
 
-    test('reaches a target without any network activity, and says so', async ({ page }) => {
+    test('reaches a target without any network activity, and says so @cross', async ({ page }) => {
       let frame = page.mainFrame();
       let ui = controls(frame, locale, 'compress-to-size');
       await expectNoNetwork(page, {
@@ -215,7 +215,7 @@ for (const locale of ['en', 'ar'] as const) {
 
 /** Every exact-need page, from the registry: it starts at its size and keeps within it. */
 for (const { path, locale, variant } of toolPages.filter((page) => page.variant !== undefined)) {
-  test(`${path} starts at its size and keeps within it, without any network activity`, async ({
+  test(`${path} starts at its size and keeps within it, without any network activity @cross`, async ({
     page,
   }) => {
     const { options } = variant as unknown as { options: { target: number; unit: 'kb' | 'mb' } };

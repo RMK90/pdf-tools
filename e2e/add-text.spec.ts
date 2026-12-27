@@ -82,7 +82,7 @@ const lines = {
 } as const;
 
 for (const locale of both) {
-  test(`${locale}: text, a mark and the date are added, without any network activity`, async ({
+  test(`${locale}: text, a mark and the date are added, without any network activity @cross`, async ({
     page,
   }) => {
     let frame = page.mainFrame();
@@ -193,7 +193,7 @@ test('what was placed follows the pointer, three times in a row', async ({ page 
   }
 });
 
-test('a text is dragged, resized, changed and removed, and each can be undone', async ({
+test('a text is dragged, resized, changed and removed, and each can be undone @cross', async ({
   page,
 }) => {
   const { frame, ui } = await open(page, 'ar');

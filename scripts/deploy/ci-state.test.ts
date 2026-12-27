@@ -1,9 +1,9 @@
 import { expect, test } from 'vitest';
-import { ciProblem, skipsBrowserTests } from './ci-state.ts';
+import { ciProblem, skipsBrowserTests, testedCommit } from './ci-state.ts';
 
 const green = { name: 'CI', status: 'completed', conclusion: 'success' };
 
-test('publishes a commit that CI on main found good', () => {
+test('publishes what CI found good', () => {
   expect(ciProblem([green])).toBeUndefined();
   // Another workflow says nothing about the code.
   expect(
@@ -17,7 +17,7 @@ test.each([
   ['is not finished', [{ ...green, status: 'in_progress', conclusion: '' }]],
   ['did not pass', [{ ...green, conclusion: 'failure' }]],
   ['did not pass', [{ ...green, conclusion: 'cancelled' }]],
-])('refuses when CI on main %s', (reason, runs) => {
+])('refuses when CI %s', (reason, runs) => {
   expect(ciProblem(runs)).toContain(reason);
 });
 
@@ -43,4 +43,22 @@ test.each([
   ['did not pass', [{ ...green, conclusion: 'failure' }]],
 ])('refuses to leave them out when CI %s', (reason, runs) => {
   expect(() => skipsBrowserTests([option], () => runs)).toThrow(reason);
+});
+
+const head = { commit: 'c0ffee', tree: 'same' };
+
+test('the tests of a merge are those of its pull request, when both hold the same files', () => {
+  expect(testedCommit({ tree: 'same', head })).toBe('c0ffee');
+});
+
+test.each([
+  ['was not merged from a pull request', { tree: 'same', head: undefined }],
+  ['other files than its pull request', { tree: 'other', head }],
+])('refuses a commit that %s', (reason, merge) => {
+  expect(() => testedCommit(merge)).toThrow(reason);
+});
+
+test('a refused commit is not published without browser tests either', () => {
+  const runs = () => [{ ...green, name: testedCommit({ tree: 'other', head }) }];
+  expect(() => skipsBrowserTests([option], runs)).toThrow('other files');
 });

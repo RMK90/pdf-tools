@@ -49,7 +49,7 @@ function seen(bytes: Uint8Array, password: string) {
 }
 
 for (const locale of both) {
-  test(`${locale}: a file is locked with a password, without any network activity`, async ({
+  test(`${locale}: a file is locked with a password, without any network activity @cross`, async ({
     page,
   }) => {
     let frame = page.mainFrame();
@@ -90,7 +90,7 @@ for (const locale of both) {
     });
   });
 
-  test(`${locale}: a password that is known is removed, without any network activity`, async ({
+  test(`${locale}: a password that is known is removed, without any network activity @cross`, async ({
     page,
   }) => {
     let frame = page.mainFrame();

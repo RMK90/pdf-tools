@@ -51,7 +51,7 @@ const plain = (texts: readonly string[]) =>
   );
 
 for (const locale of both) {
-  test(`${locale}: the differences are listed and marked, without any network activity`, async ({
+  test(`${locale}: the differences are listed and marked, without any network activity @cross @smoke`, async ({
     page,
   }) => {
     let { frame, ui } = { frame: page.mainFrame(), ui: controls(page.mainFrame(), locale) };

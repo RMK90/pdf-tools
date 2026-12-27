@@ -1,8 +1,9 @@
 name: CI
 
+# Once for each change, on its pull request. "main" only takes a branch that is up to date, so what is
+# merged is what was tested, and a deployment checks that (D-145). Everything in every browser runs
+# weekly, see weekly.yml.
 on:
-  push:
-    branches: [main]
   pull_request:
 
 permissions:
@@ -18,14 +19,15 @@ env:
 # GitHub-hosted runners only (D-009).
 jobs:
   # Whether a pull request changes only text that no build and no test reads (docs/TESTING.md). If so, the
-  # heavy jobs below are skipped, which GitHub counts as passed. If this job fails, or on a push to
-  # main, everything runs. Never use "paths-ignore": a required check would then never report.
+  # heavy jobs below are skipped, which GitHub counts as passed. And whether it can change the speed of a
+  # tool. If this job fails, everything runs. Never use "paths-ignore": a required check would then
+  # never report.
   changes:
-    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       text-only: ${{ steps.files.outputs.text-only }}
+      speed: ${{ steps.files.outputs.speed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -37,7 +39,7 @@ jobs:
           node-version-file: .node-version
           package-manager-cache: false
       - id: files
-        run: node scripts/ci/text-only.ts
+        run: node scripts/ci/changes.ts
 
   lint:
     runs-on: ubuntu-latest
@@ -116,49 +118,40 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm licences:check
 
-  # One job per browser, side by side: the whole suite takes too long for one runner.
+  # Side by side, in parts of about eight minutes. Chromium and the phone profile run every test, Firefox
+  # and WebKit those marked @cross: a flow of each tool, dragging, right to left, policies, golden files.
   e2e-browser:
-    name: e2e (${{ matrix.project }}${{ matrix.part && format(' {0} of 2', matrix.part) }})
+    name: e2e (${{ matrix.project }}${{ matrix.part && format(' {0} of {1}', matrix.part, matrix.parts) }})
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.text-only != 'true' }}
     runs-on: ubuntu-latest
-    # At most 13 minutes, and at most 9 more for the system packages of the browsers. Firefox and
-    # WebKit need up to 18 for all tests, so each has two jobs with half of them.
+    # The system packages of the browsers take up to 9 minutes when a mirror is slow.
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { project: chromium, packages: chromium firefox webkit }
+          - { project: chromium, part: 1, parts: 3 }
+          - { project: chromium, part: 2, parts: 3 }
+          - { project: chromium, part: 3, parts: 3 }
+          - { project: mobile, part: 1, parts: 2, packages: chromium }
+          - { project: mobile, part: 2, parts: 2, packages: chromium }
           - { project: dark, packages: chromium }
-          - { project: firefox, part: 1 }
-          - { project: firefox, part: 2 }
-          - { project: webkit, part: 1 }
-          - { project: webkit, part: 2 }
-          - { project: mobile, packages: chromium }
+          - { project: firefox, only: --grep=@cross }
+          - { project: webkit, only: --grep=@cross }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - id: playwright
-        run: echo "version=$(pnpm exec playwright --version | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
-      - id: browsers
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - uses: ./.github/actions/browsers
         with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
-      - if: steps.browsers.outputs.cache-hit != 'true'
-        run: pnpm exec playwright install chromium firefox webkit
-      # The benchmark of the first one runs in every browser.
-      - run: bash scripts/ci/install-browser-packages.sh ${{ matrix.packages || matrix.project }}
+          packages: ${{ matrix.packages || matrix.project }}
       - run: pnpm build
-      - run: pnpm test:e2e --project=${{ matrix.project }} --shard=${{ matrix.part || 1 }}/${{ matrix.part && 2 || 1 }}
-      # Small files only. Shared runners are too uneven for a time limit, so this checks that it works.
-      - if: matrix.project == 'chromium'
-        run: pnpm bench --ci
-      # The server and the browser are slowed down here, far below the speed of any runner.
-      - if: matrix.project == 'chromium'
+      - run: pnpm test:e2e --project=${{ matrix.project }} --shard=${{ matrix.part || 1 }}/${{ matrix.parts || 1 }} ${{ matrix.only }}
+      # The server and the browser are slowed down here, far below the speed of any runner. For every
+      # change, as SPECS 5.3 says: a text or a style can slow the first picture of a page down too.
+      - if: matrix.project == 'chromium' && matrix.part == 1
         run: pnpm bench:pages --paint
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -167,14 +160,34 @@ jobs:
           path: playwright-report/
           retention-days: 7
 
+  # The engine in every browser, only for a change that can slow it down. Small files: shared runners are
+  # too uneven for a time limit, so this shows that it works.
+  bench:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.text-only != 'true' && needs.changes.outputs.speed != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/browsers
+        with:
+          packages: chromium firefox webkit
+      - run: pnpm bench --ci
+
   # The check that branch protection requires: passes only when every job above passed,
-  # each part of a browser included, or when they were skipped on purpose.
+  # each part of a browser and the benchmark included, or when they were skipped on purpose.
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    needs: [changes, e2e-browser]
+    needs: [changes, e2e-browser, bench]
     if: always()
     steps:
+      - run: test "$BENCH" != failure && test "$BENCH" != cancelled
+        env:
+          BENCH: ${{ needs.bench.result }}
       - run: test "$RESULT" = success || test "$RESULT $CHANGES $TEXT_ONLY" = 'skipped success true'
         env:
           RESULT: ${{ needs.e2e-browser.result }}

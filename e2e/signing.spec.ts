@@ -84,7 +84,7 @@ const widgets = (pdf: mupdf.PDFDocument) =>
     .map((widget) => [widget.getName(), widget.getValue()] as const);
 
 for (const locale of both) {
-  test(`${locale}: a page is signed by drawing and typing, without any network activity`, async ({
+  test(`${locale}: a page is signed by drawing and typing, without any network activity @cross`, async ({
     page,
   }) => {
     let frame = page.mainFrame();
@@ -120,7 +120,7 @@ for (const locale of both) {
     });
   });
 
-  test(`${locale}: a form is filled in, without any network activity`, async ({ page }) => {
+  test(`${locale}: a form is filled in, without any network activity @cross`, async ({ page }) => {
     let frame = page.mainFrame();
     let ui = controls(frame, locale, 'fill-form');
     await expectNoNetwork(page, {
@@ -155,7 +155,7 @@ for (const locale of both) {
     });
   });
 
-  test(`${locale}: fields and comments become part of the page, without any network activity`, async ({
+  test(`${locale}: fields and comments become part of the page, without any network activity @cross`, async ({
     page,
   }) => {
     let frame = page.mainFrame();
@@ -199,7 +199,7 @@ for (const locale of both) {
   }
 }
 
-test('a signature is dragged, resized, repeated and removed', async ({ page }) => {
+test('a signature is dragged, resized, repeated and removed @cross', async ({ page }) => {
   const { frame, ui } = await open(page, 'sign', 'ar');
   await chooseFiles(frame, [pdfFile('report.pdf', 3)]);
   await expect(ui.stage).toHaveAttribute('data-drawn', 'true', WORK);

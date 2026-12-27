@@ -11,5 +11,5 @@ await checkEverything();
 await buildSites(stagingTargets, stagingEnv(process.env), STAGING_FOLDER);
 await upload(stagingTargets, STAGING_FOLDER);
 console.log(
-  `\nStaging is up:\n  ${stagingTargets.shell.origin}/\n  ${stagingTargets.tool.origin}/\nCheck it with "pnpm test:live".`,
+  `\nStaging is up:\n  ${stagingTargets.shell.origin}/\n  ${stagingTargets.tool.origin}/\nCheck it with "pnpm test:smoke".`,
 );

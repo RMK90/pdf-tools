@@ -7,6 +7,7 @@ import { liveSites } from '../scripts/deploy/targets.ts';
 
 const { targets, folder: FOLDER, env } = liveSites(process.env);
 const isPublic = env.SITE_ENV === 'production';
+const isSmoke = process.env.LIVE_SUITE === 'smoke';
 const sites = (['shell', 'tool'] as const).map((site) => {
   const { origin, folder } = targets[site];
   const root = path.resolve(folder(FOLDER));
@@ -34,6 +35,22 @@ function servedFiles(root: string): { file: string; url: string }[] {
   );
 }
 
+/** Every page, and the first file of each other kind, by the ending of its name. */
+function pagesAndSample(files: ReturnType<typeof servedFiles>) {
+  const isPage = ({ file }: { file: string }) => file.endsWith('.html');
+  const others = files.filter((one) => !isPage(one));
+  const byKind = new Map(others.map((one) => [path.extname(one.file), one]));
+  return [...files.filter(isPage), ...byKind.values()];
+}
+
+async function eightAtATime<Item>(items: readonly Item[], work: (item: Item) => Promise<void>) {
+  const left = [...items];
+  const line = async () => {
+    for (let item = left.shift(); item !== undefined; item = left.shift()) await work(item);
+  };
+  await Promise.all(Array.from({ length: 8 }, line));
+}
+
 /** Asks as a browser does, accepting compressed answers. */
 const headers = { 'accept-encoding': 'br, gzip', 'user-agent': 'Mozilla/5.0 (live check)' };
 
@@ -46,22 +63,26 @@ function expectHeaders(response: APIResponse, expected: Record<string, string>):
 
 for (const { site, origin, root, rules } of sites) {
   test.describe(`${site} at ${origin}`, () => {
-    test('serves every file byte for byte as built, with all of its headers', async ({
+    // After a deployment every page, and one file of each other kind. Once a week every file.
+    test(`serves ${isSmoke ? 'its pages and a sample' : 'every file'} byte for byte as built, with all of its headers @smoke`, async ({
       request,
     }) => {
-      const files = servedFiles(root);
+      test.setTimeout(180_000);
+      const files = isSmoke ? pagesAndSample(servedFiles(root)) : servedFiles(root);
       expect(files.length).toBeGreaterThan(5);
-      for (const { file, url } of files) {
+      await eightAtATime(files, async ({ file, url }) => {
         const response = await request.get(origin + encodeURI(url), { headers, maxRedirects: 0 });
         expect.soft(response.status(), url).toBe(200);
         // The body arrives decompressed. Any added script or rewritten address would show here.
         const same = Buffer.compare(await response.body(), readFileSync(path.join(root, file)));
         expect.soft(same, `${url} differs from the build`).toBe(0);
         expectHeaders(response, headersFor(rules, decodeURI(url)));
-      }
+      });
     });
 
-    test('answers an unknown address with a real 404 and the same headers', async ({ request }) => {
+    test('answers an unknown address with a real 404 and the same headers @smoke', async ({
+      request,
+    }) => {
       for (const address of ['/no-such-page/', '/en/no-such-page/', '/ar/no-such-page']) {
         const response = await request.get(origin + address, { headers });
         expect(response.status(), address).toBe(404);
@@ -74,7 +95,7 @@ for (const { site, origin, root, rules } of sites) {
       }
     });
 
-    test('sends plain http to https', async ({ request }) => {
+    test('sends plain http to https @smoke', async ({ request }) => {
       // workers.dev has no setting for this, see "Known issues" in PROJECT_STATE.md.
       test.skip(!isPublic, 'only the public site has a zone with settings of its own');
       const response = await request.get(`${origin.replace(/^https:/, 'http:')}/en/`, {
@@ -87,17 +108,25 @@ for (const { site, origin, root, rules } of sites) {
       expect(secure.headers()['strict-transport-security']).toBe('max-age=31536000');
     });
 
-    test('lets search engines in', async ({ request }) => {
+    test('lets search engines in @smoke', async ({ request }) => {
       test.skip(!isPublic, 'staging keeps them out');
       const page = await request.get(`${origin}/en/`, { headers });
       expect(page.headers()).not.toHaveProperty('x-robots-tag');
       if (site === 'tool') return;
       const robots = await request.get(`${origin}/robots.txt`, { headers });
       expect(await robots.text()).toContain(`Allow: /\n\nSitemap: ${origin}/sitemap.xml`);
-      expect((await request.get(`${origin}/sitemap.xml`, { headers })).status()).toBe(200);
+      const sitemap = await request.get(`${origin}/sitemap.xml`, { headers });
+      expect(sitemap.status()).toBe(200);
+      // Each address in it is one of the pages that the test above asks for.
+      const listed = [...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(
+        ([, address = '']) => decodeURI(new URL(address).pathname),
+      );
+      expect(listed.length).toBeGreaterThan(5);
+      const served = new Set(servedFiles(root).map(({ url }) => url));
+      expect(listed.filter((address) => !served.has(address))).toEqual([]);
     });
 
-    test('keeps search engines out', async ({ request }) => {
+    test('keeps search engines out @smoke', async ({ request }) => {
       test.skip(isPublic, 'the public site lets them in');
       const robots = await request.get(`${origin}/robots.txt`, { headers });
       expect(await robots.text()).toBe('User-agent: *\nDisallow: /\n');
@@ -107,7 +136,9 @@ for (const { site, origin, root, rules } of sites) {
   });
 }
 
-test('ads.txt is plain text on the shell, and not on the tool origin', async ({ request }) => {
+test('ads.txt is plain text on the shell, and not on the tool origin @smoke', async ({
+  request,
+}) => {
   const [shell, tool] = sites.map(({ origin }) => `${origin}/ads.txt`);
   const response = await request.get(shell ?? '', { headers, maxRedirects: 0 });
   expect(response.status()).toBe(200);
@@ -118,7 +149,7 @@ test('ads.txt is plain text on the shell, and not on the tool origin', async ({ 
   expect((await request.get(tool ?? '', { headers })).status()).toBe(404);
 });
 
-test('the shell redirects its root on the server, with its headers', async ({ request }) => {
+test('the shell redirects its root on the server, with its headers @smoke', async ({ request }) => {
   const { origin, rules } = sites[0] ?? { origin: '', rules: [] };
   const response = await request.get(`${origin}/`, { headers, maxRedirects: 0 });
   expect(response.status()).toBe(302);
@@ -126,7 +157,7 @@ test('the shell redirects its root on the server, with its headers', async ({ re
   expectHeaders(response, headersFor(rules, '/'));
 });
 
-test('Arabic addresses resolve on both sites', async ({ request }) => {
+test('Arabic addresses resolve on both sites @smoke', async ({ request }) => {
   // The shell serves the page, the tool origin the frame document at the same path (D-034).
   const slug = 'دمج-ملفات-pdf';
   for (const { origin, root } of sites) {

@@ -13,7 +13,7 @@ import { goldenOrigin } from '../playwright.config.ts';
  * would mean that results of the corpus runner say nothing about browsers.
  */
 for (const { name, operation, inputs } of goldenCases) {
-  test(`${name}: same result as in Node`, async ({ page }) => {
+  test(`${name}: same result as in Node @cross`, async ({ page }) => {
     await page.goto(`${goldenOrigin}/golden.html`);
     // The engine loads before the page's own script runs, which can be after the load event.
     await page.waitForFunction(() => 'runGolden' in globalThis);

@@ -1,0 +1,102 @@
+name: Weekly
+
+# Everything, every Monday, and by hand: all tests in all browsers, all checks of the public site, all
+# benchmarks. A pull request runs less (ci.yml), so each session looks at the last run of this first:
+#   gh run list --workflow=weekly.yml --limit=1
+# GitHub turns a schedule off after 60 days without a commit, and says so by email.
+on:
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+  push: # TEMPORARY
+    branches: [s27b-lighter-checks]
+
+permissions:
+  contents: read
+
+env:
+  ASTRO_TELEMETRY_DISABLED: '1'
+
+# GitHub-hosted runners only (D-009).
+jobs:
+  code:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      # As in ci.yml, so that the licences of every platform are checked.
+      PNPM_CONFIG_SUPPORTED_ARCHITECTURES: >-
+        {"os":["win32","darwin","linux"],"cpu":["x64","arm64"],"libc":["glibc","musl"]}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm licences:check
+      - run: pnpm test
+      - run: pnpm test:sizes
+      - run: pnpm build
+      - run: pnpm budget:check
+
+  e2e:
+    name: e2e (${{ matrix.project }}${{ matrix.part && format(' {0} of {1}', matrix.part, matrix.parts) }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { project: chromium, part: 1, parts: 2 }
+          - { project: chromium, part: 2, parts: 2 }
+          - { project: firefox, part: 1, parts: 2 }
+          - { project: firefox, part: 2, parts: 2 }
+          - { project: webkit, part: 1, parts: 2 }
+          - { project: webkit, part: 2, parts: 2 }
+          - { project: mobile, packages: chromium }
+          - { project: dark, packages: chromium }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/browsers
+        with:
+          packages: ${{ matrix.packages || matrix.project }}
+      - run: pnpm build
+      - run: pnpm test:e2e --project=${{ matrix.project }} --shard=${{ matrix.part || 1 }}/${{ matrix.parts || 1 }}
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report-${{ matrix.project }}${{ matrix.part }}
+          path: playwright-report/
+          retention-days: 14
+
+  live:
+    uses: ./.github/workflows/live.yml
+    with:
+      site: production
+
+  bench:
+    name: ${{ matrix.bench }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        bench: [bench, 'bench:ui', 'bench:pages', 'bench:compress', 'bench:mobile', 'bench:tools']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/browsers
+        with:
+          packages: chromium firefox webkit
+      - run: pnpm build
+      - run: pnpm ${{ matrix.bench }}
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bench-traces-${{ strategy.job-index }}
+          path: bench-traces/
+          if-no-files-found: ignore
+          retention-days: 14

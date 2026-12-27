@@ -197,7 +197,7 @@ const keyboardResult: Record<string, readonly number[]> = {
 
 for (const { path, locale, id } of pageTools) {
   test.describe(path, () => {
-    test('works by mouse or finger, without any network activity', async ({ page }) => {
+    test('works by mouse or finger, without any network activity @cross', async ({ page }) => {
       let frame = page.mainFrame();
       let ui = controls(frame, locale, id);
       await expectNoNetwork(page, {
@@ -252,7 +252,9 @@ for (const { path, locale, id } of pageTools) {
   });
 }
 
-test('the grid flows from the start of the line, in Arabic from the right', async ({ page }) => {
+test('the grid flows from the start of the line, in Arabic from the right @cross', async ({
+  page,
+}) => {
   const { ui } = await open(page, tool('extract-pages', 'ar'), 'ar', 'extract-pages');
   const [first, second] = await Promise.all([ui.cell(1).boundingBox(), ui.cell(2).boundingBox()]);
   expect(first?.x).toBeGreaterThan(second?.x ?? Infinity);

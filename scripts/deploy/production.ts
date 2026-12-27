@@ -43,5 +43,5 @@ await upload(targets, PRODUCTION_FOLDER, dryRun);
 console.log(
   dryRun
     ? '\nThe dry run passed. Nothing was uploaded.'
-    : `\nThe site is live:\n  ${targets.shell.origin}/\n  ${targets.tool.origin}/\nCheck it with "pnpm test:live:production".`,
+    : `\nThe site is live:\n  ${targets.shell.origin}/\n  ${targets.tool.origin}/\nCheck it with "pnpm test:smoke:production".`,
 );

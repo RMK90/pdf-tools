@@ -41,7 +41,7 @@ const kindOf = (bytes: Uint8Array) => {
 const large = (options = {}) => photoJpeg({ size: [1200, 800], noise: 60, ...options });
 
 for (const locale of both) {
-  test(`${locale}: pictures of any kind become JPG, without the engine or any network activity`, async ({
+  test(`${locale}: pictures of any kind become JPG, without the engine or any network activity @cross @smoke`, async ({
     page,
   }) => {
     let { frame, ui } = notOpenYet(page, locale, 'convert-image');
@@ -92,7 +92,7 @@ for (const locale of both) {
     await expect(frame.locator('html')).toHaveAttribute('dir', locales[locale].dir);
   });
 
-  test(`${locale}: compressing keeps the pixels and shows both sizes, without any network activity`, async ({
+  test(`${locale}: compressing keeps the pixels and shows both sizes, without any network activity @cross`, async ({
     page,
   }) => {
     let { frame, ui } = notOpenYet(page, locale, 'compress-image');
@@ -164,7 +164,9 @@ const sources: Readonly<Record<string, () => Uint8Array>> = {
 for (const { id, path, locale, variant } of pages.filter(
   (one) => one.tool?.id === 'convert-image' && one.variant,
 )) {
-  test(`${path} makes its format of its format, without any network activity`, async ({ page }) => {
+  test(`${path} makes its format of its format, without any network activity @cross`, async ({
+    page,
+  }) => {
     const [from = '', to = ''] = (variant?.id ?? '').split('-to-');
     let { frame, ui } = notOpenYet(page, locale, id);
     await expectNoNetwork(page, {
@@ -203,7 +205,7 @@ test('see-through parts stay so in PNG and WebP', async ({ page }) => {
   expect(png.getPixels()[middle + 3]).toBe(0);
 });
 
-test('a browser that gives another format than asked for is noticed', async ({ page }) => {
+test('a browser that gives another format than asked for is noticed @cross', async ({ page }) => {
   await page.addInitScript(() => {
     // As in a browser whose workers cannot draw, and that cannot write WebP.
     Object.defineProperty(globalThis, 'OffscreenCanvas', { value: undefined });
@@ -227,7 +229,7 @@ test('a browser that gives another format than asked for is noticed', async ({ p
   expectUpright(decoded(bytes), 'on the page');
 });
 
-test('AVIF is read where the browser can, and named where it cannot', async ({
+test('AVIF is read where the browser can, and named where it cannot @cross', async ({
   page,
   browserName,
 }) => {

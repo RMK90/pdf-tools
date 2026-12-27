@@ -39,7 +39,7 @@ async function open(page: Page, locale: Locale = 'en') {
 }
 
 for (const locale of both) {
-  test(`${locale}: a file comes back with all its pages, without any network activity`, async ({
+  test(`${locale}: a file comes back with all its pages, without any network activity @cross`, async ({
     page,
   }) => {
     let frame = page.mainFrame();

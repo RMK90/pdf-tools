@@ -45,17 +45,11 @@ const bash = process.platform === 'win32' ? 'C:/Program Files/Git/bin/bash.exe' 
 
 describe.runIf(existsSync(bash))('the required check "e2e" of the workflow', () => {
   const workflow = readFileSync('.github/workflows/ci.yml', 'utf8');
-  const [, line = 'exit 9'] = /\n {2}e2e:\n[^]*?- run: (.+)\n/.exec(workflow) ?? [];
+  const [, line = 'exit 9'] = /\n {2}e2e:\n[^]*?- run: (test "\$RESULT.+)\n/.exec(workflow) ?? [];
 
   test.each([
     ['the browsers passed', 'success', 'success', 'false', true],
-    [
-      'the browsers passed on main, where nobody asks for the files',
-      'success',
-      'skipped',
-      '',
-      true,
-    ],
+    ['the browsers passed, and the files are not known', 'success', 'failure', '', true],
     ['skipped on purpose', 'skipped', 'success', 'true', true],
     ['a browser failed', 'failure', 'success', 'false', false],
     ['a browser failed, whatever else is said', 'failure', 'success', 'true', false],
