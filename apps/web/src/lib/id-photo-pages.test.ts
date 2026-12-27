@@ -69,6 +69,17 @@ describe.each(siteLocales)('ID photos in %s', (locale) => {
     }
   });
 
+  test('a size says which document it is for, unless its column does', () => {
+    const { byCountry } = photoTables(locale);
+    const { documents } = idPhotoWords[locale];
+    const visas = byCountry.find(({ id }) => id === 'US')?.visa ?? [];
+    expect(visas.map(({ name }) => name)).toEqual([
+      undefined,
+      documents['visa-online'],
+      documents['dv-lottery'],
+    ]);
+  });
+
   test('a size that only sellers name is marked in the tables', () => {
     const { byCountry } = photoTables(locale);
     const at = (id: string) => byCountry.find((row) => row.id === id);

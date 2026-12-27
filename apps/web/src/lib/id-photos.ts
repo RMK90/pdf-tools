@@ -7,6 +7,7 @@ import {
   type PhotoCountry,
   type PhotoDocument,
 } from '@pdf-tools/tools';
+import type { PhotoMeasure } from '@pdf-tools/ui/id-photo-plan.ts';
 import { measureText } from '@pdf-tools/ui/photo-size-text.ts';
 
 export { photoLink } from './photo-link.ts';
@@ -17,6 +18,8 @@ export interface PhotoCell {
   readonly href: string;
   /** "35 × 45 mm", or in pixels where the office says pixels. */
   readonly text: string;
+  /** Of the document, where the heading of the column does not say it. */
+  readonly name?: string;
   /** At 300 dpi, for a size on paper. */
   readonly pixels?: string;
   /** Whether an authority says so. The others are marked. */
@@ -28,19 +31,25 @@ export function photoTables(locale: Locale) {
   const nameOf = countryNames(locale);
   const { searched, others } = countryOrder(locale, nameOf);
 
+  /** With spaces that may break, since a column is narrow on a phone. */
+  const measured = (size: PhotoMeasure) =>
+    measureText(locale, tool, size).replaceAll('\u00A0', ' ');
   const cell = (country: PhotoCountry, document: PhotoDocument): PhotoCell => {
     const { size } = document;
     return {
       href: `#photo=${country.id}.${document.id}`,
-      text: measureText(locale, tool, size),
-      ...(size.unit === 'px'
-        ? {}
-        : { pixels: measureText(locale, tool, { unit: 'px', ...pixelsOf(size) }) }),
+      text: measured(size),
+      ...(size.unit === 'px' ? {} : { pixels: measured({ unit: 'px', ...pixelsOf(size) }) }),
       isRule: statesRule(document),
     };
   };
   const cells = (country: PhotoCountry, kind: PhotoDocument['kind']) =>
-    country.documents.filter((one) => one.kind === kind).map((one) => cell(country, one));
+    country.documents
+      .filter((one) => one.kind === kind)
+      .map((one) => ({
+        ...cell(country, one),
+        ...(one.name === kind ? {} : { name: names[one.name] }),
+      }));
 
   return {
     byCountry: [...searched, ...others].map((country) => ({
