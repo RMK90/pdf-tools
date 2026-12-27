@@ -79,6 +79,7 @@ export const compressImage: ToolContent<Locale> = {
       ],
     },
   },
+  name: { en: 'Compress images', ar: 'ضغط الصور' },
   summary: { en: 'Make JPG and PNG files smaller.', ar: 'صغّر حجم صور JPG وPNG.' },
   keywords: {
     en: [

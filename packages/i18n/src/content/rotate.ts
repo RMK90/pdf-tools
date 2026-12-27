@@ -81,6 +81,7 @@ export const rotate: ToolContent<Locale> = {
       ],
     },
   },
+  name: { en: 'Rotate pages', ar: 'تدوير الصفحات' },
   summary: {
     en: 'Rotate one page or the whole PDF, and save it.',
     ar: 'دوّر صفحة واحدة أو الملف كله واحفظه.',

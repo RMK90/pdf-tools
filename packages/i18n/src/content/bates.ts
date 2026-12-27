@@ -77,6 +77,7 @@ export const bates: ToolContent<Locale> = {
       ],
     },
   },
+  name: { en: 'Bates numbering', ar: 'ترقيم عدة ملفات' },
   summary: { en: 'Number several PDFs in one sequence.', ar: 'رقّم صفحات عدة ملفات بتسلسل واحد.' },
   keywords: {
     en: ['bates stamp pdf', 'multiple pdfs', 'legal', 'exhibit', 'sequence', 'numbering'],

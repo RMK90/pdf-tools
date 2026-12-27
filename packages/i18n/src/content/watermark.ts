@@ -78,6 +78,7 @@ export const watermark: ToolContent<Locale> = {
       ],
     },
   },
+  name: { en: 'Add watermark', ar: 'إضافة علامة مائية' },
   summary: { en: 'Add text or a logo across the pages.', ar: 'أضف نصًا أو شعارًا على الصفحات.' },
   keywords: {
     en: ['stamp', 'logo', 'draft', 'confidential', 'background', 'text over', 'watermark pdf'],

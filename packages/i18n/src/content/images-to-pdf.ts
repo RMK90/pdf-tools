@@ -105,6 +105,7 @@ export const imagesToPdf: ToolContent<Locale> = {
       ],
     },
   },
+  name: { en: 'Images to PDF', ar: 'تحويل الصور إلى PDF' },
   summary: { en: 'Combine photos and images into one PDF.', ar: 'اجمع الصور في ملف PDF واحد.' },
   keywords: {
     en: [

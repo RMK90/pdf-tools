@@ -19,6 +19,7 @@ test('gives the frame plain data: no schema, and only the texts it shows', () =>
     text: {
       en: {
         h1: 'H',
+        name: 'Thing',
         description: 'D',
         labels: { start: 'S', working: 'W', done: 'D', options: {} },
       },

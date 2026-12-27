@@ -82,6 +82,7 @@ export const protect: ToolContent<Locale> = {
       ],
     },
   },
+  name: { en: 'Protect PDF', ar: 'حماية الملف بكلمة مرور' },
   summary: { en: 'Lock a PDF with a password.', ar: 'اقفل ملف PDF بكلمة مرور.' },
   keywords: {
     en: ['lock', 'encrypt', 'password', 'secure', 'AES', 'lock pdf', 'protect pdf with password'],

@@ -83,6 +83,7 @@ export const cropImage: ToolContent<Locale> = {
       ],
     },
   },
+  name: { en: 'Crop image', ar: 'قص الصورة' },
   summary: {
     en: 'Crop to a part, an exact size or a circle.',
     ar: 'قص جزءًا من الصورة، أو بمقاس محدد، أو بشكل دائري.',

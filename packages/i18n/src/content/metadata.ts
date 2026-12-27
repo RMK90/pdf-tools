@@ -78,6 +78,7 @@ export const metadata: ToolContent<Locale> = {
       ],
     },
   },
+  name: { en: 'Edit metadata', ar: 'تعديل الخصائص' },
   summary: {
     en: 'Edit the title and author, or remove all metadata.',
     ar: 'عدّل العنوان والمؤلف، أو احذف كل البيانات الوصفية.',

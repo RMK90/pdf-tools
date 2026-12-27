@@ -75,6 +75,7 @@ export const headerFooter: ToolContent<Locale> = {
       ],
     },
   },
+  name: { en: 'Add header and footer', ar: 'إضافة رأس وتذييل' },
   summary: {
     en: 'Add a title, page numbers or the date to every page.',
     ar: 'أضف عنوانًا أو رقم الصفحة أو التاريخ إلى كل صفحة.',

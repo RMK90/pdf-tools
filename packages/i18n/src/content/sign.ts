@@ -87,6 +87,7 @@ export const sign: ToolContent<Locale> = {
       ],
     },
   },
+  name: { en: 'Sign PDF', ar: 'توقيع الملف' },
   summary: { en: 'Draw, type or add your signature.', ar: 'ارسم توقيعك أو اكتبه أو أضف صورته.' },
   keywords: {
     en: ['signature', 'autograph', 'initials', 'e-sign', 'esign', 'draw', 'sign pdf documents'],

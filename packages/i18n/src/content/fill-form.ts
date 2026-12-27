@@ -85,6 +85,7 @@ export const fillForm: ToolContent<Locale> = {
       ],
     },
   },
+  name: { en: 'Fill in form', ar: 'تعبئة نموذج' },
   summary: {
     en: 'Fill in PDF form fields, in English or Arabic.',
     ar: 'عبّئ حقول نموذج PDF بالعربية أو الإنجليزية.',

@@ -87,6 +87,7 @@ export const split: ToolContent<Locale> = {
       ],
     },
   },
+  name: { en: 'Split PDF', ar: 'تقسيم الملف' },
   summary: {
     en: 'Cut a PDF into several files, or into single pages.',
     ar: 'قسّم ملف PDF إلى عدة ملفات أو صفحات منفردة.',

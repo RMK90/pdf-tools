@@ -150,6 +150,7 @@ export const resizeImage: ToolContent<Locale> = {
       ],
     },
   },
+  name: { en: 'Resize image', ar: 'تغيير حجم الصورة' },
   summary: {
     en: 'Set an image to exact pixels, or under a limit such as 100 KB.',
     ar: 'حدّد مقاس الصورة بالبكسل، أو حدًا مثل 100 كيلوبايت.',

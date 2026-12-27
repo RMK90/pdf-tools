@@ -80,6 +80,7 @@ export const merge: ToolContent<Locale> = {
       ],
     },
   },
+  name: { en: 'Merge PDFs', ar: 'دمج الملفات' },
   summary: { en: 'Combine several PDFs into one file.', ar: 'اجمع عدة ملفات PDF في ملف واحد.' },
   keywords: {
     en: [

@@ -91,7 +91,7 @@ function show(
           tool,
           tools,
           workspace.results().map(({ type }) => type),
-        ).map(({ id, text }) => ({ id, name: text[locale]?.labels.start ?? '' })),
+        ).map(({ id, text }) => ({ id, name: text[locale]?.name ?? '' })),
       open: (id) => {
         goOn(workspace, id, locale);
       },

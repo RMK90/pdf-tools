@@ -108,6 +108,7 @@ export const pdfToImages: ToolContent<Locale> = {
       ],
     },
   },
+  name: { en: 'PDF to images', ar: 'تحويل PDF إلى صور' },
   summary: {
     en: 'Save PDF pages as JPG or PNG images.',
     ar: 'احفظ صفحات PDF صورًا بصيغة JPG أو PNG.',

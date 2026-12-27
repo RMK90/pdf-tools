@@ -70,6 +70,7 @@ export const flatten: ToolContent<Locale> = {
       ],
     },
   },
+  name: { en: 'Flatten PDF', ar: 'تسطيح الملف' },
   summary: {
     en: 'Make form fields and comments permanent.',
     ar: 'اجعل حقول النموذج والتعليقات ثابتة.',

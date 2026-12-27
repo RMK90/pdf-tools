@@ -82,6 +82,7 @@ export const extractPages: ToolContent<Locale> = {
       ],
     },
   },
+  name: { en: 'Extract pages', ar: 'استخراج صفحات' },
   summary: {
     en: 'Save the pages you pick as a new PDF.',
     ar: 'احفظ الصفحات التي تختارها في ملف PDF جديد.',

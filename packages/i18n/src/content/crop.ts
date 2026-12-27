@@ -85,6 +85,7 @@ export const crop: ToolContent<Locale> = {
       ],
     },
   },
+  name: { en: 'Crop pages', ar: 'قص الصفحات' },
   summary: {
     en: 'Cut margins, or trim pages to their content.',
     ar: 'قص الهوامش، أو قص الصفحات حسب محتواها.',
