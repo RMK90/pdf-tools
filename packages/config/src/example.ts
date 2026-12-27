@@ -4,6 +4,7 @@
  */
 export const exampleSettings = {
   SITE_NAME: 'Example PDF Tools',
+  SITE_LOCALES: 'en,ar',
   SHELL_ORIGIN: 'https://shell.pdf-tools.example',
   TOOL_ORIGIN: 'https://tool.pdf-tools.example',
   OPERATOR_NAME: 'Example Operator',
