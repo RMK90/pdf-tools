@@ -27,6 +27,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
       'id photo',
     ],
     details: {
+      isLocal: true,
       heading: 'What passport offices ask for',
       note: 'Read in the documents of each authority in December 2026. The tables below list the other countries.',
       items: [
@@ -113,7 +114,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
       items: [
         {
           name: 'On paper',
-          text: '2 × 2 inches, or 51 × 51 mm. From the chin to the top of the head it is 25 to 35 mm, on a white or off-white background.',
+          text: '2 × 2 inches, or 51 × 51 mm, which many call 5 × 5 cm. From the chin to the top of the head it is 25 to 35 mm, on a white or off-white background.',
         },
         {
           name: 'Uploaded with the DS-160',
@@ -134,11 +135,6 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
         question: 'Will the embassy take a visa photo I made myself?',
         answer:
           'The embassy or consulate decides about each photo. This page only sets the size, the pixels and the file size. It judges neither the face nor the background.',
-      },
-      {
-        question: 'Is a 5 × 5 cm photo the same as 2 × 2 inches?',
-        answer:
-          'Almost. Outside the US people say 5 × 5 cm, but 2 inches are 51 mm. The tool cuts to the inches.',
       },
       {
         question: 'Can I use the same 2x2 photo for passport and for USCIS?',

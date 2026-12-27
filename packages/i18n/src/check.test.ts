@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { checkCatalogues, checkContent } from './check.ts';
-import type { PageContent } from './content/types.ts';
+import type { Details, PageContent } from './content/types.ts';
 
 const arabicForms = {
   zero: 'أ',
@@ -135,7 +135,7 @@ describe('checkContent', () => {
       items: [{ name: 'A', text: 'B' }],
       next: { text: 'More: {page}', variant: 'x' },
     };
-    const problemsOf = (ar: PageContent) =>
+    const problemsOf = (ar: PageContent, english: Details = details) =>
       checkContent(
         {
           t: {
@@ -144,7 +144,7 @@ describe('checkContent', () => {
             name,
             summary,
             keywords,
-            variants: { v: { en: { ...page, details }, ar } },
+            variants: { v: { en: { ...page, details: english }, ar } },
           },
         },
         locales,
@@ -161,6 +161,12 @@ describe('checkContent', () => {
       const ar = wrong === undefined ? page : { ...page, details: wrong };
       expect(problemsOf(ar).join()).toMatch(/t\/v \(ar\): "details"/);
     }
+    // Facts of its own countries can be more or fewer, but never none.
+    const local = { ...details, isLocal: true } as const;
+    const two = { ...details, items: [...details.items, { name: 'C', text: 'D' }] };
+    expect(problemsOf({ ...page, details: two }).join()).toContain('"details"');
+    expect(problemsOf({ ...page, details: two }, local)).toEqual([]);
+    expect(problemsOf({ ...page, details: { ...details, items: [] } }, local)).not.toEqual([]);
   });
 
   test('reports a different number of steps between locales, also on variants', () => {

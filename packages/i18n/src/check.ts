@@ -166,7 +166,8 @@ function checkDetails(details: Details | undefined, reference: Details | undefin
   const problems: string[] = [];
   const texts = [heading, note, next.text, ...items.flatMap(({ name, text }) => [name, text])];
   if (texts.some(isBlank)) problems.push('"details" has a blank text');
-  if (items.length !== (reference?.items.length ?? 0)) {
+  const isAnother = items.length !== (reference?.items.length ?? 0);
+  if (reference?.isLocal === true ? items.length === 0 : isAnother) {
     problems.push('"details" has another number of items');
   }
   if (!hasLink(next.text)) problems.push(`"details" leads on without one "${LINK}"`);

@@ -14,6 +14,8 @@ export interface Details {
   /** How it was measured. */
   readonly note: string;
   readonly items: readonly { readonly name: string; readonly text: string }[];
+  /** Said once, in English: each language names its own countries, so their number can differ. */
+  readonly isLocal?: true;
   /** Where to go when this is not enough, with "{page}" for the link, as in a question. */
   readonly next: {
     readonly text: string;
