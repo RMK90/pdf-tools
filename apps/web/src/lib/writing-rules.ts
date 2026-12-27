@@ -84,6 +84,25 @@ export const writingRules: Readonly<Record<Locale, WritingRules>> = {
     clicked: /(?<!\p{L})(?:Haz clic en|Toca) (\p{Lu}[^.]*)/gu,
     limits: LIMITS,
   },
+  de: {
+    // The first line sells. The second is for one country only, or not "Sie". The third is English.
+    banned: new RegExp(
+      `(?<!\\p{L})(?:${[
+        'einfach|kinderleicht|mühelos\\p{L}*|spielend|problemlos\\p{L}*|bequem\\p{L}*|blitzschnell\\p{L}*|im Handumdrehen|in Sekunden(?:schnelle)?|leistungsstark\\p{L}*|intuitiv\\p{L}*|perfekt\\p{L}*|nahtlos\\p{L}*',
+        'du|dein\\p{L}*|dir|dich|klicke|tippe|heuer|Natel|grösse\\p{L}*|schliessen|weiss|parkieren',
+        'Files|uploaden|downloaden|mergen|croppen|Passcode',
+      ].join('|')})(?!\\p{L})`,
+      'iu',
+    ),
+    privacy: /hochgeladen|offline/i,
+    ads: /Werbung|Werbeanzeige/,
+    outcomes:
+      /(?<!\p{L})(bleib(?:t|en)|klar|scharf|lesbar|lesen|kaum|reich(?:t|en)|Unterschiede?|behält|behalten|Platz|drucken)(?!\p{L})/iu,
+    typical: /(?<!\p{L})(meist|meistens|normalerweise|in der Regel)(?!\p{L})/iu,
+    // Buttons too stand in quotation marks: every noun has a capital, so nothing else shows a name.
+    quoted: /„([^“]+)“/g,
+    limits: LIMITS,
+  },
 };
 
 /** What stands in quotation marks and is an example, not something on the screen. In any language. */
@@ -92,6 +111,7 @@ export const examples: readonly string[] = [
   'Please wait',
   'Page 3 of 12',
   'Página 3 de 12',
+  'Seite 3 von 12',
   'صفحة 3 من 12',
   'صفحة ١ من ٩',
 ];
