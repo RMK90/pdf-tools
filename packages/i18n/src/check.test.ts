@@ -170,11 +170,13 @@ describe('checkContent', () => {
     expect(checkContent(content, locales).join()).toMatch(/t\/v \(ar\): "howTo"/);
   });
 
-  test.each(['start', 'working', 'done'])('reports a blank "%s" label', (name) => {
-    const ar = { ...label, [name]: ' ' };
+  test.each(['start', 'working', 'done'])('reports a blank "%s" label', (field) => {
+    const ar = { ...label, [field]: ' ' };
     const content = {
       t: { page: both, labels: { en: label, ar }, name, summary, keywords, variants: {} },
     };
-    expect(checkContent(content, locales)).toEqual([`t (ar): label "${name}" is missing or blank`]);
+    expect(checkContent(content, locales)).toEqual([
+      `t (ar): label "${field}" is missing or blank`,
+    ]);
   });
 });
