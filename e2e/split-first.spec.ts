@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { createTranslator, locales, type Locale } from '@pdf-tools/i18n';
 import { unzipSync } from 'fflate';
-import { chooseFiles, openTool, pdfFile, resultLink } from './frame.ts';
+import { chooseFiles, openTool, pdfFile, resultLink, toolPages } from './frame.ts';
 import { download, open, openPdf, pageNumbers, press, tool } from './pages-ui.ts';
 
 /** What someone does who has never seen this tool: one cut, one button. */
@@ -51,7 +51,8 @@ for (const locale of Object.keys(locales) as Locale[]) {
     ['header-footer', 'header.how'],
   ] as const) {
     test(`${id}, ${locale}: a finger taps, and a mouse clicks`, async ({ page }) => {
-      const frame = await openTool(page, tool(id, locale));
+      const found = toolPages.find((one) => one.id === id && one.locale === locale);
+      const frame = await openTool(page, found?.path);
       await chooseFiles(frame, [tenPages()]);
       const isTouch = await frame.evaluate(() => matchMedia('(pointer: coarse)').matches);
       const said = createTranslator(locale)(isTouch ? `${how}.tap` : how);
