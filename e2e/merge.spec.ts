@@ -30,7 +30,9 @@ for (const { path, locale } of mergePages) {
       return { frame, ui: controls(frame, locale) };
     };
 
-    test('merges in the chosen order without any network activity', async ({ page }) => {
+    test('merges in the chosen order without any network activity @cross @smoke', async ({
+      page,
+    }) => {
       let frame = page.mainFrame();
       let merged: Uint8Array = new Uint8Array();
       await expectNoNetwork(page, {
@@ -65,7 +67,7 @@ for (const { path, locale } of mergePages) {
       ]);
     });
 
-    test('works with the keyboard alone', async ({ page, browserName }) => {
+    test('works with the keyboard alone @cross', async ({ page, browserName }) => {
       const { frame, ui } = await open(page);
       await ui.input.focus();
       await expect(ui.input).toBeFocused();
@@ -136,7 +138,9 @@ for (const { path, locale } of mergePages) {
       await check('files in dark colours');
     });
 
-    test('never scrolls sideways, and on a wide screen not inside itself', async ({ page }) => {
+    test('never scrolls sideways, and on a wide screen not inside itself @cross', async ({
+      page,
+    }) => {
       for (const width of [320, 768, 1280]) {
         await page.setViewportSize({ width, height: 700 });
         const { frame } = await open(page);
@@ -232,7 +236,7 @@ test('the page around the tool does not jump while the tool is in use', async ({
   await expect.poll(height).toBe(empty);
 });
 
-test('files can be dragged into another order', async ({ page }) => {
+test('files can be dragged into another order @cross', async ({ page }) => {
   const { frame, ui } = await start(page);
   await chooseFiles(frame, [pdfFile('a.pdf', 1), pdfFile('b.pdf', 1), pdfFile('c.pdf', 1)]);
   // On a phone, the list starts below the first screen.
@@ -260,7 +264,7 @@ test('files can be dragged into another order', async ({ page }) => {
   await expect(ui.rows.first()).not.toHaveAttribute('data-drop');
 });
 
-test('files can be dropped and pasted anywhere in the tool', async ({ page }) => {
+test('files can be dropped and pasted anywhere in the tool @cross', async ({ page }) => {
   const { frame, ui } = await start(page);
   for (const type of ['drop', 'paste']) {
     await frame.evaluate((name) => {
@@ -364,7 +368,7 @@ test('files above the limit are refused before anything reads them', async ({ pa
   await expect(page.locator('#tool-frame iframe')).toHaveAttribute('data-status', 'error');
 });
 
-test('merging can be cancelled and started again while offline', async ({ page }) => {
+test('merging can be cancelled and started again while offline @cross', async ({ page }) => {
   let frame = page.mainFrame();
   let ui = controls(frame, 'en');
   let merged: Uint8Array = new Uint8Array();
@@ -400,7 +404,7 @@ test('merging keeps the bookmarks of every file, and asks nothing about them', a
   expect(titles(openPdf(await download(page, frame)))).toEqual(kept);
 });
 
-test('a file name cannot disturb the direction of the text around it', async ({ page }) => {
+test('a file name cannot disturb the direction of the text around it @cross', async ({ page }) => {
   const { frame, ui } = await start(page, 'ar');
   await chooseFiles(frame, [pdfFile('(1) report.pdf', 1), pdfFile('b.pdf', 1)]);
   await expect(ui.rows.first().locator('bdi[data-name]')).toHaveText('(1) report.pdf');

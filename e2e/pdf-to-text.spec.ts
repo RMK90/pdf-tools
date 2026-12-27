@@ -57,7 +57,7 @@ async function copied(frame: Frame, press: () => Promise<void>): Promise<string>
 }
 
 for (const locale of both) {
-  test(`${locale}: Arabic comes out in reading order, to copy and to download, without any network activity`, async ({
+  test(`${locale}: Arabic comes out in reading order, to copy and to download, without any network activity @cross`, async ({
     page,
   }) => {
     let frame = page.mainFrame();

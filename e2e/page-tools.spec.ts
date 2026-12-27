@@ -197,7 +197,7 @@ const keyboardResult: Record<string, readonly number[]> = {
 
 for (const { path, locale, id } of pageTools) {
   test.describe(path, () => {
-    test('works by mouse or finger, without any network activity', async ({ page }) => {
+    test('works by mouse or finger, without any network activity @cross', async ({ page }) => {
       let frame = page.mainFrame();
       let ui = controls(frame, locale, id);
       await expectNoNetwork(page, {
@@ -212,7 +212,7 @@ for (const { path, locale, id } of pageTools) {
       await expect(frame.locator('html')).toHaveAttribute('dir', locales[locale].dir);
     });
 
-    test('works with the keyboard alone', async ({ page }) => {
+    test('works with the keyboard alone @cross', async ({ page }) => {
       const { frame, ui } = await open(page, path, locale, id);
       if (id === 'split') await chooseWay(frame, 'pick');
       await ui.focused.focus();
@@ -252,7 +252,9 @@ for (const { path, locale, id } of pageTools) {
   });
 }
 
-test('the grid flows from the start of the line, in Arabic from the right', async ({ page }) => {
+test('the grid flows from the start of the line, in Arabic from the right @cross', async ({
+  page,
+}) => {
   const { ui } = await open(page, tool('extract-pages', 'ar'), 'ar', 'extract-pages');
   const [first, second] = await Promise.all([ui.cell(1).boundingBox(), ui.cell(2).boundingBox()]);
   expect(first?.x).toBeGreaterThan(second?.x ?? Infinity);

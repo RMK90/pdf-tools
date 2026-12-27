@@ -45,7 +45,7 @@ async function drag(page: Page, frame: Frame, from: [number, number], to: [numbe
 }
 
 for (const locale of both) {
-  test(`${locale}: what is drawn is what stays, without the engine or any network activity`, async ({
+  test(`${locale}: what is drawn is what stays, without the engine or any network activity @cross`, async ({
     page,
   }) => {
     let { frame, ui } = notOpenYet(page, locale, 'crop-image');
@@ -186,7 +186,7 @@ test('see-through parts stay in a PNG', async ({ page }) => {
   expect(decoded(bytes).getAlpha()).toBe(1);
 });
 
-test('everything the pointer does, the keyboard does too', async ({ page }) => {
+test('everything the pointer does, the keyboard does too @cross', async ({ page }) => {
   const { frame, ui } = await open(page, 'crop-image');
   await chooseFiles(frame, [photo()]);
   await expect(box(frame)).toBeVisible(WORK);

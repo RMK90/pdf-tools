@@ -94,8 +94,9 @@ says "right". "UNCLEAR" means that Cloudflare answered with an error of its own:
 pnpm deploy:production --confirm=www.unseenkit.com
 ```
 
-Without the exact name it refuses and tells you what to type. It also refuses a commit for which CI on
-`main` is not green (D-124). It asks GitHub with `gh`, so log in once with `gh auth login`.
+Without the exact name it refuses and tells you what to type. It also refuses a commit for which CI is
+not green on its pull request, or that holds other files than were tested (D-124, D-145). With
+`--browser-tests-from-ci` it takes the browser tests from there. It asks GitHub with `gh`, so log in once with `gh auth login`.
 Cloudflare creates the DNS records and the certificates by itself. That can take a few minutes, during which
 a browser may show a certificate error.
 
@@ -104,7 +105,10 @@ So do not move the site to a host without https later.
 
 ## 9. Verify
 
-On GitHub: Actions, "Live checks", "Run workflow", site **production**. It compares every file with the
+Right after publishing: `pnpm test:smoke:production`, under a minute. It asks for every page, checks the
+headers, the redirects and the sitemap, and runs three tools.
+
+The weekly run checks everything. To do that now, on GitHub: Actions, "Live checks", "Run workflow", site **production**. It compares every file with the
 source, checks the headers, the redirect to https, the settings of step 3 and the tools in three
 browsers. Or on this computer: `pnpm build:production`, then `pnpm test:live:production`.
 

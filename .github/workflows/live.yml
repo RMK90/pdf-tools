@@ -1,6 +1,7 @@
 name: Live checks
 
-# By hand only. Not a required check: it tests what is on Cloudflare, which a pull request does not
+# Every live check, by hand, and once a week from weekly.yml. After a deployment only the short ones run,
+# "pnpm test:smoke". Not a required check: it tests what is on Cloudflare, which a pull request does not
 # change. It reads from the live site which commit is deployed and checks that one, so it can be
 # started from any branch at any time.
 on:
@@ -11,6 +12,11 @@ on:
         type: choice
         options: [staging, production]
         default: staging
+  workflow_call:
+    inputs:
+      site:
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -45,6 +51,7 @@ jobs:
           ref: ${{ needs.revision.outputs.revision }}
           persist-credentials: false
       - uses: ./.github/actions/setup
+      # Not the shared action: the commit that is live may be older than it.
       - id: playwright
         run: echo "version=$(pnpm exec playwright --version | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
       - id: browsers

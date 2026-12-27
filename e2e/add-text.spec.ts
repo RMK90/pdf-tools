@@ -82,7 +82,7 @@ const lines = {
 } as const;
 
 for (const locale of both) {
-  test(`${locale}: text, a mark and the date are added, without any network activity`, async ({
+  test(`${locale}: text, a mark and the date are added, without any network activity @cross`, async ({
     page,
   }) => {
     let frame = page.mainFrame();
@@ -193,7 +193,7 @@ test('what was placed follows the pointer, three times in a row', async ({ page 
   }
 });
 
-test('a text is dragged, resized, changed and removed, and each can be undone', async ({
+test('a text is dragged, resized, changed and removed, and each can be undone @cross', async ({
   page,
 }) => {
   const { frame, ui } = await open(page, 'ar');
@@ -311,7 +311,9 @@ test('bold is switched while typing, by its keys and by its button, and typing g
   expect(fontsOf(bytes).every((font) => font.endsWith('-Bold'))).toBe(true);
 });
 
-test('text is added, moved, changed and removed with the keyboard alone', async ({ page }) => {
+test('text is added, moved, changed and removed with the keyboard alone @cross', async ({
+  page,
+}) => {
   const { frame, ui } = await open(page);
   await ui.add.focus();
   await page.keyboard.press('Enter');

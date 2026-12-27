@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { loadSiteConfig } from '@pdf-tools/config';
 import { checkBuild, readBuild } from './check-build.ts';
-import { ciProblem, skipsBrowserTests, type WorkflowRun } from './ci-state.ts';
+import { ciProblem, skipsBrowserTests, testedCommit, type WorkflowRun } from './ci-state.ts';
 import { withoutSiteSettings, type Target } from './targets.ts';
 import { workerConfig } from './worker-config.ts';
 
@@ -79,36 +79,45 @@ export function checkSource({ mainOnly }: { mainOnly: boolean }): void {
   }
 }
 
-/** The runs on "main" for this very commit. Needs the GitHub CLI. */
+/** The runs for the pull request that this commit merged, if both hold the same files (D-145). */
 function runsOfCi(): readonly WorkflowRun[] {
-  const { output: commit } = git('rev-parse', 'HEAD');
+  const at = (name: string) => {
+    const { ok, output } = git('rev-parse', '--verify', '--quiet', name);
+    return ok ? output : undefined;
+  };
+  // The first parent of a merge is "main" before it, the second the end of the pull request.
+  const [commit, tree] = [at('HEAD^2'), at('HEAD^2^{tree}')];
+  const tested = testedCommit({
+    tree: at('HEAD^{tree}') ?? '',
+    head: commit === undefined || tree === undefined ? undefined : { commit, tree },
+  });
   const { status, stdout } = spawnSync(
     'gh',
-    ['run', 'list', '--branch=main', `--commit=${commit}`, '--json=name,status,conclusion'],
+    ['run', 'list', '--event=pull_request', `--commit=${tested}`, '--json=name,status,conclusion'],
     { encoding: 'utf8' },
   );
   if (status !== 0) fail('GitHub did not say how CI went. Run "gh auth status" and try again.');
   return JSON.parse(stdout) as WorkflowRun[];
 }
 
-/** Production takes only a commit that CI on "main" found good (D-124). */
-export function checkCi(): void {
-  const problem = ciProblem(runsOfCi());
-  if (problem !== undefined) fail(`${problem} Nothing was uploaded.`);
-  console.log('CI on "main" is green for this commit.');
-}
-
-function leavesBrowserTestsToCi(): boolean {
+function orFail<Answer>(ask: () => Answer): Answer {
   try {
-    return skipsBrowserTests(process.argv.slice(2), runsOfCi);
+    return ask();
   } catch (error) {
     return fail(error instanceof Error ? error.message : String(error));
   }
 }
 
+/** Production takes only a commit that CI found good (D-124, D-145). */
+export function checkCi(): void {
+  const problem = orFail(() => ciProblem(runsOfCi()));
+  if (problem !== undefined) fail(`${problem} Nothing was uploaded.`);
+  console.log('CI is green for the pull request of this commit, and both hold the same files.');
+}
+
 /** The same checks as CI, on a development build. The browser tests may be those of CI (D-144). */
 export async function checkEverything(): Promise<void> {
-  const isTestedByCi = leavesBrowserTestsToCi();
+  const isTestedByCi = orFail(() => skipsBrowserTests(process.argv.slice(2), runsOfCi));
   const local = withoutSiteSettings(process.env);
   await step(
     'Checks',
@@ -117,7 +126,7 @@ export async function checkEverything(): Promise<void> {
   );
   await step('Development build', ['pnpm build'], local);
   if (isTestedByCi) {
-    console.log('\nBrowser tests: passed in CI on "main" for this commit.');
+    console.log('\nBrowser tests: passed in CI for the pull request of this commit.');
     await step('Budget', ['pnpm budget:check'], local);
   } else {
     await step('Browser tests and budget', ['pnpm test:e2e', 'pnpm budget:check'], local);

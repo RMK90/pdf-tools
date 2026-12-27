@@ -38,7 +38,7 @@ import { pages } from './site.ts';
 /** The tools of docs/tools/images.md. */
 for (const locale of both) {
   test.describe(`pictures, in ${locale}`, () => {
-    test('become a PDF, each kind the right way up, without any network activity', async ({
+    test('become a PDF, each kind the right way up, without any network activity @cross', async ({
       page,
     }) => {
       let { frame, ui } = {
@@ -78,7 +78,7 @@ for (const locale of both) {
       await expect(frame.locator('html')).toHaveAttribute('dir', locales[locale].dir);
     });
 
-    test('get another size and fit a limit, without the engine or any network activity', async ({
+    test('get another size and fit a limit, without the engine or any network activity @cross', async ({
       page,
     }) => {
       let { frame, ui } = {
@@ -112,7 +112,9 @@ for (const locale of both) {
       });
     });
 
-    test('are made from the pages of a PDF, without any network activity', async ({ page }) => {
+    test('are made from the pages of a PDF, without any network activity @cross', async ({
+      page,
+    }) => {
       let { frame, ui } = {
         frame: page.mainFrame(),
         ui: controls(page.mainFrame(), locale, 'merge'),
@@ -184,7 +186,7 @@ for (const locale of both) {
 const variantsOf = (id: string) => pages.filter((page) => page.tool?.id === id && page.variant);
 
 for (const { id, path, locale, variant } of variantsOf('resize-image')) {
-  test(`${path} starts at its size and gives it, without any network activity`, async ({
+  test(`${path} starts at its size and gives it, without any network activity @cross`, async ({
     page,
   }) => {
     const options = variant?.options as { kilobytes?: number; width?: number; height?: number };
@@ -212,7 +214,9 @@ for (const { id, path, locale, variant } of variantsOf('resize-image')) {
 }
 
 /** Chromium answers "toBlob" in an idle moment, or after 1 to 7 seconds, for each of many tries. */
-test('resizing does not wait for a moment in which the browser is idle', async ({ page }) => {
+test('resizing does not wait for a moment in which the browser is idle @cross', async ({
+  page,
+}) => {
   await page.addInitScript(() => {
     HTMLCanvasElement.prototype.toBlob = () => undefined;
   });
@@ -224,7 +228,7 @@ test('resizing does not wait for a moment in which the browser is idle', async (
 });
 
 for (const { id, path, locale, variant } of variantsOf('images-to-pdf')) {
-  test(`${path} makes a PDF of its kind of picture, without any network activity`, async ({
+  test(`${path} makes a PDF of its kind of picture, without any network activity @cross`, async ({
     page,
   }) => {
     const kinds: Record<string, ReturnType<typeof picture>> = {
@@ -255,7 +259,9 @@ for (const { id, path, locale, variant } of variantsOf('images-to-pdf')) {
 }
 
 for (const { id, path, locale, variant } of variantsOf('pdf-to-images')) {
-  test(`${path} makes pictures of its kind, without any network activity`, async ({ page }) => {
+  test(`${path} makes pictures of its kind, without any network activity @cross`, async ({
+    page,
+  }) => {
     const format = variant?.id ?? '';
     let { frame, ui } = notOpenYet(page, locale, id);
     await expectNoNetwork(page, {
@@ -387,7 +393,7 @@ test('a page too large for a picture is refused, and works at a lower resolution
   expect(sizeOf(bytes)).toEqual([3000, 3000]);
 });
 
-test('the picture tools work with the keyboard alone', async ({ page }) => {
+test('the picture tools work with the keyboard alone @cross', async ({ page }) => {
   const { frame, ui } = await open(page, 'resize-image');
   await chooseFiles(frame, [photo()]);
   await ui.number('width').focus();

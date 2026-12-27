@@ -66,7 +66,7 @@ function sizeOf(pdf: ReturnType<typeof openPdf>, page: number) {
 }
 
 for (const locale of both) {
-  test(`crop, ${locale}: by a box drawn on the page, without any network activity`, async ({
+  test(`crop, ${locale}: by a box drawn on the page, without any network activity @cross`, async ({
     page,
   }) => {
     let frame = page.mainFrame();
@@ -95,7 +95,7 @@ for (const locale of both) {
     });
   });
 
-  test(`metadata, ${locale}: changed, then removed, without any network activity`, async ({
+  test(`metadata, ${locale}: changed, then removed, without any network activity @cross`, async ({
     page,
   }) => {
     let frame = page.mainFrame();
@@ -279,7 +279,7 @@ test('the arrow keys move the box, and change its size with Shift', async ({ pag
   await save(page, frame, ui);
 });
 
-test('both work with the keyboard alone', async ({ page }) => {
+test('both work with the keyboard alone @cross', async ({ page }) => {
   const crop = await open(page, 'crop', 'en', pdfFile('report.pdf', 1));
   await crop.ui.field('top').focus();
   await page.keyboard.press('ControlOrMeta+a');

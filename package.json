@@ -25,6 +25,7 @@
     "test:sizes": "vitest run --config scripts/sizes/vitest.config.ts",
     "sizes:measure": "node scripts/sizes/measure.ts",
     "test:e2e": "playwright test",
+    "test:changed": "node scripts/e2e/changed.ts",
     "pictures:build": "node scripts/design/pictures.ts",
     "notices:build": "node scripts/notices/build.ts",
     "licences:check": "node scripts/licences/check.ts",
@@ -47,6 +48,8 @@
     "check:zone": "node scripts/deploy/zone-probe.ts",
     "build:production": "node scripts/deploy/build-production.ts",
     "deploy:production": "node scripts/deploy/production.ts",
+    "test:smoke": "playwright test --config live/smoke.config.ts",
+    "test:smoke:production": "playwright test --config live/production-smoke.config.ts",
     "test:live": "playwright test --config live/playwright.config.ts",
     "test:live:production": "playwright test --config live/production.config.ts",
     "prepare": "simple-git-hooks"

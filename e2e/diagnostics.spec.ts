@@ -10,7 +10,7 @@ import { press } from './pages-ui.ts';
 /** The panel of measurements for testing on real phones: ?perf=1, never in production. */
 
 for (const { path: toolPath, locale } of mergePages) {
-  test(`${toolPath}?perf=1 shows measurements in the frame, and sends nothing`, async ({
+  test(`${toolPath}?perf=1 shows measurements in the frame, and sends nothing @cross`, async ({
     page,
   }) => {
     const text = diagnosticsText[locale];

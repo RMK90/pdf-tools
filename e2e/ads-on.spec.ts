@@ -130,7 +130,7 @@ for (const { path, id } of samples) {
     }
   });
 
-  test(`${path} sends the strict policy, and still refuses other scripts`, async ({
+  test(`${path} sends the strict policy, and still refuses other scripts @cross`, async ({
     page,
     context,
     request,
@@ -251,7 +251,10 @@ test('going on with another tool leaves the ads as they are and asks for none', 
 
 /** The one that matters most: ads around the tool change nothing about what the tool sends. */
 for (const { path, locale } of mergePages) {
-  test(`${path} sends nothing from the tool while ads around it do`, async ({ page, context }) => {
+  test(`${path} sends nothing from the tool while ads around it do @cross`, async ({
+    page,
+    context,
+  }) => {
     const google = await standInForGoogle(context, { hasChoice: true });
     let frame: Frame = page.mainFrame();
     let before = 0;

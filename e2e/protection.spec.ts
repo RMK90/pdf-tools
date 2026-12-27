@@ -49,7 +49,7 @@ function seen(bytes: Uint8Array, password: string) {
 }
 
 for (const locale of both) {
-  test(`${locale}: a file is locked with a password, without any network activity`, async ({
+  test(`${locale}: a file is locked with a password, without any network activity @cross`, async ({
     page,
   }) => {
     let frame = page.mainFrame();
@@ -90,7 +90,7 @@ for (const locale of both) {
     });
   });
 
-  test(`${locale}: a password that is known is removed, without any network activity`, async ({
+  test(`${locale}: a password that is known is removed, without any network activity @cross`, async ({
     page,
   }) => {
     let frame = page.mainFrame();
@@ -177,7 +177,7 @@ test('limits go without a password, and a free file comes back as it was', async
   expect(new Uint8Array(bytes)).toEqual(fixture('plain').make());
 });
 
-test('a file is locked and unlocked again with the keyboard alone', async ({ page }) => {
+test('a file is locked and unlocked again with the keyboard alone @cross', async ({ page }) => {
   const { frame, ui } = await open(page, 'protect');
   await chooseFiles(frame, [pdfFile('report.pdf', 1)]);
   await ui.first.focus();

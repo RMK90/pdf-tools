@@ -132,7 +132,7 @@ const work: Record<
 for (const locale of both) {
   for (const id of ids) {
     for (const isBold of [false, true])
-      test(`${id}, ${locale}, bold: ${String(isBold)}: the pages show it, without any network activity`, async ({
+      test(`${id}, ${locale}, bold: ${String(isBold)}: the pages show it, without any network activity @cross`, async ({
         page,
       }) => {
         let frame = page.mainFrame();
@@ -232,7 +232,7 @@ function addedInk(before: mupdf.PDFDocument, after: mupdf.PDFDocument): Box {
 }
 
 for (const id of ids) {
-  test(`${id}: the preview shows what is saved, regular and bold`, async ({ page }) => {
+  test(`${id}: the preview shows what is saved, regular and bold @cross`, async ({ page }) => {
     const empty = new mupdf.PDFDocument();
     empty.insertPage(-1, empty.addPage([0, 0, 600, 800], 0, {}, ''));
     const buffer = Buffer.from(empty.saveToBuffer('').asUint8Array().slice());
@@ -352,7 +352,7 @@ test('letters that no font has are refused while typing', async ({ page }) => {
 });
 
 for (const locale of both) {
-  test(`header-footer, ${locale}: what is typed shows in its place, which mirrors`, async ({
+  test(`header-footer, ${locale}: what is typed shows in its place, which mirrors @cross`, async ({
     page,
   }) => {
     const { frame, ui } = await open(page, 'header-footer', locale);
@@ -459,7 +459,7 @@ test('header-footer: a quick start is one press, and leaves other places alone',
   expect(writtenLines(pdf.loadPage(2))).toContain('3');
 });
 
-test('header-footer: works with the keyboard alone', async ({ page }) => {
+test('header-footer: works with the keyboard alone @cross', async ({ page }) => {
   const { frame, ui } = await open(page, 'header-footer');
   const slot = frame.locator('[data-slot=headerCenter]');
   await slot.focus();
@@ -489,7 +489,7 @@ for (const [id, field] of [
   ['watermark', 'text'],
 ] as const) {
   if (id !== 'header-footer')
-    test(`${id}: works with the keyboard alone`, async ({ page }) => {
+    test(`${id}: works with the keyboard alone @cross`, async ({ page }) => {
       const { frame, ui } = await open(page, id);
       await ui.field(field).focus();
       await page.keyboard.press('ControlOrMeta+a');

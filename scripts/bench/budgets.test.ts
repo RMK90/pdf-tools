@@ -35,3 +35,16 @@ test('the median is the middle of the runs, whatever their order', () => {
   expect(medianBy([5, 1, 9, 2, 3], (value) => value)).toBe(3);
   expect(() => medianBy([], (value: number) => value)).toThrow();
 });
+
+test('a slower computer may take longer by a factor, but never use more memory', () => {
+  const measured = [
+    { what: 'WebKit, longest stall (ms)', value: 390, budget: budgets.mainThreadStall },
+    { what: 'WebKit, opening (ms)', value: 410, budget: budgets.mainThreadStall },
+    { what: 'compress, 200 MB, engine memory (MB)', value: 1201, budget: 1200 },
+  ];
+  expect(overBudget(measured, 4)).toEqual([
+    'WebKit, opening (ms): 410 is over 4 times the budget of 100',
+    'compress, 200 MB, engine memory (MB): 1201 is over the budget of 1200',
+  ]);
+  expect(overBudget(measured)).toHaveLength(3);
+});

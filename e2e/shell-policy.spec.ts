@@ -5,7 +5,7 @@ import { config, samplePages } from './site.ts';
 /** Without ads, pages allow scripts and frames of this site only. With ads: e2e/ads-on.spec.ts. */
 
 for (const { path } of samplePages) {
-  test(`${path} sends the policy`, async ({ request }) => {
+  test(`${path} sends the policy @cross`, async ({ request }) => {
     const headers = (await request.get(path)).headers();
     expect(headers['content-security-policy']?.split('; ')).toEqual([
       "script-src 'self'",
@@ -15,7 +15,7 @@ for (const { path } of samplePages) {
     ]);
   });
 
-  test(`${path} blocks scripts and frames from hosts that are not on the list`, async ({
+  test(`${path} blocks scripts and frames from hosts that are not on the list @cross`, async ({
     page,
   }) => {
     const requested: string[] = [];
@@ -55,7 +55,7 @@ for (const { path } of samplePages) {
   });
 }
 
-test('nothing on a page asks another site for anything', async ({ page }) => {
+test('nothing on a page asks another site for anything @cross', async ({ page }) => {
   const origins = new Set<string>();
   page.on('request', (request) => origins.add(new URL(request.url()).origin));
   for (const { path } of samplePages) {

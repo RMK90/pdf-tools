@@ -68,7 +68,7 @@ for (const locale of ['en', 'ar'] as const) {
   const forward = locales[locale].dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
 
   test.describe(`reorder in ${locale}`, () => {
-    test('a page is dragged from anywhere on its tile, and shows where it lands', async ({
+    test('a page is dragged from anywhere on its tile, and shows where it lands @cross', async ({
       page,
     }, info) => {
       test.skip(isMobile(info.project.name), 'A mouse');
@@ -155,7 +155,7 @@ for (const locale of ['en', 'ar'] as const) {
       });
     });
 
-    test('works by keyboard alone', async ({ page }) => {
+    test('works by keyboard alone @cross', async ({ page }) => {
       await flow(page, locale, async (frame, ui) => {
         await ui.focused.focus();
         await page.keyboard.press(`Alt+${forward}`);
@@ -200,7 +200,9 @@ for (const locale of ['en', 'ar'] as const) {
       await expect(file).toBeFocused();
     });
 
-    test('a finger held on a page picks it up, and taps choose pages', async ({ page }, info) => {
+    test('a finger held on a page picks it up, and taps choose pages @cross', async ({
+      page,
+    }, info) => {
       test.skip(!isMobile(info.project.name), 'A touch screen');
       await flow(page, locale, async (frame, ui) => {
         await frame.locator('.page-scroller').scrollIntoViewIfNeeded();

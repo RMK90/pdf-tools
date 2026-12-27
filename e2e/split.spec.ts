@@ -109,7 +109,9 @@ for (const locale of ['en', 'ar'] as const) {
   const forward = locales[locale].dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
 
   test.describe(`split in ${locale}`, () => {
-    test('Shift-click and dragging across pages add runs of pages', async ({ page }, info) => {
+    test('Shift-click and dragging across pages add runs of pages @cross', async ({
+      page,
+    }, info) => {
       test.skip(isMobile(info.project.name), 'A mouse and a keyboard');
       await flow(
         page,
@@ -467,7 +469,9 @@ for (const locale of ['en', 'ar'] as const) {
       );
     });
 
-    test('works by keyboard alone, from the pages to the list of files', async ({ page }, info) => {
+    test('works by keyboard alone, from the pages to the list of files @cross', async ({
+      page,
+    }, info) => {
       test.skip(isMobile(info.project.name), 'A keyboard');
       await flow(
         page,

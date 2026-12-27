@@ -48,7 +48,7 @@ const textsOf = (bytes: Uint8Array) => {
 };
 
 for (const locale of both) {
-  test(`${locale}: numbers go on from file to file, without any network activity`, async ({
+  test(`${locale}: numbers go on from file to file, without any network activity @cross`, async ({
     page,
   }) => {
     let { frame, ui } = { frame: page.mainFrame(), ui: controls(page.mainFrame(), locale) };

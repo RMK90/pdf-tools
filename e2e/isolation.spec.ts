@@ -91,7 +91,10 @@ const attempt = (page: Page, attack: string) =>
     }
   })()`);
 
-test('the shell cannot read the document of the frame', async ({ page }) => {
+// On a real network, a rerouted request can still be under way when a test ends.
+test.afterEach(({ page }) => page.unrouteAll({ behavior: 'ignoreErrors' }));
+
+test('the shell cannot read the document of the frame @cross', async ({ page }) => {
   const frame = await openTool(page);
   await chooseFiles(frame, files());
   // A page preview, to have a canvas worth stealing.
@@ -120,7 +123,7 @@ test('the shell cannot read the document of the frame', async ({ page }) => {
   ).toBe('TypeError');
 });
 
-test('the shell does not notice files being picked, dropped or pasted', async ({
+test('the shell does not notice files being picked, dropped or pasted @cross', async ({
   page,
   browserName,
 }, testInfo) => {
@@ -163,7 +166,7 @@ test('the shell does not notice files being picked, dropped or pasted', async ({
   }
 });
 
-test('the shell cannot read or revoke the result, even with its exact address', async ({
+test('the shell cannot read or revoke the result, even with its exact address @cross', async ({
   page,
 }) => {
   const frame = await openTool(page);
@@ -207,7 +210,7 @@ test('the shell cannot read or revoke the result, even with its exact address', 
   expect(saved.subarray(0, 5).toString()).toBe('%PDF-');
 });
 
-test('the shell cannot read the storage of the frame', async ({ page }, testInfo) => {
+test('the shell cannot read the storage of the frame @cross', async ({ page }, testInfo) => {
   const frame = await openTool(page);
   const written = await frame.evaluate(async (secret) => {
     const stores: Record<string, () => unknown> = {
@@ -268,7 +271,7 @@ test('the shell cannot read the storage of the frame', async ({ page }, testInfo
   expect(await frame.evaluate(() => document.cookie)).toBe('');
 });
 
-test('the shell cannot load files of the tool origin', async ({ page }) => {
+test('the shell cannot load files of the tool origin @cross', async ({ page }) => {
   const frame = await openTool(page);
   await chooseFiles(frame, files());
   // The timing API does not list what the frame loaded.
@@ -310,7 +313,7 @@ test('the shell cannot load files of the tool origin', async ({ page }) => {
   ).toBe('reached: ');
 });
 
-test('messages from the frame carry nothing about the documents', async ({ page }) => {
+test('messages from the frame carry nothing about the documents @cross', async ({ page }) => {
   const frame = await openTool(page);
   await injectListeners(page);
   await chooseFiles(frame, files());
@@ -332,7 +335,7 @@ test('messages from the frame carry nothing about the documents', async ({ page 
   ]);
 });
 
-test('messages from the shell cannot reset or steer a tool in use', async ({ page }) => {
+test('messages from the shell cannot reset or steer a tool in use @cross', async ({ page }) => {
   const frame = await openTool(page);
   await chooseFiles(frame, files());
   await page.evaluate((origin) => {
@@ -353,7 +356,7 @@ test('messages from the shell cannot reset or steer a tool in use', async ({ pag
   await expect(controls(frame, 'en').rows).toHaveCount(2);
 });
 
-test('the policy blocks a third-party script inside the frame', async ({ page }) => {
+test('the policy blocks a third-party script inside the frame @cross @smoke', async ({ page }) => {
   let requested = false;
   await page.context().route('https://ads.example/**', async (route) => {
     requested = true;
@@ -382,7 +385,7 @@ test('the policy blocks a third-party script inside the frame', async ({ page })
   expect(requested).toBe(false);
 });
 
-test('no other site can embed the tool', async ({ page }) => {
+test('no other site can embed the tool @cross @smoke', async ({ page }) => {
   await page.route('http://other.example/', (route) =>
     route.fulfill({ contentType: 'text/html', body: `<iframe src="${toolOrigin}/"></iframe>` }),
   );
@@ -394,7 +397,7 @@ test('no other site can embed the tool', async ({ page }) => {
   expect(requested.filter((url) => url.includes('/assets/'))).toEqual([]);
 });
 
-test('the tool origin sends its headers', async ({ request }) => {
+test('the tool origin sends its headers @cross @smoke', async ({ request }) => {
   const document = (await request.get(`${toolOrigin}/`)).headers();
   expect(document['content-security-policy']).toContain("default-src 'none'");
   expect(document).toMatchObject({
