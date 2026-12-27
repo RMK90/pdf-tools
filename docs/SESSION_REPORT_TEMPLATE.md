@@ -23,11 +23,12 @@ Output this at the end of every session, filled in, as a single Markdown block t
 | --- | --- | --- |
 
 ## Test results
-- Unit: <passed>/<total>
-- Golden file: <passed>/<total>
-- E2E: Chromium <p>/<t>, Firefox <p>/<t>, WebKit <p>/<t>
-- Corpus run: <pass rate, or "not run">
-- CI on main: <green | red, with link>
+<Only links, and the counts of what ran.>
+- Last weekly run: <green | red, with link>
+- Before the push, `pnpm test:changed`: unit <passed>, browser tests <passed>, <skipped>
+- CI of the pull request: <link>, browser tests <passed>, <skipped>
+- Smoke, after a publication: staging <passed>, public site <passed>
+- Benchmarks and corpus run: <only if they ran>
 
 ## Dependencies added or changed
 | Name | Version | Licence | Verified at | Why |

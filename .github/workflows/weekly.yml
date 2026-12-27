@@ -8,8 +8,6 @@ on:
   schedule:
     - cron: '17 3 * * 1'
   workflow_dispatch:
-  push: # TEMPORARY
-    branches: [s27b-lighter-checks]
 
 permissions:
   contents: read
@@ -92,7 +90,11 @@ jobs:
         with:
           packages: chromium firefox webkit
       - run: pnpm build
+      # These computers are two to three times slower than the one the budgets were set on. A warning says
+      # what is over its budget, and only four times as much fails. Memory has to keep to its budget.
       - run: pnpm ${{ matrix.bench }}
+        env:
+          BENCH_SLOWER: 4
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

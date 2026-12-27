@@ -6,6 +6,52 @@
 | Golden | Synthetic, from `fixtures/` | Node, Chromium, Firefox, WebKit | `pnpm test`, `pnpm test:e2e` |
 | Corpus | Private library | Node, on the owner's computer only | `pnpm corpus:run` |
 
+## What runs when
+
+Decided in S27b (D-145 to D-150). Each check runs once for a change, at the place that is fastest for it.
+
+| When | What | Where |
+| --- | --- | --- |
+| Before a push | `pnpm test:changed`: the unit tests, and in Chromium the browser tests that the change calls for, with everything marked `@cross` | This computer. Never the five browser projects |
+| Pull request | Lint, types, unit tests, licences, the production dry run. Chromium and the phone profile in full, dark as listed, Firefox and WebKit what is marked `@cross`. Largest Contentful Paint. `pnpm bench --ci` only if `scripts/ci/speed.ts` says that the change can alter speed | GitHub |
+| After the merge | Nothing: `main` holds the files that were tested, and the deployment checks that | |
+| Deployment | Lint, types, unit tests, licences, budgets and the checks of the build, with `--browser-tests-from-ci` | This computer |
+| After each deployment | `pnpm test:smoke` for staging, `pnpm test:smoke:production` for the public site, each under a minute | This computer |
+| Monday, 03:17 UTC, and by hand | Every browser test in all five projects, all live checks of the public site, all benchmarks | GitHub, `weekly.yml` |
+
+- **Never left out of a run with browser tests:** the proofs that a tool sends nothing, with and without ads, the headers
+  and policies, and the golden files. They are marked `@cross`, and `scripts/e2e/tags.test.ts` fails when one is not. The
+  licence check is part of every pull request, deployment and weekly run. The guard before a deployment always runs.
+- **`@cross` in the title of a test** also makes it run in Firefox and WebKit on a pull request. Mark a test for a new
+  tool's whole flow, for dragging, for the layout from right to left, and for whatever browsers do differently.
+- **`@smoke`** marks what runs on the real sites after a deployment.
+- **A failed browser test on GitHub:** run and fix that file alone. If it passes when run alone, note it in the report.
+- **Benchmarks on this computer** only after a change of the engine, the workers, the grid of pages or the viewer.
+- **`pnpm test:changed --list`** says what would run. `scripts/e2e/choose.ts` holds the rules: a shared package, the tool
+  frame or a place that it does not know runs all of Chromium.
+
+### The weekly run
+
+`gh run list --workflow=weekly.yml --limit=1` shows the last one, and every session looks at it first. A failure there is
+reported before any other work: it may be on the public site already, since a fault that only Firefox or WebKit
+shows outside `@cross` is found here and not on the pull request. To start it by hand: `gh workflow run weekly.yml`.
+GitHub stops a schedule after 60 days without a commit.
+
+**Its benchmarks are judged more mildly.** The computers of GitHub were two to three times slower than the owner's in the
+first run (S27b): `bench:mobile`, `bench:ui`, `bench:pages` and `bench:tools` were over their budgets there, with nothing wrong. So
+`BENCH_SLOWER=4` makes a time over its budget a warning on the page of the run, and only four times the budget fails.
+Memory has to keep to its budget. The budgets of `SPECS.md` 5.3 themselves hold on this computer: run the
+benchmark here when a warning grows from week to week, and after a change that can alter speed. `bench:live`, which has no
+budgets and measures staging, stays by hand.
+
+### Why CI does not run again on `main`
+
+Branch protection takes only a branch that is up to date with `main`, so the merge has exactly the files of the tested
+commit. The deployment does not trust that: it compares both by Git's name for their files (`HEAD^{tree}`), and asks
+GitHub for the run of that pull request. It refuses a commit that was not merged from a pull request, one with other files,
+and one whose run is missing, unfinished or failed (`scripts/deploy/ci-state.ts`). A pull request that changes only text
+passes without browser tests, and may be published (D-144).
+
 ## Fixtures
 
 `fixtures/index.ts` lists every small document. They are written on demand, byte for byte the same each time, and never committed. The PDF structure and the encryption are hand-written from the standard, so a fixture does not repeat the engine's own mistakes. Two exceptions: MuPDF encodes the JPEG data, and draws the picture for the scanned pages.
@@ -46,14 +92,14 @@ What differs, and is therefore not covered by a corpus run:
 - at least one.
 
 With 24 processors and 17 GB free that is 6, and on GitHub 2. Six browsers together were measured at up to 6.2 GB; tests
-with large files take more. `E2E_WORKERS=3` sets the number by hand. On GitHub, Firefox and WebKit run in two parts each,
-side by side, and the required check `e2e` passes only when all parts passed.
+with large files take more. `E2E_WORKERS=3` sets the number by hand. On GitHub, Chromium runs in three parts and the phone
+profile in two, side by side, and the required check `e2e` passes only when all parts passed.
 
 ## Pull requests that change only text
 
 The first job of CI, `changes`, looks at the files of a pull request (`scripts/ci/text-only.ts`). If no build and no test
 reads any of them, `unit`, `build`, `production-dry-run`, `licences` and the browser tests are skipped. `lint` and
-`typecheck` always run. A push to `main` always runs everything.
+`typecheck` always run.
 
 - **Skipped for:** `docs/sessions/`, the markdown in `docs/spikes/` and `docs/tools/`, the markdown at the top of the repo,
   and the documents that `text-only.ts` names. Checked on 2026-12-25: with all of them deleted, the build gives
@@ -79,11 +125,17 @@ Google from the pages, none from the tool, and that our policy refuses nothing.
 
 ## Checking staging
 
-`pnpm test:live` checks what is deployed on staging: every file byte for byte, with its headers, and
-the browser tests that need a real host. Each page carries the commit it was built from, in its link
+`pnpm test:smoke` is for right after a deployment. It asks for every page and one file of each other
+kind and compares them byte for byte, with all headers, checks the redirects, the sitemap and unknown addresses, and runs a
+tool on each kind of engine without a network: merge (PDF), compare (the larger engine) and convert-image (pictures).
+Merge also runs in WebKit, and in Firefox where no security software changes what it receives, so not on the owner's
+computer. `pnpm test:smoke:production` does the same for the public site.
+
+`pnpm test:live` checks everything on staging: every file byte for byte, with its headers, and
+the browser tests that need a real host, in three browsers. Each page carries the commit it was built from, in its link
 to the source, so the comparison is only right against a build of that commit.
 
-On GitHub, start the workflow "Live checks" by hand, from any branch. Its first job reads
+On GitHub, the weekly run does this for the public site. Or start the workflow "Live checks" by hand, from any branch. Its first job reads
 the commit from the live shell (`scripts/deploy/live-revision.ts`), accepts only a full commit id of
 this repository, and the second job checks out and builds that commit before it compares. It can run
 at any time, not only right after a deploy. Locally, run `pnpm test:live` from the deployed commit.

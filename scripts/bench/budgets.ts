@@ -45,23 +45,34 @@ export function medianBy<Run>(runs: readonly Run[], value: (run: Run) => number)
   return middle;
 }
 
-/** What went over its budget, one line each. */
-export function overBudget(measured: readonly Measured[]): string[] {
-  return measured
-    .filter(({ value, budget }) => value !== undefined && value > budget)
-    .map(
-      ({ what, value, budget }) =>
-        `${what}: ${String(value)} is over the budget of ${String(budget)}`,
-    );
+/**
+ * What went over its budget, one line each. A slower computer may take longer by a factor. Memory does
+ * not depend on the computer, so its budget holds everywhere.
+ */
+export function overBudget(measured: readonly Measured[], slower = 1): string[] {
+  return measured.flatMap(({ what, value, budget }) => {
+    const factor = /memory/i.test(what) ? 1 : slower;
+    if (value === undefined || value <= budget * factor) return [];
+    const limit = factor === 1 ? 'the budget' : `${String(factor)} times the budget`;
+    return [`${what}: ${String(value)} is over ${limit} of ${String(budget)}`];
+  });
 }
 
-/** Prints what went over and makes the command fail, so that a benchmark enforces its budgets. */
+/**
+ * Prints what went over and makes the command fail, so that a benchmark enforces its budgets. The weekly
+ * run sets BENCH_SLOWER, since the computers of GitHub are two to three times slower and uneven
+ * (docs/TESTING.md). There, what is only over the budget itself becomes a warning.
+ */
 export function enforce(measured: readonly Measured[]): void {
-  const over = overBudget(measured);
-  if (over.length === 0) {
+  const slower = Number(process.env.BENCH_SLOWER ?? 1);
+  if (!(slower >= 1)) throw new Error('BENCH_SLOWER has to be a number of at least 1');
+  const over = overBudget(measured, slower);
+  const slow = overBudget(measured);
+  if (slower > 1) for (const line of slow) console.log(`::warning::${line}`);
+  if (slow.length === 0) {
     console.log(`All ${String(measured.length)} measurements are within the budgets of SPECS 5.3.`);
-    return;
   }
+  if (over.length === 0) return;
   console.error(['Over budget (SPECS 5.3):', ...over.map((line) => `- ${line}`)].join('\n'));
   process.exitCode = 1;
 }

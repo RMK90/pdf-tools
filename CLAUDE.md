@@ -16,10 +16,11 @@ Full spec: `SPECS.md`. Phases and gates: `ROADMAP.md`. Decisions: `DECISIONS.md`
 
 ## Read order, every session
 
-1. `PROJECT_STATE.md`
-2. The session prompt from the owner
-3. The `SPECS.md` sections the task touches
-4. `DECISIONS.md` if the task touches a recorded decision
+1. The last weekly run: `gh run list --workflow=weekly.yml --limit=1`. If it failed, find out why and tell the owner before any other work
+2. `PROJECT_STATE.md`
+3. The session prompt from the owner
+4. The `SPECS.md` sections the task touches
+5. `DECISIONS.md` if the task touches a recorded decision
 
 ## Hard rules
 
@@ -92,7 +93,7 @@ docs/                Project documents
 
 ## Commands
 
-Keep this list current when scripts change. `test:e2e` and `budget:check` read the output of `build`, so build first. `dev` serves the site on port 4321 and the tool frame on port 4322. `bench` takes about 90 seconds; `bench --ci` uses small files only. `bench:ui` measures the merge tool through its interface and takes one to two minutes; `bench:pages` measures the grid of pages, the page tools, splitting 2,000 pages into 2,000 files and dragging a page, and takes about two minutes; with `--paint` it measures only the Largest Contentful Paint, as CI does, and with `--text` only typing and saving text. Both need `build` first. `bench:compress` measures compression in every browser and takes about a minute. `bench:tools <id>` measures a tool in every browser as `scripts/bench/tool-cases.ts` says, half a minute each, and needs `build` first. `bench:mobile` measures three tools on an emulated slow phone and slow 4G in about a minute; it needs `build` first. Every benchmark fails when a budget of `SPECS.md` 5.3 is exceeded, and saves a trace of a run that stalled in `bench-traces/`, to open in `chrome://tracing`. `test:e2e` needs `pnpm exec playwright install` once per Playwright version. It chooses how many browsers run at a time from the processors and the free memory, see `docs/TESTING.md`; `E2E_WORKERS=3` overrides that, also for the tests of a deployment. `competitor:kit` makes the files and the sheet of the competitor test and `competitor:score` scores what the owner has downloaded, see `docs/COMPETITOR_TEST.md`; no script ever contacts another site. The three `corpus:` commands need the private library and never run in CI, see `docs/TEST_LIBRARY.md`. `sizes:measure` measures again what the pages for exact sizes say and `test:sizes` checks it, each in one to two minutes, see `docs/tools/measured-sizes.md`. `build` and `dev` run `notices:build` first. `pictures:build` makes the icons and the pictures for sharing again, after a change of the name, the mark, its colours or the line `share.line`; a test says when. `SITE_ENV` (`development`, `staging`, `production`) chooses the build; a published one needs `SHELL_ORIGIN` and `TOOL_ORIGIN`, and `build` refuses one that holds a local address. `build:staging` makes the staging build of both sites into `dist-staging`. `deploy:staging` needs `pnpm exec wrangler login` on this computer, a clean tree and a pushed commit: it runs every check, builds into `dist-staging` and uploads both sites. With `--browser-tests-from-ci`, both deployments leave out their own browser tests, and refuse unless CI on `main` passed for that commit (D-144). `test:live` and `bench:live` check and measure what is on staging; they never run in CI. `deploy:production` publishes the public site, see `docs/LAUNCH.md`: only with `--confirm=<host name>`, only from `main`, only when CI on `main` is green for that commit, and never on your own initiative. CI runs it with `--dry-run --example`. `check:zone` puts a small page on the public domain, checks the settings there and removes it: only when the owner asks. Its settings are in `scripts/deploy/production.env`.
+Keep this list current when scripts change. `test:e2e` and `budget:check` read the output of `build`, so build first. `dev` serves the site on port 4321 and the tool frame on port 4322. `bench` takes about 90 seconds; `bench --ci` uses small files only. `bench:ui` measures the merge tool through its interface and takes one to two minutes; `bench:pages` measures the grid of pages, the page tools, splitting 2,000 pages into 2,000 files and dragging a page, and takes about two minutes; with `--paint` it measures only the Largest Contentful Paint, as CI does, and with `--text` only typing and saving text. Both need `build` first. `bench:compress` measures compression in every browser and takes about a minute. `bench:tools <id>` measures a tool in every browser as `scripts/bench/tool-cases.ts` says, half a minute each, and needs `build` first. `bench:mobile` measures three tools on an emulated slow phone and slow 4G in about a minute; it needs `build` first. Every benchmark fails when a budget of `SPECS.md` 5.3 is exceeded, and saves a trace of a run that stalled in `bench-traces/`, to open in `chrome://tracing`. `test:e2e` needs `pnpm exec playwright install` once per Playwright version. It chooses how many browsers run at a time from the processors and the free memory, see `docs/TESTING.md`; `E2E_WORKERS=3` overrides that, also for the tests of a deployment. `competitor:kit` makes the files and the sheet of the competitor test and `competitor:score` scores what the owner has downloaded, see `docs/COMPETITOR_TEST.md`; no script ever contacts another site. The three `corpus:` commands need the private library and never run in CI, see `docs/TEST_LIBRARY.md`. `sizes:measure` measures again what the pages for exact sizes say and `test:sizes` checks it, each in one to two minutes, see `docs/tools/measured-sizes.md`. `build` and `dev` run `notices:build` first. `pictures:build` makes the icons and the pictures for sharing again, after a change of the name, the mark, its colours or the line `share.line`; a test says when. `SITE_ENV` (`development`, `staging`, `production`) chooses the build; a published one needs `SHELL_ORIGIN` and `TOOL_ORIGIN`, and `build` refuses one that holds a local address. `build:staging` makes the staging build of both sites into `dist-staging`. `deploy:staging` needs `pnpm exec wrangler login` on this computer, a clean tree and a pushed commit: it runs every check, builds into `dist-staging` and uploads both sites. With `--browser-tests-from-ci`, both deployments leave out their own browser tests, and refuse unless CI passed for its pull request with the same files (D-144, D-145). `test:changed` is the check before a push. `test:smoke` and `test:smoke:production` check a site right after its deployment, in under a minute, from the deployed commit. `test:live` and `bench:live` check and measure all of staging; a pull request never runs them. `deploy:production` publishes the public site, see `docs/LAUNCH.md`: only with `--confirm=<host name>`, only from `main`, only when CI is green for the pull request of that commit, and never on your own initiative. CI runs it with `--dry-run --example`. `check:zone` puts a small page on the public domain, checks the settings there and removes it: only when the owner asks. Its settings are in `scripts/deploy/production.env`.
 
 ```
 pnpm install
@@ -102,6 +103,7 @@ pnpm lint
 pnpm format
 pnpm typecheck
 pnpm test
+pnpm test:changed
 pnpm test:e2e
 pnpm test:sizes
 pnpm sizes:measure
@@ -121,6 +123,8 @@ pnpm deploy:staging
 pnpm build:production
 pnpm deploy:production
 pnpm check:zone
+pnpm test:smoke
+pnpm test:smoke:production
 pnpm test:live
 pnpm test:live:production
 pnpm bench:live
@@ -146,7 +150,7 @@ Titles, descriptions and addresses follow the rules and lengths of `docs/KEYWORD
 
 Pages, language links, sitemap entries and browser tests follow from the registry. The build fails if text is missing in any locale. UI strings go in `packages/i18n/src/messages/`.
 
-A tool that runs in the browser also needs an end-to-end test that uses `expectNoNetwork` from `e2e/no-network.ts`. Helpers for tests of the page tools are in `e2e/pages-ui.ts`.
+A tool that runs in the browser also needs an end-to-end test that uses `expectNoNetwork` from `e2e/no-network.ts`, with `@cross` in its title. Helpers for tests of the page tools are in `e2e/pages-ui.ts`.
 
 ## Pages for an exact need
 
@@ -177,6 +181,20 @@ A tool that runs in the browser also needs an end-to-end test that uses `expectN
 - What the privacy page says must be true of the code. `statedPrivacyFacts` there repeats its claims about tiers, other companies, analytics, ads and the host, and a build fails when the config differs. Change the text first, then the facts, then the date in `legal` of the config. Do the same when you store something, log something or add a request: no check finds those.
 - The owner has approved both (D-094). Any further change of their text needs the owner's approval.
 - The operator is the domain only while everything is free. A change that adds a paid service must change the operator in the same change (D-093).
+
+## What to run, and when
+
+The table with the reasons is in `docs/TESTING.md`, "What runs when" (D-145 to D-150). In short:
+
+1. **Before a push:** `pnpm test:changed`, once the work is finished. While working, only the unit tests and test files at hand. Never the five browser projects on this computer.
+2. **Pull request:** GitHub runs the suite once. If a test fails there, run and fix that file alone. If it passes alone, note it in the report and go on.
+3. **Merge** when green. Nothing runs again on `main`.
+4. **Publish**, when the prompt says so: `pnpm deploy:staging --browser-tests-from-ci`, `pnpm test:smoke`, then `pnpm deploy:production --confirm=<host name> --browser-tests-from-ci`, `pnpm test:smoke:production`.
+5. **Weekly**, on GitHub: everything in every browser, all live checks of the public site, all benchmarks.
+
+- Benchmarks here only after a change of the engine, the workers, the grid of pages or the viewer.
+- Never leave out: the proofs that a tool sends nothing, with and without ads; the header and policy checks; the golden files; the licence check; the guard before a deployment.
+- A test for the whole flow of a tool, for dragging, for right to left or for something browsers do differently has `@cross` at the end of its title, and so runs in Firefox and WebKit too.
 
 ## Testing the engine
 

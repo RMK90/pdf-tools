@@ -6,7 +6,7 @@
 - Commit range: 02cb26d..b91d537, and the closing pull request
 
 ## Summary for owner
-- Every tool now says in one line what to do first, and the line goes once you have done it.
+- Ten tools now say in one line what to do first, where the page alone does not show it, and the line goes once you have done it (corrected in S27b).
 - No tool hands out an unchanged file any more. The button waits and says what is missing.
 - Unlock is one step. Compare has two named places with a swap button. Resize has three fields. Watermark offers "Draft", "Confidential" and "Copy".
 - On a phone the pages scroll with the page in every tool, three in a row (two in rotate), and what you have to decide comes first.
@@ -23,7 +23,7 @@
 | Split on a phone: a tap on the page enlarges it, no icon | `packages/ui/src/page-grid.tsx` |
 | `SPECS.md` 12, the wording for split | As you approved it |
 | A1. Short names under "Continue with" | `name` in the content of every tool, `e2e/next-tool.spec.ts` |
-| A2. One line for the first action | `packages/ui/src/first-step.tsx`, `e2e/first-visit.spec.ts` |
+| A2. One line for the first action, in the ten tools that need it | `packages/ui/src/first-step.tsx`, `e2e/first-visit.spec.ts` |
 | A3. No result from nothing | `packages/ui/src/unchanged.ts` and its test |
 | A4. Phone: what has to be decided comes first, buttons for a chosen thing only then | `e2e/first-visit.spec.ts` |
 | A5. Chips, one picker for places, no panel scrolls | `packages/ui/src/chips.tsx`. The test measures the five tools at 1280 x 900 |
@@ -83,7 +83,7 @@ None
 ## State files updated
 - PROJECT_STATE.md: yes
 - docs/THIRD_PARTY.md: not needed
-- DECISIONS.md: yes, D-138 to D-143
+- DECISIONS.md: yes, D-138 to D-144
 
 No branch other than `main` and no open PR remains.
 
