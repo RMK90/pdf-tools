@@ -151,6 +151,7 @@ for (const home of homes) {
     // Without its accents, as most people type it.
     es: { size: 'comprimir a 200 KB', other: 'CONTRASEÑA', none: 'cebra' },
     it: { size: 'comprimere a 200 KB', other: 'PASSWORD', none: 'zebra' },
+    fr: { size: 'compresser a 200 Ko', other: 'MOT DE PASSE', none: 'zèbre' },
   }[home.locale];
 
   test(`${home.path} finds tools by name, line and other words`, async ({ page }) => {

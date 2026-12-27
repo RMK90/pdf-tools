@@ -14,6 +14,7 @@ export const it = {
   'home.pageTitle': 'Strumenti PDF gratis online - unire, comprimere e convertire',
   'home.description':
     'Strumenti PDF gratis per unire, comprimere, convertire e firmare, in {languages}. I tuoi documenti non vengono mai condivisi.',
+  'home.languageCount': '{count} lingue',
   'home.intro':
     'Unisci, comprimi, firma e converti PDF gratis. Senza account, e i tuoi documenti non vengono mai condivisi con terzi.',
   'home.eyebrow': 'Funziona nel tuo browser',

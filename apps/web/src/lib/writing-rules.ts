@@ -102,6 +102,24 @@ export const writingRules: Readonly<Record<Locale, WritingRules>> = {
     clicked: /(?<!\p{L})(?:Fai clic su|Tocca) (\p{Lu}[^.]*)/gu,
     limits: LIMITS,
   },
+  fr: {
+    // The first line sells. The second is said in one country only, is English, or is not "vous".
+    banned: new RegExp(
+      `(?<!\\p{L})(?:${[
+        "facile(?:s|ment)?|simplement|rapidement|aisément|sans (?:effort|peine|souci)|en (?:quelques|un seul|un) (?:secondes?|clics?)|instantanément|puissante?s?|intuiti(?:f|ve)s?|parfaite?(?:s|ment)?|d'un simple clic",
+        'courriels?|télévers\\p{L}*|cellulaires?|GSM|natel|septante|huitante|nonante|upload\\p{L}*|digita(?:le?s?|ux)|supportée?s?|PDFs|tu|toi|tes',
+      ].join('|')})(?!\\p{L})`,
+      'iu',
+    ),
+    privacy: /(?<!\p{L})(sur un serveur|hors ligne)(?!\p{L})/iu,
+    ads: /(?<!\p{L})(annonces?|publicités?)(?!\p{L})/iu,
+    outcomes:
+      /(?<!\p{L})(restent?|nette?s?|claire?s?|lisibles?|à peine|suffi(?:t|sent|sante?s?)|assez|différences?|gardent?|imprimer|tien(?:t|nent) (?:dans|bien))(?!\p{L})/iu,
+    typical: /(?<!\p{L})(en général|d'habitude)(?!\p{L})/iu,
+    quoted: /«\u202F([^»]+)\u202F»/g,
+    clicked: /(?<!\p{L})(?:Cliquez sur|Touchez) (\p{Lu}[^.]*)/gu,
+    limits: LIMITS,
+  },
 };
 
 /** What stands in quotation marks and is an example, not something on the screen. In any language. */
@@ -111,6 +129,7 @@ export const examples: readonly string[] = [
   'Page 3 of 12',
   'Página 3 de 12',
   'Pagina 3 di 12',
+  'Page 3 sur 12',
   'صفحة 3 من 12',
   'صفحة ١ من ٩',
 ];

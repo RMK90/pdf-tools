@@ -71,7 +71,7 @@ export function stagingEnv(
     ...Object.fromEntries(shown),
     SITE_ENV: 'staging',
     // Also those that wait for the owner before they go to the public site.
-    SITE_LOCALES: 'en,ar,es,it',
+    SITE_LOCALES: 'en,ar,es,it,fr',
     SHELL_ORIGIN: stagingTargets.shell.origin,
     TOOL_ORIGIN: stagingTargets.tool.origin,
   };

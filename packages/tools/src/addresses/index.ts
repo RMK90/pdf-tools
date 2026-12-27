@@ -4,11 +4,12 @@ import { ar } from './ar.ts';
 import { en } from './en.ts';
 import { es } from './es.ts';
 import { it } from './it.ts';
+import { fr } from './fr.ts';
 
 /** By the id of a page: a tool, "tool/variant", or a page about the site. */
 export type Addresses = Readonly<Record<string, string>>;
 
-const addresses: Readonly<Record<Locale, Addresses>> = { en, ar, es, it };
+const addresses: Readonly<Record<Locale, Addresses>> = { en, ar, es, it, fr };
 
 /**
  * The address of a page in every language. After a language is public, changing one needs a redirect

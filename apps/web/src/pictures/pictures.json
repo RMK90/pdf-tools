@@ -52,6 +52,14 @@
     "plain-it": {
       "source": "6032adaf0cd1b76de751952a36923aefe9ec0110cf05ec0d03b4e56d48d892c7",
       "file": "bd9e2419537feba7ff54b96b56337d88b9ad1550f6233bc3625e99acc695f2d0"
+    },
+    "share-fr": {
+      "source": "9f401cb095a73d5065d48ec3f4e3b96221f4ee2b6a03c720c5aaad1e28e6aa6b",
+      "file": "e9c3cd4e1b1f820a2fcb6efa54e944af5a8458e5b988b5d228ed2c3dd6ba9bd3"
+    },
+    "plain-fr": {
+      "source": "e665867247971d42b15e410a5ca0a30fc5d894d2d62561a6b8be84cf0b71519d",
+      "file": "94b370d0e80bd01b456c139fac8a751f8a2567c6e2723b8cbc8ecbedbb7866a6"
     }
   }
 }

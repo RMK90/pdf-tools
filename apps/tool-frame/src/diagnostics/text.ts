@@ -66,6 +66,22 @@ export const diagnosticsText: Readonly<Record<Locale, DiagnosticsText>> = {
     megabytes: 'MB',
     milliseconds: 'ms',
   },
+  fr: {
+    title: 'Mesures',
+    note: "Pour les essais seulement. Elles ne quittent pas cet appareil : faites une capture d'écran pour les partager.",
+    device: "Mémoire de l'appareil",
+    cores: 'Cœurs du processeur',
+    transfer: 'Moteur : téléchargement',
+    compile: 'Moteur : préparation',
+    open: 'Ouverture des fichiers',
+    firstThumbnail: "Première image d'une page",
+    work: 'Dernier travail',
+    memory: 'Mémoire maximale du moteur',
+    unknown: 'inconnu',
+    gigabytes: 'Go',
+    megabytes: 'Mo',
+    milliseconds: 'ms',
+  },
 };
 
 export interface DiagnosticsText {

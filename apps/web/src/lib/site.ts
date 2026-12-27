@@ -4,7 +4,7 @@ import {
   createTranslator,
   hasLegalPages,
   isLocale,
-  languageList,
+  languagesOrCount,
   legalContent,
   legalContentWithAds,
   statedPrivacyFacts,
@@ -78,8 +78,13 @@ export const otherLanguages = (page: Page): { locale: Locale; path: string }[] =
     .map((locale) => ({ locale, path: page.alternates[locale] ?? `/${locale}/` }));
 
 /** The description of the home page, which the site as an app has too. */
-export const homeDescription = (locale: Locale): string =>
-  createTranslator(locale)('home.description', { languages: languageList(locale, siteLocales) });
+export function homeDescription(locale: Locale): string {
+  const t = createTranslator(locale);
+  const languages = languagesOrCount(locale, siteLocales, (count) =>
+    t('home.languageCount', { count }),
+  );
+  return t('home.description', { languages });
+}
 
 /** The frame document of a tool page: on the tool origin, at the same path. */
 export function frameUrl({ path }: Page): string {
@@ -123,7 +128,7 @@ export function exactSearchTextOf(page: Page): string {
   );
   return searchableExact([...own, ...shared]);
 }
-const UNIT = /\b[km]b\b|byte|كيلو|ميجا/i;
+const UNIT = /\b[km][bo]\b|byte|octet|كيلو|ميجا/i;
 
 /** The pages for an exact need of a language, with the tool of each. */
 export const exactPages = (locale: Locale): Page[] =>

@@ -3,6 +3,7 @@ import { ar } from './ar/index.ts';
 import { en } from './en/index.ts';
 import { es } from './es/index.ts';
 import { it } from './it/index.ts';
+import { fr } from './fr/index.ts';
 import type { LocalContent, ToolContent } from './types.ts';
 
 /** One folder for each language, all built alike. "checkContent" compares them with the first. */
@@ -11,6 +12,7 @@ const byLocale: Readonly<Record<Locale, Readonly<Record<string, LocalContent>>>>
   ar,
   es,
   it,
+  fr,
 };
 
 /** Page text by tool id, and then by language. */

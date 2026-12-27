@@ -279,3 +279,56 @@ From the planning chat (Google autocomplete, `hl=it gl=it`, and the names on ilo
 - resize-image: `comprimere-immagine-a-{n}-{unit}`, "Comprimere immagine a {N} {UNIT} gratis - ridurre una foto". The size in pixels: `ridimensionare-immagine-a-480x640`, "Ridimensionare immagine a 480 x 640 pixel online gratis".
 - images-to-pdf, pdf-to-images, convert-image: `jpg-in-pdf`, `pdf-in-jpg`, `png-in-jpg` and so on, "{A} in {B} online gratis - convertire senza registrazione".
 - Home page: "Strumenti PDF gratis online - unire, comprimere e convertire".
+
+## French
+
+From the planning chat (Google autocomplete, `hl=fr gl=fr`, and the names on ilovepdf.com, 2026-12-27), merged from `docs/unseenkit-names-five-languages.md` in S30. On staging only until the owner says otherwise. No search volumes, and France stands for every country. The basis is as for Spanish.
+
+- **Addresses** are lower case and ASCII only: `metadonnees`, `a-propos`.
+- **"Vous", and the words of every country:** téléphone, e-mail, PC as "ordinateur". Never courriel, téléverser, cellulaire (Quebec), GSM (Belgium), natel (Switzerland), septante, nonante, nor uploader, digital, supporté for "pris en charge" (tested).
+- **Sizes** are Ko and Mo in titles, texts and the interface, also in the addresses.
+- **Typography:** a narrow no-break space before ? ! : ; and % and inside « », and in thousands. The files have ordinary spaces and `packages/i18n/src/typeset-french.ts` sets the narrow ones (tested). Apostrophes are straight, as in English.
+- **No filler:** facile, facilement, simplement, rapidement, sans effort, en quelques secondes, en quelques clics, instantanément, puissant, intuitif, parfait (tested).
+- **Never promised:** a password removed "sans mot de passe"; an editable text, OCR or Word from `pdf-to-text`; a signature with a certificate; a watermark taken out. "Filigrane pdf gouv" is a service of the state, which no page alludes to.
+
+### French, tool pages
+
+| Language | Tool | Address | Title, page part | H1 | Also cover | Basis |
+| --- | --- | --- | --- | --- | --- | --- |
+| fr | merge | `fusionner-pdf` | Fusionner PDF gratuit en ligne - combiner en un seul | Fusionner des fichiers PDF | combiner pdf en un seul; assembler pdf | A |
+| fr | split | `diviser-pdf` | Diviser PDF gratuit en ligne - séparer les pages | Diviser un PDF | séparer pdf en plusieurs; diviser pdf en 2 | A |
+| fr | extract-pages | `extraire-pages-pdf` | Extraire des pages d'un PDF gratuit en ligne | Extraire des pages d'un PDF | - | B |
+| fr | delete-pages | `supprimer-pages-pdf` | Supprimer des pages d'un PDF gratuit en ligne | Supprimer des pages d'un PDF | - | B |
+| fr | reorder | `reorganiser-pages-pdf` | Réorganiser les pages d'un PDF gratuit en ligne | Réorganiser les pages d'un PDF | organiser pages pdf | B |
+| fr | rotate | `pivoter-pdf` | Pivoter PDF gratuit en ligne - tourner et enregistrer | Faire pivoter les pages d'un PDF | tourner pdf; pivoter pdf page par page | B |
+| fr | compress | `compresser-pdf` | Compresser PDF gratuit en ligne - réduire la taille | Compresser un PDF | réduire taille pdf; compresser pdf sans inscription | A |
+| fr | compress-to-size | `compresser-pdf-a-une-taille` | Compresser PDF à une taille précise - de 100 Ko à 10 Mo | Compresser un PDF à une taille précise | compresser pdf 1 mo | B |
+| fr | images-to-pdf | `image-en-pdf` | Convertir image en PDF gratuit - JPG, PNG et WebP | Convertir des images en PDF | convertisseur image en pdf | A |
+| fr | pdf-to-images | `pdf-en-image` | Convertir PDF en image gratuit - PDF en JPG ou PNG | Convertir un PDF en images | pdf en image haute qualité | B |
+| fr | resize-image | `redimensionner-image` | Redimensionner image en ligne gratuit - pixels ou Ko | Redimensionner une image | redimensionner image pixel | A |
+| fr | protect | `proteger-pdf-mot-de-passe` | Protéger PDF par mot de passe gratuit en ligne | Protéger un PDF par mot de passe | protéger pdf avec mot de passe | B |
+| fr | unlock | `deverrouiller-pdf` | Déverrouiller PDF gratuit - enlever le mot de passe | Enlever le mot de passe d'un PDF | enlever mot de passe pdf; supprimer mot de passe pdf | B |
+| fr | sign | `signer-pdf` | Signer PDF en ligne gratuit - sans inscription | Signer un PDF | - | A |
+| fr | add-text | `ecrire-sur-pdf` | Écrire sur un PDF gratuit en ligne - ajouter du texte | Écrire sur un PDF | ajouter texte pdf | B |
+| fr | fill-form | `remplir-pdf` | Remplir PDF en ligne gratuit - sans inscription | Remplir un formulaire PDF | - | B |
+| fr | flatten | `aplatir-pdf` | Aplatir PDF gratuit en ligne - figer les champs | Aplatir un PDF | - | B |
+| fr | watermark | `filigrane-pdf` | Ajouter un filigrane à un PDF gratuit - texte ou image | Ajouter un filigrane à un PDF | ajouter filigrane pdf | B |
+| fr | compare | `comparer-pdf` | Comparer PDF en ligne gratuit - trouver les différences | Comparer deux PDF | - | B |
+| fr | redact | `caviarder-pdf` | Caviarder PDF gratuit en ligne - masquer du texte | Caviarder un PDF | masquer texte pdf; censurer pdf | B |
+| fr | page-numbers | `numeroter-pages-pdf` | Numéroter les pages d'un PDF gratuit en ligne | Numéroter les pages d'un PDF | - | B |
+| fr | bates | `numerotation-bates-pdf` | Numérotation Bates pour PDF gratuit en ligne | Ajouter une numérotation Bates à des PDF | - | C |
+| fr | header-footer | `en-tete-et-pied-de-page-pdf` | Ajouter en-tête et pied de page à un PDF gratuit | Ajouter un en-tête et un pied de page à un PDF | - | C |
+| fr | crop | `rogner-pdf` | Rogner PDF gratuit en ligne - couper les marges | Rogner un PDF | - | B |
+| fr | metadata | `metadonnees-pdf` | Supprimer ou modifier les métadonnées d'un PDF | Modifier ou supprimer les métadonnées d'un PDF | lire métadonnées pdf; effacer métadonnées pdf | B |
+| fr | repair | `reparer-pdf` | Réparer PDF en ligne gratuit - corrompu ou endommagé | Réparer un PDF | réparer pdf corrompu | B |
+| fr | convert-image | `convertir-image` | Convertisseur d'images gratuit - JPG, PNG, WebP et plus | Convertir une image | convertir image en jpg; convertir image en png | B |
+| fr | compress-image | `compresser-image` | Compresser image gratuit en ligne - réduire JPG et PNG | Compresser une image | - | A |
+| fr | pdf-to-text | `pdf-en-texte` | Convertir PDF en texte gratuit - extraire le texte | Convertir un PDF en texte | extraire pdf en texte | B |
+| fr | crop-image | `rogner-image` | Rogner image en ligne gratuit - sur mesure ou en rond | Rogner une image | rogner image rond | B |
+
+### French, pages for an exact need
+
+- compress-to-size: `compresser-pdf-{n}-{unit}`, "Compresser PDF à {N} {UNIT} en ligne gratuit".
+- resize-image: `compresser-image-{n}-{unit}`, "Compresser image à {N} {UNIT} gratuit - réduire une photo". The size in pixels: `redimensionner-image-480x640`, "Redimensionner image en 480 x 640 pixels gratuit en ligne".
+- images-to-pdf, pdf-to-images, convert-image: `jpg-en-pdf`, `pdf-en-jpg`, `png-en-jpg` and so on, "{A} en {B} gratuit en ligne - convertir sans inscription".
+- Home page: "Outils PDF gratuits en ligne - fusionner et compresser".
