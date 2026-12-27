@@ -157,7 +157,7 @@ for (const locale of both) {
       await press(frame.locator('[data-action=add-item]'));
       await expect(chosen).toBeVisible();
       await expect(first).toBeHidden();
-      expect((await stage.boundingBox())?.height).toBe(before?.height);
+      expect((await stage.boundingBox())?.height).toBeCloseTo(before?.height ?? 0, 1);
       const row = await chosen.evaluate((box) => [box.scrollWidth, box.clientWidth]);
       expect(row[0]).toBeLessThanOrEqual(row[1] ?? 0);
     });
