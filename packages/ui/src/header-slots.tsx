@@ -1,4 +1,4 @@
-import { locales } from '@pdf-tools/i18n/words';
+import { countLine, locales, type Locale } from '@pdf-tools/i18n/words';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { OptionValues } from './model.ts';
 import type { PageShape } from './pages.ts';
@@ -33,7 +33,7 @@ const isRtl = (options: OptionValues) => options['direction'] === 'rtl';
 const tokensOf = (options: OptionValues) =>
   ({
     'header.insertPage': '{page}',
-    'header.insertCount': isRtl(options) ? 'صفحة {page} من {pages}' : 'Page {page} of {pages}',
+    'header.insertCount': countLine(options['language'] as Locale, '{page}', '{pages}'),
     'header.insertDate': '{date}',
   }) as const;
 

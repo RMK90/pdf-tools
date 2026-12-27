@@ -1,3 +1,4 @@
+import { languageChoices } from '../../drawn.ts';
 import type { LocalContent } from '../types.ts';
 
 export const headerFooter: LocalContent = {
@@ -48,6 +49,7 @@ export const headerFooter: LocalContent = {
         label: 'اتجاه المستند',
         choices: { ltr: 'من اليسار إلى اليمين', rtl: 'من اليمين إلى اليسار' },
       },
+      language: { label: 'لغة التاريخ وعدد الصفحات', choices: languageChoices },
       headerStart: { label: 'الرأس، البداية' },
       headerCenter: { label: 'الرأس، الوسط' },
       headerEnd: { label: 'الرأس، النهاية' },

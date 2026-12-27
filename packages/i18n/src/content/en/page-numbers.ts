@@ -1,3 +1,4 @@
+import { countChoices } from '../../drawn.ts';
 import type { LocalContent } from '../types.ts';
 
 export const pageNumbers: LocalContent = {
@@ -62,8 +63,7 @@ export const pageNumbers: LocalContent = {
         choices: {
           number: '1',
           of: '1 / 9',
-          'words-en': 'Page 1 of 9',
-          'words-ar': 'صفحة 1 من 9',
+          ...countChoices,
         },
       },
       digits: { label: 'Digits', choices: { western: '1 2 3', arabic: '١ ٢ ٣' } },

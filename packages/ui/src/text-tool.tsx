@@ -1,5 +1,5 @@
 import { marks, type FormInfo } from '@pdf-tools/pdf-core';
-import type { MessageKey } from '@pdf-tools/i18n/words';
+import { longDate, type MessageKey } from '@pdf-tools/i18n/words';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Chips } from './chips.tsx';
 import { HistoryTools, letterOf, undoKeys, type HistoryEdit } from './history-tools.tsx';
@@ -125,7 +125,7 @@ export function TextTool({ model, pages, form, state, onChange }: Props) {
         ? fitted(
             {
               ...item,
-              text: new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(new Date()),
+              text: longDate(locale, new Date()),
             },
             shape,
           )

@@ -13,13 +13,11 @@ export type UnchangedProblem =
   | 'picture.needsSize'
   | 'picture.needsFormat';
 
-const formats: readonly PictureFormat[] = ['jpg', 'png', 'webp'];
 const formatOf = ({ state }: FileEntry) => (state.type === 'ready' ? state.format : undefined);
 
-/** The first format that none of the files has, for the choice to begin with. */
-export function freeFormat(files: readonly FileEntry[]): PictureFormat {
-  const taken = files.map(formatOf);
-  return formats.find((format) => !taken.includes(format)) ?? 'jpg';
+/** For the choice to begin with: what opens everywhere, or PNG when all files are that already. */
+export function suggestedFormat(files: readonly FileEntry[]): PictureFormat {
+  return files.length > 0 && files.every((file) => formatOf(file) === 'jpg') ? 'png' : 'jpg';
 }
 
 /** What to do first, for as long as the options and the pages leave everything as it is. */

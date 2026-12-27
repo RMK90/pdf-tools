@@ -1,3 +1,4 @@
+import { longDate } from '@pdf-tools/i18n/words';
 import type { RemoteContent } from '@pdf-tools/pdf-core';
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { Chips } from './chips.tsx';
@@ -83,9 +84,7 @@ export function SignTool({ model, pages, state, onChange }: Props) {
   // Kept here, as a phone that is turned shows the pad in another place.
   const [strokes, setStrokes] = useState<Strokes>([]);
   const [name, setName] = useState('');
-  const [date, setDate] = useState(() =>
-    new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(new Date()),
-  );
+  const [date, setDate] = useState(() => longDate(locale, new Date()));
   const [selected, setSelected] = useState<number>();
   const [problem, setProblem] = useState<'sign.noLetters' | 'sign.noPicture'>();
   const [said, setSaid] = useState('');

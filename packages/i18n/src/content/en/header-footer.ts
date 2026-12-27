@@ -1,3 +1,4 @@
+import { languageChoices } from '../../drawn.ts';
 import type { LocalContent } from '../types.ts';
 
 export const headerFooter: LocalContent = {
@@ -49,6 +50,7 @@ export const headerFooter: LocalContent = {
         label: 'Document direction',
         choices: { ltr: 'Left to right', rtl: 'Right to left' },
       },
+      language: { label: 'Language of the date and page count', choices: languageChoices },
       headerStart: { label: 'Header, start' },
       headerCenter: { label: 'Header, middle' },
       headerEnd: { label: 'Header, end' },

@@ -147,7 +147,7 @@ export default defineConfig(({ mode }) => {
     plugins: [wordsByLanguage(), hostingFiles()],
     define: {
       __SHELL_ORIGIN__: JSON.stringify(origins.shell),
-      __TOOLS__: JSON.stringify(frameTools(tools)),
+      __TOOLS__: JSON.stringify(frameTools(tools, siteLocales)),
       __DIAGNOSTICS__: JSON.stringify(config.siteEnv !== 'production'),
       __LIMITS__: JSON.stringify(limits),
     },

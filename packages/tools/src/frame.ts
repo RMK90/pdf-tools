@@ -1,4 +1,4 @@
-import type { Locale, ToolContent, ToolLabels } from '@pdf-tools/i18n';
+import { locales, type Locale, type ToolContent, type ToolLabels } from '@pdf-tools/i18n';
 import { optionFields, type OptionField } from './fields.ts';
 import type { ToolDefinition } from './types.ts';
 
@@ -24,7 +24,10 @@ export interface FrameText {
   readonly labels: ToolLabels;
 }
 
-export function frameTools(tools: readonly ToolDefinition[]): FrameTool[] {
+export function frameTools(
+  tools: readonly ToolDefinition[],
+  siteLocales: readonly Locale[],
+): FrameTool[] {
   return tools
     .filter((tool) => tool.tier === 1)
     .map(
@@ -46,7 +49,8 @@ export function frameTools(tools: readonly ToolDefinition[]): FrameTool[] {
         next,
         limits,
         run,
-        fields: optionFields(options).map((field) => {
+        fields: optionFields(options).map((every) => {
+          const field = inLanguages(every, siteLocales);
           const condition = shownWhen[field.name];
           return {
             ...field,
@@ -59,6 +63,27 @@ export function frameTools(tools: readonly ToolDefinition[]): FrameTool[] {
         ),
       }),
     );
+}
+
+/**
+ * Leaves the languages of the build in the options that name them: "words-en" and so on, and
+ * "language". The latter is a question only when two languages run the same way. Otherwise the
+ * direction of the document answers it.
+ */
+function inLanguages(field: OptionField, siteLocales: readonly Locale[]): OptionField {
+  if (field.type !== 'choice') return field;
+  const known = (choice: string) => siteLocales.some((locale) => locale === choice);
+  if (field.name !== 'language') {
+    const isKept = (choice: string) =>
+      !choice.startsWith('words-') || known(choice.slice('words-'.length));
+    return { ...field, choices: field.choices.filter(isKept) };
+  }
+  const directions = new Set(siteLocales.map((locale) => locales[locale].dir));
+  return {
+    ...field,
+    choices: field.choices.filter(known),
+    ...(directions.size === siteLocales.length ? { isHidden: true as const } : {}),
+  };
 }
 
 /** The texts of the tools in the frame, by tool id. */

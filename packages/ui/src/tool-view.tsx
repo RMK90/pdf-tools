@@ -1,4 +1,11 @@
-import { isolate, locales, type Locale, type ToolLabels } from '@pdf-tools/i18n/words';
+import {
+  documentLanguage,
+  isLocale,
+  isolate,
+  locales,
+  type Locale,
+  type ToolLabels,
+} from '@pdf-tools/i18n/words';
 import type { DocumentProperties, FormValues, PicturePixels } from '@pdf-tools/pdf-core';
 import type { FrameTool, PageGridSetup, ToolRunner } from '@pdf-tools/tools';
 import { render, type ComponentChildren } from 'preact';
@@ -45,7 +52,7 @@ import { FilesLine } from './split-files.tsx';
 import { splitProblem, type SplitProblem } from './split-parts.ts';
 import { LanguageProvider, Parts, useLanguage } from './text.tsx';
 import { ViewerProvider } from './viewer.tsx';
-import { freeFormat, unchangedProblem, type UnchangedProblem } from './unchanged.ts';
+import { suggestedFormat, unchangedProblem, type UnchangedProblem } from './unchanged.ts';
 import { willDo, type Will } from './will.ts';
 import { fillsWindow, Fold, hasStage, Workspace } from './workspace.tsx';
 
@@ -77,6 +84,21 @@ export function mountTool(root: Element, props: ToolViewProps): void {
   );
 }
 
+/** The language of a header and its direction follow each other, whichever of them is chosen. */
+function inStep(
+  { direction, language }: OptionValues,
+  own: Locale,
+  fields: FrameTool['fields'],
+): OptionValues {
+  if (typeof language === 'string' && isLocale(language)) {
+    return { direction: locales[language].dir };
+  }
+  if (direction !== 'ltr' && direction !== 'rtl') return {};
+  const field = fields.find(({ name }) => name === 'language');
+  const offered = field?.type === 'choice' ? field.choices.filter(isLocale) : [];
+  return { language: documentLanguage(direction, own, offered) };
+}
+
 /** Takes the tool away, so that another one can be shown in its place. */
 export function unmountTool(root: Element): void {
   render(null, root);
@@ -98,13 +120,13 @@ function ToolView({
   const [chosen, setOptions] = useState<OptionValues>(() => ({
     ...defaultsOf(tool.fields),
     // A header in an Arabic page is most likely for an Arabic document.
-    ...(tool.run.stage === 'header' ? { direction: locales[locale].dir } : {}),
+    ...(tool.run.stage === 'header' ? { direction: locales[locale].dir, language: locale } : {}),
     ...preset,
   }));
-  // Until someone chooses a format, it is one that the files do not have.
+  // Until someone chooses a format, it follows from the files.
   const [hasFormat, setHasFormat] = useState(preset?.['format'] !== undefined);
   const suggested =
-    tool.run.operation === 'convert-image' && !hasFormat ? freeFormat(state.files) : undefined;
+    tool.run.operation === 'convert-image' && !hasFormat ? suggestedFormat(state.files) : undefined;
   const options = useMemo(
     () => (suggested === undefined ? chosen : { ...chosen, format: suggested }),
     [chosen, suggested],
@@ -208,7 +230,7 @@ function ToolView({
   const onLook = useLookAtFile(model, files);
   const change = (some: OptionValues) => {
     if (some['format'] !== undefined) setHasFormat(true);
-    setOptions((current) => ({ ...current, ...some }));
+    setOptions((current) => ({ ...current, ...some, ...inStep(some, locale, tool.fields) }));
   };
   const list = (
     <FileList
@@ -237,7 +259,7 @@ function ToolView({
       />
     ) : (
       <OptionsPanel
-        fields={tool.fields}
+        fields={tool.fields.filter(({ isHidden }) => isHidden !== true)}
         labels={labels.options}
         values={options}
         onChange={(name, value) => {

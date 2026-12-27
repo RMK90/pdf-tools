@@ -3,6 +3,7 @@
  * language it shows, and passes them to "useCatalogue". "index.ts" brings the words of all.
  */
 export { isolate } from './bidi.ts';
+export { countLine, documentLanguage, longDate } from './drawn.ts';
 export type { OptionLabels, ToolLabels } from './content/types.ts';
 export type { Catalogue, MessagePart } from './format.ts';
 export { isLocale, locales, type Locale } from './locales.ts';

@@ -8,6 +8,7 @@ for (const [locale, catalogue] of Object.entries(catalogues)) {
 
 export { catalogues };
 export { isolate } from './bidi.ts';
+export { countChoices, countLine, languageChoices, longDate } from './drawn.ts';
 export { checkCatalogues, checkContent } from './check.ts';
 export { toolContent } from './content/index.ts';
 export { measuredFigures } from './content/measured/index.ts';

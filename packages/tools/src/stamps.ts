@@ -1,3 +1,4 @@
+import { countChoices, locales } from '@pdf-tools/i18n';
 import { z } from 'zod';
 import { slugsOf } from './addresses/index.ts';
 import { colour } from './fields.ts';
@@ -93,7 +94,7 @@ export const pageNumbers: ToolDefinition = {
     position: z
       .enum(['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right'])
       .default('bottom-center'),
-    format: z.enum(['number', 'of', 'words-en', 'words-ar']).default('number'),
+    format: z.enum(['number', 'of', ...Object.keys(countChoices)]).default('number'),
     digits,
     firstPage: z.int().min(1).max(100_000).default(1),
     start: z.int().min(0).max(100_000).default(1),
@@ -156,6 +157,8 @@ export const headerFooter: ToolDefinition = {
   next: ['watermark', 'compress', 'protect'],
   options: z.strictObject({
     direction: z.enum(['ltr', 'rtl']).default('ltr'),
+    // Of the date and of "Page 1 of 9". It begins with the language of the page.
+    language: z.enum(Object.keys(locales)).default('en'),
     headerStart: line,
     headerCenter: line,
     headerEnd: line,
@@ -167,7 +170,7 @@ export const headerFooter: ToolDefinition = {
     size: z.int().min(6).max(36).default(10),
     bold,
   }),
-  moreOptions: ['direction', 'digits', 'margin', 'size', 'bold'],
+  moreOptions: ['direction', 'language', 'digits', 'margin', 'size', 'bold'],
   run: {
     kind: 'browser',
     operation: 'header-footer',
