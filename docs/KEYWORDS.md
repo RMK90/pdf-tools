@@ -228,3 +228,56 @@ From the planning chat (Google autocomplete, `hl=es gl=es`, eight phrases again 
 - resize-image: `comprimir-imagen-a-{n}{unit}`, "Comprimir imagen a {N} {UNIT} gratis - reducir una foto". The size in pixels: `redimensionar-imagen-a-480x640`, "Redimensionar imagen a 480 x 640 píxeles online gratis".
 - images-to-pdf, pdf-to-images, convert-image: `jpg-a-pdf`, `pdf-a-jpg`, `png-a-jpg` and so on, "{A} a {B} online gratis - convertir sin registro".
 - Home page: "Herramientas PDF gratis online - unir, comprimir y convertir".
+
+## German
+
+From the planning chat (Google autocomplete, `hl=de gl=de`, and the names on ilovepdf.com, 2026-12-27), merged from `docs/unseenkit-names-five-languages.md` in S30. On staging only until the owner says otherwise. No search volumes, and Germany stands for Austria and Switzerland too.
+
+- **Basis:** as for Spanish. The two phrases with "ohne Anmeldung" at `merge` and `split` come from the list of suggestions in the same file.
+- **Addresses** are lower case and ASCII only: ä, ö, ü and ß are written ae, oe, ue and ss.
+- **"Sie"**, and spelling as in Germany, with ß. "PDF" by itself is feminine ("eine PDF"). Compounds take a hyphen: PDF-Datei, PDF-Seiten. Quotation marks are „…“, around the names of buttons as well, since capitals do not set them apart. Decimals with a comma, from `Intl`.
+- **Never** du, Natel, heuer, parkieren, "grösse", "schliessen", or English verbs and nouns where German has its own: Files, uploaden, downloaden, mergen, croppen, Passcode (tested).
+- **No filler:** einfach, kinderleicht, mühelos, spielend, problemlos, bequem, blitzschnell, im Handumdrehen, in Sekunden, leistungsstark, intuitiv, perfekt, nahtlos (tested).
+- **Never promised:** a password removed "ohne Passwort"; an editable text, OCR or Word from `pdf-to-text`; a signature with a certificate; a watermark taken out. "PDF reduzieren" means compressing and is not used for `flatten`.
+
+### German, tool pages
+
+| Language | Tool | Address | Title, page part | H1 | Also cover | Basis |
+| --- | --- | --- | --- | --- | --- | --- |
+| de | merge | `pdf-zusammenfuegen` | PDF zusammenfügen kostenlos online - ohne Anmeldung | PDF-Dateien zusammenfügen | pdf verbinden; pdf zusammenfügen ohne anmeldung | A |
+| de | split | `pdf-teilen` | PDF teilen kostenlos online - Seiten trennen | PDF teilen | pdf trennen; pdf trennen ohne anmeldung | A |
+| de | extract-pages | `pdf-seiten-extrahieren` | PDF-Seiten extrahieren kostenlos online | Seiten aus einer PDF extrahieren | - | B |
+| de | delete-pages | `pdf-seiten-loeschen` | PDF-Seiten löschen kostenlos online | Seiten aus einer PDF löschen | - | A |
+| de | reorder | `pdf-seiten-sortieren` | PDF-Seiten sortieren kostenlos online - neu anordnen | PDF-Seiten sortieren | pdf seiten neu anordnen | B |
+| de | rotate | `pdf-drehen` | PDF drehen und speichern - kostenlos online | PDF-Seiten drehen | - | B |
+| de | compress | `pdf-komprimieren` | PDF komprimieren kostenlos online - PDF verkleinern | PDF komprimieren | pdf verkleinern; pdf komprimieren ohne anmeldung | A |
+| de | compress-to-size | `pdf-komprimieren-auf-groesse` | PDF auf bestimmte Größe komprimieren - 100 KB bis 10 MB | PDF auf eine bestimmte Größe komprimieren | pdf komprimieren auf 5 mb | B |
+| de | images-to-pdf | `bild-in-pdf` | Bild in PDF umwandeln kostenlos - JPG, PNG und WebP | Bilder in PDF umwandeln | - | B |
+| de | pdf-to-images | `pdf-in-bild` | PDF in Bild umwandeln kostenlos - PDF in JPG oder PNG | PDF in Bilder umwandeln | pdf in bild umwandeln hohe auflösung | B |
+| de | resize-image | `bild-verkleinern` | Bild verkleinern online kostenlos - Pixel oder KB | Bildgröße ändern | bildgröße ändern; bild verkleinern ohne qualitätsverlust | B |
+| de | protect | `pdf-mit-passwort-schuetzen` | PDF mit Passwort schützen - kostenlos online | PDF mit Passwort schützen | - | B |
+| de | unlock | `pdf-passwort-entfernen` | PDF-Passwort entfernen kostenlos - PDF entsperren | Passwort aus einer PDF entfernen | pdf entsperren | B |
+| de | sign | `pdf-unterschreiben` | PDF unterschreiben online kostenlos - ohne Anmeldung | PDF unterschreiben | - | B |
+| de | add-text | `text-in-pdf-einfuegen` | Text in PDF einfügen kostenlos online | Text in eine PDF einfügen | pdf text hinzufügen | B |
+| de | fill-form | `pdf-formular-ausfuellen` | PDF-Formular ausfüllen kostenlos online | PDF-Formular ausfüllen | - | B |
+| de | flatten | `pdf-nicht-bearbeitbar-machen` | PDF-Formular nicht mehr bearbeitbar machen - kostenlos | PDF-Formular unveränderbar speichern | pdf formular ausfüllen und unveränderbar speichern | C |
+| de | watermark | `pdf-wasserzeichen-einfuegen` | PDF-Wasserzeichen einfügen kostenlos - Text oder Bild | Wasserzeichen in eine PDF einfügen | - | B |
+| de | compare | `pdf-vergleichen` | PDF vergleichen online kostenlos - Unterschiede finden | Zwei PDFs vergleichen | - | B |
+| de | redact | `pdf-schwaerzen` | PDF schwärzen kostenlos online - ohne Anmeldung | PDF schwärzen | - | B |
+| de | page-numbers | `pdf-seitenzahlen-einfuegen` | PDF-Seitenzahlen einfügen kostenlos online | Seitenzahlen in eine PDF einfügen | pdf seitenzahlen einfügen ab seite 3 | B |
+| de | bates | `bates-nummerierung-pdf` | Bates-Nummerierung für PDF kostenlos online | Bates-Nummern in PDFs einfügen | - | C |
+| de | header-footer | `pdf-kopf-und-fusszeile-einfuegen` | Kopf- und Fußzeile in PDF einfügen - kostenlos | Kopf- und Fußzeile in eine PDF einfügen | pdf kopfzeile einfügen | C |
+| de | crop | `pdf-zuschneiden` | PDF zuschneiden kostenlos online - Ränder entfernen | PDF zuschneiden | - | B |
+| de | metadata | `pdf-metadaten` | PDF-Metadaten ändern oder entfernen - kostenlos | PDF-Metadaten ändern oder entfernen | pdf metadaten auslesen; pdf metadaten anzeigen | B |
+| de | repair | `pdf-reparieren` | PDF reparieren online kostenlos - beschädigte PDF | PDF reparieren | - | B |
+| de | convert-image | `bild-umwandeln` | Bild umwandeln kostenlos - JPG, PNG, WebP und mehr | Bild umwandeln | bild umwandeln in jpg; bild umwandeln in png | B |
+| de | compress-image | `bild-komprimieren` | Bild komprimieren kostenlos online - JPG und PNG | Bild komprimieren | - | B |
+| de | pdf-to-text | `pdf-in-text` | PDF in Text umwandeln kostenlos online | PDF in Text umwandeln | pdf in textdatei umwandeln | B |
+| de | crop-image | `bild-zuschneiden` | Bild zuschneiden online kostenlos - Maß oder Kreis | Bild zuschneiden | - | B |
+
+### German, pages for an exact need
+
+- compress-to-size: `pdf-komprimieren-auf-{n}-{unit}`, "PDF auf {N} {UNIT} komprimieren - kostenlos online".
+- resize-image: `bild-komprimieren-auf-{n}-{unit}`, "Bild auf {N} {UNIT} komprimieren kostenlos - Foto verkleinern". The size in pixels: `bildgroesse-aendern-480x640`, "Bildgröße auf 480 x 640 Pixel ändern - kostenlos online".
+- images-to-pdf, pdf-to-images, convert-image: `jpg-in-pdf`, `pdf-in-jpg`, `png-in-jpg` and so on, "{A} in {B} umwandeln kostenlos online - ohne Anmeldung".
+- Home page: "PDF-Tools kostenlos online - zusammenfügen, komprimieren".
