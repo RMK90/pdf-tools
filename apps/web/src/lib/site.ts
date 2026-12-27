@@ -123,7 +123,7 @@ export function exactSearchTextOf(page: Page): string {
   );
   return searchableExact([...own, ...shared]);
 }
-const UNIT = /\b[km]b\b|byte|كيلو|ميجا/i;
+const UNIT = /\b[km][bo]\b|byte|octet|كيلو|ميجا/i;
 
 /** The pages for an exact need of a language, with the tool of each. */
 export const exactPages = (locale: Locale): Page[] =>

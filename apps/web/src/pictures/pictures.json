@@ -44,6 +44,14 @@
     "plain-es": {
       "source": "521e66227687d46c29dc8c41aec337875e83284941a3e815798da4fe61490fb0",
       "file": "6c83f085a67bb084edb5b8a04aa66d1d1e7d6d8abe43aa450a52168cb52af350"
+    },
+    "share-fr": {
+      "source": "9f401cb095a73d5065d48ec3f4e3b96221f4ee2b6a03c720c5aaad1e28e6aa6b",
+      "file": "e9c3cd4e1b1f820a2fcb6efa54e944af5a8458e5b988b5d228ed2c3dd6ba9bd3"
+    },
+    "plain-fr": {
+      "source": "e665867247971d42b15e410a5ca0a30fc5d894d2d62561a6b8be84cf0b71519d",
+      "file": "94b370d0e80bd01b456c139fac8a751f8a2567c6e2723b8cbc8ecbedbb7866a6"
     }
   }
 }
