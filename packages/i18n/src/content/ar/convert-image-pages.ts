@@ -53,7 +53,7 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
       ['الأجزاء الشفافة', 'تصبح بيضاء، فيظهر حول الشعار الذي لا خلفية له مربع أبيض.'],
       ['الحواف الحادة', 'قد تظهر شوائب خفيفة حول الحروف والخطوط الرفيعة. اترك لقطات الشاشة PNG.'],
     ],
-    next: { text: 'تريد العكس؟', variant: 'jpg-to-png' },
+    next: { text: 'تريد العكس؟ {page}', variant: 'jpg-to-png' },
     faq: [
       [
         'لماذا لم تصغر لقطة الشاشة إلا قليلًا؟',
@@ -81,7 +81,7 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
       ['الجودة', 'لا تتغير. تحتفظ PNG بكل بكسل من صورة JPG، ومعه أي شوائب كانت فيها.'],
       ['الخلفية', 'لا تتغير. تستطيع PNG حفظ أجزاء شفافة، لكن التحويل لا يصنعها.'],
     ],
-    next: { text: 'صار الملف كبيرًا جدًا؟ ارجع عبر هذه الصفحة:', variant: 'png-to-jpg' },
+    next: { text: 'صار الملف كبيرًا جدًا؟ ارجع عبر هذه الصفحة: {page}', variant: 'png-to-jpg' },
     faq: [
       [
         'هل تتحسن صورة JPG عندما تصبح PNG؟',
@@ -109,7 +109,7 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
       ['الجودة', 'تُحفظ من جديد بجودة عالية، ولا يُفترض أن تلاحظ فرقًا في صورة فوتوغرافية.'],
       ['الحركة', 'لا تتحرك صورة JPG. تحصل على اللقطة الأولى من ملف WebP المتحرك.'],
     ],
-    next: { text: 'لشعار أو رسم فيه أجزاء شفافة:', variant: 'webp-to-png' },
+    next: { text: 'لشعار أو رسم فيه أجزاء شفافة: {page}', variant: 'webp-to-png' },
     faq: [
       [
         'لماذا تنتهي الصور التي أحفظها من المواقع بـ ‎.webp؟',
@@ -141,7 +141,7 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
       ],
     ],
     next: {
-      text: 'للصور الفوتوغرافية، تعطي هاتان الصيغتان ملفات أصغر بكثير:',
+      text: 'للصور الفوتوغرافية، تعطي هاتان الصيغتان ملفات أصغر بكثير: {page}',
       variant: 'webp-to-jpg',
     },
     faq: [
@@ -169,7 +169,7 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
       ['ما الذي تخسره', 'لا شيء. لا يتغير أي بكسل، ويبقى حجم الملف نفسه تمامًا.'],
       ['ما الذي يبقى في الداخل', 'كل شيء، حتى المكان والتاريخ إن وُجدا. ولحذفهما غيّر حجم الصورة.'],
     ],
-    next: { text: 'للصيغ الأخرى، استخدم الصفحة الرئيسية للأداة:' },
+    next: { text: 'للصيغ الأخرى، استخدم الصفحة الرئيسية للأداة: {page}' },
     faq: [
       [
         'ما هو ملف JFIF؟',

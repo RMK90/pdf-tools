@@ -64,7 +64,7 @@ export const picturesToPdfFacts: Readonly<Record<'jpg' | 'png' | 'webp', OwnText
       'JPG has none. They turned white or black when the image was saved as JPG.',
       'Photos, and paper that you photographed with your phone.',
     ],
-    { text: 'Screenshots and drawings have cleaner edges in this format:', variant: 'png' },
+    { text: 'Screenshots and drawings have cleaner edges in this format: {page}', variant: 'png' },
     [
       {
         question: 'How do I keep a PDF of many JPGs small?',
@@ -94,7 +94,7 @@ export const picturesToPdfFacts: Readonly<Record<'jpg' | 'png' | 'webp', OwnText
       'They stay transparent. On an empty page you see white there.',
       'Screenshots, diagrams, logos and signatures with a transparent background.',
     ],
-    { text: 'For photos, this format makes far smaller files:', variant: 'jpg' },
+    { text: 'For photos, this format makes far smaller files: {page}', variant: 'jpg' },
     [
       {
         question: 'My PDF of PNG images is huge. What can I do?',
@@ -123,7 +123,7 @@ export const picturesToPdfFacts: Readonly<Record<'jpg' | 'png' | 'webp', OwnText
       'Images from a website, for someone who needs a file that opens everywhere.',
     ],
     {
-      text: 'Have the same image in this format? Use it, because it goes in unchanged:',
+      text: 'Have the same image in this format? Use it, because it goes in unchanged: {page}',
       variant: 'jpg',
     },
     [
@@ -158,7 +158,7 @@ export const pdfToPicturesFacts: Readonly<Record<'jpg' | 'png', OwnText>> = {
       'None. Pages get a white background.',
       "Pages with photos, scans, and any chat or website that won't take a PDF.",
     ],
-    { text: 'For pages of text and drawings, compare the other format:', variant: 'png' },
+    { text: 'For pages of text and drawings, compare the other format: {page}', variant: 'png' },
     [
       {
         question: 'How large is a page as a JPG?',
@@ -186,7 +186,7 @@ export const pdfToPicturesFacts: Readonly<Record<'jpg' | 'png', OwnText>> = {
       'None. Pages are drawn on white, so they look like paper on any background.',
       'Text, tables, charts and plans, and images you want to edit further.',
     ],
-    { text: 'For scans and photos, this one is far smaller:', variant: 'jpg' },
+    { text: 'For scans and photos, this one is far smaller: {page}', variant: 'jpg' },
     [
       {
         question: 'Which resolution should I choose for PNG?',

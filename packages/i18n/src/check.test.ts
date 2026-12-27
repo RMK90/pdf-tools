@@ -133,7 +133,7 @@ describe('checkContent', () => {
       heading: 'H',
       note: 'N',
       items: [{ name: 'A', text: 'B' }],
-      next: { text: 'More', variant: 'x' },
+      next: { text: 'More: {page}', variant: 'x' },
     };
     const problemsOf = (ar: PageContent) =>
       checkContent(
@@ -155,7 +155,8 @@ describe('checkContent', () => {
       { ...details, note: ' ' },
       { ...details, items: [] },
       { ...details, items: [{ name: 'A', text: '' }] },
-      { ...details, next: { text: 'More' } },
+      { ...details, next: { text: 'More: {page}' } },
+      { ...details, next: { text: 'More', variant: 'x' } },
     ]) {
       const ar = wrong === undefined ? page : { ...page, details: wrong };
       expect(problemsOf(ar).join()).toMatch(/t\/v \(ar\): "details"/);

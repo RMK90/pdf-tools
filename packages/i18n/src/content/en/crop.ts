@@ -23,7 +23,10 @@ export const crop: LocalContent = {
         question: 'How do I remove the hidden part for good?',
         answer:
           "Convert the cropped PDF to images, then make a new PDF from them. Its text can't be selected any more.",
-        next: { text: 'To take private details out of the file itself, use:', tool: 'redact' },
+        next: {
+          text: 'To take private details out of the file itself, use: {page}',
+          tool: 'redact',
+        },
       },
       {
         question: "Why isn't my scan trimmed?",

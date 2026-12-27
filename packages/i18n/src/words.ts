@@ -6,6 +6,7 @@ export { isolate } from './bidi.ts';
 export { countLine, documentLanguage, longDate } from './drawn.ts';
 export type { OptionLabels, ToolLabels } from './content/types.ts';
 export type { Catalogue, MessagePart } from './format.ts';
+export { isLastPage } from './typed.ts';
 export { isLocale, locales, type Locale } from './locales.ts';
 export {
   createPartsTranslator,

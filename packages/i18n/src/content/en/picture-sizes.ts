@@ -46,7 +46,7 @@ function at20kb(): OwnText {
       `A plain background left room for ${at.pixels('calm')} pixels at quality ${at.quality('calm')}.`,
       "A small photo beside a name, or a signature. Faces are recognisable, but writing in the photo isn't readable.",
     ],
-    { text: 'If the form allows it, use more than twice the space:', variant: '50kb' },
+    { text: 'If the form allows it, use more than twice the space: {page}', variant: '50kb' },
     [
       [
         'Why does my image look blocky at 20 KB?',
@@ -73,7 +73,10 @@ function at50kb(): OwnText {
       `It kept ${at.pixels('calm')} pixels at quality ${at.quality('calm')}, and the face stayed the clearest part.`,
       'A portrait in a form or a profile, shown about as large as a stamp or a card. It looks soft when enlarged.',
     ],
-    { text: 'For a photo that people will open and look at, go one step up:', variant: '100kb' },
+    {
+      text: 'For a photo that people will open and look at, go one step up: {page}',
+      variant: '100kb',
+    },
     [
       [
         'My form asks for 50 KB and for exact pixels. Can I set both?',
@@ -99,7 +102,7 @@ function at100kb(): OwnText {
       `It came down to ${at.pixels('calm')} pixels at quality ${at.quality('calm')}, both larger and cleaner.`,
       "Portraits in applications, images in a message, small images on a web page. Large letters on a sign are readable, a page of text isn't.",
     ],
-    { text: 'To make a photographed page readable, take the next size:', variant: '200kb' },
+    { text: 'To make a photographed page readable, take the next size: {page}', variant: '200kb' },
     [
       [
         'Why do two photos end up with different pixel sizes?',
@@ -126,7 +129,7 @@ function at200kb(): OwnText {
       `${at.pixels('calm')} pixels were left at quality ${at.quality('calm')}, more than many laptop screens show.`,
       'Images for a website or a listing, and a photo of one page that fills the frame. Normal print is then readable.',
     ],
-    { text: 'If you can send more, the image gains a lot:', variant: '500kb' },
+    { text: 'If you can send more, the image gains a lot: {page}', variant: '500kb' },
     [
       [
         'How do I photograph a document so 200 KB is enough?',
@@ -152,7 +155,10 @@ function at500kb(): OwnText {
       `The result has ${at.pixels('calm')} pixels at quality ${at.quality('calm')}, three quarters of the original width.`,
       'Full-screen viewing on a computer, photos of documents with small print, and small prints on paper.',
     ],
-    { text: 'To keep a calm photo at its full pixel size, double the limit:', variant: '1mb' },
+    {
+      text: 'To keep a calm photo at its full pixel size, double the limit: {page}',
+      variant: '1mb',
+    },
     [
       [
         'Why do I get fewer pixels, and not just lower quality?',
@@ -180,7 +186,7 @@ function at1mb(): OwnText {
       `It kept all of its ${at.pixels('calm')} pixels. Only the quality went down, to ${at.quality('calm')}.`,
       'Photo prints in common sizes, presentations, and archives where you keep the original elsewhere.',
     ],
-    { text: 'To keep every pixel of a detailed photo too:', variant: '2mb' },
+    { text: 'To keep every pixel of a detailed photo too: {page}', variant: '2mb' },
     [
       [
         'Is a 1 MB photo good enough to print?',
@@ -247,7 +253,7 @@ function at480x640(): OwnText {
           text: `Our photos came to ${at.size('busy')} and ${at.size('calm')} at quality ${at.quality('busy')}.`,
         },
       ],
-      next: { text: 'For any other width and height, enter them on the main page:' },
+      next: { text: 'For any other width and height, enter them on the main page: {page}' },
     },
     faq: [
       {

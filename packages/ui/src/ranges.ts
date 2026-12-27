@@ -1,3 +1,5 @@
+import { isLastPage } from '@pdf-tools/i18n/words';
+
 /** A range of pages, counted from 1, both ends included. */
 export type PageRange = readonly [first: number, last: number];
 
@@ -16,8 +18,6 @@ const digitOf = (character: string) =>
 const DASHES = /[\u2010-\u2015\u2212\uFE58\uFE63\uFF0D]/g;
 /** Marks of direction, which some keyboards add around digits. */
 const MARKS = /[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/g;
-/** "last", in the words people type. */
-const LAST = /^(?:last|الأخيرة|الاخيرة|الأخير|الاخير|آخر|اخر)$/i;
 
 /**
  * Reads a list such as "1-3, 5, 8-". A range without an end runs to the last page, one without a
@@ -54,7 +54,7 @@ function parsePart(part: string, pageCount: number): PageRange | RangeError {
 }
 
 function numberOf(text: string, pageCount: number): number | undefined {
-  if (LAST.test(text)) return pageCount;
+  if (isLastPage(text)) return pageCount;
   return /^\d+$/.test(text) ? Number(text) : undefined;
 }
 
@@ -66,8 +66,8 @@ export function pagesIn(ranges: readonly PageRange[]): number[] {
   return [...pages].sort((a, b) => a - b);
 }
 
-/** The shortest list of ranges for pages counted from 0, such as "1-3, 5". */
-export function formatRanges(pages: Iterable<number>): string {
+/** The runs of pages counted from 0, such as "1-3" and "5". */
+export function pageRuns(pages: Iterable<number>): string[] {
   const sorted = [...new Set(pages)].sort((a, b) => a - b);
   const parts: string[] = [];
   for (let at = 0; at < sorted.length;) {
@@ -80,5 +80,14 @@ export function formatRanges(pages: Iterable<number>): string {
     at++;
     parts.push(first === last ? String(first + 1) : `${String(first + 1)}-${String(last + 1)}`);
   }
-  return parts.join(', ');
+  return parts;
 }
+
+/**
+ * How pages are listed in every language: numbers, as people type them into the field, and not words.
+ * That is why "Intl.ListFormat" has no part in it.
+ */
+export const inList = (runs: readonly string[]): string => runs.join(', ');
+
+/** The shortest list of ranges for pages counted from 0, such as "1-3, 5". */
+export const formatRanges = (pages: Iterable<number>): string => inList(pageRuns(pages));

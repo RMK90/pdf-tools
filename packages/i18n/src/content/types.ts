@@ -1,7 +1,10 @@
 export interface Question {
   readonly question: string;
   readonly answer: string;
-  /** A tool that does what is asked, after a few words. The link has the name of its page. */
+  /**
+   * A tool that does what is asked. "{page}" in the sentence becomes a link with the name of its page,
+   * wherever the language puts it.
+   */
   readonly next?: { readonly text: string; readonly tool: string };
 }
 
@@ -11,7 +14,7 @@ export interface Details {
   /** How it was measured. */
   readonly note: string;
   readonly items: readonly { readonly name: string; readonly text: string }[];
-  /** Where to go when this is not enough. The link has the name of that page. */
+  /** Where to go when this is not enough, with "{page}" for the link, as in a question. */
   readonly next: {
     readonly text: string;
     /** Another variant of the tool. The page of the tool itself when left out. */

@@ -68,7 +68,7 @@ export const ar = {
   'tool.related': 'أدوات ذات صلة',
   'tool.notStarted': 'لم تُفتح الأداة. تحقق من اتصالك.',
   'tool.retry': 'حاول مرة أخرى',
-  'tool.tryRepair': 'هذا الملف تالف. قد تتمكن من إصلاحه هنا:',
+  'tool.tryRepair': 'هذا الملف تالف. قد تتمكن من إصلاحه هنا: {page}',
   'tool.readMore': 'اقرأ المزيد',
   'tool.readLess': 'اعرض أقل',
   'tool.faq': 'الأسئلة الشائعة',
@@ -410,6 +410,9 @@ export const ar = {
   'parts.leaveOut': 'استبعد',
   'parts.leftOut': 'مستبعد',
   'parts.none': 'ستظهر ملفاتك الجديدة هنا.',
+  'parts.listNext': '{list} · {file}',
+  'parts.listMore': '{list} …',
+  'parts.pagesMore': '{pages}…',
   'parts.summary': {
     zero: '{count} ملف: {list}',
     one: 'ملف واحد: {list}',

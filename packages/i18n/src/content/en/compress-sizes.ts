@@ -50,7 +50,7 @@ function at100kb(): OwnText {
       `One page just fits: ${at.fits('scan', 1)} at ${at.dpi('scan', 1)} dpi, soft but readable. Two pages stopped at ${at.misses('scan', 2)}.`,
       `One photo fits at ${at.dpi('photos', 1)} dpi, two at ${at.dpi('photos', 2)}. Five didn't: they ended at ${at.misses('photos', 5)}.`,
     ],
-    { text: 'Got two scanned pages? Both fit in the next size up:', variant: '200kb' },
+    { text: 'Got two scanned pages? Both fit in the next size up: {page}', variant: '200kb' },
     [
       [
         'Why does my two-page scan stay above 100 KB?',
@@ -76,7 +76,10 @@ function at200kb(): OwnText {
       `One page keeps ${at.dpi('scan', 1)} dpi, which is clear on screen. Two pages drop to ${at.dpi('scan', 2)}. Five stopped at ${at.misses('scan', 5)}.`,
       `One photo keeps ${at.dpi('photos', 1)} dpi, two keep ${at.dpi('photos', 2)}, and five just fit at ${at.dpi('photos', 5)}. Ten ended at ${at.misses('photos', 10)}.`,
     ],
-    { text: 'Two scanned pages with small print read better with more room:', variant: '300kb' },
+    {
+      text: 'Two scanned pages with small print read better with more room: {page}',
+      variant: '300kb',
+    },
     [
       [
         'Is 200 KB enough for a certificate or an ID card?',
@@ -102,7 +105,7 @@ function at300kb(): OwnText {
       `One page at ${at.dpi('scan', 1)} dpi looks close to the paper, and two share the room at ${at.dpi('scan', 2)}. About ${at.most('scan')} pages is the limit.`,
       `Two photos keep ${at.dpi('photos', 2)} dpi and five keep ${at.dpi('photos', 5)}. Ten are too many, at ${at.misses('photos', 10)}.`,
     ],
-    { text: 'Five scanned pages fit in the next size:', variant: '500kb' },
+    { text: 'Five scanned pages fit in the next size: {page}', variant: '500kb' },
     [
       [
         'Why is my result well below 300 KB?',
@@ -128,7 +131,7 @@ function at500kb(): OwnText {
       `One page keeps ${at.dpi('scan', 1)} dpi, two keep ${at.dpi('scan', 2)}, and five just fit at ${at.dpi('scan', 5)}. Ten were still ${at.misses('scan', 10)}.`,
       `Five photos fill it at ${at.dpi('photos', 5)} dpi. Ten fit at ${at.dpi('photos', 10)}, fine to look at but not to print.`,
     ],
-    { text: 'For ten scanned pages, take this one:', variant: '1mb' },
+    { text: 'For ten scanned pages, take this one: {page}', variant: '1mb' },
     [
       [
         'Can I print a scan after this?',
@@ -154,7 +157,7 @@ function at1mb(): OwnText {
       `One page keeps ${at.dpi('scan', 1)} dpi, five keep ${at.dpi('scan', 5)} and are clear on screen, and ten turn soft at ${at.dpi('scan', 10)}. Twenty stopped at ${at.misses('scan', 20)}.`,
       `Five photos at ${at.dpi('photos', 5)} dpi, ten at ${at.dpi('photos', 10)}, or twenty at ${at.dpi('photos', 20)}.`,
     ],
-    { text: 'More than ten scanned pages? The next size holds twenty:', variant: '2mb' },
+    { text: 'More than ten scanned pages? The next size holds twenty: {page}', variant: '2mb' },
     [
       [
         'How can a file lose most of its size?',
@@ -179,7 +182,10 @@ function at2mb(): OwnText {
       `One page passes exactly as scanned. Five keep ${at.dpi('scan', 5)} dpi, ten keep ${at.dpi('scan', 10)} and twenty keep ${at.dpi('scan', 20)}.`,
       `One photo keeps ${at.dpi('photos', 1)} dpi, enough for a good print. Five keep ${at.dpi('photos', 5)}, ten ${at.dpi('photos', 10)} and twenty ${at.dpi('photos', 20)}.`,
     ],
-    { text: 'If ten scanned pages have to stay crisp, allow a little more:', variant: '3mb' },
+    {
+      text: 'If ten scanned pages have to stay crisp, allow a little more: {page}',
+      variant: '3mb',
+    },
     [
       [
         'Will my scan lose quality at 2 MB?',
@@ -205,7 +211,7 @@ function at3mb(): OwnText {
       `Ten pages keep ${at.dpi('scan', 10)} dpi, enough for small print. Twenty keep ${at.dpi('scan', 20)}, and five keep ${at.dpi('scan', 5)}.`,
       `Five photos keep ${at.dpi('photos', 5)} dpi and ten keep ${at.dpi('photos', 10)}, good on screen and on paper. Twenty keep ${at.dpi('photos', 20)}.`,
     ],
-    { text: 'Twenty scanned pages keep much more detail here:', variant: '5mb' },
+    { text: 'Twenty scanned pages keep much more detail here: {page}', variant: '5mb' },
     [
       [
         'Is 3 MB worth it over 2 MB?',
@@ -230,7 +236,7 @@ function at5mb(): OwnText {
       `Five pages keep ${at.dpi('scan', 5)} dpi, ten keep ${at.dpi('scan', 10)} and twenty keep ${at.dpi('scan', 20)}. All read well, and up to ten print well.`,
       `Ten photos keep ${at.dpi('photos', 10)} dpi, enough for a printed album. Twenty keep ${at.dpi('photos', 20)}.`,
     ],
-    { text: 'For a thick stack of scans or a large album, use more room:', variant: '10mb' },
+    { text: 'For a thick stack of scans or a large album, use more room: {page}', variant: '10mb' },
     [
       [
         'Will anyone notice that the file was compressed?',

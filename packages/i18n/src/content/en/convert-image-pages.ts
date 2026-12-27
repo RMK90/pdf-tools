@@ -60,7 +60,7 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
       ],
       ['Sharp edges', 'Letters and thin lines can get faint smudges. Keep screenshots as PNG.'],
     ],
-    next: { text: 'Need to go the other way?', variant: 'jpg-to-png' },
+    next: { text: 'Need to go the other way? {page}', variant: 'jpg-to-png' },
     faq: [
       [
         'Why did my screenshot hardly get smaller?',
@@ -88,7 +88,10 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
       ['Quality', 'Unchanged. PNG keeps every pixel of the JPG, including any smudges it had.'],
       ['Background', "Unchanged. PNG can hold transparent areas, but converting doesn't make any."],
     ],
-    next: { text: 'Is the file now too large? Go back with this page:', variant: 'png-to-jpg' },
+    next: {
+      text: 'Is the file now too large? Go back with this page: {page}',
+      variant: 'png-to-jpg',
+    },
     faq: [
       [
         'Does a JPG look better as a PNG?',
@@ -116,7 +119,10 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
       ['Quality', "It's saved again at high quality. You shouldn't see a difference on a photo."],
       ['Animation', "A JPG can't move. You get the first frame of an animated WebP."],
     ],
-    next: { text: 'For a logo or a drawing with transparent areas:', variant: 'webp-to-png' },
+    next: {
+      text: 'For a logo or a drawing with transparent areas: {page}',
+      variant: 'webp-to-png',
+    },
     faq: [
       [
         'Why do images I save from websites end in .webp?',
@@ -147,7 +153,10 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
         `Small for flat colours, large for photos: our test photo went from ${webp} to ${png}.`,
       ],
     ],
-    next: { text: 'For photos, this pair gives much smaller files:', variant: 'webp-to-jpg' },
+    next: {
+      text: 'For photos, this pair gives much smaller files: {page}',
+      variant: 'webp-to-jpg',
+    },
     faq: [
       [
         'My sticker is animated. What happens to it?',
@@ -179,7 +188,7 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
         'Everything, including a location or a date if the file has one. Resize the image to remove those.',
       ],
     ],
-    next: { text: 'For other formats, use the main page:' },
+    next: { text: 'For other formats, use the main page: {page}' },
     faq: [
       [
         'What is a JFIF file?',
