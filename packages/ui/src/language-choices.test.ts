@@ -15,3 +15,15 @@ test('English stands there once, and two languages leave nothing over', () => {
   expect(inOwnLanguage(format, 'en').shown).toEqual(['number', 'of', 'words-en']);
   expect(inOwnLanguage(['en', 'ar'], 'ar').others).toEqual([]);
 });
+
+test('two languages that draw the same words are offered once', () => {
+  const labels: Record<string, string> = {
+    'words-es': 'Página 1 de 9',
+    'words-pt': 'Página 1 de 9',
+    'words-en': 'Page 1 of 9',
+  };
+  const others = (own: 'en' | 'pt') =>
+    inOwnLanguage(Object.keys(labels), own, (choice) => labels[choice]).others;
+  expect(others('pt')).toEqual([]);
+  expect(others('en')).toEqual(['words-es']);
+});

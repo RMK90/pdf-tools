@@ -150,6 +150,10 @@ for (const home of homes) {
     ar: { size: 'ضغط الى ٢٠٠ كيلوبايت', other: 'كلمه المرور', none: 'زرافة' },
     // Without its accents, as most people type it.
     es: { size: 'comprimir a 200 KB', other: 'CONTRASEÑA', none: 'cebra' },
+    de: { size: 'komprimieren auf 200 KB', other: 'KENNWORT', none: 'zebra' },
+    it: { size: 'comprimere a 200 KB', other: 'PASSWORD', none: 'zebra' },
+    fr: { size: 'compresser a 200 Ko', other: 'MOT DE PASSE', none: 'zèbre' },
+    pt: { size: 'comprimir para 200 KB', other: 'SENHA', none: 'zebra' },
   }[home.locale];
 
   test(`${home.path} finds tools by name, line and other words`, async ({ page }) => {
@@ -212,7 +216,7 @@ for (const home of homes) {
     const status = page.getByRole('status');
     const h1 = (id: string) => {
       const [tool = '', variant = ''] = id.split('/');
-      return toolContent[tool]?.variants[variant]?.[home.locale].h1 ?? 'missing';
+      return toolContent[tool]?.variants[variant]?.[home.locale]?.h1 ?? 'missing';
     };
     const formats = [
       'images-to-pdf/png',
@@ -335,7 +339,7 @@ test('a page for an exact need says what was measured, and links to the next one
   // 54 pages, one after another: a slow runner needs over 30 seconds.
   test.slow();
   for (const { path, tool, variant, locale } of pages.filter((one) => one.variant)) {
-    const details = toolContent[tool?.id ?? '']?.variants[variant?.id ?? '']?.[locale].details;
+    const details = toolContent[tool?.id ?? '']?.variants[variant?.id ?? '']?.[locale]?.details;
     if (details === undefined) throw new Error(`${path} has no facts`);
     await page.goto(path, { waitUntil: 'commit' });
     const section = page.locator('[data-details]');

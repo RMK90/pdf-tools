@@ -100,7 +100,13 @@ export function checkContent(
         .map((locale) => `${id} (${locale}): "keywords" are missing or blank`),
       ...checkLabels(id, labels, locales),
       ...Object.entries(variants).flatMap(([variant, text]) =>
-        checkPage(`${id}/${variant}`, text, locales, false),
+        // One language can have a page that others lack. The registry check knows which.
+        checkPage(
+          `${id}/${variant}`,
+          text,
+          locales.filter((locale) => text[locale] !== undefined),
+          false,
+        ),
       ),
     ],
   );
@@ -108,7 +114,7 @@ export function checkContent(
 
 function checkPage(
   id: string,
-  byLocale: Readonly<Record<string, PageContent>>,
+  byLocale: Readonly<Partial<Record<string, PageContent>>>,
   locales: readonly string[],
   needsLists: boolean,
 ): string[] {

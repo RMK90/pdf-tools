@@ -152,6 +152,7 @@ export const cropImage: ToolDefinition = {
 const pictureSizes = [
   [20, 'kb'],
   [50, 'kb'],
+  [70, 'kb'],
   [100, 'kb'],
   [200, 'kb'],
   [500, 'kb'],
@@ -183,6 +184,8 @@ export const resizeImage: ToolDefinition = {
     ...pictureSizes.map(([amount, unit]): VariantDefinition => ({
       id: `${String(amount)}${unit}`,
       slugs: slugsOf(`resize-image/${String(amount)}${unit}`),
+      // Asked for in Brazil, and in no other language that was looked at.
+      ...(amount === 70 ? { only: ['pt'] as const } : {}),
       options: { kilobytes: unit === 'kb' ? amount : amount * 1000 },
     })),
     {

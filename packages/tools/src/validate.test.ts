@@ -2,7 +2,7 @@ import type { OptionLabels, ToolContent } from '@pdf-tools/i18n';
 import { describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { content, tool as toolWithOptions } from './test-fixtures.ts';
-import type { ToolDefinition } from './types.ts';
+import type { ToolDefinition, VariantDefinition } from './types.ts';
 import * as validate from './validate.ts';
 
 /** Of the two languages that the registries here have, however many the site has. */
@@ -98,11 +98,24 @@ describe('findRegistryProblems', () => {
     expect(findRegistryProblems(tools, { merge: content() })).toEqual([]);
   });
 
+  test('a page for one language alone needs its text and address there, and has none elsewhere', () => {
+    const own: VariantDefinition = { ...variant, slugs: { ar: 'خاص' }, only: ['ar'] };
+    const page = content('v').variants.v?.ar;
+    const inArabic: ToolContent = { ...content(), variants: { v: { ...(page && { ar: page }) } } };
+    const problems = (one: VariantDefinition, texts = inArabic) =>
+      findRegistryProblems([tool({ variants: [one] })], { merge: texts }).join('\n');
+    expect(problems(own)).toBe('');
+    expect(problems({ ...variant, only: ['ar'] })).toMatch(/\(en\): has an address/);
+    expect(problems({ ...own, slugs: {} })).toMatch(/\(ar\): address is missing/);
+    expect(problems(own, content('v'))).toMatch(/\(en\): has content/);
+    expect(problems(variant)).toMatch(/\(en\): page content is missing/);
+  });
+
   test('reports content that is missing, or belongs to nothing', () => {
     const withVariant = tool({ variants: [variant] });
     expect(findRegistryProblems([tool()], {}).join()).toMatch(/merge: .*content/);
     expect(findRegistryProblems([withVariant], { merge: content() }).join()).toMatch(
-      /merge\/v: .*content/,
+      /merge\/v \(ar\): .*content/,
     );
     expect(findRegistryProblems([], { ghost: content() }).join()).toMatch(/ghost/);
     expect(findRegistryProblems([tool()], { merge: content('ghost') }).join()).toMatch(

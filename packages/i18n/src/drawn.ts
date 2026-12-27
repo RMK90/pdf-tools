@@ -8,6 +8,10 @@ const count: Readonly<Record<Locale, readonly [before: string, between: string]>
   en: ['Page', 'of'],
   ar: ['صفحة', 'من'],
   es: ['Página', 'de'],
+  de: ['Seite', 'von'],
+  it: ['Pagina', 'di'],
+  fr: ['Page', 'sur'],
+  pt: ['Página', 'de'],
 };
 
 /** "Page 1 of 9", also with marks such as "{page}" in place of the numbers. */

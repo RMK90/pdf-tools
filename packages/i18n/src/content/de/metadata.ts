@@ -1,0 +1,69 @@
+import type { LocalContent } from '../types.ts';
+
+export const metadata: LocalContent = {
+  page: {
+    title: 'PDF-Metadaten ändern oder entfernen - kostenlos',
+    description:
+      'Entfernen Sie Metadaten aus einer PDF, bevor Sie sie weitergeben, oder ändern Sie Titel, Verfasser und Stichwörter. Kostenlos und ohne Hochladen.',
+    h1: 'PDF-Metadaten ändern oder entfernen',
+    intro:
+      'Eine PDF kann verraten, wer sie wann und mit welchem Programm erstellt hat. Hier können Sie PDF-Metadaten anzeigen, ändern oder ganz entfernen. Nichts wird hochgeladen.',
+    howTo: [
+      'Ändern Sie Titel, Verfasser, Thema oder Stichwörter, oder wählen Sie „Alles entfernen“.',
+      'Klicken Sie auf „Änderungen speichern“ und laden Sie das Ergebnis herunter.',
+    ],
+    faq: [
+      {
+        question: 'Was entfernt „Alles entfernen“?',
+        answer:
+          'Titel, Verfasser, Thema, Stichwörter, Datumsangaben und das Programm, das die Datei erstellt hat. Auch Angaben zu Kamera und Bearbeitung, die bei Seiten und Bildern stehen.',
+      },
+      {
+        question: 'Was wird nicht entfernt?',
+        answer:
+          'Alles auf den Seiten: Namen im Text, Unterschriften, Kommentare samt Verfasser, Formularfelder, Lesezeichen und Anhänge. Sehen Sie dort nach, bevor Sie die Datei weitergeben.',
+      },
+      {
+        question: 'Welchen Titel zeigen Programme, die PDF-Metadaten auslesen?',
+        answer:
+          'Manche Dateien speichern den Titel an zwei Stellen, und Programme lesen nicht dieselbe. Nach dem Speichern hier gibt es nur noch den, den Sie sehen.',
+      },
+      {
+        question: 'Wird meine Datei hochgeladen?',
+        answer: 'Nein. Sie wird auf Ihrem Gerät gelesen und geändert.',
+      },
+    ],
+    goodToKnow: [
+      'Die Seiten sehen danach genauso aus.',
+      'Der Dateiname wird nicht bereinigt. Steht dort ein Name oder ein Datum, benennen Sie die Datei um.',
+      'Eine digitale Signatur wird ungültig, und eine PDF/A-Datei verliert ihre Kennzeichnung als PDF/A.',
+      'Namen, die auf den Seiten stehen, verbergen Sie mit „PDF schwärzen“.',
+      'Leeren Sie ein Feld, um nur diese eine Angabe zu entfernen.',
+    ],
+  },
+  name: 'Metadaten ändern',
+  summary: 'Ändert Titel und Verfasser oder entfernt alle Metadaten.',
+  keywords: [
+    'eigenschaften',
+    'autor',
+    'verfasser',
+    'titel',
+    'versteckte angaben',
+    'pdf metadaten auslesen',
+    'pdf metadaten anzeigen',
+    'metadaten löschen',
+    'datenschutz',
+  ],
+  labels: {
+    start: 'Änderungen speichern',
+    working: 'Wird gespeichert…',
+    done: 'Ihre PDF-Datei ist fertig',
+    options: {
+      what: {
+        label: 'Was möchten Sie tun?',
+        choices: { edit: 'Metadaten ändern', remove: 'Alles entfernen' },
+      },
+    },
+  },
+  variants: {},
+};

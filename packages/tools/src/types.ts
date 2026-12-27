@@ -98,6 +98,8 @@ export interface ShownWhen {
 export interface VariantDefinition {
   readonly id: string;
   readonly slugs: Slugs;
+  /** The languages that have this page, when people ask for it in some languages alone. */
+  readonly only?: readonly Locale[];
   /** Preset options. Must satisfy the options schema of the tool. */
   readonly options: unknown;
 }

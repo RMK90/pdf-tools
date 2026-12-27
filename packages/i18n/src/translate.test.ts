@@ -25,6 +25,10 @@ test('on a touch screen, every message that says "click" says "tap"', () => {
     en: /\bclick/i,
     ar: /انقر|النقر/,
     es: /\bclic\b/i,
+    de: /klick/i,
+    it: /\bclic\b/i,
+    fr: /\bcli(?:c|qu\p{L}+)\b/iu,
+    pt: /\bcli(?:que|car)\b/i,
   };
   for (const locale of Object.keys(locales).filter(isLocale)) {
     const entries = Object.entries(catalogues[locale]).map(

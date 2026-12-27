@@ -11,6 +11,7 @@ export const en = {
   'home.pageTitle': 'Free PDF tools online - merge, compress, convert, no sign-up',
   'home.description':
     'Free PDF tools to merge, compress, convert and sign, in {languages}, with no sign-up. Your documents are never shared with third parties.',
+  'home.languageCount': '{count} languages',
   'home.intro':
     'Merge, compress, sign and convert PDFs for free. No account, and your documents are never shared with third parties.',
   'home.eyebrow': 'Runs in your browser',

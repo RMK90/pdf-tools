@@ -44,6 +44,38 @@
     "plain-es": {
       "source": "521e66227687d46c29dc8c41aec337875e83284941a3e815798da4fe61490fb0",
       "file": "6c83f085a67bb084edb5b8a04aa66d1d1e7d6d8abe43aa450a52168cb52af350"
+    },
+    "share-de": {
+      "source": "40b1ec787e834a495022254b49e36484ccb768f08b705344552378fdb031c7d1",
+      "file": "64f9310c9605512270cd6554df2bf630ada032c7d88b986c7b833e05f1f1c135"
+    },
+    "plain-de": {
+      "source": "8120b5eb9fbb15d8e5ff36dc792914e01d2ddd00e331da98b259430d17f2fea1",
+      "file": "12c1b433897661aab6713d2348387b2b76f12e91d438ae9640497043144d68d0"
+    },
+    "share-it": {
+      "source": "08fc1179b6762ef0b7ab5b95854b23f504346d1bfd5683ebb34c2383266678b5",
+      "file": "3b1cc4bb53984ac03dd06ff88b557634274843e027040adbf13dbc2aae3397a3"
+    },
+    "plain-it": {
+      "source": "6032adaf0cd1b76de751952a36923aefe9ec0110cf05ec0d03b4e56d48d892c7",
+      "file": "bd9e2419537feba7ff54b96b56337d88b9ad1550f6233bc3625e99acc695f2d0"
+    },
+    "share-fr": {
+      "source": "9f401cb095a73d5065d48ec3f4e3b96221f4ee2b6a03c720c5aaad1e28e6aa6b",
+      "file": "e9c3cd4e1b1f820a2fcb6efa54e944af5a8458e5b988b5d228ed2c3dd6ba9bd3"
+    },
+    "plain-fr": {
+      "source": "e665867247971d42b15e410a5ca0a30fc5d894d2d62561a6b8be84cf0b71519d",
+      "file": "94b370d0e80bd01b456c139fac8a751f8a2567c6e2723b8cbc8ecbedbb7866a6"
+    },
+    "share-pt": {
+      "source": "fccb5783bdf2d2e4a2dde0bfe8cfc92097897712db600a6490d90f80dbffe885",
+      "file": "7d18bbf8e5defc44dfa94eccf9ca96d431f626884af7f59dc5d375b4c1530356"
+    },
+    "plain-pt": {
+      "source": "30661dcab9911352957ac78a4a6f95b2dd5cb07b37ac4b536c46c7f3cc23f492",
+      "file": "467795dfa79d097c7f53500bea4dd4311576b0c7cb9b7da40729e60774fd2f69"
     }
   }
 }

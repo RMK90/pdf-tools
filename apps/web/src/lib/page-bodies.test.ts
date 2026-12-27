@@ -76,7 +76,7 @@ describe.each(siteLocales)('in %s', (locale) => {
       ];
       const allowed = measuredFigures(locale);
       const unknown = texts.flatMap((text) =>
-        (text.match(/\d+(?:[.,]\d+)*/g) ?? []).filter((figure) => !allowed.has(figure)),
+        (text.match(/\d+(?:[.,\u202F]\d+)*/g) ?? []).filter((figure) => !allowed.has(figure)),
       );
       expect(unknown, page.path).toEqual([]);
     }

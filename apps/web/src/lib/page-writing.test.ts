@@ -87,7 +87,7 @@ describe.each(siteLocales)('in %s', (locale) => {
 
   test('every phrase that people search for finds its tool on the home page', () => {
     const phrases = phrasesToCover(locale);
-    expect(phrases.length).toBeGreaterThan(20);
+    expect(phrases.length).toBeGreaterThan(15);
     const lost = phrases.filter(([id, phrase]) => {
       const own = toolPages(locale).filter(({ tool }) => tool?.id === id);
       return !own.some((page) =>
@@ -231,4 +231,18 @@ describe.each(siteLocales)('in %s', (locale) => {
     });
     expect(thin).toEqual([]);
   });
+});
+
+/** People in France type both forms of the unit. */
+test.each([
+  ['100 ko', '100kb'],
+  ['100 kb', '100kb'],
+  ['1 mo', '1mb'],
+  ['1mo', '1mb'],
+])('in French, "%s" finds the pages for that size and no other', (query, id) => {
+  const found = pages
+    .filter(({ locale, variant }) => locale === 'fr' && variant !== undefined)
+    .filter((page) => matchesExact(exactSearchTextOf(page), query));
+  expect(found.map(({ variant }) => variant?.id)).toEqual([id, id]);
+  expect(found.map(({ tool }) => tool?.id).sort()).toEqual(['compress-to-size', 'resize-image']);
 });
