@@ -7,7 +7,10 @@ const all = Object.keys(locales) as Locale[];
 test('every language has its own words for the count of pages', () => {
   expect(countLine('en', 2, 9)).toBe('Page 2 of 9');
   expect(countLine('ar', 2, 9)).toBe('صفحة 2 من 9');
-  expect(new Set(all.map((locale) => countLine(locale, 1, 9))).size).toBe(all.length);
+  // Portuguese says it in the words of Spanish.
+  const own = all.filter((locale) => locale !== 'pt');
+  expect(new Set(own.map((locale) => countLine(locale, 1, 9))).size).toBe(own.length);
+  expect(countLine('pt', 2, 9)).toBe('Página 2 de 9');
 });
 
 test('dates have Western digits and our calendar in every language', () => {

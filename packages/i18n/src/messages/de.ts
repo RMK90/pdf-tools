@@ -10,7 +10,8 @@ export const de = {
   'home.title': 'Kostenlose PDF-Tools mit Datenschutz',
   'home.pageTitle': 'PDF-Tools kostenlos online - zusammenfügen, komprimieren',
   'home.description':
-    'Kostenlose PDF-Tools zum Zusammenfügen, Komprimieren und Umwandeln, ohne Anmeldung, auf {languages}.',
+    'Kostenlose PDF-Tools zum Zusammenfügen, Komprimieren und Umwandeln, ohne Anmeldung, in {languages}. Ihre Dokumente werden nie weitergegeben.',
+  'home.languageCount': '{count} Sprachen',
   'home.intro':
     'PDF-Dateien kostenlos zusammenfügen, komprimieren, unterschreiben und umwandeln. Ohne Konto, und Ihre Dokumente gehen nie an Dritte.',
   'home.eyebrow': 'Läuft in Ihrem Browser',

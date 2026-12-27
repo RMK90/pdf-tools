@@ -9,7 +9,7 @@ test('photographs still come to what the pages for an exact size say', async ({ 
   project,
 }) => {
   test.skip(project.name === 'mobile', 'the same browser as the desktop profile');
-  // About ten versions of twelve megapixels for each of seven sizes and two photographs.
+  // About ten versions of twelve megapixels for each of eight sizes and two photographs.
   test.setTimeout(400_000);
   const { photo, wide, pictures, formats } = await measurePictures(browser, config.origins.shell);
   expect({ photo, wide }).toEqual({ photo: stored.photo, wide: stored.wide });

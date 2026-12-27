@@ -1,0 +1,60 @@
+import type { LocalContent } from '../types.ts';
+
+export const pdfToText: LocalContent = {
+  page: {
+    title: 'Convertire PDF in testo gratis - estrarre il testo',
+    description:
+      'Estrai il testo da un PDF, poi copialo o salvalo in un file TXT. Gratis, senza registrazione, e il tuo file non viene caricato.',
+    h1: 'Convertire un PDF in testo',
+    intro:
+      "Trasforma un PDF in testo semplice: copialo con un clic o scaricalo in un file TXT. Ricevi le parole, senza l'impaginazione. Non viene caricato nulla.",
+    howTo: [
+      "Fai clic su Estrai testo e controlla l'inizio.",
+      'Copia tutto, o scarica il file .txt.',
+    ],
+    faq: [
+      {
+        question: 'Perché il mio PDF scansionato non dà testo?',
+        answer:
+          'Una scansione è la foto di una pagina: mostra lettere, ma il file non ne contiene. Qui il testo nelle immagini non viene letto, e vedrai quali pagine non ne hanno.',
+      },
+      {
+        question: "Funziona con l'arabo?",
+        answer:
+          "Di solito sì. Molti PDF salvano l'arabo al contrario o come forme, quindi l'ordine si ricava da dove stanno le lettere sulla pagina.",
+      },
+      {
+        question: 'Che cosa succede a tabelle e colonne?',
+        answer:
+          "Le colonne vengono una dopo l'altra. Ogni riga di una tabella diventa una riga con tabulazioni tra le celle, così le tabelle semplici si incollano in un foglio di calcolo.",
+      },
+      {
+        question: 'Il mio file viene caricato su un server?',
+        answer: 'No. Il testo viene letto sul tuo dispositivo.',
+      },
+    ],
+    goodToKnow: [
+      'Note a margine, titoli in più lingue e celle unite possono uscire male. Controlla nomi, date e importi.',
+      "Le righe restano come sulla pagina, con una riga vuota tra una pagina e l'altra.",
+      'Il file viene salvato in UTF-8. Se al posto degli accenti vedi caratteri strani, scegli UTF-8 quando lo apri.',
+      "Immagini, caratteri tipografici e colori non entrano in un file di testo. Conserva il PDF per l'impaginazione.",
+    ],
+  },
+  name: 'PDF in testo',
+  summary: 'Copia il testo di un PDF o salvalo in un file TXT.',
+  keywords: [
+    'pdf in txt',
+    'estrarre testo',
+    'copiare testo da pdf',
+    'testo semplice',
+    'parole',
+    'trasforma pdf in testo',
+  ],
+  labels: {
+    start: 'Estrai testo',
+    working: 'Estrazione in corso…',
+    done: 'Testo estratto',
+    options: {},
+  },
+  variants: {},
+};

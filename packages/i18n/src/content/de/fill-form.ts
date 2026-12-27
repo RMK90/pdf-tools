@@ -36,7 +36,7 @@ export const fillForm: LocalContent = {
       },
     ],
     goodToKnow: [
-      'Unveränderbare Antworten werden zu normalem Text. Mit einem Klick ändert sie dann niemand mehr.',
+      'Unveränderbare Antworten werden zu normalem Text. Ein Klick auf das Feld genügt dann nicht mehr, um sie zu ändern.',
       'Arabisch steht mit verbundenen Buchstaben von rechts nach links. Ändern Sie das Feld in einem anderen Programm, fehlt dort vielleicht die Schrift.',
       'Unterschriftsfelder bleiben leer. Eine gezeichnete Unterschrift setzen Sie danach mit „PDF unterschreiben“.',
       'Felder, die ein Skript berechnen würde, behalten ihren bisherigen Wert.',

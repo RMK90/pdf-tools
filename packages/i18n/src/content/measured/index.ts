@@ -24,6 +24,9 @@ const figures: Readonly<Record<Locale, Figures>> = {
   ar: { kilo: 'كيلوبايت', mega: 'ميجابايت', by: ' × ', groups: false },
   es: { kilo: 'KB', mega: 'MB', by: ' por ', groups: true },
   de: { kilo: 'KB', mega: 'MB', by: ' × ', groups: true },
+  it: { kilo: 'KB', mega: 'MB', by: ' per ', groups: true },
+  fr: { kilo: 'Ko', mega: 'Mo', by: ' sur ', groups: true },
+  pt: { kilo: 'KB', mega: 'MB', by: ' por ', groups: true },
 };
 
 const asNumber = (locale: Locale, value: number) =>
@@ -194,5 +197,5 @@ export function measuredFigures(locale: Locale): ReadonlySet<string> {
     String(pictures.wide.shownHeight),
     String(pictures.wide.keptWidth),
   ];
-  return new Set(texts.flatMap((text) => text.match(/\d+(?:[.,]\d+)*/g) ?? []));
+  return new Set(texts.flatMap((text) => text.match(/\d+(?:[.,\u202F]\d+)*/g) ?? []));
 }

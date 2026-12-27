@@ -31,6 +31,12 @@ const pages = [
   ['es/manifest.webmanifest', ''],
   ['de/404.html', ''],
   ['de/manifest.webmanifest', ''],
+  ['it/404.html', ''],
+  ['it/manifest.webmanifest', ''],
+  ['fr/404.html', ''],
+  ['fr/manifest.webmanifest', ''],
+  ['pt/404.html', ''],
+  ['pt/manifest.webmanifest', ''],
   ['en/manifest.webmanifest', ''],
   ['ar/manifest.webmanifest', ''],
 ] as const;

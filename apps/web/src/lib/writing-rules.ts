@@ -103,6 +103,61 @@ export const writingRules: Readonly<Record<Locale, WritingRules>> = {
     quoted: /„([^“]+)“/g,
     limits: LIMITS,
   },
+  it: {
+    // The first line sells. The second is said in Switzerland only, is English for no reason, or is "Lei".
+    banned: new RegExp(
+      `(?<!\\p{L})(?:${[
+        "facil(?:e|i|mente)|(?:semplice|comoda|rapida|veloce|perfetta)mente|senza (?:sforzo|fatica|complicazioni)|in (?:pochi )?secondi|in un attimo|potent[ei]|intuitiv[oaie]|perfett[oaie]|all['’]istante|in modo (?:semplice|rapido)",
+        'natel|classator[ei]|formular(?:io|i)|files|upload(?:are)?|downloadare|settare|editare|device|(?<!\\{)tool|clicca(?:re|te)?|faccia clic|clicchi|scelga|inserisca|prema',
+      ].join('|')})(?!\\p{L})`,
+      'iu',
+    ),
+    privacy: /(?<!\p{L})(caricat[oaie]|senza connessione)(?!\p{L})/iu,
+    ads: /(?<!\p{L})(annunci(?:o)?|pubblicità)(?!\p{L})/iu,
+    outcomes:
+      /(?<!\p{L})(nitid[oaie]|chiar[oaie]|leggibil[ei]|leggono|appena|abbastanza|differenz[ae]|uguali|mantien[ei]|mantengono|stampa)(?!\p{L})/iu,
+    typical: /(?<!\p{L})(di solito|in genere)(?!\p{L})/iu,
+    quoted: /“([^”]+)”/g,
+    clicked: /(?<!\p{L})(?:Fai clic su|Tocca) (\p{Lu}[^.]*)/gu,
+    limits: LIMITS,
+  },
+  fr: {
+    // The first line sells. The second is said in one country only, is English, or is not "vous".
+    banned: new RegExp(
+      `(?<!\\p{L})(?:${[
+        "facile(?:s|ment)?|simplement|rapidement|aisément|sans (?:effort|peine|souci)|en (?:quelques|un seul|un) (?:secondes?|clics?)|instantanément|puissante?s?|intuiti(?:f|ve)s?|parfaite?(?:s|ment)?|d'un simple clic",
+        'courriels?|télévers\\p{L}*|cellulaires?|GSM|natel|septante|huitante|nonante|upload\\p{L}*|digita(?:le?s?|ux)|supportée?s?|PDFs|tu|toi|tes',
+      ].join('|')})(?!\\p{L})`,
+      'iu',
+    ),
+    privacy: /(?<!\p{L})(sur un serveur|hors ligne)(?!\p{L})/iu,
+    ads: /(?<!\p{L})(annonces?|publicités?)(?!\p{L})/iu,
+    outcomes:
+      /(?<!\p{L})(restent?|nette?s?|claire?s?|lisibles?|à peine|suffi(?:t|sent|sante?s?)|assez|différences?|gardent?|imprimer|tien(?:t|nent) (?:dans|bien))(?!\p{L})/iu,
+    typical: /(?<!\p{L})(en général|d'habitude)(?!\p{L})/iu,
+    quoted: /«\u202F([^»]+)\u202F»/g,
+    clicked: /(?<!\p{L})(?:Cliquez sur|Touchez) (\p{Lu}[^.]*)/gu,
+    limits: LIMITS,
+  },
+  pt: {
+    // The first line sells. The second is said in Portugal only.
+    banned: new RegExp(
+      `(?<!\\p{L})(?:${[
+        'fácil|fáceis|facilmente|(?:simples|rapida|instantanea|tranquila)mente|sem (?:esforço|complicação|complicações)|em segundos|num instante|poderos[oa]s?|intuitiv[oa]s?|perfeit[oa]s?|de forma (?:simples|fácil|rápida)',
+        'ficheiros?|utilizador(?:es)?|descarreg\\p{L}*|ecrãs?|telemóve(?:l|is)|palavras?-passe|registos?|contactos?|sec(?:ção|ções)|partilh\\p{L}*|vós|vosso',
+      ].join('|')})(?!\\p{L})`,
+      'iu',
+    ),
+    // Something can also be sent by e-mail, so the question names a server.
+    privacy: /(?<!\p{L})(enviad[oa]s? para algum servidor|sem internet)(?!\p{L})/iu,
+    ads: /(?<!\p{L})(anúncios?|publicidade)(?!\p{L})/iu,
+    outcomes:
+      /(?<!\p{L})(ficam?|nítid[oa]s?|clar[oa]s?|legíve(?:l|is)|ler|quase|bastante|suficientes?|diferenças?|mant[êé]m|(?<!que )cabem?|imprimir)(?!\p{L})/iu,
+    typical: /(?<!\p{L})(normalmente|costumam?)(?!\p{L})/iu,
+    quoted: /“([^”]+)”/g,
+    clicked: /(?<!\p{L})(?:Clique em|Toque em) (\p{Lu}[^.]*)/gu,
+    limits: LIMITS,
+  },
 };
 
 /** What stands in quotation marks and is an example, not something on the screen. In any language. */
@@ -112,6 +167,8 @@ export const examples: readonly string[] = [
   'Page 3 of 12',
   'Página 3 de 12',
   'Seite 3 von 12',
+  'Pagina 3 di 12',
+  'Page 3 sur 12',
   'صفحة 3 من 12',
   'صفحة ١ من ٩',
 ];
