@@ -5,18 +5,25 @@ import { pages, siteLocales } from './site.ts';
 const wordsOf = (locale: string) =>
   manifest.filter((path) => new RegExp(`^/assets/${locale}-[\\w-]+\\.js$`).test(path));
 
-for (const locale of siteLocales) {
-  test(`the tool loads the words of its own language only (${locale})`, async ({ page }) => {
-    const asked: string[] = [];
-    page.on('request', (request) => asked.push(request.url()));
-    const path = pages.find((one) => one.locale === locale && one.id === 'merge')?.path;
-    await openTool(page, path);
+/** The words of the tools, and the sizes and words for ID photos, which only their pages load. */
+const pagesAndFiles = [
+  { id: 'merge', files: 1 },
+  { id: 'crop-image/id-photo', files: 2 },
+] as const;
 
-    const words = siteLocales.map((one) => ({ one, files: wordsOf(one) }));
-    expect(words.filter(({ files }) => files.length !== 1)).toEqual([]);
-    for (const { one, files } of words) {
-      const times = asked.filter((url) => url === toolOrigin + (files[0] ?? '')).length;
-      expect(times, one).toBe(one === locale ? 1 : 0);
-    }
-  });
+for (const locale of siteLocales) {
+  for (const { id, files } of pagesAndFiles) {
+    test(`${id} loads the words of its own language only (${locale})`, async ({ page }) => {
+      const asked: string[] = [];
+      page.on('request', (request) => asked.push(request.url()));
+      await openTool(page, pages.find((one) => one.locale === locale && one.id === id)?.path);
+
+      for (const one of siteLocales) {
+        const own = wordsOf(one);
+        expect(own, one).toHaveLength(2);
+        const loaded = own.map((file) => asked.filter((url) => url === toolOrigin + file).length);
+        expect(loaded.sort(), one).toEqual(one !== locale ? [0, 0] : files === 1 ? [0, 1] : [1, 1]);
+      }
+    });
+  }
 }

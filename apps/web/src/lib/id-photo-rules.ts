@@ -16,7 +16,7 @@ import { photoSizes } from '@pdf-tools/ui/id-photo-plan.ts';
  */
 export const neverOnIdPhotos: Readonly<Record<Locale, RegExp>> = {
   en: /\b(accept\w*|approv\w*|complian\w*|comply|biometric\w*|official (?:photo|picture)s?|guarantee\w*|check(?:er|s)\b(?! with)|checks? (?:your|the) (?:photo|face)|valid(?:ate\w*)?)\b/i,
-  ar: /(مقبول|معتمد|تقبله|يقبله|مطابق|بيومتري|رسمية للصورة|صورة رسمية|صور رسمية|مضمون|ضمان|نضمن|مدقق|فاحص|تتحقق من صور)/u,
+  ar: /(مقبول|معتمد|تقبله|يقبله|مطابق|بيومتري|رسمية للصورة|صورة رسمية|صور رسمية|مضمون|صالح|ضمان|نضمن|مدقق|فاحص|تتحقق من صور)/u,
   es: /(?<!\p{L})(acept\p{L}*|aprob\p{L}*|aprueb\p{L}*|homologad\p{L}*|cumpl\p{L}*|biométric\p{L}*|fotos? oficial(?:es)?|garanti\p{L}*|verificador\p{L}*|comprobador\p{L}*|válid[oa]s?)(?!\p{L})/iu,
   pt: /(?<!\p{L})(aceit\p{L}*|aprov\p{L}*|homologad\p{L}*|conforme|biométric\p{L}*|fotos? oficia(?:l|is)|garant\p{L}*|verificador\p{L}*|validador\p{L}*|válid[oa]s?)(?!\p{L})/iu,
   fr: /(?<!\p{L})(accept\p{L}*|approuv\p{L}*|homologu\p{L}*|conformes?|biométri\p{L}*|photos? officielles?|garanti\p{L}*|vérificateur\p{L}*|validée?s?|valables?)(?!\p{L})/iu,

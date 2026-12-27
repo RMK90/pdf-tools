@@ -11,7 +11,10 @@ const homes = samplePages.filter((page) => page.id === 'home');
 const listedGroups = (locale: string) =>
   groupTools(
     pages.flatMap((page) =>
-      page.locale === locale && page.indexable && page.tool && page.variant === undefined
+      page.locale === locale &&
+      page.indexable &&
+      page.tool &&
+      (!page.variant || page.variant.hasCard)
         ? [{ group: page.tool.group, page }]
         : [],
     ),
@@ -132,8 +135,10 @@ for (const home of homes) {
     await expect(rows).toHaveCount(expected.length);
     for (const [index, toolPage] of expected.entries()) {
       const row = rows.nth(index);
-      const { h1 } = toolContent[toolPage.id]?.page[home.locale] ?? {};
-      const summary = toolContent[toolPage.id]?.summary[home.locale];
+      const content = toolContent[toolPage.tool?.id ?? ''];
+      const card = content?.variants[toolPage.variant?.id ?? '']?.[home.locale];
+      const { h1 } = card ?? content?.page[home.locale] ?? {};
+      const summary = card ? card.summary : content?.summary[home.locale];
       await expect(row.getByRole('link')).toHaveAccessibleName(h1 ?? '');
       await expect(row.getByRole('link')).toHaveAttribute('href', encodeURI(toolPage.path));
       await expect(row.locator('p')).toHaveText(summary ?? '');
@@ -358,13 +363,13 @@ test('every tool and variant page leads on to its group and to related tools', a
     const block = new RegExp(`<section data-${name}[\\s\\S]*?</section>`).exec(html)?.[0] ?? '';
     return [...block.matchAll(/href="([^"]*)"/g)].map(([, href]) => href);
   };
-  for (const { id, path, locale, tool } of pages) {
+  for (const { path, locale, tool } of pages) {
     if (tool === undefined) continue;
     const html = await (await request.get(encodeURI(path))).text();
     const siblings = listedGroups(locale)
       .filter(({ group }) => group === tool.group)
       .flatMap(({ tools }) => tools.map(({ page }) => page))
-      .filter((page) => page.id !== id && page.id !== tool.id);
+      .filter((page) => page.tool?.id !== tool.id);
     const pathOf = (page: { path: string }) => encodeURI(page.path);
     expect(linksIn(html, 'more'), path).toEqual(siblings.map(pathOf));
     const wanted = tool.related.map((other) => {

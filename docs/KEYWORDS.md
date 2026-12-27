@@ -475,7 +475,7 @@ The rules above hold, and these too. `apps/web/src/lib/id-photo-pages.test.ts` c
   | Language | Never |
   | --- | --- |
   | en | accept…, approve…, compliant, comply, biometric, official photo, guarantee…, checker, checks your photo, valid |
-  | ar | مقبول، معتمد، مطابق، بيومتري، صورة رسمية، مضمون، ضمان، مدقق، فاحص |
+  | ar | مقبول، معتمد، مطابق، بيومتري، صورة رسمية، مضمون، ضمان، صالح، مدقق، فاحص |
   | es | acept…, aprob…, homologado, cumple, biométrico, foto oficial, garantiz…, verificador, comprobador, válido |
   | pt | aceit…, aprov…, homologado, conforme, biométrico, foto oficial, garant…, verificador, validador, válido |
   | fr | accept…, approuv…, homologu…, conforme, biométrique, photo officielle, garanti, vérificateur, validé, valable |
