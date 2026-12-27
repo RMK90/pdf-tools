@@ -47,9 +47,9 @@ names the two that are tested in full: English and Arabic, one for each directio
 | Every tool at 320 pixels with a file: no label cut off, nothing beside the window | `new-language.spec.ts` |
 | Texts: lengths, words, quoted labels, figures, phrases of the search | Unit tests |
 
-Measured with Spanish (S29): 139 tests more in Chromium, 51 in the phone profile, 12 each in Firefox and WebKit, and one in dark. That
-is two minutes of machine time, spread over eight jobs, so a pull request took 10.6 minutes in place of 10.5. Ten languages
-should stay under 15. `test:sizes` does not depend on languages, but takes 196 to 274 seconds by the machine GitHub gives.
+Measured with four languages at once (S30), and the same with Spanish before: 139 tests more in Chromium for each, 50 in the phone
+profile, 12 each in Firefox and WebKit, and one in dark. That is 1.6 minutes of machine time for each, spread over eight jobs. With seven
+languages a pull request took 11.7 and 13.5 minutes. `test:sizes` does not depend on languages, but takes 196 to 274 seconds by the machine GitHub gives.
 The paint of pages is measured eight at a time, which adds about 25 seconds for every two languages.
 
 ### The weekly run
