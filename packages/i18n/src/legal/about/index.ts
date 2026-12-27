@@ -4,10 +4,11 @@ import { ar } from './ar.ts';
 import { en } from './en.ts';
 import { es } from './es.ts';
 import { it } from './it.ts';
+import { pt } from './pt.ts';
 
 import { fr } from './fr.ts';
 type Ads = 'without' | 'withAds';
-const byLocale: Readonly<Record<Locale, (ads: Ads) => LegalText>> = { en, ar, es, it, fr };
+const byLocale: Readonly<Record<Locale, (ads: Ads) => LegalText>> = { en, ar, es, it, fr, pt };
 
 const text = (ads: Ads) =>
   Object.fromEntries(

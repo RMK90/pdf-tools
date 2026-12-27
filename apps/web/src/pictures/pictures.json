@@ -60,6 +60,14 @@
     "plain-fr": {
       "source": "e665867247971d42b15e410a5ca0a30fc5d894d2d62561a6b8be84cf0b71519d",
       "file": "94b370d0e80bd01b456c139fac8a751f8a2567c6e2723b8cbc8ecbedbb7866a6"
+    },
+    "share-pt": {
+      "source": "fccb5783bdf2d2e4a2dde0bfe8cfc92097897712db600a6490d90f80dbffe885",
+      "file": "7d18bbf8e5defc44dfa94eccf9ca96d431f626884af7f59dc5d375b4c1530356"
+    },
+    "plain-pt": {
+      "source": "30661dcab9911352957ac78a4a6f95b2dd5cb07b37ac4b536c46c7f3cc23f492",
+      "file": "467795dfa79d097c7f53500bea4dd4311576b0c7cb9b7da40729e60774fd2f69"
     }
   }
 }

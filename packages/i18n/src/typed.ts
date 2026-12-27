@@ -7,6 +7,7 @@ const last: Readonly<Record<Locale, readonly string[]>> = {
   es: ['última', 'ultima', 'último', 'ultimo'],
   it: ['ultima', 'ultimo'],
   fr: ['dernière', 'derniere', 'dernier'],
+  pt: ['última', 'ultima', 'último', 'ultimo'],
 };
 const known = new Set(Object.values(last).flat());
 

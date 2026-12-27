@@ -28,7 +28,7 @@ describe('defaults', () => {
     expect(loadSiteConfig({})).toEqual({
       siteEnv: 'development',
       SITE_NAME: 'PDF Tools',
-      locales: ['en', 'ar', 'es', 'it', 'fr'],
+      locales: ['en', 'ar', 'es', 'it', 'fr', 'pt'],
       defaultLocale: 'en',
       origins: {
         shell: 'http://localhost:4321',

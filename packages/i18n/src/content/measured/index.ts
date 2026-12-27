@@ -25,6 +25,7 @@ const figures: Readonly<Record<Locale, Figures>> = {
   es: { kilo: 'KB', mega: 'MB', by: ' por ', groups: true },
   it: { kilo: 'KB', mega: 'MB', by: ' per ', groups: true },
   fr: { kilo: 'Ko', mega: 'Mo', by: ' sur ', groups: true },
+  pt: { kilo: 'KB', mega: 'MB', by: ' por ', groups: true },
 };
 
 const asNumber = (locale: Locale, value: number) =>

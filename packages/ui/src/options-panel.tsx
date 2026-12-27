@@ -129,7 +129,7 @@ function Field({ field, labels, value, onChange }: FieldProps) {
     };
     const { shown, others } =
       field.isByLanguage === true
-        ? inOwnLanguage(field.choices, locale)
+        ? inOwnLanguage(field.choices, locale, (choice) => labels?.choices?.[choice])
         : { shown: field.choices, others: [] };
     const other = t('options.otherLanguages');
     const chosen = others.find((choice) => choice === value);

@@ -5,5 +5,6 @@ import { en } from './messages/en.ts';
 import { es } from './messages/es.ts';
 import { it } from './messages/it.ts';
 import { fr } from './messages/fr.ts';
+import { pt } from './messages/pt.ts';
 
-export const catalogues = { en, ar, es, it, fr } as const satisfies Record<Locale, Catalogue>;
+export const catalogues = { en, ar, es, it, fr, pt } as const satisfies Record<Locale, Catalogue>;

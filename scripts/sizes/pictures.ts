@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { setTimeout } from 'node:timers/promises';
+import { isLocale, locales } from '@pdf-tools/i18n';
 import { buildPages, tools } from '@pdf-tools/tools';
 import type { Browser, Locator } from '@playwright/test';
 import { draw } from '../../e2e/draw.ts';
@@ -18,7 +19,9 @@ import type {
  * Puts photographs of a phone through the pages of resize-image and images-to-pdf, as a person
  * does. The browser makes the pictures there, so only a browser can say what they come to.
  */
-const pages = buildPages(tools, ['en']);
+// A size that is asked for in one language alone has no English page, so the first language counts.
+const every = buildPages(tools, Object.keys(locales).filter(isLocale));
+const pages = every.filter(({ id }, at) => every.findIndex((page) => page.id === id) === at);
 const LIMIT = 90_000;
 
 const upright = [PHONE_PHOTO[1], PHONE_PHOTO[0]] as const;
