@@ -45,9 +45,13 @@ export function checkBuild(
   ];
   for (const name of required) if (!files.has(name)) problems.push(`${name} is missing`);
   const published = new Set(publishedTools(all, config.siteEnv).map(({ id }) => id));
-  const early = all
-    .filter(({ id }) => !published.has(id))
-    .flatMap(({ slugs }) => Object.values(slugs));
+  const early = [
+    ...all.filter(({ id }) => !published.has(id)),
+    // Pages of a tool can wait too. On staging none is early.
+    ...(config.siteEnv === 'production'
+      ? all.flatMap(({ variants = [] }) => variants.filter((one) => one.stagingOnly === true))
+      : []),
+  ].flatMap(({ slugs }) => Object.values(slugs));
   for (const name of files.keys())
     if (name.split('/').some((part) => early.includes(part)))
       problems.push(`${name} belongs to a tool that is not published yet`);

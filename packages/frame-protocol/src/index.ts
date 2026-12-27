@@ -5,8 +5,10 @@ export {
   parseFrameMessage,
   parseShellMessage,
   stepHeight,
+  type ChooseMessage,
   type ErrorCode,
   type FrameMessage,
   type FrameStatus,
+  type InitMessage,
   type ShellMessage,
 } from './messages.ts';

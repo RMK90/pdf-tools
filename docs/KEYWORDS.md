@@ -441,3 +441,49 @@ From `docs/unseenkit-names-five-languages.md`, researched with Google autocomple
 - resize-image: `comprimir-imagem-para-{n}{unit}`, "Comprimir imagem para {N} {UNIT} grátis - reduzir uma foto". One size more than elsewhere, 70 KB: Brazil types "comprimir imagem para 70k" and "70kb", and no other language does. The size in pixels: `redimensionar-imagem-para-480x640`, "Redimensionar imagem para 480 x 640 pixels online grátis".
 - images-to-pdf, pdf-to-images, convert-image: `jpg-para-pdf`, `pdf-para-jpg`, `png-para-jpg` and so on, "{A} para {B} online grátis - converter sem cadastro".
 - Home page: "Ferramentas PDF grátis - juntar, comprimir e converter".
+
+## ID photos
+
+Pages under `crop-image`, since S32 (D-166), on staging until the planning chat has read their texts. Names, phrases and evidence: `docs/unseenkit-id-photo-pages.md`. Sizes and their sources: `docs/tools/id-photos.md`.
+
+| Language | Tool | Address | Title | H1 | Also cover |
+| --- | --- | --- | --- | --- | --- |
+| en | crop-image/id-photo | `crop-photo-to-passport-size` | Crop a photo to passport size - free, no upload | Crop a photo to passport size | passport photo cropper; passport size photo size in cm; passport size photo size in pixels; 2x2 photo; 35x45 photo |
+| en | crop-image/us-visa | `us-visa-photo-2x2` | US visa photo 2x2 - crop to 600 x 600 px, free | Crop a photo for a US visa (2 x 2 inches) | 2x2 photo converter; 2x2 photo for passport; 2x2 photo for uscis |
+| en | crop-image/dv-lottery | `dv-lottery-photo` | DV lottery photo 600x600 - crop and size it, free | Crop a photo for the DV lottery (600 x 600 px) | dv lottery photo size; dv lottery photo tool; dv lottery photo requirements; green card photo size |
+| en | crop-image/photo-signature | `photo-and-signature-resize` | Photo and signature resize in KB, cm and pixels - free | Resize a photo and signature for an online form | pan card photo and signature size; signature resize 10 to 20 kb; photo and signature resizer; photo and signature resizer for ssc; photo and signature resizer for rrb; photo and signature resizer for tnpsc; photo and signature resizer for gds |
+| ar | crop-image/id-photo | `قص-صورة-شخصية-4-6` | قص صورة شخصية 4×6 مجانًا - بدون رفع الصورة | قص صورة شخصية بمقاس 4×6 | صورة 4*6 كم بكسل، صورة 4*6 بالجوال، مقاس الصورة الشخصية، 3×4 |
+| ar | crop-image/us-visa | `قص-صورة-الفيزا-الأمريكية` | مقاس صورة الفيزا الأمريكية 5×5 - قص الصورة مجانًا | قص صورة للفيزا الأمريكية (5×5 سم) | مقاس صورة الفيزا الأمريكية، صورة 5×5 |
+| ar | crop-image/dv-lottery | `قص-صورة-اللوتري-الأمريكي` | مقاس صورة اللوتري الأمريكي 600×600 - قص مجاني | قص صورة للوتري الأمريكي (600×600 بكسل) | مقاس صورة اللوتري، الهجرة العشوائية، مقاس صورة الهجرة لأمريكا |
+| es | crop-image/id-photo | `recortar-foto-carnet` | Recortar foto carnet online gratis - tamaño DNI y más | Recortar una foto tamaño carnet | foto carnet medidas; foto tamaño infantil medidas; foto 4x4; foto 3x4; foto tamaño pasaporte |
+| es | crop-image/us-visa | `foto-visa-americana` | Foto visa americana 5x5 cm - recortar gratis online | Recortar una foto para la visa americana | tamaño foto visa americana; foto para visa usa; requisitos foto |
+| pt | crop-image/id-photo | `foto-3x4` | Foto 3x4 online grátis - recortar no tamanho certo | Fazer uma foto 3x4 | recortar foto 3x4; foto 3x4 no celular; foto 3x4 tamanho; foto 3x4 digital; foto 5x7 |
+| pt | crop-image/us-visa | `foto-visto-americano` | Foto visto americano 5x5 cm - recortar grátis online | Recortar uma foto para o visto americano | tamanho foto visto americano; foto visto americano bebê; foto visto americano criança; foto 5x7 visto americano |
+| fr | crop-image/id-photo | `recadrer-photo-identite` | Recadrer une photo d'identité en ligne - 35 x 45 mm | Recadrer une photo au format photo d'identité | photo 35x45 en pixel; format photo d'identité; photo d'identité en ligne |
+| fr | crop-image/us-visa | `photo-visa-usa` | Photo visa USA 5 x 5 cm - recadrer gratuitement en ligne | Recadrer une photo pour un visa américain | photo visa américain; format photo visa américain |
+| de | crop-image/id-photo | `passbild-zuschneiden` | Passbild zuschneiden online kostenlos - 35 x 45 mm | Passbild zuschneiden | passbild größe; passbild format; passbild maße; passfoto selber machen; bewerbungsfoto zuschneiden |
+| de | crop-image/us-visa | `visum-foto-usa` | Visum-Foto USA 5 x 5 cm - online kostenlos zuschneiden | Foto für ein US-Visum zuschneiden | visum foto größe; visum foto selber machen |
+| it | crop-image/id-photo | `ritagliare-fototessera` | Ritagliare una fototessera online gratis - 35 x 45 mm | Ritagliare una fototessera | fototessera dimensioni; foto tessera misura; fototessera online gratis; fototessera digitale |
+| it | crop-image/us-visa | `foto-visto-usa` | Foto visto USA 5x5 cm - ritagliare gratis online | Ritagliare una foto per il visto USA | foto visto americano; foto visto usa dimensioni; foto visto usa gratis |
+
+### How these pages are written
+
+The rules above hold, and these too. `apps/web/src/lib/id-photo-pages.test.ts` checks the first three, in the pages and in the words of the tool.
+
+- **Never say that an office takes the photo, or that the tool judges it.** The tool sets size, pixels and file size. The office decides. So these words never stand there, in any form: accepted, approved, compliant, biometric, official photo, guaranteed, checker, "checks your photo". Per language, the pattern in `id-photo-rules.ts` has:
+
+  | Language | Never |
+  | --- | --- |
+  | en | accept…, approve…, compliant, comply, biometric, official photo, guarantee…, checker, checks your photo, valid |
+  | ar | مقبول، معتمد، مطابق، بيومتري، صورة رسمية، مضمون، ضمان، مدقق، فاحص |
+  | es | acept…, aprob…, homologado, cumple, biométrico, foto oficial, garantiz…, verificador, comprobador, válido |
+  | pt | aceit…, aprov…, homologado, conforme, biométrico, foto oficial, garant…, verificador, validador, válido |
+  | fr | accept…, approuv…, homologu…, conforme, biométrique, photo officielle, garanti, vérificateur, validé, valable |
+  | de | akzeptiert, anerkannt, genehmigt, zugelassen, konform, biometrisch, offizielles Foto, garantiert, geprüft, …prüfer, gültig |
+  | it | accett…, approvat…, omologato, conforme, biometrico, foto ufficiale, garantito, verificatore, validatore, valido |
+
+  "Cabine agréée" is what the French office calls the booth, and may stand.
+- **A figure comes from a row of grade A or B,** or is one of the sizes that people choose themselves. A size of grade C may stand in the tables, marked, and in a sentence that says it is only usual.
+- **The first question is the honest one:** whether this office takes a photo made at home.
+- **Never say that the background can be changed.** The answer is no, and how to stand in front of a plain wall.
+- **A notice has one or two sentences:** what the office does not take, and what the photo is still good for.

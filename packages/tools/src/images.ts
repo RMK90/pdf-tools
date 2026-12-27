@@ -114,6 +114,22 @@ const cropShapes = [
   'pixels',
 ] as const;
 
+/**
+ * Photos for documents and forms (docs/tools/id-photos.md). On staging until the owner has read their
+ * texts. What they make is small already, so other tools follow than after cropping.
+ */
+const idPhotoPage = (
+  id: string,
+  rest: Pick<VariantDefinition, 'idPhoto' | 'only' | 'hasCard'>,
+): VariantDefinition => ({
+  id,
+  slugs: slugsOf(`crop-image/${id}`),
+  options: {},
+  next: ['resize-image', 'convert-image'],
+  stagingOnly: true,
+  ...rest,
+});
+
 export const cropImage: ToolDefinition = {
   ...inBrowser,
   id: 'crop-image',
@@ -147,6 +163,16 @@ export const cropImage: ToolDefinition = {
     withoutEngine: true,
     cropsPicture: true,
   },
+  variantsAre: 'sizes',
+  variants: [
+    idPhotoPage('id-photo', { idPhoto: {}, hasCard: true }),
+    idPhotoPage('us-visa', { idPhoto: { country: 'us-visa' } }),
+    idPhotoPage('dv-lottery', {
+      idPhoto: { country: 'US', document: 'dv-lottery' },
+      only: ['en', 'ar'],
+    }),
+    idPhotoPage('photo-signature', { idPhoto: { isForm: true }, only: ['en'] }),
+  ],
 };
 
 const pictureSizes = [

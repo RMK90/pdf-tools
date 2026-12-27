@@ -2203,3 +2203,95 @@ html:has(.files-sheet[open]) {
     animation: none;
   }
 }
+
+/* A photo for a document (docs/tools/id-photos.md). The country and its document in one row where they fit. */
+.photo-choice {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: var(--space-1) var(--space-3);
+  min-inline-size: 0;
+}
+.photo-choice > .hint {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.select {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+.select > label {
+  font-weight: var(--weight-strong);
+}
+.select > select {
+  inline-size: 100%;
+  text-overflow: ellipsis;
+}
+.photo-sizes > p {
+  margin: 0;
+  font-weight: var(--weight-strong);
+}
+.photo-sizes > .choice-row {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+/* The numbers of a form, two in a row, so that a phone shows the photo as well. */
+.photo-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-3);
+}
+.photo-form > :not(.number) {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.photo-form .text-input {
+  inline-size: 100%;
+}
+.photo-notice {
+  margin: 0;
+  font-size: var(--text-small);
+}
+.photo-notice:empty,
+.photo-note:empty {
+  display: none;
+}
+.photo-note {
+  margin: 0;
+}
+/* Where the top of the head and the chin go. They only show it, and let every press through. */
+.head-lines {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.head-lines > span {
+  position: absolute;
+  inset-inline: 0;
+  border-block-start: 2px dashed var(--color-paper-mark);
+  box-shadow: 0 -1px 0 var(--color-paper);
+}
+.head-lines bdi {
+  position: absolute;
+  inset-inline-start: 0;
+  max-inline-size: 100%;
+  padding-inline: var(--space-1);
+  overflow: hidden;
+  background: var(--color-paper);
+  color: var(--color-on-paper);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* On the outer side of each line, so that the words cover no face. */
+.head-lines > [data-line='top'] > bdi {
+  inset-block-end: 100%;
+}
+.head-lines > [data-line='chin'] > bdi {
+  inset-block-start: 0;
+}
+[data-sheet='waiting'] {
+  opacity: 0.6;
+}

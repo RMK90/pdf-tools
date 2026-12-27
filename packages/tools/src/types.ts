@@ -102,6 +102,22 @@ export interface VariantDefinition {
   readonly only?: readonly Locale[];
   /** Preset options. Must satisfy the options schema of the tool. */
   readonly options: unknown;
+  /** Crops for a document or a form, and begins there (docs/tools/id-photos.md). */
+  readonly idPhoto?: IdPhotoStart;
+  /** In place of those of the tool. */
+  readonly next?: readonly string[];
+  /** Has a card of its own on the home page, beside that of the tool. */
+  readonly hasCard?: true;
+  /** As "stagingOnly" of a tool, for one page of it. */
+  readonly stagingOnly?: true;
+}
+
+/** Without a country, the first of the language, and without a document, the first of the country. */
+export interface IdPhotoStart {
+  readonly country?: string;
+  readonly document?: string;
+  /** Begins with the numbers of a person's own form. */
+  readonly isForm?: true;
 }
 
 export interface ToolDefinition {

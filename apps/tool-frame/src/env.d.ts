@@ -1,6 +1,8 @@
 /** Set at build time from the site config and the tool registry. */
 /** False in builds for production: measurements are for testing. */
 declare const __DIAGNOSTICS__: boolean;
+/** False in builds without a page for ID photos. */
+declare const __ID_PHOTO__: boolean;
 declare const __SHELL_ORIGIN__: string;
 declare const __TOOLS__: readonly import('@pdf-tools/tools').FrameTool[];
 declare const __LIMITS__: import('@pdf-tools/config').SiteConfig['limits'];
@@ -14,5 +16,16 @@ declare module 'virtual:words' {
   }
   export const loadWords: Readonly<
     Partial<Record<import('@pdf-tools/i18n/words').Locale, () => Promise<Words>>>
+  >;
+}
+
+/** The sizes and words for ID photos, a script for each language too. */
+declare module 'virtual:id-photo' {
+  interface IdPhotos {
+    readonly choices: import('@pdf-tools/ui/id-photo.tsx').PhotoChoices;
+    readonly words: import('@pdf-tools/i18n/words').PhotoToolWords;
+  }
+  export const loadPhotoWords: Readonly<
+    Partial<Record<import('@pdf-tools/i18n/words').Locale, () => Promise<IdPhotos>>>
   >;
 }

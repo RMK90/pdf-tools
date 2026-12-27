@@ -1,4 +1,5 @@
 import type { LocalContent } from '../types.ts';
+import { idPhotoPages } from './id-photo-pages.ts';
 
 export const cropImage: LocalContent = {
   page: {
@@ -87,5 +88,5 @@ export const cropImage: LocalContent = {
       },
     },
   },
-  variants: {},
+  variants: idPhotoPages,
 };

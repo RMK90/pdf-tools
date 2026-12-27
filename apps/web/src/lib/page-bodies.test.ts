@@ -80,7 +80,9 @@ describe.each(siteLocales)('in %s', (locale) => {
   });
 
   test('every figure on those pages was measured', () => {
-    for (const page of bodies.filter((one) => one.variant && one.locale === locale)) {
+    // Those of the pages for ID photos come from the offices: "id-photo-pages.test.ts".
+    const measured = bodies.filter((one) => one.variant && one.variant.idPhoto === undefined);
+    for (const page of measured.filter((one) => one.locale === locale)) {
       const { details, faq, goodToKnow } = contentOf(page);
       const texts = [
         ...(details?.items.map(({ text }) => text) ?? []),

@@ -54,13 +54,14 @@ const filesFor = (id: string) => {
   if (id === 'images-to-pdf' || id === 'convert-image' || id === 'compress-image') {
     return [photo('photo.jpg', [1200, 800]), photo('tall.jpg', [900, 1200])];
   }
-  if (id === 'crop-image' || id === 'resize-image') return [photo('photo.jpg', [1200, 800])];
+  if (id.startsWith('crop-image') || id === 'resize-image') return [photo('photo.jpg', [1200, 800])];
   if (id === 'merge') return [pdf('first.pdf', 3), pdf('second.pdf', 4)];
   if (id === 'fill-form') return [made('form.pdf', fixture('form-detailed').make())];
   if (id === 'compare') return [pdf('before.pdf', 3), pdf('after.pdf', 4)];
   if (id === 'unlock') return [made('report.pdf', fixture('encrypted-aes-256').make())];
   return [pdf('report.pdf', 8)];
 };
+const fileName = (id: string) => id.replace('/', '-');
 const AT_ONCE = 6;
 const sizes = [
   { name: '1280', viewport: { width: 1280, height: 900 } },
@@ -75,7 +76,7 @@ try {
     ({ id, locale, tool, variant }) =>
       tool !== undefined &&
       locale === values.locale &&
-      !variant &&
+      (!variant || variant.idPhoto !== undefined) &&
       (only === undefined || only.includes(id)),
   );
   const shoot = async (page: Page, id: string, address: string, size: string) => {
@@ -101,7 +102,7 @@ try {
       `${id} ${size}: frame at ${String(own)}, stage ${String(Math.round(at) - own)} below it, main control at ${String(await top('[data-action=start]'))}`,
     );
     await page.screenshot({
-      path: path.join(values.out, `${id}-${values.locale}-${size}-${values.label}.png`),
+      path: path.join(values.out, `${fileName(id)}-${values.locale}-${size}-${values.label}.png`),
     });
   };
   /** Of the tools that can start without anything being typed or placed. */
@@ -123,7 +124,7 @@ try {
     await frame.locator('#tool a[download][data-kind=main], [data-answer]').first().waitFor();
     await page.waitForTimeout(1200);
     await page.screenshot({
-      path: path.join(values.out, `${id}-${values.locale}-${size}-${values.label}-result.png`),
+      path: path.join(values.out, `${fileName(id)}-${values.locale}-${size}-${values.label}-result.png`),
     });
   };
   const shots = pages.flatMap((page) => sizes.map((size) => ({ page, size })));

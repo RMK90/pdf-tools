@@ -3,14 +3,15 @@ import {
   parseShellMessage,
   send,
   stepHeight,
+  type ChooseMessage,
   type FrameMessage,
-  type ShellMessage,
+  type InitMessage,
 } from '@pdf-tools/frame-protocol';
 import { isLocale, locales, useCatalogue, type Locale } from '@pdf-tools/i18n/words';
 import type { EngineSession } from '@pdf-tools/pdf-core';
 import { boldTextFonts, startEngine, textFonts } from '@pdf-tools/pdf-core/browser';
 import type { FrameText, FrameTool } from '@pdf-tools/tools';
-import { fillsWindow, mountTool, unmountTool } from '@pdf-tools/ui';
+import { fillsWindow, mountTool, unmountTool, type IdPhotoMode } from '@pdf-tools/ui';
 import { loadWords } from 'virtual:words';
 import { nextTools } from './next.ts';
 import { readStampPicture } from './pictures/decode.ts';
@@ -26,7 +27,7 @@ import '@pdf-tools/ui/components.css';
 import '@pdf-tools/ui/workspace.css';
 import './page.css';
 
-const page = document.documentElement;
+const html = document.documentElement;
 /** The build writes the list wherever this name stands, so it stands here only. */
 const tools: readonly FrameTool[] = __TOOLS__;
 
@@ -38,6 +39,11 @@ function placeOfTool(): Element {
   if (root === null) throw new Error('The page has no place for the tool');
   return root;
 }
+
+/** Which page of the tool it is, as the shell says. */
+type Page = Pick<InitMessage, 'variant' | 'perf'> & {
+  readonly idPhoto?: IdPhotoMode | undefined;
+};
 
 /** The one language of the page, and what every tool says in it. */
 interface Language {
@@ -51,13 +57,36 @@ function textOf({ texts, locale }: Language, tool: string): FrameText {
   return text;
 }
 
-/** Shows a tool in the frame. */
-function show(
+/** What was clicked last in a table of the page around the frame, and who wants to know. */
+let asked: ChooseMessage | undefined;
+const askedListeners = new Set<(message: ChooseMessage) => void>();
+const onAsked = (listener: (message: ChooseMessage) => void) => {
+  askedListeners.add(listener);
+  if (asked !== undefined) listener(asked);
+  return () => askedListeners.delete(listener);
+};
+/** What is made can be printed as a sheet. There is one tool in the frame at a time. */
+let shown: Workspace | undefined;
+
+/** For the pages that crop for a document or a form. Nothing of it is in a build without them. */
+async function idPhotoOf(
   tool: FrameTool,
-  language: Language,
-  { variant, perf }: Pick<ShellMessage, 'variant' | 'perf'>,
-): Workspace {
+  { locale }: Language,
+  variant: string | undefined,
+): Promise<IdPhotoMode | undefined> {
+  if (!__ID_PHOTO__ || variant === undefined) return undefined;
+  const { idPhotos = {} } = tool;
+  const start = Object.hasOwn(idPhotos, variant) ? idPhotos[variant] : undefined;
+  if (start === undefined) return undefined;
+  const { loadIdPhoto } = await import('./id-photo.ts');
+  return loadIdPhoto(locale, start, () => shown?.results() ?? [], onAsked);
+}
+
+/** Shows a tool in the frame. */
+function show(page: FrameTool, language: Language, { variant, perf, idPhoto }: Page): Workspace {
   const { locale } = language;
+  const next = variant === undefined ? undefined : page.idPhotos?.[variant]?.next;
+  const tool = idPhoto === undefined || next === undefined ? page : { ...page, next };
   const root = placeOfTool();
   const maxBytes = Math.min(tool.limits.maxBytes, __LIMITS__.refuseAboveBytes);
   let session: EngineSession | undefined;
@@ -111,7 +140,9 @@ function show(
         goOn(workspace, id, language);
       },
     },
+    idPhoto,
   });
+  shown = workspace;
   // The condition is known while building, so that no build for production holds the panel.
   if (__DIAGNOSTICS__ && perf === true) {
     void import('./diagnostics/index.ts').then(({ showDiagnostics }) => {
@@ -147,6 +178,11 @@ function waitForShell(): void {
     origin: __SHELL_ORIGIN__,
     parse: parseShellMessage,
     onMessage(message) {
+      if (message.type === 'choose') {
+        asked = message;
+        for (const tell of askedListeners) tell(message);
+        return;
+      }
       const { locale } = message;
       const tool = findTool(message.tool);
       // Once a tool is in use, a script on the shell page must not be able to reset it.
@@ -154,13 +190,15 @@ function waitForShell(): void {
       if (isShown || !isLocale(locale) || load === undefined || tool === undefined) return;
       isShown = true;
 
-      page.lang = locale;
-      page.dir = locales[locale].dir;
+      html.lang = locale;
+      html.dir = locales[locale].dir;
       // The page asks for these words by itself, see "vite.config.ts". If they cannot be loaded, the
       // frame says nothing, and the page around it offers to try again.
-      void load().then(({ catalogue, texts }) => {
+      void load().then(async ({ catalogue, texts }) => {
         useCatalogue(locale, catalogue);
-        start(tool, { locale, texts }, message);
+        const language = { locale, texts };
+        const idPhoto = await idPhotoOf(tool, language, message.variant);
+        start(tool, language, { ...message, idPhoto });
       });
     },
   });
@@ -169,11 +207,7 @@ function waitForShell(): void {
 /** Ends the messages about the tool that is shown now. */
 let stopReports = () => {};
 
-function start(
-  tool: FrameTool,
-  language: Language,
-  message: Pick<ShellMessage, 'variant' | 'perf'>,
-): Workspace {
+function start(tool: FrameTool, language: Language, message: Page): Workspace {
   document.title = textOf(language, tool.id).h1;
   const workspace = show(tool, language, message);
   const stops = [reportStatus(workspace), reportHeight(workspace, message.perf === true)];
@@ -239,14 +273,14 @@ function reportHeight(workspace: Workspace, hasPanel: boolean): () => void {
       last = 'fill';
       return;
     }
-    const height = isEmpty ? 0 : stepHeight(page.getBoundingClientRect().height);
+    const height = isEmpty ? 0 : stepHeight(html.getBoundingClientRect().height);
     const now = last === 'fill' ? window.innerHeight : last;
     if (height === last || (height <= now && !isEmpty)) return;
     last = height;
     tellShell({ type: 'height', height });
   };
   const observer = new ResizeObserver(report);
-  observer.observe(page);
+  observer.observe(html);
   const stop = workspace.subscribe(report);
   return () => {
     observer.disconnect();

@@ -34,6 +34,10 @@ export interface PageContent {
   readonly goodToKnow: readonly string[];
   /** Pages for an exact need have them. */
   readonly details?: Details;
+  /** Of a page for an exact need: other words that find it on the home page, and it alone. */
+  readonly keywords?: readonly string[];
+  /** Of a page with a card on the home page: the line below its name. */
+  readonly summary?: string;
 }
 
 /** Texts of one option of a tool. */

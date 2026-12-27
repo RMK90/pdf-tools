@@ -34,7 +34,10 @@ function read(storage: Kept, key: string): string[] {
   try {
     const ids: unknown = JSON.parse(storage.getItem(key) ?? '[]');
     return Array.isArray(ids)
-      ? ids.filter((id): id is string => typeof id === 'string' && /^[a-z0-9-]{1,64}$/.test(id))
+      ? ids.filter(
+          (id): id is string =>
+            typeof id === 'string' && /^[a-z0-9-]{1,64}(?:\/[a-z0-9-]{1,64})?$/.test(id),
+        )
       : [];
   } catch {
     return [];

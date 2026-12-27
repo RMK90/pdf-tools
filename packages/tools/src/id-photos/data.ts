@@ -1,4 +1,5 @@
-import type { DocumentName, PhotoDocument, PhotoKind, PhotoSize } from './types.ts';
+import type { PhotoDocumentName } from '@pdf-tools/i18n';
+import type { PhotoDocument, PhotoKind, PhotoSize } from './types.ts';
 
 /**
  * What offices ask for, country by country. The one place for these figures: the tool, the tables and
@@ -24,7 +25,7 @@ type Rest = Partial<Omit<PhotoDocument, 'kind' | 'name'>>;
 /** The name is the id too, unless a country has two of them. */
 const row = (
   kind: PhotoKind,
-  name: DocumentName,
+  name: PhotoDocumentName,
   measures: string,
   { id = name, ...rest }: Rest = {},
 ): PhotoDocument => ({ ...LIST, id, kind, name, size: size(measures), ...rest });

@@ -5,6 +5,8 @@ import { formatBytes, formatSaving } from './format.ts';
 import { CompareView } from './compare-view.tsx';
 import { CropReportView } from './crop-report.tsx';
 import { BeforeAfter, MadeFile, MadeFiles } from './made.tsx';
+import type { IdPhotoMode } from './id-photo-mode.ts';
+import type { PhotoState } from './id-photo-plan.ts';
 import type { AnswerReport, JobState, RedactedReport, RepairReport, ToolModel } from './model.ts';
 import { PictureReportView } from './picture-report.tsx';
 import { RedactRefusal, RedactReportView } from './redact-report.tsx';
@@ -143,6 +145,9 @@ interface ResultProps {
   readonly onRestart: () => void;
   readonly onAsPictures: () => void;
   readonly model: ToolModel;
+  /** For a photo that was made for a document: what it became, and the sheet to print. */
+  readonly idPhoto?: IdPhotoMode;
+  readonly photo?: PhotoState;
   /** Marks more places of the same words, and goes back. */
   readonly onMark: (places: readonly Elsewhere[]) => void;
 }
@@ -202,7 +207,7 @@ export function Result(props: ResultProps) {
 }
 
 /** What came of the work, in words. */
-function ResultWords({ job: { bytes, report }, onAsPictures }: ResultProps) {
+function ResultWords({ job: { bytes, report }, onAsPictures, idPhoto, photo }: ResultProps) {
   const { locale, t, parts } = useLanguage();
   const size = <bdi>{formatBytes(locale, bytes)}</bdi>;
   if (report === undefined) return <p class="hint">{size}</p>;
@@ -215,7 +220,11 @@ function ResultWords({ job: { bytes, report }, onAsPictures }: ResultProps) {
     case 'crop':
       return <CropReportView report={report} />;
     case 'picture':
-      return <PictureReportView report={report} after={bytes} />;
+      return idPhoto !== undefined && photo !== undefined ? (
+        <idPhoto.Result state={photo} report={report} bytes={bytes} />
+      ) : (
+        <PictureReportView report={report} after={bytes} />
+      );
     case 'unlock':
       return (
         <p class="hint">

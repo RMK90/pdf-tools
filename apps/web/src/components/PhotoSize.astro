@@ -1,0 +1,15 @@
+---
+import type { PhotoCell } from '../lib/id-photos.ts';
+
+type Props = PhotoCell;
+
+const { href, text, pixels, isRule } = Astro.props;
+---
+
+<span class="block py-0.5">
+  <a href={href} data-photo-link class="text-link inline-block min-h-6">
+    {text}
+  </a>
+  {!isRule && '*'}
+  {pixels !== undefined && <span class="block text-(--color-text-muted)">{pixels}</span>}
+</span>

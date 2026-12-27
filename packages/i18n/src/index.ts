@@ -11,6 +11,14 @@ export { isolate } from './bidi.ts';
 export { countChoices, countLine, languageChoices, longDate } from './drawn.ts';
 export { checkCatalogues, checkContent } from './check.ts';
 export { toolContent } from './content/index.ts';
+export { idPhotoWords } from './content/id-photo/index.ts';
+export type {
+  IdPhotoWords,
+  PhotoDocumentName,
+  PhotoNoticeId,
+  PhotoTableWords,
+  PhotoToolWords,
+} from './content/id-photo/types.ts';
 export { measuredFigures, photoShows } from './content/measured/index.ts';
 export { capitalised, languageList, languagesOrCount } from './languages.ts';
 export { bodyText, LINK, sharedShare } from './similarity.ts';

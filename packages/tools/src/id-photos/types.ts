@@ -1,3 +1,5 @@
+import type { PhotoDocumentName, PhotoNoticeId } from '@pdf-tools/i18n';
+
 export const kinds = [
   'passport',
   'id-card',
@@ -11,46 +13,6 @@ export const kinds = [
   'cv',
 ] as const;
 export type PhotoKind = (typeof kinds)[number];
-
-/** What a document is called. Every language has its own words, see "content/id-photo" in packages/i18n. */
-export type DocumentName =
-  | 'passport'
-  | 'passport-online'
-  | 'id-card'
-  | 'id-card-online'
-  | 'visa'
-  | 'visa-online'
-  | 'driving-licence'
-  | 'driving-licence-online'
-  | 'residence-permit'
-  | 'citizenship'
-  | 'health-card'
-  | 'green-card'
-  | 'dv-lottery'
-  | 'uscis-forms'
-  | 'pr-card'
-  | 'pr-card-online'
-  | 'pan-photo'
-  | 'pan-signature'
-  | 'pan-card'
-  | 'police-clearance'
-  | 'carte-vitale'
-  | 'transport-card'
-  | 'age-card'
-  | 'usual-photo'
-  | 'work-card'
-  | 'infantil'
-  | 'credencial'
-  | 'military-card'
-  | 'absher'
-  | 'work-permit'
-  | 'emirates-id'
-  | 'dni'
-  | 'nie-tie';
-
-/** Says that an office takes no photo that people made themselves, and what it is still good for. */
-export type NoticeId =
-  'ca-passport' | 'de-documents' | 'fr-documents' | 'fr-licence' | 'fr-vitale' | 'br-passport';
 
 export interface PhotoSize {
   readonly unit: 'mm' | 'in' | 'px';
@@ -71,14 +33,15 @@ export interface PhotoDocument {
   /** Once in its country. */
   readonly id: string;
   readonly kind: PhotoKind;
-  readonly name: DocumentName;
+  readonly name: PhotoDocumentName;
   readonly size: PhotoSize;
   /** From the chin to the top of the head. */
   readonly head?: { readonly from: number; readonly to: number; readonly unit: 'mm' | 'percent' };
   /** Of the file, a kilobyte being 1,000 bytes. */
   readonly kilobytes?: { readonly from?: number; readonly to?: number };
   readonly isSignature?: true;
-  readonly notHomeMade?: NoticeId;
+  /** The office takes no photo that people made themselves. The words are in packages/i18n. */
+  readonly notHomeMade?: PhotoNoticeId;
   readonly grade: Grade;
   readonly source: string;
   readonly read: string;

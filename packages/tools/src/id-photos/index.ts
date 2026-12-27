@@ -1,4 +1,4 @@
-import type { Locale } from '@pdf-tools/i18n';
+import { idPhotoWords, type Locale } from '@pdf-tools/i18n';
 import { detailed, listed, listedRows } from './data.ts';
 import type { PhotoCountry, PhotoDocument, PhotoSize } from './types.ts';
 
@@ -80,3 +80,37 @@ export function countryOrder(locale: Locale, nameOf: (id: string) => string) {
 /** The same check for the address of a page, a message to the frame and a link. */
 export const findDocument = (country: string, document: string): PhotoDocument | undefined =>
   idPhotoCountries.find(({ id }) => id === country)?.documents.find(({ id }) => id === document);
+
+/** The name of a country in a language, or of one of the two visas that stand among the countries. */
+export function countryNames(locale: Locale): (id: string) => string {
+  const names = new Intl.DisplayNames(locale, { type: 'region', fallback: 'none' });
+  const { visas } = idPhotoWords[locale];
+  return (id) => {
+    const name = id === 'us-visa' || id === 'schengen' ? visas[id] : names.of(id);
+    if (name === undefined) throw new Error(`No name for "${id}" in "${locale}"`);
+    return name;
+  };
+}
+
+/** What the frame gets: one language, in its order, without the sources. */
+export function photoChoices(locale: Locale) {
+  const { documents, notices } = idPhotoWords[locale];
+  const nameOf = countryNames(locale);
+  const { searched, others } = countryOrder(locale, nameOf);
+  return {
+    countries: [...searched, ...others].map(({ id, documents: rows }) => ({
+      id,
+      name: nameOf(id),
+      documents: rows.map((row) => ({
+        id: row.id,
+        name: documents[row.name],
+        size: row.size,
+        ...(row.head === undefined ? {} : { head: row.head }),
+        ...(row.kilobytes === undefined ? {} : { kilobytes: row.kilobytes }),
+        ...(row.isSignature === true ? { isSignature: true } : {}),
+        ...(row.notHomeMade === undefined ? {} : { notice: notices[row.notHomeMade] }),
+        isRule: statesRule(row),
+      })),
+    })),
+  };
+}

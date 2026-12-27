@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { useRef } from 'preact/hooks';
 import {
   dragBox,
@@ -124,13 +125,15 @@ interface Props extends BoxRules {
   readonly isRound?: boolean;
   /** Undefined if it only shows something. */
   readonly onBox?: ((box: Box) => void) | undefined;
+  /** Drawn in the box, over the picture. */
+  readonly children?: ComponentChildren;
 }
 
 /**
  * The part that stays, with all the rest darkened. Pull its corners or edges, drag it, or draw a new
  * one beside it. The arrow keys move it, and change its size with Shift.
  */
-export function CropBox({ box, label, describedBy, isRound, onBox, ...rules }: Props) {
+export function CropBox({ box, label, describedBy, isRound, onBox, children, ...rules }: Props) {
   const { begin, follows } = useBoxDrag(rules);
   const own = useRef<HTMLDivElement>(null);
   const { width, height } = rules.area;
@@ -183,6 +186,7 @@ export function CropBox({ box, label, describedBy, isRound, onBox, ...rules }: P
               },
             })}
       >
+        {children}
         {onBox !== undefined && <Grips onHold={hold} />}
       </div>
     </div>

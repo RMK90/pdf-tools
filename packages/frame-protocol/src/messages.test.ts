@@ -7,6 +7,7 @@ describe('messages from the shell to the frame', () => {
     { type: 'init', locale: 'ar', tool: 'compress-to-size', variant: '200-kb' },
     { type: 'init', locale: 'en', tool: 'merge', perf: true },
     { type: 'init', locale: 'en', tool: 'compress-to-size', variant: '200-kb', perf: true },
+    { type: 'choose', country: 'US', document: 'green-card' },
   ])('accepts %j', (message) => {
     expect(parseShellMessage(message)).toEqual(message);
   });
@@ -32,6 +33,9 @@ describe('messages from the shell to the frame', () => {
     ['a very long id', { type: 'init', locale: 'en', tool: 'a'.repeat(65) }],
     ['a value of the wrong type', { type: 'init', locale: 1, tool: 'merge' }],
     ['a message of the other direction', { type: 'status', status: 'idle' }],
+    ['a choice without a document', { type: 'choose', country: 'US' }],
+    ['a choice with more', { type: 'choose', country: 'US', document: 'visa', file: 'a.jpg' }],
+    ['a country that is no identifier', { type: 'choose', country: 'U S', document: 'visa' }],
   ])('rejects %s', (_name, message) => {
     expect(parseShellMessage(message)).toBeUndefined();
   });

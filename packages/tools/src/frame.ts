@@ -1,6 +1,6 @@
 import { locales, type Locale, type ToolContent, type ToolLabels } from '@pdf-tools/i18n';
 import { optionFields, type OptionField } from './fields.ts';
-import type { ToolDefinition } from './types.ts';
+import type { IdPhotoStart, ToolDefinition } from './types.ts';
 
 /** What the tool frame knows about a tool. Plain data, written into its script by the build. */
 export interface FrameTool extends Pick<
@@ -10,6 +10,8 @@ export interface FrameTool extends Pick<
   readonly fields: readonly OptionField[];
   /** The options each exact-need page starts with, by variant id. */
   readonly variants: Readonly<Record<string, PresetValues>>;
+  /** The pages that crop for a document or a form, by variant id: where they begin, and what follows. */
+  readonly idPhotos?: Readonly<Record<string, IdPhotoStart & { readonly next: readonly string[] }>>;
 }
 
 /** Option values as an exact-need page sets them. Checked against the schema by the registry. */
@@ -61,6 +63,15 @@ export function frameTools(
         variants: Object.fromEntries(
           variants.map((variant) => [variant.id, variant.options as PresetValues]),
         ),
+        ...(variants.some(({ idPhoto }) => idPhoto !== undefined)
+          ? {
+              idPhotos: Object.fromEntries(
+                variants.flatMap(({ id: page, idPhoto, next: onward = next }) =>
+                  idPhoto === undefined ? [] : [[page, { ...idPhoto, next: onward }]],
+                ),
+              ),
+            }
+          : {}),
       }),
     );
 }

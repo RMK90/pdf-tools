@@ -1,3 +1,4 @@
+import type { PhotoWork } from './id-photo-plan.ts';
 import type { ErrorCode } from '@pdf-tools/frame-protocol';
 import type {
   Comparison,
@@ -34,6 +35,8 @@ export interface WorkInput {
   readonly properties?: DocumentProperties;
   /** The part of a picture that stays, in its pixels. */
   readonly crop?: Box;
+  /** For a document or a form: its size and the limits of the file, in place of the options. */
+  readonly photo?: PhotoWork;
   /** What stays of the pages. The margins are among the options. */
   readonly cropping?: CropState;
   /** What to take out of the pages. */

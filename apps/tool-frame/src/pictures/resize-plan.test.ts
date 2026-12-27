@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest';
-import { fitToBytes, resizePlan } from './resize-plan.ts';
+import { fitBetween, fitToBytes, resizePlan } from './resize-plan.ts';
 
 const wide = { width: 2000, height: 1000 };
 
@@ -73,5 +73,51 @@ describe('fitToBytes', () => {
     const result = await fitToBytes(encode, { target: 5000, takesQuality: true });
     expect(result).toMatchObject({ reached: false });
     expect(encode.mock.calls.length).toBeLessThan(30);
+  });
+});
+
+describe('a file between two sizes, with its pixels as they are', () => {
+  /** Grows with the quality, from "least" to "most" bytes, a good deal faster near the end. */
+  const encoder = (least: number, most: number) => {
+    const asked: number[] = [];
+    const encode = (quality: number) => {
+      asked.push(quality);
+      return Promise.resolve(new Blob([new Uint8Array(least + (most - least) * quality ** 4)]));
+    };
+    return { encode, asked };
+  };
+
+  test('keeps the best quality while that is inside', async () => {
+    const { encode, asked } = encoder(1000, 30_000);
+    const { size } = await fitBetween(encode, { to: 40_000 });
+    expect(size).toBeGreaterThan(15_000);
+    expect(asked).toEqual([0.92]);
+  });
+
+  test('goes down to the upper limit', async () => {
+    const { encode } = encoder(1000, 100_000);
+    const { size } = await fitBetween(encode, { from: 10_000, to: 20_000 });
+    expect(size).toBeLessThanOrEqual(20_000);
+    expect(size).toBeGreaterThan(18_000);
+  });
+
+  test('goes up to the lower limit, and not over the upper one', async () => {
+    const { encode } = encoder(1000, 24_000);
+    const { size } = await fitBetween(encode, { from: 19_000, to: 22_000 });
+    expect(size).toBeGreaterThanOrEqual(19_000);
+    expect(size).toBeLessThanOrEqual(22_000);
+  });
+
+  test('gives the nearest size when a limit cannot be met', async () => {
+    const small = await fitBetween(encoder(100, 8000).encode, { from: 10_000, to: 20_000 });
+    expect(small.size).toBe(8000);
+    const large = await fitBetween(encoder(50_000, 90_000).encode, { to: 20_000 });
+    expect(large.size).toBeLessThan(51_000);
+  });
+
+  test('without limits it is made once', async () => {
+    const { encode, asked } = encoder(1000, 30_000);
+    await fitBetween(encode, {});
+    expect(asked).toHaveLength(1);
   });
 });
