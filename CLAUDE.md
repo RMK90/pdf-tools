@@ -137,7 +137,7 @@ pnpm competitor:score
 
 ## Adding a tool
 
-1. Add its text in every locale in `packages/i18n/src/content/`, and list it in `index.ts` there. This includes the labels of the tool itself: start, working, done, and every option, a short `name`, which "Continue with" shows, and `keywords`: other words that people search for on the home page.
+1. Add its text for every language, `packages/i18n/src/content/<locale>/<tool>.ts`, and list it in `index.ts` there. Its addresses are in `packages/tools/src/addresses/<locale>.ts`. This includes the labels of the tool itself: start, working, done, and every option, a short `name`, which "Continue with" shows, and `keywords`: other words that people search for on the home page.
 2. Add its `ToolDefinition` in `packages/tools/src/`, and list it in `registry.ts`.
 3. For a tool that runs in the browser, add its work to `apps/tool-frame/src/operations.ts`, under the name in `run.operation`. It gets open documents and options, and returns a named file, or several with their ZIP. Name results with `resultName` (D-037).
 4. Choose its `group` on the home page and three to five `related` tools, and link to it from others: a test fails for a tool that none leads to. `next` names the two or three tools that usually follow, which take its result without a download (D-129).
@@ -151,6 +151,14 @@ Titles, descriptions and addresses follow the rules and lengths of `docs/KEYWORD
 Pages, language links, sitemap entries and browser tests follow from the registry. The build fails if text is missing in any locale. UI strings go in `packages/i18n/src/messages/`.
 
 A tool that runs in the browser also needs an end-to-end test that uses `expectNoNetwork` from `e2e/no-network.ts`, with `@cross` in its title. Helpers for tests of the page tools are in `e2e/pages-ui.ts`.
+
+## Languages
+
+- The languages with text are in `packages/i18n/src/locales.ts`. `SITE_LOCALES` says which of them a build has: `production.env` for the public site, `stagingEnv` in `scripts/deploy/targets.ts` for staging. A language comes to the public site only when the owner says so.
+- Everything a language needs is a record by locale, so the type check names what is missing. The list of it: `docs/LANGUAGES.md`.
+- Never write "if English, else" or take right to left for Arabic. Ask the language, or its record. Never build a sentence from pieces: one message, with `{page}` where its link stands, or `Intl.ListFormat`.
+- The privacy page and the terms are only in the languages of `legalLocales`. Elsewhere their links lead to the English ones, and a line says so (D-152).
+- A page text that names something on the screen puts it in the quotation marks of its language, and a test finds what the screen no longer says.
 
 ## Pages for an exact need
 
@@ -177,7 +185,7 @@ A tool that runs in the browser also needs an end-to-end test that uses `expectN
 ## Legal pages
 
 - The About page (`about.ts` there) is built and checked alike, but is no legal text and has no date. It too has a text without and with ads.
-- The privacy page and the terms are in `packages/i18n/src/legal/`, in every locale, built alike. The privacy page has two texts, without and with ads (`privacy-with-ads.ts`), and the flag chooses: change both. Values such as `{operator}` come from the site config.
+- The privacy page and the terms are in `packages/i18n/src/legal/`, in the languages of `legalLocales`, built alike. The privacy page has two texts, without and with ads (`privacy-with-ads.ts`), and the flag chooses: change both. Values such as `{operator}` come from the site config.
 - What the privacy page says must be true of the code. `statedPrivacyFacts` there repeats its claims about tiers, other companies, analytics, ads and the host, and a build fails when the config differs. Change the text first, then the facts, then the date in `legal` of the config. Do the same when you store something, log something or add a request: no check finds those.
 - The owner has approved both (D-094). Any further change of their text needs the owner's approval.
 - The operator is the domain only while everything is free. A change that adds a paid service must change the operator in the same change (D-093).

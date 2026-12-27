@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { locales, type Locale } from '../locales.ts';
-import { createTranslator } from '../translate.ts';
+import { createTranslator } from '../index.ts';
 import { toolContent } from './index.ts';
 
 test.each(['watermark', 'page-numbers', 'header-footer'])(

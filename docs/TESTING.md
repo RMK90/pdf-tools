@@ -25,11 +25,27 @@ Decided in S27b (D-145 to D-150). Each check runs once for a change, at the plac
 - **`@cross` in the title of a test** also makes it run in Firefox and WebKit on a pull request. Mark a test for a new
   tool's whole flow, for dragging, for working by keyboard alone, for the layout from right to left, and for whatever browsers do
   differently. The keyboard is there because only Firefox once showed that a new signature lost the focus (S19).
+- **`@once`** marks the test that opens every page of every language and reads what it holds. On a pull request it runs in
+  Chromium only, not on the phone profile: 116 addresses, and each language more adds 58. The weekly run has it everywhere.
 - **`@smoke`** marks what runs on the real sites after a deployment.
 - **A failed browser test on GitHub:** run and fix that file alone. If it passes when run alone, note it in the report.
 - **Benchmarks on this computer** only after a change of the engine, the workers, the grid of pages or the viewer.
 - **`pnpm test:changed --list`** says what would run. `scripts/e2e/choose.ts` holds the rules: a shared package, the tool
   frame or a place that it does not know runs all of Chromium.
+
+### A language more
+
+The code of the tools is the same in every language, so they are not tested again in each. `toolLocales` in `e2e/site.ts`
+names the two that are tested in full: English and Arabic, one for each direction. Every other language of the build has:
+
+| What | Where |
+| --- | --- |
+| Each page once: status, language, links, metadata, addresses of the menu | `pages.spec.ts`, `@once` |
+| Every page within two clicks, the sitemap, the manifest, the picture for sharing | `crawl.spec.ts`, `files.spec.ts`, `install.spec.ts` |
+| The home page: its tools, its search, its menu, accessibility | `shell.spec.ts`, `accessibility.spec.ts` |
+| The way of a first visit in three tools, one with a list, one with the grid of pages, one with a page | `new-language.spec.ts` |
+| Every tool at 320 pixels with a file: no label cut off, nothing beside the window | `new-language.spec.ts` |
+| Texts: lengths, words, quoted labels, figures, phrases of the search | Unit tests |
 
 ### The weekly run
 
