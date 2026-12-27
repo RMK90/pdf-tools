@@ -18,13 +18,17 @@ export function revisionIn(html: string, repository: string): string {
   return revision;
 }
 
+/** Asks the live shell for its commit. */
+export async function liveRevision(origin: string, env: NodeJS.ProcessEnv): Promise<string> {
+  const response = await fetch(`${origin}/`, { cache: 'no-store' });
+  if (!response.ok) throw new Error(`The live shell answered ${String(response.status)}`);
+  return revisionIn(await response.text(), loadSiteConfig(env).source.repository);
+}
+
 // Run as a script: prints the revision, and gives it to the next steps of a GitHub workflow.
 if (import.meta.main) {
   const { env, targets } = liveSites(process.env);
-  const { source } = loadSiteConfig(env);
-  const response = await fetch(`${targets.shell.origin}/`);
-  if (!response.ok) throw new Error(`The live shell answered ${String(response.status)}`);
-  const revision = revisionIn(await response.text(), source.repository);
+  const revision = await liveRevision(targets.shell.origin, env);
   console.log(revision);
   if (process.env.GITHUB_OUTPUT)
     appendFileSync(process.env.GITHUB_OUTPUT, `revision=${revision}\n`);

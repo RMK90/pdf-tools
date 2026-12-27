@@ -39,7 +39,7 @@ test('files of the live version that the new one lacks are kept for seven days',
       'assets/old.js': 'old',
     },
   );
-  expect(await keep()).toBe(1);
+  expect(await keep()).toMatchObject({ count: 1 });
   expect(readFileSync(path.join(root, 'assets/old.js'), 'utf8')).toBe('old');
   expect(asked).toEqual([KEPT_LIST, 'assets/old.js']);
   expect(list()).toEqual([
@@ -68,7 +68,7 @@ test('a file kept before keeps its own day, and goes with the first publication 
 
 test('a site without a list yet keeps nothing, and gets its first list', async () => {
   const { keep, list } = setUp({ 'assets/new.js': 'new' }, {});
-  expect(await keep()).toBe(0);
+  expect(await keep()).toEqual({ count: 0, live: undefined });
   expect(list()).toEqual([{ path: 'assets/new.js', sha256: digest('new') }]);
 });
 

@@ -1,10 +1,11 @@
 import {
+  buildLiveVersion,
   buildSites,
+  checkDeployed,
   checkEverything,
   checkLogin,
   checkSource,
-  keepOldFiles,
-  upload,
+  publish,
 } from './steps.ts';
 import { STAGING_FOLDER, stagingEnv, stagingTargets } from './targets.ts';
 
@@ -15,9 +16,10 @@ import { STAGING_FOLDER, stagingEnv, stagingTargets } from './targets.ts';
 await checkLogin();
 checkSource({ mainOnly: false });
 await checkEverything();
+const live = await buildLiveVersion(stagingTargets, 'staging');
 await buildSites(stagingTargets, stagingEnv(process.env), STAGING_FOLDER);
-await keepOldFiles(stagingTargets, STAGING_FOLDER);
-await upload(stagingTargets, STAGING_FOLDER);
+await publish(stagingTargets, STAGING_FOLDER, live);
 console.log(
-  `\nStaging is up:\n  ${stagingTargets.shell.origin}/\n  ${stagingTargets.tool.origin}/\nCheck it with "pnpm test:smoke".`,
+  `\nStaging is up:\n  ${stagingTargets.shell.origin}/\n  ${stagingTargets.tool.origin}/`,
 );
+await checkDeployed('staging');

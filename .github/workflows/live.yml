@@ -1,7 +1,9 @@
 name: Live checks
+# scripts/deploy/github-check.ts finds a run by this name.
+run-name: ${{ inputs.suite || 'full' }} of ${{ inputs.site }} ${{ inputs.commit }}
 
-# Every live check, by hand, and once a week from weekly.yml. After a deployment only the short ones run,
-# "pnpm test:smoke". Not a required check: it tests what is on Cloudflare, which a pull request does not
+# Every live check, by hand, and once a week from weekly.yml. After each deployment the short ones, which
+# the deployment starts and waits for (suite "smoke", with its commit). Not a required check: it tests what is on Cloudflare, which a pull request does not
 # change. It reads from the live site which commit is deployed and checks that one, so it can be
 # started from any branch at any time.
 on:
@@ -12,6 +14,15 @@ on:
         type: choice
         options: [staging, production]
         default: staging
+      suite:
+        description: All checks, or the short ones after a deployment
+        type: choice
+        options: [full, smoke]
+        default: full
+      commit:
+        description: The commit that was just deployed. Empty reads it from the site
+        type: string
+        default: ''
   workflow_call:
     inputs:
       site:
@@ -37,9 +48,19 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      # Only a full commit id of this repository is accepted from the site.
+      # Only a full commit id of this repository is accepted. Right after a deployment some servers still
+      # answer with the version before, so then the deployment names it.
       - id: deployed
-        run: node scripts/deploy/live-revision.ts
+        env:
+          COMMIT: ${{ inputs.commit }}
+        run: |
+          if [ -z "$COMMIT" ]; then
+            node scripts/deploy/live-revision.ts
+          elif [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "revision=$COMMIT" >> "$GITHUB_OUTPUT"
+          else
+            exit 1
+          fi
 
   live:
     needs: revision
@@ -65,7 +86,7 @@ jobs:
       - run: bash scripts/ci/install-browser-packages.sh chromium firefox webkit
       # The live files are compared byte for byte with a build of the commit they were made from.
       - run: pnpm "build:$LIVE_SITE"
-      - run: pnpm test:live
+      - run: pnpm ${{ inputs.suite == 'smoke' && 'test:smoke' || 'test:live' }}
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

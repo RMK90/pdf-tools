@@ -24,14 +24,3 @@ export function pagesAndSample(files: ReturnType<typeof servedFiles>) {
   const byKind = new Map(others.map((one) => [path.extname(one.file), one]));
   return [...files.filter(isPage), ...byKind.values()];
 }
-
-export async function eightAtATime<Item>(
-  items: readonly Item[],
-  work: (item: Item) => Promise<void>,
-) {
-  const left = [...items];
-  const line = async () => {
-    for (let item = left.shift(); item !== undefined; item = left.shift()) await work(item);
-  };
-  await Promise.all(Array.from({ length: 8 }, line));
-}
