@@ -407,24 +407,30 @@ const paintBuilds = [
 ];
 
 const siteLocales = loadSiteConfig(process.env).locales.filter(isLocale);
-/** Mostly waiting for a slow line, so all pages are measured side by side, before anything else. */
-const paints = await Promise.all(
-  (options.text ? [] : paintBuilds).flatMap((build, at) =>
-    siteLocales.flatMap((locale, row) =>
-      ['home', 'merge'].map(async (id, column) => {
-        const path =
-          buildPages(tools, siteLocales).find((page) => page.id === id && page.locale === locale)
-            ?.path ?? '';
-        const paint = await largestPaint(
-          path,
-          4440 + (at * siteLocales.length + row) * 4 + column * 2,
-          build,
+/**
+ * Mostly waiting for a slow line, so pages are measured side by side, before anything else. More at a
+ * time would measure how the two processors of CI are shared: with 12, all of them took 40% longer.
+ */
+const SIDE_BY_SIDE = 8;
+const visits = (options.text ? [] : paintBuilds)
+  .flatMap((build) =>
+    siteLocales.flatMap((locale) => ['home', 'merge'].map((id) => ({ build, locale, id }))),
+  )
+  .map((visit, index) => ({ ...visit, port: 4440 + (index % SIDE_BY_SIDE) * 2 }));
+const paints: (Awaited<ReturnType<typeof largestPaint>> & { page: string })[] = [];
+for (let from = 0; from < visits.length; from += SIDE_BY_SIDE) {
+  paints.push(
+    ...(await Promise.all(
+      visits.slice(from, from + SIDE_BY_SIDE).map(async ({ build, locale, id, port }) => {
+        const page = buildPages(tools, siteLocales).find(
+          (one) => one.id === id && one.locale === locale,
         );
+        const paint = await largestPaint(page?.path ?? '', port, build);
         return { page: `${id}, ${locale}${build ? ', with ads' : ''}`, ...paint };
       }),
-    ),
-  ),
-);
+    )),
+  );
+}
 if (paints.length > 0)
   console.log(
     [
