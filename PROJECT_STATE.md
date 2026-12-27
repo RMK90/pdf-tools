@@ -2,16 +2,16 @@
 
 Living status file. Claude Code updates it at the end of every session. Read it first.
 
-Last updated: 2026-12-27 (after S27b, which came after S28)
+Last updated: 2026-12-27 (after S29)
 
 ## Current position
 
 - **Phase:** 1, Browser tools and launch. Approved by the owner while the gate of Phase 0 is still open
-- **Live:** https://www.unseenkit.com, since 2026-12-24, 15:34 UTC. Now from commit b91d537, published on 2026-12-27, 11:44 UTC, with ads off
+- **Live:** https://www.unseenkit.com, since 2026-12-24, 15:34 UTC. Now from commit b1b3818, published on 2026-12-27, 14:29 UTC, with ads off, in English and Arabic
 - **Ads:** built and off on the public site. On in test mode on staging (D-103 to D-106)
-- **Last session:** S27b, lighter checks (done). It changed nothing on the site and published nothing
+- **Last session:** S29, ready for ten languages, and Spanish (done). Its first part is public. Spanish is on staging only, and goes public when the owner says so: `SITE_LOCALES` in `scripts/deploy/production.env`
 - **Checks:** "What runs when" in `docs/TESTING.md`. Last weekly run: green on 2026-12-27, for 297f6b0
-- **Next session:** S29, scope to be set by the planning chat. The owner wants eight more languages; what they need is in `docs/sessions/S28-report.md`
+- **Next session:** the corrections to the Spanish samples, then Portuguese (Brazil), French, German and Italian together. What a language needs: `docs/LANGUAGES.md`
 - **Open gate of Phase 0:** the competitor test. Its kit is ready, see `docs/COMPETITOR_TEST.md`. The deployed skeleton is done: staging, see below
 - **Gate for this phase:** every tool meets the definition of done, see `ROADMAP.md`
 
@@ -50,6 +50,7 @@ Last updated: 2026-12-27 (after S27b, which came after S28)
 - S27: `split` opens on cuts between pages, with every way applied at once and the files as a result (D-134, `docs/tools/split.md`). On a phone its page scrolls and nothing in it does, with three pages in a row (D-135). The tools say "Tap" to a finger (D-136). The About page has its sentence for when ads are on (D-137). Texts: `docs/sessions/S27-texts.md`, pictures: `docs/sessions/S27-shots/`
 - S28: every other tool gone through as a first-time visitor (D-138 to D-144, `docs/tools/first-visit.md`). One line names the first action, no result comes from nothing, chips and a picture of a page for places, so that no panel scrolls at 1280x900. The phone layout of `split` for every grid of pages. `unlock` in one step, two named places in `compare`, three fields in `resize-image`, words to choose in `watermark`. "Report a problem" leads to the address on the About page. Pages are drawn small first, then sharp. Texts: `docs/sessions/S28-texts.md`, pictures: `docs/sessions/S28-shots/`
 - S27b: every check runs once for a change (D-145 to D-150): `pnpm test:changed` before a push, CI on the pull request in 12 minutes, smoke checks after a deployment in half a minute, and everything in every browser on Mondays
+- S29: the site follows a list of languages, `SITE_LOCALES` (D-151 to D-155, `docs/LANGUAGES.md`): one folder of texts and one list of addresses for each, a tool that loads the words of its page only, a menu for more than two languages, sentences that are never built from pieces, and tests with rules for each language, which also find a quoted label that the screen no longer has. Spanish is complete, on staging only. Texts: `docs/sessions/S29-texts.md`
 
 ## Tools against the definition of done
 
@@ -96,7 +97,7 @@ Nothing.
 
 | Session | Scope |
 | --- | --- |
-| S28 | To be set by the planning chat. Proposals: `docs/sessions/S27-report.md`. Offline use is steps 2 to 5 of the plan in `docs/sessions/S25-report.md`. Waiting: the reading of the new Arabic texts, a test on real phones, and approval by Google, then the steps in `docs/LAUNCH.md`, "When ads start" |
+| S30 | Corrections to the Spanish samples and its publication, if the owner says so. Then Portuguese (Brazil), French, German and Italian together, later Persian, then Urdu and Simplified Chinese. Offline use is steps 2 to 5 of the plan in `docs/sessions/S25-report.md`. Waiting: the reading of the new Arabic texts, a test on real phones, and approval by Google, then the steps in `docs/LAUNCH.md`, "When ads start" |
 
 ### Candidates from the keyword research
 
@@ -165,6 +166,7 @@ The steps are in `docs/LAUNCH.md`.
 | Read the Arabic of S25, see `docs/sessions/S25-texts.md`, with the changes in `docs/sessions/S26-texts.md`. This covers the texts of S23 and S24 too. The About page is approved | Ready to start |
 | Install the site once on a phone and on a computer, in both languages | Ready to start |
 | Try the new split on a real phone, and read its Arabic, see `docs/sessions/S27-texts.md` | Ready to start |
+| Have samples of the Spanish tool pages and interface checked by the planning chat, see `docs/sessions/S29-texts.md` and staging. Then say whether Spanish goes public | Ready to start |
 | Try the new layout on a real phone, above all the viewer with two fingers | Ready to start |
 | Read the Arabic of the new tool, the new questions and the 12 changed descriptions, see `docs/sessions/S15-texts.md` | Done: approved with four changes, made in S16 (D-096) |
 | Choose the operator name, a public contact address and the governing law | Done (D-093, D-095) |
@@ -193,6 +195,7 @@ See `DECISIONS.md`, section Pending.
 - Playwright's Windows build of WebKit never moves focus to links with Tab, so the Tab-order test is skipped there. It runs on Linux in CI.
 - Security software on the owner computer adds a script to unencrypted pages in Firefox. The zero-network test ignores that host outside CI only. It also intercepts Firefox's https traffic to staging and rewrites its policy, so `pnpm test:live` fails in Firefox there. Firefox is checked against staging on GitHub instead.
 - workers.dev also answers plain http, and no setting there redirects it. Browsers never ask for it, since `.dev` names are https-only in them. Playwright's Windows WebKit does not know that, so the live https check skips it.
+- For some seconds after a publication Cloudflare gives some requests the previous version. In S29 the smoke check, started at once, failed in 8 of 37 for it, and passed half a minute later. Someone who opens a tool in those seconds may have to load the page again.
 - Cloudflare's browser check on workers.dev cannot be turned off and may turn away some automated clients.
 - The Windows build of WebKit cannot create OPFS files in tests, so that check finds nothing there to protect.
 - Chromium's emulation of a phone's screen density lays out frames of other origins too narrow. The mobile test profile uses density 1. Checked with a real density: not a fault of the site.
@@ -259,4 +262,7 @@ Filled in once the test library has files.
 | S24 | 2026-12-26 | s24-redact-public, s24a-shell, s24b-close | Done: `redact` public, previews and one layout for every tool. Corpus criterion pending |
 | S25 | 2026-12-26 | s25a-texts, s25b-speed, s25c-report | Done: every text rewritten in both languages, going on with another tool, About page, favourites, a way to report a problem. Corpus criterion pending |
 | S26 | 2026-12-26 to 2026-12-27 | s26-corrections, s26b-report | Done: corrections to the texts, the site can be installed, one scrollbar beside the page. Corpus criterion pending |
+| S27 | 2026-12-26 to 2026-12-27 | s27-split-cuts, s27-report | Done: `split` opens on cuts between pages, its phone layout, "Tap" for a finger, public. Corpus criterion pending |
+| S28 | 2026-12-27 | s28-first-visit, s28-report | Done: the other 29 tools gone through as a first-time visitor, public. Corpus criterion pending |
 | S27b | 2026-12-27 | s27b-lighter-checks, s27b-report | Done: each check runs once for a change, a weekly run for the rest. Nothing published |
+| S29 | 2026-12-27 | s29-ten-languages, s29-spanish, s29-report | Done: ready for ten languages, public. Spanish complete, on staging only. Corpus criterion pending |
