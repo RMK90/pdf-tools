@@ -1,7 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { formatBytes } from './format.ts';
-import { Icon, type IconName } from './icon.tsx';
+import { HistoryIcons } from './history-tools.tsx';
 import { useIsBeside } from './media.ts';
 import type { ToolModel } from './model.ts';
 import { NumberInput } from './number-input.tsx';
@@ -281,34 +281,20 @@ function someRanges(pages: readonly number[]): string {
 /** Undo, redo, and starting again, beside the buttons for larger and smaller pages. */
 export function SplitHistory({ pages, onEdit }: Props) {
   const { t } = useLanguage();
-  const { plan, past, future } = pages;
+  const { plan } = pages;
   const isPick = plan.way === 'pick';
-  const isEmpty = plan.parts.length === 1 && (!isPick || plan.parts[0]?.length === 0);
-  const button = (icon: IconName, label: string, isPossible: boolean, act: () => void) => (
-    <button
-      type="button"
-      class="icon-button"
-      aria-label={label}
-      title={label}
-      aria-disabled={!isPossible}
-      onClick={() => {
-        if (isPossible) act();
-      }}
-    >
-      <Icon name={icon} />
-    </button>
-  );
   return (
-    <>
-      {button('undo', t('pages.undo'), past.length > 0, () => {
-        onEdit({ type: 'undo' });
-      })}
-      {button('redo', t('pages.redo'), future.length > 0, () => {
-        onEdit({ type: 'redo' });
-      })}
-      {button('uncut', t(isPick ? 'parts.clear' : 'parts.removeCuts'), !isEmpty, () => {
-        onEdit({ type: 'parts', edit: { type: 'clear' } });
-      })}
-    </>
+    <HistoryIcons
+      pages={pages}
+      onEdit={onEdit}
+      reset={{
+        icon: 'uncut',
+        label: t(isPick ? 'parts.clear' : 'parts.removeCuts'),
+        isPossible: plan.parts.length > 1 || (isPick && plan.parts[0]?.length !== 0),
+        act: () => {
+          onEdit({ type: 'parts', edit: { type: 'clear' } });
+        },
+      }}
+    />
   );
 }

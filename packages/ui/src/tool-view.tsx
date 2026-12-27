@@ -227,6 +227,17 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset, next }: 
       {beside}
     </PageGrid>
   );
+  /** For work on all pages unless someone says otherwise, which few do. */
+  const foldedGrid = (entry: FileEntry, of: PagesState, setup: PageGridSetup) => (
+    <Fold
+      name="pages"
+      title={
+        of.selected.size === 0 ? t('pages.onAll') : t('pages.onSome', { count: of.selected.size })
+      }
+    >
+      {gridOf(entry, of, setup)}
+    </Fold>
+  );
   /** The tool with its page, and beside it whatever else can be chosen. */
   const stageTool = () => {
     const [first] = files;
@@ -248,19 +259,7 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset, next }: 
     }
     // Not open yet, or locked. The list of several files says which.
     if (pages === undefined || first === undefined) return tool.multiFile ? list : null;
-    // On all pages unless someone says otherwise, which few do.
-    const which = grid !== undefined && (
-      <Fold
-        name="pages"
-        title={
-          pages.selected.size === 0
-            ? t('pages.onAll')
-            : t('pages.onSome', { count: pages.selected.size })
-        }
-      >
-        {gridOf(first, pages, grid)}
-      </Fold>
-    );
+    const which = grid !== undefined && foldedGrid(first, pages, grid);
     const common = { key: fileKey, model, pages };
     switch (tool.run.stage) {
       case 'sign':
@@ -352,13 +351,26 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset, next }: 
   /** The other tools: the pages or the file, and beside it what can be chosen. */
   const plainTool = () => {
     const [first] = files;
+    const sample = tool.run.operation === 'pdf-to-images' && pages !== undefined && (
+      <SamplePage model={model} pages={pages} dpi={Number(options['dpi'])} />
+    );
+    // On a phone, what has to be decided comes first, and most people take all of the pages.
+    if (!isBeside && sample !== false && grid !== undefined && first !== undefined) {
+      return (
+        <div class="workspace">
+          <div class="workspace-side">
+            {panel}
+            {foldedGrid(first, pages, grid)}
+            {sample}
+          </div>
+        </div>
+      );
+    }
     const side = (
       <>
         {tool.multiFile && list}
         {tool.run.asksNewPassword === true && <NewPassword handle={newPassword} />}
-        {tool.run.operation === 'pdf-to-images' && pages !== undefined && (
-          <SamplePage model={model} pages={pages} dpi={Number(options['dpi'])} />
-        )}
+        {sample}
         {panel}
         {tool.run.editsProperties === true &&
           options['what'] !== 'remove' &&

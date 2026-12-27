@@ -99,6 +99,14 @@ export async function unfold(frame: Frame): Promise<void> {
   );
 }
 
+/** Opens the pages where they are folded away, as those of "PDF to images" are on a phone. */
+export async function openPages(frame: Frame): Promise<void> {
+  await expect(frame.locator('.page-cell, details[data-fold=pages]').first()).toBeAttached();
+  await frame.locator('details[data-fold=pages]').evaluateAll((folds) => {
+    for (const fold of folds) (fold as HTMLDetailsElement).open = true;
+  });
+}
+
 /** The main link of the result: the file, or the ZIP of several. */
 export const resultLink = (frame: Frame): Locator =>
   frame.locator('#tool a[download][data-kind=main]');

@@ -150,9 +150,6 @@
   .stage-empty {
     block-size: max(16rem, 52vh);
   }
-  .workspace-stage .page-scroller {
-    max-block-size: max(18rem, 60vh);
-  }
   /* The order of the files is what matters here, so their list comes into view too. */
   [data-many] .stage-scroller,
   [data-many] .stage-empty {
@@ -176,8 +173,8 @@
   [data-fills] > .start > .button {
     inline-size: 100%;
   }
-  /* In a split the page scrolls, and nothing in it does. The bar has a line for the files. */
-  [data-split] .page-scroller {
+  /* The page scrolls, and nothing in it does. In a split the bar has a line for the files. */
+  .page-scroller {
     max-block-size: none;
     overflow: visible;
   }
@@ -208,6 +205,49 @@
   }
   html:has([data-lists-files='true']) {
     scroll-padding-block-end: 8rem;
+  }
+  html:has(.page-sticky) {
+    scroll-padding-block-start: 3.5rem;
+  }
+  /* What is only read is left to screen readers here, so that the pages begin higher up. */
+  .page-choose > .page-ranges > :is(label, .hint) {
+    position: absolute;
+    overflow: hidden;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    block-size: 1px;
+    white-space: nowrap;
+  }
+  .page-choose {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--space-2);
+  }
+  .page-choose > .page-ranges {
+    max-inline-size: none;
+  }
+  .stage-pages.page-sticky {
+    position: sticky;
+    block-size: auto;
+  }
+  .stage-pages.page-sticky > .button {
+    padding-inline: var(--space-2);
+    font-size: var(--text-small);
+    white-space: nowrap;
+  }
+  /* A tap on a page shows it larger where the cuts leave no room for a button. */
+  .page-cell[role='listitem'] > .page-enlarge {
+    z-index: 0;
+    inset: 0;
+    inline-size: auto;
+    block-size: auto;
+    background: none;
+    box-shadow: none;
+    opacity: 1;
+  }
+  .page-cell[role='listitem'] > .page-enlarge > .icon {
+    display: none;
   }
   /* What gets the focus is not left under the button. */
   html:has([data-fills]):not(:has([data-lists-files='true'])) {

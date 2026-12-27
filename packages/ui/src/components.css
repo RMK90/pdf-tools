@@ -436,6 +436,13 @@
   color: var(--color-on-paper);
   font-size: var(--text-large);
 }
+.page-number:has(> .page-handle) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  block-size: 1.5rem;
+}
 .page-number {
   min-inline-size: 2rem;
   margin-block-start: var(--space-1);
@@ -468,8 +475,7 @@
 }
 /* Small, so that the page stays in view. What can be hit reaches further than what is seen. */
 .page-action,
-.page-enlarge,
-.page-handle {
+.page-enlarge {
   inline-size: 2rem;
   block-size: 2rem;
 }
@@ -488,12 +494,13 @@
   box-shadow: 0 0 0 1px var(--color-border-control);
 }
 .page-handle {
-  position: absolute;
-  inset-block-start: var(--space-2);
-  inset-inline-start: var(--space-2);
-  border-radius: var(--radius-button);
-  background: var(--color-surface);
-  box-shadow: 0 0 0 1px var(--color-border-control);
+  display: grid;
+  position: relative;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  color: var(--color-text-muted);
+  cursor: grab;
   touch-action: none;
 }
 .page-enlarge {
@@ -619,6 +626,25 @@
 }
 .tile-actions .hint {
   flex-basis: 100%;
+}
+.tile-actions.page-sticky .hint {
+  flex: 1;
+}
+/* Above the pages, and in view for as long as they scroll by. */
+.page-sticky {
+  position: sticky;
+  z-index: 3;
+  inset-block-start: 0;
+  flex-wrap: nowrap;
+  padding-block: var(--space-1);
+  background: var(--color-surface);
+}
+/* What to do first, directly above what it is done to. It leaves its room behind. */
+.first-step {
+  margin: 0;
+}
+.first-step[data-needed='false'] {
+  visibility: hidden;
 }
 /* How to split, above the pages. */
 .split-ways {
@@ -902,10 +928,10 @@
 
 /* On the narrowest phones the buttons need the room. */
 @media (width < 24rem) {
-  [data-split] .stage-pages {
+  .pages.workspace .stage-pages {
     gap: 0;
   }
-  [data-split] .stage-pages > span:not(.stage-gap) {
+  .pages.workspace .stage-pages > span:not(.stage-gap) {
     display: none;
   }
 }

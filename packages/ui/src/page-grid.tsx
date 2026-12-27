@@ -2,6 +2,7 @@ import { locales } from '@pdf-tools/i18n';
 import type { PageGridSetup } from '@pdf-tools/tools';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { FirstStep, type FirstStepKey } from './first-step.tsx';
 import { Icon, type IconName } from './icon.tsx';
 import { useIsBeside } from './media.ts';
 import type { PageImages, ToolModel } from './model.ts';
@@ -12,8 +13,8 @@ import {
   type PagesState,
   type PageShape,
 } from './pages.ts';
-import { HistoryTools, letterOf, PART_COLOURS, undoKeys } from './history-tools.tsx';
-import { scrollerOf, seenOf, showIn, useSeen } from './scroll-box.ts';
+import { HistoryIcons, HistoryTools, letterOf, PART_COLOURS, undoKeys } from './history-tools.tsx';
+import { coveredIn, scrollerOf, seenOf, showIn, useSeen } from './scroll-box.ts';
 import { SplitFiles } from './split-files.tsx';
 import { drawnParts, type PartEdit } from './split-parts.ts';
 import { SplitHistory, SplitWays } from './split-ways.tsx';
@@ -39,6 +40,8 @@ export type PageSize = 'small' | 'medium' | 'large';
 const PAGE_SIZES: readonly PageSize[] = ['small', 'medium', 'large'];
 /** The narrowest a cell gets at each size: five in a row on a computer, and two on a phone. */
 const MIN_CELLS: Record<PageSize, number> = { small: 104, medium: 156, large: 240 };
+/** Three in a row on a phone, also where the pages are folded away. */
+const PHONE_CELL = 96;
 /** Chosen for as long as the frame is open, and never stored. */
 let rememberedSize: PageSize | undefined;
 /** Below the picture: the number of the page. */
@@ -129,9 +132,9 @@ export function PageGrid({
   const scroller = useRef<HTMLDivElement>(null);
   const grid = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<View>({ width: 0, height: 0, top: 0 });
-  // Three pages in a row show where to cut, also on a phone.
+  // Three pages in a row on a phone, or two where the direction of a page has to be readable.
   const [size, setSize] = useState(
-    () => rememberedSize ?? (isParts && !isBeside ? 'small' : 'medium'),
+    () => rememberedSize ?? (isBeside || (setup.canRotate && !setup.canMove) ? 'medium' : 'small'),
   );
   const [focus, setFocus] = useState(0);
   const [drag, setDrag] = useState<Drag>();
@@ -162,7 +165,7 @@ export function PageGrid({
     };
   }, [images]);
 
-  const minCell = MIN_CELLS[size];
+  const minCell = size === 'small' && !isBeside ? PHONE_CELL : MIN_CELLS[size];
   /** Draws again only when other rows come into view, not on every step of a scroll. */
   const follow = (element: HTMLElement) => {
     const next = viewOf(element);
@@ -684,6 +687,9 @@ export function PageGrid({
           <span class="page-number" aria-hidden="true">
             {setup.canMove ? (
               <>
+                <span class="page-handle" data-handle>
+                  <Icon name="handle" />
+                </span>
                 <strong>{place ?? '–'}</strong>
                 {place !== number && (
                   <span class="page-was">{t('pages.was', { page: number })}</span>
@@ -722,11 +728,6 @@ export function PageGrid({
           >
             <Icon name="enlarge" />
           </button>
-          {setup.canMove && (
-            <span class="handle page-handle" data-handle aria-hidden="true">
-              <Icon name="handle" />
-            </span>
-          )}
           {isCuts && position < count - 1 && (
             <button
               type="button"
@@ -814,42 +815,63 @@ export function PageGrid({
       </button>
     );
   };
+  const choosing = canChoose && !setup.canMove;
+  const allOrNone = (['all', 'none'] as const).map((which) => (
+    <button
+      key={which}
+      type="button"
+      class="button"
+      data-kind="plain"
+      onClick={() => {
+        onEdit({ type: 'select', which });
+      }}
+    >
+      {t(`pages.${which}`)}
+    </button>
+  ));
+  const turning = setup.canRotate && !setup.canMove;
+  const turns = ([-90, 90] as const).map((turn) => (
+    <button
+      key={turn}
+      type="button"
+      class="button"
+      data-kind="plain"
+      onClick={() => {
+        onEdit({ type: 'rotate', pages: chosenPositions(pages) ?? 'all', turn });
+      }}
+    >
+      {t(turn < 0 ? 'pages.rotateLeft' : 'pages.rotateRight')}
+    </button>
+  ));
+  const tileActions = (isInLine: boolean) => (
+    <TileActions
+      pages={pages}
+      targets={targets()}
+      focused={focused}
+      canDelete={canDelete}
+      isInLine={isInLine}
+      onMove={moveBy}
+      onEdit={onEdit}
+    />
+  );
+  /** Named by the description of the pages that go. */
+  const mark = (setup.choice === 'remove' || canDelete) && (
+    <span id={`${keysId}-mark`} hidden>
+      {t('pages.willGo')}
+    </span>
+  );
   const tools = (
     <>
-      {canChoose && !setup.canMove && <RangeField pages={pages} onEdit={onEdit} />}
-      {canChoose && !setup.canMove && (
+      {choosing && <RangeField pages={pages} onEdit={onEdit} />}
+      {choosing && (
         <div role="group" aria-label={t('pages.choose')} class="page-tools">
-          {(['all', 'none'] as const).map((which) => (
-            <button
-              key={which}
-              type="button"
-              class="button"
-              data-kind="plain"
-              onClick={() => {
-                onEdit({ type: 'select', which });
-              }}
-            >
-              {t(`pages.${which}`)}
-            </button>
-          ))}
+          {allOrNone}
           {setup.choice === 'some' && actsOn}
         </div>
       )}
-      {setup.canRotate && !setup.canMove && (
+      {turning && (
         <div class="page-tools">
-          {([-90, 90] as const).map((turn) => (
-            <button
-              key={turn}
-              type="button"
-              class="button"
-              data-kind="plain"
-              onClick={() => {
-                onEdit({ type: 'rotate', pages: chosenPositions(pages) ?? 'all', turn });
-              }}
-            >
-              {t(turn < 0 ? 'pages.rotateLeft' : 'pages.rotateRight')}
-            </button>
-          ))}
+          {turns}
           {actsOn}
         </div>
       )}
@@ -867,34 +889,61 @@ export function PageGrid({
               {t('pages.reset')}
             </button>
           </HistoryTools>
-          <TileActions
-            pages={pages}
-            targets={targets()}
-            focused={focused}
-            canDelete={canDelete}
-            onMove={moveBy}
-            onEdit={onEdit}
-          />
+          {tileActions(false)}
         </>
       )}
-      {(setup.choice === 'remove' || canDelete) && (
-        <span id={`${keysId}-mark`} hidden>
-          {t('pages.willGo')}
-        </span>
-      )}
+      {mark}
     </>
   );
+  // On a phone the pages may go on for long, so whatever is done to them stands above them.
+  const above = !isBeside && !isParts;
+  const turnsInBar = above && turning;
+  const step = firstStepOf(setup);
   const stage = (
     <>
       {isParts && <SplitWays pages={pages} onEdit={onEdit} onPartsBySize={onPartsBySize} />}
-      <div class="stage-pages">
-        <span>
-          <Parts of={parts('files.pages', { count })} />
-        </span>
+      {above && choosing && (
+        <div class="page-choose">
+          <RangeField pages={pages} onEdit={onEdit} />
+          <div role="group" aria-label={t('pages.choose')} class="page-tools">
+            {allOrNone}
+          </div>
+        </div>
+      )}
+      {above && children}
+      <div class={turnsInBar ? 'stage-pages page-tools page-sticky' : 'stage-pages'}>
+        {turnsInBar ? (
+          turns
+        ) : (
+          <span>
+            <Parts of={parts('files.pages', { count })} />
+          </span>
+        )}
         <span class="stage-gap" />
-        <Help>
-          <p id={keysId}>{keys}</p>
-        </Help>
+        {above && setup.canMove && (
+          <HistoryIcons
+            pages={pages}
+            onEdit={onEdit}
+            reset={{
+              icon: 'reset',
+              label: t('pages.reset'),
+              isPossible: true,
+              act: () => {
+                onEdit({ type: 'reset' });
+              },
+            }}
+          />
+        )}
+        {turnsInBar ? (
+          // There is no room for the button, and the keys are for screen readers alone.
+          <p id={keysId} hidden>
+            {keys}
+          </p>
+        ) : (
+          <Help>
+            <p id={keysId}>{keys}</p>
+          </Help>
+        )}
         {isParts && <SplitHistory pages={pages} onEdit={onEdit} />}
         {resize(-1, 'minus', t('pages.smaller'))}
         {resize(1, 'plus', t('pages.larger'))}
@@ -904,6 +953,9 @@ export function PageGrid({
           {isCuts ? t('parts.hint') : t('parts.pickHint', { number: pages.plan.active + 1 })}
         </p>
       )}
+      {above && setup.canMove && tileActions(true)}
+      {above && mark}
+      {step !== undefined && <FirstStep step={step} isNeeded={isUntouched(pages, setup)} />}
       <div class="page-scroller" data-view="" ref={scroller}>
         <div
           ref={grid}
@@ -952,7 +1004,7 @@ export function PageGrid({
       </p>
     </>
   );
-  const rest = (
+  const rest = above ? null : (
     <>
       {tools}
       {isParts && <SplitFiles pages={pages} onEdit={onEdit} />}
@@ -976,12 +1028,27 @@ export function PageGrid({
       ) : (
         <>
           <div class="workspace-stage">{stage}</div>
-          {/* On a phone the files of a split are in the bar with the main button (FilesLine). */}
-          {(isBeside || !isParts) && <div class="workspace-side">{rest}</div>}
+          {/* On a phone the pages come last. The files of a split are with the main button (FilesLine). */}
+          {isBeside && <div class="workspace-side">{rest}</div>}
         </>
       )}
     </section>
   );
+}
+
+/** What is done first, where that is not plain to see. A split says so itself. */
+function firstStepOf({ choice, canMove, canRotate }: PageGridSetup): FirstStepKey | undefined {
+  if (canMove) return 'first.reorder';
+  if (canRotate) return 'first.rotate';
+  if (choice === 'keep') return 'first.extract-pages';
+  return choice === 'remove' ? 'first.delete-pages' : undefined;
+}
+
+/** Nothing has been done to the pages yet. */
+function isUntouched(pages: PagesState, { canMove, canRotate }: PageGridSetup): boolean {
+  if (canMove) return pages.past.length === 0;
+  if (canRotate) return pages.items.every(({ rotation }) => rotation === 0);
+  return pages.selected.size === 0;
 }
 
 interface TileActionsProps {
@@ -989,12 +1056,22 @@ interface TileActionsProps {
   readonly targets: readonly number[];
   readonly focused: number;
   readonly canDelete: boolean;
+  /** As icons in one line, which stays in view as the pages scroll. */
+  readonly isInLine: boolean;
   readonly onMove: (positions: readonly number[], step: number) => void;
   readonly onEdit: (edit: PageEdit) => void;
 }
 
 /** What can be done to the focused page, or to the chosen ones, by pointer, finger or keyboard. */
-function TileActions({ pages, targets, focused, canDelete, onMove, onEdit }: TileActionsProps) {
+function TileActions({
+  pages,
+  targets,
+  focused,
+  canDelete,
+  isInLine,
+  onMove,
+  onEdit,
+}: TileActionsProps) {
   const { t, parts } = useLanguage();
   const count = pages.items.length;
   const first = Math.min(...targets);
@@ -1046,7 +1123,7 @@ function TileActions({ pages, targets, focused, canDelete, onMove, onEdit }: Til
   return (
     <div
       role="group"
-      class="page-tools tile-actions"
+      class={isInLine ? 'page-tools tile-actions page-sticky' : 'page-tools tile-actions'}
       aria-label={
         targets.length > 1
           ? t('pages.actionsForMany', { count: targets.length })
@@ -1064,15 +1141,17 @@ function TileActions({ pages, targets, focused, canDelete, onMove, onEdit }: Til
         <button
           key={key}
           type="button"
-          class="button"
-          data-kind="plain"
+          class={isInLine ? 'icon-button' : 'button'}
+          data-kind={isInLine ? undefined : 'plain'}
+          aria-label={isInLine ? text : undefined}
+          title={isInLine ? text : undefined}
           aria-disabled={!isPossible}
           onClick={() => {
             if (isPossible) act();
           }}
         >
           <Icon name={icon} />
-          {text}
+          {!isInLine && text}
         </button>
       ))}
     </div>
@@ -1150,6 +1229,7 @@ function Sheet({ item, shape, url, box }: SheetProps) {
 function RangeField({ pages, onEdit }: { pages: PagesState; onEdit: (edit: PageEdit) => void }) {
   const { t } = useLanguage();
   const id = useId();
+  const isBeside = useIsBeside();
   const { rangeError: problem } = pages;
   return (
     <div class="number page-ranges">
@@ -1163,6 +1243,7 @@ function RangeField({ pages, onEdit }: { pages: PagesState; onEdit: (edit: PageE
         autoComplete="off"
         spellcheck={false}
         value={pages.rangeText}
+        placeholder={isBeside ? undefined : '1-3, 5, 8-'}
         aria-invalid={problem !== undefined}
         aria-describedby={`${id}-hint ${id}-problem`}
         onInput={({ currentTarget }) => {
@@ -1237,8 +1318,10 @@ function scrollNearEdge(box: HTMLElement | null, y: number): boolean {
   if (box === null) return false;
   const element = scrollerOf(box);
   const isPage = element === document.documentElement;
+  // What sticks to the ends of the page covers the pages there.
+  const covered = coveredIn(element);
   const { top, bottom } = isPage
-    ? { top: 0, bottom: innerHeight }
+    ? { top: covered.start, bottom: innerHeight - covered.end }
     : element.getBoundingClientRect();
   const edge = 48;
   const before = element.scrollTop;

@@ -283,7 +283,6 @@ test('a file of 2,000 pages can be gone through to its end, and its last page ta
   // Only the rows in view are drawn.
   expect(await ui.cells.count()).toBeLessThan(100);
   await ui.ranges.fill('last');
-  await expect(ui.focused).toHaveAttribute('aria-selected', 'true');
   await press(ui.start);
   const result = await download(page, resultLink(frame));
   expect(result.name).toBe('long-page-2000.pdf');

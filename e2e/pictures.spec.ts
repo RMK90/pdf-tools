@@ -14,7 +14,7 @@ import {
   photoJpeg,
 } from '../fixtures/pictures.ts';
 import { formatBytes, formatPixels } from '../packages/ui/src/format.ts';
-import { chooseFiles, pdfFile, resultLink } from './frame.ts';
+import { chooseFiles, openPages, pdfFile, resultLink } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
 import { openPdf, press } from './pages-ui.ts';
 import {
@@ -121,11 +121,14 @@ for (const locale of both) {
         async load() {
           ({ frame, ui } = await open(page, 'pdf-to-images', locale));
           await chooseFiles(frame, [pdfFile('report.pdf', 3)]);
+          await openPages(frame);
           await expect(frame.locator('.page-cell img').first()).toBeVisible();
         },
         async operate() {
           // None is chosen, so all of them.
-          await expect(frame.locator('.pages')).toContainText(ui.t('pages.actsOnAll'));
+          await expect(frame.locator('.start-says')).toHaveText(
+            ui.t('will.pictures', { count: 3 }),
+          );
           await press(ui.start);
           const all = await result(page, resultLink(frame));
           expect(all.name).toBe('report-images.zip');
@@ -136,6 +139,7 @@ for (const locale of both) {
           expect(sizeOf(files['report-page-1.jpg'] ?? new Uint8Array())[0]).toBe(1275);
 
           await press(frame.getByRole('button', { name: ui.t('result.change') }));
+          await openPages(frame);
           await press(frame.locator('[data-position="1"]'));
           await press(ui.choice('format', 'png'));
           await press(ui.choice('dpi', '72'));
@@ -257,6 +261,7 @@ for (const { id, path, locale, variant } of variantsOf('pdf-to-images')) {
       async load() {
         ({ frame, ui } = await open(page, id, locale));
         await chooseFiles(frame, [pdfFile('report.pdf', 1)]);
+        await openPages(frame);
         await expect(frame.locator('.page-cell img').first()).toBeVisible();
       },
       async operate() {
