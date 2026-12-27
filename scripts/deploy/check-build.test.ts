@@ -183,6 +183,17 @@ test('refuses a production build that hides from search engines or allows plain 
   ]);
 });
 
+test('lets a production build keep the notices alone out of search', () => {
+  const files = live();
+  const headers = files.get('_headers') ?? '';
+  files.set('_headers', `${headers}\n/THIRD_PARTY_NOTICES.txt\n  X-Robots-Tag: noindex\n`);
+  expect(checkBuild('shell', files, production)).toEqual([]);
+  files.set('_headers', `${headers}\n/en/*\n  X-Robots-Tag: noindex\n`);
+  expect(checkBuild('shell', files, production)).toEqual([
+    '_headers hides the site from search engines',
+  ]);
+});
+
 test('refuses a production build that still shows a placeholder', () => {
   const files = live();
   files.set('en/terms/index.html', 'By [OPERATOR NAME], contact@placeholder.invalid');

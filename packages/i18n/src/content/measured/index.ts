@@ -10,6 +10,13 @@ import pictures from './pictures.json' with { type: 'json' };
 export type DocumentKind = 'typed' | 'scan' | 'photos';
 export type PictureKind = 'busy' | 'calm';
 
+/**
+ * What can be seen on the test photographs, by the names in apps/web/src/lib/scene-words.ts. Nothing:
+ * they are shapes that cover each other, drawn by fixtures/everyday.ts. Whoever puts in real
+ * photographs lists here what is on them, and only then may a page name it.
+ */
+export const photoShows: readonly string[] = [];
+
 /** How each language writes a figure. The digits are Western everywhere (SPECS.md 4.2). */
 interface Figures {
   readonly kilo: string;

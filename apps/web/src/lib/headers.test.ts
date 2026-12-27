@@ -7,6 +7,8 @@ const config = loadSiteConfig({ TOOL_ORIGIN: 'https://tool.example' });
 
 /** The names of these files change with their content, so a browser never has to ask again. */
 const ASSETS = '\n/_astro/*\n  Cache-Control: public, max-age=31536000, immutable\n';
+/** Google found this file. It has to be published, but nobody looks for it. */
+const NOTICES = '\n/THIRD_PARTY_NOTICES.txt\n  X-Robots-Tag: noindex\n';
 
 test('allows scripts of this site, frames of the tool, and saving its results', () => {
   expect(shellPolicy(config)).toBe(
@@ -36,14 +38,16 @@ test('tells search engines to stay away from staging, on every response', () => 
 
 test('writes them for every page, for static hosting', () => {
   expect(headersFile(config)).toBe(
-    `/*\n  Content-Security-Policy: ${shellPolicy(config)}\n  X-Content-Type-Options: nosniff\n${ASSETS}`,
+    `/*\n  Content-Security-Policy: ${shellPolicy(config)}\n  X-Content-Type-Options: nosniff\n${ASSETS}${NOTICES}`,
   );
 });
 
 test('production also tells browsers to stay on https', () => {
   const production = loadSiteConfig(exampleProduction);
   expect(headersFile(production)).toContain('\n  Strict-Transport-Security: max-age=31536000\n');
-  expect(headersFile(production)).not.toContain('X-Robots-Tag');
+  // Only the notices are kept out of search, not the pages.
+  expect(headersFile(production).split('X-Robots-Tag')).toHaveLength(2);
+  expect(headersFile(production)).toContain(NOTICES);
 });
 
 test('sends the root to the default locale with a redirect of the server', () => {

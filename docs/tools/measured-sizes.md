@@ -40,6 +40,9 @@ If a change is wanted:
 ## Rules for these texts
 
 - No figure that is not in the data. `apps/web/src/lib/page-bodies.test.ts` checks it.
+- A page names only what the test photographs show. They are drawn shapes, so today that is nothing:
+  no leaves, hair or bricks. `photoShows` in `packages/i18n/src/content/measured/index.ts` lists what is on
+  them, `apps/web/src/lib/scene-words.ts` has the words of every language, and a test compares.
 - Nothing about the limits of a named organisation, portal or authority.
 - At most 40% of the text of a page may be on another page of the locale, with numbers counted as
   alike. The same test checks it. Write each page anew instead of changing the number.

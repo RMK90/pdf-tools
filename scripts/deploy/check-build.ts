@@ -9,6 +9,7 @@ import {
 } from '@pdf-tools/config';
 import { hasLegalPages, isLocale } from '@pdf-tools/i18n';
 import { publishedTools, tools } from '@pdf-tools/tools';
+import { parseHeadersFile } from '../static-server/headers.ts';
 
 /** Text files of a build, by path relative to its folder, with "/" between folders. */
 export type BuiltFiles = ReadonlyMap<string, string>;
@@ -93,7 +94,12 @@ function productionProblems(site: Site, files: BuiltFiles, config: SiteConfig): 
       problems.push(`_headers does not send ${name}: ${value}`);
     }
   }
-  if (headers.includes('X-Robots-Tag')) {
+  // The notices alone may stay out of search. Everything else has to be found.
+  const hides = parseHeadersFile(headers).some(
+    ({ path, headers: sent }) =>
+      sent['x-robots-tag'] !== undefined && path !== '/THIRD_PARTY_NOTICES.txt',
+  );
+  if (hides) {
     problems.push('_headers hides the site from search engines');
   }
   if (/^Disallow: \/$/m.test(files.get('robots.txt') ?? '')) {
