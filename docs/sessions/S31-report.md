@@ -27,7 +27,7 @@
 | C. Smoke check on GitHub | `scripts/deploy/github-check.ts`, `live.yml`. Part of `pnpm deploy:staging` and `pnpm deploy:production`. `pnpm check:deployed staging` or `production` runs it again |
 | C. Red stops the publication | `deploy:production` refuses a version whose check of staging is missing, unfinished or red (unit tests) |
 | C. Weekly live checks | Every page in Chromium. Firefox and WebKit open each tool once, and the home and About pages in every language: `live/sample.ts` |
-| C. WebKit test that counted twice | One line in "Known issues" |
+| C. WebKit test that counted the engine file twice | It happened again in the last pull request, in `rotate`, so I looked into it. The fault was in the test: it clicked through to a tool page and then opened the same page once more. The page loads the engine by itself when idle, so sometimes both copies asked for it. With a pause in between, 15 of 15 failed, and after the correction 15 of 15 passed. The site was right all along, so no line in "Known issues" is needed |
 
 **Real minutes, from finished work to public:** 35, and 38 until GitHub had checked it. The tests before the push took 9, CI 12, staging with its check 8, the public site 8 with its check. Of these, each publication waits 2.5 minutes for the new scripts.
 

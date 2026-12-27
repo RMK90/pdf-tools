@@ -200,7 +200,6 @@ See `DECISIONS.md`, section Pending.
 - workers.dev also answers plain http, and no setting there redirects it. Browsers never ask for it, since `.dev` names are https-only in them. Playwright's Windows WebKit does not know that, so the live https check skips it.
 - For up to two and a half minutes after an upload Cloudflare gives some requests the version before. A page from before still finds its scripts for seven days (S30), and a new page finds its own, which are uploaded first (S31)
 - The connection of the owner computer to Cloudflare lost 2 to 7 of 40 requests in S30, while GitHub lost none. Smoke checks from there fail by time limits that change from run to run. They decide nothing: each deployment is checked on GitHub (S31)
-- One WebKit test in CI counted the engine file twice (`merge`, Spanish, first visit, S30). It passed 15 of 15 alone and when run again. The cause is not known. Look into it only if it happens again
 - Cloudflare's browser check on workers.dev cannot be turned off and may turn away some automated clients.
 - The Windows build of WebKit cannot create OPFS files in tests, so that check finds nothing there to protect.
 - Chromium's emulation of a phone's screen density lays out frames of other origins too narrow. The mobile test profile uses density 1. Checked with a real density: not a fault of the site.
