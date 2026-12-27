@@ -105,6 +105,8 @@ So do not move the site to a host without https later.
 
 ## 9. Verify
 
+**Files of the version before.** A page from before a publication asks for scripts by names that the new version no longer has. So each deployment first takes them from the live site and publishes them again beside its own, after comparing each with the digest in `kept-files.json` there (`scripts/deploy/kept-files.ts`). They are kept for seven days from the publication that replaced them. The first publication after that leaves them out, and nothing else removes them.
+
 Right after publishing: `pnpm test:smoke:production`, under a minute. It asks for every page, checks the
 headers, the redirects and the sitemap, and runs three tools.
 

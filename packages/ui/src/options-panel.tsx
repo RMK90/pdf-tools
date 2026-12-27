@@ -2,6 +2,7 @@ import type { OptionLabels, ToolLabels } from '@pdf-tools/i18n/words';
 import type { OptionField } from '@pdf-tools/tools';
 import { useId } from 'preact/hooks';
 import { Chips, PlacePicker, type Chip } from './chips.tsx';
+import { inOwnLanguage } from './language-choices.ts';
 import type { OptionValues } from './model.ts';
 import { NumberInput } from './number-input.tsx';
 import { useLanguage } from './text.tsx';
@@ -89,7 +90,7 @@ interface FieldProps {
 }
 
 function Field({ field, labels, value, onChange }: FieldProps) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const id = useId();
   if (field.type === 'choice') {
     const chips = field.choices.map((choice) => ({
@@ -99,36 +100,55 @@ function Field({ field, labels, value, onChange }: FieldProps) {
     }));
     const common = { label: labels?.label, chips, value: String(value), onChange };
     if (isPlace(field.choices)) return <PlacePicker {...common} />;
-    if (isShort(chips)) return <Chips {...common} />;
+    if (isShort(chips) && field.isByLanguage !== true) return <Chips {...common} />;
+    const item = (choice: string) => {
+      const hint = labels?.hints?.[choice];
+      const hintId = `${id}-${choice}`;
+      return (
+        <div key={choice} class="choice-item">
+          <label class="choice">
+            <input
+              type="radio"
+              name={id}
+              value={choice}
+              checked={choice === value}
+              aria-describedby={hint === undefined ? undefined : hintId}
+              onChange={() => {
+                onChange(choice);
+              }}
+            />
+            {labels?.choices?.[choice]}
+          </label>
+          {hint !== undefined && (
+            <p id={hintId} class="hint choice-hint">
+              {hint}
+            </p>
+          )}
+        </div>
+      );
+    };
+    const { shown, others } =
+      field.isByLanguage === true
+        ? inOwnLanguage(field.choices, locale)
+        : { shown: field.choices, others: [] };
+    const other = t('options.otherLanguages');
+    const chosen = others.find((choice) => choice === value);
     return (
       <fieldset>
         <legend>{labels?.label}</legend>
-        {field.choices.map((choice) => {
-          const hint = labels?.hints?.[choice];
-          const hintId = `${id}-${choice}`;
-          return (
-            <div key={choice} class="choice-item">
-              <label class="choice">
-                <input
-                  type="radio"
-                  name={id}
-                  value={choice}
-                  checked={choice === value}
-                  aria-describedby={hint === undefined ? undefined : hintId}
-                  onChange={() => {
-                    onChange(choice);
-                  }}
-                />
-                {labels?.choices?.[choice]}
-              </label>
-              {hint !== undefined && (
-                <p id={hintId} class="hint choice-hint">
-                  {hint}
-                </p>
-              )}
-            </div>
-          );
-        })}
+        {shown.map(item)}
+        {others.length > 0 && (
+          <Fold
+            name="languages"
+            title={
+              chosen === undefined
+                ? other
+                : t('options.current', { option: other, choice: labels?.choices?.[chosen] ?? '' })
+            }
+          >
+            {others.map(item)}
+          </Fold>
+        )}
       </fieldset>
     );
   }

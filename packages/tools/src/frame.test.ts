@@ -85,6 +85,7 @@ test('options that name languages offer those of the site only', () => {
       field.type === 'choice' ? field.choices : [],
       field.isHidden,
     ]);
+  expect(frameTools([stamp], ['en'])[0]?.fields.every((field) => field.isByLanguage)).toBe(true);
   // Each direction has one language here, so the direction of the document decides.
   expect(offered('en', 'ar')).toEqual([
     [['number', 'words-en', 'words-ar'], undefined],

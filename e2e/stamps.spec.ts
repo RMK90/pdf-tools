@@ -544,3 +544,24 @@ for (const locale of toolLocales) {
     expect([columns.size, rows.size]).toEqual([3, 2]);
   });
 }
+
+test('"Page 1 of 9" is offered in the language of the page and in English, the others are folded away', async ({
+  page,
+}) => {
+  const path = toolPages.find((item) => item.id === 'page-numbers' && item.locale === 'ar')?.path;
+  const frame = await openTool(page, path);
+  await chooseFiles(frame, [pdfFile('report.pdf', 3)]);
+  const ui = controls(frame, 'ar', 'page-numbers');
+  await expect(ui.choice('format', 'words-ar')).toBeVisible();
+  await expect(ui.choice('format', 'words-en')).toBeVisible();
+  const fold = frame.locator('details[data-fold=languages]');
+  await expect(fold.locator('input')).toHaveCount(0);
+  await press(fold.locator('summary'));
+  await tick(ui.choice('format', 'words-es'));
+  // What was chosen stays in view when the others are folded away again.
+  await expect(fold.locator('summary')).toHaveText(
+    ui.t('options.current', { option: ui.t('options.otherLanguages'), choice: 'Página 1 de 9' }),
+  );
+  const { pdf } = await save(page, frame, ui);
+  expect(textOf(pdf, 0)).toContain('Página 1 de 3');
+});

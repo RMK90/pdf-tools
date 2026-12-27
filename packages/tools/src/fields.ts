@@ -35,6 +35,8 @@ export type OptionField = (
   readonly isExtra?: true;
   /** Never shown, since the other options leave no choice. It keeps its value. */
   readonly isHidden?: true;
+  /** Its choices name languages. That of the page and English come first, and the rest is folded. */
+  readonly isByLanguage?: true;
 };
 
 interface JsonProperty {

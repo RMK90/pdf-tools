@@ -102,12 +102,15 @@ export async function chooseFiles(
 /** Opens everything that is folded away beside a page, such as "More options". */
 export async function unfold(frame: Frame): Promise<void> {
   await expect(frame.locator('.stage')).toBeAttached({ timeout: 30_000 });
-  await frame.locator('details[data-fold]').evaluateAll((folds) => {
-    for (const fold of folds) (fold as HTMLDetailsElement).open = true;
-  });
-  await expect(frame.locator('details[data-fold] > .fold-content')).toHaveCount(
-    await frame.locator('details[data-fold]').count(),
-  );
+  // What was folded away can hold something folded itself.
+  await expect(async () => {
+    await frame.locator('details[data-fold]').evaluateAll((folds) => {
+      for (const fold of folds) (fold as HTMLDetailsElement).open = true;
+    });
+    await expect(frame.locator('details[data-fold]:not(:has(> .fold-content))')).toHaveCount(0, {
+      timeout: 500,
+    });
+  }).toPass();
 }
 
 /** Opens the pages where they are folded away, as those of "PDF to images" are on a phone. */

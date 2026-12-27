@@ -196,6 +196,7 @@ export const en = {
   'options.title': 'Options',
   'options.starts': 'Suggestions',
   'options.more': 'More options',
+  'options.otherLanguages': 'Other languages',
   'options.current': '{option}: {choice}',
   'pages.label': 'Pages of {name}',
   'pages.onAll': 'Pages: all',

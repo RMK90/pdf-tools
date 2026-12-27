@@ -274,6 +274,7 @@ export const ar = {
   'options.title': 'الخيارات',
   'options.starts': 'اقتراحات',
   'options.more': 'خيارات أخرى',
+  'options.otherLanguages': 'لغات أخرى',
   'options.current': '{option}: {choice}',
   'pages.label': 'صفحات {name}',
   'pages.onAll': 'الصفحات: كلها',
