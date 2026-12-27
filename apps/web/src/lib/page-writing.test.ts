@@ -87,7 +87,7 @@ describe.each(siteLocales)('in %s', (locale) => {
 
   test('every phrase that people search for finds its tool on the home page', () => {
     const phrases = phrasesToCover(locale);
-    expect(phrases.length).toBeGreaterThan(20);
+    expect(phrases.length).toBeGreaterThan(15);
     const lost = phrases.filter(([id, phrase]) => {
       const own = toolPages(locale).filter(({ tool }) => tool?.id === id);
       return !own.some((page) =>

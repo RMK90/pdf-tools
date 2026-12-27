@@ -84,6 +84,24 @@ export const writingRules: Readonly<Record<Locale, WritingRules>> = {
     clicked: /(?<!\p{L})(?:Haz clic en|Toca) (\p{Lu}[^.]*)/gu,
     limits: LIMITS,
   },
+  it: {
+    // The first line sells. The second is said in Switzerland only, is English for no reason, or is "Lei".
+    banned: new RegExp(
+      `(?<!\\p{L})(?:${[
+        "facil(?:e|i|mente)|(?:semplice|comoda|rapida|veloce|perfetta)mente|senza (?:sforzo|fatica|complicazioni)|in (?:pochi )?secondi|in un attimo|potent[ei]|intuitiv[oaie]|perfett[oaie]|all['’]istante|in modo (?:semplice|rapido)",
+        'natel|classator[ei]|formular(?:io|i)|files|upload(?:are)?|downloadare|settare|editare|device|(?<!\\{)tool|clicca(?:re|te)?|faccia clic|clicchi|scelga|inserisca|prema',
+      ].join('|')})(?!\\p{L})`,
+      'iu',
+    ),
+    privacy: /(?<!\p{L})(caricat[oaie]|senza connessione)(?!\p{L})/iu,
+    ads: /(?<!\p{L})(annunci(?:o)?|pubblicità)(?!\p{L})/iu,
+    outcomes:
+      /(?<!\p{L})(nitid[oaie]|chiar[oaie]|leggibil[ei]|leggono|appena|abbastanza|differenz[ae]|uguali|mantien[ei]|mantengono|stampa)(?!\p{L})/iu,
+    typical: /(?<!\p{L})(di solito|in genere)(?!\p{L})/iu,
+    quoted: /“([^”]+)”/g,
+    clicked: /(?<!\p{L})(?:Fai clic su|Tocca) (\p{Lu}[^.]*)/gu,
+    limits: LIMITS,
+  },
 };
 
 /** What stands in quotation marks and is an example, not something on the screen. In any language. */
@@ -92,6 +110,7 @@ export const examples: readonly string[] = [
   'Please wait',
   'Page 3 of 12',
   'Página 3 de 12',
+  'Pagina 3 di 12',
   'صفحة 3 من 12',
   'صفحة ١ من ٩',
 ];

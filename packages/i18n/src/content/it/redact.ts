@@ -1,0 +1,70 @@
+import type { LocalContent } from '../types.ts';
+
+export const redact: LocalContent = {
+  page: {
+    title: 'Oscurare PDF online gratis - nascondere testo e dati',
+    description:
+      'Oscura testo, nomi e immagini in un PDF, per sempre. Ciò che sta sotto un riquadro viene tolto dal file, non solo coperto. Senza caricare nulla.',
+    h1: 'Oscurare un PDF',
+    intro:
+      "Per oscurare dati sensibili in un PDF, disegna riquadri su ciò che nessuno deve leggere. Tutto quello che c'è sotto viene eliminato, non solo nascosto, e il risultato viene controllato prima di consegnartelo.",
+    howTo: [
+      "Disegna un riquadro su ciò che deve sparire, un po' più largo delle parole.",
+      'Fai clic su Oscura PDF, poi controlla ogni pagina e le parole ripetute.',
+      "Scarica, e conserva l'originale in un posto privato.",
+    ],
+    faq: [
+      {
+        question: 'Il testo sparisce davvero?',
+        answer:
+          'Sì. Per censurare un PDF, molti programmi ci disegnano solo un riquadro sopra. Qui il testo viene tolto, e se sotto un riquadro resta qualcosa, non ricevi nessun file.',
+      },
+      {
+        question: 'Lo stesso nome viene tolto anche dalle altre pagine?',
+        answer:
+          'Solo dove lo segni. Poi vedi dove altro compaiono le stesse parole e puoi segnarle. Nelle immagini non si può cercare, e altre grafie non vengono trovate.',
+      },
+      {
+        question: "Si può indovinare che cosa c'era?",
+        answer:
+          'A volte. La lunghezza di un riquadro fa intuire quella della parola. Disegnalo più largo, o su tutta la riga.',
+      },
+      {
+        question: 'Funziona con le scansioni?',
+        answer:
+          "Sì. Quella parte dell'immagine viene cancellata, insieme al testo ricercabile sotto il riquadro. Cerca tu le ripetizioni nelle altre pagine.",
+      },
+      {
+        question: 'Il mio file viene caricato su un server?',
+        answer: 'No. Viene oscurato sul tuo dispositivo.',
+      },
+    ],
+    goodToKnow: [
+      'Segnalibri, allegati, script, proprietà e tag per lettori di schermo spariscono sempre da tutto il file, perché possono nascondere parole. Il file diventa meno accessibile.',
+      'Le firme digitali vengono tolte. Un campo modulo toccato da un riquadro sparisce per intero, ovunque compaia il suo valore.',
+      'Per controllare un PDF oscurato, prova a selezionare o copiare il testo sotto un riquadro. Non deve esserci nulla.',
+      'Se qualcosa non si può togliere in modo sicuro, non ricevi nessun file. Converti le pagine in immagini, creane un PDF e oscura quello.',
+    ],
+  },
+  name: 'Oscurare PDF',
+  summary: 'Togli testo e immagini per sempre, non solo coprirli.',
+  keywords: [
+    'censurare pdf',
+    'oscurare dati sensibili pdf',
+    'annerire',
+    'nascondere testo',
+    'coprire',
+    'dati personali',
+    'omissis',
+    'nomi',
+  ],
+  labels: {
+    start: 'Oscura PDF',
+    working: 'Oscuramento e controllo in corso…',
+    done: 'Oscurato. Controlla ogni pagina prima di scaricare.',
+    options: {
+      colour: { label: 'Colore del riquadro', choices: { black: 'Nero', white: 'Bianco' } },
+    },
+  },
+  variants: {},
+};
