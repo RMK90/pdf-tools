@@ -1,6 +1,6 @@
 import { expect, test, type Frame } from '@playwright/test';
 import { countLine, createTranslator, longDate, toolContent } from '@pdf-tools/i18n';
-import { chooseFiles, download, openTool, pdfFile, press, resultLink } from './frame.ts';
+import { chooseFiles, download, openTool, pdfFile, press, resultLink, toolFrame } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
 import { openPdf, pageNumbers, rotations } from './pages-ui.ts';
 import { otherLocales, pages } from './site.ts';
@@ -40,7 +40,9 @@ for (const locale of otherLocales) {
           await expect(link).toHaveAttribute('href', encodeURI(path));
           await link.click();
           await expect(page.locator('h1')).toHaveText(texts?.page[locale].h1 ?? '-');
-          frame = await openTool(page, path);
+          // Not opened anew: the page loads the engine by itself when it is idle, so a second
+          // copy of it would sometimes ask for the engine twice (S30, S31).
+          frame = await toolFrame(page);
           await chooseFiles(frame, filesFor(id));
         },
         async operate() {

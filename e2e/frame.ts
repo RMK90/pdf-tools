@@ -33,6 +33,11 @@ export const manifest = JSON.parse(
 /** Opens a tool inside its shell page and waits until it can be used. */
 export async function openTool(page: Page, path = mergePages[0]?.path ?? ''): Promise<Frame> {
   await page.goto(path);
+  return toolFrame(page);
+}
+
+/** The frame of the tool page that is open, once it takes files. */
+export async function toolFrame(page: Page): Promise<Frame> {
   await expect(
     page.frameLocator('#tool-frame iframe').locator('input[type=file]').first(),
   ).toBeAttached();
