@@ -228,3 +228,55 @@ From the planning chat (Google autocomplete, `hl=es gl=es`, eight phrases again 
 - resize-image: `comprimir-imagen-a-{n}{unit}`, "Comprimir imagen a {N} {UNIT} gratis - reducir una foto". The size in pixels: `redimensionar-imagen-a-480x640`, "Redimensionar imagen a 480 x 640 píxeles online gratis".
 - images-to-pdf, pdf-to-images, convert-image: `jpg-a-pdf`, `pdf-a-jpg`, `png-a-jpg` and so on, "{A} a {B} online gratis - convertir sin registro".
 - Home page: "Herramientas PDF gratis online - unir, comprimir y convertir".
+
+## Portuguese of Brazil
+
+From `docs/unseenkit-names-five-languages.md`, researched with Google autocomplete for `hl=pt-BR gl=br` and the names at a competitor. No search volumes.
+
+- **Basis** and **addresses** as for Spanish: `paginas`, `numeracao`.
+- **Brazilian, with "você":** arquivo, baixar, senha, cadastro, celular, computador, "clique em". Never ficheiro, utilizador, descarregar, ecrã, telemóvel, palavra-passe, registo, contacto, secção, partilhar (tested). Quotation marks are curly, as in English. Decimals with a comma, from `Intl`.
+- **Uploading** is "enviar". It is also said of e-mail, so the question about privacy ends in "para algum servidor", and mail is "mandar".
+- **No filler:** fácil, facilmente, simplesmente, rapidamente, instantaneamente, tranquilamente, sem esforço, sem complicação, em segundos, num instante, poderoso, intuitivo, perfeito (tested).
+- **Never promised:** a password removed "sem saber a senha"; an "editável" text, OCR or Word from `pdf-to-text`; a signature like that of gov.br or with a "certificado digital", which one question on `sign` says; a watermark taken out.
+
+### Portuguese of Brazil, tool pages
+
+| Language | Tool | Address | Title, page part | H1 | Also cover | Basis |
+| --- | --- | --- | --- | --- | --- | --- |
+| pt | merge | `juntar-pdf` | Juntar PDF online grátis - unir PDFs em um só arquivo | Juntar arquivos PDF | unir pdf; mesclar pdf | A |
+| pt | split | `dividir-pdf` | Dividir PDF online grátis - separar páginas em arquivos | Dividir um PDF | separar pdf por páginas; dividir pdf por tamanho; dividir pdf em dois | A |
+| pt | extract-pages | `extrair-paginas-pdf` | Extrair páginas de PDF online grátis | Extrair páginas de um PDF | - | B |
+| pt | delete-pages | `excluir-paginas-pdf` | Excluir páginas de PDF online grátis - remover páginas | Excluir páginas de um PDF | remover páginas pdf | B |
+| pt | reorder | `organizar-pdf` | Organizar PDF online grátis - reordenar as páginas | Organizar as páginas de um PDF | organizar pdf páginas | A |
+| pt | rotate | `girar-pdf` | Girar PDF online grátis e salvar - rodar páginas | Girar as páginas de um PDF | rodar pdf; girar pdf página por página | A |
+| pt | compress | `comprimir-pdf` | Comprimir PDF grátis - compactar e reduzir o tamanho | Comprimir um PDF | compactar pdf; reduzir tamanho pdf sem perder qualidade | A |
+| pt | compress-to-size | `comprimir-pdf-para-um-tamanho` | Comprimir PDF para um tamanho exato - de 100 KB a 10 MB | Comprimir um PDF para um tamanho exato | comprimir pdf para 1mb | B |
+| pt | images-to-pdf | `imagem-para-pdf` | Converter imagem para PDF grátis - JPG, PNG e WebP | Converter imagens para PDF | - | A |
+| pt | pdf-to-images | `pdf-para-imagem` | Converter PDF para imagem grátis - PDF para JPG ou PNG | Converter um PDF para imagens | pdf para imagem alta qualidade | A |
+| pt | resize-image | `redimensionar-imagem` | Redimensionar imagem online grátis - em pixels ou KB | Redimensionar uma imagem | redimensionar imagem sem perder qualidade | A |
+| pt | protect | `proteger-pdf-com-senha` | Proteger PDF com senha grátis - colocar senha em PDF | Proteger um PDF com senha | - | B |
+| pt | unlock | `remover-senha-pdf` | Remover senha de PDF grátis - desbloquear PDF | Remover a senha de um PDF | desbloquear pdf | A |
+| pt | sign | `assinar-pdf` | Assinar PDF online grátis - sem cadastro | Assinar um PDF | - | B |
+| pt | add-text | `escrever-em-pdf` | Escrever em PDF online grátis - adicionar texto | Escrever em um PDF | - | B |
+| pt | fill-form | `preencher-pdf` | Preencher PDF online grátis - formulários sem cadastro | Preencher um formulário PDF | preencher pdf pelo celular | B |
+| pt | flatten | `achatar-pdf` | Achatar PDF online grátis - fixar campos de formulário | Achatar um PDF | achatar pdf para que serve; o que significa achatar pdf | B |
+| pt | watermark | `marca-dagua-pdf` | Inserir marca d'água em PDF grátis - texto ou imagem | Inserir marca d'água em um PDF | - | B |
+| pt | compare | `comparar-pdf` | Comparar PDF online grátis - encontrar as diferenças | Comparar dois PDFs | - | B |
+| pt | redact | `tarjar-pdf` | Tarjar PDF online grátis - ocultar texto para sempre | Tarjar um PDF | tarjar documento pdf; ocultar texto pdf | B |
+| pt | page-numbers | `numerar-paginas-pdf` | Numerar páginas de PDF online grátis | Numerar as páginas de um PDF | - | B |
+| pt | bates | `numeracao-bates-pdf` | Numeração Bates para PDF online grátis | Adicionar numeração Bates a vários PDFs | - | C |
+| pt | header-footer | `cabecalho-e-rodape-pdf` | Inserir cabeçalho e rodapé em PDF grátis | Inserir cabeçalho e rodapé em um PDF | - | C |
+| pt | crop | `recortar-pdf` | Recortar PDF online grátis - cortar as margens | Recortar um PDF | cortar pdf | A |
+| pt | metadata | `metadados-pdf` | Remover ou editar metadados de PDF grátis | Editar ou remover os metadados de um PDF | ver metadados pdf; limpar metadados pdf | B |
+| pt | repair | `reparar-pdf` | Reparar PDF corrompido ou danificado online grátis | Reparar um PDF | reparar pdf danificado | B |
+| pt | convert-image | `converter-imagem` | Conversor de imagens grátis - JPG, PNG, WebP e mais | Converter uma imagem | converter imagem em jpg; converter imagem para png | B |
+| pt | compress-image | `comprimir-imagem` | Comprimir imagem online grátis - reduzir JPG e PNG | Comprimir uma imagem | comprimir imagem sem perder qualidade | A |
+| pt | pdf-to-text | `pdf-para-texto` | Converter PDF para texto grátis - extrair o texto | Converter um PDF para texto | transcrever pdf para texto | B |
+| pt | crop-image | `recortar-imagem` | Recortar imagem online grátis - sob medida ou em círculo | Recortar uma imagem | recortar imagem redonda | A |
+
+### Portuguese of Brazil, pages for an exact need
+
+- compress-to-size: `comprimir-pdf-para-{n}{unit}`, "Comprimir PDF para {N} {UNIT} online grátis".
+- resize-image: `comprimir-imagem-para-{n}{unit}`, "Comprimir imagem para {N} {UNIT} grátis - reduzir uma foto". One size more than elsewhere, 70 KB: Brazil types "comprimir imagem para 70k" and "70kb", and no other language does. The size in pixels: `redimensionar-imagem-para-480x640`, "Redimensionar imagem para 480 x 640 pixels online grátis".
+- images-to-pdf, pdf-to-images, convert-image: `jpg-para-pdf`, `pdf-para-jpg`, `png-para-jpg` and so on, "{A} para {B} online grátis - converter sem cadastro".
+- Home page: "Ferramentas PDF grátis - juntar, comprimir e converter".
