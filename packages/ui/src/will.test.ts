@@ -47,12 +47,9 @@ test.each([
   ['compress', stateOf([file(8)]), {}, { key: 'will.pdf' }],
   [
     'split',
-    stateOf([file(8)], {
-      type: 'parts',
-      edit: { type: 'preset', preset: 'every', every: 3 },
-    }),
+    stateOf([file(8)], { type: 'parts', edit: { type: 'way', way: 'every' } }),
     {},
-    { key: 'will.files', count: 3 },
+    { key: 'will.files', count: 4 },
   ],
 ] as const)('%s says what it will make', (operation, state, options, expected) => {
   expect(willDo(run(operation), state, options)).toEqual(expected);

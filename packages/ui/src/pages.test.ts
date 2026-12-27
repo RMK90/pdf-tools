@@ -117,11 +117,14 @@ test('what is kept depends on what choosing means', () => {
   expect(keptPages(state, 'act').map(({ page }) => page)).toEqual([3, 0, 1, 2]);
 });
 
+/** Pages are picked for each file. */
+const picking = () => apply(start(), { type: 'parts', edit: { type: 'way', way: 'pick' } });
+
 describe('building the parts of a split', () => {
   const parts = (state: PagesState) => state.plan.parts;
 
   test('pages go into the active part, and each change is told', () => {
-    const first = editPages(start(), { type: 'parts', edit: { type: 'toggle', page: 1 } });
+    const first = editPages(picking(), { type: 'parts', edit: { type: 'toggle', page: 1 } });
     expect(parts(first.state)).toEqual([[1]]);
     expect(first.notice).toEqual({ type: 'part-page', page: 2, part: 1, isAdded: true });
     const second = editPages(first.state, {
@@ -134,7 +137,7 @@ describe('building the parts of a split', () => {
 
   test('a page typed into another part moves there, and the move is told', () => {
     const state = apply(
-      start(),
+      picking(),
       { type: 'parts', edit: { type: 'add-run', from: 0, to: 2 } },
       { type: 'parts', edit: { type: 'new-part' } },
     );
@@ -149,30 +152,39 @@ describe('building the parts of a split', () => {
     expect(typed.notice).toEqual({ type: 'part-pages', part: 2, count: 2, moved: 1 });
   });
 
-  test('presets say how many files they make', () => {
+  test('each way says how many files it makes, and one without a cut says that', () => {
     const { state, notice } = editPages(start(), {
       type: 'parts',
-      edit: { type: 'preset', preset: 'every', every: 2 },
+      edit: { type: 'way', way: 'every' },
     });
     expect(parts(state)).toHaveLength(3);
     expect(notice).toEqual({ type: 'parts-made', count: 3 });
-  });
-
-  test('splitting at bookmarks in a file without them says so, and changes nothing', () => {
-    const before = start();
-    const { state, notice } = editPages(before, {
-      type: 'parts',
-      edit: { type: 'preset', preset: 'bookmarks' },
-    });
-    expect(state).toBe(before);
-    expect(notice).toEqual({ type: 'no-bookmarks' });
+    const cleared = editPages(state, { type: 'parts', edit: { type: 'clear' } });
+    expect(cleared.notice).toEqual({ type: 'cuts-removed' });
   });
 });
 
 describe('undo and redo', () => {
+  test('a number typed digit by digit is one step, and a cut by hand another', () => {
+    const state = apply(
+      start(),
+      { type: 'parts', edit: { type: 'way', way: 'every' } },
+      { type: 'parts', edit: { type: 'every', every: 1 } },
+      { type: 'parts', edit: { type: 'every', every: 3 } },
+      { type: 'parts', edit: { type: 'cut', after: 0 } },
+    );
+    expect(state.plan.parts).toHaveLength(3);
+    const once = apply(state, { type: 'undo' });
+    expect(once.plan.parts).toHaveLength(2);
+    expect(once.plan.every).toBe(3);
+    const twice = apply(once, { type: 'undo' });
+    expect(twice.plan.way).toBe('cuts');
+    expect(twice.plan.parts).toHaveLength(1);
+  });
+
   test('go back and forth over parts, turns, moves and deletions alike', () => {
     const edited = apply(
-      start(),
+      picking(),
       { type: 'parts', edit: { type: 'toggle', page: 0 } },
       { type: 'rotate', pages: [1], turn: 90 },
       { type: 'move', from: 0, to: 2 },
@@ -200,7 +212,7 @@ describe('undo and redo', () => {
 
   test('making a part active is not a step to undo', () => {
     const state = apply(
-      start(),
+      picking(),
       { type: 'parts', edit: { type: 'toggle', page: 0 } },
       { type: 'parts', edit: { type: 'new-part', page: 1 } },
       { type: 'parts', edit: { type: 'activate', part: 0 } },

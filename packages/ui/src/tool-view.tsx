@@ -29,6 +29,7 @@ import type {
   ToolState,
   WorkInput,
 } from './model.ts';
+import { useIsBeside } from './media.ts';
 import { NewPassword, type NewPasswordHandle } from './new-password.tsx';
 import { defaultsOf, OptionsPanel } from './options-panel.tsx';
 import { PageGrid } from './page-grid.tsx';
@@ -37,7 +38,8 @@ import { emptySigning, signingInput, SignTool } from './sign-tool.tsx';
 import { emptyText, textInput } from './text-items.ts';
 import { TextTool } from './text-tool.tsx';
 import { StampPicture, StampPreview, stampProblem, type StampProblem } from './stamp-preview.tsx';
-import { outputParts } from './split-parts.ts';
+import { FilesLine } from './split-files.tsx';
+import { splitProblem, type SplitProblem } from './split-parts.ts';
 import { LanguageProvider, Parts, useLanguage } from './text.tsx';
 import { ViewerProvider } from './viewer.tsx';
 import { willDo, type Will } from './will.ts';
@@ -173,6 +175,7 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset, next }: 
   if (labels === undefined) throw new Error(`The tool has no text for "${locale}"`);
 
   const { t } = useLanguage();
+  const isBeside = useIsBeside();
   const isIdle = job.type === 'idle' || job.type === 'failed';
   const fills = fillsWindow(state);
   const onLook = useLookAtFile(model, files);
@@ -458,6 +461,16 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset, next }: 
             text={labels.start}
             will={willDo(tool.run, state, options)}
             onStart={start}
+            files={
+              !isBeside && grid?.choice === 'parts' && pages !== undefined ? (
+                <FilesLine
+                  pages={pages}
+                  onEdit={(edit) => {
+                    model.editPages(edit);
+                  }}
+                />
+              ) : undefined
+            }
           />
         </>
       )}
@@ -523,6 +536,8 @@ interface StartProps {
   /** What it will do, in a few words. */
   readonly will: Will | undefined;
   readonly onStart: () => void;
+  /** On a phone: what will be made, in one line above the button. */
+  readonly files: ComponentChildren;
 }
 
 function Start({
@@ -535,6 +550,7 @@ function Start({
   text,
   will,
   onStart,
+  files: filesLine,
 }: StartProps) {
   const { t, parts } = useLanguage();
   const missing = minFiles - files.length;
@@ -557,8 +573,9 @@ function Start({
     return 'count' in will ? <Parts of={parts(will.key, { count: will.count })} /> : t(will.key);
   };
   return (
-    <div class="start">
+    <div class="start" data-lists-files={filesLine !== undefined}>
       {isHeavy && <p class="warning">{t('files.heavy')}</p>}
+      {filesLine}
       <button
         type="button"
         class="button"
@@ -716,8 +733,8 @@ function PageNoticeText({ change, isRemoval }: { change: PageNotice; isRemoval: 
       return <>{t('parts.made', { count: change.count })}</>;
     case 'parts-cleared':
       return <>{t('parts.cleared')}</>;
-    case 'no-bookmarks':
-      return <>{t('pages.noBookmarks')}</>;
+    case 'cuts-removed':
+      return <>{t('parts.cutsRemoved')}</>;
     case 'undone':
       return <>{t('pages.undone')}</>;
     case 'redone':
@@ -728,7 +745,7 @@ function PageNoticeText({ change, isRemoval }: { change: PageNotice; isRemoval: 
 }
 
 type PageProblem =
-  | 'parts.needsOne'
+  | SplitProblem
   | 'pages.chooseSome'
   | 'pages.markSome'
   | 'pages.keepOne'
@@ -743,7 +760,7 @@ function pageProblem(run: ToolRunner, pages: PagesState | undefined): PageProble
   const chosen = pages.selected.size;
   switch (run.pages.choice) {
     case 'parts':
-      return outputParts(pages.plan).length === 0 ? 'parts.needsOne' : undefined;
+      return splitProblem(pages.plan, pages.items.length);
     case 'keep':
       return chosen === 0 ? 'pages.chooseSome' : undefined;
     case 'remove':

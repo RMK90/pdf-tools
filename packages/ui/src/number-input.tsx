@@ -8,11 +8,22 @@ interface Props {
   readonly isInteger: boolean;
   /** Taken when the field is left empty. */
   readonly whenEmpty: number;
+  /** Also while it is typed, as far as what is typed is a number that can be taken. */
+  readonly isLive?: boolean;
   readonly onChange: (value: number) => void;
 }
 
 /** A number with its label. A value outside the limits goes to the nearest one inside. */
-export function NumberInput({ label, value, min, max, isInteger, whenEmpty, onChange }: Props) {
+export function NumberInput({
+  label,
+  value,
+  min,
+  max,
+  isInteger,
+  whenEmpty,
+  isLive = false,
+  onChange,
+}: Props) {
   const id = useId();
   /** What is being typed. Without it, anything drawn meanwhile would put the old value back. */
   const [draft, setDraft] = useState<string>();
@@ -29,6 +40,10 @@ export function NumberInput({ label, value, min, max, isInteger, whenEmpty, onCh
         value={draft ?? value}
         onInput={({ currentTarget }) => {
           setDraft(currentTarget.value);
+          const typed = currentTarget.valueAsNumber;
+          const canBeTaken =
+            typed >= min && typed <= max && (!isInteger || Number.isInteger(typed));
+          if (isLive && canBeTaken) onChange(typed);
         }}
         onChange={({ currentTarget }) => {
           const typed = currentTarget.valueAsNumber;

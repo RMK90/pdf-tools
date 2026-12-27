@@ -3,6 +3,7 @@ import type { PageGridSetup } from '@pdf-tools/tools';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Icon, type IconName } from './icon.tsx';
+import { useIsBeside } from './media.ts';
 import type { PageImages, ToolModel } from './model.ts';
 import {
   editPages,
@@ -12,9 +13,10 @@ import {
   type PageShape,
 } from './pages.ts';
 import { HistoryTools, letterOf, PART_COLOURS, undoKeys } from './history-tools.tsx';
-import { PartsList, PartsTools } from './parts-panel.tsx';
 import { scrollerOf, seenOf, showIn, useSeen } from './scroll-box.ts';
-import { partOfPages, type PartEdit } from './split-parts.ts';
+import { SplitFiles } from './split-files.tsx';
+import { drawnParts, type PartEdit } from './split-parts.ts';
+import { SplitHistory, SplitWays } from './split-ways.tsx';
 import { Parts, useLanguage } from './text.tsx';
 import { useViewer } from './viewer.tsx';
 import { Help } from './workspace.tsx';
@@ -38,11 +40,13 @@ const PAGE_SIZES: readonly PageSize[] = ['small', 'medium', 'large'];
 /** The narrowest a cell gets at each size: five in a row on a computer, and two on a phone. */
 const MIN_CELLS: Record<PageSize, number> = { small: 104, medium: 156, large: 240 };
 /** Chosen for as long as the frame is open, and never stored. */
-let rememberedSize: PageSize = 'medium';
+let rememberedSize: PageSize | undefined;
 /** Below the picture: the number of the page. */
 const LABEL_BLOCK = 32;
 /** Around the picture, on both sides together: twice the padding of .page-cell. */
 const CELL_PADDING = 8;
+/** At the end of each row while cuts are placed, so that the last cut is as easy to hit as others. */
+const EDGE = { beside: 6, phone: 12 };
 /** Times its width that a picture gets in height at most. Longer pages are drawn narrower. */
 const MAX_RATIO = 1.45;
 /** Rows drawn above and below the visible ones, so that scrolling shows no gaps. */
@@ -115,12 +119,20 @@ export function PageGrid({
 }: Props) {
   const { locale, t, parts } = useLanguage();
   const { dir } = locales[locale];
+  const isBeside = useIsBeside();
+  const isParts = setup.choice === 'parts';
+  /** Cuts are placed between the pages, and the pages themselves are not chosen. */
+  const isCuts = isParts && pages.plan.way !== 'pick';
+  const isPick = isParts && !isCuts;
   const keysId = useId();
   const look = useViewer();
   const scroller = useRef<HTMLDivElement>(null);
   const grid = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<View>({ width: 0, height: 0, top: 0 });
-  const [size, setSize] = useState(rememberedSize);
+  // Three pages in a row show where to cut, also on a phone.
+  const [size, setSize] = useState(
+    () => rememberedSize ?? (isParts && !isBeside ? 'small' : 'medium'),
+  );
   const [focus, setFocus] = useState(0);
   const [drag, setDrag] = useState<Drag>();
   const [sweep, setSweep] = useState<Sweep>();
@@ -130,7 +142,6 @@ export function PageGrid({
   const pointerType = useRef('mouse');
   /** The page that Shift extends a run of pages from, in a split. */
   const anchor = useRef<number>(undefined);
-  const isParts = setup.choice === 'parts';
   const canChoose = !isParts;
   const canDelete = setup.canDelete === true;
 
@@ -173,8 +184,9 @@ export function PageGrid({
   const { items } = shown;
   const count = items.length;
   // Large pages may fill the width of a phone, one to a row.
+  const edge = isCuts ? EDGE[isBeside ? 'beside' : 'phone'] : 0;
   const layout = layoutFor(
-    view.width,
+    Math.max(view.width - edge, 0),
     minCell,
     size === 'large' ? 1 : 2,
     ratioOf(pages.shapes, setup.canRotate),
@@ -184,7 +196,9 @@ export function PageGrid({
   const bottomRow = Math.ceil((view.top + view.height) / layout.row);
   const firstRow = Math.max(0, topRow - SPARE_ROWS);
   const lastRow = Math.min(rowCount - 1, bottomRow + SPARE_ROWS);
-  const focused = Math.min(focus, count - 1);
+  /** The last page that can have the focus. There is no cut after the last page of all. */
+  const lastStop = Math.max(isCuts ? count - 2 : count - 1, 0);
+  const focused = Math.min(focus, lastStop);
 
   // The pictures in view first, from the top, then those just below and above.
   const wanted = wantedPages(items, layout.columns, topRow, bottomRow, rowCount);
@@ -205,7 +219,7 @@ export function PageGrid({
   /** The larger view has closed, and by the next drawing the person may be somewhere else. */
   const afterPreview = useRef(false);
   const moveFocus = (position: number, takesFocus = true) => {
-    const target = Math.min(Math.max(position, 0), count - 1);
+    const target = Math.min(Math.max(position, 0), lastStop);
     setFocus(target);
     if (takesFocus) pendingFocus.current = target;
     const element = scroller.current;
@@ -218,7 +232,8 @@ export function PageGrid({
   useLayoutEffect(() => {
     const target = pendingFocus.current;
     if (target === undefined) return;
-    const cell = grid.current?.querySelector<HTMLElement>(`[data-position="${String(target)}"]`);
+    const name = isCuts ? 'gap' : 'position';
+    const cell = grid.current?.querySelector<HTMLElement>(`[data-${name}="${String(target)}"]`);
     if (cell === null || cell === undefined) return;
     pendingFocus.current = undefined;
     const active = cell.ownerDocument.activeElement;
@@ -377,10 +392,10 @@ export function PageGrid({
     const page = items[focused]?.page ?? 0;
     if (target !== undefined) {
       event.preventDefault();
-      const to = Math.min(Math.max(target, 0), count - 1);
+      const to = Math.min(Math.max(target, 0), lastStop);
       if (event.altKey && setup.canMove) {
         onEdit({ type: 'move', from: focused, to });
-      } else if (event.shiftKey && isParts) {
+      } else if (event.shiftKey && isPick) {
         const from = anchor.current ?? page;
         anchor.current = from;
         editParts({ type: 'add-run', from, to: items[to]?.page ?? to });
@@ -394,7 +409,13 @@ export function PageGrid({
     }
     const isCommand = event.ctrlKey || event.metaKey;
     const letter = letterOf(event);
-    if (event.key === ' ' || event.key === 'Enter') {
+    if (isCuts) {
+      // The place to cut is a button, which knows Space and Enter by itself.
+      if (!isCommand && letter === 'p') {
+        event.preventDefault();
+        enlarge(focused);
+      }
+    } else if (event.key === ' ' || event.key === 'Enter') {
       event.preventDefault();
       if (isParts) {
         anchor.current = page;
@@ -478,7 +499,7 @@ export function PageGrid({
       hold.current = { pointer, position, x, y, timer };
       return;
     }
-    if (isParts && event.pointerType === 'mouse') {
+    if (isPick && event.pointerType === 'mouse') {
       setSweep({ pointer, from: position, to: position, isMoving: false });
     }
   };
@@ -553,7 +574,7 @@ export function PageGrid({
       wasDragged.current = false;
       return;
     }
-    if ((event.target as Element).closest('button') !== null) return;
+    if (isCuts || (event.target as Element).closest('button') !== null) return;
     const position = positionOf(event);
     const item = position === undefined ? undefined : items[position];
     if (position === undefined || item === undefined) return;
@@ -582,7 +603,9 @@ export function PageGrid({
   };
 
   // What the cells show.
-  const owners = isParts ? partOfPages(pages.plan) : undefined;
+  const owners = isParts ? drawnParts(pages.plan) : undefined;
+  /** The pages that a file ends with, where the next one follows. */
+  const cuts = new Set(isCuts ? pages.plan.parts.map((part) => part.at(-1)) : []);
   const carried = new Set<number>();
   if (drag?.isMoving === true) {
     const picked = drag.isGroup ? (chosenPositions(pages) ?? []) : [drag.from];
@@ -610,35 +633,44 @@ export function PageGrid({
       const item = items[position];
       if (item === undefined) break;
       const number = item.page + 1;
-      const owner = owners?.get(item.page);
+      const drawn = owners?.get(item.page);
+      const isOut = drawn === 'out';
+      const owner = isOut ? undefined : drawn;
       const place = places.get(item.page);
       const isRemoved = item.removed === true;
       const isMarked = (setup.choice === 'remove' && pages.selected.has(item.page)) || isRemoved;
       const label =
         owner !== undefined
           ? t('parts.pageIn', { page: number, part: owner + 1 })
-          : place !== undefined
-            ? t('pages.pageAt', { page: number, position: place })
-            : t('pages.page', { number });
+          : isOut
+            ? t('parts.pageOut', { page: number })
+            : place !== undefined
+              ? t('pages.pageAt', { page: number, position: place })
+              : t('pages.page', { number });
       const isSwept = swept !== undefined && position >= swept[0] && position <= swept[1];
       cells.push(
         <div
           key={item.page}
-          role="gridcell"
           class="page-cell"
           data-position={position}
+          {...(isCuts
+            ? { role: 'listitem', 'aria-posinset': position + 1, 'aria-setsize': count }
+            : {
+                role: 'gridcell',
+                'aria-colindex': column + 1,
+                tabIndex: position === focused ? 0 : -1,
+              })}
           aria-selected={
-            isParts
-              ? owner === plan(pages).active
+            isPick
+              ? owner === pages.plan.active
               : canChoose
                 ? pages.selected.has(item.page)
                 : undefined
           }
           aria-label={label}
           aria-describedby={isMarked ? `${keysId}-mark` : undefined}
-          aria-colindex={column + 1}
-          tabIndex={position === focused ? 0 : -1}
           data-part={owner === undefined ? undefined : owner % PART_COLOURS}
+          data-out={isOut || undefined}
           data-marked={isMarked}
           data-carried={carried.has(item.page)}
           data-swept={isSwept || undefined}
@@ -695,17 +727,39 @@ export function PageGrid({
               <Icon name="handle" />
             </span>
           )}
+          {isCuts && position < count - 1 && (
+            <button
+              type="button"
+              class="page-gap"
+              data-gap={position}
+              data-at-end={column === layout.columns - 1 || undefined}
+              tabIndex={position === focused ? 0 : -1}
+              aria-label={t('parts.cut', { page: number })}
+              aria-pressed={cuts.has(item.page)}
+              title={t(cuts.has(item.page) ? 'parts.removeCut' : 'parts.cut', { page: number })}
+              onFocus={() => {
+                setFocus(position);
+              }}
+              onClick={() => {
+                editParts({ type: 'cut', after: item.page });
+              }}
+            >
+              <span>
+                <Icon name="scissors" />
+              </span>
+            </button>
+          )}
         </div>,
       );
     }
     rows.push(
       <div
         key={row}
-        role="row"
+        {...(isCuts ? { role: 'none' } : { role: 'row', 'aria-rowindex': row + 1 })}
         class="page-row"
-        aria-rowindex={row + 1}
         style={{
           insetBlockStart: `${String(row * layout.row)}px`,
+          insetInlineEnd: `${String(edge)}px`,
           gridTemplateColumns: `repeat(${String(layout.columns)}, 1fr)`,
           blockSize: `${String(layout.row)}px`,
         }}
@@ -728,11 +782,17 @@ export function PageGrid({
   const carriedCount = carried.size;
   const grabbed = drag?.isMoving === true ? pages.items[drag.from] : undefined;
   const keys = [
-    isParts ? t('parts.keys') : setup.canMove ? t('pages.keysReorder') : t('pages.keys'),
+    isCuts
+      ? t('parts.cutKeys')
+      : isPick
+        ? t('parts.keys')
+        : setup.canMove
+          ? t('pages.keysReorder')
+          : t('pages.keys'),
     ...(setup.canRotate && !setup.canMove ? [t('pages.keysRotate')] : []),
     t('pages.keysPreview'),
     ...(isParts || setup.canMove ? [t('pages.keysUndo')] : []),
-    ...(isParts ? [t('parts.listKeys')] : []),
+    ...(isPick ? [t('parts.listKeys')] : []),
   ].join(' ');
   const resize = (by: -1 | 1, icon: IconName, label: string) => {
     const next = PAGE_SIZES[PAGE_SIZES.indexOf(size) + by];
@@ -756,7 +816,6 @@ export function PageGrid({
   };
   const tools = (
     <>
-      {isParts && <PartsTools pages={pages} onEdit={onEdit} onPartsBySize={onPartsBySize} />}
       {canChoose && !setup.canMove && <RangeField pages={pages} onEdit={onEdit} />}
       {canChoose && !setup.canMove && (
         <div role="group" aria-label={t('pages.choose')} class="page-tools">
@@ -827,6 +886,7 @@ export function PageGrid({
   );
   const stage = (
     <>
+      {isParts && <SplitWays pages={pages} onEdit={onEdit} onPartsBySize={onPartsBySize} />}
       <div class="stage-pages">
         <span>
           <Parts of={parts('files.pages', { count })} />
@@ -835,21 +895,31 @@ export function PageGrid({
         <Help>
           <p id={keysId}>{keys}</p>
         </Help>
+        {isParts && <SplitHistory pages={pages} onEdit={onEdit} />}
         {resize(-1, 'minus', t('pages.smaller'))}
         {resize(1, 'plus', t('pages.larger'))}
       </div>
+      {isParts && count > 1 && (
+        <p class="split-hint" aria-live="polite">
+          {isCuts ? t('parts.hint') : t('parts.pickHint', { number: pages.plan.active + 1 })}
+        </p>
+      )}
       <div class="page-scroller" data-view="" ref={scroller}>
         <div
           ref={grid}
-          role="grid"
+          {...(isCuts
+            ? { role: 'list' }
+            : { role: 'grid', 'aria-rowcount': rowCount, 'aria-colcount': layout.columns })}
           class="page-grid"
           aria-label={t('pages.label', { name })}
           aria-describedby={keysId}
           aria-multiselectable={canChoose ? true : undefined}
-          aria-rowcount={rowCount}
-          aria-colcount={layout.columns}
+          data-columns={layout.columns}
           data-carrying={drag?.isMoving === true || undefined}
-          style={{ blockSize: `${String(rowCount * layout.row)}px` }}
+          style={{
+            blockSize: `${String(rowCount * layout.row)}px`,
+            '--beyond': `${String(edge)}px`,
+          }}
           onKeyDown={onKeyDown}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
@@ -885,13 +955,14 @@ export function PageGrid({
   const rest = (
     <>
       {tools}
-      {isParts && <PartsList pages={pages} onEdit={onEdit} />}
+      {isParts && <SplitFiles pages={pages} onEdit={onEdit} />}
       {children}
     </>
   );
   return (
     <section
       class={isAside ? 'pages' : 'pages workspace'}
+      data-split={isParts ? '' : undefined}
       aria-label={t('pages.label', { name })}
       onKeyDown={(event) => {
         undoKeys(event, onEdit);
@@ -905,14 +976,13 @@ export function PageGrid({
       ) : (
         <>
           <div class="workspace-stage">{stage}</div>
-          <div class="workspace-side">{rest}</div>
+          {/* On a phone the files of a split are in the bar with the main button (FilesLine). */}
+          {(isBeside || !isParts) && <div class="workspace-side">{rest}</div>}
         </>
       )}
     </section>
   );
 }
-
-const plan = (pages: PagesState) => pages.plan;
 
 interface TileActionsProps {
   readonly pages: PagesState;
@@ -1166,7 +1236,10 @@ function chosenPositions({ items, selected }: PagesState): number[] | undefined 
 function scrollNearEdge(box: HTMLElement | null, y: number): boolean {
   if (box === null) return false;
   const element = scrollerOf(box);
-  const { top, bottom } = element.getBoundingClientRect();
+  const isPage = element === document.documentElement;
+  const { top, bottom } = isPage
+    ? { top: 0, bottom: innerHeight }
+    : element.getBoundingClientRect();
   const edge = 48;
   const before = element.scrollTop;
   if (y < top + edge) element.scrollTop -= edge / 4;

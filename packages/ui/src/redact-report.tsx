@@ -6,7 +6,7 @@ import { PageStage, placeStyle } from './page-stage.tsx';
 import { formatRanges } from './ranges.ts';
 import { groupPlaces, type PlaceGroup } from './redact-boxes.ts';
 import { useLanguage } from './text.tsx';
-import { useIsBeside } from './scroll-box.ts';
+import { useIsBeside } from './media.ts';
 import { Workspace } from './workspace.tsx';
 
 interface Props {

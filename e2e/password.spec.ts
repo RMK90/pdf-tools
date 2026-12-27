@@ -13,7 +13,7 @@ const pathOf = (id: string) => {
 
 /** How each tool is made to give its result, once the locked file is open. */
 const before: Record<string, (frame: Frame) => Promise<void>> = {
-  split: (frame) => press(frame.getByRole('gridcell').first()),
+  split: (frame) => press(frame.locator('.page-gap').first()),
   'extract-pages': (frame) => press(frame.getByRole('gridcell').first()),
   'delete-pages': (frame) => press(frame.getByRole('gridcell').first()),
   reorder: () => Promise.resolve(),
@@ -45,7 +45,7 @@ for (const id of Object.keys(before)) {
         const isOpen =
           id === 'compress'
             ? frame.locator('[data-action=start]')
-            : frame.getByRole('gridcell').first().locator('img');
+            : frame.locator('.page-cell').first().locator('img');
         await expect(isOpen).toBeVisible({ timeout: 30_000 });
         await expect(frame.locator('[data-action=start]')).toBeVisible();
       },

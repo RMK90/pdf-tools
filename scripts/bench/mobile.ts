@@ -70,9 +70,10 @@ const ALL_READY =
 const ALL_DRAWN = `(() => {
   const box = document.querySelector('.page-scroller')?.getBoundingClientRect();
   if (!box) return false;
-  const cells = [...document.querySelectorAll('[role=gridcell]')].filter((cell) => {
+  const cells = [...document.querySelectorAll('.page-cell')].filter((cell) => {
     const { top, bottom } = cell.getBoundingClientRect();
-    return bottom > box.top && top < box.bottom;
+    // On a phone the grid of a split is as long as its pages, and the window shows a part of it.
+    return bottom > Math.max(box.top, 0) && top < Math.min(box.bottom, innerHeight);
   });
   return cells.length > 0 && cells.every((cell) => cell.querySelector('img')?.naturalWidth > 0);
 })()`;

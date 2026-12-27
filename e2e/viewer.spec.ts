@@ -32,15 +32,16 @@ for (const [width, height, least, most] of [
     'rotate',
     'pdf-to-images',
   ]) {
-    // The column of files beside a split is wider (D-133).
-    const needed = id === 'split' ? least - 10 : least;
+    // The column of files beside a split is wider (D-133), and on a phone three pages stand in a row.
+    const isSplit = id === 'split';
+    const needed = isSplit ? (most === 5 ? least - 10 : 95) : least;
     test(`${id}: thumbnails are at least ${String(needed)} px wide at ${String(width)}, and no control covers more than a tenth`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height });
       const frame = await openGrid(page, id, 4);
       const cells = await frame.locator('.page-row').first().locator('.page-cell').count();
-      expect(cells).toBe(Math.min(most === 5 ? 4 : 2, most));
+      expect(cells).toBe(most === 5 ? 4 : isSplit ? 3 : 2);
       const { sheet, shares, room } = await frame.evaluate(() => {
         const cell = document.querySelector('.page-cell');
         const box = cell?.querySelector('.page-sheet')?.getBoundingClientRect();
@@ -48,7 +49,10 @@ for (const [width, height, least, most] of [
         const grid = document.querySelector('.page-scroller');
         return {
           sheet: box?.width ?? 0,
-          shares: [...(cell?.querySelectorAll('button, .page-handle') ?? [])].map((control) => {
+          // What can be seen of them. A place to cut can be hit further than its scissors reach.
+          shares: [
+            ...(cell?.querySelectorAll('.icon-button, .page-handle, .page-gap > span') ?? []),
+          ].map((control) => {
             const { width: w, height: h } = control.getBoundingClientRect();
             return (w * h) / area;
           }),
@@ -109,7 +113,7 @@ test('the viewer goes from page to page and changes its size by mouse', async ({
 test('the viewer works by keyboard, keeps the focus, and gives it back', async ({ page }, info) => {
   test.skip(info.project.name === 'mobile', 'A keyboard');
   const frame = await openGrid(page);
-  await frame.locator('[role=gridcell][tabindex="0"]').focus();
+  await frame.locator('[data-gap][tabindex="0"]').focus();
   await page.keyboard.press('p');
   await expect(viewer(frame).locator('h2')).toHaveText(title(1, 8));
   await page.keyboard.press('ArrowRight');
@@ -134,7 +138,7 @@ test('the viewer works by keyboard, keeps the focus, and gives it back', async (
   }
   await page.keyboard.press('Escape');
   await expect(viewer(frame)).toHaveCount(0);
-  await expect(frame.locator('[data-position="2"]')).toBeFocused();
+  await expect(frame.locator('[data-gap="2"]')).toBeFocused();
 });
 
 test('two fingers make the page larger, and the window stays as it is', async ({ page }, info) => {
