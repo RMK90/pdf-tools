@@ -9,6 +9,7 @@ import {
 } from '@pdf-tools/config';
 import { hasLegalPages, isLocale } from '@pdf-tools/i18n';
 import { publishedTools, tools } from '@pdf-tools/tools';
+import { parseHeadersFile } from '../static-server/headers.ts';
 
 /** Text files of a build, by path relative to its folder, with "/" between folders. */
 export type BuiltFiles = ReadonlyMap<string, string>;
@@ -44,9 +45,13 @@ export function checkBuild(
   ];
   for (const name of required) if (!files.has(name)) problems.push(`${name} is missing`);
   const published = new Set(publishedTools(all, config.siteEnv).map(({ id }) => id));
-  const early = all
-    .filter(({ id }) => !published.has(id))
-    .flatMap(({ slugs }) => Object.values(slugs));
+  const early = [
+    ...all.filter(({ id }) => !published.has(id)),
+    // Pages of a tool can wait too. On staging none is early.
+    ...(config.siteEnv === 'production'
+      ? all.flatMap(({ variants = [] }) => variants.filter((one) => one.stagingOnly === true))
+      : []),
+  ].flatMap(({ slugs }) => Object.values(slugs));
   for (const name of files.keys())
     if (name.split('/').some((part) => early.includes(part)))
       problems.push(`${name} belongs to a tool that is not published yet`);
@@ -93,7 +98,12 @@ function productionProblems(site: Site, files: BuiltFiles, config: SiteConfig): 
       problems.push(`_headers does not send ${name}: ${value}`);
     }
   }
-  if (headers.includes('X-Robots-Tag')) {
+  // The notices alone may stay out of search. Everything else has to be found.
+  const hides = parseHeadersFile(headers).some(
+    ({ path, headers: sent }) =>
+      sent['x-robots-tag'] !== undefined && path !== '/THIRD_PARTY_NOTICES.txt',
+  );
+  if (hides) {
     problems.push('_headers hides the site from search engines');
   }
   if (/^Disallow: \/$/m.test(files.get('robots.txt') ?? '')) {

@@ -1,6 +1,9 @@
 import type { ToolDefinition } from './types.ts';
 
-/** The tools that a build shows. Those with "stagingOnly" are not in the build of the public site. */
+/**
+ * The tools that a build shows. Those with "stagingOnly", and pages of a tool with it, are not in the
+ * build of the public site.
+ */
 export function publishedTools(
   tools: readonly ToolDefinition[],
   siteEnv: 'development' | 'staging' | 'production',
@@ -9,9 +12,15 @@ export function publishedTools(
   const hidden = new Set(tools.filter(({ stagingOnly }) => stagingOnly).map(({ id }) => id));
   return tools
     .filter(({ id }) => !hidden.has(id))
-    .map((tool) => ({
-      ...tool,
-      related: tool.related.filter((id) => !hidden.has(id)),
-      next: tool.next.filter((id) => !hidden.has(id)),
-    }));
+    .map(({ variants, variantsAre, ...tool }) => {
+      const shown = variants?.filter(({ stagingOnly }) => stagingOnly !== true) ?? [];
+      return {
+        ...tool,
+        ...(variants === undefined || shown.length === 0
+          ? {}
+          : { variants: shown, ...(variantsAre === undefined ? {} : { variantsAre }) }),
+        related: tool.related.filter((id) => !hidden.has(id)),
+        next: tool.next.filter((id) => !hidden.has(id)),
+      };
+    });
 }

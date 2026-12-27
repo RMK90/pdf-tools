@@ -1,5 +1,6 @@
-import { bodyText, measuredFigures, sharedShare } from '@pdf-tools/i18n';
+import { bodyText, measuredFigures, photoShows, sharedShare } from '@pdf-tools/i18n';
 import { describe, expect, test } from 'vitest';
+import { sceneWords } from './scene-words.ts';
 import { contentOf, pages, siteLocales } from './site.ts';
 
 /**
@@ -64,8 +65,24 @@ describe.each(siteLocales)('in %s', (locale) => {
     }
   });
 
+  test('a page about picture sizes names only what the test photographs show', () => {
+    const sized = bodies.filter(
+      (one) => one.tool?.id === 'resize-image' && one.variant && one.locale === locale,
+    );
+    expect(sized.length).toBeGreaterThan(7);
+    const unseen = sized.flatMap((page) =>
+      Object.entries(sceneWords[locale])
+        .filter(([scene]) => !photoShows.includes(scene))
+        .filter(([, words]) => words.test(bodyText(contentOf(page))))
+        .map(([scene]) => `${page.id}: ${scene}`),
+    );
+    expect(unseen).toEqual([]);
+  });
+
   test('every figure on those pages was measured', () => {
-    for (const page of bodies.filter((one) => one.variant && one.locale === locale)) {
+    // Those of the pages for ID photos come from the offices: "id-photo-pages.test.ts".
+    const measured = bodies.filter((one) => one.variant && one.variant.idPhoto === undefined);
+    for (const page of measured.filter((one) => one.locale === locale)) {
       const { details, faq, goodToKnow } = contentOf(page);
       const texts = [
         ...(details?.items.map(({ text }) => text) ?? []),

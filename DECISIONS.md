@@ -171,6 +171,12 @@ Decision log. Append only. Decided items change only with owner approval, record
 | D-163 | 2026-12-27 | The weekly live checks open every page in Chromium, and in Firefox and WebKit a fixed sample with every tool once and every language (owner). The sample also has the home pages and the pages about the site in every language | Over twenty minutes with seven languages, and each browser gets the same files |
 | D-164 | 2026-12-27 | The lists of banned words of every language ban praise of a tool, not the plain meaning of a word (owner) | "Einfache Tabelle" praises nothing |
 | D-165 | 2026-12-27 | German `flatten` is "PDF glätten", at `pdf-glaetten`, and no text calls the result unchangeable (owner) | People search for it, and a PDF editor can still change the file |
+| D-166 | 2026-12-28 | Photos for documents: the country first, then its documents, with plain sizes beside them. Every kind of official document. Countries and documents stand on the pages as tables, never as a page for each country. All seven languages, Persian, Urdu and Chinese later (owner) | A hundred pages that differ by one number are doorway pages |
+| D-167 | 2026-12-28 | A first visit shows one decision, the country, already set with its most searched document. Limits, "From my form" and the signature are under "More options", and the print sheet comes only with the result (owner) | Someone who adds a photo and presses the button gets a correct result |
+| D-168 | 2026-12-28 | A size is stated as a rule only from grade A or B, with its source and the day it was read. Grade C is "the size usually asked for" (owner). Pages take their figures from the same rows, and a test compares them | A wrong size costs someone a visit to an office |
+| D-169 | 2026-12-28 | The mode is on its own pages of `crop-image`, loaded by them alone. `crop-image` stays as it was, and a page of a tool can be `stagingOnly` like a tool (chosen in S32) | Nobody who crops a photo for something else should meet a list of countries, or load it |
+| D-170 | 2026-12-28 | The print sheet is an action on the result, not a tool (chosen in S32) | It needs the photo just made and its millimetres, and a tool would ask for the file again |
+| D-171 | 2026-12-28 | A size in a table opens in the tool through a message with two ids, a country and a document, which the frame looks up in its own list (owner asked for ids only, the message chosen in S32) | The address of the frame stays one for each page, so it is cached and checked as before |
 
 ### Conditions of D-026
 

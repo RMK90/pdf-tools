@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { isHiddenFromSearch, loadSiteConfig, robotsTxt } from '@pdf-tools/config';
-import { catalogues, isLocale, toolContent, type Locale } from '@pdf-tools/i18n';
+import { catalogues, idPhotoWords, isLocale, toolContent, type Locale } from '@pdf-tools/i18n';
 import {
   buildPages,
   frameTexts,
   frameTools,
+  photoChoices,
   publishedTools,
   tools as allTools,
 } from '@pdf-tools/tools';
@@ -31,27 +32,31 @@ const WORDS = 'virtual:words';
 /** Of the module with the words of one language. The zero byte tells other plugins to leave it. */
 const wordsId = (locale: Locale) => `\0${WORDS}/${locale}`;
 
-/** The words of each language, in a script of its own, so that a visitor loads one language. */
-function wordsByLanguage(): Plugin {
+/** Something in each language, in a script of its own, so that a visitor loads one language. */
+function byLanguage(
+  module: string,
+  loader: string,
+  exportsOf: (locale: Locale) => Readonly<Record<string, unknown>>,
+): Plugin {
   return {
-    name: 'words-by-language',
-    resolveId: (id) => (id === WORDS || id.startsWith(`${WORDS}/`) ? `\0${id}` : undefined),
+    name: `${module.replace('virtual:', '')}-by-language`,
+    resolveId: (id) => (id === module || id.startsWith(`${module}/`) ? `\0${id}` : undefined),
     load(id) {
-      if (id === `\0${WORDS}`) {
+      if (id === `\0${module}`) {
         const loaders = siteLocales.map(
-          (locale) => `${JSON.stringify(locale)}: () => import('${WORDS}/${locale}')`,
+          (locale) => `${JSON.stringify(locale)}: () => import('${module}/${locale}')`,
         );
-        return `export const loadWords = { ${loaders.join(', ')} };`;
+        return `export const ${loader} = { ${loaders.join(', ')} };`;
       }
-      const locale = siteLocales.find((one) => wordsId(one) === id);
+      const locale = siteLocales.find((one) => `\0${module}/${one}` === id);
       if (locale === undefined) return undefined;
-      return [
-        `export const catalogue = ${JSON.stringify(catalogues[locale])};`,
-        `export const texts = ${JSON.stringify(frameTexts(tools, toolContent, locale))};`,
-      ].join('\n');
+      return Object.entries(exportsOf(locale))
+        .map(([name, value]) => `export const ${name} = ${JSON.stringify(value)};`)
+        .join('\n');
     },
   };
 }
+const hasIdPhotos = tools.some(({ variants = [] }) => variants.some(({ idPhoto }) => idPhoto));
 
 const fromEngine = (file: string) =>
   createRequire(import.meta.resolve('@pdf-tools/pdf-core')).resolve(file);
@@ -144,10 +149,21 @@ export default defineConfig(({ mode }) => {
   // Pages for measuring and testing the engine. They are built apart and never deployed.
   const labPage = ['bench', 'golden'].find((name) => name === mode);
   return {
-    plugins: [wordsByLanguage(), hostingFiles()],
+    plugins: [
+      byLanguage(WORDS, 'loadWords', (locale) => ({
+        catalogue: catalogues[locale],
+        texts: frameTexts(tools, toolContent, locale),
+      })),
+      byLanguage('virtual:id-photo', 'loadPhotoWords', (locale) => ({
+        choices: photoChoices(locale),
+        words: idPhotoWords[locale].tool,
+      })),
+      hostingFiles(),
+    ],
     define: {
       __SHELL_ORIGIN__: JSON.stringify(origins.shell),
       __TOOLS__: JSON.stringify(frameTools(tools, siteLocales)),
+      __ID_PHOTO__: JSON.stringify(hasIdPhotos),
       __DIAGNOSTICS__: JSON.stringify(config.siteEnv !== 'production'),
       __LIMITS__: JSON.stringify(limits),
     },

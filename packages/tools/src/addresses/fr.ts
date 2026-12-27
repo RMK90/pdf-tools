@@ -58,6 +58,8 @@ export const fr: Addresses = {
   'pdf-to-text': 'pdf-en-texte',
   compare: 'comparer-pdf',
   'crop-image': 'rogner-image',
+  'crop-image/id-photo': 'recadrer-photo-identite',
+  'crop-image/us-visa': 'photo-visa-usa',
   redact: 'caviarder-pdf',
   about: 'a-propos',
 };

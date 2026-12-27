@@ -47,10 +47,13 @@ export function absoluteUrl(path: string): string {
   return new URL(path, config.origins.shell).href;
 }
 
-/** The tools that the home page shows, with the group of each. */
+/** What the home page shows, with the group of each: the tools, and pages with a card of their own. */
 export function listedTools(locale: Locale) {
   return pages.flatMap((page) =>
-    page.locale === locale && page.indexable && page.tool && page.variant === undefined
+    page.locale === locale &&
+    page.indexable &&
+    page.tool &&
+    (page.variant === undefined || page.variant.hasCard === true)
       ? [{ group: page.tool.group, page }]
       : [],
   );
@@ -101,17 +104,25 @@ export function contentOf({ id, locale, tool, variant }: Page): PageContent {
 }
 
 /** The line below the name of a tool on the home page. */
-export function summaryOf({ id, locale, tool }: Page): string {
-  const summary = toolContent[tool?.id ?? '']?.summary[locale];
+export function summaryOf(page: Page): string {
+  const { id, locale, tool, variant } = page;
+  const summary = variant ? contentOf(page).summary : toolContent[tool?.id ?? '']?.summary[locale];
   if (summary === undefined) throw new Error(`No summary for page "${id}"`);
   return summary;
 }
 
 /** What the search of the home page looks through, in the form it compares. */
 export function searchTextOf(page: Page): string {
+  if (page.variant !== undefined) return searchable([summaryOf(page), ownSearchTextOf(page)]);
   const { keywords } = toolContent[page.tool?.id ?? ''] ?? {};
   if (keywords === undefined) throw new Error(`No keywords for page "${page.id}"`);
   return searchable([contentOf(page).h1, summaryOf(page), ...keywords[page.locale]]);
+}
+
+/** The words of a page for an exact need that find it alone, as those of a tool find the tool. */
+export function ownSearchTextOf(page: Page): string {
+  const { h1, title, keywords } = contentOf(page);
+  return keywords === undefined ? '' : searchable([h1, title, ...keywords]);
 }
 
 /** The words that find a page for an exact need: its own in every language, and those of its tool. */
@@ -119,6 +130,9 @@ export function exactSearchTextOf(page: Page): string {
   const { id, tool, variant, locale } = page;
   const { keywords, page: main } = toolContent[tool?.id ?? ''] ?? {};
   if (keywords === undefined || main === undefined) throw new Error(`No keywords for "${id}"`);
+  // Words of its own say all of it, and those of its tool would find it for other sizes.
+  const { keywords: words, h1, title } = contentOf(page);
+  if (words !== undefined) return searchableExact([h1, title, ...words]);
   const own = pages
     .filter((other) => other.tool === tool && other.variant === variant)
     .flatMap((other) => [contentOf(other).h1, contentOf(other).title]);
@@ -162,9 +176,9 @@ export function toolPage(id: string, locale: Locale): Page {
 }
 
 /** The pages of the tools that a result can go on to, by the id of the tool. */
-export function onwardPages({ tool, locale }: Page): Record<string, string> {
+export function onwardPages({ tool, variant, locale }: Page): Record<string, string> {
   return Object.fromEntries(
-    (tool?.next ?? []).map((id) => [id, encodeURI(toolPage(id, locale).path)]),
+    (variant?.next ?? tool?.next ?? []).map((id) => [id, encodeURI(toolPage(id, locale).path)]),
   );
 }
 

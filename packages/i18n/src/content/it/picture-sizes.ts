@@ -42,8 +42,8 @@ function at20kb(): OwnText {
     '20 KB',
     'Comprimi immagini a 20 KB o meno, per una firma o una piccola foto in un modulo. Ricevi la migliore qualità che ci sta. Gratis e senza registrazione.',
     [
-      `Si è ridotta a ${at.pixels('busy')} pixel con qualità ${at.quality('busy')}. Foglie e capelli si confondono.`,
-      `Uno sfondo uniforme ha lasciato spazio per ${at.pixels('calm')} pixel con qualità ${at.quality('calm')}.`,
+      `Si è ridotta a ${at.pixels('busy')} pixel con qualità ${at.quality('busy')}, circa un decimo della larghezza originale.`,
+      `Con meno dettagli c'è stato spazio per ${at.pixels('calm')} pixel con qualità ${at.quality('calm')}.`,
       'Una piccola foto accanto a un nome, o una firma. I visi si riconoscono, ma le scritte nella foto non si leggono.',
     ],
     { text: 'Se il modulo lo permette, usa più del doppio: {page}', variant: '50kb' },
@@ -70,7 +70,7 @@ function at50kb(): OwnText {
     "Riduci una foto a 50 KB o meno, per il ritratto di un modulo o di un profilo. L'immagine viene compressa solo quanto serve. Gratis e senza caricare nulla.",
     [
       `Ha mantenuto ${at.pixels('busy')} pixel con qualità ${at.quality('busy')}: si riconosce, ma senza i particolari più fini.`,
-      `Ha mantenuto ${at.pixels('calm')} pixel con qualità ${at.quality('calm')}, e il viso è la parte più chiara.`,
+      `Ha mantenuto ${at.pixels('calm')} pixel con qualità ${at.quality('calm')}, circa un quinto della larghezza originale.`,
       'Un ritratto in un modulo o un profilo, grande più o meno come un francobollo o una tessera. Ingrandito, appare sfocato.',
     ],
     {
@@ -98,7 +98,7 @@ function at100kb(): OwnText {
     '100 KB',
     "Comprimi un'immagine a 100 KB o meno, per una domanda o un messaggio. I visi di solito restano chiari, e confronti prima di salvare. Gratis.",
     [
-      `È scesa a ${at.pixels('busy')} pixel con qualità ${at.quality('busy')}. Da vicino, rami e mattoni si confondono.`,
+      `È scesa a ${at.pixels('busy')} pixel con qualità ${at.quality('busy')}, meno di un quarto della larghezza originale.`,
       `È scesa a ${at.pixels('calm')} pixel con qualità ${at.quality('calm')}, più grande e più pulita.`,
       'Ritratti per domande, immagini in un messaggio o piccole in un sito. Si legge un cartello a lettere grandi, ma non una pagina di testo.',
     ],
@@ -109,7 +109,7 @@ function at100kb(): OwnText {
     [
       [
         'Perché due foto finiscono con pixel diversi?',
-        `I dettagli occupano spazio. Un albero cambia da un pixel all'altro, un muro no. Così la foto con poco dettaglio ha mantenuto ${at.pixels('calm')} pixel e l'altra ${at.pixels('busy')}.`,
+        `I dettagli occupano spazio. Un motivo fine cambia da un pixel all'altro, una zona liscia no. Così la foto con poco dettaglio ha mantenuto ${at.pixels('calm')} pixel e l'altra ${at.pixels('busy')}.`,
       ],
       [
         "Meglio un'immagine piccola e nitida o una grande e sfocata?",
@@ -154,8 +154,8 @@ function at500kb(): OwnText {
     '500 KB',
     'Comprimi una foto a 500 KB o meno, una dimensione pensata per lo schermo intero. Ricevi la migliore qualità che ci sta. Gratis e senza caricare nulla.',
     [
-      `Il risultato ha ${at.pixels('busy')} pixel con qualità ${at.quality('busy')}. Per notare qualcosa bisogna guardare da vicino l'erba o la stoffa.`,
-      `Il risultato ha ${at.pixels('calm')} pixel con qualità ${at.quality('calm')}, tre quarti della larghezza originale.`,
+      `Alla fine misura ${at.pixels('busy')} pixel, con qualità ${at.quality('busy')}: circa tre quinti di quanto era larga.`,
+      `Questa misura ${at.pixels('calm')} pixel, con qualità ${at.quality('calm')}: tre quarti di quanto era larga.`,
       'Vederla a schermo intero, foto di documenti con caratteri piccoli e piccole stampe su carta.',
     ],
     {
@@ -203,7 +203,7 @@ function at1mb(): OwnText {
         "Poco. Più megapixel vuol dire più da togliere, quindi i risultati si somigliano. Conta di più che cosa c'è nella foto.",
       ],
     ],
-    'Una scena uniforme, come la neve, mantiene più pixel di un mercato affollato.',
+    'Una foto con grandi zone lisce mantiene più pixel di una piena di piccole forme.',
     'Invii più foto per email? Dieci come queste fanno circa 10 MB.',
   );
 }

@@ -6,7 +6,7 @@
  */
 
 /** Which tool the frame shows, and in which language. */
-export interface ShellMessage {
+export interface InitMessage {
   readonly type: 'init';
   readonly locale: string;
   readonly tool: string;
@@ -14,6 +14,18 @@ export interface ShellMessage {
   /** Show measurements inside the frame. Builds for production ignore it. */
   readonly perf?: true;
 }
+
+/**
+ * A size that a person chose in a table of the page: a country and one of its documents, by their ids in
+ * the public list of sizes. The frame looks both up there and drops what it does not find.
+ */
+export interface ChooseMessage {
+  readonly type: 'choose';
+  readonly country: string;
+  readonly document: string;
+}
+
+export type ShellMessage = InitMessage | ChooseMessage;
 
 /** The fixed list of SPECS.md 5.2. The last two are for tools that run on a server. */
 export const errorCodes = [
@@ -52,6 +64,14 @@ export function stepHeight(pixels: number): number {
 
 export function parseShellMessage(data: unknown): ShellMessage | undefined {
   const message = fieldsOf(data);
+  if (message?.type === 'choose') {
+    const { country, document } = message;
+    return hasExactly(message, ['type', 'country', 'document']) &&
+      isIdentifier(country) &&
+      isIdentifier(document)
+      ? { type: 'choose', country, document }
+      : undefined;
+  }
   if (message?.type !== 'init') return undefined;
   const { locale, tool, variant, perf } = message;
   if (!isIdentifier(locale) || !isIdentifier(tool)) return undefined;

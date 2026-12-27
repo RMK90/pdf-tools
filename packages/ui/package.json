@@ -9,6 +9,9 @@
   ],
   "exports": {
     ".": "./src/index.ts",
+    "./id-photo.tsx": "./src/id-photo.tsx",
+    "./id-photo-plan.ts": "./src/id-photo-plan.ts",
+    "./photo-size-text.ts": "./src/photo-size-text.ts",
     "./resize-plan.ts": "./src/resize-plan.ts",
     "./tokens.css": "./src/tokens.css",
     "./components.css": "./src/components.css",

@@ -14,6 +14,8 @@ export interface Details {
   /** How it was measured. */
   readonly note: string;
   readonly items: readonly { readonly name: string; readonly text: string }[];
+  /** Said once, in English: each language names its own countries, so their number can differ. */
+  readonly isLocal?: true;
   /** Where to go when this is not enough, with "{page}" for the link, as in a question. */
   readonly next: {
     readonly text: string;
@@ -34,6 +36,10 @@ export interface PageContent {
   readonly goodToKnow: readonly string[];
   /** Pages for an exact need have them. */
   readonly details?: Details;
+  /** Of a page for an exact need: other words that find it on the home page, and it alone. */
+  readonly keywords?: readonly string[];
+  /** Of a page with a card on the home page: the line below its name. */
+  readonly summary?: string;
 }
 
 /** Texts of one option of a tool. */

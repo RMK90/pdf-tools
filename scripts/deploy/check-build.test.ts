@@ -81,6 +81,17 @@ test('refuses a tool on the public site that only staging may have', () => {
   }
 });
 
+test('refuses a page of a tool on the public site that only staging may have', () => {
+  const production = loadSiteConfig(exampleProduction);
+  const name = 'en/crop-image/us-visa-photo-2x2/index.html';
+  const expected = `${name} belongs to a tool that is not published yet`;
+  for (const site of ['shell', 'tool'] as const) {
+    const files = new Map([[name, '']]);
+    expect(checkBuild(site, files, production)).toContain(expected);
+    expect(checkBuild(site, files, config)).not.toContain(expected);
+  }
+});
+
 test('accepts complete builds', () => {
   expect(check('shell', shell())).toEqual([]);
   expect(check('tool', tool())).toEqual([]);
@@ -180,6 +191,17 @@ test('refuses a production build that hides from search engines or allows plain 
     '_headers hides the site from search engines',
     'robots.txt hides the site from search engines',
     'sitemap.xml is missing',
+  ]);
+});
+
+test('lets a production build keep the notices alone out of search', () => {
+  const files = live();
+  const headers = files.get('_headers') ?? '';
+  files.set('_headers', `${headers}\n/THIRD_PARTY_NOTICES.txt\n  X-Robots-Tag: noindex\n`);
+  expect(checkBuild('shell', files, production)).toEqual([]);
+  files.set('_headers', `${headers}\n/en/*\n  X-Robots-Tag: noindex\n`);
+  expect(checkBuild('shell', files, production)).toEqual([
+    '_headers hides the site from search engines',
   ]);
 });
 

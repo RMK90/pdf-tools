@@ -8,5 +8,7 @@ export * from './ranges.ts';
 export { fillsWindow } from './workspace.tsx';
 export { mountTool, unmountTool, type ToolViewProps } from './tool-view.tsx';
 export * from './picture-crop.ts';
+export type { IdPhotoMode } from './id-photo-mode.ts';
+export type { PhotoWork } from './id-photo-plan.ts';
 export * from './bates.ts';
 export * from './digits.ts';

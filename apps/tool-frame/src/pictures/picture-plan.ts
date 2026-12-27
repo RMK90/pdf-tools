@@ -17,6 +17,11 @@ export interface PictureCrop {
   readonly format?: 'jpg' | 'png';
   /** Written into the file. */
   readonly dpi?: number;
+  /**
+   * Limits of a form, in bytes. The pixels stay as they are, so a limit may be missed. The size of the
+   * result says so.
+   */
+  readonly fits?: { readonly from?: number; readonly to?: number };
 }
 
 export const outputFormats = ['jpg', 'png', 'webp'] as const;

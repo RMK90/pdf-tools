@@ -1,6 +1,6 @@
 ---
 import { createTranslator, type Locale } from '@pdf-tools/i18n';
-import { contentOf, exactPages, exactSearchTextOf } from '../lib/site.ts';
+import { contentOf, exactPages, exactSearchTextOf, ownSearchTextOf } from '../lib/site.ts';
 
 interface Props {
   locale: Locale;
@@ -49,6 +49,7 @@ const found = Object.fromEntries(
           hidden
           class="mt-1"
           data-exact-need={exactSearchTextOf(page)}
+          data-words={ownSearchTextOf(page) || undefined}
           data-of={page.tool?.id}
           data-group={page.tool?.group}
         >

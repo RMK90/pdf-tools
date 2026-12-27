@@ -19,7 +19,11 @@ if (box && template) {
   const show = (query: string) => {
     const isExact = asksForExact(query);
     for (const item of exact) {
-      item.hidden = !isExact || !matchesExact(item.dataset.exactNeed ?? '', query);
+      const { exactNeed = '', words } = item.dataset;
+      // One with words of its own is found by them too, without a number.
+      item.hidden = isExact
+        ? !matchesExact(exactNeed, query)
+        : query.trim() === '' || words === undefined || !matches(words, query);
     }
     const offered = exact.filter((item) => !item.hidden);
     for (const row of rows) {

@@ -4,6 +4,7 @@
  */
 export { isolate } from './bidi.ts';
 export { countLine, documentLanguage, longDate } from './drawn.ts';
+export type { PhotoToolWords } from './content/id-photo/types.ts';
 export type { OptionLabels, ToolLabels } from './content/types.ts';
 export type { Catalogue, MessagePart } from './format.ts';
 export { isLastPage } from './typed.ts';

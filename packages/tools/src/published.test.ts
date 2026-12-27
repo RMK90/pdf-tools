@@ -22,3 +22,14 @@ test('every tool of today is public, redact too (D-123)', () => {
     tools.map(({ id }) => id),
   );
 });
+
+test('the pages for ID photos are on staging alone until their texts are read', () => {
+  const pagesOf = (siteEnv: 'staging' | 'production') =>
+    publishedTools(tools, siteEnv).flatMap(({ variants = [] }) =>
+      variants.filter(({ idPhoto }) => idPhoto !== undefined).map(({ id }) => id),
+    );
+  expect(pagesOf('staging')).toEqual(['id-photo', 'us-visa', 'dv-lottery', 'photo-signature']);
+  expect(pagesOf('production')).toEqual([]);
+  const crop = publishedTools(tools, 'production').find(({ id }) => id === 'crop-image');
+  expect(crop).not.toHaveProperty('variantsAre');
+});

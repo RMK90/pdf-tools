@@ -1,7 +1,7 @@
 # The first visit: what each tool shows, and how little it takes
 
 For criterion 11 of `SPECS.md` 11.2. Keep this table current in the same change as the tool. Proof:
-`e2e/first-visit.spec.ts`, `e2e/first-window.spec.ts`, `e2e/phone-pages.spec.ts`.
+`e2e/first-visit.spec.ts`, `e2e/first-window.spec.ts`, `e2e/phone-pages.spec.ts`, `e2e/id-photo.spec.ts`.
 
 Actions are counted after the file is chosen, down to and with the main button. Typing in one field is one action.
 Downloading is one more, in every tool.
@@ -20,6 +20,7 @@ Downloading is one more, in every tool.
 | `pdf-to-images` | The pages, format and resolution | Format and resolution. The pages are folded | 1: Convert to images |
 | `resize-image` | The picture, width, height and maximum size | | 2: one number, Resize image |
 | `crop-image` | "Drag the handles to the part you want to keep." on the picture | | 2: a drag, Crop image |
+| `crop-image`, pages for ID photos | The country and its first document, and "Move the frame until the head sits between the lines." | | 1: Crop image. The numbers of a form come first on the page for them |
 | `convert-image` | The picture and the new format | The picture, the new format, then the files | 1: Convert images. The first format that no file has is chosen |
 | `compress-image` | The picture and three levels | The picture, the levels, then the files | 1: Compress images |
 | `protect` | The first page and two fields for the password | | 3: the password twice, Protect PDF |

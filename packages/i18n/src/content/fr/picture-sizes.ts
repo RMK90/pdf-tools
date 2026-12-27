@@ -42,8 +42,8 @@ function at20kb(): OwnText {
     '20 Ko',
     'Compressez une image à 20 Ko ou moins, pour une signature ou une petite photo de formulaire. Vous recevez la meilleure qualité possible. Gratuit.',
     [
-      `Elle est descendue à ${at.pixels('busy')} pixels, en qualité ${at.quality('busy')}. Les feuilles et les cheveux se confondent.`,
-      `Un fond uni a laissé la place à ${at.pixels('calm')} pixels, en qualité ${at.quality('calm')}.`,
+      `Elle est descendue à ${at.pixels('busy')} pixels, en qualité ${at.quality('busy')}, environ un dixième de la largeur d'origine.`,
+      `Moins de détail a laissé la place à ${at.pixels('calm')} pixels, en qualité ${at.quality('calm')}.`,
       "Une petite photo à côté d'un nom, ou une signature. On reconnaît les visages, mais un texte dans la photo ne se lit pas.",
     ],
     {
@@ -73,7 +73,7 @@ function at50kb(): OwnText {
     "Réduisez une photo à 50 Ko ou moins, pour le portrait d'un formulaire ou d'un profil. La qualité ne baisse que du nécessaire. Gratuit et sans inscription.",
     [
       `Elle a gardé ${at.pixels('busy')} pixels en qualité ${at.quality('busy')} : on la reconnaît, mais sans texture fine.`,
-      `Elle a gardé ${at.pixels('calm')} pixels en qualité ${at.quality('calm')}, et le visage est la partie la plus claire.`,
+      `Elle a gardé ${at.pixels('calm')} pixels en qualité ${at.quality('calm')}, environ un cinquième de la largeur d'origine.`,
       'Un portrait de formulaire ou de profil, grand comme un timbre ou une carte. Agrandi, il devient flou.',
     ],
     {
@@ -101,7 +101,7 @@ function at100kb(): OwnText {
     '100 Ko',
     'Ramenez une image à 100 Ko ou moins, pour une candidature ou un message. Les visages restent en général clairs, et vous comparez avant de télécharger.',
     [
-      `Elle est passée à ${at.pixels('busy')} pixels en qualité ${at.quality('busy')}. De près, les branches et les briques se brouillent.`,
+      `Elle est passée à ${at.pixels('busy')} pixels en qualité ${at.quality('busy')}, moins d'un quart de la largeur d'origine.`,
       `Elle est passée à ${at.pixels('calm')} pixels en qualité ${at.quality('calm')}, plus grande et plus propre.`,
       'Des portraits pour une candidature, des images dans un message ou en petit sur un site. Un panneau en grandes lettres se lit, une page de texte non.',
     ],
@@ -112,7 +112,7 @@ function at100kb(): OwnText {
     [
       [
         "Pourquoi deux photos n'ont-elles pas les mêmes pixels à la fin ?",
-        `Le détail prend de la place. Un arbre change d'un pixel à l'autre, un mur non. La photo calme a donc gardé ${at.pixels('calm')} pixels, et l'autre ${at.pixels('busy')}.`,
+        `Le détail prend de la place. Un motif fin change d'un pixel à l'autre, une zone unie non. La photo calme a donc gardé ${at.pixels('calm')} pixels, et l'autre ${at.pixels('busy')}.`,
       ],
       [
         'Vaut-il mieux une petite image nette ou une grande image floue ?',
@@ -160,7 +160,7 @@ function at500kb(): OwnText {
     '500 Ko',
     'Compressez une photo à 500 Ko ou moins, une taille pensée pour le plein écran. Vous recevez la meilleure qualité possible. Gratuit et sans inscription.',
     [
-      `Le résultat a ${at.pixels('busy')} pixels en qualité ${at.quality('busy')}. Il faut regarder l'herbe ou le tissu de près pour voir quelque chose.`,
+      `Le résultat a ${at.pixels('busy')} pixels en qualité ${at.quality('busy')}, environ trois cinquièmes de la largeur d'origine.`,
       `Le résultat a ${at.pixels('calm')} pixels en qualité ${at.quality('calm')}, trois quarts de la largeur d'origine.`,
       'Le plein écran, les photos de documents en petits caractères et les petits tirages sur papier.',
     ],
@@ -209,7 +209,7 @@ function at1mb(): OwnText {
         "Un peu seulement. Plus de mégapixels, c'est plus à enlever, et les résultats se ressemblent. Ce qu'on voit sur la photo compte davantage.",
       ],
     ],
-    "Une scène calme, comme la neige, garde plus de pixels qu'un marché plein de monde.",
+    'Une photo avec de grandes zones unies garde plus de pixels que celle qui est pleine de petites formes.',
     'Vous envoyez plusieurs photos par e-mail ? Dix comme celle-ci font environ 10 Mo.',
   );
 }

@@ -10,6 +10,7 @@ import Icon from './Icon.astro';
 import LegalLink from './LegalLink.astro';
 import LinkedText from './LinkedText.astro';
 import Message from './Message.astro';
+import PhotoTables from './PhotoTables.astro';
 import ToolChips from './ToolChips.astro';
 import {
   config,
@@ -237,6 +238,10 @@ const more = createPartsTranslator(locale)('tool.more', { group: t(`group.${tool
                 <LinkedText text={details.next.text} to={next} />
               </p>
             </section>
+          )}
+          {/* On the main page alone, or the others would repeat them. */}
+          {page.variant?.hasCard === true && page.variant.idPhoto && (
+            <PhotoTables locale={locale} />
           )}
           {text.faq.length > 0 && (
             <section class="mt-12">

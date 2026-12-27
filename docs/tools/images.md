@@ -100,7 +100,8 @@ chosen, and the format is folded and says what is chosen. Proof: the tests besid
 - A circle is a PNG with see-through corners. Otherwise the format stays, or becomes PNG for GIF, BMP and
   exact WebP, and JPG for the rest.
 - Nothing a camera wrote is in the result, nor what was cut off.
-- The page says nothing about the rules of any office for photographs.
+- This page says nothing about the rules of any office. The pages for documents and forms do, from sources:
+  `docs/tools/id-photos.md`.
 
 Measured with a photograph of 12 megapixels to 4 x 6 cm: 0.4 s in Chromium, 0.3 s in Firefox and 0.5 s in
 Playwright's WebKit; the longest stall was 20, 5 and 246 ms.

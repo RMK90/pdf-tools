@@ -1,11 +1,19 @@
 import { EngineError } from '@pdf-tools/pdf-core';
-import { cropTarget, type OptionValues, type PictureReport } from '@pdf-tools/ui';
+import {
+  cropTarget,
+  type OptionValues,
+  type PhotoWork,
+  type PictureReport,
+  type WorkInput,
+} from '@pdf-tools/ui';
 import { resultName } from '../names.ts';
 import type { LocalOperation, NamedBlob } from '../workspace.ts';
 import { maxPixels } from './decode.ts';
 import { connect } from './connect.ts';
 import type { MadePicture } from './make.ts';
 import { outputFormats, qualities, type PictureWork } from './picture-plan.ts';
+
+type Box = NonNullable<WorkInput['crop']>;
 
 /** Longest side of the pictures before and after, in pixels. */
 const PREVIEW_SIZE = 240;
@@ -27,6 +35,8 @@ export const compressImage: LocalOperation = (task, onProgress, signal) =>
 export const cropImage: LocalOperation = (task, onProgress, signal) => {
   const box = task.input.crop;
   if (box === undefined) throw new Error('Cropping needs a box');
+  const { photo } = task.input;
+  if (photo !== undefined) return cropForDocument(box, photo, task, onProgress, signal);
   const { isRound, size, dpi } = cropTarget(task.options);
   const format = (['jpg', 'png'] as const).find((known) => known === task.options['format']);
   return each(task, onProgress, signal, {
@@ -42,6 +52,35 @@ export const cropImage: LocalOperation = (task, onProgress, signal) => {
     archive: 'cropped-images.zip',
   });
 };
+
+/** For an office or a form, which take a JPG in one size, and often within limits. */
+function cropForDocument(
+  box: Box,
+  { size, dpi, kilobytes: { from, to } }: PhotoWork,
+  ...[task, onProgress, signal]: Parameters<LocalOperation>
+): ReturnType<LocalOperation> {
+  const KILO = 1000;
+  return each(task, onProgress, signal, {
+    work: {
+      type: 'crop',
+      box,
+      isRound: false,
+      format: 'jpg',
+      ...(size === undefined ? {} : { size }),
+      ...(dpi === undefined ? {} : { dpi }),
+      ...(from === undefined && to === undefined
+        ? {}
+        : {
+            fits: {
+              ...(from === undefined ? {} : { from: from * KILO }),
+              ...(to === undefined ? {} : { to: to * KILO }),
+            },
+          }),
+    },
+    suffix: '-cropped',
+    archive: 'cropped-images.zip',
+  });
+}
 
 const oneOf = <Value extends string>(
   values: readonly [Value, ...Value[]],

@@ -17,7 +17,9 @@ import { cropProblem, marginsOf, noCrop, type CropProblem } from './crop.ts';
 import { CompareFiles } from './compare-files.tsx';
 import { CropStage } from './crop-stage.tsx';
 import { batesFirsts, batesNumber } from './bates.ts';
-import { cropTarget, startCrop } from './picture-crop.ts';
+import type { IdPhotoMode } from './id-photo-mode.ts';
+import type { PhotoWork } from './id-photo-plan.ts';
+import { cropTarget, startCrop, type CropTarget } from './picture-crop.ts';
 import { PictureCropStage } from './picture-crop-stage.tsx';
 import type { Box } from './placement.ts';
 import { addBoxes, noBoxes, redactMarks } from './redact-boxes.ts';
@@ -70,6 +72,8 @@ export interface ToolViewProps {
   readonly preset?: OptionValues | undefined;
   /** Goes on with the result in another tool. */
   readonly next: NextTools;
+  /** Crops for a document or a form, on the pages for that. */
+  readonly idPhoto?: IdPhotoMode | undefined;
 }
 
 /** Shows any tool that takes files and makes one, from its registry entry (SPECS.md 5.2). */
@@ -113,6 +117,7 @@ function ToolView({
   comfortable,
   preset,
   next,
+  idPhoto,
 }: ToolViewProps) {
   const [state, setState] = useState(model.state);
   useEffect(() => model.subscribe(setState), [model]);
@@ -156,7 +161,27 @@ function ToolView({
   }, [fileKey]);
   /** The part of a picture that was drawn, for the file and the shape it was drawn for. */
   const [drawnCrop, setDrawnCrop] = useState<{ readonly key: string; readonly box: Box }>();
-  const crop = tool.run.cropsPicture === true ? cropOf(state, options, drawnCrop) : undefined;
+  const [photo, setPhoto] = useState(idPhoto?.begin);
+  useEffect(
+    () =>
+      idPhoto?.onAsked((asked) => {
+        const { type } = model.state.job;
+        if (type === 'working') return;
+        // Back from a result, which was made for something else.
+        if (type === 'done') model.edit();
+        setPhoto((now) => now && idPhoto.choose(now, asked));
+      }),
+    [idPhoto, model],
+  );
+  const photoWork = photo && idPhoto?.work(photo);
+  const crop =
+    tool.run.cropsPicture === true
+      ? cropOf(
+          state,
+          photoWork === undefined ? cropTarget(options) : photoTarget(photoWork),
+          drawnCrop,
+        )
+      : undefined;
   const [picture, setPicture] = useState<PicturePixels>();
   const { asksPicture } = tool.run;
   const needsPicture =
@@ -181,7 +206,9 @@ function ToolView({
     if (tool.run.editsProperties === true) {
       return shownProperties === undefined ? undefined : { properties: shownProperties };
     }
-    if (tool.run.cropsPicture === true) return crop && { crop: crop.box };
+    if (tool.run.cropsPicture === true) {
+      return crop && { crop: crop.box, ...(photoWork === undefined ? {} : { photo: photoWork }) };
+    }
     if (tool.run.stage === 'header') return {};
     if (tool.run.stage === 'preview') return picture === undefined ? {} : { picture };
     if (tool.run.asksNewPassword !== true) return {};
@@ -213,7 +240,10 @@ function ToolView({
       case undefined:
         return (
           pageProblem(tool.run, state.pages) ??
-          unchangedProblem(tool.run, state, options, crop?.box)
+          // A photo for a document is always made anew, in its size and as a JPG.
+          (photoWork === undefined
+            ? unchangedProblem(tool.run, state, options, crop?.box)
+            : undefined)
         );
     }
   };
@@ -311,6 +341,21 @@ function ToolView({
   /** The tool with its page, and beside it whatever else can be chosen. */
   const stageTool = () => {
     const [first] = files;
+    if (crop !== undefined && idPhoto !== undefined && photo !== undefined) {
+      return (
+        <idPhoto.Stage
+          file={crop.file}
+          pixels={crop.pixels}
+          box={crop.box}
+          isMoved={drawnCrop?.key === crop.key}
+          onBox={(box) => {
+            setDrawnCrop({ key: crop.key, box });
+          }}
+          state={photo}
+          onState={setPhoto}
+        />
+      );
+    }
     if (crop !== undefined) {
       return (
         <PictureCropStage
@@ -507,6 +552,7 @@ function ToolView({
             setRedacted((before) => addBoxes(before, more));
             model.edit();
           }}
+          {...(idPhoto === undefined || photo === undefined ? {} : { idPhoto, photo })}
           onAsPictures={() => {
             void model.start({ ...options, rasterise: true });
           }}
@@ -617,16 +663,22 @@ function numbersOf({ files }: ToolState, options: OptionValues) {
   });
 }
 
+const photoTarget = ({ size, dpi }: PhotoWork): CropTarget => ({
+  ratio: size && size.width / size.height,
+  isRound: false,
+  ...(size === undefined ? {} : { size }),
+  ...(dpi === undefined ? {} : { dpi }),
+});
+
 /** What to crop, and the box that stays: the one that was drawn, or as large as it can be. */
 function cropOf(
   { files: [entry] }: ToolState,
-  options: OptionValues,
+  target: CropTarget,
   drawn: { readonly key: string; readonly box: Box } | undefined,
 ) {
   if (entry?.state.type !== 'ready' || entry.state.pixels === undefined) return undefined;
   const { file, state } = entry;
   const { pixels } = state;
-  const target = cropTarget(options);
   if (pixels === undefined || Number.isNaN(target.ratio)) return undefined;
   const key = `${entry.key} ${String(target.ratio)}`;
   const box = drawn?.key === key ? drawn.box : startCrop(pixels, target.ratio);

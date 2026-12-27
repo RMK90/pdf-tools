@@ -42,8 +42,8 @@ function at20kb(): OwnText {
     '20 KB',
     'Comprima imagens para 20 KB ou menos, para uma assinatura ou uma foto pequena em um formulário. Você recebe a melhor qualidade que cabe. Grátis.',
     [
-      `Encolheu para ${at.pixels('busy')} pixels com qualidade ${at.quality('busy')}. Folhas e cabelo se misturam.`,
-      `Um fundo liso deixou espaço para ${at.pixels('calm')} pixels com qualidade ${at.quality('calm')}.`,
+      `Encolheu para ${at.pixels('busy')} pixels com qualidade ${at.quality('busy')}, cerca de um décimo da largura original.`,
+      `Com menos detalhe houve espaço para ${at.pixels('calm')} pixels com qualidade ${at.quality('calm')}.`,
       'Uma foto pequena ao lado de um nome, ou uma assinatura. Dá para reconhecer rostos, mas não para ler o que está escrito na foto.',
     ],
     { text: 'Se o formulário permitir, use mais que o dobro: {page}', variant: '50kb' },
@@ -70,7 +70,7 @@ function at50kb(): OwnText {
     'Reduza uma foto a 50 KB ou menos, para o retrato de um formulário ou de um perfil. A imagem é comprimida só o necessário. Grátis e sem enviar nada.',
     [
       `Manteve ${at.pixels('busy')} pixels com qualidade ${at.quality('busy')}: dá para reconhecer, mas sem textura fina.`,
-      `Manteve ${at.pixels('calm')} pixels com qualidade ${at.quality('calm')}, e o rosto é a parte mais clara.`,
+      `Manteve ${at.pixels('calm')} pixels com qualidade ${at.quality('calm')}, cerca de um quinto da largura original.`,
       'Um retrato em um formulário ou perfil, mais ou menos do tamanho de um selo ou de um cartão. Ampliado, fica borrado.',
     ],
     {
@@ -129,7 +129,7 @@ function at100kb(): OwnText {
     '100 KB',
     'Comprima uma imagem para 100 KB ou menos, para uma inscrição ou uma mensagem. Os rostos costumam ficar claros, e você compara antes de salvar. Grátis.',
     [
-      `Baixou para ${at.pixels('busy')} pixels com qualidade ${at.quality('busy')}. De perto, galhos e tijolos se confundem.`,
+      `Baixou para ${at.pixels('busy')} pixels com qualidade ${at.quality('busy')}, menos de um quarto da largura original.`,
       `Baixou para ${at.pixels('calm')} pixels com qualidade ${at.quality('calm')}, maior e mais limpa.`,
       'Retratos para inscrições, imagens em uma mensagem ou pequenas em um site. Dá para ler um cartaz de letras grandes, mas não uma página de texto.',
     ],
@@ -140,7 +140,7 @@ function at100kb(): OwnText {
     [
       [
         'Por que duas fotos terminam com pixels diferentes?',
-        `O detalhe ocupa espaço. Uma árvore muda de um pixel para o outro, e uma parede não. Por isso a foto calma manteve ${at.pixels('calm')} pixels, e a outra, ${at.pixels('busy')}.`,
+        `O detalhe ocupa espaço. Um desenho fino muda de um pixel para o outro, e uma área lisa não. Por isso a foto calma manteve ${at.pixels('calm')} pixels, e a outra, ${at.pixels('busy')}.`,
       ],
       [
         'É melhor uma imagem pequena e nítida ou grande e borrada?',
@@ -185,7 +185,7 @@ function at500kb(): OwnText {
     '500 KB',
     'Comprima uma foto para 500 KB ou menos, um tamanho pensado para ver em tela cheia. Você recebe a melhor qualidade que cabe. Grátis e sem cadastro.',
     [
-      `O resultado tem ${at.pixels('busy')} pixels com qualidade ${at.quality('busy')}. É preciso olhar a grama ou o tecido de perto para notar algo.`,
+      `São ${at.pixels('busy')} pixels no fim, com qualidade ${at.quality('busy')}: uns três quintos do que a foto media de largura.`,
       `O resultado tem ${at.pixels('calm')} pixels com qualidade ${at.quality('calm')}, três quartos da largura original.`,
       'Ver em tela cheia, fotos de documentos com letra pequena e cópias pequenas em papel.',
     ],
@@ -234,7 +234,7 @@ function at1mb(): OwnText {
         'Só um pouco. Mais megapixels significa mais para tirar, então os resultados se parecem. Importa mais o que aparece na foto.',
       ],
     ],
-    'Uma cena calma, como a neve, mantém mais pixels que uma feira cheia.',
+    'Uma foto com áreas lisas e grandes mantém mais pixels que uma cheia de formas pequenas.',
     'Vai mandar várias fotos por e-mail? Dez como estas somam uns 10 MB.',
   );
 }

@@ -1,4 +1,11 @@
-import { bodyText, catalogues, createTranslator, toolContent, type Locale } from '@pdf-tools/i18n';
+import {
+  bodyText,
+  catalogues,
+  createTranslator,
+  idPhotoWords,
+  toolContent,
+  type Locale,
+} from '@pdf-tools/i18n';
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { matches, matchesExact } from './search.ts';
@@ -69,7 +76,8 @@ function namesOnScreen(locale: Locale): ReadonlySet<string> {
     name[locale],
     page[locale].h1,
   ]);
-  return new Set(textsIn([tools, catalogues[locale]]));
+  const { documents, tool } = idPhotoWords[locale];
+  return new Set(textsIn([tools, catalogues[locale], documents, tool]));
 }
 
 // Pages for an exact need share their openings, so only the page of each tool is counted.
@@ -89,7 +97,9 @@ describe.each(siteLocales)('in %s', (locale) => {
     const phrases = phrasesToCover(locale);
     expect(phrases.length).toBeGreaterThan(15);
     const lost = phrases.filter(([id, phrase]) => {
-      const own = toolPages(locale).filter(({ tool }) => tool?.id === id);
+      const own = toolPages(locale).filter(
+        (page) => page.tool?.id === id.split('/')[0] && (!id.includes('/') || page.id === id),
+      );
       return !own.some((page) =>
         page.variant === undefined
           ? matches(searchTextOf(page), phrase)
@@ -125,7 +135,7 @@ describe.each(siteLocales)('in %s', (locale) => {
 
   test('every phrase that people search for stands in one sentence of its page', () => {
     const missing = phrasesToCover(locale).flatMap(([id, phrase]) => {
-      const page = toolPages(locale).find(({ tool, variant }) => tool?.id === id && !variant);
+      const page = toolPages(locale).find((one) => one.id === id);
       if (page === undefined) return [`no page: ${id}`];
       const { title, description } = contentOf(page);
       const sentences = [title, description, bodyText(contentOf(page))]

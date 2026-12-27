@@ -37,7 +37,9 @@ export async function fitToBytes(
     const least = takesQuality || scale !== 1 ? await encode(scale, LEAST) : best;
     if (least.size < smallest.blob.size) smallest = { blob: least, scale, reached: false };
     if (least.size <= target) {
-      const blob = takesQuality ? await bestQuality(encode, scale, target, least) : least;
+      const blob = takesQuality
+        ? await bestQuality((quality) => encode(scale, quality), target, least)
+        : least;
       return { blob, scale, reached: true };
     }
     // The size goes with the area, roughly. A little less, so that few steps are needed.
@@ -47,17 +49,39 @@ export async function fitToBytes(
   return smallest;
 }
 
+/** Below what "fitToBytes" goes to: here no pixels can go instead. */
+const LEAST_EXACT = 0.3;
+
+/**
+ * Encodes a picture whose pixels are given, so that the file lies between two sizes. A form that asks
+ * for "10 to 20 KB" asks for exact pixels too, so quality is all there is. Gives the nearest size that
+ * can be made when a limit cannot be met. The caller says so.
+ */
+export async function fitBetween(
+  encode: (quality: number) => Promise<Blob>,
+  { from = 0, to = Infinity }: { readonly from?: number; readonly to?: number },
+): Promise<Blob> {
+  const best = await encode(BEST);
+  if (best.size > to) {
+    const least = await encode(LEAST_EXACT);
+    return least.size > to ? least : bestQuality(encode, to, least, [LEAST_EXACT, BEST]);
+  }
+  if (best.size >= from) return best;
+  const most = await encode(1);
+  return most.size <= to ? most : bestQuality(encode, to, best, [BEST, 1]);
+}
+
 /** The largest result within the target, between a quality that fits and one that does not. */
 async function bestQuality(
-  encode: (scale: number, quality: number) => Promise<Blob>,
-  scale: number,
+  encode: (quality: number) => Promise<Blob>,
   target: number,
-  least: Blob,
+  fits: Blob,
+  [least, most]: readonly [number, number] = [LEAST, BEST],
 ): Promise<Blob> {
-  let [low, high, found] = [LEAST, BEST, least];
+  let [low, high, found] = [least, most, fits];
   for (let step = 0; step < QUALITY_STEPS; step++) {
     const middle = (low + high) / 2;
-    const blob = await encode(scale, middle);
+    const blob = await encode(middle);
     if (blob.size <= target) [low, found] = [middle, blob];
     else high = middle;
   }

@@ -40,6 +40,7 @@ Each row was attacked in Chromium, Firefox and WebKit.
 | Read localStorage, sessionStorage, IndexedDB, Cache or OPFS of the frame | Blocked |
 | Load the frame's scripts or engine | Blocked |
 | Learn anything from messages | Only the tool state, an error code, a coarse height, that the tool wants to fill the window, and which tool a person goes on with (D-129). The result itself passes from tool to tool inside the frame. With `?perf=1`, outside production, the shell asks for the panel of measurements; the panel stays in the frame and nothing comes back |
+| Send a choice of its own | On the pages for ID photos the shell may name a country and a document (`choose`), two ids of at most 64 letters. The frame looks both up in its own list and drops what is not there. The choice sets a size that the person sees and can change. Nothing comes back, and while a file is being worked on it is ignored |
 | Reload the frame, as "Try again" does | Possible for any script on the page. It ends the work in the tool and reveals nothing |
 | Another website embeds the tool | Refused by `frame-ancestors` |
 | A third-party script added inside the frame | Refused by the policy, never requested |

@@ -1,8 +1,11 @@
 import { EngineError, type EngineErrorCode } from '@pdf-tools/pdf-core';
 import { zipFiles } from '@pdf-tools/pdf-core/archive';
+import type { SheetLayout } from '@pdf-tools/ui/id-photo.tsx';
 import { withDensity } from './density.ts';
 import { pictureKind } from './kind.ts';
 import { palettePng } from './palette-png.ts';
+import { fitBetween } from './resize-plan.ts';
+import { sheetPdf } from './sheet-pdf.ts';
 import {
   mimeTypes,
   outputOf,
@@ -97,13 +100,20 @@ export async function makePicture<Canvas extends PixelSize & CanvasImageSource>(
     if (crop?.isRound === true) cutRound(contextOf(surface, canvas), canvas);
     let blob: Blob;
     try {
-      blob = await encoded(surface, canvas, output);
+      const dense = async (made: Blob) => {
+        if (crop?.dpi === undefined) return made;
+        const bytes = withDensity(new Uint8Array(await made.arrayBuffer()), crop.dpi);
+        return new Blob([bytes], { type: made.type });
+      };
+      blob =
+        crop?.fits === undefined || output.format !== 'jpg'
+          ? await dense(await encoded(surface, canvas, output))
+          : await fitBetween(
+              async (quality) => dense(await encoded(surface, canvas, { format: 'jpg', quality })),
+              crop.fits,
+            );
     } finally {
       release(canvas);
-    }
-    if (crop?.dpi !== undefined) {
-      const dense = withDensity(new Uint8Array(await blob.arrayBuffer()), crop.dpi);
-      blob = new Blob([dense], { type: blob.type });
     }
     if (work.type === 'compress' && blob.size >= file.size) {
       // Another format would not be the same file, so then the new one is handed over all the same.
@@ -265,6 +275,55 @@ function release(canvas: PixelSize): void {
   canvas.height = 0;
 }
 
+/** A photo as many times as a sheet of paper holds (docs/tools/id-photos.md). */
+export interface SheetJob {
+  readonly photo: Blob;
+  /** Of one photo, in millimetres. */
+  readonly size: { readonly width: number; readonly height: number };
+  readonly layout: SheetLayout;
+  readonly type: 'jpg' | 'pdf';
+}
+
+const SHEET_DPI = 300;
+
+async function makeSheet<Canvas extends PixelSize & CanvasImageSource>(
+  surface: Surface<Canvas>,
+  { photo, size, layout, type }: SheetJob,
+): Promise<Blob> {
+  const picture = await open(surface, photo, false);
+  try {
+    if (type === 'pdf') {
+      const { width, height } = picture;
+      const bytes = new Uint8Array(await photo.arrayBuffer());
+      const file = sheetPdf({ bytes, width, height }, size, layout);
+      return new Blob([file], { type: 'application/pdf' });
+    }
+    const pixels = (millimetres: number) => Math.round((millimetres / 25.4) * SHEET_DPI);
+    const canvas = surface.canvas(pixels(layout.page.width), pixels(layout.page.height));
+    try {
+      const context = contextOf(surface, canvas);
+      context.fillStyle = 'white';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.strokeStyle = 'rgb(153 153 153)';
+      context.lineWidth = 1;
+      const [width, height] = [pixels(size.width), pixels(size.height)];
+      for (const { x, y } of layout.places) {
+        const [left, top] = [pixels(x), pixels(y)];
+        context.drawImage(picture.image, left, top, width, height);
+        // Around the photo and not on it, which keeps its size.
+        context.strokeRect(left - 0.5, top - 0.5, width + 1, height + 1);
+      }
+      const blob = await encoded(surface, canvas, { format: 'jpg', quality: 0.95 });
+      const dense = withDensity(new Uint8Array(await blob.arrayBuffer()), SHEET_DPI);
+      return new Blob([dense], { type: blob.type });
+    } finally {
+      release(canvas);
+    }
+  } finally {
+    picture.close();
+  }
+}
+
 export async function zip(files: readonly { name: string; blob: Blob }[]): Promise<Blob> {
   const read = [];
   for (const { name, blob } of files)
@@ -276,6 +335,7 @@ export async function zip(files: readonly { name: string; blob: Blob }[]): Promi
 export type PictureRequest =
   | { readonly picture: PictureJob }
   | { readonly look: Blob; readonly preview: number }
+  | { readonly sheet: SheetJob }
   | { readonly zip: readonly { readonly name: string; readonly blob: Blob }[] };
 /** Name of a worker that lets the page decode pictures. */
 export const PAGE_DECODES = 'page-decodes';
@@ -288,6 +348,7 @@ export type PictureAnswer =
   | { readonly made: MadePicture }
   | { readonly seen: Facts }
   | { readonly zipped: Blob }
+  | { readonly sheet: Blob }
   | { readonly error: EngineErrorCode };
 
 export async function answer<Canvas extends PixelSize & CanvasImageSource>(
@@ -296,6 +357,7 @@ export async function answer<Canvas extends PixelSize & CanvasImageSource>(
 ): Promise<PictureAnswer> {
   try {
     if ('look' in request) return { seen: await seen(surface, request.look, request.preview) };
+    if ('sheet' in request) return { sheet: await makeSheet(surface, request.sheet) };
     return 'zip' in request
       ? { zipped: await zip(request.zip) }
       : { made: await makePicture(surface, request.picture) };

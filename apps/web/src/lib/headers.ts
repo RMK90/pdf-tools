@@ -42,6 +42,11 @@ export function headersFile(
     '/_astro/*',
     '  Cache-Control: public, max-age=31536000, immutable',
     '',
+    // It has to be published, but nobody looks for it. Where every response says so already, a second
+    // rule would send the header twice.
+    ...(isHiddenFromSearch(config)
+      ? []
+      : ['/THIRD_PARTY_NOTICES.txt', '  X-Robots-Tag: noindex', '']),
   ].join('\n');
 }
 

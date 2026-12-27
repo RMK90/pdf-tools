@@ -42,8 +42,8 @@ function at20kb(): OwnText {
     '20 KB',
     'Resize images to 20 KB or less, for a signature or a small photo in a form. Get the best quality that fits. Free, no sign-up, nothing uploaded.',
     [
-      `It shrank to ${at.pixels('busy')} pixels at quality ${at.quality('busy')}. Leaves and hair run together.`,
-      `A plain background left room for ${at.pixels('calm')} pixels at quality ${at.quality('calm')}.`,
+      `It shrank to ${at.pixels('busy')} pixels at quality ${at.quality('busy')}, about a tenth of the original width.`,
+      `Less detail left room for ${at.pixels('calm')} pixels at quality ${at.quality('calm')}.`,
       "A small photo beside a name, or a signature. Faces are recognisable, but writing in the photo isn't readable.",
     ],
     { text: 'If the form allows it, use more than twice the space: {page}', variant: '50kb' },
@@ -70,7 +70,7 @@ function at50kb(): OwnText {
     'Resize a photo to 50 KB or less, for a portrait in a form or a profile. You compress the image only as far as needed. Free, nothing uploaded.',
     [
       `It kept ${at.pixels('busy')} pixels at quality ${at.quality('busy')}: recognisable, but without fine texture.`,
-      `It kept ${at.pixels('calm')} pixels at quality ${at.quality('calm')}, and the face stayed the clearest part.`,
+      `It kept ${at.pixels('calm')} pixels at quality ${at.quality('calm')}, about a fifth of the original width.`,
       'A portrait in a form or a profile, shown about as large as a stamp or a card. It looks soft when enlarged.',
     ],
     {
@@ -98,7 +98,7 @@ function at100kb(): OwnText {
     '100 KB',
     'Compress an image to 100 KB or less, for an application or a message. Faces usually stay clear, and you compare before you save. Free, nothing uploaded.',
     [
-      `It came down to ${at.pixels('busy')} pixels at quality ${at.quality('busy')}. Up close, branches and bricks blur together.`,
+      `It came down to ${at.pixels('busy')} pixels at quality ${at.quality('busy')}, less than a quarter of the original width.`,
       `It came down to ${at.pixels('calm')} pixels at quality ${at.quality('calm')}, both larger and cleaner.`,
       "Portraits in applications, images in a message, small images on a web page. Large letters on a sign are readable, a page of text isn't.",
     ],
@@ -106,7 +106,7 @@ function at100kb(): OwnText {
     [
       [
         'Why do two photos end up with different pixel sizes?',
-        `Detail takes space. A tree changes from pixel to pixel, a wall doesn't. So our calm photo kept ${at.pixels('calm')} pixels and the detailed one ${at.pixels('busy')}.`,
+        `Detail takes space. A fine pattern changes from pixel to pixel, an even area doesn't. So our calm photo kept ${at.pixels('calm')} pixels and the detailed one ${at.pixels('busy')}.`,
       ],
       [
         'Is a sharp small image better than a soft large one?',
@@ -151,7 +151,7 @@ function at500kb(): OwnText {
     '500 KB',
     'Compress a photo to 500 KB or less, a size that suits a full screen. Get the best quality that fits. Free, no sign-up, and nothing is uploaded.',
     [
-      `The result has ${at.pixels('busy')} pixels at quality ${at.quality('busy')}. You have to look closely at grass or fabric to see a difference.`,
+      `The result has ${at.pixels('busy')} pixels at quality ${at.quality('busy')}, about three fifths of the original width.`,
       `The result has ${at.pixels('calm')} pixels at quality ${at.quality('calm')}, three quarters of the original width.`,
       'Full-screen viewing on a computer, photos of documents with small print, and small prints on paper.',
     ],
@@ -197,7 +197,7 @@ function at1mb(): OwnText {
         "Only a little. More megapixels means more to remove, so the results end up close. What's in the photo matters more.",
       ],
     ],
-    'A quiet scene, such as snow, keeps more pixels than a crowded market.',
+    'A photo with large even areas keeps more pixels than one full of small shapes.',
     'Sending several photos by email? Ten of these make about 10 MB.',
   );
 }
