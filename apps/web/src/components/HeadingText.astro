@@ -1,0 +1,12 @@
+---
+import { headingPieces } from '@pdf-tools/i18n';
+
+interface Props {
+  text: string;
+}
+---
+
+{/* "set:text" leaves no space around a piece. */}
+{headingPieces(Astro.props.text).map(({ text, isWhole }) =>
+  isWhole ? <span class="whitespace-nowrap" set:text={text} /> : <Fragment set:text={text} />,
+)}

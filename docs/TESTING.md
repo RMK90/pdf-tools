@@ -16,8 +16,8 @@ Decided in S27b (D-145 to D-150). Each check runs once for a change, at the plac
 | Pull request | Lint, types, unit tests, licences, the production dry run. Chromium and the phone profile in full, dark as listed, Firefox and WebKit what is marked `@cross`. Largest Contentful Paint. `pnpm bench --ci` only if `scripts/ci/speed.ts` says that the change can alter speed | GitHub |
 | After the merge | Nothing: `main` holds the files that were tested, and the deployment checks that | |
 | Deployment | Lint, types, unit tests, licences, budgets and the checks of the build, with `--browser-tests-from-ci` | This computer |
-| After each deployment | `pnpm test:smoke` for staging, `pnpm test:smoke:production` for the public site, each under a minute | This computer |
-| Monday, 03:17 UTC, and by hand | Every browser test in all five projects, all live checks of the public site, all benchmarks | GitHub, `weekly.yml` |
+| After each deployment | The short checks of that site, marked `@smoke`. The deployment starts them and waits (D-162) | GitHub, `live.yml` with the suite `smoke` |
+| Monday, 03:17 UTC, and by hand | Every browser test in all five projects, all live checks of the public site, all benchmarks. Of the live pages every one in Chromium, and in Firefox and WebKit a fixed sample (D-163) | GitHub, `weekly.yml` |
 
 - **Never left out of a run with browser tests:** the proofs that a tool sends nothing, with and without ads, the headers
   and policies, and the golden files. They are marked `@cross`, and `scripts/e2e/tags.test.ts` fails when one is not. The
@@ -147,15 +147,22 @@ Google from the pages, none from the tool, and that our policy refuses nothing.
 
 ## Checking staging
 
-`pnpm test:smoke` is for right after a deployment. First it asks for pages of both sites, over new connections, until
-every answer is the new version four times in a row, for three minutes at most (`live/new-version.ts`). It sees the servers that answer this computer, and no others. It asks for every page and one file of each other
+**The short checks** run on GitHub at the end of each deployment. `scripts/deploy/github-check.ts` starts the workflow "Live checks" with
+the deployed commit, prints the address of the run and waits for it. If it is red, the command ends with an error.
+`pnpm deploy:production` asks GitHub for the check of staging and refuses a version without a green one. `pnpm check:deployed staging`
+(or `production`) runs the check again. Locally `pnpm test:smoke` and `pnpm test:smoke:production` do the same work: an extra that
+decides nothing, since the connection of the owner's computer loses requests.
+
+First the check asks for pages of both sites, over new connections, until
+every answer is the new version four times in a row, for five minutes at most (`live/new-version.ts`). A lost request is asked again and starts nothing over. Then it asks for every page and one file of each other
 kind and compares them byte for byte, with all headers, checks the redirects, the sitemap and unknown addresses, and runs a
 tool on each kind of engine without a network: merge (PDF), compare (the larger engine) and convert-image (pictures).
 Merge also runs in WebKit, and in Firefox where no security software changes what it receives, so not on the owner's
-computer. `pnpm test:smoke:production` does the same for the public site.
+computer.
 
 `pnpm test:live` checks everything on staging: every file byte for byte, with its headers, and
-the browser tests that need a real host, in three browsers. Each page carries the commit it was built from, in its link
+the browser tests that need a real host. Chromium opens every page. Firefox and WebKit open the sample of `live/sample.ts`: each tool once,
+the languages in turn, and the home pages and pages about the site in every language (D-163). Each page carries the commit it was built from, in its link
 to the source, so the comparison is only right against a build of that commit.
 
 On GitHub, the weekly run does this for the public site. Or start the workflow "Live checks" by hand, from any branch. Its first job reads

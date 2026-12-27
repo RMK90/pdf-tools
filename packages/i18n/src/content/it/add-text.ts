@@ -36,8 +36,8 @@ export const addText: LocalContent = {
       },
     ],
     goodToKnow: [
-      "Puoi scrivere in lettere latine e arabe, anche nella stessa riga. C'è il grassetto, ma non il corsivo.",
-      'Il testo aggiunto si può selezionare e cercare. Alcuni programmi copiano fuori posto le righe in arabo con numeri o spazi.',
+      "C'è il grassetto, ma non il corsivo. Le lettere accentate funzionano.",
+      'Il testo aggiunto si può selezionare e cercare.',
       'Fino a 500 elementi per file e 1000 caratteri per riquadro di testo.',
     ],
   },

@@ -36,8 +36,8 @@ export const addText: LocalContent = {
       },
     ],
     goodToKnow: [
-      'Lateinische und arabische Schrift können in einer Zeile stehen, mit Ziffern wie 123 oder ١٢٣. Es gibt Fett, aber kein Kursiv.',
-      'Der neue Text lässt sich markieren und durchsuchen. Manche Programme kopieren arabische Zeilen mit Zahlen oder Leerzeichen an falscher Stelle.',
+      'Es gibt Fett, aber kein Kursiv. Umlaute, ß und Akzente funktionieren.',
+      'Der neue Text lässt sich markieren und durchsuchen.',
       'Höchstens 500 Elemente je Datei und 1.000 Zeichen je Textfeld.',
     ],
   },

@@ -7,7 +7,7 @@ export const fillForm: LocalContent = {
       'Füllen Sie die Felder eines PDF-Formulars direkt im Browser aus. Kostenlos und ohne Anmeldung, und was Sie eintragen, verlässt Ihr Gerät nicht.',
     h1: 'PDF-Formular ausfüllen',
     intro:
-      'Füllen Sie das Formular direkt auf der Seite aus. Die Felder können änderbar bleiben, oder Sie machen Ihre Antworten unveränderbar. Nichts wird hochgeladen.',
+      'Füllen Sie das Formular direkt auf der Seite aus. Die Felder können änderbar bleiben, oder Sie fügen Ihre Antworten fest ein. Nichts wird hochgeladen.',
     howTo: [
       'Füllen Sie die Felder aus. Die Tabulatortaste springt zum nächsten.',
       'Entscheiden Sie, ob die Antworten änderbar bleiben.',
@@ -36,8 +36,8 @@ export const fillForm: LocalContent = {
       },
     ],
     goodToKnow: [
-      'Unveränderbare Antworten werden zu normalem Text. Ein Klick auf das Feld genügt dann nicht mehr, um sie zu ändern.',
-      'Arabisch steht mit verbundenen Buchstaben von rechts nach links. Ändern Sie das Feld in einem anderen Programm, fehlt dort vielleicht die Schrift.',
+      'Fest eingefügte Antworten werden zu normalem Text. Sie lassen sich dann nicht mehr mit einem Klick ändern.',
+      'Umlaute und ß funktionieren. Ändern Sie das Feld in einem anderen Programm, sieht die Schrift dort vielleicht anders aus.',
       'Unterschriftsfelder bleiben leer. Eine gezeichnete Unterschrift setzen Sie danach mit „PDF unterschreiben“.',
       'Felder, die ein Skript berechnen würde, behalten ihren bisherigen Wert.',
     ],
@@ -50,7 +50,7 @@ export const fillForm: LocalContent = {
     working: 'Wird gespeichert…',
     done: 'Ihre PDF-Datei ist fertig',
     options: {
-      flatten: { label: 'Antworten unveränderbar machen' },
+      flatten: { label: 'Antworten fest einfügen' },
     },
   },
   variants: {},

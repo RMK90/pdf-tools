@@ -9,7 +9,7 @@ export const crop: LocalContent = {
     intro:
       'Tieni solo la parte che ti serve di ogni pagina: disegna un riquadro, o adatta ogni pagina al suo contenuto. Il resto viene nascosto, non eliminato dal file.',
     howTo: [
-      'Disegna un riquadro intorno alla parte da tenere, o scegli “Adatta al contenuto”.',
+      'Disegna un riquadro intorno alla parte da tenere, o scegli “Ritaglia sul contenuto”.',
       'Dai a una pagina un riquadro suo con “Solo questa pagina”.',
       'Fai clic su Ritaglia PDF e scarica.',
     ],

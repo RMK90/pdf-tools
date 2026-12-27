@@ -36,7 +36,7 @@ export const sign: LocalContent = {
       },
     ],
     goodToKnow: [
-      'Ihren Namen können Sie in lateinischer oder arabischer Schrift tippen. Für jede gibt es einen Schriftstil.',
+      'Ihr Name darf Umlaute, ß und Akzente enthalten. Es gibt nur einen Schriftstil.',
       'Die Unterschrift wird Teil der Seite. Sie lässt sich nicht verschieben wie ein Kommentar, mit einem PDF-Editor aber noch ändern.',
       'Eine vorhandene Signatur mit Zertifikat wird ungültig. Setzen Sie zuerst die sichtbare Unterschrift und signieren Sie zuletzt mit Zertifikat.',
       'Wird ein Zertifikat verlangt, brauchen Sie einen Dienst, der eines ausstellt.',

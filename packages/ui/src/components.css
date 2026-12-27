@@ -392,6 +392,10 @@
   font-weight: var(--weight-strong);
 }
 /* It takes the focus only so that screen readers read it. */
+.whole {
+  white-space: nowrap;
+}
+
 .step:focus {
   outline: none;
 }

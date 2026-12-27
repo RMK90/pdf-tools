@@ -10,7 +10,7 @@ export const split: LocalContent = {
       "Ici, vous pouvez séparer un PDF en plusieurs fichiers ou en pages seules. Cliquez entre deux pages pour couper, ou divisez par nombre de pages, par taille ou aux signets. Rien n'est envoyé sur Internet.",
     howTo: [
       'Cliquez entre deux pages pour couper, ou choisissez une autre façon de diviser.',
-      'Cliquez sur « Écarter » à côté des fichiers inutiles.',
+      'Cliquez sur « Exclure » à côté des fichiers inutiles.',
       'Cliquez sur Diviser le PDF et téléchargez les fichiers ou un ZIP.',
     ],
     faq: [

@@ -88,7 +88,7 @@ function at200kb(): OwnText {
     },
     [
       [
-        '200 KB bastam para um certificado ou um RG?',
+        '200 KB bastam para um certificado ou um documento de identidade, como RG ou CNH?',
         `Sim, para uma página em cores: a nossa ficou com ${at.fits('scan', 1)}. Coloque a frente e o verso do documento na mesma folha antes de escanear.`,
       ],
       [

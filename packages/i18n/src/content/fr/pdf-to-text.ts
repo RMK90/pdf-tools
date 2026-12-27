@@ -7,7 +7,7 @@ export const pdfToText: LocalContent = {
       "Extrayez le texte d'un PDF pour le copier ou l'enregistrer en fichier TXT. Gratuit et sans inscription. Le texte des scans n'est pas lu.",
     h1: 'Convertir un PDF en texte',
     intro:
-      "Ici, vous pouvez extraire un PDF en texte brut : copiez-le ou enregistrez-le dans un fichier .txt. Vous recevez les mots, sans la mise en page. Rien n'est envoyé sur Internet.",
+      "Ici, vous pouvez convertir un PDF en texte brut : copiez-le ou enregistrez-le dans un fichier .txt. Vous recevez les mots, sans la mise en page. Rien n'est envoyé sur Internet.",
     howTo: [
       'Cliquez sur Extraire le texte et regardez le début.',
       'Copiez tout ou téléchargez le fichier .txt.',

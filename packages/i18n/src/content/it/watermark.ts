@@ -35,7 +35,7 @@ export const watermark: LocalContent = {
       },
     ],
     goodToKnow: [
-      'Il testo può essere in lettere latine o arabe, anche insieme.',
+      'Il testo può avere lettere accentate, e anche lettere arabe, greche o cirilliche.',
       'La filigrana è testo vero. Compare nelle ricerche e può finire nel testo copiato.',
       'Se non vuoi che altri aprano il file, proteggilo anche con una password.',
       'Sotto la pagina lascia leggere il testo, sopra copre anche le immagini.',

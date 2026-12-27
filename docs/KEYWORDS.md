@@ -36,7 +36,7 @@ Seen by the planning chat as Google autocomplete suggestions on 2026-12-24, with
 
 How every text a visitor reads is written, since S25. `merge` and `compress` are the owner's model pages: read them before writing a new one. `apps/web/src/lib/page-writing.test.ts` checks what a test can check, and is named in brackets below as "tested".
 
-- **Tone:** plain and brief. Contractions and "you" are fine. No filler that sells: easily, simply, seamlessly, effortlessly, powerful, «بسهولة», «ببساطة» (tested).
+- **Tone:** plain and brief. Contractions and "you" are fine. No filler that sells: easily, simply, seamlessly, effortlessly, powerful, «بسهولة», «ببساطة» (tested). The lists of each language ban praise of the tool, not the plain meaning of a word: "einfache Tabelle" and "simplement" for "only" are fine (owner, S31).
 - **Say what the screen does not show.** A sentence that describes a button, a list or a preview that is in view goes out.
 - **The tool is rarely the subject.** "You get the smallest version", not "The tool makes".
 - **Words people use:** click, tap, image (not picture), grayscale (not grey), rotate 90°, works offline, dpi, "isn't supported" (not "the tool declines"). Otherwise British spelling: colour, centre, organise. Quotation marks are curly, apostrophes straight.
@@ -231,7 +231,7 @@ From the planning chat (Google autocomplete, `hl=es gl=es`, eight phrases again 
 
 ## German
 
-From the planning chat (Google autocomplete, `hl=de gl=de`, and the names on ilovepdf.com, 2026-12-27), merged from `docs/unseenkit-names-five-languages.md` in S30. On staging only until the owner says otherwise. No search volumes, and Germany stands for Austria and Switzerland too.
+From the planning chat (Google autocomplete, `hl=de gl=de`, and the names on ilovepdf.com, 2026-12-27), merged from `docs/unseenkit-names-five-languages.md` in S30. Public since S31. No search volumes, and Germany stands for Austria and Switzerland too.
 
 - **Basis:** as for Spanish. The two phrases with "ohne Anmeldung" at `merge` and `split` come from the list of suggestions in the same file.
 - **Addresses** are lower case and ASCII only: ä, ö, ü and ß are written ae, oe, ue and ss.
@@ -239,6 +239,9 @@ From the planning chat (Google autocomplete, `hl=de gl=de`, and the names on ilo
 - **Never** du, Natel, heuer, parkieren, "grösse", "schliessen", or English verbs and nouns where German has its own: Files, uploaden, downloaden, mergen, croppen, Passcode (tested).
 - **No filler:** einfach, kinderleicht, mühelos, spielend, problemlos, bequem, blitzschnell, im Handumdrehen, in Sekunden, leistungsstark, intuitiv, perfekt, nahtlos (tested).
 - **Never promised:** a password removed "ohne Passwort"; an editable text, OCR or Word from `pdf-to-text`; a signature with a certificate; a watermark taken out. "PDF reduzieren" means compressing and is not used for `flatten`.
+- **`flatten` is "glätten"** (owner, S31). Autocomplete for Germany on 2026-12-27 has "pdf glätten" with bedeutung, online, für druck, pdf24, oder nicht, adobe, canva, kostenlos and mac, "pdf formular nicht mehr bearbeitbar machen" (marked popular) and "pdf formular schreibgeschützt speichern". Nothing on the page says "unveränderbar": a PDF editor can still change the file.
+- **In the search of the home page only**, since no sentence holds them without bending: "pdf in bild umwandeln hohe auflösung", "pdf seitenzahlen einfügen ab seite 3" (S31).
+- **No heading breaks inside "PDF-Tools" or "PDF-Datei"**: `headingPieces` in `packages/i18n` (tested).
 
 ### German, tool pages
 
@@ -253,18 +256,18 @@ From the planning chat (Google autocomplete, `hl=de gl=de`, and the names on ilo
 | de | compress | `pdf-komprimieren` | PDF komprimieren kostenlos online - PDF verkleinern | PDF komprimieren | pdf verkleinern; pdf komprimieren ohne anmeldung | A |
 | de | compress-to-size | `pdf-komprimieren-auf-groesse` | PDF auf bestimmte Größe komprimieren - 100 KB bis 10 MB | PDF auf eine bestimmte Größe komprimieren | pdf komprimieren auf 5 mb | B |
 | de | images-to-pdf | `bild-in-pdf` | Bild in PDF umwandeln kostenlos - JPG, PNG und WebP | Bilder in PDF umwandeln | - | B |
-| de | pdf-to-images | `pdf-in-bild` | PDF in Bild umwandeln kostenlos - PDF in JPG oder PNG | PDF in Bilder umwandeln | pdf in bild umwandeln hohe auflösung | B |
+| de | pdf-to-images | `pdf-in-bild` | PDF in Bild umwandeln kostenlos - PDF in JPG oder PNG | PDF in Bilder umwandeln | - | B |
 | de | resize-image | `bild-verkleinern` | Bild verkleinern online kostenlos - Pixel oder KB | Bildgröße ändern | bildgröße ändern; bild verkleinern ohne qualitätsverlust | B |
 | de | protect | `pdf-mit-passwort-schuetzen` | PDF mit Passwort schützen - kostenlos online | PDF mit Passwort schützen | - | B |
 | de | unlock | `pdf-passwort-entfernen` | PDF-Passwort entfernen kostenlos - PDF entsperren | Passwort aus einer PDF entfernen | pdf entsperren | B |
 | de | sign | `pdf-unterschreiben` | PDF unterschreiben online kostenlos - ohne Anmeldung | PDF unterschreiben | - | B |
 | de | add-text | `text-in-pdf-einfuegen` | Text in PDF einfügen kostenlos online | Text in eine PDF einfügen | pdf text hinzufügen | B |
 | de | fill-form | `pdf-formular-ausfuellen` | PDF-Formular ausfüllen kostenlos online | PDF-Formular ausfüllen | - | B |
-| de | flatten | `pdf-nicht-bearbeitbar-machen` | PDF-Formular nicht mehr bearbeitbar machen - kostenlos | PDF-Formular unveränderbar speichern | pdf formular ausfüllen und unveränderbar speichern | C |
+| de | flatten | `pdf-glaetten` | PDF glätten online - Formular nicht mehr bearbeitbar machen | PDF glätten | was bedeutet pdf glätten; pdf glätten für druck; pdf formular nicht mehr bearbeitbar machen | B |
 | de | watermark | `pdf-wasserzeichen-einfuegen` | PDF-Wasserzeichen einfügen kostenlos - Text oder Bild | Wasserzeichen in eine PDF einfügen | - | B |
 | de | compare | `pdf-vergleichen` | PDF vergleichen online kostenlos - Unterschiede finden | Zwei PDFs vergleichen | - | B |
 | de | redact | `pdf-schwaerzen` | PDF schwärzen kostenlos online - ohne Anmeldung | PDF schwärzen | - | B |
-| de | page-numbers | `pdf-seitenzahlen-einfuegen` | PDF-Seitenzahlen einfügen kostenlos online | Seitenzahlen in eine PDF einfügen | pdf seitenzahlen einfügen ab seite 3 | B |
+| de | page-numbers | `pdf-seitenzahlen-einfuegen` | PDF-Seitenzahlen einfügen kostenlos online | Seitenzahlen in eine PDF einfügen | - | B |
 | de | bates | `bates-nummerierung-pdf` | Bates-Nummerierung für PDF kostenlos online | Bates-Nummern in PDFs einfügen | - | C |
 | de | header-footer | `pdf-kopf-und-fusszeile-einfuegen` | Kopf- und Fußzeile in PDF einfügen - kostenlos | Kopf- und Fußzeile in eine PDF einfügen | pdf kopfzeile einfügen | C |
 | de | crop | `pdf-zuschneiden` | PDF zuschneiden kostenlos online - Ränder entfernen | PDF zuschneiden | - | B |
@@ -284,7 +287,7 @@ From the planning chat (Google autocomplete, `hl=de gl=de`, and the names on ilo
 
 ## Italian
 
-From the planning chat (Google autocomplete, `hl=it gl=it`, and the names on ilovepdf.com, 2026-12-27), merged from `docs/unseenkit-names-five-languages.md` in S30. On staging only until the owner says otherwise. No search volumes. The basis A, B, C is that of Spanish.
+From the planning chat (Google autocomplete, `hl=it gl=it`, and the names on ilovepdf.com, 2026-12-27), merged from `docs/unseenkit-names-five-languages.md` in S30. Public since S31. No search volumes. The basis A, B, C is that of Spanish.
 
 - **Addresses** are lower case and ASCII only. After the language is public, changing one needs a redirect.
 - **With "tu":** file, telefono, computer, "fai clic". Buttons are commands ("Unisci PDF"), titles and headings infinitives ("Unire PDF"). Never natel, classatore, formulario (Switzerland), files, upload, uploadare, downloadare, settare, editare, device, tool, "clicca" or "Lei" (tested). Quotation marks are curly, as in English. Decimals with a comma, from `Intl`.
@@ -335,14 +338,15 @@ From the planning chat (Google autocomplete, `hl=it gl=it`, and the names on ilo
 
 ## French
 
-From the planning chat (Google autocomplete, `hl=fr gl=fr`, and the names on ilovepdf.com, 2026-12-27), merged from `docs/unseenkit-names-five-languages.md` in S30. On staging only until the owner says otherwise. No search volumes, and France stands for every country. The basis is as for Spanish.
+From the planning chat (Google autocomplete, `hl=fr gl=fr`, and the names on ilovepdf.com, 2026-12-27), merged from `docs/unseenkit-names-five-languages.md` in S30. Public since S31. No search volumes, and France stands for every country. The basis is as for Spanish.
 
 - **Addresses** are lower case and ASCII only: `metadonnees`, `a-propos`.
 - **"Vous", and the words of every country:** téléphone, e-mail, PC as "ordinateur". Never courriel, téléverser, cellulaire (Quebec), GSM (Belgium), natel (Switzerland), septante, nonante, nor uploader, digital, supporté for "pris en charge" (tested).
 - **Sizes** are Ko and Mo in titles, texts and the interface, also in the addresses.
 - **Typography:** a narrow no-break space before ? ! : ; and % and inside « », and in thousands. The files have ordinary spaces and `packages/i18n/src/typeset-french.ts` sets the narrow ones (tested). Apostrophes are straight, as in English.
-- **No filler:** facile, facilement, simplement, rapidement, sans effort, en quelques secondes, en quelques clics, instantanément, puissant, intuitif, parfait (tested).
+- **No filler:** facile, facilement, tout simplement, rapidement, sans effort, en quelques secondes, en quelques clics, instantanément, puissant, intuitif, parfait (tested). "Simplement" for "only" is allowed.
 - **Never promised:** a password removed "sans mot de passe"; an editable text, OCR or Word from `pdf-to-text`; a signature with a certificate; a watermark taken out. "Filigrane pdf gouv" is a service of the state, which no page alludes to.
+- **In the search of the home page only**, since no sentence holds them without bending: "protéger pdf avec mot de passe", "censurer pdf", "pdf en image haute qualité" (S31).
 
 ### French, tool pages
 
@@ -357,9 +361,9 @@ From the planning chat (Google autocomplete, `hl=fr gl=fr`, and the names on ilo
 | fr | compress | `compresser-pdf` | Compresser PDF gratuit en ligne - réduire la taille | Compresser un PDF | réduire taille pdf; compresser pdf sans inscription | A |
 | fr | compress-to-size | `compresser-pdf-a-une-taille` | Compresser PDF à une taille précise - de 100 Ko à 10 Mo | Compresser un PDF à une taille précise | compresser pdf 1 mo | B |
 | fr | images-to-pdf | `image-en-pdf` | Convertir image en PDF gratuit - JPG, PNG et WebP | Convertir des images en PDF | convertisseur image en pdf | A |
-| fr | pdf-to-images | `pdf-en-image` | Convertir PDF en image gratuit - PDF en JPG ou PNG | Convertir un PDF en images | pdf en image haute qualité | B |
+| fr | pdf-to-images | `pdf-en-image` | Convertir PDF en image gratuit - PDF en JPG ou PNG | Convertir un PDF en images | - | B |
 | fr | resize-image | `redimensionner-image` | Redimensionner image en ligne gratuit - pixels ou Ko | Redimensionner une image | redimensionner image pixel | A |
-| fr | protect | `proteger-pdf-mot-de-passe` | Protéger PDF par mot de passe gratuit en ligne | Protéger un PDF par mot de passe | protéger pdf avec mot de passe | B |
+| fr | protect | `proteger-pdf-mot-de-passe` | Protéger PDF par mot de passe gratuit en ligne | Protéger un PDF par mot de passe | - | B |
 | fr | unlock | `deverrouiller-pdf` | Déverrouiller PDF gratuit - enlever le mot de passe | Enlever le mot de passe d'un PDF | enlever mot de passe pdf; supprimer mot de passe pdf | B |
 | fr | sign | `signer-pdf` | Signer PDF en ligne gratuit - sans inscription | Signer un PDF | - | A |
 | fr | add-text | `ecrire-sur-pdf` | Écrire sur un PDF gratuit en ligne - ajouter du texte | Écrire sur un PDF | ajouter texte pdf | B |
@@ -367,7 +371,7 @@ From the planning chat (Google autocomplete, `hl=fr gl=fr`, and the names on ilo
 | fr | flatten | `aplatir-pdf` | Aplatir PDF gratuit en ligne - figer les champs | Aplatir un PDF | - | B |
 | fr | watermark | `filigrane-pdf` | Ajouter un filigrane à un PDF gratuit - texte ou image | Ajouter un filigrane à un PDF | ajouter filigrane pdf | B |
 | fr | compare | `comparer-pdf` | Comparer PDF en ligne gratuit - trouver les différences | Comparer deux PDF | - | B |
-| fr | redact | `caviarder-pdf` | Caviarder PDF gratuit en ligne - masquer du texte | Caviarder un PDF | masquer texte pdf; censurer pdf | B |
+| fr | redact | `caviarder-pdf` | Caviarder PDF gratuit en ligne - masquer du texte | Caviarder un PDF | masquer texte pdf | B |
 | fr | page-numbers | `numeroter-pages-pdf` | Numéroter les pages d'un PDF gratuit en ligne | Numéroter les pages d'un PDF | - | B |
 | fr | bates | `numerotation-bates-pdf` | Numérotation Bates pour PDF gratuit en ligne | Ajouter une numérotation Bates à des PDF | - | C |
 | fr | header-footer | `en-tete-et-pied-de-page-pdf` | Ajouter en-tête et pied de page à un PDF gratuit | Ajouter un en-tête et un pied de page à un PDF | - | C |

@@ -2,18 +2,22 @@ import { defineConfig, devices, type Project } from '@playwright/test';
 import { availableParallelism, freemem } from 'node:os';
 import { browserWorkers } from '../scripts/ci/browser-workers.ts';
 import { liveSites } from '../scripts/deploy/targets.ts';
+import { outsideSample } from './sample.ts';
 
 /**
  * Tests the published staging sites, or the public ones with LIVE_SITE=production, which
  * production.config.ts sets. Run "pnpm deploy:staging" first, or "pnpm build:staging" for the same
  * commit. Never part of CI: it needs the network. On GitHub it runs once a week, and by
- * hand, see .github/workflows/live.yml. After every deployment only the smoke checks run, which
- * smoke.config.ts chooses.
+ * hand, see .github/workflows/live.yml. After every deployment only the smoke checks run, on GitHub too,
+ * which smoke.config.ts chooses.
  *
  * The browser tests of e2e/ run here unchanged: they read the origins from the environment.
  */
 const { targets, env, folder } = liveSites(process.env);
 Object.assign(process.env, env, { TOOL_BUILD: folder });
+
+// Read after the environment is set, since the pages follow from it.
+const { pages } = await import('../e2e/site.ts');
 
 const reused = [
   'e2e/install.spec.ts',
@@ -30,12 +34,17 @@ const browsers = {
   webkit: devices['Desktop Safari'],
 };
 
-/** Everything, in every browser. */
+/** Everything: every page in Chromium, and a fixed sample of them in the others (S31). */
 const full: Project[] = [
   // Responses as they leave Cloudflare, checked once, without a browser.
   { name: 'http', testMatch: 'live/http.spec.ts' },
   ...Object.entries(browsers).flatMap(([name, device]) => [
-    { name, use: device, testMatch: reused },
+    {
+      name,
+      use: device,
+      testMatch: reused,
+      ...(name === 'chromium' ? {} : { grepInvert: outsideSample(pages) }),
+    },
     {
       name: `${name} merge`,
       use: device,

@@ -163,3 +163,36 @@ const cutOff = (frame: Frame) =>
     }
     return [...found];
   });
+
+/** A line may break after any hyphen, and so left "PDF-" at the end of the first line (S31). */
+for (const width of [320, 768, 1280]) {
+  test(`no German heading breaks inside a word such as "PDF-Tools", ${String(width)} pixels wide`, async ({
+    page,
+  }) => {
+    test.skip(!otherLocales.includes('de'), 'this build has no German');
+    await page.setViewportSize({ width, height: 800 });
+    for (const id of ['home', 'merge', 'fill-form', 'flatten']) {
+      await page.goto(pageOf(id, 'de').path);
+      const words = await page.locator('h1, h2, h3').evaluateAll((headings) =>
+        headings.flatMap((heading) => {
+          const text = heading.textContent;
+          const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
+          const nodes: Node[] = [];
+          while (walker.nextNode()) nodes.push(walker.currentNode);
+          return [...text.matchAll(/PDF-\p{L}+/gu)].map(([word]) => {
+            const node = nodes.find((one) => one.textContent?.includes(word));
+            if (node === undefined) return { word, lines: 0 };
+            const range = document.createRange();
+            const start = node.textContent?.indexOf(word) ?? 0;
+            range.setStart(node, start);
+            range.setEnd(node, start + word.length);
+            const tops = [...range.getClientRects()].map(({ top }) => Math.round(top));
+            return { word, lines: new Set(tops).size };
+          });
+        }),
+      );
+      expect(words.filter(({ lines }) => lines !== 1)).toEqual([]);
+      if (id === 'home') expect(words.length).toBeGreaterThan(0);
+    }
+  });
+}

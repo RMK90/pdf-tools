@@ -1,4 +1,4 @@
-import type { ToolLabels } from '@pdf-tools/i18n/words';
+import { headingPieces, type ToolLabels } from '@pdf-tools/i18n/words';
 import type { Elsewhere } from '@pdf-tools/pdf-core';
 import { useId, useLayoutEffect, useRef } from 'preact/hooks';
 import { formatBytes, formatSaving } from './format.ts';
@@ -20,7 +20,9 @@ function StepHeading({ id, text }: { id?: string; text: string }) {
   useLayoutEffect(() => heading.current?.focus(), []);
   return (
     <h2 ref={heading} {...(id === undefined ? {} : { id })} tabIndex={-1} class="step">
-      {text}
+      {headingPieces(text).map((piece) =>
+        piece.isWhole ? <span class="whole">{piece.text}</span> : piece.text,
+      )}
     </h2>
   );
 }

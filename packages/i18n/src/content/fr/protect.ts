@@ -7,7 +7,7 @@ export const protect: LocalContent = {
       "Protégez un PDF avec un mot de passe et un chiffrement AES-256, pour qu'il ne s'ouvre qu'avec lui. Gratuit, sans inscription et sans rien envoyer.",
     h1: 'Protéger un PDF par mot de passe',
     intro:
-      "Il suffit d'un code pour protéger un PDF avec mot de passe : sans lui, personne ne l'ouvre. Vous pouvez aussi limiter l'impression, la copie et la modification. Rien n'est envoyé sur Internet.",
+      "Protégez un PDF avec un mot de passe : sans lui, personne ne l'ouvre. Vous pouvez aussi limiter l'impression, la copie et la modification. Rien n'est envoyé sur Internet.",
     howTo: [
       'Saisissez deux fois un mot de passe.',
       'Choisissez ce que vous voulez limiter, si besoin.',

@@ -7,7 +7,7 @@ export const unlock: LocalContent = {
       'Entfernen Sie ein Passwort, das Sie kennen, und Einschränkungen beim Drucken, Kopieren und Bearbeiten. Kostenlos, ohne Anmeldung, ohne Hochladen.',
     h1: 'Passwort aus einer PDF entfernen',
     intro:
-      'Wenn Sie das Passwort kennen, können Sie die PDF entsperren und eine Kopie speichern, die sich ohne öffnet. Auch Drucken, Kopieren und Bearbeiten gehen dann. Nichts wird hochgeladen.',
+      'Wenn Sie das Passwort kennen, können Sie die PDF entsperren und eine Kopie speichern, die sich ohne Passwort öffnet. Auch Drucken, Kopieren und Bearbeiten gehen dann. Nichts wird hochgeladen.',
     howTo: [
       'Geben Sie das Passwort ein, falls die Datei danach fragt.',
       'Klicken Sie auf „PDF entsperren“ und laden Sie das Ergebnis herunter.',

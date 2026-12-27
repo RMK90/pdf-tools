@@ -89,14 +89,14 @@ function at200kb(): OwnText {
     [
       [
         "Bastano 200 KB per un certificato o una carta d'identità?",
-        `Sì, per una pagina a colori: la nostra è arrivata a ${at.fits('scan', 1)}. Metti i due lati della carta sulla stessa pagina prima di scansionarla.`,
+        `Sì, per una pagina a colori: la nostra è arrivata a ${at.fits('scan', 1)}. Metti i due lati del documento sulla stessa pagina prima di scansionarla.`,
       ],
       [
         'Ho cinque pagine scansionate. Che cosa posso fare?',
         'Invia solo le pagine che ti chiedono, dividile in due file, o scansionale di nuovo in bianco e nero.',
       ],
     ],
-    'Ogni pagina in più aggiunge al file la sua carta, e la carta occupa più delle parole.',
+    'Ogni pagina in più aggiunge al file anche il foglio, e il foglio occupa più delle parole.',
     `Le immagini non scendono mai sotto i ${at.dpi('scan', 2)} dpi, quindi una scansione lunga può restare sopra il limite.`,
   );
 }
@@ -108,7 +108,7 @@ function at300kb(): OwnText {
     'Porta un PDF a 300 KB o meno, per un modulo che limita la dimensione. Una o due pagine scansionate di solito si leggono bene. Gratis.',
     [
       `Lettere, contratti e relazioni non cambiano: 50 pagine occupavano ${at.fits('typed', 50)}. 200 pagine sono rimaste a ${at.misses('typed', 200)}.`,
-      `Una pagina a ${at.dpi('scan', 1)} dpi somiglia molto alla carta, e due si dividono lo spazio a ${at.dpi('scan', 2)}. Il limite è di circa ${at.most('scan')} pagine.`,
+      `Una pagina a ${at.dpi('scan', 1)} dpi somiglia molto al foglio, e due si dividono lo spazio a ${at.dpi('scan', 2)}. Il limite è di circa ${at.most('scan')} pagine.`,
       `Due foto mantengono ${at.dpi('photos', 2)} dpi e cinque ne mantengono ${at.dpi('photos', 5)}. Dieci sono troppe, con ${at.misses('photos', 10)}.`,
     ],
     {

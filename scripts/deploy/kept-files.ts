@@ -16,9 +16,9 @@ export const KEPT_DAYS = 7;
 export const KEPT_LIST = 'kept-files.json';
 
 /** The folders whose files have a digest in their name: Astro's and Vite's. */
-const NAMED_BY_DIGEST = /^(assets|_astro)\/[\w.-]+$/;
+export const NAMED_BY_DIGEST = /^(assets|_astro)\/[\w.-]+$/;
 
-interface KeptFile {
+export interface KeptFile {
   readonly path: string;
   readonly sha256: string;
   /** Only for a file of an earlier version. */
@@ -33,7 +33,10 @@ interface Site {
   readonly ask?: (url: string) => Promise<Response>;
 }
 
-const digest = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
+export const digest = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
+
+export const keptUntil = (now: Date) =>
+  new Date(now.getTime() + KEPT_DAYS * 86_400_000).toISOString();
 
 function builtFiles(root: string): KeptFile[] {
   return ['_astro', 'assets']
@@ -43,8 +46,14 @@ function builtFiles(root: string): KeptFile[] {
     .map((name) => ({ path: name, sha256: digest(readFileSync(path.join(root, name))) }));
 }
 
-/** Adds the files of the live version to a build, and says how many. */
-export async function keepPreviousFiles(site: Site): Promise<number> {
+interface Kept {
+  readonly count: number;
+  /** What the live site says about its files, unless it has no list yet. */
+  readonly live: readonly KeptFile[] | undefined;
+}
+
+/** Adds the files of the live version to a build. */
+export async function keepPreviousFiles(site: Site): Promise<Kept> {
   const {
     root,
     origin,
@@ -57,9 +66,11 @@ export async function keepPreviousFiles(site: Site): Promise<number> {
   if (!answer.ok && answer.status !== 404) {
     throw new Error(`${origin} did not say which files it has: ${String(answer.status)}`);
   }
-  const live = answer.ok ? ((await answer.json()) as { files: readonly KeptFile[] }).files : [];
-  const until = new Date(now.getTime() + KEPT_DAYS * 86_400_000).toISOString();
-  const kept = live
+  const live = answer.ok
+    ? ((await answer.json()) as { files: readonly KeptFile[] }).files
+    : undefined;
+  const until = keptUntil(now);
+  const kept = (live ?? [])
     .filter((file) => !names.has(file.path))
     .map((file) => ({ path: file.path, sha256: file.sha256, until: file.until ?? until }))
     .filter((file) => new Date(file.until) > now);
@@ -77,5 +88,5 @@ export async function keepPreviousFiles(site: Site): Promise<number> {
     writeFileSync(path.join(root, file.path), bytes);
   }
   writeFileSync(path.join(root, KEPT_LIST), `${JSON.stringify({ files: [...own, ...kept] })}\n`);
-  return kept.length;
+  return { count: kept.length, live };
 }

@@ -165,7 +165,7 @@ Brazil asks for "comprimir imagem para 70k" and "70kb" several times. A 70 KB pa
 | `sign` | `pdf-unterschreiben` | PDF unterschreiben online kostenlos - ohne Anmeldung | PDF unterschreiben | - | B |
 | `add-text` | `text-in-pdf-einfuegen` | Text in PDF einfügen kostenlos online | Text in eine PDF einfügen | pdf text hinzufügen | B |
 | `fill-form` | `pdf-formular-ausfuellen` | PDF-Formular ausfüllen kostenlos online | PDF-Formular ausfüllen | - | B |
-| `flatten` | `pdf-nicht-bearbeitbar-machen` | PDF-Formular nicht mehr bearbeitbar machen - kostenlos | PDF-Formular unveränderbar speichern | pdf formular ausfüllen und unveränderbar speichern | C |
+| `flatten` | `pdf-glaetten` | PDF glätten online - Formular nicht mehr bearbeitbar machen | PDF glätten | was bedeutet pdf glätten; pdf glätten für druck; pdf formular nicht mehr bearbeitbar machen | B |
 | `watermark` | `pdf-wasserzeichen-einfuegen` | PDF-Wasserzeichen einfügen kostenlos - Text oder Bild | Wasserzeichen in eine PDF einfügen | - | B |
 | `compare` | `pdf-vergleichen` | PDF vergleichen online kostenlos - Unterschiede finden | Zwei PDFs vergleichen | - | B |
 | `redact` | `pdf-schwaerzen` | PDF schwärzen kostenlos online - ohne Anmeldung | PDF schwärzen | - | B |
@@ -311,7 +311,7 @@ metadata: pdf metadaten ändern / entfernen / auslesen / anzeigen (editor, onlin
 convert-image: bild umwandeln in jpg / in png (in pdf = other tool); compress-image: bild komprimieren (kostenlos, online, jpg, png, ohne anmeldung)
 pdf-to-text: pdf in text umwandeln (kostenlos, online; pdf in textdatei umwandeln); crop-image: bild zuschneiden (online, freihandform, kostenlos)
 compare: pdf vergleichen (online, kostenlos, tool, offline); repair: pdf reparieren (online, kostenlos, offline, tool)
-flatten: "pdf reduzieren" means compress (größe, ohne qualitätsverlust) - do not use; pdf formular nicht mehr bearbeitbar machen / nicht bearbeitbar speichern (weak); fill-form list has "pdf formular ausfüllen und unveränderbar speichern"
+flatten: pdf glätten (bedeutung, online, für druck, pdf24, oder nicht, adobe, canva, kostenlos, mac); pdf formular schreibgeschützt speichern; "pdf reduzieren" means compress (größe, ohne qualitätsverlust) - do not use; pdf formular nicht mehr bearbeitbar machen / nicht bearbeitbar speichern (weak); fill-form list has "pdf formular ausfüllen und unveränderbar speichern"
 
 ## IT autocomplete (hl=it gl=it)
 merge: unire pdf* (online*, gratis, in un unico file, senza registrazione)

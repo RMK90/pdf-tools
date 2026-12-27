@@ -1,13 +1,16 @@
 import { loadSiteConfig } from '@pdf-tools/config';
 import { productionPlan } from './production-plan.ts';
 import {
+  buildLiveVersion,
   buildSites,
   checkCi,
+  checkDeployed,
   checkEverything,
   checkLogin,
   checkSource,
+  checkStaging,
   fail,
-  keepOldFiles,
+  publish,
   upload,
 } from './steps.ts';
 import { PRODUCTION_FOLDER, productionEnv, productionTargets, readSettings } from './targets.ts';
@@ -36,14 +39,19 @@ const { dryRun, example, env, targets } = prepare();
 if (!example) {
   if (!dryRun) await checkLogin();
   checkSource({ mainOnly: true });
-  if (!dryRun) checkCi();
+  if (!dryRun) {
+    checkCi();
+    checkStaging();
+  }
   await checkEverything();
 }
+const live = dryRun ? undefined : await buildLiveVersion(targets, 'production');
 await buildSites(targets, env, PRODUCTION_FOLDER);
-if (!dryRun) await keepOldFiles(targets, PRODUCTION_FOLDER);
-await upload(targets, PRODUCTION_FOLDER, dryRun);
+if (live === undefined) await upload(targets, PRODUCTION_FOLDER, { dryRun });
+else await publish(targets, PRODUCTION_FOLDER, live);
 console.log(
   dryRun
     ? '\nThe dry run passed. Nothing was uploaded.'
-    : `\nThe site is live:\n  ${targets.shell.origin}/\n  ${targets.tool.origin}/\nCheck it with "pnpm test:smoke:production".`,
+    : `\nThe site is live:\n  ${targets.shell.origin}/\n  ${targets.tool.origin}/`,
 );
+if (!dryRun) await checkDeployed('production');

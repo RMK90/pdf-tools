@@ -2,7 +2,7 @@
 
 The source code of UnseenKit. The repository and its packages are called `pdf-tools`.
 
-A free website with PDF tools, in English and Arabic. No account, no limits on everyday tools, and
+A free website with PDF tools, in seven languages: English, Arabic, Spanish, Portuguese, French, German and Italian. No account, no limits on everyday tools, and
 your files stay on your device: every tool runs in your browser.
 
 Live since 24 December 2026 at https://www.unseenkit.com. See `PROJECT_STATE.md` for where the project stands.

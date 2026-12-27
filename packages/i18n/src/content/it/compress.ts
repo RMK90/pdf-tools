@@ -69,7 +69,7 @@ export const compress: LocalContent = {
     done: 'Il tuo PDF è pronto',
     options: {
       preset: {
-        label: 'Livello di compressione',
+        label: 'Compressione',
         choices: { light: 'Leggera', balanced: 'Bilanciata', strong: 'Forte' },
         hints: {
           light: 'Le immagini restano nitide, anche in stampa.',

@@ -619,7 +619,8 @@ export const es = {
   'footer.privacySettings': 'Ajustes de privacidad',
   'legal.updated': 'Última actualización: {date}',
   'legal.source': 'esta versión del código fuente',
-  'legal.partnerSites': 'Cómo usa Google la información de los sitios que utilizan sus servicios',
+  'legal.partnerSites':
+    'Cómo utiliza Google la información de sitios web o aplicaciones que utilizan nuestros servicios',
   'legal.adSettings': 'tu configuración de anuncios de Google',
   'notFound.title': 'Página no encontrada',
   'notFound.text':

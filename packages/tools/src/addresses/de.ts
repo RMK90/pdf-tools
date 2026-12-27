@@ -40,7 +40,7 @@ export const de: Addresses = {
   sign: 'pdf-unterschreiben',
   'add-text': 'text-in-pdf-einfuegen',
   'fill-form': 'pdf-formular-ausfuellen',
-  flatten: 'pdf-nicht-bearbeitbar-machen',
+  flatten: 'pdf-glaetten',
   watermark: 'pdf-wasserzeichen-einfuegen',
   'page-numbers': 'pdf-seitenzahlen-einfuegen',
   bates: 'bates-nummerierung-pdf',

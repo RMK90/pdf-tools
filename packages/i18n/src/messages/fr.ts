@@ -295,9 +295,9 @@ export const fr = typeset({
   'parts.cutKeys':
     "Les flèches vont d'un point de coupe à l'autre, et Espace y coupe ou enlève la coupe.",
   'parts.pages': 'Pages {pages}',
-  'parts.pageOut': 'Page {page}, écartée',
-  'parts.leaveOut': 'Écarter',
-  'parts.leftOut': 'Écarté',
+  'parts.pageOut': 'Page {page}, exclue',
+  'parts.leaveOut': 'Exclure',
+  'parts.leftOut': 'Exclu',
   'parts.none': 'Vos nouveaux fichiers apparaîtront ici.',
   'parts.listNext': '{list} · {file}',
   'parts.listMore': '{list} …',
@@ -618,7 +618,7 @@ export const fr = typeset({
     'Certains caractères ne sont pas pris en charge. Utilisez des lettres latines, arabes, grecques ou cyrilliques.',
   'share.line': 'Des outils PDF gratuits qui fonctionnent dans votre navigateur',
   'footer.source': 'Code source (version {revision})',
-  'footer.notices': 'Mentions des tiers',
+  'footer.notices': 'Licences tierces',
   'footer.about': 'À propos',
   'footer.privacy': 'Confidentialité',
   'footer.terms': 'Conditions',
@@ -627,7 +627,7 @@ export const fr = typeset({
   'legal.updated': 'Dernière mise à jour : {date}',
   'legal.source': 'cette version du code source',
   'legal.partnerSites':
-    'Comment Google utilise les informations des sites qui font appel à ses services',
+    'Comment utilisons-nous les informations collectées via les sites ou applications qui font appel à nos services ?',
   'legal.adSettings': "vos paramètres d'annonces Google",
   'notFound.title': 'Page introuvable',
   'notFound.text':

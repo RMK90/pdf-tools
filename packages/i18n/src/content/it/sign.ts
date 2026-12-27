@@ -36,7 +36,7 @@ export const sign: LocalContent = {
       },
     ],
     goodToKnow: [
-      "Puoi scrivere il tuo nome in lettere latine o arabe. C'è uno stile di scrittura per ciascuna.",
+      "Il tuo nome può avere lettere accentate. C'è un solo stile di scrittura.",
       'La firma diventa parte della pagina. Non si sposta come un commento, ma un editor di PDF può ancora cambiarla.',
       'Una firma digitale già presente perde la validità. Metti prima quella visiva e firma con il certificato per ultimo.',
       'Se ti chiedono una firma digitale, rivolgiti a un servizio che rilascia certificati.',

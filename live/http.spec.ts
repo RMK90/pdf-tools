@@ -3,8 +3,9 @@ import path from 'node:path';
 import { expect, test, type APIResponse } from '@playwright/test';
 import { headersFor, parseHeadersFile } from '../scripts/static-server/headers.ts';
 import { nearestNotFound } from '../scripts/static-server/not-found.ts';
+import { eightAtATime } from '../scripts/deploy/answers.ts';
 import { liveSites } from '../scripts/deploy/targets.ts';
-import { eightAtATime, pagesAndSample, servedFiles } from './served.ts';
+import { pagesAndSample, servedFiles } from './served.ts';
 
 const { targets, folder: FOLDER, env } = liveSites(process.env);
 const isPublic = env.SITE_ENV === 'production';
