@@ -13,3 +13,19 @@ export function ciProblem(runs: readonly WorkflowRun[]): string | undefined {
   if (newest.conclusion !== 'success') return 'CI did not pass for this commit on "main".';
   return undefined;
 }
+
+export const FROM_CI = '--browser-tests-from-ci';
+
+/**
+ * Whether a deployment leaves out its own browser tests. Only when asked to, and only for a commit that
+ * CI on "main" found good. Otherwise it says why not, and nothing is published.
+ */
+export function skipsBrowserTests(
+  args: readonly string[],
+  runs: () => readonly WorkflowRun[],
+): boolean {
+  if (!args.includes(FROM_CI)) return false;
+  const problem = ciProblem(runs());
+  if (problem !== undefined) throw new Error(`${problem} Run without ${FROM_CI}, or wait for CI.`);
+  return true;
+}

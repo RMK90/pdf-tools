@@ -114,6 +114,7 @@ export const compressToSize: ToolContent<Locale> = {
       ],
     },
   },
+  name: { en: 'Compress to a size', ar: 'الضغط إلى حجم محدد' },
   summary: {
     en: 'Get a PDF under a limit, such as 200 KB or 1 MB.',
     ar: 'اجعل ملف PDF أقل من حد معين، مثل 200 كيلوبايت أو 1 ميجابايت.',

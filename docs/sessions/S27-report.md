@@ -24,7 +24,7 @@
 | 5. "Pick pages for each file", and the question before its files are dropped | `packages/ui/src/split-parts.ts`, `split-parts.test.ts`, `e2e/split.spec.ts` |
 | 6. Undo, Redo and "Remove all cuts" beside the zoom buttons | `split-ways.tsx` |
 | 7. Phone: three in a row, nothing scrolls in the page | `e2e/one-scrollbar.spec.ts` |
-| 8. "Tap" for a finger, in every tool | Four messages in each language. A unit test finds any other message with "click", `e2e/split-first.spec.ts` checks two more tools |
+| 8. "Tap" for a finger, in every tool | Five messages in each language (corrected in S28). A unit test finds any other message with "click", `e2e/split-first.spec.ts` checks two more tools |
 | Texts of the split page and the About page | `docs/sessions/S27-texts.md`, old and new |
 | First-visit path, wide and narrow, both languages | `e2e/split-first.spec.ts`, in every browser |
 | Keyboard, screen reader, Arabic, 4,000 pages | `e2e/split.spec.ts`, with the check for accessibility problems |

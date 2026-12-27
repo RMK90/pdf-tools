@@ -8,7 +8,7 @@ import { Icon } from './icon.tsx';
 import type { FileEntry, OptionValues, PixelSize, Thumbnail, ToolModel } from './model.ts';
 import { Stage } from './page-stage.tsx';
 import { Picture } from './picture.tsx';
-import { resizePlan } from './resize-plan.ts';
+import { resizeOf, resizePlan } from './resize-plan.ts';
 import { useLanguage } from './text.tsx';
 import { useViewer, type Look } from './viewer.tsx';
 
@@ -166,7 +166,12 @@ interface ViewProps {
   readonly onLook: () => void;
 }
 
-function PageView({ leaf: { index, page }, model, bar, onLook }: ViewProps) {
+export function PageView({
+  leaf: { index, page },
+  model,
+  bar,
+  onLook,
+}: Omit<ViewProps, 'leaf'> & { readonly leaf: Pick<Leaf, 'index' | 'page'> }) {
   const { t } = useLanguage();
   const [width, setWidth] = useState(0);
   const [image, setImage] = useState<Thumbnail>();
@@ -261,7 +266,7 @@ function PictureView({
     }
     const size = isolate(formatPixels(plan.shape));
     if (operation === 'resize-image') {
-      return options['limit'] === 'most'
+      return Number(options['kilobytes']) > 0
         ? t('view.resultMost', {
             size,
             limit: isolate(formatBytes(locale, Number(options['kilobytes']) * 1000)),
@@ -316,12 +321,8 @@ function planOf(operation: string, pixels: PixelSize, options: OptionValues): Pl
       box: { x, y: page[1] - y - height, width, height },
     };
   }
-  if (operation === 'resize-image' && options['size'] === 'exact') {
-    const { canvas, from, to } = resizePlan(pixels, {
-      type: options['fit'] === 'crop' ? 'crop' : 'fit',
-      width: Math.max(1, Number(options['width'])),
-      height: Math.max(1, Number(options['height'])),
-    });
+  if (operation === 'resize-image') {
+    const { canvas, from, to } = resizePlan(pixels, resizeOf(options, pixels));
     const scale = to[2] / from[2];
     return {
       shape: canvas,

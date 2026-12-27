@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { useId, useRef, useState } from 'preact/hooks';
 import { Picture } from './picture.tsx';
 import type { Thumbnail } from './model.ts';
@@ -199,6 +200,26 @@ export function PlacedItems({
       <span id={keysId} hidden>
         {t('stage.keys')} {hint}
       </span>
+    </div>
+  );
+}
+
+/** What can be done to the chosen item. The room is there all the time, so that the page stays. */
+export function ItemTools({
+  isShown,
+  children,
+}: {
+  readonly isShown: boolean;
+  readonly children: ComponentChildren;
+}) {
+  const { t } = useLanguage();
+  return (
+    <div class="item-tools">
+      {isShown && (
+        <div class="stage-tools" role="group" aria-label={t('sign.chosen')}>
+          {children}
+        </div>
+      )}
     </div>
   );
 }

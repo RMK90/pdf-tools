@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Picture } from './picture.tsx';
+import { FirstStep, type FirstStepProps } from './first-step.tsx';
 import { Icon } from './icon.tsx';
 import type { PageImages, Thumbnail } from './model.ts';
 import type { PageShape } from './pages.ts';
@@ -18,6 +19,8 @@ interface StageProps {
   readonly isDrawn: boolean;
   /** How it is used, behind a button. */
   readonly help?: ComponentChildren;
+  /** What to do first, directly above the page. */
+  readonly first?: FirstStepProps | undefined;
   /** At the start of the line above it. */
   readonly bar?: ComponentChildren;
   /** Told how wide it is shown, in pixels, whenever that changes much. */
@@ -32,7 +35,17 @@ interface StageProps {
  * Something large to work on. All of it is in view at first, and it can be made larger and smaller
  * from there. The box around it has a height of its own, which says nothing about what it holds.
  */
-export function Stage({ shape, name, isDrawn, help, bar, onWidth, onLook, children }: StageProps) {
+export function Stage({
+  shape,
+  name,
+  isDrawn,
+  help,
+  first,
+  bar,
+  onWidth,
+  onLook,
+  children,
+}: StageProps) {
   const { t } = useLanguage();
   const stage = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(WHOLE);
@@ -93,6 +106,7 @@ export function Stage({ shape, name, isDrawn, help, bar, onWidth, onLook, childr
           </button>
         )}
       </div>
+      {first !== undefined && <FirstStep {...first} />}
       <div class="stage-scroller" data-view="" tabIndex={0} role="group" aria-label={name}>
         {/* Places on a page are the same in every language, so this part does not mirror. */}
         <div
@@ -128,6 +142,8 @@ interface Props {
   readonly page: number;
   readonly onPage: (page: number) => void;
   readonly help?: ComponentChildren;
+  /** What to do first, directly above the page. */
+  readonly first?: FirstStepProps | undefined;
   /** Lies on top of the page. Places in it are shares of its width and height. */
   readonly children: ComponentChildren;
 }
@@ -136,7 +152,7 @@ interface Props {
 const MAX_PIXELS = 2400;
 
 /** One page, large, with things to work on lying on top of it, and the way to the other pages. */
-export function PageStage({ shapes, images, page, onPage, help, children }: Props) {
+export function PageStage({ shapes, images, page, onPage, help, first, children }: Props) {
   const { t } = useLanguage();
   const [width, setWidth] = useState(0);
   const [picture, setPicture] = useState<{ readonly page: number; readonly image: Thumbnail }>();
@@ -174,6 +190,7 @@ export function PageStage({ shapes, images, page, onPage, help, children }: Prop
       name={t('stage.name')}
       isDrawn={picture?.page === page}
       help={help}
+      first={first}
       onWidth={setWidth}
       bar={
         <>

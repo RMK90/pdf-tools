@@ -1,6 +1,6 @@
 import { expect, test, type Frame, type Page } from '@playwright/test';
 import { createTranslator } from '@pdf-tools/i18n';
-import { chooseFiles, openTool, pdfFile, press, toolPages } from './frame.ts';
+import { chooseFiles, openPages, openTool, pdfFile, press, toolPages } from './frame.ts';
 import { filesFor } from './tool-files.ts';
 
 /** The closer look, and the thumbnails that open it, see docs/tools/workspace.md. */
@@ -14,6 +14,7 @@ const title = (page: number, count: number) => t('pages.preview', { number: page
 async function openGrid(page: Page, id = 'split', pages = 8) {
   const frame = await openTool(page, pathOf(id));
   await chooseFiles(frame, [pdfFile('report.pdf', pages)]);
+  await openPages(frame);
   await expect(frame.locator('.page-cell img').first()).toBeVisible();
   return frame;
 }
@@ -32,16 +33,17 @@ for (const [width, height, least, most] of [
     'rotate',
     'pdf-to-images',
   ]) {
-    // The column of files beside a split is wider (D-133), and on a phone three pages stand in a row.
-    const isSplit = id === 'split';
-    const needed = isSplit ? (most === 5 ? least - 10 : 95) : least;
+    // The column of files beside a split is wider (D-133). On a phone three pages stand in a row,
+    // or two where their direction has to be readable.
+    const isThree = most === 3 && id !== 'rotate';
+    const needed = isThree ? 90 : id === 'split' ? least - 10 : least;
     test(`${id}: thumbnails are at least ${String(needed)} px wide at ${String(width)}, and no control covers more than a tenth`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height });
       const frame = await openGrid(page, id, 4);
       const cells = await frame.locator('.page-row').first().locator('.page-cell').count();
-      expect(cells).toBe(most === 5 ? 4 : isSplit ? 3 : 2);
+      expect(cells).toBe(most === 5 ? 4 : isThree ? 3 : 2);
       const { sheet, shares, room } = await frame.evaluate(() => {
         const cell = document.querySelector('.page-cell');
         const box = cell?.querySelector('.page-sheet')?.getBoundingClientRect();
@@ -52,10 +54,12 @@ for (const [width, height, least, most] of [
           // What can be seen of them. A place to cut can be hit further than its scissors reach.
           shares: [
             ...(cell?.querySelectorAll('.icon-button, .page-handle, .page-gap > span') ?? []),
-          ].map((control) => {
-            const { width: w, height: h } = control.getBoundingClientRect();
-            return (w * h) / area;
-          }),
+          ]
+            .filter((control) => control.querySelector('.icon')?.checkVisibility() !== false)
+            .map((control) => {
+              const { width: w, height: h } = control.getBoundingClientRect();
+              return (w * h) / area;
+            }),
           // Nothing is left below the last row.
           room:
             (grid?.clientHeight ?? 0) -

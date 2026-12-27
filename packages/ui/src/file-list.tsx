@@ -13,7 +13,8 @@ interface Props {
   readonly canReorder: boolean;
   readonly onMove: (from: number, to: number) => void;
   readonly onRemove: (key: string) => void;
-  readonly onUnlock: (key: string, password: string) => void;
+  /** Without it, the password is asked for elsewhere. */
+  readonly onUnlock?: ((key: string, password: string) => void) | undefined;
   /** Opens the closer look at a file. */
   readonly onLook: (index: number) => void;
   /** The first and last number of each file, for the tool that numbers them. */
@@ -121,7 +122,7 @@ export function FileList({
                 <Icon name="remove" />
               </button>
             </div>
-            {state.type === 'locked' && (
+            {state.type === 'locked' && onUnlock !== undefined && (
               <PasswordPrompt
                 name={file.name}
                 state={state}
@@ -150,7 +151,8 @@ function Numbers({ of: [first, last] }: { of: readonly [string, string] }) {
   );
 }
 
-function Details({ entry: { file, state } }: { entry: FileEntry }) {
+/** Its size and its pages, or why it cannot be used. */
+export function Details({ entry: { file, state } }: { entry: FileEntry }) {
   const { locale, t, parts } = useLanguage();
   if (state.type === 'failed') return <p class="problem">{t(`error.${state.code}`)}</p>;
   return (

@@ -75,6 +75,7 @@ export const unlock: ToolContent<Locale> = {
       ],
     },
   },
+  name: { en: 'Unlock PDF', ar: 'إزالة كلمة المرور' },
   summary: {
     en: 'Remove a password you know, and limits on printing.',
     ar: 'أزل كلمة مرور تعرفها، وقيود الطباعة والنسخ.',

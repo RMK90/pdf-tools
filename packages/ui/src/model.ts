@@ -64,6 +64,8 @@ export interface FileEntry {
   readonly state: FileState;
 }
 
+export type PictureFormat = 'jpg' | 'png' | 'webp';
+
 export type FileState =
   | { readonly type: 'opening' }
   | {
@@ -72,6 +74,8 @@ export type FileState =
       readonly thumbnail: Thumbnail | undefined;
       /** Of a picture, in pixels. */
       readonly pixels?: PixelSize;
+      /** Of a picture that has one of these, and says so in its name. */
+      readonly format?: PictureFormat;
     }
   | {
       /** Needs a password to open. A file that opens freely is used whatever limits it has. */

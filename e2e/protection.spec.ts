@@ -101,14 +101,15 @@ for (const locale of both) {
         await chooseFiles(frame, [fixtureFile('encrypted-aes-256', 'locked.pdf')]);
       },
       async operate() {
-        await expect(ui.start).toBeDisabled();
+        // One step: the field and the main button, which goes to the field while that is empty.
+        await expect(ui.openIt).toHaveCount(0);
+        await expect(frame.locator('.start-says')).toHaveText(ui.t('password.enter'));
+        await press(ui.start);
+        await expect(ui.old('locked.pdf')).toBeFocused();
         await ui.old('locked.pdf').fill('wrong');
-        await press(ui.openIt);
+        await press(ui.start);
         await expect(frame.locator('.password')).toContainText(ui.t('password.wrong'), WORK);
-        await expect(ui.start).toBeDisabled();
         await ui.old('locked.pdf').fill('secret');
-        await press(ui.openIt);
-        await expect(ui.start).toBeEnabled(WORK);
         await press(ui.start);
         await expect(ui.result).toContainText(ui.t('unlock.password'), WORK);
         const { name, bytes } = await download(page, resultLink(frame));
@@ -196,9 +197,6 @@ test('a file is locked and unlocked again with the keyboard alone', async ({ pag
   ]);
   await other.ui.old('again.pdf').focus();
   await page.keyboard.type('two words');
-  await page.keyboard.press('Enter');
-  await expect(other.ui.start).toBeEnabled(WORK);
-  await other.ui.start.focus();
   await page.keyboard.press('Enter');
   await expect(other.ui.result).toContainText(other.ui.t('unlock.password'), WORK);
 });

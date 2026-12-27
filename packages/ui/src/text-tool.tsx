@@ -1,12 +1,13 @@
 import { marks, type FormInfo } from '@pdf-tools/pdf-core';
 import type { MessageKey } from '@pdf-tools/i18n';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { Chips } from './chips.tsx';
 import { HistoryTools, letterOf, undoKeys, type HistoryEdit } from './history-tools.tsx';
 import type { Thumbnail, ToolModel } from './model.ts';
 import { NumberInput } from './number-input.tsx';
 import { PageStage } from './page-stage.tsx';
 import type { PageShape, PagesState } from './pages.ts';
-import { PlacedItems } from './placed-items.tsx';
+import { ItemTools, PlacedItems } from './placed-items.tsx';
 import { moveBox, scaleBox, type Box } from './placement.ts';
 import {
   alignments,
@@ -281,10 +282,9 @@ export function TextTool({ model, pages, form, state, onChange }: Props) {
               {t('text.hasFields')}
             </p>
           </div>
-          <Choices
-            legend={t('text.what')}
-            name={`${id}-kind`}
-            choices={KINDS.map((one) => [one, t(NAMES[one])])}
+          <Chips
+            label={t('text.what')}
+            chips={KINDS.map((one) => ({ value: one, label: t(NAMES[one]) }))}
             value={kind}
             onChange={setKind}
           />
@@ -307,30 +307,29 @@ export function TextTool({ model, pages, form, state, onChange }: Props) {
               min={SIZES.min}
               max={SIZES.max}
               isInteger={false}
+              isInline
               whenEmpty={12}
               onChange={(size) => {
                 restyle({ size });
               }}
             />
-            <Choices
-              legend={t('text.colour')}
-              name={`${id}-colour`}
-              choices={colourNames.map((one) => [one, t(`colour.${one}`)])}
+            <Chips
+              label={t('text.colour')}
+              chips={colourNames.map((one) => ({ value: one, label: t(`colour.${one}`) }))}
               value={shownStyle.colour}
               onChange={(colour) => {
                 restyle({ colour });
               }}
             />
-            <Choices
-              legend={t('text.align')}
-              name={`${id}-align`}
-              choices={alignments.map((one) => [one, t(`text.${one}`)])}
+            <Chips
+              label={t('text.align')}
+              chips={alignments.map((one) => ({ value: one, label: t(`text.${one}`) }))}
               value={shownStyle.align}
               onChange={(align) => {
                 restyle({ align });
               }}
             />
-            <div>
+            <div class="text-looks">
               <button
                 type="button"
                 class="button"
@@ -346,8 +345,6 @@ export function TextTool({ model, pages, form, state, onChange }: Props) {
               >
                 {t('text.bold')}
               </button>
-            </div>
-            <div>
               <label class="choice">
                 <input
                   type="checkbox"
@@ -381,6 +378,7 @@ export function TextTool({ model, pages, form, state, onChange }: Props) {
                 {t('stage.keys')} {t('text.keys')}
               </p>
             }
+            first={{ step: 'first.add-text', isNeeded: items.length === 0 && draft === undefined }}
             onPage={(to) => {
               setSelected(undefined);
               onChange((before) => ({ ...before, page: to, group: undefined }));
@@ -432,7 +430,7 @@ export function TextTool({ model, pages, form, state, onChange }: Props) {
               />
             )}
           </PageStage>
-          <div class="stage-tools" role="group" aria-label={t('sign.chosen')}>
+          <ItemTools isShown={current !== undefined}>
             {(
               [
                 [
@@ -468,59 +466,29 @@ export function TextTool({ model, pages, form, state, onChange }: Props) {
                   current !== undefined,
                 ],
               ] as const
-            ).map(([action, label, act, isPossible]) => (
-              <button
-                key={action}
-                type="button"
-                class="button"
-                data-kind="plain"
-                data-item={action}
-                disabled={!isPossible}
-                onClick={() => {
-                  act();
-                }}
-              >
-                {t(label)}
-              </button>
-            ))}
-          </div>
+            )
+              .filter(([, , , isPossible]) => isPossible)
+              .map(([action, label, act]) => (
+                <button
+                  key={action}
+                  type="button"
+                  class="button"
+                  data-kind="plain"
+                  data-item={action}
+                  onClick={() => {
+                    act();
+                  }}
+                >
+                  {t(label)}
+                </button>
+              ))}
+          </ItemTools>
           <p role="status" class="visually-hidden">
             {said}
           </p>
         </>
       }
     />
-  );
-}
-
-interface ChoicesProps<Value extends string> {
-  readonly legend: string;
-  readonly name: string;
-  readonly choices: readonly (readonly [value: Value, label: string])[];
-  readonly value: Value;
-  readonly onChange: (value: Value) => void;
-}
-
-function Choices<Value extends string>(props: ChoicesProps<Value>) {
-  const { legend, name, choices, value, onChange } = props;
-  return (
-    <fieldset class="sign-ways">
-      <legend>{legend}</legend>
-      {choices.map(([one, label]) => (
-        <label class="choice" key={one}>
-          <input
-            type="radio"
-            name={name}
-            value={one}
-            checked={value === one}
-            onChange={() => {
-              onChange(one);
-            }}
-          />
-          {label}
-        </label>
-      ))}
-    </fieldset>
   );
 }
 

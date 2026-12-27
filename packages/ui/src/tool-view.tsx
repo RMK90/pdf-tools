@@ -2,11 +2,12 @@ import { isolate, locales, type Locale } from '@pdf-tools/i18n';
 import type { DocumentProperties, FormValues, PicturePixels } from '@pdf-tools/pdf-core';
 import type { FrameTool, PageGridSetup, ToolRunner } from '@pdf-tools/tools';
 import { render, type ComponentChildren } from 'preact';
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useMemo, useState } from 'preact/hooks';
 import { FileList } from './file-list.tsx';
 import { FilePicker } from './file-picker.tsx';
 import { FileView, useLookAtFile } from './file-view.tsx';
 import { cropProblem, marginsOf, noCrop, type CropProblem } from './crop.ts';
+import { CompareFiles } from './compare-files.tsx';
 import { CropStage } from './crop-stage.tsx';
 import { batesFirsts, batesNumber } from './bates.ts';
 import { cropTarget, startCrop } from './picture-crop.ts';
@@ -15,6 +16,8 @@ import type { Box } from './placement.ts';
 import { addBoxes, noBoxes, redactMarks } from './redact-boxes.ts';
 import { RedactTool } from './redact-tool.tsx';
 import { PropertiesForm } from './properties-form.tsx';
+import { PasswordPrompt, type PasswordPromptHandle } from './password-prompt.tsx';
+import { ResizePanel } from './resize-panel.tsx';
 import { SamplePage } from './sample-page.tsx';
 import { HeaderSlots, HeaderStarts } from './header-slots.tsx';
 import { FormFill } from './form-fill.tsx';
@@ -42,6 +45,7 @@ import { FilesLine } from './split-files.tsx';
 import { splitProblem, type SplitProblem } from './split-parts.ts';
 import { LanguageProvider, Parts, useLanguage } from './text.tsx';
 import { ViewerProvider } from './viewer.tsx';
+import { freeFormat, unchangedProblem, type UnchangedProblem } from './unchanged.ts';
 import { willDo, type Will } from './will.ts';
 import { fillsWindow, Fold, hasStage, Workspace } from './workspace.tsx';
 
@@ -80,17 +84,28 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset, next }: 
   const [state, setState] = useState(model.state);
   useEffect(() => model.subscribe(setState), [model]);
   // Kept here, so that the choices survive a look at the result.
-  const [options, setOptions] = useState<OptionValues>(() => ({
+  const [chosen, setOptions] = useState<OptionValues>(() => ({
     ...defaultsOf(tool.fields),
     // A header in an Arabic page is most likely for an Arabic document.
     ...(tool.run.stage === 'header' ? { direction: locales[locale].dir } : {}),
     ...preset,
   }));
+  // Until someone chooses a format, it is one that the files do not have.
+  const [hasFormat, setHasFormat] = useState(preset?.['format'] !== undefined);
+  const suggested =
+    tool.run.operation === 'convert-image' && !hasFormat ? freeFormat(state.files) : undefined;
+  const options = useMemo(
+    () => (suggested === undefined ? chosen : { ...chosen, format: suggested }),
+    [chosen, suggested],
+  );
   // Always the same function, so that listeners on the page are set up once.
   const [addFiles] = useState(() => (files: readonly File[]) => {
     model.add(files);
   });
+  /** Of a comparison: the only file there is, is the newer version. */
+  const [isOnlyNewer, setIsOnlyNewer] = useState(false);
   const newPassword = useRef<NewPasswordHandle>(null);
+  const prompt = useRef<PasswordPromptHandle>(null);
   const [signing, setSigning] = useState(emptySigning);
   const [texts, setTexts] = useState(emptyText);
   const [redacted, setRedacted] = useState(noBoxes);
@@ -163,7 +178,10 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset, next }: 
       }
       case 'form':
       case undefined:
-        return pageProblem(tool.run, state.pages);
+        return (
+          pageProblem(tool.run, state.pages) ??
+          unchangedProblem(tool.run, state, options, crop?.box)
+        );
     }
   };
   const root = useRef<HTMLDivElement>(null);
@@ -180,6 +198,7 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset, next }: 
   const fills = fillsWindow(state);
   const onLook = useLookAtFile(model, files);
   const change = (some: OptionValues) => {
+    if (some['format'] !== undefined) setHasFormat(true);
     setOptions((current) => ({ ...current, ...some }));
   };
   const list = (
@@ -192,21 +211,31 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset, next }: 
       onRemove={(key) => {
         model.remove(key);
       }}
-      onUnlock={(key, password) => void model.unlock(key, password)}
+      onUnlock={tool.multiFile ? (key, password) => void model.unlock(key, password) : undefined}
       onLook={onLook}
       {...(tool.run.numbersFiles === true ? { numbers: numbersOf(state, options) } : {})}
     />
   );
-  const panel = (
-    <OptionsPanel
-      fields={tool.fields}
-      labels={labels.options}
-      values={options}
-      onChange={(name, value) => {
-        change({ [name]: value });
-      }}
-    />
-  );
+  const firstPixels = files[0]?.state.type === 'ready' ? files[0].state.pixels : undefined;
+  const panel =
+    tool.run.operation === 'resize-image' ? (
+      <ResizePanel
+        fields={tool.fields}
+        labels={labels.options}
+        options={options}
+        pixels={firstPixels}
+        onOptions={change}
+      />
+    ) : (
+      <OptionsPanel
+        fields={tool.fields}
+        labels={labels.options}
+        values={options}
+        onChange={(name, value) => {
+          change({ [name]: value });
+        }}
+      />
+    );
   const gridOf = (
     { file }: FileEntry,
     of: PagesState,
@@ -227,6 +256,27 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset, next }: 
       {beside}
     </PageGrid>
   );
+  /** The one file there is, for as long as it needs a password. There is nothing else to do then. */
+  const locked = !tool.multiFile && files[0]?.state.type === 'locked' ? files[0] : undefined;
+  const lockedState = locked?.state.type === 'locked' ? locked.state : undefined;
+  const isCompare = tool.run.operation === 'compare';
+  const onlyUnlocks = tool.run.operation === 'unlock';
+  const unlock = async (key: string, password: string) => {
+    await model.unlock(key, password);
+    // One step: a file that opens is given back without its password at once.
+    if (onlyUnlocks && model.state.files[0]?.state.type === 'ready') await model.start(options, {});
+  };
+  /** For work on all pages unless someone says otherwise, which few do. */
+  const foldedGrid = (entry: FileEntry, of: PagesState, setup: PageGridSetup) => (
+    <Fold
+      name="pages"
+      title={
+        of.selected.size === 0 ? t('pages.onAll') : t('pages.onSome', { count: of.selected.size })
+      }
+    >
+      {gridOf(entry, of, setup)}
+    </Fold>
+  );
   /** The tool with its page, and beside it whatever else can be chosen. */
   const stageTool = () => {
     const [first] = files;
@@ -234,6 +284,7 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset, next }: 
       return (
         <PictureCropStage
           {...crop}
+          isMoved={drawnCrop?.key === crop.key}
           onBox={(box) => {
             setDrawnCrop({ key: crop.key, box });
           }}
@@ -248,19 +299,7 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset, next }: 
     }
     // Not open yet, or locked. The list of several files says which.
     if (pages === undefined || first === undefined) return tool.multiFile ? list : null;
-    // On all pages unless someone says otherwise, which few do.
-    const which = grid !== undefined && (
-      <Fold
-        name="pages"
-        title={
-          pages.selected.size === 0
-            ? t('pages.onAll')
-            : t('pages.onSome', { count: pages.selected.size })
-        }
-      >
-        {gridOf(first, pages, grid)}
-      </Fold>
-    );
+    const which = grid !== undefined && foldedGrid(first, pages, grid);
     const common = { key: fileKey, model, pages };
     switch (tool.run.stage) {
       case 'sign':
@@ -315,10 +354,11 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset, next }: 
             picture={needsPicture ? picture : undefined}
             firstFile={files.length > 1 ? first.file.name : undefined}
           >
-            {tool.multiFile && list}
+            {isBeside && tool.multiFile && list}
             {needsPicture && <StampPicture model={model} onPicture={setPicture} />}
             {panel}
             {which}
+            {!isBeside && tool.multiFile && list}
           </StampPreview>
         );
       case 'header':
@@ -352,19 +392,35 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset, next }: 
   /** The other tools: the pages or the file, and beside it what can be chosen. */
   const plainTool = () => {
     const [first] = files;
+    const sample = tool.run.operation === 'pdf-to-images' && pages !== undefined && (
+      <SamplePage model={model} pages={pages} dpi={Number(options['dpi'])} />
+    );
+    // On a phone, what has to be decided comes first, and most people take all of the pages.
+    if (!isBeside && sample !== false && grid !== undefined && first !== undefined) {
+      return (
+        <div class="workspace">
+          <div class="workspace-side">
+            {panel}
+            {foldedGrid(first, pages, grid)}
+            {sample}
+          </div>
+        </div>
+      );
+    }
+    // On a phone, what has to be decided comes before the list, unless that is all there is.
+    const isListFirst = tool.multiFile && (isBeside || tool.fields.length === 0);
     const side = (
       <>
-        {tool.multiFile && list}
+        {isListFirst && list}
         {tool.run.asksNewPassword === true && <NewPassword handle={newPassword} />}
-        {tool.run.operation === 'pdf-to-images' && pages !== undefined && (
-          <SamplePage model={model} pages={pages} dpi={Number(options['dpi'])} />
-        )}
+        {sample}
         {panel}
         {tool.run.editsProperties === true &&
           options['what'] !== 'remove' &&
           shownProperties !== undefined && (
             <PropertiesForm values={shownProperties} onChange={setProperties} />
           )}
+        {tool.multiFile && !isListFirst && list}
       </>
     );
     if (grid !== undefined && pages !== undefined && first !== undefined) {
@@ -382,6 +438,8 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset, next }: 
     <div
       class="tool"
       data-fills={fills ? '' : undefined}
+      data-compare={isCompare && isIdle ? '' : undefined}
+      data-locked={locked !== undefined && isIdle ? '' : undefined}
       data-many={tool.multiFile && !hasStage(tool.run) ? '' : undefined}
       ref={root}
     >
@@ -435,7 +493,17 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset, next }: 
           }}
         />
       )}
-      {isIdle && (
+      {isIdle && isCompare && (
+        <CompareFiles
+          model={model}
+          files={files}
+          accepts={tool.accepts}
+          isOnlyNewer={isOnlyNewer}
+          onOnlyNewer={setIsOnlyNewer}
+          onLook={onLook}
+        />
+      )}
+      {isIdle && !isCompare && (
         <div class="source">
           <FilePicker
             accepts={tool.accepts}
@@ -449,7 +517,18 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset, next }: 
       )}
       {isIdle && files.length > 0 && (
         <>
-          {hasStage(tool.run) ? stageTool() : plainTool()}
+          {isCompare ? null : locked !== undefined && lockedState !== undefined ? (
+            <PasswordPrompt
+              name={locked.file.name}
+              state={lockedState}
+              handle={onlyUnlocks ? prompt : undefined}
+              onSubmit={(password) => void unlock(locked.key, password)}
+            />
+          ) : hasStage(tool.run) ? (
+            stageTool()
+          ) : (
+            plainTool()
+          )}
           <Start
             state={state}
             minFiles={tool.run.minFiles}
@@ -460,7 +539,17 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset, next }: 
             comfortable={comfortable}
             text={labels.start}
             will={willDo(tool.run, state, options)}
-            onStart={start}
+            missing={
+              isCompare ? (isOnlyNewer ? 'compare.needsOlder' : 'compare.needsNewer') : undefined
+            }
+            canUnlock={onlyUnlocks && lockedState?.isChecking === false}
+            onStart={
+              locked === undefined
+                ? start
+                : () => {
+                    prompt.current?.submit();
+                  }
+            }
             files={
               !isBeside && grid?.choice === 'parts' && pages !== undefined ? (
                 <FilesLine
@@ -535,6 +624,10 @@ interface StartProps {
   readonly text: string;
   /** What it will do, in a few words. */
   readonly will: Will | undefined;
+  /** Says which file is missing, where that matters. */
+  readonly missing: 'compare.needsOlder' | 'compare.needsNewer' | undefined;
+  /** It takes the password that is asked for, and goes on with it. */
+  readonly canUnlock: boolean;
   readonly onStart: () => void;
   /** On a phone: what will be made, in one line above the button. */
   readonly files: ComponentChildren;
@@ -549,6 +642,8 @@ function Start({
   comfortable,
   text,
   will,
+  missing: missingSays,
+  canUnlock,
   onStart,
   files: filesLine,
 }: StartProps) {
@@ -565,8 +660,12 @@ function Start({
   );
   const isHeavy = bytes > comfortable.bytes || pages > comfortable.pages;
   const says = () => {
+    if (missing > 0 && missingSays !== undefined) return t(missingSays);
     if (missing > 0) return <Parts of={parts('files.needMore', { count: missing })} />;
     if (extra > 0) return <Parts of={parts('files.tooMany', { count: extra })} />;
+    if (hasProblem && files.length === 1) {
+      return t(files[0]?.state.type === 'locked' ? 'password.enter' : 'files.chooseOther');
+    }
     if (hasProblem) return t('files.fixFirst');
     if (problem !== undefined) return t(problem);
     if (will === undefined || isBlocked) return null;
@@ -581,7 +680,9 @@ function Start({
         class="button"
         data-kind="main"
         data-action="start"
-        disabled={missing > 0 || extra > 0 || !isReady || isBlocked || problem !== undefined}
+        disabled={
+          !canUnlock && (missing > 0 || extra > 0 || !isReady || isBlocked || problem !== undefined)
+        }
         onClick={onStart}
       >
         {text}
@@ -745,6 +846,7 @@ function PageNoticeText({ change, isRemoval }: { change: PageNotice; isRemoval: 
 }
 
 type PageProblem =
+  | UnchangedProblem
   | SplitProblem
   | 'pages.chooseSome'
   | 'pages.markSome'

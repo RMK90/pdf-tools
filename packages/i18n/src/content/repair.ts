@@ -79,6 +79,7 @@ export const repair: ToolContent<Locale> = {
       ],
     },
   },
+  name: { en: 'Repair PDF', ar: 'إصلاح الملف' },
   summary: { en: 'Get pages back from a damaged PDF.', ar: 'استعد صفحات ملف PDF تالف.' },
   keywords: {
     en: [

@@ -89,9 +89,14 @@ export class ThumbnailQueue {
     }
     if (best === undefined) return undefined;
     const { document, page } = best;
+    this.skip(document, page);
+    return { document, page };
+  }
+
+  /** Counts a page as handed out, for as long as it stays wanted. */
+  skip(document: DocumentId, page: number): void {
     const handedOut = this.#handedOut.get(document) ?? new Set<number>();
     handedOut.add(page);
     this.#handedOut.set(document, handedOut);
-    return { document, page };
   }
 }

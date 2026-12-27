@@ -82,6 +82,7 @@ export const reorder: ToolContent<Locale> = {
       ],
     },
   },
+  name: { en: 'Reorder pages', ar: 'ترتيب الصفحات' },
   summary: {
     en: 'Drag pages into a new order, and rotate or delete them.',
     ar: 'اسحب الصفحات لترتيبها، ودوّرها أو احذفها.',

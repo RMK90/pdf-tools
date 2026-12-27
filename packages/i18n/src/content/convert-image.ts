@@ -78,6 +78,7 @@ export const convertImage: ToolContent<Locale> = {
       ],
     },
   },
+  name: { en: 'Convert images', ar: 'تحويل صيغة الصور' },
   summary: {
     en: 'Change images to JPG, PNG or WebP, many at once.',
     ar: 'حوّل عدة صور معًا إلى JPG أو PNG أو WebP.',

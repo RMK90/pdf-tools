@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { loadSiteConfig } from '@pdf-tools/config';
 import { checkBuild, readBuild } from './check-build.ts';
-import { ciProblem, type WorkflowRun } from './ci-state.ts';
+import { ciProblem, skipsBrowserTests, type WorkflowRun } from './ci-state.ts';
 import { withoutSiteSettings, type Target } from './targets.ts';
 import { workerConfig } from './worker-config.ts';
 
@@ -79,8 +79,8 @@ export function checkSource({ mainOnly }: { mainOnly: boolean }): void {
   }
 }
 
-/** Production takes only a commit that CI on "main" found good (D-124). Needs the GitHub CLI. */
-export function checkCi(): void {
+/** The runs on "main" for this very commit. Needs the GitHub CLI. */
+function runsOfCi(): readonly WorkflowRun[] {
   const { output: commit } = git('rev-parse', 'HEAD');
   const { status, stdout } = spawnSync(
     'gh',
@@ -88,13 +88,27 @@ export function checkCi(): void {
     { encoding: 'utf8' },
   );
   if (status !== 0) fail('GitHub did not say how CI went. Run "gh auth status" and try again.');
-  const problem = ciProblem(JSON.parse(stdout) as WorkflowRun[]);
+  return JSON.parse(stdout) as WorkflowRun[];
+}
+
+/** Production takes only a commit that CI on "main" found good (D-124). */
+export function checkCi(): void {
+  const problem = ciProblem(runsOfCi());
   if (problem !== undefined) fail(`${problem} Nothing was uploaded.`);
   console.log('CI on "main" is green for this commit.');
 }
 
-/** The same checks as CI, on a development build. */
+function leavesBrowserTestsToCi(): boolean {
+  try {
+    return skipsBrowserTests(process.argv.slice(2), runsOfCi);
+  } catch (error) {
+    return fail(error instanceof Error ? error.message : String(error));
+  }
+}
+
+/** The same checks as CI, on a development build. The browser tests may be those of CI (D-144). */
 export async function checkEverything(): Promise<void> {
+  const isTestedByCi = leavesBrowserTestsToCi();
   const local = withoutSiteSettings(process.env);
   await step(
     'Checks',
@@ -102,7 +116,12 @@ export async function checkEverything(): Promise<void> {
     local,
   );
   await step('Development build', ['pnpm build'], local);
-  await step('Browser tests and budget', ['pnpm test:e2e', 'pnpm budget:check'], local);
+  if (isTestedByCi) {
+    console.log('\nBrowser tests: passed in CI on "main" for this commit.');
+    await step('Budget', ['pnpm budget:check'], local);
+  } else {
+    await step('Browser tests and budget', ['pnpm test:e2e', 'pnpm budget:check'], local);
+  }
 }
 
 /** Builds both sites into a folder of their own and checks that they are fit to publish. */

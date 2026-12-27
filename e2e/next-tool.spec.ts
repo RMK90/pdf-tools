@@ -42,9 +42,7 @@ for (const { path, locale } of mergePages) {
     await merge(frame);
     const next = frame.getByRole('group', { name: t('result.next') });
     await expect(next.getByRole('button')).toHaveText(
-      ['compress', 'page-numbers', 'protect'].map(
-        (id) => toolContent[id]?.labels[locale].start ?? '',
-      ),
+      ['compress', 'page-numbers', 'protect'].map((id) => toolContent[id]?.name[locale] ?? ''),
     );
 
     await press(next.locator('[data-next=compress]'));

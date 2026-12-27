@@ -92,6 +92,7 @@ export const compress: ToolContent<Locale> = {
       ],
     },
   },
+  name: { en: 'Compress PDF', ar: 'ضغط الملف' },
   summary: { en: 'Make a PDF smaller. Text stays sharp.', ar: 'صغّر حجم ملف PDF ويبقى النص واضحًا.' },
   keywords: {
     en: [

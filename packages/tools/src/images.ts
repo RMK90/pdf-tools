@@ -169,20 +169,13 @@ export const resizeImage: ToolDefinition = {
   accepts: ['image/*'],
   multiFile: false,
   options: z.strictObject({
-    size: z.enum(['keep', 'exact']).default('keep'),
-    width: z.int().min(1).max(10_000).default(800),
-    height: z.int().min(1).max(10_000).default(800),
+    // 0 is an empty field: the picture's own, what follows from the other side, or no limit.
+    width: z.int().min(0).max(10_000).default(0),
+    height: z.int().min(0).max(10_000).default(0),
+    kilobytes: z.int().min(0).max(50_000).default(0),
     fit: z.enum(['fit', 'crop']).default('fit'),
-    limit: z.enum(['none', 'most']).default('none'),
-    kilobytes: z.int().min(5).max(50_000).default(200),
     format: z.enum(['jpg', 'png']).default('jpg'),
   }),
-  shownWhen: {
-    width: { option: 'size', is: 'exact' },
-    height: { option: 'size', is: 'exact' },
-    fit: { option: 'size', is: 'exact' },
-    kilobytes: { option: 'limit', is: 'most' },
-  },
   run: { kind: 'browser', operation: 'resize-image', minFiles: 1, withoutEngine: true },
   variantsAre: 'sizes',
   variants: [
@@ -193,12 +186,12 @@ export const resizeImage: ToolDefinition = {
         en: `resize-image-to-${String(amount)}${unit}`,
         ar: `تصغير-حجم-الصورة-إلى-${sizeSlug(amount, unit)}`,
       },
-      options: { limit: 'most', kilobytes: unit === 'kb' ? amount : amount * 1000 },
+      options: { kilobytes: unit === 'kb' ? amount : amount * 1000 },
     })),
     {
       id: '480x640',
       slugs: { en: 'resize-image-to-480x640', ar: 'تغيير-حجم-الصورة-إلى-480-640' },
-      options: { size: 'exact', width: 480, height: 640 },
+      options: { width: 480, height: 640 },
     },
   ],
 };

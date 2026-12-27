@@ -92,12 +92,12 @@ export const resizeImage: ToolContent<Locale> = {
         {
           question: 'How do I get an image under a number of KB?',
           answer:
-            "Choose “Maximum size in KB” and enter the limit. JPG quality is lowered only as far as needed. If that isn't enough, the image gets fewer pixels too.",
+            "Enter it as the “Maximum size (KB)”. JPG quality is lowered only as far as needed. If that isn't enough, the image gets fewer pixels too.",
         },
         {
-          question: 'My form asks for exact pixels. What do I choose?',
+          question: 'My form asks for exact pixels. What do I enter?',
           answer:
-            '“Exact size in pixels”. If the shape differs, “Show the whole image” adds white space around it and “Fill the size” cuts off the sides.',
+            'Open the lock and enter both the width and the height. If the shape differs, “Show the whole image” adds white space around it and “Fill the size” cuts off the sides.',
         },
         {
           question: 'Can any image reach a small limit?',
@@ -128,12 +128,12 @@ export const resizeImage: ToolContent<Locale> = {
         {
           question: 'كيف أجعل الصورة أقل من عدد معين من الكيلوبايت؟',
           answer:
-            'اختر «حجم أقصى بالكيلوبايت» واكتب الحد. تنخفض جودة JPG بقدر الحاجة فقط، وإن لم يكفِ ذلك يقل عدد البكسلات أيضًا.',
+            'اكتبه في «الحجم الأقصى (كيلوبايت)». تنخفض جودة JPG بقدر الحاجة فقط، وإن لم يكفِ ذلك يقل عدد البكسلات أيضًا.',
         },
         {
-          question: 'يطلب النموذج مقاسًا محددًا بالبكسل. ماذا أختار؟',
+          question: 'يطلب النموذج مقاسًا محددًا بالبكسل. ماذا أكتب؟',
           answer:
-            '«مقاس محدد بالبكسل». وإذا اختلف الشكل، يضيف «إظهار الصورة كاملة» مساحة بيضاء حولها، ويقص «ملء المقاس» الأطراف.',
+            'افتح القفل واكتب العرض والارتفاع معًا. وإذا اختلف الشكل، يضيف «إظهار الصورة كاملة» مساحة بيضاء حولها، ويقص «ملء المقاس» الأطراف.',
         },
         {
           question: 'هل تصل كل صورة إلى حجم صغير جدًا؟',
@@ -150,6 +150,7 @@ export const resizeImage: ToolContent<Locale> = {
       ],
     },
   },
+  name: { en: 'Resize image', ar: 'تغيير حجم الصورة' },
   summary: {
     en: 'Set an image to exact pixels, or under a limit such as 100 KB.',
     ar: 'حدّد مقاس الصورة بالبكسل، أو حدًا مثل 100 كيلوبايت.',
@@ -187,22 +188,14 @@ export const resizeImage: ToolContent<Locale> = {
       working: 'Resizing…',
       done: 'Your image is ready',
       options: {
-        size: {
-          label: 'Size in pixels',
-          choices: { keep: 'Keep the current size', exact: 'Exact size in pixels' },
-        },
-        width: { label: 'Width in pixels' },
-        height: { label: 'Height in pixels' },
+        width: { label: 'Width (pixels)' },
+        height: { label: 'Height (pixels)' },
+        kilobytes: { label: 'Maximum size (KB)' },
         fit: {
           label: 'If the shape differs',
           choices: { fit: 'Show the whole image', crop: 'Fill the size' },
           hints: { fit: 'Adds space around the image.', crop: 'Cuts off the sides.' },
         },
-        limit: {
-          label: 'File size',
-          choices: { none: 'Best quality', most: 'Maximum size in KB' },
-        },
-        kilobytes: { label: 'Maximum size in KB' },
         format: {
           label: 'Format',
           choices: { jpg: 'JPG', png: 'PNG' },
@@ -218,19 +211,14 @@ export const resizeImage: ToolContent<Locale> = {
       working: 'جارٍ تغيير الحجم…',
       done: 'صورتك جاهزة',
       options: {
-        size: {
-          label: 'المقاس بالبكسل',
-          choices: { keep: 'المقاس الحالي', exact: 'مقاس محدد بالبكسل' },
-        },
-        width: { label: 'العرض بالبكسل' },
-        height: { label: 'الارتفاع بالبكسل' },
+        width: { label: 'العرض (بكسل)' },
+        height: { label: 'الارتفاع (بكسل)' },
+        kilobytes: { label: 'الحجم الأقصى (كيلوبايت)' },
         fit: {
           label: 'إذا اختلف الشكل',
           choices: { fit: 'إظهار الصورة كاملة', crop: 'ملء المقاس' },
           hints: { fit: 'تُضاف مساحة حول الصورة.', crop: 'تُقص الأطراف.' },
         },
-        limit: { label: 'حجم الملف', choices: { none: 'أفضل جودة', most: 'حجم أقصى بالكيلوبايت' } },
-        kilobytes: { label: 'الحجم الأقصى بالكيلوبايت' },
         format: {
           label: 'الصيغة',
           choices: { jpg: 'JPG', png: 'PNG' },

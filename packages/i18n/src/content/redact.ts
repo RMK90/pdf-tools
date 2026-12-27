@@ -88,6 +88,7 @@ export const redact: ToolContent<Locale> = {
       ],
     },
   },
+  name: { en: 'Redact PDF', ar: 'طمس النص' },
   summary: {
     en: 'Remove text and images for good, not just cover them.',
     ar: 'احذف النصوص والصور فعلًا، لا بتغطيتها.',

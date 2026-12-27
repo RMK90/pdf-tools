@@ -33,14 +33,24 @@ export function seenOf(box: HTMLElement): { readonly top: number; readonly heigh
   return { top, height: scroller.clientHeight };
 }
 
+/** How much of what scrolls lies under things that stick to its start and its end. */
+export function coveredIn(scroller: HTMLElement): { readonly start: number; readonly end: number } {
+  const { scrollPaddingBlockStart, scrollPaddingBlockEnd } = getComputedStyle(scroller);
+  return {
+    start: Number.parseFloat(scrollPaddingBlockStart) || 0,
+    end: Number.parseFloat(scrollPaddingBlockEnd) || 0,
+  };
+}
+
 /** Scrolls as little as it takes to show what lies between two heights in the box. */
 export function showIn(box: HTMLElement, from: number, to: number): void {
   const scroller = scrollerOf(box);
   const start = startIn(scroller, box);
   // What the main button covers at the end of the page is not in view.
-  const covered = Number.parseFloat(getComputedStyle(scroller).scrollPaddingBlockEnd) || 0;
-  const height = scroller.clientHeight - covered;
-  if (start + from < scroller.scrollTop) scroller.scrollTop = start + from;
+  const covered = coveredIn(scroller);
+  const height = scroller.clientHeight - covered.end;
+  const first = start + from - covered.start;
+  if (first < scroller.scrollTop) scroller.scrollTop = first;
   else if (start + to > scroller.scrollTop + height) scroller.scrollTop = start + to - height;
 }
 

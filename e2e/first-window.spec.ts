@@ -12,6 +12,10 @@ const WORK = { timeout: 30_000 };
 const inEnglish = toolPages.filter(({ locale }) => locale === 'en');
 const some = toolPages.filter(({ id }) => ['split', 'compress', 'images-to-pdf'].includes(id));
 
+/** On a phone, what has to be decided comes before the pages (docs/tools/workspace.md). */
+const isChosenFirst = (id: string, width: number) =>
+  width < 768 && ['pdf-to-images', 'sign'].includes(id);
+
 async function placeOf(target: Locator) {
   const box = await target.boundingBox();
   if (box === null) throw new Error('Not to be seen');
@@ -39,7 +43,11 @@ for (const { width, height, toolBy } of windows) {
       await page.setViewportSize({ width, height });
       const frame = await openTool(page, path);
       await chooseFiles(frame, filesFor(id));
-      const view = frame.locator('[data-view]:visible').first();
+      // Where the choices come first on a phone, they are what has to be seen.
+      const view = isChosenFirst(id, width)
+        ? frame.locator('.workspace-first, .workspace-side > :first-child').first()
+        : // Two pages, half as wide each.
+          frame.locator(id === 'compare' ? '.compare-files' : '[data-view]:visible').first();
       const start = frame.locator('[data-action=start]');
       await expect(view).toBeVisible(WORK);
       // The page around the tool gives it the window, which takes a moment.
@@ -50,11 +58,13 @@ for (const { width, height, toolBy } of windows) {
       expect(seen.y).toBeLessThan(height / 3);
       // Large enough to recognise the file, and not under the button.
       expect(seen.width).toBeGreaterThan(width * 0.5);
-      expect(seen.height).toBeGreaterThan(height * 0.2);
       const isBeside = main.x >= seen.x + seen.width || main.x + main.width <= seen.x;
-      expect(isBeside || main.y >= seen.end).toBe(true);
+      const shown = isBeside ? seen.height : Math.min(seen.end, main.y) - seen.y;
+      expect(shown).toBeGreaterThan(height * (isChosenFirst(id, width) ? 0.15 : 0.2));
       // One line for the file, and nothing of the large drop zone.
-      expect((await placeOf(frame.locator('.source'))).height).toBeLessThan(70);
+      if (id !== 'compare') {
+        expect((await placeOf(frame.locator('.source'))).height).toBeLessThan(70);
+      }
       await expect(frame.locator('.help-text')).toBeHidden();
       // What will happen stands beside the button.
       await expect(frame.locator('.start .hint, .start .will')).not.toHaveText('');

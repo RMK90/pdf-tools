@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { ciProblem } from './ci-state.ts';
+import { ciProblem, skipsBrowserTests } from './ci-state.ts';
 
 const green = { name: 'CI', status: 'completed', conclusion: 'success' };
 
@@ -23,4 +23,24 @@ test.each([
 
 test('the newest run counts', () => {
   expect(ciProblem([{ ...green, conclusion: 'failure' }, green])).toContain('did not pass');
+});
+
+const option = '--browser-tests-from-ci';
+
+test('leaves its own browser tests out only when asked, and when CI passed for the commit', () => {
+  expect(skipsBrowserTests([option], () => [green])).toBe(true);
+  // Without the option it runs them, and does not ask GitHub.
+  expect(
+    skipsBrowserTests(['--confirm=www.example.com'], () => {
+      throw new Error('asked');
+    }),
+  ).toBe(false);
+});
+
+test.each([
+  ['has not run', []],
+  ['is not finished', [{ ...green, status: 'in_progress', conclusion: '' }]],
+  ['did not pass', [{ ...green, conclusion: 'failure' }]],
+])('refuses to leave them out when CI %s', (reason, runs) => {
+  expect(() => skipsBrowserTests([option], () => runs)).toThrow(reason);
 });

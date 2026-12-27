@@ -83,6 +83,7 @@ export const addText: ToolContent<Locale> = {
       ],
     },
   },
+  name: { en: 'Add text', ar: 'إضافة نص' },
   summary: {
     en: 'Type text, ticks and dates anywhere on a PDF.',
     ar: 'اكتب نصًا أو علامة صح أو تاريخًا على ملف PDF.',

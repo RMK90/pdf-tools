@@ -12,7 +12,8 @@ those that show a page to work on, at 1280x900 and 390x844, in all three engines
   drop zone becomes one line with the name of the file and "Change file".
 - From 48 rem of width, the page to work on stands on one side and the options beside it. The options scroll, the
   page and the main button stay.
-- On narrower screens the page comes first, then the options. The main button stays at the bottom of the window.
+- On narrower screens the page comes first, then the options, except where something has to be decided before the page
+  helps: `first-visit.md`. The main button stays at the bottom of the window.
 - The whole page fits at first. Minus and plus go from half to four times that size.
 - Beside the main button a few words say what it will do, such as "3 files will be made" (`will.ts`).
 - How the keys work is behind the "?" button. The keys work whether it is open or not.
@@ -26,7 +27,12 @@ those that show a page to work on, at 1280x900 and 390x844, in all three engines
 - Every part of a tool stands in `Workspace`, as `stage` or as `side`. Both share one root, so that a tool finds
   its parts in either.
 - Messages of the tool and problems stand in one place (`.says`), which does not move the page.
-- A tool for several files (`bates`) shows their list beside the page.
+- A tool for several files (`bates`) shows their list beside the page. On a phone lists come after the options.
+- Choices of two or three short values are one row of chips, with the hint of the chosen one only (`chips.tsx`). Places on
+  a page are chosen on a small picture of a page (`PlacePicker`); their names are there for screen readers.
+- A single file that needs a password shows the field and the main button, and no empty page. In `unlock` the main button takes
+  the password. The state never holds it: the button asks the field.
+- `compare` has two named places instead of a list (`compare-files.tsx`). The order of the files is the order of the places.
 - `compare` takes the same layout once it has an answer: the pages on one side, the differences beside them. It does
   so for files that are the same, too, so the page around the tool learns nothing.
 
@@ -40,17 +46,18 @@ Proof: `e2e/one-scrollbar.spec.ts`, for every tool.
 - `split` is the exception: its list of files takes the room that is left and scrolls, at any height, and the panel
   does not.
 - `compare` gives its list what is left, too.
-- On a narrow screen the page of `split` scrolls, and nothing in it. Its list of files opens over the page. The other
-  tools still have lists and grids there that keep their own height and scroll by themselves.
+- On a narrow screen the page of every tool with a grid of pages scrolls, and nothing in it. The files of `split` open over the
+  page. What is scrolled into view is measured from above the main button and below the bar, which stay in place (`coveredIn`).
 
 ## What stands on the stage
 
 | Tools | Stage |
 | --- | --- |
-| `split`, `extract-pages`, `delete-pages`, `reorder`, `rotate`, `pdf-to-images` | The grid of pages. About five in a row on a wide screen and two on a phone, three in `split`, with a button each for larger and smaller. Its box is as high as its pages, up to the room there is |
+| `split`, `extract-pages`, `delete-pages`, `reorder`, `rotate`, `pdf-to-images` | The grid of pages. About five in a row on a wide screen and three on a phone, two in `rotate`, with a button each for larger and smaller. Its box is as high as its pages, up to the room there is |
 | Those with `run.stage` | One page, large, to work on |
 | All others | `FileView`: the first page, or the picture, with the others one step away. `images-to-pdf` shows the page as it will be made. Picture tools say the size now and the size to come |
 
+- Every page in view is drawn small first and then sharp (`thumbnail-service.ts`): nearly all of the time goes into the JPEG.
 - `pdf-to-images` also shows one page with the pixels it will get (`sample-page.tsx`), counted as the engine does.
 - `convert-image` and `compress-image` say what the first result will weigh by making it, 0.3 seconds after the last
   change, apart from any job. They do so only where that does not hold the page (`tryOut`).

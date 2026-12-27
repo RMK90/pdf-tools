@@ -38,7 +38,8 @@ On a phone the ways are a list of the system, so choosing one takes one tap more
   cut that is set says that it removes it.
 - A cut after the last page of a row has a place to hit of the same size as the others. The grid leaves a strip free
   beside the last column for it.
-- A click on a page itself does nothing in these ways. The button on it enlarges it.
+- On a wide screen a click on a page itself does nothing in these ways, and the button on it enlarges it. On a phone a tap on
+  the page enlarges it, and there is no button, which would crowd the scissors.
 - A stretch that is left out is grey and makes no file. The others are numbered as the files will be.
 - While nothing is cut there are no colours and no files.
 - "At bookmarks" is offered only when a bookmark of the top level leads past the first page.

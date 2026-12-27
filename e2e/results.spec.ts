@@ -30,6 +30,11 @@ for (const [width, height] of [
       await page.setViewportSize({ width, height });
       const frame = await openTool(page, pathOf(id));
       await chooseFiles(frame, filesFor(id));
+      // These two wait for a change.
+      if (id === 'rotate') {
+        await press(frame.getByRole('button', { name: 'Rotate right' }));
+      }
+      if (id === 'resize-image') await frame.getByRole('spinbutton').first().fill('300');
       await expect(frame.locator('[data-action=start]')).toBeEnabled(WORK);
       await press(frame.locator('[data-action=start]'));
       const made = frame.locator('[data-made] button');

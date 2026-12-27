@@ -19,7 +19,7 @@ export const compressImage: ToolContent<Locale> = {
         {
           question: 'Which quality should I choose?',
           answer:
-            'Start with Balanced and check faces, text and smooth skies. If you see marks, choose “Best looking”. “Smallest file” is for previews and messages.',
+            'Start with Balanced and check faces, text and smooth skies. If you see marks, choose “Best quality”. “Smallest file” is for previews and messages.',
         },
         {
           question: 'How do I get an image under a number of KB?',
@@ -38,7 +38,7 @@ export const compressImage: ToolContent<Locale> = {
         'WebP stays WebP. Other formats become JPG.',
         'Location, date and camera details are removed, unless you get your original back.',
         "Don't compress a JPG twice. Start from the original with a lower quality.",
-        'For printing, choose “Best looking” or send the original.',
+        'For printing, choose “Best quality” or send the original.',
       ],
     },
     ar: {
@@ -57,7 +57,7 @@ export const compressImage: ToolContent<Locale> = {
         {
           question: 'أي جودة أختار؟',
           answer:
-            'ابدأ بـ«متوازنة» وراجع الوجوه والكتابة والسماء. إن رأيت شوائب، فاختر «الأجمل». أما «أصغر ملف» فللمعاينات والرسائل.',
+            'ابدأ بـ«متوازنة» وراجع الوجوه والكتابة والسماء. إن رأيت شوائب، فاختر «أفضل جودة». أما «أصغر ملف» فللمعاينات والرسائل.',
         },
         {
           question: 'كيف أجعل الصورة أقل من حجم معين بالكيلوبايت؟',
@@ -75,10 +75,11 @@ export const compressImage: ToolContent<Locale> = {
         'تبقى WebP بصيغتها، وتتحول الصيغ الأخرى إلى JPG.',
         'يُحذف مكان التصوير وتاريخه وبيانات الكاميرا، إلا إذا عادت إليك الصورة الأصلية.',
         'لا تضغط صورة JPG مرتين. ابدأ من الأصل بجودة أقل.',
-        'للطباعة، اختر «الأجمل» أو أرسل الأصل.',
+        'للطباعة، اختر «أفضل جودة» أو أرسل الأصل.',
       ],
     },
   },
+  name: { en: 'Compress images', ar: 'ضغط الصور' },
   summary: { en: 'Make JPG and PNG files smaller.', ar: 'صغّر حجم صور JPG وPNG.' },
   keywords: {
     en: [
@@ -100,7 +101,7 @@ export const compressImage: ToolContent<Locale> = {
       options: {
         quality: {
           label: 'Quality',
-          choices: { high: 'Best looking', medium: 'Balanced', low: 'Smallest file' },
+          choices: { high: 'Best quality', medium: 'Balanced', low: 'Smallest file' },
           hints: {
             high: 'Hard to tell from the original.',
             medium: 'For websites and email.',
@@ -116,7 +117,7 @@ export const compressImage: ToolContent<Locale> = {
       options: {
         quality: {
           label: 'الجودة',
-          choices: { high: 'الأجمل', medium: 'متوازنة', low: 'أصغر ملف' },
+          choices: { high: 'أفضل جودة', medium: 'متوازنة', low: 'أصغر ملف' },
           hints: {
             high: 'يصعب تمييزها عن الأصل.',
             medium: 'للمواقع والبريد.',

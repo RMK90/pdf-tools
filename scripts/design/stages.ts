@@ -57,6 +57,7 @@ const filesFor = (id: string) => {
   if (id === 'merge') return [pdf('first.pdf', 3), pdf('second.pdf', 4)];
   if (id === 'fill-form') return [made('form.pdf', fixture('form-detailed').make())];
   if (id === 'compare') return [pdf('before.pdf', 3), pdf('after.pdf', 4)];
+  if (id === 'unlock') return [made('report.pdf', fixture('encrypted-aes-256').make())];
   return [pdf('report.pdf', 8)];
 };
 const AT_ONCE = 6;
@@ -78,12 +79,11 @@ try {
   const shoot = async (page: Page, id: string, address: string, size: string) => {
     await page.goto(origins.shell + encodeURI(address));
     const frame = page.frameLocator('#tool-frame iframe');
-    await frame.locator('input[type=file]').setInputFiles(filesFor(id));
-    if (id === 'compare') await frame.locator('[data-action=start]').click();
+    await frame.locator('input[type=file]').first().setInputFiles(filesFor(id));
     // What people see of their file: a page to work on, the grid of pages, or the small picture.
     const stage = frame
       .locator(
-        '.stage-scroller:visible, .page-scroller:visible, [data-view]:visible, .preview:visible',
+        '.stage-scroller:visible, .page-scroller:visible, [data-view]:visible, .preview:visible, .password',
       )
       .first();
     await stage.waitFor();

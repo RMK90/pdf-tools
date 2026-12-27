@@ -18,6 +18,8 @@ export type PresetValues = Readonly<Record<string, string | number | boolean>>;
 
 export interface FrameText {
   readonly h1: string;
+  /** For a button that leads to the tool from another one. */
+  readonly name: string;
   readonly description: string;
   readonly labels: ToolLabels;
 }
@@ -66,7 +68,15 @@ export function frameTools(
             const text = content[id];
             if (text === undefined) throw new Error(`No content for tool "${id}"`);
             const { h1, description } = text.page[locale];
-            return [locale, { h1, description, labels: text.labels[locale] } satisfies FrameText];
+            return [
+              locale,
+              {
+                h1,
+                name: text.name[locale],
+                description,
+                labels: text.labels[locale],
+              } satisfies FrameText,
+            ];
           }),
         ),
       }),

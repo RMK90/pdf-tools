@@ -76,6 +76,7 @@ export const pageNumbers: ToolContent<Locale> = {
       ],
     },
   },
+  name: { en: 'Add page numbers', ar: 'ترقيم الصفحات' },
   summary: {
     en: 'Number the pages, in Western or Arabic digits.',
     ar: 'رقّم الصفحات بالأرقام 123 أو ١٢٣.',

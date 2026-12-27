@@ -46,7 +46,13 @@ export function FormFill({ model, pages, form, values, onChange, children }: Pro
       side={children}
       stage={
         <>
-          <PageStage shapes={pages.shapes} images={model.pageImages} page={page} onPage={setPage}>
+          <PageStage
+            shapes={pages.shapes}
+            images={model.pageImages}
+            page={page}
+            onPage={setPage}
+            first={{ step: 'first.fill-form', isNeeded: Object.keys(values).length === 0 }}
+          >
             {here.map((field, index) => (
               <Control
                 // A field can be shown in several places, all with the same key.

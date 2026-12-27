@@ -93,6 +93,67 @@
   background: var(--color-surface-pressed);
 }
 
+/* Two places for two versions, beside one another on a phone too. */
+.compare-files {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-items: stretch;
+  gap: var(--space-2) var(--space-3);
+  text-align: center;
+}
+.compare-files[data-empty] {
+  align-content: center;
+  gap: var(--space-2) var(--space-3);
+  block-size: var(--picker-block-size);
+  padding: var(--space-3);
+  border: 2px dashed var(--color-border-control);
+  border-radius: var(--radius-row);
+  background: var(--color-surface-raised);
+}
+.compare-files[data-over='true'] {
+  outline: var(--focus-ring);
+}
+.compare-files > :not(.compare-place) {
+  grid-column: 1 / -1;
+  justify-self: center;
+}
+.compare-files > [data-swap] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.compare-place {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+.compare-place h2 {
+  font-size: inherit;
+  font-weight: var(--weight-strong);
+}
+.compare-place > .button {
+  justify-self: center;
+  max-inline-size: 100%;
+}
+.compare-place-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.compare-place-file > .hint {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: var(--space-2);
+}
+.compare-place-file .file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* What came of the work, in a few sentences. */
 .report {
   display: grid;
@@ -436,6 +497,13 @@
   color: var(--color-on-paper);
   font-size: var(--text-large);
 }
+.page-number:has(> .page-handle) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  block-size: 1.5rem;
+}
 .page-number {
   min-inline-size: 2rem;
   margin-block-start: var(--space-1);
@@ -468,8 +536,7 @@
 }
 /* Small, so that the page stays in view. What can be hit reaches further than what is seen. */
 .page-action,
-.page-enlarge,
-.page-handle {
+.page-enlarge {
   inline-size: 2rem;
   block-size: 2rem;
 }
@@ -488,12 +555,13 @@
   box-shadow: 0 0 0 1px var(--color-border-control);
 }
 .page-handle {
-  position: absolute;
-  inset-block-start: var(--space-2);
-  inset-inline-start: var(--space-2);
-  border-radius: var(--radius-button);
-  background: var(--color-surface);
-  box-shadow: 0 0 0 1px var(--color-border-control);
+  display: grid;
+  position: relative;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  color: var(--color-text-muted);
+  cursor: grab;
   touch-action: none;
 }
 .page-enlarge {
@@ -619,6 +687,49 @@
 }
 .tile-actions .hint {
   flex-basis: 100%;
+}
+.tile-actions.page-sticky .hint {
+  flex: 1;
+}
+/* What can be done to the chosen item of a page. Without one, the room is there all the same. */
+.item-tools {
+  min-block-size: var(--size-control);
+}
+.text-looks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-3);
+}
+.text-starts {
+  display: grid;
+  gap: var(--space-2);
+}
+/* A width and a height, and between them whether one follows from the other. */
+.resize {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  gap: var(--space-1);
+}
+.resize .text-input {
+  inline-size: 100%;
+}
+/* Above the pages, and in view for as long as they scroll by. */
+.page-sticky {
+  position: sticky;
+  z-index: 3;
+  inset-block-start: 0;
+  flex-wrap: nowrap;
+  padding-block: var(--space-1);
+  background: var(--color-surface);
+}
+/* What to do first, directly above what it is done to. It leaves its room behind. */
+.first-step {
+  margin: 0;
+}
+.first-step[data-needed='false'] {
+  visibility: hidden;
 }
 /* How to split, above the pages. */
 .split-ways {
@@ -902,10 +1013,10 @@
 
 /* On the narrowest phones the buttons need the room. */
 @media (width < 24rem) {
-  [data-split] .stage-pages {
+  .pages.workspace .stage-pages {
     gap: 0;
   }
-  [data-split] .stage-pages > span:not(.stage-gap) {
+  .pages.workspace .stage-pages > span:not(.stage-gap) {
     display: none;
   }
 }
@@ -1251,6 +1362,10 @@ html:has(.files-sheet[open]) {
   min-inline-size: 0;
   font-size: var(--text-small);
   line-height: 1.3;
+}
+/* Two buttons with words, whose edges would touch. The buttons with a picture alone have none. */
+.stage-pages > .button + .button {
+  margin-inline-start: var(--space-1);
 }
 .stage-pages > button {
   flex: none;
@@ -1720,36 +1835,98 @@ html:has(.files-sheet[open]) {
   background: var(--color-surface);
 }
 
-/* Places on a page, where the page has them. Left is left in every language. */
-.options fieldset[data-places] {
+/* A choice of a few short ones: its name and the choices, on one line where both fit. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-3);
+  min-inline-size: 0;
+}
+.chips-label {
+  margin-inline-end: auto;
+  font-weight: var(--weight-strong);
+}
+.chips > .choice-row {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+.chips > .hint {
+  flex-basis: 100%;
+}
+/* A small page with its places. Left is left in every language. */
+.place-page {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  position: relative;
+  grid-template-columns: repeat(3, 2.75rem);
   direction: ltr;
-  max-inline-size: 30rem;
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
 }
-.options fieldset[data-places] legend {
-  /* WebKit gives the legend a cell of the grid. */
-  grid-column: 1 / -1;
-  text-align: start;
+.place-page > label {
+  display: grid;
+  position: relative;
+  place-items: center;
+  block-size: 2rem;
+  cursor: pointer;
 }
-.options fieldset[data-places] .choice-item {
-  unicode-bidi: isolate;
-}
-.options fieldset[data-places] .choice-item:has(input[value='diagonal']) {
-  grid-column: 1 / -1;
-}
-@media (max-width: 30rem) {
-  .options fieldset[data-places] .choice {
-    gap: var(--space-1);
-    font-size: var(--text-small);
+@media (pointer: coarse) and (width < 48rem) {
+  .place-page > label {
+    block-size: var(--size-control);
   }
 }
-[dir='rtl'] .options fieldset[data-places] legend {
-  inline-size: 100%;
-  direction: rtl;
+.place-page > [data-row='top'] {
+  grid-row: 1;
 }
-[dir='rtl'] .options fieldset[data-places] .choice-item {
-  direction: rtl;
+.place-page > [data-row='middle'] {
+  grid-row: 2;
+}
+.place-page > [data-row='bottom'] {
+  grid-row: 3;
+}
+.place-page > [data-column='left'] {
+  grid-column: 1;
+}
+.place-page > [data-column='center'] {
+  grid-column: 2;
+}
+.place-page > [data-column='right'] {
+  grid-column: 3;
+}
+.place-page input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.place-page span {
+  inline-size: 1.5rem;
+  block-size: 0.75rem;
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-small);
+}
+.place-page label:hover span {
+  background: var(--color-surface-pressed);
+}
+.place-page input:checked + span {
+  border-color: transparent;
+  background: var(--color-accent);
+}
+.place-page input:focus-visible + span {
+  outline: var(--focus-ring);
+}
+/* A label beside its field. */
+.number[data-inline] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  max-inline-size: none;
+}
+.number[data-inline] > .text-input {
+  flex: none;
+  inline-size: 8rem;
 }
 
 /* Boxes on a page or a picture. What can be pulled stands out over the edge of it. */

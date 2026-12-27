@@ -17,6 +17,8 @@ interface Props {
   readonly target: CropTarget;
   readonly box: Box;
   readonly onBox: (box: Box) => void;
+  /** The box is no longer where it was put. */
+  readonly isMoved: boolean;
   readonly fields: readonly OptionField[];
   readonly labels: ToolLabels['options'];
   readonly options: OptionValues;
@@ -25,7 +27,7 @@ interface Props {
 
 /** A picture with the part that stays. */
 export function PictureCropStage(props: Props) {
-  const { file, pixels, target, box, onBox, fields, labels, options, onOption } = props;
+  const { isMoved, file, pixels, target, box, onBox, fields, labels, options, onOption } = props;
   const { t } = useLanguage();
   const hintId = useId();
   const [url, setUrl] = useState<string>();
@@ -78,6 +80,7 @@ export function PictureCropStage(props: Props) {
             name={t('cropImage.stage')}
             isDrawn={url !== undefined}
             help={<p id={hintId}>{t('cropImage.how')}</p>}
+            first={{ step: 'first.crop', isNeeded: !isMoved }}
             bar={
               <span data-crop-size role="status">
                 {t('cropImage.size', { size: isolate(formatPixels(box)) })}

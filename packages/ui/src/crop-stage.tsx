@@ -16,6 +16,7 @@ import {
   shownShare,
   useCropOnAll,
   type CropState,
+  noCrop,
 } from './crop.ts';
 import type { OptionValues, ToolModel } from './model.ts';
 import { OptionsPanel } from './options-panel.tsx';
@@ -123,7 +124,13 @@ export function CropStage(props: Props) {
                         onChange((before) => setCropScope(before, page, scope));
                       }}
                     />
-                    {t(scope === 'one' ? 'crop.onlyThis' : 'crop.allPages')}
+                    {t(
+                      scope === 'one'
+                        ? 'crop.onlyThis'
+                        : pages.selected.size === 0
+                          ? 'crop.allPages'
+                          : 'crop.selectedPages',
+                    )}
                   </label>
                 ))}
               </fieldset>
@@ -170,6 +177,7 @@ export function CropStage(props: Props) {
           page={page}
           onPage={setPage}
           help={<p id={hintId}>{t('crop.draw')}</p>}
+          first={{ step: 'first.crop', isNeeded: state === noCrop }}
         >
           <CropBox
             area={shape}

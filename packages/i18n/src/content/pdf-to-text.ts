@@ -73,6 +73,7 @@ export const pdfToText: ToolContent<Locale> = {
       ],
     },
   },
+  name: { en: 'PDF to text', ar: 'تحويل PDF إلى نص' },
   summary: {
     en: 'Copy the text of a PDF, or save it as a TXT file.',
     ar: 'انسخ نص ملف PDF، أو احفظه في ملف txt.',

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useDroppedFiles } from './file-drop.ts';
 import { useLanguage } from './text.tsx';
 
 interface Props {
@@ -18,40 +18,7 @@ function label(multiple: boolean, isCompact: boolean) {
 /** Takes files that are chosen, or dropped or pasted anywhere in the tool. */
 export function FilePicker({ accepts, multiple, isCompact, onFiles }: Props) {
   const { t } = useLanguage();
-  const [isOver, setIsOver] = useState(false);
-
-  useEffect(() => {
-    const hasFiles = (event: DragEvent) => event.dataTransfer?.types.includes('Files') ?? false;
-    const onDragOver = (event: DragEvent) => {
-      // Without this, the browser would open the dropped file in place of the tool.
-      event.preventDefault();
-      setIsOver(hasFiles(event));
-    };
-    const onDragLeave = (event: DragEvent) => {
-      if (event.relatedTarget === null) setIsOver(false);
-    };
-    const onDrop = (event: DragEvent) => {
-      event.preventDefault();
-      setIsOver(false);
-      onFiles([...(event.dataTransfer?.files ?? [])]);
-    };
-    const onPaste = (event: ClipboardEvent) => {
-      const files = [...(event.clipboardData?.files ?? [])];
-      if (files.length === 0) return;
-      event.preventDefault();
-      onFiles(files);
-    };
-    document.addEventListener('dragover', onDragOver);
-    document.addEventListener('dragleave', onDragLeave);
-    document.addEventListener('drop', onDrop);
-    document.addEventListener('paste', onPaste);
-    return () => {
-      document.removeEventListener('dragover', onDragOver);
-      document.removeEventListener('dragleave', onDragLeave);
-      document.removeEventListener('drop', onDrop);
-      document.removeEventListener('paste', onPaste);
-    };
-  }, [onFiles]);
+  const isOver = useDroppedFiles(onFiles);
 
   return (
     <div class="picker" data-over={isOver} data-compact={isCompact}>

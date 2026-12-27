@@ -28,7 +28,9 @@ export const manifest = JSON.parse(
 /** Opens a tool inside its shell page and waits until it can be used. */
 export async function openTool(page: Page, path = mergePages[0]?.path ?? ''): Promise<Frame> {
   await page.goto(path);
-  await expect(page.frameLocator('#tool-frame iframe').locator('input[type=file]')).toBeAttached();
+  await expect(
+    page.frameLocator('#tool-frame iframe').locator('input[type=file]').first(),
+  ).toBeAttached();
   const frame = page.frames().find((candidate) => candidate.url().startsWith(toolOrigin));
   if (frame === undefined) throw new Error('The tool frame did not load');
   return frame;
@@ -57,7 +59,7 @@ export function controls(frame: Frame, locale: Locale) {
   if (labels === undefined) throw new Error('The merge tool has no texts');
   const button = (name: string) => frame.getByRole('button', { name, exact: true });
   return {
-    input: frame.locator('input[type=file]'),
+    input: frame.locator('input[type=file]').first(),
     rows: frame.locator('[data-file]'),
     names: frame.locator('[data-file] [data-name]'),
     start: button(labels[locale].start),
@@ -83,7 +85,11 @@ export async function chooseFiles(
 ): Promise<void> {
   const rows = frame.locator('[data-file]');
   const before = await rows.count();
-  await frame.locator('input[type=file]').setInputFiles([...files]);
+  // The first of the two places of a comparison takes both files.
+  await frame
+    .locator('input[type=file]')
+    .first()
+    .setInputFiles([...files]);
   await expect(rows).toHaveCount(before + files.length);
   await expect(frame.locator('[data-file=opening]')).toHaveCount(0);
 }
@@ -97,6 +103,14 @@ export async function unfold(frame: Frame): Promise<void> {
   await expect(frame.locator('details[data-fold] > .fold-content')).toHaveCount(
     await frame.locator('details[data-fold]').count(),
   );
+}
+
+/** Opens the pages where they are folded away, as those of "PDF to images" are on a phone. */
+export async function openPages(frame: Frame): Promise<void> {
+  await expect(frame.locator('.page-cell, details[data-fold=pages]').first()).toBeAttached();
+  await frame.locator('details[data-fold=pages]').evaluateAll((folds) => {
+    for (const fold of folds) (fold as HTMLDetailsElement).open = true;
+  });
 }
 
 /** The main link of the result: the file, or the ZIP of several. */

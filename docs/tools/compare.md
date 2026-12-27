@@ -21,6 +21,12 @@ The page of the tool names them.
 - At most 1,000 differences are listed, and the number of all is shown.
 - Pages that differ in more than 2,000 words give up on the middle part and mark it as a whole.
 
+## Choosing the files
+
+- Two named places, "Older version" and "Newer version", each with its own button, its first page and its password. A button swaps them.
+- Two files chosen or dropped at once fill both, in their order. One that is dropped goes to the place under it, else to the first empty one.
+- A file can be the newer version before there is an older one.
+
 ## The view
 
 - Two pages side by side. Below 40 rem one at a time, with a switch that follows the difference: words taken out are on the first page, new ones on the second.

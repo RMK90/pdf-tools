@@ -1,10 +1,16 @@
 import type { OptionLabels, ToolLabels } from '@pdf-tools/i18n';
 import type { OptionField } from '@pdf-tools/tools';
 import { useId } from 'preact/hooks';
+import { Chips, PlacePicker, type Chip } from './chips.tsx';
 import type { OptionValues } from './model.ts';
 import { NumberInput } from './number-input.tsx';
 import { useLanguage } from './text.tsx';
 import { Fold } from './workspace.tsx';
+
+/** The longest name of a choice that stands in a row with others. */
+const CHIP_LETTERS = 18;
+/** A text of as many letters has room beside its label. */
+const INLINE_LETTERS = 40;
 
 interface Props {
   /** Made from the options schema of the tool, see packages/tools/src/fields.ts. */
@@ -83,10 +89,19 @@ interface FieldProps {
 }
 
 function Field({ field, labels, value, onChange }: FieldProps) {
+  const { t } = useLanguage();
   const id = useId();
   if (field.type === 'choice') {
+    const chips = field.choices.map((choice) => ({
+      value: choice,
+      label: labels?.choices?.[choice] ?? '',
+      hint: labels?.hints?.[choice],
+    }));
+    const common = { label: labels?.label, chips, value: String(value), onChange };
+    if (isPlace(field.choices)) return <PlacePicker {...common} />;
+    if (isShort(chips)) return <Chips {...common} />;
     return (
-      <fieldset data-places={isPlace(field.choices) ? true : undefined}>
+      <fieldset>
         <legend>{labels?.label}</legend>
         {field.choices.map((choice) => {
           const hint = labels?.hints?.[choice];
@@ -139,8 +154,11 @@ function Field({ field, labels, value, onChange }: FieldProps) {
         onChange(currentTarget.value);
       },
     };
-    return (
-      <div class="number">
+    const input = (
+      <div
+        class="number"
+        data-inline={field.type === 'colour' || field.maxLength <= INLINE_LETTERS || undefined}
+      >
         <label for={id}>{labels?.label}</label>
         {field.type === 'colour' ? (
           <input {...common} class="colour-input" type="color" />
@@ -156,6 +174,28 @@ function Field({ field, labels, value, onChange }: FieldProps) {
         )}
       </div>
     );
+    if (labels?.starts === undefined) return input;
+    return (
+      <div class="text-starts">
+        {input}
+        <div class="stage-tools" role="group" aria-label={t('options.starts')}>
+          {labels.starts.map((text) => (
+            <button
+              key={text}
+              type="button"
+              class="button"
+              data-kind="plain"
+              data-start-text=""
+              onClick={() => {
+                onChange(text);
+              }}
+            >
+              {text}
+            </button>
+          ))}
+        </div>
+      </div>
+    );
   }
   const { min, max, isInteger } = field;
   return (
@@ -164,12 +204,17 @@ function Field({ field, labels, value, onChange }: FieldProps) {
       value={Number(value)}
       min={min}
       max={max}
+      isInline
       isInteger={isInteger}
       whenEmpty={field.default}
       onChange={onChange}
     />
   );
 }
+
+/** Two or three short words stand in a row. Longer ones need a line each. */
+const isShort = (chips: readonly Chip<string>[]) =>
+  chips.length <= 3 && chips.every(({ label }) => label.length <= CHIP_LETTERS);
 
 /** Choices of a place on a page are laid out like one. */
 const isPlace = (choices: readonly string[]) => choices.includes('top-left');

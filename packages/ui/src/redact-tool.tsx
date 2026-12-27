@@ -135,7 +135,6 @@ export function RedactTool({ model, pages, colour, state, onChange, children }: 
     <Workspace
       side={
         <>
-          <p class="hint">{t('redact.hint')}</p>
           <div class="stage-tools" role="group" aria-label={t('redact.tools')}>
             <button
               type="button"
@@ -187,7 +186,13 @@ export function RedactTool({ model, pages, colour, state, onChange, children }: 
             images={model.pageImages}
             page={page}
             onPage={setPage}
-            help={<p id={keysId}>{t('redact.keys')}</p>}
+            help={
+              <>
+                <p>{t('redact.hint')}</p>
+                <p id={keysId}>{t('redact.keys')}</p>
+              </>
+            }
+            first={{ step: 'first.redact', isNeeded: state.boxes.length === 0 }}
           >
             <div
               class="box-layer redact-layer"

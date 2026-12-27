@@ -44,7 +44,7 @@ export function SamplePage({ model, pages, dpi }: Props) {
   if (pixels === undefined) return null;
   const title = t('view.sample', { page: page + 1, size: isolate(formatPixels(pixels)) });
   return (
-    <figure class="sample">
+    <figure class="sample" data-view="">
       <button
         type="button"
         class="made"

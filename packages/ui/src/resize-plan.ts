@@ -11,6 +11,31 @@ export type Resize =
   /** Exactly this size, filled. What is too much is cut off, on both sides alike. */
   | ({ readonly type: 'crop' } & PixelSize);
 
+/** The longest side that can be asked for. */
+const MOST_PIXELS = 10_000;
+
+/** What is asked for: 0 stands for the picture's own, or for what follows from the other one. */
+export function resizeOf(
+  options: Readonly<Record<string, string | number | boolean>>,
+  own: PixelSize,
+): Resize {
+  const [width, height] = [Number(options['width']), Number(options['height'])];
+  if (!(width > 0) && !(height > 0)) return { type: 'keep' };
+  const size = width > 0 && height > 0 ? { width, height } : inProportion({ width, height }, own);
+  if (size.width === own.width && size.height === own.height) return { type: 'keep' };
+  // In proportion, a side is rounded to whole pixels. Filled, that leaves no line at the edge.
+  const isFilled = options['fit'] === 'crop' || !(width > 0 && height > 0);
+  return { type: isFilled ? 'crop' : 'fit', ...size };
+}
+
+/** The other side of a size of which only one is known. */
+export function inProportion(size: PixelSize, own: PixelSize): PixelSize {
+  const wanted = size.width > 0 ? size.width / own.width : size.height / own.height;
+  const share = Math.min(wanted, MOST_PIXELS / Math.max(own.width, own.height));
+  const side = (pixels: number) => Math.max(1, Math.round(pixels * share));
+  return { width: side(own.width), height: side(own.height) };
+}
+
 type Box = readonly [x: number, y: number, width: number, height: number];
 
 export interface ResizePlan {

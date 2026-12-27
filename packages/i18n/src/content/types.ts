@@ -35,6 +35,8 @@ export interface PageContent {
 
 /** Texts of one option of a tool. */
 export interface OptionLabels {
+  /** Of a text: what people often write, to be put in with one click. */
+  readonly starts?: readonly string[];
   readonly label: string;
   /** Only for an option with a fixed set of values: a text for each value. */
   readonly choices?: Readonly<Record<string, string>>;
@@ -56,6 +58,8 @@ export interface ToolContent<L extends string = string> {
   /** The tool page. Needs how-to steps and questions. */
   readonly page: Readonly<Record<L, PageContent>>;
   readonly labels: Readonly<Record<L, ToolLabels>>;
+  /** Its name in two or three words, for a button that leads to it. */
+  readonly name: Readonly<Record<L, string>>;
   /** One short line on what the tool does, for its card on the home page. */
   readonly summary: Readonly<Record<L, string>>;
   /** Other words people may search for on the home page. A list of its own in each language. */

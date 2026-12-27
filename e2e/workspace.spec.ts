@@ -43,6 +43,8 @@ async function openWithFile(page: Page, id: string, locale: Locale = 'en') {
 
 for (const { width, height } of windows) {
   for (const { id, locale, path } of stageTools) {
+    // On a phone the pad comes first, see first-visit.spec.ts.
+    if (id === 'sign' && width < 768) continue;
     test(`${path}: stage and main control are in view at ${String(width)} x ${String(height)}`, async ({
       page,
     }) => {

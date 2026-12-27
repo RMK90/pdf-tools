@@ -26,7 +26,7 @@ for (const address of addresses) {
       // With the tool in it, since both are looked at together.
       if ((await tool.count()) > 0) {
         await expect(
-          page.frameLocator('#tool-frame iframe').locator('input[type=file]'),
+          page.frameLocator('#tool-frame iframe').locator('input[type=file]').first(),
         ).toBeAttached();
       }
       const { violations } = await new AxeBuilder({ page }).analyze();

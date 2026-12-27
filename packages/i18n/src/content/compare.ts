@@ -76,6 +76,7 @@ export const compare: ToolContent<Locale> = {
       ],
     },
   },
+  name: { en: 'Compare PDFs', ar: 'مقارنة ملفين' },
   summary: { en: 'See what changed between two versions.', ar: 'اعرف ما تغيّر بين نسختين.' },
   keywords: {
     en: [

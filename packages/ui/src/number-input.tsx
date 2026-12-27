@@ -10,6 +10,11 @@ interface Props {
   readonly whenEmpty: number;
   /** Also while it is typed, as far as what is typed is a number that can be taken. */
   readonly isLive?: boolean;
+  /** Its label stands beside it. */
+  readonly isInline?: boolean;
+  /** Nothing is shown for 0, or what stands for it. */
+  readonly isEmptyAtZero?: boolean;
+  readonly placeholder?: number | undefined;
   readonly onChange: (value: number) => void;
 }
 
@@ -22,13 +27,17 @@ export function NumberInput({
   isInteger,
   whenEmpty,
   isLive = false,
+  isInline = false,
+  isEmptyAtZero = false,
+  placeholder,
   onChange,
 }: Props) {
   const id = useId();
   /** What is being typed. Without it, anything drawn meanwhile would put the old value back. */
   const [draft, setDraft] = useState<string>();
+  const shown = (of: number) => (isEmptyAtZero && of === 0 ? '' : String(of));
   return (
-    <div class="number">
+    <div class="number" data-inline={isInline || undefined}>
       <label for={id}>{label}</label>
       <input
         id={id}
@@ -37,19 +46,22 @@ export function NumberInput({
         min={min}
         max={max}
         step={isInteger ? 1 : 'any'}
-        value={draft ?? value}
+        placeholder={placeholder === undefined ? undefined : String(placeholder)}
+        value={draft ?? shown(value)}
         onInput={({ currentTarget }) => {
           setDraft(currentTarget.value);
           const typed = currentTarget.valueAsNumber;
           const canBeTaken =
             typed >= min && typed <= max && (!isInteger || Number.isInteger(typed));
-          if (isLive && canBeTaken) onChange(typed);
+          const isCleared = isEmptyAtZero && currentTarget.value === '' && Number.isNaN(typed);
+          if (isLive && isCleared) onChange(whenEmpty);
+          else if (isLive && canBeTaken) onChange(typed);
         }}
         onChange={({ currentTarget }) => {
           const typed = currentTarget.valueAsNumber;
           const entered = isInteger ? Math.round(typed) : typed;
           const inside = Number.isNaN(entered) ? whenEmpty : Math.min(Math.max(entered, min), max);
-          currentTarget.value = String(inside);
+          currentTarget.value = shown(inside);
           setDraft(undefined);
           onChange(inside);
         }}
