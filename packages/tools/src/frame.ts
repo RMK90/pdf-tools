@@ -76,12 +76,19 @@ function inLanguages(field: OptionField, siteLocales: readonly Locale[]): Option
   if (field.name !== 'language') {
     const isKept = (choice: string) =>
       !choice.startsWith('words-') || known(choice.slice('words-'.length));
-    return { ...field, choices: field.choices.filter(isKept) };
+    return {
+      ...field,
+      choices: field.choices.filter(isKept),
+      ...(field.choices.some((choice) => choice.startsWith('words-'))
+        ? { isByLanguage: true as const }
+        : {}),
+    };
   }
   const directions = new Set(siteLocales.map((locale) => locales[locale].dir));
   return {
     ...field,
     choices: field.choices.filter(known),
+    isByLanguage: true,
     ...(directions.size === siteLocales.length ? { isHidden: true as const } : {}),
   };
 }

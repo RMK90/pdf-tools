@@ -202,6 +202,7 @@ export const es = {
   'options.title': 'Opciones',
   'options.starts': 'Sugerencias',
   'options.more': 'Más opciones',
+  'options.otherLanguages': 'Otros idiomas',
   'options.current': '{option}: {choice}',
   'pages.label': 'Páginas de {name}',
   'pages.onAll': 'Páginas: todas',
