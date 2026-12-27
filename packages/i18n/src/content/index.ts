@@ -30,11 +30,13 @@ function inEveryLocale(id: string): ToolContent<Locale> {
     variants: Object.fromEntries(
       [...variants].map((variant) => [
         variant,
-        each((text) => {
-          const page = text.variants[variant];
-          if (page === undefined) throw new Error(`${id}/${variant}: missing in a language`);
-          return page;
-        }),
+        // The registry check says when one is missing that should be there.
+        Object.fromEntries(
+          all.flatMap(([locale, text]) => {
+            const page = text.variants[variant];
+            return page === undefined ? [] : [[locale, page]];
+          }),
+        ),
       ]),
     ),
   };

@@ -79,5 +79,6 @@ export interface ToolContent<L extends string = string> {
   readonly name: Readonly<Record<L, string>>;
   readonly summary: Readonly<Record<L, string>>;
   readonly keywords: Readonly<Record<L, readonly string[]>>;
-  readonly variants: Readonly<Record<string, Readonly<Record<L, PageContent>>>>;
+  /** A page for an exact need can be there in some languages alone, see "only" in the registry. */
+  readonly variants: Readonly<Record<string, Readonly<Partial<Record<L, PageContent>>>>>;
 }

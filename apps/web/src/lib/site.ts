@@ -90,8 +90,9 @@ export function frameUrl({ path }: Page): string {
 export function contentOf({ id, locale, tool, variant }: Page): PageContent {
   const content = toolContent[tool?.id ?? ''];
   const text = variant ? content?.variants[variant.id] : content?.page;
-  if (text === undefined) throw new Error(`No content for page "${id}"`);
-  return text[locale];
+  const own = text?.[locale];
+  if (own === undefined) throw new Error(`No content for page "${id}"`);
+  return own;
 }
 
 /** The line below the name of a tool on the home page. */

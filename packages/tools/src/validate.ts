@@ -21,12 +21,18 @@ export function findRegistryProblems(
 
   for (const tool of tools) {
     const variants = tool.variants ?? [];
-    for (const [id, { slugs }] of [
-      [tool.id, tool] as const,
-      ...variants.map((variant) => [`${tool.id}/${variant.id}`, variant] as const),
+    for (const [id, slugs, only] of [
+      [tool.id, tool.slugs, undefined] as const,
+      ...variants.map(
+        (variant) => [`${tool.id}/${variant.id}`, variant.slugs, variant.only] as const,
+      ),
     ]) {
       for (const locale of languages) {
-        if (!Object.hasOwn(slugs, locale)) problems.push(`${id} (${locale}): address is missing`);
+        const isMeant = only === undefined || only.some((one) => one === locale);
+        if (Object.hasOwn(slugs, locale) === isMeant) continue;
+        problems.push(
+          `${id} (${locale}): ${isMeant ? 'address is missing' : 'has an address, but is not for this language'}`,
+        );
       }
     }
     const text = content[tool.id];
@@ -38,9 +44,16 @@ export function findRegistryProblems(
     if (variants.length > 0 && tool.variantsAre === undefined) {
       problems.push(`${tool.id}: does not say what its variants are`);
     }
-    for (const { id, options } of variants) {
-      if (text !== undefined && !Object.hasOwn(text.variants, id)) {
-        problems.push(`${tool.id}/${id}: page content is missing`);
+    for (const { id, options, only } of variants) {
+      const known: readonly string[] = Object.keys(text?.page ?? {});
+      for (const locale of known) {
+        const isMeant = only === undefined || only.some((one) => one === locale);
+        const isThere = Object.hasOwn(text?.variants[id] ?? {}, locale);
+        if (isMeant && !isThere) {
+          problems.push(`${tool.id}/${id} (${locale}): page content is missing`);
+        } else if (isThere && !isMeant) {
+          problems.push(`${tool.id}/${id} (${locale}): has content, but is not for this language`);
+        }
       }
       const parsed = tool.options.safeParse(options);
       if (!parsed.success) {
