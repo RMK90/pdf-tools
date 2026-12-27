@@ -9,8 +9,9 @@ const ROUNDS = 4;
 /** Pages of each site in a round. Each round takes other ones. */
 const PAGES = 12;
 const PAUSE = 2_000;
-/** A connection that takes longer is given up, and its page is asked for again in another round. */
+/** A connection that takes longer is given up, and its page is asked for again over a new one. */
 const PATIENCE = 5_000;
+const TRIES = 4;
 const LIMIT = 180_000;
 
 /**
@@ -41,12 +42,14 @@ export default async function waitForNewVersion(): Promise<void> {
     let [old, silent] = [0, 0];
     await eightAtATime(asked, async (page) => {
       if (page === undefined) return;
-      const answer = await answerOf(page.url);
+      let answer: Buffer | undefined;
+      for (let left = TRIES; answer === undefined && left > 0; left--) {
+        answer = await answerOf(page.url);
+      }
       if (answer === undefined) silent++;
       else if (!page.built.equals(answer)) old++;
     });
-    // A lost connection says nothing about the version, unless there are many.
-    inARow = old === 0 && silent < PAGES / 2 ? inARow + 1 : 0;
+    inARow = old + silent === 0 ? inARow + 1 : 0;
     if (inARow === 0) {
       console.log(
         `${seconds()} s: ${String(old)} of ${String(asked.length)} answers are not of this version, ${String(silent)} did not come`,

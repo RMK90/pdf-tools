@@ -179,7 +179,7 @@ From the planning chat (Google autocomplete, en-US and ar-SA, 2026-12-25). Title
 
 ## Spanish
 
-From the planning chat (Google autocomplete, `hl=es gl=es`, eight phrases again with `hl=es-419 gl=mx`, and the names on ilovepdf.com, 2026-12-27), merged from `docs/unseenkit-names-five-languages.md` in S29. On staging only until the owner says otherwise. No search volumes, and one country stands for each side of the ocean.
+From the planning chat (Google autocomplete, `hl=es gl=es`, eight phrases again with `hl=es-419 gl=mx`, and the names on ilovepdf.com, 2026-12-27), merged from `docs/unseenkit-names-five-languages.md` in S29. Public since S30. No search volumes, and one country stands for each side of the ocean.
 
 - **Basis:** A = Google marks the phrase as a popular search. B = suggested with the usual additions (free, online). C = weak or no suggestions, and the first to check in Search Console later.
 - **Addresses** are lower case and ASCII only: `paginas`, `contrasena`. After the language is public, changing one needs a redirect.

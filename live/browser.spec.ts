@@ -59,7 +59,9 @@ test('Google runs under the policy, and shows its ads in frames of its own @smok
 
 test('the language switcher leads to the same page in Arabic', async ({ page }) => {
   await page.goto('/en/');
-  await page.locator('header nav a[hreflang=ar]').click();
+  // One link for two languages, a menu for more (D-154).
+  if (config.locales.length > 2) await page.locator('header nav summary').last().click();
+  await page.locator('header nav a[hreflang=ar]').last().click();
   await expect(page).toHaveURL(`${config.origins.shell}/ar/`);
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
 });
