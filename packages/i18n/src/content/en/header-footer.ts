@@ -5,7 +5,7 @@ export const headerFooter: LocalContent = {
   page: {
     title: 'Add header and footer to PDF online free',
     description:
-      'Add a header and footer to a PDF, with page numbers, the date or your own text, in English or Arabic. Free, and nothing is uploaded.',
+      'Add a header and footer to a PDF, with page numbers, the date or your own text, in one of six places. Free, no sign-up, and nothing is uploaded.',
     h1: 'Add a header and footer to a PDF',
     intro:
       "Type a title, a name or a note right on the page, in any of six places. Page numbers and today's date are one click away. Nothing is uploaded.",
@@ -23,7 +23,7 @@ export const headerFooter: LocalContent = {
       {
         question: 'Which language is the date in?',
         answer:
-          'English, or Arabic if the document direction is right to left. You can also type the date yourself.',
+          'The language of this page, or the one you choose under “Language of the date and page count”. You can also type the date yourself.',
       },
       {
         question: 'What if the PDF already has a header?',
@@ -34,7 +34,7 @@ export const headerFooter: LocalContent = {
     ],
     goodToKnow: [
       'Long text stays on one line and can run into the text beside it. The preview shows this.',
-      'Right to left swaps the two sides, and writes the date and “Page X of Y” in Arabic.',
+      'If the document runs right to left, the two sides swap places.',
       'The text goes on every page. To leave out a cover, split it off first and merge it back afterwards.',
     ],
   },

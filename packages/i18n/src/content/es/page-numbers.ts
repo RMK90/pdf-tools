@@ -34,7 +34,7 @@ export const pageNumbers: LocalContent = {
     ],
     goodToKnow: [
       'En “1 / 9”, el total es el último número usado. Una portada sin número no cuenta.',
-      '“Página 1 de 9” también está en otros idiomas, y hay cifras árabes (١ ٢ ٣).',
+      '“Página 1 de 9” también está en otros idiomas, y también hay números en escritura árabe (١ ٢ ٣).',
       '¿Quieres numerar varios archivos seguidos? Usa la numeración Bates.',
       'Une u ordena primero y numera al final, para que los números sigan el orden definitivo.',
       'Los números son parte de la página, así que se imprimen y se ven en cualquier visor.',
