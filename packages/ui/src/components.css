@@ -695,6 +695,12 @@
 .item-tools {
   min-block-size: var(--size-control);
 }
+.text-looks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-3);
+}
 .text-starts {
   display: grid;
   gap: var(--space-2);

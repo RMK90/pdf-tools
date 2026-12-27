@@ -247,6 +247,7 @@
   }
   .stage-pages.page-sticky {
     position: sticky;
+    flex-wrap: wrap;
     block-size: auto;
   }
   .stage-pages.page-sticky > .button {
@@ -309,6 +310,16 @@
   [data-compare] > .start {
     justify-self: center;
     inline-size: min(100%, 23rem);
+  }
+  /* Beside the page the words of a file need the room more than its buttons. */
+  .workspace-side .file-actions > .icon-button {
+    inline-size: 2.25rem;
+  }
+  .workspace-side .file > .handle {
+    inline-size: 1.25rem;
+  }
+  .workspace-side .file-numbers {
+    font-size: var(--text-small);
   }
   /* Only a password to enter: one column, and no empty page beside it. */
   .tool[data-locked] {

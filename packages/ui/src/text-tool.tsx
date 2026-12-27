@@ -329,7 +329,7 @@ export function TextTool({ model, pages, form, state, onChange }: Props) {
                 restyle({ align });
               }}
             />
-            <div>
+            <div class="text-looks">
               <button
                 type="button"
                 class="button"
@@ -345,8 +345,6 @@ export function TextTool({ model, pages, form, state, onChange }: Props) {
               >
                 {t('text.bold')}
               </button>
-            </div>
-            <div>
               <label class="choice">
                 <input
                   type="checkbox"

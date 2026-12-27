@@ -183,7 +183,6 @@ export const en = {
   'text.all': 'Text',
   'text.beginning': 'Start of the text',
   'text.copy': 'Copy all',
-  'about.copy': 'Copy address',
   'text.copied': 'Copied.',
   'text.notCopied': 'This browser blocked copying. Download the text instead.',
   'cropImage.stage': 'Your image',

@@ -64,24 +64,8 @@ const date =
               </ul>
             ),
           )}
-          {legal === 'about' && id === 'contact' && (
-            <p class="mt-3 flex items-center gap-3">
-              <button
-                type="button"
-                hidden
-                data-copy={config.operator.contactEmail}
-                class="row min-h-11 px-4 font-medium"
-              >
-                {t('about.copy')}
-              </button>
-              <span role="status" data-copied={t('text.copied')} />
-            </p>
-          )}
         </section>
       ))}
     </div>
   </article>
-  {legal === 'about' && <script>
-    import '../scripts/copy-address.ts';
-  </script>}
 </Base>

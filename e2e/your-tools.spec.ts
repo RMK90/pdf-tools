@@ -43,10 +43,7 @@ for (const { path, locale } of pages.filter(({ id }) => id === 'home')) {
 }
 
 for (const { path, locale } of mergePages) {
-  test(`${path} leads to the address for a problem, which can be read and copied`, async ({
-    page,
-    browserName,
-  }) => {
+  test(`${path} leads to the address for a problem, which can be read`, async ({ page }) => {
     await page.goto(path);
     const t = createTranslator(locale);
     const link = page.getByRole('link', { name: t('tool.report') });
@@ -58,11 +55,6 @@ for (const { path, locale } of mergePages) {
     const address = page.getByRole('link', { name: contactEmail, exact: true });
     await expect(address).toBeInViewport();
     await expect(address).toHaveAttribute('href', `mailto:${contactEmail}`);
-    if (browserName !== 'chromium') return;
-    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-    await page.getByRole('button', { name: t('about.copy') }).click();
-    await expect(page.getByText(t('text.copied'))).toBeVisible();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(contactEmail);
   });
 }
 

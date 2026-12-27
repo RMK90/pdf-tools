@@ -262,7 +262,6 @@ export const ar = {
   'text.all': 'النص',
   'text.beginning': 'بداية النص',
   'text.copy': 'انسخ الكل',
-  'about.copy': 'انسخ العنوان',
   'text.copied': 'نُسخ.',
   'text.notCopied': 'منع المتصفح النسخ. نزّل النص بدلًا من ذلك.',
   'cropImage.stage': 'صورتك',

@@ -22,7 +22,6 @@ is new, or gone.
 | `compare.needsNewer` | - | Choose the newer version too. |
 | `files.chooseOther` | - | Choose another file. |
 | `password.enter` | - | Enter the password. |
-| `about.copy` | - | Copy address |
 | `options.starts` | - | Suggestions |
 | `rotate.needsOne` | - | Rotate a page first. |
 | `reorder.needsOne` | - | Move a page first. |
@@ -95,7 +94,6 @@ is new, or gone.
 | `compare.needsNewer` | - | اختر النسخة الأحدث أيضًا. |
 | `files.chooseOther` | - | اختر ملفًا آخر. |
 | `password.enter` | - | أدخل كلمة المرور. |
-| `about.copy` | - | انسخ العنوان |
 | `options.starts` | - | اقتراحات |
 | `rotate.needsOne` | - | دوّر صفحة أولًا. |
 | `reorder.needsOne` | - | انقل صفحة أولًا. |
