@@ -2,7 +2,7 @@
 
 - Date: 2026-12-27 to 2026-12-28
 - Branch: s31-four-languages-public, s31-report
-- PR: https://github.com/RMK90/pdf-tools/pull/96 (merged), PR_LINK (merged)
+- PR: https://github.com/RMK90/pdf-tools/pull/96 (merged), https://github.com/RMK90/pdf-tools/pull/97 (merged)
 - Commit range: 57c8c7a..0c04268, and the commits of the last pull request
 
 ## Summary for owner
@@ -29,7 +29,7 @@
 | C. Weekly live checks | Every page in Chromium. Firefox and WebKit open each tool once, and the home and About pages in every language: `live/sample.ts` |
 | C. WebKit test that counted twice | One line in "Known issues" |
 
-**Real minutes, from finished work to public:** 35, and 38 until GitHub had checked it. The tests before the push took 9, CI 12, staging with its check 8, the public site 13 with its check 2.5. Of these, each publication waits 2.5 minutes for the new scripts.
+**Real minutes, from finished work to public:** 35, and 38 until GitHub had checked it. The tests before the push took 9, CI 12, staging with its check 8, the public site 8 with its check. Of these, each publication waits 2.5 minutes for the new scripts.
 
 **Weekly live checks with seven languages:** 8 minutes, 22 before.
 
@@ -80,7 +80,7 @@ None
 ### Blocking
 None
 ### Non-blocking
-- The pages for images to 20 KB and 500 KB say in every language I looked at that leaves and hair run together, or that you must look closely at grass or fabric. Our test pictures are made by a program and show only circles. The numbers are measured, these words are not. Shall I reduce them to what was measured, or do you have two photos of your own for the measurement?
+- The page for images to 20 KB says in all seven languages that leaves and hair run together. The one for 500 KB says in most of them that you must look closely at grass or fabric. Our test pictures are made by a program and show only circles. The numbers are measured, these words are not. Shall I reduce them to what was measured, or do you have two photos of your own for the measurement?
 
 ## Rule conflicts or risks noticed
 - **I pushed the branch before noticing that the local run had failed.** All 25 failures were one test, which compares the commit named on the page with the current one, and I had committed documents while it ran. After a new build that test file passed, 148 of 148, and CI passed in full before the merge
