@@ -105,10 +105,15 @@ So do not move the site to a host without https later.
 
 ## 9. Verify
 
+**Two uploads.** For up to two and a half minutes after an upload some servers of Cloudflare still have the version before. So a deployment first builds the live version again from its commit, compares it with what the live site says about its files, and uploads it with the new scripts beside it. When those answer everywhere, and after two and a half minutes at least, it uploads the new version (`scripts/deploy/new-files.ts`). If it stops between the two, the public pages are still the old ones, and it can be started again.
+
 **Files of the version before.** A page from before a publication asks for scripts by names that the new version no longer has. So each deployment first takes them from the live site and publishes them again beside its own, after comparing each with the digest in `kept-files.json` there (`scripts/deploy/kept-files.ts`). They are kept for seven days from the publication that replaced them. The first publication after that leaves them out, and nothing else removes them.
 
-Right after publishing: `pnpm test:smoke:production`, under a minute. It asks for every page, checks the
-headers, the redirects and the sitemap, and runs three tools.
+The deployment ends with the short checks on GitHub, about five minutes: every page, the headers, the redirects, the sitemap,
+and three tools. It prints the address of the run. If they are red, it says so and names the command that brings
+the version before back. `pnpm check:deployed production` runs them again.
+
+It also begins only when the same checks were green for the same version on staging, so run `pnpm deploy:staging` first.
 
 The weekly run checks everything. To do that now, on GitHub: Actions, "Live checks", "Run workflow", site **production**. It compares every file with the
 source, checks the headers, the redirect to https, the settings of step 3 and the tools in three
