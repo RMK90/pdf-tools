@@ -50,7 +50,7 @@ export const sign: LocalContent = {
     'rubrica',
     'iniciais',
     'assinatura eletrônica',
-    'desenhar assinatura',
+    'fazer assinatura',
     'contrato',
   ],
   labels: {

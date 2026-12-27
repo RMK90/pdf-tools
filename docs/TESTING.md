@@ -147,8 +147,8 @@ Google from the pages, none from the tool, and that our policy refuses nothing.
 
 ## Checking staging
 
-`pnpm test:smoke` is for right after a deployment. First it asks for every page of both sites, over new connections, until
-each answer is the new version twice in a row, for three minutes at most (`live/new-version.ts`). It sees the servers that answer this computer, and no others. It asks for every page and one file of each other
+`pnpm test:smoke` is for right after a deployment. First it asks for pages of both sites, over new connections, until
+every answer is the new version four times in a row, for three minutes at most (`live/new-version.ts`). It sees the servers that answer this computer, and no others. It asks for every page and one file of each other
 kind and compares them byte for byte, with all headers, checks the redirects, the sitemap and unknown addresses, and runs a
 tool on each kind of engine without a network: merge (PDF), compare (the larger engine) and convert-image (pictures).
 Merge also runs in WebKit, and in Firefox where no security software changes what it receives, so not on the owner's

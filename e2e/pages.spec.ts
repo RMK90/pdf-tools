@@ -28,6 +28,9 @@ for (const page of pages) {
       page.indexable ? 0 : 1,
     );
 
+    const fallback = pages.find(
+      (other) => other.id === page.id && other.locale === config.defaultLocale,
+    )?.path;
     // Every locale of a page lists the same alternates, so the links are reciprocal.
     const alternates = await browser
       .locator('link[rel=alternate][hreflang]')
@@ -38,10 +41,8 @@ for (const page of pages) {
       ...Object.fromEntries(
         Object.entries(page.alternates).map(([locale, path]) => [locale, absolute(path)]),
       ),
-      'x-default': absolute(
-        pages.find((other) => other.id === page.id && other.locale === config.defaultLocale)
-          ?.path ?? '',
-      ),
+      // A page for one language alone has no other to offer.
+      ...(fallback && { 'x-default': absolute(fallback) }),
     });
 
     // The menu of languages leads to the same page in each of the others, or to its home page.
