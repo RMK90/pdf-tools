@@ -7,22 +7,27 @@ import {
   type Locale,
 } from '@pdf-tools/i18n';
 import { describe, expect, test } from 'vitest';
-import { contentOf, pages, siteLocales } from './site.ts';
+import { contentOf, homeDescription, legalTextOf, pages, siteLocales } from './site.ts';
+import { writingRules } from './writing-rules.ts';
 
 /** What search engines show of a page, see docs/KEYWORDS.md. The title comes before " | <name>". */
 function headOf(page: (typeof pages)[number]) {
   const t = createTranslator(page.locale);
-  if (page.id === 'home') return { title: t('home.pageTitle'), description: t('home.description') };
-  return page.legal === undefined ? contentOf(page) : legalContent[page.legal][page.locale];
+  if (page.id === 'home') {
+    return { title: t('home.pageTitle'), description: homeDescription(page.locale) };
+  }
+  return page.legal === undefined ? contentOf(page) : legalTextOf(page.legal, page.locale);
 }
 const lengthOf = (text: string) => Array.from(text).length;
 const inLocale = (locale: Locale) => pages.filter((page) => page.locale === locale);
 
 describe.each(siteLocales)('in %s', (locale) => {
+  const { limits } = writingRules[locale];
+  const [least, most] = limits.description;
   test('every title is short enough to be shown whole', () => {
     const tooLong = inLocale(locale)
       .map((page) => headOf(page).title)
-      .filter((title) => lengthOf(title) > 60);
+      .filter((title) => lengthOf(title) > limits.title);
     expect(tooLong).toEqual([]);
   });
 
@@ -35,7 +40,7 @@ describe.each(siteLocales)('in %s', (locale) => {
     const wrong = inLocale(locale)
       .filter((page) => page.legal === undefined)
       .map((page) => [page.id, lengthOf(headOf(page).description)] as const)
-      .filter(([, length]) => length < 120 || length > 155);
+      .filter(([, length]) => length < least || length > most);
     expect(wrong).toEqual([]);
   });
 
@@ -74,22 +79,13 @@ function textsIn(source: unknown, locale: Locale, isInside = false): string[] {
   });
 }
 
-/**
- * What came out of measuring examples is typical, not promised: every file is different. A sentence
- * about how the result looks says "usually", or the page says what the size suits.
- */
-const OUTCOMES = {
-  en: /\b(stays?|clear|sharp|readable|easy to read|hardly|enough|difference|keeps?|room|print)\b/i,
-  ar: /(?<!\p{L})[وف]?(يبقى|تبقى|بقاء|بقائها|واضحة?|حادة|مقروء|صالحة?|تصلح|يكاد|يكفي|فرق|تحتفظ|يتسع|الاحتفاظ)/u,
-} as const;
-const TYPICAL = { en: /\busually\b/i, ar: /عادةً/ } as const;
-
 test.each(siteLocales)('in %s, a page for a size does not promise what was measured', (locale) => {
+  const { outcomes, typical } = writingRules[locale];
   const sized = inLocale(locale).filter(({ variant }) => /^\d+[km]b$/.test(variant?.id ?? ''));
   expect(sized.length).toBeGreaterThan(10);
   const promises = sized
     .flatMap((page) => contentOf(page).description.split(/(?<=\.)\s+/))
-    .filter((sentence) => OUTCOMES[locale].test(sentence) && !TYPICAL[locale].test(sentence));
+    .filter((sentence) => outcomes.test(sentence) && !typical.test(sentence));
   expect(promises).toEqual([]);
 });
 

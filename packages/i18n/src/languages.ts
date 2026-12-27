@@ -1,0 +1,15 @@
+import type { Locale } from './locales.ts';
+
+/**
+ * The languages of a site in the words of one of them, its own first: "English and Arabic". In the
+ * middle of a sentence, so without a capital where the language writes none.
+ */
+export function languageList(locale: Locale, offered: readonly Locale[]): string {
+  const names = new Intl.DisplayNames(locale, { type: 'language' });
+  const all = [locale, ...offered.filter((other) => other !== locale)];
+  return new Intl.ListFormat(locale).format(all.map((one) => names.of(one) ?? one));
+}
+
+/** For the start of a line. Languages without capitals are left as they are. */
+export const capitalised = (locale: Locale, text: string): string =>
+  text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);

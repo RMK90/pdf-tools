@@ -262,7 +262,7 @@ function at10mb(): OwnText {
       `Ten pages at ${at.dpi('scan', 10)} dpi can hardly be told from the original, and thirty keep a readable ${at.dpi('scan', 30)}. The limit is about ${at.most('scan')} pages.`,
       `Ten photos keep ${at.dpi('photos', 10)} dpi. Thirty went from ${at.before('photos', 30)} to under 10 MB at ${at.dpi('photos', 30)} dpi.`,
     ],
-    { text: 'Is your limit higher? Enter any size on the main page:' },
+    { text: 'Is your limit higher? Enter any size on the main page: {page}' },
     [
       [
         "Why is my attachment refused although it's below 10 MB?",

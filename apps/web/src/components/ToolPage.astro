@@ -6,6 +6,7 @@ import { adDistance, showsAd } from '../lib/ads.ts';
 import AdColumn from './AdColumn.astro';
 import AdSlot from './AdSlot.astro';
 import Icon from './Icon.astro';
+import LegalLink from './LegalLink.astro';
 import LinkedText from './LinkedText.astro';
 import Message from './Message.astro';
 import ToolChips from './ToolChips.astro';
@@ -15,7 +16,6 @@ import {
   familyPages,
   frameUrl,
   groupPages,
-  legalPath,
   nextPage,
   onwardPages,
   relatedPages,
@@ -175,12 +175,14 @@ const more = createPartsTranslator(locale)('tool.more', { group: t(`group.${tool
       )}
     </div>
     <p data-part="report" class="mt-3 text-sm text-(--color-text-muted)">
-      <a
-        href={`${encodeURI(legalPath('about', locale))}#contact`}
+      <LegalLink
+        page="about"
+        locale={locale}
+        hash="#contact"
         class="text-link inline-block min-h-6 font-medium"
       >
         {t('tool.report')}
-      </a>
+      </LegalLink>
     </p>
     <script>
       import '../scripts/tool-frame.ts';

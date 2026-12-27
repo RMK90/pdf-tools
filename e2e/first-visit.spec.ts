@@ -1,11 +1,12 @@
-import { createTranslator, locales, toolContent, type Locale } from '@pdf-tools/i18n';
+import { createTranslator, toolContent, type Locale } from '@pdf-tools/i18n';
 import { expect, test, type Frame, type Page } from '@playwright/test';
 import { photoJpeg } from '../fixtures/pictures.ts';
 import { chooseFiles, fixtureFile, openTool, press, toolPages } from './frame.ts';
 import { filesFor } from './tool-files.ts';
+import { toolLocales } from './site.ts';
 
 /** What someone meets who has never seen a tool, see docs/tools/first-visit.md. */
-const both = Object.keys(locales) as Locale[];
+const both = toolLocales;
 const WIDE = { width: 1280, height: 900 };
 const PHONE = { width: 390, height: 844 };
 const WORK = { timeout: 30_000 };

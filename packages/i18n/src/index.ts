@@ -12,6 +12,7 @@ export { countChoices, countLine, languageChoices, longDate } from './drawn.ts';
 export { checkCatalogues, checkContent } from './check.ts';
 export { toolContent } from './content/index.ts';
 export { measuredFigures } from './content/measured/index.ts';
+export { capitalised, languageList } from './languages.ts';
 export { bodyText, LINK, sharedShare } from './similarity.ts';
 export type {
   Details,

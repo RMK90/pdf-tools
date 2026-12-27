@@ -19,6 +19,7 @@ import {
   press,
   type SplitWay,
 } from './pages-ui.ts';
+import { toolLocales } from './site.ts';
 
 /** The files that pages are picked for, and the line about left-over pages. */
 function partsOf(frame: Frame, ui: Ui) {
@@ -105,7 +106,7 @@ const heavyFile = () => ({
 
 const isMobile = (name: string) => name === 'mobile';
 
-for (const locale of ['en', 'ar'] as const) {
+for (const locale of toolLocales) {
   const forward = locales[locale].dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
 
   test.describe(`split in ${locale}`, () => {

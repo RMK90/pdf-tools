@@ -20,7 +20,7 @@ export const en = (ads: keyof typeof money): LegalText => ({
       id: 'tools',
       heading: 'What you can do here',
       body: [
-        'Merge, split, compress, convert, sign and edit PDFs, or resize and convert images. Every tool is free, in English and Arabic, and you don’t need to sign up.',
+        'Merge, split, compress, convert, sign and edit PDFs, or resize and convert images. Every tool is free, in {languages}, and you don’t need to sign up.',
       ],
     },
     { id: 'money', heading: 'Who pays for it', body: [money[ads]] },

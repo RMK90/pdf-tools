@@ -1,17 +1,17 @@
 import { execFileSync } from 'node:child_process';
 import { expect, test } from '@playwright/test';
-import { createTranslator, locales, toolContent, type Locale } from '@pdf-tools/i18n';
+import { createTranslator, toolContent } from '@pdf-tools/i18n';
 import { groupTools } from '@pdf-tools/tools';
 import { chooseFiles, openTool, pdfFile, toolPages } from './frame.ts';
 import { isInjectedLocally } from './no-network.ts';
-import { config, pages, samplePages } from './site.ts';
+import { config, legalPath, pages, samplePages, toolLocales } from './site.ts';
 
 const homes = samplePages.filter((page) => page.id === 'home');
 /** The tools that the home page lists, by group. */
 const listedGroups = (locale: string) =>
   groupTools(
-    toolPages.flatMap((page) =>
-      page.locale === locale && page.indexable && page.tool
+    pages.flatMap((page) =>
+      page.locale === locale && page.indexable && page.tool && page.variant === undefined
         ? [{ group: page.tool.group, page }]
         : [],
     ),
@@ -262,9 +262,7 @@ for (const home of homes) {
     await header.getByRole('link', { name: t('nav.tools') }).click();
     await expect(page.locator('#tools')).toBeInViewport();
     await header.getByRole('link', { name: t('nav.privacy') }).click();
-    await expect(page).toHaveURL(
-      encodeURI(pages.find((p) => p.id === 'privacy' && p.locale === home.locale)?.path ?? '-'),
-    );
+    await expect(page).toHaveURL(legalPath('privacy', home.locale));
   });
 }
 
@@ -392,7 +390,7 @@ test('the tool and the page around it are one surface in both colour schemes', a
   }
 });
 
-for (const locale of Object.keys(locales) as Locale[]) {
+for (const locale of toolLocales) {
   test(`${locale}: the answer about hidden parts on the page of crop leads to redact`, async ({
     page,
   }) => {

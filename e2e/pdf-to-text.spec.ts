@@ -7,9 +7,10 @@ import { AWKWARD_PASSWORD } from '../fixtures/index.ts';
 import { chooseFiles, fixtureFile, openTool, resultLink, toolPages } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
 import { download, press } from './pages-ui.ts';
+import { toolLocales } from './site.ts';
 
 /** Text out of a PDF, see docs/tools/pdf-to-text.md. */
-const both = Object.keys(locales) as Locale[];
+const both = toolLocales;
 const WORK = { timeout: 30_000 };
 
 const file = (name: string, bytes: Uint8Array) => ({

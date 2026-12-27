@@ -1,0 +1,24 @@
+---
+import type { LegalId, Locale } from '@pdf-tools/i18n';
+import { legalPage } from '../lib/site.ts';
+
+interface Props {
+  page: LegalId;
+  /** Of the page that the link is on. */
+  locale: Locale;
+  /** A place in that page. */
+  hash?: string;
+  class?: string;
+}
+
+const { page: id, locale, hash = '', class: classes } = Astro.props;
+const { path, locale: written } = legalPage(id, locale);
+---
+
+<a
+  href={encodeURI(path) + hash}
+  hreflang={written === locale ? undefined : written}
+  class={classes}
+>
+  <slot />
+</a>

@@ -1,4 +1,4 @@
-import { createTranslator, isLocale, locales } from '@pdf-tools/i18n';
+import { createTranslator, isLocale, languageList, locales } from '@pdf-tools/i18n';
 import { expect, test } from '@playwright/test';
 import { chooseFiles, openTool, pdfFile } from './frame.ts';
 import { config, pages } from './site.ts';
@@ -20,7 +20,9 @@ for (const locale of config.locales.filter(isLocale)) {
       id: `/${locale}/`,
       name: config.SITE_NAME,
       short_name: config.SITE_NAME,
-      description: createTranslator(locale)('home.description'),
+      description: createTranslator(locale)('home.description', {
+        languages: languageList(locale, config.locales.filter(isLocale)),
+      }),
       lang: locale,
       dir: locales[locale].dir,
       start_url: `/${locale}/`,

@@ -55,30 +55,30 @@ As the planning chat gave them. "keep" means that the address or title stayed as
 
 ### English, tool pages (slug: new, or "keep")
 
-| Tool | Slug | Title, page part | Also cover |
-| --- | --- | --- | --- |
-| merge | keep | Merge PDF files online free - combine PDFs into one | combine pdf, merge pdfs into one |
-| split | keep | Split PDF online free - separate pages into files | split pdf pages, into multiple files, into individual pages |
-| extract-pages | extract-pages-from-pdf | Extract pages from PDF online free | extract pages into a new pdf |
-| delete-pages | delete-pages-from-pdf | Delete pages from PDF online free - remove PDF pages | remove pages from pdf |
-| reorder | keep | Reorder PDF pages online free - rearrange and organize | rearrange pdf pages, organize pdf |
-| rotate | keep | Rotate PDF pages online free and save them | rotate pdf and save |
-| compress | keep | Compress PDF online free - reduce PDF file size | reduce pdf size, compress pdf file size |
-| compress-to-size | compress-pdf-to-specific-size | Compress PDF to a specific size - 100KB to 10MB, free | exact size, certain size |
-| images-to-pdf | keep | Image to PDF converter free - JPG, PNG and WebP to PDF | images to pdf, combine images into one pdf |
-| pdf-to-images | keep | PDF to image converter free - PDF to JPG or PNG | pdf to images, high quality |
-| resize-image | keep | Resize image online free - by pixels or to a size in KB | reduce image size in kb, compress image |
-| protect | keep | Password protect PDF free - lock a PDF with a password | lock pdf, protect pdf with password |
-| unlock | keep | Unlock PDF free - remove the password from a PDF | remove password from pdf, unlock pdf for editing |
-| sign | keep | Sign PDF online free - no sign-up, draw or type | sign pdf documents |
-| add-text | add-text-to-pdf | Add text to PDF online free - write or type on a PDF | write on pdf, type on pdf, fill in a pdf without form fields |
-| fill-form | keep | Fill PDF form online free - no sign-up PDF filler | pdf filler, fill pdf form online |
-| flatten | keep | Flatten PDF online free - make form fields permanent | flatten pdf meaning |
-| watermark | keep | Add watermark to PDF online free - text or image | watermark pdf |
-| page-numbers | keep | Add page numbers to PDF online free | |
-| header-footer | keep | Add header and footer to PDF online free | |
-| crop | keep | Crop PDF online free - trim PDF page margins | crop pdf pages |
-| metadata | keep | Remove or edit PDF metadata free - PDF metadata remover | pdf metadata editor, remove metadata from pdf |
+| Language | Tool | Slug | Title, page part | Also cover |
+| --- | --- | --- | --- | --- |
+| en | merge | keep | Merge PDF files online free - combine PDFs into one | combine pdf, merge pdfs into one |
+| en | split | keep | Split PDF online free - separate pages into files | split pdf pages, into multiple files, into individual pages |
+| en | extract-pages | extract-pages-from-pdf | Extract pages from PDF online free | extract pages into a new pdf |
+| en | delete-pages | delete-pages-from-pdf | Delete pages from PDF online free - remove PDF pages | remove pages from pdf |
+| en | reorder | keep | Reorder PDF pages online free - rearrange and organize | rearrange pdf pages, organize pdf |
+| en | rotate | keep | Rotate PDF pages online free and save them | rotate pdf and save |
+| en | compress | keep | Compress PDF online free - reduce PDF file size | reduce pdf size, compress pdf file size |
+| en | compress-to-size | compress-pdf-to-specific-size | Compress PDF to a specific size - 100KB to 10MB, free | exact size, certain size |
+| en | images-to-pdf | keep | Image to PDF converter free - JPG, PNG and WebP to PDF | images to pdf, combine images into one pdf |
+| en | pdf-to-images | keep | PDF to image converter free - PDF to JPG or PNG | pdf to images, high quality |
+| en | resize-image | keep | Resize image online free - by pixels or to a size in KB | reduce image size in kb, compress image |
+| en | protect | keep | Password protect PDF free - lock a PDF with a password | lock pdf, protect pdf with password |
+| en | unlock | keep | Unlock PDF free - remove the password from a PDF | remove password from pdf, unlock pdf for editing |
+| en | sign | keep | Sign PDF online free - no sign-up, draw or type | sign pdf documents |
+| en | add-text | add-text-to-pdf | Add text to PDF online free - write or type on a PDF | write on pdf, type on pdf, fill in a pdf without form fields |
+| en | fill-form | keep | Fill PDF form online free - no sign-up PDF filler | pdf filler, fill pdf form online |
+| en | flatten | keep | Flatten PDF online free - make form fields permanent | flatten pdf meaning |
+| en | watermark | keep | Add watermark to PDF online free - text or image | watermark pdf |
+| en | page-numbers | keep | Add page numbers to PDF online free | |
+| en | header-footer | keep | Add header and footer to PDF online free | |
+| en | crop | keep | Crop PDF online free - trim PDF page margins | crop pdf pages |
+| en | metadata | keep | Remove or edit PDF metadata free - PDF metadata remover | pdf metadata editor, remove metadata from pdf |
 
 New H1 for compress-to-size: "Compress a PDF to a specific size".
 
@@ -92,30 +92,30 @@ New H1 for compress-to-size: "Compress a PDF to a specific size".
 
 ### Arabic, tool pages
 
-| Tool | Slug | Title, page part | Also cover |
-| --- | --- | --- | --- |
-| merge | keep | دمج ملفات PDF في ملف واحد مجانًا - دمج PDF أونلاين | دمج pdf، دمج ملفات pdf بدون إنترنت |
-| split | keep | تقسيم ملف PDF إلى عدة ملفات مجانًا - فصل صفحات PDF | تقسيم pdf إلى صفحات، إلى أجزاء، إلى ملفين |
-| extract-pages | keep | استخراج صفحات من ملف PDF مجانًا - قص صفحات معينة | قص صفحات من ملف pdf، استخراج صفحات معينة |
-| delete-pages | keep | حذف صفحات من ملف PDF مجانًا أونلاين | حذف صفحة من pdf، حذف صفحة فارغة |
-| reorder | keep | ترتيب صفحات PDF مجانًا أونلاين - إعادة ترتيب الصفحات | ترتيب صفحات في ملف pdf |
-| rotate | keep | تدوير صفحات PDF وحفظها مجانًا - تدوير ملف PDF | تدوير pdf، تدوير ملف pdf وحفظه |
-| compress | keep | ضغط ملف PDF مجانًا - تصغير وتقليل حجم PDF | تصغير حجم pdf، تقليل حجم pdf، مع الحفاظ على الجودة |
-| compress-to-size | keep | ضغط PDF إلى حجم محدد مجانًا - 1 ميجا أو 500 كيلو بايت | ضغط pdf إلى 1 ميجا |
-| images-to-pdf | keep | تحويل الصور إلى PDF مجانًا - دمج الصور في ملف PDF واحد | تحويل صورة إلى pdf، بجودة عالية |
-| pdf-to-images | تحويل-pdf-إلى-صورة | تحويل PDF إلى صورة JPG أو PNG بجودة عالية مجانًا | تحويل pdf إلى صور |
-| resize-image | keep | تغيير حجم الصورة أونلاين مجانًا - بالبكسل أو بالكيلو بايت | تصغير حجم الصورة، ضغط الصورة |
-| protect | حماية-ملف-pdf-بكلمة-سر | حماية ملف PDF بكلمة سر مجانًا - قفل ملف PDF | قفل ملف pdf، كلمة مرور |
-| unlock | إزالة-كلمة-السر-من-ملف-pdf | فتح قفل ملف PDF مجانًا - إزالة كلمة السر من PDF | إزالة كلمة المرور من ملف pdf |
-| sign | keep | توقيع ملف PDF مجانًا أونلاين - أضف توقيعك على PDF | التوقيع على ملف pdf، إضافة توقيع |
-| add-text | الكتابة-على-ملف-pdf | الكتابة على ملف PDF بالعربي مجانًا - إضافة نص على PDF | إضافة نص على ملف pdf، الكتابة على ملف pdf بالجوال، بي دي اف |
-| fill-form | keep | تعبئة نموذج PDF بالعربي مجانًا - تعبئة ملف PDF أونلاين | تعبئة pdf، تعبئة استمارة pdf، بالجوال |
-| flatten | keep | keep | |
-| watermark | إضافة-علامة-مائية-على-pdf | إضافة علامة مائية على ملف PDF مجانًا - نص أو صورة | علامة مائية pdf |
-| page-numbers | keep | ترقيم صفحات PDF بالعربي مجانًا - إضافة أرقام الصفحات | إضافة أرقام الصفحات في pdf |
-| header-footer | keep | keep | |
-| crop | قص-هوامش-pdf | قص هوامش ملف PDF مجانًا - اقتصاص صفحات PDF | اقتصاص pdf |
-| metadata | keep | keep | |
+| Language | Tool | Slug | Title, page part | Also cover |
+| --- | --- | --- | --- | --- |
+| ar | merge | keep | دمج ملفات PDF في ملف واحد مجانًا - دمج PDF أونلاين | دمج pdf، دمج ملفات pdf بدون إنترنت |
+| ar | split | keep | تقسيم ملف PDF إلى عدة ملفات مجانًا - فصل صفحات PDF | تقسيم pdf إلى صفحات، إلى أجزاء، إلى ملفين |
+| ar | extract-pages | keep | استخراج صفحات من ملف PDF مجانًا - قص صفحات معينة | قص صفحات من ملف pdf، استخراج صفحات معينة |
+| ar | delete-pages | keep | حذف صفحات من ملف PDF مجانًا أونلاين | حذف صفحة من pdf، حذف صفحة فارغة |
+| ar | reorder | keep | ترتيب صفحات PDF مجانًا أونلاين - إعادة ترتيب الصفحات | ترتيب صفحات في ملف pdf |
+| ar | rotate | keep | تدوير صفحات PDF وحفظها مجانًا - تدوير ملف PDF | تدوير pdf، تدوير ملف pdf وحفظه |
+| ar | compress | keep | ضغط ملف PDF مجانًا - تصغير وتقليل حجم PDF | تصغير حجم pdf، تقليل حجم pdf، مع الحفاظ على الجودة |
+| ar | compress-to-size | keep | ضغط PDF إلى حجم محدد مجانًا - 1 ميجا أو 500 كيلو بايت | ضغط pdf إلى 1 ميجا |
+| ar | images-to-pdf | keep | تحويل الصور إلى PDF مجانًا - دمج الصور في ملف PDF واحد | تحويل صورة إلى pdf، بجودة عالية |
+| ar | pdf-to-images | تحويل-pdf-إلى-صورة | تحويل PDF إلى صورة JPG أو PNG بجودة عالية مجانًا | تحويل pdf إلى صور |
+| ar | resize-image | keep | تغيير حجم الصورة أونلاين مجانًا - بالبكسل أو بالكيلو بايت | تصغير حجم الصورة، ضغط الصورة |
+| ar | protect | حماية-ملف-pdf-بكلمة-سر | حماية ملف PDF بكلمة سر مجانًا - قفل ملف PDF | قفل ملف pdf، كلمة مرور |
+| ar | unlock | إزالة-كلمة-السر-من-ملف-pdf | فتح قفل ملف PDF مجانًا - إزالة كلمة السر من PDF | إزالة كلمة المرور من ملف pdf |
+| ar | sign | keep | توقيع ملف PDF مجانًا أونلاين - أضف توقيعك على PDF | التوقيع على ملف pdf، إضافة توقيع |
+| ar | add-text | الكتابة-على-ملف-pdf | الكتابة على ملف PDF بالعربي مجانًا - إضافة نص على PDF | إضافة نص على ملف pdf، الكتابة على ملف pdf بالجوال، بي دي اف |
+| ar | fill-form | keep | تعبئة نموذج PDF بالعربي مجانًا - تعبئة ملف PDF أونلاين | تعبئة pdf، تعبئة استمارة pdf، بالجوال |
+| ar | flatten | keep | keep | |
+| ar | watermark | إضافة-علامة-مائية-على-pdf | إضافة علامة مائية على ملف PDF مجانًا - نص أو صورة | علامة مائية pdf |
+| ar | page-numbers | keep | ترقيم صفحات PDF بالعربي مجانًا - إضافة أرقام الصفحات | إضافة أرقام الصفحات في pdf |
+| ar | header-footer | keep | keep | |
+| ar | crop | قص-هوامش-pdf | قص هوامش ملف PDF مجانًا - اقتصاص صفحات PDF | اقتصاص pdf |
+| ar | metadata | keep | keep | |
 
 New Arabic H1: watermark "إضافة علامة مائية على ملف PDF". crop "قص هوامش PDF". The interface keeps "كلمة المرور"; "كلمة السر" is for the two titles, the two slugs and one sentence on each page.
 
@@ -148,29 +148,29 @@ From the planning chat (Google autocomplete, en-US and ar-SA, 2026-12-25). Title
 
 ### English
 
-| Tool | Slug | Title | H1 | Also cover |
-| --- | --- | --- | --- | --- |
-| repair | repair-pdf | Repair PDF online free - fix a corrupted or damaged PDF | Repair a PDF | pdf repair tool, fix corrupted pdf, pdf won't open |
-| convert-image | image-converter | Image converter free online - JPG, PNG, WebP and more | Convert an image | |
-| compress-image | compress-image | Compress image online free - reduce JPG and PNG file size | Compress an image | |
-| pdf-to-text | pdf-to-text | PDF to text converter free online - extract text from PDF | Convert a PDF to text | pdf to txt, copy text from pdf |
-| crop-image | crop-image | Crop image online free - crop a photo to an exact size | Crop an image | crop photo, crop image to circle |
-| bates | bates-numbering-pdf | Bates numbering for PDF online free - add Bates stamps | Add Bates numbers to PDFs | bates stamp pdf, multiple pdfs |
-| compare | compare-pdf | Compare PDF files online free - find the differences | Compare two PDFs | compare two pdfs side by side, highlight differences, pdf diff |
-| redact | redact-pdf | Redact PDF online free - black out text permanently | Redact a PDF | blackout pdf, hide text in pdf, remove text from pdf |
+| Language | Tool | Slug | Title | H1 | Also cover |
+| --- | --- | --- | --- | --- | --- |
+| en | repair | repair-pdf | Repair PDF online free - fix a corrupted or damaged PDF | Repair a PDF | pdf repair tool, fix corrupted pdf, pdf won't open |
+| en | convert-image | image-converter | Image converter free online - JPG, PNG, WebP and more | Convert an image | |
+| en | compress-image | compress-image | Compress image online free - reduce JPG and PNG file size | Compress an image | |
+| en | pdf-to-text | pdf-to-text | PDF to text converter free online - extract text from PDF | Convert a PDF to text | pdf to txt, copy text from pdf |
+| en | crop-image | crop-image | Crop image online free - crop a photo to an exact size | Crop an image | crop photo, crop image to circle |
+| en | bates | bates-numbering-pdf | Bates numbering for PDF online free - add Bates stamps | Add Bates numbers to PDFs | bates stamp pdf, multiple pdfs |
+| en | compare | compare-pdf | Compare PDF files online free - find the differences | Compare two PDFs | compare two pdfs side by side, highlight differences, pdf diff |
+| en | redact | redact-pdf | Redact PDF online free - black out text permanently | Redact a PDF | blackout pdf, hide text in pdf, remove text from pdf |
 
 ### Arabic
 
-| Tool | Slug | Title | H1 | Also cover |
-| --- | --- | --- | --- | --- |
-| repair | إصلاح-ملف-pdf | إصلاح ملف PDF تالف مجانًا أونلاين - ملف PDF لا يفتح | إصلاح ملف PDF | معطوب، فتح ملف pdf تالف، ملف pdf لا يفتح |
-| convert-image | تحويل-صيغة-الصورة | تحويل صيغة الصورة إلى JPG أو PNG مجانًا أونلاين | تحويل صيغة الصورة | |
-| compress-image | ضغط-الصور | ضغط الصور مجانًا أونلاين - تصغير حجم صور JPG و PNG | ضغط الصور | |
-| pdf-to-text | تحويل-pdf-إلى-نص | تحويل PDF إلى نص قابل للنسخ مجانًا - استخراج النص من PDF | تحويل PDF إلى نص | txt، نسخ النص من pdf |
-| crop-image | قص-الصور | قص الصور أونلاين مجانًا - قص الصورة بمقاس محدد | قص الصور | قص الصورة 4×6، قص الصورة بشكل دائري |
-| bates | ترقيم-ملفات-pdf | ترقيم ملفات PDF بتسلسل واحد مجانًا - ترقيم Bates | ترقيم ملفات PDF بتسلسل واحد | |
-| compare | مقارنة-ملفين-pdf | مقارنة بين ملفين PDF مجانًا أونلاين - إظهار الفروق | مقارنة بين ملفين PDF | مقارنة ملفات pdf |
-| redact | حذف-نص-من-pdf | حذف نص من ملف PDF نهائيًا مجانًا - طمس وإخفاء النص | حذف نص من ملف PDF نهائيًا | مسح الكتابة من pdf |
+| Language | Tool | Slug | Title | H1 | Also cover |
+| --- | --- | --- | --- | --- | --- |
+| ar | repair | إصلاح-ملف-pdf | إصلاح ملف PDF تالف مجانًا أونلاين - ملف PDF لا يفتح | إصلاح ملف PDF | معطوب، فتح ملف pdf تالف، ملف pdf لا يفتح |
+| ar | convert-image | تحويل-صيغة-الصورة | تحويل صيغة الصورة إلى JPG أو PNG مجانًا أونلاين | تحويل صيغة الصورة | |
+| ar | compress-image | ضغط-الصور | ضغط الصور مجانًا أونلاين - تصغير حجم صور JPG و PNG | ضغط الصور | |
+| ar | pdf-to-text | تحويل-pdf-إلى-نص | تحويل PDF إلى نص قابل للنسخ مجانًا - استخراج النص من PDF | تحويل PDF إلى نص | txt، نسخ النص من pdf |
+| ar | crop-image | قص-الصور | قص الصور أونلاين مجانًا - قص الصورة بمقاس محدد | قص الصور | قص الصورة 4×6، قص الصورة بشكل دائري |
+| ar | bates | ترقيم-ملفات-pdf | ترقيم ملفات PDF بتسلسل واحد مجانًا - ترقيم Bates | ترقيم ملفات PDF بتسلسل واحد | |
+| ar | compare | مقارنة-ملفين-pdf | مقارنة بين ملفين PDF مجانًا أونلاين - إظهار الفروق | مقارنة بين ملفين PDF | مقارنة ملفات pdf |
+| ar | redact | حذف-نص-من-pdf | حذف نص من ملف PDF نهائيًا مجانًا - طمس وإخفاء النص | حذف نص من ملف PDF نهائيًا | مسح الكتابة من pdf |
 
 - `convert-image`, pages for a pair of formats: slug `{a}-to-{b}` and `تحويل-{a}-إلى-{b}`. Titles "{A} to {B} converter free online - no sign-up" and "تحويل {A} إلى {B} مجانًا أونلاين - بجودة عالية". Pairs: png-to-jpg, jpg-to-png, webp-to-jpg, webp-to-png, jfif-to-jpg, avif-to-jpg. No page for HEIC.
 - `repair`: never "recover" by itself, and nothing that reads like getting a password back.

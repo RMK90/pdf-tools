@@ -2,6 +2,7 @@
 import {
   createPartsTranslator,
   createTranslator,
+  hasLegalPages,
   locales,
   type PageContent,
 } from '@pdf-tools/i18n';
@@ -9,11 +10,12 @@ import type { Page } from '@pdf-tools/tools';
 import Ads from '../components/Ads.astro';
 import Brand from '../components/Brand.astro';
 import LanguageSwitcher from '../components/LanguageSwitcher.astro';
+import LegalLink from '../components/LegalLink.astro';
 import Message from '../components/Message.astro';
 import { buildJsonLd, serialiseJsonLd } from '../lib/json-ld.ts';
 import { TOP_COLOUR } from '../lib/colours.ts';
 import { manifestPath } from '../lib/manifest.ts';
-import { absoluteUrl, config, defaultLocale, legalPath, revision, sourceUrl } from '../lib/site.ts';
+import { absoluteUrl, config, defaultLocale, revision, sourceUrl } from '../lib/site.ts';
 import { SHARE_SIZE, shareAlt, sharePath } from '../lib/share.ts';
 import '../styles/global.css';
 
@@ -107,12 +109,9 @@ const jsonLd = buildJsonLd({
                 </a>
               </li>
               <li>
-                <a
-                  href={encodeURI(legalPath('privacy', locale))}
-                  class="block py-2 hover:underline"
-                >
+                <LegalLink page="privacy" locale={locale} class="block py-2 hover:underline">
                   {t('nav.privacy')}
-                </a>
+                </LegalLink>
               </li>
             </ul>
           </nav>
@@ -131,16 +130,19 @@ const jsonLd = buildJsonLd({
         <a href="/THIRD_PARTY_NOTICES.txt" class="text-link">
           {t('footer.notices')}
         </a>
-        <a href={encodeURI(legalPath('about', locale))} class="text-link">
+        <LegalLink page="about" locale={locale} class="text-link">
           {t('footer.about')}
-        </a>
-        <a href={encodeURI(legalPath('privacy', locale))} class="text-link">
+        </LegalLink>
+        <LegalLink page="privacy" locale={locale} class="text-link">
           {t('footer.privacy')}
-        </a>
-        <a href={encodeURI(legalPath('terms', locale))} class="text-link">
+        </LegalLink>
+        <LegalLink page="terms" locale={locale} class="text-link">
           {t('footer.terms')}
-        </a>
+        </LegalLink>
         {config.flags.ads && <Ads locale={locale} />}
+        {!hasLegalPages(locale) && (
+          <p class="basis-full text-(--color-text-muted)">{t('footer.legalLanguage')}</p>
+        )}
       </div>
     </footer>
   </body>

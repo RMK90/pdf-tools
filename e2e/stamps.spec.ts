@@ -1,15 +1,16 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Frame, type Page } from '@playwright/test';
-import { createTranslator, locales, toolContent, type Locale } from '@pdf-tools/i18n';
+import { createTranslator, toolContent, type Locale } from '@pdf-tools/i18n';
 import * as mupdf from 'mupdf';
 import { fixture } from '../fixtures/index.ts';
 import { writtenFonts, writtenLines } from '../fixtures/written-text.ts';
 import { chooseFiles, openTool, pdfFile, resultLink, toolPages, unfold } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
 import { download, openPdf, press, tick } from './pages-ui.ts';
+import { toolLocales } from './site.ts';
 
 /** Watermarks, page numbers, headers and footers, see docs/tools/stamps.md. */
-const both = Object.keys(locales) as Locale[];
+const both = toolLocales;
 const WORK = { timeout: 30_000 };
 const ids = ['watermark', 'page-numbers', 'header-footer'] as const;
 
@@ -526,7 +527,7 @@ for (const [id, field] of [
   });
 }
 
-for (const locale of ['en', 'ar'] as const) {
+for (const locale of toolLocales) {
   test(`the places are laid out like the page, in ${locale}`, async ({ page }) => {
     const { frame } = await open(page, 'page-numbers', locale);
     const places = frame.locator('.chips:has(.place-page)');

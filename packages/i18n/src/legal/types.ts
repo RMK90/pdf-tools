@@ -1,5 +1,5 @@
 /**
- * A paragraph, or a list. Texts may hold {operator}, {email}, {hosting}, {law}, {source},
+ * A paragraph, or a list. Texts may hold {operator}, {email}, {hosting}, {law}, {languages}, {source},
  * {googlePartnerSites} and {googleAdSettings}, which the page fills in. {email}, {source} and the last
  * two become links.
  */
@@ -27,6 +27,7 @@ export const legalValues = [
   'email',
   'hosting',
   'law',
+  'languages',
   'source',
   'googlePartnerSites',
   'googleAdSettings',

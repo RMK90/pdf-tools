@@ -1,14 +1,14 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Frame, type Page } from '@playwright/test';
-import { createTranslator, isolate, locales, toolContent, type Locale } from '@pdf-tools/i18n';
+import { createTranslator, isolate, toolContent, type Locale } from '@pdf-tools/i18n';
 import { damageCases } from '../fixtures/damage-cases.ts';
 import { chooseFiles, fixtureFile, openTool, pdfFile, resultLink, toolPages } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
 import { download, openPdf, press } from './pages-ui.ts';
-import { config } from './site.ts';
+import { config, toolLocales } from './site.ts';
 
 /** Bringing back damaged files, see docs/tools/repair.md. */
-const both = Object.keys(locales) as Locale[];
+const both = toolLocales;
 const WORK = { timeout: 30_000 };
 
 const damaged = (name: string, fileName = 'broken.pdf') => {

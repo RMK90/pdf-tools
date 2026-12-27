@@ -213,7 +213,7 @@ function at2mb(): OwnText {
       `It kept every pixel too, at quality ${at.quality('calm')}. The original was ${at.before('calm')}.`,
       'Nearly everything the original is good for: large prints, cropping later, or handing it to a designer.',
     ],
-    { text: 'For any other limit, enter it on the main page:' },
+    { text: 'For any other limit, enter it on the main page: {page}' },
     [
       [
         'Can anyone tell a 2 MB photo from the original?',
@@ -264,7 +264,7 @@ function at480x640(): OwnText {
       {
         question: 'My form also limits the file size. How do I set both?',
         answer:
-          'Under “File size”, choose “Maximum size in KB”. The image keeps 480 by 640 pixels unless the limit is very low. The result shows its size.',
+          'Enter the limit under “Maximum size (KB)”. The image keeps 480 by 640 pixels unless the limit is very low. The result shows its size.',
       },
       {
         question: 'My image is smaller than that. Will it get sharper?',

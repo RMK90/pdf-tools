@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { expect, type Frame, type Locator, type Page } from '@playwright/test';
-import { createTranslator, locales, toolContent, type Locale } from '@pdf-tools/i18n';
+import { createTranslator, toolContent, type Locale } from '@pdf-tools/i18n';
 import * as mupdf from 'mupdf';
 import { FIELDS, photoJpeg } from '../fixtures/pictures.ts';
 import { openTool } from './frame.ts';
 import { press } from './pages-ui.ts';
-import { pages } from './site.ts';
+import { pages, toolLocales } from './site.ts';
 
 /** Helpers for the tests of tools that take pictures (docs/tools/images.md). */
 export const pathOf = (id: string, locale: Locale = 'en') => {
@@ -13,7 +13,7 @@ export const pathOf = (id: string, locale: Locale = 'en') => {
   if (found === undefined) throw new Error(`No page for ${id}`);
   return found.path;
 };
-export const both = Object.keys(locales) as Locale[];
+export const both = toolLocales;
 /** Encoding a photograph many times takes a while on a slow computer. */
 export const WORK = { timeout: 30_000 };
 

@@ -1,11 +1,11 @@
-import { locales, type Locale } from '@pdf-tools/i18n';
 import { expect, test, type Frame } from '@playwright/test';
 import { chooseFiles, openTool, pdfFile, toolPages, unfold } from './frame.ts';
 import { chooseWay, hideFiles, open, showFiles, tool } from './pages-ui.ts';
 import { filesFor } from './tool-files.ts';
+import { toolLocales } from './site.ts';
 
 /** Beside the page, one thing scrolls at most, see docs/tools/workspace.md. */
-const both = Object.keys(locales) as Locale[];
+const both = toolLocales;
 const WORK = { timeout: 30_000 };
 
 /** The boxes in the side panel, itself included, that hold more than they show. */

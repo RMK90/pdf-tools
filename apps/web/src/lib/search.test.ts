@@ -5,6 +5,7 @@ const tool = (...texts: string[]) => searchable(texts);
 
 test.each([
   ['capitals and accents', 'Résumé MERGE', 'resume merge'],
+  ['Spanish accents', 'Eliminar páginas, contraseña', 'eliminar paginas contrasena'],
   ['diacritics', 'دَمْج مَلفّات', 'دمج ملفات'],
   ['tatweel', 'دمــــج', 'دمج'],
   ['forms of alef', 'إضافة أرقام آخر ٱسم', 'اضافه ارقام اخر اسم'],

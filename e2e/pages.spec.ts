@@ -1,12 +1,14 @@
 import { expect, test } from '@playwright/test';
 import { locales } from '@pdf-tools/i18n';
-import { absolute, config, pages } from './site.ts';
+import { absolute, config, pages, siteLocales } from './site.ts';
 
 /** Width and height in the header of a PNG file. */
 const sizeOf = (png: Buffer) => [png.readUInt32BE(16), png.readUInt32BE(20)];
 
 for (const page of pages) {
-  test(`${page.path} has the right language, links and metadata`, async ({ page: browser }) => {
+  test(`${page.path} has the right language, links and metadata @once`, async ({
+    page: browser,
+  }) => {
     const response = await browser.goto(page.path);
     expect(response?.status()).toBe(200);
 
@@ -42,6 +44,15 @@ for (const page of pages) {
       ),
     });
 
+    // The menu of languages leads to the same page in each of the others, or to its home page.
+    const others = siteLocales.filter((locale) => locale !== page.locale);
+    for (const locale of others) {
+      await expect(browser.locator(`header nav a[hreflang=${locale}]`).last()).toHaveAttribute(
+        'href',
+        encodeURI(page.alternates[locale] ?? `/${locale}/`),
+      );
+    }
+
     const jsonLd = await browser.locator('script[type="application/ld+json"]').textContent();
     const parsed = JSON.parse(jsonLd ?? '') as { '@graph': { '@type': string; url?: string }[] };
     expect(parsed['@graph'][0]).toMatchObject({
@@ -65,16 +76,6 @@ for (const page of pages) {
         'allow-scripts allow-same-origin allow-downloads',
       );
       await expect(frame).not.toHaveAttribute('allow', /./);
-    }
-  });
-
-  test(`${page.path} switches to the same page in other languages`, async ({ page: browser }) => {
-    for (const [locale, path] of Object.entries(page.alternates)) {
-      if (locale === page.locale) continue;
-      await browser.goto(page.path);
-      await browser.locator(`header nav a[hreflang=${locale}]`).click();
-      await expect(browser).toHaveURL(new URL(path, browser.url()).href);
-      await expect(browser.locator('html')).toHaveAttribute('lang', locale);
     }
   });
 }

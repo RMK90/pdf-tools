@@ -118,9 +118,9 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm licences:check
 
-  # Side by side, in parts of about eight minutes. Chromium and the phone profile run every test, Firefox
-  # and WebKit those marked @cross: a flow of each tool, dragging, the keyboard, right to left, policies,
-  # golden files.
+  # Side by side, in parts of about eight minutes. Chromium runs every test, and the phone profile all but
+  # those marked @once, which only read what a page holds. Firefox and WebKit run those marked @cross: a
+  # flow of each tool, dragging, the keyboard, right to left, policies, golden files.
   e2e-browser:
     name: e2e (${{ matrix.project }}${{ matrix.part && format(' {0} of {1}', matrix.part, matrix.parts) }})
     needs: changes
@@ -135,8 +135,8 @@ jobs:
           - { project: chromium, part: 1, parts: 3 }
           - { project: chromium, part: 2, parts: 3 }
           - { project: chromium, part: 3, parts: 3 }
-          - { project: mobile, part: 1, parts: 2, packages: chromium }
-          - { project: mobile, part: 2, parts: 2, packages: chromium }
+          - { project: mobile, part: 1, parts: 2, packages: chromium, only: --grep-invert=@once }
+          - { project: mobile, part: 2, parts: 2, packages: chromium, only: --grep-invert=@once }
           - { project: dark, packages: chromium }
           - { project: firefox, only: --grep=@cross }
           - { project: webkit, only: --grep=@cross }

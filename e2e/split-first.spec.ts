@@ -1,13 +1,14 @@
 import { expect, test } from '@playwright/test';
-import { createTranslator, locales, type Locale } from '@pdf-tools/i18n';
+import { createTranslator } from '@pdf-tools/i18n';
 import { unzipSync } from 'fflate';
 import { chooseFiles, openTool, pdfFile, resultLink, toolPages } from './frame.ts';
 import { download, open, openPdf, pageNumbers, press, tool } from './pages-ui.ts';
+import { toolLocales } from './site.ts';
 
 /** What someone does who has never seen this tool: one cut, one button. */
 const tenPages = () => pdfFile('report.pdf', 10);
 
-for (const locale of Object.keys(locales) as Locale[]) {
+for (const locale of toolLocales) {
   for (const [width, height] of [
     [1280, 900],
     [390, 844],
@@ -45,7 +46,7 @@ for (const locale of Object.keys(locales) as Locale[]) {
   }
 }
 
-for (const locale of Object.keys(locales) as Locale[]) {
+for (const locale of toolLocales) {
   for (const [id, how] of [
     ['add-text', 'text.how'],
     ['header-footer', 'header.how'],

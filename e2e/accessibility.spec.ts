@@ -2,20 +2,20 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { groups } from '@pdf-tools/tools';
 import { toolPages } from './frame.ts';
-import { pages } from './site.ts';
+import { pages, siteLocales, toolLocales } from './site.ts';
 
 /** Every kind of page: the home page, the first tool of each group, the legal pages and the 404. */
 const addresses = [
   ...pages.filter((page) => page.id === 'home' || page.legal !== undefined),
   ...groups.flatMap((group) =>
-    ['en', 'ar'].flatMap(
+    toolLocales.flatMap(
       (locale) =>
         toolPages.find((page) => page.tool?.group === group && page.locale === locale) ?? [],
     ),
   ),
 ]
   .map(({ path }) => path)
-  .concat('/en/no-such-page/', '/ar/no-such-page/');
+  .concat(siteLocales.map((locale) => `/${locale}/no-such-page/`));
 
 for (const address of addresses) {
   for (const colorScheme of ['light', 'dark'] as const) {
