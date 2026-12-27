@@ -28,7 +28,7 @@ describe('defaults', () => {
     expect(loadSiteConfig({})).toEqual({
       siteEnv: 'development',
       SITE_NAME: 'PDF Tools',
-      locales: ['en', 'ar', 'es'],
+      locales: ['en', 'ar', 'es', 'fr'],
       defaultLocale: 'en',
       origins: {
         shell: 'http://localhost:4321',
@@ -282,7 +282,7 @@ describe('invalid input is rejected', () => {
     ['empty locale list', { SITE_LOCALES: '' }, /locales/],
     ['malformed locale', { SITE_LOCALES: 'en,not a locale' }, /locales/],
     ['repeated locale', { SITE_LOCALES: 'en,en' }, /locales/],
-    ['default locale outside the list', { SITE_DEFAULT_LOCALE: 'fr' }, /defaultLocale/],
+    ['default locale outside the list', { SITE_DEFAULT_LOCALE: 'ja' }, /defaultLocale/],
     ['origin that is not a URL', { TOOL_ORIGIN: 'tool' }, /origins\.tool/],
     ['origin with a path', { SHELL_ORIGIN: 'https://example.org/app' }, /origins\.shell/],
     ['origin that is not http', { API_ORIGIN: 'ftp://example.org' }, /origins\.api/],

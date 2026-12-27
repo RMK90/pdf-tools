@@ -29,6 +29,8 @@ const pages = [
   // Without a privacy page of its own.
   ['es/404.html', ''],
   ['es/manifest.webmanifest', ''],
+  ['fr/404.html', ''],
+  ['fr/manifest.webmanifest', ''],
   ['en/manifest.webmanifest', ''],
   ['ar/manifest.webmanifest', ''],
 ] as const;
