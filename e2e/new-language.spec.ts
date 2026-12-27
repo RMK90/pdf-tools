@@ -1,6 +1,6 @@
 import { expect, test, type Frame } from '@playwright/test';
-import { createTranslator, toolContent } from '@pdf-tools/i18n';
-import { chooseFiles, download, openTool, press, resultLink } from './frame.ts';
+import { countLine, createTranslator, longDate, toolContent } from '@pdf-tools/i18n';
+import { chooseFiles, download, openTool, pdfFile, press, resultLink } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
 import { openPdf, pageNumbers, rotations } from './pages-ui.ts';
 import { otherLocales, pages } from './site.ts';
@@ -70,6 +70,22 @@ for (const locale of otherLocales) {
       });
     });
   }
+
+  test(`header-footer, ${locale}: the words drawn into the file are of the language of the page`, async ({
+    page,
+  }) => {
+    const frame = await openTool(page, pageOf('header-footer', locale).path);
+    await chooseFiles(frame, [pdfFile('report.pdf', 3)]);
+    for (const name of ['header.start.date', 'header.start.count'] as const) {
+      await press(frame.getByRole('button', { name: t(name), exact: true }));
+    }
+    await press(frame.locator('[data-action=start]'));
+    await expect(resultLink(frame)).toBeVisible(WORK);
+    const pdf = openPdf(await download(page, frame));
+    const text = pdf.loadPage(1).toStructuredText('').asText();
+    expect(text).toContain(longDate(locale, new Date()));
+    expect(text).toContain(countLine(locale, 2, 3));
+  });
 
   const tools = pages.filter((page) => page.locale === locale && page.tool && !page.variant);
   for (const { id, path } of tools) {
