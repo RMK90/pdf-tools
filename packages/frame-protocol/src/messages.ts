@@ -22,8 +22,6 @@ export const errorCodes = [
   'too-large',
   'corrupt',
   'engine-failure',
-  'cap-reached',
-  'server-busy',
 ] as const;
 export type ErrorCode = (typeof errorCodes)[number];
 

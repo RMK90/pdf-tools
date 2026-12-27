@@ -42,17 +42,27 @@ for (const { path, locale } of pages.filter(({ id }) => id === 'home')) {
   });
 }
 
-for (const { path, locale, tool } of mergePages) {
-  test(`${path} offers to report a problem with the name of the tool`, async ({ page }) => {
+for (const { path, locale } of mergePages) {
+  test(`${path} leads to the address for a problem, which can be read and copied`, async ({
+    page,
+    browserName,
+  }) => {
     await page.goto(path);
     const t = createTranslator(locale);
     const link = page.getByRole('link', { name: t('tool.report') });
-    const { protocol, pathname, searchParams } = new URL((await link.getAttribute('href')) ?? '');
-    expect(protocol + pathname).toBe(`mailto:${config.operator.contactEmail}`);
-    const subject = searchParams.get('subject') ?? '';
-    expect(subject).toContain(toolContent[tool?.id ?? '']?.page[locale].h1);
-    expect(subject).toContain(config.SITE_NAME);
-    await expect(page.getByText(t('tool.reportNote'))).toBeVisible();
+    // Nothing beside the tool speaks of files that are sent.
+    await expect(page.locator('[data-part=report]')).toHaveText(t('tool.report'));
+    await link.click();
+    await expect(page).toHaveURL(/#contact$/);
+    const { contactEmail } = config.operator;
+    const address = page.getByRole('link', { name: contactEmail, exact: true });
+    await expect(address).toBeInViewport();
+    await expect(address).toHaveAttribute('href', `mailto:${contactEmail}`);
+    if (browserName !== 'chromium') return;
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.getByRole('button', { name: t('about.copy') }).click();
+    await expect(page.getByText(t('text.copied'))).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(contactEmail);
   });
 }
 
