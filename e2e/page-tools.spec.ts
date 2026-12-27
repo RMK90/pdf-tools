@@ -19,6 +19,7 @@ import {
   type Ui,
   press,
 } from './pages-ui.ts';
+import { toolLocales } from './site.ts';
 
 /** What each tool does by mouse or finger, and what the result must be. */
 const byPointer: Record<string, (page: Page, frame: Frame, ui: Ui) => Promise<void>> = {
@@ -327,7 +328,7 @@ test('a second file takes the place of the first, and files above the limit are 
   await expect(frame.locator('[data-file] [data-name]')).toHaveText(['other.pdf']);
 });
 
-for (const locale of ['en', 'ar'] as const) {
+for (const locale of toolLocales) {
   test(`a tool for one file asks for one file, in ${locale}`, async ({ page }) => {
     const t = createTranslator(locale);
     const frame = await openTool(page, tool('split', locale));

@@ -13,6 +13,7 @@ import {
   tool,
   type Ui,
 } from './pages-ui.ts';
+import { toolLocales } from './site.ts';
 
 /** The tile at a place in the grid, from 1. */
 const at = (frame: Frame, position: number) =>
@@ -64,7 +65,7 @@ async function carry(
 
 const isMobile = (name: string) => name === 'mobile';
 
-for (const locale of ['en', 'ar'] as const) {
+for (const locale of toolLocales) {
   const forward = locales[locale].dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
 
   test.describe(`reorder in ${locale}`, () => {

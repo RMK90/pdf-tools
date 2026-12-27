@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { sizeSlug } from './sizes.ts';
+import { slugsOf } from './addresses/index.ts';
 import type { ToolDefinition, VariantDefinition } from './types.ts';
 
 /** Tools that take or make pictures, see docs/tools/images.md. */
@@ -8,7 +8,7 @@ const inBrowser = { tier: 1, phase: 1, limits: { maxBytes: 500_000_000 } } as co
 export const imagesToPdf: ToolDefinition = {
   ...inBrowser,
   id: 'images-to-pdf',
-  slugs: { en: 'images-to-pdf', ar: 'تحويل-الصور-إلى-pdf' },
+  slugs: slugsOf('images-to-pdf'),
   group: 'convert',
   related: ['pdf-to-images', 'convert-image', 'resize-image', 'compress', 'merge'],
   next: ['compress', 'page-numbers', 'merge'],
@@ -25,7 +25,7 @@ export const imagesToPdf: ToolDefinition = {
   variantsAre: 'formats',
   variants: (['jpg', 'png', 'webp'] as const).map((format): VariantDefinition => ({
     id: format,
-    slugs: { en: `${format}-to-pdf`, ar: `تحويل-${format}-إلى-pdf` },
+    slugs: slugsOf(`images-to-pdf/${format}`),
     options: {},
   })),
 };
@@ -33,7 +33,7 @@ export const imagesToPdf: ToolDefinition = {
 export const pdfToImages: ToolDefinition = {
   ...inBrowser,
   id: 'pdf-to-images',
-  slugs: { en: 'pdf-to-images', ar: 'تحويل-pdf-إلى-صورة' },
+  slugs: slugsOf('pdf-to-images'),
   group: 'convert',
   related: ['images-to-pdf', 'pdf-to-text', 'extract-pages', 'resize-image', 'crop'],
   next: ['convert-image', 'compress-image', 'resize-image'],
@@ -52,7 +52,7 @@ export const pdfToImages: ToolDefinition = {
   variantsAre: 'formats',
   variants: (['jpg', 'png'] as const).map((format): VariantDefinition => ({
     id: format,
-    slugs: { en: `pdf-to-${format}`, ar: `تحويل-pdf-إلى-${format}` },
+    slugs: slugsOf(`pdf-to-images/${format}`),
     options: { format },
   })),
 };
@@ -61,7 +61,7 @@ export const convertImage: ToolDefinition = {
   ...inBrowser,
   id: 'convert-image',
   phase: 2,
-  slugs: { en: 'image-converter', ar: 'تحويل-صيغة-الصورة' },
+  slugs: slugsOf('convert-image'),
   group: 'convert',
   related: ['compress-image', 'resize-image', 'images-to-pdf', 'pdf-to-images'],
   next: ['images-to-pdf', 'compress-image', 'resize-image'],
@@ -81,7 +81,7 @@ export const convertImage: ToolDefinition = {
     ] as const
   ).map(([from, to]): VariantDefinition => ({
     id: `${from}-to-${to}`,
-    slugs: { en: `${from}-to-${to}`, ar: `تحويل-${from}-إلى-${to}` },
+    slugs: slugsOf(`convert-image/${from}-to-${to}`),
     options: { format: to },
   })),
 };
@@ -90,7 +90,7 @@ export const compressImage: ToolDefinition = {
   ...inBrowser,
   id: 'compress-image',
   phase: 2,
-  slugs: { en: 'compress-image', ar: 'ضغط-الصور' },
+  slugs: slugsOf('compress-image'),
   group: 'optimise',
   related: ['resize-image', 'convert-image', 'compress', 'images-to-pdf'],
   next: ['images-to-pdf', 'convert-image'],
@@ -118,7 +118,7 @@ export const cropImage: ToolDefinition = {
   ...inBrowser,
   id: 'crop-image',
   phase: 2,
-  slugs: { en: 'crop-image', ar: 'قص-الصور' },
+  slugs: slugsOf('crop-image'),
   group: 'edit',
   related: ['resize-image', 'compress-image', 'convert-image', 'images-to-pdf'],
   next: ['resize-image', 'compress-image', 'images-to-pdf'],
@@ -162,7 +162,7 @@ const pictureSizes = [
 export const resizeImage: ToolDefinition = {
   ...inBrowser,
   id: 'resize-image',
-  slugs: { en: 'resize-image', ar: 'تغيير-حجم-الصورة' },
+  slugs: slugsOf('resize-image'),
   group: 'optimise',
   related: ['compress-image', 'crop-image', 'convert-image', 'images-to-pdf', 'compress-to-size'],
   next: ['convert-image', 'crop-image', 'images-to-pdf'],
@@ -182,15 +182,12 @@ export const resizeImage: ToolDefinition = {
     // Sizes that upload forms often ask for.
     ...pictureSizes.map(([amount, unit]): VariantDefinition => ({
       id: `${String(amount)}${unit}`,
-      slugs: {
-        en: `resize-image-to-${String(amount)}${unit}`,
-        ar: `تصغير-حجم-الصورة-إلى-${sizeSlug(amount, unit)}`,
-      },
+      slugs: slugsOf(`resize-image/${String(amount)}${unit}`),
       options: { kilobytes: unit === 'kb' ? amount : amount * 1000 },
     })),
     {
       id: '480x640',
-      slugs: { en: 'resize-image-to-480x640', ar: 'تغيير-حجم-الصورة-إلى-480-640' },
+      slugs: slugsOf('resize-image/480x640'),
       options: { width: 480, height: 640 },
     },
   ],

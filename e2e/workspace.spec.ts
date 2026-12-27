@@ -1,8 +1,9 @@
 import { expect, test, type Frame, type Page } from '@playwright/test';
-import { locales, type Locale } from '@pdf-tools/i18n';
+import { type Locale } from '@pdf-tools/i18n';
 import { photoJpeg } from '../fixtures/pictures.ts';
 import { chooseFiles, fixtureFile, openTool, pdfFile, toolPages } from './frame.ts';
 import { picture } from './picture-ui.ts';
+import { toolLocales } from './site.ts';
 
 /** The layout of every tool with a page or picture to work on, see docs/tools/workspace.md. */
 const stageTools = toolPages.filter(
@@ -13,7 +14,7 @@ const windows = [
   { width: 390, height: 844 },
 ];
 const WORK = { timeout: 30_000 };
-const both = Object.keys(locales) as Locale[];
+const both = toolLocales;
 
 const fileFor = (id: string) =>
   id === 'crop-image'

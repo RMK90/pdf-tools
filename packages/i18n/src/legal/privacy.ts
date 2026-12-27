@@ -1,4 +1,4 @@
-import type { Locale } from '../locales.ts';
+import type { LegalLocale } from '../locales.ts';
 import type { LegalContent } from './types.ts';
 
 /**
@@ -19,7 +19,7 @@ export const statedPrivacyFacts = {
  * fine. That is no written legal opinion. The sentence on favourite and recent tools was added at the
  * owner's request on 2026-12-26 (S25).
  */
-export const privacy: LegalContent<Locale> = {
+export const privacy: LegalContent<LegalLocale> = {
   en: {
     title: 'Privacy',
     description:

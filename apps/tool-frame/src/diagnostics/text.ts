@@ -1,4 +1,4 @@
-import type { Locale } from '@pdf-tools/i18n';
+import type { Locale } from '@pdf-tools/i18n/words';
 
 /** Texts of the panel. Not in the catalogues, which every build carries. */
 export const diagnosticsText: Readonly<Record<Locale, DiagnosticsText>> = {

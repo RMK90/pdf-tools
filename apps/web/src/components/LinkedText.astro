@@ -1,0 +1,20 @@
+---
+import { LINK } from '@pdf-tools/i18n';
+import type { Page } from '@pdf-tools/tools';
+import { contentOf } from '../lib/site.ts';
+
+interface Props {
+  /** One sentence with "{page}" where the link goes. Languages put it in different places. */
+  text: string;
+  to: Page;
+}
+
+const { text, to } = Astro.props;
+const [before, after] = text.split(LINK);
+---
+
+{before}
+<a href={encodeURI(to.path)} class="text-link font-semibold">
+  {contentOf(to).h1}
+</a>
+{after}

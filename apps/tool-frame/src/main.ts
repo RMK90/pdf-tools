@@ -6,11 +6,12 @@ import {
   type FrameMessage,
   type ShellMessage,
 } from '@pdf-tools/frame-protocol';
-import { isLocale, locales, type Locale } from '@pdf-tools/i18n';
+import { isLocale, locales, useCatalogue, type Locale } from '@pdf-tools/i18n/words';
 import type { EngineSession } from '@pdf-tools/pdf-core';
 import { boldTextFonts, startEngine, textFonts } from '@pdf-tools/pdf-core/browser';
-import type { FrameTool } from '@pdf-tools/tools';
+import type { FrameText, FrameTool } from '@pdf-tools/tools';
 import { fillsWindow, mountTool, unmountTool } from '@pdf-tools/ui';
+import { loadWords } from 'virtual:words';
 import { nextTools } from './next.ts';
 import { readStampPicture } from './pictures/decode.ts';
 import { pageFonts } from './page-fonts.ts';
@@ -38,12 +39,25 @@ function placeOfTool(): Element {
   return root;
 }
 
+/** The one language of the page, and what every tool says in it. */
+interface Language {
+  readonly locale: Locale;
+  readonly texts: Readonly<Record<string, FrameText>>;
+}
+
+function textOf({ texts, locale }: Language, tool: string): FrameText {
+  const text = texts[tool];
+  if (text === undefined) throw new Error(`The tool "${tool}" has no text for "${locale}"`);
+  return text;
+}
+
 /** Shows a tool in the frame. */
 function show(
   tool: FrameTool,
-  locale: Locale,
+  language: Language,
   { variant, perf }: Pick<ShellMessage, 'variant' | 'perf'>,
 ): Workspace {
+  const { locale } = language;
   const root = placeOfTool();
   const maxBytes = Math.min(tool.limits.maxBytes, __LIMITS__.refuseAboveBytes);
   let session: EngineSession | undefined;
@@ -76,6 +90,7 @@ function show(
   const { desktop, mobile } = __LIMITS__;
   mountTool(root, {
     tool,
+    labels: textOf(language, tool.id).labels,
     model: workspace,
     locale,
     maxBytes,
@@ -91,9 +106,9 @@ function show(
           tool,
           tools,
           workspace.results().map(({ type }) => type),
-        ).map(({ id, text }) => ({ id, name: text[locale]?.name ?? '' })),
+        ).map(({ id }) => ({ id, name: textOf(language, id).name })),
       open: (id) => {
-        goOn(workspace, id, locale);
+        goOn(workspace, id, language);
       },
     },
   });
@@ -135,12 +150,18 @@ function waitForShell(): void {
       const { locale } = message;
       const tool = findTool(message.tool);
       // Once a tool is in use, a script on the shell page must not be able to reset it.
-      if (isShown || !isLocale(locale) || tool === undefined) return;
+      const load = isLocale(locale) ? loadWords[locale] : undefined;
+      if (isShown || !isLocale(locale) || load === undefined || tool === undefined) return;
       isShown = true;
 
       page.lang = locale;
       page.dir = locales[locale].dir;
-      start(tool, locale, message);
+      // The page asks for these words by itself, see "vite.config.ts". If they cannot be loaded, the
+      // frame says nothing, and the page around it offers to try again.
+      void load().then(({ catalogue, texts }) => {
+        useCatalogue(locale, catalogue);
+        start(tool, { locale, texts }, message);
+      });
     },
   });
 }
@@ -150,11 +171,11 @@ let stopReports = () => {};
 
 function start(
   tool: FrameTool,
-  locale: Locale,
+  language: Language,
   message: Pick<ShellMessage, 'variant' | 'perf'>,
 ): Workspace {
-  document.title = tool.text[locale]?.h1 ?? '';
-  const workspace = show(tool, locale, message);
+  document.title = textOf(language, tool.id).h1;
+  const workspace = show(tool, language, message);
   const stops = [reportStatus(workspace), reportHeight(workspace, message.perf === true)];
   stopReports = () => {
     for (const stop of stops) stop();
@@ -167,7 +188,7 @@ function start(
  * one tool to the other in the memory of this page and are stored nowhere. The page around the frame
  * hears only which tool it is, to show its texts.
  */
-function goOn(from: Workspace, id: string, locale: Locale): void {
+function goOn(from: Workspace, id: string, language: Language): void {
   const tool = findTool(id);
   const files = from.results();
   if (tool === undefined || files.length === 0) return;
@@ -176,7 +197,7 @@ function goOn(from: Workspace, id: string, locale: Locale): void {
   const root = placeOfTool();
   unmountTool(root);
   tellShell({ type: 'open', tool: id });
-  start(tool, locale, {}).add(files);
+  start(tool, language, {}).add(files);
   // The button that was clicked is gone.
   root.querySelector<HTMLElement>('input[type=file]')?.focus();
 }

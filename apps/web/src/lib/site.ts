@@ -1,13 +1,17 @@
 import { loadSiteConfig, privacyFacts } from '@pdf-tools/config';
 import { sourceRevision } from '@pdf-tools/config/revision';
 import {
+  createTranslator,
+  hasLegalPages,
   isLocale,
+  languageList,
   legalContent,
   legalContentWithAds,
   statedPrivacyFacts,
   statedPrivacyFactsWithAds,
   toolContent,
   type LegalId,
+  type LegalText,
   type Locale,
   type PageContent,
 } from '@pdf-tools/i18n';
@@ -31,7 +35,7 @@ export const facts = privacyFacts(
   tools.map(({ tier }) => tier),
 );
 /** The privacy page has a text for each state, and each text says what must be true for it. */
-export const legalTexts = config.flags.ads ? legalContentWithAds : legalContent;
+const legalTexts = config.flags.ads ? legalContentWithAds : legalContent;
 const stated = config.flags.ads ? statedPrivacyFactsWithAds : statedPrivacyFacts;
 const drift = privacyDrift(stated, facts);
 if (drift.length > 0) {
@@ -52,12 +56,30 @@ export function listedTools(locale: Locale) {
   );
 }
 
-/** The path of a legal page, for the links at the bottom of every page. */
-export function legalPath(id: LegalId, locale: Locale): string {
-  const found = pages.find((page) => page.legal === id && page.locale === locale);
-  if (found === undefined) throw new Error(`No page "${id}" in "${locale}"`);
-  return found.path;
+/** A page about the site. The privacy page and the terms are in English where there is no own one. */
+export function legalPage(id: LegalId, locale: Locale): Page {
+  const all = pages.filter((page) => page.legal === id);
+  const found =
+    all.find((page) => page.locale === locale) ?? all.find((one) => one.locale === 'en');
+  if (found === undefined) throw new Error(`No page "${id}" for "${locale}"`);
+  return found;
 }
+
+export function legalTextOf(id: LegalId, locale: Locale): LegalText {
+  if (id === 'about') return legalTexts.about[locale];
+  if (!hasLegalPages(locale)) throw new Error(`"${id}" is not written in this language`);
+  return legalTexts[id][locale];
+}
+
+/** The same page in the other languages, or their home pages where it is not written in them. */
+export const otherLanguages = (page: Page): { locale: Locale; path: string }[] =>
+  siteLocales
+    .filter((locale) => locale !== page.locale)
+    .map((locale) => ({ locale, path: page.alternates[locale] ?? `/${locale}/` }));
+
+/** The description of the home page, which the site as an app has too. */
+export const homeDescription = (locale: Locale): string =>
+  createTranslator(locale)('home.description', { languages: languageList(locale, siteLocales) });
 
 /** The frame document of a tool page: on the tool origin, at the same path. */
 export function frameUrl({ path }: Page): string {

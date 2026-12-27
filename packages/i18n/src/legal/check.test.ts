@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { checkLegal, splitLegal } from './check.ts';
-import { legalContent, legalContentWithAds } from './index.ts';
+import { legalContent, legalContentWithAds, legalProblems } from './index.ts';
+import { legalLocales } from '../locales.ts';
 import type { LegalText } from './types.ts';
 
 const text = (change: Partial<LegalText> = {}): LegalText => ({
@@ -16,13 +17,12 @@ const section = (body: LegalText['sections'][number]['body'], id = 'one') => ({
 });
 
 test('the legal pages say the same things in every language', () => {
-  expect(checkLegal(legalContent, ['en', 'ar'])).toEqual([]);
-  expect(checkLegal(legalContentWithAds, ['en', 'ar'])).toEqual([]);
+  expect(legalProblems()).toEqual([]);
 });
 
 test('with ads, only the section on them and the line on cookies are another text', () => {
   expect(legalContentWithAds.terms).toBe(legalContent.terms);
-  for (const locale of ['en', 'ar'] as const) {
+  for (const locale of legalLocales) {
     const without = legalContent.privacy[locale];
     const withAds = legalContentWithAds.privacy[locale];
     expect({ ...withAds, sections: [] }).toEqual({ ...without, sections: [] });

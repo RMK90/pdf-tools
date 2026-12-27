@@ -1,9 +1,13 @@
 import { formatMessage, formatParts, type Catalogue, type MessagePart } from './format.ts';
 import type { Locale } from './locales.ts';
-import { ar } from './messages/ar.ts';
-import { en } from './messages/en.ts';
+import type { en } from './messages/en.ts';
 
-export const catalogues = { en, ar } as const satisfies Record<Locale, Catalogue>;
+const known = new Map<Locale, Catalogue>();
+
+/** Gives the translators the messages of a language. Needed once, before its first translator. */
+export function useCatalogue(locale: Locale, catalogue: Catalogue): void {
+  known.set(locale, catalogue);
+}
 
 export type MessageKey = keyof typeof en;
 
@@ -32,8 +36,10 @@ export interface Device {
 }
 
 const messageOf = (locale: Locale, key: MessageKey, { isTouch = false }: Device) => {
-  const catalogue: Catalogue = catalogues[locale];
-  return (isTouch ? catalogue[`${key}.tap`] : undefined) ?? catalogues[locale][key];
+  const catalogue = known.get(locale);
+  const message = (isTouch ? catalogue?.[`${key}.tap`] : undefined) ?? catalogue?.[key];
+  if (message === undefined) throw new Error(`No message "${key}" in "${locale}"`);
+  return message;
 };
 
 export function createTranslator(locale: Locale, device: Device = {}): Translate {

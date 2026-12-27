@@ -1,6 +1,6 @@
-import { createTranslator, locales, type Locale } from '@pdf-tools/i18n';
+import { locales, type Locale } from '@pdf-tools/i18n';
 import { TOP_COLOUR } from './colours.ts';
-import { config } from './site.ts';
+import { config, homeDescription } from './site.ts';
 
 /** The committed icons for the site as an app, see scripts/design/pictures.ts. */
 export const APP_ICONS = [
@@ -22,7 +22,7 @@ export function webManifest(locale: Locale) {
     id: home,
     name: config.SITE_NAME,
     short_name: config.SITE_NAME,
-    description: createTranslator(locale)('home.description'),
+    description: homeDescription(locale),
     lang: locale,
     dir: locales[locale].dir,
     start_url: home,

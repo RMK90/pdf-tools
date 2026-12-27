@@ -1,13 +1,14 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Frame, type Page } from '@playwright/test';
-import { createTranslator, locales, toolContent, type Locale } from '@pdf-tools/i18n';
+import { createTranslator, toolContent, type Locale } from '@pdf-tools/i18n';
 import { AWKWARD_PASSWORD, fixture } from '../fixtures/index.ts';
 import { chooseFiles, fixtureFile, openTool, pdfFile, resultLink, toolPages } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
 import { download, openPdf, press } from './pages-ui.ts';
+import { toolLocales } from './site.ts';
 
 /** Locking and unlocking, see docs/tools/protection.md. */
-const both = Object.keys(locales) as Locale[];
+const both = toolLocales;
 /** Keys of AES-256 are slow to make by design. */
 const WORK = { timeout: 30_000 };
 

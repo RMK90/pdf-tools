@@ -1,3 +1,4 @@
+import { longDate, type Locale } from '@pdf-tools/i18n/words';
 import type { RemoteEngine } from '@pdf-tools/pdf-core';
 import {
   keptPages,
@@ -64,10 +65,9 @@ export const stampPlanners = {
 
   'header-footer': (_engine, { options, pages }) => {
     const wanted = options as unknown as HeaderFooterOptions;
-    // By the direction of the document, which says more about its language than the page does.
-    const language = wanted.direction === 'rtl' ? 'ar' : 'en';
-    const date = new Intl.DateTimeFormat(`${language}-u-nu-latn`, { dateStyle: 'long' });
-    return Promise.resolve(headerFooterPlan(wanted, pages.shapes, date.format(new Date())));
+    return Promise.resolve(
+      headerFooterPlan(wanted, pages.shapes, longDate(options['language'] as Locale, new Date())),
+    );
   },
 } satisfies Record<string, StampPlanner>;
 

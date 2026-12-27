@@ -10,7 +10,7 @@ export const en = {
   'home.title': 'Free and private PDF tools',
   'home.pageTitle': 'Free PDF tools online - merge, compress, convert, no sign-up',
   'home.description':
-    'Free PDF tools to merge, compress, convert and sign, in English and Arabic, with no sign-up. Your documents are never shared with third parties.',
+    'Free PDF tools to merge, compress, convert and sign, in {languages}, with no sign-up. Your documents are never shared with third parties.',
   'home.intro':
     'Merge, compress, sign and convert PDFs for free. No account, and your documents are never shared with third parties.',
   'home.eyebrow': 'Runs in your browser',
@@ -23,8 +23,10 @@ export const en = {
   'home.pointUploadsText': 'Your files stay on your device.',
   'home.pointAccount': 'No account',
   'home.pointAccountText': 'Open a tool and use it.',
-  'home.pointLanguages': 'English and Arabic',
+  'home.pointLanguages': '{languages}',
+  // For a site in two languages, and for one in more.
   'home.pointLanguagesText': 'Every tool, in both languages.',
+  'home.pointLanguagesMany': 'Every tool, in every language.',
   'search.label': 'Find a tool',
   'search.placeholder': 'Try “compress to 200 KB”',
   'search.found': { one: '{count} tool found.', other: '{count} tools found.' },
@@ -54,7 +56,7 @@ export const en = {
   'tool.related': 'Related tools',
   'tool.notStarted': "The tool didn't load. Check your connection.",
   'tool.retry': 'Try again',
-  'tool.tryRepair': 'This file is damaged. You may be able to fix it here:',
+  'tool.tryRepair': 'This file is damaged. You may be able to fix it here: {page}',
   'tool.readMore': 'Read more',
   'tool.readLess': 'Show less',
   'tool.faq': 'Frequently asked questions',
@@ -292,6 +294,10 @@ export const en = {
   'parts.leaveOut': 'Leave out',
   'parts.leftOut': 'Left out',
   'parts.none': 'Your new files will be listed here.',
+  // Between the files of that line, and after the last when there are more.
+  'parts.listNext': '{list} · {file}',
+  'parts.listMore': '{list} …',
+  'parts.pagesMore': '{pages}…',
   'parts.summary': { one: '{count} file: {list}', other: '{count} files: {list}' },
   'parts.needsCut': 'Cut the PDF in at least one place.',
   'parts.needsFile': 'Keep at least one file.',
@@ -605,6 +611,8 @@ export const en = {
   'footer.about': 'About',
   'footer.privacy': 'Privacy',
   'footer.terms': 'Terms',
+  // Shown only in a language that these pages are not written in.
+  'footer.legalLanguage': 'The privacy page and the terms are in English.',
   'footer.privacySettings': 'Privacy settings',
   'legal.updated': 'Last updated: {date}',
   'legal.source': 'this version of the source code',

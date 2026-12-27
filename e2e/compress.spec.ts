@@ -8,7 +8,7 @@ import { formatBytes, formatSaving } from '../packages/ui/src/format.ts';
 import { chooseFiles, fixtureFile, openTool, resultLink } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
 import { press, tick } from './pages-ui.ts';
-import { pages } from './site.ts';
+import { pages, toolLocales } from './site.ts';
 
 const toolPages = pages.filter(({ id }) => id === 'compress' || id === 'compress-to-size');
 const pageOf = (id: string, locale: Locale = 'en') => {
@@ -82,7 +82,7 @@ const photos = fixture('photos').make();
 /** Searching for a size makes several versions, which takes a while in a busy browser. */
 const WORK = { timeout: 30_000 };
 
-for (const locale of ['en', 'ar'] as const) {
+for (const locale of toolLocales) {
   test.describe(`compress, in ${locale}`, () => {
     const path = pageOf('compress', locale);
 

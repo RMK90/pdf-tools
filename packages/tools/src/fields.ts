@@ -33,6 +33,8 @@ export type OptionField = (
   readonly shownWhen?: ShownWhen;
   /** Folded away under "More options". */
   readonly isExtra?: true;
+  /** Never shown, since the other options leave no choice. It keeps its value. */
+  readonly isHidden?: true;
 };
 
 interface JsonProperty {

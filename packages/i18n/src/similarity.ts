@@ -3,6 +3,9 @@ import type { PageContent } from './content/types.ts';
 /** Words in a row that count as the same text when two pages have them. */
 const RUN = 4;
 
+/** Where a sentence names another page, see "Question" in "content/types.ts". */
+export const LINK = '{page}';
+
 /** What a page says between its header and its links, as one text. */
 export function bodyText({ h1, intro, howTo, details, faq, goodToKnow }: PageContent): string {
   return [
@@ -15,7 +18,7 @@ export function bodyText({ h1, intro, howTo, details, faq, goodToKnow }: PageCon
           details.heading,
           details.note,
           ...details.items.flatMap(({ name, text }) => [name, text]),
-          details.next.text,
+          details.next.text.replace(LINK, ''),
         ]),
     ...faq.flatMap(({ question, answer }) => [question, answer]),
     ...goodToKnow,

@@ -1,4 +1,4 @@
-import type { Locale } from '../locales.ts';
+import type { LegalLocale } from '../locales.ts';
 import { privacy, statedPrivacyFacts } from './privacy.ts';
 import type { LegalBlock, LegalContent, LegalSection } from './types.ts';
 
@@ -10,7 +10,7 @@ export const statedPrivacyFactsWithAds = {
 } as const;
 
 /** Written by the owner on 2026-12-25 (D-105). */
-const cookies: Record<Locale, { readonly from: string; readonly to: string }> = {
+const cookies: Record<LegalLocale, { readonly from: string; readonly to: string }> = {
   en: {
     from: 'We set no cookies.',
     to: 'We set no cookies of our own. Google sets cookies for ads, as the next section explains.',
@@ -20,7 +20,7 @@ const cookies: Record<Locale, { readonly from: string; readonly to: string }> = 
     to: 'لا نضع نحن أي ملفات تعريف ارتباط (كوكيز). تضع Google ملفاتها من أجل الإعلانات، كما يشرح القسم التالي.',
   },
 };
-const ads: Record<Locale, LegalSection> = {
+const ads: Record<LegalLocale, LegalSection> = {
   en: {
     id: 'third-parties',
     heading: 'Ads, and what Google receives',
@@ -47,7 +47,7 @@ const ads: Record<Locale, LegalSection> = {
   },
 };
 
-const withAds = (locale: Locale) => {
+const withAds = (locale: LegalLocale) => {
   const { from, to } = cookies[locale];
   const line = (block: LegalBlock): LegalBlock =>
     typeof block === 'string' ? block : block.map((item) => (item === from ? to : item));
@@ -60,4 +60,4 @@ const withAds = (locale: Locale) => {
 };
 
 /** The privacy page of a site with ads: the other one, with what ads change in it. */
-export const privacyWithAds: LegalContent<Locale> = { en: withAds('en'), ar: withAds('ar') };
+export const privacyWithAds: LegalContent<LegalLocale> = { en: withAds('en'), ar: withAds('ar') };

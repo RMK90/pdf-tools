@@ -28,7 +28,7 @@ import {
   sizeOf,
   WORK,
 } from './picture-ui.ts';
-import { pages } from './site.ts';
+import { pages, toolLocales } from './site.ts';
 
 /** Converting and compressing pictures, see docs/tools/images.md. */
 const inside = (zip: Uint8Array) => unzipSync(new Uint8Array(zip));
@@ -162,7 +162,7 @@ const sources: Readonly<Record<string, () => Uint8Array>> = {
   jfif: () => photoJpeg({}),
 };
 for (const { id, path, locale, variant } of pages.filter(
-  (one) => one.tool?.id === 'convert-image' && one.variant,
+  (one) => one.tool?.id === 'convert-image' && one.variant && toolLocales.includes(one.locale),
 )) {
   test(`${path} makes its format of its format, without any network activity @cross`, async ({
     page,

@@ -5,9 +5,10 @@ import { comparedPdf } from '../fixtures/compare.ts';
 import { chooseFiles, download, draw, openTool, resultLink, toolPages } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
 import { openPdf, press } from './pages-ui.ts';
+import { toolLocales } from './site.ts';
 
 /** What is under a box goes for good, see docs/tools/redact.md. */
-const both = Object.keys(locales) as Locale[];
+const both = toolLocales;
 const WORK = { timeout: 30_000 };
 const NAME = 'Miriam Haddad';
 

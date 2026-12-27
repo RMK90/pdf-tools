@@ -1,16 +1,29 @@
 ---
-import { createPartsTranslator, createTranslator } from '@pdf-tools/i18n';
+import {
+  capitalised,
+  createPartsTranslator,
+  createTranslator,
+  languageList,
+} from '@pdf-tools/i18n';
 import { groupTools, type Page } from '@pdf-tools/tools';
 import AdColumn from '../../components/AdColumn.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import GroupPanel from '../../components/GroupPanel.astro';
 import Icon from '../../components/Icon.astro';
+import LegalLink from '../../components/LegalLink.astro';
 import Message from '../../components/Message.astro';
 import ToolSearch from '../../components/ToolSearch.astro';
 import YourTools from '../../components/YourTools.astro';
 import Base from '../../layouts/Base.astro';
 import { showsAd } from '../../lib/ads.ts';
-import { legalPath, listedTools, pages, revision, sourceUrl } from '../../lib/site.ts';
+import {
+  homeDescription,
+  listedTools,
+  pages,
+  revision,
+  siteLocales,
+  sourceUrl,
+} from '../../lib/site.ts';
 
 export function getStaticPaths() {
   return pages
@@ -30,14 +43,18 @@ const source = createPartsTranslator(locale)('home.promiseSource', {
   revision: revision.slice(0, 7),
 });
 const side = ['home-side', 'home-side-lower'];
+const languages = languageList(locale, siteLocales);
 const points = [
   { title: t('home.pointUploads'), text: t('home.pointUploadsText') },
   { title: t('home.pointAccount'), text: t('home.pointAccountText') },
-  { title: t('home.pointLanguages'), text: t('home.pointLanguagesText') },
+  {
+    title: capitalised(locale, t('home.pointLanguages', { languages })),
+    text: t(siteLocales.length > 2 ? 'home.pointLanguagesMany' : 'home.pointLanguagesText'),
+  },
 ];
 ---
 
-<Base page={page} text={{ title: t('home.pageTitle'), description: t('home.description') }}>
+<Base page={page} text={{ title: t('home.pageTitle'), description: homeDescription(locale) }}>
   <section data-zone="top" aria-labelledby="home-title" class="border-b border-(--color-border)">
     <div class="page grid items-center gap-10 py-10 md:py-13 lg:grid-cols-[minmax(0,1fr)_22.5rem]">
       <div class="flex flex-col gap-5">
@@ -70,9 +87,9 @@ const points = [
           </li>
         </ul>
         <p class="border-t border-(--color-border) pt-3">
-          <a href={encodeURI(legalPath('privacy', locale))} class="text-link font-semibold">
+          <LegalLink page="privacy" locale={locale} class="text-link font-semibold">
             {t('home.promiseMore')}
-          </a>
+          </LegalLink>
         </p>
       </section>
     </div>

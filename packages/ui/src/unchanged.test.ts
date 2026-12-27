@@ -2,7 +2,7 @@ import type { ToolRunner } from '@pdf-tools/tools';
 import { describe, expect, test } from 'vitest';
 import type { FileEntry, OptionValues, PictureFormat, PixelSize, ToolState } from './model.ts';
 import { editPages, initialPages, type PageEdit } from './pages.ts';
-import { freeFormat, unchangedProblem } from './unchanged.ts';
+import { suggestedFormat, unchangedProblem } from './unchanged.ts';
 
 const shapes = Array.from({ length: 4 }, () => ({ width: 1, height: 1 }));
 const picture = (format?: PictureFormat, pixels: PixelSize = { width: 200, height: 100 }) =>
@@ -100,9 +100,10 @@ test.each<[readonly (PictureFormat | undefined)[], PictureFormat]>([
   [['jpg'], 'png'],
   [['png'], 'jpg'],
   [['webp'], 'jpg'],
-  [['jpg', 'png'], 'webp'],
+  [['jpg', 'jpg'], 'png'],
+  [['jpg', 'png'], 'jpg'],
   [[undefined], 'jpg'],
   [['jpg', 'png', 'webp'], 'jpg'],
-])('of %j the first free format is %s', (formats, expected) => {
-  expect(freeFormat(formats.map((format) => picture(format)))).toBe(expected);
+])('for %j the choice begins with %s', (formats, expected) => {
+  expect(suggestedFormat(formats.map((format) => picture(format)))).toBe(expected);
 });

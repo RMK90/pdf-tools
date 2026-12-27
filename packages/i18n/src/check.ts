@@ -1,5 +1,6 @@
 import type { Details, PageContent, ToolContent, ToolLabels } from './content/types.ts';
 import type { Catalogue, Message } from './format.ts';
+import { LINK } from './similarity.ts';
 
 /** Compares every catalogue with the reference one and returns a line for each problem. */
 export function checkCatalogues(
@@ -143,8 +144,8 @@ function checkPage(
     if (leadsTo(text.faq) !== leadsTo(reference?.faq)) {
       problems.push('"faq" leads to other tools than in the reference');
     }
-    if (text.faq?.some(({ next }) => next !== undefined && isBlank(next.text))) {
-      problems.push('"faq" has a link without words before it');
+    if (text.faq?.some(({ next }) => next !== undefined && !hasLink(next.text))) {
+      problems.push(`"faq" has a sentence without one "${LINK}", or with nothing else`);
     }
     problems.push(...checkDetails(text.details, reference?.details));
     return problems.map((problem) => `${id} (${locale}): ${problem}`);
@@ -162,6 +163,7 @@ function checkDetails(details: Details | undefined, reference: Details | undefin
   if (items.length !== (reference?.items.length ?? 0)) {
     problems.push('"details" has another number of items');
   }
+  if (!hasLink(next.text)) problems.push(`"details" leads on without one "${LINK}"`);
   if (next.variant !== reference?.next.variant) problems.push('"details" leads to another page');
   return problems;
 }
@@ -177,6 +179,12 @@ function checkLabels(
       .filter((name) => isBlank(byLocale[locale]?.[name]))
       .map((name) => `${id} (${locale}): label "${name}" is missing or blank`),
   );
+}
+
+/** A sentence with words of its own and one place for the link. */
+function hasLink(text: string): boolean {
+  const pieces = text.split(LINK);
+  return pieces.length === 2 && !isBlank(pieces.join(''));
 }
 
 function isBlank(text: string | undefined): boolean {

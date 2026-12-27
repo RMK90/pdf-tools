@@ -1,10 +1,10 @@
-import { locales, type Locale } from '@pdf-tools/i18n';
 import { expect, test, type Frame, type Page } from '@playwright/test';
 import { pdfFile } from './frame.ts';
 import { open, swipe, tool } from './pages-ui.ts';
+import { toolLocales } from './site.ts';
 
 /** On a phone the pages of a file scroll with the page itself, and nothing scrolls in it. */
-const both = Object.keys(locales) as Locale[];
+const both = toolLocales;
 const COLUMNS = {
   'extract-pages': 3,
   'delete-pages': 3,

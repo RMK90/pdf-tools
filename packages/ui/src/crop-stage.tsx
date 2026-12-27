@@ -1,4 +1,4 @@
-import { isolate, type ToolLabels } from '@pdf-tools/i18n';
+import { isolate, type ToolLabels } from '@pdf-tools/i18n/words';
 import type { SeenBox } from '@pdf-tools/pdf-core';
 import type { OptionField } from '@pdf-tools/tools';
 import type { ComponentChildren } from 'preact';

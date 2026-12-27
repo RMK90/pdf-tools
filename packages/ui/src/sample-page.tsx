@@ -1,4 +1,4 @@
-import { isolate } from '@pdf-tools/i18n';
+import { isolate } from '@pdf-tools/i18n/words';
 import { useEffect, useState } from 'preact/hooks';
 import { formatPixels } from './format.ts';
 import type { PixelSize, Thumbnail, ToolModel } from './model.ts';

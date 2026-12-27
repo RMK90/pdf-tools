@@ -7,6 +7,7 @@ import {
   strictTransport,
   type SiteConfig,
 } from '@pdf-tools/config';
+import { hasLegalPages, isLocale } from '@pdf-tools/i18n';
 import { publishedTools, tools } from '@pdf-tools/tools';
 
 /** Text files of a build, by path relative to its folder, with "/" between folders. */
@@ -119,9 +120,10 @@ function privacyProblems(files: BuiltFiles, config: SiteConfig): string[] {
     const facts = /data-privacy-facts="([^"]*)"/.exec(text)?.[1];
     return facts === undefined ? [] : [{ name, facts: facts.replace(/&#34;|&quot;/g, '"') }];
   });
-  if (stated.length !== config.locales.length) {
+  const written = config.locales.filter((locale) => isLocale(locale) && hasLegalPages(locale));
+  if (stated.length !== written.length) {
     return [
-      `${String(stated.length)} privacy pages, expected one for each of ${String(config.locales.length)} languages`,
+      `${String(stated.length)} privacy pages, expected one for each of ${String(written.length)} languages`,
     ];
   }
   return stated

@@ -1,3 +1,4 @@
+import { countLine, locales, type Locale } from '@pdf-tools/i18n/words';
 import type { RemoteContent, StampPlace } from '@pdf-tools/pdf-core';
 import {
   batesNumber,
@@ -25,7 +26,7 @@ const EDGE = 24;
 
 export interface PageNumberOptions {
   readonly position: `${'top' | 'bottom'}-${Across}`;
-  readonly format: 'number' | 'of' | 'words-en' | 'words-ar';
+  readonly format: 'number' | 'of' | `words-${Locale}`;
   readonly digits: Digits;
   readonly start: number;
   /** Counted from 1. Pages before it get no number. */
@@ -36,14 +37,15 @@ export interface PageNumberOptions {
   readonly bold: boolean;
 }
 
-const FORMATS: Readonly<
-  Record<PageNumberOptions['format'], (page: number, last: number) => string>
-> = {
-  number: (page) => String(page),
-  of: (page, last) => `${String(page)} / ${String(last)}`,
-  'words-en': (page, last) => `Page ${String(page)} of ${String(last)}`,
-  'words-ar': (page, last) => `صفحة ${String(page)} من ${String(last)}`,
-};
+/** Of a format in words, which has the direction of its language. */
+const languageOf = (format: PageNumberOptions['format']): Locale | undefined =>
+  format === 'number' || format === 'of' ? undefined : (format.slice('words-'.length) as Locale);
+
+function numberLine(format: PageNumberOptions['format'], page: number, last: number): string {
+  const language = languageOf(format);
+  if (language !== undefined) return countLine(language, page, last);
+  return format === 'of' ? `${String(page)} / ${String(last)}` : String(page);
+}
 
 export function pageNumberPlan(
   options: PageNumberOptions,
@@ -53,11 +55,12 @@ export function pageNumberPlan(
   const [down, across] = position.split('-') as ['top' | 'bottom', Across];
   // The last number, not the count of pages, so that no page says "7 / 5".
   const last = start + pages.length - firstPage;
-  const plan = new Plan(size, format === 'words-ar' ? 'rtl' : 'ltr', bold);
+  const language = languageOf(format);
+  const plan = new Plan(size, language === undefined ? 'ltr' : locales[language].dir, bold);
   for (const [page, shape] of pages.entries()) {
     if (page < firstPage - 1) continue;
-    const text = FORMATS[format](start + page - firstPage + 1, last);
-    plan.write(inDigits(text, digits), page, atMargin(shape, down, across, margin));
+    const line = numberLine(format, start + page - firstPage + 1, last);
+    plan.write(inDigits(line, digits), page, atMargin(shape, down, across, margin));
   }
   return plan;
 }

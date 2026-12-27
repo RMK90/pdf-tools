@@ -6,9 +6,10 @@ import { fixture } from '../fixtures/index.ts';
 import { chooseFiles, openTool, pdfFile, resultLink, toolPages } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
 import { download, openPdf, press, tick } from './pages-ui.ts';
+import { toolLocales } from './site.ts';
 
 /** One sequence of numbers over several files, see docs/tools/stamps.md. */
-const both = Object.keys(locales) as Locale[];
+const both = toolLocales;
 const WORK = { timeout: 30_000 };
 
 function controls(frame: Frame, locale: Locale) {

@@ -10,7 +10,7 @@ export const ar = {
   'home.title': 'أدوات PDF مجانية تحفظ خصوصيتك',
   'home.pageTitle': 'أدوات PDF مجانية أونلاين - دمج وضغط وتحويل بدون تسجيل',
   'home.description':
-    'استخدم أدوات PDF مجانية لدمج الملفات وضغطها وتحويلها وتوقيعها، بالعربية والإنجليزية وبدون تسجيل. ولا تُشارَك مستنداتك مع أي طرف ثالث أبدًا.',
+    'استخدم أدوات PDF مجانية لدمج الملفات وضغطها وتحويلها وتوقيعها، ب{languages} وبدون تسجيل. ولا تُشارَك مستنداتك مع أي طرف ثالث أبدًا.',
   'home.intro':
     'ادمج ملفات PDF واضغطها ووقّعها وحوّلها مجانًا. بلا حساب، ولا تُشارَك مستنداتك مع أي طرف ثالث أبدًا.',
   'home.eyebrow': 'تعمل داخل متصفحك',
@@ -23,8 +23,9 @@ export const ar = {
   'home.pointUploadsText': 'تبقى ملفاتك على جهازك.',
   'home.pointAccount': 'بلا حساب',
   'home.pointAccountText': 'افتح الأداة واستخدمها.',
-  'home.pointLanguages': 'بالعربية والإنجليزية',
+  'home.pointLanguages': 'ب{languages}',
   'home.pointLanguagesText': 'كل أداة باللغتين.',
+  'home.pointLanguagesMany': 'كل أداة بكل اللغات.',
   'search.label': 'ابحث عن أداة',
   'search.placeholder': 'جرّب «ضغط إلى 200 كيلوبايت»',
   'search.found': {
@@ -68,7 +69,7 @@ export const ar = {
   'tool.related': 'أدوات ذات صلة',
   'tool.notStarted': 'لم تُفتح الأداة. تحقق من اتصالك.',
   'tool.retry': 'حاول مرة أخرى',
-  'tool.tryRepair': 'هذا الملف تالف. قد تتمكن من إصلاحه هنا:',
+  'tool.tryRepair': 'هذا الملف تالف. قد تتمكن من إصلاحه هنا: {page}',
   'tool.readMore': 'اقرأ المزيد',
   'tool.readLess': 'اعرض أقل',
   'tool.faq': 'الأسئلة الشائعة',
@@ -410,6 +411,9 @@ export const ar = {
   'parts.leaveOut': 'استبعد',
   'parts.leftOut': 'مستبعد',
   'parts.none': 'ستظهر ملفاتك الجديدة هنا.',
+  'parts.listNext': '{list} · {file}',
+  'parts.listMore': '{list} …',
+  'parts.pagesMore': '{pages}…',
   'parts.summary': {
     zero: '{count} ملف: {list}',
     one: 'ملف واحد: {list}',
@@ -813,6 +817,7 @@ export const ar = {
   'footer.about': 'عن الموقع',
   'footer.privacy': 'الخصوصية',
   'footer.terms': 'شروط الاستخدام',
+  'footer.legalLanguage': 'صفحة الخصوصية وشروط الاستخدام باللغة الإنجليزية.',
   'footer.privacySettings': 'إعدادات الخصوصية',
   'legal.updated': 'آخر تحديث: {date}',
   'legal.source': 'هذا الإصدار من الشيفرة المصدرية',

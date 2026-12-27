@@ -1,8 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { isHiddenFromSearch, loadSiteConfig, robotsTxt } from '@pdf-tools/config';
-import { isLocale, toolContent } from '@pdf-tools/i18n';
-import { buildPages, frameTools, publishedTools, tools as allTools } from '@pdf-tools/tools';
+import { catalogues, isLocale, toolContent, type Locale } from '@pdf-tools/i18n';
+import {
+  buildPages,
+  frameTexts,
+  frameTools,
+  publishedTools,
+  tools as allTools,
+} from '@pdf-tools/tools';
 import { defineConfig, type Plugin } from 'vite';
 import { documentHeaders, headersFile } from './src/headers.ts';
 
@@ -13,14 +19,39 @@ const mupdfWasm = new URL('mupdf-wasm.wasm', import.meta.resolve('mupdf')).pathn
   '',
 );
 const { origins, limits } = config;
-const shownTools = frameTools(tools, toolContent, config.locales.filter(isLocale));
+const siteLocales = config.locales.filter(isLocale);
 /**
  * The frame of each tool page lives at the same path as the page. Opened on its own, it sends
  * people to that page, so the path is all it needs (the tool and language arrive from the shell).
  */
-const framePaths = buildPages(tools, config.locales.filter(isLocale))
-  .filter(({ tool }) => tool?.tier === 1)
-  .map(({ path }) => path);
+const framePages = buildPages(tools, siteLocales).filter(({ tool }) => tool?.tier === 1);
+const framePaths = framePages.map(({ path }) => path);
+
+const WORDS = 'virtual:words';
+/** Of the module with the words of one language. The zero byte tells other plugins to leave it. */
+const wordsId = (locale: Locale) => `\0${WORDS}/${locale}`;
+
+/** The words of each language, in a script of its own, so that a visitor loads one language. */
+function wordsByLanguage(): Plugin {
+  return {
+    name: 'words-by-language',
+    resolveId: (id) => (id === WORDS || id.startsWith(`${WORDS}/`) ? `\0${id}` : undefined),
+    load(id) {
+      if (id === `\0${WORDS}`) {
+        const loaders = siteLocales.map(
+          (locale) => `${JSON.stringify(locale)}: () => import('${WORDS}/${locale}')`,
+        );
+        return `export const loadWords = { ${loaders.join(', ')} };`;
+      }
+      const locale = siteLocales.find((one) => wordsId(one) === id);
+      if (locale === undefined) return undefined;
+      return [
+        `export const catalogue = ${JSON.stringify(catalogues[locale])};`,
+        `export const texts = ${JSON.stringify(frameTexts(tools, toolContent, locale))};`,
+      ].join('\n');
+    },
+  };
+}
 
 const fromEngine = (file: string) =>
   createRequire(import.meta.resolve('@pdf-tools/pdf-core')).resolve(file);
@@ -74,7 +105,15 @@ function hostingFiles(): Plugin {
     },
     generateBundle(_options, bundle) {
       const index = bundle['index.html'];
-      const frame = index?.type === 'asset' ? index.source : '';
+      const frame = index?.type === 'asset' ? String(index.source) : '';
+      const scripts = Object.values(bundle).filter((file) => file.type === 'chunk');
+      /** Asks for the words of its language at once, and not only when the script comes to it. */
+      const frameIn = (locale: Locale) => {
+        const words = scripts.find(({ facadeModuleId }) => facadeModuleId === wordsId(locale));
+        if (words === undefined) throw new Error(`The build has no words for "${locale}"`);
+        const link = `<link rel="modulepreload" crossorigin href="/${words.fileName}" />`;
+        return frame.replace('</head>', `  ${link}\n  </head>`);
+      };
       // Staging keeps crawlers out. Elsewhere the pages of this origin say "noindex" themselves.
       const robots = isHiddenFromSearch(config) ? { 'robots.txt': robotsTxt(config) } : {};
       const files = [
@@ -89,7 +128,12 @@ function hostingFiles(): Plugin {
         this.emitFile({ type: 'asset', fileName, source });
       for (const [name, file] of Object.entries(legalTexts)) emit(name, readFileSync(file));
       for (const [name, text] of Object.entries(robots)) emit(name, text);
-      for (const path of framePaths) emit(`${path.slice(1)}index.html`, frame);
+      // The pages for measuring the engine are built without the frame.
+      if (index !== undefined) {
+        for (const { path, locale } of framePages) {
+          emit(`${path.slice(1)}index.html`, frameIn(locale));
+        }
+      }
       emit('_headers', headersFile(config));
       emit('asset-manifest.json', `${JSON.stringify(files, null, 2)}\n`);
     },
@@ -100,10 +144,10 @@ export default defineConfig(({ mode }) => {
   // Pages for measuring and testing the engine. They are built apart and never deployed.
   const labPage = ['bench', 'golden'].find((name) => name === mode);
   return {
-    plugins: [hostingFiles()],
+    plugins: [wordsByLanguage(), hostingFiles()],
     define: {
       __SHELL_ORIGIN__: JSON.stringify(origins.shell),
-      __TOOLS__: JSON.stringify(shownTools),
+      __TOOLS__: JSON.stringify(frameTools(tools, siteLocales)),
       __DIAGNOSTICS__: JSON.stringify(config.siteEnv !== 'production'),
       __LIMITS__: JSON.stringify(limits),
     },

@@ -1,4 +1,4 @@
-import { isolate } from '@pdf-tools/i18n';
+import { isolate } from '@pdf-tools/i18n/words';
 import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { PART_COLOURS, undoKeys } from './history-tools.tsx';
 import { Icon } from './icon.tsx';
@@ -128,16 +128,16 @@ export function FilesLine({ pages, onEdit }: Props) {
   const files = outputParts(plan);
   // Nothing is cut yet: the line says why there is nothing to do, see Start.
   if (!isPick && plan.parts.length === 1) return null;
-  const list = files
+  const [first = '', ...others] = files
     .slice(0, NAMED_FILES)
-    .map((file) => isolate(formatRanges(file)))
-    .join(' · ');
+    .map((file) => isolate(formatRanges(file)));
+  const list = others.reduce((before, file) => t('parts.listNext', { list: before, file }), first);
   const text =
     files.length === 0
       ? t('parts.label')
       : t('parts.summary', {
           count: files.length,
-          list: files.length > NAMED_FILES ? `${list} …` : list,
+          list: files.length > NAMED_FILES ? t('parts.listMore', { list }) : list,
         });
   return (
     <div

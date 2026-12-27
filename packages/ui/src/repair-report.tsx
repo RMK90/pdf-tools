@@ -1,4 +1,4 @@
-import { isolate } from '@pdf-tools/i18n';
+import { isolate } from '@pdf-tools/i18n/words';
 import { formatRanges } from './ranges.ts';
 import type { RepairReport } from './model.ts';
 import { Parts, useLanguage } from './text.tsx';

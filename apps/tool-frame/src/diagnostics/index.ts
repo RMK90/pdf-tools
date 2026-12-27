@@ -1,4 +1,4 @@
-import type { Locale } from '@pdf-tools/i18n';
+import type { Locale } from '@pdf-tools/i18n/words';
 import type { EngineSession } from '@pdf-tools/pdf-core';
 import { engineLoad } from '@pdf-tools/pdf-core/browser';
 import type { ToolModel } from '@pdf-tools/ui';

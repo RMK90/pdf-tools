@@ -1,5 +1,6 @@
 import type { Locale } from '@pdf-tools/i18n';
 import type { LegalId } from '@pdf-tools/i18n';
+import { slugsOf } from './addresses/index.ts';
 import type { Slugs, ToolDefinition, VariantDefinition } from './types.ts';
 
 export interface Page {
@@ -8,7 +9,7 @@ export interface Page {
   readonly locale: Locale;
   /** Unencoded path with a leading and trailing slash. */
   readonly path: string;
-  /** Path of the same page in every built locale, this one included. */
+  /** Path of the same page in every built locale that has it, this one included. */
   readonly alternates: Readonly<Partial<Record<Locale, string>>>;
   readonly indexable: boolean;
   readonly tool?: ToolDefinition;
@@ -16,11 +17,14 @@ export interface Page {
   readonly legal?: LegalId;
 }
 
-/** Pages about the site itself. Every page links to them. */
+/**
+ * Pages about the site itself. Every page links to them. The privacy page and the terms exist only in
+ * the languages of "legalLocales" (D-152).
+ */
 export const legalPages: readonly { readonly id: LegalId; readonly slugs: Slugs }[] = [
-  { id: 'privacy', slugs: { en: 'privacy', ar: 'سياسة-الخصوصية' } },
-  { id: 'terms', slugs: { en: 'terms', ar: 'شروط-الاستخدام' } },
-  { id: 'about', slugs: { en: 'about', ar: 'عن-الموقع' } },
+  { id: 'privacy', slugs: slugsOf('privacy') },
+  { id: 'terms', slugs: slugsOf('terms') },
+  { id: 'about', slugs: slugsOf('about') },
 ];
 
 /** Lists every page of the site. Routes, links, the sitemap and tests all come from this list. */
@@ -31,8 +35,9 @@ export function buildPages(tools: readonly ToolDefinition[], locales: readonly L
   ): Page[] => {
     const pathIn = (locale: Locale) =>
       `/${[locale, ...slugs.map((slug) => slug[locale])].join('/')}/`;
-    const alternates = Object.fromEntries(locales.map((locale) => [locale, pathIn(locale)]));
-    return locales.map((locale) => ({ ...page, locale, path: pathIn(locale), alternates }));
+    const built = locales.filter((locale) => slugs.every((slug) => slug[locale] !== undefined));
+    const alternates = Object.fromEntries(built.map((locale) => [locale, pathIn(locale)]));
+    return built.map((locale) => ({ ...page, locale, path: pathIn(locale), alternates }));
   };
 
   return [

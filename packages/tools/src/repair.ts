@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { slugsOf } from './addresses/index.ts';
 import type { ToolDefinition } from './types.ts';
 
 /** Brings back damaged files, see docs/tools/repair.md. */
@@ -6,7 +7,7 @@ export const repair: ToolDefinition = {
   id: 'repair',
   tier: 1,
   phase: 2,
-  slugs: { en: 'repair-pdf', ar: 'إصلاح-ملف-pdf' },
+  slugs: slugsOf('repair'),
   group: 'edit',
   related: ['merge', 'compress', 'unlock', 'pdf-to-images'],
   next: ['compress', 'merge'],

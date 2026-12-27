@@ -6,7 +6,7 @@ import { useIsBeside } from './media.ts';
 import type { ToolModel } from './model.ts';
 import { NumberInput } from './number-input.tsx';
 import type { PageEdit, PagesState } from './pages.ts';
-import { formatRanges } from './ranges.ts';
+import { inList, pageRuns } from './ranges.ts';
 import {
   chapterStarts,
   isLostAsCuts,
@@ -251,7 +251,10 @@ function NoteLine({
     if (sized.hasFailed === true) return <p class="problem">{t('error.engine-failure')}</p>;
     if (sized.tooLarge.length > 0) {
       const { tooLarge } = sized;
-      const values = { count: tooLarge.length, pages: someRanges(tooLarge), size };
+      const runs = pageRuns(tooLarge);
+      const some = inList(runs.slice(0, NAMED_RUNS));
+      const named = runs.length > NAMED_RUNS ? t('parts.pagesMore', { pages: some }) : some;
+      const values = { count: tooLarge.length, pages: named, size };
       return (
         <p class="warning">
           <Parts of={parts('parts.tooLarge', values)} />
@@ -270,12 +273,6 @@ function NoteLine({
       {note()}
     </div>
   );
-}
-
-/** The first of many runs of pages, such as "1-3, 8, 10…". */
-function someRanges(pages: readonly number[]): string {
-  const runs = formatRanges(pages).split(', ');
-  return `${runs.slice(0, NAMED_RUNS).join(', ')}${runs.length > NAMED_RUNS ? '…' : ''}`;
 }
 
 /** Undo, redo, and starting again, beside the buttons for larger and smaller pages. */

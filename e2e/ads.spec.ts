@@ -4,7 +4,7 @@ import { createTranslator } from '@pdf-tools/i18n';
 import { adBuilds } from '../playwright.config.ts';
 import { toolPages } from './frame.ts';
 import { standInForGoogle } from './google-ads.ts';
-import { pages } from './site.ts';
+import { pages, toolLocales } from './site.ts';
 
 /**
  * The layout rules of D-026, on builds with FEATURE_ADS=true: one with every slot, one as the config
@@ -28,10 +28,12 @@ const viewports = [
 const screenAt = (width: number): Screen =>
   width >= 1152 ? 'desktop' : width >= 768 ? 'tablet' : 'mobile';
 
-const homePages = pages.filter(({ id }) => id === 'home');
+const homePages = pages.filter(({ id, locale }) => id === 'home' && toolLocales.includes(locale));
 const mergePages = toolPages.filter(({ id }) => id === 'merge');
 /** Pages for an exact need can be short, so what is below the tool comes close to it. */
-const shortPages = pages.filter(({ variant }) => variant?.id === '200kb');
+const shortPages = pages.filter(
+  ({ variant, locale }) => variant?.id === '200kb' && toolLocales.includes(locale),
+);
 
 /** The slots a page has on a screen, with the size of each, in the order of the page. */
 const expectedOn = ({ ads }: Build, id: string, screen: Screen) =>

@@ -6,7 +6,7 @@ import { Icon } from './icon.tsx';
 import type { FileEntry, ToolModel } from './model.ts';
 import { PasswordPrompt } from './password-prompt.tsx';
 import { useLanguage } from './text.tsx';
-import { isolate } from '@pdf-tools/i18n';
+import { isolate } from '@pdf-tools/i18n/words';
 
 export type Version = 'older' | 'newer';
 const versions = ['older', 'newer'] as const;

@@ -39,3 +39,9 @@ test('what runs on the real site after a deployment is in it too', () => {
   expect(smoke.length).toBeGreaterThan(5);
   expect(untagged(smoke)).toEqual([]);
 });
+
+test('what runs once, in Chromium alone, only reads pages', () => {
+  const once = tests.filter(({ title }) => title.includes('@once'));
+  expect(once.map(({ file }) => file)).toEqual(['pages.spec.ts']);
+  expect(once.filter(({ title }) => title.includes('@cross'))).toEqual([]);
+});

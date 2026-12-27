@@ -14,6 +14,7 @@ import {
 } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
 import { press } from './pages-ui.ts';
+import { pages as sitePages, siteLocales } from './site.ts';
 
 const openPdf = (bytes: Uint8Array): mupdf.PDFDocument => {
   const pdf = mupdf.Document.openDocument(new Uint8Array(bytes), 'application/pdf').asPDF();
@@ -179,13 +180,16 @@ const start = async (page: Page, locale: Locale = 'en') => {
 
 const rowOrder = (frame: Frame) => frame.locator('[data-file] [data-name]').allTextContents();
 
-for (const locale of ['en', 'ar'] as const) {
+for (const locale of siteLocales) {
   test(`the empty frame in ${locale} fits its content exactly, at every width`, async ({
     page,
   }) => {
     for (const width of [320, 768, 1280]) {
       await page.setViewportSize({ width, height: 800 });
-      const { frame } = await start(page, locale);
+      const frame = await openTool(
+        page,
+        sitePages.find((one) => one.id === 'merge' && one.locale === locale)?.path,
+      );
       const frameHeight = () =>
         page.evaluate(() => document.querySelector('#tool-frame iframe')?.clientHeight ?? 0);
       const content = () =>

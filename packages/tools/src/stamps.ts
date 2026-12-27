@@ -1,4 +1,6 @@
+import { countChoices, locales } from '@pdf-tools/i18n';
 import { z } from 'zod';
+import { slugsOf } from './addresses/index.ts';
 import { colour } from './fields.ts';
 import type { ToolDefinition } from './types.ts';
 
@@ -21,7 +23,7 @@ const bold = z.boolean().default(false);
 export const watermark: ToolDefinition = {
   ...onePdf,
   id: 'watermark',
-  slugs: { en: 'add-watermark-to-pdf', ar: 'إضافة-علامة-مائية-على-pdf' },
+  slugs: slugsOf('watermark'),
   group: 'edit',
   related: ['page-numbers', 'header-footer', 'protect', 'flatten'],
   next: ['page-numbers', 'flatten', 'protect'],
@@ -84,7 +86,7 @@ export const watermark: ToolDefinition = {
 export const pageNumbers: ToolDefinition = {
   ...onePdf,
   id: 'page-numbers',
-  slugs: { en: 'add-page-numbers-to-pdf', ar: 'ترقيم-صفحات-pdf' },
+  slugs: slugsOf('page-numbers'),
   group: 'edit',
   related: ['header-footer', 'bates', 'watermark', 'merge', 'reorder'],
   next: ['watermark', 'compress', 'protect'],
@@ -92,7 +94,7 @@ export const pageNumbers: ToolDefinition = {
     position: z
       .enum(['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right'])
       .default('bottom-center'),
-    format: z.enum(['number', 'of', 'words-en', 'words-ar']).default('number'),
+    format: z.enum(['number', 'of', ...Object.keys(countChoices)]).default('number'),
     digits,
     firstPage: z.int().min(1).max(100_000).default(1),
     start: z.int().min(0).max(100_000).default(1),
@@ -117,7 +119,7 @@ export const bates: ToolDefinition = {
   phase: 2,
   multiFile: true,
   id: 'bates',
-  slugs: { en: 'bates-numbering-pdf', ar: 'ترقيم-ملفات-pdf' },
+  slugs: slugsOf('bates'),
   group: 'edit',
   related: ['page-numbers', 'merge', 'header-footer', 'protect'],
   next: ['merge', 'compress', 'protect'],
@@ -149,12 +151,14 @@ export const bates: ToolDefinition = {
 export const headerFooter: ToolDefinition = {
   ...onePdf,
   id: 'header-footer',
-  slugs: { en: 'add-header-and-footer-to-pdf', ar: 'إضافة-رأس-وتذييل-إلى-pdf' },
+  slugs: slugsOf('header-footer'),
   group: 'edit',
   related: ['page-numbers', 'watermark', 'metadata', 'merge'],
   next: ['watermark', 'compress', 'protect'],
   options: z.strictObject({
     direction: z.enum(['ltr', 'rtl']).default('ltr'),
+    // Of the date and of "Page 1 of 9". It begins with the language of the page.
+    language: z.enum(Object.keys(locales)).default('en'),
     headerStart: line,
     headerCenter: line,
     headerEnd: line,
@@ -166,7 +170,7 @@ export const headerFooter: ToolDefinition = {
     size: z.int().min(6).max(36).default(10),
     bold,
   }),
-  moreOptions: ['direction', 'digits', 'margin', 'size', 'bold'],
+  moreOptions: ['direction', 'language', 'digits', 'margin', 'size', 'bold'],
   run: {
     kind: 'browser',
     operation: 'header-footer',

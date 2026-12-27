@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { slugsOf } from './addresses/index.ts';
 import type { ToolDefinition } from './types.ts';
 
 /** Tools that lock and unlock one file, see docs/tools/protection.md. */
@@ -13,7 +14,7 @@ const onePdf = {
 export const protect: ToolDefinition = {
   ...onePdf,
   id: 'protect',
-  slugs: { en: 'protect-pdf', ar: 'حماية-ملف-pdf-بكلمة-سر' },
+  slugs: slugsOf('protect'),
   group: 'protect',
   related: ['unlock', 'redact', 'metadata', 'watermark', 'sign'],
   next: [],
@@ -28,7 +29,7 @@ export const protect: ToolDefinition = {
 export const unlock: ToolDefinition = {
   ...onePdf,
   id: 'unlock',
-  slugs: { en: 'unlock-pdf', ar: 'إزالة-كلمة-السر-من-ملف-pdf' },
+  slugs: slugsOf('unlock'),
   group: 'protect',
   related: ['protect', 'merge', 'compress', 'fill-form', 'repair'],
   next: ['merge', 'compress', 'fill-form'],
@@ -41,7 +42,7 @@ export const redact: ToolDefinition = {
   ...onePdf,
   id: 'redact',
   phase: 2,
-  slugs: { en: 'redact-pdf', ar: 'حذف-نص-من-pdf' },
+  slugs: slugsOf('redact'),
   group: 'protect',
   related: ['metadata', 'protect', 'pdf-to-images', 'compare', 'flatten'],
   next: ['metadata', 'protect', 'compress'],

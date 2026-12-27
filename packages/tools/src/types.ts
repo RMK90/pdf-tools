@@ -5,7 +5,8 @@ import type { z } from 'zod';
 /** A MIME type, or a group such as "image/*". */
 export type MimePattern = `${string}/${string}`;
 
-export type Slugs = Readonly<Record<Locale, string>>;
+/** The last part of an address, by language. */
+export type Slugs = Readonly<Partial<Record<Locale, string>>>;
 
 /** How a tool of tier 1 does its work. Job specs for tier 2 and 3 follow in Phase 2. */
 export interface ToolRunner {

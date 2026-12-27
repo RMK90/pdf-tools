@@ -3,7 +3,7 @@ import { createTranslator, type LegalId } from '@pdf-tools/i18n';
 import type { Page } from '@pdf-tools/tools';
 import Base from '../layouts/Base.astro';
 import LegalText from './LegalText.astro';
-import { config, facts, legalTexts } from '../lib/site.ts';
+import { config, facts, legalTextOf } from '../lib/site.ts';
 
 interface Props {
   page: Page;
@@ -13,7 +13,7 @@ interface Props {
 const { page, legal } = Astro.props;
 const { locale } = page;
 const t = createTranslator(locale);
-const text = legalTexts[legal][locale];
+const text = legalTextOf(legal, locale);
 /** The page about the site changes with it, and carries no date. */
 const updated = {
   privacy: config.legal.privacyUpdated,

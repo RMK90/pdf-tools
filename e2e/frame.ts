@@ -4,14 +4,16 @@ import { createTranslator, isolate, toolContent, type Locale } from '@pdf-tools/
 import { collect, generatePdf } from '../fixtures/pdf.ts';
 import { fixture } from '../fixtures/index.ts';
 import { draw } from './draw.ts';
-import { config, pages } from './site.ts';
+import { config, pages, toolLocales } from './site.ts';
 
 export { draw };
 
 export const toolOrigin = config.origins.tool;
 
-/** Tool pages without a variant, one per locale. */
-export const toolPages = pages.filter((page) => page.tool !== undefined && !page.variant);
+/** Tool pages without a variant, in the languages in which the tools are tested. */
+export const toolPages = pages.filter(
+  (page) => page.tool !== undefined && !page.variant && toolLocales.includes(page.locale),
+);
 export const mergePages = toolPages.filter((page) => page.id === 'merge');
 
 /** The build the tests run against. The live tests set another one. */

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { sizeSlug } from './sizes.ts';
+import { slugsOf } from './addresses/index.ts';
 import type { ToolDefinition, VariantDefinition } from './types.ts';
 
 /** Both tools make one file smaller, see docs/tools/compress.md. */
@@ -19,7 +19,7 @@ const extras = {
 export const compress: ToolDefinition = {
   ...onePdf,
   id: 'compress',
-  slugs: { en: 'compress-pdf', ar: 'ضغط-ملف-pdf' },
+  slugs: slugsOf('compress'),
   group: 'optimise',
   related: ['compress-to-size', 'merge', 'split', 'protect'],
   next: ['protect', 'merge'],
@@ -46,7 +46,7 @@ const targets = [
 export const compressToSize: ToolDefinition = {
   ...onePdf,
   id: 'compress-to-size',
-  slugs: { en: 'compress-pdf-to-specific-size', ar: 'ضغط-ملف-pdf-إلى-حجم-محدد' },
+  slugs: slugsOf('compress-to-size'),
   group: 'optimise',
   related: ['compress', 'split', 'resize-image', 'delete-pages'],
   next: ['protect', 'merge'],
@@ -59,10 +59,7 @@ export const compressToSize: ToolDefinition = {
   variantsAre: 'sizes',
   variants: targets.map(([amount, unit]): VariantDefinition => ({
     id: `${String(amount)}${unit}`,
-    slugs: {
-      en: `compress-pdf-to-${String(amount)}${unit}`,
-      ar: `ضغط-pdf-إلى-${sizeSlug(amount, unit)}`,
-    },
+    slugs: slugsOf(`compress-to-size/${String(amount)}${unit}`),
     options: { target: amount, unit },
   })),
 };

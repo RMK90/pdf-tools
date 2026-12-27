@@ -1,4 +1,11 @@
-import { isolate, locales, type Locale } from '@pdf-tools/i18n';
+import {
+  documentLanguage,
+  isLocale,
+  isolate,
+  locales,
+  type Locale,
+  type ToolLabels,
+} from '@pdf-tools/i18n/words';
 import type { DocumentProperties, FormValues, PicturePixels } from '@pdf-tools/pdf-core';
 import type { FrameTool, PageGridSetup, ToolRunner } from '@pdf-tools/tools';
 import { render, type ComponentChildren } from 'preact';
@@ -45,12 +52,14 @@ import { FilesLine } from './split-files.tsx';
 import { splitProblem, type SplitProblem } from './split-parts.ts';
 import { LanguageProvider, Parts, useLanguage } from './text.tsx';
 import { ViewerProvider } from './viewer.tsx';
-import { freeFormat, unchangedProblem, type UnchangedProblem } from './unchanged.ts';
+import { suggestedFormat, unchangedProblem, type UnchangedProblem } from './unchanged.ts';
 import { willDo, type Will } from './will.ts';
 import { fillsWindow, Fold, hasStage, Workspace } from './workspace.tsx';
 
 export interface ToolViewProps {
-  readonly tool: Pick<FrameTool, 'accepts' | 'multiFile' | 'limits' | 'run' | 'fields' | 'text'>;
+  readonly tool: Pick<FrameTool, 'accepts' | 'multiFile' | 'limits' | 'run' | 'fields'>;
+  /** What the tool says itself, in the language of the page. */
+  readonly labels: ToolLabels;
   readonly model: ToolModel;
   readonly locale: Locale;
   /** Above this, nothing is accepted. For all files together. */
@@ -75,25 +84,49 @@ export function mountTool(root: Element, props: ToolViewProps): void {
   );
 }
 
+/** The language of a header and its direction follow each other, whichever of them is chosen. */
+function inStep(
+  { direction, language }: OptionValues,
+  own: Locale,
+  fields: FrameTool['fields'],
+): OptionValues {
+  if (typeof language === 'string' && isLocale(language)) {
+    return { direction: locales[language].dir };
+  }
+  if (direction !== 'ltr' && direction !== 'rtl') return {};
+  const field = fields.find(({ name }) => name === 'language');
+  const offered = field?.type === 'choice' ? field.choices.filter(isLocale) : [];
+  return { language: documentLanguage(direction, own, offered) };
+}
+
 /** Takes the tool away, so that another one can be shown in its place. */
 export function unmountTool(root: Element): void {
   render(null, root);
 }
 
-function ToolView({ tool, model, locale, maxBytes, comfortable, preset, next }: ToolViewProps) {
+function ToolView({
+  tool,
+  labels,
+  model,
+  locale,
+  maxBytes,
+  comfortable,
+  preset,
+  next,
+}: ToolViewProps) {
   const [state, setState] = useState(model.state);
   useEffect(() => model.subscribe(setState), [model]);
   // Kept here, so that the choices survive a look at the result.
   const [chosen, setOptions] = useState<OptionValues>(() => ({
     ...defaultsOf(tool.fields),
     // A header in an Arabic page is most likely for an Arabic document.
-    ...(tool.run.stage === 'header' ? { direction: locales[locale].dir } : {}),
+    ...(tool.run.stage === 'header' ? { direction: locales[locale].dir, language: locale } : {}),
     ...preset,
   }));
-  // Until someone chooses a format, it is one that the files do not have.
+  // Until someone chooses a format, it follows from the files.
   const [hasFormat, setHasFormat] = useState(preset?.['format'] !== undefined);
   const suggested =
-    tool.run.operation === 'convert-image' && !hasFormat ? freeFormat(state.files) : undefined;
+    tool.run.operation === 'convert-image' && !hasFormat ? suggestedFormat(state.files) : undefined;
   const options = useMemo(
     () => (suggested === undefined ? chosen : { ...chosen, format: suggested }),
     [chosen, suggested],
@@ -189,8 +222,6 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset, next }: 
 
   const { files, job, notice, pages } = state;
   const grid = tool.run.pages;
-  const labels = tool.text[locale]?.labels;
-  if (labels === undefined) throw new Error(`The tool has no text for "${locale}"`);
 
   const { t } = useLanguage();
   const isBeside = useIsBeside();
@@ -199,7 +230,7 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset, next }: 
   const onLook = useLookAtFile(model, files);
   const change = (some: OptionValues) => {
     if (some['format'] !== undefined) setHasFormat(true);
-    setOptions((current) => ({ ...current, ...some }));
+    setOptions((current) => ({ ...current, ...some, ...inStep(some, locale, tool.fields) }));
   };
   const list = (
     <FileList
@@ -228,7 +259,7 @@ function ToolView({ tool, model, locale, maxBytes, comfortable, preset, next }: 
       />
     ) : (
       <OptionsPanel
-        fields={tool.fields}
+        fields={tool.fields.filter(({ isHidden }) => isHidden !== true)}
         labels={labels.options}
         values={options}
         onChange={(name, value) => {

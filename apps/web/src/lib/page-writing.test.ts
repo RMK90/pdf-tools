@@ -1,40 +1,43 @@
 import { bodyText, catalogues, createTranslator, toolContent, type Locale } from '@pdf-tools/i18n';
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { contentOf, familyPages, groupPages, pages, relatedPages, siteLocales } from './site.ts';
-
-/** How this site writes, see "Writing" in docs/KEYWORDS.md. */
-const LIMITS = { steps: 3, stepWords: 14, answerWords: 35, lineWords: 28, lines: 5 };
-const LEAST_WORDS = 180;
+import { matches, matchesExact } from './search.ts';
+import {
+  contentOf,
+  exactSearchTextOf,
+  familyPages,
+  groupPages,
+  pages,
+  relatedPages,
+  searchTextOf,
+  siteLocales,
+} from './site.ts';
+import { examples, writingRules } from './writing-rules.ts';
 
 const wordsOf = (text: string) =>
   text.match(/[\p{L}\p{M}\p{N}]+(?:['’.,-][\p{L}\p{N}]+)*/gu)?.length ?? 0;
 const toolPages = (locale: Locale) =>
   pages.filter((page) => page.locale === locale && page.tool !== undefined);
 
-/** Words that sell, and words that people do not use for what they mean. */
-const BANNED = {
-  en: /\b(easily|simply|seamless(ly)?|effortless(ly)?|powerful|pictures?|gr[ae]y|declines?|dots per inch)\b/i,
-  ar: /(?<!\p{L})(بسهولة|ببساطة|بسلاسة|بلا عناء|ترفض الأداة|لا تقبل الأداة)(?!\p{L})/u,
-} as const;
-const PRIVACY = {
-  en: /\b(uploaded|offline)\b/i,
-  ar: /(تُرفع|يُرفع|بدون إنترنت|دون إنترنت)/,
-} as const;
-const ADS = { en: /\bads?\b/i, ar: /إعلان/ } as const;
-
-/** The phrases of the column "Also cover" in docs/KEYWORDS.md, by tool. */
+/** The phrases of the columns "Also cover" in docs/KEYWORDS.md, by tool. */
 function phrasesToCover(locale: Locale): readonly (readonly [tool: string, phrase: string])[] {
   const address = new URL('../../../../docs/KEYWORDS.md', import.meta.url);
-  const rows = readFileSync(address, 'utf8')
+  const cellsOf = (line: string) => line.split('|').map((cell) => cell.trim().replaceAll('`', ''));
+  let columns: string[] = [];
+  return readFileSync(address, 'utf8')
     .split('\n')
-    .filter((line) => /^\| [a-z][a-z-]* \|/.test(line))
-    .filter((line) => /\p{Script=Arabic}/u.test(line) === (locale === 'ar'));
-  return rows.flatMap((row) => {
-    const cells = row.split('|').map((cell) => cell.trim());
-    const phrases = (cells.at(-2) ?? '').split(/[,،]/).map((phrase) => phrase.trim());
-    return phrases.filter(Boolean).map((phrase) => [cells[1] ?? '', phrase] as const);
-  });
+    .flatMap((line) => {
+      if (!line.startsWith('|')) return [];
+      const cells = cellsOf(line);
+      if (cells.includes('Also cover')) columns = cells;
+      const cell = (name: string) => cells[columns.indexOf(name)] ?? '';
+      if (cell('Language') !== locale) return [];
+      return cell('Also cover')
+        .split(/[,،;]/)
+        .map((phrase) => phrase.trim())
+        .filter((phrase) => phrase !== '' && phrase !== '-')
+        .map((phrase) => [cell('Tool'), phrase] as const);
+    });
 }
 
 /** The words of a text without the endings and beginnings that a sentence gives them. */
@@ -47,6 +50,22 @@ const plain = (text: string) =>
       .replace(/(?<=\p{L}{3})(?:s|ing)$/u, ''),
   );
 
+/** Every text that a tool can show, as it stands there: buttons, options and their choices, titles. */
+function namesOnScreen(locale: Locale): ReadonlySet<string> {
+  const textsIn = (value: unknown): string[] =>
+    typeof value === 'string'
+      ? [value]
+      : typeof value === 'object' && value !== null
+        ? Object.values(value).flatMap(textsIn)
+        : [];
+  const tools = Object.values(toolContent).flatMap(({ labels, name, page }) => [
+    labels[locale],
+    name[locale],
+    page[locale].h1,
+  ]);
+  return new Set(textsIn([tools, catalogues[locale]]));
+}
+
 // Pages for an exact need share their openings, so only the page of each tool is counted.
 test('at most a quarter of the Arabic pages open with «يمكنك»', () => {
   const all = toolPages('ar').filter(({ variant }) => variant === undefined);
@@ -58,6 +77,46 @@ test('at most a quarter of the Arabic pages open with «يمكنك»', () => {
 });
 
 describe.each(siteLocales)('in %s', (locale) => {
+  const { banned, privacy, ads: aboutAds, quoted, clicked, limits } = writingRules[locale];
+
+  test('every phrase that people search for finds its tool on the home page', () => {
+    const phrases = phrasesToCover(locale);
+    expect(phrases.length).toBeGreaterThan(20);
+    const lost = phrases.filter(([id, phrase]) => {
+      const own = toolPages(locale).filter(({ tool }) => tool?.id === id);
+      return !own.some((page) =>
+        page.variant === undefined
+          ? matches(searchTextOf(page), phrase)
+          : matchesExact(exactSearchTextOf(page), phrase),
+      );
+    });
+    expect(lost).toEqual([]);
+  });
+
+  /** A label that changes must change in every text that names it, in every language. */
+  test('what a page calls something on the screen is what the screen says', () => {
+    const names = namesOnScreen(locale);
+    const wrong = toolPages(locale).flatMap((page) => {
+      const { description, intro, howTo, details, faq, goodToKnow } = contentOf(page);
+      const texts = [description, intro, ...howTo, ...goodToKnow];
+      for (const { text } of [...(details?.items ?? []), ...(details ? [details.next] : [])]) {
+        texts.push(text);
+      }
+      for (const { question, answer, next } of faq) texts.push(question, answer, next?.text ?? '');
+      const start = toolContent[page.tool?.id ?? '']?.labels[locale].start ?? '';
+      const buttons = [start, ...[...names].filter((name) => name.includes(' '))];
+      const found = (pattern: RegExp | undefined) =>
+        pattern === undefined
+          ? []
+          : texts.flatMap((text) => [...text.matchAll(pattern)].map(([, name = '']) => name));
+      return [
+        ...found(quoted).filter((name) => !names.has(name) && !examples.includes(name)),
+        ...found(clicked).filter((rest) => !buttons.some((name) => rest.startsWith(name))),
+      ].map((name) => `${page.id}: ${name}`);
+    });
+    expect([...new Set(wrong)]).toEqual([]);
+  });
+
   test('every phrase that people search for stands in one sentence of its page', () => {
     const missing = phrasesToCover(locale).flatMap(([id, phrase]) => {
       const page = toolPages(locale).find(({ tool, variant }) => tool?.id === id && !variant);
@@ -78,8 +137,8 @@ describe.each(siteLocales)('in %s', (locale) => {
   test('a page has at most three steps, of a few words each', () => {
     const wrong = toolPages(locale).flatMap((page) => {
       const { howTo } = contentOf(page);
-      const long = howTo.filter((step) => wordsOf(step) > LIMITS.stepWords);
-      return howTo.length > LIMITS.steps || long.length > 0 ? [{ page: page.id, long }] : [];
+      const long = howTo.filter((step) => wordsOf(step) > limits.stepWords);
+      return howTo.length > limits.steps || long.length > 0 ? [{ page: page.id, long }] : [];
     });
     expect(wrong).toEqual([]);
   });
@@ -87,7 +146,7 @@ describe.each(siteLocales)('in %s', (locale) => {
   test('a page answers three to five questions, briefly', () => {
     const wrong = toolPages(locale).flatMap((page) => {
       const { faq } = contentOf(page);
-      const long = faq.filter(({ answer }) => wordsOf(answer) > LIMITS.answerWords);
+      const long = faq.filter(({ answer }) => wordsOf(answer) > limits.answerWords);
       return faq.length < 3 || faq.length > 5 || long.length > 0
         ? [{ page: page.id, questions: faq.length, long: long.map(({ answer }) => answer) }]
         : [];
@@ -98,8 +157,8 @@ describe.each(siteLocales)('in %s', (locale) => {
   test('one question is about privacy, and none about ads', () => {
     const wrong = toolPages(locale).flatMap((page) => {
       const { faq } = contentOf(page);
-      const about = faq.filter(({ question }) => PRIVACY[locale].test(question)).length;
-      const ads = faq.filter(({ question }) => ADS[locale].test(question)).length;
+      const about = faq.filter(({ question }) => privacy.test(question)).length;
+      const ads = faq.filter(({ question }) => aboutAds.test(question)).length;
       return about !== 1 || ads > 0 ? [{ page: page.id, about, ads }] : [];
     });
     expect(wrong).toEqual([]);
@@ -109,7 +168,7 @@ describe.each(siteLocales)('in %s', (locale) => {
     const askedOn = new Map<string, Set<string>>();
     for (const page of toolPages(locale)) {
       for (const { question } of contentOf(page).faq) {
-        if (PRIVACY[locale].test(question)) continue;
+        if (privacy.test(question)) continue;
         askedOn.set(question, (askedOn.get(question) ?? new Set()).add(page.tool?.id ?? ''));
       }
     }
@@ -120,9 +179,9 @@ describe.each(siteLocales)('in %s', (locale) => {
   test('every page has one to five facts that are good to know, one line each', () => {
     const wrong = toolPages(locale).flatMap((page) => {
       const { goodToKnow } = contentOf(page);
-      const long = goodToKnow.filter((line) => wordsOf(line) > LIMITS.lineWords);
+      const long = goodToKnow.filter((line) => wordsOf(line) > limits.lineWords);
       const lines = goodToKnow.length;
-      return lines === 0 || lines > LIMITS.lines || long.length > 0
+      return lines === 0 || lines > limits.lines || long.length > 0
         ? [{ page: page.id, lines, long }]
         : [];
     });
@@ -145,7 +204,7 @@ describe.each(siteLocales)('in %s', (locale) => {
     ];
     // Names of options in the code are not read by anyone.
     const read = texts.map((text) => text.replace(/"[\w-]+":/g, ''));
-    expect(read.filter((text) => BANNED[locale].test(text))).toEqual([]);
+    expect(read.filter((text) => banned.test(text))).toEqual([]);
   });
 
   test('no page is thin', () => {
@@ -162,7 +221,7 @@ describe.each(siteLocales)('in %s', (locale) => {
           ...new Set(links.map((link) => contentOf(link).h1)),
         ].join('\n'),
       );
-      return words < LEAST_WORDS ? [`${page.id}: ${String(words)}`] : [];
+      return words < limits.leastWords ? [`${page.id}: ${String(words)}`] : [];
     });
     expect(thin).toEqual([]);
   });

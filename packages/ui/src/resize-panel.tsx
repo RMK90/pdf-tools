@@ -1,4 +1,4 @@
-import type { ToolLabels } from '@pdf-tools/i18n';
+import type { ToolLabels } from '@pdf-tools/i18n/words';
 import type { OptionField } from '@pdf-tools/tools';
 import { Icon } from './icon.tsx';
 import type { OptionValues, PixelSize } from './model.ts';

@@ -2,9 +2,7 @@ import {
   catalogues,
   checkCatalogues,
   checkContent,
-  checkLegal,
-  legalContent,
-  legalContentWithAds,
+  legalProblems,
   locales,
   toolContent,
 } from '@pdf-tools/i18n';
@@ -12,8 +10,7 @@ import {
 const problems = [
   ...checkCatalogues(catalogues, 'en'),
   ...checkContent(toolContent, Object.keys(locales)),
-  ...checkLegal(legalContent, Object.keys(locales)),
-  ...checkLegal(legalContentWithAds, Object.keys(locales)),
+  ...legalProblems(),
 ];
 
 for (const problem of problems) console.error(problem);

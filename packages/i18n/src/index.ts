@@ -1,25 +1,44 @@
+import { catalogues } from './catalogues.ts';
+import { isLocale } from './locales.ts';
+import { useCatalogue } from './translate.ts';
+
+for (const [locale, catalogue] of Object.entries(catalogues)) {
+  if (isLocale(locale)) useCatalogue(locale, catalogue);
+}
+
+export { catalogues };
 export { isolate } from './bidi.ts';
+export { countChoices, countLine, languageChoices, longDate } from './drawn.ts';
 export { checkCatalogues, checkContent } from './check.ts';
 export { toolContent } from './content/index.ts';
 export { measuredFigures } from './content/measured/index.ts';
-export { bodyText, sharedShare } from './similarity.ts';
+export { capitalised, languageList } from './languages.ts';
+export { bodyText, LINK, sharedShare } from './similarity.ts';
 export type {
   Details,
+  LocalContent,
   OptionLabels,
   PageContent,
   Question,
   ToolContent,
   ToolLabels,
 } from './content/types.ts';
-export { checkLegal, splitLegal } from './legal/check.ts';
-export { legalContent, legalContentWithAds, type LegalId } from './legal/index.ts';
+export { splitLegal } from './legal/check.ts';
+export { legalContent, legalContentWithAds, legalProblems, type LegalId } from './legal/index.ts';
 export { statedPrivacyFacts } from './legal/privacy.ts';
 export { statedPrivacyFactsWithAds } from './legal/privacy-with-ads.ts';
 export type { LegalBlock, LegalText, LegalValue } from './legal/types.ts';
-export { isLocale, locales, type Locale, type LocaleInfo } from './locales.ts';
+export {
+  hasLegalPages,
+  isLocale,
+  legalLocales,
+  locales,
+  type LegalLocale,
+  type Locale,
+  type LocaleInfo,
+} from './locales.ts';
 export type { MessagePart } from './format.ts';
 export {
-  catalogues,
   createPartsTranslator,
   createTranslator,
   type MessageKey,

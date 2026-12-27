@@ -1,4 +1,4 @@
-import { isolate } from '@pdf-tools/i18n';
+import { isolate } from '@pdf-tools/i18n/words';
 import type { CropReport } from './model.ts';
 import { formatRanges } from './ranges.ts';
 import { useLanguage } from './text.tsx';

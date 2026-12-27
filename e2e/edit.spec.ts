@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Frame, type Page } from '@playwright/test';
-import { createTranslator, isolate, locales, toolContent, type Locale } from '@pdf-tools/i18n';
+import { createTranslator, isolate, toolContent, type Locale } from '@pdf-tools/i18n';
 import * as mupdf from 'mupdf';
 import { fixture } from '../fixtures/index.ts';
 import {
@@ -14,9 +14,10 @@ import {
 } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
 import { download, openPdf, press, pull, tick } from './pages-ui.ts';
+import { toolLocales } from './site.ts';
 
 /** Cropping and properties, see docs/tools/edit.md. */
-const both = Object.keys(locales) as Locale[];
+const both = toolLocales;
 const WORK = { timeout: 30_000 };
 
 function controls(frame: Frame, locale: Locale, id: string) {

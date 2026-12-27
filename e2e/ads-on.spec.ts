@@ -2,12 +2,12 @@ import AxeBuilder from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
 import { expect, test, type Frame, type Page } from '@playwright/test';
 import { loadSiteConfig } from '@pdf-tools/config';
-import { createTranslator, legalContentWithAds } from '@pdf-tools/i18n';
+import { createTranslator, legalContentWithAds, hasLegalPages } from '@pdf-tools/i18n';
 import { adBuilds, adUnits } from '../playwright.config.ts';
 import { chooseFiles, controls, download, merge, pdfFile, press } from './frame.ts';
 import { isAskedOfGoogle, standInForGoogle } from './google-ads.ts';
 import { expectNoNetwork } from './no-network.ts';
-import { config, pages } from './site.ts';
+import { config, pages, siteLocales } from './site.ts';
 import { expectValuesInPlace } from './values.ts';
 
 /**
@@ -31,7 +31,7 @@ const samples = pages.filter(
 const mergePages = samples.filter(({ id }) => id === 'merge');
 const withoutAds = [
   ...pages.filter(({ legal }) => legal !== undefined).map(({ path, locale }) => ({ path, locale })),
-  ...(['en', 'ar'] as const).map((locale) => ({ path: `/${locale}/no-such-page/`, locale })),
+  ...siteLocales.map((locale) => ({ path: `/${locale}/no-such-page/`, locale })),
 ];
 
 const violations = (page: Page) =>
@@ -292,7 +292,7 @@ for (const { path, locale } of pages.filter(({ legal }) => legal === 'privacy'))
   test(`${path} says what ads change`, async ({ page, context }) => {
     await standInForGoogle(context);
     await page.goto(shell + encodeURI(path));
-    const text = legalContentWithAds.privacy[locale];
+    const text = legalContentWithAds.privacy[hasLegalPages(locale) ? locale : 'en'];
     await expect(page.locator('h2')).toHaveText(text.sections.map(({ heading }) => heading));
     await expect(page.locator('time')).toHaveAttribute('datetime', '2026-12-26');
     const main = page.locator('main');

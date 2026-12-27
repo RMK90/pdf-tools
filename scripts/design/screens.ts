@@ -3,6 +3,8 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { chromium } from '@playwright/test';
+import { loadSiteConfig } from '@pdf-tools/config';
+import { isLocale } from '@pdf-tools/i18n';
 import { buildPages, tools } from '@pdf-tools/tools';
 import { adUnits } from '../../playwright.config.ts';
 import { collect, generatePdf } from '../../fixtures/pdf.ts';
@@ -46,7 +48,8 @@ const servers = [
 const browser = await chromium.launch();
 try {
   mkdirSync(values.out, { recursive: true });
-  const pages = buildPages(tools, ['en', 'ar']).filter(
+  const siteLocales = loadSiteConfig(process.env).locales.filter(isLocale);
+  const pages = buildPages(tools, siteLocales).filter(
     ({ id }) => id === 'home' || id === values.tool,
   );
   const shots = pages.flatMap((page) =>

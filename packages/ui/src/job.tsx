@@ -1,4 +1,4 @@
-import type { ToolLabels } from '@pdf-tools/i18n';
+import type { ToolLabels } from '@pdf-tools/i18n/words';
 import type { Elsewhere } from '@pdf-tools/pdf-core';
 import { useId, useLayoutEffect, useRef } from 'preact/hooks';
 import { formatBytes, formatSaving } from './format.ts';

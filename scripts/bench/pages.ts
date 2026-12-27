@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { loadSiteConfig } from '@pdf-tools/config';
-import { createTranslator } from '@pdf-tools/i18n';
+import { createTranslator, isLocale } from '@pdf-tools/i18n';
 import { buildPages, tools } from '@pdf-tools/tools';
 import { chromium, firefox, webkit, type Browser, type Frame, type Page } from '@playwright/test';
 import { generatePdf, writeFile } from '../../fixtures/pdf.ts';
@@ -406,15 +406,20 @@ const paintBuilds = [
     : []),
 ];
 
+const siteLocales = loadSiteConfig(process.env).locales.filter(isLocale);
 /** Mostly waiting for a slow line, so all pages are measured side by side, before anything else. */
 const paints = await Promise.all(
   (options.text ? [] : paintBuilds).flatMap((build, at) =>
-    (['en', 'ar'] as const).flatMap((locale, row) =>
+    siteLocales.flatMap((locale, row) =>
       ['home', 'merge'].map(async (id, column) => {
         const path =
-          buildPages(tools, ['en', 'ar']).find((page) => page.id === id && page.locale === locale)
+          buildPages(tools, siteLocales).find((page) => page.id === id && page.locale === locale)
             ?.path ?? '';
-        const paint = await largestPaint(path, 4440 + at * 8 + row * 4 + column * 2, build);
+        const paint = await largestPaint(
+          path,
+          4440 + (at * siteLocales.length + row) * 4 + column * 2,
+          build,
+        );
         return { page: `${id}, ${locale}${build ? ', with ads' : ''}`, ...paint };
       }),
     ),

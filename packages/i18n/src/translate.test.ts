@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { catalogues, createTranslator } from './translate.ts';
+import { catalogues, createTranslator, isLocale, locales, type Locale } from './index.ts';
 
 test('translates with the catalogue of the locale', () => {
   expect(createTranslator('en')('nav.language')).toBe('Language');
@@ -21,8 +21,8 @@ test('call sites are type-checked', () => {
 });
 
 test('on a touch screen, every message that says "click" says "tap"', () => {
-  const clicks = { en: /\bclick/i, ar: /انقر|النقر/ } as const;
-  for (const locale of ['en', 'ar'] as const) {
+  const clicks: Readonly<Record<Locale, RegExp>> = { en: /\bclick/i, ar: /انقر|النقر/ };
+  for (const locale of Object.keys(locales).filter(isLocale)) {
     const entries = Object.entries(catalogues[locale]).map(
       ([key, message]) => [key, JSON.stringify(message)] as const,
     );

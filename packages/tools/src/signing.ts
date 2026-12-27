@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { slugsOf } from './addresses/index.ts';
 import type { ToolDefinition } from './types.ts';
 
 /** Tools that put signatures on pages and work with forms, see docs/tools/signing.md. */
@@ -13,7 +14,7 @@ const onePdf = {
 export const sign: ToolDefinition = {
   ...onePdf,
   id: 'sign',
-  slugs: { en: 'sign-pdf', ar: 'توقيع-pdf' },
+  slugs: slugsOf('sign'),
   group: 'sign',
   related: ['add-text', 'fill-form', 'flatten', 'protect', 'merge'],
   next: ['flatten', 'protect', 'compress'],
@@ -25,7 +26,7 @@ export const sign: ToolDefinition = {
 export const addText: ToolDefinition = {
   ...onePdf,
   id: 'add-text',
-  slugs: { en: 'add-text-to-pdf', ar: 'الكتابة-على-ملف-pdf' },
+  slugs: slugsOf('add-text'),
   group: 'sign',
   related: ['fill-form', 'sign', 'flatten', 'page-numbers'],
   next: ['sign', 'flatten', 'protect'],
@@ -43,7 +44,7 @@ export const addText: ToolDefinition = {
 export const fillForm: ToolDefinition = {
   ...onePdf,
   id: 'fill-form',
-  slugs: { en: 'fill-pdf-form', ar: 'تعبئة-نموذج-pdf' },
+  slugs: slugsOf('fill-form'),
   group: 'sign',
   related: ['add-text', 'sign', 'flatten', 'protect', 'unlock'],
   next: ['sign', 'flatten', 'protect'],
@@ -54,7 +55,7 @@ export const fillForm: ToolDefinition = {
 export const flatten: ToolDefinition = {
   ...onePdf,
   id: 'flatten',
-  slugs: { en: 'flatten-pdf', ar: 'تسطيح-pdf' },
+  slugs: slugsOf('flatten'),
   group: 'sign',
   related: ['add-text', 'fill-form', 'sign', 'protect', 'compress'],
   next: ['protect', 'compress'],

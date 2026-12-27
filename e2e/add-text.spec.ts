@@ -1,15 +1,16 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Frame, type Locator, type Page } from '@playwright/test';
-import { createTranslator, locales, toolContent, type Locale } from '@pdf-tools/i18n';
+import { createTranslator, longDate, toolContent, type Locale } from '@pdf-tools/i18n';
 import type * as mupdf from 'mupdf';
 import { fixture } from '../fixtures/index.ts';
 import { writtenFonts, writtenLines } from '../fixtures/written-text.ts';
 import { chooseFiles, fixtureFile, openTool, pdfFile, resultLink, toolPages } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
 import { download, openPdf, press, pull, tick } from './pages-ui.ts';
+import { toolLocales } from './site.ts';
 
 /** Text, marks and dates on pages, see docs/tools/add-text.md. */
-const both = Object.keys(locales) as Locale[];
+const both = toolLocales;
 const WORK = { timeout: 30_000 };
 
 function controls(frame: Frame, locale: Locale) {
@@ -118,7 +119,7 @@ for (const locale of both) {
         const { name, bytes } = await save(page, frame, ui);
         expect(name).toBe('report-text-added.pdf');
         expect(added(bytes)).toEqual([first, second]);
-        const today = new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(new Date());
+        const today = longDate(locale, new Date());
         expect(added(bytes, 1)).toEqual([today]);
         expect(fontsOf(bytes, 1).every((font) => font.endsWith('-Bold'))).toBe(true);
         expect(fontsOf(bytes, 0).every((font) => font.endsWith('-Regular'))).toBe(true);

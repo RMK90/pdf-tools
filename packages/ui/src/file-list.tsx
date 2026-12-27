@@ -1,4 +1,4 @@
-import { isolate } from '@pdf-tools/i18n';
+import { isolate } from '@pdf-tools/i18n/words';
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { formatBytes, formatPixels } from './format.ts';
 import { Icon } from './icon.tsx';
