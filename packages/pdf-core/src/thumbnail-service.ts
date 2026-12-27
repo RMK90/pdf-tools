@@ -7,6 +7,11 @@ import { ByteCache, ThumbnailQueue, type WantedPage } from './thumbnails.ts';
  * page grid. More would take longer to draw than it is worth.
  */
 export const THUMBNAIL_SIZE = 360;
+/**
+ * Of the picture that comes first. Nearly all of the time goes into the JPEG, so that this one takes a
+ * quarter of it. Every page in view can be recognised before the first one is sharp.
+ */
+const SMALL_SIZE = 160;
 /** About two thousand thumbnails. Each one is a JPEG of 10 to 20 KB. */
 const CACHE_BYTES = 32 * 1024 * 1024;
 
@@ -43,7 +48,8 @@ export function serveThumbnails(
   served: Served,
   pause: () => Promise<void>,
 ): void {
-  const queue = new ThumbnailQueue();
+  const small = new ThumbnailQueue();
+  const sharp = new ThumbnailQueue();
   const cache = new ByteCache(CACHE_BYTES);
   let isRunning = false;
 
@@ -58,18 +64,26 @@ export function serveThumbnails(
           await served.idle();
           continue;
         }
-        const next = queue.next();
+        const first = small.next();
+        const next = first ?? sharp.next();
         if (next === undefined) break;
         const { document, page } = next;
         const key = `${String(document)}:${String(page)}`;
         let bytes = cache.get(key);
+        // Drawn before: sharp at once, and not again.
+        if (bytes !== undefined && first !== undefined) sharp.skip(document, page);
         try {
-          bytes ??= calls.renderThumbnail(document, page, THUMBNAIL_SIZE);
+          bytes ??= calls.renderThumbnail(
+            document,
+            page,
+            first === undefined ? THUMBNAIL_SIZE : SMALL_SIZE,
+          );
         } catch {
           // A page that cannot be drawn keeps its placeholder.
+          sharp.skip(document, page);
           continue;
         }
-        cache.set(key, bytes);
+        if (first === undefined) cache.set(key, bytes);
         // A copy, so that the cached bytes stay here.
         const copy = new Uint8Array(bytes);
         port.postMessage({ thumbnail: { document, page, bytes: copy } } satisfies ThumbnailMade, [
@@ -85,8 +99,10 @@ export function serveThumbnails(
     const { data } = event as MessageEvent<unknown>;
     if (!isThumbnailWish(data)) return;
     const { document, wanted } = data.thumbnails;
-    if (wanted.length === 0) queue.forget(document);
-    else queue.want(document, wanted);
+    for (const queue of [small, sharp]) {
+      if (wanted.length === 0) queue.forget(document);
+      else queue.want(document, wanted);
+    }
     void pump();
   });
 }
