@@ -2,14 +2,15 @@
 
 Living status file. Claude Code updates it at the end of every session. Read it first.
 
-Last updated: 2026-12-27 (after S28)
+Last updated: 2026-12-27 (after S27b, which came after S28)
 
 ## Current position
 
 - **Phase:** 1, Browser tools and launch. Approved by the owner while the gate of Phase 0 is still open
 - **Live:** https://www.unseenkit.com, since 2026-12-24, 15:34 UTC. Now from commit b91d537, published on 2026-12-27, 11:44 UTC, with ads off
 - **Ads:** built and off on the public site. On in test mode on staging (D-103 to D-106)
-- **Last session:** S28, the other 29 tools made obvious on the first visit (done)
+- **Last session:** S27b, lighter checks (done). It changed nothing on the site and published nothing
+- **Checks:** "What runs when" in `docs/TESTING.md`. Last weekly run: green on 2026-12-27, for 297f6b0
 - **Next session:** S29, scope to be set by the planning chat. The owner wants eight more languages; what they need is in `docs/sessions/S28-report.md`
 - **Open gate of Phase 0:** the competitor test. Its kit is ready, see `docs/COMPETITOR_TEST.md`. The deployed skeleton is done: staging, see below
 - **Gate for this phase:** every tool meets the definition of done, see `ROADMAP.md`
@@ -48,6 +49,7 @@ Last updated: 2026-12-27 (after S28)
 - S26: at most five lines under "Good to know", Arabic intros with a verb (D-131, `docs/sessions/S26-texts.md`). The site can be installed, without a service worker (D-132). Beside the page one thing scrolls at most, in every tool (D-133)
 - S27: `split` opens on cuts between pages, with every way applied at once and the files as a result (D-134, `docs/tools/split.md`). On a phone its page scrolls and nothing in it does, with three pages in a row (D-135). The tools say "Tap" to a finger (D-136). The About page has its sentence for when ads are on (D-137). Texts: `docs/sessions/S27-texts.md`, pictures: `docs/sessions/S27-shots/`
 - S28: every other tool gone through as a first-time visitor (D-138 to D-144, `docs/tools/first-visit.md`). One line names the first action, no result comes from nothing, chips and a picture of a page for places, so that no panel scrolls at 1280x900. The phone layout of `split` for every grid of pages. `unlock` in one step, two named places in `compare`, three fields in `resize-image`, words to choose in `watermark`. "Report a problem" leads to the address on the About page. Pages are drawn small first, then sharp. Texts: `docs/sessions/S28-texts.md`, pictures: `docs/sessions/S28-shots/`
+- S27b: every check runs once for a change (D-145 to D-150): `pnpm test:changed` before a push, CI on the pull request in 12 minutes, smoke checks after a deployment in half a minute, and everything in every browser on Mondays
 
 ## Tools against the definition of done
 
@@ -114,7 +116,7 @@ Not tasks yet. See `docs/KEYWORDS.md`.
 
 ## Staging
 
-Deployed from this computer with `pnpm deploy:staging`, checked with `pnpm test:live` (D-031, D-032). The workflow "Live checks" on GitHub runs the same check in Chromium, Firefox and WebKit, started by hand. Kept out of search engines.
+Deployed from this computer with `pnpm deploy:staging`, checked with `pnpm test:smoke` (D-031, D-148). `pnpm test:live`, or the workflow "Live checks" on GitHub, started by hand, checks all of it. Kept out of search engines.
 
 - Shell: https://pdf-tools-staging-shell.pdf-tools-staging.workers.dev/
 - Tool: https://pdf-tools-staging-tool.pdf-tools-staging.workers.dev/
@@ -134,7 +136,7 @@ The steps are in `docs/LAUNCH.md`.
 - Done: `pnpm deploy:production --dry-run` passed with the real values on 2026-12-24. The real deployment runs every check again.
 - Email obfuscation, automatic web analytics and Rocket Loader are off at Cloudflare. Otherwise the privacy page is not true.
 - Done: `pnpm check:zone` said "right" for every setting of the domain on 2026-12-24, just before the launch.
-- Done: the live checks of the public site passed on 2026-12-24 (`pnpm test:live:production`, or the workflow "Live checks"). Repeat them after every deployment.
+- Done: the live checks of the public site passed on 2026-12-24 (`pnpm test:live:production`, or the workflow "Live checks"). After every deployment `pnpm test:smoke:production` runs, and all of them once a week.
 - Ads: `docs/LAUNCH.md`, "When ads start". The privacy page, the policy and the footer follow from the flag.
 - Keyword research with titles and addresses adjusted to it: done in S13, see `docs/KEYWORDS.md`.
 - Connect Google Search Console and Bing Webmaster Tools at launch. Done by the owner through a DNS record, not the meta tags. Review the real queries against `docs/KEYWORDS.md` four to six weeks later.
@@ -257,3 +259,4 @@ Filled in once the test library has files.
 | S24 | 2026-12-26 | s24-redact-public, s24a-shell, s24b-close | Done: `redact` public, previews and one layout for every tool. Corpus criterion pending |
 | S25 | 2026-12-26 | s25a-texts, s25b-speed, s25c-report | Done: every text rewritten in both languages, going on with another tool, About page, favourites, a way to report a problem. Corpus criterion pending |
 | S26 | 2026-12-26 to 2026-12-27 | s26-corrections, s26b-report | Done: corrections to the texts, the site can be installed, one scrollbar beside the page. Corpus criterion pending |
+| S27b | 2026-12-27 | s27b-lighter-checks, s27b-report | Done: each check runs once for a change, a weekly run for the rest. Nothing published |
