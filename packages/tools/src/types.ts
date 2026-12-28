@@ -108,6 +108,11 @@ export interface VariantDefinition {
   readonly next?: readonly string[];
   /** Has a card of its own on the home page, beside that of the tool. */
   readonly hasCard?: true;
+  /**
+   * A page beside this one for tables that are too long for the page of a tool (D-172). It has no tool
+   * itself, and is there wherever this page is.
+   */
+  readonly tables?: { readonly id: string; readonly slugs: Slugs };
   /** As "stagingOnly" of a tool, for one page of it. */
   readonly stagingOnly?: true;
 }
@@ -130,6 +135,8 @@ export interface ToolDefinition {
   readonly group: ToolGroup;
   /** Ids of three to five tools that people need next, linked from its pages. */
   readonly related: readonly string[];
+  /** Ids of pages without a tool that belong beside them, such as a page of tables. */
+  readonly relatedTables?: readonly string[];
   /**
    * Ids of the two or three tools that usually follow, offered with the result. The result goes there
    * without a download. None for a tool whose result no other tool takes, or not without a password.

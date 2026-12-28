@@ -3,6 +3,7 @@ import { sourceRevision } from '@pdf-tools/config/revision';
 import {
   createTranslator,
   hasLegalPages,
+  idPhotoWords,
   isLocale,
   languagesOrCount,
   legalContent,
@@ -15,9 +16,17 @@ import {
   type Locale,
   type PageContent,
 } from '@pdf-tools/i18n';
+import { fromTheLeft } from '@pdf-tools/ui/photo-size-text.ts';
 import { asksForExact, searchable, searchableExact } from './search.ts';
 import { privacyDrift } from './privacy.ts';
-import { buildPages, publishedTools, tools as allTools, type Page } from '@pdf-tools/tools';
+import {
+  buildPages,
+  countriesInList,
+  publishedTools,
+  tools as allTools,
+  type Page,
+  type ToolGroup,
+} from '@pdf-tools/tools';
 
 export const config = loadSiteConfig(process.env);
 const tools = publishedTools(allTools, config.siteEnv);
@@ -95,12 +104,42 @@ export function frameUrl({ path }: Page): string {
 }
 
 /** Text of a tool or variant page. The registry check guarantees that it exists. */
-export function contentOf({ id, locale, tool, variant }: Page): PageContent {
+export function contentOf(page: Page): PageContent {
+  const { id, locale, tool, variant, tablesOf } = page;
+  if (tablesOf !== undefined) return withSizes(idPhotoWords[locale].page);
   const content = toolContent[tool?.id ?? ''];
   const text = variant ? content?.variants[variant.id] : content?.page;
   const own = text?.[locale];
   if (own === undefined) throw new Error(`No content for page "${id}"`);
-  return own;
+  return variant?.idPhoto === undefined ? own : withCount(own);
+}
+
+/** Width and height from left to right, also in Arabic, as the tables on that page have them. */
+function withSizes(text: PageContent): PageContent {
+  const size = /\d+(?:[.,]\d+)* [×x] \d+(?:[.,]\d+)*/g;
+  const ordered = (line: string) => line.replace(size, (found) => fromTheLeft(found));
+  return {
+    ...text,
+    intro: ordered(text.intro),
+    faq: text.faq.map((one) => ({ ...one, answer: ordered(one.answer) })),
+  };
+}
+
+/** The texts say how many countries and regions there are. The number is that of the list. */
+function withCount<T>(text: T): T {
+  if (typeof text === 'string')
+    return text.replaceAll('{countries}', String(countriesInList)) as typeof text;
+  if (Array.isArray(text)) return text.map(withCount) as typeof text;
+  if (typeof text !== 'object' || text === null) return text;
+  return Object.fromEntries(
+    Object.entries(text).map(([name, value]) => [name, withCount(value)]),
+  ) as T;
+}
+
+/** The page of tables that belongs to a page of a tool. */
+export function tablesPage({ variant, locale }: Page): Page | undefined {
+  if (variant?.tables === undefined) return undefined;
+  return pages.find((page) => page.tablesOf === variant && page.locale === locale);
 }
 
 /** The line below the name of a tool on the home page. */
@@ -156,7 +195,10 @@ export function familyPages({ id, tool, locale }: Page): Page[] {
 
 /** Where a page for an exact need leads when it is not enough. */
 export function nextPage(page: Page, variant: string | undefined): Page {
-  const next = familyPages(page).find((other) => other.variant?.id === variant);
+  const next = [
+    ...familyPages(page),
+    ...pages.filter(({ tablesOf, locale }) => tablesOf && locale === page.locale),
+  ].find((other) => (other.variant ?? other.tablesOf?.tables)?.id === variant);
   if (next === undefined) throw new Error(`"${page.id}" leads to no page "${variant ?? ''}"`);
   return next;
 }
@@ -168,7 +210,7 @@ export function groupPages({ tool, locale }: Page): Page[] {
     .map(({ page }) => page);
 }
 
-/** The page of a tool by its id. */
+/** A page by its id: that of a tool, or one beside it. */
 export function toolPage(id: string, locale: Locale): Page {
   const found = pages.find((page) => page.id === id && page.locale === locale);
   if (found === undefined) throw new Error(`No page for the tool "${id}"`);
@@ -184,7 +226,17 @@ export function onwardPages({ tool, variant, locale }: Page): Record<string, str
 
 /** Where people may want to go next. */
 export function relatedPages({ tool, locale }: Page): Page[] {
-  return (tool?.related ?? []).map((id) => toolPage(id, locale));
+  return [...(tool?.related ?? []), ...(tool?.relatedTables ?? [])].map((id) =>
+    toolPage(id, locale),
+  );
+}
+
+/** The group whose colours a page has: that of its tool, or of the tool that its tables serve. */
+export function groupOf({ tool, tablesOf }: Page): ToolGroup | undefined {
+  const own =
+    tool ??
+    tools.find(({ variants = [] }) => tablesOf !== undefined && variants.includes(tablesOf));
+  return own?.group;
 }
 
 function toLocale(value: string): Locale {

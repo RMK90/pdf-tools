@@ -35,8 +35,12 @@ export interface PhotoDocument {
   readonly kind: PhotoKind;
   readonly name: PhotoDocumentName;
   readonly size: PhotoSize;
+  /** Other sizes that offices ask for, for the same document. Only of grade C, or one would be the rule. */
+  readonly alternates?: readonly PhotoSize[];
   /** From the chin to the top of the head. */
   readonly head?: { readonly from: number; readonly to: number; readonly unit: 'mm' | 'percent' };
+  /** Where the size of the head was read, when that was another page. */
+  readonly headSource?: { readonly grade: Grade; readonly source: string; readonly read: string };
   /** Of the file, a kilobyte being 1,000 bytes. */
   readonly kilobytes?: { readonly from?: number; readonly to?: number };
   readonly isSignature?: true;

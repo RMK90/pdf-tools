@@ -17,6 +17,7 @@ import {
   chooseSize,
   chosenDocument,
   headLines,
+  measuresOf,
   photoSizes,
   photoWork,
   startPhoto,
@@ -28,7 +29,7 @@ import { NumberInput } from './number-input.tsx';
 import { Stage } from './page-stage.tsx';
 import { filled, fromTheLeft, measureText } from './photo-size-text.ts';
 import { pictureRules } from './picture-crop.ts';
-import { sheetLayout, type SheetPaper } from './print-sheet-plan.ts';
+import { firstPaper, sheetLayout, type SheetPaper } from './print-sheet-plan.ts';
 import { useLanguage } from './text.tsx';
 import { Fold, Workspace } from './workspace.tsx';
 
@@ -106,6 +107,7 @@ function PhotoStage(props: PhotoStageProps & Known & { readonly isForm: boolean 
   const { locale, t } = useLanguage();
   const hintId = useId();
   const sizesId = useId();
+  const alternatesId = useId();
   const [url, setUrl] = useState<string>();
   useEffect(() => {
     // Without a type, so that the browser goes by the content, as when it was read.
@@ -117,7 +119,18 @@ function PhotoStage(props: PhotoStageProps & Known & { readonly isForm: boolean 
   }, [file]);
 
   const document = chosenDocument(choices, state);
+  const measures = document === undefined ? [] : measuresOf(document);
   const country = choices.countries.find(({ id }) => id === state.country);
+  const countryGroups = [
+    { label: words.searched, countries: choices.countries.slice(0, choices.searched) },
+    {
+      label: words.everyCountry,
+      // All of them, so that nobody misses one in the alphabet. The two visas are no countries.
+      countries: choices.countries
+        .filter(({ id }, at) => at >= choices.searched || /^[A-Z]{2}$/.test(id))
+        .sort((one, other) => new Intl.Collator(locale).compare(one.name, other.name)),
+    },
+  ];
   const work = photoWork(choices, state);
   const lines = headLines(choices, state);
   const set = (some: Partial<PhotoState>) => {
@@ -207,10 +220,14 @@ function PhotoStage(props: PhotoStageProps & Known & { readonly isForm: boolean 
           onState(chooseDocument(choices, state, id));
         }}
       >
-        {choices.countries.map(({ id, name }) => (
-          <option key={id} value={id}>
-            {name}
-          </option>
+        {countryGroups.map(({ label, countries }) => (
+          <optgroup key={label} label={label}>
+            {countries.map(({ id, name }) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </optgroup>
         ))}
       </Select>
       <Select
@@ -224,13 +241,33 @@ function PhotoStage(props: PhotoStageProps & Known & { readonly isForm: boolean 
         {document === undefined && <option value="">{words.otherSize}</option>}
         {country?.documents.map((one) => (
           <option key={one.id} value={one.id}>
-            {/* Its size stands below. Only documents of one name need it to be told apart. */}
-            {country.documents.filter(({ name }) => name === one.name).length > 1
-              ? `${one.name}: ${measureText(locale, words, one.size)}`
-              : one.name}
+            {one.name}
           </option>
         ))}
       </Select>
+      {measures.length > 1 && (
+        <div role="group" class="photo-sizes" data-alternates aria-labelledby={alternatesId}>
+          <p id={alternatesId} class="hint">
+            {words.alternates}
+          </p>
+          <div class="choice-row">
+            {measures.map((measure, at) => (
+              <label key={at}>
+                <input
+                  type="radio"
+                  name={alternatesId}
+                  value={at}
+                  checked={state.alternate === at}
+                  onChange={() => {
+                    set({ alternate: at });
+                  }}
+                />
+                <span>{measureText(locale, words, measure)}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
       {work.size !== undefined && (
         <p class="hint" data-photo-size role="status">
           {[
@@ -358,7 +395,7 @@ function PhotoResult({
   makeSheet,
 }: PhotoResultProps & Known & { readonly makeSheet: MakeSheet }) {
   const { locale, t } = useLanguage();
-  const { millimetres, dpi, kilobytes } = photoWork(choices, state);
+  const { millimetres, isInInches, dpi, kilobytes } = photoWork(choices, state);
   const pixels = fromTheLeft(formatPixels(report.after));
   const { from = 0, to = Infinity } = kilobytes;
   const kilo = 1000;
@@ -387,7 +424,12 @@ function PhotoResult({
       </div>
       {millimetres !== undefined && !state.isSignature && (
         <Fold name="sheet" title={words.sheet}>
-          <PrintSheet photo={millimetres} words={words} makeSheet={makeSheet} />
+          <PrintSheet
+            photo={millimetres}
+            first={firstPaper(state.country, isInInches === true)}
+            words={words}
+            makeSheet={makeSheet}
+          />
         </Fold>
       )}
     </>
@@ -396,14 +438,15 @@ function PhotoResult({
 
 interface SheetProps {
   readonly photo: { readonly width: number; readonly height: number };
+  readonly first: SheetPaper;
   readonly words: PhotoToolWords;
   readonly makeSheet: MakeSheet;
 }
 
 /** Made as soon as it is chosen, so that a click on the link saves it without a wait. */
-function PrintSheet({ photo, words, makeSheet }: SheetProps) {
+function PrintSheet({ photo, first, words, makeSheet }: SheetProps) {
   const { t } = useLanguage();
-  const [paper, setPaper] = useState<SheetPaper>('photo');
+  const [paper, setPaper] = useState(first);
   const [type, setType] = useState<SheetType>('jpg');
   const [made, setMade] = useState<MadeSheet & { readonly url: string }>();
   const [hasFailed, setHasFailed] = useState(false);
@@ -434,6 +477,7 @@ function PrintSheet({ photo, words, makeSheet }: SheetProps) {
       <Chips
         label={words.paper}
         chips={[
+          { value: 'inch', label: words.paperInch },
           { value: 'photo', label: words.paperPhoto },
           { value: 'a4', label: words.paperA4 },
         ]}

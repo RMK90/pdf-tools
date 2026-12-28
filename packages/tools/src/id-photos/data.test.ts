@@ -1,10 +1,14 @@
+import { idPhotoWords, type Locale } from '@pdf-tools/i18n';
 import { describe, expect, test } from 'vitest';
 import {
+  countriesInList,
   countryOrder,
   idPhotoCountries,
   kinds,
   millimetresOf,
   pixelsOf,
+  sizesOf,
+  staleRows,
   statesRule,
   type PhotoDocument,
 } from './index.ts';
@@ -21,6 +25,55 @@ describe('the sizes of ID photos', () => {
     const ids = idPhotoCountries.map(({ id }) => id);
     expect(ids).toEqual([...new Set(ids)]);
     expect(ids.filter((id) => !/^[A-Z]{2}$/.test(id))).toEqual(['us-visa', 'schengen']);
+  });
+
+  test('no country has two entries of one name, in any language', () => {
+    const repeated = (Object.keys(idPhotoWords) as Locale[]).flatMap((locale) =>
+      idPhotoCountries.flatMap(({ id, documents }) => {
+        const names = documents.map(({ name }) => idPhotoWords[locale].documents[name]);
+        return names
+          .filter((name, at) => names.indexOf(name) !== at)
+          .map((name) => `${locale} ${id}: ${name}`);
+      }),
+    );
+    expect(repeated).toEqual([]);
+  });
+
+  test('no entry names a size twice, in whatever unit', () => {
+    const twice = failing((document) => {
+      const sizes = sizesOf(document).map((size) => JSON.stringify(pixelsOf(size)));
+      return new Set(sizes).size < sizes.length;
+    });
+    expect(twice).toEqual([]);
+  });
+
+  test('several sizes of one document are one entry, and a rule leaves no others beside it', () => {
+    const find = (row: string) => rows.find((one) => one.row === row);
+    const texts = (row: string) =>
+      sizesOf(find(row) as PhotoDocument).map(
+        ({ unit, width, height }) => `${String(width)}x${String(height)}${unit}`,
+      );
+    expect(texts('CM.passport')).toEqual(['35x45mm', '40x40mm', '40x50mm', '2x2in']);
+    expect(texts('IN.passport')).toEqual(['2x2in']);
+    expect(rows.filter(({ alternates, grade }) => alternates && grade !== 'C')).toEqual([]);
+    // Another way to hand it in is another entry, with the way in its name.
+    expect(find('NZ.passport-online')?.name).toBe('passport-online');
+  });
+
+  test('counts the countries and regions, without the two visas', () => {
+    expect(countriesInList).toBe(idPhotoCountries.length - 2);
+  });
+
+  test('names the rows of an authority that were read over a year ago, and no others', () => {
+    expect(staleRows(new Date('2027-12-20'))).toEqual([]);
+    const later = staleRows(new Date('2028-01-05'));
+    expect(later.length).toBe(
+      rows.flatMap(({ grade, headSource }) => [
+        ...(grade === 'C' ? [] : [1]),
+        ...(headSource === undefined ? [] : [1]),
+      ]).length,
+    );
+    expect(later[0]).toMatch(/^[\w-]+\.[\w-]+: .*2026-12-\d\d, https:/);
   });
 
   test('every row has a grade, a source and the day it was read', () => {
@@ -49,10 +102,12 @@ describe('the sizes of ID photos', () => {
   test('every row can be made: a kind, a size, and limits in their order', () => {
     expect(failing(({ kind }) => !kinds.includes(kind))).toEqual([]);
     expect(
-      failing(({ size }) => {
-        const { width, height } = pixelsOf(size);
-        return !(width >= 100 && height >= 100 && width <= 2000 && height <= 2000);
-      }),
+      failing((document) =>
+        sizesOf(document).some((size) => {
+          const { width, height } = pixelsOf(size);
+          return !(width >= 100 && height >= 100 && width <= 2000 && height <= 2000);
+        }),
+      ),
     ).toEqual([]);
     expect(
       failing(({ kilobytes: { from = 0, to = Infinity } = {} }) => from < 0 || from >= to),
@@ -88,6 +143,18 @@ describe('the sizes of ID photos', () => {
     // At 200 dots per inch, as the issuer of the card asks.
     expect(pixels('IN.pan-photo')).toEqual({ width: 197, height: 276 });
     expect(find('US.dv-lottery')?.kilobytes).toEqual({ to: 240 });
+    expect(find('us-visa.visa-online')).toMatchObject({
+      grade: 'A',
+      kilobytes: { to: 240 },
+      headSource: { grade: 'B' },
+    });
+  });
+
+  test('Germany opens on the health card, which may have a photo made at home', () => {
+    const documents = idPhotoCountries.find(({ id }) => id === 'DE')?.documents ?? [];
+    expect(documents.slice(0, 2).map(({ id }) => id)).toEqual(['health-card', 'driving-licence']);
+    expect(documents[0]).toMatchObject({ grade: 'A' });
+    expect(documents[0]).not.toHaveProperty('notHomeMade');
   });
 
   test.each(['en', 'ar', 'es', 'pt', 'fr', 'de', 'it'] as const)(

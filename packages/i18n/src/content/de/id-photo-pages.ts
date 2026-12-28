@@ -25,7 +25,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
     ],
     details: {
       heading: 'Wer welches Passbild nimmt',
-      note: 'Im Dezember 2026 auf den Seiten der Ämter und Kassen gelesen. Die Tabellen weiter unten nennen die anderen Länder.',
+      note: 'Im Dezember 2026 auf den Seiten der Ämter und Kassen gelesen. „Größen nach Land“ über dem Werkzeug führt zu den anderen Ländern und Regionen.',
       items: [
         {
           name: 'Personalausweis, Reisepass, Aufenthaltstitel',
@@ -108,8 +108,8 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
         },
       ],
       next: {
-        text: 'Für ein anderes Land oder Dokument nehmen Sie {page}.',
-        variant: 'id-photo',
+        text: 'Für ein anderes Land oder Dokument sehen Sie hier nach: {page}.',
+        variant: 'photo-sizes',
       },
     },
     faq: [
@@ -136,7 +136,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
     goodToKnow: [
       'Ein Foto mit weniger als 600 Pixeln muss vergrößert werden und wirkt unscharf. Nehmen Sie das Original aus der Kamera.',
       'Schalten Sie den Schönheitsfilter des Handys vorher aus.',
-      'Für Papier erstellen Sie unter dem Ergebnis einen Bogen mit mehreren Fotos.',
+      'Für Papier setzt „Druckbogen“ unter dem Ergebnis sechs Fotos auf einen Abzug von 4 x 6 Zoll. Drucken Sie ihn mit 100 % und ohne Rand.',
     ],
   },
 };

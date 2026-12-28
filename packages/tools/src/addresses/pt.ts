@@ -59,6 +59,7 @@ export const pt: Addresses = {
   'pdf-to-text': 'pdf-para-texto',
   compare: 'comparar-pdf',
   'crop-image': 'recortar-imagem',
+  'crop-image/photo-sizes': 'tamanho-foto-por-pais',
   'crop-image/id-photo': 'foto-3x4',
   'crop-image/us-visa': 'foto-visto-americano',
   redact: 'tarjar-pdf',

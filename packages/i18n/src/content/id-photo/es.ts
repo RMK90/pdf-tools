@@ -5,11 +5,11 @@ export const es: IdPhotoWords = {
     passport: 'Pasaporte',
     'passport-online': 'Pasaporte, trámite en línea',
     'id-card': 'Documento de identidad',
-    'id-card-online': 'Documento de identidad, trámite en línea',
+    'id-card-online': 'Documento de identidad, en línea',
     visa: 'Visa',
     'visa-online': 'Visa, trámite en línea',
     'driving-licence': 'Permiso o licencia de conducir',
-    'driving-licence-online': 'Licencia de conducir, trámite en línea',
+    'driving-licence-online': 'Licencia de conducir, en línea',
     'residence-permit': 'Permiso de residencia',
     citizenship: 'Ciudadanía',
     'health-card': 'Tarjeta sanitaria',
@@ -17,9 +17,9 @@ export const es: IdPhotoWords = {
     'dv-lottery': 'Lotería de visas (DV)',
     'uscis-forms': 'Otros formularios de USCIS',
     'pr-card': 'Tarjeta de residente permanente',
-    'pr-card-online': 'Tarjeta de residente permanente, trámite en línea',
-    'pan-photo': 'Foto de la tarjeta PAN, en línea',
-    'pan-signature': 'Firma de la tarjeta PAN, en línea',
+    'pr-card-online': 'Residente permanente, en línea',
+    'pan-photo': 'Foto PAN, con certificado digital',
+    'pan-signature': 'Firma PAN, con certificado digital',
     'pan-card': 'Tarjeta PAN, formulario en papel',
     'police-clearance': 'Certificado policial, FRRO',
     'carte-vitale': 'Carte Vitale (tarjeta sanitaria)',
@@ -54,6 +54,9 @@ export const es: IdPhotoWords = {
   tool: {
     country: 'País',
     document: 'Documento',
+    searched: 'Los más buscados',
+    everyCountry: 'Todos los países y regiones',
+    alternates: 'Cada oficina puede pedir una medida distinta: mira tu formulario.',
     otherSize: 'Otra medida',
     sizes: 'O una medida',
     mm: '{size} mm',
@@ -82,6 +85,7 @@ export const es: IdPhotoWords = {
     tooLarge: 'El archivo todavía pesa {size}. Con {pixels} píxeles no puede pesar menos.',
     sheet: 'Hoja para imprimir',
     paper: 'Papel',
+    paperInch: '4 × 6 pulgadas',
     paperPhoto: '10 × 15 cm',
     paperA4: 'A4',
     fileType: 'Archivo',
@@ -92,12 +96,70 @@ export const es: IdPhotoWords = {
   tables: {
     byCountry: 'Medidas por país',
     other: 'Otros documentos',
-    note: 'Las medidas sin marca vienen de una autoridad. Las marcadas con * son las que se suelen pedir: confírmalas con la oficina. Elige una medida para abrirla en la herramienta.',
+    others: 'Otros países y regiones',
+    newTab: 'se abre en una pestaña nueva',
+    marks: 'Qué significan las marcas',
+    grades: {
+      A: 'Sin marca: leímos la medida en una página o un documento de la propia autoridad.',
+      B: '† Viene de un documento oficial que solo vimos en resultados de búsqueda o que otra persona leyó por nosotros.',
+      C: '* Es la medida que se suele pedir, según una empresa que vende fotos. Confírmala con la oficina antes de imprimir.',
+    },
+    caption:
+      'Medidas de la foto para pasaporte, documento de identidad y visa, ancho por alto. Los píxeles son a 300 ppp.',
+    captionOther:
+      'Medidas de la foto para otros documentos, ancho por alto. Los píxeles son a 300 ppp.',
+    source: 'Fuente, {date}',
+    checked:
+      'Revisamos la lista por última vez el {date}. Las medidas sin * enlazan a su fuente, con el día en que se leyó.',
+    jump: 'Ir a un país',
+    filter: {
+      label: 'Busca un país o un documento',
+      placeholder: 'Prueba “México” o “licencia”',
+      found: 'Resultados: {count}',
+      none: 'No hay resultados. Prueba con el nombre de un país.',
+    },
     country: 'País',
     passport: 'Pasaporte',
     idCard: 'Documento de identidad',
     visa: 'Visa',
     document: 'Documento',
     size: 'Medida',
+  },
+  page: {
+    title: 'Medidas de foto carnet y pasaporte por país - cm y píxeles',
+    description:
+      'Medidas de la foto de carnet, pasaporte y visa por país, en mm, cm, pulgadas y píxeles, con la fuente oficial si la hay. Recorta gratis a cada medida.',
+    h1: 'Medidas de la foto de carnet, pasaporte y visa por país',
+    intro:
+      'En la mayoría de los países, la foto de pasaporte mide 35 × 45 mm, que son 413 × 531 píxeles a 300 ppp. En España mide 26 × 32 mm, o 307 × 378 píxeles, igual que la del DNI. La visa americana pide 2 × 2 pulgadas, o 600 × 600 píxeles. Elige una medida en la tabla y la herramienta se abre con ella.',
+    howTo: [],
+    faq: [
+      {
+        question: '¿Cuánto mide la foto de pasaporte en cm, pulgadas y píxeles?',
+        answer:
+          '35 × 45 mm son 3,5 × 4,5 cm, unas 1,4 × 1,8 pulgadas, o 413 × 531 píxeles a 300 ppp. La de España, 26 × 32 mm, son 2,6 × 3,2 cm.',
+      },
+      {
+        question: '¿Sirve la misma foto para el pasaporte y la visa?',
+        answer:
+          'Solo si las dos medidas son iguales. La foto de pasaporte de México y la visa Schengen miden 35 × 45 mm. La visa americana pide 2 × 2 pulgadas, así que necesita otra.',
+      },
+      {
+        question: '¿Qué tamaño de foto piden la visa americana y la Schengen?',
+        answer:
+          'La americana, 2 × 2 pulgadas en papel, unos 5 × 5 cm, o una imagen cuadrada de 600 × 600 a 1200 × 1200 píxeles. La Schengen, 35 × 45 mm.',
+      },
+      {
+        question: '¿Cuánto miden la foto infantil y la credencial en México?',
+        answer:
+          'La infantil mide 2,5 × 3 cm y la credencial 3,5 × 5 cm. La de pasaporte mide 3,5 × 4,5 cm. Los nombres cambian de una institución a otra.',
+      },
+      {
+        question: '¿Qué tamaño de foto se usa para el NIE o el TIE?',
+        answer:
+          'Lo habitual es 26 × 32 mm, la misma medida que la del DNI. Confírmalo en tu cita, porque lo dice una empresa que vende fotos.',
+      },
+    ],
+    goodToKnow: [],
   },
 };

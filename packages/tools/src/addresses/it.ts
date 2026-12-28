@@ -58,6 +58,7 @@ export const it: Addresses = {
   'pdf-to-text': 'pdf-in-testo',
   compare: 'confrontare-pdf',
   'crop-image': 'ritagliare-immagine',
+  'crop-image/photo-sizes': 'misure-fototessera-per-paese',
   'crop-image/id-photo': 'ritagliare-fototessera',
   'crop-image/us-visa': 'foto-visto-usa',
   redact: 'oscurare-pdf',

@@ -1,7 +1,7 @@
 import { locales, type ToolContent } from '@pdf-tools/i18n';
 import { optionFields, type OptionField } from './fields.ts';
 import { legalPages } from './pages.ts';
-import type { Slugs, ToolDefinition } from './types.ts';
+import type { Slugs, ToolDefinition, VariantDefinition } from './types.ts';
 
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -26,6 +26,9 @@ export function findRegistryProblems(
       ...variants.map(
         (variant) => [`${tool.id}/${variant.id}`, variant.slugs, variant.only] as const,
       ),
+      ...tablesOf(variants).map(
+        ({ id, slugs, only }) => [`${tool.id}/${id}`, slugs, only] as const,
+      ),
     ]) {
       for (const locale of languages) {
         const isMeant = only === undefined || only.some((one) => one === locale);
@@ -36,7 +39,7 @@ export function findRegistryProblems(
       }
     }
     const text = content[tool.id];
-    problems.push(...checkEntries('variant', `${tool.id}/`, variants));
+    problems.push(...checkEntries('variant', `${tool.id}/`, [...variants, ...tablesOf(variants)]));
 
     if (text === undefined) problems.push(`${tool.id}: page content is missing`);
     problems.push(...checkRelated(tool, tools), ...checkNext(tool, tools));
@@ -72,6 +75,10 @@ export function findRegistryProblems(
   }
   return problems;
 }
+
+/** The pages of tables, which share the level of the variants and are in the languages of theirs. */
+const tablesOf = (variants: readonly VariantDefinition[]) =>
+  variants.flatMap(({ tables, only }) => (tables === undefined ? [] : [{ ...tables, only }]));
 
 /** Links to other tools must lead somewhere. */
 function checkRelated({ id, related }: ToolDefinition, tools: readonly ToolDefinition[]): string[] {

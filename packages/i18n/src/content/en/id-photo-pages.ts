@@ -8,7 +8,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
   'id-photo': {
     title: 'Crop a photo to passport size - free, no upload',
     description:
-      'Passport photo cropper with sizes for 149 countries: choose the document, place the head between the lines and save a JPG. Free, with no upload.',
+      'Passport photo cropper with sizes for {countries} countries and regions: choose the document, place the head between the lines and save. Free, no upload.',
     h1: 'Crop a photo to passport size',
     summary: 'For passports, visas, ID cards and forms, in exact mm or pixels.',
     intro:
@@ -29,7 +29,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
     details: {
       isLocal: true,
       heading: 'What passport offices ask for',
-      note: 'Read in the documents of each authority in December 2026. The tables below list the other countries.',
+      note: 'Read in the documents of each authority in December 2026. “Sizes by country” above the tool leads to all the other countries and regions.',
       items: [
         {
           name: 'United States',
@@ -76,7 +76,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
       {
         question: 'How do I print several passport photos on one sheet?',
         answer:
-          'Open “Print sheet” below the result and choose 10 × 15 cm or A4. Print at 100%, not fitted to the page, or the photos come out too small.',
+          'Open “Print sheet” below the result and choose the paper. Photos of 2 × 2 inches fit six on one 4 x 6 print. Print at 100%, without borders, or the size changes.',
       },
       {
         question: 'Is my face uploaded anywhere?',
@@ -126,8 +126,8 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
         },
       ],
       next: {
-        text: 'Another country or document? {page} has the sizes of 149 countries.',
-        variant: 'id-photo',
+        text: 'For another country or document, see {page}.',
+        variant: 'photo-sizes',
       },
     },
     faq: [
@@ -154,7 +154,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
     goodToKnow: [
       'A photo that is smaller than 600 pixels has to be enlarged, and looks soft. Use the original from your camera.',
       'Turn off the beauty filter of your phone: retouched photos are not wanted.',
-      'For paper, make a sheet with several photos below the result.',
+      'For paper, “Print sheet” below the result puts six on one 4 x 6 print. Print it at 100%, without borders.',
     ],
   },
   'dv-lottery': {
@@ -213,6 +213,10 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
         question: 'What is the green card photo size after winning?',
         answer:
           'On paper it is 2 × 2 inches. Choose “Green card” under the documents of the United States for that.',
+        next: {
+          text: 'For any other document, see {page}.',
+          tool: 'crop-image/photo-sizes',
+        },
       },
       {
         question: 'Is the photo of my family uploaded?',
@@ -256,7 +260,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
         },
         {
           name: 'PAN card photo and signature size',
-          text: 'Photo 2.5 × 3.5 cm and at most 20 KB. Signature 4.5 × 2 cm and at most 10 KB. Both at 200 dpi, as JPEG.',
+          text: 'Signed with a digital certificate: photo 2.5 × 3.5 cm, at most 20 KB, and signature 4.5 × 2 cm, at most 10 KB, both JPEG at 200 dpi. Other ways of applying show their own limits at the upload step.',
         },
         {
           name: 'Signature resize 10 to 20 KB',
@@ -264,8 +268,8 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
         },
       ],
       next: {
-        text: 'For a passport, a visa or an ID card, {page} has the sizes of each country.',
-        variant: 'id-photo',
+        text: 'For a passport, a visa or an ID card, see {page}.',
+        variant: 'photo-sizes',
       },
     },
     faq: [

@@ -24,7 +24,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
     ],
     details: {
       heading: 'Dimensioni della fototessera per documento',
-      note: 'Lette sui siti della Polizia di Stato e del Ministero, dicembre 2026. Le tabelle più sotto hanno gli altri paesi.',
+      note: 'Lette sui siti della Polizia di Stato e del Ministero, dicembre 2026. “Misure per paese”, sopra lo strumento, porta agli altri paesi e regioni.',
       items: [
         {
           name: 'Passaporto',
@@ -111,8 +111,8 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
         },
       ],
       next: {
-        text: 'Per un altro paese o documento usa {page}.',
-        variant: 'id-photo',
+        text: 'Per un altro paese o documento vedi {page}.',
+        variant: 'photo-sizes',
       },
     },
     faq: [
@@ -139,7 +139,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
     goodToKnow: [
       "Una foto con meno di 600 pixel va ingrandita e risulta sfocata. Usa l'originale della fotocamera.",
       'Spegni il filtro bellezza del telefono prima di scattare.',
-      'Per la carta, crea sotto il risultato un foglio con più foto.',
+      'Per la carta, “Foglio da stampare” sotto il risultato mette sei foto su una stampa di 4 x 6 pollici. Stampala al 100% e senza bordi.',
     ],
   },
 };

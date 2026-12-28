@@ -310,7 +310,7 @@ async function makeSheet<Canvas extends PixelSize & CanvasImageSource>(
       for (const { x, y } of layout.places) {
         const [left, top] = [pixels(x), pixels(y)];
         context.drawImage(picture.image, left, top, width, height);
-        // Around the photo and not on it, which keeps its size.
+        // Around the photo and not on it, which keeps its size. Between photos that touch, one line.
         context.strokeRect(left - 0.5, top - 0.5, width + 1, height + 1);
       }
       const blob = await encoded(surface, canvas, { format: 'jpg', quality: 0.95 });

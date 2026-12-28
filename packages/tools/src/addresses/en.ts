@@ -57,6 +57,7 @@ export const en: Addresses = {
   'pdf-to-text': 'pdf-to-text',
   compare: 'compare-pdf',
   'crop-image': 'crop-image',
+  'crop-image/photo-sizes': 'passport-photo-sizes-by-country',
   'crop-image/id-photo': 'crop-photo-to-passport-size',
   'crop-image/us-visa': 'us-visa-photo-2x2',
   'crop-image/dv-lottery': 'dv-lottery-photo',

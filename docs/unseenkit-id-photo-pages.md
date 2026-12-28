@@ -335,7 +335,6 @@ Width x height; where the list wrote height first, it is turned.
 | Indonesia | 2x2 in | - | 3x4 cm, 35x45 mm, 4x6 cm or 2x2 in (some with red background) |
 | Iraq | 35x45 mm or 5x5 cm | 35x45 mm | - |
 | Ireland | 35x45 mm; online 715x951 px | - | - |
-| Israel | 35x45 mm | 35x45 mm | - |
 | Italy | 35x45 mm | 35x45 mm | - |
 | Jamaica | 35x45 mm | - | - |
 | Japan | 35x45 mm | 35x45 mm | 45x45 mm; e-visa 35x45 mm; from the US 2x2 in |

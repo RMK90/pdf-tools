@@ -1,0 +1,40 @@
+---
+import { idPhotoWords, type Locale } from '@pdf-tools/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { label, placeholder, found, none } = idPhotoWords[locale].tables.filter;
+---
+
+{/* Only a script can filter, so without one there is no field, and the tables show every row. */}
+<div data-photo-filter data-found={found} data-none={none}>
+  <template>
+    <label for="photo-filter" class="block text-sm font-medium">
+      {label}
+    </label>
+    <input
+      id="photo-filter"
+      type="search"
+      autocomplete="off"
+      spellcheck="false"
+      placeholder={placeholder}
+      class="mt-2 block w-full rounded-(--radius-button) border border-(--color-border-control) bg-(--color-surface) px-4 py-3 text-(--color-heading) placeholder:text-(--color-text-muted)"
+    />
+    <p role="status" class="mt-2 min-h-lh text-sm text-(--color-text-muted)"></p>
+  </template>
+</div>
+<style>
+  div {
+    margin-block-start: 2rem;
+    inline-size: 100%;
+    max-inline-size: 30rem;
+  }
+  @media (scripting: enabled) {
+    div {
+      min-block-size: 6.875rem;
+    }
+  }
+</style>

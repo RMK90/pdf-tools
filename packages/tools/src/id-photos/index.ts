@@ -12,6 +12,40 @@ export const idPhotoCountries: readonly PhotoCountry[] = [
   return { id, documents: [...known, ...listedRows(id, known)] };
 });
 
+/** How many countries and regions the texts may speak of. The two visas are none. */
+export const countriesInList = idPhotoCountries.filter(({ id }) => /^[A-Z]{2}$/.test(id)).length;
+
+/** The size of a document, and then the others that offices ask for. */
+export const sizesOf = ({ size, alternates = [] }: PhotoDocument): readonly PhotoSize[] => [
+  size,
+  ...alternates,
+];
+
+/**
+ * What an authority said, read more than twelve months before the day given. Such a page may have
+ * changed. A line for each, with the day and the page to read again.
+ */
+export function staleRows(today: Date): string[] {
+  const limit = new Date(today);
+  limit.setUTCFullYear(limit.getUTCFullYear() - 1);
+  const oldest = limit.toISOString().slice(0, 10);
+  return idPhotoCountries.flatMap(({ id, documents }) =>
+    documents.flatMap((document) => {
+      const { grade, source, read, headSource } = document;
+      const pages = [
+        ...(statesRule(document) ? [{ what: 'size', grade, source, read }] : []),
+        ...(headSource === undefined ? [] : [{ what: 'head', ...headSource }]),
+      ];
+      return pages
+        .filter((page) => page.read < oldest)
+        .map(
+          (page) =>
+            `${id}.${document.id}: ${page.what}, grade ${page.grade}, read ${page.read}, ${page.source}`,
+        );
+    }),
+  );
+}
+
 /** Whether a page may state the size as what the office asks for. */
 export const statesRule = ({ grade }: PhotoDocument): boolean => grade !== 'C';
 
@@ -98,6 +132,7 @@ export function photoChoices(locale: Locale) {
   const nameOf = countryNames(locale);
   const { searched, others } = countryOrder(locale, nameOf);
   return {
+    searched: searched.length,
     countries: [...searched, ...others].map(({ id, documents: rows }) => ({
       id,
       name: nameOf(id),
@@ -105,6 +140,7 @@ export function photoChoices(locale: Locale) {
         id: row.id,
         name: documents[row.name],
         size: row.size,
+        ...(row.alternates === undefined ? {} : { alternates: row.alternates }),
         ...(row.head === undefined ? {} : { head: row.head }),
         ...(row.kilobytes === undefined ? {} : { kilobytes: row.kilobytes }),
         ...(row.isSignature === true ? { isSignature: true } : {}),

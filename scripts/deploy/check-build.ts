@@ -49,7 +49,11 @@ export function checkBuild(
     ...all.filter(({ id }) => !published.has(id)),
     // Pages of a tool can wait too. On staging none is early.
     ...(config.siteEnv === 'production'
-      ? all.flatMap(({ variants = [] }) => variants.filter((one) => one.stagingOnly === true))
+      ? all.flatMap(({ variants = [] }) =>
+          variants
+            .filter((one) => one.stagingOnly === true)
+            .flatMap((one) => (one.tables === undefined ? [one] : [one, one.tables])),
+        )
       : []),
   ].flatMap(({ slugs }) => Object.values(slugs));
   for (const name of files.keys())

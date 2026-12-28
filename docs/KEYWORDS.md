@@ -444,7 +444,7 @@ From `docs/unseenkit-names-five-languages.md`, researched with Google autocomple
 
 ## ID photos
 
-Pages under `crop-image`, since S32 (D-166), on staging until the planning chat has read their texts. Names, phrases and evidence: `docs/unseenkit-id-photo-pages.md`. Sizes and their sources: `docs/tools/id-photos.md`.
+Pages under `crop-image`, since S32 (D-166), public since S33. Names, phrases and evidence: `docs/unseenkit-id-photo-pages.md`. Sizes and their sources: `docs/tools/id-photos.md`.
 
 | Language | Tool | Address | Title | H1 | Also cover |
 | --- | --- | --- | --- | --- | --- |
@@ -466,6 +466,18 @@ Pages under `crop-image`, since S32 (D-166), on staging until the planning chat 
 | it | crop-image/id-photo | `ritagliare-fototessera` | Ritagliare una fototessera online gratis - 35 x 45 mm | Ritagliare una fototessera | fototessera dimensioni; foto tessera misura; fototessera online gratis; fototessera digitale |
 | it | crop-image/us-visa | `foto-visto-usa` | Foto visto USA 5x5 cm - ritagliare gratis online | Ritagliare una foto per il visto USA | foto visto americano; foto visto usa dimensioni; foto visto usa gratis |
 
+The page of sizes, `crop-image/photo-sizes`, has no tool. The search of the home page does not offer it, but a line under the card for ID photos leads to it. Its questions come from "What people search by country" in `docs/unseenkit-id-photo-pages.md`:
+
+| Language | Address | Title | H1 |
+| --- | --- | --- | --- |
+| en | `passport-photo-sizes-by-country` | Passport photo size by country - mm, cm and pixels | Passport, visa and ID photo sizes by country |
+| ar | `مقاسات-الصور-الشخصية-حسب-البلد` | مقاس الصورة الشخصية حسب البلد - جواز، هوية، فيزا | مقاسات صور الجواز والهوية والفيزا حسب البلد |
+| es | `medidas-foto-por-pais` | Medidas de foto carnet y pasaporte por país - cm y píxeles | Medidas de la foto de carnet, pasaporte y visa por país |
+| pt | `tamanho-foto-por-pais` | Tamanho da foto para documentos por país - cm e pixels | Tamanho da foto de passaporte, identidade e visto por país |
+| fr | `format-photo-identite-par-pays` | Format photo d'identité par pays - mm et pixels | Format des photos d'identité, de passeport et de visa par pays |
+| de | `passbild-groesse-nach-land` | Passbild-Größe nach Land - mm und Pixel | Passbild-Größen für Pass, Ausweis und Visum nach Land |
+| it | `misure-fototessera-per-paese` | Misure fototessera per paese - mm e pixel | Misure della fototessera per passaporto, documenti e visto |
+
 ### How these pages are written
 
 The rules above hold, and these too. `apps/web/src/lib/id-photo-pages.test.ts` checks the first three, in the pages and in the words of the tool.
@@ -485,5 +497,6 @@ The rules above hold, and these too. `apps/web/src/lib/id-photo-pages.test.ts` c
   "Cabine agréée" is what the French office calls the booth, and may stand.
 - **A figure comes from a row of grade A or B,** or is one of the sizes that people choose themselves. A size of grade C may stand in the tables, marked, and in a sentence that says it is only usual.
 - **The first question is the honest one:** whether this office takes a photo made at home.
+- **Never write how many countries there are.** `{countries}` stands for the number, and the words are "countries and regions".
 - **Never say that the background can be changed.** The answer is no, and how to stand in front of a plain wall.
 - **A notice has one or two sentences:** what the office does not take, and what the photo is still good for.

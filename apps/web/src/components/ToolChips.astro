@@ -1,6 +1,6 @@
 ---
 import type { Page } from '@pdf-tools/tools';
-import { contentOf } from '../lib/site.ts';
+import { contentOf, groupOf } from '../lib/site.ts';
 
 interface Props {
   pages: readonly Page[];
@@ -11,7 +11,7 @@ const { pages } = Astro.props;
 
 <ul class="mt-4 flex flex-wrap gap-2.5">
   {pages.map((page) => (
-    <li data-group={page.tool?.group}>
+    <li data-group={groupOf(page)}>
       <a
         href={encodeURI(page.path)}
         class="flex min-h-11 items-center rounded-(--radius-chip) border border-(--color-border) bg-(--group-tint) px-4 py-2 font-semibold text-(--group-text) hover:underline"

@@ -17,11 +17,12 @@ import {
   sizeOf,
   WORK,
 } from './picture-ui.ts';
-import { siteLocales } from './site.ts';
+import { pages, siteLocales } from './site.ts';
 
 /** Photos for documents and forms, see docs/tools/id-photos.md. */
 const MAIN = 'crop-image/id-photo';
 const FORM = 'crop-image/photo-signature';
+const SIZES = 'crop-image/photo-sizes';
 const photo = () =>
   picture(
     'me.jpeg',
@@ -34,7 +35,7 @@ const parts = (frame: Frame) => ({
   country: frame.locator('[data-select=country]'),
   document: frame.locator('[data-select=document]'),
   size: frame.locator('[data-photo-size]'),
-  sizes: frame.locator('.photo-sizes input'),
+  alternates: frame.locator('[data-alternates]'),
   lines: frame.locator('.head-lines > span'),
   notice: frame.locator('.photo-notice'),
   more: frame.locator('details[data-fold=more] > summary'),
@@ -82,7 +83,8 @@ for (const locale of both) {
         await press(own.sheet);
         const sheet = await result(page, own.sheetLink);
         expect(sheet.name).toBe('me-cropped-sheet.jpg');
-        expect(sizeOf(sheet.bytes)).toEqual([1181, 1772]);
+        // Six photos of 2 x 2 inches on a print of 4 x 6, where people count in inches.
+        expect(sizeOf(sheet.bytes)).toEqual(locale === 'en' ? [1200, 1800] : [1181, 1772]);
       },
     });
     await expect(frame.locator('html')).toHaveAttribute('dir', locales[locale].dir);
@@ -156,23 +158,173 @@ test('where the lines stand, the head has the height that the office asks for', 
   expect(millimetres).toBeLessThan(36);
 });
 
-test('a size in the table of the page opens in the tool, and so does its address', async ({
+for (const locale of both) {
+  test(`${locale}: a size on the page of sizes opens the tool with that document @cross`, async ({
+    page,
+  }) => {
+    const sizes = pages.find((one) => one.id === SIZES && one.locale === locale);
+    await page.goto(encodeURI(sizes?.path ?? 'missing'));
+    // In both tables, and in every language: a document of the second one, too.
+    await page
+      .locator('a[href$="#photo=BH.id-card"], a[href$="#photo=GB.passport-online"]')
+      .first()
+      .click();
+    await expect(page).toHaveURL(new RegExp(`${encodeURI(pathOf(MAIN, locale))}#photo=`));
+    await page.waitForLoadState();
+    const frame = page.frames().find((one) => one.url().startsWith(toolOrigin));
+    if (frame === undefined) throw new Error('No tool');
+    await chooseFiles(frame, [photo()]);
+    const [country, document] = new URL(page.url()).hash.replace('#photo=', '').split('.');
+    await expect(parts(frame).country).toHaveValue(country ?? '');
+    await expect(parts(frame).document).toHaveValue(document ?? '');
+  });
+}
+
+for (const locale of siteLocales) {
+  for (const size of [
+    { width: 1280, height: 900 },
+    { width: 390, height: 844 },
+  ]) {
+    test(`${locale}, ${String(size.width)}: the page of sizes is one press away, in a tab of its own`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(size);
+      await page.goto(encodeURI(pathOf(MAIN, locale)));
+      const link = page.locator('a[data-tables]');
+      await expect(link).toBeInViewport({ ratio: 1 });
+      await expect(link).toHaveAttribute('rel', 'noopener');
+      const { byCountry, newTab } = idPhotoWords[locale].tables;
+      await expect(link).toHaveAccessibleName(`${byCountry} (${newTab})`);
+      await expect(page.locator('[data-photo-tables]')).toHaveCount(0);
+      const opened = page.waitForEvent('popup');
+      await link.click();
+      const tab = await opened;
+      await expect(tab.getByRole('heading', { level: 1 })).toHaveText(idPhotoWords[locale].page.h1);
+      await expect(tab.locator('[data-photo-tables] table')).toHaveCount(2);
+      await expect(tab.locator('iframe')).toHaveCount(0);
+      const sideways = await tab.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(sideways).toBe(0);
+    });
+  }
+}
+
+for (const locale of siteLocales) {
+  test(`${locale}: the page of sizes finds a country by typing, and asks nobody @cross`, async ({
+    page,
+    context,
+  }) => {
+    const sizes = pages.find((one) => one.id === SIZES && one.locale === locale);
+    await page.goto(encodeURI(sizes?.path ?? 'missing'));
+    const { filter } = idPhotoWords[locale].tables;
+    const { found, none } = filter;
+    const rows = page.locator('[data-row]:visible');
+    const status = page.locator('[data-photo-filter] [role=status]');
+    const all = await rows.count();
+    const asked: string[] = [];
+    context.on('request', (request) => asked.push(request.url()));
+
+    const field = page.getByLabel(filter.label);
+    const japan = new Intl.DisplayNames(locale, { type: 'region' }).of('JP') ?? '';
+    await field.fill(japan);
+    await expect(rows).toHaveCount(1);
+    await expect(rows.locator('th')).toHaveText(japan);
+    await expect(status).toHaveText(found.replace('{count}', '1'));
+    // The second table has no row left, so its heading goes too.
+    await expect(page.locator('[data-photo-tables]:visible')).toHaveCount(1);
+    await field.fill('zzz');
+    await expect(rows).toHaveCount(0);
+    await expect(status).toHaveText(none);
+
+    // A link at the top leads to its row, whatever was typed.
+    const jump = page.locator('[data-jump] a').last();
+    const name = (await jump.textContent()) ?? '';
+    await jump.click();
+    await expect(rows).toHaveCount(all);
+    await expect(page.locator('th:target')).toHaveText(name.trim());
+    await expect(page.locator('th:target')).toBeInViewport();
+    expect(asked).toEqual([]);
+  });
+}
+
+test('without scripts the page of sizes has every row, and no field', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto(encodeURI(pages.find((one) => one.id === SIZES)?.path ?? 'missing'));
+  await expect(page.locator('input')).toHaveCount(0);
+  const tables = page.locator('[data-photo-tables] table');
+  await expect(tables).toHaveCount(2);
+  for (const table of await tables.all()) {
+    await expect(table.locator('caption')).toBeVisible();
+    await expect(table.locator('thead th[scope=col]').first()).toBeVisible();
+  }
+  await expect(page.locator('#us')).toBeVisible();
+  await expect(page.locator('#zw')).toBeVisible();
+  await context.close();
+});
+
+test('the card on the home page has a line that leads to the page of sizes', async ({ page }) => {
+  await page.goto('/en/');
+  const card = page.locator(`[data-tool-card="${MAIN}"]`);
+  await card.locator('a[data-tables]').click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(idPhotoWords.en.page.h1);
+});
+
+test('the countries stand in two groups, and the second one has them all', async ({ page }) => {
+  const { own, words } = await withPhoto(page);
+  const groups = own.country.locator('optgroup');
+  await expect(groups).toHaveCount(2);
+  await expect(groups.nth(0)).toHaveAttribute('label', words.searched);
+  await expect(groups.nth(1)).toHaveAttribute('label', words.everyCountry);
+  for (const id of ['US', 'FR', 'ZW'])
+    await expect(groups.nth(1).locator(`option[value=${id}]`)).toHaveCount(1);
+});
+
+test('a document with several sizes shows them, says why, and makes the chosen one', async ({
   page,
 }) => {
-  const { own } = await withPhoto(page);
-  await press(page.locator('a[href="#photo=IN.pan-signature"]'));
-  await expect(own.country).toHaveValue('IN');
-  await expect(own.document).toHaveValue('pan-signature');
-  await expect(page.locator('#tool-frame')).toBeInViewport();
-
-  await page.goto('about:blank');
-  await page.goto(`${encodeURI(pathOf(MAIN))}#photo=GB.passport-online`);
-  const frame = page.frames().find((one) => one.url().startsWith(toolOrigin));
-  if (frame === undefined) throw new Error('No tool');
-  await chooseFiles(frame, [photo()]);
-  await expect(parts(frame).country).toHaveValue('GB');
-  await expect(parts(frame).document).toHaveValue('passport-online');
+  const { frame, own, ui, words } = await withPhoto(page);
+  await expect(own.alternates).toHaveCount(0);
+  await own.country.selectOption('CM');
+  await expect(own.document.locator('option')).toHaveCount(1);
+  await expect(own.alternates).toContainText(words.alternates);
+  await expect(own.alternates.locator('input')).toHaveCount(4);
+  await press(own.alternates.locator('label').last());
+  await press(ui.start);
+  expect(sizeOf((await result(page, resultLink(frame))).bytes)).toEqual([600, 600]);
 });
+
+for (const locale of siteLocales) {
+  test(`${locale}: every document is shown whole at 1280`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const { own } = await withPhoto(page, MAIN, locale);
+    // The box is as wide for every country, so every name of the list has to fit into it.
+    const names = photoChoices(locale).countries.flatMap(({ documents }) =>
+      documents.map(({ name }) => name),
+    );
+    const cut = await own.document.evaluate(
+      (select, texts) => {
+        const style = getComputedStyle(select);
+        const context = document.createElement('canvas').getContext('2d');
+        if (context === null) throw new Error('No canvas');
+        context.font = style.font;
+        // Room for the arrow of the browser, which stands inside.
+        const arrow = 20;
+        const room =
+          select.clientWidth -
+          parseFloat(style.paddingInlineStart) -
+          parseFloat(style.paddingInlineEnd) -
+          arrow;
+        return texts
+          .map((text) => ({ text, over: Math.ceil(context.measureText(text).width - room) }))
+          .filter(({ over }) => over > 0);
+      },
+      [...new Set(names)],
+    );
+    expect(cut).toEqual([]);
+  });
+}
 
 test('an address with anything else in it changes nothing', async ({ page }) => {
   for (const asked of ['US.nothing', 'XX.visa', 'US.visa.more', '<b>.visa']) {
@@ -255,18 +407,19 @@ function placed(bytes: Buffer, alongWidth: boolean) {
 }
 
 test('on the sheet every photo has the millimetres that were chosen', async ({ page }) => {
-  const { frame, own, ui, words } = await withPhoto(page);
+  const { frame, own, ui } = await withPhoto(page);
+  // A country that prints on 10 x 15 cm.
+  await own.country.selectOption('FR');
   await press(frame.locator('.photo-sizes label', { hasText: '35\u00A0×\u00A045' }));
   await press(ui.start);
   await expect(resultLink(frame)).toBeVisible(WORK);
   await press(own.sheet);
-  await press(frame.locator('.chips label', { hasText: words.paperA4 }));
   const { bytes } = await result(page, own.sheetLink);
-  expect(sizeOf(bytes)).toEqual([2480, 3508]);
+  expect(sizeOf(bytes)).toEqual([1772, 1181]);
   expect(dpiOf(bytes)).toEqual([1, 300, 300]);
   const millimetres = (run: number) => (run / 300) * 25.4;
   const [across, down] = [placed(bytes, true), placed(bytes, false)];
-  expect([across.length, down.length]).toEqual([5, 6]);
+  expect([across.length, down.length]).toEqual([4, 2]);
   // A fifth of a millimetre for the soft edge of a JPG.
   for (const run of across) expect(Math.abs(millimetres(run) - 35)).toBeLessThan(0.2);
   for (const run of down) expect(Math.abs(millimetres(run) - 45)).toBeLessThan(0.2);

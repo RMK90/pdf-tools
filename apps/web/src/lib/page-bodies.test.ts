@@ -59,7 +59,7 @@ describe.each(siteLocales)('in %s', (locale) => {
       const next = details?.next.variant;
       if (next !== undefined)
         expect(
-          page.tool?.variants?.map(({ id }) => id),
+          page.tool?.variants?.flatMap(({ id, tables }) => [id, tables?.id]),
           page.path,
         ).toContain(next);
     }

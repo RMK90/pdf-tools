@@ -4,9 +4,9 @@ import { groups } from '@pdf-tools/tools';
 import { toolPages } from './frame.ts';
 import { pages, siteLocales, toolLocales } from './site.ts';
 
-/** Every kind of page: the home page, the first tool of each group, the legal pages and the 404. */
+/** Every kind of page: the home page, the page of photo sizes, the first tool of each group, the legal pages and the 404. */
 const addresses = [
-  ...pages.filter((page) => page.id === 'home' || page.legal !== undefined),
+  ...pages.filter((page) => page.id === 'home' || page.legal || page.tablesOf),
   ...groups.flatMap((group) =>
     toolLocales.flatMap(
       (locale) =>

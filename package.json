@@ -31,6 +31,7 @@
     "licences:check": "node scripts/licences/check.ts",
     "i18n:check": "node scripts/i18n/check.ts",
     "budget:check": "node scripts/budget/check.ts",
+    "photos:stale": "node scripts/photos/stale.ts",
     "corpus:scan": "node scripts/corpus/scan.ts",
     "corpus:validate": "node scripts/corpus/validate.ts",
     "corpus:run": "node scripts/corpus/run.ts",

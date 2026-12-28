@@ -98,6 +98,17 @@ describe('findRegistryProblems', () => {
     expect(findRegistryProblems(tools, { merge: content() })).toEqual([]);
   });
 
+  test('checks the address of a page of tables as that of any other page', () => {
+    const slugs = { en: 'sizes', ar: 'مقاسات' };
+    const problems = (tables: NonNullable<VariantDefinition['tables']>) =>
+      findRegistryProblems([tool({ variants: [{ ...variant, tables }] })], {
+        merge: content('v'),
+      }).join('\n');
+    expect(problems({ id: 'sizes', slugs })).toBe('');
+    expect(problems({ id: 'sizes', slugs: { en: 'sizes' } })).toMatch(/\(ar\): address is missing/);
+    expect(problems({ id: 'sizes', slugs: variant.slugs })).toMatch(/slug .* is repeated/);
+  });
+
   test('a page for one language alone needs its text and address there, and has none elsewhere', () => {
     const own: VariantDefinition = { ...variant, slugs: { ar: 'خاص' }, only: ['ar'] };
     const page = content('v').variants.v?.ar;

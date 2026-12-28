@@ -10,6 +10,7 @@ import {
 } from './id-photo-plan.ts';
 
 const choices: PhotoChoices = {
+  searched: 1,
   countries: [
     {
       id: 'US',
@@ -56,6 +57,7 @@ describe('choices for an ID photo', () => {
       size: { width: 600, height: 600 },
       dpi: 300,
       millimetres: { width: 50.8, height: 50.8 },
+      isInInches: true,
       kilobytes: {},
     });
   });
@@ -74,6 +76,35 @@ describe('choices for an ID photo', () => {
       dpi: 200,
       kilobytes: { from: 5, to: 10 },
     });
+  });
+
+  test('a document with several sizes begins with the first, and takes each of the others', () => {
+    const many: PhotoChoices = {
+      searched: 1,
+      countries: [
+        {
+          id: 'CM',
+          name: 'Cameroon',
+          documents: [
+            {
+              id: 'passport',
+              name: 'Passport',
+              isRule: false,
+              size: { unit: 'mm', width: 35, height: 45 },
+              alternates: [{ unit: 'in', width: 2, height: 2 }],
+            },
+          ],
+        },
+      ],
+    };
+    const state = startPhoto(many, {});
+    expect(photoWork(many, state)).toMatchObject({ size: { width: 413, height: 531 } });
+    const other = { ...state, alternate: 1 };
+    expect(photoWork(many, other)).toMatchObject({
+      size: { width: 600, height: 600 },
+      isInInches: true,
+    });
+    expect(chooseDocument(many, other, 'CM').alternate).toBe(0);
   });
 
   test('a document in pixels is made at exactly those, and has no size on paper', () => {

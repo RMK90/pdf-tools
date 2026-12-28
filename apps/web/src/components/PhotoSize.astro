@@ -3,13 +3,18 @@ import type { PhotoCell } from '../lib/id-photos.ts';
 
 type Props = PhotoCell;
 
-const { href, text, name, pixels, isRule } = Astro.props;
+const { href, text, name, also, mark, source } = Astro.props;
 ---
 
 <span class="block py-0.5">
-  <a href={href} data-photo-link class="text-link inline-block min-h-6">
-    {isRule ? text : `${text}*`}
-  </a>
+  <a href={href} data-photo-link class="text-link inline-block min-h-6">{`${text}${mark}`}</a>
   {name !== undefined && <span class="block">{name}</span>}
-  {pixels !== undefined && <span class="block text-(--color-text-muted)">{pixels}</span>}
+  {also.map((line) => (
+    <span class="block text-(--color-text-muted)">{line}</span>
+  ))}
+  {source && (
+    <a href={source.url} rel="noopener" data-source class="text-link inline-block min-h-6">
+      {source.text}
+    </a>
+  )}
 </span>
