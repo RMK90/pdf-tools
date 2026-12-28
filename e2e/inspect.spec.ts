@@ -1,7 +1,15 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Frame, type Page } from '@playwright/test';
 import { createTranslator, isolate, locales, toolContent, type Locale } from '@pdf-tools/i18n';
-import { harderCases, hiddenCases, innocentCases, SHOWN, signedPdf } from '../fixtures/hidden.ts';
+import { boxedCases, boxedPdf } from '../fixtures/boxed.ts';
+import {
+  harderCases,
+  hiddenCases,
+  innocentCases,
+  movingPdf,
+  SHOWN,
+  signedPdf,
+} from '../fixtures/hidden.ts';
 import { chooseFiles, download, openTool, resultLink, toolPages } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
 import { openPdf, press } from './pages-ui.ts';
@@ -32,6 +40,8 @@ function controls(frame: Frame, locale: Locale) {
     tick: (name: string) => kind(name).locator('input[type=checkbox]'),
     marks: frame.locator('.stage .compare-mark'),
     removed: frame.locator('[data-removed] li'),
+    lead: (name: string) => frame.locator(`[data-lead="${name}"]`),
+    stays: frame.locator('[data-stays] li'),
     done: frame.getByRole('heading', { name: labels.done }),
   };
 }
@@ -63,7 +73,7 @@ for (const locale of toolLocales) {
         await chooseFiles(frame, filesFor('inspect'));
       },
       async operate() {
-        await expect(ui.count).toHaveText(ui.t('inspect.count', { count: 6 }), WORK);
+        await expect(ui.count).toHaveText(ui.t('inspect.count', { count: 7 }), WORK);
         await expect(ui.kind('hidden-text')).toContainText('Lowest price 4200');
         await expect(ui.kind('web-links')).toContainText('https://example.com/offer');
         await press(ui.start);
@@ -71,7 +81,9 @@ for (const locale of toolLocales) {
       },
     });
     await expect(frame.locator('html')).toHaveAttribute('dir', locales[locale].dir);
-    await expect(ui.removed).toHaveCount(5);
+    await expect(ui.removed).toHaveCount(6);
+    // What nobody ticked is still there, and the result says so.
+    await expect(ui.stays).toHaveText([/: 1$/, /: 1$/]);
     await expect(resultLink(frame)).toHaveAttribute('download', 'offer-clean.pdf');
     const bytes = await download(page, frame);
     expect(textOf(bytes)).toEqual([SHOWN, `${SHOWN} Printed very pale`]);
@@ -87,7 +99,7 @@ for (const locale of toolLocales) {
       await page.setViewportSize(size);
       const { frame, ui } = await open(page, locale);
       await chooseFiles(frame, filesFor('inspect'));
-      await expect(ui.count).toHaveText(ui.t('inspect.count', { count: 6 }), WORK);
+      await expect(ui.count).toHaveText(ui.t('inspect.count', { count: 7 }), WORK);
       await expect(ui.count).toBeInViewport();
       await expect(ui.start).toBeInViewport();
       await expect(ui.start).toBeEnabled();
@@ -98,6 +110,7 @@ for (const locale of toolLocales) {
           all.map((one) => [(one as HTMLInputElement).name, (one as HTMLInputElement).checked]),
         );
       expect(Object.fromEntries(ticks)).toEqual({
+        'covered-text': true,
         'hidden-text': true,
         comments: true,
         properties: true,
@@ -107,7 +120,7 @@ for (const locale of toolLocales) {
         'faint-text': false,
       });
       // A click leads to the place.
-      await press(ui.kind('hidden-text').getByRole('button').nth(1));
+      await press(ui.kind('covered-text').getByRole('button').first());
       await expect(ui.marks).toHaveCount(1, WORK);
       await expect(ui.marks).toBeInViewport();
       await expect(
@@ -128,10 +141,10 @@ for (const locale of toolLocales) {
 test('with nothing found it says what it looked for, and what it cannot find', async ({ page }) => {
   const { frame, ui } = await open(page);
   await chooseFiles(frame, [pdfOf('plain')]);
-  await expect(ui.count).toHaveText(ui.t('inspect.none', { count: 13 }), WORK);
+  await expect(ui.count).toHaveText(ui.t('inspect.none', { count: 14 }), WORK);
   await expect(frame.getByText(ui.t('inspect.cannot.pictures'))).toBeVisible();
   await expect(frame.locator('.inspect-group .inspect-plain').first().locator('li')).toHaveCount(
-    13,
+    14,
   );
   await expect(ui.start).toBeDisabled();
   await expect(frame.locator('.start-says')).toHaveText(ui.t('inspect.nothing'));
@@ -141,7 +154,14 @@ test('a tick decides what goes, also with the keyboard alone @cross', async ({ p
   const { frame, ui } = await open(page);
   await chooseFiles(frame, filesFor('inspect'));
   await expect(ui.start).toBeEnabled(WORK);
-  for (const name of ['hidden-text', 'comments', 'attachments', 'scripts', 'properties']) {
+  for (const name of [
+    'covered-text',
+    'hidden-text',
+    'comments',
+    'attachments',
+    'scripts',
+    'properties',
+  ]) {
     await ui.tick(name).focus();
     await page.keyboard.press('Space');
     await expect(ui.tick(name)).not.toBeChecked();
@@ -171,7 +191,7 @@ test('the report can be copied as text @cross', async ({ page }) => {
   await expect(frame.getByText(ui.t('text.copied'))).toBeVisible();
   const copied = await frame.evaluate(() => document.body.dataset['copied'] ?? '');
   for (const text of [
-    ui.t('inspect.count', { count: 6 }),
+    ui.t('inspect.count', { count: 7 }),
     `- ${isolate('Lowest price 4200')} [${ui.t('compare.onPage', { page: 1 })}]`,
     'https://example.com/offer',
     ui.t('inspect.cannot.pictures'),
@@ -194,4 +214,58 @@ test('text that makes a scan searchable stays, unless somebody asks', async ({ p
   await expect(ui.kind('scan-text')).toBeVisible(WORK);
   await expect(ui.tick('scan-text')).not.toBeChecked();
   await expect(ui.kind('scan-text')).toContainText(ui.t('inspect.scanNote'));
+});
+
+for (const size of [WIDE, PHONE])
+  test(`each kind in the first row leads to its place, ${String(size.width)} @cross`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    const { frame, ui } = await open(page);
+    await chooseFiles(frame, filesFor('inspect'));
+    await expect(ui.count).toHaveText(ui.t('inspect.count', { count: 7 }), WORK);
+    const row = frame.locator('.inspect-kinds button');
+    expect(await row.count()).toBe(await frame.locator('[data-kind-of]').count());
+    await press(ui.lead('faint-text'));
+    await expect(ui.kind('faint-text')).toBeFocused();
+    await expect(ui.kind('faint-text')).toBeInViewport();
+  });
+
+test('a kind in a closed part opens it, and a property that tells nothing is folded', async ({
+  page,
+}) => {
+  const { frame, ui } = await open(page);
+  await chooseFiles(frame, [pdfOf('moving', movingPdf())]);
+  await expect(ui.kind('properties')).toContainText('Miriam Haddad', WORK);
+  await expect(ui.kind('properties')).not.toContainText('Trapped');
+  await press(ui.kind('properties').getByRole('button'));
+  await expect(ui.kind('properties')).toContainText('Trapped');
+});
+
+test('without a copy it names the kind and the page, and one press keeps that kind @cross', async ({
+  page,
+}) => {
+  const { frame, ui } = await open(page);
+  await chooseFiles(frame, [pdfOf('moving', movingPdf())]);
+  await expect(ui.start).toBeEnabled(WORK);
+  await press(ui.start);
+  const labels = toolContent['inspect']?.labels.en.options;
+  const kind = labels?.['hidden-text']?.label ?? '';
+  await expect(frame.getByText(ui.t('inspect.changedBy', { page: 1, kind }))).toBeVisible(WORK);
+  await press(frame.locator('[data-action=keep]'));
+  await expect(ui.done).toBeFocused(WORK);
+  await expect(ui.stays).toHaveText([`${kind}: 1`]);
+  await expect(ui.removed).toHaveCount(1);
+});
+
+test('words under a box that fits them tightly are shown whole, with what that means', async ({
+  page,
+}) => {
+  const { frame, ui } = await open(page);
+  const [one] = boxedCases;
+  if (one === undefined) throw new Error('No case');
+  await chooseFiles(frame, [pdfOf('boxed', boxedPdf(one).bytes)]);
+  await expect(ui.count).toHaveText(ui.t('inspect.count', { count: 1 }), WORK);
+  await expect(ui.kind('covered-text')).toContainText(one.text);
+  await expect(ui.kind('covered-text')).toContainText(ui.t('inspect.coveredNote'));
 });

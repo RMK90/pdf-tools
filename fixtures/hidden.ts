@@ -102,7 +102,7 @@ function twoVersions(packed = false): Uint8Array<ArrayBuffer> {
   ]);
 }
 
-/** Two pages with much that they do not show, for the interface. Six kinds count, in ten places. */
+/** Two pages with much that they do not show, for the interface. Seven kinds count, in ten places. */
 export function manyHiddenPdf(): Uint8Array<ArrayBuffer> {
   const pdf = new PdfBuilder();
   const note = pdf.add(

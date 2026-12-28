@@ -2,6 +2,7 @@ import type * as mupdf from 'mupdf';
 import { readPage, textOf, type Letter } from '@pdf-tools/reading';
 import type { ShareBox } from '../engine.ts';
 import { areaIn, type Area } from '../redact/shapes.ts';
+import { isOn, placeOf, spotsOf, thick } from '../redact/spots.ts';
 import { lent } from '../shade.ts';
 import { uprightLetter } from '../text/letters.ts';
 import type { Finding, PageText } from './things.ts';
@@ -101,7 +102,11 @@ export function lookAtPage(mu: Mu, document: mupdf.PDFDocument, at: number): Pag
       if (found.length === 0) continue;
       findings.push(...found);
       const gone = some.filter((glyph) => (shares.get(glyph) ?? 1) <= PLAINLY);
-      const spots = spotsOf(gone, glyphs);
+      const goes = new Set(gone);
+      const spots = spotsOf(
+        gone,
+        glyphs.filter((glyph) => !goes.has(glyph)),
+      );
       going[thing] = gone.map((glyph, index) => ({
         spot: spots[index] ?? glyph.middle,
         ...((shares.get(glyph) ?? 0) > 0 ? { ink: glyph.ink } : {}),
@@ -158,43 +163,6 @@ function finding(
       boxes: boxes.filter((box) => box.width > 0 && box.height > 0).slice(0, 200),
     },
   ];
-}
-
-const isOn = (ink: Area, page: Area) =>
-  ink[2] > page[0] && ink[0] < page[2] && ink[3] > page[1] && ink[1] < page[3];
-
-/** Shares of the width and of the size of a letter where to touch it, the best first. */
-const SPOTS = [0.25, 0.1, 0.5, 0.7, 0].flatMap((up) =>
-  [0.5, 0.3, 0.7, 0.15, 0.85].map((across) => [across, up] as const),
-);
-
-/**
- * Where to touch the letters that go. The engine takes every letter whose place is touched, so where
- * one that stays reaches over the core of one that goes, another spot is looked for.
- */
-function spotsOf(going: readonly Glyph[], all: readonly Glyph[]): Area[] {
-  const goes = new Set(going);
-  const stays = all.filter((glyph) => !goes.has(glyph));
-  return going.map(({ middle, place, size }) => {
-    // First with room beside the letters: the spaces between them would go too, and the engine moves
-    // the rest of the line then.
-    for (const room of [size, 0]) {
-      const near = stays
-        .map(({ place: [x0, y0, x1, y1] }): Area => [x0 - room, y0, x1 + room, y1])
-        .filter((other) => isOn(other, place));
-      const isFree = (spot: Area) => !near.some((other) => isOn(spot, other));
-      if (isFree(middle)) return middle;
-      const [x0, y0, x1, y1] = place;
-      for (const [across, up] of SPOTS) {
-        const x = x0 + (x1 - x0) * across;
-        // The place is 1.4 sizes high, and 1.1 of it are above the line.
-        const y = y1 - ((up + 0.3) / 1.4) * (y1 - y0);
-        const spot = thick([x, y, x, y]);
-        if (isFree(spot)) return spot;
-      }
-    }
-    return middle;
-  });
 }
 
 /** Some programs draw a text twice, one on the other. The one below tells nothing new. */
@@ -303,7 +271,7 @@ function glyphsOf(
           }),
           ink: areaIn(shape ?? [width * 0.3, 0.2, width * 0.7, 0.3], toPage),
           hasShape: shape !== null,
-          place: areaIn([0, -0.3, width, 1.1], toPage),
+          place: placeOf(width, toPage),
           middle: thick(areaIn([width * 0.3, 0.2, width * 0.7, 0.3], toPage)),
           size,
           order: own,
@@ -368,11 +336,6 @@ const cornersOf = (width: number, [a, b, c, d, e, f]: mupdf.Matrix) =>
     [0, -0.2],
     [width, -0.2],
   ].flatMap(([x = 0, y = 0]) => [a * x + c * y + e, b * x + d * y + f]);
-
-function thick([x0, y0, x1, y1]: Area): Area {
-  const [wide, high] = [Math.max(0, 0.1 - (x1 - x0)) / 2, Math.max(0, 0.1 - (y1 - y0)) / 2];
-  return [x0 - wide, y0 - high, x1 + wide, y1 + high];
-}
 
 /** The engine adds a point to every side of what it measures, so it measures something large. */
 const ZOOM = 1000;

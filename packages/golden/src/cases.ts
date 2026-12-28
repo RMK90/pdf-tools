@@ -11,6 +11,7 @@ import {
 } from '@pdf-tools/pdf-core';
 import { comparedContracts } from '../../../fixtures/compare.ts';
 import { SECRET_BOX, secretPdf } from '../../../fixtures/redact.ts';
+import { boxedCases, boxedPdf } from '../../../fixtures/boxed.ts';
 import { harderCases, hiddenCases, innocentCases, layerCases } from '../../../fixtures/hidden.ts';
 import { damageCases } from '../../../fixtures/damage-cases.ts';
 import { fieldsPng, photoJpeg } from '../../../fixtures/pictures.ts';
@@ -215,6 +216,12 @@ export const goldenCases: readonly GoldenCase[] = [
       inputs: () => [{ bytes: make() }],
     }),
   ),
+  // A box that fits the letters tightly, in four colours and thirteen heights, over three fonts.
+  ...boxedCases.map((one): GoldenCase => ({
+    name: `inspect-boxed-${one.name}`,
+    operation: { type: 'inspect', choices: things },
+    inputs: () => [{ bytes: boxedPdf(one).bytes }],
+  })),
   ...['text-arabic', 'geometry', 'forms', 'encrypted-aes-256'].map((name): GoldenCase => ({
     name: `inspect-${name.replace('text-', '')}`,
     operation: {

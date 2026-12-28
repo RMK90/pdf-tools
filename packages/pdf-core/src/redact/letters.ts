@@ -1,5 +1,6 @@
 import type * as mupdf from 'mupdf';
 import { areaIn, overlaps, type Area } from './shapes.ts';
+import { placeOf, THINNEST, thick, type Touchable } from './spots.ts';
 
 /** A letter on a page, in points from the top left corner of the page as it is seen. */
 export interface Letter {
@@ -14,6 +15,8 @@ export interface Letter {
   readonly start?: Area;
   /** For a vowel mark, which has no width of its own: its middle, on the line that it stands on. */
   readonly foot?: Point;
+  /** What the engine takes for its place, for a letter with ink: touched there, it goes. */
+  readonly touch?: Touchable;
 }
 
 type Point = readonly [x: number, y: number];
@@ -26,8 +29,6 @@ const AROUND: Shares = { along: [0, 1], across: [0.1, 1.05] };
 const START: Shares = { along: [-0.02, 0.02], across: [0.35, 0.9] };
 /** The middle of a glyph, in shares of its size above the line that it stands on. */
 const HEIGHT = [0.2, 0.3] as const;
-/** In points. */
-const THINNEST = 0.1;
 /** The engine adds a point to every side of what it measures, so it measures something large. */
 const ZOOM = 100;
 
@@ -73,6 +74,9 @@ function glyphsOf(mu: typeof mupdf, page: mupdf.PDFPage): Letter[] {
           text,
           place: ink ?? (isMark ? thick([origin[0], origin[1], origin[0], origin[1]]) : middle),
           middle,
+          ...(ink === undefined || isMark
+            ? {}
+            : { touch: { middle, place: placeOf(width, toPage), size: sizeOf(toPage) } }),
           ...(isMark ? { foot: footOf(ink, toPage) } : {}),
         });
       },
@@ -97,6 +101,8 @@ function glyphsOf(mu: typeof mupdf, page: mupdf.PDFPage): Letter[] {
   }
   return glyphs;
 }
+
+const sizeOf = ([a, b, c, d]: mupdf.Matrix) => Math.sqrt(Math.abs(a * d - b * c));
 
 /** Straight below the middle of the ink, seen from the line. */
 function footOf(ink: Area | undefined, [a, b, , , e, f]: mupdf.Matrix): Point {
@@ -161,12 +167,4 @@ function part([a, b, c, d, e, f, g, h]: mupdf.Quad, { along, across }: Shares): 
   );
   const [xs, ys] = [points.map(([x]) => x), points.map(([, y]) => y)];
   return thick([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]);
-}
-
-function thick([x0, y0, x1, y1]: Area): Area {
-  const [wide, high] = [
-    Math.max(0, THINNEST - (x1 - x0)) / 2,
-    Math.max(0, THINNEST - (y1 - y0)) / 2,
-  ];
-  return [x0 - wide, y0 - high, x1 + wide, y1 + high];
 }

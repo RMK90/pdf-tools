@@ -5,12 +5,13 @@ import { jpegWritten, qualityFor } from '../pictures/jpeg-steps.ts';
 import { drawingStates } from '../stamp/balance.ts';
 import { wordsOf, type Word } from '../text/words.ts';
 import { hasDrawingIn, hasLetterIn, isClean, type CutPage } from './check.ts';
-import { isUnder, lettersOf, lettersUnder } from './letters.ts';
+import { isUnder, lettersOf, lettersUnder, type Letter } from './letters.ts';
 import { withoutIdlePatterns } from './content.ts';
 import { fontsOf, forgetLetters } from './fonts.ts';
 import { clearDocument, forgetFields, forgetUnused, ownResources, pagesOf } from './hidden.ts';
 import { markedRuns, rarestFirst, saysAny, searchFor, type Spot } from './search.ts';
 import { areaIn, cutShapes, meet, type Area, type Six } from './shapes.ts';
+import { spotsOf } from './spots.ts';
 import { bytesOf, contentOf, itemsOf, walkPage } from './walk.ts';
 
 /**
@@ -209,11 +210,7 @@ function cutPage(
       REDACT_LINE_ART_REMOVE_IF_TOUCHED,
       REDACT_TEXT_NONE,
     );
-    forgetText(
-      mu,
-      page,
-      byMark.flat().map(({ middle }) => middle),
-    );
+    forgetText(mu, page, touching(new Set(byMark.flat()), letters));
     // A font that says something else than the file about its widths has its middle elsewhere.
     const rest = lettersOf(mu, page).filter((letter) =>
       marks.some((mark) => isUnder(letter, mark)),
@@ -242,6 +239,20 @@ function cutPage(
     })),
   );
   return { cut: { page: at, marks, isPainted: true, jpegs }, middles, lost, under, isLeft };
+}
+
+/** Where to touch the letters that go, so that no letter beside or below them goes too. */
+function touching(going: ReadonlySet<Letter>, letters: readonly Letter[]): Area[] {
+  const stays = letters.flatMap((one) =>
+    one.touch === undefined || going.has(one) ? [] : [one.touch],
+  );
+  return spotsOf(
+    // A space has no ink, and is known by its place in the line alone.
+    [...going].map(
+      ({ touch, middle, around }) => touch ?? { middle, place: around ?? middle, size: 0 },
+    ),
+    stays,
+  );
 }
 
 /** Takes out the letters in which these places are, and nothing else. */
