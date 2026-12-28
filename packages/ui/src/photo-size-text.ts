@@ -7,6 +7,10 @@ import type { PhotoMeasure } from './id-photo-plan.ts';
  */
 export const fromTheLeft = (size: string): string => `\u2066${size}\u2069`;
 
+/** The same for the sizes in a text. Names of pages, as "4x6cm", have a letter there and stay. */
+export const sizesFromTheLeft = (text: string): string =>
+  text.replace(/\d+(?:[.,]\d+)* ?[×*] ?\d+(?:[.,]\d+)*/g, (size) => fromTheLeft(size));
+
 /** Puts values into a text of the ID photo mode, each in its own direction. */
 export const filled = (text: string, values: Readonly<Record<string, string | number>>): string =>
   text.replace(/\{(\w+)\}/g, (_, name: string) => {

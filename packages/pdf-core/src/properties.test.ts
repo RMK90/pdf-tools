@@ -1,6 +1,7 @@
 import * as mupdf from 'mupdf';
 import { describe, expect, test } from 'vitest';
 import { fixture } from '../../../fixtures/index.ts';
+import { propertiesPdf } from '../../../fixtures/properties.ts';
 import { bytesSource } from './engine.ts';
 import { createMupdfEngine } from './mupdf-engine.ts';
 
@@ -81,4 +82,34 @@ describe('properties of a document', () => {
     expect(everything(await savedBytes(id))).not.toMatch(words);
     expect(engine.pageCount(id)).toBe(1);
   });
+
+  // Many programs write the table of places and most objects compressed. There the engine loses the
+  // first change of the list that leads to the properties.
+  describe.each(['list', 'xmp'] as const)(
+    'in a file with a compressed table, from the %s',
+    (kind) => {
+      const words =
+        /Quarterly|Ann Example|one, two|Example Writer|xmpmeta|CreationDate|Camera 7|PieceInfo/g;
+      const openPacked = () => engine.open(bytesSource(propertiesPdf(kind, { isPacked: true })));
+
+      test('all removed, nothing of them is left', async () => {
+        expect(everything(propertiesPdf(kind, { isPacked: true }))).toMatch(words);
+        const bytes = await savedBytes(engine.setProperties(openPacked(), 'remove'));
+        expect(everything(bytes)).not.toMatch(words);
+      });
+
+      test('new ones are written', async () => {
+        const wanted = { title: 'New', author: 'Cy', subject: '', keywords: '' };
+        const bytes = await savedBytes(engine.setProperties(openPacked(), wanted));
+        expect(engine.properties(engine.open(bytesSource(bytes)))).toEqual(wanted);
+      });
+
+      test('compressing removes them too, when asked', async () => {
+        const { file } = engine.compress(openPacked(), { preset: 'balanced', stripMetadata: true });
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const nothing = { title: '', author: '', subject: '', keywords: '' };
+        expect(engine.properties(engine.open(bytesSource(bytes)))).toEqual(nothing);
+      });
+    },
+  );
 });

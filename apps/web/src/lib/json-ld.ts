@@ -54,7 +54,9 @@ export function buildJsonLd(input: JsonLdInput): JsonLd {
   return { '@context': 'https://schema.org', '@graph': graph };
 }
 
-/** JSON that is safe inside a script element: "<" cannot start a closing tag. */
+/** JSON that is safe inside a script element: "<" cannot start a closing tag. Marks for the direction of a text are for eyes. */
 export function serialiseJsonLd(value: unknown): string {
-  return JSON.stringify(value).replaceAll('<', '\\u003c');
+  return JSON.stringify(value)
+    .replace(/[\u2066-\u2069]/g, '')
+    .replaceAll('<', '\\u003c');
 }

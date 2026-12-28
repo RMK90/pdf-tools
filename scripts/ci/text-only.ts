@@ -5,7 +5,7 @@
  */
 export const unread: readonly RegExp[] = [
   /^docs\/sessions\/[^/]+$/,
-  /^docs\/(spikes|tools)\/[^/]+\.md$/,
+  /^docs\/(spikes|studies|tools)\/[^/]+\.md$/,
   /^(CLAUDE|DECISIONS|PROJECT_STATE|README|ROADMAP|SPECS)\.md$/,
   /^docs\/(COMPETITOR_TEST|LAUNCH|PHONE_TEST|SESSION_REPORT_TEMPLATE|TESTING|TEST_LIBRARY|THREAT_MODEL)\.md$/,
 ];

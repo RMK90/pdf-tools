@@ -254,7 +254,7 @@ in pixels or centimetres, and a file size between two limits.
 | en | `photo-and-signature-resize` | Photo and signature resize in KB, cm and pixels - free | Resize a photo and signature for an online form | pan card photo and signature size; signature resize 10 to 20 kb; photo and signature resizer; for SSC, RRB, TNPSC, GDS |
 
 The DV lottery pages rest on a grade A row. The photo-and-signature page states no
-authority's numbers except PAN's, and those only after they are read on the issuer's page.
+authority's numbers. Those of the PAN card stand at its upload step (owner, S34).
 
 Later candidates: a CV or application photo page (de Bewerbungsfoto, fr, es, it, ar), where
 no office can refuse the photo; Emirates ID (en, ar).

@@ -12,7 +12,7 @@ Decided in S27b (D-145 to D-150). Each check runs once for a change, at the plac
 
 | When | What | Where |
 | --- | --- | --- |
-| Before a push | `pnpm test:changed`: the unit tests, and in Chromium the browser tests that the change calls for, with everything marked `@cross` | This computer. Never the five browser projects |
+| Push | `pnpm push:checked`, which pushes only when nothing failed in `pnpm test:changed`: the unit tests, and in Chromium the browser tests that the change calls for, with everything marked `@cross` | This computer. Never the five browser projects |
 | Pull request | Lint, types, unit tests, licences, the production dry run. Chromium and the phone profile in full, dark as listed, Firefox and WebKit what is marked `@cross`. Largest Contentful Paint. `pnpm bench --ci` only if `scripts/ci/speed.ts` says that the change can alter speed | GitHub |
 | After the merge | Nothing: `main` holds the files that were tested, and the deployment checks that | |
 | Deployment | Lint, types, unit tests, licences, budgets and the checks of the build, with `--browser-tests-from-ci` | This computer |
@@ -30,6 +30,10 @@ Decided in S27b (D-145 to D-150). Each check runs once for a change, at the plac
 - **`@smoke`** marks what runs on the real sites after a deployment.
 - **A failed browser test on GitHub:** run and fix that file alone. If it passes when run alone, note it in the report.
 - **Benchmarks on this computer** only after a change of the engine, the workers, the grid of pages or the viewer.
+- **`pnpm push:checked`** (D-178) is the only way to push a branch with code. The counts come from the JSON reports of Vitest
+  and Playwright, kept in `.git/push-check/` with the tree that was tested. No report, no test in it, or other files than
+  those tested: no push. A flaky test counts as failed. The hook before a push asks the same, so a plain `git push` of code is refused.
+  Documents that `scripts/ci/text-only.ts` lists need no check.
 - **`pnpm test:changed --list`** says what would run. `scripts/e2e/choose.ts` holds the rules: a shared package, the tool
   frame or a place that it does not know runs all of Chromium.
 

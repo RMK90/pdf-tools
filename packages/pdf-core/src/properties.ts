@@ -49,7 +49,7 @@ export function writeProperties(
   document: mupdf.PDFDocument,
   properties: DocumentProperties | 'remove',
 ): void {
-  const trailer = document.getTrailer();
+  const trailer = trailerToChange(document);
   if (properties === 'remove') {
     trailer.delete('Info');
     forget(document);
@@ -66,6 +66,17 @@ export function writeProperties(
     if (text === '') info.delete(KEYS[name]);
     else info.put(KEYS[name], document.newString(text));
   }
+}
+
+/**
+ * The list at the end of a file that leads to everything else. Where a file has it compressed, the first
+ * change of a document gives it a new one, and a change of the old one is lost without a word. So
+ * something else is changed before, which stays as it is.
+ */
+export function trailerToChange(document: mupdf.PDFDocument): mupdf.PDFObject {
+  const root = document.getTrailer().get('Root');
+  root.put('Type', document.newName('Catalog'));
+  return document.getTrailer();
 }
 
 /** Pages and pictures can have an XML part of their own, and programs leave private notes. */

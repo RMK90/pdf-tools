@@ -18,8 +18,6 @@ export const de: IdPhotoWords = {
     'uscis-forms': 'Andere USCIS-Formulare',
     'pr-card': 'Karte für dauerhaften Aufenthalt',
     'pr-card-online': 'Daueraufenthaltskarte, online',
-    'pan-photo': 'PAN-Foto, mit Zertifikat',
-    'pan-signature': 'PAN-Unterschrift, mit Zertifikat',
     'pan-card': 'PAN-Karte, Papierantrag',
     'police-clearance': 'Führungszeugnis, FRRO',
     'carte-vitale': 'Carte Vitale (Gesundheitskarte)',

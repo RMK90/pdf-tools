@@ -252,7 +252,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
     ],
     details: {
       heading: 'Where the numbers come from',
-      note: "Those of the PAN card are from the issuer's instructions for applications signed with a certificate, December 2026.",
+      note: 'From your own form or notice, always. This page names no sizes, because they change.',
       items: [
         {
           name: 'SSC, RRB, TNPSC, GDS and other exams',
@@ -260,7 +260,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
         },
         {
           name: 'PAN card photo and signature size',
-          text: 'Signed with a digital certificate: photo 2.5 × 3.5 cm, at most 20 KB, and signature 4.5 × 2 cm, at most 10 KB, both JPEG at 200 dpi. Other ways of applying show their own limits at the upload step.',
+          text: 'The upload step of the application states the limits for each file. Type them in here: width, height and the two file sizes.',
         },
         {
           name: 'Signature resize 10 to 20 KB',

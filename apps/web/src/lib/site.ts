@@ -8,6 +8,7 @@ import {
   languagesOrCount,
   legalContent,
   legalContentWithAds,
+  locales,
   statedPrivacyFacts,
   statedPrivacyFactsWithAds,
   toolContent,
@@ -16,7 +17,7 @@ import {
   type Locale,
   type PageContent,
 } from '@pdf-tools/i18n';
-import { fromTheLeft } from '@pdf-tools/ui/photo-size-text.ts';
+import { sizesFromTheLeft } from '@pdf-tools/ui/photo-size-text.ts';
 import { asksForExact, searchable, searchableExact } from './search.ts';
 import { privacyDrift } from './privacy.ts';
 import {
@@ -106,33 +107,36 @@ export function frameUrl({ path }: Page): string {
 /** Text of a tool or variant page. The registry check guarantees that it exists. */
 export function contentOf(page: Page): PageContent {
   const { id, locale, tool, variant, tablesOf } = page;
-  if (tablesOf !== undefined) return withSizes(idPhotoWords[locale].page);
+  if (tablesOf !== undefined) return withSizes(idPhotoWords[locale].page, locale);
   const content = toolContent[tool?.id ?? ''];
   const text = variant ? content?.variants[variant.id] : content?.page;
   const own = text?.[locale];
   if (own === undefined) throw new Error(`No content for page "${id}"`);
-  return variant?.idPhoto === undefined ? own : withCount(own);
+  return variant?.idPhoto === undefined ? own : withSizes(withCount(own), locale);
 }
 
-/** Width and height from left to right, also in Arabic, as the tables on that page have them. */
-function withSizes(text: PageContent): PageContent {
-  const size = /\d+(?:[.,]\d+)* [×x] \d+(?:[.,]\d+)*/g;
-  const ordered = (line: string) => line.replace(size, (found) => fromTheLeft(found));
-  return {
-    ...text,
-    intro: ordered(text.intro),
-    faq: text.faq.map((one) => ({ ...one, answer: ordered(one.answer) })),
-  };
+/**
+ * Width and height from left to right, also in Arabic, as the tool and the tables have them. Not in the
+ * title and the description, which search engines show, nor in the words that people type.
+ */
+function withSizes(text: PageContent, locale: Locale): PageContent {
+  if (locales[locale].dir === 'ltr') return text;
+  const { title, description, keywords, ...shown } = text;
+  const ordered = mapTexts(shown, sizesFromTheLeft);
+  return { ...ordered, title, description, ...(keywords && { keywords }) };
 }
 
 /** The texts say how many countries and regions there are. The number is that of the list. */
-function withCount<T>(text: T): T {
-  if (typeof text === 'string')
-    return text.replaceAll('{countries}', String(countriesInList)) as typeof text;
-  if (Array.isArray(text)) return text.map(withCount) as typeof text;
-  if (typeof text !== 'object' || text === null) return text;
+const withCount = (text: PageContent): PageContent =>
+  mapTexts(text, (line) => line.replaceAll('{countries}', String(countriesInList)));
+
+function mapTexts<T>(value: T, change: (text: string) => string): T {
+  if (typeof value === 'string') return change(value) as typeof value;
+  if (Array.isArray(value))
+    return value.map((one) => mapTexts<unknown>(one, change)) as typeof value;
+  if (typeof value !== 'object' || value === null) return value;
   return Object.fromEntries(
-    Object.entries(text).map(([name, value]) => [name, withCount(value)]),
+    Object.entries(value).map(([name, one]) => [name, mapTexts<unknown>(one, change)]),
   ) as T;
 }
 

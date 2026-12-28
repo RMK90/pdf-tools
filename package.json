@@ -26,6 +26,7 @@
     "sizes:measure": "node scripts/sizes/measure.ts",
     "test:e2e": "playwright test",
     "test:changed": "node scripts/e2e/changed.ts",
+    "push:checked": "node scripts/git/push.ts",
     "pictures:build": "node scripts/design/pictures.ts",
     "notices:build": "node scripts/notices/build.ts",
     "licences:check": "node scripts/licences/check.ts",
@@ -58,7 +59,8 @@
   },
   "simple-git-hooks": {
     "pre-commit": "node scripts/git/check-identity.ts",
-    "pre-merge-commit": "node scripts/git/check-identity.ts"
+    "pre-merge-commit": "node scripts/git/check-identity.ts",
+    "pre-push": "node scripts/git/pre-push.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

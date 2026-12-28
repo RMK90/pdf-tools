@@ -18,8 +18,6 @@ export const en: IdPhotoWords = {
     'uscis-forms': 'Other USCIS forms',
     'pr-card': 'PR card',
     'pr-card-online': 'PR card, online upload',
-    'pan-photo': 'PAN photo, digital certificate',
-    'pan-signature': 'PAN signature, digital certificate',
     'pan-card': 'PAN card, paper form',
     'police-clearance': 'Police clearance, FRRO',
     'carte-vitale': 'Carte Vitale (health card)',

@@ -71,7 +71,7 @@ pnpm test:e2e
 ```
 
 These also run in CI, once for each pull request, and in every browser once a week. `pnpm test:changed` runs only what
-your change calls for. `pnpm bench` and its variants measure speed against the budgets of `SPECS.md`. The
+your change calls for, and `pnpm push:checked` pushes your branch when none of that failed. `pnpm bench` and its variants measure speed against the budgets of `SPECS.md`. The
 PDF files of the tests are made by scripts in `fixtures/`: the repository holds none. More in
 `docs/TESTING.md`.
 

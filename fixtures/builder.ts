@@ -1,3 +1,4 @@
+import { deflateSync } from 'node:zlib';
 import { collect, PdfWriter } from './pdf.ts';
 
 /** A reference to an object, as it is written in a file: "4 0 R". */
@@ -95,6 +96,15 @@ export class PdfBuilder {
     return collect(this.#write(encryption));
   }
 
+  /** The same document with every object that may be there in a compressed object stream (PDF 1.5). */
+  buildPacked(): Uint8Array<ArrayBuffer> {
+    this.build();
+    return packObjects(
+      this.#objects.map((object, at) => ({ id: at + 1, ...object })),
+      this.#info && `/Info ${this.#info}`,
+    );
+  }
+
   *#write(encryption: Encryption | undefined): Generator<Uint8Array> {
     const writer = new PdfWriter();
     yield writer.start();
@@ -116,6 +126,79 @@ export class PdfBuilder {
       yield writer.end(`${info}/ID [<${id}> <${id}>] /Encrypt ${dictionary} `);
     }
   }
+}
+
+export interface NumberedObject {
+  readonly id: number;
+  readonly body: string;
+  readonly data?: Uint8Array;
+}
+
+/**
+ * A file, or with "before" an update of one, whose objects without data stand in one compressed
+ * object stream, with a compressed table of places.
+ */
+export function packObjects(
+  objects: readonly NumberedObject[],
+  trailer = '',
+  before?: { readonly file: Uint8Array; readonly size: number },
+): Uint8Array<ArrayBuffer> {
+  const start = before?.file ?? Buffer.from('%PDF-1.7\n%\xE2\xE3\xCF\xD3\n', 'latin1');
+  const chunks: Uint8Array[] = [start];
+  let length = start.length;
+  const places = new Map<number, readonly [kind: number, place: number, index: number]>();
+  const write = (id: number, dictionary: string, data: Uint8Array) => {
+    places.set(id, [1, length, 0]);
+    const isPacked = dictionary.includes('/Filter');
+    const bytes = isPacked ? data : deflateSync(data);
+    const filter = isPacked ? '' : '/Filter /FlateDecode ';
+    const head = `${String(id)} 0 obj\n<< ${dictionary} ${filter}/Length ${String(bytes.length)} >>\nstream\n`;
+    const chunk = Buffer.concat([
+      Buffer.from(head, 'latin1'),
+      bytes,
+      Buffer.from('\nendstream\nendobj\n'),
+    ]);
+    chunks.push(chunk);
+    length += chunk.length;
+  };
+  const plain = objects.filter(({ data }) => data === undefined);
+  for (const { id, body, data } of objects) if (data !== undefined) write(id, body, data);
+
+  const holder = Math.max(before?.size ?? 0, ...objects.map(({ id }) => id + 1));
+  let offset = 0;
+  const heads = plain.map(({ id, body }, index) => {
+    places.set(id, [2, holder, index]);
+    const head = `${String(id)} ${String(offset)}`;
+    offset += Buffer.byteLength(body, 'latin1') + 1;
+    return head;
+  });
+  const first = `${heads.join(' ')}\n`;
+  write(
+    holder,
+    `/Type /ObjStm /N ${String(plain.length)} /First ${String(first.length)}`,
+    Buffer.from(`${first}${plain.map(({ body }) => `${body}\n`).join('')}`, 'latin1'),
+  );
+
+  const [table, at] = [holder + 1, length];
+  places.set(table, [1, at, 0]);
+  const ids = [...places.keys()].sort((a, b) => a - b);
+  const rows = ids.flatMap((id) => {
+    const [kind = 0, place = 0, index = 0] = places.get(id) ?? [];
+    return [kind, place >>> 24, place >>> 16, place >>> 8, place, index >>> 8, index].map(
+      (v) => v & 255,
+    );
+  });
+  const previous =
+    before === undefined
+      ? ''
+      : `/Prev ${/startxref\s+(\d+)\s+%%EOF\s*$/.exec(Buffer.from(before.file).toString('latin1'))?.[1] ?? ''}`;
+  write(
+    table,
+    `/Type /XRef /Size ${String(table + 1)} /W [1 4 2] /Index [${ids.map((id) => `${String(id)} 1`).join(' ')}] /Root 1 0 R ${trailer} ${previous}`,
+    Uint8Array.from(rows),
+  );
+  chunks.push(Buffer.from(`startxref\n${String(at)}\n%%EOF\n`));
+  return collect(chunks);
 }
 
 /** A text string. Written as hexadecimal, so nothing in it needs escaping. */

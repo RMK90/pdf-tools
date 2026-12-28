@@ -9,6 +9,7 @@ import {
   type SizeSettings,
 } from './presets.ts';
 import { DecodedImages, rewriteImages } from './rewrite.ts';
+import { trailerToChange } from '../properties.ts';
 import { protectionOptions } from '../protection.ts';
 
 export { DOWNSAMPLE_THRESHOLD, LADDER, PRESETS, RASTER_LADDER } from './presets.ts';
@@ -184,8 +185,9 @@ function makeVersion(
 function tidy(pdf: mupdf.PDFDocument, stripMetadata: boolean): void {
   for (let index = 0; index < pdf.countPages(); index++) pdf.findPage(index).delete('Thumb');
   if (!stripMetadata) return;
-  pdf.getTrailer().delete('Info');
-  pdf.getTrailer().get('Root').delete('Metadata');
+  const trailer = trailerToChange(pdf);
+  trailer.delete('Info');
+  trailer.get('Root').delete('Metadata');
 }
 
 /** The last resort: every page as one picture, at the size it had. Text, links and fields are lost. */

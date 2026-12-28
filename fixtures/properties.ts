@@ -12,7 +12,10 @@ const xmp = (inside: string) =>
  * What a document says about itself, in every place where it can say it: the list of properties, the
  * XML part of the file, of a page and of a picture, and the private notes of the program that made it.
  */
-export function propertiesPdf(kind: 'list' | 'xmp'): Uint8Array<ArrayBuffer> {
+export function propertiesPdf(
+  kind: 'list' | 'xmp',
+  { isPacked = false } = {},
+): Uint8Array<ArrayBuffer> {
   const pdf = new PdfBuilder();
   const about = pdf.add(
     '/Type /Metadata /Subtype /XML',
@@ -44,5 +47,5 @@ export function propertiesPdf(kind: 'list' | 'xmp'): Uint8Array<ArrayBuffer> {
       CreationDate: 'D:20200102030405Z',
     });
   }
-  return pdf.build();
+  return isPacked ? pdf.buildPacked() : pdf.build();
 }

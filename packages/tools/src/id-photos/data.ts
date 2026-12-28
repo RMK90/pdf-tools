@@ -63,7 +63,6 @@ const frDocument = {
   head: { from: 32, to: 36, unit: 'mm' },
   notHomeMade: 'fr-documents',
 } as const;
-const PAN = official('A', 'https://tin.tin.proteantech.in/pan/InstructionDSC.html');
 const MEXICO = official('B', 'https://consulmex.sre.gob.mx/dallas/', '2026-12-27');
 const BAHRAIN = official('B', 'https://www.iga.gov.bh/', '2026-12-27');
 
@@ -139,17 +138,6 @@ export const detailed: Readonly<Record<string, readonly PhotoDocument[]>> = {
     }),
     row('passport', 'passport', '2x2in', {
       ...official('B', 'https://www.indianembassyberlin.gov.in/', '2026-12-27'),
-    }),
-    row('tax-card', 'pan-photo', '25x35', {
-      ...PAN,
-      size: { ...size('25x35'), dpi: 200 },
-      kilobytes: { to: 20 },
-    }),
-    row('tax-card', 'pan-signature', '45x20', {
-      ...PAN,
-      size: { ...size('45x20'), dpi: 200 },
-      kilobytes: { to: 10 },
-      isSignature: true,
     }),
     row('tax-card', 'pan-card', '35x45', {
       ...official(

@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { expect, test } from '@playwright/test';
 import { createTranslator, toolContent } from '@pdf-tools/i18n';
 import { groupTools } from '@pdf-tools/tools';
+import { sizesFromTheLeft } from '../packages/ui/src/photo-size-text.ts';
 import { chooseFiles, openTool, pdfFile, toolPages } from './frame.ts';
 import { isInjectedLocally } from './no-network.ts';
 import { config, legalPath, pages, samplePages, toolLocales } from './site.ts';
@@ -141,7 +142,9 @@ for (const home of homes) {
       const summary = card ? card.summary : content?.summary[home.locale];
       // One card has a line below, with a link to its page of tables.
       const link = row.getByRole('link').first();
-      await expect(link).toHaveAccessibleName(h1 ?? '');
+      // Sizes on the pages of ID photos run from left to right in every language.
+      const isMarked = toolPage.variant?.idPhoto !== undefined && home.locale === 'ar';
+      await expect(link).toHaveAccessibleName(isMarked ? sizesFromTheLeft(h1 ?? '') : (h1 ?? ''));
       await expect(link).toHaveAttribute('href', encodeURI(toolPage.path));
       await expect(row.locator('p').first()).toHaveText(summary ?? '');
     }

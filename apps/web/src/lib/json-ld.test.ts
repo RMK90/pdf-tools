@@ -49,3 +49,7 @@ test('cannot close the script element it is written into', () => {
   expect(text).not.toContain('<');
   expect(JSON.parse(text)).toEqual({ a: '</script><b>' });
 });
+
+test('marks for the direction of a text are for eyes, and not for search engines', () => {
+  expect(serialiseJsonLd({ name: 'مقاس \u20664×6\u2069 سم' })).toBe('{"name":"مقاس 4×6 سم"}');
+});

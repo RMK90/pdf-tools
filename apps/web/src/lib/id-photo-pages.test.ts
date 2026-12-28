@@ -1,4 +1,4 @@
-import { bodyText, idPhotoWords } from '@pdf-tools/i18n';
+import { bodyText, idPhotoWords, locales } from '@pdf-tools/i18n';
 import { countriesInList, findDocument, idPhotoCountries } from '@pdf-tools/tools';
 import { describe, expect, test } from 'vitest';
 import { idPhotoFigures, neverOnIdPhotos } from './id-photo-rules.ts';
@@ -154,11 +154,16 @@ describe.each(siteLocales)('ID photos in %s', (locale) => {
     expect(faq.filter(({ question }) => asked.includes(question))).toEqual([]);
   });
 
-  test('sizes on the page of sizes run from left to right, as in its tables', () => {
-    const { intro, faq } = contentOf(sizesPage);
-    const texts = [intro, ...faq.map(({ answer }) => answer)].join('\n');
-    expect(texts).toMatch(/\u206635 [×x] 45\u2069/);
-    expect(texts).not.toMatch(/(?<![\u2066\d.,])\d[\d.,]* [×x] \d/);
+  test('every size in a text runs from left to right, as in the tool and the tables', () => {
+    const texts = written.map((page) => bodyText(contentOf(page))).join('\n');
+    const isMarked = locales[locale].dir === 'rtl';
+    expect(/\u206635 [×x] 45\u2069/.test(texts)).toBe(isMarked);
+    if (isMarked) expect(texts).not.toMatch(/(?<![\u2066\d.,])\d[\d.,]* ?[×x*] ?\d/);
+    // Search engines show these two, and need no marks for the direction.
+    for (const page of written) {
+      const { title, description } = contentOf(page);
+      expect(title + description).not.toMatch(/[\u2066\u2069]/);
+    }
   });
 
   test('a size that an authority stands behind links to its source, with the day', () => {
