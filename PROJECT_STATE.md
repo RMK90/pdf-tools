@@ -2,16 +2,16 @@
 
 Living status file. Claude Code updates it at the end of every session. Read it first.
 
-Last updated: 2026-12-28 (after S32)
+Last updated: 2026-12-28 (after S33)
 
 ## Current position
 
 - **Phase:** 1, Browser tools and launch. Approved by the owner while the gate of Phase 0 is still open
-- **Live:** https://www.unseenkit.com, since 2026-12-24, 15:34 UTC. Now from commit 0c04268, published on 2026-12-27, 19:48 UTC, with ads off, in English, Arabic, Spanish, Portuguese (Brazil), French, German and Italian
+- **Live:** https://www.unseenkit.com, since 2026-12-24, 15:34 UTC. Now from commit 22df223, published on 2026-12-28, 08:55 UTC, with ads off, in English, Arabic, Spanish, Portuguese (Brazil), French, German and Italian
 - **Ads:** built and off on the public site. On in test mode on staging (D-103 to D-106)
-- **Last session:** S32, photos for documents and forms with a print sheet, 17 pages, on staging only (done)
+- **Last session:** S33, the pages for ID photos public, with a page of photo sizes by country in seven languages (done)
 - **Checks:** "What runs when" in `docs/TESTING.md`. Last weekly run: green on 2026-12-27. All live checks of the public site: green on 2026-12-27 after the publication, 845 passed, in 8 minutes
-- **Next session:** corrections to the 17 pages for ID photos once the planning chat has read them, then their publication when the owner says so
+- **Next session:** corrections to the pages of photo sizes once the planning chat has read them. Then Persian
 - **Open gate of Phase 0:** the competitor test. Its kit is ready, see `docs/COMPETITOR_TEST.md`. The deployed skeleton is done: staging, see below
 - **Gate for this phase:** every tool meets the definition of done, see `ROADMAP.md`
 
@@ -54,6 +54,7 @@ Last updated: 2026-12-28 (after S32)
 - S30: Spanish is public. Portuguese (Brazil), French, German and Italian are complete, on staging only (D-159, D-160). An option that names languages shows that of the page and English, the others folded away (D-156). A publication keeps the script and style files of the version before for seven days (D-157), and the check after it waits until the new version answers everywhere (D-158). A page for an exact need may be there in one language alone: images to 70 KB, in Portuguese
 - S31: Portuguese (Brazil), French, German and Italian are public, with the corrections of the owner. German `flatten` is "PDF glätten" (D-165). A publication uploads the new scripts beside the old version first, and the new pages when those answer everywhere (D-161). GitHub checks each deployment, and the public site takes only a version whose check of staging is green (D-162). The weekly live checks open every page in Chromium and a fixed sample in Firefox and WebKit (D-163)
 - S32: photos for documents and forms, a mode of `crop-image` on pages of its own (D-166 to D-171, `docs/tools/id-photos.md`): 151 countries and visas with 399 documents, each with a source and a grade; lines for the head, notices, a file between two limits, the numbers of a form, signatures, and a print sheet as JPG or PDF. 17 pages with tables, on staging only (`stagingOnly` of a page). The picture pages name nothing that the test photos do not show, and the notices file stays out of search from the next publication on
+- S33: the pages for ID photos are public. A document stands once in its country, with its other sizes as choices (355 rows, 148 countries and regions). The tables moved to a page of their own, `crop-image/photo-sizes`, with sources, a filter and questions. Paper of 4 x 6 inches. `pnpm photos:stale`. `check-pages.ts` refuses a public page without the basics for search (D-172 to D-177)
 
 ## Tools against the definition of done
 
@@ -100,7 +101,7 @@ Nothing.
 
 | Session | Scope |
 | --- | --- |
-| S33 | Corrections to the pages for ID photos, and their publication. After that Persian, then Urdu and Simplified Chinese. Offline use is steps 2 to 5 of the plan in `docs/sessions/S25-report.md`. Waiting: the reading of the new Arabic texts, a test on real phones, and approval by Google, then the steps in `docs/LAUNCH.md`, "When ads start" |
+| S34 | Corrections to the pages of photo sizes. After that Persian, then Urdu and Simplified Chinese. Offline use is steps 2 to 5 of the plan in `docs/sessions/S25-report.md`. Waiting: the reading of the new Arabic texts, a test on real phones, and approval by Google, then the steps in `docs/LAUNCH.md`, "When ads start" |
 
 ### Candidates from the keyword research
 
@@ -273,3 +274,5 @@ Filled in once the test library has files.
 | S29 | 2026-12-27 | s29-ten-languages, s29-spanish, s29-report | Done: ready for ten languages, public. Spanish complete, on staging only. Corpus criterion pending |
 | S30 | 2026-12-27 | s30-spanish-public, s30-languages, s30-report | Done: Spanish public. Portuguese (Brazil), French, German and Italian complete, on staging only. Corpus criterion pending |
 | S31 | 2026-12-27 | s31-four-languages-public, s31-report | Done: Portuguese (Brazil), French, German and Italian public. Two uploads for a publication, checked on GitHub. Corpus criterion pending |
+| S32 | 2026-12-28 | s32-id-photo, s32-report | Done: photos for documents and forms, on staging only. Corpus criterion pending |
+| S33 | 2026-12-28 | s33-photo-sizes, s33-report | Done: the pages for ID photos and seven pages of photo sizes public. Corpus criterion pending |
