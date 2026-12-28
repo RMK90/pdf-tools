@@ -59,20 +59,13 @@ export function cleanCopy(
         // Before a comment goes that covers them.
         const look = known.get(at) ?? lookAtPage(mu, before, at);
         const places: Area[] = [];
-        const take = (thing: PageText, some: readonly Area[]) => {
-          if (!chosen.has(thing) || some.length === 0) return;
-          places.push(...some);
-          texts[thing] = (texts[thing] ?? 0) + 1;
-        };
-        take(look.isScan ? 'scan-text' : 'hidden-text', look.hidden);
         const inks: Area[] = [];
-        for (const thing of ['faint-text', 'tiny-text'] as const) {
-          const letters = look.pale[thing];
-          take(
-            thing,
-            letters.map(({ middle }) => middle),
-          );
-          if (chosen.has(thing)) inks.push(...letters.map(({ ink }) => ink));
+        for (const [thing, letters] of Object.entries(look.going)) {
+          if (!isPageText(thing) || !chosen.has(thing)) continue;
+          texts[thing] = (texts[thing] ?? 0) + 1;
+          places.push(...letters.map(({ spot }) => spot));
+          // What was left to see of them goes too.
+          inks.push(...letters.flatMap(({ ink }) => (ink === undefined ? [] : [ink])));
         }
         if (places.length > 0) hidden.set(at, places);
         if (inks.length > 0) paled.set(at, inks);

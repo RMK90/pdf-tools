@@ -95,3 +95,13 @@ export function whereIsGrey(file: Uint8Array, grey: number): number[] {
     data?.includes(run) === true ? [number] : [],
   );
 }
+
+/** What the pages still write, whether it can be seen or not: all strings beside a font. */
+export const written = (file: Uint8Array): string =>
+  readObjects(file)
+    .filter(({ body }) => !/\/(?:Length1|Subtype|Type)\b/.test(body))
+    .map(({ data }) => data?.toString('latin1') ?? '')
+    .filter((content) => /\bBT\b[^]*\bTf\b/.test(content))
+    .map((content) => [...stringsIn(content)].join(''))
+    .join('\n')
+    .trim();

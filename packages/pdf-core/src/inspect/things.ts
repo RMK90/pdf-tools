@@ -2,6 +2,7 @@ import type { ShareBox } from '../engine.ts';
 
 /** What the tool looks for, in the order in which the report shows it (docs/tools/inspect.md). */
 export const things = [
+  'covered-text',
   'hidden-text',
   'scan-text',
   'comments',
@@ -23,7 +24,7 @@ export const things = [
 export type Thing = (typeof things)[number];
 
 /** Those that are words on a page. The rest are entries of the file. */
-const pageTexts = ['hidden-text', 'scan-text', 'faint-text', 'tiny-text'] as const;
+const pageTexts = ['covered-text', 'hidden-text', 'scan-text', 'faint-text', 'tiny-text'] as const;
 export type PageText = (typeof pageTexts)[number];
 export const isPageText = (thing: string): thing is PageText =>
   pageTexts.some((one) => one === thing);
