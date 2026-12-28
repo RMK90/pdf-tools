@@ -188,7 +188,7 @@ test('the report can be copied as text @cross', async ({ page }) => {
     });
   });
   await press(frame.getByRole('button', { name: ui.t('inspect.copy') }));
-  await expect(frame.getByText(ui.t('text.copied'))).toBeVisible();
+  await expect(frame.getByText(ui.t('text.copied'), { exact: true })).toBeVisible();
   const copied = await frame.evaluate(() => document.body.dataset['copied'] ?? '');
   for (const text of [
     ui.t('inspect.count', { count: 7 }),
