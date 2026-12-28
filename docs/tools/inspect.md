@@ -83,20 +83,22 @@ Two Arabic reports of the FAO, for one reason. The comparison sees it.
 
 **Two lines that lie on each other.** In `cb4474ar` a hidden running title lies 10 points from a visible one of 12 points. In `ca9692ar` an old English label lies exactly under an Arabic one on a map. The engine takes every letter whose line is touched, and no spot is free. The button that keeps this kind then gives a copy. `crossingPdf` in `fixtures/hidden.ts` does the same in a few lines. Correcting it means taking the letters out of the drawing instructions ourselves: one to two sessions, and delicate.
 
-### What the engine forgets when it writes a page anew
+### What was lost when a page was written anew
 
-Both were corrected in S37, for `inspect` and `redact` alike. Neither comes from Arabic letters.
+The first two were corrected in S37, for `inspect` and `redact` alike. Neither comes from Arabic letters.
 
 1. **Settings that a reused part begins with** (`redact/parts.ts`). A page sets the spacing of letters, then sets it back just before it draws a reused part, such as a footer. The engine takes every part for one that begins with the usual settings and leaves the setting back out, in the page and in the part. The same holds for the space between words and lines, the width, height and way of painting of text, and the width of lines, also for parts inside parts. Now each part says before the work with which settings it begins, and after it each part sets back what the page leaves behind. Not covered: a part that begins with the font of the page, which no file here does.
 2. **The width of a letter** (`redact/strings.ts`). When one letter goes from the middle of a string, the engine forgets how wide it was, and the rest of the line moves up. The commonest case is the space beside a word. In narrow or spaced text it counts wrongly even when nothing goes. Now each letter is an instruction of its own during the work, and strings are joined again after it.
+
+3. **Widths that two fonts share** (`redact/fonts.ts`), for `redact` alone, and our own fault. A font keeps only the letters that the file still shows. Two fonts can share one list of widths, and it was cut once for each, so letters of both lost their width. Text then stood wrong, also on pages without a box, where the check compares only words. Now the letters of all fonts that share a list count.
 
 `node scripts/public-files/copies.ts` counts, in a few minutes: a copy from `inspect` at the first press, and from `redact` with the middle word marked on up to twelve pages of each file. 55 of the files have words to mark.
 
 | | Before S37 | After |
 | --- | --- | --- |
 | `inspect` gives a copy | 54 of 56 | 54 of 56 |
-| `redact` gives a file | 43 of 55 | 44 of 55 |
-| of these, nothing beside the marks looks different | 17 | 36 |
+| `redact` gives a file | 43 of 55 | 48 of 55 |
+| of these, nothing beside the marks looks different | 17 | 39 |
 
 ## Speed
 
