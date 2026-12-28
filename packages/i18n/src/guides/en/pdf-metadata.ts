@@ -106,7 +106,7 @@ export const pdfMetadata: GuideText = {
       heading: 'How do you find and remove hidden data?',
       body: [
         'Choose your file in the tool below. It reads the file on your device and lists what it finds, with the page for hidden words. Untick what you want to keep, then click “Save a clean copy”.',
-        '54 of the 56 files got a copy with the settings that the tool starts with. The other two are Arabic reports in which a hidden line lies on a visible one. There you get no file, but the reason, and a button that keeps this kind of text and removes the rest.',
+        '54 of the 56 files got a copy with the settings that the tool starts with. The other two are Arabic reports in which a hidden line lies on a visible one. There you get no file, but the reason, and a button that keeps this kind of text and removes the rest. Both reports needed it twice before they gave a copy.',
       ],
       next: { text: 'Look inside your own file: {page}', tool: 'inspect' },
     },

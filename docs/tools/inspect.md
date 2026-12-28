@@ -85,7 +85,7 @@ The first line says 1 to 5 things, 3 in the middle. 54 files get a copy with the
 
 Two Arabic reports of the FAO, for one reason. The comparison sees it.
 
-**Two lines that lie on each other.** In `cb4474ar` a hidden running title lies 10 points from a visible one of 12 points. In `ca9692ar` an old English label lies exactly under an Arabic one on a map. The engine takes every letter whose line is touched, and no spot is free. The button that keeps this kind then gives a copy. `crossingPdf` in `fixtures/hidden.ts` does the same in a few lines. Correcting it means taking the letters out of the drawing instructions ourselves: one to two sessions, and delicate.
+**Two lines that lie on each other.** In `cb4474ar` a hidden running title lies 10 points from a visible one of 12 points. In `ca9692ar` an old English label lies exactly under an Arabic one on a map. The engine takes every letter whose line is touched, and no spot is free. Each file has such a place among its hidden text and another among its text under a box, so the button that keeps a kind must be pressed twice. Then both give a copy. `crossingPdf` in `fixtures/hidden.ts` does the same in a few lines. Correcting it means taking the letters out of the drawing instructions ourselves: one to two sessions, and delicate.
 
 ### What was lost when a page was written anew
 
