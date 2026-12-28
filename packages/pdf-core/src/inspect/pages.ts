@@ -345,7 +345,7 @@ function glyphsOf(
       onPath(path, stroke, matrix);
     },
     fillShade: (shade, matrix) => {
-      covers.push({ area: areaIn(lent(shade).getBounds() as Area, matrix), order: order++ });
+      covers.push({ area: areaIn(lent(shade).getBounds(), matrix), order: order++ });
     },
     fillText: onText,
     strokeText: onStroked,
