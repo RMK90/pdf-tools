@@ -1,6 +1,6 @@
 import { isHiddenFromSearch, loadSiteConfig } from '@pdf-tools/config';
 import { isLocale } from '@pdf-tools/i18n';
-import { buildPages, publishedTools, tools } from '@pdf-tools/tools';
+import { buildPages, guides, publishedGuides, publishedTools, tools } from '@pdf-tools/tools';
 import { checkBuild, readBuild, type Site } from './check-build.ts';
 import { checkPages } from './check-pages.ts';
 
@@ -13,7 +13,11 @@ const config = loadSiteConfig(process.env);
 
 if (config.siteEnv !== 'development') {
   const apps: Record<Site, string> = { shell: 'apps/web', tool: 'apps/tool-frame' };
-  const pages = buildPages(publishedTools(tools, config.siteEnv), config.locales.filter(isLocale));
+  const pages = buildPages(
+    publishedTools(tools, config.siteEnv),
+    config.locales.filter(isLocale),
+    publishedGuides(guides, config.siteEnv),
+  );
   const problems = Object.entries(apps).flatMap(([site, app]) => {
     const files = readBuild(`${app}/${folder}`);
     const found = [

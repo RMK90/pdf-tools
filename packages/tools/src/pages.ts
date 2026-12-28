@@ -1,10 +1,10 @@
 import type { Locale } from '@pdf-tools/i18n';
 import type { LegalId } from '@pdf-tools/i18n';
 import { slugsOf } from './addresses/index.ts';
-import type { Slugs, ToolDefinition, VariantDefinition } from './types.ts';
+import type { GuideDefinition, Slugs, ToolDefinition, VariantDefinition } from './types.ts';
 
 export interface Page {
-  /** The same for every locale of a page: "home", a tool id, "tool/variant", "tool/tables", or a legal page. */
+  /** The same for every locale of a page: "home", a tool id, "tool/variant", "tool/tables", "guides", "guides/guide", or a legal page. */
   readonly id: string;
   readonly locale: Locale;
   /** Unencoded path with a leading and trailing slash. */
@@ -17,6 +17,9 @@ export interface Page {
   /** Set on a page of tables: the page of a tool that they belong to. */
   readonly tablesOf?: VariantDefinition;
   readonly legal?: LegalId;
+  readonly guide?: GuideDefinition;
+  /** Set on the page that lists the guides. */
+  readonly isGuideList?: true;
 }
 
 /**
@@ -29,8 +32,14 @@ export const legalPages: readonly { readonly id: LegalId; readonly slugs: Slugs 
   { id: 'about', slugs: slugsOf('about') },
 ];
 
+const guideList = slugsOf('guides');
+
 /** Lists every page of the site. Routes, links, the sitemap and tests all come from this list. */
-export function buildPages(tools: readonly ToolDefinition[], locales: readonly Locale[]): Page[] {
+export function buildPages(
+  tools: readonly ToolDefinition[],
+  locales: readonly Locale[],
+  guides: readonly GuideDefinition[] = [],
+): Page[] {
   const inEveryLocale = (
     page: Omit<Page, 'locale' | 'path' | 'alternates'>,
     ...slugs: readonly Slugs[]
@@ -64,6 +73,12 @@ export function buildPages(tools: readonly ToolDefinition[], locales: readonly L
         ]),
       ];
     }),
+    ...(guides.length === 0
+      ? []
+      : inEveryLocale({ id: 'guides', indexable: true, isGuideList: true }, guideList)),
+    ...guides.flatMap((guide) =>
+      inEveryLocale({ id: `guides/${guide.id}`, indexable: true, guide }, guideList, guide.slugs),
+    ),
     ...legalPages.flatMap(({ id, slugs }) =>
       inEveryLocale({ id, indexable: true, legal: id }, slugs),
     ),

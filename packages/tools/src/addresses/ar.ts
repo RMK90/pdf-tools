@@ -63,6 +63,8 @@ export const ar: Addresses = {
   'crop-image/dv-lottery': 'قص-صورة-اللوتري-الأمريكي',
   redact: 'حذف-نص-من-pdf',
   inspect: 'إزالة-البيانات-المخفية-من-pdf',
+  guides: 'أدلة',
+  'guides/pdf-metadata': 'ما-هي-البيانات-الوصفية-لملف-pdf',
   privacy: 'سياسة-الخصوصية',
   terms: 'شروط-الاستخدام',
   about: 'عن-الموقع',

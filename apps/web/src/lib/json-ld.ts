@@ -3,6 +3,11 @@ import type { PageContent } from '@pdf-tools/i18n';
 export interface JsonLdInput {
   /** An app unless said otherwise. */
   readonly type?: 'WebPage';
+  /** Of an article. It has no author: the site stands for it. */
+  readonly guide?: {
+    readonly checked: string;
+    readonly publisher: { readonly name: string; readonly url: string };
+  };
   readonly url: string;
   readonly locale: string;
   readonly name: string;
@@ -17,7 +22,7 @@ export interface JsonLd {
 }
 
 export function buildJsonLd(input: JsonLdInput): JsonLd {
-  const { type, url, locale, name, description, howTo, faq } = input;
+  const { type, guide, url, locale, name, description, howTo, faq } = input;
   const app = {
     '@type': 'WebApplication',
     name,
@@ -29,9 +34,19 @@ export function buildJsonLd(input: JsonLdInput): JsonLd {
     isAccessibleForFree: true,
     offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
   };
-  const graph: JsonLd['@graph'][number][] = [
-    type === 'WebPage' ? { '@type': type, name, description, url, inLanguage: locale } : app,
-  ];
+  const article = guide && {
+    '@type': 'Article',
+    headline: name,
+    description,
+    url,
+    mainEntityOfPage: url,
+    inLanguage: locale,
+    dateModified: guide.checked,
+    publisher: { '@type': 'Organization', ...guide.publisher },
+    isAccessibleForFree: true,
+  };
+  const page = { '@type': 'WebPage', name, description, url, inLanguage: locale };
+  const graph: JsonLd['@graph'][number][] = [article ?? (type === 'WebPage' ? page : app)];
   if (howTo.length > 0) {
     graph.push({
       '@type': 'HowTo',

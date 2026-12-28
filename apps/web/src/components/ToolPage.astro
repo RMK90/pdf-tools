@@ -1,5 +1,12 @@
 ---
-import { createPartsTranslator, createTranslator, idPhotoWords, LINK } from '@pdf-tools/i18n';
+import {
+  createPartsTranslator,
+  createTranslator,
+  guideWords,
+  hasGuides,
+  idPhotoWords,
+  LINK,
+} from '@pdf-tools/i18n';
 import type { Page } from '@pdf-tools/tools';
 import Base from '../layouts/Base.astro';
 import { adDistance, showsAd } from '../lib/ads.ts';
@@ -17,6 +24,7 @@ import {
   familyPages,
   frameUrl,
   groupPages,
+  guidePages,
   nextPage,
   onwardPages,
   relatedPages,
@@ -46,6 +54,7 @@ const family = familyPages(page);
 const siblings = groupPages(page);
 // Tools of the same group are named already.
 const related = relatedPages(page).filter((other) => other.tool?.group !== tool.group);
+const guides = page.variant ? [] : guidePages(locale, tool.id);
 const side = ['tool-side', 'tool-side-lower'];
 const hasSide = side.some(showsAd);
 const more = createPartsTranslator(locale)('tool.more', { group: t(`group.${tool.group}`) });
@@ -298,6 +307,12 @@ const more = createPartsTranslator(locale)('tool.more', { group: t(`group.${tool
               <ToolChips pages={family} />
             </section>
           )}
+          {hasGuides(locale) &&
+            guides.map((guide) => (
+              <p data-guide class="mt-10">
+                <LinkedText text={guideWords[locale].fromTool} to={guide} />
+              </p>
+            ))}
           {/* Generated from the registry, which checks while building that every link leads somewhere. */}
           {siblings.length > 0 && (
             <section data-more class="mt-12" aria-labelledby="more-tools">

@@ -2,6 +2,9 @@ import { loadSiteConfig, privacyFacts } from '@pdf-tools/config';
 import { sourceRevision } from '@pdf-tools/config/revision';
 import {
   createTranslator,
+  guideContent,
+  guideWords,
+  hasGuides,
   hasLegalPages,
   idPhotoWords,
   isLocale,
@@ -12,6 +15,7 @@ import {
   statedPrivacyFacts,
   statedPrivacyFactsWithAds,
   toolContent,
+  type GuideText,
   type LegalId,
   type LegalText,
   type Locale,
@@ -23,6 +27,8 @@ import { privacyDrift } from './privacy.ts';
 import {
   buildPages,
   countriesInList,
+  guides,
+  publishedGuides,
   publishedTools,
   tools as allTools,
   type Page,
@@ -34,7 +40,7 @@ const tools = publishedTools(allTools, config.siteEnv);
 
 export const siteLocales = config.locales.map(toLocale);
 export const defaultLocale = toLocale(config.defaultLocale);
-export const pages = buildPages(tools, siteLocales);
+export const pages = buildPages(tools, siteLocales, publishedGuides(guides, config.siteEnv));
 
 export const revision = sourceRevision(config);
 export const sourceUrl = `${config.source.repository}/tree/${revision}`;
@@ -104,9 +110,44 @@ export function frameUrl({ path }: Page): string {
   return new URL(path, config.origins.tool).href;
 }
 
+/** A page without a tool has its own shape, and in common with the others only what stands above. */
+const headOnly = ({
+  title,
+  description,
+  h1,
+  intro,
+}: Pick<PageContent, 'title' | 'description' | 'h1' | 'intro'>): PageContent => ({
+  title,
+  description,
+  h1,
+  intro,
+  howTo: [],
+  faq: [],
+  goodToKnow: [],
+});
+
+export function guideTextOf({ guide, locale }: Page): GuideText {
+  const text = hasGuides(locale) ? guideContent[guide?.id ?? '']?.[locale] : undefined;
+  if (text === undefined) throw new Error(`No guide "${guide?.id ?? ''}" in "${locale}"`);
+  return text;
+}
+
+/** The list of guides, in the languages that have it. */
+export const guideListPage = (locale: Locale): Page | undefined =>
+  pages.find((page) => page.isGuideList === true && page.locale === locale);
+
+/** All guides of a language, or those that belong to a tool. */
+export const guidePages = (locale: Locale, tool?: string): Page[] =>
+  pages.filter(
+    ({ guide, locale: own }) =>
+      guide !== undefined && own === locale && (tool === undefined || guide.tools.includes(tool)),
+  );
+
 /** Text of a tool or variant page. The registry check guarantees that it exists. */
 export function contentOf(page: Page): PageContent {
-  const { id, locale, tool, variant, tablesOf } = page;
+  const { id, locale, tool, variant, tablesOf, isGuideList } = page;
+  if (page.guide !== undefined) return headOnly(guideTextOf(page));
+  if (isGuideList === true && hasGuides(locale)) return headOnly(guideWords[locale]);
   if (tablesOf !== undefined) return withSizes(idPhotoWords[locale].page, locale);
   const content = toolContent[tool?.id ?? ''];
   const text = variant ? content?.variants[variant.id] : content?.page;

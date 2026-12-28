@@ -1,6 +1,12 @@
 import { loadSiteConfig } from '@pdf-tools/config';
 import { isLocale, type Locale } from '@pdf-tools/i18n';
-import { buildPages, publishedTools, tools as allTools } from '@pdf-tools/tools';
+import {
+  buildPages,
+  guides,
+  publishedGuides,
+  publishedTools,
+  tools as allTools,
+} from '@pdf-tools/tools';
 
 export const config = loadSiteConfig(process.env);
 const tools = publishedTools(allTools, config.siteEnv);
@@ -16,7 +22,7 @@ export const toolLocales = siteLocales.filter((locale) => locale === 'en' || loc
 export const otherLocales = siteLocales.filter((locale) => locale !== 'en' && locale !== 'ar');
 
 /** Every page the build must contain. New registry entries are tested without new test code. */
-export const pages = buildPages(tools, siteLocales);
+export const pages = buildPages(tools, siteLocales, publishedGuides(guides, config.siteEnv));
 
 /** One home page and one tool page per locale, for checks of the shared layout. */
 export const samplePages = pages.filter(

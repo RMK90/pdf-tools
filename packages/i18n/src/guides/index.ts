@@ -1,0 +1,16 @@
+import type { Locale } from '../locales.ts';
+import { pdfMetadata as pdfMetadataAr } from './ar/pdf-metadata.ts';
+import { words as wordsAr } from './ar/words.ts';
+import { pdfMetadata as pdfMetadataEn } from './en/pdf-metadata.ts';
+import { words as wordsEn } from './en/words.ts';
+import type { GuideLocale, GuideText, GuideWords } from './types.ts';
+
+/** By the id of the guide. */
+export const guideContent: Readonly<Record<string, Readonly<Record<GuideLocale, GuideText>>>> = {
+  'pdf-metadata': { en: pdfMetadataEn, ar: pdfMetadataAr },
+};
+
+export const guideWords: Readonly<Record<GuideLocale, GuideWords>> = { en: wordsEn, ar: wordsAr };
+
+export const hasGuides = (locale: Locale): locale is GuideLocale =>
+  Object.hasOwn(guideWords, locale);

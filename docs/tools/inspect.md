@@ -53,22 +53,26 @@ The page says the first five in its first answer or in the report.
 
 ## Real files
 
-56 public PDFs, 4,294 pages, fetched by `scripts/public-files/fetch.ts` from the addresses in `scripts/public-files/addresses.txt`: forms, instructions, laws, reports and papers of public bodies, 8 of them in Arabic. The files are never committed.
+56 public PDFs, 4,294 pages, fetched by `scripts/public-files/fetch.ts` from the addresses in `scripts/public-files/addresses.txt`: forms, instructions, laws, reports and papers of public bodies, 9 of them in Arabic. The files are never committed.
 
 | Found | Files of 56 |
 | --- | --- |
 | Properties | 56 |
 | Web links | 33 |
 | Earlier versions | 17 |
-| Hidden text, or text under a box or image | 16: 14 and 6 |
+| Hidden text | 14 |
 | Private notes | 12 |
-| Scripts | 11, all of them forms |
+| Scripts, all of them in forms | 11 |
+| Text under a box or image | 6 |
 | Attachments | 6 |
-| Thumbnails | 4 |
+| Very small text | 5 |
 | Text layer of a scan | 4 |
+| Thumbnails | 4 |
 | Hidden layers | 2 |
+| Very pale text | 2 |
 | Launch | 1 |
-| Hard to see: very pale, very small | 2 and 5 |
+
+Counted again on 29 December 2026 with the same result. Hidden text, or text under a box or image, is in 16 files. No file has comments. Not in the table, because everyone sees them: layers that are shown (5) and answers in a form (3). The first guide shows this table, and a test compares the two (`docs/GUIDES.md`).
 
 The first line says 1 to 5 things, 3 in the middle. 54 files get a copy with the defaults, and the second reader finds nothing left in any. In the middle it takes 47 ms a page to look and 45 ms a page for the copy, in Node.
 
@@ -81,7 +85,7 @@ The first line says 1 to 5 things, 3 in the middle. 54 files get a copy with the
 
 Two Arabic reports of the FAO, for one reason. The comparison sees it.
 
-**Two lines that lie on each other.** In `cb4474ar` a hidden running title lies 10 points from a visible one of 12 points. In `ca9692ar` an old English label lies exactly under an Arabic one on a map. The engine takes every letter whose line is touched, and no spot is free. The button that keeps this kind then gives a copy. `crossingPdf` in `fixtures/hidden.ts` does the same in a few lines. Correcting it means taking the letters out of the drawing instructions ourselves: one to two sessions, and delicate.
+**Two lines that lie on each other.** In `cb4474ar` a hidden running title lies 10 points from a visible one of 12 points. In `ca9692ar` an old English label lies exactly under an Arabic one on a map. The engine takes every letter whose line is touched, and no spot is free. Each file has such a place among its hidden text and another among its text under a box, so the button that keeps a kind must be pressed twice. Then both give a copy. `crossingPdf` in `fixtures/hidden.ts` does the same in a few lines. Correcting it means taking the letters out of the drawing instructions ourselves: one to two sessions, and delicate.
 
 ### What was lost when a page was written anew
 

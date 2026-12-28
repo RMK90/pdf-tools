@@ -1,0 +1,42 @@
+---
+import type { Page } from '@pdf-tools/tools';
+import Base from '../layouts/Base.astro';
+import { contentOf, guidePages } from '../lib/site.ts';
+
+interface Props {
+  page: Page;
+}
+
+const { page } = Astro.props;
+const text = contentOf(page);
+---
+
+<Base page={page} text={text}>
+  <section data-zone="top" class="border-b border-(--color-border)">
+    <div class="page py-5">
+      <div class="measure">
+        <h1 class="title text-2xl sm:text-3xl">{text.h1}</h1>
+        <p class="mt-1.5 text-(--color-text-muted)">{text.intro}</p>
+      </div>
+    </div>
+  </section>
+  <div class="page pt-6 pb-10">
+    <div class="measure">
+      <ul role="list" class="space-y-4">
+        {guidePages(page.locale).map((guide) => {
+          const { h1, description } = contentOf(guide);
+          return (
+            <li class="row px-5 py-4">
+              <h2 class="text-xl">
+                <a href={encodeURI(guide.path)} class="text-link">
+                  {h1}
+                </a>
+              </h2>
+              <p class="mt-1.5 text-(--color-text-muted)">{description}</p>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </div>
+</Base>

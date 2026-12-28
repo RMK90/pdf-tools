@@ -77,7 +77,9 @@ const measure = (page: Page) =>
           };
         }),
       tool: tool === null ? undefined : boxOf(tool),
-      blocks: [...document.querySelectorAll('main section, main .page > ul, footer')].map(boxOf),
+      blocks: [
+        ...document.querySelectorAll('main section, main [data-guide], main .page > ul, footer'),
+      ].map(boxOf),
       overflow: scrollWidth - clientWidth,
       width: clientWidth,
     };

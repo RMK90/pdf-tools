@@ -44,6 +44,24 @@ test('a legal page is a page, not an app', () => {
   ]);
 });
 
+test('a guide is an article, with the day it was checked and the site that wrote it', () => {
+  const guide = { checked: '2026-12-29', publisher: { name: 'Name', url: 'https://example.org/' } };
+  const result = buildJsonLd({ ...input, howTo: [], faq: [], guide });
+  expect(result['@graph']).toEqual([
+    {
+      '@type': 'Article',
+      headline: 'Tool',
+      url: input.url,
+      mainEntityOfPage: input.url,
+      description: 'Does a thing',
+      inLanguage: 'en',
+      dateModified: '2026-12-29',
+      publisher: { '@type': 'Organization', name: 'Name', url: 'https://example.org/' },
+      isAccessibleForFree: true,
+    },
+  ]);
+});
+
 test('cannot close the script element it is written into', () => {
   const text = serialiseJsonLd({ a: '</script><b>' });
   expect(text).not.toContain('<');

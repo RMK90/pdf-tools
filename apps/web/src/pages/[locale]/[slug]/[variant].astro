@@ -1,13 +1,14 @@
 ---
 import type { Page } from '@pdf-tools/tools';
+import GuidePage from '../../../components/GuidePage.astro';
 import PhotoSizesPage from '../../../components/PhotoSizesPage.astro';
 import ToolPage from '../../../components/ToolPage.astro';
 import { pages } from '../../../lib/site.ts';
 
 export function getStaticPaths() {
   return pages.flatMap((page) => {
-    if (page.variant === undefined && page.tablesOf === undefined) return [];
     const [locale, slug, variant] = page.path.split('/').filter(Boolean);
+    if (variant === undefined) return [];
     return [{ params: { locale, slug, variant }, props: { page } }];
   });
 }
@@ -19,4 +20,6 @@ interface Props {
 const { page } = Astro.props;
 ---
 
-{page.tablesOf === undefined ? <ToolPage page={page} /> : <PhotoSizesPage page={page} />}
+{page.tool && <ToolPage page={page} />}
+{page.tablesOf && <PhotoSizesPage page={page} />}
+{page.guide && <GuidePage page={page} />}

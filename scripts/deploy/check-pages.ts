@@ -113,18 +113,20 @@ export function checkPages(files: BuiltFiles, pages: readonly Page[], site: Site
         `has links from ${String(from)} page${from === 1 ? '' : 's'}, expected ${String(FEWEST_LINKS_IN)}`,
       );
     const leads = [...(linksOf.get(page) ?? [])].some((to) => to !== url && tools.has(to));
-    // Those about the site speak of all tools, and lead to the list of them.
-    if (page.legal === undefined && !leads) problems.push('has no link to a tool');
+    // Those about the site speak of all tools, and lead to the list of them. So does the list of guides.
+    if (page.legal === undefined && page.isGuideList !== true && !leads)
+      problems.push('has no link to a tool');
     return problems.map((problem) => `${name} ${problem}`);
   });
 }
 
-function hasData(html: string, { tool, id }: Page, url: string): boolean {
+function hasData(html: string, { tool, guide, id }: Page, url: string): boolean {
   const text = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)?.[1];
   if (text === undefined) return false;
   const { '@graph': graph } = JSON.parse(text) as {
     '@graph': { '@type': string; url?: string }[];
   };
-  const kind = tool !== undefined || id === 'home' ? 'WebApplication' : 'WebPage';
+  const other = guide === undefined ? 'WebPage' : 'Article';
+  const kind = tool !== undefined || id === 'home' ? 'WebApplication' : other;
   return graph[0]?.['@type'] === kind && graph[0].url === url;
 }

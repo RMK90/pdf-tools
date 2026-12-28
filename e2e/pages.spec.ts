@@ -2,6 +2,11 @@ import { expect, test } from '@playwright/test';
 import { locales } from '@pdf-tools/i18n';
 import { absolute, config, pages, siteLocales } from './site.ts';
 
+const kindOf = ({ guide, tool, id }: (typeof pages)[number]) => {
+  if (guide !== undefined) return 'Article';
+  return tool !== undefined || id === 'home' ? 'WebApplication' : 'WebPage';
+};
+
 /** Width and height in the header of a PNG file. */
 const sizeOf = (png: Buffer) => [png.readUInt32BE(16), png.readUInt32BE(20)];
 
@@ -57,7 +62,7 @@ for (const page of pages) {
     const jsonLd = await browser.locator('script[type="application/ld+json"]').textContent();
     const parsed = JSON.parse(jsonLd ?? '') as { '@graph': { '@type': string; url?: string }[] };
     expect(parsed['@graph'][0]).toMatchObject({
-      '@type': page.legal || page.tablesOf ? 'WebPage' : 'WebApplication',
+      '@type': kindOf(page),
       url: absolute(page.path),
     });
     const isToolPage = page.tool !== undefined && page.variant === undefined;
