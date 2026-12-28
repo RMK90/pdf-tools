@@ -5,7 +5,8 @@
  */
 export const unread: readonly RegExp[] = [
   /^docs\/sessions\/[^/]+$/,
-  /^docs\/(spikes|studies|tools)\/[^/]+\.md$/,
+  // The table of a guide is checked against "inspect.md".
+  /^docs\/(spikes|studies|tools)\/(?!inspect\.md$)[^/]+\.md$/,
   /^(CLAUDE|DECISIONS|PROJECT_STATE|README|ROADMAP|SPECS)\.md$/,
   /^docs\/(COMPETITOR_TEST|LAUNCH|PHONE_TEST|SESSION_REPORT_TEMPLATE|TESTING|TEST_LIBRARY|THREAT_MODEL)\.md$/,
 ];

@@ -17,6 +17,7 @@ describe('a change that no build and no test can notice', () => {
     ['code beside a report', ['docs/sessions/S20-report.md', 'e2e/stamps.spec.ts']],
     ['the register that the notices are made from', ['docs/THIRD_PARTY.md']],
     ['a licence text', ['docs/notices/mupdf/zlib.txt']],
+    ['the count that a guide is checked against', ['docs/tools/inspect.md']],
     ['the workflow', ['.github/workflows/ci.yml']],
     ['markdown in a place that nobody has confirmed', ['apps/web/src/pages/new.md', 'docs/NEW.md']],
     ['a name that only begins like an allowed one', ['PROJECT_STATE.md.ts', 'docs/spikes/run.ts']],
