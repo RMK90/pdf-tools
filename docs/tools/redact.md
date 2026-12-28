@@ -5,7 +5,7 @@ How `redact` works. Code: `packages/pdf-core/src/redact/`, `packages/ui/src/reda
 ## What goes
 
 1. **Letters.** A letter goes as a whole when its own ink is under a box. Its place in the line is not used for that: places are as high as the line and reach into the lines above and below, so whole words beside a box would go unseen. Text without ink, as in the text layer of a scan, goes by the core of its place. Vowel marks go with their letter. This holds for text that is white, invisible, on a hidden layer, in a form, in a pattern or in a font of drawings.
-2. **Pictures.** The pixels under a box become white, also in masks. What was a JPEG becomes a JPEG again. A picture that the engine cannot read goes as a whole. On other pages, and in other places of the same page, a shared picture stays whole, and the result names those pages.
+2. **Pictures.** The pixels under a box become white, also in masks. What was a JPEG becomes a JPEG again, no coarser than it came and never under 92. A picture that the engine cannot read goes as a whole. On other pages, and in other places of the same page, a shared picture stays whole, and the result names those pages.
 3. **Shapes.** Upright rectangles and straight lines are cut. Any other shape that a box touches goes as a whole, and so does one that is filled with a pattern.
 4. **Notes, links and form fields** that a box touches go as a whole, with the answers to them. A field goes with its value, on every page that shows it.
 5. **From the whole file, always (D-113):** bookmarks, tags, `ActualText` and other labels, attachments, properties, XMP, scripts, named places, thumbnails, earlier versions, signatures, names of layers. Only entries on a list of known ones stay (`hidden.ts`), so a new kind of entry goes too.

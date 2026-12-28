@@ -182,18 +182,18 @@ function at500kb(): OwnText {
 
 function at1mb(): OwnText {
   const at = picturesAt('de', '1mb');
-  // The words below say that this photograph keeps all of its pixels.
-  if (!at.keepsPixels('calm') || at.keepsPixels('busy')) throw new Error('Rewrite the 1 MB page');
+  // The words below say that both keep their pixels, one of them only just.
+  if (!at.keepsPixels('calm') || !at.keepsPixels('busy')) throw new Error('Rewrite the 1 MB page');
   return textOf(
     '1 MB',
     'Mit höchstens 1 MB behält ein Foto meist fast alle Pixel, genug für Abzüge in üblichen Formaten. Kostenlos, ohne Anmeldung, und nichts wird hochgeladen.',
     [
-      `Es verlor etwa ein Zehntel an Breite und Höhe und hat ${at.pixels('busy')} Pixel mit Qualität ${at.quality('busy')}.`,
+      `Es behielt gerade noch alle Pixel: Die Qualität sank auf ${at.quality('busy')}.`,
       `Es behielt alle ${at.pixels('calm')} Pixel. Nur die Qualität sank, auf ${at.quality('calm')}.`,
       'Abzüge in üblichen Formaten, Präsentationen, und Archive, wenn das Original anderswo liegt.',
     ],
     {
-      text: 'Damit auch ein Foto mit vielen Einzelheiten jeden Pixel behält: {page}',
+      text: 'Für ein Foto mit vielen Einzelheiten in besserer Qualität: {page}',
       variant: '2mb',
     },
     [
@@ -206,7 +206,7 @@ function at1mb(): OwnText {
         'Nur ein wenig. Mehr Megapixel heißt, dass mehr wegfällt, die Ergebnisse liegen also nah beieinander. Wichtiger ist, was auf dem Foto zu sehen ist.',
       ],
     ],
-    'Ein Foto mit großen glatten Flächen behält mehr Pixel als eines voller kleiner Formen.',
+    'Ein Foto mit großen glatten Flächen behält mehr Qualität als eines voller kleiner Formen.',
     'Mehrere Fotos per E-Mail? Zehn davon ergeben zusammen etwa 10 MB.',
   );
 }

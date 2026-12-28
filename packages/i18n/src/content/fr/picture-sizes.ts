@@ -185,18 +185,18 @@ function at500kb(): OwnText {
 
 function at1mb(): OwnText {
   const at = picturesAt('fr', '1mb');
-  // The words below say that this photograph keeps all of its pixels.
-  if (!at.keepsPixels('calm') || at.keepsPixels('busy')) throw new Error('Rewrite the 1 MB page');
+  // The words below say that both keep their pixels, one of them only just.
+  if (!at.keepsPixels('calm') || !at.keepsPixels('busy')) throw new Error('Rewrite the 1 MB page');
   return textOf(
     '1 Mo',
     'Passez une photo sous 1 Mo. En général, elle garde presque tous ses pixels, assez pour un tirage courant sur papier. Gratuit, sans inscription ni envoi.',
     [
-      `Elle a perdu environ un dixième de sa largeur et de sa hauteur, jusqu'à ${at.pixels('busy')} pixels en qualité ${at.quality('busy')}.`,
-      `Elle a gardé ses ${at.pixels('calm')} pixels. Seule la qualité a baissé, à ${at.quality('calm')}.`,
+      `La qualité a baissé à ${at.quality('busy')}, et tous les pixels ont tenu de justesse.`,
+      `Il a suffi de baisser la qualité à ${at.quality('calm')}. Les ${at.pixels('calm')} pixels sont restés.`,
       "Les tirages de format courant, les présentations et les archives, si vous gardez l'originale ailleurs.",
     ],
     {
-      text: "Pour ne perdre aucun pixel d'une photo pleine de détails : {page}",
+      text: 'Pour une photo pleine de détails, en meilleure qualité : {page}',
       variant: '2mb',
     },
     [
@@ -209,7 +209,7 @@ function at1mb(): OwnText {
         "Un peu seulement. Plus de mégapixels, c'est plus à enlever, et les résultats se ressemblent. Ce qu'on voit sur la photo compte davantage.",
       ],
     ],
-    'Une photo avec de grandes zones unies garde plus de pixels que celle qui est pleine de petites formes.',
+    'Une photo avec de grandes zones unies garde une meilleure qualité que celle qui est pleine de petites formes.',
     'Vous envoyez plusieurs photos par e-mail ? Dix comme celle-ci font environ 10 Mo.',
   );
 }

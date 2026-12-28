@@ -22,6 +22,7 @@ import { fixture } from '../../../../fixtures/index.ts';
 import { readObjects, whereIs, whereIsGrey } from '../../test/second-reader.ts';
 import { bytesSource, type Engine, type Mark, type Redacted } from '../engine.ts';
 import { createMupdfEngine, fontFiles, openFile } from '../node.ts';
+import { jpegWritten, stepsFor } from '../pictures/jpeg-steps.ts';
 
 let engine: Engine;
 beforeAll(() => {
@@ -364,6 +365,31 @@ test('a photograph is cut and stays a JPEG', async () => {
   expect(bytes.length).toBeLessThan(jpeg.length * 1.3);
   expect(pixel(id, [150, 250])).toEqual([0, 0, 0]);
   expect(pixel(id, [400, 400])).not.toEqual([255, 255, 255]);
+});
+
+test.each([
+  ['a fine one', 97],
+  ['a coarse one', 60],
+])('a photograph is written as finely as it came, and never under 92: %s', async (_, quality) => {
+  const [width, height] = [320, 240];
+  const colours = new mupdf.Pixmap(mupdf.ColorSpace.DeviceRGB, [0, 0, width, height], false);
+  const pixels = colours.getPixels();
+  for (let at = 0; at < pixels.length; at++) pixels[at] = 60 + ((at * 7) % 130);
+  const jpeg = colours.asJPEG(quality).slice();
+  const pdf = new PdfBuilder();
+  const image = pdf.add(
+    '/Type /XObject /Subtype /Image /Width 320 /Height 240 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode',
+    jpeg,
+  );
+  pdf.addPage({ images: `/Im ${image}`, content: 'q 400 0 0 300 50 400 cm /Im Do Q' });
+  const { bytes } = await redacted(pdf.build(), [mark([100, 200, 200, 300])]);
+  const start = Buffer.from(bytes).indexOf(Buffer.from([0xff, 0xd8, 0xff]));
+  const written = jpegWritten(bytes.subarray(start));
+  const allowed = stepsFor(jpegWritten(jpeg)?.steps);
+  expect(written?.sampling).toEqual([1, 1]);
+  for (const table of [0, 1] as const)
+    for (const [at, step] of (written?.steps?.[table] ?? [99]).entries())
+      expect(step).toBeLessThanOrEqual(allowed[table][at] ?? 0);
 });
 
 test('a grey scan stays grey, and looks the same beside the box', async () => {

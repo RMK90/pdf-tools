@@ -179,17 +179,17 @@ function at500kb(): OwnText {
 
 function at1mb(): OwnText {
   const at = picturesAt('es', '1mb');
-  // The words below say that this photograph keeps all of its pixels.
-  if (!at.keepsPixels('calm') || at.keepsPixels('busy')) throw new Error('Rewrite the 1 MB page');
+  // The words below say that both keep their pixels, one of them only just.
+  if (!at.keepsPixels('calm') || !at.keepsPixels('busy')) throw new Error('Rewrite the 1 MB page');
   return textOf(
     '1 MB',
     'Deja una foto en 1 MB o menos. Normalmente conserva casi todos sus píxeles, suficiente para copias en papel corrientes. Gratis y sin subir nada.',
     [
-      `Perdió más o menos una décima parte de su ancho y su alto, hasta ${at.pixels('busy')} píxeles con calidad ${at.quality('busy')}.`,
-      `Conservó sus ${at.pixels('calm')} píxeles. Solo bajó la calidad, a ${at.quality('calm')}.`,
+      `La calidad bajó a ${at.quality('busy')}, y así entraron todos los píxeles por poco.`,
+      `Aquí bastó con bajar la calidad a ${at.quality('calm')}. Quedaron los ${at.pixels('calm')} píxeles.`,
       'Copias en papel de medidas corrientes, presentaciones y archivos cuando guardas la original en otro sitio.',
     ],
-    { text: 'Para no perder ni un píxel de una foto con mucho detalle: {page}', variant: '2mb' },
+    { text: 'Para una foto con mucho detalle y más calidad: {page}', variant: '2mb' },
     [
       [
         '¿Sirve una foto de 1 MB para imprimir?',
@@ -200,7 +200,7 @@ function at1mb(): OwnText {
         'Solo un poco. Más megapíxeles significa más que quitar, así que los resultados se parecen. Importa más lo que sale en la foto.',
       ],
     ],
-    'Una foto con zonas lisas y grandes conserva más píxeles que una llena de formas pequeñas.',
+    'Una foto con zonas lisas y grandes conserva más calidad que una llena de formas pequeñas.',
     '¿Envías varias fotos por correo? Diez como estas suman unos 10 MB.',
   );
 }

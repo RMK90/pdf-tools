@@ -166,17 +166,17 @@ function at500kb(): OwnText {
 
 function at1mb(): OwnText {
   const at = picturesAt('ar', '1mb');
-  // The words below say that this photograph keeps all of its pixels.
-  if (!at.keepsPixels('calm') || at.keepsPixels('busy')) throw new Error('Rewrite the 1 MB page');
+  // The words below say that both keep their pixels, one of them only just.
+  if (!at.keepsPixels('calm') || !at.keepsPixels('busy')) throw new Error('Rewrite the 1 MB page');
   return textOf(
     '1 ميجابايت',
     'اضغط صورتك إلى 1 ميجا أو أقل. تحتفظ الصورة عادةً بمعظم بكسلاتها، بما يكفي للطباعة بالمقاسات المعتادة. مجانًا وبدون تسجيل، ولا تُرفع صورتك أبدًا.',
     [
-      `فقدت نحو عُشر عرضها وارتفاعها، فأصبحت ${at.pixels('busy')} بكسل بجودة ${at.quality('busy')}.`,
+      `احتفظت بالكاد بكل بكسلاتها، إذ نزلت الجودة إلى ${at.quality('busy')}.`,
       `احتفظت بكل بكسلاتها، وهي ${at.pixels('calm')}، ونزلت الجودة وحدها إلى ${at.quality('calm')}.`,
       'لطباعة الصور بالمقاسات المعتادة، وللعروض التقديمية، وللأرشيف إذا كان الأصل محفوظًا في مكان آخر.',
     ],
-    { text: 'لتحتفظ الصورة الكثيرة التفاصيل بكل بكسلاتها أيضًا: {page}', variant: '2mb' },
+    { text: 'لصورة كثيرة التفاصيل بجودة أعلى: {page}', variant: '2mb' },
     [
       [
         'هل تصلح صورة حجمها 1 ميجابايت للطباعة؟',
@@ -187,7 +187,7 @@ function at1mb(): OwnText {
         'قليلًا فقط. كلما زادت الميجابكسلات زاد ما يُحذف، فتتقارب النتائج. والأهم هو ما في الصورة نفسها.',
       ],
     ],
-    'تحتفظ الصورة ذات المساحات الواسعة المتجانسة ببكسلات أكثر من صورة مليئة بالأشكال الصغيرة.',
+    'تحتفظ الصورة ذات المساحات الواسعة المتجانسة بجودة أعلى من صورة مليئة بالأشكال الصغيرة.',
     'ترسل عدة صور بالبريد؟ عشر صور من هذا الحجم نحو 10 ميجابايت.',
   );
 }

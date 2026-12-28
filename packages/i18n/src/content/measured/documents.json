@@ -1001,7 +1001,7 @@
     }
   ],
   "pagePictures": [
-    { "kind": "typed", "format": "jpg", "dpi": 72, "width": 595, "height": 842, "bytes": 178050 },
+    { "kind": "typed", "format": "jpg", "dpi": 72, "width": 595, "height": 842, "bytes": 189397 },
     { "kind": "typed", "format": "png", "dpi": 72, "width": 595, "height": 842, "bytes": 101722 },
     {
       "kind": "typed",
@@ -1009,7 +1009,7 @@
       "dpi": 150,
       "width": 1240,
       "height": 1755,
-      "bytes": 521300
+      "bytes": 553888
     },
     {
       "kind": "typed",
@@ -1025,7 +1025,7 @@
       "dpi": 300,
       "width": 2480,
       "height": 3509,
-      "bytes": 1321658
+      "bytes": 1399766
     },
     {
       "kind": "typed",
@@ -1035,9 +1035,9 @@
       "height": 3509,
       "bytes": 730425
     },
-    { "kind": "scan", "format": "jpg", "dpi": 72, "width": 595, "height": 842, "bytes": 160430 },
+    { "kind": "scan", "format": "jpg", "dpi": 72, "width": 595, "height": 842, "bytes": 175279 },
     { "kind": "scan", "format": "png", "dpi": 72, "width": 595, "height": 842, "bytes": 490457 },
-    { "kind": "scan", "format": "jpg", "dpi": 150, "width": 1240, "height": 1755, "bytes": 548194 },
+    { "kind": "scan", "format": "jpg", "dpi": 150, "width": 1240, "height": 1755, "bytes": 600785 },
     {
       "kind": "scan",
       "format": "png",
@@ -1052,7 +1052,7 @@
       "dpi": 300,
       "width": 2480,
       "height": 3509,
-      "bytes": 1753949
+      "bytes": 1766194
     },
     { "kind": "scan", "format": "png", "dpi": 300, "width": 2480, "height": 3509, "bytes": 7596164 }
   ]

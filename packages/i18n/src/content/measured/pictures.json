@@ -6,79 +6,79 @@
       "kind": "busy",
       "target": "20kb",
       "before": 3528294,
-      "after": 19804,
-      "width": 288,
-      "height": 384,
-      "quality": 47
+      "after": 19992,
+      "width": 260,
+      "height": 346,
+      "quality": 59
     },
     {
       "kind": "busy",
       "target": "50kb",
       "before": 3528294,
-      "after": 49388,
-      "width": 429,
-      "height": 571,
-      "quality": 57
+      "after": 49981,
+      "width": 428,
+      "height": 570,
+      "quality": 58
     },
     {
       "kind": "busy",
       "target": "70kb",
       "before": 3528294,
-      "after": 69930,
-      "width": 510,
-      "height": 680,
-      "quality": 58
+      "after": 69173,
+      "width": 511,
+      "height": 681,
+      "quality": 57
     },
     {
       "kind": "busy",
       "target": "100kb",
       "before": 3528294,
-      "after": 99254,
-      "width": 693,
-      "height": 924,
-      "quality": 46
+      "after": 99580,
+      "width": 692,
+      "height": 922,
+      "quality": 47
     },
     {
       "kind": "busy",
       "target": "200kb",
       "before": 3528294,
-      "after": 199753,
+      "after": 197610,
       "width": 950,
-      "height": 1267,
-      "quality": 55
+      "height": 1266,
+      "quality": 54
     },
     {
       "kind": "busy",
       "target": "500kb",
       "before": 3528294,
-      "after": 497855,
-      "width": 1855,
-      "height": 2473,
+      "after": 498374,
+      "width": 1857,
+      "height": 2475,
       "quality": 45
     },
     {
       "kind": "busy",
       "target": "1mb",
       "before": 3528294,
-      "after": 986418,
-      "width": 2722,
-      "height": 3629,
-      "quality": 57
+      "after": 997004,
+      "width": 3024,
+      "height": 4032,
+      "quality": 45
     },
     {
       "kind": "busy",
       "target": "2mb",
       "before": 3528294,
-      "after": 1920704,
+      "after": 1978109,
       "width": 3024,
       "height": 4032,
-      "quality": 81
+      "quality": 82
     },
     {
       "kind": "busy",
       "target": "480x640",
       "before": 3528294,
-      "after": 154930,
+      "after": 186923,
       "width": 480,
       "height": 640,
       "quality": 92
@@ -87,61 +87,61 @@
       "kind": "calm",
       "target": "20kb",
       "before": 2817427,
-      "after": 19612,
-      "width": 360,
-      "height": 480,
-      "quality": 51
+      "after": 19399,
+      "width": 362,
+      "height": 482,
+      "quality": 48
     },
     {
       "kind": "calm",
       "target": "50kb",
       "before": 2817427,
-      "after": 49260,
-      "width": 592,
-      "height": 789,
+      "after": 49786,
+      "width": 593,
+      "height": 790,
       "quality": 45
     },
     {
       "kind": "calm",
       "target": "70kb",
       "before": 2817427,
-      "after": 69801,
-      "width": 712,
-      "height": 950,
+      "after": 69624,
+      "width": 716,
+      "height": 954,
       "quality": 48
     },
     {
       "kind": "calm",
       "target": "100kb",
       "before": 2817427,
-      "after": 99557,
-      "width": 788,
-      "height": 1051,
+      "after": 99436,
+      "width": 791,
+      "height": 1055,
       "quality": 57
     },
     {
       "kind": "calm",
       "target": "200kb",
       "before": 2817427,
-      "after": 199909,
-      "width": 1338,
-      "height": 1784,
+      "after": 199450,
+      "width": 1341,
+      "height": 1788,
       "quality": 45
     },
     {
       "kind": "calm",
       "target": "500kb",
       "before": 2817427,
-      "after": 493273,
-      "width": 2261,
-      "height": 3014,
+      "after": 492601,
+      "width": 2266,
+      "height": 3022,
       "quality": 52
     },
     {
       "kind": "calm",
       "target": "1mb",
       "before": 2817427,
-      "after": 994198,
+      "after": 986865,
       "width": 3024,
       "height": 4032,
       "quality": 67
@@ -150,16 +150,16 @@
       "kind": "calm",
       "target": "2mb",
       "before": 2817427,
-      "after": 1894256,
+      "after": 1999861,
       "width": 3024,
       "height": 4032,
-      "quality": 84
+      "quality": 85
     },
     {
       "kind": "calm",
       "target": "480x640",
       "before": 2817427,
-      "after": 112874,
+      "after": 134485,
       "width": 480,
       "height": 640,
       "quality": 92
