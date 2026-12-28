@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { budgets, medianBy, mobileBudgets, overBudget } from './budgets.ts';
+import { budgets, medianBy, mobileBudgets, overBudget, withinBudget } from './budgets.ts';
 
 test('the budgets of SPECS 5.3, for desktop', () => {
   expect(budgets).toEqual({
@@ -47,4 +47,11 @@ test('a slower computer may take longer by a factor, but never use more memory',
     'compress, 200 MB, engine memory (MB): 1201 is over the budget of 1200',
   ]);
   expect(overBudget(measured)).toHaveLength(3);
+});
+
+test('a run that compared nothing says so, and not that all is within the budgets', () => {
+  const memory = { what: 'memory (MB)', value: 900, budget: 1200 };
+  const unknown = { ...memory, value: undefined };
+  expect(withinBudget([memory, unknown])).toMatch(/^All 1 measurement/);
+  for (const none of [[], [unknown]]) expect(withinBudget(none)).toMatch(/^Nothing was compared/);
 });

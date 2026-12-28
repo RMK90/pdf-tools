@@ -2,9 +2,10 @@ import type * as mupdf from 'mupdf';
 import { readPage, textOf, type Letter } from '@pdf-tools/reading';
 import type { ShareBox } from '../engine.ts';
 import { areaIn, type Area } from '../redact/shapes.ts';
+import { isOn, placeOf, spotsOf, thick } from '../redact/spots.ts';
 import { lent } from '../shade.ts';
 import { uprightLetter } from '../text/letters.ts';
-import type { Finding } from './things.ts';
+import type { Finding, PageText } from './things.ts';
 
 type Mu = typeof mupdf;
 
@@ -14,10 +15,21 @@ const SAME = 1;
 const PLAIN = 60;
 /** Below it people hardly see a letter. Chosen on public files, see docs/tools/inspect.md. */
 const FAINT = 20;
+/**
+ * How much of its ink a letter may still show and count as hidden. The edge of a box or a frame often
+ * leaves a line of a letter, which is neither read nor "very pale".
+ */
+const FRINGE = 0.2;
+/** Under a box nobody reads what is left of a letter by its upper or lower half. */
+const HALF = 0.5;
+/** In a word that is mostly covered, only a letter that shows more than this stays. */
+const PLAINLY = 0.75;
 /** The size of letters, in points, that nobody can read. */
 const TINY = 2.5;
 /** Fewer letters than this in one place are a sign or a mistake, and no message. */
 const LEAST_LETTERS = 3;
+/** An older copy of a word lies this close at most, in shares of its size. */
+const SHIFTED = 1;
 /** Two copies of a text lie this close, in points. */
 const NEAR = 2;
 /** The share of a page that a picture covers when the page is one large picture. */
@@ -38,56 +50,83 @@ interface Glyph {
   readonly place: Area;
   readonly size: number;
   readonly hasShape: boolean;
+  /** Its turn among all that the page draws. */
+  readonly order: number;
+}
+
+/** Something that is painted, and may lie on a letter. */
+interface Cover {
+  readonly area: Area;
+  readonly order: number;
+}
+
+/** A letter to take out: where to touch it, and what it still shows, which may then look different. */
+export interface Going {
+  readonly spot: Area;
+  readonly ink?: Area;
 }
 
 /** What one page shows and does not show. */
 export interface PageLook {
-  /** Letters that change nothing on the page, by the middle of each. */
-  readonly hidden: readonly Area[];
-  /** The page is one large picture, and these words make it searchable. */
-  readonly isScan: boolean;
-  /** Letters that people hardly see, by the middle and by all that they paint. */
-  readonly pale: { readonly [thing in 'faint-text' | 'tiny-text']: readonly PaleLetter[] };
+  /** The letters of everything that the findings name, by the kind of it. */
+  readonly going: Readonly<Partial<Record<PageText, readonly Going[]>>>;
   readonly findings: readonly Finding[];
 }
-interface PaleLetter {
-  readonly middle: Area;
-  readonly ink: Area;
-}
-const NO_PALE: PageLook['pale'] = { 'faint-text': [], 'tiny-text': [] };
 
 export function lookAtPage(mu: Mu, document: mupdf.PDFDocument, at: number): PageLook {
   const page = document.loadPage(at);
   const list = page.toDisplayList(true);
   try {
     const bounds = page.getBounds() as Area;
-    const { glyphs, covers } = glyphsOf(mu, list, bounds);
-    if (glyphs.length === 0) return { hidden: [], isScan: false, pale: NO_PALE, findings: [] };
-    const { unseen, faint } = unseenOf(mu, list, bounds, glyphs);
-    const hidden = new Set(unseen);
-    const isGone = (glyph: Glyph) => hidden.has(glyph);
-    const tiny = glyphs.filter((glyph) => glyph.size < TINY && !isGone(glyph));
-    const isScan = covers >= WHOLE;
+    const { glyphs, covers, pictured } = glyphsOf(mu, list, bounds);
+    if (glyphs.length === 0) return { going: {}, findings: [] };
+    const { unread, shares, covered, faint } = unseenOf(mu, list, bounds, glyphs, covers);
+    const tiny = glyphs.filter((glyph) => glyph.size < TINY && !unread.has(glyph));
     const outside = new Set(glyphs.filter(({ ink }) => !isOn(ink, bounds)));
     const overEdge = runsOver(glyphs, outside);
-    const told = wholeWords(glyphs, withoutCopies(glyphs, hidden)).filter(
-      (glyph) => !overEdge.has(glyph),
-    );
-    const say = (thing: Finding['thing'], some: readonly Glyph[]) =>
-      finding(thing, some, at, bounds);
-    const [pale, small] = [say('faint-text', faint), say('tiny-text', tiny)];
-    const lettersOf = (some: readonly Glyph[]) => some.map(({ middle, ink }) => ({ middle, ink }));
-    const found = say(isScan ? 'scan-text' : 'hidden-text', told);
-    return {
+    const words = hiddenWords(glyphs, withoutCopies(glyphs, unread))
+      .filter((word) => !isRepeated(word, glyphs, unread))
+      .map((word) => word.filter((glyph) => !overEdge.has(glyph)))
+      .filter((word) => word.length > 0);
+    const isUnder = (word: readonly Glyph[]) =>
+      word.filter((glyph) => covered.has(glyph)).length * 2 > word.length;
+    const isScan = pictured >= WHOLE;
+    const told: readonly (readonly [PageText, readonly Glyph[]])[] = isScan
+      ? [['scan-text', words.flat()]]
+      : [
+          ['covered-text', words.filter(isUnder).flat()],
+          ['hidden-text', words.filter((word) => !isUnder(word)).flat()],
+        ];
+    const going: Partial<Record<PageText, readonly Going[]>> = {};
+    const findings: Finding[] = [];
+    for (const [thing, some] of told) {
+      const found = finding(thing, some, at, bounds);
       // What the report does not name stays.
-      hidden: found.length > 0 ? spotsOf(told, glyphs) : [],
-      isScan,
-      pale: {
-        'faint-text': pale.length > 0 ? lettersOf(faint) : [],
-        'tiny-text': small.length > 0 ? lettersOf(tiny) : [],
-      },
-      findings: [...found, ...pale, ...small],
-    };
+      if (found.length === 0) continue;
+      findings.push(...found);
+      const gone = some.filter((glyph) => (shares.get(glyph) ?? 1) <= PLAINLY);
+      const goes = new Set(gone);
+      const spots = spotsOf(
+        gone,
+        glyphs.filter((glyph) => !goes.has(glyph)),
+      );
+      going[thing] = gone.map((glyph, index) => ({
+        spot: spots[index] ?? glyph.middle,
+        ...((shares.get(glyph) ?? 0) > 0 ? { ink: glyph.ink } : {}),
+      }));
+    }
+    const inWords = new Set(words.flat());
+    for (const [thing, all] of [
+      ['faint-text', faint],
+      ['tiny-text', tiny],
+    ] as const) {
+      const some = all.filter((glyph) => !inWords.has(glyph));
+      const found = finding(thing, some, at, bounds);
+      if (found.length === 0) continue;
+      findings.push(...found);
+      going[thing] = some.map(({ middle, ink }) => ({ spot: middle, ink }));
+    }
+    return { going, findings };
   } finally {
     list.destroy();
     page.destroy();
@@ -129,43 +168,6 @@ function finding(
   ];
 }
 
-const isOn = (ink: Area, page: Area) =>
-  ink[2] > page[0] && ink[0] < page[2] && ink[3] > page[1] && ink[1] < page[3];
-
-/** Shares of the width and of the size of a letter where to touch it, the best first. */
-const SPOTS = [0.25, 0.1, 0.5, 0.7, 0].flatMap((up) =>
-  [0.5, 0.3, 0.7, 0.15, 0.85].map((across) => [across, up] as const),
-);
-
-/**
- * Where to touch the letters that go. The engine takes every letter whose place is touched, so where
- * one that stays reaches over the core of one that goes, another spot is looked for.
- */
-function spotsOf(going: readonly Glyph[], all: readonly Glyph[]): Area[] {
-  const goes = new Set(going);
-  const stays = all.filter((glyph) => !goes.has(glyph));
-  return going.map(({ middle, place, size }) => {
-    // First with room beside the letters: the spaces between them would go too, and the engine moves
-    // the rest of the line then.
-    for (const room of [size, 0]) {
-      const near = stays
-        .map(({ place: [x0, y0, x1, y1] }): Area => [x0 - room, y0, x1 + room, y1])
-        .filter((other) => isOn(other, place));
-      const isFree = (spot: Area) => !near.some((other) => isOn(spot, other));
-      if (isFree(middle)) return middle;
-      const [x0, y0, x1, y1] = place;
-      for (const [across, up] of SPOTS) {
-        const x = x0 + (x1 - x0) * across;
-        // The place is 1.4 sizes high, and 1.1 of it are above the line.
-        const y = y1 - ((up + 0.3) / 1.4) * (y1 - y0);
-        const spot = thick([x, y, x, y]);
-        if (isFree(spot)) return spot;
-      }
-    }
-    return middle;
-  });
-}
-
 /** Some programs draw a text twice, one on the other. The one below tells nothing new. */
 function withoutCopies(glyphs: readonly Glyph[], hidden: ReadonlySet<Glyph>): Set<Glyph> {
   const place = ({ letter: { text, left, baseline } }: Glyph, across = 0, down = 0) =>
@@ -176,13 +178,48 @@ function withoutCopies(glyphs: readonly Glyph[], hidden: ReadonlySet<Glyph>): Se
   return new Set([...hidden].filter((glyph) => !isCopy(glyph)));
 }
 
-/** A thin letter under another one can seem unseen. A word is, when more than half of it is. */
-function wholeWords(glyphs: readonly Glyph[], hidden: ReadonlySet<Glyph>): Glyph[] {
-  const found: Glyph[] = [];
+/**
+ * An older chart often lies under the new one, a little lower or higher. A word that is seen again whole,
+ * less than a line away, tells nothing new, and the engine could not take the one without the other.
+ */
+function isRepeated(
+  word: readonly Glyph[],
+  glyphs: readonly Glyph[],
+  hidden: ReadonlySet<Glyph>,
+): boolean {
+  const [first] = word;
+  if (first === undefined) return false;
+  // On the page and not along the line: words on a curve turn with every letter.
+  const from = ({ middle: one }: Glyph, { middle: other }: Glyph) =>
+    [
+      (one[0] + one[2] - other[0] - other[2]) / 2,
+      (one[1] + one[3] - other[1] - other[3]) / 2,
+    ] as const;
+  const seen = glyphs.filter((glyph) => !hidden.has(glyph));
+  return seen
+    .filter(({ letter }) => letter.text === first.letter.text)
+    .map((glyph) => from(glyph, first))
+    .filter(([across, down]) => Math.hypot(across, down) <= first.size * SHIFTED)
+    .some(([across, down]) =>
+      word.every((glyph) =>
+        seen.some((other) => {
+          if (other.letter.text !== glyph.letter.text) return false;
+          const [x, y] = from(other, glyph);
+          return Math.hypot(x - across, y - down) < glyph.size * 0.3;
+        }),
+      ),
+    );
+}
+
+/**
+ * A thin letter under another one can seem unseen. A word is, when more than half of it is, and then all
+ * of its letters are named.
+ */
+function hiddenWords(glyphs: readonly Glyph[], hidden: ReadonlySet<Glyph>): Glyph[][] {
+  const found: Glyph[][] = [];
   let word: Glyph[] = [];
   const end = () => {
-    const unseen = word.filter((glyph) => hidden.has(glyph));
-    if (unseen.length * 2 > word.length) found.push(...unseen);
+    if (word.filter((glyph) => hidden.has(glyph)).length * 2 > word.length) found.push(word);
     word = [];
   };
   for (const glyph of glyphs) {
@@ -233,14 +270,17 @@ function glyphsOf(
   mu: Mu,
   list: mupdf.DisplayList,
   bounds: Area,
-): { readonly glyphs: Glyph[]; readonly covers: number } {
+): { readonly glyphs: Glyph[]; readonly covers: Cover[]; readonly pictured: number } {
   const glyphs: Glyph[] = [];
+  const covers: Cover[] = [];
+  let order = 0;
   const inks = new Map<string, Area | null>();
   const cells = new Uint8Array(400);
   const onText = (run: mupdf.Text, matrix: mupdf.Matrix) => {
+    const own = order++;
     let isFirst = true;
     run.walk({
-      showGlyph(font, own, glyph, unicode) {
+      showGlyph(font, placed, glyph, unicode) {
         const last = glyphs.at(-1);
         const text = unicode > 0 ? String.fromCodePoint(unicode) : '\uFFFD';
         if (glyph < 0) {
@@ -257,7 +297,7 @@ function glyphsOf(
         if (shape === undefined) inks.set(key, (shape = inkOf(mu, font, glyph)));
         // Programs that read scans write letters without a shape. Spaces have none either.
         if (shape === null && !/[\p{L}\p{N}]/u.test(text)) return;
-        const toPage = mu.Matrix.concat(own, matrix);
+        const toPage = mu.Matrix.concat(placed, matrix);
         const width = font.advanceGlyph(glyph);
         const size = Math.sqrt(Math.abs(toPage[0] * toPage[3] - toPage[1] * toPage[2]));
         glyphs.push({
@@ -267,9 +307,10 @@ function glyphsOf(
           }),
           ink: areaIn(shape ?? [width * 0.3, 0.2, width * 0.7, 0.3], toPage),
           hasShape: shape !== null,
-          place: areaIn([0, -0.3, width, 1.1], toPage),
+          place: placeOf(width, toPage),
           middle: thick(areaIn([width * 0.3, 0.2, width * 0.7, 0.3], toPage)),
           size,
+          order: own,
         });
         isFirst = false;
       },
@@ -283,13 +324,29 @@ function glyphsOf(
   const onImage = (image: mupdf.Image, matrix: mupdf.Matrix) => {
     image.destroy();
     const area = areaIn([0, 0, 1, 1], matrix);
+    covers.push({ area, order: order++ });
     for (let at = 0; at < cells.length; at++) {
       const x = bounds[0] + (((at % 20) + 0.5) / 20) * (bounds[2] - bounds[0]);
       const y = bounds[1] + ((Math.floor(at / 20) + 0.5) / 20) * (bounds[3] - bounds[1]);
       if (x > area[0] && x < area[2] && y > area[1] && y < area[3]) cells[at] = 1;
     }
   };
+  const onPath = (path: mupdf.Path, stroke: mupdf.StrokeState | null, matrix: mupdf.Matrix) => {
+    // The engine takes null for no stroke, which its types do not say.
+    covers.push({ area: path.getBounds(stroke as mupdf.StrokeState, matrix), order: order++ });
+    path.destroy();
+    stroke?.destroy();
+  };
   const device = new mu.Device({
+    fillPath: (path, _evenOdd, matrix) => {
+      onPath(path, null, matrix);
+    },
+    strokePath: (path, stroke, matrix) => {
+      onPath(path, stroke, matrix);
+    },
+    fillShade: (shade, matrix) => {
+      covers.push({ area: areaIn(lent(shade).getBounds(), matrix), order: order++ });
+    },
     fillText: onText,
     strokeText: onStroked,
     clipText: onText,
@@ -304,7 +361,7 @@ function glyphsOf(
   } finally {
     device.destroy();
   }
-  return { glyphs, covers: cells.reduce((sum, cell) => sum + cell, 0) / cells.length };
+  return { glyphs, covers, pictured: cells.reduce((sum, cell) => sum + cell, 0) / cells.length };
 }
 
 /** From the line up to the height of a capital, and a little below it. */
@@ -315,11 +372,6 @@ const cornersOf = (width: number, [a, b, c, d, e, f]: mupdf.Matrix) =>
     [0, -0.2],
     [width, -0.2],
   ].flatMap(([x = 0, y = 0]) => [a * x + c * y + e, b * x + d * y + f]);
-
-function thick([x0, y0, x1, y1]: Area): Area {
-  const [wide, high] = [Math.max(0, 0.1 - (x1 - x0)) / 2, Math.max(0, 0.1 - (y1 - y0)) / 2];
-  return [x0 - wide, y0 - high, x1 + wide, y1 + high];
-}
 
 /** The engine adds a point to every side of what it measures, so it measures something large. */
 const ZOOM = 1000;
@@ -340,19 +392,34 @@ function inkOf(mu: Mu, font: mupdf.Font, glyph: number): Area | null {
   }
 }
 
+interface Seen {
+  /** Letters that nobody reads, because next to nothing of their ink is seen. */
+  readonly unread: ReadonlySet<Glyph>;
+  /** How much of its ink is seen, from 0 to 1, of every letter that was looked at closely. */
+  readonly shares: ReadonlyMap<Glyph, number>;
+  /** Those of them that lie under something. */
+  readonly covered: ReadonlySet<Glyph>;
+  readonly faint: readonly Glyph[];
+}
+
 function unseenOf(
   mu: Mu,
   list: mupdf.DisplayList,
   bounds: Area,
   glyphs: readonly Glyph[],
-): { readonly unseen: Glyph[]; readonly faint: Glyph[] } {
+  covers: readonly Cover[],
+): Seen {
   const quick = twice(mu, list, bounds, QUICK);
-  // Whole pixels that nothing beside the letter reaches into.
+  const mayBeUnder = lastOn(covers, bounds);
+  // Whole pixels that nothing beside the letter reaches into. The edge of a box can leave some of them.
   const doubtful = glyphs.filter(
-    ({ ink, hasShape }) => !hasShape || changeIn(quick, ink, 'inside') < PLAIN,
+    (glyph) => !glyph.hasShape || mayBeUnder(glyph) || changeIn(quick, glyph.ink, 'inside') < PLAIN,
   );
-  const [unseen, faint]: [Glyph[], Glyph[]] = [[], []];
-  if (doubtful.length === 0) return { unseen, faint };
+  const unread = new Set<Glyph>();
+  const shares = new Map<Glyph, number>();
+  const covered = new Set<Glyph>();
+  const faint: Glyph[] = [];
+  if (doubtful.length === 0) return { unread, shares, covered, faint };
   const inside = doubtful.filter(({ ink }) => isOn(ink, bounds));
   const around: Area =
     inside.length === 0
@@ -363,16 +430,55 @@ function unseenOf(
           Math.min(bounds[2], Math.max(...inside.map(({ ink }) => ink[2])) + 1),
           Math.min(bounds[3], Math.max(...inside.map(({ ink }) => ink[3])) + 1),
         ];
-  const close = inside.length === 0 ? undefined : twice(mu, list, around, CLOSE);
+  const close = inside.length === 0 ? undefined : twice(mu, list, around, CLOSE, true);
   for (const glyph of doubtful) {
-    const change =
-      close === undefined || !glyph.hasShape || !isOn(glyph.ink, bounds)
-        ? 0
-        : changeIn(close, glyph.ink, 'around');
-    if (change <= SAME) unseen.push(glyph);
+    if (close === undefined || !glyph.hasShape || !isOn(glyph.ink, bounds)) {
+      unread.add(glyph);
+      shares.set(glyph, 0);
+      continue;
+    }
+    const change = changeIn(close, glyph.ink, 'around');
+    const share = change <= SAME ? 0 : shareIn(close, glyph.ink);
+    shares.set(glyph, share);
+    if (share > HALF) {
+      if (change < FAINT) faint.push(glyph);
+      continue;
+    }
+    const isUnder =
+      mayBeUnder(glyph) &&
+      covers.some(({ area, order }) => order > glyph.order && isOn(area, glyph.middle)) &&
+      // White words under a box would not be seen without it either.
+      coloursIn(close, glyph.ink) >= FAINT;
+    if (isUnder) covered.add(glyph);
+    if (isUnder || share <= FRINGE) unread.add(glyph);
     else if (change < FAINT) faint.push(glyph);
   }
-  return { unseen, faint };
+  return { unread, shares, covered, faint };
+}
+
+/** Whether something may be painted over a letter after it. Coarse, and quick with many shapes. */
+function lastOn(covers: readonly Cover[], [x0, y0, x1, y1]: Area): (glyph: Glyph) => boolean {
+  const CELLS = 64;
+  const last = new Int32Array(CELLS * CELLS).fill(-1);
+  const cell = (value: number, from: number, to: number) =>
+    Math.min(CELLS - 1, Math.max(0, Math.floor(((value - from) / (to - from)) * CELLS)));
+  const each = ([left, top, right, bottom]: Area, work: (at: number) => void) => {
+    const [from, to] = [cell(left, x0, x1), cell(right, x0, x1)];
+    for (let row = cell(top, y0, y1); row <= cell(bottom, y0, y1); row++)
+      for (let column = from; column <= to; column++) work(row * CELLS + column);
+  };
+  for (const { area, order } of covers)
+    if (isOn(area, [x0, y0, x1, y1]))
+      each(area, (at) => {
+        last[at] = Math.max(last[at] ?? -1, order);
+      });
+  return ({ ink, order }) => {
+    let isLater = false;
+    each(ink, (at) => {
+      isLater ||= (last[at] ?? -1) > order;
+    });
+    return isLater;
+  };
 }
 
 interface Pictures {
@@ -384,10 +490,20 @@ interface Pictures {
   readonly stride: number;
   readonly all: Uint8ClampedArray;
   readonly none: Uint8ClampedArray;
+  /** The text alone on white: all in black, and in its own colours. */
+  readonly ink?: Uint8ClampedArray;
+  readonly own?: Uint8ClampedArray;
+  readonly white?: Uint8ClampedArray;
 }
 
 /** Part of the page with its text and without it. */
-function twice(mu: Mu, list: mupdf.DisplayList, part: Area, wanted: number): Pictures {
+function twice(
+  mu: Mu,
+  list: mupdf.DisplayList,
+  part: Area,
+  wanted: number,
+  isClose = false,
+): Pictures {
   const [x0, y0, x1, y1] = part;
   const scale = Math.min(wanted, Math.sqrt(MOST_PIXELS / Math.max(1, (x1 - x0) * (y1 - y0))));
   const box: mupdf.Rect = [
@@ -416,17 +532,27 @@ function twice(mu: Mu, list: mupdf.DisplayList, part: Area, wanted: number): Pic
   const { pixels: all, stride } = draw((target) => {
     list.run(target, matrix);
   });
-  const { pixels: none } = draw((target) => {
-    const device = withoutText(mu, target);
+  const through = (device: mupdf.Device) => {
     try {
       list.run(device, matrix);
       device.close();
     } finally {
       device.destroy();
     }
+  };
+  const { pixels: none } = draw((target) => {
+    through(withoutText(mu, target));
   });
   const [left, top, right, bottom] = box;
-  return { scale, left, top, right, bottom, stride, all, none };
+  const found = { scale, left, top, right, bottom, stride, all, none };
+  if (!isClose) return found;
+  const { pixels: ink } = draw((target) => {
+    through(onlyText(mu, target, true));
+  });
+  const { pixels: own } = draw((target) => {
+    through(onlyText(mu, target, false));
+  });
+  return { ...found, ink, own, white: new Uint8ClampedArray(own.length).fill(255) };
 }
 
 /** Passes on all that is drawn but letters. What is painted only inside of letters goes with them. */
@@ -511,6 +637,71 @@ function withoutText(mu: Mu, to: mupdf.DrawDevice): mupdf.Device {
     },
   });
 }
+
+/** Passes on the letters alone, wherever they would be cut off: all in black, or in their own colours. */
+function onlyText(mu: Mu, to: mupdf.DrawDevice, isBlack: boolean): mupdf.Device {
+  const [black, solid] = [mu.ColorSpace.DeviceGray, [0] as mupdf.Color];
+  const plain = (text: mupdf.Text, matrix: mupdf.Matrix) => {
+    if (isBlack) to.fillText(text, matrix, black, solid, 1);
+    text.destroy();
+  };
+  return new mu.Device({
+    fillText: (text, matrix, space, colour, alpha) => {
+      if (isBlack) to.fillText(text, matrix, black, solid, 1);
+      else to.fillText(text, matrix, space, colour as mupdf.Color, alpha);
+      text.destroy();
+      space.destroy();
+    },
+    strokeText: (text, stroke, matrix, space, colour, alpha) => {
+      if (isBlack) to.strokeText(text, stroke, matrix, black, solid, 1);
+      else to.strokeText(text, stroke, matrix, space, colour as mupdf.Color, alpha);
+      text.destroy();
+      stroke.destroy();
+      space.destroy();
+    },
+    clipText: plain,
+    clipStrokeText: (text, stroke, matrix) => {
+      stroke.destroy();
+      plain(text, matrix);
+    },
+    ignoreText: plain,
+  });
+}
+
+/** How much of the ink in a place changes what is seen there, from 0 to 1. */
+function shareIn(
+  { scale, left, top, right, bottom, stride, all, none, ink }: Pictures,
+  [x0, y0, x1, y1]: Area,
+): number {
+  let [whole, seen] = [0, 0];
+  for (
+    let y = Math.max(top, Math.floor(y0 * scale));
+    y < Math.min(bottom, Math.ceil(y1 * scale));
+    y++
+  )
+    for (
+      let x = Math.max(left, Math.floor(x0 * scale));
+      x < Math.min(right, Math.ceil(x1 * scale));
+      x++
+    ) {
+      const at = (y - top) * stride + (x - left) * 3;
+      const amount = 255 - (ink?.[at] ?? 255);
+      if (amount === 0) continue;
+      whole += amount;
+      const change = Math.max(
+        Math.abs((all[at] ?? 0) - (none[at] ?? 0)),
+        Math.abs((all[at + 1] ?? 0) - (none[at + 1] ?? 0)),
+        Math.abs((all[at + 2] ?? 0) - (none[at + 2] ?? 0)),
+      );
+      if (change > SAME) seen += amount;
+    }
+  // Without any ink of its own, what changes there is not this letter.
+  return whole === 0 ? 1 : seen / whole;
+}
+
+/** How far the letters in a place are from white. */
+const coloursIn = ({ own, white, ...rest }: Pictures, place: Area): number =>
+  own === undefined ? 0 : changeIn({ ...rest, all: own, none: white ?? own }, place, 'around');
 
 /** The largest difference in a part of the two pictures, of 255. */
 function changeIn(

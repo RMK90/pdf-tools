@@ -24,7 +24,7 @@ export const redact: LocalContent = {
         answer:
           'Solo dove lo segni. Poi vedi dove altro compaiono le stesse parole e puoi segnarle. Nelle immagini non si può cercare, e altre grafie non vengono trovate.',
         next: {
-          text: 'Per trovare commenti, allegati e testo che non si vede: {page}',
+          text: 'Per cercare testo sotto i riquadri, commenti e allegati: {page}',
           tool: 'inspect',
         },
       },

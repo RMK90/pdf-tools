@@ -14,6 +14,12 @@ export const inspect: LocalContent = {
     ],
     faq: [
       {
+        question: '¿Siguen en el archivo las palabras bajo un recuadro negro?',
+        answer:
+          'Aquí puedes comprobarlo. Si el archivo aún contiene palabras bajo un recuadro o una imagen, el informe las muestra. No encuentra palabras dentro de imágenes ni tapadas solo en parte.',
+        next: { text: 'Para tachar palabras y que desaparezcan de verdad: {page}', tool: 'redact' },
+      },
+      {
         question: '¿Qué no se puede encontrar?',
         answer:
           'Palabras dentro de imágenes, el contenido de los adjuntos, palabras tapadas solo en parte e imágenes bajo un recuadro. El informe dice qué se buscó. Puede haber otras cosas.',
@@ -27,11 +33,6 @@ export const inspect: LocalContent = {
         question: '¿Cómo quito nombres que todos pueden ver?',
         answer: 'Esta herramienta no toca las palabras visibles.',
         next: { text: 'Para eliminarlas del todo: {page}', tool: 'redact' },
-      },
-      {
-        question: '¿Puedo cambiar el título o el autor?',
-        answer: 'Aquí no: esta herramienta solo los elimina.',
-        next: { text: 'Para corregirlos o escribirlos: {page}', tool: 'metadata' },
       },
       {
         question: '¿Se sube mi archivo?',
@@ -64,7 +65,8 @@ export const inspect: LocalContent = {
     working: 'Eliminando y comprobando…',
     done: 'Tu copia está lista',
     options: {
-      'hidden-text': { label: 'Texto que no se ve' },
+      'covered-text': { label: 'Texto bajo un recuadro o una imagen' },
+      'hidden-text': { label: 'Texto oculto' },
       'scan-text': { label: 'Texto para buscar en páginas escaneadas' },
       'hidden-layers': { label: 'Capas ocultas' },
       comments: { label: 'Comentarios' },
@@ -75,7 +77,7 @@ export const inspect: LocalContent = {
       submit: { label: 'Enviar datos del formulario' },
       'web-links': { label: 'Enlaces web' },
       thumbnails: { label: 'Miniaturas' },
-      'private-notes': { label: 'Notas privadas de programas' },
+      'private-notes': { label: 'Datos dejados por programas' },
       answers: { label: 'Respuestas en campos de formulario' },
       'faint-text': { label: 'Texto muy pálido' },
       'tiny-text': { label: 'Texto muy pequeño' },

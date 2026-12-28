@@ -24,7 +24,7 @@ export const redact: LocalContent = {
         answer:
           "Only what you mark. Afterwards, you see where else the same words appear and can mark them too. Images can't be searched, and other spellings aren't found.",
         next: {
-          text: "To find comments, attachments and text that doesn't show: {page}",
+          text: 'To check a file for text under boxes, comments and attachments: {page}',
           tool: 'inspect',
         },
       },

@@ -7,6 +7,9 @@ import {
   groups,
   inspectProblem,
   lookedFor,
+  mayKeep,
+  saysNothing,
+  stayingThings,
   type Inspection,
 } from './inspect-report.ts';
 import { things } from '@pdf-tools/pdf-core';
@@ -50,6 +53,29 @@ describe('the report of what pages do not show', () => {
     expect(chosenThings(found(), options)).toEqual(['hidden-text']);
     const versions = found({ findings: [{ thing: 'versions', text: '', count: 1 }] });
     expect(chosenThings(versions, {})).toEqual(['versions']);
+  });
+
+  it('counts what the copy still holds', () => {
+    expect(stayingThings(found(), { 'hidden-text': true })).toEqual([
+      { thing: 'web-links', count: 10 },
+      { thing: 'answers', count: 1 },
+      { thing: 'faint-text', count: 1 },
+    ]);
+  });
+
+  it('offers a copy that keeps a kind only while something else goes', () => {
+    const options = { 'hidden-text': true, 'web-links': true };
+    expect(mayKeep(found(), options, ['hidden-text'])).toBe(true);
+    expect(mayKeep(found(), { 'hidden-text': true }, ['hidden-text'])).toBe(false);
+    expect(mayKeep(found(), options, [])).toBe(false);
+  });
+
+  it('folds a property that says nothing about anyone', () => {
+    const property = (name: string, text: string) =>
+      saysNothing({ thing: 'properties', name, text });
+    expect(property('Trapped', 'False')).toBe(true);
+    expect(property('Author', 'Miriam')).toBe(false);
+    expect(saysNothing({ thing: 'answers', name: 'agree', text: 'false' })).toBe(false);
   });
 
   it('waits for the last page, and for something to do', () => {

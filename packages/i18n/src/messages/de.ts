@@ -484,6 +484,7 @@ export const de = {
   },
   'inspect.signed':
     'Diese Datei ist digital signiert. Die Kopie ist es nicht mehr, weil sie geändert ist.',
+  'inspect.kinds': 'Was gefunden wurde',
   'inspect.people': 'Was etwas über Personen verraten kann',
   'inspect.actions': 'Was die Datei tun kann',
   'inspect.hard': 'Schwer zu sehen',
@@ -502,6 +503,7 @@ export const de = {
   'inspect.cannot.other': 'Alles, was nicht in der Liste oben steht',
   'inspect.versions': 'Frühere Versionen der Datei',
   'inspect.versionsNote': 'Die Kopie enthält sie nie.',
+  'inspect.coveredNote': 'Diese Wörter sind nicht zu sehen, lassen sich aber noch kopieren.',
   'inspect.commentsNote': 'Ohne sie sehen diese Seiten anders aus.',
   'inspect.scanNote':
     'Er macht einen Scan durchsuchbar. Ohne ihn lassen sich die Wörter nicht mehr suchen oder kopieren.',
@@ -521,12 +523,18 @@ export const de = {
   'inspect.copy': 'Bericht als Text kopieren',
   'inspect.notCopied': 'Dieser Browser hat das Kopieren verhindert.',
   'inspect.removed': 'Entfernt',
+  'inspect.stays': 'Noch in der Datei',
   'inspect.refused': 'Keine Datei, weil sie unsere Prüfung nicht bestanden hat',
   'inspect.left': 'Auf Seite {page} ließ sich der versteckte Text nicht ganz entfernen.',
   'inspect.changed': 'Seite {page} hätte anders ausgesehen.',
+  'inspect.leftBy': 'Auf Seite {page} ließ sich das nicht ganz entfernen: {kind}.',
+  'inspect.changedBy': 'Ohne das hätte Seite {page} anders ausgesehen: {kind}.',
   'inspect.changedFile': 'Die Seiten hätten sich geändert.',
   'inspect.advice':
     'Entfernen Sie weniger, und versuchen Sie es noch einmal. Ihr Original ist unverändert.',
+  'inspect.keepNote':
+    'Sie können eine Kopie speichern, die es behält. Ihr Original ist unverändert.',
+  'inspect.keep': 'Kopie speichern, die es behält',
   'inspect.name.creator': 'Erstellt mit',
   'inspect.name.producer': 'Gespeichert mit',
   'inspect.name.created': 'Erstellt am',

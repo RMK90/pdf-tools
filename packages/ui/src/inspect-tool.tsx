@@ -8,10 +8,12 @@ import {
   countOf,
   dateIn,
   entriesOf,
+  groups,
   isDateName,
   isDone,
   lookedFor,
   nameKey,
+  saysNothing,
   type Entry,
   type Group,
   type Inspection,
@@ -44,6 +46,7 @@ const TITLES = {
 } as const satisfies Partial<Record<Kind, PlainKey>>;
 const NOTES: Partial<Record<Kind, PlainKey>> = {
   versions: 'inspect.versionsNote',
+  'covered-text': 'inspect.coveredNote',
   comments: 'inspect.commentsNote',
   'scan-text': 'inspect.scanNote',
   answers: 'inspect.answersNote',
@@ -165,6 +168,25 @@ function Report({ inspection, labels, options, onOption, shown, onShow, place }:
         place={place}
       />
     ));
+  const lead = (kind: Kind) => {
+    const own = root.current;
+    if (own === null) return;
+    // What is rarely of interest is folded away. Its fold draws what is in it once it was opened.
+    const fold = own.querySelector<HTMLDetailsElement>('[data-fold="inspect-more"]');
+    const isFolded = groups.more.some((one) => one === kind);
+    const go = () => {
+      const place = own.querySelector<HTMLElement>(`[data-kind-of="${kind}"]`);
+      place?.scrollIntoView({ block: 'start' });
+      place?.focus({ preventScroll: true });
+    };
+    if (!isFolded || fold === null || fold.open) {
+      go();
+      return;
+    }
+    fold.addEventListener('toggle', () => requestAnimationFrame(go), { once: true });
+    fold.open = true;
+  };
+  const all = (Object.keys(groups) as Group[]).flatMap((group) => entriesOf(inspection, group));
   const section = (group: Group, title: PlainKey, note?: PlainKey) =>
     entriesOf(inspection, group).length > 0 && (
       <section class="inspect-group" data-group-of={group}>
@@ -190,6 +212,24 @@ function Report({ inspection, labels, options, onOption, shown, onShow, place }:
           {headline !== undefined && <p class="inspect-count">{headline}</p>}
           <Looking {...inspection} />
         </>
+      )}
+      {all.length > 1 && (
+        <ul class="inspect-kinds" aria-label={t('inspect.kinds')}>
+          {all.map(({ kind, count: often }) => (
+            <li key={kind}>
+              <button
+                type="button"
+                data-lead={kind}
+                onClick={() => {
+                  lead(kind);
+                }}
+              >
+                {titleOf(kind, t, labels)}{' '}
+                <span class="inspect-number">{often.toLocaleString(locale)}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
       )}
       {inspection.isSigned && <p>{t('inspect.signed')}</p>}
       {section('people', 'inspect.people')}
@@ -243,12 +283,19 @@ function LookedFor({ labels }: { readonly labels: ToolLabels['options'] }) {
         ))}
       </ul>
       <h3>{t('inspect.cannot')}</h3>
-      <ul class="inspect-plain">
-        {CANNOT.map((key) => (
-          <li key={key}>{t(key)}</li>
-        ))}
-      </ul>
+      <Cannot />
     </>
+  );
+}
+
+function Cannot() {
+  const { t } = useLanguage();
+  return (
+    <ul class="inspect-plain">
+      {CANNOT.map((key) => (
+        <li key={key}>{t(key)}</li>
+      ))}
+    </ul>
   );
 }
 
@@ -268,7 +315,8 @@ function KindView({ entry, title, isWanted, onWanted, shown, onShow, place }: Ki
   const id = useId();
   const [showsAll, setShowsAll] = useState(false);
   const { kind, findings, count } = entry;
-  const listed = showsAll ? findings : findings.slice(0, FEW);
+  const telling = findings.filter((finding) => !saysNothing(finding));
+  const listed = showsAll ? findings : telling.slice(0, FEW);
   const listedCount = findings.reduce((sum, { count: often = 1 }) => sum + often, 0);
   const note = NOTES[kind];
   const heading: ComponentChildren = (
@@ -280,7 +328,7 @@ function KindView({ entry, title, isWanted, onWanted, shown, onShow, place }: Ki
   // Counted, and there is nothing to read in them.
   const isOnlyCounted = kind === 'versions' || kind === 'thumbnails';
   return (
-    <div class="inspect-kind" data-kind-of={kind}>
+    <div class="inspect-kind" data-kind-of={kind} tabIndex={-1} role="group" aria-labelledby={id}>
       {isWanted === undefined ? (
         <p class="inspect-title">{heading}</p>
       ) : (
@@ -396,7 +444,7 @@ function reportText(
 
 /** What the copy does not have any more, in numbers. */
 export function InspectedReportView({
-  report: { removed, wasSigned },
+  report: { removed, stays, wasSigned },
   labels,
 }: {
   readonly report: InspectedReport;
@@ -419,19 +467,63 @@ export function InspectedReportView({
             </li>
           ))}
       </ul>
+      {stays.length > 0 && (
+        <>
+          <h3 class="hint">{t('inspect.stays')}</h3>
+          <ul class="inspect-plain" data-stays="">
+            {stays.map(({ thing, count }) => (
+              <li key={thing}>
+                {t('inspect.named', {
+                  name: titleOf(thing, t, labels),
+                  text: count.toLocaleString(locale),
+                })}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       {wasSigned && <p>{t('redact.signed')}</p>}
+      <Fold name="inspect-cannot" title={t('inspect.cannot')}>
+        <Cannot />
+      </Fold>
     </div>
   );
 }
 
-export function InspectRefusal({ reason, page }: Pick<RefusedCopy, 'reason' | 'page'>) {
-  const { t } = useLanguage();
+interface RefusalProps extends Pick<RefusedCopy, 'reason' | 'page' | 'kinds'> {
+  readonly labels: ToolLabels['options'];
+  readonly onKeep: ((kinds: readonly Thing[]) => void) | undefined;
+}
+
+export function InspectRefusal({ reason, page, kinds = [], labels, onKeep }: RefusalProps) {
+  const { t, locale } = useLanguage();
+  const names = kinds.map((kind) => titleOf(kind, t, labels));
+  const why = () => {
+    if (page === undefined) return t('inspect.changedFile');
+    if (names.length === 0) return t(`inspect.${reason}`, { page: page + 1 });
+    const kind = new Intl.ListFormat(locale).format(names);
+    return t(`inspect.${reason}By`, { page: page + 1, kind });
+  };
   return (
     <div class="report">
-      <p>
-        {page === undefined ? t('inspect.changedFile') : t(`inspect.${reason}`, { page: page + 1 })}
-      </p>
-      <p>{t('inspect.advice')}</p>
+      <p>{why()}</p>
+      {onKeep === undefined ? (
+        <p>{t('inspect.advice')}</p>
+      ) : (
+        <>
+          <p>{t('inspect.keepNote')}</p>
+          <button
+            type="button"
+            class="button"
+            data-action="keep"
+            onClick={() => {
+              onKeep(kinds);
+            }}
+          >
+            {t('inspect.keep')}
+          </button>
+        </>
+      )}
     </div>
   );
 }

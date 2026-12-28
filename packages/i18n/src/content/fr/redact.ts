@@ -24,7 +24,7 @@ export const redact: LocalContent = {
         answer:
           'Seulement ce que vous marquez. Ensuite, vous voyez où ces mots reviennent et pouvez les marquer aussi. Les images et les autres orthographes ne sont pas recherchées.',
         next: {
-          text: 'Pour trouver les commentaires, les pièces jointes et le texte qui ne se voit pas : {page}',
+          text: 'Pour chercher du texte sous des rectangles, des commentaires et des pièces jointes : {page}',
           tool: 'inspect',
         },
       },

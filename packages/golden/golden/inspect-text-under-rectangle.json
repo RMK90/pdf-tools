@@ -30,7 +30,7 @@
     }
   ],
   "found": [
-    "hidden-text | \"ZEBRA7431\" | 0 | 10 27 13 2",
-    "removed | hidden-text | 1"
+    "covered-text | \"ZEBRA7431\" | 0 | 10 27 13 2",
+    "removed | covered-text | 1"
   ]
 }

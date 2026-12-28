@@ -1,6 +1,6 @@
 import { things, type Finding, type Inspected, type Thing } from '@pdf-tools/pdf-core';
 import type { PlainKey } from '@pdf-tools/i18n/words';
-import type { OptionValues } from './model.ts';
+import type { OptionValues, StayingThing } from './model.ts';
 
 /** What was found so far, and how many of the pages were looked at. */
 export interface Inspection extends Inspected {
@@ -17,6 +17,7 @@ export const lookedFor: readonly Thing[] = things.filter((thing) => !UNCOUNTED.h
 /** In the order of the report. What is rarely of interest is folded away. */
 export const groups = {
   people: [
+    'covered-text',
     'hidden-text',
     'scan-text',
     'hidden-layers',
@@ -61,6 +62,34 @@ export const chosenThings = (inspection: Inspection, options: OptionValues): Thi
     (thing) =>
       entryOf(inspection, thing) !== undefined && (thing === 'versions' || options[thing] === true),
   );
+
+/** What the copy still holds of all that was found, and how much of it. */
+export const stayingThings = (inspection: Inspection, options: OptionValues): StayingThing[] => {
+  const gone = new Set(chosenThings(inspection, options));
+  return things.flatMap((thing) => {
+    const count = entryOf(inspection, thing)?.count;
+    return count === undefined || gone.has(thing) ? [] : [{ thing, count }];
+  });
+};
+
+export const inspectInput = (inspection: Inspection, options: OptionValues) => ({
+  things: chosenThings(inspection, options),
+  stays: stayingThings(inspection, options),
+});
+
+/** Whether there is anything left to remove when these kinds stay. */
+export const mayKeep = (
+  inspection: Inspection | undefined,
+  options: OptionValues,
+  kinds: readonly Thing[],
+): boolean =>
+  inspection !== undefined &&
+  kinds.length > 0 &&
+  chosenThings(inspection, options).some((thing) => !kinds.includes(thing));
+
+/** A property such as "Trapped: False" says nothing about anyone. It is there when all are shown. */
+export const saysNothing = ({ thing, text, name }: Finding): boolean =>
+  thing === 'properties' && name !== 'XMP' && /^(?:true|false|unknown|\d?)$/i.test(text.trim());
 
 export type InspectProblem = 'inspect.wait' | 'inspect.nothing';
 

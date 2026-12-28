@@ -6,10 +6,13 @@ import {
   hiddenCases,
   innocentCases,
   layerCases,
+  movingPdf,
   signedPdf,
 } from '../../../../fixtures/hidden.ts';
+import { PdfBuilder } from '../../../../fixtures/builder.ts';
 import { fixture } from '../../../../fixtures/index.ts';
-import { whereIs } from '../../test/second-reader.ts';
+import { boxedCases, boxedPdf, TOPS } from '../../../../fixtures/boxed.ts';
+import { whereIs, written } from '../../test/second-reader.ts';
 import { bytesSource, createMupdfEngine, things, type Finding, type Thing } from '../node.ts';
 import { isPageText, type PageText } from './things.ts';
 
@@ -51,7 +54,7 @@ const expected: Readonly<Record<string, Finding['thing'] | undefined>> = {
   xmp: 'properties',
   comment: 'comments',
   'hidden-layer': 'hidden-layers',
-  'text-under-rectangle': 'hidden-text',
+  'text-under-rectangle': 'covered-text',
   'text-white': 'hidden-text',
   'text-outside': 'hidden-text',
   attachment: 'attachments',
@@ -62,9 +65,9 @@ const expected: Readonly<Record<string, Finding['thing'] | undefined>> = {
   'filled-field': 'answers',
   thumbnail: 'thumbnails',
   'earlier-version': 'versions',
-  'text-under-picture': 'hidden-text',
+  'text-under-picture': 'covered-text',
   'text-invisible': 'hidden-text',
-  'text-under-other-text': 'hidden-text',
+  'text-under-other-text': 'covered-text',
   'text-in-cropped-part': 'hidden-text',
   'private-notes': 'private-notes',
   'attachment-as-comment': 'attachments',
@@ -116,7 +119,7 @@ describe('what a file holds that its pages do not show', () => {
 
   it('finds text under a black comment before the comment goes', async () => {
     const file = harderCases.find(({ name }) => name === 'text-under-comment')?.make();
-    expect(kinds(report(file ?? new Uint8Array()))).toEqual(['comments', 'hidden-text']);
+    expect(kinds(report(file ?? new Uint8Array()))).toEqual(['comments', 'covered-text']);
     const { bytes } = await cleaned(file ?? new Uint8Array(), start);
     expect(whereIs(bytes, HIDDEN)).toEqual([]);
   });
@@ -137,6 +140,48 @@ describe('what a file holds that its pages do not show', () => {
     const file = layerCases.find(({ name }) => name === 'layer-of-comment')?.make();
     const { bytes } = await cleaned(file ?? new Uint8Array(), ['hidden-layers']);
     expect(whereIs(bytes, HIDDEN)).toEqual([]);
+  });
+});
+
+describe('text under a box that fits it tightly', () => {
+  it.each(boxedCases.map((one) => [one.name, one] as const))('%s', async (_, one) => {
+    const { bytes, space } = boxedPdf(one);
+    const found = report(bytes);
+    // Whole words, in every line of every page, and nothing "very pale".
+    expect(kinds(found)).toEqual(['covered-text']);
+    expect(found.map(({ text }) => text.split('\n'))).toEqual(
+      Array.from({ length: 4 }, () => TOPS.map(() => one.text)),
+    );
+    const { bytes: copy } = await cleaned(bytes, start);
+    expect(written(bytes).length).toBeGreaterThan(500);
+    expect(written(copy).replaceAll(space, '').trim()).toBe('');
+    expect(report(copy)).toEqual([]);
+  });
+
+  const line = (box: string) => {
+    const pdf = new PdfBuilder();
+    pdf.addPage({ content: `BT /F 11 Tf 72 700 Td (Peter Secret Lastname) Tj ET ${box} re f` });
+    return pdf.build();
+  };
+
+  it('a box over the first words takes them and nothing else', async () => {
+    const file = line('70 697 31 12');
+    expect(report(file).map(({ thing, text }) => [thing, text])).toEqual([
+      ['covered-text', 'Peter'],
+    ]);
+    const { bytes } = await cleaned(file, start);
+    expect(whereIs(bytes, 'Peter')).toEqual([]);
+    expect(written(bytes)).toContain('Secret');
+    expect(written(bytes)).toContain('Lastname');
+  });
+
+  it('a word that a box covers for the most part is named whole, and what is seen of it stays', async () => {
+    // Up to the middle of the "e" in "Secret".
+    const file = line('70 697 63 12');
+    expect(report(file).map(({ text }) => text)).toEqual(['Peter Secret']);
+    const { bytes } = await cleaned(file, start);
+    expect(whereIs(bytes, 'Secr')).toEqual([]);
+    expect(written(bytes)).toContain('Lastname');
   });
 });
 
@@ -181,6 +226,21 @@ describe('a copy', () => {
       expect(removed, name).toEqual({});
       expect(kinds(report(bytes)), name).toEqual([thing]);
     }
+  });
+
+  it('names the kind that would change a page, and works without it', async () => {
+    const file = movingPdf();
+    expect(await clean(file, start)).toEqual({
+      outcome: 'refused',
+      reason: 'changed',
+      page: 0,
+      kinds: ['hidden-text'],
+    });
+    const { bytes } = await cleaned(
+      file,
+      start.filter((thing) => thing !== 'hidden-text'),
+    );
+    expect(whereIs(bytes, 'Miriam')).toEqual([]);
   });
 
   it('is not signed any more, and says so', async () => {

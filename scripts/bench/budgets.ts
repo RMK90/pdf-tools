@@ -58,6 +58,14 @@ export function overBudget(measured: readonly Measured[], slower = 1): string[] 
   });
 }
 
+/** What a run says when nothing went over. Small files alone, as in CI, have no budget to compare with. */
+export function withinBudget(measured: readonly Measured[]): string {
+  const count = measured.filter(({ value }) => value !== undefined).length;
+  return count === 0
+    ? 'Nothing was compared with a budget of SPECS 5.3. This run only shows that it works.'
+    : `All ${String(count)} measurements are within the budgets of SPECS 5.3.`;
+}
+
 /**
  * Prints what went over and makes the command fail, so that a benchmark enforces its budgets. The weekly
  * run sets BENCH_SLOWER, since the computers of GitHub are two to three times slower and uneven
@@ -69,9 +77,7 @@ export function enforce(measured: readonly Measured[]): void {
   const over = overBudget(measured, slower);
   const slow = overBudget(measured);
   if (slower > 1) for (const line of slow) console.log(`::warning::${line}`);
-  if (slow.length === 0) {
-    console.log(`All ${String(measured.length)} measurements are within the budgets of SPECS 5.3.`);
-  }
+  if (slow.length === 0) console.log(withinBudget(measured));
   if (over.length === 0) return;
   console.error(['Over budget (SPECS 5.3):', ...over.map((line) => `- ${line}`)].join('\n'));
   process.exitCode = 1;

@@ -584,3 +584,13 @@ test('what cannot be made safe is refused: a picture made of coloured triangles'
   pdf.setPages([page]);
   expect(refused(pdf.build(), [mark([100, 100, 200, 200])])).toBe('left');
 });
+
+test('a large word whose place reaches over the small one that goes stays whole', async () => {
+  const pdf = new PdfBuilder();
+  pdf.addPage({
+    content: 'BT /F 11 Tf 60 500 Td (Miriam) Tj ET BT /F 24 Tf 60 480 Td (Hotel) Tj ET',
+  });
+  const { bytes, id } = await redacted(pdf.build(), [mark([55, 842 - 511, 110, 842 - 500.3])]);
+  expect(whereIs(bytes, 'Miriam')).toEqual([]);
+  expect(engine.extractText(id, 0).trim()).toBe('Hotel');
+});
