@@ -1,0 +1,36 @@
+{
+  "encryption": null,
+  "metadata": {},
+  "outline": [],
+  "fields": [],
+  "attachments": [],
+  "pages": [
+    {
+      "label": "1",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        100,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "A line that everyone sees",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    }
+  ],
+  "found": [
+    "hidden-text | \"ZEBRA7431\" | 0",
+    "removed | hidden-text | 1"
+  ]
+}

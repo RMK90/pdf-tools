@@ -26,6 +26,11 @@ import type {
   RedactColour,
   Redacted,
   RedactMark,
+  CleanCopy,
+  Finding,
+  Inspected,
+  InspectedPages,
+  Thing,
 } from '@pdf-tools/pdf-core';
 import { snapshotPdf, type PdfSnapshot } from './snapshot.ts';
 
@@ -40,6 +45,14 @@ export interface SuiteEngine {
     marks: readonly RedactMark[],
     settings: { readonly colour: RedactColour },
   ) => Redacted | Promise<Redacted>;
+  readonly pageCount: (id: DocumentId) => number | Promise<number>;
+  readonly inspectFile: (id: DocumentId) => Inspected | Promise<Inspected>;
+  readonly inspectPages: (
+    id: DocumentId,
+    from: number,
+    time: number,
+  ) => InspectedPages | Promise<InspectedPages>;
+  readonly cleanCopy: (id: DocumentId, choices: readonly Thing[]) => CleanCopy | Promise<CleanCopy>;
   readonly merge: (
     ids: readonly DocumentId[],
     options?: MergeOptions,
@@ -139,6 +152,8 @@ export type Operation =
   | { readonly type: 'compare' }
   /** Marks in shares of the page, as the tool gives them. */
   | { readonly type: 'redact'; readonly marks: readonly RedactMark[] }
+  /** What the file holds that its pages do not show, and a copy without some of it. */
+  | { readonly type: 'inspect'; readonly choices: readonly Thing[] }
   /** The input may be too damaged for "open". */
   | { readonly type: 'repair' }
   | {
@@ -209,6 +224,22 @@ export async function runOperation(
     if (redacted.outcome !== 'done') throw new Error(`Refused: ${redacted.reason}`);
     return finish(engine, redacted.file, inputs[0]?.password);
   }
+  if (operation.type === 'inspect') {
+    const findings = [...(await engine.inspectFile(first)).findings];
+    const count = await engine.pageCount(first);
+    for (let at = 0; at < count;) {
+      const { findings: more, next } = await engine.inspectPages(first, at, 1000);
+      findings.push(...more);
+      at = next;
+    }
+    const copy = await engine.cleanCopy(first, operation.choices);
+    if (copy.outcome !== 'done') throw new Error(`Refused: ${copy.reason}`);
+    const { snapshot, picture } = await finish(engine, copy.file, inputs[0]?.password);
+    const removed = Object.entries(copy.removed).map(
+      ([thing, count]) => `removed | ${thing} | ${String(count)}`,
+    );
+    return { snapshot: { ...snapshot, found: [...findings.map(lineOf), ...removed] }, picture };
+  }
   // Looked at as they are: saving them again would change their protection.
   if (operation.type === 'protect')
     return finish(engine, await engine.protect(first, operation), operation.password);
@@ -241,17 +272,24 @@ export async function runOperation(
   return { snapshot: snapshotPdf(bytes, password), picture };
 }
 
+const percent = ({ x, y, width, height }: ShareBox) =>
+  [x, y, width, height].map((share) => Math.round(share * 100)).join(' ');
+
+/** What was found, with its places in percent of the page. */
+const lineOf = ({ thing, name, text, count, page, boxes = [] }: Finding) =>
+  [thing, name, `"${text}"`, count, page, boxes.map(percent).join(', ')]
+    .filter((part) => part !== undefined && part !== '')
+    .join(' | ');
+
 /** One line for each difference, with its places in percent of the page. */
 function linesOf({ pairs }: Comparison): string[] {
-  const place = ({ x, y, width, height }: ShareBox) =>
-    [x, y, width, height].map((share) => Math.round(share * 100)).join(' ');
   return pairs.flatMap(({ pages, differences }) =>
     differences.map(({ kind, before, after, boxes }) =>
       [
         pages.map((page) => page ?? 'none').join(' > '),
         kind,
         `"${before}" > "${after}"`,
-        boxes.map((side) => side.map(place).join(', ')).join(' > '),
+        boxes.map((side) => side.map(percent).join(', ')).join(' > '),
       ].join(' | '),
     ),
   );
@@ -286,6 +324,7 @@ async function resultOf(
         | 'read-text'
         | 'compare'
         | 'redact'
+        | 'inspect'
         | 'parts'
         | 'parts-by-size';
     }

@@ -38,6 +38,8 @@ export interface PdfSnapshot {
   readonly read?: readonly string[];
   /** What is different in the second input, in the cases that compare. */
   readonly compared?: readonly string[];
+  /** What the first input holds that its pages do not show, in the cases that inspect it. */
+  readonly found?: readonly string[];
 }
 
 export function openPdf(bytes: Uint8Array, password?: string): mupdf.PDFDocument {

@@ -169,6 +169,17 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
       if (outcome !== 'done') throw new Error('Refused');
     },
   },
+  inspect: {
+    files: whole,
+    engine: (engine, [file]) => {
+      if (file === undefined) throw new Error('No file');
+      const id = engine.open(file);
+      const count = engine.pageCount(id);
+      for (let page = 0; page < count;) page = engine.inspectPages(id, page, 1000).next;
+      const { outcome } = engine.cleanCopy(id, ['hidden-text', 'properties']);
+      if (outcome !== 'done') throw new Error('Refused');
+    },
+  },
   'pdf-to-text': {
     files: whole,
     engine: (engine, [file]) => {
