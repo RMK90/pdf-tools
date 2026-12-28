@@ -389,6 +389,8 @@ export const de = {
   'size.saved': 'Von {before} auf {after}, {saving} kleiner',
   'size.unchanged':
     'Diese Datei lässt sich nicht weiter verkleinern. Sie bekommen sie unverändert zurück, mit {before}.',
+  'size.onlyMetadata':
+    'Diese Datei lässt sich nicht weiter verkleinern. Titel, Autor und andere Metadaten sind entfernt. Sie hat jetzt {after}.',
   'size.reached': 'Passt in {target}.',
   'size.unreached': 'Kleiner als {after} geht es bei dieser Datei nicht. Gewünscht waren {target}.',
   'size.asPictures': 'Seiten in Bilder umwandeln, um Platz zu sparen',
@@ -419,6 +421,8 @@ export const de = {
   'pictures.notSmaller': 'Insgesamt {before} auf {after}',
   'error.unwritable-format':
     'Dieser Browser kann Bilder nicht in diesem Format speichern. Wählen Sie JPG oder PNG.',
+  'error.still-there':
+    'Sie bekommen keine Datei: Eine Prüfung hat darin etwas gefunden, das entfernt sein sollte. Ihr Original ist unverändert.',
   'error.unsupported-file': 'Dieser Dateityp wird nicht unterstützt.',
   'error.encrypted-needs-password': 'Eine der Dateien braucht zuerst ihr Passwort.',
   'error.too-large': 'Diese Dateien sind zu groß für diesen Browser. Versuchen Sie kleinere.',

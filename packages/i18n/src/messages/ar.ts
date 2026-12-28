@@ -524,6 +524,8 @@ export const ar = {
   'size.megabytes': '{value} ميجابايت',
   'size.saved': 'من {before} إلى {after}، أصغر بنسبة {saving}',
   'size.unchanged': 'لا يمكن تصغير هذا الملف أكثر. تحصل عليه كما هو بحجم {before}.',
+  'size.onlyMetadata':
+    'لا يمكن تصغير هذا الملف أكثر. أُزيل منه العنوان والمؤلف وبقية البيانات الوصفية، وحجمه الآن {after}.',
   'size.reached': 'ضمن {target}.',
   'size.unreached': 'أصغر حجم ممكن لهذا الملف {after}، والمطلوب {target}.',
   'size.asPictures': 'حوّل الصفحات إلى صور ليصغر الملف',
@@ -548,6 +550,7 @@ export const ar = {
   'pictures.each': 'من {before} إلى {after}',
   'pictures.notSmaller': 'من {before} إلى {after} معًا',
   'error.unwritable-format': 'لا يستطيع هذا المتصفح حفظ الصور بهذه الصيغة. اختر JPG أو PNG.',
+  'error.still-there': 'لن تحصل على ملف: وجد الفحص فيه شيئًا كان يجب أن يُزال. ملفك الأصلي لم يتغير.',
   'error.unsupported-file': 'نوع هذا الملف غير مدعوم.',
   'error.encrypted-needs-password': 'أحد الملفات يحتاج إلى كلمة المرور أولًا.',
   'error.too-large': 'هذه الملفات أكبر مما يتحمله المتصفح. جرّب ملفات أصغر.',

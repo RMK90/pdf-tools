@@ -31,6 +31,7 @@ export {
 } from './engine.ts';
 /** The whole engine. */
 export const createMupdfEngine = () => create(more);
+export { lookAgain, type Left, type Promised, type Trace } from './look-again/index.ts';
 export { readText } from './text/read-text.ts';
 export { fontFiles } from './text/font-files.ts';
 export { protectionOptions } from './protection.ts';

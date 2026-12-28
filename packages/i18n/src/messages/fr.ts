@@ -377,6 +377,8 @@ export const fr = typeset({
   'size.megabytes': '{value} Mo',
   'size.saved': 'De {before} à {after}, soit {saving} de moins',
   'size.unchanged': 'Ce fichier ne peut pas être plus petit. Vous le recevez inchangé, à {before}.',
+  'size.onlyMetadata':
+    'Ce fichier ne peut pas être plus petit. Son titre, son auteur et ses autres métadonnées sont supprimés. Il fait maintenant {after}.',
   'size.reached': 'Tient dans {target}.',
   'size.unreached': 'Ce fichier ne peut pas descendre sous {after}. Vous avez demandé {target}.',
   'size.asPictures': 'Transformer les pages en images pour réduire encore',
@@ -406,6 +408,8 @@ export const fr = typeset({
   'pictures.notSmaller': 'De {before} à {after} en tout',
   'error.unwritable-format':
     "Ce navigateur ne peut pas enregistrer d'images dans ce format. Choisissez JPG ou PNG.",
+  'error.still-there':
+    "Vous ne recevez pas de fichier : une vérification y a trouvé quelque chose qui devait être supprimé. Votre original n'a pas changé.",
   'error.unsupported-file': "Ce type de fichier n'est pas pris en charge.",
   'error.encrypted-needs-password': "L'un des fichiers a d'abord besoin de son mot de passe.",
   'error.too-large':

@@ -357,6 +357,8 @@ export const it = {
   'size.megabytes': '{value} MB',
   'size.saved': 'Da {before} a {after}, {saving} in meno',
   'size.unchanged': "Questo file non può diventare più piccolo. Lo riavrai com'era, con {before}.",
+  'size.onlyMetadata':
+    'Questo file non può diventare più piccolo. Titolo, autore e altri metadati sono stati rimossi. Ora occupa {after}.',
   'size.reached': 'Rientra in {target}.',
   'size.unreached': '{after} è il minimo per questo file. Avevi chiesto {target}.',
   'size.asPictures': 'Trasforma le pagine in immagini per ridurlo',
@@ -384,6 +386,8 @@ export const it = {
   'pictures.notSmaller': 'Da {before} a {after} in totale',
   'error.unwritable-format':
     'Questo browser non può salvare immagini in questo formato. Scegli JPG o PNG.',
+  'error.still-there':
+    "Non ricevi alcun file: un controllo vi ha trovato qualcosa che doveva essere rimosso. L'originale non è cambiato.",
   'error.unsupported-file': 'Questo tipo di file non è supportato.',
   'error.encrypted-needs-password': 'Prima serve la password di uno dei file.',
   'error.too-large':

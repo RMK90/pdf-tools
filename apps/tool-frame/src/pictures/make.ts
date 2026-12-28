@@ -3,6 +3,7 @@ import { zipFiles } from '@pdf-tools/pdf-core/archive';
 import type { SheetLayout } from '@pdf-tools/ui/id-photo.tsx';
 import { withDensity } from './density.ts';
 import { pictureKind } from './kind.ts';
+import { saysNothing } from './notes.ts';
 import { palettePng } from './palette-png.ts';
 import { fitBetween } from './resize-plan.ts';
 import { sheetPdf } from './sheet-pdf.ts';
@@ -120,6 +121,7 @@ export async function makePicture<Canvas extends PixelSize & CanvasImageSource>(
       if (kind === 'jpeg' || kind === 'png' || kind === 'webp-photo' || kind === 'webp-exact')
         return asItWas(output.format, 'not-smaller');
     }
+    if (!(await saysNothing(blob))) throw new EngineError('still-there');
     // Read back: what the browser wrote is a picture, and this is how it looks.
     const result = await open(surface, blob, false);
     try {

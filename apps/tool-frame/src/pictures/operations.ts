@@ -1,9 +1,11 @@
 import { EngineError, type PictureLayout, type RemoteEngine } from '@pdf-tools/pdf-core';
 import type { PictureReport } from '@pdf-tools/ui';
+import { checked } from '../checked.ts';
 import { resultName } from '../names.ts';
 import type { LocalOperation, Operation } from '../workspace.ts';
 import { decode, draw, drawableShare, pixelsFor, release, small } from './decode.ts';
 import { pictureKind } from './kind.ts';
+import { saysNothing } from './notes.ts';
 import { blobOf } from './data-url.ts';
 import { fitToBytes, resizeOf, resizePlan } from './resize-plan.ts';
 
@@ -29,7 +31,9 @@ export const imagesToPdf: Operation = async (engine, { files, options }, onProgr
     const [only] = files;
     const name =
       files.length === 1 && only !== undefined ? resultName(only.name, '.pdf') : 'images.pdf';
-    return { name, blob: await engine.save(id, { pack: true }) };
+    const blob = await engine.save(id, { pack: true });
+    await checked(engine, blob, { without: ['camera'] });
+    return { name, blob };
   } finally {
     await engine.close(id);
   }
@@ -85,6 +89,7 @@ export const resizeImage: LocalOperation = async ({ files: [file], options }, on
       takesQuality: type === JPEG.type,
     });
     release(full);
+    if (!(await saysNothing(blob))) throw new EngineError('still-there');
 
     const result = await decode(blob);
     try {

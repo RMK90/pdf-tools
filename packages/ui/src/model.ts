@@ -18,8 +18,8 @@ import type { CropState } from './crop.ts';
 import type { Box } from './placement.ts';
 import type { PageEdit, PageNotice, PagesState } from './pages.ts';
 
-/** The last ones are about what a person typed or chose. The page around the tool never hears of them. */
-export type ToolErrorCode = ErrorCode | 'unsupported-text' | 'unwritable-format';
+/** The last ones are about what a person typed or chose, or what a file holds. The page around the tool never hears of them. */
+export type ToolErrorCode = ErrorCode | 'unsupported-text' | 'unwritable-format' | 'still-there';
 
 /** What goes on the pages, for tools that put things there. */
 export interface StampInput {

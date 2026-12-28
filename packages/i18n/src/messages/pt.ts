@@ -370,6 +370,8 @@ export const pt = {
   'size.megabytes': '{value} MB',
   'size.saved': 'De {before} para {after}, {saving} menor',
   'size.unchanged': 'Este arquivo não pode ficar menor. Você o recebe sem mudanças, com {before}.',
+  'size.onlyMetadata':
+    'Este arquivo não pode ficar menor. O título, o autor e outros metadados foram removidos. Agora ele tem {after}.',
   'size.reached': 'Cabe em {target}.',
   'size.unreached': '{after} é o mínimo para este arquivo. Você pediu {target}.',
   'size.asPictures': 'Transformar as páginas em imagens para reduzir mais',
@@ -397,6 +399,8 @@ export const pt = {
   'pictures.notSmaller': 'De {before} para {after} no total',
   'error.unwritable-format':
     'Este navegador não consegue salvar imagens neste formato. Escolha JPG ou PNG.',
+  'error.still-there':
+    'Você não recebe um arquivo: uma verificação encontrou algo que deveria ter sido removido. Seu original não mudou.',
   'error.unsupported-file': 'Este tipo de arquivo não é compatível.',
   'error.encrypted-needs-password': 'Um dos arquivos precisa da senha primeiro.',
   'error.too-large':

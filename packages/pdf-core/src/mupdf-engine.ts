@@ -20,6 +20,7 @@ import { assemblePdf, mergePdfs } from './merge/index.ts';
 import { addPicture } from './pictures/index.ts';
 import { contentBoxes, cropPages } from './crop.ts';
 import { readProperties, writeProperties } from './properties.ts';
+import { lookAgain, type Left } from './look-again/index.ts';
 import { fillForm, flattenPages, readForm } from './forms/index.ts';
 import { examine, fillLostPages, openDamaged, savedBytes, wasPdf, type Damaged } from './repair.ts';
 import type { MoreEngine } from './more.ts';
@@ -283,6 +284,14 @@ export function createMupdfEngine(more?: MoreEngine): Engine {
       guard(() =>
         zipFiles(files.map(({ name, source }) => ({ name, bytes: source.read(0, source.size) }))),
       ),
+    lookAgain: async (files, like) => {
+      const password = like === undefined ? undefined : sources.get(like)?.password;
+      const left = new Set<Left>();
+      for (const { source, promised } of files)
+        for (const one of await lookAgain(source.read(0, source.size), password, promised))
+          left.add(one);
+      return [...left];
+    },
     close,
     closeAll() {
       for (const id of [...documents.keys()]) close(id);

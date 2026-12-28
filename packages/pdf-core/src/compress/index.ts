@@ -9,13 +9,13 @@ import {
   type SizeSettings,
 } from './presets.ts';
 import { DecodedImages, rewriteImages } from './rewrite.ts';
-import { trailerToChange } from '../properties.ts';
+import { writeProperties } from '../properties.ts';
 import { protectionOptions } from '../protection.ts';
 
 export { DOWNSAMPLE_THRESHOLD, LADDER, PRESETS, RASTER_LADDER } from './presets.ts';
 export type { CompressPreset, CompressSettings, ImageStep, SizeSettings } from './presets.ts';
 
-/** What a compression gives back. Never larger than the input. */
+/** What a compression gives back. Never larger than the input, unless metadata had to go from it. */
 export interface Compressed {
   readonly bytes: Uint8Array;
   /** Nothing could be made smaller, so this is the input as it was. */
@@ -60,13 +60,16 @@ export function compressPdf(input: Input, settings: CompressSettings, onProgress
     decoded,
     onProgress,
   );
-  return notLarger(input, bytes);
+  return notLarger(input, bytes, settings);
 }
 
 export function compressToSize(input: Input, settings: SizeSettings, onProgress?: Progress) {
   const { target } = settings;
   if (input.size <= target) {
-    return { bytes: input.bytes(), unchanged: true, reached: true, rasterised: false, passes: 0 };
+    const done = { reached: true, rasterised: false, passes: 0 };
+    if (settings.stripMetadata !== true) return { bytes: input.bytes(), unchanged: true, ...done };
+    const bytes = makeVersion(input, undefined, null, settings, new DecodedImages(0));
+    if (bytes.length <= target) return { bytes, unchanged: false, ...done };
   }
   const decoded = new DecodedImages(DECODED_LIMIT);
   let uses: ImageUse[] | undefined;
@@ -93,7 +96,7 @@ export function compressToSize(input: Input, settings: SizeSettings, onProgress?
     const found = search(LADDER, (step) => version(step, false), target);
     if (found.reached || settings.rasterise !== true) {
       return {
-        ...notLarger(input, found.bytes),
+        ...notLarger(input, found.bytes, settings),
         reached: found.reached,
         rasterised: false,
         passes,
@@ -102,7 +105,7 @@ export function compressToSize(input: Input, settings: SizeSettings, onProgress?
     const pictures = search(RASTER_LADDER, (step) => version(step, true), target);
     const smaller = pictures.bytes.length < found.bytes.length ? pictures : found;
     return {
-      ...notLarger(input, smaller.bytes),
+      ...notLarger(input, smaller.bytes, settings),
       reached: smaller.reached,
       rasterised: smaller === pictures,
       passes,
@@ -141,8 +144,13 @@ function search<Step>(
   return { bytes: best, reached: true };
 }
 
-function notLarger(input: Input, bytes: Uint8Array): Compressed {
-  return bytes.length < input.size
+/** The input itself would still say what was to be removed, so then the new file it is, whatever its size. */
+function notLarger(
+  input: Input,
+  bytes: Uint8Array,
+  { stripMetadata = false }: { readonly stripMetadata?: boolean },
+): Compressed {
+  return bytes.length < input.size || stripMetadata
     ? { bytes, unchanged: false }
     : { bytes: input.bytes(), unchanged: true };
 }
@@ -184,10 +192,7 @@ function makeVersion(
 /** Removes what no reader needs: page thumbnails, and the properties when asked. */
 function tidy(pdf: mupdf.PDFDocument, stripMetadata: boolean): void {
   for (let index = 0; index < pdf.countPages(); index++) pdf.findPage(index).delete('Thumb');
-  if (!stripMetadata) return;
-  const trailer = trailerToChange(pdf);
-  trailer.delete('Info');
-  trailer.get('Root').delete('Metadata');
+  if (stripMetadata) writeProperties(pdf, 'remove');
 }
 
 /** The last resort: every page as one picture, at the size it had. Text, links and fields are lost. */

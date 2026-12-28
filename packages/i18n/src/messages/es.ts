@@ -375,6 +375,8 @@ export const es = {
   'size.megabytes': '{value} MB',
   'size.saved': 'De {before} a {after}, {saving} menos',
   'size.unchanged': 'Este archivo no puede ocupar menos. Lo recibes sin cambios, con {before}.',
+  'size.onlyMetadata':
+    'Este archivo no puede ocupar menos. Se han quitado el título, el autor y otros metadatos. Ahora ocupa {after}.',
   'size.reached': 'Cabe en {target}.',
   'size.unreached': '{after} es lo mínimo que puede ocupar este archivo. Pediste {target}.',
   'size.asPictures': 'Convertir las páginas en imágenes para reducirlo más',
@@ -402,6 +404,8 @@ export const es = {
   'pictures.notSmaller': 'De {before} a {after} en total',
   'error.unwritable-format':
     'Este navegador no puede guardar imágenes en este formato. Elige JPG o PNG.',
+  'error.still-there':
+    'No recibes ningún archivo: una comprobación encontró algo que debía haberse quitado. Tu original no ha cambiado.',
   'error.unsupported-file': 'Este tipo de archivo no es compatible.',
   'error.encrypted-needs-password': 'Uno de los archivos necesita antes su contraseña.',
   'error.too-large':

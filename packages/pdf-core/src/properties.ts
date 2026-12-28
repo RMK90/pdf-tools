@@ -83,11 +83,25 @@ export function trailerToChange(document: mupdf.PDFDocument): mupdf.PDFObject {
 function forget(document: mupdf.PDFDocument): void {
   for (let at = 1; at < document.countObjects(); at++) {
     const object = document.newIndirect(at);
-    if (!object.isDictionary()) continue;
-    object.delete('Metadata');
-    object.delete('PieceInfo');
-    object.delete('LastModified');
+    if (object.isDictionary()) forgetIn(object);
   }
+}
+
+/** Also in lists that are written inside, such as what a drawing says about one of its parts. */
+function forgetIn(list: mupdf.PDFObject): void {
+  if (list.isDictionary())
+    for (const key of ['Metadata', 'PieceInfo', 'LastModified']) list.delete(key);
+  const inside: mupdf.PDFObject[] = [];
+  const parts: string[] = [];
+  list.forEach((value, key) => {
+    if (!value.isIndirect()) {
+      if (value.isDictionary() || value.isArray()) inside.push(value);
+      // A drawing can name an XML part for one of its marks, without the word "Metadata".
+    } else if (typeof key === 'string' && value.get('Type').toString() === '/Metadata')
+      parts.push(key);
+  });
+  for (const key of parts) list.put(key, {});
+  inside.forEach(forgetIn);
 }
 
 function xmlOf(document: mupdf.PDFDocument): string {

@@ -371,6 +371,8 @@ export const en = {
   'size.megabytes': '{value} MB',
   'size.saved': '{before} to {after}, {saving} smaller',
   'size.unchanged': "This file can't get any smaller. You get it back unchanged, at {before}.",
+  'size.onlyMetadata':
+    "This file can't get any smaller. Its title, author and other metadata are removed. It's now {after}.",
   'size.reached': 'Fits within {target}.',
   'size.unreached': '{after} is the smallest this file can get. You asked for {target}.',
   'size.asPictures': 'Turn pages into images to make it smaller',
@@ -397,6 +399,8 @@ export const en = {
   'pictures.each': '{before} to {after}',
   'pictures.notSmaller': '{before} to {after} in total',
   'error.unwritable-format': "This browser can't save images in this format. Choose JPG or PNG.",
+  'error.still-there':
+    "You don't get a file: a check found something in it that should have been removed. Your original isn't changed.",
   'error.unsupported-file': "This file type isn't supported.",
   'error.encrypted-needs-password': 'One of the files needs its password first.',
   'error.too-large': 'These files are too large for this browser. Try smaller ones.',
