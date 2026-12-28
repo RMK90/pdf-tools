@@ -351,20 +351,75 @@ export function signedPdf(packed = false, hides = false): Uint8Array<ArrayBuffer
   return build(pdf, packed);
 }
 
+interface PartCase {
+  readonly name: string;
+  /** Drawn by the page before and with the reused part, "/Fm Do". */
+  readonly page: string;
+  readonly part: string;
+  /** What the part itself draws with "/In Do". */
+  readonly inner?: string;
+}
+const footer = words('A footer that every page has', 60, 40);
+const spaced = 'BT 4 Tc /F 14 Tf 60 500 Td (Wide) Tj ET';
+const line = '60 60 m 200 60 l S';
 /**
- * White words, and a reused part that the page draws right after it sets the spacing of letters back.
- * The engine leaves that out when it writes the page anew, and the part looks different. So there is no
- * copy without the words, and one that keeps them (docs/tools/inspect.md).
+ * Reused parts that begin with settings of the page. The engine takes every part for one that begins
+ * with the usual ones, and leaves out what would set them (docs/tools/inspect.md).
  */
-export function movingPdf(): Uint8Array<ArrayBuffer> {
+export const partCases: readonly PartCase[] = [
+  { name: 'set back before it', page: `${spaced} q 0 Tc /Fm Do Q`, part: footer },
+  { name: 'set back inside it', page: `${spaced} /Fm Do`, part: `0 Tc ${footer}` },
+  { name: 'kept in it', page: `${spaced} /Fm Do`, part: footer },
+  { name: 'set just for it', page: 'q 3 Tc /Fm Do Q', part: footer },
+  {
+    name: 'drawn in two ways',
+    page: `${spaced} q 0 Tc /Fm Do Q 0 -300 cm /Fm Do`,
+    part: `1 0 0 1 0 300 cm ${footer}`,
+  },
+  {
+    name: 'other settings of text',
+    page: 'BT 50 Tz 5 Ts 9 Tw 1 Tr 20 TL /F 40 Tf 60 500 Td (Wide a) Tj ET 100 Tz 0 Ts 0 Tw 0 Tr /Fm Do',
+    part: footer,
+  },
+  {
+    name: 'space between lines',
+    page: '20 TL /Fm Do',
+    part: 'BT /F 12 Tf 60 90 Td (one) Tj T* (next) Tj ET',
+  },
+  { name: 'width of lines', page: `5 w 60 300 m 200 300 l S /Fm Do`, part: `1 w ${line}` },
+  { name: 'width of lines, kept', page: '5 w 1 J /Fm Do', part: line },
+  { name: 'in a part of it', page: `${spaced} 0 Tc /Fm Do`, part: '/In Do', inner: footer },
+  {
+    name: 'set by a part for its own',
+    page: '/Fm Do',
+    part: `BT 6 Tc /F 9 Tf 60 90 Td (mid) Tj ET 0 Tc /In Do`,
+    inner: footer,
+  },
+];
+
+/** White words, and a page that draws a reused part in one of these ways. */
+export function partPdf({ page, part, inner }: PartCase): Uint8Array<ArrayBuffer> {
   const pdf = new PdfBuilder();
-  const part = pdf.add(
-    `/Type /XObject /Subtype /Form /BBox [0 0 595 842] /Resources << /Font << /F ${pdf.font} >> >>`,
-    Buffer.from(words('A footer that every page has', 60, 40)),
-  );
+  const form = (content: string, images = '') =>
+    pdf.add(
+      `/Type /XObject /Subtype /Form /BBox [0 0 595 842] /Resources << /Font << /F ${pdf.font} >> /XObject << ${images} >> >>`,
+      Buffer.from(content),
+    );
+  const own = form(part, inner === undefined ? '' : `/In ${form(inner)}`);
+  onePage(pdf, { content: `1 g ${secret} 0 g ${page}`, images: `/Fm ${own}` });
+  return pdf.build();
+}
+
+/**
+ * White words between two lines of dots that everyone sees. The engine takes every letter whose line is touched,
+ * and no spot is free. So there is no copy without the words, and one that keeps them.
+ */
+export function crossingPdf(): Uint8Array<ArrayBuffer> {
+  const pdf = new PdfBuilder();
+  const dots = '.'.repeat(32);
   onePage(pdf, {
-    content: `BT 4 Tc /F 14 Tf 60 500 Td (Wide) Tj ET q 0 Tc /Fm Do Q 1 g ${secret}`,
-    images: `/Fm ${part}`,
+    under: `1 g ${words(HIDDEN, 80, 600, 10)} 0 g`,
+    content: `${words(dots, 60, 607)} ${words(dots, 60, 593)}`,
   });
   pdf.setInfo({ Author: 'Miriam Haddad', Trapped: 'False' });
   return pdf.build();

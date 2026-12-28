@@ -9,6 +9,7 @@ import { isUnder, lettersOf, lettersUnder, type Letter } from './letters.ts';
 import { withoutIdlePatterns } from './content.ts';
 import { fontsOf, forgetLetters } from './fonts.ts';
 import { clearDocument, forgetFields, forgetUnused, ownResources, pagesOf } from './hidden.ts';
+import { keepingParts } from './parts.ts';
 import { markedRuns, rarestFirst, saysAny, searchFor, type Spot } from './search.ts';
 import { areaIn, cutShapes, meet, type Area, type Six } from './shapes.ts';
 import { spotsOf } from './spots.ts';
@@ -204,19 +205,22 @@ function cutPage(
     const { REDACT_IMAGE_PIXELS, REDACT_LINE_ART_REMOVE_IF_TOUCHED, REDACT_TEXT_NONE } = mu.PDFPage;
     page.createAnnotation('Redact').setQuadPoints(marks.map(quadOf));
     // The engine only knows black boxes, so they are painted below.
-    page.applyRedactions(
-      false,
-      REDACT_IMAGE_PIXELS,
-      REDACT_LINE_ART_REMOVE_IF_TOUCHED,
-      REDACT_TEXT_NONE,
-    );
-    forgetText(mu, page, touching(new Set(byMark.flat()), letters));
+    keepingParts(document, dictionary, () => {
+      page.applyRedactions(
+        false,
+        REDACT_IMAGE_PIXELS,
+        REDACT_LINE_ART_REMOVE_IF_TOUCHED,
+        REDACT_TEXT_NONE,
+      );
+    });
+    forgetText(mu, document, page, touching(new Set(byMark.flat()), letters));
     // A font that says something else than the file about its widths has its middle elsewhere.
     const rest = lettersOf(mu, page).filter((letter) =>
       marks.some((mark) => isUnder(letter, mark)),
     );
     forgetText(
       mu,
+      document,
       page,
       rest.flatMap(({ place, start }) => (start === undefined ? [place] : [place, start])),
     );
@@ -256,12 +260,19 @@ function touching(going: ReadonlySet<Letter>, letters: readonly Letter[]): Area[
 }
 
 /** Takes out the letters in which these places are, and nothing else. */
-function forgetText(mu: typeof mupdf, page: mupdf.PDFPage, places: readonly Area[]): void {
+function forgetText(
+  mu: typeof mupdf,
+  document: mupdf.PDFDocument,
+  page: mupdf.PDFPage,
+  places: readonly Area[],
+): void {
   if (places.length === 0) return;
   const { REDACT_IMAGE_NONE, REDACT_LINE_ART_NONE, REDACT_TEXT_REMOVE } = mu.PDFPage;
   const mark = page.createAnnotation('Redact');
   mark.setQuadPoints(places.map(quadOf));
-  page.applyRedactions(false, REDACT_IMAGE_NONE, REDACT_LINE_ART_NONE, REDACT_TEXT_REMOVE);
+  keepingParts(document, page.getObject(), () => {
+    page.applyRedactions(false, REDACT_IMAGE_NONE, REDACT_LINE_ART_NONE, REDACT_TEXT_REMOVE);
+  });
 }
 
 const quadOf = ([a, b, c, d]: Area): mupdf.Quad => [a, b, c, b, a, d, c, d];

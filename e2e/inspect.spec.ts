@@ -6,7 +6,7 @@ import {
   harderCases,
   hiddenCases,
   innocentCases,
-  movingPdf,
+  crossingPdf,
   SHOWN,
   signedPdf,
 } from '../fixtures/hidden.ts';
@@ -235,7 +235,7 @@ test('a kind in a closed part opens it, and a property that tells nothing is fol
   page,
 }) => {
   const { frame, ui } = await open(page);
-  await chooseFiles(frame, [pdfOf('moving', movingPdf())]);
+  await chooseFiles(frame, [pdfOf('crossing', crossingPdf())]);
   await expect(ui.kind('properties')).toContainText('Miriam Haddad', WORK);
   await expect(ui.kind('properties')).not.toContainText('Trapped');
   await press(ui.kind('properties').getByRole('button'));
@@ -246,7 +246,7 @@ test('without a copy it names the kind and the page, and one press keeps that ki
   page,
 }) => {
   const { frame, ui } = await open(page);
-  await chooseFiles(frame, [pdfOf('moving', movingPdf())]);
+  await chooseFiles(frame, [pdfOf('crossing', crossingPdf())]);
   await expect(ui.start).toBeEnabled(WORK);
   await press(ui.start);
   const labels = toolContent['inspect']?.labels.en.options;
