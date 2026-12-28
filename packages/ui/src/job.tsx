@@ -1,5 +1,5 @@
 import { headingPieces, type ToolLabels } from '@pdf-tools/i18n/words';
-import type { Elsewhere } from '@pdf-tools/pdf-core';
+import type { Elsewhere, Thing } from '@pdf-tools/pdf-core';
 import { useId, useLayoutEffect, useRef } from 'preact/hooks';
 import { formatBytes, formatSaving } from './format.ts';
 import { CompareView } from './compare-view.tsx';
@@ -60,12 +60,15 @@ const isRedact = (report: Report): report is RedactedReport =>
 interface AnswerProps {
   readonly model: ToolModel;
   readonly report: AnswerReport;
+  readonly labels: ToolLabels;
+  /** Makes the copy that keeps some kinds. Undefined if that would remove nothing. */
+  readonly onKeep: ((kinds: readonly Thing[]) => void) | undefined;
   readonly onChange: () => void;
   readonly onRestart: () => void;
 }
 
 /** What the work found out, when there is no file to hand over. */
-export function Answer({ model, report, onChange, onRestart }: AnswerProps) {
+export function Answer({ model, report, labels, onKeep, onChange, onRestart }: AnswerProps) {
   const { t } = useLanguage();
   const title = () => {
     if (report.type === 'repair') return t(`repair.title.${report.outcome}`);
@@ -82,7 +85,9 @@ export function Answer({ model, report, onChange, onRestart }: AnswerProps) {
       {report.type === 'repair' && <RepairReportView report={report} />}
       {report.type === 'text' && <TextReportView report={report} />}
       {report.type === 'redact' && <RedactRefusal reason={report.reason} />}
-      {report.type === 'inspect' && <InspectRefusal {...report} />}
+      {report.type === 'inspect' && (
+        <InspectRefusal {...report} labels={labels.options} onKeep={onKeep} />
+      )}
       {report.type === 'compare' && <CompareView report={report} model={model} />}
       <GoOn onChange={onChange} onRestart={onRestart} />
     </section>

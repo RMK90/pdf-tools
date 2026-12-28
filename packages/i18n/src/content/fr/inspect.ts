@@ -14,6 +14,12 @@ export const inspect: LocalContent = {
     ],
     faq: [
       {
+        question: 'Les mots sous un rectangle noir sont-ils encore dans le fichier ?',
+        answer:
+          'Vous pouvez le vérifier ici. Si le fichier contient encore des mots sous un rectangle ou une image, le rapport les montre. Il ne trouve ni les mots dans les images, ni ceux qui sont couverts en partie.',
+        next: { text: 'Pour noircir des mots et les supprimer vraiment : {page}', tool: 'redact' },
+      },
+      {
         question: "Qu'est-ce qui ne peut pas être trouvé ?",
         answer:
           'Les mots dans les images, le contenu des pièces jointes, les mots couverts en partie et les images sous un rectangle. Le rapport dit ce qui a été cherché. Il peut y avoir autre chose.',
@@ -27,11 +33,6 @@ export const inspect: LocalContent = {
         question: 'Comment enlever des noms que tout le monde voit ?',
         answer: 'Cet outil ne touche pas aux mots visibles.',
         next: { text: 'Pour les supprimer pour de bon : {page}', tool: 'redact' },
-      },
-      {
-        question: "Puis-je changer le titre ou l'auteur ?",
-        answer: 'Pas ici : cet outil les supprime seulement.',
-        next: { text: 'Pour les corriger ou les remplir : {page}', tool: 'metadata' },
       },
       {
         question: 'Mon fichier est-il envoyé sur un serveur ?',
@@ -64,7 +65,8 @@ export const inspect: LocalContent = {
     working: 'Suppression et vérification…',
     done: 'Votre copie est prête',
     options: {
-      'hidden-text': { label: 'Texte qui ne se voit pas' },
+      'covered-text': { label: 'Texte sous un rectangle ou une image' },
+      'hidden-text': { label: 'Texte caché' },
       'scan-text': { label: 'Texte recherchable des pages scannées' },
       'hidden-layers': { label: 'Calques masqués' },
       comments: { label: 'Commentaires' },
@@ -75,7 +77,7 @@ export const inspect: LocalContent = {
       submit: { label: 'Envoi des données du formulaire' },
       'web-links': { label: 'Liens web' },
       thumbnails: { label: 'Miniatures' },
-      'private-notes': { label: 'Notes privées de programmes' },
+      'private-notes': { label: 'Données laissées par des programmes' },
       answers: { label: 'Réponses dans les champs de formulaire' },
       'faint-text': { label: 'Texte très pâle' },
       'tiny-text': { label: 'Texte très petit' },

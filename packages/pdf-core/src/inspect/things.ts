@@ -75,4 +75,6 @@ export type CleanCopy =
       readonly reason: 'left' | 'changed';
       /** Counted from 0. */
       readonly page?: number;
+      /** What was taken out of that page. A copy that keeps it may pass. */
+      readonly kinds?: readonly Thing[];
     };

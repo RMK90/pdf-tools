@@ -24,7 +24,7 @@ export const redact: LocalContent = {
         answer:
           'Nur, was Sie markieren. Danach sehen Sie, wo dieselben Wörter noch stehen, und können sie auch markieren. Bilder und andere Schreibweisen werden nicht durchsucht.',
         next: {
-          text: 'Kommentare, Anhänge und nicht sichtbaren Text finden Sie hier: {page}',
+          text: 'Text unter Balken, Kommentare und Anhänge finden Sie hier: {page}',
           tool: 'inspect',
         },
       },

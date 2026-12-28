@@ -54,6 +54,7 @@ export function cleanCopy(
     /** Text that people could just see, where the page looks different without it. */
     const paled = new Map<number, readonly Area[]>();
     const texts: Partial<Record<PageText, number>> = {};
+    const onPage = new Map<number, Thing[]>();
     if (choices.some(isPageText))
       for (let at = 0; at < count; at++) {
         // Before a comment goes that covers them.
@@ -63,6 +64,7 @@ export function cleanCopy(
         for (const [thing, letters] of Object.entries(look.going)) {
           if (!isPageText(thing) || !chosen.has(thing)) continue;
           texts[thing] = (texts[thing] ?? 0) + 1;
+          onPage.set(at, [...(onPage.get(at) ?? []), thing]);
           places.push(...letters.map(({ spot }) => spot));
           // What was left to see of them goes too.
           inks.push(...letters.flatMap(({ ink }) => (ink === undefined ? [] : [ink])));
@@ -95,16 +97,22 @@ export function cleanCopy(
       loose.destroy();
     }
 
+    /** What was taken out of the drawing of a page, and so can be the reason. */
+    const kindsOn = (at: number): Thing[] =>
+      onPage.get(at) ??
+      (facts.findings.some(({ thing }) => thing === 'hidden-layers') && chosen.has('hidden-layers')
+        ? ['hidden-layers']
+        : []);
     const after = reopen(bytes);
     try {
       if (after.countPages() !== count) return { outcome: 'refused', reason: 'changed' };
       for (let at = 0; at < count; at++) {
         if (!looksSame(mu, before, after, at, changed.get(at) ?? [], paled.get(at)))
-          return { outcome: 'refused', reason: 'changed', page: at };
+          return { outcome: 'refused', reason: 'changed', page: at, kinds: kindsOn(at) };
         if (hidden.has(at)) {
           const look = lookAtPage(mu, after, at);
           if (look.findings.some(({ thing }) => isPageText(thing) && chosen.has(thing)))
-            return { outcome: 'refused', reason: 'left', page: at };
+            return { outcome: 'refused', reason: 'left', page: at, kinds: kindsOn(at) };
         }
         onProgress(LOOK + CUT + ((at + 1) / count) * (1 - LOOK - CUT));
       }

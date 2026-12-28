@@ -14,6 +14,12 @@ export const inspect: LocalContent = {
     ],
     faq: [
       {
+        question: 'Le parole sotto un riquadro nero sono ancora nel file?',
+        answer:
+          "Qui puoi controllarlo. Se il file contiene ancora parole sotto un riquadro o un'immagine, il rapporto le elenca. Non trova le parole dentro le immagini né quelle coperte solo in parte.",
+        next: { text: 'Per coprire delle parole e toglierle davvero: {page}', tool: 'redact' },
+      },
+      {
         question: 'Che cosa non si può trovare?',
         answer:
           "Le parole dentro le immagini, il contenuto degli allegati, le parole coperte solo in parte e le immagini sotto un riquadro. Il rapporto dice che cosa è stato cercato. Può esserci dell'altro.",
@@ -27,11 +33,6 @@ export const inspect: LocalContent = {
         question: 'Come tolgo i nomi che tutti possono vedere?',
         answer: 'Questo strumento non tocca le parole visibili.',
         next: { text: 'Per eliminarle per sempre: {page}', tool: 'redact' },
-      },
-      {
-        question: "Posso cambiare il titolo o l'autore?",
-        answer: 'Qui no: questo strumento li toglie soltanto.',
-        next: { text: 'Per correggerli o scriverli: {page}', tool: 'metadata' },
       },
       {
         question: 'Il mio file viene caricato su un server?',
@@ -64,7 +65,8 @@ export const inspect: LocalContent = {
     working: 'Rimozione e controllo in corso…',
     done: 'La tua copia è pronta',
     options: {
-      'hidden-text': { label: 'Testo che non si vede' },
+      'covered-text': { label: "Testo sotto un riquadro o un'immagine" },
+      'hidden-text': { label: 'Testo nascosto' },
       'scan-text': { label: 'Testo ricercabile delle pagine scansionate' },
       'hidden-layers': { label: 'Livelli nascosti' },
       comments: { label: 'Commenti' },
@@ -75,7 +77,7 @@ export const inspect: LocalContent = {
       submit: { label: 'Invio dei dati del modulo' },
       'web-links': { label: 'Link web' },
       thumbnails: { label: 'Miniature' },
-      'private-notes': { label: 'Note private di programmi' },
+      'private-notes': { label: 'Dati lasciati dai programmi' },
       answers: { label: 'Risposte nei campi del modulo' },
       'faint-text': { label: 'Testo molto pallido' },
       'tiny-text': { label: 'Testo molto piccolo' },

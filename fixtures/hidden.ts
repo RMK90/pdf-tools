@@ -351,6 +351,25 @@ export function signedPdf(packed = false, hides = false): Uint8Array<ArrayBuffer
   return build(pdf, packed);
 }
 
+/**
+ * White words, and a reused part that the page draws right after it sets the spacing of letters back.
+ * The engine leaves that out when it writes the page anew, and the part looks different. So there is no
+ * copy without the words, and one that keeps them (docs/tools/inspect.md).
+ */
+export function movingPdf(): Uint8Array<ArrayBuffer> {
+  const pdf = new PdfBuilder();
+  const part = pdf.add(
+    `/Type /XObject /Subtype /Form /BBox [0 0 595 842] /Resources << /Font << /F ${pdf.font} >> >>`,
+    Buffer.from(words('A footer that every page has', 60, 40)),
+  );
+  onePage(pdf, {
+    content: `BT 4 Tc /F 14 Tf 60 500 Td (Wide) Tj ET q 0 Tc /Fm Do Q 1 g ${secret}`,
+    images: `/Fm ${part}`,
+  });
+  pdf.setInfo({ Author: 'Miriam Haddad', Trapped: 'False' });
+  return pdf.build();
+}
+
 /** Nothing is hidden here, but it looks alike. */
 export const innocentCases: readonly HiddenCase[] = [
   { name: 'plain', make: paged({}) },

@@ -224,7 +224,7 @@ export const operations: Readonly<Record<ToolRunner['operation'], WorkspaceSetup
 
   inspect: async (engine, task, onProgress) => {
     const { id, name } = oneFile(task);
-    const { things = [] } = task.input;
+    const { things = [], stays = [] } = task.input;
     const result = await engine.cleanCopy(id, things, onProgress);
     if (result.outcome === 'refused') return { report: { type: 'inspect', ...result } };
     const { file, ...done } = result;
@@ -234,7 +234,7 @@ export const operations: Readonly<Record<ToolRunner['operation'], WorkspaceSetup
     return {
       name: resultName(name, '-clean.pdf'),
       blob: file,
-      report: { type: 'inspect', ...done },
+      report: { type: 'inspect', stays, ...done },
     };
   },
 

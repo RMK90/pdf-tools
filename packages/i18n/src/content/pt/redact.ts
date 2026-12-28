@@ -24,7 +24,7 @@ export const redact: LocalContent = {
         answer:
           'Só o que você marcar. Depois você vê onde mais essas palavras aparecem e pode marcá-las. A busca não inclui imagens nem outras formas de escrever.',
         next: {
-          text: 'Para encontrar comentários, anexos e texto que não aparece: {page}',
+          text: 'Para procurar texto debaixo de retângulos, comentários e anexos: {page}',
           tool: 'inspect',
         },
       },

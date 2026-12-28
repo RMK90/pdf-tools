@@ -14,6 +14,15 @@ export const inspect: LocalContent = {
     ],
     faq: [
       {
+        question: 'Stehen die Wörter unter einem schwarzen Balken noch in der Datei?',
+        answer:
+          'Das können Sie hier prüfen. Enthält die Datei noch Wörter unter einem Balken oder Bild, nennt der Bericht sie. Wörter in Bildern und nur teilweise verdeckte Wörter findet er nicht.',
+        next: {
+          text: 'So schwärzen Sie Wörter, damit sie wirklich weg sind: {page}',
+          tool: 'redact',
+        },
+      },
+      {
         question: 'Was lässt sich nicht finden?',
         answer:
           'Wörter in Bildern, der Inhalt von Anhängen, nur teilweise verdeckte Wörter und Bilder unter einem Balken. Der Bericht nennt, wonach gesucht wurde. Anderes kann trotzdem da sein.',
@@ -27,11 +36,6 @@ export const inspect: LocalContent = {
         question: 'Wie entferne ich Namen, die alle sehen können?',
         answer: 'Sichtbare Wörter lässt dieses Werkzeug stehen.',
         next: { text: 'So entfernen Sie sie endgültig: {page}', tool: 'redact' },
-      },
-      {
-        question: 'Kann ich Titel oder Autor stattdessen ändern?',
-        answer: 'Hier nicht: Dieses Werkzeug entfernt sie nur.',
-        next: { text: 'Zum Berichtigen oder Ausfüllen: {page}', tool: 'metadata' },
       },
       {
         question: 'Wird meine Datei hochgeladen?',
@@ -64,7 +68,8 @@ export const inspect: LocalContent = {
     working: 'Wird entfernt und geprüft…',
     done: 'Ihre Kopie ist fertig',
     options: {
-      'hidden-text': { label: 'Text, der nicht zu sehen ist' },
+      'covered-text': { label: 'Text unter einem Balken oder Bild' },
+      'hidden-text': { label: 'Versteckter Text' },
       'scan-text': { label: 'Durchsuchbarer Text von Scans' },
       'hidden-layers': { label: 'Ausgeblendete Ebenen' },
       comments: { label: 'Kommentare' },
@@ -75,7 +80,7 @@ export const inspect: LocalContent = {
       submit: { label: 'Formulardaten senden' },
       'web-links': { label: 'Weblinks' },
       thumbnails: { label: 'Miniaturbilder' },
-      'private-notes': { label: 'Private Notizen von Programmen' },
+      'private-notes': { label: 'Von Programmen hinterlassene Daten' },
       answers: { label: 'Antworten in Formularfeldern' },
       'faint-text': { label: 'Sehr blasser Text' },
       'tiny-text': { label: 'Sehr kleiner Text' },

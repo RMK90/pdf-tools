@@ -14,6 +14,12 @@ export const inspect: LocalContent = {
     ],
     faq: [
       {
+        question: 'Are the words under a black box still in the file?',
+        answer:
+          "You can check that here. If a file still holds words under a box or image, the report lists them. It can't find words inside images, or words that are only partly covered.",
+        next: { text: 'To black out words so that they are really gone: {page}', tool: 'redact' },
+      },
+      {
         question: "What can't it find?",
         answer:
           'Words inside images, the content of attached files, words that are only partly covered, and images under a box. The report lists what it looked for. Anything else can still be there.',
@@ -27,11 +33,6 @@ export const inspect: LocalContent = {
         question: 'How do I remove names that everyone can see?',
         answer: 'This tool leaves the visible words alone.',
         next: { text: 'To take them out for good: {page}', tool: 'redact' },
-      },
-      {
-        question: 'Can I change the title or author instead?',
-        answer: 'Not here. This tool only removes them.',
-        next: { text: 'To correct them or fill them in: {page}', tool: 'metadata' },
       },
       {
         question: 'Is my file uploaded?',
@@ -65,7 +66,8 @@ export const inspect: LocalContent = {
     working: 'Removing and checking…',
     done: 'Your copy is ready',
     options: {
-      'hidden-text': { label: 'Text that does not show' },
+      'covered-text': { label: 'Text under a box or image' },
+      'hidden-text': { label: 'Hidden text' },
       'scan-text': { label: 'Searchable text of scanned pages' },
       'hidden-layers': { label: 'Hidden layers' },
       comments: { label: 'Comments' },
@@ -76,7 +78,7 @@ export const inspect: LocalContent = {
       submit: { label: 'Sending form data' },
       'web-links': { label: 'Web links' },
       thumbnails: { label: 'Thumbnails' },
-      'private-notes': { label: 'Private notes of programs' },
+      'private-notes': { label: 'Data left by programs' },
       answers: { label: 'Answers in form fields' },
       'faint-text': { label: 'Very pale text' },
       'tiny-text': { label: 'Very small text' },

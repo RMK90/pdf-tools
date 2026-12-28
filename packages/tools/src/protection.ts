@@ -48,6 +48,7 @@ export const inspect: ToolDefinition = {
   next: ['redact', 'protect', 'compress'],
   // Each is a tick in the report, by the name that the engine has for it.
   options: z.strictObject({
+    'covered-text': z.boolean().default(true),
     'hidden-text': z.boolean().default(true),
     'scan-text': z.boolean().default(false),
     'hidden-layers': z.boolean().default(true),

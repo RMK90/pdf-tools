@@ -468,6 +468,7 @@ export const fr = typeset({
   ),
   'inspect.signed':
     'Ce fichier est signé numériquement. La copie ne le sera pas, car elle est modifiée.',
+  'inspect.kinds': 'Ce qui a été trouvé',
   'inspect.people': 'Ce qui peut révéler quelque chose sur des personnes',
   'inspect.actions': 'Ce que le fichier peut faire',
   'inspect.hard': 'Difficile à voir',
@@ -486,6 +487,7 @@ export const fr = typeset({
   'inspect.cannot.other': "Tout ce qui n'est pas dans la liste ci-dessus",
   'inspect.versions': 'Versions précédentes du fichier',
   'inspect.versionsNote': 'La copie ne les contient jamais.',
+  'inspect.coveredNote': 'Ces mots ne se voient pas, mais on peut encore les copier.',
   'inspect.commentsNote': "Sans eux, ces pages changent d'aspect.",
   'inspect.scanNote':
     'Il permet de chercher dans un scan. Sans lui, les mots ne peuvent plus être trouvés ni copiés.',
@@ -505,11 +507,17 @@ export const fr = typeset({
   'inspect.copy': 'Copier le rapport en texte',
   'inspect.notCopied': 'Ce navigateur a bloqué la copie.',
   'inspect.removed': 'Supprimé',
+  'inspect.stays': 'Toujours dans le fichier',
   'inspect.refused': "Pas de fichier, car il n'a pas passé notre vérification",
   'inspect.left': "Une partie du texte caché de la page {page} n'a pas pu être supprimée.",
   'inspect.changed': "La page {page} aurait changé d'aspect.",
+  'inspect.leftBy': "Sur la page {page}, ceci n'a pas pu être supprimé entièrement : {kind}.",
+  'inspect.changedBy': "Sans ceci, la page {page} aurait changé d'aspect : {kind}.",
   'inspect.changedFile': 'Les pages auraient changé.',
   'inspect.advice': "Supprimez moins d'éléments et réessayez. Votre original n'est pas modifié.",
+  'inspect.keepNote':
+    "Vous pouvez enregistrer une copie qui le garde. Votre original n'est pas modifié.",
+  'inspect.keep': 'Enregistrer une copie qui le garde',
   'inspect.name.creator': 'Créé avec',
   'inspect.name.producer': 'Enregistré avec',
   'inspect.name.created': 'Date de création',

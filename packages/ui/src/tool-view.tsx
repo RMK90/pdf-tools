@@ -6,7 +6,7 @@ import {
   type Locale,
   type ToolLabels,
 } from '@pdf-tools/i18n/words';
-import type { DocumentProperties, FormValues, PicturePixels } from '@pdf-tools/pdf-core';
+import type { DocumentProperties, FormValues, PicturePixels, Thing } from '@pdf-tools/pdf-core';
 import type { FrameTool, PageGridSetup, ToolRunner } from '@pdf-tools/tools';
 import { render, type ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useMemo, useState } from 'preact/hooks';
@@ -22,7 +22,7 @@ import type { PhotoWork } from './id-photo-plan.ts';
 import { cropTarget, startCrop, type CropTarget } from './picture-crop.ts';
 import { PictureCropStage } from './picture-crop-stage.tsx';
 import type { Box } from './placement.ts';
-import { chosenThings, inspectProblem, type InspectProblem } from './inspect-report.ts';
+import { inspectInput, inspectProblem, mayKeep, type InspectProblem } from './inspect-report.ts';
 import { InspectTool } from './inspect-tool.tsx';
 import { addBoxes, noBoxes, redactMarks } from './redact-boxes.ts';
 import { RedactTool } from './redact-tool.tsx';
@@ -196,6 +196,14 @@ function ToolView({
     const input = inputOf();
     if (input !== undefined) void model.start(options, input);
   };
+  /** A copy without some kinds did not pass. The next one keeps them. */
+  const startKeeping = (kinds: readonly Thing[]) => {
+    const { inspection } = state;
+    if (inspection === undefined) return;
+    const kept = { ...options, ...Object.fromEntries(kinds.map((kind) => [kind, false])) };
+    setOptions(kept);
+    void model.start(kept, inspectInput(inspection, kept));
+  };
   /** Undefined when something is still missing, which the interface then says. */
   const inputOf = (): WorkInput | undefined => {
     if (tool.run.stage === 'sign') return { stamps: signingInput(signing) };
@@ -207,7 +215,7 @@ function ToolView({
     }
     if (tool.run.stage === 'inspect') {
       const { inspection } = state;
-      return inspection === undefined ? undefined : { things: chosenThings(inspection, options) };
+      return inspection === undefined ? undefined : inspectInput(inspection, options);
     }
     if (tool.run.editsProperties === true) {
       return shownProperties === undefined ? undefined : { properties: shownProperties };
@@ -582,6 +590,13 @@ function ToolView({
         <Answer
           model={model}
           report={job.report}
+          labels={labels}
+          onKeep={
+            job.report.type === 'inspect' &&
+            mayKeep(state.inspection, options, job.report.kinds ?? [])
+              ? startKeeping
+              : undefined
+          }
           onChange={() => {
             model.edit();
           }}

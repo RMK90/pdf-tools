@@ -46,6 +46,8 @@ export interface WorkInput {
   readonly marks?: readonly RedactMark[];
   /** What the copy leaves out. */
   readonly things?: readonly Thing[];
+  /** What it still holds, for the result to say. */
+  readonly stays?: readonly StayingThing[];
   /** For stamps made of a picture. */
   readonly picture?: PicturePixels;
 }
@@ -192,11 +194,17 @@ export interface RefusedReport {
   readonly reason: 'left' | 'changed';
 }
 
-/** What a copy leaves out, in numbers. */
+export interface StayingThing {
+  readonly thing: Thing;
+  readonly count: number;
+}
+
+/** What a copy leaves out, and what it still holds, in numbers. */
 export interface InspectedReport {
   readonly type: 'inspect';
   readonly outcome: 'done';
   readonly removed: Removed;
+  readonly stays: readonly StayingThing[];
   readonly wasSigned: boolean;
 }
 
@@ -207,6 +215,8 @@ export interface RefusedCopy {
   readonly reason: 'left' | 'changed';
   /** Counted from 0. */
   readonly page?: number;
+  /** What was taken out of that page. A copy that keeps it may pass. */
+  readonly kinds?: readonly Thing[];
 }
 
 /** What compressing did. Stays in the frame, like everything about a document. */

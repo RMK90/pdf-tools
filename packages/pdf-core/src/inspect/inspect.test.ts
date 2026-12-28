@@ -6,6 +6,7 @@ import {
   hiddenCases,
   innocentCases,
   layerCases,
+  movingPdf,
   signedPdf,
 } from '../../../../fixtures/hidden.ts';
 import { PdfBuilder } from '../../../../fixtures/builder.ts';
@@ -225,6 +226,21 @@ describe('a copy', () => {
       expect(removed, name).toEqual({});
       expect(kinds(report(bytes)), name).toEqual([thing]);
     }
+  });
+
+  it('names the kind that would change a page, and works without it', async () => {
+    const file = movingPdf();
+    expect(await clean(file, start)).toEqual({
+      outcome: 'refused',
+      reason: 'changed',
+      page: 0,
+      kinds: ['hidden-text'],
+    });
+    const { bytes } = await cleaned(
+      file,
+      start.filter((thing) => thing !== 'hidden-text'),
+    );
+    expect(whereIs(bytes, 'Miriam')).toEqual([]);
   });
 
   it('is not signed any more, and says so', async () => {
