@@ -87,9 +87,18 @@ export const mayKeep = (
   kinds.length > 0 &&
   chosenThings(inspection, options).some((thing) => !kinds.includes(thing));
 
-/** A property such as "Trapped: False" says nothing about anyone. It is there when all are shown. */
-export const saysNothing = ({ thing, text, name }: Finding): boolean =>
-  thing === 'properties' && name !== 'XMP' && /^(?:true|false|unknown|\d?)$/i.test(text.trim());
+/** What programs write down for one another: numbers of files, steps, fonts, descriptions of the format. */
+const FOR_PROGRAMS =
+  /^(?:(?:xmpMM|xapMM|stEvt|stRef|stFnt|stDim|pdfa\w+|pdfuaid|xmpGImg|xmpTPg|ExtensisFontSense|crossmark|adhocwf|dam|desc):.+|x[am]p:(?:MetadataDate|templateVersion)|dc:(?:format|type|language|element-refinement)|GTS_PDFX\w+|PDFVersion|ContentTypeId)$/;
+/** Among those, what can name a person's computer or folder. */
+const TELLS_A_PLACE = /path|href/i;
+const isForPrograms = (name: string) => FOR_PROGRAMS.test(name) && !TELLS_A_PLACE.test(name);
+
+/** Says nothing about anyone, such as "Trapped: False". It is there when all are shown. */
+export const saysNothing = ({ thing, text, name = '' }: Finding): boolean =>
+  thing === 'properties' &&
+  name !== 'XMP' &&
+  (isForPrograms(name) || /^(?:true|false|unknown|\d?)$/i.test(text.trim()));
 
 export type InspectProblem = 'inspect.wait' | 'inspect.nothing';
 
@@ -112,17 +121,26 @@ const NAMES: Readonly<Record<string, PlainKey>> = {
   'dc:description': 'properties.subject',
   Keywords: 'properties.keywords',
   'pdf:Keywords': 'properties.keywords',
+  'dc:subject': 'properties.keywords',
   Creator: 'inspect.name.creator',
   'xmp:CreatorTool': 'inspect.name.creator',
   Producer: 'inspect.name.producer',
   'pdf:Producer': 'inspect.name.producer',
   CreationDate: 'inspect.name.created',
   'xmp:CreateDate': 'inspect.name.created',
+  'pdf:CreationDate': 'inspect.name.created',
   ModDate: 'inspect.name.changed',
   'xmp:ModifyDate': 'inspect.name.changed',
+  'pdf:ModDate': 'inspect.name.changed',
+  'dc:modified': 'inspect.name.changed',
 };
-export const nameKey = (name: string): PlainKey | undefined =>
-  Object.hasOwn(NAMES, name) ? NAMES[name] : undefined;
+/** A word of ours, or the name in the file without the prefix that says who defined it. */
+export function nameOf(name: string): { readonly key: PlainKey } | { readonly text: string } {
+  // "xap" is what "xmp" was called at first.
+  const key = Object.entries(NAMES).find(([known]) => known === name.replace(/^xap:/, 'xmp:'))?.[1];
+  if (key !== undefined) return { key };
+  return { text: isForPrograms(name) ? name : name.replace(/^[\w.-]+:(?=\S)/, '') };
+}
 
 /** "D:20240131093000+01'00'" or "2024-01-31T09:30:00+01:00", as it was on the clock there. */
 export function dateIn(text: string): Date | undefined {
