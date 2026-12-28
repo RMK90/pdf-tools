@@ -1,16 +1,16 @@
 ---
-import { legalPages, type Page } from '@pdf-tools/tools';
+import type { Page } from '@pdf-tools/tools';
+import GuidesPage from '../../../components/GuidesPage.astro';
 import LegalPage from '../../../components/LegalPage.astro';
 import ToolPage from '../../../components/ToolPage.astro';
 import { pages } from '../../../lib/site.ts';
 
 export function getStaticPaths() {
   return pages.flatMap((page) => {
-    const { locale, tool, variant, legal } = page;
-    const slugs = variant ? undefined : (tool ?? legalPages.find(({ id }) => id === legal))?.slugs;
-    return slugs === undefined
+    const [locale, slug, below] = page.path.split('/').filter(Boolean);
+    return slug === undefined || below !== undefined
       ? []
-      : [{ params: { locale, slug: slugs[locale] }, props: { page } }];
+      : [{ params: { locale, slug }, props: { page } }];
   });
 }
 
@@ -21,4 +21,6 @@ interface Props {
 const { page } = Astro.props;
 ---
 
-{page.legal === undefined ? <ToolPage page={page} /> : <LegalPage page={page} legal={page.legal} />}
+{page.tool && <ToolPage page={page} />}
+{page.legal && <LegalPage page={page} legal={page.legal} />}
+{page.isGuideList && <GuidesPage page={page} />}

@@ -126,6 +126,19 @@ export interface IdPhotoStart {
   readonly isForm?: true;
 }
 
+/** An article about what we measured ourselves, see docs/GUIDES.md. */
+export interface GuideDefinition {
+  readonly id: string;
+  /** In the languages that have it. */
+  readonly slugs: Slugs;
+  /** The tools whose pages lead to it. */
+  readonly tools: readonly string[];
+  /** The day on which its figures were counted last, as "2026-12-29". */
+  readonly checked: string;
+  /** As "stagingOnly" of a tool. */
+  readonly stagingOnly?: true;
+}
+
 export interface ToolDefinition {
   /** Stable identifier, for example "merge". */
   readonly id: string;

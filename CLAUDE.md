@@ -189,6 +189,7 @@ A tool that runs in the browser also needs an end-to-end test that uses `expectN
 - A tool with `variants` says in `variantsAre` whether they are sizes or formats. The links between the tool and its pages, and the search on the home page, follow from the registry. `e2e/crawl.spec.ts` checks that every page is two clicks from its home page at most.
 - A page that people ask for in some languages alone names them in `only` (D-160).
 - Pages for ID photos (`variants` with `idPhoto`): sizes, sources and grades in `packages/tools/src/id-photos/data.ts`, see `docs/tools/id-photos.md`. They never say that an office takes a photo, see "ID photos" in `docs/KEYWORDS.md`. `stagingOnly` on a page of a tool keeps that page out of the public build. A document stands once in its country, with its other sizes as `alternates`, and the number of countries is written `{countries}`.
+- Guides are articles on what we measured ourselves, in English and Arabic: `docs/GUIDES.md` (D-186).
 - Long tables of a tool get a page of their own, without a tool: `tables` of a page in the registry, such as the photo sizes by country (D-172).
 - Each such page has `details` and questions that are true for it alone. Every figure on it comes from measured data: `docs/tools/measured-sizes.md`. A test fails if two pages say too much alike.
 

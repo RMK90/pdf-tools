@@ -1,0 +1,99 @@
+---
+import { guideWords, hasGuides, longDate } from '@pdf-tools/i18n';
+import type { Page } from '@pdf-tools/tools';
+import Base from '../layouts/Base.astro';
+import HeadingText from './HeadingText.astro';
+import LinkedText from './LinkedText.astro';
+import { contentOf, guideListPage, guideTextOf, toolPage } from '../lib/site.ts';
+
+interface Props {
+  page: Page;
+}
+
+const { page } = Astro.props;
+const { locale, guide } = page;
+const list = guideListPage(locale);
+if (guide === undefined || list === undefined || !hasGuides(locale))
+  throw new Error(`"${page.id}" is not a guide`);
+const text = guideTextOf(page);
+const { caption, head, rows } = text.table;
+const day = longDate(locale, new Date(`${guide.checked}T12:00:00Z`));
+const [before, after] = guideWords[locale].checked.split('{date}');
+---
+
+<Base page={page} text={contentOf(page)}>
+  <article class="page pt-4 pb-10 sm:pt-6" data-guide-text>
+    <div class="measure">
+      <p class="text-sm font-medium">
+        <a href={encodeURI(list.path)} class="text-link">
+          {contentOf(list).h1}
+        </a>
+      </p>
+      <h1 class="title mt-1 text-2xl sm:text-3xl">
+        <HeadingText text={text.h1} />
+      </h1>
+      <p class="mt-2 text-(--color-text-muted)">{text.intro}</p>
+      <div class="card mt-3 overflow-hidden">
+        <table class="w-full text-sm" data-found>
+          <caption class="px-3 py-1.5 text-start text-xs text-(--color-text-muted) sm:text-sm">
+            {caption}
+          </caption>
+          <thead class="bg-(--color-surface-raised)">
+            <tr>
+              <th scope="col" class="px-3 py-1.5 text-start font-semibold">
+                {head[0]}
+              </th>
+              <th scope="col" class="px-3 py-1.5 text-end font-semibold whitespace-nowrap">
+                {head[1]}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(([name, count]) => (
+              <tr class="border-t border-(--color-border)">
+                <th scope="row" class="px-3 py-1 text-start font-normal">
+                  {name}
+                </th>
+                <td class="px-3 py-1 text-end tabular-nums">{count}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 text-sm text-(--color-text-muted)">
+        {before}
+        <time datetime={guide.checked}>{day}</time>
+        {after}
+      </p>
+      {text.sections.map(({ id, heading, body, next }) => (
+        <section aria-labelledby={id}>
+          <h2 id={id} class="mt-8 text-2xl">
+            <HeadingText text={heading} />
+          </h2>
+          {body.map((part) =>
+            typeof part === 'string' ? (
+              <p class="mt-3">{part}</p>
+            ) : (
+              <ul class="mt-3 list-disc space-y-1.5 ps-6">
+                {part.map((point) =>
+                  typeof point === 'string' ? (
+                    <li>{point}</li>
+                  ) : (
+                    <li>
+                      <strong>{point[0]}:</strong> {point[1]}
+                    </li>
+                  ),
+                )}
+              </ul>
+            ),
+          )}
+          {next && (
+            <p class="mt-3">
+              <LinkedText text={next.text} to={toolPage(next.tool, locale)} />
+            </p>
+          )}
+        </section>
+      ))}
+    </div>
+  </article>
+</Base>

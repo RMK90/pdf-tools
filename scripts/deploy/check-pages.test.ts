@@ -114,6 +114,19 @@ test('refuses a page to which fewer than two pages of its language lead', () => 
   expect(check(files)).toEqual(['en/sizes/index.html has links from 1 page, expected 2']);
 });
 
+test('a guide is an article, and no other kind of page', () => {
+  const guided = wanted.map((page) =>
+    page.id === 'sizes' ? { ...page, guide: { id: 'g' } as Page['guide'] & object } : page,
+  );
+  const checkGuides = (files: ReadonlyMap<string, string>) =>
+    checkPages(files, guided, { origin, defaultLocale: 'en', siteName: 'Name', hasSitemap: true });
+  const files = build();
+  expect(checkGuides(files)).toHaveLength(2);
+  for (const path of Object.values(alternates))
+    files.set(fileOf(path), (files.get(fileOf(path)) ?? '').replace('"WebPage"', '"Article"'));
+  expect(checkGuides(files)).toEqual([]);
+});
+
 test('refuses a page that is missing', () => {
   const files = build();
   files.delete('en/sizes/index.html');

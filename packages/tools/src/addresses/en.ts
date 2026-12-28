@@ -64,6 +64,8 @@ export const en: Addresses = {
   'crop-image/photo-signature': 'photo-and-signature-resize',
   redact: 'redact-pdf',
   inspect: 'sanitize-pdf',
+  guides: 'guides',
+  'guides/pdf-metadata': 'what-metadata-does-a-pdf-have',
   privacy: 'privacy',
   terms: 'terms',
   about: 'about',

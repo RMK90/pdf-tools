@@ -15,7 +15,15 @@ import Message from '../components/Message.astro';
 import { buildJsonLd, serialiseJsonLd } from '../lib/json-ld.ts';
 import { TOP_COLOUR } from '../lib/colours.ts';
 import { manifestPath } from '../lib/manifest.ts';
-import { absoluteUrl, config, defaultLocale, revision, sourceUrl } from '../lib/site.ts';
+import {
+  absoluteUrl,
+  config,
+  contentOf,
+  defaultLocale,
+  guideListPage,
+  revision,
+  sourceUrl,
+} from '../lib/site.ts';
 import { SHARE_SIZE, shareAlt, sharePath } from '../lib/share.ts';
 import '../styles/global.css';
 
@@ -36,8 +44,15 @@ const sourceLink = createPartsTranslator(locale)('footer.source', {
 const url = absoluteUrl(page.path);
 const title = `${text.title} | ${SITE_NAME}`;
 const fallback = alternates[defaultLocale];
+const guideList = guideListPage(locale);
 const jsonLd = buildJsonLd({
-  ...(page.legal || page.tablesOf ? { type: 'WebPage' as const } : {}),
+  ...(page.guide && {
+    guide: {
+      checked: page.guide.checked,
+      publisher: { name: SITE_NAME, url: absoluteUrl('/') },
+    },
+  }),
+  ...(page.legal || page.tablesOf || page.isGuideList ? { type: 'WebPage' as const } : {}),
   url,
   locale,
   name: page.id === 'home' ? SITE_NAME : text.title,
@@ -130,6 +145,11 @@ const jsonLd = buildJsonLd({
         <a href="/THIRD_PARTY_NOTICES.txt" class="text-link">
           {t('footer.notices')}
         </a>
+        {guideList && (
+          <a href={encodeURI(guideList.path)} class="text-link">
+            {contentOf(guideList).h1}
+          </a>
+        )}
         <LegalLink page="about" locale={locale} class="text-link">
           {t('footer.about')}
         </LegalLink>
