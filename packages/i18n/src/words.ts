@@ -15,5 +15,6 @@ export {
   createTranslator,
   useCatalogue,
   type MessageKey,
+  type PlainKey,
   type Translate,
 } from './translate.ts';

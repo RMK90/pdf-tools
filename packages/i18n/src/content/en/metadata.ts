@@ -22,6 +22,10 @@ export const metadata: LocalContent = {
         question: "What isn't removed?",
         answer:
           'Anything on the pages: names in the text, signatures, comments and their authors, form fields, bookmarks and attachments. Check those before you share the file.',
+        next: {
+          text: 'To see comments, attachments and hidden text, and remove them: {page}',
+          tool: 'inspect',
+        },
       },
       {
         question: 'Why did another program show a different title?',

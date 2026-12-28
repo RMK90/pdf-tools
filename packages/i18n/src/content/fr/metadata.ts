@@ -22,6 +22,10 @@ export const metadata: LocalContent = {
         question: "Qu'est-ce qui n'est pas supprimé ?",
         answer:
           'Ce qui est sur les pages : les noms dans le texte, les signatures, les commentaires avec leur auteur, les champs, les signets et les pièces jointes. Vérifiez-les avant de partager le fichier.',
+        next: {
+          text: 'Pour voir les commentaires, pièces jointes et textes cachés, et les supprimer : {page}',
+          tool: 'inspect',
+        },
       },
       {
         question: 'Pourquoi un autre programme affichait-il un autre titre ?',

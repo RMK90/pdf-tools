@@ -1571,6 +1571,92 @@ html:has(.files-sheet[open]) {
   outline-offset: -3px;
 }
 
+.inspect,
+.inspect-group,
+.inspect-kind,
+.fold-content:has(> .inspect-kind) {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+.inspect {
+  gap: var(--space-4);
+}
+.inspect :is(h2, h3, p, ul) {
+  margin: 0;
+}
+.inspect :is(h2, h3) {
+  color: var(--color-text-muted);
+  font-size: var(--text-body);
+}
+.inspect-count {
+  font-size: var(--text-large);
+  font-weight: 700;
+}
+.inspect-count:empty {
+  position: absolute;
+}
+.inspect-looking {
+  display: grid;
+  gap: var(--space-1);
+}
+.inspect-kind {
+  padding-block-end: var(--space-2);
+  border-block-end: 1px solid var(--color-border);
+}
+.inspect-title {
+  font-weight: 700;
+}
+.inspect-number {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+.inspect-kind > .button {
+  justify-self: start;
+}
+.inspect-kind > ul {
+  padding: 0;
+  list-style: none;
+}
+.inspect-kind > ul > li {
+  overflow-wrap: anywhere;
+}
+.inspect-kind li > .inspect-words {
+  display: block;
+  padding: var(--space-1) var(--space-2);
+}
+.inspect-words {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+.inspect-kind li > button {
+  display: grid;
+  inline-size: 100%;
+  min-block-size: var(--size-control);
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  background: none;
+  border: 0;
+  border-inline-start: 4px solid var(--color-border);
+  cursor: pointer;
+}
+.inspect-kind li > button[aria-current='true'] {
+  background: var(--color-surface-pressed);
+  border-inline-start-color: var(--color-accent);
+}
+.inspect-kind li > button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -3px;
+}
+.inspect-plain {
+  padding-inline-start: 1.25em;
+}
+
 .sign-pad-box,
 .sign-image {
   display: grid;

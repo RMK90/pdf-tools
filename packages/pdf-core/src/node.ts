@@ -60,11 +60,13 @@ export function openFile(path: string): OpenFile {
 export type { PageCrop, SeenBox } from './crop.ts';
 export type { DocumentProperties } from './properties.ts';
 export {
+  isPageText,
   things,
   type CleanCopy,
   type Finding,
   type Inspected,
   type InspectedPages,
+  type PageText,
   type Removed,
   type Thing,
 } from './inspect/things.ts';

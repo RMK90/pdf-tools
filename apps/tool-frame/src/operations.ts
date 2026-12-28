@@ -1,10 +1,13 @@
 import {
   EngineError,
+  isPageText,
   type CompressPreset,
   type DocumentId,
   type OnProgress,
   type RemoteEngine,
+  type PageText,
   type SaveOptions,
+  type Thing,
   type Trace,
 } from '@pdf-tools/pdf-core';
 import type { ToolRunner } from '@pdf-tools/tools';
@@ -216,6 +219,22 @@ export const operations: Readonly<Record<ToolRunner['operation'], WorkspaceSetup
       name: resultName(name, '-redacted.pdf'),
       blob: file,
       report: { type: 'redact', ...found },
+    };
+  },
+
+  inspect: async (engine, task, onProgress) => {
+    const { id, name } = oneFile(task);
+    const { things = [] } = task.input;
+    const result = await engine.cleanCopy(id, things, onProgress);
+    if (result.outcome === 'refused') return { report: { type: 'inspect', ...result } };
+    const { file, ...done } = result;
+    // Text is no entry of the file. The engine looked for it again itself.
+    const without = things.filter((thing): thing is Exclude<Thing, PageText> => !isPageText(thing));
+    await checked(engine, file, { without }, id);
+    return {
+      name: resultName(name, '-clean.pdf'),
+      blob: file,
+      report: { type: 'inspect', ...done },
     };
   },
 

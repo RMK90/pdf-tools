@@ -62,11 +62,13 @@ export type { Left, Promised, Trace } from './look-again/index.ts';
 export type { SizedParts } from './parts-by-size.ts';
 export type { DocumentProperties } from './properties.ts';
 export {
+  isPageText,
   things,
   type CleanCopy,
   type Finding,
   type Inspected,
   type InspectedPages,
+  type PageText,
   type Removed,
   type Thing,
 } from './inspect/things.ts';

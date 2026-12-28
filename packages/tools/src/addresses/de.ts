@@ -62,5 +62,6 @@ export const de: Addresses = {
   'crop-image/id-photo': 'passbild-zuschneiden',
   'crop-image/us-visa': 'visum-foto-usa',
   redact: 'pdf-schwaerzen',
+  inspect: 'pdf-metadaten-auslesen',
   about: 'ueber-uns',
 };

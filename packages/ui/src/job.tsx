@@ -4,6 +4,7 @@ import { useId, useLayoutEffect, useRef } from 'preact/hooks';
 import { formatBytes, formatSaving } from './format.ts';
 import { CompareView } from './compare-view.tsx';
 import { CropReportView } from './crop-report.tsx';
+import { InspectedReportView, InspectRefusal } from './inspect-tool.tsx';
 import { BeforeAfter, MadeFile, MadeFiles } from './made.tsx';
 import type { IdPhotoMode } from './id-photo-mode.ts';
 import type { PhotoState } from './id-photo-plan.ts';
@@ -70,6 +71,7 @@ export function Answer({ model, report, onChange, onRestart }: AnswerProps) {
     if (report.type === 'repair') return t(`repair.title.${report.outcome}`);
     if (report.type === 'text') return t('text.title.none');
     if (report.type === 'redact') return t('redact.refused');
+    if (report.type === 'inspect') return t('inspect.refused');
     return report.total === 0
       ? t('compare.title.same')
       : t('compare.title.different', { count: report.total });
@@ -80,6 +82,7 @@ export function Answer({ model, report, onChange, onRestart }: AnswerProps) {
       {report.type === 'repair' && <RepairReportView report={report} />}
       {report.type === 'text' && <TextReportView report={report} />}
       {report.type === 'redact' && <RedactRefusal reason={report.reason} />}
+      {report.type === 'inspect' && <InspectRefusal {...report} />}
       {report.type === 'compare' && <CompareView report={report} model={model} />}
       <GoOn onChange={onChange} onRestart={onRestart} />
     </section>
@@ -207,7 +210,13 @@ export function Result(props: ResultProps) {
 }
 
 /** What came of the work, in words. */
-function ResultWords({ job: { bytes, report }, onAsPictures, idPhoto, photo }: ResultProps) {
+function ResultWords({
+  job: { bytes, report },
+  labels,
+  onAsPictures,
+  idPhoto,
+  photo,
+}: ResultProps) {
   const { locale, t, parts } = useLanguage();
   const size = <bdi>{formatBytes(locale, bytes)}</bdi>;
   if (report === undefined) return <p class="hint">{size}</p>;
@@ -244,6 +253,8 @@ function ResultWords({ job: { bytes, report }, onAsPictures, idPhoto, photo }: R
           />
         </p>
       );
+    case 'inspect':
+      return <InspectedReportView report={report} labels={labels.options} />;
     case 'redact':
     case 'text':
       return null;

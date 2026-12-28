@@ -16,15 +16,21 @@ export const things = [
   'thumbnails',
   'private-notes',
   'answers',
+  // A guess, because the limits are ours: text that people hardly see.
+  'faint-text',
+  'tiny-text',
 ] as const;
 export type Thing = (typeof things)[number];
 
-/**
- * Something in a file. Beside the things: layers that everyone sees, and text that people hardly see,
- * which is a guess, because the limits are ours.
- */
+/** Those that are words on a page. The rest are entries of the file. */
+const pageTexts = ['hidden-text', 'scan-text', 'faint-text', 'tiny-text'] as const;
+export type PageText = (typeof pageTexts)[number];
+export const isPageText = (thing: string): thing is PageText =>
+  pageTexts.some((one) => one === thing);
+
+/** Something in a file. Beside the things: layers that everyone sees. */
 export interface Finding {
-  readonly thing: Thing | 'shown-layers' | 'faint-text' | 'tiny-text';
+  readonly thing: Thing | 'shown-layers';
   /** The words, the address, the name of the file, the first lines of the script. */
   readonly text: string;
   /** Which of the properties, or which kind of comment, by its name in the file. */

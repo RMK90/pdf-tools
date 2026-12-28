@@ -42,7 +42,7 @@ export const metadata: ToolDefinition = {
   id: 'metadata',
   slugs: slugsOf('metadata'),
   group: 'protect',
-  related: ['protect', 'redact', 'flatten', 'header-footer', 'compress'],
+  related: ['inspect', 'redact', 'protect', 'header-footer', 'compress'],
   next: ['protect', 'compress'],
   options: z.strictObject({ what: z.enum(['edit', 'remove']).default('edit') }),
   run: { kind: 'browser', operation: 'metadata', minFiles: 1, editsProperties: true },

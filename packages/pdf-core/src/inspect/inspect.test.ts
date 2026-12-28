@@ -11,12 +11,12 @@ import {
 import { fixture } from '../../../../fixtures/index.ts';
 import { whereIs } from '../../test/second-reader.ts';
 import { bytesSource, createMupdfEngine, things, type Finding, type Thing } from '../node.ts';
-import type { Trace } from '../look-again/index.ts';
+import { isPageText, type PageText } from './things.ts';
 
 const engine = createMupdfEngine();
 const everything: readonly Thing[] = things;
 /** What stays unless somebody asks. */
-const asked = new Set<Thing>(['web-links', 'answers', 'scan-text']);
+const asked = new Set<Thing>(['web-links', 'answers', 'scan-text', 'faint-text', 'tiny-text']);
 const start = things.filter((thing) => !asked.has(thing));
 
 function report(file: Uint8Array, password?: string): readonly Finding[] {
@@ -70,6 +70,8 @@ const expected: Readonly<Record<string, Finding['thing'] | undefined>> = {
   'layer-in-drawing': 'hidden-layers',
   'layer-of-drawing': 'hidden-layers',
   'layer-by-rule': 'hidden-layers',
+  'text-almost-white': 'faint-text',
+  'text-tiny': 'tiny-text',
 };
 
 describe('what a file holds that its pages do not show', () => {
@@ -87,9 +89,7 @@ describe('what a file holds that its pages do not show', () => {
         expect(removed).toEqual({ [thing]: 1 });
         expect(whereIs(bytes, HIDDEN)).toEqual([]);
         expect(kinds(report(bytes)).filter((one) => one !== 'shown-layers')).toEqual([]);
-        const traces = things.filter(
-          (one): one is Thing & Trace => one !== 'hidden-text' && one !== 'scan-text',
-        );
+        const traces = things.filter((one): one is Exclude<Thing, PageText> => !isPageText(one));
         const promised = { without: traces };
         expect(await engine.lookAgain([{ source: bytesSource(bytes), promised }])).toEqual([]);
       });
@@ -127,7 +127,7 @@ describe('what a file holds that its pages do not show', () => {
     ] as const) {
       const file = harderCases.find((one) => one.name === name)?.make() ?? new Uint8Array();
       expect(kinds(report(file))).toEqual([thing]);
-      const { bytes } = await cleaned(file);
+      const { bytes } = await cleaned(file, start);
       expect(whereIs(bytes, HIDDEN)).not.toEqual([]);
     }
   });

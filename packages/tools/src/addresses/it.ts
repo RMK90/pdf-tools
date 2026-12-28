@@ -62,5 +62,6 @@ export const it: Addresses = {
   'crop-image/id-photo': 'ritagliare-fototessera',
   'crop-image/us-visa': 'foto-visto-usa',
   redact: 'oscurare-pdf',
+  inspect: 'visualizzare-metadati-pdf',
   about: 'informazioni',
 };

@@ -37,6 +37,43 @@ export const unlock: ToolDefinition = {
   run: { kind: 'browser', operation: 'unlock', minFiles: 1 },
 };
 
+/** Says what the pages do not show, and makes a copy without it, see docs/tools/inspect.md. */
+export const inspect: ToolDefinition = {
+  ...onePdf,
+  id: 'inspect',
+  phase: 2,
+  slugs: slugsOf('inspect'),
+  group: 'protect',
+  related: ['metadata', 'redact', 'protect', 'flatten', 'compress'],
+  next: ['redact', 'protect', 'compress'],
+  // Each is a tick in the report, by the name that the engine has for it.
+  options: z.strictObject({
+    'hidden-text': z.boolean().default(true),
+    'scan-text': z.boolean().default(false),
+    'hidden-layers': z.boolean().default(true),
+    comments: z.boolean().default(true),
+    properties: z.boolean().default(true),
+    attachments: z.boolean().default(true),
+    scripts: z.boolean().default(true),
+    launch: z.boolean().default(true),
+    submit: z.boolean().default(true),
+    'web-links': z.boolean().default(false),
+    thumbnails: z.boolean().default(true),
+    'private-notes': z.boolean().default(true),
+    answers: z.boolean().default(false),
+    'faint-text': z.boolean().default(false),
+    'tiny-text': z.boolean().default(false),
+  }),
+  run: {
+    kind: 'browser',
+    operation: 'inspect',
+    minFiles: 1,
+    stage: 'inspect',
+    needsMoreEngine: true,
+  },
+  stagingOnly: true,
+};
+
 /** Takes out what is under a box, for good, see docs/tools/redact.md. */
 export const redact: ToolDefinition = {
   ...onePdf,
@@ -44,7 +81,7 @@ export const redact: ToolDefinition = {
   phase: 2,
   slugs: slugsOf('redact'),
   group: 'protect',
-  related: ['metadata', 'protect', 'pdf-to-images', 'compare', 'flatten'],
+  related: ['metadata', 'inspect', 'protect', 'pdf-to-images', 'compare'],
   next: ['metadata', 'protect', 'compress'],
   options: z.strictObject({ colour: z.enum(['black', 'white']).default('black') }),
   run: {

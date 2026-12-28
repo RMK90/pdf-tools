@@ -20,7 +20,7 @@
         842
       ],
       "rotation": 0,
-      "text": "A line that everyone sees\n\nZEBRA7431",
+      "text": "A line that everyone sees",
       "links": {
         "internal": 0,
         "external": 0
@@ -30,6 +30,7 @@
     }
   ],
   "found": [
-    "tiny-text | \"ZEBRA7431\" | 0 | 10 29 0 0"
+    "tiny-text | \"ZEBRA7431\" | 0 | 10 29 0 0",
+    "removed | tiny-text | 1"
   ]
 }

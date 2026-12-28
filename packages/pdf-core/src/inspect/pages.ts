@@ -44,8 +44,15 @@ export interface PageLook {
   readonly hidden: readonly Area[];
   /** The page is one large picture, and these words make it searchable. */
   readonly isScan: boolean;
+  /** Letters that people hardly see, by the middle and by all that they paint. */
+  readonly pale: { readonly [thing in 'faint-text' | 'tiny-text']: readonly PaleLetter[] };
   readonly findings: readonly Finding[];
 }
+interface PaleLetter {
+  readonly middle: Area;
+  readonly ink: Area;
+}
+const NO_PALE: PageLook['pale'] = { 'faint-text': [], 'tiny-text': [] };
 
 export function lookAtPage(mu: Mu, document: mupdf.PDFDocument, at: number): PageLook {
   const page = document.loadPage(at);
@@ -53,7 +60,7 @@ export function lookAtPage(mu: Mu, document: mupdf.PDFDocument, at: number): Pag
   try {
     const bounds = page.getBounds() as Area;
     const { glyphs, covers } = glyphsOf(mu, list, bounds);
-    if (glyphs.length === 0) return { hidden: [], isScan: false, findings: [] };
+    if (glyphs.length === 0) return { hidden: [], isScan: false, pale: NO_PALE, findings: [] };
     const { unseen, faint } = unseenOf(mu, list, bounds, glyphs);
     const hidden = new Set(unseen);
     const isGone = (glyph: Glyph) => hidden.has(glyph);
@@ -66,14 +73,16 @@ export function lookAtPage(mu: Mu, document: mupdf.PDFDocument, at: number): Pag
     );
     const say = (thing: Finding['thing'], some: readonly Glyph[]) =>
       finding(thing, some, at, bounds);
+    const [pale, small] = [say('faint-text', faint), say('tiny-text', tiny)];
+    const lettersOf = (some: readonly Glyph[]) => some.map(({ middle, ink }) => ({ middle, ink }));
     return {
       hidden: told.map(({ middle }) => middle),
       isScan,
-      findings: [
-        ...say(isScan ? 'scan-text' : 'hidden-text', told),
-        ...say('faint-text', faint),
-        ...say('tiny-text', tiny),
-      ],
+      pale: {
+        'faint-text': pale.length > 0 ? lettersOf(faint) : [],
+        'tiny-text': small.length > 0 ? lettersOf(tiny) : [],
+      },
+      findings: [...say(isScan ? 'scan-text' : 'hidden-text', told), ...pale, ...small],
     };
   } finally {
     list.destroy();

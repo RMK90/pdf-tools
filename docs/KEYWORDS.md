@@ -442,6 +442,37 @@ From `docs/unseenkit-names-five-languages.md`, researched with Google autocomple
 - images-to-pdf, pdf-to-images, convert-image: `jpg-para-pdf`, `pdf-para-jpg`, `png-para-jpg` and so on, "{A} para {B} online grátis - converter sem cadastro".
 - Home page: "Ferramentas PDF grátis - juntar, comprimir e converter".
 
+## Hidden data
+
+The tool `inspect` (S35), chosen by the planning chat. On staging only until the owner says otherwise.
+
+| Language | Tool | Address | Title | H1 | Also cover |
+| --- | --- | --- | --- | --- | --- |
+| en | inspect | `sanitize-pdf` | Sanitize PDF online free - find and remove hidden data | Find and remove hidden data in a PDF | pdf metadata viewer, pdf hidden text finder, pdf hidden layers, remove hidden information pdf, check pdf for metadata |
+| ar | inspect | `إزالة-البيانات-المخفية-من-pdf` | إزالة البيانات المخفية من ملف PDF - فحص مجاني بدون رفع | افحص ملف PDF وأزل بياناته المخفية | مسح بيانات من ملف pdf، فحص ملف pdf |
+| es | inspect | `ver-metadatos-pdf` | Ver metadatos y datos ocultos de un PDF - online gratis | Ver y quitar los datos ocultos de un PDF | ver metadatos pdf online gratis |
+| pt | inspect | `ver-metadados-pdf` | Ver metadados e dados ocultos de um PDF - online grátis | Ver e remover os dados ocultos de um PDF | - |
+| fr | inspect | `lire-metadonnees-pdf` | Lire les métadonnées et données cachées d'un PDF en ligne | Voir et supprimer les données cachées d'un PDF | lire métadonnées pdf en ligne |
+| de | inspect | `pdf-metadaten-auslesen` | PDF-Metadaten auslesen online - versteckte Daten entfernen | Versteckte Daten in einer PDF finden und entfernen | pdf metadaten anzeigen |
+| it | inspect | `visualizzare-metadati-pdf` | Visualizzare metadati e dati nascosti di un PDF - online | Vedere e rimuovere i dati nascosti di un PDF | verifica metadati pdf |
+
+### What this tool never says
+
+- No verdict on a file: safe, clean, harmless. "Save a clean copy" is about what the button does. A test checks this in every language (`verdicts` in `apps/web/src/lib/writing-rules.ts`), for the page, the labels and the messages.
+- No word of programs that look for viruses: antivirus, malware, threat, "scan for". People do search for "check pdf for virus", so one question on each page answers it: this is no virus check. The word stands there and nowhere else.
+- Not that something was hidden on purpose, or by whom.
+- The report says what was looked for and what was found. With nothing found, the lists of what was looked for and of what cannot be found are in view.
+
+| Language | Never |
+| --- | --- |
+| en | safe, secure, harmless, antivirus, malware, threat, infected, scan for, "is clean", on purpose, deliberately |
+| ar | آمن، سليم، خالٍ، غير ضار، برمجيات خبيثة، تهديد، مضاد، مصاب، ملف نظيف، عمدًا، عن قصد |
+| es | seguro, inofensivo, antivirus, malware, amenaza, infectado, "está limpio", a propósito |
+| pt | seguro, inofensivo, antivírus, malware, ameaça, infectado, "está limpo", de propósito |
+| fr | sûr, sécurisé, inoffensif, antivirus, logiciel malveillant, menace, infecté, "est propre", exprès, volontairement |
+| de | sicher, unbedenklich, harmlos, Antivirus, Schadsoftware, Bedrohung, infiziert, "ist sauber", absichtlich |
+| it | sicuro, innocuo, antivirus, malware, minaccia, infetto, "è pulito", apposta, di proposito |
+
 ## ID photos
 
 Pages under `crop-image`, since S32 (D-166), public since S33. Names, phrases and evidence: `docs/unseenkit-id-photo-pages.md`. Sizes and their sources: `docs/tools/id-photos.md`.

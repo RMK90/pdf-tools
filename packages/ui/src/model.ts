@@ -9,11 +9,14 @@ import type {
   FormValues,
   PicturePixels,
   RedactMark,
+  Removed,
+  Thing,
   RemoteContent,
   SeenBox,
   SizedParts,
   StampPlace,
 } from '@pdf-tools/pdf-core';
+import type { Inspection } from './inspect-report.ts';
 import type { CropState } from './crop.ts';
 import type { Box } from './placement.ts';
 import type { PageEdit, PageNotice, PagesState } from './pages.ts';
@@ -41,6 +44,8 @@ export interface WorkInput {
   readonly cropping?: CropState;
   /** What to take out of the pages. */
   readonly marks?: readonly RedactMark[];
+  /** What the copy leaves out. */
+  readonly things?: readonly Thing[];
   /** For stamps made of a picture. */
   readonly picture?: PicturePixels;
 }
@@ -57,6 +62,8 @@ export interface ToolState {
   readonly form: FormInfo | undefined;
   /** What the file says about itself, for the tool that changes it. */
   readonly properties: DocumentProperties | undefined;
+  /** What the pages do not show, as far as it was looked for. It stays in the frame. */
+  readonly inspection?: Inspection | undefined;
   /** What just happened, for people who cannot see it, or cannot see why. */
   readonly notice: Notice | undefined;
 }
@@ -116,6 +123,7 @@ export type JobState =
         | RepairReport
         | TextReport
         | RedactedReport
+        | InspectedReport
         | CropReport;
     })
   /** The work ended with something to say and no file. */
@@ -123,7 +131,7 @@ export type JobState =
   | { readonly type: 'failed'; readonly code: ToolErrorCode };
 
 /** What a tool can say without a file. */
-export type AnswerReport = RepairReport | TextReport | CompareReport | RefusedReport;
+export type AnswerReport = RepairReport | TextReport | CompareReport | RefusedReport | RefusedCopy;
 
 /** What came of a damaged file. Pages are counted from 0. */
 export type RepairReport = { readonly type: 'repair' } & (
@@ -182,6 +190,23 @@ export interface RefusedReport {
   readonly type: 'redact';
   readonly outcome: 'refused';
   readonly reason: 'left' | 'changed';
+}
+
+/** What a copy leaves out, in numbers. */
+export interface InspectedReport {
+  readonly type: 'inspect';
+  readonly outcome: 'done';
+  readonly removed: Removed;
+  readonly wasSigned: boolean;
+}
+
+/** The copy did not pass its own check, so nobody gets it. */
+export interface RefusedCopy {
+  readonly type: 'inspect';
+  readonly outcome: 'refused';
+  readonly reason: 'left' | 'changed';
+  /** Counted from 0. */
+  readonly page?: number;
 }
 
 /** What compressing did. Stays in the frame, like everything about a document. */

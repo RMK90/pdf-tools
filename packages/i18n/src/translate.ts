@@ -22,6 +22,11 @@ type Values<K extends MessageKey> = {
   readonly [Name in NamesIn<(typeof en)[K]>]: Name extends 'count' ? number : string | number;
 };
 
+/** Messages that say the same every time. */
+export type PlainKey = {
+  [K in MessageKey]: [NamesIn<(typeof en)[K]>] extends [never] ? K : never;
+}[MessageKey];
+
 /** Values are required exactly when the message has placeholders. */
 type Translator<Result> = <K extends MessageKey>(
   key: K,

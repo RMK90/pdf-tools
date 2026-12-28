@@ -102,6 +102,36 @@ function twoVersions(packed = false): Uint8Array<ArrayBuffer> {
   ]);
 }
 
+/** Two pages with much that they do not show, for the interface. Six kinds count, in ten places. */
+export function manyHiddenPdf(): Uint8Array<ArrayBuffer> {
+  const pdf = new PdfBuilder();
+  const note = pdf.add(
+    '<< /Type /Annot /Subtype /Text /F 4 /Rect [400 700 420 720] /T (Reviewer) /Contents (Ask about the price first) >>',
+  );
+  const link = pdf.add(
+    '<< /Type /Annot /Subtype /Link /F 4 /Rect [60 500 200 520] /Border [0 0 0] /A << /S /URI /URI (https://example.com/offer) >> >>',
+  );
+  const page = (content: string, entries: string) => {
+    const contents = pdf.add('', Buffer.from(`${words(SHOWN, 60, 700)}\n${content} 0 g`, 'latin1'));
+    return pdf.add(
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents ${contents} /Resources << /Font << /F ${pdf.font} >> >> ${entries} >>`,
+    );
+  };
+  pdf.setPages([
+    page(`1 g ${words('Lowest price 4200')}`, `/Annots [${note}]`),
+    page(
+      `${words('Contact Miriam Haddad')} 0 g 50 590 200 25 re f 0.97 g ${words('Printed very pale', 60, 400)}`,
+      `/Annots [${link}]`,
+    ),
+  ]);
+  pdf.setInfo({ Title: 'Offer', Author: 'Miriam Haddad', CreationDate: 'D:20240131093000Z' });
+  pdf.catalogue.push(
+    `/Names << /EmbeddedFiles << /Names [(notes.txt) ${attached(pdf)}] >> >>`,
+    '/OpenAction << /S /JavaScript /JS (app.beep\\(0\\);) >>',
+  );
+  return pdf.build();
+}
+
 /** One thing in each. */
 export const hiddenCases: readonly HiddenCase[] = [
   {
@@ -301,7 +331,7 @@ export const layerCases: readonly HiddenCase[] = [
 ];
 
 /** A form with a signature. Nothing about it is real. */
-export function signedPdf(packed = false): Uint8Array<ArrayBuffer> {
+export function signedPdf(packed = false, hides = false): Uint8Array<ArrayBuffer> {
   const pdf = new PdfBuilder();
   const signature = pdf.add(
     '<< /Type /Sig /Filter /Example /ByteRange [0 10 20 10] /Contents <00> >>',
@@ -309,7 +339,7 @@ export function signedPdf(packed = false): Uint8Array<ArrayBuffer> {
   const field = pdf.add(
     `<< /Type /Annot /Subtype /Widget /FT /Sig /T (sign) /V ${signature} /F 4 /Rect [0 0 0 0] >>`,
   );
-  onePage(pdf, { entries: `/Annots [${field}]` });
+  onePage(pdf, { content: hides ? `1 g ${secret}` : '', entries: `/Annots [${field}]` });
   pdf.catalogue.push(`/AcroForm << /SigFlags 3 /Fields [${field}] >>`);
   return build(pdf, packed);
 }

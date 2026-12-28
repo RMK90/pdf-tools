@@ -147,8 +147,12 @@ export function connectEngine(port: Port): RemoteEngine {
     compress: call('compress'),
     compressToSize: call('compressToSize'),
     lookAgain: call('lookAgain'),
+    inspectFile: call('inspectFile'),
+    inspectPages: call('inspectPages'),
+    cleanCopy: call('cleanCopy'),
     close: call('close'),
     closeAll: call('closeAll'),
     memoryBytes: call('memoryBytes'),
-  } as RemoteEngine;
+    // The type below would not say when one is missing.
+  } satisfies Record<keyof EngineCalls, unknown> as RemoteEngine;
 }

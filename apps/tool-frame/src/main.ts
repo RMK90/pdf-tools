@@ -97,6 +97,7 @@ function show(page: FrameTool, language: Language, { variant, perf, idPhoto }: P
       tool.run.pages !== undefined ? 'grid' : tool.run.stage !== undefined ? 'stage' : 'none',
     takesDamaged: tool.run.takesDamaged === true,
     readsForm: tool.run.stage === 'form' || tool.run.stage === 'text',
+    inspects: tool.run.stage === 'inspect',
     readsProperties: tool.run.editsProperties === true,
     ...(tool.run.writesText === true ? { textFonts: fontsFor(tool.run) } : {}),
     readStampPicture,

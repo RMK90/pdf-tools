@@ -23,6 +23,10 @@ export const redact: LocalContent = {
         question: 'Lo stesso nome viene tolto anche dalle altre pagine?',
         answer:
           'Solo dove lo segni. Poi vedi dove altro compaiono le stesse parole e puoi segnarle. Nelle immagini non si può cercare, e altre grafie non vengono trovate.',
+        next: {
+          text: 'Per trovare commenti, allegati e testo che non si vede: {page}',
+          tool: 'inspect',
+        },
       },
       {
         question: "Si può indovinare che cosa c'era?",

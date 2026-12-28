@@ -7,7 +7,7 @@ const held = (id: string) =>
 
 test('a tool for staging only is not on the public site, and no other tool leads to it', () => {
   const shown = publishedTools(held('redact'), 'production');
-  expect(shown).toHaveLength(tools.length - 1);
+  expect(shown).toHaveLength(publishedTools(tools, 'production').length - 1);
   expect(shown.map(({ id }) => id)).not.toContain('redact');
   expect(shown.flatMap(({ related, next }) => [...related, ...next])).not.toContain('redact');
 });
@@ -17,9 +17,9 @@ test.each(['development', 'staging'] as const)('%s has every tool', (siteEnv) =>
   expect(publishedTools(all, siteEnv)).toBe(all);
 });
 
-test('every tool of today is public, redact too (D-123)', () => {
+test('every tool of today is public but the one for hidden data, redact too (D-123)', () => {
   expect(publishedTools(tools, 'production').map(({ id }) => id)).toEqual(
-    tools.map(({ id }) => id),
+    tools.map(({ id }) => id).filter((id) => id !== 'inspect'),
   );
 });
 

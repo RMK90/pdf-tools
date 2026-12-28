@@ -6,6 +6,7 @@ import { chromium, type Page } from '@playwright/test';
 import { loadSiteConfig } from '@pdf-tools/config';
 import { isLocale } from '@pdf-tools/i18n';
 import { buildPages, tools } from '@pdf-tools/tools';
+import { manyHiddenPdf } from '../../fixtures/hidden.ts';
 import { fixture } from '../../fixtures/index.ts';
 import { collect, generatePdf } from '../../fixtures/pdf.ts';
 import { photoJpeg } from '../../fixtures/pictures.ts';
@@ -56,6 +57,7 @@ const filesFor = (id: string) => {
   }
   if (id.startsWith('crop-image') || id === 'resize-image')
     return [photo('photo.jpg', [1200, 800])];
+  if (id === 'inspect') return [made('offer.pdf', manyHiddenPdf())];
   if (id === 'merge') return [pdf('first.pdf', 3), pdf('second.pdf', 4)];
   if (id === 'fill-form') return [made('form.pdf', fixture('form-detailed').make())];
   if (id === 'compare') return [pdf('before.pdf', 3), pdf('after.pdf', 4)];

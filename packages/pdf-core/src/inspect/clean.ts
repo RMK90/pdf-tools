@@ -16,7 +16,7 @@ import type { Area } from '../redact/shapes.ts';
 import { actionIn, factsOf } from './facts.ts';
 import { forgetHiddenLayers, settleRules, withoutIdleLabels } from './layers.ts';
 import { lookAtPage, type PageLook } from './pages.ts';
-import type { CleanCopy, Removed, Thing } from './things.ts';
+import { isPageText, type CleanCopy, type PageText, type Removed, type Thing } from './things.ts';
 
 type PDFObject = mupdf.PDFObject;
 
@@ -51,12 +51,31 @@ export function cleanCopy(
     settleRules(before);
     const count = document.countPages();
     const hidden = new Map<number, readonly Area[]>();
-    if (chosen.has('hidden-text') || chosen.has('scan-text'))
+    /** Text that people could just see, where the page looks different without it. */
+    const paled = new Map<number, readonly Area[]>();
+    const texts: Partial<Record<PageText, number>> = {};
+    if (choices.some(isPageText))
       for (let at = 0; at < count; at++) {
         // Before a comment goes that covers them.
         const look = known.get(at) ?? lookAtPage(mu, before, at);
-        const isWanted = chosen.has(look.isScan ? 'scan-text' : 'hidden-text');
-        if (isWanted && look.hidden.length > 0) hidden.set(at, look.hidden);
+        const places: Area[] = [];
+        const take = (thing: PageText, some: readonly Area[]) => {
+          if (!chosen.has(thing) || some.length === 0) return;
+          places.push(...some);
+          texts[thing] = (texts[thing] ?? 0) + 1;
+        };
+        take(look.isScan ? 'scan-text' : 'hidden-text', look.hidden);
+        const inks: Area[] = [];
+        for (const thing of ['faint-text', 'tiny-text'] as const) {
+          const letters = look.pale[thing];
+          take(
+            thing,
+            letters.map(({ middle }) => middle),
+          );
+          if (chosen.has(thing)) inks.push(...letters.map(({ ink }) => ink));
+        }
+        if (places.length > 0) hidden.set(at, places);
+        if (inks.length > 0) paled.set(at, inks);
         onProgress(((at + 1) / count) * LOOK);
       }
     const facts = factsOf(before);
@@ -87,11 +106,11 @@ export function cleanCopy(
     try {
       if (after.countPages() !== count) return { outcome: 'refused', reason: 'changed' };
       for (let at = 0; at < count; at++) {
-        if (!looksSame(mu, before, after, at, changed.get(at) ?? []))
+        if (!looksSame(mu, before, after, at, changed.get(at) ?? [], paled.get(at)))
           return { outcome: 'refused', reason: 'changed', page: at };
         if (hidden.has(at)) {
           const look = lookAtPage(mu, after, at);
-          if (look.findings.some(({ thing }) => thing === 'hidden-text' || thing === 'scan-text'))
+          if (look.findings.some(({ thing }) => isPageText(thing) && chosen.has(thing)))
             return { outcome: 'refused', reason: 'left', page: at };
         }
         onProgress(LOOK + CUT + ((at + 1) / count) * (1 - LOOK - CUT));
@@ -99,16 +118,11 @@ export function cleanCopy(
     } finally {
       after.destroy();
     }
-    const removed: Partial<Record<Thing, number>> = {};
+    const removed: Partial<Record<Thing, number>> = { ...texts };
     for (const { thing, count: often = 1 } of facts.findings)
       if (isThing(thing, chosen)) removed[thing] = (removed[thing] ?? 0) + often;
     for (const [thing, more = 0] of Object.entries(facts.more))
       if (isThing(thing, chosen)) removed[thing] = (removed[thing] ?? 0) + more;
-    const scans = [...hidden.keys()].filter(
-      (at) => (known.get(at) ?? lookAtPage(mu, before, at)).isScan,
-    ).length;
-    if (scans > 0) removed['scan-text'] = scans;
-    if (hidden.size > scans) removed['hidden-text'] = hidden.size - scans;
     return {
       outcome: 'done',
       file: blobOf(bytes, PDF_TYPE),
@@ -311,6 +325,8 @@ function looksSame(
   after: mupdf.PDFDocument,
   at: number,
   gone: readonly PDFObject[],
+  /** Letters that went, in points of the page. */
+  letters: readonly Area[] = [],
 ): boolean {
   const pages = [before.loadPage(at), after.loadPage(at)] as const;
   try {
@@ -333,6 +349,13 @@ function looksSame(
         height: (Math.abs(bottom - top) + 2 * ROOM) / height,
       };
     });
+    for (const [left, top, right, bottom] of letters)
+      known.push({
+        x: (left - x0) / (x1 - x0),
+        y: (top - y0) / (y1 - y0),
+        width: (right - left) / (x1 - x0),
+        height: (bottom - top) / (y1 - y0),
+      });
     return withLooks(mu, pages, (one, two) => differentAreas(one, two, known).length === 0);
   } finally {
     for (const page of pages) page.destroy();

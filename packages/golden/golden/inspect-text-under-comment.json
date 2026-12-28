@@ -32,7 +32,7 @@
   "found": [
     "comments | Square | \"\" | 0 | 8 27 25 3",
     "hidden-text | \"ZEBRA7431\" | 0 | 10 27 13 2",
-    "removed | comments | 1",
-    "removed | hidden-text | 1"
+    "removed | hidden-text | 1",
+    "removed | comments | 1"
   ]
 }

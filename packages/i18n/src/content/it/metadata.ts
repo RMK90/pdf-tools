@@ -22,6 +22,10 @@ export const metadata: LocalContent = {
         question: 'Che cosa non viene tolto?',
         answer:
           'Ciò che sta sulle pagine: nomi nel testo, firme, commenti e i loro autori, campi modulo, segnalibri e allegati. Controllali prima di condividere il file.',
+        next: {
+          text: 'Per vedere commenti, allegati e testo nascosto, e toglierli: {page}',
+          tool: 'inspect',
+        },
       },
       {
         question: 'Perché un altro programma mostrava un altro titolo?',

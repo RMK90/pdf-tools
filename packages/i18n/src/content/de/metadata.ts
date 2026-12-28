@@ -22,6 +22,10 @@ export const metadata: LocalContent = {
         question: 'Was wird nicht entfernt?',
         answer:
           'Alles auf den Seiten: Namen im Text, Unterschriften, Kommentare samt Verfasser, Formularfelder, Lesezeichen und Anhänge. Sehen Sie dort nach, bevor Sie die Datei weitergeben.',
+        next: {
+          text: 'Kommentare, Anhänge und versteckten Text sehen und entfernen: {page}',
+          tool: 'inspect',
+        },
       },
       {
         question: 'Welchen Titel zeigen Programme, die PDF-Metadaten auslesen?',
