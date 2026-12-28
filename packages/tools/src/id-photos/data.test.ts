@@ -140,14 +140,21 @@ describe('the sizes of ID photos', () => {
     expect(pixels('ES.id-card')).toEqual({ width: 307, height: 378 });
     expect(pixels('IT.passport')).toEqual({ width: 413, height: 531 });
     expect(pixels('IN.passport-online')).toEqual({ width: 630, height: 810 });
-    // At 200 dots per inch, as the issuer of the card asks.
-    expect(pixels('IN.pan-photo')).toEqual({ width: 197, height: 276 });
+    const at200 = { unit: 'mm', width: 25, height: 35, dpi: 200 } as const;
+    expect(pixelsOf(at200)).toEqual({ width: 197, height: 276 });
     expect(find('US.dv-lottery')?.kilobytes).toEqual({ to: 240 });
     expect(find('us-visa.visa-online')).toMatchObject({
       grade: 'A',
       kilobytes: { to: 240 },
       headSource: { grade: 'B' },
     });
+  });
+
+  test('of the PAN card only the paper form has a row (owner, S34)', () => {
+    const india = idPhotoCountries.find(({ id }) => id === 'IN')?.documents ?? [];
+    expect(india.filter(({ kind }) => kind === 'tax-card').map(({ id }) => id)).toEqual([
+      'pan-card',
+    ]);
   });
 
   test('Germany opens on the health card, which may have a photo made at home', () => {

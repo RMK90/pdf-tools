@@ -18,8 +18,6 @@ export const pt: IdPhotoWords = {
     'uscis-forms': 'Outros formulários do USCIS',
     'pr-card': 'Cartão de residente permanente',
     'pr-card-online': 'Residente permanente, on-line',
-    'pan-photo': 'Foto PAN, com certificado digital',
-    'pan-signature': 'Assinatura PAN, com certificado',
     'pan-card': 'Cartão PAN, formulário em papel',
     'police-clearance': 'Certidão policial, FRRO',
     'carte-vitale': 'Carte Vitale (cartão de saúde)',

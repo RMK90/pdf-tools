@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { fail, run } from '../deploy/steps.ts';
+import { cleanTree, forgetResult, keepResult, reports } from '../git/push-state.ts';
 import { chooseSpecs } from './choose.ts';
 
 /**
@@ -28,19 +29,34 @@ console.log(
 
 if (!process.argv.includes('--list')) {
   const needsBrowser = specs === 'all' || specs.length > 0;
-  const commands = ['pnpm test', ...(needsBrowser ? ['pnpm build'] : [])];
+  const tree = cleanTree();
+  const { unit, browser } = reports();
+  forgetResult();
+  const units = `pnpm exec vitest run --reporter=default --reporter=json --outputFile.json="${unit}"`;
+  const commands = [units, ...(needsBrowser ? ['pnpm build'] : [])];
   const results = await Promise.all(commands.map((command) => run(command, process.env, true)));
   for (const [at, { code, output }] of results.entries()) {
     if (code !== 0) fail(`${commands[at] ?? ''} failed:\n${output}`);
     console.log(`ok  ${commands[at] ?? ''}`);
   }
   if (needsBrowser) {
-    const { code } = await run(
-      specs === 'all'
-        ? 'pnpm exec playwright test --project=chromium'
-        : 'pnpm exec playwright test --config playwright.changed.config.ts',
-      { ...process.env, E2E_SPECS: specs === 'all' ? '' : specs.join(',') },
+    await run(
+      `pnpm exec playwright test --reporter=list,json ${
+        specs === 'all' ? '--project=chromium' : '--config playwright.changed.config.ts'
+      }`,
+      {
+        ...process.env,
+        E2E_SPECS: specs === 'all' ? '' : specs.join(','),
+        PLAYWRIGHT_JSON_OUTPUT_FILE: browser,
+      },
     );
-    process.exitCode = code;
   }
+  // The counts that the test runners wrote decide, and no exit code.
+  const counts = keepResult(tree, needsBrowser);
+  for (const [name, one] of Object.entries({ Unit: counts.unit, Browser: counts.browser }))
+    if (one !== undefined)
+      console.log(
+        `${name} tests: ${String(one.passed)} passed, ${String(one.failed)} failed, ${String(one.skipped ?? 0)} skipped`,
+      );
+  if (counts.unit.failed + (counts.browser?.failed ?? 0) > 0) fail('The check found failures.');
 }

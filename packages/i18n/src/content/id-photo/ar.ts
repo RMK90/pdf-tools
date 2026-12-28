@@ -18,8 +18,6 @@ export const ar: IdPhotoWords = {
     'uscis-forms': 'نماذج الهجرة الأمريكية الأخرى',
     'pr-card': 'بطاقة الإقامة الدائمة',
     'pr-card-online': 'بطاقة الإقامة الدائمة، تقديم إلكتروني',
-    'pan-photo': 'صورة بطاقة PAN، بشهادة رقمية',
-    'pan-signature': 'توقيع بطاقة PAN، بشهادة رقمية',
     'pan-card': 'بطاقة PAN، نموذج ورقي',
     'police-clearance': 'شهادة حسن السيرة، FRRO',
     'carte-vitale': 'بطاقة Vitale الصحية',

@@ -18,8 +18,6 @@ export type PhotoDocumentName =
   | 'uscis-forms'
   | 'pr-card'
   | 'pr-card-online'
-  | 'pan-photo'
-  | 'pan-signature'
   | 'pan-card'
   | 'police-clearance'
   | 'carte-vitale'
