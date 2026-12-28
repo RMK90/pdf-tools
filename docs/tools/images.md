@@ -29,16 +29,55 @@ AVIF to JPG. A known kind that cannot be decoded is `corrupt`. SVG is refused.
 - Pictures from a browser are drawn at 16 million pixels at most on phones, 100 million elsewhere,
   since larger canvases fail without a message.
 
+## Writing a JPG
+
+A canvas writes JPG at one quality, and Chromium and WebKit always share one colour among four dots. A crop of a
+fine picture so came out at 21 dB on coloured text. Cropped, resized and converted pictures, and the sheet of ID
+photos, are therefore written by an encoder of our own, `apps/tool-frame/src/pictures/jpeg/`:
+
+- **As fine as the source.** `howWritten` reads the tables and the sharing of colours from the file (JPG), or the
+  sharing alone (HEIC, AVIF, WebP). `settingsFor` takes, number by number, the finer of the source and 92, and
+  never finer than 98. A source that says nothing, such as a PNG, gets the colour of every dot.
+- **A limit for the size** may ask for less than 92. Then four dots share a colour, as before.
+- **In strips.** The encoder takes rows, so a phone cuts more than 16 million pixels without making them fewer:
+  each strip is drawn on a small canvas of its own (`strips` in `make.ts`), up to 100 million. A circle, PNG and
+  WebP still need one canvas, and the resize tool too.
+- **Colours of phones.** A picture in Display P3 is drawn on a canvas for these colours where there is one, and the
+  result carries a profile of our own, 500 bytes (`profile.ts`, `colours.ts`). Elsewhere the browser converts it.
+  A browser that converts nothing, such as Playwright's Firefox, gets the profile too.
+- **Nothing of the source is copied**, so the check for camera data holds as before.
+
+`encoder.c` is written here after the standard (ITU T.81), without code of others. `pnpm jpeg:build` compiles it with
+clang; the result is committed, with the hash of its source, and a test fails when they no longer fit. It is 14.9 KB,
+3.8 KB on the wire, and loads only for tools that write a JPG, once a file is chosen.
+
+Against the source, 1200 x 800 pixels at quality 97, cropped. Decibels, before and after (above 40 nobody sees it):
+
+| Picture | Colours in the source | Chromium, WebKit | Firefox | Now, all three |
+| --- | --- | --- | --- | --- |
+| Photograph | every dot | 39.4 | 40.1 | 54.1 |
+| Scan | every dot | 33.7 | 38.9 | 53.9 |
+| Screenshot, coloured text | every dot | 21.0 | 36.0 | 50.8 |
+| Photograph | shared by four | 39.4 | 40.0 | 48.1 |
+| Scan | shared by four | 35.0 | 36.3 | 37.3 |
+| Screenshot | shared by four | 26.0 | 28.4 | 26.4 |
+
+The last rows cannot be better with the sharing of the source: the browser spreads a shared colour when it reads
+it. Firefox wrote a colour for every dot, which was a little nearer and larger. `e2e/picture-quality.spec.ts` holds a
+floor for each. WebP is still written by the browser at 92 (41.2 dB for the photograph): the format always shares colours.
+
+`compress-image` keeps the browser's encoder: ours would save 1% in Chromium and WebKit and 3 to 11% in Firefox.
+
 ## PDF to images
 
-The chosen pages, or all while none is chosen, one after another. JPEG quality 90. A page of more than
+The chosen pages, or all while none is chosen, one after another. JPEG quality 92. A page of more than
 100 million pixels at the chosen resolution fails as `too-large` before it is drawn. Files are named
 `<name>-page-<n>.jpg` and come with `<name>-images.zip` when there are several.
 
 ## Resize an image
 
 The PDF engine is not loaded (`run.withoutEngine`). The picture is drawn on a canvas, in halves while
-it is more than twice too large, and encoded by the browser, so nothing of the original file is left.
+it is more than twice too large, and encoded anew, a JPG by our own encoder, so nothing of the original file is left.
 
 Up to 16 megapixels, each try is encoded at once: in Chromium, `toBlob` waits for an idle moment, or 1
 to 7 seconds (D-077). With a limit, JPEG quality goes from 0.92 down to 0.45 first; only then pixels go too, which the
@@ -55,7 +94,7 @@ Proof: `palette-png.test.ts`, `picture-plan.test.ts` and `e2e/image-tools.spec.t
 | Input | Converted | Compressed |
 | --- | --- | --- |
 | Already the chosen format | The same bytes, with the usual ending. A JFIF is a JPG | |
-| To JPG or WebP | Quality 92. See-through parts become white in JPG | JPG and WebP at 82, 68 or 45 |
+| To JPG or WebP | Quality 92, and JPG no worse than its source (see above). See-through parts become white in JPG | JPG and WebP at 82, 68 or 45 |
 | To PNG | Every pixel | At most 256, 128 or 48 colours, spread so that areas keep their colour on average. With no more colours than that, every pixel stays exact |
 | GIF, BMP, HEIC, AVIF | | Become JPG |
 
@@ -95,7 +134,7 @@ chosen, and the format is folded and says what is chosen. Proof: the tests besid
 
 - A box is in pixels of the picture as it is seen, whichever way the camera was held.
 - "Any shape", fixed shapes and the circle keep the pixels of the box. A size in pixels or centimetres scales
-  the box to it, and the tool says when that enlarges it.
+  the box to it, and the tool says when that enlarges it, before and with the result. So does the resize tool.
 - Centimetres are at 300 dots per inch, written into the file (JFIF or `pHYs`), so that it prints in that size.
 - A circle is a PNG with see-through corners. Otherwise the format stays, or becomes PNG for GIF, BMP and
   exact WebP, and JPG for the rest.

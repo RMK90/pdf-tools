@@ -1,4 +1,5 @@
 import { blobOf } from './data-url.ts';
+import { restful } from './rest.ts';
 import {
   answer,
   type DecodeRequest,
@@ -29,12 +30,14 @@ const surface: Surface<HTMLCanvasElement> = {
     return { image, width: image.naturalWidth, height: image.naturalHeight, close };
   },
   canvas: (width, height) => Object.assign(document.createElement('canvas'), { width, height }),
-  context: (canvas) => canvas.getContext('2d', { willReadFrequently: true }),
+  context: (canvas, colorSpace = 'srgb') =>
+    canvas.getContext('2d', { willReadFrequently: true, colorSpace }),
   // "toBlob" waits for an idle moment in Chromium, up to 7 seconds (D-077).
   encode: async (canvas, type, quality) => {
     await new Promise((resolve) => setTimeout(resolve));
     return blobOf(canvas.toDataURL(type, quality));
   },
+  rest: restful(),
 };
 
 /** Decodes for a worker. The browser does it apart from the page, and moves the result over. */

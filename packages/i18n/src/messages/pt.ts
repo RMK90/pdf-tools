@@ -395,6 +395,8 @@ export const pt = {
   'picture.not-smaller': 'Não dá para reduzir mais, então você recebe a original.',
   'picture.fewer-pixels':
     'Este dispositivo não aguenta tantos pixels de uma vez, então agora há menos.',
+  'picture.enlarged':
+    'A parte que você escolheu tinha menos pixels do que este tamanho pede, então pode ficar borrada.',
   'pictures.each': 'De {before} para {after}',
   'pictures.notSmaller': 'De {before} para {after} no total',
   'error.unwritable-format':

@@ -400,6 +400,8 @@ export const es = {
   'picture.not-smaller': 'No puede ocupar menos, así que recibes la original.',
   'picture.fewer-pixels':
     'Este dispositivo no puede con tantos píxeles a la vez, así que ahora hay menos.',
+  'picture.enlarged':
+    'La parte que elegiste tenía menos píxeles de los que pide este tamaño, así que puede verse borrosa.',
   'pictures.each': 'De {before} a {after}',
   'pictures.notSmaller': 'De {before} a {after} en total',
   'error.unwritable-format':

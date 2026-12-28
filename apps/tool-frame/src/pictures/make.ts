@@ -1,11 +1,16 @@
 import { EngineError, type EngineErrorCode } from '@pdf-tools/pdf-core';
 import { zipFiles } from '@pdf-tools/pdf-core/archive';
 import type { SheetLayout } from '@pdf-tools/ui/id-photo.tsx';
+import { coloursFor } from './colours.ts';
 import { withDensity } from './density.ts';
+import { howWritten, settingsFor } from './jpeg/source.ts';
+import { startJpeg, type Rows } from './jpeg/write.ts';
 import { pictureKind } from './kind.ts';
 import { saysNothing } from './notes.ts';
 import { palettePng } from './palette-png.ts';
+import type { Space } from './profile.ts';
 import { fitBetween } from './resize-plan.ts';
+import { rowsOf } from './rows.ts';
 import { sheetPdf } from './sheet-pdf.ts';
 import {
   mimeTypes,
@@ -27,7 +32,12 @@ export interface PictureJob {
   readonly maxPixels: number;
   /** Longest side of small pictures before and after. None without it. */
   readonly preview?: number;
+  /** Our own encoder for JPG. The browser's writes them without it. */
+  readonly encoder?: ArrayBuffer;
 }
+
+/** Pixels of a JPG, which is drawn and written strip by strip. The format itself takes more. */
+const MOST_IN_STRIPS = 100_000_000;
 
 interface PixelSize {
   width: number;
@@ -46,8 +56,8 @@ interface Facts {
   readonly picture: Small | undefined;
 }
 
-/** Worth a word: the same format already, no smaller version, or fewer pixels than before. */
-export type PictureNote = 'same-format' | 'not-smaller' | 'fewer-pixels';
+/** Worth a word: the same format already, no smaller version, fewer pixels, or made larger. */
+export type PictureNote = 'same-format' | 'not-smaller' | 'fewer-pixels' | 'enlarged';
 
 export interface MadePicture {
   readonly blob: Blob;
@@ -62,8 +72,10 @@ export interface Surface<Canvas extends PixelSize & CanvasImageSource> {
   readonly open: (file: Blob) => Promise<OpenPicture>;
   readonly canvas: (width: number, height: number) => Canvas;
   /** Kept in ordinary memory: every canvas here is read back. */
-  readonly context: (canvas: Canvas) => Context | null;
+  readonly context: (canvas: Canvas, space?: Space) => Context | null;
   readonly encode: (canvas: Canvas, type: string, quality?: number) => Promise<Blob | null>;
+  /** Waited for between the strips of a JPG, where a page has to stay awake. */
+  readonly rest?: () => Promise<void> | undefined;
 }
 
 export interface OpenPicture {
@@ -75,7 +87,7 @@ export interface OpenPicture {
 
 export async function makePicture<Canvas extends PixelSize & CanvasImageSource>(
   surface: Surface<Canvas>,
-  { file, work, maxPixels, preview }: PictureJob,
+  { file, work, maxPixels, preview, encoder }: PictureJob,
 ): Promise<MadePicture> {
   const bytes = new Uint8Array(await file.arrayBuffer());
   const kind = pictureKind(bytes);
@@ -96,25 +108,63 @@ export async function makePicture<Canvas extends PixelSize & CanvasImageSource>(
     const crop = work.type === 'crop' ? work : undefined;
     const part = crop?.box ?? { x: 0, y: 0, ...sizeOf(picture) };
     const wanted = crop?.size ?? part;
-    const share = Math.min(1, Math.sqrt(maxPixels / (wanted.width * wanted.height)));
-    const canvas = drawn(surface, picture, part, scaled(wanted, share), output.format === 'jpg');
-    if (crop?.isRound === true) cutRound(contextOf(surface, canvas), canvas);
+    // Compressing keeps the browser's encoder and its qualities (docs/tools/images.md).
+    const isOwn = encoder !== undefined && output.format === 'jpg' && work.type !== 'compress';
+    const pixels = wanted.width * wanted.height;
+    const most = isOwn ? Math.max(maxPixels, MOST_IN_STRIPS) : maxPixels;
+    const share = Math.min(1, Math.sqrt(most / pixels));
+    const size = scaled(wanted, share);
+    const write = isOwn ? await startJpeg(encoder) : undefined;
+    const drawing = {
+      context: (space: Space) => surface.context(surface.canvas(8, 8), space),
+      open: surface.open,
+    };
+    const { space, profile } =
+      work.type === 'compress'
+        ? ({ space: 'srgb' } as const)
+        : await coloursFor(bytes, drawing, write);
+    // Too large for a canvas of this device, so it is drawn in strips.
+    const canvas =
+      size.width * size.height > maxPixels
+        ? undefined
+        : drawn(surface, picture, part, size, output.format === 'jpg', space);
+    if (crop?.isRound === true && canvas !== undefined)
+      cutRound(contextOf(surface, canvas), canvas);
     let blob: Blob;
     try {
+      const source = howWritten(bytes);
+      const rows =
+        canvas === undefined
+          ? strips(surface, picture, part, size, space)
+          : rowsOf(contextOf(surface, canvas, space));
+      const written = (quality?: number) =>
+        write === undefined
+          ? encodedOn(canvas, quality)
+          : write(
+              rows,
+              size,
+              {
+                ...settingsFor(source, quality),
+                ...(crop?.dpi === undefined ? {} : { dpi: crop.dpi }),
+                ...(profile === undefined ? {} : { profile }),
+              },
+              surface.rest,
+            );
+      const encodedOn = (on: Canvas | undefined, quality = output.quality) => {
+        if (on === undefined) throw new EngineError('too-large');
+        return encoded(surface, on, { ...output, ...(quality === undefined ? {} : { quality }) });
+      };
       const dense = async (made: Blob) => {
-        if (crop?.dpi === undefined) return made;
+        if (crop?.dpi === undefined || isOwn) return made;
         const bytes = withDensity(new Uint8Array(await made.arrayBuffer()), crop.dpi);
         return new Blob([bytes], { type: made.type });
       };
       blob =
         crop?.fits === undefined || output.format !== 'jpg'
-          ? await dense(await encoded(surface, canvas, output))
-          : await fitBetween(
-              async (quality) => dense(await encoded(surface, canvas, { format: 'jpg', quality })),
-              crop.fits,
-            );
+          ? await dense(await written())
+          : await fitBetween(async (quality) => dense(await written(quality)), crop.fits);
     } finally {
-      release(canvas);
+      if (canvas !== undefined) release(canvas);
     }
     if (work.type === 'compress' && blob.size >= file.size) {
       // Another format would not be the same file, so then the new one is handed over all the same.
@@ -131,7 +181,11 @@ export async function makePicture<Canvas extends PixelSize & CanvasImageSource>(
         format: output.format,
         before,
         after,
-        ...(share < 1 ? { note: 'fewer-pixels' } : {}),
+        ...(share < 1
+          ? { note: 'fewer-pixels' }
+          : part.width < wanted.width - 1
+            ? { note: 'enlarged' }
+            : {}),
       };
     } finally {
       result.close();
@@ -175,8 +229,9 @@ type Context = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 function contextOf<Canvas extends PixelSize & CanvasImageSource>(
   surface: Pick<Surface<Canvas>, 'context'>,
   canvas: Canvas,
+  space?: Space,
 ): Context {
-  const context = surface.context(canvas);
+  const context = surface.context(canvas, space);
   if (context === null) throw new EngineError('too-large');
   context.imageSmoothingQuality = 'high';
   return context;
@@ -195,11 +250,12 @@ function drawn<Canvas extends PixelSize & CanvasImageSource>(
   part: PictureCrop['box'],
   size: PixelSize,
   isOnWhite: boolean,
+  space: Space = 'srgb',
 ): Canvas {
   let last: Canvas | undefined;
   const draw = (to: PixelSize): Canvas => {
     const canvas = surface.canvas(to.width, to.height);
-    const context = contextOf(surface, canvas);
+    const context = contextOf(surface, canvas, space);
     if (isOnWhite) {
       context.fillStyle = 'white';
       context.fillRect(0, 0, to.width, to.height);
@@ -222,6 +278,29 @@ function drawn<Canvas extends PixelSize & CanvasImageSource>(
     last = draw(now);
   }
   return draw(size);
+}
+
+/** A part of a picture that is too large for one canvas. Each strip is drawn when it is asked for. */
+function strips<Canvas extends PixelSize & CanvasImageSource>(
+  surface: Surface<Canvas>,
+  { image, width, height }: OpenPicture,
+  part: PictureCrop['box'],
+  size: PixelSize,
+  space: Space,
+): Rows {
+  const [wide, high] = [size.width / part.width, size.height / part.height];
+  return (from, count) => {
+    const canvas = surface.canvas(size.width, count);
+    try {
+      const context = contextOf(surface, canvas, space);
+      context.fillStyle = 'white';
+      context.fillRect(0, 0, size.width, count);
+      context.drawImage(image, -part.x * wide, -part.y * high - from, width * wide, height * high);
+      return rowsOf(context)(0, count);
+    } finally {
+      release(canvas);
+    }
+  };
 }
 
 /** Leaves only what is inside the largest circle, with a soft edge. */
@@ -284,13 +363,15 @@ export interface SheetJob {
   readonly size: { readonly width: number; readonly height: number };
   readonly layout: SheetLayout;
   readonly type: 'jpg' | 'pdf';
+  readonly encoder?: ArrayBuffer;
 }
 
 const SHEET_DPI = 300;
+const SHEET_QUALITY = 0.95;
 
 async function makeSheet<Canvas extends PixelSize & CanvasImageSource>(
   surface: Surface<Canvas>,
-  { photo, size, layout, type }: SheetJob,
+  { photo, size, layout, type, encoder }: SheetJob,
 ): Promise<Blob> {
   const picture = await open(surface, photo, false);
   try {
@@ -315,7 +396,14 @@ async function makeSheet<Canvas extends PixelSize & CanvasImageSource>(
         // Around the photo and not on it, which keeps its size. Between photos that touch, one line.
         context.strokeRect(left - 0.5, top - 0.5, width + 1, height + 1);
       }
-      const blob = await encoded(surface, canvas, { format: 'jpg', quality: 0.95 });
+      if (encoder !== undefined) {
+        const write = await startJpeg(encoder);
+        const source = howWritten(new Uint8Array(await photo.arrayBuffer()));
+        const settings = settingsFor(source, SHEET_QUALITY);
+        const rows = rowsOf(context);
+        return await write(rows, sizeOf(canvas), { ...settings, dpi: SHEET_DPI }, surface.rest);
+      }
+      const blob = await encoded(surface, canvas, { format: 'jpg', quality: SHEET_QUALITY });
       const dense = withDensity(new Uint8Array(await blob.arrayBuffer()), SHEET_DPI);
       return new Blob([dense], { type: blob.type });
     } finally {

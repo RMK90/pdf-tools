@@ -343,23 +343,26 @@ test('every tool with exact-need pages and each of those pages link to one anoth
   }
 });
 
-test('a page for an exact need says what was measured, and links to the next one', async ({
-  page,
-}) => {
-  // 54 pages, one after another: a slow runner needs over 30 seconds.
-  test.slow();
-  for (const { path, tool, variant, locale } of pages.filter((one) => one.variant)) {
-    const details = toolContent[tool?.id ?? '']?.variants[variant?.id ?? '']?.[locale]?.details;
-    if (details === undefined) throw new Error(`${path} has no facts`);
-    await page.goto(path, { waitUntil: 'commit' });
-    const section = page.locator('[data-details]');
-    await expect(section.locator('h2')).toHaveText(details.heading);
-    await expect(section.locator('h3')).toHaveText(details.items.map(({ name }) => name));
-    const id = [tool?.id, details.next.variant].filter(Boolean).join('/');
-    const next = pages.find((one) => one.id === id && one.locale === locale);
-    await expect(section.getByRole('link')).toHaveAttribute('href', encodeURI(next?.path ?? '-'));
-  }
-});
+// One test for each language: all pages in one took a slow runner over 90 seconds.
+for (const locale of new Set(pages.map((one) => one.locale)))
+  test(`${locale}: a page for an exact need says what was measured, and links to the next one`, async ({
+    page,
+  }) => {
+    test.slow();
+    for (const { path, tool, variant } of pages.filter(
+      (one) => one.variant && one.locale === locale,
+    )) {
+      const details = toolContent[tool?.id ?? '']?.variants[variant?.id ?? '']?.[locale]?.details;
+      if (details === undefined) throw new Error(`${path} has no facts`);
+      await page.goto(path, { waitUntil: 'commit' });
+      const section = page.locator('[data-details]');
+      await expect(section.locator('h2')).toHaveText(details.heading);
+      await expect(section.locator('h3')).toHaveText(details.items.map(({ name }) => name));
+      const id = [tool?.id, details.next.variant].filter(Boolean).join('/');
+      const next = pages.find((one) => one.id === id && one.locale === locale);
+      await expect(section.getByRole('link')).toHaveAttribute('href', encodeURI(next?.path ?? '-'));
+    }
+  });
 
 test('every tool and variant page leads on to its group and to related tools', async ({
   request,

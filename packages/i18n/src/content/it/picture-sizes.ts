@@ -179,18 +179,18 @@ function at500kb(): OwnText {
 
 function at1mb(): OwnText {
   const at = picturesAt('it', '1mb');
-  // The words below say that this photograph keeps all of its pixels.
-  if (!at.keepsPixels('calm') || at.keepsPixels('busy')) throw new Error('Rewrite the 1 MB page');
+  // The words below say that both keep their pixels, one of them only just.
+  if (!at.keepsPixels('calm') || !at.keepsPixels('busy')) throw new Error('Rewrite the 1 MB page');
   return textOf(
     '1 MB',
     'Fai scendere una foto a 1 MB o meno. Di solito mantiene quasi tutti i suoi pixel, abbastanza per le stampe più comuni. Gratis e senza caricare nulla.',
     [
-      `Ha perso circa un decimo della larghezza e dell'altezza, fino a ${at.pixels('busy')} pixel con qualità ${at.quality('busy')}.`,
-      `Ha mantenuto i suoi ${at.pixels('calm')} pixel. È scesa solo la qualità, a ${at.quality('calm')}.`,
+      `La qualità è scesa a ${at.quality('busy')}, e così tutti i pixel ci sono stati per poco.`,
+      `Qui è bastato abbassare la qualità a ${at.quality('calm')}. Sono rimasti i ${at.pixels('calm')} pixel.`,
       "Stampe nei formati comuni, presentazioni, e archivi quando conservi l'originale altrove.",
     ],
     {
-      text: 'Per non perdere nemmeno un pixel di una foto piena di dettagli: {page}',
+      text: 'Per una foto piena di dettagli, con più qualità: {page}',
       variant: '2mb',
     },
     [
@@ -203,7 +203,7 @@ function at1mb(): OwnText {
         "Poco. Più megapixel vuol dire più da togliere, quindi i risultati si somigliano. Conta di più che cosa c'è nella foto.",
       ],
     ],
-    'Una foto con grandi zone lisce mantiene più pixel di una piena di piccole forme.',
+    'Una foto con grandi zone lisce mantiene più qualità di una piena di piccole forme.',
     'Invii più foto per email? Dieci come queste fanno circa 10 MB.',
   );
 }

@@ -114,6 +114,7 @@ pnpm budget:check
 pnpm licences:check
 pnpm notices:build
 pnpm pictures:build
+pnpm jpeg:build
 pnpm bench
 pnpm bench:ui
 pnpm bench:pages
@@ -162,6 +163,8 @@ The interface needs no code. `packages/ui` builds it from the registry entry: fi
 Titles, descriptions and addresses follow the rules and lengths of `docs/KEYWORDS.md`, and a test checks them. **Every text a visitor reads follows "Writing" there:** plain and brief, at most three steps, three to five questions with short answers, and a list `goodToKnow` of at most five rare facts, one line each. Read the pages `merge` and `compress` first: they are the owner's models.
 
 Pages, language links, sitemap entries and browser tests follow from the registry. The build fails if text is missing in any locale. UI strings go in `packages/i18n/src/messages/`.
+
+Write a JPG through `settingsFor` and `startJpeg` (`docs/tools/images.md`, "Writing a JPG"), never through a canvas: a picture is not written worse than it came. `jpeg:build` compiles the encoder after a change of `encoder.c`; it needs clang.
 
 A tool that runs in the browser also needs an end-to-end test that uses `expectNoNetwork` from `e2e/no-network.ts`, with `@cross` in its title. Helpers for tests of the page tools are in `e2e/pages-ui.ts`.
 

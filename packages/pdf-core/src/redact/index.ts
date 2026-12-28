@@ -1,6 +1,7 @@
 import type * as mupdf from 'mupdf';
 import { blobOf } from '../blob.ts';
 import type { Elsewhere, Mark, OnProgress, RedactColour, Redacted, ShareBox } from '../engine.ts';
+import { jpegWritten, qualityFor } from '../pictures/jpeg-steps.ts';
 import { drawingStates } from '../stamp/balance.ts';
 import { wordsOf, type Word } from '../text/words.ts';
 import { hasDrawingIn, hasLetterIn, isClean, type CutPage } from './check.ts';
@@ -28,7 +29,6 @@ export interface RedactInput {
 /** More places than these are only counted. */
 const MOST_PLACES = 1000;
 const PDF_TYPE = 'application/pdf';
-const QUALITY = 90;
 /** Shares of the work: reading the file, cutting, reading the result. */
 const [READ, CUT] = [0.3, 0.4];
 
@@ -346,17 +346,27 @@ function forgetPatterns(document: mupdf.PDFDocument, page: mupdf.PDFObject): voi
   }
 }
 
-/** Which pictures of a page are JPEG files, by their size and place. */
-function jpegsOn(page: mupdf.PDFObject): Set<string> {
-  const jpegs = new Set<string>();
+/** Which pictures of a page are JPEG files, by their size and place, and how finely to write each. */
+function jpegsOn(page: mupdf.PDFObject): Map<string, number> {
+  const jpegs = new Map<string, number>();
   walkPage(page, {
     onDraw(object, kind, area) {
       if (kind === 'picture' && /DCTDecode|JPXDecode/.test(object.get('Filter').toString()))
-        jpegs.add(keyOf(object, area));
+        jpegs.set(keyOf(object, area), qualityOf(object));
     },
   });
   return jpegs;
 }
+/** No coarser than it came. JPEG 2000 says nothing that could be compared. */
+function qualityOf(picture: mupdf.PDFObject): number {
+  const buffer = picture.readRawStream();
+  try {
+    return qualityFor(jpegWritten(buffer.asUint8Array())?.steps);
+  } finally {
+    buffer.destroy();
+  }
+}
+
 const keyOf = (object: mupdf.PDFObject, area: Area) =>
   [object.get('Width').toString(), object.get('Height').toString(), ...area.map(Math.round)].join();
 
@@ -365,23 +375,29 @@ function makeJpegs(
   mu: typeof mupdf,
   document: mupdf.PDFDocument,
   page: mupdf.PDFObject,
-  jpegs: ReadonlySet<string>,
+  jpegs: ReadonlyMap<string, number>,
 ): number {
-  const cut = new Map<number, mupdf.PDFObject>();
+  const cut = new Map<number, readonly [picture: mupdf.PDFObject, quality: number]>();
   walkPage(page, {
     onDraw(object, kind, area) {
       const isPacked = /DCTDecode|JPXDecode/.test(object.get('Filter').toString());
-      if (kind === 'picture' && !isPacked && jpegs.has(keyOf(object, area)))
-        cut.set(object.asIndirect(), object);
+      const quality = jpegs.get(keyOf(object, area));
+      if (kind === 'picture' && !isPacked && quality !== undefined)
+        cut.set(object.asIndirect(), [object, quality]);
     },
   });
   cut.delete(0);
   let made = 0;
-  for (const object of cut.values()) if (makeJpeg(mu, document, object)) made++;
+  for (const [object, quality] of cut.values()) if (makeJpeg(mu, document, object, quality)) made++;
   return made;
 }
 
-function makeJpeg(mu: typeof mupdf, document: mupdf.PDFDocument, object: mupdf.PDFObject): boolean {
+function makeJpeg(
+  mu: typeof mupdf,
+  document: mupdf.PDFDocument,
+  object: mupdf.PDFObject,
+  quality: number,
+): boolean {
   if (object.get('BitsPerComponent').asNumber() !== 8) return false;
   const image = document.loadImage(object);
   const pixmap = image.toPixmap();
@@ -390,7 +406,7 @@ function makeJpeg(mu: typeof mupdf, document: mupdf.PDFDocument, object: mupdf.P
   const space = isGrey ? mu.ColorSpace.DeviceGray : mu.ColorSpace.DeviceRGB;
   const plain = pixmap.convertToColorSpace(space, false);
   try {
-    const jpeg = plain.asJPEG(QUALITY).slice();
+    const jpeg = plain.asJPEG(quality).slice();
     object.put('ColorSpace', document.newName(isGrey ? 'DeviceGray' : 'DeviceRGB'));
     object.put('Filter', document.newName('DCTDecode'));
     object.delete('DecodeParms');

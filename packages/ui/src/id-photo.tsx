@@ -416,6 +416,7 @@ function PhotoResult({
           ].join(' · ')}
         </p>
         {report.scaled && <p>{t('picture.scaled')}</p>}
+        {report.note !== undefined && <p>{t(`picture.${report.note}`)}</p>}
         {hasLimits && (
           <p data-photo-limits={isMissed ? 'missed' : 'met'} class={isMissed ? 'warning' : ''}>
             {filled(says, { size: formatBytes(locale, bytes), pixels })}

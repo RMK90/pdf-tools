@@ -176,17 +176,17 @@ function at500kb(): OwnText {
 
 function at1mb(): OwnText {
   const at = picturesAt('en', '1mb');
-  // The words below say that this photograph keeps all of its pixels.
-  if (!at.keepsPixels('calm') || at.keepsPixels('busy')) throw new Error('Rewrite the 1 MB page');
+  // The words below say that both keep their pixels, one of them only just.
+  if (!at.keepsPixels('calm') || !at.keepsPixels('busy')) throw new Error('Rewrite the 1 MB page');
   return textOf(
     '1 MB',
     'Reduce a photo to 1 MB or less. It usually keeps most of its pixels, enough for common print sizes. Free, no sign-up, and nothing is uploaded.',
     [
-      `It lost about a tenth of its width and height, to ${at.pixels('busy')} pixels at quality ${at.quality('busy')}.`,
+      `It only just kept all of its pixels: the quality went down to ${at.quality('busy')}.`,
       `It kept all of its ${at.pixels('calm')} pixels. Only the quality went down, to ${at.quality('calm')}.`,
       'Photo prints in common sizes, presentations, and archives where you keep the original elsewhere.',
     ],
-    { text: 'To keep every pixel of a detailed photo too: {page}', variant: '2mb' },
+    { text: 'For a detailed photo at higher quality: {page}', variant: '2mb' },
     [
       [
         'Is a 1 MB photo good enough to print?',
@@ -197,7 +197,7 @@ function at1mb(): OwnText {
         "Only a little. More megapixels means more to remove, so the results end up close. What's in the photo matters more.",
       ],
     ],
-    'A photo with large even areas keeps more pixels than one full of small shapes.',
+    'A photo with large even areas keeps a higher quality than one full of small shapes.',
     'Sending several photos by email? Ten of these make about 10 MB.',
   );
 }

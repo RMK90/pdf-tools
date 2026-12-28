@@ -3,10 +3,17 @@ import type { PictureReport } from '@pdf-tools/ui';
 import { checked } from '../checked.ts';
 import { resultName } from '../names.ts';
 import type { LocalOperation, Operation } from '../workspace.ts';
-import { decode, draw, drawableShare, pixelsFor, release, small } from './decode.ts';
+import { blank, decode, draw, drawableShare, pixelsFor, release, small } from './decode.ts';
 import { pictureKind } from './kind.ts';
 import { saysNothing } from './notes.ts';
+import { coloursFor } from './colours.ts';
 import { blobOf } from './data-url.ts';
+import { keepEncoder } from './connect.ts';
+import { howWritten, settingsFor } from './jpeg/source.ts';
+import { startJpeg } from './jpeg/write.ts';
+import type { Space } from './profile.ts';
+import { restful } from './rest.ts';
+import { rowsOf } from './rows.ts';
 import { fitToBytes, resizeOf, resizePlan } from './resize-plan.ts';
 
 /** Making the document is followed by saving it, which cannot report how far it is. */
@@ -64,6 +71,14 @@ const PREVIEW_SIZE = 240;
 const JPEG = { type: 'image/jpeg', extension: 'jpg', background: 'white' } as const;
 const PNG = { type: 'image/png', extension: 'png', background: undefined } as const;
 
+const drawing = {
+  context: (colorSpace: Space) => blank({ width: 8, height: 8 }, colorSpace)[1],
+  open: async (file: Blob) => {
+    const { element: image, close } = await decode(file);
+    return { image, close };
+  },
+};
+
 /** One picture in another size, drawn anew, so that nothing a camera wrote is left in it. */
 export const resizeImage: LocalOperation = async ({ files: [file], options }, onProgress) => {
   if (file === undefined) throw new Error('Resizing needs one picture');
@@ -74,11 +89,22 @@ export const resizeImage: LocalOperation = async ({ files: [file], options }, on
   try {
     const plan = resizePlan(picture, resizeOf(options, picture));
     const share = drawableShare(plan.canvas);
-    const full = draw(picture, share === 1 ? plan : scaled(plan, share), background);
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const write = type === JPEG.type ? await startJpeg(await keepEncoder()) : undefined;
+    const { space, profile } = await coloursFor(bytes, drawing, write);
+    const full = draw(picture, share === 1 ? plan : scaled(plan, share), background, space);
+    const source = howWritten(bytes);
+    const rest = restful();
+    const asJpeg = (canvas: HTMLCanvasElement, quality: number) => {
+      const settings = settingsFor(source, quality);
+      const context = canvas.getContext('2d');
+      if (context === null) throw new EngineError('too-large');
+      return write?.(rowsOf(context), canvas, { ...settings, ...(profile && { profile }) }, rest);
+    };
     let tries = 0;
     const encode = async (scale: number, quality: number) => {
-      const canvas = scale === 1 ? full : drawSmaller(full, scale);
-      const blob = await encoded(canvas, type, quality);
+      const canvas = scale === 1 ? full : drawSmaller(full, scale, space);
+      const blob = (await asJpeg(canvas, quality)) ?? (await encoded(canvas, type, quality));
       if (canvas !== full) release(canvas);
       // How many tries it takes is not known, so the bar slows down as it goes on.
       onProgress(1 - 0.9 ** ++tries);
@@ -108,6 +134,11 @@ export const resizeImage: LocalOperation = async ({ files: [file], options }, on
         },
         ...(target === undefined ? {} : { target, reached }),
         scaled: scale < 1,
+        ...(share < 1
+          ? { note: 'fewer-pixels' }
+          : plan.to[2] > plan.from[2] + 1
+            ? { note: 'enlarged' }
+            : {}),
       };
       return { name: resultName(file.name, `-resized.${extension}`), blob, report };
     } finally {
@@ -130,14 +161,15 @@ function scaled(plan: ReturnType<typeof resizePlan>, share: number): typeof plan
   };
 }
 
-function drawSmaller(full: HTMLCanvasElement, scale: number): HTMLCanvasElement {
+function drawSmaller(full: HTMLCanvasElement, scale: number, space: Space): HTMLCanvasElement {
   const width = Math.max(1, Math.round(full.width * scale));
   const height = Math.max(1, Math.round(full.height * scale));
-  return draw(full, {
+  const plan = {
     canvas: { width, height },
     from: [0, 0, full.width, full.height],
     to: [0, 0, width, height],
-  });
+  } as const;
+  return draw(full, plan, undefined, space);
 }
 
 /** Encoding this many pixels at once blocks the page for about a quarter of a second. */

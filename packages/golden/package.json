@@ -8,7 +8,8 @@
     ".": "./src/index.ts",
     "./cases": "./src/cases.ts",
     "./node": "./src/node.ts",
-    "./raster": "./src/raster.ts"
+    "./raster": "./src/raster.ts",
+    "./likeness": "./src/ssim.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"

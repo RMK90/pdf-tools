@@ -396,6 +396,8 @@ export const en = {
   'picture.not-smaller': "It can't get any smaller, so you get the original back.",
   'picture.fewer-pixels':
     "This device can't handle that many pixels at once, so there are fewer now.",
+  'picture.enlarged':
+    'The part you chose had fewer pixels than this size needs, so it may look soft.',
   'pictures.each': '{before} to {after}',
   'pictures.notSmaller': '{before} to {after} in total',
   'error.unwritable-format': "This browser can't save images in this format. Choose JPG or PNG.",

@@ -244,8 +244,8 @@ export interface PictureReport {
   readonly note?: PictureNote;
 }
 
-/** Worth a word: it had the format already, got no smaller, or has fewer pixels than before. */
-export type PictureNote = 'same-format' | 'not-smaller' | 'fewer-pixels';
+/** Worth a word: it had the format already, got no smaller, has fewer pixels, or was made larger. */
+export type PictureNote = 'same-format' | 'not-smaller' | 'fewer-pixels' | 'enlarged';
 
 /** What became of several pictures together, in bytes. */
 export interface PicturesReport {
