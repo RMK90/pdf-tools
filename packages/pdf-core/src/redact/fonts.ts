@@ -16,7 +16,7 @@ export function fontsOf(page: PDFObject): Set<number> {
 }
 
 /** Whether the letters of a font are two bytes, one byte, or something this code cannot tell. */
-function widthOf(font: PDFObject): 1 | 2 | undefined {
+export function widthOf(font: PDFObject): 1 | 2 | undefined {
   if (font.get('Subtype').toString() !== '/Type0') return 1;
   return /^\/Identity-[HV]$/.test(font.get('Encoding').toString()) ? 2 : undefined;
 }

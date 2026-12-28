@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { availableParallelism, freemem } from 'node:os';
 import path from 'node:path';
 import * as mupdf from 'mupdf';
@@ -59,87 +59,95 @@ function movedPages(before: mupdf.Document, after: mupdf.Document, marks: readon
   }).length;
 }
 
+const tools = ['inspect', 'redact'] as const;
+type Tool = (typeof tools)[number];
 interface Result {
-  readonly inspect: boolean;
-  readonly redact: boolean;
-  /** "redact" gave a copy, and nothing but the marked words went. */
-  readonly still: boolean;
+  readonly tool: Tool;
+  readonly isDone: boolean;
+  /** Only the marked words went. For "inspect" the tool itself makes sure. */
+  readonly isStill: boolean;
   readonly line: string;
 }
 
-async function tryOne(name: string): Promise<Result> {
+async function tryOne(tool: Tool, name: string): Promise<Result> {
   const bytes = new Uint8Array(readFileSync(path.join(folder, name)));
   const engine = createMupdfEngine();
   const id = engine.open(bytesSource(bytes));
-  const count = engine.pageCount(id);
-  const found = new Set<string>(engine.inspectFile(id).findings.map(({ thing }) => thing));
-  for (let page = 0; page < count;) {
-    const { findings, next } = engine.inspectPages(id, page, 1000);
-    for (const { thing } of findings) found.add(thing);
-    page = next;
+  const say = (isDone: boolean, isStill: boolean, what: string) => ({
+    tool,
+    isDone,
+    isStill,
+    line: `${tool} ${name.slice(0, 60)}: ${what}`,
+  });
+  if (tool === 'inspect') {
+    const found = new Set<string>(engine.inspectFile(id).findings.map(({ thing }) => thing));
+    for (let page = 0; page < engine.pageCount(id);) {
+      const { findings, next } = engine.inspectPages(id, page, 1000);
+      for (const { thing } of findings) found.add(thing);
+      page = next;
+    }
+    const copy = engine.cleanCopy(id, [...found].filter(isOn) as Thing[]);
+    if (copy.outcome === 'done') return say(true, true, 'a copy');
+    const { reason, page = 0, kinds = [] } = copy;
+    return say(false, false, `none (${reason}), page ${String(page + 1)}, ${kinds.join(' and ')}`);
   }
-  const copy = engine.cleanCopy(id, [...found].filter(isOn) as Thing[]);
   const before = mupdf.Document.openDocument(bytes, 'application/pdf');
   const marks = marksOn(before);
-  const redacted = marks.length === 0 ? undefined : engine.redact(id, marks, { colour: 'black' });
-  let moved = 0;
-  if (redacted?.outcome === 'done') {
-    const result = new Uint8Array(await redacted.file.arrayBuffer());
-    moved = movedPages(before, mupdf.Document.openDocument(result, 'application/pdf'), marks);
-  }
-  const said = (one: typeof copy | typeof redacted) =>
-    one === undefined ? 'no text' : one.outcome === 'done' ? 'copy' : `none (${one.reason})`;
-  const where =
-    copy.outcome === 'refused'
-      ? ` on page ${String((copy.page ?? 0) + 1)}, ${copy.kinds?.join(' and ') ?? ''}`
-      : '';
-  const isRedacted = redacted?.outcome === 'done';
-  return {
-    inspect: copy.outcome === 'done',
-    redact: isRedacted,
-    still: isRedacted && moved === 0,
-    line: `${name.slice(0, 60)}: inspect ${said(copy)}${where}; redact ${said(redacted)}, ${String(moved)} of ${String(marks.length)} pages changed`,
-  };
+  if (marks.length === 0) return say(false, false, 'has no text to mark');
+  const redacted = engine.redact(id, marks, { colour: 'black' });
+  if (redacted.outcome === 'refused') return say(false, false, `none (${redacted.reason})`);
+  const result = new Uint8Array(await redacted.file.arrayBuffer());
+  const moved = movedPages(before, mupdf.Document.openDocument(result, 'application/pdf'), marks);
+  return say(
+    true,
+    moved === 0,
+    `a copy, ${String(moved)} of ${String(marks.length)} pages differ beside the mark`,
+  );
 }
 
-const apart = (name: string) =>
+const apart = (tool: Tool, name: string) =>
   new Promise<Result>((resolve) => {
-    const child = spawn(process.execPath, [import.meta.filename, `${ONE}${name}`], {
+    const child = spawn(process.execPath, [import.meta.filename, `${ONE}${tool}`, name], {
       stdio: ['ignore', 'pipe', 'ignore'],
     });
     let output = '';
     child.stdout.on('data', (chunk: Buffer) => (output += chunk.toString()));
     child.on('close', () => {
       const last = output.trim().split('\n').at(-1) ?? '';
+      const line = `${tool} ${name.slice(0, 60)}: failed`;
       resolve(
         last.startsWith('{')
           ? (JSON.parse(last) as Result)
-          : { inspect: false, redact: false, still: false, line: `${name.slice(0, 60)}: failed` },
+          : { tool, isDone: false, isStill: false, line },
       );
     });
   });
 
-const [asked = ''] = process.argv.slice(2);
-if (asked.startsWith(ONE)) {
-  console.log(JSON.stringify(await tryOne(asked.slice(ONE.length))));
+const [asked = '', one = ''] = process.argv.slice(2);
+const only = tools.find((tool) => asked === `${ONE}${tool}`);
+if (only !== undefined) {
+  console.log(JSON.stringify(await tryOne(only, one)));
 } else {
-  const names = readdirSync(folder).filter((name) => name.endsWith('.pdf') && name.includes(asked));
-  const queue = [...names];
+  // The longest first, so that none is left alone at the end.
+  const names = readdirSync(folder)
+    .filter((name) => name.endsWith('.pdf') && name.includes(asked))
+    .sort((a, b) => statSync(path.join(folder, b)).size - statSync(path.join(folder, a)).size);
+  const queue = names.flatMap((name) => tools.map((tool) => [tool, name] as const));
   const results: Result[] = [];
   // Half of the processors, and a gigabyte for each.
-  const beside = Math.min(availableParallelism() / 2, Math.floor(freemem() / 1e9), names.length);
+  const beside = Math.min(availableParallelism() / 2, Math.floor(freemem() / 1e9), queue.length);
   await Promise.all(
     Array.from({ length: Math.max(1, beside) }, async () => {
-      for (let name = queue.shift(); name !== undefined; name = queue.shift()) {
-        const result = await apart(name);
+      for (let next = queue.shift(); next !== undefined; next = queue.shift()) {
+        const result = await apart(...next);
         results.push(result);
         console.log(result.line);
       }
     }),
   );
-  const of = (key: 'inspect' | 'redact' | 'still') =>
-    String(results.filter((one) => one[key]).length);
+  const count = (tool: Tool, key: 'isDone' | 'isStill') =>
+    String(results.filter((result) => result.tool === tool && result[key]).length);
   console.log(
-    `${String(results.length)} files. A copy from inspect: ${of('inspect')}. From redact: ${of('redact')}, and ${of('still')} with nothing else changed.`,
+    `${String(names.length)} files. A copy from inspect: ${count('inspect', 'isDone')}. From redact: ${count('redact', 'isDone')}, and ${count('redact', 'isStill')} with nothing else changed.`,
   );
 }

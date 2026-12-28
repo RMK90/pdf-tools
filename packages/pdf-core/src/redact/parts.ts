@@ -1,5 +1,6 @@
 import type * as mupdf from 'mupdf';
 import { edited, nameOf, numberOf, readOperators, type Edit, type Token } from './content.ts';
+import { joinedStrings, lettersApart } from './strings.ts';
 import { bytesOf, contentOf, entriesOf } from './walk.ts';
 
 type PDFObject = mupdf.PDFObject;
@@ -76,7 +77,7 @@ const resourcesOf = (part: PDFObject, holder: PDFObject): PDFObject =>
  * use. It takes every part for one that begins with the usual settings, and leaves out of the page and
  * of the part what sets them so. The part is then drawn with those of the text before it. So before the
  * work each part says itself with which settings it begins, and after it each part sets back what the
- * new page leaves behind.
+ * new page leaves behind. Each letter stands alone meanwhile, see strings.ts.
  */
 export function keepingParts(document: mupdf.PDFDocument, page: PDFObject, work: () => void): void {
   const resources = page.getInheritable('Resources');
@@ -86,31 +87,40 @@ export function keepingParts(document: mupdf.PDFDocument, page: PDFObject, work:
   }
   const added: (() => void)[] = [];
   const content = contentOf(page);
-  const spoken = withOwnSettings(document, content, resources, USUAL, added, 0);
+  const spoken = withOwnSettings({ document, added }, content, resources, USUAL, 0);
   if (spoken !== content) page.put('Contents', document.addStream(spoken, {}));
   work();
   // Nothing may go on naming them: they hold what was taken out.
   for (const forget of added) forget();
-  setBack(contentOf(page), page.getInheritable('Resources'), 0);
+  const made = contentOf(page);
+  setBack(made, page.getInheritable('Resources'), 0);
+  const joined = joinedStrings(made);
+  if (joined !== made) page.put('Contents', document.addStream(joined, {}));
+}
+
+interface Rewriting {
+  readonly document: mupdf.PDFDocument;
+  /** Takes the names of the copies out of the lists again. */
+  readonly added: (() => void)[];
 }
 
 /** The content with other names for parts that got their settings. The same content if none did. */
 function withOwnSettings(
-  document: mupdf.PDFDocument,
+  rewriting: Rewriting,
   content: Uint8Array,
   resources: PDFObject,
   start: Settings,
-  added: (() => void)[],
   depth: number,
 ): Uint8Array {
   if (depth > DEEPEST) return content;
+  const { document, added } = rewriting;
   const edits: Edit[] = [];
   for (const { name, part, at } of usesOf(content, resources, start)) {
     const own = bytesOf(part);
     const inner = resourcesOf(part, resources);
     const spoken = before(
       written(at, (setting) => at[setting]),
-      withOwnSettings(document, own, inner, at, added, depth + 1),
+      withOwnSettings(rewriting, own, inner, at, depth + 1),
     );
     if (spoken === own) continue;
     const entries = entriesOf(part).filter(
@@ -125,7 +135,8 @@ function withOwnSettings(
     });
     edits.push({ start: name.start, end: name.end, text: `/${copyName}` });
   }
-  return edits.length === 0 ? content : edited(content, edits);
+  const renamed = edits.length === 0 ? content : edited(content, edits);
+  return lettersApart(renamed, resources);
 }
 
 function setBack(content: Uint8Array, resources: PDFObject, depth: number): void {
@@ -134,6 +145,7 @@ function setBack(content: Uint8Array, resources: PDFObject, depth: number): void
     const own = bytesOf(part);
     setBack(own, resourcesOf(part, resources), depth + 1);
     const text = written(at, (setting) => USUAL[setting]);
-    if (text !== '') part.writeStream(before(text, own));
+    const whole = before(text, joinedStrings(own));
+    if (whole !== own) part.writeStream(whole);
   }
 }
