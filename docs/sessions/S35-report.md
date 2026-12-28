@@ -41,7 +41,7 @@
 | Launch | 1 |
 | Hard to see: very pale, very small | 4 and 5 |
 
-- **Alarm rate:** every file raises something, because every PDF here says who or what made it. The first line says 1 to 5 things, mostly 3. Hidden text, the finding that would worry people, is in 16 of 56 (29%).
+- **Alarm rate:** every file raises something, because every PDF here says who or what made it. The first line says 1 to 5 things, most often 3. Hidden text, the finding that would worry people, is in 16 of 56 (29%).
 - **Why there is hidden text:** lines of the print shop outside the page or in white, old labels under a chart or map, words cut off by a frame, white placeholders.
 - **No copy with the defaults:** 2 of 56. Without the tick at hidden text both get one. It was 5 at first. I corrected how the tool takes letters out and how it compares pages.
 
@@ -76,7 +76,7 @@ The check refused none of the 56 public files wrongly.
 ### Done differently, and why
 | What | Reason |
 | --- | --- |
-| Letters may move by less than a dot in the comparison | The engine writes a page anew, and some letters are then drawn a hair to the side. Without this 4 more files got no copy |
+| Letters may move by less than a dot in the comparison | The engine writes a page anew, and some letters are then drawn a hair to the side. Without this, more files got no copy |
 | Answers in a form are listed, but not counted in the first line | Everyone sees them on the page |
 | A signature is always taken out | The copy is no longer the file that was signed. The report says so before |
 | Bookmarks and labels for copying stay | They are part of using the file. They can repeat words of the pages |
