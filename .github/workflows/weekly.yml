@@ -32,6 +32,8 @@ jobs:
       - run: pnpm licences:check
       - run: pnpm test
       - run: pnpm test:sizes
+      # A warning for each official photo size that was read over a year ago. It never fails.
+      - run: pnpm photos:stale
       - run: pnpm build
       - run: pnpm budget:check
 
