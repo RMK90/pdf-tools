@@ -2,16 +2,16 @@
 
 Living status file. Claude Code updates it at the end of every session. Read it first.
 
-Last updated: 2026-12-28 (after S34)
+Last updated: 2026-12-28 (after S35)
 
 ## Current position
 
 - **Phase:** 1, Browser tools and launch. Approved by the owner while the gate of Phase 0 is still open
 - **Live:** https://www.unseenkit.com, since 2026-12-24, 15:34 UTC. Now from commit 7ebfb81, published on 2026-12-28, 10:07 UTC, with ads off, in English, Arabic, Spanish, Portuguese (Brazil), French, German and Italian
 - **Ads:** built and off on the public site. On in test mode on staging (D-103 to D-106)
-- **Last session:** S34, small corrections, `pnpm push:checked`, a fix of `metadata`, and a study of hidden data in PDFs (done)
+- **Last session:** S35, the tool `inspect` for hidden data, on staging, and tools that check their own result (done). Staging runs commit 98587e2. The public site does not have S35 yet
 - **Checks:** "What runs when" in `docs/TESTING.md`. Last weekly run: green on 2026-12-27. All live checks of the public site: green on 2026-12-27 after the publication, 845 passed, in 8 minutes
-- **Next session:** the tool for hidden data, once the planning chat has read `docs/studies/hidden-data.md` and named its pages. Then Persian
+- **Next session:** corrections to `inspect` after the planning chat has tried it, then public. Then Persian
 - **Open gate of Phase 0:** the competitor test. Its kit is ready, see `docs/COMPETITOR_TEST.md`. The deployed skeleton is done: staging, see below
 - **Gate for this phase:** every tool meets the definition of done, see `ROADMAP.md`
 
@@ -56,6 +56,7 @@ Last updated: 2026-12-28 (after S34)
 - S32: photos for documents and forms, a mode of `crop-image` on pages of its own (D-166 to D-171, `docs/tools/id-photos.md`): 151 countries and visas with 399 documents, each with a source and a grade; lines for the head, notices, a file between two limits, the numbers of a form, signatures, and a print sheet as JPG or PDF. 17 pages with tables, on staging only (`stagingOnly` of a page). The picture pages name nothing that the test photos do not show, and the notices file stays out of search from the next publication on
 - S33: the pages for ID photos are public. A document stands once in its country, with its other sizes as choices (355 rows then, 148 countries and regions). The tables moved to a page of their own, `crop-image/photo-sizes`, with sources, a filter and questions. Paper of 4 x 6 inches. `pnpm photos:stale`. `check-pages.ts` refuses a public page without the basics for search (D-172 to D-177)
 - S34: two PAN rows removed, Arabic sizes in one direction on every ID photo page. `pnpm push:checked` is the only way to push code (D-178). `metadata` now also clears files with a compressed table (D-180). Study of what the engine finds and removes of hidden data: `docs/studies/hidden-data.md`
+- S35: `inspect`, the tool that shows what the pages of a PDF do not show and saves a copy without it, in seven languages, on staging only (D-182, `docs/tools/inspect.md`). Tried on 56 public PDFs, fetched by `scripts/public-files/fetch.ts`. Sixteen tools that promise to remove something open their result again and search it with separate code (D-181, `docs/tools/look-again.md`)
 
 ## Tools against the definition of done
 
@@ -93,6 +94,7 @@ The criteria are those of `SPECS.md` 11.2.
 | `bates` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above |
 | `compare` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above |
 | `redact` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above |
+| `inspect` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above. On staging only |
 
 ## In progress
 
@@ -102,7 +104,7 @@ Nothing.
 
 | Session | Scope |
 | --- | --- |
-| S34 | Corrections to the pages of photo sizes. After that Persian, then Urdu and Simplified Chinese. Offline use is steps 2 to 5 of the plan in `docs/sessions/S25-report.md`. Waiting: the reading of the new Arabic texts, a test on real phones, and approval by Google, then the steps in `docs/LAUNCH.md`, "When ads start" |
+| S36 | Corrections to `inspect` after the planning chat has tried it, then public. After that Persian, then Urdu and Simplified Chinese. Offline use is steps 2 to 5 of the plan in `docs/sessions/S25-report.md`. Waiting: the reading of the new Arabic texts, a test on real phones, and approval by Google, then the steps in `docs/LAUNCH.md`, "When ads start" |
 
 ### Candidates from the keyword research
 
@@ -278,3 +280,4 @@ Filled in once the test library has files.
 | S32 | 2026-12-28 | s32-id-photo, s32-report | Done: photos for documents and forms, on staging only. Corpus criterion pending |
 | S33 | 2026-12-28 | s33-photo-sizes, s33-report | Done: the pages for ID photos and seven pages of photo sizes public. Corpus criterion pending |
 | S34 | 2026-12-28 | s34-corrections, s34-report | Done: corrections and a fix of `metadata` public, a guarded push, a study of hidden data. Corpus criterion pending |
+| S35 | 2026-12-28 | s35-inspect, s35-report | Done: `inspect` on staging only, and a check of their own result in sixteen tools, not yet public. Corpus criterion pending |
