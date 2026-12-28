@@ -17,7 +17,7 @@ Decided in S27b (D-145 to D-150). Each check runs once for a change, at the plac
 | After the merge | Nothing: `main` holds the files that were tested, and the deployment checks that | |
 | Deployment | Lint, types, unit tests, licences, budgets and the checks of the build, with `--browser-tests-from-ci` | This computer |
 | After each deployment | The short checks of that site, marked `@smoke`. The deployment starts them and waits (D-162) | GitHub, `live.yml` with the suite `smoke` |
-| Monday, 03:17 UTC, and by hand | Every browser test in all five projects, all live checks of the public site, all benchmarks. Of the live pages every one in Chromium, and in Firefox and WebKit a fixed sample (D-163) | GitHub, `weekly.yml` |
+| Monday, 03:17 UTC, and by hand | Every browser test in all five projects, all live checks of the public site, all benchmarks, and a warning for official photo sizes read over a year ago. Of the live pages every one in Chromium, and in Firefox and WebKit a fixed sample (D-163) | GitHub, `weekly.yml` |
 
 - **Never left out of a run with browser tests:** the proofs that a tool sends nothing, with and without ads, the headers
   and policies, and the golden files. They are marked `@cross`, and `scripts/e2e/tags.test.ts` fails when one is not. The
