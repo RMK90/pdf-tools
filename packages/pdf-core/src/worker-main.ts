@@ -57,6 +57,11 @@ async function load(more: MoreEngine | undefined): Promise<EngineCalls> {
     drawStamp: (content, fit) => engine.drawStamp(localContent(content), fit),
     stamp: (id, contents, places, onProgress) =>
       engine.stamp(id, contents.map(localContent), places, onProgress),
+    lookAgain: (files, like) =>
+      engine.lookAgain(
+        files.map(({ file, promised }) => ({ source: blobSource(file), promised })),
+        like,
+      ),
     archive: (files) =>
       engine.archive(files.map(({ name, file }) => ({ name, source: blobSource(file) }))),
   };

@@ -22,6 +22,10 @@ export const metadata: LocalContent = {
         question: 'O que não é removido?',
         answer:
           'O que está nas páginas: nomes no texto, assinaturas, comentários com o autor, campos, marcadores e anexos. Confira tudo isso antes de compartilhar o arquivo.',
+        next: {
+          text: 'Para ver comentários, anexos e texto oculto, e removê-los: {page}',
+          tool: 'inspect',
+        },
       },
       {
         question: 'Por que outro programa mostrava outro título?',

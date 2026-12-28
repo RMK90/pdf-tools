@@ -94,6 +94,8 @@ export interface WorkspaceSetup {
   readonly readsForm?: boolean;
   /** Reads what the file says about itself. */
   readonly readsProperties?: boolean;
+  /** Looks for what the pages do not show, and says so while it does. */
+  readonly inspects?: boolean;
   /** For tools that write text into documents. A file is ready once these are loaded. */
   readonly textFonts?: () => Promise<FontSet<Blob>>;
   /** For tools whose options say what goes on the pages. */
@@ -130,6 +132,9 @@ const THUMBNAIL_SIZE = 160;
  * first, and the worker sends them again from its cache when they are wanted again.
  */
 const MAX_PAGE_IMAGES = 400;
+
+/** How long the engine looks at pages before it says what it found, in milliseconds. */
+const INSPECT_TIME = 250;
 
 /** What loads faster than this in milliseconds needs no line that says so. */
 export const LOADING_SHOWS = 400;
@@ -513,6 +518,7 @@ export class Workspace implements ToolModel {
         this.#update({ pages: shown, form, properties });
       }
       void this.#drawPreview(key, session, id);
+      if (this.#setup.inspects === true) void this.#inspect(key, session, id, pages);
     } catch (error) {
       const code = codeOf(error);
       if (code === 'encrypted-needs-password') {
@@ -539,6 +545,33 @@ export class Workspace implements ToolModel {
     const state = this.#fileState(key);
     if (thumbnail !== undefined && state?.type === 'ready') {
       this.#setFile(key, { ...state, thumbnail });
+    }
+  }
+
+  /** A few pages at a time, so that the page in view is drawn in between. */
+  async #inspect(
+    key: string,
+    session: EngineSession,
+    id: DocumentId,
+    pages: number,
+  ): Promise<void> {
+    const { engine } = session;
+    const isCurrent = () => this.#session === session && this.#has(key);
+    try {
+      const { findings: facts, more, isSigned } = await engine.inspectFile(id);
+      let findings = facts;
+      for (let looked = 0; ;) {
+        if (!isCurrent()) return;
+        this.#update({ inspection: { findings, more, isSigned, looked, pages } });
+        if (looked >= pages) return;
+        const found = await engine.inspectPages(id, looked, INSPECT_TIME);
+        findings = [...findings, ...found.findings];
+        looked = found.next;
+      }
+    } catch (error) {
+      if (!isCurrent()) return;
+      this.#giveUp(session);
+      this.#setFile(key, { type: 'failed', code: codeOf(error) });
     }
   }
 
@@ -670,9 +703,14 @@ export class Workspace implements ToolModel {
 
   #forgetPages(): void {
     this.#images.clear();
-    const { pages, form, properties } = this.#state;
-    if ((pages ?? form ?? properties) === undefined) return;
-    this.#update({ pages: undefined, form: undefined, properties: undefined });
+    const { pages, form, properties, inspection } = this.#state;
+    if ((pages ?? form ?? properties ?? inspection) === undefined) return;
+    this.#update({
+      pages: undefined,
+      form: undefined,
+      properties: undefined,
+      inspection: undefined,
+    });
   }
 
   #forget(key: string): void {

@@ -1,6 +1,7 @@
 import type * as mupdf from 'mupdf';
 import type { RedactColour } from '../engine.ts';
 import { isUnder, lettersOf } from './letters.ts';
+import { lent } from '../shade.ts';
 import { areaIn, overlaps as shareMore, type Area, type Six } from './shapes.ts';
 import { HOLDERS, insideOf, pagesOf, TELLING } from './hidden.ts';
 import { entriesOf, itemsOf } from './walk.ts';
@@ -143,7 +144,7 @@ export function hasDrawingIn(
       onLimit(path, matrix);
     },
     fillShade: (shade, matrix) => {
-      if (isMarked(areaIn(shade.getBounds(), matrix))) found.shades++;
+      if (isMarked(areaIn(lent(shade).getBounds(), matrix))) found.shades++;
     },
     fillImage: onImage,
     fillImageMask: onImage,

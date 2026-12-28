@@ -389,6 +389,8 @@ export const de = {
   'size.saved': 'Von {before} auf {after}, {saving} kleiner',
   'size.unchanged':
     'Diese Datei lässt sich nicht weiter verkleinern. Sie bekommen sie unverändert zurück, mit {before}.',
+  'size.onlyMetadata':
+    'Diese Datei lässt sich nicht weiter verkleinern. Titel, Autor und andere Metadaten sind entfernt. Sie hat jetzt {after}.',
   'size.reached': 'Passt in {target}.',
   'size.unreached': 'Kleiner als {after} geht es bei dieser Datei nicht. Gewünscht waren {target}.',
   'size.asPictures': 'Seiten in Bilder umwandeln, um Platz zu sparen',
@@ -419,6 +421,8 @@ export const de = {
   'pictures.notSmaller': 'Insgesamt {before} auf {after}',
   'error.unwritable-format':
     'Dieser Browser kann Bilder nicht in diesem Format speichern. Wählen Sie JPG oder PNG.',
+  'error.still-there':
+    'Sie bekommen keine Datei: Eine Prüfung hat darin etwas gefunden, das entfernt sein sollte. Ihr Original ist unverändert.',
   'error.unsupported-file': 'Dieser Dateityp wird nicht unterstützt.',
   'error.encrypted-needs-password': 'Eine der Dateien braucht zuerst ihr Passwort.',
   'error.too-large': 'Diese Dateien sind zu groß für diesen Browser. Versuchen Sie kleinere.',
@@ -465,6 +469,66 @@ export const de = {
   'redact.changed': 'Auch außerhalb der Balken hätte sich etwas geändert.',
   'redact.advice':
     'Wandeln Sie die Seiten in Bilder um, machen Sie daraus eine PDF-Datei und schwärzen Sie diese. Ihr Original bleibt unverändert.',
+  'inspect.wait': 'Zuerst werden die Seiten durchgesehen.',
+  'inspect.nothing': 'Zum Entfernen ist nichts angekreuzt.',
+  'inspect.looking': 'Seite {page} von {total} wird durchgesehen',
+  'inspect.count': {
+    one: '{count} Sache in dieser Datei, die die Seiten nicht zeigen',
+    other: '{count} Sachen in dieser Datei, die die Seiten nicht zeigen',
+  },
+  'inspect.none': {
+    one: 'Wir haben nach {count} Sache gesucht und sie nicht gefunden',
+    other: 'Wir haben nach {count} Sachen gesucht und keine davon gefunden',
+  },
+  'inspect.signed':
+    'Diese Datei ist digital signiert. Die Kopie ist es nicht mehr, weil sie geändert ist.',
+  'inspect.people': 'Was etwas über Personen verraten kann',
+  'inspect.actions': 'Was die Datei tun kann',
+  'inspect.hard': 'Schwer zu sehen',
+  'inspect.hardNote':
+    'Diese Wörter stehen auf den Seiten, aber sehr blass oder sehr klein. Wo das anfängt, haben wir geschätzt.',
+  'inspect.more': 'Selten von Interesse',
+  'inspect.whatWe': 'Wonach wir gesucht haben',
+  'inspect.cannot': 'Was sich hier nicht finden lässt',
+  'inspect.cannot.pictures': 'Wörter oder Daten in Bildern',
+  'inspect.cannot.attachments': 'Was in einem Anhang steht',
+  'inspect.cannot.covered':
+    'Wörter, die nur teilweise verdeckt sind, und Bilder unter einem Balken',
+  'inspect.cannot.labels':
+    'Lesezeichen und Angaben für Screenreader: Sie bleiben und können Wörter der Seiten wiederholen',
+  'inspect.cannot.harm': 'Ob ein Skript oder ein Link Schaden anrichtet',
+  'inspect.cannot.other': 'Alles, was nicht in der Liste oben steht',
+  'inspect.versions': 'Frühere Versionen der Datei',
+  'inspect.versionsNote': 'Die Kopie enthält sie nie.',
+  'inspect.commentsNote': 'Ohne sie sehen diese Seiten anders aus.',
+  'inspect.scanNote':
+    'Er macht einen Scan durchsuchbar. Ohne ihn lassen sich die Wörter nicht mehr suchen oder kopieren.',
+  'inspect.answersNote':
+    'Alle, die das Formular öffnen, sehen sie. Wenn Sie sie entfernen, bleiben die Felder leer.',
+  'inspect.shownLayers': 'Sichtbare Ebenen',
+  'inspect.inForm': 'Im Formular',
+  'inspect.parts': { one: '{count} weitere Angabe', other: '{count} weitere Angaben' },
+  'inspect.noText': 'Ohne Text',
+  'inspect.named': '{name}: {text}',
+  'inspect.times': '{text} ({count}-mal)',
+  'inspect.showAll': 'Alle {count} zeigen',
+  'inspect.rest': {
+    one: 'Und {count} weitere, die nicht aufgeführt ist.',
+    other: 'Und {count} weitere, die nicht aufgeführt sind.',
+  },
+  'inspect.copy': 'Bericht als Text kopieren',
+  'inspect.notCopied': 'Dieser Browser hat das Kopieren verhindert.',
+  'inspect.removed': 'Entfernt',
+  'inspect.refused': 'Keine Datei, weil sie unsere Prüfung nicht bestanden hat',
+  'inspect.left': 'Auf Seite {page} ließ sich der versteckte Text nicht ganz entfernen.',
+  'inspect.changed': 'Seite {page} hätte anders ausgesehen.',
+  'inspect.changedFile': 'Die Seiten hätten sich geändert.',
+  'inspect.advice':
+    'Entfernen Sie weniger, und versuchen Sie es noch einmal. Ihr Original ist unverändert.',
+  'inspect.name.creator': 'Erstellt mit',
+  'inspect.name.producer': 'Gespeichert mit',
+  'inspect.name.created': 'Erstellt am',
+  'inspect.name.changed': 'Geändert am',
   'view.name': 'Das Bild',
   'view.picture': 'Bild {page} von {total}',
   'view.now': 'Jetzt: {size} Pixel, {bytes}.',

@@ -23,6 +23,10 @@ export const redact: LocalContent = {
         question: 'Wird derselbe Name auch auf anderen Seiten entfernt?',
         answer:
           'Nur, was Sie markieren. Danach sehen Sie, wo dieselben Wörter noch stehen, und können sie auch markieren. Bilder und andere Schreibweisen werden nicht durchsucht.',
+        next: {
+          text: 'Kommentare, Anhänge und nicht sichtbaren Text finden Sie hier: {page}',
+          tool: 'inspect',
+        },
       },
       {
         question: 'Lässt sich erraten, was da stand?',

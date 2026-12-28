@@ -2,6 +2,7 @@ import * as mupdf from 'mupdf';
 import { describe, expect, test } from 'vitest';
 import { fixture } from '../../../fixtures/index.ts';
 import { propertiesPdf } from '../../../fixtures/properties.ts';
+import { lookAgain } from './look-again/index.ts';
 import { bytesSource } from './engine.ts';
 import { createMupdfEngine } from './mupdf-engine.ts';
 
@@ -112,4 +113,36 @@ describe('properties of a document', () => {
       });
     },
   );
+
+  test('are gone from lists inside other lists', async () => {
+    const pdf = mupdf.Document.openDocument(propertiesPdf('list'), 'application/pdf').asPDF();
+    if (pdf === null) throw new Error('Not a PDF');
+    const about = pdf.addStream('<about>Ann</about>', { Type: pdf.newName('Metadata') });
+    // As drawing programs say something about one part of a page.
+    pdf
+      .findPage(0)
+      .get('Resources')
+      .put('Properties', { MC0: { Metadata: about }, MC1: about });
+    const id = engine.open(bytesSource(pdf.saveToBuffer('').asUint8Array().slice()));
+    const bytes = await savedBytes(engine.setProperties(id, 'remove'));
+    expect(everything(bytes)).not.toContain('<about>');
+    expect(await lookAgain(bytes, undefined, { without: ['properties'] })).toEqual([]);
+  });
+
+  test('are gone from a file that cannot get smaller', async () => {
+    const small = propertiesPdf('list');
+    const first = engine.open(bytesSource(small));
+    const tiny = await engine.compress(first, { preset: 'strong' }).file.arrayBuffer();
+    const settings = { stripMetadata: true };
+    for (const { file } of [
+      engine.compress(engine.open(bytesSource(new Uint8Array(tiny))), {
+        preset: 'light',
+        ...settings,
+      }),
+      engine.compressToSize(first, { target: 1_000_000, ...settings }),
+    ]) {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      expect(await lookAgain(bytes, undefined, { without: ['properties'] })).toEqual([]);
+    }
+  });
 });

@@ -62,5 +62,6 @@ export const es: Addresses = {
   'crop-image/id-photo': 'recortar-foto-carnet',
   'crop-image/us-visa': 'foto-visa-americana',
   redact: 'censurar-pdf',
+  inspect: 'ver-metadatos-pdf',
   about: 'acerca-de',
 };

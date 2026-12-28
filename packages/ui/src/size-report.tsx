@@ -24,7 +24,12 @@ export function SizeReportView({ report, after, onAsPictures }: Props) {
   return (
     <div class="size-text" role="status">
       <p>
-        <Parts of={parts(unchanged ? 'size.unchanged' : 'size.saved', sizes)} />
+        <Parts
+          of={parts(
+            unchanged ? 'size.unchanged' : after < before ? 'size.saved' : 'size.onlyMetadata',
+            sizes,
+          )}
+        />
       </p>
       {target !== undefined && (
         <p>

@@ -102,6 +102,36 @@ function twoVersions(packed = false): Uint8Array<ArrayBuffer> {
   ]);
 }
 
+/** Two pages with much that they do not show, for the interface. Six kinds count, in ten places. */
+export function manyHiddenPdf(): Uint8Array<ArrayBuffer> {
+  const pdf = new PdfBuilder();
+  const note = pdf.add(
+    '<< /Type /Annot /Subtype /Text /F 4 /Rect [400 700 420 720] /T (Reviewer) /Contents (Ask about the price first) >>',
+  );
+  const link = pdf.add(
+    '<< /Type /Annot /Subtype /Link /F 4 /Rect [60 500 200 520] /Border [0 0 0] /A << /S /URI /URI (https://example.com/offer) >> >>',
+  );
+  const page = (content: string, entries: string) => {
+    const contents = pdf.add('', Buffer.from(`${words(SHOWN, 60, 700)}\n${content} 0 g`, 'latin1'));
+    return pdf.add(
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents ${contents} /Resources << /Font << /F ${pdf.font} >> >> ${entries} >>`,
+    );
+  };
+  pdf.setPages([
+    page(`1 g ${words('Lowest price 4200')}`, `/Annots [${note}]`),
+    page(
+      `${words('Contact Miriam Haddad')} 0 g 50 590 200 25 re f 0.97 g ${words('Printed very pale', 60, 400)}`,
+      `/Annots [${link}]`,
+    ),
+  ]);
+  pdf.setInfo({ Title: 'Offer', Author: 'Miriam Haddad', CreationDate: 'D:20240131093000Z' });
+  pdf.catalogue.push(
+    `/Names << /EmbeddedFiles << /Names [(notes.txt) ${attached(pdf)}] >> >>`,
+    '/OpenAction << /S /JavaScript /JS (app.beep\\(0\\);) >>',
+  );
+  return pdf.build();
+}
+
 /** One thing in each. */
 export const hiddenCases: readonly HiddenCase[] = [
   {
@@ -194,6 +224,13 @@ export const harderCases: readonly HiddenCase[] = [
       images: grey(pdf),
     })),
   },
+  {
+    // As in the legend of a map: the place of what is seen reaches over what is not.
+    name: 'text-under-other-text',
+    make: paged({
+      content: `${secret} 1 g 50 580 150 35 re f 0 g ${words('nemo venom rosa', 60, 591)}`,
+    }),
+  },
   { name: 'text-invisible', make: paged({ content: `3 Tr ${secret} 0 Tr` }) },
   { name: 'text-almost-white', make: paged({ content: `0.97 g ${secret}` }) },
   { name: 'text-tiny', make: paged({ content: words(HIDDEN, 60, 600, 0.5) }) },
@@ -244,6 +281,76 @@ export const harderCases: readonly HiddenCase[] = [
   },
 ];
 
+const off = (pdf: PdfBuilder, layer: string) =>
+  pdf.catalogue.push(`/OCProperties << /OCGs [${layer}] /D << /OFF [${layer}] >> >>`);
+
+/** Layers in the places where files of other programs have them, and files that are signed. */
+export const layerCases: readonly HiddenCase[] = [
+  {
+    name: 'layer-in-drawing',
+    make: paged((pdf) => {
+      const layer = pdf.add('<< /Type /OCG /Name (Draft) >>');
+      off(pdf, layer);
+      const drawing = pdf.add(
+        `/Type /XObject /Subtype /Form /BBox [0 0 595 842] /Resources << /Font << /F ${pdf.font} >> /Properties << /L ${layer} >> >>`,
+        Buffer.from(`${words('Stamp', 60, 500)} /OC /L BDC ${secret} EMC`),
+      );
+      return { content: '/Fm Do q 1 0 0 1 0 -200 cm /Fm Do Q', images: `/Fm ${drawing}` };
+    }),
+  },
+  {
+    name: 'layer-of-drawing',
+    make: paged((pdf) => {
+      const layer = pdf.add('<< /Type /OCG /Name (Draft) >>');
+      off(pdf, layer);
+      const drawing = pdf.add(
+        `/Type /XObject /Subtype /Form /BBox [0 0 595 842] /OC ${layer} /Resources << /Font << /F ${pdf.font} >> >>`,
+        Buffer.from(secret),
+      );
+      return { content: '/Fm Do', images: `/Fm ${drawing}` };
+    }),
+  },
+  {
+    name: 'layer-by-rule',
+    make: paged((pdf) => {
+      const [one, other] = [1, 2].map((at) => pdf.add(`<< /Type /OCG /Name (L${String(at)}) >>`));
+      const both = pdf.add(`<< /Type /OCMD /P /AllOn /OCGs [${one ?? ''} ${other ?? ''}] >>`);
+      const either = pdf.add(`<< /Type /OCMD /OCGs [${one ?? ''} ${other ?? ''}] >>`);
+      pdf.catalogue.push(
+        `/OCProperties << /OCGs [${one ?? ''} ${other ?? ''}] /D << /BaseState /OFF /ON [${other ?? ''}] /Order [[${one ?? ''}] ${other ?? ''}] >> >>`,
+      );
+      return {
+        content: `/OC /B BDC ${secret} EMC /OC /E BDC ${words('On another layer', 60, 400)} EMC`,
+        resources: `/Properties << /B ${both} /E ${either} >>`,
+      };
+    }),
+  },
+  {
+    name: 'layer-of-comment',
+    make: paged((pdf) => {
+      const layer = pdf.add('<< /Type /OCG /Name (Draft) >>');
+      off(pdf, layer);
+      return annotation(
+        `/Subtype /Text /OC ${layer} /Rect [500 700 520 720] /Contents ${text(HIDDEN)}`,
+      )(pdf);
+    }),
+  },
+];
+
+/** A form with a signature. Nothing about it is real. */
+export function signedPdf(packed = false, hides = false): Uint8Array<ArrayBuffer> {
+  const pdf = new PdfBuilder();
+  const signature = pdf.add(
+    '<< /Type /Sig /Filter /Example /ByteRange [0 10 20 10] /Contents <00> >>',
+  );
+  const field = pdf.add(
+    `<< /Type /Annot /Subtype /Widget /FT /Sig /T (sign) /V ${signature} /F 4 /Rect [0 0 0 0] >>`,
+  );
+  onePage(pdf, { content: hides ? `1 g ${secret}` : '', entries: `/Annots [${field}]` });
+  pdf.catalogue.push(`/AcroForm << /SigFlags 3 /Fields [${field}] >>`);
+  return build(pdf, packed);
+}
+
 /** Nothing is hidden here, but it looks alike. */
 export const innocentCases: readonly HiddenCase[] = [
   { name: 'plain', make: paged({}) },
@@ -258,6 +365,10 @@ export const innocentCases: readonly HiddenCase[] = [
   {
     name: 'light-grey-note',
     make: paged({ content: `0.75 g ${words('A small note', 60, 600, 8)}` }),
+  },
+  {
+    name: 'two-letters-under-box',
+    make: paged({ content: `${words('no')} 0 g 50 590 150 25 re f` }),
   },
   { name: 'text-over-the-edge', make: paged({ content: words('Over the edge', 550, 600) }) },
   {

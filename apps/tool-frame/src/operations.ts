@@ -1,14 +1,20 @@
-import type {
-  CompressPreset,
-  DocumentId,
-  OnProgress,
-  RemoteEngine,
-  SaveOptions,
+import {
+  EngineError,
+  isPageText,
+  type CompressPreset,
+  type DocumentId,
+  type OnProgress,
+  type RemoteEngine,
+  type PageText,
+  type SaveOptions,
+  type Thing,
+  type Trace,
 } from '@pdf-tools/pdf-core';
 import type { ToolRunner } from '@pdf-tools/tools';
 import { batesFirsts, keptPages, outputParts, type PageChoice, type PageItem } from '@pdf-tools/ui';
 import { targetBytes } from './compress-plan.ts';
 import { planCrops } from './cropping.ts';
+import { checked } from './checked.ts';
 import { resultName } from './names.ts';
 import { pageSuffix, partSuffix } from './split-plan.ts';
 import { hasCanvasInWorkers } from './pictures/connect.ts';
@@ -100,6 +106,7 @@ export const operations: Readonly<Record<ToolRunner['operation'], WorkspaceSetup
   unlock: async (engine, task) => {
     const { id, name } = oneFile(task);
     const { file, had } = await engine.unlock(id);
+    if (had !== 'nothing') await checked(engine, file, { without: ['password'] });
     return { name: resultName(name, '-unlocked.pdf'), blob: file, report: { type: 'unlock', had } };
   },
 
@@ -166,7 +173,18 @@ export const operations: Readonly<Record<ToolRunner['operation'], WorkspaceSetup
     const properties = options['what'] === 'remove' ? 'remove' : input.properties;
     // The interface shows them before it can start.
     if (properties === undefined) throw new Error('There is nothing to write');
-    return changed(engine, task, '-properties.pdf', (id) => engine.setProperties(id, properties));
+    const done = await changed(engine, task, '-properties.pdf', (id) =>
+      engine.setProperties(id, properties),
+    );
+    await checked(
+      engine,
+      done.blob,
+      properties === 'remove'
+        ? { without: ['properties', 'private-notes', 'versions'] }
+        : { without: ['versions'], says: properties },
+      oneFile(task).id,
+    );
+    return done;
   },
 
   'crop-image': onDemand(async () => (await import('./pictures/batch.ts')).cropImage),
@@ -196,10 +214,27 @@ export const operations: Readonly<Record<ToolRunner['operation'], WorkspaceSetup
     const result = await engine.redact(id, task.input.marks ?? [], { colour }, onProgress);
     if (result.outcome === 'refused') return { report: { type: 'redact', ...result } };
     const { file, ...found } = result;
+    await checked(engine, file, { without: REDACTED }, id);
     return {
       name: resultName(name, '-redacted.pdf'),
       blob: file,
       report: { type: 'redact', ...found },
+    };
+  },
+
+  inspect: async (engine, task, onProgress) => {
+    const { id, name } = oneFile(task);
+    const { things = [] } = task.input;
+    const result = await engine.cleanCopy(id, things, onProgress);
+    if (result.outcome === 'refused') return { report: { type: 'inspect', ...result } };
+    const { file, ...done } = result;
+    // Text is no entry of the file. The engine looked for it again itself.
+    const without = things.filter((thing): thing is Exclude<Thing, PageText> => !isPageText(thing));
+    await checked(engine, file, { without }, id);
+    return {
+      name: resultName(name, '-clean.pdf'),
+      blob: file,
+      report: { type: 'inspect', ...done },
     };
   },
 
@@ -223,6 +258,7 @@ export const operations: Readonly<Record<ToolRunner['operation'], WorkspaceSetup
       { preset: presetOf(task.options['preset']), ...extras(task), preview: PREVIEW_SIZE },
       onProgress,
     );
+    await checkStripped(engine, task, file);
     const report = { before: size, unchanged, original, result: preview };
     return { name: resultName(name, '-compressed.pdf'), blob: file, report };
   },
@@ -238,6 +274,7 @@ export const operations: Readonly<Record<ToolRunner['operation'], WorkspaceSetup
       onProgress,
     );
     const { file, unchanged, reached, rasterised, preview } = result;
+    await checkStripped(engine, task, file);
     const report = {
       before: size,
       unchanged,
@@ -250,6 +287,26 @@ export const operations: Readonly<Record<ToolRunner['operation'], WorkspaceSetup
     return { name: resultName(name, '-compressed.pdf'), blob: file, report };
   },
 };
+
+/** What the page of "redact" says is always removed. */
+const REDACTED = [
+  'properties',
+  'private-notes',
+  'thumbnails',
+  'attachments',
+  'scripts',
+  'launch',
+  'submit',
+  'versions',
+  'labels',
+] as const satisfies readonly Trace[];
+
+/** With the option for it, compressing promises the same as removing the properties. */
+async function checkStripped(engine: RemoteEngine, task: Task, file: Blob): Promise<void> {
+  if (task.options['stripMetadata'] !== true) return;
+  const without = ['properties', 'private-notes'] as const;
+  await checked(engine, file, { without }, oneFile(task).id);
+}
 
 /** Work on pictures whose code only the tools that need it load. */
 function onDemand(load: () => Promise<LocalOperation>): WorkspaceSetup['operate'] {
@@ -376,7 +433,9 @@ async function make(
   const made = await engine.assemble(picks, { outline: 'keep' }, (share) => {
     onProgress?.(share * SHARE_OF_MAKING);
   });
-  return saveAndClose(engine, made, { protectLike: document });
+  const blob = await saveAndClose(engine, made, { protectLike: document });
+  await checked(engine, blob, { pages: pages.length }, document);
+  return blob;
 }
 
 /** One file per group of pages. */
@@ -390,6 +449,8 @@ async function eachPart(
   const blobs = await engine.assembleEach(document, groups, (share) => {
     onProgress(share * SHARE_OF_MAKING);
   });
+  const files = blobs.map((file, at) => ({ file, promised: { pages: groups[at]?.length ?? 0 } }));
+  if ((await engine.lookAgain(files, document)).length > 0) throw new EngineError('still-there');
   return blobs.map((blob, index) => ({ name: nameOf(groups[index] ?? [], index), blob }));
 }
 

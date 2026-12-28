@@ -62,6 +62,7 @@ export const ar: Addresses = {
   'crop-image/us-visa': 'قص-صورة-الفيزا-الأمريكية',
   'crop-image/dv-lottery': 'قص-صورة-اللوتري-الأمريكي',
   redact: 'حذف-نص-من-pdf',
+  inspect: 'إزالة-البيانات-المخفية-من-pdf',
   privacy: 'سياسة-الخصوصية',
   terms: 'شروط-الاستخدام',
   about: 'عن-الموقع',

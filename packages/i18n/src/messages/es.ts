@@ -375,6 +375,8 @@ export const es = {
   'size.megabytes': '{value} MB',
   'size.saved': 'De {before} a {after}, {saving} menos',
   'size.unchanged': 'Este archivo no puede ocupar menos. Lo recibes sin cambios, con {before}.',
+  'size.onlyMetadata':
+    'Este archivo no puede ocupar menos. Se han quitado el título, el autor y otros metadatos. Ahora ocupa {after}.',
   'size.reached': 'Cabe en {target}.',
   'size.unreached': '{after} es lo mínimo que puede ocupar este archivo. Pediste {target}.',
   'size.asPictures': 'Convertir las páginas en imágenes para reducirlo más',
@@ -402,6 +404,8 @@ export const es = {
   'pictures.notSmaller': 'De {before} a {after} en total',
   'error.unwritable-format':
     'Este navegador no puede guardar imágenes en este formato. Elige JPG o PNG.',
+  'error.still-there':
+    'No recibes ningún archivo: una comprobación encontró algo que debía haberse quitado. Tu original no ha cambiado.',
   'error.unsupported-file': 'Este tipo de archivo no es compatible.',
   'error.encrypted-needs-password': 'Uno de los archivos necesita antes su contraseña.',
   'error.too-large':
@@ -444,6 +448,64 @@ export const es = {
   'redact.changed': 'También habría cambiado algo fuera de los recuadros.',
   'redact.advice':
     'Convierte las páginas en imágenes, crea un PDF con ellas y censura ese. Tu original no cambia.',
+  'inspect.wait': 'Primero se revisan las páginas.',
+  'inspect.nothing': 'No has marcado nada para eliminar.',
+  'inspect.looking': 'Revisando la página {page} de {total}',
+  'inspect.count': plural(
+    '{count} cosa en este archivo que las páginas no muestran',
+    '{count} cosas en este archivo que las páginas no muestran',
+  ),
+  'inspect.none': plural(
+    'Buscamos {count} cosa y no la encontramos',
+    'Buscamos {count} cosas y no encontramos ninguna',
+  ),
+  'inspect.signed':
+    'Este archivo tiene una firma digital. La copia no la tendrá, porque está modificada.',
+  'inspect.people': 'Lo que puede decir algo sobre personas',
+  'inspect.actions': 'Lo que el archivo puede hacer',
+  'inspect.hard': 'Difícil de ver',
+  'inspect.hardNote':
+    'Estas palabras están en las páginas, pero son muy pálidas o muy pequeñas. El límite es una estimación nuestra.',
+  'inspect.more': 'Rara vez interesa',
+  'inspect.whatWe': 'Lo que buscamos',
+  'inspect.cannot': 'Lo que aquí no se puede encontrar',
+  'inspect.cannot.pictures': 'Palabras o datos dentro de imágenes',
+  'inspect.cannot.attachments': 'El contenido de un archivo adjunto',
+  'inspect.cannot.covered': 'Palabras tapadas solo en parte, e imágenes bajo un recuadro',
+  'inspect.cannot.labels':
+    'Marcadores y etiquetas para lectores de pantalla: se conservan y pueden repetir palabras de las páginas',
+  'inspect.cannot.harm': 'Si un script o un enlace causa daños',
+  'inspect.cannot.other': 'Todo lo que no está en la lista de arriba',
+  'inspect.versions': 'Versiones anteriores del archivo',
+  'inspect.versionsNote': 'La copia nunca las tiene.',
+  'inspect.commentsNote': 'Sin ellos, estas páginas se ven distintas.',
+  'inspect.scanNote':
+    'Permite buscar en un escaneo. Sin él, las palabras ya no se pueden buscar ni copiar.',
+  'inspect.answersNote':
+    'Las ve cualquiera que abra el formulario. Si las eliminas, los campos quedan vacíos.',
+  'inspect.shownLayers': 'Capas visibles',
+  'inspect.inForm': 'Dentro del formulario',
+  'inspect.parts': plural('{count} dato más', '{count} datos más'),
+  'inspect.noText': 'Sin texto',
+  'inspect.named': '{name}: {text}',
+  'inspect.times': '{text} ({count} veces)',
+  'inspect.showAll': 'Mostrar todo ({count})',
+  'inspect.rest': plural(
+    'Y {count} más que no está en la lista.',
+    'Y {count} más que no están en la lista.',
+  ),
+  'inspect.copy': 'Copiar el informe como texto',
+  'inspect.notCopied': 'Este navegador no permitió copiar.',
+  'inspect.removed': 'Eliminado',
+  'inspect.refused': 'Sin archivo, porque no pasó nuestra comprobación',
+  'inspect.left': 'No se pudo eliminar todo el texto oculto de la página {page}.',
+  'inspect.changed': 'La página {page} se habría visto distinta.',
+  'inspect.changedFile': 'Las páginas habrían cambiado.',
+  'inspect.advice': 'Elimina menos cosas e inténtalo de nuevo. Tu original no ha cambiado.',
+  'inspect.name.creator': 'Creado con',
+  'inspect.name.producer': 'Guardado con',
+  'inspect.name.created': 'Fecha de creación',
+  'inspect.name.changed': 'Fecha de modificación',
   'view.name': 'La imagen',
   'view.picture': 'Imagen {page} de {total}',
   'view.now': 'Ahora: {size} píxeles, {bytes}.',

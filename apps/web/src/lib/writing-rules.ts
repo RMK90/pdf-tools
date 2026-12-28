@@ -21,6 +21,11 @@ export interface WritingRules {
   readonly quoted: RegExp;
   /** Where steps name a button without quotation marks. The group begins with its name. */
   readonly clicked?: RegExp;
+  /**
+   * What the tool that looks for hidden data never says: a verdict on the file, a word of programs
+   * that look for viruses, or that somebody hid something on purpose.
+   */
+  readonly verdicts: RegExp;
   readonly limits: Limits;
 }
 
@@ -58,6 +63,8 @@ export const writingRules: Readonly<Record<Locale, WritingRules>> = {
     typical: /\busually\b/i,
     quoted: /“([^”]+)”/g,
     clicked: /\b(?:Click|Tap) ([A-Z][^.]*)/g,
+    verdicts:
+      /\b(safe(ly|ty)?|secure|harmless|anti-?virus|malware|threats?|infected|scan(s|ned|ning)? for|(is|are|looks?) clean|all clear|on purpose|deliberate(ly)?|intentional(ly)?)\b/i,
     limits: LIMITS,
   },
   ar: {
@@ -68,6 +75,8 @@ export const writingRules: Readonly<Record<Locale, WritingRules>> = {
       /(?<!\p{L})[وف]?(يبقى|تبقى|بقاء|بقائها|واضحة?|حادة|مقروء|صالحة?|تصلح|يكاد|يكفي|فرق|تحتفظ|يتسع|الاحتفاظ)/u,
     typical: /عادةً/,
     quoted: /«([^»]+)»/g,
+    verdicts:
+      /(?<!\p{L})[وفبل]?(ال)?(آمنة?|آمنًا|سليمة?|خالٍ|خالية|غير ضارة?|برمجيات خبيثة|خبيثة?|تهديد(ات)?|مضاد|مصابة?|ملف نظيف|عمدًا|متعمدة?|عن قصد)(?!\p{L})/u,
     limits: LIMITS,
   },
   es: {
@@ -86,6 +95,8 @@ export const writingRules: Readonly<Record<Locale, WritingRules>> = {
     typical: /(?<!\p{L})(normalmente|suelen?)(?!\p{L})/iu,
     quoted: /“([^”]+)”/g,
     clicked: /(?<!\p{L})(?:Haz clic en|Toca) (\p{Lu}[^.]*)/gu,
+    verdicts:
+      /(?<!\p{L})(segur[oa]s?|seguridad|inofensiv[oa]s?|antivirus|malware|amenazas?|infectad[oa]s?|(está|están) limpi[oa]s?|archivo limpio|a propósito|intencionad[oa]s?|intencionadamente|adrede)(?!\p{L})/iu,
     limits: LIMITS,
   },
   de: {
@@ -105,6 +116,8 @@ export const writingRules: Readonly<Record<Locale, WritingRules>> = {
     typical: /(?<!\p{L})(meist|meistens|normalerweise|in der Regel)(?!\p{L})/iu,
     // Buttons too stand in quotation marks: every noun has a capital, so nothing else shows a name.
     quoted: /„([^“]+)“/g,
+    verdicts:
+      /(?<!\p{L})(sicher\p{L}*|unbedenklich\p{L}*|harmlos\p{L}*|ungefährlich\p{L}*|antivir\p{L}*|malware|schadsoftware|bedrohung\p{L}*|infiziert\p{L}*|(ist|sind) sauber|absichtlich\p{L}*|mit Absicht|bewusst)(?!\p{L})/iu,
     limits: LIMITS,
   },
   it: {
@@ -123,6 +136,8 @@ export const writingRules: Readonly<Record<Locale, WritingRules>> = {
     typical: /(?<!\p{L})(di solito|in genere)(?!\p{L})/iu,
     quoted: /“([^”]+)”/g,
     clicked: /(?<!\p{L})(?:Fai clic su|Tocca) (\p{Lu}[^.]*)/gu,
+    verdicts:
+      /(?<!\p{L})(sicur[oaie]|sicurezza|innocu[oaie]|antivirus|malware|minacc(ia|e)|infett[oaie]|(è|sono) pulit[oaie]|file pulito|apposta|di proposito|intenzional(e|i|mente))(?!\p{L})/iu,
     limits: LIMITS,
   },
   fr: {
@@ -141,6 +156,8 @@ export const writingRules: Readonly<Record<Locale, WritingRules>> = {
     typical: /(?<!\p{L})(en général|d'habitude)(?!\p{L})/iu,
     quoted: /«\u202F([^»]+)\u202F»/g,
     clicked: /(?<!\p{L})(?:Cliquez sur|Touchez) (\p{Lu}[^.]*)/gu,
+    verdicts:
+      /(?<!\p{L})(sûre?s?|sécurisée?s?|sécurité|inoffensi(f|ve)s?|antivirus|malwares?|logiciels? malveillants?|menaces?|infectée?s?|(est|sont) propres?|fichier propre|exprès|volontairement|intentionnel(le)?(s|ment)?)(?!\p{L})/iu,
     limits: LIMITS,
   },
   pt: {
@@ -160,6 +177,8 @@ export const writingRules: Readonly<Record<Locale, WritingRules>> = {
     typical: /(?<!\p{L})(normalmente|costumam?)(?!\p{L})/iu,
     quoted: /“([^”]+)”/g,
     clicked: /(?<!\p{L})(?:Clique em|Toque em) (\p{Lu}[^.]*)/gu,
+    verdicts:
+      /(?<!\p{L})(segur[oa]s?|segurança|inofensiv[oa]s?|antivírus|malware|ameaças?|infectad[oa]s?|(está|estão) limp[oa]s?|arquivo limpo|de propósito|intencional(mente)?|intencionais)(?!\p{L})/iu,
     limits: LIMITS,
   },
 };

@@ -4,7 +4,7 @@ import { EngineError, type EngineCalls, type OnProgress } from './engine.ts';
 export type RemoteEngine = {
   readonly [Name in keyof EngineCalls]: (
     ...values: Parameters<EngineCalls[Name]>
-  ) => Promise<ReturnType<EngineCalls[Name]>>;
+  ) => Promise<Awaited<ReturnType<EngineCalls[Name]>>>;
 };
 
 interface Call {
@@ -146,8 +146,13 @@ export function connectEngine(port: Port): RemoteEngine {
     save: call('save'),
     compress: call('compress'),
     compressToSize: call('compressToSize'),
+    lookAgain: call('lookAgain'),
+    inspectFile: call('inspectFile'),
+    inspectPages: call('inspectPages'),
+    cleanCopy: call('cleanCopy'),
     close: call('close'),
     closeAll: call('closeAll'),
     memoryBytes: call('memoryBytes'),
-  } as RemoteEngine;
+    // The type below would not say when one is missing.
+  } satisfies Record<keyof EngineCalls, unknown> as RemoteEngine;
 }

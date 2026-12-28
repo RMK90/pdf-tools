@@ -87,6 +87,7 @@ corpus/              Private test library (git-ignored)
 bench-traces/        Traces of benchmark runs that stalled (git-ignored)
 corpus-reports/      Reports of corpus runs, ids and numbers only (git-ignored)
 competitor-test/     Files, sheet and results of the competitor test (git-ignored)
+public-files/        Public PDFs fetched by `scripts/public-files/fetch.ts` (git-ignored)
 scripts/             Dev and CI scripts
 docs/                Project documents
 ```
@@ -144,8 +145,8 @@ pnpm competitor:score
 2. Add its `ToolDefinition` in `packages/tools/src/`, and list it in `registry.ts`.
 3. For a tool that runs in the browser, add its work to `apps/tool-frame/src/operations.ts`, under the name in `run.operation`. It gets open documents and options, and returns a named file, or several with their ZIP. Name results with `resultName` (D-037).
 4. Choose its `group` on the home page and three to five `related` tools, and link to it from others: a test fails for a tool that none leads to. `next` names the two or three tools that usually follow, which take its result without a download (D-129).
-5. A tool for the pages of one file sets `run.pages`, and gets the grid of pages with its choice, turns, order and deletions, or the cuts and parts of a split. See `docs/tools/pages.md` and `docs/tools/split.md`. One with `run.stage` shows one page at a time, large: to place things (`docs/tools/signing.md`, `docs/tools/add-text.md`), to preview (`docs/tools/stamps.md`), to crop (`docs/tools/edit.md`) or to redact (`docs/tools/redact.md`). Every tool, also without these, shares one layout, `docs/tools/workspace.md`: render the tool in `Workspace`, open any closer look with `useViewer()`, and name the options that most people leave alone in `moreOptions`. Add its row to `docs/tools/first-visit.md`, and its case to `unchanged.ts` if it could give the file back as it was.
-6. `stagingOnly` keeps a tool out of the build of the public site; none has it now, and `check-build.ts` refuses a build that has it (D-114). `run.needsMoreEngine` loads the larger worker file, with the code for comparing and redacting (D-117).
+5. A tool for the pages of one file sets `run.pages`, and gets the grid of pages with its choice, turns, order and deletions, or the cuts and parts of a split. See `docs/tools/pages.md` and `docs/tools/split.md`. One with `run.stage` shows one page at a time, large: to place things (`docs/tools/signing.md`, `docs/tools/add-text.md`), to preview (`docs/tools/stamps.md`), to crop (`docs/tools/edit.md`) or to redact (`docs/tools/redact.md`) or to show the place of what was found (`docs/tools/inspect.md`). Every tool, also without these, shares one layout, `docs/tools/workspace.md`: render the tool in `Workspace`, open any closer look with `useViewer()`, and name the options that most people leave alone in `moreOptions`. Add its row to `docs/tools/first-visit.md`, and its case to `unchanged.ts` if it could give the file back as it was.
+6. `stagingOnly` keeps a tool out of the build of the public site; `inspect` has it now, and `check-build.ts` refuses a build that has it (D-114). `run.needsMoreEngine` loads the larger worker file, with the code for comparing, redacting and inspecting (D-117).
 
 **When a tool is finished** (D-138 to D-144, D-176): a first-time visitor can add a file, press one button and get a correct result. One decision is in view, with a sensible default, and everything else is folded away. One line says what to do. A first-visit test proves it at 1280 and 390 px. The page of the tool stays short: long reference tables get a page of their own. A new tool goes to staging first, and becomes public after the planning chat has tried it.
 
@@ -166,6 +167,8 @@ A tool that runs in the browser also needs an end-to-end test that uses `expectN
 
 ## Hidden data
 
+- **A tool that promises to remove something checks its own result** (D-181): it opens the finished file again and searches it, with code that shares nothing with the code that removed. If anything is left there is no file, only the reason. Use `checked` in `apps/tool-frame/src/checked.ts`; how, and which tools: `docs/tools/look-again.md`.
+- `inspect` shows and removes what the pages do not show: `docs/tools/inspect.md`. The words it never uses, in every language: `docs/KEYWORDS.md`, "What this tool never says".
 - A tool that looks for hidden data is never called antivirus, and never says that a file is safe or clean. It says what it looked for and what it found. The study: `docs/studies/hidden-data.md`.
 
 ## Languages

@@ -22,6 +22,8 @@ import type { PhotoWork } from './id-photo-plan.ts';
 import { cropTarget, startCrop, type CropTarget } from './picture-crop.ts';
 import { PictureCropStage } from './picture-crop-stage.tsx';
 import type { Box } from './placement.ts';
+import { chosenThings, inspectProblem, type InspectProblem } from './inspect-report.ts';
+import { InspectTool } from './inspect-tool.tsx';
 import { addBoxes, noBoxes, redactMarks } from './redact-boxes.ts';
 import { RedactTool } from './redact-tool.tsx';
 import { PropertiesForm } from './properties-form.tsx';
@@ -203,6 +205,10 @@ function ToolView({
     if (tool.run.stage === 'redact') {
       return { marks: redactMarks(redacted, state.pages?.shapes ?? []) };
     }
+    if (tool.run.stage === 'inspect') {
+      const { inspection } = state;
+      return inspection === undefined ? undefined : { things: chosenThings(inspection, options) };
+    }
     if (tool.run.editsProperties === true) {
       return shownProperties === undefined ? undefined : { properties: shownProperties };
     }
@@ -223,6 +229,8 @@ function ToolView({
         return texts.items.length === 0 ? 'text.needsOne' : undefined;
       case 'redact':
         return redacted.boxes.length === 0 ? 'redact.needsOne' : undefined;
+      case 'inspect':
+        return inspectProblem(state.inspection, options);
       case 'header':
       case 'preview': {
         // A number is enough. The text around it is up to people.
@@ -392,6 +400,18 @@ function ToolView({
           >
             {panel}
           </RedactTool>
+        );
+      case 'inspect':
+        return (
+          <InspectTool
+            {...common}
+            inspection={state.inspection}
+            labels={labels.options}
+            options={options}
+            onOption={(thing, isWanted) => {
+              change({ [thing]: isWanted });
+            }}
+          />
         );
       case 'form':
         return (
@@ -938,7 +958,8 @@ type PageProblem =
   | CropProblem
   | 'sign.needsOne'
   | 'text.needsOne'
-  | 'redact.needsOne';
+  | 'redact.needsOne'
+  | InspectProblem;
 
 function pageProblem(run: ToolRunner, pages: PagesState | undefined): PageProblem | undefined {
   if (run.pages === undefined || pages === undefined) return undefined;

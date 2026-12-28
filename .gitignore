@@ -21,3 +21,6 @@ corpus-reports/
 THIRD_PARTY_NOTICES
 # Made by a benchmark when the interface stalls for too long.
 /bench-traces/
+
+# Public files for measuring the tool "inspect", see scripts/public-files
+/public-files/

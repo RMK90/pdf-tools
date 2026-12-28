@@ -112,7 +112,17 @@ export function contentOf(page: Page): PageContent {
   const text = variant ? content?.variants[variant.id] : content?.page;
   const own = text?.[locale];
   if (own === undefined) throw new Error(`No content for page "${id}"`);
-  return variant?.idPhoto === undefined ? own : withSizes(withCount(own), locale);
+  if (variant?.idPhoto !== undefined) return withSizes(withCount(own), locale);
+  // An answer leads on only to a tool that this build has.
+  const leadsNowhere = (next: { readonly tool: string } | undefined) =>
+    next !== undefined && !pages.some((one) => one.tool?.id === next.tool);
+  if (!own.faq.some(({ next }) => leadsNowhere(next))) return own;
+  const faq = own.faq.map(({ question, answer, next }) => ({
+    question,
+    answer,
+    ...(next === undefined || leadsNowhere(next) ? {} : { next }),
+  }));
+  return { ...own, faq };
 }
 
 /**

@@ -51,8 +51,8 @@ export function writeProperties(
 ): void {
   const trailer = trailerToChange(document);
   if (properties === 'remove') {
-    trailer.delete('Info');
-    forget(document);
+    forgetProperties(document);
+    forgetPrivateNotes(document);
     return;
   }
   trailer.get('Root').delete('Metadata');
@@ -79,15 +79,41 @@ export function trailerToChange(document: mupdf.PDFDocument): mupdf.PDFObject {
   return document.getTrailer();
 }
 
+type Note = 'Metadata' | 'LastModified' | 'PieceInfo';
+
+export function forgetProperties(document: mupdf.PDFDocument): void {
+  trailerToChange(document).delete('Info');
+  forget(document, ['Metadata', 'LastModified']);
+}
+
+/** What programs keep in a file for themselves. */
+export function forgetPrivateNotes(document: mupdf.PDFDocument): void {
+  forget(document, ['PieceInfo']);
+}
+
 /** Pages and pictures can have an XML part of their own, and programs leave private notes. */
-function forget(document: mupdf.PDFDocument): void {
+function forget(document: mupdf.PDFDocument, keys: readonly Note[]): void {
   for (let at = 1; at < document.countObjects(); at++) {
     const object = document.newIndirect(at);
-    if (!object.isDictionary()) continue;
-    object.delete('Metadata');
-    object.delete('PieceInfo');
-    object.delete('LastModified');
+    if (object.isDictionary()) forgetIn(object, keys);
   }
+}
+
+/** Also in lists that are written inside, such as what a drawing says about one of its parts. */
+function forgetIn(list: mupdf.PDFObject, keys: readonly Note[]): void {
+  if (list.isDictionary()) for (const key of keys) list.delete(key);
+  const hasXml = keys.includes('Metadata');
+  const inside: mupdf.PDFObject[] = [];
+  const parts: string[] = [];
+  list.forEach((value, key) => {
+    if (!value.isIndirect()) {
+      if (value.isDictionary() || value.isArray()) inside.push(value);
+      // A drawing can name an XML part for one of its marks, without the word "Metadata".
+    } else if (typeof key === 'string' && hasXml && value.get('Type').toString() === '/Metadata')
+      parts.push(key);
+  });
+  for (const key of parts) list.put(key, {});
+  for (const one of inside) forgetIn(one, keys);
 }
 
 function xmlOf(document: mupdf.PDFDocument): string {

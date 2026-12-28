@@ -106,7 +106,7 @@ export function forgetUnused(document: mupdf.PDFDocument, pages: readonly PDFObj
     for (const [name] of entriesOf(list)) if (!names.has(name)) list.delete(name);
 }
 
-const isForm = (object: PDFObject) =>
+export const isForm = (object: PDFObject) =>
   object.isStream() && object.get('Subtype').toString() === '/Form';
 
 /** What went besides the words under the boxes, as far as people should know. */
@@ -196,7 +196,7 @@ function renameLayers(document: mupdf.PDFDocument, layers: PDFObject): void {
 }
 
 /** A signature is broken by any change, and its certificate names people. */
-function forgetSignatures(form: PDFObject): boolean {
+export function forgetSignatures(form: PDFObject): boolean {
   let wasSigned = false;
   const visit = (field: PDFObject, isSignature: boolean, depth: number) => {
     if (!field.isDictionary() || depth > 20) return;

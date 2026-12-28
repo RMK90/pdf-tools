@@ -28,6 +28,7 @@ code, the `crop-*` and `properties-*` golden cases, and `e2e/edit.spec.ts`.
   file loses its PDF/A mark with it, which the page says.
 - "Remove everything" takes out the list, every XML part (of the file, pages and pictures) and the private
   notes of programs (`PieceInfo`). Nothing on the pages is touched, and the page says what that means.
+- The saved file is read again before anybody gets it: `look-again.md`.
 
 ## Nothing left behind
 

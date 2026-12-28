@@ -54,6 +54,21 @@ function damaged(folder: string, size: string): string[] {
   return [path];
 }
 
+/** With an author, added at the end as an editor does, so that there is something to take out. */
+function withAuthor(folder: string, size: string): string[] {
+  const path = pathOf(folder, size, 'author');
+  const chunks = [...generatePdf(sizeOf(size))];
+  const length = chunks.reduce((sum, chunk) => sum + chunk.length, 0);
+  const end = Buffer.from(chunks.at(-1) ?? []).toString('latin1');
+  const [, count = '', root = '', table = ''] =
+    /\/Size (\d+).*?\/Root (\d+ 0 R)[\s\S]*startxref\s+(\d+)/.exec(end) ?? [];
+  if (table === '') throw new Error('The end of the file looks different');
+  const object = `\n${count} 0 obj\n<< /Author (Somebody) >>\nendobj\n`;
+  const update = `${object}xref\n${count} 1\n${String(length + 1).padStart(10, '0')} 00000 n \ntrailer\n<< /Size ${String(Number(count) + 1)} /Root ${root} /Info ${count} 0 R /Prev ${table} >>\nstartxref\n${String(length + object.length)}\n%%EOF\n`;
+  writeFile(path, [...chunks, Buffer.from(update)]);
+  return [path];
+}
+
 function whole(folder: string, size: string): string[] {
   const path = pathOf(folder, size, 'whole');
   writeFile(path, generatePdf(sizeOf(size)));
@@ -166,6 +181,17 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
       const box = { x: 0.1, y: 0.05, width: 0.3, height: 0.3 };
       const marks = [0, 1, 2, 3].map((page) => ({ page, box }));
       const { outcome } = engine.redact(engine.open(file), marks, { colour: 'black' });
+      if (outcome !== 'done') throw new Error('Refused');
+    },
+  },
+  inspect: {
+    files: withAuthor,
+    engine: (engine, [file]) => {
+      if (file === undefined) throw new Error('No file');
+      const id = engine.open(file);
+      const count = engine.pageCount(id);
+      for (let page = 0; page < count;) page = engine.inspectPages(id, page, 1000).next;
+      const { outcome } = engine.cleanCopy(id, ['hidden-text', 'properties']);
       if (outcome !== 'done') throw new Error('Refused');
     },
   },

@@ -47,6 +47,9 @@ function phrasesToCover(locale: Locale): readonly (readonly [tool: string, phras
     });
 }
 
+/** In every language of the site. */
+const VIRUS = /vir[ue][ns]|vírus|فيروس/i;
+
 /** The words of a text without the endings and beginnings that a sentence gives them. */
 const plain = (text: string) =>
   // "2mb" is typed for "2 MB".
@@ -91,7 +94,15 @@ test('at most a quarter of the Arabic pages open with «يمكنك»', () => {
 });
 
 describe.each(siteLocales)('in %s', (locale) => {
-  const { banned, privacy, ads: aboutAds, quoted, clicked, limits } = writingRules[locale];
+  const {
+    banned,
+    privacy,
+    ads: aboutAds,
+    quoted,
+    clicked,
+    verdicts,
+    limits,
+  } = writingRules[locale];
 
   test('every phrase that people search for finds its tool on the home page', () => {
     const phrases = phrasesToCover(locale);
@@ -221,6 +232,23 @@ describe.each(siteLocales)('in %s', (locale) => {
     // Names of options in the code are not read by anyone.
     const read = texts.map((text) => text.replace(/"[\w-]+":/g, ''));
     expect(read.filter((text) => banned.test(text))).toEqual([]);
+  });
+
+  test('the tool for hidden data gives no verdict, and speaks of viruses in one question alone', () => {
+    const page = toolPages(locale).find(({ id }) => id === 'inspect');
+    if (page === undefined) return;
+    const { title, description, h1, intro, howTo, goodToKnow, faq } = contentOf(page);
+    const { labels, name, summary, keywords } = toolContent['inspect'] ?? {};
+    const said = Object.entries(catalogues[locale]).filter(([key]) => key.startsWith('inspect.'));
+    const others = faq.filter(({ question }) => !VIRUS.test(question));
+    const own = [labels, name, summary, keywords].map((one) => one?.[locale]);
+    const texts = [title, description, h1, intro, howTo, goodToKnow, others, own, said];
+    // Names of options in the code are not read by anyone.
+    const read = texts.map((text) => JSON.stringify(text));
+    expect(read.filter((text) => verdicts.test(text) || VIRUS.test(text))).toEqual([]);
+    expect(faq.length - others.length).toBe(1);
+    const [about] = faq.filter(({ question }) => VIRUS.test(question));
+    expect(verdicts.test(about?.answer ?? '')).toBe(false);
   });
 
   test('no page is thin', () => {

@@ -63,6 +63,7 @@ export const en: Addresses = {
   'crop-image/dv-lottery': 'dv-lottery-photo',
   'crop-image/photo-signature': 'photo-and-signature-resize',
   redact: 'redact-pdf',
+  inspect: 'sanitize-pdf',
   privacy: 'privacy',
   terms: 'terms',
   about: 'about',

@@ -23,6 +23,10 @@ export const redact: LocalContent = {
         question: 'Is the same name removed on other pages too?',
         answer:
           "Only what you mark. Afterwards, you see where else the same words appear and can mark them too. Images can't be searched, and other spellings aren't found.",
+        next: {
+          text: "To find comments, attachments and text that doesn't show: {page}",
+          tool: 'inspect',
+        },
       },
       {
         question: 'Can someone guess what was there?',

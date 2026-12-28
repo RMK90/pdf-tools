@@ -1,6 +1,7 @@
 import {
   markContent,
   marks,
+  things,
   type CompressSettings,
   type FlattenSettings,
   type FormValues,
@@ -10,6 +11,7 @@ import {
 } from '@pdf-tools/pdf-core';
 import { comparedContracts } from '../../../fixtures/compare.ts';
 import { SECRET_BOX, secretPdf } from '../../../fixtures/redact.ts';
+import { harderCases, hiddenCases, innocentCases, layerCases } from '../../../fixtures/hidden.ts';
 import { damageCases } from '../../../fixtures/damage-cases.ts';
 import { fieldsPng, photoJpeg } from '../../../fixtures/pictures.ts';
 import { AWKWARD_PASSWORD, fixture, fixtures } from '../../../fixtures/index.ts';
@@ -202,6 +204,22 @@ export const goldenCases: readonly GoldenCase[] = [
     operation: {
       type: 'redact',
       marks: [{ page: 0, box: { x: 0.3, y: 0.05, width: 0.35, height: 0.2 } }],
+    },
+    inputs: inputs([name]),
+  })),
+  // What pages do not show (docs/tools/inspect.md): each kind by itself, and a copy without it.
+  ...[...hiddenCases, ...harderCases, ...layerCases, ...innocentCases].map(
+    ({ name, make }): GoldenCase => ({
+      name: `inspect-${name}`,
+      operation: { type: 'inspect', choices: things },
+      inputs: () => [{ bytes: make() }],
+    }),
+  ),
+  ...['text-arabic', 'geometry', 'forms', 'encrypted-aes-256'].map((name): GoldenCase => ({
+    name: `inspect-${name.replace('text-', '')}`,
+    operation: {
+      type: 'inspect',
+      choices: things.filter((thing) => thing !== 'answers' && thing !== 'web-links'),
     },
     inputs: inputs([name]),
   })),

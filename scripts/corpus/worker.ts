@@ -48,7 +48,7 @@ const post = (message: Message) => parentPort?.postMessage(message);
 
 limitMemory(memoryLimit);
 // Loaded after the limit is in place, because the engine reserves memory while it starts.
-const { bytesSource, createMupdfEngine, EngineError, fontFiles, openFile, readText } =
+const { bytesSource, createMupdfEngine, EngineError, fontFiles, openFile, readText, things } =
   await import('@pdf-tools/pdf-core/node');
 
 if (work.type === 'inspect') inspect(createMupdfEngine());
@@ -183,6 +183,18 @@ async function run(engine: Engine, { operations, pages, truthFile }: RunWork): P
       const redacted = engine.open(bytesSource(bytes), password || undefined);
       expectPages(redacted, engine.pageCount(id));
       engine.close(redacted);
+    },
+    /** All that the pages do not show, and a copy without it. The tool compared the copy itself. */
+    async inspect() {
+      const count = engine.pageCount(id);
+      engine.inspectFile(id);
+      for (let page = 0; page < count;) page = engine.inspectPages(id, page, 1000).next;
+      const result = engine.cleanCopy(id, things);
+      if (result.outcome === 'refused') throw new WrongResult('refused');
+      const bytes = new Uint8Array(await result.file.arrayBuffer());
+      const copy = engine.open(bytesSource(bytes), password || undefined);
+      expectPages(copy, count);
+      engine.close(copy);
     },
     /** Every page as a small picture. Large pages are refused at a high resolution, so not here. */
     renderPicture() {

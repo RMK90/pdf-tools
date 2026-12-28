@@ -23,6 +23,10 @@ export const redact: LocalContent = {
         question: '¿Se elimina el mismo nombre en otras páginas?',
         answer:
           'Solo lo que marcas. Después ves dónde más aparecen esas palabras y puedes marcarlas. No se busca en imágenes, ni se encuentran otras formas de escribirlas.',
+        next: {
+          text: 'Para encontrar comentarios, adjuntos y texto que no se ve: {page}',
+          tool: 'inspect',
+        },
       },
       {
         question: '¿Alguien puede adivinar lo que había?',

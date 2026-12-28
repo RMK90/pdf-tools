@@ -1,0 +1,63 @@
+# Public PDF files from official sources, for measuring how often the tool "inspect" raises an alarm.
+# The files go to public-files/, which git ignores. Only this list is committed.
+# Forms
+https://www.irs.gov/pub/irs-pdf/fw9.pdf
+https://www.irs.gov/pub/irs-pdf/f1040.pdf
+https://www.irs.gov/pub/irs-pdf/fw4.pdf
+https://www.irs.gov/pub/irs-pdf/f8822.pdf
+https://www.irs.gov/pub/irs-pdf/fw7.pdf
+https://www.irs.gov/pub/irs-pdf/f4506t.pdf
+https://www.uscis.gov/sites/default/files/document/forms/i-9.pdf
+https://www.uscis.gov/sites/default/files/document/forms/g-28.pdf
+https://www.uscis.gov/sites/default/files/document/forms/i-130.pdf
+https://www.va.gov/vaforms/medical/pdf/VA%20Form%2010-10EZ.pdf
+https://www.gsa.gov/system/files/SF1449-21.pdf
+# Instructions and guides
+https://www.irs.gov/pub/irs-pdf/p17.pdf
+https://www.irs.gov/pub/irs-pdf/p501.pdf
+https://www.irs.gov/pub/irs-pdf/iw9.pdf
+https://www.cdc.gov/vaccines/hcp/vis/vis-statements/flu.pdf
+https://www.cdc.gov/growthcharts/data/set1clinical/cj41c021.pdf
+# Standards and reports
+https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.197-upd1.pdf
+https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf
+https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-63-3.pdf
+https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-88r1.pdf
+https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf
+https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf
+https://www.gao.gov/assets/gao-23-105562.pdf
+https://pubs.usgs.gov/fs/2020/3034/fs20203034.pdf
+https://pubs.usgs.gov/periodicals/mcs2024/mcs2024.pdf
+https://www.federalreserve.gov/publications/files/financial-stability-report-20231020.pdf
+https://www.federalreserve.gov/monetarypolicy/files/monetary20231213a1.pdf
+https://www.bls.gov/news.release/pdf/empsit.pdf
+https://www.bls.gov/news.release/pdf/cpi.pdf
+https://www.eia.gov/outlooks/steo/pdf/steo_full.pdf
+https://www.supremecourt.gov/opinions/23pdf/22-451_7m58.pdf
+https://www.supremecourt.gov/opinions/22pdf/21-869_87ad.pdf
+https://www.govinfo.gov/content/pkg/USCODE-2011-title17/pdf/USCODE-2011-title17-chap1-sec107.pdf
+https://www.govinfo.gov/content/pkg/PLAW-117publ58/pdf/PLAW-117publ58.pdf
+https://www.govinfo.gov/content/pkg/CDOC-110hdoc50/pdf/CDOC-110hdoc50.pdf
+https://www.congress.gov/118/bills/hr2/BILLS-118hr2ih.pdf
+https://www.ecb.europa.eu/pub/pdf/annrep/ecb.ar2022~8ae51d163b.en.pdf
+https://www.legislation.gov.uk/ukpga/2018/12/pdfs/ukpga_20180012_en.pdf
+https://www.legislation.gov.uk/ukpga/1998/42/pdfs/ukpga_19980042_en.pdf
+https://www.gesetze-im-internet.de/englisch_gg/englisch_gg.pdf
+https://www.boe.es/buscar/pdf/1978/BOE-A-1978-31229-consolidado.pdf
+https://www.boe.es/boe/dias/2018/12/06/pdfs/BOE-A-2018-16673.pdf
+https://www.ipcc.ch/report/ar6/syr/downloads/report/IPCC_AR6_SYR_SPM.pdf
+https://treaties.un.org/doc/publication/ctc/uncharter.pdf
+# Arabic
+https://www.wipo.int/edocs/pubdocs/ar/wipo_pub_450_2020.pdf
+https://www.wipo.int/edocs/pubdocs/ar/wipo_pub_909_2016.pdf
+https://www.irs.gov/pub/irs-pdf/p1ar.pdf
+https://www.uscis.gov/sites/default/files/document/guides/M-618_a.pdf
+https://www.fao.org/3/cb4474ar/cb4474ar.pdf
+https://www.fao.org/3/ca9692ar/ca9692ar.pdf
+https://apps.who.int/gb/bd/PDF/bd47/AR/constitution-ar.pdf
+https://apps.who.int/gb/ebwha/pdf_files/WHA75/A75_1-ar.pdf
+https://apps.who.int/gb/ebwha/pdf_files/WHA76/A76_4-ar.pdf
+# Papers
+https://ntrs.nasa.gov/api/citations/19930091059/downloads/19930091059.pdf
+https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0185809&type=printable
+https://journals.plos.org/plosmedicine/article/file?id=10.1371/journal.pmed.0020124&type=printable

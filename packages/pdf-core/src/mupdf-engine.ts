@@ -20,9 +20,11 @@ import { assemblePdf, mergePdfs } from './merge/index.ts';
 import { addPicture } from './pictures/index.ts';
 import { contentBoxes, cropPages } from './crop.ts';
 import { readProperties, writeProperties } from './properties.ts';
+import { lookAgain, type Left } from './look-again/index.ts';
 import { fillForm, flattenPages, readForm } from './forms/index.ts';
 import { examine, fillLostPages, openDamaged, savedBytes, wasPdf, type Damaged } from './repair.ts';
 import type { MoreEngine } from './more.ts';
+import type { PageLook } from './inspect/pages.ts';
 import { partsBySize } from './parts-by-size.ts';
 import { pageFrame, seenSize } from './page-frame.ts';
 import { lockOptions, preparedPassword, protectionOptions } from './protection.ts';
@@ -45,6 +47,8 @@ export function createMupdfEngine(more?: MoreEngine): Engine {
   const changedCopies = new Set<DocumentId>();
   /** Files from "openDamaged". Those without a page have no document. */
   const damaged = new Map<DocumentId, Damaged>();
+  /** What was seen on the pages, for the copy that is made after it. */
+  const looks = new Map<DocumentId, Map<number, PageLook>>();
   let lastId = 0;
   let fonts: TextFonts | undefined;
   const textFonts = (): TextFonts => {
@@ -67,6 +71,7 @@ export function createMupdfEngine(more?: MoreEngine): Engine {
     sources.delete(id);
     changedCopies.delete(id);
     damaged.delete(id);
+    looks.delete(id);
   };
   const inputOf = (id: DocumentId): Input => {
     const known = sources.get(id);
@@ -128,6 +133,28 @@ export function createMupdfEngine(more?: MoreEngine): Engine {
           },
           marks,
           colour,
+          onProgress,
+        );
+      }),
+    inspectFile: (id) => guard(() => withMore().factsOf(get(id))),
+    inspectPages: (id, from, time) =>
+      guard(() => {
+        const known = looks.get(id) ?? new Map<number, PageLook>();
+        looks.set(id, known);
+        return withMore().lookAtPages(mupdf, get(id), from, time, known);
+      }),
+    cleanCopy: (id, choices, onProgress) =>
+      guard(() => {
+        const { open, password } = inputOf(id);
+        return withMore().cleanCopy(
+          mupdf,
+          {
+            open,
+            reopen: (bytes) => openPdf(bytesSource(bytes), password),
+            saveOptions: protectionOptions(password),
+            known: looks.get(id) ?? new Map<number, PageLook>(),
+          },
+          choices,
           onProgress,
         );
       }),
@@ -283,6 +310,14 @@ export function createMupdfEngine(more?: MoreEngine): Engine {
       guard(() =>
         zipFiles(files.map(({ name, source }) => ({ name, bytes: source.read(0, source.size) }))),
       ),
+    lookAgain: async (files, like) => {
+      const password = like === undefined ? undefined : sources.get(like)?.password;
+      const left = new Set<Left>();
+      for (const { source, promised } of files)
+        for (const one of await lookAgain(source.read(0, source.size), password, promised))
+          left.add(one);
+      return [...left];
+    },
     close,
     closeAll() {
       for (const id of [...documents.keys()]) close(id);

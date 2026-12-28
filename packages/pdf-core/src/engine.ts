@@ -1,4 +1,6 @@
 import type { PageCrop, SeenBox } from './crop.ts';
+import type { CleanCopy, Inspected, InspectedPages, Thing } from './inspect/things.ts';
+import type { Left, Promised } from './look-again/index.ts';
 import type { DocumentProperties } from './properties.ts';
 import type { ErrorCode } from '@pdf-tools/frame-protocol';
 import type { Forbidden } from './protection.ts';
@@ -211,6 +213,16 @@ export interface Engine {
     settings: { readonly colour: RedactColour },
     onProgress?: OnProgress,
   ) => Redacted;
+  /** What the file holds besides its pages. Quick, whatever the size (docs/tools/inspect.md). */
+  readonly inspectFile: (id: DocumentId) => Inspected;
+  /** Text that does not show, on pages from one on, for about this many milliseconds. */
+  readonly inspectPages: (id: DocumentId, from: number, time: number) => InspectedPages;
+  /** A copy without the things that were chosen. It was compared with the file, page by page. */
+  readonly cleanCopy: (
+    id: DocumentId,
+    choices: readonly Thing[],
+    onProgress?: OnProgress,
+  ) => CleanCopy;
   /** Finds what is different between two versions of a document. */
   readonly compare: (before: DocumentId, after: DocumentId, onProgress?: OnProgress) => Comparison;
   readonly pageCount: (id: DocumentId) => number;
@@ -332,6 +344,14 @@ export interface Engine {
   readonly setProperties: (id: DocumentId, properties: DocumentProperties | 'remove') => DocumentId;
   /** A ZIP of the files, each under the name given, in order. */
   readonly archive: (files: readonly { name: string; source: ByteSource }[]) => Blob;
+  /**
+   * What is not as promised in files that were made of an open one, and that have its password. Reads
+   * their bytes without the engine (docs/tools/look-again.md).
+   */
+  readonly lookAgain: (
+    files: readonly { readonly source: ByteSource; readonly promised: Promised }[],
+    like?: DocumentId,
+  ) => Promise<readonly Left[]>;
   readonly close: (id: DocumentId) => void;
   readonly closeAll: () => void;
   /** Memory reserved by the engine. It only ever grows, so this is also its peak. */
@@ -345,7 +365,15 @@ export type RemoteContent =
 /** The engine as a worker offers it: files arrive as blobs. */
 export type EngineCalls = Omit<
   Engine,
-  'open' | 'openDamaged' | 'archive' | 'addPicture' | 'useFonts' | 'stamp' | 'drawStamp' | 'letters'
+  | 'open'
+  | 'openDamaged'
+  | 'archive'
+  | 'addPicture'
+  | 'useFonts'
+  | 'stamp'
+  | 'drawStamp'
+  | 'letters'
+  | 'lookAgain'
 > & {
   /** The text of all pages in reading order (docs/tools/pdf-to-text.md). */
   readonly readText: (id: DocumentId, onProgress?: OnProgress) => FileText;
@@ -365,12 +393,17 @@ export type EngineCalls = Omit<
   readonly open: (file: Blob, password?: string) => DocumentId;
   readonly openDamaged: (file: Blob, password?: string) => DocumentId;
   readonly archive: (files: readonly { name: string; file: Blob }[]) => Blob;
+  readonly lookAgain: (
+    files: readonly { readonly file: Blob; readonly promised: Promised }[],
+    like?: DocumentId,
+  ) => Promise<readonly Left[]>;
 };
 
 /**
- * The last ones say something about what a person typed or chose, so they never leave the frame.
+ * The last ones say something about what a person typed or chose, or what a file holds, so they never
+ * leave the frame. "still-there": a result kept something that the tool promised to take out.
  */
-export type EngineErrorCode = ErrorCode | 'unsupported-text' | 'unwritable-format';
+export type EngineErrorCode = ErrorCode | 'unsupported-text' | 'unwritable-format' | 'still-there';
 
 /** Carries only a code. Engine messages can quote the document, so they stop here. */
 export class EngineError extends Error {

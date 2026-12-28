@@ -377,6 +377,8 @@ export const fr = typeset({
   'size.megabytes': '{value} Mo',
   'size.saved': 'De {before} à {after}, soit {saving} de moins',
   'size.unchanged': 'Ce fichier ne peut pas être plus petit. Vous le recevez inchangé, à {before}.',
+  'size.onlyMetadata':
+    'Ce fichier ne peut pas être plus petit. Son titre, son auteur et ses autres métadonnées sont supprimés. Il fait maintenant {after}.',
   'size.reached': 'Tient dans {target}.',
   'size.unreached': 'Ce fichier ne peut pas descendre sous {after}. Vous avez demandé {target}.',
   'size.asPictures': 'Transformer les pages en images pour réduire encore',
@@ -406,6 +408,8 @@ export const fr = typeset({
   'pictures.notSmaller': 'De {before} à {after} en tout',
   'error.unwritable-format':
     "Ce navigateur ne peut pas enregistrer d'images dans ce format. Choisissez JPG ou PNG.",
+  'error.still-there':
+    "Vous ne recevez pas de fichier : une vérification y a trouvé quelque chose qui devait être supprimé. Votre original n'a pas changé.",
   'error.unsupported-file': "Ce type de fichier n'est pas pris en charge.",
   'error.encrypted-needs-password': "L'un des fichiers a d'abord besoin de son mot de passe.",
   'error.too-large':
@@ -449,6 +453,65 @@ export const fr = typeset({
   'redact.changed': 'Cela aurait aussi changé quelque chose en dehors des rectangles.',
   'redact.advice':
     'Convertissez les pages en images, créez un PDF avec elles et caviardez celui-ci. Votre original ne change pas.',
+  'inspect.wait': "Les pages sont d'abord examinées.",
+  'inspect.nothing': "Rien n'est coché pour la suppression.",
+  'inspect.looking': 'Examen de la page {page} sur {total}',
+  'inspect.count': plural(
+    '{count} élément de ce fichier que les pages ne montrent pas',
+    '{count} éléments de ce fichier que les pages ne montrent pas',
+  ),
+  'inspect.none': plural(
+    'Nous avons cherché {count} élément sans le trouver',
+    "Nous avons cherché {count} éléments et n'en avons trouvé aucun",
+  ),
+  'inspect.signed':
+    'Ce fichier est signé numériquement. La copie ne le sera pas, car elle est modifiée.',
+  'inspect.people': 'Ce qui peut révéler quelque chose sur des personnes',
+  'inspect.actions': 'Ce que le fichier peut faire',
+  'inspect.hard': 'Difficile à voir',
+  'inspect.hardNote':
+    'Ces mots sont sur les pages, mais très pâles ou très petits. La limite est une estimation de notre part.',
+  'inspect.more': 'Rarement utile',
+  'inspect.whatWe': 'Ce que nous avons cherché',
+  'inspect.cannot': 'Ce qui ne peut pas être trouvé ici',
+  'inspect.cannot.pictures': 'Des mots ou des données dans les images',
+  'inspect.cannot.attachments': "Le contenu d'une pièce jointe",
+  'inspect.cannot.covered':
+    'Des mots couverts en partie seulement, et des images sous un rectangle',
+  'inspect.cannot.labels':
+    "Signets et balises pour lecteurs d'écran : ils sont conservés et peuvent répéter des mots des pages",
+  'inspect.cannot.harm': 'Si un script ou un lien cause des dégâts',
+  'inspect.cannot.other': "Tout ce qui n'est pas dans la liste ci-dessus",
+  'inspect.versions': 'Versions précédentes du fichier',
+  'inspect.versionsNote': 'La copie ne les contient jamais.',
+  'inspect.commentsNote': "Sans eux, ces pages changent d'aspect.",
+  'inspect.scanNote':
+    'Il permet de chercher dans un scan. Sans lui, les mots ne peuvent plus être trouvés ni copiés.',
+  'inspect.answersNote':
+    'Toute personne qui ouvre le formulaire les voit. Si vous les supprimez, les champs restent vides.',
+  'inspect.shownLayers': 'Calques affichés',
+  'inspect.inForm': 'Dans le formulaire',
+  'inspect.parts': plural('{count} autre détail', '{count} autres détails'),
+  'inspect.noText': 'Sans texte',
+  'inspect.named': '{name} : {text}',
+  'inspect.times': '{text} ({count} fois)',
+  'inspect.showAll': 'Tout afficher ({count})',
+  'inspect.rest': plural(
+    "Et {count} autre qui n'est pas dans la liste.",
+    'Et {count} autres qui ne sont pas dans la liste.',
+  ),
+  'inspect.copy': 'Copier le rapport en texte',
+  'inspect.notCopied': 'Ce navigateur a bloqué la copie.',
+  'inspect.removed': 'Supprimé',
+  'inspect.refused': "Pas de fichier, car il n'a pas passé notre vérification",
+  'inspect.left': "Une partie du texte caché de la page {page} n'a pas pu être supprimée.",
+  'inspect.changed': "La page {page} aurait changé d'aspect.",
+  'inspect.changedFile': 'Les pages auraient changé.',
+  'inspect.advice': "Supprimez moins d'éléments et réessayez. Votre original n'est pas modifié.",
+  'inspect.name.creator': 'Créé avec',
+  'inspect.name.producer': 'Enregistré avec',
+  'inspect.name.created': 'Date de création',
+  'inspect.name.changed': 'Date de modification',
   'view.name': "L'image",
   'view.picture': 'Image {page} sur {total}',
   'view.now': 'Maintenant : {size} pixels, {bytes}.',

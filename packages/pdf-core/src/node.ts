@@ -31,6 +31,7 @@ export {
 } from './engine.ts';
 /** The whole engine. */
 export const createMupdfEngine = () => create(more);
+export { lookAgain, type Left, type Promised, type Trace } from './look-again/index.ts';
 export { readText } from './text/read-text.ts';
 export { fontFiles } from './text/font-files.ts';
 export { protectionOptions } from './protection.ts';
@@ -58,3 +59,14 @@ export function openFile(path: string): OpenFile {
 }
 export type { PageCrop, SeenBox } from './crop.ts';
 export type { DocumentProperties } from './properties.ts';
+export {
+  isPageText,
+  things,
+  type CleanCopy,
+  type Finding,
+  type Inspected,
+  type InspectedPages,
+  type PageText,
+  type Removed,
+  type Thing,
+} from './inspect/things.ts';

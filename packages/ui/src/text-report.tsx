@@ -1,5 +1,6 @@
 import { isolate } from '@pdf-tools/i18n/words';
 import { useId, useRef, useState } from 'preact/hooks';
+import { copyText } from './copy-text.ts';
 import type { TextReport } from './model.ts';
 import { formatRanges } from './ranges.ts';
 import { useLanguage } from './text.tsx';
@@ -50,7 +51,7 @@ export function TextReportView({ report }: { report: TextReport }) {
           class="button"
           data-kind="plain"
           onClick={() => {
-            setCopied(preview.current !== null && copy(text, preview.current) ? 'yes' : 'no');
+            setCopied(preview.current !== null && copyText(text, preview.current) ? 'yes' : 'no');
           }}
         >
           {t('text.copy')}
@@ -61,25 +62,4 @@ export function TextReportView({ report }: { report: TextReport }) {
       </div>
     </>
   );
-}
-
-/**
- * The newer way to copy needs a permission from the page around the frame. This one needs only the
- * press of the button. Something has to be selected, but what is copied is the whole text.
- */
-function copy(text: string, shown: HTMLElement): boolean {
-  let isCopied = false;
-  const give = (event: ClipboardEvent) => {
-    event.clipboardData?.setData('text/plain', text);
-    event.preventDefault();
-    isCopied = true;
-  };
-  const selection = getSelection();
-  selection?.selectAllChildren(shown);
-  document.addEventListener('copy', give, { once: true });
-  // eslint-disable-next-line @typescript-eslint/no-deprecated -- see above
-  const isDone = document.execCommand('copy');
-  document.removeEventListener('copy', give);
-  selection?.removeAllRanges();
-  return isDone && isCopied;
 }

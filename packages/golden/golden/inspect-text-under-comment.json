@@ -1,0 +1,38 @@
+{
+  "encryption": null,
+  "metadata": {},
+  "outline": [],
+  "fields": [],
+  "attachments": [],
+  "pages": [
+    {
+      "label": "1",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "A line that everyone sees",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    }
+  ],
+  "found": [
+    "comments | Square | \"\" | 0 | 8 27 25 3",
+    "hidden-text | \"ZEBRA7431\" | 0 | 10 27 13 2",
+    "removed | hidden-text | 1",
+    "removed | comments | 1"
+  ]
+}

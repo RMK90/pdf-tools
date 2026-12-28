@@ -1,3 +1,4 @@
+import { manyHiddenPdf } from '../fixtures/hidden.ts';
 import { photoJpeg } from '../fixtures/pictures.ts';
 import { fixtureFile, pdfFile } from './frame.ts';
 import { picture } from './picture-ui.ts';
@@ -12,6 +13,10 @@ export function filesFor(id: string) {
   }
   if (id === 'crop-image' || id === 'resize-image') return [photo('photo.jpg', [1200, 800])];
   if (id === 'fill-form') return [fixtureFile('form-detailed', 'form.pdf')];
+  if (id === 'inspect') {
+    const buffer = Buffer.from(manyHiddenPdf());
+    return [{ name: 'offer.pdf', mimeType: 'application/pdf', buffer }];
+  }
   if (id === 'merge' || id === 'compare' || id === 'bates') {
     return [pdfFile('first.pdf', 3), pdfFile('second.pdf', 4)];
   }

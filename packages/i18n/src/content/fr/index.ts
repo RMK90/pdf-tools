@@ -21,6 +21,7 @@ import { pageNumbers } from './page-numbers.ts';
 import { pdfToImages } from './pdf-to-images.ts';
 import { pdfToText } from './pdf-to-text.ts';
 import { protect } from './protect.ts';
+import { inspect } from './inspect.ts';
 import { redact } from './redact.ts';
 import { reorder } from './reorder.ts';
 import { repair } from './repair.ts';
@@ -53,6 +54,7 @@ export const fr: Readonly<Record<string, LocalContent>> = typeset({
   watermark,
   compare,
   redact,
+  inspect,
   'page-numbers': pageNumbers,
   bates,
   'header-footer': headerFooter,

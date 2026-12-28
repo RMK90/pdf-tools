@@ -23,6 +23,10 @@ export const redact: LocalContent = {
         question: 'Le même nom est-il supprimé sur les autres pages ?',
         answer:
           'Seulement ce que vous marquez. Ensuite, vous voyez où ces mots reviennent et pouvez les marquer aussi. Les images et les autres orthographes ne sont pas recherchées.',
+        next: {
+          text: 'Pour trouver les commentaires, les pièces jointes et le texte qui ne se voit pas : {page}',
+          tool: 'inspect',
+        },
       },
       {
         question: "Peut-on deviner ce qu'il y avait ?",
