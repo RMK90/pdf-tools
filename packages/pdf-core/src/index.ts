@@ -61,3 +61,12 @@ export type { PageCrop, SeenBox } from './crop.ts';
 export type { Left, Promised, Trace } from './look-again/index.ts';
 export type { SizedParts } from './parts-by-size.ts';
 export type { DocumentProperties } from './properties.ts';
+export {
+  things,
+  type CleanCopy,
+  type Finding,
+  type Inspected,
+  type InspectedPages,
+  type Removed,
+  type Thing,
+} from './inspect/things.ts';

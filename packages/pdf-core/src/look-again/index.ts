@@ -150,7 +150,8 @@ const SIGNS: Readonly<Record<Trace, Sign>> = {
     kind('EmbeddedFile'),
     (_, lists) => lists.some((list) => isNote(list) && isOneOf(MEDIA, list.entries.get('Subtype'))),
   ),
-  scripts: any(key('JS', 'JavaScript'), action('JavaScript')),
+  // The other description of a form can hold scripts too, in a stream of its own.
+  scripts: any(key('JS', 'JavaScript', 'XFA'), action('JavaScript')),
   launch: action('Launch'),
   submit: action('SubmitForm', 'ImportData'),
   'web-links': action('URI', 'GoToR', 'GoToE'),

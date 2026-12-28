@@ -1,4 +1,5 @@
 import type { PageCrop, SeenBox } from './crop.ts';
+import type { CleanCopy, Inspected, InspectedPages, Thing } from './inspect/things.ts';
 import type { Left, Promised } from './look-again/index.ts';
 import type { DocumentProperties } from './properties.ts';
 import type { ErrorCode } from '@pdf-tools/frame-protocol';
@@ -212,6 +213,16 @@ export interface Engine {
     settings: { readonly colour: RedactColour },
     onProgress?: OnProgress,
   ) => Redacted;
+  /** What the file holds besides its pages. Quick, whatever the size (docs/tools/inspect.md). */
+  readonly inspectFile: (id: DocumentId) => Inspected;
+  /** Text that does not show, on pages from one on, for about this many milliseconds. */
+  readonly inspectPages: (id: DocumentId, from: number, time: number) => InspectedPages;
+  /** A copy without the things that were chosen. It was compared with the file, page by page. */
+  readonly cleanCopy: (
+    id: DocumentId,
+    choices: readonly Thing[],
+    onProgress?: OnProgress,
+  ) => CleanCopy;
   /** Finds what is different between two versions of a document. */
   readonly compare: (before: DocumentId, after: DocumentId, onProgress?: OnProgress) => Comparison;
   readonly pageCount: (id: DocumentId) => number;

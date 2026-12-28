@@ -244,6 +244,76 @@ export const harderCases: readonly HiddenCase[] = [
   },
 ];
 
+const off = (pdf: PdfBuilder, layer: string) =>
+  pdf.catalogue.push(`/OCProperties << /OCGs [${layer}] /D << /OFF [${layer}] >> >>`);
+
+/** Layers in the places where files of other programs have them, and files that are signed. */
+export const layerCases: readonly HiddenCase[] = [
+  {
+    name: 'layer-in-drawing',
+    make: paged((pdf) => {
+      const layer = pdf.add('<< /Type /OCG /Name (Draft) >>');
+      off(pdf, layer);
+      const drawing = pdf.add(
+        `/Type /XObject /Subtype /Form /BBox [0 0 595 842] /Resources << /Font << /F ${pdf.font} >> /Properties << /L ${layer} >> >>`,
+        Buffer.from(`${words('Stamp', 60, 500)} /OC /L BDC ${secret} EMC`),
+      );
+      return { content: '/Fm Do q 1 0 0 1 0 -200 cm /Fm Do Q', images: `/Fm ${drawing}` };
+    }),
+  },
+  {
+    name: 'layer-of-drawing',
+    make: paged((pdf) => {
+      const layer = pdf.add('<< /Type /OCG /Name (Draft) >>');
+      off(pdf, layer);
+      const drawing = pdf.add(
+        `/Type /XObject /Subtype /Form /BBox [0 0 595 842] /OC ${layer} /Resources << /Font << /F ${pdf.font} >> >>`,
+        Buffer.from(secret),
+      );
+      return { content: '/Fm Do', images: `/Fm ${drawing}` };
+    }),
+  },
+  {
+    name: 'layer-by-rule',
+    make: paged((pdf) => {
+      const [one, other] = [1, 2].map((at) => pdf.add(`<< /Type /OCG /Name (L${String(at)}) >>`));
+      const both = pdf.add(`<< /Type /OCMD /P /AllOn /OCGs [${one ?? ''} ${other ?? ''}] >>`);
+      const either = pdf.add(`<< /Type /OCMD /OCGs [${one ?? ''} ${other ?? ''}] >>`);
+      pdf.catalogue.push(
+        `/OCProperties << /OCGs [${one ?? ''} ${other ?? ''}] /D << /BaseState /OFF /ON [${other ?? ''}] /Order [[${one ?? ''}] ${other ?? ''}] >> >>`,
+      );
+      return {
+        content: `/OC /B BDC ${secret} EMC /OC /E BDC ${words('On another layer', 60, 400)} EMC`,
+        resources: `/Properties << /B ${both} /E ${either} >>`,
+      };
+    }),
+  },
+  {
+    name: 'layer-of-comment',
+    make: paged((pdf) => {
+      const layer = pdf.add('<< /Type /OCG /Name (Draft) >>');
+      off(pdf, layer);
+      return annotation(
+        `/Subtype /Text /OC ${layer} /Rect [500 700 520 720] /Contents ${text(HIDDEN)}`,
+      )(pdf);
+    }),
+  },
+];
+
+/** A form with a signature. Nothing about it is real. */
+export function signedPdf(packed = false): Uint8Array<ArrayBuffer> {
+  const pdf = new PdfBuilder();
+  const signature = pdf.add(
+    '<< /Type /Sig /Filter /Example /ByteRange [0 10 20 10] /Contents <00> >>',
+  );
+  const field = pdf.add(
+    `<< /Type /Annot /Subtype /Widget /FT /Sig /T (sign) /V ${signature} /F 4 /Rect [0 0 0 0] >>`,
+  );
+  onePage(pdf, { entries: `/Annots [${field}]` });
+  pdf.catalogue.push(`/AcroForm << /SigFlags 3 /Fields [${field}] >>`);
+  return build(pdf, packed);
+}
+
 /** Nothing is hidden here, but it looks alike. */
 export const innocentCases: readonly HiddenCase[] = [
   { name: 'plain', make: paged({}) },
