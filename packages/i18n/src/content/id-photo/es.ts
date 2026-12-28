@@ -9,7 +9,7 @@ export const es: IdPhotoWords = {
     visa: 'Visa',
     'visa-online': 'Visa, trámite en línea',
     'driving-licence': 'Permiso o licencia de conducir',
-    'driving-licence-online': 'Licencia de conducir, trámite en línea',
+    'driving-licence-online': 'Licencia de conducir, en línea',
     'residence-permit': 'Permiso de residencia',
     citizenship: 'Ciudadanía',
     'health-card': 'Tarjeta sanitaria',

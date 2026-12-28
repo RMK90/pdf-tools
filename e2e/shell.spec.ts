@@ -139,9 +139,11 @@ for (const home of homes) {
       const card = content?.variants[toolPage.variant?.id ?? '']?.[home.locale];
       const { h1 } = card ?? content?.page[home.locale] ?? {};
       const summary = card ? card.summary : content?.summary[home.locale];
-      await expect(row.getByRole('link')).toHaveAccessibleName(h1 ?? '');
-      await expect(row.getByRole('link')).toHaveAttribute('href', encodeURI(toolPage.path));
-      await expect(row.locator('p')).toHaveText(summary ?? '');
+      // One card has a line below, with a link to its page of tables.
+      const link = row.getByRole('link').first();
+      await expect(link).toHaveAccessibleName(h1 ?? '');
+      await expect(link).toHaveAttribute('href', encodeURI(toolPage.path));
+      await expect(row.locator('p').first()).toHaveText(summary ?? '');
     }
     // A row can be chosen anywhere on it, not only on its title.
     await rows.first().scrollIntoViewIfNeeded();

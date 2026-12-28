@@ -12,7 +12,7 @@ export const de: IdPhotoWords = {
     'driving-licence-online': 'Führerschein, Online-Antrag',
     'residence-permit': 'Aufenthaltstitel',
     citizenship: 'Staatsangehörigkeit',
-    'health-card': 'Gesundheitskarte (Krankenkassenkarte)',
+    'health-card': 'Gesundheitskarte (Krankenkasse)',
     'green-card': 'Green Card',
     'dv-lottery': 'Green-Card-Lotterie (DV)',
     'uscis-forms': 'Andere USCIS-Formulare',

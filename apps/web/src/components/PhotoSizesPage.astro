@@ -6,6 +6,7 @@ import HeadingText from './HeadingText.astro';
 import Icon from './Icon.astro';
 import PhotoFilter from './PhotoFilter.astro';
 import PhotoTables from './PhotoTables.astro';
+import SearchScripts from './SearchScripts.astro';
 import { photoTables } from '../lib/id-photos.ts';
 import { contentOf, groupOf, toolPage } from '../lib/site.ts';
 
@@ -79,6 +80,7 @@ const main = toolPage('crop-image/id-photo', locale);
       </ul>
     </section>
     <PhotoFilter locale={locale} />
+    <SearchScripts />
     <PhotoTables locale={locale} />
     <section data-questions class="mt-12 max-w-4xl" aria-labelledby="questions">
       <h2 id="questions" class="text-2xl">
