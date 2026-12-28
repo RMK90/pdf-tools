@@ -89,4 +89,4 @@ Through the interface, on the development computer, from choosing the file until
 
 So 25 to 85 ms a page to look, and 15 to 210 ms a page for the copy. The phone profile slows the page down four times and not the worker, so a real phone may take up to four times as long. The slowest file, a map sheet, takes 2.6 s a page.
 
-`pnpm bench:tools inspect`, the copy alone: 100 MB in 2.4 to 4.1 s, 2,000 pages in 4.6 s (Chromium), 9.3 s (Firefox) and 18.1 s (WebKit). Longest stall 81 ms, 398 MB for a file of 200 MB. All within `SPECS.md` 5.3.
+`pnpm bench:tools inspect`, the copy alone: 100 MB in 2.3 to 3.8 s, 2,000 pages in 4.5 s (Chromium), 9.0 s (Firefox) and 17.7 s (WebKit). Longest stall 90 ms, 398 MB for a file of 200 MB. All within `SPECS.md` 5.3.
