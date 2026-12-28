@@ -60,7 +60,7 @@ The page says the first five in its first answer or in the report.
 | Properties | 56 |
 | Web links | 33 |
 | Earlier versions | 17 |
-| Hidden text | 16 |
+| Hidden text, or text under a box or image | 16: 14 and 6 |
 | Private notes | 12 |
 | Scripts | 11, all of them forms |
 | Attachments | 6 |
@@ -68,18 +68,18 @@ The page says the first five in its first answer or in the report.
 | Text layer of a scan | 4 |
 | Hidden layers | 2 |
 | Launch | 1 |
-| Hard to see: very pale, very small | 4 and 5 |
+| Hard to see: very pale, very small | 2 and 5 |
 
 The first line says 1 to 5 things, 3 in the middle. 54 files get a copy with the defaults, and the second reader finds nothing left in any. In the middle it takes 47 ms a page to look and 45 ms a page for the copy, in Node.
 
-- **Hidden text in 16 files.** I looked at places in each file, and every one was text that a page does not show: lines of the print shop beyond the edge or in white, old labels under a chart or a legend, words cut off by a frame, a white placeholder. The limits were set until no ordinary word was left among them.
+- **Hidden text.** In S35 it was in 16 files. I looked at places in each file, and every one was text that a page does not show: lines of the print shop beyond the edge or in white, old labels under a chart or a legend, words cut off by a frame, a white placeholder. The limits were set until no ordinary word was left among them.
 - Nearly every file says who made it and with what, so "properties" is in all of them. That is no alarm but the purpose of the tool.
 - Fast web view: about 30 of the files have it, and none counts as two versions for it.
 - Also tried: files from many programs, signed files, passwords, Arabic, layers in reused drawings.
 
 ### Files that get no copy with the defaults
 
-Two Arabic reports of the FAO, for two reasons. The comparison sees both, and one button makes the copy without that kind.
+Two Arabic reports of the FAO, for two reasons. The comparison sees both. Each file has such a place among its hidden text and another among its text under a box, so the button that keeps a kind must be pressed twice. Then both give a copy.
 
 1. **The engine forgets to set the spacing back.** A page sets the spacing of letters, then draws a reused part, such as a footer, after setting it back to nothing. When the engine writes the page anew it leaves out the setting back, since the page itself draws no letters with it. The part is then drawn with the spacing of the text before it: 0.11 points for each letter in `ca9692ar`. `movingPdf` in `fixtures/hidden.ts` does the same in a few lines.
 2. **Two lines that lie on each other.** In `cb4474ar` a hidden running title lies 10 points from a visible one of 12 points. The engine takes every letter whose line is touched, and no spot is free.
