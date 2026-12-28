@@ -11,6 +11,7 @@ import {
   ownResources,
   pagesOf,
 } from '../redact/hidden.ts';
+import { keepingParts } from '../redact/parts.ts';
 import { contentOf, entriesOf, itemsOf } from '../redact/walk.ts';
 import type { Area } from '../redact/shapes.ts';
 import { actionIn, factsOf } from './facts.ts';
@@ -164,7 +165,9 @@ function forgetText(
     const { REDACT_IMAGE_NONE, REDACT_LINE_ART_NONE, REDACT_TEXT_REMOVE } = mu.PDFPage;
     const mark = page.createAnnotation('Redact');
     mark.setQuadPoints(places.map(([a, b, c, d]): mupdf.Quad => [a, b, c, b, a, d, c, d]));
-    page.applyRedactions(false, REDACT_IMAGE_NONE, REDACT_LINE_ART_NONE, REDACT_TEXT_REMOVE);
+    keepingParts(document, dictionary, () => {
+      page.applyRedactions(false, REDACT_IMAGE_NONE, REDACT_LINE_ART_NONE, REDACT_TEXT_REMOVE);
+    });
   } finally {
     page.destroy();
   }

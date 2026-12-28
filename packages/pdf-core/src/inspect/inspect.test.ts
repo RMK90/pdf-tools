@@ -1,12 +1,12 @@
 import * as mupdf from 'mupdf';
 import { describe, expect, it } from 'vitest';
 import {
+  crossingPdf,
   harderCases,
   HIDDEN,
   hiddenCases,
   innocentCases,
   layerCases,
-  movingPdf,
   signedPdf,
 } from '../../../../fixtures/hidden.ts';
 import { PdfBuilder } from '../../../../fixtures/builder.ts';
@@ -229,7 +229,7 @@ describe('a copy', () => {
   });
 
   it('names the kind that would change a page, and works without it', async () => {
-    const file = movingPdf();
+    const file = crossingPdf();
     expect(await clean(file, start)).toEqual({
       outcome: 'refused',
       reason: 'changed',

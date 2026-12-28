@@ -16,7 +16,7 @@ export function fontsOf(page: PDFObject): Set<number> {
 }
 
 /** Whether the letters of a font are two bytes, one byte, or something this code cannot tell. */
-function widthOf(font: PDFObject): 1 | 2 | undefined {
+export function widthOf(font: PDFObject): 1 | 2 | undefined {
   if (font.get('Subtype').toString() !== '/Type0') return 1;
   return /^\/Identity-[HV]$/.test(font.get('Encoding').toString()) ? 2 : undefined;
 }
@@ -31,36 +31,53 @@ export function forgetLetters(
   fonts: ReadonlySet<number>,
 ): void {
   const shown: Shown = new Map([...fonts].map((font) => [font, new Set<number>()]));
+  /** By the font inside it, which several fonts can share, with its list of widths. */
+  const inside: Shown = new Map();
+  const unclear = new Set<number>();
   for (const page of pages)
     walkPage(page, {
       onText(font, bytes) {
-        const codes = shown.get(font.asIndirect());
-        if (codes === undefined) return;
-        if (widthOf(font) !== 2) for (const code of bytes) codes.add(code);
-        else
-          for (let at = 0; at + 1 < bytes.length; at += 2)
-            codes.add((bytes[at] ?? 0) * 256 + (bytes[at + 1] ?? 0));
+        const inner = innerOf(font)?.asIndirect() ?? 0;
+        const size = widthOf(font);
+        if (size === undefined) unclear.add(inner);
+        if (inner !== 0 && !inside.has(inner)) inside.set(inner, new Set());
+        const lists = [shown.get(font.asIndirect()), inside.get(inner)];
+        const step = size ?? 1;
+        for (let at = 0; at + step <= bytes.length; at += step) {
+          const code = step === 1 ? bytes[at] : (bytes[at] ?? 0) * 256 + (bytes[at + 1] ?? 0);
+          for (const codes of lists) codes?.add(code ?? 0);
+        }
       },
     });
   for (const [number, codes] of shown) {
     const font = document.newIndirect(number);
-    if (widthOf(font) !== undefined) cutLists(document, font, codes);
+    if (widthOf(font) === undefined) continue;
+    const inner = innerOf(font)?.asIndirect() ?? 0;
+    cutLists(document, font, codes, unclear.has(inner) ? undefined : (inside.get(inner) ?? codes));
   }
 }
 
-function cutLists(document: mupdf.PDFDocument, font: PDFObject, codes: ReadonlySet<number>): void {
+const innerOf = (font: PDFObject): PDFObject | undefined => itemsOf(font.get('DescendantFonts'))[0];
+
+/** "inside" are the letters that all fonts show which share the one inside, if that is clear. */
+function cutLists(
+  document: mupdf.PDFDocument,
+  font: PDFObject,
+  codes: ReadonlySet<number>,
+  inside: ReadonlySet<number> | undefined,
+): void {
   const names = font.get('ToUnicode');
   if (names.isStream())
     font.put('ToUnicode', document.addStream(shorterMap(bytesOf(names), codes, widthOf(font)), {}));
 
-  const [inner] = itemsOf(font.get('DescendantFonts'));
+  const inner = innerOf(font);
   const described = inner ?? font;
   const descriptor = described.get('FontDescriptor');
   // The names of all its letters.
   if (descriptor.isDictionary()) for (const key of ['CharSet', 'CIDSet']) descriptor.delete(key);
 
   if (inner !== undefined) {
-    const widths = widthsOf(inner.get('W'), codes);
+    const widths = inside && widthsOf(inner.get('W'), inside);
     if (widths !== undefined) inner.put('W', widths);
     return;
   }

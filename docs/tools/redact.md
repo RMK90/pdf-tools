@@ -4,7 +4,7 @@ How `redact` works. Code: `packages/pdf-core/src/redact/`, `packages/ui/src/reda
 
 ## What goes
 
-1. **Letters.** A letter goes as a whole when its own ink is under a box. Its place in the line is not used for that: places are as high as the line and reach into the lines above and below, so whole words beside a box would go unseen. Text without ink, as in the text layer of a scan, goes by the core of its place. Vowel marks go with their letter. The engine takes every letter whose place is touched, so each letter is touched where no other one lies (`spots.ts`, S36). Before, a large word just below a box could lose letters. This holds for text that is white, invisible, on a hidden layer, in a form, in a pattern or in a font of drawings.
+1. **Letters.** A letter goes as a whole when its own ink is under a box. Its place in the line is not used for that: places are as high as the line and reach into the lines above and below, so whole words beside a box would go unseen. Text without ink, as in the text layer of a scan, goes by the core of its place. Vowel marks go with their letter. The engine takes every letter whose place is touched, so each letter is touched where no other one lies (`spots.ts`, S36). Before, a large word just below a box could lose letters. What stays in the line stays where it was, also when the space beside a word goes (S37, `inspect.md`, "What was lost"). Before, the rest of the line moved up by the space, and the next letter could come under the box and go too. This holds for text that is white, invisible, on a hidden layer, in a form, in a pattern or in a font of drawings.
 2. **Pictures.** The pixels under a box become white, also in masks. What was a JPEG becomes a JPEG again, no coarser than it came and never under 92. A picture that the engine cannot read goes as a whole. On other pages, and in other places of the same page, a shared picture stays whole, and the result names those pages.
 3. **Shapes.** Upright rectangles and straight lines are cut. Any other shape that a box touches goes as a whole, and so does one that is filled with a pattern.
 4. **Notes, links and form fields** that a box touches go as a whole, with the answers to them. A field goes with its value, on every page that shows it.
@@ -38,6 +38,15 @@ The page of the tool names those that people have to know.
 - The file gets harder to use with a screen reader, since the tags go.
 - Gradients made of triangles can hold a picture and cannot be cut. Such a file is refused.
 - A person can still mark the wrong place. That is why the finished pages are shown.
+
+## Files that are refused
+
+7 of 55 public files in S37, 2 of them Arabic, each with the middle word marked on up to twelve pages (`scripts/public-files/copies.ts`). As far as looked at:
+
+- **Something is still under the box** in 6: a shape that is not cut, or a box that is not evenly black, as over a gradient.
+- **The words of another page read differently** in 1: a sign without a name in its font is gone from the list of letters.
+
+In 9 of the other 48 something beside a box looks different. In those looked at it is a line of a table that the box touches, which goes as a whole.
 
 ## Evidence
 
