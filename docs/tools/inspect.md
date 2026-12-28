@@ -6,7 +6,8 @@ How `inspect` works (S35, D-182). On staging only. The study before it: `docs/st
 
 | Thing | How | From the start |
 | --- | --- | --- |
-| Text that does not show | The page is drawn with and without its text. A letter whose place looks the same is not seen | Removed |
+| Text under a box or image | A letter in a colour of its own, with something painted on it later, of which at most a fifth is still seen (S36) | Removed |
+| Hidden text: white, beyond the edge, without ink, cut off by a frame | The page is drawn with and without its text. A letter whose place looks the same is not seen | Removed |
 | Text layer of a scan | The same, on a page that one picture covers by 85% | Stays |
 | Comments, with author and text | Entries of the pages, all but links and fields | Removed. A line says that the pages then look different |
 | Properties | The list of the file and its XML parts | Removed |
@@ -15,23 +16,27 @@ How `inspect` works (S35, D-182). On staging only. The study before it: `docs/st
 | Hidden layers, also inside drawings that pages reuse, and by rules | Entries, and marks in the drawing instructions | Removed |
 | Scripts, launch, submit and import | Actions, wherever they stand. The XML form (XFA) goes with the scripts, the fields stay | Removed |
 | Web links | Actions | Stay |
-| Thumbnails, private notes of programs | Entries | Removed |
+| Thumbnails, data left by programs (`private-notes`) | Entries | Removed |
 | Answers in a form | Entries. Everyone sees them, so they do not count in the first line | Stay |
 | Very pale text (a change under 20 of 255), very small text (under 2.5 points) | As hidden text. The limits are ours, so they stand apart under "Hard to see" | Stay |
 
 - The first line counts kinds of things, not places. Layers that are shown are listed and never removed.
-- Words count as hidden only when more than half of their letters are, three letters at least. A second copy exactly under visible letters tells nothing new and is left out. So are letters that run over the edge of the page from a visible word.
+- **Whole words** (S36). A word of which more than half the letters are hidden is named whole, and goes whole. Only a letter of it that shows more than three quarters of its ink stays. Three letters at least. A fringe of a letter at the edge of a box, up to a fifth of its ink, makes it neither seen nor pale.
+- "Very pale" is only text whose own colour is close to what lies behind it.
+- A word that is seen again whole, at most its own size away, is left out: older charts often lie under new ones, and the engine cannot take the one without the other. It then stays in the file, and says only what the page shows.
+- Text under something is named apart, with the line that it can still be copied. Nothing says that somebody hid it. A second copy exactly under visible letters tells nothing new and is left out. So are letters that run over the edge of the page from a visible word.
 - A signature is always taken out, because the copy is no longer the signed file. The report says so before, and the result after.
+- The first row names every kind with its number, and leads to it. A property such as "Trapped: False" is shown only with "Show all".
 - Pages are looked at in slices of a quarter of a second, so that results appear as pages are done. The button waits for the last page.
 
 ## The copy
 
-1. Text goes through the redaction of the engine, with a small place on each letter. The place avoids letters that stay, and the spaces between them.
+1. Text goes through the redaction of the engine, with a small place on each letter. The place avoids letters that stay, and the spaces between them. `redact` finds its places the same way since S36 (`redact/spots.ts`).
 2. Entries go, then everything that nothing uses. The file is saved twice: packed at once, the engine keeps what nothing uses.
 3. The saved file is opened again. Every page is drawn and compared with before. Only the places of comments, fields and pale text that went may differ, and letters may move by a share of a dot (`mayMove` in `compare/pictures.ts`). Pages that had hidden text are looked at again.
 4. Then a second reader searches it: `look-again.md`.
 
-If a step fails there is no file, only the reason and the page.
+If a step fails there is no file, only the reason, the page and the kind that was taken out of it. One button makes the copy that keeps this kind, if anything else is left to remove. The result says what was removed, what is still in the file, with numbers, and what the tool cannot find.
 
 ## What it cannot find
 
@@ -39,7 +44,7 @@ The page says the first five in its first answer or in the report.
 
 - Words or data in pictures, and pictures under a rectangle.
 - What is inside an attachment.
-- Words covered only in part or by other words: a letter counts as seen when anything in its place changes.
+- Words of which half the letters or fewer are covered.
 - Text exactly under the same text.
 - Whether a script or a link does harm, or whether something was hidden on purpose.
 - Bookmarks, tags and labels for copying stay. They can repeat words of the pages.
@@ -74,7 +79,14 @@ The first line says 1 to 5 things, 3 in the middle. 54 files get a copy with the
 
 ### Files that get no copy with the defaults
 
-The engine changes the spacing of letters in a few lines when it writes a page anew, in files that set the spacing apart. Both are Arabic reports of the FAO. The comparison sees it and there is no file. Without the tick at hidden text they get their copy. `redact` refuses such files for the same reason.
+Two Arabic reports of the FAO, for two reasons. The comparison sees both, and one button makes the copy without that kind.
+
+1. **The engine forgets to set the spacing back.** A page sets the spacing of letters, then draws a reused part, such as a footer, after setting it back to nothing. When the engine writes the page anew it leaves out the setting back, since the page itself draws no letters with it. The part is then drawn with the spacing of the text before it: 0.11 points for each letter in `ca9692ar`. `movingPdf` in `fixtures/hidden.ts` does the same in a few lines.
+2. **Two lines that lie on each other.** In `cb4474ar` a hidden running title lies 10 points from a visible one of 12 points. The engine takes every letter whose line is touched, and no spot is free.
+
+Neither comes from Arabic letters. Of up to 40 pages of each of the 56 files, written anew without removing anything, letters moved in 4 files: 2 of the 8 Arabic ones and 2 of the 48 others. With the two above, 4 of 8 Arabic files have such pages, which are reports made with layout programs.
+
+Fixing the first: begin each reused part with the usual spacing before the engine works, about half a session with tests. Fixing the second: take the letters out of the drawing instructions ourselves, one to two sessions, and it is the more delicate one.
 
 ## Speed
 

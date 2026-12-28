@@ -372,6 +372,13 @@ export function movingPdf(): Uint8Array<ArrayBuffer> {
 
 /** Nothing is hidden here, but it looks alike. */
 export const innocentCases: readonly HiddenCase[] = [
+  {
+    // As in reports: an older chart lies under the new one, and says the same a little lower.
+    name: 'older-copy-below',
+    make: paged({
+      content: `${words('Net global emissions', 60, 600)} 1 g 50 580 160 40 re f 0 g ${words('Net global emissions', 60, 605)}`,
+    }),
+  },
   { name: 'plain', make: paged({}) },
   {
     name: 'white-on-dark-bar',

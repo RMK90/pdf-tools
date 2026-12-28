@@ -28,6 +28,8 @@ const PLAINLY = 0.75;
 const TINY = 2.5;
 /** Fewer letters than this in one place are a sign or a mistake, and no message. */
 const LEAST_LETTERS = 3;
+/** An older copy of a word lies this close at most, in shares of its size. */
+const SHIFTED = 1;
 /** Two copies of a text lie this close, in points. */
 const NEAR = 2;
 /** The share of a page that a picture covers when the page is one large picture. */
@@ -83,6 +85,7 @@ export function lookAtPage(mu: Mu, document: mupdf.PDFDocument, at: number): Pag
     const outside = new Set(glyphs.filter(({ ink }) => !isOn(ink, bounds)));
     const overEdge = runsOver(glyphs, outside);
     const words = hiddenWords(glyphs, withoutCopies(glyphs, unread))
+      .filter((word) => !isRepeated(word, glyphs, unread))
       .map((word) => word.filter((glyph) => !overEdge.has(glyph)))
       .filter((word) => word.length > 0);
     const isUnder = (word: readonly Glyph[]) =>
@@ -173,6 +176,39 @@ function withoutCopies(glyphs: readonly Glyph[], hidden: ReadonlySet<Glyph>): Se
   const isCopy = (glyph: Glyph) =>
     [-1, 0, 1].some((across) => [-1, 0, 1].some((down) => seen.has(place(glyph, across, down))));
   return new Set([...hidden].filter((glyph) => !isCopy(glyph)));
+}
+
+/**
+ * An older chart often lies under the new one, a little lower or higher. A word that is seen again whole,
+ * less than a line away, tells nothing new, and the engine could not take the one without the other.
+ */
+function isRepeated(
+  word: readonly Glyph[],
+  glyphs: readonly Glyph[],
+  hidden: ReadonlySet<Glyph>,
+): boolean {
+  const [first] = word;
+  if (first === undefined) return false;
+  // On the page and not along the line: words on a curve turn with every letter.
+  const from = ({ middle: one }: Glyph, { middle: other }: Glyph) =>
+    [
+      (one[0] + one[2] - other[0] - other[2]) / 2,
+      (one[1] + one[3] - other[1] - other[3]) / 2,
+    ] as const;
+  const seen = glyphs.filter((glyph) => !hidden.has(glyph));
+  return seen
+    .filter(({ letter }) => letter.text === first.letter.text)
+    .map((glyph) => from(glyph, first))
+    .filter(([across, down]) => Math.hypot(across, down) <= first.size * SHIFTED)
+    .some(([across, down]) =>
+      word.every((glyph) =>
+        seen.some((other) => {
+          if (other.letter.text !== glyph.letter.text) return false;
+          const [x, y] = from(other, glyph);
+          return Math.hypot(x - across, y - down) < glyph.size * 0.3;
+        }),
+      ),
+    );
 }
 
 /**
