@@ -22,18 +22,24 @@ const [before, after] = guideWords[locale].checked.split('{date}');
 ---
 
 <Base page={page} text={contentOf(page)}>
-  <article class="page pt-4 pb-10 sm:pt-6" data-guide-text>
+  <section data-zone="top" class="border-b border-(--color-border)">
+    <div class="page py-3 sm:py-5">
+      <div class="measure">
+        <p class="text-sm font-medium">
+          <a href={encodeURI(list.path)} class="text-link">
+            {contentOf(list).h1}
+          </a>
+        </p>
+        <h1 class="title mt-1 text-2xl sm:text-3xl">
+          <HeadingText text={text.h1} />
+        </h1>
+        <p class="mt-1.5 text-(--color-text-muted)">{text.intro}</p>
+      </div>
+    </div>
+  </section>
+  <article class="page pt-3 pb-10 sm:pt-5">
     <div class="measure">
-      <p class="text-sm font-medium">
-        <a href={encodeURI(list.path)} class="text-link">
-          {contentOf(list).h1}
-        </a>
-      </p>
-      <h1 class="title mt-1 text-2xl sm:text-3xl">
-        <HeadingText text={text.h1} />
-      </h1>
-      <p class="mt-2 text-(--color-text-muted)">{text.intro}</p>
-      <div class="card mt-3 overflow-hidden">
+      <div class="card overflow-hidden">
         <table class="w-full text-sm" data-found>
           <caption class="px-3 py-1.5 text-start text-xs text-(--color-text-muted) sm:text-sm">
             {caption}
