@@ -19,8 +19,9 @@ describe('a sheet of photos as a PDF', () => {
     expect(pdf.countPages()).toBe(1);
     expect(pdf.wasRepaired()).toBe(false);
     const [, , width, height] = pdf.loadPage(0).getBounds();
-    expect(inMillimetres(width)).toBeCloseTo(210, 1);
-    expect(inMillimetres(height)).toBeCloseTo(297, 1);
+    // On its side, where more of them fit.
+    expect(inMillimetres(width)).toBeCloseTo(297, 1);
+    expect(inMillimetres(height)).toBeCloseTo(210, 1);
   });
 
   test('every photo on it has the millimetres that were chosen', () => {
@@ -34,7 +35,7 @@ describe('a sheet of photos as a PDF', () => {
       }),
       mupdf.Matrix.identity,
     );
-    expect(placed).toHaveLength(30);
+    expect(placed).toHaveLength(32);
     for (const [width = 0, height = 0] of placed) {
       expect(width).toBeCloseTo(35, 1);
       expect(height).toBeCloseTo(45, 1);

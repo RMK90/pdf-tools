@@ -2,6 +2,8 @@ import type { PixelSize } from './model.ts';
 
 /** What the frame knows of the sizes in packages/tools/src/id-photos: no sources, one language. */
 export interface PhotoChoices {
+  /** How many of the countries, from the first, people search for most. The rest are by alphabet. */
+  readonly searched: number;
   readonly countries: readonly {
     readonly id: string;
     readonly name: string;
@@ -20,6 +22,8 @@ export interface PhotoChoice {
   readonly id: string;
   readonly name: string;
   readonly size: PhotoMeasure;
+  /** Other sizes that offices ask for, for the same document. */
+  readonly alternates?: readonly PhotoMeasure[];
   readonly head?: { readonly from: number; readonly to: number; readonly unit: 'mm' | 'percent' };
   readonly kilobytes?: { readonly from?: number; readonly to?: number };
   readonly isSignature?: boolean;
@@ -41,6 +45,8 @@ export interface PhotoState {
   readonly country: string;
   /** Empty while a plain size was chosen. */
   readonly document: string;
+  /** Which of the sizes of the document, from 0. */
+  readonly alternate: number;
   /** Of "photoSizes", while no document is chosen. */
   readonly plain: string;
   /** The numbers below count, and neither the document nor the plain size. */
@@ -60,6 +66,8 @@ export interface PhotoWork {
   readonly size?: PixelSize;
   readonly dpi?: number;
   readonly millimetres?: { readonly width: number; readonly height: number };
+  /** The office counts in inches. */
+  readonly isInInches?: true;
   readonly kilobytes: { readonly from?: number; readonly to?: number };
 }
 
@@ -98,7 +106,15 @@ export function startPhoto(choices: PhotoChoices, start: PhotoStart): PhotoState
   if (country === undefined) throw new Error('There are no countries to choose from');
   const state = chooseDocument(
     choices,
-    { ...EMPTY, country: country.id, document: '', isSignature: false, from: 0, to: 0 },
+    {
+      ...EMPTY,
+      country: country.id,
+      document: '',
+      alternate: 0,
+      isSignature: false,
+      from: 0,
+      to: 0,
+    },
     country.id,
     start.country === country.id ? start.document : undefined,
   );
@@ -119,6 +135,7 @@ export function chooseDocument(
     ...state,
     country,
     document: chosen.id,
+    alternate: 0,
     plain: '',
     isForm: false,
     isSignature: chosen.isSignature === true,
@@ -146,6 +163,12 @@ export function chosenDocument(
   return countries.find(({ id }) => id === country)?.documents.find(({ id }) => id === document);
 }
 
+/** The sizes of a document, the usual one first. */
+export const measuresOf = ({ size, alternates = [] }: PhotoChoice): readonly PhotoMeasure[] => [
+  size,
+  ...alternates,
+];
+
 function measureOf(choices: PhotoChoices, state: PhotoState): PhotoMeasure | undefined {
   if (state.isForm) {
     const { unit, width, height } = state;
@@ -156,7 +179,8 @@ function measureOf(choices: PhotoChoices, state: PhotoState): PhotoMeasure | und
   const document = chosenDocument(choices, state);
   // A signature that belongs to no document can have any shape.
   if (state.isSignature && document?.isSignature !== true) return undefined;
-  return document?.size ?? photoSizes.find(({ id }) => id === state.plain)?.size;
+  if (document !== undefined) return measuresOf(document)[state.alternate] ?? document.size;
+  return photoSizes.find(({ id }) => id === state.plain)?.size;
 }
 
 export function photoWork(choices: PhotoChoices, state: PhotoState): PhotoWork {
@@ -173,6 +197,7 @@ export function photoWork(choices: PhotoChoices, state: PhotoState): PhotoWork {
     size,
     dpi: measure.dpi ?? PRINT_DPI,
     millimetres: { width: measure.width * scale, height: measure.height * scale },
+    ...(measure.unit === 'in' ? { isInInches: true as const } : {}),
     kilobytes,
   };
 }

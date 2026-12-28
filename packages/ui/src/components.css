@@ -2215,6 +2215,12 @@ html:has(.files-sheet[open]) {
   grid-column: 1 / -1;
   margin: 0;
 }
+/* Beside the photo there is room for one of them in a row, whole in every language. */
+@media (width >= 48rem) {
+  .photo-choice {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .select {
   display: grid;
   gap: var(--space-1);
@@ -2227,9 +2233,15 @@ html:has(.files-sheet[open]) {
   inline-size: 100%;
   text-overflow: ellipsis;
 }
+.photo-choice > .photo-sizes {
+  grid-column: 1 / -1;
+}
 .photo-sizes > p {
   margin: 0;
   font-weight: var(--weight-strong);
+}
+.photo-sizes > .hint {
+  font-weight: inherit;
 }
 .photo-sizes > .choice-row {
   flex-wrap: wrap;

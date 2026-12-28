@@ -22,7 +22,7 @@ const official = (grade: 'A' | 'B', source: string, read = '2026-12-28') =>
   ({ grade, source, read }) as const;
 
 type Rest = Partial<Omit<PhotoDocument, 'kind' | 'name'>>;
-/** The name is the id too, unless a country has two of them. */
+/** The name is the id too, unless the id says it more plainly. */
 const row = (
   kind: PhotoKind,
   name: PhotoDocumentName,
@@ -35,15 +35,16 @@ const US_PHOTOS = official(
   'https://travel.state.gov/content/travel/en/passports/how-apply/photos.html',
   '2026-12-27',
 );
+const DS_160 =
+  'https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/photos/digital-image-requirements.html';
 const US_HEAD = { from: 25, to: 35, unit: 'mm' } as const;
 const usVisas = [
   row('visa', 'visa', '2x2in', { ...US_PHOTOS, head: US_HEAD }),
   row('visa', 'visa-online', '600x600px', {
-    ...official(
-      'B',
-      'https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/photos/digital-image-requirements.html',
-    ),
+    // Read by the planning chat: square, up to 1200 x 1200 pixels, and at most 240 kB.
+    ...official('A', DS_160),
     head: { from: 50, to: 69, unit: 'percent' },
+    headSource: official('B', DS_160),
     kilobytes: { to: 240 },
   }),
 ];
@@ -139,7 +140,6 @@ export const detailed: Readonly<Record<string, readonly PhotoDocument[]>> = {
     row('passport', 'passport', '2x2in', {
       ...official('B', 'https://www.indianembassyberlin.gov.in/', '2026-12-27'),
     }),
-    row('passport', 'passport', '35x45', { id: 'passport-35x45' }),
     row('tax-card', 'pan-photo', '25x35', {
       ...PAN,
       size: { ...size('25x35'), dpi: 200 },
@@ -151,18 +151,24 @@ export const detailed: Readonly<Record<string, readonly PhotoDocument[]>> = {
       kilobytes: { to: 10 },
       isSignature: true,
     }),
-    row('tax-card', 'pan-card', '35x45'),
+    row('tax-card', 'pan-card', '35x45', {
+      ...official(
+        'A',
+        'https://www.pan.utiitsl.com/downloadFile?FileName=Form%2093%20Instructions.pdf',
+      ),
+    }),
     row('driving-licence', 'driving-licence', '35x45'),
     row('driving-licence', 'driving-licence-online', '420x525px'),
     row('other-card', 'police-clearance', '35x35'),
   ],
+  // The health card first: people may take that photo themselves, and its size is a rule (owner).
   DE: [
-    row('driving-licence', 'driving-licence', '35x45'),
-    row('id-card', 'id-card', '35x45', deDocument),
-    row('passport', 'passport', '35x45', deDocument),
     row('health-card', 'health-card', '35x45', {
       ...official('A', 'https://www.aok.de/pk/versichertenservice/foto-gesundheitskarte/'),
     }),
+    row('driving-licence', 'driving-licence', '35x45'),
+    row('id-card', 'id-card', '35x45', deDocument),
+    row('passport', 'passport', '35x45', deDocument),
     row('residence-permit', 'residence-permit', '35x45', deDocument),
     row('other-card', 'transport-card', '35x45'),
   ],
@@ -319,7 +325,6 @@ export const listed: Readonly<Record<string, string>> = {
   ID: '2x2in | - | 30x40 35x45 40x60 2x2in',
   IQ: '35x45 50x50 | 35x45 | -',
   IE: '35x45 715x951px | - | -',
-  IL: '35x45 | 35x45 | -',
   IT: '35x45 | 35x45 | -',
   JM: '35x45 | - | -',
   JP: '35x45 | 35x45 | 45x45 35x45 2x2in',
@@ -418,12 +423,14 @@ export function listedRows(country: string, known: readonly PhotoDocument[]): Ph
     if (known.some((document) => document.kind === kind && document.name !== 'dv-lottery'))
       return [];
     const sizes = (columns[column] ?? '-').split(' ').filter((text) => text !== '-');
-    const used = new Set<string>();
-    return sizes.map((measures) => {
-      const name = measures.endsWith('px') ? (`${kind}-online` as const) : kind;
-      const id = used.has(name) ? `${name}-${measures.replace('.', '')}` : name;
-      used.add(name);
-      return row(kind, name, measures, { id });
-    });
+    // A size in pixels is for an upload, which is another way to hand the photo in.
+    return [
+      { name: kind, own: sizes.filter((text) => !text.endsWith('px')) },
+      { name: `${kind}-online` as const, own: sizes.filter((text) => text.endsWith('px')) },
+    ].flatMap(({ name, own: [first, ...others] }) =>
+      first === undefined
+        ? []
+        : [row(kind, name, first, others.length === 0 ? {} : { alternates: others.map(size) })],
+    );
   });
 }
