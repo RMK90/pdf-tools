@@ -356,7 +356,11 @@ function looksSame(
         width: (right - left) / (x1 - x0),
         height: (bottom - top) / (y1 - y0),
       });
-    return withLooks(mu, pages, (one, two) => differentAreas(one, two, known).length === 0);
+    return withLooks(
+      mu,
+      pages,
+      (one, two) => differentAreas(one, two, known, { mayMove: true }).length === 0,
+    );
   } finally {
     for (const page of pages) page.destroy();
   }

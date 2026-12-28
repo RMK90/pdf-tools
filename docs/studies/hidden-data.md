@@ -1,5 +1,7 @@
 # What our engine finds in a PDF, and can take out (S34)
 
+Built in S35 as `inspect`, with what was not tried here: `docs/tools/inspect.md`.
+
 Question: what can MuPDF, in the browser and without a network, reliably find in a PDF and remove?
 
 **Answer:** all 15 things of the prompt are found and can be taken out, each also in a compressed file. 12 of them are a fact: the file has an entry that says so. For the 3 kinds of hidden text there is a measurement: the page looks the same without it. What stays a guess is text that is *almost* invisible. A tool is possible with what we have. It needs no new dependency.

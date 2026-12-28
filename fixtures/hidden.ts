@@ -224,6 +224,13 @@ export const harderCases: readonly HiddenCase[] = [
       images: grey(pdf),
     })),
   },
+  {
+    // As in the legend of a map: the place of what is seen reaches over what is not.
+    name: 'text-under-other-text',
+    make: paged({
+      content: `${secret} 1 g 50 580 150 35 re f 0 g ${words('nemo venom rosa', 60, 591)}`,
+    }),
+  },
   { name: 'text-invisible', make: paged({ content: `3 Tr ${secret} 0 Tr` }) },
   { name: 'text-almost-white', make: paged({ content: `0.97 g ${secret}` }) },
   { name: 'text-tiny', make: paged({ content: words(HIDDEN, 60, 600, 0.5) }) },
@@ -358,6 +365,10 @@ export const innocentCases: readonly HiddenCase[] = [
   {
     name: 'light-grey-note',
     make: paged({ content: `0.75 g ${words('A small note', 60, 600, 8)}` }),
+  },
+  {
+    name: 'two-letters-under-box',
+    make: paged({ content: `${words('no')} 0 g 50 590 150 25 re f` }),
   },
   { name: 'text-over-the-edge', make: paged({ content: words('Over the edge', 550, 600) }) },
   {

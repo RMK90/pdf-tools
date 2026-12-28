@@ -15,7 +15,8 @@ Why it works this way: `docs/spikes/S08-compress.md` and D-041.
 The resolution of a picture is that of the largest place a page shows it. A picture is brought down
 only when it has more than 1.25 times the preset's resolution, and never made larger. Options:
 `grayscale` turns pictures grey (text and shapes keep their colours); `stripMetadata` removes the
-document properties and the XMP metadata.
+document properties, the XMP metadata and private notes, which the result is searched for (`look-again.md`). A file
+that does not get smaller still loses them, and the result says so.
 
 ## What changes
 

@@ -58,7 +58,13 @@ const lookOf = (pixmap: mupdf.Pixmap): Look => ({
 });
 
 /** Areas that look different, without those that are known to. Both pages must have the same size. */
-export function differentAreas(before: Look, after: Look, known: readonly ShareBox[]): ShareBox[] {
+export function differentAreas(
+  before: Look,
+  after: Look,
+  known: readonly ShareBox[],
+  /** Letters may move by less than a pixel, as when a page is written anew. */
+  { mayMove = false }: { readonly mayMove?: boolean } = {},
+): ShareBox[] {
   // Rounding can make one of them a pixel larger.
   const [width, height] = [
     Math.min(before.width, after.width),
@@ -82,7 +88,8 @@ export function differentAreas(before: Look, after: Look, known: readonly ShareB
     if (isRowSame(before, after, row)) continue;
     for (let column = 0; column < columns; column++) {
       const at = row * columns + column;
-      if (isKnown[at] === 0 && isSquareDifferent(before, after, column, row)) differs[at] = 1;
+      if (isKnown[at] === 0 && isSquareDifferent(before, after, column, row, mayMove))
+        differs[at] = 1;
     }
   }
   const things = thingsIn(differs, columns, rows);
@@ -114,7 +121,13 @@ function isRowSame(before: Look, after: Look, row: number): boolean {
   return true;
 }
 
-function isSquareDifferent(before: Look, after: Look, column: number, row: number): boolean {
+function isSquareDifferent(
+  before: Look,
+  after: Look,
+  column: number,
+  row: number,
+  mayMove: boolean,
+): boolean {
   let [visible, shade, count] = [0, 0, 0];
   for (let y = row * SQUARE; y < Math.min((row + 1) * SQUARE, before.height, after.height); y++) {
     for (
@@ -128,12 +141,39 @@ function isSquareDifferent(before: Look, after: Look, column: number, row: numbe
         const other = after.pixels[y * after.stride + x * 3 + colour] ?? 0;
         most = Math.max(most, Math.abs(one - other));
       }
+      if (mayMove && most > LEAST_SHADE && hasSameInk(before, after, x, y)) most = 0;
       if (most > VISIBLE) visible++;
       shade += most;
       count++;
     }
   }
   return visible >= LEAST_PIXELS || shade > LEAST_SHADE * count;
+}
+
+/**
+ * Whether there is as much ink around a pixel in both. A letter that moves by a hair gives some of its
+ * ink to the pixel beside it. One that is gone takes a third of it or more along.
+ */
+function hasSameInk(before: Look, after: Look, x: number, y: number): boolean {
+  const [right, bottom] = [
+    Math.min(before.width, after.width) - 1,
+    Math.min(before.height, after.height) - 1,
+  ];
+  for (let colour = 0; colour < 3; colour++) {
+    let [one, other, count, least, most] = [0, 0, 0, 255, 0];
+    for (let row = Math.max(0, y - 1); row <= Math.min(bottom, y + 1); row++)
+      for (let column = Math.max(0, x - 1); column <= Math.min(right, x + 1); column++) {
+        const own = before.pixels[row * before.stride + column * 3 + colour] ?? 0;
+        const now = after.pixels[row * after.stride + column * 3 + colour] ?? 0;
+        one += own;
+        other += now;
+        least = Math.min(least, own, now);
+        most = Math.max(most, own, now);
+        count++;
+      }
+    if (Math.abs(one - other) / count > Math.max(LEAST_SHADE / 2, (most - least) / 7)) return false;
+  }
+  return true;
 }
 
 /** In squares: left, top, right and bottom, all of them part of it. */

@@ -34,6 +34,8 @@ interface Glyph {
   readonly ink: Area;
   /** The core of it, by which it is taken out. */
   readonly middle: Area;
+  /** All that the engine takes for its place, up to the lines above and below. */
+  readonly place: Area;
   readonly size: number;
   readonly hasShape: boolean;
 }
@@ -75,14 +77,16 @@ export function lookAtPage(mu: Mu, document: mupdf.PDFDocument, at: number): Pag
       finding(thing, some, at, bounds);
     const [pale, small] = [say('faint-text', faint), say('tiny-text', tiny)];
     const lettersOf = (some: readonly Glyph[]) => some.map(({ middle, ink }) => ({ middle, ink }));
+    const found = say(isScan ? 'scan-text' : 'hidden-text', told);
     return {
-      hidden: told.map(({ middle }) => middle),
+      // What the report does not name stays.
+      hidden: found.length > 0 ? spotsOf(told, glyphs) : [],
       isScan,
       pale: {
         'faint-text': pale.length > 0 ? lettersOf(faint) : [],
         'tiny-text': small.length > 0 ? lettersOf(tiny) : [],
       },
-      findings: [...say(isScan ? 'scan-text' : 'hidden-text', told), ...pale, ...small],
+      findings: [...found, ...pale, ...small],
     };
   } finally {
     list.destroy();
@@ -127,6 +131,40 @@ function finding(
 
 const isOn = (ink: Area, page: Area) =>
   ink[2] > page[0] && ink[0] < page[2] && ink[3] > page[1] && ink[1] < page[3];
+
+/** Shares of the width and of the size of a letter where to touch it, the best first. */
+const SPOTS = [0.25, 0.1, 0.5, 0.7, 0].flatMap((up) =>
+  [0.5, 0.3, 0.7, 0.15, 0.85].map((across) => [across, up] as const),
+);
+
+/**
+ * Where to touch the letters that go. The engine takes every letter whose place is touched, so where
+ * one that stays reaches over the core of one that goes, another spot is looked for.
+ */
+function spotsOf(going: readonly Glyph[], all: readonly Glyph[]): Area[] {
+  const goes = new Set(going);
+  const stays = all.filter((glyph) => !goes.has(glyph));
+  return going.map(({ middle, place, size }) => {
+    // First with room beside the letters: the spaces between them would go too, and the engine moves
+    // the rest of the line then.
+    for (const room of [size, 0]) {
+      const near = stays
+        .map(({ place: [x0, y0, x1, y1] }): Area => [x0 - room, y0, x1 + room, y1])
+        .filter((other) => isOn(other, place));
+      const isFree = (spot: Area) => !near.some((other) => isOn(spot, other));
+      if (isFree(middle)) return middle;
+      const [x0, y0, x1, y1] = place;
+      for (const [across, up] of SPOTS) {
+        const x = x0 + (x1 - x0) * across;
+        // The place is 1.4 sizes high, and 1.1 of it are above the line.
+        const y = y1 - ((up + 0.3) / 1.4) * (y1 - y0);
+        const spot = thick([x, y, x, y]);
+        if (isFree(spot)) return spot;
+      }
+    }
+    return middle;
+  });
+}
 
 /** Some programs draw a text twice, one on the other. The one below tells nothing new. */
 function withoutCopies(glyphs: readonly Glyph[], hidden: ReadonlySet<Glyph>): Set<Glyph> {
@@ -229,6 +267,7 @@ function glyphsOf(
           }),
           ink: areaIn(shape ?? [width * 0.3, 0.2, width * 0.7, 0.3], toPage),
           hasShape: shape !== null,
+          place: areaIn([0, -0.3, width, 1.1], toPage),
           middle: thick(areaIn([width * 0.3, 0.2, width * 0.7, 0.3], toPage)),
           size,
         });

@@ -64,6 +64,7 @@ const expected: Readonly<Record<string, Finding['thing'] | undefined>> = {
   'earlier-version': 'versions',
   'text-under-picture': 'hidden-text',
   'text-invisible': 'hidden-text',
+  'text-under-other-text': 'hidden-text',
   'text-in-cropped-part': 'hidden-text',
   'private-notes': 'private-notes',
   'attachment-as-comment': 'attachments',
@@ -147,6 +148,13 @@ describe('files with nothing hidden', () => {
   it.each(innocentCases.map(({ name, make }) => [name, make] as const))('%s', (name, make) => {
     const thing = alike[name];
     expect(kinds(report(make()))).toEqual(thing === undefined ? [] : [thing]);
+  });
+
+  it('leaves alone what it does not report', async () => {
+    const file = innocentCases.find(({ name }) => name === 'two-letters-under-box')?.make();
+    const { bytes, removed } = await cleaned(file ?? new Uint8Array());
+    expect(removed).toEqual({});
+    expect(whereIs(bytes, 'no')).not.toEqual([]);
   });
 
   it('keeps the text that makes a scan searchable, unless it is asked for', async () => {

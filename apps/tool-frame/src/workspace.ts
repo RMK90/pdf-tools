@@ -558,7 +558,8 @@ export class Workspace implements ToolModel {
     const { engine } = session;
     const isCurrent = () => this.#session === session && this.#has(key);
     try {
-      let { findings, more, isSigned } = await engine.inspectFile(id);
+      const { findings: facts, more, isSigned } = await engine.inspectFile(id);
+      let findings = facts;
       for (let looked = 0; ;) {
         if (!isCurrent()) return;
         this.#update({ inspection: { findings, more, isSigned, looked, pages } });

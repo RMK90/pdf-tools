@@ -1,0 +1,32 @@
+# A tool that takes something out checks its own result
+
+The rule (D-181): a tool that promises to remove something opens its finished file again and searches it, with code that shares nothing with the code that removed it, before it hands the file over. If anything is left there is no file, only the reason (`error.still-there`).
+
+Why: "Remove everything" in `metadata` left the author in files of a kind that many programs write, and nobody saw it (D-180). A test only covers the files that somebody thought of. This covers the file of the person.
+
+## How
+
+- `packages/pdf-core/src/look-again/` reads a saved PDF by itself: objects, packed streams, encryption, earlier versions. It uses neither MuPDF nor `properties.ts` or `redact/hidden.ts`. `lookAgain(bytes, password, promised)` returns what is not as it was promised.
+- `apps/tool-frame/src/checked.ts` is what a tool calls: `await checked(engine, file, { without: ['properties'] }, id)`. It throws `still-there`.
+- For pictures, `apps/tool-frame/src/pictures/notes.ts` looks for the notes of a camera or an editor in the bytes.
+- A file that this code cannot read counts as not checked, so there is no file either.
+- What is not an entry of a file, such as words on a page, it cannot find. `redact` and `inspect` look for those themselves, in the opened result.
+
+## Which tools, and what each promises
+
+| Tool | Promise |
+| --- | --- |
+| `metadata` | Remove everything: no properties, XMP or private notes. Edit: exactly the four texts |
+| `unlock` | No password |
+| `redact` | Everything that its page says is always removed, besides its own check |
+| `inspect` | What was ticked, besides its own check |
+| `compress`, `compress-to-size` | No properties, when that option is on |
+| `delete-pages`, `extract-pages`, `split` | No more pages than those kept, also none that nothing leads to, and no earlier version |
+| `reorder`, `rotate` | The same, as pages can be deleted there too |
+| `images-to-pdf`, `resize-image`, `convert-image`, `compress-image`, `crop-image` | No camera data |
+
+Not touched, because their pages promise no removal: `merge`, `protect`, `sign`, `add-text`, `fill-form`, `flatten`, `watermark`, `page-numbers`, `bates`, `header-footer`, `crop`, `pdf-to-images`, `pdf-to-text`, `compare`, `repair`.
+
+## A new tool
+
+If its page says that something is removed, call `checked` in its operation, add a sign to `SIGNS` if none fits, and test both ways: a file that still has it is refused, and ordinary files are not. On the 56 public files of S35 the check refused none.
