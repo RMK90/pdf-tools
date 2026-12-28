@@ -16,7 +16,7 @@ export const inspect: LocalContent = {
       {
         question: 'Les mots sous un rectangle noir sont-ils encore dans le fichier ?',
         answer:
-          'Vous pouvez le vérifier ici. Si le fichier contient encore des mots sous un rectangle ou une image, le rapport les montre. Il ne trouve ni les mots dans les images, ni ceux qui sont couverts en partie.',
+          "Vous pouvez le vérifier ici. S'il reste des mots sous un rectangle ou une image, le rapport les montre. Il ne trouve ni les mots dans les images, ni ceux couverts en partie.",
         next: { text: 'Pour noircir des mots et les supprimer vraiment : {page}', tool: 'redact' },
       },
       {
