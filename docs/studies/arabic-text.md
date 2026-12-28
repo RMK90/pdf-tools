@@ -48,7 +48,7 @@ Words of the paragraph that come out right, in per cent. "After" is the repair d
 
 Words found by search in Chromium's engine: 63% before and 90% after, in the mean.
 
-**Our own fault:** on that page of WIPO 450 `pdf-to-text` mixes the letters of several lines into one unreadable line, where Xpdf reads all words right. The file is not to blame. It is the first real file on which this was looked at.
+**Our own fault:** on that page of WIPO 450 `pdf-to-text` mixes the letters of several lines into one unreadable line, where Xpdf reads all words right. The cause: large letters of 372 points stand behind the text as decoration. `rowsOf` in `packages/reading/src/lines.ts` takes letters for one line when they are apart by up to a third of the size of the **larger** one, here 130 points. Correction: hold that against the smaller one too, for example no more than three times its size. Half an hour with a test. Not done here, since this was to be a study.
 
 ## What can be repaired without guessing
 
