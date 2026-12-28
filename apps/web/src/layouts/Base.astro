@@ -37,10 +37,10 @@ const url = absoluteUrl(page.path);
 const title = `${text.title} | ${SITE_NAME}`;
 const fallback = alternates[defaultLocale];
 const jsonLd = buildJsonLd({
-  ...(page.legal === undefined ? {} : { type: 'WebPage' as const }),
+  ...(page.legal || page.tablesOf ? { type: 'WebPage' as const } : {}),
   url,
   locale,
-  name: page.tool || page.legal ? text.title : SITE_NAME,
+  name: page.id === 'home' ? SITE_NAME : text.title,
   description: text.description,
   howTo: text.howTo ?? [],
   faq: text.faq ?? [],

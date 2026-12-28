@@ -1,0 +1,65 @@
+---
+import { createTranslator, idPhotoWords } from '@pdf-tools/i18n';
+import type { Page } from '@pdf-tools/tools';
+import Base from '../layouts/Base.astro';
+import HeadingText from './HeadingText.astro';
+import Icon from './Icon.astro';
+import PhotoTables from './PhotoTables.astro';
+import { contentOf, toolPage } from '../lib/site.ts';
+
+interface Props {
+  page: Page;
+}
+
+const { page } = Astro.props;
+const { locale } = page;
+const text = contentOf(page);
+const t = createTranslator(locale);
+const { marks, grades } = idPhotoWords[locale].tables;
+const main = toolPage('crop-image/id-photo', locale);
+---
+
+{/* The long tables of the pages for ID photos (docs/tools/id-photos.md). There is no tool on it. */}
+<Base page={page} text={text}>
+  <section
+    data-zone="top"
+    data-group="edit"
+    aria-labelledby="sizes-title"
+    class="border-b border-(--color-border)"
+  >
+    <div class="page flex flex-col gap-1 py-5">
+      <nav aria-label={t('tool.breadcrumb')} class="text-sm font-medium text-(--color-text-muted)">
+        <ol class="flex flex-wrap items-center gap-1.5">
+          <li>
+            <a href={`/${locale}/#tools`} class="text-link">
+              {t('nav.tools')}
+            </a>
+          </li>
+          <li class="flex items-center gap-1.5">
+            <Icon name="next" class="size-3.5" />
+            <a href={encodeURI(main.path)} class="text-link">
+              {contentOf(main).h1}
+            </a>
+          </li>
+        </ol>
+      </nav>
+      <h1 id="sizes-title" class="title text-2xl md:text-3xl">
+        <HeadingText text={text.h1} />
+      </h1>
+      <p class="max-w-4xl text-(--color-text-muted)">{text.intro}</p>
+    </div>
+  </section>
+  <div class="page pt-8 pb-10">
+    <section data-marks class="measure" aria-labelledby="marks">
+      <h2 id="marks" class="text-xl">
+        {marks}
+      </h2>
+      <ul role="list" class="mt-3 space-y-2 text-(--color-text-muted)">
+        {[grades.A, grades.B, grades.C].map((line) => (
+          <li>{line}</li>
+        ))}
+      </ul>
+    </section>
+    <PhotoTables locale={locale} />
+  </div>
+</Base>

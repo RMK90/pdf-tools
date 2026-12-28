@@ -57,7 +57,7 @@ for (const page of pages) {
     const jsonLd = await browser.locator('script[type="application/ld+json"]').textContent();
     const parsed = JSON.parse(jsonLd ?? '') as { '@graph': { '@type': string; url?: string }[] };
     expect(parsed['@graph'][0]).toMatchObject({
-      '@type': page.legal === undefined ? 'WebApplication' : 'WebPage',
+      '@type': page.legal || page.tablesOf ? 'WebPage' : 'WebApplication',
       url: absolute(page.path),
     });
     const isToolPage = page.tool !== undefined && page.variant === undefined;

@@ -83,12 +83,24 @@ test('refuses a tool on the public site that only staging may have', () => {
 
 test('refuses a page of a tool on the public site that only staging may have', () => {
   const production = loadSiteConfig(exampleProduction);
-  const name = 'en/crop-image/us-visa-photo-2x2/index.html';
-  const expected = `${name} belongs to a tool that is not published yet`;
-  for (const site of ['shell', 'tool'] as const) {
-    const files = new Map([[name, '']]);
-    expect(checkBuild(site, files, production)).toContain(expected);
-    expect(checkBuild(site, files, config)).not.toContain(expected);
+  const held = tools.map(({ variants, ...tool }) => ({
+    ...tool,
+    ...(variants && {
+      variants: variants.map((one) =>
+        one.id === 'id-photo' ? { ...one, stagingOnly: true as const } : one,
+      ),
+    }),
+  }));
+  // Its page of tables waits with it.
+  for (const slug of ['crop-photo-to-passport-size', 'passport-photo-sizes-by-country']) {
+    const name = `en/crop-image/${slug}/index.html`;
+    const expected = `${name} belongs to a tool that is not published yet`;
+    for (const site of ['shell', 'tool'] as const) {
+      const files = new Map([[name, '']]);
+      expect(checkBuild(site, files, production, held)).toContain(expected);
+      expect(checkBuild(site, files, config, held)).not.toContain(expected);
+      expect(checkBuild(site, files, production)).not.toContain(expected);
+    }
   }
 });
 

@@ -76,8 +76,8 @@ function namesOnScreen(locale: Locale): ReadonlySet<string> {
     name[locale],
     page[locale].h1,
   ]);
-  const { documents, tool } = idPhotoWords[locale];
-  return new Set(textsIn([tools, catalogues[locale], documents, tool]));
+  const { documents, tool, tables } = idPhotoWords[locale];
+  return new Set(textsIn([tools, catalogues[locale], documents, tool, tables.byCountry]));
 }
 
 // Pages for an exact need share their openings, so only the page of each tool is counted.

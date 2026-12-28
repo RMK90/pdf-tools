@@ -1,3 +1,5 @@
+import type { PageContent } from '../types.ts';
+
 /** What a document is called. The words of each language are those that people search for there. */
 export type PhotoDocumentName =
   | 'passport'
@@ -42,6 +44,11 @@ export type PhotoNoticeId =
 export interface PhotoToolWords {
   readonly country: string;
   readonly document: string;
+  /** The headings of the two groups of countries. */
+  readonly searched: string;
+  readonly everyCountry: string;
+  /** Above the sizes of a document for which offices ask for several. */
+  readonly alternates: string;
   /** In place of a document, when a plain size was chosen. */
   readonly otherSize: string;
   readonly sizes: string;
@@ -74,6 +81,7 @@ export interface PhotoToolWords {
   readonly tooLarge: string;
   readonly sheet: string;
   readonly paper: string;
+  readonly paperInch: string;
   readonly paperPhoto: string;
   readonly paperA4: string;
   readonly fileType: string;
@@ -86,8 +94,13 @@ export interface PhotoToolWords {
 export interface PhotoTableWords {
   readonly byCountry: string;
   readonly other: string;
-  /** Says what the sign beside a size means, and what a click on a size does. */
-  readonly note: string;
+  /** The countries after those that people search for most. */
+  readonly others: string;
+  /** Said after the name of a link that opens another tab. */
+  readonly newTab: string;
+  /** The heading of what each grade means, and those meanings with the mark that the tables show. */
+  readonly marks: string;
+  readonly grades: Readonly<Record<'A' | 'B' | 'C', string>>;
   readonly country: string;
   readonly passport: string;
   readonly idCard: string;
@@ -103,4 +116,6 @@ export interface IdPhotoWords {
   readonly visas: { readonly 'us-visa': string; readonly schengen: string };
   readonly tool: PhotoToolWords;
   readonly tables: PhotoTableWords;
+  /** The page that holds the tables. It has no tool, so no steps. */
+  readonly page: PageContent;
 }

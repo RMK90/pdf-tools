@@ -24,7 +24,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
     ],
     details: {
       heading: "Format photo d'identité : ce que demandent les administrations",
-      note: 'Lu dans les documents de chaque administration en décembre 2026. Les tableaux plus bas donnent les autres pays.',
+      note: "Lu dans les documents de chaque administration en décembre 2026. « Formats par pays », au-dessus de l'outil, mène aux autres pays et régions.",
       items: [
         {
           name: "France, carte d'identité et passeport",
@@ -108,7 +108,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
       ],
       next: {
         text: 'Pour un autre pays ou un autre document, voyez {page}.',
-        variant: 'id-photo',
+        variant: 'photo-sizes',
       },
     },
     faq: [
@@ -135,7 +135,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
     goodToKnow: [
       "Une photo de moins de 600 pixels doit être agrandie et devient floue. Prenez l'original de l'appareil.",
       'Coupez le filtre de beauté du téléphone avant de prendre la photo.',
-      'Pour le papier, faites une planche de plusieurs photos sous le résultat.',
+      'Pour le papier, « Planche à imprimer » sous le résultat place six photos sur un tirage de 4 x 6 pouces. Imprimez à 100 %, sans bordure.',
     ],
   },
 };

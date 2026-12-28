@@ -57,6 +57,7 @@ export const ar: Addresses = {
   'pdf-to-text': 'تحويل-pdf-إلى-نص',
   compare: 'مقارنة-ملفين-pdf',
   'crop-image': 'قص-الصور',
+  'crop-image/photo-sizes': 'مقاسات-الصور-الشخصية-حسب-البلد',
   'crop-image/id-photo': 'قص-صورة-شخصية-4-6',
   'crop-image/us-visa': 'قص-صورة-الفيزا-الأمريكية',
   'crop-image/dv-lottery': 'قص-صورة-اللوتري-الأمريكي',

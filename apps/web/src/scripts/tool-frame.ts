@@ -70,23 +70,12 @@ if (box && frame?.dataset.src !== undefined) {
     },
   });
 
-  /** A size of a table on the page for ID photos: only the ids of a country and a document. */
-  const choose = (href: string) => {
-    const [, country, document] = photoLink.exec(href) ?? [];
+  /** What a link of the page of sizes asks for: only the ids of a country and a document. */
+  const choose = (fragment: string) => {
+    const [, country, document] = photoLink.exec(fragment) ?? [];
     if (frame.contentWindow === null || country === undefined || document === undefined) return;
     send(frame.contentWindow, origin, { type: 'choose', country, document });
   };
-  document.addEventListener('click', (event) => {
-    const link =
-      event.target instanceof Element ? event.target.closest('a[data-photo-link]') : undefined;
-    // Someone who wants it in another tab gets it there, from the address.
-    if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    event.preventDefault();
-    choose(link.getAttribute('href') ?? '');
-    box.scrollIntoView({ block: 'start' });
-    box.focus({ preventScroll: true });
-  });
-
   frame.addEventListener('load', () => {
     const { locale, tool, variant } = frame.dataset;
     if (frame.contentWindow === null || locale === undefined || tool === undefined) return;

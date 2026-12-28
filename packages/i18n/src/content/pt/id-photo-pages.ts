@@ -9,7 +9,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
     h1: 'Fazer uma foto 3x4',
     summary: 'Para documentos, vistos e formulários, em milímetros ou pixels exatos.',
     intro:
-      'Adicione uma foto, mova a moldura e salve sua foto 3x4 digital em 354 × 472 pixels. Também dá para recortar foto 5x7, 35 × 45 mm e os tamanhos de 149 países.',
+      'Adicione uma foto, mova a moldura e salve sua foto 3x4 digital em 354 × 472 pixels. Também dá para recortar foto 5x7, 35 × 45 mm e os tamanhos de {countries} países e regiões.',
     howTo: [
       'Adicione uma foto. O tamanho 3 × 4 cm já está escolhido.',
       'Mova a moldura até a cabeça e os ombros.',
@@ -25,7 +25,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
     ],
     details: {
       heading: 'Qual tamanho para qual documento',
-      note: 'O que vem de um órgão público foi lido em dezembro de 2026. As tabelas abaixo têm os outros países.',
+      note: 'O que vem de um órgão público foi lido em dezembro de 2026. Em “Tamanhos por país”, acima da ferramenta, estão os outros países e regiões.',
       items: [
         {
           name: 'Foto 3x4: tamanho e uso',
@@ -114,8 +114,8 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
         },
       ],
       next: {
-        text: 'Para outros documentos e países, use {page}.',
-        variant: 'id-photo',
+        text: 'Para outros documentos e países, veja {page}.',
+        variant: 'photo-sizes',
       },
     },
     faq: [
@@ -142,7 +142,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
     goodToKnow: [
       'Uma foto com menos de 600 pixels precisa ser ampliada e fica borrada. Use o arquivo original da câmera.',
       'Desligue o filtro de beleza do celular antes de tirar a foto.',
-      'Para levar em papel, monte uma folha com várias fotos embaixo do resultado.',
+      'Para levar em papel, “Folha para imprimir” embaixo do resultado põe seis em uma foto de 4 × 6 polegadas. Imprima em 100% e sem bordas.',
     ],
   },
 };

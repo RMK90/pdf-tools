@@ -11,6 +11,7 @@ const paths = {
   shield: 'M12 3 4 6v6c0 4.5 3.2 7.6 8 9 4.8-1.4 8-4.5 8-9V6z',
   next: 'm9 6 6 6-6 6',
   down: 'm6 9 6 6 6-6',
+  out: 'M14 4h6v6M20 4l-9 9M18 14v5H5V6h5',
   languages: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18',
 } as const;
 
@@ -21,7 +22,7 @@ interface Props {
 
 const { name, class: classes } = Astro.props;
 /** Icons that follow the line of text. */
-const isAlongTheLine = name === 'next' || name === 'edit';
+const isAlongTheLine = ['next', 'edit', 'out'].includes(name);
 ---
 
 <svg

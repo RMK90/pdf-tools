@@ -1,5 +1,6 @@
 import { type Locale } from '@pdf-tools/i18n';
 import {
+  countriesInList,
   idPhotoCountries,
   millimetresOf,
   pixelsOf,
@@ -49,6 +50,7 @@ const alsoRead: Readonly<Record<string, readonly number[]>> = {
   'paper of 10 x 15 cm and A4, printed at 100 %': [10, 15, 4, 100],
   'print-sheet-plan.test.ts: photos of 3 x 4 cm on 10 x 15 cm': [9],
   'a kilobyte is 1,000 bytes, and 1,024 elsewhere': [1000, 1024],
+  'a print of 4 x 6 inches': [4, 6],
   'the search "signature resize 10 to 20 kb"': [10, 20],
 };
 
@@ -65,7 +67,7 @@ export function idPhotoFigures(locale: Locale): ReadonlySet<string> {
     ]),
     ...photoSizes.flatMap(({ size }) => numbersOf(size)),
     300,
-    idPhotoCountries.length - 2,
+    countriesInList,
     ...Object.values(alsoRead).flat(),
   ].map((number) => Number(number.toFixed(1)));
   const written = (useGrouping: 'auto' | false) =>

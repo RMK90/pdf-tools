@@ -28,6 +28,20 @@ describe('buildPages', () => {
     ]);
   });
 
+  test('a page of tables stands beside the page it belongs to, and is no page of a tool', () => {
+    const [variant] = variants;
+    if (variant === undefined) throw new Error('No variant');
+    const tables = { id: 'sizes', slugs: { en: 'sizes', ar: 'مقاسات' } };
+    const all = buildPages([tool({ variants: [{ ...variant, tables }] })], ['en', 'ar']);
+    const found = all.filter(({ id }) => id === 'merge/sizes');
+    expect(found.map(({ path }) => path)).toEqual([
+      '/en/merge-pdf/sizes/',
+      '/ar/دمج-الملفات/مقاسات/',
+    ]);
+    expect(found[0]).toMatchObject({ indexable: true, tablesOf: { id: 'v' } });
+    expect(found[0]).not.toHaveProperty('tool');
+  });
+
   test('links each page to the same page in every locale, itself included', () => {
     for (const path of ['/en/merge-pdf/small/', '/ar/دمج-الملفات/صغير/']) {
       expect(pages.find((page) => page.path === path)?.alternates).toEqual({

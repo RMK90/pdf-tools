@@ -25,7 +25,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
     ],
     details: {
       heading: 'Foto carnet: medidas que pide cada país',
-      note: 'Leídas en documentos de cada autoridad en diciembre de 2026. Las tablas de abajo tienen los demás países.',
+      note: 'Leídas en documentos de cada autoridad en diciembre de 2026. En “Medidas por país”, sobre la herramienta, están los demás países y regiones.',
       items: [
         {
           name: 'España, DNI',
@@ -113,8 +113,8 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
         },
       ],
       next: {
-        text: 'Para el DNI, el pasaporte u otro país, usa {page}.',
-        variant: 'id-photo',
+        text: 'Para el DNI, el pasaporte u otro país, mira {page}.',
+        variant: 'photo-sizes',
       },
     },
     faq: [
@@ -141,7 +141,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
     goodToKnow: [
       'Si la foto tiene menos de 600 píxeles, hay que agrandarla y se ve borrosa. Usa el original de la cámara.',
       'Apaga el filtro de belleza del teléfono antes de tomarla.',
-      'Para llevarla en papel, crea una hoja con varias fotos debajo del resultado.',
+      'Para llevarla en papel, “Hoja para imprimir” debajo del resultado pone seis en una copia de 4 × 6 pulgadas. Imprímela al 100 % y sin bordes.',
     ],
   },
 };

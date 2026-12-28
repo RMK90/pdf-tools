@@ -1,5 +1,5 @@
 ---
-import { createPartsTranslator, createTranslator, LINK } from '@pdf-tools/i18n';
+import { createPartsTranslator, createTranslator, idPhotoWords, LINK } from '@pdf-tools/i18n';
 import type { Page } from '@pdf-tools/tools';
 import Base from '../layouts/Base.astro';
 import { adDistance, showsAd } from '../lib/ads.ts';
@@ -10,7 +10,6 @@ import Icon from './Icon.astro';
 import LegalLink from './LegalLink.astro';
 import LinkedText from './LinkedText.astro';
 import Message from './Message.astro';
-import PhotoTables from './PhotoTables.astro';
 import ToolChips from './ToolChips.astro';
 import {
   config,
@@ -21,6 +20,7 @@ import {
   nextPage,
   onwardPages,
   relatedPages,
+  tablesPage,
   toolPage,
 } from '../lib/site.ts';
 
@@ -40,6 +40,8 @@ const repairPage =
     ? toolPage('repair', locale)
     : undefined;
 const next = details && nextPage(page, details.next.variant);
+const tables = tablesPage(page);
+const { byCountry, newTab } = idPhotoWords[locale].tables;
 const family = familyPages(page);
 const siblings = groupPages(page);
 // Tools of the same group are named already.
@@ -109,15 +111,34 @@ const more = createPartsTranslator(locale)('tool.more', { group: t(`group.${tool
           </button>
         </div>
       </div>
-      {tool.tier === 1 && (
-        <p
-          data-local
-          class="flex items-center gap-2 rounded-(--radius-chip) border border-(--color-border-control) bg-(--color-surface) px-3 py-1 text-sm font-semibold max-md:ms-15 md:py-2 text-(--color-link)"
-        >
-          <Icon name="shield" class="size-4.5" />
-          {t('tool.local')}
-        </p>
-      )}
+      <div class={tables ? 'flex flex-wrap items-center gap-2.5' : 'contents'}>
+        {tool.tier === 1 && (
+          <p
+            data-local
+            class:list={[
+              'flex items-center gap-2 rounded-(--radius-chip) border border-(--color-border-control) bg-(--color-surface) px-3 py-1 text-sm font-semibold md:py-2 text-(--color-link)',
+              { 'max-md:ms-15': tables === undefined },
+            ]}
+          >
+            <Icon name="shield" class="size-4.5" />
+            {t('tool.local')}
+          </p>
+        )}
+        {/* On this page and not in the tool, whose sandbox opens no other page. */}
+        {tables && (
+          <a
+            href={encodeURI(tables.path)}
+            target="_blank"
+            rel="noopener"
+            data-tables
+            class="flex min-h-11 items-center gap-2 rounded-(--radius-chip) border border-(--color-border-control) bg-(--color-surface) px-3 py-1 text-sm font-semibold text-(--color-link) hover:underline"
+          >
+            {byCountry}
+            <Icon name="out" class="size-4" />
+            <span class="sr-only">{` (${newTab})`}</span>
+          </a>
+        )}
+      </div>
     </div>
   </section>
 
@@ -238,10 +259,6 @@ const more = createPartsTranslator(locale)('tool.more', { group: t(`group.${tool
                 <LinkedText text={details.next.text} to={next} />
               </p>
             </section>
-          )}
-          {/* On the main page alone, or the others would repeat them. */}
-          {page.variant?.hasCard === true && page.variant.idPhoto && (
-            <PhotoTables locale={locale} />
           )}
           {text.faq.length > 0 && (
             <section class="mt-12">

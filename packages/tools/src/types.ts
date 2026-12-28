@@ -108,6 +108,11 @@ export interface VariantDefinition {
   readonly next?: readonly string[];
   /** Has a card of its own on the home page, beside that of the tool. */
   readonly hasCard?: true;
+  /**
+   * A page beside this one for tables that are too long for the page of a tool (D-172). It has no tool
+   * itself, and is there wherever this page is.
+   */
+  readonly tables?: { readonly id: string; readonly slugs: Slugs };
   /** As "stagingOnly" of a tool, for one page of it. */
   readonly stagingOnly?: true;
 }

@@ -115,18 +115,17 @@ const cropShapes = [
 ] as const;
 
 /**
- * Photos for documents and forms (docs/tools/id-photos.md). On staging until the owner has read their
- * texts. What they make is small already, so other tools follow than after cropping.
+ * Photos for documents and forms (docs/tools/id-photos.md). What they make is small already, so other
+ * tools follow than after cropping.
  */
 const idPhotoPage = (
   id: string,
-  rest: Pick<VariantDefinition, 'idPhoto' | 'only' | 'hasCard'>,
+  rest: Pick<VariantDefinition, 'idPhoto' | 'only' | 'hasCard' | 'tables'>,
 ): VariantDefinition => ({
   id,
   slugs: slugsOf(`crop-image/${id}`),
   options: {},
   next: ['resize-image', 'convert-image'],
-  stagingOnly: true,
   ...rest,
 });
 
@@ -165,7 +164,11 @@ export const cropImage: ToolDefinition = {
   },
   variantsAre: 'sizes',
   variants: [
-    idPhotoPage('id-photo', { idPhoto: {}, hasCard: true }),
+    idPhotoPage('id-photo', {
+      idPhoto: {},
+      hasCard: true,
+      tables: { id: 'photo-sizes', slugs: slugsOf('crop-image/photo-sizes') },
+    }),
     idPhotoPage('us-visa', { idPhoto: { country: 'us-visa' } }),
     idPhotoPage('dv-lottery', {
       idPhoto: { country: 'US', document: 'dv-lottery' },

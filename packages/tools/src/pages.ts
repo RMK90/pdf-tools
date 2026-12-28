@@ -4,7 +4,7 @@ import { slugsOf } from './addresses/index.ts';
 import type { Slugs, ToolDefinition, VariantDefinition } from './types.ts';
 
 export interface Page {
-  /** The same for every locale of a page: "home", a tool id, "tool/variant", or a legal page. */
+  /** The same for every locale of a page: "home", a tool id, "tool/variant", "tool/tables", or a legal page. */
   readonly id: string;
   readonly locale: Locale;
   /** Unencoded path with a leading and trailing slash. */
@@ -14,6 +14,8 @@ export interface Page {
   readonly indexable: boolean;
   readonly tool?: ToolDefinition;
   readonly variant?: VariantDefinition;
+  /** Set on a page of tables: the page of a tool that they belong to. */
+  readonly tablesOf?: VariantDefinition;
   readonly legal?: LegalId;
 }
 
@@ -46,13 +48,20 @@ export function buildPages(tools: readonly ToolDefinition[], locales: readonly L
       const indexable = tool.noindex !== true;
       return [
         ...inEveryLocale({ id: tool.id, indexable, tool }, tool.slugs),
-        ...(tool.variants ?? []).flatMap((variant) =>
-          inEveryLocale(
+        ...(tool.variants ?? []).flatMap((variant) => [
+          ...inEveryLocale(
             { id: `${tool.id}/${variant.id}`, indexable, tool, variant },
             tool.slugs,
             variant.slugs,
           ),
-        ),
+          ...(variant.tables === undefined
+            ? []
+            : inEveryLocale(
+                { id: `${tool.id}/${variant.tables.id}`, indexable, tablesOf: variant },
+                tool.slugs,
+                variant.tables.slugs,
+              )),
+        ]),
       ];
     }),
     ...legalPages.flatMap(({ id, slugs }) =>

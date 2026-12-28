@@ -23,13 +23,30 @@ test('every tool of today is public, redact too (D-123)', () => {
   );
 });
 
-test('the pages for ID photos are on staging alone until their texts are read', () => {
-  const pagesOf = (siteEnv: 'staging' | 'production') =>
-    publishedTools(tools, siteEnv).flatMap(({ variants = [] }) =>
-      variants.filter(({ idPhoto }) => idPhoto !== undefined).map(({ id }) => id),
-    );
-  expect(pagesOf('staging')).toEqual(['id-photo', 'us-visa', 'dv-lottery', 'photo-signature']);
-  expect(pagesOf('production')).toEqual([]);
-  const crop = publishedTools(tools, 'production').find(({ id }) => id === 'crop-image');
+test('the pages for ID photos are public, and so is the page of their sizes', () => {
+  const variants = publishedTools(tools, 'production')
+    .flatMap(({ variants: all = [] }) => all)
+    .filter(({ idPhoto }) => idPhoto !== undefined);
+  expect(variants.map(({ id }) => id)).toEqual([
+    'id-photo',
+    'us-visa',
+    'dv-lottery',
+    'photo-signature',
+  ]);
+  expect(variants.flatMap(({ tables }) => tables?.id ?? [])).toEqual(['photo-sizes']);
+});
+
+test('a page of a tool can wait on staging, and takes its page of tables with it', () => {
+  const waiting = tools.map((tool) => ({
+    ...tool,
+    ...(tool.variants && {
+      variants: tool.variants.map((one) =>
+        one.idPhoto === undefined ? one : { ...one, stagingOnly: true as const },
+      ),
+    }),
+  }));
+  const crop = publishedTools(waiting, 'production').find(({ id }) => id === 'crop-image');
+  expect(crop).toBeDefined();
+  expect(crop).not.toHaveProperty('variants');
   expect(crop).not.toHaveProperty('variantsAre');
 });
