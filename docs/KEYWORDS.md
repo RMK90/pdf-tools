@@ -444,7 +444,7 @@ From `docs/unseenkit-names-five-languages.md`, researched with Google autocomple
 
 ## Hidden data
 
-The tool `inspect` (S35), chosen by the planning chat. On staging only until the owner says otherwise.
+The tool `inspect` (S35), chosen by the planning chat. Public since S37 (D-185).
 
 | Language | Tool | Address | Title | H1 | Also cover |
 | --- | --- | --- | --- | --- | --- |

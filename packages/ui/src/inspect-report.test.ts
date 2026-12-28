@@ -8,6 +8,7 @@ import {
   inspectProblem,
   lookedFor,
   mayKeep,
+  nameOf,
   saysNothing,
   stayingThings,
   type Inspection,
@@ -76,6 +77,46 @@ describe('the report of what pages do not show', () => {
     expect(property('Trapped', 'False')).toBe(true);
     expect(property('Author', 'Miriam')).toBe(false);
     expect(saysNothing({ thing: 'answers', name: 'agree', text: 'false' })).toBe(false);
+  });
+
+  it('folds what programs note for themselves, and not what names a person or a place', () => {
+    const isFolded = (name: string, text = 'something') =>
+      saysNothing({ thing: 'properties', name, text });
+    for (const name of [
+      'xmp:MetadataDate',
+      'xap:MetadataDate',
+      'xmpMM:DocumentID',
+      'stEvt:changed',
+      'stRef:instanceID',
+      'pdfaProperty:description',
+      'pdfuaid:part',
+      'ExtensisFontSense:Checksum',
+      'xmpGImg:image',
+      'dc:format',
+      'GTS_PDFXVersion',
+    ])
+      expect(isFolded(name), name).toBe(true);
+    for (const name of [
+      'Author',
+      'Company',
+      'xmp:CreateDate',
+      'dc:rights',
+      'photoshop:AuthorsPosition',
+      'stRef:filePath',
+      'desc:embeddedHref',
+    ])
+      expect(isFolded(name), name).toBe(false);
+  });
+
+  it('calls a property by a plain name, and never by the prefix of the file', () => {
+    expect(nameOf('xmp:ModifyDate')).toEqual({ key: 'inspect.name.changed' });
+    expect(nameOf('xap:ModifyDate')).toEqual({ key: 'inspect.name.changed' });
+    expect(nameOf('pdf:CreationDate')).toEqual({ key: 'inspect.name.created' });
+    expect(nameOf('dc:subject')).toEqual({ key: 'properties.keywords' });
+    expect(nameOf('photoshop:AuthorsPosition')).toEqual({ text: 'AuthorsPosition' });
+    expect(nameOf('Company')).toEqual({ text: 'Company' });
+    // Under "Show all", for those who know them.
+    expect(nameOf('xmpMM:DocumentID')).toEqual({ text: 'xmpMM:DocumentID' });
   });
 
   it('waits for the last page, and for something to do', () => {

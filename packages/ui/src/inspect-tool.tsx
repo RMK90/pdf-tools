@@ -12,7 +12,7 @@ import {
   isDateName,
   isDone,
   lookedFor,
-  nameKey,
+  nameOf,
   saysNothing,
   type Entry,
   type Group,
@@ -74,11 +74,15 @@ function said({ thing, text, name = '', author = '', count = 1 }: Finding, { t, 
       : date.toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' });
   const label =
     thing === 'comments' ? author : thing === 'properties' || thing === 'answers' ? name : '';
-  const key = nameKey(label);
+  // An author and a field are called what the file calls them.
+  const called = thing === 'properties' ? nameOf(label) : { text: label };
   const named =
     label === ''
       ? value
-      : t('inspect.named', { name: key === undefined ? isolate(label) : t(key), text: value });
+      : t('inspect.named', {
+          name: 'key' in called ? t(called.key) : isolate(called.text),
+          text: value,
+        });
   return count > 1 ? t('inspect.times', { text: named, count }) : named;
 }
 

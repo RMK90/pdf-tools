@@ -1,6 +1,6 @@
 # What the pages of a PDF do not show
 
-How `inspect` works (S35, D-182). On staging only. The study before it: `docs/studies/hidden-data.md`. Code: `packages/pdf-core/src/inspect/`, `packages/ui/src/inspect-report.ts` and `inspect-tool.tsx`, `#inspect` in `apps/tool-frame/src/workspace.ts`. Proof: `inspect.test.ts`, the `inspect-*` golden cases, `e2e/inspect.spec.ts`.
+How `inspect` works (S35, D-182). Public since S37 (D-185). The study before it: `docs/studies/hidden-data.md`. Code: `packages/pdf-core/src/inspect/`, `packages/ui/src/inspect-report.ts` and `inspect-tool.tsx`, `#inspect` in `apps/tool-frame/src/workspace.ts`. Proof: `inspect.test.ts`, the `inspect-*` golden cases, `e2e/inspect.spec.ts`.
 
 ## What it looks for
 
@@ -26,7 +26,7 @@ How `inspect` works (S35, D-182). On staging only. The study before it: `docs/st
 - A word that is seen again whole, at most its own size away, is left out: older charts often lie under new ones, and the engine cannot take the one without the other. It then stays in the file, and says only what the page shows.
 - Text under something is named apart, with the line that it can still be copied. Nothing says that somebody hid it. A second copy exactly under visible letters tells nothing new and is left out. So are letters that run over the edge of the page from a visible word.
 - A signature is always taken out, because the copy is no longer the signed file. The report says so before, and the result after.
-- The first row names every kind with its number, and leads to it. A property such as "Trapped: False" is shown only with "Show all".
+- The first row names every kind with its number, and leads to it. What programs note for one another, such as "Trapped: False", `xmp:MetadataDate` or `xmpMM:DocumentID`, is shown only with "Show all" (S37). A path or an address among it stays in view: one public file names a folder of a person. The other names have a word of ours, or stand without the prefix of the file.
 - Pages are looked at in slices of a quarter of a second, so that results appear as pages are done. The button waits for the last page.
 
 ## The copy

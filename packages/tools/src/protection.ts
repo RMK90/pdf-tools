@@ -72,7 +72,6 @@ export const inspect: ToolDefinition = {
     stage: 'inspect',
     needsMoreEngine: true,
   },
-  stagingOnly: true,
 };
 
 /** Takes out what is under a box, for good, see docs/tools/redact.md. */

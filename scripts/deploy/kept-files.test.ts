@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { getDefaultResultOrder } from 'node:dns';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -64,6 +65,55 @@ test('a file kept before keeps its own day, and goes with the first publication 
   await keep();
   expect(list()).toEqual([{ path: 'assets/a.js', sha256: digest('a'), until: later(2) }]);
   expect(existsSync(path.join(root, 'assets/b.js'))).toBe(false);
+});
+
+/** A live site on which each address fails so many times before it answers. */
+function lossy(failures: number, how: (signal: AbortSignal) => Promise<Response>) {
+  const root = mkdtempSync(path.join(tmpdir(), 'kept-'));
+  mkdirSync(path.join(root, 'assets'));
+  const asked = new Map<string, number>();
+  const list = listOf([{ path: 'assets/old.js', sha256: digest('old') }]);
+  const keep = () =>
+    keepPreviousFiles({
+      root,
+      origin: 'https://tool.example',
+      now,
+      patience: 20,
+      ask: (url, signal) => {
+        const times = (asked.get(url) ?? 0) + 1;
+        asked.set(url, times);
+        if (times <= failures) return how(signal);
+        return Promise.resolve(new Response(url.endsWith('.js') ? 'old' : list));
+      },
+    });
+  return { root, asked, keep };
+}
+const stalls = (signal: AbortSignal) =>
+  new Promise<Response>((_, reject) => {
+    signal.addEventListener('abort', () => {
+      reject(new Error('Gave up'));
+    });
+  });
+
+test.each([
+  ['never comes', stalls],
+  ['breaks off', () => Promise.reject(new Error('fetch failed'))],
+  ['is an error of the server', () => Promise.resolve(new Response(null, { status: 503 }))],
+])('an answer that %s is asked for once more', async (_name, how) => {
+  const { root, asked, keep } = lossy(1, how);
+  expect(await keep()).toMatchObject({ count: 1 });
+  expect(readFileSync(path.join(root, 'assets/old.js'), 'utf8')).toBe('old');
+  expect([...asked.values()]).toEqual([2, 2]);
+});
+
+test('after the second try nothing is published', async () => {
+  const { asked, keep } = lossy(2, stalls);
+  await expect(keep()).rejects.toThrow(/kept-files\.json/);
+  expect([...asked.values()]).toEqual([2]);
+});
+
+test('IPv4 comes first: on the computer of the owner IPv6 stalls', () => {
+  expect(getDefaultResultOrder()).toBe('ipv4first');
 });
 
 test('a site without a list yet keeps nothing, and gets its first list', async () => {
