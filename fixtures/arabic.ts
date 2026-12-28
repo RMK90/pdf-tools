@@ -67,6 +67,16 @@ export function visualGlyphs({ base, runs }: Pick<Line, 'base' | 'runs'>): strin
   return (base === 'rtl' ? drawn.reverse() : drawn).flat();
 }
 
+/** How a file can lose its text while its page looks right, see docs/studies/arabic-text.md. */
+export interface Broken {
+  /** What the table of the font says for a glyph, or undefined when it says nothing. */
+  readonly maps?: (glyph: string) => string | undefined;
+  /** Room after every glyph, in thousandths of its size. */
+  readonly gap?: number;
+  /** Each glyph is placed for itself, beginning at the right, as a pen would write. */
+  readonly isFromRight?: true;
+}
+
 /**
  * A page with one line of text per entry, drawn in visual order as real producers do.
  *
@@ -78,14 +88,16 @@ export function visualGlyphs({ base, runs }: Pick<Line, 'base' | 'runs'>): strin
 export function* generateArabicPdf(
   lines: readonly Line[],
   mapping: 'letters' | 'presentation',
+  { maps, gap, isFromRight }: Broken = {},
 ): Generator<Uint8Array> {
   const visual = lines.map(visualGlyphs);
   const glyphs = [...new Set(visual.flat())];
   const hex = (text: string) =>
     [...Array(text.length).keys()].map((at) => hex4(text.charCodeAt(at))).join('');
-  const entries = glyphs.map((glyph, index) => {
-    const target = mapping === 'letters' ? glyph.normalize('NFKC') : glyph;
-    return `<${hex4(index + 1)}> <${hex(target)}>`;
+  const usual = (glyph: string) => (mapping === 'letters' ? glyph.normalize('NFKC') : glyph);
+  const entries = glyphs.flatMap((glyph, index) => {
+    const target = (maps ?? usual)(glyph);
+    return target === undefined ? [] : [`<${hex4(index + 1)}> <${hex(target)}>`];
   });
   const cmap = `/CIDInit /ProcSet findresource begin 12 dict begin begincmap
 /CMapName /Adobe-Identity-UCS def /CMapType 2 def
@@ -95,8 +107,16 @@ endcmap end end`;
   if (entries.length > 100) throw new Error('A bfchar block holds at most 100 entries');
 
   const shows = visual.map((line, index) => {
-    const codes = line.map((glyph) => hex4(glyphs.indexOf(glyph) + 1)).join('');
-    return `1 0 0 1 60 ${String(720 - index * 40)} Tm <${codes}> Tj`;
+    const codes = line.map((glyph) => hex4(glyphs.indexOf(glyph) + 1));
+    const y = String(720 - index * 40);
+    if (isFromRight)
+      return codes
+        .map((code, at) => `1 0 0 1 ${String(60 + at * 9)} ${y} Tm <${code}> Tj`)
+        .reverse()
+        .join('\n');
+    if (gap !== undefined)
+      return `1 0 0 1 60 ${y} Tm [${codes.map((code) => `<${code}>`).join(String(-gap))}] TJ`;
+    return `1 0 0 1 60 ${y} Tm <${codes.join('')}> Tj`;
   });
   const marks = glyphs.flatMap((glyph, index) =>
     isMark(glyph) ? [`${String(index + 1)} [0]`] : [],
