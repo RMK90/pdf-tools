@@ -18,22 +18,19 @@ export interface JsonLd {
 
 export function buildJsonLd(input: JsonLdInput): JsonLd {
   const { type, url, locale, name, description, howTo, faq } = input;
-  if (type === 'WebPage') {
-    const page = { '@type': type, name, description, url, inLanguage: locale };
-    return { '@context': 'https://schema.org', '@graph': [page] };
-  }
+  const app = {
+    '@type': 'WebApplication',
+    name,
+    description,
+    url,
+    inLanguage: locale,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
+  };
   const graph: JsonLd['@graph'][number][] = [
-    {
-      '@type': 'WebApplication',
-      name,
-      description,
-      url,
-      inLanguage: locale,
-      applicationCategory: 'UtilitiesApplication',
-      operatingSystem: 'Any',
-      isAccessibleForFree: true,
-      offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
-    },
+    type === 'WebPage' ? { '@type': type, name, description, url, inLanguage: locale } : app,
   ];
   if (howTo.length > 0) {
     graph.push({

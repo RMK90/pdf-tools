@@ -4,8 +4,10 @@ import type { Page } from '@pdf-tools/tools';
 import Base from '../layouts/Base.astro';
 import HeadingText from './HeadingText.astro';
 import Icon from './Icon.astro';
+import PhotoFilter from './PhotoFilter.astro';
 import PhotoTables from './PhotoTables.astro';
-import { contentOf, toolPage } from '../lib/site.ts';
+import { photoTables } from '../lib/id-photos.ts';
+import { contentOf, groupOf, toolPage } from '../lib/site.ts';
 
 interface Props {
   page: Page;
@@ -15,7 +17,8 @@ const { page } = Astro.props;
 const { locale } = page;
 const text = contentOf(page);
 const t = createTranslator(locale);
-const { marks, grades } = idPhotoWords[locale].tables;
+const { marks, grades, jump } = idPhotoWords[locale].tables;
+const { searched, checked } = photoTables(locale);
 const main = toolPage('crop-image/id-photo', locale);
 ---
 
@@ -23,7 +26,7 @@ const main = toolPage('crop-image/id-photo', locale);
 <Base page={page} text={text}>
   <section
     data-zone="top"
-    data-group="edit"
+    data-group={groupOf(page)}
     aria-labelledby="sizes-title"
     class="border-b border-(--color-border)"
   >
@@ -49,8 +52,22 @@ const main = toolPage('crop-image/id-photo', locale);
       <p class="max-w-4xl text-(--color-text-muted)">{text.intro}</p>
     </div>
   </section>
-  <div class="page pt-8 pb-10">
-    <section data-marks class="measure" aria-labelledby="marks">
+  <div class="page pt-6 pb-10">
+    <nav aria-labelledby="jump" data-jump class="text-sm">
+      <h2 id="jump" class="font-semibold">
+        {jump}
+      </h2>
+      <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+        {searched.map(({ id, name }) => (
+          <li>
+            <a href={`#${id.toLowerCase()}`} class="text-link inline-block min-h-6">
+              {name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <section data-marks class="mt-8 max-w-4xl" aria-labelledby="marks">
       <h2 id="marks" class="text-xl">
         {marks}
       </h2>
@@ -58,8 +75,25 @@ const main = toolPage('crop-image/id-photo', locale);
         {[grades.A, grades.B, grades.C].map((line) => (
           <li>{line}</li>
         ))}
+        <li data-checked>{checked}</li>
       </ul>
     </section>
+    <PhotoFilter locale={locale} />
     <PhotoTables locale={locale} />
+    <section data-questions class="mt-12 max-w-4xl" aria-labelledby="questions">
+      <h2 id="questions" class="text-2xl">
+        {t('tool.faq')}
+      </h2>
+      <div class="mt-4 space-y-3">
+        {text.faq.map(({ question, answer }) => (
+          <div class="row px-5 py-4">
+            <h3 class="font-semibold">
+              <HeadingText text={question} />
+            </h3>
+            <p class="mt-1.5 text-(--color-text-muted)">{answer}</p>
+          </div>
+        ))}
+      </div>
+    </section>
   </div>
 </Base>

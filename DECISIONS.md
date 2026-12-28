@@ -182,6 +182,7 @@ Decision log. Append only. Decided items change only with owner approval, record
 | D-174 | 2026-12-28 | Germany opens on the health card. Texts say "countries and regions", with the number from the data. A script names official sizes that were read over a year ago, as a warning that never fails (owner) | Its size is a rule and a home-made photo is allowed. Sizes change, and nothing reminded us |
 | D-175 | 2026-12-28 | Photos on a print sheet touch, with one line between them, where a gap would cost a row or a column. 4 x 6 inches comes first for inches, the United States and the US visa (owner). That paper has no margin (chosen in S33) | Six photos of 2 x 2 inches need every millimetre of it, and shops print it to the edge |
 | D-176 | 2026-12-28 | A new tool is finished only when a first-time visitor can add a file, press one button and get a correct result. Long tables get a page of their own. New tools go to staging first, and become public after the planning chat has tried them (owner) | The rule behind D-138 to D-144, for every tool to come |
+| D-177 | 2026-12-28 | Every new public page has the same basics for search, and the build check refuses one without them: lengths of title and description, one H1, a first paragraph, canonical, hreflang, sitemap, Open Graph, structured data, two links in and a link to a tool (owner) | A page nobody can find helps nobody, and a list that only people read is forgotten |
 
 ### Conditions of D-026
 

@@ -104,6 +104,20 @@ export const it: IdPhotoWords = {
       B: '† Viene da un documento ufficiale che abbiamo visto solo nei risultati di ricerca o che qualcun altro ha letto per noi.',
       C: "* È la misura chiesta di solito, secondo un'azienda che vende foto. Controlla con l'ufficio prima di stampare.",
     },
+    caption:
+      "Misure della foto per passaporto, carta d'identità e visto, larghezza per altezza. I pixel sono a 300 dpi.",
+    captionOther:
+      'Misure della foto per altri documenti, larghezza per altezza. I pixel sono a 300 dpi.',
+    source: 'Fonte, {date}',
+    checked:
+      "Abbiamo controllato l'elenco l'ultima volta il {date}. Le misure senza * hanno un link alla fonte, con il giorno in cui è stata letta.",
+    jump: 'Vai a un paese',
+    filter: {
+      label: 'Cerca un paese o un documento',
+      placeholder: 'Prova “India” o “patente”',
+      found: 'Risultati: {count}',
+      none: 'Nessun risultato. Prova con il nome di un paese.',
+    },
     country: 'Paese',
     passport: 'Passaporto',
     idCard: "Carta d'identità",
@@ -114,12 +128,38 @@ export const it: IdPhotoWords = {
   page: {
     title: 'Misure fototessera per paese - mm e pixel',
     description:
-      "Misure della foto per passaporto, carta d'identità e visto in {countries} paesi e regioni, in mm, cm e pixel. Un segno dice da dove viene ogni misura.",
+      "Misure della fototessera per passaporto, carta d'identità e visto per paese, in mm, cm, pollici e pixel, con la fonte ufficiale se c'è. Ritaglio gratis.",
     h1: 'Misure della fototessera per passaporto, documenti e visto',
     intro:
-      'Cerca il tuo paese e scegli una misura: lo strumento si apre con quel documento già scelto. La tua foto resta sul tuo dispositivo.',
+      'In Italia e nella maggior parte dei paesi la fototessera misura 35 x 45 mm, cioè 413 x 531 pixel a 300 dpi. Per il visto americano servono 2 x 2 pollici, cioè 600 x 600 pixel. Scegli una misura nella tabella e lo strumento si apre con quella.',
     howTo: [],
-    faq: [],
+    faq: [
+      {
+        question: 'Quanto misura una fototessera in cm, pollici e pixel?',
+        answer:
+          '35 x 45 mm sono 3,5 x 4,5 cm, circa 1,4 x 1,8 pollici, oppure 413 x 531 pixel a 300 dpi.',
+      },
+      {
+        question: 'La stessa foto va bene per il passaporto e per il visto?',
+        answer:
+          'Solo se le due misure sono uguali. Il passaporto italiano e il visto Schengen chiedono 35 x 45 mm. Per il visto americano serve una foto diversa, di 2 x 2 pollici.',
+      },
+      {
+        question: 'Quanto misura la foto per il visto USA?',
+        answer:
+          "Su carta 2 x 2 pollici, circa 5 x 5 cm. Per l'invio online è quadrata, da 600 x 600 a 1200 x 1200 pixel.",
+      },
+      {
+        question: "Che misura ha la foto per il visto per l'India o l'Egitto?",
+        answer:
+          "Per l'India di solito 2 x 2 pollici. Per l'Egitto 4 x 6 cm oppure 2 x 2 pollici. Lo dice un'azienda che vende foto: chiedi conferma al consolato.",
+      },
+      {
+        question: "La foto è la stessa per carta d'identità, passaporto e patente?",
+        answer:
+          "Sì, 35 x 45 mm. Per passaporto e carta d'identità lo dicono la Polizia di Stato e il Ministero. Per la patente è la misura chiesta di solito.",
+      },
+    ],
     goodToKnow: [],
   },
 };

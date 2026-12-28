@@ -46,6 +46,10 @@ Exam and job forms have no rows, since their sizes change with every notice. "Fr
   variant `id-photo` names it in `tables`, and it is there wherever that one is. "Sizes by country" beside the tool opens
   it in a new tab. Its links end in `#photo=US.visa`. The page of the tool sends the two ids to the frame, which looks
   them up and drops what it does not know (`docs/THREAT_MODEL.md`).
+- **On that page** the first paragraph answers the main search of its language, and four or five questions follow the
+  tables, all from the data. A size of grade A or B links to its source with the day it was read. Each country has an id
+  (`#us`), for the links at the top and from elsewhere. `photo-filter.ts` hides rows while someone types; without scripts
+  there is no field, and every row shows.
 - **How many countries:** the texts say `{countries}`, and the number comes from the list.
 
 ## The print sheet

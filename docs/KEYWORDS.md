@@ -466,7 +466,7 @@ Pages under `crop-image`, since S32 (D-166), public since S33. Names, phrases an
 | it | crop-image/id-photo | `ritagliare-fototessera` | Ritagliare una fototessera online gratis - 35 x 45 mm | Ritagliare una fototessera | fototessera dimensioni; foto tessera misura; fototessera online gratis; fototessera digitale |
 | it | crop-image/us-visa | `foto-visto-usa` | Foto visto USA 5x5 cm - ritagliare gratis online | Ritagliare una foto per il visto USA | foto visto americano; foto visto usa dimensioni; foto visto usa gratis |
 
-The page of sizes, `crop-image/photo-sizes`, has no tool, and the search of the home page does not offer it:
+The page of sizes, `crop-image/photo-sizes`, has no tool. The search of the home page does not offer it, but a line under the card for ID photos leads to it. Its questions come from "What people search by country" in `docs/unseenkit-id-photo-pages.md`:
 
 | Language | Address | Title | H1 |
 | --- | --- | --- | --- |

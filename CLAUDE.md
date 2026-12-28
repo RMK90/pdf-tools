@@ -148,6 +148,13 @@ pnpm competitor:score
 
 **When a tool is finished** (D-138 to D-144, D-176): a first-time visitor can add a file, press one button and get a correct result. One decision is in view, with a sensible default, and everything else is folded away. One line says what to do. A first-visit test proves it at 1280 and 390 px. The page of the tool stays short: long reference tables get a page of their own. A new tool goes to staging first, and becomes public after the planning chat has tried it.
 
+**A new public page of any kind** (D-177) has all of these, and `scripts/deploy/check-pages.ts` refuses a published build in which a page lacks one:
+
+- a title of at most 60 characters and a description of at most 155, both in the search words of its language
+- one H1, and a first paragraph that answers the search the page is named after. The check sees only that there is one, so read it yourself
+- its own canonical address, hreflang with every language that has the page, a sitemap entry, Open Graph tags, and the structured data of its page type
+- links in from at least two other pages of its language, and links out to the tools it speaks of
+
 The interface needs no code. `packages/ui` builds it from the registry entry: file field, list, grid of pages, password prompt, options, progress, result and errors. The options panel comes from the Zod schema, which may hold choices (`z.enum`), switches (`z.boolean`) and numbers with limits, text (`z.string().max(n)`) and colours (`colour`), each with a default. `shownWhen` shows an option only for one choice of another. The build also places the frame document of each tool page on the tool origin, at the same path.
 
 Titles, descriptions and addresses follow the rules and lengths of `docs/KEYWORDS.md`, and a test checks them. **Every text a visitor reads follows "Writing" there:** plain and brief, at most three steps, three to five questions with short answers, and a list `goodToKnow` of at most five rare facts, one line each. Read the pages `merge` and `compress` first: they are the owner's models.

@@ -379,7 +379,12 @@ test('every tool and variant page leads on to its group and to related tools', a
     });
     // Those of the same group are in the block above.
     expect(linksIn(html, 'related'), path).toEqual(
-      wanted.filter((page) => page.tool?.group !== tool.group).map(pathOf),
+      [
+        ...wanted.filter((page) => page.tool?.group !== tool.group),
+        ...pages.filter(
+          (page) => page.locale === locale && tool.relatedTables?.includes(page.id) === true,
+        ),
+      ].map(pathOf),
     );
   }
 });

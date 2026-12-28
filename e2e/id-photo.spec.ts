@@ -210,6 +210,67 @@ for (const locale of siteLocales) {
   }
 }
 
+for (const locale of siteLocales) {
+  test(`${locale}: the page of sizes finds a country by typing, and asks nobody @cross`, async ({
+    page,
+    context,
+  }) => {
+    const sizes = pages.find((one) => one.id === SIZES && one.locale === locale);
+    await page.goto(encodeURI(sizes?.path ?? 'missing'));
+    const { filter } = idPhotoWords[locale].tables;
+    const { found, none } = filter;
+    const rows = page.locator('[data-row]:visible');
+    const status = page.locator('[data-photo-filter] [role=status]');
+    const all = await rows.count();
+    const asked: string[] = [];
+    context.on('request', (request) => asked.push(request.url()));
+
+    const field = page.getByLabel(filter.label);
+    const japan = new Intl.DisplayNames(locale, { type: 'region' }).of('JP') ?? '';
+    await field.fill(japan);
+    await expect(rows).toHaveCount(1);
+    await expect(rows.locator('th')).toHaveText(japan);
+    await expect(status).toHaveText(found.replace('{count}', '1'));
+    // The second table has no row left, so its heading goes too.
+    await expect(page.locator('[data-photo-tables]:visible')).toHaveCount(1);
+    await field.fill('zzz');
+    await expect(rows).toHaveCount(0);
+    await expect(status).toHaveText(none);
+
+    // A link at the top leads to its row, whatever was typed.
+    const jump = page.locator('[data-jump] a').last();
+    const name = (await jump.textContent()) ?? '';
+    await jump.click();
+    await expect(rows).toHaveCount(all);
+    await expect(page.locator('th:target')).toHaveText(name.trim());
+    await expect(page.locator('th:target')).toBeInViewport();
+    expect(asked).toEqual([]);
+  });
+}
+
+test('without scripts the page of sizes has every row, and no field', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto(encodeURI(pages.find((one) => one.id === SIZES)?.path ?? 'missing'));
+  await expect(page.locator('input')).toHaveCount(0);
+  const tables = page.locator('[data-photo-tables] table');
+  await expect(tables).toHaveCount(2);
+  for (const table of await tables.all()) {
+    await expect(table.locator('caption')).toBeVisible();
+    await expect(table.locator('thead th[scope=col]').first()).toBeVisible();
+  }
+  await expect(page.locator('#us')).toBeVisible();
+  await expect(page.locator('#zw')).toBeVisible();
+  await context.close();
+});
+
+test('the card on the home page has a line that leads to the page of sizes', async ({ page }) => {
+  await page.goto('/en/');
+  const card = page.locator(`[data-tool-card="${MAIN}"]`);
+  await card.locator('a[data-tables]').click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(idPhotoWords.en.page.h1);
+});
+
 test('the countries stand in two groups, and the second one has them all', async ({ page }) => {
   const { own, words } = await withPhoto(page);
   const groups = own.country.locator('optgroup');

@@ -101,6 +101,21 @@ export interface PhotoTableWords {
   /** The heading of what each grade means, and those meanings with the mark that the tables show. */
   readonly marks: string;
   readonly grades: Readonly<Record<'A' | 'B' | 'C', string>>;
+  /** What each table holds. */
+  readonly caption: string;
+  readonly captionOther: string;
+  /** Both with "{date}": the link of a size to its source, and when the whole list was looked at. */
+  readonly source: string;
+  readonly checked: string;
+  /** Names the links to the countries that people search for most. */
+  readonly jump: string;
+  readonly filter: {
+    readonly label: string;
+    readonly placeholder: string;
+    /** With "{count}". */
+    readonly found: string;
+    readonly none: string;
+  };
   readonly country: string;
   readonly passport: string;
   readonly idCard: string;

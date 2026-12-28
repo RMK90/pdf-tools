@@ -47,6 +47,7 @@ const alsoRead: Readonly<Record<string, readonly number[]>> = {
   'poliziadistato.it: the face from the chin to the forehead': [70, 80],
   'cartaidentita.interno.gov.it: not older than 6 months': [6],
   'the names of the forms DS-160 and I-485': [160, 485],
+  '35 x 45 mm in inches, rounded': [1.4, 1.8],
   'paper of 10 x 15 cm and A4, printed at 100 %': [10, 15, 4, 100],
   'print-sheet-plan.test.ts: photos of 3 x 4 cm on 10 x 15 cm': [9],
   'a kilobyte is 1,000 bytes, and 1,024 elsewhere': [1000, 1024],

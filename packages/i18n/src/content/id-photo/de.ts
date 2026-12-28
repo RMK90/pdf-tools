@@ -104,6 +104,20 @@ export const de: IdPhotoWords = {
       B: '† Sie stammt aus einem amtlichen Dokument, das wir nur in Suchergebnissen gesehen haben oder das jemand für uns gelesen hat.',
       C: '* Diese Größe wird meist verlangt, sagt eine Firma, die Fotos verkauft. Fragen Sie vor dem Drucken bei der Stelle nach.',
     },
+    caption:
+      'Fotogrößen für Reisepass, Personalausweis und Visum, Breite mal Höhe. Die Pixel gelten bei 300 dpi.',
+    captionOther:
+      'Fotogrößen für weitere Dokumente, Breite mal Höhe. Die Pixel gelten bei 300 dpi.',
+    source: 'Quelle, {date}',
+    checked:
+      'Die Liste wurde zuletzt am {date} durchgesehen. Größen ohne * haben einen Link zur Quelle, mit dem Tag, an dem sie gelesen wurde.',
+    jump: 'Zu einem Land springen',
+    filter: {
+      label: 'Land oder Dokument suchen',
+      placeholder: 'Zum Beispiel „Indien“ oder „Führerschein“',
+      found: 'Treffer: {count}',
+      none: 'Nichts gefunden. Versuchen Sie den Namen eines Landes.',
+    },
     country: 'Land',
     passport: 'Reisepass',
     idCard: 'Personalausweis',
@@ -114,12 +128,38 @@ export const de: IdPhotoWords = {
   page: {
     title: 'Passbild-Größe nach Land - mm und Pixel',
     description:
-      'Größe der Fotos für Pass, Ausweis und Visum in {countries} Ländern und Regionen, in mm, cm und Pixeln. Ein Zeichen zeigt, woher die Angabe stammt.',
+      'Passbild-Größen für Pass, Ausweis und Visum nach Land, in mm, cm, Zoll und Pixeln, mit amtlicher Quelle, wo es eine gibt. Kostenlos zuschneiden.',
     h1: 'Passbild-Größen für Pass, Ausweis und Visum nach Land',
     intro:
-      'Suchen Sie Ihr Land und wählen Sie eine Größe: Das Werkzeug öffnet sich mit diesem Dokument. Ihr Foto bleibt auf Ihrem Gerät.',
+      'In Deutschland, Österreich, der Schweiz und den meisten anderen Ländern ist ein Passbild 35 x 45 mm groß. Das sind 413 x 531 Pixel bei 300 dpi. Für ein US-Visum sind es 2 x 2 Zoll oder 600 x 600 Pixel. Wählen Sie eine Größe in der Tabelle, und das Werkzeug öffnet sich damit.',
     howTo: [],
-    faq: [],
+    faq: [
+      {
+        question: 'Wie groß ist ein Passbild in cm, Zoll und Pixeln?',
+        answer:
+          '35 x 45 mm sind 3,5 x 4,5 cm, etwa 1,4 x 1,8 Zoll oder 413 x 531 Pixel bei 300 dpi.',
+      },
+      {
+        question: 'Passt ein Foto für Reisepass und Visum?',
+        answer:
+          'Nur wenn beide Größen gleich sind. Der deutsche Reisepass und das Schengen-Visum verlangen 35 x 45 mm. Für ein US-Visum brauchen Sie ein anderes Foto mit 2 x 2 Zoll.',
+      },
+      {
+        question: 'Welche Größe hat das Foto für ein US-Visum?',
+        answer:
+          'Auf Papier 2 x 2 Zoll, also etwa 5 x 5 cm. Zum Hochladen ist es quadratisch und hat 600 x 600 bis 1200 x 1200 Pixel.',
+      },
+      {
+        question: 'Welche Größe hat das Foto für ein Visum nach Indien, Thailand oder Vietnam?',
+        answer:
+          'Für Indien sind 2 x 2 Zoll üblich. Für Thailand und Vietnam nennt unsere Liste mehrere Größen, darunter 4 x 6 cm. Die Angaben kommen von einer Firma, die Fotos verkauft: Fragen Sie beim Konsulat nach.',
+      },
+      {
+        question: 'Welche Fotogröße gilt für Führerschein und Gesundheitskarte?',
+        answer:
+          'Für beide sind es 35 x 45 mm. Bei der Gesundheitskarte nennt die AOK diese Größe selbst. Beim Führerschein ist sie üblich.',
+      },
+    ],
     goodToKnow: [],
   },
 };
