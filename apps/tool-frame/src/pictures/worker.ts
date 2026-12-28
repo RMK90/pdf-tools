@@ -43,7 +43,8 @@ const surface: Surface<OffscreenCanvas> = {
     };
   },
   canvas: (width, height) => new OffscreenCanvas(width, height),
-  context: (canvas) => canvas.getContext('2d', { willReadFrequently: true }),
+  context: (canvas, colorSpace = 'srgb') =>
+    canvas.getContext('2d', { willReadFrequently: true, colorSpace }),
   encode: (canvas, type, quality) =>
     canvas.convertToBlob({ type, ...(quality === undefined ? {} : { quality }) }),
 };

@@ -9,7 +9,7 @@ import {
 import { resultName } from '../names.ts';
 import type { LocalOperation, NamedBlob } from '../workspace.ts';
 import { maxPixels } from './decode.ts';
-import { connect } from './connect.ts';
+import { connect, keepEncoder } from './connect.ts';
 import type { MadePicture } from './make.ts';
 import { outputFormats, qualities, type PictureWork } from './picture-plan.ts';
 
@@ -96,6 +96,7 @@ async function each(
   how: { readonly work: PictureWork; readonly suffix: string; readonly archive: string },
 ): ReturnType<LocalOperation> {
   const ask = await connect(signal);
+  const encoder = how.work.type === 'compress' ? undefined : await keepEncoder();
   const isOne = files.length === 1;
   const parts: (NamedBlob & { readonly before: number })[] = [];
   for (const file of files) {
@@ -104,6 +105,7 @@ async function each(
         file,
         work: how.work,
         maxPixels: maxPixels(),
+        ...(encoder === undefined ? {} : { encoder }),
         ...(isOne ? { preview: PREVIEW_SIZE } : {}),
       },
     });

@@ -547,6 +547,7 @@ export const ar = {
   'picture.same-format': 'الصورة بهذه الصيغة أصلًا، فتحصل على الملف نفسه بما فيه من مكان وتاريخ.',
   'picture.not-smaller': 'لا يمكن تصغيرها أكثر، فتحصل على الأصل كما هو.',
   'picture.fewer-pixels': 'لا يتحمل هذا الجهاز هذا العدد من البكسلات دفعة واحدة، فقلّ عددها.',
+  'picture.enlarged': 'في الجزء الذي اخترته بكسلات أقل مما يحتاجه هذا المقاس، فقد يبدو أقل وضوحًا.',
   'pictures.each': 'من {before} إلى {after}',
   'pictures.notSmaller': 'من {before} إلى {after} معًا',
   'error.unwritable-format': 'لا يستطيع هذا المتصفح حفظ الصور بهذه الصيغة. اختر JPG أو PNG.',

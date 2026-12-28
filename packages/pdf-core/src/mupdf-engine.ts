@@ -527,7 +527,8 @@ function thumbnail(document: mupdf.PDFDocument, index: number, fit: number): Uin
 
 /** The most a picture of a page may have. Larger ones would fill the memory of a browser. */
 const MAX_PICTURE_PIXELS = 100_000_000;
-const PICTURE_QUALITY = 90;
+/** As good as every other JPG that a tool writes (docs/tools/images.md). */
+const PICTURE_QUALITY = 92;
 
 function renderPicture(
   document: mupdf.PDFDocument,

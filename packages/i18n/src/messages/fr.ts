@@ -404,6 +404,8 @@ export const fr = typeset({
   'picture.not-smaller': "Elle ne peut pas être plus petite : vous recevez l'original.",
   'picture.fewer-pixels':
     'Cet appareil ne peut pas traiter autant de pixels à la fois : il y en a donc moins.',
+  'picture.enlarged':
+    "La partie choisie avait moins de pixels que cette taille n'en demande : elle peut paraître floue.",
   'pictures.each': 'De {before} à {after}',
   'pictures.notSmaller': 'De {before} à {after} en tout',
   'error.unwritable-format':

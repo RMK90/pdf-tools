@@ -3,7 +3,7 @@ import type { Locale } from '@pdf-tools/i18n/words';
 import type { IdPhotoStart } from '@pdf-tools/tools';
 import { idPhotoMode, sheetLayout, type IdPhotoMode } from '@pdf-tools/ui/id-photo.tsx';
 import { loadPhotoWords } from 'virtual:id-photo';
-import { connect } from './pictures/connect.ts';
+import { connect, keepEncoder } from './pictures/connect.ts';
 import { resultName } from './names.ts';
 
 /**
@@ -31,7 +31,9 @@ export async function loadIdPhoto(
       try {
         const ask = await connect(ended.signal);
         const layout = sheetLayout(size, paper);
-        const answer = await ask({ sheet: { photo, size, layout, type } });
+        const answer = await ask({
+          sheet: { photo, size, layout, type, encoder: await keepEncoder() },
+        });
         if (!('sheet' in answer)) throw new Error('No sheet came back');
         return { name: resultName(photo.name, `-sheet.${type}`), blob: answer.sheet };
       } finally {

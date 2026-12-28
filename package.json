@@ -28,6 +28,7 @@
     "test:changed": "node scripts/e2e/changed.ts",
     "push:checked": "node scripts/git/push.ts",
     "pictures:build": "node scripts/design/pictures.ts",
+    "jpeg:build": "node scripts/jpeg/build.ts",
     "notices:build": "node scripts/notices/build.ts",
     "licences:check": "node scripts/licences/check.ts",
     "i18n:check": "node scripts/i18n/check.ts",

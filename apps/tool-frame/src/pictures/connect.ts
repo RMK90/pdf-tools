@@ -5,6 +5,7 @@ import {
   type PictureAnswer,
   type PictureRequest,
 } from './make.ts';
+import encoderUrl from './jpeg/encoder.wasm?url';
 import workerUrl from './worker.ts?worker&url';
 
 /** Kept once it is loaded, so that the tool goes on without a network. */
@@ -14,6 +15,22 @@ let script: Promise<string> | undefined;
 export async function prepare(): Promise<void> {
   // Also where a worker does the work: it is the second try for pictures that a worker cannot read.
   await Promise.all([import('./on-page.ts'), hasCanvasInWorkers() ? keepScript() : undefined]);
+}
+
+let encoder: Promise<ArrayBuffer> | undefined;
+
+/** Our own encoder for JPG, 4 KB. Kept as well. Only tools that write a JPG ask for it. */
+export function keepEncoder(): Promise<ArrayBuffer> {
+  encoder ??= fetch(encoderUrl)
+    .then((response) => {
+      if (!response.ok) throw new Error('The encoder did not load');
+      return response.arrayBuffer();
+    })
+    .catch((error: unknown) => {
+      encoder = undefined;
+      throw error;
+    });
+  return encoder;
 }
 
 export const hasCanvasInWorkers = () => typeof OffscreenCanvas !== 'undefined';

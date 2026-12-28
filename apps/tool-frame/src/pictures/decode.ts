@@ -2,6 +2,7 @@ import { EngineError, type PicturePixels } from '@pdf-tools/pdf-core';
 import type { PixelSize, Thumbnail } from '@pdf-tools/ui';
 import { withoutWhite } from './background.ts';
 import { pictureKind, type PictureKind } from './kind.ts';
+import type { Space } from './profile.ts';
 import type { ResizePlan } from './resize-plan.ts';
 
 /** Longest side of the picture in the list of files, in pixels. */
@@ -102,8 +103,13 @@ const whole = ({ width, height }: PixelSize, scale: number): ResizePlan => {
 export type Drawable = HTMLCanvasElement | Decoded;
 
 /** Draws a part of a picture on a new canvas, over a background if one is given. */
-export function draw(source: Drawable, plan: ResizePlan, background?: string): HTMLCanvasElement {
-  const [canvas, context] = blank(plan.canvas);
+export function draw(
+  source: Drawable,
+  plan: ResizePlan,
+  background?: string,
+  space?: Space,
+): HTMLCanvasElement {
+  const [canvas, context] = blank(plan.canvas, space);
   if (background !== undefined) {
     context.fillStyle = background;
     context.fillRect(0, 0, canvas.width, canvas.height);
@@ -114,7 +120,7 @@ export function draw(source: Drawable, plan: ResizePlan, background?: string): H
   // Far smaller in one step would skip pixels and leave jagged edges. Halves do not.
   while (from[2] > width * 2 && from[3] > height * 2) {
     const half = { width: Math.ceil(from[2] / 2), height: Math.ceil(from[3] / 2) };
-    const [step, stepContext] = blank(half);
+    const [step, stepContext] = blank(half, space);
     stepContext.drawImage(image, ...from, 0, 0, half.width, half.height);
     if (image instanceof HTMLCanvasElement && image !== source) release(image);
     image = step;
@@ -125,12 +131,15 @@ export function draw(source: Drawable, plan: ResizePlan, background?: string): H
   return canvas;
 }
 
-function blank({ width, height }: PixelSize): [HTMLCanvasElement, CanvasRenderingContext2D] {
+export function blank(
+  { width, height }: PixelSize,
+  colorSpace: Space = 'srgb',
+): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   // Kept in ordinary memory: every canvas here is read back, some many times.
-  const context = canvas.getContext('2d', { willReadFrequently: true });
+  const context = canvas.getContext('2d', { willReadFrequently: true, colorSpace });
   if (context === null) throw new EngineError('too-large');
   context.imageSmoothingQuality = 'high';
   return [canvas, context];

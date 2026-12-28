@@ -417,6 +417,8 @@ export const de = {
   'picture.not-smaller': 'Kleiner geht es nicht, daher bekommen Sie das Original zurück.',
   'picture.fewer-pixels':
     'So viele Pixel auf einmal schafft dieses Gerät nicht, daher sind es jetzt weniger.',
+  'picture.enlarged':
+    'Der gewählte Ausschnitt hatte weniger Pixel, als diese Größe braucht, und kann unscharf wirken.',
   'pictures.each': '{before} auf {after}',
   'pictures.notSmaller': 'Insgesamt {before} auf {after}',
   'error.unwritable-format':

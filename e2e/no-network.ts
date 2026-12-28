@@ -62,7 +62,7 @@ export async function expectNoNetwork(
     expect([request.method(), request.postData()]).toEqual(['GET', null]);
   }
   // Shows that requests made inside workers are seen at all.
-  expect(loading.filter((request) => request.url().endsWith('.wasm'))).toHaveLength(
+  expect(loading.filter((request) => /\/mupdf-wasm[^/]*\.wasm$/.test(request.url()))).toHaveLength(
     withoutEngine ? 0 : 1,
   );
 
