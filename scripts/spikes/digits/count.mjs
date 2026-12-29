@@ -8,11 +8,16 @@ import { tidy } from '../ocr/score.ts';
 const COMMA = /(?<=\p{Nd})[‚٫٬،,](?=\p{Nd})/gu;
 export const key = (text) => tidy(text.replaceAll(COMMA, ',')).replaceAll(' ', '');
 /**
- * What stands on the page. WHO types the point of a number as ‚, a low quotation mark. That sign has no
- * direction, so the text of the file says "٩‚١٣٢٨" where the page shows ١٣٢٨,٩.
+ * What stands on the page, where the text of the file says something else; looked up in the pictures. WHO
+ * types the point of a number as ‚, a low quotation mark. That sign has no direction, so the text says
+ * "٩‚١٣٢٨" where the page shows ١٣٢٨,٩. And on one page the text has 0 to 9 for some digits, as in "٥3٫5",
+ * where the page has ٠ to ٩ alone.
  */
-export const printed = (text) =>
-  text.replaceAll(/\p{Nd}+(?:‚\p{Nd}+)+/gu, (one) => one.split('‚').reverse().join(','));
+export const printed = (text, { id }) =>
+  (id === 'a76-58' && /^[\d٠-٩٫٬]+$/.test(text)
+    ? text.replace(/\d/g, (digit) => String.fromCharCode(0x660 + Number(digit)))
+    : text
+  ).replaceAll(/\p{Nd}+(?:‚\p{Nd}+)+/gu, (one) => one.split('‚').reverse().join(','));
 export const isEastern = (text) => /[٠-٩]/.test(text);
 export const isWestern = (text) => /[0-9]/.test(text) && !isEastern(text);
 

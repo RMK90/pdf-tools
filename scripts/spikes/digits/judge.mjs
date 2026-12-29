@@ -26,18 +26,21 @@ const weights = path.resolve(
 const isPaddle = asked('reader') === 'paddle';
 const own = isPaddle ? undefined : unpackedNet((await import(pathToFileURL(weights))).digitWeights);
 const paddle = isPaddle ? await (await import('./paddle.mjs')).paddleReader() : undefined;
-/** The reader of PaddleOCR answers later, so the pictures are gathered first. */
+/** The reader of PaddleOCR answers later, so the pictures are gathered until none is new. */
 async function withReader(lines, page) {
   if (!isPaddle)
     return withEasternNumbers(lines, page, (cut, line) => seenIn(own, stripOf(cut, line)));
-  const cuts = [];
-  withEasternNumbers(lines, page, (cut) => {
-    cuts.push(cut);
-    return [];
-  });
-  const seen = [];
-  for (const cut of cuts) seen.push(await paddle(cut));
-  return withEasternNumbers(lines, page, () => seen.shift());
+  const seen = new Map();
+  for (;;) {
+    const cuts = new Map();
+    const words = withEasternNumbers(lines, page, (cut) => {
+      const name = [cut.left, cut.top, cut.width, cut.height].join(' ');
+      if (!seen.has(name)) cuts.set(name, cut);
+      return seen.get(name) ?? [];
+    });
+    if (cuts.size === 0) return words;
+    for (const [name, cut] of cuts) seen.set(name, await paddle(cut));
+  }
 }
 
 const rows = new Map();
@@ -47,6 +50,7 @@ for (const page of pages.filter((one) => part === undefined || one.part === part
     const file = fileOf(data, page, state);
     if (!existsSync(file)) continue;
     const read = JSON.parse(readFileSync(file, 'utf8'));
+    read.words = read.words.map((word) => ({ ...word, text: printed(word.text, page) }));
     const { width, height, slant, lines, twice } = read;
     let after = twice;
     const settled = new Set();
@@ -83,7 +87,7 @@ for (const page of pages.filter((one) => part === undefined || one.part === part
       }
     for (const { text, box } of read.words) {
       const [before, now] = [twice, after].map((one) => textAt(one, box));
-      const wanted = key(printed(text));
+      const wanted = key(text);
       if (wanted === '') continue;
       // A number that the file glues to a word, such as that of a footnote, is counted apart.
       const kind = isEastern(text)

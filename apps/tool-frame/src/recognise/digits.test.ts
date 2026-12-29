@@ -70,6 +70,7 @@ describe('withEasternNumbers', () => {
     // A full stop stands at the left of a number.
     expect(read([word('8؛', 200, 260)], sees('%٨.'))).toEqual([['٨٠٪']]);
     expect(read([word('7٠77', 200, 260)], sees('٢.٢٥', 0.7))).toEqual([['٢٠٢٥']]);
+    expect(read([word('7٠77', 200, 260)], sees('٤٨٠.٠', 0.7))).toEqual([['٤٨٠٠٠']]);
     expect(read([word('7٠77', 200, 260)], sees('٢.٢٥', 0.95))).toEqual([['٢.٢٥']]);
   });
   test('a space that is not sure is none between digits', () => {
@@ -111,6 +112,10 @@ describe('withEasternNumbers', () => {
     const words = [word('منها', 200, 260, 60), word('5,4', 140, 195)];
     expect(read(words, sees('٥,٤x'))).toEqual([['منها', '٥٫٤']]);
   });
+  test('words that are looked at together stay in the order they are read', () => {
+    const words = [word('75', 240, 300), word('ك', 200, 230, 60)];
+    expect(read(words, sees('x ٢٣٤'))).toEqual([['٢٣٤', 'ك']]);
+  });
   test('one digit that touches a word was a letter of it', () => {
     const words = [word('الأثر', 200, 300, 95), word('!', 302, 306)];
     expect(read(words, sees('.١'))).toEqual([['الأثر', '!']]);
@@ -149,6 +154,13 @@ describe('withEasternNumbers', () => {
     expect(last(others, '٤')).toBe('77');
     expect(last(others, '٢٤')).toBe('٢٤');
     expect(last(others.slice(1, 2), '٤')).toBe('٤');
+  });
+  test('where the page writes ٠ to ٩, 1 and 9 are of them', () => {
+    const words = [word('77', 340, 390), word('88', 200, 260), word('8', 100, 120)];
+    const views = ['٢٣', '٣٤', '9'];
+    const see: SeeDigits = (...of) => sees(views.shift() ?? '')(...of);
+    expect(read(words, see)).toEqual([['٢٣', '٣٤', '٩']]);
+    expect(read(words.slice(2), sees('9'))).toEqual([['8']]);
   });
   test('the dots before a page number are a word of their own', () => {
     const [own] = withEasternNumbers([line([word('.....4؛', 100, 300)])], page, sees('٤٢........'));

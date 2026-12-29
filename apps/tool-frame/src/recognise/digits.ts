@@ -38,8 +38,7 @@ export function withEasternNumbers(
     known.set(name, seen);
     return seen;
   };
-  const first = withNumbersOf(lines, page, seeOnce, false);
-  // A page mostly writes one kind of digits.
+  const first = withNumbersOf(lines, page, seeOnce, 'unknown');
   const words = first.flatMap((line) => line.words);
   const before = new Set(lines.flatMap((line) => line.words));
   const western = words.filter(
@@ -48,10 +47,18 @@ export function withEasternNumbers(
       word.confidence > DOUBT &&
       /^\P{L}*[2-8]\P{L}*$/u.test(word.text) &&
       digits(word.text) > 1,
-  );
-  const eastern = words.filter((word) => !before.has(word) && isSurelyEastern(word.text));
-  return western.length > eastern.length ? withNumbersOf(lines, page, seeOnce, true) : first;
+  ).length;
+  const eastern = words.filter((word) => !before.has(word) && isSurelyEastern(word.text)).length;
+  return western === eastern
+    ? first
+    : withNumbersOf(lines, page, seeOnce, western > eastern ? '0-9' : '٠-٩');
 }
+
+/**
+ * A page mostly writes one kind of digits. Where that is 0 to 9, only what is beyond doubt is taken for
+ * another. Where it is ٠ to ٩, 1 and 9 are ١ and ٩, which are drawn alike.
+ */
+type PageKind = 'unknown' | '0-9' | '٠-٩';
 
 /** Several digits, and one of them drawn like none of 0 to 9. */
 const isSurelyEastern = (text: string) => digits(text) > 1 && /[٢-٤٦-٨۴۶]/.test(text);
@@ -60,7 +67,7 @@ function withNumbersOf(
   lines: readonly RawLine[],
   page: { readonly picture: Grey; readonly slant: number },
   see: (cut: Cut, line: LineFacts) => readonly SeenSign[],
-  isStrict: boolean,
+  kind: PageKind,
 ): readonly RawLine[] {
   const all = lines.flatMap(({ words }) => words);
   const usual = middleOf(all.filter(isWord).map(heightOf)) ?? 30;
@@ -87,7 +94,7 @@ function withNumbersOf(
           x0 - word.bbox.x1 < 0.2 * tall &&
           word.bbox.x0 - x1 < 0.2 * tall,
       );
-      return withNumbers(group, partsOf(mended(seen), cut), { y0, y1, isAtWord, isStrict });
+      return withNumbers(group, partsOf(mended(seen), cut), { y0, y1, isAtWord, kind });
     };
 
     const groups = groupsIn(line.words, tall);
@@ -161,6 +168,9 @@ function mended(seen: readonly SeenSign[]): SeenSign[] {
     if (one.sign !== '.' || !isDigit(whole[at - 1])) return one;
     const next = whole[at + 1];
     const isEnd = next === undefined || next.sign === ' ';
+    // Between two ٠ too.
+    const isBetween =
+      one.sure < VERY_SURE && whole[at - 1]?.sign === '٠' && whole[at + 1]?.sign === '٠';
     const isYear =
       one.sure < VERY_SURE &&
       whole[at - 1]?.sign === '٢' &&
@@ -168,7 +178,7 @@ function mended(seen: readonly SeenSign[]): SeenSign[] {
       isDigit(next) &&
       isDigit(whole[at + 2]) &&
       !isDigit(whole[at + 3]);
-    return isEnd || isYear ? { ...one, sign: '٠' } : one;
+    return isEnd || isYear || isBetween ? { ...one, sign: '٠' } : one;
   });
 }
 
@@ -210,8 +220,7 @@ interface Place {
   readonly y0: number;
   readonly y1: number;
   readonly isAtWord: boolean;
-  /** The page writes 0 to 9 elsewhere, so only what is beyond doubt is taken. */
-  readonly isStrict: boolean;
+  readonly kind: PageKind;
 }
 
 /** The words of a group with the numbers that were seen in place of what the engine made of them. */
@@ -258,7 +267,7 @@ function withNumbers(
     isChanged ||= read !== undefined;
     words.push(...(read ?? ownWords));
   }
-  return isChanged ? words : undefined;
+  return isChanged ? words.toSorted(fromTheRight) : undefined;
 }
 
 const DIGIT = '[\\u0660-\\u0669\\u06F0-\\u06F9]';
@@ -305,7 +314,7 @@ function numbersIn(
   let hasNumber = false;
   const words: RawWord[] = [];
   for (const { signs, from, to } of parts) {
-    const own = withOneKind(signs);
+    const own = withOneKind(signs, place.kind);
     const text = own.map(({ sign }) => sign).join('');
     const [, before = '', atLeft = '', number, atRight = '', after = ''] = NUMBER.exec(text) ?? [];
     const isOnlySigns = /^[-.,:%/()]+$/.test(text);
@@ -317,7 +326,11 @@ function numbersIn(
     // The engine makes letters of long numbers, but the reader seldom makes a long number of letters.
     const enough = isDoubted && digits(text) > 2 ? SURE : least;
     if (sure < enough || (number === undefined && !isOnlySigns)) return undefined;
-    if (place.isStrict && number !== undefined && !(sure >= VERY_SURE && isSurelyEastern(text)))
+    if (
+      place.kind === '0-9' &&
+      number !== undefined &&
+      !(sure >= VERY_SURE && isSurelyEastern(text))
+    )
       return undefined;
     // The end of the word before "-19".
     if (/^(?=.*-)(?:[١٩]+|-)*٠(?:[١٩]+|-)*$/.test(text) && /(?:^|-)٠(?:-|$)/.test(text))
@@ -331,7 +344,12 @@ function numbersIn(
     }
     // 0 is drawn as ٥ is, so where the engine is sure of 0 and 1 it knows better.
     const western = asWestern(number ?? '');
-    if (!isDoubted && western !== '' && western === engine.replace(/\P{Nd}/gu, ''))
+    if (
+      place.kind !== '٠-٩' &&
+      !isDoubted &&
+      western !== '' &&
+      western === engine.replace(/\P{Nd}/gu, '')
+    )
       return undefined;
     const isBeside = before !== '' || after !== '';
     if (isBeside) {
@@ -421,21 +439,22 @@ function leftOut(
 
 /** New words between those of the line, which stand in the order they are read: from the right. */
 function inOrder(words: readonly RawWord[], known: readonly RawWord[]): RawWord[] {
-  const middle = ({ bbox }: RawWord) => (bbox.x0 + bbox.x1) / 2;
   const isSorted = known.every(
-    (word, at) => at === 0 || middle(word) <= middle(known[at - 1] ?? word),
+    (word, at) => at === 0 || fromTheRight(known[at - 1] ?? word, word) <= 0,
   );
-  return isSorted ? words.toSorted((a, b) => middle(b) - middle(a)) : [...words];
+  return isSorted ? words.toSorted(fromTheRight) : [...words];
 }
+const fromTheRight = (a: RawWord, b: RawWord) => b.bbox.x0 + b.bbox.x1 - a.bbox.x0 - a.bbox.x1;
 
 /**
  * ١ and 1, ٩ and 9 are drawn alike, and Persian has shapes of its own for ۴, ۵ and ۶ alone. Beside digits
  * that are surely of one kind they are of that kind too.
  */
-function withOneKind(seen: readonly SeenSign[]): readonly SeenSign[] {
+function withOneKind(seen: readonly SeenSign[], kind: PageKind): readonly SeenSign[] {
   const has = (digits: RegExp) => seen.some(({ sign }) => digits.test(sign));
   const start = has(/[\u06F4-\u06F6]/u) && !has(/[\u0664-\u0666]/u) ? 0x6f0 : 0x660;
-  if (!has(/[\u0660\u0662-\u0668\u06F4-\u06F6]/u)) return seen;
+  const isShared = kind === '٠-٩' && !has(/[02-8]/);
+  if (!isShared && !has(/[\u0660\u0662-\u0668\u06F4-\u06F6]/u)) return seen;
   return seen.map((one) => {
     const digit = /[19\u0660-\u0669\u06F4-\u06F6]/u.test(one.sign)
       ? (one.sign.codePointAt(0) ?? 0) & 15
