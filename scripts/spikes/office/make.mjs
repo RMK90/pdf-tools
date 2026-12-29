@@ -55,6 +55,16 @@ const contentTypes = (parts) =>
     .map(([name, type]) => `<Override PartName="/${name}" ContentType="application/vnd.openxmlformats-officedocument.${type}+xml"/>`)
     .join('')}</Types>`;
 
+/** The colours and fonts that every file of Office carries. Automatic colours of charts need them. */
+function theme() {
+  const colours = { dk1: '000000', lt1: 'FFFFFF', dk2: '1F4E79', lt2: 'E7E6E6', accent1: '4472C4', accent2: 'ED7D31', accent3: 'A5A5A5', accent4: 'FFC000', accent5: '5B9BD5', accent6: '70AD47', hlink: '0563C1', folHlink: '954F72' };
+  const fonts = '<a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/>';
+  const plain = '<a:solidFill><a:schemeClr val="phClr"/></a:solidFill>';
+  const line = `<a:ln w="6350">${plain}</a:ln>`;
+  const effect = '<a:effectStyle><a:effectLst/></a:effectStyle>';
+  return `${XML}<a:theme xmlns:a="${DRAWING}/main" name="Plain"><a:themeElements><a:clrScheme name="Plain">${Object.entries(colours).map(([key, value]) => `<a:${key}><a:srgbClr val="${value}"/></a:${key}>`).join('')}</a:clrScheme><a:fontScheme name="Plain"><a:majorFont>${fonts}</a:majorFont><a:minorFont>${fonts}</a:minorFont></a:fontScheme><a:fmtScheme name="Plain"><a:fillStyleLst>${plain.repeat(3)}</a:fillStyleLst><a:lnStyleLst>${line.repeat(3)}</a:lnStyleLst><a:effectStyleLst>${effect.repeat(3)}</a:effectStyleLst><a:bgFillStyleLst>${plain.repeat(3)}</a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>`;
+}
+
 function pack(name, parts) {
   // One date for all, so that the same script makes the same bytes.
   const options = { mtime: new Date(2026, 0, 1) };
@@ -100,7 +110,9 @@ function word(name, body, { font, bidi, header, footer }) {
       'word/numbering.xml': 'wordprocessingml.numbering',
       'word/header1.xml': 'wordprocessingml.header',
       'word/footer1.xml': 'wordprocessingml.footer',
+      'word/theme/theme1.xml': 'theme',
     }),
+    'word/theme/theme1.xml': theme(),
     '_rels/.rels': relations([['rId1', 'officeDocument', 'word/document.xml']]),
     'word/_rels/document.xml.rels': relations([
       ['rId1', 'styles', 'styles.xml'],
@@ -108,10 +120,11 @@ function word(name, body, { font, bidi, header, footer }) {
       ['rId3', 'image', 'media/p.png'],
       ['rId4', 'header', 'header1.xml'],
       ['rId5', 'footer', 'footer1.xml'],
+      ['rId6', 'theme', 'theme/theme1.xml'],
     ]),
     'word/media/p.png': picture(),
     'word/document.xml': `${XML}<w:document ${space}><w:body>${body}<w:sectPr><w:headerReference w:type="default" r:id="rId4"/><w:footerReference w:type="default" r:id="rId5"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/>${bidi ? '<w:bidi/>' : ''}</w:sectPr></w:body></w:document>`,
-    'word/styles.xml': `${XML}<w:styles ${space}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${font}" w:hAnsi="${font}" w:cs="${font}"/><w:sz w:val="${bidi ? 28 : 22}"/><w:szCs w:val="${bidi ? 28 : 22}"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="160" w:line="259" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>${heading('Heading1', 20, '1F4E79')}${heading('Heading2', 14, '2E74B5')}</w:styles>`,
+    'word/styles.xml': `${XML}<w:styles ${space}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${font}" w:hAnsi="${font}" w:cs="${font}"/><w:sz w:val="${bidi ? 28 : 22}"/><w:szCs w:val="${bidi ? 28 : 22}"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="160" w:line="259" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style><w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style>${heading('Heading1', 20, '1F4E79')}${heading('Heading2', 14, '2E74B5')}</w:styles>`,
     'word/numbering.xml': `${XML}<w:numbering ${space}>${level(0, 'bullet', '•')}${level(1, 'decimal', '%1.')}<w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num><w:num w:numId="2"><w:abstractNumId w:val="1"/></w:num></w:numbering>`,
     'word/header1.xml': `${XML}<w:hdr ${space}>${paragraph(run(header, { rtl: bidi }), { bidi })}</w:hdr>`,
     'word/footer1.xml': `${XML}<w:ftr ${space}>${paragraph(run(footer, { rtl: bidi }) + field, { bidi, align: 'center' })}</w:ftr>`,
@@ -202,33 +215,38 @@ const arabicBody = [
 
 function excel(name) {
   const S = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
-  const cell = (column, row, value, style = 0) => {
+  /** A formula carries its last result, as Excel saves it. */
+  const cell = (column, row, value, style = 0, last = undefined) => {
     const at = `${String.fromCharCode(65 + column)}${row}`;
     if (typeof value === 'number') return `<c r="${at}" s="${style}"><v>${value}</v></c>`;
-    if (value.startsWith('=')) return `<c r="${at}" s="${style}"><f>${value.slice(1)}</f></c>`;
+    if (value.startsWith('=')) return `<c r="${at}" s="${style}"><f>${value.slice(1)}</f><v>${last}</v></c>`;
     return `<c r="${at}" s="${style}" t="inlineStr"><is><t>${esc(value)}</t></is></c>`;
   };
   const row = (number, cells) => `<row r="${number}">${cells.join('')}</row>`;
   const months = ['January', 'February', 'March', 'April', 'May', 'June'];
+  const north = months.map((_, i) => 1000 + i * 137.5);
+  const south = months.map((_, i) => 900 + i * 81.25);
+  const sum = (list) => list.reduce((a, b) => a + b, 0);
+  const all = sum(north) + sum(south);
   const rows = [
     row(1, [cell(0, 1, 'Sales by month', 4)]),
     row(2, ['Month', 'North', 'South', 'Total', 'Share', 'Date'].map((text, i) => cell(i, 2, text, 1))),
     ...months.map((month, i) =>
       row(i + 3, [
         cell(0, i + 3, month, 5),
-        cell(1, i + 3, 1000 + i * 137.5, 2),
-        cell(2, i + 3, 900 + i * 81.25, 2),
-        cell(3, i + 3, `=B${i + 3}+C${i + 3}`, 2),
-        cell(4, i + 3, `=D${i + 3}/SUM(D3:D8)`, 3),
+        cell(1, i + 3, north[i], 2),
+        cell(2, i + 3, south[i], 2),
+        cell(3, i + 3, `=B${i + 3}+C${i + 3}`, 2, north[i] + south[i]),
+        cell(4, i + 3, `=D${i + 3}/SUM(D3:D8)`, 3, (north[i] + south[i]) / all),
         cell(5, i + 3, 46023 + i * 31, 6),
       ]),
     ),
-    row(9, [cell(0, 9, 'Sum', 1), ...[1, 2, 3].map((c) => cell(c, 9, `=SUM(${'ABCD'[c]}3:${'ABCD'[c]}8)`, 2))]),
+    row(9, [cell(0, 9, 'Sum', 1), ...[1, 2, 3].map((c) => cell(c, 9, `=SUM(${'ABCD'[c]}3:${'ABCD'[c]}8)`, 2, [sum(north), sum(south), all][c - 1]))]),
   ];
   // 90 more lines, so that the sheet needs a second and a third page.
   for (let i = 0; i < 90; i++) rows.push(row(i + 30, [cell(0, i + 30, `Line ${i + 1}`), cell(1, i + 30, i * 3, 2)]));
   const sheet = (body, more = '', view = '') =>
-    `${XML}<worksheet xmlns="${S}" xmlns:r="${OFFICE}/relationships"><sheetViews><sheetView workbookViewId="0"${view}/></sheetViews><cols><col min="1" max="6" width="14" customWidth="1"/></cols><sheetData>${body}</sheetData>${more}</worksheet>`;
+    `${XML}<worksheet xmlns="${S}" xmlns:r="${OFFICE}/relationships"><sheetViews><sheetView workbookViewId="0"${view}/></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols><col min="1" max="6" width="14" customWidth="1"/></cols><sheetData>${body}</sheetData>${more}</worksheet>`;
   const font = (more = '') => `<font>${more}<sz val="11"/><name val="Calibri"/></font>`;
   const edge = '<left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/><diagonal/>';
   const format = (number, fontId, fill, border) =>
@@ -243,18 +261,21 @@ function excel(name) {
       'xl/worksheets/sheet2.xml': 'spreadsheetml.worksheet',
       'xl/drawings/drawing1.xml': 'drawing',
       'xl/charts/chart1.xml': 'drawingml.chart',
+      'xl/theme/theme1.xml': 'theme',
     }),
+    'xl/theme/theme1.xml': theme(),
     '_rels/.rels': relations([['rId1', 'officeDocument', 'xl/workbook.xml']]),
     'xl/_rels/workbook.xml.rels': relations([
       ['rId1', 'worksheet', 'worksheets/sheet1.xml'],
       ['rId2', 'worksheet', 'worksheets/sheet2.xml'],
       ['rId3', 'styles', 'styles.xml'],
+      ['rId4', 'theme', 'theme/theme1.xml'],
     ]),
     'xl/workbook.xml': `${XML}<workbook xmlns="${S}" xmlns:r="${OFFICE}/relationships"><sheets><sheet name="Sales" sheetId="1" r:id="rId1"/><sheet name="المبيعات" sheetId="2" r:id="rId2"/></sheets></workbook>`,
     'xl/styles.xml': `${XML}<styleSheet xmlns="${S}"><fonts count="3">${font()}${font('<b/>')}<font><b/><sz val="16"/><color rgb="FF1F4E79"/><name val="Cambria"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDDEBF7"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>${edge}</border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7">${format(0, 0, 0, 0)}${format(0, 1, 2, 1)}${format(4, 0, 0, 1)}${format(10, 0, 0, 1)}${format(0, 2, 0, 0)}${format(0, 0, 0, 1)}${format(14, 0, 0, 1)}</cellXfs></styleSheet>`,
     'xl/worksheets/sheet1.xml': sheet(
       rows.join(''),
-      '<mergeCells count="1"><mergeCell ref="A1:F1"/></mergeCells><pageSetup paperSize="9" orientation="portrait"/><drawing r:id="rId1"/>',
+      '<mergeCells count="1"><mergeCell ref="A1:F1"/></mergeCells><pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="portrait"/><drawing r:id="rId1"/>',
     ),
     'xl/worksheets/_rels/sheet1.xml.rels': relations([['rId1', 'drawing', '../drawings/drawing1.xml']]),
     'xl/worksheets/sheet2.xml': sheet(
@@ -263,7 +284,7 @@ function excel(name) {
         row(2, [cell(0, 2, 'يناير', 5), cell(1, 2, 1250.5, 2)]),
         row(3, [cell(0, 3, 'فبراير', 5), cell(1, 3, 980, 2)]),
       ].join(''),
-      '<pageSetup paperSize="9" orientation="portrait"/>',
+      '<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="portrait"/>',
       ' rightToLeft="1"',
     ),
     'xl/drawings/drawing1.xml': `${XML}<xdr:wsDr xmlns:xdr="${DRAWING}/spreadsheetDrawing" xmlns:a="${DRAWING}/main"><xdr:twoCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>10</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:to><xdr:col>5</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>27</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to><xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="2" name="Chart"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="${DRAWING}/chart"><c:chart xmlns:c="${DRAWING}/chart" xmlns:r="${OFFICE}/relationships" r:id="rId1"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor></xdr:wsDr>`,
@@ -305,11 +326,6 @@ function powerpoint(name) {
     text(['خطة السنة'], [1, 0.5, 11.3, 1.2], { size: 40, bold: true, rtl: true, font: 'Arial' }) +
       text(['البداية بفريق واحد', 'نقيس النتيجة كل شهر بنسبة 25%', 'القرار في 30/06/2026'], [2, 2, 10.3, 3.5], { size: 28, rtl: true, bullets: true, font: 'Traditional Arabic' }),
   ];
-  const colours = { dk1: '000000', lt1: 'FFFFFF', dk2: '1F4E79', lt2: 'E7E6E6', accent1: '4472C4', accent2: 'ED7D31', accent3: 'A5A5A5', accent4: 'FFC000', accent5: '5B9BD5', accent6: '70AD47', hlink: '0563C1', folHlink: '954F72' };
-  const fonts = '<a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/>';
-  const plain = '<a:solidFill><a:schemeClr val="phClr"/></a:solidFill>';
-  const line = `<a:ln w="6350">${plain}</a:ln>`;
-  const effect = '<a:effectStyle><a:effectLst/></a:effectStyle>';
   pack(name, {
     '[Content_Types].xml': contentTypes({
       'ppt/presentation.xml': 'presentationml.presentation.main',
@@ -332,7 +348,7 @@ function powerpoint(name) {
     ]),
     'ppt/slideLayouts/slideLayout1.xml': `${XML}<p:sldLayout ${space} type="blank">${tree('')}<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>`,
     'ppt/slideLayouts/_rels/slideLayout1.xml.rels': relations([['rId1', 'slideMaster', '../slideMasters/slideMaster1.xml']]),
-    'ppt/theme/theme1.xml': `${XML}<a:theme xmlns:a="${DRAWING}/main" name="Plain"><a:themeElements><a:clrScheme name="Plain">${Object.entries(colours).map(([key, value]) => `<a:${key}><a:srgbClr val="${value}"/></a:${key}>`).join('')}</a:clrScheme><a:fontScheme name="Plain"><a:majorFont>${fonts}</a:majorFont><a:minorFont>${fonts}</a:minorFont></a:fontScheme><a:fmtScheme name="Plain"><a:fillStyleLst>${plain.repeat(3)}</a:fillStyleLst><a:lnStyleLst>${line.repeat(3)}</a:lnStyleLst><a:effectStyleLst>${effect.repeat(3)}</a:effectStyleLst><a:bgFillStyleLst>${plain.repeat(3)}</a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>`,
+    'ppt/theme/theme1.xml': theme(),
     'ppt/media/p.png': picture(),
     ...Object.fromEntries(
       slides.flatMap((content, i) => [

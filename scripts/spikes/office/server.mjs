@@ -16,6 +16,7 @@ const TYPES = {
   '.json': 'application/json',
   '.metadata': 'application/json',
   '.wasm': 'application/wasm',
+  '.pdf': 'application/pdf',
   '.ttf': 'font/ttf',
   '.svg': 'image/svg+xml',
 };

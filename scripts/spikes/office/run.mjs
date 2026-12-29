@@ -18,7 +18,9 @@ import { ISOLATION, serve, toolHeaders } from './server.mjs';
  * --policy=ours   our policy as it is, and the engines as they come
  * --policy=patched our policy as it is, and the engines after "no-eval.mjs" (default)
  * --patience=60 seconds to wait for the start, twice that for a file
- * --files=a,b     only these; --out=name of the folder of the results; --fonts=system, see fonts.mjs
+ * --files=a,b     only these; --out=name of the folder of the results; 
+ * --fonts=local   the installed fonts of Office, by Local Font Access, given to the engine
+ * --fonts=mapped  our choice of the nearest free Arabic fonts, see pages/nearest.conf
  */
 const FILTERS = { docx: 'writer_pdf_Export', xlsx: 'calc_pdf_Export', pptx: 'impress_pdf_Export' };
 const ALL = ['two-pages.docx', 'arabic.docx', 'sheet.xlsx', 'slides.pptx', 'hundred-pages.docx'];
@@ -76,7 +78,11 @@ const browser = await type.launch({
   // Else a stop from outside looks like a crash of the page.
   handleSIGTERM: false,
 });
-const page = await browser.newPage();
+const context = await browser.newContext();
+if (options.fonts === 'local') {
+  for (const { origin } of [shell, tool]) await context.grantPermissions(['local-fonts'], { origin });
+}
+const page = await context.newPage();
 const log = [];
 page.on('console', (message) => log.push(message.text()));
 page.on('pageerror', (error) => log.push(`page error: ${error.message}`));
@@ -101,12 +107,31 @@ const within = (promise, ms, what) => {
     }),
   ]).finally(() => clearTimeout(timer));
 };
+/** Runs in the frame: collects the fonts to hand over, then starts the engine. */
+async function startWith([choice, families]) {
+  const bytes = async (address) => new Uint8Array(await (await fetch(address)).arrayBuffer());
+  const fonts = [];
+  if (choice === 'local') {
+    const names = new Set();
+    for (const face of await queryLocalFonts()) {
+      if (!families.includes(face.family)) continue;
+      const data = new Uint8Array(await (await face.blob()).arrayBuffer());
+      fonts.push({ filename: `local-${face.postscriptName}.ttf`, data });
+      names.add(face.family);
+    }
+    console.log(`${fonts.length} installed fonts handed over: ${[...names].join(', ')}`);
+  }
+  if (choice === 'mapped') fonts.push({ filename: 'fc_local.conf', data: await bytes('/pages/nearest.conf') });
+  await engine.start(fonts);
+}
+const OFFICE_FONTS = ['Calibri', 'Cambria', 'Arial', 'Times New Roman', 'Traditional Arabic', 'Simplified Arabic', 'Sakkal Majalla'];
+
 let failed = false;
 try {
   await page.goto(place === 'frame' ? shell.origin : tool.origin + start);
   const frame = place === 'frame' ? page.frames()[1] : page.mainFrame();
   await frame.waitForFunction(() => globalThis.engine);
-  await within(frame.evaluate(() => engine.start().then(() => undefined)), Number(options.patience) * 1000, 'start');
+  await within(frame.evaluate(startWith, [options.fonts, OFFICE_FONTS]), Number(options.patience) * 1000, 'start');
   const out = path.join(files, 'out', options.out ?? `${engine}-${options.browser}`);
   mkdirSync(out, { recursive: true });
   for (const name of options.files.split(',')) {
