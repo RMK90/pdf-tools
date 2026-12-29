@@ -2,7 +2,7 @@
  * Headings, paragraphs, lists, tables and pictures out of the letters of a page and their places. How, and
  * what it cannot do: docs/tools/pdf-to-blocks.md.
  */
-import type { Block, DocumentBlocks, PageNote, Picture } from '../blocks.ts';
+import type { Block, DocumentBlocks, PageNote, Picture, Table } from '../blocks.ts';
 import { documentOf } from './document.ts';
 import { loosePage, uprightPage, type LoosePage, type UprightPage } from './page.ts';
 import type { PageParts } from './parts.ts';
@@ -63,6 +63,8 @@ export class BlocksReader {
 export interface ReadPage {
   readonly notes: readonly PageNote[];
   readonly sections: readonly {
-    readonly blocks: readonly { readonly kind: Block['kind'] | 'item' }[];
+    readonly blocks: readonly (
+      Table | { readonly kind: Exclude<Block['kind'], 'table'> | 'item' }
+    )[];
   }[];
 }

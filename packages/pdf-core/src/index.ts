@@ -57,6 +57,7 @@ export {
   type PageToCheck,
 } from './docx/index.ts';
 export type { WordFile, WordLook, WordPages } from './docx/report.ts';
+export type { ExcelFile, ExcelLook, ExcelPages, ExcelWish } from './xlsx/report.ts';
 
 export interface EngineSession {
   readonly engine: RemoteEngine;
