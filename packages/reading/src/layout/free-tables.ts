@@ -390,7 +390,9 @@ const columnsUnder = ({ left, right }: Place, { ranges }: Columns): number[] =>
 
 const isAcross = (place: Place, columns: Columns): boolean => {
   const own = columnsUnder(place, columns);
-  return own.length > 1 && own.includes(columns.first);
+  // Of narrow columns even a title has little over each.
+  const isOverMany = columnsAt(place, columns).length > 2;
+  return (own.length > 1 || isOverMany) && own.includes(columns.first);
 };
 
 /** How many lines above the first row name its columns. */

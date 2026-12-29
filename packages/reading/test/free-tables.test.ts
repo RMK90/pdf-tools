@@ -292,6 +292,19 @@ describe('a table that no line shows', () => {
     expect(document.pages.flatMap(({ leftOut }) => leftOut)).toEqual([]);
   });
 
+  test('a title that reaches over narrow columns is no row, and nor is the page number above it', () => {
+    const letters = [
+      ...row(100, ['The rules of the garden', 60], ['43', 420]),
+      ...row(120, ['Index of the rules of the garden and its gates', 0]),
+      ...row(140, ['Of trees and their apples', 0], ['1', 340], ['8', 380], ['2', 420]),
+      ...row(160, ['Of birds and their nests', 0], ['4', 340], ['-', 380], ['7', 420]),
+      ...row(180, ['Of water and its springs', 0], ['2', 340], ['3', 380], ['9', 420]),
+      ...row(200, ['Of gates and their keys', 0], ['6', 340], ['1', 380], ['5', 420]),
+    ];
+    const table = blocksOf(page(letters)).find((block) => block.kind === 'table');
+    expect(table?.rows).toHaveLength(4);
+  });
+
   test('text before and after it stays text', () => {
     expect(
       texts(
