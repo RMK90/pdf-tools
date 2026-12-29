@@ -2,44 +2,62 @@ import type * as mupdf from 'mupdf';
 
 /** The width of every sign, in shares of its height. Vowel marks have none. */
 export const SIGN_WIDTH = 0.5;
+/** That of a thin one: the digits before the last in a number with a percent sign ("percent.ts"). */
+export const THIN_WIDTH = 0.08;
 /** How far a sign reaches above the line it stands on, and below it. Together they are its height. */
 export const [ABOVE, BELOW] = [0.8, 0.2];
 /** Units of the font in the height of a sign. */
 const UNITS = 1000;
-/** Of the two empty signs, the first is for letters. The second, for marks, has no width. */
-const MARK = 1;
+/** Of the empty signs, the first is for letters. The second, for marks, has no width. */
+const GLYPHS = { usual: 0, none: 1, thin: 2 } as const;
 
-export const isMark = (letter: string): boolean => /^\p{M}$/u.test(letter);
+const isMark = (letter: string): boolean => /^\p{M}$/u.test(letter);
+
+export interface Sign {
+  readonly letter: string;
+  readonly width: keyof typeof GLYPHS;
+}
+/** Vowel marks have no width, and everything else is of one. */
+export const plainSign = (letter: string): Sign => ({
+  letter,
+  width: isMark(letter) ? 'none' : 'usual',
+});
+const WIDTHS = { usual: SIGN_WIDTH, none: 0, thin: THIN_WIDTH } as const;
+export const widthOf = ({ width }: Sign): number => WIDTHS[width];
 
 /**
  * The font of the text layer. Its signs are empty, since nobody sees them: the page shows its picture, and
  * the font only says which letters stand where. A code is the letter itself, as UTF-16 has it. Letters that
- * need two units there get one of the codes that UTF-16 leaves free for such halves.
+ * need two units there, and those of another width than usual, get one of the codes that UTF-16 leaves free
+ * for such halves.
  */
 export class UnseenFont {
-  readonly #codes = new Map<string, number>();
+  readonly #codes = new Map<string, { readonly sign: Sign; readonly code: number }>();
   #free = 0xd800;
 
-  /** The codes of these letters, as they stand in the content of a page. */
-  codes(letters: string): string {
-    return Array.from(letters, (letter) => hex(this.#codeOf(letter))).join('');
+  /** The codes of these signs, as they stand in the content of a page. */
+  codes(signs: readonly Sign[]): string {
+    return signs.map((sign) => hex(this.#codeOf(sign))).join('');
   }
 
-  #codeOf(letter: string): number {
-    const known = this.#codes.get(letter);
-    if (known !== undefined) return known;
-    const code = letter.length === 1 ? letter.charCodeAt(0) : this.#free++;
-    if (code > 0xdfff && letter.length > 1) throw new Error('Too many rare letters');
-    this.#codes.set(letter, code);
+  #codeOf(sign: Sign): number {
+    const { letter, width } = sign;
+    const name = `${letter} ${width}`;
+    const known = this.#codes.get(name);
+    if (known !== undefined) return known.code;
+    const isPlain = letter.length === 1 && plainSign(letter).width === width;
+    const code = isPlain ? letter.charCodeAt(0) : this.#free++;
+    if (code > 0xdfff && !isPlain) throw new Error('Too many rare letters');
+    this.#codes.set(name, { sign, code });
     return code;
   }
 
   /** Writes the font into the document, with the letters that were asked for until now. */
   addTo(document: mupdf.PDFDocument): mupdf.PDFObject {
-    const entries = [...this.#codes].sort(([, one], [, other]) => one - other);
-    const marks = entries.filter(([letter]) => isMark(letter));
+    const entries = [...this.#codes.values()].sort((one, other) => one.code - other.code);
+    const others = entries.filter(({ sign }) => sign.width !== 'usual');
     const signs = new Uint8Array(0x10000 * 2);
-    for (const [, code] of marks) signs[code * 2 + 1] = MARK;
+    for (const { sign, code } of others) signs[code * 2 + 1] = GLYPHS[sign.width];
     const descriptor = document.addObject({
       Type: 'FontDescriptor',
       FontName: 'Unseen',
@@ -64,7 +82,7 @@ export class UnseenFont {
       },
       CIDToGIDMap: document.addStream(signs, {}),
       DW: SIGN_WIDTH * UNITS,
-      W: marks.flatMap(([, code]) => [code, code, 0]),
+      W: others.flatMap(({ sign, code }) => [code, code, widthOf(sign) * UNITS]),
       FontDescriptor: descriptor,
     });
     return document.addObject({
@@ -81,8 +99,8 @@ export class UnseenFont {
 const hex = (unit: number) => unit.toString(16).padStart(4, '0');
 
 /** Which letter each code stands for. */
-function tableOf(entries: readonly (readonly [string, number])[]): string {
-  const lines = entries.map(([letter, code]) => {
+function tableOf(entries: readonly { readonly sign: Sign; readonly code: number }[]): string {
+  const lines = entries.map(({ sign: { letter }, code }) => {
     const units = Array.from({ length: letter.length }, (_, at) => hex(letter.charCodeAt(at)));
     return `<${hex(code)}> <${units.join('')}>`;
   });
@@ -106,20 +124,24 @@ function tableOf(entries: readonly (readonly [string, number])[]): string {
   return parts.join('\n');
 }
 
-/** A TrueType file with the two empty signs, and no table that a reader could do without. */
+/** A TrueType file with the three empty signs, and no table that a reader could do without. */
 function fontFile(): Uint8Array {
-  const [width, above, below] = [SIGN_WIDTH, ABOVE, -BELOW].map((share) => share * UNITS) as [
-    number,
-    number,
-    number,
+  const units = (share: number) => Math.round(share * UNITS);
+  const [width, thin, above, below] = [
+    units(SIGN_WIDTH),
+    units(THIN_WIDTH),
+    units(ABOVE),
+    units(-BELOW),
   ];
+  const lineOf = (wide: number) =>
+    [1, 0, below, wide, above, 1, 0, 0x0101, 0, wide, below, above - below] as const;
   const zeros = (count: number) => Array<number>(count).fill(0);
   // Each in units of 16 bits, in the order of their names, as the format wants.
   const tables: readonly (readonly [name: string, units: readonly number[]])[] = [
     ['cmap', [0, 1, 3, 1, 0, 12, 4, 24, 0, 2, 0, 0, 0, 0xffff, 0, 0xffff, 1, 0]],
     // One line there and back. It has no area, so nothing of it can ever show, but it has a height: PDFium
     // leaves out text whose signs have none on a page that is turned by a quarter.
-    ['glyf', [1, 0, below, width, above, 1, 0, 0x0101, 0, width, below, above - below]],
+    ['glyf', [...lineOf(width), ...lineOf(thin)]],
     [
       'head',
       [
@@ -128,11 +150,11 @@ function fontFile(): Uint8Array {
         ...[0, 8, 2, 0, 0],
       ],
     ],
-    ['hhea', [1, 0, above, below, 0, width, 0, 0, width, 1, ...zeros(7), 2]],
-    ['hmtx', [width, 0, 0, 0]],
-    // In units of two bytes: the sign for letters, and nothing for marks.
-    ['loca', [0, 12, 12]],
-    ['maxp', [1, 0, 2, 2, 1, ...zeros(11)]],
+    ['hhea', [1, 0, above, below, 0, width, 0, 0, width, 1, ...zeros(7), 3]],
+    ['hmtx', [width, 0, 0, 0, thin, 0]],
+    // In units of two bytes: the sign for letters, nothing for marks, and the thin sign.
+    ['loca', [0, 12, 12, 24]],
+    ['maxp', [1, 0, 3, 2, 1, ...zeros(11)]],
   ];
   const head = 12 + tables.length * 16;
   const lengths = tables.map(([, units]) => units.length * 2);
