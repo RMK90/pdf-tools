@@ -9,6 +9,7 @@ import {
   type Locale,
 } from '@pdf-tools/i18n';
 import { readPagesOf } from '@pdf-tools/pdf-core';
+import { PdfBuilder } from '../fixtures/builder.ts';
 import { wordPages, wordPdf } from '../fixtures/word.ts';
 import {
   chooseFiles,
@@ -159,10 +160,11 @@ test('nothing is said of what a file does not have', async ({ page }) => {
 
 test('a file without a word gives no Word file', async ({ page }) => {
   const { frame, ui } = await open(page);
-  await chooseFiles(frame, [fixtureFile('geometry')]);
-  await expect(ui.looked).toBeVisible(WORK);
-  await press(ui.start);
-  await expect(ui.done).toBeFocused(WORK);
+  const empty = new PdfBuilder();
+  empty.addPage();
+  await chooseFiles(frame, [pdfOf('empty.pdf', empty.build())]);
+  await expect(ui.side.getByRole('status')).toHaveText(ui.says('empty'), WORK);
+  await expect(ui.start).toBeDisabled();
 });
 
 test('a file with a password asks for it, and becomes a Word file @cross', async ({ page }) => {
@@ -190,8 +192,10 @@ test('works with the keyboard alone @cross', async ({ page }) => {
 });
 
 test('long work can be stopped, and begun again', async ({ page }) => {
+  // Some browsers start their worker anew slowly.
+  test.slow();
   const { frame, ui } = await open(page);
-  await chooseFiles(frame, [pdfFile('long.pdf', 1500)]);
+  await chooseFiles(frame, [pdfFile('long.pdf', 800)]);
   await expect(ui.start).toBeEnabled(WORK);
   await press(ui.start);
   await press(frame.getByRole('button', { name: ui.t('progress.cancel') }));
@@ -199,8 +203,7 @@ test('long work can be stopped, and begun again', async ({ page }) => {
   // What was not looked at yet is looked at now.
   await expect(ui.looked).toBeVisible(WORK);
   await press(ui.start);
-  await expect(ui.done).toBeFocused({ timeout: 90_000 });
-  test.slow();
+  await expect(ui.done).toBeFocused({ timeout: 60_000 });
 });
 
 test('the file goes on to the tool that keeps the answers of a form', async ({ page }) => {

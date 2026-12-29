@@ -41,6 +41,7 @@ A file without text to edit gives no Word file, only the reason and the way to `
 - What the reader and the writer cannot do is in their documents. The page names what people meet most: headers, footers and page numbers, links, comments, charts drawn with lines.
 - A Word file has no password, also when the PDF needed one to open. The page says so.
 - The check does not see a wrong order. The page says that too.
+- **The check misses some doubled text.** When the second drawing of a word lies more than a tenth of its size beside the first, both count as letters of the PDF, and Word gets "ppeerrggaalloonn" without a word about it. Found on three pages of the public files: EIA outlook 19, USGS fact sheet 1, IPCC summary 28. The cure belongs in the reader (`packages/reading`).
 - An image with 21 to 99 letters over it is left out by the reader as the paper of the text. The page counts as a scan, so it is named, but the image is not in the Word file.
 
 ## Words
@@ -49,7 +50,7 @@ A test holds what the texts never say, in every language: the same look, identic
 
 ## What was tried
 
-All 56 public files, 4,294 pages (S40): 55 became a Word file, and one, which is only scans, gave none. What was said before the work was what the work found, page by page, in all of them. DIFFERS
+All 56 public files, 4,294 pages (S40): 55 became a Word file, and one, which is only scans, gave none. What was said before the work was what the work found, page by page, in all of them. The check named 35 pages in six files. In four of them the cause is text that the PDF draws twice, which stays twice in Word: «ففيي» for «في» in a heading, a page number in the text, the labels of charts. In the other two, 11 pages, we did not find it: IRS Publication 17, and an old scan with a text layer (NTRS). On 606 pages a table became text. `python-docx` opens all 55.
 
 `cb4474ar` (240 pages) and `pub-450` went through the tool in a browser, and `python-docx` opens both. **No file has been opened in Word yet.**
 
