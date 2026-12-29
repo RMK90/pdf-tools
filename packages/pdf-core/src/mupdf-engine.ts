@@ -173,6 +173,8 @@ export function createMupdfEngine(more?: MoreEngine): Engine {
           onProgress,
         );
       }),
+    documentBlocks: (id, onProgress) =>
+      guard(() => withMore().documentBlocks(mupdf, inputOf(id).open, onProgress)),
     repair: (id, onProgress) =>
       guard(() => {
         const found = damaged.get(id);
