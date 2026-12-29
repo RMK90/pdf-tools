@@ -1,13 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import * as mupdf from 'mupdf';
-import {
-  readPages,
-  textOf,
-  textOfBlock,
-  type PageBlocks,
-  type Table,
-} from '../../../../packages/reading/src/index.ts';
+import { readPages, textOf, type PageBlocks } from '../../../../packages/reading/src/index.ts';
 import type { Block } from '../blocks.ts';
 import { readDocx } from '../docx-read.ts';
 import { spikeFiles } from '../files.ts';
@@ -15,6 +9,7 @@ import { partsOf, type StyledLetter } from '../page.ts';
 import { planPages } from '../plan.ts';
 import { repairInMemory, type Kept } from '../reader.ts';
 import { wordsIn } from '../score.ts';
+import { gridOf } from './grid.ts';
 import { tableSamples, tableTruths, type TableTruth } from './files.ts';
 
 /**
@@ -94,17 +89,6 @@ function scoreTable(truth: TableTruth, wanted: Grid, tables: readonly Grid[]): S
 const gridsIn = (blocks: readonly Block[]): Grid[] =>
   blocks.flatMap((block) => (block.kind === 'table' ? [block.rows] : []));
 
-/** A cell that covers others stands in the first of its places, and the others are empty. */
-function gridOf({ rows, columns }: Table): Grid {
-  const grid = rows.map(() => columns.map((): string | undefined => undefined));
-  for (const [at, cells] of rows.entries())
-    for (const { blocks, columnSpan, rowSpan } of cells) {
-      const first = grid[at]?.indexOf(undefined) ?? 0;
-      for (const row of grid.slice(at, at + rowSpan)) row.fill('', first, first + columnSpan);
-      grid[at]?.splice(first, 1, blocks.map(textOfBlock).join(' '));
-    }
-  return grid.map((cells) => cells.map((text) => text ?? ''));
-}
 const kept = process.env['PDF_TOOLS_BLOCKS'];
 const gridsOnPage = (page: PageBlocks | undefined): Grid[] =>
   (page?.sections ?? []).flatMap(({ blocks }) =>
