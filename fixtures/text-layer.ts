@@ -1,6 +1,7 @@
 import { deflateSync } from 'node:zlib';
 import * as mupdf from 'mupdf';
 import type {
+  Box,
   RecognisedLine,
   RecognisedPage,
   RecognisedText,
@@ -84,6 +85,21 @@ export function laidOut(lines: readonly string[], layout: Layout = {}): Recognis
   const isRtl = made.filter(({ direction }) => direction === 'rtl').length * 2 > made.length;
   const direction = isRtl ? 'rtl' : 'ltr';
   return { page, width, height, slant, direction, lines: made, unread: 0 };
+}
+
+/** Two lines that fit a page of any size, for files that we did not make. */
+export function sampleFor(page: number, width: number, height: number): RecognisedPage {
+  const scale = width / 595;
+  const larger = ([left, top, right, bottom]: Box): Box =>
+    [left * scale, top * scale, right * scale, bottom * scale] as const;
+  const made = laidOut([STUDY_LINE, 'Report on the library, 2014'], { page, top: 20 });
+  return {
+    ...{ ...made, width, height },
+    lines: made.lines.map((line) => ({
+      ...{ ...line, box: larger(line.box), baseline: line.baseline * scale },
+      words: line.words.map((word) => ({ ...word, box: larger(word.box) })),
+    })),
+  };
 }
 
 export const recognisedAs = (...pages: readonly RecognisedPage[]): RecognisedText => ({
