@@ -14,7 +14,7 @@ import { RECORD_STALLS, saveStallTrace } from './trace.ts';
  * Measures tools as people use them, in every browser, one run at a time:
  *
  *   pnpm bench:tools                 all that "tool-cases.ts" lists
- *   pnpm bench:tools repair bates    only these
+ *   pnpm bench:tools repair bates    only these. A page of a tool has its id: pdf-to-word/scan
  *
  * Fails when a budget of SPECS 5.3 is exceeded. Needs "pnpm build" first. About a minute a tool.
  */
@@ -173,7 +173,8 @@ async function run(
     await input.waitFor({ state: 'attached' });
     const frame = page.frames().find((one) => one.url().startsWith(origins.tool)) as Frame;
     await frame.evaluate(WATCH);
-    const { prepare, startsItself = false } = toolCases[id] ?? {};
+    const { beforeFiles, prepare, startsItself = false } = toolCases[id] ?? {};
+    await beforeFiles?.(frame);
     if (startsItself) await prepare?.(frame);
     await input.setInputFiles(files.get(size) ?? []);
     if (!startsItself) {

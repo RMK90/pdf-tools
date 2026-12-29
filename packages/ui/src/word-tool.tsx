@@ -169,7 +169,10 @@ export function WordTool({ pages, sight, ...props }: Props) {
   const { isBeside, says, view, list, rowsOf } = usePages({ ...props, shapes: pages.shapes });
   const isDone = sight?.isDone === true;
   const readsScans = scan?.choice.isOn === true;
-  const rows = sight === undefined ? [] : rowsOf(sight, readsScans ? scan.willRead : undefined);
+  const all = sight === undefined ? [] : rowsOf(sight, readsScans ? scan.willRead : undefined);
+  // What is read comes into the Word file, so it is not among what is missing there.
+  const willBeRead = readsScans ? all.filter(({ name }) => name === 'scans') : [];
+  const rows = all.filter((row) => !willBeRead.includes(row));
   const hasRows = rows.some((row) => row.pages.length > 0);
   const nothingToEdit = !readsScans && hasNothingToEdit(sight);
   const side = (
@@ -181,7 +184,7 @@ export function WordTool({ pages, sight, ...props }: Props) {
         {isDone &&
           (nothingToEdit
             ? says(sight.scans.length > 0 ? 'onlyScans' : 'empty')
-            : !hasRows && says('nothing'))}
+            : !all.some((row) => row.pages.length > 0) && says('nothing'))}
       </p>
       {!isDone && (
         <div class="inspect-looking">
@@ -194,6 +197,7 @@ export function WordTool({ pages, sight, ...props }: Props) {
           <p class="hint">{says('looking')}</p>
         </div>
       )}
+      {list(willBeRead)}
       {nothingToEdit
         ? sight !== undefined && sight.scans.length > 0 && <ScanWay scan={scan} model={model} />
         : hasRows && (

@@ -1,0 +1,66 @@
+{
+  "encryption": null,
+  "metadata": {},
+  "outline": [],
+  "fields": [],
+  "attachments": [],
+  "pages": [
+    {
+      "label": "1",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "This page has text of its own.\nIt is not read.",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    },
+    {
+      "label": "2",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    }
+  ],
+  "word": [
+    "scans | ",
+    "forms | ",
+    "unreadable | ",
+    "tables | ",
+    "page 1",
+    "This page has text of its own. It is not read.",
+    "page 2",
+    "The oldest book of the library was printed in the year 1602 and came from a house at the harbour that no longer stands. Its owner gave it to the people of the city shortly before he died, and asked that everyone may read it. For many years nobody did, because the key of the cupboard was lost.",
+    "It can be seen on the last Friday of every month, when the rooms in the cellar are open to all people who ask for them at the desk. Children come with their teachers in the morning, and the afternoon is kept for those who work during the day. A guide tells the story of the harbour and of its houses."
+  ]
+}
