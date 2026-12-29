@@ -132,6 +132,7 @@ function ExcelResult({
 }: Known & ComponentProps<ExcelMode['Result']>) {
   const { isBeside, view, list } = usePages({ ...props, shapes: pages.shapes });
   const isRows = report.what === 'rows';
+  const isUnsure = !isRows && report.unsure.length > 0;
   const missing = missingRows(report, isRows);
   const side = (
     <div class="inspect word" data-checked="">
@@ -144,10 +145,12 @@ function ExcelResult({
       {areThere(missing) && (
         <section class="inspect-group">
           <h3>{says('found')}</h3>
-          {list(missing)}
+          {isUnsure && list(missing.slice(0, 1))}
+          {/* The way out stands with what it is for. */}
+          {isUnsure && <AsRows says={says} name="rowsToo" onRows={onRows} />}
+          {list(isUnsure ? missing.slice(1) : missing)}
         </section>
       )}
-      {!isRows && report.unsure.length > 0 && <AsRows says={says} name="rowsToo" onRows={onRows} />}
       {isBeside && <p class="hint">{says('shown')}</p>}
     </div>
   );

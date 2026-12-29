@@ -11,15 +11,7 @@ import {
 import { readXlsx } from '@pdf-tools/pdf-core';
 import { PdfBuilder } from '../fixtures/builder.ts';
 import { excelPages, excelPdf } from '../fixtures/excel.ts';
-import {
-  chooseFiles,
-  download,
-  fixtureFile,
-  openTool,
-  pdfFile,
-  resultLink,
-  toolPages,
-} from './frame.ts';
+import { chooseFiles, download, fixtureFile, openTool, pdfFile, resultLink } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
 import { press } from './pages-ui.ts';
 import { pages, siteLocales, toolLocales } from './site.ts';
@@ -58,7 +50,9 @@ function controls(frame: Frame, locale: Locale) {
 }
 
 const open = async (page: Page, locale: Locale = 'en') => {
-  const path = toolPages.find((one) => one.id === ID && one.locale === locale)?.path;
+  // "toolPages" has only the languages in which every tool is tested in full.
+  const path = pages.find((one) => one.id === ID && one.locale === locale)?.path;
+  if (path === undefined) throw new Error(`No page in ${locale}`);
   const frame = await openTool(page, path);
   return { frame, ui: controls(frame, locale) };
 };
@@ -72,43 +66,9 @@ const heldBy = (sheet: Sheets[number] | undefined) =>
     cell.kind === 'text' ? cell.text : cell.kind === 'number' ? Number(cell.value) : cell.kind,
   );
 
-for (const locale of toolLocales) {
-  const isArabic = locale === 'ar';
-  const report = pdfOf('report.pdf', excelPdf({ isArabic }));
-
-  test(`${locale}: makes an Excel file, without any network activity @cross`, async ({ page }) => {
-    let frame = page.mainFrame();
-    let ui = controls(frame, locale);
-    await expectNoNetwork(page, {
-      async load() {
-        ({ frame, ui } = await open(page, locale));
-        await chooseFiles(frame, [report]);
-        // Nothing is fetched after the file, not for the work either.
-        await expect(ui.looked).toBeVisible(WORK);
-      },
-      async operate() {
-        await press(ui.start);
-        await expect(ui.done).toBeFocused(WORK);
-      },
-    });
-    await expect(frame.locator('html')).toHaveAttribute('dir', locales[locale].dir);
-    await expect(resultLink(frame)).toHaveAttribute('download', 'report.xlsx');
-    const sheets = await sheetsIn(page, frame);
-    // Named by page, in the language of the site.
-    const named = ui.says('sheet', { page: String(excelPages.numbers + 1) });
-    expect(sheets.map(({ name }) => name)).toEqual([
-      ui.says('sheet', { page: '1' }),
-      named,
-      `${named} (2)`,
-    ]);
-    expect(sheets[1]?.isFromRight).toBe(isArabic);
-    expect(heldBy(sheets[1])).toEqual(expect.arrayContaining([1234.5, 980, 45.75, 0.125, -0.03]));
-    // No text becomes a formula, and no code loses its zeros.
-    expect(heldBy(sheets[2])).toEqual(
-      expect.arrayContaining(['0071', '=SUM(A1)', '+plus', '@home']),
-    );
-  });
-
+/** Every language has its own words beside the button, so each is measured once. */
+for (const locale of siteLocales) {
+  const report = pdfOf('report.pdf', excelPdf({ isArabic: locale === 'ar' }));
   for (const size of [WIDE, PHONE]) {
     test(`first visit, ${locale}, ${String(size.width)}: a file, one button, and nothing in the way`, async ({
       page,
@@ -170,6 +130,44 @@ for (const locale of toolLocales) {
       expect(heldBy(lines)).toEqual(expect.arrayContaining(['Garden room', 'Parents']));
     });
   }
+}
+
+for (const locale of toolLocales) {
+  const isArabic = locale === 'ar';
+  const report = pdfOf('report.pdf', excelPdf({ isArabic }));
+
+  test(`${locale}: makes an Excel file, without any network activity @cross`, async ({ page }) => {
+    let frame = page.mainFrame();
+    let ui = controls(frame, locale);
+    await expectNoNetwork(page, {
+      async load() {
+        ({ frame, ui } = await open(page, locale));
+        await chooseFiles(frame, [report]);
+        // Nothing is fetched after the file, not for the work either.
+        await expect(ui.looked).toBeVisible(WORK);
+      },
+      async operate() {
+        await press(ui.start);
+        await expect(ui.done).toBeFocused(WORK);
+      },
+    });
+    await expect(frame.locator('html')).toHaveAttribute('dir', locales[locale].dir);
+    await expect(resultLink(frame)).toHaveAttribute('download', 'report.xlsx');
+    const sheets = await sheetsIn(page, frame);
+    // Named by page, in the language of the site.
+    const named = ui.says('sheet', { page: String(excelPages.numbers + 1) });
+    expect(sheets.map(({ name }) => name)).toEqual([
+      ui.says('sheet', { page: '1' }),
+      named,
+      `${named} (2)`,
+    ]);
+    expect(sheets[1]?.isFromRight).toBe(isArabic);
+    expect(heldBy(sheets[1])).toEqual(expect.arrayContaining([1234.5, 980, 45.75, 0.125, -0.03]));
+    // No text becomes a formula, and no code loses its zeros.
+    expect(heldBy(sheets[2])).toEqual(
+      expect.arrayContaining(['0071', '=SUM(A1)', '+plus', '@home']),
+    );
+  });
 
   test(`${locale}: a file without a table gives its pages as rows`, async ({ page }) => {
     const { frame, ui } = await open(page, locale);
