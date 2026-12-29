@@ -137,7 +137,7 @@ Words missing in per cent, 200 dpi:
 | Scribe.js, "quality" | 3.5 | 7.9 | **22.0** | about 15 MB |
 | PP-OCRv6 small, both models | **1.9** | **3.5** | 32.5 | about 33 MB |
 
-Both others read poor pages in Latin letters clearly better, and neither has Arabic. Scribe.js runs both models of Tesseract and compares them; for English it is the cheaper second step: the same family, AGPL like us, more than three times the download. PP-OCRv6 costs seven times the download and, in what was seen in passing, several times the time.
+Both others read poor pages in Latin letters clearly better, and neither has Arabic. Scribe.js runs both models of Tesseract and compares them; for English it is the cheaper second step: the same family, AGPL like us, more than three times the download. PP-OCRv6 costs seven times the download. Its time was not measured; that of PP-OCRv5 was four to five times that of Tesseract.
 
 ### Preparing the picture
 
@@ -231,26 +231,31 @@ None of the pages read (the model page of the Arabic recogniser, the README of `
 
 ## Time and memory
 
-Not measured in this session, because other work ran on the computer. One command fills the table, in about eleven minutes (an estimate from its trial run):
+Measured alone on the computer, in seven minutes, with
 
     node scripts/spikes/ocr/timing.mjs
 
-It needs the pictures in `spike-files/ocr/`, which are on this computer. It was tried from end to end with `--tiny`. It reads `ca9692ar` (Arabic, 498 words) and `csf` (English, 505 words). The phone is the one of our benchmarks: the engine four times slower. Memory is what Chromium's processes hold for themselves, all together.
+It needs the pictures in `spike-files/ocr/`, which are on this computer. It reads `ca9692ar` (Arabic, 498 words) and `csf` (English, 505 words). The phone is the one of our benchmarks: the engine four times slower. Memory is what Chromium's processes hold for themselves, all together.
 
-| Seconds a page | 150 dpi | 200 dpi | 300 dpi |
-| --- | --- | --- | --- |
-| Tesseract, Arabic, Chromium | TIMING | TIMING | TIMING |
-| Tesseract, Arabic, Firefox | TIMING | TIMING | TIMING |
-| Tesseract, Arabic, WebKit | TIMING | TIMING | TIMING |
-| Tesseract, English, Chromium | TIMING | TIMING | TIMING |
-| Tesseract, Arabic, phone | TIMING | TIMING | |
-| PP-OCRv5 Arabic, Chromium / Firefox / WebKit | | TIMING | |
+| Seconds a page | Start | 150 dpi | 200 dpi | 300 dpi |
+| --- | --- | --- | --- | --- |
+| Tesseract, Arabic, Chromium | 0.2 | 2.3 | **2.5** | 3.0 |
+| Tesseract, Arabic, Firefox | 0.2 | 2.4 | 2.6 | 3.0 |
+| Tesseract, Arabic, WebKit | 0.1 | 2.3 | 2.5 | 3.0 |
+| Tesseract, English, Chromium | 0.1 | 2.5 | 2.7 | 3.2 |
+| Tesseract, Arabic, phone | 0.2 | 9.4 | **10.3** | |
+| PP-OCRv5 Arabic, Chromium / Firefox / WebKit | 1.3 / 0.8 / 1.1 | | 11.6 / 12.0 / 11.5 | |
 
 | Workers, Arabic, 200 dpi, Chromium | 1 | 2 | 4 | 6 |
 | --- | --- | --- | --- | --- |
-| Seconds a page, 12 pages (6 with one worker) | TIMING | TIMING | TIMING | TIMING |
-| Most memory in 50 pages | TIMING | | TIMING | |
-| Most memory in 200 pages | | | TIMING | |
+| Seconds a page, 12 pages (6 with one worker) | 2.5 | 1.3 | 0.7 | 0.5 |
+| Most memory in 50 pages, MB | 451 | | 872 | |
+| Most memory in 200 pages, MB | | | 952 | |
+
+- **Four workers read 50 pages in about 35 seconds**, by arithmetic. Memory hardly grows with the pages. The empty browser took 282 and 297 MB of these figures.
+- **On the phone 20 pages with one worker take over three minutes**, by arithmetic. The tool has to show its progress and let people stop.
+- PP-OCRv5 takes four to five times as long as Tesseract. The browser package was read once for each figure.
+- The same page was read again and again. Drawing the page, evening out its light and writing the text layer are not in these times.
 
 ## What was not measured
 
@@ -284,7 +289,7 @@ It needs the pictures in `spike-files/ocr/`, which are on this computer. It was 
 
 **Sessions: three.**
 
-1. The engine in a worker of the tool frame, with the preparation of the picture and the count of print left out: data and core from the tool origin, the policy, the languages of the site, memory for long files, cancelling. Needs the numbers above.
+1. The engine in a worker of the tool frame, with the preparation of the picture and the count of print left out: data and core from the tool origin, the policy, the languages of the site, memory for long files, cancelling. 
 2. The text layer in `packages/pdf-core`, with golden files, pages that have text, turned pages, and the check of the result by all readers here.
 3. The tool: pages, texts in all languages, what it says about pages it could not read, first-visit test. Before it, the owner's Arabic scans through the scripts of this study.
 
