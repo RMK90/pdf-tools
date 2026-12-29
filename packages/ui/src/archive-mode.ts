@@ -42,6 +42,6 @@ export interface ArchiveMode {
   readonly titleOf: (report: ZipReport) => string;
   /** In place of the usual sentence about a code. */
   readonly errorOf: (code: ToolErrorCode) => string | undefined;
-  /** Downloads each file by itself, so there is no button for all as one ZIP. */
-  readonly hasOwnDownloads: boolean;
+  /** Saves each file by itself, in place of the one link for all of them as a ZIP. */
+  readonly Save?: ComponentType<ArchiveResultProps>;
 }

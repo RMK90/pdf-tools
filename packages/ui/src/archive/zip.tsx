@@ -27,13 +27,14 @@ export function zipMode(says: Says): ArchiveMode {
         ),
       );
       // On a phone, what can be decided comes before a list that may be long.
+      const files = <div class="zip-files">{list}</div>;
       return isBeside ? (
-        <Workspace stage={<div class="zip-files">{list}</div>} side={side} />
+        <Workspace stage={files} side={side} />
       ) : (
         <div class="workspace">
           <div class="workspace-side">
             {side}
-            {list}
+            {files}
           </div>
         </div>
       );
@@ -48,7 +49,6 @@ export function zipMode(says: Says): ArchiveMode {
       report.type === 'archive' && <Left says={says} report={report} onDecide={onDecide} />,
     titleOf: () => says('leftTitle'),
     errorOf: () => undefined,
-    hasOwnDownloads: false,
   };
 }
 
@@ -99,7 +99,7 @@ function Packed({ says, job }: { readonly says: Says } & ArchiveResultProps) {
   const { report, bytes } = job;
   if (report === undefined || !('type' in report) || report.type !== 'packed') return null;
   const size = (of: number) => isolate(formatBytes(locale, of));
-  return (
+  const words = (
     <div class="zip-report">
       <p>{says('packed', { count: report.count, size: size(bytes) })}</p>
       <p class="hint">{says(`opens-${report.password}`)}</p>
@@ -107,6 +107,7 @@ function Packed({ says, job }: { readonly says: Says } & ArchiveResultProps) {
       {report.cleaned !== undefined && <Cleaned says={says} cleaned={report.cleaned} />}
     </div>
   );
+  return <Workspace stage={words} side={null} />;
 }
 
 function Email({

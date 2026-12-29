@@ -11,9 +11,9 @@ import {
 } from '@pdf-tools/pdf-core/zip/names';
 import type { ZipEntry } from '@pdf-tools/pdf-core/zip/read';
 import { useEffect, useId, useMemo, useRef, useState } from 'preact/hooks';
-import type { ArchiveMode } from '../archive-mode.ts';
+import type { ArchiveMode, ArchiveResultProps } from '../archive-mode.ts';
 import { formatBytes } from '../format.ts';
-import type { ResultFile, ToolState, ZipReport } from '../model.ts';
+import type { ToolState, ZipReport } from '../model.ts';
 import { useIsBeside } from '../media.ts';
 import { useLanguage } from '../text.tsx';
 import { Workspace } from '../workspace.tsx';
@@ -79,7 +79,8 @@ export function unzipMode(
       const typed = password === null ? {} : { password: password.value };
       return { picked: [...picked], encoding, ...typed };
     },
-    Result: ({ job }) => <Taken says={says} files={job.parts ?? []} report={job.report} />,
+    Result: ({ job }) => <Taken says={says} job={job} />,
+    Save: ({ job }) => <Save says={says} job={job} />,
     Answer: ({ report }) => <Problems says={says} report={report} />,
     titleOf: () => says('nothingTitle'),
     errorOf: (code) =>
@@ -88,7 +89,6 @@ export function unzipMode(
         : code === 'unsupported-file' || code === 'corrupt'
           ? says('notAZip')
           : undefined,
-    hasOwnDownloads: true,
   };
 }
 
@@ -237,7 +237,6 @@ interface RowProps {
 }
 
 function Row({ says, entry, name, otherName, isPicked, onPick }: RowProps) {
-  const { locale } = useLanguage();
   const { size, problem } = entry;
   const saved = saveName(name);
   const isTurned = namePieces(name).some(({ isSign }) => isSign);
@@ -254,9 +253,7 @@ function Row({ says, entry, name, otherName, isPicked, onPick }: RowProps) {
         />
         <Name of={name} />
       </label>
-      <span class="hint">
-        <bdi>{formatBytes(locale, size)}</bdi>
-      </span>
+      <Size of={size} />
       {problem !== undefined && <p class="problem">{says(`problem-${problem}`)}</p>}
       {otherName !== undefined && (
         <p class="warning">
@@ -265,11 +262,21 @@ function Row({ says, entry, name, otherName, isPicked, onPick }: RowProps) {
       )}
       {(isTurned || leadsElsewhere(name)) && (
         <p class="warning">
-          {says(isTurned ? 'hiddenSigns' : 'elsewhere')} <bdi dir="ltr">{saved}</bdi>
+          {says(isTurned ? 'hiddenSigns' : 'elsewhere')} <bdi>{saved}</bdi>
         </p>
       )}
       {runsWhenOpened(saved) && <p class="warning">{says('runs')}</p>}
     </li>
+  );
+}
+
+/** A few bytes are not nothing, so they never read as "0 KB". */
+function Size({ of }: { readonly of: number }) {
+  const { locale } = useLanguage();
+  return (
+    <span class="hint">
+      <bdi>{formatBytes(locale, of === 0 ? 0 : Math.max(of, 100))}</bdi>
+    </span>
   );
 }
 
@@ -284,57 +291,64 @@ function Name({ of }: { readonly of: string }) {
   );
 }
 
+function Taken({
+  says,
+  job: { parts = [], report },
+}: { readonly says: Says } & ArchiveResultProps) {
+  return (
+    <Workspace
+      stage={
+        <ul class="zip-taken" data-made="">
+          {parts.map(({ url, name, bytes }) => (
+            <li key={url}>
+              <a href={url} download={name}>
+                <bdi>{name}</bdi>
+              </a>
+              <Size of={bytes} />
+            </li>
+          ))}
+        </ul>
+      }
+      side={<Problems says={says} report={report as ZipReport | undefined} />}
+    />
+  );
+}
+
 /** Long enough for a browser to take one download before the next. */
 const BETWEEN = 200;
 
-function Taken({
-  says,
-  files,
-  report,
-}: {
-  readonly says: Says;
-  readonly files: readonly ResultFile[];
-  readonly report: unknown;
-}) {
-  const { locale } = useLanguage();
-  const list = useRef<HTMLUListElement>(null);
+function Save({ says, job: { parts = [] } }: { readonly says: Says } & ArchiveResultProps) {
   const [isSaving, setIsSaving] = useState(false);
   const saveAll = async () => {
     setIsSaving(true);
-    for (const link of list.current?.querySelectorAll('a') ?? []) {
-      link.click();
+    for (const { url, name } of parts) {
+      Object.assign(document.createElement('a'), { href: url, download: name }).click();
       await new Promise((resolve) => setTimeout(resolve, BETWEEN));
     }
     setIsSaving(false);
   };
+  const [first] = parts;
+  const text = says('saveAll', { count: parts.length });
+  if (parts.length === 1 && first !== undefined) {
+    return (
+      <a class="button" data-kind="main" href={first.url} download={first.name}>
+        {text}
+      </a>
+    );
+  }
   return (
     <>
-      <ul class="zip-taken" ref={list} data-made="">
-        {files.map(({ url, name, bytes }) => (
-          <li key={url}>
-            <a href={url} download={name}>
-              <bdi>{name}</bdi>
-            </a>
-            <span class="hint">
-              <bdi>{formatBytes(locale, bytes)}</bdi>
-            </span>
-          </li>
-        ))}
-      </ul>
-      {files.length > 1 && (
-        <button
-          type="button"
-          class="button"
-          data-kind="main"
-          data-save-all=""
-          disabled={isSaving}
-          onClick={() => void saveAll()}
-        >
-          {says('saveAll', { count: files.length })}
-        </button>
-      )}
-      {files.length > 1 && <p class="hint">{says('mayAsk')}</p>}
-      <Problems says={says} report={report as ZipReport | undefined} />
+      <button
+        type="button"
+        class="button"
+        data-kind="main"
+        data-save-all=""
+        disabled={isSaving}
+        onClick={() => void saveAll()}
+      >
+        {text}
+      </button>
+      <p class="hint">{says('mayAsk')}</p>
     </>
   );
 }

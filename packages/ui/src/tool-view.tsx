@@ -300,7 +300,7 @@ function ToolView({
   const list = (
     <FileList
       files={files}
-      canReorder={tool.multiFile && files.length > 1}
+      canReorder={tool.multiFile && files.length > 1 && archive === undefined}
       onMove={(from, to) => {
         model.move(from, to);
       }}

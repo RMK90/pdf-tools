@@ -13,6 +13,7 @@ import { collect, generatePdf } from '../../fixtures/pdf.ts';
 import { photoJpeg } from '../../fixtures/pictures.ts';
 import { filePdf, scans } from '../../fixtures/scans.ts';
 import { wordPdf } from '../../fixtures/word.ts';
+import { everydayZip } from '../../fixtures/zips.ts';
 
 /**
  * Takes a picture of every tool, in the window as people see it after choosing a file, and prints
@@ -64,6 +65,9 @@ const filesFor = (id: string) => {
   if (id === 'repair-arabic')
     return [made('letter.pdf', brokenArabicPdf(brokenKind('wrong-letter'), 2))];
   if (id === 'pdf-to-word') return [made('report.pdf', wordPdf())];
+  if (id === 'zip') return [pdf('report.pdf', 3), photo('photo.jpg', [1200, 800])];
+  if (id === 'unzip')
+    return [made('project.zip', everydayZip(values.locale === 'ar'), 'application/zip')];
   if (id === 'merge') return [pdf('first.pdf', 3), pdf('second.pdf', 4)];
   if (id === 'fill-form') return [made('form.pdf', fixture('form-detailed').make())];
   if (id === 'compare') return [pdf('before.pdf', 3), pdf('after.pdf', 4)];
@@ -110,7 +114,7 @@ try {
     // What people see of their file: a page to work on, the grid of pages, or the small picture.
     const stage = frame
       .locator(
-        '.stage-scroller:visible, .page-scroller:visible, [data-view]:visible, .preview:visible, .inspect:visible, .password',
+        '.stage-scroller:visible, .page-scroller:visible, [data-view]:visible, .preview:visible, .inspect:visible, .zip-files:visible, .zip-contents:visible, .password',
       )
       .first();
     await stage.waitFor();
@@ -146,7 +150,10 @@ try {
       if (await start.isDisabled()) return;
       await start.click();
     }
-    await frame.locator('#tool a[download][data-kind=main], [data-answer]').first().waitFor();
+    await frame
+      .locator('#tool a[download][data-kind=main], [data-save-all], [data-answer]')
+      .first()
+      .waitFor();
     await page.waitForTimeout(1200);
     await page.screenshot({
       path: path.join(

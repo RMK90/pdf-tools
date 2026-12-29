@@ -271,7 +271,9 @@ export function Result(props: ResultProps) {
         />
       )}
       <div class="job-end">
-        {archive?.hasOwnDownloads !== true && (
+        {archive?.Save !== undefined && files !== undefined ? (
+          <archive.Save job={job} />
+        ) : (
           <a class="button" data-kind="main" href={url} download={name}>
             <span>
               <Parts
