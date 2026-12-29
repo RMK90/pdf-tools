@@ -3,10 +3,9 @@ import path from 'node:path';
 import * as mupdf from 'mupdf';
 import { textOfBlock, type Block } from './blocks.ts';
 import { readDocx } from './docx-read.ts';
-import { writeDocx } from './docx-write.ts';
+import { ORDERED, writeDocx } from './docx-write.ts';
 import { publicFiles, samples } from './files.ts';
-import { partsOf, type Tag } from './page.ts';
-import type { Box } from '../../../packages/reading/src/index.ts';
+import { partsOf } from './page.ts';
 import { planPages } from './plan.ts';
 import { scoreStructure, type Structure, type Wanted } from './score.ts';
 
@@ -18,10 +17,16 @@ import { scoreStructure, type Structure, type Wanted } from './score.ts';
 const PAGES = 4;
 const showsPages = process.argv.includes('--pages');
 
-/** Letters and digits alone, counted: signs of a list and hyphens at the end of a line change on the way. */
+/**
+ * Letters and digits alone, counted: signs of a list and hyphens at the end of a line change on the way.
+ * Our reader writes the Persian ی of an Arabic text as ي, which is no loss.
+ */
 function lettersOf(text: string): Map<string, number> {
   const counts = new Map<string, number>();
-  for (const letter of text.normalize('NFKC').match(/[\p{L}\p{N}]/gu) ?? [])
+  for (const letter of text
+    .normalize('NFKC')
+    .replaceAll('ی', 'ي')
+    .match(/[\p{L}\p{N}]/gu) ?? [])
     counts.set(letter, (counts.get(letter) ?? 0) + 1);
   return counts;
 }
@@ -45,23 +50,13 @@ const wantedOf = (block: Block): Wanted =>
         line: textOfBlock(block).split(' ').slice(0, 8).join(' '),
       };
 
-/** Places of all text that the file itself calls decoration. */
-const decorationIn = (tag: Tag, isInside = false): Box[] =>
-  tag.children.flatMap((child) =>
-    'name' in child
-      ? decorationIn(child, isInside || child.name === 'Artifact')
-      : isInside
-        ? [child]
-        : [],
-  );
-
 const tagged: string[] = [];
 const untagged: string[] = [];
 const totals = {
   pages: 0,
   empty: 0,
   whole: 0,
-  wholeButDecoration: 0,
+  wholeButTurned: 0,
   byTags: 0,
   lost: 0,
   added: 0,
@@ -90,26 +85,22 @@ for (const name of readdirSync(publicFiles).filter((own) => own.endsWith('.pdf')
     const [places] = planPages([parts], 'places');
     if (plan === undefined || places === undefined) continue;
     const read = readDocx(writeDocx(plan.sections));
-    const given = lettersOf(read.map(textOfBlock).join(' '));
+    // Word keeps "1." of an item as numbering, not as text. It is not lost. Other signs are in the text.
+    const labels = plan.blocks.flatMap((block) =>
+      block.kind === 'item' && ORDERED.test(block.label ?? '') ? [block.label] : [],
+    );
+    const given = lettersOf([...read.map(textOfBlock), ...labels].join(' '));
     const lost = Math.max(0, missingFrom(given, all) - plan.left);
     const added = missingFrom(all, given);
     totals.letters += sizeOf(all);
     totals.lost += lost;
     totals.added += added;
     if (lost === 0 && added === 0) totals.whole++;
-    const boxes = parts.tags === undefined ? [] : decorationIn(parts.tags);
-    const decoration = parts.letters.filter(
-      ({ text, left, right, top, bottom }) =>
-        /[\p{L}\p{N}]/u.test(text) &&
-        boxes.some(
-          ([a, b, c, d]) =>
-            (left + right) / 2 > a &&
-            (left + right) / 2 < c &&
-            (top + bottom) / 2 > b &&
-            (top + bottom) / 2 < d,
-        ),
+    // Text that stands upright beside the page, such as a note of the printer.
+    const turned = parts.letters.filter(
+      ({ text, turn }) => turn !== 0 && /[\p{L}\p{N}]/u.test(text),
     ).length;
-    if (lost <= decoration && added === 0) totals.wholeButDecoration++;
+    if (lost <= turned && added === 0) totals.wholeButTurned++;
     if (plan.from === 'tags') {
       totals.byTags++;
       const one = scoreStructure(plan.blocks.map(wantedOf), places.blocks);
@@ -123,7 +114,7 @@ for (const name of readdirSync(publicFiles).filter((own) => own.endsWith('.pdf')
     }
     if (showsPages)
       console.log(
-        `${name.slice(0, 60)} ${String(page)}: ${plan.from}, lost ${String(lost)} (decoration ${String(decoration)}), added ${String(added)}, left out ${String(plan.left)} of ${String(sizeOf(all))}`,
+        `${name.slice(0, 60)} ${String(page)}: ${plan.from}, lost ${String(lost)} (turned ${String(turned)}), added ${String(added)}, left out ${String(plan.left)} of ${String(sizeOf(all))}`,
       );
   }
   document.destroy();

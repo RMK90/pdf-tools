@@ -2,14 +2,14 @@
 
 Question: can a PDF become a Word file in the browser, with Arabic that can be edited, and what of it must be our own work?
 
-**Answer:** yes, for ordinary text. MuPDF's own Word writer is not worth a custom build: its files hold Arabic letters in reverse and no mark for right to left. A throwaway prototype on the engine we already ship kept the order of the text in 120 of 128 places in ten Arabic files, and marked every readable paragraph right to left. The best source is one that the research did not name: **42 of our 56 public files carry tags**, which say what is a heading, a paragraph, a list and a table. Without tags, paragraphs and columns can be found from places. Tables mostly cannot, and forms should be refused.
+**Answer:** yes, for ordinary text. MuPDF's own Word writer is not worth a custom build: its files hold Arabic letters in reverse and no mark for right to left. A throwaway prototype on the engine we already ship kept the order of the text in 120 of 128 places in ten Arabic files, and marked every readable paragraph it found right to left. The best source is one that the research did not name: **42 of our 56 public files carry tags**, which say what is a heading, a paragraph, a list and a table. Without tags, paragraphs and columns can be found from places. Tables mostly cannot, and forms should be refused.
 
 Nothing of this is in the product.
 
 ## How it was measured
 
 - **20 files, 25 pages.** Ten Arabic: the 9 public ones of S37 and a made one. Ten others: 9 public and a made one. Each made file has headings, paragraphs with numbers and a word in the other script, a ruled table, two kinds of list and two columns.
-- **What is right** was written down from pictures of the pages by the model that made this study: 266 beginnings of headings, paragraphs, items and captions, and 9 tables. Four pages were judged mainly from a list of their lines. `truth.json` holds only kinds and places, no text. **Not yet checked by a person.**
+- **What is right** was written down from pictures of the pages by the model that made this study: 266 beginnings of headings, paragraphs, items and captions, and 9 tables. Six pages were judged mainly from a list of their lines. `truth.json` holds only kinds and places, no text. **Not yet checked by a person.**
 - **Words** are held against the known text of the made files, and against S37's paragraphs for the nine Arabic pages. Those paragraphs too are **not yet checked by a person**.
 - **The prototype was improved with these same 20 files.** Its numbers there are the best case. So it also ran on 202 other pages, see "Pages it had not seen". They are the more honest numbers.
 - **Text and order only. No picture of a result was compared.** LibreOffice is not on this computer, and Word was not opened.
@@ -70,7 +70,7 @@ What is still wrong after the repair is in the fonts, or letters set apart, not 
 
 ## Pages it had not seen
 
-`unseen.ts` takes four pages of every public file, spread evenly, without those above: 202 pages, 11 of them without text. The prototype was **not** changed after this run.
+`unseen.ts` takes four pages of every public file, spread evenly, without those above: 202 pages, 11 of them without text. The prototype was **not** changed after the first run, only the counting.
 
 **Do places alone say what the tags say?** On the 125 pages where the prototype used the tags, they are the reference. Tags are not always right, and the first words of each block come from our own reader, so this is agreement, not truth.
 
@@ -89,14 +89,14 @@ The pages were parted by form fields after the first run had shown that forms ca
 - **Tables do not.** Without tags they are a guess.
 - **Forms** are no text in reading order. They should be refused.
 
-**Is every letter in the Word file?** The file was opened again and its letters and digits counted against the page. On 149 of 191 pages all were there, none too many. On the other 42:
+**Is every letter in the Word file?** The file was opened again and its letters and digits counted against the page, without headers and footers. On 174 of 191 pages all were there, and none too many. On 11 only text was missing that stands on its side in the margin. Six had real faults:
 
 - one page of a form was lost whole, 3,292 letters: its tags call all of it decoration;
-- one table was written twice (1,699 letters too many);
-- on most of the others, 1 to 123 letters that no tag holds. The prototype lets 2% go without a word. The product must not;
-- on three pages of A75/1 our reader puts right letters in place of damaged ones, and the count takes that for a fault.
+- one table was written twice, 1,699 letters too many;
+- two pages of a leaflet lost 123 and 66 letters that no tag holds. The prototype lets 2% go without a word. The product must not;
+- two pages had 5 letters too many and 6 too few. Why was not looked into.
 
-So **the check finds real faults**, and the product needs it, see "Proposal".
+So **the check finds real faults**, and the product needs it, see "Proposal". It took three tries to count right: the numbers of a list are not text in Word, and our reader rightly writes the Persian ی of an Arabic text as ي. A check that does not know this raises false alarms, on 25 pages here.
 
 ## What MuPDF gives, and what must be ours
 
@@ -177,7 +177,7 @@ The public tool mixes two columns when one of them begins with a short heading. 
 
 **It leaves out, and says so before the button is pressed:** scans (until text recognition exists), forms, and fonts that nobody can read. It promises text to edit, not the same look.
 
-**It checks itself:** it opens the finished Word file again with code that shares nothing with the writer, and holds the letters and digits of every page against the PDF.
+**It checks itself:** it opens the finished Word file again with code that shares nothing with the writer, and holds the letters and digits of every page against the PDF, with the numbers of its lists.
 
 - A page with too few or too many is made again from places alone.
 - If it still differs, that page is named in the result. **A tool that converts should not refuse the whole file for one letter,** unlike one that promises to remove something (D-181).

@@ -57,7 +57,7 @@ const paragraphXml = (properties: string, isRtl: boolean, runs: readonly Run[]) 
   return `<w:p>${all === '' ? '' : `<w:pPr>${all}</w:pPr>`}${runs.map((run) => runXml(run, isRtl)).join('')}</w:p>`;
 };
 
-const ORDERED = /^(\d+)[.)]$/;
+export const ORDERED = /^(\d+)[.)]$/;
 const BULLET = /^[•●○◦▪■–\-*·o]$/;
 
 /** Each list that counts from its own beginning needs a number of its own. 1 is for all lists with dots. */
