@@ -133,6 +133,11 @@ export interface WorkspaceSetup {
   readonly picturesToPdf?: (engine: RemoteEngine, pictures: readonly File[]) => Promise<File>;
   /** There is nothing to choose once the file is open. */
   readonly startsItself?: boolean;
+  /**
+   * For tools that take any file: the engine does not open it. A tool may look at it in its own way, and
+   * fail with the same codes.
+   */
+  readonly takesAsIs?: (file: File) => Promise<unknown>;
   readonly maxBytes: number;
   readonly startEngine: () => EngineSession;
   readonly operate:
@@ -360,6 +365,12 @@ export class Workspace implements ToolModel {
   }
 
   #openEach(entries: readonly Pick<FileEntry, 'key' | 'file'>[]): void {
+    const { takesAsIs } = this.#setup;
+    if (takesAsIs !== undefined) {
+      if (entries.length > 0)
+        this.#queue = this.#queue.then(() => this.#takeEach(entries, takesAsIs));
+      return;
+    }
     for (const { key, file } of entries) {
       this.#queue = this.#queue.then(async () => {
         const isWaiting = () => this.#fileState(key)?.type === 'opening';
@@ -491,9 +502,10 @@ export class Workspace implements ToolModel {
       notice: this.#setup.startsItself === true && saysMore(notice) ? notice : undefined,
     });
     try {
-      const { operate, readPicture } = this.#setup;
+      const { operate, readPicture, takesAsIs } = this.#setup;
       const ids: DocumentId[] = [];
-      for (const { key, file } of readPicture === undefined ? files : []) {
+      const isOpened = readPicture === undefined && takesAsIs === undefined;
+      for (const { key, file } of isOpened ? files : []) {
         ids.push(await this.#idOf(key, file));
         if (!isCurrent()) return;
       }
@@ -593,6 +605,36 @@ export class Workspace implements ToolModel {
     this.#endSession();
     this.#setup.beforeFile?.end();
     this.#update({ files: [], notice: undefined });
+  }
+
+  /** All at once, since there can be hundreds of them. */
+  async #takeEach(
+    entries: readonly Pick<FileEntry, 'key' | 'file'>[],
+    look: NonNullable<WorkspaceSetup['takesAsIs']>,
+  ): Promise<void> {
+    const states = new Map<string, FileState>();
+    try {
+      const { operate } = this.#setup;
+      if ('local' in operate) await operate.prepare?.();
+      for (const { key, file } of entries) {
+        if (!this.#has(key)) continue;
+        try {
+          await look(file);
+          states.set(key, { type: 'ready', pages: 0, thumbnail: undefined });
+        } catch (error) {
+          states.set(key, { type: 'failed', code: codeOf(error) });
+        }
+      }
+    } catch (error) {
+      for (const { key } of entries) states.set(key, { type: 'failed', code: codeOf(error) });
+      this.#sayIfNotLoaded(error);
+    }
+    this.#update({
+      files: this.#state.files.map((entry) => ({
+        ...entry,
+        state: states.get(entry.key) ?? entry.state,
+      })),
+    });
   }
 
   async #lookAt(

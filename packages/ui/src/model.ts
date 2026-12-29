@@ -18,6 +18,8 @@ import type {
   SizedParts,
   StampPlace,
 } from '@pdf-tools/pdf-core';
+import type { NameEncoding } from '@pdf-tools/pdf-core/zip/names';
+import type { ZipProblem } from '@pdf-tools/pdf-core/zip/read';
 import type { Inspection } from './inspect-report.ts';
 import type { CropState } from './crop.ts';
 import type { Box } from './placement.ts';
@@ -56,8 +58,20 @@ export interface WorkInput {
   readonly things?: readonly Thing[];
   /** What it still holds, for the result to say. */
   readonly stays?: readonly StayingThing[];
+  /** For the tools with ZIP files. */
+  readonly archive?: ArchiveInput;
   /** For stamps made of a picture. */
   readonly picture?: PicturePixels;
+}
+
+/** What people entered in the tools with ZIP files. */
+export interface ArchiveInput {
+  readonly password?: string;
+  /** What to do with files that hidden data could not be taken out of. Goes on where the work stopped. */
+  readonly left?: 'as-is' | 'leave-out';
+  /** Which files to take out, by their place in the ZIP, and the letters of their names. */
+  readonly picked?: readonly number[];
+  readonly encoding?: NameEncoding;
 }
 
 /** Everything the interface shows. It never holds a password. */
@@ -150,7 +164,9 @@ export type JobState =
         | RepairedLetters
         | MadeWord
         | ScanReport
-        | CropReport;
+        | CropReport
+        | PackedReport
+        | UnpackedReport;
     })
   /** The work ended with something to say and no file. */
   | { readonly type: 'answered'; readonly report: AnswerReport }
@@ -170,7 +186,51 @@ export type AnswerReport =
   | RefusedCopy
   | RefusedLetters
   | ScanAnswer
+  | ZipReport
   | NoWord;
+
+/** What the tools for ZIP files can say without a file. */
+export type ZipReport = ArchiveAnswer | UnpackedReport;
+
+/** What became of the files of a new ZIP, by name. It stays in the frame. */
+export interface PackedReport {
+  readonly type: 'packed';
+  readonly count: number;
+  readonly password: 'none' | 'strong' | 'weak';
+  readonly smaller: readonly {
+    readonly name: string;
+    readonly before: number;
+    readonly after: number;
+  }[];
+  /** The email it was to fit in, and what is left of that for the ZIP, in bytes. */
+  readonly email?: { readonly limit: number; readonly room: number; readonly fits: boolean };
+  /** Hidden data was taken out first, as far as that was possible. */
+  readonly cleaned?: {
+    /** PDFs and pictures that were looked at and handed on without it. */
+    readonly count: number;
+    /** Packed as they were, because a person said so. */
+    readonly asTheyWere: readonly string[];
+    readonly leftOut: readonly string[];
+    /** Neither PDF nor picture: nobody looked at them. */
+    readonly others: number;
+  };
+}
+
+/** What came out of a ZIP, and what did not. It stays in the frame. */
+export interface UnpackedReport {
+  readonly type: 'unpacked';
+  readonly problems: readonly { readonly name: string; readonly problem: ZipProblem }[];
+}
+
+export type NotCleaned = 'locked' | 'signed' | 'kind' | 'refused';
+
+/** Nothing was packed yet: a person has to say what becomes of these files. */
+export interface ArchiveAnswer {
+  readonly type: 'archive';
+  readonly files: readonly { readonly name: string; readonly why: NotCleaned }[];
+  /** There are other files. */
+  readonly canLeaveOut: boolean;
+}
 
 /** What became of the pages of a scan, counted from 0. It stays in the frame. */
 export interface ScanPages {

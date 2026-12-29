@@ -47,11 +47,13 @@ function placeOfTool(): Element {
 }
 
 type Scan = ReturnType<typeof import('./scan/index.ts').startScan>;
+type Archives = import('./archives/index.ts').Archives;
 
 /** Which page of the tool it is, as the shell says. */
 type Page = Pick<InitMessage, 'variant' | 'perf'> & {
   readonly idPhoto?: IdPhotoMode | undefined;
   readonly scan?: Scan | undefined;
+  readonly archives?: Archives | undefined;
 };
 
 /** The one language of the page, and what every tool says in it. */
@@ -100,10 +102,31 @@ async function scanOf({ id, run }: FrameTool, language: Language): Promise<Scan 
   return startScan(locale, textOf(language, id).labels, all);
 }
 
+/** For the tools with ZIP files. Nothing of them is in a build without them. */
+async function archivesOf(tool: FrameTool, language: Language): Promise<Archives | undefined> {
+  if (!__ARCHIVES__ || tool.run.archives !== true) return undefined;
+  const { startArchives } = await import('./archives/index.ts');
+  return startArchives(tool, {
+    locale: language.locale,
+    labels: textOf(language, tool.id).labels,
+    inspect: findTool('inspect')?.fields ?? [],
+    maxBytes: Math.min(tool.limits.maxBytes, __LIMITS__.refuseAboveBytes),
+  });
+}
+
 /** The work of a tool, whose code may have come with the rest of it. */
-function operationOf({ run: { operation } }: FrameTool, scan: Scan | undefined) {
-  const operate = operation === 'ocr' ? scan?.setup.operate : operations[operation];
-  if (operate === undefined) throw new Error('The tool that reads scans was not loaded');
+function operationOf(
+  { run: { operation } }: FrameTool,
+  scan: Scan | undefined,
+  archives: Archives | undefined,
+) {
+  const operate =
+    operation === 'ocr'
+      ? scan?.setup.operate
+      : operation === 'zip' || operation === 'unzip'
+        ? archives?.setup.operate
+        : operations[operation];
+  if (operate === undefined) throw new Error('The code of this tool was not loaded');
   return operate;
 }
 
@@ -111,7 +134,7 @@ function operationOf({ run: { operation } }: FrameTool, scan: Scan | undefined) 
 function show(
   page: FrameTool,
   language: Language,
-  { variant, perf, idPhoto, scan }: Page,
+  { variant, perf, idPhoto, scan, archives }: Page,
 ): Workspace {
   const { locale } = language;
   const next = variant === undefined ? undefined : page.idPhotos?.[variant]?.next;
@@ -139,7 +162,8 @@ function show(
     maxBytes,
     startEngine: () => (session = startEngine(engineFor(tool.run))),
     ...scan?.setup,
-    operate: operationOf(tool, scan),
+    ...archives?.setup,
+    operate: operationOf(tool, scan, archives),
     ...(takesPictures(tool) ? { readPicture: look } : {}),
   });
   if (takesPictures(tool)) {
@@ -182,6 +206,7 @@ function show(
     },
     idPhoto,
     scan: scan?.mode,
+    archive: archives?.mode,
   });
   shown = workspace;
   // The condition is known while building, so that no build for production holds the panel.
@@ -243,7 +268,8 @@ function waitForShell(): void {
         const language = { locale, texts };
         const idPhoto = await idPhotoOf(tool, language, message.variant);
         const scan = await scanOf(tool, language);
-        start(tool, language, { ...message, idPhoto, scan });
+        const archives = await archivesOf(tool, language);
+        start(tool, language, { ...message, idPhoto, scan, archives });
       });
     },
   });

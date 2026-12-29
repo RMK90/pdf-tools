@@ -168,6 +168,7 @@ export default defineConfig(({ mode }) => {
       __TOOLS__: JSON.stringify(frameTools(tools, siteLocales)),
       __ID_PHOTO__: JSON.stringify(hasIdPhotos),
       __SCANS__: JSON.stringify(tools.some(({ run }) => run.recognises === true)),
+      __ARCHIVES__: JSON.stringify(tools.some(({ run }) => run.archives === true)),
       __DIAGNOSTICS__: JSON.stringify(config.siteEnv !== 'production'),
       __LIMITS__: JSON.stringify(limits),
     },

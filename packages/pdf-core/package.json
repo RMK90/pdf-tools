@@ -13,6 +13,11 @@
     "./browser": "./src/browser.ts",
     "./load-file": "./src/load-file.ts",
     "./jpeg-steps": "./src/pictures/jpeg-steps.ts",
+    "./clean-jpeg": "./src/pictures/jpeg.ts",
+    "./zip/read": "./src/zip/read/index.ts",
+    "./zip/names": "./src/zip/read/names.ts",
+    "./zip/write": "./src/zip/write/index.ts",
+    "./zip/entry-names": "./src/zip/write/names.ts",
     "./node": "./src/node.ts"
   },
   "scripts": {

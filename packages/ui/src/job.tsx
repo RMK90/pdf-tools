@@ -7,10 +7,12 @@ import { CropReportView } from './crop-report.tsx';
 import { InspectedReportView, InspectRefusal } from './inspect-tool.tsx';
 import { LettersRefusal, LettersReportView } from './letters-tool.tsx';
 import { BeforeAfter, MadeFile, MadeFiles } from './made.tsx';
+import type { ArchiveMode } from './archive-mode.ts';
 import type { IdPhotoMode } from './id-photo-mode.ts';
 import type { PhotoState } from './id-photo-plan.ts';
 import type {
   AnswerReport,
+  ArchiveInput,
   JobState,
   MadeWord,
   RedactedReport,
@@ -94,6 +96,9 @@ interface AnswerProps {
   readonly scan: ScanMode | undefined;
   /** Makes the copy that keeps some kinds. Undefined if that would remove nothing. */
   readonly onKeep: ((kinds: readonly Thing[]) => void) | undefined;
+  readonly archive: ArchiveMode | undefined;
+  /** What becomes of files that hidden data could not be taken out of. */
+  readonly onDecide: (left: NonNullable<ArchiveInput['left']>) => void;
   readonly before: Before;
   readonly onChange: () => void;
   readonly onRestart: () => void;
@@ -101,7 +106,8 @@ interface AnswerProps {
 
 /** What the work found out, when there is no file to hand over. */
 export function Answer(props: AnswerProps) {
-  const { model, report, labels, scan, onKeep, before, onChange, onRestart } = props;
+  const { model, report, labels, scan, archive, onDecide, onKeep, before, onChange, onRestart } =
+    props;
   const { t } = useLanguage();
   const title = () => {
     if (report.type === 'repair') return t(`repair.title.${report.outcome}`);
@@ -112,6 +118,8 @@ export function Answer(props: AnswerProps) {
     if (report.type === 'letters') return t('inspect.refused');
     if (report.type === 'word') return t('text.title.none');
     if (report.type === 'scan') return scan?.titleOf(report) ?? '';
+    if (report.type === 'archive' || report.type === 'unpacked')
+      return archive?.titleOf(report) ?? '';
     return report.total === 0
       ? t('compare.title.same')
       : t('compare.title.different', { count: report.total });
@@ -129,6 +137,9 @@ export function Answer(props: AnswerProps) {
       {report.type === 'word' && <WordRefusal why={report.why} labels={labels} before={before} />}
       {report.type === 'compare' && <CompareView report={report} model={model} />}
       {report.type === 'scan' && scan !== undefined && <scan.Answer report={report} />}
+      {(report.type === 'archive' || report.type === 'unpacked') && archive !== undefined && (
+        <archive.Answer report={report} onDecide={onDecide} />
+      )}
       <GoOn onChange={scan === undefined ? onChange : undefined} onRestart={onRestart} />
     </section>
   );
@@ -201,6 +212,7 @@ interface ResultProps {
   /** Of the file that was chosen, to look at beside what came of it. */
   readonly pages: PagesState | undefined;
   readonly scan: ScanMode | undefined;
+  readonly archive: ArchiveMode | undefined;
   readonly onChange: () => void;
   readonly onRestart: () => void;
   readonly onAsPictures: () => void;
@@ -213,7 +225,8 @@ interface ResultProps {
 }
 
 export function Result(props: ResultProps) {
-  const { job, labels, next, before, pages, scan, onChange, onRestart, model, onMark } = props;
+  const { job, labels, next, before, pages, scan, archive, onChange, onRestart, model, onMark } =
+    props;
   const { t, parts } = useLanguage();
   const { url, name, parts: files, report } = job;
   const listId = useId();
@@ -221,7 +234,9 @@ export function Result(props: ResultProps) {
   return (
     <section class="job" data-result="">
       <StepHeading text={title} />
-      {isRedact(report) ? (
+      {archive !== undefined ? (
+        <archive.Result job={job} />
+      ) : isRedact(report) ? (
         <RedactReportView report={report} model={model} onMark={onMark} />
       ) : isWord(report) && pages !== undefined ? (
         <WordResult {...{ report, model, pages, labels, before }} />
@@ -256,13 +271,17 @@ export function Result(props: ResultProps) {
         />
       )}
       <div class="job-end">
-        <a class="button" data-kind="main" href={url} download={name}>
-          <span>
-            <Parts
-              of={parts(files === undefined ? 'result.download' : 'result.downloadAll', { name })}
-            />
-          </span>
-        </a>
+        {archive?.hasOwnDownloads !== true && (
+          <a class="button" data-kind="main" href={url} download={name}>
+            <span>
+              <Parts
+                of={parts(files === undefined ? 'result.download' : 'result.downloadAll', {
+                  name,
+                })}
+              />
+            </span>
+          </a>
+        )}
         <GoOnWith next={next} />
         <GoOn onChange={scan === undefined ? onChange : undefined} onRestart={onRestart} />
       </div>
@@ -324,6 +343,8 @@ function ResultWords({
     case 'redact':
     case 'word':
     case 'text':
+    case 'packed':
+    case 'unpacked':
       return null;
   }
 }

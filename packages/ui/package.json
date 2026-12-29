@@ -12,6 +12,7 @@
     "./id-photo.tsx": "./src/id-photo.tsx",
     "./id-photo-plan.ts": "./src/id-photo-plan.ts",
     "./scan.tsx": "./src/scan.tsx",
+    "./archive.tsx": "./src/archive/index.tsx",
     "./photo-size-text.ts": "./src/photo-size-text.ts",
     "./resize-plan.ts": "./src/resize-plan.ts",
     "./tokens.css": "./src/tokens.css",

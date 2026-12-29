@@ -9,6 +9,8 @@ export { fillsWindow } from './workspace.tsx';
 export { mountTool, unmountTool, type ToolViewProps } from './tool-view.tsx';
 export * from './picture-crop.ts';
 export type { IdPhotoMode } from './id-photo-mode.ts';
+export type { ArchiveMode } from './archive-mode.ts';
+export { chosenThings } from './inspect-report.ts';
 export type { ScanLanguageChoice, ScanLanguageState, ScanMode } from './scan-mode.ts';
 export type { PhotoWork } from './id-photo-plan.ts';
 export * from './bates.ts';
