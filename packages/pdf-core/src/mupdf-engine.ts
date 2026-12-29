@@ -187,8 +187,8 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
     lookForWord: (id, from, time) => guard(() => part('lookForWord')(get(id), from, time)),
     stillUnreadable: (id, pages, onProgress) =>
       guard(() => part('stillUnreadable')(mupdf, inputOf(id).open, pages, onProgress)),
-    toWord: (id, onProgress) =>
-      guardAsync(() => part('toWord')(mupdf, inputOf(id).open, onProgress)),
+    toWord: (id, recognised, onProgress) =>
+      guardAsync(() => part('toWord')(mupdf, inputOf(id).open, recognised, onProgress)),
     repair: (id, onProgress) =>
       guard(() => {
         const found = damaged.get(id);

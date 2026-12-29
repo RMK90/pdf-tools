@@ -1,5 +1,10 @@
 import type * as mupdf from 'mupdf';
-import type { Letter } from '@pdf-tools/reading';
+import {
+  partsOfRecognised,
+  recognisedProblems,
+  type Letter,
+  type RecognisedPage,
+} from '@pdf-tools/reading';
 import { documentBlocks } from '../blocks/index.ts';
 import type { OnProgress } from '../engine.ts';
 import { PagesSeen, seenIn } from './look.ts';
@@ -13,13 +18,21 @@ const READING = 0.95;
 
 /**
  * A Word file of a document, opened again and held against the pages before it is handed over
- * (docs/tools/pdf-to-word.md). Each picture leaves the memory as soon as it is drawn.
+ * (docs/tools/pdf-to-word.md). Each picture leaves the memory as soon as it is drawn. A page that was read
+ * from its picture comes with that text, and without the picture (docs/tools/scan-to-word.md).
  */
 export async function toWord(
   mu: typeof mupdf,
   open: () => mupdf.PDFDocument,
+  recognised: readonly RecognisedPage[] = [],
   onProgress: OnProgress = () => undefined,
 ): Promise<WordFile> {
+  if (recognisedProblems({ languages: ['und'], pages: recognised }).length > 0)
+    throw new Error('Not as the contract says');
+  // Where nothing was read, the page stays a picture.
+  const read = new Map(
+    recognised.flatMap((page) => (page.lines.length === 0 ? [] : [[page.page, page]])),
+  );
   const seen = new PagesSeen();
   const texts: string[] = [];
   const shelf = new Map<number, NonNullable<ReturnType<PictureShelf['get']>>>();
@@ -35,12 +48,16 @@ export async function toWord(
     {
       onPage(page, parts) {
         seen.add(page, seenIn(parts));
+        const own = read.get(page);
         texts.push(
-          drawnOnce(parts.letters)
-            .map(({ text }) => text)
-            .join(''),
+          own === undefined
+            ? drawnOnce(parts.letters)
+                .map(({ text }) => text)
+                .join('')
+            : own.lines.map(({ words }) => words.map(({ text }) => text).join(' ')).join('\n'),
         );
       },
+      recognised: partsOfRecognised([...read.values()]),
       putAside(number, bytes) {
         shelf.set(number, {
           file: new Blob([bytes as Uint8Array<ArrayBuffer>]),

@@ -21,6 +21,11 @@ export interface StyledLetter extends Letter {
   readonly isItalic: boolean;
   /** Six digits as in "1f4e79". */
   readonly colour: string;
+  /**
+   * Of text that was read from a picture, whose order is known: the number of its word on the page, and its
+   * own in that word.
+   */
+  readonly read?: { readonly word: number; readonly letter: number };
 }
 
 export interface PlacedPicture {

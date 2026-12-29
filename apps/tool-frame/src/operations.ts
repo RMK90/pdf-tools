@@ -258,7 +258,7 @@ export const operations: Readonly<
   /** The engine checks the file itself, with code that shares nothing with what wrote it. */
   'pdf-to-word': async (engine, task, onProgress) => {
     const { id, name } = oneFile(task);
-    const result = await engine.toWord(id, onProgress);
+    const result = await engine.toWord(id, [], onProgress);
     if (result.outcome === 'nothing') return { report: { type: 'word', ...result } };
     const { file, differs, ...found } = result;
     return {
