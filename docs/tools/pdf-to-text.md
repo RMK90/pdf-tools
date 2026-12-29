@@ -51,6 +51,19 @@ Six was counted, on all 4,294 pages of the 56 public files:
 - The paragraph of the study on page 7: 29 of 49 words before, 49 of 49 after, and 73 of 73 with the paragraph as it was written anew in S40. On the other eight Arabic pages the correction changed no count.
 - `node scripts/public-files/texts.ts --save=<folder>` keeps the text of all these pages before a change, and `--against=<folder>` shows after it which lines came and went. Each takes well under a minute.
 
+## Text that is drawn twice
+
+Some files draw a text twice, a little apart, to make it bold or give it a shadow. It was read as "ddoollllaarrss". Now the second drawing goes before the rules see the letters, by the rule that the reader for Word has had since S40, in one place for both: `packages/pdf-core/src/text/drawn-twice.ts`, explained in `docs/tools/pdf-to-blocks.md`.
+
+Two things were added to it, for both readers:
+
+- **A second drawing that is a little wider** moves away from the first letter by letter. The report of the EIA has it 0.35 of a letter apart after a few words, and the rest of the line stayed doubled. A run that is known goes on as long as its steps grow little by little.
+- **A letter without a width that comes before its shape**, as in "في" drawn from the left, goes with that shape and not with the one before.
+
+18 of the 4,764 pages read differently: 12 of the EIA, 2 of the IPCC, 3 of the FAO and 1 of the USGS. All lines that changed were read, and five pages looked at beside their pictures. All are better. What is still doubled: short texts such as "--22..33", since fewer than three letters, or the same one again, stand over each other by chance too, and half of one line of the EIA (page 24).
+
+`compare`, `redact` and `inspect` still read every drawing (`lettersOf`): what is taken out must be what is in the file.
+
 ## Large first letters
 
 A letter of three lines stands on the last of them, and its size let it draw the line above into its own. Now it is read at the beginning of the first line beside it (`packages/reading/src/initials.ts`). It counts as one if

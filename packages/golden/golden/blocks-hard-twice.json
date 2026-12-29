@@ -1,0 +1,38 @@
+{
+  "encryption": null,
+  "metadata": {},
+  "outline": [],
+  "fields": [],
+  "attachments": [],
+  "pages": [
+    {
+      "label": "1",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "World liquid fuels production and consumption balance\nWorld liquid fuels production and consumption balance\n\nحالة األمن الغذائي في العالم\nحالة األمن الغذائي في العالم",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    }
+  ],
+  "blocks": [
+    "page 1 | places",
+    "columns 1 | ltr",
+    "paragraph | ltr start | World liquid fuels production and consumption balance",
+    "heading 1 | rtl end | حالة الأمن الغذائي في العالم"
+  ]
+}

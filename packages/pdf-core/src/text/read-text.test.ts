@@ -35,6 +35,25 @@ test('every page has its text, and the progress goes up to the end', () => {
   expect(shares).toEqual(shares.toSorted((one, other) => one - other));
 });
 
+test('a text that is drawn twice, a little apart, comes once', () => {
+  const drawn = (text: string, x: number, y: number) =>
+    `1 0 0 1 ${String(x)} ${String(y)} Tm (${text}) Tj`;
+  const twice = [
+    drawn('dollars per gallon', 50, 200),
+    drawn('dollars per gallon', 53, 199),
+    // Two labels of a chart that only cover each other in part are two.
+    drawn('1213', 50, 150),
+    drawn('2413', 50.7, 149.3),
+  ];
+  const file = pageWith(`BT /F1 12 Tf ${twice.join(' ')} ET`);
+  const { pages } = read(file);
+  expect(pages[0]?.split('\n')[0]).toBe('dollars per gallon');
+  // What is taken out of a file has to be what is in it: every drawing.
+  const page = mupdf.Document.openDocument(file, 'application/pdf').loadPage(0);
+  const all = lettersOf(page).map(({ text }) => text);
+  expect(all.join('').match(/dollars/g)).toHaveLength(2);
+});
+
 test('Arabic comes in the order in which it is read', () => {
   const { pages } = read(collect(generateArabicPdf(arabicLines, 'letters')));
   expect(pages[0]).toContain(arabicLines[0]?.source);

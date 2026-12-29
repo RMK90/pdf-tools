@@ -43,6 +43,21 @@ export const hardPages: readonly HardPage[] = [
       { seen: `+41 22 338 91 11${seen('الهاتف: ')}`, x: 60, y: 660 },
     ],
   },
+  {
+    // A text and its second drawing, which is a little wider: at the end of the line they are far apart.
+    name: 'twice',
+    pieces: [
+      { seen: 'World liquid fuels production and consumption balance', x: 60, y: 720, size: 12 },
+      {
+        seen: 'World liquid fuels production and consumption balance',
+        x: 61,
+        y: 719.6,
+        size: 12.4,
+      },
+      { seen: seen('حالة الأمن الغذائي في العالم'), x: 60, y: 690, size: 14 },
+      { seen: seen('حالة الأمن الغذائي في العالم'), x: 60, y: 690, size: 14 },
+    ],
+  },
 ];
 
 /** The pieces drawn with a font that is in the file, one after the other. */

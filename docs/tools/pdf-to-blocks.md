@@ -37,7 +37,7 @@ What looks like a table and is none: contents (its pages go up, Roman ones too),
 
 ## Text that is drawn twice
 
-Some files draw a text twice, a little apart, to make it bold or give it a shadow. `packages/pdf-core/src/blocks/drawn-twice.ts` takes the second drawing away before anything else reads the letters. Only a run counts: three letters or more with the same step to the same letters before, to the end of the word. So "ll" and "لل" stay, and so do two numbers that cover each other in part. `node scripts/spikes/word/drawn-twice.ts` lists what goes: 6,943 letters on 36 pages of 10 public files.
+Some files draw a text twice, a little apart, to make it bold or give it a shadow. `packages/pdf-core/src/text/drawn-twice.ts` takes the second drawing away before anything else reads the letters. Only a run counts: three letters or more with the same step to the same letters before, to the end of the word. So "ll" and "لل" stay, and so do two numbers that cover each other in part. A second drawing that is a little wider than the first goes as well, since its steps grow little by little. `pdf-to-text` has the same rule. `node scripts/spikes/word/drawn-twice.ts` lists what goes: 10,156 letters on 36 pages of 10 public files.
 
 ## Pictures
 
