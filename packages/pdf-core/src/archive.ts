@@ -13,8 +13,9 @@ export interface ArchiveFile {
 export function zipFiles(files: readonly ArchiveFile[]): Blob {
   const entries: Zippable = {};
   for (const { name, bytes } of files) entries[unique(name, entries)] = [bytes, { level: 0 }];
-  // fflate dates entries now unless told otherwise; a fixed date says nothing about the device.
-  const archive = zipSync(entries, { mtime: new Date('1980-01-01T00:00:00Z') });
+  // fflate dates entries now unless told otherwise; a fixed date says nothing about the device. It is the
+  // first day that a ZIP can name, where the device is: in UTC it would be 1979 in all of America.
+  const archive = zipSync(entries, { mtime: new Date(1980, 0, 1) });
   return blobOf(archive, 'application/zip');
 }
 
