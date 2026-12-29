@@ -52,4 +52,4 @@ In an Arabic line "2030-2021" is what the eye sees of a range typed as "2021-203
 | Time and memory, in about a minute, alone on the computer | `node scripts/bench/recognise.ts` |
 | Record `fixtures/recognised/` again after a change of the reading | `node fixtures/recognised/make.ts`, then Prettier |
 
-References for the study's Arabic pages were read by a model and are not yet checked by a person. Still missing: real Arabic scans and phone photos. The "photos" of the study are made by a script.
+Counted again in S40 with the corrected references: the same 9.7, 12.3 and 20.8% of words missing on clean, poor and made photo pages. References for the study's Arabic pages were read by a model. The owner checked them on 29 December 2026: six are right, three were written anew (S40) and **wait for a second look**. Still missing: real Arabic scans and phone photos. The "photos" of the study are made by a script.

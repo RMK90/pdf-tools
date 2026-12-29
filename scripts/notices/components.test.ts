@@ -1,5 +1,10 @@
 import { expect, test } from 'vitest';
-import { findComponentViolations, parseComponents, parseCreditLines } from './components.ts';
+import {
+  findComponentViolations,
+  parseComponents,
+  parseCreditLines,
+  type Component,
+} from './components.ts';
 
 const register = `# Register
 
@@ -20,6 +25,12 @@ Text before the table.
 | MuPDF | \`AGPL-3.0-or-later\` | \`LICENSE\` | Headers |
 | Cipher | \`LicenseRef-Cipher\` | \`docs/notices/a.txt\`, \`docs/notices/b.txt\` | Header |
 
+## Contents of the Tesseract binary
+
+| Part | Licence | Notices | Evidence |
+| --- | --- | --- | --- |
+| Reader | \`MIT\`, chosen over another | \`docs/notices/c.txt\` | Header |
+
 ## Next section
 
 | Part | Licence | Notices | Evidence |
@@ -28,7 +39,7 @@ Text before the table.
 `;
 
 const policy = {
-  allowed: ['AGPL-3.0-or-later'],
+  allowed: ['AGPL-3.0-or-later', 'MIT'],
   allowedExceptions: [],
   overrides: [],
   components: [
@@ -41,14 +52,16 @@ const policy = {
   ],
 };
 
-test('reads the components of the binary, and only those', () => {
+test('reads the components of both binaries, and only those', () => {
   expect(parseComponents(register)).toEqual([
-    { name: 'MuPDF', licence: 'AGPL-3.0-or-later', notices: ['LICENSE'] },
+    { binary: 'MuPDF', name: 'MuPDF', licence: 'AGPL-3.0-or-later', notices: ['LICENSE'] },
     {
+      binary: 'MuPDF',
       name: 'Cipher',
       licence: 'LicenseRef-Cipher',
       notices: ['docs/notices/a.txt', 'docs/notices/b.txt'],
     },
+    { binary: 'Tesseract', name: 'Reader', licence: 'MIT', notices: ['docs/notices/c.txt'] },
   ]);
 });
 
@@ -57,8 +70,10 @@ test('refuses a component without a notice file', () => {
   expect(() => parseComponents(broken)).toThrow(/MuPDF/);
 });
 
-test('refuses a register without the table', () => {
+test('refuses a register without one of the tables', () => {
   expect(() => parseComponents('# Register')).toThrow(/Contents of the MuPDF binary/);
+  const [one = ''] = register.split('## Contents of the Tesseract');
+  expect(() => parseComponents(one)).toThrow(/Contents of the Tesseract binary/);
 });
 
 test('reads the credit lines', () => {
@@ -74,8 +89,12 @@ test('a component needs an allowed licence or its own override', () => {
 });
 
 test('an override covers only its exact component and licence', () => {
-  const other = [{ name: 'Other', licence: 'LicenseRef-Cipher', notices: ['a'] }];
-  const changed = [{ name: 'Cipher', licence: 'SSPL-1.0', notices: ['a'] }];
+  const other: Component[] = [
+    { binary: 'MuPDF', name: 'Other', licence: 'LicenseRef-Cipher', notices: ['a'] },
+  ];
+  const changed: Component[] = [
+    { binary: 'MuPDF', name: 'Cipher', licence: 'SSPL-1.0', notices: ['a'] },
+  ];
   expect(findComponentViolations(other, policy)).toEqual(other);
   expect(findComponentViolations(changed, policy)).toEqual(changed);
 });

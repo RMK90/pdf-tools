@@ -17,6 +17,7 @@ import { brokenArabicPdf, brokenKinds } from '../../../fixtures/broken-arabic.ts
 import { harderCases, hiddenCases, innocentCases, layerCases } from '../../../fixtures/hidden.ts';
 import { damageCases } from '../../../fixtures/damage-cases.ts';
 import { fieldsPng, photoJpeg } from '../../../fixtures/pictures.ts';
+import { printedPages, printedPdf } from '../../../fixtures/printed-page.ts';
 import { AWKWARD_PASSWORD, fixture, fixtures } from '../../../fixtures/index.ts';
 import { layerCases as textLayers } from '../../../fixtures/text-layer.ts';
 import type { Operation, PlannedPage, SuiteInput } from './suite.ts';
@@ -246,6 +247,12 @@ export const goldenCases: readonly GoldenCase[] = [
     name: `repair-arabic-${kind.name}`,
     operation: { type: 'repair-arabic' },
     inputs: () => [{ bytes: brokenArabicPdf(kind) }],
+  })),
+  // Whole pages as Chrome prints them on A4: paragraphs in Cairo, and one with a table and a list.
+  ...printedPages.map((page): GoldenCase => ({
+    name: `repair-arabic-printed-${page.name}`,
+    operation: { type: 'repair-arabic' },
+    inputs: () => [{ bytes: printedPdf(page) }],
   })),
   ...['text-arabic', 'geometry', 'forms', 'encrypted-aes-256'].map((name): GoldenCase => ({
     name: `repair-arabic-${name.replace('text-', 'not-in-file-')}`,

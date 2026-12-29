@@ -65,10 +65,18 @@ The saved copy is opened again (`check.ts`). There is no file unless all of this
 
 A signature goes, as in `inspect`: it would no longer hold. How it looks on the page stays. The password stays.
 
+## The bytes of the file
+
+**Every byte of the file stays, and what changed stands behind it** (S40). Written anew, each number of a file is rounded by the engine to what it can hold itself: the page box of Chrome's A4, `594.95996 841.91998`, came back as `594.95999 841.92`. PDFium drew both the same to the pixel. Poppler reads such numbers more exactly, and at 300 dpi drew one line of a page in Cairo and three of one in Noto Naskh about a pixel off. With the old bytes kept it draws them the same.
+
+- The old tables and labels are therefore still in the file, and nothing leads to them. `inspect` calls that an earlier version, rightly. The tool promises to repair, not to remove.
+- Written anew as a whole are a locked file (D-043), one whose signature goes, and one that the engine had to mend on opening.
+- The golden files say `own bytes kept` for each case.
+
 ## Tests
 
-- `fixtures/broken-arabic.ts` makes a file for each kind of trouble. Golden cases: `repair-arabic-*`.
-- `node scripts/public-files/arabic.ts` repairs the nine public Arabic files and counts right words in Chrome, Firefox and `pdf-to-text`. It fails when a count falls. About 70 seconds, never in CI. **Its paragraphs have not been checked by a person yet.**
+- `fixtures/broken-arabic.ts` makes a file for each kind of trouble, and `fixtures/printed-page.ts` whole pages as Chrome prints them on A4: paragraphs in Cairo, and one with a heading, a table and a list. Golden cases: `repair-arabic-*`.
+- `node scripts/public-files/arabic.ts` repairs the nine public Arabic files and counts right words in Chrome, Firefox and `pdf-to-text`. It fails when a count falls. Never in CI. It counts numbers with their signs beside words, and repairs the files side by side, so it takes about 40 seconds. Its paragraphs: The owner checked them on 29 December 2026: six are right, three were written anew (S40) and **wait for a second look**. No page quotes the counts until then.
 - The state without a copy after a failed check is tested in the engine only. No file is known that leads there.
 
 ## Languages

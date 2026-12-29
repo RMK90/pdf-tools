@@ -45,7 +45,7 @@ Every letter of a page is in a block or in `leftOut`. `scripts/spikes/word/reade
 
 ## How right it is
 
-`truth.json` was written by a model from pictures of the pages. **It is not yet checked by a person.** Nor are the paragraphs behind the words that are right.
+`truth.json` was written by a model from pictures of the pages. **It is not yet checked by a person**: the page for that is made (S40). The nine paragraphs behind the words that are right are checked, but for three that wait for a second look.
 
 The 20 files of the study, beside its prototype with tags first. The rules were made with these files, so this is the best case:
 
@@ -98,4 +98,6 @@ The first writes the blocks of every file into the folder and counts letters, in
 - The logo of a header stays, as a picture.
 - A picture made of several layers comes as several pictures.
 - The brackets ﴾ and ﴿ come as round ones.
+- In an Arabic table, a cell that holds only a number with a percent sign gives it as it is seen, "%8" for "8%". Found by the count of numbers and signs of S40: 11 of 14 on our own Arabic pages, 14 of 14 on the English ones.
+- 108 of 116,372 Arabic words of `cb4474ar` have fifteen letters or more, and most are several words without their spaces, a third of them on page 237.
 - Notes at the foot of a page are paragraphs at its end.

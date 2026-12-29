@@ -9,7 +9,8 @@ Question: why does Arabic text copy or search badly although the page looks righ
 ## How it was measured
 
 - The 9 Arabic files among the 56 public ones (`scripts/public-files/`), one page of each. Nine files show what happens, not how common it is.
-- The reference is a paragraph of 31 to 58 words per page, written down from the picture of the page by the model that made this study. **A person who reads Arabic should check it before a tool is built.**
+- The reference is a paragraph of 43 to 88 words per page, written down from the picture of the page by the model that made this study. The owner checked the nine paragraphs on 29 December 2026: six are right, and those of A75/1, `p1ar` and WIPO 450 were written anew (S40) and **wait for a second look**. No public page quotes these counts until then.
+- **Counted twice since S40:** words, and numbers with their signs (%, / and -) in the order they are read. "10/75" for "75/10" is right as words and wrong as a number.
 - A word counts as right when it stands in the text that comes out. Vowel marks and stretching signs are left out.
 - Readers: the viewer of Chromium, asked for its own selection; PDFium 5.16, its engine, for the counts (the two gave the same letters on 7 of the 9 pages, and on the other two the page was not found as one piece in the copy of the whole file); our `pdf-to-text`; `pdftotext` of Xpdf 4.06.
 - Search was measured as "is the word in the text that the engine has". The search field of the viewer itself cannot be operated by a script. Acrobat, Firefox and Safari were **not** measured.
@@ -33,22 +34,20 @@ Question: why does Arabic text copy or search badly although the page looks righ
 
 ## The public files
 
-Words of the paragraph that come out right, in per cent. "After" is the repair described below.
+Words of the paragraph that come out right, in per cent, measured again in S40 with the tool as it is. "After" is its repair. Chromium and ours have changed nothing else since but the correction of `pdf-to-text` for WIPO 450, which had 59 in S37.
 
 | File | What is wrong | Chromium | After | Ours | After |
 | --- | --- | --- | --- | --- | --- |
-| WHO constitution | no table | 0 | 95 | 0 | 95 |
-| WHO A75/1 | four signs without an entry | 83 | 83 | 83 | 83 |
-| WHO A76/4 | stretching sign written as ي (624 times on the page), pairs | 61 | 92 | 73 | 94 |
-| FAO `ca9692ar` | pairs, and لى and ير that lost a letter | 63 | 100 | 93 | 100 |
+| WHO constitution | no table | 0 | 100 | 0 | 100 |
+| WHO A75/1 | four signs without an entry | 76 | 76 | 74 | 74 |
+| WHO A76/4 | stretching sign written as ي (624 times on the page), pairs | 60 | 94 | 71 | 96 |
+| FAO `ca9692ar` | pairs, and لى and ير that lost a letter | 64 | 100 | 93 | 100 |
 | FAO `cb4474ar` | the same | 59 | 95 | 93 | 100 |
-| IRS `p1ar` | pairs | 71 | 94 | 100 | 100 |
+| IRS `p1ar` | pairs | 68 | 97 | 100 | 100 |
 | USCIS `M-618-a` | pairs, Latin words turned round | 98 | 100 | 100 | 100 |
-| WIPO 450 | pairs | 91 | 95 | **59** | 59 |
+| WIPO 450 | pairs | 90 | 96 | 100 | 100 |
 | WIPO 909 | letters apart, pairs | 40 | 64 | 86 | 86 |
-| **Middle of all** (mean) | | **63** | **91** | **76** | **91** |
-
-Words found by search in Chromium's engine: 63% before and 90% after, in the mean.
+| **Middle of all** (mean) | | **62** | **91** | **80** | **95** |
 
 **Our own fault:** on that page of WIPO 450 `pdf-to-text` mixes the letters of several lines into one unreadable line, where Xpdf reads all words right. The cause: large letters of 372 points stand behind the text as decoration. `rowsOf` in `packages/reading/src/lines.ts` takes letters for one line when they are apart by up to a third of the size of the **larger** one, here 130 points. Correction: hold that against the smaller one too, for example no more than three times its size. Half an hour with a test. Not done here, since this was to be a study. **Corrected in S38:** all 49 words. The limit is six times the size, not three: with three, seven pages of that file still mix.
 
@@ -103,22 +102,37 @@ Measured in S38 with the finished engine. Whole files were repaired, and the sam
 | Letters apart | 0 to 0 | 0 to 0 | 0 to 0 |
 | Written from the right, letter by letter | 3 to 6 | 0 to 0 | 7 to 7 |
 
-**The public files**, words of the paragraph that come out right, in per cent (`node scripts/public-files/arabic.ts`). **These paragraphs have not been checked by a person yet**, so every number here rests on what a model read from the pictures:
+**The public files**, words of the paragraph that come out right, in per cent (`node scripts/public-files/arabic.ts`). The owner checked the nine paragraphs on 29 December 2026: six are right, and those of A75/1, `p1ar` and WIPO 450 were written anew (S40) and **wait for a second look**. No public page quotes these counts until then. Measured again in S40:
 
 | File | Chrome | Firefox | Ours | Letters repaired in the whole file |
 | --- | --- | --- | --- | --- |
 | WHO constitution | 0 to 100 | 0 to 96 | 0 to 100 | 20,280 of 27,728 |
-| WHO A75/1 | 84 to 84 | 16 to 16 | 84 to 84 | none, 142 unreadable |
-| WHO A76/4 | 62 to 92 | 50 to 81 | 73 to 94 | 33,811 of 198,665 |
+| WHO A75/1 | 76 to 76 | 41 to 41 | 74 to 74 | none, 142 unreadable |
+| WHO A76/4 | 60 to 94 | 50 to 81 | 71 to 96 | 33,811 of 198,665 |
 | FAO `ca9692ar` | 64 to 100 | 64 to 69 | 93 to 100 | 49,607 of 1,063,853, 133 unreadable |
 | FAO `cb4474ar` | 59 to 95 | 45 to 48 | 93 to 100 | 39,647 of 828,857, 110 unreadable (119 before S39) |
-| IRS `p1ar` | 71 to 95 | 76 to 79 | 100 to 100 | 491 of 10,102 |
+| IRS `p1ar` | 68 to 97 | 68 to 73 | 100 to 100 | 491 of 10,102 |
 | USCIS `M-618-a` | 98 to 100 | 98 to 100 | 100 to 100 | 2,279 of 150,195 |
-| WIPO 450 | 90 to 94 | 96 to 100 | 100 to 100 | 374 of 27,629 |
+| WIPO 450 | 90 to 96 | 95 to 100 | 100 to 100 | 374 of 27,629 |
 | WIPO 909 | 40 to 64 | 66 to 80 | 86 to 86 | 581 of 55,760 |
-| **Mean** | **63 to 92** | **57 to 74** | **81 to 96** | |
+| **Mean** | **62 to 91** | **59 to 76** | **80 to 95** | |
 
-Ours already holds the correction of `pdf-to-text` of S38 for WIPO 450, which gave 59 before. Without it the mean is 76 to 91.
+**Numbers and signs** of the same paragraphs, before and after, or once where nothing changed:
+
+| File | Of | Chrome | Firefox | Ours |
+| --- | --- | --- | --- | --- |
+| WHO constitution | 1 | 0 to 1 | 0 to 1 | 0 to 1 |
+| WHO A75/1 | 11 | 2 | 11 | 7 |
+| WHO A76/4 | 1 | 0 | 0 | 0 to 1 |
+| FAO `ca9692ar` | 7 | 7 | 7 | 7 |
+| FAO `cb4474ar` | 3 | 2 | 2 | 3 |
+| IRS `p1ar` | 2 | 2 | 2 | 2 |
+| USCIS `M-618-a` | 0 | | | |
+| WIPO 450 | 1 | 1 | 1 | 1 |
+| WIPO 909 | 1 | 1 | 1 | 1 |
+
+- 27 in all, 11 of them in one paragraph: this shows kinds of faults, not how common they are.
+- **A75/1 shows "10/75" where its number is typed "75/10".** Chrome and ours give what the eye sees. pdf.js gives the order in which the file wrote it.
 
 - No count fell, in any file or reader. The script fails if one ever does.
 - **Firefox turns pairs round too**, as Chrome does, and the same single sign cures it.
@@ -133,7 +147,7 @@ The question left open above: would a label (`ActualText`) around a word or a li
 
 **Answer: no.** Only Chrome reads such labels, and it reads them in a way that would harm others.
 
-Right words of the 50 of the paragraph, in per cent. **The paragraph has not been checked by a person yet.**
+Right words of the 50 of the paragraph, in per cent. The owner checked the paragraph and found it right (S40).
 
 | WIPO 909 | Chrome | Firefox | Ours |
 | --- | --- | --- | --- |

@@ -47,7 +47,7 @@ Six was counted, on all 4,294 pages of the 56 public files:
 
 - Of the 19 pages, 14 are in WIPO 450. Their lines can be read again, and the numbers of pages stand apart from the decoration. On page 3 two columns that came one after the other now come as cells of a row.
 - Outside of it a mixed line of PLOS Medicine can be read. In the report of the USGS the dot of a legend stands above its word. Three pages of the NASA scan hold signs without a meaning, before and after.
-- The paragraph of the study on page 7: 29 of 49 words before, 49 of 49 after. On the other eight Arabic pages the count is the same. The paragraphs are not yet checked by a person.
+- The paragraph of the study on page 7: 29 of 49 words before, 49 of 49 after, and 73 of 73 with the paragraph as it was written anew in S40. On the other eight Arabic pages the correction changed no count.
 - `node scripts/public-files/texts.ts --save=<folder>` keeps the text of all these pages before a change, and `--against=<folder>` shows after it which lines came and went. Each takes well under a minute.
 
 ## Slanted text

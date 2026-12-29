@@ -66,6 +66,7 @@
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
+    "@expo-google-fonts/cairo": "0.4.2",
     "@pdf-tools/config": "workspace:*",
     "@pdf-tools/frame-protocol": "workspace:*",
     "@pdf-tools/golden": "workspace:*",

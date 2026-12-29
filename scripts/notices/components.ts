@@ -1,25 +1,33 @@
 import type { PolicyFile } from '../licences/evaluate.ts';
 import { isLicenceAllowed } from '../licences/spdx.ts';
 
+/** The binaries of others that we ship. Each has a table in docs/THIRD_PARTY.md. */
+export const binaries = ['MuPDF', 'Tesseract'] as const;
+export type Binary = (typeof binaries)[number];
+
 /** Something compiled into a binary that we ship, so no package manager knows about it. */
 export interface Component {
+  readonly binary: Binary;
   readonly name: string;
   readonly licence: string;
   /** Files that hold the texts to ship, relative to the repository. */
   readonly notices: readonly string[];
 }
 
-const COMPONENTS = 'Contents of the MuPDF binary';
 const CREDITS = 'Credit lines';
 
-/** Reads the table of compiled-in parts from docs/THIRD_PARTY.md. */
-export function parseComponents(register: string): Component[] {
-  const rows = section(register, COMPONENTS)
+/** Reads the tables of compiled-in parts from docs/THIRD_PARTY.md. */
+export const parseComponents = (register: string): Component[] =>
+  binaries.flatMap((binary) => componentsOf(register, binary));
+
+function componentsOf(register: string, binary: Binary): Component[] {
+  const heading = `Contents of the ${binary} binary`;
+  const rows = section(register, heading)
     .split('\n')
     .filter((line) => line.startsWith('|'))
     .slice(2)
     .map((line) => line.split('|').map((cell) => cell.trim()));
-  if (rows.length === 0) throw new Error(`"${COMPONENTS}" has no table`);
+  if (rows.length === 0) throw new Error(`"${heading}" has no table`);
 
   return rows.map(([, name = '', licenceCell = '', noticeCell = '']) => {
     const [licence] = codeSpans(licenceCell);
@@ -27,7 +35,7 @@ export function parseComponents(register: string): Component[] {
     if (licence === undefined || notices.length === 0) {
       throw new Error(`"${name}" needs a licence and a notice file`);
     }
-    return { name, licence, notices };
+    return { binary, name, licence, notices };
   });
 }
 

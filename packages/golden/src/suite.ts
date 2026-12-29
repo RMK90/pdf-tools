@@ -273,6 +273,7 @@ export async function runOperation(
     const repaired = [
       `${result.outcome} | ${String(repairs)} of ${String(letters)} letters in ${String(fonts)} fonts`,
       `unreadable | ${String(unreadable)}`,
+      `own bytes kept | ${(await beginsWith(file, input?.bytes)) ? 'yes' : 'no'}`,
       ...examples.map(({ before, after }) => `"${before}" > "${after}"`),
     ];
     return { snapshot: { ...snapshot, repaired }, picture };
@@ -434,4 +435,10 @@ async function resultOf(
     case 'compress-to-size':
       return engine.open((await engine.compressToSize(first, operation.settings)).file, password);
   }
+}
+
+/** Whether a file is another one with more behind it. */
+async function beginsWith(file: Blob, bytes: Uint8Array = new Uint8Array()): Promise<boolean> {
+  const start = new Uint8Array(await file.slice(0, bytes.length).arrayBuffer());
+  return start.length === bytes.length && start.every((value, at) => value === bytes[at]);
 }

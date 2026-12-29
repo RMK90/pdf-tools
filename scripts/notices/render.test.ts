@@ -4,8 +4,8 @@ import { renderNotices } from './render.ts';
 const notices = renderNotices({
   creditLines: ['Credit one.', 'Credit two.'],
   components: [
-    { name: 'Font code', licence: 'FTL', texts: ['Font terms'] },
-    { name: 'Two parts', licence: 'MIT', texts: ['Part one', 'Part two'] },
+    { binary: 'MuPDF', name: 'Font code', licence: 'FTL', texts: ['Font terms'] },
+    { binary: 'Tesseract', name: 'Two parts', licence: 'MIT', texts: ['Part one', 'Part two'] },
   ],
   packages: [
     { name: 'b', version: '1.0.0', licence: 'MIT', texts: ['MIT, copyright B'] },
@@ -23,6 +23,12 @@ test('credit lines come first, unchanged', () => {
 test('every component is named with its licence and all of its texts', () => {
   expect(notices).toMatch(/Font code \(FTL\)[\s\S]*Font terms/);
   expect(notices).toMatch(/Two parts \(MIT\)[\s\S]*Part one[\s\S]*Part two/);
+});
+
+test('each part stands under its own binary', () => {
+  const [first = '', second = ''] = notices.split('PART 2');
+  expect(first).toContain('Font code');
+  expect(second).toMatch(/Tesseract[\s\S]*Two parts[\s\S]*PART 3: Packages/);
 });
 
 test('packages with the same text share one copy', () => {

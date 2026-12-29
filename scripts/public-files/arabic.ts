@@ -1,9 +1,10 @@
+import { fork } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import * as mupdf from 'mupdf';
 import { bytesSource, createMupdfEngine } from '../../packages/pdf-core/src/node.ts';
 import { readers, textsOf, type Texts } from '../spikes/arabic-text/readers.ts';
-import { rightWords, wordsIn } from './arabic-words.ts';
+import { numbersIn, rightNumbers, rightWords, wordsIn } from './arabic-words.ts';
 
 /**
  * Repairs the nine Arabic ones of the public files as a whole, and counts how many words of a paragraph
@@ -14,7 +15,10 @@ import { rightWords, wordsIn } from './arabic-words.ts';
  *
  * It needs the files of "fetch.ts", the reader in scripts/spikes/arabic-text (see firefox.mjs there) and
  * the paragraphs, which are not in the repository. They were written down from pictures of the pages by a
- * model. **No person has checked them yet**, so every count here rests on that.
+ * model. The owner checked them on 29 December 2026: six are right, and WHA75, p1ar and pub-450 were
+ * written anew after that (S40). **Those three wait for the owner's second look.**
+ *
+ * Counted twice: words, and numbers with their signs (%, / and -) in the order they are read.
  */
 const root = path.resolve(import.meta.dirname, '../..');
 const folder = process.env.PUBLIC_FILES ?? path.join(root, 'public-files');
@@ -23,14 +27,26 @@ const paragraphs = process.env.ARABIC_WORDS ?? path.join(root, 'arabic-check/s37
 /** Right words after the repair on 29 December 2026, in the order of the readers. Raise them, never lower. */
 const least: Readonly<Record<string, readonly [number, number, number]>> = {
   constitution: [49, 47, 49],
-  WHA75: [26, 5, 26],
-  WHA76: [48, 42, 49],
+  WHA75: [41, 22, 40],
+  WHA76: [49, 42, 50],
   ca9692ar: [58, 40, 58],
   cb4474ar: [42, 21, 44],
-  p1ar: [36, 30, 38],
+  p1ar: [85, 64, 88],
   'M-618': [53, 53, 53],
-  'pub-450': [46, 49, 49],
+  'pub-450': [70, 73, 73],
   'pub-909': [32, 40, 43],
+};
+
+/** The same for numbers and signs. */
+const leastNumbers: Readonly<Record<string, readonly [number, number, number]>> = {
+  constitution: [1, 1, 1],
+  WHA75: [2, 11, 7],
+  WHA76: [0, 0, 1],
+  ca9692ar: [7, 7, 7],
+  cb4474ar: [2, 2, 3],
+  p1ar: [2, 2, 2],
+  'pub-450': [1, 1, 1],
+  'pub-909': [1, 1, 1],
 };
 
 /** A paragraph and the page it is on, from 0, by a part of the name of its file. */
@@ -51,10 +67,17 @@ function onePage(file: Uint8Array, page: number): Uint8Array {
   }
 }
 
-const engine = createMupdfEngine();
-const files: Uint8Array[] = [];
-const lines: string[] = [];
-for (const [key, [, page]] of Object.entries(wanted)) {
+interface Work {
+  readonly line: string;
+  readonly examples: readonly string[];
+  readonly before: Uint8Array;
+  readonly after: Uint8Array;
+}
+
+/** Repairs one file as a whole. Each has a process of its own, or the long ones would wait for one another. */
+async function repairOne(key: string): Promise<Work> {
+  const engine = createMupdfEngine();
+  const page = wanted[key]?.[1] ?? 0;
   const name = names.find((one) => one.includes(key)) ?? '';
   const before = new Uint8Array(readFileSync(path.join(folder, name)));
   const id = engine.open(bytesSource(before));
@@ -66,11 +89,40 @@ for (const [key, [, page]] of Object.entries(wanted)) {
   const after =
     result.outcome === 'done' ? new Uint8Array(await result.file.arrayBuffer()) : before;
   const size = `${((after.length / before.length) * 100).toFixed(1)}%`;
-  lines.push(`| ${[key, letters, repairs, fonts, unreadable, size].join(' | ')} |`);
-  if (process.argv.includes('--words'))
-    lines.push(...examples.map((words) => `  ${words.before} > ${words.after}`));
-  files.push(onePage(before, page), onePage(after, page));
+  return {
+    line: `| ${[key, letters, repairs, fonts, unreadable, size].join(' | ')} |`,
+    examples: examples.map((words) => `  ${words.before} > ${words.after}`),
+    before: onePage(before, page),
+    after: onePage(after, page),
+  };
 }
+
+const [, , own] = process.argv;
+if (process.send !== undefined && own !== undefined) {
+  const work = await repairOne(own);
+  await new Promise((resolve) => process.send?.(work, resolve));
+  process.disconnect?.();
+  process.exit();
+}
+
+const works = await Promise.all(
+  Object.keys(wanted).map(
+    (key) =>
+      new Promise<Work>((resolve, reject) => {
+        const child = fork(import.meta.filename, [key], { serialization: 'advanced' });
+        let work: Work | undefined;
+        child.on('message', (message) => (work = message as Work));
+        child.on('exit', () => {
+          if (work === undefined) reject(new Error(`${key} was not repaired`));
+          else resolve(work);
+        });
+      }),
+  ),
+);
+const files = works.flatMap(({ before, after }) => [before, after]);
+const lines = works.flatMap(({ line, examples }) =>
+  process.argv.includes('--words') ? [line, ...examples] : [line],
+);
 
 const texts = await textsOf(files);
 let fell = 0;
@@ -98,13 +150,30 @@ for (const [at, [key, [paragraph]]] of Object.entries(wanted).entries()) {
   });
   console.log(`| ${key} | ${cells.join(' | ')} |`);
 }
+const numberCells = Object.entries(wanted).map(([key, [paragraph]], at) => {
+  const numbers = numbersIn(paragraph);
+  const cells = readers.map((reader, column) => {
+    const [before, after] = [at * 2, at * 2 + 1].map(
+      (one) => rightNumbers(numbers, texts[one]?.[reader] ?? '').right,
+    ) as [number, number];
+    if (after < before || after < (leastNumbers[key]?.[column] ?? 0)) fell++;
+    return before === after ? String(after) : `${String(before)} to ${String(after)}`;
+  });
+  return `| ${key} | ${String(numbers.length)} | ${cells.join(' | ')} |`;
+});
 const means = sums.map((sum) => sum.map((share) => Math.round(share)).join(' to '));
 console.log(`| Mean | ${means.join(' | ')} |\n`);
+console.log(
+  `| Right numbers and signs | Of | ${readers.join(' | ')} |\n| --- | --- |${' --- |'.repeat(readers.length)}`,
+);
+console.log(`${numberCells.join('\n')}\n`);
 console.log(
   '| Whole file | Letters | Repaired | Fonts | Unreadable | Size after |\n| --- | --- | --- | --- | --- | --- |',
 );
 console.log(lines.join('\n'));
-console.log('\nThe paragraphs have not been checked by a person yet.');
+console.log(
+  '\nWHA75, p1ar and pub-450 were written anew in S40, and wait for the second look of the owner.',
+);
 if (fell > 0) {
   console.error(`${String(fell)} counts are lower than they were.`);
   process.exitCode = 1;

@@ -30,7 +30,7 @@ Scripts: `scripts/spikes/ocr/`, with packages of their own. Every engine, model 
 - **bad**, like a poor scan: turned by 1.5 degrees, blurred, grey instead of black on white, noise, JPEG of quality 50.
 - **photo**, 200 dpi only: seen at an angle, bent, shaded, blurred, noise, JPEG. It is harsher than a careful photo with a new phone and proves nothing about one.
 
-**How good the Arabic references are.** Share of the words of the paragraph of S37 that stand in the reference: 100% on eight pages, 86% on `pub-909`, whose file has spaces inside words. The paragraphs of S37 were read by a model. **Everything that rests on them, the column "paragraph", is not yet checked by a person.** Signs that the repair could not name were filled in by hand from the picture on three pages (`refs.mjs`).
+**How good the Arabic references are.** Share of the words of the paragraph of S37 that stand in the reference: 100% on seven pages, 86% on WIPO 909, whose file has spaces inside words, and less on A75/1, where the paragraph now holds the numbers of documents, which the file glues to the word before. The paragraphs of S37 were read by a model. The owner checked them on 29 December 2026: six are right, three were written anew (S40) and **wait for a second look**. Every Arabic count here was made again in S40 from the kept results, with those paragraphs and with what `pdf-to-text` reads now. Signs that the repair could not name were filled in by hand from the picture on three pages (`refs.mjs`).
 
 **Counting** (`score.ts`):
 
@@ -45,28 +45,28 @@ Scripts: `scripts/spikes/ocr/`, with packages of their own. Every engine, model 
 
 ### Tesseract.js 7, default data
 
-| Pages | dpi | State | Letters wrong | In order | Words missing | Numbers missing | Paragraph, words missing |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Arabic public | 150 | clean | 4.0 | 12.0 | 11.3 | 30.8 | 6.6 |
-| | 150 | bad | 6.4 | 19.8 | 18.8 | 35.8 | 10.4 |
-| | 200 | clean | **3.1** | 12.0 | **9.8** | 28.9 | **3.5** |
-| | 200 | bad | 5.8 | 14.8 | 15.8 | 34.6 | 6.1 |
-| | 200 | photo | 42.2 | 66.6 | 70.8 | 78.6 | 64.4 |
-| | 300 | clean | 3.4 | 11.8 | 10.9 | 34.0 | 5.0 |
-| | 300 | bad | 4.5 | 15.4 | 13.4 | 32.7 | 9.2 |
-| Arabic made | 150 | clean | 6.7 | 6.9 | 7.6 | 12.5 | |
-| | 200 | clean | 7.6 | 8.2 | 8.3 | 14.6 | |
-| | 200 | bad | 7.9 | 7.9 | 10.9 | 31.3 | |
-| | 200 | photo | 49.5 | 58.8 | 59.6 | 68.8 | |
-| | 300 | clean | 7.1 | 7.3 | 8.8 | 14.6 | |
-| Others | 150 | clean | 2.2 | | 8.1 | 43.0 | |
-| | 150 | bad | 19.6 | | 41.5 | 64.3 | |
-| | 200 | clean | **1.7** | | **3.8** | 16.3 | |
-| | 200 | bad | 12.0 | | 26.2 | 43.9 | |
-| | 200 | photo | 41.8 | | 71.7 | 86.4 | |
-| | 300 | clean | 1.3 | | 3.5 | 10.3 | |
-| | 300 | bad | 7.5 | | 16.4 | 29.9 | |
-| Real English scans | 150, 200, 300 | as they are | 0.0 | | 0.0 | 0.0 | |
+| Pages | dpi | State | Letters wrong | In order | Words missing | Numbers missing | Paragraph, words missing | Its numbers and signs missing |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Arabic public | 150 | clean | 4.1 | 5.9 | 11.3 | 30.8 | 8.7 | 11 of 27 |
+| | 150 | bad | 6.4 | 14.6 | 18.9 | 35.8 | 13.2 | 13 of 27 |
+| | 200 | clean | **3.1** | 5.0 | **9.9** | 28.9 | 5.4 | 10 of 27 |
+| | 200 | bad | 5.8 | 7.7 | 15.9 | 34.6 | 8.5 | 11 of 27 |
+| | 200 | photo | 42.2 | 67.1 | 70.7 | 78.0 | 66.0 | 20 of 27 |
+| | 300 | clean | 3.4 | 5.8 | 10.9 | 33.3 | 6.8 | 10 of 27 |
+| | 300 | bad | 4.5 | 8.5 | 13.4 | 32.7 | 10.3 | 11 of 27 |
+| Arabic made | 150 | clean | 6.7 | 6.9 | 7.6 | 12.5 | | |
+| | 200 | clean | 7.6 | 8.2 | 8.3 | 14.6 | | |
+| | 200 | bad | 7.9 | 7.9 | 10.9 | 31.3 | | |
+| | 200 | photo | 49.5 | 58.8 | 59.6 | 68.8 | | |
+| | 300 | clean | 7.1 | 7.3 | 8.8 | 14.6 | | |
+| Others | 150 | clean | 2.2 | | 8.1 | 43.0 | | |
+| | 150 | bad | 19.6 | | 41.5 | 64.3 | | |
+| | 200 | clean | **1.7** | | **3.8** | 16.3 | | |
+| | 200 | bad | 12.0 | | 26.2 | 43.9 | | |
+| | 200 | photo | 41.8 | | 71.7 | 86.4 | | |
+| | 300 | clean | 1.3 | | 3.5 | 10.3 | | |
+| | 300 | bad | 7.5 | | 16.4 | 29.9 | | |
+| Real English scans | 150, 200, 300 | as they are | 0.0 | | 0.0 | 0.0 | | |
 
 - **200 dpi is enough** for clean pages. 300 helps poor English pages and small print, hardly Arabic.
 - The three real scans are clean office scans in English and count one paragraph each. They show that Tesseract reads those, and nothing about Arabic.
@@ -76,14 +76,14 @@ Page by page at 200 dpi, letters wrong / words missing:
 
 | Page | Digits | Tesseract, clean | bad | PP-OCRv5, v6 detector, clean | bad |
 | --- | --- | --- | --- | --- | --- |
-| WHO constitution | ٠-٩ | 1.0 / 5.1 | 3.8 / 12.5 | 1.7 / 12.5 | 1.8 / 13.3 |
+| WHO constitution | ٠-٩ | 1.0 / 5.0 | 3.8 / 12.6 | 1.7 / 12.3 | 1.8 / 11.5 |
 | WHO A75/1 | 0-9 | 3.7 / 9.8 | 5.4 / 13.3 | 13.1 / 39.2 | 17.8 / 32.9 |
 | WHO A76/4 | ٠-٩ | 1.2 / 3.9 | 1.3 / 4.9 | **0.7** / 5.2 | 1.2 / 8.4 |
 | FAO `ca9692ar`, two columns | 0-9 | 1.2 / 3.8 | 3.3 / 9.6 | 5.9 / 17.7 | 8.7 / 28.1 |
 | FAO `cb4474ar`, two columns | 0-9 | 0.6 / 2.2 | 1.8 / 7.3 | 2.6 / 8.8 | 5.3 / 23.8 |
 | IRS `p1ar`, columns, Latin words | 0-9 | 8.3 / 9.6 | 16.7 / 28.8 | **5.4** / 10.9 | 30.8 / 59.6 |
 | USCIS `M-618-a` | 0-9 | 6.3 / 6.9 | 7.0 / 9.8 | 6.6 / 14.5 | 11.9 / 25.2 |
-| WIPO 450, large letters behind the text | 0-9 | 1.1 / 5.0 | 1.0 / 6.4 | 2.9 / 16.3 | **0.7 / 3.5** |
+| WIPO 450, large letters behind the text | 0-9 | 1.3 / 5.6 | 1.1 / 7.0 | 3.0 / 16.9 | 0.9 / 4.2 |
 | WIPO 909, reference with spaces in words | 0-9 | 3.8 / 53.3 | 10.6 / 53.6 | 6.0 / 57.3 | 6.3 / 58.3 |
 
 The words of WIPO 909 say nothing, because its reference has spaces inside words. In its paragraph Tesseract missed 10%.
@@ -94,14 +94,14 @@ Letters wrong / words missing / numbers missing, in per cent.
 
 | Engine and data | Arabic public, clean | bad | photo | Arabic made, clean | bad |
 | --- | --- | --- | --- | --- | --- |
-| **Tesseract, default** | 3.1 / 9.8 / 29 | 5.8 / 15.8 / 35 | 42 / 71 / 79 | 7.6 / 8.3 / 15 | 7.9 / 10.9 / 31 |
-| Tesseract, `tessdata_fast` | 3.2 / 10.8 / 37 | 5.9 / 16.0 / 33 | 43 / 72 / 79 | 7.8 / 9.0 / 19 | 8.2 / 11.2 / 27 |
-| Tesseract, `tessdata_best` | 3.2 / 10.1 / 30 | 5.7 / 15.5 / 34 | 42 / 70 / 76 | 7.5 / 8.3 / 15 | 7.6 / 10.2 / 31 |
-| Tesseract, `script/Arabic` | 2.9 / 12.6 / 26 | 6.2 / 20.9 / 32 | | 6.9 / 8.9 / 10 | 7.0 / 14.7 / 19 |
-| Tesseract, Arabic and English together | 3.8 / 10.3 / 28 | 7.9 / 16.8 / 35 | 44 / 72 / 79 | 5.7 / 6.5 / 13 | 7.4 / 8.5 / 23 |
-| PP-OCRv5 Arabic, v5 detector | 4.2 / 15.8 / 84 | 11.6 / 33.5 / 87 | **31 / 59** / 91 | 12.0 / 18.8 / 100 | 37.6 / 54.2 / 100 |
-| PP-OCRv5 Arabic, v6 tiny detector | 4.1 / 15.9 / 83 | 7.8 / 27.8 / 85 | 30 / 59 / 91 | 11.7 / 18.9 / 100 | 37.0 / 53.2 / 98 |
-| PP-OCRv5 Arabic, v6 small detector | 4.3 / 16.8 / 83 | 9.9 / 29.6 / 82 | **29 / 57** / 89 | 11.2 / 16.0 / 100 | 25.2 / 39.0 / 98 |
+| **Tesseract, default** | 3.1 / 9.9 / 29 | 5.8 / 15.9 / 35 | 42 / 71 / 78 | 7.6 / 8.3 / 15 | 7.9 / 10.9 / 31 |
+| Tesseract, `tessdata_fast` | 3.2 / 10.8 / 35 | 5.9 / 16.0 / 32 | 43 / 72 / 77 | 7.8 / 9.0 / 19 | 8.2 / 11.2 / 27 |
+| Tesseract, `tessdata_best` | 3.2 / 10.1 / 30 | 5.7 / 15.5 / 34 | 42 / 70 / 75 | 7.5 / 8.3 / 15 | 7.6 / 10.2 / 31 |
+| Tesseract, `script/Arabic` | 2.9 / 12.5 / 24 | 6.2 / 21.0 / 31 |  | 6.9 / 8.9 / 10 | 7.0 / 14.7 / 19 |
+| Tesseract, Arabic and English together | 3.8 / 10.4 / 28 | 7.9 / 16.9 / 35 | 44 / 72 / 78 | 5.7 / 6.5 / 13 | 7.4 / 8.5 / 23 |
+| PP-OCRv5 Arabic, v5 detector | 4.2 / 15.8 / 85 | 11.6 / 33.4 / 84 | **31 / 59** / 88 | 12.0 / 18.8 / 100 | 37.6 / 54.2 / 100 |
+| PP-OCRv5 Arabic, v6 tiny detector | 4.1 / 16.0 / 84 | 7.9 / 27.7 / 82 | 30 / 59 / 87 | 11.7 / 18.9 / 100 | 37.0 / 53.2 / 98 |
+| PP-OCRv5 Arabic, v6 small detector | 4.3 / 16.8 / 82 | 9.9 / 29.5 / 79 | **29 / 57** / 86 | 11.2 / 16.0 / 100 | 25.2 / 39.0 / 98 |
 | Scribe.js, all three modes | does not start | | | | |
 
 **Scribe.js 0.20.0 fails with Arabic** in every mode, with "Tesseract (legacy) engine requested, but components are not present in ./ara.traineddata". Its workers always begin with both models of Tesseract, and the older one does not exist for Arabic. The data was the file it loads by itself, read from this computer.
@@ -122,9 +122,9 @@ A wrong number looks as right as a right one. This is the main thing the tool mu
 
 ### Reading order
 
-- Tesseract kept both two-column reports in order. It mixes the columns of `p1ar` and of WIPO 450.
-- **tesseract.js takes a page for one block of text unless told otherwise.** Then 40% instead of 12% of the letters stand in the wrong order. The tool must set `tessedit_pageseg_mode` to 3.
-- The PaddleOCR package gives lines by their height, so columns mix (39%). Order would be our work.
+- Tesseract kept both two-column reports and WIPO 450 in order. It mixes the columns of `p1ar`. (Until S40 this said WIPO 450 too: there the reference was mixed, not the reading.)
+- **tesseract.js takes a page for one block of text unless told otherwise.** Then 41% instead of 5% of the letters stand in the wrong order. The tool must set `tessedit_pageseg_mode` to 3.
+- The PaddleOCR package gives lines by their height, so columns mix (40%). Order would be our work.
 
 ### English and Spanish
 
@@ -145,9 +145,9 @@ Words missing in per cent, 200 dpi. "Straight" is `rotateAuto` of tesseract.js. 
 
 | Pictures | As it is | Straight | Straight and even |
 | --- | --- | --- | --- |
-| Arabic public, clean | 9.8 | 9.8 | 10.2 |
-| Arabic public, bad | 15.8 | **12.7** | 14.7 |
-| Arabic public, photo | 70.8 | 59.4 | **20.7** |
+| Arabic public, clean | 9.9 | 9.9 | 10.2 |
+| Arabic public, bad | 15.9 | **12.7** | 14.7 |
+| Arabic public, photo | 70.7 | 59.5 | **20.7** |
 | Arabic made, clean | 8.3 | 8.3 | 8.3 |
 | Arabic made, bad | 10.9 | **8.9** | 9.2 |
 | Arabic made, photo | 59.6 | 57.1 | **9.6** |
@@ -261,7 +261,7 @@ It needs the pictures in `spike-files/ocr/`, which are on this computer. It read
 
 - A real Arabic scan, a real photo, old print, handwriting. **The owner should supply ten Arabic scans and five photos before the tool is built.** They decide more than anything above.
 - Search in any viewer, and Safari, Acrobat and Preview at all.
-- A person's reading of the Arabic reference paragraphs.
+- The second look at three of the nine Arabic paragraphs.
 - The community model `medyas/arabic_PP-OCRv6_small_rec`: it exists in Paddle's own format only.
 - LightOnOCR-3 and other language models: far larger, not in the brief.
 

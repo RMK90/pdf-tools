@@ -10,7 +10,7 @@ Nothing of this is in the product.
 
 - **20 files, 25 pages.** Ten Arabic: the 9 public ones of S37 and a made one. Ten others: 9 public and a made one. Each made file has headings, paragraphs with numbers and a word in the other script, a ruled table, two kinds of list and two columns.
 - **What is right** was written down from pictures of the pages by the model that made this study: 266 beginnings of headings, paragraphs, items and captions, and 9 tables. Six pages were judged mainly from a list of their lines. `truth.json` holds only kinds and places, no text. **Not yet checked by a person.**
-- **Words** are held against the known text of the made files, and against S37's paragraphs for the nine Arabic pages. Those paragraphs too are **not yet checked by a person**.
+- **Words** are held against the known text of the made files, and against S37's paragraphs for the nine Arabic pages. The owner checked them on 29 December 2026: six are right, three were written anew (S40) and **wait for a second look**. The Arabic counts below were made again after that. **`order.ts` and `yardstick.ts` also count numbers with their signs since S40.**
 - **The prototype was improved with these same 20 files.** Its numbers there are the best case. So it also ran on 202 other pages, see "Pages it had not seen". They are the more honest numbers.
 - **Text and order only. No picture of a result was compared.** LibreOffice is not on this computer, and Word was not opened.
 
@@ -56,13 +56,13 @@ Words of the known text that come out right, in per cent. In brackets, those tha
 | --- | --- | --- | --- | --- |
 | made, Arabic | 83 (75) | 8 (5) | 100 | - |
 | WHO constitution | 0 | 0 | 0 | 96 |
-| WHO A75/1 | 74 | 3 | 84 | 84 |
-| WHO A76/4 | 60 (52) | 2 | 73 (65) | 94 |
+| WHO A75/1 | 78 (76) | 19 (11) | 74 (72) | 74 (72) |
+| WHO A76/4 | 60 (52) | 0 | 71 (63) | 96 |
 | FAO `ca9692ar` | 60 (47) | 19 (12) | 93 | 100 |
 | FAO `cb4474ar` | 52 (48) | 9 | 93 | 100 |
-| IRS `p1ar` | 74 (63) | 8 | 100 | 100 |
+| IRS `p1ar` | 66 (56) | 14 (11) | 100 | 100 |
 | USCIS `M-618-a` | 96 (91) | 0 | 100 | 100 |
-| WIPO 450 | 96 | 0 | 100 | 100 |
+| WIPO 450 | 95 (92) | 0 | 90 | 100 |
 | WIPO 909 | 26 (14) | 4 (2) | 84 (80) | 86 (80) |
 | made, English | 100 | 100 (73) | 100 | - |
 
@@ -244,7 +244,7 @@ Reamkit, tried in S38 for the other direction (`office-to-pdf.md`), also turns a
 | Reamkit, tags first | 122 | 64 | 102 | 9 | 0 | 4, all right, 11 false |
 | **Prototype, tags first** | 121 | 10 | 103 | 24, and 2 wrong | 9 | 8, 7 right, 1 false |
 
-Words that come out right, in per cent, in brackets also in the right order, places alone: `made-ar` 35 (25), constitution 0, A75/1 16, A76/4 62 (50), `ca9692ar` 62 (53), `cb4474ar` 73 (66), `p1ar` 71 (58), `M-618-a` 92 (23), WIPO 450 96, WIPO 909 22 (12), `made-en` 100.
+Words that come out right, in per cent, in brackets also in the right order, places alone: `made-ar` 35 (25), constitution 0, `ca9692ar` 62 (53), `cb4474ar` 73 (66), `M-618-a` 92 (23), WIPO 909 22 (12), `made-en` 100. The files are gone, so the four pages whose paragraphs changed in S40 could not be counted again and were taken out.
 
 - **It is not usable for Arabic.** It writes no mark for right to left at all, neither here nor in four whole Arabic files, and most Arabic lines have their letters from last to first.
 - For English text it is about as good as the prototype at beginnings, and worse at headings, lists and false tables. Items keep their number as text.
