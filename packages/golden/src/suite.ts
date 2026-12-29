@@ -32,6 +32,9 @@ import type {
   InspectedPages,
   ArabicReport,
   RepairedArabic,
+  RecognisedText,
+  TextLayer,
+  TextState,
   Thing,
 } from '@pdf-tools/pdf-core';
 import { snapshotPdf, type PdfSnapshot } from './snapshot.ts';
@@ -56,6 +59,11 @@ export interface SuiteEngine {
   ) => InspectedPages | Promise<InspectedPages>;
   readonly arabicReport: (id: DocumentId) => ArabicReport | Promise<ArabicReport>;
   readonly repairArabic: (id: DocumentId) => RepairedArabic | Promise<RepairedArabic>;
+  readonly textOnPages: (id: DocumentId) => readonly TextState[] | Promise<readonly TextState[]>;
+  readonly addTextLayer: (
+    id: DocumentId,
+    recognised: RecognisedText,
+  ) => TextLayer | Promise<TextLayer>;
   readonly cleanCopy: (id: DocumentId, choices: readonly Thing[]) => CleanCopy | Promise<CleanCopy>;
   readonly merge: (
     ids: readonly DocumentId[],
@@ -160,6 +168,8 @@ export type Operation =
   | { readonly type: 'inspect'; readonly choices: readonly Thing[] }
   /** What the tables of the fonts lack. Without anything to repair the input is looked at. */
   | { readonly type: 'repair-arabic' }
+  /** The result is read again, as "pdf-to-text" does. */
+  | { readonly type: 'text-layer'; readonly recognised: RecognisedText }
   /** The input may be too damaged for "open". */
   | { readonly type: 'repair' }
   | {
@@ -262,6 +272,19 @@ export async function runOperation(
     ];
     return { snapshot: { ...snapshot, repaired }, picture };
   }
+  if (operation.type === 'text-layer') {
+    const states = await engine.textOnPages(first);
+    const result = await engine.addTextLayer(first, operation.recognised);
+    if (result.outcome !== 'done') throw new Error(`No layer: ${JSON.stringify(result)}`);
+    const password = inputs[0]?.password;
+    const { pages: read } = await engine.readText(await engine.open(result.file, password));
+    const { snapshot, picture } = await finish(engine, result.file, password);
+    const { pages, hadText, hadLayer, withoutWords } = result;
+    const layered = Object.entries({ states, pages, hadText, hadLayer, withoutWords }).map(
+      ([what, of]) => `${what} | ${of.join(' ')}`,
+    );
+    return { snapshot: { ...snapshot, read, layered }, picture };
+  }
   // Looked at as they are: saving them again would change their protection.
   if (operation.type === 'protect')
     return finish(engine, await engine.protect(first, operation), operation.password);
@@ -348,6 +371,7 @@ async function resultOf(
         | 'redact'
         | 'inspect'
         | 'repair-arabic'
+        | 'text-layer'
         | 'parts'
         | 'parts-by-size';
     }

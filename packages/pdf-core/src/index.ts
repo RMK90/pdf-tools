@@ -63,6 +63,8 @@ export type { Left, Promised, Trace } from './look-again/index.ts';
 export type { SizedParts } from './parts-by-size.ts';
 export type { DocumentProperties } from './properties.ts';
 export type { ArabicExample, ArabicReport, RepairedArabic } from './repair-arabic/report.ts';
+export type { TextLayer, TextState } from './text-layer/report.ts';
+export type { RecognisedText } from '@pdf-tools/reading';
 export {
   isPageText,
   things,
