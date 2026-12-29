@@ -6,6 +6,7 @@ import type { DocumentBlocks } from '@pdf-tools/reading';
 import type { ArabicReport, RepairedArabic } from './repair-arabic/report.ts';
 import type { TextLayer, TextState } from './text-layer/report.ts';
 import type { ErrorCode } from '@pdf-tools/frame-protocol';
+import type { WordFile, WordLook } from './docx/report.ts';
 import type { Forbidden } from './protection.ts';
 import type { SizedParts } from './parts-by-size.ts';
 import type { PictureLayout, PicturePixels } from './pictures/index.ts';
@@ -246,6 +247,16 @@ export interface Engine {
   ) => TextLayer;
   /** Headings, paragraphs, lists, tables and pictures of every page (docs/tools/pdf-to-blocks.md). */
   readonly documentBlocks: (id: DocumentId, onProgress?: OnProgress) => DocumentBlocks;
+  /** What a Word file would not have, on the pages from one on, for about so many milliseconds. */
+  readonly lookForWord: (id: DocumentId, from: number, time: number) => WordLook;
+  /** Which of these pages no repair of Arabic makes readable. Changes nothing. */
+  readonly stillUnreadable: (
+    id: DocumentId,
+    pages: readonly number[],
+    onProgress?: OnProgress,
+  ) => readonly number[];
+  /** A Word file with the text, tables and pictures, which was checked against the pages. */
+  readonly toWord: (id: DocumentId, onProgress?: OnProgress) => Promise<WordFile>;
   /** Finds what is different between two versions of a document. */
   readonly compare: (before: DocumentId, after: DocumentId, onProgress?: OnProgress) => Comparison;
   readonly pageCount: (id: DocumentId) => number;

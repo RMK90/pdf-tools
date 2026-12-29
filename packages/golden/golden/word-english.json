@@ -1,0 +1,187 @@
+{
+  "encryption": null,
+  "metadata": {},
+  "outline": [],
+  "fields": [
+    {
+      "name": "name",
+      "type": "text"
+    }
+  ],
+  "attachments": [],
+  "pages": [
+    {
+      "label": "1",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "The library of the city\n\nPage 1\n\nWhat the library did\n\nThe library opened its new rooms in the first week of March, and more people came\nthan in any month before. Most of them stayed for longer than an hour.\n\n•\nA room for children\n•\nA room for quiet work\n1. Bring a card\n2. Choose a book\n\nMonth\nVisitors\n\nMarch\n4210\n\nApril\n3975\n\nThe numbers are those of the first two months.",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    },
+    {
+      "label": "2",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "The library of the city\n\nPage 2\n\nThe oldest book of the library\nwas printed in the year 1602 and\ncame from a house at the harbour\nthat no longer stands.\n\nIt can be seen on the last Friday\nof every month, when the rooms in\nthe cellar are open to all people\nwho ask for it at the desk.",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    },
+    {
+      "label": "3",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "Month\nVisitors\nBooks\n\nMarch\n4210\n812\n\nApril\n3975\n790\n\nMay\n4102\n805\n\nJune\n3880\n761\n\nThe rooms were open in all of these months, and this is what was counted at the door.",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    },
+    {
+      "label": "4",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "Ask for a card of the library with this page, and leave it at the desk.\nYour name:",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 1
+    },
+    {
+      "label": "5",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    },
+    {
+      "label": "6",
+      "mediaBox": [
+        0,
+        0,
+        612,
+        792
+      ],
+      "cropBox": [
+        0,
+        0,
+        612,
+        792
+      ],
+      "rotation": 0,
+      "text": "������������������������\n\n����������������������\n\n��������������\n��\n\n�����������������������������������������\n\n�����������������\n\n��������������������������������\n\n��������������������������",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    }
+  ],
+  "word": [
+    "scans | 5",
+    "forms | 4",
+    "unreadable | 6",
+    "tables | 3",
+    "page 1",
+    "What the library did",
+    "The library opened its new rooms in the first week of March, and more people came than in any month before. Most of them stayed for longer than an hour.",
+    "• | A room for children",
+    "• | A room for quiet work",
+    "1. | Bring a card",
+    "2. | Choose a book",
+    "Month",
+    "Visitors",
+    "March",
+    "4210",
+    "April",
+    "3975",
+    "The numbers are those of the first two months.",
+    "page 2",
+    "The oldest book of the library was printed in the year 1602 and came from a house at the harbour that no longer stands.",
+    "It can be seen on the last Friday of every month, when the rooms in the cellar are open to all people who ask for it at the desk.",
+    "page 3",
+    "The rooms were open in all of these months, and this is what was counted at the door.",
+    "Month\tVisitors\tBooks",
+    "March\t4210\t812",
+    "April\t3975\t790",
+    "May\t4102\t805",
+    "June\t3880\t761",
+    "page 4",
+    "Ask for a card of the library with this page, and leave it at the desk. Your name:",
+    "page 6",
+    "������������������������ ����������������������",
+    "����� ������� ���� ����������������������������������������� ����������������� �������������������������������� ��������������������������"
+  ]
+}

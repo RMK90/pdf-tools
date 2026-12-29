@@ -184,6 +184,11 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
       }),
     documentBlocks: (id, onProgress) =>
       guard(() => part('documentBlocks')(mupdf, inputOf(id).open, onProgress)),
+    lookForWord: (id, from, time) => guard(() => part('lookForWord')(get(id), from, time)),
+    stillUnreadable: (id, pages, onProgress) =>
+      guard(() => part('stillUnreadable')(mupdf, inputOf(id).open, pages, onProgress)),
+    toWord: (id, onProgress) =>
+      guardAsync(() => part('toWord')(mupdf, inputOf(id).open, onProgress)),
     repair: (id, onProgress) =>
       guard(() => {
         const found = damaged.get(id);
@@ -615,6 +620,14 @@ function save(document: mupdf.PDFDocument, options: string): Blob {
 function guard<Result>(action: () => Result): Result {
   try {
     return action();
+  } catch (error) {
+    throw toEngineError(error, 'engine-failure');
+  }
+}
+
+async function guardAsync<Result>(action: () => Promise<Result>): Promise<Result> {
+  try {
+    return await action();
   } catch (error) {
     throw toEngineError(error, 'engine-failure');
   }

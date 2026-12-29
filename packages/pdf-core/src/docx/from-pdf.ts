@@ -42,7 +42,10 @@ export async function toWord(
         );
       },
       putAside(number, bytes) {
-        shelf.set(number, { file: new Blob([bytes as Uint8Array<ArrayBuffer>]), sum: sumOf(bytes) });
+        shelf.set(number, {
+          file: new Blob([bytes as Uint8Array<ArrayBuffer>]),
+          sum: sumOf(bytes),
+        });
       },
     },
   );
