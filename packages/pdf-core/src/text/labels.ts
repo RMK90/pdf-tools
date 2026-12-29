@@ -33,8 +33,9 @@ const DEEPEST = 12;
 /**
  * A program can put a label for copying, `ActualText`, around signs, with the letters they stand for. It
  * counts only where the table of the font says nothing of the signs that need it: a font that draws ب as a
- * shape and a dot uses the shape for ت and ن too, so no table can name it. A label never overrules a table.
- * See docs/tools/pdf-to-text.md, "Labels for copying".
+ * shape and a dot uses the shape for ت and ن too, so no table can name it. Where the table names the shape,
+ * as ح for the one of ج, the label may add the dots that are drawn beside it. It never says another shape
+ * than the table. See docs/tools/pdf-to-text.md, "Labels for copying".
  */
 export function withLabels(
   mu: typeof mupdf,
@@ -50,52 +51,132 @@ export function withLabels(
   if (signs.length !== found.count) return lines;
 
   const names = new Map<string, { readonly name: string; readonly signs: readonly Sign[] }>();
+  /** Shapes that the table names without their dots. */
+  const completed = new Map<string, string>();
   const hidden = new Set<string>();
+  /** The engine sets a hamza that is drawn by itself at the place of its letter, so its own place finds none. */
+  const moved = new Set<Drawn>();
+  const letters = lines.flat();
   const rooms: Sign[] = [];
-  for (const { letters, from, to } of found.labels) {
-    const { name, signs: own } = unnamedPart(letters, signs.slice(from, to));
-    const [first, ...others] = own;
-    if (first === undefined || saysNothing(name) || !own.every(isUnknown)) continue;
-    names.set(first.key, { name, signs: own });
-    for (const { key } of others) hidden.add(key);
+  for (const { letters: said, from, to } of found.labels) {
+    const { name, signs: own } = unnamedPart(said, signs.slice(from, to));
+    if (own.length === 0 || saysNothing(name)) continue;
+    const isPart = (sign: Sign) => isUnknown(sign) || isPartOf(sign, name);
+    const [shape, ...others] = own.filter((sign) => !isPart(sign));
+    if (others.length > 0) continue;
+    // The sign that gets the name is one that the engine leaves in its place.
+    const main = shape ?? own.find(isUnknown);
+    const parts = own.filter((sign) => sign !== main);
+    if (main === undefined || (main === shape && parts.length === 0)) continue;
+    if (main !== shape) names.set(signKey(main), { name, signs: own });
+    else if (hasShape(name, main)) completed.set(signKey(main), name);
+    else continue;
+    for (const sign of parts) {
+      const mark = isUnknown(sign) ? undefined : nearest(letters, sign, moved);
+      if (mark === undefined) hidden.add(signKey(sign));
+      else moved.add(mark);
+    }
     rooms.push(...own);
   }
-  if (names.size === 0) return lines;
+  if (names.size + completed.size === 0) return lines;
   // The engine takes two unknown signs near each other for one, and a space for the room of the other.
-  const drawn = new Set(signs.map(({ key, text }) => `${key} ${text}`));
-  const isInvented = ({ text, origin, quad, size }: Drawn) => {
-    if (text !== ' ' || drawn.has(`${keyOf(origin)}  `)) return false;
+  const drawn = new Set(signs.map(signKey));
+  const keyOfDrawn = ({ origin, text }: Drawn) => {
+    const keys = keysAround(origin).map((key) => signKey({ key, text }));
+    return keys.find((key) => drawn.has(key)) ?? signKey({ key: keyOf(origin), text });
+  };
+  const isInvented = (letter: Drawn) => {
+    const { text, origin, quad, size } = letter;
+    if (text !== ' ' || drawn.has(keyOfDrawn(letter))) return false;
     const [x0 = 0, y0 = 0, x1 = 0, y1 = 0] = quad;
     const middle: Point = [origin[0] + (x1 - x0) / 2, origin[1] + (y1 - y0) / 2];
     return rooms.some((room) => isInRoom(room, middle, size));
   };
   return lines.map((line) =>
     line.flatMap((letter) => {
-      if (!isUnknown(letter)) return isInvented(letter) ? [] : [letter];
-      const key = keyOf(letter.origin);
+      const key = keyOfDrawn(letter);
       const own = names.get(key);
       if (own !== undefined) return [named(letter, own.name, own.signs)];
-      return hidden.has(key) ? [] : [letter];
+      const text = completed.get(key);
+      if (text !== undefined) return [{ ...letter, text }];
+      return hidden.has(key) || moved.has(letter) || isInvented(letter) ? [] : [letter];
     }),
   );
 }
 
+/** Where a sign stands and what its table says: a mark can stand at the very place of its letter. */
+const signKey = ({ key, text }: Pick<Sign, 'key' | 'text'>) =>
+  `${key} ${text === ' ' ? text : saysNothing(text) ? '' : plain(text)}`;
+
+function nearest(letters: readonly Drawn[], { text, at }: Sign, taken: ReadonlySet<Drawn>) {
+  const distance = ({ origin }: Drawn) => Math.hypot(origin[0] - at[0], origin[1] - at[1]);
+  return letters
+    .filter((one) => plain(one.text) === plain(text) && !taken.has(one))
+    .filter((one) => distance(one) < one.size * 0.4)
+    .toSorted((one, other) => distance(one) - distance(other))[0];
+}
+
 /**
- * What the label says and the tables do not: both without what they have in common at either end. A label
- * is in reading order and Arabic signs are often drawn from the left, so each end is compared with both.
+ * What the label says and the tables do not: both without what they have in common at either end, and without
+ * the vowel marks that a table names. Those stand on the page as they are. A label is in reading order and
+ * Arabic signs are often drawn from the left, so each end is compared with both.
  */
 function unnamedPart(letters: string, signs: readonly Sign[]) {
-  let [name, own] = [letters, signs];
+  let [name, own] = [letters.normalize('NFC'), signs];
   for (;;) {
-    const known = [own[0], own.at(-1)].find((sign) => {
-      const text = sign && plain(sign.text);
-      return text !== undefined && (name.startsWith(text) || name.endsWith(text));
+    const known = own.find((sign, at) => {
+      const text = plain(sign.text);
+      if (text === '' || saysNothing(text)) return false;
+      if (isVowelMark(text)) return name.includes(text);
+      const isAtEnd = at === 0 || at === own.length - 1;
+      return isAtEnd && (name.startsWith(text) || name.endsWith(text));
     });
     if (known === undefined) return { name, signs: own };
     const text = plain(known.text);
-    name = name.startsWith(text) ? name.slice(text.length) : name.slice(0, -text.length);
+    const at = name.startsWith(text) ? 0 : name.lastIndexOf(text);
+    name = name.slice(0, at) + name.slice(at + text.length);
     own = own.filter((sign) => sign !== known);
   }
+}
+
+const isVowelMark = (text: string) => /^[\u064B-\u0652\u0670]$/.test(text);
+
+/** A hamza or a madda that a font draws by itself, over the alef of "أ". */
+const isPartOf = ({ text }: Sign, name: string) =>
+  /^[\u0653-\u0655]$/.test(plain(text)) && name.normalize('NFD').includes(plain(text));
+
+/** Which letters are these with dots or a hamza. Each has the shape of the first, in one place of a word or more. */
+const WITH_DOTS = new Map(
+  [
+    'اأإآ',
+    'ٮبتثپٹني',
+    'ںنڻ',
+    'ىيئ',
+    'یيئ',
+    'حجخچ',
+    'دذڈ',
+    'رزژڑ',
+    'سش',
+    'صض',
+    'طظ',
+    'عغ',
+    'ڡفقڤ',
+    'ٯقف',
+    'كگ',
+    'کگ',
+    'هة',
+    'ەة',
+    'ہة',
+    'وؤ',
+  ].map((group) => [group.charAt(0), group.slice(1)]),
+);
+
+/** Whether this is the one letter that a table names, with dots, and vowel marks that no table names. */
+function hasShape(name: string, { text }: Sign): boolean {
+  const [letter = '', ...others] = Array.from(name).filter((one) => !isVowelMark(one));
+  return (
+    others.length === 0 && letter !== '' && WITH_DOTS.get(plain(text))?.includes(letter) === true
+  );
 }
 
 /** Tables often name the shape that a letter has in its word. Unicode gives a mark alone a space to stand on. */
@@ -143,8 +224,14 @@ function isInRoom({ at, step }: Sign, [x, y]: Point, size: number): boolean {
   return along > 0 && along < length && Math.abs(dx * uy - dy * ux) < size / 2;
 }
 
-/** The engine places a sign alike each time that it reads a page. */
+/** The engine places a sign alike each time that it reads a page, but for the last digits of its numbers. */
 const keyOf = ([x, y]: Point) => `${x.toFixed(2)} ${y.toFixed(2)}`;
+/** Its own place first, then the others that a hair could make of it. */
+const keysAround = ([x, y]: Point) => {
+  const steps = [0, -HAIR, HAIR];
+  return [...new Set(steps.flatMap((up) => steps.map((along) => keyOf([x + along, y + up]))))];
+};
+const HAIR = 0.001;
 
 /** Every sign of the content of a page, in the order in which it is drawn. */
 function signsOf(mu: typeof mupdf, page: mupdf.PDFPage): Sign[] {

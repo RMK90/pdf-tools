@@ -28,6 +28,19 @@ const letters = (glyph: string) => glyph.normalize('NFKC');
 /** Letters with dots, and the sign of the font that stands for the dots. No line has that sign itself. */
 const DOTTED = 'بتثنيقفةخذزش';
 const DOTS = '\u0652';
+/** What the table of Noto Naskh Arabic says of the shapes of these letters, once they are parted from their dots. */
+const BARE: Readonly<Record<string, string>> = {
+  ...Object.fromEntries(Array.from('بتث', (letter) => [letter, '\u066E'])),
+  ن: '\u06BA',
+  ي: '\u0649',
+  ق: '\u066F',
+  ف: '\u06A1',
+  ة: '\u06D5',
+  خ: 'ح',
+  ذ: 'د',
+  ز: 'ر',
+  ش: 'س',
+};
 const isPair = (glyph: string) => Array.from(letters(glyph)).length > 1;
 
 /** One made file for each way in which Arabic text comes out broken (docs/studies/arabic-text.md). */
@@ -102,6 +115,16 @@ export const brokenKinds: readonly BrokenKind[] = [
     says: 'nothing',
     // Only the label around both says what they are together. Skia writes 0 for what it does not know.
     broken: { maps: (glyph) => (DOTTED.includes(letters(glyph)) ? '\0' : glyph), dotted: DOTTED },
+  },
+  {
+    name: 'printed-bare',
+    title: 'the same, where the table names the shapes without their dots',
+    says: 'nothing',
+    broken: {
+      maps: (glyph) => BARE[letters(glyph)] ?? glyph,
+      dotted: DOTTED,
+      isLabelled: true,
+    },
   },
 ];
 
@@ -196,6 +219,19 @@ export function brokenArabicPdf(
       }
       if (dotted !== '' || isLabelled === true) {
         const label = (glyph: string) => `/Span <</ActualText <FEFF${hex(letters(glyph))}>>> BDC`;
+        // With vowel marks, one label stands around a letter and its marks, which are drawn first.
+        if (dotted !== '' && isLabelled === true) {
+          const groups = line.join('').match(/\p{M}*\P{M}/gu) ?? [];
+          const drawn = groups.map((group) => {
+            const glyph = group.slice(-1);
+            const signs = isDotted(glyph)
+              ? Array.from(group.slice(0, -1) + DOTS + glyph)
+              : Array.from(group);
+            const shown = signs.map((sign) => `<${code(sign)}> Tj`).join(' ');
+            return `${label(Array.from(group).reverse().join(''))}\n${shown}\nEMC`;
+          });
+          return `1 0 0 1 60 ${y} Tm ${drawn.join('\n')}`;
+        }
         const signs = line.map((glyph) => {
           const own = `<${code(glyph)}> Tj`;
           if (isDotted(glyph)) return `${label(glyph)}\n<${code(DOTS)}> Tj ${own}\nEMC`;

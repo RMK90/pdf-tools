@@ -157,22 +157,25 @@ Some files store the bracket that is seen in an Arabic line, others the one that
 
 A program can put a label (`ActualText`) around signs, with the letters they stand for. Labels are often wrong or repeat a whole word, so the tables of the fonts decide, and a label counts only where they say nothing (`packages/pdf-core/src/text/labels.ts`):
 
-- What the label and the tables both say is taken off at either end. **All signs that are left must have no entry**, or one that says nothing. Then the rest of the label is their letters, in the room of these signs.
-- If only some of them have no entry, the label is left aside. A label never overrules a table.
+- What the label and the tables both say is taken off at either end, and vowel marks that a table names stay on the page as they are. **All signs that are left must have no entry**, or one that says nothing. Then the rest of the label is their letters, in the room of these signs.
+- **A label may add dots** (the owner's decision in S41): where one of these signs has an entry, and the label names a letter of the same shape with dots or a hamza, the label decides. So ح becomes ج or خ, ٮ becomes ب, ت, ث, ن or ي, and ه becomes ة. The groups are `WITH_DOTS` in `labels.ts`. The dots themselves must be drawn beside the shape, as signs without an entry or as a hamza.
+- If the label names another shape, or takes dots away, it is left aside. A label never overrules a table in that.
 - The signs and the labels are counted in the content of the page, and the engine says where each sign stands. Where both counts differ, as on a page with a hidden layer, no label counts.
 - Nothing of this runs on a page whose letters are all known. What it costs on the others: `node scripts/public-files/labels-time.ts`.
 
 Right words of 148, pages of `scripts/spikes/arabic-printed/` printed by Chromium:
 
-| Font | Before | Now |
-| --- | --- | --- |
-| Noto Naskh Arabic, whole or parts | 24 | 75 |
-| Amiri, whole and parts | 146, 148 | the same |
-| Cairo, whole or parts | 148 | the same |
+| Font | Without labels | S40 | Now |
+| --- | --- | --- | --- |
+| Noto Naskh Arabic, whole and parts | 24 | 75 | 148, 148 |
+| Amiri, whole and parts | 146, 148 | the same | the same |
+| Cairo, whole or parts | 148 | the same | the same |
 
-**Why not more:** Noto Naskh draws ج as ح, whose table says ح, and a dot, whose table says nothing. The label says ج, and would overrule ح. If a label could also complete a letter that differs from its own only by dots, it would be 142 and 144 words. Tried, not built: on a page with vowel marks it took some of them away, and it bends the rule.
+A page with vowel marks, written for this, keeps all 157 of them in Noto Naskh. The first try, in S40, lost some: it took the marks for a part of the letter.
 
-**In the public files** two pages of 4,294 read differently (`cb4474ar`, 197 and 203), both better: labels name spaces that had come as signs for "unknown". Shadda with a vowel, which Chromium writes as one sign without an entry, is read by its label too.
+**Not changed:** a table that names a letter of another language, as ك for the Persian ک. The label is right there, but the two are not one letter with other dots.
+
+**In the public files** two pages of 4,294 read differently (`cb4474ar`, 197 and 203), both better: labels name spaces that had come as signs for "unknown". The dots changed no page of the 4,764: none of these files was printed in such a font. Shadda with a vowel, which Chromium writes as one sign without an entry, is read by its label too.
 
 **Who else reads labels: nobody.** `lettersOf` leaves them aside as before, and `namedLettersOf` is for this tool alone.
 

@@ -204,6 +204,12 @@ export const goldenCases: readonly GoldenCase[] = [
     operation: { type: 'read-text' },
     inputs: () => [{ bytes: brokenArabicPdf(brokenKind('printed-dots')) }],
   },
+  // The same where the table names the shapes without their dots, and with vowel marks.
+  {
+    name: 'read-text-labels-dots',
+    operation: { type: 'read-text' },
+    inputs: () => [{ bytes: brokenArabicPdf(brokenKind('printed-bare')) }],
+  },
   // Pages of public files that were read wrong, made small, for people and for the writer of Word files.
   ...hardPages.flatMap((page) =>
     (['read-text', 'blocks'] as const).map((type): GoldenCase => ({
