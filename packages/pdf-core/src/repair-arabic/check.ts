@@ -134,8 +134,11 @@ export function everyEntryHasSource(
     const [old, font] = [before.newIndirect(number), after.newIndirect(number)];
     const [known, table] = [old, font].map((one) => entriesIn(one.get('ToUnicode')));
     if (known === undefined || table === undefined) return false;
-    // No entry was lost.
-    if ([...known.keys()].some((code) => !table.has(code))) return false;
+    // No entry was lost, but for a second space.
+    const hasSpace = [...table.values()].includes(' ');
+    const isLost = ([code, letters]: [number, string]) =>
+      !table.has(code) && !(letters === ' ' && hasSpace);
+    if ([...known].some(isLost)) return false;
     return [...table].every(([code, letters]) =>
       hasSource(mu, font, code, known.get(code), letters, lists),
     );

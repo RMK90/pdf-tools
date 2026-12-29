@@ -29,7 +29,7 @@ const least: Readonly<Record<string, readonly [number, number, number]>> = {
   p1ar: [36, 30, 38],
   'M-618': [53, 53, 53],
   'pub-450': [46, 49, 29],
-  'pub-909': [24, 40, 43],
+  'pub-909': [32, 40, 43],
 };
 
 /** A paragraph and the page it is on, from 0, by a part of the name of its file. */

@@ -86,6 +86,14 @@ describe('the check of a finished copy', () => {
     expect(lost).toEqual({ ...right, source: false });
   });
 
+  test('sees when the only space was lost', () => {
+    const lost = answers('usual', (_, font, { after, size }) => {
+      const table = new Map([...after].filter(([, letters]) => letters !== ' '));
+      font.get('ToUnicode').writeStream(writeTable(table, size));
+    });
+    expect(lost).toEqual({ ...right, source: false });
+  });
+
   test('sees letters where a font contradicts itself', () => {
     expect(answers('contradiction', saying('ل', 'ك'))).toEqual({ ...right, source: false });
   });

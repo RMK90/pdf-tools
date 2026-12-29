@@ -109,6 +109,20 @@ describe('what is written', () => {
     expect(entries(bytes).filter((letters) => letters === 'ك')).toHaveLength(wrong);
   });
 
+  test('a second space that no page writes goes, and the one in use stays', async () => {
+    const document = opened(made('usual'));
+    const table = document.findPage(0).get('Resources', 'Font', 'F', 'ToUnicode');
+    const text = Buffer.from(table.readStream().asUint8Array()).toString('latin1');
+    // As in the reports of the WIPO: a filler for each number that no sign of the page has.
+    const more = '2 beginbfchar\n<0001> <0020>\n<0002> <0041>\nendbfchar\nendcmap';
+    table.writeStream(text.replace('endcmap', more));
+    const { bytes } = await repaired(document.saveToBuffer('').asUint8Array().slice());
+    const letters = entries(bytes);
+    expect(letters.filter((one) => one === ' ')).toHaveLength(1);
+    expect(letters).toContain('A');
+    expect(textOf(bytes)).toContain(LINES[0]);
+  });
+
   test('the old table does not stay in the file', async () => {
     const { bytes } = await repaired(made('wrong-letter'));
     expect(readObjects(bytes).filter(({ data }) => data?.includes('beginbfchar'))).toHaveLength(1);

@@ -146,6 +146,11 @@ function planFont(
     changed.add(code);
     if (letters.trim() !== '') repairs += often;
   }
+  // Chrome measures the gaps between letters by the space of the table. Some programs fill every unused
+  // number, and the filler for the number 32 is a second space with a wrong width: words fall apart.
+  const spaces = [...after].filter(([, letters]) => letters === ' ').map(([code]) => code);
+  if (spaces.some((code) => codes.has(code)))
+    for (const code of spaces) if (!codes.has(code)) after.delete(code);
   const isChanged = (code: number) => changed.has(code);
   const plan = { font: number, size, before, after, pages, isChanged };
   return { plan: repairs === 0 ? undefined : plan, repairs, unreadable };
