@@ -135,6 +135,8 @@ function tablesIn(
     some.filter((line) => line !== undefined && isRow(line)).length;
   const search = (first: number, end: number, least: number): FreeTable[] => {
     if (countRows(lines.slice(first, end)) < LEAST) return [];
+    // Contents can hold a few lines that would pass for a table alone.
+    if (areContents(lines.slice(first, end), isRtl)) return [];
     const whole = tableAt(lines, first, end, least, isRtl);
     if (whole !== undefined) return [whole];
     let [cut, most] = [0, 0];
@@ -223,6 +225,40 @@ const stepOf = (lines: readonly TextRow[]): number =>
 
 /** Undefined if the rows do not say the same columns, or if these are none of a table. */
 function columnsOf(rows: readonly TextRow[], isRtl: boolean): Columns | undefined {
+  const laid = columnsIn(rows);
+  if (laid === undefined || !isTable(isRtl ? laid.byColumn.toReversed() : laid.byColumn, rows))
+    return undefined;
+  const { ranges, byColumn } = laid;
+  const filled = byColumn.map((own, at): Range =>
+    own.length === 0
+      ? (ranges[at] ?? [0, 0])
+      : [medianOf(own.map(({ left }) => left)) ?? 0, medianOf(own.map(({ right }) => right)) ?? 0],
+  );
+  return { ranges, filled, first: isRtl ? ranges.length - 1 : 0 };
+}
+
+/** The pages of a table of contents go up, from one column of it to the next, and stand last. */
+function areContents(lines: readonly (TextRow | undefined)[], isRtl: boolean): boolean {
+  const rows = lines.filter((line) => line !== undefined).filter(isRow);
+  const fromLeft = columnsIn(rows)?.byColumn ?? [];
+  const columns = isRtl ? fromLeft.toReversed() : fromLeft;
+  const last = columns.at(-1);
+  if (last === undefined || columns.length > 4) return false;
+  const pages = columns
+    .slice(1)
+    .filter((own) => own.filter((one) => one.isFigure).length >= own.length * MOST_OF);
+  return (
+    pages.includes(last) &&
+    !pages.some(isCounting) &&
+    pages.every(isGoingUp) &&
+    pages.every((own, at) => {
+      const [before, first] = [pages[at - 1]?.at(-1), own.find((one) => one.isFigure)];
+      return before === undefined || first === undefined || numberIn(before) <= numberIn(first);
+    })
+  );
+}
+
+function columnsIn(rows: readonly TextRow[]) {
   if (rows.length < LEAST) return undefined;
   const gutters = guttersIn(rows);
   if (gutters.length === 0) return undefined;
@@ -241,13 +277,7 @@ function columnsOf(rows: readonly TextRow[], isRtl: boolean): Columns | undefine
   if (clashes > rows.length * CLASHES) return undefined;
   const byColumn = ranges.map((_, at) => cells.flatMap((row) => row[at] ?? []));
   if (places.length < rows.length * ranges.length * FILLED) return undefined;
-  if (!isTable(isRtl ? byColumn.toReversed() : byColumn, rows)) return undefined;
-  const filled = byColumn.map((own, at): Range =>
-    own.length === 0
-      ? (ranges[at] ?? [0, 0])
-      : [medianOf(own.map(({ left }) => left)) ?? 0, medianOf(own.map(({ right }) => right)) ?? 0],
-  );
-  return { ranges, filled, first: isRtl ? ranges.length - 1 : 0 };
+  return { ranges, byColumn };
 }
 const middleOf = ({ left, right }: Place) => (left + right) / 2;
 const isWithin = (place: Place, [from, to]: Range) =>
@@ -263,20 +293,10 @@ function isTable(columns: readonly (readonly Place[])[], rows: readonly TextRow[
     (own, at) => figures[at] === true && !isCounting(own) && isAligned(own, size),
   );
   if (values.length < Math.max(1, (columns.length - 2) / 2)) return false;
-  const last = columns.at(-1) ?? [];
   const isLong = columns.some(
     (own) => own.reduce((sum, { clusters }) => sum + clusters.length, 0) > own.length * LONG_CELL,
   );
   if (isLong) return false;
-  // The pages of a table of contents go up, and stand last.
-  const pages = values.filter((own) => own !== columns[0]);
-  const isContents =
-    pages.every(isGoingUp) &&
-    pages.every((own, at) => {
-      const [before, first] = [pages[at - 1]?.at(-1), own[0]];
-      return before === undefined || first === undefined || numberIn(before) <= numberIn(first);
-    });
-  if (columns.length <= 4 && pages.includes(last) && isContents) return false;
   // The figures on a chart have no names beside them, and stand where its bars end. Its key can stand among them.
   const outer = [0, isCounting(columns[0] ?? []) ? 1 : 0, columns.length - 1];
   const hasNames = outer.some(

@@ -395,6 +395,17 @@ describe('what looks like a table, and is none', () => {
       ],
     ],
     [
+      'contents of which a part alone would look like a table',
+      [
+        row(100, ['Foreword', 0], ['iv', 190], ['Rules', 250], ['163', 440]),
+        row(120, ['Thanks', 0], ['xi', 190], ['Tables', 250], ['164', 440]),
+        row(160, ['Aims', 0], ['1', 200], ['Lists', 250]),
+        row(180, ['Air', 0], ['3', 200], ['Forms', 250]),
+        row(200, ['Water', 0], ['9', 200], ['Notes', 250]),
+        row(220, ['Land', 0], ['26', 190], ['Names', 250], ['214', 440]),
+      ],
+    ],
+    [
       'contents that begin with Roman numbers',
       [
         row(100, ['Foreword', 0], ['iv', 190], ['Rules', 250], ['163', 440]),
