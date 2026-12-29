@@ -114,6 +114,13 @@ The limits were counted on the same pages. Each row changes one of them:
 | Up to half of the lines parted again | 516 | 54 | 37 | 25,732 |
 | Up to a fifth | 495 | 48 | 21 | 26,290 |
 
+## Numbers
+
+**A comma with a wrong name.** Fonts of the World Health Organization draw the comma of a number and name it a low quotation mark (‚, U+201A). The page shows ٢٤,٤, and the text said «٤‚٢٤»: to the rules for the direction that mark is no part of a number. Now a low mark between two digits, with no room beside it, is a comma (`nameCommas` in `packages/reading/src/clusters.ts`).
+
+- Why the comma and not the Arabic one, ٫: the comma is what the page shows, and Word files get it too (`asOneNumber` in `docx/write/runs.ts`). In Unicode it is part of a number, so the text also shows right in other programs. Elsewhere the low mark stays what it is, a quotation mark in German.
+- 1,347 numbers on 55 pages of 3 files: `A76/4` and two of the files with Arabic tables. Nothing else changed on these pages. That was checked for every line by a program, and four pages were looked at beside their pictures.
+
 ## Brackets
 
 Some files store the bracket that is seen in an Arabic line, others the one that is meant. That was decided line by line: a bracket that closes first was seen. A line that begins with the second half of a pair got it turned round, "كوفيد−19(" instead of "كوفيد−19)". Now a line whose brackets make pairs one way only decides for itself, and one with half of a pair goes with the other Arabic lines of the page (`withBracketsMeant`).

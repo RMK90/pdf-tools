@@ -14,6 +14,9 @@ describe('order of a line', () => {
     // The bidirectional algorithm shows the parts of such a date from the right after Arabic letters.
     ['a date with hyphens', `2026-08-31${mirrored('قبل ')}`, 'قبل 31-08-2026'],
     ['Arabic digits', `١٫٢٥${mirrored('السعر ')}`, 'السعر ١٫٢٥'],
+    // Fonts for Arabic digits can draw the comma of a number and name it a low quotation mark.
+    ['a low mark in a number', `١٣٢٨\u201A٩${mirrored('بلغت ')}`, 'بلغت ١٣٢٨,٩'],
+    ['a low mark elsewhere', `${mirrored('كتاب\u201A 5')}`, 'كتاب\u201A 5'],
     ['two numbers', `11${mirrored(' من أصل ')}9${mirrored('حضر ')}`, 'حضر 9 من أصل 11'],
     ['Latin words in Arabic', `Karim Haddad${mirrored('السيد ')}`, 'السيد Karim Haddad'],
     ['a Latin name with a number', `ThinkPad X1${mirrored('من نوع ')}`, 'من نوع ThinkPad X1'],

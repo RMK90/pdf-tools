@@ -18,6 +18,7 @@ export interface Cluster {
 const NARROW = 0.01;
 const NEAR = 0.02;
 const OTHER_LINE = 0.7;
+const BESIDE = 0.2;
 
 /** Both letters of a pair like lam-alef are given a part of the room of their one shape. */
 const isWithin = (last: Cluster, { left, right, size }: Letter) =>
@@ -57,7 +58,31 @@ export function clustersOf(letters: readonly Letter[]): Cluster[] {
     }
   }
   for (const one of loose) giveToOwner(clusters, one);
+  nameCommas(clusters);
   return clusters;
+}
+
+const LOW_MARK = '\u201A';
+
+/**
+ * Some fonts with Arabic digits draw the comma of a number and name it a low quotation mark, which looks the
+ * same. Between two digits it is what the page shows, a comma: that one keeps a number in one piece, here and
+ * in every program that shows the text from the right.
+ */
+function nameCommas(clusters: readonly Cluster[]): void {
+  for (const one of clusters) {
+    if (one.text !== LOW_MARK) continue;
+    const near = one.size * BESIDE;
+    // By their places: a file can give the digits in any order, with spaces of the engine among them.
+    const digits = clusters.filter(
+      ({ text, baseline }) =>
+        kindOf(text) === 'number' && Math.abs(baseline - one.baseline) < one.size * NEAR,
+    );
+    const isInNumber =
+      digits.some(({ left, right }) => left < one.left && Math.abs(one.left - right) < near) &&
+      digits.some(({ left, right }) => right > one.right && Math.abs(left - one.right) < near);
+    if (isInNumber) one.text = ',';
+  }
 }
 
 function giveToOwner(
