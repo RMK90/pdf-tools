@@ -20,7 +20,12 @@ The result is saved, opened again and searched before it is handed over (`check.
 - no earlier version, and none of the entries above;
 - no letter, note, shape or picture part under a box, seen or not;
 - every box has only its colour;
-- the words of all pages without a box are the same as before, except where a field was taken out.
+- the words of all pages without a box are the same as before, except where a field was taken out;
+- those pages also look as before (S38, `others.ts`), with the same exception.
+
+**How pages without a box are looked at.** Words can be the same while their letters lie on top of one another: that was the third cause of S37, and the check let it pass. So each such page is compared with the file as it came. First everything it uses, down to every byte: its content, fonts, pictures and forms. If all of that is the same, the page is the same. If anything differs, both are drawn, one point to a pixel, and no pixel may differ by more than 8 of 255. In most real files every page is drawn, since the fonts lose the letters that no page shows.
+
+Two things go from every file and are no change of a page. The colour profile of the whole file goes, and colours meant for print then show a shade lighter or darker in programs that use it. So the pages are drawn without profiles. Signatures go too, and the engine then draws an empty field in their place. So they are taken out of both before drawing.
 
 If anything is found there is no file, only the reason and the advice to make pictures of the pages first.
 
@@ -41,10 +46,12 @@ The page of the tool names those that people have to know.
 
 ## Files that are refused
 
-7 of 55 public files in S37, 2 of them Arabic, each with the middle word marked on up to twelve pages (`scripts/public-files/copies.ts`). As far as looked at:
+7 of 55 public files, 2 of them Arabic, each with the middle word marked on up to twelve pages (`scripts/public-files/copies.ts`). They are the same in S37 and in S38, which also looks at the other pages. As far as looked at:
 
 - **Something is still under the box** in 6: a shape that is not cut, or a box that is not evenly black, as over a gradient.
 - **The words of another page read differently** in 1: a sign without a name in its font is gone from the list of letters.
+
+With one box alone, on the first page with text and then on the middle one, 99 of 108 attempts gave a file (S38). 7 were refused for what is under the box and 2, both of the file above, for its words. The look of the other pages refused none.
 
 In 9 of the other 48 something beside a box looks different. In those looked at it is a line of a table that the box touches, which goes as a whole.
 
@@ -61,9 +68,11 @@ In 9 of the other 48 something beside a box looks different. In those looked at 
 
 | | 100 MB | 2,000 pages | Longest stall |
 | --- | --- | --- | --- |
-| Chromium | 2.1 s | 6.9 s | 20 ms |
-| Firefox | 2.5 s | 10.8 s | 9 ms |
-| WebKit | 2.4 s | 7.0 s | 61 ms |
+| Chromium | 2.5 s | 11.6 s | 15 ms |
+| Firefox | 3.7 s | 17.6 s | 11 ms |
+| WebKit | 2.9 s | 12.2 s | 50 ms |
+
+Measured in S38. Before it, without a look at the pages that have no box, 2,000 pages took 6.9, 10.8 and 7.0 s.
 
 The engine needs 533 MB for a file of 200 MB. All within `SPECS.md` 5.3.
 

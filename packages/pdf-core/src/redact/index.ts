@@ -8,7 +8,15 @@ import { hasDrawingIn, hasLetterIn, isClean, type CutPage } from './check.ts';
 import { isUnder, lettersOf, lettersUnder, type Letter } from './letters.ts';
 import { withoutIdlePatterns } from './content.ts';
 import { fontsOf, forgetLetters } from './fonts.ts';
-import { clearDocument, forgetFields, forgetUnused, ownResources, pagesOf } from './hidden.ts';
+import {
+  clearDocument,
+  forgetFields,
+  forgetSignatures,
+  forgetUnused,
+  ownResources,
+  pagesOf,
+} from './hidden.ts';
+import { lookAsBefore } from './others.ts';
 import { keepingParts } from './parts.ts';
 import { markedRuns, rarestFirst, saysAny, searchFor, type Spot } from './search.ts';
 import { areaIn, cutShapes, meet, type Area, type Six } from './shapes.ts';
@@ -31,8 +39,8 @@ export interface RedactInput {
 /** More places than these are only counted. */
 const MOST_PLACES = 1000;
 const PDF_TYPE = 'application/pdf';
-/** Shares of the work: reading the file, cutting, reading the result. */
-const [READ, CUT] = [0.3, 0.4];
+/** Shares of the work: reading the file, cutting, reading the result, looking at the other pages. */
+const [READ, CUT, READ_AGAIN, LOOK] = [0.3, 0.4, 0.2, 0.1];
 
 export function redactPdf(
   mu: typeof mupdf,
@@ -93,12 +101,17 @@ export function redactPdf(
     const result = reopen(bytes);
     try {
       showAllLayers(result);
-      const after = wordsOf(result, reading(READ + CUT, 1 - READ - CUT));
+      const after = wordsOf(result, reading(READ + CUT, READ_AGAIN));
       const isSame = (page: number) => textOf(before[page]) === textOf(after[page]);
-      for (let page = 0; page < count; page++)
-        if (!byPage.has(page) && !changed.has(page) && !isSame(page))
-          return { outcome: 'refused', reason: 'changed' };
+      // Those that lost a field look different, and should.
+      const others = Array.from({ length: count }, (_, page) => page).filter(
+        (page) => !byPage.has(page) && !changed.has(page),
+      );
+      if (!others.every(isSame)) return { outcome: 'refused', reason: 'changed' };
       if (!isClean(mu, result, cuts, colour)) return { outcome: 'refused', reason: 'left' };
+      const looked = reading(READ + CUT + READ_AGAIN, LOOK);
+      if (!isSeenAsBefore(mu, open, result, others, looked))
+        return { outcome: 'refused', reason: 'changed' };
       const found = [...placesIn(after, runs), ...placesInNotes(result, runs)];
       return {
         outcome: 'done',
@@ -114,6 +127,28 @@ export function redactPdf(
     }
   } finally {
     document.destroy();
+  }
+}
+
+/**
+ * Compares with the file as it came, since the one in work is changed by now. Signatures go from every
+ * file, and the engine draws an empty field in their place, so they go here first.
+ */
+function isSeenAsBefore(
+  mu: typeof mupdf,
+  open: RedactInput['open'],
+  result: mupdf.PDFDocument,
+  pages: readonly number[],
+  onPage: () => void,
+): boolean {
+  if (pages.length === 0) return true;
+  const original = open();
+  try {
+    showAllLayers(original);
+    forgetSignatures(original.getTrailer().get('Root', 'AcroForm'));
+    return lookAsBefore(mu, original, result, pages, onPage);
+  } finally {
+    original.destroy();
   }
 }
 
