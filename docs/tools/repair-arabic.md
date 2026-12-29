@@ -26,6 +26,10 @@ The text is never called right when it is written with a font that has no table,
 
 The table (`ToUnicode`) decides, not the reader of one program: of the 56 public files, none has such a font without one.
 
+## Labels for copying
+
+A program can put a label (`ActualText`) around signs, with the letters they stand for. Chrome, Firefox and LibreOffice do so where a table cannot say it: a font such as Noto Naskh Arabic draws ب, ت and ن with the same shape and with dots as signs of their own, so neither the shape nor the dots are one letter. Skia, which prints for both browsers, gives them the entry U+0000. A sign inside a label that names letters is therefore not counted as unreadable (`labels.ts`). A label that is empty, or holds only control signs, names nothing. Corrected in S39: until then a page of 148 words printed with that font was said to have 384 letters that could not be read, and one of the public files (`cb4474ar`) 119 of them, where it is 110.
+
 ## The report
 
 It comes by itself after a file is chosen. `letters` counts all that the pages write, `repairs` those whose entry changes, `unreadable` those whose font says nothing. The words before and after are read as Chrome reads them.

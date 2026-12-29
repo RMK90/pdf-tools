@@ -4,6 +4,7 @@ import { bytesOf, entriesOf, itemsOf, walkPage } from '../redact/walk.ts';
 import { asOneSign } from '../text/pairs.ts';
 import { entriesIn, hasSource, listOf, type Lists } from './check.ts';
 import { lettersInFont, type LettersOfSigns } from './font-list.ts';
+import { codesIn, eachNamedSign } from './labels.ts';
 import { isArabic, isSameShape, saysNothing } from './letters.ts';
 import { lettersOfName } from './names.ts';
 import { readTable, type Letters } from './table.ts';
@@ -38,6 +39,8 @@ export interface Plan {
 interface Shown {
   /** How often, by number. */
   readonly codes: Map<number, number>;
+  /** How often of these inside a label for copying that says what they are. */
+  readonly named: Map<number, number>;
   readonly pages: number[];
 }
 
@@ -54,16 +57,18 @@ export function planRepair(
   let letters = 0;
   let hasPictures = false;
   const count = document.countPages();
-  for (let page = 0; page < count; page++) {
+  for (let at = 0; at < count; at++) {
     try {
-      walkPage(document.findPage(page), {
+      const page = document.findPage(at);
+      walkPage(page, {
         onText(font, bytes) {
           const size = widthOf(font) ?? 1;
           letters += bytes.length / size;
           const number = font.asIndirect();
           let own = shown.get(number);
-          if (own === undefined) shown.set(number, (own = { codes: new Map(), pages: [] }));
-          if (own.pages.at(-1) !== page) own.pages.push(page);
+          if (own === undefined)
+            shown.set(number, (own = { codes: new Map(), named: new Map(), pages: [] }));
+          if (own.pages.at(-1) !== at) own.pages.push(at);
           for (const code of codesIn(bytes, size))
             own.codes.set(code, (own.codes.get(code) ?? 0) + 1);
         },
@@ -71,10 +76,14 @@ export function planRepair(
           if (kind === 'picture') hasPictures = true;
         },
       });
+      eachNamedSign(page, (font, code) => {
+        const named = shown.get(font)?.named;
+        named?.set(code, (named.get(code) ?? 0) + 1);
+      });
     } catch {
       // A page that cannot be read. The others still can.
     }
-    onPage((page + 1) / count);
+    onPage((at + 1) / count);
   }
   // Written inside a list, without a number of its own. No program does that.
   shown.delete(0);
@@ -96,16 +105,11 @@ export function planRepair(
   return { fonts: plans, letters: Math.round(letters), hasPictures, repairs, unreadable };
 }
 
-export function* codesIn(bytes: readonly number[], size: 1 | 2): Generator<number> {
-  for (let at = 0; at + size <= bytes.length; at += size)
-    yield size === 1 ? (bytes[at] ?? 0) : (bytes[at] ?? 0) * 256 + (bytes[at + 1] ?? 0);
-}
-
 function planFont(
   mu: typeof mupdf,
   font: PDFObject,
   number: number,
-  { codes, pages }: Shown,
+  { codes, named, pages }: Shown,
   lists: { readonly ours: Map<number, LettersOfSigns>; readonly engine: Lists },
 ): { plan: FontPlan | undefined; repairs: number; unreadable: number } | undefined {
   const size = widthOf(font);
@@ -138,7 +142,8 @@ function planFont(
     const isSure = hasSource(mu, font, code, before?.get(code), better, lists.engine);
     const letters = isSure ? better : own;
     if (saysNothing(letters)) {
-      if ((hasArabic || isMute) && !source.isKnownElsewhere(code)) unreadable += often;
+      if ((hasArabic || isMute) && !source.isKnownElsewhere(code))
+        unreadable += often - (named.get(code) ?? 0);
       continue;
     }
     if (letters === own) continue;

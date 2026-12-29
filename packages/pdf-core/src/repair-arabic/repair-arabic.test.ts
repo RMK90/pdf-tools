@@ -192,6 +192,55 @@ describe('the report', () => {
     expect(report.unreadable).toBeLessThan(report.letters);
   });
 
+  test('a letter that a label for copying names is not unreadable', () => {
+    const file = made('printed-dots');
+    expect(reportOf(file)).toMatchObject({ repairs: 0, fonts: 0, unreadable: 0 });
+    expect(engine.repairArabic(engine.open(bytesSource(file)))).toEqual({ outcome: 'nothing' });
+  });
+
+  test('the same letters count where no label stands around them, or an empty one', () => {
+    for (const [label, share] of [
+      ['', 1],
+      ['/Span <</ActualText <FEFF>>> BDC', 1],
+      ['/Span <</ActualText <FEFF0009>>> BDC', 1],
+      ['/Span <</ActualText (b)>> BDC', 0],
+      ['/Span /Named BDC', 0],
+      ['/Span /Missing BDC', 1],
+    ] as const) {
+      const document = opened(made('printed-dots'));
+      const page = document.findPage(0);
+      page.get('Resources').put('Properties', { Named: { ActualText: document.newString('ب') } });
+      const content = page.get('Contents');
+      const text = Buffer.from(content.readStream().asUint8Array()).toString('latin1');
+      const signs = text.match(/BDC\n<\w+> Tj <\w+> Tj/g)?.length ?? 0;
+      expect(signs).toBeGreaterThan(20);
+      content.writeStream(text.replace(/\/Span <<.*?>>> BDC/g, label));
+      const { unreadable } = reportOf(document.saveToBuffer('').asUint8Array().slice());
+      expect(unreadable, label).toBe(signs * 2 * share);
+    }
+  });
+
+  test('a label in a form names letters too, and one around the form', () => {
+    for (const isAround of [false, true]) {
+      const document = opened(made('printed-dots'));
+      const page = document.findPage(0);
+      const inner = page.get('Contents').readStream().asString();
+      const form = document.addStream(
+        isAround ? inner.replace(/\/Span <<.*?>>> BDC|EMC/g, '') : inner,
+        {
+          Type: document.newName('XObject'),
+          Subtype: document.newName('Form'),
+          BBox: [0, 0, 612, 792],
+          Resources: page.get('Resources'),
+        },
+      );
+      page.put('Resources', { XObject: { Fm: form } });
+      const draw = isAround ? '/Span <</ActualText (b)>> BDC /Fm Do EMC' : '/Fm Do';
+      page.put('Contents', document.addStream(draw, {}));
+      expect(reportOf(document.saveToBuffer('').asUint8Array().slice()).unreadable).toBe(0);
+    }
+  });
+
   test('a font without a table whose encoding names its letters for every reader has none', () => {
     const document = opened(made('office-no-table'));
     const font = document.findPage(0).get('Resources', 'Font', 'F');

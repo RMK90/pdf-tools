@@ -2,8 +2,9 @@ import { readPages } from '@pdf-tools/reading';
 import type * as mupdf from 'mupdf';
 import { walkPage } from '../redact/walk.ts';
 import { lettersOf } from '../text/letters.ts';
+import { codesIn } from './labels.ts';
 import { isArabic } from './letters.ts';
-import { codesIn, writeTables, type FontPlan } from './plan.ts';
+import { writeTables, type FontPlan } from './plan.ts';
 import type { ArabicExample } from './report.ts';
 import { writeTable, type Letters } from './table.ts';
 
