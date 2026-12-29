@@ -50,7 +50,7 @@ Words of the paragraph that come out right, in per cent. "After" is the repair d
 
 Words found by search in Chromium's engine: 63% before and 90% after, in the mean.
 
-**Our own fault:** on that page of WIPO 450 `pdf-to-text` mixes the letters of several lines into one unreadable line, where Xpdf reads all words right. The cause: large letters of 372 points stand behind the text as decoration. `rowsOf` in `packages/reading/src/lines.ts` takes letters for one line when they are apart by up to a third of the size of the **larger** one, here 130 points. Correction: hold that against the smaller one too, for example no more than three times its size. Half an hour with a test. Not done here, since this was to be a study.
+**Our own fault:** on that page of WIPO 450 `pdf-to-text` mixes the letters of several lines into one unreadable line, where Xpdf reads all words right. The cause: large letters of 372 points stand behind the text as decoration. `rowsOf` in `packages/reading/src/lines.ts` takes letters for one line when they are apart by up to a third of the size of the **larger** one, here 130 points. Correction: hold that against the smaller one too, for example no more than three times its size. Half an hour with a test. Not done here, since this was to be a study. **Corrected in S38:** all 49 words. The limit is six times the size, not three: with three, seven pages of that file still mix.
 
 ## What can be repaired without guessing
 
@@ -114,9 +114,11 @@ Measured in S38 with the finished engine. Whole files were repaired, and the sam
 | FAO `cb4474ar` | 59 to 95 | 45 to 48 | 93 to 100 | 39,647 of 828,857, 119 unreadable |
 | IRS `p1ar` | 71 to 95 | 76 to 79 | 100 to 100 | 491 of 10,102 |
 | USCIS `M-618-a` | 98 to 100 | 98 to 100 | 100 to 100 | 2,279 of 150,195 |
-| WIPO 450 | 90 to 94 | 96 to 100 | 59 to 59 | 374 of 27,629 |
+| WIPO 450 | 90 to 94 | 96 to 100 | 100 to 100 | 374 of 27,629 |
 | WIPO 909 | 40 to 64 | 66 to 80 | 86 to 86 | 581 of 55,760 |
-| **Mean** | **63 to 92** | **57 to 74** | **76 to 91** | |
+| **Mean** | **63 to 92** | **57 to 74** | **81 to 96** | |
+
+Ours already holds the correction of `pdf-to-text` of S38 for WIPO 450, which gave 59 before. Without it the mean is 76 to 91.
 
 - No count fell, in any file or reader. The script fails if one ever does.
 - **Firefox turns pairs round too**, as Chrome does, and the same single sign cures it.

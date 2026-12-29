@@ -14,6 +14,7 @@ export const operationNames = [
   'compare',
   'redact',
   'inspect',
+  'repair-arabic',
   'compress',
   'renderPicture',
   'protect',

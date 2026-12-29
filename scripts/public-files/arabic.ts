@@ -29,7 +29,7 @@ const least: Readonly<Record<string, readonly [number, number, number]>> = {
   cb4474ar: [42, 21, 44],
   p1ar: [36, 30, 38],
   'M-618': [53, 53, 53],
-  'pub-450': [46, 49, 29],
+  'pub-450': [46, 49, 49],
   'pub-909': [32, 40, 43],
 };
 

@@ -171,6 +171,7 @@ describe('with files', () => {
         'compare',
         'redact',
         'inspect',
+        'repair-arabic',
         'compress',
         'renderPicture',
         'protect',

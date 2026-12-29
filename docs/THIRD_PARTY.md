@@ -45,7 +45,7 @@ Status values: `proposed` (named in the plan, not yet verified), `verified` (lic
 | Tailwind CSS | Styling | `tailwindcss` 4.3.5, `@tailwindcss/vite` 4.3.5 | MIT | verified | 2026-12-21 | Installed |
 | MuPDF WASM (`mupdf`) | Browser PDF engine | `mupdf` 1.28.6 | AGPL-3.0-or-later | verified | 2026-12-21 | Installed. Source headers confirm "or any later version". Contents of the binary: see below. The audit covers this version only |
 | qpdf (WASM build) | Not used | `@neslinesli93/qpdf-wasm` 0.3.1 | ISC (wrapper), Apache-2.0 (qpdf), Zlib (zlib), IJG AND BSD-3-Clause AND Zlib (libjpeg-turbo) | verified | 2026-12-21 | Dropped from the browser: MuPDF is the only PDF engine there (D-024). qpdf on the server is a separate choice |
-| pdf.js | Not used | `pdfjs-dist` 6.5.438 | Apache-2.0 (code) | verified | 2026-12-21 | Dropped (D-024). **If it ever returns: never ship `standard_fonts/LiberationSans-*.ttf`.** See "Fonts in pdf.js" below |
+| pdf.js | Tests only: the reader of Firefox, for Arabic text | `pdfjs-dist` 6.5.438 | Apache-2.0 (code) | verified | 2026-12-21 | Not shipped, and no engine of the site (D-024). Installed by hand in `scripts/spikes/arabic-text/`, without its optional parts. **If it ever returns: never ship `standard_fonts/LiberationSans-*.ttf`.** See "Fonts in pdf.js" below |
 | pdf-lib (fork) | Not used | `@cantoo/pdf-lib` 2.11.1 | MIT | verified | 2026-12-21 | Dropped (D-024) |
 | Tesseract.js | Latin OCR in browser | `tesseract.js` 7.0.0 | Apache-2.0 | verified | 2026-12-21 | Not installed. By default it downloads its worker, core and language data from cdn.jsdelivr.net: self-host all three (hard rule 9) |
 | Zod | Options validation | `zod` 4.6.7 | MIT | verified | 2026-12-21 | Installed. Runs while building only, not on any page |
