@@ -127,7 +127,7 @@ A program can put a label (`ActualText`) around signs, with the letters they sta
 - What the label and the tables both say is taken off at either end. **All signs that are left must have no entry**, or one that says nothing. Then the rest of the label is their letters, in the room of these signs.
 - If only some of them have no entry, the label is left aside. A label never overrules a table.
 - The signs and the labels are counted in the content of the page, and the engine says where each sign stands. Where both counts differ, as on a page with a hidden layer, no label counts.
-- Nothing of this runs on a page whose letters are all known.
+- Nothing of this runs on a page whose letters are all known. What it costs on the others: `node scripts/public-files/labels-time.ts`.
 
 Right words of 148, pages of `scripts/spikes/arabic-printed/` printed by Chromium:
 
