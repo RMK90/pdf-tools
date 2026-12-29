@@ -41,10 +41,11 @@ export function toolHeaders(shell, isolation, changePolicy = (policy) => policy)
  *   instead?: Record<string, string>, headers: (url: URL) => Record<string, string> }} options
  *   mounts: path prefix to folder. pages: path to HTML made on the spot.
  *   instead: path to one file that takes the place of another.
- * @returns the origin and a way to stop. Every request is noted in "requests".
+ * @returns the origin and a way to stop. Requests are noted in "requests", those without an answer in "missing".
  */
 export async function serve({ mounts, pages = {}, instead = {}, headers }) {
   const requests = [];
+  const missing = [];
   const server = createServer((request, response) => {
     const url = new URL(request.url, 'http://localhost');
     requests.push(url.pathname);
@@ -63,6 +64,7 @@ export async function serve({ mounts, pages = {}, instead = {}, headers }) {
       instead[url.pathname] ??
       (root && path.join(root, decodeURIComponent(url.pathname.slice(prefix.length))));
     if (!(url.pathname in instead || file?.startsWith(root + path.sep)) || !existsSync(file) || !statSync(file).isFile()) {
+      missing.push(url.pathname);
       send(404);
       response.end();
       return;
@@ -81,6 +83,7 @@ export async function serve({ mounts, pages = {}, instead = {}, headers }) {
   return {
     origin: `http://localhost:${server.address().port}`,
     requests,
+    missing,
     close: () => {
       server.closeAllConnections();
       server.close();

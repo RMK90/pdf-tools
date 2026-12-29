@@ -124,8 +124,14 @@ const WORDS =
   );
 /** Sentences that are always the same: a small generator with a fixed start. */
 function prose(seed, count) {
-  let state = seed * 7919 + 17;
-  const next = (limit) => (state = (state * 1103515245 + 12345) % 2147483648) % limit;
+  let state = seed;
+  // "mulberry32", a known small generator.
+  const next = (limit) => {
+    state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) % limit;
+  };
   return Array.from({ length: count }, () => {
     const words = Array.from({ length: 9 + next(9) }, () => WORDS[next(WORDS.length)]);
     words[0] = words[0][0].toUpperCase() + words[0].slice(1);
@@ -347,7 +353,7 @@ mkdirSync(path.join(files, 'made'), { recursive: true });
 const running = { header: 'Header of the report', footer: 'Page ' };
 word('two-pages.docx', english, { font: 'Calibri', ...running });
 // Long and without forced breaks: where a page ends depends on every line before it.
-const long = Array.from({ length: 420 }, (_, i) => {
+const long = Array.from({ length: 654 }, (_, i) => {
   const heading = i % 20 === 0 ? paragraph(run(`Chapter ${i / 20 + 1}`), { style: 'Heading1' }) : '';
   const font = ['Calibri', 'Cambria', 'Arial', 'Times New Roman'][Math.floor(i / 20) % 4];
   return heading + paragraph(run(`Paragraph ${i + 1}. ${prose(i + 10, 8)}`, { font }), { align: i % 2 ? 'both' : undefined });
