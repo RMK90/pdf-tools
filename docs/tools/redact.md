@@ -68,11 +68,11 @@ In 9 of the other 48 something beside a box looks different. In those looked at 
 
 | | 100 MB | 2,000 pages | Longest stall |
 | --- | --- | --- | --- |
-| Chromium | 2.1 s | 6.9 s | 20 ms |
-| Firefox | 2.5 s | 10.8 s | 9 ms |
-| WebKit | 2.4 s | 7.0 s | 61 ms |
+| Chromium | 2.5 s | 11.6 s | 15 ms |
+| Firefox | 3.7 s | 17.6 s | 11 ms |
+| WebKit | 2.9 s | 12.2 s | 50 ms |
 
-These are from before S38. Drawing the pages without a box comes on top: `TIMING`.
+Measured in S38. Before it, without a look at the pages that have no box, 2,000 pages took 6.9, 10.8 and 7.0 s.
 
 The engine needs 533 MB for a file of 200 MB. All within `SPECS.md` 5.3.
 

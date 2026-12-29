@@ -72,8 +72,8 @@ The page of the tool names the first four.
 
 | File | Chromium | Firefox | WebKit |
 | --- | --- | --- | --- |
-| 10 MB, 50 pages | 171 | 153 | 198 |
-| 100 MB, 200 pages | 689 | 596 | 807 |
-| 2,000 pages | 3,119 | 4,492 | 3,232 |
+| 10 MB, 50 pages | 162 | 144 | 157 |
+| 100 MB, 200 pages | 612 | 580 | 772 |
+| 2,000 pages | 3,034 | 3,837 | 2,955 |
 
-The longest stall was 56 ms. The engine took 23 MB for a file of 200 MB, since it reads no pictures.
+The longest stall was 51 ms. The engine took 23 MB for a file of 200 MB, since it reads no pictures.
