@@ -2,7 +2,7 @@ import { isolate } from '@pdf-tools/i18n/words';
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { formatBytes, formatPixels } from './format.ts';
 import { Icon } from './icon.tsx';
-import type { FileEntry } from './model.ts';
+import type { FileEntry, ToolErrorCode } from './model.ts';
 import { PasswordPrompt } from './password-prompt.tsx';
 import { Picture } from './picture.tsx';
 import { Parts, useLanguage } from './text.tsx';
@@ -19,7 +19,11 @@ interface Props {
   readonly onLook: (index: number) => void;
   /** The first and last number of each file, for the tool that numbers them. */
   readonly numbers?: readonly (readonly [first: string, last: string] | undefined)[];
+  /** In place of the usual sentence about a code, for a tool that has a better one. */
+  readonly errorOf?: ErrorOf | undefined;
 }
+
+type ErrorOf = (code: ToolErrorCode) => string | undefined;
 
 export function FileList({
   files,
@@ -29,6 +33,7 @@ export function FileList({
   onUnlock,
   onLook,
   numbers,
+  errorOf,
 }: Props) {
   const { t } = useLanguage();
   const { list, rowProps } = useReorder(onMove);
@@ -104,7 +109,7 @@ export function FileList({
               <p class="file-name">
                 <bdi data-name="">{file.name}</bdi>
               </p>
-              <Details entry={entry} />
+              <Details entry={entry} errorOf={errorOf} />
               {numbers?.[index] !== undefined && <Numbers of={numbers[index]} />}
             </div>
             <div class="file-actions">
@@ -152,11 +157,17 @@ function Numbers({ of: [first, last] }: { of: readonly [string, string] }) {
 }
 
 /** Its size and its pages, or why it cannot be used. */
-export function Details({ entry: { file, state } }: { entry: FileEntry }) {
+export function Details({
+  entry: { file, state },
+  errorOf,
+}: {
+  entry: FileEntry;
+  errorOf?: ErrorOf | undefined;
+}) {
   const { locale, t, parts } = useLanguage();
   // What the tool itself did not get is said once, for all files (see "Problem").
   if (state.type === 'failed' && state.code !== 'not-loaded')
-    return <p class="problem">{t(`error.${state.code}`)}</p>;
+    return <p class="problem">{errorOf?.(state.code) ?? t(`error.${state.code}`)}</p>;
   return (
     <p class="hint">
       <bdi>{formatBytes(locale, file.size)}</bdi>

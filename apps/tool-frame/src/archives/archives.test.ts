@@ -3,7 +3,16 @@ import { emailOf, shares } from './email.ts';
 import { withoutNotes } from './picture-notes.ts';
 import { fieldsPng, photoJpeg } from '../../../../fixtures/pictures.ts';
 import { cleanJpeg } from '@pdf-tools/pdf-core/clean-jpeg';
+import { mustBeFile } from './readable.ts';
 import { answerZip } from './work.ts';
+
+test('a folder that was dropped says that it cannot be used', async () => {
+  // Browsers hand it over as a file that nobody can read.
+  const folder = { slice: () => ({ arrayBuffer: () => Promise.reject(new Error('NotFound')) }) };
+  await expect(mustBeFile(folder as unknown as File)).rejects.toThrow('unsupported-file');
+  await expect(mustBeFile(new File(['x'], 'a.bin'))).resolves.toBeUndefined();
+  await expect(mustBeFile(new File([], 'empty'))).resolves.toBeUndefined();
+});
 
 describe('the size of an email', () => {
   test('leaves room for what mail adds', () => {

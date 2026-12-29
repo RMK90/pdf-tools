@@ -84,6 +84,7 @@ export const zip: LocalContent = {
       clean: { label: 'Quitar antes los datos ocultos de los PDF y los de la cámara de las fotos' },
     },
     says: {
+      folder: 'Es una carpeta o no se puede leer. Añade los archivos.',
       letters: 'Usa solo letras inglesas, cifras y signos, 99 como máximo.',
       leftTitle: 'Algunos archivos conservan sus datos ocultos',
       leftWhy:

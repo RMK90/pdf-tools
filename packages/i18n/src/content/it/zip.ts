@@ -84,6 +84,7 @@ export const zip: LocalContent = {
       clean: { label: 'Prima togli i dati nascosti dai PDF e quelli della fotocamera dalle foto' },
     },
     says: {
+      folder: 'È una cartella o non si può leggere. Aggiungi i file.',
       letters: 'Usa solo lettere inglesi, cifre e segni, al massimo 99.',
       leftTitle: 'Alcuni file hanno ancora i dati nascosti',
       leftWhy:

@@ -8,6 +8,7 @@ import { prepare as preparePictures } from '../pictures/connect.ts';
 import type { WorkspaceSetup } from '../workspace.ts';
 import { keepZipWorker } from './connect.ts';
 import { packWith } from './pack.ts';
+import { mustBeFile } from './readable.ts';
 import { lookInto, unpackWith } from './unpack.ts';
 
 export interface Archives {
@@ -74,7 +75,7 @@ function zip({ locale, labels, inspect }: Start): Archives {
   return {
     mode: archiveMode({ type: 'zip', locale, labels }),
     setup: {
-      takesAsIs: () => Promise.resolve(),
+      takesAsIs: mustBeFile,
       beforeFile: {
         ready: () => Promise.resolve(),
         again: () => undefined,

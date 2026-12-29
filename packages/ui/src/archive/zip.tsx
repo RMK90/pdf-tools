@@ -48,7 +48,8 @@ export function zipMode(says: Says): ArchiveMode {
     Answer: ({ report, onDecide }) =>
       report.type === 'archive' && <Left says={says} report={report} onDecide={onDecide} />,
     titleOf: () => says('leftTitle'),
-    errorOf: () => undefined,
+    // Of the files that are chosen, only what is no file at all is refused.
+    errorOf: (code) => (code === 'unsupported-file' ? says('folder') : undefined),
   };
 }
 

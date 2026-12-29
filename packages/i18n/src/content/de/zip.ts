@@ -83,6 +83,7 @@ export const zip: LocalContent = {
       clean: { label: 'Vorher versteckte Daten aus PDFs und Kameradaten aus Fotos entfernen' },
     },
     says: {
+      folder: 'Das ist ein Ordner oder nicht lesbar. Fügen Sie die Dateien selbst hinzu.',
       letters: 'Verwenden Sie nur englische Buchstaben, Ziffern und Zeichen, höchstens 99.',
       leftTitle: 'Einige Dateien haben noch ihre versteckten Daten',
       leftWhy:

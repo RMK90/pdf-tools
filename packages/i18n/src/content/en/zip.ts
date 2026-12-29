@@ -82,6 +82,7 @@ export const zip: LocalContent = {
       clean: { label: 'First remove hidden data from PDFs and camera data from photos' },
     },
     says: {
+      folder: "This is a folder, or it can't be read. Add the files themselves.",
       letters: 'Use only English letters, digits and signs, at most 99.',
       leftTitle: 'Some files still have their hidden data',
       leftWhy: "Nothing is packed yet. Hidden data couldn't be removed from these files:",

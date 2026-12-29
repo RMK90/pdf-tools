@@ -309,6 +309,7 @@ function ToolView({
       }}
       onUnlock={tool.multiFile ? (key, password) => void model.unlock(key, password) : undefined}
       onLook={onLook}
+      errorOf={archive?.errorOf}
       {...(tool.run.numbersFiles === true ? { numbers: numbersOf(state, options) } : {})}
     />
   );

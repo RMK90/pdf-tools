@@ -88,6 +88,7 @@ export const zip: LocalContent = {
       clean: { label: "Enlever d'abord les données cachées des PDF et celles de l'appareil photo" },
     },
     says: {
+      folder: "C'est un dossier, ou il est illisible. Ajoutez les fichiers eux-mêmes.",
       letters: 'Utilisez seulement des lettres anglaises, des chiffres et des signes, 99 au plus.',
       leftTitle: 'Certains fichiers ont encore leurs données cachées',
       leftWhy:
