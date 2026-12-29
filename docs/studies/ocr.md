@@ -2,13 +2,14 @@
 
 Question: which engine can turn a scanned page into text inside the browser, how well does it read Arabic, and can the result be put into the PDF so that search and copy work?
 
-**Answer:** Tesseract.js 7 with its default data. It read the clean Arabic pages with 3.1% wrong letters and 9.8% missing words at 200 dpi, for a download of about 3 MB in Arabic. Three things must be said before a tool is built:
+**Answer:** Tesseract.js 7 with its default data. It read the clean Arabic pages with 3.1% wrong letters and 9.8% missing words at 200 dpi, for a download of about 3 MB in Arabic. What else came out:
 
 1. **Numbers in Arabic pages are not reliable.** ٠ to ٩ are mostly misread: on two pages that use them, 73% and 88% of the numbers were wrong, though the words around them were right. 0 to 9 were read far better.
-2. **A bad picture loses whole areas without a word.** The engine says "95% sure" about a page of which it left out 90%. Straightening helps; a phone photo stays a failure.
-3. **The PDF that Tesseract writes has its Arabic letters the wrong way round** for Firefox's reader and for ours. A text layer that we write ourselves with MuPDF comes out right in Chromium, Firefox's reader and ours.
+2. **A poor picture must be prepared.** Of our made "phone photos" of Arabic pages Tesseract missed 71% of the words. With the light made even and the page straightened, both before reading, it missed 21%.
+3. **The engine does not notice what it leaves out, but a tool can.** It was "95% sure" of a page of which it had missed 90%. Counting the print that lies outside of all words it read found 30 of the 32 poor pages.
+4. **A text layer of our own, written with MuPDF, comes out right** in Chromium, in Firefox's reader and in ours. In the PDF that Tesseract writes itself, two of the three give Arabic words backwards.
 
-PP-OCRv5, the other candidate, leaves out Western digits and Latin words in Arabic lines, and costs six times the download.
+PP-OCRv5, the other candidate for Arabic, leaves out Western digits and Latin words in Arabic lines, and costs seven times the download. Scribe.js does not start with Arabic at all. For poor pages in English and Spanish both are better than Tesseract: a possible second step.
 
 ## How it was measured
 
@@ -38,7 +39,7 @@ Scripts: `scripts/spikes/ocr/`, with packages of their own. Every engine, model 
 - **In order**: the same for the page as one text. The difference between the two is reading order, not recognition.
 - **Words**: words of the page that were not found. **Numbers**: the same for words with a digit.
 
-**What was cut:** PP-OCR with the v5 detector and the tiny one, Scribe.js, the other data and all photos were read at 200 dpi only. Nothing was cut from the pages.
+**What was cut:** PP-OCR with the v5 detector and the tiny one, PP-OCRv6 on the Latin pages, Scribe.js, the other data of Tesseract, the prepared pictures and all photos were read at 200 dpi only. No page was cut. Another size limit in the detector (960) was tried and changed nothing.
 
 ## Results
 
@@ -69,7 +70,7 @@ Scripts: `scripts/spikes/ocr/`, with packages of their own. Every engine, model 
 
 - **200 dpi is enough** for clean pages. 300 helps poor English pages and small print, hardly Arabic.
 - The three real scans are clean office scans in English and count one paragraph each. They show that Tesseract reads those, and nothing about Arabic.
-- The numbers of `others` are high because of three pages: the small print of a price table, the section numbers in the margin of a bill, and a scientific article. The other seven lose at most one word in 20.
+- `others` lose most numbers on two pages: the small print of a price table (17% at 200 dpi) and the section numbers in the margin of a bill (79%). On the other eight pages at most 7% of the words are missing.
 
 Page by page at 200 dpi, letters wrong / words missing:
 
@@ -99,8 +100,11 @@ Letters wrong / words missing / numbers missing, in per cent.
 | Tesseract, `script/Arabic` | 2.9 / 12.6 / 26 | 6.2 / 20.9 / 32 | | 6.9 / 8.9 / 10 | 7.0 / 14.7 / 19 |
 | Tesseract, Arabic and English together | 3.8 / 10.3 / 28 | 7.9 / 16.8 / 35 | 44 / 72 / 79 | 5.7 / 6.5 / 13 | 7.4 / 8.5 / 23 |
 | PP-OCRv5 Arabic, v5 detector | 4.2 / 15.8 / 84 | 11.6 / 33.5 / 87 | **31 / 59** / 91 | 12.0 / 18.8 / 100 | 37.6 / 54.2 / 100 |
+| PP-OCRv5 Arabic, v6 tiny detector | 4.1 / 15.9 / 83 | 7.8 / 27.8 / 85 | 30 / 59 / 91 | 11.7 / 18.9 / 100 | 37.0 / 53.2 / 98 |
 | PP-OCRv5 Arabic, v6 small detector | 4.3 / 16.8 / 83 | 9.9 / 29.6 / 82 | **29 / 57** / 89 | 11.2 / 16.0 / 100 | 25.2 / 39.0 / 98 |
-| Scribe.js | RUNNING | | | | |
+| Scribe.js, all three modes | does not start | | | | |
+
+**Scribe.js 0.20.0 fails with Arabic** in every mode, with "Tesseract (legacy) engine requested, but components are not present in ./ara.traineddata". Its workers always begin with both models of Tesseract, and the older one does not exist for Arabic. The data was the file it loads by itself, read from this computer.
 
 **`tessdata_best` is not worth it.** 11.4 MB instead of 1.7 for the same errors. It also stops with an error ("missing function DotProductSSE") in the core that tesseract.js 7 chooses in new browsers, and ran only in the older one.
 
@@ -122,22 +126,50 @@ A wrong number looks as right as a right one. This is the main thing the tool mu
 - **tesseract.js takes a page for one block of text unless told otherwise.** Then 40% instead of 12% of the letters stand in the wrong order. The tool must set `tessedit_pageseg_mode` to 3.
 - The PaddleOCR package gives lines by their height, so columns mix (39%). Order would be our work.
 
+### English and Spanish
+
+Words missing in per cent, 200 dpi:
+
+| Engine | Clean | Bad | Photo | Download, packed |
+| --- | --- | --- | --- | --- |
+| Tesseract, default | 3.8 | 26.2 | 71.7 | about 4.4 MB |
+| Tesseract, page prepared as below | 3.5 | 13.2 | 48.0 | the same |
+| Scribe.js, "quality" | 3.5 | 7.9 | **22.0** | about 15 MB |
+| PP-OCRv6 small, both models | **1.9** | **3.5** | 32.5 | about 33 MB |
+
+Both others read poor pages in Latin letters clearly better, and neither has Arabic. Scribe.js runs both models of Tesseract and compares them; for English it is the cheaper second step: the same family, AGPL like us, more than three times the download. PP-OCRv6 costs seven times the download and, in what was seen in passing, several times the time.
+
 ### Preparing the picture
 
-| 200 dpi, letters wrong / words missing | As it is | Straightened by Tesseract (`rotateAuto`) |
-| --- | --- | --- |
-| Arabic public, bad | 5.8 / 15.8 | **4.0 / 12.7** |
-| Arabic made, bad | 7.9 / 10.9 | 6.6 / 8.9 |
-| Arabic public, photo | 42.2 / 70.8 | 35.8 / 59.4 |
-| Arabic made, photo | 49.5 / 59.6 | 46.6 / 57.1 |
+Words missing in per cent, 200 dpi. "Straight" is `rotateAuto` of tesseract.js. "Even" is our own (`prepare.mjs`, about 60 lines): each dot is held against the brightest dots around it, so that shadow and grey paper become white.
 
-EVEN
+| Pictures | As it is | Straight | Straight and even |
+| --- | --- | --- | --- |
+| Arabic public, clean | 9.8 | 9.8 | 10.2 |
+| Arabic public, bad | 15.8 | **12.7** | 14.7 |
+| Arabic public, photo | 70.8 | 59.4 | **20.7** |
+| Arabic made, clean | 8.3 | 8.3 | 8.3 |
+| Arabic made, bad | 10.9 | **8.9** | 9.2 |
+| Arabic made, photo | 59.6 | 57.1 | **9.6** |
+| Others, clean | 3.8 | 3.8 | 3.5 |
+| Others, bad | 26.2 | 15.1 | **13.2** |
+| Others, photo | 71.7 | 56.5 | **48.0** |
+| English scans, photo | 30.0 | 20.9 | **5.2** |
+
+This is the largest gain in the study. It costs no download, and clean pages lose next to nothing. It did not help PP-OCRv5 (63% missing instead of 57% on the Arabic photos). **It flatters us:** the shadow in these photos is one that we made, smooth and grey, and it is undone by a rule that we wrote. A real photo will gain less.
 
 ### What the engine does not say
 
-Each word comes with a confidence. It is a poor witness. On clean Arabic pages the mean is 85 to 90, on photos that are half wrong too: `ca9692ar` as a photo has 84 and misses half its words. The Spanish law page `boe18` as a photo has 95 and misses 90%, because Tesseract never looked at most of the page.
+Each word comes with a confidence, and it is a poor witness: `boe18` as a photo has 95 and misses 90% of its words, because Tesseract never looked at most of the page.
 
-So a tool must measure something else: **how much of the ink on the page lies outside of all the lines that were read**. This was not built or measured.
+The print itself is a better one (`unread.mjs`): of all small squares with print in them, how many lie outside of every word that was read? Tesseract as it is, 78 pictures at 200 dpi, 32 of which miss over a quarter of their words:
+
+| Sign | Poor pages found, of 32 | Wrongly named, of 46 |
+| --- | --- | --- |
+| **Over 25% of the print outside** | **30** | 1 |
+| Confidence under 80 | 13 | 0 |
+
+The two that it does not find are WIPO 909, where the reference is at fault. The limit of 25% was chosen on these same pictures and needs others. Straightening every page and making the light even only where this sign says so gave the better one of both columns above in each row, within 0.1.
 
 ## The text layer
 
@@ -176,13 +208,14 @@ Megabytes a visitor loads, packed with gzip (`sizes.mjs`):
 | Tesseract.js, English | 1.1 to 1.5 | 2.9 | about 4.4 |
 | Tesseract.js, Arabic, `tessdata_fast` | 1.1 to 1.5 | 0.7 | about 2 |
 | PP-OCRv5 Arabic, v6 small detector, with its package | 7.3 | 14.8 | about 22 |
-| The same without OpenCV, tiny detector | 3.9 | 8.9 | about 13, needs our own code |
+| PP-OCRv6 small, Latin letters, with its package | 7.3 | 26.0 | about 33 |
+| PP-OCRv5 Arabic, v6 tiny detector, without OpenCV | 3.9 | 8.9 | about 13, needs our own code |
 | Scribe.js, English | 3.3 and fonts 0.8 | 10.9 | about 15 |
 
 | Part | Version | Source | Licence, as its own page says |
 | --- | --- | --- | --- |
 | tesseract.js, tesseract.js-core | 7.0.0 | npm | Apache-2.0 |
-| Data, default | `@tesseract.js-data/ara`, `eng`, `spa` 1.0.0, folder `4.0.0_best_int` | npm | MIT for the package; the data comes from `tessdata_best`, Apache-2.0 |
+| Data, default | `@tesseract.js-data/ara`, `eng`, `spa` 1.0.0, folder `4.0.0_best_int` | npm | MIT, says the package. The data of Tesseract itself is Apache-2.0 |
 | Data, `tessdata_fast` | `87416418657359cb625c412a48b6e1d6d41c29bd` | https://github.com/tesseract-ocr/tessdata_fast | Apache-2.0 |
 | Data, `tessdata_best` | `e12c65a915945e4c28e237a9b52bc4a8f39a0cec` | https://github.com/tesseract-ocr/tessdata_best | Apache-2.0 |
 | `arabic_PP-OCRv5_mobile_rec_onnx`, 8.0 MB | `14aaedcd` | https://huggingface.co/PaddlePaddle/arabic_PP-OCRv5_mobile_rec_onnx | Apache-2.0 |
@@ -198,11 +231,11 @@ None of the pages read (the model page of the Arabic recogniser, the README of `
 
 ## Time and memory
 
-Not measured in this session, because other work ran on the computer. One command fills the table, in ten to twelve minutes on a quiet computer:
+Not measured in this session, because other work ran on the computer. One command fills the table, in about eleven minutes (an estimate from its trial run):
 
     node scripts/spikes/ocr/timing.mjs
 
-It was tried from end to end with `--tiny`. It reads `ca9692ar` (Arabic, 498 words) and `csf` (English, 505 words). The phone is the one of our benchmarks: the engine four times slower. Memory is what Chromium's processes hold for themselves, all together.
+It needs the pictures in `spike-files/ocr/`, which are on this computer. It was tried from end to end with `--tiny`. It reads `ca9692ar` (Arabic, 498 words) and `csf` (English, 505 words). The phone is the one of our benchmarks: the engine four times slower. Memory is what Chromium's processes hold for themselves, all together.
 
 | Seconds a page | 150 dpi | 200 dpi | 300 dpi |
 | --- | --- | --- | --- |
@@ -215,7 +248,7 @@ It was tried from end to end with `--tiny`. It reads `ca9692ar` (Arabic, 498 wor
 
 | Workers, Arabic, 200 dpi, Chromium | 1 | 2 | 4 | 6 |
 | --- | --- | --- | --- | --- |
-| Seconds a page, 12 pages | TIMING | TIMING | TIMING | TIMING |
+| Seconds a page, 12 pages (6 with one worker) | TIMING | TIMING | TIMING | TIMING |
 | Most memory in 50 pages | TIMING | | TIMING | |
 | Most memory in 200 pages | | | TIMING | |
 
@@ -229,21 +262,21 @@ It was tried from end to end with `--tiny`. It reads `ca9692ar` (Arabic, 498 wor
 
 ## Proposal
 
-**Build it with Tesseract.js 7, default data, 200 dpi, page segmentation 3, straightened, and a text layer of our own.** The PDF keeps its pages; only unseen text is added. Pages that have text already are left alone.
+**Build it with Tesseract.js 7, default data, 200 dpi, page segmentation 3, every page straightened, the light made even where much print was left out, and a text layer of our own.** The PDF keeps its pages; only unseen text is added. Pages that have text already are left alone.
 
 **What the tool says** (one line, and the rest in `goodToKnow`):
 
-- Made for clear scans of printed text. Handwriting is not read, and a photo often badly.
+- Made for clear scans of printed text. A photo is often read badly. Handwriting was not tried, so nothing is promised.
 - Check the numbers, above all in Arabic pages with ٠ to ٩.
 - Choose the language of the text; for Arabic with Latin words, choose both.
-- After the work: on how many pages little or nothing was read, from the ink outside the lines, not from the confidence.
+- After the work: which pages could not be read well, from the print outside of the words, not from the confidence.
 
-**For the owner to decide: when the language is loaded.** The privacy page and our tests say that a tool sends and asks nothing once a file is open. Language data is 1.7 to 2.9 MB each.
+**For the owner to decide: when the language is loaded.** The privacy page says: "Open a tool, choose a file, then disconnect from the internet. The tool keeps working." `expectNoNetwork` tests it: once the engine is loaded, no request may even be tried. Language data is 1.7 to 2.9 MB each.
 
 | | A. Before the file is opened | B. After it, from the tool origin only |
 | --- | --- | --- |
 | What happens | The visitor chooses the language first, then the file. The data is loaded in between | The file first. The language is loaded when it is chosen |
-| Promise | "Nothing is loaded after you open the file" stays true and is tested as today | Must become "nothing of your file is sent". Our server sees which language was asked for, and that a file is probably open |
+| Promise | Stays true as it is written | The sentence is no longer true for this tool, so the privacy page changes, with the owner's approval. Our server sees which language was asked for, and that a file is probably open. Nothing of the file is sent |
 | Tests | `expectNoNetwork` as it is | An exception for the addresses of the data alone |
 | For the visitor | One more step before the file. Another language later means opening the file again | As in every other tool |
 
@@ -251,8 +284,8 @@ It was tried from end to end with `--tiny`. It reads `ca9692ar` (Arabic, 498 wor
 
 **Sessions: three.**
 
-1. The engine in a worker of the tool frame: data and core from the tool origin, the policy, the languages of the site, memory for long files, cancelling. Needs the numbers above.
+1. The engine in a worker of the tool frame, with the preparation of the picture and the count of print left out: data and core from the tool origin, the policy, the languages of the site, memory for long files, cancelling. Needs the numbers above.
 2. The text layer in `packages/pdf-core`, with golden files, pages that have text, turned pages, and the check of the result by all readers here.
-3. The tool: pages, texts in all languages, the count of what was not read, first-visit test. Before it, the owner's Arabic scans through the scripts of this study.
+3. The tool: pages, texts in all languages, what it says about pages it could not read, first-visit test. Before it, the owner's Arabic scans through the scripts of this study.
 
 If the owner's scans show many ٠ to ٩, one session more: reading numbers a second time with PP-OCRv5, which knows these digits better, was not tried and costs 13 MB or more.

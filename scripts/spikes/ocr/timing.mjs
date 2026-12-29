@@ -9,7 +9,7 @@ import { spike } from './pages.mjs';
  * Time and memory of recognition in browsers, for the cells TIMING of docs/studies/ocr.md. Nothing else
  * may run beside it. Needs the pictures of draw.mjs for the pages below. Windows only, for the memory.
  *
- *   node scripts/spikes/ocr/timing.mjs [--tiny]     ten to twelve minutes; --tiny only tries every step
+ *   node scripts/spikes/ocr/timing.mjs [--tiny]     about eleven minutes; --tiny only tries every step
  */
 const isTiny = process.argv.includes('--tiny');
 const RUNS = isTiny ? 1 : 2;
@@ -81,13 +81,10 @@ for (const type of [chromium, firefox, webkit]) {
   }
   await inBrowser(type, async (page) => {
     say(`PaddleOCR, Arabic, ${type.name()}, start`, seconds(await start(page, 'paddle', paddle)));
-    const times = [];
-    for (let run = 0; run < (isTiny ? 1 : 2); run++)
-      times.push(await readAll(page, [pictureOf(pages.Arabic[0], isTiny ? 150 : 200)], 1));
-    say(
-      `PaddleOCR, Arabic, ${type.name()}, ${isTiny ? 150 : 200} dpi`,
-      seconds(Math.min(...times)),
-    );
+    // It is slow, so it is read once, and at one size.
+    const dpi = isTiny ? 150 : 200;
+    const took = await readAll(page, [pictureOf(pages.Arabic[0], dpi)], 1);
+    say(`PaddleOCR, Arabic, ${type.name()}, ${dpi} dpi`, seconds(took));
   });
 }
 
@@ -110,10 +107,10 @@ for (const workers of isTiny ? [1, 2] : [1, 2, 4, 6]) {
     await start(page, 'tesseract', { lang: 'ara', workers });
     const picture = pictureOf(pages.Arabic[0], isTiny ? 150 : 200);
     await readAll(page, Array(workers).fill(picture), workers);
-    const count = isTiny ? 2 : 12;
+    const count = isTiny ? 2 : workers === 1 ? 6 : 12;
     const took = await readAll(page, Array(count).fill(picture), workers);
     say(
-      `${count} pages of 200 dpi, workers: ${workers}`,
+      `${count} pages, workers: ${workers}`,
       `${seconds(took)}, ${seconds(took / count)} a page`,
     );
   });

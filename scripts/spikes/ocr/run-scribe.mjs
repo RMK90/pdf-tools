@@ -5,9 +5,11 @@ import { chosen, pictures, results, spike } from './pages.mjs';
 
 /**
  * Reads the pictures with Scribe.js in Node, in its mode "quality": both models of Tesseract, compared.
+ * "vanilla" is Tesseract as it is, inside of Scribe.js. None of the three starts with Arabic: its workers
+ * always begin with both models, and the older one does not exist for Arabic.
  * Language data from this computer. It never tells which engine a word is from.
  *
- *   node scripts/spikes/ocr/run-scribe.mjs [--mode=quality|speed] [--workers=3] [filters of pages.mjs]
+ *   node scripts/spikes/ocr/run-scribe.mjs [--mode=quality|speed|vanilla] [--workers=3] [filters of pages.mjs]
  */
 const asked = (name, otherwise) =>
   (process.argv.find((one) => one.startsWith(`--${name}=`)) ?? `=${otherwise}`).split('=')[1];
@@ -33,7 +35,10 @@ for (const { page, state, id } of chosen()) {
   const name = `${id}.${state === 'clean' ? 'png' : 'jpg'}`;
   const doc = await scribe.openDocument([path.join(pictures, name)]);
   try {
-    await doc.recognize({ langs: [page.lang], mode });
+    await doc.recognize({
+      langs: [page.lang],
+      ...(mode === 'vanilla' ? { vanillaMode: true } : { mode }),
+    });
     writeFileSync(file, JSON.stringify({ text: await doc.exportData('txt') }));
   } catch (error) {
     // Kept too: that it gives nothing is a result.
