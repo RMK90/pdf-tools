@@ -17,15 +17,22 @@ const ours = {
   async resolve({ family, script, bold, italic }) {
     asked.push(family ?? script ?? 'default');
     let face;
-    if (script === 'arabic' || ARABIC.test(family ?? '')) face = `NotoNaskhArabic-${bold ? 'Bold' : 'Regular'}`;
+    if (script === 'arabic' || ARABIC.test(family ?? ''))
+      face = `NotoNaskhArabic-${bold ? 'Bold' : 'Regular'}`;
     else if (script) return { kind: 'none' };
     else {
-      const name = FAMILIES.find(([pattern]) => pattern.test(family ?? ''))?.[1] ?? 'LiberationSans';
+      const name =
+        FAMILIES.find(([pattern]) => pattern.test(family ?? ''))?.[1] ?? 'LiberationSans';
       face = `${name}-${bold ? 'Bold' : ''}${italic ? 'Italic' : ''}${bold || italic ? '' : 'Regular'}`;
     }
     const response = await fetch(`/fonts/${face}.ttf`);
     if (!response.ok) throw new Error(`no font ${face}`);
-    return { kind: 'bytes', bytes: new Uint8Array(await response.arrayBuffer()), faceName: face, providerId: 'ours' };
+    return {
+      kind: 'bytes',
+      bytes: new Uint8Array(await response.arrayBuffer()),
+      faceName: face,
+      providerId: 'ours',
+    };
   },
 };
 globalThis.engine = {
@@ -33,9 +40,14 @@ globalThis.engine = {
   async convert(name, bytes) {
     asked = [];
     const local = new URLSearchParams(location.search).has('local') ? [localFontProvider()] : [];
-    const { bytes: result, losses } = await Ream.parse(bytes).convertWithReport('pdf', { fontProviders: [...local, ours] });
+    const { bytes: result, losses } = await Ream.parse(bytes).convertWithReport('pdf', {
+      fontProviders: [...local, ours],
+    });
     console.log(`${name}: asked for ${[...new Set(asked)].join(', ')}`);
-    for (const loss of losses) console.log(`${name}: ${loss.severity} ${loss.feature} ${loss.detail ?? loss.message ?? JSON.stringify(loss)}`);
+    for (const loss of losses)
+      console.log(
+        `${name}: ${loss.severity} ${loss.feature} ${loss.detail ?? loss.message ?? JSON.stringify(loss)}`,
+      );
     return result;
   },
   memory: () => null,

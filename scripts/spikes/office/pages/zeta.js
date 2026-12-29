@@ -8,9 +8,13 @@ globalThis.engine = {
       document.body.append(canvas);
       globalThis.Module = {
         canvas,
-        uno_scripts: ['/zetajs/source/zeta.js', '/pages/zeta-thread.js'].map((each) => new URL(each, location.href).href),
+        uno_scripts: ['/zetajs/source/zeta.js', '/pages/zeta-thread.js'].map(
+          (each) => new URL(each, location.href).href,
+        ),
         locateFile: (name) => `/zeta/${name}`,
-        mainScriptUrlOrBlob: new Blob([`importScripts('${location.origin}/zeta/soffice.js')`], { type: 'text/javascript' }),
+        mainScriptUrlOrBlob: new Blob([`importScripts('${location.origin}/zeta/soffice.js')`], {
+          type: 'text/javascript',
+        }),
         preRun: [() => writeFonts(fonts)],
         onAbort: (what) => reject(new Error(`abort: ${what}`)),
       };
@@ -41,5 +45,6 @@ globalThis.engine = {
   memory: () => Module.HEAPU8.length,
 };
 function writeFonts(fonts) {
-  for (const { filename, data } of fonts) FS.writeFile(`/instdir/share/fonts/truetype/${filename}`, data);
+  for (const { filename, data } of fonts)
+    FS.writeFile(`/instdir/share/fonts/truetype/${filename}`, data);
 }

@@ -27,7 +27,8 @@ if (folders.length === 0) {
     `<w:r><w:rPr><w:rFonts w:cs="Traditional Arabic"/>${more}<w:szCs w:val="40"/><w:rtl/></w:rPr><w:t>${text}</w:t></w:r>`;
   const line = (runs) => `<w:p><w:pPr><w:bidi/></w:pPr>${runs}</w:p>`;
   const body = WORDS.map(
-    ([a, b]) => line(run(a + b)) + line(run(a) + run(b)) + line(run(a) + run(b, '<w:color w:val="C00000"/>')),
+    ([a, b]) =>
+      line(run(a + b)) + line(run(a) + run(b)) + line(run(a) + run(b, '<w:color w:val="C00000"/>')),
   ).join('');
   const xml = strFromU8(parts['word/document.xml']);
   const head = xml.slice(0, xml.indexOf('<w:body>') + 8);
@@ -39,12 +40,16 @@ if (folders.length === 0) {
   let alike = 0;
   const names = readdirSync(path.join(files, 'real')).filter((name) => name.startsWith('ar-'));
   for (const name of names) {
-    const text = strFromU8(unzipSync(readFileSync(path.join(files, 'real', name)))['word/document.xml']);
+    const text = strFromU8(
+      unzipSync(readFileSync(path.join(files, 'real', name)))['word/document.xml'],
+    );
     let count = 0;
     for (const paragraph of text.split('</w:p>')) {
       const runs = [...paragraph.matchAll(/<w:r(?: [^>]*)?>(.*?)<\/w:r>/gs)]
         .map(([, inside]) => ({
-          text: [...inside.matchAll(/<w:t(?: [^>]*)?>([^<]*)<\/w:t>/g)].map(([, each]) => each).join(''),
+          text: [...inside.matchAll(/<w:t(?: [^>]*)?>([^<]*)<\/w:t>/g)]
+            .map(([, each]) => each)
+            .join(''),
           format: /<w:rPr>.*?<\/w:rPr>/s.exec(inside)?.[0] ?? '',
         }))
         .filter((each) => each.text !== '');
@@ -57,7 +62,9 @@ if (folders.length === 0) {
     split += count;
     if (count > 0) documents += 1;
   }
-  console.log(`${split} words in pieces, in ${documents} of ${names.length} public Arabic files; the two pieces have the same format in ${alike}`);
+  console.log(
+    `${split} words in pieces, in ${documents} of ${names.length} public Arabic files; the two pieces have the same format in ${alike}`,
+  );
 }
 for (const folder of folders) {
   const file = path.join(files, 'out', folder, 'joins.docx.pdf');
@@ -67,7 +74,9 @@ for (const folder of folders) {
   const widths = linesOf(page).slice(1);
   WORDS.forEach(([a, b], i) => {
     const [whole, two, coloured] = widths.slice(i * 3, i * 3 + 3);
-    console.log(`${folder} ${a}|${b}: whole ${whole}, in two pieces ${two}, second piece in colour ${coloured}`);
+    console.log(
+      `${folder} ${a}|${b}: whole ${whole}, in two pieces ${two}, second piece in colour ${coloured}`,
+    );
   });
 }
 /** The width of the ink of each line, in pixels at 4 times the size. */

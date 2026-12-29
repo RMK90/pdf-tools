@@ -6,7 +6,7 @@ import { files } from './paths.mjs';
 
 /**
  * Makes the Office files of the study from raw XML, so that everything in them is known.
- * "checks.mjs" holds what must be found in the PDF. Usage: node scripts/spikes/office/make.mjs
+ * "words.mjs" looks for their words in the PDF. Usage: node scripts/spikes/office/make.mjs
  */
 const XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
 const OFFICE = 'http://schemas.openxmlformats.org/officeDocument/2006';
@@ -46,23 +46,48 @@ function picture() {
 
 const relations = (list) =>
   `${XML}<Relationships xmlns="${PACKAGE}/relationships">${list
-    .map(([id, type, target]) => `<Relationship Id="${id}" Type="${OFFICE}/relationships/${type}" Target="${target}"/>`)
+    .map(
+      ([id, type, target]) =>
+        `<Relationship Id="${id}" Type="${OFFICE}/relationships/${type}" Target="${target}"/>`,
+    )
     .join('')}</Relationships>`;
 const contentTypes = (parts) =>
   `${XML}<Types xmlns="${PACKAGE}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/>${Object.entries(
     parts,
   )
-    .map(([name, type]) => `<Override PartName="/${name}" ContentType="application/vnd.openxmlformats-officedocument.${type}+xml"/>`)
+    .map(
+      ([name, type]) =>
+        `<Override PartName="/${name}" ContentType="application/vnd.openxmlformats-officedocument.${type}+xml"/>`,
+    )
     .join('')}</Types>`;
 
 /** The colours and fonts that every file of Office carries. Automatic colours of charts need them. */
 function theme() {
-  const colours = { dk1: '000000', lt1: 'FFFFFF', dk2: '1F4E79', lt2: 'E7E6E6', accent1: '4472C4', accent2: 'ED7D31', accent3: 'A5A5A5', accent4: 'FFC000', accent5: '5B9BD5', accent6: '70AD47', hlink: '0563C1', folHlink: '954F72' };
+  const colours = {
+    dk1: '000000',
+    lt1: 'FFFFFF',
+    dk2: '1F4E79',
+    lt2: 'E7E6E6',
+    accent1: '4472C4',
+    accent2: 'ED7D31',
+    accent3: 'A5A5A5',
+    accent4: 'FFC000',
+    accent5: '5B9BD5',
+    accent6: '70AD47',
+    hlink: '0563C1',
+    folHlink: '954F72',
+  };
   const fonts = '<a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/>';
   const plain = '<a:solidFill><a:schemeClr val="phClr"/></a:solidFill>';
   const line = `<a:ln w="6350">${plain}</a:ln>`;
   const effect = '<a:effectStyle><a:effectLst/></a:effectStyle>';
-  return `${XML}<a:theme xmlns:a="${DRAWING}/main" name="Plain"><a:themeElements><a:clrScheme name="Plain">${Object.entries(colours).map(([key, value]) => `<a:${key}><a:srgbClr val="${value}"/></a:${key}>`).join('')}</a:clrScheme><a:fontScheme name="Plain"><a:majorFont>${fonts}</a:majorFont><a:minorFont>${fonts}</a:minorFont></a:fontScheme><a:fmtScheme name="Plain"><a:fillStyleLst>${plain.repeat(3)}</a:fillStyleLst><a:lnStyleLst>${line.repeat(3)}</a:lnStyleLst><a:effectStyleLst>${effect.repeat(3)}</a:effectStyleLst><a:bgFillStyleLst>${plain.repeat(3)}</a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>`;
+  return `${XML}<a:theme xmlns:a="${DRAWING}/main" name="Plain"><a:themeElements><a:clrScheme name="Plain">${Object.entries(
+    colours,
+  )
+    .map(([key, value]) => `<a:${key}><a:srgbClr val="${value}"/></a:${key}>`)
+    .join(
+      '',
+    )}</a:clrScheme><a:fontScheme name="Plain"><a:majorFont>${fonts}</a:majorFont><a:minorFont>${fonts}</a:minorFont></a:fontScheme><a:fmtScheme name="Plain"><a:fillStyleLst>${plain.repeat(3)}</a:fillStyleLst><a:lnStyleLst>${line.repeat(3)}</a:lnStyleLst><a:effectStyleLst>${effect.repeat(3)}</a:effectStyleLst><a:bgFillStyleLst>${plain.repeat(3)}</a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>`;
 }
 
 function pack(name, parts) {
@@ -102,7 +127,8 @@ function word(name, body, { font, bidi, header, footer }) {
     `<w:abstractNum w:abstractNumId="${id}"><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="${format}"/><w:lvlText w:val="${text}"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr></w:lvl></w:abstractNum>`;
   const heading = (id, size, colour) =>
     `<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="heading ${id.at(-1)}"/><w:pPr><w:keepNext/><w:spacing w:before="240" w:after="120"/></w:pPr><w:rPr><w:rFonts w:ascii="${bidi ? font : 'Cambria'}" w:hAnsi="${bidi ? font : 'Cambria'}" w:cs="${font}"/><w:b/><w:bCs/><w:color w:val="${colour}"/><w:sz w:val="${size * 2}"/><w:szCs w:val="${size * 2}"/></w:rPr></w:style>`;
-  const field = '<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>';
+  const field =
+    '<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>';
   pack(name, {
     '[Content_Types].xml': contentTypes({
       'word/document.xml': 'wordprocessingml.document.main',
@@ -169,8 +195,12 @@ const english = [
   paragraph(run(`Arial: ${prose(3, 3)}`, { font: 'Arial' })),
   paragraph(run(`Times New Roman: ${prose(4, 3)}`, { font: 'Times New Roman' }), { align: 'both' }),
   paragraph(run('What we did'), { style: 'Heading2' }),
-  ...['First bullet', 'Second bullet', 'Third bullet'].map((text) => paragraph(run(text), { list: 1 })),
-  ...['Numbered one', 'Numbered two', 'Numbered three'].map((text) => paragraph(run(text), { list: 2 })),
+  ...['First bullet', 'Second bullet', 'Third bullet'].map((text) =>
+    paragraph(run(text), { list: 1 }),
+  ),
+  ...['Numbered one', 'Numbered two', 'Numbered three'].map((text) =>
+    paragraph(run(text), { list: 2 }),
+  ),
   paragraph(run('Costs by month'), { style: 'Heading1', breakBefore: true }),
   table([
     ['Month', 'Planned', 'Spent', 'Left'],
@@ -184,7 +214,10 @@ const english = [
 ].join('');
 
 const arabicOption = { rtl: true };
-const arabic = (font) => (text, more = {}) => run(text, { ...arabicOption, font, ...more });
+const arabic =
+  (font) =>
+  (text, more = {}) =>
+    run(text, { ...arabicOption, font, ...more });
 const traditional = arabic('Traditional Arabic');
 const simplified = arabic('Simplified Arabic');
 const sakkal = arabic('Sakkal Majalla');
@@ -192,15 +225,34 @@ const arial = arabic('Arial');
 const arabicBody = [
   paragraph(traditional('تقرير الربع الأول'), { style: 'Heading1', bidi: true }),
   paragraph(
-    traditional('اجتمع الفريق في 15/06/2026 واتفق على خطة العمل، وبلغت النسبة 12.5% من الميزانية. أرسل قسم ') +
+    traditional(
+      'اجتمع الفريق في 15/06/2026 واتفق على خطة العمل، وبلغت النسبة 12.5% من الميزانية. أرسل قسم ',
+    ) +
       run('Finance', { font: 'Traditional Arabic' }) +
       traditional(' الملف إلى المدير في الساعة 10:30 صباحًا.'),
     { bidi: true },
   ),
-  paragraph(simplified('هذه الفقرة بخط آخر، وفيها كلمات مثل الأعلى والإدارة والمسؤولية ولا بد من قراءتها كاملة.'), { bidi: true }),
-  paragraph(sakkal('فقرة ثالثة فيها ') + sakkal('كلمات بارزة', { bold: true }) + sakkal(' وكلمات ') + sakkal('حمراء', { colour: 'C00000' }) + sakkal(' ورقم الهاتف 04 123 4567.'), { bidi: true }),
-  paragraph(arial('وهذه فقرة بخط Arial، فيها تشكيل: مُحَمَّدٌ كَتَبَ الدَّرْسَ.'), { bidi: true, align: 'both' }),
-  ...['البند الأول', 'البند الثاني', 'البند الثالث'].map((text) => paragraph(traditional(text), { list: 2, bidi: true })),
+  paragraph(
+    simplified(
+      'هذه الفقرة بخط آخر، وفيها كلمات مثل الأعلى والإدارة والمسؤولية ولا بد من قراءتها كاملة.',
+    ),
+    { bidi: true },
+  ),
+  paragraph(
+    sakkal('فقرة ثالثة فيها ') +
+      sakkal('كلمات بارزة', { bold: true }) +
+      sakkal(' وكلمات ') +
+      sakkal('حمراء', { colour: 'C00000' }) +
+      sakkal(' ورقم الهاتف 04 123 4567.'),
+    { bidi: true },
+  ),
+  paragraph(arial('وهذه فقرة بخط Arial، فيها تشكيل: مُحَمَّدٌ كَتَبَ الدَّرْسَ.'), {
+    bidi: true,
+    align: 'both',
+  }),
+  ...['البند الأول', 'البند الثاني', 'البند الثالث'].map((text) =>
+    paragraph(traditional(text), { list: 2, bidi: true }),
+  ),
   table(
     [
       ['الشهر', 'المخطط', 'المصروف'],
@@ -219,7 +271,8 @@ function excel(name) {
   const cell = (column, row, value, style = 0, last = undefined) => {
     const at = `${String.fromCharCode(65 + column)}${row}`;
     if (typeof value === 'number') return `<c r="${at}" s="${style}"><v>${value}</v></c>`;
-    if (value.startsWith('=')) return `<c r="${at}" s="${style}"><f>${value.slice(1)}</f><v>${last}</v></c>`;
+    if (value.startsWith('='))
+      return `<c r="${at}" s="${style}"><f>${value.slice(1)}</f><v>${last}</v></c>`;
     return `<c r="${at}" s="${style}" t="inlineStr"><is><t>${esc(value)}</t></is></c>`;
   };
   const row = (number, cells) => `<row r="${number}">${cells.join('')}</row>`;
@@ -230,7 +283,10 @@ function excel(name) {
   const all = sum(north) + sum(south);
   const rows = [
     row(1, [cell(0, 1, 'Sales by month', 4)]),
-    row(2, ['Month', 'North', 'South', 'Total', 'Share', 'Date'].map((text, i) => cell(i, 2, text, 1))),
+    row(
+      2,
+      ['Month', 'North', 'South', 'Total', 'Share', 'Date'].map((text, i) => cell(i, 2, text, 1)),
+    ),
     ...months.map((month, i) =>
       row(i + 3, [
         cell(0, i + 3, month, 5),
@@ -241,14 +297,21 @@ function excel(name) {
         cell(5, i + 3, 46023 + i * 31, 6),
       ]),
     ),
-    row(9, [cell(0, 9, 'Sum', 1), ...[1, 2, 3].map((c) => cell(c, 9, `=SUM(${'ABCD'[c]}3:${'ABCD'[c]}8)`, 2, [sum(north), sum(south), all][c - 1]))]),
+    row(9, [
+      cell(0, 9, 'Sum', 1),
+      ...[1, 2, 3].map((c) =>
+        cell(c, 9, `=SUM(${'ABCD'[c]}3:${'ABCD'[c]}8)`, 2, [sum(north), sum(south), all][c - 1]),
+      ),
+    ]),
   ];
   // 90 more lines, so that the sheet needs a second and a third page.
-  for (let i = 0; i < 90; i++) rows.push(row(i + 30, [cell(0, i + 30, `Line ${i + 1}`), cell(1, i + 30, i * 3, 2)]));
+  for (let i = 0; i < 90; i++)
+    rows.push(row(i + 30, [cell(0, i + 30, `Line ${i + 1}`), cell(1, i + 30, i * 3, 2)]));
   const sheet = (body, more = '', view = '') =>
     `${XML}<worksheet xmlns="${S}" xmlns:r="${OFFICE}/relationships"><sheetViews><sheetView workbookViewId="0"${view}/></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols><col min="1" max="6" width="14" customWidth="1"/></cols><sheetData>${body}</sheetData>${more}</worksheet>`;
   const font = (more = '') => `<font>${more}<sz val="11"/><name val="Calibri"/></font>`;
-  const edge = '<left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/><diagonal/>';
+  const edge =
+    '<left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/><diagonal/>';
   const format = (number, fontId, fill, border) =>
     `<xf numFmtId="${number}" fontId="${fontId}" fillId="${fill}" borderId="${border}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"/>`;
   const series = (index, column, title) =>
@@ -277,7 +340,9 @@ function excel(name) {
       rows.join(''),
       '<mergeCells count="1"><mergeCell ref="A1:F1"/></mergeCells><pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="portrait"/><drawing r:id="rId1"/>',
     ),
-    'xl/worksheets/_rels/sheet1.xml.rels': relations([['rId1', 'drawing', '../drawings/drawing1.xml']]),
+    'xl/worksheets/_rels/sheet1.xml.rels': relations([
+      ['rId1', 'drawing', '../drawings/drawing1.xml'],
+    ]),
     'xl/worksheets/sheet2.xml': sheet(
       [
         row(1, [cell(0, 1, 'الشهر', 1), cell(1, 1, 'المبلغ', 1)]),
@@ -302,7 +367,11 @@ function powerpoint(name) {
   const box = (x, y, w, h) =>
     `<a:xfrm><a:off x="${x * INCH}" y="${y * INCH}"/><a:ext cx="${w * INCH}" cy="${h * INCH}"/></a:xfrm>`;
   let id = 2;
-  const text = (lines, place, { size, bold, font = 'Calibri', rtl, bullets, fill, shape = 'rect', colour = '000000' }) =>
+  const text = (
+    lines,
+    place,
+    { size, bold, font = 'Calibri', rtl, bullets, fill, shape = 'rect', colour = '000000' },
+  ) =>
     `<p:sp><p:nvSpPr><p:cNvPr id="${++id}" name="Text ${id}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr>${box(...place)}<a:prstGeom prst="${shape}"><a:avLst/></a:prstGeom>${fill ? `<a:solidFill><a:srgbClr val="${fill}"/></a:solidFill>` : '<a:noFill/>'}</p:spPr><p:txBody><a:bodyPr wrap="square" anchor="ctr"/>${lines
       .map(
         (line) =>
@@ -314,17 +383,34 @@ function powerpoint(name) {
   const tree = (content) =>
     `<p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>${content}</p:spTree></p:cSld>`;
   const slides = [
-    text(['Plan for the year'], [1, 0.5, 11.3, 1.2], { size: 40, bold: true, font: 'Cambria', colour: '1F4E79' }) +
-      text(['Start with one team', 'Measure every month', 'Decide in June'], [1, 2, 7, 3.5], { size: 28, bullets: true }) +
+    text(['Plan for the year'], [1, 0.5, 11.3, 1.2], {
+      size: 40,
+      bold: true,
+      font: 'Cambria',
+      colour: '1F4E79',
+    }) +
+      text(['Start with one team', 'Measure every month', 'Decide in June'], [1, 2, 7, 3.5], {
+        size: 28,
+        bullets: true,
+      }) +
       image([9, 2.5, 3, 1.5]),
     text(['Three steps'], [1, 0.5, 11.3, 1.2], { size: 40, bold: true, font: 'Cambria' }) +
       ['Ask', 'Build', 'Check']
         .map((word, i) =>
-          text([word], [1 + i * 4, 3, 3, 1.5], { size: 24, fill: ['1F4E79', 'ED7D31', '70AD47'][i], shape: ['rect', 'roundRect', 'ellipse'][i], colour: 'FFFFFF' }),
+          text([word], [1 + i * 4, 3, 3, 1.5], {
+            size: 24,
+            fill: ['1F4E79', 'ED7D31', '70AD47'][i],
+            shape: ['rect', 'roundRect', 'ellipse'][i],
+            colour: 'FFFFFF',
+          }),
         )
         .join(''),
     text(['خطة السنة'], [1, 0.5, 11.3, 1.2], { size: 40, bold: true, rtl: true, font: 'Arial' }) +
-      text(['البداية بفريق واحد', 'نقيس النتيجة كل شهر بنسبة 25%', 'القرار في 30/06/2026'], [2, 2, 10.3, 3.5], { size: 28, rtl: true, bullets: true, font: 'Traditional Arabic' }),
+      text(
+        ['البداية بفريق واحد', 'نقيس النتيجة كل شهر بنسبة 25%', 'القرار في 30/06/2026'],
+        [2, 2, 10.3, 3.5],
+        { size: 28, rtl: true, bullets: true, font: 'Traditional Arabic' },
+      ),
   ];
   pack(name, {
     '[Content_Types].xml': contentTypes({
@@ -332,7 +418,9 @@ function powerpoint(name) {
       'ppt/slideMasters/slideMaster1.xml': 'presentationml.slideMaster',
       'ppt/slideLayouts/slideLayout1.xml': 'presentationml.slideLayout',
       'ppt/theme/theme1.xml': 'theme',
-      ...Object.fromEntries(slides.map((_, i) => [`ppt/slides/slide${i + 1}.xml`, 'presentationml.slide'])),
+      ...Object.fromEntries(
+        slides.map((_, i) => [`ppt/slides/slide${i + 1}.xml`, 'presentationml.slide']),
+      ),
     }),
     '_rels/.rels': relations([['rId1', 'officeDocument', 'ppt/presentation.xml']]),
     'ppt/_rels/presentation.xml.rels': relations([
@@ -347,12 +435,17 @@ function powerpoint(name) {
       ['rId2', 'theme', '../theme/theme1.xml'],
     ]),
     'ppt/slideLayouts/slideLayout1.xml': `${XML}<p:sldLayout ${space} type="blank">${tree('')}<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>`,
-    'ppt/slideLayouts/_rels/slideLayout1.xml.rels': relations([['rId1', 'slideMaster', '../slideMasters/slideMaster1.xml']]),
+    'ppt/slideLayouts/_rels/slideLayout1.xml.rels': relations([
+      ['rId1', 'slideMaster', '../slideMasters/slideMaster1.xml'],
+    ]),
     'ppt/theme/theme1.xml': theme(),
     'ppt/media/p.png': picture(),
     ...Object.fromEntries(
       slides.flatMap((content, i) => [
-        [`ppt/slides/slide${i + 1}.xml`, `${XML}<p:sld ${space}>${tree(content)}<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>`],
+        [
+          `ppt/slides/slide${i + 1}.xml`,
+          `${XML}<p:sld ${space}>${tree(content)}<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>`,
+        ],
         [
           `ppt/slides/_rels/slide${i + 1}.xml.rels`,
           relations([
@@ -370,12 +463,23 @@ const running = { header: 'Header of the report', footer: 'Page ' };
 word('two-pages.docx', english, { font: 'Calibri', ...running });
 // Long and without forced breaks: where a page ends depends on every line before it.
 const long = Array.from({ length: 654 }, (_, i) => {
-  const heading = i % 20 === 0 ? paragraph(run(`Chapter ${i / 20 + 1}`), { style: 'Heading1' }) : '';
+  const heading =
+    i % 20 === 0 ? paragraph(run(`Chapter ${i / 20 + 1}`), { style: 'Heading1' }) : '';
   const font = ['Calibri', 'Cambria', 'Arial', 'Times New Roman'][Math.floor(i / 20) % 4];
-  return heading + paragraph(run(`Paragraph ${i + 1}. ${prose(i + 10, 8)}`, { font }), { align: i % 2 ? 'both' : undefined });
+  return (
+    heading +
+    paragraph(run(`Paragraph ${i + 1}. ${prose(i + 10, 8)}`, { font }), {
+      align: i % 2 ? 'both' : undefined,
+    })
+  );
 }).join('');
 word('hundred-pages.docx', long, { font: 'Calibri', ...running });
-word('arabic.docx', arabicBody, { font: 'Traditional Arabic', bidi: true, header: 'رأس الصفحة', footer: 'صفحة ' });
+word('arabic.docx', arabicBody, {
+  font: 'Traditional Arabic',
+  bidi: true,
+  header: 'رأس الصفحة',
+  footer: 'صفحة ',
+});
 excel('sheet.xlsx');
 powerpoint('slides.pptx');
 console.log(`Made five files in ${path.join(files, 'made')}`);

@@ -11,7 +11,14 @@ import { setUp, startWith } from './set-up.mjs';
  * Memory is what all processes of the browser hold for themselves, at the highest moment, less what
  * they held with an empty page. Windows only.
  */
-const LONG = ['two-pages.docx', 'two-pages.docx', 'arabic.docx', 'sheet.xlsx', 'slides.pptx', 'hundred-pages.docx'];
+const LONG = [
+  'two-pages.docx',
+  'two-pages.docx',
+  'arabic.docx',
+  'sheet.xlsx',
+  'slides.pptx',
+  'hundred-pages.docx',
+];
 const ROWS = [
   { engine: 'ream', browser: 'chromium', isolation: 'none' },
   { engine: 'ream', browser: 'firefox', isolation: 'none' },
@@ -22,11 +29,27 @@ const ROWS = [
   { engine: 'matbee', browser: 'webkit', place: 'page' },
   { engine: 'matbee', browser: 'chromium', phone: true },
   { engine: 'zeta', browser: 'chromium' },
-  { engine: 'x2t-editor', browser: 'chromium', isolation: 'none', policy: 'open', files: ['two-pages.docx'] },
-  { engine: 'x2t-editor', browser: 'chromium', isolation: 'none', policy: 'open', files: ['hundred-pages.docx'] },
+  {
+    engine: 'x2t-editor',
+    browser: 'chromium',
+    isolation: 'none',
+    policy: 'open',
+    files: ['two-pages.docx'],
+  },
+  {
+    engine: 'x2t-editor',
+    browser: 'chromium',
+    isolation: 'none',
+    policy: 'open',
+    files: ['hundred-pages.docx'],
+  },
 ];
 const isTiny = process.argv.includes('--tiny');
-const only = process.argv.find((each) => each.startsWith('--only='))?.slice(7).split(',') ?? [];
+const only =
+  process.argv
+    .find((each) => each.startsWith('--only='))
+    ?.slice(7)
+    .split(',') ?? [];
 
 console.log('| engine | browser | start | files: seconds | memory |');
 console.log('| --- | --- | --- | --- | --- |');
@@ -64,7 +87,9 @@ for (const row of ROWS) {
   } catch (error) {
     cells.push(`FAILED ${error.message.split('\n')[0].slice(0, 120)}`);
   }
-  console.log(`| ${row.engine} | ${label} | ${start} | ${cells.join(', ')} | ${cells.memory ?? '-'} |`);
+  console.log(
+    `| ${row.engine} | ${label} | ${start} | ${cells.join(', ')} | ${cells.memory ?? '-'} |`,
+  );
   memory.stop();
   await browser.close();
   await server.close();

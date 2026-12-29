@@ -13,7 +13,17 @@ import { serve } from './server.mjs';
  * Usage: node scripts/spikes/office/words.mjs [folder of "out" ...]
  */
 const folders = process.argv.slice(2);
-const ENGINES = folders.length > 0 ? folders : ['zeta-chromium', 'matbee-chromium', 'matbee-local', 'matbee-mapped', 'x2t-editor-chromium', 'ream-chromium'];
+const ENGINES =
+  folders.length > 0
+    ? folders
+    : [
+        'zeta-chromium',
+        'matbee-chromium',
+        'matbee-local',
+        'matbee-mapped',
+        'x2t-editor-chromium',
+        'ream-chromium',
+      ];
 const NAMES = ['two-pages.docx', 'arabic.docx', 'slides.pptx'];
 
 const words = (text) =>
@@ -63,7 +73,10 @@ for (const engine of ENGINES) {
     const copied = await page.evaluate(ASK);
     await page.close();
     const document = mupdf.Document.openDocument(readFileSync(file), 'application/pdf');
-    const ours = Array.from(wordsOf(document, () => undefined), (each) => each.map(({ text }) => text).join(' ')).join(' ');
+    const ours = Array.from(
+      wordsOf(document, () => undefined),
+      (each) => each.map(({ text }) => text).join(' '),
+    ).join(' ');
     const wanted = words(source(name));
     const result = [copied, ours].map((text) => {
       const have = new Map();

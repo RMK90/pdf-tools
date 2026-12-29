@@ -29,7 +29,9 @@ for (const language of ['ar', 'en']) {
   let refused = 0;
   for (const { row } of rows) {
     if (taken === EACH) break;
-    const response = await fetch(row.url, { signal: AbortSignal.timeout(30_000) }).catch(() => undefined);
+    const response = await fetch(row.url, { signal: AbortSignal.timeout(30_000) }).catch(
+      () => undefined,
+    );
     if (!response?.ok) {
       refused += 1;
       continue;
@@ -53,19 +55,27 @@ await writeFile(path.join(folder, 'list.json'), JSON.stringify(list, null, 1));
 function pagesByWord(bytes) {
   let parts;
   try {
-    parts = unzipSync(bytes, { filter: ({ name }) => /^(docProps\/app|word\/document|word\/styles)\.xml$/.test(name) });
+    parts = unzipSync(bytes, {
+      filter: ({ name }) => /^(docProps\/app|word\/document|word\/styles)\.xml$/.test(name),
+    });
   } catch {
     return undefined;
   }
   const app = parts['docProps/app.xml'] ? strFromU8(parts['docProps/app.xml']) : '';
   const pages = Number(/<Pages>(\d+)<\/Pages>/.exec(app)?.[1]);
   if (!/Microsoft Office Word/.test(app) || !(pages >= 2 && pages <= 40)) return undefined;
-  const xml = ['word/document.xml', 'word/styles.xml'].map((name) => (parts[name] ? strFromU8(parts[name]) : '')).join('');
+  const xml = ['word/document.xml', 'word/styles.xml']
+    .map((name) => (parts[name] ? strFromU8(parts[name]) : ''))
+    .join('');
   const fonts = new Map();
-  for (const [, name] of xml.matchAll(/w:(?:ascii|cs)="([^"]+)"/g)) fonts.set(name, (fonts.get(name) ?? 0) + 1);
+  for (const [, name] of xml.matchAll(/w:(?:ascii|cs)="([^"]+)"/g))
+    fonts.set(name, (fonts.get(name) ?? 0) + 1);
   return {
     pages,
     version: /<AppVersion>([^<]*)/.exec(app)?.[1],
-    fonts: [...fonts].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([name]) => name),
+    fonts: [...fonts]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+      .map(([name]) => name),
   };
 }

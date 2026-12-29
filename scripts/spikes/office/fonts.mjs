@@ -12,8 +12,19 @@ import { serve, toolHeaders } from './server.mjs';
  * Usage: node scripts/spikes/office/fonts.mjs
  */
 const OFFICE = [
-  'Calibri', 'Cambria', 'Arial', 'Times New Roman', 'Courier New', 'Aptos', 'Segoe UI', 'Tahoma',
-  'Traditional Arabic', 'Simplified Arabic', 'Arabic Typesetting', 'Sakkal Majalla', 'Dubai',
+  'Calibri',
+  'Cambria',
+  'Arial',
+  'Times New Roman',
+  'Courier New',
+  'Aptos',
+  'Segoe UI',
+  'Tahoma',
+  'Traditional Arabic',
+  'Simplified Arabic',
+  'Arabic Typesetting',
+  'Sakkal Majalla',
+  'Dubai',
 ];
 const LATIN = readFileSync(path.join(import.meta.dirname, 'texts', 'latin.txt'), 'utf8').trim();
 const ARABIC = readFileSync(path.join(import.meta.dirname, 'texts', 'arabic.txt'), 'utf8').trim();
@@ -23,13 +34,18 @@ const PAIRS = [
   ['Arial', ['LiberationSans'], LATIN],
   ['Times New Roman', ['LiberationSerif'], LATIN],
   ['Courier New', ['LiberationMono'], LATIN],
-  ...['Traditional Arabic', 'Simplified Arabic', 'Arabic Typesetting', 'Sakkal Majalla', 'Arial', 'Times New Roman'].map(
-    (name) => [
-      name,
-      ['Amiri', 'NotoNaskhArabic', 'NotoSansArabic', 'NotoKufiArabic', 'Scheherazade', 'DejaVuSans'],
-      ARABIC,
-    ],
-  ),
+  ...[
+    'Traditional Arabic',
+    'Simplified Arabic',
+    'Arabic Typesetting',
+    'Sakkal Majalla',
+    'Arial',
+    'Times New Roman',
+  ].map((name) => [
+    name,
+    ['Amiri', 'NotoNaskhArabic', 'NotoSansArabic', 'NotoKufiArabic', 'Scheherazade', 'DejaVuSans'],
+    ARABIC,
+  ]),
 ];
 
 let shell;
@@ -61,7 +77,8 @@ const ask = (names) =>
 for (const granted of [false, true]) {
   const context = await browser.newContext();
   if (granted) {
-    for (const origin of [shell.origin, tool.origin]) await context.grantPermissions(['local-fonts'], { origin });
+    for (const origin of [shell.origin, tool.origin])
+      await context.grantPermissions(['local-fonts'], { origin });
   }
   for (const address of ['/plain', '/allowed']) {
     const page = await context.newPage();
@@ -71,7 +88,10 @@ for (const granted of [false, true]) {
       frame.evaluate(ask, OFFICE),
       new Promise((resolve) => setTimeout(resolve, 4000, 'waits for the person')),
     ]);
-    console.log(`permission ${granted ? 'granted' : 'not granted'}, frame ${address}:`, JSON.stringify(answer));
+    console.log(
+      `permission ${granted ? 'granted' : 'not granted'}, frame ${address}:`,
+      JSON.stringify(answer),
+    );
   }
   if (!granted) {
     await context.close();
@@ -104,7 +124,9 @@ for (const granted of [false, true]) {
         document.fonts.add(await free.load());
         const words = text.split(/\s+/);
         const [a, b] = [width('Office', text), width('Free', text)];
-        const same = words.filter((word) => Math.abs(width('Office', word).width - width('Free', word).width) < 0.5);
+        const same = words.filter(
+          (word) => Math.abs(width('Office', word).width - width('Free', word).width) < 0.5,
+        );
         rows.push(
           `${office} and ${name}: width ${((b.width / a.width) * 100).toFixed(1)}%, line height ${((b.height / a.height) * 100).toFixed(1)}%, words of the same width ${same.length} of ${words.length}`,
         );

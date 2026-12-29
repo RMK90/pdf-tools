@@ -64,7 +64,11 @@ export async function serve({ mounts, pages = {}, instead = {}, headers }) {
     const file =
       instead[url.pathname] ??
       (root && path.join(root, decodeURIComponent(url.pathname.slice(prefix.length))));
-    if (!(url.pathname in instead || file?.startsWith(root + path.sep)) || !existsSync(file) || !statSync(file).isFile()) {
+    if (
+      !(url.pathname in instead || file?.startsWith(root + path.sep)) ||
+      !existsSync(file) ||
+      !statSync(file).isFile()
+    ) {
       missing.push(url.pathname);
       send(404);
       response.end();

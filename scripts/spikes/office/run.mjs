@@ -43,7 +43,10 @@ const { values: options } = parseArgs({
   },
 });
 const { engine, place, from } = options;
-const all = from === 'made' ? ALL : readdirSync(path.join(files, from)).filter((name) => name.endsWith('.docx'));
+const all =
+  from === 'made'
+    ? ALL
+    : readdirSync(path.join(files, from)).filter((name) => name.endsWith('.docx'));
 const names = options.files?.split(',') ?? all;
 const { tool, shell, address } = await setUp(options);
 
@@ -55,7 +58,8 @@ const browser = await type.launch({
 });
 const context = await browser.newContext();
 if (options.fonts === 'local') {
-  for (const { origin } of [shell, tool]) await context.grantPermissions(['local-fonts'], { origin });
+  for (const { origin } of [shell, tool])
+    await context.grantPermissions(['local-fonts'], { origin });
 }
 const page = await context.newPage();
 const log = [];
@@ -66,11 +70,14 @@ page.on('crash', () => log.push('THE PAGE CRASHED'));
 // ours and is left out of the count.
 const outside = [];
 page.on('request', (request) => {
-  if (!/^(http:\/\/localhost|blob:|data:|http:\/\/\w+\.kis)/.test(request.url())) outside.push(request.url());
+  if (!/^(http:\/\/localhost|blob:|data:|http:\/\/\w+\.kis)/.test(request.url()))
+    outside.push(request.url());
 });
 page.on('response', async (response) => {
   if (options.verbose && response.request().isNavigationRequest())
-    log.push(`policy as received by ${response.url()}: ${await response.headerValue('content-security-policy')}`);
+    log.push(
+      `policy as received by ${response.url()}: ${await response.headerValue('content-security-policy')}`,
+    );
 });
 
 const within = (promise, ms, what) => {
@@ -87,7 +94,11 @@ async function open() {
   await page.goto(address);
   const frame = place === 'frame' ? page.frames()[1] : page.mainFrame();
   await frame.waitForFunction(() => globalThis.engine);
-  await within(frame.evaluate(startWith, [options.fonts, OFFICE_FONTS]), Number(options.patience) * 1000, 'start');
+  await within(
+    frame.evaluate(startWith, [options.fonts, OFFICE_FONTS]),
+    Number(options.patience) * 1000,
+    'start',
+  );
   return frame;
 }
 
@@ -104,7 +115,8 @@ try {
             const bytes = new Uint8Array(await (await fetch(`/${folder}/${file}`)).arrayBuffer());
             const result = await engine.convert(file, bytes, filter);
             let text = '';
-            for (let i = 0; i < result.length; i += 32768) text += String.fromCharCode(...result.subarray(i, i + 32768));
+            for (let i = 0; i < result.length; i += 32768)
+              text += String.fromCharCode(...result.subarray(i, i + 32768));
             return btoa(text);
           },
           [from, name, FILTERS[name.split('.').at(-1)]],
@@ -125,11 +137,18 @@ try {
   failed = true;
   console.log(`FAILED ${error.message.slice(0, 600)}`);
 }
-console.log(`requests that left the computer: ${outside.length} ${[...new Set(outside)].join(" ").slice(0, 400)}`);
+console.log(
+  `requests that left the computer: ${outside.length} ${[...new Set(outside)].join(' ').slice(0, 400)}`,
+);
 if (failed || options.verbose) {
   console.log(`not found: ${tool.missing.join(' ')}`);
   console.log(`asked for: ${tool.requests.slice(0, 60).join(' ')}`);
-  console.log(log.map((line) => line.slice(0, 300)).slice(-40).join('\n'));
+  console.log(
+    log
+      .map((line) => line.slice(0, 300))
+      .slice(-40)
+      .join('\n'),
+  );
 }
 await browser.close();
 tool.close();

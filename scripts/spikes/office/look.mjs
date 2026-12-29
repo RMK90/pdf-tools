@@ -25,10 +25,14 @@ export function look(file) {
     const object = pdf.newIndirect(i).resolve();
     if (!object.isDictionary() || String(object.get('Type')) !== '/Font') continue;
     const name = object.get('BaseFont');
-    const holder = object.get('DescendantFonts').isArray() ? object.get('DescendantFonts', 0) : object;
+    const holder = object.get('DescendantFonts').isArray()
+      ? object.get('DescendantFonts', 0)
+      : object;
     if (!name.isName()) continue;
     const descriptor = holder.get('FontDescriptor');
-    const embedded = ['FontFile', 'FontFile2', 'FontFile3'].some((key) => !descriptor.isNull() && descriptor.isDictionary() && !descriptor.get(key).isNull());
+    const embedded = ['FontFile', 'FontFile2', 'FontFile3'].some(
+      (key) => !descriptor.isNull() && descriptor.isDictionary() && !descriptor.get(key).isNull(),
+    );
     fonts.set(name.asName().replace(/^[A-Z]{6}\+/, ''), embedded);
   }
   return { pages, fonts: Object.fromEntries([...fonts].sort()), bytes: readFileSync(file).length };
@@ -38,6 +42,7 @@ if (import.meta.main) {
   for (const file of process.argv.slice(2)) {
     const { pages, fonts, bytes } = look(file);
     console.log(file, bytes, 'bytes', pages.length, 'pages', JSON.stringify(fonts));
-    if (process.env.LINES) for (const page of pages.slice(0, 3)) console.log(page.lines.join('\n'), '\n--');
+    if (process.env.LINES)
+      for (const page of pages.slice(0, 3)) console.log(page.lines.join('\n'), '\n--');
   }
 }

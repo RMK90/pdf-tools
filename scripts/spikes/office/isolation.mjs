@@ -52,7 +52,9 @@ for (const type of [chromium, firefox, webkit]) {
         const page = await browser.newPage();
         await page.goto(shell.origin);
         await page
-          .waitForFunction(() => globalThis.said.some((each) => each !== 'ad'), null, { timeout: 15e3 })
+          .waitForFunction(() => globalThis.said.some((each) => each !== 'ad'), null, {
+            timeout: 15e3,
+          })
           .catch(() => undefined);
         const said = await page.evaluate(() => globalThis.said);
         const text = said.find((each) => each !== 'ad');

@@ -40,7 +40,10 @@ export function withoutEval(text) {
     if (text.split(from).length !== 2) throw new Error(`Not there exactly once: ${from}`);
     text = text.replace(from, () => to);
   };
-  swap('let[args,invokerFnBody]=createJsInvoker(argTypes,isClassMethodFunc,returns,isAsync);args.push(invokerFnBody);', '');
+  swap(
+    'let[args,invokerFnBody]=createJsInvoker(argTypes,isClassMethodFunc,returns,isAsync);args.push(invokerFnBody);',
+    '',
+  );
   swap('newFunc(Function,args)(...closureArgs)', INVOKER);
   swap('newFunc(Function,params)(...args)', CALLER);
   return text;

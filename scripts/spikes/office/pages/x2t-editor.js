@@ -56,7 +56,9 @@ globalThis.engine = {
     if (!inner.bytes) throw new Error(`converter: code ${inner.code}`);
     await this.open(extension);
     await new Promise((resolve, reject) => {
-      api.asc_registerCallback('asc_onError', (code, level) => reject(new Error(`editor: error ${code}, level ${level}`)));
+      api.asc_registerCallback('asc_onError', (code, level) =>
+        reject(new Error(`editor: error ${code}, level ${level}`)),
+      );
       // The event for "ready" waits for a server and never comes. Action 2 ends when the fonts are
       // there. Action 3, the pictures, follows only in a file that has some.
       let timer;
@@ -66,7 +68,8 @@ globalThis.engine = {
       });
       // The pictures lie beside the inner file; the editor asks for them by address.
       const media = {};
-      for (const each of alone.media()) media[`media/${each.name}`] = URL.createObjectURL(new Blob([each.bytes]));
+      for (const each of alone.media())
+        media[`media/${each.name}`] = URL.createObjectURL(new Blob([each.bytes]));
       AscCommon.g_oDocumentUrls.addUrls(media);
       const info = new Asc.asc_CDocInfo();
       info.put_Id('1');
@@ -82,7 +85,8 @@ globalThis.engine = {
     if (kind.sdk !== 'word') await new Promise((resolve) => setTimeout(resolve, 3000));
     const drawing =
       kind.sdk === 'cell'
-        ? api.wb.printSheets(null, api.wb.calcPagesPrint(new Asc.asc_CAdjustPrint())).DocumentRenderer.Memory.data
+        ? api.wb.printSheets(null, api.wb.calcPagesPrint(new Asc.asc_CAdjustPrint()))
+            .DocumentRenderer.Memory.data
         : api.WordControl.m_oDrawingDocument.ToRendererPart(true);
     globalThis.Module = this.converter;
     if (!fontsWritten) {
@@ -101,7 +105,10 @@ globalThis.engine = {
       'out.pdf',
       `<m_sFontDir>/working/fonts/</m_sFontDir><m_nFormatFrom>${kind.from}</m_nFormatFrom><m_nFormatTo>513</m_nFormatTo>`,
     );
-    if (!result?.length) throw new Error(`last step: code ${code}, drawing of ${drawing.length} bytes. ${alone.said.slice(-4).join(' | ')}`);
+    if (!result?.length)
+      throw new Error(
+        `last step: code ${code}, drawing of ${drawing.length} bytes. ${alone.said.slice(-4).join(' | ')}`,
+      );
     return result;
   },
   memory: () => alone.memory(),

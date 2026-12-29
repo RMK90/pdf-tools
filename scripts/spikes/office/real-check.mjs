@@ -37,7 +37,8 @@ for (const folder of process.argv.slice(2)) {
       const document = mupdf.Document.openDocument(readFileSync(file), 'application/pdf');
       const have = new Map();
       for (const page of wordsOf(document, () => undefined)) {
-        for (const word of words(page.map(({ text }) => text).join(' '))) have.set(word, (have.get(word) ?? 0) + 1);
+        for (const word of words(page.map(({ text }) => text).join(' ')))
+          have.set(word, (have.get(word) ?? 0) + 1);
       }
       const wanted = words(source(name));
       const found = wanted.filter((word) => {
@@ -49,10 +50,13 @@ for (const folder of process.argv.slice(2)) {
     }
     if (process.env.LIST) {
       for (const { name, pages, got, found, of } of rows) {
-        console.log(`  ${name}: Word ${pages}, here ${got}, words ${((found / of) * 100).toFixed(1)}%`);
+        console.log(
+          `  ${name}: Word ${pages}, here ${got}, words ${((found / of) * 100).toFixed(1)}%`,
+        );
       }
     }
-    const off = (most) => rows.filter(({ got, pages }) => got > 0 && Math.abs(got - pages) <= most).length;
+    const off = (most) =>
+      rows.filter(({ got, pages }) => got > 0 && Math.abs(got - pages) <= most).length;
     const shares = rows.map(({ found, of }) => (found / of) * 100).sort((a, b) => a - b);
     console.log(
       `${folder}, ${language}: ${rows.filter(({ got }) => got > 0).length} of ${rows.length} converted; pages as Word ${off(0)}, at most one off ${off(1)}; words found: middle file ${shares[Math.floor(shares.length / 2)].toFixed(1)}%, worst ${shares[0].toFixed(1)}%`,
