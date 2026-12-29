@@ -305,6 +305,27 @@ describe('a table that no line shows', () => {
     expect(table?.rows).toHaveLength(4);
   });
 
+  test('short notes below it are paragraphs of their own, as wide as the table could be', () => {
+    const letters = [
+      ...['Apples', 'Pears', 'Plums', 'Grapes'].flatMap((name, at) =>
+        row(
+          100 + at * 20,
+          [name, 0],
+          [String([12, 19, 45, 33][at]), 220],
+          [String(91 - at * 8), 470],
+        ),
+      ),
+      ...row(200, ['1 Those of old trees.', 0]),
+      ...row(212, ['2 In baskets of last year', 0]),
+      ...row(224, ['3 The others in crates.', 0]),
+    ];
+    expect(texts(page(letters)).slice(1)).toEqual([
+      'paragraph: 1 Those of old trees.',
+      'paragraph: 2 In baskets of last year',
+      'paragraph: 3 The others in crates.',
+    ]);
+  });
+
   test('text before and after it stays text', () => {
     expect(
       texts(

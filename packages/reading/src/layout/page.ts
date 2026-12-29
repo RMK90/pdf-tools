@@ -4,7 +4,7 @@ import { bestCut, sidesOf } from '../columns.ts';
 import type { Box, Letter } from '../letter.ts';
 import type { Row } from '../lines.ts';
 import { blockOf, directionOf, type LooseBlock } from './blocks.ts';
-import type { Draft, ObjectDraft, TextDraft } from './drafts.ts';
+import type { Draft, Edges, ObjectDraft, TextDraft } from './drafts.ts';
 import { freeTables, joinedToHead } from './free-tables.ts';
 import { clustersIn, gridsOf, outermost, tableIn, type GridTable } from './grids.ts';
 import { Later } from './later.ts';
@@ -386,7 +386,14 @@ function notesOf({ parts, clusters }: UprightPage, drafts: readonly Draft[]): Pa
 }
 
 /** What stands below each other in a column. */
-type Flow = readonly ({ readonly draft: ObjectDraft } | { readonly lines: Line[] })[];
+type Flow = readonly (
+  | {
+      readonly draft: ObjectDraft;
+      /** A table that no lines show: its rows are as wide as the text around it could be. */
+      readonly isFree?: boolean;
+    }
+  | { readonly lines: Line[] }
+)[];
 
 /** By the places of the letters alone. */
 function readPlaces(
@@ -481,7 +488,7 @@ function readPlaces(
       const whole = head === undefined ? undefined : joinedToHead(head, table);
       text(own.slice(at, whole === undefined ? from : from - 1));
       const make = ruledTable(whole ?? table, isRtl, [], later);
-      parts.push(() => [{ draft: make() }]);
+      parts.push(() => [{ draft: make(), isFree: true }]);
       at = to;
     }
     text(own.slice(at));
@@ -549,8 +556,12 @@ function columnDrafts(flow: Flow): Draft[] {
   const out: Draft[] = [];
   let lines: Line[] = [];
   let pictures: { at: number; draft: ObjectDraft }[] = [];
-  const end = () => {
-    const parts = partsBelow(withTabs(lines)).map((part) => paragraphsOf(part));
+  let above: Box | undefined;
+  const end = (below?: Box) => {
+    const wide = [above, below].filter((box) => box !== undefined);
+    const parts = partsBelow(withTabs(lines)).map((part) =>
+      paragraphsOf(part, edgesBeside(part, wide)),
+    );
     let count = 0;
     for (const draft of parts.flat()) {
       for (const own of pictures.filter(({ at }) => at <= count)) out.push(own.draft);
@@ -566,11 +577,24 @@ function columnDrafts(flow: Flow): Draft[] {
     else if (one.draft.block.kind === 'picture')
       pictures.push({ at: lines.length, draft: one.draft });
     else {
-      end();
+      const box = one.isFree === true ? one.draft.box : undefined;
+      end(box);
+      above = box;
       out.push(one.draft);
     }
   end();
   return out;
+}
+
+/** Where a column begins and ends whose lines stand above or below tables, if they begin where these do. */
+function edgesBeside(lines: readonly Line[], tables: readonly Box[]): Edges {
+  const [start, end] = edgesOf(lines);
+  const [first] = lines;
+  const ends = tables.flatMap((box) => {
+    const [from, to] = first?.isRtl === true ? [-box[2], -box[0]] : [box[0], box[2]];
+    return Math.abs(from - start) < (first?.size ?? 0) * 2 ? [to] : [];
+  });
+  return [start, Math.max(end, ...ends)];
 }
 
 /** Column after column, and one paragraph where the text goes on in the next. */
