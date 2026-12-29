@@ -9,13 +9,37 @@ export const pdfToText: ToolDefinition = {
   phase: 2,
   slugs: slugsOf('pdf-to-text'),
   group: 'convert',
-  related: ['pdf-to-images', 'compare', 'extract-pages', 'add-text', 'compress'],
+  related: ['pdf-to-word', 'pdf-to-images', 'compare', 'extract-pages', 'compress'],
   next: [],
   accepts: ['application/pdf'],
   multiFile: false,
   options: z.strictObject({}),
   limits: { maxBytes: 500_000_000 },
   run: { kind: 'browser', operation: 'pdf-to-text', minFiles: 1 },
+};
+
+/** Text, tables and pictures of a PDF as a Word file, see docs/tools/pdf-to-word.md. */
+export const pdfToWord: ToolDefinition = {
+  id: 'pdf-to-word',
+  tier: 1,
+  phase: 2,
+  slugs: slugsOf('pdf-to-word'),
+  stagingOnly: true,
+  group: 'convert',
+  related: ['pdf-to-text', 'pdf-to-images', 'extract-pages', 'flatten'],
+  // No tool takes a Word file.
+  next: [],
+  accepts: ['application/pdf'],
+  multiFile: false,
+  options: z.strictObject({}),
+  limits: { maxBytes: 500_000_000 },
+  run: {
+    kind: 'browser',
+    operation: 'pdf-to-word',
+    minFiles: 1,
+    stage: 'word',
+    needsTextEngine: true,
+  },
 };
 
 /** Shows what is different between two versions, see docs/tools/compare.md. */

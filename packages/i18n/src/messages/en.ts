@@ -533,6 +533,7 @@ export const en = {
   'will.pdf': "Your original isn't changed.",
   'will.picture': "Your original isn't changed.",
   'will.text': 'Creates a text file.',
+  'will.word': 'Creates a Word file.',
   'will.compare': 'Lists what changed.',
   // The first action, above what it is done to. The keys end with the tool.
   'first.extract-pages': 'Click the pages you want.',

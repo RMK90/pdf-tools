@@ -59,6 +59,7 @@ import { ViewerProvider } from './viewer.tsx';
 import { suggestedFormat, unchangedProblem, type UnchangedProblem } from './unchanged.ts';
 import { LettersTool } from './letters-tool.tsx';
 import { willDo, type Will } from './will.ts';
+import { hasNothingToEdit, WordTool, type Before } from './word-tool.tsx';
 import { fillsWindow, Fold, hasStage, Workspace } from './workspace.tsx';
 
 export interface ToolViewProps {
@@ -75,6 +76,8 @@ export interface ToolViewProps {
   readonly preset?: OptionValues | undefined;
   /** Goes on with the result in another tool. */
   readonly next: NextTools;
+  /** Takes the chosen file to another tool that has to come first. */
+  readonly before: Before;
   /** Crops for a document or a form, on the pages for that. */
   readonly idPhoto?: IdPhotoMode | undefined;
 }
@@ -120,6 +123,7 @@ function ToolView({
   comfortable,
   preset,
   next,
+  before,
   idPhoto,
 }: ToolViewProps) {
   const [state, setState] = useState(model.state);
@@ -255,6 +259,7 @@ function ToolView({
       }
       case 'form':
       case 'letters':
+      case 'word':
       case undefined:
         return (
           pageProblem(tool.run, state.pages) ??
@@ -432,6 +437,8 @@ function ToolView({
             share={state.lettersShare ?? 0}
           />
         );
+      case 'word':
+        return <WordTool {...common} labels={labels} sight={state.word} before={before} />;
       case 'form':
         return (
           state.form !== undefined && (
@@ -576,6 +583,8 @@ function ToolView({
           job={job}
           labels={labels}
           next={next}
+          before={before}
+          pages={pages}
           onChange={() => {
             model.edit();
           }}
@@ -602,6 +611,7 @@ function ToolView({
           model={model}
           report={job.report}
           labels={labels}
+          before={before}
           onKeep={
             job.report.type === 'inspect' &&
             mayKeep(state.inspection, options, job.report.kinds ?? [])
@@ -660,7 +670,8 @@ function ToolView({
             // The tool says why itself, in a place that is there anyway.
             isBlocked={
               (tool.run.stage === 'form' && state.form?.kind !== 'fields') ||
-              (tool.run.stage === 'letters' && (state.letters?.repairs ?? 0) === 0)
+              (tool.run.stage === 'letters' && (state.letters?.repairs ?? 0) === 0) ||
+              hasNothingToEdit(state.word)
             }
             comfortable={comfortable}
             text={labels.start}

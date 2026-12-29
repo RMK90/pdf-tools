@@ -56,6 +56,7 @@ export const es: Addresses = {
   'convert-image/jfif-to-jpg': 'jfif-a-jpg',
   'compress-image': 'comprimir-imagen',
   'pdf-to-text': 'pdf-a-texto',
+  'pdf-to-word': 'pdf-a-word',
   compare: 'comparar-pdf',
   'crop-image': 'recortar-imagen',
   'crop-image/photo-sizes': 'medidas-foto-por-pais',

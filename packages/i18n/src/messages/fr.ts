@@ -544,6 +544,7 @@ export const fr = typeset({
   'will.pdf': 'Votre original ne change pas.',
   'will.picture': 'Votre original ne change pas.',
   'will.text': 'Crée un fichier texte.',
+  'will.word': 'Crée un fichier Word.',
   'will.compare': 'Montre ce qui a changé.',
   'first.extract-pages': 'Cliquez sur les pages que vous voulez.',
   'first.extract-pages.tap': 'Touchez les pages que vous voulez.',

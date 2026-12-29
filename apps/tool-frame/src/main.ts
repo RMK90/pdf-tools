@@ -104,6 +104,7 @@ function show(page: FrameTool, language: Language, { variant, perf, idPhoto }: P
     readsForm: tool.run.stage === 'form' || tool.run.stage === 'text',
     inspects: tool.run.stage === 'inspect',
     readsLetters: tool.run.stage === 'letters',
+    looksForWord: tool.run.stage === 'word',
     readsProperties: tool.run.editsProperties === true,
     ...(tool.run.writesText === true ? { textFonts: fontsFor(tool.run) } : {}),
     readStampPicture,
@@ -145,6 +146,12 @@ function show(page: FrameTool, language: Language, { variant, perf, idPhoto }: P
         ).map(({ id }) => ({ id, name: textOf(language, id).name })),
       open: (id) => {
         goOn(workspace, id, language);
+      },
+    },
+    before: {
+      nameOf: (id) => (findTool(id) === undefined ? undefined : language.texts[id]?.name),
+      open: (id) => {
+        goOn(workspace, id, language, workspace.chosen());
       },
     },
     idPhoto,
@@ -228,13 +235,18 @@ function start(tool: FrameTool, language: Language, message: Page): Workspace {
 }
 
 /**
- * Goes on with the result in another tool, because a person clicked its name here. The files go from
+ * Goes on in another tool, with the result or with the file that was chosen, because a person clicked its
+ * name here. The files go from
  * one tool to the other in the memory of this page and are stored nowhere. The page around the frame
  * hears only which tool it is, to show its texts.
  */
-function goOn(from: Workspace, id: string, language: Language): void {
+function goOn(
+  from: Workspace,
+  id: string,
+  language: Language,
+  files: readonly File[] = from.results(),
+): void {
   const tool = findTool(id);
-  const files = from.results();
   if (tool === undefined || files.length === 0) return;
   stopReports();
   from.end();

@@ -20,6 +20,7 @@ import { metadata } from './metadata.ts';
 import { pageNumbers } from './page-numbers.ts';
 import { pdfToImages } from './pdf-to-images.ts';
 import { pdfToText } from './pdf-to-text.ts';
+import { pdfToWord } from './pdf-to-word.ts';
 import { protect } from './protect.ts';
 import { inspect } from './inspect.ts';
 import { redact } from './redact.ts';
@@ -64,5 +65,6 @@ export const fr: Readonly<Record<string, LocalContent>> = typeset({
   'convert-image': convertImage,
   'compress-image': compressImage,
   'pdf-to-text': pdfToText,
+  'pdf-to-word': pdfToWord,
   'crop-image': cropImage,
 });

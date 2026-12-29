@@ -34,7 +34,7 @@ export const extractPages: ToolDefinition = {
   id: 'extract-pages',
   slugs: slugsOf('extract-pages'),
   group: 'organise',
-  related: ['split', 'delete-pages', 'merge', 'pdf-to-images'],
+  related: ['split', 'delete-pages', 'merge', 'pdf-to-images', 'pdf-to-word'],
   next: ['compress', 'merge', 'protect'],
   options: z.strictObject({ separate: z.boolean().default(false) }),
   run: {

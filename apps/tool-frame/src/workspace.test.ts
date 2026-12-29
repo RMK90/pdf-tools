@@ -79,6 +79,23 @@ function fakeEngine() {
       behaviours.get(open.get(id)?.name ?? '')?.hasOddFonts === true
         ? Promise.reject(new EngineError('engine-failure'))
         : Promise.resolve({ repairs: 5 }),
+    /** One page of three at a time. The second is a scan, and the third has letters without a name. */
+    lookForWord: (id: number, from: number) => {
+      log.push(`look ${open.get(id)?.name ?? '?'} ${String(from)}`);
+      return Promise.resolve({
+        scans: from === 1 ? [1] : [],
+        forms: [],
+        unreadable: from === 2 ? [2] : [],
+        readable: from === 1 ? 0 : 1,
+        next: from + 1,
+      });
+    },
+    stillUnreadable: (id: number, pages: readonly number[]) => {
+      if (behaviours.get(open.get(id)?.name ?? '')?.hasOddFonts === true)
+        return Promise.reject(new EngineError('engine-failure'));
+      log.push(`still ${pages.join(' ')}`);
+      return Promise.resolve([]);
+    },
     drawStamp: () => Promise.reject(new EngineError('unsupported-text')),
     renderPage: (_id: number, page: number, size: number | { fit: number }) => {
       if (typeof size === 'object') renders.push(`${String(page)} at ${String(size.fit)}`);
@@ -758,6 +775,78 @@ describe('tools that write on pages', () => {
         expect(workspace.state.files[0]?.state).toEqual({ type: 'failed', code: 'engine-failure' });
       });
       expect(workspace.state.letters).toBeUndefined();
+    });
+  });
+
+  describe('what a Word file would not have', () => {
+    const looks = () =>
+      new Workspace(setup({ multiFile: false, showsPages: 'stage', looksForWord: true }));
+    const done = {
+      scans: [1],
+      forms: [],
+      unreadable: [],
+      readable: 2,
+      looked: 3,
+      isDone: true,
+    };
+    const isDone = () =>
+      vi.waitFor(() => {
+        expect(workspace.state.word).toEqual(done);
+      });
+
+    test('is looked for page by page, and forgotten with the file', async () => {
+      workspace = looks();
+      const seen: (number | undefined)[] = [];
+      workspace.subscribe(({ word }) => seen.push(word?.looked));
+      await ready();
+      await isDone();
+      expect(seen).toEqual(expect.arrayContaining([1, 2, 3]));
+      // Letters without a name may be Arabic that the work repairs.
+      expect(fake.log).toContain('still 2');
+      workspace.remove(keyOf('a.pdf'));
+      expect(workspace.state.word).toBeUndefined();
+    });
+
+    test('waits for work that begins earlier, and goes on when that is cancelled', async () => {
+      workspace = looks();
+      const never = Promise.withResolvers<Output>();
+      operate.mockReturnValueOnce(never.promise);
+      // After the first page, which is sooner than a test can wait for.
+      const stop = workspace.subscribe(({ word }) => {
+        if (word?.looked !== 1) return;
+        stop();
+        void workspace.start({});
+      });
+      workspace.add([file('a.pdf')]);
+      await vi.waitFor(() => {
+        expect(operate).toHaveBeenCalled();
+      });
+      expect(workspace.state.word?.isDone).not.toBe(true);
+      workspace.cancel();
+      await isDone();
+    });
+
+    test('and when it failed, or somebody comes back from the result', async () => {
+      for (const work of [
+        () => Promise.reject(new EngineError('engine-failure')),
+        () => Promise.resolve(output()),
+      ]) {
+        workspace = looks();
+        operate.mockImplementationOnce(work);
+        workspace.add([file('a.pdf')]);
+        await settle();
+        await workspace.start({});
+        if (workspace.state.job.type === 'done') workspace.edit();
+        await isDone();
+      }
+    });
+
+    test('a file in which it cannot be looked for says that it failed', async () => {
+      workspace = looks();
+      workspace.add([file('odd.pdf', { hasOddFonts: true })]);
+      await vi.waitFor(() => {
+        expect(workspace.state.files[0]?.state).toEqual({ type: 'failed', code: 'engine-failure' });
+      });
     });
   });
 

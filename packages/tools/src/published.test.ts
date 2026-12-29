@@ -17,9 +17,9 @@ test.each(['development', 'staging'] as const)('%s has every tool', (siteEnv) =>
   expect(publishedTools(all, siteEnv)).toBe(all);
 });
 
-test('every tool is public', () => {
+test('every tool is public but the one for Word files, which waits on staging', () => {
   const shown = publishedTools(tools, 'production').map(({ id }) => id);
-  expect(tools.map(({ id }) => id).filter((id) => !shown.includes(id))).toEqual([]);
+  expect(tools.map(({ id }) => id).filter((id) => !shown.includes(id))).toEqual(['pdf-to-word']);
 });
 
 test('the pages for ID photos are public, and so is the page of their sizes', () => {
