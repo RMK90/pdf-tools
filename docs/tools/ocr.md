@@ -54,7 +54,7 @@ Accurate, perfect, exact, every language, and handwriting as something it reads.
 
 ## Only on its own page
 
-`__SCANS__` in `apps/tool-frame/vite.config.ts` is true only for a build that has the tool. Without it the build holds neither the recogniser nor the data of the languages. In a build that has it, both are loaded by the page of this tool alone.
+`__SCANS__` in `apps/tool-frame/vite.config.ts` is true only for a build that has the tool. Without it the build holds neither the recogniser nor the data of the languages. In a build that has it, both are loaded by the page of this tool, and by `pdf-to-word` for whoever says that the file is a scan (`docs/tools/scan-to-word.md`).
 
 ## Tests
 

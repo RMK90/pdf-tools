@@ -10,13 +10,13 @@ It gives text to edit, and it says so before the button, always. It never promis
 
 | Row | A page has it when | The way out |
 | --- | --- | --- |
-| Text inside images | it has an image and no letter, or images over half of it and fewer than 100 signs. So a cover counts too, and the words are true for it | the tool `ocr`, once a site has it. It opens without the file: it loads a language first, and nothing is loaded while a file is open |
+| Text inside images | it has an image and no letter, or images over half of it and fewer than 100 signs. So a cover counts too, and the words are true for it | where a build can read scans, the choice "My PDF is a scan" (`docs/tools/scan-to-word.md`). Elsewhere none |
 | Form fields, and what was typed into them | it has any field. The engine gives the text of the page without its fields | `flatten`, which makes the answers part of the page |
 | Letters that the PDF does not name | one sign is "unknown", or over 2 per cent are private ones. The reader notes the same | none |
 
 - **Arabic is asked twice.** The work begins with the repair of Arabic fonts, in memory. So pages with unknown signs are looked at again after that repair (`stillUnreadable`), and only then are they named.
 - **The button does not wait for the look.** Work that begins earlier goes first, and the look goes on when somebody comes back.
-- The button is blocked only when no page has text to edit: a file of scans, or an empty one. A number of up to 20 signs on a scan is not text to edit.
+- The button is blocked only when no page has text to edit: a file of scans that are not read, or an empty one. A number of up to 20 signs on a scan is not text to edit.
 
 `before` in the registry names the tools that a file may need first. They get the file as it was chosen, in the memory of the frame, as "Continue with" does. The page around the frame hears only which tool it is.
 
@@ -34,7 +34,7 @@ The bar moves with the pages. "Cancel" stops the worker, as in every tool.
 
 The pages that differ, the pages whose tables became lines with tabs (`table-as-text`), and the rows from before, with the pages of the PDF beside them to compare. The tool never refuses a file because of a difference: it names the page (decision of the owner, `docs/tools/docx.md`).
 
-A file without text to edit gives no Word file, only the reason and the way to `ocr`.
+A file without text to edit gives no Word file, only the reason, and where scans can be read, the way to do that.
 
 ## Limits
 
