@@ -264,6 +264,11 @@ describe('what stands beside the text', () => {
     expect(document.pages.flatMap(({ sections }) => sections)).toHaveLength(3);
   });
 
+  test('a page that has nothing but such a line keeps it as its text', () => {
+    const pages = [1, 2].map((number) => page(line(`Photo ${String(number)}`, 20)));
+    expect(texts(...pages)).toEqual(['paragraph: Photo 1', 'paragraph: Photo 2']);
+  });
+
   test('text that runs up the page is left out by name', () => {
     const letters = [...line(WIDE, 200), ...line('printed', 300, 480, false, { turn: 270 })];
     expect(read(page(letters)).pages[0]?.leftOut).toEqual([{ text: 'printed', why: 'margin' }]);

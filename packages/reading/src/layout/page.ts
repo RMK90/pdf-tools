@@ -247,7 +247,7 @@ export function loosePage(
   const later = new Later();
   const tables = tablesOn(page);
   const boxes = [...tables.ruled, ...tables.banded].map((own) => own.box);
-  const edge = page.rows.flatMap((row) => {
+  const known = page.rows.flatMap((row) => {
     const top = topOf(row);
     const why = edgeAt(top, box);
     // A table that goes on for pages has the same first row on each.
@@ -257,6 +257,8 @@ export function loosePage(
     );
     return why !== undefined && isKnown ? [{ row, why }] : [];
   });
+  // A page that has nothing else keeps it: then it is the text.
+  const edge = known.length < page.rows.length ? known : [];
   const gone = new Set(edge.flatMap(({ row }) => row.flat()));
   const isGone = (one: Cluster) =>
     gone.has(one) ||

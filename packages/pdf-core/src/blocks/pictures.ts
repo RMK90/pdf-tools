@@ -36,16 +36,10 @@ export class PictureStore {
   #draw(image: mupdf.Image, transform: mupdf.Matrix, box: Box): Picture | undefined {
     const mu = this.#mu;
     const [left, top, right, bottom] = box;
-    const [a, b, c, d] = transform;
-    const scale = Math.min(
-      Math.max(
-        image.getWidth() / Math.max(Math.hypot(a, b), 1),
-        image.getHeight() / Math.max(Math.hypot(c, d), 1),
-      ),
-      LARGEST / Math.max(right - left, bottom - top),
-    );
-    const width = Math.max(1, Math.round((right - left) * scale));
-    const height = Math.max(1, Math.round((bottom - top) * scale));
+    const [across, down] = dotsPerPoint(image, transform);
+    const most = Math.min(1, LARGEST / Math.max((right - left) * across, (bottom - top) * down));
+    const width = Math.max(1, Math.round((right - left) * across * most));
+    const height = Math.max(1, Math.round((bottom - top) * down * most));
     const mask = image.getMask();
     const isMask = image.getImageMask();
     const hasHoles = isMask || mask !== null;
@@ -85,6 +79,19 @@ export class PictureStore {
       pixmap.destroy();
     }
   }
+}
+
+/**
+ * How many dots a picture has for each point of the page, in both directions. Drawn with as many, an upright
+ * picture keeps every dot as it is, also one that the page stretches.
+ */
+function dotsPerPoint(image: mupdf.Image, [a, b, c, d]: mupdf.Matrix): [number, number] {
+  const [width, height] = [image.getWidth(), image.getHeight()];
+  const isNone = (one: number, other: number) => Math.abs(one) < Math.abs(other) * 0.001;
+  if (isNone(b, a) && isNone(c, d)) return [width / Math.abs(a), height / Math.abs(d)];
+  if (isNone(a, b) && isNone(d, c)) return [height / Math.abs(c), width / Math.abs(b)];
+  const both = Math.max(width / Math.hypot(a, b), height / Math.hypot(c, d));
+  return [both, both];
 }
 
 function isEmpty(pixmap: mupdf.Pixmap): boolean {

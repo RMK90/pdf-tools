@@ -12,6 +12,8 @@ import type {
 import { textOfBlock } from '../blocks.ts';
 import { asArabic, evidenceIn, isArabic } from '../script.ts';
 import { levelFrom, withLists, type Item, type LooseBlock } from './blocks.ts';
+import type { TextDraft } from './drafts.ts';
+import { widthOf } from './lines.ts';
 import type { LoosePage } from './page.ts';
 import { goesOnIn } from './paragraphs.ts';
 import { textOfRuns } from './runs.ts';
@@ -114,6 +116,10 @@ function withLabel({ label, direction }: Item, first: Run, rest: readonly Run[])
     : [{ ...first, direction: own, text }, first, ...rest];
 }
 
+/** A page with a few words says nothing of where its lines end. */
+const isWide = ({ lines }: TextDraft, page: PageBlocks | undefined) =>
+  lines.some(({ box }) => widthOf(box) > (page?.width ?? 0) * 0.2);
+
 /** The first paragraph of a page that goes on from the last of the page before. */
 function withPagesJoined(pages: readonly PageBlocks[], loose: readonly LoosePage[]): PageBlocks[] {
   return pages.map((page, at) => {
@@ -127,6 +133,7 @@ function withPagesJoined(pages: readonly PageBlocks[], loose: readonly LoosePage
       section === undefined ||
       last?.kind !== 'paragraph' ||
       first?.kind !== 'paragraph' ||
+      !isWide(before, pages[at - 1]) ||
       !goesOnIn(before, next)
     )
       return page;
