@@ -1,4 +1,5 @@
 import { deflateSync } from 'node:zlib';
+import * as mupdf from 'mupdf';
 import { PdfBuilder, text } from './builder.ts';
 
 /** What must be gone. No other text of the fixture holds it. */
@@ -197,4 +198,30 @@ export function jbig2Stripes(): Uint8Array<ArrayBuffer> {
     ...segment(0, 48, [...size, ...four(0), ...four(0), 0, 0, 0]),
     ...segment(1, 38, [...size, ...four(0), ...four(0), 0, 1, ...faxStripes()]),
   ]);
+}
+
+/**
+ * Two fonts of a file can share the font inside them, and with it the list of widths. The second shows
+ * its words on the same page, or on one of its own.
+ */
+export function sharedWidthsPdf(isApart: boolean): Uint8Array {
+  const document = new mupdf.PDFDocument();
+  const face = new mupdf.Font('Helvetica');
+  const one = document.addFont(face);
+  const other = document.newDictionary();
+  for (const key of ['Type', 'Subtype', 'BaseFont', 'Encoding', 'DescendantFonts', 'ToUnicode'])
+    other.put(key, one.get(key));
+  const fonts = document.addObject({ Font: { F1: one, F2: document.addObject(other) } });
+  const shown = (text: string) =>
+    `<${Array.from(text, (letter) =>
+      face
+        .encodeCharacter(letter.codePointAt(0) ?? 0)
+        .toString(16)
+        .padStart(4, '0'),
+    ).join('')}>`;
+  const first = `BT /F1 20 Tf 50 700 Td ${shown('secret words')} Tj ET`;
+  const second = `BT /F2 20 Tf 50 600 Td ${shown('jumping quickly')} Tj ET`;
+  for (const content of isApart ? [first, second] : [`${first} ${second}`])
+    document.insertPage(-1, document.addPage([0, 0, 600, 800], 0, fonts, content));
+  return document.saveToBuffer('').asUint8Array().slice();
 }

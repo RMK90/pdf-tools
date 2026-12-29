@@ -11,13 +11,26 @@ const SAME_PLACE = 0.1;
 const SPACE = 0.12;
 const WIDE_GAP = 1.1;
 
+/**
+ * Letters this many times as large as others are never in one line with them: they stand behind the
+ * text or beside it, as decoration. Counted on 56 public files (docs/tools/pdf-to-text.md).
+ */
+const DECORATION = 6;
+/** In points. The size of a letter that nobody can see, as in words for an index, says nothing. */
+const SEEN = 1;
+
+/** How far apart the baselines of two letters of one line can be. */
+function reach(one: number, other: number): number {
+  const [smaller, larger] = [Math.min(one, other), Math.max(one, other)];
+  return smaller >= SEEN && larger > smaller * DECORATION ? 0 : larger * SAME_LINE;
+}
+
 export function rowsOf(clusters: readonly Cluster[]): Row[] {
   const lines: { readonly baseline: number; readonly size: number; readonly items: Cluster[] }[] =
     [];
   for (const cluster of clusters) {
     const line = lines.findLast(
-      ({ baseline, size }) =>
-        Math.abs(baseline - cluster.baseline) < Math.max(size, cluster.size) * SAME_LINE,
+      ({ baseline, size }) => Math.abs(baseline - cluster.baseline) < reach(size, cluster.size),
     );
     if (line === undefined) {
       lines.push({ baseline: cluster.baseline, size: cluster.size, items: [cluster] });

@@ -88,3 +88,36 @@ Code: `packages/ui/src/header-slots.tsx`.
   words in braces as before, so the plan and the results are the same.
 - A quick start fills only the places it names. What is written elsewhere stays.
 - Direction, digits, distance, size and bold are under "More options".
+
+## Read by other programs (S38)
+
+What copying gives from the Arabic that our tools write, for `add-text`, `sign`, `header-footer`, `page-numbers`,
+`watermark` and `fill-form`. **In Chrome most Arabic words come out with their letters in reverse order**: «الطلب»
+becomes «بلطلا». The cause is not the pairs of `docs/studies/arabic-text.md`. Each line with Arabic carries a label for
+copying, `ActualText` (D-085). PDFium, the engine of Chrome, takes the label as if it were in the order in which it is
+seen, and turns the words around, or in some lines their order. Xpdf does so with numbers and Latin words. PDFium 126, 143, 159 and 161 all do it,
+and so does the viewer of Chromium 161. So the 12 of 14 lines for PDFium in `docs/spikes/S10-text.md` could not be
+repeated.
+
+Words that come out right, as they are written now and as proposed:
+
+| File | PDFium now | Proposed | Xpdf now | Proposed | `pdf-to-text`, both |
+| --- | --- | --- | --- | --- | --- |
+| `add-text`, seven lines, regular or bold | 6 of 29 | 27 | 18 | 19 | 29 |
+| `sign`, typed text | 0 of 4 | 4 | 2 | 2 | 4 |
+| `header-footer` | 1 of 10 | 10 | 6 | 7 | 10 |
+| `page-numbers` | 8 of 8 | 8 | 7 | 7 | 8 |
+| `watermark`, turned | 0 of 4 | 0 | 2 | 1 | 4 |
+| `fill-form`, made part of the page | 0 of 8 | 8 | 8 | 8 | 8 |
+
+- **Proposed, not done:** no label, pairs as one sign (rule 3 of the study), and numbers and Latin words as one
+  piece each. The pages look the same to the pixel. Rule 3 alone changes nothing, since PDFium reads the label and not
+  the table. Leaving out the label changes D-085, so the owner decides.
+- What stays wrong with it in PDFium: words with vowel marks, brackets in Arabic lines, the order of two Latin words
+  in Arabic, and turned lines.
+- Firefox (pdf.js 6.5) loses the spaces between Arabic words, now and as proposed. Of the ways tried, only text written in
+  the order in which it is seen cured that, and MuPDF then read half of the words wrong.
+- Fields that are not made part of the page are not in the text that PDFium gives for a page, whatever they hold.
+- Acrobat and Safari were not measured.
+
+`scripts/spikes/own-files/read.ts` makes the files and counts. It needs pdf.js and PDFium, which are installed only for it.
