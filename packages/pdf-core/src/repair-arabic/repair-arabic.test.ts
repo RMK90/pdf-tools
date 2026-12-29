@@ -10,7 +10,6 @@ import {
 } from '../../../../fixtures/broken-arabic.ts';
 import { sfnt, tablesOf } from '../../../../fixtures/font-list.ts';
 import { fixture } from '../../../../fixtures/index.ts';
-import { readObjects } from '../../test/second-reader.ts';
 import { bytesSource, createMupdfEngine, readText } from '../node.ts';
 
 const engine = createMupdfEngine();
@@ -46,10 +45,11 @@ const rightLines = (file: Uint8Array) => {
     .map((line) => line.trim());
   return LINES.filter((line) => read.includes(line)).length;
 };
-/** What the first table in the file says, sign by sign. */
+/** What the table of the font of the page says, sign by sign. */
 const entries = (file: Uint8Array) => {
-  const table = readObjects(file).find(({ data }) => data?.includes('beginbfchar') === true);
-  const [, lines = ''] = (table?.data?.toString('latin1') ?? '').split('beginbfchar');
+  const table = opened(file).findPage(0).get('Resources', 'Font', 'F', 'ToUnicode');
+  const text = Buffer.from(table.readStream().asUint8Array()).toString('latin1');
+  const [, lines = ''] = text.split('beginbfchar');
   return [...lines.matchAll(/^<(\w+)> <(\w+)>$/gm)].map(([, , letters = '']) =>
     String.fromCharCode(...(letters.match(/.{4}/g) ?? []).map((unit) => parseInt(unit, 16))),
   );
@@ -126,9 +126,15 @@ describe('what is written', () => {
     expect(textOf(bytes)).toContain(LINES[0]);
   });
 
-  test('the old table does not stay in the file', async () => {
-    const { bytes } = await repaired(made('wrong-letter'));
-    expect(readObjects(bytes).filter(({ data }) => data?.includes('beginbfchar'))).toHaveLength(1);
+  test('nothing in the file leads to the old table', async () => {
+    const document = opened((await repaired(made('wrong-letter'))).bytes);
+    const objects = Array.from({ length: document.countObjects() - 1 }, (_, at) =>
+      document.newIndirect(at + 1),
+    );
+    const tables = objects.filter(
+      (object) => object.isStream() && object.readStream().asString().includes('beginbfchar'),
+    );
+    expect(tables).toHaveLength(1);
   });
 
   test('fonts that share one table each get their own', async () => {
@@ -361,6 +367,25 @@ describe('the report', () => {
 });
 
 describe('the copy', () => {
+  /** With the page box of A4 as Chrome writes it. MuPDF would write it as 594.95999 and 841.92. */
+  const printedOnA4 = () => {
+    const document = opened(made('printed'));
+    document.findPage(0).put('MediaBox', [0, 0, 594.95996, 841.92]);
+    const file = document.saveToBuffer('').asUint8Array().slice();
+    const at = Buffer.from(file).indexOf('594.95999');
+    expect(at).toBeGreaterThan(0);
+    file.set(Buffer.from('594.95996'), at);
+    return file;
+  };
+
+  // Poppler reads such numbers more exactly than MuPDF, and drew whole lines a pixel off (S40).
+  test('keeps every byte of its file, and says behind them what changed', async () => {
+    const file = printedOnA4();
+    const { bytes } = await repaired(file);
+    expect(Buffer.from(bytes.subarray(0, file.length)).equals(Buffer.from(file))).toBe(true);
+    expect(textOf(bytes)).toContain(LINES[0]);
+  });
+
   test('keeps the password of its file', async () => {
     const id = engine.open(bytesSource(made('no-table')));
     const forbid = { print: false, copy: false, edit: false };

@@ -95,6 +95,7 @@ Licences read in the upstream repositories on 2026-12-21.
 | yaml | Reads the lockfile for the licence check | `yaml` 2.9.1 | ISC | verified | 2026-12-21 | |
 | pixelmatch | Compares pictures in tests | `pixelmatch` 8.0.0, with `pngjs` 7.0.0 | ISC, MIT | verified | 2026-12-21 | Tests only, not shipped |
 | Reamkit | Study only: held against our writer of Word files | `reamkit` 1.40.1 | MIT | verified | 2026-12-29 | Not used and not shipped (D-193). Installed outside of the repository for `scripts/spikes/word/reamkit.ts` |
+| Cairo | Tests only: a page as Chrome prints it, `fixtures/printed-page.ts` | `@expo-google-fonts/cairo` 0.4.2 | OFL-1.1 (font), MIT (package) | verified | 2026-12-29 | Installed at the root, for development. Not shipped |
 | Amiri, Cairo, Noto Naskh Arabic | Study only: Arabic pages that browsers print | `@expo-google-fonts/amiri` 0.4.1, `cairo` 0.4.2, `noto-naskh-arabic` 0.4.5, and the same three of `@fontsource`, 6.0.0 | OFL-1.1 (fonts), MIT (packages) | verified | 2026-12-29 | Not shipped. Installed by hand in `scripts/spikes/arabic-printed/` |
 | simple-git-hooks | Installs the Git identity hook | `simple-git-hooks` 2.14.0 | MIT | verified | 2026-12-21 | |
 | Wrangler | Uploads the staging sites to Cloudflare | `wrangler` 4.176.0 | MIT OR Apache-2.0 | verified | 2026-12-22 | Run from this computer only, never in CI. Its install scripts stay off (`esbuild`, `workerd` in `allowBuilds`). It pulls in `workerd` (Apache-2.0) and the `cloudflare` client, all passed by `licences:check`. Usage reports are turned off by the deploy script |

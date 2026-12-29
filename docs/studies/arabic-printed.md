@@ -91,7 +91,7 @@ A label goes when it stands around one sign and says what the table says of it. 
 
 ## Not measured
 
-- Acrobat, Safari, programs that read aloud, and Poppler.
+- Acrobat, Safari and programs that read aloud. Poppler was measured in S40, below.
 - Real pages from the web. These have several fonts, tables and columns.
 - Edge and Chrome on a phone. They print with Skia too, but no file of theirs was looked at. Safari does not.
 - Bold and variable fonts, and text with vowel marks.
@@ -105,3 +105,16 @@ A label goes when it stands around one sign and says what the table says of it. 
 3. **`pdf-to-text` should read these labels where the table says nothing.** Our own tool gives 24 of 148 words of a page in Noto Naskh, with signs for "unknown". It leaves all labels aside, for good reasons (`ignore-actualtext`). Where every sign inside a label is unknown or without its dots, the label is the only source. With the letters in place our reader finds 145 of 148, see "A number for each letter". About a session, with the public files as the test.
 4. **Do not draw pages anew** for Noto Naskh Arabic.
 5. The fault in PDFium could be reported to its makers, with a made file. That is the owner's decision, since it would be done in public.
+
+## Tried by the planning chat, and Poppler (S40)
+
+Rule 5 was tried on pages printed by headless Chromium, and is public since S40. Right words of about 150, before and after:
+
+| Page | PDFium | Poppler |
+| --- | --- | --- |
+| Cairo, by the planning chat | 47 to 151 of 152 | 101 to 122 |
+| Noto Naskh, by the planning chat | 21 to 41 | 37, both times |
+| Cairo on A4, here, Poppler 26.09 | 54 to 149 of 149 | 104 to 141 |
+| Noto Naskh on A4, here | 20 to 38 | 45, both times |
+
+Poppler drew some lines of the repaired A4 pages a pixel off. The cause was not the rule: saving wrote the box of the page anew. Cured, see `docs/tools/repair-arabic.md`, "The bytes of the file".

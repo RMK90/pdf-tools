@@ -192,6 +192,7 @@
   ],
   "repaired": [
     "nothing | 0 of 103 letters in 0 fonts",
-    "unreadable | 0"
+    "unreadable | 0",
+    "own bytes kept | yes"
   ]
 }

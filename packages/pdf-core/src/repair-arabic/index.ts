@@ -64,8 +64,12 @@ export function repairArabic(
     const pages = [...new Set(fonts.flatMap((font) => font.pages))];
     forgetRepeats(document, pages, streams, repeatsIn(fonts));
     const wasSigned = forgetSignature(document);
-    // Packed, or a file whose objects are packed would grow by a third.
-    const bytes = saved(document, `garbage,compress,objstms,${saveOptions}`);
+    const isAdded = !wasSigned && canBeAdded(document);
+    const bytes = saved(
+      document,
+      // Packed, or a file whose objects are packed would grow by a third.
+      isAdded ? 'incremental,compress' : `garbage,compress,objstms,${saveOptions}`,
+    );
 
     // Alike in both, because the engine draws a sign of its own into a field that has no signature.
     forgetSignature(before);
@@ -103,6 +107,14 @@ function forgetSignature(document: mupdf.PDFDocument): boolean {
   if (form.isDictionary()) form.delete('SigFlags');
   return true;
 }
+
+/**
+ * Whether what changed can stand behind the file, whose own bytes stay as they are. Written anew, each
+ * number of the file is rounded by the engine: the box of a page of 841.91998 becomes 841.92, and Poppler,
+ * which reads such numbers more exactly, draws whole lines a pixel off. A locked file is locked anew (D-043).
+ */
+const canBeAdded = (document: mupdf.PDFDocument) =>
+  document.canBeSavedIncrementally() && document.getTrailer().get('Encrypt').isNull();
 
 function saved(document: mupdf.PDFDocument, options: string): Uint8Array {
   const buffer = document.saveToBuffer(options);
