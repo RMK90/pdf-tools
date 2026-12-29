@@ -2,6 +2,7 @@ import type * as mupdf from 'mupdf';
 import { widthOf } from '../redact/fonts.ts';
 import { bytesOf, entriesOf, itemsOf, walkPage } from '../redact/walk.ts';
 import { asOneSign } from '../text/pairs.ts';
+import { entriesIn, hasSource, listOf, type Lists } from './check.ts';
 import { lettersInFont, type LettersOfSigns } from './font-list.ts';
 import { isArabic, isSameShape, saysNothing } from './letters.ts';
 import { lettersOfName } from './names.ts';
@@ -44,7 +45,11 @@ interface Shown {
  * Finds what the tables of the fonts should say, from what the fonts themselves say: the names of their
  * signs and their lists of letters. Changes nothing. A font that cannot be read stays as it is.
  */
-export function planRepair(document: mupdf.PDFDocument, onPage: (share: number) => void): Plan {
+export function planRepair(
+  mu: typeof mupdf,
+  document: mupdf.PDFDocument,
+  onPage: (share: number) => void,
+): Plan {
   const shown = new Map<number, Shown>();
   let letters = 0;
   let hasPictures = false;
@@ -74,12 +79,12 @@ export function planRepair(document: mupdf.PDFDocument, onPage: (share: number) 
   // Written inside a list, without a number of its own. No program does that.
   shown.delete(0);
 
-  const lists = new Map<number, LettersOfSigns>();
+  const lists = { ours: new Map<number, LettersOfSigns>(), engine: new Map() as Lists };
   const plans: FontPlan[] = [];
   let [repairs, unreadable] = [0, 0];
   for (const [number, own] of shown) {
     try {
-      const found = planFont(document.newIndirect(number), number, own, lists);
+      const found = planFont(mu, document.newIndirect(number), number, own, lists);
       if (found === undefined) continue;
       unreadable += found.unreadable;
       repairs += found.repairs;
@@ -97,10 +102,11 @@ export function* codesIn(bytes: readonly number[], size: 1 | 2): Generator<numbe
 }
 
 function planFont(
+  mu: typeof mupdf,
   font: PDFObject,
   number: number,
   { codes, pages }: Shown,
-  lists: Map<number, LettersOfSigns>,
+  lists: { readonly ours: Map<number, LettersOfSigns>; readonly engine: Lists },
 ): { plan: FontPlan | undefined; repairs: number; unreadable: number } | undefined {
   const size = widthOf(font);
   const table = font.get('ToUnicode');
@@ -108,8 +114,13 @@ function planFont(
   if (size === undefined || !isInFile(font) || table.isName()) return undefined;
   const before = table.isStream() ? readTable(bytesOf(table), size) : undefined;
   if (table.isStream() && before === undefined) return undefined;
+  // A broken table that two readers read in two ways has no meaning that could be kept.
+  if (before !== undefined && !isSameTable(before, entriesIn(table))) return undefined;
+  // Nor does a font that no program can open say anything, or look the same everywhere.
+  const file = itemsOf(font.get('DescendantFonts'))[0]?.get('FontDescriptor', 'FontFile2');
+  if (file?.isStream() === true && listOf(mu, file, lists.engine) === null) return undefined;
 
-  const source = sourceOf(font, size, lists);
+  const source = sourceOf(font, size, lists.ours);
   const known = [...codes.keys()].map(
     (code) => [before?.get(code), source.lettersOf(code)] as const,
   );
@@ -122,7 +133,10 @@ function planFont(
   let [repairs, unreadable] = [0, 0];
   for (const [code, often] of codes) {
     const own = before?.get(code) ?? '';
-    const letters = betterLetters(own, hasArabic ? source.lettersOf(code) : undefined);
+    const better = betterLetters(own, hasArabic ? source.lettersOf(code) : undefined);
+    // The check at the end asks the engine too. Where the two disagree, the entry stays.
+    const isSure = hasSource(mu, font, code, before?.get(code), better, lists.engine);
+    const letters = isSure ? better : own;
     if (saysNothing(letters)) {
       if ((hasArabic || isMute) && !source.isKnownElsewhere(code)) unreadable += often;
       continue;
@@ -136,6 +150,9 @@ function planFont(
   const plan = { font: number, size, before, after, pages, isChanged };
   return { plan: repairs === 0 ? undefined : plan, repairs, unreadable };
 }
+
+const isSameTable = (one: Letters, other: Letters) =>
+  one.size === other.size && [...one].every(([code, letters]) => other.get(code) === letters);
 
 /** What the table should say about a sign, from what it says and what the font says. */
 function betterLetters(own: string, source: string | undefined): string {

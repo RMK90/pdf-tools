@@ -19,10 +19,14 @@ export interface ArabicInput {
 /** Looking for what to repair takes about this share of the work. Comparing pages is the rest. */
 const LOOKING = 0.2;
 
-export function arabicReport(open: () => mupdf.PDFDocument, onProgress?: OnProgress): ArabicReport {
+export function arabicReport(
+  mu: typeof mupdf,
+  open: () => mupdf.PDFDocument,
+  onProgress?: OnProgress,
+): ArabicReport {
   const document = open();
   try {
-    const { fonts, ...found } = planRepair(document, steps(onProgress));
+    const { fonts, ...found } = planRepair(mu, document, steps(onProgress));
     const examples = fonts.length === 0 ? [] : examplesOf(open, fonts);
     return { ...found, fonts: fonts.length, examples, isSigned: forgetSignature(document) };
   } finally {
@@ -44,7 +48,7 @@ export function repairArabic(
   let after: mupdf.PDFDocument | undefined;
   try {
     const say = steps(onProgress);
-    const { fonts, repairs, unreadable } = planRepair(before, (share) => {
+    const { fonts, repairs, unreadable } = planRepair(mu, before, (share) => {
       say(share * LOOKING);
     });
     if (fonts.length === 0) return { outcome: 'nothing' };

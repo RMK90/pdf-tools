@@ -129,27 +129,41 @@ export function everyEntryHasSource(
   after: mupdf.PDFDocument,
   plans: readonly FontPlan[],
 ): boolean {
-  const lists = new Map<number, ReadonlyMap<number, ReadonlySet<string>>>();
+  const lists: Lists = new Map();
   return plans.every(({ font: number }) => {
     const [old, font] = [before.newIndirect(number), after.newIndirect(number)];
     const [known, table] = [old, font].map((one) => entriesIn(one.get('ToUnicode')));
     if (known === undefined || table === undefined) return false;
     // No entry was lost.
     if ([...known.keys()].some((code) => !table.has(code))) return false;
-    return [...table].every(([code, letters]) => {
-      const own = known.get(code);
-      if (own === letters || (own !== undefined && plain(own) === plain(letters))) return true;
-      return font.get('Subtype').toString() === '/Type0'
-        ? isInList(mu, font, code, plain(letters), lists)
-        : isInName(font.get('Encoding', 'Differences'), code, plain(letters));
-    });
+    return [...table].every(([code, letters]) =>
+      hasSource(mu, font, code, known.get(code), letters, lists),
+    );
   });
+}
+
+/** The letters of each sign, by the number of the font file. Null for one that the engine cannot open. */
+export type Lists = Map<number, ReadonlyMap<number, ReadonlySet<string>> | null>;
+
+/** Whether an entry says what it said before, or what the font itself says. */
+export function hasSource(
+  mu: typeof mupdf,
+  font: PDFObject,
+  code: number,
+  own: string | undefined,
+  letters: string,
+  lists: Lists,
+): boolean {
+  if (own === letters || (own !== undefined && plain(own) === plain(letters))) return true;
+  return font.get('Subtype').toString() === '/Type0'
+    ? isInList(mu, font, code, plain(letters), lists)
+    : isInName(font.get('Encoding', 'Differences'), code, plain(letters));
 }
 
 const plain = (letters: string) => letters.normalize('NFKC').replace(/^ (?=.)/u, '');
 
 /** Reads a table with the reader that looks at finished files, which knows nothing of ours. */
-function entriesIn(table: PDFObject): Map<number, string> {
+export function entriesIn(table: PDFObject): Map<number, string> {
   const entries = new Map<number, string>();
   if (!table.isStream()) return entries;
   const bytes = bytesIn(table);
@@ -227,33 +241,42 @@ function isInList(
   font: PDFObject,
   code: number,
   letters: string,
-  lists: Map<number, ReadonlyMap<number, ReadonlySet<string>>>,
+  lists: Lists,
 ): boolean {
   const inner = font.get('DescendantFonts', 0);
-  const file = inner.get('FontDescriptor', 'FontFile2');
-  if (!file.isStream()) return false;
-  let list = lists.get(file.asIndirect());
-  if (list === undefined) {
-    const signs = new Map<number, Set<string>>();
-    const own = new mu.Font('check', file.readStream());
-    try {
-      for (const [first, last] of RANGES)
-        for (let letter = first; letter <= last; letter++) {
-          const text = String.fromCharCode(letter);
-          const sign = BARE.includes(text) ? 0 : own.encodeCharacter(letter);
-          if (sign > 0) signs.set(sign, (signs.get(sign) ?? new Set()).add(plain(text)));
-        }
-    } finally {
-      own.destroy();
-    }
-    lists.set(file.asIndirect(), (list = signs));
-  }
+  const list = listOf(mu, inner.get('FontDescriptor', 'FontFile2'), lists);
   const places = inner.get('CIDToGIDMap');
   let sign = code;
   if (places.isStream()) {
     const map = bytesIn(places);
     sign = (map[code * 2] ?? 0) * 256 + (map[code * 2 + 1] ?? 0);
   }
-  const found = list.get(sign);
+  const found = list?.get(sign);
   return found?.size === 1 && found.has(letters);
+}
+
+/** What the engine says about a font file. Null if it cannot open it. */
+export function listOf(mu: typeof mupdf, file: PDFObject, lists: Lists) {
+  if (!file.isStream()) return null;
+  const number = file.asIndirect();
+  const known = lists.get(number);
+  if (known !== undefined) return known;
+  let list: Map<number, Set<string>> | null = new Map<number, Set<string>>();
+  try {
+    const own = new mu.Font('check', file.readStream());
+    try {
+      for (const [first, last] of RANGES)
+        for (let letter = first; letter <= last; letter++) {
+          const text = String.fromCharCode(letter);
+          const sign = BARE.includes(text) ? 0 : own.encodeCharacter(letter);
+          if (sign > 0) list.set(sign, (list.get(sign) ?? new Set()).add(plain(text)));
+        }
+    } finally {
+      own.destroy();
+    }
+  } catch {
+    list = null;
+  }
+  lists.set(number, list);
+  return list;
 }

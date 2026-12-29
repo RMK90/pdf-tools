@@ -12,7 +12,7 @@ function faulty(
 ) {
   const bytes = brokenArabicPdf(brokenKind(name));
   const document = opened(bytes);
-  const { fonts } = planRepair(document, () => undefined);
+  const { fonts } = planRepair(mupdf, document, () => undefined);
   const [plan] = fonts;
   if (plan === undefined) throw new Error('Nothing to repair');
   writeTables(document, fonts, ({ after, size }) => writeTable(after, size));

@@ -1,3 +1,4 @@
+import type { PDFObject } from 'mupdf';
 import { describe, expect, test } from 'vitest';
 import { arabicLines } from '../../../../fixtures/arabic.ts';
 import {
@@ -6,6 +7,7 @@ import {
   brokenKinds,
   opened,
 } from '../../../../fixtures/broken-arabic.ts';
+import { sfnt, tablesOf } from '../../../../fixtures/font-list.ts';
 import { fixture } from '../../../../fixtures/index.ts';
 import { readObjects } from '../../test/second-reader.ts';
 import { bytesSource, createMupdfEngine, readText } from '../node.ts';
@@ -227,3 +229,35 @@ function signed(file: Uint8Array): Uint8Array {
     .put('AcroForm', { SigFlags: 3, Fields: [field] });
   return document.saveToBuffer('').asUint8Array().slice();
 }
+
+describe('a broken font', () => {
+  const inFont = (kind: string, change: (font: PDFObject) => void) => {
+    const document = opened(made(kind));
+    change(document.findPage(0).get('Resources', 'Font', 'F'));
+    return document.saveToBuffer('').asUint8Array().slice();
+  };
+  const outcomeOf = (file: Uint8Array) =>
+    engine.repairArabic(engine.open(bytesSource(file))).outcome;
+
+  test('that no program can open is left alone, and its file is not refused', () => {
+    const file = inFont('wrong-letter', (font) => {
+      const data = font.get('DescendantFonts', 0, 'FontDescriptor', 'FontFile2');
+      const { hmtx, ...tables } = tablesOf(data.readStream().asUint8Array().slice());
+      expect(hmtx).toBeDefined();
+      data.writeStream(sfnt(tables));
+    });
+    expect(outcomeOf(file)).toBe('nothing');
+    expect(reportOf(file)).toMatchObject({ repairs: 0, fonts: 0 });
+  });
+
+  test('whose table can be read in two ways is left alone too', () => {
+    const file = inFont('usual', (font) => {
+      const table = font.get('ToUnicode');
+      const text = Buffer.from(table.readStream().asUint8Array()).toString('latin1');
+      // Without a closing bracket, what follows belongs to the letters or does not.
+      table.writeStream(text.replace(/(> <\w{4})>/, '$1'));
+    });
+    expect(outcomeOf(file)).toBe('nothing');
+    expect(reportOf(file)).toMatchObject({ repairs: 0, fonts: 0 });
+  });
+});
