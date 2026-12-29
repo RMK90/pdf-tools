@@ -44,6 +44,8 @@ export interface PdfSnapshot {
   readonly repaired?: readonly string[];
   /** What each page had before a text layer, and which pages got one. */
   readonly layered?: readonly string[];
+  /** Headings, paragraphs, lists, tables and pictures, in the cases that ask for them. */
+  readonly blocks?: readonly string[];
 }
 
 export function openPdf(bytes: Uint8Array, password?: string): mupdf.PDFDocument {

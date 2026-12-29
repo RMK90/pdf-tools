@@ -1,0 +1,339 @@
+{
+  "languages": ["en"],
+  "pages": [
+    {
+      "page": 0,
+      "width": 595,
+      "height": 842,
+      "slant": 0,
+      "direction": "ltr",
+      "lines": [
+        {
+          "direction": "ltr",
+          "box": [71.27, 74.88, 328.28, 88.92],
+          "baseline": 85.68,
+          "words": [
+            {
+              "text": "Report",
+              "box": [71.27, 75.6, 114.1, 88.92],
+              "direction": "ltr",
+              "confidence": 0.96
+            },
+            {
+              "text": "on",
+              "box": [118.78, 78.12, 134.26, 85.68],
+              "direction": "ltr",
+              "confidence": 0.96
+            },
+            {
+              "text": "the",
+              "box": [139.3, 74.88, 159.82, 85.68],
+              "direction": "ltr",
+              "confidence": 0.96
+            },
+            {
+              "text": "work",
+              "box": [164.5, 74.88, 196.53, 85.68],
+              "direction": "ltr",
+              "confidence": 0.96
+            },
+            {
+              "text": "of",
+              "box": [201.21, 74.88, 214.17, 85.68],
+              "direction": "ltr",
+              "confidence": 0.96
+            },
+            {
+              "text": "the",
+              "box": [217.77, 74.88, 238.29, 85.68],
+              "direction": "ltr",
+              "confidence": 0.96
+            },
+            {
+              "text": "public",
+              "box": [243.69, 74.88, 281.84, 88.92],
+              "direction": "ltr",
+              "confidence": 0.96
+            },
+            {
+              "text": "library",
+              "box": [287.24, 74.88, 328.28, 88.92],
+              "direction": "ltr",
+              "confidence": 0.96
+            }
+          ]
+        },
+        {
+          "direction": "ltr",
+          "box": [70.19, 109.43, 490.25, 123.47],
+          "baseline": 120.23,
+          "words": [
+            {
+              "text": "The",
+              "box": [70.19, 109.43, 93.59, 120.23],
+              "direction": "ltr",
+              "confidence": 0.95
+            },
+            {
+              "text": "library",
+              "box": [98.99, 109.43, 140.02, 123.47],
+              "direction": "ltr",
+              "confidence": 0.95
+            },
+            {
+              "text": "opened",
+              "box": [144.34, 109.43, 192.57, 123.47],
+              "direction": "ltr",
+              "confidence": 0.96
+            },
+            {
+              "text": "its",
+              "box": [198.69, 109.79, 212.01, 120.23],
+              "direction": "ltr",
+              "confidence": 0.95
+            },
+            {
+              "text": "doors",
+              "box": [217.41, 109.43, 253.77, 120.23],
+              "direction": "ltr",
+              "confidence": 0.96
+            },
+            {
+              "text": "to",
+              "box": [258.45, 110.87, 270.68, 120.23],
+              "direction": "ltr",
+              "confidence": 0.96
+            },
+            {
+              "text": "visitors",
+              "box": [275.36, 109.79, 321.8, 120.23],
+              "direction": "ltr",
+              "confidence": 0.96
+            },
+            {
+              "text": "on",
+              "box": [326.84, 112.67, 341.95, 120.23],
+              "direction": "ltr",
+              "confidence": 0.96
+            },
+            {
+              "text": "15",
+              "box": [348.07, 110.15, 360.67, 120.23],
+              "direction": "ltr",
+              "confidence": 0.96
+            },
+            {
+              "text": "January",
+              "box": [365.35, 110.15, 416.1, 123.47],
+              "direction": "ltr",
+              "confidence": 0.95
+            },
+            {
+              "text": "2025,",
+              "box": [420.42, 110.15, 454.62, 122.03],
+              "direction": "ltr",
+              "confidence": 0.96
+            },
+            {
+              "text": "after",
+              "box": [460.02, 109.43, 490.25, 120.23],
+              "direction": "ltr",
+              "confidence": 0.96
+            }
+          ]
+        },
+        {
+          "direction": "ltr",
+          "box": [70.19, 131.75, 221.37, 145.79],
+          "baseline": 142.55,
+          "words": [
+            {
+              "text": "four",
+              "box": [70.19, 131.75, 97.55, 142.55],
+              "direction": "ltr",
+              "confidence": 0.97
+            },
+            {
+              "text": "months",
+              "box": [102.59, 131.75, 151.18, 142.55],
+              "direction": "ltr",
+              "confidence": 0.96
+            },
+            {
+              "text": "of",
+              "box": [156.58, 131.75, 169.54, 142.55],
+              "direction": "ltr",
+              "confidence": 0.96
+            },
+            {
+              "text": "repairs.",
+              "box": [173.86, 132.11, 221.37, 145.79],
+              "direction": "ltr",
+              "confidence": 0.96
+            }
+          ]
+        },
+        {
+          "direction": "ltr",
+          "box": [70.55, 165.95, 505.73, 178.55],
+          "baseline": 176.75,
+          "words": [
+            {
+              "text": "It",
+              "box": [70.55, 166.67, 79.55, 176.75],
+              "direction": "ltr",
+              "confidence": 0.96
+            },
+            {
+              "text": "holds",
+              "box": [84.59, 165.95, 118.78, 176.75],
+              "direction": "ltr",
+              "confidence": 0.96
+            },
+            {
+              "text": "more",
+              "box": [124.18, 169.19, 157.3, 176.75],
+              "direction": "ltr",
+              "confidence": 0.95
+            },
+            {
+              "text": "than",
+              "box": [161.98, 165.95, 190.77, 176.75],
+              "direction": "ltr",
+              "confidence": 0.96
+            },
+            {
+              "text": "48,000",
+              "box": [195.81, 166.67, 238.65, 178.55],
+              "direction": "ltr",
+              "confidence": 0.96
+            },
+            {
+              "text": "books,",
+              "box": [244.05, 165.95, 285.44, 178.55],
+              "direction": "ltr",
+              "confidence": 0.96
+            },
+            {
+              "text": "of",
+              "box": [290.84, 165.95, 303.8, 176.75],
+              "direction": "ltr",
+              "confidence": 0.96
+            },
+            {
+              "text": "which",
+              "box": [307.4, 165.95, 344.47, 176.75],
+              "direction": "ltr",
+              "confidence": 0.96
+            },
+            {
+              "text": "6,150",
+              "box": [350.23, 166.67, 384.43, 178.55],
+              "direction": "ltr",
+              "confidence": 0.96
+            },
+            {
+              "text": "are",
+              "box": [389.47, 169.19, 409.26, 176.75],
+              "direction": "ltr",
+              "confidence": 0.96
+            },
+            {
+              "text": "for",
+              "box": [413.94, 165.95, 432.3, 176.75],
+              "direction": "ltr",
+              "confidence": 0.96
+            },
+            {
+              "text": "children.",
+              "box": [436.98, 165.95, 492.41, 177.11],
+              "direction": "ltr",
+              "confidence": 0.96
+            },
+            {
+              "text": "A",
+              "box": [497.09, 166.67, 505.73, 176.75],
+              "direction": "ltr",
+              "confidence": 0.96
+            }
+          ]
+        },
+        {
+          "direction": "ltr",
+          "box": [70.19, 188.63, 186.09, 202.67],
+          "baseline": 199.61,
+          "words": [
+            {
+              "text": "year",
+              "box": [70.19, 191.87, 98.27, 202.67],
+              "direction": "ltr",
+              "confidence": 0.96
+            },
+            {
+              "text": "costs",
+              "box": [102.95, 190.07, 135.34, 199.43],
+              "direction": "ltr",
+              "confidence": 0.96
+            },
+            {
+              "text": "$12.50.",
+              "box": [140.38, 188.63, 186.09, 200.15],
+              "direction": "ltr",
+              "confidence": 0.96
+            }
+          ]
+        },
+        {
+          "direction": "ltr",
+          "box": [70.91, 222.83, 450.3, 236.87],
+          "baseline": 233.81,
+          "words": [
+            {
+              "text": "Questions?",
+              "box": [70.91, 223.19, 142.18, 236.15],
+              "direction": "ltr",
+              "confidence": 0.95
+            },
+            {
+              "text": "Call",
+              "box": [147.22, 222.83, 169.18, 233.63],
+              "direction": "ltr",
+              "confidence": 0.96
+            },
+            {
+              "text": "555-0142",
+              "box": [174.58, 223.55, 233.61, 233.63],
+              "direction": "ltr",
+              "confidence": 0.96
+            },
+            {
+              "text": "or",
+              "box": [239.01, 226.07, 251.97, 233.63],
+              "direction": "ltr",
+              "confidence": 0.96
+            },
+            {
+              "text": "write",
+              "box": [256.29, 223.19, 288.68, 233.63],
+              "direction": "ltr",
+              "confidence": 0.96
+            },
+            {
+              "text": "to",
+              "box": [293.36, 224.27, 305.6, 233.63],
+              "direction": "ltr",
+              "confidence": 0.93
+            },
+            {
+              "text": "library@example.org.",
+              "box": [311.36, 222.83, 450.3, 236.87],
+              "direction": "ltr",
+              "confidence": 0.9
+            }
+          ]
+        }
+      ],
+      "unread": 0
+    }
+  ]
+}

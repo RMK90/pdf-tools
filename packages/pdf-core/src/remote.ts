@@ -154,6 +154,7 @@ export function connectEngine(port: Port): RemoteEngine {
     repairArabic: call('repairArabic'),
     textOnPages: call('textOnPages'),
     addTextLayer: call('addTextLayer'),
+    documentBlocks: call('documentBlocks'),
     close: call('close'),
     closeAll: call('closeAll'),
     memoryBytes: call('memoryBytes'),
