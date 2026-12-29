@@ -96,8 +96,8 @@ A signature goes, as in `inspect`: it would no longer hold. How it looks on the 
 
 | Browser | 10 MB | 100 MB | 2,000 pages |
 | --- | --- | --- | --- |
-| Chromium | 1,067 | 6,080 | 25,521 |
-| Firefox | 872 | 4,610 | 21,721 |
-| WebKit | 1,010 | 5,384 | 25,166 |
+| Chromium | 1,038 | 5,685 | 27,255 |
+| Firefox | 872 | 4,534 | 21,310 |
+| WebKit | 1,018 | 5,450 | 25,461 |
 
-Engine memory for 200 MB: 527 MB. Longest stall: 52 ms. Measured in S38, alone on the computer. All within `SPECS.md` 5.3, which has no limit for the time of the work.
+Engine memory for 200 MB: 648 MB, 121 MB more than in S38, since the file is kept byte for byte and what changed is added behind it (D-196). Longest stall: 54 ms. Measured in S40, alone on the computer. All within `SPECS.md` 5.3, which has no limit for the time of the work.
