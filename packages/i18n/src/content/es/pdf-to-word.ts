@@ -66,7 +66,7 @@ export const pdfToWord: LocalContent = {
     says: {
       text: 'Recibes texto para editar. Cambian los tipos de letra, y las líneas y páginas se cortan en otros sitios.',
       looking: 'Buscando lo que Word no puede recibir',
-      found: 'Lo que no estará en el archivo de Word',
+      found: 'Fuera del archivo de Word',
       nothing: 'No se encontraron escaneos, campos de formulario ni letras ilegibles.',
       scans: 'El texto dentro de imágenes. Sigue siendo imagen.',
       forms: 'Los campos de formulario y lo que se escribió en ellos.',

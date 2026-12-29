@@ -272,10 +272,13 @@ export function toolPage(id: string, locale: Locale): Page {
   return found;
 }
 
-/** The pages of the tools that a result can go on to, by the id of the tool. */
+/** The pages of the tools that a result or the chosen file can go on to, by the id of the tool. */
 export function onwardPages({ tool, variant, locale }: Page): Record<string, string> {
   return Object.fromEntries(
-    (variant?.next ?? tool?.next ?? []).map((id) => [id, encodeURI(toolPage(id, locale).path)]),
+    [...(variant?.next ?? tool?.next ?? []), ...(tool?.before ?? [])].map((id) => [
+      id,
+      encodeURI(toolPage(id, locale).path),
+    ]),
   );
 }
 

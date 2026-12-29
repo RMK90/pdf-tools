@@ -69,21 +69,29 @@ export async function toWord(
 
 /**
  * Some programs draw a letter twice, a little apart, to make it look bold. For the reader it is one, and
- * so it is for whoever counts after it. Letters without width share a shape with the one before.
+ * so it is for whoever counts after it. Letters without width share a shape with the one before, and are
+ * drawn again only together with it.
  */
-function drawnOnce(letters: readonly Letter[]): Letter[] {
+export function drawnOnce(letters: readonly Letter[]): Letter[] {
+  const shapes: { readonly base: Letter; readonly parts: Letter[] }[] = [];
+  for (const letter of letters) {
+    const last = shapes.at(-1);
+    const isPart = letter.right - letter.left <= letter.size * 0.01;
+    if (isPart && last !== undefined) last.parts.push(letter);
+    else shapes.push({ base: letter, parts: [letter] });
+  }
   const seen = new Map<string, Letter[]>();
-  return letters.filter((letter) => {
-    const { text, turn, size, left, right, baseline } = letter;
-    if (right - left <= size * 0.01) return true;
-    const key = `${text} ${String(turn)}`;
+  return shapes.flatMap(({ base, parts }) => {
+    const { turn, size, left, baseline } = base;
+    const key = `${parts.map(({ text }) => text).join('')} ${String(turn)}`;
     const same = seen.get(key) ?? [];
     const isTwice = same.some(
       (other) =>
         Math.abs(other.left - left) < size * 0.1 &&
         Math.abs(other.baseline - baseline) < size * 0.35,
     );
-    if (!isTwice) seen.set(key, [...same, letter]);
-    return !isTwice;
+    if (isTwice) return [];
+    seen.set(key, [...same, base]);
+    return parts;
   });
 }

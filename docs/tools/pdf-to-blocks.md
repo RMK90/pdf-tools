@@ -1,6 +1,6 @@
 # The blocks of a PDF: headings, paragraphs, lists, tables and pictures
 
-What the writer of a Word file needs from a PDF. **Nothing on the site uses it yet.** The contract between the two is `packages/reading/src/blocks.ts`. The study before it: `docs/studies/pdf-to-word.md`.
+What the writer of a Word file needs from a PDF. The tool `pdf-to-word` uses it (`docs/tools/pdf-to-word.md`). The contract between the two is `packages/reading/src/blocks.ts`. The study before it: `docs/studies/pdf-to-word.md`.
 
 Code: `packages/reading/src/layout/` (the rules, which know nothing of PDF files) and `packages/pdf-core/src/blocks/` (letters, lines, pictures and tags, from the engine). The engine calls it `documentBlocks`. Tests: `packages/reading/test/layout.test.ts`, `packages/pdf-core/src/blocks/blocks.test.ts` and the golden cases `blocks-*`.
 

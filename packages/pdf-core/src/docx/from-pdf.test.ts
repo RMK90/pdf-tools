@@ -1,3 +1,4 @@
+import type { Letter } from '@pdf-tools/reading';
 import * as mupdf from 'mupdf';
 import { strFromU8, unzipSync } from 'fflate';
 import { describe, expect, test } from 'vitest';
@@ -6,7 +7,7 @@ import { brokenArabicPdf, brokenKind, opened } from '../../../../fixtures/broken
 import { PdfBuilder } from '../../../../fixtures/builder.ts';
 import { imagesPdf, scannedPdf } from '../../../../fixtures/images.ts';
 import { wordPages, wordPdf } from '../../../../fixtures/word.ts';
-import { toWord } from './from-pdf.ts';
+import { drawnOnce, toWord } from './from-pdf.ts';
 import { lookForWord, stillUnreadable } from './look.ts';
 
 const made = (file: Uint8Array, onProgress?: (share: number) => void) =>
@@ -87,4 +88,22 @@ test('says how far it is, in steps of a percent, up to the end', async () => {
   expect(shares).toEqual(shares.toSorted((a, b) => a - b));
   expect(new Set(shares).size).toBe(shares.length);
   expect(shares.at(-1)).toBe(1);
+});
+
+test('a letter that is drawn twice counts once, and so does what shares its shape', () => {
+  const letter = (text: string, left: number, width: number, baseline = 0) =>
+    ({ text, left, right: left + width, size: 10, turn: 0, baseline }) as Letter;
+  // Lam and alef as one sign: the alef has no width of its own.
+  const pair = (shift: number) => [letter('ل', 5 + shift, 4), letter('ا', 9 + shift, 0)];
+  const textOf = (letters: readonly Letter[]) =>
+    drawnOnce(letters)
+      .map(({ text }) => text)
+      .join('');
+  expect(textOf([...pair(0), ...pair(0.5)])).toBe('لا');
+  expect(textOf([...pair(0), ...pair(12)])).toBe('لالا');
+  // Three letters in one sign, two of them the same.
+  expect(textOf([letter('ا', 0, 3), letter('ل', 3, 0), letter('ل', 3, 0)])).toBe('الل');
+  // After a space that is there twice comes a letter that is not.
+  expect(textOf([letter(' ', 0, 3), letter(' ', 0, 3), letter('ا', 3, 0)]).trim()).toBe('ا');
+  expect(textOf([letter('a', 0, 5), letter('a', 0, 5, 12)])).toBe('aa');
 });

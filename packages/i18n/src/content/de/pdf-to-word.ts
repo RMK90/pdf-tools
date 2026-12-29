@@ -66,7 +66,7 @@ export const pdfToWord: LocalContent = {
     says: {
       text: 'Sie bekommen Text zum Bearbeiten. Schriften ändern sich, und Zeilen und Seiten brechen an anderen Stellen um.',
       looking: 'Suche nach dem, was Word nicht übernimmt',
-      found: 'Was in der Word-Datei fehlen wird',
+      found: 'Nicht in der Word-Datei',
       nothing: 'Keine Scans, Formularfelder oder unlesbaren Buchstaben gefunden.',
       scans: 'Text in Bildern. Er bleibt ein Bild.',
       forms: 'Formularfelder und was darin eingetragen wurde.',

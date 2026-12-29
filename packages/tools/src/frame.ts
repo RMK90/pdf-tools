@@ -5,7 +5,7 @@ import type { IdPhotoStart, ToolDefinition } from './types.ts';
 /** What the tool frame knows about a tool. Plain data, written into its script by the build. */
 export interface FrameTool extends Pick<
   ToolDefinition,
-  'id' | 'accepts' | 'multiFile' | 'next' | 'limits' | 'run'
+  'id' | 'accepts' | 'multiFile' | 'next' | 'before' | 'limits' | 'run'
 > {
   readonly fields: readonly OptionField[];
   /** The options each exact-need page starts with, by variant id. */
@@ -38,6 +38,7 @@ export function frameTools(
         accepts,
         multiFile,
         next,
+        before,
         limits,
         run,
         options,
@@ -49,6 +50,7 @@ export function frameTools(
         accepts,
         multiFile,
         next,
+        ...(before === undefined ? {} : { before }),
         limits,
         run,
         fields: optionFields(options).map((every) => {

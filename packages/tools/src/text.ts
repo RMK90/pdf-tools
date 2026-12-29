@@ -29,6 +29,8 @@ export const pdfToWord: ToolDefinition = {
   related: ['pdf-to-text', 'pdf-to-images', 'extract-pages', 'flatten'],
   // No tool takes a Word file.
   next: [],
+  // Makes the answers of a form part of its pages, which is where a Word file gets its text from.
+  before: ['flatten'],
   accepts: ['application/pdf'],
   multiFile: false,
   options: z.strictObject({}),

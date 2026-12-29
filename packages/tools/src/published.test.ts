@@ -3,13 +3,22 @@ import { publishedTools } from './published.ts';
 import { tools } from './registry.ts';
 
 const held = (id: string) =>
-  tools.map((tool) => (tool.id === id ? { ...tool, stagingOnly: true as const } : tool));
+  tools.map((tool) => ({
+    ...tool,
+    ...(tool.id === id ? { stagingOnly: true as const } : {}),
+    ...(tool.id === 'merge' ? { before: [id] } : {}),
+  }));
 
 test('a tool for staging only is not on the public site, and no other tool leads to it', () => {
   const shown = publishedTools(held('redact'), 'production');
   expect(shown).toHaveLength(publishedTools(tools, 'production').length - 1);
   expect(shown.map(({ id }) => id)).not.toContain('redact');
-  expect(shown.flatMap(({ related, next }) => [...related, ...next])).not.toContain('redact');
+  const others = shown.flatMap(({ related, next, before = [] }) => [
+    ...related,
+    ...next,
+    ...before,
+  ]);
+  expect(others).not.toContain('redact');
 });
 
 test.each(['development', 'staging'] as const)('%s has every tool', (siteEnv) => {

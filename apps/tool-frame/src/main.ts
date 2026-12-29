@@ -149,7 +149,10 @@ function show(page: FrameTool, language: Language, { variant, perf, idPhoto }: P
       },
     },
     before: {
-      nameOf: (id) => (findTool(id) === undefined ? undefined : language.texts[id]?.name),
+      nameOf: (id) =>
+        tool.before?.includes(id) === true && findTool(id) !== undefined
+          ? textOf(language, id).name
+          : undefined,
       open: (id) => {
         goOn(workspace, id, language, workspace.chosen());
       },

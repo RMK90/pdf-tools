@@ -1759,10 +1759,13 @@ html:has(.files-sheet[open]) {
   outline-offset: -3px;
 }
 .word-way {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-3);
-  align-items: center;
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+/* Under the words of its row, behind the line beside them. */
+.word-rows .word-way {
+  padding-inline-start: calc(var(--space-2) + 4px);
 }
 
 .sign-pad-box,

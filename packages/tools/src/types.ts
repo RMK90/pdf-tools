@@ -170,6 +170,8 @@ export interface ToolDefinition {
    * without a download. None for a tool whose result no other tool takes, or not without a password.
    */
   readonly next: readonly string[];
+  /** Ids of tools that some files need first. The tool leads to them itself, with the file as it was chosen. */
+  readonly before?: readonly string[];
   readonly accepts: readonly MimePattern[];
   readonly multiFile: boolean;
   readonly options: z.ZodType;

@@ -1,4 +1,4 @@
-import { createSays, type ToolLabels } from '@pdf-tools/i18n/words';
+import { createSays, isolate, type ToolLabels } from '@pdf-tools/i18n/words';
 import { useId, useMemo, useState } from 'preact/hooks';
 import { useIsBeside } from './media.ts';
 import type { MadeWord, ToolModel, WordSight } from './model.ts';
@@ -103,9 +103,10 @@ function usePages({ model, shapes, labels, before }: PagesProps) {
             >
               <span>{says(row.name)}</span>
               <span class="hint" id={`${id}${row.name}`}>
-                <bdi>
-                  {says('pages', { count: row.pages.length, pages: formatRanges(row.pages) })}
-                </bdi>
+                {says('pages', {
+                  count: row.pages.length,
+                  pages: isolate(formatRanges(row.pages)),
+                })}
               </span>
             </button>
             {way(row)}

@@ -66,7 +66,7 @@ export const pdfToWord: LocalContent = {
     says: {
       text: 'Ricevi testo da modificare. Cambiano i caratteri, e righe e pagine vanno a capo in altri punti.',
       looking: 'Ricerca di ciò che Word non può ricevere',
-      found: 'Che cosa mancherà nel documento Word',
+      found: 'Fuori dal documento Word',
       nothing: 'Non sono stati trovati scansioni, campi di moduli o lettere illeggibili.',
       scans: "Il testo nelle immagini. Resta un'immagine.",
       forms: 'I campi dei moduli e ciò che vi è stato scritto.',

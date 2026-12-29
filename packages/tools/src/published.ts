@@ -21,6 +21,7 @@ export function publishedTools(
           : { variants: shown, ...(variantsAre === undefined ? {} : { variantsAre }) }),
         related: tool.related.filter((id) => !hidden.has(id)),
         next: tool.next.filter((id) => !hidden.has(id)),
+        ...(tool.before && { before: tool.before.filter((id) => !hidden.has(id)) }),
       };
     });
 }
