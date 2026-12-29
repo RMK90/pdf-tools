@@ -188,8 +188,8 @@ test('the result goes on to the tool that takes the text out', async ({ page }) 
   await expect(frame.locator('[data-file=ready]')).toHaveCount(1, WORK);
 });
 
-/** It is written in two languages. The others say nothing of it, not even in a link. */
-test('the languages without it lead nowhere to it', async ({ page }) => {
+/** Written in two languages. The others say nothing of it, not even in a link. */
+test('its two languages lead to it, and the others nowhere', async ({ page }) => {
   const own = pages.filter(({ id }) => id === ID);
   expect(own.map(({ locale }) => locale).sort()).toEqual(['ar', 'en']);
   for (const locale of siteLocales) {
@@ -198,9 +198,11 @@ test('the languages without it lead nowhere to it', async ({ page }) => {
       const path = pages.find((one) => one.id === id && one.locale === locale && !one.variant);
       if (path === undefined) continue;
       await page.goto(path.path);
-      const links = page.locator(own.map((one) => `a[href*="${encodeURI(one.path)}"]`).join());
-      expect(await links.count(), `${locale} ${id}`).toBeGreaterThanOrEqual(isThere ? 1 : 0);
-      if (!isThere) expect(await links.count(), `${locale} ${id}`).toBe(0);
+      const links = own.map((one) => `a[href*="${encodeURI(one.path)}"]`).join();
+      // In the page itself where it is there, and nowhere at all where it is not.
+      const where = isThere ? page.locator('main').locator(links) : page.locator(links);
+      if (isThere) expect(await where.count(), `${locale} ${id}`).toBeGreaterThan(0);
+      else expect(await where.count(), `${locale} ${id}`).toBe(0);
     }
   }
 });
