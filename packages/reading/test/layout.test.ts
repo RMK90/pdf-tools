@@ -1,0 +1,340 @@
+import { describe, expect, test } from 'vitest';
+import {
+  blocksProblems,
+  readBlocks,
+  textOfBlock,
+  type Block,
+  type DocumentBlocks,
+  type PageParts,
+  type StyledLetter,
+  type Tag,
+} from '../src/index.ts';
+
+type Box = readonly [left: number, top: number, right: number, bottom: number];
+
+/** Letters ten points wide and high, from the left or, for Arabic, from the right edge at 500. */
+function line(
+  text: string,
+  top: number,
+  from = 0,
+  isRtl = false,
+  look: Partial<StyledLetter> = {},
+): StyledLetter[] {
+  const size = look.size ?? 10;
+  return Array.from(text).map((letter, at): StyledLetter => {
+    const left = isRtl ? 500 - from - (at + 1) * size : from + at * size;
+    return {
+      text: letter,
+      left,
+      right: left + size,
+      top,
+      bottom: top + size,
+      baseline: top + size * 0.8,
+      size,
+      turn: 0,
+      isFirst: at === 0,
+      isBold: false,
+      isItalic: false,
+      colour: '000000',
+      ...look,
+    };
+  });
+}
+const page = (letters: StyledLetter[], more: Partial<PageParts> = {}): PageParts => ({
+  width: 500,
+  height: 800,
+  letters,
+  rules: [],
+  dots: [],
+  pictures: [],
+  hasFields: false,
+  ...more,
+});
+const PICTURE = { type: 'image/png', bytes: new Uint8Array([1]), width: 1, height: 1 } as const;
+function read(...pages: PageParts[]): DocumentBlocks {
+  const document = readBlocks(pages, new Map([[0, PICTURE]]));
+  expect(blocksProblems(document)).toEqual([]);
+  return document;
+}
+const blocksOf = (...pages: PageParts[]): Block[] =>
+  read(...pages).pages.flatMap(({ sections }) => sections.flatMap(({ blocks }) => [...blocks]));
+const said = (block: Block): string =>
+  block.kind === 'list'
+    ? block.items
+        .map((item) => `item ${item.label} ${item.runs.map(({ text }) => text).join('')}`)
+        .join('\n')
+    : block.kind === 'table'
+      ? `table ${block.rows.map((row) => row.map(({ blocks }) => blocks.map(textOfBlock).join('/')).join(' | ')).join('\n')}`
+      : block.kind === 'picture'
+        ? 'picture'
+        : `${block.kind}: ${textOfBlock(block)}`;
+const texts = (...pages: PageParts[]) => blocksOf(...pages).map(said);
+
+const WIDE = 'aaaa bbbb cccc dddd eeee ffff gggg hhhh';
+
+describe('paragraphs', () => {
+  test('lines are joined, and end where the next word had room', () => {
+    const letters = [
+      ...line(WIDE, 200),
+      ...line('iiii jjjj.', 214),
+      ...line('kkkk llll mmmm nnnn oooo pppp qqqq rrrr', 228),
+      ...line('ssss.', 242),
+    ];
+    expect(texts(page(letters))).toEqual([
+      `paragraph: ${WIDE} iiii jjjj.`,
+      'paragraph: kkkk llll mmmm nnnn oooo pppp qqqq rrrr ssss.',
+    ]);
+  });
+
+  test('from the right a short last line ends at the left', () => {
+    const full = 'اااا بببب جججج دددد هههه وووو زززز حححح';
+    const letters = [
+      ...line(full, 200, 0, true),
+      ...line('طططط يييي.', 214, 0, true),
+      ...line(full, 228, 0, true),
+      ...line('كككك.', 242, 0, true),
+    ];
+    const blocks = blocksOf(page(letters));
+    expect(blocks.map(said)).toEqual([`paragraph: ${full} طططط يييي.`, `paragraph: ${full} كككك.`]);
+    expect(blocks.map((block) => 'direction' in block && block.direction)).toEqual(['rtl', 'rtl']);
+  });
+
+  test('one that runs around a picture stays whole', () => {
+    const letters = [
+      ...line(WIDE, 200),
+      ...line('iiii jjjj kkkk', 214),
+      ...line('llll mmmm nnnn', 228),
+      ...line('oooo pppp qqqq', 242),
+      ...line(WIDE, 256),
+    ];
+    expect(texts(page(letters))).toHaveLength(1);
+  });
+
+  test('a small number above the line stays in its word', () => {
+    const raised = line('2', 200, 40, false, { size: 6, baseline: 204, right: 45, bottom: 206 });
+    const letters = [...line('aaaa', 200), ...raised, ...line('bbbb cccc', 200, 60)];
+    expect(texts(page(letters))).toEqual(['paragraph: aaaa2 bbbb cccc']);
+  });
+
+  test('a large first letter begins the first line, and draws no other into it', () => {
+    const initial = line('P', 200, 0, false, { size: 30 });
+    const letters = [
+      ...initial,
+      ...line('aaa bbbb cccc dddd eeee ffff gggg hh', 200, 30),
+      ...line('iiii jjjj kkkk llll mmmm nnnn oooo p', 211, 30),
+      ...line('qqqq rrrr ssss tttt uuuu vvvv wwww x', 222, 30),
+      ...line('yyyy zzzz aaaa bbbb cccc dddd eeee ffff', 233),
+    ];
+    expect(texts(page(letters))).toEqual([
+      'paragraph: Paaa bbbb cccc dddd eeee ffff gggg hh iiii jjjj kkkk llll mmmm nnnn oooo p qqqq rrrr ssss tttt uuuu vvvv wwww x yyyy zzzz aaaa bbbb cccc dddd eeee ffff',
+    ]);
+  });
+
+  test('one that goes on over the page says so, and stays on its page', () => {
+    const second = page([...line('iiii jjjj.', 200)]);
+    const [, block] = blocksOf(page(line(WIDE, 500)), second);
+    expect(block).toMatchObject({ kind: 'paragraph', continues: true });
+  });
+
+  test('the sign that stretches an Arabic word parts no run', () => {
+    const [block] = blocksOf(page(line('تربيـة الحيوانـات', 200, 0, true)));
+    expect(block).toMatchObject({ runs: [{ text: 'تربيـة الحيوانـات', direction: 'rtl' }] });
+  });
+});
+
+describe('headings and lists', () => {
+  test('larger than the text is a heading, and larger still a higher one', () => {
+    const letters = [
+      ...line('Title', 200, 0, false, { size: 20 }),
+      ...line('Part', 240, 0, false, { size: 14 }),
+      ...line(WIDE, 270),
+    ];
+    const blocks = blocksOf(page(letters));
+    expect(blocks.map(({ kind }) => kind)).toEqual(['heading', 'heading', 'paragraph']);
+    expect(blocks[0]).toMatchObject({ level: 1 });
+    expect(blocks[1]).toMatchObject({ level: 2 });
+  });
+
+  test('an item begins with its label, and its second line belongs to it', () => {
+    const letters = [
+      ...line('• aaaa bbbb cccc dddd eeee ffff gggg hhhh', 200),
+      ...line('iiii jjjj', 214, 20),
+      ...line('• kkkk', 228),
+    ];
+    expect(texts(page(letters))).toEqual([
+      'item • aaaa bbbb cccc dddd eeee ffff gggg hhhh iiii jjjj\nitem • kkkk',
+    ]);
+  });
+
+  test('a dot that is drawn is a label too', () => {
+    const letters = [...line('aaaa', 200, 20), ...line('bbbb', 214, 20)];
+    const dots = [204, 218].map((top): Box => [5, top, 9, top + 4]);
+    expect(texts(page(letters, { dots }))).toEqual(['item • aaaa\nitem • bbbb']);
+  });
+});
+
+describe('columns', () => {
+  const left = ['aaaa bbbb cccc dddd', 'eeee ffff gggg hhhh', 'iiii jjjj kkkk llll', 'mmmm.'];
+  const right = ['nnnn oooo pppp qqqq', 'rrrr ssss tttt uuuu', 'vvvv wwww xxxx yyyy', 'zzzz.'];
+
+  test('two columns below a title are a section of their own', () => {
+    const letters = [
+      ...line('aaaa bbbb cccc dddd eeee ffff gggg hhhh iiii.', 200),
+      ...left.flatMap((text, at) => line(text, 240 + at * 14)),
+      ...right.flatMap((text, at) => line(text, 240 + at * 14, 240)),
+    ];
+    const [own] = read(page(letters)).pages;
+    expect(own?.sections.map(({ columns }) => columns)).toEqual([1, 2]);
+    expect(own?.sections[1]?.blocks.map(said)).toEqual([
+      `paragraph: ${left.join(' ')}`,
+      `paragraph: ${right.join(' ')}`,
+    ]);
+  });
+});
+
+describe('tables', () => {
+  const across = (y: number): Box => [100, y, 500, y + 1];
+  const down = (x: number): Box => [x, 200, x + 1, 260];
+
+  test('one with lines around its cells is read from the right in Arabic', () => {
+    const letters = [
+      ...line('اب', 210, 10, true),
+      ...line('جد', 210, 210, true),
+      ...line('هو', 240, 10, true),
+      ...line('12', 240, 120),
+    ];
+    const rules = [across(200), across(230), across(259), down(100), down(300), down(499)];
+    const [table] = blocksOf(page(letters, { rules }));
+    expect(table).toMatchObject({ kind: 'table', direction: 'rtl' });
+    expect(table && said(table)).toBe('table اب | جد\nهو | 12');
+  });
+
+  test('one with lines between its rows only is text with tabs, and the page says so', () => {
+    const rules = [200, 240, 280, 320].map((y): Box => [0, y, 400, y + 1]);
+    const letters = [200, 240, 280].flatMap((y) => [
+      ...line('name', y + 5),
+      ...line('aaaa bbbb cccc dddd', y + 5, 150),
+      ...line('eeee ffff', y + 20, 150),
+    ]);
+    const document = read(page(letters, { rules }));
+    const row = 'paragraph: name\taaaa bbbb cccc dddd eeee ffff';
+    expect(document.pages[0]?.sections.flatMap(({ blocks }) => blocks.map(said))).toEqual([
+      row,
+      row,
+      row,
+    ]);
+    expect(document.pages[0]?.notes).toEqual(['table-as-text']);
+  });
+
+  test('lines across a page of text make no table', () => {
+    const rules = [200, 300, 400, 500].map((y): Box => [0, y, 500, y + 1]);
+    const long = 'aaaa bbbb cccc dddd eeee ffff gggg hhhh iiii jjjj';
+    const letters = [200, 300, 400].flatMap((y) => [
+      ...line('head', y + 10),
+      ...line('date', y + 10, 300),
+      ...[24, 38, 52, 66].flatMap((more) => line(long, y + more)),
+    ]);
+    expect(read(page(letters, { rules })).pages[0]?.notes).toEqual([]);
+  });
+});
+
+describe('what stands beside the text', () => {
+  test('a header and the number of a page are left out by name, from the first page on', () => {
+    const pages = [1, 2, 3].map((number) =>
+      page([
+        ...line('The name of it', 20),
+        ...line(`text ${'abc'[number - 1] ?? ''}`, 300),
+        ...line(`Page ${String(number)}`, 770),
+      ]),
+    );
+    const document = read(...pages);
+    expect(document.pages.map(({ leftOut }) => leftOut)).toEqual(
+      [1, 2, 3].map((number) => [
+        { text: 'The name of it', why: 'header' },
+        { text: `Page ${String(number)}`, why: 'footer' },
+      ]),
+    );
+    expect(document.pages.flatMap(({ sections }) => sections)).toHaveLength(3);
+  });
+
+  test('text that runs up the page is left out by name', () => {
+    const letters = [...line(WIDE, 200), ...line('printed', 300, 480, false, { turn: 270 })];
+    expect(read(page(letters)).pages[0]?.leftOut).toEqual([{ text: 'printed', why: 'margin' }]);
+  });
+
+  test('a page without text says that it is a picture', () => {
+    const pictures = [{ picture: 0, box: [0, 0, 500, 800] as Box }];
+    const [own] = read(page([], { pictures })).pages;
+    expect(own?.notes).toEqual(['picture-only']);
+    expect(own?.sections.flatMap(({ blocks }) => blocks.map(said))).toEqual(['picture']);
+  });
+
+  test('a picture stands between the paragraphs that it stands between', () => {
+    const pictures = [{ picture: 0, box: [0, 250, 300, 400] as Box }];
+    const letters = [...line('aaaa bbbb.', 200), ...line('cccc dddd.', 420)];
+    expect(texts(page(letters, { pictures }))).toEqual([
+      'paragraph: aaaa bbbb.',
+      'picture',
+      'paragraph: cccc dddd.',
+    ]);
+  });
+});
+
+describe('tags', () => {
+  const at = (top: number, letters: number): Box => [0, top, letters * 10, top + 10];
+  const letters = [...line('Name', 200), ...line('aaaa', 220), ...line('bbbb', 240)];
+  const tags = (...children: Tag['children']): Tag => ({ name: 'Page', children });
+
+  test('are used when they hold every letter', () => {
+    const own = tags(
+      { name: 'H2', children: [at(200, 4)] },
+      { name: 'P', children: [at(240, 4)] },
+      { name: 'P', children: [at(220, 4)] },
+    );
+    const document = read(page(letters, { tags: own }));
+    expect(document.pages[0]?.source).toBe('tags');
+    expect(document.pages[0]?.sections.flatMap(({ blocks }) => blocks.map(said))).toEqual([
+      'heading: Name',
+      'paragraph: bbbb',
+      'paragraph: aaaa',
+    ]);
+  });
+
+  test('are not used when one letter is in none of them', () => {
+    const own = tags({ name: 'H2', children: [at(200, 4)] }, { name: 'P', children: [at(220, 4)] });
+    const document = read(page(letters, { tags: own }));
+    expect(document.pages[0]?.source).toBe('places');
+    expect(document.pages[0]?.sections.flatMap(({ blocks }) => blocks.map(said)).join()).toContain(
+      'bbbb',
+    );
+  });
+
+  test('a heading that holds the whole page is no heading', () => {
+    const own = tags({
+      name: 'H1',
+      children: [200, 220, 240].map((top) => ({ name: 'P', children: [at(top, 4)] })),
+    });
+    expect(blocksOf(page(letters, { tags: own })).every(({ kind }) => kind !== 'table')).toBe(true);
+    expect(blocksOf(page(letters, { tags: own }))).toHaveLength(3);
+  });
+
+  test('a cell can take two columns', () => {
+    const cell = (box: Box, columnSpan?: number): Tag => ({
+      name: 'TD',
+      children: [box],
+      ...(columnSpan === undefined ? {} : { columnSpan }),
+    });
+    const own = tags({
+      name: 'Table',
+      children: [
+        { name: 'TR', children: [cell([0, 200, 40, 210], 2)] },
+        { name: 'TR', children: [cell([0, 220, 40, 230]), cell([200, 220, 240, 230])] },
+        { name: 'TR', children: [cell([0, 240, 40, 250]), cell([200, 240, 240, 250])] },
+      ],
+    });
+    const more = [...letters, ...line('cccc', 220, 200), ...line('dddd', 240, 200)];
+    const [table] = blocksOf(page(more, { tags: own }));
+    expect(table && said(table)).toBe('table Name\naaaa | cccc\nbbbb | dddd');
+    expect(table).toMatchObject({ rows: [[{ columnSpan: 2 }], [{}, {}], [{}, {}]] });
+  });
+});
