@@ -135,7 +135,7 @@ It wrote all 20 files; these three are meant for a look: `made-ar.docx`, `cb4474
 | `cb4474ar` | 7 | 8, one for the columns | 9 | no table | 6 of 6 |
 | `gao` | 30 | 0 | 0 | 0 | 9 of 9 |
 
-- All 40 files (tags first, and places alone) pass the schema of the format and open in `python-docx` 1.2.0. They have 3 to 6 KB.
+- All 40 files (tags first, and places alone) pass the schema of the format (ISO 29500, with a checking script that is on the owner's computer and not in this repository) and open in `python-docx` 1.2.0. They have 3 to 6 KB.
 - Written: headings, paragraphs, lists with real numbering, tables, columns, bold, italic, colour, size. Not written: pictures, links, footnotes, headers and footers, fonts, merged cells.
 - The writer is about as small as it sounds: XML and a ZIP by `fflate`, which we have. **No new dependency.**
 
