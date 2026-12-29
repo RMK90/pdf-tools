@@ -1,7 +1,7 @@
 import type * as mupdf from 'mupdf';
 import type { Letter } from '@pdf-tools/reading';
 
-interface Drawn {
+export interface Drawn {
   readonly text: string;
   readonly quad: readonly number[];
   readonly origin: readonly [number, number];
@@ -27,7 +27,7 @@ export function lettersOf(page: mupdf.Page): Letter[] {
   return lines.flatMap(lettersOfLine);
 }
 
-function lettersOfLine(line: readonly Drawn[]): Letter[] {
+export function lettersOfLine(line: readonly Drawn[]): Letter[] {
   // A letter without width has no direction. It takes that of the one before, and the first of a line,
   // such as a letter that shares its shape with the next, that of the one after.
   const known = line.find(({ quad, size }) => hasWidth(quad, size));
