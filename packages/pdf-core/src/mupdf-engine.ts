@@ -182,6 +182,8 @@ export function createMupdfEngine(more?: MoreEngine): Engine {
         const input = { open, reopen, saveOptions: protectionOptions(password) };
         return withMore().addTextLayer(mupdf, input, recognised, onProgress);
       }),
+    documentBlocks: (id, onProgress) =>
+      guard(() => withMore().documentBlocks(mupdf, inputOf(id).open, onProgress)),
     repair: (id, onProgress) =>
       guard(() => {
         const found = damaged.get(id);

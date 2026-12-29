@@ -78,6 +78,7 @@ const sets: [name: string, samples: () => Sample[], letters: number, words: numb
   ],
   ['unseen, first set', () => captured('unseen-first'), 0.3, 1.4],
   ['unseen, second set', () => captured('unseen-second'), 0.1, 0.7],
+  ['unseen, third set', () => captured('unseen-third'), 0, 0.1],
   ['Persian and Urdu', () => captured('other-languages'), 1.8, 8.5],
 ];
 

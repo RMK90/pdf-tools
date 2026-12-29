@@ -1,0 +1,351 @@
+{
+  "languages": ["ar"],
+  "pages": [
+    {
+      "page": 0,
+      "width": 595,
+      "height": 842,
+      "slant": 0,
+      "direction": "rtl",
+      "lines": [
+        {
+          "direction": "rtl",
+          "box": [361.75, 73.44, 524.45, 89.28],
+          "baseline": 85.68,
+          "words": [
+            {
+              "text": "تقرير",
+              "box": [497.45, 77.04, 524.45, 89.28],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "عن",
+              "box": [477.3, 79.92, 493.13, 89.28],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "أعمال",
+              "box": [442.38, 73.44, 472.62, 88.92],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "المكتبة",
+              "box": [399.19, 76.32, 437.34, 88.56],
+              "direction": "rtl",
+              "confidence": 0.91
+            },
+            {
+              "text": "العامة",
+              "box": [361.75, 76.32, 393.79, 85.68],
+              "direction": "rtl",
+              "confidence": 0.93
+            }
+          ]
+        },
+        {
+          "direction": "rtl",
+          "box": [75.59, 107.99, 524.09, 124.55],
+          "baseline": 120.23,
+          "words": [
+            {
+              "text": "فتحت",
+              "box": [491.69, 110.15, 524.09, 120.23],
+              "direction": "rtl",
+              "confidence": 0.91
+            },
+            {
+              "text": "المكتبة",
+              "box": [448.5, 110.87, 486.29, 123.11],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "أبوابها",
+              "box": [413.58, 107.99, 443.82, 123.83],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "للزوار",
+              "box": [380.83, 110.87, 407.83, 123.83],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "فى",
+              "box": [362.47, 110.15, 376.51, 123.83],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "بداية",
+              "box": [332.24, 110.87, 357.43, 123.11],
+              "direction": "rtl",
+              "confidence": 0.91
+            },
+            {
+              "text": "العام",
+              "box": [301.28, 110.87, 327.2, 124.55],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "بعد",
+              "box": [278.24, 113.75, 296.6, 123.11],
+              "direction": "rtl",
+              "confidence": 0.96
+            },
+            {
+              "text": "أن",
+              "box": [261.68, 107.99, 273.56, 123.11],
+              "direction": "rtl",
+              "confidence": 0.96
+            },
+            {
+              "text": "انتهت",
+              "box": [226.05, 110.87, 256.65, 123.83],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "أعمال",
+              "box": [191.13, 107.99, 221.37, 123.47],
+              "direction": "rtl",
+              "confidence": 0.91
+            },
+            {
+              "text": "الصيانة",
+              "box": [148.3, 110.87, 185.74, 123.11],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "التى",
+              "box": [123.1, 110.87, 142.9, 123.83],
+              "direction": "rtl",
+              "confidence": 0.9
+            },
+            {
+              "text": "استمرت",
+              "box": [75.59, 110.87, 118.06, 123.83],
+              "direction": "rtl",
+              "confidence": 0.91
+            }
+          ]
+        },
+        {
+          "direction": "rtl",
+          "box": [464.7, 130.31, 524.81, 146.15],
+          "baseline": 142.73,
+          "words": [
+            {
+              "text": "أربعة",
+              "box": [498.53, 130.31, 524.81, 146.15],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "أشهر.",
+              "box": [464.7, 130.31, 493.85, 146.15],
+              "direction": "rtl",
+              "confidence": 0.9
+            }
+          ]
+        },
+        {
+          "direction": "rtl",
+          "box": [105.47, 164.51, 524.09, 181.43],
+          "baseline": 180.35,
+          "words": [
+            {
+              "text": "ويستطيع",
+              "box": [474.42, 167.39, 524.09, 181.43],
+              "direction": "rtl",
+              "confidence": 0.9
+            },
+            {
+              "text": "القارئ",
+              "box": [438.06, 167.39, 469.02, 180.35],
+              "direction": "rtl",
+              "confidence": 0.87
+            },
+            {
+              "text": "أن",
+              "box": [421.86, 164.51, 433.74, 179.63],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "يبحث",
+              "box": [386.59, 168.83, 416.82, 179.63],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "عن",
+              "box": [365.35, 170.99, 381.55, 180.35],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "أي",
+              "box": [348.79, 164.51, 361.03, 180.35],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "كتاب",
+              "box": [317.48, 167.39, 344.11, 179.63],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "من",
+              "box": [296.24, 171.71, 312.44, 180.35],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "خلال",
+              "box": [266, 167.39, 291.56, 179.99],
+              "direction": "rtl",
+              "confidence": 0.96
+            },
+            {
+              "text": "البرنامج",
+              "box": [221.01, 167.39, 260.6, 181.43],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "الجديد؛",
+              "box": [177.82, 167.39, 215.61, 179.63],
+              "direction": "rtl",
+              "confidence": 0.72
+            },
+            {
+              "text": "ثم",
+              "box": [160.54, 167.39, 172.78, 181.07],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "يطلبه",
+              "box": [126.7, 167.39, 155.86, 179.63],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "من",
+              "box": [105.47, 171.71, 121.66, 180.35],
+              "direction": "rtl",
+              "confidence": 0.93
+            }
+          ]
+        },
+        {
+          "direction": "rtl",
+          "box": [450.3, 190.07, 524.09, 203.03],
+          "baseline": 199.61,
+          "words": [
+            {
+              "text": "موظف",
+              "box": [489.89, 190.07, 524.09, 203.03],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "القاعة.",
+              "box": [450.3, 190.07, 484.49, 199.79],
+              "direction": "rtl",
+              "confidence": 0.92
+            }
+          ]
+        },
+        {
+          "direction": "rtl",
+          "box": [123.82, 221.39, 524.09, 238.31],
+          "baseline": 233.63,
+          "words": [
+            {
+              "text": "نظمت",
+              "box": [490.97, 224.27, 524.09, 233.63],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "المكتبة",
+              "box": [447.78, 224.27, 485.93, 236.51],
+              "direction": "rtl",
+              "confidence": 0.91
+            },
+            {
+              "text": "سبع",
+              "box": [420.06, 227.87, 442.74, 238.31],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "ندوات؛",
+              "box": [379.75, 224.27, 415.02, 237.23],
+              "direction": "rtl",
+              "confidence": 0.65
+            },
+            {
+              "text": "وكانت",
+              "box": [342.67, 224.27, 374.35, 237.23],
+              "direction": "rtl",
+              "confidence": 0.91
+            },
+            {
+              "text": "أكثرها",
+              "box": [307.04, 221.39, 337.99, 237.23],
+              "direction": "rtl",
+              "confidence": 0.89
+            },
+            {
+              "text": "إقبالا",
+              "box": [277.16, 223.55, 302, 237.59],
+              "direction": "rtl",
+              "confidence": 0.91
+            },
+            {
+              "text": "ندوة",
+              "box": [249.09, 224.63, 272.12, 237.23],
+              "direction": "rtl",
+              "confidence": 0.91
+            },
+            {
+              "text": "عن",
+              "box": [228.21, 227.87, 244.41, 237.23],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "تاريخ",
+              "box": [196.89, 224.27, 223.17, 238.31],
+              "direction": "rtl",
+              "confidence": 0.95
+            },
+            {
+              "text": "الخط",
+              "box": [165.58, 224.27, 191.49, 233.63],
+              "direction": "rtl",
+              "confidence": 0.91
+            },
+            {
+              "text": "العربى.",
+              "box": [123.82, 224.27, 160.18, 237.23],
+              "direction": "rtl",
+              "confidence": 0.91
+            }
+          ]
+        }
+      ],
+      "unread": 0
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "encryption": null,
+  "metadata": {},
+  "outline": [],
+  "fields": [],
+  "attachments": [],
+  "pages": [
+    {
+      "label": "1",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "The library of the city\n\nPage 1\n\nWhat the library did\n\nThe library opened its new rooms in the first week of March, and more people came\nthan in any month before. Most of them stayed for longer than an hour.\n\n•\nA room for children\n•\nA room for quiet work\n1. Bring a card\n2. Choose a book\n\nMonth\nVisitors\n\nMarch\n4210\n\nApril\n3975\n\nThe numbers are those of the first two months.",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    },
+    {
+      "label": "2",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "The library of the city\n\nPage 2\n\nThe oldest book of the library\nwas printed in the year 1602 and\ncame from a house at the harbour\nthat no longer stands.\n\nIt can be seen on the last Friday\nof every month, when the rooms in\nthe cellar are open to all people\nwho ask for it at the desk.",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    }
+  ],
+  "blocks": [
+    "page 1 | tags",
+    "header | The library of the city",
+    "footer | Page 1",
+    "columns 1 | ltr",
+    "heading 1 | ltr start | *What the library did*",
+    "paragraph | ltr start | The library opened its new rooms in the first week of March, and more people came than in any month before. Most of them stayed for longer than an hour.",
+    "item 0 | ltr | • | A room for children",
+    "item 0 | ltr | • | A room for quiet work",
+    "item 0 | ltr | 1. decimal 1 | Bring a card",
+    "item 0 | ltr | 2. decimal 2 | Choose a book",
+    "table | ltr | head 1 | 50 50",
+    "Month | Visitors",
+    "March | 4210",
+    "April | 3975",
+    "picture 0 | 240 400 360 490 | A small picture",
+    "paragraph | ltr start | The numbers are those of the first two months.",
+    "page 2 | tags",
+    "header | The library of the city",
+    "footer | Page 2",
+    "columns 2 | ltr",
+    "paragraph | ltr start | The oldest book of the library was printed in the year 1602 and came from a house at the harbour that no longer stands.",
+    "paragraph | ltr justify | It can be seen on the last Friday of every month, when the rooms in the cellar are open to all people who ask for it at the desk.",
+    "picture 0 | image/png | 2 x 2"
+  ]
+}

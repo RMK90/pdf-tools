@@ -47,7 +47,8 @@ Status values: `proposed` (named in the plan, not yet verified), `verified` (lic
 | qpdf (WASM build) | Not used | `@neslinesli93/qpdf-wasm` 0.3.1 | ISC (wrapper), Apache-2.0 (qpdf), Zlib (zlib), IJG AND BSD-3-Clause AND Zlib (libjpeg-turbo) | verified | 2026-12-21 | Dropped from the browser: MuPDF is the only PDF engine there (D-024). qpdf on the server is a separate choice |
 | pdf.js | Tests only: the reader of Firefox, for Arabic text | `pdfjs-dist` 6.5.438 | Apache-2.0 (code) | verified | 2026-12-21 | Not shipped, and no engine of the site (D-024). Installed by hand in `scripts/spikes/arabic-text/`, without its optional parts. **If it ever returns: never ship `standard_fonts/LiberationSans-*.ttf`.** See "Fonts in pdf.js" below |
 | pdf-lib (fork) | Not used | `@cantoo/pdf-lib` 2.11.1 | MIT | verified | 2026-12-21 | Dropped (D-024) |
-| Tesseract.js | Latin OCR in browser | `tesseract.js` 7.0.0 | Apache-2.0 | verified | 2026-12-21 | Not installed. By default it downloads its worker, core and language data from cdn.jsdelivr.net: self-host all three (hard rule 9) |
+| Tesseract.js core | Text recognition in the browser | `tesseract.js-core` 7.0.0 | Apache-2.0 | verified | 2026-12-29 | In no published build yet. One of its six binaries is used, `tesseract-core-simd-lstm`, with its loader, from our own origin. **Not to be published before the owner has decided on libpng and libtiff**, see "Contents of the Tesseract binary". Its wrapper `tesseract.js` is not installed: by default it loads from cdn.jsdelivr.net (hard rule 9) |
+| Tesseract language data | Arabic, English, Spanish, German, Italian, French, Portuguese | `@tesseract.js-data/ara`, `eng`, `spa`, `deu`, `ita`, `fra`, `por` 1.0.0, folder `4.0.0_best_int` | MIT in the packages, Apache-2.0 in their repository and in `tesseract-ocr/tessdata_best` | verified | 2026-12-29 | Whole numbers made from "tessdata best". No page that was read says what they were trained on |
 | Zod | Options validation | `zod` 4.6.7 | MIT | verified | 2026-12-21 | Installed. Runs while building only, not on any page |
 | Preact | Components of the tools | `preact` 11.3.0 | MIT | verified | 2026-12-21 | Installed. No dependencies of its own. See D-027 |
 | MozJPEG (WASM) | Not used | `@jsquash/jpeg` 1.6.0 | Apache-2.0 (package), IJG AND BSD-3-Clause (MozJPEG 3.3.1) | verified | 2026-12-23 | Not installed. Measured for compression and not adopted (D-068). Its binary was not audited |
@@ -109,7 +110,7 @@ Researched 2026-12-21 from the published packages and upstream repositories; not
 | `pdf-lib` 1.17.1 | 2021-11-06 | Stale: no commits on the default branch since 2021-11, 320 open issues and pull requests | Yes. Plain JS | JS 0.52 MB / 0.21 MB | `@cantoo/pdf-lib` 2.11.1 (2026-09-15, active): JS 0.61 MB / 0.25 MB |
 | `tesseract.js` 7.0.0 with `tesseract.js-core` 7.0.0 | 2025-12-15 | Slow but alive: last commit 2026-05-17 | Yes. WASM memory is not shared; `SharedArrayBuffer` appears only in feature detection and type checks | WASM 2.9 MB / 1.1 MB (LSTM build), JS 0.17 MB plus loader 0.09 MB, plus language data | None maintained with the same scope found |
 
-Not audited: libraries compiled into the Tesseract WASM files. Their publisher releases the package under the licence above.
+What is compiled into the Tesseract binary is listed below, under "Contents of the Tesseract binary".
 
 ## Contents of the MuPDF binary
 
@@ -151,6 +152,33 @@ Charis fonts, Droid Sans Fallback Full.
 file, `bidi.c`, is the part that calls them. Its header names Picsel (2004) and the 1999 Unicode
 reference code with "All Rights Reserved" and gives no terms of its own. Artifex publishes that file as
 part of MuPDF under the AGPL.
+
+## Contents of the Tesseract binary
+
+`tesseract-core-simd-lstm.wasm` from `tesseract.js-core` 7.0.0, audited 2026-12-29. Evidence: build
+scripts and submodule commits of tag v7.0.0 (`acffef2`), licence files at those commits, and what the
+binary says of itself. Repeat the audit when the version changes.
+
+**Not finished, so the engine may not be published.** Two licences, marked below, are not in the policy
+table above, which means "ask first". The texts are not in `docs/notices/` yet, and
+`scripts/notices/components.ts` reads the table of MuPDF only. No published build holds the binary today.
+
+| Part | Licence | Commit | Evidence in the binary |
+| --- | --- | --- | --- |
+| Tesseract, fork of Balearica | Apache-2.0 | `2a9c1c4` | "5.1.0-288-g2a9c1" |
+| Leptonica | BSD-2-Clause | `4af068b` | Names of its functions |
+| libjpeg 9a | IJG | `6c0fcb8` | "Copyright (C) 2014, Thomas G. Lane, Guido Vollbeding" |
+| libpng 1.6.38 | **libpng-2.0, ask first** | `a37d483` | "1.6.38.git" |
+| libtiff 4.3.0 | **libtiff, ask first** | `b51bb15` | Its messages |
+| libwebp | BSD-3-Clause, with a patent grant | `20ef03e` | Messages about WebP |
+| zlib 1.2.12 | Zlib | `21767c6` | "1.2.12" |
+| giflib | MIT | `fa37672` | None found. The build script links it |
+| OpenLibm | MIT, ISC, BSD-2-Clause and the notice of FDLIBM. Its tests are LGPL and not built in | `ae2d916` | None found. The build script makes it |
+| Emscripten run time, musl, dlmalloc, LLVM libraries | As in the MuPDF binary | Emscripten 4.0.15 | A path of libc++abi. The others are assumed |
+
+Both open licences are short and permissive: use, change and sale are free if the notice stays, and
+libtiff forbids advertising with the names of its authors. libpng is under `LICENSE` at its commit, libtiff
+under `COPYRIGHT`.
 
 ## Fonts in pdf.js
 

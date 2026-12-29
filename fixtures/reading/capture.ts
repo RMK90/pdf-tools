@@ -8,13 +8,29 @@ import { otherLanguages, unseenTexts, type ReadingText } from './texts.ts';
 
 /**
  * Writes down where Chromium puts the letters of made-up texts when it prints them, for the tests of
- * packages/reading: node fixtures/reading/capture.ts. The fonts are those of Windows, so CI cannot make
+ * packages/reading: node fixtures/reading/capture.ts [set]. The fonts are those of Windows, so CI cannot make
  * these files. They hold places and letters only, no PDF and nothing of a font.
  */
 const FOLDER = new URL('../../packages/reading/test/evidence/', import.meta.url);
 const ownFont = readFileSync(fontFiles.arabic).toString('base64');
 const families = ['Arial', 'Tahoma', 'Times New Roman', 'Segoe UI'];
 const browser = await chromium.launch();
+
+const signs: Readonly<Record<string, string>> = { '#': 'h3', '/': 'i' };
+/** "# " begins a heading, "/ " a paragraph in italics. Fonts without any are slanted by the page. */
+const inColumn = (text: string) => {
+  const tag = signs[text.charAt(0)];
+  return tag === undefined ? `<p>${text}</p>` : `<p><${tag}>${text.slice(2)}</${tag}></p>`;
+};
+const plain = (texts: readonly string[]) => texts.map((text) => text.replace(/^[#/] /, ''));
+const withoutSigns = (own: ReadingText): ReadingText => ({
+  ...own,
+  blocks: own.blocks.map((block) =>
+    block.type === 'columns'
+      ? { ...block, columns: [plain(block.columns[0]), plain(block.columns[1])] }
+      : block,
+  ),
+});
 
 async function print({ blocks, direction }: ReadingText, family: string): Promise<Uint8Array> {
   const dir = (text: string) => (/^[^A-Za-z]*\p{Script=Arabic}/u.test(text) ? 'rtl' : 'ltr');
@@ -26,7 +42,7 @@ async function print({ blocks, direction }: ReadingText, family: string): Promis
       const rows = block.rows.map((row) => row.map((cell) => `<td>${cell}</td>`).join(''));
       return `<table>${rows.map((row) => `<tr>${row}</tr>`).join('')}</table>`;
     }
-    const sides = block.columns.map((side) => side.map((text) => `<p>${text}</p>`).join(''));
+    const sides = block.columns.map((side) => side.map(inColumn).join(''));
     return `<div class="c">${sides.map((side) => `<div>${side}</div>`).join('')}</div>`;
   });
   const page = await browser.newPage();
@@ -56,7 +72,7 @@ async function captured(name: string, own: ReadingText, family: string) {
     short(size),
     isFirst ? 1 : 0,
   ]);
-  return { name, truth: truthOf(own), letters };
+  return { name, truth: truthOf(withoutSigns(own)), letters };
 }
 
 const sets = {
@@ -64,7 +80,7 @@ const sets = {
     .filter(({ scan }) => scan === undefined)
     .map((own) => () => captured(own.about, own, 'Own, "Noto Sans", Arial')),
   ...Object.fromEntries(
-    (['first', 'second'] as const).map((set) => [
+    (['first', 'second', 'third'] as const).map((set) => [
       `unseen-${set}`,
       families.flatMap((family) =>
         unseenTexts[set].map(
@@ -80,7 +96,9 @@ const sets = {
     ),
   ),
 };
+const only = process.argv[2];
 for (const [name, makers] of Object.entries(sets)) {
+  if (only !== undefined && name !== only) continue;
   const all = await Promise.all(makers.map((make) => make()));
   const lines = all.map((one) => JSON.stringify(one));
   writeFileSync(new URL(`${name}.json`, FOLDER), `[\n${lines.join(',\n')}\n]\n`);

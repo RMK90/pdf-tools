@@ -2,18 +2,23 @@ import type { Cluster } from './clusters.ts';
 import type { Part } from './lines.ts';
 import { kindOf } from './script.ts';
 
+export interface OrderedPart {
+  /** In the order in which it is read. */
+  readonly line: readonly Cluster[];
+  readonly isRtl: boolean;
+}
+
 /**
  * From left to right on the page to the order in which a line is read. This turns around what the
  * bidirectional algorithm of Unicode (UAX #9) did when the line was written.
  */
-export function inReadingOrder(part: Part, isRtl: boolean): Cluster[] {
+export function inReadingOrder(part: Part, isRtl: boolean): OrderedPart {
   const runs = runsOf(part, isRtl);
   const ordered = isRtl ? runs.toReversed() : runs;
   const line = ordered.flatMap((run) =>
     run.some(({ text }) => kindOf(text) === 'rtl') ? turnedAround(run) : run,
   );
-  const hasBoth = isRtl || line.some(({ text }) => kindOf(text) === 'rtl');
-  return hasBoth ? withBracketsMeant(line) : line;
+  return { line, isRtl };
 }
 
 /** Pieces that run in one direction. */
@@ -86,9 +91,42 @@ const PAIRS: Readonly<Record<string, string>> = {
   '}': '{',
 };
 
-/** Some files store the bracket that is seen, others the one that is meant. One that closes first was seen. */
-function withBracketsMeant(line: Cluster[]): Cluster[] {
-  const first = line.find(({ text }) => text in PAIRS)?.text;
-  if (first === undefined || !')]»}'.includes(first)) return line;
-  return line.map((cluster) => ({ ...cluster, text: PAIRS[cluster.text] ?? cluster.text }));
+const other = (bracket: string) => PAIRS[bracket] ?? bracket;
+
+/** How many brackets of these find the one that closes them. */
+function pairsIn(brackets: readonly string[]): number {
+  const open: string[] = [];
+  let pairs = 0;
+  for (const bracket of brackets) {
+    if ('([«{'.includes(bracket)) open.push(bracket);
+    else if (open.at(-1) === other(bracket)) {
+      open.pop();
+      pairs++;
+    }
+  }
+  return pairs;
+}
+
+/** Above 0 if these are the brackets that are meant, below 0 if they are the ones that are seen. */
+const areMeant = (brackets: readonly string[]) => pairsIn(brackets) - pairsIn(brackets.map(other));
+
+/**
+ * Some files store the bracket that is seen, others the one that is meant. A line whose brackets make pairs
+ * one way only says which. One with half of a pair goes with the other lines in its direction on the page,
+ * all in the order in which they are read. If they say nothing either, a bracket that closes first was seen.
+ */
+export function withBracketsMeant(parts: readonly OrderedPart[]): (readonly Cluster[])[] {
+  const all = parts.map(({ line, isRtl }) =>
+    isRtl || line.some(({ text }) => kindOf(text) === 'rtl')
+      ? line.map(({ text }) => text).filter((text) => text in PAIRS)
+      : [],
+  );
+  const page = areMeant(all.filter((_, at) => parts[at]?.isRtl).flat());
+  return parts.map(({ line, isRtl }, at) => {
+    const own = all[at] ?? [];
+    const first = own[0];
+    if (first === undefined) return line;
+    const said = areMeant(own) || (isRtl ? page : 0) || (')]»}'.includes(first) ? -1 : 1);
+    return said > 0 ? line : line.map((one) => ({ ...one, text: other(one.text) }));
+  });
 }

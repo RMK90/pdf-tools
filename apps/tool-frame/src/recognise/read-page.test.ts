@@ -1,0 +1,115 @@
+import { bytesSource, createMupdfEngine } from '@pdf-tools/pdf-core/node';
+import { onPage, recognisedProblems, UNREAD_LIMIT, type RecognisedPage } from '@pdf-tools/reading';
+import { beforeAll, describe, expect, test } from 'vitest';
+import { scanPdf, scans } from '../../../../fixtures/scans.ts';
+import { nodeTesseract } from './node.ts';
+import { DPI, type Drawn } from './picture.ts';
+import { readPage } from './read-page.ts';
+import type { Tesseract } from './tesseract.ts';
+
+/** With the real engine, on scans that we made. What it misreads is its affair, where it stands is ours. */
+let arabic: Tesseract;
+beforeAll(async () => {
+  arabic = await nodeTesseract(['ar']);
+});
+
+const engine = createMupdfEngine();
+async function drawn(name: string): Promise<Drawn> {
+  const scan = scans.find((one) => one.name === name);
+  if (scan === undefined) throw new Error(`There is no scan "${name}"`);
+  const bytes = new Uint8Array(await scanPdf(scan).arrayBuffer());
+  return engine.renderPage(engine.open(bytesSource(bytes)), 0, DPI / 72);
+}
+const read = (picture: Drawn): RecognisedPage => {
+  const page = readPage(arabic, { page: 0, size: [595, 842], drawn: picture }, 'ar');
+  expect(recognisedProblems({ languages: ['ar'], pages: [page] })).toEqual([]);
+  return page;
+};
+const textOf = ({ lines }: RecognisedPage) =>
+  lines.map(({ words }) => words.map(({ text }) => text).join(' ')).join('\n');
+
+/** Turned by half a turn, or by a quarter clockwise. */
+function turned({ width, height, pixels }: Drawn, quarters: 1 | 2): Drawn {
+  const from = new Uint32Array(pixels.buffer);
+  const to = new Uint32Array(from.length);
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++)
+      to[quarters === 2 ? from.length - 1 - (y * width + x) : x * height + height - 1 - y] =
+        from[y * width + x] ?? 0;
+  const size = quarters === 2 ? { width, height } : { width: height, height: width };
+  return { ...size, pixels: new Uint8ClampedArray(to.buffer) };
+}
+
+describe('readPage', () => {
+  test(
+    'a crooked page: every word is where it stands on the sheet',
+    { timeout: 30_000 },
+    async () => {
+      const straight = read(await drawn('arabic'));
+      const crooked = read(await drawn('arabic-slanted'));
+      expect(straight.slant).toBe(0);
+      expect(crooked.slant).toBeCloseTo(2.5, 0);
+      const middles = ({ lines }: RecognisedPage) =>
+        new Map(
+          lines.flatMap(({ words }) =>
+            words.map(({ text, box: [left, top, right, bottom] }) => [
+              text,
+              [(left + right) / 2, (top + bottom) / 2] as const,
+            ]),
+          ),
+        );
+      const wanted = middles(straight);
+      const sheet = { width: 595, height: 842, slant: 2.5 };
+      let found = 0;
+      for (const [text, middle] of middles(crooked)) {
+        const level = wanted.get(text);
+        if (level === undefined) continue;
+        const [x, y] = onPage(crooked, middle);
+        const [wantedX, wantedY] = onPage(sheet, level);
+        expect(Math.hypot(x - wantedX, y - wantedY)).toBeLessThan(6);
+        found++;
+      }
+      expect(found).toBeGreaterThan(20);
+    },
+  );
+
+  test('a page in deep shadow is read with even light', { timeout: 30_000 }, async () => {
+    const { width, height, pixels } = await drawn('arabic');
+    // Darker to the right, and grey on grey at the end.
+    const dark = pixels.map((value, at) =>
+      at % 4 === 3 ? 255 : value * (1 - 0.8 * (((at >> 2) % width) / width)) + 15,
+    );
+    const page = read({ width, height, pixels: dark });
+    expect(page.unread).toBeLessThan(UNREAD_LIMIT);
+    expect(textOf(page)).toContain('المكتبة العامة');
+  });
+
+  test(
+    'digits that the Arabic data loses come from the second reading',
+    { timeout: 30_000 },
+    async () => {
+      const text = textOf(read(await drawn('mixed')));
+      for (const number of ['15/01/2014', '3,482', '48,000', '6,150', '555-0142'])
+        expect(text).toContain(number);
+    },
+  );
+
+  test.each([1, 2] as const)(
+    'a page that lies on its side or its head is not read, and says so (%i)',
+    { timeout: 30_000 },
+    async (quarters) => {
+      const picture = turned(await drawn('arabic'), quarters);
+      const page = readPage(
+        arabic,
+        { page: 0, size: quarters === 1 ? [842, 595] : [595, 842], drawn: picture },
+        'ar',
+      );
+      expect(page).toMatchObject({ lines: [], unread: 1 });
+    },
+  );
+
+  test('an empty page has nothing left out', { timeout: 30_000 }, () => {
+    const pixels = new Uint8ClampedArray(4 * 1653 * 2339).fill(255);
+    expect(read({ width: 1653, height: 2339, pixels })).toMatchObject({ lines: [], unread: 0 });
+  });
+});

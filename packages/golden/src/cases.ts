@@ -11,6 +11,7 @@ import {
 } from '@pdf-tools/pdf-core';
 import { comparedContracts } from '../../../fixtures/compare.ts';
 import { SECRET_BOX, secretPdf } from '../../../fixtures/redact.ts';
+import { blocksPdf } from '../../../fixtures/blocks.ts';
 import { boxedCases, boxedPdf } from '../../../fixtures/boxed.ts';
 import { brokenArabicPdf, brokenKinds } from '../../../fixtures/broken-arabic.ts';
 import { harderCases, hiddenCases, innocentCases, layerCases } from '../../../fixtures/hidden.ts';
@@ -257,6 +258,21 @@ export const goldenCases: readonly GoldenCase[] = [
     operation: { type: 'text-layer', recognised },
     inputs: () => [{ bytes: make(), password }],
   })),
+  // What a Word file needs (docs/tools/pdf-to-blocks.md): by the places of the letters, and by the tags.
+  ...[false, true].flatMap((isArabic) =>
+    [false, true].map((isTagged): GoldenCase => ({
+      name: `blocks-${isArabic ? 'arabic' : 'english'}-${isTagged ? 'tags' : 'places'}`,
+      operation: { type: 'blocks' },
+      inputs: () => [{ bytes: blocksPdf({ isArabic, isTagged }) }],
+    })),
+  ),
+  ...['geometry', 'forms', 'scanned', 'encrypted-aes-256', 'text-mixed'].map(
+    (name): GoldenCase => ({
+      name: `blocks-${name.replace('text-', '')}`,
+      operation: { type: 'blocks' },
+      inputs: inputs([name]),
+    }),
+  ),
   // Text and lines on pages (docs/tools/stamps.md), also on turned and cropped ones.
   ...['plain', 'structure', 'geometry', 'encrypted-aes-256', 'forms'].map(stamp),
   // Text that people type (docs/tools/add-text.md), on pages of every kind.
