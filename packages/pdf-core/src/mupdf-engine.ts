@@ -23,7 +23,7 @@ import { readProperties, writeProperties } from './properties.ts';
 import { lookAgain, type Left } from './look-again/index.ts';
 import { fillForm, flattenPages, readForm } from './forms/index.ts';
 import { examine, fillLostPages, openDamaged, savedBytes, wasPdf, type Damaged } from './repair.ts';
-import type { MoreEngine } from './more.ts';
+import type { EngineParts } from './more.ts';
 import type { PageLook } from './inspect/pages.ts';
 import { partsBySize } from './parts-by-size.ts';
 import { pageFrame, seenSize } from './page-frame.ts';
@@ -34,11 +34,12 @@ import { loadFonts, type TextFonts } from './text/fonts.ts';
 import { lettersOf } from './text/letters.ts';
 import { shapeText } from './text/shape.ts';
 
-/** Without "more", comparing and redacting fail: they load only in the tools that need them. */
-export function createMupdfEngine(more?: MoreEngine): Engine {
-  const withMore = (): MoreEngine => {
-    if (more === undefined) throw new EngineError('engine-failure');
-    return more;
+/** Calls that need a part fail without it: it loads only in the tools that need it. */
+export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
+  const part = <Name extends keyof EngineParts>(name: Name): EngineParts[Name] => {
+    const found = parts[name];
+    if (found === undefined) throw new EngineError('engine-failure');
+    return found;
   };
   const documents = new Map<DocumentId, mupdf.PDFDocument>();
   /** Where an opened file came from, so that compression can open it again for each pass. */
@@ -120,11 +121,11 @@ export function createMupdfEngine(more?: MoreEngine): Engine {
       return id;
     },
     compare: (before, after, onProgress) =>
-      guard(() => withMore().comparePdfs(mupdf, [get(before), get(after)], onProgress)),
+      guard(() => part('comparePdfs')(mupdf, [get(before), get(after)], onProgress)),
     redact: (id, marks, { colour }, onProgress) =>
       guard(() => {
         const { open, password } = inputOf(id);
-        return withMore().redactPdf(
+        return part('redactPdf')(
           mupdf,
           {
             open,
@@ -136,17 +137,17 @@ export function createMupdfEngine(more?: MoreEngine): Engine {
           onProgress,
         );
       }),
-    inspectFile: (id) => guard(() => withMore().factsOf(get(id))),
+    inspectFile: (id) => guard(() => part('factsOf')(get(id))),
     inspectPages: (id, from, time) =>
       guard(() => {
         const known = looks.get(id) ?? new Map<number, PageLook>();
         looks.set(id, known);
-        return withMore().lookAtPages(mupdf, get(id), from, time, known);
+        return part('lookAtPages')(mupdf, get(id), from, time, known);
       }),
     cleanCopy: (id, choices, onProgress) =>
       guard(() => {
         const { open, password } = inputOf(id);
-        return withMore().cleanCopy(
+        return part('cleanCopy')(
           mupdf,
           {
             open,
@@ -159,11 +160,11 @@ export function createMupdfEngine(more?: MoreEngine): Engine {
         );
       }),
     arabicReport: (id, onProgress) =>
-      guard(() => withMore().arabicReport(mupdf, inputOf(id).open, onProgress)),
+      guard(() => part('arabicReport')(mupdf, inputOf(id).open, onProgress)),
     repairArabic: (id, onProgress) =>
       guard(() => {
         const { open, password } = inputOf(id);
-        return withMore().repairArabic(
+        return part('repairArabic')(
           mupdf,
           {
             open,
@@ -173,17 +174,16 @@ export function createMupdfEngine(more?: MoreEngine): Engine {
           onProgress,
         );
       }),
-    textOnPages: (id, onProgress) =>
-      guard(() => withMore().textOnPages(mupdf, get(id), onProgress)),
+    textOnPages: (id, onProgress) => guard(() => part('textOnPages')(mupdf, get(id), onProgress)),
     addTextLayer: (id, recognised, onProgress) =>
       guard(() => {
         const { open, password } = inputOf(id);
         const reopen = (bytes: Uint8Array) => openPdf(bytesSource(bytes), password);
         const input = { open, reopen, saveOptions: protectionOptions(password) };
-        return withMore().addTextLayer(mupdf, input, recognised, onProgress);
+        return part('addTextLayer')(mupdf, input, recognised, onProgress);
       }),
     documentBlocks: (id, onProgress) =>
-      guard(() => withMore().documentBlocks(mupdf, inputOf(id).open, onProgress)),
+      guard(() => part('documentBlocks')(mupdf, inputOf(id).open, onProgress)),
     repair: (id, onProgress) =>
       guard(() => {
         const found = damaged.get(id);

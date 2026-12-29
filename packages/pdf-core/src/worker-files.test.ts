@@ -1,0 +1,36 @@
+import { readFileSync } from 'node:fs';
+import { expect, test } from 'vitest';
+
+/** Every file of this package that a file loads, itself included. Types load nothing. */
+function loadedBy(file: string, known = new Set<string>()): Set<string> {
+  const url = new URL(file, import.meta.url).href;
+  if (known.has(url)) return known;
+  known.add(url);
+  const source = readFileSync(new URL(url), 'utf8');
+  for (const [, from = ''] of source.matchAll(
+    /^(?:import|export) (?!type\b)[^;]*?'(\.[^']*\.ts)';$|\bimport\('(\.[^']*\.ts)'\)/gm,
+  ))
+    if (from !== '') loadedBy(new URL(from, url).href, known);
+  for (const [, from = ''] of source.matchAll(/\bimport\('(\.[^']*\.ts)'\)/g))
+    loadedBy(new URL(from, url).href, known);
+  return known;
+}
+
+const foldersOf = (worker: string) =>
+  new Set([...loadedBy(worker)].map((url) => /\/src\/(?:(.*)\/)?/.exec(url)?.[1]));
+
+test('each worker file holds only the parts of the engine that its tools need', () => {
+  const checking = ['compare', 'inspect', 'redact'];
+  const reading = ['blocks', 'text-layer'];
+  const small = foldersOf('./worker.ts');
+  expect(small).toContain('compress');
+  for (const folder of [...checking, ...reading]) expect(small).not.toContain(folder);
+
+  const more = foldersOf('./worker-more.ts');
+  for (const folder of checking) expect(more).toContain(folder);
+  for (const folder of reading) expect(more).not.toContain(folder);
+
+  const text = foldersOf('./worker-text.ts');
+  for (const folder of reading) expect(text).toContain(folder);
+  expect(text).not.toContain('inspect');
+});
