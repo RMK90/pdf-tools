@@ -27,12 +27,13 @@ Not kept: fonts (Calibri, and Arial for Arabic), margins, lines and shades of ta
 - `w:jc="right"` is the end of the line in both directions: Word turns it round in a paragraph from the right.
 - A run is split where the direction changes. A space or a sign takes the direction of the words on both sides, or that of the paragraph.
 - A number that runs from the left keeps its parts together: "1 625,1" gets a space that breaks no line. With an ordinary one, an Arabic paragraph shows "625,1 1".
+- A number with a slash has a run of its own without `w:rtl`: 15/06/2026, 3/4, ٤/٧٦. In a run with it, Word turns the parts round at the slash (seen in Word, S41). The signs and spaces beside it stay with the paragraph.
 
 ## Numbers of lists
 
 - A list goes on until Word would count something else than the page shows. Only then a new one begins. So whoever adds an item gets the right numbers.
 - A label that Word cannot count stays text, with a tab.
-- **Word files have no format for ١ ٢ ٣.** `hindiNumbers` in ISO 29500 is १ २ ३. We write `decimal`: Word counts right, and its own setting "Numeral" decides which digits it shows. LibreOffice shows 1 2 3. `node scripts/spikes/word/numbers-in-word.ts <file>` makes a file with the other ways, to try in Word.
+- **Word files have no format for ١ ٢ ٣.** `hindiNumbers` in ISO 29500 is १ २ ३. We write `decimal`: Word counts right, and shows 1 2 3 as long as its setting "Numeral" is as Word sets it at first (seen in S41). LibreOffice shows 1 2 3 too. `node scripts/spikes/word/numbers-in-word.ts <file>` makes a file with the other ways. In Word none of them shows ١ ٢ ٣.
 
 ## Pages
 
@@ -53,6 +54,6 @@ It does not see text in a wrong order, a wrong direction, or a table with its ce
 - Against the blocks that went in, no page differed.
 - Against the PDF, 27 pages did. In 14 files we looked at a page or more, and each time the words did differ: headers that the prototype drops without saying so, a table taken twice, mixed columns.
 - The eight Arabic tables of the study lose nothing in writing: 1,288 of 1,404 cells right, as in the blocks that went in.
-- All files kept the schema of ISO 29500 and opened in `python-docx` and LibreOffice. **None has been opened in Word yet.**
+- All files kept the schema of ISO 29500 and opened in `python-docx` and LibreOffice. In Word too, since S41: `docs/tools/pdf-to-word.md`, "In Word".
 
 `node scripts/spikes/word/write.ts <folder>` writes three documents made by hand (`made.ts`), with every kind of block. `node scripts/spikes/word/time-docx.ts` measures writer and check; run it alone.

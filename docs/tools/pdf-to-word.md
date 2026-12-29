@@ -1,6 +1,6 @@
 # PDF to Word
 
-How `pdf-to-word` works, for whoever changes it. On staging only (S40), in seven languages. The view is `packages/ui/src/word-tool.tsx`, the work `packages/pdf-core/src/docx/from-pdf.ts`. What it is made of has documents of its own: the reader (`docs/tools/pdf-to-blocks.md`), the writer and its check (`docs/tools/docx.md`). The study: `docs/studies/pdf-to-word.md`.
+How `pdf-to-word` works, for whoever changes it. Built in S40, public since S41 in seven languages. The view is `packages/ui/src/word-tool.tsx`, the work `packages/pdf-core/src/docx/from-pdf.ts`. What it is made of has documents of its own: the reader (`docs/tools/pdf-to-blocks.md`), the writer and its check (`docs/tools/docx.md`). The study: `docs/studies/pdf-to-word.md`.
 
 It gives text to edit, and it says so before the button, always. It never promises the look of the PDF.
 
@@ -52,7 +52,7 @@ A test holds what the texts never say, in every language: the same look, identic
 
 All 56 public files, 4,294 pages, with `node scripts/public-files/word.ts`, in about a minute (S40, with the tables and the doubled text of the same session): 55 became a Word file, and one, which is only scans, gave none. The check named 19 pages in six files: NTRS (an old scan with a text layer) 6, IRS Publication 17 5, the Financial Stability Report 3, EIA outlook 2, FAO ca9692ar 2 and cb4474ar 1. We did not look for the cause of each. On 492 pages a table became text. `python-docx` opens all 55.
 
-`cb4474ar` (240 pages) and `pub-450` went through the tool in a browser, and `python-docx` opens both. **No file has been opened in Word yet.**
+`cb4474ar` (240 pages) and `pub-450` went through the tool in a browser, and `python-docx` opens both. Since S41 all of them open in Word, see below.
 
 Tests: `packages/pdf-core/src/docx/from-pdf.test.ts`, the golden cases `word-*`, `e2e/pdf-to-word.spec.ts`. The file for all of them: `fixtures/word.ts`, with one page for each thing that a Word file cannot take. Timing: `pnpm bench:tools pdf-to-word`.
 
@@ -63,3 +63,100 @@ Tests: `packages/pdf-core/src/docx/from-pdf.test.ts`, the golden cases `word-*`,
 | WebKit | 2,654 | 22,762 | 12,597 |
 
 Engine memory for 200 MB: 143 MB. Longest stall: 56 ms.
+
+## In Word
+
+Word may be opened by a script, as a test tool on a computer that has it (owner, S41): each file read-only, macros off, nothing saved by Word, no setting of it changed, Word closed afterwards.
+
+```
+node scripts/public-files/word.ts --save=<folder>
+powershell -File scripts/word/open-in-word.ps1 -Folder <folder> -Out <file.json> -Workers 6
+```
+
+It takes about two minutes for the 70 files, and refuses to start while Word is open. Each window that Word puts up is written down and closed, and a file that Word repaired is known by its lost name. `node scripts/word/broken-files.ts <folder>` makes four broken files and a whole one, to see that it notices: Word refused the four and opened the whole one. `-Pictures <folder> -Pages "1 5"` takes pictures of pages. In them the text of a list with letters as numbers can run into its first line. That is a fault of the picture: Word itself gives each item its own line.
+
+**Every file opened, without a message and without a repair** (S41, Word 16.0.20430 on Windows, 4,796 pages, the slowest in 3.7 seconds).
+
+- **Direction.** Word keeps the direction of every paragraph as it stands in the file. Of 29,067 Arabic paragraphs 199 run from the left. They are lines in two languages, such as "Total المجموع", most of them in tables, and single strokes.
+- **Lists with ١ ٢ ٣ show 1 2 3**, with Word's own setting for numerals, "Arabic", which is where it starts. No list of ours shows ١ ٢ ٣ there. The two other ways do not either: a format of its own ("١, ٢, ٣, ...") gives 1 2 3, and `hindiNumbers` gives १ २ ३. We did not change the setting to see the others. Digits in the text stay as they are. Lists with أ ب ج keep them.
+- **A slash turned numbers round.** In a run that is marked right to left, Word showed 15/06/2026 as 2026/06/15, 3/4 as 4/3 and the WHO number ج٧٦/٤ as ج٤/٧٦. LibreOffice does not. Such a number has a run of its own since, without that mark, and stands in Word as on the page (`docs/tools/docx.md`, "Right to left").
+- What Word shows was looked at on a few pages of five files. Nobody has gone through all of them.
+
+The lists are those of the first 40 items of a file. "Signs" are bullets and the like.
+
+| File | Opens without a message | Pages in Word | Arabic paragraphs, of these from the left | Lists show |
+| --- | --- | --- | --- | --- |
+| **Public files** | | | | |
+| apps-who-int-gb-bd-PDF-bd47-AR-constitution-ar | yes | 14 | 260, 1 | 1 2 3, أ ب ج |
+| apps-who-int-gb-ebwha-pdf-files-WHA75-A75-1-ar | yes | 7 | 182, 0 | 1 2 3, signs |
+| apps-who-int-gb-ebwha-pdf-files-WHA76-A76-4-ar | yes | 79 | 935, 0 | 1 2 3, signs |
+| journals-plos-org-plosme…ournal-pmed-0020124-type-printable | yes | 9 | - | 1 2 3, a b c |
+| journals-plos-org-ploson…ournal-pone-0185809-type-printable | yes | 19 | - | 1 2 3, a b c |
+| ntrs-nasa-gov-api-citati…-19930091059-downloads-19930091059 | yes | 127 | - | 1 2 3, a b c, signs |
+| nvlpubs-nist-gov-nistpubs-CSWP-NIST-CSWP-29 | yes | 30 | - | signs |
+| nvlpubs-nist-gov-nistpubs-FIPS-NIST-FIPS-180-4 | yes | 30 | - | 1 2 3, signs |
+| nvlpubs-nist-gov-nistpubs-FIPS-NIST-FIPS-197-upd1 | yes | 53 | - | 1 2 3, signs |
+| nvlpubs-nist-gov-nistpub…ecialPublications-NIST-SP-800-63-3 | yes | 66 | - | 1 2 3, signs |
+| nvlpubs-nist-gov-nistpub…ecialPublications-NIST-SP-800-88r1 | yes | 65 | - | 1 2 3, signs |
+| nvlpubs-nist-gov-nistpubs-ai-NIST-AI-100-1 | yes | 39 | - | 1 2 3, signs |
+| pubs-usgs-gov-fs-2020-3034-fs20203034 | yes | 10 | - | signs |
+| pubs-usgs-gov-periodicals-mcs2024-mcs2024 | yes | 252 | - | signs |
+| treaties-un-org-doc-publication-ctc-uncharter | yes | 87 | - | 1 2 3 |
+| bls-gov-news-release-pdf-cpi | yes | 43 | - | - |
+| bls-gov-news-release-pdf-empsit | yes | 40 | - | signs |
+| boe-es-boe-dias-2018-12-06-pdfs-BOE-A-2018-16673 | yes | 67 | - | 1 2 3, a b c, signs |
+| boe-es-buscar-pdf-1978-BOE-A-1978-31229-consolidado | yes | 34 | - | 1 2 3, a b c |
+| cdc-gov-growthcharts-data-set1clinical-cj41c021 | yes | 3 | - | - |
+| cdc-gov-vaccines-hcp-vis-vis-statements-flu | yes | 2 | - | signs |
+| congress-gov-118-bills-hr2-BILLS-118hr2ih | yes | 203 | - | - |
+| ecb-europa-eu-pub-pdf-annrep-ecb-ar2022-8ae51d163b-en | yes | 139 | - | 1 2 3, signs |
+| eia-gov-outlooks-steo-pdf-steo-full | yes | 78 | - | a b c, signs |
+| fao-org-3-ca9692ar-ca9692ar | yes | 337 | 8140, 12 | a b c |
+| fao-org-3-cb4474ar-cb4474ar | yes | 248 | 5914, 8 | 1 2 3, signs |
+| federalreserve-gov-monetarypolicy-files-monetary20231213a1 | yes | 2 | - | signs |
+| federalreserve-gov-publi…inancial-stability-report-20231020 | yes | 50 | - | 1 2 3, signs |
+| gao-gov-assets-gao-23-105562 | yes | 28 | - | a b c, signs |
+| gesetze-im-internet-de-englisch-gg-englisch-gg | yes | 47 | - | 1 2 3 |
+| govinfo-gov-content-pkg-CDOC-110hdoc50-pdf-CDOC-110hdoc50 | yes | 66 | - | a b c |
+| govinfo-gov-content-pkg-PLAW-117publ58-pdf-PLAW-117publ58 | yes | 1010 | - | 1 2 3, a b c |
+| govinfo-gov-content-pkg-…f-USCODE-2011-title17-chap1-sec107 | yes | 5 | - | 1 2 3, a b c |
+| gsa-gov-system-files-SF1449-21 | yes | 3 | - | 1 2 3, a b c |
+| ipcc-ch-report-ar6-syr-downloads-report-IPCC-AR6-SYR-SPM | yes | 34 | - | a b c, signs |
+| irs-gov-pub-irs-pdf-f1040 | yes | 11 | - | 1 2 3, a b c, signs |
+| irs-gov-pub-irs-pdf-f4506t | yes | 3 | - | signs |
+| irs-gov-pub-irs-pdf-f8822 | yes | 3 | - | signs |
+| irs-gov-pub-irs-pdf-fw4 | yes | 17 | - | 1 2 3, a b c, signs |
+| irs-gov-pub-irs-pdf-fw7 | yes | 4 | - | signs |
+| irs-gov-pub-irs-pdf-fw9 | yes | 8 | - | 1 2 3, a b c, signs |
+| irs-gov-pub-irs-pdf-iw9 | yes | 9 | - | 1 2 3, a b c, signs |
+| irs-gov-pub-irs-pdf-p17 | yes | 227 | - | signs |
+| irs-gov-pub-irs-pdf-p1ar | yes | 3 | 62, 0 | signs |
+| irs-gov-pub-irs-pdf-p501 | yes | 40 | - | signs |
+| legislation-gov-uk-ukpga-2018-12-pdfs-ukpga-20180012-en | yes | 303 | - | 1 2 3, a b c |
+| supremecourt-gov-opinions-22pdf-21-869-87ad | yes | 53 | - | 1 2 3, a b c |
+| supremecourt-gov-opinions-23pdf-22-451-7m58 | yes | 69 | - | 1 2 3, a b c, signs |
+| uscis-gov-sites-default-files-document-forms-g-28 | yes | 9 | - | - |
+| uscis-gov-sites-default-files-document-forms-i-130 | yes | 21 | - | 1 2 3 |
+| uscis-gov-sites-default-files-document-forms-i-9 | yes | 6 | - | 1 2 3, a b c, signs |
+| uscis-gov-sites-default-files-document-guides-M-618-a | yes | 101 | 827, 0 | 1 2 3, signs |
+| va-gov-vaforms-medical-pdf-VA-20Form-2010-10EZ | yes | 10 | - | 1 2 3, a b c, signs |
+| wipo-int-edocs-pubdocs-ar-wipo-pub-450-2020 | yes | 41 | 215, 0 | signs |
+| wipo-int-edocs-pubdocs-ar-wipo-pub-909-2016 | yes | 32 | 197, 0 | - |
+| **Arabic tables of the yardstick** | | | | |
+| api-ncsi-gov-om-uploads-…lletin-december-2025-ar-1766561896 | yes | 43 | 1065, 106 | 1 2 3, a b c, signs, أ ب ج |
+| applications-emro-who-in…ons-Programme-Budget-2024-2025-ara | yes | 20 | 265, 0 | 1 2 3, أ ب ج |
+| apps-who-int-gb-ebwha-pdf-files-EB144-B144-5-ar | yes | 76 | 1444, 0 | 1 2 3, signs, أ ب ج |
+| apps-who-int-gb-ebwha-pdf-files-WHA77-A77-14-ar | yes | 13 | 220, 0 | 1 2 3, signs |
+| apps-who-int-gb-ebwha-pdf-files-WHA77-A77-19-ar | yes | 7 | 77, 0 | 1 2 3, signs, أ ب ج |
+| dosweb-dos-gov-jo-DataBa…ares-PopulationEstimatesbyLocality | yes | 30 | 1351, 38 | - |
+| unstats-un-org-unsd-envi…-20Statistics-202014-2015-20Arabic | yes | 301 | 7793, 34 | 1 2 3 |
+| **Made files of the yardstick, through the tool** | | | | |
+| made-ar | yes | 1 | 25, 0 | 1 2 3, signs |
+| made-ar-tagged | yes | 1 | 25, 0 | 1 2 3, signs |
+| made-en | yes | 1 | - | 1 2 3, signs |
+| made-en-tagged | yes | 1 | - | 1 2 3, signs |
+| **Written by hand, with every kind of block** | | | | |
+| made-arabic | yes | 2 | 39, 0 | 1 2 3, signs, أ ب ج |
+| made-english | yes | 2 | - | 1 2 3, a b c, signs |
+| made-mixed | yes | 1 | 11, 0 | 1 2 3, signs |
+| numbers | yes | 1 | 20, 0 | 1 2 3, signs, أ ب ج |

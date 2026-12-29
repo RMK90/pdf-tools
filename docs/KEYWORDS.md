@@ -562,7 +562,7 @@ The tool `ocr` (S40), on staging only, in seven languages.
 
 ## PDF to Word
 
-The tool `pdf-to-word` (S40), on staging only, in seven languages.
+The tool `pdf-to-word` (S40), public since S41, in seven languages.
 
 | Language | Tool | Address | Title | H1 | Also cover |
 | --- | --- | --- | --- | --- | --- |

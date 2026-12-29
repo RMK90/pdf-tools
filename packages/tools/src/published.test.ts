@@ -26,12 +26,9 @@ test.each(['development', 'staging'] as const)('%s has every tool', (siteEnv) =>
   expect(publishedTools(all, siteEnv)).toBe(all);
 });
 
-test('every tool is public but the two that wait on staging', () => {
+test('every tool is public but the one that waits on staging', () => {
   const shown = publishedTools(tools, 'production').map(({ id }) => id);
-  expect(tools.map(({ id }) => id).filter((id) => !shown.includes(id))).toEqual([
-    'pdf-to-word',
-    'ocr',
-  ]);
+  expect(tools.map(({ id }) => id).filter((id) => !shown.includes(id))).toEqual(['ocr']);
 });
 
 test('no result goes on to a tool that has to load a language before it has a file', () => {
