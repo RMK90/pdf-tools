@@ -1,5 +1,5 @@
 import type { DocumentId, RemoteEngine } from '@pdf-tools/pdf-core';
-import type { RecognisedText } from '@pdf-tools/reading';
+import type { RecognisedPage, RecognisedText } from '@pdf-tools/reading';
 import { connectReader } from './connect.ts';
 import { loadFiles } from './files.ts';
 import type { RecogniserLanguage } from './languages.ts';
@@ -12,8 +12,8 @@ export interface ReadOptions {
   /** Counted from 0, in order. */
   readonly pages: readonly number[];
   readonly signal?: AbortSignal | undefined;
-  /** After every page. */
-  readonly onPage?: ((done: number, total: number) => void) | undefined;
+  /** After every page, with what was read. Who cancels can keep what was handed over. */
+  readonly onPage?: ((done: number, total: number, page: RecognisedPage) => void) | undefined;
 }
 
 export interface Recogniser {
