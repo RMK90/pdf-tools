@@ -154,7 +154,9 @@ function Numbers({ of: [first, last] }: { of: readonly [string, string] }) {
 /** Its size and its pages, or why it cannot be used. */
 export function Details({ entry: { file, state } }: { entry: FileEntry }) {
   const { locale, t, parts } = useLanguage();
-  if (state.type === 'failed') return <p class="problem">{t(`error.${state.code}`)}</p>;
+  // What the tool itself did not get is said once, for all files (see "Problem").
+  if (state.type === 'failed' && state.code !== 'not-loaded')
+    return <p class="problem">{t(`error.${state.code}`)}</p>;
   return (
     <p class="hint">
       <bdi>{formatBytes(locale, file.size)}</bdi>

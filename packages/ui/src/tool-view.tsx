@@ -690,7 +690,16 @@ function ToolView({
         </>
       )}
       <div class="says">
-        <Problem job={job} />
+        <Problem
+          job={job}
+          isLost={state.notLoaded === true}
+          onRetry={() => {
+            // The button goes away with this.
+            root.current?.querySelector<HTMLElement>('input[type=file]')?.focus();
+            if (job.type === 'failed') start();
+            else model.retry();
+          }}
+        />
         <Announcement
           notice={notice}
           maxBytes={maxBytes}
@@ -792,6 +801,8 @@ function Start({
   );
   const isHeavy = bytes > comfortable.bytes || pages > comfortable.pages;
   const says = () => {
+    if (files.some(({ state }) => state.type === 'failed' && state.code === 'not-loaded'))
+      return null;
     if (missing > 0 && missingSays !== undefined) return t(missingSays);
     if (missing > 0) return <Parts of={parts('files.needMore', { count: missing })} />;
     if (extra > 0) return <Parts of={parts('files.tooMany', { count: extra })} />;
@@ -825,12 +836,35 @@ function Start({
   );
 }
 
-function Problem({ job }: { job: JobState }) {
+interface ProblemProps {
+  readonly job: JobState;
+  /** Something that the tool needs did not arrive. */
+  readonly isLost: boolean;
+  readonly onRetry: () => void;
+}
+
+function Problem({ job, isLost, onRetry }: ProblemProps) {
   const { t } = useLanguage();
+  const code = job.type === 'failed' ? job.code : isLost ? 'not-loaded' : undefined;
   return (
-    <div role="alert">
-      {job.type === 'failed' && <p class="problem">{t(`error.${job.code}`)}</p>}
-    </div>
+    <>
+      <div role="alert">
+        {code !== undefined && (
+          <p class="problem">{code === 'not-loaded' ? t('tool.notStarted') : t(`error.${code}`)}</p>
+        )}
+      </div>
+      {code === 'not-loaded' && (
+        <button
+          type="button"
+          class="button"
+          data-kind="plain"
+          data-action="retry"
+          onClick={onRetry}
+        >
+          {t('tool.retry')}
+        </button>
+      )}
+    </>
   );
 }
 
