@@ -117,9 +117,10 @@ function withWidths(pieces: readonly Piece[]): Piece[] {
 function lettersOf(pieces: readonly Piece[], owner: Guess['marks']): Letter[] {
   const letters: Letter[] = [];
   const marks: { readonly text: string; readonly x: number }[] = [];
-  // Letters of one glyph come from its last to its first, all but the first without a width.
+  // Letters of one glyph come from its last to its first, all but the first without a width. The two
+  // of a pair that the file has as one sign, U+FEFB, come from the first to the last.
   let rest: Piece[] = [];
-  for (const piece of pieces) {
+  for (const [index, piece] of pieces.entries()) {
     const { text, left, right, size } = piece;
     const last = letters.at(-1);
     if (isMark(text)) {
@@ -128,6 +129,8 @@ function lettersOf(pieces: readonly Piece[], owner: Guess['marks']): Letter[] {
         const shift = owner === 'written-before' ? 0 : owner * size;
         marks.push({ text, x: (left + right) / 2 + shift });
       }
+    } else if (last !== undefined && isRestOf(last, piece, pieces[index + 1])) {
+      last.text += text;
     } else if (isEmpty(piece) && kindOf(text) === 'arabic') {
       rest.push(piece);
     } else if (last !== undefined && joins(last, piece)) {
@@ -159,6 +162,13 @@ function lettersOf(pieces: readonly Piece[], owner: Guess['marks']): Letter[] {
   }
   return letters;
 }
+
+/** Whether this is the alef of the lam before it, and not of one that comes next and stands to its right. */
+const isRestOf = (last: Letter, piece: Piece, next: Piece | undefined): boolean =>
+  isEmpty(piece) &&
+  LAM_ALEF.test(last.text + piece.text) &&
+  isAt(piece.left, last.right) &&
+  !(next?.text === 'ل' && isAt(next.left, piece.left));
 
 const lamAlefOf = (one: string, other: string) =>
   [one + other, other + one].find((pair) => LAM_ALEF.test(pair.replace(/\p{Mn}/gu, '')));
