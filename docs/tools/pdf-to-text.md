@@ -115,6 +115,7 @@ The page of the tool names the first four.
 - Vowel marks: Chromium writes shadda with a vowel as a sign without a meaning. In files that draw a line from the left with its marks first, the engine finds the first mark at the end of the line above.
 - A heading that is half in each language can come in the wrong order: the page does not say which half is first.
 - A small table without lines, with two columns of words, can be read one column after the other. See "Columns".
+- A large first letter, or a large sign in front of several lines, can draw two of those lines into one, with their letters mixed. The reader for Word parts them (`withInitials` in `packages/reading/src/layout/page.ts`), this one does not yet.
 - Headers, footers, notes in the margin and merged cells are taken as they stand.
 - Lines are not joined to paragraphs. Nothing on a page says reliably where one ends: short last lines, room between lines and indents all have exceptions, and a wrong join is harder to notice than a line break.
 
