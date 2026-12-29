@@ -6,6 +6,7 @@ import { chromium, type Page } from '@playwright/test';
 import { loadSiteConfig } from '@pdf-tools/config';
 import { isLocale } from '@pdf-tools/i18n';
 import { buildPages, tools } from '@pdf-tools/tools';
+import { brokenArabicPdf, brokenKind } from '../../fixtures/broken-arabic.ts';
 import { manyHiddenPdf } from '../../fixtures/hidden.ts';
 import { fixture } from '../../fixtures/index.ts';
 import { collect, generatePdf } from '../../fixtures/pdf.ts';
@@ -58,6 +59,8 @@ const filesFor = (id: string) => {
   if (id.startsWith('crop-image') || id === 'resize-image')
     return [photo('photo.jpg', [1200, 800])];
   if (id === 'inspect') return [made('offer.pdf', manyHiddenPdf())];
+  if (id === 'repair-arabic')
+    return [made('letter.pdf', brokenArabicPdf(brokenKind('wrong-letter'), 2))];
   if (id === 'merge') return [pdf('first.pdf', 3), pdf('second.pdf', 4)];
   if (id === 'fill-form') return [made('form.pdf', fixture('form-detailed').make())];
   if (id === 'compare') return [pdf('before.pdf', 3), pdf('after.pdf', 4)];
@@ -89,7 +92,7 @@ try {
     // What people see of their file: a page to work on, the grid of pages, or the small picture.
     const stage = frame
       .locator(
-        '.stage-scroller:visible, .page-scroller:visible, [data-view]:visible, .preview:visible, .password',
+        '.stage-scroller:visible, .page-scroller:visible, [data-view]:visible, .preview:visible, .inspect:visible, .password',
       )
       .first();
     await stage.waitFor();

@@ -531,3 +531,14 @@ The rules above hold, and these too. `apps/web/src/lib/id-photo-pages.test.ts` c
 - **Never write how many countries there are.** `{countries}` stands for the number, and the words are "countries and regions".
 - **Never say that the background can be changed.** The answer is no, and how to stand in front of a plain wall.
 - **A notice has one or two sentences:** what the office does not take, and what the photo is still good for.
+
+## Arabic text
+
+The tool `repair-arabic` (S38). Working names, to be confirmed by the planning chat. On staging, in English and Arabic only.
+
+| Language | Tool | Address | Title | H1 | Also cover |
+| --- | --- | --- | --- | --- | --- |
+| en | repair-arabic | `fix-arabic-text-pdf` | Fix Arabic text in a PDF - for copying and searching | Fix Arabic text that copies wrong from a PDF | copy arabic text from pdf, copying arabic text from pdf to word |
+| ar | repair-arabic | `حل-مشكلة-نسخ-النص-العربي-من-pdf` | حل مشكلة نسخ النص العربي من PDF - مجانًا بدون رفع | أصلح النص العربي في ملف PDF ليُنسخ ويُبحث فيه | حل مشكلة اللغة العربية في pdf، نسخ النص العربي من ملف pdf، النسخ من ملف pdf يطلع رموز، البحث في ملف pdf عربي |
+
+- It never says that the text is right now, only how many letters were repaired. The first question says what it cannot repair.

@@ -11,7 +11,12 @@ export function samplePaths(pages: readonly Page[]): ReadonlySet<string> {
     pages
       .filter(({ tool, variant, locale }) => {
         if (tool === undefined) return true;
-        return !variant && languages[tools.indexOf(tool.id) % languages.length] === locale;
+        if (variant) return false;
+        // A tool can be there in some languages alone.
+        const own = languages.filter((one) =>
+          pages.some((page) => page.tool?.id === tool.id && page.locale === one),
+        );
+        return own[tools.indexOf(tool.id) % own.length] === locale;
       })
       .map(({ path }) => path),
   );

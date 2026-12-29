@@ -1,0 +1,9 @@
+{
+  "name": "arabic-text-reader",
+  "private": true,
+  "type": "module",
+  "description": "The reader of Firefox, to test the tool repair-arabic with. For tests only, see docs/studies/arabic-text.md.",
+  "dependencies": {
+    "pdfjs-dist": "6.5.438"
+  }
+}

@@ -12,6 +12,7 @@ import {
 import { comparedContracts } from '../../../fixtures/compare.ts';
 import { SECRET_BOX, secretPdf } from '../../../fixtures/redact.ts';
 import { boxedCases, boxedPdf } from '../../../fixtures/boxed.ts';
+import { brokenArabicPdf, brokenKinds } from '../../../fixtures/broken-arabic.ts';
 import { harderCases, hiddenCases, innocentCases, layerCases } from '../../../fixtures/hidden.ts';
 import { damageCases } from '../../../fixtures/damage-cases.ts';
 import { fieldsPng, photoJpeg } from '../../../fixtures/pictures.ts';
@@ -236,6 +237,17 @@ export const goldenCases: readonly GoldenCase[] = [
       type: 'inspect',
       choices: things.filter((thing) => thing !== 'answers' && thing !== 'web-links'),
     },
+    inputs: inputs([name]),
+  })),
+  // Arabic text that comes out broken, each way by itself (docs/tools/repair-arabic.md).
+  ...brokenKinds.map((kind): GoldenCase => ({
+    name: `repair-arabic-${kind.name}`,
+    operation: { type: 'repair-arabic' },
+    inputs: () => [{ bytes: brokenArabicPdf(kind) }],
+  })),
+  ...['text-arabic', 'geometry', 'forms', 'encrypted-aes-256'].map((name): GoldenCase => ({
+    name: `repair-arabic-${name.replace('text-', 'not-in-file-')}`,
+    operation: { type: 'repair-arabic' },
     inputs: inputs([name]),
   })),
   // Text and lines on pages (docs/tools/stamps.md), also on turned and cropped ones.

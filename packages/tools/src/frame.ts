@@ -112,7 +112,7 @@ export function frameTexts(
 ): Record<string, FrameText> {
   return Object.fromEntries(
     tools
-      .filter(({ tier }) => tier === 1)
+      .filter(({ tier, id }) => tier === 1 && (content[id]?.only?.includes(locale) ?? true))
       .map(({ id }) => {
         const text = content[id];
         if (text === undefined) throw new Error(`No content for tool "${id}"`);

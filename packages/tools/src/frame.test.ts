@@ -73,6 +73,12 @@ test('gives the texts of one language only', () => {
   });
 });
 
+test('a tool that is not written in a language has no text there', () => {
+  const texts = { merge: { ...content(), only: ['en'] } };
+  expect(Object.keys(frameTexts([tool()], texts, 'en'))).toEqual(['merge']);
+  expect(frameTexts([tool()], texts, 'ar')).toEqual({});
+});
+
 test('options that name languages offer those of the site only', () => {
   const stamp = tool({
     options: z.strictObject({

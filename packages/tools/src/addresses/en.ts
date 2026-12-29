@@ -47,6 +47,7 @@ export const en: Addresses = {
   crop: 'crop-pdf',
   metadata: 'edit-pdf-metadata',
   repair: 'repair-pdf',
+  'repair-arabic': 'fix-arabic-text-pdf',
   'convert-image': 'image-converter',
   'convert-image/png-to-jpg': 'png-to-jpg',
   'convert-image/jpg-to-png': 'jpg-to-png',

@@ -4,6 +4,8 @@ Question: why does Arabic text copy or search badly although the page looks righ
 
 **Answer:** in Chromium's viewer all 9 public Arabic files lose words when copied, and one gives nothing at all. On one page of each, 63% of the words come out right. With only the tables of the fonts written anew, from what the fonts themselves say, it is 91%, and every page looks the same to the pixel. A tool is possible with what we have, with no new dependency.
 
+**S38:** the tool is built (`docs/tools/repair-arabic.md`). Its numbers in three readers, Firefox among them, are under "The tool in three readers". The sections before that are the study of S37, as it was.
+
 ## How it was measured
 
 - The 9 Arabic files among the 56 public ones (`scripts/public-files/`), one page of each. Nine files show what happens, not how common it is.
@@ -48,7 +50,7 @@ Words of the paragraph that come out right, in per cent. "After" is the repair d
 
 Words found by search in Chromium's engine: 63% before and 90% after, in the mean.
 
-**Our own fault:** on that page of WIPO 450 `pdf-to-text` mixes the letters of several lines into one unreadable line, where Xpdf reads all words right. The cause: large letters of 372 points stand behind the text as decoration. `rowsOf` in `packages/reading/src/lines.ts` takes letters for one line when they are apart by up to a third of the size of the **larger** one, here 130 points. Correction: hold that against the smaller one too, for example no more than three times its size. Half an hour with a test. Not done here, since this was to be a study.
+**Our own fault:** on that page of WIPO 450 `pdf-to-text` mixes the letters of several lines into one unreadable line, where Xpdf reads all words right. The cause: large letters of 372 points stand behind the text as decoration. `rowsOf` in `packages/reading/src/lines.ts` takes letters for one line when they are apart by up to a third of the size of the **larger** one, here 130 points. Correction: hold that against the smaller one too, for example no more than three times its size. Half an hour with a test. Not done here, since this was to be a study. **Corrected in S38:** all 49 words. The limit is six times the size, not three: with three, seven pages of that file still mix.
 
 ## What can be repaired without guessing
 
@@ -64,7 +66,7 @@ The prototype was thrown away. It is the four rules above, applied to the fonts 
 ## What cannot
 
 - Signs with neither name nor list, as the four of A75/1. Their drawings could be compared with those of a known font, but that is a guess.
-- Letters apart, and the order of a line. They come from places on the page, not from a table. It would take text written anew under the page, or labels for copying (`ActualText`): not tried.
+- Letters apart, and the order of a line. They come from places on the page, not from a table. It would take text written anew under the page, or labels for copying (`ActualText`): not tried in S37, see "Labels for copying".
 - Pairs for which Unicode has no single sign.
 - Text that is a picture. That is work for text recognition.
 
@@ -76,6 +78,82 @@ As in `redact` and `inspect`, the finished file is opened again and no file is h
 2. Nothing but tables of fonts differs.
 3. Each new entry has its source, a name or a list. Where two sources of one font contradict each other, the entry stays as it was.
 4. For the tests: the paragraphs of the public files, checked by a person, and the made files. The number of right words may only rise.
+
+## The tool in three readers
+
+Measured in S38 with the finished engine. Whole files were repaired, and the same page of each was read as before.
+
+- **Chrome:** the viewer of Chromium, asked for its own selection.
+- **Firefox:** pdf.js, its reader, as the package `pdfjs-dist` 6.5.438 (<https://www.npmjs.com/package/pdfjs-dist>, Apache-2.0, 38 MB installed without its optional parts). For tests only, in `scripts/spikes/arabic-text/`. Firefox itself was not opened.
+- **Ours:** `pdf-to-text`.
+
+**The made files**, right lines of 7, before and after (`node scripts/spikes/arabic-text/made.ts`). Shapes and single signs count as the letters they stand for, which the table of S37 did not do for Chromium:
+
+| Kind | Chrome | Firefox | Ours |
+| --- | --- | --- | --- |
+| As programs write it now (pairs swapped) | 4 to 7 | 3 to 5 | 5 to 5 |
+| The same, a pair as one sign | 7 to 7 | 5 to 5 | 5 to 5 |
+| Shapes instead of letters | 7 to 7 | 5 to 5 | 5 to 5 |
+| No table | 0 to 7 | 0 to 5 | 0 to 5 |
+| No table, but names | 0 to 7 | 0 to 5 | 0 to 5 |
+| No table, and a font that says nothing | 0 to 0 | 0 to 0 | 0 to 0 |
+| A wrong letter in the table | 1 to 7 | 1 to 5 | 1 to 5 |
+| A pair that lost its first letter | 4 to 7 | 3 to 5 | 3 to 5 |
+| A wrong letter, and a font that contradicts itself | 1 to 1 | 1 to 1 | 1 to 1 |
+| Letters apart | 0 to 0 | 0 to 0 | 0 to 0 |
+| Written from the right, letter by letter | 3 to 6 | 0 to 0 | 7 to 7 |
+
+**The public files**, words of the paragraph that come out right, in per cent (`node scripts/public-files/arabic.ts`). **These paragraphs have not been checked by a person yet**, so every number here rests on what a model read from the pictures:
+
+| File | Chrome | Firefox | Ours | Letters repaired in the whole file |
+| --- | --- | --- | --- | --- |
+| WHO constitution | 0 to 100 | 0 to 96 | 0 to 100 | 20,280 of 27,728 |
+| WHO A75/1 | 84 to 84 | 16 to 16 | 84 to 84 | none, 142 unreadable |
+| WHO A76/4 | 62 to 92 | 50 to 81 | 73 to 94 | 33,811 of 198,665 |
+| FAO `ca9692ar` | 64 to 100 | 64 to 69 | 93 to 100 | 49,607 of 1,063,853, 133 unreadable |
+| FAO `cb4474ar` | 59 to 95 | 45 to 48 | 93 to 100 | 39,647 of 828,857, 119 unreadable |
+| IRS `p1ar` | 71 to 95 | 76 to 79 | 100 to 100 | 491 of 10,102 |
+| USCIS `M-618-a` | 98 to 100 | 98 to 100 | 100 to 100 | 2,279 of 150,195 |
+| WIPO 450 | 90 to 94 | 96 to 100 | 100 to 100 | 374 of 27,629 |
+| WIPO 909 | 40 to 64 | 66 to 80 | 86 to 86 | 581 of 55,760 |
+| **Mean** | **63 to 92** | **57 to 74** | **81 to 96** | |
+
+Ours already holds the correction of `pdf-to-text` of S38 for WIPO 450, which gave 59 before. Without it the mean is 76 to 91.
+
+- No count fell, in any file or reader. The script fails if one ever does.
+- **Firefox turns pairs round too**, as Chrome does, and the same single sign cures it.
+- **Firefox gains less.** pdf.js puts the pieces of a line in another order and joins words without a space. That comes from places on the page, which no table changes.
+- **Firefox copies the single sign as it is.** «لا» arrives as the one sign U+FEFB. It looks right, and the search of Firefox finds it, but a program that compares sign by sign may not. Chrome and ours give two letters.
+- **A fourth thing to repair was found in WIPO 909.** Its tables fill every unused number, so the number 32 is a second space, with the width of another sign. Chrome measures gaps by it and tears words apart. Without this one entry, which no page writes, the page rises from 48 to 64 in Chrome.
+- Over the 47 public files that are not Arabic, the tool finds nothing to repair.
+
+## Labels for copying
+
+The question left open above: would a label (`ActualText`) around a word or a line cure letters apart and the order of a line? One try in S38, on the page of WIPO 909, with `node scripts/spikes/arabic-text/labels.ts`. Nothing of it is in the tool.
+
+**Answer: no.** Only Chrome reads such labels, and it reads them in a way that would harm others.
+
+Right words of the 50 of the paragraph, in per cent. **The paragraph has not been checked by a person yet.**
+
+| WIPO 909 | Chrome | Firefox | Ours |
+| --- | --- | --- | --- |
+| The file | 40 | 66 | 86 |
+| Repaired, as the tool does it | 64 | 80 | 86 |
+| and a label for each piece, with the letters it writes | 4 | 24 | 86 |
+| and a label for each word, up to a written space | 4 | 22 | 86 |
+| and a label for each line | 4 | 78 | 86 |
+| and a label for each line, with the spaces that our reader finds | 38 | 78 | 86 |
+| the same, with the last letter of the line first | 76 | 78 | 86 |
+
+- **Chrome turns the letters of a label round**, as if they were signs on a page. Only a label written backwards comes out right there. A program that takes a label as it stands would then get every line backwards.
+- **Firefox and ours do not read labels at all.** With a label that says "LABEL", the word came out in Chrome alone. In Firefox a label even costs words, since pdf.js ends a piece of text at each one.
+- **The file does not say where its words end.** It writes spaces inside words («المصن فات»). The best row takes the spaces from our own reader, which judges by the gaps. That is a guess, and the rule of this tool is to write nothing without a source.
+- In the last two rows 34 of 53 lines have a label. In the others the letters of our reader stand in another order.
+- All these pages look the same as the file.
+
+Not measured: Safari, programs that read aloud, and any other file.
+
+**Proposal:** do not build it. What is left to gain is in our own reader, where 86% comes out without any label.
 
 ## Proposal
 

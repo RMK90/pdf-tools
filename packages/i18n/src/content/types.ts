@@ -1,3 +1,5 @@
+import type { Message } from '../format.ts';
+
 export interface Question {
   readonly question: string;
   readonly answer: string;
@@ -61,6 +63,8 @@ export interface ToolLabels {
   readonly done: string;
   /** By the name of the option in the tool registry. */
   readonly options: Readonly<Record<string, OptionLabels>>;
+  /** Sentences of this tool alone. They are only in the languages that it has, and in builds with it. */
+  readonly says?: Readonly<Record<string, Message>>;
 }
 
 /** Everything about one tool in one language: one file in the folder of that language. */
@@ -80,6 +84,11 @@ export interface LocalContent {
 
 /** The same in every language, as the sites read it. */
 export interface ToolContent<L extends string = string> {
+  /**
+   * The languages that the tool is written in, when it is not in all. In the others its texts are empty,
+   * and it has no address, so nothing leads to it.
+   */
+  readonly only?: readonly string[];
   readonly page: Readonly<Record<L, PageContent>>;
   readonly labels: Readonly<Record<L, ToolLabels>>;
   readonly name: Readonly<Record<L, string>>;

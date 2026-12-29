@@ -238,6 +238,20 @@ export const operations: Readonly<Record<ToolRunner['operation'], WorkspaceSetup
     };
   },
 
+  /** The engine opens the copy again and compares it with the file itself, so "checked" is not needed. */
+  'repair-arabic': async (engine, task, onProgress) => {
+    const { id, name } = oneFile(task);
+    const result = await engine.repairArabic(id, onProgress);
+    const { outcome } = result;
+    if (outcome !== 'done') return { report: { type: 'letters', outcome } };
+    const { file, repairs, unreadable, wasSigned } = result;
+    return {
+      name: resultName(name, '-arabic.pdf'),
+      blob: file,
+      report: { type: 'letters', outcome, repairs, unreadable, wasSigned },
+    };
+  },
+
   repair: async (engine, task, onProgress) => {
     const { id, name } = oneFile(task);
     const result = await engine.repair(id, onProgress);

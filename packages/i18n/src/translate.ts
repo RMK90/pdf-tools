@@ -1,4 +1,10 @@
-import { formatMessage, formatParts, type Catalogue, type MessagePart } from './format.ts';
+import {
+  formatMessage,
+  formatParts,
+  type Catalogue,
+  type MessagePart,
+  type MessageValues,
+} from './format.ts';
 import type { Locale } from './locales.ts';
 import type { en } from './messages/en.ts';
 
@@ -49,6 +55,18 @@ const messageOf = (locale: Locale, key: MessageKey, { isTouch = false }: Device)
 
 export function createTranslator(locale: Locale, device: Device = {}): Translate {
   return (key, ...values) => formatMessage(locale, messageOf(locale, key, device), values[0]);
+}
+
+/** The sentences that a tool has for itself, see "says" in its labels. */
+export function createSays(
+  locale: Locale,
+  says: Catalogue = {},
+): (name: string, values?: MessageValues) => string {
+  return (name, values) => {
+    const message = says[name];
+    if (message === undefined) throw new Error(`The tool does not say "${name}" in "${locale}"`);
+    return formatMessage(locale, message, values);
+  };
 }
 
 /** For messages with inserted values in HTML: wrap each part of type "value" in <bdi>. */
