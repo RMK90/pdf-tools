@@ -205,4 +205,3 @@ const [marked] = await textsOf([labelled(after, 'line', 'LABEL')]);
 for (const reader of readers)
   console.log(`${reader} reads labels: ${String(marked?.[reader].includes('LABEL'))}`);
 console.log(looks.size === 1 ? 'All look the same.' : 'They look different.');
-console.log('The paragraph has not been checked by a person yet.');

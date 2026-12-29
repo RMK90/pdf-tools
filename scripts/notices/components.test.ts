@@ -1,5 +1,10 @@
 import { expect, test } from 'vitest';
-import { findComponentViolations, parseComponents, parseCreditLines } from './components.ts';
+import {
+  findComponentViolations,
+  parseComponents,
+  parseCreditLines,
+  type Component,
+} from './components.ts';
 
 const register = `# Register
 
@@ -84,8 +89,12 @@ test('a component needs an allowed licence or its own override', () => {
 });
 
 test('an override covers only its exact component and licence', () => {
-  const other = [{ binary: 'MuPDF', name: 'Other', licence: 'LicenseRef-Cipher', notices: ['a'] }];
-  const changed = [{ binary: 'MuPDF', name: 'Cipher', licence: 'SSPL-1.0', notices: ['a'] }];
+  const other: Component[] = [
+    { binary: 'MuPDF', name: 'Other', licence: 'LicenseRef-Cipher', notices: ['a'] },
+  ];
+  const changed: Component[] = [
+    { binary: 'MuPDF', name: 'Cipher', licence: 'SSPL-1.0', notices: ['a'] },
+  ];
   expect(findComponentViolations(other, policy)).toEqual(other);
   expect(findComponentViolations(changed, policy)).toEqual(changed);
 });

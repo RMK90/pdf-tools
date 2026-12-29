@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { chosen, references, results } from './pages.mjs';
+import { numbersIn, rightNumbers } from '../../public-files/arabic-words.ts';
 import { scorePage } from './score.ts';
 
 /**
@@ -29,7 +30,15 @@ function scoreOf(engine, { id, page }) {
   if (result.score === undefined || process.argv.includes('--again')) {
     const { lines, paragraph } = referenceOf(page.key);
     result.score = scorePage(lines, result.text);
-    if (paragraph !== undefined) result.paragraph = scorePage([paragraph], result.text);
+    if (paragraph !== undefined) {
+      const signs = numbersIn(paragraph);
+      const signsMissing = signs.length - rightNumbers(signs, result.text).right;
+      result.paragraph = {
+        ...scorePage([paragraph], result.text),
+        signs: signs.length,
+        signsMissing,
+      };
+    }
     writeFileSync(file, JSON.stringify(result));
   }
   return result;
@@ -48,14 +57,19 @@ const cells = (sum, paragraph) => [
   share(sum.wordsMissing, sum.words),
   share(sum.wordsExtra, sum.words),
   share(sum.numbersMissing, sum.numbers),
-  ...(paragraph ? [share(paragraph.wordsMissing, paragraph.words)] : ['']),
+  ...(paragraph
+    ? [
+        share(paragraph.wordsMissing, paragraph.words),
+        `${paragraph.signsMissing} of ${paragraph.signs}`,
+      ]
+    : ['', '']),
 ];
 
 const isByPage = asked('by') === 'page';
 console.log(
-  '| Pictures | Engine | n | Letters | in order | Words missing | Words extra | Numbers | Paragraph words |',
+  '| Pictures | Engine | n | Letters | in order | Words missing | Words extra | Numbers | Paragraph words | its numbers and signs |',
 );
-console.log('| --- | --- | --- | --- | --- | --- | --- | --- | --- |');
+console.log('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |');
 const groups = Map.groupBy(chosen(), ({ page, dpi, state }) =>
   [isByPage ? page.key : page.set, dpi, state].join(' '),
 );

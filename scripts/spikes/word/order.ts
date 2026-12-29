@@ -10,6 +10,7 @@ import { writeDocx } from './docx-write.ts';
 import { publicFiles, spikeFiles } from './files.ts';
 import { partsOf } from './page.ts';
 import { planPages } from './plan.ts';
+import { numbersIn, rightNumbers } from '../../public-files/arabic-words.ts';
 import { inOrder, rightWords, wordsIn } from './score.ts';
 
 /**
@@ -21,7 +22,7 @@ const open = (file: string) => mupdf.Document.openDocument(readFileSync(file), '
 const show = (name: string, known: string, given: string) => {
   const [wanted, found] = [wordsIn(known), wordsIn(given)];
   console.log(
-    `${name}: ${String(rightWords(wanted, found))} of ${String(wanted.length)} words, ${String(inOrder(wanted, found))} in order`,
+    `${name}: ${String(rightWords(wanted, found))} of ${String(wanted.length)} words, ${String(inOrder(wanted, found))} in order, ${String(rightNumbers(numbersIn(known), given).right)} of ${String(numbersIn(known).length)} numbers and signs`,
   );
 };
 

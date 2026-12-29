@@ -9,6 +9,7 @@ import { publicFiles, samples, spikeFiles, type Sample } from './files.ts';
 import { repairInMemory, type Kept } from './reader.ts';
 import { asSpikeBlocks } from './product-blocks.ts';
 import { partsOf } from './page.ts';
+import { numbersIn, rightNumbers } from '../../public-files/arabic-words.ts';
 import {
   inOrder,
   rightWords,
@@ -201,10 +202,13 @@ const systems: [string, (sample: Sample) => Block[]][] = [
         blocksOfMupdf(documents.get(sample) as mupdf.Document, page, options),
       ),
   ]),
-  ...Object.entries(folders).map(([name, folder]): [string, (sample: Sample) => Block[]] => [
-    name,
-    ({ name: file }) => docx(folder, file),
-  ]),
+  // Kept from earlier trials, on this computer alone. One that is gone is left out.
+  ...Object.entries(folders)
+    .filter(([, folder]) => existsSync(path.join(spikeFiles, 'out', folder)))
+    .map(([name, folder]): [string, (sample: Sample) => Block[]] => [
+      name,
+      ({ name: file }) => docx(folder, file),
+    ]),
   ...readerSystems,
 ];
 
@@ -241,10 +245,12 @@ for (const [name, read] of systems.filter(([own]) => !/segment|break/.test(own))
       : paragraphs[sample.name]?.[0];
     if (known === undefined) return [];
     const wanted = wordsIn(known);
-    const given = wordsIn(read(sample).map(textOfBlock).join(' '));
+    const text = read(sample).map(textOfBlock).join(' ');
+    const given = wordsIn(text);
+    const numbers = numbersIn(known);
     return [
-      `${sample.name} ${percent(rightWords(wanted, given), wanted.length)}/${percent(inOrder(wanted, given), wanted.length)}`,
+      `${sample.name} ${percent(rightWords(wanted, given), wanted.length)}/${percent(inOrder(wanted, given), wanted.length)}, numbers ${String(rightNumbers(numbers, text).right)} of ${String(numbers.length)}`,
     ];
   });
-  console.log(`${name}: ${cells.join(', ')}`);
+  console.log(`${name}: ${cells.join('; ')}`);
 }

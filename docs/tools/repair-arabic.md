@@ -76,7 +76,7 @@ A signature goes, as in `inspect`: it would no longer hold. How it looks on the 
 ## Tests
 
 - `fixtures/broken-arabic.ts` makes a file for each kind of trouble, and `fixtures/printed-page.ts` whole pages as Chrome prints them on A4: paragraphs in Cairo, and one with a heading, a table and a list. Golden cases: `repair-arabic-*`.
-- `node scripts/public-files/arabic.ts` repairs the nine public Arabic files and counts right words in Chrome, Firefox and `pdf-to-text`. It fails when a count falls. About 70 seconds, never in CI. **Its paragraphs have not been checked by a person yet.**
+- `node scripts/public-files/arabic.ts` repairs the nine public Arabic files and counts right words in Chrome, Firefox and `pdf-to-text`. It fails when a count falls. Never in CI. It counts numbers with their signs beside words, and repairs the files side by side, so it takes about 40 seconds. Its paragraphs: The owner checked them on 29 December 2026: six are right, three were written anew (S40) and **wait for a second look**. No page quotes the counts until then.
 - The state without a copy after a failed check is tested in the engine only. No file is known that leads there.
 
 ## Languages
