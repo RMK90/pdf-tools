@@ -17,7 +17,7 @@ import { dice, sampleOf } from './sample.mjs';
  * draws itself with free fonts. Same fonts, same Node: same numbers.
  *
  *   npm ci --ignore-scripts          (once, in this folder: the fonts)
- *   node scripts/spikes/digits/train.mjs [--steps=6000] [--out=<file>]
+ *   node scripts/spikes/digits/train.mjs [--steps=12000] [--out=<file>]
  */
 const WORKERS = 5;
 /** Lessons of each worker before the weights change. */
@@ -60,7 +60,7 @@ function work() {
 }
 
 async function main() {
-  const steps = Number(asked('steps', 6000));
+  const steps = Number(asked('steps', 12000));
   const bank = bankOf(fontsOf('seen'));
   const others = bankOf(fontsOf('unseen'));
   const shared = () => new SharedArrayBuffer(4 * COUNT);
