@@ -1,9 +1,9 @@
 import * as playwright from '@playwright/test';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { files } from './paths.mjs';
-import { ISOLATION, serve, toolHeaders } from './server.mjs';
+import { OFFICE_FONTS, setUp, startWith } from './set-up.mjs';
 
 /**
  * Turns the made files into PDFs with one engine, in one browser, in a frame like ours.
@@ -17,8 +17,10 @@ import { ISOLATION, serve, toolHeaders } from './server.mjs';
  * --policy=open   the same and 'unsafe-inline' for styles, which the editors of OnlyOffice need
  * --policy=ours   our policy as it is, and the engines as they come
  * --policy=patched our policy as it is, and the engines after "no-eval.mjs" (default)
+ * --small         ZetaOffice with the data file that trim.mjs made
  * --patience=60 seconds to wait for the start, twice that for a file
- * --files=a,b     only these; --out=name of the folder of the results; 
+ * --files=a,b     only these; --out=name of the folder of the results
+ * --from=real     the public files that real.mjs fetched, all of them unless --files names some
  * --fonts=local   the installed fonts of Office, by Local Font Access, given to the engine
  * --fonts=mapped  our choice of the nearest free Arabic fonts, see pages/nearest.conf
  */
@@ -30,47 +32,20 @@ const { values: options } = parseArgs({
     browser: { type: 'string', default: 'chromium' },
     place: { type: 'string', default: 'frame' },
     policy: { type: 'string', default: 'patched' },
-    files: { type: 'string', default: ALL.join() },
+    files: { type: 'string' },
+    from: { type: 'string', default: 'made' },
     out: { type: 'string' },
     fonts: { type: 'string' },
     isolation: { type: 'string' },
     patience: { type: 'string', default: '60' },
+    small: { type: 'boolean', default: false },
     verbose: { type: 'boolean', default: false },
   },
 });
-const { engine, place } = options;
-const isolation = options.isolation ?? (place === 'frame' ? 'dip' : 'classic');
-const policy = (text) => {
-  if (!['eval', 'open'].includes(options.policy)) return text;
-  const evaluating = text.replace("'wasm-unsafe-eval'", "'wasm-unsafe-eval' 'unsafe-eval'");
-  return options.policy === 'eval' ? evaluating : evaluating.replace("style-src 'self'", "style-src 'self' 'unsafe-inline'");
-};
-
-// The editors of OnlyOffice load their parts from addresses relative to this folder.
-const start = engine === 'x2t-editor' ? '/euro/web-apps/apps/documenteditor/main/spike.html' : '/';
-let shell;
-const tool = await serve({
-  mounts: Object.fromEntries([
-    ['/pages/', path.join(import.meta.dirname, 'pages')],
-    ...['zeta', 'zetajs', 'matbee', 'made', 'x2t', 'euro', 'ream', 'fonts'].map((each) => [`/${each}/`, path.join(files, each)]),
-  ]),
-  pages: { [start]: `<!doctype html><body><script type="module" src="/pages/${engine}.js"></script>` },
-  instead:
-    options.policy === 'patched'
-      ? {
-          '/zeta/soffice.js': path.join(files, 'zeta-no-eval', 'soffice.js'),
-          '/matbee/wasm/soffice.js': path.join(files, 'matbee-no-eval', 'soffice.js'),
-        }
-      : {},
-  headers: () => toolHeaders(shell?.origin ?? "'none'", isolation, policy),
-});
-shell = await serve({
-  mounts: {},
-  pages: {
-    '/': `<!doctype html><iframe src="${tool.origin}${start}" sandbox="allow-scripts allow-same-origin allow-downloads" allow="local-fonts" width="900" height="600"></iframe>`,
-  },
-  headers: () => ISOLATION.none,
-});
+const { engine, place, from } = options;
+const all = from === 'made' ? ALL : readdirSync(path.join(files, from)).filter((name) => name.endsWith('.docx'));
+const names = options.files?.split(',') ?? all;
+const { tool, shell, address } = await setUp(options);
 
 const type = playwright[options.browser];
 const browser = await type.launch({
@@ -107,45 +82,32 @@ const within = (promise, ms, what) => {
     }),
   ]).finally(() => clearTimeout(timer));
 };
-/** Runs in the frame: collects the fonts to hand over, then starts the engine. */
-async function startWith([choice, families]) {
-  const bytes = async (address) => new Uint8Array(await (await fetch(address)).arrayBuffer());
-  const fonts = [];
-  if (choice === 'local') {
-    const names = new Set();
-    for (const face of await queryLocalFonts()) {
-      if (!families.includes(face.family)) continue;
-      const data = new Uint8Array(await (await face.blob()).arrayBuffer());
-      fonts.push({ filename: `local-${face.postscriptName}.ttf`, data });
-      names.add(face.family);
-    }
-    console.log(`${fonts.length} installed fonts handed over: ${[...names].join(', ')}`);
-  }
-  if (choice === 'mapped') fonts.push({ filename: 'fc_local.conf', data: await bytes('/pages/nearest.conf') });
-  await engine.start(fonts);
-}
-const OFFICE_FONTS = ['Calibri', 'Cambria', 'Arial', 'Times New Roman', 'Traditional Arabic', 'Simplified Arabic', 'Sakkal Majalla'];
-
-let failed = false;
-try {
-  await page.goto(place === 'frame' ? shell.origin : tool.origin + start);
+/** A fresh page with the engine started. Also after a file that hangs, or all that follow fail too. */
+async function open() {
+  await page.goto(address);
   const frame = place === 'frame' ? page.frames()[1] : page.mainFrame();
   await frame.waitForFunction(() => globalThis.engine);
   await within(frame.evaluate(startWith, [options.fonts, OFFICE_FONTS]), Number(options.patience) * 1000, 'start');
+  return frame;
+}
+
+let failed = false;
+try {
+  let frame = await open();
   const out = path.join(files, 'out', options.out ?? `${engine}-${options.browser}`);
   mkdirSync(out, { recursive: true });
-  for (const name of options.files.split(',')) {
+  for (const name of names) {
     try {
       const base64 = await within(
         frame.evaluate(
-          async ([file, filter]) => {
-            const bytes = new Uint8Array(await (await fetch(`/made/${file}`)).arrayBuffer());
+          async ([folder, file, filter]) => {
+            const bytes = new Uint8Array(await (await fetch(`/${folder}/${file}`)).arrayBuffer());
             const result = await engine.convert(file, bytes, filter);
             let text = '';
             for (let i = 0; i < result.length; i += 32768) text += String.fromCharCode(...result.subarray(i, i + 32768));
             return btoa(text);
           },
-          [name, FILTERS[name.split('.').at(-1)]],
+          [from, name, FILTERS[name.split('.').at(-1)]],
         ),
         Number(options.patience) * 2000,
         name,
@@ -156,6 +118,7 @@ try {
     } catch (error) {
       failed = true;
       console.log(`${name}: FAILED ${error.message.slice(0, 600)}`);
+      if (name !== names.at(-1)) frame = await open();
     }
   }
 } catch (error) {
