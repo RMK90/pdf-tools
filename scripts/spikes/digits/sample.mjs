@@ -192,7 +192,7 @@ export function sampleOf(bank, random) {
   }
 
   // Then as a scanner sees it.
-  const sigma = chance(0.25) ? 0 : between(0.2, 1.5) * Math.min(1.3, Math.max(0.8, tall / 16));
+  const sigma = chance(0.25) ? 0 : between(0.2, 1.4) * Math.min(1.3, Math.max(0.7, tall / 16));
   if (sigma > 0) ink = blurred(ink, width, height, sigma);
   const heavy = chance(0.5) ? between(0.6, 1.7) : 1;
   const pale = chance(0.4) ? between(0, 90) : 0;

@@ -2,12 +2,17 @@ import { recognisedPage } from '../../../apps/tool-frame/src/recognise/page.ts';
 import { tidy } from '../ocr/score.ts';
 
 /**
- * What a word says, for comparing: only the value of its digits, not which digits they are. WHO writes the
- * point of a number as a low quotation mark, which looks like a comma. All such signs count as one here,
- * unlike in "reader.mjs", where 426 numbers with it can only be right without it.
+ * What a word says, for comparing: only the value of its digits, not which digits they are. All signs that
+ * look like a comma count as one between digits, unlike in "reader.mjs".
  */
 const COMMA = /(?<=\p{Nd})[‚٫٬،,](?=\p{Nd})/gu;
 export const key = (text) => tidy(text.replaceAll(COMMA, ',')).replaceAll(' ', '');
+/**
+ * What stands on the page. WHO types the point of a number as ‚, a low quotation mark. That sign has no
+ * direction, so the text of the file says "٩‚١٣٢٨" where the page shows ١٣٢٨,٩.
+ */
+export const printed = (text) =>
+  text.replaceAll(/\p{Nd}+(?:‚\p{Nd}+)+/gu, (one) => one.split('‚').reverse().join(','));
 export const isEastern = (text) => /[٠-٩]/.test(text);
 export const isWestern = (text) => /[0-9]/.test(text) && !isEastern(text);
 

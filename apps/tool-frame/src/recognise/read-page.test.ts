@@ -94,6 +94,12 @@ describe('readPage', () => {
     },
   );
 
+  test('numbers in ٠ to ٩ come from a reader of their own', { timeout: 30_000 }, async () => {
+    const text = textOf(read(await drawn('arabic-digits')));
+    for (const number of ['١٥/٠١/٢٠١٤', '٣٤٨٢', '٢٧', '٦٩', '١٩٥٨', '٤٨٠٠٠', '٦١٥٠', '٩', '٢١'])
+      expect(text.split(/\s/)).toContain(number);
+  });
+
   test.each([1, 2] as const)(
     'a page that lies on its side or its head is not read, and says so (%i)',
     { timeout: 30_000 },

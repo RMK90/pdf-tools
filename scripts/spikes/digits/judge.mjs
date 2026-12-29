@@ -5,7 +5,7 @@ import { gunzipSync } from 'node:zlib';
 import { seenIn, unpackedNet } from '../../../apps/tool-frame/src/recognise/digit-net.ts';
 import { stripOf } from '../../../apps/tool-frame/src/recognise/digit-strip.ts';
 import { withEasternNumbers } from '../../../apps/tool-frame/src/recognise/digits.ts';
-import { isEastern, isWestern, key, textAt, typed, wordsAt } from './count.mjs';
+import { isEastern, isWestern, key, printed, textAt, typed, wordsAt } from './count.mjs';
 import { pages, sourceBox, states } from './pages.mjs';
 import { fileOf, pictureOf } from './read.mjs';
 
@@ -83,7 +83,7 @@ for (const page of pages.filter((one) => part === undefined || one.part === part
       }
     for (const { text, box } of read.words) {
       const [before, now] = [twice, after].map((one) => textAt(one, box));
-      const wanted = key(text);
+      const wanted = key(printed(text));
       if (wanted === '') continue;
       // A number that the file glues to a word, such as that of a footnote, is counted apart.
       const kind = isEastern(text)

@@ -20,12 +20,12 @@ export interface Layer {
 
 /** Six small layers. Each place of the last sees about two digits, and there are two dots to a place. */
 export const LAYERS: readonly Layer[] = [
-  { from: 1, to: 12, high: 3, wide: 3, pad: 1, pool: [2, 2] },
-  { from: 12, to: 24, high: 3, wide: 3, pad: 1, pool: [2, 1] },
-  { from: 24, to: 40, high: 3, wide: 3, pad: 1, pool: [2, 1] },
-  { from: 40, to: 56, high: 3, wide: 3, pad: 0, pool: [1, 1] },
-  { from: 56, to: 56, high: 1, wide: 3, pad: 0, pool: [1, 1] },
-  { from: 56, to: SIGNS.length, high: 1, wide: 1, pad: 0, pool: [1, 1] },
+  { from: 1, to: 16, high: 3, wide: 3, pad: 1, pool: [2, 2] },
+  { from: 16, to: 32, high: 3, wide: 3, pad: 1, pool: [2, 1] },
+  { from: 32, to: 56, high: 3, wide: 3, pad: 1, pool: [2, 1] },
+  { from: 56, to: 80, high: 3, wide: 3, pad: 0, pool: [1, 1] },
+  { from: 80, to: 80, high: 1, wide: 3, pad: 0, pool: [1, 1] },
+  { from: 80, to: SIGNS.length, high: 1, wide: 1, pad: 0, pool: [1, 1] },
 ];
 export const weightsOf = ({ from, to, high, wide }: Layer): number => from * to * high * wide;
 

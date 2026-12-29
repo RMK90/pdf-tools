@@ -10,9 +10,11 @@ import type { RawLine, RawWord } from './tesseract.ts';
 export type SeeDigits = (cut: Grey, line: LineFacts) => readonly SeenSign[];
 
 /** From 0 to 1, of the least sure sign. Below it, what the engine read stays. */
-const SURE = 0.5;
+const SURE = 0.4;
 /** Where the engine read letters, or nothing at all. */
 const VERY_SURE = 0.9;
+/** A space between two digits, which may stand loose. */
+const SURE_SPACE = 0.75;
 /** From 0 to 100. The engine is surer of nine in ten words of letters, and of few numbers in ٠ to ٩. */
 const DOUBT = 80;
 /** A number that was taken for letters was never taken for more. */
@@ -28,6 +30,37 @@ export function withEasternNumbers(
   lines: readonly RawLine[],
   page: { readonly picture: Grey; readonly slant: number },
   see: SeeDigits,
+): readonly RawLine[] {
+  const known = new Map<string, readonly SeenSign[]>();
+  const seeOnce = (cut: Cut, line: LineFacts) => {
+    const name = [cut.left, cut.top, cut.width, cut.height].join(' ');
+    const seen = known.get(name) ?? see(cut, line);
+    known.set(name, seen);
+    return seen;
+  };
+  const first = withNumbersOf(lines, page, seeOnce, false);
+  // A page mostly writes one kind of digits.
+  const words = first.flatMap((line) => line.words);
+  const before = new Set(lines.flatMap((line) => line.words));
+  const western = words.filter(
+    (word) =>
+      before.has(word) &&
+      word.confidence > DOUBT &&
+      /^\P{L}*[2-8]\P{L}*$/u.test(word.text) &&
+      digits(word.text) > 1,
+  );
+  const eastern = words.filter((word) => !before.has(word) && isSurelyEastern(word.text));
+  return western.length > eastern.length ? withNumbersOf(lines, page, seeOnce, true) : first;
+}
+
+/** Several digits, and one of them drawn like none of 0 to 9. */
+const isSurelyEastern = (text: string) => digits(text) > 1 && /[٢-٤٦-٨۴۶]/.test(text);
+
+function withNumbersOf(
+  lines: readonly RawLine[],
+  page: { readonly picture: Grey; readonly slant: number },
+  see: (cut: Cut, line: LineFacts) => readonly SeenSign[],
+  isStrict: boolean,
 ): readonly RawLine[] {
   const all = lines.flatMap(({ words }) => words);
   const usual = middleOf(all.filter(isWord).map(heightOf)) ?? 30;
@@ -47,11 +80,14 @@ export function withEasternNumbers(
       const bottom = Math.round(Math.max(y1, foot + 0.1 * tall));
       const cut = cutOut(page.picture, page.slant, [x0, top, x1, bottom], others, 0.45 * tall);
       const seen = see(cut, { tall, middle: foot - 0.31 * tall - cut.top });
-      const letters = line.words.filter((word) => !group.includes(word) && isWord(word));
-      const isAtWord = letters.some(
-        ({ bbox }) => x0 - bbox.x1 < 0.2 * tall && bbox.x0 - x1 < 0.2 * tall,
+      const isAtWord = line.words.some(
+        (word) =>
+          !group.includes(word) &&
+          letters(word.text) > 0 &&
+          x0 - word.bbox.x1 < 0.2 * tall &&
+          word.bbox.x0 - x1 < 0.2 * tall,
       );
-      return withNumbers(group, partsOf(seen, cut), { y0, y1, isAtWord });
+      return withNumbers(group, partsOf(mended(seen), cut), { y0, y1, isAtWord, isStrict });
     };
 
     const groups = groupsIn(line.words, tall);
@@ -69,6 +105,7 @@ export function withEasternNumbers(
   });
 }
 
+const digits = (text: string) => text.match(/\p{Nd}/gu)?.length ?? 0;
 const letters = (text: string) => typedText(text).match(/\p{L}/gu)?.length ?? 0;
 const isWord = ({ text, confidence }: RawWord) => confidence > DOUBT && letters(text) > 2;
 const heightOf = ({ bbox }: RawWord) => bbox.y1 - bbox.y0;
@@ -110,6 +147,31 @@ const around = (words: readonly RawWord[]): Box => {
   ];
 };
 
+/**
+ * What the reader mistakes in small print, and what the place says of it: a full stop stands at the left of
+ * a number, so at its right it is a ٠. The one of a year is found the same way when the reader is unsure.
+ */
+function mended(seen: readonly SeenSign[]): SeenSign[] {
+  const isDigit = (one?: SeenSign) => one !== undefined && /\p{Nd}/u.test(one.sign);
+  const whole = seen.filter(
+    ({ sign, sure }, at) =>
+      !(sign === ' ' && sure < SURE_SPACE && isDigit(seen[at - 1]) && isDigit(seen[at + 1])),
+  );
+  return whole.map((one, at) => {
+    if (one.sign !== '.' || !isDigit(whole[at - 1])) return one;
+    const next = whole[at + 1];
+    const isEnd = next === undefined || next.sign === ' ';
+    const isYear =
+      one.sure < VERY_SURE &&
+      whole[at - 1]?.sign === '٢' &&
+      !isDigit(whole[at - 2]) &&
+      isDigit(next) &&
+      isDigit(whole[at + 2]) &&
+      !isDigit(whole[at + 3]);
+    return isEnd || isYear ? { ...one, sign: '٠' } : one;
+  });
+}
+
 /** One part of what was seen, up to the next space: signs, and from where to where on the page. */
 interface Part {
   readonly signs: readonly SeenSign[];
@@ -143,11 +205,13 @@ function partsOf(seen: readonly SeenSign[], { left, width, ...cut }: Cut): Part[
   return parts;
 }
 
-/** From where to where on the page, and whether a word of letters stands right beside it. */
+/** From where to where on the page, whether a word of letters stands right beside it, and what is asked. */
 interface Place {
   readonly y0: number;
   readonly y1: number;
   readonly isAtWord: boolean;
+  /** The page writes 0 to 9 elsewhere, so only what is beyond doubt is taken. */
+  readonly isStrict: boolean;
 }
 
 /** The words of a group with the numbers that were seen in place of what the engine made of them. */
@@ -250,8 +314,21 @@ function numbersIn(
     const sure = isLeader
       ? 1
       : Math.min(...own.filter(({ sign }) => sign !== 'x').map((sign) => sign.sure));
-    if (sure < least || (number === undefined && !isOnlySigns)) return undefined;
-    if (isLookalike(text, engine, group.length === 0 || place.isAtWord)) return undefined;
+    // The engine makes letters of long numbers, but the reader seldom makes a long number of letters.
+    const enough = isDoubted && digits(text) > 2 ? SURE : least;
+    if (sure < enough || (number === undefined && !isOnlySigns)) return undefined;
+    if (place.isStrict && number !== undefined && !(sure >= VERY_SURE && isSurelyEastern(text)))
+      return undefined;
+    // The end of the word before "-19".
+    if (/^(?=.*-)(?:[١٩]+|-)*٠(?:[١٩]+|-)*$/.test(text) && /(?:^|-)٠(?:-|$)/.test(text))
+      return undefined;
+    if (!isLeader && isLookalike(text, group.length === 0 ? undefined : engine, place.isAtWord))
+      return undefined;
+    // One digit is seen in many a word and in numbers in 0 to 9, but the engine never makes much of one.
+    if (parts.length === 1) {
+      if (/^[١٩]$/.test(text) && digits(engine) > 1) return undefined;
+      if (digits(engine) === 0 && text.length < letters(engine) - 1) return undefined;
+    }
     // 0 is drawn as ٥ is, so where the engine is sure of 0 and 1 it knows better.
     const western = asWestern(number ?? '');
     if (!isDoubted && western !== '' && western === engine.replace(/\P{Nd}/gu, ''))
@@ -277,13 +354,15 @@ function numbersIn(
 }
 
 /**
- * A full stop or the dot before a line looks like ٠, and a rule like ١. So does the ا of a word that the
- * engine left out or cut off, with or without the sign after the word.
+ * Full stops, or the dot before a line, look like ٠, and a rule like ١. So does the ا of a word that the
+ * engine cut off. Where it left out print, "engine" is undefined: beside a word that is a letter of it.
  */
-function isLookalike(text: string, engine: string, isAtWord: boolean): boolean {
-  return (
-    text === '٠' || (text === '١' && engine === '|') || (isAtWord && /^[.,]?١[.,]?$/.test(text))
-  );
+function isLookalike(text: string, engine: string | undefined, isAtWord: boolean): boolean {
+  if (text === '٠' || /^[٠.:]{4,}$/.test(text) || (text === '١' && engine === '|')) return true;
+  const isOne = /^[.,]*١[.,]*$/.test(text);
+  if (engine === undefined && isOne) return true;
+  const hasDigit = /\p{Nd}/u.test(engine ?? '');
+  return isAtWord && (isOne || (!hasDigit && /^[.,]*\p{Nd}[.,]*$/u.test(text)));
 }
 
 /** The digits 0 to 9 that a number may be taken for, or '' if one of its digits is like none. */

@@ -32,14 +32,14 @@ const files = {
   cb: { file: /cb4474ar/ },
 };
 const publicPages = [
-  ['choose', 'a76', range(0, 30)],
-  ['choose', 'ca', [20, 25, 30, 41, 55]],
-  ['choose', 'cb', [20, 25, 30, 41, 55]],
-  ['judge', 'a76', range(30, 65)],
+  ['choose', 'a76', range(0, 47)],
+  ['choose', 'ca', [20, 25, 30, 41, 55, ...range(60, 72, 2)]],
+  ['choose', 'cb', [20, 25, 30, 41, 55, ...range(60, 72, 2)]],
+  ['judge', 'a76', range(47, 65)],
   ['judge', 'constitution', range(0, 18)],
   ['judge', 'b144', range(1, 96, 4)],
-  ['judge', 'ca', range(60, 84, 2)],
-  ['judge', 'cb', range(60, 84, 2)],
+  ['judge', 'ca', range(72, 84, 2)],
+  ['judge', 'cb', range(72, 84, 2)],
 ].flatMap(([part, key, numbers]) =>
   numbers.map((page) => ({ part, key, page, id: `${key}-${page}` })),
 );
