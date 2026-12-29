@@ -24,6 +24,9 @@ export function startScan(locale: Locale, labels: ToolLabels, all: readonly Loca
     setup: {
       beforeFile: {
         ready: () => languages.ready(),
+        again: () => {
+          languages.again();
+        },
         end: () => {
           languages.end();
         },

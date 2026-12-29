@@ -132,9 +132,11 @@ for (const locale of toolLocales) {
     await expect(ui.waiting).toHaveText(ui.says('waiting'));
     await expect(ui.second).toHaveCount(0);
 
-    // The line breaks. The file stays, and nothing goes on by itself.
-    for (const route of held.splice(0)) await route.abort();
-    await expect(ui.waiting).toContainText(ui.says('lost'));
+    // The line breaks, also for the second try. The file stays, and nothing goes on by itself.
+    await expect(async () => {
+      for (const route of held.splice(0)) await route.abort();
+      await expect(ui.waiting).toContainText(ui.says('lost'), { timeout: 200 });
+    }).toPass(READ);
     isSlow = false;
     await press(ui.retry);
     await expect(ui.done).toBeFocused(READ);

@@ -23,7 +23,13 @@ import type { Box } from './placement.ts';
 import type { PageEdit, PageNotice, PagesState } from './pages.ts';
 
 /** The last ones are about what a person typed or chose, or what a file holds. The page around the tool never hears of them. */
-export type ToolErrorCode = ErrorCode | 'unsupported-text' | 'unwritable-format' | 'still-there';
+export type ToolErrorCode =
+  | ErrorCode
+  | 'unsupported-text'
+  | 'unwritable-format'
+  | 'still-there'
+  /** A file of the tool itself did not arrive. That has nothing to do with the files of a person. */
+  | 'not-loaded';
 
 /** What goes on the pages, for tools that put things there. */
 export interface StampInput {
@@ -57,6 +63,8 @@ export interface WorkInput {
 export interface ToolState {
   /** Whether people wait for what the tool needs, which a slow connection can take a while to bring. */
   readonly isLoading?: boolean;
+  /** What the tool needs did not arrive, also with a second try. "retry" asks for it again. */
+  readonly notLoaded?: boolean;
   readonly files: readonly FileEntry[];
   readonly job: JobState;
   /** The pages of the file, for tools that show them. Known once the file is open. */
@@ -427,6 +435,8 @@ export interface ToolModel {
   edit(): void;
   /** Forgets all files. */
   restart(): void;
+  /** Asks again for what the tool needs and did not get. The files that wait for it then open. */
+  retry(): void;
 }
 
 /** Pictures of the pages of the file. Kept apart from the state, as they arrive one by one. */

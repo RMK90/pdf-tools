@@ -26,8 +26,11 @@ export interface ScanLanguageChoice {
  * shape. Its sentences come with its texts.
  */
 export interface ScanMode {
-  /** Above the file field: which languages are read, and whether they are there. */
-  readonly Languages: ComponentType;
+  /**
+   * Above the file field: which languages are read, and whether they are there. The tool has a button
+   * of its own to try again when more than a language is lost, and it asks for the languages as well.
+   */
+  readonly Languages: ComponentType<{ readonly isToolLost: boolean }>;
   /** In place of the tool while a file waits for a language. Shows nothing once it is there. */
   readonly Waiting: ComponentType;
   /** Beside the button that ends the work, and what that button says. */

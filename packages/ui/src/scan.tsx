@@ -27,7 +27,7 @@ export function scanMode({ locale, labels, languages, others }: Setup): ScanMode
   };
   const known = { says, languages, others, nameOf };
   return {
-    Languages: () => <Languages {...known} />,
+    Languages: ({ isToolLost }) => <Languages {...known} isToolLost={isToolLost} />,
     Waiting: () => <Waiting {...known} />,
     Pages: ({ pages: { done, total } }) => <p class="hint">{says('read', { done, total })}</p>,
     stop: says('stop'),
@@ -63,7 +63,13 @@ function useLanguages(languages: ScanLanguageChoice) {
   return state;
 }
 
-function Languages({ says, languages, others, nameOf }: Known) {
+function Languages({
+  says,
+  languages,
+  others,
+  nameOf,
+  isToolLost,
+}: Known & { readonly isToolLost: boolean }) {
   const { locale } = useLanguage();
   const { own, second, status } = useLanguages(languages);
   const id = useId();
@@ -82,7 +88,7 @@ function Languages({ says, languages, others, nameOf }: Known) {
                 ? says('loading')
                 : null}
         </span>
-        {status === 'failed' && <Retry {...{ says, languages }} />}
+        {status === 'failed' && !isToolLost && <Retry {...{ says, languages }} />}
       </div>
       <div class="scan-second">
         <label for={id}>{says('second')}</label>

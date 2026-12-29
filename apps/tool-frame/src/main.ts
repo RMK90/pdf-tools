@@ -20,6 +20,7 @@ import { fillsWindow, mountTool, unmountTool, type IdPhotoMode } from '@pdf-tool
 import { loadWords } from 'virtual:words';
 import { nextTools } from './next.ts';
 import { readStampPicture } from './pictures/decode.ts';
+import { look, prepareLook } from './pictures/look.ts';
 import { pageFonts } from './page-fonts.ts';
 import { operations } from './operations.ts';
 import { statusOf } from './status.ts';
@@ -138,12 +139,10 @@ function show(
     startEngine: () => (session = startEngine(engineFor(tool.run))),
     ...scan?.setup,
     operate: operationOf(tool, scan),
-    ...(takesPictures(tool)
-      ? { readPicture: async (file: File) => (await import('./pictures/look.ts')).look(file) }
-      : {}),
+    ...(takesPictures(tool) ? { readPicture: look } : {}),
   });
   if (takesPictures(tool)) {
-    void import('./pictures/look.ts').then(({ prepareLook }) => prepareLook());
+    void prepareLook();
   }
   // Phones have less memory for a page than computers. They are told by how they are operated.
   const isPhone = matchMedia('(hover: none) and (pointer: coarse)').matches;
@@ -303,7 +302,9 @@ function reportHeight(workspace: Workspace, hasPanel: boolean): () => void {
     const isEmpty =
       !(__DIAGNOSTICS__ && hasPanel) &&
       workspace.state.files.length === 0 &&
-      workspace.state.job.type === 'idle';
+      workspace.state.job.type === 'idle' &&
+      // So does the sentence that the tool did not load, with its button.
+      workspace.state.notLoaded !== true;
     if (fillsWindow(workspace.state)) {
       if (last !== 'fill') tellShell({ type: 'fill' });
       last = 'fill';

@@ -198,6 +198,71 @@ describe('the page', () => {
     expect(read(...lines)).toBe(rows.join('\n'));
   });
 
+  describe('a large first letter', () => {
+    const lines = [
+      'nce upon a time there was a boat',
+      'that went out every morning, and',
+      'came back in the evening with no',
+    ];
+    const last = 'fish at all, since nobody had a net';
+    /** Lines 11 points apart, the first three beside a letter that stands on the third. */
+    const page = (first: SeenLine[], left = 72) => [
+      ...first,
+      ...lines.map((seen, at) => ({ seen, left, y: 100 + at * 11 })),
+      { seen: last, y: 133 },
+    ];
+
+    test('begins the first line, and draws no other into it', () => {
+      const text = [`O${lines[0] ?? ''}`, ...lines.slice(1), last].join('\n');
+      expect(read(...page([{ seen: 'O', y: 122, size: 42 }]))).toBe(text);
+      // Some files write it last.
+      const [first, ...others] = page([{ seen: 'O', y: 122, size: 42 }]);
+      expect(read(...others, first ?? '')).toBe(text);
+    });
+
+    test('also from the right, in Arabic', () => {
+      const text = [
+        'كان في قديم الزمان مركب صغير',
+        'يخرج كل صباح إلى البحر الكبير',
+        'ثم يعود في المساء ولا سمك فيه',
+      ];
+      const rows = text.map((line, at) => ({
+        seen: mirrored(at === 0 ? line.slice(1) : line),
+        left: 200 - (at === 0 ? line.length - 1 : line.length) * 5,
+        y: 100 + at * 11,
+      }));
+      expect(read({ seen: 'ك', left: 201, y: 122, size: 42 }, ...rows)).toBe(text.join('\n'));
+    });
+
+    test('the room beside it is a space only if it can be a word', () => {
+      const apart = (first: string, rest: string) =>
+        read(
+          { seen: first, y: 111, size: 24 },
+          { seen: rest, left: 65, y: 100 },
+          { seen: 'that went out every morning, and', left: 65, y: 111 },
+          { seen: last, y: 122 },
+        ).split('\n')[0];
+      expect(apart('T', 'here was a boat')).toBe('There was a boat');
+      expect(apart('A', 'boat went out')).toBe('A boat went out');
+    });
+
+    test('a sign in front of a note is one too, but no line above it takes it', () => {
+      const above = 'This line goes over the whole width';
+      const [title, ...rest] = read(
+        { seen: above, y: 89 },
+        ...page([{ seen: '▲', y: 122, size: 42 }]),
+      ).split('\n');
+      expect(title).toBe(above);
+      expect(rest).toEqual([`▲${lines[0] ?? ''}`, ...lines.slice(1), last]);
+    });
+
+    test('letters of a large word and brackets around lines are none', () => {
+      const first = lines[0] ?? '';
+      expect(read(...page([{ seen: 'ON', y: 122, size: 42 }], 100)).split('\n')[0]).toBe(first);
+      expect(read(...page([{ seen: '{', y: 122, size: 42 }])).split('\n')[0]).toBe(first);
+    });
+  });
+
   test('lines are read from the top, whatever order the file has', () => {
     expect(read({ seen: 'second', y: 200 }, { seen: 'first', y: 100 })).toBe('first\nsecond');
   });

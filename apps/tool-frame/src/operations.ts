@@ -17,7 +17,8 @@ import { planCrops } from './cropping.ts';
 import { checked } from './checked.ts';
 import { resultName } from './names.ts';
 import { pageSuffix, partSuffix } from './split-plan.ts';
-import { hasCanvasInWorkers, keepEncoder } from './pictures/connect.ts';
+import { compressImage, convertImage, cropImage } from './pictures/batch.ts';
+import { hasCanvasInWorkers, keepEncoder, prepare } from './pictures/connect.ts';
 import { imagesToPdf, resizeImage } from './pictures/operations.ts';
 import { batesStamps, stampPlanners, type StampPlanner } from './stamping.ts';
 import type { LocalOperation, NamedBlob, Output, Task, WorkspaceSetup } from './workspace.ts';
@@ -31,8 +32,8 @@ export const operations: Readonly<
 > = {
   'images-to-pdf': imagesToPdf,
   'resize-image': { local: resizeImage, prepare: keepEncoder },
-  'convert-image': onDemand(async () => (await import('./pictures/batch.ts')).convertImage, true),
-  'compress-image': onDemand(async () => (await import('./pictures/batch.ts')).compressImage),
+  'convert-image': withPictures(convertImage, true),
+  'compress-image': withPictures(compressImage),
 
   'pdf-to-images': async (engine, task, onProgress) => {
     const { id, name, pages } = onePdf(task);
@@ -189,7 +190,7 @@ export const operations: Readonly<
     return done;
   },
 
-  'crop-image': onDemand(async () => (await import('./pictures/batch.ts')).cropImage, true),
+  'crop-image': withPictures(cropImage, true),
 
   'pdf-to-text': async (engine, task, onProgress) => {
     const { id, name } = oneFile(task);
@@ -324,18 +325,11 @@ async function checkStripped(engine: RemoteEngine, task: Task, file: Blob): Prom
   await checked(engine, file, { without }, oneFile(task).id);
 }
 
-/** Work on pictures whose code only the tools that need it load. */
-function onDemand(
-  load: () => Promise<LocalOperation>,
-  writesJpeg = false,
-): WorkspaceSetup['operate'] {
+/** Work on pictures. Its worker and the encoder for JPG are loaded only by the tools that need them. */
+function withPictures(local: LocalOperation, writesJpeg = false): WorkspaceSetup['operate'] {
   return {
-    local: async (...given) => (await load())(...given),
-    prepare: async () => {
-      await load();
-      const { prepare } = await import('./pictures/connect.ts');
-      await Promise.all([prepare(), writesJpeg ? keepEncoder() : undefined]);
-    },
+    local,
+    prepare: () => Promise.all([prepare(), writesJpeg ? keepEncoder() : undefined]),
     isApart: hasCanvasInWorkers,
   };
 }

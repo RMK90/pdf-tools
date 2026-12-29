@@ -79,6 +79,22 @@ test('whoever waits goes on waiting when it fails, until a later try succeeds', 
   });
 });
 
+test('the next try of the whole tool asks for them only if they are lost', async () => {
+  await languages.ready();
+  languages.again();
+  expect(load).toHaveBeenCalledTimes(1);
+  load.mockImplementationOnce(() => Promise.reject(new Error('offline')));
+  languages.choose('ar');
+  await vi.waitFor(() => {
+    expect(languages.state.status).toBe('failed');
+  });
+  languages.again();
+  await vi.waitFor(() => {
+    expect(languages.state.status).toBe('ready');
+  });
+  expect(load).toHaveBeenLastCalledWith(['en', 'ar']);
+});
+
 test('the end frees what was loaded', async () => {
   await languages.ready();
   languages.end();

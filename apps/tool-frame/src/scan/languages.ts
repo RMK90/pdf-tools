@@ -71,6 +71,11 @@ export class ScanLanguages implements ScanLanguageChoice {
     this.#start();
   }
 
+  /** With the next try of the whole tool. */
+  again(): void {
+    if (this.#state.status === 'failed') this.#start();
+  }
+
   /** Loads them if nothing has yet. */
   ready(): Promise<void> {
     if (this.#state.status === 'waiting') this.#start();

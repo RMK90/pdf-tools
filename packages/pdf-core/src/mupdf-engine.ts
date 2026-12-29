@@ -31,7 +31,7 @@ import { lockOptions, preparedPassword, protectionOptions } from './protection.t
 import { drawStamp, stampPages } from './stamp/index.ts';
 import { mapFonts } from './text/font-set.ts';
 import { loadFonts, type TextFonts } from './text/fonts.ts';
-import { lettersOf } from './text/letters.ts';
+import { namedLettersOf } from './text/letters.ts';
 import { shapeText } from './text/shape.ts';
 
 /** Calls that need a part fail without it: it loads only in the tools that need it. */
@@ -252,7 +252,7 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
       guard(() => {
         const page = get(id).loadPage(index);
         try {
-          return lettersOf(page);
+          return namedLettersOf(mupdf, page);
         } finally {
           page.destroy();
         }

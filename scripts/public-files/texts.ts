@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import * as mupdf from 'mupdf';
-import { lettersOf } from '../../packages/pdf-core/src/text/letters.ts';
+import { namedLettersOf } from '../../packages/pdf-core/src/text/letters.ts';
 import { readPage, textOf } from '../../packages/reading/src/index.ts';
 
 /**
@@ -20,9 +20,9 @@ function textsOf(name: string): string[] {
   const bytes = new Uint8Array(readFileSync(path.join(files, name)));
   const document = mupdf.Document.openDocument(bytes, 'application/pdf');
   return Array.from({ length: document.countPages() }, (_, at) => {
-    const page = document.loadPage(at);
+    const page = document.loadPage(at) as mupdf.PDFPage;
     try {
-      return textOf(readPage(lettersOf(page)));
+      return textOf(readPage(namedLettersOf(mupdf, page)));
     } finally {
       page.destroy();
     }

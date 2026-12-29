@@ -10,9 +10,10 @@ import arabicBoldFont from '@expo-google-fonts/vazirmatn/700Bold/Vazirmatn_700Bo
 import latinBoldFont from '@expo-google-fonts/noto-sans/700Bold/NotoSans_700Bold.ttf?url';
 import wasmUrl from 'mupdf/wasm?url';
 import type { EngineSession, FontSet } from './index.ts';
+import { fetchWhole, isWholeFont, signOfLife, watchQuiet } from './load-file.ts';
 import { connectEngine } from './remote.ts';
 import { connectThumbnails } from './thumbnail-service.ts';
-import type { EngineLoad, WorkerCompiled, WorkerStart } from './worker-messages.ts';
+import type { EngineLoad, WorkerSays, WorkerStart } from './worker-messages.ts';
 
 /**
  * What every worker needs, kept once it has been fetched. A worker stopped by a cancel is replaced
@@ -32,10 +33,7 @@ const fonts = new Map<string, Promise<Blob>>();
 function font(url: string): Promise<Blob> {
   const known = fonts.get(url);
   if (known !== undefined) return known;
-  const loading = fetch(url).then((response) => {
-    if (!response.ok) throw new Error('A font did not load');
-    return response.blob();
-  });
+  const loading = fetchWhole(url, isWholeFont);
   fonts.set(url, loading);
   loading.catch(() => fonts.delete(url));
   return loading;
@@ -62,9 +60,7 @@ function keepScript(source: string): Promise<string> {
   if (import.meta.env.DEV) return Promise.resolve(source);
   const known = scripts.get(source);
   if (known !== undefined) return known;
-  const script = fetch(source)
-    .then((response) => response.blob())
-    .then((blob) => URL.createObjectURL(blob));
+  const script = fetchWhole(source).then((blob) => URL.createObjectURL(blob));
   scripts.set(source, script);
   // Try again on the next start, for instance once the network is back.
   script.catch(() => scripts.delete(source));
@@ -80,35 +76,79 @@ const workerUrls = { small: workerUrl, more: moreWorkerUrl, text: textWorkerUrl 
 
 /** Starts a worker and loads the engine into it. Call it on first use, not on page load. */
 export function startEngine(kind: EngineKind = 'small'): EngineSession {
-  // Calls wait here until the worker exists. Answers and failures come from the worker itself.
-  const waiting: [unknown, Transferable[]][] = [];
+  /** Calls wait here until the worker has the engine, so that a second worker can take them over. */
+  let waiting: [unknown, Transferable[]][] | undefined = [];
   const events = new EventTarget();
   const relay = (event: Event) => events.dispatchEvent(new MessageEvent(event.type, event));
   let worker: Worker | undefined;
+  let stopWatching = () => {};
   let ended = false;
 
-  keepScript(workerUrls[kind]).then(
-    (url) => {
+  const stop = () => {
+    stopWatching();
+    worker?.terminate();
+    worker = undefined;
+  };
+  const notLoaded = () => {
+    if (!ended) events.dispatchEvent(new Event('not-loaded'));
+  };
+
+  const start = (again: boolean) => {
+    const source = workerUrls[kind];
+    keepScript(source).then((url) => {
       if (ended) return;
-      worker = new Worker(url, { type: 'module' });
-      worker.addEventListener('error', relay);
-      worker.addEventListener('message', (event: MessageEvent<Partial<WorkerCompiled>>) => {
-        if (event.data.wasm instanceof WebAssembly.Module) {
-          wasm ??= event.data.wasm;
-          load ??= event.data.load;
-        } else relay(event);
+      const current = new Worker(url, { type: 'module' });
+      worker = current;
+      /** The file did not come, or came broken. Asked for once more by itself. */
+      const failed = () => {
+        stop();
+        if (again) notLoaded();
+        else start(true);
+      };
+      let runs = false;
+      current.addEventListener('error', (event) => {
+        if (runs) {
+          relay(event);
+          return;
+        }
+        // The script itself is broken, so the one that was kept is of no use.
+        scripts.delete(source);
+        failed();
       });
-      const start: WorkerStart = { wasm: wasm ?? new URL(wasmUrl, location.href).href };
-      worker.postMessage(start);
-      for (const [message, transfer] of waiting.splice(0)) worker.postMessage(message, transfer);
-    },
-    () => events.dispatchEvent(new Event('error')),
-  );
+      current.addEventListener('message', (event: MessageEvent<Partial<WorkerSays>>) => {
+        const says = event.data;
+        if (says.start === undefined) {
+          relay(event);
+          return;
+        }
+        runs = true;
+        // What it says of the last bytes can come after it has begun to work.
+        if (waiting === undefined) return;
+        stopWatching();
+        if (says.start === 'loading') {
+          signOfLife();
+          stopWatching = watchQuiet(failed);
+        } else if (says.start === 'not-loaded') {
+          failed();
+        } else if (says.start === 'ready') {
+          const { compiled } = says as Extract<WorkerSays, { start: 'ready' }>;
+          wasm ??= compiled?.wasm;
+          load ??= compiled?.load;
+          const calls = waiting;
+          waiting = undefined;
+          for (const [message, transfer] of calls) current.postMessage(message, transfer);
+        }
+      });
+      const message: WorkerStart = { wasm: wasm ?? new URL(wasmUrl, location.href).href, again };
+      current.postMessage(message);
+    }, notLoaded);
+  };
+  start(false);
 
   const port = {
     postMessage: (message: unknown, transfer: Transferable[]) => {
-      if (worker === undefined) waiting.push([message, transfer]);
-      else worker.postMessage(message, transfer);
+      if (waiting === undefined) worker?.postMessage(message, transfer);
+      else waiting.push([message, transfer]);
     },
     addEventListener: (type: string, listener: (event: Event) => void) => {
       events.addEventListener(type, listener);
@@ -119,7 +159,7 @@ export function startEngine(kind: EngineKind = 'small'): EngineSession {
     thumbnails: connectThumbnails(port),
     end: () => {
       ended = true;
-      worker?.terminate();
+      stop();
     },
   };
 }
