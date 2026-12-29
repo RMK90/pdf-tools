@@ -84,6 +84,12 @@ describe('what was recognised comes out again', () => {
       );
   });
 
+  test.each([-1, -0.6, 0.6, 1])('a page that leans by %d degrees: every line', async (slant) => {
+    const recognised = recognisedAs(laidOut([STUDY_LINE, STUDY_LINE, STUDY_LINE], { slant }));
+    const { bytes } = await done(layerCase('arabic').make(), recognised);
+    expect(textOf(bytes)[0]?.split('\n')).toEqual([STUDY_LINE, STUDY_LINE, STUDY_LINE]);
+  });
+
   test('digits of both kinds, vowel marks and brackets', async () => {
     const lines = textOf((await doneCase('hard')).bytes)[0]?.split('\n');
     expect(lines).toEqual(linesOf(layerCase('hard').recognised));
@@ -112,7 +118,8 @@ describe('the words lie on the print', () => {
       const [x, y] = onPage(read, [(left + right) / 2, (top + bottom) / 2]);
       const across = (quad[0] + quad[2] + quad[4] + quad[6]) / 4;
       const down = (quad[1] + quad[3] + quad[5] + quad[7]) / 4;
-      expect(Math.hypot(across - x, down - y)).toBeLessThan(2);
+      // A line that leans a little stands level, at most half its height of 14 points from the print.
+      expect(Math.hypot(across - x, down - y)).toBeLessThan(name === 'slanted' ? 7 : 2);
       const wide = Math.hypot(quad[2] - quad[0], quad[3] - quad[1]);
       expect(Math.abs(wide - (right - left))).toBeLessThan(2);
     }
@@ -141,7 +148,7 @@ test('words that were taken for one line, but stand above each other, stay where
   expect(bottom).toBeLessThan(40);
 });
 
-test('a small sign high above the line passes the check', async () => {
+test('a small sign high above the line passes the check', () => {
   const page = laidOut(['The reader ’ and more']);
   const [line] = page.lines;
   if (line === undefined) throw new Error('No line');

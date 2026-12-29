@@ -26,6 +26,12 @@ const MOST_SHRUNK = 0.5;
  */
 const LEVEL = { ltr: 2.5, rtl: 5 } as const;
 
+/**
+ * A whole line stands level where the print at its ends is at most so far off, in shares of its height. All
+ * readers find such a line in one piece.
+ */
+const DRIFT = 0.5;
+
 type Point = readonly [x: number, y: number];
 
 export interface Layer {
@@ -59,8 +65,13 @@ export function layerOf(
     const isLevel = Math.abs(page.slant) <= LEVEL[line.direction];
     const angle = isLevel ? 0 : (page.slant * Math.PI) / 180;
     const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
-    for (const { x, baseline, size, stretch, letters } of placed(line, isTaken)) {
-      const [left, down] = onPage(page, [x, baseline]);
+    const [from, , to] = line.box;
+    for (const { x, width, baseline, size, stretch, letters } of placed(line, isTaken)) {
+      const drift = (Math.abs(Math.sin((page.slant * Math.PI) / 180)) * (to - from)) / 2;
+      // What stands level is as high as the print is in its middle.
+      const middle = drift <= DRIFT * size ? (from + to) / 2 : x + width / 2;
+      const [left, start] = onPage(page, [x, baseline]);
+      const down = isLevel ? onPage(page, [middle, baseline])[1] : start;
       // From a sign, which grows up, to the page as it shows, which grows down.
       const upright: mupdf.Matrix = [size * cos, size * sin, size * sin, -size * cos, left, down];
       const matrix = mu.Matrix.concat(upright, toPaper).map(number).join(' ');
@@ -75,6 +86,7 @@ export function layerOf(
 
 interface Placed {
   readonly x: number;
+  readonly width: number;
   readonly baseline: number;
   readonly size: number;
   /** How much wider than usual its signs are. */
@@ -110,6 +122,7 @@ function placed(line: RecognisedLine, isTaken: (word: RecognisedWord) => boolean
     const isOnLine = baseline + BELOW * size >= top && baseline - ABOVE * size <= bottom;
     return {
       x: left,
+      width: end - left,
       baseline: isOnLine ? baseline : bottom,
       size,
       stretch: (end - left) / (Math.max(signs, 1) * SIGN_WIDTH * size),
