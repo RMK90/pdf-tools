@@ -42,6 +42,9 @@
    */
   --frame-languages-block-size: calc(var(--frame-empty-block-size) + 14rem);
   --frame-languages-block-size-wide: calc(var(--frame-empty-block-size) + 9.5rem);
+  /* And with the choice to read a scan, which is one line and a hint. */
+  --frame-choice-block-size: calc(var(--frame-empty-block-size) + 7rem);
+  --frame-choice-block-size-wide: calc(var(--frame-empty-block-size) + 5rem);
   /* The box of the page grid. Fixed, so that the frame does not grow with the number of pages. */
   --page-grid-block-size: 28rem;
   /* The box of one large page, for the same reason. */

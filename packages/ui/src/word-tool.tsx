@@ -1,11 +1,12 @@
 import { createSays, isolate, type ToolLabels } from '@pdf-tools/i18n/words';
 import { useId, useMemo, useState } from 'preact/hooks';
 import { useIsBeside } from './media.ts';
-import type { MadeWord, ToolModel, WordSight } from './model.ts';
+import type { MadeWord, NoWord, ToolModel, WordSight } from './model.ts';
 import type { PageShape, PagesState } from './pages.ts';
 import { PageStage } from './page-stage.tsx';
 import { formatRanges } from './ranges.ts';
 import { useLanguage } from './text.tsx';
+import type { WordRow, WordScanMode } from './word-scan-mode.ts';
 import { Workspace } from './workspace.tsx';
 
 /** The sentences of this tool come with its texts. */
@@ -21,48 +22,48 @@ export interface Before {
   readonly open: (tool: string) => void;
 }
 
-/** Of the tool that reads text from images. A site without it shows no way to it. */
-const READER = 'ocr';
 const FLATTENER = 'flatten';
 
-/** One kind of thing, and the pages that have it. */
-interface Row {
-  readonly name: 'scans' | 'forms' | 'unreadable' | 'differs' | 'tables';
-  readonly pages: readonly number[];
-  /** What can be done about it, and with which tool. */
-  readonly way?: { readonly says: 'readFirst' | 'flattenFirst'; readonly tool: string };
-}
-
-const waysOf = { scans: READER, forms: FLATTENER } as const;
-const rowsOf = (found: Pick<WordSight, 'scans' | 'forms' | 'unreadable'>): Row[] => [
-  { name: 'scans', pages: found.scans, way: { says: 'readFirst', tool: waysOf.scans } },
-  { name: 'forms', pages: found.forms, way: { says: 'flattenFirst', tool: waysOf.forms } },
-  { name: 'unreadable', pages: found.unreadable },
-];
-
-interface PagesProps {
-  readonly model: Pick<ToolModel, 'pageImages'>;
-  readonly shapes: readonly PageShape[];
+interface Known {
+  readonly model: Pick<ToolModel, 'pageImages' | 'restart'>;
   readonly labels: ToolLabels;
   readonly before: Before;
+  /** Undefined in a build that reads no scans. */
+  readonly scan: WordScanMode | undefined;
+}
+
+interface PagesProps extends Known {
+  readonly shapes: readonly PageShape[];
+}
+
+/** For pages without text, unless they are read anyway. */
+function ScanWay({ scan, model }: Pick<Known, 'scan' | 'model'>) {
+  if (scan === undefined || scan.choice.isOn) return null;
+  return (
+    <scan.Again
+      onAgain={() => {
+        model.restart();
+      }}
+    />
+  );
 }
 
 /**
  * The page beside the words, and the rows that lead to pages. On a phone the page opens below the row
  * that was tapped, and a second tap closes it.
  */
-function usePages({ model, shapes, labels, before }: PagesProps) {
+function usePages({ model, shapes, labels, before, scan }: PagesProps) {
   const isBeside = useIsBeside();
   const says = useSays(labels);
   const id = useId();
   const [page, setPage] = useState(0);
-  const [shown, setShown] = useState<Row['name']>();
+  const [shown, setShown] = useState<string>();
   const view = (
     <PageStage shapes={shapes} images={model.pageImages} page={page} onPage={setPage}>
       {undefined}
     </PageStage>
   );
-  const show = ({ name, pages }: Row) => {
+  const show = ({ name, pages }: WordRow) => {
     if (shown !== name) {
       setShown(name);
       setPage(pages[0] ?? 0);
@@ -71,23 +72,35 @@ function usePages({ model, shapes, labels, before }: PagesProps) {
       setPage((now) => pages.find((one) => one > now) ?? pages[0] ?? 0);
     } else setShown(undefined);
   };
-  const way = ({ way: found }: Row) => {
-    const name = found && before.nameOf(found.tool);
-    return (
-      found !== undefined &&
-      name !== undefined && (
+  const flattener = before.nameOf(FLATTENER);
+  const rowsOf = (
+    { scans, forms, unreadable }: Pick<WordSight, 'scans' | 'forms' | 'unreadable'>,
+    aboutScans = says('scans'),
+  ): WordRow[] => [
+    {
+      name: 'scans',
+      text: aboutScans,
+      pages: scans,
+      way: <ScanWay scan={scan} model={model} />,
+    },
+    {
+      name: 'forms',
+      text: says('forms'),
+      pages: forms,
+      way: flattener !== undefined && (
         <Way
-          says={says(found.says)}
-          name={name}
-          tool={found.tool}
+          says={says('flattenFirst')}
+          name={flattener}
+          tool={FLATTENER}
           onOpen={() => {
-            before.open(found.tool);
+            before.open(FLATTENER);
           }}
         />
-      )
-    );
-  };
-  const list = (all: readonly Row[]) => (
+      ),
+    },
+    { name: 'unreadable', text: says('unreadable'), pages: unreadable },
+  ];
+  const list = (all: readonly WordRow[]) => (
     <ul class="word-rows">
       {all
         .filter(({ pages }) => pages.length > 0)
@@ -101,7 +114,7 @@ function usePages({ model, shapes, labels, before }: PagesProps) {
                 show(row);
               }}
             >
-              <span>{says(row.name)}</span>
+              <span>{row.text}</span>
               <span class="hint" id={`${id}${row.name}`}>
                 {says('pages', {
                   count: row.pages.length,
@@ -109,13 +122,13 @@ function usePages({ model, shapes, labels, before }: PagesProps) {
                 })}
               </span>
             </button>
-            {way(row)}
+            {row.way}
             {!isBeside && row.name === shown && <div class="workspace-stage">{view}</div>}
           </li>
         ))}
     </ul>
   );
-  return { isBeside, says, view, list, way };
+  return { isBeside, says, view, list, rowsOf };
 }
 
 interface WayProps {
@@ -152,15 +165,17 @@ interface Props extends Omit<PagesProps, 'shapes'> {
 
 /** What the Word file will not have, beside the page. See docs/tools/pdf-to-word.md. */
 export function WordTool({ pages, sight, ...props }: Props) {
-  const { isBeside, says, view, list, way } = usePages({ ...props, shapes: pages.shapes });
+  const { model, scan } = props;
+  const { isBeside, says, view, list, rowsOf } = usePages({ ...props, shapes: pages.shapes });
   const isDone = sight?.isDone === true;
-  const rows = sight === undefined ? [] : rowsOf(sight);
-  const [scans] = rows;
+  const readsScans = scan?.choice.isOn === true;
+  const rows = sight === undefined ? [] : rowsOf(sight, readsScans ? scan.willRead : undefined);
   const hasRows = rows.some((row) => row.pages.length > 0);
-  const nothingToEdit = hasNothingToEdit(sight);
+  const nothingToEdit = !readsScans && hasNothingToEdit(sight);
   const side = (
     <div class="inspect word" data-looked={isDone}>
       <p>{says('text')}</p>
+      {readsScans && sight !== undefined && sight.scans.length > 0 && <p>{scan.aboutImages}</p>}
       {/* Said once, when it is known. */}
       <p class="word-says" role="status">
         {isDone &&
@@ -180,7 +195,7 @@ export function WordTool({ pages, sight, ...props }: Props) {
         </div>
       )}
       {nothingToEdit
-        ? scans !== undefined && scans.pages.length > 0 && way(scans)
+        ? sight !== undefined && sight.scans.length > 0 && <ScanWay scan={scan} model={model} />
         : hasRows && (
             <section class="inspect-group">
               <h2>{says('found')}</h2>
@@ -202,19 +217,31 @@ export function WordResult({
   report,
   ...props
 }: Omit<PagesProps, 'shapes'> & { readonly report: MadeWord; readonly pages: PagesState }) {
-  const { isBeside, says, view, list } = usePages({ ...props, shapes: props.pages.shapes });
-  const checked: Row[] = [
-    { name: 'differs', pages: report.differs },
-    { name: 'tables', pages: report.tables },
+  const { isBeside, says, view, list, rowsOf } = usePages({
+    ...props,
+    shapes: props.pages.shapes,
+  });
+  const { scan } = props;
+  const { reading } = report;
+  const isRead = scan !== undefined && reading !== undefined;
+  const checked: WordRow[] = [
+    ...(isRead ? scan.rowsOf(reading) : []),
+    { name: 'differs', text: says('differs'), pages: report.differs },
+    { name: 'tables', text: says('tables'), pages: report.tables },
   ];
-  const missing = rowsOf(report);
+  // What became of those that had to be read is said above.
+  const said = new Set(
+    reading && [...reading.unread, ...reading.notReached, ...reading.withoutWords],
+  );
+  const missing = rowsOf({ ...report, scans: report.scans.filter((page) => !said.has(page)) });
   const side = (
     <div class="inspect word" data-checked="">
       <p>
-        {`${says('compared')} `}
+        {`${isRead ? scan.compared : says('compared')} `}
         {report.differs.length === 0 && says('same')}
       </p>
       {list(checked)}
+      {isRead && <scan.Digits reading={reading} />}
       {missing.some(({ pages }) => pages.length > 0) && (
         <section class="inspect-group">
           <h3>{says('found')}</h3>
@@ -222,6 +249,7 @@ export function WordResult({
         </section>
       )}
       <p class="hint">{says('text')}</p>
+      {isRead && <p class="hint">{scan.aboutImages}</p>}
       {isBeside && <p class="hint">{says('shown')}</p>}
     </div>
   );
@@ -230,27 +258,18 @@ export function WordResult({
 }
 
 /** Why there is no Word file, and what to do first. */
-export function WordRefusal(props: {
-  readonly why: 'pictures' | 'empty';
-  readonly labels: ToolLabels;
-  readonly before: Before;
-}) {
-  const { why, labels, before } = props;
+export function WordRefusal({
+  report: { why, reading },
+  labels,
+  ...props
+}: Omit<Known, 'before'> & { readonly report: NoWord }) {
   const says = useSays(labels);
-  const name = why === 'pictures' ? before.nameOf(READER) : undefined;
+  const { scan } = props;
+  if (scan !== undefined && reading !== undefined) return <p>{scan.noWords}</p>;
   return (
     <>
       <p>{says(why === 'pictures' ? 'onlyScans' : 'empty')}</p>
-      {name !== undefined && (
-        <Way
-          says={says('readFirst')}
-          name={name}
-          tool={READER}
-          onOpen={() => {
-            before.open(READER);
-          }}
-        />
-      )}
+      {why === 'pictures' && <ScanWay {...props} />}
     </>
   );
 }

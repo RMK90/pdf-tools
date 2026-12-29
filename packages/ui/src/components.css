@@ -2505,6 +2505,11 @@ html:has(.files-sheet[open]) {
   opacity: 0.6;
 }
 
+/* Whether a file is a scan, above its field (docs/tools/scan-to-word.md). */
+.scan-choice {
+  margin-block-end: var(--space-3);
+}
+
 /* The languages of a scan, above the field for the file (docs/tools/ocr.md). */
 .scan-languages {
   display: grid;

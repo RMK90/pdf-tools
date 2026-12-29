@@ -100,14 +100,17 @@ test('a file with text on every page is converted as always', async () => {
   const output = await work(read);
   expect(read).not.toHaveBeenCalled();
   expect(output).toMatchObject({ name: 'scan.docx', report: { type: 'word', scans: [] } });
-  expect(output.report).not.toHaveProperty('reading');
+  expect(output).not.toHaveProperty('report.reading');
 });
 
 test('whoever stops it gets the pages that were read', async () => {
   states = ['none', 'none', 'none'];
   word = made({ scans: [1, 2] });
   const onProgress = vi.fn((_share: number, pages?: { readonly done: number }) => {
-    if (pages?.done === 1) setTimeout(() => stop.abort());
+    if (pages?.done === 1)
+      setTimeout(() => {
+        stop.abort();
+      });
   });
   expect(await work(reads(page(0), undefined), onProgress)).toMatchObject({
     report: { reading: { read: [0], notReached: [1, 2] } },
@@ -116,7 +119,11 @@ test('whoever stops it gets the pages that were read', async () => {
 });
 
 test('nobody gets anything after it was cancelled', async () => {
-  const onProgress = vi.fn(() => setTimeout(() => cancel.abort()));
+  const onProgress = vi.fn(() => {
+    setTimeout(() => {
+      cancel.abort();
+    });
+  });
   await expect(work(reads(undefined), onProgress)).rejects.toThrow();
   expect(toWord).not.toHaveBeenCalled();
 });

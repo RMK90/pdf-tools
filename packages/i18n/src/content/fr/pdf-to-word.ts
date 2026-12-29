@@ -23,6 +23,7 @@ export const pdfToWord: LocalContent = {
         question: 'Puis-je convertir un PDF scanné ?',
         answer:
           'Pas directement. Un scan est une photo de la page, sans texte à modifier. Vous voyez avant de commencer quelles pages sont dans ce cas.',
+        next: { text: 'Si votre PDF est un scan, utilisez {page}.', tool: 'pdf-to-word/scan' },
       },
       {
         question: 'Que deviennent les tableaux ?',
@@ -74,7 +75,6 @@ export const pdfToWord: LocalContent = {
       pages: { one: 'Page {pages}', many: 'Pages {pages}', other: 'Pages {pages}' },
       onlyScans: "Ces pages sont des images. Elles n'ont pas encore de texte à modifier.",
       empty: "Il n'y a pas de texte sur ces pages.",
-      readFirst: "Pour tirer d'abord le texte des images, choisissez-y de nouveau le fichier :",
       flattenFirst: "Pour garder les réponses, intégrez-les d'abord à la page :",
       compared: 'Le texte du fichier Word a été comparé au PDF, page par page.',
       same: 'Aucune page ne diffère.',
@@ -82,6 +82,100 @@ export const pdfToWord: LocalContent = {
       tables: 'Des tableaux devenus des lignes avec des tabulations.',
       shown: 'La page que vous voyez ici vient de votre PDF.',
     },
+    scans: {
+      pages: 'Pour les scans',
+      choice: 'Mon PDF est un scan',
+      choiceHint: 'Cochez avant de choisir le fichier, pour lire le texte de ses images.',
+      text: 'Les mots sont lus dans les images, et les images elles-mêmes sont laissées de côté.',
+      willRead: 'Des images. Leur texte sera lu.',
+      tickFirst:
+        'Pour obtenir leur texte, cochez « Mon PDF est un scan » et choisissez de nouveau le fichier.',
+      again: 'Choisir de nouveau le fichier',
+      ifStopped: "Si vous arrêtez, les pages qui n'ont pas été lues restent des images.",
+      read: 'Lues dans des images. Vérifiez tous les noms et les nombres.',
+      unread: 'Difficiles à lire. Une bonne partie du texte peut manquer.',
+      notReached: 'Non lues, car vous avez arrêté. Elles restent des images.',
+      withoutWords: "Aucun mot n'a été trouvé ici. Une image reste une image.",
+      compared:
+        'Le texte du fichier Word a été comparé à votre PDF et à ce qui a été lu dans ses images.',
+      noWords: "Aucun mot n'a été trouvé dans les images : il n'y a donc rien à modifier.",
+    },
   },
-  variants: {},
+  variants: {
+    scan: {
+      title: 'PDF scanné en Word modifiable gratuit - avec OCR',
+      description:
+        "Modifiez dans Word le texte d'un PDF scanné. Les mots sont lus dans les images des pages, en sept langues. Gratuit, et rien n'est envoyé.",
+      h1: 'Convertir un PDF scanné en Word',
+      intro:
+        "Obtenez un fichier Word (.docx) à partir d'un PDF scanné. L'OCR lit les mots dans les images, et ils deviennent du texte modifiable, en paragraphes, titres et listes. Aucun autre outil n'est nécessaire avant.",
+      howTo: [
+        'Attendez que la langue soit prête, puis choisissez votre scan.',
+        'Cliquez sur Convertir en Word.',
+        'Vérifiez les noms et les nombres, puis téléchargez.',
+      ],
+      faq: [
+        {
+          question: "Qu'est-ce qui se perd d'un scan ?",
+          answer:
+            "Les photos, logos, tampons, signatures et l'écriture à la main : seuls les mots imprimés suivent. Les caractères anciens ou flous sont mal lus. Vérifiez les noms et les nombres.",
+        },
+        {
+          question: 'Les tableaux restent-ils des tableaux ?',
+          answer:
+            "Parfois. Un tableau aux colonnes nettes peut devenir un tableau Word. D'autres deviennent des lignes avec des tabulations, et vous voyez sur quelles pages.",
+        },
+        {
+          question: 'Et si seules quelques pages sont scannées ?',
+          answer:
+            'Seules celles-ci sont lues. Les autres gardent leur texte et leurs images, et le résultat indique lesquelles ont été lues.',
+        },
+        {
+          question: 'Un scan en deux langues peut-il être lu ?',
+          answer:
+            "Oui. Choisissez la seconde langue avant le fichier. Il y a le français, l'anglais, l'arabe, l'espagnol, le portugais, l'allemand et l'italien.",
+        },
+        {
+          question: 'Mon scan est-il envoyé sur un serveur ?',
+          answer:
+            'Non. Il est lu et converti sur votre appareil. Seule la langue est chargée, avant que vous choisissiez le fichier.',
+        },
+      ],
+      goodToKnow: [
+        'Les pages difficiles à lire sont indiquées, pour savoir où regarder en premier.',
+        'Si vous arrêtez en route, les pages déjà lues sont du texte dans Word, et les autres des images.',
+        "Une page couchée ne peut pas être lue. Tournez-la d'abord avec « Pivoter les pages ».",
+        "Les signes de voyelles de l'arabe ne sont pas lus.",
+        'Les en-têtes, les pieds de page et les numéros de page sont laissés de côté.',
+      ],
+      details: {
+        heading: 'Ce que devient une page scannée',
+        note: 'Essayé sur des pages de documents publics que nous avons transformées en images, en anglais, en espagnol et en arabe.',
+        items: [
+          {
+            name: 'Lettres et rapports',
+            text: "Les lignes forment de nouveau des paragraphes. Celles en plus gros caractères deviennent des titres. Le gras et l'italique se perdent.",
+          },
+          {
+            name: 'Deux colonnes',
+            text: "Chaque colonne est lue de haut en bas, et en arabe celle de droite d'abord. Le fichier Word a lui aussi deux colonnes.",
+          },
+          {
+            name: 'Listes',
+            text: 'Les numéros et les points devant les lignes forment une liste dans Word. Si un numéro a été mal lu, sa ligne reste un paragraphe ordinaire.',
+          },
+        ],
+        next: {
+          text: "Pouvez-vous sélectionner les mots de votre PDF ? Alors il n'y a rien à lire, et {page} est plus rapide.",
+        },
+      },
+      keywords: [
+        'pdf scanné en word',
+        'convertir pdf scanné en word modifiable',
+        'ocr pdf en word',
+        'scan en word',
+        'pdf image en word',
+      ],
+    },
+  },
 };

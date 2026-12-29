@@ -64,14 +64,22 @@ async function readAll(): Promise<void> {
   );
 }
 
+/** A PDF has no other pages, which the types of the engine do not say. */
+function pageOf(document: mupdf.PDFDocument, at: number): mupdf.PDFPage {
+  const page = document.loadPage(at);
+  if (!(page instanceof mupdf.PDFPage)) throw new Error('Not the page of a PDF');
+  return page;
+}
+
 async function read(part: number): Promise<void> {
   const engines = new Map<string, Awaited<ReturnType<typeof nodeTesseract>>>();
   for (const [at, name] of files.entries()) {
     if (at % PROCESSES !== part || existsSync(keptAs(name))) continue;
-    const document = mupdf.PDFDocument.openDocument(
+    const document = mupdf.Document.openDocument(
       readFileSync(path.join(publicFiles, name)),
       'application/pdf',
-    ) as mupdf.PDFDocument;
+    ).asPDF();
+    if (document === null) throw new Error(`${name} is no PDF`);
     const { fonts } = planRepair(mupdf, document, () => undefined);
     if (fonts.length > 0)
       writeTables(document, fonts, ({ after, size }) => writeTable(after, size));
@@ -80,7 +88,7 @@ async function read(part: number): Promise<void> {
     const pages = Array.from({ length: Math.min(IN_A_ROW, count) }, (_, nth) => first + nth);
     const store = new PictureStore(mupdf);
     const tags = tagSource(document);
-    const parts = pages.map((page) => pagePartsOf(document.loadPage(page), store, tags));
+    const parts = pages.map((page) => pagePartsOf(pageOf(document, page), store, tags));
     const text = parts.flatMap(({ letters }) => letters.map((one) => one.text)).join('');
     const arabic = text.match(/\p{Script=Arabic}/gu)?.length ?? 0;
     const language =
@@ -94,7 +102,7 @@ async function read(part: number): Promise<void> {
     const kept: Kept = {
       own: readBlocks(parts, store.pictures).pages.map((page) => page),
       read: pages.map((page, nth) => {
-        const loaded = document.loadPage(page);
+        const loaded = pageOf(document, page);
         const [left, top, right, bottom] = loaded.getBounds();
         const size = [right - left, bottom - top] as const;
         return readPage(engine, { page: nth, size, drawn: drawn(loaded, size) }, language);
@@ -121,9 +129,7 @@ function drawn(page: mupdf.PDFPage, size: readonly [number, number]): Drawn {
   pixmap.destroy();
   if (state === 'clean') return { width, height, pixels };
   const { dots } = greyOf({ width, height, pixels });
-  const poor = poorScan({ width, height, data: Float32Array.from(dots) }, scale * 72) as {
-    readonly data: Float32Array;
-  };
+  const poor = poorScan({ width, height, data: Float32Array.from(dots) }, scale * 72);
   for (const [at, light] of poor.data.entries()) pixels.fill(light, at * 4, at * 4 + 3);
   return { width, height, pixels };
 }

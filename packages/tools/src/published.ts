@@ -10,10 +10,14 @@ export function publishedTools(
 ): readonly ToolDefinition[] {
   if (siteEnv !== 'production') return tools;
   const hidden = new Set(tools.filter(({ stagingOnly }) => stagingOnly).map(({ id }) => id));
+  // A page that reads scans has its sentences from the tool that does.
+  const canRead = tools.some(({ id, run }) => run.recognises === true && !hidden.has(id));
   return tools
     .filter(({ id }) => !hidden.has(id))
     .map(({ variants, variantsAre, ...tool }) => {
-      const shown = variants?.filter(({ stagingOnly }) => stagingOnly !== true) ?? [];
+      const shown = (variants ?? []).filter(
+        ({ stagingOnly, readsScans }) => stagingOnly !== true && (readsScans !== true || canRead),
+      );
       return {
         ...tool,
         ...(variants === undefined || shown.length === 0

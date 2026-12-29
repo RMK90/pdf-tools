@@ -23,6 +23,7 @@ export const pdfToWord: LocalContent = {
         question: 'Can I convert a scanned PDF?',
         answer:
           'Not on its own. A scan is a photo of a page, so it has no text to edit. You see which pages are scans before you start.',
+        next: { text: 'If your PDF is a scan, use {page}.', tool: 'pdf-to-word/scan' },
       },
       {
         question: 'What happens to tables?',
@@ -75,7 +76,6 @@ export const pdfToWord: LocalContent = {
       pages: { one: 'Page {pages}', other: 'Pages {pages}' },
       onlyScans: 'These pages are images. They have no text to edit yet.',
       empty: 'There is no text on these pages.',
-      readFirst: 'To get the text out of images first, choose the file there again:',
       flattenFirst: 'To keep the answers, first make them part of the page:',
       compared: 'The text of the Word file was compared with the PDF, page by page.',
       same: 'No page differs.',
@@ -83,6 +83,99 @@ export const pdfToWord: LocalContent = {
       tables: 'Tables that became lines of text with tabs.',
       shown: 'The page you see here is from your PDF.',
     },
+    scans: {
+      pages: 'For scans',
+      choice: 'My PDF is a scan',
+      choiceHint: 'Tick this before you choose the file, to read the text in its images.',
+      text: 'The words are read from the images, and the images themselves are left out.',
+      willRead: 'Images. Their text will be read.',
+      tickFirst: 'To get their text, tick “My PDF is a scan” and choose the file again.',
+      again: 'Choose the file again',
+      ifStopped: 'If you stop, the pages that were not read stay images.',
+      read: 'Read from images. Check all names and numbers.',
+      unread: 'Hard to read. Much of the text may be missing.',
+      notReached: 'Not read, because you stopped. They stay images.',
+      withoutWords: 'No words were found here. An image stays an image.',
+      compared:
+        'The text of the Word file was compared with your PDF and with what was read from its images.',
+      noWords: 'No words were found in the images, so there is nothing to edit.',
+    },
   },
-  variants: {},
+  variants: {
+    scan: {
+      title: 'Scanned PDF to Word free - text you can edit, no upload',
+      description:
+        'Get a Word file you can edit from a scan. The words are read from the images of the pages, in seven languages. Free, and nothing is uploaded.',
+      h1: 'Turn a scanned PDF into a Word file',
+      intro:
+        "Get a Word file (.docx) from a scanned PDF. The words are read from the images and become text you can edit, in paragraphs, headings and lists. You don't have to run OCR on the file first.",
+      howTo: [
+        'Wait until the language is ready, then choose your scan.',
+        'Click Convert to Word.',
+        'Check names and numbers, then download.',
+      ],
+      faq: [
+        {
+          question: 'What gets lost from a scan?',
+          answer:
+            'Photos, logos, stamps, signatures and handwriting: only printed words come along. Old print and blurred pages are read badly, so check names and numbers before you rely on them.',
+        },
+        {
+          question: 'Do tables stay tables?',
+          answer:
+            'Sometimes. A table with clear columns can become a Word table. Others become lines of text with tabs between the cells, and you see on which pages.',
+        },
+        {
+          question: 'What if only some of the pages are scans?',
+          answer:
+            'Only those are read. The other pages keep the text and the images they have, and the result says which ones were read.',
+        },
+        {
+          question: 'Can it read two languages in one scan?',
+          answer:
+            'Yes. Choose the second one before you choose the file. English, Arabic, Spanish, Portuguese, French, German and Italian are there.',
+        },
+        {
+          question: 'Is my scan uploaded?',
+          answer:
+            'No. It is read and converted on your device. Only the language is loaded, before you choose the file.',
+        },
+      ],
+      goodToKnow: [
+        'Pages that were hard to read are named, so you know where to look first.',
+        'If you stop halfway, the pages read so far are in the Word file as text, and the others as images.',
+        "A page that lies on its side can't be read. Turn it first with “Rotate pages”.",
+        'Vowel marks in Arabic are not read.',
+        'Headers, footers and page numbers are left out.',
+      ],
+      details: {
+        heading: 'What becomes of a scanned page',
+        note: 'Tried on pages of public documents that we turned into images, in English, Spanish and Arabic.',
+        items: [
+          {
+            name: 'Letters and reports',
+            text: 'Lines are joined into paragraphs again. Lines in larger print become headings. Bold and italic words come out plain.',
+          },
+          {
+            name: 'Two columns',
+            text: 'Each column is read from top to bottom, in Arabic the right one first. The Word file has two columns as well.',
+          },
+          {
+            name: 'Lists',
+            text: 'Numbers and dots before the lines make a list in Word. Where a number was read wrong, that line stays an ordinary paragraph.',
+          },
+        ],
+        next: {
+          text: 'Can you select the words in your PDF? Then nothing has to be read, and {page} is quicker.',
+        },
+      },
+      keywords: [
+        'scanned pdf to word',
+        'ocr pdf to word',
+        'scan to word',
+        'image pdf to word',
+        'scanned document to docx',
+      ],
+    },
+  },
 };

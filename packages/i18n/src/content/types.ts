@@ -65,6 +65,8 @@ export interface ToolLabels {
   readonly options: Readonly<Record<string, OptionLabels>>;
   /** Sentences of this tool alone. They are only in the languages that it has, and in builds with it. */
   readonly says?: Readonly<Record<string, Message>>;
+  /** What it says where it can read scans first. Only in builds with a page that does. */
+  readonly scans?: Readonly<Record<string, Message>>;
 }
 
 /** Everything about one tool in one language: one file in the folder of that language. */

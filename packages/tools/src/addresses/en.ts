@@ -57,6 +57,7 @@ export const en: Addresses = {
   'compress-image': 'compress-image',
   'pdf-to-text': 'pdf-to-text',
   'pdf-to-word': 'pdf-to-word',
+  'pdf-to-word/scan': 'scanned-pdf-to-word',
   ocr: 'ocr-pdf',
   compare: 'compare-pdf',
   'crop-image': 'crop-image',
