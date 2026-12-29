@@ -6,7 +6,7 @@ How `pdf-to-text` works, and the package that `compare` and later tools share. C
 
 1. **Letters** with their place, size and direction. Text turned by any angle is turned back. Up to two degrees count as straight, for scans.
 2. **Clusters:** marks go to their letter, both letters of one shape (lam-alef) stay together, and shapes (U+FB50 to U+FEFE) become letters.
-3. **Lines** by the height of the baseline, and parts of a line where the gap is wide.
+3. **Lines** by the height of the baseline, and parts of a line where the gap is wide. Letters more than six times as large as others are never in one line with them, see "Large letters behind the text".
 4. **Columns**, if both sides fill their width over three lines or more. Otherwise wide gaps are cells of a table, with tabs.
 5. **Direction** of each line: that of the page, unless its own letters clearly say otherwise.
 6. **Order:** what the bidirectional algorithm (UAX #9) did for the eye is undone, for words, numbers, dates, amounts, addresses, percent signs and brackets.
@@ -27,7 +27,26 @@ Wrong letters and words in per cent, all from synthetic text. `evidence.test.ts`
 
 - The new texts were written before the rules were. One rule was corrected after their first run (a line that starts with one Arabic letter before Latin words), and they now have no errors. So they are no longer unseen: the next change of the rules needs new ones.
 - `fixtures/reading/capture.ts` prints the texts with Chromium and the fonts of Windows, and writes down only letters and places. CI needs neither.
-- **No real file was ever read.** The test library is empty. That criterion of `SPECS.md` 11.2 stays open.
+- **Of real files, only the public ones were read** (`scripts/public-files/`). The test library is empty. That criterion of `SPECS.md` 11.2 stays open.
+
+## Large letters behind the text
+
+WIPO 450 has letters of up to 372 points behind its text, as decoration. Letters counted as one line when they were apart by up to a third of the size of the larger one, so the large letters pulled several lines into one unreadable line. Now letters more than six times as large as others are never in one line with them. Letters under a point are left out of this: forms of the IRS have words for an index of a hundredth of a point, whose size says nothing.
+
+Six was counted, on all 4,294 pages of the 56 public files:
+
+| Rule | Pages that read differently | Of them outside WIPO 450 |
+| --- | --- | --- |
+| Distance up to three times the smaller size, as the study proposed | 11 | 2. Seven pages of WIPO 450 still mix lines |
+| Distance up to the smaller size | 36 | 25. Raised numbers and large brackets leave their line |
+| Never above 8 times | 16 | 2. One page of WIPO 450 still mixes lines |
+| **Never above 6 times** | **19** | **5** |
+| Never above 5 times | 23 | 9. Two forms read better, one line of `M-618` worse |
+
+- Of the 19 pages, 14 are in WIPO 450. Their lines can be read again, and the numbers of pages stand apart from the decoration. On page 3 two columns that came one after the other now come as cells of a row.
+- Outside of it a mixed line of PLOS Medicine can be read. In the report of the USGS the dot of a legend stands above its word. Three pages of the NASA scan hold signs without a meaning, before and after.
+- The paragraph of the study on page 7: 29 of 49 words before, 49 of 49 after. On the other eight Arabic pages the count is the same. The paragraphs are not yet checked by a person.
+- `node scripts/public-files/texts.ts --save=<folder>` keeps the text of all these pages before a change, and `--against=<folder>` shows after it which lines came and went. Each takes well under a minute.
 
 ## Limits
 
@@ -36,6 +55,7 @@ The page of the tool names the first four.
 - Scans have no text. Pages without text are named, and a file without any gives no file.
 - Vowel marks: Chromium writes shadda with a vowel as a sign without a meaning. In files that draw a line from the left with its marks first, the engine finds the first mark at the end of the line above.
 - A heading that is half in each language can come in the wrong order: the page does not say which half is first.
+- Slanted text whose slant comes from the page and not from its font can lose its spaces: the place of a letter then reaches over the one beside it (WIPO 450, page 7).
 - Headers, footers, notes in the margin and merged cells are taken as they stand.
 - Lines are not joined to paragraphs. Nothing on a page says reliably where one ends: short last lines, room between lines and indents all have exceptions, and a wrong join is harder to notice than a line break.
 
@@ -52,8 +72,8 @@ The page of the tool names the first four.
 
 | File | Chromium | Firefox | WebKit |
 | --- | --- | --- | --- |
-| 10 MB, 50 pages | 171 | 153 | 198 |
-| 100 MB, 200 pages | 689 | 596 | 807 |
-| 2,000 pages | 3,119 | 4,492 | 3,232 |
+| 10 MB, 50 pages | 162 | 144 | 157 |
+| 100 MB, 200 pages | 612 | 580 | 772 |
+| 2,000 pages | 3,034 | 3,837 | 2,955 |
 
-The longest stall was 56 ms. The engine took 23 MB for a file of 200 MB, since it reads no pictures.
+The longest stall was 51 ms. The engine took 23 MB for a file of 200 MB, since it reads no pictures.

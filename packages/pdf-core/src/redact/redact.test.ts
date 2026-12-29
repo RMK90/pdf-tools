@@ -540,6 +540,23 @@ test('a signature is taken out and that is said', async () => {
   expect(plain.report.wasSigned).toBe(false);
 });
 
+test('a signature on a page without a box goes, and that is no change of the page', async () => {
+  const pdf = new PdfBuilder();
+  const value = pdf.add(`<< /Type /Sig /Filter /X /Contents <${'00'.repeat(20)}> >>`);
+  const look = pdf.add(
+    '/Type /XObject /Subtype /Form /BBox [0 0 90 30]',
+    Buffer.from('0 0 90 30 re f'),
+  );
+  const field = pdf.add(
+    `<< /Type /Annot /Subtype /Widget /FT /Sig /T (s) /V ${value} /F 4 /Rect [50 50 140 80] /AP << /N ${look} >> >>`,
+  );
+  pdf.catalogue.push(`/AcroForm << /Fields [${field}] /SigFlags 3 >>`);
+  pdf.addPage({ content: lineAt(100, 'Contract') });
+  pdf.addPage({ content: lineAt(100, 'Signed'), entries: `/Annots [${field}]` });
+  const { report } = await redacted(pdf.build(), [mark([50, 90, 120, 102])]);
+  expect(report.wasSigned).toBe(true);
+});
+
 test('text in a pattern and letters that are drawings go too', async () => {
   const pdf = new PdfBuilder();
   const pattern = pdf.add(
