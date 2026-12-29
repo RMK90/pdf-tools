@@ -1,6 +1,6 @@
 # The text layer
 
-How recognised text is written over a scan, for whoever changes it. Code: `packages/pdf-core/src/text-layer/`. It takes a `RecognisedText` (`packages/reading/src/recognised.ts`) and gives a file in which the text can be searched and copied. No tool uses it yet. The study behind it: `docs/studies/ocr.md`.
+How recognised text is written over a scan, for whoever changes it. Code: `packages/pdf-core/src/text-layer/`. It takes a `RecognisedText` (`packages/reading/src/recognised.ts`) and gives a file in which the text can be searched and copied. The tool `ocr` uses it (`docs/tools/ocr.md`). The study behind it: `docs/studies/ocr.md`.
 
 The page keeps its picture. Over it lie words that nobody sees (rendering mode 3), in a font whose signs are empty. There is no `ActualText` (D-085).
 

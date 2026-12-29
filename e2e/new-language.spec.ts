@@ -100,7 +100,7 @@ for (const locale of otherLocales) {
       if (id === 'ocr') {
         await expect(frame.locator('.scan-languages')).toBeVisible();
         expect(await cutOff(frame)).toEqual([]);
-        await frame.locator('input[type=file]').setInputFiles([await scanFile([scan('mixed')])]);
+        await frame.locator('input[type=file]').setInputFiles([await scanFile([scan('english')])]);
         await expect(frame.locator('.job[data-result]')).toBeVisible(READ);
         expect(await cutOff(frame)).toEqual([]);
         return;

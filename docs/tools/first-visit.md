@@ -2,7 +2,7 @@
 
 For criterion 11 of `SPECS.md` 11.2. Keep this table current in the same change as the tool. Proof:
 `e2e/first-visit.spec.ts`, `e2e/first-window.spec.ts`, `e2e/phone-pages.spec.ts`, `e2e/id-photo.spec.ts`,
-`e2e/inspect.spec.ts`.
+`e2e/inspect.spec.ts`, `e2e/ocr.spec.ts`.
 
 Actions are counted after the file is chosen, down to and with the main button. Typing in one field is one action.
 Downloading is one more, in every tool.
@@ -38,6 +38,7 @@ Downloading is one more, in every tool.
 | `metadata` | The first page and four fields | | 2: a field, Save changes |
 | `repair` | The file, and the page if it can be read | | 1: Repair PDF |
 | `pdf-to-text` | The first page | | 1: Extract text |
+| `ocr` | The language of the scan with its size, a second language, and the file field | | 0: reading starts by itself |
 | `compare` | "Older version" and "Newer version", with both first pages | | 1: Compare PDFs. Choosing the files one by one is one choice more |
 | `redact` | "Drag over what you want removed." on the page | | 2: a drag, Redact PDF |
 | `inspect` | The report, by itself: the number of things, and each with a tick, beside the page | The report. The page opens below the words that are tapped | 1: Save a clean copy |
