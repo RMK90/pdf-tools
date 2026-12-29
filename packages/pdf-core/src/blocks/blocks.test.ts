@@ -107,7 +107,7 @@ describe('Arabic whose font is wrong', () => {
   const plain = (text: string) => text.replace(/\p{M}/gu, '').replace(/\s+/g, ' ');
   const lines = arabicLines.map(({ source }) => plain(source));
   /** What "repair-arabic" cannot repair either: its own tests say so. */
-  const beyond = ['no-table-nothing', 'office-no-table', 'contradiction', 'apart'];
+  const beyond = ['no-table-nothing', 'office-no-table', 'contradiction', 'apart', 'printed-dots'];
 
   test.each(brokenKinds.map(({ name }) => name).filter((name) => !beyond.includes(name)))(
     'is repaired first, and the file stays as it is: %s',

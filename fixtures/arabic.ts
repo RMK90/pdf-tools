@@ -75,6 +75,10 @@ export interface Broken {
   readonly gap?: number;
   /** Each glyph is placed for itself, beginning at the right, as a pen would write. */
   readonly isFromRight?: true;
+  /** Letters that are drawn as a shape and its dots, two signs under one label for copying (`ActualText`). */
+  readonly dotted?: string;
+  /** A label around each letter whose table names its shape, which repeats what the table says. */
+  readonly isLabelled?: true;
 }
 
 /**

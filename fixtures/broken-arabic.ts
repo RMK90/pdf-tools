@@ -25,6 +25,9 @@ export interface BrokenKind {
 }
 
 const letters = (glyph: string) => glyph.normalize('NFKC');
+/** Letters with dots, and the sign of the font that stands for the dots. No line has that sign itself. */
+const DOTTED = 'بتثنيقفةخذزش';
+const DOTS = '\u0652';
 const isPair = (glyph: string) => Array.from(letters(glyph)).length > 1;
 
 /** One made file for each way in which Arabic text comes out broken (docs/studies/arabic-text.md). */
@@ -87,6 +90,19 @@ export const brokenKinds: readonly BrokenKind[] = [
     says: 'numbers',
     broken: { maps: () => undefined },
   },
+  {
+    name: 'printed',
+    title: 'as a browser prints it, with a label around most letters',
+    says: 'nothing',
+    broken: { maps: (glyph) => glyph, isLabelled: true },
+  },
+  {
+    name: 'printed-dots',
+    title: 'as a browser prints a font that draws dots by themselves',
+    says: 'nothing',
+    // Only the label around both says what they are together. Skia writes 0 for what it does not know.
+    broken: { maps: (glyph) => (DOTTED.includes(letters(glyph)) ? '\0' : glyph), dotted: DOTTED },
+  },
 ];
 
 export const brokenKind = (name: string): BrokenKind => {
@@ -107,7 +123,10 @@ export function opened(file: Uint8Array): mupdf.PDFDocument {
  * same whatever the table of the font says.
  */
 export function brokenArabicPdf(
-  { says, broken: { maps = letters, gap, isFromRight } }: Pick<BrokenKind, 'says' | 'broken'>,
+  {
+    says,
+    broken: { maps = letters, gap, isFromRight, dotted = '', isLabelled },
+  }: Pick<BrokenKind, 'says' | 'broken'>,
   pages = 1,
 ): Uint8Array<ArrayBuffer> {
   const document = new mupdf.PDFDocument();
@@ -115,7 +134,8 @@ export function brokenArabicPdf(
     const file = readFileSync(fontFiles.arabic);
     const whole = new mupdf.Font('Whole', file);
     const lines = arabicLines.map(visualGlyphs);
-    const glyphs = [...new Set(lines.flat())];
+    const isDotted = (glyph: string) => dotted.includes(letters(glyph));
+    const glyphs = [...new Set([...lines.flat(), ...(dotted === '' ? [] : [DOTS])])];
     const signs = glyphs.map((glyph) => whole.encodeCharacter(glyph));
     const isSimple = says === 'names' || says === 'numbers';
     // Without a list for letters the font still has the same signs in the same places.
@@ -157,7 +177,7 @@ export function brokenArabicPdf(
       dictionary.put('FontDescriptor', descriptor);
     }
     const entries = glyphs.flatMap((glyph) => {
-      const target = maps(glyph);
+      const target = glyph === DOTS ? '\0' : maps(glyph);
       return target === undefined ? [] : [`<${code(glyph)}> <${hex(target)}>`];
     });
     if (entries.length === 0) dictionary.delete('ToUnicode');
@@ -173,6 +193,17 @@ export function brokenArabicPdf(
           return `1 0 0 1 ${at.toFixed(2)} ${y} Tm <${code(glyph)}> Tj`;
         });
         return places.reverse().join('\n');
+      }
+      if (dotted !== '' || isLabelled === true) {
+        const label = (glyph: string) => `/Span <</ActualText <FEFF${hex(letters(glyph))}>>> BDC`;
+        const signs = line.map((glyph) => {
+          const own = `<${code(glyph)}> Tj`;
+          if (isDotted(glyph)) return `${label(glyph)}\n<${code(DOTS)}> Tj ${own}\nEMC`;
+          // A letter that stands alone has no other shape, and gets no label.
+          const isShape = isLabelled === true && glyph !== letters(glyph);
+          return isShape ? `${label(glyph)}\n${own}\nEMC` : own;
+        });
+        return `1 0 0 1 60 ${y} Tm ${signs.join('\n')}`;
       }
       const between = gap === undefined ? '' : String(-gap);
       return `1 0 0 1 60 ${y} Tm [${line.map((glyph) => `<${code(glyph)}>`).join(between)}] TJ`;

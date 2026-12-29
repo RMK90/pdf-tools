@@ -1,3 +1,4 @@
+import { deflateSync } from 'node:zlib';
 import type { PDFObject } from 'mupdf';
 import { describe, expect, test } from 'vitest';
 import { arabicLines } from '../../../../fixtures/arabic.ts';
@@ -65,6 +66,7 @@ describe('the made files', () => {
     ['apart', 0, 0],
     ['from-right', 7, 7],
     ['office', 5, 5],
+    ['printed', 5, 5],
   ])('%s: %i lines are right before, and %i after', async (name, before, after) => {
     const file = made(name);
     expect(rightLines(file)).toBe(before);
@@ -152,6 +154,103 @@ describe('what is written', () => {
   });
 });
 
+describe('a label that says what the table says already', () => {
+  const LABEL = /\/Span <<\/ActualText <\w+>>> BDC\n/g;
+  const contentOf = (file: Uint8Array) =>
+    opened(file).findPage(0).get('Contents').readStream().asString();
+  /** The made file with another content, or with more changed. */
+  const changed = (
+    change: (content: string) => string,
+    more: (document: ReturnType<typeof opened>) => void = () => undefined,
+    kind = 'printed',
+  ) => {
+    const document = opened(made(kind));
+    const content = document.findPage(0).get('Contents');
+    content.writeStream(change(content.readStream().asString()));
+    more(document);
+    return document.saveToBuffer('').asUint8Array().slice();
+  };
+
+  test('goes, and nothing else of the page', async () => {
+    const before = contentOf(made('printed'));
+    const count = before.match(LABEL)?.length ?? 0;
+    expect(count).toBeGreaterThan(100);
+    const { bytes, repairs, fonts } = await repaired(made('printed'));
+    expect([repairs, fonts]).toEqual([count, 1]);
+    const words = (text: string) => text.split(/\s+/).join(' ');
+    expect(words(contentOf(bytes))).toBe(words(before.replace(LABEL, '').replaceAll('EMC', '')));
+  });
+
+  test('leaves the table with letters, for programs that would copy the shapes', async () => {
+    expect(entries(made('printed'))).toContain('\uFEE3');
+    const { bytes } = await repaired(made('printed'));
+    expect(entries(bytes)).toContain('م');
+    // A pair stays the one sign that Unicode has for it.
+    expect(
+      entries(bytes).filter((letters) => /[\uFB50-\uFDFF\uFE70-\uFEF4]/.test(letters)),
+    ).toEqual([]);
+    expect(entries(bytes)).toContain('\uFEFB');
+  });
+
+  test('is shown in the report as Chrome copies such words', () => {
+    const { examples } = reportOf(made('printed'));
+    expect(examples.length).toBeGreaterThan(2);
+    for (const { before, after } of examples)
+      expect(before).toBe(Array.from(after).reverse().join(''));
+  });
+
+  test('goes from a form too', async () => {
+    const file = changed(
+      () => '/Fm Do',
+      (document) => {
+        const page = document.findPage(0);
+        const form = document.addStream(contentOf(made('printed')), {
+          Type: document.newName('XObject'),
+          Subtype: document.newName('Form'),
+          BBox: [0, 0, 612, 792],
+          Resources: page.get('Resources'),
+        });
+        page.put('Resources', { XObject: { Fm: form } });
+      },
+    );
+    const { bytes } = await repaired(file);
+    const form = opened(bytes).findPage(0).get('Resources', 'XObject', 'Fm');
+    expect(form.readStream().asString()).not.toContain('ActualText');
+  });
+
+  /** Labels that have to stay, by what is done to each of the made ones. */
+  test.each([
+    ['says something else', (text: string) => text.replace(/<FEFF\w+>/g, '<FEFF0698>')],
+    ['has more in it', (text: string) => text.replaceAll('>>> BDC', '> /MCID 0 >> BDC')],
+    ['stands around two signs', (text: string) => text.replace(/(<\w+> Tj)\nEMC/g, '$1 $1\nEMC')],
+    [
+      'stands around another',
+      (text: string) => text.replace(LABEL, '$&$&').replaceAll('EMC', 'EMC EMC'),
+    ],
+    ['stands around a line', (text: string) => text.replaceAll('\nEMC', ' 0 0 m 9 9 l S\nEMC')],
+    ['does not end', (text: string) => text.replaceAll('EMC', '')],
+  ])('stays when it %s', (_, change) => {
+    expect(reportOf(changed(change))).toMatchObject({ repairs: 0, fonts: 0, unreadable: 0 });
+  });
+
+  test('stays when two pages read the same content with other fonts', () => {
+    const file = changed(
+      (text) => text,
+      (document) => {
+        const page = document.findPage(0);
+        const other = document.addObject(document.newDictionary());
+        page.get('Resources', 'Font', 'F').forEach((value, key) => {
+          other.put(key, value);
+        });
+        const resources = { Font: { F: other } };
+        document.insertPage(-1, document.addPage([0, 0, 612, 792], 0, resources, ''));
+        document.findPage(1).put('Contents', page.get('Contents'));
+      },
+    );
+    expect(reportOf(file).repairs).toBe(0);
+  });
+});
+
 describe('the report', () => {
   test('says how many letters in how many fonts, and shows words as they come out', () => {
     const report = reportOf(made('wrong-letter'));
@@ -190,6 +289,55 @@ describe('the report', () => {
     const report = reportOf(document.saveToBuffer('').asUint8Array().slice());
     expect(report.unreadable).toBeGreaterThan(5);
     expect(report.unreadable).toBeLessThan(report.letters);
+  });
+
+  test('a letter that a label for copying names is not unreadable', () => {
+    const file = made('printed-dots');
+    expect(reportOf(file)).toMatchObject({ repairs: 0, fonts: 0, unreadable: 0 });
+    expect(engine.repairArabic(engine.open(bytesSource(file)))).toEqual({ outcome: 'nothing' });
+  });
+
+  test('the same letters count where no label stands around them, or an empty one', () => {
+    for (const [label, share] of [
+      ['', 1],
+      ['/Span <</ActualText <FEFF>>> BDC', 1],
+      ['/Span <</ActualText <FEFF0009>>> BDC', 1],
+      ['/Span <</ActualText (b)>> BDC', 0],
+      ['/Span /Named BDC', 0],
+      ['/Span /Missing BDC', 1],
+    ] as const) {
+      const document = opened(made('printed-dots'));
+      const page = document.findPage(0);
+      page.get('Resources').put('Properties', { Named: { ActualText: document.newString('ب') } });
+      const content = page.get('Contents');
+      const text = Buffer.from(content.readStream().asUint8Array()).toString('latin1');
+      const signs = text.match(/BDC\n<\w+> Tj <\w+> Tj/g)?.length ?? 0;
+      expect(signs).toBeGreaterThan(20);
+      content.writeStream(text.replace(/\/Span <<.*?>>> BDC/g, label));
+      const { unreadable } = reportOf(document.saveToBuffer('').asUint8Array().slice());
+      expect(unreadable, label).toBe(signs * 2 * share);
+    }
+  });
+
+  test('a label in a form names letters too, and one around the form', () => {
+    for (const isAround of [false, true]) {
+      const document = opened(made('printed-dots'));
+      const page = document.findPage(0);
+      const inner = page.get('Contents').readStream().asString();
+      const form = document.addStream(
+        isAround ? inner.replace(/\/Span <<.*?>>> BDC|EMC/g, '') : inner,
+        {
+          Type: document.newName('XObject'),
+          Subtype: document.newName('Form'),
+          BBox: [0, 0, 612, 792],
+          Resources: page.get('Resources'),
+        },
+      );
+      page.put('Resources', { XObject: { Fm: form } });
+      const draw = isAround ? '/Span <</ActualText (b)>> BDC /Fm Do EMC' : '/Fm Do';
+      page.put('Contents', document.addStream(draw, {}));
+      expect(reportOf(document.saveToBuffer('').asUint8Array().slice()).unreadable).toBe(0);
+    }
   });
 
   test('a font without a table whose encoding names its letters for every reader has none', () => {
@@ -238,6 +386,32 @@ describe('the copy', () => {
     const { bytes } = await repaired(packed);
     expect(new TextDecoder('latin1').decode(bytes)).toContain('/ObjStm');
     expect(textOf(bytes)).toContain(LINES[0]);
+  });
+
+  // Saving writes both in another way that means the same. Until S39 such files were refused.
+  const picture = { Type: 'XObject', Subtype: 'Image', ColorSpace: 'DeviceGray' };
+  test.each([
+    [
+      'names its one way of packing in a list',
+      deflateSync(Buffer.from([90])),
+      { Width: 1, Height: 1, BitsPerComponent: 8, Filter: ['FlateDecode'] },
+    ],
+    [
+      'has a picture in black and white that is not packed',
+      // Two pixels in a row: the other six bits of each byte are nothing.
+      Buffer.from([0x00, 0x00]),
+      { Width: 2, Height: 2, BitsPerComponent: 1 },
+    ],
+  ])('of a file that %s', async (_, data, entries) => {
+    const document = opened(made('usual'));
+    const stream = document.addRawStream(data, {});
+    const named = (value: unknown): PDFObject | number =>
+      typeof value === 'string' ? document.newName(value) : (value as number);
+    for (const [key, value] of Object.entries({ ...picture, ...entries }))
+      stream.put(key, Array.isArray(value) ? value.map(named) : named(value));
+    document.findPage(0).put('Extra', stream);
+    const file = document.saveToBuffer('').asUint8Array().slice();
+    expect(textOf((await repaired(file)).bytes)).toContain(LINES[0]);
   });
 });
 

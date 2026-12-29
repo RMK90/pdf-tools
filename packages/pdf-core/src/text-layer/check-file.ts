@@ -1,5 +1,6 @@
 import type * as mupdf from 'mupdf';
 import { withLooks } from '../compare/pictures.ts';
+import { hasSameData, unlistPacking } from '../look-again/same-data.ts';
 
 type PDFObject = mupdf.PDFObject;
 
@@ -139,11 +140,7 @@ function objectAt(document: mupdf.PDFDocument, at: number): PDFObject | undefine
 function textOf(object: PDFObject): string {
   if (object.isStream()) {
     object.delete('Length');
-    // A list of one way of packing is the same as that one alone.
-    for (const key of ['Filter', 'DecodeParms']) {
-      const list = object.get(key);
-      if (list.isArray() && list.length === 1) object.put(key, list.get(0));
-    }
+    unlistPacking(object);
   }
   return sorted(object.resolve());
 }
@@ -162,41 +159,4 @@ function sorted(object: PDFObject): string {
     parts.push(`/${String(key)} ${sorted(value)}`);
   });
   return `<<${parts.sort().join(' ')}>>`;
-}
-
-function hasSameData(one: PDFObject, other: PDFObject): boolean {
-  if (one.isStream() !== other.isStream()) return false;
-  if (!one.isStream()) return true;
-  if (isEqual(bytesOf(one, 'readRawStream'), bytesOf(other, 'readRawStream'))) return true;
-  // Saving packs what was not packed. Then it is the same once unpacked, and only then.
-  if (!one.get('Filter').isNull()) return false;
-  const datas = [one, other].map((stream) => bytesOf(stream, 'readStream')) as [
-    Uint8Array,
-    Uint8Array,
-  ];
-  // A picture in black and white is packed as a fax, which has no bits beyond the end of a row.
-  if (other.get('Filter').toString() === '/CCITTFaxDecode')
-    for (const data of datas) clearRowEnds(data, one.get('Width').asNumber());
-  if (!isEqual(...datas)) return false;
-  for (const key of ['Filter', 'DecodeParms']) other.delete(key);
-  return true;
-}
-
-/** One bit is one pixel here, and every row begins with a byte of its own. */
-function clearRowEnds(data: Uint8Array, width: number): void {
-  const row = Math.ceil(width / 8);
-  const pixels = 0xff & (0xff << (row * 8 - width));
-  for (let at = row - 1; at < data.length; at += row) data[at] = (data[at] ?? 0) & pixels;
-}
-
-const isEqual = (one: Uint8Array, other: Uint8Array) =>
-  one.length === other.length && one.every((byte, at) => byte === other[at]);
-
-function bytesOf(stream: PDFObject, read: 'readStream' | 'readRawStream'): Uint8Array {
-  const buffer = stream[read]();
-  try {
-    return buffer.asUint8Array().slice();
-  } finally {
-    buffer.destroy();
-  }
 }

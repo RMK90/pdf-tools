@@ -91,6 +91,7 @@ The first writes the blocks of every file into the folder and counts letters, in
 
 ## Limits
 
+- **Arabic printed by a browser in a font that draws its dots by themselves**, such as Noto Naskh Arabic, comes with signs for "unknown". Only the labels for copying name those letters, and no reader of ours asks them yet (`docs/studies/arabic-printed.md`, "Proposal", 3).
 - Without tags, half of the tables of unseen pages are not found as tables.
 - A short bold line that is no heading is taken for one.
 - A header that stands on one page only stays in the text. A title that is repeated at the top of the next page is taken for a header.

@@ -1,8 +1,10 @@
 import type * as mupdf from 'mupdf';
 import { withLooks } from '../compare/pictures.ts';
+import { bytesIn, hasSameData, unlistPacking } from '../look-again/same-data.ts';
 import { Cursor } from '../look-again/values.ts';
 import { lettersOfName } from './names.ts';
 import type { FontPlan } from './plan.ts';
+import { piecesOf, type Piece } from './repeats.ts';
 
 type PDFObject = mupdf.PDFObject;
 
@@ -37,11 +39,15 @@ export function looksAsBefore(
   });
 }
 
-/** Whether every object of the two files is the same, but for the tables of these fonts. */
+/**
+ * Whether every object of the two files is the same, but for the tables of these fonts, and for labels that
+ * are gone from the content with these numbers ("onlyLabelsGone").
+ */
 export function onlyTablesDiffer(
   before: mupdf.PDFDocument,
   after: mupdf.PDFDocument,
   plans: readonly FontPlan[],
+  streams: ReadonlySet<number> = new Set(),
 ): boolean {
   /** What may differ: the tables, and what every saving writes anew. */
   const free = new Set<number>();
@@ -74,7 +80,10 @@ export function onlyTablesDiffer(
       continue;
     }
     // Reading the data needs the length, which "textOf" takes out.
-    const isSame = free.has(at) || (one !== undefined && hasSameData(one, other));
+    const isSame =
+      free.has(at) ||
+      (one !== undefined &&
+        (streams.has(at) ? onlyLabelsGone(one, other) : hasSameData(one, other)));
     const text = textOf(other);
     for (const [, number] of text.matchAll(/(\d+) \d+ R\b/g)) used.add(Number(number));
     if (!isSame || (one !== undefined && !free.has(at) && textOf(one) !== text)) return false;
@@ -88,38 +97,109 @@ const isFrame = (object: PDFObject) =>
 
 /** The object itself, not its number. What is locked has another length. */
 function textOf(object: PDFObject): string {
-  if (object.isStream()) object.delete('Length');
+  if (object.isStream()) {
+    object.delete('Length');
+    unlistPacking(object);
+  }
   return object.resolve().toString(true, true);
 }
 
-function hasSameData(one: PDFObject, other: PDFObject): boolean {
-  if (one.isStream() !== other.isStream()) return false;
-  if (!one.isStream() || isEqual(rawOf(one), rawOf(other))) return true;
-  // Saving packs what was not packed. Then it is the same once unpacked, and only then.
-  if (!one.get('Filter').isNull() || !isEqual(bytesIn(one), bytesIn(other))) return false;
-  for (const key of ['Filter', 'DecodeParms']) other.delete(key);
+/** A label for copying around one sign, as programs write it, and what stands between. */
+const LABEL =
+  /\/[^\s/<>()[\]]+\s*<<\s*\/ActualText\s*<([0-9A-Fa-f\s]+)>\s*>>\s*BDC([^<>()[\]]*<([0-9A-Fa-f\s]+)>\s*Tj\s*)EMC/g;
+
+/** Goes through the old content once and takes out each label that the new one does not have. */
+function withoutGone(
+  before: string,
+  after: string,
+  onGone: (label: string, sign: string, at: number) => void,
+): boolean {
+  let [from, to] = [0, 0];
+  const takes = (text: string) => {
+    if (!after.startsWith(text, to)) return false;
+    to += text.length;
+    return true;
+  };
+  for (const found of before.matchAll(LABEL)) {
+    const [whole, label = '', inner = '', sign = ''] = found;
+    if (!takes(before.slice(from, found.index))) return false;
+    if (!takes(whole)) {
+      if (!takes(inner)) return false;
+      onGone(label, sign, found.index);
+    }
+    from = found.index + whole.length;
+  }
+  return takes(before.slice(from)) && to === after.length;
+}
+
+const textIn = (stream: PDFObject) => new TextDecoder('latin1').decode(bytesIn(stream));
+
+function onlyLabelsGone(one: PDFObject, other: PDFObject): boolean {
+  if (!one.isStream() || !other.isStream()) return false;
+  if (!withoutGone(textIn(one), textIn(other), () => undefined)) return false;
+  // Written anew, so packed anew.
+  for (const stream of [one, other])
+    for (const key of ['Filter', 'DecodeParms']) stream.delete(key);
   return true;
 }
 
-const isEqual = (one: Uint8Array, other: Uint8Array) =>
-  one.length === other.length && one.every((byte, at) => byte === other[at]);
-
-function bytesIn(stream: PDFObject): Uint8Array {
-  const buffer = stream.readStream();
-  try {
-    return buffer.asUint8Array().slice();
-  } finally {
-    buffer.destroy();
-  }
+/** Whether each label that is gone said of its sign what the new table of its font says. */
+export function everyGoneLabelIsInTable(
+  before: mupdf.PDFDocument,
+  after: mupdf.PDFDocument,
+  plans: readonly FontPlan[],
+  streams: ReadonlySet<number>,
+): boolean {
+  const tables = new Map<number, ReadonlyMap<number, string>>();
+  const left = new Set(streams);
+  const isRight = ({ stream, resources }: Piece) => {
+    const number = stream.asIndirect();
+    if (!streams.has(number)) return true;
+    left.delete(number);
+    const old = textIn(before.newIndirect(number));
+    /** The fonts that the content chooses, by where it does so. */
+    const chosen = fontsIn(old);
+    let areAll = true;
+    const isSame = withoutGone(old, textIn(stream), (label, sign, at) => {
+      // Inside the label, or before it.
+      const inner = old.slice(at, old.indexOf('Tj', at));
+      const name = /\/([^\s/<>()[\]]+)\s+\S+\s+Tf/.exec(inner)?.[1] ?? chosen(at);
+      const font = resources.get('Font', name ?? '');
+      const table = font.isDictionary() ? font.asIndirect() : 0;
+      if (!tables.has(table)) tables.set(table, entriesIn(font.get('ToUnicode')));
+      const digits = label.replace(/\s/g, '').replace(/^FEFF/i, '');
+      const units = digits.match(/.{4}/g) ?? [];
+      const letters = String.fromCharCode(...units.map((unit) => Number.parseInt(unit, 16)));
+      const entry = tables.get(table)?.get(Number.parseInt(sign.replace(/\s/g, ''), 16));
+      if (entry === undefined || plain(entry) !== plain(letters)) areAll = false;
+    });
+    return isSame && areAll;
+  };
+  const pages = new Set(plans.flatMap((plan) => plan.pages));
+  // Every page that draws it, since each brings its own fonts.
+  const isEach = [...pages].every((page) => piecesOf(after.findPage(page)).every(isRight));
+  return isEach && left.size === 0;
 }
 
-function rawOf(stream: PDFObject): Uint8Array {
-  const buffer = stream.readRawStream();
-  try {
-    return buffer.asUint8Array().slice();
-  } finally {
-    buffer.destroy();
+/** Which font the content has chosen at a place, by the name that it has there. */
+function fontsIn(content: string): (at: number) => string | undefined {
+  const choices: { readonly at: number; readonly font: string | undefined }[] = [];
+  const saved: (string | undefined)[] = [];
+  let font: string | undefined;
+  for (const { 0: whole, 1: name, index } of content.matchAll(
+    /(?<!\S)(?:\/([^\s/<>()[\]]+)\s+\S+\s+Tf|[qQ])(?!\S)/g,
+  )) {
+    if (whole === 'q') saved.push(font);
+    else font = whole === 'Q' ? saved.pop() : name;
+    choices.push({ at: index, font });
   }
+  let next = 0;
+  // Asked from the front to the back.
+  return (at) => {
+    while ((choices[next + 1]?.at ?? Infinity) < at) next++;
+    const choice = choices[next];
+    return choice !== undefined && choice.at < at ? choice.font : undefined;
+  };
 }
 
 /** Whether every entry of the new tables was there before, or is what the font says. */

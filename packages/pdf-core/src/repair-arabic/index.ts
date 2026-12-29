@@ -2,9 +2,15 @@ import type * as mupdf from 'mupdf';
 import { blobOf } from '../blob.ts';
 import type { OnProgress } from '../engine.ts';
 import { forgetSignatures } from '../redact/hidden.ts';
-import { everyEntryHasSource, looksAsBefore, onlyTablesDiffer } from './check.ts';
+import {
+  everyEntryHasSource,
+  everyGoneLabelIsInTable,
+  looksAsBefore,
+  onlyTablesDiffer,
+} from './check.ts';
 import { examplesOf } from './examples.ts';
-import { planRepair, writeTables } from './plan.ts';
+import { planRepair, repeatsIn, writeTables } from './plan.ts';
+import { forgetRepeats } from './repeats.ts';
 import type { ArabicReport, RepairedArabic } from './report.ts';
 import { writeTable } from './table.ts';
 
@@ -26,7 +32,9 @@ export function arabicReport(
 ): ArabicReport {
   const document = open();
   try {
-    const { fonts, ...found } = planRepair(mu, document, steps(onProgress));
+    const plan = planRepair(mu, document, steps(onProgress));
+    const { fonts, letters, hasPictures, repairs, unreadable } = plan;
+    const found = { letters, hasPictures, repairs, unreadable };
     const examples = fonts.length === 0 ? [] : examplesOf(open, fonts);
     return { ...found, fonts: fonts.length, examples, isSigned: forgetSignature(document) };
   } finally {
@@ -48,11 +56,13 @@ export function repairArabic(
   let after: mupdf.PDFDocument | undefined;
   try {
     const say = steps(onProgress);
-    const { fonts, repairs, unreadable } = planRepair(mu, before, (share) => {
+    const { fonts, streams, repairs, unreadable } = planRepair(mu, before, (share) => {
       say(share * LOOKING);
     });
     if (fonts.length === 0) return { outcome: 'nothing' };
     writeTables(document, fonts, ({ after: table, size }) => writeTable(table, size));
+    const pages = [...new Set(fonts.flatMap((font) => font.pages))];
+    forgetRepeats(document, pages, streams, repeatsIn(fonts));
     const wasSigned = forgetSignature(document);
     // Packed, or a file whose objects are packed would grow by a third.
     const bytes = saved(document, `garbage,compress,objstms,${saveOptions}`);
@@ -66,7 +76,10 @@ export function repairArabic(
     if (!isSeen) return { outcome: 'refused', reason: 'look' };
     if (!everyEntryHasSource(mu, before, after, fonts))
       return { outcome: 'refused', reason: 'source' };
-    if (!onlyTablesDiffer(before, after, fonts)) return { outcome: 'refused', reason: 'other' };
+    if (!everyGoneLabelIsInTable(before, after, fonts, streams))
+      return { outcome: 'refused', reason: 'source' };
+    if (!onlyTablesDiffer(before, after, fonts, streams))
+      return { outcome: 'refused', reason: 'other' };
     return {
       outcome: 'done',
       file: blobOf(bytes, 'application/pdf'),
