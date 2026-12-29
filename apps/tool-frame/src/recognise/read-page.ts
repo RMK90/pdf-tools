@@ -1,4 +1,5 @@
 import { UNREAD_LIMIT, type RecognisedPage } from '@pdf-tools/reading';
+import { withNumbersReadAgain } from './numbers.ts';
 import { recognisedPage, typedText } from './page.ts';
 import { evenLight, greyOf, type Drawn, type Grey } from './picture.ts';
 import type { RawLine, Tesseract } from './tesseract.ts';
@@ -20,7 +21,8 @@ interface Attempt {
 
 /**
  * Reads one page as it was drawn. Every page is straightened. Where much print was left out, it is read
- * once more with even light, and the attempt that left out less counts (docs/tools/recognition.md).
+ * once more with even light, and the attempt that left out less counts. The numbers of Arabic lines are
+ * read a second time (docs/tools/recognition.md).
  */
 export function readPage(
   engine: Tesseract,
@@ -32,7 +34,8 @@ export function readPage(
   const grey = greyOf(drawn);
   const even = evenLight(grey, dpi);
   const attempt = (picture: Grey): Attempt => {
-    const { slant, lines } = engine.read(picture, dpi);
+    const { slant, lines: all } = engine.read(picture, dpi);
+    const lines = isUpright(all) ? all.filter(runsAcross) : [];
     const boxes = lines
       .flatMap(({ words }) => words.filter(({ text }) => typedText(text) !== ''))
       .map(({ bbox }) => [bbox.x0, bbox.y0, bbox.x1, bbox.y1] as const);
@@ -41,7 +44,12 @@ export function readPage(
   const first = attempt(grey);
   const second = first.unread > UNREAD_LIMIT ? attempt(even) : first;
   const best = second.unread < first.unread ? second : first;
-  return recognisedPage(best.lines, {
+  const lines = engine.canReadNumbers
+    ? withNumbersReadAgain(best.lines, { picture: even, slant: best.slant }, (cut) =>
+        engine.readNumber(cut, dpi),
+      )
+    : best.lines;
+  return recognisedPage(lines, {
     page,
     size,
     picture: { width, height },
@@ -49,4 +57,26 @@ export function readPage(
     unread: best.unread,
     language,
   });
+}
+
+/** Of all words together, from 0 to 100. Upright pages had 71 and more, poor ones too, others 51 at most. */
+const UPRIGHT = 60;
+
+/** Upside down, the engine finds every word, reads none of them right, and is not sure of them. */
+function isUpright(lines: readonly RawLine[]): boolean {
+  const words = lines.flatMap((line) => line.words);
+  const sum = words.reduce((total, { confidence }) => total + confidence, 0);
+  return sum >= UPRIGHT * words.length;
+}
+
+/**
+ * The engine also reads lines that run up or down. What it gives for a page has no word for them, and one
+ * who took such a line for a level one would write letters as high as the page. They count as not read.
+ */
+function runsAcross({ words }: RawLine): boolean {
+  const boxes = words.map(({ bbox }) => bbox);
+  const wide = Math.max(...boxes.map(({ x1 }) => x1)) - Math.min(...boxes.map(({ x0 }) => x0));
+  const high = Math.max(...boxes.map(({ y1 }) => y1)) - Math.min(...boxes.map(({ y0 }) => y0));
+  const letters = words.reduce((sum, { text }) => sum + typedText(text).length, 0);
+  return letters < 3 || high <= 1.5 * wide;
 }

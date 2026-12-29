@@ -32,7 +32,7 @@ export function recognisedPage(raw: readonly RawLine[], facts: PageFacts): Recog
   const lines = raw.flatMap((line): RecognisedLine[] => {
     const direction = line.isLtr ? 'ltr' : 'rtl';
     const words = line.words.flatMap(({ text, confidence, bbox }): RecognisedWord[] => {
-      const typed = typedText(text);
+      const typed = line.isLtr ? typedText(text) : withRangesTurned(typedText(text));
       if (typed === '') return [];
       const box: Box = [bbox.x0 * across, bbox.y0 * down, bbox.x1 * across, bbox.y1 * down];
       const own = directionOf(typed) ?? direction;
@@ -64,6 +64,21 @@ export const typedText = (text: string): string =>
     .replaceAll(DIRECTION_SIGNS, '')
     .replaceAll(SHAPES, (shapes) => shapes.normalize('NFKC'))
     .replaceAll(/\s+/gu, '');
+
+/**
+ * Numbers with a hyphen between them stand from the right in an Arabic line, as the bidirectional algorithm
+ * has it: "2021-2030" is seen as "2030-2021", which is how the engine reads it. The other signs inside a
+ * number, as in a date, turn nothing round. "packages/reading" does the same with the text of a file.
+ */
+const withRangesTurned = (text: string): string =>
+  text.replaceAll(
+    /[\p{Nd}.,:/]*\p{Nd}(?:[-\u2013\u2212]\p{Nd}[\p{Nd}.,:/]*(?<=\p{Nd}))+/gu,
+    (range) =>
+      range
+        .split(/([-\u2013\u2212])/u)
+        .reverse()
+        .join(''),
+  );
 
 /** Undefined for a word of signs alone, which runs as its line does. */
 function directionOf(text: string): Direction | undefined {

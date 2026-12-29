@@ -69,6 +69,20 @@ describe('recognisedPage', () => {
     expect(problems(page)).toEqual([]);
   });
 
+  test.each([
+    ['2030-2021', '2021-2030'],
+    ['(2-4)', '(4-2)'],
+    ['0142-555.', '555-0142.'],
+    ['15/01/2025', '15/01/2025'],
+    ['كوفيد-19', 'كوفيد-19'],
+    ['-5', '-5'],
+  ])('%s in an Arabic line is typed %s, and stays in an English one', (seen, typed) => {
+    const textIn = (isLtr: boolean) =>
+      pageOf([line([word(seen, 500, 600)], isLtr)]).lines[0]?.words[0]?.text;
+    expect(textIn(false)).toBe(typed);
+    expect(textIn(true)).toBe(seen);
+  });
+
   test('a line without words is left out', () => {
     expect(pageOf([line([word(' ', 1, 2)]), line([])]).lines).toEqual([]);
   });

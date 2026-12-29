@@ -1,0 +1,142 @@
+import type { Box } from '@pdf-tools/reading';
+import { typedText } from './page.ts';
+import type { Grey } from './picture.ts';
+import type { RawLine, RawWord } from './tesseract.ts';
+
+/** Reads a picture that holds one number and nothing else. */
+export type ReadNumber = (picture: Grey) => { readonly text: string; readonly confidence: number };
+
+/** Of the second reading, from 0 to 100. Below it, the first reading stays. */
+const SURE = 60;
+/** With this many unsure ones, the page has digits that the second reading does not know. */
+const MOST = 0.5;
+/** Around the number, in dots. Without paper around it the engine reads worse. */
+const PAPER = 12;
+const INK = 140;
+
+/**
+ * The Arabic data loses digits, above all in a number that begins a line: "2030." comes out as "0.", and
+ * the engine is sure of it. So the numbers of Arabic lines are read once more, each by itself, with the
+ * data of a language in Latin letters, which knows 0 to 9 far better (docs/tools/recognition.md, "Numbers").
+ *
+ * It does not know ٠ to ٩ and says so: it is unsure of nearly all of them. Such a page is left alone.
+ */
+export function withNumbersReadAgain(
+  lines: readonly RawLine[],
+  { picture, slant }: { readonly picture: Grey; readonly slant: number },
+  read: ReadNumber,
+): readonly RawLine[] {
+  const boxes = lines.flatMap(({ words }) => words.map(boxOf));
+  const again = new Map<RawWord, ReturnType<ReadNumber>>();
+  for (const { isLtr, words } of lines) {
+    if (isLtr) continue;
+    for (const word of words) {
+      if (!isNumber(word.text)) continue;
+      const own = boxOf(word);
+      const others = boxes.filter((box) => box.some((side, at) => side !== own[at]));
+      again.set(word, read(cutOut(picture, slant, own, others)));
+    }
+  }
+  const unsure = [...again.values()].filter(({ confidence }) => confidence < SURE).length;
+  if (unsure > again.size * MOST) return lines;
+  return lines.map((line) => ({
+    ...line,
+    words: line.words.map((word) => {
+      const second = again.get(word);
+      if (second === undefined || second.confidence < SURE) return word;
+      const text = typedNumber(second.text);
+      if (text === undefined || onlyLoses(word.text, text)) return word;
+      return { ...word, text, confidence: second.confidence };
+    }),
+  }));
+}
+
+const isNumber = (text: string) => /\p{Nd}/u.test(text) && !/\p{L}/u.test(typedText(text));
+
+/**
+ * Whether the second reading has nothing that the first has not. It can lose a digit too, or the point in
+ * "2.6". A percent sign is new: the first reading takes it for digits, as in "9612.5" for "12.5%".
+ */
+function onlyLoses(first: string, second: string): boolean {
+  if (second.includes('%')) return false;
+  const wanted = second.replaceAll(/\D/g, '');
+  let found = 0;
+  for (const sign of first) if (sign === wanted[found]) found++;
+  return found === wanted.length;
+}
+
+const mirrored: Readonly<Record<string, string>> = { '(': ')', ')': '(' };
+const turnedRound = (signs: string) =>
+  Array.from(signs, (sign) => mirrored[sign] ?? sign)
+    .reverse()
+    .join('');
+
+/**
+ * A number between Arabic words as it is typed, from its signs as they stand from the left: the full stop
+ * after "2030" stands at its left. Undefined if it is no number.
+ */
+export function typedNumber(seen: string): string | undefined {
+  const [, left = '', number, right = ''] =
+    /^([.,:%()]*)(\d+(?:[.,:/-]\d+)*)([.,:%()]*)$/.exec(seen) ?? [];
+  return number === undefined ? undefined : turnedRound(right) + number + turnedRound(left);
+}
+
+/**
+ * The picture of one word with paper around it, cut along the lines of a page that leans by "slant".
+ * Boxes are sometimes too narrow, so ink close beside it comes along, up to the next word.
+ */
+export function cutOut(
+  picture: Grey,
+  slant: number,
+  [x0, y0, x1, y1]: Box,
+  others: readonly Box[],
+): Grey {
+  const tall = y1 - y0;
+  const inRow = others.filter(([, top, , bottom]) => Math.min(bottom, y1) > Math.max(top, y0));
+  const least = Math.max(
+    x0 - 2 * tall,
+    ...inRow.filter(([left]) => left < x0).map((box) => box[2]),
+  );
+  const most = Math.min(
+    x1 + 2 * tall,
+    ...inRow.filter(([, , right]) => right > x1).map(([left]) => left),
+  );
+
+  const angle = (slant * Math.PI) / 180;
+  const [sin, cos] = [Math.sin(angle), Math.cos(angle)];
+  const { width, height, dots } = picture;
+  const dot = (x: number, y: number) =>
+    x < 0 || y < 0 || x >= width || y >= height ? 255 : (dots[y * width + x] ?? 255);
+  /** What stands at a place of the level page. */
+  const at = (x: number, y: number) => {
+    if (slant === 0) return dot(x, y);
+    const [across, down] = [x + 0.5 - width / 2, y + 0.5 - height / 2];
+    const u = width / 2 + across * cos - down * sin - 0.5;
+    const v = height / 2 + across * sin + down * cos - 0.5;
+    const [left, top] = [Math.floor(u), Math.floor(v)];
+    const [a, b] = [u - left, v - top];
+    return (
+      (1 - b) * ((1 - a) * dot(left, top) + a * dot(left + 1, top)) +
+      b * ((1 - a) * dot(left, top + 1) + a * dot(left + 1, top + 1))
+    );
+  };
+
+  const hasInk = (x: number) => {
+    for (let y = y0; y < y1; y++) if (at(x, y) < INK) return true;
+    return false;
+  };
+  const gap = 0.3 * tall;
+  let [left, right] = [x0, x1];
+  for (let x = x0 - 1; x >= least && left - x <= gap + 1; x--) if (hasInk(x)) left = x;
+  for (let x = x1; x < most && x - right <= gap; x++) if (hasInk(x)) right = x + 1;
+
+  const [fromX, fromY] = [left - 2, y0 - 3];
+  const size = { width: right + 2 - fromX + 2 * PAPER, height: y1 + 3 - fromY + 2 * PAPER };
+  const cut = new Uint8Array(size.width * size.height).fill(255);
+  for (let y = PAPER; y < size.height - PAPER; y++)
+    for (let x = PAPER; x < size.width - PAPER; x++)
+      cut[y * size.width + x] = at(fromX + x - PAPER, fromY + y - PAPER);
+  return { ...size, dots: cut };
+}
+
+const boxOf = ({ bbox }: RawWord): Box => [bbox.x0, bbox.y0, bbox.x1, bbox.y1];

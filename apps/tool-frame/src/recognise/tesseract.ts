@@ -54,7 +54,8 @@ export interface RawWord {
 }
 
 interface Said {
-  readonly blocks: readonly {
+  /** Missing where there is no text. */
+  readonly blocks?: readonly {
     readonly paragraphs: readonly {
       readonly is_ltr: boolean | number;
       readonly lines: readonly Omit<RawLine, 'isLtr'>[];
@@ -66,23 +67,59 @@ interface Said {
 const LSTM_ONLY = 1;
 /** Finds columns and blocks by itself. Without it the page is taken for one block of text. */
 const AUTOMATIC = '3';
+const ONE_LINE = '7';
 /** Below this, about 0.3 degrees, a page is level. */
 const LEVEL = 0.005;
 
-/** One engine with its languages, as "ara" or "ara+eng". Synchronous: it belongs in a worker. */
+export interface LanguageData {
+  /** As in "ara". */
+  readonly code: string;
+  readonly data: Uint8Array;
+}
+
+/** One engine with its languages. Synchronous: it belongs in a worker. */
 export class Tesseract {
   readonly #core: TesseractCore;
   readonly #api: TesseractApi;
+  readonly #numbers: TesseractApi | undefined;
 
-  constructor(core: TesseractCore, languages: readonly { code: string; data: Uint8Array }[]) {
+  /** "numbers" is the language whose data reads single numbers. It may be one of the others. */
+  constructor(core: TesseractCore, languages: readonly LanguageData[], numbers?: LanguageData) {
     this.#core = core;
-    for (const { code, data } of languages) core.FS.writeFile(`${code}.traineddata`, data);
-    this.#api = new core.TessBaseAPI();
-    const codes = languages.map(({ code }) => code).join('+');
-    if (this.#api.Init(null, codes, LSTM_ONLY) !== 0) throw new Error('A language did not load');
-    // The engine has its own copy now.
-    for (const { code } of languages) core.FS.unlink(`${code}.traineddata`);
+    this.#api = this.#start(languages);
     this.#api.SetVariable('tessedit_pageseg_mode', AUTOMATIC);
+    if (numbers === undefined) return;
+    this.#numbers = this.#start([numbers]);
+    this.#numbers.SetVariable('tessedit_pageseg_mode', ONE_LINE);
+    this.#numbers.SetVariable('tessedit_char_whitelist', '0123456789.,:/-%()');
+  }
+
+  #start(languages: readonly LanguageData[]): TesseractApi {
+    const { FS, TessBaseAPI } = this.#core;
+    for (const { code, data } of languages) FS.writeFile(`${code}.traineddata`, data);
+    const api = new TessBaseAPI();
+    const codes = languages.map(({ code }) => code).join('+');
+    if (api.Init(null, codes, LSTM_ONLY) !== 0) throw new Error('A language did not load');
+    // The engine has its own copy now.
+    for (const { code } of languages) FS.unlink(`${code}.traineddata`);
+    return api;
+  }
+
+  get canReadNumbers(): boolean {
+    return this.#numbers !== undefined;
+  }
+
+  /** What a picture of one number says, sign by sign from the left. */
+  readNumber(picture: Grey, dpi: number): { readonly text: string; readonly confidence: number } {
+    const api = this.#numbers;
+    if (api === undefined) throw new Error('There is no data for numbers');
+    const words = this.#recognised(api, picture, dpi, () => undefined).flatMap(
+      (line) => line.words,
+    );
+    return {
+      text: words.map(({ text }) => text).join(' '),
+      confidence: words.length === 0 ? 0 : Math.min(...words.map((word) => word.confidence)),
+    };
   }
 
   /**
@@ -90,31 +127,46 @@ export class Tesseract {
    * places are on the page turned back by it, around its middle.
    */
   read(picture: Grey, dpi: number): { readonly slant: number; readonly lines: RawLine[] } {
-    const api = this.#api;
-    api.SetVariable('user_defined_dpi', String(Math.round(Math.max(70, dpi))));
-    this.#core.FS.writeFile('/input', pgm(picture));
-    try {
-      this.#show(0);
+    let slant = 0;
+    const lines = this.#recognised(this.#api, picture, dpi, (api) => {
       api.FindLines();
       // Upwards is positive here, so it is also how far the picture must be turned, clockwise.
       const gradient = api.GetGradient();
-      const isLevel = Math.abs(gradient) < LEVEL;
-      if (!isLevel) this.#show(gradient);
+      if (Math.abs(gradient) < LEVEL) return;
+      show(api, gradient);
+      slant = (-gradient * 180) / Math.PI;
+    });
+    return { slant, lines };
+  }
+
+  #recognised(
+    api: TesseractApi,
+    picture: Grey,
+    dpi: number,
+    straighten: (api: TesseractApi) => void,
+  ): RawLine[] {
+    api.SetVariable('user_defined_dpi', String(Math.round(Math.max(70, dpi))));
+    this.#core.FS.writeFile(PICTURE, pgm(picture));
+    try {
+      show(api, 0);
+      straighten(api);
       api.Recognize(null);
       const { blocks } = JSON.parse(api.GetJSONText()) as Said;
-      const lines = blocks.flatMap(({ paragraphs }) =>
+      return (blocks ?? []).flatMap(({ paragraphs }) =>
         paragraphs.flatMap(({ is_ltr, lines }) =>
           lines.map(({ baseline, words }) => ({ isLtr: Boolean(is_ltr), baseline, words })),
         ),
       );
-      return { slant: isLevel ? 0 : (-gradient * 180) / Math.PI, lines };
     } finally {
-      this.#core.FS.unlink('/input');
+      this.#core.FS.unlink(PICTURE);
       api.Clear();
     }
   }
+}
 
-  #show(radians: number): void {
-    if (this.#api.SetImageFile(1, radians) !== 0) throw new Error('The picture was not taken');
-  }
+/** Where the engine looks for its picture. */
+const PICTURE = '/input';
+
+function show(api: TesseractApi, radians: number): void {
+  if (api.SetImageFile(1, radians) !== 0) throw new Error('The picture was not taken');
 }
