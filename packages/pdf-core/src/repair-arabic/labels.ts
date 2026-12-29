@@ -96,9 +96,12 @@ function readStream(
   });
 }
 
+export const hasLabels = (content: Uint8Array): boolean =>
+  new TextDecoder('latin1').decode(content).includes('/ActualText');
+
 /** Reading the operators takes long, and most files have no labels. */
 function canHaveLabels(content: Uint8Array, resources: PDFObject): boolean {
-  if (new TextDecoder('latin1').decode(content).includes('/ActualText')) return true;
+  if (hasLabels(content)) return true;
   if (!resources.isDictionary()) return false;
   return (
     entriesOf(resources.get('Properties')).length > 0 ||

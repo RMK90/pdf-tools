@@ -2,14 +2,15 @@
 
 How `repair-arabic` works, for whoever changes it. Code: `packages/pdf-core/src/repair-arabic/`, view: `packages/ui/src/letters-tool.tsx`. The study behind it, with its numbers: `docs/studies/arabic-text.md`. Public since S39, in English and Arabic only.
 
-A PDF draws signs, and a table in each font (`ToUnicode`) says which letters they are. Where that table is missing or wrong, the page looks right and copying and searching go wrong. The tool writes these tables anew from what the fonts themselves say. It touches nothing else, and it guesses nothing.
+A PDF draws signs, and a table in each font (`ToUnicode`) says which letters they are. Where that table is missing or wrong, the page looks right and copying and searching go wrong. The tool writes these tables anew from what the fonts themselves say. It touches nothing else, but for the labels of rule 5, and it guesses nothing.
 
-## Four rules
+## Five rules
 
 1. **Names.** The name that the font gives a sign: `uni0649`, `tehmarbutafinal` (`names.ts`).
 2. **The font's own list** from letters to signs (`font-list.ts`).
 3. **Pairs as one sign.** Chrome turns the two letters of لا round. Unicode has one sign for most such pairs, and then there is nothing to turn (`packages/pdf-core/src/text/pairs.ts`).
 4. **No second space.** Where a table has a space that pages write, entries that call a number no page writes a space are dropped. Chrome measures gaps by the space of the table, and such a filler tears words apart.
+5. **No label that repeats the table** (`repeats.ts`). A label for copying (`ActualText`) around a single sign goes when it says what the table says of that sign. It adds nothing, and Chrome turns a word round when the sign of it that stands furthest left has one: «تقرير» becomes «ريرقت». Chrome and Firefox write such labels when they print, for every font whose list has shapes. The entry of the sign becomes the plain letter, in case a program copies shapes as they are. Why, and with which numbers: `docs/studies/arabic-printed.md`.
 
 ## What it leaves alone
 
@@ -30,9 +31,17 @@ The table (`ToUnicode`) decides, not the reader of one program: of the 56 public
 
 A program can put a label (`ActualText`) around signs, with the letters they stand for. Chrome, Firefox and LibreOffice do so where a table cannot say it: a font such as Noto Naskh Arabic draws ب, ت and ن with the same shape and with dots as signs of their own, so neither the shape nor the dots are one letter. Skia, which prints for both browsers, gives them the entry U+0000. A sign inside a label that names letters is therefore not counted as unreadable (`labels.ts`). A label that is empty, or holds only control signs, names nothing. Corrected in S39: until then a page of 148 words printed with that font was said to have 384 letters that could not be read, and one of the public files (`cb4474ar`) 119 of them, where it is 110.
 
+**Rule 5 is the only one that changes the content of a page.** It takes out the two operators of the label, `BDC` and `EMC`, and not what stands between them, so nothing is drawn otherwise, and the check compares both. A label stays when it
+
+- says anything else than the table, or stands around two signs, or around anything but one sign and its place;
+- has more in its list, such as `/MCID` or `/Lang`, or stands in the resources of the page;
+- is inside another label, or does not end in the same piece of content;
+- is in content that two pages draw with different fonts;
+- names no Arabic letter.
+
 ## The report
 
-It comes by itself after a file is chosen. `letters` counts all that the pages write, `repairs` those whose entry changes, `unreadable` those whose font says nothing. The words before and after are read as Chrome reads them.
+It comes by itself after a file is chosen. `letters` counts all that the pages write, `repairs` those whose entry changes, `unreadable` those whose font says nothing. The words before and after are read as Chrome reads them. A letter that lost its label counts as repaired, and the words before are shown turned round where Chrome turns them.
 
 | Found | It says |
 | --- | --- |
@@ -51,6 +60,7 @@ The saved copy is opened again (`check.ts`). There is no file unless all of this
 1. Every page that writes with a changed font looks the same, to the pixel, at 72 dpi and at most 1,500 pixels.
 2. All other objects of the file are the same, one by one. This is why the other pages need no picture: nothing that they draw with has changed.
 3. Every new entry has its source, asked of the engine and not of the code that wrote it.
+   Content from which labels went is the old content without them, letter by letter, and each of these labels said what the new table says. This is read with expressions of its own, not with the reader that took them out.
 4. No entry is lost but a second space.
 
 A signature goes, as in `inspect`: it would no longer hold. How it looks on the page stays. The password stays.

@@ -91,6 +91,12 @@ export const brokenKinds: readonly BrokenKind[] = [
     broken: { maps: () => undefined },
   },
   {
+    name: 'printed',
+    title: 'as a browser prints it, with a label around most letters',
+    says: 'nothing',
+    broken: { maps: (glyph) => glyph, isLabelled: true },
+  },
+  {
     name: 'printed-dots',
     title: 'as a browser prints a font that draws dots by themselves',
     says: 'nothing',
@@ -119,7 +125,7 @@ export function opened(file: Uint8Array): mupdf.PDFDocument {
 export function brokenArabicPdf(
   {
     says,
-    broken: { maps = letters, gap, isFromRight, dotted = '' },
+    broken: { maps = letters, gap, isFromRight, dotted = '', isLabelled },
   }: Pick<BrokenKind, 'says' | 'broken'>,
   pages = 1,
 ): Uint8Array<ArrayBuffer> {
@@ -188,13 +194,15 @@ export function brokenArabicPdf(
         });
         return places.reverse().join('\n');
       }
-      if (dotted !== '') {
+      if (dotted !== '' || isLabelled === true) {
         const label = (glyph: string) => `/Span <</ActualText <FEFF${hex(letters(glyph))}>>> BDC`;
-        const signs = line.map((glyph) =>
-          isDotted(glyph)
-            ? `${label(glyph)}\n<${code(DOTS)}> Tj <${code(glyph)}> Tj\nEMC`
-            : `<${code(glyph)}> Tj`,
-        );
+        const signs = line.map((glyph) => {
+          const own = `<${code(glyph)}> Tj`;
+          if (isDotted(glyph)) return `${label(glyph)}\n<${code(DOTS)}> Tj ${own}\nEMC`;
+          // A letter that stands alone has no other shape, and gets no label.
+          const isShape = isLabelled === true && glyph !== letters(glyph);
+          return isShape ? `${label(glyph)}\n${own}\nEMC` : own;
+        });
         return `1 0 0 1 60 ${y} Tm ${signs.join('\n')}`;
       }
       const between = gap === undefined ? '' : String(-gap);

@@ -65,6 +65,7 @@ describe('the made files', () => {
     ['apart', 0, 0],
     ['from-right', 7, 7],
     ['office', 5, 5],
+    ['printed', 5, 5],
   ])('%s: %i lines are right before, and %i after', async (name, before, after) => {
     const file = made(name);
     expect(rightLines(file)).toBe(before);
@@ -149,6 +150,103 @@ describe('what is written', () => {
     const { bytes, fonts: count } = await repaired(file);
     expect(count).toBe(2);
     expect(entries(bytes)).toContain('\uFEFB');
+  });
+});
+
+describe('a label that says what the table says already', () => {
+  const LABEL = /\/Span <<\/ActualText <\w+>>> BDC\n/g;
+  const contentOf = (file: Uint8Array) =>
+    opened(file).findPage(0).get('Contents').readStream().asString();
+  /** The made file with another content, or with more changed. */
+  const changed = (
+    change: (content: string) => string,
+    more: (document: ReturnType<typeof opened>) => void = () => undefined,
+    kind = 'printed',
+  ) => {
+    const document = opened(made(kind));
+    const content = document.findPage(0).get('Contents');
+    content.writeStream(change(content.readStream().asString()));
+    more(document);
+    return document.saveToBuffer('').asUint8Array().slice();
+  };
+
+  test('goes, and nothing else of the page', async () => {
+    const before = contentOf(made('printed'));
+    const count = before.match(LABEL)?.length ?? 0;
+    expect(count).toBeGreaterThan(100);
+    const { bytes, repairs, fonts } = await repaired(made('printed'));
+    expect([repairs, fonts]).toEqual([count, 1]);
+    const words = (text: string) => text.split(/\s+/).join(' ');
+    expect(words(contentOf(bytes))).toBe(words(before.replace(LABEL, '').replaceAll('EMC', '')));
+  });
+
+  test('leaves the table with letters, for programs that would copy the shapes', async () => {
+    expect(entries(made('printed'))).toContain('\uFEE3');
+    const { bytes } = await repaired(made('printed'));
+    expect(entries(bytes)).toContain('م');
+    // A pair stays the one sign that Unicode has for it.
+    expect(
+      entries(bytes).filter((letters) => /[\uFB50-\uFDFF\uFE70-\uFEF4]/.test(letters)),
+    ).toEqual([]);
+    expect(entries(bytes)).toContain('\uFEFB');
+  });
+
+  test('is shown in the report as Chrome copies such words', () => {
+    const { examples } = reportOf(made('printed'));
+    expect(examples.length).toBeGreaterThan(2);
+    for (const { before, after } of examples)
+      expect(before).toBe(Array.from(after).reverse().join(''));
+  });
+
+  test('goes from a form too', async () => {
+    const file = changed(
+      () => '/Fm Do',
+      (document) => {
+        const page = document.findPage(0);
+        const form = document.addStream(contentOf(made('printed')), {
+          Type: document.newName('XObject'),
+          Subtype: document.newName('Form'),
+          BBox: [0, 0, 612, 792],
+          Resources: page.get('Resources'),
+        });
+        page.put('Resources', { XObject: { Fm: form } });
+      },
+    );
+    const { bytes } = await repaired(file);
+    const form = opened(bytes).findPage(0).get('Resources', 'XObject', 'Fm');
+    expect(form.readStream().asString()).not.toContain('ActualText');
+  });
+
+  /** Labels that have to stay, by what is done to each of the made ones. */
+  test.each([
+    ['says something else', (text: string) => text.replace(/<FEFF\w+>/g, '<FEFF0698>')],
+    ['has more in it', (text: string) => text.replaceAll('>>> BDC', '> /MCID 0 >> BDC')],
+    ['stands around two signs', (text: string) => text.replace(/(<\w+> Tj)\nEMC/g, '$1 $1\nEMC')],
+    [
+      'stands around another',
+      (text: string) => text.replace(LABEL, '$&$&').replaceAll('EMC', 'EMC EMC'),
+    ],
+    ['stands around a line', (text: string) => text.replaceAll('\nEMC', ' 0 0 m 9 9 l S\nEMC')],
+    ['does not end', (text: string) => text.replaceAll('EMC', '')],
+  ])('stays when it %s', (_, change) => {
+    expect(reportOf(changed(change))).toMatchObject({ repairs: 0, fonts: 0, unreadable: 0 });
+  });
+
+  test('stays when two pages read the same content with other fonts', () => {
+    const file = changed(
+      (text) => text,
+      (document) => {
+        const page = document.findPage(0);
+        const other = document.addObject(document.newDictionary());
+        page.get('Resources', 'Font', 'F').forEach((value, key) => {
+          other.put(key, value);
+        });
+        const resources = { Font: { F: other } };
+        document.insertPage(-1, document.addPage([0, 0, 612, 792], 0, resources, ''));
+        document.findPage(1).put('Contents', page.get('Contents'));
+      },
+    );
+    expect(reportOf(file).repairs).toBe(0);
   });
 });
 
