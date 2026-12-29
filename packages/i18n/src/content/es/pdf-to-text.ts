@@ -17,6 +17,7 @@ export const pdfToText: LocalContent = {
         question: '¿Por qué mi PDF escaneado no da texto?',
         answer:
           'Un escaneo es una foto: se ven letras, pero el archivo no las tiene. Aquí solo pasa a texto lo que en el PDF ya es texto seleccionable, y ves qué páginas no tienen.',
+        next: { text: 'Para leer el texto de un escaneo: {page}', tool: 'ocr' },
       },
       {
         question: '¿Salen bien las tildes y la ñ?',

@@ -14,6 +14,7 @@ export const pdfToText: LocalContent = {
         question: 'Por que meu PDF escaneado não dá texto?',
         answer:
           'Uma página escaneada é uma foto: você vê letras, mas o arquivo não as tem. Aqui só sai o que já é texto selecionável, e você vê quais páginas não têm nenhum.',
+        next: { text: 'Para ler o texto de uma página escaneada: {page}', tool: 'ocr' },
       },
       {
         question: 'Os acentos e a cedilha saem certos?',

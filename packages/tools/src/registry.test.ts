@@ -74,6 +74,8 @@ test('pages have the addresses that people search for', () => {
       '/ar/مقارنة-ملفين-pdf/',
       '/en/redact-pdf/',
       '/ar/حذف-نص-من-pdf/',
+      '/en/ocr-pdf/',
+      '/ar/تحويل-pdf-ممسوح-ضوئيا-الى-نص/',
     ]),
   );
 });

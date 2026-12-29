@@ -4,6 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Frame, type Page, type Route } from '@playwright/test';
 import { createTranslator, type Locale } from '@pdf-tools/i18n';
 import { QUIET_LIMIT } from '../packages/pdf-core/src/load-file.ts';
+import { READ } from './scan-ui.ts';
 import { filesFor } from './tool-files.ts';
 import { chooseFiles, mergePages, openTool, pdfFile, toolPages } from './frame.ts';
 
@@ -220,6 +221,8 @@ for (const { path, id, locale } of toolPages.filter((page) => page.locale === 'e
     mend();
     await retry.click();
     await expect(message).toBeHidden();
-    await expect(open).toHaveCount(files.length, { timeout: 30_000 });
+    // The tool that reads scans goes on by itself, and says that these pages have text.
+    if (id === 'ocr') await expect(frame.locator('[data-answer=scan]')).toBeVisible(READ);
+    else await expect(open).toHaveCount(files.length, { timeout: 30_000 });
   });
 }

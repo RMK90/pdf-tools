@@ -21,7 +21,9 @@ import {
   typeOf,
   type FileEntry,
   type FileState,
+  type Notice,
   type OptionValues,
+  type PagesDone,
   type PageEdit,
   type PageImages,
   type PagesState,
@@ -73,8 +75,17 @@ export type Output =
 export type Operation = (
   engine: RemoteEngine,
   task: Task,
-  onProgress: OnProgress,
+  onProgress: (share: number, pages?: PagesDone) => void,
+  signals: Signals,
 ) => Promise<Output>;
+
+/** Work that runs outside of the engine has to end by these. */
+export interface Signals {
+  /** Somebody wants what there is so far. */
+  readonly stop: AbortSignal;
+  /** Nobody waits for the work any more. */
+  readonly cancelled: AbortSignal;
+}
 
 /** Work that the browser does by itself, without the PDF engine. */
 export type LocalOperation = (
@@ -105,6 +116,20 @@ export interface WorkspaceSetup {
   readonly planStamps?: StampPlanner | undefined;
   /** Decodes a picture to put on pages, without its paper if asked. */
   readonly readStampPicture?: (file: File, cutsPaper: boolean) => Promise<PicturePixels>;
+  /**
+   * What has to be there before a file is opened, for a tool that fetches nothing afterwards. A file
+   * waits for as long as it takes.
+   */
+  readonly beforeFile?: {
+    readonly ready: () => Promise<unknown>;
+    /** Asks once more for what did not arrive. */
+    readonly again: () => void;
+    readonly end: () => void;
+  };
+  /** Takes pictures beside a PDF, and makes one PDF of them first. */
+  readonly picturesToPdf?: (engine: RemoteEngine, pictures: readonly File[]) => Promise<File>;
+  /** There is nothing to choose once the file is open. */
+  readonly startsItself?: boolean;
   readonly maxBytes: number;
   readonly startEngine: () => EngineSession;
   readonly operate:
@@ -175,8 +200,12 @@ export class Workspace implements ToolModel {
   /** Files open one after another, so that the first ones can be seen early. */
   #queue = Promise.resolve();
   #lastKey = 0;
+  /** Pictures that become one PDF. They are kept until it is made, also through a failure. */
+  #together: { readonly key: string; readonly pictures: readonly File[] } | undefined;
   /** Ends what a job left running. */
   #job = new AbortController();
+  /** Asks a job for what it has. */
+  #stop = new AbortController();
   /** The files a job made, to look at. Each is opened when somebody does. */
   #result:
     | {
@@ -206,6 +235,7 @@ export class Workspace implements ToolModel {
 
   /** Loads the engine before the first file needs it. One that fails to load is given up. */
   async warmUp(): Promise<void> {
+    void this.#setup.beforeFile?.ready();
     if ('local' in this.#setup.operate) {
       // Whoever needs it asks again, and hears of a failure then.
       const preparing = this.#setup.operate.prepare?.();
@@ -242,6 +272,7 @@ export class Workspace implements ToolModel {
         isNotLoaded(entry.state) ? { ...entry, state: { type: 'opening' } } : entry,
       ),
     });
+    this.#setup.beforeFile?.again();
     this.#openEach(waiting);
     // Also without a file, and for pictures, which open without the engine.
     void this.warmUp();
@@ -270,10 +301,10 @@ export class Workspace implements ToolModel {
 
   add(files: readonly File[]): void {
     if (files.length === 0 || this.#state.job.type === 'working') return;
-    const { accepts, maxBytes, multiFile } = this.#setup;
+    const { accepts, maxBytes, multiFile, picturesToPdf } = this.#setup;
     const kept = multiFile ? this.#state.files : [];
     const usedBytes = kept.reduce((sum, { file }) => sum + file.size, 0);
-    const chosen = multiFile ? files : files.slice(0, 1);
+    const chosen = multiFile || picturesToPdf !== undefined ? files : files.slice(0, 1);
     const { accepted, wrongType, isTooLarge } = checkIntake(chosen, {
       accepts,
       usedBytes,
@@ -285,7 +316,9 @@ export class Workspace implements ToolModel {
     }
 
     this.#endJob();
-    const added = accepted.map((file) => ({
+    const areTogether = picturesToPdf !== undefined && accepted.every(isPicture);
+    const count = multiFile || areTogether ? accepted.length : Math.min(accepted.length, 1);
+    const added = accepted.slice(0, multiFile ? undefined : 1).map((file) => ({
       key: String(++this.#lastKey),
       file,
       state: { type: 'opening' } as const,
@@ -296,8 +329,16 @@ export class Workspace implements ToolModel {
     }
     this.#update({
       files: added.length > 0 ? [...kept, ...added] : this.#state.files,
-      notice: { type: 'added', count: added.length, ...(wrongType > 0 ? { wrongType } : {}) },
+      notice: {
+        type: 'added',
+        count,
+        ...(wrongType > 0 ? { wrongType } : {}),
+        ...(count < accepted.length ? { isFirstOnly: true } : {}),
+      },
     });
+    const [first] = added;
+    this.#together =
+      areTogether && first !== undefined ? { key: first.key, pictures: accepted } : undefined;
     // Those that still wait for the tool come first, in the order in which they were chosen.
     if (this.#state.notLoaded === true) this.#askAgain();
     this.#openEach(added);
@@ -306,8 +347,13 @@ export class Workspace implements ToolModel {
   #openEach(entries: readonly Pick<FileEntry, 'key' | 'file'>[]): void {
     for (const { key, file } of entries) {
       this.#queue = this.#queue.then(async () => {
-        if (this.#fileState(key)?.type !== 'opening') return;
-        if (this.#setup.readPicture === undefined) await this.#openFile(key, file);
+        const isWaiting = () => this.#fileState(key)?.type === 'opening';
+        if (!isWaiting()) return;
+        if (this.#setup.beforeFile !== undefined) await this.#setup.beforeFile.ready();
+        if (!isWaiting()) return;
+        const pictures = this.#together?.key === key ? this.#together.pictures : undefined;
+        if (pictures !== undefined) await this.#openPictures(key, pictures);
+        else if (this.#setup.readPicture === undefined) await this.#openFile(key, file);
         else await this.#lookAt(key, this.#setup.readPicture(file));
       });
     }
@@ -418,12 +464,17 @@ export class Workspace implements ToolModel {
   }
 
   async start(options: OptionValues, input: WorkInput = {}): Promise<void> {
-    const { files, job } = this.#state;
+    const { files, job, notice } = this.#state;
     if (job.type === 'working' || files.some(({ state }) => state.type !== 'ready')) return;
     this.#endJob();
     const number = this.#jobNumber;
     const isCurrent = () => number === this.#jobNumber;
-    this.#update({ job: { type: 'working', share: 0 }, notice: undefined, notLoaded: false });
+    this.#update({
+      job: { type: 'working', share: 0 },
+      notLoaded: false,
+      // What was left out is said during work that starts by itself: there was no time before.
+      notice: this.#setup.startsItself === true && saysMore(notice) ? notice : undefined,
+    });
     try {
       const { operate, readPicture } = this.#setup;
       const ids: DocumentId[] = [];
@@ -445,13 +496,15 @@ export class Workspace implements ToolModel {
         pages,
         input,
       };
-      const onProgress = (share: number) => {
-        if (isCurrent()) this.#update({ job: { type: 'working', share } });
+      const onProgress = (share: number, done?: PagesDone) => {
+        if (!isCurrent()) return;
+        this.#update({ job: { type: 'working', share, ...(done && { pages: done }) } });
       };
+      const signals = { stop: this.#stop.signal, cancelled: this.#job.signal };
       const output =
         'local' in operate
           ? await operate.local(task, onProgress, this.#job.signal)
-          : await operate(this.#engineSession().engine, task, onProgress);
+          : await operate(this.#engineSession().engine, task, onProgress, signals);
       if (!isCurrent()) return;
       if ('parts' in output) {
         this.#result = { files: output.parts, password: input.newPassword };
@@ -477,6 +530,13 @@ export class Workspace implements ToolModel {
     this.#endSession();
     this.#endJob();
     this.#update({ notice: { type: 'cancelled' } });
+  }
+
+  stop(): void {
+    const { job } = this.#state;
+    if (job.type !== 'working') return;
+    if (job.pages === undefined || job.pages.done === 0) this.cancel();
+    else this.#stop.abort();
   }
 
   edit(): void {
@@ -508,6 +568,7 @@ export class Workspace implements ToolModel {
     for (const { key } of this.#state.files) this.#forget(key);
     this.#forgetPages();
     this.#endSession();
+    this.#setup.beforeFile?.end();
     this.#update({ files: [], notice: undefined });
   }
 
@@ -527,6 +588,24 @@ export class Workspace implements ToolModel {
         ...(format === undefined ? {} : { format }),
       });
     } catch (error) {
+      this.#setFile(key, { type: 'failed', code: codeOf(error) });
+      this.#sayIfNotLoaded(error);
+    }
+  }
+
+  /** From here on the one PDF that they became is the file, as if it had been chosen. */
+  async #openPictures(key: string, pictures: readonly File[]): Promise<void> {
+    const session = this.#engineSession();
+    try {
+      const file = await this.#setup.picturesToPdf?.(session.engine, pictures);
+      if (file === undefined || !this.#has(key)) return;
+      this.#update({
+        files: this.#state.files.map((entry) => (entry.key === key ? { ...entry, file } : entry)),
+      });
+      this.#together = undefined;
+      await this.#openFile(key, file);
+    } catch (error) {
+      this.#giveUp(session);
       this.#setFile(key, { type: 'failed', code: codeOf(error) });
       this.#sayIfNotLoaded(error);
     }
@@ -567,6 +646,7 @@ export class Workspace implements ToolModel {
       void this.#drawPreview(key, session, id);
       if (this.#setup.inspects === true) void this.#inspect(key, session, id, pages);
       if (this.#setup.readsLetters === true) void this.#readLetters(key, session, id);
+      if (this.#setup.startsItself === true) void this.start({});
     } catch (error) {
       const code = codeOf(error);
       if (code === 'encrypted-needs-password') {
@@ -841,6 +921,7 @@ export class Workspace implements ToolModel {
     this.#jobNumber++;
     this.#job.abort();
     this.#job = new AbortController();
+    this.#stop = new AbortController();
     const shown = this.#result?.open;
     this.#result = undefined;
     if (shown?.session === this.#session) shown?.session.engine.close(shown.id).catch(ignore);
@@ -949,6 +1030,10 @@ class PageImageStore {
 
 const isNotLoaded = (state: FileState) => state.type === 'failed' && state.code === 'not-loaded';
 
+/** Not all of the files that were chosen were taken. */
+const saysMore = (notice: Notice | undefined) =>
+  notice?.type === 'added' && (notice.wrongType !== undefined || notice.isFirstOnly === true);
+const isPicture = (file: File) => typeOf(file).startsWith('image/');
 const codeOf = (error: unknown): EngineErrorCode =>
   error instanceof EngineError ? error.code : 'engine-failure';
 const ignore = () => undefined;

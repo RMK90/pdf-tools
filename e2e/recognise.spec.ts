@@ -9,8 +9,9 @@ import { goldenOrigin } from '../playwright.config.ts';
 import { expectNoNetwork } from './no-network.ts';
 
 /**
- * Text recognition on a page of its own, since no tool leads to it yet (docs/tools/recognition.md). It is
- * built with the golden suite and has the headers of the tool origin, so also its policy.
+ * Text recognition on a page of its own, without the tool that uses it (docs/tools/recognition.md, and
+ * "ocr.spec.ts" for the tool). It is built with the golden suite and has the headers of the tool origin,
+ * so also its policy.
  */
 const origin = process.env.RECOGNISE_ORIGIN ?? goldenOrigin;
 

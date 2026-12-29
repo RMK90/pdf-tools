@@ -17,6 +17,7 @@ export const pdfToText: LocalContent = {
         question: 'Pourquoi mon PDF scanné ne donne-t-il pas de texte ?',
         answer:
           "Un scan est une photo : on y voit des lettres, mais le fichier n'en contient pas. Le texte des images n'est pas lu ici, et vous voyez quelles pages n'ont pas de texte.",
+        next: { text: "Pour lire le texte d'un scan : {page}", tool: 'ocr' },
       },
       {
         question: 'Les accents passent-ils bien ?',

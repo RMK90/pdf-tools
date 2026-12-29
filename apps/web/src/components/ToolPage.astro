@@ -178,6 +178,7 @@ const more = createPartsTranslator(locale)('tool.more', { group: t(`group.${tool
           data-locale={locale}
           data-tool={tool.id}
           data-variant={page.variant?.id}
+          data-languages={tool.run.recognises}
           data-onward={JSON.stringify(onwardPages(page))}
           sandbox="allow-scripts allow-same-origin allow-downloads"
           referrerpolicy="no-referrer"

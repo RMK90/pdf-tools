@@ -46,9 +46,12 @@ function placeOfTool(): Element {
   return root;
 }
 
+type Scan = ReturnType<typeof import('./scan/index.ts').startScan>;
+
 /** Which page of the tool it is, as the shell says. */
 type Page = Pick<InitMessage, 'variant' | 'perf'> & {
   readonly idPhoto?: IdPhotoMode | undefined;
+  readonly scan?: Scan | undefined;
 };
 
 /** The one language of the page, and what every tool says in it. */
@@ -88,8 +91,28 @@ async function idPhotoOf(
   return loadIdPhoto(locale, start, () => shown?.results() ?? [], onAsked);
 }
 
+/** For the tool that reads scans. Nothing of it is in a build without that tool. */
+async function scanOf({ id, run }: FrameTool, language: Language): Promise<Scan | undefined> {
+  if (!__SCANS__ || run.recognises !== true) return undefined;
+  const { startScan } = await import('./scan/index.ts');
+  const { locale } = language;
+  const all = Object.keys(locales).filter(isLocale);
+  return startScan(locale, textOf(language, id).labels, all);
+}
+
+/** The work of a tool, whose code may have come with the rest of it. */
+function operationOf({ run: { operation } }: FrameTool, scan: Scan | undefined) {
+  const operate = operation === 'ocr' ? scan?.setup.operate : operations[operation];
+  if (operate === undefined) throw new Error('The tool that reads scans was not loaded');
+  return operate;
+}
+
 /** Shows a tool in the frame. */
-function show(page: FrameTool, language: Language, { variant, perf, idPhoto }: Page): Workspace {
+function show(
+  page: FrameTool,
+  language: Language,
+  { variant, perf, idPhoto, scan }: Page,
+): Workspace {
   const { locale } = language;
   const next = variant === undefined ? undefined : page.idPhotos?.[variant]?.next;
   const tool = idPhoto === undefined || next === undefined ? page : { ...page, next };
@@ -114,7 +137,8 @@ function show(page: FrameTool, language: Language, { variant, perf, idPhoto }: P
         : undefined,
     maxBytes,
     startEngine: () => (session = startEngine(engineFor(tool.run))),
-    operate: operations[tool.run.operation],
+    ...scan?.setup,
+    operate: operationOf(tool, scan),
     ...(takesPictures(tool) ? { readPicture: look } : {}),
   });
   if (takesPictures(tool)) {
@@ -147,6 +171,7 @@ function show(page: FrameTool, language: Language, { variant, perf, idPhoto }: P
       },
     },
     idPhoto,
+    scan: scan?.mode,
   });
   shown = workspace;
   // The condition is known while building, so that no build for production holds the panel.
@@ -207,7 +232,8 @@ function waitForShell(): void {
         useCatalogue(locale, catalogue);
         const language = { locale, texts };
         const idPhoto = await idPhotoOf(tool, language, message.variant);
-        start(tool, language, { ...message, idPhoto });
+        const scan = await scanOf(tool, language);
+        start(tool, language, { ...message, idPhoto, scan });
       });
     },
   });
