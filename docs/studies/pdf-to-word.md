@@ -142,23 +142,25 @@ It wrote all 20 files; these three are meant for a look: `made-ar.docx`, `cb4474
 ## Not measured
 
 - How a result looks: not in Word, LibreOffice, Google Docs or Pages.
-- Time and memory, see below. Browsers and phones: everything ran in Node 24.19.
+- Browsers and phones: everything ran in Node 24.19, the times below too.
 - Files over a few pages: paragraphs that go on across pages, and one set of headings for a whole book.
 - Scans, Persian, Urdu and Hebrew, vertical text, and public Arabic tables.
 - Other converters. Nothing was uploaded anywhere.
 - The layout models inside PyMuPDF's package (7 to 8 MB each). Their licence was not checked.
 
-Time and memory, first 50 pages of a file, from `node scripts/spikes/word/timing.ts` (five minutes at most):
+Time and memory, first 50 pages of a file, from `node scripts/spikes/word/timing.ts`, alone on the computer, in three minutes. The lowest and the highest of four public files:
 
 | Options | ms per page | Most memory, MB |
 | --- | --- | --- |
-| as `pdf-to-text` | TIMING | TIMING |
-| `vectors` | TIMING | TIMING |
-| `paragraph-break` | TIMING | TIMING |
-| `segment` | TIMING | TIMING |
-| `table-hunt` with both | TIMING | TIMING |
-| `structured` | TIMING | TIMING |
-| the whole prototype | TIMING | TIMING |
+| as `pdf-to-text` | 2.9 to 12.7 | 119 to 161 |
+| `vectors` | 3.0 to 13.9 | 119 to 163 |
+| `paragraph-break` | 3.2 to 13.2 | 118 to 164 |
+| `segment` | 11.0 to 41.9 | 118 to 164 |
+| `table-hunt` with both | 13.0 to 45.9 | 118 to 166 |
+| `structured` | 2.9 to 13.0 | 118 to 162 |
+| the whole prototype | 62 to 343 | 316 to 621 |
+
+Memory is that of the whole process. The prototype was written to be thrown away, not to be fast: at its slowest, 100 pages would take 34 seconds, if the rest of a file is like its first 50 pages.
 
 ## Found on the way: a fault of `pdf-to-text`
 
