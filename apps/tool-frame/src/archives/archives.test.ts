@@ -8,7 +8,10 @@ import { answerZip } from './work.ts';
 
 test('a folder that was dropped says that it cannot be used', async () => {
   // Browsers hand it over as a file that nobody can read.
-  const folder = { slice: () => ({ arrayBuffer: () => Promise.reject(new Error('NotFound')) }) };
+  const folder = {
+    type: '',
+    slice: () => ({ arrayBuffer: () => Promise.reject(new Error('NotFound')) }),
+  };
   await expect(mustBeFile(folder as unknown as File)).rejects.toThrow('unsupported-file');
   await expect(mustBeFile(new File(['x'], 'a.bin'))).resolves.toBeUndefined();
   await expect(mustBeFile(new File([], 'empty'))).resolves.toBeUndefined();
@@ -17,7 +20,7 @@ test('a folder that was dropped says that it cannot be used', async () => {
 describe('the size of an email', () => {
   test('leaves room for what mail adds', () => {
     expect(emailOf({ email: 'off', megabytes: 15 })).toBeUndefined();
-    expect(emailOf({ email: '25', megabytes: 15 })).toEqual({
+    expect(emailOf({ email: 'mb25', megabytes: 15 })).toEqual({
       limit: 25_000_000,
       room: 18_248_175,
     });

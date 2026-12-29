@@ -73,9 +73,9 @@ export const zip: LocalContent = {
         label: 'Passend für eine E-Mail',
         choices: {
           off: 'Beliebige Größe',
-          '10': '10 MB',
-          '20': '20 MB',
-          '25': '25 MB',
+          mb10: '10 MB',
+          mb20: '20 MB',
+          mb25: '25 MB',
           other: 'Andere Größe',
         },
       },

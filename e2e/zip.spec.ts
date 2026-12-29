@@ -15,10 +15,10 @@ import * as mupdf from 'mupdf';
 import { HIDDEN, manyHiddenPdf, signedPdf } from '../fixtures/hidden.ts';
 import { heicStub, photoJpeg } from '../fixtures/pictures.ts';
 import { photograph } from '../fixtures/quality.ts';
-import { chooseFiles, download, openTool, pdfFile, press, resultLink, toolPages } from './frame.ts';
+import { chooseFiles, download, openTool, pdfFile, press, resultLink } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
 import { picture } from './picture-ui.ts';
-import { toolLocales } from './site.ts';
+import { pages, toolLocales } from './site.ts';
 
 /** Any files into one ZIP, see docs/tools/zip.md. */
 const WORK = { timeout: 60_000 };
@@ -63,8 +63,11 @@ function controls(frame: Frame, locale: Locale) {
   };
 }
 
+/** Its page in every language of the site: its words are longer in some of them. */
+const own = pages.filter(({ id, variant }) => id === 'zip' && !variant);
+
 const open = async (page: Page, locale: Locale = 'en') => {
-  const path = toolPages.find(({ id, locale: own }) => id === 'zip' && own === locale)?.path;
+  const path = own.find((one) => one.locale === locale)?.path;
   const frame = await openTool(page, path);
   return { frame, ui: controls(frame, locale) };
 };
@@ -108,7 +111,9 @@ for (const locale of toolLocales) {
     expect(Object.keys(out)).toEqual(files.map(({ name }) => name));
     for (const { name, buffer } of files) expect(Buffer.from(out[name] ?? [])).toEqual(buffer);
   });
+}
 
+for (const { locale } of own) {
   for (const size of [WIDE, PHONE]) {
     test(`first visit, ${locale}, ${String(size.width)}: files, one button, a ZIP`, async ({
       page,
@@ -139,7 +144,9 @@ for (const locale of toolLocales) {
       await check();
     });
   }
+}
 
+for (const locale of toolLocales) {
   test(`${locale}: each kind of password says where it opens, before and after @cross`, async ({
     page,
   }) => {

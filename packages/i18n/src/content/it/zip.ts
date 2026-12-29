@@ -74,9 +74,9 @@ export const zip: LocalContent = {
         label: "Fallo stare in un'email",
         choices: {
           off: 'Qualsiasi dimensione',
-          '10': '10 MB',
-          '20': '20 MB',
-          '25': '25 MB',
+          mb10: '10 MB',
+          mb20: '20 MB',
+          mb25: '25 MB',
           other: 'Altra dimensione',
         },
       },

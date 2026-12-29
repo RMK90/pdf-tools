@@ -280,14 +280,20 @@ function Size({ of }: { readonly of: number }) {
   );
 }
 
-/** A name with every sign that is not seen shown by its number, and always from left to right in its parts. */
+/** A name with every sign that is not seen shown by its number. Its first letter says from where it is read. */
 function Name({ of }: { readonly of: string }) {
   return (
-    <span class="zip-name">
+    <bdi class="zip-name">
       {namePieces(of).map(({ text, isSign }, index) =>
-        isSign ? <code key={index}>{text}</code> : <bdi key={index}>{text}</bdi>,
+        isSign ? (
+          <code key={index} dir="ltr">
+            {text}
+          </code>
+        ) : (
+          text
+        ),
       )}
-    </span>
+    </bdi>
   );
 }
 

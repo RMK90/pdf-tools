@@ -72,9 +72,9 @@ export const zip: LocalContent = {
         label: 'Fit in one email',
         choices: {
           off: 'Any size',
-          '10': '10 MB',
-          '20': '20 MB',
-          '25': '25 MB',
+          mb10: '10 MB',
+          mb20: '20 MB',
+          mb25: '25 MB',
           other: 'Another size',
         },
       },

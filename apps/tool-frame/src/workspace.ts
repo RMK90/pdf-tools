@@ -616,15 +616,16 @@ export class Workspace implements ToolModel {
     try {
       const { operate } = this.#setup;
       if ('local' in operate) await operate.prepare?.();
-      for (const { key, file } of entries) {
-        if (!this.#has(key)) continue;
-        try {
-          await look(file);
-          states.set(key, { type: 'ready', pages: 0, thumbnail: undefined });
-        } catch (error) {
-          states.set(key, { type: 'failed', code: codeOf(error) });
-        }
-      }
+      await Promise.all(
+        entries.map(async ({ key, file }) => {
+          try {
+            await look(file);
+            states.set(key, { type: 'ready', pages: 0, thumbnail: undefined });
+          } catch (error) {
+            states.set(key, { type: 'failed', code: codeOf(error) });
+          }
+        }),
+      );
     } catch (error) {
       for (const { key } of entries) states.set(key, { type: 'failed', code: codeOf(error) });
       this.#sayIfNotLoaded(error);

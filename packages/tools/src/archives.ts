@@ -16,7 +16,7 @@ export const zip: ToolDefinition = {
   multiFile: true,
   options: z.strictObject({
     password: z.enum(['none', 'strong', 'weak']).default('none'),
-    email: z.enum(['off', '10', '20', '25', 'other']).default('off'),
+    email: z.enum(['off', 'mb10', 'mb20', 'mb25', 'other']).default('off'),
     megabytes: z.number().min(1).max(150).default(15),
     clean: z.boolean().default(false),
   }),

@@ -2,9 +2,10 @@ import { EngineError } from '@pdf-tools/pdf-core';
 
 /**
  * A folder that is dropped comes as a file too, and nothing but reading it tells. Said at once, not
- * after the work has begun.
+ * after the work has begun. A folder never has a type, so of most files nothing is read.
  */
 export async function mustBeFile(file: File): Promise<void> {
+  if (file.type !== '') return;
   try {
     await file.slice(0, 1).arrayBuffer();
   } catch {

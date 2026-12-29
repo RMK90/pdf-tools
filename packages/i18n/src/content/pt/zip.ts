@@ -74,9 +74,9 @@ export const zip: LocalContent = {
         label: 'Caber em um e-mail',
         choices: {
           off: 'Qualquer tamanho',
-          '10': '10 MB',
-          '20': '20 MB',
-          '25': '25 MB',
+          mb10: '10 MB',
+          mb20: '20 MB',
+          mb25: '25 MB',
           other: 'Outro tamanho',
         },
       },

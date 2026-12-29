@@ -13,7 +13,8 @@ export function emailOf({
   megabytes,
 }: OptionValues): { readonly limit: number; readonly room: number } | undefined {
   if (email === undefined || email === 'off') return undefined;
-  const limit = Number(email === 'other' ? megabytes : email) * MEGA;
+  // Such as "mb25". Names of digits alone would come before all others in the list.
+  const limit = Number(email === 'other' ? megabytes : String(email).slice(2)) * MEGA;
   if (!(limit > 0)) return undefined;
   return { limit, room: Math.floor(limit / GROWS) };
 }
