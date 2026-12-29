@@ -3,6 +3,7 @@ import path from 'node:path';
 import * as mupdf from 'mupdf';
 import { bytesSource, createMupdfEngine } from '../../packages/pdf-core/src/node.ts';
 import { readers, textsOf, type Texts } from '../spikes/arabic-text/readers.ts';
+import { rightWords, wordsIn } from './arabic-words.ts';
 
 /**
  * Repairs the nine Arabic ones of the public files as a whole, and counts how many words of a paragraph
@@ -35,37 +36,6 @@ const least: Readonly<Record<string, readonly [number, number, number]>> = {
 /** A paragraph and the page it is on, from 0, by a part of the name of its file. */
 const wanted = JSON.parse(readFileSync(paragraphs, 'utf8')) as Record<string, [string, number]>;
 const names = readdirSync(folder);
-
-/** As people compare words: without vowel marks, stretching signs and marks for the direction. */
-const wordsIn = (text: string): string[] => {
-  const plain = text
-    .normalize('NFKC')
-    .replace(/[\u0640\u00AD\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, '')
-    // What PDFium gives for a hyphen at the end of a line.
-    .replaceAll('\u0002', '')
-    .normalize('NFD')
-    .replace(/[\u064B-\u0652\u0670]/g, '')
-    .normalize('NFC')
-    .replaceAll('ی', 'ي')
-    .replaceAll('ھ', 'ه');
-  return plain.match(/[\p{L}\p{N}\p{M}]+(?:[.,][0-9]+)*/gu) ?? [];
-};
-
-const countsOf = (words: readonly string[]) => {
-  const counts = new Map<string, number>();
-  for (const word of words) counts.set(word, (counts.get(word) ?? 0) + 1);
-  return counts;
-};
-function rightWords(words: readonly string[], text: string): { right: number; missing: string[] } {
-  const found = countsOf(wordsIn(text));
-  const missing: string[] = [];
-  let right = 0;
-  for (const [word, often] of countsOf(words)) {
-    right += Math.min(often, found.get(word) ?? 0);
-    if (!found.has(word)) missing.push(word);
-  }
-  return { right, missing };
-}
 
 /** The page by itself, because the viewer gives the text of all pages as one. */
 function onePage(file: Uint8Array, page: number): Uint8Array {

@@ -66,7 +66,7 @@ The prototype was thrown away. It is the four rules above, applied to the fonts 
 ## What cannot
 
 - Signs with neither name nor list, as the four of A75/1. Their drawings could be compared with those of a known font, but that is a guess.
-- Letters apart, and the order of a line. They come from places on the page, not from a table. It would take text written anew under the page, or labels for copying (`ActualText`): not tried.
+- Letters apart, and the order of a line. They come from places on the page, not from a table. It would take text written anew under the page, or labels for copying (`ActualText`): not tried in S37, see "Labels for copying".
 - Pairs for which Unicode has no single sign.
 - Text that is a picture. That is work for text recognition.
 
@@ -124,6 +124,34 @@ Measured in S38 with the finished engine. Whole files were repaired, and the sam
 - **Firefox copies the single sign as it is.** «لا» arrives as the one sign U+FEFB. It looks right, and the search of Firefox finds it, but a program that compares sign by sign may not. Chrome and ours give two letters.
 - **A fourth thing to repair was found in WIPO 909.** Its tables fill every unused number, so the number 32 is a second space, with the width of another sign. Chrome measures gaps by it and tears words apart. Without this one entry, which no page writes, the page rises from 48 to 64 in Chrome.
 - Over the 47 public files that are not Arabic, the tool finds nothing to repair.
+
+## Labels for copying
+
+The question left open above: would a label (`ActualText`) around a word or a line cure letters apart and the order of a line? One try in S38, on the page of WIPO 909, with `node scripts/spikes/arabic-text/labels.ts`. Nothing of it is in the tool.
+
+**Answer: no.** Only Chrome reads such labels, and it reads them in a way that would harm others.
+
+Right words of the 50 of the paragraph, in per cent. **The paragraph has not been checked by a person yet.**
+
+| WIPO 909 | Chrome | Firefox | Ours |
+| --- | --- | --- | --- |
+| The file | 40 | 66 | 86 |
+| Repaired, as the tool does it | 64 | 80 | 86 |
+| and a label for each piece, with the letters it writes | 4 | 24 | 86 |
+| and a label for each word, up to a written space | 4 | 22 | 86 |
+| and a label for each line | 4 | 78 | 86 |
+| and a label for each line, with the spaces that our reader finds | 38 | 78 | 86 |
+| the same, with the last letter of the line first | 76 | 78 | 86 |
+
+- **Chrome turns the letters of a label round**, as if they were signs on a page. Only a label written backwards comes out right there. A program that takes a label as it stands would then get every line backwards.
+- **Firefox and ours do not read labels at all.** With a label that says "LABEL", the word came out in Chrome alone. In Firefox a label even costs words, since pdf.js ends a piece of text at each one.
+- **The file does not say where its words end.** It writes spaces inside words («المصن فات»). The best row takes the spaces from our own reader, which judges by the gaps. That is a guess, and the rule of this tool is to write nothing without a source.
+- In the last two rows 34 of 53 lines have a label. In the others the letters of our reader stand in another order.
+- All these pages look the same as the file.
+
+Not measured: Safari, programs that read aloud, and any other file.
+
+**Proposal:** do not build it. What is left to gain is in our own reader, where 86% comes out without any label.
 
 ## Proposal
 

@@ -70,7 +70,8 @@ function inFirefox(files: readonly Uint8Array[]): string[] {
   }
 }
 
-function inOurs(bytes: Uint8Array): string {
+/** What our own tool finds. */
+export function inOurs(bytes: Uint8Array): string {
   const document = mupdf.Document.openDocument(bytes, 'application/pdf');
   try {
     const [words = []] = wordsOf(document, () => undefined);
