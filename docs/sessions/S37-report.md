@@ -69,7 +69,7 @@ None
 ## Decisions made this session
 - D-185: `inspect` is public. Notes of programs for one another are under "Show all".
 - D-186: how guides are built and when one is public.
-- Smaller choices: `scripts/public-files/copies.ts` counts the copies, so that the count can be repeated; a change of `docs/tools/inspect.md` runs every check, since the table of the guide is compared with it; the reference paragraphs of the study were read from pictures by the model, on this computer.
+- Smaller choices: `scripts/public-files/copies.ts` counts the copies, so that the count can be repeated; a change of `docs/tools/inspect.md` runs every check, since the table of the guide is compared with it; the reference paragraphs of the study were read by Claude Code, the model of this session, from pictures of nine pages of the public files. Those pictures therefore went to the model. No private file did.
 
 No branch other than `main` and no open pull request remains.
 
