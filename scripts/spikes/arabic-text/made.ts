@@ -1,91 +1,48 @@
-import { createServer } from 'node:http';
-import type { AddressInfo } from 'node:net';
-import { chromium, type Browser } from '@playwright/test';
-import * as mupdf from 'mupdf';
-import { arabicLines, generateArabicPdf, type Broken } from '../../../fixtures/arabic.ts';
-import { wordsOf } from '../../../packages/pdf-core/src/text/words.ts';
+import { arabicLines } from '../../../fixtures/arabic.ts';
+import { brokenArabicPdf, brokenKinds } from '../../../fixtures/broken-arabic.ts';
+import { bytesSource, createMupdfEngine } from '../../../packages/pdf-core/src/node.ts';
+import { readers, textsOf } from './readers.ts';
 
 /**
- * One made file for each way in which Arabic text comes out broken, read by copying from the viewer of
- * Chromium and by "pdf-to-text". Prints each line that is not what a person reads, see
- * docs/studies/arabic-text.md. Usage: node scripts/spikes/arabic-text/made.ts
+ * One made file for each way in which Arabic text comes out broken, before and after "repair-arabic", in
+ * three readers. Prints how many of its lines are what a person reads, and fails when a repair made it
+ * fewer: see docs/studies/arabic-text.md. Usage: node scripts/spikes/arabic-text/made.ts [--texts]
  */
-const isPair = (glyph: string) => Array.from(glyph.normalize('NFKC')).length > 1;
-const letters = (glyph: string) => glyph.normalize('NFKC');
+const lines = arabicLines.map(({ source }) => source);
+const rightLines = (text: string) => {
+  const read = text.split(/\r?\n/).map((line) => line.trim().normalize('NFKC'));
+  return lines.filter((line) => read.includes(line.normalize('NFKC'))).length;
+};
 
-const files: readonly (readonly [name: string, mapping: 'letters' | 'presentation', Broken])[] = [
-  ['as programs write it now', 'letters', {}],
-  [
-    'the same, a pair of letters as one sign',
-    'letters',
-    { maps: (g) => (isPair(g) ? g : letters(g)) },
-  ],
-  ['shapes instead of letters', 'presentation', {}],
-  ['no table', 'letters', { maps: () => undefined }],
-  [
-    'a wrong letter in the table',
-    'letters',
-    { maps: (g) => (letters(g) === 'ل' ? 'ي' : letters(g)) },
-  ],
-  ['a pair that lost its first letter', 'letters', { maps: (g) => letters(g).slice(-1) }],
-  ['letters apart', 'letters', { gap: 350 }],
-  ['written from the right, letter by letter', 'letters', { isFromRight: true }],
-];
+const engine = createMupdfEngine();
+const files: Uint8Array[] = [];
+for (const kind of brokenKinds) {
+  const before = brokenArabicPdf(kind);
+  const result = engine.repairArabic(engine.open(bytesSource(before)));
+  if (result.outcome === 'refused') throw new Error(`${kind.name}: ${result.reason}`);
+  // Without a repair there is no copy, and people keep their file.
+  const isDone = result.outcome === 'done';
+  files.push(before, isDone ? new Uint8Array(await result.file.arrayBuffer()) : before);
+}
+engine.closeAll();
 
-/** Runs in the page: the viewer answers messages of the page around it. */
-const ASK = `new Promise((resolve) => {
-  const viewer = document.querySelector('embed');
-  addEventListener('message', ({ data }) => {
-    if (data.type === 'getSelectedTextReply') resolve(data.selectedText);
+const texts = await textsOf(files);
+console.log(`| Right lines of ${String(lines.length)} | ${readers.join(' | ')} |`);
+console.log(`| --- |${' --- |'.repeat(readers.length)}`);
+let fell = 0;
+for (const [at, { title }] of brokenKinds.entries()) {
+  const [before, after] = [texts[at * 2], texts[at * 2 + 1]];
+  if (before === undefined || after === undefined) continue;
+  const cells = readers.map((reader) => {
+    const counts = [rightLines(before[reader]), rightLines(after[reader])] as const;
+    if (counts[1] < counts[0]) fell++;
+    return counts.join(' to ');
   });
-  viewer.postMessage({ type: 'selectAll' });
-  setTimeout(() => viewer.postMessage({ type: 'getSelectedText' }), 700);
-  setTimeout(() => resolve('(no answer)'), 8000);
-})`;
-
-async function copied(browser: Browser, bytes: Uint8Array): Promise<string> {
-  const server = createServer((request, response) => {
-    const isPdf = request.url === '/a.pdf';
-    response.setHeader('content-type', isPdf ? 'application/pdf' : 'text/html');
-    response.end(
-      isPdf ? bytes : '<embed src="/a.pdf" type="application/pdf" width="900" height="700">',
-    );
-  }).listen(0);
-  const page = await browser.newPage();
-  try {
-    await page.goto(`http://localhost:${String((server.address() as AddressInfo).port)}/`);
-    await page.waitForTimeout(3000);
-    return await page.evaluate<string>(ASK);
-  } finally {
-    await page.close();
-    server.close();
-  }
+  console.log(`| ${title} | ${cells.join(' | ')} |`);
+  if (process.argv.includes('--texts'))
+    for (const reader of readers) console.log(reader, before[reader], '\n  >>>\n', after[reader]);
 }
-
-function ours(bytes: Uint8Array): string {
-  const document = mupdf.Document.openDocument(bytes, 'application/pdf');
-  const [words = []] = wordsOf(document, () => undefined);
-  return words.map(({ text, startsLine }) => `${startsLine ? '\n' : ' '}${text}`).join('');
+if (fell > 0) {
+  console.error(`${String(fell)} counts fell.`);
+  process.exitCode = 1;
 }
-
-const linesOf = (text: string) =>
-  text
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter(Boolean);
-const browser = await chromium.launch({ channel: 'chromium' });
-const wanted = arabicLines.map(({ source }) => source);
-const results = await Promise.all(
-  files.map(async ([name, mapping, broken]) => {
-    const bytes = Buffer.concat([...generateArabicPdf(arabicLines, mapping, broken)]);
-    const readers = { Chromium: await copied(browser, bytes), 'pdf-to-text': ours(bytes) };
-    return Object.entries(readers).map(([reader, text]) => {
-      const read = linesOf(text);
-      const wrong = wanted.filter((line) => !read.includes(line));
-      const example = read.find((line) => !wanted.includes(line)) ?? '';
-      return `${name} | ${reader} | ${String(wanted.length - wrong.length)} of ${String(wanted.length)} | ${example}`;
-    });
-  }),
-);
-await browser.close();
-console.log(results.flat().join('\n'));
