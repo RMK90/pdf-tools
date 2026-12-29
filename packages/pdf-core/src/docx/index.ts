@@ -1,2 +1,2 @@
-export { writeDocx } from './write/write.ts';
-export { checkDocx, type PageDifference, type PageToCheck } from './read/check.ts';
+export { DOCX, writeDocx, writeDocxFile } from './write/write.ts';
+export { checkDocx, checkDocxFile, type PageDifference, type PageToCheck } from './read/check.ts';

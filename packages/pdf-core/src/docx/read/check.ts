@@ -1,5 +1,6 @@
 import type { LeftOut } from '@pdf-tools/reading';
-import { readPagesOf, type ReadParagraph } from './pages.ts';
+import { readPagesIn, type ReadParagraph } from './pages.ts';
+import { xmlIn, xmlInFile, type XmlFiles } from './unzip.ts';
 
 /** A page of the PDF, for the check. */
 export interface PageToCheck {
@@ -24,8 +25,17 @@ export interface PageDifference {
  * Opens a finished Word file and holds the letters and digits of every page against the PDF. Gives the
  * pages that differ, and an empty list if none does. The order of the text it does not check.
  */
-export function checkDocx(bytes: Uint8Array, pages: readonly PageToCheck[]): PageDifference[] {
-  const read = readPagesOf(bytes);
+export const checkDocx = (bytes: Uint8Array, pages: readonly PageToCheck[]): PageDifference[] =>
+  differencesIn(xmlIn(bytes), pages);
+
+/** The same of a file whose pictures are not in memory. */
+export const checkDocxFile = async (
+  file: Blob,
+  pages: readonly PageToCheck[],
+): Promise<PageDifference[]> => differencesIn(await xmlInFile(file), pages);
+
+function differencesIn(files: XmlFiles, pages: readonly PageToCheck[]): PageDifference[] {
+  const read = readPagesIn(files);
   return pages.flatMap((given, page) => {
     const found = compare(given, read.get(page) ?? []);
     return found.missing + found.added + found.wrongNumbers === 0 ? [] : [{ page, ...found }];
