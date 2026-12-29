@@ -46,6 +46,22 @@ describe('order of a line', () => {
     expect(read(`(${mirrored('للعائلة')}) ${mirrored('تأمين')}`)).toBe('تأمين (للعائلة)');
     expect(read('a (b) c')).toBe('a (b) c');
   });
+
+  test('a bracket that closes one of the line above stays as it is', () => {
+    const whole = 'تأمين (للعائلة) والسكن';
+    const [open, close] = ['خدمة الدفاع (Taxpayer', 'Service) إذا كانوا'];
+    const [first, second] = [
+      `Taxpayer${mirrored('خدمة الدفاع (')}`,
+      `${mirrored(') إذا كانوا')}Service`,
+    ];
+    expect(read(mirrored(whole), first, second)).toBe(`${whole}\n${open}\n${close}`);
+    // The same in a file that stores the brackets that are seen.
+    const turned = (text: string) =>
+      text.replace(/[()]/g, (bracket) => (bracket === '(' ? ')' : '('));
+    expect(read(turned(mirrored(whole)), turned(first), turned(second))).toBe(
+      `${whole}\n${open}\n${close}`,
+    );
+  });
 });
 
 describe('letters', () => {

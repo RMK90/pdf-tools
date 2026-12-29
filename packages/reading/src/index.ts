@@ -2,7 +2,7 @@ import { clustersOf, type Cluster } from './clusters.ts';
 import { bestCut, sidesOf } from './columns.ts';
 import type { Box, Letter } from './letter.ts';
 import { isMostlyRtl, isRtlLine, rowsOf, type Row } from './lines.ts';
-import { inReadingOrder } from './order.ts';
+import { inReadingOrder, withBracketsMeant, type OrderedPart } from './order.ts';
 import { asArabic, evidenceIn, isArabic } from './script.ts';
 
 export type { Box, Letter } from './letter.ts';
@@ -55,25 +55,30 @@ function linesOf(letters: readonly Letter[]): TextLine[] {
   }
   return [...turns].flatMap(([turn, own]) => {
     const rows = rowsOf(clustersOf(own));
-    return linesOfBlock(rows, isMostlyRtl(rows), turn);
+    const isRtl = isMostlyRtl(rows);
+    const lines = partsInOrder(rows, isRtl);
+    const parts = withBracketsMeant(lines.flat());
+    return lines.map((line) => ({
+      isRtl,
+      cells: parts.splice(0, line.length).map((part) => wordsOf(part, turn)),
+    }));
   });
 }
 
-function linesOfBlock(rows: readonly Row[], isRtl: boolean, turn: number): TextLine[] {
+/** The parts of each line, column after column. */
+function partsInOrder(rows: readonly Row[], isRtl: boolean): OrderedPart[][] {
   const cut = bestCut(rows, isRtl);
   if (cut === undefined)
     return rows.map((parts) => {
-      const cells = parts.map((part) =>
-        wordsOf(inReadingOrder(part, isRtlLine(part, isRtl)), turn),
-      );
-      return { isRtl, cells: isRtl ? cells.reverse() : cells };
+      const cells = parts.map((part) => inReadingOrder(part, isRtlLine(part, isRtl)));
+      return isRtl ? cells.reverse() : cells;
     });
   const [left, right] = sidesOf(rows, cut);
   return [
     rows.slice(0, cut.from),
     ...(isRtl ? [right, left] : [left, right]),
     rows.slice(cut.to),
-  ].flatMap((own) => linesOfBlock(own, isRtl, turn));
+  ].flatMap((own) => partsInOrder(own, isRtl));
 }
 
 function wordsOf(line: readonly Cluster[], turn: number): Word[] {

@@ -101,6 +101,12 @@ The limits were counted on the same pages. Each row changes one of them:
 | Up to half of the lines parted again | 516 | 54 | 37 | 25,732 |
 | Up to a fifth | 495 | 48 | 21 | 26,290 |
 
+## Brackets
+
+Some files store the bracket that is seen in an Arabic line, others the one that is meant. That was decided line by line: a bracket that closes first was seen. A line that begins with the second half of a pair got it turned round, "كوفيد−19(" instead of "كوفيد−19)". Now a line whose brackets make pairs one way only decides for itself, and one with half of a pair goes with the other Arabic lines of the page (`withBracketsMeant`).
+
+1,015 lines on 403 of the 4,294 pages changed. Counted by brackets that find the other half on their page: 395 pages better, 4 the same, 4 worse. The 8 were looked at, and about every tenth line of the others. In the lists of sources of the FAO, some lines mix both kinds, and there a square bracket can still be the wrong one.
+
 ## Limits
 
 The page of the tool names the first four.
