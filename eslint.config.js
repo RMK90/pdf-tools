@@ -14,6 +14,10 @@ export default defineConfig(
     'corpus-reports/',
     'competitor-test/',
     'bench-traces/',
+    // Fetched by scripts and studies, and ignored by Git. ESLint does not read ".gitignore".
+    'public-files/',
+    'spike-files/',
+    'arabic-check/',
     'playwright-report/',
     'test-results/',
   ]),
