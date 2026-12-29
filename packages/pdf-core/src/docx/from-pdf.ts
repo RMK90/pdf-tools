@@ -4,6 +4,7 @@ import {
   recognisedProblems,
   type Letter,
   type RecognisedPage,
+  withDots,
 } from '@pdf-tools/reading';
 import { documentBlocks } from '../blocks/index.ts';
 import type { OnProgress } from '../engine.ts';
@@ -31,7 +32,7 @@ export async function toWord(
     throw new Error('Not as the contract says');
   // Where nothing was read, the page stays a picture.
   const read = new Map(
-    recognised.flatMap((page) => (page.lines.length === 0 ? [] : [[page.page, page]])),
+    withDots(recognised).flatMap((page) => (page.lines.length === 0 ? [] : [[page.page, page]])),
   );
   const seen = new PagesSeen();
   const texts: string[] = [];

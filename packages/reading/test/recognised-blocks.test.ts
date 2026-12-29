@@ -5,6 +5,7 @@ import {
   partsOfRecognised,
   readBlocks,
   textOfBlock,
+  withDots,
   type Block,
   type Box,
   type PageBlocks,
@@ -206,6 +207,33 @@ test('labels make a list, from both sides', () => {
   );
   expect(arabic?.kind === 'list' && arabic.direction).toBe('rtl');
   expect(arabic?.kind === 'list' && arabic.items.map(({ label }) => label)).toEqual(['1.', '2.']);
+});
+
+test('dots that were read as other signs are dots again, where several lines have one', () => {
+  const page1 = page([
+    { text: '* Bring a card', at: [60, 100] },
+    { text: '« Choose a book', at: [60, 118] },
+    { text: '+ Read it here', at: [60, 136] },
+  ]);
+  const [list] = all(blocksOf(withDots([page1])));
+  expect(list?.kind === 'list' && list.items.map(({ label }) => label)).toEqual(['•', '•', '•']);
+
+  const arabic = page([
+    { text: '٠ أحضر بطاقتك معك', at: [535, 100], isRtl: true },
+    { text: '٠ اختر كتابا واحدا', at: [535, 118], isRtl: true },
+  ]);
+  const [other] = all(blocksOf(withDots([arabic])));
+  expect(other?.kind === 'list' && other.items.map(({ label }) => label)).toEqual(['•', '•']);
+
+  // One alone can be meant, and so can one before a number, or a quotation that ends.
+  for (const lines of [
+    ['© The library', 'Open to all'],
+    ['+ 12 more', '+ 14 more'],
+    ['« Bonjour »', '« Bonsoir »'],
+  ]) {
+    const kept = [page(lines.map((text, at) => ({ text, at: [60, 100 + at * 18] as const })))];
+    expect(withDots(kept)).toEqual(kept);
+  }
 });
 
 test('two columns are read one after the other, in Arabic the right one first', () => {

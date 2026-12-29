@@ -25,6 +25,32 @@ export function partsOfRecognised(pages: readonly RecognisedPage[]): Map<number,
   );
 }
 
+/** What the engine takes the dot before an item for: it has no word for the dot itself. */
+const DOTS = /^[*«»+·•°¢©®@=٠]$/u;
+
+/**
+ * Dots before items, where the engine read another sign. One alone can be meant, so at least two lines of
+ * the page have one, each before a word.
+ */
+export const withDots = (pages: readonly RecognisedPage[]): RecognisedPage[] =>
+  pages.map((page) => {
+    const found = new Set(page.lines.filter(beginsWithDot));
+    if (found.size < 2) return page;
+    const lines = page.lines.map((line) => {
+      const [first, ...others] = line.words;
+      return first === undefined || !found.has(line)
+        ? line
+        : { ...line, words: [{ ...first, text: '•' }, ...others] };
+    });
+    return { ...page, lines };
+  });
+
+function beginsWithDot({ words: [first, second, ...others] }: RecognisedLine): boolean {
+  if (first === undefined || second === undefined || !DOTS.test(first.text)) return false;
+  const isQuotation = /[«»]/.test(first.text) && others.some(({ text }) => /[«»]/.test(text));
+  return /^[^\p{L}\p{N}]?\p{L}/u.test(second.text) && !isQuotation;
+}
+
 /** The letters share the box of their word evenly. */
 function lettersOf(
   { text, box: [left, top, right, bottom], direction }: RecognisedWord,
