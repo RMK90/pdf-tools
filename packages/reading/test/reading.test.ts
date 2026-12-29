@@ -135,6 +135,53 @@ describe('the page', () => {
     expect(read(...lines)).toBe([...left, ...right].join('\n'));
   });
 
+  test('columns are found when one of them begins with a short heading', () => {
+    const long = [
+      'and here come some lines that',
+      'fill the whole of the column',
+      'which they stand in, one by',
+      'one until the end of it here',
+    ];
+    const page = (left: string[], right: string[], edge = 240) => {
+      const width = (seen: string) => seen.length * 5;
+      return [
+        ...left.map((seen, at) => ({ seen, y: 100 + at * 14 })),
+        // From the right edge in Arabic, from the left one otherwise.
+        ...right.map((seen, at) => ({
+          seen,
+          left: /\p{Script=Arabic}/u.test(seen) ? 385 - width(seen) : edge,
+          y: 100 + at * 14,
+        })),
+      ];
+    };
+    const begins = ['Boats', ...long];
+    expect(read(...page(begins, long))).toBe([...begins, ...long].join('\n'));
+    expect(read(...page(long, begins))).toBe([...long, ...begins].join('\n'));
+    expect(read(...page(begins, begins))).toBe([...begins, ...begins].join('\n'));
+
+    const arabic = [
+      'هذه السطور تملأ العمود كله هنا',
+      'وتأتي واحدا بعد الآخر من فوق',
+      'حتى ينتهي العمود في آخر سطر',
+      'ثم يبدأ العمود الآخر من جديد',
+    ];
+    const title = ['القوارب', ...arabic];
+    const seen = (lines: string[]) => lines.map(mirrored);
+    expect(read(...page(seen(arabic), seen(title)))).toBe([...title, ...arabic].join('\n'));
+    expect(read(...page(seen(title), seen(arabic)))).toBe([...arabic, ...title].join('\n'));
+  });
+
+  test('a table with a narrow first column stays one', () => {
+    const rows = [
+      'Tool\tWhat you should know of it',
+      'Drill\tComes with its two batteries',
+      'Ladder\tReaches up to four metres',
+      'Saw\tBring it back clean and dry',
+    ];
+    const lines = rows.map((seen, at) => ({ seen, y: 100 + at * 14 }));
+    expect(read(...lines)).toBe(rows.join('\n'));
+  });
+
   test('lines are read from the top, whatever order the file has', () => {
     expect(read({ seen: 'second', y: 200 }, { seen: 'first', y: 100 })).toBe('first\nsecond');
   });
