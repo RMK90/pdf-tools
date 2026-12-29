@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import type {} from '../apps/tool-frame/src/recognise/lab.ts';
+import type {} from '../apps/tool-frame/src/recognise/lab-api.ts';
 import type { RecogniserLanguage } from '../apps/tool-frame/src/recognise/languages.ts';
 import { scanPdf, scans } from '../fixtures/scans.ts';
 import { recognisedProblems, type RecognisedText } from '../packages/reading/src/index.ts';

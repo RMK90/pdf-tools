@@ -1,19 +1,6 @@
 import { startEngine } from '@pdf-tools/pdf-core/browser';
-import type { RecognisedText } from '@pdf-tools/reading';
-import { loadRecogniser, type Recogniser, type RecogniserLanguage } from './index.ts';
-
-declare global {
-  /** For "e2e/recognise.spec.ts" and the timing script. */
-  var recogniseLab: {
-    /** Loads both engines, before a file is chosen. */
-    load: (languages: readonly RecogniserLanguage[]) => Promise<void>;
-    /** Reads the file that was chosen. "times" reads the whole file so often, as one longer file. */
-    read: (options?: { readonly times?: number }) => Promise<RecognisedText>;
-    cancel: () => void;
-    /** Pages that were read so far, of all. */
-    progress: (readonly [done: number, total: number])[];
-  };
-}
+import { loadRecogniser, type Recogniser } from './index.ts';
+import type {} from './lab-api.ts';
 
 /** A page for trying text recognition. It is built for tests alone and is no part of the site. */
 let engine: ReturnType<typeof startEngine> | undefined;
