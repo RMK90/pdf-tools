@@ -48,7 +48,8 @@ export interface ToolRunner {
     | 'redact'
     | 'inspect'
     | 'repair-arabic'
-    | 'pdf-to-word';
+    | 'pdf-to-word'
+    | 'ocr';
   /**
    * Shows one page at a time, large, also beside what the pages do not show: to put signatures or text on it, to fill in its form, to see what the
    * options put there, to write its header and footer, to crop it, or to mark what goes. A tool that takes several files shows the first.
@@ -86,6 +87,12 @@ export interface ToolRunner {
   readonly needsMoreEngine?: true;
   /** Loads the worker that writes text layers and reads the blocks of a document, in place of the others. */
   readonly needsTextEngine?: true;
+  /**
+   * Reads scans (docs/tools/ocr.md). It loads a language before it has a file and fetches nothing
+   * afterwards, so no other tool goes on to it. One PDF, or pictures that become one, and then it
+   * starts by itself.
+   */
+  readonly recognises?: true;
   readonly minFiles: number;
   /** Shows the pages of the file in a grid. Only for tools that take one file. */
   readonly pages?: PageGridSetup;

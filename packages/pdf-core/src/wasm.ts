@@ -28,6 +28,6 @@ globalThis.$libmupdf_wasm_Module = {
   },
 } satisfies Settings;
 
-export function provideWasm(compiled: WebAssembly.Module | Promise<WebAssembly.Module>): void {
+export function provideWasm(compiled: WebAssembly.Module): void {
   module.resolve(compiled);
 }

@@ -57,6 +57,7 @@ export const it: Addresses = {
   'compress-image': 'comprimere-immagine',
   'pdf-to-text': 'pdf-in-testo',
   'pdf-to-word': 'pdf-in-word',
+  ocr: 'ocr-pdf',
   compare: 'confrontare-pdf',
   'crop-image': 'ritagliare-immagine',
   'crop-image/photo-sizes': 'misure-fototessera-per-paese',

@@ -57,6 +57,7 @@ export const ar: Addresses = {
   'compress-image': 'ضغط-الصور',
   'pdf-to-text': 'تحويل-pdf-إلى-نص',
   'pdf-to-word': 'تحويل-pdf-الى-word',
+  ocr: 'تحويل-pdf-ممسوح-ضوئيا-الى-نص',
   compare: 'مقارنة-ملفين-pdf',
   'crop-image': 'قص-الصور',
   'crop-image/photo-sizes': 'مقاسات-الصور-الشخصية-حسب-البلد',

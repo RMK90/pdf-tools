@@ -18,6 +18,7 @@ import { CompareFiles } from './compare-files.tsx';
 import { CropStage } from './crop-stage.tsx';
 import { batesFirsts, batesNumber } from './bates.ts';
 import type { IdPhotoMode } from './id-photo-mode.ts';
+import type { ScanMode } from './scan-mode.ts';
 import type { PhotoWork } from './id-photo-plan.ts';
 import { cropTarget, startCrop, type CropTarget } from './picture-crop.ts';
 import { PictureCropStage } from './picture-crop-stage.tsx';
@@ -80,6 +81,8 @@ export interface ToolViewProps {
   readonly before: Before;
   /** Crops for a document or a form, on the pages for that. */
   readonly idPhoto?: IdPhotoMode | undefined;
+  /** Of the tool that reads scans. */
+  readonly scan?: ScanMode | undefined;
 }
 
 /** Shows any tool that takes files and makes one, from its registry entry (SPECS.md 5.2). */
@@ -125,6 +128,7 @@ function ToolView({
   next,
   before,
   idPhoto,
+  scan,
 }: ToolViewProps) {
   const [state, setState] = useState(model.state);
   useEffect(() => model.subscribe(setState), [model]);
@@ -573,8 +577,12 @@ function ToolView({
         <Working
           job={job}
           labels={labels}
+          scan={scan}
           onCancel={() => {
             model.cancel();
+          }}
+          onStop={() => {
+            model.stop();
           }}
         />
       )}
@@ -585,6 +593,7 @@ function ToolView({
           next={next}
           before={before}
           pages={pages}
+          scan={scan}
           onChange={() => {
             model.edit();
           }}
@@ -612,6 +621,7 @@ function ToolView({
           report={job.report}
           labels={labels}
           before={before}
+          scan={scan}
           onKeep={
             job.report.type === 'inspect' &&
             mayKeep(state.inspection, options, job.report.kinds ?? [])
@@ -636,11 +646,15 @@ function ToolView({
           onLook={onLook}
         />
       )}
+      {isIdle && scan !== undefined && files.length === 0 && (
+        <scan.Languages isToolLost={state.notLoaded === true} />
+      )}
       {isIdle && !isCompare && (
         <div class="source">
           <FilePicker
             accepts={tool.accepts}
             multiple={tool.multiFile}
+            takesSeveral={tool.multiFile || scan !== undefined}
             isCompact={files.length > 0}
             onFiles={addFiles}
           />
@@ -657,6 +671,8 @@ function ToolView({
               handle={onlyUnlocks ? prompt : undefined}
               onSubmit={(password) => void unlock(locked.key, password)}
             />
+          ) : scan !== undefined && files[0]?.state.type === 'opening' ? (
+            <scan.Waiting />
           ) : hasStage(tool.run) ? (
             stageTool()
           ) : (
@@ -701,12 +717,22 @@ function ToolView({
         </>
       )}
       <div class="says">
-        <Problem job={job} />
+        <Problem
+          job={job}
+          isLost={state.notLoaded === true}
+          onRetry={() => {
+            // The button goes away with this.
+            root.current?.querySelector<HTMLElement>('input[type=file]')?.focus();
+            if (job.type === 'failed') start();
+            else model.retry();
+          }}
+        />
         <Announcement
           notice={notice}
           maxBytes={maxBytes}
           multiple={tool.multiFile}
           choice={grid?.choice}
+          firstOnly={scan?.firstOnly}
         />
       </div>
     </div>
@@ -803,6 +829,8 @@ function Start({
   );
   const isHeavy = bytes > comfortable.bytes || pages > comfortable.pages;
   const says = () => {
+    if (files.some(({ state }) => state.type === 'failed' && state.code === 'not-loaded'))
+      return null;
     if (missing > 0 && missingSays !== undefined) return t(missingSays);
     if (missing > 0) return <Parts of={parts('files.needMore', { count: missing })} />;
     if (extra > 0) return <Parts of={parts('files.tooMany', { count: extra })} />;
@@ -836,12 +864,35 @@ function Start({
   );
 }
 
-function Problem({ job }: { job: JobState }) {
+interface ProblemProps {
+  readonly job: JobState;
+  /** Something that the tool needs did not arrive. */
+  readonly isLost: boolean;
+  readonly onRetry: () => void;
+}
+
+function Problem({ job, isLost, onRetry }: ProblemProps) {
   const { t } = useLanguage();
+  const code = job.type === 'failed' ? job.code : isLost ? 'not-loaded' : undefined;
   return (
-    <div role="alert">
-      {job.type === 'failed' && <p class="problem">{t(`error.${job.code}`)}</p>}
-    </div>
+    <>
+      <div role="alert">
+        {code !== undefined && (
+          <p class="problem">{code === 'not-loaded' ? t('tool.notStarted') : t(`error.${code}`)}</p>
+        )}
+      </div>
+      {code === 'not-loaded' && (
+        <button
+          type="button"
+          class="button"
+          data-kind="plain"
+          data-action="retry"
+          onClick={onRetry}
+        >
+          {t('tool.retry')}
+        </button>
+      )}
+    </>
   );
 }
 
@@ -851,19 +902,19 @@ interface AnnouncementProps {
   readonly maxBytes: number;
   readonly multiple: boolean;
   readonly choice: PageChoice | undefined;
+  readonly firstOnly: string | undefined;
 }
 
-function Announcement({ notice, maxBytes, multiple, choice }: AnnouncementProps) {
+function Announcement(props: AnnouncementProps) {
+  const { notice } = props;
   // Everyone can see that a file moved. Why something did not happen has to be said.
   const isVisible =
     notice?.type === 'too-large' ||
     notice?.type === 'cancelled' ||
-    (notice?.type === 'added' && notice.wrongType !== undefined);
+    (notice?.type === 'added' && (notice.wrongType !== undefined || notice.isFirstOnly === true));
   return (
     <p role="status" class={isVisible ? 'notice' : 'visually-hidden'}>
-      {notice !== undefined && (
-        <NoticeText notice={notice} maxBytes={maxBytes} multiple={multiple} choice={choice} />
-      )}
+      {notice !== undefined && <NoticeText {...props} notice={notice} />}
     </p>
   );
 }
@@ -873,18 +924,20 @@ function NoticeText({
   maxBytes,
   multiple,
   choice,
+  firstOnly,
 }: AnnouncementProps & { notice: Notice }) {
   const { locale, t, parts } = useLanguage();
   switch (notice.type) {
     case 'pages':
       return <PageNoticeText change={notice.change} isRemoval={choice === 'remove'} />;
     case 'added': {
-      const { count, wrongType } = notice;
+      const { count, wrongType, isFirstOnly } = notice;
       return (
         <>
           {count > 0 && <Parts of={parts('files.added', { count })} />}
           {count > 0 && wrongType !== undefined && ' '}
           {wrongType !== undefined && <Parts of={parts('files.wrongType', { count: wrongType })} />}
+          {isFirstOnly === true && ` ${firstOnly ?? ''}`}
         </>
       );
     }

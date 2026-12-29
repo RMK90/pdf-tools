@@ -8,6 +8,6 @@ if (files === undefined || work === undefined) throw new Error(`Nothing to measu
 const engine = createMupdfEngine();
 await work(
   engine,
-  files(folder, '200 MB').map((file) => openFile(file).source),
+  (await files(folder, '200 MB')).map((file) => openFile(file).source),
 );
 console.log(Math.round(engine.memoryBytes() / 1_000_000));

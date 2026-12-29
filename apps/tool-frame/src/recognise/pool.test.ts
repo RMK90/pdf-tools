@@ -77,6 +77,20 @@ describe('readPages', () => {
     expect(most).toBeLessThanOrEqual(3);
   });
 
+  test('hands over each page as it is done, for whoever stops before the last', async () => {
+    const { start } = readers((page) => Promise.resolve(readAs(page)));
+    const draw = (page: number) => Promise.resolve(drawnAs(page));
+    const given: number[] = [];
+    await readPages({
+      pages: [2, 5, 7],
+      size: 1,
+      start,
+      draw,
+      onPage: (_done, _total, { page }) => given.push(page),
+    });
+    expect(given).toEqual([2, 5, 7]);
+  });
+
   test('starts no more readers than there are pages', async () => {
     const { seen, start } = readers((page) => Promise.resolve(readAs(page)));
     const draw = (page: number) => Promise.resolve(drawnAs(page));

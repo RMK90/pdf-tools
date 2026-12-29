@@ -4,6 +4,8 @@ import { useLanguage } from './text.tsx';
 interface Props {
   readonly accepts: readonly string[];
   readonly multiple: boolean;
+  /** Several files may be chosen at once, also where they become one. */
+  readonly takesSeveral: boolean;
   /** In one line with the name of the file, once there is one. */
   readonly isCompact: boolean;
   readonly onFiles: (files: readonly File[]) => void;
@@ -16,7 +18,7 @@ function label(multiple: boolean, isCompact: boolean) {
 }
 
 /** Takes files that are chosen, or dropped or pasted anywhere in the tool. */
-export function FilePicker({ accepts, multiple, isCompact, onFiles }: Props) {
+export function FilePicker({ accepts, multiple, takesSeveral, isCompact, onFiles }: Props) {
   const { t } = useLanguage();
   const isOver = useDroppedFiles(onFiles);
 
@@ -28,7 +30,7 @@ export function FilePicker({ accepts, multiple, isCompact, onFiles }: Props) {
           class="visually-hidden"
           type="file"
           accept={accepts.join()}
-          multiple={multiple}
+          multiple={takesSeveral}
           onChange={({ currentTarget }) => {
             onFiles([...(currentTarget.files ?? [])]);
             // Otherwise, choosing the same file again would not count as a change.

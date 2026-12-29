@@ -1,4 +1,5 @@
 import { isolate } from '@pdf-tools/i18n/words';
+import type { ComponentChildren } from 'preact';
 import { useId, useRef, useState } from 'preact/hooks';
 import { copyText } from './copy-text.ts';
 import type { TextReport } from './model.ts';
@@ -11,13 +12,8 @@ const SHOWN = 20_000;
 /** The text of a file, to look at and to copy, and what is missing in it. */
 export function TextReportView({ report }: { report: TextReport }) {
   const { t } = useLanguage();
-  const headingId = useId();
-  const preview = useRef<HTMLDivElement>(null);
-  const [copied, setCopied] = useState<'yes' | 'no'>();
   if (report.outcome === 'none') return <p>{t('text.none')}</p>;
   const { text, without, unreadable } = report;
-  const isCut = text.length > SHOWN;
-  const lines = (isCut ? text.slice(0, SHOWN) : text).split('\n');
   return (
     <>
       <div class="report">
@@ -28,6 +24,27 @@ export function TextReportView({ report }: { report: TextReport }) {
         )}
         {unreadable > 0 && <p>{t('text.unreadable', { count: unreadable })}</p>}
       </div>
+      <TextPreview text={text} />
+    </>
+  );
+}
+
+interface PreviewProps {
+  readonly text: string;
+  /** Beside the button that copies. */
+  readonly children?: ComponentChildren;
+}
+
+/** The beginning of a text in a box of its own, and a button that copies all of it. */
+export function TextPreview({ text, children }: PreviewProps) {
+  const { t } = useLanguage();
+  const headingId = useId();
+  const preview = useRef<HTMLDivElement>(null);
+  const [copied, setCopied] = useState<'yes' | 'no'>();
+  const isCut = text.length > SHOWN;
+  const lines = (isCut ? text.slice(0, SHOWN) : text).split('\n');
+  return (
+    <>
       <h3 id={headingId} class="hint">
         {t(isCut ? 'text.beginning' : 'text.all')}
       </h3>
@@ -56,6 +73,7 @@ export function TextReportView({ report }: { report: TextReport }) {
         >
           {t('text.copy')}
         </button>
+        {children}
         <span role="status">
           {copied && t(copied === 'yes' ? 'text.copied' : 'text.notCopied')}
         </span>

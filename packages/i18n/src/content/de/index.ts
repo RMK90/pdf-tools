@@ -16,6 +16,7 @@ import { headerFooter } from './header-footer.ts';
 import { imagesToPdf } from './images-to-pdf.ts';
 import { merge } from './merge.ts';
 import { metadata } from './metadata.ts';
+import { ocr } from './ocr.ts';
 import { pageNumbers } from './page-numbers.ts';
 import { pdfToImages } from './pdf-to-images.ts';
 import { pdfToText } from './pdf-to-text.ts';
@@ -65,5 +66,6 @@ export const de: Readonly<Record<string, LocalContent>> = {
   'compress-image': compressImage,
   'pdf-to-text': pdfToText,
   'pdf-to-word': pdfToWord,
+  ocr,
   'crop-image': cropImage,
 };

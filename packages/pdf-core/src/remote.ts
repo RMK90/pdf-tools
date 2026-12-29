@@ -77,6 +77,7 @@ function transferable(result: unknown): Transferable[] {
 export function connectEngine(port: Port): RemoteEngine {
   const open = new Map<number, PromiseWithResolvers<unknown> & { onProgress?: OnProgress }>();
   let lastId = 0;
+  let isLost = false;
 
   port.addEventListener('message', (event) => {
     const answer = (event as MessageEvent<Answer>).data;
@@ -94,10 +95,17 @@ export function connectEngine(port: Port): RemoteEngine {
     for (const call of open.values()) call.reject(new EngineError('engine-failure'));
     open.clear();
   });
+  // Its files did not arrive. Nothing will ever answer here.
+  port.addEventListener('not-loaded', () => {
+    isLost = true;
+    for (const call of open.values()) call.reject(new EngineError('not-loaded'));
+    open.clear();
+  });
 
   const call =
     (name: keyof EngineCalls) =>
     (...values: readonly unknown[]) => {
+      if (isLost) return Promise.reject(new EngineError('not-loaded'));
       const pending = Promise.withResolvers<unknown>();
       const last = values.at(-1);
       const wantsProgress = typeof last === 'function';

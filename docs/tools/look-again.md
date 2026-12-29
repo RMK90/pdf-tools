@@ -25,7 +25,7 @@ Why: "Remove everything" in `metadata` left the author in files of a kind that m
 | `reorder`, `rotate` | The same, as pages can be deleted there too |
 | `images-to-pdf`, `resize-image`, `convert-image`, `compress-image`, `crop-image` | No camera data |
 
-Not touched, because their pages promise no removal: `merge`, `protect`, `sign`, `add-text`, `fill-form`, `flatten`, `watermark`, `page-numbers`, `bates`, `header-footer`, `crop`, `pdf-to-images`, `pdf-to-text`, `compare`, `repair`, `repair-arabic`.
+Not touched, because their pages promise no removal: `merge`, `protect`, `sign`, `add-text`, `fill-form`, `flatten`, `watermark`, `page-numbers`, `bates`, `header-footer`, `crop`, `pdf-to-images`, `pdf-to-text`, `compare`, `repair`, `repair-arabic`, `ocr`. The last checks its copy all the same, by its own rules: `docs/tools/text-layer.md`.
 
 ## A new tool
 

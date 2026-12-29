@@ -13,7 +13,7 @@ import { comparedContracts } from '../../../fixtures/compare.ts';
 import { SECRET_BOX, secretPdf } from '../../../fixtures/redact.ts';
 import { blocksPdf } from '../../../fixtures/blocks.ts';
 import { boxedCases, boxedPdf } from '../../../fixtures/boxed.ts';
-import { brokenArabicPdf, brokenKinds } from '../../../fixtures/broken-arabic.ts';
+import { brokenArabicPdf, brokenKind, brokenKinds } from '../../../fixtures/broken-arabic.ts';
 import { harderCases, hiddenCases, innocentCases, layerCases } from '../../../fixtures/hidden.ts';
 import { damageCases } from '../../../fixtures/damage-cases.ts';
 import { fieldsPng, photoJpeg } from '../../../fixtures/pictures.ts';
@@ -196,6 +196,12 @@ export const goldenCases: readonly GoldenCase[] = [
       inputs: inputs([name]),
     }),
   ),
+  // A font that draws dots by themselves, as a browser prints it: only labels name its letters.
+  {
+    name: 'read-text-labels',
+    operation: { type: 'read-text' },
+    inputs: () => [{ bytes: brokenArabicPdf(brokenKind('printed-dots')) }],
+  },
   // Two versions of a file (docs/tools/compare.md): words, a drawing, a page put in, and Arabic.
   {
     name: 'compare-contract',

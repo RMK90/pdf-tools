@@ -17,6 +17,7 @@ export const pdfToText: LocalContent = {
         question: 'Why does my scanned PDF give no text?',
         answer:
           "A scan is a photo of a page: it shows letters, but the file has none. Text in images isn't read here, and you'll see which pages have no text.",
+        next: { text: 'To read the text of a scan: {page}', tool: 'ocr' },
       },
       {
         question: 'Does it work with Arabic?',

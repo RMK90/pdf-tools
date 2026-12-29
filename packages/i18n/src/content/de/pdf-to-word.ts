@@ -74,7 +74,8 @@ export const pdfToWord: LocalContent = {
       pages: { one: 'Seite {pages}', other: 'Seiten {pages}' },
       onlyScans: 'Diese Seiten sind Bilder. Sie enthalten noch keinen Text zum Bearbeiten.',
       empty: 'Auf diesen Seiten steht kein Text.',
-      readFirst: 'So holen Sie zuerst den Text aus den Bildern:',
+      readFirst:
+        'So holen Sie zuerst den Text aus den Bildern. Wählen Sie die Datei dort noch einmal aus:',
       flattenFirst: 'So bleiben die Antworten erhalten. Machen Sie sie zuerst zum Teil der Seite:',
       compared: 'Der Text der Word-Datei wurde Seite für Seite mit der PDF verglichen.',
       same: 'Keine Seite weicht ab.',

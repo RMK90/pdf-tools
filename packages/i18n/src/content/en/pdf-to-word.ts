@@ -75,7 +75,7 @@ export const pdfToWord: LocalContent = {
       pages: { one: 'Page {pages}', other: 'Pages {pages}' },
       onlyScans: 'These pages are images. They have no text to edit yet.',
       empty: 'There is no text on these pages.',
-      readFirst: 'To get the text out of images first:',
+      readFirst: 'To get the text out of images first, choose the file there again:',
       flattenFirst: 'To keep the answers, first make them part of the page:',
       compared: 'The text of the Word file was compared with the PDF, page by page.',
       same: 'No page differs.',

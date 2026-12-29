@@ -1,5 +1,6 @@
 import * as mupdf from 'mupdf';
 import { expect, test } from 'vitest';
+import { brokenArabicPdf, brokenKind } from '../../../../fixtures/broken-arabic.ts';
 import { drawnPdf } from '../../../../fixtures/redact.ts';
 import { wordsOf } from './words.ts';
 
@@ -29,4 +30,18 @@ test('a word is where the page shows it, whichever way it is turned', () => {
   const down = points(boxOf('Downwards')) ?? [];
   expect(down[1]).toBe(442);
   expect(down[2]).toBeLessThan(20);
+});
+
+test('a label for copying is left aside, since a redacted page has none any more', () => {
+  const file = brokenArabicPdf(brokenKind('printed-dots'));
+  const plain = mupdf.Document.openDocument(file, 'application/pdf').asPDF();
+  const contents = plain?.findPage(0).get('Contents');
+  const labels = /\/Span <<.*?>>> BDC/g;
+  const content = contents?.readStream().asString() ?? '';
+  expect(content.match(labels)?.length).toBeGreaterThan(20);
+  contents?.writeStream(content.replace(labels, '/Span BMC'));
+  const wordsIn = (document: mupdf.Document) =>
+    wordsOf(document, () => undefined).flatMap((page) => page.map(({ key }) => key));
+  if (!plain) throw new Error('Not a PDF');
+  expect(wordsIn(mupdf.Document.openDocument(file, 'application/pdf'))).toEqual(wordsIn(plain));
 });

@@ -10,7 +10,7 @@ It gives text to edit, and it says so before the button, always. It never promis
 
 | Row | A page has it when | The way out |
 | --- | --- | --- |
-| Text inside images | it has an image and no letter, or images over half of it and fewer than 100 signs. So a cover counts too, and the words are true for it | the tool `ocr`, once a site has it |
+| Text inside images | it has an image and no letter, or images over half of it and fewer than 100 signs. So a cover counts too, and the words are true for it | the tool `ocr`, once a site has it. It opens without the file: it loads a language first, and nothing is loaded while a file is open |
 | Form fields, and what was typed into them | it has any field. The engine gives the text of the page without its fields | `flatten`, which makes the answers part of the page |
 | Letters that the PDF does not name | one sign is "unknown", or over 2 per cent are private ones. The reader notes the same | none |
 

@@ -4,6 +4,7 @@ import { chooseFiles, download, openTool, pdfFile, press, resultLink, toolFrame 
 import { expectNoNetwork } from './no-network.ts';
 import { openPdf, pageNumbers, rotations } from './pages-ui.ts';
 import { otherLocales, pages } from './site.ts';
+import { READ, scan, scanFile } from './scan-ui.ts';
 import { filesFor } from './tool-files.ts';
 
 /**
@@ -96,6 +97,14 @@ for (const locale of otherLocales) {
     }) => {
       await page.setViewportSize({ width: 320, height: 640 });
       const frame = await openTool(page, path);
+      if (id === 'ocr') {
+        await expect(frame.locator('.scan-languages')).toBeVisible();
+        expect(await cutOff(frame)).toEqual([]);
+        await frame.locator('input[type=file]').setInputFiles([await scanFile([scan('english')])]);
+        await expect(frame.locator('.job[data-result]')).toBeVisible(READ);
+        expect(await cutOff(frame)).toEqual([]);
+        return;
+      }
       await chooseFiles(frame, filesFor(id));
       const start = frame.locator('[data-action=start]');
       await expect(start).toBeVisible(WORK);

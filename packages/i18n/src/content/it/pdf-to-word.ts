@@ -4,7 +4,7 @@ export const pdfToWord: LocalContent = {
   page: {
     title: 'Da PDF a Word gratis - modificabile, senza registrazione',
     description:
-      'Trasforma un PDF in un documento Word da modificare, con titoli, elenchi, tabelle e immagini. Gratis, senza registrazione e senza caricare nulla.',
+      'Ricava da un PDF un documento Word da modificare, con titoli, elenchi, tabelle e immagini. Gratis, senza registrazione e senza caricare nulla.',
     h1: 'Convertire un PDF in Word modificabile',
     intro:
       'Passa da PDF a Word (.docx) e modifica il testo. Titoli, elenchi, tabelle e immagini vengono con te. Prima di iniziare vedi quali pagine hanno qualcosa che Word non può ricevere.',
@@ -74,7 +74,7 @@ export const pdfToWord: LocalContent = {
       pages: { one: 'Pagina {pages}', many: 'Pagine {pages}', other: 'Pagine {pages}' },
       onlyScans: 'Queste pagine sono immagini. Non hanno ancora testo da modificare.',
       empty: "Non c'è testo su queste pagine.",
-      readFirst: 'Per ricavare prima il testo dalle immagini:',
+      readFirst: 'Per ricavare prima il testo dalle immagini, scegli lì di nuovo il file:',
       flattenFirst: 'Per tenere le risposte, rendile prima parte della pagina:',
       compared: 'Il testo del documento Word è stato confrontato con il PDF, pagina per pagina.',
       same: 'Nessuna pagina è diversa.',

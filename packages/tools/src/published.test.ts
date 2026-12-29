@@ -26,9 +26,18 @@ test.each(['development', 'staging'] as const)('%s has every tool', (siteEnv) =>
   expect(publishedTools(all, siteEnv)).toBe(all);
 });
 
-test('every tool is public but the one for Word files, which waits on staging', () => {
+test('every tool is public but the two that wait on staging', () => {
   const shown = publishedTools(tools, 'production').map(({ id }) => id);
-  expect(tools.map(({ id }) => id).filter((id) => !shown.includes(id))).toEqual(['pdf-to-word']);
+  expect(tools.map(({ id }) => id).filter((id) => !shown.includes(id))).toEqual([
+    'pdf-to-word',
+    'ocr',
+  ]);
+});
+
+test('no result goes on to a tool that has to load a language before it has a file', () => {
+  const waits = tools.filter(({ run }) => run.recognises === true).map(({ id }) => id);
+  expect(waits).toEqual(['ocr']);
+  expect(tools.filter(({ next }) => next.some((id) => waits.includes(id)))).toEqual([]);
 });
 
 test('the pages for ID photos are public, and so is the page of their sizes', () => {
