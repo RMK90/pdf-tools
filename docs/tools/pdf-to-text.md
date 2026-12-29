@@ -7,7 +7,7 @@ How `pdf-to-text` works, and the package that `compare` and later tools share. C
 1. **Letters** with their place, size and direction. Text turned by any angle is turned back. Up to two degrees count as straight, for scans.
 2. **Clusters:** marks go to their letter, both letters of one shape (lam-alef) stay together, and shapes (U+FB50 to U+FEFE) become letters.
 3. **Lines** by the height of the baseline, and parts of a line where the gap is wide. Letters more than six times as large as others are never in one line with them, see "Large letters behind the text".
-4. **Columns**, if both sides fill their width over three lines or more. Otherwise wide gaps are cells of a table, with tabs.
+4. **Columns**, where an upright strip without letters has text on both sides, see "Columns". Otherwise wide gaps are cells of a table, with tabs.
 5. **Direction** of each line: that of the page, unless its own letters clearly say otherwise.
 6. **Order:** what the bidirectional algorithm (UAX #9) did for the eye is undone, for words, numbers, dates, amounts, addresses, percent signs and brackets.
 7. **Language:** fonts such as Arial, Tahoma and Times have one shape for ي and ی, ه and ھ, ك and ک, and most digits. A file then names the wrong one. Letters that only Persian or Urdu use speak for those, ة, إ, أ and the article for Arabic: line by line, and for the whole file where a line says too little.
@@ -23,9 +23,11 @@ Wrong letters and words in per cent, all from synthetic text. `evidence.test.ts`
 | As old software writes | 1.0 | 5.9 | 1.0 / 5.9 |
 | Unseen, the texts of S21 in four fonts | 0.3 | 1.4 | 1.6 / 8.0 |
 | **Unseen, new texts of S22 in four fonts, first run** | **0.1** | **0.7** | |
+| **Unseen, new texts of S39 in four fonts** | **0** | **0.1** | |
 | Persian and Urdu | 1.8 | 8.5 | |
 
 - The new texts were written before the rules were. One rule was corrected after their first run (a line that starts with one Arabic letter before Latin words), and they now have no errors. So they are no longer unseen: the next change of the rules needs new ones.
+- The texts of S39 have two columns with short headings, a table with columns below it, and slanted text. They were written before the rule for columns was. The reader before it had 17.8 and 24.1 per cent wrong. The one word that is still wrong is a telephone number that the browser parted at the end of a line. The limits of the rule were chosen on the public files, and this set was looked at while they were: so its number is no first run.
 - `fixtures/reading/capture.ts` prints the texts with Chromium and the fonts of Windows, and writes down only letters and places. CI needs neither.
 - **Of real files, only the public ones were read** (`scripts/public-files/`). The test library is empty. That criterion of `SPECS.md` 11.2 stays open.
 
@@ -48,6 +50,63 @@ Six was counted, on all 4,294 pages of the 56 public files:
 - The paragraph of the study on page 7: 29 of 49 words before, 49 of 49 after. On the other eight Arabic pages the count is the same. The paragraphs are not yet checked by a person.
 - `node scripts/public-files/texts.ts --save=<folder>` keeps the text of all these pages before a change, and `--against=<folder>` shows after it which lines came and went. Each takes well under a minute.
 
+## Slanted text
+
+Some programs slant a font by the matrix of the page. The box around such a letter then reaches over the one beside it, and the space between two words was gone. Now the sides of a letter are measured on its baseline (`uprightLetter`). In turned text, a first letter without a width of its own, such as the first half of لا, now has the turn of the letter after it. It was lost before.
+
+All 4,294 pages were read before and after, and each of the 222 that differ was looked at: **198 better, 24 of the same worth, none worse.** Of the 24, 18 are pages of the constitution of the WHO that nobody can read before or after, four have the slanted sigma of FIPS 180-4, two are covers.
+
+## Columns
+
+The reader looked for the second column beside the first lines alone. Where one column began with a short heading, it took the room beside the heading for the place of the next column, and mixed the two.
+
+Now every place across the page is tried (`packages/reading/src/columns.ts`). A strip of four points that no letter crosses, over three lines or more, parts two columns if:
+
+- each side is wider than 85 points, has three lines or more, and its lines fill 45 per cent of its width. The cells of a table are shorter;
+- most lines of a side are not only figures, and at most a third of them are parted again, unless they are columns themselves;
+- **the lines go on.** Where nearly every line has another beside it, these could be the cells of a table. Then on both sides a quarter of the lines must end only because the first word of the next line had no room.
+
+Of several strips, the one with the most text beside it counts. The number of a page and what stands above or below all pages is left out of this.
+
+**What it changes.** 586 of the 4,294 pages read differently. As a measure that knows nothing of the rule, `scripts/public-files/order.ts` counts how often the reading goes back in the file, since most programs write a page in the order in which it is read:
+
+| | Pages | |
+| --- | --- | --- |
+| Better | 508 | It goes back less often. 246 were looked at one by one and are better or, where only a header moved, no worse. Of the others the first lines that changed were looked at |
+| Same | 55 | All looked at: headers, page numbers, legends of pictures |
+| Worse | 23 | All looked at, see below |
+
+It goes back 25,835 times instead of 34,627. By hand, the worse ones are:
+
+- 9 small tables with a word or two in each cell, whose columns now come one after the other: three "Tariff" tables of the USGS, one of PLOS, two pages of the Data Protection Act, the title page of SP 800-63, the glossary of FIPS 197, the index of boxes of the ECB.
+- 5 forms (I-130, I-9, W-4), which have no order of their own, and one scan of the NASA.
+- 5 pages with pictures and their legends, in the reports of the Federal Reserve and the FAO.
+- 3 pages where one line of one column stands beside the wrong part of the other: WIPO 450, WHA76 and one of the USGS.
+- 1 that is better in truth: signatures that are now read one after the other.
+
+A rule that keeps those nine tables whole was tried: sides with fewer than five lines must go on, too. It mixes 28 other pages again, and 8.6 per cent of the letters of the unseen set. So it was left out.
+
+**Notes in the margin** come before the text beside them, all at once, as in the report of the ECB. The number of a heading then stands with the notes if the page has it above them ("9.1", then the notes, then "Jurisdiction of the Court"). Before, every note was mixed into the lines beside it.
+
+The limits were counted on the same pages. Each row changes one of them:
+
+| Rule | Better | Same | Worse | Goes back |
+| --- | --- | --- | --- | --- |
+| **As it is** | **508** | **55** | **23** | **25,835** |
+| Lines fill 35 per cent | 523 | 66 | 29 | 24,972 |
+| 55 per cent | 476 | 50 | 19 | 27,392 |
+| 65 per cent | 379 | 48 | 61 | 32,871 |
+| 15 per cent of the lines go on | 509 | 55 | 23 | 25,763 |
+| 40 per cent | 500 | 53 | 26 | 26,092 |
+| Up to half of the lines parted again | 516 | 54 | 37 | 25,732 |
+| Up to a fifth | 495 | 48 | 21 | 26,290 |
+
+## Brackets
+
+Some files store the bracket that is seen in an Arabic line, others the one that is meant. That was decided line by line: a bracket that closes first was seen. A line that begins with the second half of a pair got it turned round, "كوفيد−19(" instead of "كوفيد−19)". Now a line whose brackets make pairs one way only decides for itself, and one with half of a pair goes with the other Arabic lines of the page (`withBracketsMeant`).
+
+1,015 lines on 403 of the 4,294 pages changed. Counted by brackets that find the other half on their page: 395 pages better, 4 the same, 4 worse. The 8 were looked at, and about every tenth line of the others. In the lists of sources of the FAO, some lines mix both kinds, and there a square bracket can still be the wrong one.
+
 ## Limits
 
 The page of the tool names the first four.
@@ -55,7 +114,8 @@ The page of the tool names the first four.
 - Scans have no text. Pages without text are named, and a file without any gives no file.
 - Vowel marks: Chromium writes shadda with a vowel as a sign without a meaning. In files that draw a line from the left with its marks first, the engine finds the first mark at the end of the line above.
 - A heading that is half in each language can come in the wrong order: the page does not say which half is first.
-- Slanted text whose slant comes from the page and not from its font can lose its spaces: the place of a letter then reaches over the one beside it (WIPO 450, page 7).
+- A small table without lines, with two columns of words, can be read one column after the other. See "Columns".
+- A large first letter, or a large sign in front of several lines, can draw two of those lines into one, with their letters mixed. The reader for Word parts them (`withInitials` in `packages/reading/src/layout/page.ts`), this one does not yet.
 - Headers, footers, notes in the margin and merged cells are taken as they stand.
 - Lines are not joined to paragraphs. Nothing on a page says reliably where one ends: short last lines, room between lines and indents all have exceptions, and a wrong join is harder to notice than a line break.
 

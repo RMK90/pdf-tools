@@ -2,6 +2,7 @@ import type { PageCrop, SeenBox } from './crop.ts';
 import type { CleanCopy, Inspected, InspectedPages, Thing } from './inspect/things.ts';
 import type { Left, Promised } from './look-again/index.ts';
 import type { DocumentProperties } from './properties.ts';
+import type { DocumentBlocks } from '@pdf-tools/reading';
 import type { ArabicReport, RepairedArabic } from './repair-arabic/report.ts';
 import type { ErrorCode } from '@pdf-tools/frame-protocol';
 import type { Forbidden } from './protection.ts';
@@ -231,6 +232,8 @@ export interface Engine {
    * opened and checked before it is handed over.
    */
   readonly repairArabic: (id: DocumentId, onProgress?: OnProgress) => RepairedArabic;
+  /** Headings, paragraphs, lists, tables and pictures of every page (docs/tools/pdf-to-blocks.md). */
+  readonly documentBlocks: (id: DocumentId, onProgress?: OnProgress) => DocumentBlocks;
   /** Finds what is different between two versions of a document. */
   readonly compare: (before: DocumentId, after: DocumentId, onProgress?: OnProgress) => Comparison;
   readonly pageCount: (id: DocumentId) => number;

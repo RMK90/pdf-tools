@@ -6,6 +6,8 @@ import { textOfBlock, type Block } from './blocks.ts';
 import { arabic, english } from './content.ts';
 import { readDocx } from './docx-read.ts';
 import { publicFiles, samples, spikeFiles, type Sample } from './files.ts';
+import { repairInMemory, type Kept } from './reader.ts';
+import { asSpikeBlocks } from './product-blocks.ts';
 import { partsOf } from './page.ts';
 import {
   inOrder,
@@ -157,9 +159,38 @@ const documents = new Map(samples.map((sample) => [sample, open(sample.file)]));
 const truth = new Map(
   [...documents].map(([sample, document]) => [sample, wantedOf(sample, document)]),
 );
+/** The truth is places, read with the letters of the file. The product repairs those first. */
+const truthRepaired = new Map(
+  samples.map((sample) => {
+    const document = open(sample.file);
+    const pdf = document.asPDF();
+    if (pdf !== null) repairInMemory(pdf);
+    return [sample, wantedOf(sample, document)];
+  }),
+);
 
 const docx = (folder: string, name: string) =>
   readDocx(readFileSync(path.join(spikeFiles, 'out', folder, `${name}.docx`)));
+/** What the reader of the product found, if "reader.ts" kept it in the folder that PDF_TOOLS_BLOCKS names. */
+const kept = process.env['PDF_TOOLS_BLOCKS'];
+const PRODUCT = 'ours, the reader of the product';
+const readerSystems: [string, (sample: Sample) => Block[]][] =
+  kept === undefined
+    ? []
+    : [
+        [
+          PRODUCT,
+          ({ file, pages }) => {
+            const { pages: all } = JSON.parse(
+              readFileSync(path.join(kept, `${path.basename(file)}.json`), 'utf8'),
+            ) as Kept;
+            return pages.flatMap((page) => {
+              const own = all[page - 1];
+              return own === undefined ? [] : asSpikeBlocks(own);
+            });
+          },
+        ],
+      ];
 const systems: [string, (sample: Sample) => Block[]][] = [
   ...Object.entries(mupdfSets).map(([name, options]): [string, (sample: Sample) => Block[]] => [
     name,
@@ -172,6 +203,7 @@ const systems: [string, (sample: Sample) => Block[]][] = [
     name,
     ({ name: file }) => docx(folder, file),
   ]),
+  ...readerSystems,
 ];
 
 console.log('beginnings | extra | order | headings | items | tables | direction');
@@ -180,7 +212,13 @@ for (const isArabic of [true, false]) {
   for (const [name, read] of systems) {
     const own = samples
       .filter((sample) => sample.isArabic === isArabic)
-      .map((sample) => ({ sample, one: scoreStructure(truth.get(sample) ?? [], read(sample)) }));
+      .map((sample) => ({
+        sample,
+        one: scoreStructure(
+          (name === PRODUCT ? truthRepaired : truth).get(sample) ?? [],
+          read(sample),
+        ),
+      }));
     console.log(show(name, add(own.map(({ one }) => one))));
     if (process.argv.includes('--files') && name.startsWith('ours'))
       for (const { sample, one } of own) console.log(show(`    ${sample.name}`, one));

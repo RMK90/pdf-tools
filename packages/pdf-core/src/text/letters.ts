@@ -1,28 +1,49 @@
 import type * as mupdf from 'mupdf';
 import type { Letter } from '@pdf-tools/reading';
 
+export interface Drawn {
+  readonly text: string;
+  readonly quad: readonly number[];
+  readonly origin: readonly [number, number];
+  readonly size: number;
+}
+
 /** Every letter of a page, with its place. Letters outside of the page are left out. */
 export function lettersOf(page: mupdf.Page): Letter[] {
-  const letters: Letter[] = [];
-  let isFirst = true;
-  let turn = 0;
+  const lines: Drawn[][] = [];
   const text = page.toStructuredText('preserve-whitespace,ignore-actualtext');
   try {
     text.walk({
       beginLine() {
-        isFirst = true;
+        lines.push([]);
       },
-      onChar(letter, origin, _font, size, quad) {
-        const made = uprightLetter(letter, quad, origin, size, { isFirst, before: turn });
-        turn = made.turn;
-        letters.push(made);
-        isFirst = false;
+      onChar(letter, [x, y], _font, size, quad) {
+        lines.at(-1)?.push({ text: letter, quad, origin: [x, y], size });
       },
     });
   } finally {
     text.destroy();
   }
-  return letters;
+  return lines.flatMap(lettersOfLine);
+}
+
+export function lettersOfLine(line: readonly Drawn[]): Letter[] {
+  // A letter without width has no direction. It takes that of the one before, and the first of a line,
+  // such as a letter that shares its shape with the next, that of the one after.
+  const known = line.find(({ quad, size }) => hasWidth(quad, size));
+  let before =
+    known === undefined
+      ? 0
+      : uprightLetter('', known.quad, known.origin, known.size, { isFirst: true, before: 0 }).turn;
+  return line.map(({ text, quad, origin, size }, at) => {
+    const made = uprightLetter(text, quad, origin, size, { isFirst: false, before });
+    before = made.turn;
+    return { ...made, isFirst: at === 0 };
+  });
+}
+
+function hasWidth([ulx = 0, uly = 0, urx = 0, ury = 0]: readonly number[], size: number): boolean {
+  return Math.hypot(urx - ulx, ury - uly) > size * 0.01;
 }
 
 /** A letter from the corners of its place: upper left, upper right, lower left, lower right. */
@@ -35,18 +56,25 @@ export function uprightLetter(
 ): Letter {
   const [ulx = 0, uly = 0, urx = 0, ury = 0] = quad;
   // A letter without width has no direction, so it takes that of the one before.
-  const hasWidth = Math.hypot(urx - ulx, ury - uly) > size * 0.01;
-  const turn = hasWidth ? turnOf(urx - ulx, ury - uly) : isFirst ? 0 : before;
+  const turn = hasWidth(quad, size) ? turnOf(urx - ulx, ury - uly) : isFirst ? 0 : before;
   const upright = (x: number, y: number) => turnedBy(-turn, x, y);
   const corners = [0, 2, 4, 6].map((at) => upright(quad[at] ?? 0, quad[at + 1] ?? 0));
-  const [xs, ys] = [corners.map(([x]) => x), corners.map(([, y]) => y)];
+  const ys = corners.map(([, y]) => y);
+  const baseline = upright(origin[0], origin[1])[1];
+  // A page can slant letters, and then their corners reach over the letters beside them. They follow each
+  // other on the line that they stand on, so that is where their sides are measured.
+  const sides = [0, 1].map((side) => {
+    const [[above, top], [below, bottom]] = [corners[side] ?? [0, 0], corners[side + 2] ?? [0, 0]];
+    const share = Math.abs(bottom - top) < 1e-6 ? 0 : (baseline - top) / (bottom - top);
+    return above + (below - above) * Math.min(1, Math.max(0, share));
+  });
   return {
     text,
-    left: Math.min(...xs),
-    right: Math.max(...xs),
+    left: Math.min(...sides),
+    right: Math.max(...sides),
     top: Math.min(...ys),
     bottom: Math.max(...ys),
-    baseline: upright(origin[0], origin[1])[1],
+    baseline,
     size,
     turn,
     isFirst,

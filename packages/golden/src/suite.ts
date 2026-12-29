@@ -1,5 +1,6 @@
 import type {
   Comparison,
+  DocumentBlocks,
   ShareBox,
   CompressSettings,
   Forbidden,
@@ -34,6 +35,7 @@ import type {
   RepairedArabic,
   Thing,
 } from '@pdf-tools/pdf-core';
+import { linesOfBlocks } from './block-lines.ts';
 import { snapshotPdf, type PdfSnapshot } from './snapshot.ts';
 
 /** What the suite needs from an engine. Fits the one in a worker and one that is called directly. */
@@ -56,6 +58,7 @@ export interface SuiteEngine {
   ) => InspectedPages | Promise<InspectedPages>;
   readonly arabicReport: (id: DocumentId) => ArabicReport | Promise<ArabicReport>;
   readonly repairArabic: (id: DocumentId) => RepairedArabic | Promise<RepairedArabic>;
+  readonly documentBlocks: (id: DocumentId) => DocumentBlocks | Promise<DocumentBlocks>;
   readonly cleanCopy: (id: DocumentId, choices: readonly Thing[]) => CleanCopy | Promise<CleanCopy>;
   readonly merge: (
     ids: readonly DocumentId[],
@@ -160,6 +163,8 @@ export type Operation =
   | { readonly type: 'inspect'; readonly choices: readonly Thing[] }
   /** What the tables of the fonts lack. Without anything to repair the input is looked at. */
   | { readonly type: 'repair-arabic' }
+  /** Makes no file. The input is looked at, with the blocks that its pages have. */
+  | { readonly type: 'blocks' }
   /** The input may be too damaged for "open". */
   | { readonly type: 'repair' }
   | {
@@ -262,6 +267,13 @@ export async function runOperation(
     ];
     return { snapshot: { ...snapshot, repaired }, picture };
   }
+  if (operation.type === 'blocks') {
+    const blocks = linesOfBlocks(await engine.documentBlocks(first));
+    const [input] = inputs;
+    const file = new Blob([input?.bytes ?? new Uint8Array()]);
+    const { snapshot, picture } = await finish(engine, file, input?.password);
+    return { snapshot: { ...snapshot, blocks }, picture };
+  }
   // Looked at as they are: saving them again would change their protection.
   if (operation.type === 'protect')
     return finish(engine, await engine.protect(first, operation), operation.password);
@@ -348,6 +360,7 @@ async function resultOf(
         | 'redact'
         | 'inspect'
         | 'repair-arabic'
+        | 'blocks'
         | 'parts'
         | 'parts-by-size';
     }

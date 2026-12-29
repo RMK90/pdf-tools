@@ -10,6 +10,8 @@ export interface Cluster {
   bottom: number;
   readonly baseline: number;
   readonly size: number;
+  /** The first of its letters. */
+  readonly letter: Letter;
 }
 
 /** Shares of the size of the letters. */
@@ -50,7 +52,7 @@ export function clustersOf(letters: readonly Letter[]): Cluster[] {
       last.text += text;
       last.right = Math.max(last.right, right);
     } else {
-      last = { text, left, right, top, bottom, baseline, size };
+      last = { text, left, right, top, bottom, baseline, size, letter };
       clusters.push(last);
     }
   }
