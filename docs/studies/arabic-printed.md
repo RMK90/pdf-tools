@@ -103,6 +103,7 @@ A label goes when it stands around one sign and says what the table says of it. 
 1. **Correction of the count: publish.** It stands by itself.
 2. **Rule 5: to staging, then try it by hand** with a page printed from Chrome, in Chrome and if possible in Acrobat, which was not measured.
 3. **`pdf-to-text` should read these labels where the table says nothing.** Our own tool gives 24 of 148 words of a page in Noto Naskh, with signs for "unknown". It leaves all labels aside, for good reasons (`ignore-actualtext`). Where every sign inside a label is unknown or without its dots, the label is the only source. With the letters in place our reader finds 145 of 148, see "A number for each letter". About a session, with the public files as the test.
+   **Built in S40, more strictly:** a label counts only where no sign that needs it has an entry. That gives 75 of 148 words. With shapes that a table names without their dots it would be 144, see `docs/tools/pdf-to-text.md`, "Labels for copying".
 4. **Do not draw pages anew** for Noto Naskh Arabic.
 5. The fault in PDFium could be reported to its makers, with a made file. That is the owner's decision, since it would be done in public.
 

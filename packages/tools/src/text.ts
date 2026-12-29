@@ -9,7 +9,7 @@ export const pdfToText: ToolDefinition = {
   phase: 2,
   slugs: slugsOf('pdf-to-text'),
   group: 'convert',
-  related: ['pdf-to-images', 'compare', 'extract-pages', 'add-text', 'compress'],
+  related: ['ocr', 'pdf-to-images', 'compare', 'extract-pages', 'compress'],
   next: [],
   accepts: ['application/pdf'],
   multiFile: false,
@@ -32,4 +32,27 @@ export const compare: ToolDefinition = {
   options: z.strictObject({}),
   limits: { maxBytes: 500_000_000, maxFiles: 2 },
   run: { kind: 'browser', operation: 'compare', needsMoreEngine: true, minFiles: 2 },
+};
+
+/** Reads the text of scans and puts it over their pages, see docs/tools/ocr.md. */
+export const ocr: ToolDefinition = {
+  id: 'ocr',
+  tier: 1,
+  phase: 3,
+  slugs: slugsOf('ocr'),
+  group: 'convert',
+  related: ['pdf-to-text', 'images-to-pdf', 'rotate', 'compress', 'repair'],
+  next: ['compress', 'pdf-to-text'],
+  accepts: ['application/pdf', 'image/*'],
+  multiFile: false,
+  options: z.strictObject({}),
+  limits: { maxBytes: 500_000_000 },
+  run: {
+    kind: 'browser',
+    operation: 'ocr',
+    needsTextEngine: true,
+    recognises: true,
+    minFiles: 1,
+  },
+  stagingOnly: true,
 };

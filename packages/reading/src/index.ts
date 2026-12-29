@@ -3,6 +3,7 @@ import { bestCut, sidesOf } from './columns.ts';
 import type { Box, Letter } from './letter.ts';
 import { isMostlyRtl, isRtlLine, rowsOf, type Row } from './lines.ts';
 import { inReadingOrder, withBracketsMeant, type OrderedPart } from './order.ts';
+import { withInitials } from './initials.ts';
 import { asArabic, evidenceIn, isArabic } from './script.ts';
 
 export type { Box, Letter } from './letter.ts';
@@ -55,7 +56,7 @@ function linesOf(letters: readonly Letter[]): TextLine[] {
     else same.push(letter);
   }
   return [...turns].flatMap(([turn, own]) => {
-    const rows = rowsOf(clustersOf(own));
+    const rows = rowsOf(withInitials(clustersOf(own)));
     const isRtl = isMostlyRtl(rows);
     const lines = partsInOrder(rows, isRtl);
     const parts = withBracketsMeant(lines.flat());

@@ -10,7 +10,7 @@ export const repairArabic: ToolDefinition = {
   slugs: slugsOf('repair-arabic'),
   // Beside "pdf-to-text", which people with this trouble also look for.
   group: 'convert',
-  related: ['pdf-to-text', 'repair', 'inspect', 'compress'],
+  related: ['pdf-to-text', 'ocr', 'repair', 'inspect', 'compress'],
   next: ['pdf-to-text', 'compress'],
   accepts: ['application/pdf'],
   multiFile: false,

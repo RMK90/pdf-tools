@@ -37,6 +37,8 @@ for (const { width, height, toolBy } of windows) {
   });
 
   for (const { id, path } of [...inEnglish, ...some.filter(({ locale }) => locale === 'ar')]) {
+    // It starts by itself, so its file and a button are never seen together. See "ocr.spec.ts".
+    if (id === 'ocr') continue;
     test(`${path}: the file and the main control are in the first window at ${size}`, async ({
       page,
     }) => {

@@ -1,6 +1,6 @@
 # Text recognition
 
-Reads the text of scanned pages in the browser. **The engine only: no tool uses it yet**, and no published build holds it. The study that chose it: `docs/studies/ocr.md`. What it gives is `RecognisedText`, `packages/reading/src/recognised.ts`.
+Reads the text of scanned pages in the browser. The tool `ocr` uses it (`docs/tools/ocr.md`), and a build without that tool holds nothing of it. The study that chose it: `docs/studies/ocr.md`. What it gives is `RecognisedText`, `packages/reading/src/recognised.ts`.
 
 All of it is in `apps/tool-frame/src/recognise/`. A tool needs two calls:
 
@@ -15,7 +15,7 @@ const text = await recogniser.read(engine, document, { pages, signal, onPage });
 - The first language is that of the page. A second one is the visitor's choice: it helps pages that hold it and makes others a little worse.
 - All files come from the tool origin, with a hash in their name, under the policy as it is. They come from npm packages and are not in git.
 - With Arabic alone the French data is loaded too, the smallest there is (0.7 MB). It reads numbers, see below.
-- `e2e/recognise.spec.ts` proves it with `expectNoNetwork`, on `recognise.html`. That page is built with the golden suite (`--mode golden`) and is in no other build.
+- `e2e/recognise.spec.ts` proves it with `expectNoNetwork`, on `recognise.html`. That page is built with the golden suite (`--mode golden`) and is in no other build. `e2e/ocr.spec.ts` proves it for the tool.
 
 We use `tesseract.js-core`, not its wrapper `tesseract.js`: the wrapper loads from a CDN unless told otherwise, and passes on messages that can quote the page.
 

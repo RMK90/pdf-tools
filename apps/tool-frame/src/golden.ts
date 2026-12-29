@@ -1,5 +1,5 @@
 import { goldenText, runOperation, type Operation } from '@pdf-tools/golden';
-import { boldTextFonts, startEngine } from '@pdf-tools/pdf-core/browser';
+import { boldTextFonts, startEngine, type EngineKind } from '@pdf-tools/pdf-core/browser';
 
 interface GoldenResult {
   /** The snapshot, exactly as it stands in a golden file. */
@@ -14,9 +14,19 @@ declare global {
   ) => Promise<GoldenResult>;
 }
 
+/** Those that run in a worker of their own, as in the tools. All others are done by the small one. */
+const kinds: Partial<Record<Operation['type'], EngineKind>> = {
+  compare: 'more',
+  inspect: 'more',
+  redact: 'more',
+  'repair-arabic': 'more',
+  blocks: 'text',
+  'text-layer': 'text',
+};
+
 /** Runs one case of the golden suite with the engine in its worker, as the tools use it. */
 globalThis.runGolden = async (operation, inputs) => {
-  const session = startEngine({ withMore: true });
+  const session = startEngine(kinds[operation.type]);
   try {
     const files = inputs.map(({ base64, password }) => ({
       bytes: Uint8Array.fromBase64(base64),

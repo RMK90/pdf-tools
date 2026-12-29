@@ -17,6 +17,7 @@ export const pdfToText: LocalContent = {
         question: 'Perché il mio PDF scansionato non dà testo?',
         answer:
           'Una scansione è la foto di una pagina: mostra lettere, ma il file non ne contiene. Qui il testo nelle immagini non viene letto, e vedrai quali pagine non ne hanno.',
+        next: { text: 'Per leggere il testo di una scansione: {page}', tool: 'ocr' },
       },
       {
         question: 'Le lettere accentate escono giuste?',

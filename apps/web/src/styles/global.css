@@ -94,6 +94,15 @@
 #tool-frame {
   scroll-margin-block-start: 0.25rem;
 }
+/* The choice of languages stands above the empty tool that reads scans. The same for everybody. */
+#tool-frame:not([data-fills]) > iframe[data-languages] {
+  block-size: var(--frame-languages-block-size);
+}
+@media (width >= 48rem) {
+  #tool-frame:not([data-fills]) > iframe[data-languages] {
+    block-size: var(--frame-languages-block-size-wide);
+  }
+}
 
 /*
  * The introduction of a tool on a narrow screen, so that the tool comes soon. "tool-frame.ts" opens it.
