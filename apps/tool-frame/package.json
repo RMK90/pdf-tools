@@ -15,8 +15,17 @@
     "@pdf-tools/frame-protocol": "workspace:*",
     "@pdf-tools/i18n": "workspace:*",
     "@pdf-tools/pdf-core": "workspace:*",
+    "@pdf-tools/reading": "workspace:*",
     "@pdf-tools/tools": "workspace:*",
-    "@pdf-tools/ui": "workspace:*"
+    "@pdf-tools/ui": "workspace:*",
+    "@tesseract.js-data/ara": "1.0.0",
+    "@tesseract.js-data/deu": "1.0.0",
+    "@tesseract.js-data/eng": "1.0.0",
+    "@tesseract.js-data/fra": "1.0.0",
+    "@tesseract.js-data/ita": "1.0.0",
+    "@tesseract.js-data/por": "1.0.0",
+    "@tesseract.js-data/spa": "1.0.0",
+    "tesseract.js-core": "7.0.0"
   },
   "devDependencies": {
     "@pdf-tools/golden": "workspace:*",
