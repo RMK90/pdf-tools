@@ -231,7 +231,7 @@ None of the pages read (the model page of the Arabic recogniser, the README of `
 
 ## Time and memory
 
-Measured alone on the computer, in seven minutes, with
+Measured alone on the computer, in under ten minutes, with
 
     node scripts/spikes/ocr/timing.mjs
 
