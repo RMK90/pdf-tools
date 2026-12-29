@@ -63,6 +63,7 @@ describe('the made files', () => {
     ['no-table-names', 0, 5],
     ['wrong-letter', 1, 5],
     ['lost-letter', 3, 5],
+    ['digits', 4, 5],
     ['apart', 0, 0],
     ['from-right', 7, 7],
     ['office', 5, 5],
@@ -110,6 +111,25 @@ describe('what is written', () => {
     const wrong = entries(before).filter((letters) => letters === 'ك').length;
     const { bytes } = await repaired(before);
     expect(entries(bytes).filter((letters) => letters === 'ك')).toHaveLength(wrong);
+  });
+
+  test('a digit that Arabic and Persian draw alike is of the kind that the others with its font are', async () => {
+    const line = 'الصفحة ١٢٣ من ٤٥٦';
+    const before = made('digits');
+    expect(textOf(before)).toContain('الصفحة 123 من 456');
+    expect(textOf((await repaired(before)).bytes)).toContain(line);
+
+    // Without a 4, 5 or 6 nothing says which is meant, and the number stays as it is, whole.
+    const document = opened(before);
+    const font = document.findPage(0).get('Resources', 'Font', 'F');
+    const table = font.get('ToUnicode').readStream().asString();
+    const signs = [...table.matchAll(/<(\w+)> <003[456]>/g)].map(([, sign = '']) => sign);
+    expect(signs.length).toBeGreaterThan(3);
+    const content = document.findPage(0).get('Contents');
+    const drawn = content.readStream().asString();
+    content.writeStream(signs.reduce((text, sign) => text.replaceAll(`<${sign}>`, '<>'), drawn));
+    const { bytes } = await repaired(document.saveToBuffer('').asUint8Array().slice());
+    expect(textOf(bytes)).toContain('الصفحة 123 من');
   });
 
   test('a second space that no page writes goes, and the one in use stays', async () => {

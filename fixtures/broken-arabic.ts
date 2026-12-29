@@ -12,6 +12,8 @@ type Says =
   | 'names'
   /** Its list has a second letter for each sign of lam, so that nobody can tell which is meant. */
   | 'both'
+  /** Its list has the digits of Persian too, with one sign for those that look the same: all but 4, 5 and 6. */
+  | 'digits'
   /** Nothing. */
   | 'nothing'
   /** Nothing either, and it is a font of one byte for each sign, as LibreOffice writes them. */
@@ -41,6 +43,7 @@ const BARE: Readonly<Record<string, string>> = {
   ز: 'ر',
   ش: 'س',
 };
+const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 const isPair = (glyph: string) => Array.from(letters(glyph)).length > 1;
 
 /** One made file for each way in which Arabic text comes out broken (docs/studies/arabic-text.md). */
@@ -88,6 +91,17 @@ export const brokenKinds: readonly BrokenKind[] = [
     title: 'a wrong letter, and a font that contradicts itself',
     says: 'both',
     broken: { maps: (glyph) => (letters(glyph) === 'ل' ? 'ك' : letters(glyph)) },
+  },
+  {
+    name: 'digits',
+    title: 'digits that the table calls Latin, and the font Arabic and Persian',
+    says: 'digits',
+    broken: {
+      maps: (glyph) => {
+        const digit = ARABIC_DIGITS.indexOf(glyph);
+        return digit < 0 ? letters(glyph) : String(digit);
+      },
+    },
   },
   { name: 'apart', title: 'letters apart', says: 'list', broken: { gap: 350 } },
   {
@@ -163,12 +177,11 @@ export function brokenArabicPdf(
     const isSimple = says === 'names' || says === 'numbers';
     // Without a list for letters the font still has the same signs in the same places.
     const { cmap, ...tables } = tablesOf(file);
-    const own =
-      says === 'both'
-        ? listWithTwo(glyphs, signs)
-        : signs.map((sign, at) => [0xf001 + at, 0xf001 + at, sign] as const);
-    const list =
-      says === 'numbers' ? numberTable(signs) : listTable(own, 4, says === 'both' ? 1 : 0);
+    const hasTwo = says === 'both' || says === 'digits';
+    const own = hasTwo
+      ? listWithTwo(glyphs, signs, says)
+      : signs.map((sign, at) => [0xf001 + at, 0xf001 + at, sign] as const);
+    const list = says === 'numbers' ? numberTable(signs) : listTable(own, 4, hasTwo ? 1 : 0);
     const font = new mupdf.Font(
       'Broken',
       cmap === undefined || says === 'list'
@@ -256,17 +269,21 @@ export function brokenArabicPdf(
   }
 }
 
-/** A list of these signs, in which those of lam also serve for veh. */
-function listWithTwo(glyphs: readonly string[], signs: readonly number[]) {
+/** A list of these signs, in which those of lam also serve for veh, or most digits for those of Persian. */
+function listWithTwo(glyphs: readonly string[], signs: readonly number[], says: 'both' | 'digits') {
   const VEH = 0xfb6a;
   let more = 0;
+  const otherOf = (glyph: string) => {
+    if (says === 'both') return letters(glyph) === 'ل' ? VEH + more++ : undefined;
+    const digit = ARABIC_DIGITS.indexOf(glyph);
+    return digit < 0 || (digit >= 4 && digit <= 6) ? undefined : 0x6f0 + digit;
+  };
   return glyphs
     .flatMap((glyph, at) => {
       const [code, sign] = [glyph.charCodeAt(0), signs[at] ?? 0];
       const own = [code, code, sign] as const;
-      if (letters(glyph) !== 'ل') return [own];
-      const other = VEH + more++;
-      return [own, [other, other, sign] as const];
+      const other = otherOf(glyph);
+      return other === undefined ? [own] : [own, [other, other, sign] as const];
     })
     .sort(([one], [other]) => one - other);
 }
