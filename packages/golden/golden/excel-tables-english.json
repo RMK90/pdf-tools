@@ -1,0 +1,219 @@
+{
+  "encryption": null,
+  "metadata": {},
+  "outline": [],
+  "fields": [
+    {
+      "name": "name",
+      "type": "text"
+    }
+  ],
+  "attachments": [],
+  "pages": [
+    {
+      "label": "1",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "The library of the city\n\nPage 1\n\nWhat the library did\n\nThe library opened its new rooms in the first week of March, and more people came\nthan in any month before. Most of them stayed for longer than an hour.\n\n•\nA room for children\n•\nA room for quiet work\n1. Bring a card\n2. Choose a book\n\nMonth\nVisitors\n\nMarch\n4210\n\nApril\n3975\n\nThe numbers are those of the first two months.",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    },
+    {
+      "label": "2",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "The library of the city\n\nPage 2\n\nThe oldest book of the library\nwas printed in the year 1602 and\ncame from a house at the harbour\nthat no longer stands.\n\nIt can be seen on the last Friday\nof every month, when the rooms in\nthe cellar are open to all people\nwho ask for it at the desk.",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    },
+    {
+      "label": "3",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "Day\nRoom\nWho comes\n\nMonday\nReading room\nSchools\n\nTuesday\nGarden room\nParents\n\nThursday\nReading room\nStudents\n\nFriday\nHall\nEveryone\n\nThe rooms were open in all of these months, and this is who came on which day.",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    },
+    {
+      "label": "4",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "Ask for a card of the library with this page, and leave it at the desk.\nYour name:",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 1
+    },
+    {
+      "label": "5",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    },
+    {
+      "label": "6",
+      "mediaBox": [
+        0,
+        0,
+        612,
+        792
+      ],
+      "cropBox": [
+        0,
+        0,
+        612,
+        792
+      ],
+      "rotation": 0,
+      "text": "������������������������\n\n����������������������\n\n��������������\n��\n\n�����������������������������������������\n\n�����������������\n\n��������������������������������\n\n��������������������������",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    },
+    {
+      "label": "7",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "What the library spent on its books and its rooms.\n\nItem\n2026\nChange\n\nBooks\n1,234.50\n12.5%\n\nRooms\n980.00\n-3.0%\n\nLamps\n45.75\n0.4%\n\nCode\nName\nBought\nPhone\n\n0071\n=SUM(A1)\n2026-12-30\n5550101\n\n0072\n+plus\n2026-01-05\n5550102\n\n0113\n@home\n2025-11-28\n5550199",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    }
+  ],
+  "excel": [
+    "tables | 1 7",
+    "unsure | 3",
+    "scans | 5",
+    "forms | 4",
+    "unreadable | 6",
+    "Page 1 | from the left | 0 | ",
+    "A1 | Month",
+    "B1 | Visitors",
+    "A2 | March",
+    "B2 | #4210",
+    "A3 | April",
+    "B3 | #3975",
+    "Page 7 | from the left | 1 | ",
+    "A1 | Item",
+    "B1 | 2026",
+    "C1 | Change",
+    "A2 | Books",
+    "B2 | #1,234.50",
+    "C2 | #12.5%",
+    "A3 | Rooms",
+    "B3 | #980.00",
+    "C3 | #-3.0%",
+    "A4 | Lamps",
+    "B4 | #45.75",
+    "C4 | #0.4%",
+    "Page 7 (2) | from the left | 1 | ",
+    "A1 | Code",
+    "B1 | Name",
+    "C1 | Bought",
+    "D1 | Phone",
+    "A2 | 0071",
+    "B2 | =SUM(A1)",
+    "C2 | #2026-12-30",
+    "D2 | 5550101",
+    "A3 | 0072",
+    "B3 | +plus",
+    "C3 | #2026-01-05",
+    "D3 | 5550102",
+    "A4 | 0113",
+    "B4 | @home",
+    "C4 | #2025-11-28",
+    "D4 | 5550199"
+  ]
+}

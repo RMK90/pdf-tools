@@ -81,7 +81,7 @@ export async function checkXlsx(
     const { numbers } = seen(wanted[of]?.page ?? -1);
     for (const [place, cell] of sheet.cells) {
       const isStrange =
-        cell.kind === 'formula' || (cell.kind === 'number' && !stands(shown(cell), numbers));
+        cell.kind === 'formula' || (cell.kind === 'number' && !isOnPage(cell, numbers));
       const [row, column] = placeIn(place);
       if (isStrange) strange.push({ of, row: row + from[0], column: column + from[1] });
     }
@@ -190,8 +190,16 @@ const figures = (text: string): string =>
 const digitsOf = (text: string) =>
   text.replace(/[٠-٩۰-۹]/g, (digit) => String((digit.codePointAt(0) ?? 0) & 0xf));
 
-const stands = (number: string, numbers: string): boolean => {
-  const wanted = figures(number);
+const isOnPage = (cell: Extract<ReadCell, { kind: 'number' }>, numbers: string): boolean => {
+  const wanted = figures(shown(cell));
+  // In an Arabic line, 30-12-2026 is seen as 2026-12-30.
+  const isDate = /[ymd]/.test(cell.format);
+  return (
+    stands(wanted, numbers) || (isDate && stands(wanted.split('_').reverse().join('_'), numbers))
+  );
+};
+
+const stands = (wanted: string, numbers: string): boolean => {
   for (let at = numbers.indexOf(wanted); at >= 0; at = numbers.indexOf(wanted, at + 1))
     if (!/\d/.test(numbers[at - 1] ?? '') && !/\d/.test(numbers[at + wanted.length] ?? ''))
       return true;

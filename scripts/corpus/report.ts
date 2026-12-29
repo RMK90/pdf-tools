@@ -13,6 +13,7 @@ export const operationNames = [
   'readText',
   'blocks',
   'word',
+  'excel',
   'compare',
   'redact',
   'inspect',
