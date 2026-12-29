@@ -334,7 +334,10 @@ describe('tables', () => {
   });
 
   it('keeps two tables that touch apart', () => {
-    expect(partOf(englishDocument)).not.toContain('</w:tbl><w:tbl>');
+    const xml = partOf(englishDocument);
+    expect(xml).not.toContain('</w:tbl><w:tbl>');
+    // The room below a table is not for the first cell of the next.
+    expect(xml).not.toMatch(/<w:tc>(?:(?!<\/w:tc>).)*w:before="120"/);
   });
 });
 

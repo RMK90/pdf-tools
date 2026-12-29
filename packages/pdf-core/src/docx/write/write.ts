@@ -147,10 +147,11 @@ class BodyWriter {
       const { kind } = placed.block;
       const end = isEnd && !isLast ? sectionXml(part) : '';
       const own = this.#block(placed, room, tabStops(part.blocks, at, room.width), end);
-      this.#isBelowTable = kind === 'table' && part.blocks[at + 1]?.block.kind !== 'heading';
+      const next = part.blocks[at + 1]?.block.kind;
+      this.#isBelowTable = kind === 'table' && next !== 'heading' && next !== 'table';
       if (kind !== 'table') return own;
       // Word joins two tables that touch, and adds a paragraph to a file or a part that ends with one.
-      const isTouching = isEnd || part.blocks[at + 1]?.block.kind === 'table';
+      const isTouching = isEnd || next === 'table';
       return (
         own + (isTouching ? `<w:p>${paragraphProperties({ ...SMALL, sectPr: end })}</w:p>` : '')
       );

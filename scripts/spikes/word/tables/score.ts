@@ -18,9 +18,12 @@ import { tableSamples, tableTruths, type TableTruth } from './files.ts';
  */
 type Grid = readonly (readonly string[])[];
 
-/** Its first word, with the letters in one fixed order, as in score.ts. */
+/**
+ * Its first word, with the letters in one fixed order, as in score.ts. A low quotation mark in a number is
+ * the comma that it shows, which our writer makes of it.
+ */
 const firstOf = (text: string) =>
-  Array.from((wordsIn(text)[0] ?? '').toLowerCase())
+  Array.from((wordsIn(text.replace(/(?<=\p{Nd})\u201A(?=\p{Nd})/gu, ','))[0] ?? '').toLowerCase())
     .sort()
     .join('');
 
