@@ -88,7 +88,11 @@ function boxesIn(node: Node): Block[] {
 function paragraph(node: Node): Block[] {
   const properties = child(node, 'w:pPr');
   const style = value(child(properties, 'w:pStyle')) ?? '';
-  const heading = /^Heading(\d)$/.exec(style)?.[1];
+  // Reamkit names no style, but the level alone (reamkit.ts).
+  const outline = value(child(properties, 'w:outlineLvl'));
+  const heading =
+    /^Heading(\d)$/.exec(style)?.[1] ??
+    (outline === undefined || outline === '9' ? undefined : String(Number(outline) + 1));
   const isItem = child(properties, 'w:numPr') !== undefined || style === 'ListParagraph';
   const runs = runsOf(node);
   const isRtl = isOn(child(properties, 'w:bidi'));
@@ -110,7 +114,7 @@ function blocksIn(node: Node): Block[] {
       .map((row) =>
         elements(row)
           .filter(({ name }) => name === 'w:tc')
-          .map((cell) =>
+          .flatMap((cell) => [
             blocksIn(cell)
               .map((block) =>
                 block.kind === 'table'
@@ -119,7 +123,12 @@ function blocksIn(node: Node): Block[] {
               )
               .join('\n')
               .trim(),
-          ),
+            // The places that a wide cell covers.
+            ...Array.from(
+              { length: Number(value(child(child(cell, 'w:tcPr'), 'w:gridSpan')) ?? 1) - 1 },
+              () => '',
+            ),
+          ]),
       );
     return [{ kind: 'table', isRtl: isOn(child(child(own, 'w:tblPr'), 'w:bidiVisual')), rows }];
   });

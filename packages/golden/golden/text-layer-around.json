@@ -1,0 +1,82 @@
+{
+  "encryption": null,
+  "metadata": {
+    "Author": "Fixture generator",
+    "Title": "مسح ضوئي"
+  },
+  "outline": [
+    {
+      "title": "الفصل الأول",
+      "page": 2,
+      "children": []
+    }
+  ],
+  "fields": [
+    {
+      "name": "name",
+      "type": "text"
+    }
+  ],
+  "attachments": [],
+  "pages": [
+    {
+      "label": "1",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "",
+      "links": {
+        "internal": 1,
+        "external": 0
+      },
+      "annotations": {
+        "Text": 1
+      },
+      "widgets": 1
+    },
+    {
+      "label": "2",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "تقرير عن أعمال المكتبة\n\n وحده2014  شخصا في عام3,482  وزارها15/01/2014  يومKoha  افتتحت مكتبة\n\n فتحت المكتبة أبوابها للزوار.",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    }
+  ],
+  "read": [
+    "",
+    "تقرير عن أعمال المكتبة\nافتتحت مكتبة Koha يوم 15/01/2014 وزارها 3,482 شخصا في عام 2014 وحده\nفتحت المكتبة أبوابها للزوار."
+  ],
+  "layered": [
+    "states | none none",
+    "pages | 1",
+    "hadText | ",
+    "hadLayer | ",
+    "withoutWords | "
+  ]
+}

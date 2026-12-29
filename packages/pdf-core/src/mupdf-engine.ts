@@ -173,6 +173,15 @@ export function createMupdfEngine(more?: MoreEngine): Engine {
           onProgress,
         );
       }),
+    textOnPages: (id, onProgress) =>
+      guard(() => withMore().textOnPages(mupdf, get(id), onProgress)),
+    addTextLayer: (id, recognised, onProgress) =>
+      guard(() => {
+        const { open, password } = inputOf(id);
+        const reopen = (bytes: Uint8Array) => openPdf(bytesSource(bytes), password);
+        const input = { open, reopen, saveOptions: protectionOptions(password) };
+        return withMore().addTextLayer(mupdf, input, recognised, onProgress);
+      }),
     repair: (id, onProgress) =>
       guard(() => {
         const found = damaged.get(id);
