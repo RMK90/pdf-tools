@@ -3,6 +3,7 @@ import { parentPort, workerData } from 'node:worker_threads';
 import { countErrors } from '../arabic/cer.ts';
 import type { Engine } from '../../packages/pdf-core/src/node.ts';
 import { recognisedAs, sampleFor } from '../../fixtures/text-layer.ts';
+import { blocksProblems } from '../../packages/reading/src/index.ts';
 import type { FileResult, OperationName, OperationResult } from './report.ts';
 
 /**
@@ -164,6 +165,10 @@ async function run(engine: Engine, { operations, pages, truthFile }: RunWork): P
     readText() {
       const { pages } = readText(engine, id);
       if (truthFile !== undefined) measured = score(pages.join('\n'), truthFile);
+    },
+    blocks() {
+      const [problem] = blocksProblems(engine.documentBlocks(id));
+      if (problem !== undefined) throw new WrongResult('not-by-the-contract');
     },
     /** A file and a copy that the engine saved are the same document. */
     async compare() {
