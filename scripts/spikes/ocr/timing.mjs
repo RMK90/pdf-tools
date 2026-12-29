@@ -109,10 +109,7 @@ for (const workers of isTiny ? [1, 2] : [1, 2, 4, 6]) {
     await readAll(page, Array(workers).fill(picture), workers);
     const count = isTiny ? 2 : workers === 1 ? 6 : 12;
     const took = await readAll(page, Array(count).fill(picture), workers);
-    say(
-      `${count} pages, workers: ${workers}`,
-      `${seconds(took)}, ${seconds(took / count)} a page`,
-    );
+    say(`${count} pages, workers: ${workers}`, `${seconds(took)}, ${seconds(took / count)} a page`);
   });
 }
 
