@@ -1,5 +1,21 @@
 /** Dots per inch at which pages are drawn. More helps small print in English, and hardly Arabic. */
 export const DPI = 200;
+/** An A2 page at 200 dpi. More takes too much memory at a time. */
+const MOST_DOTS = 16_000_000;
+/** The long side of A3, in points. Larger pages are mostly photos, whose dots were counted as points. */
+const LARGEST_PAPER = 1191;
+
+type PageSize = readonly [width: number, height: number];
+
+/** For "renderPage", where 1 is 72 dots per inch. */
+export const scaleFor = ([width, height]: PageSize): number =>
+  Math.min(DPI / 72, Math.sqrt(MOST_DOTS / (width * height)));
+
+/** Dots per inch of the paper that was scanned, which sizes in dots are measured against. */
+export function dpiOf(drawn: { readonly width: number }, [width, height]: PageSize): number {
+  const shown = (drawn.width / width) * 72;
+  return shown * Math.max(1, Math.max(width, height) / LARGEST_PAPER);
+}
 
 /** A page in grey, one byte a dot, row by row without gaps. */
 export interface Grey {

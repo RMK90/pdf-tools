@@ -1,7 +1,7 @@
 import { UNREAD_LIMIT, type RecognisedPage } from '@pdf-tools/reading';
 import { withNumbersReadAgain } from './numbers.ts';
 import { recognisedPage, typedText } from './page.ts';
-import { evenLight, greyOf, type Drawn, type Grey } from './picture.ts';
+import { dpiOf, evenLight, greyOf, type Drawn, type Grey } from './picture.ts';
 import type { RawLine, Tesseract } from './tesseract.ts';
 import { unreadShare } from './unread.ts';
 
@@ -30,7 +30,7 @@ export function readPage(
   language: string,
 ): RecognisedPage {
   const { width, height } = drawn;
-  const dpi = (width / size[0]) * 72;
+  const dpi = dpiOf(drawn, size);
   const grey = greyOf(drawn);
   const even = evenLight(grey, dpi);
   const attempt = (picture: Grey): Attempt => {
