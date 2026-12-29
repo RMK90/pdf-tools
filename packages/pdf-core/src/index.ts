@@ -49,6 +49,7 @@ export { MARK_SIZE, markContent, marks, type Mark } from './stamp/marks.ts';
 export type { RemoteEngine } from './remote.ts';
 export type { ThumbnailClient } from './thumbnail-service.ts';
 export type { WantedPage } from './thumbnails.ts';
+export { checkDocx, writeDocx, type PageDifference, type PageToCheck } from './docx/index.ts';
 
 export interface EngineSession {
   readonly engine: RemoteEngine;

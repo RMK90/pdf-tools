@@ -1,0 +1,128 @@
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import * as mupdf from 'mupdf';
+import { readPages, textOf } from '../../../../packages/reading/src/index.ts';
+import type { Block } from '../blocks.ts';
+import { readDocx } from '../docx-read.ts';
+import { spikeFiles } from '../files.ts';
+import { partsOf, type StyledLetter } from '../page.ts';
+import { planPages } from '../plan.ts';
+import { wordsIn } from '../score.ts';
+import { tableSamples, tableTruths, type TableTruth } from './files.ts';
+
+/**
+ * Holds tables against those of the public Arabic files: rows, columns, and whether the first word of
+ * every cell stands in the right cell. Folders with .docx files, named like the entries of truth.json,
+ * are scored too, whoever wrote them.
+ * Usage: node scripts/spikes/word/tables/score.ts [folder with .docx ...]
+ */
+type Grid = readonly (readonly string[])[];
+
+/**
+ * Its first word, with the letters in one fixed order, as in score.ts. A low quotation mark in a number is
+ * the comma that it shows, which our writer makes of it.
+ */
+const firstOf = (text: string) =>
+  Array.from((wordsIn(text.replace(/(?<=\p{Nd})\u201A(?=\p{Nd})/gu, ','))[0] ?? '').toLowerCase())
+    .sort()
+    .join('');
+
+/** What stands in each cell, by row, and in it from the right. */
+function wantedOf({ x, y, spans, unsure }: TableTruth, letters: readonly StyledLetter[]): Grid {
+  const columns = x.length - 1;
+  return y.slice(1).map((_, row) =>
+    Array.from({ length: columns }, (__, column) => {
+      if (unsure?.includes(row) === true) return '';
+      const span = spans.find(
+        ([top = 0, first = 0, tall = 1, wide = 1]) =>
+          row >= top && row < top + tall && column >= first && column < first + wide,
+      );
+      const [top, first, tall, wide] = span ?? [row, column, 1, 1];
+      if (top !== row || first !== column) return '';
+      const [left = 0, right = 0] = [x[columns - column - (wide ?? 1)], x[columns - column]];
+      const [above = 0, below = 0] = [y[row], y[row + (tall ?? 1)]];
+      const inside = letters.filter((letter) => {
+        const [middleX, middleY] = [
+          (letter.left + letter.right) / 2,
+          (letter.top + letter.bottom) / 2,
+        ];
+        return middleX > left && middleX < right && middleY > above && middleY < below;
+      });
+      return firstOf(readPages([inside]).map(textOf).join(' '));
+    }),
+  );
+}
+
+interface Score {
+  readonly rows: number;
+  readonly columns: number;
+  readonly right: number;
+}
+
+/** A row more at the top, such as a title that was taken for one, is one fault and not a hundred. */
+function scoreTable(truth: TableTruth, wanted: Grid, tables: readonly Grid[]): Score | undefined {
+  const scores = tables.flatMap((table) => {
+    const columns = Math.max(0, ...table.map((cells) => cells.length));
+    const words = table.map((cells) => cells.map(firstOf));
+    const turned = words.map((cells) => [
+      ...Array.from({ length: columns - cells.length }, () => ''),
+      ...cells.toReversed(),
+    ]);
+    return (truth.direction === 'both' ? [words, turned] : [words]).flatMap((grid) =>
+      [-2, -1, 0, 1, 2].map((down) => ({
+        rows: table.length,
+        columns,
+        right: wanted
+          .flatMap((cells, row) =>
+            cells.map((word, column) => word !== '' && grid[row + down]?.[column] === word),
+          )
+          .filter(Boolean).length,
+      })),
+    );
+  });
+  return scores.sort((a, b) => b.right - a.right).find(({ right }) => right > 0);
+}
+
+const gridsIn = (blocks: readonly Block[]): Grid[] =>
+  blocks.flatMap((block) => (block.kind === 'table' ? [block.rows] : []));
+
+const folders = process.argv.slice(2);
+const all = new Map<string, { cells: number; right: number; shape: number }>();
+for (const [at, [name, truth]] of tableTruths.entries()) {
+  const file = tableSamples[at]?.file ?? '';
+  const document = mupdf.Document.openDocument(readFileSync(file), 'application/pdf');
+  const parts = partsOf(document, truth.page);
+  const wanted = wantedOf(truth, parts.letters);
+  const cells = wanted.flat().filter((word) => word !== '').length;
+  const [rows, columns] = [truth.y.length - 1, truth.x.length - 1];
+  console.log(
+    `\n${name}: ${String(rows)} x ${String(columns)}, ${String(cells)} cells with a word`,
+  );
+  const systems: [string, Grid[]][] = [
+    ['prototype, tags first', gridsIn(planPages([parts]).flatMap(({ blocks }) => blocks))],
+    ['prototype, places', gridsIn(planPages([parts], 'places').flatMap(({ blocks }) => blocks))],
+    ...[path.join(spikeFiles, 'out/reamkit-tags'), path.join(spikeFiles, 'out/reamkit-places')]
+      .concat(folders)
+      .map((folder) => [path.basename(folder), path.join(folder, `${name}.docx`)] as const)
+      .filter(([, docx]) => existsSync(docx))
+      .map(([system, docx]): [string, Grid[]] => [system, gridsIn(readDocx(readFileSync(docx)))]),
+  ];
+  for (const [system, tables] of systems) {
+    const best = scoreTable(truth, wanted, tables);
+    const isShape = best?.rows === rows && best.columns === columns;
+    const sum = all.get(system) ?? { cells: 0, right: 0, shape: 0 };
+    all.set(system, {
+      cells: sum.cells + cells,
+      right: sum.right + (best?.right ?? 0),
+      shape: sum.shape + (isShape ? 1 : 0),
+    });
+    console.log(
+      `  ${system}: ${best === undefined ? 'none' : `${String(best.rows)} x ${String(best.columns)}, ${String(best.right)} cells right`}, ${String(tables.length)} tables on the page`,
+    );
+  }
+}
+console.log('');
+for (const [system, { cells, right, shape }] of all)
+  console.log(
+    `${system}: ${String(shape)} of ${String(tableTruths.length)} with the right rows and columns, ${String(right)} of ${String(cells)} cells`,
+  );

@@ -1,0 +1,10 @@
+# Public Arabic PDF files with tables, from public bodies: WHO, its Eastern Mediterranean office, the
+# statistics offices of Jordan and Oman, and the UN Statistics Division. Fetched by fetch.ts beside this into
+# public-files/arabic-tables/, which git ignores. Only this list is committed.
+https://apps.who.int/gb/ebwha/pdf_files/EB144/B144_5-ar.pdf
+https://apps.who.int/gb/ebwha/pdf_files/WHA77/A77_19-ar.pdf
+https://apps.who.int/gb/ebwha/pdf_files/WHA77/A77_14-ar.pdf
+https://unstats.un.org/unsd/environment/Compendia/Jordan_Environment%20Statistics,%202014-2015,%20Arabic.pdf
+https://applications.emro.who.int/docs/Member-State-consultations-Programme-Budget-2024-2025-ara.pdf
+https://dosweb.dos.gov.jo/DataBank/Population/Population_Estimares/PopulationEstimatesbyLocality.pdf
+https://api.ncsi.gov.om/uploads/pdfs/monthly_statistical_bulletin___december_2025_ar_1766561896.pdf
