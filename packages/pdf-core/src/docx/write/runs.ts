@@ -52,6 +52,14 @@ export function directed(runs: readonly Run[], paragraph: Direction): Piece[] {
 /** Soft hyphens show in Word where they stand. A line break inside a run was only the end of a line. */
 const tidy = (text: string) => text.replaceAll('\u00AD', '').replace(/\s*[\r\n]+\s*/g, ' ');
 
+/**
+ * A number that runs from the left can stand in an Arabic paragraph. A space between its digits, or the low
+ * quotation mark that some fonts give for a comma, would let the paragraph turn its parts round there. The
+ * space that breaks no line and the comma do not: Unicode counts both as parts of a number.
+ */
+const asOneNumber = (text: string) =>
+  text.replace(/(?<=\p{Nd}) (?=\p{Nd})/gu, '\u00A0').replace(/(?<=\p{Nd})\u201A(?=\p{Nd})/gu, ',');
+
 const textXml = (text: string) =>
   text
     .split('\t')
@@ -63,7 +71,8 @@ export const pieceXml = ({ run, text, direction }: Piece, style: Look): string =
     ...lookProperties(run, style),
     rtl: direction === 'rtl' ? mark('rtl') : '',
   });
-  const own = textXml(tidy(text));
+  const isNumber = direction === 'ltr' && !/\p{L}/u.test(text);
+  const own = textXml(isNumber ? asOneNumber(tidy(text)) : tidy(text));
   return own === '' ? '' : `<w:r>${properties}${own}</w:r>`;
 };
 

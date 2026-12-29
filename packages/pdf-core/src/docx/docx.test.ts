@@ -92,6 +92,16 @@ describe('direction', () => {
     ]);
   });
 
+  it('keeps the parts of a number from the left together, whoever orders them', () => {
+    // Between digits, an ordinary space and the low quotation mark of some fonts take the direction of an
+    // Arabic paragraph, and "1 625,1" would read as "625,1 1".
+    const number = (text: string) =>
+      runsIn(bodyOf(ar.says('المجموع ', { text, direction: 'ltr' })))[1];
+    expect(number('1 625,1')).toContain('>1\u00A0625,1<');
+    expect(number('1326\u201A6')).toContain('>1326,6<');
+    expect(runsIn(bodyOf(ar.says('عام 12 345')))[0]).toContain('12 345');
+  });
+
   it('turns tables and columns round, and leaves English ones', () => {
     const [arabic, english] = [partOf(arabicDocument), partOf(englishDocument)];
     expect(arabic).toContain('<w:bidiVisual/>');
