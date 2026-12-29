@@ -12,7 +12,6 @@ const OFFICE = 'http://schemas.openxmlformats.org/officeDocument/2006/relationsh
 const PACKAGE = 'http://schemas.openxmlformats.org/package/2006';
 const PART = 'application/vnd.openxmlformats-officedocument.wordprocessingml';
 
-const RTL_LETTER = /[\p{Script=Arabic}\p{Script=Hebrew}]/u;
 /** From the first letter of the other direction to its last, with what stands between. */
 const LATIN =
   /\p{Script=Latin}(?:[\p{Script=Latin}\p{M}\d\s\-@._/:&'’+]*[\p{Script=Latin}\p{M}\d])?/gu;
@@ -59,7 +58,7 @@ const paragraphXml = (properties: string, isRtl: boolean, runs: readonly Run[]) 
 };
 
 const ORDERED = /^(\d+)[.)]$/;
-export const BULLET = /^[•●○◦▪■–\-*·o]$/;
+const BULLET = /^[•●○◦▪■–\-*·o]$/;
 
 /** Each list that counts from its own beginning needs a number of its own. 1 is for all lists with dots. */
 class Lists {

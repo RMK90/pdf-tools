@@ -8,7 +8,6 @@ import {
   type TextBlock,
 } from './blocks.ts';
 import { regionsOf } from './columns.ts';
-import { BULLET } from './docx-write.ts';
 import { isFurniture, tidy, type PageParts, type StyledLetter, type Tag } from './page.ts';
 
 /**
@@ -117,6 +116,9 @@ function runsOf(lines: readonly Line[]): Run[] {
   return runs.map(({ text, look }) => ({ text, ...look }));
 }
 
+/** What ends a sentence, or an item of a list. */
+const ENDS = /[.:;؛؟?!،,]["»”)]*$/u;
+
 /** "1.", "a)", "(٣)", "14-2": what begins an item. In Arabic lines, the dash may stand first. */
 const LABEL =
   /^(?:[•●○◦▪■–\-*·\uE000-\uF8FF]|\(?(?:\p{Nd}{1,3}|\p{L}\u0640?|[ivx]{1,4})[.)-]|\(\p{Nd}{1,3}\)|-?\p{Nd}{1,2}[-–]\p{Nd}{0,2}-?)$/u;
@@ -159,23 +161,33 @@ function labelOf(line: Line): string | undefined {
 function paragraphsOf(lines: readonly Line[]): Paragraph[] {
   const start = Math.min(...lines.map(startOf));
   const end = Math.max(...lines.map(endOf));
+  // Room between the lines of one paragraph: after a line that is full, since the next goes on with it.
   const steps = lines
     .slice(1)
-    .map((line, at) => (line.baseline - (lines[at]?.baseline ?? 0)) / line.size)
+    .filter((line, at) => end - endOf(lines[at] ?? line) < (end - start) * 0.12)
+    .map((line) => (line.baseline - (lines[lines.indexOf(line) - 1]?.baseline ?? 0)) / line.size)
     .filter((step) => step > 0.5)
     .sort((a, b) => a - b);
-  // Room between lines of one paragraph: the lower quarter, since a page can hold single lines only.
-  const step = Math.min(steps[Math.floor(steps.length / 4)] ?? 1.2, 2.6);
+  const step = Math.min(steps[Math.floor(steps.length / 4)] ?? 1.4, 2.6);
 
   const paragraphs: Paragraph[] = [];
   let last: Line | undefined;
-  for (const line of lines) {
+  for (const [at, line] of lines.entries()) {
     const current = paragraphs.at(-1);
     const label = labelOf(line);
     const firstWord = wordsOf(line)[0];
     if (current !== undefined && last !== undefined && label === undefined) {
-      const room = end - endOf(last);
-      const isShort = room > widthOf(firstWord?.box ?? line.box) + last.size * 0.8;
+      const isEnd = ENDS.test(wordsOf(last).at(-1)?.text ?? '');
+      const needed = widthOf(firstWord?.box ?? line.box) + last.size * 0.8;
+      // In the middle of a sentence, a line may be short because text runs around a picture. Then the
+      // lines around it end at nearly the same place.
+      const isWrapped = [at - 3, at - 2, at - 1].some((from) => {
+        const some = lines.slice(Math.max(0, from), from + 3);
+        const [ends, starts] = [some.map(endOf), some.map(startOf)];
+        const range = (all: readonly number[]) => Math.max(...all) - Math.min(...all);
+        return from >= 0 && some.length === 3 && range(ends) < line.size * 2.2 && range(starts) < 2;
+      });
+      const isShort = end - endOf(last) > needed && (isEnd || !isWrapped);
       const isCentred = (own: Line) =>
         Math.abs(startOf(own) - start - (end - endOf(own))) < own.size &&
         startOf(own) - start > own.size;
@@ -250,7 +262,9 @@ const plainLabel = (label: string) =>
 /** Headings are larger than most text of the pages, or bold where it is not. */
 function withHeadings(plans: readonly Plan[], bodySize: number): Plan[] {
   const lookOf = (block: Block): number | undefined => {
-    if (block.kind !== 'paragraph') return undefined;
+    if (block.kind !== 'paragraph' && block.kind !== 'item') return undefined;
+    // "3. The third right" in bold is a heading that has a number.
+    if (block.kind === 'item' && !/\p{Nd}/u.test(block.label ?? '')) return undefined;
     const text = block.runs.map((run) => run.text).join('');
     const size = Math.max(...block.runs.map((run) => run.size ?? 0));
     const isBold = block.runs.every((run) => run.isBold === true || run.text.trim() === '');
@@ -259,20 +273,26 @@ function withHeadings(plans: readonly Plan[], bodySize: number): Plan[] {
       ? size + (isBold ? 0.25 : 0)
       : undefined;
   };
-  const own = plans.filter(({ from }) => from === 'places').flatMap(({ blocks }) => blocks);
+  // Many files have tags for paragraphs alone. Then the headings are found by their looks, too.
+  const isSilent = ({ from, blocks }: Plan) =>
+    from === 'places' || !blocks.some(({ kind }) => kind === 'heading');
+  const own = plans.filter(isSilent).flatMap(({ blocks }) => blocks);
   const looks = own.map(lookOf).filter((look) => look !== undefined);
   const known = [...new Set(looks)].sort((a, b) => b - a);
   return plans.map((plan) => {
-    if (plan.from === 'tags') return plan;
+    if (!isSilent(plan)) return plan;
     const sections = plan.sections.map((section) => ({
       ...section,
       blocks: section.blocks.map((block): Block => {
         const look = lookOf(block);
-        if (look === undefined || block.kind !== 'paragraph') return block;
-        return { ...block, kind: 'heading', level: Math.min(known.indexOf(look) + 1, 6) };
+        if (look === undefined || block.kind === 'table') return block;
+        const label =
+          block.label === undefined ? [] : [{ ...block.runs[0], text: `${block.label} ` }];
+        const level = Math.min(known.indexOf(look) + 1, 6);
+        return { kind: 'heading', isRtl: block.isRtl, level, runs: [...label, ...block.runs] };
       }),
     }));
-    return { ...plan, ...withBlocks('places', sections) };
+    return { ...plan, ...withBlocks(plan.from, sections) };
   });
 }
 
@@ -310,7 +330,7 @@ function gridsOf(rules: readonly Box[]): Grid[] {
 }
 
 /** Cells without a line between them are one: its text stands in the first, and the others are empty. */
-function ruledTable({ xs, ys, rules }: Grid, letters: readonly StyledLetter[]): TableBlock {
+function ruledTable({ xs, ys, rules }: Grid, letters: readonly StyledLetter[]) {
   const [columns, rows] = [xs.length - 1, ys.length - 1];
   const owner = Array.from({ length: columns * rows }, (_, at) => at);
   const ownerOf = (at: number): number => (owner[at] === at ? at : ownerOf(owner[at] ?? at));
@@ -333,7 +353,10 @@ function ruledTable({ xs, ys, rules }: Grid, letters: readonly StyledLetter[]): 
       if (!hasBelow && row + 1 < rows) join(at, at + columns);
     }
   const cells = Array.from({ length: columns * rows }, (): StyledLetter[] => []);
-  for (const letter of letters) {
+  // Lines that belong to no table cut through words. Two such cuts are chance.
+  let cuts = 0;
+  let last: { letter: StyledLetter; cell: number } | undefined;
+  for (const letter of letters.filter(isInk)) {
     const [x, y] = [(letter.left + letter.right) / 2, (letter.top + letter.bottom) / 2];
     const column = Math.max(
       0,
@@ -343,9 +366,15 @@ function ruledTable({ xs, ys, rules }: Grid, letters: readonly StyledLetter[]): 
       0,
       ys.findLastIndex((from) => y >= from),
     );
-    cells[ownerOf(Math.min(row, rows - 1) * columns + Math.min(column, columns - 1))]?.push(letter);
+    const cell = ownerOf(Math.min(row, rows - 1) * columns + Math.min(column, columns - 1));
+    cells[cell]?.push(letter);
+    if (last !== undefined && last.cell !== cell && last.letter.baseline === letter.baseline) {
+      const gap = Math.max(letter.left - last.letter.right, last.letter.left - letter.right);
+      if (gap < letter.size * 0.1) cuts++;
+    }
+    last = { letter, cell };
   }
-  return tableOf(linesOf(cells), columns);
+  return cuts > 2 ? undefined : tableOf(linesOf(cells), columns);
 }
 
 /** Cells that hold only numbers say nothing about the direction of a table. */
@@ -433,6 +462,48 @@ function columnsUnder(rows: readonly Line[]): [number, number][] {
 const sizeOfMost = (letters: readonly StyledLetter[]) =>
   mostCommon(letters.map(({ size }) => Math.round(size * 2) / 2)) ?? 11;
 
+/** Tables with lines between their rows only: four or more of one width, and columns of text between them. */
+function bandedTables(rules: readonly Box[], letters: readonly StyledLetter[]) {
+  const across = rules.filter((rule) => rule[3] - rule[1] <= 2.5 && widthOf(rule) > 150);
+  const widths = new Map<string, Box[]>();
+  for (const rule of across) {
+    const key = `${String(Math.round(rule[0] / 5))} ${String(Math.round(rule[2] / 5))}`;
+    widths.set(key, [...(widths.get(key) ?? []), rule]);
+  }
+  return [...widths.values()].flatMap((own) => {
+    const ys = merged(own.map(([, top]) => top));
+    const box = around(own);
+    if (ys.length < 4) return [];
+    const inside = letters.filter((letter) => holds(box, letter));
+    const bands = ys.slice(1).map((below, at) =>
+      inside.filter(({ top, bottom }) => {
+        const middle = (top + bottom) / 2;
+        return middle > (ys[at] ?? 0) && middle <= below;
+      }),
+    );
+    const read = linesOf(bands);
+    const rows = read.flat().filter(({ cells }) => cells.length > 1);
+    const columns = columnsUnder(rows);
+    // A table with a line below every line of text is read by its text alone, as one without lines.
+    const isTall = read.filter((lines) => lines.length > 1).length > read.length / 2;
+    const isFrame = inside.length / Math.max(columns.length * bands.length, 1) > FRAME;
+    // Text that runs from one column into the next was never in cells.
+    const boxes = read.flat().flatMap((line) => line.cells.map((cell) => cell.box));
+    const crossing = boxes.filter(([left, , right]) =>
+      columns.some(([, to]) => left < to - 3 && right > to + 3),
+    );
+    const isCrossed = crossing.length > boxes.length * 0.2;
+    if (columns.length < 2 || !isTall || isFrame || isCrossed) return [];
+    const cells = bands.flatMap((band) =>
+      columns.map(([from, to]) =>
+        band.filter(({ left, right }) => (left + right) / 2 > from && (left + right) / 2 <= to),
+      ),
+    );
+    const table = tableOf(linesOf(cells), columns.length);
+    return [{ grid: { box, xs: [], ys, rules: own }, inside, table }];
+  });
+}
+
 /** A frame around a page has few cells with much text. A table is not read through that. */
 const FRAME = 500;
 
@@ -442,11 +513,20 @@ function fromPlaces(parts: PageParts, letters: readonly StyledLetter[]): Found {
   const grids = gridsOf(parts.rules)
     .map((grid) => ({ grid, inside: letters.filter((letter) => holds(grid.box, letter)) }))
     .filter(({ inside }) => inside.some(({ text }) => text.trim() !== ''))
-    .map(({ grid, inside }) => ({ grid, inside, table: ruledTable(grid, inside) }))
-    .filter(({ inside, table }) => {
+    .flatMap(({ grid, inside }) => {
+      const table = ruledTable(grid, inside);
+      if (table === undefined) return [];
       const used = table.rows.flat().filter((text) => text !== '').length;
-      return used > 1 && inside.length / used < FRAME && table.rows.length > 1;
+      const isTable = table.rows.length > 1 && (table.rows[0]?.length ?? 0) > 1;
+      return isTable && inside.length / used < FRAME ? [{ grid, inside, table }] : [];
     });
+  const known = new Set(grids.flatMap(({ inside }) => inside));
+  grids.push(
+    ...bandedTables(
+      parts.rules,
+      letters.filter((letter) => !known.has(letter)),
+    ),
+  );
   const taken = new Set(grids.flatMap(({ inside }) => inside));
   const free = letters.filter((letter) => !taken.has(letter));
   const rtl = letters.filter(({ text }) => /\p{Script=Arabic}/u.test(text)).length;
@@ -716,13 +796,30 @@ const hasBlocks = (child: Tag | Box): boolean =>
   isTag(child) &&
   (/^(?:P|H\d?|Title|L|LI|Table|Caption|Note)$/.test(child.name) || child.children.some(hasBlocks));
 
+/** A small number above or below a line is put on it, or it would be read as a line of its own. */
+function onTheirLine(letters: readonly StyledLetter[]): StyledLetter[] {
+  const body = sizeOfMost(letters.filter(isInk));
+  const large = letters.filter((letter) => isInk(letter) && letter.size >= body * 0.9);
+  return letters.map((letter) => {
+    if (letter.size > body * 0.8) return letter;
+    const beside = large.find(
+      ({ left, right, top, bottom, size }) =>
+        Math.min(Math.abs(left - letter.right), Math.abs(right - letter.left)) < size * 0.35 &&
+        letter.baseline > top &&
+        letter.baseline < bottom + size * 0.2 &&
+        letter.size < size * 0.8,
+    );
+    return beside === undefined ? letter : { ...letter, baseline: beside.baseline };
+  });
+}
+
 /** Letters behind the text, as large as a third of a page, are decoration. */
 const DECORATION = 150;
 const isInk = ({ text }: StyledLetter) => text.trim() !== '';
 
 /** Tags are believed when they name paragraphs or headings, and nearly every letter stands in one. */
 function planOne(parts: PageParts, use: 'tags first' | 'places'): Plan {
-  const upright = parts.letters.filter(({ size }) => size < DECORATION);
+  const upright = onTheirLine(parts.letters.filter(({ size }) => size < DECORATION));
   const [all = []] = linesOf([upright]);
   const furniture = all.filter((line) => {
     const nearEdge = line.box[1] < parts.height * 0.12 || line.box[1] > parts.height * 0.88;

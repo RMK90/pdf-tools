@@ -103,20 +103,35 @@ function bestCut(rows: readonly Row[]): { from: number; to: number; x: number } 
 
 /** How much text stands beside the strip. Nothing, unless both sides are filled as text fills a column. */
 function weightOf(rows: readonly Row[], x: number): number {
-  const sides = [
-    rows.map(({ spans }) => spans.filter(([a]) => a < x)),
-    rows.map(({ spans }) => spans.filter(([a]) => a >= x)),
-  ].map((side) => side.filter((spans) => spans.length > 0));
+  const isLeft = ([a]: readonly [number, number]) => a < x;
+  const sides = [true, false].map((left) =>
+    rows
+      .map(({ spans, size, baseline }) =>
+        Object.assign(
+          spans.filter((span) => isLeft(span) === left),
+          { size, baseline },
+        ),
+      )
+      .filter((spans) => spans.length > 0),
+  );
   const isFilled = sides.every((side) => {
     if (side.length < LEAST_ROWS) return false;
     const flat = side.flat();
     const width = Math.max(...flat.map(([, b]) => b)) - Math.min(...flat.map(([a]) => a));
-    // Only one stretch of text, as wide as the column: the cells of a table are several, or short.
-    const full = side.filter((spans) => {
-      const ink = spans.reduce((sum, [a, b]) => sum + b - a, 0);
-      return ink > width * 0.6;
-    });
-    return width > LEAST_WIDTH && full.length >= side.length * 0.5;
+    const [first, last] = [side[0], side.at(-1)];
+    const height = (last?.baseline ?? 0) - (first?.baseline ?? 0) + (first?.size ?? 0);
+    // Measured as a surface, since the lines of columns seldom stand at the same height. The cells of a
+    // table leave much more of theirs empty.
+    const ink = side.reduce(
+      (sum, spans) => sum + spans.size * spans.reduce((own, [a, b]) => own + b - a, 0),
+      0,
+    );
+    // Notes in the margin are few, but each line is as wide as the margin.
+    const full = side.filter(
+      (spans) => spans.reduce((own, [a, b]) => own + b - a, 0) > width * 0.6,
+    );
+    const isDense = ink > width * height * 0.36 || full.length >= side.length * 0.75;
+    return width > LEAST_WIDTH && isDense;
   });
   return isFilled ? rows.reduce((sum, { letters }) => sum + letters.length, 0) : 0;
 }

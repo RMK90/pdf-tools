@@ -46,3 +46,10 @@ test('takes the short cells of a table for no columns', () => {
   expect(textsOf(cells)).toHaveLength(1);
   expect(textsOf(cells)[0]).toHaveLength(1);
 });
+
+test('finds columns whose lines do not stand at one height', () => {
+  const column = (from: number, shift: number, sign: string) =>
+    [0, 14, 28, 42, 56, 70].flatMap((top) => letters(sign.repeat(20), from, top + shift));
+  const all = [...column(0, 0, 'a'), ...column(230, 5, 'b'), ...column(460, 9, 'c')];
+  expect(textsOf(all)).toEqual([['a', 'b', 'c'].map((sign) => sign.repeat(120))]);
+});

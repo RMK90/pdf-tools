@@ -100,3 +100,46 @@ test('reads a ruled Arabic table from the right', () => {
     },
   ]);
 });
+
+test('keeps a paragraph whole that runs around a picture', () => {
+  const wide = 'aaaa bbbb cccc dddd eeee ffff gggg hhhh';
+  const letters = [
+    ...line(wide, 0),
+    ...line('iiii jjjj kkkk', 14),
+    ...line('llll mmmm nnnn', 28),
+    ...line('oooo pppp qqqq', 42),
+    ...line(wide, 56),
+  ];
+  expect(texts(page(letters))).toHaveLength(1);
+});
+
+test('a small number above the line stays in its word', () => {
+  const [small] = line('2', 0, 40);
+  const raised = { ...(small as StyledLetter), size: 6, baseline: 4, right: 45, bottom: 6 };
+  const letters = [...line('aaaa', 0), raised, ...line('bbbb cccc', 0, 60)];
+  expect(texts(page(letters))).toEqual(['paragraph: aaaa2 bbbb cccc']);
+});
+
+test('reads a table that has lines between its rows only', () => {
+  const rules = [0, 40, 80, 120].map((y) => [0, y, 400, y + 1] as const);
+  const letters = [0, 40, 80].flatMap((y) => [
+    ...line('name', y + 5),
+    ...line('aaaa bbbb cccc dddd', y + 5, 150),
+    ...line('eeee ffff', y + 20, 150),
+  ]);
+  const [plan] = planPages([page(letters, { rules })], 'places');
+  const row = ['name', 'aaaa bbbb cccc dddd eeee ffff'];
+  expect(plan?.blocks).toEqual([{ kind: 'table', isRtl: false, rows: [row, row, row] }]);
+});
+
+test('lines across a page of text do not make it a table', () => {
+  const rules = [0, 100, 200, 300].map((y) => [0, y, 500, y + 1] as const);
+  const long = 'aaaa bbbb cccc dddd eeee ffff gggg hhhh iiii jjjj';
+  const letters = [0, 100, 200].flatMap((y) => [
+    ...line('head', y + 10),
+    ...line('date', y + 10, 300),
+    ...[24, 38, 52, 66].flatMap((more) => line(long, y + more)),
+  ]);
+  const [plan] = planPages([page(letters, { rules })], 'places');
+  expect(plan?.blocks.filter(({ kind }) => kind === 'table')).toEqual([]);
+});
