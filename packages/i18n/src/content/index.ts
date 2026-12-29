@@ -19,14 +19,34 @@ const byLocale: Readonly<Record<Locale, Readonly<Record<string, LocalContent>>>>
   pt,
 };
 
+/**
+ * Tools that are written in some languages alone, while the owner tries them on staging. Every other one
+ * needs its text in every language.
+ */
+const inSomeLanguages: Readonly<Record<string, readonly Locale[]>> = {
+  'repair-arabic': ['en', 'ar'],
+};
+
+/** In place of a text that is not written. Never that of another language, which nobody would notice. */
+const unwritten: LocalContent = {
+  page: { title: '', description: '', h1: '', intro: '', howTo: [], faq: [], goodToKnow: [] },
+  labels: { start: '', working: '', done: '', options: {} },
+  name: '',
+  summary: '',
+  keywords: [],
+  variants: {},
+};
+
 /** Page text by tool id, and then by language. */
 export const toolContent: Readonly<Record<string, ToolContent<Locale>>> = Object.fromEntries(
   Object.keys(en).map((id) => [id, inEveryLocale(id)]),
 );
 
 function inEveryLocale(id: string): ToolContent<Locale> {
+  const only = inSomeLanguages[id];
   const all = Object.entries(byLocale).map(([locale, content]) => {
-    const text = content[id];
+    const isMeant = only === undefined || only.some((one) => one === locale);
+    const text = isMeant ? content[id] : unwritten;
     if (text === undefined) throw new Error(`${id} (${locale}): content is missing`);
     return [locale, text] as const;
   });
@@ -34,6 +54,7 @@ function inEveryLocale(id: string): ToolContent<Locale> {
     Object.fromEntries(all.map(([locale, text]) => [locale, part(text)])) as Record<Locale, Part>;
   const variants = new Set(all.flatMap(([, text]) => Object.keys(text.variants)));
   return {
+    ...(only === undefined ? {} : { only }),
     page: each(({ page }) => page),
     labels: each(({ labels }) => labels),
     name: each(({ name }) => name),

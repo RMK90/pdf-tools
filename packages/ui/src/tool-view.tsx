@@ -57,6 +57,7 @@ import { splitProblem, type SplitProblem } from './split-parts.ts';
 import { LanguageProvider, Parts, useLanguage } from './text.tsx';
 import { ViewerProvider } from './viewer.tsx';
 import { suggestedFormat, unchangedProblem, type UnchangedProblem } from './unchanged.ts';
+import { LettersTool } from './letters-tool.tsx';
 import { willDo, type Will } from './will.ts';
 import { fillsWindow, Fold, hasStage, Workspace } from './workspace.tsx';
 
@@ -253,6 +254,7 @@ function ToolView({
         return cropProblem(cropping, marginsOf(options), state.pages.shapes, chosen);
       }
       case 'form':
+      case 'letters':
       case undefined:
         return (
           pageProblem(tool.run, state.pages) ??
@@ -419,6 +421,15 @@ function ToolView({
             onOption={(thing, isWanted) => {
               change({ [thing]: isWanted });
             }}
+          />
+        );
+      case 'letters':
+        return (
+          <LettersTool
+            {...common}
+            labels={labels}
+            report={state.letters}
+            share={state.lettersShare ?? 0}
           />
         );
       case 'form':
@@ -647,7 +658,10 @@ function ToolView({
             maxFiles={tool.limits.maxFiles}
             pageProblem={problem()}
             // The tool says why itself, in a place that is there anyway.
-            isBlocked={tool.run.stage === 'form' && state.form?.kind !== 'fields'}
+            isBlocked={
+              (tool.run.stage === 'form' && state.form?.kind !== 'fields') ||
+              (tool.run.stage === 'letters' && (state.letters?.repairs ?? 0) === 0)
+            }
             comfortable={comfortable}
             text={labels.start}
             will={willDo(tool.run, state, options)}

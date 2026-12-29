@@ -12,6 +12,7 @@ export { isLocale, locales, type Locale } from './locales.ts';
 export { headingPieces } from './unbroken.ts';
 export {
   createPartsTranslator,
+  createSays,
   createTranslator,
   useCatalogue,
   type MessageKey,

@@ -6,7 +6,7 @@ import {
   type ByteSource,
   type Engine,
 } from '@pdf-tools/pdf-core/node';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { photoJpeg } from '../../fixtures/pictures.ts';
 import { generatePdf, writeFile, type PdfOptions } from '../../fixtures/pdf.ts';
 
@@ -54,18 +54,73 @@ function damaged(folder: string, size: string): string[] {
   return [path];
 }
 
-/** With an author, added at the end as an editor does, so that there is something to take out. */
-function withAuthor(folder: string, size: string): string[] {
-  const path = pathOf(folder, size, 'author');
+/** With an author, so that there is something to take out. */
+const withAuthor = (folder: string, size: string) =>
+  changed(folder, size, 'author', (count) => ({
+    objects: new Map([[count, '<< /Author (Somebody) >>']]),
+    trailer: `/Info ${String(count)} 0 R `,
+  }));
+
+/**
+ * All text on all pages in one font, which has names for its Arabic letters and no table. That is the
+ * most there can be to do: every letter gets an entry, and every page is compared.
+ */
+const withoutTable = (folder: string, size: string) =>
+  changed(folder, size, 'arabic', (count) => {
+    const file = readFileSync(fontFiles.arabic);
+    const names = Array.from({ length: 95 }, (_, at) =>
+      at === 0 ? '/space' : `/uni0${(0x628 + (at % 18)).toString(16).toUpperCase()}`,
+    );
+    const [descriptor, program] = [String(count), String(count + 1)];
+    return {
+      objects: new Map([
+        // The font of every page, see "generatePdf".
+        [
+          3,
+          `<< /Type /Font /Subtype /TrueType /BaseFont /Arabic /FirstChar 32 /LastChar 126 ` +
+            `/Widths [${names.map(() => '500').join(' ')}] /FontDescriptor ${descriptor} 0 R ` +
+            `/Encoding << /Differences [32 ${names.join(' ')}] >> >>`,
+        ],
+        [
+          count,
+          '<< /Type /FontDescriptor /FontName /Arabic /Flags 4 /FontBBox [0 -500 1000 1000] ' +
+            `/ItalicAngle 0 /Ascent 1000 /Descent -500 /CapHeight 700 /StemV 80 /FontFile2 ${program} 0 R >>`,
+        ],
+        [
+          count + 1,
+          `<< /Length ${String(file.length)} >>\nstream\n${file.toString('latin1')}\nendstream`,
+        ],
+      ]),
+      trailer: '',
+    };
+  });
+
+/** Objects added at the end or in place of others, as an editor does. No engine makes the file. */
+function changed(
+  folder: string,
+  size: string,
+  label: string,
+  change: (count: number) => { objects: ReadonlyMap<number, string>; trailer: string },
+): string[] {
+  const path = pathOf(folder, size, label);
   const chunks = [...generatePdf(sizeOf(size))];
   const length = chunks.reduce((sum, chunk) => sum + chunk.length, 0);
-  const end = Buffer.from(chunks.at(-1) ?? []).toString('latin1');
+  const tail = Buffer.from(chunks.at(-1) ?? []).toString('latin1');
   const [, count = '', root = '', table = ''] =
-    /\/Size (\d+).*?\/Root (\d+ 0 R)[\s\S]*startxref\s+(\d+)/.exec(end) ?? [];
+    /\/Size (\d+).*?\/Root (\d+ 0 R)[\s\S]*startxref\s+(\d+)/.exec(tail) ?? [];
   if (table === '') throw new Error('The end of the file looks different');
-  const object = `\n${count} 0 obj\n<< /Author (Somebody) >>\nendobj\n`;
-  const update = `${object}xref\n${count} 1\n${String(length + 1).padStart(10, '0')} 00000 n \ntrailer\n<< /Size ${String(Number(count) + 1)} /Root ${root} /Info ${count} 0 R /Prev ${table} >>\nstartxref\n${String(length + object.length)}\n%%EOF\n`;
-  writeFile(path, [...chunks, Buffer.from(update)]);
+  const { objects, trailer } = change(Number(count));
+  let update = '\n';
+  const entries = Array.from(objects, ([id, body]) => {
+    const at = String(length + update.length).padStart(10, '0');
+    update += `${String(id)} 0 obj\n${body}\nendobj\n`;
+    return `${String(id)} 1\n${at} 00000 n \n`;
+  });
+  const all = String(Math.max(Number(count), ...[...objects.keys()].map((id) => id + 1)));
+  const end =
+    `xref\n${entries.join('')}trailer\n<< /Size ${all} /Root ${root} ${trailer}/Prev ${table} >>\n` +
+    `startxref\n${String(length + update.length)}\n%%EOF\n`;
+  writeFile(path, [...chunks, Buffer.from(update + end, 'latin1')]);
   return [path];
 }
 
@@ -193,6 +248,16 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
       for (let page = 0; page < count;) page = engine.inspectPages(id, page, 1000).next;
       const { outcome } = engine.cleanCopy(id, ['hidden-text', 'properties']);
       if (outcome !== 'done') throw new Error('Refused');
+    },
+  },
+  'repair-arabic': {
+    files: withoutTable,
+    engine: (engine, [file]) => {
+      if (file === undefined) throw new Error('No file');
+      const id = engine.open(file);
+      if (engine.arabicReport(id).repairs === 0) throw new Error('Nothing to repair');
+      const { outcome } = engine.repairArabic(id);
+      if (outcome !== 'done') throw new Error(`Not repaired: ${outcome}`);
     },
   },
   'pdf-to-text': {

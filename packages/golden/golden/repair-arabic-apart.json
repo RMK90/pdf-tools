@@ -1,0 +1,39 @@
+{
+  "encryption": null,
+  "metadata": {},
+  "outline": [],
+  "fields": [],
+  "attachments": [],
+  "pages": [
+    {
+      "label": "1",
+      "mediaBox": [
+        0,
+        0,
+        612,
+        792
+      ],
+      "cropBox": [
+        0,
+        0,
+        612,
+        792
+      ],
+      "rotation": 0,
+      "text": "ه ذ ا ن ص ع ر ب ي ب س ي ط ل ال خ ت ب ا ر\n\nَال ي م ك ن إ ل غ ا ء ا ل ط ل ب ا آل ن\n\nِّس َا ل َة\nَّد ٌ ا ل ر\nك َت َب َ م ُح َم\n\n د ي ن ا ر1 , 2 5 0 . 7 5  و ا ل م ب ل غ1 2 3 4 5 ر ق م ا ل ف ا ت و ر ة\n\nا ل ص ف ح ة ٣ ٢ ١ م ن ٦ ٥ ٤\n\n ا آل نC h r o m e  ب ا س ت خ د ا مP D F ا ف ت ح م ل ف\n\nT h e w o r d  م ر ح ب اm e a n s h e l l o",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    }
+  ],
+  "repaired": [
+    "done | 4 of 191 letters in 1 fonts",
+    "unreadable | 0",
+    "\"ال\" > \"لا\"",
+    "\"اَل\" > \"لَا\"",
+    "\"آل\" > \"لآ\""
+  ]
+}

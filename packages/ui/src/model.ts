@@ -1,6 +1,7 @@
 import type { PhotoWork } from './id-photo-plan.ts';
 import type { ErrorCode } from '@pdf-tools/frame-protocol';
 import type {
+  ArabicReport,
   Comparison,
   DocumentProperties,
   DrawnStamp,
@@ -66,6 +67,10 @@ export interface ToolState {
   readonly properties: DocumentProperties | undefined;
   /** What the pages do not show, as far as it was looked for. It stays in the frame. */
   readonly inspection?: Inspection | undefined;
+  /** What the fonts say of the letters of Arabic text, once that is read. It stays in the frame. */
+  readonly letters?: ArabicReport | undefined;
+  /** How far the reading is, from 0 to 1. */
+  readonly lettersShare?: number | undefined;
   /** What just happened, for people who cannot see it, or cannot see why. */
   readonly notice: Notice | undefined;
 }
@@ -126,6 +131,7 @@ export type JobState =
         | TextReport
         | RedactedReport
         | InspectedReport
+        | RepairedLetters
         | CropReport;
     })
   /** The work ended with something to say and no file. */
@@ -133,7 +139,8 @@ export type JobState =
   | { readonly type: 'failed'; readonly code: ToolErrorCode };
 
 /** What a tool can say without a file. */
-export type AnswerReport = RepairReport | TextReport | CompareReport | RefusedReport | RefusedCopy;
+export type AnswerReport =
+  RepairReport | TextReport | CompareReport | RefusedReport | RefusedCopy | RefusedLetters;
 
 /** What came of a damaged file. Pages are counted from 0. */
 export type RepairReport = { readonly type: 'repair' } & (
@@ -217,6 +224,21 @@ export interface RefusedCopy {
   readonly page?: number;
   /** What was taken out of that page. A copy that keeps it may pass. */
   readonly kinds?: readonly Thing[];
+}
+
+/** How many letters a copy names anew, in numbers. */
+export interface RepairedLetters {
+  readonly type: 'letters';
+  readonly outcome: 'done';
+  readonly repairs: number;
+  readonly unreadable: number;
+  readonly wasSigned: boolean;
+}
+
+/** There was nothing to repair, or the copy did not pass its own check. */
+export interface RefusedLetters {
+  readonly type: 'letters';
+  readonly outcome: 'nothing' | 'refused';
 }
 
 /** What compressing did. Stays in the frame, like everything about a document. */

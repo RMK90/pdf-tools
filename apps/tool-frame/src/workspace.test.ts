@@ -15,6 +15,8 @@ interface Behaviour {
   /** Has a password, but only to limit what may be done. It opens without one. */
   readonly opensFreely?: boolean;
   readonly error?: 'corrupt' | 'engine-failure';
+  /** Opens, and then its fonts cannot be read. */
+  readonly hasOddFonts?: boolean;
 }
 const behaviours = new Map<string, Behaviour>();
 const file = (name: string, behaviour: Behaviour = {}, size = 10) => {
@@ -73,6 +75,10 @@ function fakeEngine() {
       return Promise.resolve();
     },
     formFields: () => Promise.resolve({ kind: 'fields', fields: [] }),
+    arabicReport: (id: number) =>
+      behaviours.get(open.get(id)?.name ?? '')?.hasOddFonts === true
+        ? Promise.reject(new EngineError('engine-failure'))
+        : Promise.resolve({ repairs: 5 }),
     drawStamp: () => Promise.reject(new EngineError('unsupported-text')),
     renderPage: (_id: number, page: number, size: number | { fit: number }) => {
       if (typeof size === 'object') renders.push(`${String(page)} at ${String(size.fit)}`);
@@ -727,6 +733,32 @@ describe('tools that write on pages', () => {
     workspace.remove(keyOf('a.pdf'));
     expect(workspace.state.form).toBeUndefined();
     expect(workspace.state.pages).toBeUndefined();
+  });
+
+  describe('what the fonts say of the letters', () => {
+    const readsLetters = () =>
+      new Workspace(setup({ multiFile: false, showsPages: 'stage', readsLetters: true }));
+
+    test('is read by itself, and forgotten with the file', async () => {
+      workspace = readsLetters();
+      await ready();
+      await vi.waitFor(() => {
+        expect(workspace.state.letters).toEqual({ repairs: 5 });
+      });
+      workspace.edit();
+      expect(workspace.state.letters).toEqual({ repairs: 5 });
+      workspace.remove(keyOf('a.pdf'));
+      expect(workspace.state.letters).toBeUndefined();
+    });
+
+    test('a file in which it cannot be read says that it failed', async () => {
+      workspace = readsLetters();
+      workspace.add([file('odd.pdf', { hasOddFonts: true })]);
+      await vi.waitFor(() => {
+        expect(workspace.state.files[0]?.state).toEqual({ type: 'failed', code: 'engine-failure' });
+      });
+      expect(workspace.state.letters).toBeUndefined();
+    });
   });
 
   test('hand on what was entered, and keep none of it', async () => {

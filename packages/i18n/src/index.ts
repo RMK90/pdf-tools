@@ -51,6 +51,7 @@ export type { MessagePart } from './format.ts';
 export { headingPieces } from './unbroken.ts';
 export {
   createPartsTranslator,
+  createSays,
   createTranslator,
   type MessageKey,
   type Translate,

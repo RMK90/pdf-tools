@@ -1,0 +1,39 @@
+{
+  "encryption": null,
+  "metadata": {},
+  "outline": [],
+  "fields": [],
+  "attachments": [],
+  "pages": [
+    {
+      "label": "1",
+      "mediaBox": [
+        0,
+        0,
+        612,
+        792
+      ],
+      "cropBox": [
+        0,
+        0,
+        612,
+        792
+      ],
+      "rotation": 0,
+      "text": "هذا نص عربي بسيط للاختبار\n\nلا يمكن إلغاء الطلب الآن\n\nكَتَبَ مُحَمَّدٌ الرِّسَالَةَ\n\nرقم الفاتورة 5\n4\n3\n2\n1\n والمبلغ 5\n7\n.\n0\n5\n2,1\n دينار\n\nالصفحة ٣٢١ من ٦٥٤\n\nافتح ملف F\nD\nP\n باستخدام e\nm\no\nr\nh\nC\n الآن\n\no\nlle\nh\n s\nn\na\ne\nm\n مرحبا d\nr\no\nw\n e\nh\nT",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    }
+  ],
+  "repaired": [
+    "done | 4 of 191 letters in 1 fonts",
+    "unreadable | 0",
+    "\"لالختبار\" > \"للاختبار\"",
+    "\"اآلن\" > \"الآن\"",
+    "\"ال\" > \"لا\""
+  ]
+}

@@ -46,12 +46,14 @@ export interface ToolRunner {
     | 'compare'
     | 'crop-image'
     | 'redact'
-    | 'inspect';
+    | 'inspect'
+    | 'repair-arabic';
   /**
    * Shows one page at a time, large, also beside what the pages do not show: to put signatures or text on it, to fill in its form, to see what the
    * options put there, to write its header and footer, to crop it, or to mark what goes. A tool that takes several files shows the first.
    */
-  readonly stage?: 'sign' | 'text' | 'form' | 'preview' | 'header' | 'crop' | 'redact' | 'inspect';
+  readonly stage?:
+    'sign' | 'text' | 'form' | 'preview' | 'header' | 'crop' | 'redact' | 'inspect' | 'letters';
   /** Shows what the file says about itself, to be changed. */
   readonly editsProperties?: true;
   /** Shows the picture that was chosen, with a box around the part that stays. */

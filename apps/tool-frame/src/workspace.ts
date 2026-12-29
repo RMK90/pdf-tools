@@ -96,6 +96,8 @@ export interface WorkspaceSetup {
   readonly readsProperties?: boolean;
   /** Looks for what the pages do not show, and says so while it does. */
   readonly inspects?: boolean;
+  /** Reads what the fonts say of the letters of Arabic text. */
+  readonly readsLetters?: boolean;
   /** For tools that write text into documents. A file is ready once these are loaded. */
   readonly textFonts?: () => Promise<FontSet<Blob>>;
   /** For tools whose options say what goes on the pages. */
@@ -519,6 +521,7 @@ export class Workspace implements ToolModel {
       }
       void this.#drawPreview(key, session, id);
       if (this.#setup.inspects === true) void this.#inspect(key, session, id, pages);
+      if (this.#setup.readsLetters === true) void this.#readLetters(key, session, id);
     } catch (error) {
       const code = codeOf(error);
       if (code === 'encrypted-needs-password') {
@@ -568,6 +571,20 @@ export class Workspace implements ToolModel {
         findings = [...findings, ...found.findings];
         looked = found.next;
       }
+    } catch (error) {
+      if (!isCurrent()) return;
+      this.#giveUp(session);
+      this.#setFile(key, { type: 'failed', code: codeOf(error) });
+    }
+  }
+
+  async #readLetters(key: string, session: EngineSession, id: DocumentId): Promise<void> {
+    const isCurrent = () => this.#session === session && this.#has(key);
+    try {
+      const letters = await session.engine.arabicReport(id, (lettersShare) => {
+        if (isCurrent()) this.#update({ lettersShare });
+      });
+      if (isCurrent()) this.#update({ letters, lettersShare: undefined });
     } catch (error) {
       if (!isCurrent()) return;
       this.#giveUp(session);
@@ -703,13 +720,16 @@ export class Workspace implements ToolModel {
 
   #forgetPages(): void {
     this.#images.clear();
-    const { pages, form, properties, inspection } = this.#state;
-    if ((pages ?? form ?? properties ?? inspection) === undefined) return;
+    const { pages, form, properties, inspection, letters, lettersShare } = this.#state;
+    const known = pages ?? form ?? properties ?? inspection ?? letters ?? lettersShare;
+    if (known === undefined) return;
     this.#update({
       pages: undefined,
       form: undefined,
       properties: undefined,
       inspection: undefined,
+      letters: undefined,
+      lettersShare: undefined,
     });
   }
 

@@ -47,6 +47,7 @@ export const ar: Addresses = {
   crop: 'قص-هوامش-pdf',
   metadata: 'تعديل-خصائص-pdf',
   repair: 'إصلاح-ملف-pdf',
+  'repair-arabic': 'حل-مشكلة-نسخ-النص-العربي-من-pdf',
   'convert-image': 'تحويل-صيغة-الصورة',
   'convert-image/png-to-jpg': 'تحويل-png-إلى-jpg',
   'convert-image/jpg-to-png': 'تحويل-jpg-إلى-png',

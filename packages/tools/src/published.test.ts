@@ -17,10 +17,9 @@ test.each(['development', 'staging'] as const)('%s has every tool', (siteEnv) =>
   expect(publishedTools(all, siteEnv)).toBe(all);
 });
 
-test('every tool of today is public, redact (D-123) and inspect (D-185) too', () => {
-  expect(publishedTools(tools, 'production').map(({ id }) => id)).toEqual(
-    tools.map(({ id }) => id),
-  );
+test('every tool is public but the one that the planning chat has still to try', () => {
+  const shown = publishedTools(tools, 'production').map(({ id }) => id);
+  expect(tools.map(({ id }) => id).filter((id) => !shown.includes(id))).toEqual(['repair-arabic']);
 });
 
 test('the pages for ID photos are public, and so is the page of their sizes', () => {
