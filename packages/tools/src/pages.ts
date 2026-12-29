@@ -40,6 +40,17 @@ export function buildPages(
   locales: readonly Locale[],
   guides: readonly GuideDefinition[] = [],
 ): Page[] {
+  /** A tool as a language shows it: it leads only to tools that this language has. */
+  const known = new Map<string, ToolDefinition>();
+  const toolIn = (tool: ToolDefinition, locale: Locale): ToolDefinition => {
+    const isThere = (id: string) =>
+      tools.find((other) => other.id === id)?.slugs[locale] !== undefined;
+    if (tool.related.every(isThere)) return tool;
+    const key = `${locale}/${tool.id}`;
+    const own = known.get(key) ?? { ...tool, related: tool.related.filter(isThere) };
+    known.set(key, own);
+    return own;
+  };
   const inEveryLocale = (
     page: Omit<Page, 'locale' | 'path' | 'alternates'>,
     ...slugs: readonly Slugs[]
@@ -48,7 +59,13 @@ export function buildPages(
       `/${[locale, ...slugs.map((slug) => slug[locale])].join('/')}/`;
     const built = locales.filter((locale) => slugs.every((slug) => slug[locale] !== undefined));
     const alternates = Object.fromEntries(built.map((locale) => [locale, pathIn(locale)]));
-    return built.map((locale) => ({ ...page, locale, path: pathIn(locale), alternates }));
+    return built.map((locale) => ({
+      ...page,
+      ...(page.tool === undefined ? {} : { tool: toolIn(page.tool, locale) }),
+      locale,
+      path: pathIn(locale),
+      alternates,
+    }));
   };
 
   return [

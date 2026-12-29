@@ -40,6 +40,8 @@ export interface PdfSnapshot {
   readonly compared?: readonly string[];
   /** What the first input holds that its pages do not show, in the cases that inspect it. */
   readonly found?: readonly string[];
+  /** What a repair of the Arabic text did to the first input, or why it did nothing. */
+  readonly repaired?: readonly string[];
 }
 
 export function openPdf(bytes: Uint8Array, password?: string): mupdf.PDFDocument {

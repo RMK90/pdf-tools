@@ -2,6 +2,7 @@ import type { PageCrop, SeenBox } from './crop.ts';
 import type { CleanCopy, Inspected, InspectedPages, Thing } from './inspect/things.ts';
 import type { Left, Promised } from './look-again/index.ts';
 import type { DocumentProperties } from './properties.ts';
+import type { ArabicReport, RepairedArabic } from './repair-arabic/report.ts';
 import type { ErrorCode } from '@pdf-tools/frame-protocol';
 import type { Forbidden } from './protection.ts';
 import type { SizedParts } from './parts-by-size.ts';
@@ -223,6 +224,13 @@ export interface Engine {
     choices: readonly Thing[],
     onProgress?: OnProgress,
   ) => CleanCopy;
+  /** What a repair of the Arabic text would do (docs/tools/repair-arabic.md). */
+  readonly arabicReport: (id: DocumentId, onProgress?: OnProgress) => ArabicReport;
+  /**
+   * A copy whose fonts say which letters their signs are, where the fonts themselves know. It was
+   * opened and checked before it is handed over.
+   */
+  readonly repairArabic: (id: DocumentId, onProgress?: OnProgress) => RepairedArabic;
   /** Finds what is different between two versions of a document. */
   readonly compare: (before: DocumentId, after: DocumentId, onProgress?: OnProgress) => Comparison;
   readonly pageCount: (id: DocumentId) => number;

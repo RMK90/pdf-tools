@@ -158,6 +158,21 @@ export function createMupdfEngine(more?: MoreEngine): Engine {
           onProgress,
         );
       }),
+    arabicReport: (id, onProgress) =>
+      guard(() => withMore().arabicReport(mupdf, inputOf(id).open, onProgress)),
+    repairArabic: (id, onProgress) =>
+      guard(() => {
+        const { open, password } = inputOf(id);
+        return withMore().repairArabic(
+          mupdf,
+          {
+            open,
+            reopen: (bytes) => openPdf(bytesSource(bytes), password),
+            saveOptions: protectionOptions(password),
+          },
+          onProgress,
+        );
+      }),
     repair: (id, onProgress) =>
       guard(() => {
         const found = damaged.get(id);

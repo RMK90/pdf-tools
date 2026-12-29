@@ -41,6 +41,7 @@ Downloading is one more, in every tool.
 | `compare` | "Older version" and "Newer version", with both first pages | | 1: Compare PDFs. Choosing the files one by one is one choice more |
 | `redact` | "Drag over what you want removed." on the page | | 2: a drag, Redact PDF |
 | `inspect` | The report, by itself: the number of things, and each with a tick, beside the page | The report. The page opens below the words that are tapped | 1: Save a clean copy |
+| `repair-arabic` | The report, by itself: how many letters can be repaired, and a few words before and after, beside the page | The report. The page opens below the words that are tapped | 1: Repair text |
 
 ## The rules behind it
 

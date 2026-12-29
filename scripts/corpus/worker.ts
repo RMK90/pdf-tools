@@ -196,6 +196,18 @@ async function run(engine: Engine, { operations, pages, truthFile }: RunWork): P
       expectPages(copy, count);
       engine.close(copy);
     },
+    /** The tables of fonts with Arabic letters written anew. The tool compared the copy itself. */
+    async 'repair-arabic'() {
+      const { repairs } = engine.arabicReport(id);
+      const result = engine.repairArabic(id);
+      if (result.outcome === 'refused') throw new WrongResult('refused');
+      if (repairs > 0 !== (result.outcome === 'done')) throw new WrongResult('refused');
+      if (result.outcome === 'nothing') return;
+      const bytes = new Uint8Array(await result.file.arrayBuffer());
+      const repaired = engine.open(bytesSource(bytes), password || undefined);
+      expectPages(repaired, engine.pageCount(id));
+      engine.close(repaired);
+    },
     /** Every page as a small picture. Large pages are refused at a high resolution, so not here. */
     renderPicture() {
       const count = engine.pageCount(id);

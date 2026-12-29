@@ -77,6 +77,34 @@ describe('checkContent', () => {
     expect(checkContent(content, locales)).toEqual([]);
   });
 
+  test('a tool that is written in one language alone needs no text in the others', () => {
+    const own = {
+      page: { en: page },
+      labels: { en: label },
+      name: { en: 'N' },
+      summary: { en: 'S' },
+      keywords: { en: ['K'] },
+      variants: {},
+    };
+    expect(checkContent({ t: own }, locales)).not.toEqual([]);
+    expect(checkContent({ t: { ...own, only: ['en'] } }, locales)).toEqual([]);
+    // Its own language is checked all the same.
+    const blank = { ...own, summary: { en: ' ' }, only: ['en'] };
+    expect(checkContent({ t: blank }, locales)).toEqual(['t (en): "summary" is missing or blank']);
+  });
+
+  test('reports a sentence of a tool that a language lacks', () => {
+    const says = (ar: object) => ({ en: { ...label, says: { a: 'A {x}', b: 'B' } }, ar });
+    const problems = (ar: object) =>
+      checkContent(
+        { t: { page: both, name, summary, keywords, variants: {}, labels: says(ar) as never } },
+        locales,
+      );
+    expect(problems({ ...label, says: { a: 'أ {x}', b: 'ب' } })).toEqual([]);
+    expect(problems({ ...label, says: { a: 'أ' } })).toHaveLength(2);
+    expect(problems(label)).toHaveLength(2);
+  });
+
   test('reports a summary that is missing or blank in a locale', () => {
     const content = {
       t: { page: both, labels, name, keywords, variants: {}, summary: { en: 'S', ar: ' ' } },

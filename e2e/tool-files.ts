@@ -1,3 +1,4 @@
+import { brokenArabicPdf, brokenKind } from '../fixtures/broken-arabic.ts';
 import { manyHiddenPdf } from '../fixtures/hidden.ts';
 import { photoJpeg } from '../fixtures/pictures.ts';
 import { fixtureFile, pdfFile } from './frame.ts';
@@ -16,6 +17,10 @@ export function filesFor(id: string) {
   if (id === 'inspect') {
     const buffer = Buffer.from(manyHiddenPdf());
     return [{ name: 'offer.pdf', mimeType: 'application/pdf', buffer }];
+  }
+  if (id === 'repair-arabic') {
+    const buffer = Buffer.from(brokenArabicPdf(brokenKind('wrong-letter'), 2));
+    return [{ name: 'letter.pdf', mimeType: 'application/pdf', buffer }];
   }
   if (id === 'merge' || id === 'compare' || id === 'bates') {
     return [pdfFile('first.pdf', 3), pdfFile('second.pdf', 4)];

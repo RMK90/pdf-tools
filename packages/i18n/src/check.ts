@@ -77,38 +77,41 @@ function placeholdersOf(message: Message): string[] {
 /** Checks that every page has complete text in every locale. The first locale is the reference. */
 export function checkContent(
   content: Readonly<Record<string, ToolContent>>,
-  locales: readonly string[],
+  everyLocale: readonly string[],
 ): string[] {
   return Object.entries(content).flatMap(
-    ([id, { page, labels, name, summary, keywords, variants }]) => [
-      ...checkPage(id, page, locales, true),
-      // The types promise both. This check exists for when they are bypassed.
-      ...Object.entries({ name, summary }).flatMap(([field, text]) =>
-        locales
-          .filter((locale) =>
-            isBlank((text as Partial<Record<string, string>> | undefined)?.[locale]),
-          )
-          .map((locale) => `${id} (${locale}): "${field}" is missing or blank`),
-      ),
-      ...locales
-        .filter((locale) => {
-          const words = (keywords as Partial<Record<string, readonly string[]>> | undefined)?.[
-            locale
-          ];
-          return words === undefined || words.length === 0 || words.some(isBlank);
-        })
-        .map((locale) => `${id} (${locale}): "keywords" are missing or blank`),
-      ...checkLabels(id, labels, locales),
-      ...Object.entries(variants).flatMap(([variant, text]) =>
-        // One language can have a page that others lack. The registry check knows which.
-        checkPage(
-          `${id}/${variant}`,
-          text,
-          locales.filter((locale) => text[locale] !== undefined),
-          false,
+    ([id, { only, page, labels, name, summary, keywords, variants }]) => {
+      const locales = everyLocale.filter((locale) => only?.includes(locale) ?? true);
+      return [
+        ...checkPage(id, page, locales, true),
+        // The types promise both. This check exists for when they are bypassed.
+        ...Object.entries({ name, summary }).flatMap(([field, text]) =>
+          locales
+            .filter((locale) =>
+              isBlank((text as Partial<Record<string, string>> | undefined)?.[locale]),
+            )
+            .map((locale) => `${id} (${locale}): "${field}" is missing or blank`),
         ),
-      ),
-    ],
+        ...locales
+          .filter((locale) => {
+            const words = (keywords as Partial<Record<string, readonly string[]>> | undefined)?.[
+              locale
+            ];
+            return words === undefined || words.length === 0 || words.some(isBlank);
+          })
+          .map((locale) => `${id} (${locale}): "keywords" are missing or blank`),
+        ...checkLabels(id, labels, locales),
+        ...Object.entries(variants).flatMap(([variant, text]) =>
+          // One language can have a page that others lack. The registry check knows which.
+          checkPage(
+            `${id}/${variant}`,
+            text,
+            locales.filter((locale) => text[locale] !== undefined),
+            false,
+          ),
+        ),
+      ];
+    },
   );
 }
 
@@ -181,11 +184,16 @@ function checkLabels(
   byLocale: Readonly<Record<string, ToolLabels>>,
   locales: readonly string[],
 ): string[] {
-  return locales.flatMap((locale) =>
-    (['start', 'working', 'done'] as const)
-      .filter((name) => isBlank(byLocale[locale]?.[name]))
-      .map((name) => `${id} (${locale}): label "${name}" is missing or blank`),
-  );
+  const says = locales.map((locale) => [locale, byLocale[locale]?.says ?? {}] as const);
+  return [
+    ...locales.flatMap((locale) =>
+      (['start', 'working', 'done'] as const)
+        .filter((name) => isBlank(byLocale[locale]?.[name]))
+        .map((name) => `${id} (${locale}): label "${name}" is missing or blank`),
+    ),
+    // They are messages like those of the interface, and are held to the same.
+    ...checkCatalogues(Object.fromEntries(says), locales[0] ?? '').map((one) => `${id}: ${one}`),
+  ];
 }
 
 /** A sentence with words of its own and one place for the link. */

@@ -150,6 +150,8 @@ export function connectEngine(port: Port): RemoteEngine {
     inspectFile: call('inspectFile'),
     inspectPages: call('inspectPages'),
     cleanCopy: call('cleanCopy'),
+    arabicReport: call('arabicReport'),
+    repairArabic: call('repairArabic'),
     close: call('close'),
     closeAll: call('closeAll'),
     memoryBytes: call('memoryBytes'),
