@@ -1,19 +1,27 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import * as mupdf from 'mupdf';
-import { readPages, textOf } from '../../../../packages/reading/src/index.ts';
+import {
+  readPages,
+  textOf,
+  textOfBlock,
+  type PageBlocks,
+  type Table,
+} from '../../../../packages/reading/src/index.ts';
 import type { Block } from '../blocks.ts';
 import { readDocx } from '../docx-read.ts';
 import { spikeFiles } from '../files.ts';
 import { partsOf, type StyledLetter } from '../page.ts';
 import { planPages } from '../plan.ts';
+import { repairInMemory, type Kept } from '../reader.ts';
 import { wordsIn } from '../score.ts';
 import { tableSamples, tableTruths, type TableTruth } from './files.ts';
 
 /**
  * Holds tables against those of the public Arabic files: rows, columns, and whether the first word of
  * every cell stands in the right cell. Folders with .docx files, named like the entries of truth.json,
- * are scored too, whoever wrote them.
+ * are scored too, whoever wrote them. What the reader of the product found is scored if "reader.ts" kept it
+ * in the folder that PDF_TOOLS_BLOCKS names.
  * Usage: node scripts/spikes/word/tables/score.ts [folder with .docx ...]
  */
 type Grid = readonly (readonly string[])[];
@@ -86,12 +94,44 @@ function scoreTable(truth: TableTruth, wanted: Grid, tables: readonly Grid[]): S
 const gridsIn = (blocks: readonly Block[]): Grid[] =>
   blocks.flatMap((block) => (block.kind === 'table' ? [block.rows] : []));
 
+/** A cell that covers others stands in the first of its places, and the others are empty. */
+function gridOf({ rows, columns }: Table): Grid {
+  const grid = rows.map(() => columns.map((): string | undefined => undefined));
+  for (const [at, cells] of rows.entries())
+    for (const { blocks, columnSpan, rowSpan } of cells) {
+      const first = grid[at]?.indexOf(undefined) ?? 0;
+      for (const row of grid.slice(at, at + rowSpan)) row.fill('', first, first + columnSpan);
+      grid[at]?.splice(first, 1, blocks.map(textOfBlock).join(' '));
+    }
+  return grid.map((cells) => cells.map((text) => text ?? ''));
+}
+const kept = process.env['PDF_TOOLS_BLOCKS'];
+const gridsOnPage = (page: PageBlocks | undefined): Grid[] =>
+  (page?.sections ?? []).flatMap(({ blocks }) =>
+    blocks.flatMap((block) => (block.kind === 'table' ? [gridOf(block)] : [])),
+  );
+function gridsOfProduct(file: string, page: number): [string, Grid[]][] {
+  if (kept === undefined) return [];
+  const own = JSON.parse(
+    readFileSync(path.join(kept, `${path.basename(file)}.json`), 'utf8'),
+  ) as Kept;
+  return [
+    ['product, tags first', gridsOnPage(own.pages[page - 1])],
+    ['product, places', gridsOnPage((own.places ?? own.pages)[page - 1])],
+  ];
+}
+
 const folders = process.argv.slice(2);
 const all = new Map<string, { cells: number; right: number; shape: number }>();
 for (const [at, [name, truth]] of tableTruths.entries()) {
   const file = tableSamples[at]?.file ?? '';
-  const document = mupdf.Document.openDocument(readFileSync(file), 'application/pdf');
-  const parts = partsOf(document, truth.page);
+  const open = () => mupdf.Document.openDocument(readFileSync(file), 'application/pdf');
+  const parts = partsOf(open(), truth.page);
+  // The product repairs the letters first, so its words are held against the repaired ones.
+  const repaired = open();
+  const pdf = repaired.asPDF();
+  if (pdf !== null) repairInMemory(pdf);
+  const wantedRepaired = wantedOf(truth, partsOf(repaired, truth.page).letters);
   const wanted = wantedOf(truth, parts.letters);
   const cells = wanted.flat().filter((word) => word !== '').length;
   const [rows, columns] = [truth.y.length - 1, truth.x.length - 1];
@@ -101,6 +141,7 @@ for (const [at, [name, truth]] of tableTruths.entries()) {
   const systems: [string, Grid[]][] = [
     ['prototype, tags first', gridsIn(planPages([parts]).flatMap(({ blocks }) => blocks))],
     ['prototype, places', gridsIn(planPages([parts], 'places').flatMap(({ blocks }) => blocks))],
+    ...gridsOfProduct(file, truth.page),
     ...[path.join(spikeFiles, 'out/reamkit-tags'), path.join(spikeFiles, 'out/reamkit-places')]
       .concat(folders)
       .map((folder) => [path.basename(folder), path.join(folder, `${name}.docx`)] as const)
@@ -108,7 +149,7 @@ for (const [at, [name, truth]] of tableTruths.entries()) {
       .map(([system, docx]): [string, Grid[]] => [system, gridsIn(readDocx(readFileSync(docx)))]),
   ];
   for (const [system, tables] of systems) {
-    const best = scoreTable(truth, wanted, tables);
+    const best = scoreTable(truth, system.startsWith('product') ? wantedRepaired : wanted, tables);
     const isShape = best?.rows === rows && best.columns === columns;
     const sum = all.get(system) ?? { cells: 0, right: 0, shape: 0 };
     all.set(system, {

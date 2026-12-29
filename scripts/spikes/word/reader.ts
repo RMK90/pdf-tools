@@ -16,7 +16,7 @@ import {
 import { publicFiles, spikeFiles } from './files.ts';
 
 /**
- * The reader of the product on all pages of the public and the made files. Keeps what it finds, for the
+ * The reader of the product on all pages of the public and the made files, and of those with Arabic tables. Keeps what it finds, for the
  * yardstick and "unseen.ts", and says whether it keeps to the contract and whether any letter of a page is
  * neither in a block nor left out by name. It prints numbers alone.
  *
@@ -108,7 +108,8 @@ if (process.argv[1] === import.meta.filename) {
   if (folder === '') throw new Error('Say where to keep it');
   mkdirSync(folder, { recursive: true });
   const made = path.join(spikeFiles, 'made');
-  const files = [publicFiles, made].flatMap((from) =>
+  // Seven more files with Arabic tables, for "tables/score.ts".
+  const files = [publicFiles, path.join(publicFiles, 'arabic-tables'), made].flatMap((from) =>
     readdirSync(from)
       .filter((own) => own.endsWith('.pdf') && own.includes(name))
       .map((own) => path.join(from, own)),
