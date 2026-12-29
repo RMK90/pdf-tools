@@ -272,6 +272,19 @@ test('words that lie over each other stay whole', () => {
   expect(textOfBlock(block as Block)).toBe('المكتبة العامة');
 });
 
+test.each([
+  ['at the same place', 0, 0],
+  ['the second within the first', 4, -4],
+])('digits of two numbers that lie over each other are all there: %s', (_, from, to) => {
+  const read = line({ text: '100 100', at: [60, 100] });
+  const [first, second] = read.words;
+  if (first === undefined || second === undefined) throw new Error('Two words were written');
+  const [left, top, right, bottom] = first.box;
+  const words = [first, { ...second, box: [left + from, top, right + to, bottom] as const }];
+  const [block] = all(blocksOf([{ ...page([]), lines: [{ ...read, words }] }]));
+  expect(textOfBlock(block as Block)).toBe('100 100');
+});
+
 test('a page without lines has no letters', () => {
   expect(partsOfRecognised([page([], 3)]).get(3)?.letters).toEqual([]);
 });

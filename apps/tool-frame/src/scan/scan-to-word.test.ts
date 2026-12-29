@@ -109,7 +109,9 @@ test('whoever stops it gets the pages that were read', async () => {
   const onProgress = vi.fn((_share: number, pages?: { readonly done: number }) => {
     if (pages?.done === 1) setTimeout(() => stop.abort());
   });
-  expect(await work(reads(page(0), undefined), onProgress)).toMatchObject({ report: { reading: { read: [0], notReached: [1, 2] } } });
+  expect(await work(reads(page(0), undefined), onProgress)).toMatchObject({
+    report: { reading: { read: [0], notReached: [1, 2] } },
+  });
   expect(toWord).toHaveBeenCalledOnce();
 });
 

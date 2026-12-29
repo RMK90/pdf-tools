@@ -19,7 +19,15 @@ export function partsOfRecognised(pages: readonly RecognisedPage[]): Map<number,
       });
       return [
         page,
-        { width, height, letters, rules: [], dots: [], pictures: [], hasFields: false },
+        {
+          width,
+          height,
+          letters: apart(letters),
+          rules: [],
+          dots: [],
+          pictures: [],
+          hasFields: false,
+        },
       ];
     }),
   );
@@ -82,8 +90,32 @@ function lettersOf(
     };
   });
 }
-/** Of the size. Two equal letters closer than this are one that was drawn twice, see "lines.ts". */
+/** Of the size. Two equal letters closer than a tenth are one that was drawn twice, see "../lines.ts". */
 const LEAST_WIDTH = 0.15;
+const middleOf = ({ left, right }: StyledLetter) => (left + right) / 2;
+
+/** Boxes of words can lie over each other. Every letter was read once, so equal ones are moved apart. */
+function apart(letters: readonly StyledLetter[]): StyledLetter[] {
+  const known = new Map<string, StyledLetter[]>();
+  return letters.map((letter) => {
+    const { text, size, baseline } = letter;
+    const same = known.get(text) ?? [];
+    known.set(text, same);
+    const step = size * LEAST_WIDTH;
+    let moved = letter;
+    // The letters of a line are put in order by their middle, and compared by their left side.
+    const isTaken = (other: StyledLetter) => {
+      const [byLeft, byMiddle] = [moved.left - other.left, middleOf(moved) - middleOf(other)];
+      const larger = Math.max(size, other.size);
+      const isNear = Math.abs(byLeft) < larger * LEAST_WIDTH || byLeft * byMiddle < 0;
+      return isNear && Math.abs(other.baseline - baseline) < larger / 2;
+    };
+    while (same.some(isTaken))
+      moved = { ...moved, left: moved.left + step, right: moved.right + step };
+    same.push(moved);
+    return moved;
+  });
+}
 
 /**
  * How far the ink of a word reaches above and below its line, as shares of the size, by the letters it has.
@@ -113,7 +145,7 @@ function reach(text: string) {
 /** A sign or a dash has no height that says anything. */
 const isTelling = ({ text }: RecognisedWord) => /[\p{L}\p{Nd}]/u.test(text);
 
-function middleOf(values: readonly number[]): number | undefined {
+function medianOf(values: readonly number[]): number | undefined {
   return values.toSorted((a, b) => a - b)[Math.floor((values.length - 1) / 2)];
 }
 
@@ -122,12 +154,12 @@ function sizeOf({ words, box }: RecognisedLine): number {
     const { up, down } = reach(text);
     return (bottom - top) / (up + down);
   });
-  return Math.max(middleOf(heights) ?? box[3] - box[1], 1);
+  return Math.max(medianOf(heights) ?? box[3] - box[1], 1);
 }
 
 /** The engine puts the line of some Arabic text too low, so the words are asked. */
 function baselineOf({ words, baseline, box }: RecognisedLine, size: number): number {
-  const found = middleOf(
+  const found = medianOf(
     words
       .filter(isTelling)
       .map(({ text, box: [, , , bottom] }) => bottom - reach(text).down * size),
