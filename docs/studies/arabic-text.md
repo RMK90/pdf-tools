@@ -111,7 +111,7 @@ Measured in S38 with the finished engine. Whole files were repaired, and the sam
 | WHO A75/1 | 84 to 84 | 16 to 16 | 84 to 84 | none, 142 unreadable |
 | WHO A76/4 | 62 to 92 | 50 to 81 | 73 to 94 | 33,811 of 198,665 |
 | FAO `ca9692ar` | 64 to 100 | 64 to 69 | 93 to 100 | 49,607 of 1,063,853, 133 unreadable |
-| FAO `cb4474ar` | 59 to 95 | 45 to 48 | 93 to 100 | 39,647 of 828,857, 119 unreadable |
+| FAO `cb4474ar` | 59 to 95 | 45 to 48 | 93 to 100 | 39,647 of 828,857, 110 unreadable (119 before S39) |
 | IRS `p1ar` | 71 to 95 | 76 to 79 | 100 to 100 | 491 of 10,102 |
 | USCIS `M-618-a` | 98 to 100 | 98 to 100 | 100 to 100 | 2,279 of 150,195 |
 | WIPO 450 | 90 to 94 | 96 to 100 | 100 to 100 | 374 of 27,629 |

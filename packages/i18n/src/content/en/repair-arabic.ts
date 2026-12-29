@@ -36,7 +36,7 @@ export const repairArabic: LocalContent = {
       },
     ],
     goodToKnow: [
-      'The pages look exactly the same afterwards. If anything else would change, you get no file.',
+      'The pages look exactly the same afterwards. If they would look different, you get no file.',
       'Firefox copies the pair لا as one joined sign. It looks right, but some programs may not find it.',
       "Fonts that aren't stored in the PDF are left as they are.",
       'The copy opens with the same password as your file.',
