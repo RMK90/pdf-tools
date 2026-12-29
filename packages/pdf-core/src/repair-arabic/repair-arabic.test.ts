@@ -1,3 +1,4 @@
+import { deflateSync } from 'node:zlib';
 import type { PDFObject } from 'mupdf';
 import { describe, expect, test } from 'vitest';
 import { arabicLines } from '../../../../fixtures/arabic.ts';
@@ -385,6 +386,32 @@ describe('the copy', () => {
     const { bytes } = await repaired(packed);
     expect(new TextDecoder('latin1').decode(bytes)).toContain('/ObjStm');
     expect(textOf(bytes)).toContain(LINES[0]);
+  });
+
+  // Saving writes both in another way that means the same. Until S39 such files were refused.
+  const picture = { Type: 'XObject', Subtype: 'Image', ColorSpace: 'DeviceGray' };
+  test.each([
+    [
+      'names its one way of packing in a list',
+      deflateSync(Buffer.from([90])),
+      { Width: 1, Height: 1, BitsPerComponent: 8, Filter: ['FlateDecode'] },
+    ],
+    [
+      'has a picture in black and white that is not packed',
+      // Two pixels in a row: the other six bits of each byte are nothing.
+      Buffer.from([0x00, 0x00]),
+      { Width: 2, Height: 2, BitsPerComponent: 1 },
+    ],
+  ])('of a file that %s', async (_, data, entries) => {
+    const document = opened(made('usual'));
+    const stream = document.addRawStream(data, {});
+    const named = (value: unknown): PDFObject | number =>
+      typeof value === 'string' ? document.newName(value) : (value as number);
+    for (const [key, value] of Object.entries({ ...picture, ...entries }))
+      stream.put(key, Array.isArray(value) ? value.map(named) : named(value));
+    document.findPage(0).put('Extra', stream);
+    const file = document.saveToBuffer('').asUint8Array().slice();
+    expect(textOf((await repaired(file)).bytes)).toContain(LINES[0]);
   });
 });
 

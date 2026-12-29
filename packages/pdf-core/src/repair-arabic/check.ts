@@ -1,5 +1,6 @@
 import type * as mupdf from 'mupdf';
 import { withLooks } from '../compare/pictures.ts';
+import { bytesIn, hasSameData, unlistPacking } from '../look-again/same-data.ts';
 import { Cursor } from '../look-again/values.ts';
 import { lettersOfName } from './names.ts';
 import type { FontPlan } from './plan.ts';
@@ -96,17 +97,11 @@ const isFrame = (object: PDFObject) =>
 
 /** The object itself, not its number. What is locked has another length. */
 function textOf(object: PDFObject): string {
-  if (object.isStream()) object.delete('Length');
+  if (object.isStream()) {
+    object.delete('Length');
+    unlistPacking(object);
+  }
   return object.resolve().toString(true, true);
-}
-
-function hasSameData(one: PDFObject, other: PDFObject): boolean {
-  if (one.isStream() !== other.isStream()) return false;
-  if (!one.isStream() || isEqual(rawOf(one), rawOf(other))) return true;
-  // Saving packs what was not packed. Then it is the same once unpacked, and only then.
-  if (!one.get('Filter').isNull() || !isEqual(bytesIn(one), bytesIn(other))) return false;
-  for (const key of ['Filter', 'DecodeParms']) other.delete(key);
-  return true;
 }
 
 /** A label for copying around one sign, as programs write it, and what stands between. */
@@ -205,27 +200,6 @@ function fontsIn(content: string): (at: number) => string | undefined {
     const choice = choices[next];
     return choice !== undefined && choice.at < at ? choice.font : undefined;
   };
-}
-
-const isEqual = (one: Uint8Array, other: Uint8Array) =>
-  one.length === other.length && one.every((byte, at) => byte === other[at]);
-
-function bytesIn(stream: PDFObject): Uint8Array {
-  const buffer = stream.readStream();
-  try {
-    return buffer.asUint8Array().slice();
-  } finally {
-    buffer.destroy();
-  }
-}
-
-function rawOf(stream: PDFObject): Uint8Array {
-  const buffer = stream.readRawStream();
-  try {
-    return buffer.asUint8Array().slice();
-  } finally {
-    buffer.destroy();
-  }
 }
 
 /** Whether every entry of the new tables was there before, or is what the font says. */
