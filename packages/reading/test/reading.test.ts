@@ -120,6 +120,25 @@ describe('letters', () => {
     expect(textOf(readPage(letters.toSpliced(2, 0, alef)))).toBe('سلام');
   });
 
+  /** A letter without a width, so many points below the line of the one that it is drawn with. */
+  const drawnBelow = (text: string, word: string, at: number, below: number) => {
+    const letters = lettersFrom(mirrored(word));
+    const own = letters.find((letter) => letter.text === word.at(at));
+    if (own === undefined) throw new Error('No letter');
+    const x = (own.left + own.right) / 2;
+    const [baseline, top] = [own.baseline + below, own.top + below];
+    return [...letters, { ...own, text, left: x, right: x, baseline, top, isFirst: true }];
+  };
+
+  test('nor is one lost whose font draws it a little off the line', () => {
+    // As the statistics of Jordan have "في": the last letter stands under the one before it.
+    expect(textOf(readPage(drawnBelow('ي', 'ف', -1, 3)))).toBe('في');
+    // Dots under a yeh without them are one letter with it.
+    expect(textOf(readPage(drawnBelow('ي', 'حوالى', -1, 3)))).toBe('حوالي');
+    // Dots of a letter can have the name of another one. They stand further off.
+    expect(textOf(readPage(drawnBelow('ن', 'ف', -1, -5)))).toBe('ف');
+  });
+
   test('signs that nobody sees are left out', () => {
     expect(read('soft\u200E\u0007')).toBe('soft');
   });

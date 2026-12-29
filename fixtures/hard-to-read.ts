@@ -16,6 +16,8 @@ export interface HardPage {
   readonly pieces: readonly Piece[];
   /** What the table of the font says of a sign, where it is not the letter itself. */
   readonly says?: Readonly<Record<string, string>>;
+  /** Signs that the font gives no width. */
+  readonly flat?: string;
 }
 
 /** An Arabic text as it is seen, in the shapes that its letters have in a word. */
@@ -58,10 +60,23 @@ export const hardPages: readonly HardPage[] = [
       { seen: seen('حالة الأمن الغذائي في العالم'), x: 60, y: 690, size: 14 },
     ],
   },
+  {
+    // As the statistics of Jordan have them: the last letter without a width, off the line of its word.
+    name: 'off-the-line',
+    flat: '\uFEF1',
+    pieces: [
+      { seen: seen('المملكة'), x: 60, y: 720 },
+      { seen: '\uFED1', x: 104, y: 720 },
+      { seen: '\uFEF1', x: 108, y: 716.4 },
+      { seen: seen('عددها'), x: 119, y: 720 },
+      { seen: seen('حوالى'), x: 60, y: 690 },
+      { seen: '\uFEF1', x: 61, y: 686.4 },
+    ],
+  },
 ];
 
 /** The pieces drawn with a font that is in the file, one after the other. */
-export function hardPdf({ pieces, says = {} }: HardPage): Uint8Array<ArrayBuffer> {
+export function hardPdf({ pieces, says = {}, flat = '' }: HardPage): Uint8Array<ArrayBuffer> {
   const document = new mupdf.PDFDocument();
   try {
     const font = new mupdf.Font('Hard', readFileSync(fontFiles.arabic));
@@ -72,6 +87,13 @@ export function hardPdf({ pieces, says = {} }: HardPage): Uint8Array<ArrayBuffer
     );
     const dictionary = document.addFont(font);
     dictionary.put('ToUnicode', document.addStream(tableOf(entries), {}));
+    if (flat !== '') {
+      const widths = signs
+        .map((sign) => [font.encodeCharacter(sign), flat.includes(sign) ? 0 : 1] as const)
+        .sort(([one], [other]) => one - other)
+        .flatMap(([glyph, isWide]) => [glyph, [font.advanceGlyph(glyph) * 1000 * isWide]]);
+      dictionary.get('DescendantFonts', 0).put('W', widths);
+    }
     const shows = pieces.map(
       ({ seen: text, x, y, size = 12 }) =>
         `/F ${String(size)} Tf 1 0 0 1 ${String(x)} ${String(y)} Tm <${Array.from(text, code).join('')}> Tj`,

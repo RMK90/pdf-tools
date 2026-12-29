@@ -19,6 +19,7 @@ const NARROW = 0.01;
 const NEAR = 0.02;
 const OTHER_LINE = 0.7;
 const BESIDE = 0.2;
+const OFF_LINE = 0.4;
 
 /** Both letters of a pair like lam-alef are given a part of the room of their one shape. */
 const isWithin = (last: Cluster, { left, right, size }: Letter) =>
@@ -99,4 +100,26 @@ function giveToOwner(
     : near.find((own) => /^ل\p{M}*$/u.test(own.text) && Math.abs(own.right - left) < size * 0.05);
   const owner = lam ?? near.toSorted((one, other) => distance(one) - distance(other))[0];
   if (owner !== undefined) owner.text += text;
+  else if (!isMark(text)) giveToShapeAround(clusters, text, { left, baseline, size });
+}
+
+/**
+ * Some fonts draw the end of "في" as one shape, and name its last letter with the dots under it. Dots that
+ * stand further off can have the name of any letter that has such dots, so those are left out.
+ */
+function giveToShapeAround(
+  clusters: readonly Cluster[],
+  text: string,
+  { left, baseline, size }: Pick<Letter, 'left' | 'baseline' | 'size'>,
+): void {
+  const owner = clusters.find(
+    (own) =>
+      own.text.trim() !== '' &&
+      Math.abs(own.baseline - baseline) < size * OFF_LINE &&
+      left > own.left - size * NEAR &&
+      left < own.right + size * NEAR,
+  );
+  if (owner === undefined) return;
+  // Under a yeh without dots, these are its own.
+  owner.text = text === 'ي' ? owner.text.replace(/ى?$/, text) : owner.text + text;
 }

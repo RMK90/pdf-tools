@@ -51,6 +51,13 @@ Six was counted, on all 4,294 pages of the 56 public files:
 - The paragraph of the study on page 7: 29 of 49 words before, 49 of 49 after, and 73 of 73 with the paragraph as it was written anew in S40. On the other eight Arabic pages the correction changed no count.
 - `node scripts/public-files/texts.ts --save=<folder>` keeps the text of all these pages before a change, and `--against=<folder>` shows after it which lines came and went. Each takes well under a minute.
 
+## A last letter off its line
+
+The statistics of Jordan draw "في" as one shape, with its dots by themselves. The font names the dots under it "ي", gives them no width and sets them a third of the size below the line. No letter on that line was near, so "في" came as "ف", "التي" as "الت". Now a letter without a width goes to the shape that it stands under or over, up to 0.4 of the size off the line (`giveToShapeAround` in `packages/reading/src/clusters.ts`). Under a "ى" it makes a "ي".
+
+- Two pages of the 4,764 read differently, both better: 23 words of page 2 of the population estimates, and two of the bulletin of Oman (page 34). Both were looked at beside their pictures.
+- **What that font still gets wrong:** other dots are named by the word they were first used in. The dot of "ف" is called "ن" and the three of "ث" "ر". They stand half of the size off the line, and are left out, or "في" would be "فني" and "أكثر" would be "أكبر". So "أكثر" is still "أكب", and "النسبي" comes as "النستر".
+
 ## Text that is drawn twice
 
 Some files draw a text twice, a little apart, to make it bold or give it a shadow. It was read as "ddoollllaarrss". Now the second drawing goes before the rules see the letters, by the rule that the reader for Word has had since S40, in one place for both: `packages/pdf-core/src/text/drawn-twice.ts`, explained in `docs/tools/pdf-to-blocks.md`.
