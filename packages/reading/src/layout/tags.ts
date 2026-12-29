@@ -1,0 +1,272 @@
+import type { Cluster } from '../clusters.ts';
+import type { Box } from '../letter.ts';
+import { rowsOf } from '../lines.ts';
+import type { Draft, TextDraft } from './drafts.ts';
+import type { Grid } from './grids.ts';
+import { labelOf } from './labels.ts';
+import type { Later } from './later.ts';
+import {
+  firstWord,
+  isInk,
+  isRtlText,
+  lettersIn,
+  lineOf,
+  textIn,
+  type Line,
+  type RowGroup,
+} from './lines.ts';
+import { around, boxOf, holds, isPicture, isTag, type Tag, type TagChild } from './parts.ts';
+import { rowOf } from './text-tables.ts';
+import { hasText, pictureBlock, taggedTable, type TaggedCell } from './tables.ts';
+
+const HEADING = /^(?:H([1-6])?|Title)$/;
+const SAYS = /^(?:P|Note|FENote|Caption|BlockQuote|TOCI|Code|Formula|Lbl|LBody|Index|BibEntry)$/;
+const BLOCK = /^(?:P|H\d?|Title|L|LI|Table|Caption|Note)$/;
+const PARAGRAPH = /^(?:P|H\d?|Title)$/;
+/** Tags for a part of a line. */
+const INLINE = /^(?:Span|Link|Reference|Quote|Em|Strong|NonStruct|Annot|Ruby|Warichu)$/;
+
+export const hasBlocks = (child: TagChild): boolean =>
+  isTag(child) && (BLOCK.test(child.name) || child.children.some(hasBlocks));
+
+/** Letters by their height, since a page has thousands and a tag asks for a few. */
+class Finder {
+  readonly #free = new Map<number, Set<Cluster>>();
+
+  constructor(clusters: readonly Cluster[]) {
+    for (const one of clusters) {
+      const key = Math.floor((one.top + one.bottom) / 2);
+      const same = this.#free.get(key);
+      if (same === undefined) this.#free.set(key, new Set([one]));
+      else same.add(one);
+    }
+  }
+
+  take(box: Box): Cluster[] {
+    const own: Cluster[] = [];
+    for (let key = Math.floor(box[1]) - 1; key <= Math.ceil(box[3]) + 1; key++) {
+      const here = this.#free.get(key);
+      for (const one of here ?? [])
+        if (holds(box, one, 0.05)) {
+          own.push(one);
+          here?.delete(one);
+        }
+    }
+    return own;
+  }
+
+  rest = (): Cluster[] => [...this.#free.values()].flatMap((all) => [...all]);
+}
+
+export interface Tagged {
+  /** Call it when the lines have been read. */
+  readonly drafts: () => Draft[];
+  /** What the tags call no part of the text, or do not name, at the edge of the page. */
+  readonly artifacts: readonly Cluster[];
+  /** Letters that stand in no tag. */
+  readonly missing: readonly Cluster[];
+}
+
+/** The blocks that the tags name. Letters are found by their places, since the tags come without them. */
+export function fromTags(
+  tags: Tag,
+  clusters: readonly Cluster[],
+  isRtlPage: boolean,
+  isAtEdge: (box: Box) => boolean,
+  grids: readonly Grid[],
+  later: Later,
+): Tagged {
+  const finder = new Finder(clusters);
+  const drafts: (() => Draft[])[] = [];
+  const artifacts: Cluster[] = [];
+
+  /** Pieces of one line become one group. Tags stand in the order of reading, so a higher line is new. */
+  const take = (boxes: readonly Box[]): Cluster[][] => {
+    const rows: { box: Box; clusters: Cluster[] }[] = [];
+    for (const box of boxes) {
+      const own = finder.take(box);
+      const last = rows.at(-1);
+      const shared =
+        last === undefined ? 0 : Math.min(last.box[3], box[3]) - Math.max(last.box[1], box[1]);
+      if (last !== undefined && shared > (box[3] - box[1]) * 0.6) {
+        last.clusters.push(...own);
+        last.box = around([last.box, box]);
+      } else rows.push({ box, clusters: own });
+    }
+    return rows.map((row) => row.clusters).filter((row) => row.some(isInk));
+  };
+  /** Every group is one line, unless its letters stand at several heights. */
+  const linesLater = (groups: readonly (readonly Cluster[])[]): (() => Line[]) => {
+    const isRtl = isRtlText(groups.flat(), isRtlPage);
+    const lines = later.add(groups.map((group): RowGroup => ({ rows: rowsOf(group), isRtl })));
+    return () =>
+      lines().flatMap((own) =>
+        own.length < 2
+          ? own
+          : [
+              lineOf(
+                own.flatMap(({ cells }) => cells),
+                isRtl,
+              ),
+            ],
+      );
+  };
+  const say = (boxes: readonly Box[], make: (lines: Line[]) => Partial<TextDraft>) => {
+    const groups = take(boxes);
+    if (groups.length === 0) return;
+    const lines = linesLater(groups);
+    drafts.push(() => {
+      const own = lines();
+      return hasText(own) ? [{ kind: 'text', isFull: false, lines: own, ...make(own) }] : [];
+    });
+  };
+  const show = (tag: Tag) => {
+    for (const child of tag.children)
+      if (isTag(child)) show(child);
+      else if (isPicture(child))
+        drafts.push(() => [{ kind: 'object', block: pictureBlock(child), box: child.box }]);
+  };
+
+  const visit = (tag: Tag, depth: number): void => {
+    // Some files put a whole page in one heading.
+    const heading = tag.children.some(hasBlocks) ? null : HEADING.exec(tag.name);
+    if (heading !== null) {
+      say(boxesIn(tag), () => ({ says: 'heading', level: Number(heading[1] ?? 1) }));
+      show(tag);
+    } else if (tag.name === 'Artifact') {
+      for (const box of boxesIn(tag)) if (isAtEdge(box)) artifacts.push(...finder.take(box));
+    } else if (tag.name === 'Table') table(tag, depth);
+    else if (tag.name === 'LI') item(tag, depth);
+    else if (SAYS.test(tag.name) && !tag.children.some(hasBlocks)) {
+      say(boxesIn(tag), labelled);
+      show(tag);
+    } else {
+      let loose: Box[] = [];
+      const end = () => {
+        say(loose, () => ({}));
+        loose = [];
+      };
+      for (const child of tag.children) {
+        if (isPicture(child)) {
+          end();
+          drafts.push(() => [{ kind: 'object', block: pictureBlock(child), box: child.box }]);
+        } else if (!isTag(child)) {
+          if (tag === tags && isAtEdge(child)) artifacts.push(...finder.take(child));
+          else loose.push(child);
+        } else if (INLINE.test(child.name) && !child.children.some(hasBlocks)) {
+          loose.push(...boxesIn(child));
+          show(child);
+        } else {
+          end();
+          visit(child, depth);
+        }
+      }
+      end();
+    }
+  };
+  const item = (tag: Tag, depth: number) => {
+    // An item can hold a list of its own, which follows it, or more than one paragraph.
+    const inner: Tag[] = [];
+    let paragraphs = 0;
+    const own = (from: Tag): Box[] =>
+      from.children.flatMap((child) => {
+        if (isPicture(child)) return [];
+        if (!isTag(child)) return [child];
+        if (child.name === 'Lbl') return boxesIn(child);
+        const isNext = PARAGRAPH.test(child.name) && ++paragraphs > 1;
+        if (child.name !== 'L' && child.name !== 'Table' && !isNext) return own(child);
+        inner.push(child);
+        return [];
+      });
+    const label = tag.children.find((child) => isTag(child) && child.name === 'Lbl');
+    const places = label !== undefined && isTag(label) ? boxesIn(label) : [];
+    say(own(tag), (lines) => {
+      const first = lines[0];
+      const said: Partial<TextDraft> = { says: 'item', depth };
+      if (first === undefined) return said;
+      // The label is what its tag holds, if the line begins with that.
+      const letters = lettersIn(first);
+      const end = letters.findIndex(
+        (one) => isInk(one) && !places.some((box) => holds(box, one, 0.05)),
+      );
+      const named = letters.slice(0, Math.max(end, 0));
+      if (places.length > 0 && named.some(isInk))
+        return {
+          ...said,
+          label: textIn(named).trim(),
+          leave: named.filter(isInk).length,
+        };
+      const known = labelled(lines);
+      return known.label === undefined ? { ...said, label: '•', leave: 0 } : { ...said, ...known };
+    });
+    show({
+      ...tag,
+      children: tag.children.filter((child) => !isTag(child) || !inner.includes(child)),
+    });
+    for (const child of inner) visit(child, child.name === 'L' ? depth + 1 : depth);
+  };
+  const table = (tag: Tag, depth: number) => {
+    const rowsIn = (from: Tag): Tag[] =>
+      from.children.flatMap((child) =>
+        !isTag(child) ? [] : child.name === 'TR' ? [child] : rowsIn(child),
+      );
+    const rows = rowsIn(tag);
+    const others = tag.children.filter(
+      (child) => isTag(child) && rowsIn({ name: '', children: [child] }).length === 0,
+    );
+    // A caption, or cells without rows.
+    for (const child of rows.length === 0 ? tag.children : others)
+      if (isTag(child)) visit(child, depth);
+      else if (!isPicture(child)) say([child], () => ({}));
+    if (rows.length === 0) return;
+    const cells = rows.map((row) =>
+      row.children.filter(isTag).map((cell) => {
+        const groups = take(boxesIn(cell));
+        return { cell, lines: linesLater(groups), letters: groups.flat() };
+      }),
+    );
+    drafts.push(() => {
+      const read = cells.map((row) =>
+        row.map(({ cell, lines, letters }): TaggedCell => ({
+          lines: lines(),
+          box: letters.length === 0 ? undefined : around(letters.filter(isInk).map(boxOf)),
+          columnSpan: cell.columnSpan ?? 1,
+          rowSpan: cell.rowSpan ?? 1,
+          isHead: cell.name === 'TH',
+        })),
+      );
+      const boxes = read.flat().flatMap(({ box }) => (box === undefined ? [] : [box]));
+      if (boxes.length === 0) return [];
+      const block = taggedTable(read, isRtlPage, grids);
+      if (block !== undefined) return [{ kind: 'object', block, box: around(boxes) }];
+      return read.flatMap((row): Draft[] => {
+        const line = rowOf(
+          row.map((cell) => cell.lines),
+          isRtlPage,
+        );
+        return line === undefined ? [] : [{ kind: 'text', isFull: false, lines: [line] }];
+      });
+    });
+    show(tag);
+  };
+
+  visit(tags, 0);
+  return {
+    drafts: () => drafts.flatMap((make) => make()),
+    artifacts,
+    missing: finder.rest(),
+  };
+}
+
+const boxesIn = (tag: Tag): Box[] =>
+  tag.children.flatMap((child) =>
+    isTag(child) ? boxesIn(child) : isPicture(child) ? [] : [child],
+  );
+
+function labelled(lines: readonly Line[]): Partial<TextDraft> {
+  const [first] = lines;
+  const label = first === undefined ? undefined : labelOf(first);
+  return first === undefined || label === undefined
+    ? {}
+    : { label, leave: firstWord(first).length };
+}
