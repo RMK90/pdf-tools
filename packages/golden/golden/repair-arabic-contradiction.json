@@ -1,0 +1,39 @@
+{
+  "encryption": null,
+  "metadata": {},
+  "outline": [],
+  "fields": [],
+  "attachments": [],
+  "pages": [
+    {
+      "label": "1",
+      "mediaBox": [
+        0,
+        0,
+        612,
+        792
+      ],
+      "cropBox": [
+        0,
+        0,
+        612,
+        792
+      ],
+      "rotation": 0,
+      "text": "هذا نص عربي بسيط كالختبار\n\nَال يمكن إكغاء اكطكب اآلن\n\nكَتَبَ مُحَمَّدٌ اكرِّسَاكَة\n\n دينار1,250.75  واكمبكغ12345 رقم اكفاتورة\n\nاكصفحة ٣٢١ من ٦٥٤\n\n اآلنChrome  باستخدامPDF افتح مكف\n\nThe word  مرحباmeans hello",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    }
+  ],
+  "repaired": [
+    "done | 4 of 191 letters in 1 fonts",
+    "unreadable | 0",
+    "\"كالختبار\" > \"كلاختبار\"",
+    "\"اآلن\" > \"الآن\"",
+    "\"اَل\" > \"لَا\""
+  ]
+}

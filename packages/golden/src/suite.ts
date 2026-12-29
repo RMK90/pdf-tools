@@ -30,6 +30,8 @@ import type {
   Finding,
   Inspected,
   InspectedPages,
+  ArabicReport,
+  RepairedArabic,
   Thing,
 } from '@pdf-tools/pdf-core';
 import { snapshotPdf, type PdfSnapshot } from './snapshot.ts';
@@ -52,6 +54,8 @@ export interface SuiteEngine {
     from: number,
     time: number,
   ) => InspectedPages | Promise<InspectedPages>;
+  readonly arabicReport: (id: DocumentId) => ArabicReport | Promise<ArabicReport>;
+  readonly repairArabic: (id: DocumentId) => RepairedArabic | Promise<RepairedArabic>;
   readonly cleanCopy: (id: DocumentId, choices: readonly Thing[]) => CleanCopy | Promise<CleanCopy>;
   readonly merge: (
     ids: readonly DocumentId[],
@@ -154,6 +158,8 @@ export type Operation =
   | { readonly type: 'redact'; readonly marks: readonly RedactMark[] }
   /** What the file holds that its pages do not show, and a copy without some of it. */
   | { readonly type: 'inspect'; readonly choices: readonly Thing[] }
+  /** What the tables of the fonts lack. Without anything to repair the input is looked at. */
+  | { readonly type: 'repair-arabic' }
   /** The input may be too damaged for "open". */
   | { readonly type: 'repair' }
   | {
@@ -240,6 +246,22 @@ export async function runOperation(
     );
     return { snapshot: { ...snapshot, found: [...findings.map(lineOf), ...removed] }, picture };
   }
+  if (operation.type === 'repair-arabic') {
+    const report = await engine.arabicReport(first);
+    const result = await engine.repairArabic(first);
+    if (result.outcome === 'refused') throw new Error(`Refused: ${result.reason}`);
+    const [input] = inputs;
+    const file =
+      result.outcome === 'done' ? result.file : new Blob([input?.bytes ?? new Uint8Array()]);
+    const { snapshot, picture } = await finish(engine, file, input?.password);
+    const { letters, repairs, fonts, unreadable, examples } = report;
+    const repaired = [
+      `${result.outcome} | ${String(repairs)} of ${String(letters)} letters in ${String(fonts)} fonts`,
+      `unreadable | ${String(unreadable)}`,
+      ...examples.map(({ before, after }) => `"${before}" > "${after}"`),
+    ];
+    return { snapshot: { ...snapshot, repaired }, picture };
+  }
   // Looked at as they are: saving them again would change their protection.
   if (operation.type === 'protect')
     return finish(engine, await engine.protect(first, operation), operation.password);
@@ -325,6 +347,7 @@ async function resultOf(
         | 'compare'
         | 'redact'
         | 'inspect'
+        | 'repair-arabic'
         | 'parts'
         | 'parts-by-size';
     }
