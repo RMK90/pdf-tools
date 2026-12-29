@@ -81,6 +81,8 @@ export interface GridTable {
   readonly widths: readonly number[];
   readonly rows: number;
   readonly cells: readonly GridCell[];
+  /** If the places of the words say it. */
+  readonly headRows?: number;
 }
 
 /** A frame around a page has few cells with much text. A table is not read through that. */
@@ -139,6 +141,15 @@ export function tableIn(grid: Grid, clusters: readonly Cluster[]): GridTable | u
   field = field.map((_, row) => turned.map((column) => column[row] ?? 0));
   if (field.length < 2 || turned.length < 2) return undefined;
 
+  /** The last column and row that a cell reaches. */
+  const ends = new Map<number, readonly [column: number, row: number]>();
+  for (let at = 0; at < columns * rows; at++) {
+    const [column, row] = ends.get(ownerOf(at)) ?? [0, 0];
+    ends.set(ownerOf(at), [
+      Math.max(column, at % columns),
+      Math.max(row, Math.floor(at / columns)),
+    ]);
+  }
   const cells: GridCell[] = [];
   for (const cell of new Set(field.flat())) {
     const own = field.flatMap((line, row) =>
@@ -149,14 +160,19 @@ export function tableIn(grid: Grid, clusters: readonly Cluster[]): GridTable | u
     const columnSpan = Math.max(...own.map(({ column }) => column)) - left + 1;
     // An L of cells is no cell: there is a line missing, or one too many.
     if (own.length !== rowSpan * columnSpan) return undefined;
-    const [row, column] = [Math.floor(cell / columns), cell % columns];
+    const [column, row] = ends.get(cell) ?? [0, 0];
     cells.push({
       row: top,
       column: left,
       rowSpan,
       columnSpan,
       clusters: texts[cell] ?? [],
-      box: [xs[column] ?? 0, ys[row] ?? 0, xs[column + 1] ?? 0, ys[row + 1] ?? 0],
+      box: [
+        xs[cell % columns] ?? 0,
+        ys[Math.floor(cell / columns)] ?? 0,
+        xs[column + 1] ?? 0,
+        ys[row + 1] ?? 0,
+      ],
     });
   }
   const used = cells.filter(({ clusters: own }) => own.some(isInk));

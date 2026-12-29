@@ -5,6 +5,7 @@ import type { Box, Letter } from '../letter.ts';
 import type { Row } from '../lines.ts';
 import { blockOf, directionOf, type LooseBlock } from './blocks.ts';
 import type { Draft, ObjectDraft, TextDraft } from './drafts.ts';
+import { freeTables, joinedToHead } from './free-tables.ts';
 import { clustersIn, gridsOf, outermost, tableIn, type GridTable } from './grids.ts';
 import { Later } from './later.ts';
 import {
@@ -31,6 +32,7 @@ import {
 } from './parts.ts';
 import { typed } from './runs.ts';
 import { pictureBlock, ruledTable } from './tables.ts';
+import { refined } from './refine.ts';
 import { fromTags, hasBlocks } from './tags.ts';
 import { bandedTables, rowOf, withTabs, type Banded } from './text-tables.ts';
 import { rowsOf } from './spaces.ts';
@@ -320,7 +322,7 @@ function tablesOn({ rules, clusters }: UprightPage): Tables {
   const ruled = outermost(
     gridsOf(rules).flatMap((grid) => {
       const table = tableIn(grid, clustersIn(grid.box, clusters));
-      return table === undefined ? [] : [table];
+      return table === undefined ? [] : [refined(table)];
     }),
   );
   const taken = new Set(ruled.flatMap(({ cells }) => cells.flatMap((cell) => cell.clusters)));
@@ -369,6 +371,9 @@ function notesOf({ parts, clusters }: UprightPage, drafts: readonly Draft[]): Pa
   return notes;
 }
 
+/** What stands below each other in a column. */
+type Flow = readonly ({ readonly draft: ObjectDraft } | { readonly lines: Line[] })[];
+
 /** By the places of the letters alone. */
 function readPlaces(
   page: UprightPage,
@@ -388,8 +393,11 @@ function readPlaces(
       ...own,
       cells: own.cells.map((cell) => ({ ...cell, clusters: here(cell.clusters) })),
     }));
+  // Lines can part a page and not a table. Where the words show one, they say more.
+  const isFree = ({ clusters: own }: Banded) =>
+    !page.parts.hasFields && freeTables(rowsOf(own), isRtl).length > 0;
   const bands = banded
-    .filter((own) => isHere(own.clusters))
+    .filter((own) => isHere(own.clusters) && !isFree(own))
     .map((own) => ({
       ...own,
       clusters: here(own.clusters),
@@ -405,11 +413,8 @@ function readPlaces(
   );
 
   /** What stands among the rows as one: it ends columns that it crosses, and has its place in the order. */
-  const objects = new Map<Cluster, () => { draft: ObjectDraft } | { lines: Line[] }>();
-  const standIn = (
-    [left, top, right, bottom]: Box,
-    make: () => { draft: ObjectDraft } | { lines: Line[] },
-  ) => {
+  const objects = new Map<Cluster, () => Flow>();
+  const standIn = ([left, top, right, bottom]: Box, make: () => Flow) => {
     const one: Cluster = {
       text: '\uFFFC',
       left,
@@ -425,6 +430,7 @@ function readPlaces(
   };
   const inTables = new Set<TurnedPicture>();
   const rows: Row[] = [...rowsOf(free)];
+  const heads = new Map<Cluster, GridTable>();
   for (const table of tables) {
     const inside = pictures.filter(({ box }) => {
       const [x, y] = [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2];
@@ -438,51 +444,71 @@ function readPlaces(
       inside.map(({ own }) => own),
       later,
     );
-    rows.push(standIn(table.box, () => ({ draft: make() })));
+    const own = standIn(table.box, () => [{ draft: make() }]);
+    if (inside.length === 0) heads.set(own[0]?.[0] as Cluster, table);
+    rows.push(own);
   }
+  /** The lines of a column, and the tables that their words show. A form has places to fill in instead. */
+  const flowOf = (own: readonly Row[], side: boolean): (() => Flow) => {
+    const found = page.parts.hasFields ? [] : freeTables(own, side);
+    const parts: (() => Flow)[] = [];
+    const text = (some: readonly Row[]) => {
+      const isObject = (row: Row) => objects.has(row[0]?.[0] as Cluster);
+      const lines = later.add([{ rows: some.filter((row) => !isObject(row)), isRtl: side }]);
+      parts.push(() => {
+        const read = lines()[0]?.values();
+        return some.flatMap(
+          (row) =>
+            objects.get(row[0]?.[0] as Cluster)?.() ?? [{ lines: [read?.next().value as Line] }],
+        );
+      });
+    };
+    let at = 0;
+    for (const { from, to, table } of found) {
+      // Some have lines around the cells of their head alone.
+      const head = from > at ? heads.get(own[from - 1]?.[0]?.[0] as Cluster) : undefined;
+      const whole = head === undefined ? undefined : joinedToHead(head, table);
+      text(own.slice(at, whole === undefined ? from : from - 1));
+      const make = ruledTable(whole ?? table, isRtl, [], later);
+      parts.push(() => [{ draft: make() }]);
+      at = to;
+    }
+    text(own.slice(at));
+    return () => parts.flatMap((part) => part());
+  };
   for (const { box, rows: cells } of bands) {
     const read = cells.map((row) => {
-      const own = isRtl ? row.toReversed() : row;
-      return own.map((cell) => later.add([groupOf(cell, isRtl)]));
+      const inOrder = isRtl ? row.toReversed() : row;
+      return inOrder.map((cell) => later.add([groupOf(cell, isRtl)]));
     });
     rows.push(
-      standIn(box, () => ({
-        lines: read.flatMap((row) => {
-          const line = rowOf(
-            row.map((cell) => cell().flat()),
-            isRtl,
-          );
-          return line === undefined ? [] : [line];
-        }),
-      })),
+      standIn(box, () => [
+        {
+          lines: read.flatMap((row) => {
+            const line = rowOf(
+              row.map((cell) => cell().flat()),
+              isRtl,
+            );
+            return line === undefined ? [] : [line];
+          }),
+        },
+      ]),
     );
   }
   for (const picture of pictures)
     if (!inTables.has(picture))
       rows.push(
-        standIn(picture.box, () => ({
-          draft: { kind: 'object', block: pictureBlock(picture.own), box: picture.box },
-        })),
+        standIn(picture.box, () => [
+          { draft: { kind: 'object', block: pictureBlock(picture.own), box: picture.box } },
+        ]),
       );
   rows.sort((a, b) => (a[0]?.[0]?.baseline ?? 0) - (b[0]?.[0]?.baseline ?? 0));
 
   const regions = regionsOf(rows, isRtl).map(({ count, columns }) => ({
     count,
     columns: columns.map((own) => {
-      const isObject = (row: Row) => objects.has(row[0]?.[0] as Cluster);
-      const text = own.filter((row) => !isObject(row));
-      const lines = later.add([{ rows: text, isRtl: isRtlText(text.flat(2), isRtl) }]);
-      return () => {
-        const read = lines()[0]?.values();
-        return own.map((row) =>
-          isObject(row)
-            ? (
-                objects.get(row[0]?.[0] as Cluster) as () =>
-                  { draft: ObjectDraft } | { lines: Line[] }
-              )()
-            : { lines: [read?.next().value as Line] },
-        );
-      };
+      const text = own.filter((row) => !objects.has(row[0]?.[0] as Cluster));
+      return flowOf(own, isRtlText(text.flat(2), isRtl));
     }),
   }));
   return () => {
@@ -508,7 +534,7 @@ const NOWHERE: Letter = {
 };
 
 /** Tables part the text. A picture stands before the next paragraph, and parts none. */
-function columnDrafts(flow: readonly ({ draft: ObjectDraft } | { lines: Line[] })[]): Draft[] {
+function columnDrafts(flow: Flow): Draft[] {
   const out: Draft[] = [];
   let lines: Line[] = [];
   let pictures: { at: number; draft: ObjectDraft }[] = [];

@@ -37,9 +37,9 @@ function inset(lines: readonly Line[], [start, end]: readonly [number, number]) 
   return [start + room, Math.max(own, end - Math.min(room, (end - start) * 0.1))] as const;
 }
 
-/** A table with lines around every cell. Call the answer when the lines have been read. */
+/** A table whose cells are known, by lines or by their places. Call the answer when the lines have been read. */
 export function ruledTable(
-  { box, widths, rows, cells }: GridTable,
+  { box, widths, rows, cells, headRows }: GridTable,
   isRtlPage: boolean,
   pictures: readonly PlacedPicture[],
   later: Later,
@@ -74,11 +74,13 @@ export function ruledTable(
           ),
         }));
       }),
-      headRows: headRowsOf(
-        Array.from({ length: rows }, (_, row) =>
-          read.filter(({ cell }) => cell.row === row).flatMap(({ lines }) => lines),
+      headRows:
+        headRows ??
+        headRowsOf(
+          Array.from({ length: rows }, (_, row) =>
+            read.filter(({ cell }) => cell.row === row).flatMap(({ lines }) => lines),
+          ),
         ),
-      ),
     };
     return { kind: 'object', block, box };
   };

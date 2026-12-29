@@ -21,7 +21,9 @@ function neighboursIn(page: PageBlocks | undefined): Map<string, number> {
   const add = (side: string, cells: readonly string[]) => {
     const keys = cells.map(keyOf).filter((key) => key !== '');
     for (const [at, key] of keys.slice(1).entries()) {
-      const pair = `${side} ${keys[at] ?? ''} ${key}`;
+      // Tables in two languages can be read from either side.
+      const both = [keys[at] ?? '', key];
+      const pair = `${side} ${(side === 'row' ? both.sort() : both).join(' ')}`;
       all.set(pair, (all.get(pair) ?? 0) + 1);
     }
   };

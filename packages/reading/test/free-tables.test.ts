@@ -1,0 +1,248 @@
+import { describe, expect, test } from 'vitest';
+import type { Table } from '../src/index.ts';
+import { blocksOf, line, page, read, said, texts, type Box } from './pages.ts';
+
+/** A row of cells: each with where it begins. */
+const row = (top: number, ...cells: readonly (readonly [text: string, from: number])[]) =>
+  cells.flatMap(([text, from]) => line(text, top, from));
+const arabicRow = (top: number, ...cells: readonly (readonly [text: string, from: number])[]) =>
+  cells.flatMap(([text, from]) =>
+    // Figures run from the left, also there.
+    /\p{Nd}/u.test(text)
+      ? line(text, top, 500 - from - text.length * 10)
+      : line(text, top, from, true),
+  );
+const tablesOf = (...letters: ReturnType<typeof line>[]): Table[] =>
+  blocksOf(page(letters.flat())).filter((block) => block.kind === 'table');
+
+describe('a table that no line shows', () => {
+  test('its columns stand below each other, and years above them are its head', () => {
+    const document = read(
+      page([
+        ...row(100, ['Fruit', 0], ['2019', 200], ['2020', 300]),
+        ...row(120, ['Apples', 0], ['12', 220], ['14', 320]),
+        ...row(140, ['Pears', 0], ['7', 230], ['-', 330]),
+        ...row(160, ['Total', 0], ['19', 220], ['14', 320]),
+      ]),
+    );
+    const blocks = document.pages[0]?.sections.flatMap((section) => section.blocks) ?? [];
+    expect(blocks.map(said)).toEqual([
+      'table Fruit | 2019 | 2020\nApples | 12 | 14\nPears | 7 | -\nTotal | 19 | 14',
+    ]);
+    expect(blocks[0]).toMatchObject({ direction: 'ltr', headRows: 1 });
+    expect(document.pages[0]?.notes).toEqual([]);
+  });
+
+  test('a cell of two lines is one, the name of a group is a row, and a cell can be empty', () => {
+    expect(
+      tablesOf(
+        row(100, ['Fruit', 0], ['2019', 200], ['2020', 300]),
+        row(120, ['From trees:', 0]),
+        row(140, ['Apples', 0], ['12', 220], ['14', 320]),
+        row(160, ['Pears of other', 0], ['7', 230]),
+        row(180, ['kinds', 0]),
+        row(200, ['Total', 0], ['19', 220], ['14', 320]),
+      ).map(said),
+    ).toEqual([
+      'table Fruit | 2019 | 2020\nFrom trees: |  | \nApples | 12 | 14\nPears of other kinds | 7 | \nTotal | 19 | 14',
+    ]);
+  });
+
+  test('a head stands over the columns that it names', () => {
+    const [table] = tablesOf(
+      row(100, ['North', 175], ['South', 375]),
+      row(120, ['Old', 150], ['New', 220], ['Old', 350], ['New', 420]),
+      row(140, ['Apples', 0], ['12', 150], ['14', 220], ['15', 350], ['16', 420]),
+      row(160, ['Pears', 0], ['22', 150], ['24', 220], ['25', 350], ['26', 420]),
+      row(180, ['Plums', 0], ['32', 150], ['34', 220], ['35', 350], ['36', 420]),
+    );
+    expect(table?.rows.map((cells) => cells.map(({ columnSpan }) => columnSpan))).toEqual([
+      [1, 2, 2],
+      [1, 1, 1, 1, 1],
+      [1, 1, 1, 1, 1],
+      [1, 1, 1, 1, 1],
+      [1, 1, 1, 1, 1],
+    ]);
+    expect(table?.headRows).toBe(2);
+  });
+
+  test('in Arabic its first column is at the right', () => {
+    const [table] = tablesOf(
+      arabicRow(100, ['تفاح', 0], ['12', 200], ['14%', 300]),
+      arabicRow(120, ['كمثرى', 0], ['7', 200], ['9%', 300]),
+      arabicRow(140, ['المجموع', 0], ['19', 200], ['23%', 300]),
+    );
+    expect(table === undefined ? '' : said(table)).toBe(
+      'table تفاح | 12 | 14%\nكمثرى | 7 | 9%\nالمجموع | 19 | 23%',
+    );
+    expect(table?.direction).toBe('rtl');
+  });
+
+  test('a cell of many lines can have its figures beside the last of them', () => {
+    expect(
+      tablesOf(
+        row(100, ['Whoever keeps', 0]),
+        row(120, ['books too long', 0]),
+        row(140, ['pays..........', 0], ['12', 200], ['14', 300]),
+        row(160, ['Lost ones cost', 0]),
+        row(180, ['more..........', 0], ['7', 210], ['9', 310]),
+        row(200, ['New ones......', 0], ['19', 200], ['3', 310]),
+      ).map(said),
+    ).toEqual([
+      'table Whoever keeps books too long pays.......... | 12 | 14\nLost ones cost more.......... | 7 | 9\nNew ones...... | 19 | 3',
+    ]);
+  });
+
+  test('a head of several lines above and below its years is no part of the first row', () => {
+    const [table] = tablesOf(
+      arabicRow(100, ['الإقليم', 0], ['٢٠١٨-٢٠١٩', 200], ['٢٠٢٠-٢٠٢١', 350]),
+      arabicRow(120, ['المنقحة', 200], ['المقترحة', 350]),
+      arabicRow(140, ['أفريقيا', 0], ['٣٦٩', 220], ['٤٤٧', 370]),
+      arabicRow(160, ['أوروبا', 0], ['٤٢', 220], ['٥٧', 370]),
+      arabicRow(180, ['المجموع', 0], ['٤١١', 220], ['٥٠٤', 370]),
+    );
+    expect(table?.headRows).toBe(1);
+    expect(table?.rows.map((cells) => cells.length)).toEqual([3, 3, 3, 3]);
+  });
+
+  test('rows of figures below a head with lines around it belong to it', () => {
+    const rules = [0, 180, 280, 400].map((x): Box => [x, 80, x + 1, 130]);
+    const letters = [
+      ...row(85, ['Fruit', 10], ['Red', 200], ['Green', 300]),
+      ...row(110, ['of 2020', 10], ['kg', 200], ['kg', 300]),
+      ...row(140, ['Apples', 10], ['12', 210], ['14', 320]),
+      ...row(160, ['Pears', 10], ['7', 220], ['9', 330]),
+      ...row(180, ['Plums', 10], ['19', 210], ['3', 330]),
+    ];
+    const across = [80, 105, 130].map((y): Box => [0, y, 400, y + 1]);
+    expect(texts(page(letters, { rules: [...rules, ...across] }))).toEqual([
+      'table Fruit | Red | Green\nof 2020 | kg | kg\nApples | 12 | 14\nPears | 7 | 9\nPlums | 19 | 3',
+    ]);
+  });
+
+  test('text before and after it stays text', () => {
+    expect(
+      texts(
+        page([
+          ...line('These are the fruits that we have counted.', 80),
+          ...row(120, ['Apples', 0], ['12', 220], ['14', 320]),
+          ...row(140, ['Pears', 0], ['7', 230], ['9', 330]),
+          ...row(160, ['Plums', 0], ['19', 220], ['23', 320]),
+          ...line('Source: we have counted all these ourselves.', 200),
+        ]),
+      ),
+    ).toEqual([
+      'paragraph: These are the fruits that we have counted.',
+      'table Apples | 12 | 14\nPears | 7 | 9\nPlums | 19 | 23',
+      'paragraph: Source: we have counted all these ourselves.',
+    ]);
+  });
+});
+
+describe('what looks like a table, and is none', () => {
+  test.each<[string, ReturnType<typeof line>[]]>([
+    [
+      'a table of contents',
+      [
+        row(100, ['1.1', 0], ['The first part', 60], ['4', 450]),
+        row(120, ['1.2', 0], ['The second part', 60], ['9', 450]),
+        row(140, ['1.3', 0], ['The last part', 60], ['17', 440]),
+      ],
+    ],
+    [
+      'two rows',
+      [
+        row(100, ['Apples', 0], ['12', 220], ['14', 320]),
+        row(120, ['Pears', 0], ['7', 230], ['9', 330]),
+      ],
+    ],
+    [
+      'a text with numbers before its lines',
+      [
+        row(100, ['1', 0], ['Whoever takes a book from the', 60]),
+        row(120, ['2', 0], ['library brings it back before', 60]),
+        row(140, ['3', 0], ['the month ends, or pays for it.', 60]),
+      ],
+    ],
+    [
+      'a list whose text stands at a tab',
+      [
+        row(100, ['7.', 0], ['Apples', 60]),
+        row(120, ['8.', 0], ['Pears', 60]),
+        row(140, ['9.', 0], ['Plums', 60]),
+      ],
+    ],
+    [
+      'an address',
+      [
+        row(100, ['Library', 0], ['Telephone', 250]),
+        row(120, ['Harbour 5', 0], ['555 0100', 250]),
+        row(140, ['Old town', 0], ['Open daily', 250]),
+      ],
+    ],
+    [
+      'formulas with their numbers',
+      [
+        row(100, ['a = b + c', 100], ['(1)', 450]),
+        row(120, ['d = e + f', 100], ['(2)', 450]),
+        row(140, ['g = h + i', 100], ['(3)', 450]),
+      ],
+    ],
+    [
+      'the figures at both sides of a chart',
+      [80, 60, 40, 20].map((value, at) =>
+        row(100 + at * 20, [String(value), 0], [String(value / 2), 400]),
+      ),
+    ],
+    [
+      'the figures on the bars of a chart',
+      [
+        row(100, ['68', 300], ['69', 400]),
+        row(113, ['56', 200], ['8', 310], ['84', 400]),
+        row(140, ['44', 0], ['45', 100], ['75', 200]),
+        row(149, ['69', 0], ['75', 100]),
+        row(171, ['44', 300], ['45', 400]),
+      ],
+    ],
+    [
+      'contents in two columns',
+      [
+        row(100, ['Preface', 0], ['viii', 170], ['Air', 250], ['163', 440]),
+        row(120, ['Thanks', 0], ['xi', 190], ['Water', 250], ['164', 440]),
+        row(140, ['Summary', 0], ['xvi', 180], ['Land', 250], ['190', 440]),
+      ],
+    ],
+    [
+      'contents of several parts, whose pages begin anew',
+      [
+        row(100, ['Air', 0], ['13', 440]),
+        row(120, ['Water', 0], ['48', 440]),
+        row(140, ['Land', 0], ['115', 430]),
+        row(160, ['Forms for air', 0], ['15', 440]),
+        row(180, ['Forms for water', 0], ['22', 440]),
+        row(200, ['Forms for land', 0], ['27', 440]),
+      ],
+    ],
+    [
+      'rows that go their own ways, one closely below the other',
+      [
+        row(100, ['12', 0], ['14', 200], ['31', 400]),
+        row(120, ['17', 0], ['9', 200], ['35', 400]),
+        row(140, ['44', 0], ['2', 200], ['30', 400]),
+        row(160, ['81', 90], ['1833 1935', 205], ['7', 330]),
+        row(180, ['26', 100], ['2211 1933', 165], ['1', 320]),
+        row(200, ['38', 110], ['1914 4511', 170], ['9', 310]),
+      ],
+    ],
+  ])('%s', (_, letters) => {
+    expect(tablesOf(...letters)).toEqual([]);
+  });
+
+  test('a form with fields', () => {
+    const letters = [100, 120, 140].flatMap((y, at) =>
+      row(y, ['Income', 0], [String(y * 7), 200], [String(900 - at * 31), 300]),
+    );
+    expect(texts(page(letters)).join()).toMatch(/^table/u);
+    expect(texts(page(letters, { hasFields: true })).join()).not.toMatch(/table/u);
+  });
+});

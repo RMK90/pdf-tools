@@ -1,0 +1,542 @@
+import type { Row } from '../lines.ts';
+import {
+  goesOn,
+  guttersIn,
+  isFigure,
+  isRow,
+  medianOf,
+  NEAR,
+  NEXT,
+  rowsOfText,
+  textOf,
+  textRow,
+  type Place,
+  type Range,
+  type TextRow,
+} from './figures.ts';
+import type { GridCell, GridTable } from './grids.ts';
+
+/**
+ * Tables that no line and no tag shows: three rows or more of figures, with room between their columns all the
+ * way down. In doubt there is none, since a table that is none is worse than text with tabs.
+ */
+export interface FreeTable {
+  /** The rows that it takes, from one up to another. */
+  readonly from: number;
+  readonly to: number;
+  readonly table: GridTable;
+}
+
+/** Rows before anyone believes a table, and lines between two of them that are none. */
+const LEAST = 3;
+const MOST_BETWEEN = 4;
+/** In letters. A longer line across the table is a sentence. */
+const SENTENCE = 70;
+const LONG_CELL = 80;
+/** Shares of the rows, of the cells of a column, and of all rows that look like some of a table. */
+const CLASHES = 0.1;
+const MOST_OF = 0.6;
+const FILLED = 0.5;
+/** Shares of the size of the letters: how far apart two lines of one table are, and the ends of its cells. */
+const APART = 6;
+/** How many times the usual step two tables are apart. */
+const PARTED = 1.4;
+const ALIGNED = 0.6;
+
+export function freeTables(rows: readonly Row[], isRtl: boolean): FreeTable[] {
+  // What stands in for a picture or a table has no size, and ends every table.
+  const lines = rows.map((row) =>
+    row.flat().some(({ size }) => size > 0) ? textRow(row) : undefined,
+  );
+  const out: FreeTable[] = [];
+  for (let at = 0; at < lines.length; at++) {
+    const first = lines[at];
+    if (first === undefined || !isRow(first)) continue;
+    const to = endOfRun(lines, at);
+    const free = out.at(-1)?.to ?? 0;
+    out.push(...tablesIn(lines, at, to, free, isRtl));
+    at = Math.max(to, out.at(-1)?.to ?? 0) - 1;
+  }
+  return out;
+}
+
+function endOfRun(lines: readonly (TextRow | undefined)[], from: number): number {
+  let end = from + 1;
+  for (let at = from + 1; at < lines.length && at - end < MOST_BETWEEN; at++) {
+    const [line, before] = [lines[at], lines[at - 1]];
+    if (line === undefined || before === undefined || isSentence(line)) break;
+    if (line.baseline - before.baseline > Math.max(line.size, before.size) * APART) break;
+    if (isRow(line)) end = at + 1;
+  }
+  return end;
+}
+const isSentence = ({ places }: TextRow) =>
+  places.length === 1 && textOf(places[0]?.clusters ?? []).length > SENTENCE;
+
+/** Tables below each other have other columns: then they are parted where the most room is. */
+function tablesIn(
+  lines: readonly (TextRow | undefined)[],
+  from: number,
+  to: number,
+  free: number,
+  isRtl: boolean,
+): FreeTable[] {
+  const countRows = (some: readonly (TextRow | undefined)[]) =>
+    some.filter((line) => line !== undefined && isRow(line)).length;
+  const search = (first: number, end: number, least: number): FreeTable[] => {
+    if (countRows(lines.slice(first, end)) < LEAST) return [];
+    const whole = tableAt(lines, first, end, least, isRtl);
+    if (whole !== undefined) return [whole];
+    let [cut, most] = [0, 0];
+    const step = stepOf(lines.slice(first, end).filter((line) => line !== undefined));
+    for (let at = first + 1; at < end; at++) {
+      const [line, before] = [lines[at], lines[at - 1]];
+      if (line === undefined || before === undefined) continue;
+      const room = line.baseline - before.baseline;
+      // Between two tables is more room than between two rows, or a line that is none.
+      const isBetween = room > step * PARTED || !isRow(line) || !isRow(before);
+      if (isBetween && room > most + 0.5) [cut, most] = [at, room];
+    }
+    if (cut === 0) return [];
+    const above = search(first, cut, least);
+    return [...above, ...search(cut, end, above.at(-1)?.to ?? least)];
+  };
+  const found = search(from, to, free);
+  // A few rows that fit, among others that do not, are chance.
+  const taken = found.reduce((sum, own) => sum + countRows(lines.slice(own.from, own.to)), 0);
+  return taken < countRows(lines.slice(from, to)) * MOST_OF ? [] : found;
+}
+
+/** Arabic digits as those that a pattern knows. */
+const withDigits = (text: string) =>
+  text.replace(/[\u0660-\u0669\u06F0-\u06F9]/gu, (digit) =>
+    String((digit.codePointAt(0) ?? 0) & 0xf),
+  );
+
+interface Columns {
+  /** From the left: where each begins and ends, up to the middle of the room beside it. */
+  readonly ranges: readonly Range[];
+  /** What its cells fill. */
+  readonly filled: readonly Range[];
+  /** The one with the names of the rows. */
+  readonly first: number;
+}
+
+function tableAt(
+  lines: readonly (TextRow | undefined)[],
+  from: number,
+  to: number,
+  free: number,
+  isRtl: boolean,
+): FreeTable | undefined {
+  const own = lines.slice(from, to).filter((line) => line !== undefined);
+  const columns = columnsOf(own.filter(isRow), isRtl);
+  if (columns === undefined) return undefined;
+  const step = stepOf(own);
+  // The first name can have lines above the one with the figures.
+  const isFull = fullIn(own, columns);
+  let start = from;
+  for (let above = lines[start - 1]; start > free; above = lines[start - 1]) {
+    const below = lines[start];
+    const [place, ...more] = above?.places ?? [];
+    if (above === undefined || below === undefined || place === undefined || more.length > 0) break;
+    if (columnsAt(place, columns).join() !== String(columns.first)) break;
+    if (!goesOn(above, below, isFull) || below.baseline - above.baseline > step * NEXT) break;
+    start--;
+  }
+  const heads = headAbove(lines, start, free, columns, step);
+  let end = to;
+  const last = () => lines[end - 1] as TextRow;
+  for (let next = lines[end]; next !== undefined && end - to < LEAST; next = lines[end]) {
+    const [place, ...more] = next.places;
+    if (place === undefined || more.length > 0 || isRow(next)) break;
+    if (columnsAt(place, columns).join() !== String(columns.first)) break;
+    const gap = next.baseline - last().baseline;
+    if (gap > step * NEAR && !(goesOn(last(), next, isFull) && gap <= step * NEXT)) break;
+    end++;
+  }
+  const all = lines.slice(start - heads, end).filter((line) => line !== undefined);
+  return { from: start - heads, to: end, table: gridOf(all, columns, heads) };
+}
+
+const stepOf = (lines: readonly TextRow[]): number =>
+  medianOf(lines.slice(1).map(({ baseline }, at) => baseline - (lines[at]?.baseline ?? 0))) ?? 0;
+
+/** Undefined if the rows do not say the same columns, or if these are none of a table. */
+function columnsOf(rows: readonly TextRow[], isRtl: boolean): Columns | undefined {
+  if (rows.length < LEAST) return undefined;
+  const gutters = guttersIn(rows);
+  if (gutters.length === 0) return undefined;
+  const middles = gutters.map(([from, to]) => (from + to) / 2);
+  const places = rows.flatMap((row) => row.places);
+  const outer: Range = [
+    Math.min(...places.map(({ left }) => left)),
+    Math.max(...places.map(({ right }) => right)),
+  ];
+  const edges = [outer[0], ...middles, outer[1]];
+  const ranges = middles.concat(outer[1]).map((to, at): Range => [edges[at] ?? 0, to]);
+  const cells = rows.map((row) =>
+    ranges.map((range) => row.places.filter((place) => isWithin(place, range))),
+  );
+  const clashes = cells.filter((row) => row.some((own) => own.length > 1)).length;
+  if (clashes > rows.length * CLASHES) return undefined;
+  const byColumn = ranges.map((_, at) => cells.flatMap((row) => row[at] ?? []));
+  if (places.length < rows.length * ranges.length * FILLED) return undefined;
+  if (!isTable(isRtl ? byColumn.toReversed() : byColumn, rows)) return undefined;
+  const filled = byColumn.map((own, at): Range =>
+    own.length === 0
+      ? (ranges[at] ?? [0, 0])
+      : [medianOf(own.map(({ left }) => left)) ?? 0, medianOf(own.map(({ right }) => right)) ?? 0],
+  );
+  return { ranges, filled, first: isRtl ? ranges.length - 1 : 0 };
+}
+const middleOf = ({ left, right }: Place) => (left + right) / 2;
+const isWithin = (place: Place, [from, to]: Range) =>
+  middleOf(place) >= from && middleOf(place) <= to;
+
+/** Whether columns, in the order in which they are read, are those of a table, and not of a list. */
+function isTable(columns: readonly (readonly Place[])[], rows: readonly TextRow[]): boolean {
+  const size = medianOf(rows.map((row) => row.size)) ?? 10;
+  const figures = columns.map(
+    (own) => own.filter((place) => place.isFigure).length >= own.length * MOST_OF,
+  );
+  const values = columns.filter(
+    (own, at) => figures[at] === true && !isCounting(own) && isAligned(own, size),
+  );
+  if (values.length < Math.max(1, (columns.length - 2) / 2)) return false;
+  const last = columns.at(-1) ?? [];
+  const isLong = columns.some(
+    (own) => own.reduce((sum, { clusters }) => sum + clusters.length, 0) > own.length * LONG_CELL,
+  );
+  if (isLong) return false;
+  // The pages of a table of contents go up, and stand last.
+  const others = values.filter((own) => own !== last && own !== columns[0]);
+  if (columns.length <= 4 && others.length === 0 && isGoingUp(last)) return false;
+  // The figures on a chart have no names beside them, and stand where its bars end.
+  const hasNames = columns.some(
+    (own, at) => figures[at] === false && own.filter(isName).length >= rows.length * MOST_OF,
+  );
+  if (!hasNames && !isEven(rows, columns)) return false;
+  // Those along it have one step.
+  if (columns.length <= 4 && values.some(isScale)) return false;
+  // A number before a text is its label.
+  return columns.length > 2 || (figures[0] === false && figures[1] === true);
+}
+
+const isName = ({ clusters }: Place) => /\p{L}{2}/u.test(textOf(clusters));
+/** Whether nearly all cells are filled, and nearly all rows as far apart as the others. */
+function isEven(rows: readonly TextRow[], columns: readonly (readonly Place[])[]): boolean {
+  const steps = rows.slice(1).map(({ baseline }, at) => baseline - (rows[at]?.baseline ?? 0));
+  const usual = medianOf(steps) ?? 0;
+  const even = steps.filter((step) => Math.abs(step - usual) < usual * 0.1).length;
+  const filled = columns.reduce((sum, own) => sum + own.length, 0);
+  return filled >= rows.length * columns.length * 0.9 && even >= steps.length * 0.75;
+}
+
+const numberIn = (place: Place) =>
+  Number.parseInt(withDigits(textOf(place.clusters)).replace(/\D+/gu, ' '));
+const isWhole = (place: Place) => /^\D*\p{Nd}+\D*$/u.test(textOf(place.clusters));
+/** The numbers of rows, of lines or of formulas: one more each time. */
+function isCounting(places: readonly Place[]): boolean {
+  const all = places.filter(isWhole).map(numberIn);
+  const steps = all.slice(1).map((one, at) => one - (all[at] ?? 0));
+  const up = steps.filter((step) => step === 1).length;
+  return (
+    all.length >= places.length * 0.8 &&
+    steps.filter((step) => step === 0 || step === 1).length >= steps.length * 0.8 &&
+    up >= steps.length * 0.5
+  );
+}
+function isGoingUp(places: readonly Place[]): boolean {
+  const all = places.filter(isWhole).map(numberIn);
+  const steps = all.slice(1).map((one, at) => one - (all[at] ?? 0));
+  return (
+    all.length >= places.length * 0.8 &&
+    steps.filter((step) => step >= 0).length >= steps.length * 0.7 &&
+    new Set(all).size > 1
+  );
+}
+function isScale(places: readonly Place[]): boolean {
+  const all = places.map(({ clusters }) =>
+    Number(
+      withDigits(textOf(clusters))
+        .trim()
+        .replace(/[−–]/u, '-')
+        .replace(/[^\d.-]/gu, ''),
+    ),
+  );
+  const steps = all.slice(1).map((one, at) => one - (all[at] ?? 0));
+  const [first = 0] = steps;
+  return (
+    all.length > LEAST &&
+    first !== 0 &&
+    steps.every((step) => Math.abs(step - first) < Math.abs(first) * 0.05)
+  );
+}
+/** Figures of a column have their left ends, their right ends or their middles below each other. */
+function isAligned(places: readonly Place[], size: number): boolean {
+  return [
+    places.map(({ left }) => left),
+    places.map(({ right }) => right),
+    places.map(middleOf),
+  ].some((xs) => {
+    const middle = medianOf(xs) ?? 0;
+    return xs.filter((x) => Math.abs(x - middle) < size * ALIGNED).length >= xs.length * MOST_OF;
+  });
+}
+
+/** The columns over which a place stands. */
+function columnsAt({ left, right }: Place, { ranges }: Columns): number[] {
+  return ranges.flatMap(([from, to], at) =>
+    (at === 0 || right > from + 1) && (at === ranges.length - 1 || left < to - 1) ? [at] : [],
+  );
+}
+
+/** How many lines above the first row name its columns. */
+function headAbove(
+  lines: readonly (TextRow | undefined)[],
+  from: number,
+  free: number,
+  columns: Columns,
+  step: number,
+): number {
+  const MOST = 8;
+  let kept = 0;
+  for (let up = 1; up <= MOST && from - up >= free; up++) {
+    const [line, below] = [lines[from - up], lines[from - up + 1]];
+    if (line === undefined || below === undefined) break;
+    if (below.baseline - line.baseline > Math.max(step * 1.6, line.size * 2.6)) break;
+    const { places } = line;
+    if (places.some(({ clusters }) => clusters.length > SENTENCE / 2)) break;
+    const [left, right] = [columns.ranges[0]?.[0] ?? 0, columns.ranges.at(-1)?.[1] ?? 0];
+    const isBeside = places.some((place) => place.right < left || place.left > right);
+    if (isBeside) break;
+    if (places.length > 1) {
+      const isCrossed = places.some((place) => {
+        const own = columnsAt(place, columns);
+        return own.length > 1 && own.includes(columns.first);
+      });
+      if (isCrossed) break;
+      kept = up;
+    } else if (places.every((place) => !columnsAt(place, columns).includes(columns.first)))
+      kept = up;
+  }
+  return kept;
+}
+
+const YEAR = /^\D{0,2}(?:19|20)\d{2}(?: ?[-–/] ?\d{2,4})?\D{0,2}$/u;
+const isOfYears = (row: TextRow) => {
+  const figures = row.places.filter(({ clusters }) => isFigure(textOf(clusters)));
+  return (
+    figures.length > 0 &&
+    figures.every(({ clusters }) => YEAR.test(withDigits(textOf(clusters)).trim()))
+  );
+};
+
+/** Tells of two lines of a name whether the first word of the second had no room in the first. */
+function fullIn(lines: readonly TextRow[], columns: Columns) {
+  const isRtl = columns.first > 0;
+  const ends = lines.flatMap(({ places }) =>
+    places
+      .filter((place) => columnsAt(place, columns).join() === String(columns.first))
+      .map(({ left, right }) => (isRtl ? -left : right)),
+  );
+  const width = Math.max(-Infinity, ...ends);
+  return (above: Place, below: Place): boolean => {
+    const words = textOf(below.clusters).trim().split(' ');
+    const word = ((isRtl ? words.at(-1) : words[0]) ?? '').length;
+    const letter = (below.right - below.left) / below.clusters.length;
+    return (isRtl ? -above.left : above.right) + letter * (word + 0.5) > width;
+  };
+}
+
+interface Laid {
+  readonly column: number;
+  readonly columnSpan: number;
+  readonly place: Place;
+}
+
+/** The lines down to the first row that has more than years. The name of a group before it is none. */
+function headLines(lines: readonly TextRow[], columns: Columns, above: number): number {
+  let heads = lines.findIndex((line, at) => at >= above && isRow(line) && !isOfYears(line));
+  // Years in every row are what the rows are about.
+  if (heads < 0 || lines.slice(heads).filter(isRow).length < 2) return above;
+  const isGroup = (line: TextRow | undefined) =>
+    line?.places.length === 1 &&
+    line.places.every((place) => columnsAt(place, columns).includes(columns.first));
+  while (heads > above && isGroup(lines[heads - 1])) heads--;
+  return heads;
+}
+
+function gridOf(lines: readonly TextRow[], columns: Columns, above: number): GridTable {
+  const heads = headLines(lines, columns, above);
+  const headRows: Laid[][] = [];
+  let isOpen = false;
+  for (const line of lines.slice(0, heads)) {
+    const own = overColumns(line, columns);
+    const isWide = own.some(({ columnSpan }) => columnSpan > 1);
+    if (isOpen && !isWide) headRows.at(-1)?.push(...own);
+    else headRows.push(own);
+    isOpen = !isWide;
+  }
+  const body = rowsOfText(lines.slice(heads), fullIn(lines.slice(heads), columns)).map((group) =>
+    laidOut(group, columns),
+  );
+  const rows = [...headRows, ...body];
+  const tops = rows.map((row) =>
+    Math.min(...row.flatMap(({ place }) => place.clusters.map(({ top }) => top))),
+  );
+  const bottom = Math.max(...lines.map((line) => line.bottom));
+  const { ranges } = columns;
+  const [left, right] = [
+    Math.min(...lines.flatMap(({ places }) => places.map((place) => place.left))),
+    Math.max(...lines.flatMap(({ places }) => places.map((place) => place.right))),
+  ];
+  const edges = [left, ...ranges.slice(1).map(([from]) => from), right];
+  const cells = rows.flatMap((row, at): GridCell[] => {
+    const out: GridCell[] = [];
+    for (let column = 0; column < ranges.length;) {
+      const own = row.filter((one) => one.column === column);
+      const columnSpan = Math.max(1, ...own.map((one) => one.columnSpan));
+      const places = own.map(({ place }) => place);
+      // Where its text ends, and no line that would tell how far it could go: a second line goes on with it.
+      const [from, to] =
+        places.length === 0
+          ? [edges[column] ?? left, edges[column + columnSpan] ?? right]
+          : [
+              Math.min(...places.map((place) => place.left)),
+              Math.max(...places.map((place) => place.right)),
+            ];
+      out.push({
+        row: at,
+        column,
+        rowSpan: 1,
+        columnSpan,
+        clusters: places.flatMap((place) => place.clusters),
+        box: [from, tops[at] ?? 0, to, tops[at + 1] ?? bottom],
+      });
+      column += columnSpan;
+    }
+    return out;
+  });
+  return {
+    box: [left, tops[0] ?? 0, right, bottom],
+    widths: edges.slice(1).map((to, at) => to - (edges[at] ?? 0)),
+    rows: rows.length,
+    cells,
+    ...(headRows.length === 0 ? {} : { headRows: headRows.length }),
+  };
+}
+
+/** The lines of a row, in its columns. A line alone in its row can go through all of them. */
+function laidOut(group: readonly TextRow[], columns: Columns): Laid[] {
+  const [only] = group;
+  if (group.length === 1 && only?.places.length === 1) {
+    const [place] = only.places;
+    if (place !== undefined && columnsAt(place, columns).length > 1)
+      return [{ column: 0, columnSpan: columns.ranges.length, place }];
+  }
+  return group.flatMap((line) => {
+    const taken = new Set<number>();
+    return line.places.map((place): Laid => {
+      const at = columns.ranges.findIndex((range) => isWithin(place, range));
+      const last = columns.ranges.length - 1;
+      const own = at >= 0 ? at : middleOf(place) < (columns.ranges[0]?.[0] ?? 0) ? 0 : last;
+      // A name that is longer than its column begins in it all the same.
+      const over = columnsAt(place, columns);
+      const isName = over.includes(columns.first) && !taken.has(columns.first);
+      const column = isName ? columns.first : own;
+      taken.add(column);
+      return { column, columnSpan: 1, place };
+    });
+  });
+}
+
+/**
+ * The columns that each place of a line of the head stands over. If none is over more than one, each has its
+ * own. Otherwise groups of columns are sought whose middles, or ends, are nearest to those of the places.
+ */
+function overColumns({ places }: TextRow, columns: Columns): Laid[] {
+  // A name that is a little wider than its column still stands over that alone.
+  const isWide = places.some(
+    ({ left, right }) =>
+      columns.ranges.filter(
+        ([from, to]) => Math.min(to, right) - Math.max(from, left) >= (right - left) * 0.3,
+      ).length > 1,
+  );
+  const used = places.map((place) =>
+    Math.max(
+      0,
+      columns.ranges.findIndex((range) => isWithin(place, range)),
+    ),
+  );
+  if (!isWide && new Set(used).size === used.length)
+    return places.map((place, at) => ({ column: used[at] ?? 0, columnSpan: 1, place }));
+  return nearestGroups(places, columns);
+}
+
+function nearestGroups(places: readonly Place[], { filled }: Columns): Laid[] {
+  const count = filled.length;
+  const skip = ((filled.at(-1)?.[1] ?? 0) - (filled[0]?.[0] ?? 0)) / count / 10;
+  interface Way {
+    readonly cost: number;
+    readonly laid: readonly Laid[];
+  }
+  /** The best way for the places so far, by how many columns are used up. */
+  let ways: (Way | undefined)[] = Array.from({ length: count + 1 }, (_, at) => ({
+    cost: at * skip,
+    laid: [],
+  }));
+  const better = (one: Way | undefined, other: Way) =>
+    one === undefined || other.cost < one.cost ? other : one;
+  for (const place of places) {
+    const next: (Way | undefined)[] = Array.from({ length: count + 1 }, () => undefined);
+    for (const [column, way] of ways.entries())
+      for (let to = column; way !== undefined && to < count; to++) {
+        const [left, right] = [filled[column]?.[0] ?? 0, filled[to]?.[1] ?? 0];
+        const away = Math.min(
+          Math.abs(place.left - left),
+          Math.abs(place.right - right),
+          Math.abs(middleOf(place) - (left + right) / 2),
+        );
+        const laid = [...way.laid, { column, columnSpan: to - column + 1, place }];
+        next[to + 1] = better(next[to + 1], { cost: way.cost + away, laid });
+      }
+    for (let at = 1; at <= count; at++) {
+      const before = next[at - 1];
+      if (before !== undefined)
+        next[at] = better(next[at], { ...before, cost: before.cost + skip });
+    }
+    ways = next;
+  }
+  const last = ways[count];
+  // More names than columns: each stands where it stands.
+  return last === undefined
+    ? places.map((place, at) => ({ column: Math.min(at, count - 1), columnSpan: 1, place }))
+    : [...last.laid];
+}
+
+/** A table whose head alone has lines around its cells, and its rows below. Undefined if they do not fit. */
+export function joinedToHead(head: GridTable, body: GridTable): GridTable | undefined {
+  const count = head.widths.length;
+  if (count !== body.widths.length || body.headRows !== undefined) return undefined;
+  const size = medianOf(body.cells.flatMap(({ clusters }) => clusters.map((one) => one.size)));
+  const room = body.box[1] - head.box[3];
+  if (room < -2 || room > (size ?? 10) * 2) return undefined;
+  const isBelow = body.cells.every(({ column, columnSpan, clusters }) => {
+    const [from, to] = [edgeOf(head, column), edgeOf(head, column + columnSpan)];
+    const middle = clusters.reduce((sum, one) => sum + one.left + one.right, 0) / 2;
+    const at = clusters.length === 0 ? (from + to) / 2 : middle / clusters.length;
+    return at > from - 2 && at < to + 2;
+  });
+  if (!isBelow) return undefined;
+  return {
+    ...head,
+    box: [head.box[0], head.box[1], head.box[2], body.box[3]],
+    rows: head.rows + body.rows,
+    cells: [...head.cells, ...body.cells.map((cell) => ({ ...cell, row: cell.row + head.rows }))],
+    headRows: head.rows,
+  };
+}
+const edgeOf = ({ box, widths }: GridTable, column: number): number =>
+  widths.slice(0, column).reduce((sum, width) => sum + width, box[0]);
