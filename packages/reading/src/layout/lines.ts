@@ -1,10 +1,11 @@
 import type { Cluster } from '../clusters.ts';
 import type { Box } from '../letter.ts';
-import { isMostlyRtl, isRtlLine, rowsOf, type Row } from '../lines.ts';
+import { isMostlyRtl, isRtlLine, type Row } from '../lines.ts';
 import { withBracketsMeant } from '../order.ts';
 import { kindOf } from '../script.ts';
 import { partInOrder } from './numbers.ts';
 import { around, boxOf, mostCommon, sizeKey, type StyledLetter } from './parts.ts';
+import { rowsOf } from './spaces.ts';
 
 /** A line of text in the order in which it is read. */
 export interface Line {

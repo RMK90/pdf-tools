@@ -69,6 +69,24 @@ describe('paragraphs', () => {
     ]);
   });
 
+  test('a narrow space that the file has parts two words, unless all letters stand as far apart', () => {
+    /** Letters nine points wide with this room between them, and spaces with that. */
+    const narrow = (text: string, apart: number, blank: number) => {
+      let left = 0;
+      return line(text, 200).map((letter) => {
+        const isBlank = letter.text === ' ';
+        const own = { ...letter, left, right: left + (isBlank ? blank : 9) };
+        left = own.right + (isBlank ? 0 : apart);
+        return own;
+      });
+    };
+    expect(texts(page(narrow('aaaa bbbb cccc', 0, 1)))).toEqual(['paragraph: aaaa bbbb cccc']);
+    // Some files write a space inside of words. There the room says more than the file.
+    expect(texts(page(narrow('aaaa bbbb cccc', 0.8, 0.3)))).toEqual(['paragraph: aaaabbbbcccc']);
+    // No Arabic word begins with this letter, so the space stands for one that the font lost.
+    expect(texts(page(narrow('ة بيتك دار', 0, 1)))).toEqual(['paragraph: راد كتيبة']);
+  });
+
   test('one that goes on over the page says so, and stays on its page', () => {
     const second = page([...line('iiii jjjj.', 200)]);
     const [, block] = blocksOf(page(line(WIDE, 500)), second);

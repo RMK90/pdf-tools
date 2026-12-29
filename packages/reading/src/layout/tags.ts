@@ -1,6 +1,5 @@
 import type { Cluster } from '../clusters.ts';
 import type { Box } from '../letter.ts';
-import { rowsOf } from '../lines.ts';
 import type { Draft, TextDraft } from './drafts.ts';
 import type { Grid } from './grids.ts';
 import { labelOf } from './labels.ts';
@@ -18,6 +17,7 @@ import {
 import { around, boxOf, holds, isPicture, isTag, type Tag, type TagChild } from './parts.ts';
 import { rowOf } from './text-tables.ts';
 import { hasText, pictureBlock, taggedTable, type TaggedCell } from './tables.ts';
+import { rowsOf } from './spaces.ts';
 
 const HEADING = /^(?:H([1-6])?|Title)$/;
 const SAYS = /^(?:P|Note|FENote|Caption|BlockQuote|TOCI|Code|Formula|Lbl|LBody|Index|BibEntry)$/;

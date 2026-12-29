@@ -2,7 +2,7 @@ import type { LeftOut, PageBlocks, PageNote, Section } from '../blocks.ts';
 import { clustersOf, type Cluster } from '../clusters.ts';
 import { bestCut, sidesOf } from '../columns.ts';
 import type { Box, Letter } from '../letter.ts';
-import { rowsOf, type Row } from '../lines.ts';
+import type { Row } from '../lines.ts';
 import { blockOf, directionOf, type LooseBlock } from './blocks.ts';
 import type { Draft, ObjectDraft, TextDraft } from './drafts.ts';
 import { clustersIn, gridsOf, outermost, tableIn, type GridTable } from './grids.ts';
@@ -33,6 +33,7 @@ import { typed } from './runs.ts';
 import { pictureBlock, ruledTable } from './tables.ts';
 import { fromTags, hasBlocks } from './tags.ts';
 import { bandedTables, rowOf, withTabs, type Banded } from './text-tables.ts';
+import { rowsOf } from './spaces.ts';
 
 /** A page on which all text stands upright, whichever way most of it runs on the page itself. */
 export interface UprightPage {
