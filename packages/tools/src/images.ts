@@ -92,7 +92,7 @@ export const compressImage: ToolDefinition = {
   phase: 2,
   slugs: slugsOf('compress-image'),
   group: 'optimise',
-  related: ['resize-image', 'convert-image', 'compress', 'images-to-pdf'],
+  related: ['resize-image', 'convert-image', 'compress', 'images-to-pdf', 'zip'],
   next: ['images-to-pdf', 'convert-image'],
   accepts: ['image/*'],
   multiFile: true,

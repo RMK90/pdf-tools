@@ -144,7 +144,7 @@ function Email({
           }))}
         />
       ) : (
-        <p class="hint">{says('nothingSmaller')}</p>
+        <p class="hint">{says(fits ? 'nothingSmaller' : 'nothingToShrink')}</p>
       )}
     </>
   );

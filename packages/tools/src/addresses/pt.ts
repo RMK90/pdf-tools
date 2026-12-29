@@ -66,5 +66,6 @@ export const pt: Addresses = {
   'crop-image/us-visa': 'foto-visto-americano',
   redact: 'tarjar-pdf',
   inspect: 'ver-metadados-pdf',
+  zip: 'pdf-para-zip',
   about: 'sobre',
 };

@@ -21,7 +21,7 @@ export const compress: ToolDefinition = {
   id: 'compress',
   slugs: slugsOf('compress'),
   group: 'optimise',
-  related: ['compress-to-size', 'merge', 'split', 'protect'],
+  related: ['compress-to-size', 'merge', 'split', 'protect', 'zip'],
   next: ['protect', 'merge'],
   options: z.strictObject({
     preset: z.enum(['light', 'balanced', 'strong']).default('balanced'),
@@ -48,7 +48,7 @@ export const compressToSize: ToolDefinition = {
   id: 'compress-to-size',
   slugs: slugsOf('compress-to-size'),
   group: 'optimise',
-  related: ['compress', 'split', 'resize-image', 'delete-pages'],
+  related: ['compress', 'split', 'resize-image', 'delete-pages', 'zip'],
   next: ['protect', 'merge'],
   options: z.strictObject({
     target: z.int().min(1).max(500_000).default(1),

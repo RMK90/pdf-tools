@@ -1,0 +1,123 @@
+import type { LocalContent } from '../types.ts';
+
+const plural = (one: string, other: string) => ({ one, many: other, other });
+
+export const zip: LocalContent = {
+  page: {
+    title: 'Da PDF a ZIP gratis - comprimere file online',
+    description:
+      "Converti da PDF a ZIP o riunisci file di ogni tipo in uno solo. Aggiungi una password o fai stare lo ZIP in un'email. Gratis e senza caricare nulla.",
+    h1: 'Da PDF a ZIP',
+    intro:
+      "Riunisci PDF, foto, documenti e qualsiasi altro file in un solo ZIP. Puoi comprimere file ZIP con password, oppure farli stare in un'email.",
+    howTo: [
+      'Aggiungi i tuoi file, di ogni tipo.',
+      'Scegli una password, se ti serve.',
+      'Fai clic su Crea ZIP e scaricalo.',
+    ],
+    faq: [
+      {
+        question: 'Che cosa non può fare uno ZIP?',
+        answer:
+          'Da solo non riduce quasi per nulla PDF e foto, che sono già compressi. E non nasconde i nomi dei file: chiunque li vede, anche con una password.',
+      },
+      {
+        question: 'Quale password scelgo?',
+        answer:
+          'Quella forte (AES-256) per tutto ciò che è privato. Windows non la apre da solo: serve un programma come 7-Zip. Quella debole si apre in Windows 10, ma si può violare.',
+      },
+      {
+        question: "Come faccio stare lo ZIP in un'email?",
+        answer:
+          "In “Altre opzioni” scegli il limite della tua posta. PDF e foto perdono qualità d'immagine finché lo ZIP ci sta. Il resto non cambia. Se non ci sta, lo vieni a sapere.",
+      },
+      {
+        question: 'I miei file vengono caricati su un server?',
+        answer: 'No. Lo ZIP si crea sul tuo dispositivo, e la password resta lì.',
+      },
+    ],
+    goodToKnow: [
+      "La posta può ingrandire gli allegati del 37% lungo il percorso. Per un'email di 25 MB, quindi, lo ZIP ha al massimo 18,2 MB.",
+      'Sul telefono, uno ZIP con password forte richiede una app. Sul Mac può servire un programma come Keka.',
+      'I dati nascosti vengono tolti da PDF, JPG, PNG e WebP. File di Word, video e altri non vengono esaminati.',
+      'I file con lo stesso nome ricevono un numero, come report (2).pdf.',
+      'Fino a 1000 file e 500 MB alla volta. Aggiungi i file, non le cartelle.',
+    ],
+  },
+  name: 'Creare uno ZIP',
+  summary: 'Riunisce i file in uno ZIP, con password se vuoi.',
+  keywords: [
+    'comprimere file zip con password',
+    'comprimere file',
+    'creare zip',
+    'zippare',
+    'allegato email',
+    'archivio',
+    'aes',
+    '7-zip',
+  ],
+  labels: {
+    start: 'Crea ZIP',
+    working: 'Compressione e controllo…',
+    done: 'Il tuo ZIP è pronto',
+    options: {
+      password: {
+        label: 'Password',
+        choices: { none: 'Nessuna password', strong: 'Password forte', weak: 'Password debole' },
+        hints: {
+          none: 'Chiunque può aprirlo.',
+          strong: 'AES-256. Windows non la apre da solo: serve un programma come 7-Zip.',
+          weak: 'Si apre in Windows 10 senza altri programmi, e Windows 11 può rifiutarla. Si può violare: non va bene per file privati.',
+        },
+      },
+      email: {
+        label: "Fallo stare in un'email",
+        choices: {
+          off: 'Qualsiasi dimensione',
+          '10': '10 MB',
+          '20': '20 MB',
+          '25': '25 MB',
+          other: 'Altra dimensione',
+        },
+      },
+      megabytes: { label: "Dimensione dell'email in MB" },
+      clean: { label: 'Prima togli i dati nascosti dai PDF e quelli della fotocamera dalle foto' },
+    },
+    says: {
+      letters: 'Usa solo lettere inglesi, cifre e segni, al massimo 99.',
+      leftTitle: 'Alcuni file hanno ancora i dati nascosti',
+      leftWhy:
+        "Non c'è ancora nessuno ZIP. Non è stato possibile togliere i dati nascosti da questi file:",
+      'why-locked': 'Serve una password per aprirlo.',
+      'why-signed': 'Ha una firma digitale, che una copia modificata perderebbe.',
+      'why-kind': 'Con questo tipo di immagine qui non è possibile.',
+      'why-refused': 'Non è stato possibile creare una copia senza dati nascosti.',
+      leaveOut: plural('Lascia fuori questo file', 'Lascia fuori questi file'),
+      asTheyAre: plural("Includilo così com'è", 'Includili così come sono'),
+      packed: plural('{count} file, {size} in tutto', '{count} file, {size} in tutto'),
+      'opens-none': 'Windows, macOS, iPhone e Android lo aprono senza altri programmi.',
+      'opens-strong':
+        'Con password forte. Per aprirlo, Windows ha bisogno di un programma come 7-Zip e un telefono di una app.',
+      'opens-weak':
+        'Con password debole. Windows 10 e macOS lo aprono senza altri programmi. Si può violare, quindi non farci affidamento.',
+      fits: "Ci sta in un'email di {limit}.",
+      tooLarge:
+        "Non ci sta in un'email di {limit}. Dovrebbe avere al massimo {room}, e ha {size}. Invia meno file alla volta.",
+      smaller: plural('{count} file è stato ridotto', '{count} file sono stati ridotti'),
+      change: 'Da {before} a {after}, {saving} in meno',
+      nothingSmaller: 'Nessun file ha dovuto essere ridotto.',
+      nothingToShrink: 'Nessuno dei file si è potuto ridurre.',
+      cleaned: plural(
+        '{count} PDF o immagine è stato esaminato, e i dati nascosti trovati sono stati tolti.',
+        '{count} PDF e immagini sono stati esaminati, e i dati nascosti trovati sono stati tolti.',
+      ),
+      others: plural(
+        '{count} file di altro tipo non è stato esaminato. Può contenere dati nascosti.',
+        '{count} file di altro tipo non sono stati esaminati. Possono contenere dati nascosti.',
+      ),
+      packedAsTheyWere: 'Inclusi con i loro dati nascosti',
+      wereLeftOut: 'Lasciati fuori',
+    },
+  },
+  variants: {},
+};
