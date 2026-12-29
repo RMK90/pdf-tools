@@ -19,7 +19,7 @@ It joins two engines that have documents of their own: `docs/tools/recognition.m
 - The sizes are written in `languageBytes`, since they are shown before anything is loaded. A test compares them with the files. Arabic counts the French data too, which reads its numbers.
 - For the same reason `ocr` is in no other tool's `next`: going on with a result would load a language while a document is held. Other tools name it under `related`, and that link opens the page anew.
 
-**On a slow line** the panel says "Loading…". A file that is chosen before the language has arrived waits, unopened, and the tool says so. It starts by itself afterwards. If loading fails, the file stays and there is "Try again": only a person can tell when the line is back.
+**On a slow line** the panel says "Loading…". A file that is chosen before the language has arrived waits, unopened, and the tool says so. It starts by itself afterwards. A file of it that brings no byte for 15 seconds, or breaks off, is asked for once more by itself, as for every tool (`packages/pdf-core/src/load-file.ts`). Then the file stays and there is "Try again". If the engine is lost as well, one button asks for both.
 
 ## From the file to the result
 
@@ -61,4 +61,4 @@ Accurate, perfect, exact, every language, and handwriting as something it reads.
 - `e2e/ocr.spec.ts`: the whole tool, with nothing fetched after the file. Helpers are in `e2e/scan-ui.ts`, scans in `fixtures/scans.ts`.
 - `read-scan.test.ts`, `languages.test.ts` and `workspace.test.ts`. A refused check is tested there alone: no file is known that leads to it.
 - Tests that go through all tools choose a file and wait for the main button. This tool has none, so they treat it apart: search for `'ocr'` in `e2e/`.
-- `pnpm bench:tools ocr` measures one page and twelve, in every browser. "Open" is 0 there: opening is part of the work.
+- `pnpm bench:tools ocr` measures one page and twelve, in every browser. "Open" is 0 there: opening is part of the work. In S40, alone on the computer, one page took 650 ms in Chromium, 638 in Firefox and 702 in WebKit, and twelve pages 2.3, 2.7 and 2.6 seconds. The longest stall was 43 ms.
