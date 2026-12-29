@@ -40,14 +40,14 @@ export function wordPdf({ isArabic = false } = {}): Uint8Array<ArrayBuffer> {
   }
 }
 
-/** A table without a line, whose cells only stand under each other. */
+/** A table without a line and without figures, whose cells only stand under each other. It becomes text. */
 function looseTablePdf(): Uint8Array {
   const rows = [
-    ['Month', 'Visitors', 'Books'],
-    ['March', '4210', '812'],
-    ['April', '3975', '790'],
-    ['May', '4102', '805'],
-    ['June', '3880', '761'],
+    ['Day', 'Room', 'Who comes'],
+    ['Monday', 'Reading room', 'Schools'],
+    ['Tuesday', 'Garden room', 'Parents'],
+    ['Thursday', 'Reading room', 'Students'],
+    ['Friday', 'Hall', 'Everyone'],
   ];
   const shows = rows.flatMap((cells, row) =>
     cells.map(
@@ -57,7 +57,7 @@ function looseTablePdf(): Uint8Array {
   );
   const pdf = new PdfBuilder();
   pdf.addPage({
-    text: ['The rooms were open in all of these months, and this is what was counted at the door.'],
+    text: ['The rooms were open in all of these months, and this is who came on which day.'],
     content: shows.join('\n'),
   });
   return pdf.build();
