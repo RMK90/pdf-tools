@@ -24,3 +24,9 @@ THIRD_PARTY_NOTICES
 
 # Public files for measuring the tool "inspect", see scripts/public-files
 /public-files/
+
+# The nine Arabic paragraphs beside the pictures of their pages, to be checked by a person (S38).
+/arabic-check/
+
+# Engines, models and files that the studies fetch, see scripts/spikes.
+/spike-files/

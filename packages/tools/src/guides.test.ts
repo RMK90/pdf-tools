@@ -30,13 +30,10 @@ test('a guide for staging only is not on the public site', () => {
   const waiting = [{ ...guide, stagingOnly: true as const }];
   expect(publishedGuides(waiting, 'production')).toEqual([]);
   expect(publishedGuides(waiting, 'staging')).toEqual(waiting);
-  const { id, slugs, tools: own, checked } = guide;
-  const ready = { id, slugs, tools: own, checked };
-  expect(publishedGuides([ready], 'production')).toEqual([ready]);
 });
 
-test('the first guide waits for the planning chat', () => {
-  expect(publishedGuides(guides, 'production')).toEqual([]);
+test('the first guide is on the public site', () => {
+  expect(publishedGuides(guides, 'production').map(({ id }) => id)).toEqual(['pdf-metadata']);
 });
 
 test('each guide belongs to tools that there are, and says when it was checked', () => {

@@ -7,7 +7,6 @@ export const guides: readonly GuideDefinition[] = [
     slugs: slugsOf('guides/pdf-metadata'),
     tools: ['inspect', 'metadata', 'redact'],
     checked: '2026-12-29',
-    stagingOnly: true,
   },
 ];
 

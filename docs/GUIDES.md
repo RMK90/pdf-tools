@@ -1,6 +1,6 @@
 # Guides
 
-Articles built on what we measured ourselves, since S37 (D-186). They stand under `/en/guides/` and `/ar/أدلة/`. The first waits on staging until the planning chat has read it.
+Articles built on what we measured ourselves, since S37 (D-186). They stand under `/en/guides/` and `/ar/أدلة/`. The first is public since S38, after the planning chat read it in both languages.
 
 ## Rules
 
