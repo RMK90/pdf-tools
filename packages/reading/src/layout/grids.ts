@@ -89,8 +89,9 @@ export interface GridTable {
 
 /** A frame around a page has few cells with much text. A table is not read through that. */
 const FRAME = 500;
-/** Lines that belong to no table cut through words. Two such cuts are chance. */
+/** Lines that belong to no table cut through words. Two such cuts are chance, but not among a few letters. */
 const CUTS = 2;
+const CUT_SHARE = 0.04;
 
 /** The lines of a map or of a chart make more than any table has on a page. */
 const MOST_CELLS = 4000;
@@ -120,6 +121,7 @@ export function tableIn(grid: Grid, clusters: readonly Cluster[]): GridTable | u
     }
     last = { one, cell };
   }
+  if (cuts > clusters.filter(isInk).length * CUT_SHARE) return undefined;
   const isUsed = (cell: number) => texts[cell]?.some(isInk) === true;
   let field = Array.from({ length: rows }, (_, row) =>
     Array.from({ length: columns }, (__, column) => ownerOf(row * columns + column)),

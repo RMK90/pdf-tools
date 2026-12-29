@@ -326,6 +326,20 @@ describe('a table that no line shows', () => {
     ]);
   });
 
+  test('lines that part the letters of a name on a map are no table', () => {
+    const rules = [
+      ...[100, 110, 120, 131].map((x): Box => [x, 95, x + 1, 125]),
+      ...[95, 109, 125].map((y): Box => [100, y, 131, y + 1]),
+    ];
+    const letters = [
+      ...line('SG', 97, 101),
+      ...line('S', 97, 128),
+      ...line('K', 112, 101),
+      ...line('I', 112, 119),
+    ];
+    expect(blocksOf(page(letters, { rules })).filter(({ kind }) => kind === 'table')).toEqual([]);
+  });
+
   test('text before and after it stays text', () => {
     expect(
       texts(
