@@ -107,12 +107,40 @@ Some files store the bracket that is seen in an Arabic line, others the one that
 
 1,015 lines on 403 of the 4,294 pages changed. Counted by brackets that find the other half on their page: 395 pages better, 4 the same, 4 worse. The 8 were looked at, and about every tenth line of the others. In the lists of sources of the FAO, some lines mix both kinds, and there a square bracket can still be the wrong one.
 
+## Labels for copying
+
+A program can put a label (`ActualText`) around signs, with the letters they stand for. Labels are often wrong or repeat a whole word, so the tables of the fonts decide, and a label counts only where they say nothing (`packages/pdf-core/src/text/labels.ts`):
+
+- What the label and the tables both say is taken off at either end. **All signs that are left must have no entry**, or one that says nothing. Then the rest of the label is their letters, in the room of these signs.
+- If only some of them have no entry, the label is left aside. A label never overrules a table.
+- The signs and the labels are counted in the content of the page, and the engine says where each sign stands. Where both counts differ, as on a page with a hidden layer, no label counts.
+- Nothing of this runs on a page whose letters are all known.
+
+Right words of 148, pages of `scripts/spikes/arabic-printed/` printed by Chromium:
+
+| Font | Before | Now |
+| --- | --- | --- |
+| Noto Naskh Arabic, whole or parts | 24 | 75 |
+| Amiri, whole and parts | 146, 148 | the same |
+| Cairo, whole or parts | 148 | the same |
+
+**Why not more:** Noto Naskh draws ج as ح, whose table says ح, and a dot, whose table says nothing. The label says ج, and would overrule ح. If a label could also complete a letter that differs from its own only by dots, it would be 142 and 144 words. Tried, not built: on a page with vowel marks it took some of them away, and it bends the rule.
+
+**In the public files** two pages of 4,294 read differently (`cb4474ar`, 197 and 203), both better: labels name spaces that had come as signs for "unknown". Shadda with a vowel, which Chromium writes as one sign without an entry, is read by its label too.
+
+**Who else reads labels: nobody.** `lettersOf` leaves them aside as before, and `namedLettersOf` is for this tool alone.
+
+- `redact` finds words, looks for them elsewhere and compares the other pages before and after with `wordsOf`. A redacted file has no labels any more, so with labels every such page would seem changed. It finds and checks what it did. A test in `words.test.ts` holds this.
+- `compare` uses the same words. Letters without an entry stay "unknown" to it on both sides, so a word that changed only in them shows in the pictures of the pages, not in the words.
+- `inspect` has its own reading, of what the pages do not show, and is as it was.
+- The reader for Word has its own walk and does not ask labels yet.
+
 ## Limits
 
 The page of the tool names the first four.
 
 - Scans have no text. Pages without text are named, and a file without any gives no file.
-- Vowel marks: Chromium writes shadda with a vowel as a sign without a meaning. In files that draw a line from the left with its marks first, the engine finds the first mark at the end of the line above.
+- Vowel marks: in files that draw a line from the left with its marks first, the engine finds the first mark at the end of the line above.
 - A heading that is half in each language can come in the wrong order: the page does not say which half is first.
 - A small table without lines, with two columns of words, can be read one column after the other. See "Columns".
 - A large first letter, or a large sign in front of several lines, can draw two of those lines into one, with their letters mixed. The reader for Word parts them (`withInitials` in `packages/reading/src/layout/page.ts`), this one does not yet.
