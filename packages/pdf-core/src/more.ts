@@ -1,3 +1,4 @@
+import { documentBlocks } from './blocks/index.ts';
 import { comparePdfs } from './compare/index.ts';
 import { cleanCopy, factsOf, lookAtPages } from './inspect/index.ts';
 import { redactPdf } from './redact/index.ts';
@@ -10,6 +11,7 @@ export const more = {
   arabicReport,
   cleanCopy,
   comparePdfs,
+  documentBlocks,
   factsOf,
   lookAtPages,
   redactPdf,

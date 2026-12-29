@@ -1,5 +1,6 @@
 import type {
   Comparison,
+  DocumentBlocks,
   ShareBox,
   CompressSettings,
   Forbidden,
@@ -37,6 +38,7 @@ import type {
   TextState,
   Thing,
 } from '@pdf-tools/pdf-core';
+import { linesOfBlocks } from './block-lines.ts';
 import { snapshotPdf, type PdfSnapshot } from './snapshot.ts';
 
 /** What the suite needs from an engine. Fits the one in a worker and one that is called directly. */
@@ -64,6 +66,7 @@ export interface SuiteEngine {
     id: DocumentId,
     recognised: RecognisedText,
   ) => TextLayer | Promise<TextLayer>;
+  readonly documentBlocks: (id: DocumentId) => DocumentBlocks | Promise<DocumentBlocks>;
   readonly cleanCopy: (id: DocumentId, choices: readonly Thing[]) => CleanCopy | Promise<CleanCopy>;
   readonly merge: (
     ids: readonly DocumentId[],
@@ -170,6 +173,8 @@ export type Operation =
   | { readonly type: 'repair-arabic' }
   /** The result is read again, as "pdf-to-text" does. */
   | { readonly type: 'text-layer'; readonly recognised: RecognisedText }
+  /** Makes no file. The input is looked at, with the blocks that its pages have. */
+  | { readonly type: 'blocks' }
   /** The input may be too damaged for "open". */
   | { readonly type: 'repair' }
   | {
@@ -285,6 +290,13 @@ export async function runOperation(
     );
     return { snapshot: { ...snapshot, read, layered }, picture };
   }
+  if (operation.type === 'blocks') {
+    const blocks = linesOfBlocks(await engine.documentBlocks(first));
+    const [input] = inputs;
+    const file = new Blob([input?.bytes ?? new Uint8Array()]);
+    const { snapshot, picture } = await finish(engine, file, input?.password);
+    return { snapshot: { ...snapshot, blocks }, picture };
+  }
   // Looked at as they are: saving them again would change their protection.
   if (operation.type === 'protect')
     return finish(engine, await engine.protect(first, operation), operation.password);
@@ -372,6 +384,7 @@ async function resultOf(
         | 'inspect'
         | 'repair-arabic'
         | 'text-layer'
+        | 'blocks'
         | 'parts'
         | 'parts-by-size';
     }

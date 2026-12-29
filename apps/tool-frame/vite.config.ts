@@ -145,9 +145,12 @@ function hostingFiles(): Plugin {
   };
 }
 
+/** What is built beside the site, by mode. No tool leads to text recognition yet, so a page tries it. */
+const labPages = { bench: ['bench.html'], golden: ['golden.html', 'recognise.html'] };
+
 export default defineConfig(({ mode }) => {
   // Pages for measuring and testing the engine. They are built apart and never deployed.
-  const labPage = ['bench', 'golden'].find((name) => name === mode);
+  const labPage = (['bench', 'golden'] as const).find((name) => name === mode);
   return {
     plugins: [
       byLanguage(WORDS, 'loadWords', (locale) => ({
@@ -190,7 +193,7 @@ export default defineConfig(({ mode }) => {
       // The policy allows files of our own origin only, so nothing is turned into a data: URL.
       assetsInlineLimit: 0,
       modulePreload: false,
-      ...(labPage === undefined ? {} : { rolldownOptions: { input: `${labPage}.html` } }),
+      ...(labPage === undefined ? {} : { rolldownOptions: { input: labPages[labPage] } }),
     },
   };
 });

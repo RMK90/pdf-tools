@@ -100,3 +100,13 @@ test('a page that is a little askew counts as straight', () => {
   const page = mupdf.Document.openDocument(bytes, 'application/pdf').loadPage(0);
   expect(new Set(lettersOf(page).map(({ turn }) => turn))).toEqual(new Set([0]));
 });
+
+test('text that the page slants keeps its spaces', () => {
+  const slanted = (slant: number, y: number) =>
+    `BT /F1 12 Tf 1 0 ${String(slant)} 1 50 ${String(y)} Tm (It is a slanted line, 1.5 of it) Tj ET `;
+  // As browsers slant a font that has no italics, and as far as some covers do, to either side.
+  const { pages } = read(
+    pageWith([0.25, 0.6, -0.4].map((own, at) => slanted(own, 200 - at * 40)).join('')),
+  );
+  expect(pages[0]).toBe(Array(3).fill('It is a slanted line, 1.5 of it').join('\n'));
+});

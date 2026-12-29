@@ -2,15 +2,19 @@ import type { TestDocument } from '../../scripts/competitor/documents.ts';
 
 /**
  * Texts that the rules of packages/reading were not made with. All of it is made up. "first" is the set
- * of S21, after which one rule was corrected. "second" was written before the rules of S22 were.
+ * of S21, after which one rule was corrected. "second" was written before the rules of S22 were, "third"
+ * before those of S39: columns that begin with short headings, and letters that the page slants.
  */
 export type ReadingText = Pick<TestDocument, 'blocks' | 'direction'>;
 
 const heading = (text: string) => ({ type: 'heading', text }) as const;
 const text = (value: string) => ({ type: 'text', text: value }) as const;
+/** In a column, "# " begins a heading, and "/ " a paragraph in italics. */
+const columns = (one: string[], other: string[]) =>
+  ({ type: 'columns', columns: [one, other] }) as const;
 const table = (...rows: string[][]) => ({ type: 'table', rows }) as const;
 
-export const unseenTexts: Readonly<Record<'first' | 'second', readonly ReadingText[]>> = {
+export const unseenTexts: Readonly<Record<'first' | 'second' | 'third', readonly ReadingText[]>> = {
   first: [
     {
       direction: 'rtl',
@@ -97,6 +101,90 @@ export const unseenTexts: Readonly<Record<'first' | 'second', readonly ReadingTe
         ),
         text(
           'Next call: Tuesday at 14:00, +962 6 555 0142. Please read annex B-3 before; it is 12 pages long.',
+        ),
+      ],
+    },
+  ],
+  third: [
+    {
+      direction: 'rtl',
+      blocks: [
+        heading('نشرة الحي، العدد 14'),
+        columns(
+          [
+            '# الحديقة',
+            'أعيد افتتاح الحديقة العامة يوم السبت الماضي بعد أعمال استمرت 8 أشهر، وزرعت فيها 240 شجرة جديدة.',
+            'تفتح الأبواب من الساعة 7:30 صباحا حتى العاشرة مساء، والدخول مجاني للجميع طوال أيام الأسبوع.',
+            '# المكتبة',
+            'وصلت إلى المكتبة كتب جديدة للأطفال، ويمكن استعارة ثلاثة منها لمدة أسبوعين.',
+          ],
+          [
+            'تجتمع لجنة الحي في أول يوم أحد من كل شهر، ويستطيع كل ساكن أن يحضر الاجتماع وأن يقدم اقتراحا مكتوبا.',
+            '# الطرق',
+            'يبدأ إصلاح الشارع الرئيسي في 03/09/2026، وتتحول الحافلات رقم 12 و15 إلى شارع البحر حتى نهاية العمل.',
+            '/ يرجى من السكان عدم إيقاف السيارات على جانبي الشارع خلال هذه الفترة من الصباح حتى المساء.',
+          ],
+        ),
+      ],
+    },
+    {
+      direction: 'ltr',
+      blocks: [
+        heading('Harbour walk'),
+        text('A leaflet for visitors who have about two hours and like to go on foot.'),
+        columns(
+          [
+            '# Start',
+            'Begin at the old customs house, which was built in 1874 and holds a small museum on its ground floor.',
+            'Turn left behind it and follow the wall until you see the green light at the end of the pier.',
+            '# Boats',
+            'The ferry leaves every 40 minutes. A ticket costs 3.50 and is sold on board.',
+          ],
+          [
+            '# Food',
+            'Two cafes stand beside the fish market. The smaller one opens at 6:15, when the first boats return.',
+            '/ In winter both of them are closed on Mondays, and the market ends one hour earlier than in summer.',
+            '# Rain',
+            'If the weather turns, the covered arcade behind the market leads back to the station in ten minutes.',
+          ],
+        ),
+      ],
+    },
+    {
+      direction: 'ltr',
+      blocks: [
+        heading('Tools to borrow'),
+        table(
+          ['Tool', 'What to know before you take it home'],
+          ['Drill', 'Comes with two batteries and a charger'],
+          ['Ladder', 'Reaches up to 4 metres, needs two people'],
+          ['Saw', 'Please bring it back clean and dry'],
+          ['Pump', 'Only for water, never for oil or paint'],
+        ),
+        columns(
+          [
+            'Everything on this list can be kept for one week. After that a reminder is sent, and after two more weeks the deposit is used.',
+          ],
+          [
+            '# Deposit',
+            'It is 20 for small tools and 50 for the large ones, paid in cash and given back at once.',
+          ],
+        ),
+      ],
+    },
+    {
+      direction: 'rtl',
+      blocks: [
+        heading('شروط الاستعارة'),
+        columns(
+          [
+            '/ تبقى الأدوات ملكا للجمعية، ولا يجوز إعارتها لشخص آخر من دون موافقة مكتوبة من المكتب.',
+            'من يتأخر أكثر من 10 أيام يدفع غرامة قدرها 2.50 دينار عن كل يوم، ولا يستعير شيئا قبل أن يدفعها.',
+          ],
+          [
+            '# الاتصال',
+            'المكتب مفتوح من الأحد إلى الخميس، ورقم الهاتف 04-555-0178. لا نرد على الرسائل يوم الجمعة.',
+          ],
         ),
       ],
     },
