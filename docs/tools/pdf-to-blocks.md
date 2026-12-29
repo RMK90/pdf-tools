@@ -2,7 +2,7 @@
 
 What the writer of a Word file needs from a PDF. **Nothing on the site uses it yet.** The contract between the two is `packages/reading/src/blocks.ts`. The study before it: `docs/studies/pdf-to-word.md`.
 
-Code: `packages/reading/src/layout/` (the rules, which know nothing of PDF files) and `packages/pdf-core/src/blocks/` (letters, lines, pictures and tags, from the engine). The engine calls it `documentBlocks`. Tests: `packages/reading/test/layout.test.ts`, `packages/pdf-core/src/blocks/blocks.test.ts` and the golden cases `blocks-*`.
+Code: `packages/reading/src/layout/` (the rules, which know nothing of PDF files) and `packages/pdf-core/src/blocks/` (letters, lines, pictures and tags, from the engine). The engine calls it `documentBlocks`. Tests: `packages/reading/test/layout.test.ts` and `free-tables.test.ts`, `blocks.test.ts` and `drawn-twice.test.ts` in `packages/pdf-core/src/blocks/`, and the golden cases `blocks-*`.
 
 ## The way of a document
 
@@ -18,30 +18,47 @@ Code: `packages/reading/src/layout/` (the rules, which know nothing of PDF files
 
 ## Tables
 
-- A table is a table only with tags, or with lines around every cell. Shaded rows count as lines.
-- Any other is paragraphs with tabs, one for each row, and the page has the note `table-as-text`.
+A table is found in three ways, in this order:
+
+1. **By the tags** of the file.
+2. **By lines** around its cells. Shaded rows count as lines. Many tables have lines only around groups of rows, or between some of the columns: where the words show more rows or columns than the lines, the words decide (`refine.ts`).
+3. **By the places of the words** alone (`free-tables.ts`, `figures.ts`):
+   - There are three rows or more of figures, and between their columns is room all the way down. One row in ten may break it.
+   - At least one column has names, or the figures fill an even grid of three columns or more.
+   - The lines above the rows are the head, if they stand over the columns. A name over several columns becomes one cell over them.
+   - A line without figures belongs to the row it is nearest to. If it is as far away as a row, it is the name of a group.
+   - In an Arabic table the first column is the right one.
+
+What looks like a table and is none: contents (its pages go up, Roman ones too), numbers that only count the rows, the scale and the bars of a chart, long prose in two columns, names without figures, a form (a page with fields has no tables found by places), and lines that cut through the words of a map.
+
+- What is left are paragraphs with tabs, one for each row, and the page has the note `table-as-text`. It means "rows on this page look like a table, and are lines with tabs". The same page can have real tables too: 66 of the 531 pages with the note do.
+- A false table is worse than text with tabs (D-193), so in doubt there is none.
 - More than 4,000 cells are the net of a map or a chart, and no table.
+
+## Text that is drawn twice
+
+Some files draw a text twice, a little apart, to make it bold or give it a shadow. `packages/pdf-core/src/blocks/drawn-twice.ts` takes the second drawing away before anything else reads the letters. Only a run counts: three letters or more with the same step to the same letters before, to the end of the word. So "ll" and "لل" stay, and so do two numbers that cover each other in part. `node scripts/spikes/word/drawn-twice.ts` lists what goes: 6,943 letters on 36 pages of 10 public files.
 
 ## Pictures
 
 - Each is drawn by itself, turned and cut as on the page, with every dot it has, up to 2,400 on the longer side.
 - PNG if it has holes or at most 256 colours, otherwise JPEG at 92. The same picture is kept once.
-- Left out: pictures under 12 points, and one that covers half of the page or more with over 20 letters on it.
+- Left out: pictures under 12 points, and one that covers half of the page or more with 100 letters or more on it. With fewer it is a scan with a stamp, and stays.
 - Charts that are drawn with lines are no pictures. Only their words come.
 
 ## No letter goes unsaid
 
-Every letter of a page is in a block or in `leftOut`. `scripts/spikes/word/reader.ts` counts it with the letters as the engine gives them, on the 56 public files and the 4 made ones: 4,302 pages, 1,842 of them read by their tags.
+Every letter of a page is in a block or in `leftOut`, but for the second drawing of a text. `scripts/spikes/word/reader.ts` counts it with the letters as the engine gives them, on the 56 public files, the 7 files of Arabic tables and the 4 made ones: 4,772 pages, 2,178 of them read by their tags.
 
 | | |
 | --- | --- |
-| Letters | 9,576,481 |
-| Missing | 18, on 6 pages |
-| Too many | 143, on 27 pages of 5 files |
+| Letters | 10,293,237 |
+| Missing | 46, on 8 pages of 5 files |
+| Too many | 20, on 11 pages of 5 files |
 | Pages that break the contract (`blocksProblems`) | 0 |
 
-- 14 of the 18 are drawn twice at the same place, in three Arabic files, and come once. The other 4 are signs over each other in the text layer of a NASA scan.
-- Those that are too many are labels of charts and words drawn twice, a little further apart than the count takes for one.
+- **36 of the 46 are real letters, on page 2 of the population estimates of Jordan**: "ف" for "في". Their font sets the last letter without width and a third of its size off the line, and `giveToOwner` in `packages/reading/src/clusters.ts` finds no owner for it. `pdf-to-text` uses the same function.
+- The others are one to four letters on a page: signs over each other in the text layer of a NASA scan, page numbers that are drawn twice, and labels of charts.
 
 ## How right it is
 
@@ -52,17 +69,17 @@ The 20 files of the study, beside its prototype with tags first. The rules were 
 | | Ten Arabic: prototype | Now | Ten others: prototype | Now |
 | --- | --- | --- | --- | --- |
 | Beginnings of blocks | 130 of 138 | 134 | 121 of 128 | 127 |
-| Too many | 14 | 3 | 10 | 7 |
+| Too many | 14 | 3 | 10 | 6 |
 | Order | 120 of 128 | 123 | 103 of 105 | 104 |
 | Headings, and wrong ones | 22 of 30, 1 | 22, 1 | 24 of 33, 2 | **23, 3** |
 | Items | 33 of 36 | 36 | 9 of 9 | 9 |
-| Tables, and right ones | 1 of 1, 1 | 1, 1 | 8 of 8, 7 | **5, 5** |
+| Tables, and right ones | 1 of 1, 1 | 1, 1 | 8 of 8, 7 | **6, 5** |
 | False tables | 0 | 0 | 1 | 0 |
 | Right to left | 120 of 130 | 134 of 134 | | |
 
 The two rows that are worse:
 
-- **Tables.** The two of PLOS and the one of the consumer prices have no lines around their cells. They come as text with tabs, on purpose.
+- **Tables.** Two of the eight are not found and one has other rows or columns than `truth.json` says.
 - **Headings.** "II. The Federation and the Länder" is a plain paragraph in the tags of the Basic Law, and its number makes it an item of a list. On the page of the consumer prices two more short bold lines are taken for headings.
 
 **Pages that the rules had not seen** are the more honest numbers: four of every public file, `unseen.ts`. Do places alone say what the tags say? Tags are not always right, so this is agreement and not truth. The two columns do not have quite the same pages, since each reader used tags where it could:
@@ -70,13 +87,26 @@ The two rows that are worse:
 | Pages without form fields | Prototype, 101 pages | Now, 105 pages |
 | --- | --- | --- |
 | Beginnings | 1,221 of 1,388 (88%) | 1,295 of 1,435 (90%) |
-| Too many | 351 | 316 |
+| Too many | 351 | 299 |
 | Order | 1,184 of 1,293 (92%) | 1,233 of 1,335 (92%) |
 | Headings, and wrong ones | 165 of 194, 102 | 165 of 193, 59 |
 | Items | 330 of 403 (82%) | 341 of 416 (82%) |
-| Tables, right ones, false ones | 21 of 37, 3, 32 | 20 of 41, 10, 5 |
+| Tables, right ones, false ones | 21 of 37, 3, 32 | 28 of 41, 14, 6 |
 | Right to left | 177 of 177 | 178 of 178 |
-| Letters lost, all pages | 3,752 of 460,318 | 0 of 465,281 |
+| Letters lost, all pages | 3,752 of 460,318 | 0 of 465,150 |
+
+**Tables on every page that has them in its tags**, read by places alone and held against the tags (`tables/agree.ts`). It counts pairs of neighbouring cells. Again agreement, not truth:
+
+| | S39, with the two faults of S40 mended | Tables by places |
+| --- | --- | --- |
+| Pairs of the tags that are found | 13.0% of 186,477 | 80.3% of 186,482 |
+| Pairs found that the tags have | 44.9% of 54,018 | 89.1% of 168,136 |
+| Pages with nine in ten, with some, with none | 68, 266, 349 | 284, 296, 103 |
+| Pages with a table that the tags do not have | 74 | 94 |
+
+**Eight Arabic tables** of `truth.json` (`tables/score.ts`): 1,172 of 1,404 cells right by places alone and 1,158 with the tags. Before the rules for tables it was 491 by places.
+
+**Pages whose tables changed:** 210 pages in 10 files. Of each file up to six were looked at, evenly spread, 53 in all, by a model and not by a person: 44 right in their body, 1 wrong (columns run together), 8 false. All 8 false ones, seven charts and a page of prose with shaded links, had a false table before too. The heads are often imperfect: a small table of their own, or lines of text above.
 
 On 24 pages with form fields, places find 488 of 1,678 beginnings. **A form is not for this reader**, and its pages have the note `form`.
 
@@ -85,6 +115,8 @@ PDF_TOOLS_BLOCKS=<folder>
 node scripts/spikes/word/reader.ts <folder>
 node scripts/spikes/word/yardstick.ts --files
 node scripts/spikes/word/unseen.ts --pages
+node scripts/spikes/word/tables/agree.ts <folder>
+node scripts/spikes/word/tables/score.ts
 ```
 
 The first writes the blocks of every file into the folder and counts letters, in a few minutes. The others read them from there. `PDF_TOOLS_FILES` names the folder that has `public-files/` and `spike-files/`. `node scripts/spikes/word/time-blocks.ts` measures how long it takes, in about a minute, with nothing else at work.
@@ -92,12 +124,16 @@ The first writes the blocks of every file into the folder and counts letters, in
 ## Limits
 
 - **Arabic printed by a browser in a font that draws its dots by themselves**, such as Noto Naskh Arabic, comes with signs for "unknown". Only the labels for copying name those letters, and no reader of ours asks them yet (`docs/studies/arabic-printed.md`, "Proposal", 3).
-- Without tags, half of the tables of unseen pages are not found as tables.
+- Without tags, a third of the tables of unseen pages are not found as tables, and half of those that are found have other rows or columns than their tags say.
+- Two columns of a table that stand close together can come as one.
+- A chart drawn with lines, with labels in its fields, can still come as a small table. So can links with a shade behind them.
+- A table without figures and without lines is text.
+- What is filled into the fields of a form is not read.
 - A short bold line that is no heading is taken for one.
 - A header that stands on one page only stays in the text. A title that is repeated at the top of the next page is taken for a header.
 - The logo of a header stays, as a picture.
 - A picture made of several layers comes as several pictures.
 - The brackets ﴾ and ﴿ come as round ones.
-- In an Arabic table, a cell that holds only a number with a percent sign gives it as it is seen, "%8" for "8%". Found by the count of numbers and signs of S40: 11 of 14 on our own Arabic pages, 14 of 14 on the English ones.
-- 108 of 116,372 Arabic words of `cb4474ar` have fifteen letters or more, and most are several words without their spaces, a third of them on page 237.
+- An Arabic number with the letter of a note behind it, "٠‚٧٩٨أ", and one with groups of thousands inside a sentence can come reversed.
+- Some Arabic words come without the space between them: 57 of `cb4474ar` have fifteen letters or more (167 before S40). Most of these are now two texts that lie over each other.
 - Notes at the foot of a page are paragraphs at its end.
