@@ -223,3 +223,32 @@ Used for the study only, not in the product:
 | Source of MuPDF 1.28.6, read | - | AGPL-3.0 or commercial | https://github.com/ArtifexSoftware/mupdf |
 | Source of `extract`, commit `8750ac39`, read | - | not checked by itself | https://github.com/ArtifexSoftware/extract |
 | `python-docx` 1.2.0, `lxml` 6.0.2, `defusedxml` 0.7.1 | not noted | MIT, BSD-3-Clause, PSF | https://pypi.org |
+
+## S39: Reamkit, and Arabic tables
+
+### Reamkit 1.40.1
+
+Reamkit, tried in S38 for the other direction (`office-to-pdf.md`), also turns a PDF into a Word file. Over the same 20 files, with the same yardstick:
+
+| Ten Arabic files | Beginnings, of 138 | Too many | Order, of 128 | Headings, of 30 | Items, of 36 | Marked right to left | Table, of 1 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| MuPDF's Word file | 27 | 175 | 47 | 0 | 0 | none | 1, and 1 false |
+| Reamkit, places alone | 46 | 103 | 39 | 7, and 3 wrong | 0 | none | 1, and 7 false |
+| Reamkit, tags first | 41 | 115 | 34 | 4, and 2 wrong | 0 | none | 1, and 2 false |
+| **Prototype, tags first** | **135** | **9** | **120** | 22, and 1 wrong | 33 | 120 of 135 | 1 |
+
+| Ten others | Beginnings, of 128 | Too many | Order, of 105 | Headings, of 33 | Items, of 9 | Tables, of 8 |
+| --- | --- | --- | --- | --- | --- | --- |
+| MuPDF's Word file | 27 | 35 | 101 | 0 | 0 | 3, 1 right |
+| Reamkit, places alone | 114 | 63 | 102 | 8, and 2 wrong | 0 | 1, right, 16 false |
+| Reamkit, tags first | 122 | 64 | 102 | 9 | 0 | 4, all right, 11 false |
+| **Prototype, tags first** | 121 | 10 | 103 | 24, and 2 wrong | 9 | 8, 7 right, 1 false |
+
+Words that come out right, in per cent, in brackets also in the right order, places alone: `made-ar` 35 (25), constitution 0, A75/1 16, A76/4 62 (50), `ca9692ar` 62 (53), `cb4474ar` 73 (66), `p1ar` 71 (58), `M-618-a` 92 (23), WIPO 450 96, WIPO 909 22 (12), `made-en` 100.
+
+- **It is not usable for Arabic.** It writes no mark for right to left at all, neither here nor in four whole Arabic files, and most Arabic lines have their letters from last to first.
+- For English text it is about as good as the prototype at beginnings, and worse at headings, lists and false tables. Items keep their number as text.
+- Its licence would allow it: MIT, and so are its nine dependencies. It embeds the fonts of the PDF in the Word file where a flag in the font permits that. Whether a font's licence permits it too is another question, and we would not do it.
+- Where it is given pages, they were cut out of the file with their tags pruned to match, since it only converts whole files.
+
+`node scripts/spikes/word/reamkit.ts <folder with node_modules> <PDF_TOOLS_FILES>/spike-files/word/out`, then `yardstick.ts --files`. **So we go on with our own code.**

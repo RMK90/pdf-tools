@@ -130,6 +130,8 @@ const folders: Readonly<Record<string, string>> = {
   'MuPDF .docx, analyse': 'mupdf-analyse',
   'ours, places alone': 'ours-places',
   'ours, tags first': 'ours-tags',
+  'Reamkit, places alone': 'reamkit-places',
+  'Reamkit, tags first': 'reamkit-tags',
 };
 
 const add = (all: readonly Structure[]): Structure =>
@@ -182,7 +184,7 @@ for (const isArabic of [true, false]) {
       .filter((sample) => sample.isArabic === isArabic)
       .map((sample) => ({ sample, one: scoreStructure(truth.get(sample) ?? [], read(sample)) }));
     console.log(show(name, add(own.map(({ one }) => one))));
-    if (process.argv.includes('--files') && name.startsWith('ours'))
+    if (process.argv.includes('--files') && /^(?:ours|Reamkit)/.test(name))
       for (const { sample, one } of own) console.log(show(`    ${sample.name}`, one));
   }
 }
