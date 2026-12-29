@@ -1,6 +1,7 @@
 import { brokenArabicPdf, brokenKind } from '../fixtures/broken-arabic.ts';
 import { manyHiddenPdf } from '../fixtures/hidden.ts';
 import { photoJpeg } from '../fixtures/pictures.ts';
+import { wordPdf } from '../fixtures/word.ts';
 import { fixtureFile, pdfFile } from './frame.ts';
 import { picture } from './picture-ui.ts';
 
@@ -21,6 +22,10 @@ export function filesFor(id: string) {
   if (id === 'repair-arabic') {
     const buffer = Buffer.from(brokenArabicPdf(brokenKind('wrong-letter'), 2));
     return [{ name: 'letter.pdf', mimeType: 'application/pdf', buffer }];
+  }
+  if (id === 'pdf-to-word') {
+    const buffer = Buffer.from(wordPdf());
+    return [{ name: 'report.pdf', mimeType: 'application/pdf', buffer }];
   }
   if (id === 'merge' || id === 'compare' || id === 'bates') {
     return [pdfFile('first.pdf', 3), pdfFile('second.pdf', 4)];

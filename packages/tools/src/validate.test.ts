@@ -68,6 +68,14 @@ describe('findRegistryProblems', () => {
     expect(findRegistryProblems(all, texts).join()).toMatch(expected);
   });
 
+  test('reports a tool to go to first that does not exist', () => {
+    const all = [tool({ before: ['compress'] }), second];
+    const texts = Object.fromEntries(all.map(({ id }) => [id, content()]));
+    expect(findRegistryProblems(all, texts).join()).toMatch(
+      /tool before it "compress" does not exist/,
+    );
+  });
+
   describe('a tool that is written in some languages alone', () => {
     const texts = { merge: { ...content(), only: ['en'] }, split: content() };
 

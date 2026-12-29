@@ -1,8 +1,13 @@
-import { EngineError, type PictureLayout, type RemoteEngine } from '@pdf-tools/pdf-core';
+import {
+  EngineError,
+  type OnProgress,
+  type PictureLayout,
+  type RemoteEngine,
+} from '@pdf-tools/pdf-core';
 import type { PictureReport } from '@pdf-tools/ui';
 import { checked } from '../checked.ts';
 import { resultName } from '../names.ts';
-import type { LocalOperation, Operation } from '../workspace.ts';
+import type { LocalOperation, NamedBlob, Operation } from '../workspace.ts';
 import { blank, decode, draw, drawableShare, pixelsFor, release, small } from './decode.ts';
 import { pictureKind } from './kind.ts';
 import { saysNothing } from './notes.ts';
@@ -23,12 +28,25 @@ const oneOf = <Value extends string>(values: readonly [Value, ...Value[]], value
   values.find((known) => known === value) ?? values[0];
 
 /** One page for each picture, in the order of the list. */
-export const imagesToPdf: Operation = async (engine, { files, options }, onProgress) => {
-  const layout: PictureLayout = {
-    page: oneOf(['image', 'a4', 'letter'], options['page']),
-    orientation: oneOf(['auto', 'portrait', 'landscape'], options['orientation']),
-    margin: oneOf(['none', 'small', 'large'], options['margin']),
-  };
+export const imagesToPdf: Operation = (engine, { files, options }, onProgress) =>
+  pdfOfPictures(
+    engine,
+    files,
+    {
+      page: oneOf(['image', 'a4', 'letter'], options['page']),
+      orientation: oneOf(['auto', 'portrait', 'landscape'], options['orientation']),
+      margin: oneOf(['none', 'small', 'large'], options['margin']),
+    },
+    onProgress,
+  );
+
+/** Each page has the size of its picture, unless told otherwise. */
+export async function pdfOfPictures(
+  engine: RemoteEngine,
+  files: readonly File[],
+  layout: PictureLayout = { page: 'image', orientation: 'auto', margin: 'none' },
+  onProgress: OnProgress = () => undefined,
+): Promise<NamedBlob> {
   const id = await engine.newDocument();
   try {
     for (const [index, file] of files.entries()) {
@@ -44,7 +62,7 @@ export const imagesToPdf: Operation = async (engine, { files, options }, onProgr
   } finally {
     await engine.close(id);
   }
-};
+}
 
 async function addPicture(engine: RemoteEngine, id: number, file: File, layout: PictureLayout) {
   // These go in as they are, without losing anything.

@@ -12,6 +12,7 @@ import type {
   RedactMark,
   Removed,
   Thing,
+  WordPages,
   RemoteContent,
   SeenBox,
   SizedParts,
@@ -23,7 +24,13 @@ import type { Box } from './placement.ts';
 import type { PageEdit, PageNotice, PagesState } from './pages.ts';
 
 /** The last ones are about what a person typed or chose, or what a file holds. The page around the tool never hears of them. */
-export type ToolErrorCode = ErrorCode | 'unsupported-text' | 'unwritable-format' | 'still-there';
+export type ToolErrorCode =
+  | ErrorCode
+  | 'unsupported-text'
+  | 'unwritable-format'
+  | 'still-there'
+  /** A file of the tool itself did not arrive. That has nothing to do with the files of a person. */
+  | 'not-loaded';
 
 /** What goes on the pages, for tools that put things there. */
 export interface StampInput {
@@ -57,6 +64,8 @@ export interface WorkInput {
 export interface ToolState {
   /** Whether people wait for what the tool needs, which a slow connection can take a while to bring. */
   readonly isLoading?: boolean;
+  /** What the tool needs did not arrive, also with a second try. "retry" asks for it again. */
+  readonly notLoaded?: boolean;
   readonly files: readonly FileEntry[];
   readonly job: JobState;
   /** The pages of the file, for tools that show them. Known once the file is open. */
@@ -71,6 +80,8 @@ export interface ToolState {
   readonly letters?: ArabicReport | undefined;
   /** How far the reading is, from 0 to 1. */
   readonly lettersShare?: number | undefined;
+  /** What a Word file will not have, as far as it was looked for. It stays in the frame. */
+  readonly word?: WordSight | undefined;
   /** What just happened, for people who cannot see it, or cannot see why. */
   readonly notice: Notice | undefined;
 }
@@ -116,7 +127,12 @@ export interface Thumbnail {
 export type JobState =
   | { readonly type: 'idle' }
   /** "share" goes from 0 to 1. */
-  | { readonly type: 'working'; readonly share: number }
+  | {
+      readonly type: 'working';
+      readonly share: number;
+      /** For work that can be stopped between pages, and keeps those it has. */
+      readonly pages?: PagesDone | undefined;
+    }
   | (ResultFile & {
       readonly type: 'done';
       /** When the work made several files: each of them. The fields above are then their ZIP. */
@@ -132,15 +148,69 @@ export type JobState =
         | RedactedReport
         | InspectedReport
         | RepairedLetters
+        | MadeWord
+        | ScanReport
         | CropReport;
     })
   /** The work ended with something to say and no file. */
   | { readonly type: 'answered'; readonly report: AnswerReport }
   | { readonly type: 'failed'; readonly code: ToolErrorCode };
 
+export interface PagesDone {
+  readonly done: number;
+  readonly total: number;
+}
+
 /** What a tool can say without a file. */
 export type AnswerReport =
-  RepairReport | TextReport | CompareReport | RefusedReport | RefusedCopy | RefusedLetters;
+  | RepairReport
+  | TextReport
+  | CompareReport
+  | RefusedReport
+  | RefusedCopy
+  | RefusedLetters
+  | ScanAnswer
+  | NoWord;
+
+/** What became of the pages of a scan, counted from 0. It stays in the frame. */
+export interface ScanPages {
+  /** They were read badly, as far as that can be told. */
+  readonly unread: readonly number[];
+  /** They had text already, seen or not, and are as they were. */
+  readonly hadText: readonly number[];
+  /** Nothing was found on them. */
+  readonly withoutWords: readonly number[];
+  /** Somebody stopped the work before them. */
+  readonly notReached: readonly number[];
+}
+
+export interface ScanText {
+  /** Of all pages that have any, also of those that had it before. */
+  readonly text: string;
+  /** For the text by itself. */
+  readonly textName: string;
+}
+
+/** A copy with recognised text. */
+export interface ScanReport extends ScanPages, ScanText {
+  readonly type: 'scan';
+  readonly outcome: 'done';
+  /** The pages that got text. */
+  readonly added: readonly number[];
+  readonly wasSigned: boolean;
+}
+
+/** There is no copy: every page had text, nothing was found, or it did not pass its own check. */
+export type ScanAnswer = { readonly type: 'scan' } & (
+  | { readonly outcome: 'has-text' }
+  | ({ readonly outcome: 'no-words' } & ScanPages)
+  | ({
+      readonly outcome: 'refused';
+      /** Counted from 0, if it is one page. */
+      readonly page?: number | undefined;
+    } & ScanPages &
+      ScanText)
+);
 
 /** What came of a damaged file. Pages are counted from 0. */
 export type RepairReport = { readonly type: 'repair' } & (
@@ -241,6 +311,32 @@ export interface RefusedLetters {
   readonly outcome: 'nothing' | 'refused';
 }
 
+/** Pages with things that a Word file does not take, seen before the work. */
+export interface WordSight extends WordPages {
+  /** How many pages have text to edit. */
+  readonly readable: number;
+  readonly looked: number;
+  /** All pages were looked at, and those with unreadable letters a second time. */
+  readonly isDone: boolean;
+}
+
+/** What a Word file does not have, and where it may differ. Pages counted from 0. */
+export interface MadeWord extends WordPages {
+  readonly type: 'word';
+  readonly outcome: 'done';
+  /** Tables that became text. */
+  readonly tables: readonly number[];
+  /** By the check of the finished file. */
+  readonly differs: readonly number[];
+}
+
+/** No page has text to edit, so there is no Word file. */
+export interface NoWord {
+  readonly type: 'word';
+  readonly outcome: 'nothing';
+  readonly why: 'pictures' | 'empty';
+}
+
 /** What compressing did. Stays in the frame, like everything about a document. */
 export interface SizeReport {
   /** Size of the input, in bytes. */
@@ -301,7 +397,13 @@ export interface ResultFile {
 
 export type Notice =
   | { readonly type: 'pages'; readonly change: PageNotice }
-  | { readonly type: 'added'; readonly count: number; readonly wrongType?: number }
+  | {
+      readonly type: 'added';
+      readonly count: number;
+      readonly wrongType?: number;
+      /** Only the first of them was taken, as they do not go together. */
+      readonly isFirstOnly?: true;
+    }
   | { readonly type: 'too-large' }
   | {
       readonly type: 'moved';
@@ -355,6 +457,8 @@ export interface ToolModel {
   /** A picture for a stamp, without its paper if asked. Undefined if it cannot be read. */
   readStampPicture(file: File, cutsPaper: boolean): Promise<PicturePixels | undefined>;
   cancel(): void;
+  /** Ends the work early and keeps the pages it has. Without any, the same as "cancel". */
+  stop(): void;
   /** Changes the pages, for tools that show them. */
   editPages(edit: PageEdit): void;
   readonly pageImages: PageImages;
@@ -362,6 +466,8 @@ export interface ToolModel {
   edit(): void;
   /** Forgets all files. */
   restart(): void;
+  /** Asks again for what the tool needs and did not get. The files that wait for it then open. */
+  retry(): void;
 }
 
 /** Pictures of the pages of the file. Kept apart from the state, as they arrive one by one. */

@@ -1,6 +1,7 @@
-import { strFromU8, unzipSync } from 'fflate';
+import { strFromU8 } from 'fflate';
 import { Counter } from './counting.ts';
 import { tokensOf } from './tags.ts';
+import { xmlIn, type XmlFiles } from './unzip.ts';
 
 export interface ReadParagraph {
   /** What Word counts before it. Undefined for a paragraph of no list. */
@@ -12,8 +13,10 @@ export interface ReadParagraph {
  * The text of a Word file by the pages that its bookmarks name, counted from 0. What stands before the
  * first of them is of page 0. This shares no code with what wrote the file (docs/tools/docx.md).
  */
-export function readPagesOf(bytes: Uint8Array): Map<number, ReadParagraph[]> {
-  const files = unzipSync(bytes, { filter: ({ name }) => name.endsWith('.xml') });
+export const readPagesOf = (bytes: Uint8Array): Map<number, ReadParagraph[]> =>
+  readPagesIn(xmlIn(bytes));
+
+export function readPagesIn(files: XmlFiles): Map<number, ReadParagraph[]> {
   const textIn = (name: string) => strFromU8(files[name] ?? new Uint8Array());
   const counter = new Counter(textIn('word/numbering.xml'));
   const pages = new Map<number, ReadParagraph[]>();

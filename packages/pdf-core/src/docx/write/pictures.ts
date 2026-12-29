@@ -38,13 +38,13 @@ export class Pictures {
   }
 
   /** The files to put in, and how the text names them. */
-  parts(): { link: string; file: string; bytes: Uint8Array }[] {
+  parts(): { number: number; link: string; file: string; bytes: Uint8Array }[] {
     return this.#used.flatMap((number, at) => {
       const picture = this.#given.get(number);
       if (picture === undefined) return [];
       const ending = picture.type === 'image/png' ? 'png' : 'jpeg';
       const file = `media/image${String(at + 1)}.${ending}`;
-      return [{ link: `picture${String(at + 1)}`, file, bytes: picture.bytes }];
+      return [{ number, link: `picture${String(at + 1)}`, file, bytes: picture.bytes }];
     });
   }
 }

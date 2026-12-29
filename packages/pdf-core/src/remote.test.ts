@@ -67,6 +67,16 @@ test('fails every open call when the worker dies', async () => {
   await expect(call).rejects.toMatchObject({ code: 'engine-failure' });
 });
 
+test('fails every call, also later ones, when a file of the tool did not arrive', async () => {
+  const { remote, port1 } = connect({
+    pageCount: () => new Promise<never>(() => undefined) as never,
+  });
+  const call = remote.pageCount(1);
+  port1.dispatchEvent(new Event('not-loaded'));
+  await expect(call).rejects.toMatchObject({ code: 'not-loaded' });
+  await expect(remote.pageCount(1)).rejects.toMatchObject({ code: 'not-loaded' });
+});
+
 test('passes progress to the caller before the result', async () => {
   const { remote } = connect({
     merge: (_ids, _options, onProgress) => {

@@ -1,4 +1,4 @@
-import { zipSync, strToU8, type Zippable } from 'fflate';
+import { strToU8 } from 'fflate';
 import type {
   Cell,
   Direction,
@@ -12,6 +12,7 @@ import type {
 import { flowOf, type Part, type Placed } from './flow.ts';
 import { Lists } from './lists.ts';
 import { halfPoints, looksOf, type Look, type Looks } from './looks.ts';
+import { blobOf } from '../../blob.ts';
 import { Pictures, sideOf } from './pictures.ts';
 import { segmentsXml, type Segment } from './runs.ts';
 import { stylesXml } from './styles.ts';
@@ -24,6 +25,7 @@ import {
   WORD,
   type ParagraphProperties,
 } from './xml.ts';
+import { zipPieces, type ShelvedBytes } from './zip.ts';
 
 const OFFICE = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 const PACKAGE = 'http://schemas.openxmlformats.org/package/2006';
@@ -35,6 +37,30 @@ const GAP = 24;
 
 /** A Word file from the blocks of a document. What it does and does not keep: docs/tools/docx.md. */
 export function writeDocx(document: DocumentBlocks): Uint8Array {
+  // Without a shelf, every piece is bytes.
+  const pieces = piecesOf(document).filter((piece) => piece instanceof Uint8Array);
+  const bytes = new Uint8Array(pieces.reduce((sum, { length }) => sum + length, 0));
+  let at = 0;
+  for (const piece of pieces) {
+    bytes.set(piece, at);
+    at += piece.length;
+  }
+  return bytes;
+}
+
+/** The same as a file, with pictures from the shelf, which are then in memory at no time. */
+export const writeDocxFile = (document: DocumentBlocks, shelf: PictureShelf): Blob =>
+  new Blob(
+    // Each piece by itself, since WebKit takes large blobs over on the thread of the page.
+    piecesOf(document, shelf).map((piece) => (piece instanceof Blob ? piece : blobOf(piece, ''))),
+    { type: DOCX },
+  );
+export const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+
+/** Pictures by their number in the document. */
+export type PictureShelf = ReadonlyMap<number, ShelvedBytes>;
+
+function piecesOf(document: DocumentBlocks, shelf: PictureShelf = new Map()) {
   const looks = looksOf(document);
   const writer = new BodyWriter(document, looks);
   const body = writer.body();
@@ -54,13 +80,13 @@ export function writeDocx(document: DocumentBlocks): Uint8Array {
     'word/settings.xml': SETTINGS,
     ...(numbering === undefined ? {} : { 'word/numbering.xml': numbering }),
   };
-  const files: Zippable = Object.fromEntries(
-    Object.entries(parts).map(([name, text]) => [name, strToU8(text)]),
-  );
-  // Pictures are packed already.
-  for (const { file, bytes } of pictures) files[`word/${file}`] = [bytes, { level: 0 }];
-  // A fixed date says nothing about the device. fflate reads it in local time, so it is given in it.
-  return zipSync(files, { mtime: new Date(1980, 0, 1) });
+  return zipPieces([
+    ...Object.entries(parts).map(([name, text]) => ({ name, text: strToU8(text) })),
+    ...pictures.map(({ number, file, bytes }) => ({
+      name: `word/${file}`,
+      packed: shelf.get(number) ?? bytes,
+    })),
+  ]);
 }
 
 /** Without this, Word opens the file as one of 2007 and says "Compatibility Mode". */

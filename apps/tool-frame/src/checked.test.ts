@@ -83,7 +83,10 @@ const cases: readonly (readonly [
 describe('a tool that promises to take something out', () => {
   for (const [name, options, promised] of cases) {
     const run = (engine: RemoteEngine) =>
-      (operations[name] as Operation)(engine, task(options), () => undefined);
+      (operations[name] as Operation)(engine, task(options), () => undefined, {
+        stop: new AbortController().signal,
+        cancelled: new AbortController().signal,
+      });
 
     test(`${name} ${JSON.stringify(options)} looks at its result, and gives it`, async () => {
       const { engine, promised: asked } = engineThatFinds([]);

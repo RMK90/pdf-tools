@@ -26,6 +26,10 @@ export interface WritingRules {
    * that look for viruses, or that somebody hid something on purpose.
    */
   readonly verdicts: RegExp;
+  /** What the tool that reads scans never says of itself: how right it is, or that it reads them all. */
+  readonly promises: RegExp;
+  /** Writing by hand. Only the answer on what cannot be read speaks of it. */
+  readonly byHand: RegExp;
   readonly limits: Limits;
 }
 
@@ -65,6 +69,9 @@ export const writingRules: Readonly<Record<Locale, WritingRules>> = {
     clicked: /\b(?:Click|Tap) ([A-Z][^.]*)/g,
     verdicts:
       /\b(safe(ly|ty)?|secure|harmless|anti-?virus|malware|threats?|infected|scan(s|ned|ning)? for|(is|are|looks?) clean|all clear|on purpose|deliberate(ly)?|intentional(ly)?)\b/i,
+    promises:
+      /\b(accura\w*|perfect\w*|exact\w*|flawless\w*|error-free|(every|any|all) languages?)\b/i,
+    byHand: /hand-?writ/i,
     limits: LIMITS,
   },
   ar: {
@@ -77,6 +84,8 @@ export const writingRules: Readonly<Record<Locale, WritingRules>> = {
     quoted: /«([^»]+)»/g,
     verdicts:
       /(?<!\p{L})[وفبل]?(ال)?(آمنة?|آمنًا|سليمة?|خالٍ|خالية|غير ضارة?|برمجيات خبيثة|خبيثة?|تهديد(ات)?|مضاد|مصابة?|ملف نظيف|عمدًا|متعمدة?|عن قصد)(?!\p{L})/u,
+    promises: /دقيق|دقة|مثالي|خالٍ من الأخطاء|بلا أخطاء|(كل|جميع) اللغات|(?<!\p{L})أي لغة/u,
+    byHand: /خط اليد|بخط يد|مكتوبة? يدوي/,
     limits: LIMITS,
   },
   es: {
@@ -97,6 +106,9 @@ export const writingRules: Readonly<Record<Locale, WritingRules>> = {
     clicked: /(?<!\p{L})(?:Haz clic en|Toca) (\p{Lu}[^.]*)/gu,
     verdicts:
       /(?<!\p{L})(segur[oa]s?|seguridad|inofensiv[oa]s?|antivirus|malware|amenazas?|infectad[oa]s?|(está|están) limpi[oa]s?|archivo limpio|a propósito|intencionad[oa]s?|intencionadamente|adrede)(?!\p{L})/iu,
+    promises:
+      /(?<!\p{L})(precis\p{L}*|exact\p{L}*|perfect\p{L}*|sin errores|(todos los|cualquier) idiomas?)(?!\p{L})/iu,
+    byHand: /manuscrit|a mano/i,
     limits: LIMITS,
   },
   de: {
@@ -118,6 +130,9 @@ export const writingRules: Readonly<Record<Locale, WritingRules>> = {
     quoted: /„([^“]+)“/g,
     verdicts:
       /(?<!\p{L})(sicher\p{L}*|unbedenklich\p{L}*|harmlos\p{L}*|ungefährlich\p{L}*|antivir\p{L}*|malware|schadsoftware|bedrohung\p{L}*|infiziert\p{L}*|(ist|sind) sauber|absichtlich\p{L}*|mit Absicht|bewusst)(?!\p{L})/iu,
+    promises:
+      /(?<!\p{L})(genau\p{L}*|präzis\p{L}*|exakt\p{L}*|perfekt\p{L}*|fehlerfrei\p{L}*|(jede|alle|allen) Sprachen?)(?!\p{L})/iu,
+    byHand: /handschrift|von Hand/i,
     limits: LIMITS,
   },
   it: {
@@ -138,6 +153,9 @@ export const writingRules: Readonly<Record<Locale, WritingRules>> = {
     clicked: /(?<!\p{L})(?:Fai clic su|Tocca) (\p{Lu}[^.]*)/gu,
     verdicts:
       /(?<!\p{L})(sicur[oaie]|sicurezza|innocu[oaie]|antivirus|malware|minacc(ia|e)|infett[oaie]|(è|sono) pulit[oaie]|file pulito|apposta|di proposito|intenzional(e|i|mente))(?!\p{L})/iu,
+    promises:
+      /(?<!\p{L})(precis\p{L}*|accurat\p{L}*|esatt\p{L}*|perfett\p{L}*|senza errori|(tutte le|ogni|qualsiasi) lingu[ae])(?!\p{L})/iu,
+    byHand: /manoscritt|a mano|calligrafia/i,
     limits: LIMITS,
   },
   fr: {
@@ -158,6 +176,9 @@ export const writingRules: Readonly<Record<Locale, WritingRules>> = {
     clicked: /(?<!\p{L})(?:Cliquez sur|Touchez) (\p{Lu}[^.]*)/gu,
     verdicts:
       /(?<!\p{L})(sûre?s?|sécurisée?s?|sécurité|inoffensi(f|ve)s?|antivirus|malwares?|logiciels? malveillants?|menaces?|infectée?s?|(est|sont) propres?|fichier propre|exprès|volontairement|intentionnel(le)?(s|ment)?)(?!\p{L})/iu,
+    promises:
+      /(?<!\p{L})(précis\p{L}*|exact\p{L}*|parfait\p{L}*|sans (?:faute|erreur)s?|toutes les langues|n'importe quelle langue)(?!\p{L})/iu,
+    byHand: /manuscrit|à la main/i,
     limits: LIMITS,
   },
   pt: {
@@ -179,6 +200,9 @@ export const writingRules: Readonly<Record<Locale, WritingRules>> = {
     clicked: /(?<!\p{L})(?:Clique em|Toque em) (\p{Lu}[^.]*)/gu,
     verdicts:
       /(?<!\p{L})(segur[oa]s?|segurança|inofensiv[oa]s?|antivírus|malware|ameaças?|infectad[oa]s?|(está|estão) limp[oa]s?|arquivo limpo|de propósito|intencional(mente)?|intencionais)(?!\p{L})/iu,
+    promises:
+      /(?<!\p{L})(precisão|precisos|exat\p{L}*|perfeit\p{L}*|sem erros|todos os idiomas|todas as línguas|qualquer (?:idioma|língua))(?!\p{L})/iu,
+    byHand: /manuscrit|à mão/i,
     limits: LIMITS,
   },
 };

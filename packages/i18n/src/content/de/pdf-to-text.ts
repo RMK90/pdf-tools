@@ -17,6 +17,7 @@ export const pdfToText: LocalContent = {
         question: 'Warum liefert mein Scan keinen Text?',
         answer:
           'Ein Scan ist ein Foto der Seite: Er zeigt Buchstaben, die Datei enthält aber keine. Text in Bildern wird hier nicht erkannt. Sie sehen, welche Seiten keinen Text haben.',
+        next: { text: 'So lesen Sie den Text eines Scans: {page}', tool: 'ocr' },
       },
       {
         question: 'Kommen Umlaute und ß richtig an?',

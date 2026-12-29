@@ -1,5 +1,6 @@
 import type * as mupdf from 'mupdf';
 import type { Letter } from '@pdf-tools/reading';
+import { withLabels } from './labels.ts';
 
 export interface Drawn {
   readonly text: string;
@@ -8,8 +9,17 @@ export interface Drawn {
   readonly size: number;
 }
 
-/** Every letter of a page, with its place. Letters outside of the page are left out. */
-export function lettersOf(page: mupdf.Page): Letter[] {
+/**
+ * Every letter of a page, with its place. Letters outside of the page are left out. Labels for copying are
+ * left aside, so this is what the tables of the fonts say, and what is left of a page once they are gone.
+ */
+export const lettersOf = (page: mupdf.Page): Letter[] => drawnLines(page).flatMap(lettersOfLine);
+
+/** The same for people: a label names the letters of which no table says anything. */
+export const namedLettersOf = (mu: typeof mupdf, page: mupdf.PDFPage): Letter[] =>
+  withLabels(mu, page, drawnLines(page)).flatMap(lettersOfLine);
+
+function drawnLines(page: mupdf.Page): Drawn[][] {
   const lines: Drawn[][] = [];
   const text = page.toStructuredText('preserve-whitespace,ignore-actualtext');
   try {
@@ -24,7 +34,7 @@ export function lettersOf(page: mupdf.Page): Letter[] {
   } finally {
     text.destroy();
   }
-  return lines.flatMap(lettersOfLine);
+  return lines;
 }
 
 export function lettersOfLine(line: readonly Drawn[]): Letter[] {

@@ -3,13 +3,22 @@ import { publishedTools } from './published.ts';
 import { tools } from './registry.ts';
 
 const held = (id: string) =>
-  tools.map((tool) => (tool.id === id ? { ...tool, stagingOnly: true as const } : tool));
+  tools.map((tool) => ({
+    ...tool,
+    ...(tool.id === id ? { stagingOnly: true as const } : {}),
+    ...(tool.id === 'merge' ? { before: [id] } : {}),
+  }));
 
 test('a tool for staging only is not on the public site, and no other tool leads to it', () => {
   const shown = publishedTools(held('redact'), 'production');
   expect(shown).toHaveLength(publishedTools(tools, 'production').length - 1);
   expect(shown.map(({ id }) => id)).not.toContain('redact');
-  expect(shown.flatMap(({ related, next }) => [...related, ...next])).not.toContain('redact');
+  const others = shown.flatMap(({ related, next, before = [] }) => [
+    ...related,
+    ...next,
+    ...before,
+  ]);
+  expect(others).not.toContain('redact');
 });
 
 test.each(['development', 'staging'] as const)('%s has every tool', (siteEnv) => {
@@ -17,9 +26,18 @@ test.each(['development', 'staging'] as const)('%s has every tool', (siteEnv) =>
   expect(publishedTools(all, siteEnv)).toBe(all);
 });
 
-test('every tool is public', () => {
+test('every tool is public but the two that wait on staging', () => {
   const shown = publishedTools(tools, 'production').map(({ id }) => id);
-  expect(tools.map(({ id }) => id).filter((id) => !shown.includes(id))).toEqual([]);
+  expect(tools.map(({ id }) => id).filter((id) => !shown.includes(id))).toEqual([
+    'pdf-to-word',
+    'ocr',
+  ]);
+});
+
+test('no result goes on to a tool that has to load a language before it has a file', () => {
+  const waits = tools.filter(({ run }) => run.recognises === true).map(({ id }) => id);
+  expect(waits).toEqual(['ocr']);
+  expect(tools.filter(({ next }) => next.some((id) => waits.includes(id)))).toEqual([]);
 });
 
 test('the pages for ID photos are public, and so is the page of their sizes', () => {

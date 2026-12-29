@@ -9,13 +9,24 @@ import { LettersRefusal, LettersReportView } from './letters-tool.tsx';
 import { BeforeAfter, MadeFile, MadeFiles } from './made.tsx';
 import type { IdPhotoMode } from './id-photo-mode.ts';
 import type { PhotoState } from './id-photo-plan.ts';
-import type { AnswerReport, JobState, RedactedReport, RepairReport, ToolModel } from './model.ts';
+import type {
+  AnswerReport,
+  JobState,
+  MadeWord,
+  RedactedReport,
+  RepairReport,
+  ScanReport,
+  ToolModel,
+} from './model.ts';
+import type { PagesState } from './pages.ts';
 import { PictureReportView } from './picture-report.tsx';
 import { RedactRefusal, RedactReportView } from './redact-report.tsx';
 import { RepairReportView } from './repair-report.tsx';
+import type { ScanMode } from './scan-mode.ts';
 import { SizeReportView } from './size-report.tsx';
 import { TextReportView } from './text-report.tsx';
 import { Parts, useLanguage } from './text.tsx';
+import { WordRefusal, WordResult, type Before } from './word-tool.tsx';
 import { Workspace } from './workspace.tsx';
 
 /** A heading that takes the focus when it appears, so that the change is noticed. */
@@ -34,18 +45,30 @@ function StepHeading({ id, text }: { id?: string; text: string }) {
 interface WorkingProps {
   readonly job: Extract<JobState, { type: 'working' }>;
   readonly labels: ToolLabels;
+  readonly scan: ScanMode | undefined;
   readonly onCancel: () => void;
+  /** Ends the work and keeps the pages that are done. */
+  readonly onStop: () => void;
 }
 
-export function Working({ job, labels, onCancel }: WorkingProps) {
+export function Working({ job, labels, scan, onCancel, onStop }: WorkingProps) {
   const { t } = useLanguage();
   const id = useId();
+  const { pages } = job;
+  const keepsPages = scan !== undefined && pages !== undefined && pages.done > 0;
   return (
     <section class="job">
       <StepHeading id={id} text={labels.working} />
       <progress class="progress" aria-labelledby={id} value={job.share} max={1} />
-      <button type="button" class="button" data-kind="plain" onClick={onCancel}>
-        {t('progress.cancel')}
+      {scan !== undefined && pages !== undefined && <scan.Pages pages={pages} />}
+      <button
+        type="button"
+        class="button"
+        data-kind="plain"
+        data-action={keepsPages ? 'stop' : 'cancel'}
+        onClick={keepsPages ? onStop : onCancel}
+      >
+        {keepsPages ? scan.stop : t('progress.cancel')}
       </button>
     </section>
   );
@@ -55,21 +78,30 @@ type Report = Extract<JobState, { type: 'done' }>['report'];
 const isRepair = (report: Report): report is RepairReport =>
   report !== undefined && 'type' in report && report.type === 'repair';
 
+const isWord = (report: Report): report is MadeWord =>
+  report !== undefined && 'type' in report && report.type === 'word';
+
 const isRedact = (report: Report): report is RedactedReport =>
   report !== undefined && 'type' in report && report.type === 'redact';
+
+const isScan = (report: Report): report is ScanReport =>
+  report !== undefined && 'type' in report && report.type === 'scan';
 
 interface AnswerProps {
   readonly model: ToolModel;
   readonly report: AnswerReport;
   readonly labels: ToolLabels;
+  readonly scan: ScanMode | undefined;
   /** Makes the copy that keeps some kinds. Undefined if that would remove nothing. */
   readonly onKeep: ((kinds: readonly Thing[]) => void) | undefined;
+  readonly before: Before;
   readonly onChange: () => void;
   readonly onRestart: () => void;
 }
 
 /** What the work found out, when there is no file to hand over. */
-export function Answer({ model, report, labels, onKeep, onChange, onRestart }: AnswerProps) {
+export function Answer(props: AnswerProps) {
+  const { model, report, labels, scan, onKeep, before, onChange, onRestart } = props;
   const { t } = useLanguage();
   const title = () => {
     if (report.type === 'repair') return t(`repair.title.${report.outcome}`);
@@ -78,6 +110,8 @@ export function Answer({ model, report, labels, onKeep, onChange, onRestart }: A
     if (report.type === 'inspect') return t('inspect.refused');
     // Without a file, whatever the reason. The sentence below says which.
     if (report.type === 'letters') return t('inspect.refused');
+    if (report.type === 'word') return t('text.title.none');
+    if (report.type === 'scan') return scan?.titleOf(report) ?? '';
     return report.total === 0
       ? t('compare.title.same')
       : t('compare.title.different', { count: report.total });
@@ -92,19 +126,29 @@ export function Answer({ model, report, labels, onKeep, onChange, onRestart }: A
         <InspectRefusal {...report} labels={labels.options} onKeep={onKeep} />
       )}
       {report.type === 'letters' && <LettersRefusal report={report} labels={labels} />}
+      {report.type === 'word' && <WordRefusal why={report.why} labels={labels} before={before} />}
       {report.type === 'compare' && <CompareView report={report} model={model} />}
-      <GoOn onChange={onChange} onRestart={onRestart} />
+      {report.type === 'scan' && scan !== undefined && <scan.Answer report={report} />}
+      <GoOn onChange={scan === undefined ? onChange : undefined} onRestart={onRestart} />
     </section>
   );
 }
 
-function GoOn({ onChange, onRestart }: Pick<AnswerProps, 'onChange' | 'onRestart'>) {
+interface GoOnProps {
+  /** Undefined for a tool that has nothing to change. */
+  readonly onChange: (() => void) | undefined;
+  readonly onRestart: () => void;
+}
+
+function GoOn({ onChange, onRestart }: GoOnProps) {
   const { t } = useLanguage();
   return (
     <div class="job-actions">
-      <button type="button" class="button" data-kind="plain" onClick={onChange}>
-        {t('result.change')}
-      </button>
+      {onChange && (
+        <button type="button" class="button" data-kind="plain" onClick={onChange}>
+          {t('result.change')}
+        </button>
+      )}
       <button type="button" class="button" data-kind="plain" onClick={onRestart}>
         {t('result.restart')}
       </button>
@@ -153,6 +197,10 @@ interface ResultProps {
   readonly job: Extract<JobState, { type: 'done' }>;
   readonly labels: ToolLabels;
   readonly next: NextTools;
+  readonly before: Before;
+  /** Of the file that was chosen, to look at beside what came of it. */
+  readonly pages: PagesState | undefined;
+  readonly scan: ScanMode | undefined;
   readonly onChange: () => void;
   readonly onRestart: () => void;
   readonly onAsPictures: () => void;
@@ -165,7 +213,7 @@ interface ResultProps {
 }
 
 export function Result(props: ResultProps) {
-  const { job, labels, next, onChange, onRestart, model, onMark } = props;
+  const { job, labels, next, before, pages, scan, onChange, onRestart, model, onMark } = props;
   const { t, parts } = useLanguage();
   const { url, name, parts: files, report } = job;
   const listId = useId();
@@ -175,6 +223,8 @@ export function Result(props: ResultProps) {
       <StepHeading text={title} />
       {isRedact(report) ? (
         <RedactReportView report={report} model={model} onMark={onMark} />
+      ) : isWord(report) && pages !== undefined ? (
+        <WordResult {...{ report, model, pages, labels, before }} />
       ) : (
         <Workspace
           stage={
@@ -187,6 +237,8 @@ export function Result(props: ResultProps) {
               </>
             ) : report !== undefined && 'type' in report && report.type === 'text' ? (
               <TextReportView report={report} />
+            ) : isScan(report) && scan !== undefined ? (
+              <scan.Text report={report} />
             ) : report !== undefined && 'type' in report && report.type === 'picture' ? (
               <BeforeAfter
                 job={job}
@@ -212,7 +264,7 @@ export function Result(props: ResultProps) {
           </span>
         </a>
         <GoOnWith next={next} />
-        <GoOn onChange={onChange} onRestart={onRestart} />
+        <GoOn onChange={scan === undefined ? onChange : undefined} onRestart={onRestart} />
       </div>
     </section>
   );
@@ -225,6 +277,7 @@ function ResultWords({
   onAsPictures,
   idPhoto,
   photo,
+  scan,
 }: ResultProps) {
   const { locale, t, parts } = useLanguage();
   const size = <bdi>{formatBytes(locale, bytes)}</bdi>;
@@ -266,7 +319,10 @@ function ResultWords({
       return <InspectedReportView report={report} labels={labels.options} />;
     case 'letters':
       return <LettersReportView report={report} labels={labels} />;
+    case 'scan':
+      return scan === undefined ? null : <scan.Words report={report} />;
     case 'redact':
+    case 'word':
     case 'text':
       return null;
   }

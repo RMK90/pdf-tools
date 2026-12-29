@@ -1,0 +1,72 @@
+import { blocksPdf } from './blocks.ts';
+import { brokenArabicPdf, brokenKind, opened } from './broken-arabic.ts';
+import { PdfBuilder } from './builder.ts';
+import { scannedPdf } from './images.ts';
+
+/**
+ * What each page of "wordPdf" has, counted from 0: two pages as a report has them, then one of each thing
+ * that a Word file cannot take (docs/tools/pdf-to-word.md).
+ */
+export const wordPages = { table: 2, form: 3, scan: 4, unreadable: 5 } as const;
+
+export function wordPdf({ isArabic = false } = {}): Uint8Array<ArrayBuffer> {
+  const document = opened(blocksPdf({ isArabic, isTagged: false }));
+  try {
+    for (const file of [
+      looseTablePdf(),
+      formPagePdf(),
+      scannedPdf(1),
+      brokenArabicPdf(brokenKind('no-table-nothing')),
+    ])
+      document.graftPage(-1, opened(file), 0);
+    // A page that is taken over comes without its fields.
+    const field = document.addObject({ F: 4, Rect: [150, 700, 350, 720] });
+    for (const [key, name] of [
+      ['Type', 'Annot'],
+      ['Subtype', 'Widget'],
+      ['FT', 'Tx'],
+    ] as const)
+      field.put(key, document.newName(name));
+    field.put('T', document.newString('name'));
+    field.put('DA', document.newString('/Helv 11 Tf 0 g'));
+    document.findPage(wordPages.form).put('Annots', [field]);
+    document
+      .getTrailer()
+      .get('Root')
+      .put('AcroForm', { Fields: [field] });
+    return new Uint8Array(document.saveToBuffer('garbage').asUint8Array());
+  } finally {
+    document.destroy();
+  }
+}
+
+/** A table without a line, whose cells only stand under each other. */
+function looseTablePdf(): Uint8Array {
+  const rows = [
+    ['Month', 'Visitors', 'Books'],
+    ['March', '4210', '812'],
+    ['April', '3975', '790'],
+    ['May', '4102', '805'],
+    ['June', '3880', '761'],
+  ];
+  const shows = rows.flatMap((cells, row) =>
+    cells.map(
+      (cell, at) =>
+        `BT /F 11 Tf ${String(60 + at * 170)} ${String(700 - row * 18)} Td (${cell}) Tj ET`,
+    ),
+  );
+  const pdf = new PdfBuilder();
+  pdf.addPage({
+    text: ['The rooms were open in all of these months, and this is what was counted at the door.'],
+    content: shows.join('\n'),
+  });
+  return pdf.build();
+}
+
+function formPagePdf(): Uint8Array {
+  const pdf = new PdfBuilder();
+  pdf.addPage({
+    text: ['Ask for a card of the library with this page, and leave it at the desk.', 'Your name:'],
+  });
+  return pdf.build();
+}

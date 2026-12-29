@@ -14,13 +14,14 @@ import { SECRET_BOX, secretPdf } from '../../../fixtures/redact.ts';
 import { blocksPdf } from '../../../fixtures/blocks.ts';
 import { freeTablesPdf } from '../../../fixtures/free-tables.ts';
 import { boxedCases, boxedPdf } from '../../../fixtures/boxed.ts';
-import { brokenArabicPdf, brokenKinds } from '../../../fixtures/broken-arabic.ts';
+import { brokenArabicPdf, brokenKind, brokenKinds } from '../../../fixtures/broken-arabic.ts';
 import { harderCases, hiddenCases, innocentCases, layerCases } from '../../../fixtures/hidden.ts';
 import { damageCases } from '../../../fixtures/damage-cases.ts';
 import { fieldsPng, photoJpeg } from '../../../fixtures/pictures.ts';
 import { printedPages, printedPdf } from '../../../fixtures/printed-page.ts';
 import { AWKWARD_PASSWORD, fixture, fixtures } from '../../../fixtures/index.ts';
 import { layerCases as textLayers } from '../../../fixtures/text-layer.ts';
+import { wordPdf } from '../../../fixtures/word.ts';
 import type { Operation, PlannedPage, SuiteInput } from './suite.ts';
 
 export interface GoldenCase {
@@ -196,6 +197,12 @@ export const goldenCases: readonly GoldenCase[] = [
       inputs: inputs([name]),
     }),
   ),
+  // A font that draws dots by themselves, as a browser prints it: only labels name its letters.
+  {
+    name: 'read-text-labels',
+    operation: { type: 'read-text' },
+    inputs: () => [{ bytes: brokenArabicPdf(brokenKind('printed-dots')) }],
+  },
   // Two versions of a file (docs/tools/compare.md): words, a drawing, a page put in, and Arabic.
   {
     name: 'compare-contract',
@@ -287,6 +294,17 @@ export const goldenCases: readonly GoldenCase[] = [
       inputs: inputs([name]),
     }),
   ),
+  // Word files (docs/tools/pdf-to-word.md), also of a file with a password, and none of a scan.
+  ...[false, true].map((isArabic): GoldenCase => ({
+    name: `word-${isArabic ? 'arabic' : 'english'}`,
+    operation: { type: 'word' },
+    inputs: () => [{ bytes: wordPdf({ isArabic }) }],
+  })),
+  ...['scanned', 'encrypted-aes-256'].map((name): GoldenCase => ({
+    name: `word-${name}`,
+    operation: { type: 'word' },
+    inputs: inputs([name]),
+  })),
   // Text and lines on pages (docs/tools/stamps.md), also on turned and cropped ones.
   ...['plain', 'structure', 'geometry', 'encrypted-aes-256', 'forms'].map(stamp),
   // Text that people type (docs/tools/add-text.md), on pages of every kind.

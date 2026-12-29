@@ -9,6 +9,7 @@ import {
 import { readFileSync, writeFileSync } from 'node:fs';
 import { photoJpeg } from '../../fixtures/pictures.ts';
 import { generatePdf, writeFile, type PdfOptions } from '../../fixtures/pdf.ts';
+import { filePdf, scans } from '../../fixtures/scans.ts';
 
 /** What "pnpm bench:tools" measures, by the id of the tool. */
 export interface ToolCase {
@@ -21,11 +22,13 @@ export interface ToolCase {
    */
   readonly needsWorkerCanvas?: boolean;
   /** Writes the files that people would choose, and returns their paths. */
-  readonly files: (folder: string, size: string) => string[];
+  readonly files: (folder: string, size: string) => string[] | Promise<string[]>;
   /** What people do between choosing the files and starting. */
   readonly prepare?: (frame: Frame) => Promise<void>;
+  /** It has no button: "prepare" comes before the files, and its work begins with them. */
+  readonly startsItself?: boolean;
   /** The work of the tool in the engine alone, for its memory with 200 MB. */
-  readonly engine?: (engine: Engine, files: readonly ByteSource[]) => void;
+  readonly engine?: (engine: Engine, files: readonly ByteSource[]) => void | Promise<void>;
 }
 
 const MB = 1_000_000;
@@ -144,6 +147,21 @@ const photos = {
     }),
 } satisfies ToolCase;
 
+/** Pages of clear English print. In "Work" are also opening the file, writing the text and the check. */
+const scanned = {
+  inputs: ['1 page', '12 pages'],
+  files: async (folder: string, size: string) => {
+    const one = scans.find(({ name }) => name === 'english');
+    if (one === undefined) throw new Error('No scan');
+    const path = `${folder}/${size.replace(' ', '-')}-scanned.pdf`;
+    const file = await filePdf(Array.from({ length: parseInt(size, 10) }, () => one));
+    writeFileSync(path, Buffer.from(await file.arrayBuffer()));
+    return [path];
+  },
+  startsItself: true,
+  prepare: (frame: Frame) => frame.locator('.scan-languages[data-language=ready]').waitFor(),
+} satisfies ToolCase;
+
 export const toolCases: Readonly<Record<string, ToolCase>> = {
   repair: {
     files: damaged,
@@ -260,6 +278,18 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
       if (outcome !== 'done') throw new Error(`Not repaired: ${outcome}`);
     },
   },
+  'pdf-to-word': {
+    files: whole,
+    engine: async (engine, [file]) => {
+      if (file === undefined) throw new Error('No file');
+      const id = engine.open(file);
+      const count = engine.pageCount(id);
+      for (let page = 0; page < count;) page = engine.lookForWord(id, page, 250).next;
+      const { outcome } = await engine.toWord(id);
+      if (outcome !== 'done') throw new Error(`No Word file: ${outcome}`);
+    },
+  },
+  ocr: scanned,
   'pdf-to-text': {
     files: whole,
     engine: (engine, [file]) => {

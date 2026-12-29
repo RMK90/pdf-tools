@@ -1,6 +1,7 @@
 import { expect, test, type Frame } from '@playwright/test';
 import { chooseFiles, openTool, pdfFile, toolPages, unfold } from './frame.ts';
 import { chooseWay, hideFiles, open, showFiles, tool } from './pages-ui.ts';
+import { READ, scan, scanFile } from './scan-ui.ts';
 import { filesFor } from './tool-files.ts';
 import { toolLocales } from './site.ts';
 
@@ -126,6 +127,12 @@ for (const height of [900, 640]) {
     }) => {
       await page.setViewportSize({ width: 1280, height });
       const frame = await openTool(page, path);
+      if (id === 'ocr') {
+        await frame.locator('input[type=file]').setInputFiles([await scanFile([scan('english')])]);
+        await expect(frame.locator('.job[data-result]')).toBeVisible(READ);
+        await expect.poll(async () => (await scrolling(frame)).length).toBeLessThanOrEqual(1);
+        return;
+      }
       await chooseFiles(frame, id === 'split' ? [pdfFile('report.pdf', 40)] : filesFor(id));
       await expect(frame.locator('[data-view]:visible').first()).toBeVisible(WORK);
       if (id === 'split') await chooseWay(frame, 'pages');

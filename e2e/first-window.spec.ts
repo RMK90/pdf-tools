@@ -14,7 +14,7 @@ const some = toolPages.filter(({ id }) => ['split', 'compress', 'images-to-pdf']
 
 /** On a phone, what has to be decided comes before the pages (docs/tools/workspace.md). */
 const isChosenFirst = (id: string, width: number) =>
-  width < 768 && ['pdf-to-images', 'sign', 'inspect', 'repair-arabic'].includes(id);
+  width < 768 && ['pdf-to-images', 'sign', 'inspect', 'repair-arabic', 'pdf-to-word'].includes(id);
 
 async function placeOf(target: Locator) {
   const box = await target.boundingBox();
@@ -37,6 +37,8 @@ for (const { width, height, toolBy } of windows) {
   });
 
   for (const { id, path } of [...inEnglish, ...some.filter(({ locale }) => locale === 'ar')]) {
+    // It starts by itself, so its file and a button are never seen together. See "ocr.spec.ts".
+    if (id === 'ocr') continue;
     test(`${path}: the file and the main control are in the first window at ${size}`, async ({
       page,
     }) => {

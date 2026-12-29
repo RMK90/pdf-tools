@@ -564,6 +564,7 @@ export const de = {
   'will.pdf': 'Ihr Original bleibt unverändert.',
   'will.picture': 'Ihr Original bleibt unverändert.',
   'will.text': 'Ergibt eine Textdatei.',
+  'will.word': 'Ergibt eine Word-Datei.',
   'will.compare': 'Zeigt, was sich geändert hat.',
   'first.extract-pages': 'Klicken Sie auf die Seiten, die Sie brauchen.',
   'first.extract-pages.tap': 'Tippen Sie auf die Seiten, die Sie brauchen.',

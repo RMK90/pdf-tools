@@ -542,3 +542,37 @@ The tool `repair-arabic` (S38). Public since S39, in English and Arabic only.
 | ar | repair-arabic | `حل-مشكلة-نسخ-النص-العربي-من-pdf` | حل مشكلة نسخ النص العربي من PDF - مجانًا بدون رفع | أصلح النص العربي في ملف PDF ليُنسخ ويُبحث فيه | حل مشكلة اللغة العربية في pdf، نسخ النص العربي من ملف pdf، النسخ من ملف pdf يطلع رموز، البحث في ملف pdf عربي |
 
 - It never says that the text is right now, only how many letters were repaired. The first question says what it cannot repair.
+
+## Text recognition
+
+The tool `ocr` (S40), on staging only, in seven languages.
+
+| Language | Tool | Address | Title | H1 | Also cover |
+| --- | --- | --- | --- | --- | --- |
+| en | ocr | `ocr-pdf` | OCR PDF online free - make a scanned PDF searchable | Make a scanned PDF searchable | scanned pdf to text, scanned pdf to searchable pdf, image to text |
+| ar | ocr | `تحويل-pdf-ممسوح-ضوئيا-الى-نص` | OCR عربي مجاني - تحويل PDF ممسوح ضوئيًا إلى نص قابل للبحث | اجعل ملف PDF الممسوح ضوئيًا قابلًا للبحث والنسخ | استخراج النص من ملف pdf ممسوح ضوئيًا، تحويل pdf إلى نص قابل للنسخ، تحويل الصورة إلى نص |
+| es | ocr | `ocr-pdf` | OCR PDF gratis online - de PDF escaneado a texto | Reconocer el texto de un PDF escaneado | pdf escaneado a pdf editable, ocr pdf sin límite |
+| pt | ocr | `ocr-pdf` | OCR PDF grátis online - tornar PDF pesquisável | Tornar pesquisável um PDF digitalizado | ocr pdf gratuito |
+| fr | ocr | `ocr-pdf` | OCR PDF gratuit en ligne - PDF scanné en texte | Reconnaître le texte d'un PDF scanné | ocr pdf gratuit en ligne |
+| de | ocr | `pdf-durchsuchbar-machen` | PDF durchsuchbar machen - OCR online kostenlos | Gescannte PDF durchsuchbar machen | pdf ocr online kostenlos, pdf ocr fähig machen |
+| it | ocr | `ocr-pdf` | OCR PDF gratis online - da PDF scansionato a testo | Riconoscere il testo di un PDF scansionato | pdf scansionato in testo |
+
+- **Never said, in any language:** accurate, perfect, exact, every language, and handwriting as something it reads. `promises` and `byHand` in `apps/web/src/lib/writing-rules.ts` hold them. The first answer says what it cannot read: handwriting, old print, vowel marks, poor photos.
+- Never say that it reads the digits ٠ to ٩ reliably, and quote no share of them. One line in the tool says that they are often read wrong.
+
+## PDF to Word
+
+The tool `pdf-to-word` (S40), on staging only, in seven languages.
+
+| Language | Tool | Address | Title | H1 | Also cover |
+| --- | --- | --- | --- | --- | --- |
+| en | pdf-to-word | `pdf-to-word` | PDF to Word converter free - no sign up, no upload | Convert a PDF to an editable Word file | arabic pdf to word; pdf to word free offline |
+| ar | pdf-to-word | `تحويل-pdf-الى-word` | تحويل PDF إلى Word يدعم العربية - مجانًا بدون رفع | حوّل ملف PDF إلى Word قابل للتعديل | تحويل pdf إلى word قابل للتعديل، تحويل pdf إلى word مجانًا أونلاين |
+| es | pdf-to-word | `pdf-a-word` | PDF a Word gratis - editable, sin registro ni subir archivos | Convertir un PDF a Word editable | pdf a word gratis sin programas |
+| pt | pdf-to-word | `pdf-para-word` | PDF para Word grátis - editável, sem cadastro nem upload | Converter um PDF para Word editável | pdf para word online |
+| fr | pdf-to-word | `pdf-en-word` | PDF en Word gratuit - modifiable, sans inscription | Convertir un PDF en Word modifiable | pdf en word gratuit en ligne |
+| de | pdf-to-word | `pdf-in-word` | PDF in Word umwandeln - kostenlos, ohne Anmeldung | PDF in Word umwandeln und bearbeiten | pdf in word umwandeln kostenlos ohne anmeldung |
+| it | pdf-to-word | `pdf-in-word` | Da PDF a Word gratis - modificabile, senza registrazione | Convertire un PDF in Word modificabile | da pdf a word gratis senza registrazione |
+
+- It gives text to edit. It never says that the Word file has the same look, is identical or exact, has no errors, or is 100% anything. A test holds the words in every language (`packages/i18n/src/content/pdf-to-word.test.ts`).
+- "Word" names the format that a person gets. No logo, and no word of a connection with its maker.

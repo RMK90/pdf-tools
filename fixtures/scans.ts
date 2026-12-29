@@ -98,6 +98,33 @@ export function scanPdf(scan: Scan): Blob {
   }
 }
 
+/** Several scans as one file, and pages of other files between them. */
+export async function filePdf(parts: readonly (Scan | Blob)[]): Promise<Blob> {
+  const engine = createMupdfEngine();
+  try {
+    const bytes = parts.map(async (part) =>
+      (part instanceof Blob ? part : scanPdf(part)).arrayBuffer(),
+    );
+    const ids = (await Promise.all(bytes)).map((one) =>
+      engine.open(bytesSource(new Uint8Array(one))),
+    );
+    return engine.save(engine.merge(ids), { pack: true });
+  } finally {
+    engine.closeAll();
+  }
+}
+
+/** The page of a scan as a picture by itself, as a phone or a scanner also saves it. */
+export async function scanPicture(scan: Scan): Promise<Blob> {
+  const engine = createMupdfEngine();
+  try {
+    const id = engine.open(bytesSource(new Uint8Array(await scanPdf(scan).arrayBuffer())));
+    return engine.renderPicture(id, 0, { format: 'jpg', dpi: 200 });
+  } finally {
+    engine.closeAll();
+  }
+}
+
 /** White paper of A4: a picture of one colour. */
 function blankPage(engine: Engine): number {
   const document = engine.newDocument();

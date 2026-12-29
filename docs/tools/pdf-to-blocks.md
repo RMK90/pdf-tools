@@ -1,6 +1,6 @@
 # The blocks of a PDF: headings, paragraphs, lists, tables and pictures
 
-What the writer of a Word file needs from a PDF. **Nothing on the site uses it yet.** The contract between the two is `packages/reading/src/blocks.ts`. The study before it: `docs/studies/pdf-to-word.md`.
+What the writer of a Word file needs from a PDF. The tool `pdf-to-word` uses it (`docs/tools/pdf-to-word.md`). The contract between the two is `packages/reading/src/blocks.ts`. The study before it: `docs/studies/pdf-to-word.md`.
 
 Code: `packages/reading/src/layout/` (the rules, which know nothing of PDF files) and `packages/pdf-core/src/blocks/` (letters, lines, pictures and tags, from the engine). The engine calls it `documentBlocks`. Tests: `packages/reading/test/layout.test.ts` and `free-tables.test.ts`, `blocks.test.ts` and `drawn-twice.test.ts` in `packages/pdf-core/src/blocks/`, and the golden cases `blocks-*`.
 
@@ -123,7 +123,7 @@ The first writes the blocks of every file into the folder and counts letters, in
 
 ## Limits
 
-- **Arabic printed by a browser in a font that draws its dots by themselves**, such as Noto Naskh Arabic, comes with signs for "unknown". Only the labels for copying name those letters, and no reader of ours asks them yet (`docs/studies/arabic-printed.md`, "Proposal", 3).
+- **Arabic printed by a browser in a font that draws its dots by themselves**, such as Noto Naskh Arabic, comes with signs for "unknown". Only the labels for copying name those letters, and the reader of blocks does not ask them yet. `pdf-to-text` does since S40, through `withLabels` (`docs/tools/pdf-to-text.md`).
 - Without tags, a third of the tables of unseen pages are not found as tables, and half of those that are found have other rows or columns than their tags say.
 - Two columns of a table that stand close together can come as one.
 - A chart drawn with lines, with labels in its fields, can still come as a small table. So can links with a shade behind them.

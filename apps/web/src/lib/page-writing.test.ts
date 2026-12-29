@@ -101,6 +101,8 @@ describe.each(siteLocales)('in %s', (locale) => {
     quoted,
     clicked,
     verdicts,
+    promises,
+    byHand,
     limits,
   } = writingRules[locale];
 
@@ -249,6 +251,19 @@ describe.each(siteLocales)('in %s', (locale) => {
     expect(faq.length - others.length).toBe(1);
     const [about] = faq.filter(({ question }) => VIRUS.test(question));
     expect(verdicts.test(about?.answer ?? '')).toBe(false);
+  });
+
+  test('the tool that reads scans promises little, and says first what it cannot read', () => {
+    const page = toolPages(locale).find(({ id }) => id === 'ocr');
+    if (page === undefined) return;
+    const { faq, ...rest } = contentOf(page);
+    const { labels, name, summary, keywords } = toolContent['ocr'] ?? {};
+    const own = [labels, name, summary, keywords].map((one) => one?.[locale]);
+    const [first, ...others] = faq;
+    const read = [rest, others, own].map((text) => JSON.stringify(text));
+    expect(read.filter((text) => promises.test(text) || byHand.test(text))).toEqual([]);
+    expect(byHand.test(first?.answer ?? '')).toBe(true);
+    expect(promises.test(JSON.stringify(first))).toBe(false);
   });
 
   test('no page is thin', () => {

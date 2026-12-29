@@ -12,7 +12,8 @@ export function statusOf({ files, job, notice }: ToolState): FrameStatus {
 }
 
 /** The page is not told what a person typed or chose, or what a file holds. */
-const failure = (code: ToolErrorCode): FrameStatus =>
-  code === 'unsupported-text' || code === 'unwritable-format' || code === 'still-there'
-    ? { type: 'status', status: 'idle' }
-    : { type: 'status', status: 'error', code };
+function failure(code: ToolErrorCode): FrameStatus {
+  if (code === 'unsupported-text' || code === 'unwritable-format' || code === 'still-there')
+    return { type: 'status', status: 'idle' };
+  return { type: 'status', status: 'error', code: code === 'not-loaded' ? 'engine-failure' : code };
+}

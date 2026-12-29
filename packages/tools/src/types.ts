@@ -47,13 +47,24 @@ export interface ToolRunner {
     | 'crop-image'
     | 'redact'
     | 'inspect'
-    | 'repair-arabic';
+    | 'repair-arabic'
+    | 'pdf-to-word'
+    | 'ocr';
   /**
    * Shows one page at a time, large, also beside what the pages do not show: to put signatures or text on it, to fill in its form, to see what the
    * options put there, to write its header and footer, to crop it, or to mark what goes. A tool that takes several files shows the first.
    */
   readonly stage?:
-    'sign' | 'text' | 'form' | 'preview' | 'header' | 'crop' | 'redact' | 'inspect' | 'letters';
+    | 'sign'
+    | 'text'
+    | 'form'
+    | 'preview'
+    | 'header'
+    | 'crop'
+    | 'redact'
+    | 'inspect'
+    | 'letters'
+    | 'word';
   /** Shows what the file says about itself, to be changed. */
   readonly editsProperties?: true;
   /** Shows the picture that was chosen, with a box around the part that stays. */
@@ -74,6 +85,14 @@ export interface ToolRunner {
   readonly withoutEngine?: true;
   /** Loads the larger worker, which can also compare and redact. */
   readonly needsMoreEngine?: true;
+  /** Loads the worker that writes text layers and reads the blocks of a document, in place of the others. */
+  readonly needsTextEngine?: true;
+  /**
+   * Reads scans (docs/tools/ocr.md). It loads a language before it has a file and fetches nothing
+   * afterwards, so no other tool goes on to it. One PDF, or pictures that become one, and then it
+   * starts by itself.
+   */
+  readonly recognises?: true;
   readonly minFiles: number;
   /** Shows the pages of the file in a grid. Only for tools that take one file. */
   readonly pages?: PageGridSetup;
@@ -158,6 +177,8 @@ export interface ToolDefinition {
    * without a download. None for a tool whose result no other tool takes, or not without a password.
    */
   readonly next: readonly string[];
+  /** Ids of tools that some files need first. The tool leads to them itself, with the file as it was chosen. */
+  readonly before?: readonly string[];
   readonly accepts: readonly MimePattern[];
   readonly multiFile: boolean;
   readonly options: z.ZodType;

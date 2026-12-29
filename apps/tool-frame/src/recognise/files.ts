@@ -1,6 +1,7 @@
 // Declarations of the files the build resolves, for every program that reads this file.
 // eslint-disable-next-line @typescript-eslint/triple-slash-reference -- they declare modules, so there is nothing to import
 /// <reference path="./assets.d.ts" />
+import { fetchWhole } from '@pdf-tools/pdf-core/load-file';
 import coreUrl from 'tesseract.js-core/tesseract-core-simd-lstm.wasm?url';
 import arabic from '@tesseract.js-data/ara/4.0.0_best_int/ara.traineddata.gz?url';
 import german from '@tesseract.js-data/deu/4.0.0_best_int/deu.traineddata.gz?url';
@@ -32,13 +33,14 @@ export interface ReaderFiles {
 
 /** What was loaded, by its address. One that failed is asked for again. */
 const kept = new Map<string, Promise<unknown>>();
-function once<Value>(url: string, load: (response: Response) => Promise<Value>): Promise<Value> {
+function once<Value>(
+  url: string,
+  load: (file: Blob) => Promise<Value> | Value,
+  isWhole?: (bytes: Uint8Array<ArrayBuffer>) => boolean,
+): Promise<Value> {
   const known = kept.get(url) as Promise<Value> | undefined;
   if (known !== undefined) return known;
-  const loading = fetch(url).then((response) => {
-    if (!response.ok) throw new Error('A file did not load');
-    return load(response);
-  });
+  const loading = fetchWhole(url, isWhole).then(load);
   kept.set(url, loading);
   loading.catch(() => kept.delete(url));
   return loading;
@@ -49,15 +51,17 @@ export async function loadFiles(languages: readonly RecogniserLanguage[]): Promi
   if (language === undefined) throw new Error('A language is needed');
   const packed = async (one: RecogniserLanguage): Promise<PackedLanguage> => ({
     code: tesseractCodes[one],
-    file: await once(addresses[one], (response) => response.blob()),
+    file: await once(addresses[one], (file) => file),
   });
   const forNumbers = languageForNumbers(languages);
   const [script, core, numbers, ...own] = await Promise.all([
     // While developing, the worker is many small files that load one another from the server.
-    import.meta.env.DEV
-      ? workerUrl
-      : once(workerUrl, async (response) => URL.createObjectURL(await response.blob())),
-    once(coreUrl, (response) => WebAssembly.compileStreaming(response)),
+    import.meta.env.DEV ? workerUrl : once(workerUrl, (file) => URL.createObjectURL(file)),
+    once(
+      coreUrl,
+      async (file) => WebAssembly.compile(await file.arrayBuffer()),
+      (bytes) => WebAssembly.validate(bytes),
+    ),
     forNumbers && packed(forNumbers),
     ...languages.map(packed),
   ]);

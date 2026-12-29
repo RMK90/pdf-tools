@@ -743,6 +743,7 @@ export const ar = {
   'will.pdf': 'يبقى ملفك الأصلي كما هو.',
   'will.picture': 'تبقى صورتك الأصلية كما هي.',
   'will.text': 'ستحصل على ملف نصي.',
+  'will.word': 'ستحصل على ملف Word.',
   'will.compare': 'سترى ما تغيّر.',
   // The first action, above what it is done to. The keys end with the tool.
   'first.extract-pages': 'انقر الصفحات التي تريدها.',

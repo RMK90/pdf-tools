@@ -32,8 +32,8 @@ export interface PoolJob {
   readonly start: () => Reader;
   readonly size: number;
   readonly signal?: AbortSignal | undefined;
-  /** After every page, in the order in which they are done. */
-  readonly onPage?: ((done: number, total: number) => void) | undefined;
+  /** After every page, in the order in which they are done. Who cancels can keep what was handed over. */
+  readonly onPage?: ((done: number, total: number, page: RecognisedPage) => void) | undefined;
 }
 
 /**
@@ -56,12 +56,13 @@ export async function readPages(job: PoolJob): Promise<RecognisedPage[]> {
   const isOver = () => !goesOn;
   const work = async (reader: Reader) => {
     // All of them take from the same list.
-    for (const page of left) {
-      const drawn = await draw(page);
+    for (const number of left) {
+      const drawn = await draw(number);
       if (isOver()) return;
-      read.push(await reader.read(drawn));
+      const page = await reader.read(drawn);
+      read.push(page);
       if (isOver()) return;
-      onPage?.(read.length, pages.length);
+      onPage?.(read.length, pages.length, page);
     }
   };
   try {

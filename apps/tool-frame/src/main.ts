@@ -9,12 +9,18 @@ import {
 } from '@pdf-tools/frame-protocol';
 import { isLocale, locales, useCatalogue, type Locale } from '@pdf-tools/i18n/words';
 import type { EngineSession } from '@pdf-tools/pdf-core';
-import { boldTextFonts, startEngine, textFonts } from '@pdf-tools/pdf-core/browser';
+import {
+  boldTextFonts,
+  startEngine,
+  textFonts,
+  type EngineKind,
+} from '@pdf-tools/pdf-core/browser';
 import type { FrameText, FrameTool } from '@pdf-tools/tools';
 import { fillsWindow, mountTool, unmountTool, type IdPhotoMode } from '@pdf-tools/ui';
 import { loadWords } from 'virtual:words';
 import { nextTools } from './next.ts';
 import { readStampPicture } from './pictures/decode.ts';
+import { look, prepareLook } from './pictures/look.ts';
 import { pageFonts } from './page-fonts.ts';
 import { operations } from './operations.ts';
 import { statusOf } from './status.ts';
@@ -40,9 +46,12 @@ function placeOfTool(): Element {
   return root;
 }
 
+type Scan = ReturnType<typeof import('./scan/index.ts').startScan>;
+
 /** Which page of the tool it is, as the shell says. */
 type Page = Pick<InitMessage, 'variant' | 'perf'> & {
   readonly idPhoto?: IdPhotoMode | undefined;
+  readonly scan?: Scan | undefined;
 };
 
 /** The one language of the page, and what every tool says in it. */
@@ -82,8 +91,28 @@ async function idPhotoOf(
   return loadIdPhoto(locale, start, () => shown?.results() ?? [], onAsked);
 }
 
+/** For the tool that reads scans. Nothing of it is in a build without that tool. */
+async function scanOf({ id, run }: FrameTool, language: Language): Promise<Scan | undefined> {
+  if (!__SCANS__ || run.recognises !== true) return undefined;
+  const { startScan } = await import('./scan/index.ts');
+  const { locale } = language;
+  const all = Object.keys(locales).filter(isLocale);
+  return startScan(locale, textOf(language, id).labels, all);
+}
+
+/** The work of a tool, whose code may have come with the rest of it. */
+function operationOf({ run: { operation } }: FrameTool, scan: Scan | undefined) {
+  const operate = operation === 'ocr' ? scan?.setup.operate : operations[operation];
+  if (operate === undefined) throw new Error('The tool that reads scans was not loaded');
+  return operate;
+}
+
 /** Shows a tool in the frame. */
-function show(page: FrameTool, language: Language, { variant, perf, idPhoto }: Page): Workspace {
+function show(
+  page: FrameTool,
+  language: Language,
+  { variant, perf, idPhoto, scan }: Page,
+): Workspace {
   const { locale } = language;
   const next = variant === undefined ? undefined : page.idPhotos?.[variant]?.next;
   const tool = idPhoto === undefined || next === undefined ? page : { ...page, next };
@@ -99,6 +128,7 @@ function show(page: FrameTool, language: Language, { variant, perf, idPhoto }: P
     readsForm: tool.run.stage === 'form' || tool.run.stage === 'text',
     inspects: tool.run.stage === 'inspect',
     readsLetters: tool.run.stage === 'letters',
+    looksForWord: tool.run.stage === 'word',
     readsProperties: tool.run.editsProperties === true,
     ...(tool.run.writesText === true ? { textFonts: fontsFor(tool.run) } : {}),
     readStampPicture,
@@ -107,14 +137,13 @@ function show(page: FrameTool, language: Language, { variant, perf, idPhoto }: P
         ? plannerOf(tool.run.operation)
         : undefined,
     maxBytes,
-    startEngine: () => (session = startEngine({ withMore: tool.run.needsMoreEngine === true })),
-    operate: operations[tool.run.operation],
-    ...(takesPictures(tool)
-      ? { readPicture: async (file: File) => (await import('./pictures/look.ts')).look(file) }
-      : {}),
+    startEngine: () => (session = startEngine(engineFor(tool.run))),
+    ...scan?.setup,
+    operate: operationOf(tool, scan),
+    ...(takesPictures(tool) ? { readPicture: look } : {}),
   });
   if (takesPictures(tool)) {
-    void import('./pictures/look.ts').then(({ prepareLook }) => prepareLook());
+    void prepareLook();
   }
   // Phones have less memory for a page than computers. They are told by how they are operated.
   const isPhone = matchMedia('(hover: none) and (pointer: coarse)').matches;
@@ -142,7 +171,17 @@ function show(page: FrameTool, language: Language, { variant, perf, idPhoto }: P
         goOn(workspace, id, language);
       },
     },
+    before: {
+      nameOf: (id) =>
+        tool.before?.includes(id) === true && findTool(id) !== undefined
+          ? textOf(language, id).name
+          : undefined,
+      open: (id) => {
+        goOn(workspace, id, language, workspace.chosen());
+      },
+    },
     idPhoto,
+    scan: scan?.mode,
   });
   shown = workspace;
   // The condition is known while building, so that no build for production holds the panel.
@@ -161,6 +200,9 @@ function fontsFor({ stage, offersBold }: FrameTool['run']) {
   if (stage === 'text') return pageFonts;
   return offersBold === true ? boldTextFonts : textFonts;
 }
+
+const engineFor = ({ needsMoreEngine, needsTextEngine }: FrameTool['run']): EngineKind =>
+  needsTextEngine === true ? 'text' : needsMoreEngine === true ? 'more' : 'small';
 
 const plannerOf = (operation: string): StampPlanner | undefined =>
   Object.entries(stampPlanners).find(([name]) => name === operation)?.[1];
@@ -200,7 +242,8 @@ function waitForShell(): void {
         useCatalogue(locale, catalogue);
         const language = { locale, texts };
         const idPhoto = await idPhotoOf(tool, language, message.variant);
-        start(tool, language, { ...message, idPhoto });
+        const scan = await scanOf(tool, language);
+        start(tool, language, { ...message, idPhoto, scan });
       });
     },
   });
@@ -220,22 +263,32 @@ function start(tool: FrameTool, language: Language, message: Page): Workspace {
 }
 
 /**
- * Goes on with the result in another tool, because a person clicked its name here. The files go from
- * one tool to the other in the memory of this page and are stored nowhere. The page around the frame
- * hears only which tool it is, to show its texts.
+ * Goes on in another tool, with the result or with the file that was chosen, because a person clicked its
+ * name here. The files go from one tool to the other in the memory of this page and are stored nowhere. The
+ * page around the frame hears only which tool it is, to show its texts. A tool that loads a language
+ * before it has a file starts without one, so that nothing is loaded while a file is open.
  */
-function goOn(from: Workspace, id: string, language: Language): void {
+function goOn(
+  from: Workspace,
+  id: string,
+  language: Language,
+  files: readonly File[] = from.results(),
+): void {
   const tool = findTool(id);
-  const files = from.results();
   if (tool === undefined || files.length === 0) return;
   stopReports();
   from.end();
   const root = placeOfTool();
   unmountTool(root);
   tellShell({ type: 'open', tool: id });
-  start(tool, language, {}).add(files);
-  // The button that was clicked is gone.
-  root.querySelector<HTMLElement>('input[type=file]')?.focus();
+  const begin = (scan?: Scan) => {
+    const next = start(tool, language, { scan });
+    if (tool.run.recognises !== true) next.add(files);
+    // The button that was clicked is gone.
+    root.querySelector<HTMLElement>('input[type=file]')?.focus();
+  };
+  if (tool.run.recognises === true) void scanOf(tool, language).then(begin);
+  else begin();
 }
 
 const tellShell = (message: FrameMessage) => {
@@ -269,7 +322,9 @@ function reportHeight(workspace: Workspace, hasPanel: boolean): () => void {
     const isEmpty =
       !(__DIAGNOSTICS__ && hasPanel) &&
       workspace.state.files.length === 0 &&
-      workspace.state.job.type === 'idle';
+      workspace.state.job.type === 'idle' &&
+      // So does the sentence that the tool did not load, with its button.
+      workspace.state.notLoaded !== true;
     if (fillsWindow(workspace.state)) {
       if (last !== 'fill') tellShell({ type: 'fill' });
       last = 'fill';

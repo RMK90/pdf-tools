@@ -9,7 +9,7 @@ export type Will =
       readonly key: 'will.files' | 'will.pictures' | 'will.pages' | 'will.turned';
       readonly count: number;
     }
-  | { readonly key: 'will.pdf' | 'will.text' | 'will.compare' | 'will.picture' };
+  | { readonly key: 'will.pdf' | 'will.text' | 'will.word' | 'will.compare' | 'will.picture' };
 
 /** Undefined while that cannot be known. */
 export function willDo(run: ToolRunner, state: ToolState, options: OptionValues): Will | undefined {
@@ -55,6 +55,8 @@ export function willDo(run: ToolRunner, state: ToolState, options: OptionValues)
       return { key: 'will.picture' };
     case 'pdf-to-text':
       return { key: 'will.text' };
+    case 'pdf-to-word':
+      return { key: 'will.word' };
     case 'compare':
       return { key: 'will.compare' };
     default:

@@ -42,7 +42,11 @@ export function findRegistryProblems(
     problems.push(...checkEntries('variant', `${tool.id}/`, [...variants, ...tablesOf(variants)]));
 
     if (text === undefined) problems.push(`${tool.id}: page content is missing`);
-    problems.push(...checkRelated(tool, tools), ...checkNext(tool, tools, content));
+    problems.push(
+      ...checkRelated(tool, tools),
+      ...checkOnward(tool, 'next tool', tool.next, tools, content),
+      ...checkOnward(tool, 'tool before it', tool.before ?? [], tools, content),
+    );
     problems.push(...checkOptions(tool, text));
     if (variants.length > 0 && tool.variantsAre === undefined) {
       problems.push(`${tool.id}: does not say what its variants are`);
@@ -92,24 +96,26 @@ function checkRelated({ id, related }: ToolDefinition, tools: readonly ToolDefin
   });
 }
 
-/** A result goes on only to tools that exist. */
-function checkNext(
-  { id, next }: ToolDefinition,
+/** A result, or a file that needs another tool first, goes on only to tools that exist. */
+function checkOnward(
+  { id }: ToolDefinition,
+  where: 'next tool' | 'tool before it',
+  others: readonly string[],
   tools: readonly ToolDefinition[],
   content: Readonly<Record<string, ToolContent>>,
 ): string[] {
-  return next.flatMap((other, at) => {
+  return others.flatMap((other, at) => {
     if (other === id) return [`${id}: cannot be next to itself`];
-    if (next.indexOf(other) !== at) return [`${id}: next tool "${other}" is repeated`];
+    if (others.indexOf(other) !== at) return [`${id}: ${where} "${other}" is repeated`];
     const isThere = tools.some((tool) => tool.id === other);
-    if (!isThere) return [`${id}: next tool "${other}" does not exist`];
+    if (!isThere) return [`${id}: ${where} "${other}" does not exist`];
     // The frame has one list of tools for every language, and would find no name for this one.
     const only = content[other]?.only;
     const isEverywhere =
       only === undefined || content[id]?.only?.every((one) => only.includes(one));
     return isEverywhere === true
       ? []
-      : [`${id}: next tool "${other}" is not there in every language`];
+      : [`${id}: ${where} "${other}" is not there in every language`];
   });
 }
 

@@ -1,8 +1,10 @@
 # Word files: the writer and its check
 
-`packages/pdf-core/src/docx/` turns the blocks of a document (`packages/reading/src/blocks.ts`) into a Word file, and checks the finished file. No tool uses it yet. It needs no engine and no package but `fflate`. The study is `docs/studies/pdf-to-word.md`.
+`packages/pdf-core/src/docx/` turns the blocks of a document (`packages/reading/src/blocks.ts`) into a Word file, and checks the finished file. The tool `pdf-to-word` uses it (`docs/tools/pdf-to-word.md`). It needs no engine and no package but `fflate`. The study is `docs/studies/pdf-to-word.md`.
 
 - `writeDocx(document)` gives the bytes.
+- `writeDocxFile(document, shelf)` gives the same file as a `Blob`, around pictures that were put aside in blobs, so that no two of them are in memory at once. The ZIP is our own (`write/zip.ts`): XML is deflated, pictures are stored as they are.
+- `checkDocxFile(file, pages)` is the check of such a file. It reads the list at the end of the ZIP and only its XML.
 - `checkDocx(bytes, pages)` opens them again and gives the pages that differ from the PDF. It shares no code with the writer: `write/` and `read/` never import each other.
 
 ## What the file keeps

@@ -9,8 +9,9 @@ import { goldenOrigin } from '../playwright.config.ts';
 import { expectNoNetwork } from './no-network.ts';
 
 /**
- * Text recognition on a page of its own, since no tool leads to it yet (docs/tools/recognition.md). It is
- * built with the golden suite and has the headers of the tool origin, so also its policy.
+ * Text recognition on a page of its own, without the tool that uses it (docs/tools/recognition.md, and
+ * "ocr.spec.ts" for the tool). It is built with the golden suite and has the headers of the tool origin,
+ * so also its policy.
  */
 const origin = process.env.RECOGNISE_ORIGIN ?? goldenOrigin;
 
@@ -82,6 +83,12 @@ test('reads a page without a network, and starts again after a cancel @cross', a
       const text = await read(page);
       expect(recognisedProblems(text)).toEqual([]);
       expect(rounded(text)).toEqual(recorded('arabic-slanted'));
+
+      // The reader of ٠ to ٩ is part of the worker, so it is there too.
+      await choose(page, 'arabic-digits');
+      const digits = rounded(await read(page));
+      expect(digits).toEqual(recorded('arabic-digits'));
+      expect(JSON.stringify(digits)).toContain('١٥/٠١/٢٠١٤');
     },
   });
 });

@@ -46,6 +46,8 @@ export interface PdfSnapshot {
   readonly layered?: readonly string[];
   /** Headings, paragraphs, lists, tables and pictures, in the cases that ask for them. */
   readonly blocks?: readonly string[];
+  /** What a Word file of the first input does not have, and its text, in the cases that make one. */
+  readonly word?: readonly string[];
 }
 
 export function openPdf(bytes: Uint8Array, password?: string): mupdf.PDFDocument {

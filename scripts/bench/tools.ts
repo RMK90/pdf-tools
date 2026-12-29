@@ -64,19 +64,26 @@ const READY = `new Promise((resolve) => {
     resolve();
   }, 20);
 })`;
-const START = `new Promise((resolve, reject) => {
+const workFrom = (from: string, start: string) => `new Promise((resolve, reject) => {
   const tool = document.querySelector('#tool');
-  const from = performance.now();
+  const from = ${from};
   new MutationObserver(() => {
     if (tool.querySelector('.job-actions')) resolve({
       work: performance.now() - from,
       workerCanvas: typeof OffscreenCanvas !== 'undefined',
       ...window.benchWatch,
+      ready: window.benchWatch.ready || window.benchWatch.chosen,
     });
     if (tool.querySelector('[role=alert] .problem')) reject(new Error('The tool failed'));
   }).observe(tool, { subtree: true, childList: true });
-  document.querySelector('[data-action=start]').click();
+  ${start}
 })`;
+const START = workFrom(
+  'performance.now()',
+  "document.querySelector('[data-action=start]').click();",
+);
+/** From choosing the files, for a tool without a button. It cannot say when they were open. */
+const WAIT = workFrom('window.benchWatch.chosen', '');
 
 interface Times {
   readonly work: number;
@@ -94,9 +101,10 @@ const onPage: string[] = [];
 try {
   for (const id of ids) {
     const inBrowsers = toolCases[id]?.inputs ?? pdfSizes;
-    const files = new Map(
-      inBrowsers.map((size) => [size, toolCases[id]?.files(folder, size) ?? []]),
-    );
+    const files = new Map<string, string[]>();
+    for (const size of inBrowsers) {
+      files.set(size, (await toolCases[id]?.files(folder, size)) ?? []);
+    }
     const memory = await engineMemory(id);
     if (memory !== undefined) {
       rows.push(`| ${id} | engine alone | 200 MB | | | | ${String(memory)} |`);
@@ -165,11 +173,15 @@ async function run(
     await input.waitFor({ state: 'attached' });
     const frame = page.frames().find((one) => one.url().startsWith(origins.tool)) as Frame;
     await frame.evaluate(WATCH);
+    const { prepare, startsItself = false } = toolCases[id] ?? {};
+    if (startsItself) await prepare?.(frame);
     await input.setInputFiles(files.get(size) ?? []);
-    await frame.evaluate(READY);
-    await toolCases[id]?.prepare?.(frame);
-    await frame.locator('[data-action=start]:enabled').waitFor();
-    const times = await frame.evaluate<Times>(START);
+    if (!startsItself) {
+      await frame.evaluate(READY);
+      await prepare?.(frame);
+      await frame.locator('[data-action=start]:enabled').waitFor();
+    }
+    const times = await frame.evaluate<Times>(startsItself ? WAIT : START);
     await saveStallTrace(frame, {
       name: `${id}, ${browserName}, ${size}`,
       stall: times.stall,

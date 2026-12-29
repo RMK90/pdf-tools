@@ -1,6 +1,7 @@
 import * as mupdf from 'mupdf';
-import { expect, test, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { arabicLines, generateArabicPdf } from '../../../../fixtures/arabic.ts';
+import { brokenArabicPdf, brokenKind } from '../../../../fixtures/broken-arabic.ts';
 import { fixtures } from '../../../../fixtures/index.ts';
 import { collect } from '../../../../fixtures/pdf.ts';
 import { bytesSource } from '../engine.ts';
@@ -109,4 +110,96 @@ test('text that the page slants keeps its spaces', () => {
     pageWith([0.25, 0.6, -0.4].map((own, at) => slanted(own, 200 - at * 40)).join('')),
   );
   expect(pages[0]).toBe(Array(3).fill('It is a slanted line, 1.5 of it').join('\n'));
+});
+
+describe('labels for copying', () => {
+  /** A font whose table knows the letters from a to m, and says nothing of the others, as Skia writes it. */
+  function labelled(content: string): Uint8Array {
+    const pdf = new mupdf.PDFDocument();
+    const file = new mupdf.Font('Helvetica');
+    const codeOf = (letter: string) => file.encodeCharacter(letter).toString(16).padStart(4, '0');
+    const entries = Array.from(
+      'abcdefghijklm nopqrstuvwxyz',
+      (letter, at) => `<${codeOf(letter)}> <${at < 14 ? hex(letter) : '0000'}>`,
+    );
+    const table = `/CIDInit /ProcSet findresource begin 12 dict begin begincmap
+1 begincodespacerange <0000> <FFFF> endcodespacerange
+${String(entries.length)} beginbfchar\n${entries.join('\n')}\nendbfchar
+endcmap end end`;
+    const font = pdf.addFont(file);
+    font.put('ToUnicode', pdf.addStream(table, {}));
+    const resources = pdf.addObject({ Font: { F1: font } });
+    const shown = content.replace(
+      /\(([a-z ]+)\)/g,
+      (_, letters: string) => `<${Array.from(letters, codeOf).join('')}>`,
+    );
+    const text = `BT /F1 12 Tf 50 200 Td ${shown} ET`;
+    pdf.insertPage(-1, pdf.addPage([0, 0, 400, 300], 0, resources, text));
+    return pdf.saveToBuffer('').asUint8Array().slice();
+  }
+  const hex = (text: string) =>
+    Array.from({ length: text.length }, (_, at) =>
+      text.charCodeAt(at).toString(16).padStart(4, '0'),
+    ).join('');
+  const label = (letters: string, shown: string) =>
+    `/Span <</ActualText <FEFF${hex(letters)}>>> BDC (${shown}) Tj EMC`;
+  const textOf = (content: string) => read(labelled(content)).pages[0];
+
+  test('name letters that a font draws as a shape and dots, and that no table can name', () => {
+    // The third line is left out: the engine moves vowel marks beside signs that it does not know.
+    const linesOf = (kind: string) => {
+      const { pages, unreadable } = read(brokenArabicPdf(brokenKind(kind)));
+      expect(unreadable).toBe(0);
+      return pages[0]?.split('\n').filter((_, at) => at !== 2);
+    };
+    const lines = linesOf('printed-dots');
+    expect(lines?.[0]).toBe(arabicLines[0]?.source);
+    expect(lines).toHaveLength(6);
+    expect(lines).toEqual(linesOf('usual'));
+  });
+
+  test('count where the table says nothing, for one sign and for several', () => {
+    expect(textOf(`(abc) Tj ${label('X', 'z')} (def) Tj`)).toBe('abcXdef');
+    expect(textOf(`(abc) Tj ${label('X', 'zy')} (def) Tj`)).toBe('abcXdef');
+    expect(textOf(`(a b) Tj ${label('Quo', 'z')} (d e) Tj`)).toBe('a bQuod e');
+    expect(textOf(`${label('Quo', 'xyz')} ( abc ) Tj ${label('Ta', 'zz')}`)).toBe('Quo abc Ta');
+    expect(textOf(`${label('لا', 'z')} ( ) Tj ${label('سلام', 'xyz')}`)).toBe('سلام لا');
+  });
+
+  test('never overrule a table, also where only some of their signs have an entry', () => {
+    expect(textOf(`(abc) Tj ${label('X', 'd')} (ef) Tj`)).toBe('abcdef');
+    expect(textOf(`(abc) Tj ${label('XY', 'dz')} (ef) Tj`)).toBe('abcd\uFFFDef');
+    expect(textOf(`(abc) Tj ${label('XY', 'zd')} (ef) Tj`)).toBe('abc\uFFFDdef');
+    expect(textOf(`(abc) Tj ${label('X', 'dz')} (ef) Tj`)).toBe('abcd\uFFFDef');
+    // What the label and the table both say leaves one sign that only the label names.
+    expect(textOf(`(abc) Tj ${label('dXe', 'dze')} (f) Tj`)).toBe('abcdXef');
+  });
+
+  test('with a letter and its mark count for the one that has no entry', () => {
+    // A label is in reading order, and signs from right to left are often drawn from the left.
+    expect(textOf(`(ab) Tj ${label('cX', 'cz')} (d) Tj`)).toBe('abcXd');
+    expect(textOf(`(ab) Tj ${label('cX', 'zc')} (d) Tj`)).toBe('abXcd');
+  });
+
+  test('count nothing on a page where the engine leaves signs out', () => {
+    const file = mupdf.Document.openDocument(
+      labelled(`/OC /Off BDC (ab) Tj EMC ${label('X', 'z')} (cd) Tj`),
+      'application/pdf',
+    ).asPDF();
+    if (file === null) throw new Error('Not a PDF');
+    expect(read(file.saveToBuffer('').asUint8Array().slice()).pages[0]).toBe('abXcd');
+    const layer = file.addObject({ Type: 'OCG', Name: file.newString('Off') });
+    file.findPage(0).get('Resources').put('Properties', { Off: layer });
+    file
+      .getTrailer()
+      .get('Root')
+      .put('OCProperties', { OCGs: [layer], D: { OFF: [layer] } });
+    expect(read(file.saveToBuffer('').asUint8Array().slice()).pages[0]).toBe('\uFFFDcd');
+  });
+
+  test('that name nothing leave the sign unknown', () => {
+    expect(textOf(`(abc) Tj ${label('\u0009', 'z')} (def) Tj`)).toBe('abc\uFFFDdef');
+    expect(textOf(`(abc) Tj ${label('\uE001', 'z')} (def) Tj`)).toBe('abc\uFFFDdef');
+    expect(textOf('(abczdef) Tj')).toBe('abc\uFFFDdef');
+  });
 });
