@@ -88,7 +88,7 @@ for (const locale of toolLocales) {
     await expect(resultLink(frame)).toHaveAttribute('download', 'report.docx');
     const text = textIn(await download(page, frame));
     expect(text[0]).toBe(words);
-    expect(text.join('\n')).toContain('Visitors\tBooks');
+    expect(text.join('\n')).toContain('Garden room\tParents');
   });
 
   for (const size of [WIDE, PHONE]) {
