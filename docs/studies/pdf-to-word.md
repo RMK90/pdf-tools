@@ -252,3 +252,22 @@ Words that come out right, in per cent, in brackets also in the right order, pla
 - Where it is given pages, they were cut out of the file with their tags pruned to match, since it only converts whole files.
 
 `node scripts/spikes/word/reamkit.ts <folder with node_modules> <PDF_TOOLS_FILES>/spike-files/word/out`, then `yardstick.ts --files`. **So we go on with our own code.**
+
+### Eight Arabic tables
+
+Seven public files with Arabic tables, from the WHO, its office for the Eastern Mediterranean, the statistics offices of Jordan and Oman, and the UN Statistics Division. They have a list of their own, `scripts/spikes/word/tables/addresses.txt`, so that "the 56 public files" stay 56. Five of the eight tables are read from the right, three hold Arabic at the right and English at the left.
+
+- **What is right** was read from pictures of the pages by the model that made this study: the edges of rows and columns and the cells that cover others, drawn over the pages and looked at. **Not yet checked by a person.** `truth.json` there holds places alone.
+- A cell counts as right when its first word stands in its row and column.
+
+| | Rows and columns right, of 8 | Cells right, of 1,404 |
+| --- | --- | --- |
+| Prototype, tags first | 4 | 1,288 (92%) |
+| Prototype, places alone | 2 | 270 (19%) |
+| Reamkit, tags first | 1 | 193 (14%) |
+| Reamkit, places alone | 0 | 0 |
+
+- Six of the seven files have tags. **With tags Arabic tables come out nearly right, without them hardly at all.** The seventh, WHO EB144/5, has lines around every cell and no tags: 2 of 55 cells.
+- What is wrong with tags: rows too many, since some files tag the title, the source or an empty line as a row (3 tables), and heads whose cells cover others, which the prototype does not know.
+
+`node scripts/spikes/word/tables/fetch.ts`, then `node scripts/spikes/word/tables/score.ts`. With a folder of .docx files, it scores those too.

@@ -114,7 +114,7 @@ function blocksIn(node: Node): Block[] {
       .map((row) =>
         elements(row)
           .filter(({ name }) => name === 'w:tc')
-          .map((cell) =>
+          .flatMap((cell) => [
             blocksIn(cell)
               .map((block) =>
                 block.kind === 'table'
@@ -123,7 +123,12 @@ function blocksIn(node: Node): Block[] {
               )
               .join('\n')
               .trim(),
-          ),
+            // The places that a wide cell covers.
+            ...Array.from(
+              { length: Number(value(child(child(cell, 'w:tcPr'), 'w:gridSpan')) ?? 1) - 1 },
+              () => '',
+            ),
+          ]),
       );
     return [{ kind: 'table', isRtl: isOn(child(child(own, 'w:tblPr'), 'w:bidiVisual')), rows }];
   });

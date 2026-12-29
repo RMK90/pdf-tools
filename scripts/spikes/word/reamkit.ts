@@ -3,6 +3,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import * as mupdf from 'mupdf';
 import { samples } from './files.ts';
+import { tableSamples } from './tables/files.ts';
 
 /**
  * What Reamkit 1.40.1 (MIT) makes of the yardstick (S39): PDF to .docx, once with the tags of the file and
@@ -71,7 +72,7 @@ for (const [folder, keepsTags] of [
   ['reamkit-places', false],
 ] as const) {
   await mkdir(path.join(results, folder), { recursive: true });
-  for (const { name, file, pages } of samples) {
+  for (const { name, file, pages } of [...samples, ...tableSamples]) {
     const own = cut(await readFile(file), pages, keepsTags);
     const { bytes, losses } = await Ream.parse(own).convertWithReport('docx');
     await writeFile(path.join(results, folder, `${name}.docx`), bytes);
