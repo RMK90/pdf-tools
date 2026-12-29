@@ -3,6 +3,7 @@ import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'n
 import path from 'node:path';
 import * as mupdf from 'mupdf';
 import { documentBlocks } from '../../../packages/pdf-core/src/blocks/index.ts';
+import { drawnOnce as withoutSecond } from '../../../packages/pdf-core/src/blocks/drawn-twice.ts';
 import { planRepair, writeTables } from '../../../packages/pdf-core/src/repair-arabic/plan.ts';
 import { writeTable } from '../../../packages/pdf-core/src/repair-arabic/table.ts';
 import { lettersOf } from '../../../packages/pdf-core/src/text/letters.ts';
@@ -92,7 +93,8 @@ function lettersKept(file: string, { pages }: DocumentBlocks): Kept['letters'] {
   return pages.map((page, at) => {
     const loaded = document.loadPage(at);
     const wanted = countLetters(
-      drawnOnce(lettersOf(loaded))
+      // What the product takes for the second drawing of a text is counted by "drawn-twice.ts" here.
+      drawnOnce(withoutSecond(lettersOf(loaded)))
         .map(({ text }) => text)
         .join(''),
     );
