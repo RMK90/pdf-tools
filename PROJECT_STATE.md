@@ -2,16 +2,16 @@
 
 Living status file. Claude Code updates it at the end of every session. Read it first.
 
-Last updated: 2026-12-28 (after S36)
+Last updated: 2026-12-29 (after S37)
 
 ## Current position
 
 - **Phase:** 1, Browser tools and launch. Approved by the owner while the gate of Phase 0 is still open
-- **Live:** https://www.unseenkit.com, since 2026-12-24, 15:34 UTC. Now from commit 1d49216, published on 2026-12-28, 17:16 UTC, with ads off, in English, Arabic, Spanish, Portuguese (Brazil), French, German and Italian
+- **Live:** https://www.unseenkit.com, since 2026-12-24, 15:34 UTC. Now from commit 3bff05a, published on 2026-12-28, 22:50 UTC, with ads off, in English, Arabic, Spanish, Portuguese (Brazil), French, German and Italian
 - **Ads:** built and off on the public site. On in test mode on staging (D-103 to D-106)
-- **Last session:** S36, pictures keep the quality of their source, public, and corrections to `inspect`, on staging (done). Staging runs commit 86cef40. The public site does not have the corrections of `redact` from S36 yet
-- **Checks:** "What runs when" in `docs/TESTING.md`. Last weekly run: red on 2026-12-28, three causes in WebKit. Two are corrected in S36, the stall of 321 ms in `bench:pages` is open. All live checks of the public site: green on 2026-12-27 after the publication, 845 passed, in 8 minutes
-- **Next session:** `inspect` public, after the planning chat has tried it again. Persian is postponed
+- **Last session:** S37, `inspect` and the corrections of `redact` from S36 public, three faults in copies corrected, the first guide, a study of Arabic text (done). Staging runs commit 64b2173, with the corrections of copies and the first guide. The public site does not have either yet
+- **Checks:** "What runs when" in `docs/TESTING.md`. Last weekly run: red on 2026-12-28, three causes in WebKit. Two are corrected in S36, the stall of 321 ms in `bench:pages` is open: S37 found its place, not its cause. All live checks of the public site: green on 2026-12-27 after the publication, 845 passed, in 8 minutes
+- **Next session:** the planning chat reads the first guide on staging. Then a tool for broken Arabic text, see `docs/studies/arabic-text.md`. Persian is postponed
 - **Open gate of Phase 0:** the competitor test. Its kit is ready, see `docs/COMPETITOR_TEST.md`. The deployed skeleton is done: staging, see below
 - **Gate for this phase:** every tool meets the definition of done, see `ROADMAP.md`
 
@@ -58,6 +58,7 @@ Last updated: 2026-12-28 (after S36)
 - S34: two PAN rows removed, Arabic sizes in one direction on every ID photo page. `pnpm push:checked` is the only way to push code (D-178). `metadata` now also clears files with a compressed table (D-180). Study of what the engine finds and removes of hidden data: `docs/studies/hidden-data.md`
 - S35: `inspect`, the tool that shows what the pages of a PDF do not show and saves a copy without it, in seven languages, on staging only (D-182, `docs/tools/inspect.md`). Tried on 56 public PDFs, fetched by `scripts/public-files/fetch.ts`. Sixteen tools that promise to remove something open their result again and search it with separate code (D-181, `docs/tools/look-again.md`)
 - S36: a JPG is written by an encoder of our own, never worse than its source (D-183, `docs/tools/images.md`). A large crop on a phone keeps its size, and the strong colours of phone photos stay where the browser can. The checks of D-181 are public. `inspect` finds text under a box that fits tightly, as whole words, says what stays in the file, and offers a copy that keeps the kind that stood in the way (D-184). `redact` leaves the letters beside a box alone
+- S37: `inspect` is public (D-185). What programs note for one another is under "Show all". A copy no longer loses spacing that a page sets back, nor the width of a single letter or space, and in `redact` fonts that share a list of widths keep it (`docs/tools/inspect.md`, "What was lost"). `scripts/public-files/copies.ts` counts copies of the 56 public files. Guides, with the first one on staging (D-186, `docs/GUIDES.md`). Study: `docs/studies/arabic-text.md`
 
 ## Tools against the definition of done
 
@@ -283,3 +284,4 @@ Filled in once the test library has files.
 | S34 | 2026-12-28 | s34-corrections, s34-report | Done: corrections and a fix of `metadata` public, a guarded push, a study of hidden data. Corpus criterion pending |
 | S35 | 2026-12-28 | s35-inspect, s35-report | Done: `inspect` on staging only, and a check of their own result in sixteen tools, not yet public. Corpus criterion pending |
 | S36 | 2026-12-28 | s36-pictures, s36-inspect, s36-report | Done: pictures keep their quality, public. Corrections to `inspect` and `redact`, on staging only. Corpus criterion pending |
+| S37 | 2026-12-29 | s37-inspect-public, s37-spacing, s37-guide | Done: `inspect` public, faults in copies corrected, the first guide on staging, a study of broken Arabic text. Corpus criterion pending |
