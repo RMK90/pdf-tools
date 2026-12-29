@@ -49,8 +49,12 @@ function partsOf(line: readonly Cluster[]): Row {
   for (const cluster of line) {
     if (cluster.text.trim() === '') continue;
     // Some programs draw a letter twice, a little apart, to make it look bold.
-    if (last?.text === cluster.text && cluster.left - last.left < cluster.size * SAME_PLACE)
-      continue;
+    // A power above an index is not: both stand on this line, and came from two.
+    const isTwice =
+      last?.text === cluster.text &&
+      cluster.left - last.left < cluster.size * SAME_PLACE &&
+      Math.abs(last.letter.baseline - cluster.letter.baseline) < cluster.size * SAME_LINE;
+    if (isTwice) continue;
     const gap = cluster.left - right;
     if (gap > cluster.size * WIDE_GAP) parts.push([]);
     else if (gap > cluster.size * SPACE) {

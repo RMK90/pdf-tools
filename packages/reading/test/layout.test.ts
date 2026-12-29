@@ -116,6 +116,13 @@ describe('paragraphs', () => {
     expect(texts(page(letters))).toEqual(['paragraph: aaaa2 bbbb cccc']);
   });
 
+  test('a power above an index keeps both, though they are alike', () => {
+    const small = (top: number) =>
+      line('0', top, 40, false, { size: 6, baseline: top + 6, right: 46, bottom: top + 7 });
+    const letters = [...line('aaaa', 200), ...small(198), ...small(205), ...line('bbbb', 200, 60)];
+    expect(texts(page(letters))).toEqual(['paragraph: aaaa00 bbbb']);
+  });
+
   test('a large first letter begins the first line, and draws no other into it', () => {
     const initial = line('P', 200, 0, false, { size: 30 });
     const letters = [

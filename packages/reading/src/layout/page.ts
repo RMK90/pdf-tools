@@ -22,6 +22,7 @@ import {
   around,
   holds,
   isTag,
+  mostCommon,
   sizeKey,
   type PageParts,
   type PlacedPicture,
@@ -133,30 +134,35 @@ function turnedTag(tag: Tag, degrees: number): Tag {
 }
 
 /**
- * A large first letter that reaches down over several lines is put on the first of them. On its own line,
- * the last of them, it would draw all of them into one.
+ * A large first letter, or a sign such as a warning, can reach down over several lines. It is put on the
+ * first of them: on its own line, the last of them, it would draw all of them into one.
  */
 function withInitials(clusters: readonly Cluster[]): Cluster[] {
-  return clusters.map((one, at) => {
-    const next = clusters[at + 1];
-    if (next === undefined || !/^\p{L}/u.test(one.text) || one.size < next.size * 2) return one;
-    if ((clusters[at - 1]?.size ?? 0) === one.size) return one;
-    const room = next.size * 1.5;
-    const beside = clusters
-      .slice(at + 1)
-      .filter(
-        ({ size, left, right, baseline }) =>
-          size === next.size &&
-          baseline <= one.baseline + size * 0.35 &&
-          baseline > one.baseline - one.size &&
-          ((left >= one.right - 1 && left < one.right + room) ||
-            (right <= one.left + 1 && right > one.left - room)),
-      )
-      .map(({ baseline }) => baseline);
-    const first = Math.min(...beside);
-    return Math.max(...beside) > first + next.size * 0.8
-      ? { ...one, baseline: first, size: next.size }
-      : one;
+  const body = mostCommon(clusters.filter(isInk).map(({ size }) => sizeKey(size))) ?? 0;
+  return clusters.map((one) => {
+    if (!isInk(one) || one.size < body * 2) return one;
+    // The letters of a large heading beside a column of text stand with others.
+    const isAlone = !clusters.some(
+      (other) =>
+        other !== one &&
+        isInk(other) &&
+        other.size === one.size &&
+        Math.abs(other.baseline - one.baseline) < 1 &&
+        Math.max(other.left - one.right, one.left - other.right) < one.size * 0.6,
+    );
+    if (!isAlone) return one;
+    const beside = clusters.filter(
+      (other) =>
+        isInk(other) &&
+        other.size <= one.size / 2 &&
+        other.baseline > one.baseline - one.size &&
+        other.baseline < one.baseline + other.size * 0.35 &&
+        other.left < one.right + one.size &&
+        other.right > one.left - one.size,
+    );
+    const first = Math.min(...beside.map(({ baseline }) => baseline));
+    const last = Math.max(...beside.map(({ baseline }) => baseline));
+    return last > first + body * 0.8 ? { ...one, baseline: first, size: body } : one;
   });
 }
 
@@ -171,8 +177,8 @@ function onTheirLine(clusters: readonly Cluster[]): Cluster[] {
         const gap = Math.max(other.left - one.right, one.left - other.right);
         const isBeside =
           gap < other.size * NEXT * 0.35 &&
-          one.baseline > other.top &&
-          one.baseline < other.bottom + other.size * 0.2;
+          one.baseline > other.baseline - other.size * 0.7 &&
+          one.baseline < other.baseline + other.size * 0.4;
         if (isBeside) return { ...one, baseline: other.baseline };
       }
     return one;
