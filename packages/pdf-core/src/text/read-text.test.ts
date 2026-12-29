@@ -66,6 +66,31 @@ test('text outside of the page is not read, turned text is', () => {
   expect(read(pageWith(inside, outside + turned)).pages).toEqual(['inside\nup the side']);
 });
 
+/** Text in Helvetica at a place, measured from the lower left corner. */
+const at = (x: number, y: number, size: number, words: string) =>
+  `BT /F1 ${String(size)} Tf ${String(x)} ${String(y)} Td (${words}) Tj ET `;
+
+test('large letters behind the text do not mix its lines', () => {
+  const lines = Array.from({ length: 12 }, (_, line) => `Line ${String(line + 1)} of the text`);
+  const text = lines.map((words, line) => at(40, 240 - line * 14, 10, words)).join('');
+  // As in WIPO 450, where letters of 372 points stand behind the text for decoration.
+  const { pages } = read(pageWith(at(60, 120, 300, 'A'), text));
+  expect(pages[0]?.split('\n').filter((line) => line !== 'A')).toEqual(lines);
+  expect(pages[0]).toContain('A');
+});
+
+test('a word for an index, too small to be seen, stays with its line', () => {
+  // Forms of the IRS have such words, of a hundredth of a point, before the ones that people read.
+  const row =
+    at(40, 200, 0.01, '505 ') + at(40, 200, 8, '505 Tax') + at(200, 201, 8, 'Next column');
+  expect(read(pageWith(row)).pages).toEqual(['505 505 Tax\tNext column']);
+});
+
+test('small raised numbers stay with their line', () => {
+  const row = at(40, 200, 12, 'Hunger') + at(82, 204, 4, '7') + at(90, 200, 12, 'grew');
+  expect(read(pageWith(row)).pages).toEqual(['Hunger 7 grew']);
+});
+
 test('a page that is a little askew counts as straight', () => {
   const angle = Math.PI / 180;
   const [cos, sin] = [Math.cos(angle), Math.sin(angle)].map((value) => value.toFixed(5));
