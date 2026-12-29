@@ -1,6 +1,7 @@
 import { closeSync, fstatSync, openSync, readSync } from 'node:fs';
 import type { ByteSource } from './engine.ts';
 import { more } from './more.ts';
+import { moreText } from './more-text.ts';
 import { createMupdfEngine as create } from './mupdf-engine.ts';
 
 /**
@@ -30,7 +31,7 @@ export {
   type TextStyle,
 } from './engine.ts';
 /** The whole engine. */
-export const createMupdfEngine = () => create(more);
+export const createMupdfEngine = () => create({ ...more, ...moreText });
 export { lookAgain, type Left, type Promised, type Trace } from './look-again/index.ts';
 export { readText } from './text/read-text.ts';
 export { fontFiles } from './text/font-files.ts';

@@ -3,6 +3,7 @@
 /// <reference path="./assets.d.ts" />
 import workerUrl from './worker.ts?worker&url';
 import moreWorkerUrl from './worker-more.ts?worker&url';
+import textWorkerUrl from './worker-text.ts?worker&url';
 import arabicFont from '@expo-google-fonts/vazirmatn/400Regular/Vazirmatn_400Regular.ttf?url';
 import latinFont from '@expo-google-fonts/noto-sans/400Regular/NotoSans_400Regular.ttf?url';
 import arabicBoldFont from '@expo-google-fonts/vazirmatn/700Bold/Vazirmatn_700Bold.ttf?url';
@@ -71,10 +72,14 @@ function keepScript(source: string): Promise<string> {
 }
 
 /**
- * Starts a worker and loads the engine into it. Call it on first use, not on page load. With
- * "withMore" it can also compare and redact.
+ * What a worker can do. Every one has what "small" has. "more" also compares, redacts, inspects and
+ * repairs Arabic, and "text" writes text layers and reads the blocks of a document.
  */
-export function startEngine({ withMore = false } = {}): EngineSession {
+export type EngineKind = 'small' | 'more' | 'text';
+const workerUrls = { small: workerUrl, more: moreWorkerUrl, text: textWorkerUrl };
+
+/** Starts a worker and loads the engine into it. Call it on first use, not on page load. */
+export function startEngine(kind: EngineKind = 'small'): EngineSession {
   // Calls wait here until the worker exists. Answers and failures come from the worker itself.
   const waiting: [unknown, Transferable[]][] = [];
   const events = new EventTarget();
@@ -82,7 +87,7 @@ export function startEngine({ withMore = false } = {}): EngineSession {
   let worker: Worker | undefined;
   let ended = false;
 
-  keepScript(withMore ? moreWorkerUrl : workerUrl).then(
+  keepScript(workerUrls[kind]).then(
     (url) => {
       if (ended) return;
       worker = new Worker(url, { type: 'module' });

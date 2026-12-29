@@ -1,6 +1,6 @@
 import { provideWasm } from './wasm.ts';
 import type { ByteSource, EngineCalls, RemoteContent, StampContent } from './engine.ts';
-import type { MoreEngine } from './more.ts';
+import type { EngineParts } from './more.ts';
 import { serveEngine } from './remote.ts';
 import { mapFonts } from './text/font-set.ts';
 import { readText } from './text/read-text.ts';
@@ -9,7 +9,7 @@ import type { EngineLoad, WorkerCompiled, WorkerStart } from './worker-messages.
 
 declare const self: DedicatedWorkerGlobalScope;
 
-export function startWorker(more?: MoreEngine): void {
+export function startWorker(more?: Partial<EngineParts>): void {
   self.addEventListener(
     'message',
     (event: MessageEvent<WorkerStart>) => {
@@ -40,7 +40,7 @@ function loadTimes(url: string): EngineLoad {
 }
 
 // Imported on demand: the engine needs its WebAssembly module first.
-async function load(more: MoreEngine | undefined): Promise<EngineCalls> {
+async function load(more: Partial<EngineParts> | undefined): Promise<EngineCalls> {
   const { createMupdfEngine } = await import('./mupdf-engine.ts');
   const engine = createMupdfEngine(more);
   return {
