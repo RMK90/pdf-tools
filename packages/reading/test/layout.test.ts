@@ -233,6 +233,21 @@ describe('tables', () => {
     expect(document.pages[0]?.notes).toEqual(['table-as-text']);
   });
 
+  test('the fine net of a map or a chart is no table', () => {
+    const at = Array.from({ length: 70 }, (_, nth) => 100 + nth * 5);
+    const rules = at.flatMap((place): Box[] => [
+      [100, place, 446, place + 1],
+      [place, 100, place + 1, 446],
+    ]);
+    const letters = [
+      ...line('a', 101, 101, false, { size: 3 }),
+      ...line('b', 101, 301, false, { size: 3 }),
+      ...line('c', 301, 101, false, { size: 3 }),
+      ...line('d', 301, 301, false, { size: 3 }),
+    ];
+    expect(blocksOf(page(letters, { rules })).every(({ kind }) => kind !== 'table')).toBe(true);
+  });
+
   test('lines across a page of text make no table', () => {
     const rules = [200, 300, 400, 500].map((y): Box => [0, y, 500, y + 1]);
     const long = 'aaaa bbbb cccc dddd eeee ffff gggg hhhh iiii jjjj';

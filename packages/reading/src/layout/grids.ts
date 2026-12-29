@@ -88,10 +88,14 @@ const FRAME = 500;
 /** Lines that belong to no table cut through words. Two such cuts are chance. */
 const CUTS = 2;
 
+/** The lines of a map or of a chart make more than any table has on a page. */
+const MOST_CELLS = 4000;
+
 /** Cells without a line between them are one. Undefined if this is no table. */
 export function tableIn(grid: Grid, clusters: readonly Cluster[]): GridTable | undefined {
   const { xs, ys } = grid;
   const [columns, rows] = [xs.length - 1, ys.length - 1];
+  if (columns * rows > MOST_CELLS || !clusters.some(isInk)) return undefined;
   const ownerOf = joinedCells(grid);
   const texts = Array.from({ length: columns * rows }, (): Cluster[] => []);
   let cuts = 0;
@@ -163,7 +167,11 @@ export function tableIn(grid: Grid, clusters: readonly Cluster[]): GridTable | u
 function joinedCells({ xs, ys, rules }: Grid): (at: number) => number {
   const [columns, rows] = [xs.length - 1, ys.length - 1];
   const owner = Array.from({ length: columns * rows }, (_, at) => at);
-  const ownerOf = (at: number): number => (owner[at] === at ? at : ownerOf(owner[at] ?? at));
+  const ownerOf = (at: number): number => {
+    let own = at;
+    while (owner[own] !== own) own = owner[own] = owner[owner[own] ?? own] ?? own;
+    return own;
+  };
   const join = (one: number, other: number) => {
     const [a, b] = [ownerOf(one), ownerOf(other)];
     owner[Math.max(a, b)] = Math.min(a, b);
