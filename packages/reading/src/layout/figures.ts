@@ -134,9 +134,12 @@ export function rowsOfText(
     const last = lines[at - 2];
     if (isRow(before) && next !== undefined && isRow(next))
       return own <= next.baseline - line.baseline;
-    if (isRow(line) && last !== undefined && isRow(last))
-      return own < before.baseline - last.baseline;
-    return true;
+    if (!isRow(line)) return true;
+    // The name of a group stands above a name. The first line of a name stands above nothing.
+    const isAbove = before.places.some((one) =>
+      line.places.some(({ left, right }) => left < one.right && right > one.left),
+    );
+    return !isAbove && (last === undefined || own < before.baseline - last.baseline);
   });
   const out: TextRow[][] = [];
   for (const [at, line] of lines.entries())

@@ -66,6 +66,58 @@ describe('a table that no line shows', () => {
     expect(table?.headRows).toBe(2);
   });
 
+  test('a head of two lines over the last columns alone is one row, and takes no others', () => {
+    const [table] = tablesOf(
+      row(100, ['Change of', 320]),
+      row(120, ['price', 340]),
+      row(140, ['Fruit', 0], ['Old', 150], ['New', 220], ['May', 310], ['June', 400]),
+      row(160, ['Apples', 0], ['12', 150], ['14', 220], ['15', 310], ['16', 400]),
+      row(180, ['Pears', 0], ['22', 150], ['24', 220], ['25', 310], ['26', 400]),
+      row(200, ['Plums', 0], ['32', 150], ['34', 220], ['35', 310], ['36', 400]),
+    );
+    expect(table === undefined ? '' : said(table).split('\n')[0]).toBe(
+      'table  |  |  | Change of price',
+    );
+    expect(table?.rows[0]?.map(({ columnSpan }) => columnSpan)).toEqual([1, 1, 1, 2]);
+  });
+
+  test('the name of a group closely above a row is no part of its name', () => {
+    expect(
+      tablesOf(
+        row(100, ['Trees', 0]),
+        row(115, ['Apples', 0], ['12', 220], ['14', 320]),
+        row(135, ['Pears', 0], ['7', 230], ['9', 330]),
+        row(160, ['Bushes', 0]),
+        row(175, ['Currants', 0], ['19', 220], ['3', 330]),
+        row(195, ['Berries', 0], ['1', 230], ['4', 330]),
+      ).map(said),
+    ).toEqual([
+      'table Apples | 12 | 14\nPears | 7 | 9\nBushes |  | \nCurrants | 19 | 3\nBerries | 1 | 4',
+    ]);
+  });
+
+  test('its head is no header, though it is at the top of every page', () => {
+    const made = (from: number) =>
+      page([
+        ...row(30, ['Fruit', 0], ['Red', 220], ['Green', 310]),
+        ...line('And so it goes on.', 300),
+        ...[0, 1, 2].flatMap((at) =>
+          row(
+            50 + at * 20,
+            [['Apples', 'Pears', 'Plums'][at] ?? '', 0],
+            [String(from + at * 7), 220],
+            [String(from + 50 - at * 3), 320],
+          ),
+        ),
+      ]);
+    expect(texts(made(12), made(41))).toEqual([
+      'table Fruit | Red | Green\nApples | 12 | 62\nPears | 19 | 59\nPlums | 26 | 56',
+      'paragraph: And so it goes on.',
+      'table Fruit | Red | Green\nApples | 41 | 91\nPears | 48 | 88\nPlums | 55 | 85',
+      'paragraph: And so it goes on.',
+    ]);
+  });
+
   test('in Arabic its first column is at the right', () => {
     const [table] = tablesOf(
       arabicRow(100, ['تفاح', 0], ['12', 200], ['14%', 300]),
@@ -118,6 +170,19 @@ describe('a table that no line shows', () => {
     expect(texts(page(letters, { rules: [...rules, ...across] }))).toEqual([
       'table Fruit | Red | Green\nof 2020 | kg | kg\nApples | 12 | 14\nPears | 7 | 9\nPlums | 19 | 3',
     ]);
+  });
+
+  test('the name of the book and the number of the page above it are no row', () => {
+    expect(
+      tablesOf(
+        row(100, ['The fruits of the land', 0], ['77', 420]),
+        row(120, ['All fruits that anyone has counted', 50]),
+        row(140, ['Apples', 0], ['12', 320], ['14', 420]),
+        row(160, ['Pears', 0], ['7', 330], ['9', 430]),
+        row(180, ['Plums', 0], ['19', 320], ['3', 430]),
+        row(200, ['Grapes', 0], ['5', 330], ['8', 430]),
+      ).map(said),
+    ).toEqual(['table Apples | 12 | 14\nPears | 7 | 9\nPlums | 19 | 3\nGrapes | 5 | 8']);
   });
 
   test('text before and after it stays text', () => {

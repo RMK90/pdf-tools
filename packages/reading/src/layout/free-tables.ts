@@ -29,7 +29,7 @@ export interface FreeTable {
 
 /** Rows before anyone believes a table, and lines between two of them that are none. */
 const LEAST = 3;
-const MOST_BETWEEN = 4;
+const MOST_BETWEEN = 8;
 /** In letters. A longer line across the table is a sentence. */
 const SENTENCE = 70;
 const LONG_CELL = 80;
@@ -133,8 +133,17 @@ function tableAt(
   const columns = columnsOf(own.filter(isRow), isRtl);
   if (columns === undefined) return undefined;
   const step = stepOf(own);
+  // A title below one or two rows says that these are none, such as the name and the number of the page.
+  const title = own.findIndex(
+    (line) => !isRow(line) && line.places.some((place) => isAcross(place, columns)),
+  );
+  const before = own.slice(0, Math.max(0, title)).filter(isRow);
+  if (before.length > 0 && before.length < LEAST && !before.every(isOfYears)) {
+    const next = own.findIndex((line, at) => at > title && isRow(line));
+    return next < 0 ? undefined : tableAt(lines, from + next, to, from + title + 1, isRtl);
+  }
   // The first name can have lines above the one with the figures.
-  const isFull = fullIn(own, columns);
+  const isFull = fullIn(columns);
   let start = from;
   for (let above = lines[start - 1]; start > free; above = lines[start - 1]) {
     const below = lines[start];
@@ -292,6 +301,17 @@ function columnsAt({ left, right }: Place, { ranges }: Columns): number[] {
   );
 }
 
+/** Those over which a good part of it stands. */
+const columnsUnder = ({ left, right }: Place, { ranges }: Columns): number[] =>
+  ranges.flatMap(([from, to], at) =>
+    Math.min(to, right) - Math.max(from, left) >= (right - left) * 0.3 ? [at] : [],
+  );
+
+const isAcross = (place: Place, columns: Columns): boolean => {
+  const own = columnsUnder(place, columns);
+  return own.length > 1 && own.includes(columns.first);
+};
+
 /** How many lines above the first row name its columns. */
 function headAbove(
   lines: readonly (TextRow | undefined)[],
@@ -312,11 +332,7 @@ function headAbove(
     const isBeside = places.some((place) => place.right < left || place.left > right);
     if (isBeside) break;
     if (places.length > 1) {
-      const isCrossed = places.some((place) => {
-        const own = columnsAt(place, columns);
-        return own.length > 1 && own.includes(columns.first);
-      });
-      if (isCrossed) break;
+      if (places.some((place) => isAcross(place, columns))) break;
       kept = up;
     } else if (places.every((place) => !columnsAt(place, columns).includes(columns.first)))
       kept = up;
@@ -334,14 +350,10 @@ const isOfYears = (row: TextRow) => {
 };
 
 /** Tells of two lines of a name whether the first word of the second had no room in the first. */
-function fullIn(lines: readonly TextRow[], columns: Columns) {
-  const isRtl = columns.first > 0;
-  const ends = lines.flatMap(({ places }) =>
-    places
-      .filter((place) => columnsAt(place, columns).join() === String(columns.first))
-      .map(({ left, right }) => (isRtl ? -left : right)),
-  );
-  const width = Math.max(-Infinity, ...ends);
+function fullIn({ ranges, first }: Columns) {
+  const isRtl = first > 0;
+  const [from, to] = ranges[first] ?? [0, 0];
+  const width = isRtl ? -from : to;
   return (above: Place, below: Place): boolean => {
     const words = textOf(below.clusters).trim().split(' ');
     const word = ((isRtl ? words.at(-1) : words[0]) ?? '').length;
@@ -375,11 +387,20 @@ function gridOf(lines: readonly TextRow[], columns: Columns, above: number): Gri
   for (const line of lines.slice(0, heads)) {
     const own = overColumns(line, columns);
     const isWide = own.some(({ columnSpan }) => columnSpan > 1);
-    if (isOpen && !isWide) headRows.at(-1)?.push(...own);
+    const last = headRows.at(-1);
+    // Lines over the same columns are one name.
+    const isSame =
+      last !== undefined &&
+      own.every((one) =>
+        last.some(
+          ({ column, columnSpan }) => column === one.column && columnSpan === one.columnSpan,
+        ),
+      );
+    if (last !== undefined && (isWide ? isSame : isOpen)) last.push(...own);
     else headRows.push(own);
-    isOpen = !isWide;
+    isOpen = headRows.at(-1)?.every(({ columnSpan }) => columnSpan === 1) === true;
   }
-  const body = rowsOfText(lines.slice(heads), fullIn(lines.slice(heads), columns)).map((group) =>
+  const body = rowsOfText(lines.slice(heads), fullIn(columns)).map((group) =>
     laidOut(group, columns),
   );
   const rows = [...headRows, ...body];
@@ -458,12 +479,7 @@ function laidOut(group: readonly TextRow[], columns: Columns): Laid[] {
  */
 function overColumns({ places }: TextRow, columns: Columns): Laid[] {
   // A name that is a little wider than its column still stands over that alone.
-  const isWide = places.some(
-    ({ left, right }) =>
-      columns.ranges.filter(
-        ([from, to]) => Math.min(to, right) - Math.max(from, left) >= (right - left) * 0.3,
-      ).length > 1,
-  );
+  const isWide = places.some((place) => columnsUnder(place, columns).length > 1);
   const used = places.map((place) =>
     Math.max(
       0,
@@ -494,13 +510,22 @@ function nearestGroups(places: readonly Place[], { filled }: Columns): Laid[] {
     for (const [column, way] of ways.entries())
       for (let to = column; way !== undefined && to < count; to++) {
         const [left, right] = [filled[column]?.[0] ?? 0, filled[to]?.[1] ?? 0];
+        // Most stand over the middle. One that begins or ends with its columns is not much narrower.
+        const spare = Math.abs(right - left - (place.right - place.left)) / 4;
         const away = Math.min(
-          Math.abs(place.left - left),
-          Math.abs(place.right - right),
+          Math.abs(place.left - left) + spare,
+          Math.abs(place.right - right) + spare,
           Math.abs(middleOf(place) - (left + right) / 2),
         );
+        // Few columns are named that the name does not reach, and hardly any that it does is not.
+        const reached = filled.flatMap(([from, end], at) =>
+          place.left < end && place.right > from ? [at] : [],
+        );
+        const missed = reached.filter((at) => at < column || at > to).length;
+        const own = reached.length - missed;
+        const cost = away + skip * (3 * missed + (to - column + 1 - own) / 2);
         const laid = [...way.laid, { column, columnSpan: to - column + 1, place }];
-        next[to + 1] = better(next[to + 1], { cost: way.cost + away, laid });
+        next[to + 1] = better(next[to + 1], { cost: way.cost + cost, laid });
       }
     for (let at = 1; at <= count; at++) {
       const before = next[at - 1];

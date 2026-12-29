@@ -249,12 +249,16 @@ export function loosePage(
   const { parts, box, isRtl } = page;
   const later = new Later();
   const tables = tablesOn(page);
+  const free = parts.hasFields ? [] : freeTables(page.rows, isRtl).map(({ table }) => table);
   const boxes = [...tables.ruled, ...tables.banded].map((own) => own.box);
   const known = page.rows.flatMap((row) => {
     const top = topOf(row);
     const why = edgeAt(top, box);
     // A table that goes on for pages has the same first row on each.
     if (why !== undefined && boxes.some((own) => isPartOf(row, own, box))) return [];
+    // A title and the number of the page above a table without lines are no head of it.
+    if (why !== undefined && row.length > 2 && free.some((own) => isPartOf(row, own.box, box)))
+      return [];
     const isKnown = [top - 4, top, top + 4].some((at) =>
       near.some((lines) => lines.has(edgeKey(row, at))),
     );
@@ -318,7 +322,7 @@ interface Tables {
   readonly ruled: readonly GridTable[];
   readonly banded: readonly Banded[];
 }
-function tablesOn({ rules, clusters }: UprightPage): Tables {
+function tablesOn({ rules, clusters, isRtl, parts }: UprightPage): Tables {
   const ruled = outermost(
     gridsOf(rules).flatMap((grid) => {
       const table = tableIn(grid, clustersIn(grid.box, clusters));
@@ -331,6 +335,9 @@ function tablesOn({ rules, clusters }: UprightPage): Tables {
     banded: bandedTables(
       rules,
       clusters.filter((one) => !taken.has(one)),
+    ).filter(
+      // Lines can part a page and not a table. Where the words show one, they say more.
+      ({ clusters: own }) => parts.hasFields || freeTables(rowsOf(own), isRtl).length === 0,
     ),
   };
 }
@@ -393,11 +400,8 @@ function readPlaces(
       ...own,
       cells: own.cells.map((cell) => ({ ...cell, clusters: here(cell.clusters) })),
     }));
-  // Lines can part a page and not a table. Where the words show one, they say more.
-  const isFree = ({ clusters: own }: Banded) =>
-    !page.parts.hasFields && freeTables(rowsOf(own), isRtl).length > 0;
   const bands = banded
-    .filter((own) => isHere(own.clusters) && !isFree(own))
+    .filter((own) => isHere(own.clusters))
     .map((own) => ({
       ...own,
       clusters: here(own.clusters),
