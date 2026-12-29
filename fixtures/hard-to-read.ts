@@ -33,6 +33,16 @@ export const hardPages: readonly HardPage[] = [
       { seen: seen('المجموع'), x: 200, y: 690 },
     ],
   },
+  {
+    // A space between the thousands and the rest, in a sentence and beside another number of a row.
+    name: 'thousands',
+    pieces: [
+      { seen: `${seen(' مليون')}7 027${seen('إلى ')}`, x: 60, y: 720 },
+      { seen: '1 468,6 4 968,2', x: 60, y: 690 },
+      { seen: seen('المجموع'), x: 200, y: 690 },
+      { seen: `+41 22 338 91 11${seen('الهاتف: ')}`, x: 60, y: 660 },
+    ],
+  },
 ];
 
 /** The pieces drawn with a font that is in the file, one after the other. */

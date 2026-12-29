@@ -16,7 +16,24 @@ describe('order of a line', () => {
     ['Arabic digits', `١٫٢٥${mirrored('السعر ')}`, 'السعر ١٫٢٥'],
     // Fonts for Arabic digits can draw the comma of a number and name it a low quotation mark.
     ['a low mark in a number', `١٣٢٨\u201A٩${mirrored('بلغت ')}`, 'بلغت ١٣٢٨,٩'],
-    ['a low mark elsewhere', `${mirrored('كتاب\u201A 5')}`, 'كتاب\u201A 5'],
+    ['a low mark elsewhere', mirrored('كتاب\u201A 5'), 'كتاب\u201A 5'],
+    [
+      'thousands with a space',
+      `${mirrored(' دينار')}1 250${mirrored('نحو ')}`,
+      'نحو 1\u00A0250 دينار',
+    ],
+    [
+      'millions',
+      `${mirrored(' نسمة')}١ ٢٥٠ ٠٠٠,٥${mirrored('نحو ')}`,
+      'نحو ١\u00A0٢٥٠\u00A0٠٠٠,٥ نسمة',
+    ],
+    // Numbers beside each other are read from the right, and so are the parts of a telephone number.
+    [
+      'numbers in a row',
+      `${mirrored(' فقط')}7 12 100${mirrored('الأرقام ')}`,
+      'الأرقام 100 12 7 فقط',
+    ],
+    ['a telephone number', `+41 22 338 91 11${mirrored('الهاتف: ')}`, 'الهاتف: 11 91 338 22 41+'],
     ['two numbers', `11${mirrored(' من أصل ')}9${mirrored('حضر ')}`, 'حضر 9 من أصل 11'],
     ['Latin words in Arabic', `Karim Haddad${mirrored('السيد ')}`, 'السيد Karim Haddad'],
     ['a Latin name with a number', `ThinkPad X1${mirrored('من نوع ')}`, 'من نوع ThinkPad X1'],
@@ -48,6 +65,14 @@ describe('order of a line', () => {
     expect(read(`)${mirrored('للعائلة')}( ${mirrored('تأمين')}`)).toBe('تأمين (للعائلة)');
     expect(read(`(${mirrored('للعائلة')}) ${mirrored('تأمين')}`)).toBe('تأمين (للعائلة)');
     expect(read('a (b) c')).toBe('a (b) c');
+  });
+
+  test('cells that stand near each other make no number of their own', () => {
+    const beside = [
+      ...lettersFrom({ seen: `${mirrored('حصص')} 3`, left: 50 }),
+      ...lettersFrom({ seen: `100 ${mirrored('الحصة')}`, left: 84 }),
+    ];
+    expect(textOf(readPage(beside))).toBe('الحصة 100 3 حصص');
   });
 
   test('a bracket that closes one of the line above stays as it is', () => {

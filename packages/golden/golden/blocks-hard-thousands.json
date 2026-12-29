@@ -1,0 +1,38 @@
+{
+  "encryption": null,
+  "metadata": {},
+  "outline": [],
+  "fields": [],
+  "attachments": [],
+  "pages": [
+    {
+      "label": "1",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "مليون7 027 إلى\n\n1 468,6 4 968,2المجموع\n\n+41 22 338 91 11 :الهاتف",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    }
+  ],
+  "blocks": [
+    "page 1 | places",
+    "columns 1 | rtl",
+    "paragraph | rtl start | إلى |7 027| مليون المجموع |4 968,2| |1 468,6",
+    "paragraph | rtl end | الهاتف: 11 91 338 22 41+"
+  ]
+}

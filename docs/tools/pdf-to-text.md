@@ -121,6 +121,12 @@ The limits were counted on the same pages. Each row changes one of them:
 - Why the comma and not the Arabic one, ٫: the comma is what the page shows, and Word files get it too (`asOneNumber` in `docx/write/runs.ts`). In Unicode it is part of a number, so the text also shows right in other programs. Elsewhere the low mark stays what it is, a quotation mark in German.
 - 1,347 numbers on 55 pages of 3 files: `A76/4` and two of the files with Arabic tables. Nothing else changed on these pages. That was checked for every line by a program, and four pages were looked at beside their pictures.
 
+**A space between the thousands.** In an Arabic line, "4 968,4" was read as two numbers from the right: "968,4 4". Now groups of three digits stay with the one to three digits before them (`withThousands` in `packages/reading/src/order.ts`), in sentences and in tables, and the writer of Word files gets them so too.
+
+- No groups are: the parts of a telephone number (a number of one or two digits beside them, or a plus), digits of another size, which lead to a note, and digits with more room between them than 0.55 of their size. Of 446 groups in the public files, 444 have at most 0.50; the other two, at 0.90 and more, were two cells of a table.
+- The space is one that breaks no line (U+00A0). With a common one, programs that show the text would turn the number round again. For `compare` and `redact` the groups are still words by themselves.
+- 105 of the 4,764 pages read differently, all of them for this: 443 numbers. On the 93 whose words are the same but for their order, and on the other 12, where a sign went to its number, every sentence was read, and the numbers alone in a cell were counted. None is worse.
+
 ## Brackets
 
 Some files store the bracket that is seen in an Arabic line, others the one that is meant. That was decided line by line: a bracket that closes first was seen. A line that begins with the second half of a pair got it turned round, "كوفيد−19(" instead of "كوفيد−19)". Now a line whose brackets make pairs one way only decides for itself, and one with half of a pair goes with the other Arabic lines of the page (`withBracketsMeant`).
