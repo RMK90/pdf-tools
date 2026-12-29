@@ -71,6 +71,21 @@ describe('buildPages', () => {
     );
   });
 
+  test('a tool in some languages alone has no page in the others, and no link there', () => {
+    const own = tool({ id: 'own', slugs: { en: 'own' } });
+    const other = tool({ related: ['own'], variants });
+    const all = buildPages([other, own], ['en', 'ar']);
+    expect(all.filter(({ id }) => id === 'own').map(({ path }) => path)).toEqual(['/en/own/']);
+    const related = (locale: string) =>
+      all
+        .filter((page) => page.locale === locale && page.tool?.id === 'merge')
+        .map((page) => page.tool);
+    expect(related('en').map((one) => one?.related)).toEqual([['own'], ['own']]);
+    expect(related('ar').map((one) => one?.related)).toEqual([[], []]);
+    // The same object on the page of the tool and on those for an exact need.
+    expect(new Set(related('ar')).size).toBe(1);
+  });
+
   test('builds only the requested locales', () => {
     const [home, ...rest] = buildPages([tool()], ['ar']);
     expect(home?.alternates).toEqual({ ar: '/ar/' });

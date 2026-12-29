@@ -24,6 +24,7 @@ import { inspect } from './inspect.ts';
 import { redact } from './redact.ts';
 import { reorder } from './reorder.ts';
 import { repair } from './repair.ts';
+import { repairArabic } from './repair-arabic.ts';
 import { resizeImage } from './resize-image.ts';
 import { rotate } from './rotate.ts';
 import { sign } from './sign.ts';
@@ -60,6 +61,7 @@ export const en: Readonly<Record<string, LocalContent>> = {
   crop,
   metadata,
   repair,
+  'repair-arabic': repairArabic,
   'convert-image': convertImage,
   'compress-image': compressImage,
   'pdf-to-text': pdfToText,

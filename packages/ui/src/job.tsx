@@ -5,6 +5,7 @@ import { formatBytes, formatSaving } from './format.ts';
 import { CompareView } from './compare-view.tsx';
 import { CropReportView } from './crop-report.tsx';
 import { InspectedReportView, InspectRefusal } from './inspect-tool.tsx';
+import { LettersRefusal, LettersReportView } from './letters-tool.tsx';
 import { BeforeAfter, MadeFile, MadeFiles } from './made.tsx';
 import type { IdPhotoMode } from './id-photo-mode.ts';
 import type { PhotoState } from './id-photo-plan.ts';
@@ -75,6 +76,8 @@ export function Answer({ model, report, labels, onKeep, onChange, onRestart }: A
     if (report.type === 'text') return t('text.title.none');
     if (report.type === 'redact') return t('redact.refused');
     if (report.type === 'inspect') return t('inspect.refused');
+    // Without a file, whatever the reason. The sentence below says which.
+    if (report.type === 'letters') return t('inspect.refused');
     return report.total === 0
       ? t('compare.title.same')
       : t('compare.title.different', { count: report.total });
@@ -88,6 +91,7 @@ export function Answer({ model, report, labels, onKeep, onChange, onRestart }: A
       {report.type === 'inspect' && (
         <InspectRefusal {...report} labels={labels.options} onKeep={onKeep} />
       )}
+      {report.type === 'letters' && <LettersRefusal report={report} labels={labels} />}
       {report.type === 'compare' && <CompareView report={report} model={model} />}
       <GoOn onChange={onChange} onRestart={onRestart} />
     </section>
@@ -260,6 +264,8 @@ function ResultWords({
       );
     case 'inspect':
       return <InspectedReportView report={report} labels={labels.options} />;
+    case 'letters':
+      return <LettersReportView report={report} labels={labels} />;
     case 'redact':
     case 'text':
       return null;

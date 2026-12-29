@@ -68,6 +68,26 @@ describe('findRegistryProblems', () => {
     expect(findRegistryProblems(all, texts).join()).toMatch(expected);
   });
 
+  describe('a tool that is written in some languages alone', () => {
+    const texts = { merge: { ...content(), only: ['en'] }, split: content() };
+
+    test('has an address in these and in no other', () => {
+      const own = tool({ slugs: { en: 'merge-pdf' } });
+      expect(findRegistryProblems([own, second], texts)).toEqual([]);
+      expect(findRegistryProblems([tool(), second], texts)).toEqual([
+        'merge (ar): has an address, but is not for this language',
+      ]);
+    });
+
+    test('is not where the result of a tool in every language goes', () => {
+      const own = tool({ slugs: { en: 'merge-pdf' }, next: ['split'] });
+      const all = [own, { ...second, next: ['merge'] }];
+      expect(findRegistryProblems(all, texts)).toEqual([
+        'split: next tool "merge" is not there in every language',
+      ]);
+    });
+  });
+
   test('reports variant ids and slugs repeated within a tool', () => {
     const tools = [tool({ variants: [variant, variant] })];
     const problems = findRegistryProblems(tools, { merge: content('v') }).join('\n');
