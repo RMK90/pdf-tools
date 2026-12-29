@@ -314,7 +314,10 @@ function isCounting(places: readonly Place[]): boolean {
     up >= steps.length * 0.5
   );
 }
-function isGoingUp(places: readonly Place[]): boolean {
+/** The first pages of a book have Roman numbers. */
+const isRoman = ({ clusters }: Place) => /^[ivxlc]+$/iu.test(textOf(clusters).trim());
+function isGoingUp(column: readonly Place[]): boolean {
+  const places = column.filter((place) => !isRoman(place));
   const all = places.filter(isWhole).map(numberIn);
   const steps = all.slice(1).map((one, at) => one - (all[at] ?? 0));
   return (
@@ -639,8 +642,27 @@ export function joinedToHead(head: GridTable, body: GridTable): GridTable | unde
       })),
       ...body.cells.map((cell) => ({ ...cell, row: cell.row + head.rows })),
     ],
-    headRows: head.rows + (body.headRows ?? 0),
+    headRows: isHeadAlone(head) ? head.rows + (body.headRows ?? 0) : headRowsOf(head),
   };
+}
+/** Rows with lines can be the first of the table too, with or without its head. */
+const rowsWithFigures = ({ rows, cells }: GridTable) =>
+  Array.from({ length: rows }, (_, row) => {
+    const own = cells.filter((cell) => cell.row === row).map(({ clusters }) => textOf(clusters));
+    const figures = own.filter((text) => isFigure(text) && !YEAR.test(withDigits(text).trim()));
+    return figures.length > 0 && figures.length >= (own.length - 2) / 2;
+  });
+const isHeadAlone = (head: GridTable) => !rowsWithFigures(head).includes(true);
+function headRowsOf(head: GridTable): number {
+  if (head.headRows !== undefined) return head.headRows;
+  let rows = rowsWithFigures(head).indexOf(true);
+  // The name of a group stands beside empty cells, at one side or at both.
+  const isGroup = (row: number) =>
+    head.cells
+      .filter((cell) => cell.row === row && textOf(cell.clusters).trim() !== '')
+      .every(({ column }) => column === 0 || column === head.widths.length - 1);
+  while (rows > 0 && isGroup(rows - 1)) rows--;
+  return rows;
 }
 function edgesOf({ box, widths }: GridTable): number[] {
   const edges = [box[0]];

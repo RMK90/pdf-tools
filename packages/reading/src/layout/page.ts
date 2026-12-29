@@ -250,7 +250,7 @@ export function loosePage(
   const later = new Later();
   const tables = tablesOn(page);
   const free = parts.hasFields ? [] : freeTables(page.rows, isRtl).map(({ table }) => table);
-  const boxes = [...tables.ruled, ...tables.banded].map((own) => own.box);
+  const boxes = [...tables.ruled.map((own) => own.box), ...tables.bands];
   const known = page.rows.flatMap((row) => {
     const top = topOf(row);
     const why = edgeAt(top, box);
@@ -321,6 +321,8 @@ export function loosePage(
 interface Tables {
   readonly ruled: readonly GridTable[];
   readonly banded: readonly Banded[];
+  /** Between which lines there may be tables, also those that the words show better. */
+  readonly bands: readonly Box[];
 }
 function tablesOn({ rules, clusters, isRtl, parts }: UprightPage): Tables {
   const ruled = outermost(
@@ -330,12 +332,14 @@ function tablesOn({ rules, clusters, isRtl, parts }: UprightPage): Tables {
     }),
   );
   const taken = new Set(ruled.flatMap(({ cells }) => cells.flatMap((cell) => cell.clusters)));
+  const banded = bandedTables(
+    rules,
+    clusters.filter((one) => !taken.has(one)),
+  );
   return {
     ruled,
-    banded: bandedTables(
-      rules,
-      clusters.filter((one) => !taken.has(one)),
-    ).filter(
+    bands: banded.map((own) => own.box),
+    banded: banded.filter(
       // Lines can part a page and not a table. Where the words show one, they say more.
       ({ clusters: own }) => parts.hasFields || freeTables(rowsOf(own), isRtl).length === 0,
     ),

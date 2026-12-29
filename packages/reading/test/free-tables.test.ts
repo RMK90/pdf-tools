@@ -255,6 +255,43 @@ describe('a table that no line shows', () => {
     ]);
   });
 
+  test('rows with lines above rows without them are one table, and no head', () => {
+    const rules = [0, 150, 250, 400].map((x): Box => [x, 80, x + 1, 155]);
+    const across = [80, 105, 130, 155].map((y): Box => [0, y, 400, y + 1]);
+    const letters = [
+      ...row(87, ['By trees', 10]),
+      ...row(112, ['Apples', 10], ['12', 190], ['31', 350]),
+      ...row(137, ['Pears', 10], ['47', 190], ['8', 360]),
+      ...row(162, ['Plums', 10], ['30', 190], ['19', 350]),
+      ...row(187, ['Grapes', 10], ['55', 190], ['20', 350]),
+      ...row(212, ['Quinces', 10], ['3', 200], ['41', 350]),
+    ];
+    const [table, ...others] = blocksOf(page(letters, { rules: [...rules, ...across] }));
+    expect(others).toEqual([]);
+    expect(table).toMatchObject({ kind: 'table', headRows: 0 });
+  });
+
+  test('a head between lines that every page repeats is no header of the page', () => {
+    const rules = [40, 60, 160].map((y): Box => [0, y, 400, y + 1]);
+    const pages = [0, 1].map((nth) =>
+      page(
+        [
+          ...row(45, ['Fruit', 10], ['Harvest', 300]),
+          ...['Apples', 'Pears', 'Plums', 'Grapes'].flatMap((name, at) =>
+            row(
+              70 + at * 20,
+              [name + ' of old', 10],
+              [String([12, 47, 31, 58][at] ?? 0 + nth), 340],
+            ),
+          ),
+        ],
+        { rules },
+      ),
+    );
+    const document = read(...pages);
+    expect(document.pages.flatMap(({ leftOut }) => leftOut)).toEqual([]);
+  });
+
   test('text before and after it stays text', () => {
     expect(
       texts(
@@ -355,6 +392,16 @@ describe('what looks like a table, and is none', () => {
         row(130, ['58', 10], ['Base here', 150], ['2100', 400]),
         row(150, ['42', 10], ['New rooms', 150], ['1500', 400]),
         row(190, ['99', 10], ['Old rooms', 150], ['700', 410]),
+      ],
+    ],
+    [
+      'contents that begin with Roman numbers',
+      [
+        row(100, ['Foreword', 0], ['iv', 190], ['Rules', 250], ['163', 440]),
+        row(120, ['Thanks', 0], ['xi', 190], ['Tables', 250], ['164', 440]),
+        row(140, ['Air', 0], ['1', 200], ['Forms', 250], ['190', 440]),
+        row(160, ['Water', 0], ['3', 200], ['Notes', 250], ['202', 440]),
+        row(180, ['Land', 0], ['26', 190], ['Names', 250], ['214', 440]),
       ],
     ],
     [
