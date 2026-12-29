@@ -126,6 +126,37 @@ describe('direction', () => {
       '<w:b/><w:bCs/><w:i/><w:iCs/><w:sz w:val="28"/><w:szCs w:val="28"/><w:rtl/>',
     );
   });
+
+  // Word turns the parts of a number round at a slash when its run is marked right to left: 15/06/2026
+  // showed as 2026/06/15 and 3/4 as 4/3 (seen in Word, S41). Unicode, and so the page, does not.
+  it.each([
+    ['في 15/06/2026 نحو', '15/06/2026'],
+    ['في ١٥/٠٦/٢٠٢٦ نحو', '١٥/٠٦/٢٠٢٦'],
+    ['وزنه 3/4 كيلو', '3/4'],
+    ['الوثيقة ج٤/٧٦ من', '٤/٧٦'],
+  ])('keeps the parts of a number with a slash in their order: %s', (text, number) => {
+    const own = runsIn(bodyOf(ar.says(text))).filter(
+      (run) => run.includes('/0') || run.includes(number),
+    );
+    expect(own).toEqual([expect.stringContaining(`>${number}<`)]);
+    expect(own[0]).not.toContain('<w:rtl/>');
+  });
+
+  it('leaves the signs and spaces around such a number to the paragraph', () => {
+    const [xml] = [bodyOf(ar.says('من 15/06/2026 - 20/06/2026، 3/4 COVID ثم'))];
+    const fromRight = runsIn(xml).filter((run) => run.includes('<w:rtl/>'));
+    expect(fromRight.map((run) => /<w:t[^>]*>([^<]*)/.exec(run)?.[1])).toEqual([
+      'من ',
+      ' - ',
+      '، ',
+      ' ',
+      ' ثم',
+    ]);
+  });
+
+  it('leaves other numbers in the run of the text', () => {
+    expect(runsIn(bodyOf(ar.says('نحو 1,250.75 و12.5% و2024-2025 و1:30')))).toHaveLength(1);
+  });
 });
 
 describe('text that people edit', () => {

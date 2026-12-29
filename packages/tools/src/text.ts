@@ -24,7 +24,6 @@ export const pdfToWord: ToolDefinition = {
   tier: 1,
   phase: 2,
   slugs: slugsOf('pdf-to-word'),
-  stagingOnly: true,
   group: 'convert',
   related: ['pdf-to-text', 'ocr', 'pdf-to-images', 'extract-pages', 'flatten'],
   // No tool takes a Word file.

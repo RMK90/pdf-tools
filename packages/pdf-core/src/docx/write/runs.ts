@@ -10,10 +10,19 @@ const stretch = (letter: string, between: string) =>
 const LTR_IN_RTL = stretch(LTR, String.raw`[\p{M}\d\s\-@._\/:&'’+]`);
 const RTL_IN_LTR = stretch(RTL, String.raw`[\p{M}\u0640\s،؛؟]`);
 
+/**
+ * A date or a fraction. In a run that is marked right to left, Word turns its parts round at the slash and
+ * shows 15/06/2026 as 2026/06/15 (seen in Word, S41). Unicode does not, and nor does the page.
+ */
+const WITH_SLASH = String.raw`\p{Nd}+(?:[.,٫٬]\p{Nd}+)*(?:\/\p{Nd}+(?:[.,٫٬]\p{Nd}+)*)+`;
+const IN_RTL = new RegExp(`${LTR_IN_RTL.source}|(?<slash>${WITH_SLASH})`, 'gv');
+
 export interface Piece {
   readonly run: Run;
   readonly text: string;
   readonly direction: Direction;
+  /** A number stands in its text as one more word of it: what is beside it does not take its direction. */
+  readonly isNumber?: boolean;
 }
 
 /** A run of Word has one direction. One of the page can hold a word of the other script. */
@@ -22,9 +31,11 @@ function piecesOf(run: Run): Piece[] {
   const other = direction === 'rtl' ? 'ltr' : 'rtl';
   const pieces: Piece[] = [];
   let from = 0;
-  for (const { 0: found, index } of text.matchAll(direction === 'rtl' ? LTR_IN_RTL : RTL_IN_LTR)) {
+  const all = text.matchAll(direction === 'rtl' ? IN_RTL : RTL_IN_LTR);
+  for (const { 0: found, index, groups } of all) {
     if (index > from) pieces.push({ run, text: text.slice(from, index), direction });
-    pieces.push({ run, text: found, direction: other });
+    const isNumber = groups?.['slash'] !== undefined;
+    pieces.push({ run, text: found, direction: other, ...(isNumber ? { isNumber } : {}) });
     from = index + found.length;
   }
   if (from < text.length) pieces.push({ run, text: text.slice(from), direction });
@@ -44,7 +55,11 @@ export function directed(runs: readonly Run[], paragraph: Direction): Piece[] {
     if (SAYS_ITSELF.test(piece.text)) return piece;
     const before = pieces.slice(0, at).findLast(({ text }) => SAYS_ITSELF.test(text));
     const after = pieces.slice(at + 1).find(({ text }) => SAYS_ITSELF.test(text));
-    const isBetween = before !== undefined && before.direction === after?.direction;
+    const isBetween =
+      before !== undefined &&
+      before.direction === after?.direction &&
+      before.isNumber !== true &&
+      after.isNumber !== true;
     return { ...piece, direction: isBetween ? before.direction : paragraph };
   });
 }
