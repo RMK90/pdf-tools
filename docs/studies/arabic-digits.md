@@ -104,12 +104,18 @@ On the pages kept apart:
 
 By file, clean, poor and photo: A76/4 58, 40 and 38%; the constitution 77, 35 and 47%; B144/5 72, 63 and 56%; made pages 90, 60 and 70%. A76/4 is the hardest: small tables, charts, and numbers inside coloured shapes, which the engine leaves out or joins.
 
+### Time
+
+Measured alone on the computer, in S40: a picture takes 7 ms, and 30 ms on an emulated phone, four times slower. PP-OCRv5 takes 14 and 61 ms, and 0.3 to 0.4 seconds to start. A page has 28 to 130 such pictures, so a page full of numbers takes about four seconds more on such a phone. It runs in a worker and holds nothing up.
+
 ## What a tool should say
 
 The warning cannot go, but it can say less. Then: "are read wrong, nearly always". Now: of the numbers in ٠ to ٩, about three in four are right on a clean page and about half on a poor one. No page of the site may quote these numbers. Proposed:
 
 - English: "Numbers written ٠ to ٩ are often misread. Check them against the scan."
 - Arabic: «قد تُقرأ الأرقام من ٠ إلى ٩ قراءة خاطئة. راجعها على الصورة الأصلية.»
+
+The tool kept the sentence it had, "The digits ٠ to ٩ are often read wrong. Check every number.": it is still true, and stronger.
 
 ## What we fetched
 
