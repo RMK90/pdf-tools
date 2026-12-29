@@ -42,12 +42,62 @@ const APART = 6;
 /** How many times the usual step two tables are apart. */
 const PARTED = 1.4;
 const ALIGNED = 0.6;
+const BESIDE = 0.8;
 
 export function freeTables(rows: readonly Row[], isRtl: boolean): FreeTable[] {
   // What stands in for a picture or a table has no size, and ends every table.
-  const lines = rows.map((row) =>
-    row.flat().some(({ size }) => size > 0) ? textRow(row) : undefined,
-  );
+  const single = rows.map((row, at) => ({
+    line: row.flat().some(({ size }) => size > 0) ? textRow(row) : undefined,
+    from: at,
+    to: at + 1,
+  }));
+  const read = withNames(single);
+  const lines = read.map(({ line }) => line);
+  return tablesOf(lines, isRtl).map(({ from, to, table }) => ({
+    from: read[from]?.from ?? 0,
+    to: read[to - 1]?.to ?? 0,
+    table,
+  }));
+}
+
+interface ReadLine {
+  readonly line: TextRow | undefined;
+  readonly from: number;
+  readonly to: number;
+}
+/** Names and figures of other fonts can stand at other heights, side by side all the same. */
+function withNames(read: readonly ReadLine[]): ReadLine[] {
+  const out: ReadLine[] = [];
+  for (const one of read) {
+    const last = out.at(-1);
+    const [above, below] = [last?.line, one.line];
+    if (last === undefined || above === undefined || below === undefined) {
+      out.push(one);
+      continue;
+    }
+    const isBeside =
+      last.to - last.from === 1 &&
+      isRow(above) !== isRow(below) &&
+      below.baseline - above.baseline < Math.min(above.size, below.size) * BESIDE &&
+      below.places.every(({ left, right }) =>
+        above.places.every((place) => right < place.left || left > place.right),
+      );
+    if (isBeside) out[out.length - 1] = { line: beside(above, below), from: last.from, to: one.to };
+    else out.push(one);
+  }
+  return out;
+}
+function beside(one: TextRow, other: TextRow): TextRow {
+  const figures = isRow(one) ? one : other;
+  return {
+    ...figures,
+    places: [...one.places, ...other.places].sort((a, b) => a.left - b.left),
+    top: Math.min(one.top, other.top),
+    bottom: Math.max(one.bottom, other.bottom),
+  };
+}
+
+function tablesOf(lines: readonly (TextRow | undefined)[], isRtl: boolean): FreeTable[] {
   const out: FreeTable[] = [];
   for (let at = 0; at < lines.length; at++) {
     const first = lines[at];
@@ -219,15 +269,23 @@ function isTable(columns: readonly (readonly Place[])[], rows: readonly TextRow[
   );
   if (isLong) return false;
   // The pages of a table of contents go up, and stand last.
-  const others = values.filter((own) => own !== last && own !== columns[0]);
-  if (columns.length <= 4 && others.length === 0 && isGoingUp(last)) return false;
-  // The figures on a chart have no names beside them, and stand where its bars end.
-  const hasNames = columns.some(
-    (own, at) => figures[at] === false && own.filter(isName).length >= rows.length * MOST_OF,
+  const pages = values.filter((own) => own !== columns[0]);
+  const isContents =
+    pages.every(isGoingUp) &&
+    pages.every((own, at) => {
+      const [before, first] = [pages[at - 1]?.at(-1), own[0]];
+      return before === undefined || first === undefined || numberIn(before) <= numberIn(first);
+    });
+  if (columns.length <= 4 && pages.includes(last) && isContents) return false;
+  // The figures on a chart have no names beside them, and stand where its bars end. Its key can stand among them.
+  const outer = [0, isCounting(columns[0] ?? []) ? 1 : 0, columns.length - 1];
+  const hasNames = outer.some(
+    (at) =>
+      figures[at] === false && (columns[at] ?? []).filter(isName).length >= rows.length * MOST_OF,
   );
-  if (!hasNames && !isEven(rows, columns)) return false;
+  if (!hasNames && (columns.length === 2 || !isEven(rows, columns))) return false;
   // Those along it have one step.
-  if (columns.length <= 4 && values.some(isScale)) return false;
+  if (columns.length <= 4 && values.every(isScale)) return false;
   // A number before a text is its label.
   return columns.length > 2 || (figures[0] === false && figures[1] === true);
 }
@@ -432,6 +490,7 @@ function gridOf(lines: readonly TextRow[], columns: Columns, above: number): Gri
         row: at,
         column,
         rowSpan: 1,
+        isOneText: true,
         columnSpan,
         clusters: places.flatMap((place) => place.clusters),
         box: [from, tops[at] ?? 0, to, tops[at + 1] ?? bottom],
@@ -541,27 +600,50 @@ function nearestGroups(places: readonly Place[], { filled }: Columns): Laid[] {
     : [...last.laid];
 }
 
-/** A table whose head alone has lines around its cells, and its rows below. Undefined if they do not fit. */
+/**
+ * A table whose head alone has lines around its cells, and its rows below. The head can have fewer columns than
+ * these. Undefined if they do not fit.
+ */
 export function joinedToHead(head: GridTable, body: GridTable): GridTable | undefined {
-  const count = head.widths.length;
-  if (count !== body.widths.length || body.headRows !== undefined) return undefined;
   const size = medianOf(body.cells.flatMap(({ clusters }) => clusters.map((one) => one.size)));
   const room = body.box[1] - head.box[3];
   if (room < -2 || room > (size ?? 10) * 2) return undefined;
-  const isBelow = body.cells.every(({ column, columnSpan, clusters }) => {
-    const [from, to] = [edgeOf(head, column), edgeOf(head, column + columnSpan)];
-    const middle = clusters.reduce((sum, one) => sum + one.left + one.right, 0) / 2;
-    const at = clusters.length === 0 ? (from + to) / 2 : middle / clusters.length;
-    return at > from - 2 && at < to + 2;
+  const edges = edgesOf(head);
+  /** For each column of the rows, the one of the head above it, by the middle of what is in it. */
+  const above = body.widths.map((_, column) => {
+    const own = body.cells.filter(
+      (cell) => cell.column === column && cell.columnSpan === 1 && cell.clusters.length > 0,
+    );
+    const middle = medianOf(own.map(({ box }) => (box[0] + box[2]) / 2));
+    return middle === undefined ? -1 : edges.findLastIndex((edge) => middle >= edge);
   });
+  const count = head.widths.length;
+  const isBelow =
+    above.every((one, at) => one >= 0 && one < count && one >= (above[at - 1] ?? 0)) &&
+    head.widths.every((_, column) => above.includes(column));
   if (!isBelow) return undefined;
+  const spanOf = (from: number, to: number) =>
+    above.filter((column) => column >= from && column < to).length;
+  const own = edgesOf(body);
   return {
-    ...head,
     box: [head.box[0], head.box[1], head.box[2], body.box[3]],
+    // Its lines say where a column ends, if it has one for each.
+    widths:
+      count === above.length ? head.widths : own.slice(1).map((to, at) => to - (own[at] ?? 0)),
     rows: head.rows + body.rows,
-    cells: [...head.cells, ...body.cells.map((cell) => ({ ...cell, row: cell.row + head.rows }))],
-    headRows: head.rows,
+    cells: [
+      ...head.cells.map((cell) => ({
+        ...cell,
+        column: spanOf(0, cell.column),
+        columnSpan: spanOf(cell.column, cell.column + cell.columnSpan),
+      })),
+      ...body.cells.map((cell) => ({ ...cell, row: cell.row + head.rows })),
+    ],
+    headRows: head.rows + (body.headRows ?? 0),
   };
 }
-const edgeOf = ({ box, widths }: GridTable, column: number): number =>
-  widths.slice(0, column).reduce((sum, width) => sum + width, box[0]);
+function edgesOf({ box, widths }: GridTable): number[] {
+  const edges = [box[0]];
+  for (const width of widths) edges.push((edges.at(-1) ?? 0) + width);
+  return edges;
+}

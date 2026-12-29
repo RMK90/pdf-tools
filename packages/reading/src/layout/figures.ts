@@ -107,6 +107,18 @@ export const hasFigures = (row: TextRow): boolean => figuresOf(row) > 0;
 export const NEAR = 0.85;
 export const NEXT = 1.15;
 
+/** How far the rows are apart that follow each other, or most of those with little between them. */
+function stepBetween(lines: readonly TextRow[]): number | undefined {
+  const rows = lines.flatMap((line, at) => (isRow(line) ? [{ at, y: line.baseline }] : []));
+  const steps = rows.slice(1).map(({ at, y }, nth) => ({
+    isNext: rows[nth]?.at === at - 1,
+    step: y - (rows[nth]?.y ?? 0),
+  }));
+  const next = steps.filter(({ isNext }) => isNext).map(({ step }) => step);
+  if (next.length > 0) return medianOf(next);
+  return medianOf(lines.slice(1).map(({ baseline }, at) => baseline - (lines[at]?.baseline ?? 0)));
+}
+
 /**
  * Lines of text as rows of a table. Every line with figures is a row. One without them belongs to the row that
  * it is nearer to than rows are to each other, or whose sentence it goes on with. Otherwise it is a row by
@@ -116,12 +128,7 @@ export function rowsOfText(
   lines: readonly TextRow[],
   isFull: (above: Place, below: Place) => boolean = () => false,
 ): TextRow[][] {
-  const gaps = lines.slice(1).map(({ baseline }, at) => baseline - (lines[at]?.baseline ?? 0));
-  const steps = gaps.filter((_, at) => {
-    const [before, line] = [lines[at], lines[at + 1]];
-    return before !== undefined && line !== undefined && isRow(before) && isRow(line);
-  });
-  const step = medianOf(steps) ?? medianOf(gaps);
+  const step = stepBetween(lines);
   if (step === undefined) return lines.map((line) => [line]);
   const joins = lines.map((line, at): boolean => {
     const before = lines[at - 1];
@@ -142,9 +149,14 @@ export function rowsOfText(
     return !isAbove && (last === undefined || own < before.baseline - last.baseline);
   });
   const out: TextRow[][] = [];
-  for (const [at, line] of lines.entries())
-    if (joins[at] === true) out.at(-1)?.push(line);
-    else out.push([line]);
+  for (const [at, line] of lines.entries()) {
+    const last = out.at(-1);
+    if (joins[at] !== true || last === undefined) out.push([line]);
+    // Two rows are never one: the lines between them belong to the second, whose sentence they begin.
+    else if (isRow(line) && last.some(isRow))
+      out.push([...last.splice(last.findLastIndex(isRow) + 1), line]);
+    else last.push(line);
+  }
   return out;
 }
 

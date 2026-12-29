@@ -6,7 +6,7 @@ import type { Grid, GridTable } from './grids.ts';
 import type { Later } from './later.ts';
 import { groupOf, isInk, type Line } from './lines.ts';
 import { paragraphsOf, partsBelow } from './paragraphs.ts';
-import { holdsBox, type PlacedPicture } from './parts.ts';
+import { around, holdsBox, type PlacedPicture } from './parts.ts';
 
 export const pictureBlock = ({ picture, box, description }: PlacedPicture): PictureBlock => ({
   kind: 'picture',
@@ -28,6 +28,11 @@ function inCell(
     isWide ? paragraphsOf(part) : paragraphsOf(part, inset(part, edges)),
   );
   return [...cellBlocks(drafts), ...pictures.map(pictureBlock)];
+}
+/** Lines that all fill their cell are one paragraph. */
+function asOne(lines: readonly Line[]): Line[] {
+  const [left, , right] = around(lines.map(({ box }) => box));
+  return lines.map((line) => ({ ...line, box: [left, line.box[1], right, line.box[3]] }));
 }
 /** The text of a cell keeps the same room at both of its sides. */
 function inset(lines: readonly Line[], [start, end]: readonly [number, number]) {
@@ -67,7 +72,7 @@ export function ruledTable(
           columnSpan: cell.columnSpan,
           rowSpan: cell.rowSpan,
           blocks: inCell(
-            lines,
+            cell.isOneText === true ? asOne(lines) : lines,
             cell.box,
             cell.columnSpan > 1,
             pictures.filter((picture) => holdsBox(cell.box, picture.box)),

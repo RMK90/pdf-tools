@@ -12,6 +12,7 @@ import {
 import { comparedContracts } from '../../../fixtures/compare.ts';
 import { SECRET_BOX, secretPdf } from '../../../fixtures/redact.ts';
 import { blocksPdf } from '../../../fixtures/blocks.ts';
+import { freeTablesPdf } from '../../../fixtures/free-tables.ts';
 import { boxedCases, boxedPdf } from '../../../fixtures/boxed.ts';
 import { brokenArabicPdf, brokenKinds } from '../../../fixtures/broken-arabic.ts';
 import { harderCases, hiddenCases, innocentCases, layerCases } from '../../../fixtures/hidden.ts';
@@ -273,6 +274,12 @@ export const goldenCases: readonly GoldenCase[] = [
       inputs: () => [{ bytes: blocksPdf({ isArabic, isTagged }) }],
     })),
   ),
+  // A table that neither a line nor a tag shows, and contents that are none.
+  ...[false, true].map((isArabic): GoldenCase => ({
+    name: `blocks-free-table-${isArabic ? 'arabic' : 'english'}`,
+    operation: { type: 'blocks' },
+    inputs: () => [{ bytes: freeTablesPdf(isArabic) }],
+  })),
   ...['geometry', 'forms', 'scanned', 'encrypted-aes-256', 'text-mixed'].map(
     (name): GoldenCase => ({
       name: `blocks-${name.replace('text-', '')}`,

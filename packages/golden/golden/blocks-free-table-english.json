@@ -1,0 +1,50 @@
+{
+  "encryption": null,
+  "metadata": {},
+  "outline": [],
+  "fields": [],
+  "attachments": [],
+  "pages": [
+    {
+      "label": "1",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "Visitors of the library\n\nThe numbers are in thousands, and the change is that of one year.\n\nVisitors\n\nBranch\n2025\n2026\nChange\n\nIn the city\n\nHarbour\n1,204\n1,310\n8.8%\n\nOld town and the\n87\n-\nmarket hall\n\nUniversity\n960\n912\n-5.0%\n\nTotal\n2,251\n2,222\n-1.3%\n\nWhat the library did\n3\n\nIts rooms\n7\n\nIts books\n12\n\nIts people\n20",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    }
+  ],
+  "blocks": [
+    "page 1 | places | table-as-text",
+    "columns 1 | ltr",
+    "heading 1 | ltr start | *Visitors of the library*",
+    "paragraph | ltr start | The numbers are in thousands, and the change is that of one year.",
+    "table | ltr | head 2 | 37 29 20 15",
+    " | 2x1 Visitors | ",
+    "Branch | 2025 | 2026 | Change",
+    "In the city |  |  | ",
+    "Harbour | 1,204 | 1,310 | 8.8%",
+    "Old town and the market hall | 87 |  | -",
+    "University | 960 | 912 | -5.0%",
+    "Total | 2,251 | 2,222 | -1.3%",
+    "paragraph | ltr start | What the library did\t3",
+    "paragraph | ltr start | Its rooms\t7",
+    "paragraph | ltr start | Its books\t12",
+    "paragraph | ltr start | Its people\t20"
+  ]
+}

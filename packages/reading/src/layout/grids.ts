@@ -74,6 +74,8 @@ export interface GridCell {
   readonly clusters: readonly Cluster[];
   /** Between its lines. */
   readonly box: Box;
+  /** Without lines around it: all its lines of text are one, however far in they begin. */
+  readonly isOneText?: boolean;
 }
 export interface GridTable {
   readonly box: Box;

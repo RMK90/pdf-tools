@@ -185,6 +185,76 @@ describe('a table that no line shows', () => {
     ).toEqual(['table Apples | 12 | 14\nPears | 7 | 9\nPlums | 19 | 3\nGrapes | 5 | 8']);
   });
 
+  test('names a little above their figures stand in the same row', () => {
+    expect(
+      tablesOf(
+        ...['Apples', 'Pears', 'Plums', 'Grapes'].flatMap((name, at) => [
+          row(100 + at * 20, [name, 0]),
+          row(104 + at * 20, [String([12, 19, 45, 33][at]), 220], [String(91 - at * 8), 320]),
+        ]),
+      ).map(said),
+    ).toEqual(['table Apples | 12 | 91\nPears | 19 | 83\nPlums | 45 | 75\nGrapes | 33 | 67']);
+  });
+
+  test('the second line of a cell can stand further in', () => {
+    expect(
+      tablesOf(
+        row(100, ['Apples', 0], ['12', 220], ['14', 320]),
+        row(120, ['Pears and', 0], ['7', 230], ['9', 330]),
+        row(134, ['quinces', 20]),
+        row(154, ['Plums', 0], ['19', 220], ['3', 330]),
+        row(174, ['Grapes', 0], ['4', 230], ['8', 330]),
+      ).map(said),
+    ).toEqual([
+      'table Apples | 12 | 14\nPears and quinces | 7 | 9\nPlums | 19 | 3\nGrapes | 4 | 8',
+    ]);
+  });
+
+  test('two rows are never one, also if a name goes on in small letters', () => {
+    expect(
+      tablesOf(
+        row(100, ['Apples', 0], ['12', 220], ['14', 320]),
+        row(112, ['Pears', 0], ['5', 230], ['6', 330]),
+        row(124, ['Quinces and', 0]),
+        row(136, ['their cider', 0], ['7', 230], ['9', 330]),
+        row(148, ['Plums or', 0]),
+        row(160, ['their jam', 0], ['19', 220], ['3', 330]),
+      ).map(said),
+    ).toEqual([
+      'table Apples | 12 | 14\nPears | 5 | 6\nQuinces and their cider | 7 | 9\nPlums or their jam | 19 | 3',
+    ]);
+  });
+
+  test('a head with lines can have fewer columns than the rows below it', () => {
+    const rules = [0, 150, 250, 400].map((x): Box => [x, 80, x + 1, 130]);
+    const across = [80, 105, 130].map((y): Box => [0, y, 400, y + 1]);
+    const letters = [
+      ...row(85, ['Fruit', 10], ['Red', 180], ['Green', 300]),
+      ...row(110, ['of 2020', 10], ['kg', 180], ['kg', 310]),
+      ...[0, 1, 2].flatMap((at) =>
+        row(
+          140 + at * 20,
+          [['Apples', 'Pears', 'Plums'][at] ?? '', 10],
+          ...[12, 47, 31].map(
+            (figure, nth) => [String(figure + at * at * 9), [190, 270, 350][nth] ?? 0] as const,
+          ),
+        ),
+      ),
+    ];
+    const [table, ...others] = blocksOf(page(letters, { rules: [...rules, ...across] }));
+    expect(others).toEqual([]);
+    expect(
+      table?.kind === 'table' &&
+        table.rows.map((cells) => cells.map(({ columnSpan }) => columnSpan)),
+    ).toEqual([
+      [1, 1, 2],
+      [1, 1, 2],
+      [1, 1, 1, 1],
+      [1, 1, 1, 1],
+      [1, 1, 1, 1],
+    ]);
+  });
+
   test('text before and after it stays text', () => {
     expect(
       texts(
@@ -267,6 +337,32 @@ describe('what looks like a table, and is none', () => {
         row(140, ['44', 0], ['45', 100], ['75', 200]),
         row(149, ['69', 0], ['75', 100]),
         row(171, ['44', 300], ['45', 400]),
+      ],
+    ],
+    [
+      'the dots of a chart with their figures',
+      [
+        row(100, ['••', 100], ['38', 440]),
+        row(120, ['•', 100], ['21', 440]),
+        row(140, ['••', 100], ['44', 440]),
+        row(160, ['•', 100], ['28', 440]),
+      ],
+    ],
+    [
+      'a chart with its key between two scales',
+      [
+        row(100, ['108', 0], ['Growth of', 150], ['2500', 400]),
+        row(130, ['58', 10], ['Base here', 150], ['2100', 400]),
+        row(150, ['42', 10], ['New rooms', 150], ['1500', 400]),
+        row(190, ['99', 10], ['Old rooms', 150], ['700', 410]),
+      ],
+    ],
+    [
+      'contents in two columns, both with figures',
+      [
+        row(100, ['Air', 0], ['3', 190], ['Rules', 250], ['163', 440]),
+        row(120, ['Water', 0], ['26', 180], ['Forms', 250], ['164', 440]),
+        row(140, ['Land', 0], ['40', 180], ['Names', 250], ['190', 440]),
       ],
     ],
     [

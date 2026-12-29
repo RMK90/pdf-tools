@@ -31,6 +31,7 @@ const linesIn = ({ clusters }: GridCell): TextRow[] => rowsOf(clusters).map(text
 /** Cells of the same columns are looked at together. */
 function withColumns(table: GridTable): GridTable {
   const lefts = edgesOf(table.cells, 0, table.box[2], ({ column }) => column);
+  if (pairs([...lefts, table.box[2]]).some(([from, to]) => to <= from)) return table;
   const groups = new Map<string, GridCell[]>();
   for (const cell of table.cells) {
     const key = `${String(cell.column)} ${String(cell.columnSpan)}`;
@@ -56,10 +57,16 @@ function withColumns(table: GridTable): GridTable {
     // The names of the rows can stand at both sides.
     if (gutters.length === 0 || ofFigures.length < Math.max(1, columns.length - 2)) continue;
     // A line that is there already is the edge of the column.
-    const xs = gutters.map(([from, to]) => {
+    const places = gutters.map(([from, to]) => {
       const known = inner.find((x) => x > from - 2 && x < to + 2);
       return known ?? [...all].find((x) => x > from && x < to) ?? (from + to) / 2;
     });
+    // Its columns can begin elsewhere than its own lines, where the grid has one that no cell needs.
+    const [from, to] = [
+      (lefts[first.column] ?? 0) + 1,
+      (lefts[first.column + first.columnSpan] ?? table.box[2]) - 1,
+    ];
+    const xs = [...new Set(places)].filter((x) => x > from && x < to);
     for (const x of xs) all.add(x);
     for (const cell of cells) cuts.set(cell, xs);
   }
