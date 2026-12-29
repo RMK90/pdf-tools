@@ -5,14 +5,23 @@
 const here = globalThis.location?.origin ?? '';
 const pictureOf = async (address) => await (await fetch(address)).blob();
 
-async function tesseract({ lang = 'ara', data = 'standard', workers = 1, params = {} }) {
+const WORKER = `${here}/modules/tesseract.js/dist/worker.min.js`;
+
+async function tesseract({
+  lang = 'ara',
+  data = 'standard',
+  workers = 1,
+  params = {},
+  slowdown = 1,
+}) {
   const { createWorker } = await import('/modules/tesseract.js/dist/tesseract.esm.min.js').then(
     (module) => module.default,
   );
   const made = await Promise.all(
     Array.from({ length: workers }, async () => {
       const worker = await createWorker(lang, 1, {
-        workerPath: `${here}/modules/tesseract.js/dist/worker.min.js`,
+        workerPath: slowdown > 1 ? `${here}/slow-worker.js?${slowdown}` : WORKER,
+        workerBlobURL: false,
         corePath: `${here}/modules/tesseract.js-core`,
         langPath: `${here}/tessdata/${data}`,
         gzip: false,

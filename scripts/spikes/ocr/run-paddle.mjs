@@ -14,6 +14,8 @@ import { inRows, readingOrder } from './visual.ts';
 const variants = {
   v5: { detector: 'PP-OCRv5_mobile_det_onnx' },
   v6small: { detector: 'PP-OCRv6_small_det_onnx' },
+  /** Pictures of prepare.mjs, with even light. */
+  v6smalleven: { detector: 'PP-OCRv6_small_det_onnx', from: 'pictures-even' },
   v6tiny: { detector: 'PP-OCRv6_tiny_det_onnx' },
   /** What the SDK does by itself: the page is made smaller for the detector, 960 dots at most. */
   v5small960: { detector: 'PP-OCRv5_mobile_det_onnx', options: { textDetLimitSideLen: 960 } },
@@ -29,7 +31,7 @@ const asked = (name, otherwise) =>
 const name = asked('variant', 'v6small');
 /** A page as it is, up to 4,000 dots. */
 const full = { textDetLimitSideLen: 4000, textDetLimitType: 'max' };
-const { detector, options = full } = variants[name];
+const { detector, options = full, from } = variants[name];
 const folder = path.join(results, `paddle-${name}`);
 mkdirSync(folder, { recursive: true });
 
@@ -63,7 +65,9 @@ await Promise.all(
         });
         recogniser = wanted;
       }
-      const picture = `/pictures/${next.id}.${next.state === 'clean' ? 'png' : 'jpg'}`;
+      const picture = from
+        ? `/${from}/${next.id}.png`
+        : `/pictures/${next.id}.${next.state === 'clean' ? 'png' : 'jpg'}`;
       const read = await page.evaluate((one) => engines.read(one), picture);
       writeFileSync(path.join(folder, `${next.id}.raw.json`), JSON.stringify(read));
       writeFileSync(path.join(folder, `${next.id}.json`), JSON.stringify(inOrder(next, read)));

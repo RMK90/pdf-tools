@@ -23,6 +23,9 @@ const variants = {
   oneblock: { psm: '6' },
   /** Tesseract straightens the page itself, from its lines. */
   straight: { options: { rotateAuto: true } },
+  /** Pictures of prepare.mjs, with even light, and the same with a straight page. */
+  even: { from: `${pictures}-even` },
+  evenstraight: { from: `${pictures}-even`, options: { rotateAuto: true } },
 };
 
 const name = (process.argv.find((one) => one.startsWith('--variant=')) ?? '=standard').split(
@@ -31,7 +34,14 @@ const name = (process.argv.find((one) => one.startsWith('--variant=')) ?? '=stan
 const count = Number(
   (process.argv.find((one) => one.startsWith('--workers=')) ?? '=3').split('=')[1],
 );
-const { data = 'standard', langs = {}, psm = '3', options = {}, worker: script } = variants[name];
+const {
+  data = 'standard',
+  langs = {},
+  psm = '3',
+  options = {},
+  worker: script,
+  from,
+} = variants[name];
 const folder = path.join(results, name);
 mkdirSync(folder, { recursive: true });
 
@@ -73,7 +83,9 @@ await Promise.all(
         tessedit_pageseg_mode: psm,
         user_defined_dpi: String(dpi),
       });
-      const picture = path.join(pictures, `${id}.${state === 'clean' ? 'png' : 'jpg'}`);
+      const picture = from
+        ? path.join(from, `${id}.png`)
+        : path.join(pictures, `${id}.${state === 'clean' ? 'png' : 'jpg'}`);
       const read = await worker.recognize(picture, options, { text: true, blocks: true });
       const lines = (read.data.blocks ?? []).flatMap(({ paragraphs }) =>
         paragraphs.flatMap((paragraph) =>

@@ -6,7 +6,6 @@
   "license": "AGPL-3.0-or-later",
   "description": "What the study docs/studies/ocr.md installs. Not part of the product.",
   "dependencies": {
-    "@hyzyla/pdfium": "3.0.1",
     "@paddleocr/paddleocr-js": "0.4.2",
     "@tesseract.js-data/ara": "1.0.0",
     "@tesseract.js-data/eng": "1.0.0",

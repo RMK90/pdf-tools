@@ -41,6 +41,34 @@ function archive(folder) {
   return Buffer.concat([...parts, Buffer.alloc(1024)]);
 }
 
+/**
+ * Makes a worker slower, as scripts/bench/slow-worker.ts does: after each call into WebAssembly it waits
+ * for so many times longer than the call took. That one is for engines that compile their module first.
+ */
+const slowed = (slowdown) => `{
+  let depth = 0;
+  const slow = (call) => (...values) => {
+    if (depth > 0) return call(...values);
+    depth++;
+    const start = performance.now();
+    try { return call(...values); }
+    finally {
+      depth--;
+      const end = performance.now();
+      while (performance.now() < end + (end - start) * ${slowdown - 1});
+    }
+  };
+  const { instantiate } = WebAssembly;
+  WebAssembly.instantiate = async (...values) => {
+    const made = await instantiate(...values);
+    const from = made.instance ?? made;
+    const exports = Object.fromEntries(Object.entries(from.exports).map(([name, value]) =>
+      [name, typeof value === 'function' ? slow(value) : value]));
+    return made.instance ? { module: made.module, instance: { exports } } : { exports };
+  };
+}
+`;
+
 export async function serve() {
   const built = path.join(spike, 'built');
   mkdirSync(built, { recursive: true });
@@ -63,6 +91,13 @@ export async function serve() {
     if (url === '/') {
       response.setHeader('content-type', 'text/html');
       response.end('<!doctype html><script type="module" src="/built/in-page.js"></script>');
+      return;
+    }
+    if (url === '/slow-worker.js') {
+      const slowdown = Number(new URL(request.url, 'http://localhost').search.slice(1));
+      const worker = readFileSync(path.join(modules, 'tesseract.js/dist/worker.min.js'), 'utf8');
+      response.setHeader('content-type', 'text/javascript');
+      response.end(slowed(slowdown) + worker);
       return;
     }
     const model = /^\/models\/([\w-]+)\.tar$/.exec(url)?.[1];
