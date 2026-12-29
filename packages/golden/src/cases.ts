@@ -20,6 +20,7 @@ import { fieldsPng, photoJpeg } from '../../../fixtures/pictures.ts';
 import { printedPages, printedPdf } from '../../../fixtures/printed-page.ts';
 import { AWKWARD_PASSWORD, fixture, fixtures } from '../../../fixtures/index.ts';
 import { layerCases as textLayers } from '../../../fixtures/text-layer.ts';
+import { wordPdf } from '../../../fixtures/word.ts';
 import type { Operation, PlannedPage, SuiteInput } from './suite.ts';
 
 export interface GoldenCase {
@@ -286,6 +287,17 @@ export const goldenCases: readonly GoldenCase[] = [
       inputs: inputs([name]),
     }),
   ),
+  // Word files (docs/tools/pdf-to-word.md), also of a file with a password, and none of a scan.
+  ...[false, true].map((isArabic): GoldenCase => ({
+    name: `word-${isArabic ? 'arabic' : 'english'}`,
+    operation: { type: 'word' },
+    inputs: () => [{ bytes: wordPdf({ isArabic }) }],
+  })),
+  ...['scanned', 'encrypted-aes-256'].map((name): GoldenCase => ({
+    name: `word-${name}`,
+    operation: { type: 'word' },
+    inputs: inputs([name]),
+  })),
   // Text and lines on pages (docs/tools/stamps.md), also on turned and cropped ones.
   ...['plain', 'structure', 'geometry', 'encrypted-aes-256', 'forms'].map(stamp),
   // Text that people type (docs/tools/add-text.md), on pages of every kind.

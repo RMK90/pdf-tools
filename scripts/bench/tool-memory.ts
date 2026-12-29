@@ -6,7 +6,7 @@ const [id = '', folder = ''] = process.argv.slice(2);
 const { files, engine: work } = toolCases[id] ?? {};
 if (files === undefined || work === undefined) throw new Error(`Nothing to measure for "${id}"`);
 const engine = createMupdfEngine();
-work(
+await work(
   engine,
   (await files(folder, '200 MB')).map((file) => openFile(file).source),
 );

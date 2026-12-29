@@ -15,8 +15,11 @@ export class PictureStore {
   readonly #known = new Map<string, number>();
   readonly #mu: typeof mupdf;
 
-  constructor(mu: typeof mupdf) {
+  readonly #putAside: ((picture: number, bytes: Uint8Array) => void) | undefined;
+
+  constructor(mu: typeof mupdf, putAside?: (picture: number, bytes: Uint8Array) => void) {
     this.#mu = mu;
+    this.#putAside = putAside;
   }
 
   /** The part of a picture that is in the box, turned as it is on the page. Undefined if it cannot be drawn. */
@@ -28,7 +31,11 @@ export class PictureStore {
     if (known !== undefined) return known;
     const number = this.pictures.size;
     this.#known.set(key, number);
-    this.pictures.set(number, picture);
+    this.#putAside?.(number, picture.bytes);
+    this.pictures.set(
+      number,
+      this.#putAside === undefined ? picture : { ...picture, bytes: new Uint8Array() },
+    );
     return number;
   }
 

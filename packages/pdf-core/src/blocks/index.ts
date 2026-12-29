@@ -10,6 +10,15 @@ import { tagSource } from './tags.ts';
 /** Looking for Arabic fonts to repair takes about this share of the work. */
 const REPAIR = 0.3;
 
+interface BlocksOptions {
+  /** Without the tags of the file, to compare. */
+  readonly usesTags?: boolean;
+  /** What the blocks of a page are made from, as soon as it is read. */
+  readonly onPage?: (page: number, parts: PageParts) => void;
+  /** Takes the bytes of each picture as soon as it is drawn. In the document they are then empty. */
+  readonly putAside?: (picture: number, bytes: Uint8Array) => void;
+}
+
 /**
  * Headings, paragraphs, lists, tables and pictures of a PDF, for the writer of a Word file
  * (docs/tools/pdf-to-blocks.md). The Arabic of fonts whose tables are wrong is repaired first, in a copy in
@@ -19,9 +28,7 @@ export function documentBlocks(
   mu: typeof mupdf,
   open: () => mupdf.PDFDocument,
   onProgress: OnProgress = () => undefined,
-  {
-    usesTags = true,
-  }: { /** Without the tags of the file, to compare. */ readonly usesTags?: boolean } = {},
+  { usesTags = true, onPage, putAside }: BlocksOptions = {},
 ): DocumentBlocks {
   const document = open();
   try {
@@ -30,14 +37,16 @@ export function documentBlocks(
     });
     if (fonts.length > 0)
       writeTables(document, fonts, ({ after: table, size }) => writeTable(table, size));
-    const pictures = new PictureStore(mu);
+    const pictures = new PictureStore(mu, putAside);
     const tags = usesTags ? tagSource(document) : undefined;
     const count = document.countPages();
     function* parts(): Generator<PageParts> {
       for (let at = 0; at < count; at++) {
         const page = document.loadPage(at);
         try {
-          yield pagePartsOf(page, pictures, tags);
+          const found = pagePartsOf(page, pictures, tags);
+          onPage?.(at, found);
+          yield found;
         } finally {
           page.destroy();
         }

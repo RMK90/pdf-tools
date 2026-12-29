@@ -170,6 +170,10 @@ async function run(engine: Engine, { operations, pages, truthFile }: RunWork): P
       const [problem] = blocksProblems(engine.documentBlocks(id));
       if (problem !== undefined) throw new WrongResult('not-by-the-contract');
     },
+    /** The tool names pages that differ, so only a file that cannot be opened again is an error. */
+    async word() {
+      await engine.toWord(id);
+    },
     /** A file and a copy that the engine saved are the same document. */
     async compare() {
       const copy = engine.open(

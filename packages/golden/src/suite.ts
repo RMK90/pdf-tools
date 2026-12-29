@@ -37,9 +37,11 @@ import type {
   TextLayer,
   TextState,
   Thing,
+  WordFile,
 } from '@pdf-tools/pdf-core';
 import { linesOfBlocks } from './block-lines.ts';
 import { snapshotPdf, type PdfSnapshot } from './snapshot.ts';
+import { linesOfWord } from './word-lines.ts';
 
 /** What the suite needs from an engine. Fits the one in a worker and one that is called directly. */
 export interface SuiteEngine {
@@ -67,6 +69,7 @@ export interface SuiteEngine {
     recognised: RecognisedText,
   ) => TextLayer | Promise<TextLayer>;
   readonly documentBlocks: (id: DocumentId) => DocumentBlocks | Promise<DocumentBlocks>;
+  readonly toWord: (id: DocumentId) => Promise<WordFile>;
   readonly cleanCopy: (id: DocumentId, choices: readonly Thing[]) => CleanCopy | Promise<CleanCopy>;
   readonly merge: (
     ids: readonly DocumentId[],
@@ -175,6 +178,8 @@ export type Operation =
   | { readonly type: 'text-layer'; readonly recognised: RecognisedText }
   /** Makes no file. The input is looked at, with the blocks that its pages have. */
   | { readonly type: 'blocks' }
+  /** Makes a Word file, whose text is read again. The input is looked at. */
+  | { readonly type: 'word' }
   /** The input may be too damaged for "open". */
   | { readonly type: 'repair' }
   | {
@@ -291,6 +296,13 @@ export async function runOperation(
     );
     return { snapshot: { ...snapshot, read, layered }, picture };
   }
+  if (operation.type === 'word') {
+    const word = await linesOfWord(await engine.toWord(first));
+    const [input] = inputs;
+    const file = new Blob([input?.bytes ?? new Uint8Array()]);
+    const { snapshot, picture } = await finish(engine, file, input?.password);
+    return { snapshot: { ...snapshot, word }, picture };
+  }
   if (operation.type === 'blocks') {
     const blocks = linesOfBlocks(await engine.documentBlocks(first));
     const [input] = inputs;
@@ -386,6 +398,7 @@ async function resultOf(
         | 'repair-arabic'
         | 'text-layer'
         | 'blocks'
+        | 'word'
         | 'parts'
         | 'parts-by-size';
     }

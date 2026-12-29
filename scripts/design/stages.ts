@@ -12,6 +12,7 @@ import { fixture } from '../../fixtures/index.ts';
 import { collect, generatePdf } from '../../fixtures/pdf.ts';
 import { photoJpeg } from '../../fixtures/pictures.ts';
 import { filePdf, scans } from '../../fixtures/scans.ts';
+import { wordPdf } from '../../fixtures/word.ts';
 
 /**
  * Takes a picture of every tool, in the window as people see it after choosing a file, and prints
@@ -62,6 +63,7 @@ const filesFor = (id: string) => {
   if (id === 'inspect') return [made('offer.pdf', manyHiddenPdf())];
   if (id === 'repair-arabic')
     return [made('letter.pdf', brokenArabicPdf(brokenKind('wrong-letter'), 2))];
+  if (id === 'pdf-to-word') return [made('report.pdf', wordPdf())];
   if (id === 'merge') return [pdf('first.pdf', 3), pdf('second.pdf', 4)];
   if (id === 'fill-form') return [made('form.pdf', fixture('form-detailed').make())];
   if (id === 'compare') return [pdf('before.pdf', 3), pdf('after.pdf', 4)];

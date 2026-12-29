@@ -22,6 +22,7 @@ const kinds: Partial<Record<Operation['type'], EngineKind>> = {
   'repair-arabic': 'more',
   blocks: 'text',
   'text-layer': 'text',
+  word: 'text',
 };
 
 /** Runs one case of the golden suite with the engine in its worker, as the tools use it. */

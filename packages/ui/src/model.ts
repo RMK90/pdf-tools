@@ -12,6 +12,7 @@ import type {
   RedactMark,
   Removed,
   Thing,
+  WordPages,
   RemoteContent,
   SeenBox,
   SizedParts,
@@ -79,6 +80,8 @@ export interface ToolState {
   readonly letters?: ArabicReport | undefined;
   /** How far the reading is, from 0 to 1. */
   readonly lettersShare?: number | undefined;
+  /** What a Word file will not have, as far as it was looked for. It stays in the frame. */
+  readonly word?: WordSight | undefined;
   /** What just happened, for people who cannot see it, or cannot see why. */
   readonly notice: Notice | undefined;
 }
@@ -145,6 +148,7 @@ export type JobState =
         | RedactedReport
         | InspectedReport
         | RepairedLetters
+        | MadeWord
         | ScanReport
         | CropReport;
     })
@@ -165,7 +169,8 @@ export type AnswerReport =
   | RefusedReport
   | RefusedCopy
   | RefusedLetters
-  | ScanAnswer;
+  | ScanAnswer
+  | NoWord;
 
 /** What became of the pages of a scan, counted from 0. It stays in the frame. */
 export interface ScanPages {
@@ -304,6 +309,32 @@ export interface RepairedLetters {
 export interface RefusedLetters {
   readonly type: 'letters';
   readonly outcome: 'nothing' | 'refused';
+}
+
+/** Pages with things that a Word file does not take, seen before the work. */
+export interface WordSight extends WordPages {
+  /** How many pages have text to edit. */
+  readonly readable: number;
+  readonly looked: number;
+  /** All pages were looked at, and those with unreadable letters a second time. */
+  readonly isDone: boolean;
+}
+
+/** What a Word file does not have, and where it may differ. Pages counted from 0. */
+export interface MadeWord extends WordPages {
+  readonly type: 'word';
+  readonly outcome: 'done';
+  /** Tables that became text. */
+  readonly tables: readonly number[];
+  /** By the check of the finished file. */
+  readonly differs: readonly number[];
+}
+
+/** No page has text to edit, so there is no Word file. */
+export interface NoWord {
+  readonly type: 'word';
+  readonly outcome: 'nothing';
+  readonly why: 'pictures' | 'empty';
 }
 
 /** What compressing did. Stays in the frame, like everything about a document. */

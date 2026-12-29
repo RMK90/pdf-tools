@@ -28,7 +28,7 @@ export interface ToolCase {
   /** It has no button: "prepare" comes before the files, and its work begins with them. */
   readonly startsItself?: boolean;
   /** The work of the tool in the engine alone, for its memory with 200 MB. */
-  readonly engine?: (engine: Engine, files: readonly ByteSource[]) => void;
+  readonly engine?: (engine: Engine, files: readonly ByteSource[]) => void | Promise<void>;
 }
 
 const MB = 1_000_000;
@@ -276,6 +276,17 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
       if (engine.arabicReport(id).repairs === 0) throw new Error('Nothing to repair');
       const { outcome } = engine.repairArabic(id);
       if (outcome !== 'done') throw new Error(`Not repaired: ${outcome}`);
+    },
+  },
+  'pdf-to-word': {
+    files: whole,
+    engine: async (engine, [file]) => {
+      if (file === undefined) throw new Error('No file');
+      const id = engine.open(file);
+      const count = engine.pageCount(id);
+      for (let page = 0; page < count;) page = engine.lookForWord(id, page, 250).next;
+      const { outcome } = await engine.toWord(id);
+      if (outcome !== 'done') throw new Error(`No Word file: ${outcome}`);
     },
   },
   ocr: scanned,

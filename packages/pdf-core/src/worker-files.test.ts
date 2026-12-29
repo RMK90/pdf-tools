@@ -21,7 +21,7 @@ const foldersOf = (worker: string) =>
 
 test('each worker file holds only the parts of the engine that its tools need', () => {
   const checking = ['compare', 'inspect', 'redact'];
-  const reading = ['blocks', 'text-layer'];
+  const reading = ['blocks', 'docx', 'text-layer'];
   const small = foldersOf('./worker.ts');
   expect(small).toContain('compress');
   for (const folder of ['compare', 'inspect', ...reading]) expect(small).not.toContain(folder);

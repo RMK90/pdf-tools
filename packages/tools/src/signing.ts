@@ -58,7 +58,7 @@ export const flatten: ToolDefinition = {
   slugs: slugsOf('flatten'),
   group: 'sign',
   related: ['add-text', 'fill-form', 'sign', 'protect', 'compress'],
-  next: ['protect', 'compress'],
+  next: ['protect', 'compress', 'pdf-to-word'],
   options: z.strictObject({ what: z.enum(['both', 'forms', 'comments']).default('both') }),
   run: { kind: 'browser', operation: 'flatten', minFiles: 1, writesText: true },
 };

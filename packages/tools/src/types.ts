@@ -48,13 +48,23 @@ export interface ToolRunner {
     | 'redact'
     | 'inspect'
     | 'repair-arabic'
+    | 'pdf-to-word'
     | 'ocr';
   /**
    * Shows one page at a time, large, also beside what the pages do not show: to put signatures or text on it, to fill in its form, to see what the
    * options put there, to write its header and footer, to crop it, or to mark what goes. A tool that takes several files shows the first.
    */
   readonly stage?:
-    'sign' | 'text' | 'form' | 'preview' | 'header' | 'crop' | 'redact' | 'inspect' | 'letters';
+    | 'sign'
+    | 'text'
+    | 'form'
+    | 'preview'
+    | 'header'
+    | 'crop'
+    | 'redact'
+    | 'inspect'
+    | 'letters'
+    | 'word';
   /** Shows what the file says about itself, to be changed. */
   readonly editsProperties?: true;
   /** Shows the picture that was chosen, with a box around the part that stays. */
@@ -167,6 +177,8 @@ export interface ToolDefinition {
    * without a download. None for a tool whose result no other tool takes, or not without a password.
    */
   readonly next: readonly string[];
+  /** Ids of tools that some files need first. The tool leads to them itself, with the file as it was chosen. */
+  readonly before?: readonly string[];
   readonly accepts: readonly MimePattern[];
   readonly multiFile: boolean;
   readonly options: z.ZodType;

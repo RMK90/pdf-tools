@@ -518,6 +518,7 @@ export const it = {
   'will.pdf': 'Il tuo originale non cambia.',
   'will.picture': 'Il tuo originale non cambia.',
   'will.text': 'Crea un file di testo.',
+  'will.word': 'Crea un documento Word.',
   'will.compare': 'Elenca che cosa è cambiato.',
   'first.extract-pages': 'Fai clic sulle pagine che vuoi.',
   'first.extract-pages.tap': 'Tocca le pagine che vuoi.',

@@ -36,6 +36,7 @@ import {
   type ToolModel,
   type ToolState,
   type StampInput,
+  type WordSight,
   type WorkInput,
 } from '@pdf-tools/ui';
 import { withSpace } from './cropping.ts';
@@ -110,6 +111,8 @@ export interface WorkspaceSetup {
   readonly inspects?: boolean;
   /** Reads what the fonts say of the letters of Arabic text. */
   readonly readsLetters?: boolean;
+  /** Looks for what a Word file would not have, and says so while it does. */
+  readonly looksForWord?: boolean;
   /** For tools that write text into documents. A file is ready once these are loaded. */
   readonly textFonts?: () => Promise<FontSet<Blob>>;
   /** For tools whose options say what goes on the pages. */
@@ -163,6 +166,16 @@ const MAX_PAGE_IMAGES = 400;
 
 /** How long the engine looks at pages before it says what it found, in milliseconds. */
 const INSPECT_TIME = 250;
+/** The same, before a Word file is made. */
+const LOOK_TIME = 250;
+const NOTHING_SEEN: WordSight = {
+  scans: [],
+  forms: [],
+  unreadable: [],
+  readable: 0,
+  looked: 0,
+  isDone: false,
+};
 
 /** What loads faster than this in milliseconds needs no line that says so. */
 export const LOADING_SHOWS = 400;
@@ -219,6 +232,8 @@ export class Workspace implements ToolModel {
   #looks: Promise<unknown> = Promise.resolve();
   /** Tells a job from the ones before it that were cancelled. */
   #jobNumber = 0;
+  /** The same for the look at a file before the work, which begins anew when the engine was stopped. */
+  #lookNumber = 0;
 
   constructor(setup: WorkspaceSetup) {
     this.#setup = setup;
@@ -521,6 +536,7 @@ export class Workspace implements ToolModel {
       // The engine may be left in any state, so the next attempt starts a new one.
       this.#endSession();
       this.#update({ job: { type: 'failed', code: codeOf(error) } });
+      void this.#lookForWord();
     }
   }
 
@@ -530,6 +546,7 @@ export class Workspace implements ToolModel {
     this.#endSession();
     this.#endJob();
     this.#update({ notice: { type: 'cancelled' } });
+    void this.#lookForWord();
   }
 
   stop(): void {
@@ -541,6 +558,7 @@ export class Workspace implements ToolModel {
 
   edit(): void {
     this.#endJob();
+    void this.#lookForWord();
   }
 
   restart(): void {
@@ -559,6 +577,11 @@ export class Workspace implements ToolModel {
     return (this.#result?.files ?? []).map(
       ({ name, blob }) => new File([blob], name, { type: typeOf({ name, type: '' }) }),
     );
+  }
+
+  /** The files as they were chosen, for a tool that has to come first. */
+  chosen(): File[] {
+    return this.#state.files.map(({ file }) => file);
   }
 
   /** Lets go of everything, before another tool takes the place of this one. */
@@ -646,6 +669,7 @@ export class Workspace implements ToolModel {
       void this.#drawPreview(key, session, id);
       if (this.#setup.inspects === true) void this.#inspect(key, session, id, pages);
       if (this.#setup.readsLetters === true) void this.#readLetters(key, session, id);
+      void this.#lookForWord();
       if (this.#setup.startsItself === true) void this.start({});
     } catch (error) {
       const code = codeOf(error);
@@ -700,6 +724,55 @@ export class Workspace implements ToolModel {
     } catch (error) {
       if (!isCurrent()) return;
       this.#giveUp(session);
+      this.#setFile(key, { type: 'failed', code: codeOf(error) });
+    }
+  }
+
+  /**
+   * A few pages at a time, so that the page in view is drawn in between. The work may begin before the
+   * end. It then goes first, and the look goes on when there is time again.
+   */
+  async #lookForWord(): Promise<void> {
+    const [entry] = this.#state.files;
+    if (this.#setup.looksForWord !== true || entry?.state.type !== 'ready') return;
+    const { key, file } = entry;
+    const { pages } = entry.state;
+    const number = ++this.#lookNumber;
+    const isLast = () => number === this.#lookNumber && this.#has(key);
+    const hasTime = () => ['idle', 'failed'].includes(this.#state.job.type);
+    let session: EngineSession | undefined;
+    try {
+      while (isLast() && hasTime() && this.#state.word?.isDone !== true) {
+        const id = await this.#idOf(key, file);
+        session = this.#engineSession();
+        const { engine } = session;
+        const before = this.#state.word ?? NOTHING_SEEN;
+        const { looked } = before;
+        if (looked < pages) {
+          const found = await engine.lookForWord(id, looked, LOOK_TIME);
+          if (!isLast()) return;
+          this.#update({
+            word: {
+              scans: [...before.scans, ...found.scans],
+              forms: [...before.forms, ...found.forms],
+              unreadable: [...before.unreadable, ...found.unreadable],
+              readable: before.readable + found.readable,
+              looked: found.next,
+              isDone:
+                found.next >= pages && before.unreadable.length + found.unreadable.length === 0,
+            },
+          });
+        } else {
+          // Some of these are Arabic, which the work repairs before it reads.
+          const unreadable = await engine.stillUnreadable(id, before.unreadable);
+          if (!isLast()) return;
+          this.#update({ word: { ...before, unreadable, isDone: true } });
+        }
+      }
+    } catch (error) {
+      // Somebody stopped the engine, or took the file away.
+      if (!isLast() || this.#session !== session) return;
+      if (session !== undefined) this.#giveUp(session);
       this.#setFile(key, { type: 'failed', code: codeOf(error) });
     }
   }
@@ -846,8 +919,8 @@ export class Workspace implements ToolModel {
 
   #forgetPages(): void {
     this.#images.clear();
-    const { pages, form, properties, inspection, letters, lettersShare } = this.#state;
-    const known = pages ?? form ?? properties ?? inspection ?? letters ?? lettersShare;
+    const { pages, form, properties, inspection, letters, lettersShare, word } = this.#state;
+    const known = pages ?? form ?? properties ?? inspection ?? letters ?? lettersShare ?? word;
     if (known === undefined) return;
     this.#update({
       pages: undefined,
@@ -856,6 +929,7 @@ export class Workspace implements ToolModel {
       inspection: undefined,
       letters: undefined,
       lettersShare: undefined,
+      word: undefined,
     });
   }
 

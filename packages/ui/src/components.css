@@ -1718,6 +1718,56 @@ html:has(.files-sheet[open]) {
   grid-column: 2;
 }
 
+/* Out of the way, but there for screen readers, which would not hear a part that appears. */
+.word-says:empty {
+  position: absolute;
+}
+.word-rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+.word-rows:empty {
+  display: none;
+}
+.word-rows > li {
+  display: grid;
+  gap: var(--space-2);
+}
+.word-rows > li > button {
+  display: grid;
+  gap: var(--space-1);
+  min-block-size: var(--size-control);
+  padding: var(--space-2);
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+  background: none;
+  border: 0;
+  border-inline-start: 4px solid var(--color-border);
+  cursor: pointer;
+}
+.word-rows > li > button[aria-current='true'] {
+  background: var(--color-surface-pressed);
+  border-inline-start-color: var(--color-accent);
+}
+.word-rows > li > button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -3px;
+}
+.word-way {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+/* Under the words of its row, behind the line beside them. */
+.word-rows .word-way {
+  padding-inline-start: calc(var(--space-2) + 4px);
+}
+
 .sign-pad-box,
 .sign-image {
   display: grid;

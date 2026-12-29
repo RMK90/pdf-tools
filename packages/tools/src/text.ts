@@ -9,13 +9,39 @@ export const pdfToText: ToolDefinition = {
   phase: 2,
   slugs: slugsOf('pdf-to-text'),
   group: 'convert',
-  related: ['ocr', 'pdf-to-images', 'compare', 'extract-pages', 'compress'],
+  related: ['pdf-to-word', 'ocr', 'pdf-to-images', 'compare', 'compress'],
   next: [],
   accepts: ['application/pdf'],
   multiFile: false,
   options: z.strictObject({}),
   limits: { maxBytes: 500_000_000 },
   run: { kind: 'browser', operation: 'pdf-to-text', minFiles: 1 },
+};
+
+/** Text, tables and pictures of a PDF as a Word file, see docs/tools/pdf-to-word.md. */
+export const pdfToWord: ToolDefinition = {
+  id: 'pdf-to-word',
+  tier: 1,
+  phase: 2,
+  slugs: slugsOf('pdf-to-word'),
+  stagingOnly: true,
+  group: 'convert',
+  related: ['pdf-to-text', 'ocr', 'pdf-to-images', 'extract-pages', 'flatten'],
+  // No tool takes a Word file.
+  next: [],
+  // Makes the answers of a form part of its pages, which is where a Word file gets its text from.
+  before: ['flatten', 'ocr'],
+  accepts: ['application/pdf'],
+  multiFile: false,
+  options: z.strictObject({}),
+  limits: { maxBytes: 500_000_000 },
+  run: {
+    kind: 'browser',
+    operation: 'pdf-to-word',
+    minFiles: 1,
+    stage: 'word',
+    needsTextEngine: true,
+  },
 };
 
 /** Shows what is different between two versions, see docs/tools/compare.md. */
@@ -42,7 +68,7 @@ export const ocr: ToolDefinition = {
   slugs: slugsOf('ocr'),
   group: 'convert',
   related: ['pdf-to-text', 'images-to-pdf', 'rotate', 'compress', 'repair'],
-  next: ['compress', 'pdf-to-text'],
+  next: ['pdf-to-word', 'compress', 'pdf-to-text'],
   accepts: ['application/pdf', 'image/*'],
   multiFile: false,
   options: z.strictObject({}),

@@ -9,9 +9,10 @@ import {
   mixedDocument,
   pageOf,
 } from './made.ts';
-import { checkDocx, writeDocx, type PageToCheck } from './index.ts';
+import { checkDocx, checkDocxFile, writeDocx, writeDocxFile, type PageToCheck } from './index.ts';
 import { Counter } from './read/counting.ts';
 import { readPagesOf } from './read/pages.ts';
+import { sumOf } from './write/zip.ts';
 
 const ar = makerOf('rtl');
 const en = makerOf('ltr');
@@ -349,6 +350,43 @@ describe('pictures', () => {
     ]);
     expect(partOf(englishDocument).match(/r:embed="picture1"/g)).toHaveLength(2);
     expect(partOf(arabicDocument)).toContain('descr="شعار &quot;الشركة&quot;"');
+  });
+});
+
+describe('a file whose pictures were put aside', () => {
+  const file = () => {
+    const shelf = new Map(
+      [...englishDocument.pictures].map(([number, { bytes }]) => [
+        number,
+        { file: new Blob([bytes.slice()]), sum: sumOf(bytes) },
+      ]),
+    );
+    const pictures = new Map(
+      [...englishDocument.pictures].map(([number, picture]) => [
+        number,
+        { ...picture, bytes: new Uint8Array() },
+      ]),
+    );
+    return writeDocxFile({ ...englishDocument, pictures }, shelf);
+  };
+
+  it('is the same, byte by byte, as one that was made in memory', async () => {
+    expect(new Uint8Array(await file().arrayBuffer())).toEqual(writeDocx(englishDocument));
+    expect(file().type).toContain('wordprocessingml.document');
+  });
+
+  it('is checked without its pictures, and as well', async () => {
+    const pages = pagesOf(englishDocument);
+    expect(await checkDocxFile(file(), pages)).toEqual([]);
+    const more = pages.map((page, at) => (at === 1 ? { ...page, text: `${page.text} xyz` } : page));
+    expect(await checkDocxFile(file(), more)).toEqual([
+      { page: 1, missing: 3, added: 0, wrongNumbers: 0 },
+    ]);
+  });
+
+  it('is no Word file when its end is missing', async () => {
+    const whole = file();
+    await expect(checkDocxFile(whole.slice(0, whole.size - 9), [])).rejects.toThrow();
   });
 });
 
