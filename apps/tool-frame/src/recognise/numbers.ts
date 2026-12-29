@@ -19,19 +19,22 @@ const INK = 140;
  * the engine is sure of it. So the numbers of Arabic lines are read once more, each by itself, with the
  * data of a language in Latin letters, which knows 0 to 9 far better (docs/tools/recognition.md, "Numbers").
  *
- * It does not know ٠ to ٩ and says so: it is unsure of nearly all of them. Such a page is left alone.
+ * It does not know ٠ to ٩ and says so: it is unsure of nearly all of them. A page where many of them are
+ * left is left alone.
  */
 export function withNumbersReadAgain(
   lines: readonly RawLine[],
   { picture, slant }: { readonly picture: Grey; readonly slant: number },
   read: ReadNumber,
+  /** Words that need no second look: numbers in ٠ to ٩ that "digits.ts" has read. */
+  isSettled: (word: RawWord) => boolean = () => false,
 ): readonly RawLine[] {
   const boxes = lines.flatMap(({ words }) => words.map(boxOf));
   const again = new Map<RawWord, ReturnType<ReadNumber>>();
   for (const { isLtr, words } of lines) {
     if (isLtr) continue;
     for (const word of words) {
-      if (!isNumber(word.text)) continue;
+      if (!isNumber(word.text) || isSettled(word)) continue;
       const own = boxOf(word);
       const others = boxes.filter((box) => box.some((side, at) => side !== own[at]));
       again.set(word, read(cutOut(picture, slant, own, others)));
@@ -66,7 +69,7 @@ function onlyLoses(first: string, second: string): boolean {
 }
 
 const mirrored: Readonly<Record<string, string>> = { '(': ')', ')': '(' };
-const turnedRound = (signs: string) =>
+export const turnedRound = (signs: string) =>
   Array.from(signs, (sign) => mirrored[sign] ?? sign)
     .reverse()
     .join('');
@@ -81,34 +84,14 @@ export function typedNumber(seen: string): string | undefined {
   return number === undefined ? undefined : turnedRound(right) + number + turnedRound(left);
 }
 
-/**
- * The picture of one word with paper around it, cut along the lines of a page that leans by "slant".
- * Boxes are sometimes too narrow, so ink close beside it comes along, up to the next word.
- */
-export function cutOut(
-  picture: Grey,
-  slant: number,
-  [x0, y0, x1, y1]: Box,
-  others: readonly Box[],
-): Grey {
-  const tall = y1 - y0;
-  const inRow = others.filter(([, top, , bottom]) => Math.min(bottom, y1) > Math.max(top, y0));
-  const least = Math.max(
-    x0 - 2 * tall,
-    ...inRow.filter(([left]) => left < x0).map((box) => box[2]),
-  );
-  const most = Math.min(
-    x1 + 2 * tall,
-    ...inRow.filter(([, , right]) => right > x1).map(([left]) => left),
-  );
-
+/** What stands at a place of the level page: the one turned back by "slant" around its middle. */
+export function levelled(picture: Grey, slant: number): (x: number, y: number) => number {
   const angle = (slant * Math.PI) / 180;
   const [sin, cos] = [Math.sin(angle), Math.cos(angle)];
   const { width, height, dots } = picture;
   const dot = (x: number, y: number) =>
     x < 0 || y < 0 || x >= width || y >= height ? 255 : (dots[y * width + x] ?? 255);
-  /** What stands at a place of the level page. */
-  const at = (x: number, y: number) => {
+  return (x, y) => {
     if (slant === 0) return dot(x, y);
     const [across, down] = [x + 0.5 - width / 2, y + 0.5 - height / 2];
     const u = width / 2 + across * cos - down * sin - 0.5;
@@ -120,15 +103,47 @@ export function cutOut(
       b * ((1 - a) * dot(left, top + 1) + a * dot(left + 1, top + 1))
     );
   };
+}
 
+/** With the place in the level page where it was cut out, and what of it is the word itself. */
+export interface Cut extends Grey {
+  readonly left: number;
+  readonly top: number;
+  readonly from: number;
+  readonly to: number;
+}
+
+/**
+ * The picture of one word with paper around it, cut along the lines of a page that leans by "slant".
+ * Boxes are sometimes too narrow, so ink close beside it comes along, up to the next word. "reach" is how
+ * close, in dots.
+ */
+export function cutOut(
+  picture: Grey,
+  slant: number,
+  [x0, y0, x1, y1]: Box,
+  others: readonly Box[],
+  reach = 0.3 * (y1 - y0),
+): Cut {
+  const tall = y1 - y0;
+  const inRow = others.filter(([, top, , bottom]) => Math.min(bottom, y1) > Math.max(top, y0));
+  const least = Math.max(
+    x0 - 2 * tall,
+    ...inRow.filter(([left]) => left < x0).map((box) => box[2]),
+  );
+  const most = Math.min(
+    x1 + 2 * tall,
+    ...inRow.filter(([, , right]) => right > x1).map(([left]) => left),
+  );
+
+  const at = levelled(picture, slant);
   const hasInk = (x: number) => {
     for (let y = y0; y < y1; y++) if (at(x, y) < INK) return true;
     return false;
   };
-  const gap = 0.3 * tall;
   let [left, right] = [x0, x1];
-  for (let x = x0 - 1; x >= least && left - x <= gap + 1; x--) if (hasInk(x)) left = x;
-  for (let x = x1; x < most && x - right <= gap; x++) if (hasInk(x)) right = x + 1;
+  for (let x = x0 - 1; x >= least && left - x <= reach + 1; x--) if (hasInk(x)) left = x;
+  for (let x = x1; x < most && x - right <= reach; x++) if (hasInk(x)) right = x + 1;
 
   const [fromX, fromY] = [left - 2, y0 - 3];
   const size = { width: right + 2 - fromX + 2 * PAPER, height: y1 + 3 - fromY + 2 * PAPER };
@@ -136,7 +151,7 @@ export function cutOut(
   for (let y = PAPER; y < size.height - PAPER; y++)
     for (let x = PAPER; x < size.width - PAPER; x++)
       cut[y * size.width + x] = at(fromX + x - PAPER, fromY + y - PAPER);
-  return { ...size, dots: cut };
+  return { ...size, dots: cut, left: fromX - PAPER, top: fromY - PAPER, from: left, to: right };
 }
 
-const boxOf = ({ bbox }: RawWord): Box => [bbox.x0, bbox.y0, bbox.x1, bbox.y1];
+export const boxOf = ({ bbox }: Pick<RawWord, 'bbox'>): Box => [bbox.x0, bbox.y0, bbox.x1, bbox.y1];

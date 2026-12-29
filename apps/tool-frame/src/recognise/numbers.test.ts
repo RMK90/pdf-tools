@@ -72,6 +72,14 @@ describe('withNumbersReadAgain', () => {
     const lines = [line([word('9612.5', 200, 260)])];
     expect(textsOf(withNumbersReadAgain(lines, page, says('%12.5', 90)))).toEqual([['12.5%']]);
   });
+  test('a number that is settled is not read again, and does not count as unsure', () => {
+    const settled = word('٢٠٢٣', 300, 380);
+    const lines = [line([settled, word('0.', 100, 160)])];
+    const read: ReadNumber = () => ({ text: '.2030', confidence: 95 });
+    expect(textsOf(withNumbersReadAgain(lines, page, read, (one) => one === settled))).toEqual([
+      ['٢٠٢٣', '2030.'],
+    ]);
+  });
   test('a page of digits that the second reading does not know is left alone', () => {
     const lines = [line([word('7٠77', 300, 380), word('77', 200, 260), word('0.', 100, 160)])];
     const answers = [30, 10, 95];
