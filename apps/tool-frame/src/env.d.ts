@@ -3,6 +3,8 @@
 declare const __DIAGNOSTICS__: boolean;
 /** False in builds without a page for ID photos. */
 declare const __ID_PHOTO__: boolean;
+/** False in builds without the tool that reads scans. */
+declare const __SCANS__: boolean;
 declare const __SHELL_ORIGIN__: string;
 declare const __TOOLS__: readonly import('@pdf-tools/tools').FrameTool[];
 declare const __LIMITS__: import('@pdf-tools/config').SiteConfig['limits'];

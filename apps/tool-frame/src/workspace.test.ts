@@ -778,3 +778,143 @@ describe('tools that write on pages', () => {
     expect(workspace.state.job).toEqual({ type: 'failed', code: 'unsupported-text' });
   });
 });
+
+/** As the tool that reads scans has it, see docs/tools/ocr.md. */
+describe('a tool that loads something first, and then starts by itself', () => {
+  const photo = (name: string) => new File(['x'], name, { type: 'image/jpeg' });
+  let languages: PromiseWithResolvers<undefined>;
+  const picturesToPdf = vi.fn((_engine: RemoteEngine, files: readonly File[]) =>
+    Promise.resolve(new File(['pdf'], `${String(files.length)}.pdf`, { type: 'application/pdf' })),
+  );
+  const ended = vi.fn();
+  beforeEach(() => {
+    languages = Promise.withResolvers();
+    picturesToPdf.mockClear();
+    ended.mockClear();
+    workspace = new Workspace(
+      setup({
+        accepts: ['application/pdf', 'image/*'],
+        multiFile: false,
+        beforeFile: { ready: () => languages.promise, end: ended },
+        picturesToPdf,
+        startsItself: true,
+      }),
+    );
+  });
+  const jobType = () => workspace.state.job.type;
+
+  test('a file waits for it, and nothing opens the file before', async () => {
+    workspace.add([file('a.pdf')]);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(states()).toEqual([['a.pdf', 'opening']]);
+    expect(fake.log).toEqual([]);
+    languages.resolve(undefined);
+    await vi.waitFor(() => {
+      expect(jobType()).toBe('done');
+    });
+    expect(operate).toHaveBeenCalledTimes(1);
+  });
+
+  test('a file that was taken away while it waited is never opened', async () => {
+    workspace.add([file('a.pdf')]);
+    workspace.restart();
+    workspace.add([file('b.pdf')]);
+    languages.resolve(undefined);
+    await vi.waitFor(() => {
+      expect(jobType()).toBe('done');
+    });
+    expect(fake.log).not.toContain('open a.pdf');
+    expect(operate).toHaveBeenCalledTimes(1);
+  });
+
+  test('a locked file starts once its password is right', async () => {
+    languages.resolve(undefined);
+    workspace.add([file('a.pdf', { password: 'right' })]);
+    await vi.waitFor(() => {
+      expect(states()).toEqual([['a.pdf', 'locked']]);
+    });
+    expect(operate).not.toHaveBeenCalled();
+    await workspace.unlock(keyOf('a.pdf'), 'right');
+    await vi.waitFor(() => {
+      expect(jobType()).toBe('done');
+    });
+  });
+
+  test('pictures become one file, in their order', async () => {
+    languages.resolve(undefined);
+    workspace.add([photo('1.jpg'), photo('2.jpg')]);
+    await vi.waitFor(() => {
+      expect(jobType()).toBe('done');
+    });
+    expect(picturesToPdf.mock.calls[0]?.[1].map(({ name }) => name)).toEqual(['1.jpg', '2.jpg']);
+    expect(states()).toEqual([['2.pdf', 'ready']]);
+    expect(fake.log).toContain('open 2.pdf');
+  });
+
+  test('of several files that are not all pictures the first is taken, and that is said', async () => {
+    languages.resolve(undefined);
+    workspace.add([file('a.pdf'), photo('1.jpg')]);
+    expect(workspace.state.notice).toEqual({ type: 'added', count: 1, isFirstOnly: true });
+    await vi.waitFor(() => {
+      expect(jobType()).toBe('done');
+    });
+    expect(states()).toEqual([['a.pdf', 'ready']]);
+    expect(picturesToPdf).not.toHaveBeenCalled();
+    // Nobody could have read it before the work began.
+    expect(workspace.state.notice).toMatchObject({ isFirstOnly: true });
+  });
+
+  test('that a file is there is not said during the work', async () => {
+    languages.resolve(undefined);
+    workspace.add([file('a.pdf')]);
+    await vi.waitFor(() => {
+      expect(jobType()).toBe('done');
+    });
+    expect(workspace.state.notice).toBeUndefined();
+  });
+
+  test('stopping keeps the pages that were read, and cancels when there are none', async () => {
+    languages.resolve(undefined);
+    let say: Parameters<Operation>[2] = () => undefined;
+    const stopped = vi.fn();
+    operate.mockImplementation((_engine, _task, onProgress, { stop, cancelled }) => {
+      say = onProgress;
+      return new Promise((resolve) => {
+        stop.addEventListener('abort', () => {
+          stopped(cancelled.aborted);
+          resolve(output());
+        });
+      });
+    });
+    workspace.add([file('a.pdf')]);
+    await vi.waitFor(() => {
+      expect(operate).toHaveBeenCalledTimes(1);
+    });
+    say(0.1, { done: 0, total: 3 });
+    workspace.stop();
+    expect(workspace.state.job).toEqual({ type: 'idle' });
+    expect(workspace.state.notice).toEqual({ type: 'cancelled' });
+    expect(stopped).not.toHaveBeenCalled();
+
+    void workspace.start({});
+    await vi.waitFor(() => {
+      expect(operate).toHaveBeenCalledTimes(2);
+    });
+    say(0.4, { done: 1, total: 3 });
+    expect(workspace.state.job).toEqual({
+      type: 'working',
+      share: 0.4,
+      pages: { done: 1, total: 3 },
+    });
+    workspace.stop();
+    await vi.waitFor(() => {
+      expect(jobType()).toBe('done');
+    });
+    expect(stopped).toHaveBeenCalledExactlyOnceWith(false);
+  });
+
+  test('ends what it loaded together with itself', () => {
+    workspace.end();
+    expect(ended).toHaveBeenCalledTimes(1);
+  });
+});

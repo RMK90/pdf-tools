@@ -145,7 +145,7 @@ function hostingFiles(): Plugin {
   };
 }
 
-/** What is built beside the site, by mode. No tool leads to text recognition yet, so a page tries it. */
+/** What is built beside the site, by mode. A page tries text recognition by itself, without its tool. */
 const labPages = { bench: ['bench.html'], golden: ['golden.html', 'recognise.html'] };
 
 export default defineConfig(({ mode }) => {
@@ -167,6 +167,7 @@ export default defineConfig(({ mode }) => {
       __SHELL_ORIGIN__: JSON.stringify(origins.shell),
       __TOOLS__: JSON.stringify(frameTools(tools, siteLocales)),
       __ID_PHOTO__: JSON.stringify(hasIdPhotos),
+      __SCANS__: JSON.stringify(tools.some(({ run }) => run.recognises === true)),
       __DIAGNOSTICS__: JSON.stringify(config.siteEnv !== 'production'),
       __LIMITS__: JSON.stringify(limits),
     },

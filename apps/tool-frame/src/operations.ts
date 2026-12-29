@@ -25,8 +25,10 @@ import type { LocalOperation, NamedBlob, Output, Task, WorkspaceSetup } from './
 /** Making a document is followed by saving it, which cannot report how far it is. */
 const SHARE_OF_MAKING = 0.9;
 
-/** The work of each tool, by the name in its registry entry. */
-export const operations: Readonly<Record<ToolRunner['operation'], WorkspaceSetup['operate']>> = {
+/** The work of each tool, by the name in its registry entry. That of "ocr" comes with its languages, from "scan". */
+export const operations: Readonly<
+  Record<Exclude<ToolRunner['operation'], 'ocr'>, WorkspaceSetup['operate']>
+> = {
   'images-to-pdf': imagesToPdf,
   'resize-image': { local: resizeImage, prepare: keepEncoder },
   'convert-image': onDemand(async () => (await import('./pictures/batch.ts')).convertImage, true),
