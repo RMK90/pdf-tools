@@ -107,7 +107,7 @@ function entriesOf(list: PDFObject | undefined): Map<string, PDFObject> {
 
 const textsOf = (entries: ReadonlyMap<string, PDFObject>) =>
   [...entries]
-    .map(([key, value]) => `${key} ${value.toString(true, true)}`)
+    .map(([key, value]) => `${key} ${sorted(value)}`)
     .sort()
     .join('\n');
 
@@ -132,10 +132,36 @@ function objectAt(document: mupdf.PDFDocument, at: number): PDFObject | undefine
   return isFrame || object.resolve().isNull() ? undefined : object;
 }
 
-/** The object itself, not its number. What is locked has another length. */
+/**
+ * What an object says itself, not the objects it leads to. What is locked has another length. The order of
+ * entries says nothing, and the engine changes it whenever it takes one out.
+ */
 function textOf(object: PDFObject): string {
-  if (object.isStream()) object.delete('Length');
-  return object.resolve().toString(true, true);
+  if (object.isStream()) {
+    object.delete('Length');
+    // A list of one way of packing is the same as that one alone.
+    for (const key of ['Filter', 'DecodeParms']) {
+      const list = object.get(key);
+      if (list.isArray() && list.length === 1) object.put(key, list.get(0));
+    }
+  }
+  return sorted(object.resolve());
+}
+
+function sorted(object: PDFObject): string {
+  if (object.isIndirect()) return object.toString();
+  const parts: string[] = [];
+  if (object.isArray()) {
+    object.forEach((value) => {
+      parts.push(sorted(value));
+    });
+    return `[${parts.join(' ')}]`;
+  }
+  if (!object.isDictionary()) return object.toString(true, true);
+  object.forEach((value, key) => {
+    parts.push(`/${String(key)} ${sorted(value)}`);
+  });
+  return `<<${parts.sort().join(' ')}>>`;
 }
 
 function hasSameData(one: PDFObject, other: PDFObject): boolean {
@@ -144,9 +170,23 @@ function hasSameData(one: PDFObject, other: PDFObject): boolean {
   if (isEqual(bytesOf(one, 'readRawStream'), bytesOf(other, 'readRawStream'))) return true;
   // Saving packs what was not packed. Then it is the same once unpacked, and only then.
   if (!one.get('Filter').isNull()) return false;
-  if (!isEqual(bytesOf(one, 'readStream'), bytesOf(other, 'readStream'))) return false;
+  const datas = [one, other].map((stream) => bytesOf(stream, 'readStream')) as [
+    Uint8Array,
+    Uint8Array,
+  ];
+  // A picture in black and white is packed as a fax, which has no bits beyond the end of a row.
+  if (other.get('Filter').toString() === '/CCITTFaxDecode')
+    for (const data of datas) clearRowEnds(data, one.get('Width').asNumber());
+  if (!isEqual(...datas)) return false;
   for (const key of ['Filter', 'DecodeParms']) other.delete(key);
   return true;
+}
+
+/** One bit is one pixel here, and every row begins with a byte of its own. */
+function clearRowEnds(data: Uint8Array, width: number): void {
+  const row = Math.ceil(width / 8);
+  const pixels = 0xff & (0xff << (row * 8 - width));
+  for (let at = row - 1; at < data.length; at += row) data[at] = (data[at] ?? 0) & pixels;
 }
 
 const isEqual = (one: Uint8Array, other: Uint8Array) =>

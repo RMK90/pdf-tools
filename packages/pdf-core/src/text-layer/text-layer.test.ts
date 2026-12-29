@@ -1,3 +1,4 @@
+import { deflateSync } from 'node:zlib';
 import * as mupdf from 'mupdf';
 import { onPage, type RecognisedText } from '@pdf-tools/reading';
 import { describe, expect, test, vi } from 'vitest';
@@ -252,6 +253,28 @@ describe('nothing else changes', () => {
     const form = opened(bytes).getTrailer().get('Root', 'AcroForm');
     expect(form.get('SigFlags').isNull()).toBe(true);
     expect((await doneCase('english')).wasSigned).toBe(false);
+  });
+
+  test('what the engine writes in another way, and means the same', async () => {
+    const pdf = new PdfBuilder();
+    // One bit for each pixel, two pixels in a row: the other six of each byte are nothing.
+    const small = pdf.add(
+      '/Type /XObject /Subtype /Image /Width 2 /Height 2 /BitsPerComponent 1 /ColorSpace /DeviceGray',
+      Buffer.from([0x00, 0x00]),
+    );
+    const listed = pdf.add(
+      '/Type /XObject /Subtype /Image /Width 1 /Height 1 /BitsPerComponent 8 ' +
+        '/ColorSpace /DeviceGray /Filter [/FlateDecode] /DecodeParms [<< >>]',
+      deflateSync(Buffer.from([90])),
+    );
+    addScan(pdf, { entries: `/Tabs /S /StructParents 7 /Small ${small} /Listed ${listed}` });
+    // A page that gets its resources from above has one entry more afterwards, so all of them move.
+    const document = opened(pdf.build());
+    const page = document.findPage(0);
+    page.get('Parent').put('Resources', page.get('Resources'));
+    page.delete('Resources');
+    const file = document.saveToBuffer('').asUint8Array().slice();
+    expect((await done(file, layerCase('arabic').recognised)).pages).toEqual([0]);
   });
 
   test('a file whose objects are packed', async () => {
