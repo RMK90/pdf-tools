@@ -4,6 +4,7 @@ import type { Left, Promised } from './look-again/index.ts';
 import type { DocumentProperties } from './properties.ts';
 import type { DocumentBlocks } from '@pdf-tools/reading';
 import type { ArabicReport, RepairedArabic } from './repair-arabic/report.ts';
+import type { TextLayer, TextState } from './text-layer/report.ts';
 import type { ErrorCode } from '@pdf-tools/frame-protocol';
 import type { Forbidden } from './protection.ts';
 import type { SizedParts } from './parts-by-size.ts';
@@ -12,7 +13,7 @@ import type { FlattenSettings, FormInfo, FormValues } from './forms/index.ts';
 import type { StampContent, StampPlace } from './stamp/index.ts';
 import type { FontSet } from './text/font-set.ts';
 import type { TextStyle } from './text/shape.ts';
-import type { Letter } from '@pdf-tools/reading';
+import type { Letter, RecognisedText } from '@pdf-tools/reading';
 import type { CompressSettings, SizeSettings } from './compress/presets.ts';
 
 export type { Forbidden } from './protection.ts';
@@ -232,6 +233,17 @@ export interface Engine {
    * opened and checked before it is handed over.
    */
   readonly repairArabic: (id: DocumentId, onProgress?: OnProgress) => RepairedArabic;
+  /** What each page has of its own, before text recognition (docs/tools/text-layer.md). */
+  readonly textOnPages: (id: DocumentId, onProgress?: OnProgress) => readonly TextState[];
+  /**
+   * A copy with recognised text over its pages, unseen, to search and copy. Pages with text stay as they
+   * are. It was opened, read and compared before it is handed over.
+   */
+  readonly addTextLayer: (
+    id: DocumentId,
+    recognised: RecognisedText,
+    onProgress?: OnProgress,
+  ) => TextLayer;
   /** Headings, paragraphs, lists, tables and pictures of every page (docs/tools/pdf-to-blocks.md). */
   readonly documentBlocks: (id: DocumentId, onProgress?: OnProgress) => DocumentBlocks;
   /** Finds what is different between two versions of a document. */

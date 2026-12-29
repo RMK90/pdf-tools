@@ -1,0 +1,42 @@
+{
+  "encryption": null,
+  "metadata": {},
+  "outline": [],
+  "fields": [],
+  "attachments": [],
+  "pages": [
+    {
+      "label": "1",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "Report on the library \n\nIt holds 48,000 books, for $12.50 a year.",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    }
+  ],
+  "read": [
+    "Report on the library\nIt holds 48,000 books, for $12.50 a year."
+  ],
+  "layered": [
+    "states | none",
+    "pages | 0",
+    "hadText | ",
+    "hadLayer | ",
+    "withoutWords | "
+  ]
+}

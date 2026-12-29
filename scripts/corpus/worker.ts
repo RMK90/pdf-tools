@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { parentPort, workerData } from 'node:worker_threads';
 import { countErrors } from '../arabic/cer.ts';
 import type { Engine } from '../../packages/pdf-core/src/node.ts';
+import { recognisedAs, sampleFor } from '../../fixtures/text-layer.ts';
 import { blocksProblems } from '../../packages/reading/src/index.ts';
 import type { FileResult, OperationName, OperationResult } from './report.ts';
 
@@ -212,6 +213,21 @@ async function run(engine: Engine, { operations, pages, truthFile }: RunWork): P
       const repaired = engine.open(bytesSource(bytes), password || undefined);
       expectPages(repaired, engine.pageCount(id));
       engine.close(repaired);
+    },
+    /** Made up words over pages without text. The tool reads and compares the copy itself. */
+    async 'text-layer'() {
+      const sizes = engine.pageSizes(id);
+      const samples = engine.textOnPages(id).flatMap((state, page) => {
+        const [width, height] = sizes[page] ?? [1, 1];
+        return state === 'none' || state === 'few' ? [sampleFor(page, width, height)] : [];
+      });
+      if (samples.length === 0) return;
+      const result = engine.addTextLayer(id, recognisedAs(...samples));
+      if (result.outcome !== 'done') throw new WrongResult(result.outcome);
+      const bytes = new Uint8Array(await result.file.arrayBuffer());
+      const layered = engine.open(bytesSource(bytes), password || undefined);
+      expectPages(layered, engine.pageCount(id));
+      engine.close(layered);
     },
     /** Every page as a small picture. Large pages are refused at a high resolution, so not here. */
     renderPicture() {

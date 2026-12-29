@@ -18,6 +18,7 @@ import { harderCases, hiddenCases, innocentCases, layerCases } from '../../../fi
 import { damageCases } from '../../../fixtures/damage-cases.ts';
 import { fieldsPng, photoJpeg } from '../../../fixtures/pictures.ts';
 import { AWKWARD_PASSWORD, fixture, fixtures } from '../../../fixtures/index.ts';
+import { layerCases as textLayers } from '../../../fixtures/text-layer.ts';
 import type { Operation, PlannedPage, SuiteInput } from './suite.ts';
 
 export interface GoldenCase {
@@ -250,6 +251,12 @@ export const goldenCases: readonly GoldenCase[] = [
     name: `repair-arabic-${name.replace('text-', 'not-in-file-')}`,
     operation: { type: 'repair-arabic' },
     inputs: inputs([name]),
+  })),
+  // Recognised text over scans, unseen (docs/tools/text-layer.md).
+  ...textLayers.map(({ name, make, recognised, password }): GoldenCase => ({
+    name: `text-layer-${name}`,
+    operation: { type: 'text-layer', recognised },
+    inputs: () => [{ bytes: make(), password }],
   })),
   // What a Word file needs (docs/tools/pdf-to-blocks.md): by the places of the letters, and by the tags.
   ...[false, true].flatMap((isArabic) =>

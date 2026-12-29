@@ -42,6 +42,8 @@ export interface PdfSnapshot {
   readonly found?: readonly string[];
   /** What a repair of the Arabic text did to the first input, or why it did nothing. */
   readonly repaired?: readonly string[];
+  /** What each page had before a text layer, and which pages got one. */
+  readonly layered?: readonly string[];
   /** Headings, paragraphs, lists, tables and pictures, in the cases that ask for them. */
   readonly blocks?: readonly string[];
 }
