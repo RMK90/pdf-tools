@@ -6,9 +6,11 @@ export interface SeenLine {
   readonly left?: number;
   readonly y?: number;
   readonly turn?: number;
+  /** Of the letters, 10 without it. */
+  readonly size?: number;
 }
 
-/** Letters of ten points, each half as wide, as an engine would find them on a page. */
+/** Letters, each half as wide as its size, as an engine would find them on a page. */
 export function lettersFrom(...lines: (string | SeenLine)[]): Letter[] {
   return lines.flatMap((line, at) => {
     const {
@@ -16,6 +18,7 @@ export function lettersFrom(...lines: (string | SeenLine)[]): Letter[] {
       left = 50,
       y = 100 + at * 14,
       turn = 0,
+      size = 10,
     } = typeof line === 'string' ? { seen: line } : line;
     const letters: Letter[] = [];
     let x = left;
@@ -28,15 +31,15 @@ export function lettersFrom(...lines: (string | SeenLine)[]): Letter[] {
       letters.push({
         text,
         left: x,
-        right: x + 5,
-        top: y - 9,
-        bottom: y + 2,
+        right: x + size / 2,
+        top: y - size * 0.9,
+        bottom: y + size * 0.2,
         baseline: y,
-        size: 10,
+        size,
         turn,
         isFirst: letters.length === 0,
       });
-      x += 5;
+      x += size / 2;
     }
     return letters;
   });

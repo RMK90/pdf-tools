@@ -423,10 +423,12 @@ export type EngineCalls = Omit<
 };
 
 /**
- * The last ones say something about what a person typed or chose, or what a file holds, so they never
- * leave the frame. "still-there": a result kept something that the tool promised to take out.
+ * "unsupported-text", "unwritable-format" and "still-there" say something about what a person typed or
+ * chose, or what a file holds, so they never leave the frame. "still-there": a result kept something that
+ * the tool promised to take out. "not-loaded": a file of the tool itself did not arrive.
  */
-export type EngineErrorCode = ErrorCode | 'unsupported-text' | 'unwritable-format' | 'still-there';
+export type EngineErrorCode =
+  ErrorCode | 'unsupported-text' | 'unwritable-format' | 'still-there' | 'not-loaded';
 
 /** Carries only a code. Engine messages can quote the document, so they stop here. */
 export class EngineError extends Error {

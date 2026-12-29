@@ -9,12 +9,18 @@ import {
 } from '@pdf-tools/frame-protocol';
 import { isLocale, locales, useCatalogue, type Locale } from '@pdf-tools/i18n/words';
 import type { EngineSession } from '@pdf-tools/pdf-core';
-import { boldTextFonts, startEngine, textFonts } from '@pdf-tools/pdf-core/browser';
+import {
+  boldTextFonts,
+  startEngine,
+  textFonts,
+  type EngineKind,
+} from '@pdf-tools/pdf-core/browser';
 import type { FrameText, FrameTool } from '@pdf-tools/tools';
 import { fillsWindow, mountTool, unmountTool, type IdPhotoMode } from '@pdf-tools/ui';
 import { loadWords } from 'virtual:words';
 import { nextTools } from './next.ts';
 import { readStampPicture } from './pictures/decode.ts';
+import { look, prepareLook } from './pictures/look.ts';
 import { pageFonts } from './page-fonts.ts';
 import { operations } from './operations.ts';
 import { statusOf } from './status.ts';
@@ -107,14 +113,12 @@ function show(page: FrameTool, language: Language, { variant, perf, idPhoto }: P
         ? plannerOf(tool.run.operation)
         : undefined,
     maxBytes,
-    startEngine: () => (session = startEngine({ withMore: tool.run.needsMoreEngine === true })),
+    startEngine: () => (session = startEngine(engineFor(tool.run))),
     operate: operations[tool.run.operation],
-    ...(takesPictures(tool)
-      ? { readPicture: async (file: File) => (await import('./pictures/look.ts')).look(file) }
-      : {}),
+    ...(takesPictures(tool) ? { readPicture: look } : {}),
   });
   if (takesPictures(tool)) {
-    void import('./pictures/look.ts').then(({ prepareLook }) => prepareLook());
+    void prepareLook();
   }
   // Phones have less memory for a page than computers. They are told by how they are operated.
   const isPhone = matchMedia('(hover: none) and (pointer: coarse)').matches;
@@ -161,6 +165,9 @@ function fontsFor({ stage, offersBold }: FrameTool['run']) {
   if (stage === 'text') return pageFonts;
   return offersBold === true ? boldTextFonts : textFonts;
 }
+
+const engineFor = ({ needsMoreEngine, needsTextEngine }: FrameTool['run']): EngineKind =>
+  needsTextEngine === true ? 'text' : needsMoreEngine === true ? 'more' : 'small';
 
 const plannerOf = (operation: string): StampPlanner | undefined =>
   Object.entries(stampPlanners).find(([name]) => name === operation)?.[1];
@@ -269,7 +276,9 @@ function reportHeight(workspace: Workspace, hasPanel: boolean): () => void {
     const isEmpty =
       !(__DIAGNOSTICS__ && hasPanel) &&
       workspace.state.files.length === 0 &&
-      workspace.state.job.type === 'idle';
+      workspace.state.job.type === 'idle' &&
+      // So does the sentence that the tool did not load, with its button.
+      workspace.state.notLoaded !== true;
     if (fillsWindow(workspace.state)) {
       if (last !== 'fill') tellShell({ type: 'fill' });
       last = 'fill';

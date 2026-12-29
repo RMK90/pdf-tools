@@ -19,6 +19,7 @@ import {
   initialPages,
   moveItem,
   typeOf,
+  type FileEntry,
   type FileState,
   type OptionValues,
   type PageEdit,
@@ -209,16 +210,53 @@ export class Workspace implements ToolModel {
       // Whoever needs it asks again, and hears of a failure then.
       const preparing = this.#setup.operate.prepare?.();
       if (preparing !== undefined) this.#waitFor(preparing);
-      await preparing?.catch(ignore);
+      await preparing?.catch((error: unknown) => {
+        this.#sayIfNotLoaded(error);
+      });
       return;
     }
     if (this.#session !== undefined) return;
     const session = this.#engineSession();
+    const isCurrent = () => this.#session === session;
     try {
-      await session.engine.memoryBytes();
-    } catch {
+      await Promise.all([session.engine.memoryBytes(), this.#fontsReady]);
+    } catch (error) {
+      // Somebody went on in the meantime.
+      if (!isCurrent()) return;
       this.#giveUp(session);
+      this.#sayIfNotLoaded(error);
     }
+  }
+
+  retry(): void {
+    if (this.#state.job.type === 'working') return;
+    this.#askAgain();
+  }
+
+  /** What was chosen before the tool was there does not have to be chosen again. */
+  #askAgain(): void {
+    const waiting = this.#state.files.filter(({ state }) => isNotLoaded(state));
+    this.#update({
+      notLoaded: false,
+      files: this.#state.files.map((entry) =>
+        isNotLoaded(entry.state) ? { ...entry, state: { type: 'opening' } } : entry,
+      ),
+    });
+    this.#openEach(waiting);
+    // Also without a file, and for pictures, which open without the engine.
+    void this.warmUp();
+  }
+
+  /** All files that wait for the tool are told at once, or each of them would wait for it anew. */
+  #sayIfNotLoaded(error: unknown): void {
+    if (codeOf(error) !== 'not-loaded') return;
+    const state = { type: 'failed', code: 'not-loaded' } as const;
+    this.#update({
+      notLoaded: true,
+      files: this.#state.files.map((entry) =>
+        entry.state.type === 'opening' ? { ...entry, state } : entry,
+      ),
+    });
   }
 
   get state(): ToolState {
@@ -260,9 +298,15 @@ export class Workspace implements ToolModel {
       files: added.length > 0 ? [...kept, ...added] : this.#state.files,
       notice: { type: 'added', count: added.length, ...(wrongType > 0 ? { wrongType } : {}) },
     });
-    for (const { key, file } of added) {
+    // Those that still wait for the tool come first, in the order in which they were chosen.
+    if (this.#state.notLoaded === true) this.#askAgain();
+    this.#openEach(added);
+  }
+
+  #openEach(entries: readonly Pick<FileEntry, 'key' | 'file'>[]): void {
+    for (const { key, file } of entries) {
       this.#queue = this.#queue.then(async () => {
-        if (!this.#has(key)) return;
+        if (this.#fileState(key)?.type !== 'opening') return;
         if (this.#setup.readPicture === undefined) await this.#openFile(key, file);
         else await this.#lookAt(key, this.#setup.readPicture(file));
       });
@@ -379,7 +423,7 @@ export class Workspace implements ToolModel {
     this.#endJob();
     const number = this.#jobNumber;
     const isCurrent = () => number === this.#jobNumber;
-    this.#update({ job: { type: 'working', share: 0 }, notice: undefined });
+    this.#update({ job: { type: 'working', share: 0 }, notice: undefined, notLoaded: false });
     try {
       const { operate, readPicture } = this.#setup;
       const ids: DocumentId[] = [];
@@ -484,6 +528,7 @@ export class Workspace implements ToolModel {
       });
     } catch (error) {
       this.#setFile(key, { type: 'failed', code: codeOf(error) });
+      this.#sayIfNotLoaded(error);
     }
   }
 
@@ -529,8 +574,9 @@ export class Workspace implements ToolModel {
         this.#setFile(key, { type: 'locked', isWrong, isChecking: false });
         return;
       }
-      if (code === 'engine-failure') this.#giveUp(session);
+      if (code === 'engine-failure' || code === 'not-loaded') this.#giveUp(session);
       this.#setFile(key, { type: 'failed', code });
+      this.#sayIfNotLoaded(error);
     }
   }
 
@@ -750,7 +796,7 @@ export class Workspace implements ToolModel {
     const { textFonts } = this.#setup;
     if (textFonts !== undefined) {
       this.#fontsReady = textFonts()
-        .catch(() => Promise.reject(new EngineError('engine-failure')))
+        .catch((error: unknown) => Promise.reject(new EngineError(codeOf(error))))
         .then((files) => session.engine.useFonts(files));
       // Whoever needs them waits for them, and hears of a failure there.
       this.#fontsReady.catch(ignore);
@@ -900,6 +946,8 @@ class PageImageStore {
     for (const listener of this.#listeners) listener();
   }
 }
+
+const isNotLoaded = (state: FileState) => state.type === 'failed' && state.code === 'not-loaded';
 
 const codeOf = (error: unknown): EngineErrorCode =>
   error instanceof EngineError ? error.code : 'engine-failure';

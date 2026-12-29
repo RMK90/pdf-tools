@@ -15,7 +15,7 @@ const WIDE_GAP = 1.1;
  * Letters this many times as large as others are never in one line with them: they stand behind the
  * text or beside it, as decoration. Counted on 56 public files (docs/tools/pdf-to-text.md).
  */
-const DECORATION = 6;
+export const DECORATION = 6;
 /** In points. The size of a letter that nobody can see, as in words for an index, says nothing. */
 const SEEN = 1;
 

@@ -34,6 +34,7 @@ function fakeEngine() {
   const listeners = new Set<(document: number, page: number, image: Blob) => void>();
   const renders: string[] = [];
   let isBroken = false;
+  let isUnreachable = false;
   const engine = {
     openDamaged: (opened: File) => {
       open.set(++lastId, { name: opened.name });
@@ -41,8 +42,13 @@ function fakeEngine() {
       return Promise.resolve(lastId);
     },
     memoryBytes: () =>
-      isBroken ? Promise.reject(new EngineError('engine-failure')) : Promise.resolve(1),
+      isUnreachable
+        ? Promise.reject(new EngineError('not-loaded'))
+        : isBroken
+          ? Promise.reject(new EngineError('engine-failure'))
+          : Promise.resolve(1),
     open: (opened: File, password?: string) => {
+      if (isUnreachable) return Promise.reject(new EngineError('not-loaded'));
       const { password: right, opensFreely = false, error } = behaviours.get(opened.name) ?? {};
       if (error !== undefined) return Promise.reject(new EngineError(error));
       const isWrong = right !== undefined && password !== right;
@@ -111,7 +117,20 @@ function fakeEngine() {
   const breakNext = (broken: boolean) => {
     isBroken = broken;
   };
-  return { log, renders, start, namesOf, sessions: () => sessions, wishes, deliver, breakNext };
+  const loseLine = (lost: boolean) => {
+    isUnreachable = lost;
+  };
+  return {
+    loseLine,
+    log,
+    renders,
+    start,
+    namesOf,
+    sessions: () => sessions,
+    wishes,
+    deliver,
+    breakNext,
+  };
 }
 
 let fake: ReturnType<typeof fakeEngine>;
@@ -286,6 +305,136 @@ describe('warming up', () => {
     workspace.add([file('a.pdf')]);
     await workspace.warmUp();
     expect(fake.sessions()).toBe(1);
+  });
+});
+
+describe('a file of the tool that does not arrive', () => {
+  test('is said while there is no file, and asked for again', async () => {
+    fake.loseLine(true);
+    await workspace.warmUp();
+    expect(workspace.state.notLoaded).toBe(true);
+    expect(statusOf(workspace.state)).toEqual({ type: 'status', status: 'idle' });
+    fake.loseLine(false);
+    workspace.retry();
+    expect(workspace.state.notLoaded).toBe(false);
+    await vi.waitFor(() => {
+      expect(fake.sessions()).toBe(2);
+    });
+    workspace.add([file('a.pdf')]);
+    await settle();
+    expect([fake.sessions(), states()]).toEqual([2, [['a.pdf', 'ready']]]);
+  });
+
+  test('is said once for all files that wait, which open with the next try', async () => {
+    fake.loseLine(true);
+    workspace.add([file('a.pdf'), file('b.pdf')]);
+    await settle();
+    expect(workspace.state.files.map(({ state }) => state)).toEqual([
+      { type: 'failed', code: 'not-loaded' },
+      { type: 'failed', code: 'not-loaded' },
+    ]);
+    expect(workspace.state.notLoaded).toBe(true);
+    // One long wait, and not one for each file.
+    expect(fake.sessions()).toBe(1);
+    // The page around the tool cannot tell which file of the tool it was.
+    expect(statusOf(workspace.state)).toMatchObject({ code: 'engine-failure' });
+    fake.loseLine(false);
+    workspace.retry();
+    expect(states().map(([, type]) => type)).toEqual(['opening', 'opening']);
+    await settle();
+    expect(states().map(([, type]) => type)).toEqual(['ready', 'ready']);
+    expect(fake.log.filter((line) => line.startsWith('open'))).toEqual([
+      'open a.pdf',
+      'open b.pdf',
+    ]);
+    expect(workspace.state.notLoaded).toBe(false);
+  });
+
+  test('is asked for again when another file is added, for all of them', async () => {
+    fake.loseLine(true);
+    workspace.add([file('a.pdf')]);
+    await settle();
+    fake.loseLine(false);
+    workspace.add([file('b.pdf')]);
+    await settle();
+    expect(states().map(([, type]) => type)).toEqual(['ready', 'ready']);
+    expect(workspace.state.notLoaded).toBe(false);
+  });
+
+  test('keeps the password that was typed out of the state, and asks for it again', async () => {
+    workspace.add([file('a.pdf', { password: 'secret' })]);
+    await settle();
+    fake.loseLine(true);
+    await workspace.unlock(keyOf('a.pdf'), 'secret');
+    expect(states()).toEqual([['a.pdf', 'failed']]);
+    fake.loseLine(false);
+    workspace.retry();
+    await settle();
+    expect(states()).toEqual([['a.pdf', 'locked']]);
+  });
+
+  test('is a font: the same, although the engine is there', async () => {
+    let isLost = true;
+    const files = { arabic: new Blob(['a']), latin: new Blob(['l']) };
+    const textFonts = () =>
+      isLost ? Promise.reject(new EngineError('not-loaded')) : Promise.resolve(files);
+    workspace = new Workspace(setup({ textFonts }));
+    await workspace.warmUp();
+    expect(workspace.state.notLoaded).toBe(true);
+    workspace.add([file('a.pdf')]);
+    await settle();
+    expect(states()).toEqual([['a.pdf', 'failed']]);
+    isLost = false;
+    workspace.retry();
+    await settle();
+    expect(states()).toEqual([['a.pdf', 'ready']]);
+  });
+
+  test('is what a tool without the engine needs', async () => {
+    let isLost = true;
+    const prepare = () =>
+      isLost ? Promise.reject(new EngineError('not-loaded')) : Promise.resolve();
+    const readPicture = () => Promise.resolve({ width: 4, height: 2, thumbnail: undefined });
+    const local = vi.fn(() => Promise.resolve(output()));
+    workspace = new Workspace(
+      setup({ accepts: ['image/*'], readPicture, operate: { local, prepare } }),
+    );
+    await workspace.warmUp();
+    expect(workspace.state.notLoaded).toBe(true);
+    workspace.add([new File(['x'], 'a.png', { type: 'image/png' })]);
+    await settle();
+    expect(states()).toEqual([['a.png', 'failed']]);
+    isLost = false;
+    workspace.retry();
+    await settle();
+    expect(states()).toEqual([['a.png', 'ready']]);
+  });
+
+  test('is asked for when pictures are added, which open without it', async () => {
+    const readPicture = () => Promise.resolve({ width: 4, height: 2, thumbnail: undefined });
+    workspace = new Workspace(setup({ accepts: ['image/*'], readPicture }));
+    fake.loseLine(true);
+    await workspace.warmUp();
+    workspace.add([new File(['x'], 'a.png', { type: 'image/png' })]);
+    await settle();
+    expect(fake.sessions()).toBe(2);
+    expect([states(), workspace.state.notLoaded]).toEqual([[['a.png', 'ready']], true]);
+    fake.loseLine(false);
+    workspace.retry();
+    await settle();
+    expect([fake.sessions(), workspace.state.notLoaded]).toEqual([3, false]);
+  });
+
+  test('is met by the work itself: the files stay, and the work starts again', async () => {
+    const readPicture = () => Promise.resolve({ width: 4, height: 2, thumbnail: undefined });
+    workspace = new Workspace(setup({ accepts: ['image/*'], readPicture }));
+    workspace.add([new File(['x'], 'a.png', { type: 'image/png' })]);
+    await settle();
+    operate.mockRejectedValueOnce(new EngineError('not-loaded'));
+    await workspace.start({});
+    expect(workspace.state.job).toEqual({ type: 'failed', code: 'not-loaded' });
+    await workspace.start({});
+    expect(workspace.state.job.type).toBe('done');
   });
 });
 

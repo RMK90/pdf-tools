@@ -1,4 +1,5 @@
 import { EngineError } from '@pdf-tools/pdf-core';
+import { fetchWhole } from '@pdf-tools/pdf-core/load-file';
 import {
   PAGE_DECODES,
   type DecodeRequest,
@@ -6,6 +7,7 @@ import {
   type PictureRequest,
 } from './make.ts';
 import encoderUrl from './jpeg/encoder.wasm?url';
+import { answerOnPage, decodeFor } from './on-page.ts';
 import workerUrl from './worker.ts?worker&url';
 
 /** Kept once it is loaded, so that the tool goes on without a network. */
@@ -13,19 +15,15 @@ let script: Promise<string> | undefined;
 
 /** Loads what the work needs. A picture is ready only after this. */
 export async function prepare(): Promise<void> {
-  // Also where a worker does the work: it is the second try for pictures that a worker cannot read.
-  await Promise.all([import('./on-page.ts'), hasCanvasInWorkers() ? keepScript() : undefined]);
+  if (hasCanvasInWorkers()) await keepScript();
 }
 
 let encoder: Promise<ArrayBuffer> | undefined;
 
 /** Our own encoder for JPG, 4 KB. Kept as well. Only tools that write a JPG ask for it. */
 export function keepEncoder(): Promise<ArrayBuffer> {
-  encoder ??= fetch(encoderUrl)
-    .then((response) => {
-      if (!response.ok) throw new Error('The encoder did not load');
-      return response.arrayBuffer();
-    })
+  encoder ??= fetchWhole(encoderUrl, (bytes) => WebAssembly.validate(bytes))
+    .then((blob) => blob.arrayBuffer())
     .catch((error: unknown) => {
       encoder = undefined;
       throw error;
@@ -45,15 +43,13 @@ const pageDecodes = () => CSS.supports('-moz-appearance', 'none');
 export function keepScript(): Promise<string> {
   script ??= import.meta.env.DEV
     ? Promise.resolve(workerUrl)
-    : fetch(workerUrl)
-        .then((response) => response.blob())
-        .then(
-          (blob) => URL.createObjectURL(blob),
-          (error: unknown) => {
-            script = undefined;
-            throw error;
-          },
-        );
+    : fetchWhole(workerUrl).then(
+        (blob) => URL.createObjectURL(blob),
+        (error: unknown) => {
+          script = undefined;
+          throw error;
+        },
+      );
   return script;
 }
 
@@ -64,7 +60,6 @@ export async function connect(
   signal: AbortSignal,
   { onlyWorker = false }: { readonly onlyWorker?: boolean } = {},
 ): Promise<Ask> {
-  const { answerOnPage, decodeFor } = await import('./on-page.ts');
   const checked = (answer: PictureAnswer) => {
     if ('error' in answer) throw new EngineError(answer.error);
     return answer;

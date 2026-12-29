@@ -74,6 +74,8 @@ export interface ToolRunner {
   readonly withoutEngine?: true;
   /** Loads the larger worker, which can also compare and redact. */
   readonly needsMoreEngine?: true;
+  /** Loads the worker that writes text layers and reads the blocks of a document, in place of the others. */
+  readonly needsTextEngine?: true;
   readonly minFiles: number;
   /** Shows the pages of the file in a grid. Only for tools that take one file. */
   readonly pages?: PageGridSetup;
