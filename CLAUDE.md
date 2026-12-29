@@ -145,9 +145,9 @@ pnpm competitor:score
 1. Add its text for every language, `packages/i18n/src/content/<locale>/<tool>.ts`, and list it in `index.ts` there. Its addresses are in `packages/tools/src/addresses/<locale>.ts`. This includes the labels of the tool itself: start, working, done, and every option, a short `name`, which "Continue with" shows, and `keywords`: other words that people search for on the home page. A tool that is written in some languages alone is named in `inSomeLanguages`, `packages/i18n/src/content/index.ts`; its own sentences can be `says` in its labels.
 2. Add its `ToolDefinition` in `packages/tools/src/`, and list it in `registry.ts`.
 3. For a tool that runs in the browser, add its work to `apps/tool-frame/src/operations.ts`, under the name in `run.operation`. It gets open documents and options, and returns a named file, or several with their ZIP. Name results with `resultName` (D-037).
-4. Choose its `group` on the home page and three to five `related` tools, and link to it from others: a test fails for a tool that none leads to. `next` names the two or three tools that usually follow, which take its result without a download (D-129).
+4. Choose its `group` on the home page and three to five `related` tools, and link to it from others: a test fails for a tool that none leads to. `next` names the two or three tools that usually follow, which take its result without a download (D-129). `before` names tools that some files need first, and they get the file as it was chosen (D-203).
 5. A tool for the pages of one file sets `run.pages`, and gets the grid of pages with its choice, turns, order and deletions, or the cuts and parts of a split. See `docs/tools/pages.md` and `docs/tools/split.md`. One with `run.stage` shows one page at a time, large: to place things (`docs/tools/signing.md`, `docs/tools/add-text.md`), to preview (`docs/tools/stamps.md`), to crop (`docs/tools/edit.md`) or to redact (`docs/tools/redact.md`) or to show the place of what was found (`docs/tools/inspect.md`). Every tool, also without these, shares one layout, `docs/tools/workspace.md`: render the tool in `Workspace`, open any closer look with `useViewer()`, and name the options that most people leave alone in `moreOptions`. Add its row to `docs/tools/first-visit.md`, and its case to `unchanged.ts` if it could give the file back as it was.
-6. `stagingOnly` keeps a tool out of the build of the public site. No tool has it now, and `check-build.ts` refuses a public build with one that has it (D-114). `run.needsMoreEngine` loads the larger worker file, with the code for comparing, redacting and inspecting (D-117); `run.needsTextEngine` a third one, for text layers and the blocks of a document. A tool names one of them at most.
+6. `stagingOnly` keeps a tool out of the build of the public site. `ocr` and `pdf-to-word` have it now, and `check-build.ts` refuses a public build with one that has it (D-114). `run.needsMoreEngine` loads the larger worker file, with the code for comparing, redacting and inspecting (D-117); `run.needsTextEngine` a third one, for text layers and the blocks of a document. A tool names one of them at most (D-199). `run.recognises` marks the tool that loads a language before it has a file, so nothing goes on to it with a file (D-201).
 
 **When a tool is finished** (D-138 to D-144, D-176): a first-time visitor can add a file, press one button and get a correct result. One decision is in view, with a sensible default, and everything else is folded away. One line says what to do. A first-visit test proves it at 1280 and 390 px. The page of the tool stays short: long reference tables get a page of their own. A new tool goes to staging first, and becomes public after the planning chat has tried it.
 
@@ -174,11 +174,12 @@ A tool that runs in the browser also needs an end-to-end test that uses `expectN
 - `inspect` shows and removes what the pages do not show: `docs/tools/inspect.md`. The words it never uses, in every language: `docs/KEYWORDS.md`, "What this tool never says".
 - A tool that looks for hidden data is never called antivirus, and never says that a file is safe or clean. It says what it looked for and what it found. The study: `docs/studies/hidden-data.md`.
 
-## Engines that no tool uses yet
+## Text recognition and PDF to Word
 
-Built in S39, for text recognition and PDF to Word. Each has its document, with its commands and its limits:
+Built in S39, on staging since S40 as the tools `ocr` and `pdf-to-word`. Each part has its document, with its commands and its limits:
 
-- Text recognition: `apps/tool-frame/src/recognise/`, `docs/tools/recognition.md`. libpng and libtiff inside it are allowed, and their texts are in the notices (D-195).
+- The tools: `docs/tools/ocr.md` and `docs/tools/pdf-to-word.md`. What they never say is in `docs/KEYWORDS.md`.
+- Text recognition: `apps/tool-frame/src/recognise/`, `docs/tools/recognition.md`. libpng and libtiff inside it are allowed, and their texts are in the notices (D-195). The digits ٠ to ٩ have a small reader of our own (D-202). Never edit `digit-weights.ts` by hand.
 - The unseen text layer over scans: `packages/pdf-core/src/text-layer/`, `docs/tools/text-layer.md`.
 - The blocks of a PDF (headings, lists, tables): `packages/reading/src/layout/` and `packages/pdf-core/src/blocks/`, `docs/tools/pdf-to-blocks.md`.
 - The writer of Word files and its check: `packages/pdf-core/src/docx/`, `docs/tools/docx.md`.
@@ -255,6 +256,7 @@ See `docs/TESTING.md`. In short:
 
 ## Tool frame rules
 
+- Load a file that a tool needs with `fetchWhole` (`packages/pdf-core/src/load-file.ts`), never with `fetch` alone: it has the time limit and the second try (D-198). `e2e/poor-line.spec.ts` goes through every tool.
 - Documents are handled only in `apps/tool-frame`. The shell page is treated as hostile: see `docs/THREAT_MODEL.md`.
 - Nothing about a document crosses to the shell. The frame grows with the list and shrinks only when the list is empty. Its height must not depend on what a file holds. A new message type needs that check, in `packages/frame-protocol`.
 - Use the engine through `packages/pdf-core`. Pass on error codes only, since engine messages can quote the document.

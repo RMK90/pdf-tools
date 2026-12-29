@@ -2,16 +2,16 @@
 
 Living status file. Claude Code updates it at the end of every session. Read it first.
 
-Last updated: 2026-12-29 (after S39)
+Last updated: 2026-12-30 (after S40)
 
 ## Current position
 
 - **Phase:** 1, Browser tools and launch. Approved by the owner while the gate of Phase 0 is still open
-- **Live:** https://www.unseenkit.com, since 2026-12-24, 15:34 UTC. Now from commit afac56d, published on 2026-12-29, with ads off, in English, Arabic, Spanish, Portuguese (Brazil), French, German and Italian
+- **Live:** https://www.unseenkit.com, since 2026-12-24, 15:34 UTC. Now from commit 0690bb5, published on 2026-12-29 (UTC), with ads off, in English, Arabic, Spanish, Portuguese (Brazil), French, German and Italian
 - **Ads:** built and off on the public site. On in test mode on staging (D-103 to D-106)
-- **Last session:** S39, five lanes: `repair-arabic`, the Arabic of our own tools, `pdf-to-text` and ZIP files west of UTC public. Engines for text recognition and PDF to Word built, without a tool (done). Staging runs commit 18e1e75, with a new rule of `repair-arabic` that the public site does not have
+- **Last session:** S40, five lanes. Public: the new rule of `repair-arabic`, which now keeps every byte of the file; "Try again" for a tool whose files do not arrive; `pdf-to-text` reads labels and large first letters. On staging only: the tools `ocr` and `pdf-to-word` (`stagingOnly`), with a reader of our own for ٠ to ٩ and tables found without tags and lines. Staging runs commit b9459e5
 - **Checks:** "What runs when" in `docs/TESTING.md`. Last weekly run: red on 2026-12-28, three causes in WebKit. Two are corrected in S36, the stall of 321 ms in `bench:pages` is open: S37 found its place, not its cause. All live checks of the public site: green on 2026-12-27 after the publication, 845 passed, in 8 minutes
-- **Next session:** the tool pages of text recognition and of PDF to Word, on staging, once the owner has decided on libpng and libtiff. The planning chat tries the new rule of `repair-arabic` with a page printed from Chrome. **Until then `deploy:production` from `main` would publish that rule (D-194).** Persian is postponed
+- **Next session:** what the planning chat finds in `ocr` and `pdf-to-word` on staging, and the scans and Word files of the owner. Both stay on staging until then (owner). `deploy:production` from `main` is safe: the public build leaves them out. Persian is postponed
 - **Open gate of Phase 0:** the competitor test. Its kit is ready, see `docs/COMPETITOR_TEST.md`. The deployed skeleton is done: staging, see below
 - **Gate for this phase:** every tool meets the definition of done, see `ROADMAP.md`
 
@@ -61,6 +61,7 @@ Last updated: 2026-12-29 (after S39)
 - S37: `inspect` is public (D-185). What programs note for one another is under "Show all". A copy no longer loses spacing that a page sets back, nor the width of a single letter or space, and in `redact` fonts that share a list of widths keep it (`docs/tools/inspect.md`, "What was lost"). `scripts/public-files/copies.ts` counts copies of the 56 public files. Guides, with the first one (D-186, `docs/GUIDES.md`). Study: `docs/studies/arabic-text.md`
 - S38: the first guide is public. `redact` also compares the look of pages without a box (D-189), and `pdf-to-text` no longer mixes lines with large letters behind them. `repair-arabic`, in English and Arabic, on staging only (D-187, D-188, `docs/tools/repair-arabic.md`). Studies, nothing built: `docs/studies/ocr.md`, `docs/studies/office-to-pdf.md`, `docs/studies/pdf-to-word.md`
 - S39: public: `repair-arabic`; Arabic that our tools write is copied rightly in Chrome (D-085); `pdf-to-text` keeps columns, slanted text and brackets right; a ZIP can be made west of UTC, which had failed in all of America since the launch. Built without a tool (D-190 to D-193): text recognition in the browser, an unseen text layer over scans, a reader for the blocks of a PDF, a writer of Word files with a check of its own. On staging: a fifth rule of `repair-arabic`, for pages that a browser printed (D-194, `docs/studies/arabic-printed.md`)
+- S40: public: the rule of `repair-arabic` for pages that a browser printed, with every byte of the file kept (D-194, D-196); a tool whose files do not arrive asks again by itself and then offers "Try again" (D-198); `pdf-to-text` reads labels where the table of a font says nothing, and large first letters no longer mix lines (D-200). On staging only: `ocr`, which makes scans searchable, and `pdf-to-word`, in seven languages (`docs/tools/ocr.md`, `docs/tools/pdf-to-word.md`). The digits ٠ to ٩ have a small reader of our own (D-202, `docs/studies/arabic-digits.md`). Tables without tags and lines are found from where their words stand (D-204). Counts of Arabic text have a second part for numbers and signs (D-197)
 
 ## Tools against the definition of done
 
@@ -100,6 +101,8 @@ The criteria are those of `SPECS.md` 11.2.
 | `redact` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above |
 | `inspect` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above |
 | `repair-arabic` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above. In English and Arabic only. No person has read its Arabic texts yet |
+| `ocr` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above. On staging only. No real scan was tried yet |
+| `pdf-to-word` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above. On staging only. Its files were not opened in Word yet |
 
 ## In progress
 
@@ -109,7 +112,7 @@ Nothing.
 
 | Session | Scope |
 | --- | --- |
-| S40 | The tool pages of text recognition and of PDF to Word, on staging: choice of languages before the file, a warning about ٠ to ٩, the page that differs named in the result. Then `pdf-to-text` reads labels for copying where a table says nothing, and parts large first letters. After that Persian, when the owner says so, then Urdu and Simplified Chinese. Offline use is steps 2 to 5 of the plan in `docs/sessions/S25-report.md`. Waiting: the reading of the Arabic texts, a test on real phones, and approval by Google, then the steps in `docs/LAUNCH.md`, "When ads start" |
+| S41 | Corrections to `ocr` and `pdf-to-word` from the planning chat, the scans and the Word files, then both public when the owner says so. In `pdf-to-text`: numbers of WHO whose point is typed as ‚ come out turned round, and text drawn twice is read twice. After that Persian, when the owner says so, then Urdu and Simplified Chinese. Offline use is steps 2 to 5 of the plan in `docs/sessions/S25-report.md`. Waiting: the reading of the Arabic texts, a test on real phones, and approval by Google, then the steps in `docs/LAUNCH.md`, "When ads start" |
 
 ### Candidates from the keyword research
 
@@ -181,9 +184,11 @@ The steps are in `docs/LAUNCH.md`.
 | Have samples of the Spanish tool pages and interface checked by the planning chat. Then say whether Spanish goes public | Done: public since S30 |
 | Have the content folders `pt`, `fr`, `de` and `it` checked by the planning chat, with the unsure sentences in `docs/sessions/S30-report.md`. Then say which of them go public | Done: public since S31 |
 | Try the new layout on a real phone, above all the viewer with two fingers | Ready to start |
-| Check nine Arabic paragraphs, `arabic-check\index.html` on the owner's computer, and `scripts/spikes/word/truth.json`. Many counts of S38 and S39 rest on them | Ready to start |
-| Open the Word files in `spike-files\word\s39` in Word, see `docs/sessions/S39-report.md` | Ready to start |
-| Decide on libpng and libtiff, inside the Tesseract binary, see `docs/THIRD_PARTY.md` | Open. Holds back text recognition |
+| Check three Arabic paragraphs again, WHA75, p1ar and pub-450: `arabic-check\index.html` on the owner's computer. The other six are right (owner, S40). All Arabic counts rest on them | Ready to start |
+| Check the truth for PDF to Word, 21 pages: `arabic-check\truth.html` on the owner's computer | Ready to start |
+| Open the Word files in `spike-files\word\s39` and `spike-files\word\s40` in Word, see `docs/sessions/S40-report.md` | Ready to start |
+| Put Arabic scans and phone photos into `spike-files\ocr\owner`, some with ٠ to ٩ | Ready to start |
+| Decide on libpng and libtiff, inside the Tesseract binary | Done: allowed (D-195) |
 | Read the Arabic of the new tool, the new questions and the 12 changed descriptions, see `docs/sessions/S15-texts.md` | Done: approved with four changes, made in S16 (D-096) |
 | Choose the operator name, a public contact address and the governing law | Done (D-093, D-095) |
 
@@ -217,13 +222,12 @@ See `DECISIONS.md`, section Pending.
 - The Windows build of WebKit cannot create OPFS files in tests, so that check finds nothing there to protect.
 - Chromium's emulation of a phone's screen density lays out frames of other origins too narrow. The mobile test profile uses density 1. Checked with a real density: not a fault of the site.
 - Cloudflare adds `NEL` and `Report-To` headers on workers.dev, so some browsers report failed connections to it. It cannot be turned off there, and stays on for the public site too (D-101). The privacy page says so.
-- `pdf-to-text`: a large first letter or a warning sign can mix two lines (about 11 pages of the public files), and small tables without lines can come one column after the other. It gives signs for "unknown" for Arabic printed by a browser in a font such as Noto Naskh Arabic. See `docs/tools/pdf-to-text.md` and `docs/studies/arabic-printed.md`.
-- Text recognition reads ٠ to ٩ wrong nearly always, and about four of ten numbers in dense Arabic tables. No real Arabic scan or phone photo was tried. See `docs/tools/recognition.md`.
-- The writer of Word files was never tried in Word, and lists with ١ ٢ ٣ show 1 2 3 in LibreOffice. See `docs/tools/docx.md`.
-- The worker file with the code for comparing, redacting and inspecting holds the engines of S39 too, which no tool uses. The reader for Word alone added 16 KB, packed. They should get a file of their own when their tools come.
-- When the engine file stalls on the way, a tool says "Opening…" for good, without "Try again": the limit of D-075 ends when the tool itself has started. Seen from the owner's computer in S39, in 9 of 80 visits. Its connection to Cloudflare stalls on large files, also with `curl`.
+- `pdf-to-text`: small tables without lines can come one column after the other. Of Arabic printed by a browser in Noto Naskh Arabic it reads 75 of 148 words. Text that a file draws twice, a little apart, is read twice. A number whose point is typed as a low quotation mark, as in files of WHO, comes out turned round («٩‚١٣٢٨» for ١٣٢٨,٩). See `docs/tools/pdf-to-text.md`.
+- Text recognition: of numbers in ٠ to ٩ about one in four is wrong or missing on clean pages and one in two on poor scans, most of all in dense tables. Pages on their side are not read. An Arabic scan read on the page of another language gives "No text was found" and no hint about the language. No real Arabic scan or phone photo was tried. See `docs/tools/recognition.md` and `docs/tools/ocr.md`.
+- PDF to Word: the check names 19 pages of the public files that differ, and we did not look for the cause of each. A third of the tables without tags are not found. Close columns can come as one. Letters of small print beside large print can be lost (`giveToOwner` in `packages/reading/src/clusters.ts`, 36 letters on a page of the Jordan population estimates), in `pdf-to-text` too. Lists with ١ ٢ ٣ show 1 2 3 in LibreOffice. See `docs/tools/pdf-to-word.md` and `docs/tools/pdf-to-blocks.md`.
+- A copy from `repair-arabic` is a little larger than the file, since the old tables stay in it, unused, and `inspect` names an earlier version there (D-196). On page 59 of WHO A76/4 some numbers have mixed digits afterwards («٥3٫5»).
 - The notices of the site name `tesseract.js-core` and its data, which no published build holds.
-- On the public site `repair-arabic` refuses some sound files, whose streams name their packing in a list or that hold an unpacked picture in black and white. Corrected in S39, on staging.
+- On a page without a file, the sentence that a file is of the wrong type can stand below the visible part of the tool (`reportHeight` in `apps/tool-frame/src/main.ts`). Found in S40, not changed.
 - Cropping hides and does not delete. The pages say so. `redact` deletes.
 - Filling in a form of both kinds (AcroForm and XFA) removes its XFA part. A form of XFA alone cannot be filled in. See `docs/tools/signing.md`.
 - The engine alone gives Arabic text in the wrong order. `packages/reading` puts it right for `pdf-to-text` and `compare`, measured on made-up files only. What stays wrong is in `docs/tools/pdf-to-text.md`.
@@ -300,3 +304,4 @@ Filled in once the test library has files.
 | S37 | 2026-12-29 | s37-inspect-public, s37-spacing, s37-guide | Done: `inspect` public, faults in copies corrected, the first guide on staging, a study of broken Arabic text. Corpus criterion pending |
 | S38 | 2026-12-29 | s38-guide-public, s38-a-corrections, s38-b-repair-arabic, s38-studies, s38-report | Done: the first guide and two corrections public, `repair-arabic` on staging, three studies. The Arabic that our own tools write waits for the owner. Corpus criterion pending |
 | S39 | 2026-12-29 | s39-a-arabic-chrome, s39-b-repair-arabic, s39-zip-west-of-utc, s39-lane-a to s39-lane-e, s39-report | Done: `repair-arabic` and three corrections public, the engines of text recognition and PDF to Word built, a new rule of `repair-arabic` on staging. Corpus criterion pending |
+| S40 | 2026-12-29 to 2026-12-30 | s40-0-repair-arabic, s40-lane-a-ocr to s40-lane-e-tables, s40-report | Done: the new rule of `repair-arabic`, "Try again" for files that do not arrive and two rules of `pdf-to-text` public. `ocr` and `pdf-to-word` on staging. Corpus criterion pending |
