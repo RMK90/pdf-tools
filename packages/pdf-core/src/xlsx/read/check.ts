@@ -22,6 +22,19 @@ export interface PageSeen {
   readonly numbers: string;
 }
 
+export interface StrangeNumber {
+  /** Its number among the sheets that were wanted, and its place there. */
+  readonly of: number;
+  readonly row: number;
+  readonly column: number;
+}
+export interface Checked {
+  /** The pages that differ. */
+  readonly differs: readonly PageDifference[];
+  /** Numbers that do not stand on their page like that. */
+  readonly strange: readonly StrangeNumber[];
+}
+
 /** One of the sheets that were wanted. */
 export interface WantedSheet {
   readonly page: number;
@@ -43,21 +56,35 @@ export async function checkXlsx(
   wanted: readonly WantedSheet[],
   places: readonly Place[],
   seen: (page: number) => PageSeen,
-): Promise<PageDifference[]> {
+): Promise<Checked> {
   const sheets = await readXlsx(file);
   const pages = new Map<number, { cells: number; sheets: ReadSheet[]; isWhole: boolean }>();
   for (const { page, table } of wanted)
     pages.set(page, pages.get(page) ?? { cells: 0, sheets: [], isWhole: table === undefined });
   // More sheets than were wanted, or fewer: then no cell is where it should be.
   if (sheets.length !== places.length)
-    return [...pages.keys()].map((page) => ({ page, cells: 1, numbers: 0, missing: 0, added: 0 }));
+    return {
+      differs: [...pages.keys()].map((page) => ({
+        ...{ page, cells: 1, numbers: 0 },
+        ...{ missing: 0, added: 0 },
+      })),
+      strange: [],
+    };
   const grids = wanted.map(({ table }) => (table === undefined ? undefined : gridOf(table)));
   const found = new Map<number, number>();
+  const strange: StrangeNumber[] = [];
   for (const [at, sheet] of sheets.entries()) {
     const { of, from } = places[at] as Place;
     const own = pages.get(wanted[of]?.page ?? -1);
     if (own === undefined) continue;
     own.sheets.push(sheet);
+    const { numbers } = seen(wanted[of]?.page ?? -1);
+    for (const [place, cell] of sheet.cells) {
+      const isStrange =
+        cell.kind === 'formula' || (cell.kind === 'number' && !stands(shown(cell), numbers));
+      const [row, column] = placeIn(place);
+      if (isStrange) strange.push({ of, row: row + from[0], column: column + from[1] });
+    }
     const grid = grids[of];
     if (grid === undefined) continue;
     const { right, wrong } = compare(sheet, grid, from);
@@ -70,19 +97,24 @@ export async function checkXlsx(
     if (grid !== undefined && own !== undefined)
       own.cells += Math.max(0, grid.size - (found.get(of) ?? 0));
   }
-  return [...pages].flatMap(([page, { cells, sheets: own, isWhole }]) => {
-    const { text, numbers } = seen(page);
+  const differs = [...pages].flatMap(([page, { cells, sheets: own, isWhole }]) => {
+    const { text } = seen(page);
     const tally = new Tally().add(text, -1);
     const all = own.flatMap((sheet) => [...sheet.cells.values()]);
     for (const cell of all) tally.add(shown(cell));
     const { missing, added } = withEitherDigits(tally, all, text);
-    const strange = all.filter(
-      (cell) =>
-        cell.kind === 'formula' || (cell.kind === 'number' && !stands(shown(cell), numbers)),
-    ).length;
-    const difference = { page, cells, numbers: strange, missing: isWhole ? missing : 0, added };
-    return cells + strange + difference.missing + added === 0 ? [] : [difference];
+    const numbers = strange.filter(({ of }) => wanted[of]?.page === page).length;
+    const difference = { page, cells, numbers, missing: isWhole ? missing : 0, added };
+    return cells + numbers + difference.missing + added === 0 ? [] : [difference];
   });
+  return { differs, strange };
+}
+
+/** "C2" is row 1 and column 2, counted from 0. */
+function placeIn(place: string): [row: number, column: number] {
+  const [, letters = '', number = ''] = /^([A-Z]+)(\d+)$/.exec(place) ?? [];
+  const column = Array.from(letters).reduce((sum, one) => sum * 26 + one.charCodeAt(0) - 64, 0);
+  return [Number(number) - 1, column - 1];
 }
 
 const shown = (cell: ReadCell): string =>
@@ -124,10 +156,8 @@ function gridOf({ rows, columns }: Table): Grid {
 function compare(sheet: ReadSheet, grid: Grid, [top, left]: Place['from']) {
   let [right, wrong] = [0, 0];
   for (const [place, cell] of sheet.cells) {
-    const [, letters = '', number = ''] = /^([A-Z]+)(\d+)$/.exec(place) ?? [];
-    const column =
-      Array.from(letters).reduce((sum, one) => sum * 26 + one.charCodeAt(0) - 64, 0) - 1;
-    const text = grid.get(`${String(Number(number) - 1 + top)} ${String(column + left)}`);
+    const [row, column] = placeIn(place);
+    const text = grid.get(`${String(row + top)} ${String(column + left)}`);
     if (text !== undefined && says(cell, text)) right++;
     else wrong++;
   }

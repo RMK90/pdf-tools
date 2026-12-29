@@ -20,6 +20,8 @@ interface BlocksOptions {
   readonly usesTags?: boolean;
   /** What the blocks of a page are made from, as soon as it is read. */
   readonly onPage?: (page: number, parts: PageParts) => void;
+  /** Changes what was seen on a page before it is read. */
+  readonly change?: (parts: PageParts) => PageParts;
   /** Takes the bytes of each picture as soon as it is drawn. In the document they are then empty. */
   readonly putAside?: (picture: number, bytes: Uint8Array) => void;
   /** Draws no picture, for whoever wants the text alone. Blocks then name pictures that nobody has. */
@@ -86,7 +88,8 @@ export class BlocksReading {
     const page = this.document.loadPage(this.next);
     try {
       const pictures = this.#options.withoutPictures === true ? unseen : this.#pictures;
-      const found = pagePartsOf(page, pictures, this.#tags);
+      const seen = pagePartsOf(page, pictures, this.#tags);
+      const found = this.#options.change?.(seen) ?? seen;
       this.#options.onPage?.(this.next, found);
       this.#reader.add(found);
     } finally {

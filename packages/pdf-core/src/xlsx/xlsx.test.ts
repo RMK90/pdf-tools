@@ -24,6 +24,9 @@ const seenOf = (text: string) => ({
   numbers: text.replace(/[.,]/g, '_').replace(/[^\d_]/g, '#'),
 });
 
+const differencesOf = async (...given: Parameters<typeof checkXlsx>) =>
+  (await checkXlsx(...given)).differs;
+
 const prices = table(
   [0.5, 0.25, 0.25],
   1,
@@ -166,7 +169,7 @@ describe('the limits of the format', () => {
     expect(sheets[0]?.merged).toEqual([]);
     expect(sheets[1]?.cells.get('A2')).toMatchObject({ kind: 'number', value: '1000' });
     const seen = () => seenOf('h1|h2|h3|a|b|1,000|c|2,000.5');
-    expect(await checkXlsx(file, [{ page: 0, table: own }], places, seen)).toEqual([]);
+    expect(await differencesOf(file, [{ page: 0, table: own }], places, seen)).toEqual([]);
   });
 
   test('a cell takes so many signs, and the check says that the rest is not there', async () => {
@@ -176,7 +179,7 @@ describe('the limits of the format', () => {
     const { file, places } = writeXlsx([sheetOfTable(0, own)], PAGE, limits);
     const [sheet] = await readXlsx(file);
     expect(sheet?.cells.get('A1')).toEqual({ kind: 'text', text: 'a'.repeat(9) });
-    const found = await checkXlsx(file, [{ page: 0, table: own }], places, () =>
+    const found = await differencesOf(file, [{ page: 0, table: own }], places, () =>
       seenOf(`${long}bcd`),
     );
     expect(found).toMatchObject([{ page: 0, cells: 1 }]);
@@ -193,7 +196,8 @@ test('a frame around a text, one row or one column are no table', () => {
 describe('the check', () => {
   const text = 'Item|2023|Change|Bread & butter|1,234.50|12.5%|Milk|99.00|-3.0%';
   const check = async (file: Blob, own = prices, seen = seenOf(text)) =>
-    checkXlsx(file, [{ page: 0, table: own }], [{ of: 0, from: [0, 0] }], () => seen);
+    (await checkXlsx(file, [{ page: 0, table: own }], [{ of: 0, from: [0, 0] }], () => seen))
+      .differs;
   const changed = async (part: string, how: (xml: string) => string) => {
     const parts = unzipSync(new Uint8Array(await written([prices]).file.arrayBuffer()));
     const xml = strFromU8(parts[part] ?? new Uint8Array());
@@ -225,9 +229,9 @@ describe('the check', () => {
     const both = [prices, prices];
     const { file, places } = written(both);
     const wanted = both.map((table, page) => ({ page, table }));
-    expect(await checkXlsx(file, wanted, places, () => seenOf(text))).toEqual([]);
+    expect(await differencesOf(file, wanted, places, () => seenOf(text))).toEqual([]);
     const one = written([prices]).file;
-    expect(await checkXlsx(one, wanted, places, () => seenOf(text))).toHaveLength(2);
+    expect(await differencesOf(one, wanted, places, () => seenOf(text))).toHaveLength(2);
   });
 
   test('finds a number that does not stand on the page like that, and letters that are not there', async () => {
@@ -235,6 +239,13 @@ describe('the check', () => {
     // The page shows 50.1234 where the table was read as 1234.50.
     const turned = seenOf(text.replace('1,234.50', '50.1,234'));
     expect(await check(file, prices, turned)).toMatchObject([{ cells: 0, numbers: 1, added: 0 }]);
+    const { strange } = await checkXlsx(
+      file,
+      [{ page: 0, table: prices }],
+      [{ of: 0, from: [0, 0] }],
+      () => turned,
+    );
+    expect(strange).toEqual([{ of: 0, row: 1, column: 1 }]);
     const short = { ...seenOf(text), text: text.replace('Milk', 'ilk') };
     expect(await check(file, prices, short)).toMatchObject([{ cells: 0, numbers: 0, added: 1 }]);
   });
@@ -250,7 +261,7 @@ describe('the check', () => {
     const { file, places, numbers } = written([own]);
     expect(numbers).toBe(2);
     const seen = { text: 'البند١خبز١٬٢٣٤٫٥ماء٣٠/١٢/٢٠٢٦', numbers: '1#1_234_5#30_12_2026' };
-    expect(await checkXlsx(file, [{ page: 0, table: own }], places, () => seen)).toEqual([]);
+    expect(await differencesOf(file, [{ page: 0, table: own }], places, () => seen)).toEqual([]);
   });
 
   test('sees numbers as they stand on the page, in whatever order the file has their letters', () => {

@@ -131,6 +131,15 @@ describe('what one cell leaves open, the others decide', () => {
     expect(column('1,234', '5,678')).toEqual(['1,234', '5,678']);
   });
 
+  test('so does a column for the others of its table, unless they say something else', () => {
+    const parts = ['1,234', '567', '8,901'];
+    expect(read(parts, ['4,290', '10,910'])[1]).toEqual(['4290 | #,##0', '10910 | #,##0']);
+    expect(read(parts, ['4,290', '10,910'], ['1.500', '900', '2.250'])[1]?.[0]).toBe('4,290');
+    expect(read(parts, ['4,290', '1,5'])[1]).toEqual(['4.290 | 0.000', '1.5 | 0.0']);
+    // The column says thousands, and the table that this sign stands before decimals.
+    expect(read(parts, ['0,5', '7,25'])[0]).toEqual(['1,234', '567 | 0', '8,901']);
+  });
+
   test('spaces part thousands where numbers of several lengths stand below each other', () => {
     expect(column('1 234', '567', '12 345')).toEqual(['1234 | #,##0', '567 | 0', '12345 | #,##0']);
     expect(column('1 234', '12 345,6')).toEqual(['1234 | #,##0', '12345.6 | #,##0.0']);
@@ -157,6 +166,15 @@ describe('what one cell leaves open, the others decide', () => {
     expect(column('5551234', '55598', '555000')?.[0]).toBe('5551234 | 0');
   });
 
+  test('numbers among codes with letters are codes', () => {
+    expect(column('6c', 'd2', '53', '7', '100')).toEqual(['6c', 'd2', '53', '7 | 0', '100 | 0']);
+    const table = read(['6c', 'd2'], ['f3', 'a1'], ['53', '12']);
+    expect(table[2]).toEqual(['53', '12']);
+    // Names of rows say nothing of the numbers beside them, and neither does the letter of a note.
+    expect(read(['A1', 'A2'], ['53', '12'], ['1', '2'])[1]).toEqual(['53 | 0', '12 | 0']);
+    expect(column('25a', '250')?.[1]).toBe('250 | 0');
+  });
+
   test('brackets are a loss in a table of money, and otherwise stay text', () => {
     expect(read(['$1,200.50', '(300.25)', '900'])[0]).toEqual([
       '1200.50 | "$"#,##0.00',
@@ -171,6 +189,12 @@ describe('what one cell leaves open, the others decide', () => {
     // The numbers of the columns.
     const [first, second] = read(['$5.50', '(1)', '6.50', '7.50'], ['$5.50', '(2)', '6.50', '7.5']);
     expect([first?.[1], second?.[1]]).toEqual(['(1)', '(2)']);
+  });
+
+  test('brackets around thousands are a loss once it is known that they are thousands', () => {
+    expect(column('1,234', '567', '(1,840)', '2,500')?.[2]).toBe('-1840 | #,##0;(#,##0)');
+    // The error of a value stands below it, with the same three decimals.
+    expect(column('1.234', '0.5', '(1.840)', '2.500')?.[2]).toBe('(1.840)');
   });
 
   test('a minus behind whole numbers, where another number shows that it is one', () => {

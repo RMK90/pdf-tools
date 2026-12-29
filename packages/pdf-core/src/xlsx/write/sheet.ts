@@ -25,6 +25,8 @@ export interface SheetCell {
   readonly text: string;
   /** All of its letters are of about one size. */
   readonly isEven: boolean;
+  /** The check did not find it on the page as a number. */
+  readonly staysText?: boolean;
 }
 
 /** A frame around a text is a table of one cell, and none that a sheet helps. */

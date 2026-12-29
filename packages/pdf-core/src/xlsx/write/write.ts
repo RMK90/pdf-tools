@@ -41,7 +41,10 @@ export function writeXlsx(
     const values = valuesIn(
       sheet.cells.map((cell) => ({ ...cell, isHead: cell.row < sheet.headRows })),
     );
-    const valued = sheet.cells.map((cell, at): ValuedCell => ({ ...cell, value: values[at] }));
+    const valued = sheet.cells.map((cell, at): ValuedCell => ({
+      ...cell,
+      value: cell.staysText === true ? undefined : values[at],
+    }));
     return partsWithin({ ...sheet, cells: valued }, limits).map((part) => ({ ...part, of }));
   });
   const names = namesOf(

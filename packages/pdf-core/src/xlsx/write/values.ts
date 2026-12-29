@@ -24,11 +24,14 @@ export interface CellValue {
 export function valuesIn(cells: readonly CellText[]): (CellValue | undefined)[] {
   const shapes = cells.map((cell) => (cell.isHead || !cell.isEven ? undefined : shapeOf(cell)));
   const known = shapes.filter((shape) => shape !== undefined);
-  const columns = Map.groupBy(known, ({ cell }) => cell.column);
-  const table = evidenceIn(known);
-  const evidence = new Map(
-    [...columns].map(([column, own]) => [column, { own: evidenceIn(own), table }] as const),
+  const columns = [...Map.groupBy(known, ({ cell }) => cell.column)].map(
+    ([column, own]) => [column, evidenceIn(own)] as const,
   );
+  const table = {
+    ...evidenceIn(known),
+    parts: only(columns.map(([, own]) => own.parts)),
+  };
+  const evidence = new Map(columns.map(([column, own]) => [column, { own, table }] as const));
   const codes = codesIn(cells);
   return shapes.map((shape) => {
     if (shape === undefined) return undefined;
@@ -185,14 +188,15 @@ interface Evidence {
 
 function evidenceIn(shapes: readonly Shape[]): Evidence {
   const numbers = shapes.filter((shape) => shape.kind === 'number');
-  const says = numbers.map(({ reading }) => decimalIn(reading));
+  const decimal = moreOf(numbers.map(({ reading }) => decimalIn(reading)));
+  const parts = partsIn(numbers);
   return {
-    decimal: moreOf(says),
-    parts: partsIn(numbers),
+    decimal,
+    parts,
     spaces: spacesIn(numbers),
     day: dayIn(shapes.filter((shape) => shape.kind === 'date')),
     minusBehind: numbers.some(({ minus, digits }) => minus === 'behind' && digits.length > 1),
-    bracketsAreMinus: areMinus(numbers),
+    bracketsAreMinus: areMinus(numbers, decimal ?? decimalWith(parts)),
     counted: countedRows(numbers),
   };
 }
@@ -210,6 +214,16 @@ function moreOf<Said extends string>(says: readonly (Said | undefined)[]): Said 
   const [most, next] = [...counts].sort(([, a], [, b]) => b - a);
   return most !== undefined && most[1] > (next?.[1] ?? 0) ? most[0] : undefined;
 }
+
+/** What all of them say that say something. */
+function only<Said extends string>(says: readonly (Said | undefined)[]): Said | undefined {
+  const all = new Set(says.filter((one) => one !== undefined));
+  return all.size === 1 ? [...all][0] : undefined;
+}
+
+/** A sign that parts thousands leaves the other one for the decimals. */
+const decimalWith = (parts: '.' | ',' | undefined): Decimal | undefined =>
+  parts === undefined ? undefined : parts === ',' ? 'point' : 'comma';
 
 const lengthOf = ({ digits }: NumberShape) =>
   digits.filter((_, at) => at % 2 === 0).join('').length;
@@ -241,13 +255,17 @@ function spacesIn(numbers: readonly NumberShape[]): Evidence['spaces'] {
 }
 
 /** Money lost, and not the error of a value: there is money, or thousands, and most have no brackets. */
-function areMinus(numbers: readonly NumberShape[]): boolean {
+function areMinus(numbers: readonly NumberShape[], decimal: Decimal | undefined): boolean {
   const inBrackets = numbers.filter(({ minus }) => minus === 'brackets');
   if (inBrackets.length === 0 || inBrackets.length * 2 >= numbers.length) return false;
   if (numbers.some(({ minus }) => minus === 'before' || minus === 'behind')) return false;
   return (
     numbers.some(({ currency }) => currency.some((sign) => sign !== '')) ||
-    inBrackets.some(({ reading }) => reading.is === 'clear' && reading.between !== '')
+    inBrackets.some(({ reading }) =>
+      reading.is === 'either'
+        ? decimal !== undefined && (decimal === 'point') === (reading.sign === ',')
+        : reading.is === 'clear' && reading.between !== '',
+    )
   );
 }
 
@@ -263,7 +281,7 @@ function countedRows(numbers: readonly NumberShape[]): Set<number> {
 }
 
 interface Codes {
-  /** Lengths of whole numbers of which one begins with 0. */
+  /** Lengths of whole numbers of which one begins with 0, or that stand among others such as "d2". */
   readonly lengths: ReadonlySet<number>;
   /** Long whole numbers, all of one length. */
   readonly areLong: boolean;
@@ -276,15 +294,23 @@ function codesIn(cells: readonly CellText[]): Map<number, Codes> {
     cells.filter(({ isHead }) => !isHead),
     ({ column }) => column,
   );
+  const mixed = [...columns.values()].map((own) =>
+    own.flatMap(({ text }) => (/^[\da-f]*[a-f][\da-f]*\d$/i.test(text) ? [text.length] : [])),
+  );
+  /** A table of codes, and not one of numbers with a code before each row. */
+  const everywhere = mixed.filter(({ length }) => length > 0).length * 2 > mixed.length;
   return new Map(
-    [...columns].map(([column, own]) => {
+    [...columns].map(([column, own], at) => {
       const texts = own.flatMap(({ text }) => plain(text) ?? []);
       const whole = texts.filter((text) => /^\d+$/.test(text));
       const [first = ''] = whole;
       return [
         column,
         {
-          lengths: new Set(whole.filter((text) => /^0\d/.test(text)).map(({ length }) => length)),
+          lengths: new Set([
+            ...whole.filter((text) => /^0\d/.test(text)).map(({ length }) => length),
+            ...(everywhere ? mixed.flat() : (mixed[at] ?? [])),
+          ]),
           areLong:
             whole.length > 2 &&
             first.length > 6 &&
@@ -360,10 +386,14 @@ function settled(
     return says === undefined || says === own.decimal ? reading : undefined;
   }
   const { sign } = reading;
-  const thousands = { point: '', between: sign } as const;
-  const decimal = own.decimal ?? (own.parts === undefined ? table.decimal : undefined);
-  if (decimal === undefined) return own.parts === sign ? thousands : undefined;
-  return (decimal === 'point') === (sign === '.') ? { point: sign, between: '' } : thousands;
+  const decimal =
+    own.decimal ??
+    // Where the column and the table say something else, nothing is known.
+    only([decimalWith(own.parts), table.decimal ?? decimalWith(table.parts)]);
+  if (decimal === undefined) return undefined;
+  return (decimal === 'point') === (sign === '.')
+    ? { point: sign, between: '' }
+    : { point: '', between: sign };
 }
 
 const joined = (whole: string, decimals: string) =>

@@ -36,6 +36,7 @@ export class TablesReading {
   constructor(mu: typeof mupdf, open: () => mupdf.PDFDocument) {
     this.#reading = new BlocksReading(mu, open, {
       withoutPictures: true,
+      change: (parts) => ({ ...parts, letters: withCommas(parts.letters) }),
       onPage: (page, parts) => {
         this.#seen.add(page, seenIn(parts));
         this.#pages.push(seenOn(parts.letters));
@@ -86,9 +87,7 @@ export class TablesReading {
         : this.#rows((share) => {
             say(reading + share * reading);
           });
-    const { file, places, numbers } = writeXlsx(sheets, name);
-    const nothing: PageSeen = { text: '', numbers: '' };
-    const differs = await checkXlsx(file, wanted, places, (page) => this.#pages[page] ?? nothing);
+    const { file, places, numbers, differs } = await this.#checked(sheets, name, wanted);
     say(1);
     return {
       outcome: 'done',
@@ -98,6 +97,41 @@ export class TablesReading {
       ...found,
       ...this.#found,
       differs,
+    };
+  }
+
+  /**
+   * A number that does not stand on its page like that was read wrong, or runs over two lines. It becomes
+   * text, since nobody should count with it, and its page is named all the same.
+   */
+  async #checked(sheets: readonly Sheet[], name: string, wanted: readonly WantedSheet[]) {
+    const nothing: PageSeen = { text: '', numbers: '' };
+    const seen = (page: number) => this.#pages[page] ?? nothing;
+    const made = writeXlsx(sheets, name);
+    const { differs, strange } = await checkXlsx(made.file, wanted, made.places, seen);
+    if (strange.length === 0) return { ...made, differs };
+    const texts = new Set(strange.map(({ of, row, column }) => [of, row, column].join()));
+    const again = writeXlsx(
+      sheets.map((sheet, of) => ({
+        ...sheet,
+        cells: sheet.cells.map((cell) =>
+          texts.has([of, cell.row, cell.column].join()) ? { ...cell, staysText: true } : cell,
+        ),
+      })),
+      name,
+    );
+    const last = await checkXlsx(again.file, wanted, again.places, seen);
+    const counts = new Map(differs.map(({ page, numbers }) => [page, numbers]));
+    const others = new Map(last.differs.map((own) => [own.page, own]));
+    const all = new Set([...counts.keys(), ...others.keys()]);
+    return {
+      ...again,
+      differs: [...all]
+        .sort((a, b) => a - b)
+        .map((page) => ({
+          ...(others.get(page) ?? { page, cells: 0, missing: 0, added: 0 }),
+          numbers: counts.get(page) ?? 0,
+        })),
     };
   }
 
@@ -163,7 +197,7 @@ export class TablesReading {
       const page = this.#document.loadPage(at);
       let letters: Letter[];
       try {
-        letters = drawnOnce(lettersOf(page));
+        letters = drawnOnce(withCommas(lettersOf(page)));
       } finally {
         page.destroy();
       }
@@ -181,4 +215,21 @@ function inPercents(onProgress: OnProgress): OnProgress {
     const percent = Math.floor(share * 100);
     if (percent > said) onProgress((said = percent) / 100);
   };
+}
+
+/**
+ * Some fonts give a low quotation mark for the comma in a number. For the reader it is no part of one, and
+ * in an Arabic line it would turn 46.3 into 3.46. A file can have a space between them that stands elsewhere.
+ */
+function withCommas<Own extends Letter>(letters: readonly Own[]): Own[] {
+  const isDigit = (step: 1 | -1, from: number) => {
+    let at = from + step;
+    while (letters[at]?.text.trim() === '') at += step;
+    return /^\p{Nd}$/u.test(letters[at]?.text ?? '');
+  };
+  return letters.map((letter, at) =>
+    letter.text === '\u201A' && isDigit(-1, at) && isDigit(1, at)
+      ? { ...letter, text: ',' }
+      : letter,
+  );
 }
