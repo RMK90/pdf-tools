@@ -49,6 +49,18 @@
       "licence": "LicenseRef-Public-Domain",
       "evidence": "docs/notices/mupdf/crypt-sha2.txt",
       "justification": "Header of source/fitz/crypt-sha2.c: put into the public domain. Owner approved (D-022)."
+    },
+    {
+      "component": "libpng 1.6.38",
+      "licence": "libpng-2.0",
+      "evidence": "docs/notices/tesseract/libpng.txt",
+      "justification": "LICENSE of libpng: use, change and distribution are free for any purpose if the notice stays. Owner approved in S40 (D-195)."
+    },
+    {
+      "component": "libtiff 4.3.0",
+      "licence": "libtiff",
+      "evidence": "docs/notices/tesseract/libtiff.txt",
+      "justification": "COPYRIGHT of libtiff: use, change and sale are free if the notice stays, and its authors are not named in advertising. Owner approved in S40 (D-195)."
     }
   ]
 }

@@ -178,7 +178,7 @@ A tool that runs in the browser also needs an end-to-end test that uses `expectN
 
 Built in S39, for text recognition and PDF to Word. Each has its document, with its commands and its limits:
 
-- Text recognition: `apps/tool-frame/src/recognise/`, `docs/tools/recognition.md`. **Not to be published before the owner has decided on libpng and libtiff** (`docs/THIRD_PARTY.md`), and then with their notices.
+- Text recognition: `apps/tool-frame/src/recognise/`, `docs/tools/recognition.md`. libpng and libtiff inside it are allowed, and their texts are in the notices (D-195).
 - The unseen text layer over scans: `packages/pdf-core/src/text-layer/`, `docs/tools/text-layer.md`.
 - The blocks of a PDF (headings, lists, tables): `packages/reading/src/layout/` and `packages/pdf-core/src/blocks/`, `docs/tools/pdf-to-blocks.md`.
 - The writer of Word files and its check: `packages/pdf-core/src/docx/`, `docs/tools/docx.md`.

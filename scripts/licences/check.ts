@@ -37,9 +37,9 @@ const components = parseComponents(
 );
 const violations = [
   ...findViolations(report, policy),
-  ...findComponentViolations(components, policy).map(({ name, licence }) => ({
+  ...findComponentViolations(components, policy).map(({ binary, name, licence }) => ({
     name,
-    version: 'in the MuPDF binary',
+    version: `in the ${binary} binary`,
     licence,
   })),
 ];
