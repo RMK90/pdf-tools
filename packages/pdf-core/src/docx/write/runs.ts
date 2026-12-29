@@ -1,0 +1,119 @@
+import type { Direction, Run } from '@pdf-tools/reading';
+import { lookProperties, type Look } from './looks.ts';
+import { escaped, mark, runProperties } from './xml.ts';
+
+/** From the first letter of the other direction to its last, with what stands between inside a word or name. */
+const LTR = /[\p{L}--[\p{Script=Arabic}\p{Script=Hebrew}\u0640]]/v.source;
+const RTL = /[[\p{Script=Arabic}\p{Script=Hebrew}]&&\p{L}]/v.source;
+const stretch = (letter: string, between: string) =>
+  new RegExp(`${letter}(?:(?:${letter}|${between})*(?:${letter}|[\\p{M}\\d]))?\\p{M}*`, 'gv');
+const LTR_IN_RTL = stretch(LTR, String.raw`[\p{M}\d\s\-@._\/:&'’+]`);
+const RTL_IN_LTR = stretch(RTL, String.raw`[\p{M}\u0640\s،؛؟]`);
+
+export interface Piece {
+  readonly run: Run;
+  readonly text: string;
+  readonly direction: Direction;
+}
+
+/** A run of Word has one direction. One of the page can hold a word of the other script. */
+function piecesOf(run: Run): Piece[] {
+  const { text, direction } = run;
+  const other = direction === 'rtl' ? 'ltr' : 'rtl';
+  const pieces: Piece[] = [];
+  let from = 0;
+  for (const { 0: found, index } of text.matchAll(direction === 'rtl' ? LTR_IN_RTL : RTL_IN_LTR)) {
+    if (index > from) pieces.push({ run, text: text.slice(from, index), direction });
+    pieces.push({ run, text: found, direction: other });
+    from = index + found.length;
+  }
+  if (from < text.length) pieces.push({ run, text: text.slice(from), direction });
+  return pieces;
+}
+
+const SAYS_ITSELF = /[\p{L}\p{N}]/u;
+
+/**
+ * Pieces with their direction. Spaces and signs alone have the one of what stands on both sides, and
+ * otherwise that of the paragraph (as rules N1 and N2 of the Unicode algorithm): a space marked right to
+ * left between two English words would make them change places.
+ */
+export function directed(runs: readonly Run[], paragraph: Direction): Piece[] {
+  const pieces = runs.flatMap(piecesOf);
+  return pieces.map((piece, at) => {
+    if (SAYS_ITSELF.test(piece.text)) return piece;
+    const before = pieces.slice(0, at).findLast(({ text }) => SAYS_ITSELF.test(text));
+    const after = pieces.slice(at + 1).find(({ text }) => SAYS_ITSELF.test(text));
+    const isBetween = before !== undefined && before.direction === after?.direction;
+    return { ...piece, direction: isBetween ? before.direction : paragraph };
+  });
+}
+
+/** Soft hyphens show in Word where they stand. A line break inside a run was only the end of a line. */
+const tidy = (text: string) => text.replaceAll('\u00AD', '').replace(/\s*[\r\n]+\s*/g, ' ');
+
+const textXml = (text: string) =>
+  text
+    .split('\t')
+    .map((part) => (part === '' ? '' : `<w:t xml:space="preserve">${escaped(part)}</w:t>`))
+    .join('<w:tab/>');
+
+export const pieceXml = ({ run, text, direction }: Piece, style: Look): string => {
+  const properties = runProperties({
+    ...lookProperties(run, style),
+    rtl: direction === 'rtl' ? mark('rtl') : '',
+  });
+  const own = textXml(tidy(text));
+  return own === '' ? '' : `<w:r>${properties}${own}</w:r>`;
+};
+
+/** Text of one page in a paragraph. One that goes on over the end of a page has several. */
+export interface Segment {
+  /** Bookmarks that stand before it. */
+  readonly marks: string;
+  readonly runs: readonly Run[];
+}
+
+/** Neighbours that look the same are one run, and no spaces stand at the ends of the paragraph. */
+export function segmentsXml(
+  segments: readonly Segment[],
+  paragraph: Direction,
+  style: Look,
+): string {
+  const trimmed = segments.map(({ marks, runs }, at) => {
+    const started = at === 0 ? withoutEnd(runs, 'start') : [...runs];
+    return { marks, runs: at === segments.length - 1 ? withoutEnd(started, 'end') : started };
+  });
+  return trimmed
+    .map(({ marks, runs }) => {
+      const pieces: Piece[] = [];
+      for (const piece of directed(runs, paragraph)) {
+        const last = pieces.at(-1);
+        if (last !== undefined && isAlike(last, piece))
+          pieces[pieces.length - 1] = { ...last, text: last.text + piece.text };
+        else pieces.push(piece);
+      }
+      return marks + pieces.map((piece) => pieceXml(piece, style)).join('');
+    })
+    .join('');
+}
+
+const isAlike = (one: Piece, other: Piece) =>
+  one.direction === other.direction &&
+  one.run.size === other.run.size &&
+  one.run.isBold === other.run.isBold &&
+  one.run.isItalic === other.run.isItalic &&
+  one.run.colour === other.run.colour;
+
+/** Tabs stay: a row that is written as text can begin with an empty cell. */
+function withoutEnd(runs: readonly Run[], end: 'start' | 'end'): Run[] {
+  const all = [...runs];
+  const [at, spaces] = end === 'start' ? [0, /^[ \r\n]+/] : [-1, /[ \r\n]+$/];
+  for (let run = all.at(at); run !== undefined; run = all.at(at)) {
+    const text = run.text.replace(spaces, '');
+    all.splice(at, 1);
+    if (text === '') continue;
+    return end === 'start' ? [{ ...run, text }, ...all] : [...all, { ...run, text }];
+  }
+  return all;
+}
