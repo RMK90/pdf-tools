@@ -4,7 +4,7 @@ Question: can these files become PDFs inside the browser, in our frame, with ads
 
 **Answer:** yes, in two ways, and neither is ready as it comes.
 
-- **LibreOffice as WebAssembly** gives the more faithful pages and joins Arabic letters rightly. It costs a download of 44 to 52 MB, needs memory shared between threads, and so a new header. That works in our frame in Chromium only. Firefox and WebKit need a page of its own without ads. `SPECS.md` 5.3 forbids that dependency today. One of 30 public files gave nothing in two minutes.
+- **LibreOffice as WebAssembly** gives the more faithful pages and joins Arabic letters rightly. It costs a download of 44 to 52 MB and 1.8 to 2.8 GB of memory, needs memory shared between threads, and so a new header. That works in our frame in Chromium only. Firefox and WebKit need a page of its own without ads. `SPECS.md` 5.3 forbids that dependency today. One of 30 public files gave nothing in two minutes.
 - **Reamkit**, a converter in plain JavaScript (MIT), is 0.63 MB and runs in all three browsers with the headers of today. All 35 files became PDFs. But it breaks Arabic words that Word keeps in two pieces, which 14 of 15 public Arabic files have, and it misplaces some shapes.
 - **ZetaOffice:** no licence for the finished build was found. That alone rules it out for now (hard rule 6). Another build of LibreOffice states MPL-2.0.
 - **OnlyOffice** needs its whole editor for a PDF, with a policy we do not allow.
@@ -20,7 +20,6 @@ Question: can these files become PDFs inside the browser, in our frame, with ads
 - That saved count is our only word from Word itself. It can be old: one file says 2 pages, and both engines need 24 or 25 for its text. **No PDF made by Word was at hand.**
 - Pictures of the pages were looked at by the model that made this study. **What is said about Arabic is not yet checked by a person who reads it.**
 - The virus scanner of this computer puts a script of its own into every page. Its requests are left out of all counts.
-- Cells with `TIMING` are filled by one script, see "Time and memory".
 
 ## Isolation: which header, which browser
 
@@ -133,21 +132,24 @@ Sizes in bytes. "Brotli" is our own packing at the highest level.
 
 ## Time and memory
 
-`node scripts/spikes/office/timing.mjs` fills this table, alone on the computer. Ten minutes at most are expected; `--tiny` took 77 seconds. All files come from this computer, so the download is not in it. "Phone" is Chromium with the profile of a Pixel 7 and a processor four times slower. **It says nothing about the memory of a real phone.**
+Measured with `node scripts/spikes/office/timing.mjs`, alone on the computer, in a minute and a half. All files came from this computer, so the download is not in it. Seconds; the two pages were converted twice.
 
-| Engine | Browser | Start | Seconds for each file | Memory |
-| --- | --- | --- | --- | --- |
-| Reamkit | Chromium, our frame | TIMING | TIMING | TIMING |
-| Reamkit | Firefox, our frame | TIMING | TIMING | TIMING |
-| Reamkit | WebKit, our frame | TIMING | TIMING | TIMING |
-| Reamkit | Chromium, phone | TIMING | TIMING | TIMING |
-| `@matbee` | Chromium, our frame | TIMING | TIMING | TIMING |
-| `@matbee` | Firefox, own page | TIMING | TIMING | TIMING |
-| `@matbee` | WebKit, own page | TIMING | TIMING | TIMING |
-| `@matbee` | Chromium, phone | TIMING | TIMING | TIMING |
-| ZetaOffice | Chromium, our frame | TIMING | TIMING | TIMING |
-| OnlyOffice, 2 pages | Chromium, our frame | TIMING | TIMING | TIMING |
-| OnlyOffice, 100 pages | Chromium, our frame | TIMING | TIMING | TIMING |
+| Engine | Browser | Start | 2 pages, first and again | Arabic | Sheet | Slides | 100 pages | Memory |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Reamkit | Chromium, our frame | under 0.1 | 0.2, 0.1 | 0.2 | 0.2 | 0.2 | 2.9 | 274 MB |
+| Reamkit | Firefox, our frame | under 0.1 | 0.3, 0.2 | 0.3 | 0.2 | 0.2 | 3.2 | 403 MB |
+| Reamkit | WebKit, our frame | under 0.1 | 0.3, 0.2 | 0.2 | 0.2 | 0.2 | 3.3 | 578 MB |
+| Reamkit | Chromium, phone | under 0.1 | 0.8, 0.5 | 0.6 | 0.6 | 0.5 | **12.9** | 241 MB |
+| `@matbee` | Chromium, our frame | 1.4 | 0.6, 0.1 | 0.3 | 0.4 | 0.2 | 1.0 | **1,765 MB** |
+| `@matbee` | Firefox, own page | 1.8 | 0.4, 0.1 | 0.1 | 0.6 | 0.3 | 1.2 | **2,817 MB** |
+| `@matbee` | WebKit, own page | 1.3 | 0.4, 0.1 | 0.1 | 0.2 | 0.1 | 0.7 | **2,034 MB** |
+| ZetaOffice | Chromium, our frame | 3.4 | 0.4, 0.1 | 0.1 | 0.6 | 0.2 | 0.8 | **2,027 MB** |
+| OnlyOffice | Chromium, our frame | 0.3 | 2.7 | - | - | - | - | 1,018 MB |
+| OnlyOffice | Chromium, our frame | 0.3 | - | - | - | - | 3.8 | 1,146 MB |
+
+- **Memory** is what all processes of the browser held at the highest moment, less an empty page. It is not the "engine memory" of `SPECS.md` 5.3, whose limit is 1.2 GB for a job of 200 MB, but LibreOffice took 1.8 to 2.8 GB for six conversions of files under 100 KB, one after another. **That alone speaks against it on a phone.**
+- **"Phone"** is Chromium with the profile of a Pixel 7, the page and the frame four times slower. It says nothing about the memory of a real phone. LibreOffice has no such row: it computes in workers, which this way of slowing does not reach.
+- **Reamkit works in the page itself.** So the window can stand still while it works, three seconds for 100 pages and thirteen on such a phone. The stall itself was not measured; `SPECS.md` 5.3 allows 100 ms. In the product it has to run in a worker, which was not tried.
 
 By arithmetic alone, 44 MB take 3 minutes 40 seconds on the slow 4G of our phone budget (1.6 Mbit/s), and Reamkit with four fonts of 0.2 MB about 7 seconds.
 
@@ -167,6 +169,7 @@ By arithmetic alone, 44 MB take 3 minutes 40 seconds on the slow 4G of our phone
 It becomes public only when all of this holds:
 
 - the letters of all four words in `joins.mjs` join
+- it runs in a worker, so that the window does not stand still
 - its fonts come from our origin alone, and a test proves that nothing is sent
 - a person who reads Arabic has looked at the 15 public files
 - three files exported from Word by the owner have been compared
@@ -184,6 +187,7 @@ It becomes public only when all of this holds:
 | Chromium on a computer | in our frame, with one new header on it | yes |
 | Firefox, Safari | a page of its own without ads, Safari not proven | yes |
 | Phones | not offered | yes |
+| Memory | 1.8 to 2.8 GB | that of the server |
 | Needs | a change of `SPECS.md` 5.3, a build of our own with its source | Phase 2 |
 
 We would choose the browser for computers, and say plainly on phones that the tool needs one.

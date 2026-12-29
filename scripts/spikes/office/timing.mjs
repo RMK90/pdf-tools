@@ -27,7 +27,6 @@ const ROWS = [
   { engine: 'matbee', browser: 'chromium' },
   { engine: 'matbee', browser: 'firefox', place: 'page' },
   { engine: 'matbee', browser: 'webkit', place: 'page' },
-  { engine: 'matbee', browser: 'chromium', phone: true },
   { engine: 'zeta', browser: 'chromium' },
   {
     engine: 'x2t-editor',
@@ -71,11 +70,14 @@ for (const row of ROWS) {
     await page.waitForTimeout(3000);
     const empty = memory.now();
     await page.goto(address);
-    if (row.phone) {
-      const session = await context.newCDPSession(page);
-      await session.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-    }
     const frame = row.place === 'page' ? page.mainFrame() : page.frames()[1];
+    // The frame is a process of its own, and slowing the page leaves it as it is. Workers cannot be
+    // slowed like this, so there is no such row for LibreOffice.
+    if (row.phone)
+      for (const target of [page, frame]) {
+        const session = await context.newCDPSession(target);
+        await session.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+      }
     await frame.waitForFunction(() => globalThis.engine);
     start = await seconds(() => frame.evaluate(startWith, [undefined, []]), 90);
     for (const name of names) {
