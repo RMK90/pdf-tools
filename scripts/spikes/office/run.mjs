@@ -50,7 +50,7 @@ let shell;
 const tool = await serve({
   mounts: Object.fromEntries([
     ['/pages/', path.join(import.meta.dirname, 'pages')],
-    ...['zeta', 'zetajs', 'matbee', 'made', 'x2t', 'euro', 'reamkit', 'node_modules'].map((each) => [`/${each}/`, path.join(files, each)]),
+    ...['zeta', 'zetajs', 'matbee', 'made', 'x2t', 'euro', 'ream', 'fonts'].map((each) => [`/${each}/`, path.join(files, each)]),
   ]),
   pages: { [start]: `<!doctype html><body><script type="module" src="/pages/${engine}.js"></script>` },
   instead:
@@ -140,6 +140,7 @@ try {
 console.log(`requests that left the computer: ${outside.length} ${[...new Set(outside)].join(" ").slice(0, 400)}`);
 if (failed || options.verbose) {
   console.log(`not found: ${tool.missing.join(' ')}`);
+  console.log(`asked for: ${tool.requests.slice(0, 60).join(' ')}`);
   console.log(log.map((line) => line.slice(0, 300)).slice(-40).join('\n'));
 }
 await browser.close();

@@ -3,6 +3,8 @@ import './x2t.js';
 /**
  * The converter together with the layout code of the editors, as OnlyOffice itself makes a PDF:
  * file, inner format (converter), pages as drawing commands (editor), PDF (converter with fonts).
+ * Good for Word files. Not solved here: pictures come out black, because the drawing names them by
+ * the address of this page; slides come out empty, and a workbook never becomes ready.
  * The editors come from the packages of Euro-Office, because CryptPad publishes the converter alone.
  */
 const SDK = '/euro/sdkjs';
@@ -77,13 +79,14 @@ globalThis.engine = {
     });
     // The first call only ends the opening, the second lays the pages out.
     if (kind.sdk === 'word') for (let i = 0; i < 2; i++) api.asc_nativeCalculateFile();
+    if (kind.sdk !== 'word') await new Promise((resolve) => setTimeout(resolve, 3000));
     const drawing =
       kind.sdk === 'cell'
-        ? api.wb.printSheets(null, new Asc.asc_CAdjustPrint()).DocumentRenderer.Memory
+        ? api.wb.printSheets(null, api.wb.calcPagesPrint(new Asc.asc_CAdjustPrint())).DocumentRenderer.Memory.data
         : api.WordControl.m_oDrawingDocument.ToRendererPart(true);
     globalThis.Module = this.converter;
     if (!fontsWritten) {
-      for (let i = 50; i < 170; i++) {
+      for (let i = 50; i < 267; i++) {
         const response = await fetch(`/euro/fonts/${String(i).padStart(3, '0')}`);
         if (!response.ok) continue;
         const font = new Uint8Array(await response.arrayBuffer());
@@ -92,7 +95,6 @@ globalThis.engine = {
       }
       fontsWritten = true;
     }
-    console.log(`drawing: ${drawing.length} bytes, ${drawing.constructor.name}`);
     const { code, bytes: result } = await alone.write(
       'pages.bin',
       drawing,
