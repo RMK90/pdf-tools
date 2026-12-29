@@ -1,8 +1,8 @@
 import { inflateSync, unzipSync } from 'fflate';
 
-/** The XML files of a Word file, by name. */
+/** The XML files of a Word or an Excel file, by name. */
 export type XmlFiles = Readonly<Record<string, Uint8Array>>;
-const isXml = (name: string) => name.endsWith('.xml');
+const isXml = (name: string) => /\.(xml|rels)$/.test(name);
 
 export const xmlIn = (bytes: Uint8Array): XmlFiles =>
   unzipSync(bytes, { filter: ({ name }) => isXml(name) });

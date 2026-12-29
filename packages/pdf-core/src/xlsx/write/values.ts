@@ -1,0 +1,427 @@
+/**
+ * Which cells of a table are numbers and dates, and which only look like it. What one cell leaves open,
+ * such as "1,234", the others of its column decide, or else those of its table. Where nothing decides, a
+ * cell stays text: a wrong number is worse than a text. The rules in words: docs/tools/pdf-to-excel.md.
+ */
+export interface CellText {
+  readonly text: string;
+  readonly row: number;
+  readonly column: number;
+  /** Names of columns stay text, also years. */
+  readonly isHead: boolean;
+  /** All of its letters are of one size. A smaller number behind another is that of a note. */
+  readonly isEven: boolean;
+}
+
+export interface CellValue {
+  /** As it stands in the file, so that no digit is lost on the way: "1234.50". */
+  readonly value: string;
+  /** Shows it as the page does. */
+  readonly format: string;
+}
+
+/** Undefined for a cell that stays text. */
+export function valuesIn(cells: readonly CellText[]): (CellValue | undefined)[] {
+  const shapes = cells.map((cell) => (cell.isHead || !cell.isEven ? undefined : shapeOf(cell)));
+  const known = shapes.filter((shape) => shape !== undefined);
+  const columns = Map.groupBy(known, ({ cell }) => cell.column);
+  const table = evidenceIn(known);
+  const evidence = new Map(
+    [...columns].map(([column, own]) => [column, { own: evidenceIn(own), table }] as const),
+  );
+  const codes = codesIn(cells);
+  return shapes.map((shape) => {
+    if (shape === undefined) return undefined;
+    const said = evidence.get(shape.cell.column);
+    if (said === undefined) return undefined;
+    if (shape.kind === 'date') return dateOf(shape, said.own.day ?? table.day);
+    return numberOf(shape, said, codes.get(shape.cell.column));
+  });
+}
+
+type Shape = NumberShape | DateShape;
+
+interface NumberShape {
+  readonly kind: 'number';
+  readonly cell: CellText;
+  readonly minus: 'none' | 'before' | 'behind' | 'brackets';
+  readonly hasPlus: boolean;
+  readonly isPercent: boolean;
+  /** With the space beside it. */
+  readonly currency: readonly [before: string, behind: string];
+  /** Digits, and between them signs. */
+  readonly digits: readonly string[];
+  readonly reading: Reading;
+}
+
+type Point = '.' | ',' | '٫' | '';
+type Between = '.' | ',' | '٬' | "'" | ' ' | '';
+
+/** What the signs between the digits are. "either" is for those that can be both. */
+type Reading =
+  | { readonly is: 'clear'; readonly point: Point; readonly between: Between }
+  | { readonly is: 'either'; readonly sign: '.' | ',' }
+  /** Groups of three with a space: a number, or several, or a telephone number. */
+  | { readonly is: 'spaced' };
+
+const MINUS = '[-\u2212\u2010\u2011\u2013]';
+const MONEY = String.raw`(?:(?:US|CA|AU|NZ|HK|R|A|C)?\$|\p{Sc})`;
+const NUMBER = new RegExp(
+  String.raw`^(?<open>\()?(?<sign>${MINUS}|\+)?(?<before>${MONEY} ?)?(?<late>${MINUS})?(?:(?<share>%) ?)?` +
+    String.raw`(?<body>[.,٫]?\d(?:[\d.,'٫٬ ]*\d)?)` +
+    String.raw`(?: ?(?<percent>%))?(?<behind> ?${MONEY})?(?<minus>${MINUS})?(?<close>\))?$`,
+  'u',
+);
+
+/** Digits as 0 to 9, and signs that say the same as one. Undefined if it has two kinds of digits. */
+function plain(text: string): string | undefined {
+  const own = text.trim();
+  const kinds = [/\d/, /[٠-٩]/, /[۰-۹]/].filter((digits) => digits.test(own));
+  if (kinds.length !== 1) return undefined;
+  return own
+    .replace(/[٠-٩۰-۹]/g, (digit) => String((digit.codePointAt(0) ?? 0) & 0xf))
+    .replace(/[\u00A0\u2007\u2009\u202F]/g, ' ')
+    .replace(/[\u201A،]/g, ',')
+    .replaceAll('’', "'")
+    .replaceAll('٪', '%');
+}
+
+function shapeOf(cell: CellText): Shape | undefined {
+  const text = plain(cell.text);
+  if (text === undefined) return undefined;
+  const date = dateShape(cell, text);
+  if (date !== undefined) return date;
+  const found = NUMBER.exec(text)?.groups;
+  if (found === undefined) return undefined;
+  const {
+    open,
+    sign,
+    before = '',
+    late,
+    share,
+    body = '',
+    percent,
+    behind = '',
+    minus,
+    close,
+  } = found;
+  const hasBrackets = open !== undefined;
+  const signs = [sign, late, minus, open].filter((one) => one !== undefined);
+  if (hasBrackets !== (close !== undefined) || signs.length > 1) return undefined;
+  if (share !== undefined && percent !== undefined) return undefined;
+  if (before !== '' && behind !== '') return undefined;
+  const digits = body.split(/([.,'٫٬ ])/);
+  const reading = readingOf(digits);
+  if (reading === undefined) return undefined;
+  return {
+    kind: 'number',
+    cell,
+    minus: hasBrackets
+      ? 'brackets'
+      : minus !== undefined
+        ? 'behind'
+        : late !== undefined || (sign !== undefined && sign !== '+')
+          ? 'before'
+          : 'none',
+    hasPlus: sign === '+',
+    isPercent: share !== undefined || percent !== undefined,
+    currency: [before, behind],
+    digits,
+    reading,
+  };
+}
+
+const CLEAR = (point: Point, between: Between): Reading => ({ is: 'clear', point, between });
+
+/** What the signs can be, from their places alone. Undefined if they make no number. */
+function readingOf(digits: readonly string[]): Reading | undefined {
+  const parts = digits.filter((_, at) => at % 2 === 0);
+  const signs = digits.filter((_, at) => at % 2 === 1);
+  const [first = '', ...rest] = parts;
+  const last = rest.at(-1) ?? '';
+  if (parts.some((part, at) => part === '' && at > 0)) return undefined;
+  const sign = signs.at(-1);
+  if (sign === undefined) return CLEAR('', '');
+  const isOnlyZero = first === '0' || first === '';
+  /** Thousands: up to three digits, and then three in every group. */
+  const areGroups = (groups: readonly string[]) =>
+    /^[1-9]\d{0,2}$/.test(first) && groups.every((group) => group.length === 3);
+  const kinds = new Set(signs);
+
+  if (kinds.size === 1 && signs.length === 1) {
+    if (sign === '٫' || ((sign === '.' || sign === ',') && !areGroups(rest)))
+      return isOnlyZero || !first.startsWith('0') ? CLEAR(sign, '') : undefined;
+    if (!areGroups(rest)) return undefined;
+    if (sign === '.' || sign === ',') return { is: 'either', sign };
+    return sign === ' ' ? { is: 'spaced' } : CLEAR('', sign as Between);
+  }
+  if (kinds.size === 1) {
+    if (sign === '٫' || !areGroups(rest)) return undefined;
+    return sign === ' ' ? { is: 'spaced' } : CLEAR('', sign as Between);
+  }
+  // Two signs: the last one stands before the decimals, and the others part thousands.
+  const [between] = signs;
+  const isPoint = sign === '.' || sign === ',' || sign === '٫';
+  if (kinds.size > 2 || !isPoint || signs.indexOf(sign) < signs.length - 1) return undefined;
+  if (between === '٫' || last === '' || !areGroups(rest.slice(0, -1))) return undefined;
+  return CLEAR(sign, between as Between);
+}
+
+type Decimal = 'point' | 'comma';
+
+interface Evidence {
+  /** Which sign stands before the decimals. */
+  readonly decimal: Decimal | undefined;
+  /** The same, from how the numbers stand together: this sign parts thousands. */
+  readonly parts: '.' | ',' | undefined;
+  /** Whether spaces part thousands: by a number with decimals behind them, or by how numbers stand. */
+  readonly spaces: 'clear' | 'likely' | undefined;
+  readonly day: 'first' | 'second' | undefined;
+  readonly minusBehind: boolean;
+  readonly bracketsAreMinus: boolean;
+  /** Rows whose brackets hold 1, 2, 3 and so on: the numbers of the columns. */
+  readonly counted: ReadonlySet<number>;
+}
+
+function evidenceIn(shapes: readonly Shape[]): Evidence {
+  const numbers = shapes.filter((shape) => shape.kind === 'number');
+  const says = numbers.map(({ reading }) => decimalIn(reading));
+  return {
+    decimal: moreOf(says),
+    parts: partsIn(numbers),
+    spaces: spacesIn(numbers),
+    day: dayIn(shapes.filter((shape) => shape.kind === 'date')),
+    minusBehind: numbers.some(({ minus, digits }) => minus === 'behind' && digits.length > 1),
+    bracketsAreMinus: areMinus(numbers),
+    counted: countedRows(numbers),
+  };
+}
+
+function decimalIn(reading: Reading): Decimal | undefined {
+  if (reading.is !== 'clear') return undefined;
+  if (reading.point === '.' || reading.between === ',') return 'point';
+  return reading.point === ',' || reading.between === '.' ? 'comma' : undefined;
+}
+
+/** What is said more often. Undefined if nothing is, or both alike. */
+function moreOf<Said extends string>(says: readonly (Said | undefined)[]): Said | undefined {
+  const counts = new Map<Said, number>();
+  for (const one of says) if (one !== undefined) counts.set(one, (counts.get(one) ?? 0) + 1);
+  const [most, next] = [...counts].sort(([, a], [, b]) => b - a);
+  return most !== undefined && most[1] > (next?.[1] ?? 0) ? most[0] : undefined;
+}
+
+const lengthOf = ({ digits }: NumberShape) =>
+  digits.filter((_, at) => at % 2 === 0).join('').length;
+const isWhole = ({ digits, isPercent }: NumberShape) => digits.length === 1 && !isPercent;
+
+/**
+ * "1,234" and "567" below each other, and never "1234": the sign parts thousands. Decimals would stand
+ * behind the second number too.
+ */
+function partsIn(numbers: readonly NumberShape[]): '.' | ',' | undefined {
+  const signs = numbers.flatMap(({ reading }) => (reading.is === 'either' ? [reading.sign] : []));
+  const [sign] = signs;
+  const whole = numbers.filter(isWhole);
+  const isAlike = signs.length > 1 && signs.every((one) => one === sign);
+  return isAlike && whole.length > 0 && whole.every((own) => lengthOf(own) < 4) ? sign : undefined;
+}
+
+/** Telephone numbers are all of one length. Numbers are not. */
+function spacesIn(numbers: readonly NumberShape[]): Evidence['spaces'] {
+  if (numbers.some(({ reading }) => reading.is === 'clear' && reading.between === ' '))
+    return 'clear';
+  const spaced = numbers.filter(({ reading }) => reading.is === 'spaced');
+  const whole = numbers.filter(isWhole);
+  const areNumbers =
+    spaced.length > 0 &&
+    whole.every((own) => lengthOf(own) < 5) &&
+    new Set([...spaced, ...whole].map(lengthOf)).size > 1;
+  return areNumbers ? 'likely' : undefined;
+}
+
+/** Money lost, and not the error of a value: there is money, or thousands, and most have no brackets. */
+function areMinus(numbers: readonly NumberShape[]): boolean {
+  const inBrackets = numbers.filter(({ minus }) => minus === 'brackets');
+  if (inBrackets.length === 0 || inBrackets.length * 2 >= numbers.length) return false;
+  if (numbers.some(({ minus }) => minus === 'before' || minus === 'behind')) return false;
+  return (
+    numbers.some(({ currency }) => currency.some((sign) => sign !== '')) ||
+    inBrackets.some(({ reading }) => reading.is === 'clear' && reading.between !== '')
+  );
+}
+
+function countedRows(numbers: readonly NumberShape[]): Set<number> {
+  const rows = Map.groupBy(
+    numbers.filter((own) => own.minus === 'brackets' && isWhole(own)),
+    ({ cell }) => cell.row,
+  );
+  const isCounted = (own: readonly NumberShape[]) =>
+    own.length > 1 &&
+    own.every(({ digits }, at) => Number(digits[0]) === Number(own[0]?.digits[0]) + at);
+  return new Set([...rows].flatMap(([row, own]) => (isCounted(own) ? [row] : [])));
+}
+
+interface Codes {
+  /** Lengths of whole numbers of which one begins with 0. */
+  readonly lengths: ReadonlySet<number>;
+  /** Long whole numbers, all of one length. */
+  readonly areLong: boolean;
+  /** Such as "1.2.1". Then "1.2" beside it is none of the numbers either. */
+  readonly haveParts: boolean;
+}
+
+function codesIn(cells: readonly CellText[]): Map<number, Codes> {
+  const columns = Map.groupBy(
+    cells.filter(({ isHead }) => !isHead),
+    ({ column }) => column,
+  );
+  return new Map(
+    [...columns].map(([column, own]) => {
+      const texts = own.flatMap(({ text }) => plain(text) ?? []);
+      const whole = texts.filter((text) => /^\d+$/.test(text));
+      const [first = ''] = whole;
+      return [
+        column,
+        {
+          lengths: new Set(whole.filter((text) => /^0\d/.test(text)).map(({ length }) => length)),
+          areLong:
+            whole.length > 2 &&
+            first.length > 6 &&
+            whole.every((one) => one.length === first.length),
+          haveParts: texts.some(
+            (text) =>
+              /^\d+(?:\.\d+){2,}\.?$/.test(text) && readingOf(text.split(/(\.)/)) === undefined,
+          ),
+        },
+      ];
+    }),
+  );
+}
+
+/** More digits than this are lost in a cell. */
+const DIGITS = 15;
+/** Whole numbers without a sign for thousands are longer than this only if they are codes. */
+const CODE = 9;
+const PHONE = 6;
+
+function numberOf(
+  shape: NumberShape,
+  { own, table }: { readonly own: Evidence; readonly table: Evidence },
+  codes: Codes | undefined,
+): CellValue | undefined {
+  const { cell, minus, hasPlus, isPercent, currency, digits, reading } = shape;
+  const known = settled(reading, own, table);
+  if (known === undefined) return undefined;
+  const { point, between } = known;
+  const parts = digits.filter((_, at) => at % 2 === 0);
+  const decimals = point === '' ? '' : (parts.at(-1) ?? '');
+  const whole = (point === '' ? parts : parts.slice(0, -1)).join('');
+  if (whole.length > 1 && whole.startsWith('0')) return undefined;
+  if (`${whole}${decimals}`.replace(/^0+/, '').length > DIGITS) return undefined;
+  if (digits.length === 1) {
+    if (whole.length > (hasPlus ? PHONE : CODE)) return undefined;
+    if (codes?.areLong === true || codes?.lengths.has(whole.length) === true) return undefined;
+  }
+  if (codes?.haveParts === true && digits.includes('.')) return undefined;
+  if (minus === 'brackets' && (!table.bracketsAreMinus || table.counted.has(cell.row)))
+    return undefined;
+  // "3-" is how some people write the third.
+  if (minus === 'behind' && digits.length === 1 && !own.minusBehind) return undefined;
+
+  const value = isPercent ? hundredth(whole, decimals) : joined(whole, decimals);
+  const isZero = !/[1-9]/.test(value);
+  const shown =
+    (whole === '' ? '#' : between === '' ? '0' : '#,##0') +
+    (decimals === '' ? '' : `.${'0'.repeat(decimals.length)}`) +
+    (isPercent ? '%' : '');
+  const [before, behind] = currency.map((sign) => (sign === '' ? '' : `"${sign}"`));
+  const format = `${before ?? ''}${shown}${behind ?? ''}`;
+  return {
+    value: minus === 'none' || isZero ? value : `-${value}`,
+    format:
+      minus === 'brackets' ? `${format};(${format})` : hasPlus ? `+${format};-${format}` : format,
+  };
+}
+
+/** What the signs of a number are, by itself or by what stands around it. */
+function settled(
+  reading: Reading,
+  own: Evidence,
+  table: Evidence,
+): Pick<Extract<Reading, { is: 'clear' }>, 'point' | 'between'> | undefined {
+  if (reading.is === 'spaced')
+    return own.spaces !== undefined || table.spaces === 'clear'
+      ? { point: '', between: ' ' }
+      : undefined;
+  if (reading.is === 'clear') {
+    const says = decimalIn(reading);
+    // The column writes it the other way, or in both ways alike.
+    return says === undefined || says === own.decimal ? reading : undefined;
+  }
+  const { sign } = reading;
+  const thousands = { point: '', between: sign } as const;
+  const decimal = own.decimal ?? (own.parts === undefined ? table.decimal : undefined);
+  if (decimal === undefined) return own.parts === sign ? thousands : undefined;
+  return (decimal === 'point') === (sign === '.') ? { point: sign, between: '' } : thousands;
+}
+
+const joined = (whole: string, decimals: string) =>
+  `${whole === '' ? '0' : whole}${decimals === '' ? '' : `.${decimals}`}`;
+
+/** By moving the point, so that no digit changes. */
+function hundredth(whole: string, decimals: string): string {
+  const all = `00${whole}`;
+  const [left, right] = [all.slice(0, -2).replace(/^0+(?=\d)/, ''), `${all.slice(-2)}${decimals}`];
+  return joined(left === '' ? '0' : left, right.replace(/0+$/, '') === '' ? '' : right);
+}
+
+interface DateShape {
+  readonly kind: 'date';
+  readonly cell: CellText;
+  /** As they stand: two of them are the day and the month. */
+  readonly parts: readonly [string, string, string];
+  readonly sign: string;
+  readonly yearIsFirst: boolean;
+}
+
+function dateShape(cell: CellText, text: string): DateShape | undefined {
+  const [, first = '', sign = '', second = '', third = ''] =
+    /^(\d{1,4})([-/.])(\d{1,2})\2(\d{1,4})$/.exec(text) ?? [];
+  const lengths = [first.length, third.length];
+  const yearIsFirst = lengths[0] === 4 && (lengths[1] ?? 0) < 3;
+  if (!yearIsFirst && !(lengths[1] === 4 && (lengths[0] ?? 0) < 3)) return undefined;
+  return { kind: 'date', cell, parts: [first, second, third], sign, yearIsFirst };
+}
+
+/** Where the day stands, by the dates that leave no choice. With points it is always first. */
+function dayIn(dates: readonly DateShape[]): Evidence['day'] {
+  const says = dates.flatMap(({ parts: [first, second], sign, yearIsFirst }) => {
+    if (yearIsFirst) return [];
+    if (sign === '.' || Number(first) > 12) return ['first' as const];
+    return Number(second) > 12 ? ['second' as const] : [];
+  });
+  return new Set(says).size === 1 ? says[0] : undefined;
+}
+
+/** The format counts 1900 as a year with 29 February. From March on its days are right. */
+const FIRST_DAY = 61;
+
+function dateOf(
+  { parts, sign, yearIsFirst }: DateShape,
+  day: Evidence['day'],
+): CellValue | undefined {
+  // The same day and month say the same either way, but that is no reason to begin a new kind of cell.
+  if (!yearIsFirst && day === undefined) return undefined;
+  const names = yearIsFirst ? 'ymd' : day === 'first' ? 'dmy' : 'mdy';
+  const numberOf = (name: string) => Number(parts[names.indexOf(name)]);
+  const [year, month, date] = ['y', 'm', 'd'].map(numberOf) as [number, number, number];
+  const found = new Date(Date.UTC(year, month - 1, date));
+  if (found.getUTCMonth() !== month - 1 || found.getUTCDate() !== date) return undefined;
+  const count = Math.round((found.getTime() - Date.UTC(1899, 11, 30)) / 86_400_000);
+  if (count < FIRST_DAY) return undefined;
+  return {
+    value: String(count),
+    format: parts.map(({ length }, at) => (names[at] ?? '').repeat(length)).join(`"${sign}"`),
+  };
+}

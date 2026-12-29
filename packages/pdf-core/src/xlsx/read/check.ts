@@ -1,0 +1,217 @@
+import { textOfBlock, type Letter, type Table } from '@pdf-tools/reading';
+import { plain, Tally } from '../../docx/read/check.ts';
+import { readXlsx, shownNumber, type ReadCell, type ReadSheet } from './workbook.ts';
+
+/** How the sheets of a page differ from the PDF. Numbers alone, so that nothing quotes the document. */
+export interface PageDifference {
+  /** Counted from 0. */
+  readonly page: number;
+  /** Cells that are not in their place, or say something else than the table that was found. */
+  readonly cells: number;
+  /** Numbers that do not stand on the page as they stand in the sheet. */
+  readonly numbers: number;
+  /** Letters and digits of the page that no sheet has. Counted only where all of the page was wanted. */
+  readonly missing: number;
+  /** Letters and digits that the page does not have, or not as often. */
+  readonly added: number;
+}
+
+/** What stands on a page, for the check: every letter, and the numbers as they are seen. */
+export interface PageSeen {
+  readonly text: string;
+  readonly numbers: string;
+}
+
+/** One of the sheets that were wanted. */
+export interface WantedSheet {
+  readonly page: number;
+  /** Undefined for a sheet with all lines of its page. */
+  readonly table?: Table;
+}
+
+interface Place {
+  readonly of: number;
+  readonly from: readonly [row: number, column: number];
+}
+
+/**
+ * Opens a finished Excel file and holds every cell against the tables that were found, and the numbers and
+ * letters against the pages themselves. Gives the pages that differ.
+ */
+export async function checkXlsx(
+  file: Blob,
+  wanted: readonly WantedSheet[],
+  places: readonly Place[],
+  seen: (page: number) => PageSeen,
+): Promise<PageDifference[]> {
+  const sheets = await readXlsx(file);
+  const pages = new Map<number, { cells: number; sheets: ReadSheet[]; isWhole: boolean }>();
+  for (const { page, table } of wanted)
+    pages.set(page, pages.get(page) ?? { cells: 0, sheets: [], isWhole: table === undefined });
+  // More sheets than were wanted, or fewer: then no cell is where it should be.
+  if (sheets.length !== places.length)
+    return [...pages.keys()].map((page) => ({ page, cells: 1, numbers: 0, missing: 0, added: 0 }));
+  const grids = wanted.map(({ table }) => (table === undefined ? undefined : gridOf(table)));
+  const found = new Map<number, number>();
+  for (const [at, sheet] of sheets.entries()) {
+    const { of, from } = places[at] as Place;
+    const own = pages.get(wanted[of]?.page ?? -1);
+    if (own === undefined) continue;
+    own.sheets.push(sheet);
+    const grid = grids[of];
+    if (grid === undefined) continue;
+    const { right, wrong } = compare(sheet, grid, from);
+    own.cells += wrong;
+    found.set(of, (found.get(of) ?? 0) + right + wrong);
+  }
+  // A cell that no sheet has.
+  for (const [of, grid] of grids.entries()) {
+    const own = pages.get(wanted[of]?.page ?? -1);
+    if (grid !== undefined && own !== undefined)
+      own.cells += Math.max(0, grid.size - (found.get(of) ?? 0));
+  }
+  return [...pages].flatMap(([page, { cells, sheets: own, isWhole }]) => {
+    const { text, numbers } = seen(page);
+    const tally = new Tally().add(text, -1);
+    const all = own.flatMap((sheet) => [...sheet.cells.values()]);
+    for (const cell of all) tally.add(shown(cell));
+    const { missing, added } = withEitherDigits(tally, all, text);
+    const strange = all.filter(
+      (cell) =>
+        cell.kind === 'formula' || (cell.kind === 'number' && !stands(shown(cell), numbers)),
+    ).length;
+    const difference = { page, cells, numbers: strange, missing: isWhole ? missing : 0, added };
+    return cells + strange + difference.missing + added === 0 ? [] : [difference];
+  });
+}
+
+const shown = (cell: ReadCell): string =>
+  cell.kind === 'text'
+    ? cell.text
+    : cell.kind === 'number'
+      ? shownNumber(cell.value, cell.format)
+      : '';
+
+/** A number that was written with ٠ to ٩ is shown with 0 to 9, so its digits count as those of the page. */
+function withEitherDigits(tally: Tally, cells: readonly ReadCell[], text: string) {
+  const western = (own: string) =>
+    own.replace(/[٠-٩]/g, (digit) => String((digit.codePointAt(0) ?? 0) & 0xf));
+  if (!/[٠-٩۰-۹]/.test(text)) return tally.sums();
+  const both = new Tally().add(western(plain(text)), -1);
+  for (const cell of cells) both.add(western(plain(shown(cell))));
+  return both.sums();
+}
+
+type Grid = ReadonlyMap<string, string>;
+
+/** The text of each cell by its row and column, from the table alone. */
+function gridOf({ rows, columns }: Table): Grid {
+  const taken = rows.map(() => new Set<number>());
+  const grid = new Map<string, string>();
+  for (const [row, cells] of rows.entries()) {
+    let column = 0;
+    for (const { rowSpan, columnSpan, blocks } of cells) {
+      while (taken[row]?.has(column) === true && column < columns.length) column++;
+      for (const own of taken.slice(row, row + rowSpan))
+        for (let more = 0; more < columnSpan; more++) own.add(column + more);
+      const text = blocks.map(textOfBlock).join('\n');
+      if (text.trim() !== '') grid.set(`${String(row)} ${String(column)}`, text);
+    }
+  }
+  return grid;
+}
+
+function compare(sheet: ReadSheet, grid: Grid, [top, left]: Place['from']) {
+  let [right, wrong] = [0, 0];
+  for (const [place, cell] of sheet.cells) {
+    const [, letters = '', number = ''] = /^([A-Z]+)(\d+)$/.exec(place) ?? [];
+    const column =
+      Array.from(letters).reduce((sum, one) => sum * 26 + one.charCodeAt(0) - 64, 0) - 1;
+    const text = grid.get(`${String(Number(number) - 1 + top)} ${String(column + left)}`);
+    if (text !== undefined && says(cell, text)) right++;
+    else wrong++;
+  }
+  return { right, wrong };
+}
+
+/** Whether a cell says what the table says there. */
+function says(cell: ReadCell, text: string): boolean {
+  if (cell.kind === 'formula') return false;
+  if (cell.kind === 'text') return bare(cell.text) === bare(text);
+  const own = shownNumber(cell.value, cell.format);
+  const isLess = /[-\u2010-\u2013\u2212(]/.test(text.trim());
+  return (
+    figures(own) === figures(text) &&
+    // The signs in a date are no minus.
+    (/[ymd]/.test(cell.format) ||
+      cell.value.startsWith('-') === (isLess && /[1-9]/.test(cell.value))) &&
+    own.includes('%') === /[%٪]/.test(text)
+  );
+}
+
+/** Spaces and breaks aside, and the low quotation mark that stands for a comma. */
+const bare = (text: string) => text.replaceAll('\u201A', ',').replace(/[\s\p{Cf}]+/gu, '');
+
+/** Digits as 0 to 9, with one mark for whatever stands between two of them. */
+const figures = (text: string): string =>
+  digitsOf(text)
+    .replace(/[^\d]+/g, '_')
+    .replace(/^_|_$/g, '');
+const digitsOf = (text: string) =>
+  text.replace(/[٠-٩۰-۹]/g, (digit) => String((digit.codePointAt(0) ?? 0) & 0xf));
+
+const stands = (number: string, numbers: string): boolean => {
+  const wanted = figures(number);
+  for (let at = numbers.indexOf(wanted); at >= 0; at = numbers.indexOf(wanted, at + 1))
+    if (!/\d/.test(numbers[at - 1] ?? '') && !/\d/.test(numbers[at + wanted.length] ?? ''))
+      return true;
+  return false;
+};
+
+/** Shares of the size of the letters. */
+const SAME_LINE = 0.35;
+const APART = 0.12;
+const FAR = 1;
+
+/**
+ * The page for this check, from the places of its letters alone. A number is read from the left in every
+ * language, so its digits are put in the order in which they stand there, whatever the file says.
+ */
+export function seenOn(letters: readonly Letter[]): PageSeen {
+  const lines: string[] = [];
+  for (const [, own] of Map.groupBy(
+    letters.filter(({ text }) => text.trim() !== ''),
+    ({ turn }) => turn,
+  )) {
+    let line: Letter[] = [];
+    const end = () => {
+      if (line.some(({ text }) => /\p{Nd}/u.test(text))) lines.push(figuresIn(line));
+      line = [];
+    };
+    for (const letter of own.toSorted((a, b) => a.baseline - b.baseline)) {
+      const [first] = line;
+      if (first !== undefined && letter.baseline - first.baseline > first.size * SAME_LINE) end();
+      line.push(letter);
+    }
+    end();
+  }
+  return { text: letters.map(({ text }) => text).join(''), numbers: lines.join('#') };
+}
+
+function figuresIn(line: Letter[]): string {
+  let [text, right] = ['', -Infinity];
+  for (const letter of line.sort((a, b) => a.left + a.right - b.left - b.right)) {
+    const gap = (letter.left - right) / letter.size;
+    if (gap > APART) text += gap > FAR ? '#' : '_';
+    text += /\p{Nd}/u.test(letter.text)
+      ? digitsOf(letter.text)
+      : /\p{L}/u.test(letter.text)
+        ? '#'
+        : '_';
+    right = Math.max(right, letter.right);
+  }
+  return text
+    .replace(/_+/g, '_')
+    .replace(/_?#[_#]*/g, '#')
+    .replace(/^[_#]+|[_#]+$/g, '');
+}
