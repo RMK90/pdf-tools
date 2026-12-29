@@ -12,6 +12,7 @@ import type { PhotoState } from './id-photo-plan.ts';
 import type {
   AnswerReport,
   JobState,
+  MadeExcel,
   MadeWord,
   RedactedReport,
   RepairReport,
@@ -22,6 +23,7 @@ import type { PagesState } from './pages.ts';
 import { PictureReportView } from './picture-report.tsx';
 import { RedactRefusal, RedactReportView } from './redact-report.tsx';
 import { RepairReportView } from './repair-report.tsx';
+import type { ExcelMode } from './excel-mode.ts';
 import type { ScanMode } from './scan-mode.ts';
 import { SizeReportView } from './size-report.tsx';
 import { TextReportView } from './text-report.tsx';
@@ -81,6 +83,9 @@ const isRepair = (report: Report): report is RepairReport =>
 const isWord = (report: Report): report is MadeWord =>
   report !== undefined && 'type' in report && report.type === 'word';
 
+const isExcel = (report: Report): report is MadeExcel =>
+  report !== undefined && 'type' in report && report.type === 'excel';
+
 const isRedact = (report: Report): report is RedactedReport =>
   report !== undefined && 'type' in report && report.type === 'redact';
 
@@ -92,6 +97,8 @@ interface AnswerProps {
   readonly report: AnswerReport;
   readonly labels: ToolLabels;
   readonly scan: ScanMode | undefined;
+  readonly excel: ExcelMode | undefined;
+  readonly onRows: () => void;
   /** Makes the copy that keeps some kinds. Undefined if that would remove nothing. */
   readonly onKeep: ((kinds: readonly Thing[]) => void) | undefined;
   readonly before: Before;
@@ -101,7 +108,7 @@ interface AnswerProps {
 
 /** What the work found out, when there is no file to hand over. */
 export function Answer(props: AnswerProps) {
-  const { model, report, labels, scan, onKeep, before, onChange, onRestart } = props;
+  const { model, report, labels, scan, excel, onRows, onKeep, before, onChange, onRestart } = props;
   const { t } = useLanguage();
   const title = () => {
     if (report.type === 'repair') return t(`repair.title.${report.outcome}`);
@@ -111,6 +118,7 @@ export function Answer(props: AnswerProps) {
     // Without a file, whatever the reason. The sentence below says which.
     if (report.type === 'letters') return t('inspect.refused');
     if (report.type === 'word') return t('text.title.none');
+    if (report.type === 'excel') return excel?.titleOf(report) ?? '';
     if (report.type === 'scan') return scan?.titleOf(report) ?? '';
     return report.total === 0
       ? t('compare.title.same')
@@ -127,6 +135,9 @@ export function Answer(props: AnswerProps) {
       )}
       {report.type === 'letters' && <LettersRefusal report={report} labels={labels} />}
       {report.type === 'word' && <WordRefusal why={report.why} labels={labels} before={before} />}
+      {report.type === 'excel' && excel !== undefined && (
+        <excel.Answer report={report} before={before} onRows={onRows} />
+      )}
       {report.type === 'compare' && <CompareView report={report} model={model} />}
       {report.type === 'scan' && scan !== undefined && <scan.Answer report={report} />}
       <GoOn onChange={scan === undefined ? onChange : undefined} onRestart={onRestart} />
@@ -201,9 +212,12 @@ interface ResultProps {
   /** Of the file that was chosen, to look at beside what came of it. */
   readonly pages: PagesState | undefined;
   readonly scan: ScanMode | undefined;
+  readonly excel: ExcelMode | undefined;
   readonly onChange: () => void;
   readonly onRestart: () => void;
   readonly onAsPictures: () => void;
+  /** Makes a file of all lines, where tables were not found. */
+  readonly onRows: () => void;
   readonly model: ToolModel;
   /** For a photo that was made for a document: what it became, and the sheet to print. */
   readonly idPhoto?: IdPhotoMode;
@@ -213,7 +227,8 @@ interface ResultProps {
 }
 
 export function Result(props: ResultProps) {
-  const { job, labels, next, before, pages, scan, onChange, onRestart, model, onMark } = props;
+  const { job, labels, next, before, pages, scan, excel, onChange, onRestart, model } = props;
+  const { onMark, onRows } = props;
   const { t, parts } = useLanguage();
   const { url, name, parts: files, report } = job;
   const listId = useId();
@@ -225,6 +240,8 @@ export function Result(props: ResultProps) {
         <RedactReportView report={report} model={model} onMark={onMark} />
       ) : isWord(report) && pages !== undefined ? (
         <WordResult {...{ report, model, pages, labels, before }} />
+      ) : isExcel(report) && pages !== undefined && excel !== undefined ? (
+        <excel.Result {...{ report, model, pages, before, onRows }} />
       ) : (
         <Workspace
           stage={
@@ -323,6 +340,7 @@ function ResultWords({
       return scan === undefined ? null : <scan.Words report={report} />;
     case 'redact':
     case 'word':
+    case 'excel':
     case 'text':
       return null;
   }

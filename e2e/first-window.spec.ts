@@ -14,7 +14,7 @@ const some = toolPages.filter(({ id }) => ['split', 'compress', 'images-to-pdf']
 
 /** On a phone, what has to be decided comes before the pages (docs/tools/workspace.md). */
 const isChosenFirst = (id: string, width: number) =>
-  width < 768 && ['pdf-to-images', 'sign', 'inspect', 'repair-arabic', 'pdf-to-word'].includes(id);
+  width < 768 && ['pdf-to-images', 'sign', 'inspect', 'repair-arabic', 'pdf-to-word', 'pdf-to-excel'].includes(id);
 
 async function placeOf(target: Locator) {
   const box = await target.boundingBox();

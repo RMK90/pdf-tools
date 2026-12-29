@@ -12,6 +12,8 @@ import type {
   RedactMark,
   Removed,
   Thing,
+  ExcelLook,
+  ExcelPages,
   WordPages,
   RemoteContent,
   SeenBox,
@@ -82,6 +84,8 @@ export interface ToolState {
   readonly lettersShare?: number | undefined;
   /** What a Word file will not have, as far as it was looked for. It stays in the frame. */
   readonly word?: WordSight | undefined;
+  /** Where tables were found, as far as they were looked for. It stays in the frame. */
+  readonly tables?: ExcelLook | undefined;
   /** What just happened, for people who cannot see it, or cannot see why. */
   readonly notice: Notice | undefined;
 }
@@ -149,6 +153,7 @@ export type JobState =
         | InspectedReport
         | RepairedLetters
         | MadeWord
+        | MadeExcel
         | ScanReport
         | CropReport;
     })
@@ -170,7 +175,8 @@ export type AnswerReport =
   | RefusedCopy
   | RefusedLetters
   | ScanAnswer
-  | NoWord;
+  | NoWord
+  | NoExcel;
 
 /** What became of the pages of a scan, counted from 0. It stays in the frame. */
 export interface ScanPages {
@@ -335,6 +341,23 @@ export interface NoWord {
   readonly type: 'word';
   readonly outcome: 'nothing';
   readonly why: 'pictures' | 'empty';
+}
+
+/** What became of the tables, or of the lines. Pages counted from 0. */
+export interface MadeExcel extends ExcelPages {
+  readonly type: 'excel';
+  readonly outcome: 'done';
+  readonly what: 'tables' | 'rows';
+  readonly sheets: number;
+  /** By the check of the finished file. */
+  readonly differs: readonly number[];
+}
+
+/** There is no Excel file: no table was found, or no text at all. */
+export interface NoExcel {
+  readonly type: 'excel';
+  readonly outcome: 'nothing';
+  readonly why: 'tables' | 'pictures' | 'empty';
 }
 
 /** What compressing did. Stays in the frame, like everything about a document. */

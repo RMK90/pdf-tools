@@ -1,4 +1,5 @@
 import { brokenArabicPdf, brokenKind } from '../fixtures/broken-arabic.ts';
+import { excelPdf } from '../fixtures/excel.ts';
 import { manyHiddenPdf } from '../fixtures/hidden.ts';
 import { photoJpeg } from '../fixtures/pictures.ts';
 import { wordPdf } from '../fixtures/word.ts';
@@ -25,6 +26,10 @@ export function filesFor(id: string) {
   }
   if (id === 'pdf-to-word') {
     const buffer = Buffer.from(wordPdf());
+    return [{ name: 'report.pdf', mimeType: 'application/pdf', buffer }];
+  }
+  if (id === 'pdf-to-excel') {
+    const buffer = Buffer.from(excelPdf());
     return [{ name: 'report.pdf', mimeType: 'application/pdf', buffer }];
   }
   if (id === 'merge' || id === 'compare' || id === 'bates') {

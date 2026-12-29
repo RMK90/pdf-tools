@@ -14,7 +14,7 @@ test('every tool leads on to three to five others, and every tool can be reached
 
 test('after a result, two or three tools follow, except where none can', () => {
   // A protected file would ask for its password again, and text and answers go nowhere.
-  const ends = ['protect', 'pdf-to-text', 'pdf-to-word', 'compare'];
+  const ends = ['protect', 'pdf-to-text', 'pdf-to-word', 'pdf-to-excel', 'compare'];
   for (const { id, next } of tools) {
     const isRight = ends.includes(id) ? next.length === 0 : next.length === 2 || next.length === 3;
     expect([id, isRight]).toEqual([id, true]);

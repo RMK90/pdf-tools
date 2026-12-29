@@ -18,6 +18,7 @@ import { CompareFiles } from './compare-files.tsx';
 import { CropStage } from './crop-stage.tsx';
 import { batesFirsts, batesNumber } from './bates.ts';
 import type { IdPhotoMode } from './id-photo-mode.ts';
+import type { ExcelMode } from './excel-mode.ts';
 import type { ScanMode } from './scan-mode.ts';
 import type { PhotoWork } from './id-photo-plan.ts';
 import { cropTarget, startCrop, type CropTarget } from './picture-crop.ts';
@@ -83,6 +84,8 @@ export interface ToolViewProps {
   readonly idPhoto?: IdPhotoMode | undefined;
   /** Of the tool that reads scans. */
   readonly scan?: ScanMode | undefined;
+  /** Of the tool that makes Excel files. */
+  readonly excel?: ExcelMode | undefined;
 }
 
 /** Shows any tool that takes files and makes one, from its registry entry (SPECS.md 5.2). */
@@ -129,6 +132,7 @@ function ToolView({
   before,
   idPhoto,
   scan,
+  excel,
 }: ToolViewProps) {
   const [state, setState] = useState(model.state);
   useEffect(() => model.subscribe(setState), [model]);
@@ -205,6 +209,12 @@ function ToolView({
     const input = inputOf();
     if (input !== undefined) void model.start(options, input);
   };
+  /** Of tables that were not found, their lines are left. */
+  const startRows = () => {
+    const rows = { ...options, what: 'rows' };
+    setOptions(rows);
+    void model.start(rows, {});
+  };
   /** A copy without some kinds did not pass. The next one keeps them. */
   const startKeeping = (kinds: readonly Thing[]) => {
     const { inspection } = state;
@@ -264,6 +274,7 @@ function ToolView({
       case 'form':
       case 'letters':
       case 'word':
+      case 'tables':
       case undefined:
         return (
           pageProblem(tool.run, state.pages) ??
@@ -279,6 +290,9 @@ function ToolView({
 
   const { files, job, notice, pages } = state;
   const grid = tool.run.pages;
+
+  const known = willDo(tool.run, state, options);
+  const will = known && excel !== undefined ? { says: excel.willSay(options) } : known;
 
   const { t } = useLanguage();
   const isBeside = useIsBeside();
@@ -443,6 +457,20 @@ function ToolView({
         );
       case 'word':
         return <WordTool {...common} labels={labels} sight={state.word} before={before} />;
+      case 'tables':
+        return (
+          excel !== undefined && (
+            <excel.Tool
+              {...common}
+              sight={state.tables}
+              options={options}
+              before={before}
+              onRows={startRows}
+            >
+              {panel}
+            </excel.Tool>
+          )
+        );
       case 'form':
         return (
           state.form !== undefined && (
@@ -594,6 +622,8 @@ function ToolView({
           before={before}
           pages={pages}
           scan={scan}
+          excel={excel}
+          onRows={startRows}
           onChange={() => {
             model.edit();
           }}
@@ -622,6 +652,8 @@ function ToolView({
           labels={labels}
           before={before}
           scan={scan}
+          excel={excel}
+          onRows={startRows}
           onKeep={
             job.report.type === 'inspect' &&
             mayKeep(state.inspection, options, job.report.kinds ?? [])
@@ -687,11 +719,12 @@ function ToolView({
             isBlocked={
               (tool.run.stage === 'form' && state.form?.kind !== 'fields') ||
               (tool.run.stage === 'letters' && (state.letters?.repairs ?? 0) === 0) ||
-              hasNothingToEdit(state.word)
+              hasNothingToEdit(state.word) ||
+              excel?.isBlocked(state.tables, options) === true
             }
             comfortable={comfortable}
             text={labels.start}
-            will={willDo(tool.run, state, options)}
+            will={will}
             missing={
               isCompare ? (isOnlyNewer ? 'compare.needsOlder' : 'compare.needsNewer') : undefined
             }
@@ -840,6 +873,7 @@ function Start({
     if (hasProblem) return t('files.fixFirst');
     if (problem !== undefined) return t(problem);
     if (will === undefined || isBlocked) return null;
+    if ('says' in will) return will.says;
     return 'count' in will ? <Parts of={parts(will.key, { count: will.count })} /> : t(will.key);
   };
   return (

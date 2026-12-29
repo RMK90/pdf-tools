@@ -9,6 +9,8 @@ export type Will =
       readonly key: 'will.files' | 'will.pictures' | 'will.pages' | 'will.turned';
       readonly count: number;
     }
+  /** Of a tool that says it with its own texts. */
+  | { readonly says: string }
   | { readonly key: 'will.pdf' | 'will.text' | 'will.word' | 'will.compare' | 'will.picture' };
 
 /** Undefined while that cannot be known. */

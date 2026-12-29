@@ -26,21 +26,21 @@ const READER = 'ocr';
 const FLATTENER = 'flatten';
 
 /** One kind of thing, and the pages that have it. */
-interface Row {
-  readonly name: 'scans' | 'forms' | 'unreadable' | 'differs' | 'tables';
+export interface Row {
+  readonly name: string;
   readonly pages: readonly number[];
   /** What can be done about it, and with which tool. */
-  readonly way?: { readonly says: 'readFirst' | 'flattenFirst'; readonly tool: string };
+  readonly way?: { readonly says: string; readonly tool: string };
 }
 
 const waysOf = { scans: READER, forms: FLATTENER } as const;
-const rowsOf = (found: Pick<WordSight, 'scans' | 'forms' | 'unreadable'>): Row[] => [
+export const rowsOf = (found: Pick<WordSight, 'scans' | 'forms' | 'unreadable'>): Row[] => [
   { name: 'scans', pages: found.scans, way: { says: 'readFirst', tool: waysOf.scans } },
   { name: 'forms', pages: found.forms, way: { says: 'flattenFirst', tool: waysOf.forms } },
   { name: 'unreadable', pages: found.unreadable },
 ];
 
-interface PagesProps {
+export interface PagesProps {
   readonly model: Pick<ToolModel, 'pageImages'>;
   readonly shapes: readonly PageShape[];
   readonly labels: ToolLabels;
@@ -51,7 +51,7 @@ interface PagesProps {
  * The page beside the words, and the rows that lead to pages. On a phone the page opens below the row
  * that was tapped, and a second tap closes it.
  */
-function usePages({ model, shapes, labels, before }: PagesProps) {
+export function usePages({ model, shapes, labels, before }: PagesProps) {
   const isBeside = useIsBeside();
   const says = useSays(labels);
   const id = useId();
@@ -194,8 +194,9 @@ export function WordTool({ pages, sight, ...props }: Props) {
 }
 
 /** Every page was looked at, and none has text that a Word file could take. */
-export const hasNothingToEdit = (sight: WordSight | undefined): boolean =>
-  sight?.isDone === true && sight.readable === 0;
+export const hasNothingToEdit = (
+  sight: Pick<WordSight, 'isDone' | 'readable'> | undefined,
+): boolean => sight?.isDone === true && sight.readable === 0;
 
 /** What the check found, beside the pages of the PDF to compare. */
 export function WordResult({
