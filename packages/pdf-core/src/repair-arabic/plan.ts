@@ -199,12 +199,16 @@ function sourceOf(font: PDFObject, size: 1 | 2, lists: Map<number, LettersOfSign
     const names = namesIn(font.get('Encoding'));
     // Some letters of Hebrew have names that Arabic ones have too.
     const isHebrew = [...names.values()].some((name) => HEBREW.test(name));
+    const isUsual = hasUsualNames(font);
     return {
       lettersOf: (code) => {
         const name = names.get(code);
         return name === undefined || isHebrew ? undefined : lettersOfName(name);
       },
-      isKnownElsewhere: (code) => !NUMBER.test(names.get(code) ?? 'other'),
+      isKnownElsewhere: (code) => {
+        const name = names.get(code);
+        return name === undefined ? isUsual : !NUMBER.test(name);
+      },
     };
   }
   const inner = itemsOf(font.get('DescendantFonts'))[0];
@@ -224,6 +228,24 @@ function sourceOf(font: PDFObject, size: 1 | 2, lists: Map<number, LettersOfSign
     },
     isKnownElsewhere: () => false,
   };
+}
+
+/** The flag of a font that means its numbers in its own way. */
+const SYMBOLIC = 4;
+
+/**
+ * Whether every reader knows the numbers of a font of one byte that it gives no names. It does by the
+ * lists that the format has, and in a Type 1 font by the names inside. A TrueType font of its own kind, as
+ * LibreOffice writes it, has neither: only its table says what it draws.
+ */
+function hasUsualNames(font: PDFObject): boolean {
+  const encoding = font.get('Encoding');
+  const list = encoding.isDictionary() ? encoding.get('BaseEncoding') : encoding;
+  if (list.isName()) return true;
+  const kind = font.get('Subtype').toString();
+  if (kind === '/Type3') return false;
+  const flags = font.get('FontDescriptor', 'Flags');
+  return kind !== '/TrueType' || !flags.isNumber() || (flags.asNumber() & SYMBOLIC) === 0;
 }
 
 /** The names that a font gives to numbers. */

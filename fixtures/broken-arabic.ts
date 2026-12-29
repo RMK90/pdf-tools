@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fontFiles } from '@pdf-tools/pdf-core/node';
 import * as mupdf from 'mupdf';
 import { arabicLines, visualGlyphs, type Broken } from './arabic.ts';
-import { listTable, sfnt, tablesOf } from './font-list.ts';
+import { listTable, noNames, numberTable, sfnt, tablesOf } from './font-list.ts';
 
 /** What the font itself still says about its signs, and what a repair can rest on. */
 type Says =
@@ -13,7 +13,9 @@ type Says =
   /** Its list has a second letter for each sign of lam, so that nobody can tell which is meant. */
   | 'both'
   /** Nothing. */
-  | 'nothing';
+  | 'nothing'
+  /** Nothing either, and it is a font of one byte for each sign, as LibreOffice writes them. */
+  | 'numbers';
 
 export interface BrokenKind {
   readonly name: string;
@@ -78,6 +80,13 @@ export const brokenKinds: readonly BrokenKind[] = [
     says: 'list',
     broken: { isFromRight: true },
   },
+  { name: 'office', title: 'as LibreOffice writes it', says: 'numbers', broken: {} },
+  {
+    name: 'office-no-table',
+    title: 'as LibreOffice writes it, without its table',
+    says: 'numbers',
+    broken: { maps: () => undefined },
+  },
 ];
 
 export const brokenKind = (name: string): BrokenKind => {
@@ -108,18 +117,20 @@ export function brokenArabicPdf(
     const lines = arabicLines.map(visualGlyphs);
     const glyphs = [...new Set(lines.flat())];
     const signs = glyphs.map((glyph) => whole.encodeCharacter(glyph));
-    const isSimple = says === 'names';
+    const isSimple = says === 'names' || says === 'numbers';
     // Without a list for letters the font still has the same signs in the same places.
     const { cmap, ...tables } = tablesOf(file);
     const own =
       says === 'both'
         ? listWithTwo(glyphs, signs)
         : signs.map((sign, at) => [0xf001 + at, 0xf001 + at, sign] as const);
+    const list =
+      says === 'numbers' ? numberTable(signs) : listTable(own, 4, says === 'both' ? 1 : 0);
     const font = new mupdf.Font(
       'Broken',
       cmap === undefined || says === 'list'
         ? file
-        : sfnt({ cmap: listTable(own, 4, says === 'both' ? 1 : 0), ...tables }),
+        : sfnt({ cmap: list, ...tables, ...(says === 'numbers' && { post: noNames }) }),
     );
     const codes = new Map(glyphs.map((glyph, at) => [glyph, isSimple ? at + 1 : (signs[at] ?? 0)]));
     const digits = isSimple ? 2 : 4;
@@ -132,8 +143,9 @@ export function brokenArabicPdf(
         FirstChar: 1,
         LastChar: glyphs.length,
         Widths: signs.map((sign) => font.advanceGlyph(sign) * 1000),
-        Encoding: { Differences: [1, ...glyphs.map((glyph) => document.newName(nameOf(glyph)))] },
       });
+      const names = glyphs.map((glyph) => document.newName(nameOf(glyph)));
+      if (says === 'names') dictionary.put('Encoding', { Differences: [1, ...names] });
       for (const [key, name] of [
         ['Type', 'Font'],
         ['Subtype', 'TrueType'],

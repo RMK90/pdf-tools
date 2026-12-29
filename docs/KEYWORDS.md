@@ -534,7 +534,7 @@ The rules above hold, and these too. `apps/web/src/lib/id-photo-pages.test.ts` c
 
 ## Arabic text
 
-The tool `repair-arabic` (S38). Working names, to be confirmed by the planning chat. On staging, in English and Arabic only.
+The tool `repair-arabic` (S38). Public since S39, in English and Arabic only.
 
 | Language | Tool | Address | Title | H1 | Also cover |
 | --- | --- | --- | --- | --- | --- |
