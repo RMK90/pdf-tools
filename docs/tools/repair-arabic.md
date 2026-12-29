@@ -1,6 +1,6 @@
 # Repairing Arabic text
 
-How `repair-arabic` works, for whoever changes it. Code: `packages/pdf-core/src/repair-arabic/`, view: `packages/ui/src/letters-tool.tsx`. The study behind it, with its numbers: `docs/studies/arabic-text.md`. **On staging only** (`stagingOnly`), in English and Arabic only.
+How `repair-arabic` works, for whoever changes it. Code: `packages/pdf-core/src/repair-arabic/`, view: `packages/ui/src/letters-tool.tsx`. The study behind it, with its numbers: `docs/studies/arabic-text.md`. Public since S39, in English and Arabic only.
 
 A PDF draws signs, and a table in each font (`ToUnicode`) says which letters they are. Where that table is missing or wrong, the page looks right and copying and searching go wrong. The tool writes these tables anew from what the fonts themselves say. It touches nothing else, and it guesses nothing.
 
@@ -20,6 +20,12 @@ A PDF draws signs, and a table in each font (`ToUnicode`) says which letters the
 - Fonts that are not in the file, fonts that the engine cannot open, tables that two readers read in two ways, and codes other than `Identity` for signs of two bytes.
 - Not read as sources: the names in `post`, the names in CFF fonts, OpenType in `FontFile3`.
 
+## Fonts without a table
+
+The text is never called right when it is written with a font that has no table, unless every reader knows its numbers: by a list that the format has (`WinAnsiEncoding` and the like), by names in its `Encoding`, or by the names inside a Type 1 font. A TrueType font of its own kind has none of these, and its letters count as unreadable (`hasUsualNames` in `plan.ts`). LibreOffice writes all its fonts so. With their tables, its files are repaired like others; without them nothing is left that says what a sign is. Corrected in S39: until then such a file was called right.
+
+The table (`ToUnicode`) decides, not the reader of one program: of the 56 public files, none has such a font without one.
+
 ## The report
 
 It comes by itself after a file is chosen. `letters` counts all that the pages write, `repairs` those whose entry changes, `unreadable` those whose font says nothing. The words before and after are read as Chrome reads them.
@@ -32,7 +38,7 @@ It comes by itself after a file is chosen. `letters` counts all that the pages w
 | Only pictures | "The pages are images. There is no text to repair". No copy |
 | A signature | That the copy will not have it |
 
-It never says that the text is right now. Its sentences are in the texts of the tool (`says` in `packages/i18n/src/content/<locale>/repair-arabic.ts`), not among the messages of the interface, so no other language and no public build has them.
+It never says that the text is right now. Its sentences are in the texts of the tool (`says` in `packages/i18n/src/content/<locale>/repair-arabic.ts`), not among the messages of the interface, so no other language has them.
 
 ## The check
 

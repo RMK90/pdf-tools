@@ -3,6 +3,7 @@ import { EngineError } from '../engine.ts';
 import { pairBrackets } from './brackets.ts';
 import type { FontName } from './font-set.ts';
 import { fontNamed, type TextFonts } from './fonts.ts';
+import { asOneSign } from './pairs.ts';
 import { directionOf, fitText } from './wrap.ts';
 
 export interface TextStyle {
@@ -118,7 +119,7 @@ function shapeLine(
   return {
     width: right - left,
     glyphs: placed
-      .flatMap((glyph) => oneByOne(fonts, glyph))
+      .flatMap((glyph, at) => oneByOne(fonts, glyph, placed[at + 1]))
       .map(({ font, glyph, text, x, y }) => ({
         font,
         glyph,
@@ -217,20 +218,24 @@ function read(fonts: readonly (readonly [FontName, mupdf.Font])[], page: mupdf.P
 }
 
 /**
- * Some readers turn the letters of a right-to-left glyph that stands for several around, such as
- * those of lam-alef. So the glyph stands for the first, and blanks on top of it for the others.
+ * Some readers turn the letters of a right-to-left glyph that stands for several around, such as those of
+ * lam-alef. So it stands for the one sign that Unicode has for them (docs/studies/arabic-text.md, rule 3).
+ * Without such a sign, or with a vowel mark, it stands for the first, and blanks on top of it for the
+ * others: a mark after the one sign would go to the wrong letter in our own "pdf-to-text".
  */
-function oneByOne(fonts: TextFonts, glyph: Placed): Placed[] {
-  const [first = '', ...others] = glyph.text;
-  if (!glyph.isRtl || others.length === 0) return [glyph];
+function oneByOne(fonts: TextFonts, glyph: Placed, next: Placed | undefined): Placed[] {
+  const hasMark = /^\p{M}/u.test(next?.text ?? '');
+  const text = glyph.isRtl && !hasMark ? asOneSign(glyph.text) : glyph.text;
+  const [first = '', ...others] = text;
+  if (!glyph.isRtl || others.length === 0) return [{ ...glyph, text }];
   const step = advanceOf(fonts, glyph) / (others.length + 1);
   const blank = fontNamed(fonts, glyph.font).font.encodeCharacter(' '.charCodeAt(0));
   return [
     { ...glyph, text: first },
-    ...others.map((text, index) => ({
+    ...others.map((letter, index) => ({
       ...glyph,
       glyph: blank,
-      text,
+      text: letter,
       x: glyph.x + step * (others.length - 1 - index),
     })),
   ];

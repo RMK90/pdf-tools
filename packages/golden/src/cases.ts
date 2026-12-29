@@ -77,6 +77,14 @@ export const typedTexts = [
   { text: 'واحد\nوسطر أطول منه', align: 'end' },
 ] as const;
 
+/** The pairs that are drawn as one letter, beside numbers, a date and Latin words. */
+export const pairTexts = [
+  { text: 'لا يمكن إلغاء الطلب الآن', align: 'start' },
+  { text: 'فلا ولأجل وللإبلاغ وللآباء', align: 'start' },
+  { text: 'الأستاذ Karim Haddad رقم 12345', align: 'start', bold: true },
+  { text: 'بتاريخ 29/12/2026 الإجمالي ١٢٣', align: 'start' },
+] as const;
+
 /** The same page with bold and regular boxes: Arabic, Latin and mixed lines. */
 export const boldTexts = [
   { text: 'الاسم الكامل: محمد بن علي', align: 'start', bold: true },
@@ -247,6 +255,7 @@ export const goldenCases: readonly GoldenCase[] = [
   // Text that people type (docs/tools/add-text.md), on pages of every kind.
   ...['plain', 'structure', 'geometry', 'encrypted-aes-256', 'forms'].map((name) => addText(name)),
   addText('plain', boldTexts, 'bold-plain'),
+  addText('plain', pairTexts, 'pairs-plain'),
   // What the tools with a switch for bold write (docs/tools/stamps.md), in both scripts.
   boldStamp(
     'watermark',
@@ -288,6 +297,7 @@ export const goldenCases: readonly GoldenCase[] = [
       flatten,
     ),
     fill('form-xfa', { name: 'Zoë' }, flatten),
+    fill('forms', { ...filledIn, الاسم: 'علاء الأحمد' }, flatten, 'pairs'),
   ]),
   {
     name: 'crop-turned',
@@ -412,7 +422,7 @@ function boldStamp(
 
 function addText(
   name: string,
-  texts: typeof typedTexts | typeof boldTexts = typedTexts,
+  texts: typeof typedTexts | typeof boldTexts | typeof pairTexts = typedTexts,
   suffix = name,
 ): GoldenCase {
   const colours = [
@@ -459,9 +469,9 @@ function addText(
   };
 }
 
-function fill(name: string, values: FormValues, isFlat: boolean): GoldenCase {
+function fill(name: string, values: FormValues, isFlat: boolean, label = name): GoldenCase {
   return {
-    name: `fill-${isFlat ? 'flat-' : ''}${name}`,
+    name: `fill-${isFlat ? 'flat-' : ''}${label}`,
     operation: { type: 'fill-form', values, flatten: isFlat },
     inputs: inputs([name]),
   };

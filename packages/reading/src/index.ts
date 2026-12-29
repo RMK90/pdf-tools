@@ -5,6 +5,9 @@ import { inReadingOrder } from './order.ts';
 import { asArabic, evidenceIn, isArabic } from './script.ts';
 
 export type { Box, Letter } from './letter.ts';
+export * from './blocks.ts';
+export type { Direction } from './direction.ts';
+export * from './recognised.ts';
 
 /**
  * Text in the order in which it is read, from where the letters stand (SPECS.md 6.4). It knows nothing

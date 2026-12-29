@@ -15,7 +15,8 @@ interface Used {
   readonly entries: Map<string, Entry>;
 }
 
-const RIGHT_TO_LEFT = /[\p{Script=Arabic}\p{Script=Hebrew}]/u;
+/** How far from the end of a letter the next one of its piece can begin, as a share of the size. */
+const NEXT = 0.05;
 
 /** The names of the fonts in the resources. Unlikely to be taken on a page that has its own. */
 const RESOURCE = {
@@ -41,27 +42,41 @@ export class FontSheet {
   }
 
   /** The operators that draw shaped text with its box at the origin. */
-  draw({ glyphs, lines }: ShapedText, size: number): string {
+  draw({ glyphs }: ShapedText, size: number): string {
     const byLine = Map.groupBy(glyphs, ({ line }) => line);
-    return [...byLine].map(([at, own]) => this.#line(own, lines[at] ?? '', size)).join('\n');
+    return [...byLine.values()].map((own) => this.#line(own, size)).join('\n');
   }
 
   /**
-   * Readers guess at the order of a line with right-to-left text, and several guess wrong. Those
-   * that know "ActualText" are told (docs/spikes/S10-text.md).
+   * In the order in which it is read. What goes on to the right, as numbers and Latin words do, is one
+   * piece: placed letter by letter in a line of Arabic, the viewer of Chrome breaks numbers apart. No
+   * "ActualText": Chrome turns each word of it around, and Xpdf numbers and Latin words (docs/tools/stamps.md).
    */
-  #line(glyphs: ShapedText['glyphs'], text: string, size: number): string {
+  #line(glyphs: ShapedText['glyphs'], size: number): string {
     const lines = ['BT'];
+    let piece: { readonly y: number; codes: string; end: number } | undefined;
     let current: FontName | undefined;
-    for (const { font, glyph, text: letters, x, y } of glyphs) {
-      if (font !== current) lines.push(`/${RESOURCE[font]} ${number(size)} Tf`);
+    const end = () => {
+      if (piece !== undefined) lines.push(`${piece.codes}] TJ`);
+      piece = undefined;
+    };
+    for (const { font, glyph, text, x, y } of glyphs) {
+      const code = hex(this.#codeOf(font, glyph, text));
+      const gap = x - (piece?.end ?? Infinity);
+      if (font !== current || piece?.y !== y || Math.abs(gap) > size * NEXT) {
+        end();
+        if (font !== current) lines.push(`/${RESOURCE[font]} ${number(size)} Tf`);
+        piece = { y, codes: `1 0 0 1 ${number(x)} ${number(y)} Tm [<${code}>`, end: x };
+      } else {
+        const back = Math.round((-gap * 1000) / size);
+        piece.codes += `${back === 0 ? '' : String(back)}<${code}>`;
+        piece.end -= (back * size) / 1000;
+      }
       current = font;
-      const code = this.#codeOf(font, glyph, letters);
-      lines.push(`1 0 0 1 ${number(x)} ${number(y)} Tm <${hex(code)}> Tj`);
+      piece.end += (widthOf(fontNamed(this.#fonts, font), glyph) * size) / 1000;
     }
-    const drawn = [...lines, 'ET'].join('\n');
-    if (!RIGHT_TO_LEFT.test(text)) return drawn;
-    return `/Span <</ActualText <feff${codesOf(text)}>>> BDC\n${drawn}\nEMC`;
+    end();
+    return [...lines, 'ET'].join('\n');
   }
 
   /** The fonts used so far, for the resources of what was drawn. */
@@ -99,7 +114,7 @@ function fontObject(
   source: TextFont,
   entries: readonly Entry[],
 ): object {
-  const { font, file, title, stem } = source;
+  const { file, title, stem } = source;
   const glyphs = [...new Set(entries.map(({ glyph }) => glyph))].sort((a, b) => a - b);
   // Plain strings become names of the PDF.
   const name = `${tagOf(glyphs)}+${title}`;
@@ -133,7 +148,7 @@ function fontObject(
     },
     FontDescriptor: descriptor,
     CIDToGIDMap: packed(map),
-    W: [1, entries.map(({ glyph }) => Math.round(font.advanceGlyph(glyph) * 1000))],
+    W: [1, entries.map(({ glyph }) => widthOf(source, glyph))],
   });
   return {
     Type: 'Font',
@@ -144,6 +159,9 @@ function fontObject(
     ToUnicode: packed(lettersOf(entries)),
   };
 }
+
+/** In thousandths of the size, as the file has it. */
+const widthOf = ({ font }: TextFont, glyph: number) => Math.round(font.advanceGlyph(glyph) * 1000);
 
 /** The file of a font with nothing but these glyphs in it, under the numbers they have. */
 function onlyGlyphs({ font }: TextFont, glyphs: readonly number[]): Uint8Array {

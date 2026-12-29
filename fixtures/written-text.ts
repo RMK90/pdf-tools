@@ -21,7 +21,7 @@ export function writtenLines(page: mupdf.Page): string[] {
             lines.push('');
             last = [x, y];
           }
-          if (unicode > 0) lines.push((lines.pop() ?? '') + String.fromCodePoint(unicode));
+          if (unicode > 0) lines.push((lines.pop() ?? '') + lettersOf(unicode));
         },
       });
     },
@@ -34,6 +34,12 @@ export function writtenLines(page: mupdf.Page): string[] {
   }
   return lines;
 }
+
+/** A pair of letters that is drawn as one can stand in the file as one sign, U+FEFB for lam-alef. */
+const lettersOf = (code: number) => {
+  const letter = String.fromCodePoint(code);
+  return /[\uFB50-\uFEFC]/.test(letter) ? letter.normalize('NFKC') : letter;
+};
 
 /** The fonts that the text which a tool put on a page is written with. */
 export function writtenFonts(page: mupdf.PDFPage): string[] {

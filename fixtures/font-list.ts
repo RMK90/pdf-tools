@@ -37,6 +37,19 @@ export function listTable(
   ]);
 }
 
+/**
+ * A "cmap" table that leads from the numbers 1, 2, 3 of a page to signs, and names no letters. LibreOffice
+ * writes such a list, in form 0. This is form 6, which has room for signs beyond 255.
+ */
+export function numberTable(signs: readonly number[]): Uint8Array {
+  const head = [...u16(0), ...u16(1), ...u16(1), ...u16(0), ...u32(12)];
+  const list = [1, signs.length, ...signs].flatMap(u16);
+  return Uint8Array.from([...head, ...u16(6), ...u16(6 + list.length), ...u16(0), ...list]);
+}
+
+/** A "post" table without the names of the signs, as LibreOffice leaves it. */
+export const noNames: Uint8Array = Uint8Array.from([...u32(0x30000), ...Array<number>(28).fill(0)]);
+
 /** A font file with these tables, and nothing else. */
 export function sfnt(tables: Readonly<Record<string, Uint8Array>>): Uint8Array {
   const all = Object.entries(tables);

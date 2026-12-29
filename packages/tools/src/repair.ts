@@ -23,7 +23,6 @@ export const repairArabic: ToolDefinition = {
     stage: 'letters',
     needsMoreEngine: true,
   },
-  stagingOnly: true,
 };
 
 /** Brings back damaged files, see docs/tools/repair.md. */

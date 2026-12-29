@@ -211,12 +211,36 @@ describe('writing', () => {
     expect(writtenLines(pageOf(text, { direction: 'auto' })).join('\n')).toBe(text);
   });
 
-  test('lines with Arabic say what they read as, for readers that take their word for it', () => {
-    const contentOf = (text: string) =>
+  // The viewer of Chrome turns both letters of a pair around, and every word of an "ActualText". No
+  // reader of the tests does, so they look at the file (docs/tools/stamps.md, "Read by other programs").
+  test.each([
+    ['لا', 'FEFB'],
+    ['لأ', 'FEF7'],
+    ['لإ', 'FEF9'],
+    ['لآ', 'FEF5'],
+  ])('the table has one sign for the pair %s', (pair, sign) => {
+    const page = pageOf(`${pair} PDF ب${pair}`).getObject();
+    const table = page.get('Resources', 'Font', 'StampArabic', 'ToUnicode').readStream().asString();
+    const letters = [...table.matchAll(/^<\w{4}> <(\w+)>$/gm)].map(([, code = '']) => code);
+    // Its shape alone and its shape after a letter.
+    expect(letters.filter((code) => code === sign.toLowerCase())).toHaveLength(2);
+    expect(letters).not.toContain('0644');
+  });
+
+  test('a pair with a vowel mark keeps its letters apart, so that the mark stays with its own', () => {
+    expect(shape('لأَب').glyphs.map(({ text }) => text)).toEqual(['ل', 'أ', 'َ', 'ب']);
+  });
+
+  test('numbers and Latin words in Arabic are one piece each, and no line has a label', () => {
+    const draw = (text: string) =>
       new FontSheet(new mupdf.PDFDocument(), fonts).draw(shape(text), 20);
-    const [, code = ''] = /ActualText <([0-9a-f]+)>/.exec(contentOf('لا PDF')) ?? [];
-    expect(Buffer.from(code, 'hex').swap16().toString('utf16le')).toBe('\ufeffلا PDF');
-    expect(contentOf('PDF')).not.toContain('ActualText');
+    const content = draw('بتاريخ 29/12/2026 من PDF');
+    expect(content).not.toContain('ActualText');
+    const pieces = [...content.matchAll(/\[(.*)\] TJ/g)].map(
+      ([, piece = '']) => piece.match(/<\w+>/g)?.length,
+    );
+    expect(pieces).toContain('29/12/2026'.length);
+    expect(pieces).toContain('PDF'.length);
   });
 
   test.each([

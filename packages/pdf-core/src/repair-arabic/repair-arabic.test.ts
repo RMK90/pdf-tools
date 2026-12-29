@@ -64,13 +64,14 @@ describe('the made files', () => {
     ['lost-letter', 3, 5],
     ['apart', 0, 0],
     ['from-right', 7, 7],
+    ['office', 5, 5],
   ])('%s: %i lines are right before, and %i after', async (name, before, after) => {
     const file = made(name);
     expect(rightLines(file)).toBe(before);
     expect(rightLines((await repaired(file)).bytes)).toBe(after);
   });
 
-  test.each(['one-sign', 'shapes', 'no-table-nothing'])(
+  test.each(['one-sign', 'shapes', 'no-table-nothing', 'office-no-table'])(
     '%s: there is nothing to repair',
     (name) => {
       const file = made(name);
@@ -169,10 +170,33 @@ describe('the report', () => {
     expect(examples).toContainEqual({ before: 'لالختبار', after: 'للاختبار', page: 0 });
   });
 
-  test('counts letters that nothing names', () => {
-    const report = reportOf(made('no-table-nothing'));
-    expect(report).toMatchObject({ repairs: 0, examples: [] });
-    expect(report.unreadable).toBeGreaterThan(100);
+  // The second is a font of one byte without names, where the usual names were taken for granted.
+  test.each(['no-table-nothing', 'office-no-table'])(
+    '%s: counts letters that nothing names',
+    (name) => {
+      const report = reportOf(made(name));
+      expect(report).toMatchObject({ repairs: 0, examples: [] });
+      expect(report.unreadable).toBeGreaterThan(100);
+      expect(report.unreadable).toBe(report.letters);
+    },
+  );
+
+  test('a sign that the table of such a font leaves out is counted too', () => {
+    const document = opened(made('office'));
+    const table = document.findPage(0).get('Resources', 'Font', 'F', 'ToUnicode');
+    const text = Buffer.from(table.readStream().asUint8Array()).toString('latin1');
+    // All letters of lam but those in a pair.
+    table.writeStream(text.replace(/^<\w\w> <0644>$/gm, ''));
+    const report = reportOf(document.saveToBuffer('').asUint8Array().slice());
+    expect(report.unreadable).toBeGreaterThan(5);
+    expect(report.unreadable).toBeLessThan(report.letters);
+  });
+
+  test('a font without a table whose encoding names its letters for every reader has none', () => {
+    const document = opened(made('office-no-table'));
+    const font = document.findPage(0).get('Resources', 'Font', 'F');
+    font.put('Encoding', document.newName('WinAnsiEncoding'));
+    expect(reportOf(document.saveToBuffer('').asUint8Array().slice()).unreadable).toBe(0);
   });
 
   test('says when there is no text, and whether there are pictures', () => {

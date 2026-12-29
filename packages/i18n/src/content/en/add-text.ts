@@ -37,7 +37,7 @@ export const addText: LocalContent = {
     ],
     goodToKnow: [
       "You can mix Arabic and English in one line, with digits as 123 or ١٢٣. There's bold, but no italic.",
-      'Added text can be selected and searched. Some programs copy Arabic lines with numbers or spaces out of place.',
+      'Added text can be selected and searched. Firefox copies Arabic words without the spaces between them, and Chrome can break words with vowel marks.',
       'Up to 500 items per file and 1,000 characters per text box.',
     ],
   },
