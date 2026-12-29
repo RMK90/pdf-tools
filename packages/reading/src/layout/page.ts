@@ -355,12 +355,15 @@ function slim(draft: Draft | undefined, at: 0 | -1): TextDraft | undefined {
   return draft?.kind !== 'text' || line === undefined ? undefined : { ...draft, lines: [line] };
 }
 
+/** Letters over a picture of a page: fewer are a stamp or a title, and the page is in the picture. */
+const BEHIND = 100;
+
 /** A picture behind the text of a page: its paper, or the scan that the text was read from. */
 function isBehind(box: Box, { clusters, box: page }: UprightPage): boolean {
   const area = ([left, top, right, bottom]: Box) => (right - left) * (bottom - top);
   if (area(box) < area(page) * 0.5) return false;
   let count = 0;
-  for (const one of clusters) if (isInk(one) && holds(box, one) && ++count > 20) return true;
+  for (const one of clusters) if (isInk(one) && holds(box, one) && ++count >= BEHIND) return true;
   return false;
 }
 

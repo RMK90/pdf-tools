@@ -288,6 +288,16 @@ describe('what stands beside the text', () => {
     expect(own?.sections.flatMap(({ blocks }) => blocks.map(said))).toEqual(['picture']);
   });
 
+  test('a scan with a stamp over it stays, and one below its own text goes', () => {
+    const pictures = [{ picture: 0, box: [0, 0, 500, 800] as Box }];
+    const stamp = line('received on the ninth of May 2019', 100);
+    expect(texts(page(stamp, { pictures }))).toContain('picture');
+    const text = [0, 1, 2, 3].flatMap((at) =>
+      line('words that were read from the scan', 100 + at * 12),
+    );
+    expect(texts(page(text, { pictures }))).not.toContain('picture');
+  });
+
   test('a picture stands between the paragraphs that it stands between', () => {
     const pictures = [{ picture: 0, box: [0, 250, 300, 400] as Box }];
     const letters = [...line('aaaa bbbb.', 200), ...line('cccc dddd.', 420)];
