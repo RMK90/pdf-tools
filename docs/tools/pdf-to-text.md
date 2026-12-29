@@ -6,11 +6,12 @@ How `pdf-to-text` works, and the package that `compare` and later tools share. C
 
 1. **Letters** with their place, size and direction. Text turned by any angle is turned back. Up to two degrees count as straight, for scans.
 2. **Clusters:** marks go to their letter, both letters of one shape (lam-alef) stay together, and shapes (U+FB50 to U+FEFE) become letters.
-3. **Lines** by the height of the baseline, and parts of a line where the gap is wide. Letters more than six times as large as others are never in one line with them, see "Large letters behind the text".
-4. **Columns**, where an upright strip without letters has text on both sides, see "Columns". Otherwise wide gaps are cells of a table, with tabs.
-5. **Direction** of each line: that of the page, unless its own letters clearly say otherwise.
-6. **Order:** what the bidirectional algorithm (UAX #9) did for the eye is undone, for words, numbers, dates, amounts, addresses, percent signs and brackets.
-7. **Language:** fonts such as Arial, Tahoma and Times have one shape for ي and ی, ه and ھ, ك and ک, and most digits. A file then names the wrong one. Letters that only Persian or Urdu use speak for those, ة, إ, أ and the article for Arabic: line by line, and for the whole file where a line says too little.
+3. **Large first letters** go to the first of the lines beside them, see below.
+4. **Lines** by the height of the baseline, and parts of a line where the gap is wide. Letters more than six times as large as others are never in one line with them, see "Large letters behind the text".
+5. **Columns**, where an upright strip without letters has text on both sides, see "Columns". Otherwise wide gaps are cells of a table, with tabs.
+6. **Direction** of each line: that of the page, unless its own letters clearly say otherwise.
+7. **Order:** what the bidirectional algorithm (UAX #9) did for the eye is undone, for words, numbers, dates, amounts, addresses, percent signs and brackets.
+8. **Language:** fonts such as Arial, Tahoma and Times have one shape for ي and ی, ه and ھ, ك and ک, and most digits. A file then names the wrong one. Letters that only Persian or Urdu use speak for those, ة, إ, أ and the article for Arabic: line by line, and for the whole file where a line says too little.
 
 ## How right it is
 
@@ -49,6 +50,18 @@ Six was counted, on all 4,294 pages of the 56 public files:
 - Outside of it a mixed line of PLOS Medicine can be read. In the report of the USGS the dot of a legend stands above its word. Three pages of the NASA scan hold signs without a meaning, before and after.
 - The paragraph of the study on page 7: 29 of 49 words before, 49 of 49 after, and 73 of 73 with the paragraph as it was written anew in S40. On the other eight Arabic pages the correction changed no count.
 - `node scripts/public-files/texts.ts --save=<folder>` keeps the text of all these pages before a change, and `--against=<folder>` shows after it which lines came and went. Each takes well under a minute.
+
+## Large first letters
+
+A letter of three lines stands on the last of them, and its size let it draw the line above into its own. Now it is read at the beginning of the first line beside it (`packages/reading/src/initials.ts`). It counts as one if
+
+- it is two to six times as large as most letters of the page, and no other of its size stands beside it;
+- two lines or more begin beside it: on its right for Latin letters, on its left for Arabic ones, on either side for a sign. A line that also runs over it or under it is not one of them;
+- it is no bracket. The large brackets of forms stand between lines and belong to none.
+
+The gap behind it is a space only after a letter that can be a word: "A boat", but "There". The reader for Word has a rule of its own for this (`withInitials` in `packages/reading/src/layout/page.ts`), which was left as it is.
+
+6 of the 4,294 pages read differently, and each was looked at beside its picture: **5 better, 1 of the same worth, none worse.** Better are PLOS Medicine, page 1, the Data Protection Act, page 15 ("BE IT ENACTED"), and the signs for "Caution" in `f8822`, `f4506t` and `fw4`. Of the same worth is a scan of the NASA, page 27, where a stroke that was taken for a letter goes to the line above. The rule of the reader for Word, tried first, changed 13 pages, and the brackets of `fw4`, `fw7` and `f1040` came on the wrong line.
 
 ## Slanted text
 
@@ -143,7 +156,7 @@ The page of the tool names the first four.
 - Vowel marks: in files that draw a line from the left with its marks first, the engine finds the first mark at the end of the line above.
 - A heading that is half in each language can come in the wrong order: the page does not say which half is first.
 - A small table without lines, with two columns of words, can be read one column after the other. See "Columns".
-- A large first letter, or a large sign in front of several lines, can draw two of those lines into one, with their letters mixed. The reader for Word parts them (`withInitials` in `packages/reading/src/layout/page.ts`), this one does not yet.
+- A large word beside several lines can still draw two of them into one, with their letters mixed. A single large letter does not any more, see "Large first letters".
 - Headers, footers, notes in the margin and merged cells are taken as they stand.
 - Lines are not joined to paragraphs. Nothing on a page says reliably where one ends: short last lines, room between lines and indents all have exceptions, and a wrong join is harder to notice than a line break.
 
