@@ -28,7 +28,8 @@ MuPDF contains HarfBuzz and a bidirectional algorithm. A second shaper would do 
 Since S15 text is written in the order it is read, one block per line, and lines with Arabic also carry
 `ActualText` (D-085). Until then, runs from right to left were written in the order they are seen, and
 the order of mixed lines was wrong in most readers. Fourteen lines (Arabic, Latin, mixed, marks,
-both kinds of digits, brackets) were read back with four readers. Lines that came back exactly as typed:
+both kinds of digits, brackets) were read back with four readers. **S38 could not repeat the numbers for PDFium:**
+see `docs/tools/stamps.md`, "Read by other programs". Lines that came back exactly as typed:
 
 | Reader | Before | Now |
 | --- | --- | --- |

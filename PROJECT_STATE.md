@@ -2,16 +2,16 @@
 
 Living status file. Claude Code updates it at the end of every session. Read it first.
 
-Last updated: 2026-12-29 (after S37)
+Last updated: 2026-12-29 (after S38)
 
 ## Current position
 
 - **Phase:** 1, Browser tools and launch. Approved by the owner while the gate of Phase 0 is still open
-- **Live:** https://www.unseenkit.com, since 2026-12-24, 15:34 UTC. Now from commit 3bff05a, published on 2026-12-28, 22:50 UTC, with ads off, in English, Arabic, Spanish, Portuguese (Brazil), French, German and Italian
+- **Live:** https://www.unseenkit.com, since 2026-12-24, 15:34 UTC. Now from commit 5d2af76, published on 2026-12-29, with ads off, in English, Arabic, Spanish, Portuguese (Brazil), French, German and Italian
 - **Ads:** built and off on the public site. On in test mode on staging (D-103 to D-106)
-- **Last session:** S37, `inspect` and the corrections of `redact` from S36 public, three faults in copies corrected, the first guide, a study of Arabic text (done). Staging runs commit 64b2173, with the corrections of copies and the first guide. The public site does not have either yet
+- **Last session:** S38, five lanes in one night: the first guide and the corrections of `redact` and `pdf-to-text` public, `repair-arabic` on staging, studies of text recognition, Office to PDF and PDF to Word (done). Staging runs commit 219fda1
 - **Checks:** "What runs when" in `docs/TESTING.md`. Last weekly run: red on 2026-12-28, three causes in WebKit. Two are corrected in S36, the stall of 321 ms in `bench:pages` is open: S37 found its place, not its cause. All live checks of the public site: green on 2026-12-27 after the publication, 845 passed, in 8 minutes
-- **Next session:** the planning chat reads the first guide on staging. Then a tool for broken Arabic text, see `docs/studies/arabic-text.md`. Persian is postponed
+- **Next session:** the owner decides on `ActualText` (D-085, `docs/tools/stamps.md`, "Read by other programs") and on the three studies, and the planning chat tries `repair-arabic` on staging. Persian is postponed
 - **Open gate of Phase 0:** the competitor test. Its kit is ready, see `docs/COMPETITOR_TEST.md`. The deployed skeleton is done: staging, see below
 - **Gate for this phase:** every tool meets the definition of done, see `ROADMAP.md`
 
@@ -58,7 +58,8 @@ Last updated: 2026-12-29 (after S37)
 - S34: two PAN rows removed, Arabic sizes in one direction on every ID photo page. `pnpm push:checked` is the only way to push code (D-178). `metadata` now also clears files with a compressed table (D-180). Study of what the engine finds and removes of hidden data: `docs/studies/hidden-data.md`
 - S35: `inspect`, the tool that shows what the pages of a PDF do not show and saves a copy without it, in seven languages, on staging only (D-182, `docs/tools/inspect.md`). Tried on 56 public PDFs, fetched by `scripts/public-files/fetch.ts`. Sixteen tools that promise to remove something open their result again and search it with separate code (D-181, `docs/tools/look-again.md`)
 - S36: a JPG is written by an encoder of our own, never worse than its source (D-183, `docs/tools/images.md`). A large crop on a phone keeps its size, and the strong colours of phone photos stay where the browser can. The checks of D-181 are public. `inspect` finds text under a box that fits tightly, as whole words, says what stays in the file, and offers a copy that keeps the kind that stood in the way (D-184). `redact` leaves the letters beside a box alone
-- S37: `inspect` is public (D-185). What programs note for one another is under "Show all". A copy no longer loses spacing that a page sets back, nor the width of a single letter or space, and in `redact` fonts that share a list of widths keep it (`docs/tools/inspect.md`, "What was lost"). `scripts/public-files/copies.ts` counts copies of the 56 public files. Guides, with the first one on staging (D-186, `docs/GUIDES.md`). Study: `docs/studies/arabic-text.md`
+- S37: `inspect` is public (D-185). What programs note for one another is under "Show all". A copy no longer loses spacing that a page sets back, nor the width of a single letter or space, and in `redact` fonts that share a list of widths keep it (`docs/tools/inspect.md`, "What was lost"). `scripts/public-files/copies.ts` counts copies of the 56 public files. Guides, with the first one (D-186, `docs/GUIDES.md`). Study: `docs/studies/arabic-text.md`
+- S38: the first guide is public. `redact` also compares the look of pages without a box (D-189), and `pdf-to-text` no longer mixes lines with large letters behind them. `repair-arabic`, in English and Arabic, on staging only (D-187, D-188, `docs/tools/repair-arabic.md`). Studies, nothing built: `docs/studies/ocr.md`, `docs/studies/office-to-pdf.md`, `docs/studies/pdf-to-word.md`
 
 ## Tools against the definition of done
 
@@ -96,7 +97,8 @@ The criteria are those of `SPECS.md` 11.2.
 | `bates` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above |
 | `compare` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above |
 | `redact` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above |
-| `inspect` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above. On staging only |
+| `inspect` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above |
+| `repair-arabic` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above. On staging only, in English and Arabic. No person has read its Arabic texts yet |
 
 ## In progress
 
@@ -106,7 +108,7 @@ Nothing.
 
 | Session | Scope |
 | --- | --- |
-| S37 | `inspect` public, after the planning chat has tried it again. After that Persian, when the owner says so, then Urdu and Simplified Chinese. Offline use is steps 2 to 5 of the plan in `docs/sessions/S25-report.md`. Waiting: the reading of the new Arabic texts, a test on real phones, and approval by Google, then the steps in `docs/LAUNCH.md`, "When ads start" |
+| S39 | Whatever the owner chooses from S38: Arabic that our tools write copied rightly in Chrome (ready, needs a change of D-085), `repair-arabic` public, then text recognition, PDF to Word or Office to PDF. After that Persian, when the owner says so, then Urdu and Simplified Chinese. Offline use is steps 2 to 5 of the plan in `docs/sessions/S25-report.md`. Waiting: the reading of the Arabic texts, a test on real phones, and approval by Google, then the steps in `docs/LAUNCH.md`, "When ads start" |
 
 ### Candidates from the keyword research
 
@@ -211,11 +213,12 @@ See `DECISIONS.md`, section Pending.
 - The Windows build of WebKit cannot create OPFS files in tests, so that check finds nothing there to protect.
 - Chromium's emulation of a phone's screen density lays out frames of other origins too narrow. The mobile test profile uses density 1. Checked with a real density: not a fault of the site.
 - Cloudflare adds `NEL` and `Report-To` headers on workers.dev, so some browsers report failed connections to it. It cannot be turned off there, and stays on for the public site too (D-101). The privacy page says so.
+- `pdf-to-text` mixes two columns when one of them begins with a short heading (`columnsFrom`, `packages/reading/src/lines.ts`), and text slanted by the matrix of its page loses its spaces. Found in S38. A finder that gets the columns right is in `scripts/spikes/word/columns.ts`.
 - Cropping hides and does not delete. The pages say so. `redact` deletes.
 - Filling in a form of both kinds (AcroForm and XFA) removes its XFA part. A form of XFA alone cannot be filled in. See `docs/tools/signing.md`.
 - The engine alone gives Arabic text in the wrong order. `packages/reading` puts it right for `pdf-to-text` and `compare`, measured on made-up files only. What stays wrong is in `docs/tools/pdf-to-text.md`.
 - Safari before 16.4 has no canvas in workers. There the page stands still for about 3 seconds while a PNG of 12 megapixels is made.
-- Text that our tools write is in reading order in the file, but programs that copy it guess the order anew. PDFium (Chrome) turns brackets around in Arabic lines, pdf.js (Firefox) drops spaces between Arabic words, and MuPDF reverses Arabic-Indic digits. See `docs/spikes/S10-text.md`.
+- Text that our tools write is in reading order in the file, but programs that copy it guess the order anew. **In Chrome most Arabic words that our tools write are copied with their letters in reverse** (S38, `docs/tools/stamps.md`): the correction is ready and changes D-085. PDFium also turns brackets around in Arabic lines, pdf.js (Firefox) drops spaces between Arabic words, and MuPDF reverses Arabic-Indic digits. See `docs/spikes/S10-text.md`.
 - The white background of `add-text` covers and does not delete. The tool and its page say so.
 - Live checks can fail when one request to workers.dev is lost. After S12 part C, one page had no address in its tool frame: the only script of that page had not arrived. S13 reproduced the exact picture on staging by dropping that request, by answering it with a 503 and with the wrong type. Ruled out: a message lost in the handshake (it never began), and a frame that is ready before the page listens (the page listens first, then sets the address; the script of the frame runs before its load event). Visitors now get "Try again" (D-075). Which of the three it was cannot be told: repeating a run on GitHub deletes its recording, so start a new run instead.
 - Playwright's WebKit on Windows rarely stops drawing a page for 10 seconds or more, and the test that waits for it fails. Seen once in S10 and three times in S12, always while the test had the browser offline. The recording shows the tool in view, with nothing going on. 320 repeats of the same tests passed, and CI on Linux never showed it, so the cause is not known. Seen again in S14, in the measurement of pictures, which waits for a drawn page for five seconds at most and then goes on. Such a deployment stops and can be started again.
@@ -285,3 +288,4 @@ Filled in once the test library has files.
 | S35 | 2026-12-28 | s35-inspect, s35-report | Done: `inspect` on staging only, and a check of their own result in sixteen tools, not yet public. Corpus criterion pending |
 | S36 | 2026-12-28 | s36-pictures, s36-inspect, s36-report | Done: pictures keep their quality, public. Corrections to `inspect` and `redact`, on staging only. Corpus criterion pending |
 | S37 | 2026-12-29 | s37-inspect-public, s37-spacing, s37-guide | Done: `inspect` public, faults in copies corrected, the first guide on staging, a study of broken Arabic text. Corpus criterion pending |
+| S38 | 2026-12-29 | s38-guide-public, s38-a-corrections, s38-b-repair-arabic, s38-studies, s38-report | Done: the first guide and two corrections public, `repair-arabic` on staging, three studies. The Arabic that our own tools write waits for the owner. Corpus criterion pending |
