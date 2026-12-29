@@ -32,10 +32,10 @@
               "confidence": 0.93
             },
             {
-              "text": "10/1/1١18",
+              "text": "١٥/٠١/٢٠١٤",
               "box": [358.87, 75.6, 411.42, 85.68],
               "direction": "ltr",
-              "confidence": 0.25
+              "confidence": 0.99
             },
             {
               "text": "وزارها",
@@ -44,10 +44,10 @@
               "confidence": 0.9
             },
             {
-              "text": "8/01\"",
+              "text": "٣٤٨٢",
               "box": [289.76, 76.68, 319.64, 86.04],
               "direction": "ltr",
-              "confidence": 0
+              "confidence": 1
             },
             {
               "text": "شخصا",
@@ -68,10 +68,10 @@
               "confidence": 0.96
             },
             {
-              "text": "1١18",
+              "text": "٢٠١٤",
               "box": [181.06, 76.68, 202.65, 85.68],
               "direction": "ltr",
-              "confidence": 0.61
+              "confidence": 1
             },
             {
               "text": "وحده",
@@ -93,10 +93,10 @@
               "confidence": 0.91
             },
             {
-              "text": "/101",
+              "text": "٢٧",
               "box": [474.42, 111.23, 488.45, 120.23],
               "direction": "ltr",
-              "confidence": 0.13
+              "confidence": 1
             },
             {
               "text": "من",
@@ -117,10 +117,10 @@
               "confidence": 0.93
             },
             {
-              "text": "719",
+              "text": "٦٩",
               "box": [371.83, 111.23, 383.71, 120.23],
               "direction": "ltr",
-              "confidence": 0.82
+              "confidence": 1
             },
             {
               "text": "لسنة",
@@ -129,10 +129,10 @@
               "confidence": 0.89
             },
             {
-              "text": "/190",
+              "text": "١٩٥٨",
               "box": [310.28, 111.23, 335.47, 120.59],
               "direction": "ltr",
-              "confidence": 0.75
+              "confidence": 1
             }
           ]
         },
@@ -160,10 +160,10 @@
               "confidence": 0.92
             },
             {
-              "text": "...8/8",
-              "box": [413.22, 145.43, 441.66, 154.79],
+              "text": "٤٨٠٠٠",
+              "box": [411.78, 145.07, 442.02, 157.31],
               "direction": "ltr",
-              "confidence": 0.62
+              "confidence": 0.53
             },
             {
               "text": "كتاب؛",
@@ -178,10 +178,10 @@
               "confidence": 0.91
             },
             {
-              "text": "110٠",
+              "text": "٦١٥٠",
               "box": [324.68, 145.43, 346.27, 154.43],
               "direction": "ltr",
-              "confidence": 0.76
+              "confidence": 1
             },
             {
               "text": "كتابا",
@@ -227,10 +227,10 @@
               "confidence": 0.92
             },
             {
-              "text": "9",
+              "text": "٩",
               "box": [390.91, 179.99, 395.95, 188.99],
               "direction": "ltr",
-              "confidence": 0.93
+              "confidence": 1
             },
             {
               "text": "حتى",
@@ -245,10 +245,10 @@
               "confidence": 0.91
             },
             {
-              "text": "اا",
+              "text": "٢١",
               "box": [308.12, 179.99, 317.48, 188.99],
-              "direction": "rtl",
-              "confidence": 0.51
+              "direction": "ltr",
+              "confidence": 1
             },
             {
               "text": "في",

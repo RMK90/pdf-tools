@@ -1,4 +1,8 @@
 import { UNREAD_LIMIT, type RecognisedPage } from '@pdf-tools/reading';
+import { seenIn, unpackedNet, type Net } from './digit-net.ts';
+import { stripOf } from './digit-strip.ts';
+import { digitWeights } from './digit-weights.ts';
+import { withEasternNumbers } from './digits.ts';
 import { withNumbersReadAgain } from './numbers.ts';
 import { recognisedPage, typedText } from './page.ts';
 import { dpiOf, evenLight, greyOf, type Drawn, type Grey } from './picture.ts';
@@ -44,11 +48,7 @@ export function readPage(
   const first = attempt(grey);
   const second = first.unread > UNREAD_LIMIT ? attempt(even) : first;
   const best = second.unread < first.unread ? second : first;
-  const lines = engine.canReadNumbers
-    ? withNumbersReadAgain(best.lines, { picture: even, slant: best.slant }, (cut) =>
-        engine.readNumber(cut, dpi),
-      )
-    : best.lines;
+  const lines = engine.canReadNumbers ? withNumbers(engine, best, even, dpi) : best.lines;
   return recognisedPage(lines, {
     page,
     size,
@@ -58,6 +58,21 @@ export function readPage(
     language,
   });
 }
+
+/** Both readers of numbers in Arabic lines: that of ٠ to ٩, then the one of 0 to 9 for what is left. */
+function withNumbers(engine: Tesseract, { lines, slant }: Attempt, picture: Grey, dpi: number) {
+  digits ??= unpackedNet(digitWeights);
+  const net = digits;
+  const page = { picture, slant };
+  const known = new Set(lines.flatMap(({ words }) => words));
+  return withNumbersReadAgain(
+    withEasternNumbers(lines, page, (cut, line) => seenIn(net, stripOf(cut, line))),
+    page,
+    (cut) => engine.readNumber(cut, dpi),
+    (word) => !known.has(word),
+  );
+}
+let digits: Net | undefined;
 
 /** Of all words together, from 0 to 100. Upright pages had 71 and more, poor ones too, others 51 at most. */
 const UPRIGHT = 60;

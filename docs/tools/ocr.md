@@ -46,7 +46,7 @@ Several pictures become one PDF first, with the code of `images-to-pdf` and its 
 
 ## Arabic numbers
 
-٠ to ٩ are often read wrong. One line says so in the panel, whenever Arabic is chosen. It stands in one place, to be taken out easily: the component `ArabicDigits` in `scan.tsx`, and `says.digits` in the texts.
+A small reader of our own reads ٠ to ٩ since S40 (`docs/studies/arabic-digits.md`). On clean pages about one such number in four is still wrong or missing, on poor scans one in two. So one line in the panel says that they are often read wrong, whenever Arabic is chosen. It stands in one place, to be taken out easily: the component `ArabicDigits` in `scan.tsx`, and `says.digits` in the texts.
 
 ## Words it never uses
 
