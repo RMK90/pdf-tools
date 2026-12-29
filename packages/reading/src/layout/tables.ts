@@ -2,7 +2,7 @@ import type { Cell, PictureBlock, Table } from '../blocks.ts';
 import type { Box } from '../letter.ts';
 import type { ObjectDraft } from './drafts.ts';
 import { cellBlocks, directionOf, isRtlTable } from './blocks.ts';
-import type { GridTable } from './grids.ts';
+import type { Grid, GridTable } from './grids.ts';
 import type { Later } from './later.ts';
 import { groupOf, isInk, type Line } from './lines.ts';
 import { paragraphsOf, partsBelow } from './paragraphs.ts';
@@ -105,6 +105,7 @@ export interface TaggedCell {
 export function taggedTable(
   rows: readonly (readonly TaggedCell[])[],
   isRtlPage: boolean,
+  grids: readonly Grid[] = [],
 ): Table | undefined {
   const lines = rows.flat().flatMap((cell) => cell.lines);
   const isRtl = isRtlTable(lines, isRtlPage);
@@ -158,7 +159,7 @@ export function taggedTable(
   return {
     kind: 'table',
     direction: directionOf(isRtl),
-    columns: sharesOf(places, isRtl),
+    columns: drawnShares(places, isRtl, grids) ?? sharesOf(places, isRtl),
     rows: out,
     headRows: heads < 0 ? 0 : heads,
   };
@@ -191,6 +192,28 @@ function isPast(
   const middle = ([left, , right]: Box) => (left + right) / 2;
   const [own, one, other] = [middle(box), middle(here), middle(next)];
   return Math.abs(own - other) < Math.abs(own - one) && (isRtl ? own < one : own > one);
+}
+
+/** How wide the columns are, from the lines between them, if the page has one for each. */
+function drawnShares(
+  places: readonly (Box | undefined)[],
+  isRtl: boolean,
+  grids: readonly Grid[],
+): number[] | undefined {
+  const boxes = places.filter((box) => box !== undefined);
+  const middles = boxes.map(([left, top, right, bottom]) => [
+    (left + right) / 2,
+    (top + bottom) / 2,
+  ]);
+  const grid = grids.find(
+    ({ xs, box: [left, top, right, bottom] }) =>
+      xs.length === places.length + 1 &&
+      middles.every(([x = 0, y = 0]) => x > left && x < right && y > top && y < bottom),
+  );
+  if (grid === undefined || boxes.length === 0) return undefined;
+  const widths = grid.xs.slice(1).map((x, at) => x - (grid.xs[at] ?? 0));
+  const sum = sumOf(widths);
+  return (isRtl ? widths.toReversed() : widths).map((width) => width / sum);
 }
 
 /** How wide the columns are, from where their texts begin. */

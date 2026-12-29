@@ -2,6 +2,7 @@ import type { Cluster } from '../clusters.ts';
 import type { Box } from '../letter.ts';
 import { rowsOf } from '../lines.ts';
 import type { Draft, TextDraft } from './drafts.ts';
+import type { Grid } from './grids.ts';
 import { labelOf } from './labels.ts';
 import type { Later } from './later.ts';
 import {
@@ -72,6 +73,7 @@ export function fromTags(
   clusters: readonly Cluster[],
   isRtlPage: boolean,
   isAtEdge: (box: Box) => boolean,
+  grids: readonly Grid[],
   later: Later,
 ): Tagged {
   const finder = new Finder(clusters);
@@ -235,7 +237,7 @@ export function fromTags(
       );
       const boxes = read.flat().flatMap(({ box }) => (box === undefined ? [] : [box]));
       if (boxes.length === 0) return [];
-      const block = taggedTable(read, isRtlPage);
+      const block = taggedTable(read, isRtlPage, grids);
       if (block !== undefined) return [{ kind: 'object', block, box: around(boxes) }];
       return read.flatMap((row): Draft[] => {
         const line = rowOf(
