@@ -1,74 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import {
-  blocksProblems,
-  readBlocks,
-  textOfBlock,
-  type Block,
-  type DocumentBlocks,
-  type PageParts,
-  type StyledLetter,
-  type Tag,
-} from '../src/index.ts';
-
-type Box = readonly [left: number, top: number, right: number, bottom: number];
-
-/** Letters ten points wide and high, from the left or, for Arabic, from the right edge at 500. */
-function line(
-  text: string,
-  top: number,
-  from = 0,
-  isRtl = false,
-  look: Partial<StyledLetter> = {},
-): StyledLetter[] {
-  const size = look.size ?? 10;
-  return Array.from(text).map((letter, at): StyledLetter => {
-    const left = isRtl ? 500 - from - (at + 1) * size : from + at * size;
-    return {
-      text: letter,
-      left,
-      right: left + size,
-      top,
-      bottom: top + size,
-      baseline: top + size * 0.8,
-      size,
-      turn: 0,
-      isFirst: at === 0,
-      isBold: false,
-      isItalic: false,
-      colour: '000000',
-      ...look,
-    };
-  });
-}
-const page = (letters: StyledLetter[], more: Partial<PageParts> = {}): PageParts => ({
-  width: 500,
-  height: 800,
-  letters,
-  rules: [],
-  dots: [],
-  pictures: [],
-  hasFields: false,
-  ...more,
-});
-const PICTURE = { type: 'image/png', bytes: new Uint8Array([1]), width: 1, height: 1 } as const;
-function read(...pages: PageParts[]): DocumentBlocks {
-  const document = readBlocks(pages, new Map([[0, PICTURE]]));
-  expect(blocksProblems(document)).toEqual([]);
-  return document;
-}
-const blocksOf = (...pages: PageParts[]): Block[] =>
-  read(...pages).pages.flatMap(({ sections }) => sections.flatMap(({ blocks }) => [...blocks]));
-const said = (block: Block): string =>
-  block.kind === 'list'
-    ? block.items
-        .map((item) => `item ${item.label} ${item.runs.map(({ text }) => text).join('')}`)
-        .join('\n')
-    : block.kind === 'table'
-      ? `table ${block.rows.map((row) => row.map(({ blocks }) => blocks.map(textOfBlock).join('/')).join(' | ')).join('\n')}`
-      : block.kind === 'picture'
-        ? 'picture'
-        : `${block.kind}: ${textOfBlock(block)}`;
-const texts = (...pages: PageParts[]) => blocksOf(...pages).map(said);
+import type { Tag } from '../src/index.ts';
+import { blocksOf, line, page, read, said, texts, type Box } from './pages.ts';
 
 const WIDE = 'aaaa bbbb cccc dddd eeee ffff gggg hhhh';
 
@@ -135,6 +67,24 @@ describe('paragraphs', () => {
     expect(texts(page(letters))).toEqual([
       'paragraph: Paaa bbbb cccc dddd eeee ffff gggg hh iiii jjjj kkkk llll mmmm nnnn oooo p qqqq rrrr ssss tttt uuuu vvvv wwww x yyyy zzzz aaaa bbbb cccc dddd eeee ffff',
     ]);
+  });
+
+  test('a narrow space that the file has parts two words, unless all letters stand as far apart', () => {
+    /** Letters nine points wide with this room between them, and spaces with that. */
+    const narrow = (text: string, apart: number, blank: number) => {
+      let left = 0;
+      return line(text, 200).map((letter) => {
+        const isBlank = letter.text === ' ';
+        const own = { ...letter, left, right: left + (isBlank ? blank : 9) };
+        left = own.right + (isBlank ? 0 : apart);
+        return own;
+      });
+    };
+    expect(texts(page(narrow('aaaa bbbb cccc', 0, 1)))).toEqual(['paragraph: aaaa bbbb cccc']);
+    // Some files write a space inside of words. There the room says more than the file.
+    expect(texts(page(narrow('aaaa bbbb cccc', 0.8, 0.3)))).toEqual(['paragraph: aaaabbbbcccc']);
+    // No Arabic word begins with this letter, so the space stands for one that the font lost.
+    expect(texts(page(narrow('ة بيتك دار', 0, 1)))).toEqual(['paragraph: راد كتيبة']);
   });
 
   test('one that goes on over the page says so, and stays on its page', () => {
@@ -216,6 +166,48 @@ describe('tables', () => {
     expect(table && said(table)).toBe('table اب | جد\nهو | 12');
   });
 
+  test('a number in an Arabic cell is read as it is seen, with its sign and its parts', () => {
+    const cell = (seen: string, y: number) =>
+      line(seen, y, 200 - seen.length * 10).map((one, at) => ({ ...one, isFirst: at === 0 }));
+    const rules = [200, 230, 260, 290, 320, 350, 380, 410, 440].map((y): Box => [
+      100,
+      y,
+      500,
+      y + 1,
+    ]);
+    const sides = [100, 300, 499].map((x): Box => [x, 200, x + 1, 441]);
+    const seen = ['8%', '%9', '1 625.1', '-2.8', '5-', '8% - 10%', '310.20', '3 518\u201A7'];
+    const letters = seen.flatMap((text, at) => [
+      ...line('اب', 210 + at * 30, 10, true),
+      ...cell(text, 210 + at * 30),
+    ]);
+    const [table] = blocksOf(page(letters, { rules: [...rules, ...sides] }));
+    if (table?.kind !== 'table') throw new Error('No table');
+    const cells = table.rows.map((row) => row[1]?.blocks[0]);
+    const runs = cells.map((block) => (block?.kind === 'paragraph' ? block.runs : []));
+    expect(runs.map((own) => own.map(({ text }) => text).join(''))).toEqual([
+      '8%',
+      '9%',
+      '1 625.1',
+      '-2.8',
+      '-5',
+      '10% - 8%',
+      '310.20',
+      '3 518\u201A7',
+    ]);
+    // What runs from the left says so, or Word would turn it around again.
+    expect(runs.map((own) => own.map(({ direction }) => direction).join(' '))).toEqual([
+      'ltr',
+      'rtl',
+      'ltr',
+      'ltr',
+      'rtl',
+      'ltr rtl ltr',
+      'rtl',
+      'ltr',
+    ]);
+  });
+
   test('one with lines between its rows only is text with tabs, and the page says so', () => {
     const rules = [200, 240, 280, 320].map((y): Box => [0, y, 400, y + 1]);
     const letters = [200, 240, 280].flatMap((y) => [
@@ -294,6 +286,16 @@ describe('what stands beside the text', () => {
     const [own] = read(page([], { pictures })).pages;
     expect(own?.notes).toEqual(['picture-only']);
     expect(own?.sections.flatMap(({ blocks }) => blocks.map(said))).toEqual(['picture']);
+  });
+
+  test('a scan with a stamp over it stays, and one below its own text goes', () => {
+    const pictures = [{ picture: 0, box: [0, 0, 500, 800] as Box }];
+    const stamp = line('received on the ninth of May 2019', 100);
+    expect(texts(page(stamp, { pictures }))).toContain('picture');
+    const text = [0, 1, 2, 3].flatMap((at) =>
+      line('words that were read from the scan', 100 + at * 12),
+    );
+    expect(texts(page(text, { pictures }))).not.toContain('picture');
   });
 
   test('a picture stands between the paragraphs that it stands between', () => {

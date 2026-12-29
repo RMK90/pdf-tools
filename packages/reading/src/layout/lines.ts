@@ -1,9 +1,11 @@
 import type { Cluster } from '../clusters.ts';
 import type { Box } from '../letter.ts';
-import { isMostlyRtl, isRtlLine, rowsOf, type Row } from '../lines.ts';
-import { inReadingOrder, withBracketsMeant } from '../order.ts';
+import { isMostlyRtl, isRtlLine, type Row } from '../lines.ts';
+import { withBracketsMeant } from '../order.ts';
 import { kindOf } from '../script.ts';
+import { partInOrder } from './numbers.ts';
 import { around, boxOf, mostCommon, sizeKey, type StyledLetter } from './parts.ts';
+import { rowsOf } from './spaces.ts';
 
 /** A line of text in the order in which it is read. */
 export interface Line {
@@ -38,7 +40,7 @@ export interface RowGroup {
 export function linesOf(groups: readonly RowGroup[]): Line[][] {
   const ordered = groups.map(({ rows, isRtl }) =>
     rows.map((parts) => {
-      const cells = parts.map((part) => inReadingOrder(part, isRtlLine(part, isRtl)));
+      const cells = parts.map((part) => partInOrder(part, isRtlLine(part, isRtl)));
       return isRtl ? cells.reverse() : cells;
     }),
   );

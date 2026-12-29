@@ -41,7 +41,7 @@ A file without text to edit gives no Word file, only the reason and the way to `
 - What the reader and the writer cannot do is in their documents. The page names what people meet most: headers, footers and page numbers, links, comments, charts drawn with lines.
 - A Word file has no password, also when the PDF needed one to open. The page says so.
 - The check does not see a wrong order. The page says that too.
-- **The check misses some doubled text.** When the second drawing of a word lies more than a tenth of its size beside the first, both count as letters of the PDF, and Word gets "ppeerrggaalloonn" without a word about it. Found on three pages of the public files: EIA outlook 19, USGS fact sheet 1, IPCC summary 28. The cure belongs in the reader (`packages/reading`).
+- Text that a PDF draws twice, a little apart, was twice in Word at first, and the check missed some of it. The reader cures that since S40 (`packages/pdf-core/src/blocks/drawn-twice.ts`).
 - An image with 21 to 99 letters over it is left out by the reader as the paper of the text. The page counts as a scan, so it is named, but the image is not in the Word file.
 
 ## Words
@@ -50,8 +50,16 @@ A test holds what the texts never say, in every language: the same look, identic
 
 ## What was tried
 
-All 56 public files, 4,294 pages (S40): 55 became a Word file, and one, which is only scans, gave none. What was said before the work was what the work found, page by page, in all of them. The check named 35 pages in six files. In four of them the cause is text that the PDF draws twice, which stays twice in Word: «ففيي» for «في» in a heading, a page number in the text, the labels of charts. In the other two, 11 pages, we did not find it: IRS Publication 17, and an old scan with a text layer (NTRS). On 606 pages a table became text. `python-docx` opens all 55.
+All 56 public files, 4,294 pages, with `node scripts/public-files/word.ts`, in about a minute (S40, with the tables and the doubled text of the same session): 55 became a Word file, and one, which is only scans, gave none. The check named 19 pages in six files: NTRS (an old scan with a text layer) 6, IRS Publication 17 5, the Financial Stability Report 3, EIA outlook 2, FAO ca9692ar 2 and cb4474ar 1. We did not look for the cause of each. On 492 pages a table became text. `python-docx` opens all 55.
 
 `cb4474ar` (240 pages) and `pub-450` went through the tool in a browser, and `python-docx` opens both. **No file has been opened in Word yet.**
 
 Tests: `packages/pdf-core/src/docx/from-pdf.test.ts`, the golden cases `word-*`, `e2e/pdf-to-word.spec.ts`. The file for all of them: `fixtures/word.ts`, with one page for each thing that a Word file cannot take. Timing: `pnpm bench:tools pdf-to-word`.
+
+| Work in ms, alone on the computer (S40) | 10 MB | 100 MB | 2,000 pages |
+| --- | --- | --- | --- |
+| Chromium | 2,393 | 20,416 | 9,871 |
+| Firefox | 2,464 | 21,139 | 15,810 |
+| WebKit | 2,654 | 22,762 | 12,597 |
+
+Engine memory for 200 MB: 143 MB. Longest stall: 56 ms.

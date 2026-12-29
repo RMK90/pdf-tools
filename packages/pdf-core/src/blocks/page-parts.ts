@@ -1,6 +1,7 @@
 import type * as mupdf from 'mupdf';
 import type { Box, PageParts, PlacedPicture, StyledLetter } from '@pdf-tools/reading';
 import { lettersOfLine, type Drawn } from '../text/letters.ts';
+import { drawnOnce } from './drawn-twice.ts';
 import type { PictureStore } from './pictures.ts';
 import { tagsOf, type TagSource } from './tags.ts';
 
@@ -117,7 +118,7 @@ function drawn(page: mupdf.PDFPage, bounds: mupdf.Rect, pictures: PictureStore) 
   const letters = lines
     .flatMap(lettersOfLine)
     .map((letter, at): StyledLetter => ({ ...letter, ...(looks[at] ?? PLAIN) }));
-  return { letters, rules, dots, placed };
+  return { letters: drawnOnce(letters), rules, dots, placed };
 }
 const PLAIN = { isBold: false, isItalic: false, colour: '000000' };
 

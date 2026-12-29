@@ -71,7 +71,7 @@
         842
       ],
       "rotation": 0,
-      "text": "Month\nVisitors\nBooks\n\nMarch\n4210\n812\n\nApril\n3975\n790\n\nMay\n4102\n805\n\nJune\n3880\n761\n\nThe rooms were open in all of these months, and this is what was counted at the door.",
+      "text": "Day\nRoom\nWho comes\n\nMonday\nReading room\nSchools\n\nTuesday\nGarden room\nParents\n\nThursday\nReading room\nStudents\n\nFriday\nHall\nEveryone\n\nThe rooms were open in all of these months, and this is who came on which day.",
       "links": {
         "internal": 0,
         "external": 0
@@ -172,12 +172,12 @@
     "The oldest book of the library was printed in the year 1602 and came from a house at the harbour that no longer stands.",
     "It can be seen on the last Friday of every month, when the rooms in the cellar are open to all people who ask for it at the desk.",
     "page 3",
-    "The rooms were open in all of these months, and this is what was counted at the door.",
-    "Month\tVisitors\tBooks",
-    "March\t4210\t812",
-    "April\t3975\t790",
-    "May\t4102\t805",
-    "June\t3880\t761",
+    "The rooms were open in all of these months, and this is who came on which day.",
+    "Day\tRoom\tWho comes",
+    "Monday\tReading room\tSchools",
+    "Tuesday\tGarden room\tParents",
+    "Thursday\tReading room\tStudents",
+    "Friday\tHall\tEveryone",
     "page 4",
     "Ask for a card of the library with this page, and leave it at the desk. Your name:",
     "page 6",

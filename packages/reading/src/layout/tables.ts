@@ -6,7 +6,7 @@ import type { Grid, GridTable } from './grids.ts';
 import type { Later } from './later.ts';
 import { groupOf, isInk, type Line } from './lines.ts';
 import { paragraphsOf, partsBelow } from './paragraphs.ts';
-import { holdsBox, type PlacedPicture } from './parts.ts';
+import { around, holdsBox, type PlacedPicture } from './parts.ts';
 
 export const pictureBlock = ({ picture, box, description }: PlacedPicture): PictureBlock => ({
   kind: 'picture',
@@ -29,6 +29,11 @@ function inCell(
   );
   return [...cellBlocks(drafts), ...pictures.map(pictureBlock)];
 }
+/** Lines that all fill their cell are one paragraph. */
+function asOne(lines: readonly Line[]): Line[] {
+  const [left, , right] = around(lines.map(({ box }) => box));
+  return lines.map((line) => ({ ...line, box: [left, line.box[1], right, line.box[3]] }));
+}
 /** The text of a cell keeps the same room at both of its sides. */
 function inset(lines: readonly Line[], [start, end]: readonly [number, number]) {
   const starts = lines.map(({ box, isRtl }) => (isRtl ? -box[2] : box[0]));
@@ -37,9 +42,9 @@ function inset(lines: readonly Line[], [start, end]: readonly [number, number]) 
   return [start + room, Math.max(own, end - Math.min(room, (end - start) * 0.1))] as const;
 }
 
-/** A table with lines around every cell. Call the answer when the lines have been read. */
+/** A table whose cells are known, by lines or by their places. Call the answer when the lines have been read. */
 export function ruledTable(
-  { box, widths, rows, cells }: GridTable,
+  { box, widths, rows, cells, headRows }: GridTable,
   isRtlPage: boolean,
   pictures: readonly PlacedPicture[],
   later: Later,
@@ -67,18 +72,20 @@ export function ruledTable(
           columnSpan: cell.columnSpan,
           rowSpan: cell.rowSpan,
           blocks: inCell(
-            lines,
+            cell.isOneText === true ? asOne(lines) : lines,
             cell.box,
             cell.columnSpan > 1,
             pictures.filter((picture) => holdsBox(cell.box, picture.box)),
           ),
         }));
       }),
-      headRows: headRowsOf(
-        Array.from({ length: rows }, (_, row) =>
-          read.filter(({ cell }) => cell.row === row).flatMap(({ lines }) => lines),
+      headRows:
+        headRows ??
+        headRowsOf(
+          Array.from({ length: rows }, (_, row) =>
+            read.filter(({ cell }) => cell.row === row).flatMap(({ lines }) => lines),
+          ),
         ),
-      ),
     };
     return { kind: 'object', block, box };
   };

@@ -105,7 +105,7 @@ const runsOf = (text: string, isArabic: boolean): Run[] =>
       }))
     : [{ text, dir: 'ltr' }];
 
-const hex4 = (value: number) => value.toString(16).toUpperCase().padStart(4, '0');
+export const hex4 = (value: number) => value.toString(16).toUpperCase().padStart(4, '0');
 
 export function blocksPdf({ isArabic, isTagged }: BlocksOptions): Uint8Array<ArrayBuffer> {
   const pdf = new PdfBuilder();
@@ -269,7 +269,7 @@ function pictureObject(): [body: string, data: Uint8Array] {
 }
 
 /** Every sign is half as wide as it is high. The font is not embedded, as in "generateArabicPdf". */
-function fontObject(pdf: PdfBuilder, glyphs: readonly string[], name: string): string {
+export function fontObject(pdf: PdfBuilder, glyphs: readonly string[], name: string): string {
   const entries = glyphs.map((glyph, at) => {
     const letters = Array.from(glyph.normalize('NFKC'), (letter) => hex4(letter.charCodeAt(0)));
     return `<${hex4(at + 1)}> <${letters.join('')}>`;

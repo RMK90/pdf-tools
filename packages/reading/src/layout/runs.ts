@@ -3,11 +3,14 @@ import type { Cluster } from '../clusters.ts';
 import { directionProblem, type Direction } from '../direction.ts';
 import { kindOf } from '../script.ts';
 import { isInk, styleOf, type Line } from './lines.ts';
+import { isInNumber } from './numbers.ts';
 import { sizeKey } from './parts.ts';
 
 interface Sign {
   readonly text: string;
   readonly from: Cluster;
+  /** Part of a number that runs from the left, and says nothing of the signs around it. */
+  readonly isNumber?: true;
   direction?: Direction;
 }
 
@@ -27,18 +30,25 @@ export const typed = (text: string): string =>
  */
 export function runsOf(lines: readonly Line[], base: Direction, leave = 0): Run[] {
   const signs: Sign[] = [];
-  const space = (text: string) => {
+  const directionIn = (cluster: Cluster) =>
+    isInNumber(cluster) ? ({ direction: 'ltr', isNumber: true } as const) : {};
+  const space = (text: string, cluster?: Cluster) => {
     const last = signs.at(-1);
     if (last !== undefined && last.text !== '\t' && last.text !== ' ')
-      signs.push({ text, from: last.from });
+      signs.push({
+        text,
+        from: last.from,
+        ...(cluster === undefined ? {} : directionIn(cluster)),
+      });
   };
   for (const [at, line] of lines.entries()) {
     if (at > 0 && !joinsWord(signs, line)) space(' ');
     for (const [nth, { letters }] of line.cells.entries()) {
       if (nth > 0) space(line.hasTabs === true ? '\t' : ' ');
       for (const cluster of letters)
-        if (isInk(cluster)) signs.push({ text: typed(cluster.text), from: cluster });
-        else space(' ');
+        if (isInk(cluster))
+          signs.push({ text: typed(cluster.text), from: cluster, ...directionIn(cluster) });
+        else space(' ', cluster);
     }
   }
   signs.splice(0, leave);
@@ -82,7 +92,9 @@ function giveDirections(signs: readonly Sign[], base: Direction): void {
     }
     let to = from;
     while (to < signs.length && signs[to]?.direction === undefined) to++;
-    const [before, after] = [signs[from - 1]?.direction, signs[to]?.direction];
+    const [before, after] = [signs[from - 1], signs[to]].map((sign) =>
+      sign?.isNumber === true ? undefined : sign?.direction,
+    );
     const own = before !== undefined && before === after ? before : base;
     for (const sign of signs.slice(from, to)) sign.direction = own;
     from = to;

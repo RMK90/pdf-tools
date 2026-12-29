@@ -1,11 +1,12 @@
 import type { Cluster } from '../clusters.ts';
 import { bestCut, edges } from '../columns.ts';
 import type { Box } from '../letter.ts';
-import { rowsOf, type Row } from '../lines.ts';
+import type { Row } from '../lines.ts';
 import { isAcross, mergedPlaces } from './grids.ts';
 import { labelOf } from './labels.ts';
 import { cellOf, isInk, lineOf, widthOf, type Line } from './lines.ts';
 import { around, boxOf, holds } from './parts.ts';
+import { rowsOf } from './spaces.ts';
 
 /**
  * Tables without a line around every cell. Nobody can say for sure where their cells are, so their rows
