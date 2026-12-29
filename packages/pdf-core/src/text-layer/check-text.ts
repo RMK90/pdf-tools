@@ -98,16 +98,19 @@ function runsOf(signs: readonly Sign[]): Run[] {
   return runs.filter((run) => run.length > 0);
 }
 
-/** How far a run may stand from its word, in points and in shares of the height of the line. */
-const [HAIR, LOW] = [1.5, 0.5];
+/** How far a run may stand from its word: in points, and how far below it, for a sign such as "’". */
+const [HAIR, LOW] = [1.5, 0.9];
+/** A word may stand level on a page that leans, by so much for each point of its width: up to 5.7 degrees. */
+const MOST_LEAN = 0.1;
 
 function isAt(run: Run, { box: [left, top, right, bottom] }: RecognisedWord, height: number) {
   const [from, to] = [Math.min(...run.map(({ x }) => x)), Math.max(...run.map(({ end }) => end))];
-  const y = run.reduce((sum, sign) => sum + sign.y, 0) / run.length;
-  const room = height * LOW + HAIR;
+  const [y, last] = [run[0]?.y ?? 0, run.at(-1)?.y ?? 0];
   // A word that is hardly wider than a line got a little width of its own.
   const wide = Math.max(right, left + height * 0.2) + HAIR;
-  return from >= left - HAIR && to <= wide && y >= top - room && y <= bottom + room;
+  const isBeside = y >= top - height * 0.3 - HAIR && y <= bottom + height * LOW + HAIR;
+  const isLevel = Math.abs(last - y) <= (to - from) * MOST_LEAN + HAIR;
+  return from >= left - HAIR && to <= wide && isBeside && isLevel;
 }
 
 const isIn = ({ x, y, end }: Sign, { box: [left, top, right, bottom] }: RecognisedWord) =>

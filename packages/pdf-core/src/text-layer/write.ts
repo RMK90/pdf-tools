@@ -19,11 +19,12 @@ const [ROOM, NARROWEST] = [0.25, 0.1];
 /** A word gives up at most half of its width to that room. */
 const MOST_SHRUNK = 0.5;
 /**
- * Up to this slant, in degrees, each word stands level, a little lower or higher than the one before: the
- * readers find lines so. Beyond it they do not, and the words lean as the print does. Measured, see
- * docs/tools/text-layer.md, "Slanted pages".
+ * Up to this slant, in degrees, each word of a line stands level, a little lower or higher than the one
+ * before. Beyond it the words lean as the print does. Readers differ in what they can put in order again,
+ * and Firefox cannot do it at all with Arabic that leans. Measured, see docs/tools/text-layer.md, "Slanted
+ * pages".
  */
-const LEVEL = 2.5;
+const LEVEL = { ltr: 2.5, rtl: 5 } as const;
 
 type Point = readonly [x: number, y: number];
 
@@ -53,10 +54,11 @@ export function layerOf(
   const isTaken = ({ box: [x0, y0, x1, y1] }: RecognisedWord) =>
     own.some(([x, y]) => x >= x0 && x <= x1 && y >= y0 && y <= y1);
 
-  const angle = Math.abs(page.slant) <= LEVEL ? 0 : (page.slant * Math.PI) / 180;
-  const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
   const operators: string[] = [];
   for (const line of page.lines) {
+    const isLevel = Math.abs(page.slant) <= LEVEL[line.direction];
+    const angle = isLevel ? 0 : (page.slant * Math.PI) / 180;
+    const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
     for (const { x, baseline, size, stretch, letters } of placed(line, isTaken)) {
       const [left, down] = onPage(page, [x, baseline]);
       // From a sign, which grows up, to the page as it shows, which grows down.
@@ -94,7 +96,7 @@ function placed(line: RecognisedLine, isTaken: (word: RecognisedWord) => boolean
   const heights = words.map(({ box }) => box[3] - box[1]).sort((one, other) => one - other);
   const usual = heights[heights.length >> 1] ?? 0;
   const size = Math.max(1, Math.min(line.box[3] - line.box[1], usual * HIGHEST)) / (ABOVE + BELOW);
-  return words.map(({ box: [left, , right], letters }, at) => {
+  return words.map(({ box: [left, top, right, bottom], letters }, at) => {
     const next = words[at + 1]?.box[0] ?? Infinity;
     const end = Math.max(
       Math.min(right, next - ROOM * size),
@@ -103,9 +105,12 @@ function placed(line: RecognisedLine, isTaken: (word: RecognisedWord) => boolean
     );
     // Marks have no width of their own.
     const signs = Array.from(letters).filter((letter) => !isMark(letter)).length;
+    // Recognition sometimes takes words above each other for one line. Then each stands where it is.
+    const { baseline } = line;
+    const isOnLine = baseline + BELOW * size >= top && baseline - ABOVE * size <= bottom;
     return {
       x: left,
-      baseline: line.baseline,
+      baseline: isOnLine ? baseline : bottom,
       size,
       stretch: (end - left) / (Math.max(signs, 1) * SIGN_WIDTH * size),
       // The space belongs to the word, also to the last one: Chrome loses a letter that is alone.

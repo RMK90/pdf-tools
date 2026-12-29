@@ -118,6 +118,54 @@ describe('the words lie on the print', () => {
   });
 });
 
+/** Of the sign that a search finds: its lower edge, and its upper one, on the page. */
+function heightOf(file: Uint8Array, text: string): readonly [number, number] {
+  const [quad] = opened(file).loadPage(0).search(text, '')[0] ?? [];
+  if (quad === undefined) throw new Error('Not found');
+  return [quad[1], quad[7]];
+}
+
+test('words that were taken for one line, but stand above each other, stay where they are', async () => {
+  const page = laidOut(['One word far above the others']);
+  const [line] = page.lines;
+  if (line === undefined) throw new Error('No line');
+  const words = line.words.map((word, at) =>
+    at === 0 ? { ...word, box: [40, 20, 58, 34] as const } : word,
+  );
+  const stacked = { ...line, box: [40, 20, line.box[2], line.box[3]] as const, words };
+  const recognised = recognisedAs({ ...page, lines: [stacked] });
+  const { bytes } = await done(layerCase('english').make(), recognised);
+  const [top, bottom] = heightOf(bytes, 'One');
+  expect(top).toBeGreaterThan(14);
+  expect(bottom).toBeLessThan(40);
+});
+
+test('a small sign high above the line passes the check', async () => {
+  const page = laidOut(['The reader ’ and more']);
+  const [line] = page.lines;
+  if (line === undefined) throw new Error('No line');
+  const words = line.words.map((word) =>
+    word.text === '’'
+      ? { ...word, box: [word.box[0], word.box[1], word.box[2], word.box[1] + 1] as const }
+      : word,
+  );
+  const recognised = recognisedAs({ ...page, lines: [{ ...line, words }] });
+  expect(layered(layerCase('english').make(), recognised).outcome).toBe('done');
+});
+
+test('a sign has a height, or PDFium leaves out all text of pages turned by a quarter', async () => {
+  const { bytes } = await doneCase('arabic');
+  const [top, bottom] = heightOf(bytes, 'Koha');
+  expect(bottom - top).toBeGreaterThan(10);
+  // In the font itself too, which is what PDFium asks: the lower and upper edge of its first sign.
+  const font = opened(bytes)
+    .findPage(0)
+    .get('Resources', 'Font', 'Unseen', 'DescendantFonts', 0, 'FontDescriptor', 'FontFile2');
+  const file = Buffer.from(font.readStream().asUint8Array());
+  const sign = file.readUInt32BE(file.indexOf('glyf') + 8);
+  expect([file.readInt16BE(sign + 4), file.readInt16BE(sign + 8)]).toEqual([-200, 800]);
+});
+
 describe('nothing else changes', () => {
   test.each(layerCases.map((one) => [one.name, one] as const))(
     '%s: every page looks the same to the pixel',

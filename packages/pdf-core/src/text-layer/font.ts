@@ -117,7 +117,9 @@ function fontFile(): Uint8Array {
   // Each in units of 16 bits, in the order of their names, as the format wants.
   const tables: readonly (readonly [name: string, units: readonly number[]])[] = [
     ['cmap', [0, 1, 3, 1, 0, 12, 4, 24, 0, 2, 0, 0, 0, 0xffff, 0, 0xffff, 1, 0]],
-    ['glyf', [0, 0]],
+    // One line there and back. It has no area, so nothing of it can ever show, but it has a height: PDFium
+    // leaves out text whose signs have none on a page that is turned by a quarter.
+    ['glyf', [1, 0, below, width, above, 1, 0, 0x0101, 0, width, below, above - below]],
     [
       'head',
       [
@@ -128,8 +130,9 @@ function fontFile(): Uint8Array {
     ],
     ['hhea', [1, 0, above, below, 0, width, 0, 0, width, 1, ...zeros(7), 2]],
     ['hmtx', [width, 0, 0, 0]],
-    ['loca', [0, 0, 0]],
-    ['maxp', [1, 0, 2, ...zeros(13)]],
+    // In units of two bytes: the sign for letters, and nothing for marks.
+    ['loca', [0, 12, 12]],
+    ['maxp', [1, 0, 2, 2, 1, ...zeros(11)]],
   ];
   const head = 12 + tables.length * 16;
   const lengths = tables.map(([, units]) => units.length * 2);
