@@ -441,11 +441,33 @@ describe('tags', () => {
   test('a sign much smaller than its item is the label, and does not come twice', () => {
     expect(itemWith('●')).toEqual(['item ● kkkk llll']);
     expect(itemWith('•')).toEqual(['item • kkkk llll']);
+    expect(itemWith('▶')).toEqual(['item ▶ kkkk llll']);
   });
 
   test('a small dash or letter before an item can be of its text, and stays there', () => {
     expect(itemWith('–')).toEqual(['item • – kkkk llll']);
     expect(itemWith('o')).toEqual(['item • o kkkk llll']);
+  });
+
+  /** An item with its first sign in the line, and so much room after it. */
+  const itemAfter = (sign: string, room: number) => {
+    const letters = [...line(sign, 200), ...line('kkkk llll', 200, 10 + room)];
+    const own = tags({
+      name: 'L',
+      children: [{ name: 'LI', children: [[0, 200, 110 + room, 210] as Box] }],
+    });
+    return blocksOf(page(letters, { tags: own })).map(said);
+  };
+
+  test('the "o" of a list in a list is its label where it stands apart, and else a word', () => {
+    expect(itemAfter('o', 12)).toEqual(['item o kkkk llll']);
+    expect(itemAfter('o', 3)).toEqual(['item • o kkkk llll']);
+    expect(itemAfter('a', 12).join()).toContain('item • a');
+  });
+
+  test('an arrow before an item is its label, and no dot stands before it', () => {
+    expect(itemAfter('▶', 4)).toEqual(['item ▶ kkkk llll']);
+    expect(itemAfter('►', 12)).toEqual(['item ► kkkk llll']);
   });
 
   test('a cell can take two columns', () => {
