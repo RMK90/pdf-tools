@@ -54,7 +54,6 @@ export const unzip: LocalContent = {
     'فتح ملف zip',
     'استخراج الملفات',
     'unzip',
-    'كلمة مرور',
     'أرشيف',
   ],
   labels: {

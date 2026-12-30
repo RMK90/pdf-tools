@@ -45,12 +45,11 @@ export const zip: LocalContent = {
     ],
   },
   name: 'Crear ZIP',
-  summary: 'Junta archivos en un ZIP, con contraseña si quieres.',
+  summary: 'Junta archivos de cualquier tipo en un ZIP que quepa en un correo.',
   keywords: [
     'comprimir archivos zip para enviar por correo',
     'comprimir archivos',
     'crear zip',
-    'zip con contraseña',
     'adjunto',
     'correo',
     'aes',

@@ -45,9 +45,9 @@ export const zip: LocalContent = {
     ],
   },
   name: 'Creare uno ZIP',
-  summary: 'Riunisce i file in uno ZIP, con password se vuoi.',
+  summary: "Riunisce file di ogni tipo in uno ZIP che sta in un'email.",
   keywords: [
-    'comprimere file zip con password',
+    'comprimere file zip',
     'comprimere file',
     'creare zip',
     'zippare',

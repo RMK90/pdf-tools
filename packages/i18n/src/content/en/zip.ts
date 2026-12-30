@@ -43,11 +43,10 @@ export const zip: LocalContent = {
     ],
   },
   name: 'Create ZIP',
-  summary: 'Put files into one ZIP, with a password if you like.',
+  summary: 'Put files of any kind into one ZIP, small enough for an email.',
   keywords: [
     'zip files online',
     'create zip file',
-    'zip with password',
     'compress files',
     'email attachment',
     'archive',

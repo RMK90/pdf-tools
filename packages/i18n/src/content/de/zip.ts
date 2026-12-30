@@ -43,9 +43,9 @@ export const zip: LocalContent = {
     ],
   },
   name: 'ZIP erstellen',
-  summary: 'Packt Dateien in eine ZIP-Datei, auf Wunsch mit Passwort.',
+  summary: 'Packt Dateien jeder Art in eine ZIP-Datei, passend für eine E-Mail.',
   keywords: [
-    'zip datei erstellen mit passwort',
+    'zip datei erstellen',
     'dateien packen',
     'dateien komprimieren',
     'zippen',
