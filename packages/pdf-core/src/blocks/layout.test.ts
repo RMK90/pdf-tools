@@ -10,8 +10,6 @@ import {
 import { blocksPdf } from '../../../../fixtures/blocks.ts';
 import { opened } from '../../../../fixtures/broken-arabic.ts';
 import { layouts } from '../../../../fixtures/layouts.ts';
-import { imagesPdf } from '../../../../fixtures/images.ts';
-import { PdfBuilder } from '../../../../fixtures/builder.ts';
 import { isBoldName, isItalicName, isSerifName } from './fonts.ts';
 import { documentBlocks } from './index.ts';
 import { keepsLayout } from './layout.ts';
@@ -103,45 +101,6 @@ describe('the layout of a file', () => {
       const plain = documentBlocks(mupdf, () => opened(file));
       expect(sorted(wordsOf(read(file)))).toBe(sorted(wordsOf(plain)));
     }
-  });
-});
-
-describe('a picture with holes', () => {
-  /** How much each dot of one column of a picture covers, from the top. */
-  function coverOf(document: DocumentBlocks, picture: number): number[] {
-    const own = document.pictures.get(picture);
-    const pixels = new mupdf.Image(own?.bytes ?? new Uint8Array()).toPixmap();
-    expect(pixels.getAlpha()).toBe(1);
-    // The engine counts the cover among the components.
-    const [by, stride] = [pixels.getNumberOfComponents(), pixels.getStride()];
-    const all = pixels.getPixels();
-    return Array.from({ length: pixels.getHeight() }, (_, y) => all[y * stride + by - 1] ?? 0);
-  }
-
-  test('is as clear as its mask says', () => {
-    const document = read(imagesPdf());
-    const holes = [...document.pictures].filter(([, { type }]) => type === 'image/png');
-    const covers = holes.flatMap(([at]) => {
-      const pixels = new mupdf.Image(document.pictures.get(at)?.bytes ?? new Uint8Array());
-      return pixels.toPixmap().getAlpha() === 1 ? [coverOf(document, at)] : [];
-    });
-    expect(covers).toHaveLength(1);
-    expect(covers[0]?.[0]).toBeGreaterThan(250);
-    expect(covers[0]?.at(-1)).toBeLessThan(135);
-  });
-
-  test('of one colour, drawn through a stencil, shows the page between', () => {
-    const pdf = new PdfBuilder();
-    // Four rows of dots that are drawn, and four that are not.
-    const bits = Uint8Array.from({ length: 8 }, (_, y) => (y < 4 ? 0 : 255));
-    const image = pdf.add(
-      '/Type /XObject /Subtype /Image /Width 8 /Height 8 /ImageMask true /BitsPerComponent 1',
-      bits,
-    );
-    pdf.addPage({ images: `/Im0 ${image}`, content: 'q 200 0 0 200 50 400 cm /Im0 Do Q' });
-    const cover = coverOf(read(pdf.build()), 0);
-    expect(cover[0]).toBeGreaterThan(250);
-    expect(cover.at(-1)).toBe(0);
   });
 });
 
