@@ -1,0 +1,334 @@
+{
+  "languages": ["ar"],
+  "pages": [
+    {
+      "page": 0,
+      "width": 595,
+      "height": 842,
+      "slant": 0,
+      "direction": "rtl",
+      "lines": [
+        {
+          "direction": "rtl",
+          "box": [119.5, 71.28, 524.09, 91.44],
+          "baseline": 90.18,
+          "words": [
+            {
+              "text": "فَتَحَتٍ",
+              "box": [491.69, 73.08, 524.09, 88.56],
+              "direction": "rtl",
+              "confidence": 0.29
+            },
+            {
+              "text": "الْمَكْتَبَةُ",
+              "box": [448.5, 72, 486.29, 88.56],
+              "direction": "rtl",
+              "confidence": 0.44
+            },
+            {
+              "text": "أَبْوَابَهَ",
+              "box": [413.58, 71.28, 443.82, 89.28],
+              "direction": "rtl",
+              "confidence": 0.31
+            },
+            {
+              "text": "للزُوَارِ",
+              "box": [380.83, 72, 407.83, 91.44],
+              "direction": "rtl",
+              "confidence": 0.21
+            },
+            {
+              "text": "في",
+              "box": [362.47, 75.6, 376.51, 89.28],
+              "direction": "rtl",
+              "confidence": 0.83
+            },
+            {
+              "text": "بِذَايَةِ",
+              "box": [332.24, 76.32, 357.43, 91.08],
+              "direction": "rtl",
+              "confidence": 0.38
+            },
+            {
+              "text": "الْعَام،",
+              "box": [298.04, 72.72, 327.2, 90],
+              "direction": "rtl",
+              "confidence": 0.1
+            },
+            {
+              "text": "بَعْدَ",
+              "box": [274.28, 75.96, 292.64, 88.56],
+              "direction": "rtl",
+              "confidence": 0.75
+            },
+            {
+              "text": "أَنِ",
+              "box": [258.09, 71.28, 269.96, 88.56],
+              "direction": "rtl",
+              "confidence": 0.65
+            },
+            {
+              "text": "انْتهث",
+              "box": [222.09, 74.16, 252.69, 89.28],
+              "direction": "rtl",
+              "confidence": 0.33
+            },
+            {
+              "text": "أَعْمَالُ",
+              "box": [187.17, 71.64, 217.77, 88.92],
+              "direction": "rtl",
+              "confidence": 0.16
+            },
+            {
+              "text": "الصّيَائَةِ",
+              "box": [144.34, 73.44, 182.14, 88.92],
+              "direction": "rtl",
+              "confidence": 0.12
+            },
+            {
+              "text": "التي",
+              "box": [119.5, 76.32, 139.3, 89.28],
+              "direction": "rtl",
+              "confidence": 0.21
+            }
+          ]
+        },
+        {
+          "direction": "rtl",
+          "box": [417.18, 92.52, 524.09, 113.03],
+          "baseline": 101.52,
+          "words": [
+            {
+              "text": "7",
+              "box": [515.81, 98.64, 524.09, 107.99],
+              "direction": "ltr",
+              "confidence": 0.87
+            },
+            {
+              "text": "تَمَرَتْ",
+              "box": [484.13, 92.52, 509.33, 113.03],
+              "direction": "rtl",
+              "confidence": 0.17
+            },
+            {
+              "text": "أَرْبَعَة",
+              "box": [451.02, 92.52, 481.98, 113.03],
+              "direction": "rtl",
+              "confidence": 0.3
+            },
+            {
+              "text": "أن",
+              "box": [436.62, 93.96, 446.34, 107.99],
+              "direction": "rtl",
+              "confidence": 0.35
+            },
+            {
+              "text": "ب",
+              "box": [417.18, 96.84, 430.14, 108.35],
+              "direction": "rtl",
+              "confidence": 0.38
+            }
+          ]
+        },
+        {
+          "direction": "rtl",
+          "box": [438.06, 131.03, 524.09, 148.31],
+          "baseline": 145.25,
+          "words": [
+            {
+              "text": "وَيَسْتَطِبِعٌ",
+              "box": [474.42, 131.39, 524.09, 147.23],
+              "direction": "rtl",
+              "confidence": 0.37
+            },
+            {
+              "text": "الْقَارئّ",
+              "box": [438.06, 131.03, 469.02, 148.31],
+              "direction": "rtl",
+              "confidence": 0.12
+            }
+          ]
+        },
+        {
+          "direction": "rtl",
+          "box": [123.82, 162.35, 524.09, 182.51],
+          "baseline": 178.55,
+          "words": [
+            {
+              "text": "نَظْمَتٍ",
+              "box": [490.97, 162.35, 524.09, 179.99],
+              "direction": "rtl",
+              "confidence": 0
+            },
+            {
+              "text": "الْمَكْتَبَةُ",
+              "box": [447.78, 163.07, 485.93, 179.63],
+              "direction": "rtl",
+              "confidence": 0.52
+            },
+            {
+              "text": "سَبْعٌ",
+              "box": [420.06, 167.75, 442.74, 181.43],
+              "direction": "rtl",
+              "confidence": 0.4
+            },
+            {
+              "text": "نَدَوَاتٍ",
+              "box": [379.75, 166.67, 415.02, 181.43],
+              "direction": "rtl",
+              "confidence": 0.34
+            },
+            {
+              "text": "وَكَانَت",
+              "box": [342.67, 165.95, 374.35, 180.35],
+              "direction": "rtl",
+              "confidence": 0.47
+            },
+            {
+              "text": "أَكْثَرُمَا",
+              "box": [307.04, 162.71, 337.99, 180.35],
+              "direction": "rtl",
+              "confidence": 0.07
+            },
+            {
+              "text": "إِقُبَالَا",
+              "box": [277.16, 163.43, 302.36, 182.51],
+              "direction": "rtl",
+              "confidence": 0.45
+            },
+            {
+              "text": "َدوَة",
+              "box": [249.09, 163.79, 272.12, 180.35],
+              "direction": "rtl",
+              "confidence": 0.24
+            },
+            {
+              "text": "عَنْ",
+              "box": [228.21, 167.03, 244.41, 180.35],
+              "direction": "rtl",
+              "confidence": 0.9
+            },
+            {
+              "text": "تاريخ",
+              "box": [196.89, 166.31, 223.17, 182.51],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "الْحَطٌ",
+              "box": [165.58, 162.35, 191.49, 176.75],
+              "direction": "rtl",
+              "confidence": 0.24
+            },
+            {
+              "text": "لْعَرَبِيٌ.",
+              "box": [123.82, 164.15, 160.18, 182.51],
+              "direction": "rtl",
+              "confidence": 0.46
+            }
+          ]
+        },
+        {
+          "direction": "rtl",
+          "box": [389.11, 123.11, 433.74, 137.51],
+          "baseline": 133.37,
+          "words": [
+            {
+              "text": "3",
+              "box": [430.86, 127.79, 433.74, 133.55],
+              "direction": "ltr",
+              "confidence": 0.85
+            },
+            {
+              "text": "ٍِ",
+              "box": [389.11, 123.11, 393.43, 137.51],
+              "direction": "rtl",
+              "confidence": 0.15
+            }
+          ]
+        },
+        {
+          "direction": "rtl",
+          "box": [431.58, 133.91, 433.02, 142.55],
+          "baseline": 142.55,
+          "words": [
+            {
+              "text": "ا",
+              "box": [431.58, 133.91, 433.02, 142.55],
+              "direction": "rtl",
+              "confidence": 0.37
+            }
+          ]
+        },
+        {
+          "direction": "rtl",
+          "box": [162.7, 128.15, 430.14, 147.95],
+          "baseline": 145.25,
+          "words": [
+            {
+              "text": "ن",
+              "box": [426.18, 132.47, 430.14, 145.43],
+              "direction": "rtl",
+              "confidence": 0.66
+            },
+            {
+              "text": "يَبْحَتَ",
+              "box": [386.59, 133.55, 417.18, 145.43],
+              "direction": "rtl",
+              "confidence": 0.63
+            },
+            {
+              "text": "عَنْ",
+              "box": [365.35, 133.19, 381.55, 146.15],
+              "direction": "rtl",
+              "confidence": 0.78
+            },
+            {
+              "text": "أَيّ",
+              "box": [348.79, 128.15, 361.03, 146.15],
+              "direction": "rtl",
+              "confidence": 0.55
+            },
+            {
+              "text": "كَِابٍ،",
+              "box": [314.24, 132.47, 344.11, 147.95],
+              "direction": "rtl",
+              "confidence": 0.29
+            },
+            {
+              "text": "ثُمٌ",
+              "box": [296.96, 128.87, 308.84, 146.87],
+              "direction": "rtl",
+              "confidence": 0.62
+            },
+            {
+              "text": "يَطَلْبُهُ",
+              "box": [263.12, 128.87, 292.28, 145.43],
+              "direction": "rtl",
+              "confidence": 0.12
+            },
+            {
+              "text": "مِنْ",
+              "box": [241.89, 133.19, 258.09, 146.15],
+              "direction": "rtl",
+              "confidence": 0.8
+            },
+            {
+              "text": "مُوَظّفِ",
+              "box": [202.29, 128.15, 236.85, 146.15],
+              "direction": "rtl",
+              "confidence": 0.36
+            },
+            {
+              "text": "الْقَاعَة.",
+              "box": [162.7, 129.59, 196.89, 145.43],
+              "direction": "rtl",
+              "confidence": 0.66
+            }
+          ]
+        }
+      ],
+      "unread": 0.01
+    }
+  ]
+}

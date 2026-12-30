@@ -19,7 +19,7 @@ import { scorePage, tidy } from './score.ts';
  *
  *   node scripts/spikes/ocr/reader.mjs [study|numbers]
  */
-const PROCESSES = 6;
+const PROCESSES = 4;
 const languages = { ara: 'ar', eng: 'en', spa: 'es' };
 
 /**

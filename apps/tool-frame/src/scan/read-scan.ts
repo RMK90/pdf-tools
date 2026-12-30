@@ -1,5 +1,5 @@
 import type { TextState } from '@pdf-tools/pdf-core';
-import { UNREAD_LIMIT, type RecognisedPage } from '@pdf-tools/reading';
+import { isHardToRead, type RecognisedPage } from '@pdf-tools/reading';
 import type { ScanPages } from '@pdf-tools/ui';
 import { resultName } from '../names.ts';
 import type { Recogniser } from '../recognise/index.ts';
@@ -48,11 +48,15 @@ export const readScan =
       text: textOf(kept, hadText.length === 0 ? [] : (await engine.readText(id)).pages, hadText),
       textName: resultName(name, '.txt'),
     };
-    const layer = await engine.addTextLayer(id, { languages, pages: kept }, (share) => {
-      onProgress(SHARE_OF_READING + share * (1 - SHARE_OF_READING));
-    });
+    const layer = await engine.addTextLayer(
+      id,
+      { languages, pages: kept.map(asSearched) },
+      (share) => {
+        onProgress(SHARE_OF_READING + share * (1 - SHARE_OF_READING));
+      },
+    );
 
-    const unread = kept.flatMap(({ page, unread: share }) => (share > UNREAD_LIMIT ? [page] : []));
+    const unread = kept.filter(isHardToRead).map(({ page }) => page);
     const pages = (withoutWords: readonly number[]): ScanPages => ({
       unread,
       hadText,
@@ -62,9 +66,18 @@ export const readScan =
       ),
       notReached: wanted.filter((page) => !kept.some((one) => one.page === page)),
     });
+    const reasons = new Set(kept.map(({ nothing }) => nothing));
+    const reason = (['other-letters', 'turned'] as const).find((one) => reasons.has(one));
     switch (layer.outcome) {
       case 'nothing':
-        return { report: { type: 'scan', outcome: 'no-words', ...pages(layer.withoutWords) } };
+        return {
+          report: {
+            type: 'scan',
+            outcome: 'no-words',
+            ...(reason && { reason }),
+            ...pages(layer.withoutWords),
+          },
+        };
       case 'refused':
         return {
           report: {
@@ -90,6 +103,24 @@ export const readScan =
         };
     }
   };
+
+/** Vowel marks of Arabic, and the stroke that makes a word longer. */
+const MARKS = /[\u064B-\u0652\u0670\u0640]/gu;
+
+/**
+ * Nobody types vowel marks in a search, and Firefox takes the last one of a word for a word of its own, so
+ * that no two words in a row are found. The marks are often read wrong too. The text by itself keeps them.
+ */
+const asSearched = (page: RecognisedPage): RecognisedPage => ({
+  ...page,
+  lines: page.lines.flatMap((line) => {
+    const words = line.words.flatMap((word) => {
+      const text = word.text.replaceAll(MARKS, '');
+      return text === '' ? [] : [{ ...word, text }];
+    });
+    return words.length === 0 ? [] : [{ ...line, words }];
+  }),
+});
 
 const emptyIn = (pages: readonly RecognisedPage[]) =>
   pages.flatMap(({ page, lines }) => (lines.length === 0 ? [page] : []));

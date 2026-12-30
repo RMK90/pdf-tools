@@ -19,7 +19,7 @@ export const ocr: LocalContent = {
       {
         question: 'O que não dá para ler?',
         answer:
-          'Texto escrito à mão, impressos antigos, vogais em árabe e fotos ruins: escuras, borradas ou tortas. O melhor são páginas impressas bem escaneadas. Confira sempre nomes e números.',
+          'Texto escrito à mão, impressos antigos e fotos ruins: escuras, borradas ou tortas. O árabe com todas as vogais é lido com mais erros, sobretudo nas vogais. Confira sempre nomes e números.',
       },
       {
         question: 'Posso editar o PDF depois?',
@@ -113,7 +113,11 @@ export const ocr: LocalContent = {
         'Todas as páginas têm texto que você pode pesquisar e copiar: não havia nada para ler.',
       noWordsTitle: 'Nenhum texto foi encontrado',
       noWords:
+        'Não encontramos palavras que dê para ler. Não há cópia, porque ela não teria nada de novo.',
+      otherLetters:
         'As páginas podem estar em outro idioma. Adicione-o como segundo idioma e escolha o arquivo de novo. Não há cópia, porque ela não teria nada de novo.',
+      turned:
+        'Parece que uma página está deitada ou de cabeça para baixo. Gire com “Girar páginas” e escolha o arquivo de novo. Não há cópia, porque ela não teria nada de novo.',
       addLanguage: 'Adicionar um idioma',
       refusedTitle: 'O PDF não passou na verificação',
       refused:

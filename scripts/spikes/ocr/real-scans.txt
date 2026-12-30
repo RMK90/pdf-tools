@@ -14,3 +14,15 @@ emro-rc36 | 4 | 2026-12-30 | WHO, Eastern Mediterranean, 1989 | https://applicat
 emro-rc38-3 | 2 | 2026-12-30 | WHO, Eastern Mediterranean, 1991 | https://applications.emro.who.int/docs/em_rc38_3_ar.pdf
 emro-rc40 | 5 | 2026-12-30 | WHO, Eastern Mediterranean, 1993 | https://applications.emro.who.int/docs/em_rc40_3_ar.pdf
 who-wha51 | 4 | 2026-12-30 | WHO, World Health Assembly, 1998 | https://apps.who.int/gb/archive/pdf_files/WHA51/aa1.pdf
+
+# Seven pages of printed books at 300 dots to an inch, for "compare.mjs": spike-files/ocr/openarabic/<name>/
+# <name>.tif or .png, and <name>.txt with what stands there, read from the picture by a model, not by a person.
+# From OpenArabic, OCR_GS_Data, "ara" on GitHub, which has no transcription of these seven. All fetched
+# 2026-12-30 without a login. imama is cut at its left edge.
+# bayhaqi | https://raw.githubusercontent.com/OpenArabic/OCR_GS_Data/master/ara/test_book_Bayhaqi.Asma/2_preprocessed_images/Bayhaqi.Asma_000005.tif
+# muctamad | https://raw.githubusercontent.com/OpenArabic/OCR_GS_Data/master/ara/test_book_Muctamad/2_preprocessed_images/Muctamad_000007.tif
+# irshad | https://raw.githubusercontent.com/OpenArabic/OCR_GS_Data/master/ara/test_ShaykhMufid.Irshad/2_preprocessed_images_Grey300/Irshad_NH_000010.tif
+# nujum | https://raw.githubusercontent.com/OpenArabic/OCR_GS_Data/master/ara/test_book_Taghribirdi.NujumZahira/2_preprocessed_images/Taghribirdi.NujumZahira_000010.tif
+# jahiz | https://raw.githubusercontent.com/OpenArabic/OCR_GS_Data/master/ara/test_book_Jahiz.BayanWaTabyin/2_preprocessed_images/Jahiz.BayanWaTabyin_000008.tif
+# bidaya | https://raw.githubusercontent.com/OpenArabic/OCR_GS_Data/master/ara/test_lq_IbnKathir.Bidaya/2_preprocessed_images/0774IbnKathir.Bidaya-170.png
+# imama | https://raw.githubusercontent.com/OpenArabic/OCR_GS_Data/master/ara/test_book_IbnQutayba.ImamaWaSiyasa/2_preprocessed_images_COL/IbnQutayba.ImamaWaSiyasa_000015.tif

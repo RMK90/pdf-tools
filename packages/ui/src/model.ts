@@ -307,7 +307,11 @@ export interface ScanReport extends ScanPages, ScanText {
 /** There is no copy: every page had text, nothing was found, or it did not pass its own check. */
 export type ScanAnswer = { readonly type: 'scan' } & (
   | { readonly outcome: 'has-text' }
-  | ({ readonly outcome: 'no-words' } & ScanPages)
+  | ({
+      readonly outcome: 'no-words';
+      /** What a page looks like that gave nothing. Missing where nothing on them says why. */
+      readonly reason?: 'turned' | 'other-letters';
+    } & ScanPages)
   | ({
       readonly outcome: 'refused';
       /** Counted from 0, if it is one page. */

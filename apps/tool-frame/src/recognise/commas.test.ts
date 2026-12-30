@@ -48,6 +48,40 @@ describe('withArabicCommas', () => {
     expect(read('كتابء', picture, sees(','))).toBe('كتاب،');
     expect(read('كتابء', picture, sees(',', 0.8))).toBe('كتابء');
   });
+  test.each(['الشتاء', 'ضوء', 'شيء'])('«%s» ends in ء unless a comma is beyond doubt', (text) => {
+    expect(read(text, paper([[52, 58]]), sees(',', 0.89))).toBe(text);
+    expect(read(text, paper([[52, 58]]), sees(','))).toBe(text.replace('ء', '،'));
+  });
+  test.each(['»', '»؛', '؛,', 'ء', '*'])(
+    '«%s» at the end of a word is one comma where one is seen',
+    (end) => {
+      const picture = paper([[52, 58]]);
+      expect(read(`كتاب${end}`, picture, sees(','))).toBe('كتاب،');
+      expect(read(`كتاب${end}`, picture, sees('»'))).toBe(`كتاب${end}`);
+    },
+  );
+  test.each(['»', '6', '+', 'م', ')', '»)'])(
+    '«%s» by itself is a comma where nothing else is seen',
+    (text) => {
+      const alone = (width: number, signs = ',') => {
+        const dots = new Uint8Array(400 * 100).fill(255);
+        for (let y = 52; y < 60; y++) dots.fill(0, y * 400 + 100, y * 400 + 100 + width);
+        const bbox = { x0: 100, y0: 50, x1: 100 + width, y1: 62 };
+        const others = [200, 260].map((x0) => ({
+          text: 'كتاب',
+          confidence: 90,
+          bbox: { x0, y0: 38, x1: x0 + 50, y1: 62 },
+        }));
+        const line = { ...lineOf(''), words: [...others, { text, confidence: 40, bbox }] };
+        const see: SeeDigits = () => Array.from(signs, (sign) => ({ sign, sure: 0.95, at: 0 }));
+        const page = { picture: { width: 400, height: 100, dots }, slant: 0 };
+        return withArabicCommas([line], page, see)[0]?.words.at(-1)?.text;
+      };
+      expect(alone(6)).toBe('،');
+      expect(alone(6, ',x')).toBe(text);
+      expect(alone(20)).toBe(text);
+    },
+  );
   test('a line that runs from the left is left alone', () => {
     expect(read('library.', paper([[52, 58]]), sees(','), true)).toBe('library.');
   });

@@ -33,7 +33,12 @@ export interface RecognisedPage {
   readonly lines: readonly RecognisedLine[];
   /** Share of the print that lies outside of every word, from 0 to 1. Over 0.25 a page was read badly. */
   readonly unread: number;
+  /** Why there is no line although there is print, where the page itself says so. */
+  readonly nothing?: NothingRead;
 }
+
+/** The page lies on its head or its side, or its letters are not those of the language that was asked for. */
+export type NothingRead = 'turned' | 'other-letters';
 
 export interface RecognisedLine {
   readonly direction: Direction;
@@ -57,6 +62,16 @@ export interface RecognisedWord {
 /** Over this share of print outside of words, a page is named as one that could not be read well. */
 export const UNREAD_LIMIT = 0.25;
 
+/** From 0 to 1, of all words of a page together. Nine of ten pages have more, also poor ones. */
+const SURE_PAGE = 0.6;
+
+/** Whether people have to be told that a page was read badly, as far as that can be told. */
+export function isHardToRead({ unread, lines }: Pick<RecognisedPage, 'unread' | 'lines'>): boolean {
+  const words = lines.flatMap((line) => line.words);
+  const sum = words.reduce((all, { confidence }) => all + confidence, 0);
+  return unread > UNREAD_LIMIT || sum < SURE_PAGE * words.length;
+}
+
 type Point = readonly [x: number, y: number];
 
 /** From a place on the level page to the page as it shows, both in points from the top left corner. */
@@ -75,13 +90,14 @@ export function recognisedProblems({ languages, pages }: RecognisedText): string
   const problems: string[] = [];
   if (languages.length === 0) problems.push('no language');
   let before = -1;
-  for (const { page, width, height, slant, lines, unread } of pages) {
+  for (const { page, width, height, slant, lines, unread, nothing } of pages) {
     const at = `page ${String(page)}`;
     if (!Number.isInteger(page) || page <= before) problems.push(`${at}: not in order`);
     before = page;
     if (!(width > 0 && height > 0)) problems.push(`${at}: no size`);
     if (!(Math.abs(slant) <= 45)) problems.push(`${at}: slant`);
     if (!(unread >= 0 && unread <= 1)) problems.push(`${at}: unread`);
+    if (nothing !== undefined && lines.length > 0) problems.push(`${at}: lines, and why not`);
     for (const [index, line] of lines.entries()) {
       const own = `${at}, line ${String(index)}`;
       if (!isBox(line.box)) problems.push(`${own}: box`);

@@ -19,7 +19,7 @@ export const ocr: LocalContent = {
       {
         question: '¿Qué no puede leer?',
         answer:
-          'Texto escrito a mano, impresos antiguos, vocales en árabe y malas fotos: oscuras, borrosas o torcidas. Lo mejor son escaneos limpios de páginas impresas. Revisa siempre nombres y números.',
+          'Texto escrito a mano, impresos antiguos y malas fotos: oscuras, borrosas o torcidas. El árabe con todas sus vocales se lee peor, y las vocales salen mal a menudo. Revisa siempre nombres y números.',
       },
       {
         question: '¿Puedo pasar de PDF escaneado a PDF editable?',
@@ -112,7 +112,11 @@ export const ocr: LocalContent = {
       hasText: 'Todas las páginas tienen texto que puedes buscar y copiar: no había nada que leer.',
       noWordsTitle: 'No se encontró texto',
       noWords:
+        'No encontramos palabras que se puedan leer. No hay copia, porque no tendría nada nuevo.',
+      otherLetters:
         'Puede que las páginas estén en otro idioma. Añádelo como segundo idioma y elige el archivo otra vez. No hay copia, porque no tendría nada nuevo.',
+      turned:
+        'Parece que una página está tumbada o al revés. Gírala con “Girar páginas” y elige el archivo otra vez. No hay copia, porque no tendría nada nuevo.',
       addLanguage: 'Añadir un idioma',
       refusedTitle: 'El PDF no pasó la comprobación',
       refused:

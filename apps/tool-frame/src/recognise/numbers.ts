@@ -8,6 +8,8 @@ export type ReadNumber = (picture: Grey) => { readonly text: string; readonly co
 
 /** Of the second reading, from 0 to 100. Below it, the first reading stays. */
 const SURE = 60;
+/** Of one that adds to the first what stands before it, as in "4.3125" for "5". */
+const SURE_OF_MORE = 40;
 /** With this many unsure ones, the page has digits that the second reading does not know. */
 const MOST = 0.5;
 /** Around the number, in dots. Without paper around it the engine reads worse. */
@@ -46,14 +48,43 @@ export function withNumbersReadAgain(
   }
   const unsure = [...again.values()].filter(({ confidence }) => confidence < SURE).length;
   if (unsure > again.size * MOST) return lines;
-  return lines.map((line) => ({
+  const numbered = lines.map((line) => ({
     ...line,
     words: line.words.map((word) => {
       const second = again.get(word);
-      if (second === undefined || second.confidence < SURE) return word;
-      const text = typedNumber(second.text);
-      if (text === undefined || onlyLoses(word.text, text)) return word;
+      const text = second && typedNumber(second.text);
+      if (second === undefined || text === undefined) return word;
+      if (second.confidence < (addsPoint(word.text, text) ? SURE_OF_MORE : SURE)) return word;
+      if (onlyLoses(word.text, text)) return word;
       return { ...word, text, confidence: second.confidence };
+    }),
+  }));
+  return withItsCommas(numbered);
+}
+
+/** Whether the second reading is a number with a point, and holds all digits of the first and more. */
+function addsPoint(first: string, second: string): boolean {
+  if (!/^\d+[.,]\d+$/.test(second)) return false;
+  return digitsOf(second).length > digitsOf(first).length && onlyLoses(second, first);
+}
+const digitsOf = (text: string) => text.replaceAll(/\D/g, '');
+
+/** From here on, a page has commas in its numbers. */
+const COMMAS = 3;
+const WITH_COMMA = /^\d{1,3},\d{1,4}$/;
+
+/** In poor print a comma inside of a number comes out as two dots: "5:75". A time and a scale stay. */
+function withItsCommas(lines: readonly RawLine[]): readonly RawLine[] {
+  const count = lines
+    .flatMap(({ words }) => words)
+    .filter(({ text }) => WITH_COMMA.test(typedText(text))).length;
+  if (count < COMMAS) return lines;
+  return lines.map((line) => ({
+    ...line,
+    words: line.words.map((word) => {
+      const [, whole = '', part = ''] = /^(\d{1,3}):(\d{1,4})$/.exec(typedText(word.text)) ?? [];
+      const mayBeOther = whole === '1' || (part.length === 2 && Number(part) < 60);
+      return whole === '' || mayBeOther ? word : { ...word, text: `${whole},${part}` };
     }),
   }));
 }
@@ -74,7 +105,10 @@ function onlyLoses(first: string, second: string): boolean {
   return found === wanted.length;
 }
 
-const mirrored: Readonly<Record<string, string>> = { '(': ')', ')': '(' };
+const mirrored: Readonly<Record<string, string>> = {
+  '(': ')',
+  ')': '(',
+};
 export const turnedRound = (signs: string) =>
   Array.from(signs, (sign) => mirrored[sign] ?? sign)
     .reverse()
