@@ -76,12 +76,15 @@ export class Drawings {
     return `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0">${own.extent}${own.about}${own.graphic}</wp:inline></w:drawing></w:r>`;
   }
 
-  /** At its place on the page, with the text beside it or on it. */
+  /** At its place on the page, with the text beside it or on it, or over the shade of a text. */
   onPage(block: PictureBlock): string {
     const own = this.#graphic(block);
     if (own === undefined) return '';
     const isBehind = block.stands === 'behind';
-    const wrap = isBehind ? '<wp:wrapNone/>' : '<wp:wrapSquare wrapText="bothSides"/>';
+    const wrap =
+      isBehind || block.stands === 'over'
+        ? '<wp:wrapNone/>'
+        : '<wp:wrapSquare wrapText="bothSides"/>';
     return `<w:r><w:drawing>${this.#anchor(own.place, isBehind, `${own.extent}${wrap}${own.about}${own.graphic}`)}</w:drawing></w:r>`;
   }
 

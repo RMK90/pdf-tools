@@ -36,7 +36,7 @@ export interface WordSection {
   readonly direction: Direction;
   readonly columns: readonly Box[];
   /** Where its text begins and ends on the page. */
-  readonly top: number;
+  top: number;
   bottom: number;
   readonly stretches: Stretch[];
   /** Only a section that starts a page has headers and footers of its own. The others take them over. */
@@ -50,6 +50,8 @@ const NONE = { first: undefined, odd: undefined, even: undefined };
 /** So far apart, two places are still one: the pages of a document are never quite alike. */
 const NEAR = 3;
 const isNear = (one: number, other: number) => Math.abs(one - other) <= NEAR;
+/** So far below the top of its section, the text of a page still belongs to it: with room above it. */
+const LOWER = 36;
 /** Of a page that says nothing about it. */
 const MARGIN = 57;
 
@@ -99,9 +101,10 @@ function planWith(
         haveSamePlaces(last.columns, places) &&
         (places.length === 1 || (starts && last.direction === direction)) &&
         (!starts ||
-          (!isOtherNumber && isNear(last.top, topOf(page)) && takes(last, slot, around, page)));
+          (!isOtherNumber && hasRoomFor(last, topOf(page)) && takes(last, slot, around, page)));
       if (fits) {
         last.stretches.push(stretch);
+        if (starts && pagesOf(last) === 2) last.top = Math.min(last.top, topOf(page));
         last.bottom = Math.max(last.bottom, bottomOf(page));
         continue;
       }
@@ -126,6 +129,15 @@ function planWith(
   return { sections, hasEven, hasSameTwice };
 }
 
+const pagesOf = ({ stretches }: WordSection) =>
+  new Set(stretches.map(({ page }) => page.page)).size;
+
+/** Two pages can take the top of the higher one. More would all need room above their text for one of them. */
+const hasRoomFor = (section: WordSection, top: number) =>
+  isNear(section.top, top) ||
+  (top > section.top ? top - section.top : pagesOf(section) === 1 ? section.top - top : Infinity) <=
+    LOWER;
+
 const isSame = (one: Around, other: Around) =>
   one.header === other.header && one.footer === other.footer;
 
@@ -135,7 +147,7 @@ function takes(section: WordSection, slot: 'odd' | 'even', own: Around, page: Pa
   // Text over the whole page and then columns: the headers are those of the section that began it.
   if (around.odd === undefined && around.even === undefined) return false;
   const known = around[slot];
-  const count = new Set(section.stretches.map(({ page: one }) => one.page)).size;
+  const count = pagesOf(section);
   if (known === undefined) {
     const other = around[slot === 'odd' ? 'even' : 'odd'];
     if (other !== undefined && !isSame(other, own) && count === 1 && isFirst(section)) {
@@ -174,8 +186,67 @@ function stretchesOf(page: PageBlocks): OwnStretch[] {
     const own = places?.length === columns ? places : evenly(content, columns, direction);
     return { page, at, places: own, blocks, direction, top: firstTop(blocks) ?? content[1] };
   });
-  return oneBelowTheOther(all);
+  return oneBelowTheOther(all.flatMap(withoutWide).map((own, at) => ({ ...own, at })));
 }
+
+/**
+ * The tags of a page can put a title or a table that reaches over all columns among their text. Word would
+ * break it to the width of one column. What stands wholly above or below the text of the columns is a
+ * stretch of its own instead, with one column.
+ */
+function withoutWide(stretch: OwnStretch): OwnStretch[] {
+  const { blocks, places } = stretch;
+  if (places.length < 2) return [stretch];
+  const known = blocks.flatMap((block) => {
+    const box = boxOf(block);
+    return box === undefined ? [] : [{ block, box }];
+  });
+  const mayBeWide = known.filter(({ block, box }) => block.kind !== 'list' && isWide(box, places));
+  const others = known.filter((own) => !mayBeWide.includes(own));
+  const wide = mayBeWide.filter(({ box: [, top, , bottom] }) =>
+    others.every(({ box }) => Math.min(bottom, box[3]) - Math.max(top, box[1]) <= BESIDE),
+  );
+  if (wide.length === 0) return [stretch];
+  const middleOf = ([, top, , bottom]: Box) => (top + bottom) / 2;
+  const isWideOne = new Set(wide.map(({ block }) => block));
+  /** Even numbers are columns, odd ones lie between them. */
+  const above = (box: Box) => others.filter((own) => middleOf(own.box) < middleOf(box)).length;
+  const cuts = [...new Set(wide.map(({ box }) => above(box)))].toSorted(
+    (one, other) => one - other,
+  );
+  const partOf = (box: Box, isOne: boolean) =>
+    isOne ? cuts.indexOf(above(box)) * 2 + 1 : cuts.filter((cut) => cut <= above(box)).length * 2;
+  const parts = Map.groupBy(known, ({ block, box }) => partOf(box, isWideOne.has(block)));
+  const columns = [...parts].filter(([part]) => part % 2 === 0);
+  // Lines and pictures behind the text stand at their own place, whatever stretch they are in.
+  const [main] = (columns.length > 0 ? columns : [...parts]).toSorted(
+    ([, one], [, other]) => other.length - one.length,
+  );
+  const whole: Box = [
+    Math.min(...places.map(([left]) => left)),
+    Math.min(...places.map(([, top]) => top)),
+    Math.max(...places.map(([, , right]) => right)),
+    Math.max(...places.map(([, , , bottom]) => bottom)),
+  ];
+  return [...parts]
+    .toSorted(([one], [other]) => one - other)
+    .map(([part, own]) => {
+      const mine = new Set(own.map(({ block }) => block));
+      const isOwn = (block: Block) =>
+        mine.has(block) || (part === main?.[0] && boxOf(block) === undefined);
+      const kept = blocks.filter(isOwn);
+      return {
+        ...stretch,
+        places: part % 2 === 0 ? places : [whole],
+        blocks: kept,
+        top: firstTop(kept) ?? stretch.top,
+      };
+    });
+}
+
+/** Clearly in two columns, not only over the edge of its own. */
+const isWide = ([left, , right]: Box, places: readonly Box[]) =>
+  places.filter((place) => Math.min(right, place[2]) - Math.max(left, place[0]) > GAP).length > 1;
 
 /**
  * Word sets one stretch below the other. Of two that stand beside each other the larger one runs, and the

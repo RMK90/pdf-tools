@@ -15,6 +15,7 @@ import { arrange, behind } from './arrange.ts';
 import {
   borderXml,
   Flow,
+  roomForDigits,
   shade,
   type Frame,
   type Ground,
@@ -216,7 +217,14 @@ export function tableOf(
       flow.marks = how.marks;
       flow.startsPage = how.startsPage;
     }
-    if (cell !== undefined) {
+    if (cell !== undefined && look.turn !== undefined) {
+      const high = between(edges, row, own.rows);
+      const [blocks, end] = asLevel(cell.blocks, high);
+      flow.y = 0;
+      const frame: Frame = { left: 0, right: high, from: 0, to: high };
+      const ground = { boxes: look.fill === undefined ? [] : [[0, 0, high, end] as const] };
+      hanging += blocksInto(flow, blocks, frame, ground, shared, direction);
+    } else if (cell !== undefined) {
       const ground = { boxes: look.fill === undefined ? [] : [cellBox(own, row)] };
       const tops = cell.blocks.flatMap((block) => boxOf(block)?.[1] ?? []);
       const first = tops.length === 0 ? flow.y : Math.min(...tops);
@@ -238,8 +246,12 @@ export function tableOf(
       merge === 'above' ? mark('vMerge') : merge === 'begins' ? mark('vMerge', 'restart') : '',
       `<w:tcBorders>${borderXml('top', borders.top)}${borderXml('left', borders.start)}${borderXml('bottom', borders.bottom)}${borderXml('right', borders.end)}</w:tcBorders>`,
       look.fill === undefined ? '' : shade(look.fill),
-      `<w:tcMar>${side('top', top)}${side('left', start)}${side('bottom', 0)}${side('right', end)}</w:tcMar>`,
-      vertical === 'top' ? '' : mark('vAlign', vertical === 'middle' ? 'center' : 'bottom'),
+      look.turn === undefined
+        ? `<w:tcMar>${side('top', top)}${side('left', start)}${side('bottom', 0)}${side('right', end)}</w:tcMar>`
+        : mark('textDirection', look.turn === 270 ? 'btLr' : 'tbRl') + mark('vAlign', 'center'),
+      vertical === 'top' || look.turn !== undefined
+        ? ''
+        : mark('vAlign', vertical === 'middle' ? 'center' : 'bottom'),
       `</w:tcPr>${flow.xml()}</w:tc>`,
     ].join('');
   };
@@ -280,6 +292,20 @@ export function tableOf(
     xml: `${start}${all}</w:tbl>`,
   };
   return { item, bottom: edges.at(-1) ?? box[3], hanging };
+}
+
+/** Text that stands upright, as Word sees it: one below the other, and as long as they are high on the page. */
+function asLevel(blocks: Cell['blocks'], long: number): [blocks: Block[], end: number] {
+  let y = 0;
+  const own = blocks.map((block): Block => {
+    if ((block.kind !== 'paragraph' && block.kind !== 'heading') || block.layout === undefined)
+      return block;
+    const { box, lines, lineHeight } = block.layout;
+    const [half, middle, top] = [(box[3] - box[1]) / 2, long / 2, y];
+    y += lines * lineHeight;
+    return { ...block, layout: { ...block.layout, box: [middle - half, top, middle + half, y] } };
+  });
+  return [own, y];
 }
 
 const TINY = 20;
@@ -406,7 +432,8 @@ export function apartFrom(
       const texts = textsOf(block);
       const isLine = texts.every(({ layout }) => (layout?.lines ?? 1) === 1);
       // A line gets a little room at both sides, and all other text as much as it had.
-      const free = block.kind === 'table' ? 0 : isLine ? 4 + (right - left) * 0.12 : 0;
+      const digits = Math.max(0, ...texts.map(({ runs }) => roomForDigits(runs, shared.fonts)));
+      const free = block.kind === 'table' ? 0 : isLine ? 4 + (right - left) * 0.12 + digits : 0;
       const ends = texts.map(({ layout }) => layout?.indentEnd ?? 0);
       const far = block.kind === 'table' || isLine ? 0 : Math.min(...ends);
       const isRight = direction === 'rtl';
@@ -447,7 +474,7 @@ export function inOrder(
         for (const item of block.items) flow.item(item, block.direction, frame, ground);
         break;
       case 'picture':
-        if (block.stands === 'beside' || block.stands === 'behind')
+        if (block.stands !== undefined && block.stands !== 'line')
           hanging += shared.drawings.onPage(block);
         else flow.picture(block, frame, direction);
         break;

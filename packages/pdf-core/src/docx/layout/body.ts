@@ -1,9 +1,9 @@
 import type { Block, Box, DocumentBlocks, Paragraph } from '@pdf-tools/reading';
-import { arrange } from './arrange.ts';
+import { alone, arrange } from './arrange.ts';
 import { pageMark } from '../write/flow.ts';
 import { mark, twips } from '../write/xml.ts';
 import type { UsedPicture } from './drawings.ts';
-import { Flow, NO_GROUND, type Frame, type Ground, type Shared } from './flow.ts';
+import { Flow, type Frame, type Ground, type Shared } from './flow.ts';
 import {
   boxOf,
   planOf,
@@ -44,7 +44,10 @@ export interface Body {
 const EDGE = 8;
 /** Closer to the text than this, a header that comes out a little higher would move it. */
 const LINE = 14;
-/** Below the last line of a page, for a line that Word breaks where the page did not: also into the footer. */
+/**
+ * Below the last line of a page, for a line that Word breaks where the page did not: also into the footer. Not
+ * more, since LibreOffice gives a footer only the room below the text, and cuts off the rest of it.
+ */
 const SPARE = 26;
 
 /**
@@ -105,7 +108,7 @@ export function bodyOf(document: DocumentBlocks, shared: Shared): Body {
       const seen = places[column] ?? word;
       if (word === undefined || seen === undefined) continue;
       const frame: Frame = { left: word[0], right: word[2], from: seen[0], to: seen[2] };
-      const { inFlow, apart } = arrange(own, page.height);
+      const { inFlow, apart } = arrange(alone(own, [seen[0], seen[2]]), page.height);
       hanging += apartFrom(apart, frame, ground, shared, section.direction);
       const waiting = [...inFlow];
       const [first] = waiting;
@@ -240,7 +243,14 @@ class Surroundings {
         'direction' in block ? [block.direction] : [],
       )[0];
       flow.hang(
-        blocksInto(flow, own.blocks, frame, NO_GROUND, this.#shared, direction ?? 'ltr'),
+        blocksInto(
+          flow,
+          own.blocks,
+          frame,
+          { boxes: groundOf(own.blocks) },
+          this.#shared,
+          direction ?? 'ltr',
+        ),
         0,
       );
     });

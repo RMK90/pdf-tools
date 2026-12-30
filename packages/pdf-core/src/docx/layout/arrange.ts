@@ -63,6 +63,26 @@ export function arrange(given: readonly Block[], height = Infinity): Arranged {
   };
 }
 
+/** Of its column. Beside such a picture there is no room for a text. */
+const WHOLE = 0.8;
+
+/**
+ * A picture that fills its column and has no text of it at its side stands between the texts. The reader sees
+ * the text of the next column beside it. Word would push what is below such a picture down a second time.
+ */
+export function alone(blocks: readonly Block[], [left, right]: readonly [number, number]): Block[] {
+  return blocks.map((block) => {
+    if (block.kind !== 'picture' || block.stands !== 'beside') return block;
+    const { box } = block;
+    const isFree = blocks.every((other) => {
+      const own = other === block ? undefined : boxOf(other);
+      return own === undefined || !lap(box, own);
+    });
+    const isWhole = Math.min(right, box[2]) - Math.max(left, box[0]) > (right - left) * WHOLE;
+    return isWhole && isFree ? { ...block, stands: 'line' as const } : block;
+  });
+}
+
 /** The items of a list can stand beside each other, too. Then it is one list after the other. */
 function inRows(block: Block): readonly Block[] {
   if (block.kind !== 'list') return [block];
@@ -84,4 +104,5 @@ const isGoingOn = (block: Block) =>
   (block.kind === 'table' && block.layout?.continues !== undefined);
 
 /** A picture that text stands beside, or on. */
-export const behind = (block: PictureBlock): PictureBlock => ({ ...block, stands: 'behind' });
+export const behind = (block: PictureBlock): PictureBlock =>
+  block.stands === 'over' ? block : { ...block, stands: 'behind' };
