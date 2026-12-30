@@ -55,6 +55,7 @@ Proof: `e2e/one-scrollbar.spec.ts`, for every tool.
 | --- | --- |
 | `split`, `extract-pages`, `delete-pages`, `reorder`, `rotate`, `pdf-to-images` | The grid of pages. About five in a row on a wide screen and three on a phone, two in `rotate`, with a button each for larger and smaller. Its box is as high as its pages, up to the room there is |
 | Those with `run.stage` | One page, large, to work on. In `inspect` the report comes first on a phone, and the page opens below the words that are tapped |
+| `zip`, `unzip` | The list of the files, or of what is in the ZIP (`packages/ui/src/archive/`) |
 | All others | `FileView`: the first page, or the picture, with the others one step away. `images-to-pdf` shows the page as it will be made. Picture tools say the size now and the size to come |
 
 - Every page in view is drawn small first and then sharp (`thumbnail-service.ts`): nearly all of the time goes into the JPEG.

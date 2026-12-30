@@ -24,8 +24,9 @@ Why: "Remove everything" in `metadata` left the author in files of a kind that m
 | `delete-pages`, `extract-pages`, `split` | No more pages than those kept, also none that nothing leads to, and no earlier version |
 | `reorder`, `rotate` | The same, as pages can be deleted there too |
 | `images-to-pdf`, `resize-image`, `convert-image`, `compress-image`, `crop-image` | No camera data |
+| `zip`, with its tick for hidden data | For each PDF what `inspect` promises, for each JPG, PNG and WebP no camera data. What cannot be done is named, and nothing is packed before the choice. Every ZIP is opened again besides, by a reader that shares no code with the writer |
 
-Not touched, because their pages promise no removal: `merge`, `protect`, `sign`, `add-text`, `fill-form`, `flatten`, `watermark`, `page-numbers`, `bates`, `header-footer`, `crop`, `pdf-to-images`, `pdf-to-text`, `compare`, `repair`, `repair-arabic`, `ocr`. The last checks its copy all the same, by its own rules: `docs/tools/text-layer.md`.
+Not touched, because their pages promise no removal: `merge`, `protect`, `sign`, `add-text`, `fill-form`, `flatten`, `watermark`, `page-numbers`, `bates`, `header-footer`, `crop`, `pdf-to-images`, `pdf-to-text`, `compare`, `repair`, `repair-arabic`, `ocr`, `unzip`. `ocr` checks its copy all the same, by its own rules: `docs/tools/text-layer.md`.
 
 ## A new tool
 

@@ -114,7 +114,7 @@ try {
     // What people see of their file: a page to work on, the grid of pages, or the small picture.
     const stage = frame
       .locator(
-        '.stage-scroller:visible, .page-scroller:visible, [data-view]:visible, .preview:visible, .inspect:visible, .zip-files:visible, .zip-contents:visible, .password',
+        '.stage-scroller:visible, .page-scroller:visible, [data-view]:visible, .preview:visible, .inspect:visible, .password',
       )
       .first();
     await stage.waitFor();

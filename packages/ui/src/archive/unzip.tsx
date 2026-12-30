@@ -180,7 +180,7 @@ function Contents({ says, entries, choice, isWrong }: ContentsProps) {
     </>
   );
   const rows = (
-    <div class="zip-contents">
+    <div class="zip-contents" data-view="">
       <label class="choice">
         <input
           type="checkbox"

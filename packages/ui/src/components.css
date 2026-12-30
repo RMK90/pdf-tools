@@ -2557,6 +2557,7 @@ html:has(.files-sheet[open]) {
 /* The tools for ZIP files (docs/tools/zip.md, unzip.md). */
 /* However many files there are, the list scrolls and not the window. */
 .workspace-stage > :is(.zip-files, .zip-contents, .zip-taken, .zip-report) {
+  flex: 1;
   overflow-y: auto;
 }
 .zip-files .preview {

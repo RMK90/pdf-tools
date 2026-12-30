@@ -27,7 +27,11 @@ export function zipMode(says: Says): ArchiveMode {
         ),
       );
       // On a phone, what can be decided comes before a list that may be long.
-      const files = <div class="zip-files">{list}</div>;
+      const files = (
+        <div class="zip-files" data-view="">
+          {list}
+        </div>
+      );
       return isBeside ? (
         <Workspace stage={files} side={side} />
       ) : (

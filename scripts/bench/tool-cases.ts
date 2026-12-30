@@ -10,6 +10,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { photoJpeg } from '../../fixtures/pictures.ts';
 import { generatePdf, writeFile, type PdfOptions } from '../../fixtures/pdf.ts';
 import { filePdf, scans } from '../../fixtures/scans.ts';
+import { makeZip } from '../../fixtures/zips.ts';
 
 /** What "pnpm bench:tools" measures, by the id of the tool. */
 export interface ToolCase {
@@ -287,6 +288,23 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
       for (let page = 0; page < count;) page = engine.lookForWord(id, page, 250).next;
       const { outcome } = await engine.toWord(id);
       if (outcome !== 'done') throw new Error(`No Word file: ${outcome}`);
+    },
+  },
+  // Most of its work is the same for any file: reading, squeezing, locking and the check.
+  zip: {
+    files: whole,
+    prepare: async (frame) => {
+      await frame.locator('input[value=strong]').press('Space');
+      for (const field of await frame.locator('.new-password input[type=password]').all())
+        await field.fill('Open Sesame 7!');
+    },
+  },
+  unzip: {
+    files: (folder, size) => {
+      const path = pathOf(folder, size, 'packed').replace('.pdf', '.zip');
+      const content = Buffer.concat([...generatePdf(sizeOf(size))]);
+      writeFileSync(path, makeZip([{ name: 'whole.pdf', content }]));
+      return [path];
     },
   },
   ocr: scanned,
