@@ -112,10 +112,13 @@ export function drawnAtEdges(
         : undefined;
   const isSameLine = (one: DrawnLine) => (other: DrawnLine) =>
     one.at === other.at && one.from === other.from;
-  /** Word sets the text over the header, with its pictures: one behind the text would hide what the header says. */
+  /**
+   * Word sets the text over the header, with its pictures: one behind the text would hide what the header says.
+   * The scan that a page was read from is in no header, since its words would show twice.
+   */
   const whyUnder = ({ box, stands }: UprightPage['pictures'][number]): Why | undefined => {
     const isLarge = areaOf(box) > areaOf(page.box) / 2;
-    if (stands !== 'behind' && !isLarge) return undefined;
+    if (page.parts.hasUnseenText === true || (stands !== 'behind' && !isLarge)) return undefined;
     return edges.find((edge) => holdsBox(box, edge.box))?.why;
   };
   return {

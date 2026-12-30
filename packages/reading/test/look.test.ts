@@ -347,6 +347,20 @@ describe('headers and footers', () => {
     expect(first?.layout?.isFirstOfItsKind).toBe(true);
   });
 
+  test('the scan that a page was read from is nowhere, or every word would show twice', () => {
+    const scan = { picture: 0, box: [0, 0, 500, 800] as Box };
+    const pictures = (hasUnseenText: boolean) => {
+      const document = read(
+        ...[0, 1, 2].map((at) => ({ ...sheet(at), pictures: [scan], hasUnseenText })),
+      );
+      const edges = [...(document.furniture?.values() ?? [])].flatMap(({ blocks }) => blocks);
+      return only([...blocksOf(document), ...edges], 'picture').length;
+    };
+    expect(pictures(true)).toBe(0);
+    // Any other picture under a page stays, in its header, since Word sets the text over that.
+    expect(pictures(false)).toBeGreaterThan(0);
+  });
+
   test('a title that two pages share is none, and is not lost', () => {
     const own = () => page([...line('Same title', 60), ...body(84)]);
     const document = read(own(), own());
