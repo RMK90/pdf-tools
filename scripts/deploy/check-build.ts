@@ -8,7 +8,7 @@ import {
   type SiteConfig,
 } from '@pdf-tools/config';
 import { hasLegalPages, isLocale, toolContent } from '@pdf-tools/i18n';
-import { publishedTools, tools, type ToolDefinition } from '@pdf-tools/tools';
+import { iconOf, publishedTools, tools, type ToolDefinition } from '@pdf-tools/tools';
 import { parseHeadersFile } from '../static-server/headers.ts';
 
 /** Text files of a build, by path relative to its folder, with "/" between folders. */
@@ -60,6 +60,8 @@ export function checkBuild(
     if (name.split('/').some((part) => early.includes(part)))
       problems.push(`${name} belongs to a tool that is not published yet`);
 
+  const held = all.filter(({ id }) => !published.has(id));
+  problems.push(...iconProblems(files, held, config));
   problems.push(...scanProblems(files, publishedTools(all, config.siteEnv)));
 
   const headers = files.get('_headers') ?? '';
@@ -94,6 +96,24 @@ export function checkBuild(
       problems.push(`${name} names ${origin}`);
   }
   return problems;
+}
+
+/** Nothing on the public site shows that a tool is coming, not even its icon. */
+function iconProblems(
+  files: BuiltFiles,
+  held: readonly ToolDefinition[],
+  { siteEnv }: SiteConfig,
+): string[] {
+  if (siteEnv !== 'production') return [];
+  return [...files].flatMap(([name, text]) => [
+    ...held
+      // Between quotes of any kind, since a path can begin like another one.
+      .filter(({ id }) => ['"', "'", '`'].some((quote) => text.includes(iconOf(id).path + quote)))
+      .map(({ id }) => `${name} has the icon of "${id}", which is not published yet`),
+    ...(name.split('/').includes('tool-icons')
+      ? [`${name} shows all icons, for staging alone`]
+      : []),
+  ]);
 }
 
 /** Without a tool that reads scans, a build has neither the reader nor a word about it. */

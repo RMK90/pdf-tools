@@ -1,0 +1,60 @@
+---
+import { createTranslator, locales, toolContent, type Locale } from '@pdf-tools/i18n';
+import { tools } from '@pdf-tools/tools';
+import ToolIcon from '../../components/ToolIcon.astro';
+import Base from '../../layouts/Base.astro';
+import { config, pages, siteLocales } from '../../lib/site.ts';
+
+/**
+ * The icons of all tools, to look at: three sizes, light and dark, in both directions. Not in the
+ * public build and not in the list of pages, so nothing leads here (docs/design/icons.md).
+ */
+export function getStaticPaths() {
+  if (config.siteEnv === 'production') return [];
+  const one = (dir: string) => siteLocales.filter((locale) => locales[locale].dir === dir)[0];
+  return [one('ltr'), one('rtl')].flatMap((locale) =>
+    locale === undefined ? [] : [{ params: { locale }, props: { locale } }],
+  );
+}
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = createTranslator(locale);
+const home = pages.find((page) => page.id === 'home' && page.locale === locale);
+if (home === undefined) throw new Error(`No home page in "${locale}"`);
+const title = t('nav.tools');
+/** The first is white in every colour scheme, the second dark in every one. */
+const grounds = [
+  { class: 'bg-(--color-paper) text-(--color-on-paper)' },
+  { class: 'bg-(--color-surface) text-(--color-text)', 'data-zone': 'top' },
+];
+---
+
+<Base page={{ ...home, indexable: false }} text={{ title, description: title }} isError>
+  <div class="page py-8">
+    <h1 class="title text-3xl">{title}</h1>
+    <ul data-icons class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {tools.map(({ id, group }) => (
+        <li data-icon={id} data-group={group} class="card overflow-hidden">
+          <h2 class="px-4 py-2 text-base">{toolContent[id]?.name[locale]}</h2>
+          <div class="grid grid-cols-2">
+            {grounds.map((ground) => (
+              <div {...ground}>
+                {['ltr', 'rtl'].map((dir) => (
+                  <p dir={dir} class="flex items-center gap-4 px-4 py-2">
+                    <ToolIcon tool={id} class="size-5" />
+                    <ToolIcon tool={id} class="size-6" />
+                    <ToolIcon tool={id} class="size-10" />
+                  </p>
+                ))}
+              </div>
+            ))}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Base>

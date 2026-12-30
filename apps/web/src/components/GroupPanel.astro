@@ -3,6 +3,7 @@ import { createTranslator, idPhotoWords } from '@pdf-tools/i18n';
 import type { Page, ToolGroup } from '@pdf-tools/tools';
 import { contentOf, searchTextOf, summaryOf, tablesPage } from '../lib/site.ts';
 import Icon from './Icon.astro';
+import ToolIcon from './ToolIcon.astro';
 
 interface Props {
   group: ToolGroup;
@@ -24,7 +25,7 @@ const { byCountry } = idPhotoWords[locale].tables;
   aria-labelledby={`group-${group}`}
   class:list={['card overflow-hidden', classes]}
 >
-  <div class="flex items-center gap-3 bg-(--group-tint) px-5 py-4 text-(--group-text)">
+  <div class="flex items-center gap-3 bg-(--group-tint) px-4 py-4 md:px-5 text-(--group-text)">
     <span class="grid size-10 shrink-0 place-items-center rounded-(--radius-button) bg-(--group-solid) text-(--color-on-group)">
       <Icon name={group} class="size-5.5" />
     </span>
@@ -40,8 +41,20 @@ const { byCountry } = idPhotoWords[locale].tables;
         <li
           data-tool-card={page.id}
           data-search={searchTextOf(page)}
-          class="relative border-t border-(--color-border) py-3 ps-5 pe-14 hover:bg-(--color-surface-raised) has-[a:focus-visible]:outline-3 has-[a:focus-visible]:-outline-offset-3 has-[a:focus-visible]:outline-(--color-accent)"
+          class="relative grid content-start grid-cols-[auto_minmax(0,1fr)] gap-x-2 border-t border-(--color-border) py-3 ps-4 pe-13 md:gap-x-3 md:ps-5 md:pe-14 hover:bg-(--color-surface-raised) has-[a:focus-visible]:outline-3 has-[a:focus-visible]:-outline-offset-3 has-[a:focus-visible]:outline-(--color-accent)"
         >
+          {/*
+            Beside the name alone on a phone, so that the line below keeps its width. A page of a tool
+            shows the drawing in the row of the tool itself.
+          */}
+          {page.tool && (
+            <ToolIcon
+              tool={page.tool.id}
+              isDrawnFor={page.variant === undefined}
+              isCopy={page.variant !== undefined}
+              class="mt-0.5 size-5 text-(--group-text)"
+            />
+          )}
           {/* The link covers the whole row, so that it can be chosen anywhere on it. */}
           <a
             href={encodeURI(page.path)}
@@ -49,10 +62,12 @@ const { byCountry } = idPhotoWords[locale].tables;
           >
             {contentOf(page).h1}
           </a>
-          <p class="text-sm text-(--color-text-muted)">{summaryOf(page)}</p>
+          <p class="col-span-2 text-sm text-(--color-text-muted) md:col-span-1 md:col-start-2">
+            {summaryOf(page)}
+          </p>
           {/* Above the link that covers the row. */}
           {tables && (
-            <p class="text-sm">
+            <p class="col-span-2 text-sm md:col-span-1 md:col-start-2">
               <a
                 href={encodeURI(tables.path)}
                 data-tables

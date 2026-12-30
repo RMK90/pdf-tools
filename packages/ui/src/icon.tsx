@@ -1,3 +1,5 @@
+import type { ToolIcon as Drawing } from '@pdf-tools/tools';
+
 /** Drawn for this project. Decoration only: the control around it has the name. */
 const paths = {
   up: 'M12 19V5M6 11l6-6 6 6',
@@ -39,6 +41,16 @@ export function Icon({ name }: { name: IconName }) {
       data-flip={alongTheLine.has(name) ? true : undefined}
     >
       <path d={paths[name]} />
+    </svg>
+  );
+}
+
+/** The icon of a tool, beside its name. */
+export function ToolIcon({ of: { path, solid, turns } }: { of: Drawing }) {
+  return (
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" data-flip={turns}>
+      <path d={path} />
+      {solid !== undefined && <path d={solid} data-solid="" />}
     </svg>
   );
 }

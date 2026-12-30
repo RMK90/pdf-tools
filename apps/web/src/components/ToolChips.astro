@@ -1,23 +1,30 @@
 ---
 import type { Page } from '@pdf-tools/tools';
-import { contentOf, groupOf } from '../lib/site.ts';
+import { contentOf, toolOf } from '../lib/site.ts';
+import ToolIcon from './ToolIcon.astro';
 
 interface Props {
   pages: readonly Page[];
+  /** For lists of different tools. The pages of one tool would all show the same icon. */
+  hasIcons?: boolean;
 }
 
-const { pages } = Astro.props;
+const { pages, hasIcons = false } = Astro.props;
 ---
 
 <ul class="mt-4 flex flex-wrap gap-2.5">
-  {pages.map((page) => (
-    <li data-group={groupOf(page)}>
-      <a
-        href={encodeURI(page.path)}
-        class="flex min-h-11 items-center rounded-(--radius-chip) border border-(--color-border) bg-(--group-tint) px-4 py-2 font-semibold text-(--group-text) hover:underline"
-      >
-        {contentOf(page).h1}
-      </a>
-    </li>
-  ))}
+  {pages.map((page) => {
+    const tool = toolOf(page);
+    return (
+      <li data-group={tool?.group}>
+        <a
+          href={encodeURI(page.path)}
+          class="flex min-h-11 items-center gap-2 rounded-(--radius-chip) border border-(--color-border) bg-(--group-tint) px-4 py-2 font-semibold text-(--group-text) hover:underline"
+        >
+          {hasIcons && tool && <ToolIcon tool={tool.id} class="size-5" />}
+          {contentOf(page).h1}
+        </a>
+      </li>
+    );
+  })}
 </ul>

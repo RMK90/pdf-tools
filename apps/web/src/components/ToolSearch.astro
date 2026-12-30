@@ -1,6 +1,7 @@
 ---
 import { createTranslator, type Locale } from '@pdf-tools/i18n';
 import { contentOf, exactPages, exactSearchTextOf, ownSearchTextOf } from '../lib/site.ts';
+import ToolIcon from './ToolIcon.astro';
 
 interface Props {
   locale: Locale;
@@ -55,8 +56,9 @@ const found = Object.fromEntries(
         >
           <a
             href={encodeURI(page.path)}
-            class="flex min-h-11 items-center rounded-(--radius-chip) border border-(--color-border) bg-(--group-tint) px-4 py-2 font-semibold text-(--group-text) hover:underline"
+            class="flex min-h-11 items-center gap-2 rounded-(--radius-chip) border border-(--color-border) bg-(--group-tint) px-4 py-2 font-semibold text-(--group-text) hover:underline"
           >
+            {page.tool && <ToolIcon tool={page.tool.id} isCopy class="size-5" />}
             {contentOf(page).h1}
           </a>
         </li>

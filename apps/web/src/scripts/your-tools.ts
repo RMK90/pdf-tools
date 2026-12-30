@@ -12,6 +12,17 @@ const place = document.querySelector<HTMLElement>('[data-your-tools]');
 const star = document.querySelector<HTMLTemplateElement>('template[data-star]');
 const cards = [...document.querySelectorAll<HTMLElement>('[data-tool-card]')];
 
+/** The icon of a row, drawn from the same shapes and not from a copy of them. */
+function iconFrom(card: HTMLElement): SVGSVGElement | undefined {
+  const icon = card.querySelector('svg')?.cloneNode(true) as SVGSVGElement | undefined;
+  const id = icon?.querySelector('[id]')?.id;
+  if (icon === undefined || id === undefined) return icon;
+  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+  use.setAttribute('href', `#${id}`);
+  icon.replaceChildren(use);
+  return icon;
+}
+
 if (storage && place && star) {
   const lists = [
     { list: place.querySelector('[data-favourites]'), ids: () => favourites(storage) },
@@ -26,9 +37,12 @@ if (storage && place && star) {
         const link = card?.querySelector('a');
         const item = chip?.content.firstElementChild?.cloneNode(true) as HTMLElement | undefined;
         const own = item?.querySelector('a');
-        if (!card || !link || !item || !own) return [];
+        const name = own?.querySelector('span');
+        if (!card || !link || !item || !own || !name) return [];
         own.href = link.href;
-        own.textContent = link.textContent.trim();
+        name.textContent = link.textContent.trim();
+        const icon = iconFrom(card);
+        if (icon) name.before(icon);
         item.dataset.group = card.closest<HTMLElement>('[data-group]')?.dataset.group;
         return [item];
       });

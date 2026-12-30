@@ -10,10 +10,10 @@ import { adUnits } from '../../playwright.config.ts';
 import { collect, generatePdf } from '../../fixtures/pdf.ts';
 
 /**
- * Takes pictures of the home page and a tool page for the owner, with made-up files. Builds both
+ * Takes pictures of the home page and of tool pages for the owner, with made-up files. Builds both
  * sites for ports of its own, so that it can run beside the browser tests.
  *
- *   node scripts/design/screens.ts --out=<folder> [--ads] [--tool=merge] [--files]
+ *   node scripts/design/screens.ts --out=<folder> [--ads] [--tool=merge,split] [--files]
  */
 const { values } = parseArgs({
   options: {
@@ -49,9 +49,8 @@ const browser = await chromium.launch();
 try {
   mkdirSync(values.out, { recursive: true });
   const siteLocales = loadSiteConfig(process.env).locales.filter(isLocale);
-  const pages = buildPages(tools, siteLocales).filter(
-    ({ id }) => id === 'home' || id === values.tool,
-  );
+  const wanted = ['home', ...values.tool.split(',')];
+  const pages = buildPages(tools, siteLocales).filter(({ id }) => wanted.includes(id));
   const shots = pages.flatMap((page) =>
     (['light', 'dark'] as const).flatMap((colorScheme) =>
       ([1280, 390] as const).map((width) => ({ ...page, colorScheme, width })),
