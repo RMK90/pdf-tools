@@ -106,7 +106,9 @@ export function withSurer(
   const isBetter =
     before.letters === 0
       ? after.letters > 1 && after.sure >= SURE
-      : after.sure > before.sure + SURER && after.letters >= 0.6 * before.letters;
+      : after.sure > before.sure + SURER &&
+        after.letters >= 0.6 * before.letters &&
+        digitsIn(second) >= digitsIn(first);
   if (!isBetter) return lines;
   const at = lines.findIndex(({ words }) => words.some(isHere));
   const isBelow = ({ baseline }: RawLine) => baseline.y0 > box[3];
@@ -118,6 +120,9 @@ export function withSurer(
     .toSpliced(place < 0 ? left.length : place, 0, ...again)
     .filter(({ words }) => words.length > 0);
 }
+
+const digitsIn = (words: readonly RawWord[]) =>
+  words.reduce((sum, { text }) => sum + (text.match(/\p{Nd}/gu)?.length ?? 0), 0);
 
 /** Longer words say more of how sure a line is. */
 function weighed(words: readonly RawWord[]): { readonly letters: number; readonly sure: number } {

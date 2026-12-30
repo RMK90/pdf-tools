@@ -366,9 +366,22 @@
               "confidence": 0.93
             }
           ]
+        },
+        {
+          "direction": "rtl",
+          "box": [494.21, 236.87, 523.73, 245.87],
+          "baseline": 239.03,
+          "words": [
+            {
+              "text": "نقص",
+              "box": [494.21, 236.87, 523.73, 245.87],
+              "direction": "rtl",
+              "confidence": 0.89
+            }
+          ]
         }
       ],
-      "unread": 0.02
+      "unread": 0
     }
   ]
 }

@@ -67,3 +67,10 @@ test('a line that was left out comes in, and noise does not', () => {
   expect(withSurer(page, box, [read(60, ['نقص.', 85])]).at(1)?.words[0]?.text).toBe('نقص.');
   expect(withSurer(page, box, [read(60, ['نقص.', 35])])).toBe(page);
 });
+
+test('a surer reading that loses digits does not come in', () => {
+  const box = [0, 0, 400, 40] as const;
+  const page = [read(0, ['كتاب', 38], ['6,150', 93])];
+  expect(withSurer(page, box, [read(0, ['كتاب', 95], ['50', 93], ['1', 93])])).toBe(page);
+  expect(withSurer(page, box, [read(0, ['كتاب', 95], ['6,150', 93])])).not.toBe(page);
+});

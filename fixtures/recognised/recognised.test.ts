@@ -47,3 +47,8 @@ test.each(reports)('$name: both pages were recorded', ({ name, languages, pages 
     expect(wanted.filter((word) => found.has(word)).length / wanted.length).toBeGreaterThan(0.7);
   }
 });
+
+test('a short word alone on the last line of a paragraph is there', () => {
+  const lines = recorded('arabic-latin').pages[0]?.lines ?? [];
+  expect(lines.map(({ words }) => words.map((one) => one.text).join(' '))).toContain('نقص.');
+});
