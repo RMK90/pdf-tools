@@ -78,11 +78,24 @@ The room above a block is what lies between it and the end of the last one, so a
 
 Text in Word runs from the top to the bottom. Of two blocks beside each other the larger stands in the text, and the other in a box without lines at its place on the page (`wps`, anchored in the first paragraph of the page). Pictures that text stands on are anchored behind it. A list whose items stand beside each other is taken as two. Text that reaches over the edge of its page hangs there, or it would begin a new page.
 
+Since S43:
+
+- **The words of a drawing** that stand beside each other each get their place, as on the chart, because a line of text would break them. Those of a drawing as large as the page stay in the text.
+- Pictures behind the text lie in the order in which the page draws them. Word goes by the number of each (`relativeHeight`).
+- **Text flows around a picture only where some stands at its side.** Word also bends a line that merely touches the edge of such a picture. On a form of the VA that broke a heading in two and gave an empty page.
+- A line that stands lower than where the next part of the page begins hangs at its place. In the text it would push that part down.
+- A table of small letters stays in its column: a wide block becomes a part of its own only if less than half of its height is beside the columns.
+- Upright text in a cell stays upright (`w:textDirection`), and makes no row higher.
+
 ### Pages
 
 Each page of the PDF begins a page: with `pageBreakBefore`, with a section where size, margins, columns or headers change, or with a break inside a paragraph or a table that goes on. So a page that comes out too long gives one page more, and does not move the pages after it out of step. The lower margin leaves room for one or two lines more than the page had.
 
 Headers and footers are parts of the file, with `PAGE` and `NUMPAGES`, one for the first page, and for pages with an even number where these differ. Where one reaches close to the text, the margin is negative: Word then keeps the text at its place, whatever the header needs. That takes a number below zero: with a margin of 0 it makes room for them.
+
+A section has one distance to the edge for all its headers. Where the one for odd pages begins lower than the one for even pages, it holds the difference itself, as room above its first line.
+
+**LibreOffice takes the room of a footer from the page** (S43): with a margin below zero a footer has a fixed height there, and what stands out of it is cut off. So a number at the right edge of a footer stands behind a tab that aligns to the right, or in a box with room for more digits, and not more than 26 points are left below the text. This follows the standard and what LibreOffice says of itself. LibreOffice is not on this computer, so nobody has seen it there.
 
 If pages with an even number have headers of their own, Word puts an empty page between two pages whose numbers are both even, or both odd. So where the numbers begin anew like that, no page has headers of its own for even numbers, and each change of the header is a section.
 
@@ -92,7 +105,7 @@ The margins of cells are written as zero or as they are, never left to the style
 
 ### Not kept
 
-Charts and logos that are drawn with lines and shapes, colours that run into each other, text at an angle, letters with an outline. A page that was recognised from its picture has no layout but the places of words, so a scan is always written as text alone.
+How colours mix with those below them, text at an angle, letters with an outline. A page that was recognised from its picture has no layout but the places of words, so a scan is always written as text alone.
 
 ## The check
 

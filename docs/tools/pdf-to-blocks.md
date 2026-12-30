@@ -48,6 +48,7 @@ Built in S42 for a Word file that looks like its PDF. `documentBlocks` gives it 
 | Tables | Heights of rows, shade and four lines of each cell, room around its text, and whether it goes on from the page before | `table-look.ts` |
 | Headers and footers | Text, pictures and lines that come again on a page near this one, and what stands at their height | `furniture.ts` |
 | Lines by themselves, pictures beside or behind text | What is left of the shapes when tables, headers and words have theirs | `looks.ts` |
+| Drawings, as one picture each | See "Drawings" | `drawn.ts`, `packages/pdf-core/src/blocks/drawings.ts` |
 | Everything over all pages | Margins, columns, the numbers of the pages, a first page that differs | `with-layout.ts` |
 
 - **A line of text is as high as the step to the next one**, and its letters stand at four fifths of that (`BASELINE`). So the boxes of the blocks add up to the page. A single line gets the usual height of its size in the file.
@@ -65,18 +66,30 @@ Built in S42 for a Word file that looks like its PDF. `documentBlocks` gives it 
 - A small "o" of another font before an item is its label. A thick bar beside a text is an upright rule before it, up to 6 points wide.
 - A table of one column that has neither lines nor shade comes as the texts in it.
 - **Columns find their lines among their own letters.** A large heading in one of them would otherwise draw two lines of the next into one. The foot of the page that tags put to the end of a text is a text of its own.
+- **Tags that share a line are one paragraph** (`shared-lines.ts`, S43). Some files end a tag in the middle of a line and begin the next one there. Two paragraphs at one height would stand in two places in Word.
+- An upright line at the side of a page says nothing about where a line across belongs. Lines across stand before the first text below them.
 - A shade below a photo is no shade of the text on the photo.
 - The scan behind a text layer that nobody sees is not given as a picture behind the text.
+
+### Drawings
+
+Charts, logos and boxes to tick are drawn with lines and shapes. Word has no such thing in a text, so since S43 each is **drawn as a picture at its place**, with holes where nothing is drawn. The rules are in `drawn.ts` (`drawingsOn`), and the looking and the drawing in `packages/pdf-core/src/blocks/` (`as-drawn.ts`, `drawings.ts`).
+
+- **No text becomes a picture.** The letters are left out of the drawing and stand over it as text. What they say can be edited, and the check of the finished file counts it.
+- What Word can say itself is no drawing: lines across, upright lines, shades behind text, the lines and shades of a table. A line of dots or dashes stays one, and its ends that a PDF draws once more as dots are left out.
+- What was drawn over is not looked at: a line under a white shade is seen by nobody.
+- **A picture that the page cuts is drawn as it is seen** (`cutOut`), whether by a shape, by a mask, or because only a part of it is let through. A large one gets the white of the page in its holes and is a JPEG, unless another picture lies under it: as a PNG it is many times as large.
+- **What a mask is made of is no picture of the page.** The engine lists it among the pictures. Until S43 the black of such a mask stood in Word over photos that fade out, and made texts unreadable.
+- The page is gone over once more for this, without drawing it, and only with the layout.
+- Not kept: how colours mix with those below ("multiply"). The covers of some brochures live on it (USGS fact sheet 2020-3034, page 1).
 
 Counted in S42 over 67 files with 4,772 pages (`reader.ts <folder> --layout`): `blocksProblems` finds nothing, 27 letters are missing and 20 are too many of 10,290,462, headers and footers included, as many as without the layout. Of 155,834 texts in 1,464 tables, 4,312 stand more than 4 points outside of their own cell; more than half of those are in two files of statistics from Jordan.
 
 What it cannot do:
 
-- Charts and drawings made of lines are lost, as without the layout. Dashed lines come as such only around cells.
 - A box around a paragraph that is no table comes as lines by themselves. Its shade is kept.
 - On a page that was read by its places because of a chart, lines of the text beside it can come as headings.
 - Two blocks of one column can stand beside each other, as in a form.
-- Photos that a mask of the drawing state fades out come whole, and their masks as pictures of their own: the engine does not say that they belong together.
 - A number that a header or footer has on one page alone is not known as the number of the page.
 
 ## Words that are parted
@@ -100,7 +113,7 @@ Some files draw a text twice, a little apart, to make it bold or give it a shado
 - Each is drawn by itself, turned and cut as on the page, with every dot it has, up to 2,400 on the longer side.
 - PNG if it has holes or at most 256 colours, otherwise JPEG at 92. The same picture is kept once.
 - Left out: pictures under 12 points, and one that covers half of the page or more with 100 letters or more on it. With fewer it is a scan with a stamp, and stays.
-- Charts that are drawn with lines are no pictures. Only their words come.
+- Charts that are drawn with lines are pictures only with the layout ("Drawings" above). Otherwise only their words come.
 - **A picture keeps its holes**, from a mask as well as from a stencil. Until S42 both had a black ground, in the public tool too: the engine makes a ground opaque when it is given a value to clear with, and leaves the mask to whoever draws. Compared on 71 files (56 public ones, 7 with Arabic tables, 8 made ones), text and places are the same to the letter. 311 pictures in 19 files changed, 150 in 5 files are gone, which their mask hides whole and which were black boxes over the text before, and 28 faint shades in one file came back.
 - A stencil is drawn in black, whatever its colour on the page: the engine does not say it here. A shadow that a file has as a picture of its own stays one.
 
