@@ -334,3 +334,19 @@ test('beside a shaded cell, a text without a line at its other side stands where
     [3, 1],
   ]);
 });
+
+test('a text alone in its row stands in its column if it lines up with the others there', () => {
+  const text = (from: number, top: number, wide = 40): Box => [from, top, from + wide, top + 10];
+  const full = (top: number) => [5, 105, 205, 305].map((from) => text(from, top));
+  // Below the lines beside the cells: one under the names of the third column, one in the middle of all.
+  const rows = [full(5), full(25), full(45), full(65), [text(205, 85, 60)], [text(180, 105)]];
+  const rules = [
+    ...[0, 100, 200, 300, 400].map((x) => down(x, 0, 80)),
+    ...[0, 20, 40, 60, 80, 100, 120].map((y) => across(y)),
+  ];
+  const found = cellsByLines(rows, rules);
+  expect(found?.places.slice(4).map(([one]) => [one?.column, one?.columnSpan])).toEqual([
+    [2, 1],
+    [0, 4],
+  ]);
+});

@@ -60,7 +60,7 @@ export function cellsByLines(
     .flatMap(([left, , right]) => [Math.max(left, edge[0] - NEAR), Math.min(right, edge[2] + NEAR)])
     .sort((a, b) => a - b))
     if (x - (edges.at(-1) ?? -Infinity) > NEAR) edges.push(x);
-  const around = between.map((boxes, row) => parted(boxes, rows[row] ?? [], edges));
+  const around = between.map((boxes, row) => parted(boxes, rows[row] ?? [], edges, all));
   const { columns, spans } = withoutSecond(
     edges,
     around.map((boxes) =>
@@ -122,6 +122,7 @@ function parted(
   around: readonly Box[],
   texts: readonly Box[],
   edges: readonly number[],
+  all: readonly Box[],
 ): readonly Box[] {
   const out = around.map((box): [number, number, number, number] => [...box]);
   const shared = new Set<number>();
@@ -145,7 +146,12 @@ function parted(
   const [first, last] = [edges[0] ?? 0, edges.at(-1) ?? 0];
   for (const [at, box] of around.entries()) {
     const [text, isOpen] = [texts[at], box[0] === -Infinity || box[2] === Infinity];
-    if (text === undefined || !isOpen || around.length < 2) continue;
+    if (text === undefined || !isOpen) continue;
+    // Alone in its row it is a name over all, but not if it lines up with those of a column inside.
+    if (around.length < 2) {
+      if (isInside(text, edges, all)) shared.add(at);
+      continue;
+    }
     const [left, right] = [Math.max(box[0], first), Math.min(box[2], last)];
     if (Math.abs((left + right) / 2 - middleX(text)) > (right - left) * ASIDE) shared.add(at);
   }
@@ -167,6 +173,21 @@ function parted(
   return out;
 }
 const ZERO: Box = [0, 0, 0, 0];
+
+/** Whether a text is in one column, not the first or the last, and begins or ends where most others there do. */
+function isInside(text: Box, edges: readonly number[], all: readonly Box[]): boolean {
+  const column = edges.findLastIndex((edge) => edge <= text[0] + NEAR);
+  const [from, to] = [edges[column], edges[column + 1]];
+  if (from === undefined || to === undefined || column === 0 || column === edges.length - 2)
+    return false;
+  const isIn = ([left, , right]: Box) => left >= from - NEAR && right <= to + NEAR;
+  const others = all.filter((one) => one !== text && isIn(one));
+  const isLinedUp = (side: 0 | 2) =>
+    others.filter((one) => Math.abs(one[side] - text[side]) < 1).length * 2 > others.length;
+  return isIn(text) && others.length >= LEAST && (isLinedUp(0) || isLinedUp(2));
+}
+/** Texts of a column, before they say where it begins and ends. */
+const LEAST = 3;
 /** A share of the column, or of the text if that is narrower. */
 const REACHES = 0.25;
 const ASIDE = 0.1;
