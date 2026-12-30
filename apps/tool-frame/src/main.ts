@@ -157,17 +157,18 @@ async function archivesOf(tool: FrameTool, language: Language): Promise<Archives
 }
 
 /** The work of a tool, whose code may have come with the rest of it. */
-function operationOf({ run: { operation } }: FrameTool, { scan, excel, editor, archives }: Page) {
+function operationOf({ run }: FrameTool, { scan, excel, editor, archives }: Page) {
+  if (editor !== undefined) return editor.setup.operate;
+  // Its name is not said, so that a build without it does not hold it.
+  const operation = run.operation as Exclude<typeof run.operation, 'edit-pdf'>;
   const operate =
     operation === 'ocr'
       ? scan?.setup.operate
       : operation === 'pdf-to-excel'
         ? excel?.setup.operate
-        : operation === 'edit-pdf'
-          ? editor?.setup.operate
-          : operation === 'zip' || operation === 'unzip'
-            ? archives?.setup.operate
-            : operations[operation];
+        : operation === 'zip' || operation === 'unzip'
+          ? archives?.setup.operate
+          : operations[operation];
   if (operate === undefined) throw new Error('The code of the tool was not loaded');
   return operate;
 }
