@@ -1,9 +1,9 @@
 # Session report: S41 long session, five lanes
 
 - Date: 2026-12-30
-- Branch: s41-0-word, s41-lane-c-reading, s41-lane-a-ocr, s41-lane-b-scan-to-word, s41-lane-d-excel, s41-lane-e-zip, s41-report
-- PR: [#135](https://github.com/RMK90/pdf-tools/pull/135), [#136](https://github.com/RMK90/pdf-tools/pull/136), [#137](https://github.com/RMK90/pdf-tools/pull/137), [#138](https://github.com/RMK90/pdf-tools/pull/138), [#139](https://github.com/RMK90/pdf-tools/pull/139), [#@@PR_E@@](https://github.com/RMK90/pdf-tools/pull/@@PR_E@@) (all merged), and the one that holds this report (merged)
-- Commit range: 0ab9284..@@LAST@@, and the commit of the last pull request
+- Branch: s41-0-word, s41-lane-c-reading, s41-lane-a-ocr, s41-lane-b-scan-to-word, s41-lane-d-excel, s41-lane-e-zip, s41-excel-stall, s41-report
+- PR: [#135](https://github.com/RMK90/pdf-tools/pull/135), [#136](https://github.com/RMK90/pdf-tools/pull/136), [#137](https://github.com/RMK90/pdf-tools/pull/137), [#138](https://github.com/RMK90/pdf-tools/pull/138), [#139](https://github.com/RMK90/pdf-tools/pull/139), [#140](https://github.com/RMK90/pdf-tools/pull/140), [#141](https://github.com/RMK90/pdf-tools/pull/141) (all merged), and the one that holds this report (merged)
+- Commit range: 0ab9284..20e95e4, and the commit of the last pull request
 
 ## For your morning
 
@@ -71,10 +71,23 @@ So the tool starts with no password, offers "Strong" and says that Windows needs
 | **E, ZIP** (`docs/tools/zip.md`, `docs/tools/unzip.md`) | Up to 1,000 files and 500 MB. Every ZIP is opened again by a second reader before you get it |
 | | An email of 25 MB holds a ZIP of 18.2 MB, and the tool counts with that |
 
-@@TIMES@@
+| Times on this computer, taken alone, one after another | Chromium | Firefox | WebKit |
+| --- | --- | --- | --- |
+| Text recognition, 12 pages | 2.5 s | 2.8 s | 2.8 s |
+| Scan to Word, 12 pages | 1.3 s | 1.7 s | 1.7 s |
+| PDF to Excel, 100 MB | 2.6 s | 3.1 s | 3.3 s |
+| PDF to Excel, whole pages of 2,000 | 16 s | 25 to 27 s | 21 s |
+| ZIP with a strong password, 100 MB | 7.9 s | 14.3 s | 9.0 s |
+| Unzip, 100 MB | 0.7 s | 0.7 s | 0.5 s |
+
+**Found by these times and corrected:** PDF to Excel held up the page for about 300 ms in WebKit with 2,000 pages, in three runs of three. The budget is 100. The file was made of thousands of small pieces. Now it is 63 and 66 ms, and the work takes 21 instead of 27 seconds.
 
 ### What I saw myself on staging
-@@TOUR@@
+- **Text recognition:** "Finance", "COVID-19", «،», «؛» and «؟» come out right in an Arabic scan. An Arabic scan on the English page now says that the pages may be in another language, and leads to the choice. The last word of the page, «نقص.», alone on its line, was left out.
+- **Scans to Word:** two pages in under four seconds, in English and in Arabic. Headings, paragraphs, lists and two columns in their order. One item of the Arabic list became a paragraph.
+- **PDF to Excel:** WHO A76/4 gives 14 sheets from the right. On page 59 I checked 98 sums: 96 add up, and the page itself prints the other two wrongly. The headings there stand over the wrong columns, see "Rule conflicts or risks noticed".
+- **ZIP and unzip:** three files with Arabic names go in and come out whole. Another program opened the ZIP.
+- **In every one of these trials** nothing was requested after the file was chosen.
 
 ### What was decided for you
 - **A gap is better than a wrong number.** Where nobody can say what stands in an Arabic scan, the digits are left out.
@@ -103,8 +116,8 @@ So the tool starts with no password, offers "Strong" and says that Windows needs
 | A, real scans | 13 public Arabic scans, 1965 to 1995 and of WHO, in `arabic-check\ocr.html`. List: `scripts/spikes/ocr/real-scans.txt` |
 | B, scans to Word | #138. Seven pages, the choice on the plain page, golden files `word-read-*`, `e2e/scan-to-word.spec.ts`. The three first files opened in Word |
 | C, reading | #136. Golden and unit tests, all public pages before and after, `e2e/skipped-file.spec.ts` for every tool |
-| D, `pdf-to-excel` | #139. Writer, separate reader and check in `packages/pdf-core/src/xlsx/`, `e2e/pdf-to-excel.spec.ts` in seven languages |
-| E, the study, `zip` and `unzip` | #@@PR_E@@. `docs/studies/zip-passwords.md`, `e2e/zip.spec.ts`, `e2e/unzip.spec.ts` |
+| D, `pdf-to-excel` | #139, and #141 for its speed in WebKit. Writer, separate reader and check in `packages/pdf-core/src/xlsx/`, `e2e/pdf-to-excel.spec.ts` in seven languages |
+| E, the study, `zip` and `unzip` | #140. `docs/studies/zip-passwords.md`, `e2e/zip.spec.ts`, `e2e/unzip.spec.ts` |
 | Phase 2 | C, A, B, D, E merged in this order, staging after each. Phase 0 and Lane C published |
 
 **What the real scans look like**, seen by us and counted by nobody: running text can be searched, even from 1965 and in two columns, with a letter or two wrong in many lines. Badly read are the old sign ٪, prices such as ٧٥ر٢, codes of WHO such as م ت ١٠١ ق ٦, stretched letters and letterheads.
@@ -119,12 +132,13 @@ So the tool starts with no password, offers "Strong" and says that Windows needs
 
 ## Test results
 - Last weekly run: red, 2026-12-28, https://github.com/RMK90/pdf-tools/actions/runs/52287508920
-- `pnpm push:checked`, unit and browser tests passed: #135 3,485 and 2,881; #136 3,512 and 2,961; #137 3,566 and 2,964; #138 3,615 and 3,001; #139 3,807 and 3,069; #@@PR_E@@ @@PUSH_E@@. 0 failed and 8 skipped in each
-- @@LANE_C_FIRST@@
-- CI of the pull requests, browser tests passed, 31 skipped in each: [#135](https://github.com/RMK90/pdf-tools/actions/runs/52635482442) 6,762; [#136](https://github.com/RMK90/pdf-tools/actions/runs/52647717531) 6,958; [#137](https://github.com/RMK90/pdf-tools/actions/runs/52655323895) 6,970; [#138](https://github.com/RMK90/pdf-tools/actions/runs/52657128533) 7,080; @@CI_DE@@
+- `pnpm push:checked`, unit and browser tests passed: #135 3,485 and 2,881; #136 3,512 and 2,961; #137 3,566 and 2,964; #138 3,615 and 3,001; #139 3,807 and 3,069; #140 3,864 and 3,176; #141 3,865 and 3,176. 0 failed and 8 skipped in each
+- Lane C's first check stopped on one unit test that ran out of time while other lanes worked (`look-again.test.ts`). Alone it passed, 87 of 87, and so did the whole second run
+- CI of #140 was red once: WebKit on Linux writes a space in the name of a download as "_". The tool offers the right name, so the test was corrected. It checks both names now
+- CI of the pull requests, browser tests passed, 31 skipped in each: [#135](https://github.com/RMK90/pdf-tools/actions/runs/52635482442) 6,762; [#136](https://github.com/RMK90/pdf-tools/actions/runs/52647717531) 6,958; [#137](https://github.com/RMK90/pdf-tools/actions/runs/52655323895) 6,970; [#138](https://github.com/RMK90/pdf-tools/actions/runs/52657128533) 7,080; [#139](https://github.com/RMK90/pdf-tools/actions/runs/52687806805) 7,249; [#140](https://github.com/RMK90/pdf-tools/actions/runs/52693202871) 7,544; [#141](https://github.com/RMK90/pdf-tools/actions/runs/52700599861) 7,544
 - Smoke, public site: [green](https://github.com/RMK90/pdf-tools/actions/runs/52654189450)
-- Smoke, staging, green in each: [0 and C](https://github.com/RMK90/pdf-tools/actions/runs/52651302715), [A](https://github.com/RMK90/pdf-tools/actions/runs/52686950941), [B](https://github.com/RMK90/pdf-tools/actions/runs/52688508282), @@SMOKE_DE@@
-- @@BENCH@@
+- Smoke, staging, green in each: [0 and C](https://github.com/RMK90/pdf-tools/actions/runs/52651302715), [A](https://github.com/RMK90/pdf-tools/actions/runs/52686950941), [B](https://github.com/RMK90/pdf-tools/actions/runs/52688508282), [D](https://github.com/RMK90/pdf-tools/actions/runs/52690834877), [E](https://github.com/RMK90/pdf-tools/actions/runs/52696228196), [E with the correction of D](https://github.com/RMK90/pdf-tools/actions/runs/52704093978)
+- Benchmarks, alone on the computer: `bench:tools` for `ocr`, `pdf-to-word/scan`, `pdf-to-excel`, `zip` and `unzip`, `recognise.ts` and `bench:mobile`. All within budget, `pdf-to-excel` after its correction, in two runs. Those of `pdf-to-text`, `repair-arabic` and `pdf-to-word`, before the publication, were within budget while other lanes worked
 
 ## Dependencies added or changed
 None. `fflate` has a new use, in `docs/THIRD_PARTY.md`.
@@ -159,7 +173,7 @@ None.
 
 ## State files updated
 - PROJECT_STATE.md: yes
-- docs/THIRD_PARTY.md: yes, in #@@PR_E@@
+- docs/THIRD_PARTY.md: yes, in #140
 - DECISIONS.md: yes
 - CLAUDE.md: yes, the tools on staging, the pages for scans, Word as a test tool and one script
 - docs/KEYWORDS.md: yes, the new tools and what they never say
