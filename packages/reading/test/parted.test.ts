@@ -1,0 +1,72 @@
+import { describe, expect, test } from 'vitest';
+import { readPage, textOf } from '../src/index.ts';
+import { line, page, texts } from './pages.ts';
+import { lettersFrom } from './seen.ts';
+
+/** Lines of one paragraph, as long as each other but for the last. */
+const paragraph = (...lines: string[]) =>
+  texts(page(lines.flatMap((own, at) => line(own, 200 + at * 14)))).join('\n');
+
+describe('a word that is parted at the end of a line', () => {
+  test.each([
+    ['is one word again', 'die neue Verord-', 'nung gilt', 'die neue Verordnung gilt'],
+    ['with an accent', 'una regla econ\u00F3-', 'mica nueva', 'una regla econ\u00F3mica nueva'],
+    ['before an accent', 'uma informa-', '\u00E7\u00E3o nova', 'uma informa\u00E7\u00E3o nova'],
+    ['with ß', 'alle Stra\u00DF-', 'en hier', 'alle Stra\u00DFen hier'],
+    ['in capitals', 'das SEMICON-', 'SERVAS neu', 'das SEMICONSERVAS neu'],
+    ['a name of two', 'Land Baden-', 'W\u00FCrttemberg', 'Land Baden-W\u00FCrttemberg'],
+    ['an abbreviation', 'die neue Kfz-', 'Versicherung', 'die neue Kfz-Versicherung'],
+    ['a number in a name', 'wegen COVID-', '19 zu Hause', 'wegen COVID-19 zu Hause'],
+    ['years', 'im Zeitraum 2020-', '2021 stieg', 'im Zeitraum 2020-2021 stieg'],
+    ['one that is left open', 'die Ein-', 'und Ausgabe', 'die Ein- und Ausgabe'],
+    ['a name with et', 'dans le Loir-', 'et-Cher ici', 'dans le Loir-et-Cher ici'],
+    ['three words in one', "aussi c'est-\u00E0-", 'dire ici', "aussi c'est-\u00E0-dire ici"],
+    ['a dash', 'noch etwas -', 'aber nein', 'noch etwas - aber nein'],
+  ])('%s', (_, first, second, whole) => {
+    expect(paragraph(first, second)).toBe(`paragraph: ${whole}`);
+  });
+
+  test('the file knows its words', () => {
+    expect(paragraph('le porte-parole et le porte-', 'parole')).toBe(
+      'paragraph: le porte-parole et le porte-parole',
+    );
+    expect(paragraph('considera bem e considera-', 'se')).toBe(
+      'paragraph: considera bem e considera-se',
+    );
+    // This one is only the first half of a word.
+    expect(paragraph('uma nova clas-', 'se')).toBe('paragraph: uma nova classe');
+  });
+});
+
+describe('signs that a file names otherwise than they look', () => {
+  test('a soft hyphen that is drawn is a hyphen, and one without width is nothing', () => {
+    expect(paragraph('die neue Verord\u00AD', 'nung gilt')).toBe(
+      'paragraph: die neue Verordnung gilt',
+    );
+    expect(textOf(readPage(lettersFrom('Verord\u00AD')))).toBe('Verord-');
+    const unseen = lettersFrom('Ver\u00ADord').map((letter) =>
+      letter.text === '\u00AD' ? { ...letter, right: letter.left } : letter,
+    );
+    expect(textOf(readPage(unseen))).not.toContain('-');
+  });
+
+  test('a sign without a name that is far wider than high is the room of a tab', () => {
+    const wide = lettersFrom('69\uFFFD10').map((letter) =>
+      letter.text === '\uFFFD'
+        ? { ...letter, right: letter.left + 5, top: letter.bottom - 2 }
+        : letter,
+    );
+    expect(textOf(readPage(wide))).toBe('69 10');
+    expect(textOf(readPage(lettersFrom('69\uFFFD10')))).toBe('69\uFFFD10');
+  });
+
+  test('a space of the file parts two words that stand near each other', () => {
+    // Half a point further apart than the letters are.
+    const near = [
+      ...lettersFrom({ seen: 'resultado', left: 50 }),
+      ...lettersFrom({ seen: ' ', left: 95 }).map((own) => ({ ...own, right: 96, isFirst: false })),
+      ...lettersFrom({ seen: 'pode', left: 96 }).map((own) => ({ ...own, isFirst: false })),
+    ];
+    expect(textOf(readPage(near))).toBe('resultado pode');
+  });
+});

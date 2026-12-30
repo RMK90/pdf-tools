@@ -5,6 +5,7 @@ import { isInNumber } from '../order.ts';
 import { kindOf } from '../script.ts';
 import { isInk, styleOf, type Line } from './lines.ts';
 import { sizeKey } from './parts.ts';
+import { isHyphen, jointOf } from './parted.ts';
 
 interface Sign {
   readonly text: string;
@@ -60,13 +61,19 @@ export function runsOf(lines: readonly Line[], base: Direction, leave = 0): Run[
 
 /** A word that is parted at the end of a line, in Latin letters only: Arabic is never parted. */
 function joinsWord(signs: Sign[], next: Line): boolean {
-  const [before, hyphen] = [signs.at(-2), signs.at(-1)];
-  const [first] = next.cells[0]?.letters ?? [];
-  if (hyphen?.text !== '-' && hyphen?.text !== '\u2010') return false;
-  if (!/\p{Ll}$/u.test(before?.text ?? '') || !/^\p{Ll}/u.test(first?.text ?? '')) return false;
+  const before = signs.at(-2);
+  if (before === undefined || !isHyphen(signs.at(-1)?.text)) return false;
+  const textOf = (letters: readonly { readonly text: string }[]) =>
+    letters.map(({ text }) => text).join('');
+  const last = signs.slice(-LONGEST, -1);
+  const joint = jointOf(textOf(last), textOf(next.cells[0]?.letters.slice(0, LONGEST) ?? []));
+  if (joint === undefined) return false;
   signs.pop();
+  signs.push({ ...before, text: joint });
   return true;
 }
+/** No word has more letters. */
+const LONGEST = 60;
 
 /** Numbers and signs go with the letters around them, or else with the paragraph. */
 function giveDirections(signs: readonly Sign[], base: Direction): void {

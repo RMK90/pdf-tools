@@ -16,6 +16,7 @@ import type { TextDraft } from './drafts.ts';
 import { widthOf } from './lines.ts';
 import type { LoosePage } from './page.ts';
 import { goesOnIn } from './paragraphs.ts';
+import { withWordsWhole } from './parted.ts';
 import { textOfRuns } from './runs.ts';
 
 /** What only the whole file can say: which look is a heading, which paragraph goes on, which language it is in. */
@@ -42,7 +43,7 @@ export function documentOf(
       notes: page.notes,
     };
   });
-  return { pages: withLettersOfLanguage(withPagesJoined(pages, loose)), pictures };
+  return { pages: withLettersOfLanguage(withPagesJoined(withWordsWhole(pages), loose)), pictures };
 }
 
 function bodySize(pages: readonly LoosePage[]): number {

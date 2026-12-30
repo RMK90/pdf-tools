@@ -26,6 +26,20 @@ const isWithin = (last: Cluster, { left, right, size }: Letter) =>
   Math.abs(last.left - left) < size * NEAR ||
   (left > last.left && right < last.right + size * NEAR);
 
+const [SOFT_HYPHEN, NAMELESS] = ['\u00AD', '\uFFFD'];
+/** A sign this many times as wide as high is the room of a tab, and no letter. */
+const TAB = 2;
+
+/**
+ * What a letter shows. A soft hyphen is seen only where a word is parted, and there the file gives it a width.
+ * Some text layers of scans hold tabs, which the engine has no name for.
+ */
+function seenIn({ text, left, right, top, bottom, size }: Letter): string {
+  if (text === SOFT_HYPHEN && right - left > size * NARROW) return '-';
+  if (text === NAMELESS && right - left > (bottom - top) * TAB) return ' ';
+  return plainLetter(text);
+}
+
 export function clustersOf(letters: readonly Letter[]): Cluster[] {
   const clusters: Cluster[] = [];
   const loose: { text: string; letter: Letter }[] = [];
@@ -35,7 +49,7 @@ export function clustersOf(letters: readonly Letter[]): Cluster[] {
     const isOtherLine =
       last !== undefined && Math.abs(last.baseline - letter.baseline) > letter.size * OTHER_LINE;
     if (letter.isFirst || isOtherLine) last = undefined;
-    const text = plainLetter(letter.text);
+    const text = seenIn(letter);
     if (text === '') continue;
     const { left, right, top, bottom, baseline, size } = letter;
     const isBlank = text.trim() === '';
