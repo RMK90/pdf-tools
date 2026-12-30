@@ -64,10 +64,12 @@ async function write(page: Page, ui: Editor, text: string, [x, y] = [0.4, 0.5]) 
   await expect(ui.placed.filter({ hasNot: ui.typing }).last()).toBeVisible();
 }
 
-/** What was typed, by the page of the result that it is on. */
+/** What was typed, by the page of the result that it is on. It may stand on the line of a printed text. */
 const typedOn = (pdf: mupdf.PDFDocument) =>
   Array.from({ length: pdf.countPages() }, (_, page) =>
-    writtenLines(pdf.loadPage(page)).filter((line) => !line.includes('synthetic text')),
+    writtenLines(pdf.loadPage(page))
+      .map((line) => line.replace(/^.*synthetic text/, ''))
+      .filter((line) => line !== ''),
   );
 
 const order = (ui: Editor) =>
@@ -92,8 +94,8 @@ for (const locale of own) {
       },
       async operate() {
         await write(page, ui, words[0] ?? '');
-        await dragPage(page, ui, 1, 3);
-        await expect(ui.at).toHaveText(ui.t('stage.page', { page: 3, total: 4 }));
+        await dragPage(page, ui, 1, 2);
+        await expect(ui.at).toHaveText(ui.t('stage.page', { page: 2, total: 4 }));
         // Another page is opened with a click on it, and written on.
         await press(ui.cell(2));
         await expect(ui.at).toHaveText(ui.t('stage.page', { page: 1, total: 4 }));
@@ -106,8 +108,8 @@ for (const locale of own) {
     const { name, bytes } = await download(page, resultLink(frame));
     expect(name).toBe('report-edited.pdf');
     const pdf = openPdf(bytes);
-    expect(pageNumbers(pdf)).toEqual([2, 3, 1, 4]);
-    expect(typedOn(pdf)).toEqual([[words[1]], [], [words[0]], []]);
+    expect(pageNumbers(pdf)).toEqual([2, 1, 3, 4]);
+    expect(typedOn(pdf)).toEqual([[words[1]], [words[0]], [], []]);
   });
 
   test(`${locale}: one undo goes back through text and pages in turn @cross`, async ({ page }) => {
@@ -118,13 +120,13 @@ for (const locale of own) {
     await expect(undo).toHaveCount(1);
     await expect(undo).toHaveAttribute('aria-disabled', 'true');
     await write(page, ui, 'First');
-    await dragPage(page, ui, 1, 3);
+    await dragPage(page, ui, 1, 2);
     await write(page, ui, 'Second', [0.4, 0.8]);
     await expect(ui.placed).toHaveCount(2);
 
     await press(undo);
     await expect(ui.placed).toHaveCount(1);
-    expect(await order(ui)).toEqual([2, 3, 1, 4]);
+    expect(await order(ui)).toEqual([2, 1, 3, 4]);
     await press(undo);
     expect(await order(ui)).toEqual([1, 2, 3, 4]);
     await expect(ui.placed).toHaveCount(1);
@@ -136,7 +138,7 @@ for (const locale of own) {
     await press(redo);
     await expect(ui.placed).toHaveCount(1);
     await press(redo);
-    await expect.poll(() => order(ui)).toEqual([2, 3, 1, 4]);
+    await expect.poll(() => order(ui)).toEqual([2, 1, 3, 4]);
     await press(redo);
     await expect(ui.placed).toHaveCount(2);
     await expect(redo).toHaveAttribute('aria-disabled', 'true');
@@ -171,7 +173,9 @@ for (const locale of own) {
       await page.setViewportSize(size);
       const { frame, ui } = await open(page, locale);
       // One line says what to do, and the button what is missing.
-      await expect(frame.locator('.first-step')).toHaveText(ui.t('first.add-text'));
+      const isTouch = await page.evaluate(() => matchMedia('(pointer: coarse)').matches);
+      const line = ui.t(isTouch ? 'first.add-text.tap' : 'first.add-text');
+      await expect(frame.locator('.first-step')).toHaveText(line);
       await expect(ui.start).toBeDisabled();
       await expect(ui.start).toBeInViewport({ ratio: 1 });
       await expect(ui.hint).toHaveText(ui.says('needsOne'));
@@ -215,6 +219,25 @@ test('the way to the other pages follows their new order', async ({ page }) => {
   await press(frame.locator('[data-page=earlier]'));
   await expect(ui.current).toHaveAccessibleName(ui.t('pages.pageAt', { page: 2, position: 1 }));
   await expect(ui.at).toHaveText('Page 1 of 4');
+});
+
+test('a page is carried to the end of a long file, past what the column shows @cross', async ({
+  page,
+}) => {
+  await page.setViewportSize(WIDE);
+  const { frame, ui } = await open(page, 'en', pdfFile('report.pdf', 12));
+  const first = await ui.cell(1).boundingBox();
+  const column = await frame.locator('.workspace-pages .page-scroller').boundingBox();
+  if (first === null || column === null) throw new Error('The pages are not visible');
+  await page.mouse.move(first.x + first.width / 2, first.y + first.height / 2);
+  await page.mouse.down();
+  // Held at the lower edge, the column goes on by itself.
+  await page.mouse.move(first.x + first.width / 2, column.y + column.height - 10, { steps: 10 });
+  await expect(ui.cell(12)).toBeInViewport({ ratio: 0.9 });
+  await page.mouse.up();
+  await expect(ui.at).toHaveText('Page 12 of 12');
+  // The page that is open stays in view.
+  await expect(ui.current).toBeInViewport({ ratio: 0.5 });
 });
 
 test('the keys undo once, wherever the focus is @cross', async ({ page }) => {

@@ -77,14 +77,15 @@ const byPointer: Record<string, (page: Page, frame: Frame, ui: Ui) => Promise<vo
   'edit-pdf': async (page, frame, ui) => {
     await frame.locator('.choice-row label', { hasText: ui.t('text.tick') }).click();
     await press(frame.locator('[data-action=add-item]'));
-    await dragPage(page, ui, 1, 3);
+    // The column shows no more than two whole pages in this window.
+    await dragPage(page, ui, 1, 2);
     await expect(ui.status.last()).toHaveText(
-      ui.t('pages.moved', { page: 1, position: 3, total: 8 }),
+      ui.t('pages.moved', { page: 1, position: 2, total: 8 }),
     );
     await press(ui.start);
     const result = await download(page, resultLink(frame));
     expect(result.name).toBe('report-edited.pdf');
-    expect(pageNumbers(openPdf(result.bytes))).toEqual([2, 3, 1, 4, 5, 6, 7, 8]);
+    expect(pageNumbers(openPdf(result.bytes))).toEqual([2, 1, 3, 4, 5, 6, 7, 8]);
   },
   rotate: async (page, frame, ui) => {
     await press(ui.button(ui.t('pages.rotatePage', { number: 2 })));
