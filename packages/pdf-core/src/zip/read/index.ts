@@ -138,11 +138,11 @@ async function entryOf(
       if (aes.getUint16(0, true) === 2) crc = undefined;
       method = aes.getUint16(5, true);
       isKnown = strength >= 1 && strength <= 3;
-      locked = { kind: 'strong', strength, check: 0 };
+      locked = { kind: 'aes', strength, check: 0 };
     } else {
       // With its sizes behind the file, the hour stands in for the checksum.
       const check = (flags & 8) === 0 ? (crc ?? 0) >>> 24 : record.getUint8(13);
-      locked = { kind: 'weak', strength: 0, check };
+      locked = { kind: 'zipcrypto', strength: 0, check };
       // Another kind, made by one program, that is no longer in use.
       isKnown = (flags & 0x40) === 0;
     }
@@ -312,9 +312,9 @@ export async function opensWith(
     await takeOut(file, smallest, { password, limit });
     return true;
   } catch (error) {
-    // With the weak kind, one wrong password in 256 gets as far as the checksum.
+    // With ZipCrypto, one wrong password in 256 gets as far as the checksum.
     if (error instanceof ZipError && error.problem === 'damaged') {
-      return smallest.locked?.kind === 'strong';
+      return smallest.locked?.kind === 'aes';
     }
     return !(error instanceof ZipError && error.problem === 'password');
   }

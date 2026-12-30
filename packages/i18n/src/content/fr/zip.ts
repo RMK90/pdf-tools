@@ -9,7 +9,7 @@ export const zip: LocalContent = {
       "Mettez un PDF en ZIP ou réunissez des fichiers de tout type. Ajoutez un mot de passe ou faites tenir le ZIP dans un e-mail. Rien n'est envoyé.",
     h1: 'PDF en ZIP',
     intro:
-      'Réunissez PDF, photos, documents et tout autre fichier dans un seul ZIP. Ajoutez un mot de passe si besoin. Vous pouvez aussi compresser un fichier ZIP pour un mail.',
+      'Réunissez PDF, photos et tout autre fichier dans un seul ZIP. Ajoutez un mot de passe, ou réduisez les fichiers pour un envoi par e-mail.',
     howTo: [
       'Ajoutez vos fichiers, de tout type.',
       'Choisissez un mot de passe si besoin.',
@@ -19,17 +19,17 @@ export const zip: LocalContent = {
       {
         question: 'Que ne peut pas faire un ZIP ?',
         answer:
-          'Seul, il ne réduit presque pas les PDF ni les photos, déjà compressés. Et un mot de passe seul ne cache pas les noms des fichiers : pour cela, cochez « Cacher aussi les noms ».',
+          'Il ne réduit presque pas les PDF ni les photos, déjà compressés. Et le mot de passe ne masque pas les noms des fichiers, sauf si vous cochez « Masquer aussi les noms des fichiers ».',
       },
       {
-        question: 'Quel mot de passe choisir ?',
+        question: 'Quels programmes ouvrent un ZIP avec mot de passe ?',
         answer:
-          "Le fort (AES-256) pour tout ce qui est privé. Windows ne l'ouvre pas seul : il faut un programme comme 7-Zip. Le faible s'ouvre dans Windows 10, mais il peut être cassé.",
+          "Sous Windows, un programme comme 7-Zip : Windows seul ne peut pas l'ouvrir. Sur un téléphone, une application. Sur un Mac, il peut falloir un programme comme Keka.",
       },
       {
-        question: 'Comment faire tenir le ZIP dans un e-mail ?',
+        question: 'Comment compresser un fichier ZIP pour un mail ?',
         answer:
-          "Dans « Plus d'options », choisissez la limite de votre messagerie. Les images perdent en qualité jusqu'à ce que le ZIP passe. Sinon, aucun fichier n'est modifié, et vous pouvez créer plusieurs ZIP.",
+          "Dans « Plus d'options », choisissez la limite de votre messagerie. Les images perdent en qualité jusqu'à ce que le ZIP passe. Si c'est impossible, aucun fichier n'est modifié, et vous pouvez créer plusieurs ZIP.",
       },
       {
         question: 'Mes fichiers sont-ils envoyés sur un serveur ?',
@@ -37,15 +37,15 @@ export const zip: LocalContent = {
       },
     ],
     goodToKnow: [
-      'Un e-mail peut alourdir les pièces jointes de 37 %. Pour un e-mail de 25 Mo, le ZIP fait donc 18,2 Mo au plus.',
-      'Sur un téléphone, un ZIP avec un mot de passe fort demande une application. Sur un Mac, il peut falloir un programme comme Keka.',
-      'Les données cachées sont enlevées des PDF, JPG, PNG et WebP. Les fichiers Word, les vidéos et les autres ne sont pas examinés.',
-      'Les fichiers de même nom reçoivent un numéro, comme report (2).pdf.',
+      "Les pièces jointes peuvent grossir de 37 % à l'envoi. Pour une limite de 25 Mo, le ZIP fait donc 18,2 Mo au plus.",
+      "Le mot de passe accepte jusqu'à 99 lettres anglaises, chiffres et symboles. Pour les autres lettres, les programmes divergent.",
+      'Les données cachées sont supprimées des PDF, JPG, PNG et WebP. Les fichiers Word, les vidéos et les autres ne sont pas examinés.',
+      'Les noms en double reçoivent un numéro, comme report (2).pdf.',
       "Jusqu'à 1 000 fichiers et 500 Mo à la fois. Ajoutez les fichiers, pas les dossiers.",
     ],
   },
   name: 'Créer un ZIP',
-  summary: "Réunit des fichiers de tout type dans un ZIP, à la taille d'un e-mail.",
+  summary: 'Réunit vos fichiers dans un seul ZIP.',
   keywords: [
     'compresser fichier zip pour mail',
     'compresser des fichiers',
@@ -62,18 +62,13 @@ export const zip: LocalContent = {
     options: {
       password: {
         label: 'Mot de passe',
-        choices: {
-          none: 'Sans mot de passe',
-          strong: 'Mot de passe fort',
-          weak: 'Mot de passe faible',
-        },
+        choices: { none: 'Sans mot de passe', aes: 'Avec mot de passe' },
         hints: {
           none: "Tout le monde peut l'ouvrir.",
-          strong: "AES-256. Windows ne l'ouvre pas seul : il faut un programme comme 7-Zip.",
-          weak: "S'ouvre dans Windows 10 sans autre programme, et Windows 11 peut le refuser. Il peut être cassé : pas pour des fichiers privés.",
+          aes: "AES-256. Pour l'ouvrir, il faut un programme comme 7-Zip sous Windows et une application sur un téléphone.",
         },
       },
-      hideNames: { label: 'Cacher aussi les noms' },
+      hideNames: { label: 'Masquer aussi les noms des fichiers' },
       email: {
         label: 'Tenir dans un e-mail',
         choices: {
@@ -84,41 +79,43 @@ export const zip: LocalContent = {
           other: 'Autre taille',
         },
       },
-      megabytes: { label: "Taille de l'e-mail en Mo" },
+      megabytes: { label: "Limite de l'e-mail en Mo" },
       thinScans: {
         label:
           'Autoriser moins de 120 pixels par pouce pour les scans : les petits caractères peuvent devenir difficiles à lire',
       },
-      clean: { label: "Enlever d'abord les données cachées des PDF et celles de l'appareil photo" },
+      clean: {
+        label:
+          "Supprimer les données cachées des PDF et celles de l'appareil photo dans les photos",
+      },
     },
     says: {
       folder: "C'est un dossier, ou il est illisible. Ajoutez les fichiers eux-mêmes.",
-      letters: 'Utilisez seulement des lettres anglaises, des chiffres et des signes, 99 au plus.',
-      leftTitle: 'Certains fichiers ont encore leurs données cachées',
+      letters:
+        'Utilisez seulement des lettres anglaises, des chiffres et des symboles, 99 au plus.',
+      leftTitle: 'Certains fichiers ont encore des données cachées',
       leftWhy:
-        "Aucun ZIP n'est encore créé. Les données cachées n'ont pas pu être enlevées de ces fichiers :",
+        "Aucun ZIP n'a encore été créé. Les données cachées n'ont pas pu être supprimées de ces fichiers :",
       'why-locked': "Il faut un mot de passe pour l'ouvrir.",
-      'why-signed': "Il porte une signature numérique, qu'une copie modifiée perdrait.",
-      'why-kind': "Ce type d'image ne peut pas être traité ici.",
+      'why-signed': 'Il porte une signature numérique, qui serait perdue.',
+      'why-kind': "Ce format d'image n'est pas pris en charge.",
       'why-refused': "Aucune copie sans données cachées n'a pu être créée.",
       leaveOut: plural('Laisser ce fichier de côté', 'Laisser ces fichiers de côté'),
-      asTheyAre: plural("L'ajouter tel quel", 'Les ajouter tels quels'),
+      asTheyAre: plural("L'ajouter sans le modifier", 'Les ajouter sans les modifier'),
       packed: plural('{count} fichier, {size} en tout', '{count} fichiers, {size} en tout'),
       'opens-none': "Windows, macOS, iPhone et Android l'ouvrent sans autre programme.",
-      'opens-strong':
-        "Avec un mot de passe fort. Pour l'ouvrir, il faut un programme comme 7-Zip sous Windows, et une application sur un téléphone.",
-      'opens-weak':
-        "Avec un mot de passe faible. Windows 10 et macOS l'ouvrent sans autre programme. Il peut être cassé, ne comptez pas dessus.",
+      'opens-aes':
+        "Il a un mot de passe (AES-256). Pour l'ouvrir, il faut un programme comme 7-Zip sous Windows et une application sur un téléphone.",
       fits: 'Il tient dans un e-mail de {limit}.',
       tooLarge:
-        'Il ne tient pas dans un e-mail de {limit}. Il devrait faire {room} au plus, et il fait {size}. Envoyez moins de fichiers à la fois.',
+        'Il ne tient pas dans un e-mail de {limit}. Le ZIP fait {size}, et la limite est de {room}. Envoyez moins de fichiers à la fois.',
       smaller: plural('{count} fichier a été réduit', '{count} fichiers ont été réduits'),
       change: 'De {before} à {after}, soit {saving} de moins',
       nothingSmaller: "Aucun fichier n'a dû être réduit.",
       noneSmaller: "Aucun fichier n'a été réduit.",
       cleaned: plural(
-        '{count} PDF ou image a été examiné, et les données cachées trouvées ont été enlevées.',
-        '{count} PDF et images ont été examinés, et les données cachées trouvées ont été enlevées.',
+        '{count} PDF ou image a été examiné, et les données cachées trouvées ont été supprimées.',
+        '{count} PDF et images ont été examinés, et les données cachées trouvées ont été supprimées.',
       ),
       others: plural(
         "{count} fichier d'un autre type n'a pas été examiné. Il peut contenir des données cachées.",
@@ -127,30 +124,30 @@ export const zip: LocalContent = {
       packedAsTheyWere: 'Ajoutés avec leurs données cachées',
       wereLeftOut: 'Laissés de côté',
       twoSteps:
-        "Les noms sont cachés. Il s'ouvre en deux étapes : sortez avec le mot de passe le ZIP qu'il contient, puis ouvrez celui-ci.",
+        "Les noms des fichiers sont masqués. Pour l'ouvrir, extrayez avec le mot de passe le ZIP qu'il contient, puis ouvrez celui-ci.",
       sizeTitle: 'Il ne tient pas dans un seul e-mail',
       sizeWhy:
-        "Aucun ZIP n'est encore créé, et aucun fichier n'a été réduit. Pour un e-mail de {limit}, un ZIP peut faire {room}. Avec chaque fichier réduit au maximum, il ferait {least}.",
+        "Aucun ZIP n'a encore été créé, et aucun fichier n'a été modifié. Pour un e-mail de {limit}, le ZIP peut faire {room} au plus. Même avec chaque fichier réduit au maximum, il ferait {least}.",
       tooLargeAlone: plural(
-        "Ce fichier est trop lourd pour un e-mail à lui seul, même réduit au maximum. Plusieurs ZIP n'y changent rien, il reste donc de côté :",
-        "Ces fichiers sont trop lourds pour un e-mail à eux seuls, même réduits au maximum. Plusieurs ZIP n'y changent rien, ils restent donc de côté :",
+        "Ce fichier est trop lourd pour un e-mail, même réduit au maximum. Créer plusieurs ZIP n'y change rien, il serait donc laissé de côté :",
+        "Ces fichiers sont trop lourds pour un e-mail, même réduits au maximum. Créer plusieurs ZIP n'y change rien, ils seraient donc laissés de côté :",
       ),
       mustShrink: plural(
-        'Pour que les ZIP passent, ce fichier doit être réduit :',
-        'Pour que les ZIP passent, ces fichiers doivent être réduits :',
+        'Pour tenir dans un e-mail, ce fichier doit être réduit :',
+        'Pour tenir dans un e-mail, ces fichiers doivent être réduits :',
       ),
       scansKept:
         "Les scans gardent au moins 120 pixels par pouce. Vous pouvez changer cela dans « Plus d'options ».",
       sendSeveral: plural("Créer {count} ZIP pour l'e-mail", 'Créer {count} ZIP, un par e-mail'),
-      sendOne: plural("L'ajouter tel quel, {size}", 'Tout dans un seul ZIP, {size}'),
+      sendOne: plural("L'ajouter sans le modifier, {size}", 'Créer un seul ZIP quand même, {size}'),
       severalDone: plural('Votre ZIP est prêt', 'Vos {count} ZIP sont prêts'),
       eachFits: plural(
         'Il tient dans un e-mail de {limit}.',
         'Chaque ZIP tient dans un e-mail de {limit}. Envoyez-en un par e-mail.',
       ),
       stayedOut: plural(
-        'Hors des ZIP, car trop lourd pour un e-mail',
-        'Hors des ZIP, car trop lourds pour un e-mail',
+        'Laissé de côté, car trop lourd pour un e-mail',
+        'Laissés de côté, car trop lourds pour un e-mail',
       ),
       changeScans:
         'De {before} à {after}, soit {saving} de moins. Ses scans ont maintenant {dpi} pixels par pouce.',

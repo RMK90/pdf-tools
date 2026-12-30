@@ -10,8 +10,8 @@ import {
   type Locale,
 } from '@pdf-tools/i18n';
 import { writeZip } from '@pdf-tools/pdf-core/zip/write';
-import { everydayZip, hostileZip, makeZip, oldArabicName } from '../fixtures/zips.ts';
-import { chooseFiles, openTool, press, resultLink, toolPages } from './frame.ts';
+import { everydayZip, hostileZip, lockedZip, makeZip, oldArabicName } from '../fixtures/zips.ts';
+import { chooseFiles, download, openTool, press, resultLink, toolPages } from './frame.ts';
 import { MOST_GAP, widestGap } from './gaps.ts';
 import { expectNoNetwork } from './no-network.ts';
 import { picture } from './picture-ui.ts';
@@ -133,12 +133,14 @@ for (const locale of written) {
   }
 
   test(`${locale}: a password is asked for, and a wrong one is said @cross`, async ({ page }) => {
-    for (const kind of ['strong', 'weak'] as const) {
-      const zip = await writeZip([{ name: 'a.txt', file: new Blob(['hello']) }], {
-        password: { kind, text: 'sesame' },
-      });
+    const aes = await writeZip([{ name: 'a.txt', file: new Blob(['hello']) }], {
+      password: 'sesame',
+    });
+    // Ours, and the kind of 1990, which other programs still write.
+    const old = makeZip([{ name: 'a.txt', content: 'hello', password: 'sesame' }]);
+    for (const zip of [new Uint8Array(await aes.arrayBuffer()), old]) {
       const { frame, ui } = await open(page, locale);
-      await chooseFiles(frame, [zipFile(new Uint8Array(await zip.arrayBuffer()))]);
+      await chooseFiles(frame, [zipFile(zip)]);
       // The names are there without it.
       await expect(ui.names).toHaveText(['a.txt']);
       const missing = frame.getByText(ui.says('noPassword'));
@@ -160,6 +162,118 @@ for (const locale of written) {
     }
   });
 }
+
+/** A locked ZIP with another ZIP in it and nothing else, as "zip" makes it to hide the names of files. */
+test.describe('a ZIP alone in a locked ZIP', () => {
+  const locked = (inner: Uint8Array) => zipFile(lockedZip(inner, 'sesame'));
+
+  for (const locale of written) {
+    const isArabic = locale === 'ar';
+
+    test(`${locale}: is opened too, without any network activity @cross`, async ({ page }) => {
+      let frame = page.mainFrame();
+      let ui = controls(frame, locale);
+      await expectNoNetwork(page, {
+        withoutEngine: true,
+        async load() {
+          ({ frame, ui } = await open(page, locale));
+          await chooseFiles(frame, [locked(everydayZip(isArabic))]);
+          await expect(ui.names).toHaveText(['inside.zip']);
+        },
+        async operate() {
+          await ui.password.fill('sesame');
+          await press(ui.start);
+          await expect(ui.done).toBeFocused(WORK);
+          await expect(ui.taken).toHaveCount(3);
+          const saved = await saveAll(page, ui, 3);
+          expect(saved.map(([, text]) => text)).toContain('a;1\nb;2\n');
+        },
+      });
+      await expect(frame.locator('html')).toHaveAttribute('dir', locales[locale].dir);
+    });
+
+    for (const size of [WIDE, PHONE]) {
+      test(`first visit, ${locale}, ${String(size.width)}: a password, one button, the files`, async ({
+        page,
+      }) => {
+        await page.setViewportSize(size);
+        const { frame, ui } = await open(page, locale);
+        const check = async () => {
+          const { violations } = await new AxeBuilder({ page }).analyze();
+          expect(violations.map(({ id, nodes }) => [id, nodes.map(({ html }) => html)])).toEqual(
+            [],
+          );
+          const sideways = await frame.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          );
+          expect(sideways).toBe(0);
+        };
+        await chooseFiles(frame, [locked(everydayZip(isArabic))]);
+        await expect(ui.rows).toContainText(ui.says('isZipOpened'));
+        await expect(ui.start).toBeInViewport();
+        await check();
+        await ui.password.fill('sesame');
+        await press(ui.start);
+        await expect(ui.done).toBeFocused(WORK);
+        await expect(frame.locator('[data-inside]')).toHaveText(ui.says('inside-opened'));
+        await expect(ui.taken).toHaveCount(3);
+        // No list showed these names before, so what they say of a file stands here.
+        await expect(frame.locator('.zip-taken li').nth(2)).toContainText(ui.says('runs'));
+        await expect(ui.saveAll).toBeInViewport();
+        await check();
+      });
+    }
+  }
+
+  test('is under every rule of the one around it @cross', async ({ page }) => {
+    const { frame, ui } = await open(page);
+    await chooseFiles(frame, [locked(hostileZip())]);
+    await ui.password.fill('sesame');
+    await press(ui.start);
+    await expect(ui.done).toBeFocused(WORK);
+    await expect(ui.taken).toHaveText(['good.txt', 'photogpj.exe', 'startup.bat', 'invoice.pdf']);
+    const row = (at: number) => frame.locator('.zip-taken li').nth(at);
+    await expect(row(1)).toContainText(`${ui.says('hiddenSigns')} photogpj.exe`);
+    await expect(row(1)).toContainText(ui.says('runs'));
+    await expect(row(2)).toContainText(`${ui.says('elsewhere')} startup.bat`);
+    await expect(row(3)).toContainText(`${ui.says('otherName')} invoice.exe`);
+    await expect(frame.locator('[data-names=problems] li')).toHaveText([
+      `bomb.txt${ui.says('problem-larger')}`,
+      `shared.txt${ui.says('problem-overlaps')}`,
+      `shared too.txt${ui.says('problem-overlaps')}`,
+      `rare.txt${ui.says('problem-unsupported')}`,
+    ]);
+  });
+
+  const good = everydayZip();
+  for (const [became, inner] of [
+    ['locked', lockedZip(good, 'other')],
+    ['damaged', good.slice(0, -9)],
+    ['nothing', makeZip([{ name: 'a.txt', content: 'a', saysMethod: 14 }])],
+  ] as const) {
+    test(`can be saved as it is when it does not open: ${became}`, async ({ page }) => {
+      const { frame, ui } = await open(page);
+      await chooseFiles(frame, [locked(inner)]);
+      await ui.password.fill('sesame');
+      await press(ui.start);
+      await expect(ui.done).toBeFocused(WORK);
+      await expect(frame.locator('[data-inside]')).toHaveText(ui.says(`inside-${became}`));
+      await expect(ui.taken).toHaveText(['inside.zip']);
+      expect(await download(page, frame)).toEqual(Buffer.from(inner));
+    });
+  }
+
+  test('stays closed when the ZIP around it has no password', async ({ page }) => {
+    const { frame, ui } = await open(page);
+    await chooseFiles(frame, [zipFile(makeZip([{ name: 'inside.zip', content: good }]))]);
+    await expect(ui.rows).toContainText(ui.says('isZip'));
+    await press(ui.start);
+    await expect(ui.done).toBeFocused(WORK);
+    await expect(ui.taken).toHaveText(['inside.zip']);
+    await expect(frame.locator('.zip-taken')).toContainText(ui.says('isZip'));
+    await expect(frame.locator('[data-inside]')).toHaveCount(0);
+  });
+});
 
 test('takes out only what is ticked', async ({ page }) => {
   const { frame, ui } = await open(page);

@@ -6,7 +6,7 @@ const [SALT, KEY, CHECK, SEAL] = [16, 32, 2, 10];
 const ROUNDS = 1000;
 
 /** The pieces of the encrypted file, in order. It takes over the bytes. */
-export async function encryptStrongly(
+export async function encrypt(
   password: string,
   bytes: Uint8Array<ArrayBuffer>,
 ): Promise<Uint8Array<ArrayBuffer>[]> {

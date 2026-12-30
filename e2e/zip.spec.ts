@@ -152,38 +152,37 @@ for (const { locale } of own) {
 }
 
 for (const locale of toolLocales) {
-  test(`${locale}: each kind of password says where it opens, before and after @cross`, async ({
+  test(`${locale}: with a password it says what opens it, before and after @cross`, async ({
     page,
   }) => {
     const { frame, ui } = await open(page, locale);
     await chooseFiles(frame, [notes]);
-    for (const kind of ['strong', 'weak'] as const) {
-      await press(ui.kind(kind));
-      const hint = ui.labels.options['password']?.hints?.[kind] ?? '';
-      await expect(frame.getByText(hint)).toBeVisible();
-      await ui.first.fill(PASSWORD);
-      await ui.again.fill(PASSWORD);
-      await press(ui.start);
-      await expect(ui.done).toBeFocused(WORK);
-      await expect(ui.report).toContainText(ui.says(`opens-${kind}`));
-      const zip = await download(page, frame);
-      expect(await insideLocked(zip, PASSWORD)).toEqual([
-        { name: notes.name, kind, size: notes.buffer.length },
-      ]);
-      await expect(insideLocked(zip, 'open sesame 7!')).rejects.toThrow();
-      expect(await frame.evaluate(() => document.documentElement.outerHTML)).not.toContain(
-        PASSWORD,
-      );
-      await press(frame.getByRole('button', { name: ui.t('result.change') }));
-      await expect(ui.first).toHaveValue('');
-    }
+    // With a password or without one, and no more to decide.
+    await expect(frame.locator('input[type=radio]:visible')).toHaveCount(2);
+    await press(ui.kind('aes'));
+    const hint = ui.labels.options['password']?.hints?.['aes'] ?? '';
+    expect(hint).toContain('7-Zip');
+    await expect(frame.getByText(hint)).toBeVisible();
+    await ui.first.fill(PASSWORD);
+    await ui.again.fill(PASSWORD);
+    await press(ui.start);
+    await expect(ui.done).toBeFocused(WORK);
+    await expect(ui.report).toContainText(ui.says('opens-aes'));
+    const zip = await download(page, frame);
+    expect(await insideLocked(zip, PASSWORD)).toEqual([
+      { name: notes.name, kind: 'aes', size: notes.buffer.length },
+    ]);
+    await expect(insideLocked(zip, 'open sesame 7!')).rejects.toThrow();
+    expect(await frame.evaluate(() => document.documentElement.outerHTML)).not.toContain(PASSWORD);
+    await press(frame.getByRole('button', { name: ui.t('result.change') }));
+    await expect(ui.first).toHaveValue('');
   });
 }
 
 test('a password that other programs could not type again is refused @cross', async ({ page }) => {
   const { frame, ui } = await open(page);
   await chooseFiles(frame, [notes]);
-  await press(ui.kind('strong'));
+  await press(ui.kind('aes'));
   await press(ui.start);
   await expect(frame.getByText(ui.t('newPassword.empty'))).toBeVisible();
   for (const [first, again, problem] of [
@@ -409,58 +408,49 @@ test.describe('scans for an email', () => {
 
 test.describe('with the names hidden', () => {
   for (const locale of ['en', 'ar'] as const)
-    for (const kind of ['strong', 'weak'] as const)
-      test(`${locale}, ${kind}: one name shows, and unzip opens both ZIPs @cross`, async ({
-        page,
-      }) => {
-        const { frame, ui } = await open(page, locale);
-        await chooseFiles(frame, [pdfFile('divorce.pdf', 1), notes]);
-        await expect(ui.hideNames).toHaveCount(0);
-        await press(ui.kind(kind));
-        await press(ui.hideNames);
-        await ui.first.fill(PASSWORD);
-        await ui.again.fill(PASSWORD);
-        await press(ui.start);
-        await expect(ui.done).toBeFocused(WORK);
-        await expect(ui.report).toContainText(ui.says('twoSteps'));
-        const zip = await download(page, frame);
-        expect(zip.toString('latin1')).not.toContain('divorce');
-        expect(await insideLocked(zip, PASSWORD)).toMatchObject([{ name: 'inside.zip', kind }]);
+    test(`${locale}: one name shows, and unzip opens both ZIPs at once @cross`, async ({
+      page,
+    }) => {
+      const { frame, ui } = await open(page, locale);
+      const pdf = pdfFile('divorce.pdf', 1);
+      await chooseFiles(frame, [pdf, notes]);
+      await expect(ui.hideNames).toHaveCount(0);
+      await press(ui.kind('aes'));
+      await press(ui.hideNames);
+      await ui.first.fill(PASSWORD);
+      await ui.again.fill(PASSWORD);
+      await press(ui.start);
+      await expect(ui.done).toBeFocused(WORK);
+      await expect(ui.report).toContainText(ui.says('twoSteps'));
+      const zip = await download(page, frame);
+      expect(zip.toString('latin1')).not.toContain('divorce');
+      expect(await insideLocked(zip, PASSWORD)).toMatchObject([
+        { name: 'inside.zip', kind: 'aes' },
+      ]);
 
-        const labels = toolContent['unzip']?.labels[locale];
-        const says = createSays(locale, labels?.says);
-        const path = pages.find((one) => one.id === 'unzip' && one.locale === locale)?.path;
-        const other = await openTool(page, path);
-        const takeOut = async (bytes: Uint8Array) => {
-          await other
-            .locator('input[type=file]')
-            .first()
-            .setInputFiles([file('got.zip', bytes, 'application/zip')]);
-          await expect(other.locator('[data-entry]').first()).toBeVisible();
-        };
-        await takeOut(zip);
-        await expect(other.locator('[data-entry] .zip-name')).toHaveText(['inside.zip']);
-        await expect(other.locator('[data-entry]')).toContainText(says('isZip'));
-        await other.getByLabel(says('password'), { exact: true }).fill(PASSWORD);
-        await press(other.locator('[data-action=start]'));
-        await expect(other.locator('.zip-taken a')).toHaveText(['inside.zip'], WORK);
-        await expect(other.locator('.zip-taken')).toContainText(says('isZip'));
-        const inner = await download(page, other);
-        await press(other.getByRole('button', { name: ui.t('result.restart') }));
-        await takeOut(inner);
-        await expect(other.locator('[data-entry] .zip-name')).toHaveText([
-          'divorce.pdf',
-          notes.name,
-        ]);
-        await expect(other.getByLabel(says('password'), { exact: true })).toHaveCount(0);
-      });
+      const says = createSays(locale, toolContent['unzip']?.labels[locale].says);
+      const path = pages.find((one) => one.id === 'unzip' && one.locale === locale)?.path;
+      const other = await openTool(page, path);
+      await other
+        .locator('input[type=file]')
+        .first()
+        .setInputFiles([file('got.zip', zip, 'application/zip')]);
+      await expect(other.locator('[data-entry] .zip-name')).toHaveText(['inside.zip']);
+      await expect(other.locator('[data-entry]')).toContainText(says('isZipOpened'));
+      await other.getByLabel(says('password'), { exact: true }).fill(PASSWORD);
+      await press(other.locator('[data-action=start]'));
+      await expect(other.locator('.zip-taken a')).toHaveText(['divorce.pdf', notes.name], WORK);
+      await expect(other.locator('[data-inside]')).toHaveText(says('inside-opened'));
+      const saved = await downloadAll(page, other);
+      expect(saved.map(([, bytes]) => bytes)).toEqual([pdf.buffer, notes.buffer]);
+    });
 
   test('a single file does not name the ZIP, and without a password there is no such choice', async ({
     page,
   }) => {
     const { frame, ui } = await open(page);
     await chooseFiles(frame, [pdfFile('divorce.pdf', 1)]);
-    await press(ui.kind('strong'));
+    await press(ui.kind('aes'));
     await press(ui.hideNames);
     await ui.first.fill(PASSWORD);
     await ui.again.fill(PASSWORD);
@@ -484,7 +474,7 @@ test.describe('with the names hidden', () => {
     const signed = file('signed.pdf', signedPdf(), 'application/pdf');
     const films = [film('one.bin', 600_000), film('two.bin', 600_000)];
     await chooseFiles(frame, [films[0] ?? photo, photo, signed, films[1] ?? photo]);
-    await press(ui.kind('strong'));
+    await press(ui.kind('aes'));
     await press(ui.hideNames);
     await ui.first.fill(PASSWORD);
     await ui.again.fill(PASSWORD);
@@ -505,7 +495,7 @@ test.describe('with the names hidden', () => {
       const [entry, ...others] = await readZip(blob);
       if (entry === undefined) throw new Error('The ZIP is empty');
       expect(others).toEqual([]);
-      expect(entry.locked?.kind).toBe('strong');
+      expect(entry.locked?.kind).toBe('aes');
       expect(decodeName(entry.name, 'utf-8')).toMatch(/^inside [12]\.zip$/);
       const inner = await takeOut(blob, entry, { password: PASSWORD, limit: 1e8 });
       const out = inside(new Uint8Array(await inner.arrayBuffer()));
@@ -552,7 +542,7 @@ test.describe('without hidden data', () => {
         file('phone.heic', heicStub(), 'image/heic'),
       ];
       await chooseFiles(frame, [signed, photo, heic]);
-      await press(ui.kind('weak'));
+      await press(ui.kind('aes'));
       await ui.first.fill(PASSWORD);
       await ui.again.fill(PASSWORD);
       await press(ui.more);
@@ -574,7 +564,7 @@ test.describe('without hidden data', () => {
       const out = await insideLocked(await download(page, frame), PASSWORD);
       expect(out.map(({ name, kind }) => [name, kind])).toEqual(
         (left === 'as-is' ? ['signed.pdf', 'photo.jpg', 'phone.heic'] : ['photo.jpg']).map(
-          (name) => [name, 'weak'],
+          (name) => [name, 'aes'],
         ),
       );
     });
@@ -606,7 +596,7 @@ test('works with the keyboard alone @cross', async ({ page }) => {
   await chooseFiles(frame, [notes, photo]);
   await ui.kind('none').locator('input').focus();
   await page.keyboard.press('ArrowRight');
-  await expect(ui.kind('strong').locator('input')).toBeChecked();
+  await expect(ui.kind('aes').locator('input')).toBeChecked();
   await ui.first.focus();
   await page.keyboard.type(PASSWORD);
   await ui.again.focus();
