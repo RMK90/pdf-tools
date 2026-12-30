@@ -67,13 +67,13 @@ export const typedText = (text: string): string =>
     .replaceAll(/\s+/gu, '');
 
 /**
- * The Spanish data often reads the ü of "antigüedad" as ú or ii, or loses it. No Spanish word has "gúe",
- * "giie", "giedad" or "guedad", so nothing else is meant. See docs/studies/five-languages.md.
+ * The Spanish data often reads the ü of "antigüedad" as ú, ii or ti, or loses the dots. No Spanish word has
+ * "gúe", "giie", "gtie", "giedad" or "guedad", so nothing else is meant. See docs/studies/five-languages.md.
  */
 const withSpanishDots = (text: string): string =>
   text
-    .replaceAll(/(?<=g)(?:ú|ii)(?=[eiéí])|(?<=g)[iu](?=edad)/gu, 'ü')
-    .replaceAll(/(?<=G)(?:Ú|II)(?=[EIÉÍ])|(?<=G)[IU](?=EDAD)/gu, 'Ü');
+    .replaceAll(/(?<=g)(?:ú|[it]i)(?=[eiéí])|(?<=g)[iu](?=edad)/gu, 'ü')
+    .replaceAll(/(?<=G)(?:Ú|[IT]I)(?=[EIÉÍ])|(?<=G)[IU](?=EDAD)/gu, 'Ü');
 
 /** A word of an Arabic line. One in Latin letters came as it is read, from the left. */
 const asInArabic = (text: string): string =>

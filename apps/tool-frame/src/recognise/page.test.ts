@@ -62,7 +62,7 @@ describe('recognisedPage', () => {
         ],
         language,
       ).lines[0]?.words.map(({ text }) => text);
-    const texts = ['antigúedad', 'antigiiedad', 'ANTIGÚEDAD', 'antiguedad', 'lingúística'];
+    const texts = ['antigúedad', 'antigtiedad', 'ANTIGÚEDAD', 'antiguedad', 'lingúística'];
     expect(read(texts, 'es')).toEqual([
       ...['antigüedad', 'antigüedad', 'ANTIGÜEDAD', 'antigüedad', 'lingüística'],
     ]);
