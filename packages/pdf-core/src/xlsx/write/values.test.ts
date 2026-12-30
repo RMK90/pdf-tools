@@ -24,6 +24,24 @@ test('the Arabic sign for thousands is none in a table that has it before decima
   expect(column('١٬٢٣٤', '٤٦٣')).toEqual(['1234 | #,##0', '463 | 0']);
 });
 
+test('a first row of numbers is no head, whatever its letters look like', () => {
+  const valuesOf = (rows: readonly (readonly string[])[]) =>
+    valuesIn(
+      rows.flatMap((own, row) =>
+        own.map((text, at) => ({ text, row, column: at, isHead: row === 0, isEven: true })),
+      ),
+    ).map((value) => value?.value);
+  expect(
+    valuesOf([
+      ['Oil', '8,945.9', '0.3'],
+      ['Gas', '512.8', '1.6'],
+    ]),
+  ).toEqual([undefined, '8945.9', '0.3', undefined, '512.8', '1.6']);
+  // Years and the names of a few columns are.
+  expect(valuesOf([['Item', '2025', '2026']])).toEqual([undefined, undefined, undefined]);
+  expect(valuesOf([['Class', 'sd', '2.50%', '97.50%', 'P']]).filter(Boolean)).toEqual([]);
+});
+
 describe('a number by itself', () => {
   test.each([
     ['0', '0 | 0'],

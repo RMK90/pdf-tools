@@ -22,7 +22,10 @@ export interface CellValue {
 
 /** Undefined for a cell that stays text. */
 export function valuesIn(cells: readonly CellText[]): (CellValue | undefined)[] {
-  const shapes = cells.map((cell) => (cell.isHead || !cell.isEven ? undefined : shapeOf(cell)));
+  const wrongHeads = rowsOfNumbers(cells.filter(({ isHead }) => isHead));
+  const shapes = cells.map((cell) =>
+    (cell.isHead && !wrongHeads.has(cell.row)) || !cell.isEven ? undefined : shapeOf(cell),
+  );
   const known = shapes.filter((shape) => shape !== undefined);
   const columns = [...Map.groupBy(known, ({ cell }) => cell.column)].map(
     ([column, own]) => [column, evidenceIn(own)] as const,
@@ -40,6 +43,27 @@ export function valuesIn(cells: readonly CellText[]): (CellValue | undefined)[] 
     if (shape.kind === 'date') return dateOf(shape, said.own.day ?? table.day);
     return numberOf(shape, said, codes.get(shape.cell.column));
   });
+}
+
+/**
+ * A table that goes on from the page before has no head, and the reader can take its first bold row for one.
+ * Rows of which most cells are numbers with signs in them. A year has none.
+ */
+function rowsOfNumbers(heads: readonly CellText[]): Set<number> {
+  const isNumber = (cell: CellText) => {
+    const shape = shapeOf(cell);
+    return shape?.kind === 'number' && shape.digits.length > 1;
+  };
+  const rows = Map.groupBy(
+    heads.filter(({ text }) => text.trim() !== ''),
+    ({ row }) => row,
+  );
+  return new Set(
+    [...rows].flatMap(([row, own]) => {
+      const count = own.filter(isNumber).length;
+      return count > 1 && count * 2 > own.length ? [row] : [];
+    }),
+  );
 }
 
 type Shape = NumberShape | DateShape;
