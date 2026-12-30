@@ -8,8 +8,8 @@ const LEAST = 0.03;
 const MORE = 0.04;
 /**
  * Inside of longer words, a share of the usual room of the spaces in the line. Less has only a letter that is set
- * a little apart, and the word goes on. Counted on the public files: wrong spaces have up to 0.24, right ones
- * 0.26 and more. See docs/tools/pdf-to-text.md, "Spaces".
+ * a little apart, and the word goes on. Nearly all spaces below it are wrong ones; a few right ones have 0.22
+ * and more. See docs/tools/pdf-to-text.md, "Spaces".
  */
 const USUAL_SPACE = 0.25;
 /** With fewer spaces nobody knows what is usual. */

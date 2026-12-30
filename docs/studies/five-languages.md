@@ -44,7 +44,7 @@ Question: what do `pdf-to-text`, `pdf-to-word`, `pdf-to-excel` and `ocr` get wro
 | Spanish | 7,504 | 7,501 | 366 | 366 | 0 | 0 | 0 | 0 |
 | French | 7,104 | 7,182 | 1,391 | 1,316 | 105 | 30 | 0 | 0 |
 | Italian | 10,738 | 10,738 | 600 | 600 | 0 | 0 | 0 | 0 |
-| Portuguese | 14,827 | 15,831 | 6,048 | 5,044 | 1,590 | 605 | 47 | 25 |
+| Portuguese | 14,827 | 15,831 | 6,048 | 5,043 | 1,590 | 605 | 47 | 25 |
 
 - Became numbers: `451 000`, `— 475 000`, `R$ 1.234,56`, `12 EUR`. An ordinary, a narrow and an unbreakable space count alike.
 - `1.234` where nothing in its table decides stays text: 4,366 cells of one Austrian file, 290 of a Spanish one. Lane A of S42 lets the whole file decide, and is not in these counts.
