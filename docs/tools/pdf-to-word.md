@@ -2,7 +2,19 @@
 
 How `pdf-to-word` works, for whoever changes it. Built in S40, public since S41 in seven languages. The view is `packages/ui/src/word-tool.tsx`, the work `packages/pdf-core/src/docx/from-pdf.ts`. What it is made of has documents of its own: the reader (`docs/tools/pdf-to-blocks.md`), the writer and its check (`docs/tools/docx.md`). The study: `docs/studies/pdf-to-word.md`.
 
-It gives text to edit, and it says so before the button, always. It never promises the look of the PDF.
+On the public site it gives text to edit, and it says so before the button, always. On staging there is a choice since S42, and "Keep the layout" is chosen (next section). Neither promises the look of the PDF.
+
+## Two ways to write
+
+| Choice | What it gives | Where |
+| --- | --- | --- |
+| Keep the layout | Fonts, places, columns, tables with their shades, headers and footers, each page where it began | Staging only |
+| Text only | Headings, lists, tables and pictures as Word has them, for editing. The Word file of S40 | Everywhere |
+
+- **The public build has no trace of the first.** The option names itself in `waitingOptions` of the registry entry, with its texts in `labels.more`. A published build takes out both, `__LAYOUT__` leaves the code out of the worker, and `scripts/deploy/check-build.ts` refuses a build in which one of these words or the code is left. To make it public, take the name out of `waitingOptions`.
+- They are two calls of the engine, `toWord` and `toWordWithLayout`, and two writers. Nothing in the one asks for the other.
+- **A scan gives the text alone**, without a choice: of recognised words there are places, but no fonts, lines or shades.
+- With the layout, headers and footers are in the file, so they are not named as left out. Text at an angle still is.
 
 ## Before the button
 
@@ -32,7 +44,7 @@ The bar moves with the pages. "Cancel" stops the worker, as in every tool.
 
 ## The result
 
-The pages that differ, the pages whose tables became lines with tabs (`table-as-text`), and the rows from before, with the pages of the PDF beside them to compare. 
+The pages that differ, the pages whose tables became lines with tabs (`table-as-text`), and the rows from before, with the pages of the PDF beside them to compare.
 
 **Nothing is left out without a word** (S42). `headers` are the pages of which the reader left out a line that repeats at the top or foot, `margins` those with text at an angle. Both rows say "Not in the Word file", and with one of them the result says "Apart from what is named below, no page differs" instead of "No page differs". Before that, two scanned pages with the same first line lost it, and the result said that no page differs: the check counts the text that was left out as said.
 
