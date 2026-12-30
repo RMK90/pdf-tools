@@ -27,7 +27,7 @@ export const pdfToExcel: LocalContent = {
       {
         question: '¿Por qué algunos números y fechas siguen como texto?',
         answer:
-          '1.234 puede ser mil o una fracción. Si la tabla no lo aclara, decide el resto del archivo, y ves esas páginas. 03/04/2026 puede ser marzo o abril. Lo que queda en duda sigue como texto.',
+          '1.234 puede ser mil o una fracción, y 03/04/2026, marzo o abril. Si ni la tabla ni el archivo lo aclaran, la celda sigue como texto.',
       },
       {
         question: '¿Puedo convertir un PDF escaneado?',

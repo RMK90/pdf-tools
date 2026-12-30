@@ -27,7 +27,7 @@ export const pdfToExcel: LocalContent = {
       {
         question: 'Perché alcuni numeri e date sono rimasti testo?',
         answer:
-          '1.234 può essere un migliaio o una frazione. Se la tabella non lo chiarisce, decide il resto del file, e vedi quelle pagine. 03/04/2026 può essere marzo o aprile. Ciò che resta in dubbio resta testo.',
+          '1.234 può essere un migliaio o una frazione, e 03/04/2026 marzo o aprile. Se né la tabella né il file lo chiariscono, la cella resta testo.',
       },
       {
         question: 'Posso convertire un PDF scansionato?',

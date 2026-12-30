@@ -27,7 +27,7 @@ export const pdfToExcel: LocalContent = {
       {
         question: 'Why did some numbers and dates stay text?',
         answer:
-          '1.234 can be a thousand or a fraction. If its table does not say, the rest of the file decides, and you see those pages. 03/04/2026 can be March or April. What stays open stays text.',
+          '1.234 can be a thousand or a fraction, and 03/04/2026 March or April. If neither the table nor the file settles it, the cell stays text.',
       },
       {
         question: 'Can I convert a scanned PDF?',

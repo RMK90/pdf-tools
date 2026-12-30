@@ -27,7 +27,7 @@ export const pdfToExcel: LocalContent = {
       {
         question: 'Pourquoi certains nombres et dates restent-ils du texte ?',
         answer:
-          '1.234 peut être un millier ou une fraction. Si le tableau ne tranche pas, le reste du fichier décide, et vous voyez ces pages. 03/04/2026 peut être en mars ou en avril. Ce qui reste incertain reste du texte.',
+          '1.234 peut être un millier ou une fraction, et 03/04/2026 mars ou avril. Si ni le tableau ni le fichier ne tranchent, la cellule reste du texte.',
       },
       {
         question: 'Puis-je convertir un PDF scanné ?',

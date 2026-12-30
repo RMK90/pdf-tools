@@ -27,7 +27,7 @@ export const pdfToExcel: LocalContent = {
       {
         question: 'Warum sind manche Zahlen und Daten Text geblieben?',
         answer:
-          '1.234 kann ein Tausender oder ein Bruch sein. Klärt die Tabelle das nicht, entscheidet der Rest der Datei, und Sie sehen diese Seiten. 03/04/2026 kann März oder April heißen. Was offen bleibt, bleibt Text.',
+          '1.234 kann ein Tausender oder ein Bruch sein, 03/04/2026 März oder April. Klären es weder Tabelle noch Datei, bleibt die Zelle Text.',
       },
       {
         question: 'Kann ich einen Scan umwandeln?',
