@@ -14,7 +14,8 @@ const some = toolPages.filter(({ id }) => ['split', 'compress', 'images-to-pdf']
 
 /** On a phone, what has to be decided comes before the pages (docs/tools/workspace.md). */
 const isChosenFirst = (id: string, width: number) =>
-  width < 768 && ['pdf-to-images', 'sign', 'inspect', 'repair-arabic', 'pdf-to-word', 'pdf-to-excel'].includes(id);
+  width < 768 &&
+  ['pdf-to-images', 'sign', 'inspect', 'repair-arabic', 'pdf-to-word', 'pdf-to-excel'].includes(id);
 
 async function placeOf(target: Locator) {
   const box = await target.boundingBox();
@@ -52,6 +53,9 @@ for (const { width, height, toolBy } of windows) {
           frame.locator(id === 'compare' ? '.compare-files' : '[data-view]:visible').first();
       const start = frame.locator('[data-action=start]');
       await expect(view).toBeVisible(WORK);
+      // What has to be seen are the pages with tables, and they are looked for first.
+      if (id === 'pdf-to-excel')
+        await expect(frame.locator('[data-looked=true]')).toBeVisible(WORK);
       // The page around the tool gives it the window, which takes a moment.
       await expect.poll(async () => (await placeOf(start)).end).toBeLessThanOrEqual(height);
       const [seen, main] = [await placeOf(view), await placeOf(start)];
