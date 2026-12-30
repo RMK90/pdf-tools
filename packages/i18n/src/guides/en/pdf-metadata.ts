@@ -126,4 +126,5 @@ export const pdfMetadata: GuideText = {
       ],
     },
   ],
+  fromTool: 'What we found in 56 public files: {page}',
 };

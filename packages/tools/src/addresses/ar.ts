@@ -72,6 +72,7 @@ export const ar: Addresses = {
   unzip: 'فتح-ملف-zip',
   guides: 'أدلة',
   'guides/pdf-metadata': 'ما-هي-البيانات-الوصفية-لملف-pdf',
+  'guides/arabic-text': 'لماذا-تظهر-الحروف-العربية-مقلوبة-عند-النسخ-من-pdf',
   privacy: 'سياسة-الخصوصية',
   terms: 'شروط-الاستخدام',
   about: 'عن-الموقع',

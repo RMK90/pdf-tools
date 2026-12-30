@@ -2,7 +2,6 @@
 import {
   createPartsTranslator,
   createTranslator,
-  guideWords,
   hasGuides,
   idPhotoWords,
   LINK,
@@ -27,6 +26,7 @@ import {
   frameUrl,
   groupPages,
   guidePages,
+  guideTextOf,
   nextPage,
   onwardPages,
   relatedPages,
@@ -319,7 +319,7 @@ const more = createPartsTranslator(locale)('tool.more', { group: t(`group.${tool
           {hasGuides(locale) &&
             guides.map((guide) => (
               <p data-guide class="mt-10">
-                <LinkedText text={guideWords[locale].fromTool} to={guide} />
+                <LinkedText text={guideTextOf(guide).fromTool} to={guide} />
               </p>
             ))}
           {/* Generated from the registry, which checks while building that every link leads somewhere. */}

@@ -123,4 +123,5 @@ export const pdfMetadata: GuideText = {
       ],
     },
   ],
+  fromTool: 'ما وجدناه في 56 ملفًا عامًا: {page}',
 };
