@@ -252,7 +252,11 @@ function regionsOf(rows: readonly Row[], isRtl: boolean): Region[] {
 }
 
 /** Where the columns of a region stand. Parts of one that stand below each other are one. */
-function placesOf(count: number, columns: Region['columns']): Box[] {
+function placesOf(
+  count: number,
+  columns: Region['columns'],
+  { placedApart }: LayoutReader,
+): readonly Box[] {
   const boxes = columns.flatMap((rows) => {
     const inked = rows.flat(2).filter(({ text }) => text.trim() !== '');
     return inked.length === 0 ? [] : [around(inked.map(boxOf))];
@@ -269,7 +273,11 @@ function placesOf(count: number, columns: Region['columns']): Box[] {
     boxes[one] = around([boxes[one] as Box, boxes[other] as Box]);
     boxes.splice(other, 1);
   }
-  return boxes;
+  const lines = columns.flat().flatMap((row) => {
+    const inked = row.flat().filter(isInk);
+    return inked.length === 0 ? [] : [around(inked.map(boxOf))];
+  });
+  return placedApart(boxes, lines);
 }
 
 export interface Read {
@@ -638,7 +646,7 @@ function readPlaces(
   const all = regionsOf(rows, isRtl);
   const regions = (page.look?.reader.withLastLines(all) ?? all).map(({ count, columns }) => ({
     count,
-    ...(page.look === undefined ? {} : { places: placesOf(count, columns) }),
+    ...(page.look === undefined ? {} : { places: placesOf(count, columns, page.look.reader) }),
     columns: columns.map((own) => {
       const text = own.filter((row) => !objects.has(row[0]?.[0] as Cluster));
       return flowOf(own, isRtlText(text.flat(2), isRtl));
@@ -826,14 +834,15 @@ function readTags(
         );
       for (const picture of pictures) if (!isNamed(picture)) insertByPlace(drafts, picture);
       const sections = sectionsOf(drafts, regions, places);
-      if (page.look === undefined) return { source: 'tags', sections };
+      const { look } = page;
+      if (look === undefined) return { source: 'tags', sections };
       return {
         source: 'tags',
         sections: sections.map(({ region, ...section }) => {
           const own = regions[region];
           return own === undefined || own.count !== section.columns
             ? section
-            : { ...section, places: placesOf(own.count, own.columns) };
+            : { ...section, places: placesOf(own.count, own.columns, look.reader) };
         }),
       };
     },

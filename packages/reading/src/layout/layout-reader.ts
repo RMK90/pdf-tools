@@ -1,4 +1,4 @@
-import { blocksOfColumns, withLastLines } from './at-columns.ts';
+import { blocksOfColumns, placedApart, withLastLines } from './at-columns.ts';
 import { forLayout } from './for-layout.ts';
 import { drawnAgain, drawnAtEdges, edgesAndBody, furnitureHere, trueEdges } from './furniture.ts';
 import { Ground } from './ground.ts';
@@ -20,6 +20,7 @@ export const layoutReader = {
   forLayout,
   furnitureHere,
   orderlyRead,
+  placedApart,
   trueEdges,
   withLastLines,
   withLayout,

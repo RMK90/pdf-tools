@@ -1,6 +1,7 @@
 import type { Row } from '../lines.ts';
 import { blockOf, type LooseBlock } from './blocks.ts';
-import type { TextDraft } from './drafts.ts';
+import type { Box } from '../letter.ts';
+import type { Edges, TextDraft } from './drafts.ts';
 import { isInk, type Line } from './lines.ts';
 import type { Region } from './page.ts';
 import { around, boxOf } from './parts.ts';
@@ -69,4 +70,62 @@ export function partedAtTops(lines: readonly Line[]): Line[][] {
     else parts.at(-1)?.push(line);
   }
   return parts;
+}
+
+/** In points: lines that begin at one place, and how little two columns may share. */
+const BEGIN = 2;
+const SHARED = 1;
+
+/** The columns of a region, in the order in which they are read, and none of them over another. */
+export function placedApart(columns: readonly Box[], lines: readonly Box[]): readonly Box[] {
+  const isOver = columns.some((one, at) =>
+    columns.some(
+      (other, more) => more > at && one[0] < other[2] - SHARED && other[0] < one[2] - SHARED,
+    ),
+  );
+  if (!isOver) return columns;
+  const isRtl = (columns[0]?.[0] ?? 0) > (columns.at(-1)?.[0] ?? 0);
+  const apart = columnsApart(lines, columns.length, isRtl);
+  return apart.length > 0 ? apart : columns;
+}
+
+/**
+ * Columns by where most of their lines begin and end, at most so many. A heading or a table can run over two of
+ * them, and can look like one more.
+ */
+export function columnsApart(lines: readonly Box[], count: number, isRtl: boolean): Box[] {
+  // From the side at which a line begins, so that both directions are one.
+  const all = lines.map(([left, , right]): Edges => (isRtl ? [-right, -left] : [left, right]));
+  const found: Edges[] = [];
+  let rest: readonly Edges[] = all;
+  while (found.length < count) {
+    const same = mostAlike(rest, 0);
+    if (same.length < 2) break;
+    const start = Math.min(...same.map((one) => one[0]));
+    const next = Math.min(...found.map((one) => one[0]).filter((one) => one > start));
+    const own = same.filter(([, end]) => end < next);
+    const alike = mostAlike(own, 1);
+    // Stretched lines end at one place. Of others one in ten may reach further out.
+    const isEven = alike.length > own.length * 0.3;
+    const ends = (isEven ? alike : own).map(([, end]) => end).toSorted((a, b) => b - a);
+    const end = ends[isEven ? 0 : Math.floor(ends.length / 10)];
+    if (end === undefined) break;
+    found.push([start, end]);
+    rest = rest.filter((one) => found.every((other) => one[0] > other[1] || one[1] < other[0]));
+  }
+  found.sort((a, b) => a[0] - b[0]);
+  const [, top, , bottom] = around(lines);
+  return found.map(([start, end]) =>
+    isRtl ? [-end, top, -start, bottom] : [start, top, end, bottom],
+  );
+}
+
+/** Those of which most begin at one place, or end there. */
+function mostAlike(lines: readonly Edges[], side: 0 | 1): readonly Edges[] {
+  let most: readonly Edges[] = [];
+  for (const line of lines) {
+    const own = lines.filter((other) => Math.abs(other[side] - line[side]) < BEGIN);
+    if (own.length > most.length) most = own;
+  }
+  return most;
 }

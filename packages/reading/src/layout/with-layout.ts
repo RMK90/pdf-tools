@@ -212,7 +212,7 @@ const COLUMN = { reach: 36, gap: 4 };
 function columnsOver(pages: readonly PageBlocks[]) {
   const all = pages.flatMap(({ page, width, height, sections }) =>
     sections.flatMap(({ columns, places = [] }) =>
-      columns > 1 && places.length === columns ? [{ page, width, height, places }] : [],
+      columns > 1 && places.length > 1 ? [{ page, width, height, places }] : [],
     ),
   );
   const isMany = pages.length > 5;
@@ -287,6 +287,8 @@ function placedSections(
     from = Math.max(from, ...bottoms);
     return {
       ...section,
+      // A table over two columns can look like one more.
+      columns: columns.length,
       blocks,
       places: columns.map((own): Box => [
         round(own.left),
