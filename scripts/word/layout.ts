@@ -1,5 +1,7 @@
 import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import {
+  copyFileSync,
   existsSync,
   mkdirSync,
   readdirSync,
@@ -8,11 +10,21 @@ import {
   statSync,
   writeFileSync,
 } from 'node:fs';
-import { availableParallelism, freemem } from 'node:os';
+import { availableParallelism, freemem, tmpdir } from 'node:os';
 import path from 'node:path';
+import { deserialize, serialize } from 'node:v8';
 import { layouts } from '../../fixtures/layouts.ts';
 import { bytesSource, createMupdfEngine } from '../../packages/pdf-core/src/node.ts';
-import { alike, kinds, looksAt, meanOf, missing, pagesOf, type Alike } from './alike.ts';
+import {
+  alike,
+  kinds,
+  looksAt,
+  meanOf,
+  missing,
+  pagesOf,
+  type Alike,
+  type SeenFile,
+} from './alike.ts';
 
 /**
  * The yardstick for the layout of PDF to Word: every public file and four made ones become a Word file, Word
@@ -26,6 +38,10 @@ import { alike, kinds, looksAt, meanOf, missing, pagesOf, type Alike } from './a
  * All public files take six minutes and a half. "--sample" takes every third of them under 2 MB, for the time of work. "--again" only
  * prints what the folder holds, and "--measure" compares its files again. "--text" writes the text alone,
  * without the layout. Of a file of over 40 pages, 40 are held against each other.
+ *
+ * With "--against", a Word file that is the same to the byte as in the earlier run is not opened again: its
+ * PDF and its figures are taken from there. What was seen on the pages of the sources stays in
+ * "<temp>/pdf-tools-layout" until the code that looks at them changes. "--fresh" does without both.
  */
 const files = process.env.PUBLIC_FILES ?? path.resolve(import.meta.dirname, '../../public-files');
 const flag = (name: string) =>
@@ -63,8 +79,42 @@ async function convert(source: Source, folder: string): Promise<boolean> {
   return true;
 }
 
+/** What looks at the pages. When it changes, what it saw before says nothing. */
+function lookingCode(): string {
+  const root = path.resolve(import.meta.dirname, '../..');
+  const code = [
+    'packages/reading/src',
+    'packages/pdf-core/src/text',
+    'packages/pdf-core/src/repair-arabic',
+  ]
+    .flatMap((folder) =>
+      readdirSync(path.join(root, folder))
+        .filter((name) => name.endsWith('.ts'))
+        .map((name) => path.join(root, folder, name)),
+    )
+    .concat(path.join(import.meta.dirname, 'alike.ts'))
+    .sort();
+  const sum = createHash('sha256');
+  for (const file of code) sum.update(readFileSync(file));
+  return sum.digest('hex');
+}
+
+/** The pages of a source, which are the same in every run. */
+function pagesOfSource(source: Source): SeenFile {
+  const bytes = sourceOf(source);
+  if (has('fresh')) return pagesOf(bytes);
+  const key = createHash('sha256').update(bytes).update(lookingCode()).digest('hex');
+  const cache = path.join(tmpdir(), 'pdf-tools-layout');
+  const own = path.join(cache, key);
+  if (existsSync(own)) return deserialize(readFileSync(own)) as SeenFile;
+  const seen = pagesOf(bytes);
+  mkdirSync(cache, { recursive: true });
+  writeFileSync(own, serialize(seen));
+  return seen;
+}
+
 function compare(source: Source, folder: string): Result {
-  const before = pagesOf(sourceOf(source));
+  const before = pagesOfSource(source);
   const after = pagesOf(
     new Uint8Array(readFileSync(path.join(folder, 'pdf', `${source.name}.pdf`))),
     looksAt(before.count),
@@ -96,6 +146,7 @@ function inProcess<T>(step: string, source: Source, folder: string): Promise<T |
           `--step=${step}`,
           `--one=${JSON.stringify(source)}`,
           ...(has('text') ? ['--text'] : []),
+          ...(has('fresh') ? ['--fresh'] : []),
         ],
       ],
       { stdio: ['ignore', 'pipe', 'inherit'] },
@@ -137,13 +188,13 @@ const run = (command: string, args: readonly string[]) =>
   });
 
 /** Word is open for one run at a time. Whoever comes second waits, for a quarter of an hour at most. */
-async function exportWithWord(folder: string): Promise<void> {
+async function exportWithWord(folder: string, docx: string): Promise<void> {
   for (let tries = 0; ; tries++) {
     const { code, said } = await run('powershell', [
       ...['-NoProfile', '-ExecutionPolicy', 'Bypass'],
       ...['-File', path.join(import.meta.dirname, 'open-in-word.ps1')],
-      ...['-Folder', path.join(folder, 'docx'), '-Out', path.join(folder, 'word.json')],
-      ...['-Pdf', path.join(folder, 'pdf'), '-Workers', '6', '-Seconds', '900'],
+      ...['-Folder', docx, '-Out', path.join(folder, 'word.json')],
+      ...['-Pdf', path.join(folder, 'pdf'), '-Workers', '4', '-Seconds', '900'],
     ]);
     if (code === 0) return;
     if (!said.includes('Word is open') || tries >= 90) throw new Error(said);
@@ -220,6 +271,30 @@ else {
   ]
     .filter(({ name }) => match.split(',').some((part) => name.includes(part)))
     .filter(({ size }, at) => !has('sample') || size === 1 || (at % 3 === 0 && size < 2 ** 21));
+  const against = flag('against');
+  const all = against === undefined ? [] : resultsIn(against);
+  /** The figures of the earlier run come from the code that would look now. */
+  const eye = (of: string) => path.join(of, 'looked.txt');
+  const isSameEye =
+    against !== undefined &&
+    existsSync(eye(against)) &&
+    readFileSync(eye(against), 'utf8') === lookingCode();
+  /** The same Word file as in the earlier run, whose PDF and figures are there. */
+  const isKnown = (name: string): boolean => {
+    const [own, other] = [folder, against ?? folder].map((of) =>
+      path.join(of, 'docx', `${name}.docx`),
+    ) as [string, string];
+    return (
+      against !== undefined &&
+      !has('measure') &&
+      !has('fresh') &&
+      isSameEye &&
+      all.some((result) => result.name === name) &&
+      existsSync(path.join(against, 'pdf', `${name}.pdf`)) &&
+      [own, other].every((file) => existsSync(file)) &&
+      readFileSync(own).equals(readFileSync(other))
+    );
+  };
   // Those of an earlier run in the same folder would be taken for new ones.
   for (const part of has('measure') ? [] : ['docx', 'pdf']) {
     const own = path.join(folder, part);
@@ -229,17 +304,38 @@ else {
   }
   if (!has('measure')) {
     await each<boolean>('convert', sources, folder);
-    await exportWithWord(folder);
+    // Word gets only what is not the same as before.
+    const waiting = path.join(folder, 'waiting');
+    rmSync(waiting, { recursive: true, force: true });
+    mkdirSync(waiting);
+    for (const { name } of sources) {
+      const docx = path.join(folder, 'docx', `${name}.docx`);
+      if (existsSync(docx) && !isKnown(name))
+        copyFileSync(docx, path.join(waiting, `${name}.docx`));
+    }
+    if (readdirSync(waiting).length > 0) await exportWithWord(folder, waiting);
+    rmSync(waiting, { recursive: true });
+    for (const { name } of sources.filter((own) => isKnown(own.name)))
+      copyFileSync(
+        path.join(against ?? '', 'pdf', `${name}.pdf`),
+        path.join(folder, 'pdf', `${name}.pdf`),
+      );
   }
   const made = sources.filter(({ name }) => existsSync(path.join(folder, 'pdf', `${name}.pdf`)));
   const none = sources.filter((own) => !made.includes(own)).map(({ name }) => name);
-  const results = await each<Result>('compare', made, folder);
+  const known = all.filter(({ name }) => made.some((own) => own.name === name) && isKnown(name));
+  const results = [
+    ...known,
+    ...(await each<Result>(
+      'compare',
+      made.filter(({ name }) => !known.some((own) => own.name === name)),
+      folder,
+    )),
+  ];
   writeFileSync(path.join(folder, 'alike.json'), JSON.stringify(results));
-  const against = flag('against');
-  const earlier =
-    against === undefined
-      ? []
-      : resultsIn(against).filter(({ name }) => results.some((own) => own.name === name));
+  writeFileSync(eye(folder), lookingCode());
+  if (known.length > 0) console.log(`${String(known.length)} files are the same as before.`);
+  const earlier = all.filter(({ name }) => results.some((own) => own.name === name));
   console.log(table(results, earlier));
   if (none.length > 0) console.log(`No Word file, or none that Word exported: ${none.join(', ')}`);
 }
