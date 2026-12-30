@@ -4,10 +4,10 @@ export const inspect: LocalContent = {
   page: {
     title: 'Visualizzare metadati e dati nascosti di un PDF - online',
     description:
-      'Guarda che cosa contiene un PDF senza mostrarlo: metadati, commenti, testo nascosto, allegati e script. Salva una copia senza di essi, gratis.',
+      'Verifica metadati, commenti, testo nascosto, allegati e script di un PDF, e toglili prima di inviarlo. Gratis, senza registrazione e senza caricare nulla.',
     h1: 'Vedere e rimuovere i dati nascosti di un PDF',
     intro:
-      'Dalla verifica dei metadati di un PDF ai commenti, al testo nascosto, agli allegati e agli script: il rapporto mostra tutto ciò che è stato trovato. Poi salvi una copia senza.',
+      'Scopri che cosa contiene un PDF oltre alle sue pagine: metadati, commenti, testo nascosto, allegati e script. Poi salva una copia che non li contiene.',
     howTo: [
       'Scegli un PDF e leggi il rapporto.',
       'Deseleziona ciò che vuoi tenere, poi fai clic su Salva una copia ripulita.',
@@ -17,7 +17,10 @@ export const inspect: LocalContent = {
         question: 'Le parole sotto un riquadro nero sono ancora nel file?',
         answer:
           "Qui puoi controllarlo. Se il file contiene ancora parole sotto un riquadro o un'immagine, il rapporto le elenca. Non trova le parole dentro le immagini né quelle coperte solo in parte.",
-        next: { text: 'Per coprire delle parole e toglierle davvero: {page}', tool: 'redact' },
+        next: {
+          text: 'Per eliminare delle parole per sempre, non solo coprirle: {page}',
+          tool: 'redact',
+        },
       },
       {
         question: 'Che cosa non si può trovare?',
@@ -41,14 +44,14 @@ export const inspect: LocalContent = {
     ],
     goodToKnow: [
       'Il testo nascosto può essere bianco, sotto una forma, fuori dalla pagina o su un livello nascosto. Fai clic sulle parole del rapporto per vedere dove.',
-      'Le pagine restano uguali, tranne dove sono spariti commenti, risposte o testo pallido. Se dovesse cambiare altro, non ricevi nessun file.',
+      'Le pagine restano uguali, tranne dove sono spariti commenti, risposte o testo pallido. Se dovesse cambiare altro, il file non viene creato.',
       'I segnalibri e i tag per lettori di schermo restano. Possono ripetere parole delle pagine.',
       'I link web, le risposte nei moduli e il testo ricercabile delle scansioni restano, se non li selezioni.',
       'La firma digitale viene sempre tolta, perché la copia non è più il file firmato.',
     ],
   },
   name: 'Vedere dati nascosti',
-  summary: 'Guarda che cosa contiene un PDF oltre alle pagine, e toglilo.',
+  summary: 'Trova ed elimina i dati nascosti di un PDF.',
   keywords: [
     'verifica metadati pdf',
     'visualizzare metadati pdf',

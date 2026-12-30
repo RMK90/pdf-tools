@@ -233,7 +233,22 @@ export const writingRules: Readonly<Record<Locale, WritingRules>> = {
     promises:
       /(?<!\p{L})(precis\p{L}*|accurat\p{L}*|esatt\p{L}*|perfett\p{L}*|senza errori|(tutte le|ogni|qualsiasi) lingu[ae])(?!\p{L})/iu,
     byHand: /manoscritt|a mano|calligrafia/i,
-    plain: OPEN,
+    plain: {
+      woven:
+        /\?|(?<!\p{L})(?:in una (?:sola )?volta|nello stesso passaggio|(?:con|in|a) un (?:solo |unico )?clic|quest[oa] (?:strumento|editor|convertitore|pagina)|editor|convertitore|compressore|visualizzatore)(?!\p{L})/iu,
+      uploads:
+        /(?<!\p{L})(?:non (?:viene|vengono|è|sono) caricat[oaie]|senza caricare|nessun caricamento)(?!\p{L})/iu,
+      languages: /(?<!\p{L})(?:italiano|inglese|arab[oaie])(?!\p{L})/iu,
+      stiff: new RegExp(
+        [
+          '(?:altri segni|ogni segno)(?!\\p{L})|segni strani|lettere (?:illeggibili|che il PDF non)|non (?:dice|indicano) a qual[ei]',
+          'righe di titoli|restano visibili|Word non può ricevere|testo da prendere|cosa (?:prendere|non riesce a passare)',
+          'non dà testo|qualità che ci sta|nomi uguali|pagine (?:sono tornate|escono)|non è tornato nulla|escono (?:dritte|giuste)',
+          'solo la fine del nome|tolti con lei|cos[ae] in questo file|qualcosa su persone|interessa di rado',
+        ].join('|'),
+        'iu',
+      ),
+    },
     limits: LIMITS,
   },
   fr: {

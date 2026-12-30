@@ -7,7 +7,7 @@ export const split: LocalContent = {
       'Dividi un PDF in più file o in pagine singole: fai clic tra due pagine per tagliare, o fissa un limite di dimensione. Gratis e senza registrazione.',
     h1: 'Dividere un PDF',
     intro:
-      'Puoi separare un PDF in più file, o dividere il PDF in pagine singole. Fai clic tra due pagine per tagliare lì, oppure dividi ogni tot pagine, per dimensione o ai segnalibri. Non viene caricato nulla.',
+      'Trasforma un PDF in più file, o salva ogni pagina in un file a parte. Taglia tra due pagine, a gruppi di pagine, per dimensione o ai segnalibri.',
     howTo: [
       'Fai clic tra due pagine per tagliare lì, o scegli un altro modo.',
       'Fai clic su “Escludi” accanto ai file che non ti servono.',
@@ -25,9 +25,9 @@ export const split: LocalContent = {
           "Sì. Scegli “Scegli le pagine di ogni file” e fai clic sulle pagine, oppure scrivile: 1-3, 8. Lì puoi anche cambiare l'ordine dei file.",
       },
       {
-        question: 'Posso dividere per capitoli?',
+        question: 'Posso dividere un PDF in pagine singole o per capitoli?',
         answer:
-          'Sì, se il PDF ha i segnalibri. “Ai segnalibri” taglia a ogni segnalibro principale, e poi puoi aggiungere o togliere tagli.',
+          'Sì. “Un file per pagina” salva ogni pagina da sola. “Ai segnalibri” taglia a ogni segnalibro principale, se il PDF li ha. Poi puoi cambiare i tagli.',
       },
       {
         question: 'Il mio file viene caricato su un server?',
@@ -44,7 +44,7 @@ export const split: LocalContent = {
     ],
   },
   name: 'Dividere PDF',
-  summary: 'Taglia un PDF in più file o in pagine singole.',
+  summary: 'Dividi un PDF in più file.',
   keywords: [
     'separare pdf',
     'tagliare',

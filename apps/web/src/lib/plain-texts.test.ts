@@ -17,7 +17,7 @@ import { isOpen, writingRules } from './writing-rules.ts';
 const waitsFor: readonly string[] = ['zip', 'unzip', 'ocr', 'pdf-to-word/scan', 'pdf-to-word/more'];
 
 /** Languages whose texts nobody has read against these rules yet. */
-const notYet: readonly Locale[] = ['de', 'it', 'fr'];
+const notYet: readonly Locale[] = ['de', 'fr'];
 
 /** Here a language is a limit of the tool, or what sets it apart. */
 const namesLanguages = ['repair-arabic', 'ocr', 'pdf-to-word', 'pdf-to-excel'];

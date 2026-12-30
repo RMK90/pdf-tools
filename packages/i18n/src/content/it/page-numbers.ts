@@ -5,10 +5,10 @@ export const pageNumbers: LocalContent = {
   page: {
     title: 'Numerare pagine PDF online gratis',
     description:
-      'Numera le pagine di un PDF, in alto o in basso, come 1, 1 / 9 o Pagina 1 di 9. Gratis, senza registrazione e senza caricare nulla.',
+      'Numera le pagine di un PDF in alto o in basso, come 1, 1 / 9 o Pagina 1 di 9. Salta la copertina e parti da qualsiasi numero. Gratis, senza caricare nulla.',
     h1: 'Numerare le pagine di un PDF',
     intro:
-      'Scegli dove vanno i numeri e che aspetto hanno, e guardali sulla pagina prima di salvare. Puoi saltare la copertina e iniziare da qualsiasi numero. Non viene caricato nulla.',
+      "Scegli dove vanno i numeri e che aspetto hanno, con un'anteprima sulla pagina. Puoi saltare la copertina e iniziare da qualsiasi numero.",
     howTo: [
       'Scegli la posizione e il formato.',
       'Per saltare la copertina, scrivi 2 in “Prima pagina da numerare”.',
@@ -44,7 +44,7 @@ export const pageNumbers: LocalContent = {
     ],
   },
   name: 'Numerare pagine',
-  summary: 'Metti i numeri di pagina dove vuoi.',
+  summary: 'Aggiungi i numeri di pagina a un PDF.',
   keywords: [
     'numeri di pagina',
     'numero',

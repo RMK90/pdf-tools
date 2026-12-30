@@ -8,7 +8,7 @@ export const convertImage: LocalContent = {
       'Converti immagini in JPG, PNG o WebP, una sola o tante insieme. Legge anche GIF e BMP. Gratis, senza registrazione e senza caricare nulla.',
     h1: "Convertire un'immagine",
     intro:
-      'Qui puoi convertire una singola immagine in JPG, PNG o WebP, o tante insieme. Tutto avviene nel tuo browser, quindi non viene caricato nulla.',
+      'Converti una sola immagine, o tante insieme, in JPG, PNG o WebP. Vanno bene anche i file GIF e BMP.',
     howTo: [
       'Aggiungi le immagini, anche di formati diversi.',
       'Scegli il nuovo formato.',
@@ -21,12 +21,12 @@ export const convertImage: LocalContent = {
           'JPG per le foto: occupa poco ed è accettato ovunque. PNG per schermate e loghi: esatto e con trasparenza. WebP per i siti: di solito il più piccolo, ma non tutti i programmi lo aprono.',
       },
       {
-        question: 'Le immagini perdono qualità?',
+        question: 'Convertire la mia immagine in JPG fa perdere qualità?',
         answer:
-          'In PNG no. JPG e WebP si salvano ad alta qualità, e non dovresti notare differenze.',
+          'Pochissima: JPG e WebP si salvano ad alta qualità, e non dovresti notare differenze. In PNG non si perde nulla.',
       },
       {
-        question: 'Convertire in PNG toglie lo sfondo?',
+        question: 'Convertire la mia immagine in PNG toglie lo sfondo?',
         answer:
           'No. Ciò che è trasparente resta così in PNG e WebP e diventa bianco in JPG, ma non si creano nuove parti trasparenti.',
       },
@@ -37,13 +37,13 @@ export const convertImage: LocalContent = {
     ],
     goodToKnow: [
       'Legge JPG, JPEG, JFIF, PNG, WebP, GIF e BMP. AVIF e HEIC funzionano solo nei browser che li sanno mostrare.',
-      "Posizione e dati della fotocamera vengono tolti. Un'immagine già nel formato scelto torna uguale, con i suoi dati.",
+      "Posizione e dati della fotocamera vengono tolti. Un'immagine già nel formato scelto resta uguale, con i suoi dati.",
       'Alcuni browser non sanno salvare in WebP. In quel caso vedi un avviso, non un file nel formato sbagliato.',
       'Ti servono le immagini in un solo documento? Convertile in PDF.',
     ],
   },
   name: 'Convertire immagini',
-  summary: 'Passa le immagini in JPG, PNG o WebP, anche tante insieme.',
+  summary: 'Converti immagini in JPG, PNG o WebP.',
   keywords: [
     'convertitore',
     'converti',

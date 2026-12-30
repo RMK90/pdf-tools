@@ -7,7 +7,7 @@ export const sign: LocalContent = {
       "Firma un PDF online: disegna o scrivi la tua firma, o usane un'immagine, e aggiungi la data se serve. Gratis e senza caricare nulla.",
     h1: 'Firmare un PDF',
     intro:
-      "Disegna la tua firma, scrivi il tuo nome o usa una foto della firma. È una firma visiva, come l'inchiostro sulla carta, non una firma con certificato.",
+      "Disegna la tua firma, scrivi il tuo nome o aggiungi una foto della firma. È una firma visiva, come l'inchiostro sulla carta, non una firma con certificato.",
     howTo: [
       "Disegna o scrivi la tua firma, o aggiungine un'immagine.",
       'Trascinala al suo posto e ridimensionala. Aggiungi la data se serve.',
@@ -44,7 +44,7 @@ export const sign: LocalContent = {
     ],
   },
   name: 'Firmare PDF',
-  summary: 'Disegna, scrivi o aggiungi la tua firma.',
+  summary: 'Disegna o scrivi la tua firma su un PDF.',
   keywords: [
     'firma',
     'firma elettronica',

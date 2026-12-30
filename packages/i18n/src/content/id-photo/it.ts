@@ -103,7 +103,7 @@ export const it: IdPhotoWords = {
       C: "* È la misura chiesta di solito, secondo un'azienda che vende foto. Controlla con l'ufficio prima di stampare.",
     },
     caption:
-      "Misure della foto per passaporto, carta d'identità e visto, larghezza per altezza. I pixel sono a 300 dpi.",
+      "Misure della foto per passaporto, carta d'identità e visto, larghezza per altezza. I pixel sono a 300 dpi. Scegli una misura per ritagliare la tua foto.",
     captionOther:
       'Misure della foto per altri documenti, larghezza per altezza. I pixel sono a 300 dpi.',
     source: 'Fonte, {date}',
@@ -129,7 +129,7 @@ export const it: IdPhotoWords = {
       "Misure della fototessera per passaporto, carta d'identità e visto per paese, in mm, cm, pollici e pixel, con la fonte ufficiale se c'è. Ritaglio gratis.",
     h1: 'Misure della fototessera per passaporto, documenti e visto',
     intro:
-      'In Italia e nella maggior parte dei paesi la fototessera misura 35 x 45 mm, cioè 413 x 531 pixel a 300 dpi. Per il visto americano servono 2 x 2 pollici, cioè 600 x 600 pixel. Scegli una misura nella tabella e lo strumento si apre con quella.',
+      'In Italia e nella maggior parte dei paesi la fototessera misura 35 x 45 mm, cioè 413 x 531 pixel a 300 dpi. Per il visto americano servono 2 x 2 pollici, cioè 600 x 600 pixel.',
     howTo: [],
     faq: [
       {

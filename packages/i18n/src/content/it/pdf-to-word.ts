@@ -18,8 +18,8 @@ const last: Question = {
     'No. Viene convertito sul tuo dispositivo, e funziona anche senza connessione dopo che lo hai aperto.',
 };
 const limits = [
-  'Link e commenti restano fuori. Le parole del link rimangono.',
-  'I grafici disegnati con linee restano fuori. Passano solo le loro parole.',
+  'Link e commenti non sono inclusi, ma il testo dei link resta.',
+  'I grafici disegnati con linee non sono inclusi. Resta solo il loro testo.',
   'Se il tuo PDF si apre con una password, il documento Word si apre senza.',
   'Il testo viene confrontato con il PDF, ma non il suo ordine. Controlla tu nomi, numeri e tabelle.',
 ];
@@ -31,7 +31,7 @@ export const pdfToWord: LocalContent = {
       'Ricava da un PDF un documento Word da modificare, con titoli, elenchi, tabelle e immagini. Gratis, senza registrazione e senza caricare nulla.',
     h1: 'Convertire un PDF in Word modificabile',
     intro:
-      'Passa da PDF a Word (.docx) e modifica il testo. Titoli, elenchi, tabelle e immagini vengono con te. Prima di iniziare vedi quali pagine hanno qualcosa che Word non può ricevere.',
+      'Ottieni un file .docx con il testo, i titoli, gli elenchi, le tabelle e le immagini del tuo PDF. Prima di iniziare vedi che cosa non si può convertire.',
     howTo: [
       'Scegli un PDF e guarda che cosa resterà fuori.',
       'Fai clic su Converti in Word.',
@@ -41,7 +41,7 @@ export const pdfToWord: LocalContent = {
       {
         question: 'Il documento Word sarà come il mio PDF?',
         answer:
-          "Non del tutto. Ricevi testo da modificare: cambiano i caratteri, e righe e pagine vanno a capo in altri punti. Conserva il PDF se l'impaginazione conta.",
+          "Non del tutto. Ottieni testo da modificare: cambiano i caratteri, e righe e pagine vanno a capo in altri punti. Conserva il PDF se l'impaginazione conta.",
       },
       scanned,
       {
@@ -53,12 +53,12 @@ export const pdfToWord: LocalContent = {
       last,
     ],
     goodToKnow: [
-      'Intestazioni, piè di pagina e numeri di pagina restano fuori. Puoi rimetterli in Word.',
+      'Intestazioni, piè di pagina e numeri di pagina non sono inclusi. Puoi rimetterli in Word.',
       ...limits,
     ],
   },
   name: 'PDF in Word',
-  summary: 'Trasforma un PDF in un documento Word con testo da modificare.',
+  summary: 'Converti un PDF in un documento Word.',
   keywords: [
     'pdf in docx',
     'da pdf a word',
@@ -73,20 +73,20 @@ export const pdfToWord: LocalContent = {
     done: 'Il tuo documento Word è pronto',
     options: {},
     says: {
-      text: 'Ricevi testo da modificare. Cambiano i caratteri, e righe e pagine vanno a capo in altri punti.',
-      looking: 'Ricerca di ciò che Word non può ricevere',
-      found: 'Fuori dal documento Word',
-      nothing: 'Non sono stati trovati scansioni, campi di moduli o lettere illeggibili.',
+      text: 'Ottieni testo da modificare. Cambiano i caratteri, e righe e pagine vanno a capo in altri punti.',
+      looking: 'Ricerca di ciò che non si può convertire',
+      found: 'Non incluso nel documento Word',
+      nothing: 'Non sono stati trovati scansioni, campi di moduli o caratteri illeggibili.',
       scans: "Il testo nelle immagini. Resta un'immagine.",
       forms: 'I campi dei moduli e ciò che vi è stato scritto.',
-      unreadable: 'Lettere che il PDF non identifica. Al loro posto trovi altri segni.',
+      unreadable: 'Caratteri che il PDF non identifica. Al loro posto trovi altri simboli.',
       pages: { one: 'Pagina {pages}', many: 'Pagine {pages}', other: 'Pagine {pages}' },
       onlyScans: 'Queste pagine sono immagini. Non hanno ancora testo da modificare.',
       empty: "Non c'è testo su queste pagine.",
-      flattenFirst: 'Per tenere le risposte, rendile prima parte della pagina:',
+      flattenFirst: 'Per tenere le risposte, prima rendile definitive:',
       compared: 'Il testo del documento Word è stato confrontato con il PDF, pagina per pagina.',
-      same: 'Nessuna pagina è diversa.',
-      sameBut: 'A parte ciò che è indicato sotto, nessuna pagina è diversa.',
+      same: 'Nessuna pagina ha differenze.',
+      sameBut: 'Nessuna pagina ha differenze, a parte ciò che è indicato sotto.',
       headers:
         'Righe che si ripetono in alto o in basso nelle pagine, come intestazioni e numeri di pagina.',
       margins: 'Testo inclinato o verticale, come una filigrana o una nota a margine.',

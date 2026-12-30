@@ -7,7 +7,7 @@ export const metadata: LocalContent = {
       'Togli i metadati da un PDF prima di condividerlo, o cambia titolo, autore, oggetto e parole chiave. Gratis e senza caricare nulla.',
     h1: 'Modificare o rimuovere i metadati di un PDF',
     intro:
-      "Un PDF può rivelare chi l'ha creato, quando e con quale programma. Qui puoi visualizzare i metadati di un PDF, cambiarli o toglierli tutti. Non viene caricato nulla.",
+      'Guarda chi ha creato un file, quando e con quale programma. Cambia questi dati o toglili tutti.',
     howTo: [
       'Cambia titolo, autore, oggetto o parole chiave, o scegli “Rimuovi tutto”.',
       'Fai clic su Salva le modifiche e scarica.',
@@ -16,7 +16,7 @@ export const metadata: LocalContent = {
       {
         question: 'Che cosa toglie “Rimuovi tutto”?',
         answer:
-          'Titolo, autore, oggetto, parole chiave, date e il programma che ha creato il file. Spariscono anche i dati di fotocamere ed editor salvati con pagine e immagini.',
+          'Titolo, autore, oggetto, parole chiave, date e il programma che ha creato il file. Vengono tolti anche i dati di fotocamere ed editor salvati con pagine e immagini.',
       },
       {
         question: 'Che cosa non viene tolto?',
@@ -28,7 +28,8 @@ export const metadata: LocalContent = {
         },
       },
       {
-        question: 'Perché un altro programma mostrava un altro titolo?',
+        question:
+          'Perché vedo un altro titolo se uso un altro programma per visualizzare i metadati del PDF?',
         answer:
           'Alcuni file salvano il titolo in due punti, e i programmi non concordano su quale valga. Dopo aver salvato qui, resta solo quello che vedi.',
       },
@@ -46,7 +47,7 @@ export const metadata: LocalContent = {
     ],
   },
   name: 'Modificare metadati',
-  summary: 'Cambia titolo e autore, o togli tutti i metadati.',
+  summary: 'Modifica o rimuovi i metadati di un PDF.',
   keywords: [
     'proprietà',
     'autore',

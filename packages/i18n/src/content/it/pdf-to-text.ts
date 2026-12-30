@@ -7,25 +7,25 @@ export const pdfToText: LocalContent = {
       'Estrai il testo da un PDF, poi copialo o salvalo in un file TXT. Gratis, senza registrazione, e il tuo file non viene caricato.',
     h1: 'Convertire un PDF in testo',
     intro:
-      "Trasforma un PDF in testo semplice: copialo con un clic o scaricalo in un file TXT. Ricevi le parole, senza l'impaginazione. Non viene caricato nulla.",
+      "Copia tutte le parole del file, o salvale come testo semplice. L'impaginazione, le immagini e i caratteri tipografici non sono inclusi.",
     howTo: [
       "Fai clic su Estrai testo e controlla l'inizio.",
       'Copia tutto, o scarica il file .txt.',
     ],
     faq: [
       {
-        question: 'Perché il mio PDF scansionato non dà testo?',
+        question: 'Perché dal mio PDF scansionato non viene estratto nessun testo?',
         answer:
-          'Una scansione è la foto di una pagina: mostra lettere, ma il file non ne contiene. Qui il testo nelle immagini non viene letto, e vedrai quali pagine non ne hanno.',
+          'Una scansione è la foto di una pagina: mostra lettere, ma il file non ne contiene. Qui il testo nelle immagini non viene letto, e vedrai quali pagine non hanno testo.',
         next: { text: 'Per leggere il testo di una scansione: {page}', tool: 'ocr' },
       },
       {
-        question: 'Le lettere accentate escono giuste?',
+        question: 'Le lettere accentate restano corrette?',
         answer:
-          'Di solito sì. Alcuni PDF non indicano a quale lettera corrisponde ogni segno. In quel caso vedi un avviso, e al posto della lettera un quadratino o un punto interrogativo.',
+          'Di solito sì. Alcuni PDF non identificano tutti i loro caratteri. In quel caso vedi un avviso, e al loro posto un quadratino o un punto interrogativo.',
       },
       {
-        question: 'Che cosa succede a tabelle e colonne?',
+        question: 'Che cosa succede a tabelle e colonne quando si trasforma un PDF in testo?',
         answer:
           "Le colonne vengono una dopo l'altra. Ogni riga di una tabella diventa una riga con tabulazioni tra le celle, così le tabelle semplici si incollano in un foglio di calcolo.",
       },
@@ -35,10 +35,10 @@ export const pdfToText: LocalContent = {
       },
     ],
     goodToKnow: [
-      'Note a margine e celle unite possono uscire male. Controlla nomi, date e importi.',
+      'Note a margine e celle unite possono contenere errori. Controlla nomi, date e importi.',
       "Le righe restano come sulla pagina, con una riga vuota tra una pagina e l'altra.",
       'Il file viene salvato in UTF-8. Se al posto degli accenti vedi caratteri strani, scegli UTF-8 quando lo apri.',
-      "Immagini, caratteri tipografici e colori non entrano in un file di testo. Conserva il PDF per l'impaginazione.",
+      "Un file di testo non contiene immagini, caratteri tipografici o colori. Conserva il PDF per l'impaginazione.",
     ],
   },
   name: 'PDF in testo',

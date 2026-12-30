@@ -7,7 +7,7 @@ export const flatten: LocalContent = {
       'Appiattisci un PDF: campi modulo e commenti diventano parte della pagina. Gratis, senza registrazione e senza caricare nulla.',
     h1: 'Appiattire un PDF',
     intro:
-      'Rendi campi modulo, commenti e disegni una parte fissa della pagina. Il PDF si vede e si stampa uguale ovunque. Non viene caricato nulla.',
+      'Rendi campi modulo, commenti e disegni una parte fissa della pagina. Il PDF si vede e si stampa uguale ovunque.',
     howTo: ['Scegli campi modulo, commenti o entrambi.', 'Fai clic su Appiattisci PDF e scarica.'],
     faq: [
       {
@@ -35,7 +35,7 @@ export const flatten: LocalContent = {
       'Link, segnalibri e testo selezionabile restano. Le pagine non diventano immagini.',
       'Le stampanti e i lettori più vecchi a volte tralasciano le risposte di un modulo. Appiattendo lo eviti.',
       'Una firma digitale perde la validità, perché il file cambia. Prima appiattisci, poi firma.',
-      "Per nascondere dati per sempre, oscurali. Appiattire non toglie ciò che c'è sotto.",
+      "Per eliminare dati per sempre, oscurali. Appiattire non toglie ciò che c'è sotto.",
     ],
   },
   name: 'Appiattire PDF',
