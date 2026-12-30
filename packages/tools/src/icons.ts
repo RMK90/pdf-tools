@@ -99,7 +99,7 @@ export const toolIcons: Readonly<Record<ToolId, ToolIcon>> = {
   redact: { path: `${plainPage} M9 6.5h6 M9 17.5h6`, solid: 'M7.5 10h9v4h-9z' },
   inspect: { path: `${openPage} M20 15.5a4 4 0 1 1-8 0a4 4 0 0 1 8 0z M18.5 18.5 22 22` },
   metadata: {
-    path: `${openPage}`,
+    path: openPage,
     solid: 'M11.5 11.5h5.5l6 6-5.5 5.5-6-6z M14.7 13a1.7 1.7 0 1 0 0 3.4a1.7 1.7 0 0 0 0-3.4z',
   },
   sign: {
