@@ -71,7 +71,10 @@ export interface SuiteEngine {
     id: DocumentId,
     recognised: RecognisedText,
   ) => TextLayer | Promise<TextLayer>;
-  readonly documentBlocks: (id: DocumentId) => DocumentBlocks | Promise<DocumentBlocks>;
+  readonly documentBlocks: (
+    id: DocumentId,
+    keepsLayout?: boolean,
+  ) => DocumentBlocks | Promise<DocumentBlocks>;
   readonly toWord: (id: DocumentId, recognised?: RecognisedText['pages']) => Promise<WordFile>;
   readonly toExcel: (id: DocumentId, wish: ExcelWish) => Promise<ExcelFile>;
   readonly cleanCopy: (id: DocumentId, choices: readonly Thing[]) => CleanCopy | Promise<CleanCopy>;
@@ -180,8 +183,8 @@ export type Operation =
   | { readonly type: 'repair-arabic' }
   /** The result is read again, as "pdf-to-text" does. */
   | { readonly type: 'text-layer'; readonly recognised: RecognisedText }
-  /** Makes no file. The input is looked at, with the blocks that its pages have. */
-  | { readonly type: 'blocks' }
+  /** Makes no file. The input is looked at, with the blocks that its pages have, and how they look. */
+  | { readonly type: 'blocks'; readonly keepsLayout?: boolean }
   /** Makes a Word file, whose text is read again. The input is looked at. Some pages can have been read. */
   | { readonly type: 'word'; readonly recognised?: RecognisedText['pages'] }
   /** Makes an Excel file of the tables or of all lines, whose cells are read again. */
@@ -318,7 +321,7 @@ export async function runOperation(
     return { snapshot: { ...snapshot, excel }, picture };
   }
   if (operation.type === 'blocks') {
-    const blocks = linesOfBlocks(await engine.documentBlocks(first));
+    const blocks = linesOfBlocks(await engine.documentBlocks(first, operation.keepsLayout));
     const [input] = inputs;
     const file = new Blob([input?.bytes ?? new Uint8Array()]);
     const { snapshot, picture } = await finish(engine, file, input?.password);

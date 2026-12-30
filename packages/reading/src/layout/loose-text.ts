@@ -4,7 +4,7 @@ import type { Direction } from '../direction.ts';
 import type { Box } from '../letter.ts';
 import { firstWord, isInk, lettersIn, styleOf, type Line } from './lines.ts';
 import { around, boxOf, sizeKey } from './parts.ts';
-import type { PlacedTab } from './runs.ts';
+import type { PlacedTab, TextOfLines } from './runs.ts';
 
 /**
  * Where a paragraph stands on its page, before anyone knows its column. It goes with its block as "layout"
@@ -31,7 +31,7 @@ export const LEADING = 1.15;
 
 export function looseText(
   lines: readonly Line[],
-  places: readonly PlacedTab[],
+  { tabs: places, lineEnds }: Pick<TextOfLines, 'tabs' | 'lineEnds'>,
   textBox?: Box,
 ): LooseText {
   const spans = lines.map((line): Span => {
@@ -49,6 +49,7 @@ export function looseText(
     ...{ indentStart: 0, indentEnd: 0, firstLine: 0, before: 0, after: 0 },
     lineHeight,
     lines: lines.length,
+    ...(lineEnds === undefined ? {} : { lineEnds }),
     tabs: [],
   };
 }

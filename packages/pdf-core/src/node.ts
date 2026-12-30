@@ -1,5 +1,6 @@
 import { closeSync, fstatSync, openSync, readSync } from 'node:fs';
 import type { ByteSource } from './engine.ts';
+import { keepsLayout } from './blocks/layout.ts';
 import { more } from './more.ts';
 import { moreExcel } from './more-excel.ts';
 import { moreText } from './more-text.ts';
@@ -32,7 +33,7 @@ export {
   type TextStyle,
 } from './engine.ts';
 /** The whole engine. */
-export const createMupdfEngine = () => create({ ...more, ...moreText, ...moreExcel });
+export const createMupdfEngine = () => create({ ...more, ...moreText, ...moreExcel, keepsLayout });
 export { lookAgain, type Left, type Promised, type Trace } from './look-again/index.ts';
 export { readText } from './text/read-text.ts';
 export { fontFiles } from './text/font-files.ts';

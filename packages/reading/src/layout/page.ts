@@ -1,4 +1,4 @@
-import type { LeftOut, PageBlocks, PageNote, PictureBlock, Section } from '../blocks.ts';
+import type { LeftOut, PageBlocks, PageNote, Section } from '../blocks.ts';
 import { clustersOf, type Cluster } from '../clusters.ts';
 import { bestCut, sidesOf } from '../columns.ts';
 import type { Box, Letter } from '../letter.ts';
@@ -6,10 +6,11 @@ import type { Row } from '../lines.ts';
 import { blockOf, directionOf, type LooseBlock } from './blocks.ts';
 import type { Draft, Edges, ObjectDraft, TextDraft } from './drafts.ts';
 import { freeTables, joinedToHead } from './free-tables.ts';
-import { drawnAgain, furnitureOf, ruleOf, trueEdges, type PageFurniture } from './furniture.ts';
-import { Ground } from './ground.ts';
+import type { PageFurniture } from './furniture.ts';
+import type { Ground } from './ground.ts';
 import { clustersIn, gridsOf, outermost, tableIn, type GridTable } from './grids.ts';
 import { Later } from './later.ts';
+import type { LayoutReader } from './layout-reader.ts';
 import {
   groupOf,
   isInk,
@@ -33,7 +34,6 @@ import {
   type Tag,
   type TagChild,
 } from './parts.ts';
-import { withLooks } from './looks.ts';
 import { typed } from './runs.ts';
 import { pictureBlock, ruledTable } from './tables.ts';
 import { refined } from './refine.ts';
@@ -56,8 +56,8 @@ export interface UprightPage {
   readonly isRtl: boolean;
   /** How the lines near the edges look, with their height, to find them on the next pages again. */
   readonly edgeLines: ReadonlySet<string>;
-  /** Only with the layout. */
-  readonly ground?: Ground;
+  /** Only with the layout: what is drawn on the page, and the code that knows what to do with it. */
+  readonly look?: { readonly ground: Ground; readonly reader: LayoutReader };
 }
 /** Where a picture stands among the letters, and what it is on the page. */
 export interface TurnedPicture {
@@ -86,7 +86,8 @@ const SEEN = 1;
 /** Shares of the height of a page. */
 const EDGE = 0.12;
 
-export function uprightPage(parts: PageParts): UprightPage {
+export function uprightPage(own: PageParts, reader?: LayoutReader): UprightPage {
+  const parts = reader === undefined ? own : reader.forLayout(own);
   const turns = new Map<number, Letter[]>();
   for (const letter of parts.letters) {
     const isAside = letter.size >= DECORATION || letter.size < SEEN;
@@ -116,10 +117,12 @@ export function uprightPage(parts: PageParts): UprightPage {
     edgeLines: new Set(
       rows.flatMap((row) => {
         const top = topOf(row);
-        return edgeAt(top, box) === undefined ? [] : [edgeKey(row, top)];
+        return edgeAt(top, box) === undefined ? [] : [edgeKey(row, top, reader !== undefined)];
       }),
     ),
-    ...(parts.shapes === undefined ? {} : { ground: new Ground(parts.shapes) }),
+    ...(reader === undefined
+      ? {}
+      : { look: { ground: reader.groundOf(parts.shapes ?? []), reader } }),
   };
 }
 
@@ -198,20 +201,24 @@ function onTheirLine(clusters: readonly Cluster[]): Cluster[] {
 }
 
 const topOf = (row: Row) => Math.min(...row.flat().map(({ top }) => top));
-function edgeAt(top: number, [, from, , to]: Box): 'header' | 'footer' | undefined {
+export function edgeAt(top: number, [, from, , to]: Box): 'header' | 'footer' | undefined {
   const share = (top - from) / (to - from);
   return share < EDGE ? 'header' : share > 1 - EDGE ? 'footer' : undefined;
 }
 /** Without its numbers, so that "Page 4" is like "Page 5". */
-const edgeKey = (row: Row, top: number) =>
-  `${String(Math.round(top / 4))} ${row
+/** With the layout "iv" alone is a number too: the pages before the first chapter are counted so. */
+function edgeKey(row: Row, top: number, isLayout: boolean): string {
+  const text = row
     .map(textIn)
     .join(' ')
     .replace(/\p{Nd}+/gu, '#')
-    .trim()}`;
+    .trim();
+  const isRoman = isLayout && /^(?:[ivxlc]+|[IVXLC]+)$/.test(text);
+  return `${String(Math.round(top / 4))} ${isRoman ? '#' : text}`;
+}
 
 /** Text that stands side by side, or in one column. */
-interface Region {
+export interface Region {
   /** How many columns stand beside each other. */
   readonly count: number;
   /** In the order in which they are read. One of three columns can have a heading over two of them. */
@@ -240,47 +247,6 @@ function regionsOf(rows: readonly Row[], isRtl: boolean): Region[] {
     if (last?.count === 1 && region.count === 1)
       out[out.length - 1] = { count: 1, columns: [[...last.columns, ...region.columns].flat()] };
     else out.push(region);
-  }
-  return out;
-}
-
-/**
- * Only with the layout: the last line of a text over the whole width can be so short that it seems to be the
- * first of a column. It stands above all lines of the other columns, right below the text and in line with it.
- */
-function withLastLines(regions: readonly Region[]): Region[] {
-  const out = [...regions];
-  for (const [at, region] of out.entries()) {
-    const above = out[at - 1];
-    if (above?.count !== 1 || region.count < 2) continue;
-    const boxIn = (row: Row | undefined) => {
-      const letters = (row ?? []).flat().filter(isInk);
-      return letters.length === 0 || letters[0] === undefined
-        ? undefined
-        : { box: around(letters.map(boxOf)), baseline: letters[0].baseline, size: letters[0].size };
-    };
-    const text = above.columns.flat();
-    const [before, last] = [boxIn(text.at(-2)), boxIn(text.at(-1))];
-    const firsts = region.columns.map((rows) => boxIn(rows[0])?.baseline ?? Infinity);
-    const own = firsts.indexOf(Math.min(...firsts));
-    const line = boxIn(region.columns[own]?.[0]);
-    const next = Math.min(
-      ...firsts.filter((_, nth) => nth !== own),
-      boxIn(region.columns[own]?.[1])?.baseline ?? Infinity,
-    );
-    if (before === undefined || last === undefined || line === undefined) continue;
-    const step = last.baseline - before.baseline;
-    const isLast =
-      line.size === last.size &&
-      Math.abs(line.baseline - last.baseline - step) < 1 &&
-      next - line.baseline > step * 1.3 &&
-      (Math.abs(line.box[0] - last.box[0]) < 2 || Math.abs(line.box[2] - last.box[2]) < 2);
-    if (!isLast) continue;
-    out[at - 1] = { count: 1, columns: [[...text, ...(region.columns[own]?.slice(0, 1) ?? [])]] };
-    out[at] = {
-      ...region,
-      columns: region.columns.map((rows, nth) => (nth === own ? rows.slice(1) : rows)),
-    };
   }
   return out;
 }
@@ -322,7 +288,7 @@ export function loosePage(
   number: number,
   near: readonly UprightPage[],
 ): LoosePage {
-  const { parts, box, isRtl, ground } = page;
+  const { parts, box, isRtl, look } = page;
   const later = new Later();
   const tables = tablesOn(page);
   const free = parts.hasFields ? [] : freeTables(page.rows, isRtl).map(({ table }) => table);
@@ -336,14 +302,14 @@ export function loosePage(
     if (why !== undefined && row.length > 2 && free.some((own) => isPartOf(row, own.box, box)))
       return [];
     const times = near.filter(({ edgeLines }) =>
-      [top - 4, top, top + 4].some((at) => edgeLines.has(edgeKey(row, at))),
+      [top - 4, top, top + 4].some((at) => edgeLines.has(edgeKey(row, at, look !== undefined))),
     ).length;
     return why !== undefined && times > 0 ? [{ row, why, times }] : [];
   });
   const again =
-    ground === undefined
+    look === undefined
       ? undefined
-      : drawnAgain(page, near, [
+      : look.reader.drawnAgain(page, near, [
           ...tables.ruled.map((own) => own.box),
           ...free.map((own) => own.box),
           // Between two lines far apart there is more than a table: its text says how far that reaches.
@@ -351,7 +317,8 @@ export function loosePage(
         ]);
   const isDrawn = (why: LeftOut['why']) =>
     [...(again?.pictures ?? []), ...(again?.lines ?? [])].some((one) => one.why === why);
-  const sure = ground === undefined ? known : trueEdges(known, page, ({ times }) => times, isDrawn);
+  const sure =
+    look === undefined ? known : look.reader.trueEdges(known, page, ({ times }) => times, isDrawn);
   // A page that has nothing else keeps it: then it is the text.
   const edge = sure.length < page.rows.length ? sure : [];
   const gone = new Set(edge.flatMap(({ row }) => row.flat()));
@@ -359,14 +326,21 @@ export function loosePage(
     gone.has(one) ||
     (!isInk(one) && edge.some(({ row }) => row.flat()[0]?.baseline === one.baseline));
   const clusters = gone.size === 0 ? page.clusters : page.clusters.filter((one) => !isGone(one));
-  const pictures = page.pictures.filter(
-    (own) =>
-      !isBehind(own.box, page) && again?.pictures.some((one) => one.own === own.own) !== true,
-  );
-
   const atEdges = later.add(edge.map(({ row }) => ({ rows: [row], isRtl })));
   const aside = page.aside.map((own) => later.add([groupOf(own, isRtl)]));
-  const tagged = readTags(page, clusters, pictures);
+  const tagged = readTags(page, clusters, () => pictures);
+  const atEdge =
+    look === undefined || again === undefined
+      ? undefined
+      : look.reader.drawnAtEdges(
+          again,
+          page,
+          ...look.reader.edgesAndBody(page, edge, tagged?.artifacts ?? []),
+        );
+  const pictures = page.pictures.filter(
+    (own) =>
+      !isBehind(own.box, page) && atEdge?.pictures.some((one) => one.own === own.own) !== true,
+  );
   const waiting = tagged?.read ?? readPlaces(page, tables, clusters, pictures, later);
   later.read();
   const { source, sections } = waiting();
@@ -379,32 +353,18 @@ export function loosePage(
   ]
     .map((own) => ({ ...own, text: typed(own.text) }))
     // With the layout, headers and footers are kept as such.
-    .filter((own) => own.text.trim() !== '' && (ground === undefined || own.why === 'margin'));
-  const furniture = ground === undefined ? undefined : furnitureHere(ground);
-  function furnitureHere(own: Ground): PageFurniture {
-    own.use(
-      (line) => again?.lines.some((one) => one.at === line.at && one.from === line.from) === true,
-    );
-    const made = (['header', 'footer'] as const).map((why) =>
-      furnitureOf(
-        why,
-        [
-          ...edge.flatMap((one, at) => (one.why === why ? (atEdges()[at] ?? []) : [])),
-          ...(tagged?.atEdge() ?? []).flatMap((one) => (one.why === why ? [one.line] : [])),
-        ],
-        (again?.pictures ?? [])
-          .filter((one) => one.why === why)
-          .map((one): PictureBlock => pictureBlock(one.own)),
-        (again?.lines ?? []).filter((one) => one.why === why).map(ruleOf),
-        (area) => own.fillAt(area),
-      ),
-    );
-    const [header, footer] = made;
-    return {
-      ...(header === undefined ? {} : { header }),
-      ...(footer === undefined ? {} : { footer }),
-    };
-  }
+    .filter((own) => own.text.trim() !== '' && (look === undefined || own.why === 'margin'));
+  const furniture =
+    look === undefined || atEdge === undefined
+      ? undefined
+      : look.reader.furnitureHere(
+          look.ground,
+          [
+            ...edge.flatMap(({ why }, at) => (atEdges()[at] ?? []).map((line) => ({ line, why }))),
+            ...(tagged?.atEdge() ?? []),
+          ],
+          atEdge,
+        );
 
   const drafts = sections.flatMap((section) => section.drafts);
   const sizes = new Map<number, number>();
@@ -416,7 +376,7 @@ export function loosePage(
       columns,
       direction: directionOf(isRtl),
       blocks: own.flatMap((draft): LooseBlock[] => {
-        if (draft.kind === 'text' && ground !== undefined) return blocksOfColumns(draft);
+        if (draft.kind === 'text' && look !== undefined) return look.reader.blocksOfColumns(draft);
         if (draft.kind === 'object') return [draft.block];
         const block = blockOf(draft);
         return block === undefined ? [] : [block];
@@ -430,9 +390,9 @@ export function loosePage(
     height: parts.height,
     source,
     sections:
-      ground === undefined
+      look === undefined
         ? looseSections
-        : withLooks(looseSections, ground, {
+        : look.reader.withLooks(looseSections, look.ground, {
             page: box,
             direction: directionOf(isRtl),
             // The scan that a text was read from says the same again.
@@ -450,26 +410,6 @@ export function loosePage(
     ...(last === undefined ? {} : { last }),
     ...(furniture === undefined ? {} : { furniture }),
   };
-}
-
-/** With the layout, a text that goes on in the next column is parted there, as at the end of a page. */
-function blocksOfColumns(draft: TextDraft): LooseBlock[] {
-  const parts: Line[][] = [];
-  for (const [at, line] of draft.lines.entries()) {
-    const last = draft.lines[at - 1];
-    if (last === undefined || line.baseline < last.baseline - 1) parts.push([line]);
-    else parts.at(-1)?.push(line);
-  }
-  return parts.flatMap((lines, at): LooseBlock[] => {
-    const { kind, isFull, edges } = draft;
-    const block = blockOf(
-      at === 0
-        ? { ...draft, lines }
-        : { kind, isFull, lines, says: 'paragraph', ...(edges === undefined ? {} : { edges }) },
-    );
-    if (block === undefined) return [];
-    return [at > 0 && block.kind === 'paragraph' ? { ...block, continues: true } : block];
-  });
 }
 
 interface Tables {
@@ -677,16 +617,14 @@ function readPlaces(
   rows.sort((a, b) => (a[0]?.[0]?.baseline ?? 0) - (b[0]?.[0]?.baseline ?? 0));
 
   const all = regionsOf(rows, isRtl);
-  const regions = (page.ground === undefined ? all : withLastLines(all)).map(
-    ({ count, columns }) => ({
-      count,
-      ...(page.ground === undefined ? {} : { places: placesOf(count, columns) }),
-      columns: columns.map((own) => {
-        const text = own.filter((row) => !objects.has(row[0]?.[0] as Cluster));
-        return flowOf(own, isRtlText(text.flat(2), isRtl));
-      }),
+  const regions = (page.look?.reader.withLastLines(all) ?? all).map(({ count, columns }) => ({
+    count,
+    ...(page.look === undefined ? {} : { places: placesOf(count, columns) }),
+    columns: columns.map((own) => {
+      const text = own.filter((row) => !objects.has(row[0]?.[0] as Cluster));
+      return flowOf(own, isRtlText(text.flat(2), isRtl));
     }),
-  );
+  }));
   return () => {
     const sections = regions.map(({ count, columns, places }) => ({
       columns: count,
@@ -808,9 +746,10 @@ function withDots(clusters: readonly Cluster[], { dots, isRtl }: UprightPage): r
 function readTags(
   page: UprightPage,
   clusters: readonly Cluster[],
-  pictures: readonly TurnedPicture[],
+  picturesHere: () => readonly TurnedPicture[],
 ):
   | {
+      readonly artifacts: readonly Cluster[];
       readonly read: () => Read;
       readonly atEdge: () => { readonly line: Line; readonly why: 'header' | 'footer' }[];
     }
@@ -849,11 +788,13 @@ function readTags(
 
   later.read();
   return {
+    artifacts: tagged.artifacts,
     atEdge: () =>
       edge()
         .flat()
         .map((line) => ({ line, why: edgeAt(line.box[1], box) ?? 'header' })),
     read: () => {
+      const pictures = picturesHere();
       const drafts = tagged
         .drafts()
         .filter(
@@ -866,7 +807,7 @@ function readTags(
         );
       for (const picture of pictures) if (!isNamed(picture)) insertByPlace(drafts, picture);
       const sections = sectionsOf(drafts, regions, places);
-      if (page.ground === undefined) return { source: 'tags', sections };
+      if (page.look === undefined) return { source: 'tags', sections };
       return {
         source: 'tags',
         sections: sections.map(({ region, ...section }) => {

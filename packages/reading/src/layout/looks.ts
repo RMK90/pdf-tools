@@ -11,8 +11,8 @@ import { withTableLook } from './table-look.ts';
 /** In points: a line that parts something, and a bar that is a thick one. */
 const LONG = 30;
 const BAR = 14;
-/** The net of a chart is no line of the text. */
-const MOST_RULES = 40;
+/** The net of a map or of a chart has more lines than any form. */
+const MOST_RULES = 150;
 
 /**
  * What the blocks of a page look like: shades and lines of tables, the shade behind a text, how pictures
@@ -97,7 +97,7 @@ function standsIn(
   return isBeside ? 'beside' : 'line';
 }
 
-/** Lines that belong to nothing else and touch no other. Pieces of one line are one. */
+/** Lines that belong to nothing else. Pieces of one line are one. */
 function rulesIn(ground: Ground): DrawnLine[] {
   const all = ground.unused.toSorted((a, b) => a.at - b.at || a.from - b.from);
   const out: DrawnLine[] = [];
@@ -115,19 +115,7 @@ function rulesIn(ground: Ground): DrawnLine[] {
     else
       out[at] = { ...last, from: Math.min(last.from, line.from), to: Math.max(last.to, line.to) };
   }
-  return out.filter(
-    ({ isAcross, at, from, to }) =>
-      to - from >= LONG &&
-      !all.some(
-        (own) =>
-          own.isAcross !== isAcross &&
-          own.at > from - 2 &&
-          own.at < to + 2 &&
-          own.from < at + 2 &&
-          own.to > at - 2 &&
-          own.to - own.from > 6,
-      ),
-  );
+  return out.filter(({ isAcross, from, to }) => to - from >= (isAcross ? LONG : LONG / 2));
 }
 
 /** A low shade without any letter on it is a thick line. */
