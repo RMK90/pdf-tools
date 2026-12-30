@@ -63,6 +63,12 @@ const body = (top: number, from = 0) => [
   ...line('iiii.', top + 42, from),
 ];
 
+test('a line of dots stays one', () => {
+  const dots: Shape = { ...stroke(0, 200, 260), style: 'dotted' };
+  const blocks = blocksOf(read(page([...body(200), ...body(270)], [dots])));
+  expect(only(blocks, 'rule')).toEqual([expect.objectContaining({ style: 'dotted' })]);
+});
+
 describe('a paragraph', () => {
   test('says where it stands, how high its lines are and how far it is from the one before', () => {
     const [first, second] = only(

@@ -18,6 +18,8 @@ export interface AsDrawn {
   readonly pictures: readonly SeenPicture[];
   /** A line so thick that it is a shade: its box in the list is twice as high as the line. */
   readonly thick: readonly { readonly box: Box; readonly line: Box }[];
+  /** Lines of dots or dashes, which the list gives as if they were whole. */
+  readonly broken: readonly { readonly box: Box; readonly style: 'dashed' | 'dotted' }[];
   /** Lines that nobody sees, since a shade was drawn over all of them later: their boxes in the list. */
   readonly covered: readonly Box[];
 }
@@ -39,6 +41,7 @@ export const both = (one: Box, other: Box): Box => [
 export function asDrawn(mu: typeof mupdf, page: mupdf.PDFPage): AsDrawn {
   const pictures: SeenPicture[] = [];
   const thick: { box: Box; line: Box }[] = [];
+  const broken: { box: Box; style: 'dashed' | 'dotted' }[] = [];
   const covered: Box[] = [];
   let lines: Box[] = [];
   /** Inside something that is seen through, or that mixes its colours with those below. */
@@ -140,6 +143,11 @@ export function asDrawn(mu: typeof mupdf, page: mupdf.PDFPage): AsDrawn {
       // The list says it wider than it is, by half on each side.
       const box: Box = [x - half, y - half, to + half, below + half];
       if (inMask === 0 && lines.length < LINES) lines.push(box);
+      const [on] = stroke.getDashes() ?? [];
+      if (on !== undefined && broken.length < LINES)
+        broken.push({ box, style: on <= stroke.getLineWidth() * 1.5 ? 'dotted' : 'dashed' });
+      // Its first and its last dot, drawn once more, are no line from one to the other.
+      if (on === undefined && isOnlyDots(path)) covered.push(box);
       if (width > THICK && isOneLine(path)) {
         const [left, top, right, bottom] = boundsOf(path, ctm);
         const over = stroke.getLineCap() === 0 ? 0 : half;
@@ -160,7 +168,7 @@ export function asDrawn(mu: typeof mupdf, page: mupdf.PDFPage): AsDrawn {
   } finally {
     device.destroy();
   }
-  return { pictures, thick, covered };
+  return { pictures, thick, broken, covered };
 }
 
 /** Of a path that is filled: the binding takes null there, and its type does not say so. */
@@ -190,6 +198,25 @@ function isUprightBox(path: mupdf.Path, [a, b, c, d]: mupdf.Matrix): boolean {
     },
   });
   return others === 0 && corners <= 6;
+}
+
+/** Two lines or more, each of which ends where it starts. */
+function isOnlyDots(path: mupdf.Path): boolean {
+  let [starts, others] = [0, 0];
+  let last: readonly [number, number] = [0, 0];
+  path.walk({
+    moveTo(x, y) {
+      last = [x, y];
+      starts++;
+    },
+    lineTo(x, y) {
+      if (Math.abs(x - last[0]) > NEAR || Math.abs(y - last[1]) > NEAR) others++;
+    },
+    curveTo() {
+      others++;
+    },
+  });
+  return starts > 1 && others === 0;
 }
 
 function isOneLine(path: mupdf.Path): boolean {

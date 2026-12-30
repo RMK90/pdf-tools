@@ -89,15 +89,17 @@ export class Drawings {
   }
 
   /** A line at its place on the page: an upright one, or one with text at its side. */
-  line({ box, width, colour }: Rule): string {
+  line({ box, width, colour, style }: Rule): string {
     const [left, top, right, bottom] = box;
     const isUpright = bottom - top > right - left;
     const [x, y] = [isUpright ? (left + right) / 2 : left, isUpright ? top : (top + bottom) / 2];
     const [cx, cy] = isUpright ? ['0', emu(bottom - top)] : [emu(right - left), '0'];
     const id = String(++this.#shown);
+    const dash =
+      style === undefined ? '' : `<a:prstDash val="${style === 'dotted' ? 'sysDot' : 'dash'}"/>`;
     const shape =
       `<wps:wsp xmlns:wps="${SHAPE}"><wps:cNvCnPr/><wps:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm>` +
-      `<a:prstGeom prst="line"><a:avLst/></a:prstGeom><a:ln w="${emu(width)}"><a:solidFill><a:srgbClr val="${colour}"/></a:solidFill></a:ln></wps:spPr><wps:bodyPr/></wps:wsp>`;
+      `<a:prstGeom prst="line"><a:avLst/></a:prstGeom><a:ln w="${emu(width)}"><a:solidFill><a:srgbClr val="${colour}"/></a:solidFill>${dash}</a:ln></wps:spPr><wps:bodyPr/></wps:wsp>`;
     const inside =
       `<wp:extent cx="${cx}" cy="${cy}"/><wp:wrapNone/><wp:docPr id="${id}" name="Line ${id}"/><wp:cNvGraphicFramePr/>` +
       `<a:graphic xmlns:a="${DRAWING}/main"><a:graphicData uri="${SHAPE}">${shape}</a:graphicData></a:graphic>`;

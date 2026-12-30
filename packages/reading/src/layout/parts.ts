@@ -31,6 +31,8 @@ export interface Shape {
   readonly isRectangle: boolean;
   /** How many of the pictures were drawn before it, and so lie under it. */
   readonly picturesBefore: number;
+  /** Of a line that is not whole. */
+  readonly style?: 'dashed' | 'dotted';
 }
 
 /** One for all letters that look so. That a letter has it says that the layout is wanted. */

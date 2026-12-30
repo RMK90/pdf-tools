@@ -167,12 +167,16 @@ function drawn(
         const [left, top, right, bottom] = thick?.line ?? listed;
         const isStroked = flags.isStroked === true && thick === undefined;
         const [width, height] = [right - left, bottom - top];
+        const style = isStroked
+          ? seen?.broken.find(({ box }) => isSameBox(box, listed))?.style
+          : undefined;
         const shape: Shape = {
           box: [left, top, right, bottom],
           colour: hex(colour),
           isLine: isStroked,
           isRectangle: flags.isRectangle === true || thick !== undefined,
           picturesBefore: placed.length,
+          ...(style === undefined ? {} : { style }),
         };
         const isDot = width > DOT.least && width < DOT.most && Math.abs(width - height) < DOT.off;
         if (isDot) vectors.push({ shape, listed, rules: [], dot: shape.box });

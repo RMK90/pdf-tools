@@ -194,6 +194,8 @@ export interface Rule {
   readonly before?: number;
   readonly width: number;
   readonly colour: string;
+  /** Of a line that is not whole. */
+  readonly style?: 'dashed' | 'dotted';
 }
 
 export interface Heading extends Text {

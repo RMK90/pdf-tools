@@ -142,6 +142,7 @@ export const ruleOf = (line: DrawnLine): Rule => ({
   box: boxOfLine(line).map(round) as unknown as Box,
   width: round(line.width),
   colour: line.colour,
+  ...(line.style === undefined ? {} : { style: line.style }),
 });
 
 /**

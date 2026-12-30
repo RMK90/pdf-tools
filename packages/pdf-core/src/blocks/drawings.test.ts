@@ -42,6 +42,18 @@ test('a line as thick as a shade is known by the box that the list of the page g
   expect(rounded(thick[0]?.box)).toEqual(rounded(listed[0]));
 });
 
+test('a line of dots or dashes is named, and its two ends that are drawn apart are none', () => {
+  const styles = (content: string) =>
+    asDrawn(mupdf, pageWith(content)).broken.map(({ style }) => style);
+  expect(styles('1 J 1 w [0 3] 0 d 50 20 m 50 180 l S')).toEqual(['dotted']);
+  expect(styles('1 w [6 3] 0 d 50 20 m 50 180 l S')).toEqual(['dashed']);
+  expect(styles('1 w 50 20 m 50 180 l S')).toEqual([]);
+  // As a program for books writes it: the first and the last dot, one path.
+  expect(asDrawn(mupdf, pageWith('1 J 1 w 50 20 m 50 20 l 50 180 m 50 180 l S')).covered).toEqual([
+    expect.any(Array),
+  ]);
+});
+
 test('what a shade covers later is named, and nothing else', () => {
   const lines = '1 w 20 50 m 80 50 l S 20 150 m 80 150 l S';
   const covered = (content: string) => asDrawn(mupdf, pageWith(content)).covered.length;

@@ -390,7 +390,7 @@ export class Flow {
    * Otherwise it is drawn at its place on the page, and this gives it for "hang".
    */
   rule(rule: Rule, frame: Frame, next: number | undefined): string {
-    const { box, width, colour } = rule;
+    const { box, width, colour, style = 'solid' } = rule;
     const top = (box[1] + box[3]) / 2 - width / 2;
     const isFree = top >= this.y - 0.3 && (next ?? Infinity) >= top + width + TINY / 20;
     if (isUpright(box) || width > 6 || !isFree || this.startsPage)
@@ -398,7 +398,7 @@ export class Flow {
     const before = this.#before(top);
     this.#push(
       {
-        pBdr: `<w:pBdr>${borderXml('top', { width, colour, style: 'solid' })}</w:pBdr>`,
+        pBdr: `<w:pBdr>${borderXml('top', { width, colour, style })}</w:pBdr>`,
         // Word draws a border a little wider than the text.
         ind: `<w:ind w:left="${String(twips(box[0] - frame.left + OUT))}" w:right="${String(twips(frame.right - box[2] + OUT))}"/>`,
       },

@@ -757,6 +757,11 @@ describe('pictures and lines', () => {
       '<w:pBdr><w:top w:val="single" w:sz="8" w:space="0" w:color="1f4f78"/>',
     );
     expect(written(119.8)).toContain('prst="line"');
+    const dots = { ...rule(112), style: 'dotted' } as const;
+    const beside = { ...rule(95), style: 'dotted' } as const;
+    const xml = bodyOf(documentOf([page(0, [at(en.says('One'), 90), beside, dots])]));
+    expect(xml).toContain('<w:top w:val="dotted"');
+    expect(xml).toContain('<a:prstDash val="sysDot"/>');
   });
 });
 
