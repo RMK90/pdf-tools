@@ -27,7 +27,11 @@ export function scaled(document: DocumentBlocks): DocumentBlocks {
   const borders = ({ top, bottom, start, end }: Borders): Borders => ({
     ...{ top: border(top), bottom: border(bottom), start: border(start), end: border(end) },
   });
-  const run = (own: Run): Run => ({ ...own, size: own.size * by });
+  const run = (own: Run): Run => ({
+    ...own,
+    size: own.size * by,
+    ...(own.rise === undefined ? {} : { rise: own.rise * by }),
+  });
   const text = (own: TextLayout): TextLayout => ({
     ...own,
     box: box(own.box),

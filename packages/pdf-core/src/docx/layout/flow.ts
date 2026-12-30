@@ -287,7 +287,7 @@ export class Flow {
       layout.fill !== undefined || ground.boxes.some((box) => isOn(layout.box, box));
     const lookOf = (run: Run) => runLook(run, fonts, style, { hasGround, fit });
     const key = (run: Run) =>
-      `${JSON.stringify(lookOf(run))}${String(run.isUnderlined)}${run.field ?? ''}`;
+      [JSON.stringify(lookOf(run)), run.isUnderlined, run.field, run.rise].join(' ');
     const xml = arranged(
       [{ marks: '', runs }],
       block.direction,
@@ -296,7 +296,10 @@ export class Flow {
       .flatMap(({ pieces }) => pieces)
       .map((piece) => {
         const look = lookOf({ ...piece.run, text: piece.text });
+        // In halves of a point, as the size.
+        const rise = Math.round((piece.run.rise ?? 0) * 2);
         const properties = runXml(look, style, {
+          position: rise === 0 ? '' : mark('position', rise),
           u: piece.run.isUnderlined === true ? mark('u', 'single') : '',
           rtl: piece.direction === 'rtl' ? mark('rtl') : '',
         });

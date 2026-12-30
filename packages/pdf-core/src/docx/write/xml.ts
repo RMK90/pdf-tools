@@ -39,6 +39,7 @@ const RUN = [
   'color',
   'spacing',
   'w',
+  'position',
   'sz',
   'szCs',
   'u',

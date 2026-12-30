@@ -553,6 +553,16 @@ describe('fonts', () => {
     expect([fonts.of(sign).name, fonts.of(own).name]).toEqual(['Arial', 'Symbol']);
   });
 
+  test('raised letters stand above the line, in their own size', () => {
+    const [word, number] = [en.run('Text'), { ...en.run('1'), size: 6.5, rise: 4.2 }];
+    const lowered = { ...en.run('2'), size: 6.5, rise: -2 };
+    const block = at({ ...en.says(), runs: [word, number, word, lowered] }, 90);
+    const xml = bodyOf(documentOf([page(0, [block])]));
+    expect(xml).toMatch(/<w:position w:val="8"\/><w:sz w:val="13"\/>.*?<w:t[^>]*>1</);
+    expect(xml).toMatch(/<w:position w:val="-4"\/><w:sz w:val="13"\/>.*?<w:t[^>]*>2</);
+    expect(xml.match(/<w:position /g)).toHaveLength(2);
+  });
+
   test('the digits of an Arabic text are measured by themselves', () => {
     const run = ar.run('في 15/06/2026 م');
     expect(byScript(run).map(({ text }) => text)).toEqual(['في ', '15/06/2026', ' م']);
