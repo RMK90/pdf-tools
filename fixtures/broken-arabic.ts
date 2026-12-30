@@ -12,6 +12,8 @@ type Says =
   | 'names'
   /** Its list has a second letter for each sign of lam, so that nobody can tell which is meant. */
   | 'both'
+  /** Its list has the digits of Persian too, with one sign for those that look the same: all but 4, 5 and 6. */
+  | 'digits'
   /** Nothing. */
   | 'nothing'
   /** Nothing either, and it is a font of one byte for each sign, as LibreOffice writes them. */
@@ -28,6 +30,20 @@ const letters = (glyph: string) => glyph.normalize('NFKC');
 /** Letters with dots, and the sign of the font that stands for the dots. No line has that sign itself. */
 const DOTTED = 'بتثنيقفةخذزش';
 const DOTS = '\u0652';
+/** What the table of Noto Naskh Arabic says of the shapes of these letters, once they are parted from their dots. */
+const BARE: Readonly<Record<string, string>> = {
+  ...Object.fromEntries(Array.from('بتث', (letter) => [letter, '\u066E'])),
+  ن: '\u06BA',
+  ي: '\u0649',
+  ق: '\u066F',
+  ف: '\u06A1',
+  ة: '\u06D5',
+  خ: 'ح',
+  ذ: 'د',
+  ز: 'ر',
+  ش: 'س',
+};
+const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 const isPair = (glyph: string) => Array.from(letters(glyph)).length > 1;
 
 /** One made file for each way in which Arabic text comes out broken (docs/studies/arabic-text.md). */
@@ -76,6 +92,17 @@ export const brokenKinds: readonly BrokenKind[] = [
     says: 'both',
     broken: { maps: (glyph) => (letters(glyph) === 'ل' ? 'ك' : letters(glyph)) },
   },
+  {
+    name: 'digits',
+    title: 'digits that the table calls Latin, and the font Arabic and Persian',
+    says: 'digits',
+    broken: {
+      maps: (glyph) => {
+        const digit = ARABIC_DIGITS.indexOf(glyph);
+        return digit < 0 ? letters(glyph) : String(digit);
+      },
+    },
+  },
   { name: 'apart', title: 'letters apart', says: 'list', broken: { gap: 350 } },
   {
     name: 'from-right',
@@ -102,6 +129,16 @@ export const brokenKinds: readonly BrokenKind[] = [
     says: 'nothing',
     // Only the label around both says what they are together. Skia writes 0 for what it does not know.
     broken: { maps: (glyph) => (DOTTED.includes(letters(glyph)) ? '\0' : glyph), dotted: DOTTED },
+  },
+  {
+    name: 'printed-bare',
+    title: 'the same, where the table names the shapes without their dots',
+    says: 'nothing',
+    broken: {
+      maps: (glyph) => BARE[letters(glyph)] ?? glyph,
+      dotted: DOTTED,
+      isLabelled: true,
+    },
   },
 ];
 
@@ -140,12 +177,11 @@ export function brokenArabicPdf(
     const isSimple = says === 'names' || says === 'numbers';
     // Without a list for letters the font still has the same signs in the same places.
     const { cmap, ...tables } = tablesOf(file);
-    const own =
-      says === 'both'
-        ? listWithTwo(glyphs, signs)
-        : signs.map((sign, at) => [0xf001 + at, 0xf001 + at, sign] as const);
-    const list =
-      says === 'numbers' ? numberTable(signs) : listTable(own, 4, says === 'both' ? 1 : 0);
+    const hasTwo = says === 'both' || says === 'digits';
+    const own = hasTwo
+      ? listWithTwo(glyphs, signs, says)
+      : signs.map((sign, at) => [0xf001 + at, 0xf001 + at, sign] as const);
+    const list = says === 'numbers' ? numberTable(signs) : listTable(own, 4, hasTwo ? 1 : 0);
     const font = new mupdf.Font(
       'Broken',
       cmap === undefined || says === 'list'
@@ -196,6 +232,19 @@ export function brokenArabicPdf(
       }
       if (dotted !== '' || isLabelled === true) {
         const label = (glyph: string) => `/Span <</ActualText <FEFF${hex(letters(glyph))}>>> BDC`;
+        // With vowel marks, one label stands around a letter and its marks, which are drawn first.
+        if (dotted !== '' && isLabelled === true) {
+          const groups = line.join('').match(/\p{M}*\P{M}/gu) ?? [];
+          const drawn = groups.map((group) => {
+            const glyph = group.slice(-1);
+            const signs = isDotted(glyph)
+              ? Array.from(group.slice(0, -1) + DOTS + glyph)
+              : Array.from(group);
+            const shown = signs.map((sign) => `<${code(sign)}> Tj`).join(' ');
+            return `${label(Array.from(group).reverse().join(''))}\n${shown}\nEMC`;
+          });
+          return `1 0 0 1 60 ${y} Tm ${drawn.join('\n')}`;
+        }
         const signs = line.map((glyph) => {
           const own = `<${code(glyph)}> Tj`;
           if (isDotted(glyph)) return `${label(glyph)}\n<${code(DOTS)}> Tj ${own}\nEMC`;
@@ -220,17 +269,21 @@ export function brokenArabicPdf(
   }
 }
 
-/** A list of these signs, in which those of lam also serve for veh. */
-function listWithTwo(glyphs: readonly string[], signs: readonly number[]) {
+/** A list of these signs, in which those of lam also serve for veh, or most digits for those of Persian. */
+function listWithTwo(glyphs: readonly string[], signs: readonly number[], says: 'both' | 'digits') {
   const VEH = 0xfb6a;
   let more = 0;
+  const otherOf = (glyph: string) => {
+    if (says === 'both') return letters(glyph) === 'ل' ? VEH + more++ : undefined;
+    const digit = ARABIC_DIGITS.indexOf(glyph);
+    return digit < 0 || (digit >= 4 && digit <= 6) ? undefined : 0x6f0 + digit;
+  };
   return glyphs
     .flatMap((glyph, at) => {
       const [code, sign] = [glyph.charCodeAt(0), signs[at] ?? 0];
       const own = [code, code, sign] as const;
-      if (letters(glyph) !== 'ل') return [own];
-      const other = VEH + more++;
-      return [own, [other, other, sign] as const];
+      const other = otherOf(glyph);
+      return other === undefined ? [own] : [own, [other, other, sign] as const];
     })
     .sort(([one], [other]) => one - other);
 }

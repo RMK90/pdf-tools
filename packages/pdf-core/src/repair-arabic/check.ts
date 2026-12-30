@@ -219,8 +219,20 @@ export function everyEntryHasSource(
     const isLost = ([code, letters]: [number, string]) =>
       !table.has(code) && !(letters === ' ' && hasSpace);
     if ([...known].some(isLost)) return false;
-    return [...table].every(([code, letters]) =>
-      hasSource(mu, font, code, known.get(code), letters, lists),
+    const changed = [...table].filter(([code, letters]) => known.get(code) !== letters);
+    // A digit that its sign shares with another language needs one that can only be of its own.
+    const isDecided = changed.every(([code, letters]) => {
+      const block = blockOf(letters);
+      if (block === undefined || (lettersFor(mu, font, code, lists)?.size ?? 1) === 1) return true;
+      return [...table].some(
+        ([one, digit]) => blockOf(digit) === block && lettersFor(mu, font, one, lists)?.size === 1,
+      );
+    });
+    return (
+      isDecided &&
+      [...table].every(([code, letters]) =>
+        hasSource(mu, font, code, known.get(code), letters, lists),
+      )
     );
   });
 }
@@ -326,6 +338,21 @@ function isInList(
   letters: string,
   lists: Lists,
 ): boolean {
+  const found = lettersFor(mu, font, code, lists);
+  if (found?.has(letters) !== true) return false;
+  // Or the same digit twice, of Arabic and of Persian. "everyEntryHasSource" asks what decides.
+  const blocks = new Set([...found].map(blockOf));
+  const values = new Set([...found].map((letter) => letter.charCodeAt(0) & 15));
+  return found.size === 1 || (found.size === 2 && !blocks.has(undefined) && values.size === 1);
+}
+
+/** 0x66 for the digits of Arabic, 0x6f for those of Persian. */
+const blockOf = (letters: string): number | undefined =>
+  /^[\u0660-\u0669\u06F0-\u06F9]$/.test(letters) ? letters.charCodeAt(0) >> 4 : undefined;
+
+/** All letters for which the font has the sign of this number. */
+function lettersFor(mu: typeof mupdf, font: PDFObject, code: number, lists: Lists) {
+  if (font.get('Subtype').toString() !== '/Type0') return undefined;
   const inner = font.get('DescendantFonts', 0);
   const list = listOf(mu, inner.get('FontDescriptor', 'FontFile2'), lists);
   const places = inner.get('CIDToGIDMap');
@@ -334,8 +361,7 @@ function isInList(
     const map = bytesIn(places);
     sign = (map[code * 2] ?? 0) * 256 + (map[code * 2 + 1] ?? 0);
   }
-  const found = list?.get(sign);
-  return found?.size === 1 && found.has(letters);
+  return list?.get(sign);
 }
 
 /** What the engine says about a font file. Null if it cannot open it. */

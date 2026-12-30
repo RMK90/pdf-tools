@@ -31,6 +31,12 @@ test('and letter by letter', () => {
   expect(textOf(drawnOnce(inPairs(written(text), written(text, 2.5, 101))))).toBe(text);
 });
 
+test('a second drawing that is a little wider moves away from the first, and still goes', () => {
+  const text = 'World liquid fuels production and consumption balance';
+  const wider = written(text, 2, 100, 5.1);
+  expect(textOf(drawnOnce([...written(text), ...wider]))).toBe(text);
+});
+
 test('narrow letters among the others come once too', () => {
   const wide = (text: string, left: number, baseline: number) =>
     written(text, left, baseline).reduce<Letter[]>((all, letter) => {
@@ -77,6 +83,20 @@ test('letters that share a shape with the one before stay with it', () => {
     return [lam, { ...alef, left: lam.right, right: lam.right }, second, third];
   };
   expect(textOf(drawnOnce([...shape(0), ...shape(0.5)]))).toBe('لارض');
+});
+
+test('so does one that comes before its letter at the beginning of a line', () => {
+  // As "في" is drawn from the left: the second letter first, without a width.
+  const word = (left: number): Letter[] => {
+    const [yeh, feh, space, alef, lam] = written('يف ال', left);
+    if (!yeh || !feh || !space || !alef || !lam) throw new Error('No letters');
+    return [{ ...yeh, left: feh.right, right: feh.right }, feh, space, alef, lam];
+  };
+  const above = written('هذا', 0, 60);
+  expect(textOf(drawnOnce([...above, ...word(0), ...word(0)]))).toBe('هذايف ال');
+  // The engine can go on with the line for the second drawing.
+  const again = word(0).map((letter) => ({ ...letter, isFirst: false }));
+  expect(textOf(drawnOnce([...above, ...word(0), ...again]))).toBe('هذايف ال');
 });
 
 test('a line begins with the first letter that is left', () => {

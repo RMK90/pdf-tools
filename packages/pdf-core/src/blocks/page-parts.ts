@@ -1,7 +1,7 @@
 import type * as mupdf from 'mupdf';
 import type { Box, PageParts, PlacedPicture, StyledLetter } from '@pdf-tools/reading';
 import { lettersOfLine, type Drawn } from '../text/letters.ts';
-import { drawnOnce } from './drawn-twice.ts';
+import { drawnOnce } from '../text/drawn-twice.ts';
 import type { PictureStore } from './pictures.ts';
 import { tagsOf, type TagSource } from './tags.ts';
 
