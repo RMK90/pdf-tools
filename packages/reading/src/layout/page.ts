@@ -347,12 +347,18 @@ export function loosePage(
   const { source, sections } =
     look === undefined || tagged === undefined
       ? read
-      : look.reader.orderlyRead(read, () => {
+      : look.reader.orderlyRead(read, (hasTables) => {
           const aside = new Set(tagged.artifacts);
           const own = clusters.filter((one) => !aside.has(one));
           const rest = { ...page, clusters: own, rows: rowsOf(own) };
           const last = new Later();
-          const places = readPlaces(rest, tablesOn(rest), own, pictures, last);
+          const places = readPlaces(
+            rest,
+            hasTables ? tablesOn(rest) : NO_TABLES,
+            own,
+            pictures,
+            last,
+          );
           last.read();
           return places();
         });
@@ -430,6 +436,7 @@ interface Tables {
   /** Between which lines there may be tables, also those that the words show better. */
   readonly bands: readonly Box[];
 }
+const NO_TABLES: Tables = { ruled: [], banded: [], bands: [] };
 function tablesOn({ rules, clusters, isRtl, parts }: UprightPage): Tables {
   const ruled = outermost(
     gridsOf(rules).flatMap((grid) => {

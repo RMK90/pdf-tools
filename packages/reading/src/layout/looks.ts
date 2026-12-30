@@ -114,7 +114,20 @@ function standsIn(
 
 /** Lines that belong to nothing else. Pieces of one line are one. */
 function rulesIn(ground: Ground): DrawnLine[] {
-  const all = ground.unused.toSorted((a, b) => a.at - b.at || a.from - b.from);
+  // A shade with a frame of its own colour is only a little larger.
+  const isFrame = ({ isAcross, at, from, to, colour }: DrawnLine) =>
+    ground.fills.some(({ box, colour: own }) => {
+      const [low, high] = isAcross ? [box[1], box[3]] : [box[0], box[2]];
+      const [start, end] = isAcross ? [box[0], box[2]] : [box[1], box[3]];
+      return (
+        own === colour &&
+        Math.min(Math.abs(at - low), Math.abs(at - high)) < 1.5 &&
+        from > start - 2 &&
+        to < end + 2
+      );
+    });
+  const lines = ground.unused.filter((line) => !isFrame(line));
+  const all = lines.toSorted((a, b) => a.at - b.at || a.from - b.from);
   const out: DrawnLine[] = [];
   for (const line of all) {
     const at = out.findLastIndex(

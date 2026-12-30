@@ -134,6 +134,18 @@ describe('a paragraph', () => {
     expect(only(blocks, 'rule')[0]).toMatchObject({ width: 1, colour: '224466' });
   });
 
+  test('a frame in the colour of its shade is no line by itself', () => {
+    const box = (isLine: boolean): Shape => ({
+      box: [40, 268, 100, 282],
+      colour: 'ffcc99',
+      isLine,
+      isRectangle: true,
+      picturesBefore: 0,
+    });
+    const letters = [...body(200), ...line('kkkk llll mmmm', 270)];
+    expect(only(blocksOf(read(page(letters, [box(false), box(true)]))), 'rule')).toEqual([]);
+  });
+
   test('the shade behind it is its own', () => {
     const letters = [...body(200), ...line('kkkk llll', 300, 0, false, { colour: 'ffffff' })];
     const last = blocksOf(read(page(letters, [shade([0, 290, 400, 320], '224466')]))).at(-1);
@@ -286,6 +298,17 @@ describe('tags', () => {
     expect(blocksOf(document).map(textOfBlock).join('\n').split('\n')).toEqual(
       rows.map((_, at) => `kkkk llll\t${String(at + 1)}`),
     );
+  });
+
+  test('one paragraph with the words of a whole chart is as bad as many', () => {
+    const rows = Array.from({ length: 6 }, (_, at) => [
+      line(`${String(at)}0`, 200 + at * 20),
+      line(`a${String(at)}`, 200 + at * 20, 300),
+    ]);
+    const words = [5, 3, 4, 1, 2, 0].flatMap((at) => (rows[at] ?? []).map(place));
+    const tags = tag('Document', tag('P', ...words));
+    const document = read(page(rows.flat(2), [], { tags }));
+    expect(document.pages[0]?.source).toBe('places');
   });
 
   test('are used where they stand below each other', () => {

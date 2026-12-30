@@ -48,13 +48,7 @@ export function withLastLines(regions: readonly Region[]): Region[] {
 
 /** With the layout, a text that goes on in the next column is parted there, as at the end of a page. */
 export function blocksOfColumns(draft: TextDraft): LooseBlock[] {
-  const parts: Line[][] = [];
-  for (const [at, line] of draft.lines.entries()) {
-    const last = draft.lines[at - 1];
-    if (last === undefined || line.baseline < last.baseline - 1) parts.push([line]);
-    else parts.at(-1)?.push(line);
-  }
-  return parts.flatMap((lines, at): LooseBlock[] => {
+  return partedAtTops(draft.lines).flatMap((lines, at): LooseBlock[] => {
     const { kind, isFull, edges } = draft;
     const block = blockOf(
       at === 0
@@ -64,4 +58,15 @@ export function blocksOfColumns(draft: TextDraft): LooseBlock[] {
     if (block === undefined) return [];
     return [at > 0 && block.kind === 'paragraph' ? { ...block, continues: true } : block];
   });
+}
+
+/** The lines of a text in pieces that go down the page only. */
+export function partedAtTops(lines: readonly Line[]): Line[][] {
+  const parts: Line[][] = [];
+  for (const [at, line] of lines.entries()) {
+    const last = lines[at - 1];
+    if (last === undefined || line.baseline < last.baseline - 1) parts.push([line]);
+    else parts.at(-1)?.push(line);
+  }
+  return parts;
 }

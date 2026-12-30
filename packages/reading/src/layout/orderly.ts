@@ -1,5 +1,6 @@
 import type { Draft } from './drafts.ts';
 import type { Read } from './page.ts';
+import { partedAtTops } from './at-columns.ts';
 import { around } from './parts.ts';
 
 /** So many texts have to lie over the one before them, and such a share of all. */
@@ -10,10 +11,11 @@ const MANY = { count: 3, share: 0.15 };
  * text that is only odd. With the layout no place on a page is right for such a text, so the places of the
  * letters decide there, if they make a page whose texts stand below each other.
  */
-export function orderlyRead(tags: Read, readPlaces: () => Read): Read {
+export function orderlyRead(tags: Read, readPlaces: (hasTables: boolean) => Read): Read {
   const [over, texts, tables] = countIn(tags);
   if (over < MANY.count || over < texts * MANY.share) return tags;
-  const places = readPlaces();
+  // Where the tags know of no table, a net of lines is that of a chart.
+  const places = readPlaces(tables > 0);
   const [left, , tablesLeft] = countIn(places);
   return left < over / 2 && tablesLeft >= tables ? places : tags;
 }
@@ -23,7 +25,7 @@ function countIn({ sections }: Read): readonly [over: number, texts: number, tab
   let [over, texts, tables] = [0, 0, 0];
   for (const { drafts, places = [] } of sections) {
     const ends = new Map<number, number>();
-    for (const draft of drafts) {
+    for (const draft of drafts.flatMap(partsOf)) {
       const place = placeOf(draft);
       if (place === undefined) continue;
       if (draft.kind === 'object') tables++;
@@ -37,6 +39,12 @@ function countIn({ sections }: Read): readonly [over: number, texts: number, tab
     }
   }
   return [over, texts, tables];
+}
+
+/** A text whose lines go up again is written as several. */
+function partsOf(draft: Draft): Draft[] {
+  if (draft.kind === 'object') return [draft];
+  return partedAtTops(draft.lines).map((lines) => ({ ...draft, lines }));
 }
 
 function placeOf(draft: Draft) {

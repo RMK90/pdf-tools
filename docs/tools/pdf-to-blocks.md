@@ -55,13 +55,14 @@ Built in S42 for a Word file that looks like its PDF. `documentBlocks` gives it 
 - **A title that two pages share is no header.** It stands close to its text or is larger than it, and stays in the text.
 - A paragraph that goes on in the next column is two, and the second one has `continues`. A word that was parted at the end of a line keeps a soft hyphen there (U+00AD).
 - A page whose text runs up or down is turned, with width and height changed over. Its pictures say how far they have to be turned (`turn`).
+- **Tags that lie over each other give way to the places** (`orderly.ts`). Some files put the words of a whole chart into one paragraph, or the end of one line into the next, and nothing could be written at such a place. Where three texts or more, and more than one in seven, begin above the end of the one before, the page is read by its places, if that is at least twice as good and loses no table.
 - The scan behind a text layer that nobody sees is not given as a picture behind the text.
 
 What it cannot do:
 
 - Charts and drawings made of lines are lost, as without the layout. Dashed lines come as such only around cells.
 - A box around a paragraph that is no table comes as lines by themselves. Its shade is kept.
-- The places of columns are those of each page.
+- On a page that was read by its places because of a chart, lines of the text beside it can come as headings.
 - Two blocks of one column can stand beside each other, as in a form.
 - A number that a header or footer has on one page alone is not known as the number of the page.
 
