@@ -125,7 +125,7 @@ export const pdfToWord: LocalContent = {
           {
             question: 'Sieht die Word-Datei aus wie meine PDF?',
             answer:
-              'Sehr ähnlich, aber nicht in jeder Einzelheit. Schriften, die Ihr Computer nicht hat, werden ersetzt, und manche Zeile endet woanders. Lange Änderungen schieben alles Folgende nach unten.',
+              'Bei Briefen und Berichten sehr ähnlich. Formulare, Zeitschriften und volle Seiten weichen stärker ab und brauchen manchmal Nacharbeit. Schriften, die Ihr Computer nicht hat, werden ersetzt.',
           },
           {
             question: 'Wann ist „Nur Text“ besser?',

@@ -124,7 +124,7 @@ export const pdfToWord: LocalContent = {
           {
             question: '¿Se verá como mi PDF?',
             answer:
-              'Se parecerá mucho, pero no en cada detalle. Los tipos de letra que tu equipo no tiene se sustituyen, y algunas líneas acaban en otro sitio. Los cambios largos empujan lo que sigue.',
+              'En cartas e informes, mucho. Los formularios, las revistas y las páginas muy llenas cambian más y pueden necesitar retoques. Los tipos de letra que tu equipo no tiene se sustituyen.',
           },
           {
             question: '¿Cuándo conviene “Solo el texto”?',

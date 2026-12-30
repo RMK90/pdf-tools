@@ -125,7 +125,7 @@ export const pdfToWord: LocalContent = {
           {
             question: 'Il documento Word sarà come il mio PDF?',
             answer:
-              'Molto simile, ma non in ogni dettaglio. I caratteri che il tuo computer non ha vengono sostituiti, e qualche riga finisce altrove. Le modifiche lunghe spingono in basso ciò che segue.',
+              'Per lettere e relazioni, molto simile. Moduli, riviste e pagine fitte cambiano di più e a volte vanno ritoccati. I caratteri che il tuo computer non ha vengono sostituiti.',
           },
           {
             question: 'Quando conviene “Solo testo”?',

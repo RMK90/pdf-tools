@@ -125,7 +125,7 @@ export const pdfToWord: LocalContent = {
           {
             question: 'Will the Word file look like my PDF?',
             answer:
-              'Much like it, but not in every detail. Fonts that your computer does not have are replaced, so some lines end elsewhere. Long edits push what follows further down.',
+              'Much like it for letters and reports. Forms, magazines and crowded pages differ more, and can need work by hand. Fonts that your computer does not have are replaced, so some lines end elsewhere.',
           },
           {
             question: 'When is “Text only” the better choice?',

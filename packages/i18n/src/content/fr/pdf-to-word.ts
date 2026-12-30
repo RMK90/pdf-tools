@@ -125,7 +125,7 @@ export const pdfToWord: LocalContent = {
           {
             question: 'Le fichier Word ressemblera-t-il à mon PDF ?',
             answer:
-              "Il y ressemblera beaucoup, mais pas dans chaque détail. Les polices que votre ordinateur n'a pas sont remplacées, et certaines lignes finissent ailleurs. De longues modifications poussent la suite.",
+              "Beaucoup, pour une lettre ou un rapport. Les formulaires, magazines et pages chargées changent davantage et demandent parfois des retouches. Les polices que votre ordinateur n'a pas sont remplacées.",
           },
           {
             question: 'Quand choisir « Texte seul » ?',

@@ -126,7 +126,7 @@ export const pdfToWord: LocalContent = {
           {
             question: 'O arquivo fica com a cara do meu PDF?',
             answer:
-              'Fica bem parecido, mas não em cada detalhe. As fontes que seu computador não tem são substituídas, e algumas linhas terminam em outro lugar. Edições longas empurram o que vem depois.',
+              'Em cartas e relatórios, fica bem parecido. Formulários, revistas e páginas cheias mudam mais e podem precisar de ajustes. As fontes que seu computador não tem são substituídas.',
           },
           {
             question: 'Quando escolher “Só o texto”?',
