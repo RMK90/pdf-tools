@@ -291,6 +291,27 @@ describe('names that stand upright in a table whose text is level', () => {
     expect(said(table).split('\n')[1]).toBe('2025 | 12 | 14 | 33');
   });
 
+  test('but not in a cell whose own text is elsewhere, as tags say of some page numbers', () => {
+    const letters = [...level, ...upright('North', 185, 170), ...upright('130', 450, 60)];
+    const first = [
+      ['Year', placeOf('Year', 145, 5)],
+      ['North', [185, 120, 195, 170]],
+    ] as const;
+    const { children } = tagged(first, inRow(185, ['2025', 5], ['12', 180], ['14', 320]))
+      .children[0] as Tag;
+    const last = {
+      name: 'TR',
+      children: [
+        cell('TD', placeOf('2026', 205, 5)),
+        cell('TD', placeOf('22', 205, 180)),
+        cell('TD', placeOf('24', 205, 320), [450, 20, 460, 62]),
+      ],
+    };
+    const tags = { name: 'Page', children: [{ name: 'Table', children: [...children, last] }] };
+    const table = blocksOf(page(letters, { tags })).find(({ kind }) => kind === 'table');
+    expect(table && said(table).split('\n').at(-1)).toBe('2026 | 22 | 24');
+  });
+
   test('and beside the table they are in the margin, as before', () => {
     const letters = [...level, ...upright('printed', 450, 170)];
     const [table] = blocksOf(page(letters, { rules }));

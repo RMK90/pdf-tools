@@ -64,6 +64,9 @@ interface Drawn {
   readonly rules?: readonly Box[];
 }
 
+/** How far turned text may stand from the level text of its cell, in the size of that. */
+const BESIDE = 3;
+
 export interface Tagged {
   /** Call it when the lines have been read. */
   readonly drafts: () => Draft[];
@@ -215,6 +218,15 @@ export function fromTags(
     });
     for (const child of inner) visit(child, child.name === 'L' ? depth + 1 : depth);
   };
+  /** Some tags put the number of the page, at its far edge, into the last cell of a table. */
+  const standsBeside = (inside: readonly Cluster[], level: readonly Cluster[]) => {
+    const places = inside.filter(isInk).map((one) => turned.get(one) ?? boxOf(one));
+    if (places.length === 0 || level.length === 0) return true;
+    const [own, text] = [around(places), around(level.map(boxOf))];
+    const room = Math.max(...level.map(({ size }) => size)) * BESIDE;
+    const apart = (from: 0 | 1, to: 2 | 3) => Math.max(own[from] - text[to], text[from] - own[to]);
+    return apart(0, 2) <= room && apart(1, 3) <= room;
+  };
   const table = (tag: Tag, depth: number) => {
     const rowsIn = (from: Tag): Tag[] =>
       from.children.flatMap((child) =>
@@ -232,8 +244,10 @@ export function fromTags(
     const cells = rows.map((row) =>
       row.children.filter(isTag).map((cell) => {
         const groups = take(boxesIn(cell));
+        const level = groups.flat().filter(isInk);
         const own = boxesIn(cell).flatMap((box) => {
           const inside = turnedIn(box, besides);
+          if (!standsBeside(inside, level)) return [];
           for (const one of inside) besides.delete(one);
           return inside;
         });
