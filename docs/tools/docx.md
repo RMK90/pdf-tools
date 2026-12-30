@@ -52,7 +52,7 @@ It raises no alarm for these, and a test holds each: numbers and signs of lists,
 3. **Right above and below** it, a line is a row if it is as near as the rows are to each other, has two texts or more, all shorter than 45 letters, and a figure that stands under the figures of a column. A sentence, a note and the number of a page are none.
 4. A row of the file is **two rows of the page** if a line of the page runs through it, with texts of two columns above and below.
 
-Marks of notes, words without room between them, and years in the order of an Arabic line are no difference. A table whose texts all stand on the page more than once is not looked at.
+Marks of notes, also on a line of their own in the cell, words without room between them, "1 234" for "1,234", years in the order of an Arabic line, and the numbers of items, which Word writes itself, are no difference. A table whose texts all stand on the page more than once is not looked at. On 1,407 tables of the public files about five of 39 named pages are false alarms (`docs/tools/pdf-to-excel.md`, "What was tried").
 
 It does not see text in a wrong order, a wrong direction, or a table with its cells in the wrong columns.
 

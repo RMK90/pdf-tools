@@ -52,6 +52,8 @@ A test holds what the texts never say, in every language: the same look, identic
 
 All 56 public files, 4,294 pages, with `node scripts/public-files/word.ts`, in about a minute (S40, with the tables and the doubled text of the same session): 55 became a Word file, and one, which is only scans, gave none. The check named 19 pages in six files: NTRS (an old scan with a text layer) 6, IRS Publication 17 5, the Financial Stability Report 3, EIA outlook 2, FAO ca9692ar 2 and cb4474ar 1. We did not look for the cause of each. On 492 pages a table became text. `python-docx` opens all 55.
 
+**With the count of rows and cells (S42)** the check names 34 pages in nine files: the 19 from before and 15 with a table that is not as on the page. A model looked at these, not a person. Two are false alarms, both scraps of a scan (CDOC p. 51 and 56). In the others something is missing, such as upright names of regions (ca9692ar), half of a head (`mcs2024` p. 15), or a figure that became an item of a list ("182. 8", cb4474ar p. 170). The other counts are the same: 55 files, 492 tables as text.
+
 **After the corrections of the reading in S41** the counts are the same: 55 files, the same 19 pages, 492 tables as text. Of the seven files of Arabic tables 4 pages differ instead of 5. Inside the files, paragraphs changed in 10 of them:
 
 - Numbers with a low quotation mark for a comma, or a space between thousands, stand the right way round (`A76/4`, `EB144`, `ca9692ar` and others). In `A77/14` digits of one number are of one kind, where there was «٥3٤٬7».

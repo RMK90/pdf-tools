@@ -97,16 +97,18 @@ The two rows that are worse:
 
 **Tables on every page that has them in its tags**, read by places alone and held against the tags (`tables/agree.ts`). It counts pairs of neighbouring cells. Again agreement, not truth:
 
-| | S39, with the two faults of S40 mended | Tables by places |
-| --- | --- | --- |
-| Pairs of the tags that are found | 13.0% of 186,477 | 80.3% of 186,482 |
-| Pairs found that the tags have | 44.9% of 54,018 | 89.1% of 168,136 |
-| Pages with nine in ten, with some, with none | 68, 266, 349 | 284, 296, 103 |
-| Pages with a table that the tags do not have | 74 | 94 |
+| | S39, with the two faults of S40 mended | Tables by places (S40) | With the edges of tables (S42) |
+| --- | --- | --- | --- |
+| Pairs of the tags that are found | 13.0% of 186,477 | 80.3% of 186,482 | 82.4% of 187,668 |
+| Pairs found that the tags have | 44.9% of 54,018 | 89.1% of 168,136 | 91.0% of 170,031 |
+| Pages with nine in ten, with some, with none | 68, 266, 349 | 284, 296, 103 | 327, 253, 103 |
+| Pages with a table that the tags do not have | 74 | 94 | 94 |
 
-**Eight Arabic tables** of `truth.json` (`tables/score.ts`): 1,172 of 1,404 cells right by places alone and 1,158 with the tags. Before the rules for tables it was 491 by places.
+**Eight Arabic tables** of `truth.json` (`tables/score.ts`): 1,171 of 1,404 cells right by places alone and 1,188 with the tags (S42; 1,157 before). No person has checked this truth. Before the rules for tables it was 491 by places.
 
 **Pages whose tables changed (S40):** 210 pages in 10 files. Of each file up to six were looked at, evenly spread, 53 in all, by a model and not by a person: 44 right in their body, 1 wrong (columns run together), 8 false. All 8 false ones, seven charts and a page of prose with shaded links, had a false table before too. The heads are often imperfect: a small table of their own, or lines of text above.
+
+**Pages whose tables changed (S42):** 383. A model, not a person, looked at about 80 of them beside a picture of the page, evenly spread, and at about 35 more by their old and new rows. Worse or no better: ca9692ar p. 264, where text of the head that is drawn twice is now garbled in a cell, p. 55 and 101, two charts that now have the words of their axes, p. 257, and Publication 17 p. 97. No letter was lost or added.
 
 On 24 pages with form fields, places find 488 of 1,678 beginnings. **A form is not for this reader**, and its pages have the note `form`.
 
@@ -126,11 +128,12 @@ The first writes the blocks of every file into the folder and counts letters, in
 - **Arabic printed by a browser in a font that draws its dots by themselves**, such as Noto Naskh Arabic, comes with signs for "unknown". Only the labels for copying name those letters, and the reader of blocks does not ask them yet. `pdf-to-text` does since S40, through `withLabels` (`docs/tools/pdf-to-text.md`).
 - Without tags, a third of the tables of unseen pages are not found as tables, and half of those that are found have other rows or columns than their tags say.
 - Two columns of a table that stand close together can come as one.
+- A decimal number with a gap behind its point can become an item of a list in its cell ("182. 8", cb4474ar p. 170).
 - A chart drawn with lines, with labels in its fields, can still come as a small table. So can links with a shade behind them.
 - A table without figures and without lines is text.
 - What is filled into the fields of a form is not read.
 - A short bold line that is no heading is taken for one.
-- A header that stands on one page only stays in the text. A title that is repeated at the top of the next page is taken for a header.
+- A header that stands on one page only stays in the text. A title that is repeated at the top of the next page is taken for a header. So is a line of the head of a table that only the tags show (`mcs2024` p. 14 and 15: "Value (millions)").
 - The logo of a header stays, as a picture.
 - A picture made of several layers comes as several pictures.
 - The brackets ﴾ and ﴿ come as round ones.
