@@ -59,6 +59,8 @@ const opened = (name: string) => {
 interface Parted {
   readonly stem: string;
   readonly rest: string;
+  /** Another hyphen follows, as in "Loir-et-Cher". */
+  readonly isLink: boolean;
 }
 interface FileWords {
   readonly name: string;
@@ -89,7 +91,8 @@ function wordsIn({ name, language }: Listed): FileWords {
   for (let at = 0; at < Math.min(document.countPages(), MOST_PAGES); at++) {
     const page = document.loadPage(at);
     const lines: string[] = [];
-    for (const { text, isFirst } of namedLettersOf(mupdf, page)) {
+    // Letters that stand on their side come one to a line.
+    for (const { text, isFirst } of namedLettersOf(mupdf, page).filter(({ turn }) => turn === 0)) {
       if (isFirst || lines.length === 0) lines.push('');
       lines.push(`${lines.pop() ?? ''}${text.normalize('NFKC').replace('\u00A0', ' ')}`);
     }
@@ -105,7 +108,7 @@ function wordsIn({ name, language }: Listed): FileWords {
       if (HYPHEN.test(line)) words.pop();
       for (const word of words) whole.add(bare(word));
       if (stem === '' || rest === '') continue;
-      parted.push({ stem, rest });
+      parted.push({ stem, rest, isLink: next.charAt(rest.length) === '-' });
       if (!new RegExp(String.raw`${escaped(stem)}[-\u2010]$`, 'mu').test(shown)) unseen++;
     }
     page.destroy();
@@ -131,8 +134,8 @@ const AND = new Set(['und', 'oder', 'bzw', 'sowie', 'y', 'e', 'o', 'u', 'et', 'o
  * What a parted word is, said by the other lines of all files in its language: the word stands there whole,
  * or with a hyphen. Undefined where neither does.
  */
-function wanted({ stem, rest }: Parted, known: ReadonlySet<string>): string | undefined {
-  if (AND.has(rest)) return `${stem}- ${rest}`;
+function wanted({ stem, rest, isLink }: Parted, known: ReadonlySet<string>): string | undefined {
+  if (AND.has(rest)) return isLink ? `${stem}-${rest}` : `${stem}- ${rest}`;
   const [joined, kept] = [`${stem}${rest}`, `${stem}-${rest}`];
   const [isJoined, isKept] = [joined, kept].map((one) => known.has(bare(one)));
   if (isJoined === isKept) return undefined;
