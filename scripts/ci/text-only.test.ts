@@ -8,6 +8,7 @@ describe('a change that no build and no test can notice', () => {
     ['a session report', ['docs/sessions/S20-report.md', 'PROJECT_STATE.md', 'DECISIONS.md']],
     ['the other project documents', ['ROADMAP.md', 'SPECS.md', 'docs/LAUNCH.md']],
     ['a new study', ['docs/spikes/S99-something.md']],
+    ['the list of changed texts', ['docs/texts-s43.md']],
   ])('%s', (_name, files) => {
     expect(isTextOnly(files)).toBe(true);
   });
