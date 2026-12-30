@@ -68,23 +68,27 @@ A line more moves everything below it, so `fit.ts` breaks each paragraph as Word
 3. A break (`w:br`) after a line that ended although the next word had room, as in an address. Only there.
 4. Letters up to 14 per cent closer or 8 wider.
 
-Text between tabs is drawn as close as 65 per cent, because a word that passes its tab goes to the next one. Text of one line runs on over the side instead of making a second. In justified text Word takes one more word by making the spaces narrower, by a quarter at most, and only by less than half of what they would grow without it.
+Text between tabs is drawn as close as 65 per cent, because a word that passes its tab goes to the next one. Where it passes it all the same, a space stands for the tab. Text of one line runs on over the side instead of making a second. In justified text Word takes one more word by making the spaces narrower, by a quarter at most, and only by less than half of what they would grow without it.
+
+Raised and lowered letters keep their own size, with `w:position`. Word's own superscript would draw them smaller once more.
 
 ### Places
 
 The room above a block is what lies between it and the end of the last one, so a block that comes out too high does not move all others. Lines have an exact height, and Word puts the letters on a line at four fifths of it. Word leaves out the room above the first paragraph of a page after a page break, so an empty paragraph holds it.
 
-Text in Word runs from the top to the bottom. Of two blocks beside each other the larger stands in the text, and the other in a box without lines at its place on the page (`wps`, anchored in the first paragraph of the page). Pictures that text stands on are anchored behind it.
+Text in Word runs from the top to the bottom. Of two blocks beside each other the larger stands in the text, and the other in a box without lines at its place on the page (`wps`, anchored in the first paragraph of the page). Pictures that text stands on are anchored behind it. A list whose items stand beside each other is taken as two.
 
 ### Pages
 
 Each page of the PDF begins a page: with `pageBreakBefore`, with a section where size, margins, columns or headers change, or with a break inside a paragraph or a table that goes on. So a page that comes out too long gives one page more, and does not move the pages after it out of step. The lower margin leaves room for one or two lines more than the page had.
 
-Headers and footers are parts of the file, with `PAGE` and `NUMPAGES`, one for the first page, and for pages with an even number where these differ. Where one reaches close to the text, the margin is negative: Word then keeps the text at its place, whatever the header needs.
+Headers and footers are parts of the file, with `PAGE` and `NUMPAGES`, one for the first page, and for pages with an even number where these differ. Where one reaches close to the text, the margin is negative: Word then keeps the text at its place, whatever the header needs. That takes a number below zero: with a margin of 0 it makes room for them.
+
+If pages with an even number have headers of their own, Word puts an empty page between two pages whose numbers are both even, or both odd. So where the numbers begin anew like that, no page has headers of its own for even numbers, and each change of the header is a section.
 
 ### Tables
 
-The margins of cells are written as zero or as they are, never left to the style. `w:trHeight` does not count the margins of the cell and its upper line. Lines between two columns are centred on the edge, and those between two rows are not. Borders and margins of a cell turn round with `w:bidiVisual`, the borders of a paragraph do not. Two tables that touch become one, so a tiny paragraph stands between them.
+The margins of cells are written as zero or as they are, never left to the style. `w:trHeight` does not count the margins of the cell and its upper line. Lines between two columns are centred on the edge, and those between two rows are not. Borders and margins of a cell turn round with `w:bidiVisual`, the borders of a paragraph do not. Two tables that touch become one, so a tiny paragraph stands between them. A text that stands below its own row in the PDF gets no room above it: tags can name rows that the page does not draw, and each would be a page high.
 
 ### Not kept
 
