@@ -34,5 +34,7 @@ export function publishedTools(
 
 const withoutOptions = (options: z.ZodType, names: readonly string[]): z.ZodType =>
   options instanceof z.ZodObject && names.length > 0
-    ? options.omit(Object.fromEntries(names.map((name) => [name, true])) as Record<never, true>)
+    ? z.strictObject(
+        Object.fromEntries(Object.entries(options.shape).filter(([name]) => !names.includes(name))),
+      )
     : options;

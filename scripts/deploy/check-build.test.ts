@@ -149,7 +149,7 @@ test('refuses an option on the public site that only staging may have, its code 
   );
   expect(found(config)).toEqual([]);
   // Once it is public, all of it belongs there.
-  const opened = tools.map(({ waitingOptions: _, ...tool }) => tool);
+  const opened = tools.map((tool) => ({ ...tool, waitingOptions: [] }));
   expect(found(production, opened)).toEqual([]);
 });
 
