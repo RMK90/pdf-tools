@@ -559,6 +559,7 @@ The tool `ocr` (S40), on staging only, in seven languages.
 
 - **Never said, in any language:** accurate, perfect, exact, every language, and handwriting as something it reads. `promises` and `byHand` in `apps/web/src/lib/writing-rules.ts` hold them. The first answer says what it cannot read: handwriting, old print, vowel marks, poor photos.
 - Never say that it reads the digits ٠ to ٩ reliably, and quote no share of them. One line in the tool says that they are often read wrong.
+- Nor that it reads Latin words in Arabic scans reliably. It may say that a few of them need no second language.
 
 ## PDF to Word
 
@@ -576,3 +577,56 @@ The tool `pdf-to-word` (S40), public since S41, in seven languages.
 
 - It gives text to edit. It never says that the Word file has the same look, is identical or exact, has no errors, or is 100% anything. A test holds the words in every language (`packages/i18n/src/content/pdf-to-word.test.ts`).
 - "Word" names the format that a person gets. No logo, and no word of a connection with its maker.
+
+### A scanned PDF to Word
+
+The page `scan` of `pdf-to-word` (S41), on staging only, until `ocr` is public.
+
+| Language | Tool | Address | Title | H1 | Also cover |
+| --- | --- | --- | --- | --- | --- |
+| en | pdf-to-word/scan | `scanned-pdf-to-word` | Scanned PDF to Word free - text you can edit, no upload | Turn a scanned PDF into a Word file | - |
+| ar | pdf-to-word/scan | `تحويل-pdf-ممسوح-ضوئيا-الى-word` | تحويل PDF ممسوح ضوئيًا إلى Word مجانًا - يدعم العربية | حوّل ملف PDF ممسوحًا ضوئيًا إلى Word | - |
+| es | pdf-to-word/scan | `pdf-escaneado-a-word` | PDF escaneado a Word editable gratis - con OCR | Pasar un PDF escaneado a Word | - |
+| pt | pdf-to-word/scan | `pdf-digitalizado-para-word` | PDF digitalizado para Word editável grátis - com OCR | Passar um PDF digitalizado para Word | - |
+| fr | pdf-to-word/scan | `pdf-scanne-en-word` | PDF scanné en Word modifiable gratuit - avec OCR | Convertir un PDF scanné en Word | - |
+| de | pdf-to-word/scan | `gescannte-pdf-in-word` | Gescannte PDF in Word umwandeln - kostenlos mit OCR | Gescannte PDF in Word umwandeln | - |
+| it | pdf-to-word/scan | `pdf-scansionato-in-word` | PDF scansionato in Word modificabile gratis - con OCR | Convertire un PDF scansionato in Word | - |
+
+- It says that the text was read from images and must be checked, and never that it was read right.
+
+## PDF to Excel
+
+The tool `pdf-to-excel` (S41), on staging only, in seven languages. Only the English and the Arabic titles were checked against searches.
+
+| Language | Tool | Address | Title | H1 | Also cover |
+| --- | --- | --- | --- | --- | --- |
+| en | pdf-to-excel | `pdf-to-excel` | PDF to Excel converter free - no sign up, no upload | Convert the tables of a PDF to Excel | - |
+| ar | pdf-to-excel | `تحويل-pdf-الى-excel` | تحويل PDF إلى Excel يدعم العربية - مجانًا بدون رفع | حوّل جداول ملف PDF إلى Excel | - |
+| es | pdf-to-excel | `pdf-a-excel` | PDF a Excel gratis - sin registro ni subir archivos | Convertir las tablas de un PDF a Excel | - |
+| pt | pdf-to-excel | `pdf-para-excel` | PDF para Excel grátis - sem cadastro nem upload | Converter as tabelas de um PDF para Excel | - |
+| fr | pdf-to-excel | `pdf-en-excel` | PDF en Excel gratuit - sans inscription | Convertir les tableaux d'un PDF en Excel | - |
+| de | pdf-to-excel | `pdf-in-excel` | PDF in Excel umwandeln - kostenlos, ohne Anmeldung | Tabellen aus einer PDF in Excel umwandeln | - |
+| it | pdf-to-excel | `pdf-in-excel` | Da PDF a Excel gratis - senza registrazione | Convertire le tabelle di un PDF in Excel | - |
+
+- **Never said, in any language:** every table, exact, accurate, without errors, 100%. The first answer says that tables without lines are often missed.
+- "Excel" names the format that a person gets. No logo, and no word of a connection with its maker.
+
+## ZIP
+
+The tools `zip`, in seven languages, and `unzip`, in English and Arabic (S41), on staging only.
+
+| Language | Tool | Address | Title | H1 | Also cover |
+| --- | --- | --- | --- | --- | --- |
+| en | zip | `pdf-to-zip` | PDF to ZIP free - zip files online, with a password | PDF to ZIP | zip files online, create zip file to send via email |
+| ar | zip | `تحويل-pdf-الى-zip` | تحويل PDF إلى ZIP مجانًا - ضغط الملفات في ملف واحد | تحويل PDF إلى ZIP | ضغط الملفات zip اون لاين، ضغط ملفات pdf في ملف واحد |
+| es | zip | `pdf-a-zip` | PDF a ZIP gratis - comprimir archivos online | PDF a ZIP | comprimir archivos zip para enviar por correo |
+| pt | zip | `pdf-para-zip` | PDF para ZIP grátis - compactar arquivos online | PDF para ZIP | compactar arquivos para enviar por email |
+| fr | zip | `pdf-en-zip` | PDF en ZIP gratuit - compresser des fichiers en ligne | PDF en ZIP | compresser fichier zip pour mail |
+| de | zip | `pdf-in-zip` | PDF in ZIP umwandeln - ZIP-Datei online erstellen | PDF in ZIP umwandeln | zip datei erstellen mit passwort |
+| it | zip | `pdf-in-zip` | Da PDF a ZIP gratis - comprimere file online | Da PDF a ZIP | comprimere file zip con password |
+| en | unzip | `unzip-files` | Unzip files online free - open a ZIP, no upload | Unzip files online | - |
+| ar | unzip | `فتح-ملف-zip` | فتح ملف ZIP أون لاين مجانًا - بدون رفع | فتح ملف ZIP | - |
+
+- `zip` never calls the weak password protection, and says which programs open the strong one.
+- `unzip` never says that a file is safe, clean or without a virus. It guesses no password.
+- The card lines and search words of both leave out "password": a search for it on the home page has to lead to `protect`.
