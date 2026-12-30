@@ -99,6 +99,15 @@ describe('withNumbersReadAgain', () => {
     const lines = [line([word(first, 200, 260)])];
     expect(withNumbersReadAgain(lines, page, says(second, 95))).toEqual(lines);
   });
+  test.each([
+    ['368', '36.8', '36.8'],
+    ['1395', '1.395', '1.395'],
+  ])('%s has lost the point that the second reading sees in %s', (first, second, typed) => {
+    const lines = [line([word(first, 200, 260, 93)])];
+    expect(textsOf(withNumbersReadAgain(lines, page, says(second, 90)))).toEqual([[typed]]);
+
+    expect(withNumbersReadAgain(lines, page, says(second, 50))).toEqual(lines);
+  });
   test('a percent sign that was taken for digits is one again', () => {
     const lines = [line([word('9612.5', 200, 260)])];
     expect(textsOf(withNumbersReadAgain(lines, page, says('%12.5', 90)))).toEqual([['12.5%']]);

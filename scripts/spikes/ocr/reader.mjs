@@ -18,7 +18,7 @@ import { scorePage, tidy } from './score.ts';
  * and place are known. The first reading of every page is compared with what the second one of its numbers
  * makes of it. Needs the private folders of the main checkout, so it never runs in CI.
  *
- *   node scripts/spikes/ocr/reader.mjs [study|numbers] [--kept=<folder>]
+ *   node scripts/spikes/ocr/reader.mjs [study|numbers] [--kept=<folder>] [--faults]
  *
  * With a folder, what the engine said is kept there, and a second run after a change of the rules takes less
  * than a minute.
@@ -65,7 +65,7 @@ async function gather() {
       const child = fork(import.meta.filename, [
         wanted,
         String(part),
-        ...(folder ? [`--kept=${folder}`] : []),
+        ...process.argv.filter((one) => one.startsWith('--')),
       ]);
       child.on('message', (row) => rows.push(row));
       return new Promise((resolve, reject) => {
@@ -107,9 +107,11 @@ async function gather() {
     numbers: sum('numbers'),
     'right, read once': sum('once'),
     'right, read twice': sum('twice'),
+    'wrong, read twice': sum('wrong'),
     'became right': sum('better'),
     'became wrong': sum('worse'),
   }));
+  for (const fault of rows.flatMap(({ faults = [] }) => faults)) console.log(fault);
 }
 
 async function work(part) {
@@ -212,6 +214,8 @@ async function work(part) {
               twice: 0,
               better: 0,
               worse: 0,
+              wrong: 0,
+              faults: [],
             };
             for (const { text, box } of numbersOn(page).filter(({ text }) => are.test(text))) {
               const place = [
@@ -220,10 +224,15 @@ async function work(part) {
                 (box.x + box.width) * size[0],
                 (box.y + box.height) * size[1],
               ];
-              const [a, b] = [once, twice].map((one) => textAt(one, place) === key(text));
+              const [first, second] = [once, twice].map((one) => textAt(one, place));
+              const [a, b] = [first, second].map((one) => one === key(text));
               row.numbers++;
               row.once += a;
               row.twice += b;
+              // Another number stands there, which is worse than none.
+              row.wrong += !b && /\d/.test(second);
+              if (!b && process.argv.includes('--faults'))
+                row.faults.push(`${name} ${page + 1}: ${key(text)} => ${second} (${first})`);
               row.better += !a && b;
               row.worse += a && !b;
             }

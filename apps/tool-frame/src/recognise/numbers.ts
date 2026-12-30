@@ -95,10 +95,13 @@ const isNumber = (text: string) => /\p{Nd}/u.test(text) && !/\p{L}/u.test(typedT
 
 /**
  * Whether the second reading has nothing that the first has not. It can lose a digit too, or the point in
- * "2.6". A percent sign is new: the first reading takes it for digits, as in "9612.5" for "12.5%".
+ * "2.6". A percent sign is new: the first reading takes it for digits, as in "9612.5" for "12.5%". So is a
+ * point between the same digits, which the first reading often loses: "368" for "36.8".
  */
 function onlyLoses(first: string, second: string): boolean {
   if (second.includes('%')) return false;
+  const hasPoint = (text: string) => /\d[.,]\d/.test(text);
+  if (hasPoint(second) && !hasPoint(first) && digitsOf(first) === digitsOf(second)) return false;
   const wanted = second.replaceAll(/\D/g, '');
   let found = 0;
   for (const sign of first) if (sign === wanted[found]) found++;
