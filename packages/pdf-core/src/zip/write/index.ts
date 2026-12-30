@@ -90,9 +90,18 @@ async function pack(
   const bytes = new Uint8Array(await new Blob([...pieces]).arrayBuffer());
   const encrypted =
     kind === 'strong' ? await encryptStrongly(text, bytes) : [encryptWeakly(text, bytes, crc)];
-  const blob = new Blob(encrypted as Uint8Array<ArrayBuffer>[]);
-  return { pieces: [blob], size: blob.size, crc, isSmaller, encryption: kind };
+  const locked = (encrypted as Uint8Array<ArrayBuffer>[]).flatMap(inParts);
+  const lockedSize = locked.reduce((sum, { size: own }) => sum + own, 0);
+  return { pieces: locked, size: lockedSize, crc, isSmaller, encryption: kind };
 }
+
+/** Safari copies the bytes of a Blob on the thread of the page, also those that a worker makes. */
+const PART = 4_000_000;
+const inParts = (bytes: Uint8Array<ArrayBuffer>): Blob[] =>
+  Array.from(
+    { length: Math.ceil(bytes.length / PART) },
+    (_, at) => new Blob([bytes.subarray(at * PART, (at + 1) * PART)]),
+  );
 
 /** How much of a file is tried, and at how many places. */
 const [SAMPLE, PLACES] = [32_768, 3];

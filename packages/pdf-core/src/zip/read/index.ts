@@ -232,6 +232,15 @@ export interface TakeOutSettings {
   readonly limit: number;
 }
 
+/** Safari copies the bytes of a Blob on the thread of the page, also those that a worker makes. */
+const PART = 4_000_000;
+function inParts(bytes: Uint8Array<ArrayBuffer>): Blob {
+  const parts: Blob[] = [];
+  for (let at = 0; at < bytes.length; at += PART)
+    parts.push(new Blob([bytes.subarray(at, at + PART)]));
+  return new Blob(parts);
+}
+
 /** Pieces of this size go in at a time. At its best, one byte holds a thousand. */
 const PIECE = 16_384;
 
@@ -252,7 +261,7 @@ export async function takeOut(
     if (password === undefined) throw new ZipError('password');
     if (packed > limit) throw new ZipError('limit');
     const bytes = new Uint8Array(await source.arrayBuffer());
-    source = new Blob([await decrypt(bytes, locked, password)]);
+    source = inParts(await decrypt(bytes, locked, password));
   }
   const checksum = new Checksum();
   const isStored = place.method === STORED;
