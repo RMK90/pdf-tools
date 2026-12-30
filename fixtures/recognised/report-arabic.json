@@ -93,7 +93,7 @@
               "confidence": 0.9
             },
             {
-              "text": "آذار,",
+              "text": "آذار،",
               "box": [185.74, 129.95, 207.33, 144.35],
               "direction": "rtl",
               "confidence": 0.75
@@ -184,7 +184,7 @@
               "confidence": 0.93
             },
             {
-              "text": "ساعة؛",
+              "text": "ساعة،",
               "box": [205.17, 153.71, 236.85, 163.07],
               "direction": "rtl",
               "confidence": 0.91
@@ -727,7 +727,7 @@
               "confidence": 0.93
             },
             {
-              "text": "بقليل.",
+              "text": "بقليل،",
               "box": [392.71, 153.35, 425.46, 165.95],
               "direction": "rtl",
               "confidence": 0.8
@@ -960,7 +960,7 @@
               "confidence": 0.96
             },
             {
-              "text": "شهر,",
+              "text": "شهر،",
               "box": [139.3, 109.07, 164.86, 121.67],
               "direction": "rtl",
               "confidence": 0.73
@@ -1083,7 +1083,7 @@
               "confidence": 0.93
             },
             {
-              "text": "الصباح؛",
+              "text": "الصباح،",
               "box": [170.62, 176.03, 209.85, 190.07],
               "direction": "rtl",
               "confidence": 0.07

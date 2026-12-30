@@ -149,7 +149,7 @@ export function Answer(props: AnswerProps) {
         <excel.Answer report={report} before={before} onRows={onRows} />
       )}
       {report.type === 'compare' && <CompareView report={report} model={model} />}
-      {report.type === 'scan' && scan !== undefined && <scan.Answer report={report} />}
+      {report.type === 'scan' && scan !== undefined && <scan.Answer {...{ report, onRestart }} />}
       {(report.type === 'archive' || report.type === 'unpacked') && archive !== undefined && (
         <archive.Answer report={report} onDecide={onDecide} />
       )}

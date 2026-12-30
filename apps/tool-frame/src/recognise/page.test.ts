@@ -76,6 +76,14 @@ describe('recognisedPage', () => {
     ['15/01/2025', '15/01/2025'],
     ['كوفيد-19', 'كوفيد-19'],
     ['-5', '-5'],
+    ['كتاب,', 'كتاب،'],
+    ['2015,', '2015،'],
+    ['3,482', '3,482'],
+    ['Koha;', 'Koha؛'],
+    ['كتاب?', 'كتاب؟'],
+    [',', '،'],
+    // A word in Latin letters came from the left.
+    ['report-2020-2021', 'report-2020-2021'],
   ])('%s in an Arabic line is typed %s, and stays in an English one', (seen, typed) => {
     const textIn = (isLtr: boolean) =>
       pageOf([line([word(seen, 500, 600)], isLtr)]).lines[0]?.words[0]?.text;

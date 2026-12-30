@@ -95,6 +95,11 @@ describe('what was recognised comes out again', () => {
     expect(lines).toEqual(linesOf(layerCase('hard').recognised));
   });
 
+  test('a percent sign stands behind its number, wherever that is in a line', async () => {
+    const { bytes } = await doneCase('percent');
+    expect(textOf(bytes)[0]?.split('\n')).toEqual(linesOf(layerCase('percent').recognised));
+  });
+
   test('letters that need two units in UTF-16', async () => {
     const recognised = recognisedAs(laidOut(['The clef \u{1D11E} and \u{20BB7} here']));
     const { bytes } = await done(layerCase('english').make(), recognised);

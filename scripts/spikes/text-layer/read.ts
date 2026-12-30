@@ -1,19 +1,11 @@
-import { spawnSync } from 'node:child_process';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
-import * as mupdf from 'mupdf';
 import { PdfBuilder } from '../../../fixtures/builder.ts';
 import { layerCases, recognisedAs } from '../../../fixtures/text-layer.ts';
-import {
-  readPage,
-  textOf,
-  type RecognisedPage,
-  type RecognisedText,
-} from '../../../packages/reading/src/index.ts';
+import type { RecognisedPage, RecognisedText } from '../../../packages/reading/src/index.ts';
 import { bytesSource, createMupdfEngine } from '../../../packages/pdf-core/src/node.ts';
-import { lettersOf } from '../../../packages/pdf-core/src/text/letters.ts';
 import { scorePage, tidy } from '../ocr/score.ts';
+import { ours, pdfiumOf, pdfJs } from './readers.ts';
 
 /**
  * What three readers find in the text layers that we write: PDFium, as in Chrome, pdf.js, as in Firefox,
@@ -140,45 +132,7 @@ if (recorded !== undefined)
       );
   }
 
-interface PdfJs {
-  readonly getDocument: (from: object) => {
-    readonly promise: Promise<{
-      readonly numPages: number;
-      readonly getPage: (page: number) => Promise<{
-        readonly getTextContent: () => Promise<{
-          readonly items: readonly { readonly str?: string; readonly hasEOL?: boolean }[];
-        }>;
-      }>;
-    }>;
-  };
-}
-// Named in a variable, since only who installed that folder has it.
-const spike = process.env.OWN_FILES ?? path.join(import.meta.dirname, '../own-files');
-const library = path.join(spike, 'node_modules/pdfjs-dist/legacy/build/pdf.mjs');
-const { getDocument } = (await import(pathToFileURL(library).href)) as PdfJs;
-async function pdfJs(bytes: Uint8Array): Promise<string> {
-  const document = await getDocument({ data: bytes.slice(), verbosity: 0 }).promise;
-  let text = '';
-  for (let page = 1; page <= document.numPages; page++) {
-    const { items } = await (await document.getPage(page)).getTextContent();
-    text += items.map(({ str = '', hasEOL }) => str + (hasEOL === true ? '\n' : '')).join('');
-    text += '\n';
-  }
-  return text;
-}
-function ours(bytes: Uint8Array): string {
-  const document = mupdf.Document.openDocument(bytes, 'application/pdf');
-  return Array.from({ length: document.countPages() }, (_, at) =>
-    textOf(readPage(lettersOf(document.loadPage(at)))),
-  ).join('\n');
-}
-const { stdout, stderr, error } = spawnSync(
-  process.env.PDFIUM ?? 'python',
-  [path.join(import.meta.dirname, '../own-files/pdfium.py'), ...wanted.map(({ file }) => file)],
-  { encoding: 'utf8', maxBuffer: 2 ** 28 },
-);
-if (error !== undefined || stdout === '') throw error ?? new Error(stderr);
-const pdfium = JSON.parse(stdout) as Record<string, string>;
+const pdfium = pdfiumOf(wanted.map(({ file }) => file));
 
 /** Words, numbers and pairs of neighbours, wanted and found. */
 type Counts = [number, number, number, number, number, number, number, number];

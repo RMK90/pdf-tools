@@ -118,6 +118,7 @@ async function work(part) {
         canReadNumbers: engine.canReadNumbers,
         read,
         readNumber: (...values) => engine.readNumber(...values),
+        readWords: (...values) => engine.readWords(...values),
       },
       page,
       language,

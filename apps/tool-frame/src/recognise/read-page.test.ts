@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, test } from 'vitest';
 import { scanPdf, scans } from '../../../../fixtures/scans.ts';
 import { nodeTesseract } from './node.ts';
 import { DPI, type Drawn } from './picture.ts';
-import { readPage } from './read-page.ts';
+import { readAgain, readPage } from './read-page.ts';
 import type { Tesseract } from './tesseract.ts';
 
 /** With the real engine, on scans that we made. What it misreads is its affair, where it stands is ours. */
@@ -98,6 +98,52 @@ describe('readPage', () => {
     const text = textOf(read(await drawn('arabic-digits')));
     for (const number of ['١٥/٠١/٢٠١٤', '٣٤٨٢', '٢٧', '٦٩', '١٩٥٨', '٤٨٠٠٠', '٦١٥٠', '٩', '٢١'])
       expect(text.split(/\s/)).toContain(number);
+  });
+
+  test(
+    'Latin words in an Arabic page are read with Arabic alone, and never become numbers',
+    { timeout: 30_000 },
+    async () => {
+      const text = textOf(read(await drawn('arabic-latin')));
+      for (const words of [
+        ...['قسم Finance كتابا', 'إلى Islamic Bank في', 'التقرير COVID-19 كما'],
+        ...['الوثيقة A76/4 نفسها', 'العنوان library@example.org أو'],
+        ...['على Microsoft Word وعلى', 'نظام Koha منذ عام 2014'],
+      ])
+        expect(text).toContain(words);
+      expect(text.match(/\p{Nd}+/gu)).toEqual(['19', '76', '4', '2014', '3', '482', '2015']);
+    },
+  );
+
+  test(
+    'Arabic text has Arabic commas, and a number keeps its own',
+    { timeout: 30_000 },
+    async () => {
+      const text = textOf(read(await drawn('arabic-latin')));
+      for (const words of ['الكتاب،', 'والرسالة؟', '3,482', '2015،']) expect(text).toContain(words);
+    },
+  );
+
+  test('dots above a line, and a piece of a word, are no numbers', () => {
+    const at = (text: string, x0: number, y0: number, x1: number, y1: number) => ({
+      text,
+      confidence: 50,
+      bbox: { x0, y0, x1, y1 },
+    });
+    const line = {
+      isLtr: false,
+      baseline: { x0: 0, y0: 58, x1: 400, y1: 58 },
+      words: [
+        { ...at('كتاب', 300, 38, 380, 62), confidence: 95 },
+        at('2', 320, 48, 330, 58),
+        { ...at('14', 200, 44, 240, 58), confidence: 95 },
+        at('١', 100, 20, 107, 23),
+      ],
+    };
+    const picture = { width: 400, height: 100, dots: new Uint8Array(400 * 100).fill(255) };
+    const none = { readWords: () => [], readNumber: () => ({ text: '', confidence: 0 }) };
+    const [read] = readAgain(none, { lines: [line], slant: 0 }, picture, DPI);
+    expect(read?.words.map(({ text }) => text)).toEqual(['كتاب', '14']);
   });
 
   test.each([1, 2] as const)(

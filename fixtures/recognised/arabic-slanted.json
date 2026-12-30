@@ -221,7 +221,7 @@
               "confidence": 0.93
             },
             {
-              "text": "الجديد؛",
+              "text": "الجديد،",
               "box": [177.46, 167.39, 215.25, 179.63],
               "direction": "rtl",
               "confidence": 0.73
@@ -289,7 +289,7 @@
               "confidence": 0.93
             },
             {
-              "text": "ندوات؛",
+              "text": "ندوات،",
               "box": [379.39, 223.91, 414.66, 237.23],
               "direction": "rtl",
               "confidence": 0.62

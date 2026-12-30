@@ -19,10 +19,14 @@ export function saysWhatWasRead(
   const size = read.lines.map(({ box }) => box[3] - box[1]);
   for (const [at, { words }] of read.lines.entries())
     for (const word of words) {
-      const found = runs.findIndex((run) => isAt(run, word, size[at] ?? 0) && says(run, word.text));
-      if (found >= 0) runs.splice(found, 1);
+      const there = runs.filter((run) => isAt(run, word, size[at] ?? 0));
+      const one = there.find((run) => says(run, word.text));
+      // A number with a percent sign may be written in parts that lie over each other.
+      const found =
+        one !== undefined ? [one] : isShare(word) && says(there.flat(), word.text) ? there : [];
+      for (const run of found) runs.splice(runs.indexOf(run), 1);
       // A word that is not in the layer is one that the page writes itself.
-      else if (!own.some((sign) => isIn(sign, word))) return false;
+      if (found.length === 0 && !own.some((sign) => isIn(sign, word))) return false;
     }
   return runs.length === 0 && isReadable(after, read);
 }
@@ -89,12 +93,23 @@ function without(signs: readonly Sign[], own: readonly Sign[]): Sign[] {
   });
 }
 
-/** The signs between two spaces. */
+const isShare = ({ text }: RecognisedWord) => /\p{Nd}[%٪]/u.test(text);
+
+/**
+ * The signs between two spaces. A percent sign can stand before its number in the file and over it on the
+ * page. Then no space may come after the number, so there a run also ends where the next sign begins afar.
+ */
 function runsOf(signs: readonly Sign[]): Run[] {
   const runs: Sign[][] = [[]];
-  for (const sign of signs)
-    if (sign.text.trim() === '') runs.push([]);
-    else runs.at(-1)?.push(sign);
+  let last: Sign | undefined;
+  for (const sign of signs) {
+    const [before, own] = runs.slice(-2);
+    const isOver = own !== undefined && own.length > 0 && /[%٪]/.test(before?.at(-1)?.text ?? '');
+    const isAfar = last !== undefined && Math.hypot(sign.x - last.end, sign.y - last.y) > HAIR;
+    if (sign.text.trim() === '' || (isOver && isAfar)) runs.push([]);
+    if (sign.text.trim() !== '') runs.at(-1)?.push(sign);
+    last = sign;
+  }
   return runs.filter((run) => run.length > 0);
 }
 
