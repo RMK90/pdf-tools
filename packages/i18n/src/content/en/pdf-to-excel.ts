@@ -22,7 +22,7 @@ export const pdfToExcel: LocalContent = {
       {
         question: 'Can I calculate with the numbers?',
         answer:
-          'Usually yes. Amounts and percentages become numbers. Codes, phone numbers and anything with leading zeros stay text, so that no digit is lost.',
+          'Usually yes. Amounts and percentages become numbers, with Arabic digits too. Codes, phone numbers and anything with leading zeros stay text, so that no digit is lost.',
       },
       {
         question: 'Why did some numbers and dates stay text?',
@@ -35,9 +35,9 @@ export const pdfToExcel: LocalContent = {
           'Not on its own. A scan is a photo of a page, so there is no text to take. You see which pages are scans before you start.',
       },
       {
-        question: 'Does it convert Arabic tables?',
+        question: 'Is my file uploaded?',
         answer:
-          'Yes. The sheet runs from right to left, and Arabic digits become numbers too. Excel shows them as 0 to 9.',
+          'No. Your PDF is converted on your device, and that works offline once the file is open.',
       },
     ],
     goodToKnow: [
