@@ -8,5 +8,4 @@ export const words: GuideWords = {
   h1: 'أدلة',
   intro: 'ما وجدناه حين فحصنا ملفات PDF بأنفسنا، وما يمكنك فعله بملفاتك.',
   checked: 'آخر مراجعة: {date}',
-  fromTool: 'ما وجدناه في 56 ملفًا عامًا: {page}',
 };

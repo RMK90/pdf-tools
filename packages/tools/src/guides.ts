@@ -8,6 +8,13 @@ export const guides: readonly GuideDefinition[] = [
     tools: ['inspect', 'metadata', 'redact'],
     checked: '2026-12-29',
   },
+  {
+    id: 'arabic-text',
+    slugs: slugsOf('guides/arabic-text'),
+    tools: ['repair-arabic', 'pdf-to-text'],
+    checked: '2026-12-30',
+    stagingOnly: true,
+  },
 ];
 
 /** The guides that a build shows, as "publishedTools" does for tools. */

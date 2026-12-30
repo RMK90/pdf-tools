@@ -8,5 +8,4 @@ export const words: GuideWords = {
   h1: 'Guides',
   intro: 'What we found when we looked inside PDF files ourselves, and what you can do about it.',
   checked: 'Last checked: {date}',
-  fromTool: 'What we found in 56 public files: {page}',
 };
