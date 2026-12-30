@@ -40,7 +40,7 @@ function at20kb(): OwnText {
   const at = picturesAt('pt', '20kb');
   return textOf(
     '20 KB',
-    'Comprima imagens para 20 KB ou menos, para uma assinatura ou uma foto pequena em um formulário. Você recebe a melhor qualidade que cabe. Grátis.',
+    'Comprima imagens para 20 KB ou menos, para uma assinatura ou uma foto pequena em um formulário. Você recebe a melhor qualidade possível. Grátis.',
     [
       `Encolheu para ${at.pixels('busy')} pixels com qualidade ${at.quality('busy')}, cerca de um décimo da largura original.`,
       `Com menos detalhe houve espaço para ${at.pixels('calm')} pixels com qualidade ${at.quality('calm')}.`,
@@ -144,7 +144,7 @@ function at100kb(): OwnText {
       ],
       [
         'É melhor uma imagem pequena e nítida ou grande e borrada?',
-        'Para rostos, normalmente a pequena. Digite uma medida menor em pixels junto com o limite de 100 KB, e a imagem sai mais nítida.',
+        'Para rostos, normalmente a pequena. Digite uma medida menor em pixels junto com o limite de 100 KB, e a imagem fica mais nítida.',
       ],
     ],
     'Primeiro a qualidade baixa. Os pixels só diminuem quando isso não basta.',
@@ -157,7 +157,7 @@ function at200kb(): OwnText {
   const more = picturesAt('pt', '500kb');
   return textOf(
     '200 KB',
-    'Diminua uma imagem para 200 KB ou menos, para um site ou a foto de uma página de documento. Você recebe a melhor qualidade que cabe. Grátis.',
+    'Diminua uma imagem para 200 KB ou menos, para um site ou a foto de uma página de documento. Você recebe a melhor qualidade possível. Grátis.',
     [
       `Sobraram ${at.pixels('busy')} pixels com qualidade ${at.quality('busy')}. No celular, parece muito com a original.`,
       `Sobraram ${at.pixels('calm')} pixels com qualidade ${at.quality('calm')}, mais do que muitas telas mostram.`,
@@ -183,7 +183,7 @@ function at500kb(): OwnText {
   const at = picturesAt('pt', '500kb');
   return textOf(
     '500 KB',
-    'Comprima uma foto para 500 KB ou menos, um tamanho pensado para ver em tela cheia. Você recebe a melhor qualidade que cabe. Grátis e sem cadastro.',
+    'Comprima uma foto para 500 KB ou menos, um tamanho pensado para ver em tela cheia. Você recebe a melhor qualidade possível. Grátis e sem cadastro.',
     [
       `São ${at.pixels('busy')} pixels no fim, com qualidade ${at.quality('busy')}: uns três quintos do que a foto media de largura.`,
       `O resultado tem ${at.pixels('calm')} pixels com qualidade ${at.quality('calm')}, três quartos da largura original.`,
@@ -261,7 +261,7 @@ function at2mb(): OwnText {
         'Não, mande como está. Salvar de novo em JPG pode até aumentar o arquivo, embora nunca acima de 2 MB.',
       ],
     ],
-    'Quer tirar o local e a data? Eles também saem aqui, seja qual for o tamanho da imagem.',
+    'Quer tirar o local e a data? Eles também são removidos aqui, seja qual for o tamanho da imagem.',
     'Escolha JPG para fotos. Em PNG, uma foto do celular teria que perder pixels para caber.',
   );
 }

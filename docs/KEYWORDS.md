@@ -25,9 +25,9 @@ Seen by the planning chat as Google autocomplete suggestions on 2026-12-24, with
 - A description does not promise what was measured on examples. It says "usually" or «عادةً», or what a size suits (D-087).
 - No question is asked on more than two tools, apart from the one on privacy (S25, in place of the three of D-086).
 - Titles and descriptions say only what is true of the tool.
-- "Also cover" phrases stand in the intro or the questions of the page where they read naturally, and among the words of the search on the home page. Never as a list on a page. A test reads the phrases from the tables below: all words of a phrase stand in one sentence of its page.
+- "Also cover" phrases stand in the title, the description, the heading or a question of the page where they read naturally, never woven into the intro (S43), and among the words of the search on the home page. Never as a list on a page. A test reads the phrases from the tables below: all words of a phrase stand in one sentence of its page.
 - Arabic units: the interface writes «ميجابايت» and «كيلوبايت» (D-048). Titles and addresses of pages for a size use what people type, «ميجا» and «كيلو بايت», and those pages use both. The search on the home page takes all of these as the same.
-- Six Arabic pages write «بي دي اف» once in their intro: split, delete-pages, sign, add-text, fill-form and page-numbers.
+- Six Arabic pages write «بي دي اف» once, in a question: split, delete-pages, sign, add-text, fill-form and page-numbers.
 - After the launch, a changed address needs a redirect.
 
 `apps/web/src/lib/page-heads.test.ts` checks the lengths, that no two pages share a title, a description or the opening of one, the Arabic forms, and that pages for a size promise nothing. `apps/web/src/lib/page-bodies.test.ts` checks that pages do not repeat the text of others. `packages/tools/src/registry.test.ts` checks the addresses.
@@ -36,6 +36,7 @@ Seen by the planning chat as Google autocomplete suggestions on 2026-12-24, with
 
 How every text a visitor reads is written, since S25. `merge` and `compress` are the owner's model pages: read them before writing a new one. `apps/web/src/lib/page-writing.test.ts` checks what a test can check, and is named in brackets below as "tested".
 
+- **How a text sounds:** the eight rules in `docs/LANGUAGES.md` (S43, tested). A summary is one short sentence, an intro two at most, and "nothing is uploaded" is read once. The words of a prompt are never the words of a text.
 - **Tone:** plain and brief. Contractions and "you" are fine. No filler that sells: easily, simply, seamlessly, effortlessly, powerful, «بسهولة», «ببساطة» (tested). The lists of each language ban praise of the tool, not the plain meaning of a word: "einfache Tabelle" and "simplement" for "only" are fine (owner, S31).
 - **Say what the screen does not show.** A sentence that describes a button, a list or a preview that is in view goes out.
 - **The tool is rarely the subject.** "You get the smallest version", not "The tool makes".
@@ -546,7 +547,7 @@ The tool `repair-arabic` (S38). Public since S39, in English and Arabic only.
 
 ## Text recognition
 
-The tool `ocr` (S40), on staging only, in seven languages.
+The tool `ocr` (S40), public since S43, in seven languages.
 
 | Language | Tool | Address | Title | H1 | Also cover |
 | --- | --- | --- | --- | --- | --- |
@@ -582,7 +583,7 @@ The tool `pdf-to-word` (S40), public since S41, in seven languages.
 
 ### A scanned PDF to Word
 
-The page `scan` of `pdf-to-word` (S41), on staging only, until `ocr` is public.
+The page `scan` of `pdf-to-word` (S41), public since S43, with `ocr`.
 
 | Language | Tool | Address | Title | H1 | Also cover |
 | --- | --- | --- | --- | --- | --- |
@@ -630,6 +631,13 @@ The tools `zip`, in seven languages, and `unzip`, in English and Arabic (S41), p
 | en | unzip | `unzip-files` | Unzip files online free - open a ZIP, no upload | Unzip files online | - |
 | ar | unzip | `فتح-ملف-zip` | فتح ملف ZIP أون لاين مجانًا - بدون رفع | فتح ملف ZIP | - |
 
-- `zip` never calls the weak password protection, and says which programs open the strong one.
+- `zip` and `unzip` judge no password: never weak, strong or cracked, in any language (`packages/i18n/src/content/zip.test.ts`). `zip` says which programs open a ZIP with a password, and `unzip` that older ZIP passwords are opened too.
 - `unzip` never says that a file is safe, clean or without a virus. It guesses no password.
-- The card lines and search words of both leave out "password": a search for it on the home page has to lead to `protect`. So "zip datei erstellen mit passwort" and "comprimere file zip con password" stand in the text of their pages, where search engines find them, and the search of the home page does not know them (S41).
+- The card lines and search words of both leave out "password": a search for it on the home page has to lead to `protect`. So the text of the pages says that a ZIP can have a password, and the search of the home page does not know it (S41).
+
+## The editor
+
+The tool `edit-pdf` (S43), in English and Arabic, on staging alone until the owner has chosen its name.
+
+- Also cover: edit pdf, pdf editor, تعديل ملف pdf.
+- The page never says that it changes words or images that are already in the file, and its first answer says that it cannot.

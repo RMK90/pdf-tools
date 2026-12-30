@@ -9,7 +9,7 @@ import type {
   Section,
 } from '../blocks.ts';
 import type { Box } from '../letter.ts';
-import { withLettersLike } from './document.ts';
+import { lettersLike } from './document.ts';
 import { isSameFurniture, withFields, type LooseFurniture } from './furniture.ts';
 import { round } from './ground.ts';
 import { looseOf, textsIn } from './loose-text.ts';
@@ -28,10 +28,11 @@ export function withLayout(
   const leading = leadingIn(pages);
   const contents = contentsOf(pages, loose);
   const furniture: Furniture[] = [];
+  const inItsLetters = lettersLike(document);
   const numberOf = (own: LooseFurniture | undefined, content: Box): number | undefined => {
     if (own === undefined) return undefined;
     const [left, , right] = content;
-    const { blocks } = placedIn(withLettersLike(document, own.blocks as readonly Block[]), [
+    const { blocks } = placedIn(inItsLetters(own.blocks as readonly Block[]), [
       { left, right, top: own.box[1], leading },
     ]);
     const made: Furniture = {

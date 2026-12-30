@@ -14,6 +14,8 @@ export const layouts = {
   /** Two pages with a letterhead, a striped table and a total under a line. */
   letter: () => letterPdf(english),
   'letter-arabic': () => letterPdf(arabic),
+  /** Two pages with what Word cannot draw: a mark of curves, boxes to tick, bars. A number beside the footer. */
+  bill: () => billPdf(),
   /** Two pages in two columns, under a title that runs over both. */
   paper: () => paperPdf(),
 } as const;
@@ -626,5 +628,102 @@ function paperPdf(): Uint8Array<ArrayBuffer> {
       });
       y += 20;
     }
+  return sheets.file();
+}
+
+/* ---- The bill ---- */
+
+const bill = {
+  from: ['Quay Street Bakery', 'Quay Street 8, Northport', 'office@example.org'],
+  title: 'Bill 2026-0417',
+  text: [
+    'Thank you for your order. We delivered it in the morning on the days that are named below, and the driver left the empty boxes for the next week at the back door.',
+    'Please pay within 20 days and name the number of the bill. The price of bread stays the same until the end of the year.',
+  ],
+  rows: [
+    ['Bread, sliced', '48', '3.10', '148.80'],
+    ['Rolls with seeds', '320', '0.45', '144.00'],
+    ['Cakes for the opening', '6', '21.50', '129.00'],
+  ],
+  ticks: ['Paid in cash', 'Paid with a card', 'Not paid yet'],
+  bars: [
+    ['July', 38],
+    ['August', 64],
+    ['September', 52],
+    ['October', 81],
+  ],
+  foot: ['Quay Street Bakery, registered in Northport under 51 204', 'Bank: 0077 3140 2256'],
+} as const;
+
+const TAN: Colour = [0.82, 0.41, 0.12];
+
+function billPdf(): Uint8Array<ArrayBuffer> {
+  const sheets = new Sheets();
+  const [left, right] = [64, 531];
+  const colour = (own: Colour, how: 'rg' | 'RG') => `${own.map(n).join(' ')} ${how}`;
+  /** A square with round corners and a curve on it, as a program for drawing writes it. */
+  const mark = (x: number, top: number, side: number) => {
+    const scale = `q ${n(side / 100)} 0 0 ${n(-side / 100)} ${n(x)} ${n(HEIGHT - top)} cm`;
+    const square =
+      '20 0 m 80 0 l 91 0 100 9 100 20 c 100 80 l 100 91 91 100 80 100 c 20 100 l 9 100 0 91 0 80 c 0 20 l 0 9 9 0 20 0 c f';
+    const loaf = '20 70 m 20 30 45 20 50 45 c 55 20 80 30 80 70 c h f';
+    sheets.put(`${scale} ${colour(BLUE, 'rg')} ${square} ${colour(TAN, 'rg')} ${loaf} Q`);
+  };
+  const page = () => {
+    sheets.page();
+    mark(left, 34, 40);
+    const [name, ...rest] = bill.from;
+    sheets.say(name, right, 48, { font: 'sansBold', size: 15, colour: BLUE, align: 'right' });
+    for (const [at, line] of rest.entries())
+      sheets.say(line, right, 62 + at * 11, { size: 8, align: 'right' });
+    sheets.line(left, 788, right, 0.5, BLUE);
+    for (const [at, line] of bill.foot.entries())
+      sheets.say(line, left, 800 + at * 10, { size: 8 });
+    sheets.say(`Page ${String(sheets.count)}`, right, 805, { size: 8, align: 'right' });
+  };
+  let y = 124;
+  const says = (text: string) => {
+    for (const line of sheets.lines(text, right - left, {})) {
+      sheets.say(line, left, y);
+      y += 14;
+    }
+    y += 8;
+  };
+  page();
+  sheets.say(bill.title, left, y, { font: 'sansBold', size: 14 });
+  y += 26;
+  for (const text of bill.text) says(text);
+  y += 6;
+  for (const row of bill.rows) {
+    for (const [at, cell] of row.entries())
+      sheets.say(cell, [left + 4, 320, 420, right - 4][at] ?? 0, y, {
+        align: at === 0 ? 'left' : 'right',
+      });
+    y += 8;
+    sheets.line(left, y, right, 0.5);
+    y += 14;
+  }
+  y += 14;
+  for (const tick of bill.ticks) {
+    sheets.put(`${colour(BLACK, 'RG')} 0.75 w ${n(left)} ${n(HEIGHT - y - 1)} 10 10 re S`);
+    sheets.say(tick, left + 18, y);
+    y += 20;
+  }
+  sheets.put(
+    `1.5 w ${n(left + 2)} ${n(HEIGHT - y + 25)} m ${n(left + 4)} ${n(HEIGHT - y + 22)} l ${n(left + 8)} ${n(HEIGHT - y + 28)} l S`,
+  );
+  page();
+  y = 124;
+  sheets.say('What you ordered since July, in boxes', left, y, { font: 'sansBold', size: 11 });
+  const ground = y + 130;
+  sheets.line(left, ground, left + 300, 1);
+  for (const [at, [name, count]] of bill.bars.entries()) {
+    const x = left + 20 + at * 70;
+    sheets.box(x, ground - count, x + 40, ground, at === 3 ? TAN : BLUE);
+    sheets.say(String(count), x + 20, ground - count - 5, { size: 8, align: 'center' });
+    sheets.say(name, x + 20, ground + 12, { size: 8, align: 'center' });
+  }
+  y = ground + 44;
+  for (const text of bill.text) says(text);
   return sheets.file();
 }

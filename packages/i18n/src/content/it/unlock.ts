@@ -4,21 +4,21 @@ export const unlock: LocalContent = {
   page: {
     title: 'Rimuovere password da PDF gratis - sbloccare PDF',
     description:
-      'Togli da un PDF una password che conosci, e i limiti su stampa, copia e modifica. Gratis, senza registrazione e senza caricare nulla.',
+      'Rimuovi la password da un PDF, e anche i limiti su stampa, copia e modifica. Gratis, senza registrazione e senza caricare nulla.',
     h1: 'Rimuovere la password da un PDF',
     intro:
-      'Per sbloccare un PDF protetto ti serve la sua password. Ricevi una copia che si apre senza, e che puoi modificare, stampare e copiare. Non viene caricato nulla.',
+      'Ottieni una copia che si apre senza password. Vengono tolti anche i limiti su stampa, copia e modifica.',
     howTo: ['Scrivi la password, se il file la chiede.', 'Fai clic su Sblocca PDF e scarica.'],
     faq: [
       {
         question: 'Posso togliere la password se non la conosco?',
         answer:
-          'No. Qui le password non si indovinano e non si forzano. Se il file si apre senza, si tolgono solo i limiti su stampa, copia e modifica.',
+          'No. Qui le password non si indovinano, e una dimenticata non si può ricavare. Se il file si apre senza, si tolgono i limiti su stampa, copia e modifica.',
       },
       {
-        question: 'Il mio PDF si apre, ma non posso stampare o copiare. Serve?',
+        question: 'Come posso sbloccare un PDF protetto per modificarlo o stamparlo?',
         answer:
-          'Sì. Il file ha dei limiti, ma nessuna password per aprirlo, quindi non devi scrivere nulla. La tua copia non ha limiti.',
+          'Fai clic su Sblocca PDF. Se il file si apre senza password, non devi scrivere nulla. La tua copia non ha limiti.',
       },
       {
         question: 'Ho il diritto di sbloccare un PDF?',
@@ -34,11 +34,11 @@ export const unlock: LocalContent = {
       'Pagine, testo, segnalibri, link, commenti e campi modulo restano come sono.',
       'Una firma digitale non è più valida nella copia sbloccata.',
       'Se il file non aveva né password né limiti, lo riavrai uguale.',
-      'Hai dimenticato la password? Chiedila a chi ti ha inviato il file. Dal PDF non si può ricavare.',
+      'Hai dimenticato la password? Chiedila a chi ti ha inviato il file.',
     ],
   },
   name: 'Sbloccare PDF',
-  summary: 'Togli una password che conosci, e i limiti di stampa.',
+  summary: 'Rimuovi la password da un PDF.',
   keywords: [
     'decifrare',
     'aprire',

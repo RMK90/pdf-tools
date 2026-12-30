@@ -12,6 +12,7 @@ export { partsOfRecognised, withDots } from './recognised.ts';
 export type {
   LetterLook,
   PageParts,
+  PlacedDrawing,
   PlacedPicture,
   Shape,
   StyledLetter,

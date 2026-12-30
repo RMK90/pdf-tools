@@ -3,7 +3,7 @@ import type { ArchiveMode } from '../archive-mode.ts';
 import { unzipMode, type ZipContents } from './unzip.tsx';
 import { zipMode } from './zip.tsx';
 
-export type { ZipContents } from './unzip.tsx';
+export { MOST_ROWS, type ZipContents } from './unzip.tsx';
 
 type Setup = { readonly locale: Locale; readonly labels: ToolLabels } & (
   | { readonly type: 'zip' }

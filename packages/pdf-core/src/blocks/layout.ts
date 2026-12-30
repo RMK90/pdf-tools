@@ -1,4 +1,6 @@
 import { layoutReader } from '@pdf-tools/reading';
+import { asDrawn } from './as-drawn.ts';
+import { DrawingStore } from './drawings.ts';
 import { FontStore } from './fonts.ts';
 
 /**
@@ -8,5 +10,8 @@ import { FontStore } from './fonts.ts';
 export const keepsLayout = {
   reader: layoutReader,
   fontStore: (): FontStore => new FontStore(),
+  asDrawn,
+  drawingStore: (...given: ConstructorParameters<typeof DrawingStore>): DrawingStore =>
+    new DrawingStore(...given),
 };
 export type KeepsLayout = typeof keepsLayout;

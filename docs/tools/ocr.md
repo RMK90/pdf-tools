@@ -1,6 +1,6 @@
 # Reading scans
 
-How `ocr` works, for whoever changes it. It turns a scanned PDF, or pictures, into a PDF whose text can be searched and copied, and gives the text by itself. On staging only (`stagingOnly`).
+How `ocr` works, for whoever changes it. It turns a scanned PDF, or pictures, into a PDF whose text can be searched and copied, and gives the text by itself. Public since S43.
 
 It joins two engines that have documents of their own: `docs/tools/recognition.md` reads a page, and `docs/tools/text-layer.md` writes the words over it, unseen, and checks the copy (D-181).
 
@@ -67,4 +67,4 @@ Accurate, perfect, exact, every language, and handwriting as something it reads.
 - `e2e/ocr.spec.ts`: the whole tool, with nothing fetched after the file. Helpers are in `e2e/scan-ui.ts`, scans in `fixtures/scans.ts`.
 - `read-scan.test.ts`, `languages.test.ts` and `workspace.test.ts`. A refused check is tested there alone: no file is known that leads to it.
 - Tests that go through all tools choose a file and wait for the main button. This tool has none, so they treat it apart: search for `'ocr'` in `e2e/`.
-- `pnpm bench:tools ocr` measures one page and twelve, in every browser. "Open" is 0 there: opening is part of the work. In S40, alone on the computer, one page took 650 ms in Chromium, 638 in Firefox and 702 in WebKit, and twelve pages 2.3, 2.7 and 2.6 seconds. In S42 one page took 813, 820 and 888 ms, and twelve pages 2.7, 3.2 and 3.2 seconds. The longest stall was 40 ms.
+- `pnpm bench:tools ocr` measures one page and twelve, in every browser. "Open" is 0 there: opening is part of the work. In S40, alone on the computer, one page took 650 ms in Chromium, 638 in Firefox and 702 in WebKit, and twelve pages 2.3, 2.7 and 2.6 seconds. In S42 one page took 813, 820 and 888 ms, and twelve pages 2.7, 3.2 and 3.2 seconds. In S43 it was 791, 798 and 861 ms, and 2.6, 3.1 and 3.1 seconds. The longest stall was 41 ms.

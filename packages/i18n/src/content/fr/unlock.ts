@@ -4,10 +4,10 @@ export const unlock: LocalContent = {
   page: {
     title: 'Déverrouiller PDF gratuit - enlever le mot de passe',
     description:
-      "Déverrouillez un PDF dont vous connaissez le mot de passe, et enlevez les limites d'impression, de copie et de modification. Gratuit et sans inscription.",
+      "Déverrouillez un PDF : supprimez son mot de passe et les restrictions d'impression, de copie et de modification. Gratuit, sans inscription et sans envoi.",
     h1: "Enlever le mot de passe d'un PDF",
     intro:
-      "Saisissez le mot de passe une dernière fois et recevez une copie qui s'ouvre sans lui. Vous pourrez aussi l'imprimer, la copier et la modifier. Rien n'est envoyé sur Internet.",
+      "Obtenez une copie qui s'ouvre sans mot de passe. Les restrictions d'impression, de copie et de modification sont supprimées aussi.",
     howTo: [
       'Saisissez le mot de passe, si le fichier le demande.',
       'Cliquez sur Déverrouiller le PDF et téléchargez.',
@@ -16,12 +16,12 @@ export const unlock: LocalContent = {
       {
         question: "Peut-on supprimer le mot de passe d'un PDF sans le connaître ?",
         answer:
-          "Non. Ici, les mots de passe ne sont ni devinés ni cassés. Si le fichier s'ouvre sans mot de passe, ses limites d'impression, de copie et de modification sont bien enlevées.",
+          "Seulement s'il s'ouvre sans : ses restrictions d'impression, de copie et de modification sont alors supprimées. Aucun mot de passe n'est deviné, et un mot de passe oublié ne peut pas être retrouvé.",
       },
       {
-        question: "Mon PDF s'ouvre, mais je ne peux ni l'imprimer ni le copier. Est-ce utile ?",
+        question: "Comment déverrouiller un PDF pour le modifier ou l'imprimer ?",
         answer:
-          "Oui. Le fichier a des limites, mais pas de mot de passe à l'ouverture : il n'y a rien à saisir. Votre copie n'a plus de limites.",
+          "Cliquez sur Déverrouiller le PDF. Si le fichier s'ouvre sans mot de passe, vous n'avez rien à saisir. Votre copie n'a plus aucune restriction.",
       },
       {
         question: 'Ai-je le droit de déverrouiller un PDF ?',
@@ -37,12 +37,12 @@ export const unlock: LocalContent = {
     goodToKnow: [
       'Les pages, le texte, les signets, les liens, les commentaires et les champs restent tels quels.',
       "Une signature numérique n'est plus valable dans la copie déverrouillée.",
-      "Si le fichier n'avait ni mot de passe ni limites, vous le recevez inchangé.",
-      "Mot de passe oublié ? Demandez-le à l'expéditeur du fichier. Il ne peut pas être déduit du PDF.",
+      "Si le fichier n'avait ni mot de passe ni restrictions, il reste inchangé.",
+      'Mot de passe oublié ? Demandez-le à la personne qui vous a envoyé le fichier.',
     ],
   },
   name: 'Déverrouiller un PDF',
-  summary: "Enlève un mot de passe connu et les limites d'impression.",
+  summary: "Supprimez le mot de passe d'un PDF.",
   keywords: [
     'enlever mot de passe pdf',
     'supprimer mot de passe pdf',

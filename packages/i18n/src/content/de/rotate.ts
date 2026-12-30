@@ -4,45 +4,45 @@ export const rotate: LocalContent = {
   page: {
     title: 'PDF drehen und speichern - kostenlos online',
     description:
-      'Drehen Sie PDF-Seiten um 90°, 180° oder 270°, eine einzelne oder alle, und speichern Sie sie dauerhaft. Kostenlos, ohne Anmeldung, ohne Hochladen.',
+      'Drehen Sie PDF-Seiten um 90°, 180° oder 270°, eine einzelne oder alle, und speichern Sie die PDF. Kostenlos, ohne Anmeldung, ohne Hochladen.',
     h1: 'PDF-Seiten drehen',
     intro:
-      'Drehen Sie eine PDF und speichern Sie sie richtig herum, eine Seite oder alle. Die Qualität ändert sich nicht, und nichts wird hochgeladen.',
+      'Drehen Sie eine Seite oder die ganze Datei richtig herum, und speichern Sie sie so. Die Qualität bleibt gleich.',
     howTo: [
-      'Klicken Sie bei einer Seite auf den Drehknopf. Mehrere wählen Sie vorher aus.',
+      'Klicken Sie bei einer Seite auf das Drehsymbol. Mehrere wählen Sie vorher aus.',
       'Klicken Sie auf „Änderungen speichern“ und laden Sie das Ergebnis herunter.',
     ],
     faq: [
       {
-        question: 'Bleibt die Drehung in der Datei gespeichert?',
+        question: 'Wird die Drehung in der Datei gespeichert?',
         answer:
-          'Ja. Die heruntergeladene PDF-Datei öffnet sich überall richtig herum. Wer in einem Anzeigeprogramm dreht, ändert oft nur die eigene Ansicht.',
+          'Ja. Die heruntergeladene PDF-Datei öffnet sich überall richtig herum. Wer in einem Anzeigeprogramm dreht, ändert oft nur die Ansicht am eigenen Bildschirm.',
       },
       {
         question: 'Leidet beim Drehen die Qualität?',
         answer:
-          'Nein. Nur die Richtung der Seite wird geändert. Text und Bilder bleiben genau, wie sie waren.',
+          'Nein. Nur die Ausrichtung der Seite ändert sich. Text und Bilder bleiben genau, wie sie waren.',
       },
       {
-        question: 'Kann ich einen schiefen Scan gerade rücken?',
+        question: 'Kann ich einen schiefen Scan begradigen?',
         answer:
-          'Nein. Seiten drehen sich nur in Schritten von 90°. Eine Seite, die um ein paar Grad schief liegt, bleibt schief.',
+          'Nein. Gedreht wird nur in Schritten von 90°. Eine Seite, die ein paar Grad schief ist, bleibt schief.',
       },
       {
         question: 'Wird meine Datei hochgeladen?',
         answer:
-          'Nein. Die Seiten werden auf Ihrem Gerät gedreht. Ist die Datei einmal offen, geht das auch ohne Internet.',
+          'Nein. Die Seiten werden auf Ihrem Gerät gedreht. Sobald die Datei geöffnet ist, klappt das auch ohne Internet.',
       },
     ],
     goodToKnow: [
       'Ist keine Seite ausgewählt, drehen „Links drehen“ und „Rechts drehen“ die ganze Datei.',
-      'Braucht die PDF ein Passwort, behält es die neue Datei. Einschränkungen beim Drucken oder Kopieren werden nicht übernommen.',
-      'Geht gut bis etwa 200 MB und 4.000 Seiten am Computer, am Smartphone bis 60 MB.',
-      'Seiten behalten ihre Größe. Eine gedrehte PDF druckt also auf dasselbe Papier.',
+      'Ist die PDF mit einem Passwort geschützt, gilt es auch für die neue Datei. Einschränkungen beim Drucken oder Kopieren werden nicht übernommen.',
+      'Funktioniert gut bis etwa 200 MB und 4.000 Seiten am Computer, am Smartphone bis 60 MB.',
+      'Seiten behalten ihre Größe. Eine gedrehte PDF passt also beim Drucken auf dasselbe Papier.',
     ],
   },
   name: 'Seiten drehen',
-  summary: 'Dreht eine Seite oder die ganze PDF und speichert sie.',
+  summary: 'Seiten drehen und die PDF speichern.',
   keywords: [
     'pdf drehen und speichern',
     'kopfüber',

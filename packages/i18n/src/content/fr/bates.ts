@@ -7,7 +7,7 @@ export const bates: LocalContent = {
       "Ajoutez une numérotation Bates à un ou plusieurs PDF à la fois. Les numéros se suivent d'un fichier à l'autre, avec votre propre préfixe. Gratuit.",
     h1: 'Ajouter une numérotation Bates à des PDF',
     intro:
-      "Donnez à chaque page un numéro unique, comme ABC-000123, sur plusieurs PDF. La liste montre le premier et le dernier de chaque fichier avant de commencer. Rien n'est envoyé sur Internet.",
+      "Donnez à chaque page d'un dossier son propre numéro, comme ABC-000123. Vous voyez le premier et le dernier numéro de chaque fichier avant de commencer.",
     howTo: [
       "Ajoutez vos fichiers et faites-les glisser pour les mettre dans l'ordre.",
       'Indiquez le texte, le premier numéro et le nombre de chiffres.',
@@ -35,14 +35,14 @@ export const bates: LocalContent = {
       },
     ],
     goodToKnow: [
-      "Les numéros suivent l'ordre de la liste. Déplacez un fichier, et son intervalle change aussitôt.",
-      'Avec trois chiffres, 1000 vient après 999. Prenez assez de chiffres dès le début, pour que fichiers et listes se trient bien.',
+      "Les numéros suivent l'ordre de la liste. Si vous déplacez un fichier, son intervalle change aussitôt.",
+      'Avec trois chiffres, 1000 vient après 999. Prévoyez assez de chiffres dès le début, pour que les fichiers et les listes se trient bien.',
       "Les numéros sont du texte qu'on peut rechercher : un éditeur de PDF peut donc les changer. Protégez les fichiers si cela compte.",
       "Le texte et le numéro désignent ensemble une seule page : n'utilisez jamais deux fois un intervalle.",
     ],
   },
   name: 'Numérotation Bates',
-  summary: 'Numérote plusieurs PDF en une seule série.',
+  summary: 'Numérotez plusieurs PDF en une seule série.',
   keywords: [
     'tampon bates',
     'plusieurs pdf',

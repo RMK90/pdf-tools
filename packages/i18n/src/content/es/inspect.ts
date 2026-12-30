@@ -4,10 +4,10 @@ export const inspect: LocalContent = {
   page: {
     title: 'Ver metadatos y datos ocultos de un PDF - online gratis',
     description:
-      'Mira qué guarda un PDF que sus páginas no muestran: metadatos, comentarios, texto oculto, adjuntos y scripts. Guarda una copia sin ellos, gratis.',
+      'Mira qué metadatos, comentarios, texto oculto, adjuntos y scripts contiene un PDF, y quítalos antes de enviarlo. Gratis, sin registro y sin subir nada.',
     h1: 'Ver y quitar los datos ocultos de un PDF',
     intro:
-      'Puedes ver los metadatos de un PDF online y gratis, y también sus comentarios, texto oculto, adjuntos y scripts. Después guardas una copia sin ellos.',
+      'Descubre qué contiene un PDF además de sus páginas: metadatos, comentarios, texto oculto, adjuntos y scripts. Después guarda una copia sin ellos.',
     howTo: [
       'Elige un PDF y lee el informe.',
       'Desmarca lo que quieras conservar y haz clic en Guardar copia limpia.',
@@ -17,7 +17,10 @@ export const inspect: LocalContent = {
         question: '¿Siguen en el archivo las palabras bajo un recuadro negro?',
         answer:
           'Aquí puedes comprobarlo. Si el archivo aún contiene palabras bajo un recuadro o una imagen, el informe las muestra. No encuentra palabras dentro de imágenes ni tapadas solo en parte.',
-        next: { text: 'Para tachar palabras y que desaparezcan de verdad: {page}', tool: 'redact' },
+        next: {
+          text: 'Para eliminar palabras de forma permanente, no solo taparlas: {page}',
+          tool: 'redact',
+        },
       },
       {
         question: '¿Qué no se puede encontrar?',
@@ -27,12 +30,12 @@ export const inspect: LocalContent = {
       {
         question: '¿Sirve para saber si un PDF tiene virus?',
         answer:
-          'No, esto no es una revisión de virus. Muestra lo que un archivo contiene y puede hacer, como scripts y enlaces, pero no si causan daños. Nada sale de tu dispositivo.',
+          'No, esto no es una revisión de virus. Muestra lo que un archivo contiene y puede hacer, como scripts y enlaces, pero no si causan daños.',
       },
       {
         question: '¿Cómo quito nombres que todos pueden ver?',
         answer: 'Esta herramienta no toca las palabras visibles.',
-        next: { text: 'Para eliminarlas del todo: {page}', tool: 'redact' },
+        next: { text: 'Para eliminarlas de forma permanente: {page}', tool: 'redact' },
       },
       {
         question: '¿Se sube mi archivo?',
@@ -41,14 +44,14 @@ export const inspect: LocalContent = {
     ],
     goodToKnow: [
       'El texto oculto puede ser blanco, estar bajo una forma, fuera de la página o en una capa oculta. Haz clic en las palabras para ver dónde.',
-      'Las páginas se ven igual, salvo donde se quitaron comentarios, respuestas o texto pálido. Si algo más fuera a cambiar, no recibes archivo.',
+      'Las páginas se ven igual, salvo donde se quitaron comentarios, respuestas o texto pálido. Si algo más fuera a cambiar, no se crea el archivo.',
       'Los marcadores y las etiquetas para lectores de pantalla se conservan. Pueden repetir palabras de las páginas.',
       'Los enlaces web, las respuestas de formularios y el texto que permite buscar en escaneos se conservan si no los marcas.',
       'La firma digital siempre se elimina, porque la copia ya no es el archivo firmado.',
     ],
   },
   name: 'Ver datos ocultos',
-  summary: 'Mira qué guarda un PDF además de sus páginas, y quítalo.',
+  summary: 'Encuentra y elimina los datos ocultos de un PDF.',
   keywords: [
     'ver metadatos pdf online gratis',
     'metadatos',

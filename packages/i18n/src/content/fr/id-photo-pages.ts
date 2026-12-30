@@ -7,9 +7,9 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
     description:
       "Recadrez une photo au format photo d'identité, 35 x 45 mm ou celui d'un autre pays. Choisissez le document et enregistrez. Gratuit, sans envoi.",
     h1: "Recadrer une photo au format photo d'identité",
-    summary: 'Pour papiers, visas et formulaires, en millimètres ou en pixels exacts.',
+    summary: 'Recadrez une photo pour un passeport, un visa ou une carte.',
     intro:
-      "Pour un CV, une carte d'étudiant, un visa ou un club : choisissez le pays et le document, déplacez le cadre et enregistrez votre photo d'identité en ligne, au bon format.",
+      'Choisissez le pays et le document, ou une taille comme 35 x 45 mm. Déplacez le cadre, et la photo est enregistrée exactement à cette taille.',
     howTo: [
       'Ajoutez une photo, puis choisissez le pays et le document.',
       'Déplacez le cadre pour que la tête soit entre les lignes.',
@@ -24,7 +24,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
     ],
     details: {
       heading: "Format photo d'identité : ce que demandent les administrations",
-      note: "Lu dans les documents de chaque administration en décembre 2026. « Formats par pays », au-dessus de l'outil, mène aux autres pays et régions.",
+      note: "Lu dans les documents de chaque administration en décembre 2026. « Formats par pays », au-dessus de l'outil, donne accès aux autres pays et régions.",
       items: [
         {
           name: "France, carte d'identité et passeport",
@@ -71,9 +71,9 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
       },
     ],
     goodToKnow: [
-      "Les deux lignes montrent seulement où va la tête. L'outil ne regarde pas le visage.",
+      "Les deux lignes montrent seulement où va la tête. L'outil n'analyse pas le visage.",
       "Sous « Plus d'options », tapez les dimensions de votre formulaire, un poids minimal et maximal, ou recadrez une signature.",
-      "Vous recevez un JPG, sans le lieu ni les données de l'appareil.",
+      "Vous obtenez un JPG, sans le lieu ni les données de l'appareil.",
     ],
   },
   'us-visa': {
@@ -82,7 +82,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
       'Photo de visa américain au format 2 x 2 pouces ou 600 x 600 pixels : placez la tête entre les lignes et gardez un fichier sous 240 Ko. Gratuit.',
     h1: 'Recadrer une photo pour un visa américain',
     intro:
-      'Le format de la photo pour un visa américain est carré : 2 x 2 pouces, soit environ 5 x 5 cm. Ajoutez la vôtre et enregistrez-la pour le papier ou pour le formulaire DS-160.',
+      'Recadrez votre photo en 2 x 2 pouces (environ 5 x 5 cm) pour le papier, ou en 600 x 600 pixels pour le formulaire DS-160. Deux lignes indiquent la taille que la tête doit avoir.',
     howTo: [
       'Ajoutez une photo sur fond blanc.',
       'Placez la tête entre les deux lignes.',
@@ -98,7 +98,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
           text: '51 x 51 mm, avec 25 à 35 mm du menton au sommet du crâne. Le fond est blanc ou presque blanc.',
         },
         {
-          name: 'Avec le DS-160',
+          name: 'Formulaire en ligne DS-160',
           text: 'Un JPG carré de 600 x 600 à 1200 x 1200 pixels et de 240 Ko au plus. La tête occupe 50 à 69 % de la hauteur.',
         },
         {
@@ -133,7 +133,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
       },
     ],
     goodToKnow: [
-      "Une photo de moins de 600 pixels doit être agrandie et devient floue. Prenez l'original de l'appareil.",
+      "Une photo de moins de 600 pixels doit être agrandie et devient floue. Utilisez l'original de l'appareil.",
       'Coupez le filtre de beauté du téléphone avant de prendre la photo.',
       'Pour le papier, « Planche à imprimer » sous le résultat place six photos sur un tirage de 4 x 6 pouces. Imprimez à 100 %, sans bordure.',
     ],

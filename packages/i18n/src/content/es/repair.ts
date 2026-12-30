@@ -7,10 +7,10 @@ export const repair: LocalContent = {
       'Repara un PDF dañado o que no se abre, y mira qué páginas se recuperaron. Gratis, sin registro y en tu navegador, sin subir el archivo.',
     h1: 'Reparar un PDF',
     intro:
-      'Cuando un PDF no se abre, muchas veces parte de él sigue ahí. Aquí se buscan sus páginas, se pasan a un archivo nuevo y ves qué falta. No se sube nada.',
+      'Recupera lo que todavía se puede leer de un PDF que no se abre. Las páginas se guardan en un archivo nuevo, y ves qué falta.',
     howTo: [
       'Haz clic en Reparar PDF.',
-      'Mira qué páginas volvieron y si alguna está vacía.',
+      'Mira qué páginas se recuperaron y si alguna está vacía.',
       'Descarga el archivo nuevo y guarda de momento el dañado.',
     ],
     faq: [

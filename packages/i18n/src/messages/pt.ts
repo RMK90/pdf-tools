@@ -183,8 +183,8 @@ export const pt = {
     'As páginas {pages} não têm texto. Estão vazias ou foram escaneadas.',
   ),
   'text.unreadable': plural(
-    'O arquivo não informa a que letra corresponde {count} dos caracteres. No lugar dele aparece um quadrado ou um ponto de interrogação.',
-    'O arquivo não informa a que letras correspondem {count} dos caracteres. No lugar deles aparecem quadrados ou pontos de interrogação.',
+    'O PDF não identifica {count} dos caracteres. No lugar dele aparece um quadrado ou um ponto de interrogação.',
+    'O PDF não identifica {count} dos caracteres. No lugar deles aparecem quadrados ou pontos de interrogação.',
   ),
   'text.all': 'Texto',
   'text.beginning': 'Começo do texto',
@@ -373,7 +373,7 @@ export const pt = {
   'size.unchanged': 'Este arquivo não pode ficar menor. Você o recebe sem mudanças, com {before}.',
   'size.onlyMetadata':
     'Este arquivo não pode ficar menor. O título, o autor e outros metadados foram removidos. Agora ele tem {after}.',
-  'size.reached': 'Cabe em {target}.',
+  'size.reached': 'Dentro do seu limite de {target}.',
   'size.unreached': '{after} é o mínimo para este arquivo. Você pediu {target}.',
   'size.asPictures': 'Transformar as páginas em imagens para reduzir mais',
   'size.asPicturesLoses':
@@ -403,7 +403,7 @@ export const pt = {
   'error.unwritable-format':
     'Este navegador não consegue salvar imagens neste formato. Escolha JPG ou PNG.',
   'error.still-there':
-    'Você não recebe um arquivo: uma verificação encontrou algo que deveria ter sido removido. Seu original não mudou.',
+    'Nenhum arquivo foi criado: uma verificação encontrou algo que deveria ter sido removido. Seu original não mudou.',
   'error.unsupported-file': 'Este tipo de arquivo não é compatível.',
   'error.encrypted-needs-password': 'Um dos arquivos precisa da senha primeiro.',
   'error.too-large':
@@ -412,7 +412,7 @@ export const pt = {
   'error.engine-failure': 'Algo deu errado. Tente de novo.',
   'redact.needsOne': 'Desenhe pelo menos uma tarja.',
   'redact.hint':
-    'Desenhe uma tarja sobre tudo o que quiser remover. Uma letra, um comentário ou um campo de formulário sai inteiro, mesmo que a tarja só encoste nele. Marcadores, tags para leitores de tela, anexos e metadados são removidos do arquivo todo.',
+    'Desenhe uma tarja sobre tudo o que quiser remover. Uma letra, um comentário ou um campo de formulário é removido por inteiro, mesmo que a tarja só encoste nele. Marcadores, tags para leitores de tela, anexos e metadados são removidos do arquivo todo.',
   'redact.draw': 'Desenhar',
   'redact.scroll': 'Mover',
   'redact.mode': 'Modo',
@@ -446,36 +446,33 @@ export const pt = {
   'redact.changed': 'Algo fora das tarjas também teria mudado.',
   'redact.advice':
     'Converta as páginas para imagens, crie um PDF com elas e aplique as tarjas nele. Seu original não muda.',
-  'inspect.wait': 'Primeiro, as páginas são examinadas.',
-  'inspect.nothing': 'Nada está marcado para remover.',
+  'inspect.wait': 'Espere até que todas as páginas sejam examinadas.',
+  'inspect.nothing': 'Marque pelo menos um item para remover.',
   'inspect.looking': 'Examinando a página {page} de {total}',
-  'inspect.count': plural(
-    '{count} coisa neste arquivo que as páginas não mostram',
-    '{count} coisas neste arquivo que as páginas não mostram',
-  ),
+  'inspect.count': plural('{count} item oculto encontrado', '{count} itens ocultos encontrados'),
   'inspect.none': plural(
-    'Procuramos {count} coisa e não a encontramos',
-    'Procuramos {count} coisas e não encontramos nenhuma',
+    'Procuramos {count} tipo de dados ocultos e não encontramos nenhum',
+    'Procuramos {count} tipos de dados ocultos e não encontramos nenhum',
   ),
   'inspect.signed': 'Este arquivo tem assinatura digital. A cópia não terá, porque foi alterada.',
   'inspect.kinds': 'O que foi encontrado',
-  'inspect.people': 'O que pode dizer algo sobre pessoas',
+  'inspect.people': 'Dados pessoais',
   'inspect.actions': 'O que o arquivo pode fazer',
   'inspect.hard': 'Difícil de ver',
   'inspect.hardNote':
-    'Estas palavras estão nas páginas, mas são muito claras ou muito pequenas. O limite é uma estimativa nossa.',
-  'inspect.more': 'Raramente interessa',
+    'Estas palavras estão nas páginas, mas são muito claras ou muito pequenas. Os limites são uma estimativa nossa.',
+  'inspect.more': 'Pouco importante',
   'inspect.whatWe': 'O que procuramos',
   'inspect.cannot': 'O que não dá para encontrar aqui',
   'inspect.cannot.pictures': 'Palavras ou dados dentro de imagens',
-  'inspect.cannot.attachments': 'O conteúdo de um arquivo anexado',
+  'inspect.cannot.attachments': 'O conteúdo dos arquivos anexados',
   'inspect.cannot.covered': 'Palavras cobertas só em parte, e imagens debaixo de um retângulo',
   'inspect.cannot.labels':
     'Marcadores e tags para leitores de tela: continuam no arquivo e podem repetir palavras das páginas',
   'inspect.cannot.harm': 'Se um script ou link causa danos',
   'inspect.cannot.other': 'Tudo o que não está na lista acima',
   'inspect.versions': 'Versões anteriores do arquivo',
-  'inspect.versionsNote': 'A cópia nunca as tem.',
+  'inspect.versionsNote': 'A cópia não as contém.',
   'inspect.coveredNote': 'Estas palavras não aparecem, mas ainda podem ser copiadas.',
   'inspect.commentsNote': 'Sem eles, estas páginas mudam de aparência.',
   'inspect.scanNote':
@@ -503,7 +500,7 @@ export const pt = {
   'inspect.leftBy': 'Na página {page}, isto não pôde ser removido por completo: {kind}.',
   'inspect.changedBy': 'Sem isto, a página {page} teria mudado de aparência: {kind}.',
   'inspect.changedFile': 'As páginas teriam mudado.',
-  'inspect.advice': 'Remova menos coisas e tente de novo. Seu original não foi alterado.',
+  'inspect.advice': 'Remova menos itens e tente de novo. Seu original não foi alterado.',
   'inspect.keepNote': 'Você pode salvar uma cópia que mantém isso. Seu original não foi alterado.',
   'inspect.keep': 'Salvar uma cópia que mantém isso',
   'inspect.name.creator': 'Criado com',
@@ -617,7 +614,7 @@ export const pt = {
   'text.edit': 'Editar texto',
   'text.keys': 'Enter edita o texto.',
   'text.item': 'Texto: {text}',
-  'text.typing': 'Digite seu texto. Esc termina.',
+  'text.typing': 'Digite seu texto. Aperte Esc para terminar.',
   'text.tooMany': 'Um arquivo aceita até {count} itens. Remova um para adicionar outro.',
   'text.full': 'Uma caixa de texto aceita até {count} caracteres. Adicione outra para continuar.',
   'text.needsOne': 'Adicione um texto ou uma marca primeiro.',

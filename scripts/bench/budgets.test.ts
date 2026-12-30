@@ -1,5 +1,15 @@
 import { expect, test } from 'vitest';
-import { budgets, medianBy, mobileBudgets, overBudget, withinBudget } from './budgets.ts';
+import {
+  budgets,
+  medianBy,
+  mobileBudgets,
+  overBudget,
+  slowShare,
+  untilDecided,
+  whatComesBack,
+  withinBudget,
+  type Measured,
+} from './budgets.ts';
 
 test('the budgets of SPECS 5.3, for desktop', () => {
   expect(budgets).toEqual({
@@ -54,4 +64,60 @@ test('a run that compared nothing says so, and not that all is within the budget
   const unknown = { ...memory, value: undefined };
   expect(withinBudget([memory, unknown])).toMatch(/^All 1 measurement/);
   for (const none of [[], [unknown]]) expect(withinBudget(none)).toMatch(/^Nothing was compared/);
+});
+
+test('on a slower computer a frame may take longer by the factor, and as few may be slow as anywhere', () => {
+  // WebKit in the weekly run of 28 December 2026: 34 of 73 frames took a little over 50 ms.
+  const uneven = [...Array<number>(39).fill(45), ...Array<number>(33).fill(60), 170];
+  expect(slowShare(uneven)).toBeCloseTo(34 / 73);
+  expect(slowShare(uneven, 4)).toBe(0);
+  const share = (gaps: readonly number[]): Measured => ({
+    what: 'WebKit, share of slow frames',
+    value: slowShare(gaps),
+    whenSlower: slowShare(gaps, 4),
+    budget: budgets.slowFrameShare,
+  });
+  expect(overBudget([share(uneven)], 4)).toEqual([]);
+  expect(overBudget([share(uneven)])).toHaveLength(1);
+  // Frames that really stand still are found on every computer, and six in a hundred are too many.
+  const stands = [...Array<number>(94).fill(45), ...Array<number>(6).fill(230)];
+  expect(overBudget([share(stands)], 4)).toEqual([
+    'WebKit, share of slow frames: 0.06 is over the budget of 0.05',
+  ]);
+});
+
+test('what comes back in a second run counts, and what came once does not', () => {
+  expect(whatComesBack([321, 82])).toBe(82);
+  expect(whatComesBack([321, 82, 340])).toBe(321);
+  expect(whatComesBack([90])).toBe(90);
+  expect(whatComesBack([])).toBeUndefined();
+});
+
+test('only a step over its budget is measured again, and a third run decides where two disagree', async () => {
+  const judged = async (stalls: readonly number[], slower = 1) => {
+    const { runs, measured } = await untilDecided(
+      (run) => Promise.resolve(stalls[run] ?? 0),
+      (stall) => [{ what: 'stall (ms)', value: stall, budget: 100 }],
+      slower,
+    );
+    return { runs: runs.length, over: overBudget(measured, slower) };
+  };
+  expect(await judged([90, 110])).toEqual({ runs: 1, over: [] });
+  expect(await judged([321, 82, 80])).toEqual({ runs: 3, over: [] });
+  const over = (stall: number) => [`stall (ms): ${String(stall)} is over the budget of 100`];
+  expect(await judged([110, 107])).toEqual({ runs: 2, over: over(107) });
+  expect(await judged([321, 82, 310])).toEqual({ runs: 3, over: over(310) });
+  // Four times the budget is what a slower computer is held to, so nothing is left to decide.
+  expect(await judged([321, 82], 4)).toEqual({ runs: 1, over: [] });
+});
+
+test('what a slower computer is judged by has to come back too', async () => {
+  const shares = [0.2, 0.01, 0.02];
+  const { runs, measured } = await untilDecided(
+    (run) => Promise.resolve(shares[run] ?? 0),
+    (share) => [{ what: 'slow frames', value: 0.5, whenSlower: share, budget: 0.05 }],
+    4,
+  );
+  expect(runs).toHaveLength(3);
+  expect(measured).toEqual([{ what: 'slow frames', value: 0.5, whenSlower: 0.02, budget: 0.05 }]);
 });

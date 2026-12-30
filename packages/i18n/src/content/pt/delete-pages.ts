@@ -7,7 +7,7 @@ export const deletePages: LocalContent = {
       'Exclua páginas de um PDF e salve o resto em um arquivo novo. Clique nas que não quer mais ou digite os números. Grátis e sem cadastro.',
     h1: 'Excluir páginas de um PDF',
     intro:
-      'Clique nas páginas de que não precisa e receba um PDF novo sem elas. Seu original não muda e nada é enviado.',
+      'Clique nas páginas que você não quer e salve o resto em um arquivo novo. Seu original não muda.',
     howTo: [
       'Clique nas páginas que quer excluir, ou digite: 2, 4-6.',
       'Clique em Excluir páginas e baixe.',
@@ -21,7 +21,7 @@ export const deletePages: LocalContent = {
       {
         question: 'Como removo as páginas em branco?',
         answer:
-          'Clique em cada uma. Elas não são detectadas sozinhas, porque uma página que parece vazia pode ter um carimbo ou uma anotação.',
+          'Clique em cada uma. Elas não são detectadas automaticamente, porque uma página que parece vazia pode ter um carimbo ou uma anotação.',
       },
       {
         question: 'Os números impressos nas páginas mudam?',
@@ -35,14 +35,14 @@ export const deletePages: LocalContent = {
       },
     ],
     goodToKnow: [
-      'Marcadores e links que levam a uma página excluída saem com ela.',
+      'Marcadores e links que levam a uma página excluída também são removidos.',
       'Precisa sobrar pelo menos uma página.',
-      'Se o PDF precisa de senha, o arquivo novo continua com ela. Os limites para imprimir ou copiar não passam para ele.',
+      'Se o PDF precisa de senha, o arquivo novo continua com ela. Os limites para imprimir ou copiar não são mantidos.',
       'Funciona bem até cerca de 200 MB e 4.000 páginas em um computador, ou 60 MB em um celular.',
     ],
   },
   name: 'Excluir páginas',
-  summary: 'Remove as páginas de que você não precisa.',
+  summary: 'Remova páginas de um PDF.',
   keywords: ['remover páginas pdf', 'apagar páginas', 'deletar', 'eliminar', 'páginas em branco'],
   labels: {
     start: 'Excluir páginas',

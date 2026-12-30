@@ -14,6 +14,8 @@ export interface LooseText extends TextLayout {
   readonly isLoose: true;
   readonly spans: readonly Span[];
   readonly places: readonly PlacedTab[];
+  /** In the cell of a table: it runs up or down the page. Its box is that on the page, and its lines are not. */
+  readonly turn?: 90 | 270;
   /** Where the text begins after the label of an item. */
   readonly textBox?: Box;
 }

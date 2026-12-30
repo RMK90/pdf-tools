@@ -4,46 +4,46 @@ export const zip: LocalContent = {
   page: {
     title: 'PDF to ZIP free - zip files online, with a password',
     description:
-      'Change a PDF to ZIP, or put any files into one. Add a password, or make the ZIP fit in one email. Free, no sign-up, and nothing is uploaded.',
+      'Convert PDFs to a ZIP, or zip any other files. Add a password, or make the ZIP fit in one email. Free, no sign-up, and nothing is uploaded.',
     h1: 'PDF to ZIP',
     intro:
-      'Zip files online: PDFs, photos, documents or anything else become one ZIP. Give it a password, or have it made small enough for an email.',
+      'Put PDFs, photos and any other files into one ZIP. Add a password, or have the files made small enough for one email.',
     howTo: [
       'Add your files, of any kind.',
-      'Pick a password if you need one.',
+      'Choose a password if you need one.',
       'Click Create ZIP and download it.',
     ],
     faq: [
       {
         question: "What can't it do?",
         answer:
-          "A ZIP alone hardly makes PDFs or photos smaller, as they're compressed already. And a password alone doesn't hide file names. For that, tick “Hide the names too”.",
+          "Zipping hardly shrinks PDFs and photos, because they're already compressed. And a password doesn't hide the file names, unless you tick “Hide file names too”.",
       },
       {
-        question: 'Which password should I pick?',
+        question: 'Which programs open a ZIP with a password?',
         answer:
-          "Strong (AES-256) for anything private. Windows doesn't open it by itself, so the other person needs a program such as 7-Zip. Weak opens in Windows 10, but it can be cracked.",
+          "On Windows, a program such as 7-Zip: Windows itself can't open it. On a phone, an app. A Mac may need a program such as Keka. The Unzip tool on this site opens it too.",
       },
       {
         question: 'How do I create a ZIP file to send via email?',
         answer:
-          "Under “More options”, pick the limit of your mail. PDFs and photos lose image quality until the ZIP fits. If it can't fit, no file is changed, and you can get several ZIPs.",
+          "Under “More options”, choose the size limit of your email. PDFs and photos lose image quality until the ZIP fits. If it can't fit, no file is changed, and you can create several ZIPs.",
       },
       {
         question: 'Are my files uploaded?',
-        answer: 'No. The ZIP is made on your device, and the password never leaves it.',
+        answer: 'No. The ZIP is created on your device, and the password never leaves it.',
       },
     ],
     goodToKnow: [
-      'Mail can make attachments 37% larger on the way. So for an email of 25 MB, the ZIP gets at most 18.2 MB.',
-      'On a phone, a ZIP with a strong password needs an app. On a Mac, it may need a program such as Keka.',
-      "Hidden data can be removed from PDFs, JPG, PNG and WebP. Word files, videos and others aren't looked at.",
-      'Files with the same name get a number, like report (2).pdf.',
+      'Email can make attachments 37% larger on the way. So for a limit of 25 MB, the ZIP is 18.2 MB at most.',
+      "A password can have up to 99 English letters, digits and symbols. Programs don't agree on other letters.",
+      "Hidden data can be removed from PDFs, JPG, PNG and WebP. Word files, videos and others aren't checked.",
+      'Duplicate names get a number, like report (2).pdf.',
       "Up to 1,000 files and 500 MB at once. Folders can't be added, only the files in them.",
     ],
   },
   name: 'Create ZIP',
-  summary: 'Put files of any kind into one ZIP, small enough for an email.',
+  summary: 'Put files into one ZIP.',
   keywords: [
     'zip files online',
     'create zip file to send via email',
@@ -60,14 +60,13 @@ export const zip: LocalContent = {
     options: {
       password: {
         label: 'Password',
-        choices: { none: 'No password', strong: 'Strong password', weak: 'Weak password' },
+        choices: { none: 'No password', aes: 'Password' },
         hints: {
           none: 'Anyone can open it.',
-          strong: "AES-256. Windows doesn't open it by itself: it takes a program such as 7-Zip.",
-          weak: "Opens in Windows 10 by itself, and Windows 11 may refuse it. It can be cracked, so it's not for private files.",
+          aes: 'AES-256. To open it, Windows needs a program such as 7-Zip, and a phone needs an app.',
         },
       },
-      hideNames: { label: 'Hide the names too' },
+      hideNames: { label: 'Hide file names too' },
       email: {
         label: 'Fit in one email',
         choices: {
@@ -78,80 +77,78 @@ export const zip: LocalContent = {
           other: 'Another size',
         },
       },
-      megabytes: { label: 'Size of the email in MB' },
+      megabytes: { label: 'Email size limit in MB' },
       thinScans: {
         label: 'Let scans go below 120 pixels per inch, which can make small print hard to read',
       },
-      clean: { label: 'First remove hidden data from PDFs and camera data from photos' },
+      clean: { label: 'Remove hidden data from PDFs and camera data from photos' },
     },
     says: {
       folder: "This is a folder, or it can't be read. Add the files themselves.",
-      letters: 'Use only English letters, digits and signs, at most 99.',
-      leftTitle: 'Some files still have their hidden data',
-      leftWhy: "Nothing is packed yet. Hidden data couldn't be removed from these files:",
+      letters: 'Use only English letters, digits and symbols, 99 at most.',
+      leftTitle: 'Some files still have hidden data',
+      leftWhy: "No ZIP has been created yet. Hidden data couldn't be removed from these files:",
       'why-locked': 'It needs a password to open.',
-      'why-signed': 'It has a digital signature, which a changed copy would lose.',
-      'why-kind': "This kind of image can't be done here.",
-      'why-refused': 'No copy without hidden data could be made.',
+      'why-signed': 'It has a digital signature, which would be lost.',
+      'why-kind': "This image format isn't supported here.",
+      'why-refused': "A copy without hidden data couldn't be created.",
       leaveOut: { one: 'Leave this file out', other: 'Leave these files out' },
-      asTheyAre: { one: 'Pack it as it is', other: 'Pack them as they are' },
-      packed: { one: '{count} file, {size} in all', other: '{count} files, {size} in all' },
+      asTheyAre: { one: 'Add it unchanged', other: 'Add them unchanged' },
+      packed: { one: '{count} file, {size} in total', other: '{count} files, {size} in total' },
       'opens-none': 'Windows, macOS, iPhone and Android open it without another program.',
-      'opens-strong':
-        'With a strong password. Windows needs a program such as 7-Zip to open it, and a phone needs an app.',
-      'opens-weak':
-        "With a weak password. Windows 10 and macOS open it by themselves. It can be cracked, so don't rely on it.",
-      fits: 'It fits in an email of {limit}.',
+      'opens-aes':
+        'It has a password (AES-256). To open it, Windows needs a program such as 7-Zip, and a phone needs an app.',
+      fits: 'It fits the email limit of {limit}.',
       tooLarge:
-        "It doesn't fit in an email of {limit}. For that it can have {room}, and it has {size}. Send fewer files at once.",
+        "It doesn't fit the email limit of {limit}. The ZIP is {size}, and {room} is the most that fits. Send fewer files at once.",
       smaller: { one: '{count} file was made smaller', other: '{count} files were made smaller' },
       change: '{before} to {after}, {saving} smaller',
       nothingSmaller: 'No file had to be made smaller.',
       noneSmaller: 'No file was made smaller.',
       cleaned: {
-        one: '{count} PDF or image was checked, and hidden data found in it was removed.',
-        other: '{count} PDFs and images were checked, and hidden data found in them was removed.',
+        one: '{count} PDF or image was checked, and the hidden data found was removed.',
+        other: '{count} PDFs and images were checked, and the hidden data found was removed.',
       },
       others: {
-        one: "{count} other file wasn't looked at. It can still hold hidden data.",
-        other: "{count} other files weren't looked at. They can still hold hidden data.",
+        one: "{count} other file wasn't checked. It may still have hidden data.",
+        other: "{count} other files weren't checked. They may still have hidden data.",
       },
-      packedAsTheyWere: 'Packed with their hidden data',
+      packedAsTheyWere: 'Added with their hidden data',
       wereLeftOut: 'Left out',
       twoSteps:
-        'The names are hidden. It opens in two steps: take out the ZIP inside with the password, then open that one.',
+        'The file names are hidden. To open it, extract the ZIP inside with the password, then open that one.',
       sizeTitle: "It doesn't fit in one email",
       sizeWhy:
-        'Nothing is packed yet, and no file was made smaller. For an email of {limit}, a ZIP can have {room}. With every file at its smallest it would have {least}.',
+        'No ZIP has been created yet, and no file has been changed. For an email limit of {limit}, {room} is the most that fits. Even with every file at its smallest, the ZIP would be {least}.',
       tooLargeAlone: {
-        one: "This file is too large for an email by itself, even at its smallest. More ZIPs don't help it, so it stays out of them:",
+        one: "This file is too large for an email, even at its smallest. Several ZIPs don't help, so it would be left out:",
         other:
-          "These files are too large for an email by themselves, even at their smallest. More ZIPs don't help them, so they stay out:",
+          "These files are too large for an email, even at their smallest. Several ZIPs don't help, so they would be left out:",
       },
       mustShrink: {
-        one: 'For ZIPs that fit, this file has to be made smaller:',
-        other: 'For ZIPs that fit, these files have to be made smaller:',
+        one: 'To fit in an email, this file has to be made smaller:',
+        other: 'To fit in an email, these files have to be made smaller:',
       },
       scansKept:
         'Scans keep at least 120 pixels per inch. You can change that under “More options”.',
       sendSeveral: {
-        one: 'Make {count} ZIP for email',
-        other: 'Make {count} ZIPs, one for each email',
+        one: 'Create {count} ZIP for email',
+        other: 'Create {count} ZIPs, one per email',
       },
-      sendOne: { one: 'Pack it as it is, {size}', other: 'Pack all in one ZIP, {size}' },
+      sendOne: { one: 'Add it unchanged, {size}', other: 'Create one ZIP anyway, {size}' },
       severalDone: { one: 'Your ZIP is ready', other: 'Your {count} ZIPs are ready' },
       eachFits: {
-        one: 'It fits in an email of {limit}.',
-        other: 'Each ZIP fits in an email of {limit}. Send one with each.',
+        one: 'It fits the email limit of {limit}.',
+        other: 'Each ZIP fits the email limit of {limit}. Send one per email.',
       },
       stayedOut: {
-        one: "Not in a ZIP, as it's too large for an email",
-        other: "Not in a ZIP, as they're too large for an email",
+        one: "Left out, because it's too large for an email",
+        other: "Left out, because they're too large for an email",
       },
       changeScans:
         '{before} to {after}, {saving} smaller. Its scans now have {dpi} pixels per inch.',
       saveAll: { one: 'Save the ZIP', other: 'Save all {count} ZIPs' },
-      mayAsk: 'Your browser may ask whether several downloads are allowed.',
+      mayAsk: 'Your browser may ask you to allow several downloads.',
       oneOf: 'files {number} of {total}.zip',
     },
   },

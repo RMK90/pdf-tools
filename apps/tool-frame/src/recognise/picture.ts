@@ -153,3 +153,76 @@ export function evenLight({ width, height, dots }: Grey, dpi: number): Grey {
   }
   return { width, height, dots: even };
 }
+
+/** Print that is paler than this after "evenLight" is made darker: nothing that looks for ink sees it. */
+const PALE = 140;
+/** What the middle of its ink becomes. */
+const DARK = 30;
+/** With more noise the dots are first made the mean of what is around them. */
+const NOISY = 3;
+/** So many times darker than the noise of the paper, a dot is print. */
+const OVER_NOISE = 5;
+/** What of the paper is darker than its middle by so many times the noise is white too. */
+const CLEAN = 4;
+/** Print that stands out less from the noise is left as it is: the engine would take noise for letters. */
+const STANDS_OUT = 12;
+/** Fewer squares of a twelfth of an inch are specks, no print. */
+const LEAST_PRINT = 20;
+
+/**
+ * Pale grey print on grey paper: the engine finds no line of it, and all that looks for ink sees none. So
+ * its ink becomes dark and its paper white. Undefined for a page whose print is dark enough, which is
+ * nearly every one, and for one without print.
+ */
+export function darkened(even: Grey, dpi: number): Grey | undefined {
+  const seen = inkOf(even, dpi);
+  const picture = seen.noise > NOISY ? softened(even) : even;
+  const { paper, noise, ink, print } = picture === even ? seen : inkOf(picture, dpi);
+  if (print < LEAST_PRINT || ink < PALE || paper - ink < STANDS_OUT * noise) return undefined;
+  const by = (255 - DARK) / (paper - CLEAN * noise - ink);
+  const levels = Uint8Array.from({ length: 256 }, (_, value) =>
+    Math.min(255, Math.max(0, DARK + (value - ink) * by)),
+  );
+  return { ...picture, dots: picture.dots.map((value) => levels[value] ?? 255) };
+}
+
+/** How dark the print of an even page is, how bright its paper, and how rough. */
+function inkOf({ width, height, dots }: Grey, dpi: number) {
+  const side = Math.max(4, Math.round(dpi / 12));
+  const squares: { darkest: number; mean: number; rough: number }[] = [];
+  for (let top = 0; top + side <= height; top += side)
+    for (let left = 0; left + side <= width; left += side) {
+      let [darkest, sum, steps] = [255, 0, 0];
+      for (let y = top; y < top + side; y++)
+        for (let at = y * width + left; at < y * width + left + side; at++) {
+          const value = dots[at] ?? 255;
+          if (value < darkest) darkest = value;
+          sum += value;
+          steps += Math.abs(value - (dots[at + 1] ?? value));
+        }
+      squares.push({ darkest, mean: sum / side ** 2, rough: steps / side ** 2 });
+    }
+  const middle = (values: readonly number[]) =>
+    values.toSorted((a, b) => a - b)[Math.floor(values.length / 2)] ?? 255;
+  const paper = middle(squares.map(({ mean }) => mean));
+  const noise = middle(squares.map(({ rough }) => rough));
+  const print = squares.filter(({ darkest }) => darkest < paper - 15 - OVER_NOISE * noise);
+  return { paper, noise, print: print.length, ink: middle(print.map(({ darkest }) => darkest)) };
+}
+
+/** Each dot the mean of itself and the eight around it, the nearer ones counting for more. */
+function softened({ width, height, dots }: Grey): Grey {
+  const across = new Uint16Array(dots.length);
+  for (let y = 0; y < height; y++)
+    for (let x = 0, at = y * width; x < width; x++, at++) {
+      const own = dots[at] ?? 0;
+      const [before, after] = [x > 0 ? dots[at - 1] : own, x < width - 1 ? dots[at + 1] : own];
+      across[at] = (before ?? own) + 2 * own + (after ?? own);
+    }
+  const soft = new Uint8Array(dots.length);
+  for (let at = 0; at < dots.length; at++) {
+    const own = across[at] ?? 0;
+    soft[at] = ((across[at - width] ?? own) + 2 * own + (across[at + width] ?? own)) / 16;
+  }
+  return { width, height, dots: soft };
+}

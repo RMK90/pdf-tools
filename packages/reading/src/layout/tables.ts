@@ -8,9 +8,10 @@ import { medianOf } from './figures.ts';
 import { nearestGroups } from './free-tables.ts';
 import type { Grid, GridTable } from './grids.ts';
 import type { Later } from './later.ts';
-import { groupOf, isInk, type Line, type RowGroup } from './lines.ts';
+import { groupOf, isInk, lettersIn, type Line, type RowGroup } from './lines.ts';
+import { looseOf, type LooseText } from './loose-text.ts';
 import { paragraphsOf, partsBelow } from './paragraphs.ts';
-import { around, holdsBox, type PlacedPicture } from './parts.ts';
+import { around, holdsBox, turned, type PlacedPicture } from './parts.ts';
 
 export const pictureBlock = ({ picture, box, description, turn }: PlacedPicture): PictureBlock => ({
   kind: 'picture',
@@ -36,9 +37,21 @@ function inCell(
 }
 /** The blocks of text that runs another way than the page, such as a name that stands upright. */
 const turnedBlocks = (groups: readonly (readonly Line[])[]): Cell['blocks'] =>
-  groups.flatMap((lines) =>
-    lines.length === 0 ? [] : inCell(asOne(lines), around(lines.map(({ box }) => box)), true, []),
-  );
+  groups.flatMap((lines) => {
+    if (lines.length === 0) return [];
+    const by = lettersIn(lines[0] as Line)[0]?.letter.turn ?? 0;
+    return inCell(asOne(lines), around(lines.map(({ box }) => box)), true, []).map((block) => {
+      const loose =
+        block.kind === 'heading' || block.kind === 'paragraph' ? looseOf(block) : undefined;
+      if (loose === undefined) return block;
+      const way = ((Math.round(by) % 360) + 360) % 360;
+      const layout: LooseText = {
+        ...{ ...loose, box: turned(loose.box, by) },
+        ...(way === 90 || way === 270 ? { turn: way } : {}),
+      };
+      return { ...block, layout };
+    });
+  });
 /** A group for each way in which it runs. */
 export const turnedGroups = (clusters: readonly Cluster[], isRtlPage: boolean): RowGroup[] =>
   [...Map.groupBy(clusters, ({ letter }) => letter.turn).values()].map((own) =>

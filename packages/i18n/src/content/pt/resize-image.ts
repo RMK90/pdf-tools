@@ -13,7 +13,7 @@ const variant = (amount: number, unit: SizeUnit): PageContent => {
   return {
     title: `Comprimir imagem para ${size} grátis - reduzir uma foto`,
     h1: `Comprimir uma imagem para ${size}`,
-    intro: `Deixe uma foto com ${size} ou menos, com a melhor qualidade que cabe. Nada é enviado.`,
+    intro: `Deixe uma foto com ${size} ou menos, com a melhor qualidade possível.`,
     howTo: [
       `Deixe o limite em ${size}. Adicione uma medida em pixels, se precisar.`,
       'Clique em Redimensionar imagem, compare e baixe.',
@@ -28,7 +28,7 @@ const inPixels = (width: number, height: number): PageContent => {
   return {
     title: `Redimensionar imagem para ${size} pixels online grátis`,
     h1: `Redimensionar uma imagem para ${size} pixels`,
-    intro: `Receba uma imagem com exatos ${String(width)} pixels de largura e ${String(height)} de altura. Mostre a foto inteira, com espaço em volta, ou preencha a medida e corte os lados. Nada é enviado.`,
+    intro: `Crie uma imagem com exatos ${String(width)} pixels de largura e ${String(height)} de altura. Mostre a foto inteira, com espaço em volta, ou preencha a medida e corte os lados.`,
     howTo: [
       'Se a forma não combina, mostre a imagem inteira ou preencha a medida.',
       'Clique em Redimensionar imagem, compare e baixe.',
@@ -44,7 +44,7 @@ export const resizeImage: LocalContent = {
       'Redimensione uma imagem para os pixels exatos, ou reduza o arquivo a um limite em KB para um formulário. Grátis, sem cadastro e sem enviar nada.',
     h1: 'Redimensionar uma imagem',
     intro:
-      'Aqui você pode mudar o tamanho de uma imagem em pixels, reduzir o arquivo em KB, ou as duas coisas. Para comprimir, digite o máximo de KB permitido. Nada é enviado.',
+      'Escolha um tamanho exato em pixels, um limite em KB ou os dois. Com um limite, você recebe a melhor qualidade possível.',
     howTo: [
       'Digite uma medida em pixels, um limite em KB ou os dois.',
       'Clique em Redimensionar imagem, compare e baixe.',
@@ -56,14 +56,14 @@ export const resizeImage: LocalContent = {
           'Ao diminuir em pixels, quase nada se nota. Com um limite em “Tamanho máximo (KB)”, a qualidade do JPG baixa só o necessário, e se não bastar, a imagem também perde pixels.',
       },
       {
-        question: 'Pediram pixels exatos. O que digito?',
+        question: 'Como deixo a imagem com os pixels exatos que pediram?',
         answer:
           'Abra o cadeado e digite a largura e a altura. Se a forma não combina, “Mostrar a imagem inteira” coloca espaço branco em volta e “Preencher a medida” corta os lados.',
       },
       {
-        question: 'Qualquer imagem pode ficar bem pequena?',
+        question: 'Dá para comprimir uma imagem para qualquer tamanho?',
         answer:
-          'Quase qualquer uma, mas perdendo detalhe. Se não for possível, você recebe a menor versão e vê o tamanho dela. Escolha JPG, porque o PNG não pode baixar a qualidade.',
+          'Quase sempre, mas perdendo detalhe. Se não for possível, você recebe a menor versão e vê o tamanho dela. Escolha JPG, porque o PNG não pode baixar a qualidade.',
       },
       {
         question: 'Minha imagem é enviada para algum servidor?',
@@ -78,7 +78,7 @@ export const resizeImage: LocalContent = {
     ],
   },
   name: 'Redimensionar imagem',
-  summary: 'Dá a uma imagem pixels exatos ou um limite, como 100 KB.',
+  summary: 'Mude o tamanho de uma imagem em pixels ou em KB.',
   keywords: [
     'redimensionar imagem sem perder qualidade',
     'mudar tamanho',

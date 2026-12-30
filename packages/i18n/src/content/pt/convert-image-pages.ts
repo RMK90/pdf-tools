@@ -49,7 +49,7 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
     description:
       'Passe imagens PNG para JPG, que em fotos é muito menor e abre em qualquer lugar. Várias de uma vez, grátis, sem cadastro e sem enviar nada.',
     intro:
-      'Uma foto salva em PNG é muitas vezes maior do que precisa. Salve em JPG, uma imagem ou uma pasta inteira de uma vez.',
+      'Uma foto salva em PNG é muitas vezes maior do que precisa. Salve em JPG uma imagem ou uma pasta inteira.',
     howTo: [
       'Adicione suas imagens PNG.',
       'Clique em Converter imagens e baixe cada uma ou um ZIP.',
@@ -86,7 +86,7 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
     description:
       'Salve fotos JPG em PNG para programas e formulários que não aceitam outra coisa. Muitas de uma vez, grátis, sem cadastro e sem enviar nada.',
     intro:
-      'Alguns programas, impressoras e jogos pedem PNG. Converta seu JPG sem perder mais nada. O fundo não é removido.',
+      'Salve um JPG em PNG para os programas, impressoras e jogos que pedem esse formato. Nada mais se perde, mas o fundo não é removido.',
     howTo: ['Adicione suas fotos JPG.', 'Clique em Converter imagens e baixe cada uma ou um ZIP.'],
     items: [
       ['Tamanho do arquivo', `Aumenta: ${jpg} em JPG viraram ${png} em PNG.`],
@@ -109,7 +109,7 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
     ],
     goodToKnow: [
       'O local e os dados da câmera são removidos.',
-      'Fotos tiradas de lado saem na posição certa.',
+      'Fotos tiradas de lado ficam na posição certa.',
       'Se um formulário só reclama do tamanho do arquivo, comprima o JPG. Passar para PNG não ajuda.',
     ],
   }),
@@ -117,7 +117,7 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
     description:
       'Um WebP de um site que seu programa não abre? Converta aqui para JPG, um ou muitos. Grátis, sem cadastro, e os arquivos ficam com você.',
     intro:
-      'Os sites gostam de WebP porque é leve, mas muitos programas antigos, impressoras e formulários recusam. Em JPG, a mesma imagem abre quase em qualquer lugar.',
+      'Arquivos WebP são leves, mas muitos programas antigos, impressoras e formulários recusam. Em JPG, a mesma imagem abre em quase qualquer lugar.',
     howTo: [
       'Adicione seus arquivos WebP.',
       'Clique em Converter imagens e baixe cada uma ou um ZIP.',
@@ -151,7 +151,7 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
     description:
       'Crie um PNG a partir de um WebP e mantenha as áreas transparentes, para logos, figurinhas e desenhos. Grátis, sem cadastro e sem enviar nada.',
     intro:
-      'PNG é a opção segura para um logo, uma figurinha ou um desenho: o transparente continua transparente e as bordas ficam limpas. Não tira o fundo de uma foto.',
+      'Salve em PNG um logo, uma figurinha ou um desenho em WebP: o transparente continua transparente e as bordas ficam limpas. O fundo de uma foto não é removido.',
     howTo: [
       'Adicione suas imagens WebP.',
       'Clique em Converter imagens e baixe cada uma ou um ZIP.',
@@ -186,13 +186,13 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
     description:
       'Mude JFIF para JPG sem perder nada: é o mesmo tipo de imagem com outra extensão. Muitos arquivos de uma vez, grátis e sem enviar nenhum.',
     intro:
-      'O Windows às vezes salva imagens da internet com a extensão .jfif, e os formulários recusam. Por dentro são JPG comuns. Dê a elas a extensão que todos conhecem.',
+      'O Windows às vezes salva imagens da internet com a extensão .jfif, e os formulários recusam. Por dentro são JPG comuns, então basta mudar a extensão.',
     howTo: [
       'Adicione os arquivos .jfif.',
       'Clique em Converter imagens. Não há nada para ajustar.',
     ],
     items: [
-      ['O que muda', 'Só o final do nome.'],
+      ['O que muda', 'Só a extensão do nome.'],
       ['O que se perde', 'Nada. Nenhum pixel muda, e o arquivo tem exatamente o mesmo tamanho.'],
       [
         'O que continua dentro',

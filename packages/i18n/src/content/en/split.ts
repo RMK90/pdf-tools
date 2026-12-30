@@ -7,7 +7,7 @@ export const split: LocalContent = {
       'Split a PDF into multiple files or individual pages: click between two pages to cut, or set a size limit. Free, no sign-up, nothing uploaded.',
     h1: 'Split a PDF',
     intro:
-      'Split PDF pages into multiple files or into individual pages. Click between two pages to cut there, or split every few pages, by file size or at bookmarks. Nothing is uploaded.',
+      'Turn one PDF into several files, or save each page as its own file. Cut between any two pages, every few pages, by file size or at bookmarks.',
     howTo: [
       'Click between two pages to cut there, or choose another way to split.',
       "Click “Leave out” next to any file you don't need.",
@@ -44,7 +44,7 @@ export const split: LocalContent = {
     ],
   },
   name: 'Split PDF',
-  summary: 'Cut a PDF into several files, or into single pages.',
+  summary: 'Split a PDF into several files.',
   keywords: [
     'divide',
     'cut',

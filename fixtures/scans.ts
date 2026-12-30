@@ -258,7 +258,7 @@ function blankPage(engine: Engine): number {
   return document;
 }
 
-interface Pixels {
+export interface Pixels {
   readonly width: number;
   readonly height: number;
   readonly pixels: Uint8ClampedArray<ArrayBuffer>;
@@ -299,4 +299,28 @@ function between({ width, height, pixels }: Pixels, u: number, v: number, colour
     (1 - b) * ((1 - a) * dot(left, top) + a * dot(left + 1, top)) +
     b * ((1 - a) * dot(left, top + 1) + a * dot(left + 1, top + 1))
   );
+}
+
+/** How pale the ink of a page is, how grey its paper, and how much noise a scanner put over both. */
+export interface Paleness {
+  readonly ink: number;
+  readonly paper: number;
+  readonly noise: number;
+}
+
+/** The same page in pale print. The noise is the same in every run. */
+export function pale<P extends Pixels>(page: P, { ink, paper, noise }: Paleness): P {
+  let state = 7;
+  const dice = () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state / 4294967296;
+  };
+  const pixels = new Uint8ClampedArray(page.pixels.length).fill(255);
+  for (let at = 0; at < pixels.length; at += 4) {
+    // Three dice make noise that is nearly normal.
+    const grain = noise === 0 ? 0 : (dice() + dice() + dice() - 1.5) * 2 * noise;
+    for (let colour = at; colour < at + 3; colour++)
+      pixels[colour] = ink + ((page.pixels[colour] ?? 255) / 255) * (paper - ink) + grain;
+  }
+  return { ...page, pixels };
 }

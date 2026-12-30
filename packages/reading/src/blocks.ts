@@ -194,6 +194,8 @@ export interface Rule {
   readonly before?: number;
   readonly width: number;
   readonly colour: string;
+  /** Of a line that is not whole. */
+  readonly style?: 'dashed' | 'dotted';
 }
 
 export interface Heading extends Text {
@@ -273,6 +275,8 @@ export interface CellLook {
   /** From the side of the cell to its text. */
   readonly padding: Readonly<Record<'top' | 'bottom' | 'start' | 'end', number>>;
   readonly vertical: 'top' | 'middle' | 'bottom';
+  /** Its text runs up the page (270) or down (90). The boxes of its blocks are those on the page. */
+  readonly turn?: 90 | 270;
 }
 
 export interface PictureBlock {
@@ -285,10 +289,13 @@ export interface PictureBlock {
   readonly description?: string;
   /**
    * Only with the layout. "line": by itself, or in a line of text. "beside": text runs past its side.
-   * "behind": text stands on it. Only the first takes room, and says how far it stands from the block above.
+   * "behind": text stands on it. "over": it stands on the shade of a text or of a cell, away from the letters.
+   * Only the first takes room, and says how far it stands from the block above.
    */
-  readonly stands?: 'line' | 'beside' | 'behind';
+  readonly stands?: 'line' | 'beside' | 'behind' | 'over';
   readonly before?: number;
+  /** Only with the layout: of the pictures of its page, or of its header, how many are drawn before it. */
+  readonly layer?: number;
   /** So far it has to be turned, clockwise. The box is that of the turned picture. */
   readonly turn?: 90 | 180 | 270;
 }

@@ -19,6 +19,7 @@ import {
 } from '@pdf-tools/reading';
 import { arabicDocument, englishDocument, madePicture, makerOf, mixedDocument } from '../made.ts';
 import { checkDocx } from '../read/check.ts';
+import { arabicWidths } from './font-widths.ts';
 import { byScript, Fonts, knownFont } from './fonts.ts';
 import { fitOf, linesOf } from './fit.ts';
 import { writeLayoutDocx } from './write.ts';
@@ -105,6 +106,58 @@ describe('places', () => {
     expect(xml).toMatch(/w:before="280"[^>]*>.*After/);
   });
 
+  test('the words of a drawing stand where they are drawn, since they lie across each other', () => {
+    const drawing = { kind: 'picture', picture: 1, box: [80, 80, 300, 200], stands: 'behind' };
+    const word = (text: string, left: number, top: number) =>
+      at(en.says(text), top, { box: [left, top, left + 40, top + 8], lineHeight: 8 });
+    const words = [word('East', 90, 100), word('West', 200, 102), word('North', 90, 104.5)];
+    const says = (...blocks: Block[]) =>
+      bodyOf(
+        documentOf([page(0, [...blocks, word('Below', 90, 150), at(en.says('After'), 220)])], {
+          pictures: new Map([[1, madePicture(4, 2)]]),
+        }),
+      ).replace(/<mc:AlternateContent.*?<\/mc:AlternateContent>/g, '');
+    const running = says(drawing as unknown as Block, ...words);
+    for (const own of ['East', 'West', 'North']) expect(running).not.toContain(own);
+    expect(running).toContain('Below');
+    // Without a drawing only those that lie far across each other have to.
+    const near = [word('East', 90, 100), word('West', 200, 106.5)];
+    expect(says(...near)).toContain('West');
+    expect(says(drawing as unknown as Block, ...near)).not.toContain('West');
+  });
+
+  test('of two pictures behind the text the one drawn first is written first', () => {
+    const behind = (box: Box) => ({ kind: 'picture', picture: 1, box, stands: 'behind' }) as const;
+    const xml = bodyOf(
+      documentOf(
+        [page(0, [behind([90, 200, 140, 220]), behind([80, 100, 300, 300]), at(en.says(), 90)])],
+        { pictures: new Map([[1, madePicture(4, 2)]]) },
+      ),
+    );
+    const wide = [...xml.matchAll(/<wp:extent cx="(\d+)"/g)].map(([, cx]) => Number(cx) / 12_700);
+    expect(wide).toEqual([50, 220]);
+  });
+
+  test('pictures lie over each other as the page draws them, in whatever order they are written', () => {
+    const own = (box: Box, layer: number) =>
+      ({ kind: 'picture', picture: 1, box, stands: 'behind', layer }) as const;
+    const rule = { kind: 'rule', box: [90, 150, 90, 300], width: 1, colour: '1f4f78' } as const;
+    const blocks = [own([90, 200, 140, 220], 1), own([80, 100, 300, 300], 0), rule];
+    const xml = bodyOf(
+      documentOf([page(0, [...blocks, at(en.says(), 90)])], {
+        pictures: new Map([[1, madePicture(4, 2)]]),
+      }),
+    );
+    const heights = [...xml.matchAll(/relativeHeight="(\d+)".*?<wp:extent cx="(\d+)"/g)].map(
+      ([, height, cx]) => [Number(cx) / 12_700, Number(height)] as const,
+    );
+    const from = (wide: number) => heights.find(([own]) => own === wide)?.[1] ?? 0;
+    expect(from(50)).toBeGreaterThan(from(220));
+    expect(from(0)).toBeGreaterThan(from(50));
+    // Word does not keep the order of small numbers.
+    expect(Math.min(...heights.map(([, height]) => height))).toBeGreaterThan(251_000_000);
+  });
+
   test('items of one list that stand beside each other are two lists', () => {
     const item = (label: string, left: number, top: number) => ({
       ...{ ...en.says(`Item ${label}`), label: '•', depth: 0 },
@@ -126,6 +179,17 @@ describe('places', () => {
     const running = xml.replace(/<mc:AlternateContent.*?<\/mc:AlternateContent>/g, '');
     expect(running).not.toContain('Giant');
     expect(xml).toContain('Giant');
+  });
+
+  test('two shaded texts far from each other are two shades, and near ones are one', () => {
+    const shaded = (text: string, top: number) => at(en.says(text), top, { fill: 'cccccc' });
+    const between = (top: number) => {
+      const xml = bodyOf(documentOf([page(0, [shaded('One', 90), shaded('Two', top)])]));
+      // Word shades the room above a text, too, if the text before it has the same shade.
+      return paragraphs(xml).map((own) => own.includes('w:fill="cccccc"'));
+    };
+    expect(between(110)).toEqual([true, true]);
+    expect(between(200)).toEqual([true, false, true]);
   });
 
   test('columns stay columns where nothing but such a text comes after them', () => {
@@ -301,6 +365,54 @@ describe('sections', () => {
     expect(xml).toContain('w:top="1800" w:right="1440"');
   });
 
+  test('a page whose text begins a little further down or up needs none of its own', () => {
+    const own = (number: number, top: number) =>
+      page(number, [at(en.says(`Text ${String(number)}`), top)], {
+        content: [COLUMN[0], top, COLUMN[2], 700],
+      });
+    const written = (...tops: number[]) =>
+      bodyOf(documentOf(tops.map((top, number) => own(number, top))));
+    const tops = (xml: string) => xml.match(/w:top="\d+"/g);
+    expect(tops(written(90, 96, 90))).toEqual(['w:top="1800"']);
+    // An empty paragraph holds the room that Word leaves out at the top of a page.
+    expect(written(90, 96)).toContain('w:line="120"');
+    expect(tops(written(96, 90))).toEqual(['w:top="1800"']);
+    // With more pages before it, their text would need such a paragraph on every page.
+    expect(tops(written(96, 96, 96, 90))).toHaveLength(2);
+    expect(tops(written(90, 300))).toHaveLength(2);
+  });
+
+  test('a line further down than the columns below it takes no room above them', () => {
+    const [left, right]: [Box, Box] = [
+      [72, 120, 280, 400],
+      [310, 120, 523, 400],
+    ];
+    const rule: Rule = { kind: 'rule', box: [72, 420, 523, 420], width: 1, colour: '000000' };
+    const xml = bodyOf(
+      documentOf([
+        page(
+          0,
+          [],
+          {},
+          {
+            sections: [
+              { columns: 1, direction: 'ltr', blocks: [at(en.says('Above'), 90), rule] },
+              {
+                ...{ columns: 2, direction: 'ltr', places: [left, right] },
+                blocks: [
+                  at(en.says('Left'), 120, { box: [72, 120, 280, 134] }),
+                  at(en.says('Right'), 120, { box: [310, 120, 523, 134] }),
+                ],
+              },
+            ],
+          },
+        ),
+      ]),
+    );
+    expect(xml).not.toContain('<w:pBdr>');
+    expect(xml).toContain('prst="line"');
+  });
+
   test('columns stand where they stood, the right one first in Arabic', () => {
     const [left, right]: [Box, Box] = [
       [72, 90, 280, 700],
@@ -345,6 +457,41 @@ const says = (
 });
 const PAGE = { text: '2', field: 'page' } as const;
 
+describe('what reaches over several columns', () => {
+  const places: Box[] = [
+    [72, 90, 290, 700],
+    [310, 90, 523, 700],
+  ];
+  const wide = (text: string, top: number) => at(en.says(text), top);
+  const inColumn = (text: string, nth: 0 | 1, top: number, lines = 2) =>
+    at(en.says(text), top, {
+      box: [places[nth]?.[0] ?? 0, top, places[nth]?.[2] ?? 0, top + lines * 14],
+      lines,
+    });
+  const xmlOf = (...blocks: Block[]) =>
+    bodyOf(
+      documentOf([
+        page(0, [], {}, { sections: [{ columns: 2, direction: 'ltr', places, blocks }] }),
+      ]),
+    );
+  const order = (xml: string) => xml.match(/Above|Left|Right|Below|w:num="2"|type="column"/g);
+
+  test('stands above the columns or below them, whatever the tags say first', () => {
+    const blocks = [inColumn('Left', 0, 130), inColumn('Right', 1, 130), wide('Below', 200)];
+    // The columns of a section are said in its last paragraph, before the text of that.
+    const columns = ['Left', 'type="column"', 'w:num="2"', 'Right'];
+    expect(order(xmlOf(...blocks, wide('Above', 90)))).toEqual(['Above', ...columns, 'Below']);
+  });
+
+  test('stays in its column where the text of the columns stands beside it', () => {
+    const blocks = [inColumn('Left', 0, 90, 20), inColumn('Right', 1, 90), wide('Below', 200)];
+    expect(xmlOf(...blocks).match(/<w:sectPr>/g)).toHaveLength(1);
+    // A line of a small table is not as high as two stretches may overlap.
+    const small = at(en.says('Below'), 200, { box: [72, 200, 523, 207.5], lineHeight: 7.5 });
+    expect(xmlOf(...blocks.slice(0, 2), small).match(/<w:sectPr>/g)).toHaveLength(1);
+  });
+});
+
 describe('headers and footers', () => {
   const furniture = new Map([
     [0, says('header', 40, 'Harbour Joinery')],
@@ -384,6 +531,31 @@ describe('headers and footers', () => {
     expect(all.join('')).toContain('<w:fldSimple w:instr=" NUMPAGES ">');
   });
 
+  it('begin each at its own height, though a section names one for all of its headers', () => {
+    const own = new Map([
+      [0, says('header', 60, 'Of odd pages')],
+      [1, says('header', 40, 'Of even pages')],
+    ]);
+    const made = filesOf(
+      documentOf(
+        [0, 1, 2, 3].map((at0) =>
+          page(at0, [at(en.says('Text'), 90)], {
+            header: at0 % 2,
+            number: { value: at0 + 1, style: 'decimal' },
+          }),
+        ),
+        { furniture: own },
+      ),
+    );
+    expect(made('word/document.xml')).toContain('w:header="800"');
+    const headers = ['1', '2', '3', '4'].map((number) => made(`word/header${number}.xml`));
+    const [odd, even] = ['odd', 'even'].map((which) =>
+      headers.find((xml) => xml.includes(`Of ${which} pages`)),
+    );
+    expect(odd).toContain('w:before="400"');
+    expect(even).not.toContain('w:before');
+  });
+
   it('are in what the check compares', () => {
     const bytes = writeLayoutDocx(document);
     expect(checkDocx(bytes, pages)).toEqual([]);
@@ -397,22 +569,54 @@ describe('headers and footers', () => {
     ]);
   });
 
-  test('a number at the side has room for more digits than it has on its first page', () => {
-    const [side] = says('footer', 800, 'Report\t', PAGE).blocks;
-    if (side?.kind !== 'paragraph') throw new Error('No paragraph');
-    const box: Box = [COLUMN[0], 800, COLUMN[2], 812];
-    const tabs = [{ at: 445, align: 'start' as const }];
-    const own: Furniture = {
-      ...{ why: 'footer', box },
-      blocks: [at(side, 800, { box, tabs })],
+  describe('a number at the side has room for more digits than it has on its first page', () => {
+    const footerOf = (
+      box: Box,
+      tabs: TextLayout['tabs'],
+      ...runs: Parameters<typeof says>[2][]
+    ) => {
+      const [side] = says('footer', 800, ...runs).blocks;
+      if (side?.kind !== 'paragraph') throw new Error('No paragraph');
+      const blocks = [at(side, 800, { box, tabs })];
+      return { why: 'footer', box: [COLUMN[0], 800, COLUMN[2], 830], blocks } as const;
     };
-    const made = filesOf(
-      documentOf([page(0, [at(en.says('One'), 90)], { footer: 0 })], {
+    const written = (own: Furniture) => {
+      const document = documentOf([page(0, [at(en.says('One'), 90)], { footer: 0 })], {
         furniture: new Map([[0, own]]),
-      }),
-    );
-    const xml = ['1', '2', '3'].map((number) => made(`word/footer${number}.xml`)).join('');
-    expect(Number(/<w:ind [^>]*w:right="(-?\d+)"/.exec(xml)?.[1])).toBeLessThan(-200);
+      });
+      const made = filesOf(document);
+      return ['1', '2', '3'].map((number) => made(`word/footer${number}.xml`)).join('');
+    };
+
+    // LibreOffice cuts off what stands out of a footer, and both programs what stands out of a box.
+    test('towards the text, where it stands behind a tab', () => {
+      const box: Box = [COLUMN[0], 800, COLUMN[2], 812];
+      const xml = written(footerOf(box, [{ at: 445, align: 'start' }], 'Report\t', PAGE));
+      expect(xml).toContain(`<w:tab w:val="right" w:pos="${String((523 - 72) * 20)}"/>`);
+      expect(xml).not.toContain('w:right="-');
+    });
+
+    test('in its line, where that ends with it', () => {
+      const own = footerOf([480, 800, COLUMN[2], 812], [], 'Page ', PAGE);
+      const [line] = own.blocks as [Paragraph];
+      expect(written({ ...own, blocks: [{ ...line, align: 'end' }] })).not.toMatch(/w:ind [^>]*"-/);
+    });
+
+    test('inside its box, where it stands beside other text', () => {
+      const own = footerOf([490, 806, COLUMN[2], 818], [], 'Page ', PAGE);
+      const lines = at(en.says('Two lines about the company and its bank'), 800, { lines: 2 });
+      const box: Box = [COLUMN[0], 800, 300, 828];
+      const xml = written({
+        ...own,
+        blocks: [{ ...lines, layout: { ...(lines.layout as TextLayout), box } }, ...own.blocks],
+      });
+      const [content = ''] = /<w:txbxContent>.*?<\/w:txbxContent>/.exec(xml) ?? [];
+      expect(content).toContain('PAGE');
+      expect(content).not.toMatch(/w:ind [^>]*"-/);
+      // Three digits more than the text in the PDF, at each side.
+      const wide = Number(/<wp:extent cx="(\d+)"/.exec(xml)?.[1]) / 12_700;
+      expect(wide).toBeGreaterThan(33 + 2 * 15);
+    });
   });
 
   test('pages with an even number can have their own', () => {
@@ -516,6 +720,23 @@ describe('tables', () => {
     expect(paragraphs(xml)[0]).toContain('w:after="320"');
   });
 
+  it('has a text that stands upright do so in Word, as far as its row is high', () => {
+    const upright = cell('Upright', 90, 72, 372);
+    const table = tableAt(90, 1);
+    const [[, other] = []] = table.rows;
+    const text = { ...en.says('Upright'), align: 'center' as const };
+    const blocks = [at(text, 92, { box: [80, 92, 90, 108], lineHeight: 10 })];
+    const turned = { ...upright, blocks, look: { ...upright.look, turn: 270 as const } };
+    const xml = bodyOf(
+      documentOf([page(0, [{ ...table, rows: other === undefined ? [] : [[turned, other]] }])]),
+    );
+    const [first = '', second = ''] = xml.match(/<w:tc>.*?<\/w:tc>/g) ?? [];
+    expect(first).toContain('<w:textDirection w:val="btLr"/><w:vAlign w:val="center"/>');
+    expect(first).toContain('Upright');
+    expect(first).toContain('<w:jc w:val="center"/>');
+    expect(second).not.toContain('textDirection');
+  });
+
   it('keeps every text inside its cell, since Word hides what stands over the side', () => {
     const table = tableAt(120, 1);
     const long = (box: Box, more: Partial<TextLayout> = {}) => ({
@@ -613,11 +834,43 @@ describe('pictures and lines', () => {
 
   test('one stands in the line, beside text or behind it', () => {
     const written = (stands: 'line' | 'beside' | 'behind') =>
-      bodyOf(documentOf([page(0, [at(en.says('Text'), 90), picture(stands)])], { pictures }));
+      bodyOf(
+        documentOf(
+          [
+            page(0, [
+              at(en.says('Text'), 90),
+              picture(stands),
+              ...(stands === 'line'
+                ? []
+                : [at(en.says('At its side'), 210, { box: [220, 210, 400, 224] })]),
+            ]),
+          ],
+          { pictures },
+        ),
+      );
     expect(written('line')).toContain('<wp:inline');
     expect(written('beside')).toContain('<wp:wrapSquare');
     expect(written('beside')).toContain('<wp:posOffset>1270000</wp:posOffset>');
     expect(written('behind')).toContain('behindDoc="1"');
+  });
+
+  test('one as wide as its column runs with the text, whatever stands in the next column', () => {
+    const wide = { ...picture('beside'), box: [74, 200, 520, 400] as Box };
+    const text = at(en.says('Below'), 420);
+    const written = (...blocks: Block[]) =>
+      bodyOf(documentOf([page(0, [...blocks, wide])], { pictures }));
+    // The tags name it last, and it stands above the text.
+    expect(written(text)).toMatch(/<wp:inline.*Below/);
+    expect(written(at(en.says('On it'), 300), text)).toContain('<wp:wrapSquare');
+  });
+
+  test('a small one with no text at its side has no text flow around it', () => {
+    const xml = bodyOf(
+      documentOf([page(0, [picture('beside'), at(en.says('Below'), 251)])], { pictures }),
+    );
+    // Word would break a line that touches it.
+    expect(xml).toContain('<wp:posOffset>1270000</wp:posOffset>');
+    expect(xml).not.toContain('<wp:wrapSquare');
   });
 
   test('light letters keep their colour only where something is behind them', () => {
@@ -626,6 +879,20 @@ describe('pictures and lines', () => {
     const on = documentOf([page(0, [picture('behind'), at(light, 210, { box })])], { pictures });
     expect(bodyOf(on)).toContain('w:val="ffffff"');
     expect(bodyOf(documentOf([page(0, [at(light, 210, { box })])]))).not.toContain('ffffff');
+  });
+
+  test('light letters keep their colour on what lies behind the page in its header', () => {
+    const light = at(en.says({ text: 'Light', colour: 'ffffff' }), 210);
+    const cover = { kind: 'picture', picture: 1, box: [0, 0, 595, 842], stands: 'behind' } as const;
+    const header = (blocks: Furniture['blocks']) =>
+      bodyOf(
+        documentOf([page(0, [light], { header: 0 })], {
+          pictures: new Map([[1, madePicture(4, 2)]]),
+          furniture: new Map([[0, { why: 'header', box: [0, 0, 595, 842], blocks }]]),
+        }),
+      );
+    expect(header([cover])).toContain('w:val="ffffff"');
+    expect(header([])).not.toContain('ffffff');
   });
 
   test('a line across has a paragraph where there is room, and a place on the page where there is none', () => {
@@ -637,6 +904,11 @@ describe('pictures and lines', () => {
       '<w:pBdr><w:top w:val="single" w:sz="8" w:space="0" w:color="1f4f78"/>',
     );
     expect(written(119.8)).toContain('prst="line"');
+    const dots = { ...rule(112), style: 'dotted' } as const;
+    const beside = { ...rule(95), style: 'dotted' } as const;
+    const xml = bodyOf(documentOf([page(0, [at(en.says('One'), 90), beside, dots])]));
+    expect(xml).toContain('<w:top w:val="dotted"');
+    expect(xml).toContain('<a:prstDash val="sysDot"/>');
   });
 });
 
@@ -694,6 +966,19 @@ describe('fonts', () => {
     expect(xml).toMatch(/<w:position w:val="8"\/><w:sz w:val="13"\/>.*?<w:t[^>]*>1</);
     expect(xml).toMatch(/<w:position w:val="-4"\/><w:sz w:val="13"\/>.*?<w:t[^>]*>2</);
     expect(xml.match(/<w:position /g)).toHaveLength(2);
+  });
+
+  test('lam and alef are one letter, and as wide as that', () => {
+    const fonts = new Fonts(documentOf([]));
+    const [plain] = arabicWidths.Arial;
+    const shape = (code: number) => Number(plain.split(' ')[code - 0xfe80]) / 100;
+    const wide = (text: string) => fonts.widthOf({ ...ar.run(text), size: 10 });
+    expect(wide('لا')).toBeCloseTo(shape(0xfefb));
+    // After a letter that joins, and with marks between the two.
+    expect(wide('بلا')).toBeCloseTo(shape(0xfe91) + shape(0xfefc));
+    expect(wide('ل\u064Eأ')).toBeCloseTo(shape(0xfef7));
+    // Three of them: the first lam is by itself.
+    expect(wide('للا')).toBeCloseTo(shape(0xfedf) + shape(0xfefc));
   });
 
   test('the digits of an Arabic text are measured by themselves', () => {
@@ -867,6 +1152,15 @@ describe('lines', () => {
     expect([scale, breaks]).toEqual([100, []]);
     expect(wide(9) - narrower).toBeGreaterThan(wide(5));
     expect(wide(9) - narrower).toBeLessThan(wide(6));
+  });
+
+  test('a word that nearly has room gets clearly none', () => {
+    // Six words are a hair too wide: with the widths of Word they might fit.
+    const nearly = { ...room, width: wide(6) - 0.5, lines: 2, ends: [25] };
+    const { scale, narrower, breaks } = linesOf([text], nearly, fonts);
+    expect([scale, breaks]).toEqual([100, []]);
+    expect(nearly.width - narrower).toBeGreaterThan(wide(5));
+    expect(narrower).toBeGreaterThan(space);
   });
 
   test('a line that ends although the next word had room ends there in Word too', () => {

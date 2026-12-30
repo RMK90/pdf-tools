@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { slugsOf } from './addresses/index.ts';
 import type { ToolDefinition } from './types.ts';
 
-/** Files of any kind into one ZIP. Which password opens where: docs/studies/zip-passwords.md. */
+/** Files of any kind into one ZIP. Which programs open one with a password: docs/studies/zip-passwords.md. */
 export const zip: ToolDefinition = {
   id: 'zip',
   tier: 1,
@@ -15,7 +15,7 @@ export const zip: ToolDefinition = {
   accepts: ['*/*'],
   multiFile: true,
   options: z.strictObject({
-    password: z.enum(['none', 'strong', 'weak']).default('none'),
+    password: z.enum(['none', 'aes']).default('none'),
     hideNames: z.boolean().default(false),
     email: z.enum(['off', 'mb10', 'mb20', 'mb25', 'other']).default('off'),
     megabytes: z.number().min(1).max(150).default(15),
@@ -23,7 +23,7 @@ export const zip: ToolDefinition = {
     clean: z.boolean().default(false),
   }),
   shownWhen: {
-    hideNames: { option: 'password', is: ['strong', 'weak'] },
+    hideNames: { option: 'password', is: 'aes' },
     megabytes: { option: 'email', is: 'other' },
     thinScans: { option: 'email', is: ['mb10', 'mb20', 'mb25', 'other'] },
   },

@@ -6,8 +6,7 @@ export const reorder: LocalContent = {
     description:
       'Ordina le pagine di un PDF trascinandole al loro posto, e intanto ruotale o eliminale. Gratis, senza registrazione e senza caricare nulla.',
     h1: 'Ordinare le pagine di un PDF',
-    intro:
-      'Per riordinare le pagine di un PDF basta trascinarle. Nello stesso passaggio puoi anche ruotarle ed eliminarle. Non viene caricato nulla.',
+    intro: "Trascina le pagine nell'ordine che vuoi. Qui puoi anche ruotarle o eliminarle.",
     howTo: [
       'Trascina le pagine dove vuoi. Su un telefono, prima tienile premute.',
       'Se serve, ruota o elimina delle pagine.',
@@ -37,12 +36,12 @@ export const reorder: LocalContent = {
     ],
     goodToKnow: [
       "I link e i segnalibri portano ancora alla pagina giusta. L'elenco dei segnalibri mantiene il suo ordine.",
-      'Se il PDF richiede una password, il nuovo file la mantiene. I limiti su stampa e copia non passano.',
+      'Se il PDF richiede una password, il nuovo file la mantiene. I limiti su stampa e copia non vengono mantenuti.',
       'Funziona bene fino a circa 200 MB e 4000 pagine su un computer, o 60 MB su un telefono.',
     ],
   },
   name: 'Ordinare pagine',
-  summary: 'Trascina le pagine in un nuovo ordine, ruotale o eliminale.',
+  summary: "Trascina le pagine per cambiarne l'ordine.",
   keywords: [
     'riordinare pagine pdf',
     'organizzare pdf',

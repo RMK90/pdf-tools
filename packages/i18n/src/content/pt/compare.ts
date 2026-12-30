@@ -7,7 +7,7 @@ export const compare: LocalContent = {
       'Compare dois PDFs lado a lado e veja as diferenças em palavras, desenhos e páginas. Grátis, sem cadastro, e os dois ficam no seu dispositivo.',
     h1: 'Comparar dois PDFs',
     intro:
-      'Veja o que mudou entre duas versões de um contrato, um relatório ou uma planta. As mudanças são marcadas nas duas páginas, e uma lista leva você de uma a outra.',
+      'Veja o que mudou entre duas versões de um contrato, um relatório ou uma planta. As mudanças são marcadas nas duas páginas e reunidas em uma lista.',
     howTo: [
       'Adicione primeiro a versão anterior e depois a nova.',
       'Clique em Comparar PDF.',
@@ -15,7 +15,7 @@ export const compare: LocalContent = {
     ],
     faq: [
       {
-        question: 'O que conta como diferença?',
+        question: 'O que conta como diferença entre dois PDFs?',
         answer:
           'Palavras alteradas, adicionadas ou removidas, páginas novas ou que faltam, outro tamanho de página e tudo o que pareça diferente. Uma palavra que só passou para a linha seguinte não conta.',
       },
@@ -35,13 +35,13 @@ export const compare: LocalContent = {
       },
     ],
     goodToKnow: [
-      'Use para saber o que ler, não para deixar de ler. Texto em imagens e notas ocultas não são comparados como palavras.',
+      'O texto de imagens e as notas ocultas não são comparados palavra por palavra.',
       'Uma página que mudou de lugar aparece como removida em um e nova no outro, ou como alterada.',
-      'Letras pouco comuns podem causar diferenças falsas.',
+      'Fontes pouco comuns podem causar diferenças falsas.',
     ],
   },
   name: 'Comparar PDF',
-  summary: 'Mostra o que mudou entre duas versões.',
+  summary: 'Encontre as diferenças entre dois PDFs.',
   keywords: ['diferenças', 'versões', 'mudanças', 'conferir', 'lado a lado', 'dois pdfs'],
   labels: { start: 'Comparar PDF', working: 'Comparando…', done: 'Diferenças', options: {} },
   variants: {},

@@ -1,0 +1,98 @@
+{
+  "encryption": null,
+  "metadata": {},
+  "outline": [],
+  "fields": [],
+  "attachments": [],
+  "pages": [
+    {
+      "label": "1",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "Quay Street Bakery\n\nQuay Street 8, Northport\n\noffice@example.org\n\nQuay Street Bakery, registered in Northport under 51 204\nBank: 0077 3140 2256\nPage 1\n\nBill 2026-0417\n\nThank you for your order. We delivered it in the morning on the days that are named below, and the\ndriver left the empty boxes for the next week at the back door.\n\nPlease pay within 20 days and name the number of the bill. The price of bread stays the same until the\nend of the year.\n\nBread, sliced\n48\n3.10\n148.80\n\nRolls with seeds\n320\n0.45\n144.00\n\nCakes for the opening\n6\n21.50\n129.00\n\nPaid in cash\n\nPaid with a card\n\nNot paid yet",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    },
+    {
+      "label": "2",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "Quay Street Bakery\n\nQuay Street 8, Northport\n\noffice@example.org\n\nQuay Street Bakery, registered in Northport under 51 204\nBank: 0077 3140 2256\nPage 2\n\nWhat you ordered since July, in boxes\n\n38\n\nJuly\n\n64\n\nAugust\n\n52\n\nSeptember\n\n81\n\nOctober\n\nThank you for your order. We delivered it in the morning on the days that are named below, and the\ndriver left the empty boxes for the next week at the back door.\n\nPlease pay within 20 days and name the number of the bill. The price of bread stays the same until the\nend of the year.",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    }
+  ],
+  "blocks": [
+    "page 1 | places",
+    "content 64 111 531 351 | header 0 | footer 1 | says decimal 1",
+    "columns 1 | ltr | 64 111 531 351",
+    "picture 1 | 35 298 103 377 |  | behind, down 0",
+    "heading 1 | ltr start | *Bill 2026-0417* @ 64 111 157 127, in 0 0 0, down 0, 1 x 16.1",
+    "paragraph | ltr start | Thank you for your order. We delivered it in the morning on the days that are named below, and the driver left the empty boxes for the next week at the back door. @ 64 139 504 167, in 0 0 0, down 11.6, 2 x 14",
+    "paragraph | ltr start | Please pay within 20 days and name the number of the bill. The price of bread stays the same until the end of the year. @ 64 175 518 203, in 0 0 0, down 8, 2 x 14",
+    "table | ltr | head 0 | 50 20 22 8 @ 64 217 531 280, down 14, rows 19.2 22 22",
+    "Bread, sliced [bottom 0.5 000000, room 2 5.7 4 133.5, top, start] | 48 [bottom 0.5 000000, room 2 5.7 4 71, top, end] | 3.10 [bottom 0.5 000000, room 2 5.7 4 72.4, top, end] | 148.80 [bottom 0.5 000000, room 2 5.7 4 4, top, start]",
+    "Rolls with seeds [top 0.5 000000, bottom 0.5 000000, room 4.8 5.7 4 133.5, top, start] | 320 [top 0.5 000000, bottom 0.5 000000, room 4.8 5.7 4 71, top, end] | 0.45 [top 0.5 000000, bottom 0.5 000000, room 4.8 5.7 4 72.4, top, end] | 144.00 [top 0.5 000000, bottom 0.5 000000, room 4.8 5.7 4 4, top, start]",
+    "Cakes for the opening [top 0.5 000000, bottom 0.5 000000, room 4.8 5.7 4 133.5, top, start] | 6 [top 0.5 000000, bottom 0.5 000000, room 4.8 5.7 4 71, top, end] | 21.50 [top 0.5 000000, bottom 0.5 000000, room 4.8 5.7 4 72.4, top, end] | 129.00 [top 0.5 000000, bottom 0.5 000000, room 4.8 5.7 4 4, top, start]",
+    "paragraph | ltr start | Paid in cash @ 82 297 136 311, in 18 0 0, down 16.8, 1 x 14",
+    "paragraph | ltr start | Paid with a card @ 82 317 153 331, in 18 0 0, down 6, 1 x 14",
+    "paragraph | ltr start | Not paid yet @ 82 337 135 351, in 18 0 0, down 6, 1 x 14",
+    "page 2 | places",
+    "content 64 111 531 351 | header 0 | footer 1 | says decimal 2",
+    "columns 1 | ltr | 64 111 531 351",
+    "picture 2 | 63 173 365 255 |  | behind, down 0",
+    "heading 2 | ltr start | *What you ordered since July, in boxes* @ 64 114 265 127, in 0 0 0, down 2.8, 1 x 12.7",
+    "paragraph | ltr start | 81 @ 310 161 318 170, in 245.6 0 0, down 34.1, 1 x 9.2",
+    "paragraph | ltr start | 64 @ 170 178 178 187, in 105.6 0 0, down 7.8, 1 x 9.2",
+    "paragraph | ltr start | 52 @ 240 190 248 199, in 175.6 0 0, down 2.8, 1 x 9.2",
+    "paragraph | ltr start | 38 @ 100 204 108 213, in 35.6 0 0, down 4.8, 1 x 9.2",
+    "paragraph | ltr start | July\tAugust\tSeptember\tOctober @ 97 259 328 268, in 32.9 0 0, down 45.8, 1 x 9.2, tab 97.6 start, tab 160.4 start, tab 235.8 start",
+    "paragraph | ltr start | Thank you for your order. We delivered it in the morning on the days that are named below, and the driver left the empty boxes for the next week at the back door. @ 64 287 504 315, in 0 0 0, down 19, 2 x 14",
+    "paragraph | ltr start | Please pay within 20 days and name the number of the bill. The price of bread stays the same until the end of the year. @ 64 323 518 351, in 0 0 0, down 8, 2 x 14",
+    "picture 0 | image/png | 120 x 120",
+    "picture 1 | image/png | 203 x 236",
+    "picture 2 | image/png | 906 x 246",
+    "header 0 | 393 32 531 75",
+    "paragraph | ltr end | *Quay Street Bakery* @ 393 34 531 51, in 0 0 0, down 2.3, 1 x 17.3",
+    "picture 0 | 64 34 104 74 |  | behind, down 0",
+    "paragraph | ltr end | Quay Street 8, Northport @ 444 55 531 64, in 0 0 0, down 3.2, 1 x 9.2",
+    "paragraph | ltr end | office@example.org @ 460 66 531 75, in 0 0 0, down 1.8, 1 x 9.2",
+    "footer 1 | 64 788 531 812",
+    "rule | 64 788 531 788 | 1f4f78",
+    "paragraph | ltr start | Quay Street Bakery, registered in Northport under 51 204 @ 64 793 267 802, in 0 0 0, down 4.6, 1 x 9.2",
+    "paragraph | ltr end | Page |{page 1} @ 506 798 531 807, in 0 0 0, down 0, 1 x 9.2",
+    "paragraph | ltr start | Bank: 0077 3140 2256 @ 64 803 145 812, in 0 0 0, down 0, 1 x 9.2",
+    "font 0 | Helvetica-Bold | 31 letters",
+    "font 1 | Helvetica | 50 letters"
+  ]
+}

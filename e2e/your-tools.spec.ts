@@ -8,7 +8,7 @@ import { config, pages } from './site.ts';
 
 for (const { path, locale } of pages.filter(({ id }) => id === 'home')) {
   const t = createTranslator(locale);
-  const h1 = (id: string) => toolContent[id]?.page[locale].h1 ?? '';
+  const name = (id: string) => toolContent[id]?.name[locale] ?? '';
 
   test(`${path} shows favourites and the tools used last, and forgets them`, async ({ page }) => {
     await page.goto(path);
@@ -16,10 +16,10 @@ for (const { path, locale } of pages.filter(({ id }) => id === 'home')) {
     const chips = yours.getByRole('link');
     await expect(yours).toBeHidden();
 
-    const star = page.getByRole('button', { name: t('yours.star', { tool: h1('split') }) });
+    const star = page.getByRole('button', { name: t('yours.star', { tool: name('split') }) });
     await star.click();
     await expect(star).toHaveAttribute('aria-pressed', 'true');
-    await expect(chips).toHaveText([h1('split')]);
+    await expect(chips).toHaveText([name('split')]);
 
     // Only looking at a tool is not using it.
     const frame = await openTool(page, mergePages.find((one) => one.locale === locale)?.path);
@@ -29,13 +29,13 @@ for (const { path, locale } of pages.filter(({ id }) => id === 'home')) {
     // The page around the tool hears of the result a moment after it is shown.
     await expect.poll(() => page.evaluate(() => localStorage.getItem('recent'))).toContain('merge');
     await page.goto(path);
-    await expect(chips).toHaveText([h1('split'), h1('merge')]);
+    await expect(chips).toHaveText([name('split'), name('merge')]);
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(violations.map(({ id, nodes }) => [id, nodes.map(({ html }) => html)])).toEqual([]);
     expect(await page.context().cookies()).toEqual([]);
 
     await page.getByRole('button', { name: t('yours.forget') }).click();
-    await expect(chips).toHaveText([h1('split')]);
+    await expect(chips).toHaveText([name('split')]);
     await star.press('Enter');
     await expect(yours).toBeHidden();
     expect(await page.evaluate(() => localStorage.length)).toBe(0);

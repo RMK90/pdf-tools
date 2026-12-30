@@ -8,6 +8,7 @@ import { readPage } from '../../../apps/tool-frame/src/recognise/read-page.ts';
 import { bytesSource, createMupdfEngine } from '../../../packages/pdf-core/src/node.ts';
 import { wordsOf } from '../../../packages/pdf-core/src/text/words.ts';
 import { recognisedProblems } from '../../../packages/reading/src/index.ts';
+import { kept } from './kept.mjs';
 import { chosen, main, openPage, references } from './pages.mjs';
 import { photo, poorScan } from './pictures.mjs';
 import { scorePage, tidy } from './score.ts';
@@ -17,7 +18,10 @@ import { scorePage, tidy } from './score.ts';
  * and place are known. The first reading of every page is compared with what the second one of its numbers
  * makes of it. Needs the private folders of the main checkout, so it never runs in CI.
  *
- *   node scripts/spikes/ocr/reader.mjs [study|numbers]
+ *   node scripts/spikes/ocr/reader.mjs [study|numbers] [--kept=<folder>] [--faults] [--pages]
+ *
+ * With a folder, what the engine said is kept there, and a second run after a change of the rules takes less
+ * than a minute.
  */
 const PROCESSES = 4;
 const languages = { ara: 'ar', eng: 'en', spa: 'es' };
@@ -48,15 +52,21 @@ const numbered = [
 ];
 const FRESH = 12;
 
-const wanted = process.argv[2] ?? 'all';
+const folder = process.argv.find((one) => one.startsWith('--kept='))?.slice(7);
+const args = process.argv.slice(2).filter((one) => !one.startsWith('--'));
+const wanted = args[0] ?? 'all';
 if (process.send === undefined) await gather();
-else await work(...process.argv.slice(3).map(Number));
+else await work(...args.slice(1).map(Number));
 
 async function gather() {
   const rows = [];
   await Promise.all(
     Array.from({ length: PROCESSES }, (_, part) => {
-      const child = fork(import.meta.filename, [wanted, String(part)]);
+      const child = fork(import.meta.filename, [
+        wanted,
+        String(part),
+        ...process.argv.filter((one) => one.startsWith('--')),
+      ]);
       child.on('message', (row) => rows.push(row));
       return new Promise((resolve, reject) => {
         child.on('exit', (code) =>
@@ -97,16 +107,25 @@ async function gather() {
     numbers: sum('numbers'),
     'right, read once': sum('once'),
     'right, read twice': sum('twice'),
+    'wrong, read twice': sum('wrong'),
     'became right': sum('better'),
     'became wrong': sum('worse'),
   }));
+  if (process.argv.includes('--pages'))
+    for (const row of rows.filter(({ kind }) => kind === 'study'))
+      console.log(row.id, row.group, `${row.wordsMissing}/${row.words}`, row.letterErrors);
+  for (const fault of rows.flatMap(({ faults = [] }) => faults)) console.log(fault);
 }
 
 async function work(part) {
   const engines = new Map();
   const engineFor = async (language) => {
-    if (!engines.has(language)) engines.set(language, await nodeTesseract([language]));
-    return engines.get(language);
+    if (!engines.has(language)) {
+      const engine = await nodeTesseract([language]);
+      const file = path.join(folder ?? '.', `reader-${wanted}-${part}-${language}.json`);
+      engines.set(language, folder ? kept(engine, file) : { engine, save: () => undefined });
+    }
+    return engines.get(language).engine;
   };
   /** Both from one first reading, which takes most of the time. */
   const readBoth = async (page, language) => {
@@ -116,6 +135,7 @@ async function work(part) {
     const twice = readPage(
       {
         canReadNumbers: engine.canReadNumbers,
+        hasOneLanguage: engine.hasOneLanguage,
         read,
         readNumber: (...values) => engine.readNumber(...values),
         readWords: (...values) => engine.readWords(...values),
@@ -197,6 +217,8 @@ async function work(part) {
               twice: 0,
               better: 0,
               worse: 0,
+              wrong: 0,
+              faults: [],
             };
             for (const { text, box } of numbersOn(page).filter(({ text }) => are.test(text))) {
               const place = [
@@ -205,10 +227,15 @@ async function work(part) {
                 (box.x + box.width) * size[0],
                 (box.y + box.height) * size[1],
               ];
-              const [a, b] = [once, twice].map((one) => textAt(one, place) === key(text));
+              const [first, second] = [once, twice].map((one) => textAt(one, place));
+              const [a, b] = [first, second].map((one) => one === key(text));
               row.numbers++;
               row.once += a;
               row.twice += b;
+              // Another number stands there, which is worse than none.
+              row.wrong += !b && /\d/.test(second);
+              if (!b && process.argv.includes('--faults'))
+                row.faults.push(`${name} ${page + 1}: ${key(text)} => ${second} (${first})`);
               row.better += !a && b;
               row.worse += a && !b;
             }
@@ -217,6 +244,7 @@ async function work(part) {
         }
     }
   }
+  for (const { save } of engines.values()) save();
 }
 
 function sizeOf(page) {

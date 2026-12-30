@@ -15,7 +15,7 @@ import { levelFrom, withLists, type Item, type LooseBlock } from './blocks.ts';
 import type { TextDraft } from './drafts.ts';
 import { widthOf } from './lines.ts';
 import type { LoosePage } from './page.ts';
-import { goesOnIn } from './paragraphs.ts';
+import { goesOnIn, isEntry } from './paragraphs.ts';
 import { withWordsWhole } from './parted.ts';
 import { textOfRuns } from './runs.ts';
 
@@ -65,7 +65,7 @@ function lookOf(block: LooseBlock, body: number): number | undefined {
   // "3. The third right" in bold is a heading that has a number.
   if (block.kind === 'item' && !/\p{Nd}/u.test(block.label)) return undefined;
   const text = textOfRuns(block.runs);
-  if (text.length > MOST || text.includes('\t')) return undefined;
+  if (text.length > MOST || text.includes('\t') || isEntry(text)) return undefined;
   if (!/\p{L}/u.test(text) || /[.،,;؛]$/u.test(text)) return undefined;
   const size = Math.max(...block.runs.map((run) => run.size));
   const isBold = block.runs.every((run) => run.isBold || run.text.trim() === '');
@@ -177,19 +177,23 @@ function withLettersOfLanguage(pages: readonly PageBlocks[]): PageBlocks[] {
   }));
 }
 
-/** Blocks that are found apart from the pages, such as those of a header, in the letters of the document. */
-export function withLettersLike<B extends Block>({ pages }: DocumentBlocks, blocks: readonly B[]) {
+/**
+ * For blocks that are found apart from the pages, such as those of a header: gives them in the letters of the
+ * document. That is asked for on every page, so the document is looked through once.
+ */
+export function lettersLike({ pages }: DocumentBlocks) {
   let isArabicFile: boolean | undefined;
-  return blocks.map((block) => {
-    const own = isArabic(evidenceIn(textOfBlock(block)), 3);
-    if (own !== undefined) return own ? inArabic(block) : block;
-    isArabicFile ??= pages.some(({ sections }) =>
-      sections.some(({ blocks: all }) =>
-        all.some((one) => isArabic(evidenceIn(textOfBlock(one)), 3) === true),
-      ),
-    );
-    return isArabicFile ? inArabic(block) : block;
-  });
+  return <B extends Block>(blocks: readonly B[]): B[] =>
+    blocks.map((block) => {
+      const own = isArabic(evidenceIn(textOfBlock(block)), 3);
+      if (own !== undefined) return own ? inArabic(block) : block;
+      isArabicFile ??= pages.some(({ sections }) =>
+        sections.some(({ blocks: all }) =>
+          all.some((one) => isArabic(evidenceIn(textOfBlock(one)), 3) === true),
+        ),
+      );
+      return isArabicFile ? inArabic(block) : block;
+    });
 }
 
 function inArabic<B extends Block>(block: B): B;

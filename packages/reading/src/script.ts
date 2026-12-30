@@ -13,7 +13,19 @@ const UNSEEN =
 
 export const isMark = (text: string): boolean => /^\p{M}+$/u.test(text);
 
+/** Both of the following are asked several times for every letter of a file, and most are plain Latin ones. */
+const PLAIN = /^[\x20-\x7E]$/;
+const plainKinds = new Map<string, Kind>();
+
 export function kindOf(text: string): Kind {
+  const known = plainKinds.get(text);
+  if (known !== undefined) return known;
+  const kind = foundKind(text);
+  if (PLAIN.test(text)) plainKinds.set(text, kind);
+  return kind;
+}
+
+function foundKind(text: string): Kind {
   if (NUMBER.test(text)) return 'number';
   if (RTL.test(text) && !RTL_SIGN.test(text)) return 'rtl';
   return LETTER.test(text) ? 'ltr' : 'sign';
@@ -21,6 +33,9 @@ export function kindOf(text: string): Kind {
 
 /** Old software stores the shape of a letter instead of the letter itself. */
 export const plainLetter = (text: string): string =>
+  PLAIN.test(text) ? text : withoutShapes(text);
+
+const withoutShapes = (text: string): string =>
   text
     .replace(SHAPES, (shape) => shape.normalize('NFKC').trim())
     .replace(UNSEEN, '')

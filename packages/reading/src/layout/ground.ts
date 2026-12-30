@@ -11,6 +11,7 @@ export interface DrawnLine {
   readonly to: number;
   readonly width: number;
   readonly colour: string;
+  readonly style?: 'dashed' | 'dotted';
 }
 interface Fill {
   readonly box: Box;
@@ -48,7 +49,9 @@ export class Ground {
   readonly #tables: Box[] = [];
 
   constructor(shapes: readonly Shape[], pictures: readonly Box[] = []) {
-    for (const [at, { box, colour, isLine, isRectangle, picturesBefore }] of shapes.entries()) {
+    for (const [at, shape] of shapes.entries()) {
+      const { box, colour, isLine, isRectangle, picturesBefore } = shape;
+      const style = shape.style === undefined ? {} : { style: shape.style };
       const [left, top, right, bottom] = box;
       const [width, height] = [right - left, bottom - top];
       const thin = isLine ? THIN_LINE : THIN;
@@ -61,7 +64,7 @@ export class Ground {
           from: (isAcross ? left : top) + (isLine ? own : 0),
           to: (isAcross ? right : bottom) - (isLine ? own : 0),
           width: Math.max(own, 0.25),
-          colour,
+          ...{ colour, ...style },
         });
       } else if (!isLine) this.fills.push({ box, colour, covers: pictures.slice(picturesBefore) });
       else if (isRectangle) {
@@ -71,7 +74,7 @@ export class Ground {
         const own = out > 0.05 && out < THIN_LINE ? out : USUAL;
         const [l, t, r, b] = [left + own, top + own, right - own, bottom - own];
         const side = (isAcross: boolean, place: number, from: number, to: number) =>
-          this.lines.push({ isAcross, at: place, from, to, width: own, colour });
+          this.lines.push({ isAcross, at: place, from, to, width: own, colour, ...style });
         side(true, t, l, r);
         side(true, b, l, r);
         side(false, l, t, b);
@@ -131,7 +134,11 @@ export class Ground {
     for (const line of own) this.#used.add(line);
     const [main] = own.toSorted((a, b) => long(b) - long(a));
     if (main === undefined) return undefined;
-    const style = isBroken ? (long(main) > main.width * 2.5 ? 'dashed' : 'dotted') : 'solid';
+    const style = isBroken
+      ? long(main) > main.width * 2.5
+        ? 'dashed'
+        : 'dotted'
+      : (main.style ?? 'solid');
     return { width: round(main.width), colour: main.colour, style };
   }
 

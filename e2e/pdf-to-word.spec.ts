@@ -4,7 +4,6 @@ import {
   createSays,
   createTranslator,
   isolate,
-  labelsFor,
   locales,
   toolContent,
   type Locale,
@@ -41,9 +40,8 @@ const pdfOf = (name: string, bytes: Uint8Array) => ({
 });
 
 function controls(frame: Frame, locale: Locale) {
-  const all = toolContent[ID]?.labels[locale];
-  if (all === undefined) throw new Error('The tool has no texts');
-  const labels = labelsFor(all, ['result']);
+  const labels = toolContent[ID]?.labels[locale];
+  if (labels === undefined) throw new Error('The tool has no texts');
   const choice = labels.options['result'];
   if (choice === undefined) throw new Error('It says nothing about its choice');
   return {

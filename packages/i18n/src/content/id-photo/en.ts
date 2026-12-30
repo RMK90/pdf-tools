@@ -77,10 +77,10 @@ export const en: IdPhotoWords = {
     unitCm: 'Centimetres',
     width: 'Width',
     height: 'Height',
-    signature: 'It is a signature',
+    signature: 'This is a signature',
     within: 'The file is {size}, inside your limits.',
-    tooSmall: 'The file is only {size}. At {pixels} pixels it cannot get any larger.',
-    tooLarge: 'The file is still {size}. At {pixels} pixels it cannot get any smaller.',
+    tooSmall: "The file is only {size}. It can't get any larger at {pixels} pixels.",
+    tooLarge: "The file is still {size}. It can't get any smaller at {pixels} pixels.",
     sheet: 'Print sheet',
     paper: 'Paper',
     paperInch: '4 × 6 in',
@@ -103,7 +103,7 @@ export const en: IdPhotoWords = {
       C: '* This is the size usually asked for, according to a company that sells photos. Check with the office before you print.',
     },
     caption:
-      'Photo sizes for passports, ID cards and visas, width by height. Pixels are at 300 dpi.',
+      'Photo sizes for passports, ID cards and visas, width by height. Pixels are at 300 dpi. Choose a size to crop a photo to it.',
     captionOther: 'Photo sizes for other documents, width by height. Pixels are at 300 dpi.',
     source: 'Source, {date}',
     checked:
@@ -128,7 +128,7 @@ export const en: IdPhotoWords = {
       'Passport, visa and ID photo sizes by country in mm, cm, inches and pixels, with the official source where there is one. Free tool to crop to each size.',
     h1: 'Passport, visa and ID photo sizes by country',
     intro:
-      'Most countries ask for a passport photo of 35 × 45 mm, which is 413 × 531 pixels at 300 dpi. The United States asks for 2 × 2 inches, or 600 × 600 pixels, and Canada for 50 × 70 mm, or 591 × 827 pixels. Choose a size below, and the photo tool opens with it.',
+      'Most countries ask for a passport photo of 35 × 45 mm, which is 413 × 531 pixels at 300 dpi. The United States asks for 2 × 2 inches, or 600 × 600 pixels.',
     howTo: [],
     faq: [
       {

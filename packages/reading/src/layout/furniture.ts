@@ -8,7 +8,7 @@ import { round, type DrawnLine, type Ground } from './ground.ts';
 import { isInk, type Line } from './lines.ts';
 import { looseOf } from './loose-text.ts';
 import { edgeAt, type UprightPage } from './page.ts';
-import { around, boxOf, mostCommon, sizeKey } from './parts.ts';
+import { around, boxOf, holdsBox, mostCommon, sizeKey } from './parts.ts';
 import { textOfRuns } from './runs.ts';
 import { pictureBlock } from './tables.ts';
 
@@ -31,6 +31,7 @@ const ZONE = { picture: 0.25, line: 0.2 };
 /** In points. */
 const SAME = 2;
 
+const areaOf = ([left, top, right, bottom]: Box) => (right - left) * (bottom - top);
 const isSameBox = (one: Box, other: Box, by = SAME) =>
   one.every((side, at) => Math.abs(side - (other[at] ?? 0)) < by);
 
@@ -111,9 +112,21 @@ export function drawnAtEdges(
         : undefined;
   const isSameLine = (one: DrawnLine) => (other: DrawnLine) =>
     one.at === other.at && one.from === other.from;
+  /**
+   * Word sets the text over the header, with its pictures: one behind the text would hide what the header says.
+   * The scan that a page was read from is in no header, since its words would show twice.
+   */
+  const whyUnder = ({ box, stands }: UprightPage['pictures'][number]): Why | undefined => {
+    const isLarge = areaOf(box) > areaOf(page.box) / 2;
+    if (page.parts.hasUnseenText === true || (stands !== 'behind' && !isLarge)) return undefined;
+    return edges.find((edge) => holdsBox(box, edge.box))?.why;
+  };
   return {
     pictures: page.pictures.flatMap((picture) => {
-      const why = own.pictures.find((one) => one.own === picture.own)?.why ?? whyOf(picture.box);
+      const why =
+        own.pictures.find((one) => one.own === picture.own)?.why ??
+        whyOf(picture.box) ??
+        whyUnder(picture);
       return why === undefined ? [] : [{ ...picture, why }];
     }),
     lines: (page.look?.ground.lines ?? []).flatMap((line) => {
@@ -132,6 +145,7 @@ export const ruleOf = (line: DrawnLine): Rule => ({
   box: boxOfLine(line).map(round) as unknown as Box,
   width: round(line.width),
   colour: line.colour,
+  ...(line.style === undefined ? {} : { style: line.style }),
 });
 
 /**
@@ -193,20 +207,36 @@ function furnitureOf(
       },
     ];
   });
+  const isUnder = (box: Box) => texts.some((own) => holdsBox(box, own.box));
   const isBeside = ([, top, , bottom]: Box) =>
     texts.some(({ box }) => (box[1] + box[3]) / 2 > top && (box[1] + box[3]) / 2 < bottom);
   const all = [
     ...texts,
-    ...pictures.map((block) => ({
+    ...pictures.map((block, layer) => ({
       top: block.box[1],
       box: block.box,
-      block: { ...block, stands: isBeside(block.box) ? ('beside' as const) : ('line' as const) },
+      block: {
+        ...block,
+        layer,
+        stands:
+          block.stands ??
+          (isUnder(block.box)
+            ? ('behind' as const)
+            : isBeside(block.box)
+              ? ('beside' as const)
+              : ('line' as const)),
+      },
     })),
     ...rules.map((block) => ({ top: block.box[1], box: block.box, block })),
   ].toSorted((a, b) => a.top - b.top);
-  return all.length === 0
-    ? undefined
-    : { why, blocks: all.map(({ block }) => block), box: around(all.map(({ box }) => box)) };
+  if (all.length === 0) return undefined;
+  // What lies behind can reach over the whole page.
+  const front = all.filter(({ block }) => block.kind !== 'picture' || block.stands !== 'behind');
+  return {
+    why,
+    blocks: all.map(({ block }) => block),
+    box: around((front.length > 0 ? front : all).map(({ box }) => box)),
+  };
 }
 
 /** What stands in the header and the footer of a page: lines of text, and what is drawn there. */
@@ -222,7 +252,10 @@ export function furnitureHere(
       lines.flatMap((one) => (one.why === why ? [one.line] : [])),
       drawn.pictures
         .filter((one) => one.why === why)
-        .map((one): PictureBlock => pictureBlock(one.own)),
+        .map(({ own, stands }) => ({
+          ...pictureBlock(own),
+          ...(stands === undefined ? {} : { stands }),
+        })),
       drawn.lines.filter((one) => one.why === why).map(ruleOf),
       (area) => ground.fillAt(area),
     ),

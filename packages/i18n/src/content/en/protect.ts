@@ -7,7 +7,7 @@ export const protect: LocalContent = {
       'Password protect a PDF with AES-256 encryption, so it only opens with your password. Free, no sign-up, and nothing is uploaded.',
     h1: 'Protect a PDF with a password',
     intro:
-      'Lock a PDF so it only opens with your password. You can also limit printing, copying and editing. Nothing is uploaded.',
+      'Lock a PDF so it only opens with your password. You can also limit printing, copying and editing.',
     howTo: [
       'Enter a password twice.',
       'Choose what to limit, if anything.',

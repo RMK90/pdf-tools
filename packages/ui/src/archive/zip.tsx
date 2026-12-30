@@ -15,7 +15,7 @@ const TYPED = /^[\x20-\x7E]{1,99}$/;
 
 export function zipMode(says: Says): ArchiveMode {
   const password = createRef<NewPasswordHandle>();
-  const needsPassword = (kind: unknown) => kind === 'strong' || kind === 'weak';
+  const needsPassword = (kind: unknown) => kind === 'aes';
   return {
     Work: ({ options, list, panel }) => {
       const isBeside = useIsBeside();
@@ -179,7 +179,7 @@ function Packed({ says, job }: { readonly says: Says } & ArchiveResultProps) {
     <div class="zip-report">
       <p>{says('packed', { count: report.count, size: size(bytes) })}</p>
       {parts !== undefined && <Zips says={says} parts={parts} zips={report.zips} size={size} />}
-      <p class="hint">{says(`opens-${report.password}`)}</p>
+      <p class="hint">{says(report.isLocked ? 'opens-aes' : 'opens-none')}</p>
       {report.hidesNames === true && <p data-two-steps="">{says('twoSteps')}</p>}
       <Email says={says} report={report} bytes={bytes} size={size} />
       {report.cleaned !== undefined && <Cleaned says={says} cleaned={report.cleaned} />}

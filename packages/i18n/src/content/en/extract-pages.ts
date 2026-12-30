@@ -7,7 +7,7 @@ export const extractPages: LocalContent = {
       "Extract pages from a PDF into a new PDF, or save each page as its own file. Free, no sign-up, and your file isn't uploaded.",
     h1: 'Extract pages from a PDF',
     intro:
-      "Extract pages into a new PDF, or into one file per page. Your original isn't changed, and nothing is uploaded.",
+      "Save the pages you need as a new PDF, or each one as its own file. Your original isn't changed.",
     howTo: [
       'Click the pages you want, or type them: 1-3, 5.',
       'Turn on “One file per page” if you want them separate.',
@@ -35,14 +35,14 @@ export const extractPages: LocalContent = {
       },
     ],
     goodToKnow: [
-      'Pages come out in their original order. To change it, reorder the new file.',
-      "Comments, form fields, and bookmarks and links between the pages you picked come along. The title and author don't.",
+      'Pages keep their original order. To change it, reorder the new file.',
+      "Comments, form fields, and bookmarks and links between the extracted pages are kept. The title and author aren't.",
       "If the PDF needs a password, the new file keeps it. Limits on printing or copying aren't carried over.",
       'Works well up to about 200 MB and 4,000 pages on a computer, or 60 MB on a phone.',
     ],
   },
   name: 'Extract pages',
-  summary: 'Save the pages you pick as a new PDF.',
+  summary: 'Save selected pages as a new PDF.',
   keywords: [
     'take out',
     'keep pages',

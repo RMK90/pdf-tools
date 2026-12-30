@@ -81,7 +81,7 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
     description:
       'Save JPG photos as PNG for programs and forms that accept nothing else. Works on many files at once, free, and nothing is uploaded.',
     intro:
-      "Some programs, printers and games ask for PNG. Convert your JPG without losing anything more. The background isn't removed.",
+      "Save a JPG as PNG for programs, printers and games that ask for it. Nothing more is lost, but the background isn't removed.",
     howTo: ['Add your JPG photos.', 'Click Convert images, then download each one or a ZIP.'],
     items: [
       ['File size', `It grows: ${jpg} as JPG became ${png} as PNG.`],
@@ -104,7 +104,7 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
     ],
     goodToKnow: [
       'Location and camera details in the photo are removed.',
-      'Photos taken sideways come out the right way up.',
+      'Photos taken sideways are turned the right way up.',
       "If a form only complains about the file size, compress the JPG instead. PNG won't help.",
     ],
   }),
@@ -112,7 +112,7 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
     description:
       "Got a WebP from a website that your program won't open? Change it to JPG here, one or many. Free, no sign-up, and the files stay with you.",
     intro:
-      'Websites like WebP because it is small, but older programs, printers and upload forms often refuse it. As a JPG, the same image opens practically anywhere.',
+      'WebP files are small, but older programs, printers and upload forms often refuse them. As a JPG, the same image opens almost anywhere.',
     howTo: ['Add your WebP files.', 'Click Convert images, then download each one or a ZIP.'],
     items: [
       ['File size', `Our test photo grew from ${webp} as WebP to ${jpg} as JPG.`],
@@ -143,7 +143,7 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
     description:
       'Make a PNG from a WebP and keep its transparent areas, for logos, stickers and drawings. Free for any number of files, and nothing is uploaded.',
     intro:
-      "PNG is the safe choice for a logo, a sticker or a drawing: transparent areas stay transparent and edges stay clean. A photo's background isn't removed.",
+      "Save a WebP logo, sticker or drawing as PNG: transparent areas stay transparent and edges stay clean. A photo's background isn't removed.",
     howTo: ['Add your WebP images.', 'Click Convert images, then download each one or a ZIP.'],
     items: [
       ['Transparent areas', 'They stay transparent. A solid background stays too.'],
@@ -178,7 +178,7 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
     description:
       "Change JFIF to JPG with no loss at all: it's the same kind of image with another ending. Convert a whole batch for free, with nothing uploaded.",
     intro:
-      'Windows sometimes saves images from the web with the ending .jfif, and forms refuse them. Inside, they are ordinary JPG files. Give them the ending that everything knows.',
+      "Windows sometimes saves images from the web with the ending .jfif, and forms refuse them. Inside, they're ordinary JPG files, so only the ending has to change.",
     howTo: ['Add the .jfif files.', "Click Convert images. There's nothing to set."],
     items: [
       ['What changes', 'Only the ending of the name.'],

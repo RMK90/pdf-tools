@@ -13,17 +13,28 @@ export function labelOf(line: Line): string | undefined {
   return ink > word.length && LABEL.test(text) ? text : undefined;
 }
 
-/** The small "o" that Word draws before an item of a list in a list. In the font of the text it is a word. */
+const ARROW = /^[▶►▸]$/;
+/** A share of the size of the letters. The room between two words is a quarter of it. */
+const APART = 0.8;
+
+/**
+ * An arrow, or the small "o" that Word draws before an item of a list in a list. The "o" is a word in the font of the
+ * text. Where nobody asked for the fonts, the room says it: an item stands apart from its sign.
+ */
 export function signOf(line: Line): string | undefined {
   const word = firstWord(line);
   const [sign] = word;
-  if (sign === undefined || word.length !== 1 || sign.text !== 'o') return undefined;
-  const fontOf = (one: typeof sign) => styleOf(one).look?.font;
   const next = lettersIn(line).find((one) => isInk(one) && one !== sign);
-  return next === undefined || fontOf(next) === fontOf(sign) ? undefined : sign.text;
+  if (sign === undefined || next === undefined || word.length !== 1) return undefined;
+  if (ARROW.test(sign.text)) return sign.text;
+  if (sign.text !== 'o') return undefined;
+  const [own, others] = [sign, next].map((one) => styleOf(one).look?.font);
+  const room = Math.max(next.left - sign.right, sign.left - next.right);
+  const isSign = own === undefined ? room > sign.size * APART : own !== others;
+  return isSign ? sign.text : undefined;
 }
 
-const SIGN = /^[•●○◦▪■❖➢➤✓\uE000-\uF8FF]$/u;
+const SIGN = /^[•●○◦▪■❖➢➤✓▶►▸\uE000-\uF8FF]$/u;
 
 /**
  * A sign so small that it became a line of its own goes back to the line it stands before. Undefined if there

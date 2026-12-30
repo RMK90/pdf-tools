@@ -1,14 +1,13 @@
 import type { LocalContent, Question } from '../types.ts';
 
-/** Answers that are true with the layout and without it. */
 const scanned: Question = {
   question: 'Puis-je convertir un PDF scanné ?',
   answer:
-    'Pas directement. Un scan est une photo de la page, sans texte à modifier. Vous voyez avant de commencer quelles pages sont dans ce cas.',
-  next: { text: 'Si votre PDF est un scan, utilisez {page}.', tool: 'pdf-to-word/scan' },
+    'Oui. Cochez « Mon PDF est un scan » avant de choisir le fichier. Les mots sont lus dans les images : vérifiez les noms et les nombres.',
+  next: { text: 'Une page est aussi réservée aux scans : {page}', tool: 'pdf-to-word/scan' },
 };
 const further: Question = {
-  question: 'Passer un PDF en Word en ligne, est-ce gratuit ?',
+  question: 'Convertir un PDF en Word en ligne, est-ce gratuit ?',
   answer:
     'Oui, sans compte et sans rien installer. Pour ouvrir le résultat, il vous faut un programme qui lit les fichiers .docx.',
 };
@@ -18,9 +17,9 @@ const last: Question = {
     'Non. Il est converti sur votre appareil, et tout fonctionne hors ligne une fois le fichier ouvert.',
 };
 const limits = [
-  "Les liens et les commentaires sont laissés de côté. Les mots d'un lien restent.",
-  'Les graphiques dessinés avec des lignes sont laissés de côté. Seuls leurs mots suivent.',
-  "Si votre PDF s'ouvre avec un mot de passe, le fichier Word s'ouvre sans.",
+  "Les liens et les commentaires sont laissés de côté. Le texte d'un lien reste.",
+  'Les graphiques dessinés avec des lignes deviennent des images. Avec « Texte seul », il ne reste que leur texte.',
+  "Si votre PDF demande un mot de passe à l'ouverture, le fichier Word n'en demande pas.",
   'Le texte est comparé au PDF, mais pas son ordre. Vérifiez vous-même les noms, les nombres et les tableaux.',
 ];
 
@@ -28,37 +27,37 @@ export const pdfToWord: LocalContent = {
   page: {
     title: 'PDF en Word gratuit - modifiable, sans inscription',
     description:
-      "Obtenez un fichier Word modifiable à partir d'un PDF, avec titres, listes, tableaux et images. Gratuit, sans inscription, et rien n'est envoyé.",
+      "Obtenez un fichier Word modifiable à partir d'un PDF en gardant la mise en page : tableaux, images, en-têtes. Gratuit, et rien n'est envoyé.",
     h1: 'Convertir un PDF en Word modifiable',
     intro:
-      'Passez un PDF en Word (.docx) pour en modifier le texte. Les titres, les listes, les tableaux et les images suivent. Avant de commencer, vous voyez quelles pages contiennent ce que Word ne peut pas reprendre.',
+      'Obtenez un fichier Word (.docx) où les tableaux, les images, les en-têtes et les pieds de page de votre PDF restent en place, ou seulement le texte. Avant de commencer, vous voyez ce qui ne peut pas être converti.',
     howTo: [
       'Choisissez un PDF et regardez ce qui sera laissé de côté.',
-      'Cliquez sur Convertir en Word.',
+      'Gardez la mise en page ou non, puis cliquez sur Convertir en Word.',
       'Comparez les pages indiquées, puis téléchargez le fichier.',
     ],
     faq: [
       {
         question: 'Le fichier Word ressemblera-t-il à mon PDF ?',
         answer:
-          'Pas tout à fait. Vous recevez du texte à modifier : les polices changent, et les lignes et les pages se coupent ailleurs. Gardez le PDF si la mise en page compte.',
+          "Beaucoup, pour une lettre ou un rapport. Les formulaires, magazines et pages chargées changent davantage et demandent parfois des retouches. Les polices que votre ordinateur n'a pas sont remplacées.",
+      },
+      {
+        question: 'Quand choisir « Texte seul » ?',
+        answer:
+          'Quand vous voulez réécrire le texte ou le reprendre ailleurs. Titres, listes, tableaux et images suivent, mais les lignes et les pages se coupent ailleurs.',
       },
       scanned,
-      {
-        question: 'Que deviennent les tableaux ?',
-        answer:
-          "Un tableau dont les cellules sont entourées de lignes devient un tableau Word. D'autres deviennent souvent des lignes avec des tabulations, et vous voyez sur quelles pages.",
-      },
       further,
       last,
     ],
     goodToKnow: [
-      'Les en-têtes, les pieds de page et les numéros de page sont laissés de côté. Vous pouvez les remettre dans Word.',
+      '« Texte seul » laisse de côté les en-têtes, les pieds de page et les numéros, et dit sur quelles pages.',
       ...limits,
     ],
   },
   name: 'PDF en Word',
-  summary: 'Convertit un PDF en fichier Word dont le texte se modifie.',
+  summary: 'Convertissez un PDF en fichier Word.',
   keywords: [
     'pdf en docx',
     'convertir pdf en word',
@@ -71,22 +70,34 @@ export const pdfToWord: LocalContent = {
     start: 'Convertir en Word',
     working: 'Conversion page par page…',
     done: 'Votre fichier Word est prêt',
-    options: {},
+    options: {
+      result: {
+        label: 'Dans le fichier Word',
+        choices: { layout: 'Garder la mise en page', text: 'Texte seul' },
+        hints: {
+          layout:
+            'Les polices, les tableaux, les images, les en-têtes et les pieds de page restent en place, et tout se modifie.',
+          text: 'Du texte suivi avec titres, listes et tableaux, à réécrire. Les lignes et les pages se coupent ailleurs.',
+        },
+      },
+    },
     says: {
-      text: 'Vous recevez du texte à modifier. Les polices changent, et les lignes et les pages se coupent ailleurs.',
-      looking: 'Recherche de ce que Word ne peut pas reprendre',
+      text: 'Vous obtenez du texte à modifier. Les polices changent, et les lignes et les pages se coupent ailleurs.',
+      layout:
+        "Les polices que votre ordinateur n'a pas sont remplacées, et de longues modifications poussent la suite vers le bas.",
+      looking: 'Recherche de ce qui ne peut pas être converti',
       found: 'Absent du fichier Word',
-      nothing: "Aucun scan, aucun champ de formulaire et aucune lettre illisible n'a été trouvé.",
+      nothing: "Aucun scan, aucun champ de formulaire et aucun caractère illisible n'a été trouvé.",
       scans: 'Le texte dans les images. Il reste une image.',
       forms: 'Les champs de formulaire et ce qui y a été saisi.',
-      unreadable: "Des lettres que le PDF ne nomme pas. D'autres signes les remplacent.",
+      unreadable: "Des caractères que le PDF n'identifie pas. D'autres symboles les remplacent.",
       pages: { one: 'Page {pages}', many: 'Pages {pages}', other: 'Pages {pages}' },
       onlyScans: "Ces pages sont des images. Elles n'ont pas encore de texte à modifier.",
       empty: "Il n'y a pas de texte sur ces pages.",
-      flattenFirst: "Pour garder les réponses, intégrez-les d'abord à la page :",
+      flattenFirst: "Pour garder les réponses, figez-les d'abord dans la page :",
       compared: 'Le texte du fichier Word a été comparé au PDF, page par page.',
       same: 'Aucune page ne diffère.',
-      sameBut: 'À part ce qui est nommé ci-dessous, aucune page ne diffère.',
+      sameBut: 'À part ce qui est indiqué ci-dessous, aucune page ne diffère.',
       headers:
         'Des lignes répétées en haut ou en bas des pages, comme les en-têtes et les numéros de page.',
       margins: 'Du texte incliné ou vertical, comme un filigrane ou une note dans la marge.',
@@ -94,59 +105,11 @@ export const pdfToWord: LocalContent = {
       tables: 'Des tableaux devenus des lignes avec des tabulations.',
       shown: 'La page que vous voyez ici vient de votre PDF.',
     },
-    more: {
-      option: 'result',
-      options: {
-        result: {
-          label: 'Dans le fichier Word',
-          choices: { layout: 'Garder la mise en page', text: 'Texte seul' },
-          hints: {
-            layout:
-              'Les polices, les tableaux, les images, les en-têtes et les pieds de page restent en place, et tout se modifie.',
-            text: 'Du texte suivi avec titres, listes et tableaux, à réécrire. Les lignes et les pages se coupent ailleurs.',
-          },
-        },
-      },
-      says: {
-        layout:
-          "Les polices que votre ordinateur n'a pas sont remplacées, et de longues modifications poussent la suite vers le bas.",
-      },
-      page: {
-        description:
-          "Obtenez un fichier Word modifiable à partir d'un PDF en gardant la mise en page : tableaux, images, en-têtes. Gratuit, et rien n'est envoyé.",
-        intro:
-          'Passez un PDF en Word (.docx) pour le modifier. Gardez la mise en page, avec tableaux, images, en-têtes et pieds de page, ou prenez le texte seul. Avant de commencer, vous voyez ce que Word ne peut pas reprendre.',
-        howTo: [
-          'Choisissez un PDF et regardez ce qui sera laissé de côté.',
-          'Gardez la mise en page ou non, puis cliquez sur Convertir en Word.',
-          'Comparez les pages indiquées, puis téléchargez le fichier.',
-        ],
-        faq: [
-          {
-            question: 'Le fichier Word ressemblera-t-il à mon PDF ?',
-            answer:
-              "Beaucoup, pour une lettre ou un rapport. Les formulaires, magazines et pages chargées changent davantage et demandent parfois des retouches. Les polices que votre ordinateur n'a pas sont remplacées.",
-          },
-          {
-            question: 'Quand choisir « Texte seul » ?',
-            answer:
-              'Quand vous voulez réécrire le texte ou le reprendre ailleurs. Titres, listes, tableaux et images suivent, mais les lignes et les pages se coupent ailleurs.',
-          },
-          scanned,
-          further,
-          last,
-        ],
-        goodToKnow: [
-          '« Texte seul » laisse de côté les en-têtes, les pieds de page et les numéros, et dit sur quelles pages.',
-          ...limits,
-        ],
-      },
-    },
     scans: {
       pages: 'Pour les scans',
       choice: 'Mon PDF est un scan',
       choiceHint: 'Cochez avant de choisir le fichier, pour lire le texte de ses images.',
-      text: 'Les mots sont lus dans les images, et les images elles-mêmes sont laissées de côté.',
+      text: 'Les mots sont lus dans les images, et les images ne passent pas dans Word.',
       willRead: 'Des images. Leur texte sera lu.',
       tickFirst:
         'Pour obtenir leur texte, cochez « Mon PDF est un scan » et choisissez de nouveau le fichier.',
@@ -155,7 +118,7 @@ export const pdfToWord: LocalContent = {
       read: 'Lues dans des images. Vérifiez tous les noms et les nombres.',
       unread: 'Difficiles à lire. Une bonne partie du texte peut manquer.',
       notReached: 'Non lues, car vous avez arrêté. Elles restent des images.',
-      withoutWords: "Aucun mot n'a été trouvé ici. Une image reste une image.",
+      withoutWords: "Aucun mot n'a été trouvé ici. Les images restent telles quelles.",
       compared:
         'Le texte du fichier Word a été comparé à votre PDF et à ce qui a été lu dans ses images.',
       noWords: "Aucun mot n'a été trouvé dans les images : il n'y a donc rien à modifier.",
@@ -168,7 +131,7 @@ export const pdfToWord: LocalContent = {
         "Modifiez dans Word le texte d'un PDF scanné. Les mots sont lus dans les images des pages, en sept langues. Gratuit, et rien n'est envoyé.",
       h1: 'Convertir un PDF scanné en Word',
       intro:
-        "Obtenez un fichier Word (.docx) à partir d'un PDF scanné. L'OCR lit les mots dans les images, et ils deviennent du texte modifiable, en paragraphes, titres et listes. Aucun autre outil n'est nécessaire avant.",
+        "Obtenez le texte de votre scan dans un fichier Word (.docx), en paragraphes, titres et listes. Pas besoin de passer d'abord par un OCR.",
       howTo: [
         'Attendez que la langue soit prête, puis choisissez votre scan.',
         'Cliquez sur Convertir en Word.',
@@ -178,12 +141,12 @@ export const pdfToWord: LocalContent = {
         {
           question: "Qu'est-ce qui se perd d'un scan ?",
           answer:
-            "Les photos, logos, tampons, signatures et l'écriture à la main : seuls les mots imprimés suivent. Les caractères anciens ou flous sont mal lus. Vérifiez les noms et les nombres.",
+            "Les photos, logos, tampons, signatures et l'écriture à la main : seul le texte imprimé est converti. Les caractères anciens ou flous sont mal lus. Vérifiez les noms et les nombres.",
         },
         {
           question: 'Les tableaux restent-ils des tableaux ?',
           answer:
-            "Parfois. Un tableau aux colonnes nettes peut devenir un tableau Word. D'autres deviennent des lignes avec des tabulations, et vous voyez sur quelles pages.",
+            "Parfois. Un tableau aux colonnes nettes peut devenir un tableau Word. D'autres deviennent des lignes avec des tabulations, et le résultat indique sur quelles pages.",
         },
         {
           question: 'Et si seules quelques pages sont scannées ?',
@@ -198,15 +161,15 @@ export const pdfToWord: LocalContent = {
         {
           question: 'Mon scan est-il envoyé sur un serveur ?',
           answer:
-            'Non. Il est lu et converti sur votre appareil. Seule la langue est chargée, avant que vous choisissiez le fichier.',
+            'Non. Il est lu et converti sur votre appareil. Seules les données de la langue sont téléchargées, avant que vous choisissiez le fichier.',
         },
       ],
       goodToKnow: [
         'Les pages difficiles à lire sont indiquées, pour savoir où regarder en premier.',
         'Si vous arrêtez en route, les pages déjà lues sont du texte dans Word, et les autres des images.',
-        "Une page couchée ne peut pas être lue. Tournez-la d'abord avec « Pivoter les pages ».",
+        "Une page de côté ne peut pas être lue. Faites-la d'abord pivoter avec « Pivoter les pages ».",
         "Les signes de voyelles de l'arabe ne sont pas lus.",
-        'Les en-têtes, les pieds de page et les numéros de page sont laissés de côté.',
+        'Les en-têtes, les pieds de page et les numéros de page ne sont pas repris.',
       ],
       details: {
         heading: 'Ce que devient une page scannée',

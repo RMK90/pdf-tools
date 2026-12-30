@@ -8,7 +8,7 @@ export const cropImage: LocalContent = {
       'Recorte uma imagem marcando uma área ou em uma medida exata, em pixels ou centímetros. Também em círculo. Grátis e sem enviar sua foto.',
     h1: 'Recortar uma imagem',
     intro:
-      'Marque a parte que você quer, escolha uma forma, como quadrado ou círculo, ou defina uma medida exata, por exemplo 3 × 4 cm. Nada é enviado.',
+      'Marque a parte que você quer manter, ou escolha um quadrado, um círculo ou uma medida exata, como 3 × 4 cm.',
     howTo: [
       'Marque uma área e arraste os cantos para ajustar.',
       'Ou escolha uma forma ou medida, como Quadrado ou 4 × 6 cm.',
@@ -18,7 +18,7 @@ export const cropImage: LocalContent = {
       {
         question: 'Como recorto uma foto 3 × 4?',
         answer:
-          'Escolha Centímetros, digite 3 de largura e 4 de altura, e mova a área. A imagem é salva a 300 dpi, então sai nessa medida se você imprimir em tamanho real.',
+          'Escolha Centímetros, digite 3 de largura e 4 de altura, e mova a área. A imagem é salva a 300 dpi, então fica com essa medida se você imprimir em tamanho real.',
       },
       {
         question: 'Dá para recortar uma imagem redonda?',
@@ -26,7 +26,7 @@ export const cropImage: LocalContent = {
           'Sim. Escolha Círculo. Você recebe um PNG com os cantos transparentes, algo que o JPG não aceita.',
       },
       {
-        question: 'A foto fica pior depois?',
+        question: 'A foto perde qualidade?',
         answer:
           'Com forma livre ou fixa, não: os pixels que ficam não mudam. Com medida exata, uma área pequena precisa ser ampliada, e um aviso aparece quando isso acontece.',
       },
@@ -46,7 +46,7 @@ export const cropImage: LocalContent = {
     ],
   },
   name: 'Recortar imagem',
-  summary: 'Recorta uma parte, uma medida exata ou um círculo.',
+  summary: 'Recorte uma foto com uma forma ou em uma medida exata.',
   keywords: [
     'recortar foto',
     'recortar imagem redonda',

@@ -7,7 +7,7 @@ export const pdfToExcel: LocalContent = {
       'Turn the tables of a PDF into an Excel file with real numbers, one sheet per table. Works with Arabic. Free, no sign-up, and nothing is uploaded.',
     h1: 'Convert the tables of a PDF to Excel',
     intro:
-      'Turn the tables of a PDF into an Excel file (.xlsx) you can calculate with. Each table gets its own sheet, named after its page, or you put them on one sheet. Before you start, you see on which pages tables were found.',
+      'Get an .xlsx file you can calculate with, one sheet per table or everything on one. Before you start, you see on which pages tables were found.',
     howTo: [
       'Choose a PDF and see where its tables are.',
       'Click Convert to Excel.',
@@ -17,7 +17,7 @@ export const pdfToExcel: LocalContent = {
       {
         question: 'What does it miss?',
         answer:
-          'A table without lines between its cells is often not recognised. You see the pages where something looked like a table, and can take whole pages as rows instead.',
+          'A table without lines between its cells is often not recognised. You see the pages where something looked like a table, and can convert whole pages instead.',
       },
       {
         question: 'Can I calculate with the numbers?',
@@ -32,7 +32,8 @@ export const pdfToExcel: LocalContent = {
       {
         question: 'Can I convert a scanned PDF?',
         answer:
-          'Not on its own. A scan is a photo of a page, so there is no text to take. You see which pages are scans before you start.',
+          'Not on its own. A scan is a photo of a page, so it has no text to convert. You see which pages are scans before you start.',
+        next: { text: 'To make the scan searchable first, use {page}.', tool: 'ocr' },
       },
       {
         question: 'Is my file uploaded?',
@@ -41,15 +42,15 @@ export const pdfToExcel: LocalContent = {
       },
     ],
     goodToKnow: [
-      'Formulas are not in a PDF. A total comes along as a number, not as a sum.',
-      'Colours, fonts, images and charts are left out. Head rows are bold and stay in view.',
+      'A PDF has no formulas. A total becomes a number, not a sum.',
+      'Colours, fonts, images and charts are left out. Header rows are bold and frozen.',
       'If your PDF opens with a password, the Excel file opens without one.',
-      'A chart with a grid of lines can be taken for a table. Delete its sheet.',
+      'A chart with a grid of lines can be mistaken for a table. Delete its sheet.',
       'The cells are compared with the PDF, but check important numbers yourself.',
     ],
   },
   name: 'PDF to Excel',
-  summary: 'Turn the tables of a PDF into an Excel file with real numbers.',
+  summary: 'Turn the tables of a PDF into an Excel file.',
   keywords: [
     'pdf to xlsx',
     'convert pdf to excel',
@@ -66,7 +67,7 @@ export const pdfToExcel: LocalContent = {
     done: 'Your Excel file is ready',
     options: {
       what: {
-        label: 'What to take',
+        label: 'What to convert',
         choices: {
           tables: 'Tables',
           rows: 'Whole pages',
@@ -89,24 +90,24 @@ export const pdfToExcel: LocalContent = {
       looking: 'Looking for tables',
       tables: 'Tables were found here.',
       found: 'Not in the Excel file',
-      nothing: 'No scans, form fields or unreadable letters were found.',
-      unsure: 'This looked like a table, but could not be read as one.',
+      nothing: 'No scans, form fields or unreadable characters were found.',
+      unsure: "This looked like a table, but couldn't be read as one.",
       scans: 'Text inside images.',
       forms: 'Form fields, and what was typed into them.',
-      unreadable: 'Letters the PDF does not name. You get other signs instead.',
+      unreadable: "Characters the PDF doesn't identify. They come out as other symbols.",
       pages: {
         one: 'Page {pages}',
         other: 'Pages {pages}',
       },
       noTables:
-        'No table was found. You can take whole pages instead: each line becomes a row, split into cells at its gaps.',
+        'No table was found. You can convert whole pages instead: each line becomes a row, split into cells at its gaps.',
       rowsToo:
-        'Need what is on those pages? Take whole pages: each line becomes a row, split into cells at its gaps.',
+        "Need what's on those pages? Convert whole pages: each line becomes a row, split into cells at its gaps.",
       asRows: 'Convert whole pages',
       noTablesTitle: 'No table was found',
-      noTextTitle: 'There is no text to take',
-      onlyScans: 'These pages are images. They have no text to take yet.',
-      empty: 'There is no text on these pages.',
+      noTextTitle: 'No text to convert',
+      onlyScans: 'These pages are images. They have no text to convert yet.',
+      empty: "There's no text on these pages.",
       flattenFirst: 'To keep the answers, first make them part of the page:',
       sheets: {
         one: 'The file has {count} sheet.',

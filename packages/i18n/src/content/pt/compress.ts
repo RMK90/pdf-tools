@@ -13,7 +13,7 @@ export const compress: LocalContent = {
       'Comprima um PDF para mandar por e-mail ou anexar a um formulário, e escolha quanto reduzir. O texto continua nítido. Grátis e sem cadastro.',
     h1: 'Comprimir um PDF',
     intro:
-      'Reduza o tamanho de um PDF encolhendo as imagens. O texto continua nítido e pesquisável, e você compara a primeira página antes de baixar. Nada é enviado.',
+      'Reduza o tamanho de um PDF comprimindo as imagens. O texto continua nítido e pesquisável.',
     howTo: [
       'Adicione seu PDF.',
       'Escolha um nível. Equilibrada serve para quase tudo.',
@@ -49,7 +49,7 @@ export const compress: LocalContent = {
     ],
   },
   name: 'Comprimir PDF',
-  summary: 'Reduz o tamanho de um PDF. O texto continua nítido.',
+  summary: 'Reduza o tamanho de um PDF.',
   keywords: [
     'compactar pdf',
     'reduzir tamanho pdf',

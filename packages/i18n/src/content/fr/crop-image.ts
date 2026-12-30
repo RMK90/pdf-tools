@@ -8,7 +8,7 @@ export const cropImage: LocalContent = {
       'Rognez une image avec un cadre ou à une taille exacte, en pixels ou en centimètres. En rond aussi. Gratuit, et votre photo ne quitte pas votre appareil.',
     h1: 'Rogner une image',
     intro:
-      "Tracez un cadre autour de la partie voulue, choisissez une forme comme un carré ou un cercle, ou fixez une taille exacte, par exemple 4 × 6 cm. Rien n'est envoyé sur Internet.",
+      'Tracez un cadre autour de la partie à garder, ou choisissez un carré, un cercle ou une taille exacte comme 4 × 6 cm.',
     howTo: [
       "Tracez un cadre et faites glisser ses coins pour l'ajuster.",
       'Ou choisissez une forme ou une taille, comme Carré ou 4 × 6 cm.',
@@ -23,17 +23,17 @@ export const cropImage: LocalContent = {
       {
         question: 'Comment rogner une image en rond ?',
         answer:
-          'Choisissez Cercle. Vous recevez un PNG aux coins transparents, ce que le JPG ne permet pas.',
+          'Choisissez Cercle. Vous obtenez un PNG aux coins transparents, ce que le JPG ne permet pas.',
       },
       {
         question: 'La photo perd-elle en qualité ?',
         answer:
-          'Pas avec une forme libre ou fixe : les pixels gardés ne changent pas. Avec une taille exacte, un petit cadre doit être agrandi, et un message vous prévient.',
+          'Pas avec une forme libre ou fixe : les pixels conservés ne changent pas. Avec une taille exacte, un petit cadre doit être agrandi, et un message vous prévient.',
       },
       {
-        question: "Est-ce valable pour une photo d'identité ?",
+        question: "Puis-je m'en servir pour une photo d'identité ?",
         answer:
-          "Vous recevez la taille choisie, rien de plus. Les règles changent selon les pays : vérifiez ce qu'on vous demande.",
+          "Vous obtenez la taille choisie, rien de plus. Les règles changent selon les pays : vérifiez ce qu'on vous demande.",
       },
       {
         question: 'Mon image est-elle envoyée sur un serveur ?',
@@ -41,12 +41,12 @@ export const cropImage: LocalContent = {
       },
     ],
     goodToKnow: [
-      "La partie enlevée n'est pas dans le nouveau fichier, ni le lieu et les données de l'appareil photo. Votre original ne change pas.",
+      "La partie coupée n'est pas dans le nouveau fichier, ni le lieu et les données de l'appareil photo. Votre original ne change pas.",
       'Au clavier, Tab mène au cadre, les flèches le déplacent et Maj avec une flèche change sa taille.',
     ],
   },
   name: 'Rogner une image',
-  summary: 'Garde une partie, une taille exacte ou un cercle.',
+  summary: 'Recadrez une photo selon une forme ou une taille exacte.',
   keywords: [
     'rogner image rond',
     'recadrer photo',

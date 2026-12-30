@@ -4,10 +4,10 @@ export const pdfToExcel: LocalContent = {
   page: {
     title: 'PDF en Excel gratuit - sans inscription',
     description:
-      "Passez les tableaux d'un PDF dans un fichier Excel avec de vrais nombres, une feuille par tableau. Gratuit, sans inscription, et rien n'est envoyé.",
+      "Convertissez les tableaux d'un PDF en fichier Excel avec de vrais nombres, une feuille par tableau. Gratuit, sans inscription, et rien n'est envoyé.",
     h1: "Convertir les tableaux d'un PDF en Excel",
     intro:
-      "Passez les tableaux d'un PDF en Excel (.xlsx) pour calculer avec leurs nombres. Chaque tableau a sa feuille, qui porte le numéro de sa page, ou vous les réunissez sur une seule feuille. Avant de commencer, vous voyez sur quelles pages des tableaux ont été trouvés.",
+      'Obtenez un fichier .xlsx pour faire vos calculs, avec une feuille par tableau ou tout sur une seule. Avant de commencer, vous voyez sur quelles pages des tableaux ont été trouvés.',
     howTo: [
       'Choisissez un PDF et regardez où sont ses tableaux.',
       'Cliquez sur Convertir en Excel.',
@@ -15,9 +15,9 @@ export const pdfToExcel: LocalContent = {
     ],
     faq: [
       {
-        question: "Qu'est-ce qui ne passe pas ?",
+        question: "Qu'est-ce qui n'est pas reconnu ?",
         answer:
-          "Un tableau sans lignes entre ses cellules n'est souvent pas reconnu. Vous voyez sur quelles pages quelque chose ressemblait à un tableau, et vous pouvez prendre des pages entières.",
+          "Un tableau sans lignes entre ses cellules n'est souvent pas reconnu. Vous voyez sur quelles pages quelque chose ressemblait à un tableau, et vous pouvez convertir des pages entières.",
       },
       {
         question: 'Puis-je calculer avec les nombres ?',
@@ -27,12 +27,13 @@ export const pdfToExcel: LocalContent = {
       {
         question: 'Pourquoi certains nombres et dates restent-ils du texte ?',
         answer:
-          '1.234 peut être un millier ou une fraction, et 03/04/2026 mars ou avril. Si ni le tableau ni le fichier ne tranchent, la cellule reste du texte.',
+          "1.234 peut être un millier ou un nombre décimal, et 03/04/2026 une date de mars ou d'avril. Si ni le tableau ni le fichier ne permettent de trancher, la cellule reste du texte.",
       },
       {
         question: 'Puis-je convertir un PDF scanné ?',
         answer:
-          'Pas directement. Un scan est une photo de la page, sans texte à reprendre. Vous voyez avant de commencer quelles pages sont dans ce cas.',
+          'Pas directement. Un scan est une photo de la page, sans texte à convertir. Avant de commencer, vous voyez quelles pages sont des scans.',
+        next: { text: "Pour rendre d'abord le scan interrogeable, utilisez {page}.", tool: 'ocr' },
       },
       {
         question: 'Mon fichier est-il envoyé sur un serveur ?',
@@ -41,15 +42,15 @@ export const pdfToExcel: LocalContent = {
       },
     ],
     goodToKnow: [
-      'Un PDF ne contient pas de formules. Un total arrive comme un nombre, pas comme une somme.',
-      'Les couleurs, les polices, les images et les graphiques sont laissés de côté. Les lignes de titre sont en gras et restent visibles.',
-      "Si votre PDF s'ouvre avec un mot de passe, le fichier Excel s'ouvre sans.",
-      'Un graphique avec un quadrillage peut passer pour un tableau. Supprimez sa feuille.',
+      'Un PDF ne contient pas de formules. Un total devient un nombre, pas une somme.',
+      "Les couleurs, les polices, les images et les graphiques sont laissés de côté. Les lignes d'en-tête sont en gras et figées.",
+      "Si votre PDF demande un mot de passe à l'ouverture, le fichier Excel n'en demande pas.",
+      'Un graphique avec un quadrillage peut être confondu avec un tableau. Supprimez sa feuille.',
       'Les cellules sont comparées au PDF, mais vérifiez vous-même les nombres importants.',
     ],
   },
   name: 'PDF en Excel',
-  summary: "Convertit les tableaux d'un PDF en fichier Excel avec de vrais nombres.",
+  summary: "Convertissez les tableaux d'un PDF en fichier Excel.",
   keywords: [
     'pdf en xlsx',
     'convertir pdf en excel',
@@ -65,7 +66,7 @@ export const pdfToExcel: LocalContent = {
     done: 'Votre fichier Excel est prêt',
     options: {
       what: {
-        label: 'Que prendre',
+        label: 'Éléments à convertir',
         choices: {
           tables: 'Tableaux',
           rows: 'Pages entières',
@@ -84,30 +85,30 @@ export const pdfToExcel: LocalContent = {
       allTables: 'Tableaux',
       willTables: 'Chaque tableau aura sa feuille.',
       willOne: "Les tableaux seront sur une seule feuille, l'un sous l'autre.",
-      willRows: 'Chaque page aura sa feuille, et chaque ligne sa rangée.',
+      willRows: 'Chaque page aura sa feuille, avec une ligne par ligne de texte.',
       looking: 'Recherche de tableaux',
       tables: 'Des tableaux ont été trouvés ici.',
       found: 'Absent du fichier Excel',
-      nothing: "Aucun scan, aucun champ de formulaire et aucune lettre illisible n'a été trouvé.",
-      unsure: "Ceci ressemblait à un tableau, mais n'a pas pu être lu ainsi.",
+      nothing: "Aucun scan, aucun champ de formulaire et aucun caractère illisible n'a été trouvé.",
+      unsure: "Ceci ressemblait à un tableau, mais n'a pas pu être lu comme tel.",
       scans: 'Le texte dans les images.',
       forms: 'Les champs de formulaire et ce qui y a été saisi.',
-      unreadable: "Des lettres que le PDF ne nomme pas. D'autres signes les remplacent.",
+      unreadable: "Des caractères que le PDF n'identifie pas. D'autres symboles les remplacent.",
       pages: {
         one: 'Page {pages}',
         many: 'Pages {pages}',
         other: 'Pages {pages}',
       },
       noTables:
-        "Aucun tableau n'a été trouvé. Vous pouvez prendre des pages entières : chaque ligne devient une rangée, coupée en cellules à ses espaces.",
+        "Aucun tableau n'a été trouvé. Vous pouvez convertir des pages entières : chaque ligne de texte devient une ligne du tableau, divisée en cellules aux espaces.",
       rowsToo:
-        'Besoin de ce qui est sur ces pages ? Prenez des pages entières : chaque ligne devient une rangée, coupée en cellules à ses espaces.',
+        'Besoin du contenu de ces pages ? Convertissez des pages entières : chaque ligne de texte devient une ligne du tableau, divisée en cellules aux espaces.',
       asRows: 'Convertir des pages entières',
       noTablesTitle: "Aucun tableau n'a été trouvé",
-      noTextTitle: "Il n'y a pas de texte à reprendre",
-      onlyScans: "Ces pages sont des images. Elles n'ont pas encore de texte à reprendre.",
+      noTextTitle: 'Aucun texte à convertir',
+      onlyScans: "Ces pages sont des images. Elles n'ont pas encore de texte à convertir.",
       empty: "Il n'y a pas de texte sur ces pages.",
-      flattenFirst: "Pour garder les réponses, intégrez-les d'abord à la page :",
+      flattenFirst: "Pour garder les réponses, figez-les d'abord dans la page :",
       sheets: {
         one: 'Le fichier a {count} feuille.',
         many: 'Le fichier a {count} feuilles.',

@@ -10,9 +10,9 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
     description:
       'Passport photo cropper with sizes for {countries} countries and regions: choose the document, place the head between the lines and save. Free, no upload.',
     h1: 'Crop a photo to passport size',
-    summary: 'For passports, visas, ID cards and forms, in exact mm or pixels.',
+    summary: 'Crop a photo for a passport, a visa or an ID card.',
     intro:
-      'Choose your country and document, or a plain size such as a 2x2 photo or a 35x45 photo. Move the frame, and the photo is saved at exactly that size.',
+      'Choose your country and document, or a size such as 35x45 mm. Move the frame, and the photo is saved at exactly that size.',
     howTo: [
       'Add a photo, then choose the country and the document.',
       'Move the frame until the head sits between the lines.',
@@ -74,7 +74,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
           'No, it leaves the background as it is. Stand in front of a plain, light wall, with daylight from the front.',
       },
       {
-        question: 'How do I print several passport photos on one sheet?',
+        question: 'How do I print a 2x2 photo or a 35x45 photo several times on one sheet?',
         answer:
           'Open “Print sheet” below the result and choose the paper. Photos of 2 × 2 inches fit six on one 4 x 6 print. Print at 100%, without borders, or the size changes.',
       },
@@ -95,7 +95,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
       'US visa photo in 2 × 2 inches or 600 × 600 pixels, with lines for the head and a file below 240 KB. Crop your own photo in the browser, free.',
     h1: 'Crop a photo for a US visa (2 x 2 inches)',
     intro:
-      'This 2x2 photo converter cuts your photo to 2 × 2 inches for paper, or to 600 × 600 pixels for the DS-160 form. Two lines show how large the head has to be.',
+      'Crop your photo to 2 × 2 inches for paper, or to 600 × 600 pixels for the DS-160 form. Two lines show how large the head has to be.',
     howTo: [
       'Add a photo with a plain white background.',
       'Place the head between the two lines.',
@@ -117,7 +117,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
           text: '2 × 2 inches, or 51 × 51 mm, which many call 5 × 5 cm. From the chin to the top of the head it is 25 to 35 mm, on a white or off-white background.',
         },
         {
-          name: 'Uploaded with the DS-160',
+          name: 'DS-160 online form',
           text: 'A square JPG of 600 × 600 to 1200 × 1200 pixels and at most 240 KB. The head fills 50 to 69% of the height.',
         },
         {
@@ -132,7 +132,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
     },
     faq: [
       {
-        question: 'Will the embassy take a visa photo I made myself?',
+        question: 'Will the embassy take a photo from a 2x2 photo converter?',
         answer:
           'The embassy or consulate decides about each photo. This page only sets the size, the pixels and the file size. It judges neither the face nor the background.',
       },
@@ -153,7 +153,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
     ],
     goodToKnow: [
       'A photo that is smaller than 600 pixels has to be enlarged, and looks soft. Use the original from your camera.',
-      'Turn off the beauty filter of your phone: retouched photos are not wanted.',
+      "Turn off the beauty filter of your phone: retouched photos aren't wanted.",
       'For paper, “Print sheet” below the result puts six on one 4 x 6 print. Print it at 100%, without borders.',
     ],
   },
@@ -276,7 +276,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
       {
         question: 'Where do I find the right size for my form?',
         answer:
-          'In the notice or the instructions of the exam, usually near the upload step. Do not trust sizes from other sites: they are often from an older notice.',
+          "In the notice or the instructions of the exam, usually near the upload step. Don't trust sizes from other sites: they are often from an older notice.",
       },
       {
         question: 'Why is my file smaller than the lower limit?',
@@ -294,7 +294,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
       },
     ],
     goodToKnow: [
-      'Tick “It is a signature” when you have no measurements: the frame then takes any shape.',
+      'Tick “This is a signature” when you have no measurements: the frame then takes any shape.',
       'A kilobyte counts as 1,000 bytes here, so a file at the limit also fits where 1,024 are counted.',
       'The result is a JPG, which these forms ask for.',
     ],

@@ -87,7 +87,7 @@ The gap behind it is a space only after a letter that can be a word: "A boat", b
 
 Words are parted by the room between them. In a line that is set narrow no room may be wide enough. There a space that the file writes counts too, if there is more room at it than between the letters around it (`packages/reading/src/layout/spaces.ts`, since S42 also for this tool).
 
-- **Between two letters, a space with less than a quarter of the usual room of its line parts no word**, in every script: there a letter is only set a little apart, as in "maj ority". In the 56 public files, wrong ones have up to 0.24 of that room and right ones 0.26 and more. In the files of five languages the two overlap: the limit makes words such as "pro dutos" and "be re" whole, and costs four right spaces with 0.22 to 0.25 ("bail rural"), which no reader of ours had before S42 either. A letter that stands alone is a word and stays one, as in "ج ص ع", the name of a resolution. A line with fewer than four spaces has no usual room.
+- **Between two letters, a space with less than a quarter of the usual room of its line parts no word**, in every script: there a letter is only set a little apart, as in "maj ority". In the 56 public files, wrong ones have up to 0.24 of that room and right ones 0.26 and more. In the files of five languages the two overlap: the limit makes words such as "pro dutos" and "be re" whole, and costs four right spaces with 0.22 to 0.25 ("bail rural"), which no reader of ours had before S42 either. A letter that stands alone is a word and stays one, as in "ج ص ع", the name of a resolution. A small Latin consonant is none in our languages: beside one alone, less than 0.6 of the usual room parts no word (S43). "carrying ou t" in the UN Charter is "carrying out" again. Six lines of 7,497 pages changed: five have a word more ("fonction-", "nuova"), one is noise in a poor scan. A line with fewer than four spaces has no usual room.
 - A space that takes no room, with a Latin letter over it, parts no word. Typesetting programs write such spaces where a word could be parted: "gleich zeitiger" is "gleichzeitiger" on the page. In Arabic lines such a space is often right, and stays.
 - Some programs turn letters into shapes and write the text over them unseen, in a font with one width for all. There the room between letters says nothing, and only the spaces of the file part words (`even-widths.ts`). "Gewichtung" came as "G e wi c ht u n g".
 - A soft hyphen that the page shows is a hyphen. The room of a tab without a name is a space, no unknown sign.
@@ -221,10 +221,12 @@ The page of the tool names the first four.
 
 | File | Chromium | Firefox | WebKit |
 | --- | --- | --- | --- |
-| 10 MB, 50 pages | 257 | 260 | 299 |
-| 100 MB, 200 pages | 947 | 1,067 | 1,234 |
-| 2,000 pages | 5,773 | 8,557 | 6,808 |
+| 10 MB, 50 pages | 180 | 153 | 172 |
+| 100 MB, 200 pages | 609 | 701 | 725 |
+| 2,000 pages | 2,637 | 4,781 | 2,612 |
 
-Measured in S42. In S38 2,000 pages took 3.0 to 3.8 seconds; the rules of S39 to S41 cost the rest, those of S42 nothing.
+Measured in S43. In S42 2,000 pages took 5.8, 8.6 and 6.8 seconds, in S38 3.0 to 3.8.
 
-The longest stall was 55 ms. The engine took 23 MB for a file of 200 MB, since it reads no pictures.
+**Where the time went** (S43, profile in Node): a third was the search for text that is drawn twice. For every letter it looked into nine cells of the page, by a name put together from text each time. Now it looks only at the same letters, in the one to four cells that a second drawing can reach. Another tenth was the turning of letters that stand upright already, and more went into asking what kind of letter an "a" is. In Node the reader takes about half the time, measured beside other work. Every letter of 7,497 pages is the same as before, with its place. What is left is mostly the engine, which makes an object for the font of every letter it hands out.
+
+The longest stall was 51 ms. The engine took 23 MB for a file of 200 MB, since it reads no pictures.

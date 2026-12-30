@@ -7,7 +7,7 @@ export const compare: LocalContent = {
       "Metti due PDF uno accanto all'altro e trova le differenze in parole, disegni e pagine. Gratis, e i due file non lasciano il tuo dispositivo.",
     h1: 'Confrontare due PDF',
     intro:
-      "Scopri che cosa è cambiato tra due versioni di un contratto, una relazione o un disegno. Le differenze sono segnate su entrambe le pagine, e un elenco ti porta dall'una all'altra.",
+      'Scopri che cosa è cambiato tra due versioni di un contratto, una relazione o un disegno. Le differenze sono segnate su entrambe le pagine e raccolte in un elenco.',
     howTo: [
       'Aggiungi prima la versione precedente, poi quella nuova.',
       'Fai clic su Confronta PDF.',
@@ -15,7 +15,7 @@ export const compare: LocalContent = {
     ],
     faq: [
       {
-        question: 'Che cosa conta come differenza?',
+        question: 'Che cosa conta come differenza tra due PDF?',
         answer:
           'Parole cambiate, aggiunte o tolte, pagine nuove o mancanti, un altro formato di pagina e tutto ciò che appare diverso. Una parola passata solo alla riga dopo non conta.',
       },
@@ -35,13 +35,13 @@ export const compare: LocalContent = {
       },
     ],
     goodToKnow: [
-      'Usalo per sapere che cosa leggere, non al posto di leggere. Il testo nelle immagini e le note nascoste non si confrontano come parole.',
+      'Il testo nelle immagini e le note nascoste non si confrontano parola per parola.',
       'Una pagina spostata compare come rimossa in un punto e nuova in un altro, oppure come modificata.',
       'Alcuni caratteri tipografici insoliti possono causare differenze false.',
     ],
   },
   name: 'Confrontare PDF',
-  summary: 'Scopri che cosa è cambiato tra due versioni.',
+  summary: 'Trova le differenze tra due PDF.',
   keywords: [
     'differenze',
     'versioni',

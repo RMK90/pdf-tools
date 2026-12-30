@@ -33,8 +33,6 @@ export const pdfToWord: ToolDefinition = {
   accepts: ['application/pdf'],
   multiFile: false,
   options: z.strictObject({ result: z.enum(['layout', 'text']).default('layout') }),
-  // The public site gives the text alone.
-  waitingOptions: ['result'],
   limits: { maxBytes: 500_000_000 },
   run: {
     kind: 'browser',
@@ -50,7 +48,6 @@ export const pdfToWord: ToolDefinition = {
       slugs: slugsOf('pdf-to-word/scan'),
       options: {},
       readsScans: true,
-      stagingOnly: true,
     },
   ],
 };
@@ -120,5 +117,4 @@ export const ocr: ToolDefinition = {
     recognises: true,
     minFiles: 1,
   },
-  stagingOnly: true,
 };

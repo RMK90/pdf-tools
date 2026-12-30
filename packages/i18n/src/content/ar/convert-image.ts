@@ -8,7 +8,7 @@ export const convertImage: LocalContent = {
       'حوّل صيغة الصورة إلى JPG أو PNG أو WebP، صورة واحدة أو عدة صور معًا، ومن GIF وBMP أيضًا. مجانًا وبدون تسجيل، ولا تُرفع صورك أبدًا.',
     h1: 'تحويل صيغة الصورة',
     intro:
-      'حوّل الصور إلى JPG أو PNG أو WebP، واحدة واحدة أو معًا. يجري التحويل داخل متصفحك، ولا تُرفع صورك.',
+      'حوّل الصور إلى JPG أو PNG أو WebP، صورة واحدة أو عدة صور معًا. وتعمل ملفات GIF وBMP أيضًا.',
     howTo: [
       'أضف الصور، ولو اختلفت صيغها.',
       'اختر الصيغة الجديدة.',
@@ -39,7 +39,7 @@ export const convertImage: LocalContent = {
     ],
   },
   name: 'تحويل صيغة الصور',
-  summary: 'حوّل عدة صور معًا إلى JPG أو PNG أو WebP.',
+  summary: 'حوّل الصور إلى JPG أو PNG أو WebP.',
   keywords: ['تحويل الصور', 'صيغة', 'امتداد', 'jpg', 'jpeg', 'png', 'webp', 'jfif', 'avif'],
   labels: {
     start: 'حوّل الصور',

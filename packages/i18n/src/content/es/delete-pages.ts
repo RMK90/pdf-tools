@@ -7,7 +7,7 @@ export const deletePages: LocalContent = {
       'Elimina páginas de un PDF y guarda el resto en un archivo nuevo. Haz clic en las que sobran o escribe sus números. Gratis y sin registro.',
     h1: 'Eliminar páginas de un PDF',
     intro:
-      'Haz clic en las páginas que sobran y recibe un PDF nuevo sin ellas. Tu original no cambia y no se sube nada.',
+      'Haz clic en las páginas que sobran y guarda el resto en un archivo nuevo. Tu original no cambia.',
     howTo: [
       'Haz clic en las páginas que quieres eliminar, o escríbelas: 2, 4-6.',
       'Haz clic en Eliminar páginas y descarga.',
@@ -21,7 +21,7 @@ export const deletePages: LocalContent = {
       {
         question: '¿Cómo quito las páginas en blanco?',
         answer:
-          'Haz clic en cada una. No se detectan solas, porque una página que parece vacía puede tener un sello o una nota.',
+          'Haz clic en cada una. No se detectan automáticamente, porque una página que parece vacía puede tener un sello o una nota.',
       },
       {
         question: '¿Cambian los números de página impresos?',
@@ -35,14 +35,14 @@ export const deletePages: LocalContent = {
       },
     ],
     goodToKnow: [
-      'Los marcadores y enlaces que llevan a una página eliminada se van con ella.',
+      'Los marcadores y enlaces que llevan a una página eliminada se eliminan también.',
       'Tiene que quedar al menos una página.',
-      'Si el PDF necesita contraseña, el archivo nuevo la conserva. Los límites para imprimir o copiar no pasan a él.',
+      'Si el PDF necesita contraseña, el archivo nuevo la conserva. Los límites para imprimir o copiar no se conservan.',
       'Funciona bien hasta unos 200 MB y 4000 páginas en un PC, o 60 MB en un teléfono.',
     ],
   },
   name: 'Eliminar páginas',
-  summary: 'Quita las páginas que no necesitas.',
+  summary: 'Quita páginas de un PDF.',
   keywords: ['quitar páginas', 'borrar páginas', 'suprimir', 'páginas en blanco'],
   labels: {
     start: 'Eliminar páginas',

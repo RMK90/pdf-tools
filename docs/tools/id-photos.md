@@ -34,7 +34,7 @@ Exam and job forms have no rows, since their sizes change with every notice. "Fr
 ## How it works
 
 - **One decision:** the country, already set to the first one of the page's language (`searchedIn` in `index.ts`), with
-  its first document. The size buttons stand beside it. Limits, "From my form" and "It is a signature" are under
+  its first document. The size buttons stand beside it. Limits, "From my form" and "This is a signature" are under
   "More options", except on the page for forms, which begins with them.
 - **Lines** for the top of the head and the chin show where a row has a head. They are drawn at the middle of what the
   office allows, with 30% of the free room above. Nothing looks at the face, and the background stays.

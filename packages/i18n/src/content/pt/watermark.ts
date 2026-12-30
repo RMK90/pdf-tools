@@ -7,7 +7,7 @@ export const watermark: LocalContent = {
       "Insira uma marca d'água em um PDF, com texto ou imagem, e veja como fica antes de salvar. Ajuste tamanho, ângulo e opacidade. Grátis e sem cadastro.",
     h1: "Inserir marca d'água em um PDF",
     intro:
-      'Marque um PDF com “Rascunho”, “Confidencial”, seu nome ou seu logo. Ajuste a posição, o tamanho, o ângulo e a opacidade, e veja o efeito na página na hora.',
+      'Coloque nas páginas uma palavra como “Rascunho” ou “Confidencial”, seu nome ou seu logo. Você vê o resultado enquanto ajusta a posição, o tamanho e a opacidade.',
     howTo: [
       'Digite seu texto ou escolha uma imagem.',
       'Ajuste posição, tamanho e opacidade. Selecione páginas para marcar só algumas.',
@@ -36,14 +36,14 @@ export const watermark: LocalContent = {
     ],
     goodToKnow: [
       'O texto pode ter acentos, cedilha e também letras árabes, gregas ou cirílicas.',
-      'A marca é texto de verdade. Ela aparece nas buscas e pode vir junto quando alguém copia o texto.',
+      'A marca é texto de verdade. Ela aparece nas buscas e pode aparecer quando alguém copia o texto.',
       'Para que ninguém abra o arquivo sem permissão, proteja também com uma senha.',
       'Coloque atrás da página para ler bem o texto, ou na frente para cobrir também as imagens.',
       'As páginas mantêm o texto, os links e a qualidade.',
     ],
   },
   name: "Inserir marca d'água",
-  summary: 'Coloca um texto ou um logo sobre as páginas.',
+  summary: 'Coloque um texto ou um logo sobre as páginas.',
   keywords: ["marca d'água", 'carimbo', 'logo', 'rascunho', 'confidencial', 'fundo', 'cópia'],
   labels: {
     start: "Inserir marca d'água",

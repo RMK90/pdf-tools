@@ -4,10 +4,10 @@ export const metadata: LocalContent = {
   page: {
     title: 'PDF-Metadaten ändern oder entfernen - kostenlos',
     description:
-      'Entfernen Sie Metadaten aus einer PDF, bevor Sie sie weitergeben, oder ändern Sie Titel, Verfasser und Stichwörter. Kostenlos und ohne Hochladen.',
+      'PDF-Metadaten auslesen, ändern oder entfernen, bevor Sie eine Datei weitergeben: Titel, Verfasser, Thema und Stichwörter. Kostenlos, ohne Hochladen.',
     h1: 'PDF-Metadaten ändern oder entfernen',
     intro:
-      'Eine PDF kann verraten, wer sie wann und mit welchem Programm erstellt hat. Hier können Sie PDF-Metadaten anzeigen, ändern oder ganz entfernen. Nichts wird hochgeladen.',
+      'Sehen Sie, wer eine Datei wann und mit welchem Programm erstellt hat. Ändern Sie diese Angaben, oder entfernen Sie alle.',
     howTo: [
       'Ändern Sie Titel, Verfasser, Thema oder Stichwörter, oder wählen Sie „Alles entfernen“.',
       'Klicken Sie auf „Änderungen speichern“ und laden Sie das Ergebnis herunter.',
@@ -16,7 +16,7 @@ export const metadata: LocalContent = {
       {
         question: 'Was entfernt „Alles entfernen“?',
         answer:
-          'Titel, Verfasser, Thema, Stichwörter, Datumsangaben und das Programm, das die Datei erstellt hat. Auch Angaben zu Kamera und Bearbeitung, die bei Seiten und Bildern stehen.',
+          'Titel, Verfasser, Thema, Stichwörter, Datumsangaben und das Programm, das die Datei erstellt hat. Auch Kamera- und Bearbeitungsdaten, die bei Seiten und Bildern gespeichert sind.',
       },
       {
         question: 'Was wird nicht entfernt?',
@@ -28,9 +28,10 @@ export const metadata: LocalContent = {
         },
       },
       {
-        question: 'Welchen Titel zeigen Programme, die PDF-Metadaten auslesen?',
+        question:
+          'Warum sehe ich einen anderen Titel, wenn ich mir die PDF-Metadaten in einem anderen Programm anzeigen lasse?',
         answer:
-          'Manche Dateien speichern den Titel an zwei Stellen, und Programme lesen nicht dieselbe. Nach dem Speichern hier gibt es nur noch den, den Sie sehen.',
+          'Manche Dateien speichern den Titel an zwei Stellen, und nicht jedes Programm liest dieselbe. Nach dem Speichern gibt es nur noch den, den Sie hier sehen.',
       },
       {
         question: 'Wird meine Datei hochgeladen?',
@@ -39,14 +40,14 @@ export const metadata: LocalContent = {
     ],
     goodToKnow: [
       'Die Seiten sehen danach genauso aus.',
-      'Der Dateiname wird nicht bereinigt. Steht dort ein Name oder ein Datum, benennen Sie die Datei um.',
+      'Der Dateiname ändert sich nicht. Enthält er einen Namen oder ein Datum, benennen Sie die Datei um.',
       'Eine digitale Signatur wird ungültig, und eine PDF/A-Datei verliert ihre Kennzeichnung als PDF/A.',
-      'Namen, die auf den Seiten stehen, verbergen Sie mit „PDF schwärzen“.',
+      'Namen, die auf den Seiten stehen, entfernen Sie mit „PDF schwärzen“.',
       'Leeren Sie ein Feld, um nur diese eine Angabe zu entfernen.',
     ],
   },
   name: 'Metadaten ändern',
-  summary: 'Ändert Titel und Verfasser oder entfernt alle Metadaten.',
+  summary: 'Metadaten einer PDF bearbeiten oder entfernen.',
   keywords: [
     'eigenschaften',
     'autor',

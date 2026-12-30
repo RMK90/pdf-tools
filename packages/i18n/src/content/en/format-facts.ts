@@ -79,7 +79,7 @@ export const picturesToPdfFacts: Readonly<Record<'jpg' | 'png' | 'webp', OwnText
       imagesUploaded,
     ],
     [
-      'Photos come out the right way up, however you held the phone.',
+      'Photos are shown the right way up, however you held the phone.',
       'Location, date and camera details are left out of the PDF.',
       'JPG, PNG and other formats can go into the same PDF.',
     ],
@@ -173,7 +173,7 @@ export const pdfToPicturesFacts: Readonly<Record<'jpg' | 'png', OwnText>> = {
     ],
     [
       'One page gives one JPG. Several come in a ZIP, numbered in page order.',
-      'Links, form fields and searchable text are not part of an image.',
+      "Links, form fields and searchable text aren't part of an image.",
     ],
   ),
   png: own(

@@ -63,7 +63,6 @@ type Item = ParagraphItem | XmlItem;
 export interface Ground {
   readonly boxes: readonly Box[];
 }
-export const NO_GROUND: Ground = { boxes: [] };
 
 /** The smallest line that Word draws as given, for a paragraph that is only there to hold something. */
 const TINY = 20;
@@ -75,6 +74,8 @@ const SAME_LINE = 1.5;
 const MOST_ON_LINE = 2;
 /** Less than this at the top of a page nobody sees. */
 const UNSEEN = 1.5;
+/** In lines, between two shaded texts. */
+const APART = 3;
 
 /**
  * Paragraphs one below the other, each at the place where the page has it. "y" is where Word is on the page:
@@ -198,6 +199,13 @@ export class Flow {
     const { direction, align } = block;
     const style = kind.style ?? this.#shared.styles.body;
     const place = placeOf(block, layout, frame);
+    const shd = layout.fill === undefined ? '' : shade(layout.fill);
+    const room = layout.box[1] - this.y;
+    // Word shades the room between two texts of one shade. So far apart, they are two shades.
+    const isApart = room > layout.lineHeight * APART && !this.startsPage;
+    const { last } = this;
+    if (shd !== '' && isApart && last?.kind === 'paragraph' && last.properties.shd === shd)
+      this.#spacer(room);
     const before = this.#before(layout.box[1] - (layout.borders?.top?.width ?? 0));
     const height = twips(layout.lineHeight);
     const tabs = tabsXml(block, layout, place.offset);
@@ -220,7 +228,7 @@ export class Flow {
         ind: 'label' in block ? itemIndentXml(own) : indentXml(own),
         tabs,
         pBdr: bordersXml(layout.borders, direction),
-        shd: layout.fill === undefined ? '' : shade(layout.fill),
+        shd,
       },
       before,
       exact(height),
@@ -313,16 +321,14 @@ export class Flow {
       .join('')
       .replaceAll(BREAK, '</w:t><w:br/><w:t xml:space="preserve">');
     // Letters that stay too wide run on over the side, and make no second line. A shade keeps its width.
-    const over =
+    // The number of a page gets longer than it is here, and most often there is room for that in its line.
+    const end = line === undefined || line.end === 0 ? 0 : line.end + roomForDigits(runs, fonts);
+    const beyond =
       frame.spare === undefined
-        ? Math.max(0, (line?.end ?? 0) * 1.01 - width)
+        ? Math.max(0, end * 1.01 - width)
         : layout.lines === 1
           ? Math.max(...frame.spare) * 2
           : 0;
-    // The number of a page gets longer than it is here.
-    const count = layout.lines === 1 ? runs.find((run) => run.field !== undefined) : undefined;
-    const digits = count === undefined ? 0 : fonts.widthOf(count, '000');
-    const beyond = over + digits;
     // With all breaks written, the whole side is free.
     const free = isAllEnded ? Math.min(lines.narrower, -place.end) : lines.narrower;
     return { xml, less: beyond > 0 ? -beyond : isFramed ? 0 : free };
@@ -384,7 +390,7 @@ export class Flow {
    * Otherwise it is drawn at its place on the page, and this gives it for "hang".
    */
   rule(rule: Rule, frame: Frame, next: number | undefined): string {
-    const { box, width, colour } = rule;
+    const { box, width, colour, style = 'solid' } = rule;
     const top = (box[1] + box[3]) / 2 - width / 2;
     const isFree = top >= this.y - 0.3 && (next ?? Infinity) >= top + width + TINY / 20;
     if (isUpright(box) || width > 6 || !isFree || this.startsPage)
@@ -392,7 +398,7 @@ export class Flow {
     const before = this.#before(top);
     this.#push(
       {
-        pBdr: `<w:pBdr>${borderXml('top', { width, colour, style: 'solid' })}</w:pBdr>`,
+        pBdr: `<w:pBdr>${borderXml('top', { width, colour, style })}</w:pBdr>`,
         // Word draws a border a little wider than the text.
         ind: `<w:ind w:left="${String(twips(box[0] - frame.left + OUT))}" w:right="${String(twips(frame.right - box[2] + OUT))}"/>`,
       },
@@ -405,8 +411,8 @@ export class Flow {
   }
 
   #layoutOf(block: Heading | Paragraph | ListItem, frame: Frame): TextLayout {
-    const { layout } = block;
-    if (layout === undefined) return this.#guessed(block, frame);
+    if (block.layout === undefined) return this.#guessed(block, frame);
+    const layout = withNumberAtEnd(block, block.layout, frame);
     if (layout.lines > 1) return layout;
     const { fonts } = this.#shared;
     const wide = block.runs.reduce((sum, run) => sum + fonts.widthOf(run), 0);
@@ -429,6 +435,36 @@ export class Flow {
       ...{ lineHeight, lines, tabs: [] },
     };
   }
+}
+
+/** For a number of three digits more than the page has. */
+export function roomForDigits(runs: readonly Run[], fonts: Fonts): number {
+  const count = runs.find((run) => run.field !== undefined);
+  return count === undefined ? 0 : fonts.widthOf(count, '000');
+}
+
+/**
+ * The number of a page behind the last tab ends where it ends on the page, and gets longer towards the text
+ * before it. LibreOffice cuts off what stands out of a footer.
+ */
+function withNumberAtEnd(
+  { runs, direction }: Heading | Paragraph | ListItem,
+  layout: TextLayout,
+  { from, to }: Frame,
+): TextLayout {
+  const last = layout.tabs.at(-1);
+  const isBehind =
+    runs.findLastIndex((run) => run.field !== undefined) >=
+    Math.max(
+      0,
+      runs.findLastIndex((run) => run.text.includes('\t')),
+    );
+  if (last?.align !== 'start' || layout.lines > 1 || !isBehind) return layout;
+  if (!runs.some((run) => run.field !== undefined)) return layout;
+  const at = direction === 'rtl' ? to - layout.box[0] : layout.box[2] - from;
+  return at <= last.at
+    ? layout
+    : { ...layout, tabs: [...layout.tabs.slice(0, -1), { ...last, at, align: 'end' }] };
 }
 
 /** Stands for the end of a line until the text is written. No page has it. */

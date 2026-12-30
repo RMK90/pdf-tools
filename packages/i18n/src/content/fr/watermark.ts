@@ -7,7 +7,7 @@ export const watermark: LocalContent = {
       "Ajoutez un filigrane à un PDF, en texte ou en image, et voyez-le avant d'enregistrer. Réglez la taille, l'angle et l'opacité. Gratuit et sans inscription.",
     h1: 'Ajouter un filigrane à un PDF',
     intro:
-      "Marquez un PDF avec « Brouillon », « Confidentiel », votre nom ou votre logo. Réglez la position, la taille, l'angle et l'opacité, et voyez le résultat sur la page à mesure.",
+      "Ajoutez « Brouillon », « Confidentiel », votre nom ou votre logo sur les pages. Vous voyez le résultat pendant que vous réglez la position, la taille, l'angle et l'opacité.",
     howTo: [
       'Tapez votre texte ou choisissez une image.',
       "Réglez la position, la taille et l'opacité. Sélectionnez des pages si besoin.",
@@ -15,9 +15,9 @@ export const watermark: LocalContent = {
     ],
     faq: [
       {
-        question: "Quelqu'un peut-il enlever le filigrane ?",
+        question: 'Le filigrane peut-il être supprimé ?',
         answer:
-          "Oui, avec un éditeur de PDF. C'est un avertissement, pas une protection. Gardez votre original, car on ne peut pas l'enlever ici.",
+          "Oui, avec un éditeur de PDF. C'est un avertissement, pas une protection. Gardez votre original, car vous ne pourrez pas le supprimer ici.",
       },
       {
         question: 'Pourquoi ne vois-je pas le filigrane placé sous la page ?',
@@ -25,9 +25,9 @@ export const watermark: LocalContent = {
           'Les scans et les pages à fond coloré le recouvrent. Placez-le sur la page, avec une opacité plus faible.',
       },
       {
-        question: 'Quelle image prendre pour un logo ?',
+        question: 'Quel format utiliser pour un logo ?',
         answer:
-          'Un PNG à fond transparent. Si le logo est sur du papier blanc, ce fond peut aussi être enlevé.',
+          'Un PNG à fond transparent. Si le logo est sur du papier blanc, ce fond peut aussi être supprimé.',
       },
       {
         question: 'Mon fichier est-il envoyé sur un serveur ?',
@@ -36,14 +36,14 @@ export const watermark: LocalContent = {
     ],
     goodToKnow: [
       'Le texte peut contenir des accents, et aussi des lettres arabes, grecques ou cyrilliques.',
-      'Le filigrane est du vrai texte. Il apparaît dans les recherches et peut se glisser dans un texte copié.',
+      'Le filigrane est du vrai texte. Il apparaît dans les recherches et peut se retrouver dans un texte copié.',
       "Pour que personne n'ouvre le fichier sans accord, protégez-le aussi par un mot de passe.",
       'Placez-le sous la page pour bien lire le texte, ou dessus pour couvrir aussi les images.',
       'Les pages gardent leur texte, leurs liens et leur qualité.',
     ],
   },
   name: 'Ajouter un filigrane',
-  summary: 'Met un texte ou un logo sur les pages.',
+  summary: 'Ajoutez un texte ou un logo en travers des pages.',
   keywords: [
     'ajouter filigrane pdf',
     'tampon',

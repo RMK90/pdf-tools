@@ -5,10 +5,10 @@ export const pageNumbers: LocalContent = {
   page: {
     title: 'PDF-Seitenzahlen einfügen kostenlos online',
     description:
-      'Seitenzahlen in eine PDF einfügen, oben oder unten, als 1, 1 / 9 oder „Seite 1 von 9“. Mit Vorschau, kostenlos, und nichts wird hochgeladen.',
+      'Seitenzahlen in eine PDF einfügen, oben oder unten, als 1, 1 / 9 oder „Seite 1 von 9“. Das Deckblatt kann frei bleiben. Kostenlos, ohne Hochladen.',
     h1: 'Seitenzahlen in eine PDF einfügen',
     intro:
-      'Wählen Sie Platz und Aussehen der Seitenzahlen und sehen Sie sie vor dem Speichern auf der Seite. Das Deckblatt kann frei bleiben, und jede Anfangszahl geht.',
+      'Wählen Sie Position und Aussehen der Seitenzahlen, mit Vorschau auf der Seite. Sie können das Deckblatt auslassen und mit jeder Zahl beginnen.',
     howTo: [
       'Wählen Sie Position und Format.',
       'Soll das Deckblatt frei bleiben, setzen Sie „Erste Seite mit Zahl“ auf 2.',
@@ -21,9 +21,9 @@ export const pageNumbers: LocalContent = {
           'Setzen Sie „Erste Seite mit Zahl“ auf 3. Die dritte Seite bekommt dann die erste Zahl. Welche das ist, bestimmt „Beginnen mit“.',
       },
       {
-        question: 'Und wenn die Seiten schon Zahlen haben?',
+        question: 'Was passiert, wenn die Seiten schon Zahlen haben?',
         answer:
-          'Die neuen kommen dazu, die alten bleiben. Sie gehören zur Seite und lassen sich hier nicht entfernen.',
+          'Die neuen werden darübergelegt, die alten bleiben. Sie gehören zur Seite und lassen sich hier nicht entfernen.',
       },
       {
         question: 'Eine Zahl verdeckt meinen Text. Was tun?',
@@ -44,7 +44,7 @@ export const pageNumbers: LocalContent = {
     ],
   },
   name: 'Seitenzahlen einfügen',
-  summary: 'Nummeriert die Seiten einer PDF-Datei.',
+  summary: 'Die Seiten einer PDF nummerieren.',
   keywords: [
     'nummerieren',
     'seiten nummerieren',

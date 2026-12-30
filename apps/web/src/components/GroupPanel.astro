@@ -1,7 +1,7 @@
 ---
 import { createTranslator, idPhotoWords } from '@pdf-tools/i18n';
 import type { Page, ToolGroup } from '@pdf-tools/tools';
-import { contentOf, searchTextOf, summaryOf, tablesPage } from '../lib/site.ts';
+import { nameOf, searchTextOf, summaryOf, tablesPage } from '../lib/site.ts';
 import Icon from './Icon.astro';
 import ToolIcon from './ToolIcon.astro';
 
@@ -60,7 +60,7 @@ const { byCountry } = idPhotoWords[locale].tables;
             href={encodeURI(page.path)}
             class="font-semibold text-(--color-heading) after:absolute after:inset-0 focus-visible:outline-none"
           >
-            {contentOf(page).h1}
+            {nameOf(page)}
           </a>
           <p class="col-span-2 text-sm text-(--color-text-muted) md:col-span-1 md:col-start-2">
             {summaryOf(page)}

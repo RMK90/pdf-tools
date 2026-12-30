@@ -12,6 +12,9 @@ const MORE = 0.04;
  * and more. See docs/tools/pdf-to-text.md, "Spaces".
  */
 const USUAL_SPACE = 0.25;
+/** The same beside a small consonant alone, which is a word in none of our Latin languages: "carrying ou t". */
+const USUAL_BESIDE_CONSONANT = 0.6;
+const CONSONANT = /^[bcdfghjklmnpqrstvwxz]$/;
 /** With fewer spaces nobody knows what is usual. */
 const SPACES = 4;
 
@@ -74,9 +77,17 @@ function withSpaces(part: Part, blanks: ReadonlyMap<number, readonly Cluster[]>)
     const at = part.indexOf(one);
     return (starts.has(one) || isEnd(part[at - 1])) && isEnd(part[at + 1]);
   };
-  const isInWord = ({ before, next, room }: (typeof written)[number]) =>
-    room <= usualSpace * USUAL_SPACE &&
-    [before, next].every((one) => isLetter(one) && !isAlone(one));
+  const isInWord = ({ before, next, room }: (typeof written)[number]) => {
+    const both = [before, next];
+    if (!both.every(isLetter)) return false;
+    const alone = both.filter(isAlone);
+    if (alone.length === 0) return room <= usualSpace * USUAL_SPACE;
+    return (
+      alone.length === 1 &&
+      alone.every(({ text }) => CONSONANT.test(text)) &&
+      room <= usualSpace * USUAL_BESIDE_CONSONANT
+    );
+  };
   const found = new Map(
     written
       .filter((pair) => !isInWord(pair))

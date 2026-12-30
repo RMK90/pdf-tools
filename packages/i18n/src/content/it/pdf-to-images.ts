@@ -11,7 +11,7 @@ const howTo: readonly string[] = [
 const variant = (format: string, own: OwnText, line: string): PageContent => ({
   title: `PDF in ${format} online gratis - convertire senza registrazione`,
   h1: `Convertire PDF in ${format}`,
-  intro: `Trasforma ogni pagina del tuo PDF in un'immagine ${format}. ${line} Non viene caricato nulla.`,
+  intro: `Trasforma ogni pagina del tuo PDF in un'immagine ${format}. ${line}`,
   howTo,
   ...own,
 });
@@ -20,10 +20,10 @@ export const pdfToImages: LocalContent = {
   page: {
     title: 'Convertire PDF in immagine gratis - PDF in JPG o PNG',
     description:
-      'Converti le pagine di un PDF in immagini JPG o PNG ad alta qualità, fino a 300 dpi. Tutte le pagine o solo alcune. Gratis e senza caricare nulla.',
+      'Trasforma PDF in immagine JPG o PNG ad alta qualità, fino a 300 dpi. Tutte le pagine o solo quelle che scegli. Gratis e senza caricare nulla.',
     h1: 'Convertire un PDF in immagini',
     intro:
-      'Trasforma un PDF in immagine JPG o PNG ad alta qualità, tutte le pagine o solo quelle che scegli. Non viene caricato nulla.',
+      'Salva come immagini tutte le pagine, o solo quelle che scegli. In JPG o PNG, fino a 300 dpi.',
     howTo: [
       'Scegli le pagine, o lasciale tutte.',
       'Scegli JPG o PNG e una risoluzione.',
@@ -41,8 +41,9 @@ export const pdfToImages: LocalContent = {
           "150 dpi si vedono nitidi su quasi tutti gli schermi. Usa 300 dpi per stampare e 72 dpi per un'occhiata veloce.",
       },
       {
-        question: 'Posso ricavare così le foto contenute in un PDF?',
-        answer: "No. Ricevi un'immagine di ogni pagina intera, non le singole foto che contiene.",
+        question: 'Posso estrarre le foto da un PDF?',
+        answer:
+          "Qui no. Ottieni un'immagine di ogni pagina intera, non le singole foto che contiene.",
       },
       {
         question: 'Il mio file viene caricato su un server?',
@@ -57,7 +58,7 @@ export const pdfToImages: LocalContent = {
     ],
   },
   name: 'PDF in immagini',
-  summary: 'Salva le pagine di un PDF come immagini JPG o PNG.',
+  summary: 'Salva le pagine di un PDF in JPG o PNG.',
   keywords: [
     'pdf in jpg',
     'pdf in png',

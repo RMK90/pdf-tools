@@ -49,7 +49,7 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
     description:
       'Convertissez vos PNG en JPG, bien plus léger pour les photos et lisible partout. Plusieurs à la fois, gratuit, sans inscription et sans rien envoyer.',
     intro:
-      'Une photo enregistrée en PNG pèse plusieurs fois plus que nécessaire. Passez-la en JPG, une image ou tout un dossier à la fois.',
+      'Une photo enregistrée en PNG pèse plusieurs fois plus que nécessaire. Convertissez-la en JPG, une seule image ou tout un dossier à la fois.',
     howTo: [
       'Ajoutez vos images PNG.',
       'Cliquez sur Convertir les images et téléchargez-les, ou un ZIP.',
@@ -62,7 +62,7 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
       ],
       [
         'Bords nets',
-        "Les lettres et les lignes fines peuvent avoir de légères taches. Laissez les captures d'écran en PNG.",
+        "Les lettres et les lignes fines peuvent présenter de légers défauts. Laissez les captures d'écran en PNG.",
       ],
     ],
     next: { text: "Vous en avez besoin dans l'autre sens ? {page}", variant: 'jpg-to-png' },
@@ -86,14 +86,14 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
     description:
       "Enregistrez des photos JPG en PNG pour les programmes et formulaires qui n'acceptent rien d'autre. Beaucoup à la fois, gratuit et sans inscription.",
     intro:
-      "Certains programmes, imprimantes et jeux demandent du PNG. Convertissez votre JPG sans rien perdre de plus. Le fond n'est pas enlevé.",
+      "Enregistrez un JPG en PNG pour les programmes, les imprimantes et les jeux qui le demandent. Rien de plus n'est perdu, mais le fond n'est pas supprimé.",
     howTo: [
       'Ajoutez vos photos JPG.',
       'Cliquez sur Convertir les images et téléchargez-les, ou un ZIP.',
     ],
     items: [
       ['Poids', `Il augmente : ${jpg} en JPG sont devenus ${png} en PNG.`],
-      ['Qualité', "La même. Le PNG garde chaque pixel du JPG, même les taches qu'il avait."],
+      ['Qualité', "La même. Le PNG garde chaque pixel du JPG, même les défauts qu'il avait."],
       [
         'Fond',
         "Le même. Le PNG permet des zones transparentes, mais convertir une image n'en crée pas.",
@@ -106,7 +106,7 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
     faq: [
       [
         'Un JPG est-il plus beau en PNG ?',
-        "Non. Ce que le JPG a perdu ne revient pas. Mais plus rien ne se perd quand vous retouchez le PNG et l'enregistrez à nouveau.",
+        "Non. Ce que le JPG a perdu ne peut pas être récupéré. Mais plus rien ne se perd quand vous retouchez le PNG et l'enregistrez à nouveau.",
       ],
       [
         'Vais-je avoir un fond transparent ?',
@@ -114,8 +114,8 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
       ],
     ],
     goodToKnow: [
-      "Le lieu et les données de l'appareil photo sont enlevés.",
-      'Les photos prises de côté sortent dans le bon sens.',
+      "Le lieu et les données de l'appareil photo sont supprimés.",
+      'Les photos prises de côté sont remises dans le bon sens.',
       "Si un formulaire se plaint seulement de la taille du fichier, compressez le JPG. Le passer en PNG n'aide pas.",
     ],
   }),
@@ -123,7 +123,7 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
     description:
       "Un WebP pris sur un site ne s'ouvre pas dans votre programme ? Convertissez-le ici en JPG, un seul ou beaucoup. Gratuit, et vos fichiers restent chez vous.",
     intro:
-      "Les sites web aiment le WebP parce qu'il est léger, mais beaucoup d'anciens programmes, d'imprimantes et de formulaires le refusent. En JPG, la même image s'ouvre presque partout.",
+      "Les fichiers WebP sont légers, mais beaucoup d'anciens programmes, d'imprimantes et de formulaires les refusent. En JPG, la même image s'ouvre presque partout.",
     howTo: [
       'Ajoutez vos fichiers WebP.',
       'Cliquez sur Convertir les images et téléchargez-les, ou un ZIP.',
@@ -134,7 +134,7 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
         'Qualité',
         'Elle est réenregistrée en haute qualité. Sur une photo, vous ne devriez rien remarquer.',
       ],
-      ['Animation', "Un JPG ne bouge pas. Vous recevez la première image d'un WebP animé."],
+      ['Animation', "Un JPG ne bouge pas. Vous obtenez la première image d'un WebP animé."],
     ],
     next: {
       text: 'Pour un logo ou un dessin avec des zones transparentes : {page}',
@@ -151,8 +151,8 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
       ],
     ],
     goodToKnow: [
-      'Le transparent devient blanc.',
-      "Le lieu et les données de l'appareil photo, s'il y en a, sont enlevés.",
+      'La transparence devient blanche.',
+      "Le lieu et les données de l'appareil photo, s'il y en a, sont supprimés.",
       'Vous la voulez dans un document ? Inutile de la convertir : un WebP peut aller directement dans un PDF.',
     ],
   }),
@@ -160,7 +160,7 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
     description:
       "Créez un PNG à partir d'un WebP et gardez ses zones transparentes, pour les logos, les stickers et les dessins. Gratuit et sans inscription.",
     intro:
-      "Le PNG est le choix sûr pour un logo, un sticker ou un dessin : le transparent le reste et les bords sont propres. Il n'enlève pas le fond d'une photo.",
+      "Enregistrez un logo, un sticker ou un dessin en PNG : la transparence est conservée et les bords restent nets. Le fond d'une photo n'est pas supprimé.",
     howTo: [
       'Ajoutez vos images WebP.',
       'Cliquez sur Convertir les images et téléchargez-les, ou un ZIP.',
@@ -188,17 +188,17 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
       ],
     ],
     goodToKnow: [
-      'Si le WebP avait déjà des taches dues à la compression, elles sont aussi dans le PNG.',
+      'Si le WebP avait déjà des défauts dus à la compression, ils sont aussi dans le PNG.',
       'Les anciens programmes de bureau ouvrent le PNG, mais pas le WebP.',
       'Pour un site web, gardez le WebP. Il se charge plus vite.',
-      "Le lieu et les données de l'appareil photo, s'il y en a, sont enlevés.",
+      "Le lieu et les données de l'appareil photo, s'il y en a, sont supprimés.",
     ],
   }),
   'jfif-to-jpg': pageOf('JFIF', 'JPG', {
     description:
-      "Changez un JFIF en JPG sans rien perdre : c'est le même type d'image avec une autre extension. Beaucoup de fichiers à la fois, gratuit.",
+      "Convertissez un JFIF en JPG sans rien perdre : c'est le même type d'image avec une autre extension. Beaucoup de fichiers à la fois, gratuit.",
     intro:
-      "Windows enregistre parfois les images d'Internet avec l'extension .jfif, et les formulaires les refusent. Ce sont pourtant des JPG ordinaires. Donnez-leur l'extension que tout le monde connaît.",
+      "Windows enregistre parfois les images d'Internet avec l'extension .jfif, et les formulaires les refusent. Ce sont des JPG ordinaires : seule l'extension doit changer.",
     howTo: [
       'Ajoutez les fichiers .jfif.',
       "Cliquez sur Convertir les images. Il n'y a rien à régler.",
@@ -211,7 +211,7 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
       ],
       [
         'Ce qui reste dedans',
-        "Tout, y compris le lieu ou la date si le fichier les contient. Redimensionnez l'image pour les enlever.",
+        "Tout, y compris le lieu ou la date si le fichier les contient. Redimensionnez l'image pour les supprimer.",
       ],
     ],
     next: { text: "Pour d'autres formats, utilisez la page principale : {page}" },

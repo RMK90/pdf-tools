@@ -12,10 +12,10 @@ export async function decrypt(
   password: string,
 ): Promise<Uint8Array<ArrayBuffer>> {
   const typed = new TextEncoder().encode(password);
-  return kind === 'strong' ? strong(bytes, strength, typed) : weak(bytes, check, typed);
+  return kind === 'aes' ? aes(bytes, strength, typed) : zipCrypto(bytes, check, typed);
 }
 
-async function strong(
+async function aes(
   bytes: Uint8Array<ArrayBuffer>,
   strength: number,
   typed: Uint8Array<ArrayBuffer>,
@@ -48,7 +48,7 @@ async function strong(
   return new CounterMode(derived.subarray(0, keyBytes)).decrypt(packed);
 }
 
-function weak(bytes: Uint8Array, check: number, typed: Uint8Array): Uint8Array<ArrayBuffer> {
+function zipCrypto(bytes: Uint8Array, check: number, typed: Uint8Array): Uint8Array<ArrayBuffer> {
   if (bytes.length < HEADER) throw new ZipError('damaged');
   const keys = Uint32Array.of(305419896, 591751049, 878082192);
   const feed = (byte: number) => {

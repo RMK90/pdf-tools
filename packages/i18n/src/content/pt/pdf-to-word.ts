@@ -1,11 +1,13 @@
 import type { LocalContent, Question } from '../types.ts';
 
-/** Answers that are true with the layout and without it. */
 const scanned: Question = {
   question: 'Posso converter um PDF escaneado?',
   answer:
-    'Não diretamente. Uma página escaneada é uma foto e não tem texto para editar. Você vê quais são assim antes de começar.',
-  next: { text: 'Se o seu PDF é digitalizado, use {page}.', tool: 'pdf-to-word/scan' },
+    'Sim. Marque “Meu PDF é digitalizado” antes de escolher o arquivo. As palavras são lidas das imagens, então confira nomes e números.',
+  next: {
+    text: 'Há também uma página só para PDFs digitalizados: {page}',
+    tool: 'pdf-to-word/scan',
+  },
 };
 const further: Question = {
   question: 'Preciso instalar algo para passar PDF para Word online?',
@@ -18,8 +20,8 @@ const last: Question = {
     'Não. Ele é convertido no seu dispositivo, e funciona sem internet depois que o arquivo está aberto.',
 };
 const limits = [
-  'Links e comentários ficam de fora. As palavras do link continuam.',
-  'Gráficos desenhados com linhas ficam de fora. Só as palavras deles vão junto.',
+  'Links e comentários não são incluídos, mas o texto dos links é mantido.',
+  'Gráficos desenhados com linhas viram imagens. Com “Só o texto” fica apenas o texto deles.',
   'Se o seu PDF abre com senha, o arquivo do Word abre sem ela.',
   'O texto é comparado com o PDF, mas não a ordem dele. Confira você mesmo nomes, números e tabelas.',
 ];
@@ -28,37 +30,37 @@ export const pdfToWord: LocalContent = {
   page: {
     title: 'PDF para Word grátis - editável, sem cadastro nem upload',
     description:
-      'Converta um PDF em um arquivo do Word que você pode editar, com títulos, listas, tabelas e imagens. Grátis, sem cadastro e sem enviar seu arquivo.',
+      'Converta um PDF em um arquivo do Word que você pode editar e mantenha o layout: tabelas, imagens, cabeçalhos e rodapés. Grátis e sem enviar nada.',
     h1: 'Converter um PDF para Word editável',
     intro:
-      'Passe um PDF para Word (.docx) e edite o texto. Títulos, listas, tabelas e imagens vão junto. Antes de começar, você vê quais páginas têm algo que o Word não recebe.',
+      'Receba um arquivo .docx com as tabelas, as imagens, os cabeçalhos e os rodapés do seu PDF no lugar, ou só o texto. Antes de começar, você vê o que não pode ser convertido.',
     howTo: [
       'Escolha um PDF e veja o que vai ficar de fora.',
-      'Clique em Converter para Word.',
+      'Mantenha o layout ou só o texto e clique em Converter para Word.',
       'Compare as páginas indicadas e baixe o arquivo.',
     ],
     faq: [
       {
         question: 'O arquivo fica com a cara do meu PDF?',
         answer:
-          'Não totalmente. Você recebe texto para editar: as fontes mudam, e as linhas e páginas quebram em outros lugares. Guarde o PDF se o visual importa.',
+          'Em cartas e relatórios, fica bem parecido. Formulários, revistas e páginas cheias mudam mais e podem precisar de ajustes. As fontes que seu computador não tem são substituídas.',
+      },
+      {
+        question: 'Quando escolher “Só o texto”?',
+        answer:
+          'Quando você quer reescrever o texto ou levá-lo para outro lugar. Vêm títulos, listas, tabelas e imagens, mas as linhas e páginas quebram em outros lugares.',
       },
       scanned,
-      {
-        question: 'O que acontece com as tabelas?',
-        answer:
-          'Uma tabela com linhas em volta das células vira uma tabela do Word. Outras muitas vezes viram linhas com tabulações, e você vê em quais páginas.',
-      },
       further,
       last,
     ],
     goodToKnow: [
-      'Cabeçalhos, rodapés e números de página ficam de fora. Você pode colocá-los de novo no Word.',
+      '“Só o texto” deixa de fora cabeçalhos, rodapés e números de página, e diz em quais páginas.',
       ...limits,
     ],
   },
   name: 'PDF para Word',
-  summary: 'Converte um PDF em um arquivo do Word com texto editável.',
+  summary: 'Converta um PDF em um arquivo do Word.',
   keywords: [
     'pdf para docx',
     'converter pdf em word',
@@ -71,23 +73,35 @@ export const pdfToWord: LocalContent = {
     start: 'Converter para Word',
     working: 'Convertendo página por página…',
     done: 'Seu arquivo do Word está pronto',
-    options: {},
+    options: {
+      result: {
+        label: 'No arquivo do Word',
+        choices: { layout: 'Manter o layout', text: 'Só o texto' },
+        hints: {
+          layout:
+            'Fontes, tabelas, imagens, cabeçalhos e rodapés ficam no lugar, e você pode editar tudo.',
+          text: 'Texto corrido com títulos, listas e tabelas, para reescrever. As linhas e páginas quebram em outros lugares.',
+        },
+      },
+    },
     says: {
       text: 'Você recebe texto para editar. As fontes mudam, e as linhas e páginas quebram em outros lugares.',
-      looking: 'Procurando o que o Word não recebe',
-      found: 'Fora do arquivo do Word',
+      layout:
+        'As fontes que seu computador não tem são substituídas, e edições longas empurram para baixo o que vem depois.',
+      looking: 'Procurando o que não pode ser convertido',
+      found: 'Não está no arquivo do Word',
       nothing:
-        'Não foram encontradas páginas escaneadas, campos de formulário nem letras ilegíveis.',
+        'Não foram encontradas páginas escaneadas, campos de formulário nem caracteres ilegíveis.',
       scans: 'O texto dentro de imagens. Continua sendo imagem.',
       forms: 'Os campos de formulário e o que foi digitado neles.',
-      unreadable: 'Letras que o PDF não identifica. No lugar delas saem outros sinais.',
+      unreadable: 'Caracteres que o PDF não identifica. No lugar deles aparecem outros símbolos.',
       pages: { one: 'Página {pages}', many: 'Páginas {pages}', other: 'Páginas {pages}' },
       onlyScans: 'Estas páginas são imagens. Ainda não têm texto para editar.',
       empty: 'Não há texto nestas páginas.',
-      flattenFirst: 'Para manter as respostas, torne-as antes parte da página:',
+      flattenFirst: 'Para manter as respostas, fixe-as antes na página:',
       compared: 'O texto do arquivo do Word foi comparado com o PDF, página por página.',
-      same: 'Nenhuma página está diferente.',
-      sameBut: 'Fora o que aparece abaixo, nenhuma página está diferente.',
+      same: 'Nenhuma página tem diferenças.',
+      sameBut: 'Nenhuma página tem diferenças, fora o que aparece abaixo.',
       headers:
         'Linhas que se repetem no alto ou no pé das páginas, como cabeçalhos e números de página.',
       margins: "Texto inclinado ou na vertical, como uma marca d'água ou uma nota na margem.",
@@ -95,59 +109,11 @@ export const pdfToWord: LocalContent = {
       tables: 'Tabelas que viraram linhas com tabulações.',
       shown: 'A página que você vê aqui é do seu PDF.',
     },
-    more: {
-      option: 'result',
-      options: {
-        result: {
-          label: 'No arquivo do Word',
-          choices: { layout: 'Manter o layout', text: 'Só o texto' },
-          hints: {
-            layout:
-              'Fontes, tabelas, imagens, cabeçalhos e rodapés ficam no lugar, e você pode editar tudo.',
-            text: 'Texto corrido com títulos, listas e tabelas, para reescrever. As linhas e páginas quebram em outros lugares.',
-          },
-        },
-      },
-      says: {
-        layout:
-          'As fontes que seu computador não tem são substituídas, e edições longas empurram para baixo o que vem depois.',
-      },
-      page: {
-        description:
-          'Converta um PDF em um arquivo do Word que você pode editar e mantenha o layout: tabelas, imagens, cabeçalhos e rodapés. Grátis e sem enviar nada.',
-        intro:
-          'Passe um PDF para Word (.docx) e edite. Mantenha o layout, com tabelas, imagens, cabeçalhos e rodapés, ou leve só o texto. Antes de começar, você vê o que o Word não recebe.',
-        howTo: [
-          'Escolha um PDF e veja o que vai ficar de fora.',
-          'Mantenha o layout ou só o texto e clique em Converter para Word.',
-          'Compare as páginas indicadas e baixe o arquivo.',
-        ],
-        faq: [
-          {
-            question: 'O arquivo fica com a cara do meu PDF?',
-            answer:
-              'Em cartas e relatórios, fica bem parecido. Formulários, revistas e páginas cheias mudam mais e podem precisar de ajustes. As fontes que seu computador não tem são substituídas.',
-          },
-          {
-            question: 'Quando escolher “Só o texto”?',
-            answer:
-              'Quando você quer reescrever o texto ou levá-lo para outro lugar. Vêm títulos, listas, tabelas e imagens, mas as linhas e páginas quebram em outros lugares.',
-          },
-          scanned,
-          further,
-          last,
-        ],
-        goodToKnow: [
-          '“Só o texto” deixa de fora cabeçalhos, rodapés e números de página, e diz em quais páginas.',
-          ...limits,
-        ],
-      },
-    },
     scans: {
       pages: 'Para páginas digitalizadas',
       choice: 'Meu PDF é digitalizado',
       choiceHint: 'Marque antes de escolher o arquivo, para ler o texto das imagens.',
-      text: 'As palavras são lidas das imagens, e as próprias imagens ficam de fora.',
+      text: 'As palavras são lidas das imagens, e as imagens não vão para o Word.',
       willRead: 'Imagens. O texto delas será lido.',
       tickFirst:
         'Para obter o texto delas, marque “Meu PDF é digitalizado” e escolha o arquivo de novo.',
@@ -156,7 +122,7 @@ export const pdfToWord: LocalContent = {
       read: 'Lidas de imagens. Confira todos os nomes e números.',
       unread: 'Difíceis de ler. Pode faltar boa parte do texto.',
       notReached: 'Não foram lidas, porque você parou. Continuam sendo imagens.',
-      withoutWords: 'Nenhuma palavra foi encontrada aqui. Uma imagem continua sendo imagem.',
+      withoutWords: 'Nenhuma palavra foi encontrada aqui. As imagens ficam como estão.',
       compared:
         'O texto do arquivo do Word foi comparado com seu PDF e com o que foi lido das imagens.',
       noWords: 'Nenhuma palavra foi encontrada nas imagens, então não há nada para editar.',
@@ -169,7 +135,7 @@ export const pdfToWord: LocalContent = {
         'Edite no Word o texto de um PDF digitalizado, com títulos e listas. As palavras são lidas das imagens, em sete idiomas. Grátis e sem envio.',
       h1: 'Passar um PDF digitalizado para Word',
       intro:
-        'Receba um arquivo do Word (.docx) a partir de um PDF digitalizado. O OCR lê as palavras das imagens, e elas viram texto editável em parágrafos, títulos e listas. Você não precisa de outra ferramenta antes.',
+        'Receba o texto do seu PDF digitalizado em um arquivo do Word (.docx), com parágrafos, títulos e listas. Você não precisa passar um OCR antes.',
       howTo: [
         'Espere o idioma ficar pronto e escolha seu PDF.',
         'Clique em Converter para Word.',
@@ -179,12 +145,12 @@ export const pdfToWord: LocalContent = {
         {
           question: 'O que se perde de uma página digitalizada?',
           answer:
-            'Fotos, logotipos, carimbos, assinaturas e o que foi escrito à mão: só as palavras impressas vão junto. Letra antiga ou borrada é lida errado, então confira nomes e números.',
+            'Fotos, logotipos, carimbos, assinaturas e o que foi escrito à mão: só o texto impresso é convertido. Letra antiga ou borrada é lida errado, então confira nomes e números.',
         },
         {
           question: 'As tabelas continuam sendo tabelas?',
           answer:
-            'Às vezes. Uma tabela com colunas claras pode virar uma tabela do Word. Outras viram linhas com tabulações, e você vê em quais páginas.',
+            'Às vezes. Uma tabela com colunas claras pode virar uma tabela do Word. Outras viram linhas com tabulações, e o resultado diz em quais páginas.',
         },
         {
           question: 'E se só algumas páginas forem digitalizadas?',
@@ -199,15 +165,15 @@ export const pdfToWord: LocalContent = {
         {
           question: 'Meu PDF é enviado para algum servidor?',
           answer:
-            'Não. Ele é lido e convertido no seu dispositivo. Só o idioma é carregado, antes de você escolher o arquivo.',
+            'Não. Ele é lido e convertido no seu dispositivo. Só os dados do idioma são baixados, antes de você escolher o arquivo.',
         },
       ],
       goodToKnow: [
         'As páginas difíceis de ler são indicadas, para você saber onde olhar primeiro.',
         'Se você parar no meio, as páginas já lidas ficam como texto no Word e as outras como imagens.',
-        'Uma página deitada não pode ser lida. Gire antes com “Girar páginas”.',
+        'Uma página virada de lado não pode ser lida. Gire antes com “Girar páginas”.',
         'Os sinais de vogais do árabe não são lidos.',
-        'Cabeçalhos, rodapés e números de página ficam de fora.',
+        'Cabeçalhos, rodapés e números de página não são incluídos.',
       ],
       details: {
         heading: 'O que acontece com uma página digitalizada',
