@@ -141,7 +141,7 @@ test('the line below each tool is the one that was chosen', () => {
 test('the page of each Arabic tool says the name of the format as people pronounce it once', () => {
   const ids = ['split', 'delete-pages', 'sign', 'add-text', 'fill-form', 'page-numbers'];
   for (const page of toolPages('ar').filter(({ id }) => ids.includes(id))) {
-    const { intro, description, keywords: _keywords, ...body } = contentOf(page);
+    const { intro, description, ...body } = { ...contentOf(page), keywords: [] };
     expect(intro + description, page.path).not.toContain('بي دي اف');
     expect(JSON.stringify(body).split('بي دي اف'), page.path).toHaveLength(2);
   }
