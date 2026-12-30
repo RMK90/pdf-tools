@@ -4,10 +4,10 @@ export const inspect: LocalContent = {
   page: {
     title: 'PDF-Metadaten auslesen online - versteckte Daten entfernen',
     description:
-      'Sehen Sie, was eine PDF enthält und nicht zeigt: Metadaten, Kommentare, versteckten Text, Anhänge und Skripte. Speichern Sie eine Kopie ohne sie.',
+      'Versteckte Daten einer PDF finden und entfernen: Metadaten, Kommentare, unsichtbaren Text, Anhänge und Skripte. Kostenlos und ohne Hochladen.',
     h1: 'Versteckte Daten in einer PDF finden und entfernen',
     intro:
-      'Lesen Sie PDF-Metadaten aus, und sehen Sie auch Kommentare, versteckten Text, Anhänge und Skripte. Danach speichern Sie eine Kopie ohne sie. Alles bleibt auf Ihrem Gerät.',
+      'Sehen Sie, was eine PDF außer ihren Seiten enthält: Metadaten, Kommentare, versteckten Text, Anhänge und Skripte. Speichern Sie dann eine Kopie ohne sie.',
     howTo: [
       'Wählen Sie eine PDF, und lesen Sie den Bericht.',
       'Entfernen Sie Häkchen bei allem, was bleiben soll. Klicken Sie auf „Bereinigte Kopie speichern“.',
@@ -18,7 +18,7 @@ export const inspect: LocalContent = {
         answer:
           'Das können Sie hier prüfen. Enthält die Datei noch Wörter unter einem Balken oder Bild, nennt der Bericht sie. Wörter in Bildern und nur teilweise verdeckte Wörter findet er nicht.',
         next: {
-          text: 'So schwärzen Sie Wörter, damit sie wirklich weg sind: {page}',
+          text: 'So löschen Sie Wörter endgültig, statt sie nur zu verdecken: {page}',
           tool: 'redact',
         },
       },
@@ -34,24 +34,25 @@ export const inspect: LocalContent = {
       },
       {
         question: 'Wie entferne ich Namen, die alle sehen können?',
-        answer: 'Sichtbare Wörter lässt dieses Werkzeug stehen.',
+        answer: 'Dieses Tool lässt sichtbare Wörter unverändert.',
         next: { text: 'So entfernen Sie sie endgültig: {page}', tool: 'redact' },
       },
       {
         question: 'Wird meine Datei hochgeladen?',
-        answer: 'Nein. Sie wird auf Ihrem Gerät gelesen, und auch der Bericht bleibt dort.',
+        answer:
+          'Nein. Auch wenn Sie sich PDF-Metadaten anzeigen lassen, wird die Datei nur auf Ihrem Gerät gelesen. Der Bericht bleibt ebenfalls dort.',
       },
     ],
     goodToKnow: [
-      'Wer sich PDF-Metadaten anzeigen lässt, sieht noch keinen versteckten Text. Er kann weiß sein, verdeckt, außerhalb der Seite oder auf einer ausgeblendeten Ebene.',
-      'Die Seiten sehen danach gleich aus, außer wo Kommentare, Antworten oder blasser Text weg sind. Würde sich sonst etwas ändern, bekommen Sie keine Datei.',
-      'Lesezeichen und Angaben für Screenreader bleiben. Sie können Wörter der Seiten wiederholen.',
-      'Weblinks, Antworten in Formularen und der durchsuchbare Text von Scans bleiben, wenn Sie sie nicht ankreuzen.',
+      'Versteckter Text kann weiß oder verdeckt sein, außerhalb der Seite liegen oder auf einer ausgeblendeten Ebene. Klicken Sie auf die Wörter, um die Stelle zu sehen.',
+      'Die Seiten sehen danach gleich aus, außer wo Kommentare, Antworten oder blasser Text entfernt wurden. Würde sich sonst etwas ändern, bekommen Sie keine Datei.',
+      'Lesezeichen und Screenreader-Tags bleiben. Sie können Wörter von den Seiten wiederholen.',
+      'Weblinks, Antworten in Formularen und der durchsuchbare Text von Scans bleiben, sofern Sie sie nicht auswählen.',
       'Eine digitale Signatur wird immer entfernt, denn die Kopie ist nicht mehr die signierte Datei.',
     ],
   },
   name: 'Versteckte Daten finden',
-  summary: 'Zeigt, was eine PDF außer ihren Seiten enthält, und entfernt es.',
+  summary: 'Versteckte Daten in einer PDF finden und entfernen.',
   keywords: [
     'pdf metadaten auslesen',
     'pdf metadaten anzeigen',

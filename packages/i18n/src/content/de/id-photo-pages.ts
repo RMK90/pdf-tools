@@ -7,9 +7,9 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
     description:
       'Passbild zuschneiden auf 35 x 45 mm oder die Größe eines anderen Landes: Dokument wählen, Rahmen setzen, speichern. Kostenlos und ohne Hochladen.',
     h1: 'Passbild zuschneiden',
-    summary: 'Für Ausweise, Visa und Formulare, genau in Millimetern oder Pixeln.',
+    summary: 'Ein Foto für Pass, Visum oder Ausweis zuschneiden.',
     intro:
-      'Für Krankenkassenkarte, Bahnkarte, Verein oder Bewerbung: Wählen Sie Land und Dokument, setzen Sie den Rahmen und speichern Sie das Foto genau im richtigen Format.',
+      'Wählen Sie Land und Dokument oder eine Größe wie 35 x 45 mm. Verschieben Sie den Rahmen, und das Foto wird genau in dieser Größe gespeichert.',
     howTo: [
       'Fügen Sie ein Foto hinzu und wählen Sie Land und Dokument.',
       'Verschieben Sie den Rahmen, bis Kopf und Schultern darin liegen.',
@@ -25,7 +25,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
     ],
     details: {
       heading: 'Wer welches Passbild nimmt',
-      note: 'Im Dezember 2026 auf den Seiten der Ämter und Kassen gelesen. „Größen nach Land“ über dem Werkzeug führt zu den anderen Ländern und Regionen.',
+      note: 'Im Dezember 2026 auf den Seiten der Ämter und Kassen gelesen. „Größen nach Land“ über dem Tool führt zu allen anderen Ländern und Regionen.',
       items: [
         {
           name: 'Personalausweis, Reisepass, Aufenthaltstitel',
@@ -49,7 +49,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
       {
         question: 'Kann ich ein Passfoto selber machen?',
         answer:
-          'Für Personalausweis, Reisepass und Aufenthaltstitel nicht: Die Ämter nehmen seit dem 1. Mai 2025 nur digitale Fotos von registrierten Fotografen oder vom Terminal im Amt. Für viele andere Karten geht es.',
+          'Für Personalausweis, Reisepass und Aufenthaltstitel nicht: Die Ämter nehmen seit dem 1. Mai 2025 nur digitale Fotos von registrierten Fotografen oder vom Terminal im Amt. Für viele andere Karten schon.',
       },
       {
         question: 'Welche Passbild-Maße gelten in Pixeln?',
@@ -73,7 +73,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
     ],
     goodToKnow: [
       'Der Hintergrund bleibt, wie er ist. Stellen Sie sich vor eine helle, glatte Wand, mit Tageslicht von vorn.',
-      'Zwei Linien zeigen bei manchen Dokumenten, wohin der Kopf gehört. Das Werkzeug sieht sich das Gesicht nicht an.',
+      'Zwei Linien zeigen bei manchen Dokumenten, wohin der Kopf gehört. Das Gesicht wertet das Tool nicht aus.',
       'Sie bekommen ein JPG ohne Angaben zu Ort und Kamera.',
     ],
   },
@@ -83,7 +83,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
       'Visum-Foto für die USA in 2 x 2 Zoll oder 600 x 600 Pixeln: Kopf zwischen die Linien setzen, Datei unter 240 KB speichern. Kostenlos im Browser.',
     h1: 'Foto für ein US-Visum zuschneiden',
     intro:
-      'Das Foto für ein US-Visum ist quadratisch: 2 x 2 Zoll, also gut 5 x 5 cm. Schneiden Sie Ihres hier für den Ausdruck oder für das Formular DS-160 zu.',
+      'Schneiden Sie Ihr Foto für den Ausdruck auf 2 x 2 Zoll zu, gut 5 x 5 cm, oder auf 600 x 600 Pixel für das Formular DS-160. Zwei Linien zeigen, wie groß der Kopf sein muss.',
     howTo: [
       'Fügen Sie ein Foto vor weißem Hintergrund hinzu.',
       'Setzen Sie den Kopf zwischen die beiden Linien.',

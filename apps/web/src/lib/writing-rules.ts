@@ -194,7 +194,31 @@ export const writingRules: Readonly<Record<Locale, WritingRules>> = {
     promises:
       /(?<!\p{L})(genau\p{L}*|präzis\p{L}*|exakt\p{L}*|perfekt\p{L}*|fehlerfrei\p{L}*|(jede|alle|allen) Sprachen?)(?!\p{L})/iu,
     byHand: /handschrift|von Hand/i,
-    plain: OPEN,
+    plain: {
+      woven: new RegExp(
+        [
+          '\\?',
+          '(?<!\\p{L})(?:(?:mit|per) (?:nur )?einem (?:einzigen )?(?:Klick|Schritt)|mit wenigen Klicks|in einem (?:Schritt|Rutsch|Durchgang|Zug)|nur einen Klick entfernt)(?!\\p{L})',
+          '(?<!\\p{L})(?:dies(?:e[rsmn]?)|unser(?:e[rsmn]?)?) [^.]*(?:Tool|Editor|Konverter|Rechner)(?!\\p{L})',
+          '(?<!\\p{L})(?:Hier können Sie|PDF-(?:Editor|Konverter|Betrachter)|Online-Tool)(?!\\p{L})',
+        ].join('|'),
+        'iu',
+      ),
+      uploads:
+        /hochgeladen|(?<!\p{L})(?:ohne|kein) Hochladen|(?<!\p{L})verl(?:ässt|assen) (?:Ihr|den|das|nie)\p{L}*/iu,
+      languages: /(?<!\p{L})(?:deutsch|englisch|arabisch|westlich)\p{L}*/iu,
+      stiff: new RegExp(
+        [
+          '(?<!\\p{L})(?:kommt|kommen|kam|kamen) (?:\\p{L}+ ){0,4}(?:mit|heraus|zurück)(?!\\p{L})',
+          '(?<!\\p{L})(?:nimmt|nehmen|nehme) (?:Sie |ich |das Tool )?(?:\\p{L}+ ){0,4}heraus(?!\\p{L})|(?<!\\p{L})(?:herausnehmen|herausgenommen|herauskommen)(?!\\p{L})',
+          'Passwort passt nicht|gleiche Namen|für eine Tabelle (?:ge)?halten|bleib(?:t|en) im Blick',
+          'nicht benennt|unlesbaren? Buchstaben|durchsichtig|andere Zeichen (?:dafür|stattdessen)|(?<!\\p{L})ganze Seiten übernehmen',
+          'Text zum Übernehmen|nicht übernehmen kann|(?<!\\p{L})liegt auf der Seite|erst drehen',
+          '(?<!\\p{L})(?:ganz von selbst|ein für alle Mal|wirklich weg|Werkzeuge?n?|Dinge in dieser Datei|etwas verraten)(?!\\p{L})',
+        ].join('|'),
+        'iu',
+      ),
+    },
     limits: LIMITS,
   },
   it: {

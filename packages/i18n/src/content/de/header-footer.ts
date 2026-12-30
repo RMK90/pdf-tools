@@ -8,17 +8,17 @@ export const headerFooter: LocalContent = {
       'Kopf- und Fußzeile in eine PDF einfügen, mit Seitenzahl, Datum oder eigenem Text an sechs Stellen. Kostenlos, ohne Anmeldung und ohne Hochladen.',
     h1: 'Kopf- und Fußzeile in eine PDF einfügen',
     intro:
-      'Schreiben Sie Titel, Namen oder Hinweis direkt auf die Seite, an einer von sechs Stellen. Seitenzahl und heutiges Datum fügen Sie mit einem Klick ein. Nichts wird hochgeladen.',
+      'Schreiben Sie einen Titel, einen Namen oder einen Hinweis an eine von sechs Stellen der Seite. Für die Seitenzahl und das heutige Datum gibt es Schaltflächen.',
     howTo: [
       'Klicken Sie oben oder unten auf eine Stelle der Seite und schreiben Sie.',
-      'Fügen Sie mit den Knöpfen Seitenzahl oder Datum ein.',
+      'Fügen Sie über die Schaltflächen Seitenzahl oder Datum ein.',
       'Klicken Sie auf „Kopf- und Fußzeile einfügen“ und laden Sie das Ergebnis herunter.',
     ],
     faq: [
       {
         question: 'Wie füge ich „Seite 3 von 12“ ein?',
         answer:
-          'Klicken Sie auf eine Stelle und dann auf „Seite X von Y“. Dort steht {page} und {pages}, woraus auf jeder Seite die richtige Zahl wird. Die Wörter darum können Sie ändern.',
+          'Klicken Sie auf eine Stelle und dann auf „Seite X von Y“. Dort stehen dann {page} und {pages}, und auf jeder Seite werden daraus die richtigen Zahlen. Den Text drumherum können Sie ändern.',
       },
       {
         question: 'In welcher Sprache steht das Datum?',
@@ -28,7 +28,7 @@ export const headerFooter: LocalContent = {
       {
         question: 'Kann ich in eine PDF eine Kopfzeile einfügen, wenn schon eine da ist?',
         answer:
-          'Ja. Die alte bleibt, und Ihre kommt dazu. Ändern Sie den Abstand vom Rand, wenn sich beide überdecken.',
+          'Ja. Die alte bleibt, und Ihre wird darübergelegt. Ändern Sie den Abstand vom Rand, wenn sie sich überlappen.',
       },
       {
         question: 'Wird meine Datei hochgeladen?',
@@ -37,12 +37,12 @@ export const headerFooter: LocalContent = {
     ],
     goodToKnow: [
       'Langer Text bleibt in einer Zeile und kann in den Text daneben laufen. Die Vorschau zeigt das.',
-      'Hat das Dokument die Leserichtung von rechts nach links, tauschen die beiden Seiten ihren Platz.',
-      'Der Text kommt auf jede Seite. Soll das Deckblatt frei bleiben, trennen Sie es vorher ab und fügen Sie es danach wieder an.',
+      'Bei Dokumenten, die von rechts nach links gelesen werden, tauschen die beiden Seiten den Platz.',
+      'Der Text steht auf jeder Seite. Soll das Deckblatt frei bleiben, trennen Sie es vorher ab und fügen Sie es danach wieder an.',
     ],
   },
   name: 'Kopf- und Fußzeile',
-  summary: 'Setzt Titel, Seitenzahl oder Datum auf jede Seite.',
+  summary: 'Titel, Seitenzahl oder Datum auf jede Seite setzen.',
   keywords: [
     'kopfzeile',
     'fußzeile',

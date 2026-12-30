@@ -4,10 +4,10 @@ export const bates: LocalContent = {
   page: {
     title: 'Bates-Nummerierung für PDF kostenlos online',
     description:
-      'Versehen Sie eine oder mehrere PDF-Dateien mit Bates-Nummern. Die Zählung läuft von Datei zu Datei weiter, mit eigenem Präfix. Ohne Hochladen.',
+      'Versehen Sie eine oder mehrere PDF-Dateien mit Bates-Nummern. Die Nummerierung läuft von Datei zu Datei weiter, mit eigenem Präfix. Ohne Hochladen.',
     h1: 'Bates-Nummern in PDFs einfügen',
     intro:
-      'Jede Seite bekommt eine eigene Nummer, etwa ABC-000123, auch über mehrere Dateien hinweg. Erste und letzte Nummer jeder Datei sehen Sie schon vorher in der Liste.',
+      'Geben Sie jeder Seite eine eigene Nummer, etwa ABC-000123, auch über mehrere Dateien hinweg. Die erste und die letzte Nummer jeder Datei sehen Sie schon vorher.',
     howTo: [
       'Fügen Sie Ihre Dateien hinzu und ziehen Sie sie in die richtige Reihenfolge.',
       'Legen Sie Text, erste Nummer und Anzahl der Stellen fest.',
@@ -17,12 +17,12 @@ export const bates: LocalContent = {
       {
         question: 'Was ist eine Bates-Nummerierung?',
         answer:
-          'Eine fortlaufende Zählung über einen ganzen Satz von Dokumenten. „ABC-000123“ bezeichnet dann genau eine Seite. Kanzleien, Prüfer und Archive arbeiten damit.',
+          'Eine fortlaufende Nummerierung für zusammengehörige Dokumente. „ABC-000123“ steht dann für genau eine Seite. Kanzleien, Prüfer und Archive arbeiten damit.',
       },
       {
-        question: 'Wie setze ich eine frühere Zählung fort?',
+        question: 'Wie setze ich eine frühere Nummerierung fort?',
         answer:
-          'Geben Sie als erste Nummer die nächste freie ein, mit demselben Text und derselben Anzahl von Stellen.',
+          'Geben Sie als erste Nummer die nächste freie ein, mit demselben Text und derselben Stellenzahl.',
       },
       {
         question: 'Bekomme ich eine PDF-Datei oder mehrere?',
@@ -42,7 +42,7 @@ export const bates: LocalContent = {
     ],
   },
   name: 'Bates-Nummerierung',
-  summary: 'Nummeriert mehrere PDF-Dateien fortlaufend.',
+  summary: 'Mehrere PDFs fortlaufend nummerieren.',
   keywords: [
     'bates stempel',
     'mehrere dateien',

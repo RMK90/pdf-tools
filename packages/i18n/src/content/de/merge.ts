@@ -7,7 +7,7 @@ export const merge: LocalContent = {
       'PDF-Dateien zusammenfügen und in beliebiger Reihenfolge zu einer verbinden. Kostenlos und ohne Anmeldung, und nichts wird hochgeladen.',
     h1: 'PDF-Dateien zusammenfügen',
     intro:
-      'Hier können Sie mehrere PDF-Dateien zu einer verbinden, in der Reihenfolge, die Sie möchten. Alles läuft in Ihrem Browser, nichts wird hochgeladen.',
+      'Verbinden Sie mehrere PDF-Dateien zu einer, in beliebiger Reihenfolge. Lesezeichen, Links und Formularfelder bleiben erhalten.',
     howTo: [
       'Fügen Sie Ihre PDF-Dateien hinzu.',
       'Ziehen Sie sie in die gewünschte Reihenfolge.',
@@ -15,18 +15,18 @@ export const merge: LocalContent = {
     ],
     faq: [
       {
-        question: 'Wie viele Dateien gehen, und wie groß dürfen sie sein?',
+        question: 'Gibt es eine Grenze für Anzahl oder Größe?',
         answer:
-          'So viele Sie möchten. Bei der Größe kommt es auf Ihr Gerät an: zusammen etwa 200 MB am Computer und 60 MB am Smartphone.',
+          'Für die Anzahl nicht. Die Größe hängt von Ihrem Gerät ab: zusammen etwa 200 MB am Computer, 60 MB am Smartphone.',
       },
       {
         question: 'Werden meine Dateien hochgeladen?',
         answer:
-          'Nein. Sie werden auf Ihrem Gerät zusammengefügt. Sobald die Seite geladen ist, geht das sogar ohne Internet.',
+          'Nein. Sie werden auf Ihrem Gerät zusammengefügt. Sobald die Seite geladen ist, klappt das sogar ohne Internet.',
       },
       {
         question: 'Kann ich PDF-Dateien mit Passwort zusammenfügen?',
-        answer: 'Ja, wenn Sie das Passwort kennen. Die neue Datei hat dann keines mehr.',
+        answer: 'Ja, wenn Sie das Passwort kennen. Die neue Datei hat dann kein Passwort mehr.',
       },
       {
         question: 'Bleiben Lesezeichen, Links und Formularfelder erhalten?',
@@ -37,12 +37,12 @@ export const merge: LocalContent = {
     goodToKnow: [
       'Anhänge und Dokumenteigenschaften (Titel, Verfasser) werden nicht übernommen.',
       'Haben zwei Dateien ein Formularfeld mit demselben Namen, wird das zweite umbenannt. So behalten beide ihren Inhalt.',
-      'Eine Datei, die sich auch so öffnen lässt, wird normal eingefügt, selbst wenn Drucken oder Kopieren eingeschränkt war.',
-      'Mehr als 500 MB zusammen lassen sich nicht hinzufügen.',
+      'Eine Datei, die sich ohne Passwort öffnen lässt, wird normal eingefügt, selbst wenn Drucken oder Kopieren eingeschränkt war.',
+      'Dateien mit zusammen mehr als 500 MB lassen sich nicht hinzufügen.',
     ],
   },
   name: 'PDFs zusammenfügen',
-  summary: 'Macht aus mehreren PDF-Dateien eine.',
+  summary: 'Mehrere PDF-Dateien zu einer verbinden.',
   keywords: [
     'verbinden',
     'zusammenführen',

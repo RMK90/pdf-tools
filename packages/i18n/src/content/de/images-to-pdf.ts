@@ -11,7 +11,7 @@ const howTo: readonly string[] = [
 const variant = (format: string, own: OwnText, line: string): PageContent => ({
   title: `${format} in PDF umwandeln kostenlos online - ohne Anmeldung`,
   h1: `${format} in PDF umwandeln`,
-  intro: `Machen Sie aus einem oder mehreren ${format}-Bildern eine PDF-Datei, je Bild eine Seite. ${line} Nichts wird hochgeladen.`,
+  intro: `Machen Sie aus einem oder mehreren ${format}-Bildern eine PDF, mit einem Bild pro Seite. ${line}`,
   howTo,
   ...own,
 });
@@ -20,21 +20,21 @@ export const imagesToPdf: LocalContent = {
   page: {
     title: 'Bild in PDF umwandeln kostenlos - JPG, PNG und WebP',
     description:
-      'Aus JPG, PNG und WebP wird eine PDF-Datei, je Bild eine Seite, in Ihrer Reihenfolge. Kostenlos, ohne Anmeldung, und nichts wird hochgeladen.',
+      'Aus JPG, PNG und WebP wird eine PDF, mit einem Bild pro Seite und in Ihrer Reihenfolge. Kostenlos, ohne Anmeldung, und nichts wird hochgeladen.',
     h1: 'Bilder in PDF umwandeln',
     intro:
-      'Aus mehreren Bildern wird eine PDF-Datei, je Bild eine Seite. Fotos behalten ihre Qualität und stehen richtig herum. Nichts wird hochgeladen.',
+      'Fügen Sie mehrere Bilder zu einer PDF zusammen, mit einem Bild pro Seite. Fotos behalten ihre Qualität und stehen richtig herum.',
     howTo,
     faq: [
       {
-        question: 'Welche Bildformate gehen?',
+        question: 'Welche Bildformate werden unterstützt?',
         answer:
-          'JPG, PNG, WebP, GIF und BMP. HEIC-Fotos vom iPhone gehen in Browsern, die sie anzeigen können, etwa Safari. In anderen speichern Sie sie vorher als JPG.',
+          'JPG, PNG, WebP, GIF und BMP. HEIC-Fotos vom iPhone funktionieren in Browsern, die sie anzeigen können, etwa Safari. In anderen Browsern speichern Sie sie vorher als JPG.',
       },
       {
         question: 'Verlieren meine Bilder an Qualität?',
         answer:
-          'JPG und PNG nicht: Jeder Pixel bleibt. WebP und HEIC werden in hoher Qualität neu gespeichert, einen Unterschied sollten Sie nicht sehen.',
+          'JPG und PNG nicht: Jeder Pixel bleibt erhalten. WebP und HEIC werden in hoher Qualität neu gespeichert, einen Unterschied sollten Sie nicht sehen.',
       },
       {
         question: 'Kann ich mehrere Bilder auf eine Seite setzen?',
@@ -46,14 +46,14 @@ export const imagesToPdf: LocalContent = {
       },
     ],
     goodToKnow: [
-      'Ort, Datum und Kameradaten eines Fotos kommen nicht in die PDF.',
-      'Durchsichtige Stellen bleiben durchsichtig. Von einem bewegten GIF wird nur das erste Bild verwendet.',
+      'Ort, Datum und Kameradaten eines Fotos werden nicht in die PDF übernommen.',
+      'Transparente Bereiche bleiben transparent. Von einem animierten GIF wird nur das erste Bild verwendet.',
       'Sehr große Fotos in WebP und HEIC können am Smartphone etwas Auflösung verlieren.',
       'Die PDF ist etwa so groß wie die Bilder darin. Komprimieren Sie sie danach, wenn ein Formular die Größe begrenzt.',
     ],
   },
   name: 'Bilder in PDF',
-  summary: 'Macht aus Fotos und Bildern eine PDF-Datei.',
+  summary: 'Bilder zu einer PDF zusammenfügen.',
   keywords: [
     'jpg in pdf',
     'jpeg',
@@ -81,8 +81,16 @@ export const imagesToPdf: LocalContent = {
     },
   },
   variants: {
-    jpg: variant('JPG', picturesToPdfFacts.jpg, 'Fotos kommen unverändert hinein, ohne Verlust.'),
-    png: variant('PNG', picturesToPdfFacts.png, 'Jeder Pixel bleibt, und Durchsichtiges auch.'),
+    jpg: variant(
+      'JPG',
+      picturesToPdfFacts.jpg,
+      'Fotos werden unverändert eingefügt, ohne Qualitätsverlust.',
+    ),
+    png: variant(
+      'PNG',
+      picturesToPdfFacts.png,
+      'Jeder Pixel und die Transparenz bleiben erhalten.',
+    ),
     webp: variant(
       'WebP',
       picturesToPdfFacts.webp,
