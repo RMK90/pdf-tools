@@ -445,7 +445,7 @@ interface Tables {
   readonly bands: readonly Box[];
 }
 const NO_TABLES: Tables = { ruled: [], banded: [], bands: [] };
-function tablesOn({ rules, clusters, isRtl, parts }: UprightPage): Tables {
+function tablesOn({ rules, clusters, isRtl, parts, look }: UprightPage): Tables {
   const ruled = outermost(
     gridsOf(rules).flatMap((grid) => {
       const table = tableIn(grid, clustersIn(grid.box, clusters));
@@ -457,13 +457,22 @@ function tablesOn({ rules, clusters, isRtl, parts }: UprightPage): Tables {
     rules,
     clusters.filter((one) => !taken.has(one)),
   );
+  // Lines can part a page and not a table. Where the words show one, they say more.
+  const read = banded.filter(
+    ({ clusters: own }) => parts.hasFields || freeTables(rowsOf(own), isRtl).length === 0,
+  );
+  const grids = new Map(
+    look === undefined
+      ? []
+      : read.flatMap((own) => {
+          const grid = look.reader.asGrid(own);
+          return grid === undefined ? [] : [[own, grid] as const];
+        }),
+  );
   return {
-    ruled,
+    ruled: [...ruled, ...grids.values()],
     bands: banded.map((own) => own.box),
-    banded: banded.filter(
-      // Lines can part a page and not a table. Where the words show one, they say more.
-      ({ clusters: own }) => parts.hasFields || freeTables(rowsOf(own), isRtl).length === 0,
-    ),
+    banded: read.filter((own) => !grids.has(own)),
   };
 }
 

@@ -186,6 +186,18 @@ describe('a paragraph', () => {
     expect(sides.toSorted()).toEqual(['across', 'across', 'upright', 'upright']);
   });
 
+  test('a thick bar beside a text, in a piece for each line, is one upright rule before it', () => {
+    const note = body(300, 40);
+    const pieces = [0, 1, 2, 3].map((at) =>
+      shade([20, 300 + at * 14, 23, 314 + at * 14], '000000'),
+    );
+    const blocks = blocksOf(read(page([...body(200), ...note, ...body(400)], pieces)));
+    expect(blocks.map(({ kind }) => kind)).toEqual(['paragraph', 'rule', 'paragraph', 'paragraph']);
+    expect(only(blocks, 'rule')).toHaveLength(1);
+    expect(only(blocks, 'rule')[0]).toMatchObject({ width: 3, colour: '000000' });
+    expect(only(blocks, 'rule')[0]?.box).toEqual([21.5, 300, 21.5, 356]);
+  });
+
   test('a frame in the colour of its shade is no line by itself', () => {
     const box = (isLine: boolean): Shape => ({
       box: [40, 268, 100, 282],
@@ -339,6 +351,26 @@ describe('a table', () => {
   });
 });
 
+describe('a table with lines between its rows only', () => {
+  const rules = [200, 240, 280, 320].map((y): Box => [0, y, 400, y + 1]);
+  const letters = [200, 240, 280].flatMap((y, at) => [
+    ...line(`name${String(at)}`, y + 5),
+    ...line('aaaa bbbb cccc dddd', y + 5, 150),
+    ...line('eeee ffff', y + 20, 150),
+  ]);
+
+  test('is a table, since the page shows its rows and its columns', () => {
+    const drawn = [200, 240, 280, 320].map((y) => stroke(0, 400, y + 0.5));
+    const document = read(page(letters, drawn, { rules }));
+    const [table] = only(blocksOf(document), 'table');
+    expect(table?.rows.map((cells) => cells.map(({ blocks }) => blocks.map(textOfBlock)))).toEqual(
+      [0, 1, 2].map((at) => [[`name${String(at)}`], ['aaaa bbbb cccc dddd eeee ffff']]),
+    );
+    expect(table?.layout?.rowHeights.map(Math.round)).toEqual([40, 40, 40]);
+    expect(document.pages[0]?.notes).toEqual([]);
+  });
+});
+
 describe('tags', () => {
   const place = (letters: readonly StyledLetter[]): Box => [
     Math.min(...letters.map(({ left }) => left)),
@@ -482,6 +514,54 @@ describe('tags', () => {
       expect(end).toBeGreaterThan(200 + at * 30 + 6);
       expect(end).toBeLessThan(200 + (at + 1) * 30 + 4);
     }
+  });
+
+  test('a raised sign in a tag of a table stays in its word', () => {
+    // Too large for a small number of the page, as the notes in the tables of some files are.
+    const raised = { size: 8.1, baseline: 304 };
+    const own = [...line('(', 300), ...line('4', 296, 10, false, raised), ...line(')', 300, 18.1)];
+    const other = [...line('kkkk', 300, 200), ...line('e', 296, 240, false, raised)];
+    const rows = [0, 1].map((at) =>
+      tag('TR', ...[0, 200].map((left) => tag('TD', place(line('mmmm', 320 + at * 20, left))))),
+    );
+    const letters = [0, 1].flatMap((at) =>
+      [0, 200].flatMap((left) => line('mmmm', 320 + at * 20, left)),
+    );
+    const tags = tag(
+      'Document',
+      tag('Table', tag('TR', tag('TD', place(own)), tag('TD', place(other))), ...rows),
+    );
+    const [table] = only(
+      blocksOf(read(page([...own, ...other, ...letters], [], { tags }))),
+      'table',
+    );
+    const cells = table?.rows[0]?.map(({ blocks }) => blocks);
+    expect(cells?.map((blocks) => blocks.map(textOfBlock))).toEqual([['(4)'], ['kkkke']]);
+    const [first] = only(cells?.[0] ?? [], 'paragraph');
+    expect(first?.runs.map(({ rise }) => rise)).toEqual([undefined, 4, undefined]);
+  });
+
+  test('a small "o" of another font is the sign of an item, and does not stand in its text', () => {
+    const item = (top: number, sign: Partial<StyledLetter>) => [
+      ...line('o', top, 0, false, sign),
+      ...line('kkkk llll', top, 30),
+    ];
+    const listOf = (sign: Partial<StyledLetter>) => {
+      const own = [item(300, sign), item(320, sign)];
+      const tags = tag(
+        'Document',
+        tag('L', ...own.map((letters) => tag('LI', tag('LBody', place(letters))))),
+      );
+      return only(blocksOf(read(page(own.flat(), [], { tags }))), 'list')[0]?.items;
+    };
+    const signs = listOf({ look: { font: 1 } });
+    expect(signs?.map(({ label }) => label)).toEqual(['o', 'o']);
+    expect(signs?.map(({ runs }) => runs.map(({ text }) => text).join(''))).toEqual([
+      'kkkk llll',
+      'kkkk llll',
+    ]);
+    // In the font of the text it can be a word.
+    expect(listOf({})?.map(({ label }) => label)).toEqual(['•', '•']);
   });
 
   test('whose texts lie over each other are not used, since nobody could write them in their places', () => {
