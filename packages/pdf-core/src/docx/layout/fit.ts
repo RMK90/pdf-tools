@@ -200,6 +200,22 @@ function endsOf(words: readonly Word[], fit: number, room: Room): number[] {
   return ends;
 }
 
+/** Where the text of a line with tabs ends, if its last tab has a text that runs on from it. */
+export function endWithTabs(
+  runs: readonly Run[],
+  { tabs, firstLine }: Pick<Room, 'tabs' | 'firstLine'>,
+  scale: number,
+  fonts: Fonts,
+): number {
+  const last = tabs.at(-1);
+  if (last !== undefined && last.align !== 'start') return 0;
+  let wide = 0;
+  for (const run of runs)
+    for (const [at, text] of run.text.split('\t').entries())
+      wide = (at > 0 ? 0 : wide) + fonts.widthOf(run, text);
+  return (last?.at ?? firstLine) + (wide * scale) / 100;
+}
+
 /** Text between tabs has to end before the next one stands. */
 function fitOfTabs(runs: readonly Run[], { width, firstLine, tabs }: Room, fonts: Fonts): number {
   const parts = [0];

@@ -199,6 +199,18 @@ describe('places', () => {
     expect(xml[1]).toContain('<w:ind w:left="2000"/>');
   });
 
+  test('and two where the last one was another text, with other lines', () => {
+    const xml = paragraphs(
+      bodyOf(
+        documentOf([
+          page(0, [at(en.says('A note.'), 686, { lineHeight: 8 })]),
+          page(1, [at({ ...en.says('on here.'), continues: true }, 90)]),
+        ]),
+      ),
+    );
+    expect(xml).toHaveLength(2);
+  });
+
   test('a page has all the room below its text that nothing else needs', () => {
     const lower = (more: Partial<DocumentBlocks>, layout: Partial<PageLayout> = {}) =>
       Number(
@@ -595,6 +607,24 @@ describe('lines', () => {
   test('text in a column that has no room comes out all the same', () => {
     const none = { ...room, width: -4, lines: 2, ends: [25] };
     expect(linesOf([text], none, fonts)).toEqual({ scale: 100, narrower: 0, breaks: [] });
+  });
+
+  test('the last text of a line with tabs may run on over the side', () => {
+    const runs = [run(`aaaa\t${'aaaa '.repeat(8)}`)];
+    const box: Box = [COLUMN[0], 90, COLUMN[0] + wide(6), 104];
+    const row = at({ ...en.says(), runs }, 90, {
+      box,
+      tabs: [{ at: wide(2), align: 'start' }],
+    });
+    const sections = [{ columns: 1, direction: 'ltr' as const, blocks: [row], places: [box] }];
+    const [xml = ''] = paragraphs(
+      bodyOf(
+        documentOf([page(0, [], {}, { sections })], {
+          fonts: new Map([[0, facts('ArialMT')]]),
+        }),
+      ),
+    );
+    expect(Number(/w:right="(-?\d+)"/.exec(xml)?.[1])).toBeLessThan(0);
   });
 
   test('text that is far too long for its one line has more of them', () => {

@@ -21,7 +21,7 @@ import {
   type ParagraphProperties,
 } from '../write/xml.ts';
 import { isUpright, type Drawings } from './drawings.ts';
-import { linesOf } from './fit.ts';
+import { endWithTabs, linesOf } from './fit.ts';
 import { byScript, isArabicRun, type Fonts } from './fonts.ts';
 import { runLook, runXml, type Look, type Styles } from './look.ts';
 
@@ -68,6 +68,7 @@ const TINY = 20;
 /** So far from the top, a text still begins there. */
 const SAME_TOP = 5;
 const SAME_SIDE = 3;
+const SAME_LINE = 1.5;
 /** Of a text so much wider than its place on the page, the page does not say how many lines it has. */
 const MOST_ON_LINE = 2;
 /** Less than this at the top of a page nobody sees. */
@@ -87,7 +88,7 @@ export class Flow {
   /** Room that the last paragraph leaves free at its end, so that its lines end where they did. */
   #less = 0;
   /** The sides of the last paragraph. */
-  #sides: (Place & { readonly align: Paragraph['align']; readonly lines: number }) | undefined;
+  #sides: (Place & Pick<Paragraph, 'align'> & Pick<TextLayout, 'lines' | 'lineHeight'>) | undefined;
   /** The next paragraph begins a page. */
   startsPage = false;
 
@@ -200,7 +201,7 @@ export class Flow {
     const tabs = tabsXml(block, layout, place.offset);
     const { xml, less } = this.#runs(block, layout, frame, ground, style);
     this.#less = Math.max(0, less);
-    this.#sides = { ...place, align, lines: layout.lines };
+    this.#sides = { ...place, align, lines: layout.lines, lineHeight: layout.lineHeight };
     const [atStart, atEnd] = { center: [0.5, 0.5], end: [1, 0] }[align as string] ?? [0, 1];
     const own = {
       ...place,
@@ -236,6 +237,7 @@ export class Flow {
     // And so it has where it stands further in or out: a paragraph has the same sides on both pages.
     const [one, other] = [this.#sides, placeOf(block, layout, frame)];
     if (one === undefined || one.align !== block.align) return false;
+    if (Math.abs(one.lineHeight - layout.lineHeight) > SAME_LINE) return false;
     const areLong = one.lines > 1 && layout.lines > 1;
     if (block.align !== 'center' && block.align !== 'end') {
       if (Math.abs(one.start - other.start) > SAME_SIDE) return false;
@@ -266,22 +268,19 @@ export class Flow {
     const isFramed = layout.fill !== undefined || layout.borders !== undefined;
     const given = block.runs.flatMap(byScript);
     const width = frame.right - frame.left - place.start - place.end - taken;
-    const lines = linesOf(
-      given,
-      {
-        width,
-        // After its number, an item begins at the tab.
-        firstLine:
-          'label' in block && block.textAt !== undefined
-            ? Math.max(place.first, block.textAt + place.offset - place.start)
-            : place.first,
-        lines: layout.lines,
-        isJustified: block.align === 'justify',
-        ends: layout.lineEnds,
-        tabs: layout.tabs.map((tab) => ({ ...tab, at: tab.at + place.offset - place.start })),
-      },
-      fonts,
-    );
+    const room = {
+      width,
+      // After its number, an item begins at the tab.
+      firstLine:
+        'label' in block && block.textAt !== undefined
+          ? Math.max(place.first, block.textAt + place.offset - place.start)
+          : place.first,
+      lines: layout.lines,
+      isJustified: block.align === 'justify',
+      ends: layout.lineEnds,
+      tabs: layout.tabs.map((tab) => ({ ...tab, at: tab.at + place.offset - place.start })),
+    };
+    const lines = linesOf(given, room, fonts);
     const fit = lines.scale;
     const runs = brokenAt(given, lines.breaks);
     const hasGround =
@@ -305,14 +304,14 @@ export class Flow {
       })
       .join('')
       .replaceAll(BREAK, '</w:t><w:br/><w:t xml:space="preserve">');
-    const wide = runs.reduce((sum, run) => sum + fonts.widthOf(run), 0) * (fit / 100) * 1.01;
-    const isLine = layout.lines === 1 && layout.tabs.length === 0 && !('label' in block);
     // Letters that stay too wide run on over the side, and make no second line. A shade keeps its width.
+    const over =
+      layout.lines > 1 ? 0 : Math.max(0, endWithTabs(given, room, fit, fonts) * 1.01 - width);
     // The number of a page gets longer than it is here.
     const count = layout.lines === 1 ? runs.find((run) => run.field !== undefined) : undefined;
     const digits = count === undefined ? 0 : fonts.widthOf(count, '000');
-    const over = (isLine ? Math.max(0, wide - (width - place.first)) : 0) + digits;
-    return { xml, less: over > 0 ? -over : isFramed ? 0 : lines.narrower };
+    const beyond = over + digits;
+    return { xml, less: beyond > 0 ? -beyond : isFramed ? 0 : lines.narrower };
   }
 
   item(item: ListItem, direction: Direction, frame: Frame, ground: Ground): void {
