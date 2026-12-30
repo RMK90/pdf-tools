@@ -1,0 +1,212 @@
+import type * as mupdf from 'mupdf';
+import type { Box } from '@pdf-tools/reading';
+import { lent } from '../shade.ts';
+
+/** A picture where the page shows it, which can be less than the whole of it. */
+export interface SeenPicture {
+  /** Of the whole picture. */
+  readonly box: Box;
+  readonly seen: Box;
+  /** Cut off by something else than an upright box, or drawn through a mask. */
+  readonly isCutOut: boolean;
+  /** Colours that run into each other, which the engine hands over as a picture. */
+  readonly isShade?: true;
+}
+/** Things that a list of boxes does not say, and that change what a page looks like. */
+export interface AsDrawn {
+  /** In the order in which they are drawn. */
+  readonly pictures: readonly SeenPicture[];
+  /** A line so thick that it is a shade: its box in the list is twice as high as the line. */
+  readonly thick: readonly { readonly box: Box; readonly line: Box }[];
+  /** Lines that nobody sees, since a shade was drawn over all of them later: their boxes in the list. */
+  readonly covered: readonly Box[];
+}
+
+/** In points. */
+const THICK = 3;
+/** A shade over a line that is this wide and high at least, and so many lines at most are looked at. */
+const COVER = 40;
+const LINES = 5000;
+
+export const both = (one: Box, other: Box): Box => [
+  Math.max(one[0], other[0]),
+  Math.max(one[1], other[1]),
+  Math.min(one[2], other[2]),
+  Math.min(one[3], other[3]),
+];
+
+/** Goes over the page once more, only to look. It draws nothing. */
+export function asDrawn(mu: typeof mupdf, page: mupdf.PDFPage): AsDrawn {
+  const pictures: SeenPicture[] = [];
+  const thick: { box: Box; line: Box }[] = [];
+  const covered: Box[] = [];
+  let lines: Box[] = [];
+  /** Inside something that is seen through, or that mixes its colours with those below. */
+  let inGroup = 0;
+  const groups: boolean[] = [];
+  const clips: { readonly box: Box; readonly isOdd: boolean }[] = [
+    { box: page.getBounds(), isOdd: false },
+  ];
+  const last = () => clips.at(-1) ?? { box: page.getBounds(), isOdd: false };
+  const clip = (box: Box, isOdd: boolean) => {
+    const before = last();
+    clips.push({ box: both(before.box, box), isOdd: isOdd || before.isOdd });
+  };
+  let inMask = 0;
+  const picture = (ctm: mupdf.Matrix) => {
+    if (inMask > 0) return;
+    const box = mu.Rect.transform([0, 0, 1, 1], ctm);
+    const { box: cut, isOdd } = last();
+    pictures.push({ box, seen: both(box, cut), isCutOut: isOdd });
+  };
+  const device = new mu.Device({
+    clipPath(path, _, ctm) {
+      clip(boundsOf(path, ctm), !isUprightBox(path, ctm));
+      path.destroy();
+    },
+    clipStrokePath(path, stroke, ctm) {
+      clip(path.getBounds(stroke, ctm), true);
+      path.destroy();
+      stroke.destroy();
+    },
+    clipText(text) {
+      clip(last().box, true);
+      text.destroy();
+    },
+    clipStrokeText(text, stroke) {
+      clip(last().box, true);
+      text.destroy();
+      stroke.destroy();
+    },
+    clipImageMask(image, ctm) {
+      clip(mu.Rect.transform([0, 0, 1, 1], ctm), true);
+      image.destroy();
+    },
+    beginMask(_, __, space) {
+      inMask++;
+      space.destroy();
+    },
+    endMask() {
+      inMask--;
+      clip(last().box, true);
+    },
+    popClip() {
+      if (clips.length > 1) clips.pop();
+    },
+    fillImage(image, ctm) {
+      picture(ctm);
+      image.destroy();
+    },
+    fillImageMask(image, ctm, space) {
+      picture(ctm);
+      image.destroy();
+      space.destroy();
+    },
+    fillShade(shade, ctm) {
+      const own = lent(shade);
+      if (inMask === 0) {
+        const { box: cut, isOdd } = last();
+        const seen = both(mu.Rect.transform(own.getBounds(), ctm), cut);
+        pictures.push({ box: seen, seen, isCutOut: isOdd, isShade: true });
+      }
+    },
+    beginGroup(_, space, __, ___, blend, alpha) {
+      groups.push(alpha < 1 || blend !== 'Normal');
+      if (groups.at(-1) === true) inGroup++;
+      space.destroy();
+    },
+    endGroup() {
+      if (groups.pop() === true) inGroup--;
+    },
+    fillPath(path, _, ctm, space, __, alpha) {
+      const { box: cut, isOdd } = last();
+      const [left, top, right, bottom] = both(boundsOf(path, ctm), cut);
+      const isLarge = right - left > COVER && bottom - top > COVER;
+      const isPlain = alpha === 1 && inMask === 0 && inGroup === 0 && !isOdd;
+      if (isLarge && isPlain && isUprightBox(path, ctm)) {
+        const isUnder = ([x, y, to, below]: Box) =>
+          x > left && y > top && to < right && below < bottom;
+        covered.push(...lines.filter(isUnder));
+        lines = lines.filter((line) => !isUnder(line));
+      }
+      path.destroy();
+      space.destroy();
+    },
+    strokePath(path, stroke, ctm, space) {
+      const [a, b, c, d] = ctm;
+      const width = stroke.getLineWidth() * Math.sqrt(Math.abs(a * d - b * c));
+      const [x, y, to, below] = path.getBounds(stroke, ctm);
+      const half = width / 2;
+      // The list says it wider than it is, by half on each side.
+      const box: Box = [x - half, y - half, to + half, below + half];
+      if (inMask === 0 && lines.length < LINES) lines.push(box);
+      if (width > THICK && isOneLine(path)) {
+        const [left, top, right, bottom] = boundsOf(path, ctm);
+        const over = stroke.getLineCap() === 0 ? 0 : half;
+        const line: Box =
+          right - left > bottom - top
+            ? [left - over, top - half, right + over, bottom + half]
+            : [left - half, top - over, right + half, bottom + over];
+        thick.push({ box, line });
+      }
+      path.destroy();
+      stroke.destroy();
+      space.destroy();
+    },
+  });
+  try {
+    page.runPageContents(device, mu.Matrix.identity);
+    device.close();
+  } finally {
+    device.destroy();
+  }
+  return { pictures, thick, covered };
+}
+
+/** Of a path that is filled: the binding takes null there, and its type does not say so. */
+export const boundsOf = (path: mupdf.Path, ctm: mupdf.Matrix): Box =>
+  path.getBounds(null as unknown as mupdf.StrokeState, ctm);
+
+const NEAR = 0.05;
+
+/** Four corners at most, each straight above the last one or beside it. */
+function isUprightBox(path: mupdf.Path, [a, b, c, d]: mupdf.Matrix): boolean {
+  let [corners, others] = [0, 0];
+  let last: readonly [number, number] = [0, 0];
+  const at = (x: number, y: number) => [a * x + c * y, b * x + d * y] as const;
+  path.walk({
+    moveTo(x, y) {
+      last = at(x, y);
+      corners++;
+    },
+    lineTo(x, y) {
+      const next = at(x, y);
+      if (Math.abs(next[0] - last[0]) > NEAR && Math.abs(next[1] - last[1]) > NEAR) others++;
+      last = next;
+      corners++;
+    },
+    curveTo() {
+      others++;
+    },
+  });
+  return others === 0 && corners <= 6;
+}
+
+function isOneLine(path: mupdf.Path): boolean {
+  let [starts, lines, others] = [0, 0, 0];
+  path.walk({
+    moveTo() {
+      starts++;
+    },
+    lineTo() {
+      lines++;
+    },
+    curveTo() {
+      others++;
+    },
+    closePath() {
+      others++;
+    },
+  });
+  return starts === 1 && lines === 1 && others === 0;
+}

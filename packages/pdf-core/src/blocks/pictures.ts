@@ -8,6 +8,8 @@ const QUALITY = 92;
 /** A picture with few colours is a drawing: as PNG it is smaller, and has no spots. */
 const FEW_COLOURS = 256;
 const LOOKED_AT = 20_000;
+/** In dots: a photo of this size is small enough in any format. */
+const SMALL = 250_000;
 
 /** The pictures of a file as Word can take them. The same picture is kept once. */
 export class PictureStore {
@@ -25,7 +27,39 @@ export class PictureStore {
   /** The part of a picture that is in the box, turned as it is on the page. Undefined if it cannot be drawn. */
   add(image: mupdf.Image, transform: mupdf.Matrix, box: Box): number | undefined {
     const picture = this.#draw(image, transform, box);
-    if (picture === undefined) return undefined;
+    return picture === undefined ? undefined : this.#numberOf(picture);
+  }
+
+  /** What was drawn by somebody else, unless nothing is on it. */
+  keep(pixmap: mupdf.Pixmap): number | undefined {
+    if (isEmpty(pixmap)) return undefined;
+    const [width, height] = [pixmap.getWidth(), pixmap.getHeight()];
+    return this.#numberOf({ type: 'image/png', bytes: pixmap.asPNG().slice(), width, height });
+  }
+
+  /**
+   * A picture with holes. A photo is many times as large as one, so a large one gets the white of the page
+   * instead of them.
+   */
+  keepPhoto(draw: (hasHoles: boolean) => mupdf.Pixmap): number | undefined {
+    const pixmap = draw(true);
+    const [width, height] = [pixmap.getWidth(), pixmap.getHeight()];
+    try {
+      if (isEmpty(pixmap)) return undefined;
+      if (width * height <= SMALL || hasFewColours(pixmap)) return this.keep(pixmap);
+    } finally {
+      pixmap.destroy();
+    }
+    const whole = draw(false);
+    try {
+      const bytes = whole.asJPEG(QUALITY).slice();
+      return this.#numberOf({ type: 'image/jpeg', bytes, width, height });
+    } finally {
+      whole.destroy();
+    }
+  }
+
+  #numberOf(picture: Picture): number {
     const key = `${String(picture.width)} ${String(picture.height)} ${String(picture.bytes.length)} ${sumOf(picture.bytes)}`;
     const known = this.#known.get(key);
     if (known !== undefined) return known;
