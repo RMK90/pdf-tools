@@ -29,6 +29,67 @@ test('a picture that something cuts is as large as what can be seen of it', () =
   expect(rounded(seen(CIRCLE)?.seen)).toEqual([0, 40, 40, 80]);
 });
 
+test('a picture that is seen through stays so', () => {
+  const document = new mupdf.PDFDocument();
+  const pixels = new mupdf.Pixmap(mupdf.ColorSpace.DeviceRGB, [0, 0, 4, 4], false);
+  pixels.clear(0);
+  const image = document.addImage(new mupdf.Image(pixels));
+  const group = document.addStream('100 0 0 100 0 0 cm /I Do', {
+    ...{ Type: 'XObject', Subtype: 'Form', BBox: [0, 0, 100, 100] },
+    ...{ Group: { S: 'Transparency' }, Resources: { XObject: { I: image } } },
+  });
+  const half = document.addObject({ Type: 'ExtGState', ca: 0.4, BM: 'Multiply' });
+  const resources = document.addObject({ XObject: { G: group }, ExtGState: { H: half } });
+  document.insertPage(
+    -1,
+    document.addPage([0, 0, 200, 200], 0, resources, '1 0 0 -1 0 200 cm q /H gs /G Do Q'),
+  );
+  const page = document.loadPage(0);
+  const [seen] = asDrawn(mupdf, page).pictures;
+  expect(seen?.isCutOut).toBe(true);
+  const pictures = new PictureStore(mupdf);
+  const own = new DrawingStore(mupdf, pictures).cutOut(page, 0, [0, 0, 100, 100]);
+  const bytes = pictures.pictures.get(own ?? -1)?.bytes ?? new Uint8Array();
+  const shown = new mupdf.Image(bytes).toPixmap();
+  expect(shown.getAlpha()).toBe(1);
+  // The last of the four numbers of a dot says how much is seen of it.
+  expect((shown.getPixels()[3] ?? 0) / 255).toBeCloseTo(0.4, 1);
+});
+
+test('a large photo gets white for its holes only where nothing lies under it', () => {
+  const pictures = new PictureStore(mupdf);
+  const draw = (hasHoles: boolean) => {
+    const pixmap = new mupdf.Pixmap(mupdf.ColorSpace.DeviceRGB, [0, 0, 700, 700], hasHoles);
+    const pixels = pixmap.getPixels();
+    for (let at = 0; at < pixels.length; at++) pixels[at] = at % 4 === 3 ? 100 : at % 97;
+    return pixmap;
+  };
+  const typeOf = (number: number | undefined) => pictures.pictures.get(number ?? -1)?.type;
+  expect(typeOf(pictures.keepPhoto(draw, false))).toBe('image/jpeg');
+  expect(typeOf(pictures.keepPhoto(draw, true))).toBe('image/png');
+});
+
+test('a shadow that is seen through stays so', () => {
+  const document = new mupdf.PDFDocument();
+  const colours = { FunctionType: 2, Domain: [0, 1], C0: [0, 0, 0], C1: [0.1, 0, 0], N: 1 };
+  const shading = document.addObject({
+    ...{ ShadingType: 2, ColorSpace: 'DeviceRGB', Coords: [0, 0, 100, 0] },
+    ...{ Function: colours, Extend: [true, true] },
+  });
+  const group = document.addStream('0 0 100 100 re W n /S sh', {
+    ...{ Type: 'XObject', Subtype: 'Form', BBox: [0, 0, 100, 100] },
+    ...{ Group: { S: 'Transparency' }, Resources: { Shading: { S: shading } } },
+  });
+  const part = document.addObject({ Type: 'ExtGState', ca: 0.2, BM: 'Multiply' });
+  const resources = document.addObject({ XObject: { G: group }, ExtGState: { P: part } });
+  document.insertPage(
+    -1,
+    document.addPage([0, 0, 200, 200], 0, resources, '1 0 0 -1 0 200 cm q /P gs /G Do Q'),
+  );
+  const [seen] = asDrawn(mupdf, document.loadPage(0)).pictures;
+  expect(seen).toMatchObject({ isShade: true, isCutOut: true });
+});
+
 test('a line as thick as a shade is known by the box that the list of the page gives it', () => {
   const page = pageWith('0 0 1 RG 15 w 20 50 m 80 50 l S 1 w 20 90 m 80 90 l S');
   const { thick } = asDrawn(mupdf, page);

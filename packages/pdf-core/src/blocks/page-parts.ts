@@ -9,7 +9,7 @@ import type {
 } from '@pdf-tools/reading';
 import { lettersOfLine, type Drawn } from '../text/letters.ts';
 import { drawnOnce } from '../text/drawn-twice.ts';
-import type { AsDrawn } from './as-drawn.ts';
+import { both, type AsDrawn, type SeenPicture } from './as-drawn.ts';
 import type { FontStore } from './fonts.ts';
 import type { PictureStore } from './pictures.ts';
 import type { DrawingStore } from './drawings.ts';
@@ -196,11 +196,13 @@ function drawn(
         else vectors.push({ shape, listed, rules: [] });
       },
       onImageBlock(whole, transform, image) {
-        const at = seen?.pictures.findIndex(
-          (one, nth) => nth >= count && isSameBox(one.box, whole),
-        );
+        const at = seen?.pictures.findIndex((one, nth) => nth >= count && isListedAs(one, whole));
         const own = at === undefined ? undefined : seen?.pictures[at];
         if (at !== undefined && at >= 0) count = at + 1;
+        if (own?.isMask === true) {
+          image.destroy();
+          return;
+        }
         const box = own?.seen ?? whole;
         if (own?.isShade === true) {
           const shape = {
@@ -221,9 +223,13 @@ function drawn(
           if (right - left < PICTURE || bottom - top < PICTURE) return;
           const place: Box = [left, top, right, bottom];
           // Some files draw a picture twice at the same place.
+          const isOver = placed.some(({ box: other }) => {
+            const [from, start, to, end] = both(other, place);
+            return to - from > PICTURE && end - start > PICTURE;
+          });
           const picture =
             own?.isCutOut === true && layout?.store !== undefined
-              ? layout.store.cutOut(page, at ?? 0, place)
+              ? layout.store.cutOut(page, own.nth, place, isOver)
               : pictures.add(image, transform, place);
           if (picture === undefined) return;
           const isTwice = placed.some(
@@ -268,8 +274,14 @@ function colourOf(image: mupdf.Image): string {
   }
 }
 
-const isSameBox = (one: Box, other: Box) =>
-  one.every((side, at) => Math.abs(side - (other[at] ?? 0)) < 0.2);
+/** The list gives a picture as far as it is cut, and what is in a group to the next whole point. */
+const isListedAs = ({ box, seen, isShade, isMask }: SeenPicture, listed: Box) =>
+  isSameBox(box, listed) ||
+  isSameBox(seen, listed, isShade === true || isMask === true ? GROUP : undefined);
+const GROUP = 2.1;
+
+const isSameBox = (one: Box, other: Box, off = 0.2) =>
+  one.every((side, at) => Math.abs(side - (other[at] ?? 0)) < off);
 
 interface VectorFlags {
   readonly isStroked?: boolean;

@@ -7,10 +7,14 @@ export interface SeenPicture {
   /** Of the whole picture. */
   readonly box: Box;
   readonly seen: Box;
-  /** Cut off by something else than an upright box, or drawn through a mask. */
+  /** Cut off by something else than an upright box, drawn through a mask, or seen through. */
   readonly isCutOut: boolean;
   /** Colours that run into each other, which the engine hands over as a picture. */
   readonly isShade?: true;
+  /** Part of a mask: it says how much of something else is seen, and nobody sees it itself. */
+  readonly isMask?: true;
+  /** Which one it is of those that are no mask, from 0. */
+  readonly nth: number;
 }
 /** Things that a list of boxes does not say, and that change what a page looks like. */
 export interface AsDrawn {
@@ -30,6 +34,9 @@ const THICK = 3;
 const COVER = 40;
 const LINES = 5000;
 
+/** The list gives a shade as far as it is cut, also where that is beyond the page. */
+const EVERYWHERE: Box = [-1e9, -1e9, 1e9, 1e9];
+
 export const both = (one: Box, other: Box): Box => [
   Math.max(one[0], other[0]),
   Math.max(one[1], other[1]),
@@ -47,20 +54,26 @@ export function asDrawn(mu: typeof mupdf, page: mupdf.PDFPage): AsDrawn {
   /** Inside something that is seen through, or that mixes its colours with those below. */
   let inGroup = 0;
   const groups: boolean[] = [];
+  /** Inside something of which only a part is seen, as a pale photo behind a text. */
+  let faint = 0;
+  const alphas: number[] = [];
   const clips: { readonly box: Box; readonly isOdd: boolean }[] = [
-    { box: page.getBounds(), isOdd: false },
+    { box: EVERYWHERE, isOdd: false },
   ];
-  const last = () => clips.at(-1) ?? { box: page.getBounds(), isOdd: false };
+  const last = () => clips.at(-1) ?? { box: EVERYWHERE, isOdd: false };
   const clip = (box: Box, isOdd: boolean) => {
     const before = last();
     clips.push({ box: both(before.box, box), isOdd: isOdd || before.isOdd });
   };
   let inMask = 0;
+  let count = 0;
+  const counted = () => (inMask > 0 ? { isMask: true as const, nth: -1 } : { nth: count++ });
   const picture = (ctm: mupdf.Matrix) => {
-    if (inMask > 0) return;
     const box = mu.Rect.transform([0, 0, 1, 1], ctm);
     const { box: cut, isOdd } = last();
-    pictures.push({ box, seen: both(box, cut), isCutOut: isOdd });
+    const isCutOut = isOdd || faint > 0;
+    const seen = both(both(box, cut), page.getBounds());
+    pictures.push({ box, seen, isCutOut, ...counted() });
   };
   const device = new mu.Device({
     clipPath(path, _, ctm) {
@@ -107,19 +120,21 @@ export function asDrawn(mu: typeof mupdf, page: mupdf.PDFPage): AsDrawn {
     },
     fillShade(shade, ctm) {
       const own = lent(shade);
-      if (inMask === 0) {
-        const { box: cut, isOdd } = last();
-        const seen = both(mu.Rect.transform(own.getBounds(), ctm), cut);
-        pictures.push({ box: seen, seen, isCutOut: isOdd, isShade: true });
-      }
+      const { box: cut, isOdd } = last();
+      const box = both(mu.Rect.transform(own.getBounds(), ctm), cut);
+      const seen = both(box, page.getBounds());
+      pictures.push({ box, seen, isCutOut: isOdd || faint > 0, isShade: true, ...counted() });
     },
     beginGroup(_, space, __, ___, blend, alpha) {
       groups.push(alpha < 1 || blend !== 'Normal');
       if (groups.at(-1) === true) inGroup++;
+      alphas.push(alpha);
+      if (alpha < 1) faint++;
       space.destroy();
     },
     endGroup() {
       if (groups.pop() === true) inGroup--;
+      if ((alphas.pop() ?? 1) < 1) faint--;
     },
     fillPath(path, _, ctm, space, __, alpha) {
       const { box: cut, isOdd } = last();

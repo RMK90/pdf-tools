@@ -79,7 +79,7 @@ export class DrawingStore {
   }
 
   /** A picture that a page cuts to some shape: number "at" of those that are drawn on it. */
-  cutOut(page: mupdf.PDFPage, at: number, box: Box): number | undefined {
+  cutOut(page: mupdf.PDFPage, at: number, box: Box, isOver = false): number | undefined {
     const mu = this.#mu;
     const [width, height] = sizeOf(box);
     const draw = (hasHoles: boolean) => {
@@ -102,7 +102,7 @@ export class DrawingStore {
       }
       return pixmap;
     };
-    return this.#pictures.keepPhoto(draw);
+    return this.#pictures.keepPhoto(draw, isOver);
   }
 
   #draw(list: mupdf.DisplayList, box: Box, [x, y]: readonly [number, number]): number | undefined {
@@ -372,6 +372,14 @@ function onlyPicture(mu: typeof mupdf, to: mupdf.Device, wanted: number): mupdf.
     endMask() {
       inMask--;
       to.endMask();
+    },
+    // How its colours mix with those below cannot be said in Word, but how much is seen of it can.
+    beginGroup(area, space, isolated, knockout, _, alpha) {
+      to.beginGroup(area, space, isolated, knockout, 'Normal', alpha);
+      space.destroy();
+    },
+    endGroup() {
+      to.endGroup();
     },
     fillPath(path, evenOdd, ctm, space, colour, alpha) {
       if (inMask > 0) to.fillPath(path, evenOdd, ctm, space, colour as mupdf.Color, alpha);

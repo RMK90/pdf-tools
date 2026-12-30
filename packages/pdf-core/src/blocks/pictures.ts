@@ -39,14 +39,14 @@ export class PictureStore {
 
   /**
    * A picture with holes. A photo is many times as large as one, so a large one gets the white of the page
-   * instead of them.
+   * instead of them, unless there is another picture under it.
    */
-  keepPhoto(draw: (hasHoles: boolean) => mupdf.Pixmap): number | undefined {
+  keepPhoto(draw: (hasHoles: boolean) => mupdf.Pixmap, isOver: boolean): number | undefined {
     const pixmap = draw(true);
     const [width, height] = [pixmap.getWidth(), pixmap.getHeight()];
     try {
       if (isEmpty(pixmap)) return undefined;
-      if (width * height <= SMALL || hasFewColours(pixmap)) return this.keep(pixmap);
+      if (isOver || width * height <= SMALL || hasFewColours(pixmap)) return this.keep(pixmap);
     } finally {
       pixmap.destroy();
     }

@@ -24,7 +24,44 @@ function read(file: Uint8Array): DocumentBlocks {
 const blocksOf = ({ pages }: DocumentBlocks): Block[] =>
   pages.flatMap(({ sections }) => sections.flatMap(({ blocks }) => [...blocks]));
 
+/** A photo over the page that a mask of the same size lets through in part, with a text on it. */
+function behindMask(): Uint8Array {
+  const document = new mupdf.PDFDocument();
+  const pictureOf = (space: mupdf.ColorSpace, colours: number) => {
+    const pixmap = new mupdf.Pixmap(space, [0, 0, 100, 100], false);
+    const pixels = pixmap.getPixels();
+    for (let at = 0; at < pixels.length; at++) pixels[at] = at % colours;
+    return document.addImage(new mupdf.Image(pixmap));
+  };
+  const formOf = (image: mupdf.PDFObject) =>
+    document.addStream('300.4 0 0 300.4 50 50 cm /I Do', {
+      ...{ Type: 'XObject', Subtype: 'Form', BBox: [60.3, 60.3, 340.6, 340.6] },
+      ...{ Group: { S: 'Transparency', CS: 'DeviceGray' }, Resources: { XObject: { I: image } } },
+    });
+  const mask = formOf(pictureOf(mupdf.ColorSpace.DeviceGray, 7));
+  const photo = formOf(pictureOf(mupdf.ColorSpace.DeviceRGB, 251));
+  const state = { Type: 'ExtGState', SMask: { Type: 'Mask', S: 'Luminosity', G: mask } };
+  const resources = {
+    ...{ ExtGState: { M: state }, XObject: { P: photo } },
+    Font: { F: { Type: 'Font', Subtype: 'Type1', BaseFont: 'Helvetica' } },
+  };
+  const text = 'BT /F 12 Tf 72 700 Td (A text of the page) Tj ET';
+  document.insertPage(
+    -1,
+    document.addPage([0, 0, 612, 792], 0, resources, `q /M gs /P Do Q ${text}`),
+  );
+  return document.saveToBuffer('').asUint8Array().slice();
+}
+
 describe('the layout of a file', () => {
+  test('a mask is no picture of the page, and what it lets through is seen in part', () => {
+    const document = read(behindMask());
+    const pictures = blocksOf(document).filter((block) => block.kind === 'picture');
+    expect(pictures).toHaveLength(1);
+    const [own] = document.pictures.values();
+    expect(own?.type).toBe('image/png');
+  });
+
   test('is not there when nobody asks for it', () => {
     const document = documentBlocks(mupdf, () => opened(layouts.letter()));
     expect(document.fonts).toBeUndefined();
