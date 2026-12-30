@@ -206,7 +206,7 @@ export function tableOf(
       right: from + width - right,
       from: from + seenLeft,
       to: from + width - seenRight,
-      isCell: true,
+      spare: [start, end],
     };
     // Word leaves out the room above the first line of a page, so there the cell has it as its margin.
     const line = (lines[row] ?? 0) / 2;
@@ -361,8 +361,8 @@ export function blocksInto(
 }
 
 /** Tags can put a text into a cell that stands elsewhere on the page. */
-function isOutside(block: Block, { left, right, isCell }: Frame): boolean {
-  if (isCell !== true || (block.kind !== 'paragraph' && block.kind !== 'heading')) return false;
+function isOutside(block: Block, { left, right, spare }: Frame): boolean {
+  if (spare === undefined || (block.kind !== 'paragraph' && block.kind !== 'heading')) return false;
   const box = block.layout?.box;
   if (box === undefined) return false;
   const most = Math.max(3 * OVER, (box[2] - box[0]) / 4);

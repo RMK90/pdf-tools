@@ -21,6 +21,7 @@ interface Room {
 const SPARE = 1.0005;
 /** In hundredths. Closer or wider than this, letters look like others. */
 const [CLOSEST, WIDEST] = [86, 108];
+const SLACK = 0.1;
 const CLOSEST_TABS = 65;
 /** From 100 outwards, so that the first that fits is the one that changes least. */
 const TRIES = Array.from({ length: 2 * (100 - CLOSEST) + 1 }, (_, at) =>
@@ -64,7 +65,7 @@ export function fitOf(runs: readonly Run[], room: Room, fonts: Fonts): number {
 export interface Lines {
   /** The width of the letters, in hundredths. */
   readonly scale: number;
-  /** So much less room than the column has, in points. */
+  /** So much less room than the column has, in points. Below 0 it is more. */
   readonly narrower: number;
   /** Letters before each line that was ended by whoever wrote it, though the next word had room. */
   readonly breaks: readonly number[];
@@ -120,11 +121,10 @@ export function linesOf(runs: readonly Run[], room: Room, fonts: Fonts): Lines {
     (Math.min(Infinity, ...withNext.filter((_, at) => isEnded[at] !== true)) * own) / 100;
   // Halfway, so that neither a little more nor a little less changes a line.
   const side = most <= least ? room.width : Math.min(room.width, (least + most) / 2);
-  return {
-    scale: own,
-    narrower: Math.max(0, room.width - side),
-    breaks: ends.filter((_, at) => isEnded[at] === true),
-  };
+  const breaks = ends.filter((_, at) => isEnded[at] === true);
+  // Where every line has its break, no other is wanted, however wide the letters of another font are.
+  const narrower = breaks.length === ends.length ? -room.width * SLACK : room.width - side;
+  return { scale: own, narrower, breaks };
 }
 
 interface Word {

@@ -523,6 +523,12 @@ describe('tables', () => {
     );
   });
 
+  it('has a line of text use the margin of its cell, which Word still shows', () => {
+    const xml = paragraphs(bodyOf(documentOf([page(0, [tableAt(120, 1)])])));
+    // The text begins 6 after the edge, and may end as near to the other.
+    expect(xml[1]).toContain('w:right="-120"');
+  });
+
   it('has its edges between most of its texts, whatever a single one does', () => {
     const table = tableAt(120, 4);
     const row = (top: number, end = 302) => [cell('a', top, 72, end), cell('b', top, 272, 502)];
@@ -676,6 +682,23 @@ describe('lines', () => {
   const space = fonts.widthOf(text, ' ');
   const wide = (count: number) => count * word + (count - 1) * space;
   const room = { firstLine: 0, tabs: [], isJustified: false };
+
+  test('a text whose lines are all ended by hand has no side to wrap at', () => {
+    const runs = [run('aa aaaa aaaa')];
+    const box: Box = [COLUMN[0], 90, COLUMN[0] + wide(2), 118];
+    const address = at({ ...en.says(), runs }, 90, { box, lines: 2, lineEnds: [3] });
+    const places: Box[] = [[COLUMN[0], 90, COLUMN[0] + wide(2), 700]];
+    const sections = [{ columns: 1, direction: 'ltr' as const, blocks: [address], places }];
+    const [xml = ''] = paragraphs(
+      bodyOf(
+        documentOf([page(0, [], {}, { sections })], {
+          fonts: new Map([[0, facts('ArialMT')]]),
+        }),
+      ),
+    );
+    expect(xml.match(/<w:br\/>/g)).toHaveLength(1);
+    expect(Number(/w:right="(-?\d+)"/.exec(xml)?.[1])).toBeLessThan(0);
+  });
 
   test('the first line of an item begins after its number', () => {
     // Five words fit into a line, and four after a number that takes the room of one.

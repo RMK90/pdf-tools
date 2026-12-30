@@ -39,8 +39,8 @@ export interface Frame {
   readonly right: number;
   readonly from: number;
   readonly to: number;
-  /** Word hides what stands over the side of a cell. */
-  readonly isCell?: boolean;
+  /** The margins of a cell, at its start and its end. Text may use them, but Word hides what stands further out. */
+  readonly spare?: readonly [number, number];
 }
 
 interface ParagraphItem {
@@ -205,10 +205,11 @@ export class Flow {
     this.#less = Math.max(0, less);
     this.#sides = { ...place, align, lines: layout.lines, lineHeight: layout.lineHeight };
     const [atStart, atEnd] = { center: [0.5, 0.5], end: [1, 0] }[align as string] ?? [0, 1];
+    const [mostAtStart, mostAtEnd] = frame.spare ?? [Infinity, Infinity];
     const own = {
       ...place,
-      start: place.start + less * (atStart ?? 0),
-      end: place.end + less * (atEnd ?? 0),
+      start: Math.max(-mostAtStart, place.start + less * (atStart ?? 0)),
+      end: Math.max(-mostAtEnd, place.end + less * (atEnd ?? 0)),
     };
     this.#push(
       {
@@ -311,7 +312,12 @@ export class Flow {
       .join('')
       .replaceAll(BREAK, '</w:t><w:br/><w:t xml:space="preserve">');
     // Letters that stay too wide run on over the side, and make no second line. A shade keeps its width.
-    const over = frame.isCell === true ? 0 : Math.max(0, (line?.end ?? 0) * 1.01 - width);
+    const over =
+      frame.spare === undefined
+        ? Math.max(0, (line?.end ?? 0) * 1.01 - width)
+        : layout.lines === 1
+          ? Math.max(...frame.spare) * 2
+          : 0;
     // The number of a page gets longer than it is here.
     const count = layout.lines === 1 ? runs.find((run) => run.field !== undefined) : undefined;
     const digits = count === undefined ? 0 : fonts.widthOf(count, '000');
@@ -465,7 +471,7 @@ function placeOf(
   frame: Frame,
 ): Place & { readonly offset: number } {
   const place = placeOnPage(block, layout, frame);
-  if (frame.isCell !== true) return place;
+  if (frame.spare === undefined) return place;
   // The room that the text has on the page goes before what it is said to stand in.
   const width = frame.right - frame.left;
   const free = Math.max(0, width - (layout.box[2] - layout.box[0]));
