@@ -52,6 +52,24 @@ test('a shade that is gone and lines that nobody drew are each nothing in common
   expect(alike(shaded, lined)).toMatchObject({ shades: 0, rules: 0 });
 });
 
+test('what the PDF draws and Word shows as a picture is judged by its ink alone', () => {
+  const lines: Seen['rules'] = [
+    [60, 200, 60.5, 300],
+    [60, 300, 200, 300.5],
+  ];
+  const chart = page({ shades: [[80, 220, 120, 300]], rules: lines });
+  const shown = page({ pictures: [[59, 199, 201, 301]] });
+  const same = alike(chart, shown);
+  expect([same.pictures, same.shades, same.rules]).toEqual([undefined, undefined, undefined]);
+  // What lies outside of it still counts.
+  const more = page({ ...chart, shades: [...chart.shades, [60, 400, 300, 420]] });
+  expect(alike(more, shown).shades).toBe(0);
+  // One where nothing is drawn is one too many, and one of the PDF at a wrong place is wrong.
+  expect(alike(page(), shown).pictures).toBe(0);
+  const photo = page({ ...chart, pictures: [[300, 500, 442, 602]] });
+  expect(alike(photo, shown)).toMatchObject({ pictures: 0, shades: 0, rules: 0 });
+});
+
 test('what stands in the upper and lower tenth of a page is counted by itself', () => {
   const both = [word('letterhead', [60, 30, 100, 40]), word('text', [60, 300, 80, 310])];
   expect(alike(page({ words: both }), page({ words: both.slice(1) })).edges).toBe(0);
