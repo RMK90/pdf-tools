@@ -365,6 +365,125 @@ describe('tags', () => {
     expect(only(kinds([shade([0, 295, 300, 355], '224466')]), 'table')).toHaveLength(1);
   });
 
+  /** The texts of each cell of a table, and whether they stand in it. */
+  function outsideOf(table: Extract<Block, { kind: 'table' }>): string[] {
+    const { box, rowHeights } = table.layout ?? { box: [0, 0, 0, 0], rowHeights: [] };
+    const width = box[2] - box[0];
+    let y = box[1];
+    return table.rows.flatMap((cells, row) => {
+      const [top, bottom] = [y, (y += rowHeights[row] ?? 0)];
+      let nth = 0;
+      return cells.flatMap(({ blocks, columnSpan }) => {
+        const share = (to: number) =>
+          table.columns.slice(0, to).reduce((sum, own) => sum + own, 0) * width;
+        const [from, to] = [share(nth), share((nth += columnSpan))];
+        const [left, right] =
+          table.direction === 'rtl' ? [box[2] - to, box[2] - from] : [box[0] + from, box[0] + to];
+        return blocks.flatMap((block) => {
+          const own = 'runs' in block ? block.layout?.box : undefined;
+          const isIn =
+            own !== undefined &&
+            own[0] > left - 4 &&
+            own[2] < right + 4 &&
+            own[1] > top - 4 &&
+            own[3] < bottom + 4;
+          return isIn ? [] : [textOfBlock(block)];
+        });
+      });
+    });
+  }
+  const tableOf = (rows: readonly StyledLetter[][][][]) => {
+    const tags = tag(
+      'Document',
+      tag(
+        'Table',
+        ...rows.map((cells) => tag('TR', ...cells.map((one) => tag('TD', ...one.map(place))))),
+      ),
+    );
+    const letters = rows.flat(3);
+    const [table] = only(blocksOf(read(page(letters, [], { tags }))), 'table');
+    if (table === undefined) throw new Error('No table');
+    return table;
+  };
+
+  test('a table whose cells are tagged from the right is one that is read from there', () => {
+    const rows = Array.from({ length: 6 }, (_, at) =>
+      [300, 150, 0].map((left, nth) => [
+        line(`${'abc'[nth] ?? ''}${String(at)}`, 200 + at * 20, left),
+      ]),
+    );
+    const table = tableOf(rows);
+    expect(table.direction).toBe('rtl');
+    expect(outsideOf(table)).toEqual([]);
+  });
+
+  test('a row whose cells are tagged in no order has them where they stand', () => {
+    const row = (at: number) =>
+      [0, 150, 300].map((left) => [line(`${String(left)}x`, 200 + at * 20, left)]);
+    const rows = Array.from({ length: 6 }, (_, at) => row(at));
+    const [name = [], one = [], other = []] = row(6);
+    const table = tableOf([...rows, [one, other, name]]);
+    expect(outsideOf(table)).toEqual([]);
+    expect(table.rows.at(-1)?.map(({ blocks }) => blocks.map(textOfBlock).join())).toEqual([
+      '0x',
+      '150x',
+      '300x',
+    ]);
+  });
+
+  test('a head with fewer cells than columns has each above the columns where it stands', () => {
+    const rows = [
+      // Tagged as if it stood in the first two columns.
+      [[line('over two of them', 200, 150)], [line('d', 200, 450)]],
+      ...Array.from({ length: 6 }, (_, at) =>
+        [0, 150, 300, 450].map((left) => [line(`x${String(at)}`, 220 + at * 20, left)]),
+      ),
+    ];
+    const table = tableOf(rows);
+    expect(outsideOf(table)).toEqual([]);
+    expect(table.rows[0]?.map(({ columnSpan }) => columnSpan)).toEqual([1, 2, 1]);
+  });
+
+  test('one cell with a text from elsewhere does not move the sides of all others', () => {
+    // Without lines, so that only the texts say where the columns are.
+    const rows = Array.from({ length: 8 }, (_, at) => [
+      line(`name${String(at)}`, 200 + at * 30),
+      line(`x${String(at)}`, 200 + at * 30, 150),
+      line(`y${String(at)}`, 200 + at * 30, 300),
+    ]);
+    // The tags put the words of a note below into a cell of the third row.
+    const stray = line('note far below', 460);
+    const tags = tag(
+      'Document',
+      tag(
+        'Table',
+        ...rows.map((cells, at) =>
+          tag(
+            'TR',
+            ...cells.map((letters, nth) =>
+              tag('TD', place(letters), ...(at === 2 && nth === 1 ? [place(stray)] : [])),
+            ),
+          ),
+        ),
+      ),
+    );
+    const letters = [...rows.flat(2), ...stray];
+    const [table] = only(blocksOf(read(page(letters, [], { tags }))), 'table');
+    const [left, top, right] = table?.layout?.box ?? [0, 0, 0];
+    let x = left;
+    const sides = table?.columns.map((share) => (x += share * (right - left))) ?? [];
+    expect(sides[0]).toBeGreaterThan(50);
+    expect(sides[0]).toBeLessThan(150);
+    expect(sides[1]).toBeGreaterThan(170);
+    expect(sides[1]).toBeLessThan(300);
+    let y = top;
+    const ends = table?.layout?.rowHeights.map((height) => (y += height)) ?? [];
+    for (const [at, end] of ends.slice(0, -1).entries()) {
+      expect(end).toBeGreaterThan(200 + at * 30 + 6);
+      expect(end).toBeLessThan(200 + (at + 1) * 30 + 4);
+    }
+  });
+
   test('whose texts lie over each other are not used, since nobody could write them in their places', () => {
     const rows = Array.from({ length: 6 }, (_, at) => [
       line('kkkk llll', 200 + at * 20),

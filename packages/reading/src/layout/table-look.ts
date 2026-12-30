@@ -1,6 +1,7 @@
 import type { Border, Borders, Cell, CellLook, Table } from '../blocks.ts';
 import type { Direction } from '../direction.ts';
 import type { Box } from '../letter.ts';
+import { fittedTo, readFromItsSide, type PlacedCell as FitCell } from './fit-table.ts';
 import { round, WHITE, type Edge, type Ground } from './ground.ts';
 import { looseOf, textsIn, type Span } from './loose-text.ts';
 import { around } from './parts.ts';
@@ -11,36 +12,24 @@ import { placedIn, type Align } from './place.ts';
  * but the finished table and what stands on the page, however the table was found.
  */
 
-interface PlacedCell {
-  readonly cell: Cell;
-  readonly row: number;
-  /** From the left of the page, also in a table that is read from the right. */
-  readonly column: number;
+interface PlacedCell extends FitCell {
   readonly spans: readonly Span[];
-  /** Around what stands in it. Undefined if that is nothing. */
-  readonly inside: Box | undefined;
 }
 type Room = readonly [before: number, after: number];
 
-export function withTableLook(table: Table, ground: Ground): Table {
-  const count = table.columns.length;
-  const cells = placesOf(table);
-  const filled = cells.flatMap(({ inside }) => (inside === undefined ? [] : [inside]));
-  if (filled.length === 0) return table;
-  const all = around(filled);
-  const xs = boundaries(
-    count,
-    cells.flatMap(({ inside, column, cell }) =>
-      inside === undefined
-        ? []
-        : [{ first: column, last: column + cell.columnSpan, from: inside[0], to: inside[2] }],
-    ),
-    ground.edges(false, all),
-    {
-      ...{ along: all[3] - all[1], room: 24, least: 2, isTight: true },
-      outer: outerOf(ground, cells, all, false, count),
-    },
+export function withTableLook(given: Table, ground: Ground): Table {
+  const turned = readFromItsSide(given, placesOf(given));
+  const rough = placesOf(turned);
+  if (rough.every(({ inside }) => inside === undefined)) return given;
+  const table = fittedTo(
+    turned,
+    rough,
+    sidesOf(turned, rough, ground).map(({ at }) => at),
   );
+  const count = table.columns.length;
+  const cells = table === turned ? rough : placesOf(table);
+  const all = around(cells.flatMap(({ inside }) => (inside === undefined ? [] : [inside])));
+  const xs = sidesOf(table, cells, ground);
   const ys = boundaries(
     table.rows.length,
     cells.flatMap(({ inside, row, cell }) =>
@@ -180,6 +169,25 @@ export function withTableLook(table: Table, ground: Ground): Table {
   };
 }
 
+/** Where the columns end, from the left. */
+function sidesOf(table: Table, cells: readonly PlacedCell[], ground: Ground): Boundary[] {
+  const count = table.columns.length;
+  const all = around(cells.flatMap(({ inside }) => (inside === undefined ? [] : [inside])));
+  return boundaries(
+    count,
+    cells.flatMap(({ inside, column, cell }) =>
+      inside === undefined
+        ? []
+        : [{ first: column, last: column + cell.columnSpan, from: inside[0], to: inside[2] }],
+    ),
+    ground.edges(false, all),
+    {
+      ...{ along: all[3] - all[1], room: 24, least: 2, isTight: true },
+      outer: outerOf(ground, cells, all, false, count),
+    },
+  );
+}
+
 function placesOf({ columns, rows, direction }: Table): PlacedCell[] {
   const covered = columns.map(() => 0);
   return rows.flatMap((cells, row) => {
@@ -249,9 +257,7 @@ function boundaries(
   for (let nth = 0; nth <= count; nth++) {
     const before = taken.filter(({ last }) => last <= nth);
     const after = taken.filter(({ first }) => first >= nth);
-    // A cell that is much longer than the others of its row does not move the end of the row.
-    const low = Math.max(...before.map(({ to }) => to));
-    const high = Math.min(...after.map(({ from }) => from));
+    const [low, high] = roomBetween(before, after);
     const said = nth === 0 ? first : nth === count ? last : undefined;
     if (said !== undefined) {
       out.push({ at: said });
@@ -292,6 +298,36 @@ function boundaries(
 }
 
 /**
+ * The room between the texts before a side and those after it. Tags can put a text from elsewhere into a cell,
+ * and a long word can reach into the next one: the side stands where the fewest texts are on its wrong side.
+ */
+function roomBetween(before: readonly Taken[], after: readonly Taken[]): Room {
+  const ends = before.map(({ to }) => to).toSorted((a, b) => a - b);
+  const starts = after.map(({ from }) => from).toSorted((a, b) => a - b);
+  const [low, high] = [ends.at(-1) ?? -Infinity, starts[0] ?? Infinity];
+  // Texts can touch, or stand a little over each other.
+  if (low <= high + 1 || ends.length === 0 || starts.length === 0) return [low, high];
+  let best: { readonly wrong: number; readonly room: Room } | undefined;
+  // From one text that ends before the side to the next that begins after it.
+  for (let own = -1, next = 0; own < ends.length; own++) {
+    const from = ends[own] ?? -Infinity;
+    while (next < starts.length && (starts[next] ?? 0) < from - 1) next++;
+    const room: Room = [from, starts[next] ?? Infinity];
+    const wrong = ends.length - 1 - own + next;
+    const width = (of: Room) => of[1] - of[0];
+    if (
+      best === undefined ||
+      wrong < best.wrong ||
+      (wrong === best.wrong && width(room) > width(best.room) && Number.isFinite(width(room)))
+    )
+      best = { wrong, room };
+  }
+  const [from, to] = best?.room ?? [low, high];
+  // All texts on one side of it: then the nearest of the others says where it is.
+  return [Number.isFinite(from) ? from : to, Number.isFinite(to) ? to : from];
+}
+
+/**
  * The first and the last side of a table: that of the shades under its outer texts, or the ends of the lines
  * that run through it.
  */
@@ -302,9 +338,9 @@ function outerOf(
   isAcross: boolean,
   count: number,
 ): readonly [first: number | undefined, last: number | undefined] {
-  const sidesOf = ([left, top, right, bottom]: Box): Room =>
+  const endsOf = ([left, top, right, bottom]: Box): Room =>
     isAcross ? [top, bottom] : [left, right];
-  const [low, high] = sidesOf(all);
+  const [low, high] = endsOf(all);
   const placeOf = ({ row, column, cell }: PlacedCell) =>
     isAcross ? [row, row + cell.rowSpan] : [column, column + cell.columnSpan];
   const lines = ground.lines.filter(
@@ -320,7 +356,7 @@ function outerOf(
       if (inside === undefined || placeOf(one)[isFirst ? 0 : 1] !== (isFirst ? 0 : count))
         return [];
       const box = ground.shadeUnder(inside)?.box;
-      return box === undefined ? [] : [sidesOf(box)[isFirst ? 0 : 1]];
+      return box === undefined ? [] : [endsOf(box)[isFirst ? 0 : 1]];
     });
     const [middle] = shades
       .toSorted((a, b) => a - b)
