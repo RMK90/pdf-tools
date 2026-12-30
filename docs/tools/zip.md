@@ -32,7 +32,7 @@ A locked ZIP shows the names of its files to anyone, and the questions on the pa
 - The ZIP inside is called `inside.zip`, in every language, so that not even the language shows. In several ZIPs it is `inside 1.zip`, `inside 2.zip`, or they would overwrite each other in one folder. The ZIP around it is `files.zip` and never has the name of a file.
 - It opens in two steps, and the result says so. `unzip` does it too (`docs/tools/unzip.md`).
 - The check opens both: the outer one with the password, then the one inside, and compares every file.
-- Memory: the ZIP inside is one file as large as all of them. The browser seals a file in one piece, so this takes as much as one file of that size does without the tick. The limit of 500 MB is the same for both.
+- Memory: the ZIP inside is one file as large as all of them. The browser seals a file in one piece, so this takes as much as one file of that size does without the tick. The limit of 500 MB is the same for both. One file of 450 MB went through with and without the tick in all three browsers of a computer with 32 GB. No phone was tried.
 
 ## Fit in one email
 
@@ -84,4 +84,4 @@ Nothing of this is in the two worker files of the other tools. The view and the 
 - No folders inside the ZIP. Equal names get a number.
 - No ZIP over 4 GB, which the limit on files rules out.
 - The hour in a ZIP has no zone. It is the one of this device, with the moment for every zone beside it.
-- `pnpm bench:tools zip` measures it, with a strong password.
+- `pnpm bench:tools zip` measures it, with a strong password and the names hidden, which is the most work.
