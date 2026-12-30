@@ -37,7 +37,7 @@ export function withLooks(
     blocks: section.blocks.map((block): LooseBlock => {
       if (block.kind === 'table') return withTableLook(block, ground);
       if (block.kind === 'picture') return { ...block, stands: standsIn(block.box, texts) };
-      return withFill(block, ground);
+      return withFill(block, ground, page);
     }),
   }));
   const rules = [...rulesIn(ground), ...barsIn(ground, texts)].map(ruleOf);
@@ -74,14 +74,29 @@ function linesIn(block: LooseBlock): Box[] {
   );
 }
 
-function withFill(block: LooseBlock, ground: Ground): LooseBlock {
+function withFill(block: LooseBlock, ground: Ground, page: Box): LooseBlock {
   if (block.kind !== 'paragraph' && block.kind !== 'heading' && block.kind !== 'item') return block;
   const loose = looseOf(block);
-  const fill = loose === undefined ? undefined : ground.fillAt(loose.box);
+  const under = loose === undefined ? undefined : ground.fillAt(loose.box);
+  // The colour of the whole page is no shade of a text, unless the text cannot be read without it.
+  const isWholePage =
+    loose !== undefined &&
+    areaOf(ground.shadeUnder(loose.box)?.box ?? [0, 0, 0, 0]) > areaOf(page) * 0.5;
+  const letters = block.runs[0]?.colour ?? '000000';
+  const fill =
+    under !== undefined && isWholePage && lightOf(letters) <= lightOf(under) ? undefined : under;
   return loose === undefined || fill === undefined
     ? block
     : { ...block, layout: { ...loose, fill } };
 }
+
+const areaOf = ([left, top, right, bottom]: Box) => (right - left) * (bottom - top);
+/** From 0 for black to 1 for white, as the eye sees it. */
+const lightOf = (colour: string) =>
+  [0.3, 0.59, 0.11].reduce(
+    (sum, share, at) => sum + (share * Number.parseInt(colour.slice(at * 2, at * 2 + 2), 16)) / 255,
+    0,
+  );
 
 function standsIn(
   [left, top, right, bottom]: Box,
@@ -99,7 +114,20 @@ function standsIn(
 
 /** Lines that belong to nothing else. Pieces of one line are one. */
 function rulesIn(ground: Ground): DrawnLine[] {
-  const all = ground.unused.toSorted((a, b) => a.at - b.at || a.from - b.from);
+  // A shade with a frame of its own colour is only a little larger.
+  const isFrame = ({ isAcross, at, from, to, colour }: DrawnLine) =>
+    ground.fills.some(({ box, colour: own }) => {
+      const [low, high] = isAcross ? [box[1], box[3]] : [box[0], box[2]];
+      const [start, end] = isAcross ? [box[0], box[2]] : [box[1], box[3]];
+      return (
+        own === colour &&
+        Math.min(Math.abs(at - low), Math.abs(at - high)) < 1.5 &&
+        from > start - 2 &&
+        to < end + 2
+      );
+    });
+  const lines = ground.unused.filter((line) => !isFrame(line));
+  const all = lines.toSorted((a, b) => a.at - b.at || a.from - b.from);
   const out: DrawnLine[] = [];
   for (const line of all) {
     const at = out.findLastIndex(

@@ -2,7 +2,7 @@
 
 What the writer of a Word file needs from a PDF. The tool `pdf-to-word` uses it (`docs/tools/pdf-to-word.md`). The contract between the two is `packages/reading/src/blocks.ts`. The study before it: `docs/studies/pdf-to-word.md`.
 
-Code: `packages/reading/src/layout/` (the rules, which know nothing of PDF files) and `packages/pdf-core/src/blocks/` (letters, lines, pictures and tags, from the engine). The engine calls it `documentBlocks`. Tests: `packages/reading/test/layout.test.ts` and `free-tables.test.ts`, `blocks.test.ts` and `drawn-twice.test.ts` in `packages/pdf-core/src/blocks/`, and the golden cases `blocks-*`.
+Code: `packages/reading/src/layout/` (the rules, which know nothing of PDF files) and `packages/pdf-core/src/blocks/` (letters, lines, pictures and tags, from the engine). The engine calls it `documentBlocks`. Tests: `packages/reading/test/layout.test.ts` and `free-tables.test.ts`, `blocks.test.ts` and `drawn-twice.test.ts` in `packages/pdf-core/src/blocks/`, and the golden cases `blocks-*`. For the layout `look.test.ts` in `packages/reading/test/`, `layout.test.ts` beside `blocks.test.ts`, and the golden cases `blocks-layout-*`.
 
 ## The way of a document
 
@@ -34,6 +34,37 @@ What looks like a table and is none: contents (its pages go up, Roman ones too),
 - What is left are paragraphs with tabs, one for each row, and the page has the note `table-as-text`. It means "rows on this page look like a table, and are lines with tabs". The same page can have real tables too: 66 of the 531 pages with the note do.
 - A false table is worse than text with tabs (D-193), so in doubt there is none.
 - More than 4,000 cells are the net of a map or a chart, and no table.
+
+## The layout
+
+Built in S42 for a Word file that looks like its PDF. `documentBlocks` gives it only when it gets `layout: keepsLayout` (`packages/pdf-core/src/blocks/layout.ts`). **Without that every document is to the letter what it was**, and a build that never imports that value does not need its code. The contract names all of it: `PageLayout`, `TextLayout`, `TableLayout`, `CellLook`, `Furniture`, `Rule` and `FontFacts` in `packages/reading/src/blocks.ts`.
+
+| What | How it is found | Code in `packages/reading/src/layout/` |
+| --- | --- | --- |
+| Fonts | Name, serif or not, and how wide each letter is on the pages, by the letter that people type | `packages/pdf-core/src/blocks/fonts.ts` |
+| Lines under words | A thin line right below the letters, not much longer than they are, that touches no upright line | `for-layout.ts` |
+| Shades and lines | Every shape of the page with its colour, in the order in which it is drawn | `ground.ts` |
+| Places of a paragraph | Indents, first line, room above, height of a line, tabs with what fills them, and where its lines ended | `loose-text.ts`, `place.ts`, `runs.ts` |
+| Tables | Heights of rows, shade and four lines of each cell, room around its text, and whether it goes on from the page before | `table-look.ts` |
+| Headers and footers | Text, pictures and lines that come again on a page near this one, and what stands at their height | `furniture.ts` |
+| Lines by themselves, pictures beside or behind text | What is left of the shapes when tables, headers and words have theirs | `looks.ts` |
+| Everything over all pages | Margins, columns, the numbers of the pages, a first page that differs | `with-layout.ts` |
+
+- **A line of text is as high as the step to the next one**, and its letters stand at four fifths of that (`BASELINE`). So the boxes of the blocks add up to the page. A single line gets the usual height of its size in the file.
+- **Headers and footers** stand once in `furniture`, and each page names its own. The number of a page is a `field`, and so is the number of all pages if it is that of the file. `textOfFurniture` gives them as they read on one page. They are not in `leftOut` then.
+- **A title that two pages share is no header.** It stands close to its text or is larger than it, and stays in the text.
+- A paragraph that goes on in the next column is two, and the second one has `continues`. A word that was parted at the end of a line keeps a soft hyphen there (U+00AD).
+- A page whose text runs up or down is turned, with width and height changed over. Its pictures say how far they have to be turned (`turn`).
+- **Tags that lie over each other give way to the places** (`orderly.ts`). Some files put the words of a whole chart into one paragraph, or the end of one line into the next, and nothing could be written at such a place. Where three texts or more, and more than one in seven, begin above the end of the one before, the page is read by its places, if that is at least twice as good and loses no table.
+- The scan behind a text layer that nobody sees is not given as a picture behind the text.
+
+What it cannot do:
+
+- Charts and drawings made of lines are lost, as without the layout. Dashed lines come as such only around cells.
+- A box around a paragraph that is no table comes as lines by themselves. Its shade is kept.
+- On a page that was read by its places because of a chart, lines of the text beside it can come as headings.
+- Two blocks of one column can stand beside each other, as in a form.
+- A number that a header or footer has on one page alone is not known as the number of the page.
 
 ## Text that is drawn twice
 
@@ -119,7 +150,7 @@ node scripts/spikes/word/tables/agree.ts <folder>
 node scripts/spikes/word/tables/score.ts
 ```
 
-The first writes the blocks of every file into the folder and counts letters, in a few minutes. The others read them from there. `PDF_TOOLS_FILES` names the folder that has `public-files/` and `spike-files/`. `node scripts/spikes/word/time-blocks.ts` measures how long it takes, in about a minute, with nothing else at work. In S40: 21 ms a page for 354 pages without tags, 77 for 240 Arabic pages, 91 for 142 pages in three columns and 130 for 30 pages full of tables with tags.
+The first writes the blocks of every file into the folder and counts letters, in a few minutes, and with `--layout` the layout too, with headers and footers counted on their pages. The others read them from there. `PDF_TOOLS_FILES` names the folder that has `public-files/` and `spike-files/`. `node scripts/spikes/word/time-blocks.ts` measures how long it takes, in about a minute, with nothing else at work. In S40: 21 ms a page for 354 pages without tags, 77 for 240 Arabic pages, 91 for 142 pages in three columns and 130 for 30 pages full of tables with tags.
 
 ## Limits
 

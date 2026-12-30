@@ -272,7 +272,7 @@ function placesOf(count: number, columns: Region['columns']): Box[] {
   return boxes;
 }
 
-interface Read {
+export interface Read {
   readonly source: PageBlocks['source'];
   readonly sections: readonly {
     readonly columns: number;
@@ -343,7 +343,25 @@ export function loosePage(
   );
   const waiting = tagged?.read ?? readPlaces(page, tables, clusters, pictures, later);
   later.read();
-  const { source, sections } = waiting();
+  const read = waiting();
+  const { source, sections } =
+    look === undefined || tagged === undefined
+      ? read
+      : look.reader.orderlyRead(read, (hasTables) => {
+          const aside = new Set(tagged.artifacts);
+          const own = clusters.filter((one) => !aside.has(one));
+          const rest = { ...page, clusters: own, rows: rowsOf(own) };
+          const last = new Later();
+          const places = readPlaces(
+            rest,
+            hasTables ? tablesOn(rest) : NO_TABLES,
+            own,
+            pictures,
+            last,
+          );
+          last.read();
+          return places();
+        });
 
   const text = (lines: readonly Line[]) => lines.map(textOfLine).join('\n');
   const leftOut = [
@@ -418,6 +436,7 @@ interface Tables {
   /** Between which lines there may be tables, also those that the words show better. */
   readonly bands: readonly Box[];
 }
+const NO_TABLES: Tables = { ruled: [], banded: [], bands: [] };
 function tablesOn({ rules, clusters, isRtl, parts }: UprightPage): Tables {
   const ruled = outermost(
     gridsOf(rules).flatMap((grid) => {

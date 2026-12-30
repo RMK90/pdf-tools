@@ -10,6 +10,7 @@ import {
   type PageParts,
   type Shape,
   type StyledLetter,
+  type Tag,
 } from '../src/index.ts';
 import { line as plainLine, page as plainPage, type Box } from './pages.ts';
 
@@ -116,10 +117,33 @@ describe('a paragraph', () => {
     ]);
   });
 
+  test('the colour of the whole page is no shade of a text that is darker', () => {
+    const paper = shade([0, 0, 500, 800], 'eeeecc');
+    const letters = [...body(200), ...line('kkkk llll', 300, 0, false, { colour: 'ffffff' })];
+    const all = blocksOf(read(page(letters, [paper])));
+    expect(only(all, 'paragraph')[0]?.layout?.fill).toBeUndefined();
+    const last = all.at(-1);
+    expect(last !== undefined && 'layout' in last ? last.layout : {}).toMatchObject({
+      fill: 'eeeecc',
+    });
+  });
+
   test('a line between two of them is a rule, with its width and colour', () => {
     const blocks = blocksOf(read(page([...body(200), ...body(300)], [stroke(0, 390, 270, 1)])));
     expect(blocks.map(({ kind }) => kind)).toEqual(['paragraph', 'rule', 'paragraph']);
     expect(only(blocks, 'rule')[0]).toMatchObject({ width: 1, colour: '224466' });
+  });
+
+  test('a frame in the colour of its shade is no line by itself', () => {
+    const box = (isLine: boolean): Shape => ({
+      box: [40, 268, 100, 282],
+      colour: 'ffcc99',
+      isLine,
+      isRectangle: true,
+      picturesBefore: 0,
+    });
+    const letters = [...body(200), ...line('kkkk llll mmmm', 270)];
+    expect(only(blocksOf(read(page(letters, [box(false), box(true)]))), 'rule')).toEqual([]);
   });
 
   test('the shade behind it is its own', () => {
@@ -247,7 +271,72 @@ describe('a table', () => {
   });
 });
 
+describe('tags', () => {
+  const place = (letters: readonly StyledLetter[]): Box => [
+    Math.min(...letters.map(({ left }) => left)),
+    Math.min(...letters.map(({ top }) => top)),
+    Math.max(...letters.map(({ right }) => right)),
+    Math.max(...letters.map(({ bottom }) => bottom)),
+  ];
+  const tag = (name: string, ...children: Tag['children']): Tag => ({ name, children });
+
+  test('whose texts lie over each other are not used, since nobody could write them in their places', () => {
+    const rows = Array.from({ length: 6 }, (_, at) => [
+      line('kkkk llll', 200 + at * 20),
+      line(String(at + 1), 200 + at * 20, 300),
+    ]);
+    // Each number is in the paragraph of the line below it.
+    const tags = tag(
+      'Document',
+      ...rows.map(([name = []], at) =>
+        tag('P', ...(at === 0 ? [] : [place(rows[at - 1]?.[1] ?? [])]), place(name)),
+      ),
+      tag('P', place(rows[5]?.[1] ?? [])),
+    );
+    const document = read(page(rows.flat(2), [], { tags }));
+    expect(document.pages[0]?.source).toBe('places');
+    expect(blocksOf(document).map(textOfBlock).join('\n').split('\n')).toEqual(
+      rows.map((_, at) => `kkkk llll\t${String(at + 1)}`),
+    );
+  });
+
+  test('one paragraph with the words of a whole chart is as bad as many', () => {
+    const rows = Array.from({ length: 6 }, (_, at) => [
+      line(`${String(at)}0`, 200 + at * 20),
+      line(`a${String(at)}`, 200 + at * 20, 300),
+    ]);
+    const words = [5, 3, 4, 1, 2, 0].flatMap((at) => (rows[at] ?? []).map(place));
+    const tags = tag('Document', tag('P', ...words));
+    const document = read(page(rows.flat(2), [], { tags }));
+    expect(document.pages[0]?.source).toBe('places');
+  });
+
+  test('are used where they stand below each other', () => {
+    const [one, other] = [body(200), body(300)];
+    const tags = tag('Document', tag('P', place(one)), tag('H2', place(other)));
+    expect(read(page([...one, ...other], [], { tags })).pages[0]?.source).toBe('tags');
+  });
+});
+
 describe('columns', () => {
+  test('are as wide on every page as where their lines are longest', () => {
+    const column = (text: string, from: number) =>
+      Array.from({ length: 8 }, (_, at) => line(text, 200 + at * 14, from)).flat();
+    const [long, short] = ['aaaa bbbb cccc dddd', 'aaaa bbbb cccc ddd'];
+    const pages = [long, long, short].map((text) =>
+      page([...column(text, 0), ...column(text, 250)]),
+    );
+    const places = read(...pages).pages.map(({ sections }) =>
+      sections[0]?.places?.map(([left, , right]) => [left, right]),
+    );
+    expect(places).toEqual(
+      pages.map(() => [
+        [0, 190],
+        [250, 440],
+      ]),
+    );
+  });
+
   test('say where they stand, and a text that goes on in the next one is parted', () => {
     const short = 'aaaa bbbb cccc dddd';
     const column = (from: number, count: number) =>
