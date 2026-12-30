@@ -39,8 +39,20 @@ export function arrange(blocks: readonly Block[]): Arranged {
   }
   const topOf = (block: Block) =>
     block.kind === 'picture' || block.kind === 'rule' ? block.box[1] : (boxOf(block)?.[1] ?? 0);
+  const running = blocks
+    .filter((block) => !apart.has(block))
+    .toSorted((one, other) => topOf(one) - topOf(other));
+  // Many small laps, one after the other, would push a page over its end.
+  let y = -Infinity;
+  for (const block of running) {
+    const box = boxOf(block);
+    if (box === undefined) continue;
+    const top = Math.max(y, box[1]);
+    if (top - box[1] > MOST && block.kind !== 'table') apart.add(block);
+    else y = top + box[3] - box[1];
+  }
   return {
-    inFlow: blocks.filter((block) => !apart.has(block)).toSorted((a, b) => topOf(a) - topOf(b)),
+    inFlow: running.filter((block) => !apart.has(block)),
     apart: blocks.filter((block) => apart.has(block)),
   };
 }

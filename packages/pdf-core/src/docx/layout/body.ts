@@ -41,7 +41,7 @@ export interface Body {
 }
 
 /** Of a page whose end nothing marks: so much is left free below the text. */
-const EDGE = 18;
+const EDGE = 8;
 /** Closer to the text than this, a header that comes out a little higher would move it. */
 const LINE = 14;
 /** Below the last line of a page, for a line that Word breaks where the page did not. */

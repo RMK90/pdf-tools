@@ -21,6 +21,7 @@ interface Room {
 const SPARE = 1.0005;
 /** In hundredths. Closer or wider than this, letters look like others. */
 const [CLOSEST, WIDEST] = [86, 108];
+const CLOSEST_TABS = 65;
 /** From 100 outwards, so that the first that fits is the one that changes least. */
 const TRIES = Array.from({ length: 2 * (100 - CLOSEST) + 1 }, (_, at) =>
   at % 2 === 0 ? 100 - at / 2 : 100 + (at + 1) / 2,
@@ -157,5 +158,6 @@ function fitOfTabs(runs: readonly Run[], { width, firstLine, tabs }: Room, fonts
     if (wide > 0 && room > 0) fit = Math.min(fit, room / (wide * SPARE));
     end = from + (align === 'start' ? wide : align === 'center' ? wide / 2 : 0);
   }
-  return Math.max(CLOSEST, Math.floor(fit * 100));
+  // Where they do not, everything after them would go to another tab, or into the next line.
+  return Math.max(CLOSEST_TABS, Math.floor(fit * 100));
 }
