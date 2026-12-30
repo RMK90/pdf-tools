@@ -30,7 +30,23 @@ export interface WritingRules {
   readonly promises: RegExp;
   /** Writing by hand. Only the answer on what cannot be read speaks of it. */
   readonly byHand: RegExp;
+  /** The rules of S43, see "How a text sounds" in docs/LANGUAGES.md. */
+  readonly plain: PlainRules;
   readonly limits: Limits;
+}
+
+/** What keeps a text short and in the words of the trade. */
+export interface PlainRules {
+  /** In an intro: a search phrase with "this" before it, a question, "in one click". */
+  readonly woven: RegExp;
+  /** That nothing is uploaded. The line below the file field says it, and one question. */
+  readonly uploads: RegExp;
+  /** The name of a language, where it is neither a limit nor a difference. */
+  readonly languages: RegExp;
+  /** Words that nobody of the trade uses for what they mean, each with a better one in the document. */
+  readonly stiff: RegExp;
+  /** Long forms, in a language whose people write the short ones. */
+  readonly longForms?: RegExp;
 }
 
 /** In words and in characters. A language that needs more of them for the same says so. */
@@ -43,6 +59,10 @@ interface Limits {
   readonly leastWords: number;
   readonly title: number;
   readonly description: readonly [least: number, most: number];
+  /** The line below the name of a tool, in characters. */
+  readonly summary: number;
+  /** An intro says what the tool does, and what sets it apart. */
+  readonly introSentences: number;
 }
 
 const LIMITS: Limits = {
@@ -54,7 +74,15 @@ const LIMITS: Limits = {
   leastWords: 180,
   title: 60,
   description: [120, 155],
+  summary: 60,
+  introSentences: 2,
 };
+
+/** Found in no text. The rules of a language that nobody has filled in yet. */
+const NOTHING = /(?!)/;
+const OPEN: PlainRules = { woven: NOTHING, uploads: NOTHING, languages: NOTHING, stiff: NOTHING };
+/** Whether the texts of a language still wait for these rules. */
+export const isOpen = (locale: Locale): boolean => writingRules[locale].plain === OPEN;
 
 export const writingRules: Readonly<Record<Locale, WritingRules>> = {
   en: {
@@ -72,6 +100,24 @@ export const writingRules: Readonly<Record<Locale, WritingRules>> = {
     promises:
       /\b(accura\w*|perfect\w*|exact\w*|flawless\w*|error-free|(every|any|all) languages?)\b/i,
     byHand: /hand-?writ/i,
+    plain: {
+      woven:
+        /\?|\bin one (?:go|click|step)\b|\bone click away\b|\bthis (?:free |online )?(?:PDF|photo|image|2x2)\b[^.]*\b(?:tool|diff|editor|filler|viewer|converter|compressor)\b|\b(?:editor|filler|viewer|finder)\b/i,
+      uploads: /\buploaded\b|\bleaves? your (?:device|browser|computer)\b/i,
+      languages: /\b(?:English|Arabic|Western)\b/,
+      stiff: new RegExp(
+        [
+          "\\b(?:take|takes|taken|taking|took)\\b(?![^.?!]*\\brun out)[^.?!]{0,30}\\bout\\b|\\bdid(?:n't| not) come out\\b|comes? along\\b",
+          "password doesn't fit|equal names|\\bhead rows?\\b|\\btaken for a|\\btake over\\b|text to take\\b|\\bby itself\\b",
+          '\\b(?:other|joined|wrong|strange) signs?\\b|\\b(?:lies|lie|lying) on (?:its|their) sides?\\b|turn (?:it|them) first',
+          '\\bpack(?:s|ed|ing)?\\b|\\bhonest\\b|only the language is loaded|pick other letters|\\bfor good\\b',
+          'things? in this file|what can tell something',
+        ].join('|'),
+        'i',
+      ),
+      longForms:
+        /\b(?:cannot|can not|(?:could|do|does|did|is|are|was|were|will|would|should|has|have|had) not)\b/i,
+    },
     limits: LIMITS,
   },
   ar: {
@@ -86,6 +132,20 @@ export const writingRules: Readonly<Record<Locale, WritingRules>> = {
       /(?<!\p{L})[وفبل]?(ال)?(آمنة?|آمنًا|سليمة?|خالٍ|خالية|غير ضارة?|برمجيات خبيثة|خبيثة?|تهديد(ات)?|مضاد|مصابة?|ملف نظيف|عمدًا|متعمدة?|عن قصد)(?!\p{L})/u,
     promises: /دقيق|دقة|مثالي|خالٍ من الأخطاء|بلا أخطاء|(كل|جميع) اللغات|(?<!\p{L})أي لغة/u,
     byHand: /خط اليد|بخط يد|مكتوبة? يدوي/,
+    plain: {
+      woven: /؟|بضغطة (?:زر|واحدة)|بنقرة (?:زر|واحدة)|دفعة واحدة|هذه الأداة/,
+      uploads: /(?<!\p{L})[وف]?لا (?:تُرفع|يُرفع)|لن (?:تُرفع|يُرفع)/u,
+      languages: /الإنجليزي|بالعربية/,
+      stiff: new RegExp(
+        [
+          '(?<!\\p{L})[ولفب]*(?:إخراج|أخرج|تُخرج|يُخرج|أُخرجت?|أُخرج)(?!\\p{L})',
+          'كلمة المرور لا (?:تناسب|تفتح)|أسماء متساوية|علامات أخرى|على جانبها|أدرها أولًا',
+          'لا نص لأخذه|أخذ (?:صفحات|الجداول)|تبدأ القراءة وحدها|لا يُحمَّل إلا اللغة|حروفًا أخرى لها',
+          'مرزوم|لم يُحزم|احزم|(?:شيئًا|أشياء) في هذا الملف|ما قد يكشف شيئًا',
+        ].join('|'),
+        'u',
+      ),
+    },
     limits: LIMITS,
   },
   es: {
@@ -109,6 +169,7 @@ export const writingRules: Readonly<Record<Locale, WritingRules>> = {
     promises:
       /(?<!\p{L})(precis\p{L}*|exact\p{L}*|perfect\p{L}*|sin errores|(todos los|cualquier) idiomas?)(?!\p{L})/iu,
     byHand: /manuscrit|a mano/i,
+    plain: OPEN,
     limits: LIMITS,
   },
   de: {
@@ -133,6 +194,7 @@ export const writingRules: Readonly<Record<Locale, WritingRules>> = {
     promises:
       /(?<!\p{L})(genau\p{L}*|präzis\p{L}*|exakt\p{L}*|perfekt\p{L}*|fehlerfrei\p{L}*|(jede|alle|allen) Sprachen?)(?!\p{L})/iu,
     byHand: /handschrift|von Hand/i,
+    plain: OPEN,
     limits: LIMITS,
   },
   it: {
@@ -156,6 +218,7 @@ export const writingRules: Readonly<Record<Locale, WritingRules>> = {
     promises:
       /(?<!\p{L})(precis\p{L}*|accurat\p{L}*|esatt\p{L}*|perfett\p{L}*|senza errori|(tutte le|ogni|qualsiasi) lingu[ae])(?!\p{L})/iu,
     byHand: /manoscritt|a mano|calligrafia/i,
+    plain: OPEN,
     limits: LIMITS,
   },
   fr: {
@@ -179,6 +242,7 @@ export const writingRules: Readonly<Record<Locale, WritingRules>> = {
     promises:
       /(?<!\p{L})(précis\p{L}*|exact\p{L}*|parfait\p{L}*|sans (?:faute|erreur)s?|toutes les langues|n'importe quelle langue)(?!\p{L})/iu,
     byHand: /manuscrit|à la main/i,
+    plain: OPEN,
     limits: LIMITS,
   },
   pt: {
@@ -203,6 +267,7 @@ export const writingRules: Readonly<Record<Locale, WritingRules>> = {
     promises:
       /(?<!\p{L})(precisão|precisos|exat\p{L}*|perfeit\p{L}*|sem erros|todos os idiomas|todas as línguas|qualquer (?:idioma|língua))(?!\p{L})/iu,
     byHand: /manuscrit|à mão/i,
+    plain: OPEN,
     limits: LIMITS,
   },
 };
