@@ -99,7 +99,7 @@ function wordsIn({ name, language }: Listed): FileWords {
     const shown = textOf(readPage(namedLettersOf(mupdf, page)));
     nameless += shown.match(/\uFFFD/g)?.length ?? 0;
     for (const [nth, own] of lines.entries()) {
-      const line = own.trim();
+      const line = isInPieces(own) ? '' : own.trim();
       const next = lines[nth + 1]?.trim() ?? '';
       const [stem = ''] = HYPHEN.test(line) ? (LAST_WORD.exec(line.slice(0, -1)) ?? []) : [];
       const [rest = ''] = FIRST_WORD.exec(next) ?? [];
@@ -125,6 +125,11 @@ function wordsIn({ name, language }: Listed): FileWords {
   return { name, language, parted, whole: [...whole], unseen, nameless, blocks };
 }
 
+/** "G e wi c ht u n g": the engine sees room within the words, so the line says nothing of them. */
+function isInPieces(line: string): boolean {
+  const words = line.split(/\s+/).filter((word) => /^\p{L}+$/u.test(word));
+  return words.length > 5 && words.filter(({ length }) => length < 3).length * 2 > words.length;
+}
 const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
 const bare = (word: string) => word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '').toLowerCase();
 
