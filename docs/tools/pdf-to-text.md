@@ -221,12 +221,12 @@ The page of the tool names the first four.
 
 | File | Chromium | Firefox | WebKit |
 | --- | --- | --- | --- |
-| 10 MB, 50 pages | 257 | 260 | 299 |
-| 100 MB, 200 pages | 947 | 1,067 | 1,234 |
-| 2,000 pages | 5,773 | 8,557 | 6,808 |
+| 10 MB, 50 pages | 180 | 153 | 172 |
+| 100 MB, 200 pages | 609 | 701 | 725 |
+| 2,000 pages | 2,637 | 4,781 | 2,612 |
 
-Measured in S42. In S38 2,000 pages took 3.0 to 3.8 seconds.
+Measured in S43. In S42 2,000 pages took 5.8, 8.6 and 6.8 seconds, in S38 3.0 to 3.8.
 
 **Where the time went** (S43, profile in Node): a third was the search for text that is drawn twice. For every letter it looked into nine cells of the page, by a name put together from text each time. Now it looks only at the same letters, in the one to four cells that a second drawing can reach. Another tenth was the turning of letters that stand upright already, and more went into asking what kind of letter an "a" is. In Node the reader takes about half the time, measured beside other work. Every letter of 7,497 pages is the same as before, with its place. What is left is mostly the engine, which makes an object for the font of every letter it hands out.
 
-The longest stall was 55 ms. The engine took 23 MB for a file of 200 MB, since it reads no pictures.
+The longest stall was 51 ms. The engine took 23 MB for a file of 200 MB, since it reads no pictures.
