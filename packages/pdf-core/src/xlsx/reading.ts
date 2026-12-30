@@ -3,6 +3,7 @@ import { readPages, type Letter, type PageText, type Table } from '@pdf-tools/re
 import { drawnOnce } from '../text/drawn-twice.ts';
 import { BlocksReading } from '../blocks/index.ts';
 import { PagesSeen, seenIn } from '../docx/look.ts';
+import { piecesOn } from '../docx/read/tables.ts';
 import type { OnProgress } from '../engine.ts';
 import { lettersOf } from '../text/letters.ts';
 import { checkXlsx, seenOn, type PageSeen, type WantedSheet } from './read/check.ts';
@@ -38,7 +39,7 @@ export class TablesReading {
       withoutPictures: true,
       onPage: (page, parts) => {
         this.#seen.add(page, seenIn(parts));
-        this.#pages.push(seenOn(parts.letters));
+        this.#pages.push({ ...seenOn(parts.letters), pieces: piecesOn(parts) });
       },
     });
     this.#document = this.#reading.document;
@@ -135,7 +136,7 @@ export class TablesReading {
       differs: [...all]
         .sort((a, b) => a - b)
         .map((page) => ({
-          ...(others.get(page) ?? { page, cells: 0, missing: 0, added: 0 }),
+          ...(others.get(page) ?? { page, cells: 0, missing: 0, added: 0, tables: 0 }),
           numbers: counts.get(page) ?? 0,
         })),
     };

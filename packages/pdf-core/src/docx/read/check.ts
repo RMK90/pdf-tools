@@ -1,5 +1,8 @@
 import type { LeftOut } from '@pdf-tools/reading';
+import { strFromU8 } from 'fflate';
 import { readPagesIn, type ReadParagraph } from './pages.ts';
+import { plain } from './plain.ts';
+import { faultsIn, tablesInDocument, type PagePieces } from './tables.ts';
 import { xmlIn, xmlInFile, type XmlFiles } from './unzip.ts';
 
 /** A page of the PDF, for the check. */
@@ -7,6 +10,8 @@ export interface PageToCheck {
   /** Everything that stands on the page, what was left out too. */
   readonly text: string;
   readonly leftOut: readonly LeftOut[];
+  /** Where everything stands. Without it, no table is counted. */
+  readonly pieces?: PagePieces | undefined;
 }
 
 /** How a page of the Word file differs from the PDF. Numbers alone, so that nothing quotes the document. */
@@ -19,6 +24,8 @@ export interface PageDifference {
   readonly added: number;
   /** Items of lists before which Word will write another number than the page. */
   readonly wrongNumbers: number;
+  /** Rows and texts of a table on the page that its table does not have, or that it has as one. */
+  readonly tables: number;
 }
 
 /**
@@ -36,31 +43,19 @@ export const checkDocxFile = async (
 
 function differencesIn(files: XmlFiles, pages: readonly PageToCheck[]): PageDifference[] {
   const read = readPagesIn(files);
+  const tables = tablesInDocument(strFromU8(files['word/document.xml'] ?? new Uint8Array()));
   return pages.flatMap((given, page) => {
-    const found = compare(given, read.get(page) ?? []);
-    return found.missing + found.added + found.wrongNumbers === 0 ? [] : [{ page, ...found }];
+    const own = tables.get(page) ?? [];
+    const found = {
+      ...compare(given, read.get(page) ?? []),
+      tables: given.pieces === undefined ? 0 : sumOf(faultsIn(own, given.pieces)),
+    };
+    return sumOf(found) === 0 ? [] : [{ page, ...found }];
   });
 }
 
-/**
- * Letters that say the same: fonts have one shape for the yeh, the kaf and the heh of several languages,
- * and our reader writes the Arabic one where a text is Arabic. Digits stay as they are.
- */
-const SAME: Readonly<Record<string, string>> = {
-  ی: 'ي',
-  ى: 'ي',
-  ک: 'ك',
-  ھ: 'ه',
-  ہ: 'ه',
-  ە: 'ه',
-};
-/** Vowel marks and the sign that stretches a word are no letters. Shapes and joined letters are. */
-export const plain = (text: string): string =>
-  text
-    .normalize('NFKC')
-    .replace(/\p{M}|\p{Cf}|\u0640/gu, '')
-    .replace(/[یىکھہە]/g, (letter) => SAME[letter] ?? letter)
-    .replace(/[۰-۹]/g, (digit) => String.fromCharCode(digit.charCodeAt(0) - 0x90));
+const sumOf = (counts: object): number =>
+  Object.values(counts).reduce<number>((sum, count) => sum + Number(count), 0);
 
 export class Tally {
   readonly #counts = new Map<string, number>();

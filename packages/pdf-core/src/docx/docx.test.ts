@@ -411,7 +411,7 @@ describe('a file whose pictures were put aside', () => {
     expect(await checkDocxFile(file(), pages)).toEqual([]);
     const more = pages.map((page, at) => (at === 1 ? { ...page, text: `${page.text} xyz` } : page));
     expect(await checkDocxFile(file(), more)).toEqual([
-      { page: 1, missing: 3, added: 0, wrongNumbers: 0 },
+      { page: 1, missing: 3, added: 0, wrongNumbers: 0, tables: 0 },
     ]);
   });
 
@@ -439,14 +439,14 @@ describe('the check', () => {
         page('twice'),
       ]),
     ).toEqual([
-      { page: 1, missing: 3, added: 0, wrongNumbers: 0 },
-      { page: 2, missing: 0, added: 5, wrongNumbers: 0 },
+      { page: 1, missing: 3, added: 0, wrongNumbers: 0, tables: 0 },
+      { page: 2, missing: 0, added: 5, wrongNumbers: 0, tables: 0 },
     ]);
   });
 
   it('names a page that the file does not have at all', () => {
     expect(checkDocx(one('one'), [page('one'), page('two')])).toEqual([
-      { page: 1, missing: 3, added: 0, wrongNumbers: 0 },
+      { page: 1, missing: 3, added: 0, wrongNumbers: 0, tables: 0 },
     ]);
   });
 
@@ -462,13 +462,13 @@ describe('the check', () => {
       ]),
     );
     expect(checkDocx(file, [page('1. First thing\n3. Next thing')])).toEqual([
-      { page: 0, missing: 0, added: 0, wrongNumbers: 1 },
+      { page: 0, missing: 0, added: 0, wrongNumbers: 1, tables: 0 },
     ]);
   });
 
   it('sees a digit of the text that changed its script', () => {
     expect(checkDocx(one('year 2026'), [page('year ٢٠٢٦')])).toEqual([
-      { page: 0, missing: 4, added: 4, wrongNumbers: 0 },
+      { page: 0, missing: 4, added: 4, wrongNumbers: 0, tables: 0 },
     ]);
   });
 
