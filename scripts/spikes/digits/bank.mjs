@@ -61,7 +61,7 @@ export const fontsOf = (part) =>
 
 /** How many dots an em has in the pictures. Every number is made smaller from here. */
 const EM = 64;
-export const signs = '٠١٢٣٤٥٦٧٨٩0123456789۴۵۶۰۱۲۳۷۸۹.,٫٬،/:-–%٪()';
+export const signs = '٠١٢٣٤٥٦٧٨٩0123456789۴۵۶۰۱۲۳۷۸۹.,٫٬،/:-–%٪()ر«»';
 
 const alone = Array.from('ابتثجحخدذرزسشصضطظعغفقكلمنهويةىءأإآؤئ');
 const joined = [
@@ -138,6 +138,39 @@ export function bankOf(fonts) {
       advance,
     };
   };
+  /**
+   * The percent sign of old print, which no free font has: a long thin stroke that goes below the line, and
+   * two small dots. "tall" is the height of a digit.
+   */
+  const oldPercents = (tall) =>
+    [
+      [1.05, 0.5, 0.05, 0.075],
+      [1.1, 0.6, 0.07, 0.09],
+      [1, 0.45, 0.09, 0.1],
+      [1.2, 0.65, 0.055, 0.1],
+    ].map(([high, wide, stroke, dot]) => {
+      const [height, width, half, radius] = [high, wide, stroke / 2, dot].map((one) => one * tall);
+      const [across, down] = [Math.ceil(width + 2), Math.ceil(height + 2)];
+      const picture = new Uint8Array(across * down);
+      const long = Math.hypot(width, height);
+      for (let y = 0; y < down; y++)
+        for (let x = 0; x < across; x++) {
+          const [u, v] = [x - 0.5, y - 0.5];
+          const toStroke = Math.abs((u - width) * height + v * width) / long - half;
+          const toDots = [
+            [0.14, 0.2],
+            [0.86, 0.8],
+          ].map(([a, b]) => Math.hypot(u - a * width, v - b * height) - radius);
+          const isInside = v >= 0 && v <= height;
+          const near = Math.min(isInside ? toStroke : 9, ...toDots);
+          picture[y * across + x] = 255 * Math.min(1, Math.max(0, 0.5 - near));
+        }
+      const at = length;
+      parts.push(picture);
+      length += picture.length;
+      const top = -Math.round(0.8 * tall);
+      return { at, width: across, height: down, left: 2, top, advance: across + 4 };
+    });
   const faces = fonts.map(({ name, file }) => {
     const font = new mupdf.Font(name, readFileSync(file));
     const glyphs = {};
@@ -183,7 +216,8 @@ export function bankOf(fonts) {
         return one ? [one] : [];
       });
     const arabicWords = glyphs['٠'] ? pictures(arabic) : [];
-    return { name, glyphs, arabic: arabicWords, latin: glyphs.A || true ? pictures(latin) : [] };
+    const percents = glyphs['٣'] ? oldPercents(glyphs['٣'].height) : [];
+    return { name, glyphs, percents, arabic: arabicWords, latin: glyphs.A || true ? pictures(latin) : [] };
   });
   const dots = new Uint8Array(new SharedArrayBuffer(length));
   let at = 0;

@@ -243,6 +243,9 @@ interface AnswerProps {
   readonly onLanguage: () => void;
 }
 
+/** Another language is spoken of only where the letters look like it. */
+const NOTHING = { unknown: 'noWords', turned: 'turned', 'other-letters': 'otherLetters' } as const;
+
 function Answer({ says, report, onLanguage }: AnswerProps) {
   if (report.outcome === 'has-text') return <p>{says('hasText')}</p>;
   return (
@@ -250,14 +253,14 @@ function Answer({ says, report, onLanguage }: AnswerProps) {
       <div class="report">
         <p>
           {report.outcome === 'no-words'
-            ? says('noWords')
+            ? says(NOTHING[report.reason ?? 'unknown'])
             : report.page === undefined
               ? says('refused')
               : says('refusedAt', { page: report.page + 1 })}
         </p>
         <PagesSaid says={says} report={report} />
       </div>
-      {report.outcome === 'no-words' && (
+      {report.outcome === 'no-words' && report.reason === 'other-letters' && (
         <button type="button" class="button" data-action="language" onClick={onLanguage}>
           {says('addLanguage')}
         </button>

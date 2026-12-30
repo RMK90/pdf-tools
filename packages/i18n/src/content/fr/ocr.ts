@@ -19,7 +19,7 @@ export const ocr: LocalContent = {
       {
         question: "Qu'est-ce qui ne peut pas être lu ?",
         answer:
-          "L'écriture à la main, les imprimés anciens, les voyelles en arabe et les mauvaises photos : sombres, floues ou de travers. Préférez des pages imprimées bien scannées. Vérifiez toujours les noms et les nombres.",
+          "L'écriture à la main, les imprimés anciens et les mauvaises photos : sombres, floues ou de travers. L'arabe avec toutes ses voyelles est moins bien lu, et les voyelles sont souvent fausses. Vérifiez toujours les noms et les nombres.",
       },
       {
         question: 'Puis-je modifier le PDF ensuite ?',
@@ -115,7 +115,11 @@ export const ocr: LocalContent = {
       hasText: "Chaque page a un texte à chercher et à copier : il n'y avait rien à lire.",
       noWordsTitle: 'Aucun texte trouvé',
       noWords:
+        "Aucun mot lisible n'a été trouvé. Il n'y a pas de copie, car elle n'aurait rien de nouveau.",
+      otherLetters:
         "Les pages sont peut-être dans une autre langue. Ajoutez-la comme seconde langue, puis choisissez de nouveau le fichier. Il n'y a pas de copie, car elle n'aurait rien de nouveau.",
+      turned:
+        "Une page semble couchée ou à l'envers. Tournez-la avec « Pivoter les pages », puis choisissez de nouveau le fichier. Il n'y a pas de copie, car elle n'aurait rien de nouveau.",
       addLanguage: 'Ajouter une langue',
       refusedTitle: "Le PDF n'a pas passé le contrôle",
       refused:

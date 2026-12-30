@@ -19,7 +19,7 @@ export const ocr: LocalContent = {
       {
         question: 'Che cosa non può leggere?',
         answer:
-          'Testo scritto a mano, stampe antiche, vocali in arabo e foto scadenti: scure, sfocate o storte. Vanno meglio le scansioni pulite di pagine stampate. Controlla sempre nomi e numeri.',
+          "Testo scritto a mano, stampe antiche e foto scadenti: scure, sfocate o storte. L'arabo con tutte le vocali si legge peggio, e le vocali sono spesso sbagliate. Controlla sempre nomi e numeri.",
       },
       {
         question: 'Posso modificare il PDF dopo?',
@@ -110,7 +110,11 @@ export const ocr: LocalContent = {
       hasText: "Ogni pagina ha testo da cercare e copiare: non c'era nulla da leggere.",
       noWordsTitle: 'Nessun testo trovato',
       noWords:
+        "Non sono state trovate parole leggibili. Non c'è una copia, perché non avrebbe nulla di nuovo.",
+      otherLetters:
         "Le pagine potrebbero essere in un'altra lingua. Aggiungila come seconda lingua, poi scegli di nuovo il file. Non c'è una copia, perché non avrebbe nulla di nuovo.",
+      turned:
+        "Una pagina sembra coricata o capovolta. Ruotala con “Ruotare pagine”, poi scegli di nuovo il file. Non c'è una copia, perché non avrebbe nulla di nuovo.",
       addLanguage: 'Aggiungi una lingua',
       refusedTitle: 'Il PDF non ha superato il controllo',
       refused:

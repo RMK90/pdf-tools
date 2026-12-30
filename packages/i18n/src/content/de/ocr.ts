@@ -17,7 +17,7 @@ export const ocr: LocalContent = {
       {
         question: 'Was kann nicht gelesen werden?',
         answer:
-          'Handschrift, alte Drucke, Vokalzeichen im Arabischen und schlechte Fotos: dunkle, unscharfe oder schiefe. Am besten eignen sich saubere Scans gedruckter Seiten. Prüfen Sie Namen und Zahlen immer.',
+          'Handschrift, alte Drucke und schlechte Fotos: dunkle, unscharfe oder schiefe. Arabisch mit allen Vokalzeichen wird schlechter gelesen, und die Zeichen sind oft falsch. Prüfen Sie Namen und Zahlen immer.',
       },
       {
         question: 'Kann ich den Scan danach bearbeiten?',
@@ -114,7 +114,11 @@ export const ocr: LocalContent = {
         'Jede Seite hat Text, den Sie durchsuchen und kopieren können. Es gab nichts zu lesen.',
       noWordsTitle: 'Kein Text gefunden',
       noWords:
+        'Es wurden keine lesbaren Wörter gefunden. Es gibt keine Kopie, denn darin wäre nichts neu.',
+      otherLetters:
         'Vielleicht sind die Seiten in einer anderen Sprache. Fügen Sie diese als zweite Sprache hinzu und wählen Sie die Datei noch einmal. Es gibt keine Kopie, denn darin wäre nichts neu.',
+      turned:
+        'Eine Seite liegt anscheinend auf der Seite oder steht auf dem Kopf. Drehen Sie sie mit „Seiten drehen“ und wählen Sie die Datei noch einmal. Es gibt keine Kopie, denn darin wäre nichts neu.',
       addLanguage: 'Sprache hinzufügen',
       refusedTitle: 'Die PDF hat die Prüfung nicht bestanden',
       refused:

@@ -158,6 +158,28 @@ test('a page that lies on its side was read badly, and is not called empty', asy
   });
 });
 
+test('the words over the page have no vowel marks, so that a search finds them, and the text keeps them', async () => {
+  const output = await work(reads(page(0, 'فَتَحَتِ المكــتبة\nبَابًا ٍ')));
+  const [, written] = addTextLayer.mock.calls[0] as [number, { pages: RecognisedPage[] }];
+  const words = written.pages.flatMap(({ lines }) => lines.map((line) => line.words));
+  expect(words.map((line) => line.map(({ text }) => text))).toEqual([
+    ['فتحت', 'المكتبة'],
+    ['بابا'],
+  ]);
+  expect(output).toMatchObject({ report: { text: 'فَتَحَتِ المكــتبة\nبَابًا ٍ' } });
+});
+
+test('why nothing was found is said only where a page gave a reason', async () => {
+  layer = { outcome: 'nothing', hadText: [], hadLayer: [], withoutWords: [0, 1] };
+  states = ['none', 'none'];
+  const empty = page(0, '', 0);
+  expect(await work(reads(empty, page(1, '', 0)))).not.toHaveProperty('report.reason');
+  const turned: RecognisedPage = { ...page(1, '', 1), nothing: 'turned' };
+  expect(await work(reads(empty, turned))).toMatchObject({ report: { reason: 'turned' } });
+  const others: RecognisedPage = { ...page(0, '', 1), nothing: 'other-letters' };
+  expect(await work(reads(others, turned))).toMatchObject({ report: { reason: 'other-letters' } });
+});
+
 test('a copy that does not pass its check is kept back, and its text is not', async () => {
   layer = { outcome: 'refused', reason: 'look', page: 0 };
   expect(await work(reads(page(0)))).toEqual({
