@@ -96,7 +96,7 @@ function countIn({ sections }: Read): readonly [over: number, texts: number, tab
       const column = shared.indexOf(Math.max(...shared));
       const end = ends.get(column) ?? -Infinity;
       if (end - top > slack) over++;
-      ends.set(column, bottom);
+      ends.set(column, Math.max(end, bottom));
     }
   }
   return [over, texts, tables];
