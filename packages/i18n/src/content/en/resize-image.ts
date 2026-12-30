@@ -68,7 +68,7 @@ export const resizeImage: LocalContent = {
       {
         question: 'Can I compress an image to any size?',
         answer:
-          "Almost, but small limits cost detail. If it can't be done, you get the smallest version and its size. Choose JPG, since PNG has no quality to lower.",
+          "Almost any, but small limits cost detail. If it can't be done, you get the smallest version and its size. Choose JPG, since PNG has no quality to lower.",
       },
       { question: 'Is my image uploaded?', answer: "No. It's resized on your device." },
     ],

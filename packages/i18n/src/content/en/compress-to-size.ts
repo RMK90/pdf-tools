@@ -13,7 +13,7 @@ const variant = (amount: number, unit: SizeUnit): PageContent => {
   return {
     title: `Compress PDF to ${closed} online free`,
     h1: `Compress a PDF to ${en}`,
-    intro: `Need a PDF of ${en} or less, at the best quality that fits. Text, links and bookmarks stay as they are.`,
+    intro: `Get a PDF of ${en} or less, at the best quality that fits. Text, links and bookmarks stay as they are.`,
     howTo: [
       `Leave the size at ${en}, or enter another.`,
       'Click Compress PDF, compare, and download.',
