@@ -79,27 +79,31 @@ describe('looking again at a finished file', () => {
     expect(await lookAgain(file.slice(0, 300), 'secret', { without: all })).toEqual(['unreadable']);
   });
 
-  it('compares what a file says about itself', async () => {
+  describe('compares what a file says about itself', () => {
     const says = {
       title: 'Zoë – “12 €”',
       author: 'محمد بن علي',
       subject: 'a (b) \\ c',
       keywords: '',
     };
+    // A test for each kind of file: all in one ran out of time on a busy computer.
     for (const kind of ['list', 'xmp'] as const)
       for (const password of [undefined, 'secret'])
-        for (const isPacked of [false, true]) {
-          const options = `garbage,${protectionOptions(password)}`;
-          const file = propertiesPdf(kind, { isPacked });
-          const right = saved(file, options, (one) => {
-            writeProperties(one, says);
-          });
-          expect(await lookAgain(right, password, { says })).toEqual([]);
-          expect(await lookAgain(saved(file, options), password, { says })).toEqual(['says']);
-          expect(await lookAgain(right, password, { says: { ...says, title: 'x' } })).toEqual([
-            'says',
-          ]);
-        }
+        it.each([false, true])(
+          `${kind}, password: ${String(password)}, packed: %s`,
+          async (isPacked) => {
+            const options = `garbage,${protectionOptions(password)}`;
+            const file = propertiesPdf(kind, { isPacked });
+            const right = saved(file, options, (one) => {
+              writeProperties(one, says);
+            });
+            expect(await lookAgain(right, password, { says })).toEqual([]);
+            expect(await lookAgain(saved(file, options), password, { says })).toEqual(['says']);
+            expect(await lookAgain(right, password, { says: { ...says, title: 'x' } })).toEqual([
+              'says',
+            ]);
+          },
+        );
   });
 
   it('counts pages that nothing leads to', async () => {

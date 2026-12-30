@@ -29,6 +29,8 @@ We use `tesseract.js-core`, not its wrapper `tesseract.js`: the wrapper loads fr
 
 `unread` above `UNREAD_LIMIT` means "this page could not be read well".
 
+**A very short word alone on its line is left out** (seen in S41). The engine gives no line for «نقص.» as the last word of a paragraph, also on a clean page, while «المكتبة.», «انتهى.», «بعد ذلك.» and "2016." in the same place are read. The page `arabic-latin` of `fixtures/scans.ts` shows it. The share left out there is 0.018, far below the limit, so nobody is told. Not tried yet: reading the places again where print is left over, as one line each.
+
 ## Many pages
 
 - Pages are drawn, read and forgotten one by one, one for each reader. Memory does not grow with the file.
