@@ -31,6 +31,25 @@ describe('paragraphs', () => {
     expect(blocks.map((block) => 'direction' in block && block.direction)).toEqual(['rtl', 'rtl']);
   });
 
+  test('each entry of a list of contents is one, and a sentence with an ellipsis goes on', () => {
+    const entries = [
+      ...line('aaaa bbbb . . . . . . . . . . . . . . 7', 200),
+      ...line('cccc dddd eeee...................... 12', 214),
+      ...line('ffff gggg. . . . . . . . . . . . . . .3', 228),
+    ];
+    expect(texts(page(entries))).toHaveLength(3);
+    const arabic = [
+      ...line('اااا بببب . . . . . . . . . . . . . . ٧', 200, 0, true),
+      ...line('جججج دددد . . . . . . . . . . . . . ١٢', 214, 0, true),
+    ];
+    expect(texts(page(arabic))).toHaveLength(2);
+    const sentence = [
+      ...line('aaaa bbbb cccc dddd eeee ffff ggg ... 7', 200),
+      ...line('iiii jjjj.', 214),
+    ];
+    expect(texts(page(sentence))).toHaveLength(1);
+  });
+
   test('one that runs around a picture stays whole', () => {
     const letters = [
       ...line(WIDE, 200),
@@ -100,6 +119,20 @@ describe('paragraphs', () => {
 });
 
 describe('headings and lists', () => {
+  test('an entry of a list of contents is no heading, though it is bold', () => {
+    const bold = { isBold: true };
+    const letters = [
+      ...line('Contents', 170, 0, false, bold),
+      ...line('aaaa bbbb . . . . . . . . . . . . . . 7', 200, 0, false, bold),
+      ...line('cccc dddd . . . . . . . . . . . . . .12', 220, 0, false, bold),
+      ...line(WIDE, 260),
+      ...line(WIDE, 274),
+      ...line(WIDE, 288),
+    ];
+    const kinds = blocksOf(page(letters)).map(({ kind }) => kind);
+    expect(kinds).toEqual(['heading', 'paragraph', 'paragraph', 'paragraph']);
+  });
+
   test('larger than the text is a heading, and larger still a higher one', () => {
     const letters = [
       ...line('Title', 200, 0, false, { size: 20 }),
@@ -336,6 +369,53 @@ describe('tags', () => {
     expect(document.pages[0]?.sections.flatMap(({ blocks }) => blocks.map(said)).join()).toContain(
       'bbbb',
     );
+  });
+
+  /** A list of contents, where each tag has the first word of one line and the end of the next. */
+  const latin = ['aaaa bbbb cc', 'cccc dddd ee', 'eeee ffff gg', 'gggg hhhh ii', 'iiii jjjj kk'];
+  const arabic = ['اااا بببب تت', 'جججج دددد رر', 'هههه وووو سس', 'زززز حححح عع', 'طططط يييي فف'];
+  const cut = (contents: readonly string[], isRtl = false, room = 0) => {
+    const from = 5;
+    const place = (row: number, first: number, last: number): Box => {
+      const [top, shift] = [220 + row * 20, first >= from ? room : 0];
+      const [left, right] = [first * 10 + shift, last * 10 + shift];
+      return isRtl ? [500 - right, top, 500 - left, top + 10] : [left, top, right, top + 10];
+    };
+    const own = contents.map((text, row): Tag => ({
+      name: 'P',
+      children: [
+        place(row, 0, 4),
+        ...(row === 0 ? [place(0, from, text.length)] : []),
+        ...(row + 1 < contents.length ? [place(row + 1, from, text.length)] : []),
+      ],
+    }));
+    const words = contents.flatMap((text, row) => [
+      ...line(text.slice(0, from), 220 + row * 20, 0, isRtl),
+      ...line(text.slice(from), 220 + row * 20, from * 10 + room, isRtl),
+    ]);
+    return page(words, { tags: tags(...own) });
+  };
+
+  test.each([
+    { contents: latin, isRtl: false },
+    { contents: arabic, isRtl: true },
+  ])('that cut the lines of a page give way to the places: $contents.0', ({ contents, isRtl }) => {
+    const parts = cut(contents, isRtl);
+    expect(read(parts).pages[0]?.source).toBe('places');
+    const all = texts(parts).join(' ');
+    for (const text of contents) expect(all).toContain(text);
+  });
+
+  test('that name the labels of a chart from its other side cut no line', () => {
+    const labels = ['اااا', 'بببب', 'جججج', 'دددد', 'هههه'];
+    const places = labels.map((_, at): Box => [at * 50, 220, at * 50 + 40, 230]);
+    const words = labels.flatMap((text, at) => line(text, 220, 460 - at * 50, true));
+    const own = tags(...places.map((box): Tag => ({ name: 'P', children: [box] })));
+    expect(read(page(words, { tags: own })).pages[0]?.source).toBe('tags');
+  });
+
+  test('that hold texts far apart in one line cut no line', () => {
+    expect(read(cut(latin, false, 100)).pages[0]?.source).toBe('tags');
   });
 
   test('a heading that holds the whole page is no heading', () => {

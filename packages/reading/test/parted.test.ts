@@ -172,6 +172,25 @@ describe('signs that a file names otherwise than they look', () => {
     expect(read(seen, 0.6)).toBe('لهذه المادة في القرار ج ص ع٣١');
   });
 
+  test('a consonant is no word, so half the usual room parts it from none', () => {
+    const read = (seen: string, narrow: number) => {
+      let left = 50;
+      const letters = lettersFrom(seen.replace('|', ' ')).map((own, at) => {
+        const letter = { ...own, left, right: left + (own.text === ' ' ? 3 : 5) };
+        left += seen[at] === '|' ? narrow : own.text === ' ' ? 3 : 5;
+        return letter;
+      });
+      return textOf(readPage(letters));
+    };
+    // The Charter of the United Nations, page 24.
+    expect(read('frame rules for carrying ou|t', 1)).toBe('frame rules for carrying out');
+    expect(read('frame rules for carrying ou|t', 2.6)).toBe('frame rules for carrying ou t');
+    // Vowels are words in our languages, and so are capitals and numbers in names.
+    expect(read('uno de los siete u|ocho dias', 1)).toBe('uno de los siete u ocho dias');
+    expect(read('see the rules of part|B here', 1)).toBe('see the rules of part B here');
+    expect(read('see the rules of part|2 here', 1)).toBe('see the rules of part 2 here');
+  });
+
   test('where all spaces of a line have little room, they part its words', () => {
     let left = 50;
     const letters = lettersFrom('Court may provide for one').map((own) => {

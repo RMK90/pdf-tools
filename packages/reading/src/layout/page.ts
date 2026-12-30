@@ -4,6 +4,7 @@ import { bestCut, sidesOf } from '../columns.ts';
 import type { Box, Letter } from '../letter.ts';
 import type { Row } from '../lines.ts';
 import { blockOf, directionOf, type LooseBlock } from './blocks.ts';
+import { cutLines } from './cut-lines.ts';
 import type { Draft, Edges, ObjectDraft, TextDraft } from './drafts.ts';
 import { freeTables, joinedToHead } from './free-tables.ts';
 import type { PageFurniture } from './furniture.ts';
@@ -385,24 +386,22 @@ export function loosePage(
   const waiting = tagged?.read ?? readPlaces(page, tables, clusters, pictures, later);
   later.read();
   const read = waiting();
+  const byPlaces = (hasTables: boolean) => {
+    const aside = new Set(tagged?.artifacts);
+    const own = clusters.filter((one) => !aside.has(one));
+    const rest = { ...page, clusters: own, rows: rowsOf(own) };
+    const last = new Later();
+    const places = readPlaces(rest, hasTables ? tablesOn(rest) : NO_TABLES, own, pictures, last);
+    last.read();
+    return places();
+  };
+  const isCut = () => tagged !== undefined && read.sections.some(({ drafts }) => cutLines(drafts));
   const { source, sections } =
-    look === undefined || tagged === undefined
-      ? read
-      : look.reader.orderlyRead(read, (hasTables) => {
-          const aside = new Set(tagged.artifacts);
-          const own = clusters.filter((one) => !aside.has(one));
-          const rest = { ...page, clusters: own, rows: rowsOf(own) };
-          const last = new Later();
-          const places = readPlaces(
-            rest,
-            hasTables ? tablesOn(rest) : NO_TABLES,
-            own,
-            pictures,
-            last,
-          );
-          last.read();
-          return places();
-        });
+    look !== undefined && tagged !== undefined
+      ? look.reader.orderlyRead(read, byPlaces)
+      : isCut()
+        ? byPlaces(true)
+        : read;
 
   const text = (lines: readonly Line[]) => lines.map(textOfLine).join('\n');
   const leftOut = [
