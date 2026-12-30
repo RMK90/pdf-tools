@@ -81,11 +81,8 @@ const textXml = (text: string) =>
     .map((part) => (part === '' ? '' : `<w:t xml:space="preserve">${escaped(part)}</w:t>`))
     .join('<w:tab/>');
 
-export const pieceXml = ({ run, text, direction }: Piece, style: Look): string => {
-  const properties = runProperties({
-    ...lookProperties(run, style),
-    rtl: direction === 'rtl' ? mark('rtl') : '',
-  });
+/** A run of Word: its properties are those that the writer gives, and the text is tidied here. */
+export const pieceXml = ({ text, direction }: Piece, properties: string): string => {
   const isNumber = direction === 'ltr' && !/\p{L}/u.test(text);
   const own = textXml(isNumber ? asOneNumber(tidy(text)) : tidy(text));
   return own === '' ? '' : `<w:r>${properties}${own}</w:r>`;
@@ -98,36 +95,51 @@ export interface Segment {
   readonly runs: readonly Run[];
 }
 
-/** Neighbours that look the same are one run, and no spaces stand at the ends of the paragraph. */
-export function segmentsXml(
+/** What the runs of a paragraph become: neighbours that look the same are one, with no spaces at its ends. */
+export function arranged(
   segments: readonly Segment[],
   paragraph: Direction,
-  style: Look,
-): string {
+  looksAlike: (one: Run, other: Run) => boolean,
+): { readonly marks: string; readonly pieces: readonly Piece[] }[] {
   const trimmed = segments.map(({ marks, runs }, at) => {
     const started = at === 0 ? withoutEnd(runs, 'start') : [...runs];
     return { marks, runs: at === segments.length - 1 ? withoutEnd(started, 'end') : started };
   });
-  return trimmed
-    .map(({ marks, runs }) => {
-      const pieces: Piece[] = [];
-      for (const piece of directed(runs, paragraph)) {
-        const last = pieces.at(-1);
-        if (last !== undefined && isAlike(last, piece))
-          pieces[pieces.length - 1] = { ...last, text: last.text + piece.text };
-        else pieces.push(piece);
-      }
-      return marks + pieces.map((piece) => pieceXml(piece, style)).join('');
-    })
-    .join('');
+  return trimmed.map(({ marks, runs }) => {
+    const pieces: Piece[] = [];
+    for (const piece of directed(runs, paragraph)) {
+      const last = pieces.at(-1);
+      if (last?.direction === piece.direction && looksAlike(last.run, piece.run))
+        pieces[pieces.length - 1] = { ...last, text: last.text + piece.text };
+      else pieces.push(piece);
+    }
+    return { marks, pieces };
+  });
 }
 
-const isAlike = (one: Piece, other: Piece) =>
-  one.direction === other.direction &&
-  one.run.size === other.run.size &&
-  one.run.isBold === other.run.isBold &&
-  one.run.isItalic === other.run.isItalic &&
-  one.run.colour === other.run.colour;
+export const segmentsXml = (
+  segments: readonly Segment[],
+  paragraph: Direction,
+  style: Look,
+): string =>
+  arranged(segments, paragraph, isAlike)
+    .map(
+      ({ marks, pieces }) =>
+        marks +
+        pieces
+          .map((piece) => {
+            const rtl = piece.direction === 'rtl' ? mark('rtl') : '';
+            return pieceXml(piece, runProperties({ ...lookProperties(piece.run, style), rtl }));
+          })
+          .join(''),
+    )
+    .join('');
+
+const isAlike = (one: Run, other: Run) =>
+  one.size === other.size &&
+  one.isBold === other.isBold &&
+  one.isItalic === other.isItalic &&
+  one.colour === other.colour;
 
 /** Tabs stay: a row that is written as text can begin with an empty cell. */
 function withoutEnd(runs: readonly Run[], end: 'start' | 'end'): Run[] {

@@ -27,7 +27,7 @@ export interface Flow {
 }
 
 /** Where a page of the PDF begins, for whoever wants to compare the two. */
-const pageMark = (page: number) =>
+export const pageMark = (page: number) =>
   `<w:bookmarkStart w:id="${String(page)}" w:name="Page_${String(page + 1)}"/><w:bookmarkEnd w:id="${String(page)}"/>`;
 
 export function flowOf({ pages }: DocumentBlocks): Flow {

@@ -30,7 +30,21 @@ const inOrder =
     return all === '' ? '' : `<w:${element}>${all}</w:${element}>`;
   };
 
-const RUN = ['rFonts', 'b', 'bCs', 'i', 'iCs', 'color', 'sz', 'szCs', 'rtl', 'lang'] as const;
+const RUN = [
+  'rFonts',
+  'b',
+  'bCs',
+  'i',
+  'iCs',
+  'color',
+  'spacing',
+  'w',
+  'sz',
+  'szCs',
+  'u',
+  'rtl',
+  'lang',
+] as const;
 export const runProperties = inOrder('rPr', RUN);
 export type RunProperties = Parameters<typeof runProperties>[0];
 
@@ -38,7 +52,10 @@ export const paragraphProperties = inOrder('pPr', [
   'pStyle',
   'keepNext',
   'pageBreakBefore',
+  'widowControl',
   'numPr',
+  'pBdr',
+  'shd',
   'tabs',
   'bidi',
   'spacing',

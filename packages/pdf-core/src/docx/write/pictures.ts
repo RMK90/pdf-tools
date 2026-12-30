@@ -1,9 +1,9 @@
 import type { Direction, Picture, PictureBlock } from '@pdf-tools/reading';
 import { escaped } from './xml.ts';
 
-const DRAWING = 'http://schemas.openxmlformats.org/drawingml/2006';
+export const DRAWING = 'http://schemas.openxmlformats.org/drawingml/2006';
 /** Word measures pictures in 914,400ths of an inch. */
-const EMU = 12_700;
+export const EMU = 12_700;
 
 /** The pictures that the text has used, each as one part of the file, however often it shows. */
 export class Pictures {
@@ -29,11 +29,7 @@ export class Pictures {
     return (
       `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx ?? ''}" cy="${cy ?? ''}"/><wp:docPr id="${id}" name="${name}"${text}/>` +
       `<wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="${DRAWING}/main" noChangeAspect="1"/></wp:cNvGraphicFramePr>` +
-      `<a:graphic xmlns:a="${DRAWING}/main"><a:graphicData uri="${DRAWING}/picture"><pic:pic xmlns:pic="${DRAWING}/picture">` +
-      `<pic:nvPicPr><pic:cNvPr id="${id}" name="${name}"/><pic:cNvPicPr/></pic:nvPicPr>` +
-      `<pic:blipFill><a:blip r:embed="${link}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>` +
-      `<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx ?? ''}" cy="${cy ?? ''}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>` +
-      `</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`
+      `${graphicXml({ id, name, link, cx: cx ?? '', cy: cy ?? '' })}</wp:inline></w:drawing></w:r>`
     );
   }
 
@@ -48,6 +44,22 @@ export class Pictures {
     });
   }
 }
+
+interface Graphic {
+  readonly id: string;
+  readonly name: string;
+  /** The relationship that leads to its file. */
+  readonly link: string;
+  readonly cx: string;
+  readonly cy: string;
+}
+/** The picture itself, for one in a line and for one that is placed on the page. */
+export const graphicXml = ({ id, name, link, cx, cy }: Graphic): string =>
+  `<a:graphic xmlns:a="${DRAWING}/main"><a:graphicData uri="${DRAWING}/picture"><pic:pic xmlns:pic="${DRAWING}/picture">` +
+  `<pic:nvPicPr><pic:cNvPr id="${id}" name="${name}"/><pic:cNvPicPr/></pic:nvPicPr>` +
+  `<pic:blipFill><a:blip r:embed="${link}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>` +
+  `<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>` +
+  `</pic:pic></a:graphicData></a:graphic>`;
 
 /** A picture stands where it stood: in the middle, or at one of the sides. */
 export function sideOf(
