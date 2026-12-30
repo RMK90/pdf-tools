@@ -4,8 +4,8 @@ import type { LocalContent, Question } from '../types.ts';
 const scanned: Question = {
   question: 'Posso convertire un PDF scansionato?',
   answer:
-    'Non direttamente. Una scansione è la foto di una pagina e non ha testo da modificare. Vedi quali pagine sono così prima di iniziare.',
-  next: { text: 'Se il tuo PDF è una scansione, usa {page}.', tool: 'pdf-to-word/scan' },
+    'Sì. Spunta “Il mio PDF è una scansione” prima di scegliere il file. Le parole vengono lette dalle immagini, quindi controlla nomi e numeri.',
+  next: { text: "C'è anche una pagina solo per le scansioni: {page}", tool: 'pdf-to-word/scan' },
 };
 const further: Question = {
   question: 'Si può passare da PDF a Word gratis e senza registrazione?',
@@ -146,7 +146,7 @@ export const pdfToWord: LocalContent = {
       pages: 'Per le scansioni',
       choice: 'Il mio PDF è una scansione',
       choiceHint: 'Spuntalo prima di scegliere il file, per leggere il testo delle immagini.',
-      text: 'Le parole vengono lette dalle immagini, e le immagini stesse restano fuori.',
+      text: 'Le parole vengono lette dalle immagini, e le immagini non passano in Word.',
       willRead: 'Immagini. Il loro testo verrà letto.',
       tickFirst:
         'Per avere il loro testo, spunta “Il mio PDF è una scansione” e scegli di nuovo il file.',
@@ -155,7 +155,7 @@ export const pdfToWord: LocalContent = {
       read: 'Lette da immagini. Controlla tutti i nomi e i numeri.',
       unread: 'Difficili da leggere. Può mancare gran parte del testo.',
       notReached: 'Non lette, perché ti sei fermato. Restano immagini.',
-      withoutWords: "Qui non sono state trovate parole. Un'immagine resta un'immagine.",
+      withoutWords: 'Qui non sono state trovate parole. Le immagini restano come sono.',
       compared:
         'Il testo del documento Word è stato confrontato con il tuo PDF e con ciò che è stato letto dalle immagini.',
       noWords: "Nelle immagini non sono state trovate parole, quindi non c'è nulla da modificare.",
@@ -168,7 +168,7 @@ export const pdfToWord: LocalContent = {
         'Modifica in Word il testo di un PDF scansionato. Le parole vengono lette dalle immagini, in sette lingue. Gratis e senza caricare.',
       h1: 'Convertire un PDF scansionato in Word',
       intro:
-        "Ottieni un documento Word (.docx) da un PDF scansionato. L'OCR legge le parole dalle immagini, che diventano testo da modificare, in paragrafi, titoli ed elenchi. Prima non serve nessun altro strumento.",
+        'Ottieni il testo della tua scansione in un documento Word (.docx), con paragrafi, titoli ed elenchi. Non serve passare prima da un OCR.',
       howTo: [
         'Aspetta che la lingua sia pronta, poi scegli la scansione.',
         'Fai clic su Converti in Word.',
@@ -178,12 +178,12 @@ export const pdfToWord: LocalContent = {
         {
           question: 'Che cosa si perde di una scansione?',
           answer:
-            'Foto, loghi, timbri, firme e ciò che è scritto a mano: passano solo le parole stampate. I caratteri antichi o sfocati si leggono male, quindi controlla nomi e numeri.',
+            'Foto, loghi, timbri, firme e ciò che è scritto a mano: viene convertito solo il testo stampato. I caratteri antichi o sfocati si leggono male, quindi controlla nomi e numeri.',
         },
         {
           question: 'Le tabelle restano tabelle?',
           answer:
-            'A volte. Una tabella con colonne chiare può diventare una tabella di Word. Altre diventano righe con tabulazioni, e vedi su quali pagine.',
+            'A volte. Una tabella con colonne chiare può diventare una tabella di Word. Altre diventano righe con tabulazioni, e il risultato dice su quali pagine.',
         },
         {
           question: 'E se solo alcune pagine sono scansionate?',
@@ -198,15 +198,15 @@ export const pdfToWord: LocalContent = {
         {
           question: 'La mia scansione viene caricata su un server?',
           answer:
-            'No. Viene letta e convertita sul tuo dispositivo. Arriva solo la lingua, prima della scelta del file.',
+            'No. Viene letta e convertita sul tuo dispositivo. Si scaricano solo i dati della lingua, prima della scelta del file.',
         },
       ],
       goodToKnow: [
         'Le pagine difficili da leggere vengono indicate, così sai dove guardare per prima cosa.',
         'Se ti fermi a metà, le pagine già lette sono testo nel documento Word e le altre immagini.',
-        'Una pagina coricata non si può leggere. Ruotala prima con “Ruotare pagine”.',
+        'Una pagina girata di lato non si può leggere. Ruotala prima con “Ruotare pagine”.',
         "I segni delle vocali dell'arabo non vengono letti.",
-        'Intestazioni, piè di pagina e numeri di pagina restano fuori.',
+        'Intestazioni, piè di pagina e numeri di pagina non vengono inclusi.',
       ],
       details: {
         heading: 'Che cosa diventa una pagina scansionata',

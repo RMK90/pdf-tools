@@ -12,6 +12,12 @@ const SURE = 60;
 const SURE_OF_MORE = 40;
 /** With this many unsure ones, the page has digits that the second reading does not know. */
 const MOST = 0.5;
+/** Of one that drops a digit of the first, where its width says so. */
+const SURE_OF_LESS = 75;
+/** So many numbers that both readings agree on tell how wide a digit of the page is. */
+const AGREED = 4;
+/** A number so many times as wide as its digits has lost at least one. */
+const TOO_WIDE = 1.75;
 /** Around the number, in dots. Without paper around it the engine reads worse. */
 const PAPER = 12;
 const INK = 140;
@@ -32,7 +38,7 @@ export function withNumbersReadAgain(
   isSettled: (word: RawWord) => boolean = () => false,
 ): readonly RawLine[] {
   const boxes = lines.flatMap(({ words }) => words.map(boxOf));
-  const again = new Map<RawWord, ReturnType<ReadNumber>>();
+  const again = new Map<RawWord, ReturnType<ReadNumber> & { readonly shape: number }>();
   for (const { isLtr, words } of lines) {
     if (isLtr) continue;
     const tall = heights(words)[Math.floor(words.length / 2)] ?? 0;
@@ -40,26 +46,60 @@ export function withNumbersReadAgain(
       if (!isNumber(word.text) || isSettled(word)) continue;
       const own = boxOf(word);
       const others = boxes.filter((box) => box.some((side, at) => side !== own[at]));
-      again.set(
-        word,
-        read(cutOut(picture, slant, own, others, 0.4 * Math.max(tall, own[3] - own[1]))),
-      );
+      const high = own[3] - own[1];
+      const cut = cutOut(picture, slant, own, others, 0.4 * Math.max(tall, high));
+      again.set(word, { ...read(cut), shape: (own[2] - own[0]) / high });
     }
   }
   const unsure = [...again.values()].filter(({ confidence }) => confidence < SURE).length;
   if (unsure > again.size * MOST) return lines;
+  const agreed = [...again]
+    .filter(([{ text }, two]) => two.confidence >= SURE && digitsOf(text) === digitsOf(two.text))
+    .map(([{ text }, { shape }]) => shape / digitsWide(text))
+    .sort((a, b) => a - b);
+  /** How wide a digit is, for its height. */
+  const digit = agreed.length < AGREED ? undefined : agreed[Math.floor(agreed.length / 2)];
   const numbered = lines.map((line) => ({
     ...line,
-    words: line.words.map((word) => {
+    words: line.words.flatMap((word) => {
       const second = again.get(word);
-      const text = second && typedNumber(second.text);
-      if (second === undefined || text === undefined) return word;
-      if (second.confidence < (addsPoint(word.text, text) ? SURE_OF_MORE : SURE)) return word;
-      if (onlyLoses(word.text, text)) return word;
-      return { ...word, text, confidence: second.confidence };
+      if (second === undefined) return [word];
+      const text = typedNumber(second.text);
+      const wide = digit && second.shape / digit;
+      if (text !== undefined && isBetter(word.text, text, second.confidence, wide))
+        return [{ ...word, text, confidence: second.confidence }];
+      // A gap is better than the last digit of a number alone. A colon may stand apart from its number.
+      const hasLost = wide !== undefined && wide > TOO_WIDE * digitsWide(word.text);
+      return hasLost && !typedText(word.text).endsWith(':') ? [] : [word];
     }),
   }));
   return withItsCommas(numbered);
+}
+
+/** The width of a number in digits. The signs in it are narrow, but for the percent sign. */
+const digitsWide = (text: string) =>
+  Array.from(typedText(text)).reduce(
+    (sum, sign) => sum + (/\p{Nd}/u.test(sign) ? 1 : sign === '%' ? 1.6 : 0.5),
+    0,
+  );
+
+/** Whether the second reading takes the place of the first. "wide" is the width of the number, in digits. */
+function isBetter(first: string, second: string, sure: number, wide: number | undefined): boolean {
+  const off = (text: string) => (wide === undefined ? 0 : Math.abs(digitsWide(text) - wide));
+  const fits = off(second) < off(first);
+  const [before, after] = [digitsOf(first), digitsOf(second)];
+  if (onlyLoses(first, second))
+    return (
+      // A digit at an end is rather one that the second reading has not seen, and a 1 is narrow by itself.
+      fits &&
+      sure >= SURE_OF_LESS &&
+      before.length === after.length + 1 &&
+      before[0] === after[0] &&
+      before.at(-1) === after.at(-1) &&
+      ones(before) === ones(after)
+    );
+  const adds = after.length > before.length && onlyLoses(second, first);
+  return sure >= (addsPoint(first, second) || (adds && fits) ? SURE_OF_MORE : SURE);
 }
 
 /** Whether the second reading is a number with a point, and holds all digits of the first and more. */
@@ -68,6 +108,7 @@ function addsPoint(first: string, second: string): boolean {
   return digitsOf(second).length > digitsOf(first).length && onlyLoses(second, first);
 }
 const digitsOf = (text: string) => text.replaceAll(/\D/g, '');
+const ones = (digits: string) => digits.split('1').length;
 
 /** From here on, a page has commas in its numbers. */
 const COMMAS = 3;
@@ -95,10 +136,13 @@ const isNumber = (text: string) => /\p{Nd}/u.test(text) && !/\p{L}/u.test(typedT
 
 /**
  * Whether the second reading has nothing that the first has not. It can lose a digit too, or the point in
- * "2.6". A percent sign is new: the first reading takes it for digits, as in "9612.5" for "12.5%".
+ * "2.6". A percent sign is new: the first reading takes it for digits, as in "9612.5" for "12.5%". So is a
+ * point between the same digits, which the first reading often loses: "368" for "36.8".
  */
 function onlyLoses(first: string, second: string): boolean {
   if (second.includes('%')) return false;
+  const hasPoint = (text: string) => /\d[.,]\d/.test(text);
+  if (hasPoint(second) && !hasPoint(first) && digitsOf(first) === digitsOf(second)) return false;
   const wanted = second.replaceAll(/\D/g, '');
   let found = 0;
   for (const sign of first) if (sign === wanted[found]) found++;

@@ -33,6 +33,7 @@ export const pdfToExcel: LocalContent = {
         question: 'Puis-je convertir un PDF scanné ?',
         answer:
           'Pas directement. Un scan est une photo de la page, sans texte à convertir. Avant de commencer, vous voyez quelles pages sont des scans.',
+        next: { text: "Pour rendre d'abord le scan interrogeable, utilisez {page}.", tool: 'ocr' },
       },
       {
         question: 'Mon fichier est-il envoyé sur un serveur ?',

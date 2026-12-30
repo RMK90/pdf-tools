@@ -9,7 +9,7 @@ import { main } from './pages.mjs';
 const books = path.join(main, 'spike-files/ocr/openarabic');
 
 /** A picture as RGBA with the dots of the reader, from a page or an image drawn at a number of dots. */
-function rgba(pixmap) {
+export function rgba(pixmap) {
   const [width, height] = [pixmap.getWidth(), pixmap.getHeight()];
   const [stride, parts, from] = [
     pixmap.getStride(),

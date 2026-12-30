@@ -1,6 +1,6 @@
 # A scanned PDF to Word
 
-How `pdf-to-word` makes a Word file of a scan, for whoever changes it. Built in S41, on staging only. It joins two tools that have documents of their own: text recognition (`docs/tools/recognition.md`) and PDF to Word (`docs/tools/pdf-to-word.md`).
+How `pdf-to-word` makes a Word file of a scan, for whoever changes it. Built in S41, public since S43. It joins two tools that have documents of their own: text recognition (`docs/tools/recognition.md`) and PDF to Word (`docs/tools/pdf-to-word.md`).
 
 | What | Where |
 | --- | --- |
@@ -90,11 +90,11 @@ On poor Arabic pages the rule names more wrong headings than right ones, though 
 
 "Poor" is turned by 1.5 degrees, with ink that ran, grey paper and noise. No letter that was read is missing in the blocks, in any of the 250 pages. No page of the site quotes these numbers.
 
-## Not on the public site
+## Only in a build that reads scans
 
-`publishedTools` leaves out a page with `readsScans` as long as no tool of the build reads scans. With it go the choice, its sentences (`frameTexts`) and the recogniser (`__SCANS__`). `scripts/deploy/check-build.ts` looks for them in the finished build and refuses it. To publish, take `stagingOnly` from the tool `ocr` and from the page `scan`.
+`publishedTools` leaves out a page with `readsScans` as long as no tool of the build reads scans. With it go the choice, its sentences (`frameTexts`) and the recogniser (`__SCANS__`). `scripts/deploy/check-build.ts` looks for them in the finished build and refuses it. So if `ocr` ever waits on staging again (`stagingOnly`), all of this goes with it.
 
-On staging the page of the tool loads the code of the choice, two small scripts. No other tool loads anything of it, except `ocr`, which shares one of them.
+The page of the tool loads the code of the choice, two small scripts. No other tool loads anything of it, except `ocr`, which shares one of them.
 
 ## Tests
 
