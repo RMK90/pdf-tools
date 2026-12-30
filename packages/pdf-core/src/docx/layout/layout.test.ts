@@ -456,6 +456,14 @@ describe('tables', () => {
     expect(paragraphs(xml)[0]).toContain('w:after="320"');
   });
 
+  it('leaves no room above a text that stands below its own row in the PDF', () => {
+    const table = tableAt(120, 1);
+    const wrong = { ...table, rows: [[cell('a', 300, 72, 372), cell('b', 120, 372, 472)]] };
+    const xml = bodyOf(documentOf([page(0, [at(en.says('One'), 90), wrong])]));
+    expect(paragraphs(xml)[1]).toContain('<w:spacing w:line="240" w:lineRule="exact"/>');
+    expect(paragraphs(xml)[2]).toContain('w:before="70"');
+  });
+
   it('is one where it goes on over the end of a page', () => {
     const xml = bodyOf(
       documentOf([page(0, [tableAt(90, 2)]), page(1, [tableAt(90, 1, { continues: 'table' })])]),

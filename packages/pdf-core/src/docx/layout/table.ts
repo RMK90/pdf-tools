@@ -159,8 +159,11 @@ export function tableOf(
     if (cell !== undefined) {
       const ground = { boxes: look.fill === undefined ? [] : [cellBox(own, row)] };
       const tops = cell.blocks.flatMap((block) => boxOf(block)?.[1] ?? []);
-      // In the middle or at the bottom, Word finds the place itself.
-      if (vertical !== 'top' && tops.length > 0) flow.y = Math.max(flow.y, Math.min(...tops));
+      const first = tops.length === 0 ? flow.y : Math.min(...tops);
+      // In the middle or at the bottom, Word finds the place itself. A text below its own row belongs to
+      // rows that the PDF names otherwise than it draws them: with its room above, each would be a page high.
+      const isBelow = first > (edges[Math.min(row + own.rows, edges.length - 1)] ?? first);
+      if (vertical !== 'top' || isBelow) flow.y = Math.max(flow.y, first);
       hanging += blocksInto(flow, cell.blocks, inside, ground, shared, direction);
       if (vertical === 'bottom')
         flow.gap(flow.y + padding.bottom - (lines[row + own.rows] ?? 0) / 2);
