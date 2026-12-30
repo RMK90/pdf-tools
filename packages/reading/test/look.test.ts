@@ -369,6 +369,19 @@ describe('a table with lines between its rows only', () => {
     expect(table?.layout?.rowHeights.map(Math.round)).toEqual([40, 40, 40]);
     expect(document.pages[0]?.notes).toEqual([]);
   });
+
+  test('is none where a title would be cut by its columns, as over the lines of a chart', () => {
+    const title = line('aaaa bbbb cccc dddd eeee ffff gggg', 205, 20);
+    const lines = [240, 280, 320].flatMap((y, at) => [
+      ...line(`name${String(at)}`, y + 5),
+      ...line('aaaa bbbb cccc dddd', y + 5, 150),
+      ...line('eeee ffff', y + 20, 150),
+    ]);
+    const four = [200, 240, 280, 320, 360].map((y): Box => [0, y, 400, y + 1]);
+    expect(only(blocksOf(read(page([...title, ...lines], [], { rules: four }))), 'table')).toEqual(
+      [],
+    );
+  });
 });
 
 describe('tags', () => {
@@ -424,7 +437,7 @@ describe('tags', () => {
       });
     });
   }
-  const tableOf = (rows: readonly StyledLetter[][][][]) => {
+  const tableOf = (rows: readonly StyledLetter[][][][], shapes: Shape[] = []) => {
     const tags = tag(
       'Document',
       tag(
@@ -433,7 +446,7 @@ describe('tags', () => {
       ),
     );
     const letters = rows.flat(3);
-    const [table] = only(blocksOf(read(page(letters, [], { tags }))), 'table');
+    const [table] = only(blocksOf(read(page(letters, shapes, { tags }))), 'table');
     if (table === undefined) throw new Error('No table');
     return table;
   };
@@ -461,6 +474,23 @@ describe('tags', () => {
       '150x',
       '300x',
     ]);
+  });
+
+  test('an empty first column takes no room from the next, whose texts stay in it', () => {
+    const rows = Array.from({ length: 6 }, (_, at) => [
+      [],
+      [line(`name${String(at)}`, 200 + at * 20, 20)],
+      // A short head in the middle of its column.
+      [at === 0 ? line('hhhh', 200, 220) : line('kkkk llll mmmm nnnn', 200 + at * 20, 90)],
+    ]);
+    // Alone, and in a frame whose side could pass for that of the empty column.
+    const frame = [14, 290].map((left) => shade([left, 195, left + 1, 315], '224466'));
+    for (const table of [tableOf(rows), tableOf(rows, frame)]) {
+      expect(table.rows.map((cells) => cells.map(({ columnSpan }) => columnSpan))).toEqual(
+        rows.map(() => [1, 1, 1]),
+      );
+      expect(outsideOf(table)).toEqual([]);
+    }
   });
 
   test('a head with fewer cells than columns has each above the columns where it stands', () => {
@@ -595,10 +625,32 @@ describe('tags', () => {
     expect(document.pages[0]?.source).toBe('places');
   });
 
-  test('a text at the foot that stands before all others counts for each of them', () => {
+  test('a foot of the page that the tags name first comes last, and costs no table its rows', () => {
+    const foot = line('kkkk llll', 700);
+    const texts = [wide(200), wide(240), wide(280)];
+    // Close together, so that the places alone would not part them.
+    const rows = [320, 332, 344].map((top) => [line('name', top), line('value', top, 200)]);
+    const tags = tag(
+      'Document',
+      ...[foot, ...texts].map((letters) => tag('P', place(letters))),
+      tag('Table', ...rows.map((cells) => tag('TR', ...cells.map((one) => tag('TD', place(one)))))),
+    );
+    const document = read(page([...foot, ...texts.flat(), ...rows.flat(2)], [], { tags }));
+    expect(document.pages[0]?.source).toBe('tags');
+    expect(blocksOf(document).map(({ kind }) => kind)).toEqual([
+      ...['paragraph', 'paragraph', 'paragraph'],
+      ...['table', 'paragraph'],
+    ]);
+    expect(textOfBlock(blocksOf(document).at(-1) as Block)).toBe('kkkk llll');
+  });
+
+  test('a text at the foot that stands before most others counts for each of them', () => {
     const rows = Array.from({ length: 8 }, (_, at) => line('kkkk llll mmmm', 200 + at * 30));
     const foot = line('nnnn oooo', 460);
-    const tags = tag('Document', ...[foot, ...rows].map((letters) => tag('P', place(letters))));
+    const tags = tag(
+      'Document',
+      ...[...rows.slice(0, 1), foot, ...rows.slice(1)].map((letters) => tag('P', place(letters))),
+    );
     const document = read(page([...foot, ...rows.flat()], [], { tags }));
     expect(document.pages[0]?.source).toBe('places');
     expect(blocksOf(document).map(textOfBlock).at(-1)).toBe('nnnn oooo');

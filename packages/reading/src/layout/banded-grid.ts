@@ -1,5 +1,7 @@
+import type { Cluster } from '../clusters.ts';
 import type { Box } from '../letter.ts';
 import type { GridTable } from './grids.ts';
+import { isInk } from './lines.ts';
 import type { Banded } from './text-tables.ts';
 
 /**
@@ -7,7 +9,7 @@ import type { Banded } from './text-tables.ts';
  * and a cell of many lines would be one long line of a text with tabs.
  */
 export function asGrid({ box, rows, places }: Banded): GridTable | undefined {
-  if (places === undefined) return undefined;
+  if (places === undefined || rows.some(isCut)) return undefined;
   const [left, , right] = box;
   const { columns, ys } = places;
   // The first and the last column reach to the ends of the lines.
@@ -25,3 +27,22 @@ export function asGrid({ box, rows, places }: Banded): GridTable | undefined {
     ),
   };
 }
+
+/** In shares of the size: less room than this is between two words of one text. */
+const WORDS = 0.7;
+
+/** Whether a text runs from one cell into the next. The lines of a chart can pass for those of a table. */
+const isCut = (cells: readonly (readonly Cluster[])[]): boolean =>
+  cells.slice(1).some((next, at) => {
+    const own = (cells[at] ?? []).filter(isInk);
+    return next.some(
+      (one) =>
+        isInk(one) &&
+        own.some(
+          (other) =>
+            other.baseline === one.baseline &&
+            one.left - other.right < one.size * WORDS &&
+            one.left > other.left,
+        ),
+    );
+  });
