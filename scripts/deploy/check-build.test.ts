@@ -1,7 +1,7 @@
 import { loadSiteConfig, type SiteConfig } from '@pdf-tools/config';
 import { exampleProduction } from '@pdf-tools/config/example';
 import { toolContent } from '@pdf-tools/i18n';
-import { tools } from '@pdf-tools/tools';
+import { toolIcons, tools } from '@pdf-tools/tools';
 import { expect, test } from 'vitest';
 import { checkBuild, type BuiltFiles } from './check-build.ts';
 
@@ -80,6 +80,27 @@ test('refuses a tool on the public site that only staging may have', () => {
     // Published since D-123.
     expect(checkBuild(site, files, production)).not.toContain(expected);
   }
+});
+
+test('refuses the icon of a tool that is not published yet, and the page of all icons', () => {
+  const production = loadSiteConfig(exampleProduction);
+  const held = tools.map((one) =>
+    one.id === 'redact' ? { ...one, stagingOnly: true as const } : one,
+  );
+  const files = new Map([
+    ['en/index.html', `<path d="${toolIcons.redact.path}"></path>`],
+    ['assets/index.js', `[{path:\`${toolIcons.redact.path}\`}]`],
+    ['en/merge-pdf/index.html', `<path d="${toolIcons.merge.path}"></path>`],
+    ['en/tool-icons/index.html', ''],
+  ]);
+  const found = (config: SiteConfig) =>
+    checkBuild('shell', files, config, held).filter((one) => / icons?\b/.test(one));
+  expect(found(production)).toEqual([
+    'en/index.html has the icon of "redact", which is not published yet',
+    'assets/index.js has the icon of "redact", which is not published yet',
+    'en/tool-icons/index.html shows all icons, for staging alone',
+  ]);
+  expect(found(config)).toEqual([]);
 });
 
 test('refuses a page of a tool on the public site that only staging may have', () => {

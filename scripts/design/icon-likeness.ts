@@ -18,10 +18,7 @@ export async function likenessOf(
   const inks = await page.evaluate(
     ({ list, side }) =>
       list.map(({ path, solid }) => {
-        const canvas = document.createElement('canvas');
-        canvas.width = side;
-        canvas.height = side;
-        const context = canvas.getContext('2d');
+        const context = new OffscreenCanvas(side, side).getContext('2d');
         if (context === null) throw new Error('No canvas');
         context.scale(side / 24, side / 24);
         context.lineWidth = 2;

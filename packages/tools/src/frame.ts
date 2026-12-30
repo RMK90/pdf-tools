@@ -1,5 +1,6 @@
 import { locales, type Locale, type ToolContent, type ToolLabels } from '@pdf-tools/i18n';
 import { optionFields, type OptionField } from './fields.ts';
+import { iconOf, type ToolIcon } from './icons.ts';
 import type { IdPhotoStart, ToolDefinition, VariantDefinition } from './types.ts';
 
 /** What the tool frame knows about a tool. Plain data, written into its script by the build. */
@@ -14,6 +15,8 @@ export interface FrameTool extends Pick<
   readonly idPhotos?: Readonly<Record<string, IdPhotoStart & { readonly next: readonly string[] }>>;
   /** The pages that read scans, by variant id. With one, every page of the tool can. */
   readonly scans?: readonly string[];
+  /** Of a tool that another one leads to, for the button that does. */
+  readonly icon?: ToolIcon;
 }
 
 /** Option values as an exact-need page sets them. Checked against the schema by the registry. */
@@ -32,6 +35,12 @@ export function frameTools(
   tools: readonly ToolDefinition[],
   siteLocales: readonly Locale[],
 ): FrameTool[] {
+  const following = new Set(
+    tools.flatMap(({ next, variants = [] }) => [
+      ...next,
+      ...variants.flatMap((variant) => variant.next ?? []),
+    ]),
+  );
   return tools
     .filter((tool) => tool.tier === 1)
     .map(
@@ -79,6 +88,7 @@ export function frameTools(
         ...(readsScans(variants)
           ? { scans: variants.filter(isForScans).map((one) => one.id) }
           : {}),
+        ...(following.has(id) ? { icon: iconOf(id) } : {}),
       }),
     );
 }

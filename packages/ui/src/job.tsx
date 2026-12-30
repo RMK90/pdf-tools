@@ -1,7 +1,9 @@
 import { headingPieces, type ToolLabels } from '@pdf-tools/i18n/words';
 import type { Elsewhere, Thing } from '@pdf-tools/pdf-core';
 import { useId, useLayoutEffect, useRef } from 'preact/hooks';
+import type { FrameTool } from '@pdf-tools/tools';
 import { formatBytes, formatSaving } from './format.ts';
+import { ToolIcon } from './icon.tsx';
 import { CompareView } from './compare-view.tsx';
 import { CropReportView } from './crop-report.tsx';
 import { InspectedReportView, InspectRefusal } from './inspect-tool.tsx';
@@ -180,9 +182,13 @@ function GoOn({ onChange, onRestart }: GoOnProps) {
   );
 }
 
+interface OfferedTool extends Pick<FrameTool, 'id' | 'icon'> {
+  readonly name: string;
+}
+
 export interface NextTools {
   /** The tools that take what was made. */
-  readonly offered: () => readonly { readonly id: string; readonly name: string }[];
+  readonly offered: () => readonly OfferedTool[];
   readonly open: (id: string) => void;
 }
 
@@ -209,6 +215,7 @@ function GoOnWith({ next }: { next: NextTools }) {
               next.open(tool.id);
             }}
           >
+            {tool.icon !== undefined && <ToolIcon of={tool.icon} />}
             {tool.name}
           </button>
         ))}

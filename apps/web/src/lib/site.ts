@@ -301,11 +301,13 @@ export function relatedPages({ tool, locale }: Page): Page[] {
 }
 
 /** The group whose colours a page has: that of its tool, or of the tool that its tables serve. */
-export function groupOf({ tool, tablesOf }: Page): ToolGroup | undefined {
-  const own =
-    tool ??
-    tools.find(({ variants = [] }) => tablesOf !== undefined && variants.includes(tablesOf));
-  return own?.group;
+export const groupOf = (page: Page): ToolGroup | undefined => toolOf(page)?.group;
+
+/** The tool of a page, or the one that its tables serve. */
+export function toolOf({ tool, tablesOf }: Page): ToolDefinition | undefined {
+  return (
+    tool ?? tools.find(({ variants = [] }) => tablesOf !== undefined && variants.includes(tablesOf))
+  );
 }
 
 function toLocale(value: string): Locale {

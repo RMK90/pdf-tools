@@ -2,6 +2,7 @@ import type { ToolContent } from '@pdf-tools/i18n';
 import { expect, test } from 'vitest';
 import { z } from 'zod';
 import { frameTexts, frameTools } from './frame.ts';
+import { toolIcons } from './icons.ts';
 import { content, tool } from './test-fixtures.ts';
 
 test('gives the frame plain data: no schema and no texts', () => {
@@ -17,6 +18,18 @@ test('gives the frame plain data: no schema and no texts', () => {
     fields: [],
     variants: {},
   });
+});
+
+test('a tool that another one leads to has its icon, and no other tool has', () => {
+  const entries = frameTools(
+    [tool({ next: ['split'] }), tool({ id: 'split' }), tool({ id: 'rotate' })],
+    ['en', 'ar'],
+  );
+  expect(entries.map(({ id, icon }) => [id, icon])).toEqual([
+    ['merge', undefined],
+    ['split', toolIcons.split],
+    ['rotate', undefined],
+  ]);
 });
 
 test('an option shown only for a choice carries its condition', () => {

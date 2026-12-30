@@ -3,6 +3,7 @@ import { createTranslator, idPhotoWords } from '@pdf-tools/i18n';
 import type { Page, ToolGroup } from '@pdf-tools/tools';
 import { contentOf, searchTextOf, summaryOf, tablesPage } from '../lib/site.ts';
 import Icon from './Icon.astro';
+import ToolIcon from './ToolIcon.astro';
 
 interface Props {
   group: ToolGroup;
@@ -40,28 +41,39 @@ const { byCountry } = idPhotoWords[locale].tables;
         <li
           data-tool-card={page.id}
           data-search={searchTextOf(page)}
-          class="relative border-t border-(--color-border) py-3 ps-5 pe-14 hover:bg-(--color-surface-raised) has-[a:focus-visible]:outline-3 has-[a:focus-visible]:-outline-offset-3 has-[a:focus-visible]:outline-(--color-accent)"
+          class="relative flex gap-3 border-t border-(--color-border) py-3 ps-5 pe-14 hover:bg-(--color-surface-raised) has-[a:focus-visible]:outline-3 has-[a:focus-visible]:-outline-offset-3 has-[a:focus-visible]:outline-(--color-accent)"
         >
-          {/* The link covers the whole row, so that it can be chosen anywhere on it. */}
-          <a
-            href={encodeURI(page.path)}
-            class="font-semibold text-(--color-heading) after:absolute after:inset-0 focus-visible:outline-none"
-          >
-            {contentOf(page).h1}
-          </a>
-          <p class="text-sm text-(--color-text-muted)">{summaryOf(page)}</p>
-          {/* Above the link that covers the row. */}
-          {tables && (
-            <p class="text-sm">
-              <a
-                href={encodeURI(tables.path)}
-                data-tables
-                class="text-link relative z-1 inline-block min-h-6"
-              >
-                {byCountry}
-              </a>
-            </p>
+          {/* A page of a tool shows the drawing in the row of the tool itself. */}
+          {page.tool && (
+            <ToolIcon
+              tool={page.tool.id}
+              isDrawnFor={page.variant === undefined}
+              isCopy={page.variant !== undefined}
+              class="mt-0.5 size-5 text-(--group-text)"
+            />
           )}
+          <div class="min-w-0">
+            {/* The link covers the whole row, so that it can be chosen anywhere on it. */}
+            <a
+              href={encodeURI(page.path)}
+              class="font-semibold text-(--color-heading) after:absolute after:inset-0 focus-visible:outline-none"
+            >
+              {contentOf(page).h1}
+            </a>
+            <p class="text-sm text-(--color-text-muted)">{summaryOf(page)}</p>
+            {/* Above the link that covers the row. */}
+            {tables && (
+              <p class="text-sm">
+                <a
+                  href={encodeURI(tables.path)}
+                  data-tables
+                  class="text-link relative z-1 inline-block min-h-6"
+                >
+                  {byCountry}
+                </a>
+              </p>
+            )}
+          </div>
         </li>
       );
     })}
