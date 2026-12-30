@@ -523,6 +523,26 @@ describe('tables', () => {
     );
   });
 
+  it('has its edges between most of its texts, whatever a single one does', () => {
+    const table = tableAt(120, 4);
+    const row = (top: number, end = 302) => [cell('a', top, 72, end), cell('b', top, 272, 502)];
+    const rows = [row(120), row(140), row(160), row(180, 420)];
+    const xml = bodyOf(documentOf([page(0, [{ ...table, columns: [0.01, 0.99], rows }])]));
+    expect(xml).toContain('<w:gridCol w:w="4060"/><w:gridCol w:w="3940"/>');
+  });
+
+  it('leaves a text at its place on the page that does not stand in its cell there', () => {
+    const table = tableAt(120, 1);
+    const title = at(en.says('A title'), 60, { box: [200, 60, 320, 74], lineHeight: 14 });
+    const own = cell('b', 120, 372, 472);
+    const rows = [[cell('a', 120, 72, 372), { ...own, blocks: [title, ...own.blocks] }]];
+    const xml = bodyOf(documentOf([page(0, [at(en.says('One'), 90), { ...table, rows }])]));
+    const running = xml.replace(/<mc:AlternateContent.*?<\/mc:AlternateContent>/g, '');
+    expect(running).not.toContain('A title');
+    expect(xml).toContain('A title');
+    expect(xml).toContain(`<wp:posOffset>${String(60 * 12_700)}</wp:posOffset>`);
+  });
+
   it('leaves no room above a text that stands below its own row in the PDF', () => {
     const table = tableAt(120, 1);
     const wrong = { ...table, rows: [[cell('a', 300, 72, 372), cell('b', 120, 372, 472)]] };

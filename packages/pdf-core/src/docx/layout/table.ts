@@ -102,7 +102,7 @@ const OVER = 4;
 
 /**
  * The edges between the columns. The tags of a PDF can name others than it draws. The texts are drawn, so an
- * edge that lies in them goes between them, if there is such a place.
+ * edge that cuts through them goes to where it cuts the fewest.
  */
 function betweenTexts(
   grid: readonly (readonly Placed[])[],
@@ -110,27 +110,33 @@ function betweenTexts(
   box: Box,
   direction: Table['direction'],
 ): readonly number[] {
-  const nearest = sides.map(() => Infinity);
-  const farthest = sides.map(() => -Infinity);
-  for (const { cell, at, span } of grid.flat())
-    for (const block of cell?.blocks ?? []) {
+  const texts = grid.flat().flatMap(({ cell, at, span }) =>
+    (cell?.blocks ?? []).flatMap((block) => {
       const own = boxOf(block);
-      if (own === undefined) continue;
+      if (own === undefined) return [];
       const [near, far] =
         direction === 'rtl'
           ? [box[2] - own[2], box[2] - own[0]]
           : [own[0] - box[0], own[2] - box[0]];
-      nearest[at] = Math.min(nearest[at] ?? Infinity, near);
-      farthest[at + span] = Math.max(farthest[at + span] ?? -Infinity, far);
-    }
+      return [{ near, far, from: at, to: at + span }];
+    }),
+  );
   const own = sides.map((side, at) => {
     if (at === 0 || at === sides.length - 1) return side;
-    const before = Math.max(...farthest.slice(0, at + 1));
-    const after = Math.min(...nearest.slice(at));
-    const isBetween = side >= before - OVER && side <= after + OVER;
-    if (isBetween || before > after + OVER) return side;
-    if (!Number.isFinite(before)) return after;
-    return Number.isFinite(after) ? (before + after) / 2 : before;
+    const ends = texts.flatMap(({ to, far }) => (to <= at ? [far] : []));
+    const begins = texts.flatMap(({ from, near }) => (from >= at ? [near] : []));
+    const cutsAt = (place: number) =>
+      ends.filter((end) => end > place + OVER).length +
+      begins.filter((begin) => begin < place - OVER).length;
+    let [place, cuts] = [side, cutsAt(side)];
+    if (cuts === 0) return side;
+    for (const end of new Set(ends.map(Math.round))) {
+      const after = Math.min(...begins.filter((begin) => begin >= end));
+      const between = Number.isFinite(after) ? (end + after) / 2 : end;
+      const own = cutsAt(between);
+      if (own < cuts) [place, cuts] = [between, own];
+    }
+    return place;
   });
   return own.every((side, at) => at === 0 || side >= (own[at - 1] ?? 0)) ? own : sides;
 }
@@ -345,11 +351,41 @@ export function blocksInto(
   shared: Shared,
   direction: Table['direction'],
 ): string {
-  const { inFlow, apart } = arrange(blocks);
+  const outside = blocks.filter((block) => isOutside(block, frame));
+  const { inFlow, apart } = arrange(blocks.filter((block) => !outside.includes(block)));
   return (
     inOrder(flow, inFlow, frame, ground, shared, direction) +
-    apartFrom(apart, frame, ground, shared, direction)
+    apartFrom(apart, frame, ground, shared, direction) +
+    outside.map((block) => alone(block, frame, ground, shared, direction)).join('')
   );
+}
+
+/** Tags can put a text into a cell that stands elsewhere on the page. */
+function isOutside(block: Block, { left, right, isCell }: Frame): boolean {
+  if (isCell !== true || (block.kind !== 'paragraph' && block.kind !== 'heading')) return false;
+  const box = block.layout?.box;
+  if (box === undefined) return false;
+  const most = Math.max(3 * OVER, (box[2] - box[0]) / 4);
+  return left - box[0] > most || box[2] - right > most;
+}
+
+/** A text at its place, with nothing of what it is said to stand in. */
+function alone(
+  block: Block,
+  cell: Frame,
+  ground: Ground,
+  shared: Shared,
+  direction: Table['direction'],
+): string {
+  if ((block.kind !== 'paragraph' && block.kind !== 'heading') || block.layout === undefined)
+    return '';
+  const { layout } = block;
+  const [left, , right] = layout.box;
+  const moved = block.direction === 'rtl' ? right - cell.to : cell.from - left;
+  const tabs = layout.tabs.map((tab) => ({ ...tab, at: tab.at + moved }));
+  const own = { ...layout, indentStart: Math.max(0, -layout.firstLine), indentEnd: 0, tabs };
+  const frame: Frame = { left, right, from: left, to: right };
+  return apartFrom([{ ...block, layout: own }], frame, ground, shared, direction);
 }
 
 /** What cannot stand in the running text: each at its place on the page. */
