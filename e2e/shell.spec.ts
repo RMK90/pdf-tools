@@ -197,8 +197,13 @@ for (const home of homes) {
     }
 
     await field.fill(words.other);
-    await expect(names).toHaveText([h1('protect'), h1('unlock')]);
-    await expect(status).toHaveText(t('search.found', { count: 2 }));
+    // The tools for ZIP files know passwords too, where the site has them. The German word is another one.
+    const zips = ['zip', 'unzip'].filter(
+      (id) =>
+        home.locale !== 'de' && pages.some((page) => page.id === id && page.locale === home.locale),
+    );
+    await expect(names).toHaveText(['protect', 'unlock', ...zips].map(h1));
+    await expect(status).toHaveText(t('search.found', { count: 2 + zips.length }));
 
     await field.fill(words.none);
     await expect(rows).toHaveCount(0);
