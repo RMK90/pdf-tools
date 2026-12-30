@@ -10,6 +10,7 @@ import {
   withDots,
 } from '@pdf-tools/reading';
 import { documentBlocks } from '../blocks/index.ts';
+import type { KeepsLayout } from '../blocks/layout.ts';
 import type { OnProgress } from '../engine.ts';
 import { PagesSeen, seenIn } from './look.ts';
 import { checkDocxFile } from './read/check.ts';
@@ -22,6 +23,7 @@ const READING = 0.95;
 
 /** What keeps the layout of the pages. Apart, since most builds have the text alone ("more-layout.ts"). */
 export interface LayoutKeeper {
+  readonly reads: KeepsLayout;
   readonly write: (document: DocumentBlocks, shelf: PictureShelf) => Blob;
 }
 
@@ -68,7 +70,7 @@ export async function toWord(
         );
       },
       recognised: partsOfRecognised([...read.values()]),
-      keepsLayout: layout !== undefined,
+      ...(layout === undefined ? {} : { layout: layout.reads }),
       putAside(number, bytes) {
         shelf.set(number, {
           file: new Blob([bytes as Uint8Array<ArrayBuffer>]),

@@ -6,8 +6,7 @@ import type { Block, DocumentBlocks, FontFacts, PageNote, Picture, Table } from 
 import { documentOf } from './document.ts';
 import { loosePage, uprightPage, type LoosePage, type UprightPage } from './page.ts';
 import type { PageParts } from './parts.ts';
-import { forLayout } from './for-layout.ts';
-import { withLayout } from './with-layout.ts';
+import type { LayoutReader } from './layout-reader.ts';
 
 export { partsOfRecognised, withDots } from './recognised.ts';
 export type {
@@ -24,8 +23,11 @@ export type {
 const NEAR = 2;
 
 export interface ReaderOptions {
-  /** Also how it looks, see "PageLayout". Its letters need to say it, and its pages their shapes. */
-  readonly keepsLayout?: boolean;
+  /**
+   * "layoutReader", for whoever also wants to know how it looks ("PageLayout"). The letters need to say it
+   * then, and the pages their shapes.
+   */
+  readonly layout?: LayoutReader;
 }
 
 /** The pages of one file, in order. Only a few of them are kept at a time. */
@@ -45,15 +47,15 @@ export class BlocksReader {
   readonly #window: UprightPage[] = [];
   /** The number of the first page in the window. */
   #first = 0;
-  readonly #keepsLayout: boolean;
+  readonly #layout: LayoutReader | undefined;
 
-  constructor({ keepsLayout = false }: ReaderOptions = {}) {
-    this.#keepsLayout = keepsLayout;
+  constructor({ layout }: ReaderOptions = {}) {
+    this.#layout = layout;
   }
 
   /** The next page. It is read once those after it are known. */
   add(parts: PageParts): void {
-    this.#window.push(uprightPage(this.#keepsLayout ? forLayout(parts) : parts));
+    this.#window.push(uprightPage(parts, this.#layout));
     if (this.#first + this.#window.length - this.#loose.length > NEAR) this.#finish();
     if (this.#window.length > NEAR * 2) {
       this.#window.shift();
@@ -68,7 +70,7 @@ export class BlocksReader {
   ): DocumentBlocks {
     while (this.#loose.length < this.#first + this.#window.length) this.#finish();
     const document = documentOf(this.#loose, pictures);
-    return this.#keepsLayout ? withLayout(document, this.#loose, fonts) : document;
+    return this.#layout?.withLayout(document, this.#loose, fonts) ?? document;
   }
 
   /** What is known of the pages that were read so far: their tables, and what to tell a person. */

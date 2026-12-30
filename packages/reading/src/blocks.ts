@@ -148,6 +148,11 @@ export interface TextLayout {
   /** From one baseline to the next. With one line, what its font asks for. */
   readonly lineHeight: number;
   readonly lines: number;
+  /**
+   * How much of the text of its runs, in code units, comes before the end of each line but the last. A space
+   * between two lines counts to the first. Undefined where nobody can say.
+   */
+  readonly lineEnds?: readonly number[];
   /** One for each tab in its runs, where the text after it stands, from the start of the column. */
   readonly tabs: readonly TabStop[];
   /** The shade behind it, and the lines around it, if it is no table. */
@@ -311,6 +316,63 @@ export function textOfBlock(block: Block): string {
 
 const textOfRuns = ({ runs }: Text): string => runs.map(({ text }) => text).join('');
 
+/** The headers and footers of a page as they read on that page, with its own number in them. */
+export function textOfFurniture(
+  { layout }: Pick<PageBlocks, 'layout'>,
+  { furniture }: Pick<DocumentBlocks, 'furniture'>,
+): readonly { readonly why: Furniture['why']; readonly text: string }[] {
+  return [layout?.header, layout?.footer].flatMap((number) => {
+    const own = number === undefined ? undefined : furniture?.get(number);
+    if (own === undefined) return [];
+    const blocks = own.blocks.map((block): Block => {
+      if (block.kind !== 'paragraph' && block.kind !== 'heading') return block;
+      const runs = block.runs.map((run) =>
+        run.field === 'page' && layout?.number !== undefined
+          ? { ...run, text: numberAs(layout.number, run.text) }
+          : run,
+      );
+      return { ...block, runs };
+    });
+    return [{ why: own.why, text: blocks.map(textOfBlock).join('\n') }];
+  });
+}
+
+/**
+ * The number of a page as the page writes it. "like" is how another page writes its own: "01" says that a zero
+ * stands before the "2" too.
+ */
+function numberAs({ value, style }: NonNullable<PageLayout['number']>, like: string): string {
+  if (style === 'decimal' || style === 'arabic-indic') {
+    const digits = String(value).padStart(/^[0٠۰]/.test(like) ? like.length : 0, '0');
+    if (style === 'decimal') return digits;
+    const zero = /[\u06F0-\u06F9]/.test(like) ? 0x06f0 : 0x0660;
+    return Array.from(digits, (digit) => String.fromCodePoint(zero + Number(digit))).join('');
+  }
+  let [left, text] = [value, ''];
+  for (const [sign, worth] of ROMAN)
+    while (left >= worth) [left, text] = [left - worth, text + sign];
+  return style === 'I' ? text.toUpperCase() : text;
+}
+const ROMAN = [
+  ...([
+    ['m', 1000],
+    ['cm', 900],
+    ['d', 500],
+    ['cd', 400],
+    ['c', 100],
+    ['xc', 90],
+  ] as const),
+  ...([
+    ['l', 50],
+    ['xl', 40],
+    ['x', 10],
+    ['ix', 9],
+    ['v', 5],
+    ['iv', 4],
+    ['i', 1],
+  ] as const),
+];
+
 /** What breaks this contract, in words for a developer. None of it quotes the text. */
 export function blocksProblems({ pages, pictures, fonts, furniture }: DocumentBlocks): string[] {
   const problems: string[] = [];
@@ -333,6 +395,14 @@ export function blocksProblems({ pages, pictures, fonts, furniture }: DocumentBl
     const isRising = layout.tabs.every(
       (stop, nth) => stop.at > (layout.tabs[nth - 1]?.at ?? -Infinity),
     );
+    const length = runs.reduce((sum, { text }) => sum + text.length, 0);
+    const { lineEnds } = layout;
+    if (
+      lineEnds !== undefined &&
+      (lineEnds.length !== lines - 1 ||
+        !lineEnds.every((end, nth) => end > (lineEnds[nth - 1] ?? 0) && end < length))
+    )
+      problems.push(`${at}: line ends`);
     if (layout.tabs.length !== wanted || !isRising) problems.push(`${at}: tabs`);
     checkColour(at, layout.fill);
     checkBorders(at, layout.borders);

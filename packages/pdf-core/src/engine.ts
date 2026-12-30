@@ -246,8 +246,15 @@ export interface Engine {
     recognised: RecognisedText,
     onProgress?: OnProgress,
   ) => TextLayer;
-  /** Headings, paragraphs, lists, tables and pictures of every page (docs/tools/pdf-to-blocks.md). */
-  readonly documentBlocks: (id: DocumentId, onProgress?: OnProgress) => DocumentBlocks;
+  /**
+   * Headings, paragraphs, lists, tables and pictures of every page, and how they look if that is wanted
+   * (docs/tools/pdf-to-blocks.md).
+   */
+  readonly documentBlocks: (
+    id: DocumentId,
+    keepsLayout?: boolean,
+    onProgress?: OnProgress,
+  ) => DocumentBlocks;
   /** What a Word file would not have, on the pages from one on, for about so many milliseconds. */
   readonly lookForWord: (id: DocumentId, from: number, time: number) => WordLook;
   /** Which of these pages no repair of Arabic makes readable. Changes nothing. */

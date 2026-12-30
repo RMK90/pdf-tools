@@ -19,7 +19,7 @@ import {
  */
 export function forLayout(parts: PageParts): PageParts {
   const level = levelled(parts);
-  return { ...level, shapes: level.shapes ?? [], letters: withUnderlines(level) };
+  return { ...level, ...withUnderlines(level) };
 }
 
 /** Text that runs up or down on most of a page makes a page that lies on its side. */
@@ -100,7 +100,20 @@ const OUT = 0.5;
 /** In points. */
 const THIN = 2.5;
 
-function withUnderlines({ letters, shapes = [] }: PageParts): StyledLetter[] {
+/** The lines under words become a look of their letters, and are no lines of the page any more. */
+function withUnderlines({ letters, shapes = [] }: PageParts): {
+  readonly letters: StyledLetter[];
+  readonly shapes: readonly Shape[];
+} {
+  const upright = shapes.filter(
+    ({ box: [left, top, right, bottom] }) => right - left <= THIN * 2 && bottom - top > THIN * 2,
+  );
+  const isPartOfNet = ([left, top, right, bottom]: Box) =>
+    upright.some(
+      ({ box }) =>
+        box[0] < right + 1 && box[2] > left - 1 && box[1] < bottom + 1 && box[3] > top - 1,
+    );
+  const gone = new Set<Shape>();
   const byLine = new Map<number, number[]>();
   for (const [at, { baseline, turn }] of letters.entries()) {
     if (turn !== 0) continue;
@@ -110,7 +123,8 @@ function withUnderlines({ letters, shapes = [] }: PageParts): StyledLetter[] {
     else same.push(at);
   }
   const under = new Set<number>();
-  for (const { box } of shapes) {
+  for (const shape of shapes) {
+    const { box } = shape;
     const [left, top, right, bottom] = box;
     const y = (top + bottom) / 2;
     if (bottom - top > THIN * 2 || right - left < 3) continue;
@@ -133,15 +147,18 @@ function withUnderlines({ letters, shapes = [] }: PageParts): StyledLetter[] {
       Math.max(...inked.map((one) => one.right)),
     ];
     // The line of a table is longer than its words.
-    if (from - left < size * OUT && right - to < size * OUT) for (const at of own) under.add(at);
+    if (from - left >= size * OUT || right - to >= size * OUT || isPartOfNet(box)) continue;
+    gone.add(shape);
+    for (const at of own) under.add(at);
   }
   const underlined = new Map<number | undefined, LetterLook>();
-  return letters.map((letter, at) => {
+  const looked = letters.map((letter, at) => {
     const look = letter.look ?? PLAIN;
     if (!under.has(at)) return letter.look === undefined ? { ...letter, look } : letter;
     const own = underlined.get(look.font) ?? { ...look, isUnderlined: true };
     underlined.set(look.font, own);
     return { ...letter, look: own };
   });
+  return { letters: looked, shapes: shapes.filter((shape) => !gone.has(shape)) };
 }
 const PLAIN: LetterLook = {};

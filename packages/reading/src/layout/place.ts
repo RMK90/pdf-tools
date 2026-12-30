@@ -58,6 +58,7 @@ export function placedIn<B extends Block | Cell['blocks'][number]>(
       box: box.map(round) as unknown as Box,
       ...places,
       ...{ before, after: 0, lineHeight: round(lineHeight), lines: loose.lines },
+      ...(loose.lineEnds === undefined ? {} : { lineEnds: loose.lineEnds }),
       ...(loose.fill === undefined ? {} : { fill: loose.fill }),
       ...(loose.borders === undefined ? {} : { borders: loose.borders }),
     };

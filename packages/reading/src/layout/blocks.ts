@@ -30,8 +30,8 @@ export function blockOf(draft: TextDraft): Heading | Paragraph | Item | undefine
   const direction = directionOf(isRtl);
   const align = alignOf(draft, isRtl);
   const isPlaced = isPlacedText(lines);
-  const layoutOf = ({ tabs }: Pick<ReturnType<typeof textOfLines>, 'tabs'>) =>
-    isPlaced ? { layout: looseText(lines, tabs) } : {};
+  const layoutOf = (own: ReturnType<typeof textOfLines>) =>
+    isPlaced ? { layout: looseText(lines, own) } : {};
   if (says === 'heading') {
     const own = textOfLines(lines, direction);
     const { runs } = own;
@@ -40,7 +40,8 @@ export function blockOf(draft: TextDraft): Heading | Paragraph | Item | undefine
       : { kind: 'heading', direction, align, runs, level: levelFrom(level), ...layoutOf(own) };
   }
   if (label !== undefined && says !== 'paragraph') {
-    const { runs, tabs, first: text } = textOfLines(lines, direction, leave);
+    const own = textOfLines(lines, direction, leave);
+    const { runs, first: text } = own;
     if (runs.length > 0)
       return {
         kind: 'item',
@@ -53,7 +54,7 @@ export function blockOf(draft: TextDraft): Heading | Paragraph | Item | undefine
         size: first.size,
         ...(isPlaced && text !== undefined
           ? {
-              layout: looseText(lines, tabs, boxOf(text)),
+              layout: looseText(lines, own, boxOf(text)),
               labelRun: labelRunOf(lettersIn(first), plainLabel(label), direction),
             }
           : {}),

@@ -1,14 +1,16 @@
-import type { Furniture, PageLayout, PictureBlock, Rule, Run } from '../blocks.ts';
+import type { Furniture, LeftOut, PageLayout, PictureBlock, Rule, Run } from '../blocks.ts';
+import type { Cluster } from '../clusters.ts';
 import type { Row } from '../lines.ts';
 import type { Box } from '../letter.ts';
 import type { LooseBlock } from './blocks.ts';
 import { blockOf } from './blocks.ts';
-import { round, type DrawnLine } from './ground.ts';
+import { round, type DrawnLine, type Ground } from './ground.ts';
 import { isInk, type Line } from './lines.ts';
 import { looseOf } from './loose-text.ts';
-import type { UprightPage } from './page.ts';
-import { around, mostCommon, sizeKey } from './parts.ts';
+import { edgeAt, type UprightPage } from './page.ts';
+import { around, boxOf, mostCommon, sizeKey } from './parts.ts';
 import { textOfRuns } from './runs.ts';
+import { pictureBlock } from './tables.ts';
 
 /**
  * What stands at the top and at the foot of the pages: found on each page while it is read, and compared over
@@ -37,15 +39,17 @@ function zoneOf([, top, , bottom]: Box, height: number, share: number): Why | un
   return top > height * (1 - share) ? 'footer' : undefined;
 }
 
+export interface Drawn {
+  readonly pictures: readonly (UprightPage['pictures'][number] & { readonly why: Why })[];
+  readonly lines: readonly (DrawnLine & { readonly why: Why })[];
+}
+
 /** Pictures and lines that come again at the same place on a page near this one. */
 export function drawnAgain(
   page: UprightPage,
   near: readonly UprightPage[],
   tables: readonly Box[],
-): {
-  readonly pictures: readonly (UprightPage['pictures'][number] & { readonly why: Why })[];
-  readonly lines: readonly (DrawnLine & { readonly why: Why })[];
-} {
+): Drawn {
   const { height } = page.parts;
   const pictures = page.pictures.flatMap((picture) => {
     const why = zoneOf(picture.box, height, ZONE.picture);
@@ -56,7 +60,7 @@ export function drawnAgain(
     );
     return why !== undefined && isAgain ? [{ ...picture, why }] : [];
   });
-  const lines = (page.ground?.lines ?? []).flatMap((line) => {
+  const lines = (page.look?.ground.lines ?? []).flatMap((line) => {
     const why = zoneOf(boxOfLine(line), height, ZONE.line);
     if (why === undefined || !line.isAcross || line.to - line.from < 20) return [];
     // A table that goes on over pages begins at the same place on each.
@@ -65,14 +69,62 @@ export function drawnAgain(
         line.at > top - 3 && line.at < bottom + 3 && line.from < right && line.to > left,
     );
     const isAgain = near.some((other) =>
-      other.ground?.lines.some((own) => own.isAcross && isSameBox(boxOfLine(own), boxOfLine(line))),
+      other.look?.ground.lines.some(
+        (own) => own.isAcross && isSameBox(boxOfLine(own), boxOfLine(line)),
+      ),
     );
     return isAgain && !isInTable ? [{ ...line, why }] : [];
   });
   return { pictures, lines };
 }
 
-const boxOfLine = ({ isAcross, at, from, to }: DrawnLine): Box =>
+/**
+ * What is drawn in the header and the footer of a page: nothing of the text stands between it and the edge of
+ * the page. What stands at their height belongs to them, also if no other page has it.
+ */
+export function drawnAtEdges(
+  { pictures, lines }: Drawn,
+  page: UprightPage,
+  edges: readonly { readonly box: Box; readonly why: Why }[],
+  body: readonly Box[],
+): Drawn {
+  const first = Math.min(...body.map(([, top]) => top));
+  const last = Math.max(...body.map(([, , , bottom]) => bottom));
+  const isOut = ([, top, , bottom]: Box, why: Why) =>
+    why === 'header' ? bottom < first + 1 : top > last - 1;
+  const own = {
+    pictures: pictures.filter(({ box, why }) => isOut(box, why)),
+    lines: lines.filter((line) => isOut(boxOfLine(line), line.why)),
+  };
+  const known = [
+    ...edges,
+    ...own.pictures,
+    ...own.lines.map((line) => ({ box: boxOfLine(line), why: line.why })),
+  ];
+  const low = Math.max(...known.filter(({ why }) => why === 'header').map(({ box }) => box[3]));
+  const high = Math.min(...known.filter(({ why }) => why === 'footer').map(({ box }) => box[1]));
+  const whyOf = (box: Box): Why | undefined =>
+    box[3] < low + 3 && isOut(box, 'header')
+      ? 'header'
+      : box[1] > high - 3 && isOut(box, 'footer')
+        ? 'footer'
+        : undefined;
+  const isSameLine = (one: DrawnLine) => (other: DrawnLine) =>
+    one.at === other.at && one.from === other.from;
+  return {
+    pictures: page.pictures.flatMap((picture) => {
+      const why = own.pictures.find((one) => one.own === picture.own)?.why ?? whyOf(picture.box);
+      return why === undefined ? [] : [{ ...picture, why }];
+    }),
+    lines: (page.look?.ground.lines ?? []).flatMap((line) => {
+      if (!line.isAcross || line.to - line.from < 20) return [];
+      const why = own.lines.find(isSameLine(line))?.why ?? whyOf(boxOfLine(line));
+      return why === undefined ? [] : [{ ...line, why }];
+    }),
+  };
+}
+
+export const boxOfLine = ({ isAcross, at, from, to }: DrawnLine): Box =>
   isAcross ? [from, at, to, at] : [at, from, at, to];
 
 export const ruleOf = (line: DrawnLine): Rule => ({
@@ -119,7 +171,7 @@ export function trueEdges<T extends { readonly row: Row; readonly why: Why }>(
   });
 }
 
-export function furnitureOf(
+function furnitureOf(
   why: Why,
   lines: readonly Line[],
   pictures: readonly PictureBlock[],
@@ -155,6 +207,52 @@ export function furnitureOf(
   return all.length === 0
     ? undefined
     : { why, blocks: all.map(({ block }) => block), box: around(all.map(({ box }) => box)) };
+}
+
+/** What stands in the header and the footer of a page: lines of text, and what is drawn there. */
+export function furnitureHere(
+  ground: Ground,
+  lines: readonly { readonly line: Line; readonly why: LeftOut['why'] }[],
+  drawn: Drawn,
+): PageFurniture {
+  ground.use((line) => drawn.lines.some((one) => one.at === line.at && one.from === line.from));
+  const [header, footer] = (['header', 'footer'] as const).map((why) =>
+    furnitureOf(
+      why,
+      lines.flatMap((one) => (one.why === why ? [one.line] : [])),
+      drawn.pictures
+        .filter((one) => one.why === why)
+        .map((one): PictureBlock => pictureBlock(one.own)),
+      drawn.lines.filter((one) => one.why === why).map(ruleOf),
+      (area) => ground.fillAt(area),
+    ),
+  );
+  return {
+    ...(header === undefined ? {} : { header }),
+    ...(footer === undefined ? {} : { footer }),
+  };
+}
+
+/** The lines of text that a header or a footer has, and all others. */
+export function edgesAndBody(
+  { rows, box }: UprightPage,
+  edge: readonly { readonly row: Row; readonly why: LeftOut['why'] }[],
+  artifacts: readonly Cluster[],
+) {
+  const known = new Map(edge.map(({ row, why }) => [row, why]));
+  const aside = new Set(artifacts.map(({ letter }) => letter));
+  const edges: { box: Box; why: 'header' | 'footer' }[] = [];
+  const body: Box[] = [];
+  for (const row of rows) {
+    const inked = row.flat().filter(isInk);
+    if (inked.length === 0) continue;
+    const own = around(inked.map(boxOf));
+    const isAside = inked.every(({ letter }) => aside.has(letter));
+    const why = known.get(row) ?? (isAside ? edgeAt(own[1], box) : undefined);
+    if (why === 'header' || why === 'footer') edges.push({ box: own, why });
+    else body.push(own);
+  }
+  return [edges, body] as const;
 }
 
 /* ---- Over all pages ---- */
@@ -270,8 +368,12 @@ export function withFields(pages: readonly PageFurniture[]): {
             blocks: furniture.blocks.map((block) => {
               if (block.kind !== 'paragraph') return block;
               const fields = mark(textOfRuns(block.runs), page);
-              for (const [{ value, style }, field] of fields)
+              for (const [token, field] of fields) {
+                const { value, style } = token;
                 if (field === 'page') numbers[page] ??= { value, style };
+                // Another number that goes up with the pages, such as one that counts from the chapter.
+                if (field === 'page' && numbers[page]?.value !== value) fields.delete(token);
+              }
               return fields.size === 0 ? block : { ...block, runs: parted(block.runs, fields) };
             }),
           };

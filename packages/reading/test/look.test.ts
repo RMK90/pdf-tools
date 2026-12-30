@@ -1,0 +1,261 @@
+import { describe, expect, test } from 'vitest';
+import {
+  blocksProblems,
+  layoutReader,
+  readBlocks,
+  textOfBlock,
+  textOfFurniture,
+  type Block,
+  type DocumentBlocks,
+  type PageParts,
+  type Shape,
+  type StyledLetter,
+} from '../src/index.ts';
+import { line as plainLine, page as plainPage, type Box } from './pages.ts';
+
+/** The same pages as in the other tests, read with their layout. */
+const line = (
+  text: string,
+  top: number,
+  from = 0,
+  isRtl = false,
+  look: Partial<StyledLetter> = {},
+) => plainLine(text, top, from, isRtl, { look: { font: 0 }, ...look });
+const page = (letters: StyledLetter[], shapes: Shape[] = [], more: Partial<PageParts> = {}) =>
+  plainPage(letters, { shapes, ...more });
+const PICTURE = { type: 'image/png', bytes: new Uint8Array([1]), width: 1, height: 1 } as const;
+const FONT = { name: 'Plain', isSerif: false, isMono: false, widths: new Map<string, number>() };
+function read(...pages: PageParts[]): DocumentBlocks {
+  const document = readBlocks(pages, new Map([[0, PICTURE]]), {
+    layout: layoutReader,
+    fonts: new Map([[0, FONT]]),
+  });
+  expect(blocksProblems(document)).toEqual([]);
+  return document;
+}
+const blocksOf = (document: DocumentBlocks, at = 0): Block[] =>
+  document.pages[at]?.sections.flatMap(({ blocks }) => [...blocks]) ?? [];
+const only = <K extends Block['kind']>(blocks: readonly Block[], kind: K) =>
+  blocks.filter((block): block is Extract<Block, { kind: K }> => block.kind === kind);
+
+const shade = (box: Box, colour: string): Shape => ({
+  box,
+  colour,
+  isLine: false,
+  isRectangle: true,
+  picturesBefore: 0,
+});
+/** A stroke of a line: its box is twice as thick as it is. */
+const stroke = (left: number, right: number, at: number, width = 1): Shape => ({
+  box: [left - width, at - width, right + width, at + width],
+  colour: '224466',
+  isLine: true,
+  isRectangle: true,
+  picturesBefore: 0,
+});
+const WIDE = 'aaaa bbbb cccc dddd eeee ffff gggg hhhh';
+const wide = (top: number, from = 0) => line(WIDE, top, from);
+const body = (top: number, from = 0) => [
+  ...wide(top, from),
+  ...wide(top + 14, from),
+  ...wide(top + 28, from),
+  ...line('iiii.', top + 42, from),
+];
+
+describe('a paragraph', () => {
+  test('says where it stands, how high its lines are and how far it is from the one before', () => {
+    const [first, second] = only(
+      blocksOf(read(page([...body(200), ...line('kkkk llll', 270, 20)]))),
+      'paragraph',
+    );
+    expect(first?.layout).toMatchObject({ lineHeight: 14, lines: 4, indentStart: 0, firstLine: 0 });
+    // The first baseline is at 208, and stands at four fifths of the line.
+    expect(first?.layout?.box[1]).toBeCloseTo(208 - 0.8 * 14, 1);
+    expect(first?.layout?.box[3]).toBeCloseTo(250 + 0.2 * 14, 1);
+    expect(second?.layout?.lines).toBe(1);
+    const [above, below] = [first?.layout, second?.layout];
+    expect(below?.before).toBeCloseTo((below?.box[1] ?? 0) - (above?.box[3] ?? 0), 1);
+  });
+
+  test('says after how many letters each of its lines ended', () => {
+    const letters = [...wide(200), ...line('iiii jjjj kkkk llll mmmm nnnn oooo pp-', 214)];
+    const [own] = only(blocksOf(read(page([...letters, ...line('qqqq rrrr.', 228)]))), 'paragraph');
+    const text = own === undefined ? '' : textOfBlock(own);
+    const ends = own?.layout?.lineEnds ?? [];
+    expect(ends).toHaveLength(2);
+    expect([0, ...ends].map((from, at) => text.slice(from, ends[at]).trim())).toEqual([
+      WIDE,
+      'iiii jjjj kkkk llll mmmm nnnn oooo pp\u00AD',
+      'qqqq rrrr.',
+    ]);
+  });
+
+  test('has its lines under words as a look, and no line of its own for them', () => {
+    const blocks = blocksOf(
+      read(page([...body(200), ...line('kkkk llll mmmm', 270)], [stroke(50, 90, 279.5, 0.5)])),
+    );
+    expect(only(blocks, 'rule')).toEqual([]);
+    const runs = only(blocks, 'paragraph').at(-1)?.runs ?? [];
+    expect(runs.filter((run) => run.isUnderlined).map(({ text }) => text.trim())).toEqual(['llll']);
+  });
+
+  test('dots that lead to a number are a tab with a leader', () => {
+    const blocks = blocksOf(read(page([...body(200), ...line('kkkk..............12', 270)])));
+    const last = only(blocks, 'paragraph').at(-1);
+    expect(last === undefined ? '' : textOfBlock(last)).toBe('kkkk\t12');
+    expect(last?.layout?.tabs).toEqual([expect.objectContaining({ leader: '.' })]);
+  });
+
+  test('strokes to write on that begin after a gap are a tab, and one more with a leader', () => {
+    const letters = [...body(200), ...line('kkkk', 270), ...line('______ llll', 270, 120)];
+    const last = only(blocksOf(read(page(letters))), 'paragraph').at(-1);
+    expect(last === undefined ? '' : textOfBlock(last)).toMatch(/^kkkk\t\t ?llll$/);
+    expect(last?.layout?.tabs.map(({ at, leader }) => [at, leader])).toEqual([
+      [120, undefined],
+      [180, '_'],
+    ]);
+  });
+
+  test('a line between two of them is a rule, with its width and colour', () => {
+    const blocks = blocksOf(read(page([...body(200), ...body(300)], [stroke(0, 390, 270, 1)])));
+    expect(blocks.map(({ kind }) => kind)).toEqual(['paragraph', 'rule', 'paragraph']);
+    expect(only(blocks, 'rule')[0]).toMatchObject({ width: 1, colour: '224466' });
+  });
+
+  test('the shade behind it is its own', () => {
+    const letters = [...body(200), ...line('kkkk llll', 300, 0, false, { colour: 'ffffff' })];
+    const last = blocksOf(read(page(letters, [shade([0, 290, 400, 320], '224466')]))).at(-1);
+    expect(last?.kind === 'paragraph' || last?.kind === 'heading' ? last.layout?.fill : '').toBe(
+      '224466',
+    );
+  });
+});
+
+describe('headers and footers', () => {
+  const NUMBERS = ['3', '4', '5', '6'];
+  const sheet = (at: number, more: readonly StyledLetter[] = [], shapes: Shape[] = []) =>
+    page(
+      [
+        ...line('Yearly report', 30),
+        ...body(200),
+        ...more,
+        ...line(`Page ${NUMBERS[at] ?? ''} of the book`, 760, 100),
+      ],
+      [stroke(0, 390, 45), ...shapes],
+    );
+
+  test('stand once for all pages, with the number of the page as a field', () => {
+    const document = read(sheet(0), sheet(1), sheet(2));
+    expect(document.furniture?.size).toBe(2);
+    const [first, second] = document.pages;
+    expect([second?.layout?.header, second?.layout?.footer]).toEqual([
+      first?.layout?.header,
+      first?.layout?.footer,
+    ]);
+    expect(document.pages.map(({ layout }) => layout?.number?.value)).toEqual([3, 4, 5]);
+    const header = document.furniture?.get(first?.layout?.header ?? -1);
+    expect(header?.blocks.map(({ kind }) => kind)).toEqual(['paragraph', 'rule']);
+    expect(
+      document.pages.map((own) => textOfFurniture(own, document).map(({ text }) => text.trim())),
+    ).toEqual(['3', '4', '5'].map((number) => ['Yearly report', `Page ${number} of the book`]));
+    expect(document.pages.flatMap(({ leftOut }) => leftOut)).toEqual([]);
+  });
+
+  test('pages with "i" and with "1" have one footer, and each keeps its own way to write', () => {
+    const pages = ['i', 'ii', 'iii', '1', '2', '3'].map((number) =>
+      page([...body(200), ...line(number, 760, 200)]),
+    );
+    const document = read(...pages);
+    expect(document.pages.map(({ layout }) => layout?.number)).toEqual([
+      { value: 1, style: 'i' },
+      { value: 2, style: 'i' },
+      { value: 3, style: 'i' },
+      { value: 1, style: 'decimal' },
+      { value: 2, style: 'decimal' },
+      { value: 3, style: 'decimal' },
+    ]);
+    expect(
+      document.pages.flatMap((own) => textOfFurniture(own, document).map(({ text }) => text)),
+    ).toEqual(['i', 'ii', 'iii', '1', '2', '3']);
+  });
+
+  test('a line above the notes at the foot of one page stays in the text', () => {
+    const notes = line('1 aaaa bbbb', 700);
+    const document = read(sheet(0, notes, [stroke(0, 100, 690)]), sheet(1), sheet(2));
+    expect(document.furniture?.size).toBe(2);
+    expect(only(blocksOf(document), 'rule')).toHaveLength(1);
+  });
+
+  test('a line at the foot that only comes again below the text belongs there, and above it not', () => {
+    // It is at the same place on two pages, over their notes.
+    const notes = line('1 aaaa bbbb', 700);
+    const at = [stroke(0, 100, 690)];
+    const document = read(sheet(0, notes, at), sheet(1, notes, at), sheet(2));
+    expect(only(blocksOf(document, 0), 'rule')).toHaveLength(1);
+    expect(only(blocksOf(document, 1), 'rule')).toHaveLength(1);
+  });
+
+  test('a logo at the height of the header belongs to it, also if one page alone has it', () => {
+    const own = sheet(0);
+    const logo = { picture: 0, box: [420, 28, 480, 42] as Box };
+    const document = read({ ...own, pictures: [logo] }, sheet(1), sheet(2));
+    expect(only(blocksOf(document), 'picture')).toEqual([]);
+    const [first, second] = document.pages;
+    expect(first?.layout?.header).not.toBe(second?.layout?.header);
+    const header = document.furniture?.get(first?.layout?.header ?? -1);
+    expect(only(header?.blocks ?? [], 'picture')).toHaveLength(1);
+    expect(first?.layout?.isFirstOfItsKind).toBe(true);
+  });
+
+  test('a title that two pages share is none, and is not lost', () => {
+    const own = () => page([...line('Same title', 60), ...body(84)]);
+    const document = read(own(), own());
+    for (const at of [0, 1])
+      expect(blocksOf(document, at).map(textOfBlock).join(' ')).toContain('Same title');
+  });
+});
+
+describe('a table', () => {
+  const X = [100, 200, 300] as const;
+  const cells = [
+    ...line('head', 104, 110, false, { colour: 'ffffff' }),
+    ...line('more', 104, 210, false, { colour: 'ffffff' }),
+    ...line('aa', 128, 110),
+    ...line('12', 128, 210),
+    ...line('bb', 152, 110),
+    ...line('34', 152, 210),
+  ];
+  const net = [100, 124, 148, 172].map((at) => stroke(X[0], X[2], at));
+  const upright = X.map((at): Shape => ({
+    box: [at - 1, 99, at + 1, 173],
+    colour: '224466',
+    isLine: true,
+    isRectangle: true,
+    picturesBefore: 0,
+  }));
+  const rules = [...net, ...upright].map(({ box }): Box => box);
+
+  test('has the shades of its cells, their lines and the heights of its rows', () => {
+    const shapes = [shade([100, 100, 300, 124], '224466'), ...net, ...upright];
+    const [table] = only(blocksOf(read(page(cells, shapes, { rules }))), 'table');
+    expect(table?.rows[0]?.map(({ look }) => look?.fill)).toEqual(['224466', '224466']);
+    expect(table?.rows[1]?.map(({ look }) => look?.fill)).toEqual([undefined, undefined]);
+    expect(table?.rows[1]?.[0]?.look?.borders.top).toMatchObject({ colour: '224466', width: 1 });
+    expect(table?.layout?.rowHeights).toEqual([24, 24, 24]);
+    const [, top = 0, , bottom = 0] = table?.layout?.box ?? [];
+    expect(bottom - top).toBeCloseTo(72, 1);
+  });
+});
+
+describe('columns', () => {
+  test('say where they stand, and a text that goes on in the next one is parted', () => {
+    const short = 'aaaa bbbb cccc dddd';
+    const column = (from: number, count: number) =>
+      Array.from({ length: count }, (_, at) => line(short, 200 + at * 14, from)).flat();
+    const [section] = read(page([...column(0, 8), ...column(250, 7)])).pages[0]?.sections ?? [];
+    expect(section?.columns).toBe(2);
+    expect(section?.places?.map(([left]) => left)).toEqual([0, 250]);
+    const own = only(section?.blocks ?? [], 'paragraph');
+    expect(own.map(({ continues }) => continues)).toEqual([undefined, true]);
+  });
+});

@@ -234,7 +234,7 @@ export class Flow {
         firstLine: place.first,
         lines: layout.lines,
         isJustified: block.align === 'justify',
-        ends: (layout as { lineEnds?: readonly number[] }).lineEnds,
+        ends: layout.lineEnds,
         tabs: layout.tabs.map((tab) => ({ ...tab, at: tab.at + place.offset - place.start })),
       },
       fonts,

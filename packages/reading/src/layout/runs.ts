@@ -15,6 +15,8 @@ interface Sign {
   /** Of a tab: what filled the room, and up to where. */
   readonly leader?: TabStop['leader'];
   readonly to?: Cluster;
+  /** The first one of a line. */
+  startsLine?: true;
 }
 
 /** Signs without letters of their own: they are written as the ones that people type. */
@@ -42,9 +44,11 @@ export interface PlacedTab {
   /** What fills the room ends where this place does, and nothing has to stand there. */
   readonly isEnd?: boolean;
 }
-interface TextOfLines {
+export interface TextOfLines {
   readonly runs: Run[];
   readonly tabs: readonly PlacedTab[];
+  /** How long the text is up to the end of each line but the last. Undefined where a line has none of it. */
+  readonly lineEnds?: readonly number[];
   /** The first letter after the label. */
   readonly first: Cluster | undefined;
 }
@@ -65,6 +69,7 @@ export function textOfLines(lines: readonly Line[], base: Direction, leave = 0):
   };
   for (const [at, line] of lines.entries()) {
     if (at > 0 && !joinsWord(signs, line, isPlaced)) space(' ');
+    const start = signs.length;
     for (const [nth, { letters }] of line.cells.entries()) {
       if (nth > 0) space(line.hasTabs === true || (isPlaced && lines.length === 1) ? '\t' : ' ');
       for (const cluster of letters)
@@ -72,13 +77,31 @@ export function textOfLines(lines: readonly Line[], base: Direction, leave = 0):
           signs.push({ text: typed(cluster.text), from: cluster, ...directionIn(cluster) });
         else space(' ', cluster);
     }
+    const first = signs[start];
+    if (at > 0 && first !== undefined) first.startsLine = true;
   }
   signs.splice(0, leave);
   while (signs[0] !== undefined && signs[0].text.trim() === '') signs.shift();
   while (signs.length > 0 && signs.at(-1)?.text.trim() === '') signs.pop();
   if (isPlaced) signs = withLeaders(signs);
   giveDirections(signs, base);
-  return { runs: joined(signs), tabs: isPlaced ? tabsIn(signs) : [], first: signs[0]?.from };
+  const ends = isPlaced ? lineEndsIn(signs) : [];
+  return {
+    runs: joined(signs),
+    tabs: isPlaced ? tabsIn(signs) : [],
+    first: signs[0]?.from,
+    ...(isPlaced && ends.length === lines.length - 1 ? { lineEnds: ends } : {}),
+  };
+}
+
+function lineEndsIn(signs: readonly Sign[]): number[] {
+  const ends: number[] = [];
+  let length = 0;
+  for (const [at, { text, startsLine }] of signs.entries()) {
+    if (startsLine === true && at > 0) ends.push(length);
+    length += text.length;
+  }
+  return ends;
 }
 
 /** Whether the layout is wanted: then its letters say how they look. */
@@ -119,7 +142,11 @@ function withLeaders(signs: readonly Sign[]): Sign[] {
     }
     const last = signs.slice(at, to).findLast(({ text }) => text.trim() !== '') ?? sign;
     if (leader === '.') while (out.at(-1)?.text.trim() === '') out.pop();
-    out.push({ text: '\t', from: sign.from, leader, to: last.from });
+    const startsLine = signs.slice(at, to).some((own) => own.startsLine);
+    out.push({
+      ...{ text: '\t', from: sign.from, leader, to: last.from },
+      ...(startsLine ? { startsLine } : {}),
+    });
     at = to;
   }
   return out;
@@ -136,7 +163,9 @@ function tabsIn(signs: readonly Sign[]): PlacedTab[] {
       .map(({ from }) => from);
     // After strokes to write on, the text goes on wherever they end.
     const isEnd = to !== undefined && (leader === '_' || after.length === 0);
-    const own = isEnd ? [to] : after;
+    // Between two tabs stands nothing: the first one leads to where the second begins.
+    const next = signs[end]?.from;
+    const own = isEnd ? [to] : after.length > 0 || next === undefined ? after : [next];
     return [
       {
         left: Math.min(...own.map((one) => one.left)),

@@ -63,12 +63,8 @@ export class FontStore {
                 look.font,
                 {
                   ...facts,
-                  widths: new Map(
-                    [...widths].map(([letter, { sum, count }]) => [
-                      letter,
-                      Math.round((sum / count) * 1000) / 1000,
-                    ]),
-                  ),
+                  isSerif: facts.isSerif && (SERIF.test(facts.name) || !isArabicFont(widths)),
+                  widths: typedWidths(widths),
                 },
               ] as const,
             ];
@@ -76,6 +72,35 @@ export class FontStore {
     );
   }
 }
+
+/** The engine says of every font whose file is silent that it has serifs. In Arabic that says nothing. */
+function isArabicFont(widths: Known['widths']): boolean {
+  let [arabic, all] = [0, 0];
+  for (const [sign, { count }] of widths) {
+    if (/\p{L}/u.test(sign)) all += count;
+    if (/\p{Script=Arabic}/u.test(sign)) arabic += count;
+  }
+  return arabic > all / 2;
+}
+
+/**
+ * By the letters that people type. Fonts can name the shapes of an Arabic letter instead: they count as often
+ * as they stand in the text, and a sign for two letters gives each of them its half.
+ */
+function typedWidths(widths: Known['widths']): Map<string, number> {
+  const typed = new Map<string, { sum: number; count: number }>();
+  for (const [sign, { sum, count }] of widths) {
+    const letters = SHAPE.test(sign) ? Array.from(sign.normalize('NFKC')) : [sign];
+    for (const letter of letters) {
+      const own = typed.get(letter) ?? { sum: 0, count: 0 };
+      typed.set(letter, { sum: own.sum + sum / letters.length, count: own.count + count });
+    }
+  }
+  return new Map(
+    [...typed].map(([letter, { sum, count }]) => [letter, Math.round((sum / count) * 1000) / 1000]),
+  );
+}
+const SHAPE = /^[\uFB00-\uFDFF\uFE70-\uFEFC]$/u;
 
 /** A part of a font has a sign of six letters before its name. */
 const plainName = (name: string) => name.replace(/^(?:[A-Z]{6}\+)+/, '');

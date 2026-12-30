@@ -8,7 +8,8 @@ import {
 import type { OnProgress } from '../engine.ts';
 import { planRepair, writeTables } from '../repair-arabic/plan.ts';
 import { writeTable } from '../repair-arabic/table.ts';
-import { FontStore } from './fonts.ts';
+import type { FontStore } from './fonts.ts';
+import type { KeepsLayout } from './layout.ts';
 import { hasFields, pagePartsOf } from './page-parts.ts';
 import { PictureStore } from './pictures.ts';
 import { tagSource, type TagSource } from './tags.ts';
@@ -29,9 +30,9 @@ interface BlocksOptions {
   readonly recognised?: ReadonlyMap<number, PageParts>;
   /**
    * Also how it looks: fonts, places, headers and footers, shades and lines ("PageLayout" and what it
-   * names). Without it the document is as it always was.
+   * names). The value is "keepsLayout" of layout.ts. Without it the document is as it always was.
    */
-  readonly keepsLayout?: boolean;
+  readonly layout?: KeepsLayout;
 }
 
 /**
@@ -78,8 +79,10 @@ export class BlocksReading {
     this.#mu = mu;
     this.#options = options;
     this.#pictures = new PictureStore(mu, options.putAside);
-    this.#reader = new BlocksReader({ keepsLayout: options.keepsLayout === true });
-    this.#fonts = options.keepsLayout === true ? new FontStore() : undefined;
+    this.#reader = new BlocksReader(
+      options.layout === undefined ? {} : { layout: options.layout.reader },
+    );
+    this.#fonts = options.layout?.fontStore();
     this.document = open();
     this.count = this.document.countPages();
   }
