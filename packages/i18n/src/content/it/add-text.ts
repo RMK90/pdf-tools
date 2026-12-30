@@ -4,10 +4,10 @@ export const addText: LocalContent = {
   page: {
     title: 'Scrivere su PDF online gratis - aggiungere testo',
     description:
-      'Scrivi su un PDF online: fai clic in qualsiasi punto e scrivi. Aggiungi anche spunte e date. Gratis, senza registrazione e senza caricare nulla.',
+      'Scrivi su un PDF online per aggiungere testo, spunte e date a qualsiasi pagina. Scegli dimensione e colore. Gratis e senza caricare il tuo file.',
     h1: 'Scrivere su un PDF',
     intro:
-      'Fai clic dove vuoi scrivere. Puoi compilare un PDF senza campi, spuntare caselle e aggiungere la data. Il testo già presente nel file non si può modificare.',
+      'Fai clic dove vuoi scrivere, e aggiungi anche spunte o la data. Il testo già presente nel file non si può modificare.',
     howTo: [
       'Scegli testo, un segno o la data, poi fai clic sulla pagina.',
       'Scrivi. Trascina per spostare, e scegli dimensione e colore.',
@@ -25,7 +25,7 @@ export const addText: LocalContent = {
           'No, lo copre soltanto. Il testo sotto si può ancora copiare, quindi non usarlo per dati privati. “Oscurare un PDF” li toglie davvero.',
       },
       {
-        question: 'Come compilo un modulo che non ha campi?',
+        question: 'Come compilo un PDF senza campi modulo?',
         answer:
           'Fai clic su una riga e scrivi la risposta, e usa la spunta o la croce per le caselle. Se il modulo ha campi veri, si fa prima con “Compilare un modulo PDF”.',
       },
@@ -42,7 +42,7 @@ export const addText: LocalContent = {
     ],
   },
   name: 'Aggiungere testo',
-  summary: 'Scrivi testo, spunte e date in qualsiasi punto di un PDF.',
+  summary: 'Aggiungi testo, spunte e date a un PDF.',
   keywords: [
     'scrivere su pdf',
     'scrivere su un pdf',

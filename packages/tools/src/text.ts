@@ -50,7 +50,6 @@ export const pdfToWord: ToolDefinition = {
       slugs: slugsOf('pdf-to-word/scan'),
       options: {},
       readsScans: true,
-      stagingOnly: true,
     },
   ],
 };
@@ -120,5 +119,4 @@ export const ocr: ToolDefinition = {
     recognises: true,
     minFiles: 1,
   },
-  stagingOnly: true,
 };

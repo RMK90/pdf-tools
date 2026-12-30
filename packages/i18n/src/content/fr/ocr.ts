@@ -6,13 +6,13 @@ export const ocr: LocalContent = {
   page: {
     title: 'OCR PDF gratuit en ligne - PDF scanné en texte',
     description:
-      "Transformez un PDF scanné en un PDF où chercher et copier du texte, ou récupérez le texte d'une image. Gratuit et sans inscription.",
+      "Rendez un PDF scanné interrogeable pour chercher et copier son texte, ou extrayez le texte d'une image. Gratuit et sans inscription.",
     h1: "Reconnaître le texte d'un PDF scanné",
     intro:
-      "Vous recevez une copie de votre PDF scanné avec un texte à chercher, à sélectionner et à copier. L'aspect des pages ne change pas. Vous pouvez aussi enregistrer le texte seul, ou passer d'une image au texte. Rien n'est envoyé sur Internet.",
+      "Obtenez une copie de votre PDF avec un texte que vous pouvez chercher, sélectionner et copier. L'aspect des pages ne change pas.",
     howTo: [
       'Choisissez un PDF scanné, ou des images de ses pages.',
-      'Patientez. La lecture commence toute seule.',
+      'La lecture démarre automatiquement.',
       'Téléchargez le PDF, ou copiez le texte.',
     ],
     faq: [
@@ -24,7 +24,7 @@ export const ocr: LocalContent = {
       {
         question: 'Puis-je modifier le PDF ensuite ?',
         answer:
-          'Non. La page reste une image, avec un texte invisible par-dessus pour chercher et copier. Pour changer les mots, copiez-les dans un logiciel de texte.',
+          'Non. Chaque page reste une image, avec un texte invisible par-dessus pour chercher et copier. Pour changer les mots, copiez-les dans un éditeur de texte.',
         next: {
           text: 'Pour modifier le texte dans Word, utilisez {page}.',
           tool: 'pdf-to-word/scan',
@@ -43,19 +43,19 @@ export const ocr: LocalContent = {
       {
         question: 'Mon fichier est-il envoyé sur un serveur ?',
         answer:
-          'Non. Il est lu sur votre appareil. Seule la langue est chargée, avant que vous choisissiez un fichier.',
+          'Non. Il est lu sur votre appareil. Seules les données de la langue sont téléchargées, avant que vous choisissiez un fichier.',
       },
     ],
     goodToKnow: [
       'Les pages qui ont déjà du texte ne changent pas.',
       'Plusieurs images forment un seul PDF, avec une page pour chacune.',
-      'Une page couchée ne peut pas être lue. Tournez-la avant avec « Pivoter les pages ».',
+      "Une page de côté ne peut pas être lue. Faites-la d'abord pivoter avec « Pivoter les pages ».",
       'Vous pouvez arrêter à tout moment et garder les pages déjà lues.',
       "La signature numérique est retirée, car la copie n'est plus le fichier signé.",
     ],
   },
-  name: 'PDF avec texte (OCR)',
-  summary: 'Lit le texte des scans, pour le chercher et le copier.',
+  name: 'OCR PDF',
+  summary: 'Rend un PDF scanné interrogeable.',
   keywords: [
     'ocr',
     'ocr pdf gratuit en ligne',
@@ -76,17 +76,18 @@ export const ocr: LocalContent = {
         'Langue des pages : {language} ({size}), avec {helper} ({helperSize}) pour les nombres et les lettres latines',
       loading: 'Chargement…',
       ready: 'Prêt',
-      failed: 'Échec du chargement.',
+      failed: 'Échec du téléchargement.',
       retry: 'Réessayer',
       second: 'Seconde langue',
       none: 'Aucune',
       choice: '{language} ({size})',
       hint: 'Pour les pages en deux langues seulement. Les autres sont un peu moins bien lues avec elle.',
       digits: 'Les chiffres ٠ à ٩ sont souvent mal lus. Vérifiez chaque nombre.',
-      waiting: 'La langue se charge encore. Votre fichier sera lu dès son arrivée.',
-      lost: "La langue ne s'est pas chargée : votre fichier n'est pas encore lu. Vérifiez votre connexion.",
+      waiting:
+        'Les données de la langue sont encore en cours de téléchargement. Votre fichier sera lu dès leur arrivée.',
+      lost: "Les données de la langue n'ont pas été téléchargées : votre fichier n'est pas encore lu. Vérifiez votre connexion.",
       firstOnly:
-        'Seul le premier fichier a été pris. Plusieurs images peuvent aller ensemble, mais les PDF vont un par un.',
+        'Seul le premier fichier a été ajouté. Vous pouvez choisir plusieurs images ensemble, mais un seul PDF à la fois.',
       read: '{done} pages lues sur {total}',
       stop: 'Arrêter et garder ces pages',
       added: plural(
@@ -112,20 +113,21 @@ export const ocr: LocalContent = {
       check: 'Relisez le texte avant de vous y fier, surtout les noms et les nombres.',
       save: 'Enregistrer en TXT',
       hasTextTitle: 'Ce fichier a déjà du texte',
-      hasText: "Chaque page a un texte à chercher et à copier : il n'y avait rien à lire.",
+      hasText:
+        "Vous pouvez déjà chercher et copier le texte de chaque page : il n'y avait rien à lire.",
       noWordsTitle: 'Aucun texte trouvé',
       noWords:
-        "Aucun mot lisible n'a été trouvé. Il n'y a pas de copie, car elle n'aurait rien de nouveau.",
+        "Aucun mot lisible n'a été trouvé. Il n'y a pas de copie à télécharger, car elle n'aurait rien de nouveau.",
       otherLetters:
-        "Les pages sont peut-être dans une autre langue. Ajoutez-la comme seconde langue, puis choisissez de nouveau le fichier. Il n'y a pas de copie, car elle n'aurait rien de nouveau.",
+        "Les pages sont peut-être dans une autre langue. Ajoutez-la comme seconde langue, puis choisissez de nouveau le fichier. Il n'y a pas de copie à télécharger, car elle n'aurait rien de nouveau.",
       turned:
-        "Une page semble couchée ou à l'envers. Tournez-la avec « Pivoter les pages », puis choisissez de nouveau le fichier. Il n'y a pas de copie, car elle n'aurait rien de nouveau.",
+        "Une page semble de côté ou à l'envers. Faites-la pivoter avec « Pivoter les pages », puis choisissez de nouveau le fichier. Il n'y a pas de copie à télécharger, car elle n'aurait rien de nouveau.",
       addLanguage: 'Ajouter une langue',
       refusedTitle: "Le PDF n'a pas passé le contrôle",
       refused:
-        "La copie n'aurait pas été comme votre fichier : vous ne la recevez donc pas. Votre original n'a pas changé. Vous pouvez quand même prendre le texte.",
+        "La copie aurait été différente de votre fichier : elle ne peut pas être téléchargée. Votre original n'a pas changé. Vous pouvez toujours copier le texte.",
       refusedAt:
-        "La copie a échoué à la page {page} : vous ne la recevez donc pas. Votre original n'a pas changé. Vous pouvez quand même prendre le texte.",
+        "La copie n'a pas passé le contrôle à la page {page} : elle ne peut pas être téléchargée. Votre original n'a pas changé. Vous pouvez toujours copier le texte.",
     },
   },
   variants: {},

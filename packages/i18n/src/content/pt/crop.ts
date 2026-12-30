@@ -7,7 +7,7 @@ export const crop: LocalContent = {
       'Recorte as páginas de um PDF marcando uma área, com margens exatas ou pelo conteúdo. O que você recorta fica oculto, não é removido. Grátis.',
     h1: 'Recortar um PDF',
     intro:
-      'Para cortar um PDF e deixar à vista só o que importa, marque uma área ou ajuste cada página ao conteúdo. O resto fica oculto, não sai do arquivo. Nada é enviado.',
+      'Marque a parte de que você precisa, ou ajuste cada página ao conteúdo. O resto fica oculto, não é removido do arquivo.',
     howTo: [
       'Marque uma área ou escolha “Ajustar ao conteúdo”.',
       'Dê a uma página uma área só dela com “Só esta página”.',
@@ -20,7 +20,7 @@ export const crop: LocalContent = {
           'Não, ela fica oculta e continua no arquivo. Quem tem um editor de PDF pode recuperá-la, então não recorte para esconder dados privados.',
       },
       {
-        question: 'Como removo de vez a parte oculta?',
+        question: 'Como removo para sempre a parte oculta?',
         answer:
           'Converta o PDF recortado para imagens e crie com elas um PDF novo. O texto não poderá mais ser selecionado.',
         next: {
@@ -34,7 +34,7 @@ export const crop: LocalContent = {
           'Bordas escuras e manchinhas contam como conteúdo. Marque uma área ou digite margens exatas.',
       },
       {
-        question: 'Como tiro páginas de um PDF?',
+        question: 'Como salvo só algumas páginas de um PDF?',
         answer: 'Use “Extrair páginas de um PDF”. Recortar só muda quanto se vê de cada página.',
       },
       {
@@ -48,7 +48,7 @@ export const crop: LocalContent = {
     ],
   },
   name: 'Recortar páginas',
-  summary: 'Corta margens ou ajusta as páginas ao conteúdo.',
+  summary: 'Corte as margens das páginas de um PDF.',
   keywords: ['cortar pdf', 'tirar margens', 'bordas', 'espaço em branco', 'recorte', 'aparar'],
   labels: {
     start: 'Recortar PDF',

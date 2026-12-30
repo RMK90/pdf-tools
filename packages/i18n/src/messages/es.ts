@@ -185,8 +185,8 @@ export const es = {
     'Las páginas {pages} no tienen texto. Están vacías o escaneadas.',
   ),
   'text.unreadable': plural(
-    'El archivo no indica a qué letra corresponde {count} de sus caracteres. Verás ahí un cuadro o un signo de interrogación.',
-    'El archivo no indica a qué letras corresponden {count} de sus caracteres. Verás ahí cuadros o signos de interrogación.',
+    'El PDF no identifica {count} de sus caracteres. Verás un cuadro o un signo de interrogación en su lugar.',
+    'El PDF no identifica {count} de sus caracteres. Verás cuadros o signos de interrogación en su lugar.',
   ),
   'text.all': 'Texto',
   'text.beginning': 'Principio del texto',
@@ -375,10 +375,10 @@ export const es = {
   'size.kilobytes': '{value} KB',
   'size.megabytes': '{value} MB',
   'size.saved': 'De {before} a {after}, {saving} menos',
-  'size.unchanged': 'Este archivo no puede ocupar menos. Lo recibes sin cambios, con {before}.',
+  'size.unchanged': 'Este archivo no puede ocupar menos. Lo obtienes sin cambios, con {before}.',
   'size.onlyMetadata':
     'Este archivo no puede ocupar menos. Se han quitado el título, el autor y otros metadatos. Ahora ocupa {after}.',
-  'size.reached': 'Cabe en {target}.',
+  'size.reached': 'Dentro de tu límite de {target}.',
   'size.unreached': '{after} es lo mínimo que puede ocupar este archivo. Pediste {target}.',
   'size.asPictures': 'Convertir las páginas en imágenes para reducirlo más',
   'size.asPicturesLoses':
@@ -397,8 +397,8 @@ export const es = {
   'picture.needsFormat': 'Ya está en este formato. Elige otro.',
   'picture.scaled': 'No bastó con bajar la calidad, así que la imagen también tiene menos píxeles.',
   'picture.same-format':
-    'La imagen ya tenía este formato, así que recibes el mismo archivo, con su ubicación y su fecha.',
-  'picture.not-smaller': 'No puede ocupar menos, así que recibes la original.',
+    'La imagen ya tenía este formato, así que obtienes el mismo archivo, con su ubicación y su fecha.',
+  'picture.not-smaller': 'No puede ocupar menos, así que obtienes la original.',
   'picture.fewer-pixels':
     'Este dispositivo no puede con tantos píxeles a la vez, así que ahora hay menos.',
   'picture.enlarged':
@@ -408,7 +408,7 @@ export const es = {
   'error.unwritable-format':
     'Este navegador no puede guardar imágenes en este formato. Elige JPG o PNG.',
   'error.still-there':
-    'No recibes ningún archivo: una comprobación encontró algo que debía haberse quitado. Tu original no ha cambiado.',
+    'No se creó ningún archivo: una comprobación encontró algo que debía haberse eliminado. Tu original no ha cambiado.',
   'error.unsupported-file': 'Este tipo de archivo no es compatible.',
   'error.encrypted-needs-password': 'Uno de los archivos necesita antes su contraseña.',
   'error.too-large':
@@ -451,37 +451,37 @@ export const es = {
   'redact.changed': 'También habría cambiado algo fuera de los recuadros.',
   'redact.advice':
     'Convierte las páginas en imágenes, crea un PDF con ellas y censura ese. Tu original no cambia.',
-  'inspect.wait': 'Primero se revisan las páginas.',
-  'inspect.nothing': 'No has marcado nada para eliminar.',
+  'inspect.wait': 'Espera a que se revisen todas las páginas.',
+  'inspect.nothing': 'Marca al menos un elemento para eliminar.',
   'inspect.looking': 'Revisando la página {page} de {total}',
   'inspect.count': plural(
-    '{count} cosa en este archivo que las páginas no muestran',
-    '{count} cosas en este archivo que las páginas no muestran',
+    '{count} elemento oculto encontrado',
+    '{count} elementos ocultos encontrados',
   ),
   'inspect.none': plural(
-    'Buscamos {count} cosa y no la encontramos',
-    'Buscamos {count} cosas y no encontramos ninguna',
+    'Buscamos {count} tipo de datos ocultos y no encontramos ninguno',
+    'Buscamos {count} tipos de datos ocultos y no encontramos ninguno',
   ),
   'inspect.signed':
     'Este archivo tiene una firma digital. La copia no la tendrá, porque está modificada.',
   'inspect.kinds': 'Lo que se encontró',
-  'inspect.people': 'Lo que puede decir algo sobre personas',
+  'inspect.people': 'Datos personales',
   'inspect.actions': 'Lo que el archivo puede hacer',
   'inspect.hard': 'Difícil de ver',
   'inspect.hardNote':
-    'Estas palabras están en las páginas, pero son muy pálidas o muy pequeñas. El límite es una estimación nuestra.',
-  'inspect.more': 'Rara vez interesa',
+    'Estas palabras están en las páginas, pero son muy pálidas o muy pequeñas. Los límites son una estimación nuestra.',
+  'inspect.more': 'Poco importante',
   'inspect.whatWe': 'Lo que buscamos',
   'inspect.cannot': 'Lo que aquí no se puede encontrar',
   'inspect.cannot.pictures': 'Palabras o datos dentro de imágenes',
-  'inspect.cannot.attachments': 'El contenido de un archivo adjunto',
+  'inspect.cannot.attachments': 'El contenido de los archivos adjuntos',
   'inspect.cannot.covered': 'Palabras tapadas solo en parte, e imágenes bajo un recuadro',
   'inspect.cannot.labels':
     'Marcadores y etiquetas para lectores de pantalla: se conservan y pueden repetir palabras de las páginas',
   'inspect.cannot.harm': 'Si un script o un enlace causa daños',
   'inspect.cannot.other': 'Todo lo que no está en la lista de arriba',
   'inspect.versions': 'Versiones anteriores del archivo',
-  'inspect.versionsNote': 'La copia nunca las tiene.',
+  'inspect.versionsNote': 'La copia no las contiene.',
   'inspect.coveredNote': 'Estas palabras no se ven, pero todavía se pueden copiar.',
   'inspect.commentsNote': 'Sin ellos, estas páginas se ven distintas.',
   'inspect.scanNote':
@@ -509,7 +509,7 @@ export const es = {
   'inspect.leftBy': 'En la página {page} esto no se pudo eliminar del todo: {kind}.',
   'inspect.changedBy': 'Sin esto, la página {page} se habría visto distinta: {kind}.',
   'inspect.changedFile': 'Las páginas habrían cambiado.',
-  'inspect.advice': 'Elimina menos cosas e inténtalo de nuevo. Tu original no ha cambiado.',
+  'inspect.advice': 'Elimina menos elementos e inténtalo de nuevo. Tu original no ha cambiado.',
   'inspect.keepNote': 'Puedes guardar una copia que lo conserve. Tu original no ha cambiado.',
   'inspect.keep': 'Guardar una copia que lo conserve',
   'inspect.name.creator': 'Creado con',
@@ -623,7 +623,7 @@ export const es = {
   'text.edit': 'Editar texto',
   'text.keys': 'Enter edita el texto.',
   'text.item': 'Texto: {text}',
-  'text.typing': 'Escribe tu texto. Escape termina.',
+  'text.typing': 'Escribe tu texto. Pulsa Escape al terminar.',
   'text.tooMany': 'Un archivo admite hasta {count} elementos. Quita uno para añadir otro.',
   'text.full': 'Un cuadro de texto admite hasta {count} caracteres. Añade otro para continuar.',
   'text.needsOne': 'Primero añade un texto o una marca.',

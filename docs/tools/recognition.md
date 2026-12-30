@@ -25,11 +25,37 @@ We use `tesseract.js-core`, not its wrapper `tesseract.js`: the wrapper loads fr
 2. Tesseract finds the slope of the lines, and reads the page straightened. `slant` says how far it lay crooked, and boxes are those of the straight page: use `onPage` for the place on the sheet.
 3. Large print is made smaller first, so that a line is about 48 dots high. A picture by itself becomes a page at 96 dots to an inch, so it is drawn twice as large as it was scanned, and the engine reads such letters worse.
 4. The engine is asked where the lines are before it reads any. A page of one column is read as one, see "One column or several".
-5. If more than a quarter of the print is outside of every word (`unread`), it is read again with its light made even. The reading that leaves out less is kept.
+5. If more than a quarter of the print is outside of every word (`unread`), it is read again with its light made even. The reading that leaves out less is kept. Pale print comes first, see "Pale print".
 6. In Arabic pages, what may be a number is read again: ٠ to ٩ by a reader of our own, then Latin words and the other numbers by the French data. The order is that of `readAgain` in `read-page.ts`.
 7. A page that lies on its side or its head comes back without lines and with `unread: 1`. The engine reads some of these, but the contract has no word for a quarter turn. A page that the file itself turns (`/Rotate`) is no problem.
 
 `isHardToRead` in `packages/reading` means "much of this page may be missing or wrong": much print is left out, or the engine was unsure of the words.
+
+### Pale print
+
+Pale grey ink on grey paper with noise gave a page without a single line, and `unread` said 0: whatever looks for ink takes only what is darker than 140 for it. So `darkened` in `picture.ts` looks how dark the ink of the page with even light is, in squares of a twelfth of an inch, and how rough its paper is. If the ink is paler than 140, it becomes dark and the paper white, and noise is smoothed first. Everything after that looks at this picture, and the page is read from it as soon as 6% of its print is outside of every word.
+
+- A page with dark ink is left exactly as it was. That is every page of the scans and books that we have, and every page of the study made worse as a poor scan: their ink is at 135 at most.
+- Where ink stands out of the noise by less than twelve times its strength nothing is done: the engine takes the noise for letters, and one page took minutes.
+
+Words missing in per cent, before and after (`scripts/spikes/ocr/pale.mjs`: nine made pages and seven pages of books, whose ink was made paler):
+
+| Ink on paper | Made pages | Books |
+| --- | --- | --- |
+| 150 on 232, noise | 35.9, 3.5 | 36.4, 36.1 |
+| 170 on 232, noise | 81.8, 3.7 | 46.0, 35.1 |
+| 190 on 232, noise | 100, 2.5 | 100, 33.7 |
+| 205 on 232, noise | 100, 2.0 | 100, 50.5 |
+| 215 on 232, noise | 100, 10.8 | 100, 100 |
+| 190 on 255, clean | 3.9, 3.7 | 39.2, 29.4 |
+
+Of the 224 pictures behind these numbers nine lose a word or two, all of three books of which a quarter was missing before, and no other loses any. At 215 no word of the books is found, and the tool names such pages as pages without words.
+
+### Lines of stray marks
+
+Between lines with every vowel mark the engine finds lines that are none, made of the marks: "و ع ع و ءِ". `strays.ts` leaves out a line that lies within a whole Arabic line for half of its height at least, stands far closer to it than lines of the page do, has fewer than half as many letters, and is unsure. A note number that was read surely, such as (٦), goes to the place in the line where it stands. A page number, a heading of one word or the last word of a paragraph has room of its own and stays.
+
+On the seven books nine lines go, all on one page. On the 13 scans none goes, and on 71 other pages of the same files six: the edges of an emblem, a logo and leader dots.
 
 ### One column or several
 
@@ -60,10 +86,18 @@ The Arabic data knows only ٠ and ١ of the digits ٠ to ٩, so a small reader o
 - `digit-weights.ts` is made by `node scripts/spikes/digits/train.mjs`, from pictures that the script draws with free fonts. Never edit it by hand. It is part of the worker, so nothing more is fetched: 0.09 MB, packed.
 - A page mostly writes one kind of digits. Where that is 0 to 9, only a sure number of several digits is taken for one in ٠ to ٩.
 - `confidence` of such a word is that of its least sure sign.
+- Old print draws the head of a ٦ as large as that of a ٩, but open. Where the reader wavers between them, a head that is not closed in by ink is a ٦ (`hasLoop`).
 - Two years without a dash between them, "19931992", are a range whose dash is faint, if the first is one to nine years later.
 - `one-kind.ts` settles the page at the end: a single number in the other kind was misread, and gets the digits of the page. Not beside a Latin word, as in "ISO 9001", nor where several digits were read surely. On a page in 0 to 9, ٠ alone was a dot and ١ alone a stroke, and both go. A page that prints both kinds keeps both.
 
-0 to 9 in Arabic lines lose digits, above all at the start of a number. So words that hold digits and no letters are read again by the French data, with digits and their signs only (`numbers.ts`). A second reading that only loses signs is not taken. Even so, about four of ten numbers in dense tables stay wrong.
+0 to 9 in Arabic lines lose digits, above all at the start of a number. So words that hold digits and no letters are read again by the French data, with digits and their signs only (`numbers.ts`). A second reading that only loses signs is not taken, but a point between the same digits is: "368" was 36.8. Numbers that both readings agree on tell how wide a digit of the page is (`isBetter`):
+
+- A number far wider than its digits has lost some, as "5" for "4.4375". If the second reading does not find them, the word is left out.
+- A second reading with more digits, which fit the width, is believed sooner. So is one with a digit less, if that digit is inside of the number.
+
+A word that ends in a colon is not judged by its width, since the colon stands apart: "المادة 2 :".
+
+Even so, of the 627 numbers on the 13 scans 480 come out right, and 67 come out that are not on the page.
 
 ## Latin words
 
@@ -93,7 +127,7 @@ In old print it often says "»" or "*". There a narrow sign at the end of a word
 
 The engine makes "//", "/ز" or ")رز" of a ٪. Old Algerian print sets it apart from its number, as a thin stroke with two dots. A sign that our reader sees as ٪, beside a number and with nothing else there, is one (`percentIn` in `digits.ts`).
 
-The same print uses the letter ر for the point: ٢ر٧٥. It is written as ٢٫٧٥.
+The same print uses the letter ر for the point: ٢ر٧٥. It is written as ٢٫٧٥. The ٪ is found up to 1.3 times the height of the line away from its number, also where the engine read letters or nothing at all, but only when our reader is as good as certain of the sign.
 
 In a list, «ا» before a later «ب» was read as ١. `list-letters.ts` puts the letter back.
 
@@ -107,6 +141,8 @@ In an Arabic line "2030-2021" is what the eye sees of a range typed as "2021-203
 | --- | --- |
 | Rules, and the engine on scans we made | `pnpm exec vitest run apps/tool-frame/src/recognise fixtures/recognised` |
 | Seven pages of books and 13 scans, the tool beside the bare engine: words, letters, numbers, percent signs, decimal numbers, commas and Latin words. Needs the private folders | `node scripts/spikes/ocr/compare.mjs all` |
+| The same scans, or 71 other pages of them, line by line with places and doubts, in seconds after the first run | `node scripts/spikes/ocr/other-pages.mjs <scans\|books\|others> <file>` |
+| Pale print, on made pages and books whose ink was made paler | `node scripts/spikes/ocr/pale.mjs` |
 | Right words and numbers, on the pages of the study. Needs the private folders, takes minutes | `node scripts/spikes/ocr/reader.mjs` |
 | Right numbers in ٠ to ٩, on pages kept apart. Needs the private folders | `node scripts/spikes/digits/judge.mjs judge` |
 | Latin words in Arabic pages, in 11 fonts. Needs free fonts, see the script | `node scripts/spikes/ocr/latin.mjs <folder> --fonts=<folder> --faults` |
@@ -115,6 +151,6 @@ In an Arabic line "2030-2021" is what the eye sees of a range typed as "2021-203
 | Time and memory, in about a minute, alone on the computer | `node scripts/bench/recognise.ts` |
 | Record `fixtures/recognised/` again after a change of the reading | `node fixtures/recognised/make.ts`, then Prettier |
 
-Times of S42 (`bench/recognise.ts`), for a page of 208 Arabic words at 200 dpi: 0.30 seconds a page in Chromium, 0.45 in Firefox and 0.41 in WebKit, and 5.6 on the emulated phone. **A page with vowel marks takes about three times as long:** 0.88 seconds in Chromium and 16 on the phone, since doubted lines are read again.
+Times of S43 (`bench/recognise.ts`), for a page of 208 Arabic words at 200 dpi: 0.28 seconds a page in Chromium, 0.44 in Firefox and 0.39 in WebKit, and 5.5 on the emulated phone. **A page with vowel marks takes about three times as long:** 0.84 seconds in Chromium and 16 on the phone, since doubted lines are read again.
 
 Counted again in S42: 7.6, 10.6 and 18.4% of the words of the study's Arabic pages are missing on clean, poor and made photo pages. On our own made pages it is 2.4, 4.4 and 6.8%, where it was 2.7, 4.4 and 5.6: the photos got worse in words and better in numbers. In S41, with Latin words and commas: 7.7, 10.7 and 19.9% of words missing on clean, poor and made photo pages. Before it was 9.4, 12.1 and 20.6%. References for the study's Arabic pages were read by a model. The owner has checked all nine: six on 29 December 2026, and the three that were written anew (S40) on 30 December. Real Arabic scans: `scripts/spikes/ocr/real-scans.txt` lists them, and the owner has a page to check what was read on them. Still missing: phone photos. The "photos" of the study are made by a script.

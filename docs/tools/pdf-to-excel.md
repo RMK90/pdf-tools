@@ -11,10 +11,10 @@ It takes the tables it finds. It says on which pages it found some, and where it
 | What is said | When | The way out |
 | --- | --- | --- |
 | Tables were found here | a page has a table of at least two rows, two columns and three cells with text | |
-| This looked like a table, but could not be read as one | the reader noted `table-as-text` | whole pages |
+| This looked like a table, but couldn't be read as one | the reader noted `table-as-text` | whole pages |
 | Text inside images, form fields, letters without a name | as in `docs/tools/pdf-to-word.md` | `ocr`, `flatten`, none |
 
-- One choice is in view, **What to take**: "Tables", which is chosen, or "Whole pages".
+- One choice is in view, **What to convert**: "Tables", which is chosen, or "Whole pages".
 - Under "More options", for tables alone: a sheet for each table, or everything on one sheet.
 - The way to `ocr`, and its sentence (`scans` in the labels), are only in a build with that tool. `check-build.ts` refuses a public build with the sentence.
 - **A file without a table gives no empty file.** Once all pages were looked at, the button waits, and the view offers the whole pages with one click. Work that begins before the end of the look says the same as its answer.

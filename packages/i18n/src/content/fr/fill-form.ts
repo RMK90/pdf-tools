@@ -4,10 +4,10 @@ export const fillForm: LocalContent = {
   page: {
     title: 'Remplir PDF en ligne gratuit - sans inscription',
     description:
-      "Remplissez les champs d'un formulaire PDF directement sur la page, accents compris. Gratuit, et vos réponses ne quittent pas votre appareil.",
+      "Remplissez les champs d'un formulaire PDF directement sur la page, puis gardez-les modifiables ou figez vos réponses. Gratuit et sans rien envoyer.",
     h1: 'Remplir un formulaire PDF',
     intro:
-      "Remplissez un PDF en ligne, directement sur la page. Laissez les champs modifiables, ou figez vos réponses pour que personne ne les change. Rien n'est envoyé sur Internet.",
+      'Tapez vos réponses dans les champs, directement sur la page. Gardez-les modifiables, ou figez-les.',
     howTo: [
       'Remplissez les champs. Tab passe au suivant.',
       'Choisissez si les réponses pourront être modifiées.',
@@ -20,7 +20,7 @@ export const fillForm: LocalContent = {
           'Il ressemble à un formulaire, mais ses lignes et ses cases sont dessinées. Utilisez « Écrire sur un PDF » pour mettre du texte par-dessus.',
       },
       {
-        question: 'Pourquoi certains formulaires officiels ne marchent-ils pas ici ?',
+        question: 'Pourquoi certains formulaires officiels ne fonctionnent-ils pas ici ?',
         answer:
           "Ils utilisent le format XFA et affichent souvent seulement « Please wait ». Peu de programmes savent les lire. Demandez un formulaire PDF ordinaire à l'expéditeur.",
       },
@@ -36,7 +36,7 @@ export const fillForm: LocalContent = {
       },
     ],
     goodToKnow: [
-      "Les réponses figées deviennent du texte ordinaire. Personne ne peut les changer d'un clic.",
+      'Les réponses figées deviennent du texte ordinaire. Elles ne se modifient plus comme des champs.',
       'Si vous modifiez un champ dans un autre programme, la police peut être différente.',
       'Les champs de signature restent vides. Pour signer, utilisez ensuite « Signer un PDF ».',
       "Les champs qu'un script aurait calculés gardent leur valeur.",

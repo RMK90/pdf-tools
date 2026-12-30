@@ -7,7 +7,7 @@ export const flatten: LocalContent = {
       'Flatten a PDF so form fields and comments become a permanent part of the page. Free, no sign-up, and nothing is uploaded.',
     h1: 'Flatten a PDF',
     intro:
-      'Make form fields, comments and drawings a permanent part of the page. The PDF looks and prints the same everywhere. Nothing is uploaded.',
+      'Make form fields, comments and drawings a permanent part of the page. The PDF looks and prints the same everywhere.',
     howTo: ['Choose form fields, comments, or both.', 'Click Flatten PDF and download.'],
     faq: [
       {
@@ -32,7 +32,7 @@ export const flatten: LocalContent = {
       "Links, bookmarks and selectable text stay. Pages aren't turned into images.",
       'Printers and older viewers sometimes leave out form answers. Flattening avoids that.',
       'A digital signature becomes invalid, because the file changes. Flatten first, then sign.',
-      "To hide information for good, redact it. Flattening doesn't remove what's underneath.",
+      "To remove information permanently, redact it. Flattening doesn't delete what's underneath.",
     ],
   },
   name: 'Flatten PDF',

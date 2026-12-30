@@ -20,8 +20,8 @@ const files = [
   file: new Blob([of]),
   modified: new Date(2026, 11, 30, 9, 41, 12),
 }));
-for (const kind of ['none', 'strong', 'weak'] as const) {
-  const password = kind === 'none' ? undefined : { kind, text: 'Open-Sesame 7!' };
+for (const kind of ['none', 'aes'] as const) {
+  const password = kind === 'none' ? undefined : 'Open-Sesame 7!';
   const zip = await writeZip(files, { password });
   writeFileSync(path.join(folder, `${kind}.zip`), new Uint8Array(await zip.arrayBuffer()));
 }

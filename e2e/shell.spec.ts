@@ -138,13 +138,13 @@ for (const home of homes) {
       const row = rows.nth(index);
       const content = toolContent[toolPage.tool?.id ?? ''];
       const card = content?.variants[toolPage.variant?.id ?? '']?.[home.locale];
-      const { h1 } = card ?? content?.page[home.locale] ?? {};
+      const name = (card ? card.h1 : content?.name[home.locale]) ?? '';
       const summary = card ? card.summary : content?.summary[home.locale];
       // One card has a line below, with a link to its page of tables.
       const link = row.getByRole('link').first();
       // Sizes on the pages of ID photos run from left to right in every language.
       const isMarked = toolPage.variant?.idPhoto !== undefined && home.locale === 'ar';
-      await expect(link).toHaveAccessibleName(isMarked ? sizesFromTheLeft(h1 ?? '') : (h1 ?? ''));
+      await expect(link).toHaveAccessibleName(isMarked ? sizesFromTheLeft(name) : name);
       await expect(link).toHaveAttribute('href', encodeURI(toolPage.path));
       await expect(row.locator('p').first()).toHaveText(summary ?? '');
     }
@@ -176,16 +176,16 @@ for (const home of homes) {
     const status = page.getByRole('status');
     const rows = page.locator('[data-tool-card]:visible');
     const names = rows.getByRole('link');
-    const h1 = (id: string) => toolContent[id]?.page[home.locale].h1 ?? 'missing';
+    const name = (id: string) => toolContent[id]?.name[home.locale] ?? 'missing';
     const all = await rows.count();
 
     await field.fill(words.size);
     // Photos are compressed to a size too, and that tool has a page for the same one.
-    await expect(names).toHaveText([h1('compress-to-size'), h1('resize-image')]);
+    await expect(names).toHaveText([name('compress-to-size'), name('resize-image')]);
     await expect(status).toHaveText(`${t('search.found', { count: 2 })} ${t('search.exact')}`);
 
     if (home.locale === 'ar') {
-      const both = [h1('compress-to-size'), h1('resize-image')];
+      const both = [name('compress-to-size'), name('resize-image')];
       for (const [typed, tools] of [
         ['ضغط الى 200 كيلو بايت', both],
         ['ضغط الى 10 ميجا', both.slice(0, 1)],
@@ -197,7 +197,7 @@ for (const home of homes) {
     }
 
     await field.fill(words.other);
-    await expect(names).toHaveText([h1('protect'), h1('unlock')]);
+    await expect(names).toHaveText([name('protect'), name('unlock')]);
     await expect(status).toHaveText(t('search.found', { count: 2 }));
 
     await field.fill(words.none);
@@ -214,7 +214,7 @@ for (const home of homes) {
     await expect(names.first()).toBeFocused();
     expect(requests).toEqual([]);
     await page.keyboard.press('Enter');
-    await expect(page.locator('h1')).toHaveText(h1('protect'));
+    await expect(page.locator('h1')).toHaveText(toolContent.protect?.page[home.locale].h1 ?? '-');
   });
 
   test(`${home.path} offers the page for an exact need, by size, by pixels and by format`, async ({

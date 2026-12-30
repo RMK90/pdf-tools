@@ -61,7 +61,7 @@ export const es: IdPhotoWords = {
     cm: '{size} cm',
     inch: '{size} pulgadas',
     pixels: '{pixels} píxeles',
-    atDpi: '{pixels} píxeles a {dpi} ppp',
+    atDpi: '{pixels} píxeles a {dpi} dpi',
     asked: 'La medida que pide la oficina.',
     usual: 'La medida que se suele pedir. Confírmala con la oficina.',
     hintLines: 'Mueve el marco hasta que la cabeza quede entre las líneas.',
@@ -103,9 +103,9 @@ export const es: IdPhotoWords = {
       C: '* Es la medida que se suele pedir, según una empresa que vende fotos. Confírmala con la oficina antes de imprimir.',
     },
     caption:
-      'Medidas de la foto para pasaporte, documento de identidad y visa, ancho por alto. Los píxeles son a 300 ppp.',
+      'Medidas de la foto para pasaporte, documento de identidad y visa, ancho por alto. Los píxeles son a 300 dpi. Elige una medida para recortar tu foto.',
     captionOther:
-      'Medidas de la foto para otros documentos, ancho por alto. Los píxeles son a 300 ppp.',
+      'Medidas de la foto para otros documentos, ancho por alto. Los píxeles son a 300 dpi.',
     source: 'Fuente, {date}',
     checked:
       'Revisamos la lista por última vez el {date}. Las medidas sin * enlazan a su fuente, con el día en que se leyó.',
@@ -129,13 +129,13 @@ export const es: IdPhotoWords = {
       'Medidas de la foto de carnet, pasaporte y visa por país, en mm, cm, pulgadas y píxeles, con la fuente oficial si la hay. Recorta gratis a cada medida.',
     h1: 'Medidas de la foto de carnet, pasaporte y visa por país',
     intro:
-      'En la mayoría de los países, la foto de pasaporte mide 35 × 45 mm, que son 413 × 531 píxeles a 300 ppp. En España mide 26 × 32 mm, o 307 × 378 píxeles, igual que la del DNI. La visa americana pide 2 × 2 pulgadas, o 600 × 600 píxeles. Elige una medida en la tabla y la herramienta se abre con ella.',
+      'En la mayoría de los países, la foto de pasaporte mide 35 × 45 mm, que son 413 × 531 píxeles a 300 dpi. En España mide 26 × 32 mm, igual que la del DNI, y la visa americana pide 2 × 2 pulgadas, o 600 × 600 píxeles.',
     howTo: [],
     faq: [
       {
         question: '¿Cuánto mide la foto de pasaporte en cm, pulgadas y píxeles?',
         answer:
-          '35 × 45 mm son 3,5 × 4,5 cm, unas 1,4 × 1,8 pulgadas, o 413 × 531 píxeles a 300 ppp. La de España, 26 × 32 mm, son 2,6 × 3,2 cm.',
+          '35 × 45 mm son 3,5 × 4,5 cm, unas 1,4 × 1,8 pulgadas, o 413 × 531 píxeles a 300 dpi. La de España, 26 × 32 mm, son 2,6 × 3,2 cm, o 307 × 378 píxeles.',
       },
       {
         question: '¿Sirve la misma foto para el pasaporte y la visa?',

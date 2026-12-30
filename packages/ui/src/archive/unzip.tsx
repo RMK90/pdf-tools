@@ -2,6 +2,8 @@ import { isolate } from '@pdf-tools/i18n/words';
 import {
   decodeName,
   guessEncoding,
+  holdsLockedZip,
+  isZipName,
   leadsElsewhere,
   nameEncodings,
   namePieces,
@@ -13,7 +15,7 @@ import type { ZipEntry } from '@pdf-tools/pdf-core/zip/read';
 import { useEffect, useId, useMemo, useRef, useState } from 'preact/hooks';
 import type { ArchiveMode, ArchiveResultProps } from '../archive-mode.ts';
 import { formatBytes } from '../format.ts';
-import type { ToolState, ZipReport } from '../model.ts';
+import type { InsideReport, ToolState, ZipName, ZipReport } from '../model.ts';
 import { useIsBeside } from '../media.ts';
 import { useLanguage } from '../text.tsx';
 import { Workspace } from '../workspace.tsx';
@@ -124,6 +126,7 @@ function Contents({ says, entries, choice, isWrong }: ContentsProps) {
   const shown = entries.slice(0, MOST_ROWS);
   const possible = useMemo(() => able(entries), [entries]);
   const isLocked = entries.some(({ locked }) => locked !== undefined);
+  const isOpenedToo = holdsLockedZip(entries, encoding);
   const isUnsure = shown.some(({ isUtf8, name }) => !isUtf8 && name.some((byte) => byte > 127));
   useEffect(() => {
     choice.password = field.current;
@@ -229,6 +232,7 @@ function Contents({ says, entries, choice, isWrong }: ContentsProps) {
             otherName={
               entry.otherName && decodeName(entry.otherName, entry.isUtf8 ? 'utf-8' : encoding)
             }
+            isOpenedToo={isOpenedToo}
             isPicked={picked.has(entry.index)}
             onPick={(isPicked) => {
               const now = new Set(picked);
@@ -258,14 +262,14 @@ interface RowProps {
   readonly entry: ZipEntry;
   readonly name: string;
   readonly otherName: string | undefined;
+  /** It is a ZIP, and its files come out with it. */
+  readonly isOpenedToo: boolean;
   readonly isPicked: boolean;
   readonly onPick: (isPicked: boolean) => void;
 }
 
-function Row({ says, entry, name, otherName, isPicked, onPick }: RowProps) {
+function Row({ says, entry, name, otherName, isOpenedToo, isPicked, onPick }: RowProps) {
   const { size, problem } = entry;
-  const saved = saveName(name);
-  const isTurned = namePieces(name).some(({ isSign }) => isSign);
   return (
     <li data-entry="">
       <label class="choice">
@@ -281,6 +285,20 @@ function Row({ says, entry, name, otherName, isPicked, onPick }: RowProps) {
       </label>
       <Size of={size} />
       {problem !== undefined && <p class="problem">{says(`problem-${problem}`)}</p>}
+      <Notes says={says} name={name} {...(otherName === undefined ? {} : { otherName })} />
+      {problem === undefined && isZipName(saveName(name)) && (
+        <p class="hint">{says(isOpenedToo ? 'isZipOpened' : 'isZip')}</p>
+      )}
+    </li>
+  );
+}
+
+/** What a name tries, and whether the file can start something. */
+function Notes({ says, name, otherName }: ZipName & { readonly says: Says }) {
+  const saved = saveName(name);
+  const isTurned = namePieces(name).some(({ isSign }) => isSign);
+  return (
+    <>
       {otherName !== undefined && (
         <p class="warning">
           {says('otherName')} <Name of={otherName} />
@@ -291,9 +309,8 @@ function Row({ says, entry, name, otherName, isPicked, onPick }: RowProps) {
           {says(isTurned ? 'hiddenSigns' : 'elsewhere')} <bdi>{saved}</bdi>
         </p>
       )}
-      {isZip(saved) && <p class="hint">{says('isZip')}</p>}
       {runsWhenOpened(saved) && <p class="warning">{says('runs')}</p>}
-    </li>
+    </>
   );
 }
 
@@ -323,30 +340,53 @@ function Name({ of }: { readonly of: string }) {
   );
 }
 
-/** Such as the one that holds the files when "zip" hid their names. */
-const isZip = (name: string) => /\.zip$/i.test(name);
-
 function Taken({
   says,
   job: { parts = [], report },
 }: { readonly says: Says } & ArchiveResultProps) {
+  const unpacked = report as ZipReport | undefined;
+  const inside = unpacked?.type === 'unpacked' ? unpacked.inside : undefined;
+  /** Of files that no list showed before. What a name tries is said here. */
+  const names = inside?.became === 'opened' ? inside.names : [];
   return (
     <Workspace
       stage={
         <ul class="zip-taken" data-made="">
-          {parts.map(({ url, name, bytes }) => (
+          {parts.map(({ url, name, bytes }, at) => (
             <li key={url}>
               <a href={url} download={name}>
                 <bdi>{name}</bdi>
               </a>
               <Size of={bytes} />
-              {isZip(name) && <p class="hint">{says('isZip')}</p>}
+              {names[at] !== undefined && <Notes says={says} {...names[at]} />}
+              {/* One that could not be opened says so beside the list, and what to do. */}
+              {isZipName(name) && (inside === undefined || inside.became === 'opened') && (
+                <p class="hint">{says('isZip')}</p>
+              )}
             </li>
           ))}
         </ul>
       }
-      side={<Problems says={says} report={report as ZipReport | undefined} />}
+      side={
+        <>
+          {inside !== undefined && <Inside says={says} inside={inside} />}
+          <Problems says={says} report={unpacked} />
+        </>
+      }
     />
+  );
+}
+
+/** That the ZIP inside was opened, or why it was not. */
+function Inside({ says, inside }: { readonly says: Says; readonly inside: InsideReport }) {
+  const { became, count, shown } = inside;
+  return (
+    <>
+      <p data-inside={became}>{says(`inside-${became}`)}</p>
+      {became === 'opened' && count > shown && (
+        <p class="warning">{says('more', { shown, count })}</p>
+      )}
+    </>
   );
 }
 

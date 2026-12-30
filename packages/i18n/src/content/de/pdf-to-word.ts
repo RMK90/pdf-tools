@@ -4,23 +4,23 @@ import type { LocalContent, Question } from '../types.ts';
 const scanned: Question = {
   question: 'Kann ich einen Scan umwandeln?',
   answer:
-    'Nicht direkt. Ein Scan ist ein Foto der Seite und enthält keinen Text zum Bearbeiten. Welche Seiten das sind, sehen Sie vorher.',
-  next: { text: 'Ist Ihre PDF ein Scan, nehmen Sie {page}.', tool: 'pdf-to-word/scan' },
+    'Ja. Kreuzen Sie „Meine PDF ist ein Scan“ an, bevor Sie die Datei wählen. Die Wörter werden aus den Bildern gelesen. Prüfen Sie danach Namen und Zahlen.',
+  next: { text: 'Eine eigene Seite nur für Scans: {page}', tool: 'pdf-to-word/scan' },
 };
 const further: Question = {
-  question: 'Kann ich PDF in Word umwandeln, kostenlos und ohne Anmeldung?',
+  question: 'Kann ich eine PDF kostenlos und ohne Anmeldung in Word umwandeln?',
   answer:
     'Ja, im Browser und ohne Installation. Zum Öffnen brauchen Sie ein Programm, das DOCX-Dateien liest.',
 };
 const last: Question = {
   question: 'Wird meine Datei hochgeladen?',
   answer:
-    'Nein. Sie wird auf Ihrem Gerät umgewandelt. Ist die Datei geöffnet, geht das auch offline.',
+    'Nein. Sie wird auf Ihrem Gerät umgewandelt. Sobald die Datei geöffnet ist, klappt das auch ohne Internet.',
 };
 const limits = [
-  'Links und Kommentare fallen weg. Die Wörter eines Links bleiben.',
-  'Diagramme aus Linien fallen weg. Nur ihre Wörter kommen mit.',
-  'Öffnet sich Ihre PDF mit einem Passwort, öffnet sich die Word-Datei ohne.',
+  'Links und Kommentare fallen weg. Der Text eines Links bleibt.',
+  'Aus Linien gezeichnete Diagramme fallen weg. Nur ihr Text bleibt.',
+  'Verlangt Ihre PDF beim Öffnen ein Passwort, öffnet sich die Word-Datei trotzdem ohne.',
   'Der Text wird mit der PDF verglichen, seine Reihenfolge nicht. Prüfen Sie Namen, Zahlen und Tabellen selbst.',
 ];
 
@@ -31,7 +31,7 @@ export const pdfToWord: LocalContent = {
       'Aus Ihrer PDF wird eine Word-Datei zum Bearbeiten, mit Überschriften, Listen, Tabellen und Bildern. Kostenlos, und nichts wird hochgeladen.',
     h1: 'PDF in Word umwandeln und bearbeiten',
     intro:
-      'Wandeln Sie eine PDF in eine Word-Datei (.docx) um, deren Text Sie bearbeiten können. Überschriften, Listen, Tabellen und Bilder kommen mit. Vorher sehen Sie, auf welchen Seiten etwas steht, das Word nicht übernimmt.',
+      'Sie bekommen eine Word-Datei (.docx) mit Text, Überschriften, Listen, Tabellen und Bildern Ihrer PDF. Schon vorher sehen Sie, was sich nicht umwandeln lässt.',
     howTo: [
       'Wählen Sie eine PDF und sehen Sie, was wegfällt.',
       'Klicken Sie auf „In Word umwandeln“.',
@@ -47,7 +47,7 @@ export const pdfToWord: LocalContent = {
       {
         question: 'Was wird aus Tabellen?',
         answer:
-          'Eine Tabelle mit Linien um ihre Zellen wird eine Word-Tabelle. Andere werden oft zu Zeilen mit Tabulatoren, und Sie sehen, auf welchen Seiten.',
+          'Eine Tabelle mit Linien um ihre Zellen wird zu einer Word-Tabelle. Andere werden oft zu Zeilen mit Tabulatoren, und Sie sehen, auf welchen Seiten.',
       },
       further,
       last,
@@ -58,7 +58,7 @@ export const pdfToWord: LocalContent = {
     ],
   },
   name: 'PDF in Word',
-  summary: 'Macht aus einer PDF eine Word-Datei mit Text zum Bearbeiten.',
+  summary: 'Eine PDF in eine Word-Datei umwandeln.',
   keywords: [
     'pdf in docx',
     'pdf zu word',
@@ -74,19 +74,21 @@ export const pdfToWord: LocalContent = {
     options: {},
     says: {
       text: 'Sie bekommen Text zum Bearbeiten. Schriften ändern sich, und Zeilen und Seiten brechen an anderen Stellen um.',
-      looking: 'Suche nach dem, was Word nicht übernimmt',
+      looking: 'Suche nach dem, was sich nicht umwandeln lässt',
       found: 'Nicht in der Word-Datei',
-      nothing: 'Keine Scans, Formularfelder oder unlesbaren Buchstaben gefunden.',
+      nothing: 'Keine Scans, Formularfelder oder unlesbaren Zeichen gefunden.',
       scans: 'Text in Bildern. Er bleibt ein Bild.',
       forms: 'Formularfelder und was darin eingetragen wurde.',
-      unreadable: 'Buchstaben, die die PDF nicht benennt. An ihrer Stelle stehen andere Zeichen.',
+      unreadable:
+        'Zeichen, die die PDF nicht eindeutig zuordnet. An ihrer Stelle stehen andere Symbole.',
       pages: { one: 'Seite {pages}', other: 'Seiten {pages}' },
       onlyScans: 'Diese Seiten sind Bilder. Sie enthalten noch keinen Text zum Bearbeiten.',
       empty: 'Auf diesen Seiten steht kein Text.',
-      flattenFirst: 'So bleiben die Antworten erhalten. Machen Sie sie zuerst zum Teil der Seite:',
+      flattenFirst:
+        'Damit die Antworten erhalten bleiben, fügen Sie sie zuerst fest in die Seite ein:',
       compared: 'Der Text der Word-Datei wurde Seite für Seite mit der PDF verglichen.',
       same: 'Keine Seite weicht ab.',
-      sameBut: 'Abgesehen von dem, was unten steht, weicht keine Seite ab.',
+      sameBut: 'Außer den unten genannten Punkten weicht keine Seite ab.',
       headers:
         'Zeilen, die sich oben oder unten auf den Seiten wiederholen, etwa Kopfzeilen und Seitenzahlen.',
       margins: 'Schräger oder senkrechter Text, etwa ein Wasserzeichen oder eine Notiz am Rand.',
@@ -146,7 +148,7 @@ export const pdfToWord: LocalContent = {
       pages: 'Für Scans',
       choice: 'Meine PDF ist ein Scan',
       choiceHint: 'Vor der Dateiauswahl ankreuzen, damit der Text in den Bildern gelesen wird.',
-      text: 'Die Wörter werden aus den Bildern gelesen. Die Bilder selbst fallen weg.',
+      text: 'Die Wörter werden aus den Bildern gelesen. Die Bilder selbst werden nicht übernommen.',
       willRead: 'Bilder. Ihr Text wird gelesen.',
       tickFirst:
         'Für ihren Text setzen Sie das Häkchen bei „Meine PDF ist ein Scan“ und wählen die Datei noch einmal.',
@@ -155,7 +157,7 @@ export const pdfToWord: LocalContent = {
       read: 'Aus Bildern gelesen. Prüfen Sie alle Namen und Zahlen.',
       unread: 'Schwer zu lesen. Vom Text kann viel fehlen.',
       notReached: 'Nicht gelesen, weil Sie angehalten haben. Sie bleiben Bilder.',
-      withoutWords: 'Hier wurden keine Wörter gefunden. Ein Bild bleibt ein Bild.',
+      withoutWords: 'Hier wurden keine Wörter gefunden. Die Bilder bleiben, wie sie sind.',
       compared:
         'Der Text der Word-Datei wurde mit Ihrer PDF verglichen und mit dem, was aus ihren Bildern gelesen wurde.',
       noWords: 'In den Bildern wurden keine Wörter gefunden. Es gibt also nichts zu bearbeiten.',
@@ -168,7 +170,7 @@ export const pdfToWord: LocalContent = {
         'Aus einer gescannten PDF wird eine Word-Datei zum Bearbeiten. Die Wörter werden aus den Bildern gelesen, in sieben Sprachen. Ohne Hochladen.',
       h1: 'Gescannte PDF in Word umwandeln',
       intro:
-        'Machen Sie aus einer gescannten PDF eine Word-Datei (.docx). Die OCR liest die Wörter aus den Bildern, und daraus wird Text zum Bearbeiten, mit Absätzen, Überschriften und Listen. Ein anderes Werkzeug brauchen Sie vorher nicht.',
+        'Sie erhalten den Text Ihres Scans als Word-Datei (.docx), mit Absätzen, Überschriften und Listen. Eine OCR brauchen Sie vorher nicht.',
       howTo: [
         'Warten Sie, bis die Sprache bereit ist, und wählen Sie Ihren Scan.',
         'Klicken Sie auf „In Word umwandeln“.',
@@ -178,12 +180,12 @@ export const pdfToWord: LocalContent = {
         {
           question: 'Was geht von einem Scan verloren?',
           answer:
-            'Fotos, Logos, Stempel, Unterschriften und Handschrift: Nur gedruckte Wörter kommen mit. Alte oder unscharfe Schrift wird schlecht gelesen. Prüfen Sie deshalb Namen und Zahlen.',
+            'Fotos, Logos, Stempel, Unterschriften und Handschrift: Nur gedruckter Text wird umgewandelt. Alte oder unscharfe Schrift wird schlecht gelesen. Prüfen Sie deshalb Namen und Zahlen.',
         },
         {
           question: 'Bleiben Tabellen Tabellen?',
           answer:
-            'Manchmal. Eine Tabelle mit klaren Spalten kann eine Word-Tabelle werden. Andere werden zu Zeilen mit Tabulatoren, und Sie sehen, auf welchen Seiten.',
+            'Manchmal. Eine Tabelle mit klaren Spalten kann eine Word-Tabelle werden. Andere werden zu Zeilen mit Tabulatoren, und das Ergebnis nennt die Seiten.',
         },
         {
           question: 'Und wenn nur einige Seiten gescannt sind?',
@@ -198,15 +200,15 @@ export const pdfToWord: LocalContent = {
         {
           question: 'Wird mein Scan hochgeladen?',
           answer:
-            'Nein. Er wird auf Ihrem Gerät gelesen und umgewandelt. Geladen wird nur die Sprache, und zwar vor der Dateiauswahl.',
+            'Nein. Er wird auf Ihrem Gerät gelesen und umgewandelt. Nur die Sprachdaten werden heruntergeladen, bevor Sie die Datei wählen.',
         },
       ],
       goodToKnow: [
-        'Seiten, die schlecht zu lesen waren, werden genannt. So wissen Sie, wo Sie zuerst nachsehen.',
+        'Schlecht lesbare Seiten werden genannt. So wissen Sie, wo Sie zuerst nachsehen.',
         'Halten Sie zwischendurch an, stehen die gelesenen Seiten als Text in Word und die übrigen als Bilder.',
-        'Eine Seite, die auf der Seite liegt, wird nicht gelesen. Drehen Sie sie vorher mit „Seiten drehen“.',
+        'Eine quer liegende Seite kann nicht gelesen werden. Drehen Sie sie vorher mit „Seiten drehen“.',
         'Vokalzeichen im Arabischen werden nicht gelesen.',
-        'Kopfzeilen, Fußzeilen und Seitenzahlen fallen weg.',
+        'Kopfzeilen, Fußzeilen und Seitenzahlen werden nicht übernommen.',
       ],
       details: {
         heading: 'Was aus einer gescannten Seite wird',

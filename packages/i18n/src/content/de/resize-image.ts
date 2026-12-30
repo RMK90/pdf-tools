@@ -13,7 +13,7 @@ const variant = (amount: number, unit: SizeUnit): PageContent => {
   return {
     title: `Bild auf ${size} komprimieren kostenlos - Foto verkleinern`,
     h1: `Bild auf ${size} komprimieren`,
-    intro: `Bringen Sie ein Foto auf höchstens ${size}, in der besten Qualität, die hineinpasst. Nichts wird hochgeladen.`,
+    intro: `Bringen Sie ein Foto auf höchstens ${size}, in der besten Qualität, die hineinpasst.`,
     howTo: [
       `Lassen Sie die Grenze bei ${size}. Geben Sie bei Bedarf Pixelmaße ein.`,
       'Klicken Sie auf „Bildgröße ändern“, vergleichen Sie und laden Sie es herunter.',
@@ -28,9 +28,9 @@ const inPixels = (width: number, height: number): PageContent => {
   return {
     title: `Bildgröße auf ${size} Pixel ändern - kostenlos online`,
     h1: `Bildgröße auf ${size} Pixel ändern`,
-    intro: `Ihr Bild wird genau ${String(width)} Pixel breit und ${String(height)} Pixel hoch. Zeigen Sie es ganz, mit Platz darum, oder füllen Sie das Maß aus und schneiden Sie die Seiten ab. Nichts wird hochgeladen.`,
+    intro: `Ihr Bild wird genau ${String(width)} Pixel breit und ${String(height)} Pixel hoch. Zeigen Sie es ganz, mit einem Rand darum, oder füllen Sie die Fläche aus und schneiden Sie die Seiten ab.`,
     howTo: [
-      'Passt die Form nicht, zeigen Sie alles oder füllen Sie das Maß aus.',
+      'Zeigen Sie das ganze Bild, oder füllen Sie die Fläche aus.',
       'Klicken Sie auf „Bildgröße ändern“, vergleichen Sie und laden Sie es herunter.',
     ],
     ...ownText(`${String(width)}x${String(height)}`),
@@ -44,26 +44,26 @@ export const resizeImage: LocalContent = {
       'Ändern Sie die Größe eines Bildes: genaue Pixelmaße oder eine Grenze in KB, etwa für ein Formular. Kostenlos, ohne Anmeldung, und nichts wird hochgeladen.',
     h1: 'Bildgröße ändern',
     intro:
-      'Geben Sie ein genaues Maß in Pixeln vor, eine Grenze für die Dateigröße in KB, oder beides. Das Bild wird nur so weit komprimiert wie nötig. Nichts wird hochgeladen.',
+      'Geben Sie eine genaue Größe in Pixeln vor, eine Grenze in KB oder beides. Mit einer Grenze bekommen Sie die beste Qualität, die hineinpasst.',
     howTo: [
-      'Geben Sie ein Maß in Pixeln ein, eine Grenze in KB oder beides.',
+      'Geben Sie eine Größe in Pixeln, eine Grenze in KB oder beides ein.',
       'Klicken Sie auf „Bildgröße ändern“, vergleichen Sie und laden Sie es herunter.',
     ],
     faq: [
       {
         question: 'Kann ich ein Bild verkleinern ohne Qualitätsverlust?',
         answer:
-          'Nicht ganz: Weniger Pixel oder KB kosten immer Einzelheiten. Bei einer Grenze unter „Höchste Dateigröße (KB)“ sinkt die Qualität nur so weit wie nötig.',
+          'Nicht ganz: Weniger Pixel oder KB kosten immer Details. Mit „Maximale Dateigröße (KB)“ sinkt die Qualität nur so weit wie nötig. Reicht das nicht, fallen auch Pixel weg.',
       },
       {
         question: 'Mein Formular verlangt genaue Pixel. Was gebe ich ein?',
         answer:
-          'Öffnen Sie das Schloss und geben Sie Breite und Höhe ein. Passt die Form nicht, fügt „Ganzes Bild zeigen“ weißen Platz hinzu, und „Maß ausfüllen“ schneidet die Seiten ab.',
+          'Öffnen Sie das Schloss und geben Sie Breite und Höhe ein. Stimmt das Seitenverhältnis nicht, ergänzt „Ganzes Bild zeigen“ einen weißen Rand, und „Fläche ausfüllen“ schneidet die Seiten ab.',
       },
       {
         question: 'Lässt sich jedes Bild beliebig klein machen?',
         answer:
-          'Fast jedes, doch kleine Grenzen kosten Einzelheiten. Geht es nicht, bekommen Sie die kleinste Fassung und ihre Größe. Nehmen Sie JPG, denn bei PNG lässt sich die Qualität nicht senken.',
+          'Fast jedes, aber enge Grenzen kosten Details. Klappt es nicht, bekommen Sie die kleinste Version und sehen ihre Größe. Nehmen Sie JPG, denn bei PNG lässt sich die Qualität nicht senken.',
       },
       {
         question: 'Wird mein Bild hochgeladen?',
@@ -71,14 +71,14 @@ export const resizeImage: LocalContent = {
       },
     ],
     goodToKnow: [
-      'JPG, PNG, WebP, GIF und BMP gehen, HEIC in Browsern, die es anzeigen, etwa Safari. Sie bekommen JPG oder PNG.',
+      'Unterstützt werden JPG, PNG, WebP, GIF und BMP, dazu HEIC in Browsern, die es anzeigen können, etwa Safari. Sie bekommen ein JPG oder PNG.',
       'Ort, Datum und Kameradaten werden entfernt.',
-      'Bei genauen Pixeln und enger Grenze zugleich kann das Ergebnis weniger Pixel haben als verlangt. Sein Maß wird angezeigt.',
+      'Bei genauen Pixeln und enger Grenze zugleich kann das Ergebnis weniger Pixel haben als verlangt. Seine Größe wird angezeigt.',
       'Ein KB sind hier 1.000 Byte. Das Ergebnis passt also auch dort, wo mit 1.024 gerechnet wird.',
     ],
   },
   name: 'Bildgröße ändern',
-  summary: 'Genaue Pixelmaße oder eine Grenze, etwa 100 KB.',
+  summary: 'Ein Bild auf Pixelmaße oder eine Dateigröße bringen.',
   keywords: [
     'bild verkleinern ohne qualitätsverlust',
     'foto',
@@ -99,18 +99,18 @@ export const resizeImage: LocalContent = {
     options: {
       width: { label: 'Breite (Pixel)' },
       height: { label: 'Höhe (Pixel)' },
-      kilobytes: { label: 'Höchste Dateigröße (KB)' },
+      kilobytes: { label: 'Maximale Dateigröße (KB)' },
       fit: {
-        label: 'Wenn die Form nicht passt',
-        choices: { fit: 'Ganzes Bild zeigen', crop: 'Maß ausfüllen' },
-        hints: { fit: 'Fügt Platz um das Bild hinzu.', crop: 'Schneidet die Seiten ab.' },
+        label: 'Bei anderem Seitenverhältnis',
+        choices: { fit: 'Ganzes Bild zeigen', crop: 'Fläche ausfüllen' },
+        hints: { fit: 'Ergänzt einen Rand um das Bild.', crop: 'Schneidet die Seiten ab.' },
       },
       format: {
         label: 'Format',
         choices: { jpg: 'JPG', png: 'PNG' },
         hints: {
-          jpg: 'Kleine Dateien. Durchsichtige Stellen werden weiß.',
-          png: 'Exakt, aber größer. Behält durchsichtige Stellen.',
+          jpg: 'Kleine Dateien. Transparente Bereiche werden weiß.',
+          png: 'Exakt, aber größer. Transparenz bleibt erhalten.',
         },
       },
     },

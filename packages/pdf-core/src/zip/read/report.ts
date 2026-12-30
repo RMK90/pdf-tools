@@ -17,10 +17,11 @@ export class ZipError extends Error {
 }
 
 export interface Locked {
-  readonly kind: 'strong' | 'weak';
+  /** "zipcrypto" is the kind of 1990, which many programs still write. */
+  readonly kind: 'aes' | 'zipcrypto';
   /** Of AES: 1 to 3, for 128 to 256 bits. */
   readonly strength: number;
-  /** What the byte before the file must be. Only of the weak kind. */
+  /** What the byte before the file must be. Only of ZipCrypto. */
   readonly check: number;
 }
 

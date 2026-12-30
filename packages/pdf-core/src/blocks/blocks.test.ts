@@ -89,6 +89,11 @@ describe('pictures', () => {
     expect(cover.at(-1)).toBe(0);
   });
 
+  test('a stencil without a hole is a plain area, and no picture', () => {
+    // In a scan of 1950 such areas lie over the page, and are not seen. In Word they were black.
+    expect(onePicture('/ImageMask true /BitsPerComponent 1', rows(0, 0))).toHaveLength(0);
+  });
+
   test('one that its mask hides whole is not on the page, and so in no file', () => {
     const grey = new Uint8Array(64).fill(90);
     const entries = '/ColorSpace /DeviceGray /BitsPerComponent 8';

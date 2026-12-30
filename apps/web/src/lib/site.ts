@@ -202,6 +202,15 @@ export function tablesPage({ variant, locale }: Page): Page | undefined {
   return pages.find((page) => page.tablesOf === variant && page.locale === locale);
 }
 
+/** What a tool is called where it stands in a list. A page with a card of its own has its heading. */
+export function nameOf(page: Page): string {
+  const { id, locale, tool, variant } = page;
+  if (variant !== undefined) return contentOf(page).h1;
+  const name = toolContent[tool?.id ?? '']?.name[locale];
+  if (name === undefined) throw new Error(`No name for page "${id}"`);
+  return name;
+}
+
 /** The line below the name of a tool on the home page. */
 export function summaryOf(page: Page): string {
   const { id, locale, tool, variant } = page;
@@ -215,7 +224,7 @@ export function searchTextOf(page: Page): string {
   if (page.variant !== undefined) return searchable([summaryOf(page), ownSearchTextOf(page)]);
   const { keywords } = toolContent[page.tool?.id ?? ''] ?? {};
   if (keywords === undefined) throw new Error(`No keywords for page "${page.id}"`);
-  return searchable([contentOf(page).h1, summaryOf(page), ...keywords[page.locale]]);
+  return searchable([nameOf(page), contentOf(page).h1, summaryOf(page), ...keywords[page.locale]]);
 }
 
 /** The words of a page for an exact need that find it alone, as those of a tool find the tool. */

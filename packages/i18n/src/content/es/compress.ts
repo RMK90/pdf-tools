@@ -13,7 +13,7 @@ export const compress: LocalContent = {
       'Comprime un PDF para enviarlo por correo o subirlo a un formulario, y elige cuánto reducirlo. El texto sigue nítido. Gratis y sin registro.',
     h1: 'Comprimir un PDF',
     intro:
-      'Reduce el tamaño de un PDF encogiendo sus imágenes. El texto sigue nítido y se puede buscar, y comparas la primera página antes de descargar. No se sube nada.',
+      'Reduce el tamaño de un PDF comprimiendo sus imágenes. El texto sigue nítido y se puede buscar.',
     howTo: [
       'Añade tu PDF.',
       'Elige un nivel. Equilibrada sirve para casi todo.',
@@ -38,7 +38,7 @@ export const compress: LocalContent = {
       { question: '¿Se sube mi archivo?', answer: 'No. Se comprime en tu dispositivo.' },
     ],
     goodToKnow: [
-      'Si el resultado no ocupa menos, recibes tu original.',
+      'Si el resultado no ocupa menos, obtienes tu original.',
       'Un archivo protegido conserva su contraseña.',
       '¿Necesitas un tamaño concreto, como menos de 200 KB? Usa “Comprimir a un tamaño”.',
       'Los escaneos en blanco y negro, las zonas transparentes y los adjuntos no se tocan.',
@@ -46,7 +46,7 @@ export const compress: LocalContent = {
     ],
   },
   name: 'Comprimir PDF',
-  summary: 'Reduce lo que ocupa un PDF. El texto sigue nítido.',
+  summary: 'Reduce el tamaño de un PDF.',
   keywords: [
     'reducir',
     'reducir tamaño pdf',

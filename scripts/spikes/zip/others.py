@@ -3,7 +3,7 @@ import pathlib, sys, zipfile
 import pyzipper
 
 folder = pathlib.Path(sys.argv[1])
-for kind, opener in (("none", zipfile.ZipFile), ("weak", zipfile.ZipFile), ("strong", pyzipper.AESZipFile)):
+for kind, opener in (("none", zipfile.ZipFile), ("aes", pyzipper.AESZipFile)):
     with opener(folder / f"{kind}.zip") as z:
         if kind != "none":
             z.setpassword(b"Open-Sesame 7!")

@@ -7,7 +7,7 @@ export const de = {
   'nav.main': 'Hauptmenü',
   'nav.tools': 'Alle Tools',
   'nav.privacy': 'So funktioniert der Datenschutz',
-  'home.title': 'Kostenlose PDF-Tools ohne Hochladen',
+  'home.title': 'Kostenlose und private PDF-Tools',
   'home.pageTitle': 'PDF-Tools kostenlos online - zusammenfügen, komprimieren',
   'home.description':
     'Kostenlose PDF-Tools zum Zusammenfügen, Komprimieren und Umwandeln, ohne Anmeldung, in {languages}. Ihre Dokumente werden nie weitergegeben.',
@@ -15,7 +15,7 @@ export const de = {
   'home.intro':
     'PDF-Dateien kostenlos zusammenfügen, komprimieren, unterschreiben und umwandeln. Ohne Konto, und Ihre Dokumente gehen nie an Dritte.',
   'home.eyebrow': 'Läuft in Ihrem Browser',
-  'home.promise': 'Wie das geht',
+  'home.promise': 'So funktioniert das',
   'home.promiseBrowser': 'Ihre Datei wird in Ihrem Browser geöffnet und geändert.',
   'home.promiseTested': 'Wir testen bei jedem Tool, dass es nichts über das Netz sendet.',
   'home.promiseSource':
@@ -52,7 +52,7 @@ export const de = {
   'tool.local': 'Läuft auf Ihrem Gerät',
   'tool.more': 'Mehr unter „{group}“',
   'tool.workspace': 'Arbeitsbereich: {tool}',
-  'tool.howTo': 'So geht es',
+  'tool.howTo': 'So funktioniert es',
   'tool.sizes': 'Bestimmte Größen',
   'tool.formats': 'Formate',
   'tool.related': 'Verwandte Tools',
@@ -135,7 +135,7 @@ export const de = {
   'files.chooseOther': 'Wählen Sie eine andere Datei aus.',
   'files.fixFirst': 'Entsperren oder entfernen Sie die markierten Dateien, um fortzufahren.',
   'files.heavy':
-    'Das ist viel für dieses Gerät. Es kann dauern, oder der Speicher reicht nicht aus.',
+    'Das ist viel für dieses Gerät. Es kann länger dauern, oder der Speicher reicht nicht aus.',
   'password.label': 'Passwort für {name}',
   'password.locked': 'Diese Datei ist geschützt. Geben Sie ihr Passwort ein.',
   'password.enter': 'Geben Sie das Passwort ein.',
@@ -158,9 +158,9 @@ export const de = {
   'repair.title.sound': 'Kein Schaden gefunden',
   'repair.title.whole': 'Alle Seiten gerettet',
   'repair.title.partly': 'Teilweise gerettet',
-  'repair.title.nothing': 'Es ließ sich nichts retten',
+  'repair.title.nothing': 'Es konnte nichts gerettet werden',
   'repair.sound':
-    'Jede Seite ist lesbar, daher wurde nichts geändert. Benutzen Sie Ihre eigene Datei weiter.',
+    'Jede Seite ist lesbar, daher wurde nichts geändert. Verwenden Sie Ihre eigene Datei weiter.',
   'repair.whole': {
     one: 'Die neue Datei hat {count} Seite.',
     other: 'Die neue Datei hat {count} Seiten.',
@@ -179,11 +179,12 @@ export const de = {
     one: 'Auf Seite {pages} ist ein Bild verloren oder unvollständig.',
     other: 'Auf den Seiten {pages} sind Bilder verloren oder unvollständig.',
   },
-  'repair.keep': 'Besorgen Sie sich die Datei wenn möglich noch einmal dort, wo sie herkommt.',
+  'repair.keep':
+    'Besorgen Sie sich die Datei wenn möglich noch einmal aus der ursprünglichen Quelle.',
   'repair.end-missing':
     'Das Ende dieser Datei fehlt, wie nach einem abgebrochenen Download, und ohne das Ende sind die Seiten nicht lesbar. Laden Sie die Datei noch einmal herunter oder bitten Sie den Absender darum.',
   'repair.unreadable':
-    'Diese Datei hat keine lesbaren Seiten. Besorgen Sie sie noch einmal dort, wo sie herkommt.',
+    'Diese Datei hat keine lesbaren Seiten. Besorgen Sie sie noch einmal aus der ursprünglichen Quelle.',
   'text.title.none': 'Diese Datei enthält keinen Text',
   'text.none':
     'Ihre Seiten sind leer oder Bilder von Text, wie bei einem Scan. Text in Bildern wird hier nicht erkannt.',
@@ -192,9 +193,9 @@ export const de = {
     other: 'Die Seiten {pages} haben keinen Text. Sie sind leer oder gescannt.',
   },
   'text.unreadable': {
-    one: 'Bei {count} Zeichen verrät die Datei nicht, für welchen Buchstaben es steht. Dort sehen Sie ein Kästchen oder ein Fragezeichen.',
+    one: 'Bei {count} Zeichen gibt die PDF nicht an, welcher Buchstabe gemeint ist. Dort sehen Sie ein Kästchen oder ein Fragezeichen.',
     other:
-      'Bei {count} Zeichen verrät die Datei nicht, für welche Buchstaben sie stehen. Dort sehen Sie Kästchen oder Fragezeichen.',
+      'Bei {count} Zeichen gibt die PDF nicht an, welche Buchstaben gemeint sind. Dort sehen Sie Kästchen oder Fragezeichen.',
   },
   'text.all': 'Text',
   'text.beginning': 'Anfang des Textes',
@@ -342,7 +343,7 @@ export const de = {
   'parts.every': 'Alle paar Seiten',
   'parts.bookmarks': 'Bei Lesezeichen',
   'parts.single': 'Eine Datei je Seite',
-  'parts.sizeLimit': 'Höchste Dateigröße (MB)',
+  'parts.sizeLimit': 'Maximale Dateigröße (MB)',
   'parts.bySize': 'Nach Dateigröße',
   'parts.measuring': 'Es wird geprüft, welche Seiten passen…',
   'parts.tooLarge': {
@@ -392,7 +393,7 @@ export const de = {
     'Diese Datei lässt sich nicht weiter verkleinern. Sie bekommen sie unverändert zurück, mit {before}.',
   'size.onlyMetadata':
     'Diese Datei lässt sich nicht weiter verkleinern. Titel, Autor und andere Metadaten sind entfernt. Sie hat jetzt {after}.',
-  'size.reached': 'Passt in {target}.',
+  'size.reached': 'Innerhalb Ihrer Grenze von {target}.',
   'size.unreached': 'Kleiner als {after} geht es bei dieser Datei nicht. Gewünscht waren {target}.',
   'size.asPictures': 'Seiten in Bilder umwandeln, um Platz zu sparen',
   'size.asPicturesLoses':
@@ -409,7 +410,7 @@ export const de = {
     'Kleiner als {after} geht es bei diesem Bild nicht. Gewünscht waren {target}.',
   'picture.lock': 'Seitenverhältnis beibehalten',
   'picture.needsBox': 'Verschieben Sie zuerst den Rahmen.',
-  'picture.needsSize': 'Geben Sie zuerst ein Maß oder eine Grenze ein.',
+  'picture.needsSize': 'Geben Sie zuerst eine Größe oder eine Grenze ein.',
   'picture.needsFormat': 'Schon in diesem Format. Wählen Sie ein anderes.',
   'picture.scaled':
     'Eine geringere Qualität reichte nicht aus, daher hat das Bild auch weniger Pixel.',
@@ -433,7 +434,7 @@ export const de = {
   'error.engine-failure': 'Etwas ist schiefgegangen. Versuchen Sie es noch einmal.',
   'redact.needsOne': 'Ziehen Sie mindestens einen Balken.',
   'redact.hint':
-    'Ziehen Sie einen Balken über alles, was weg soll. Buchstaben, Kommentare und Formularfelder werden ganz entfernt, auch wenn der Balken sie nur berührt. Lesezeichen, Angaben für Screenreader, Anhänge und Metadaten werden aus der ganzen Datei entfernt.',
+    'Ziehen Sie einen Balken über alles, was entfernt werden soll. Buchstaben, Kommentare und Formularfelder werden ganz entfernt, auch wenn der Balken sie nur berührt. Lesezeichen, Screenreader-Tags, Anhänge und Metadaten werden aus der ganzen Datei entfernt.',
   'redact.draw': 'Zeichnen',
   'redact.scroll': 'Bewegen',
   'redact.mode': 'Modus',
@@ -450,7 +451,7 @@ export const de = {
   'redact.none':
     'Die entfernten Wörter kommen im übrigen Text nicht vor. Bilder und Scans lassen sich nicht durchsuchen.',
   'redact.more':
-    'Markieren Sie, was noch weg soll, und schwärzen Sie erneut. Bilder und Scans lassen sich nicht durchsuchen.',
+    'Markieren Sie, was noch entfernt werden soll, und schwärzen Sie erneut. Bilder und Scans lassen sich nicht durchsuchen.',
   'redact.place': { one: '{text}: {count} Stelle', other: '{text}: {count} Stellen' },
   'redact.inNote': {
     one: 'In {count} Kommentar oder Link',
@@ -472,44 +473,44 @@ export const de = {
   'redact.changed': 'Auch außerhalb der Balken hätte sich etwas geändert.',
   'redact.advice':
     'Wandeln Sie die Seiten in Bilder um, machen Sie daraus eine PDF-Datei und schwärzen Sie diese. Ihr Original bleibt unverändert.',
-  'inspect.wait': 'Zuerst werden die Seiten durchgesehen.',
-  'inspect.nothing': 'Zum Entfernen ist nichts angekreuzt.',
-  'inspect.looking': 'Seite {page} von {total} wird durchgesehen',
+  'inspect.wait': 'Warten Sie, bis alle Seiten geprüft sind.',
+  'inspect.nothing': 'Wählen Sie mindestens einen Eintrag zum Entfernen aus.',
+  'inspect.looking': 'Seite {page} von {total} wird geprüft',
   'inspect.count': {
-    one: '{count} Sache in dieser Datei, die die Seiten nicht zeigen',
-    other: '{count} Sachen in dieser Datei, die die Seiten nicht zeigen',
+    one: '{count} verstecktes Element gefunden',
+    other: '{count} versteckte Elemente gefunden',
   },
   'inspect.none': {
-    one: 'Wir haben nach {count} Sache gesucht und sie nicht gefunden',
-    other: 'Wir haben nach {count} Sachen gesucht und keine davon gefunden',
+    one: 'Wir haben nach {count} Art versteckter Daten gesucht und nichts gefunden',
+    other: 'Wir haben nach {count} Arten versteckter Daten gesucht und nichts gefunden',
   },
   'inspect.signed':
     'Diese Datei ist digital signiert. Die Kopie ist es nicht mehr, weil sie geändert ist.',
   'inspect.kinds': 'Was gefunden wurde',
-  'inspect.people': 'Was etwas über Personen verraten kann',
+  'inspect.people': 'Persönliche Angaben',
   'inspect.actions': 'Was die Datei tun kann',
   'inspect.hard': 'Schwer zu sehen',
   'inspect.hardNote':
-    'Diese Wörter stehen auf den Seiten, aber sehr blass oder sehr klein. Wo das anfängt, haben wir geschätzt.',
-  'inspect.more': 'Selten von Interesse',
+    'Diese Wörter stehen auf den Seiten, aber sehr blass oder sehr klein. Die Grenzwerte sind unsere eigene Schätzung.',
+  'inspect.more': 'Selten wichtig',
   'inspect.whatWe': 'Wonach wir gesucht haben',
   'inspect.cannot': 'Was sich hier nicht finden lässt',
   'inspect.cannot.pictures': 'Wörter oder Daten in Bildern',
-  'inspect.cannot.attachments': 'Was in einem Anhang steht',
+  'inspect.cannot.attachments': 'Der Inhalt von Anhängen',
   'inspect.cannot.covered':
     'Wörter, die nur teilweise verdeckt sind, und Bilder unter einem Balken',
   'inspect.cannot.labels':
-    'Lesezeichen und Angaben für Screenreader: Sie bleiben und können Wörter der Seiten wiederholen',
-  'inspect.cannot.harm': 'Ob ein Skript oder ein Link Schaden anrichtet',
+    'Lesezeichen und Screenreader-Tags: Sie bleiben und können Wörter von den Seiten wiederholen',
+  'inspect.cannot.harm': 'Ob ein Skript oder ein Link schädlich ist',
   'inspect.cannot.other': 'Alles, was nicht in der Liste oben steht',
   'inspect.versions': 'Frühere Versionen der Datei',
-  'inspect.versionsNote': 'Die Kopie enthält sie nie.',
+  'inspect.versionsNote': 'Die Kopie enthält sie nicht.',
   'inspect.coveredNote': 'Diese Wörter sind nicht zu sehen, lassen sich aber noch kopieren.',
   'inspect.commentsNote': 'Ohne sie sehen diese Seiten anders aus.',
   'inspect.scanNote':
-    'Er macht einen Scan durchsuchbar. Ohne ihn lassen sich die Wörter nicht mehr suchen oder kopieren.',
+    'Er macht einen Scan durchsuchbar. Ohne ihn lassen sich die Wörter nicht mehr finden oder kopieren.',
   'inspect.answersNote':
-    'Alle, die das Formular öffnen, sehen sie. Wenn Sie sie entfernen, bleiben die Felder leer.',
+    'Alle, die das Formular öffnen, sehen sie. Wenn Sie sie entfernen, bleiben die Felder, sind aber leer.',
   'inspect.shownLayers': 'Sichtbare Ebenen',
   'inspect.inForm': 'Im Formular',
   'inspect.parts': { one: '{count} weitere Angabe', other: '{count} weitere Angaben' },
@@ -522,7 +523,7 @@ export const de = {
     other: 'Und {count} weitere, die nicht aufgeführt sind.',
   },
   'inspect.copy': 'Bericht als Text kopieren',
-  'inspect.notCopied': 'Dieser Browser hat das Kopieren verhindert.',
+  'inspect.notCopied': 'Dieser Browser hat das Kopieren blockiert.',
   'inspect.removed': 'Entfernt',
   'inspect.stays': 'Noch in der Datei',
   'inspect.refused': 'Keine Datei, weil sie unsere Prüfung nicht bestanden hat',
@@ -532,7 +533,7 @@ export const de = {
   'inspect.changedBy': 'Ohne das hätte Seite {page} anders ausgesehen: {kind}.',
   'inspect.changedFile': 'Die Seiten hätten sich geändert.',
   'inspect.advice':
-    'Entfernen Sie weniger, und versuchen Sie es noch einmal. Ihr Original ist unverändert.',
+    'Entfernen Sie weniger Einträge, und versuchen Sie es noch einmal. Ihr Original ist unverändert.',
   'inspect.keepNote':
     'Sie können eine Kopie speichern, die es behält. Ihr Original ist unverändert.',
   'inspect.keep': 'Kopie speichern, die es behält',
@@ -569,16 +570,16 @@ export const de = {
   'will.compare': 'Zeigt, was sich geändert hat.',
   'first.extract-pages': 'Klicken Sie auf die Seiten, die Sie brauchen.',
   'first.extract-pages.tap': 'Tippen Sie auf die Seiten, die Sie brauchen.',
-  'first.delete-pages': 'Klicken Sie auf die Seiten, die weg sollen.',
-  'first.delete-pages.tap': 'Tippen Sie auf die Seiten, die weg sollen.',
+  'first.delete-pages': 'Klicken Sie auf die Seiten, die Sie löschen möchten.',
+  'first.delete-pages.tap': 'Tippen Sie auf die Seiten, die Sie löschen möchten.',
   'first.reorder': 'Ziehen Sie eine Seite an ihren neuen Platz.',
   'first.reorder.tap': 'Halten Sie eine Seite gedrückt und ziehen Sie sie.',
-  'first.rotate': 'Klicken Sie bei einer Seite auf den Drehknopf, oder drehen Sie alle.',
-  'first.rotate.tap': 'Tippen Sie bei einer Seite auf den Drehknopf, oder drehen Sie alle.',
+  'first.rotate': 'Klicken Sie bei einer Seite auf das Drehsymbol, oder drehen Sie alle.',
+  'first.rotate.tap': 'Tippen Sie bei einer Seite auf das Drehsymbol, oder drehen Sie alle.',
   'first.crop': 'Ziehen Sie die Griffe an den Teil, der bleiben soll.',
   'first.add-text': 'Klicken Sie dorthin, wo Sie schreiben möchten.',
   'first.add-text.tap': 'Tippen Sie dorthin, wo Sie schreiben möchten.',
-  'first.redact': 'Ziehen Sie über das, was weg soll.',
+  'first.redact': 'Ziehen Sie über alles, was entfernt werden soll.',
   'first.fill-form': 'Klicken Sie in ein Feld und schreiben Sie.',
   'first.fill-form.tap': 'Tippen Sie in ein Feld und schreiben Sie.',
   'first.sign': 'Ziehen Sie Ihre Unterschrift an ihren Platz.',
@@ -650,14 +651,14 @@ export const de = {
   'text.edit': 'Text bearbeiten',
   'text.keys': 'Mit der Eingabetaste bearbeiten Sie den Text.',
   'text.item': 'Text: {text}',
-  'text.typing': 'Schreiben Sie Ihren Text. Mit Esc sind Sie fertig.',
+  'text.typing': 'Schreiben Sie Ihren Text. Drücken Sie Esc, wenn Sie fertig sind.',
   'text.tooMany':
     'Eine Datei kann höchstens {count} Elemente haben. Entfernen Sie eines, um ein neues einzufügen.',
   'text.full': 'In ein Textfeld passen {count} Zeichen. Fügen Sie für mehr ein weiteres ein.',
   'text.needsOne': 'Fügen Sie zuerst Text oder ein Zeichen ein.',
   'form.none': 'Diese Datei hat keine Formularfelder.',
   'form.xfa':
-    'Dieses Formular hat das Format XFA, das nicht unterstützt wird. Bitten Sie den Absender um ein normales PDF-Formular.',
+    'Dieses Formular verwendet das XFA-Format, das nicht unterstützt wird. Bitten Sie den Absender um ein normales PDF-Formular.',
   'form.noneHere': 'Keine Felder auf dieser Seite.',
   'form.next': 'Weitere Felder auf Seite {page}',
   'stamp.preview': 'Vorschau',

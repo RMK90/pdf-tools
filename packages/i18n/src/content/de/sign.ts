@@ -7,7 +7,7 @@ export const sign: LocalContent = {
       'Unterschreiben Sie eine PDF online: Unterschrift zeichnen, tippen oder als Bild einfügen, auf Wunsch mit Datum. Kostenlos und ohne Hochladen.',
     h1: 'PDF unterschreiben',
     intro:
-      'Zeichnen Sie Ihre Unterschrift, tippen Sie Ihren Namen oder nehmen Sie ein Foto davon. Es ist eine sichtbare Unterschrift wie Tinte auf Papier, keine mit Zertifikat.',
+      'Zeichnen Sie Ihre Unterschrift, tippen Sie Ihren Namen oder fügen Sie ein Foto Ihrer Unterschrift ein. Sie ist sichtbar wie Tinte auf Papier, aber keine Signatur mit Zertifikat.',
     howTo: [
       'Zeichnen oder tippen Sie Ihre Unterschrift, oder fügen Sie ein Bild ein.',
       'Ziehen Sie sie an ihren Platz und passen Sie die Größe an.',
@@ -25,26 +25,26 @@ export const sign: LocalContent = {
           'Ja. Setzen Sie Ihre Unterschrift auf eine weitere Seite, oder mit „Auf jeder Seite“ überall an dieselbe Stelle.',
       },
       {
-        question: 'Wie nehme ich ein Foto meiner Unterschrift?',
+        question: 'Wie verwende ich ein Foto meiner Unterschrift?',
         answer:
           'Unterschreiben Sie mit dunklem Stift auf weißem Papier und fotografieren Sie bei gutem Licht. Das Papier lässt sich entfernen, sodass nur die Tinte zu sehen ist.',
       },
       {
         question: 'Werden meine Datei oder meine Unterschrift hochgeladen?',
         answer:
-          'Nein. Beide bleiben auf Ihrem Gerät, und Ihre Unterschrift ist weg, sobald Sie die Seite schließen.',
+          'Nein. Beide bleiben auf Ihrem Gerät, und Ihre Unterschrift ist gelöscht, sobald Sie die Seite schließen.',
       },
     ],
     goodToKnow: [
       'Ihr Name darf Umlaute, ß und Akzente enthalten. Es gibt nur einen Schriftstil.',
-      'Die Unterschrift wird Teil der Seite. Sie lässt sich nicht verschieben wie ein Kommentar, mit einem PDF-Editor aber noch ändern.',
+      'Die Unterschrift wird Teil der Seite. Sie lässt sich nicht wie ein Kommentar verschieben, mit einem PDF-Editor aber noch ändern.',
       'Eine vorhandene Signatur mit Zertifikat wird ungültig. Setzen Sie zuerst die sichtbare Unterschrift und signieren Sie zuletzt mit Zertifikat.',
       'Wird ein Zertifikat verlangt, brauchen Sie einen Dienst, der eines ausstellt.',
       'Ist das Dokument ein Formular? Füllen Sie es zuerst aus und unterschreiben Sie zuletzt.',
     ],
   },
   name: 'PDF unterschreiben',
-  summary: 'Unterschrift zeichnen, tippen oder als Bild einfügen.',
+  summary: 'Unterschrift zeichnen oder tippen und in die PDF setzen.',
   keywords: [
     'unterschrift',
     'signieren',

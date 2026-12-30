@@ -3,6 +3,7 @@ import { emailOf } from './email.ts';
 import { shares } from './fit.ts';
 import { withoutNotes } from './picture-notes.ts';
 import { fieldsPng, photoJpeg } from '../../../../fixtures/pictures.ts';
+import { makeZip } from '../../../../fixtures/zips.ts';
 import { cleanJpeg } from '@pdf-tools/pdf-core/clean-jpeg';
 import { readZip } from '@pdf-tools/pdf-core/zip/read';
 import { mustBeFile } from './readable.ts';
@@ -80,8 +81,7 @@ describe('the worker for ZIP files', () => {
   ];
   const nothing = () => undefined;
   const packed = async (password?: string) => {
-    const lock = password === undefined ? undefined : ({ kind: 'strong', text: password } as const);
-    const answer = await answerZip({ pack: files, password: lock }, nothing);
+    const answer = await answerZip({ pack: files, password }, nothing);
     if (!('packed' in answer)) throw new Error('Nothing was packed');
     return answer.packed;
   };
@@ -96,32 +96,25 @@ describe('the worker for ZIP files', () => {
     expect(await check(files, undefined)).toEqual({ isRight: false });
   });
 
-  test.each(['strong', 'weak'] as const)(
-    'hides the names in a ZIP inside, and opens both again: %s',
-    async (kind) => {
-      const lock = { kind, text: 'sesame' };
-      const asked = { password: lock, inner: 'inside.zip' };
-      const answer = await answerZip({ pack: files, ...asked }, nothing);
-      if (!('packed' in answer)) throw new Error('Nothing was packed');
-      const { packed: zip, sizes } = answer;
-      // What anyone can read without the password: one name that says nothing, and no day.
-      const seen = Buffer.from(await zip.arrayBuffer()).toString('latin1');
-      expect(seen).not.toContain('a.txt');
-      expect(await readZip(zip)).toMatchObject([{ size: expect.any(Number) as number }]);
-      expect(sizes).toHaveLength(2);
+  test('hides the names in a ZIP inside, and opens both again', async () => {
+    const asked = { password: 'sesame', inner: 'inside.zip' };
+    const answer = await answerZip({ pack: files, ...asked }, nothing);
+    if (!('packed' in answer)) throw new Error('Nothing was packed');
+    const { packed: zip, sizes } = answer;
+    // What anyone can read without the password: one name that says nothing, and no day.
+    const seen = Buffer.from(await zip.arrayBuffer()).toString('latin1');
+    expect(seen).not.toContain('a.txt');
+    expect(await readZip(zip)).toMatchObject([{ size: expect.any(Number) as number }]);
+    expect(sizes).toHaveLength(2);
 
-      const check = (change: object) =>
-        answerZip(
-          { check: zip, files, password: 'sesame', inner: 'inside.zip', ...change },
-          nothing,
-        );
-      expect(await check({})).toEqual({ isRight: true });
-      expect(await check({ files: files.toReversed() })).toEqual({ isRight: false });
-      expect(await check({ inner: 'other.zip' })).toEqual({ isRight: false });
-      expect(await check({ inner: undefined })).toEqual({ isRight: false });
-      expect(await check({ password: 'other' })).not.toEqual({ isRight: true });
-    },
-  );
+    const check = (change: object) =>
+      answerZip({ check: zip, files, ...asked, ...change }, nothing);
+    expect(await check({})).toEqual({ isRight: true });
+    expect(await check({ files: files.toReversed() })).toEqual({ isRight: false });
+    expect(await check({ inner: 'other.zip' })).toEqual({ isRight: false });
+    expect(await check({ inner: undefined })).toEqual({ isRight: false });
+    expect(await check({ password: 'other' })).not.toEqual({ isRight: true });
+  });
 
   test('lists without a password, and takes out what it can', async () => {
     const zip = await packed('sesame');
@@ -137,3 +130,95 @@ describe('the worker for ZIP files', () => {
     expect(out).toMatchObject({ out: [{ index: 0 }, { index: 1, problem: 'limit' }] });
   });
 });
+
+describe('a ZIP in a locked ZIP', () => {
+  const password = 'sesame';
+  const nothing = () => undefined;
+  const textsOf = (out: readonly { readonly file?: Blob }[]) =>
+    Promise.all(out.map(async ({ file }) => file?.text()));
+  /** What comes out of a locked ZIP that holds only this one, as a person sees it. */
+  const open = async (inner: Uint8Array, { limit = 1_000_000, most = 1000 } = {}) => {
+    const zip = new Blob([makeZip([{ name: 'inside.zip', content: inner, password }]).slice()]);
+    const entries = await readZip(zip);
+    const asked = { takeOut: zip, entries, password, limit, mostInside: most };
+    const answer = await answerZip(asked, nothing);
+    if (!('out' in answer)) throw new Error('Nothing was asked');
+    // Whatever becomes of it, the ZIP inside is there to be saved.
+    if (inner.length <= limit) expect(answer.out[0]?.file?.size).toBe(inner.length);
+    return answer.inside;
+  };
+
+  test('is opened, too', async () => {
+    const inside = await open(
+      makeZip([
+        { name: 'folder/', content: '' },
+        { name: 'folder/a.txt', content: 'one' },
+        { name: 'b.txt', content: 'two' },
+      ]),
+    );
+    expect(inside).toMatchObject({ became: 'opened', count: 2 });
+    expect(await textsOf(inside?.out ?? [])).toEqual(['one', 'two']);
+  });
+
+  test('is opened once: a ZIP in it is a file like any other', async () => {
+    const third = makeZip([{ name: 'deep.txt', content: 'deep' }]);
+    const inside = await open(makeZip([{ name: 'third.zip', content: third }]));
+    expect(inside).toMatchObject({ became: 'opened', count: 1 });
+    expect(inside?.out[0]?.file?.size).toBe(third.length);
+  });
+
+  test('stays closed when it is damaged, no ZIP, or has a password itself', async () => {
+    const good = makeZip([{ name: 'a.txt', content: 'one' }]);
+    expect(await open(good.slice(0, -9))).toMatchObject({ became: 'damaged', out: [] });
+    expect(await open(Buffer.from('no ZIP at all, whatever its name'))).toMatchObject({
+      became: 'damaged',
+    });
+    // The password of the ZIP around it is not tried on it.
+    const locked = makeZip([
+      { name: 'a.txt', content: 'one' },
+      { name: 'b.txt', content: 'two', password },
+    ]);
+    expect(await open(locked)).toMatchObject({ became: 'locked', out: [] });
+  });
+
+  test('has every limit of the one around it', async () => {
+    const inside = await open(
+      makeZip([
+        { name: 'good.txt', content: 'good' },
+        { name: 'bomb.txt', content: new Uint8Array(500_000), saysSize: 100 },
+        { name: 'shared.txt', content: 'shared' },
+        { name: 'shared too.txt', content: 'shared', sharesPlace: true },
+        { name: 'rare.txt', content: 'rare', saysMethod: 14 },
+      ]),
+    );
+    expect(inside?.out.map(({ problem }) => problem)).toEqual([
+      undefined,
+      'larger',
+      'overlaps',
+      'overlaps',
+      'unsupported',
+    ]);
+    const none = await open(makeZip([{ name: 'bomb.txt', content: hello(5000), saysSize: 9 }]));
+    expect(none).toMatchObject({ became: 'nothing', out: [{ problem: 'larger' }] });
+    expect(await open(makeZip([]))).toMatchObject({ became: 'nothing', out: [] });
+  });
+
+  test('counts for what may come out in all, and only the first files come out', async () => {
+    const files = ['a', 'b', 'c'].map((name) => ({ name, content: hello(1000) }));
+    const inner = makeZip(files);
+    const inside = await open(inner, { limit: inner.length + 2500 });
+    expect(inside?.out.map(({ problem }) => problem)).toEqual([undefined, undefined, 'limit']);
+    const first = await open(inner, { most: 2 });
+    expect(first).toMatchObject({ became: 'opened', count: 3 });
+    expect(first?.out).toHaveLength(2);
+  });
+
+  test('is not looked into when nobody asks', async () => {
+    const zip = makeZip([{ name: 'a.zip', content: makeZip([{ name: 'a', content: 'x' }]) }]);
+    const blob = new Blob([zip.slice()]);
+    const asked = { takeOut: blob, entries: await readZip(blob), password: undefined, limit: 9999 };
+    expect(await answerZip(asked, nothing)).not.toHaveProperty('inside');
+  });
+});
+
+const hello = (length: number) => 'hello '.repeat(length).slice(0, length);

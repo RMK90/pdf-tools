@@ -8,7 +8,7 @@ export const cropImage: LocalContent = {
       'Crop a photo with a box, or to an exact size in pixels or centimetres. You can also crop an image to a circle. Free, and nothing is uploaded.',
     h1: 'Crop an image',
     intro:
-      'Draw a box around the part to keep, choose a shape such as a square or circle, or set an exact size such as 4 × 6 cm. Nothing is uploaded.',
+      'Draw a box around the part to keep, or choose a square, a circle or an exact size such as 4 × 6 cm.',
     howTo: [
       'Draw a box, then drag its corners to adjust it.',
       'Or choose a shape or size, such as Square or 4 × 6 cm.',
@@ -42,7 +42,7 @@ export const cropImage: LocalContent = {
     ],
   },
   name: 'Crop image',
-  summary: 'Crop to a part, an exact size or a circle.',
+  summary: 'Crop a photo to a shape or an exact size.',
   keywords: ['crop photo', 'crop picture', 'circle', 'round', '4x6', 'square', 'cut', 'trim'],
   labels: {
     start: 'Crop image',

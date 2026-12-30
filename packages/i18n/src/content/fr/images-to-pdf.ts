@@ -11,7 +11,7 @@ const howTo: readonly string[] = [
 const variant = (format: string, own: OwnText, line: string): PageContent => ({
   title: `${format} en PDF gratuit en ligne - convertir sans inscription`,
   h1: `Convertir ${format} en PDF`,
-  intro: `Convertissez une ou plusieurs images ${format} en un PDF, une par page. ${line} Rien n'est envoyé sur Internet.`,
+  intro: `Convertissez une ou plusieurs images ${format} en un PDF, une par page. ${line}`,
   howTo,
   ...own,
 });
@@ -23,18 +23,18 @@ export const imagesToPdf: LocalContent = {
       "Réunissez des images JPG, PNG et WebP dans un PDF, une par page et dans l'ordre de votre choix. Gratuit, sans inscription et sans rien envoyer.",
     h1: 'Convertir des images en PDF',
     intro:
-      "Ce convertisseur d'image en PDF réunit plusieurs images dans un seul fichier, une par page. Les photos gardent leur qualité et sortent dans le bon sens. Rien n'est envoyé sur Internet.",
+      'Réunissez vos images dans un seul PDF, une par page. Les photos gardent leur qualité et sont dans le bon sens.',
     howTo,
     faq: [
       {
-        question: "Quels formats d'image sont acceptés ?",
+        question: 'Quelles images le convertisseur en PDF accepte-t-il ?',
         answer:
-          "JPG, PNG, WebP, GIF et BMP. Les photos HEIC d'un iPhone marchent dans les navigateurs qui savent les afficher, comme Safari. Ailleurs, enregistrez-les d'abord en JPG.",
+          "JPG, PNG, WebP, GIF et BMP. Les photos HEIC d'un iPhone fonctionnent dans les navigateurs qui savent les afficher, comme Safari. Dans les autres, enregistrez-les d'abord en JPG.",
       },
       {
         question: 'Mes photos perdent-elles en qualité ?',
         answer:
-          'Pas en JPG ni en PNG : chaque pixel est gardé. Les WebP et les HEIC sont réenregistrés en haute qualité, et vous ne devriez pas voir de différence.',
+          'Pas en JPG ni en PNG : chaque pixel est conservé. Les WebP et les HEIC sont réenregistrés en haute qualité, et vous ne devriez pas voir de différence.',
       },
       {
         question: 'Puis-je mettre plusieurs images sur une page ?',
@@ -46,14 +46,14 @@ export const imagesToPdf: LocalContent = {
       },
     ],
     goodToKnow: [
-      "Le lieu, la date et les données de l'appareil photo ne passent pas dans le PDF.",
+      "Le lieu, la date et les données de l'appareil photo ne sont pas repris dans le PDF.",
       "Les zones transparentes le restent, et seule la première image d'un GIF animé est utilisée.",
       'De très grandes photos WebP et HEIC peuvent perdre un peu de résolution sur un téléphone.',
       'Le PDF est à peu près aussi lourd que ses images. Compressez-le ensuite si un formulaire limite la taille.',
     ],
   },
   name: 'Images en PDF',
-  summary: 'Réunit des photos et des images dans un seul PDF.',
+  summary: 'Réunissez des images dans un seul PDF.',
   keywords: [
     'convertisseur image en pdf',
     'jpg en pdf',
@@ -84,16 +84,20 @@ export const imagesToPdf: LocalContent = {
     },
   },
   variants: {
-    jpg: variant('JPG', picturesToPdfFacts.jpg, 'Les photos y entrent sans changement ni perte.'),
+    jpg: variant(
+      'JPG',
+      picturesToPdfFacts.jpg,
+      'Les photos sont ajoutées telles quelles, sans perte de qualité.',
+    ),
     png: variant(
       'PNG',
       picturesToPdfFacts.png,
-      'Tous les pixels sont gardés, et la transparence aussi.',
+      'Tous les pixels et la transparence sont conservés.',
     ),
     webp: variant(
       'WebP',
       picturesToPdfFacts.webp,
-      "Utile pour les images prises sur un site web, que beaucoup de programmes n'ouvrent pas.",
+      "Utile pour les images enregistrées depuis un site web, que beaucoup de programmes n'ouvrent pas.",
     ),
   },
 };

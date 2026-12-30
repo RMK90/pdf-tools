@@ -1,4 +1,4 @@
-import { ROWS, type Strip } from './digit-strip.ts';
+import { hasLoop, ROWS, type Strip } from './digit-strip.ts';
 
 /**
  * What the reader of digits can say of a place, in the order of its outputs. The first is "nothing new",
@@ -157,12 +157,18 @@ export interface SeenSign {
   readonly at: number;
 }
 
+/** Below it, a ٩ that may be a ٦ is looked at once more, if the net sees so much of a ٦ in it. */
+const [SURE_NINE, MAYBE_SIX] = [0.95, 0.03];
+const [SIX, NINE] = [SIGNS.indexOf('٦'), SIGNS.indexOf('٩')];
+
 /** The likeliest sign of each place, each once: "nothing new" stands between two that are alike. */
 export function seenIn(net: Net, strip: Strip): SeenSign[] {
   const { places, shares } = likely(net, strip);
   const count = SIGNS.length;
   const seen: { sign: string; sure: number; at: number }[] = [];
   let last = 0;
+  /** Old print draws ٦ with a head as large as that of a ٩, but open. */
+  const nines = new Map<(typeof seen)[number], number>();
   for (let place = 0; place < places; place++) {
     let sign = 0;
     for (let one = 1; one < count; one++)
@@ -175,8 +181,12 @@ export function seenIn(net: Net, strip: Strip): SeenSign[] {
         seen.push({ sign: name, sure, at });
       else if (sure > own.sure) Object.assign(own, { sure, at });
     }
+    const now = seen.at(-1);
+    if (sign === NINE && now?.at === at) nines.set(now, shares[place * count + SIX] ?? 0);
     last = sign;
   }
+  for (const [nine, share] of nines)
+    if (nine.sure < SURE_NINE && share >= MAYBE_SIX && !hasLoop(strip, nine.at)) nine.sign = '٦';
   return seen;
 }
 

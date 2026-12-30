@@ -4,10 +4,10 @@ export const fillForm: LocalContent = {
   page: {
     title: 'Compilare PDF online gratis - senza registrazione',
     description:
-      'Compila i campi di un modulo PDF direttamente sulla pagina. Gratis, senza registrazione, e ciò che scrivi non lascia il tuo dispositivo.',
+      'Compila i campi di un modulo PDF direttamente sulla pagina, e lascia le risposte modificabili o rendile definitive. Gratis e senza caricare nulla.',
     h1: 'Compilare un modulo PDF',
     intro:
-      'Compila un modulo PDF online, direttamente sulla pagina. Lascia i campi modificabili o rendi definitive le tue risposte. Non viene caricato nulla.',
+      'Scrivi le risposte nei campi, direttamente sulla pagina. Puoi lasciarle modificabili o renderle definitive.',
     howTo: [
       'Compila i campi. Tab passa a quello successivo.',
       'Scegli se le risposte si possono ancora cambiare.',
@@ -43,7 +43,7 @@ export const fillForm: LocalContent = {
     ],
   },
   name: 'Compilare modulo',
-  summary: 'Compila i campi di un modulo PDF e salvalo.',
+  summary: 'Compila i campi di un modulo PDF.',
   keywords: [
     'modulo',
     'moduli',

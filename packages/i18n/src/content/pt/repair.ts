@@ -7,10 +7,10 @@ export const repair: LocalContent = {
       'Repare um PDF danificado ou que não abre, e veja quais páginas foram recuperadas. Grátis, sem cadastro e no seu navegador, sem enviar o arquivo.',
     h1: 'Reparar um PDF',
     intro:
-      'Quando um PDF não abre, muitas vezes parte dele continua lá. Aqui as páginas são procuradas e passadas para um arquivo novo, e você vê o que falta. Nada é enviado.',
+      'Recupere o que ainda pode ser lido de um PDF que não abre. As páginas são salvas em um arquivo novo, e você vê o que falta.',
     howTo: [
       'Clique em Reparar PDF.',
-      'Veja quais páginas voltaram e se alguma está vazia.',
+      'Veja quais páginas foram recuperadas e se alguma está vazia.',
       'Baixe o arquivo novo e guarde o danificado por enquanto.',
     ],
     faq: [
@@ -41,7 +41,7 @@ export const repair: LocalContent = {
     ],
   },
   name: 'Reparar PDF',
-  summary: 'Recupera páginas de um PDF danificado.',
+  summary: 'Recupere as páginas de um PDF danificado.',
   keywords: [
     'consertar',
     'corrompido',

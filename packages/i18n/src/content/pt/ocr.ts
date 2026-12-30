@@ -6,13 +6,13 @@ export const ocr: LocalContent = {
   page: {
     title: 'OCR PDF grátis online - tornar PDF pesquisável',
     description:
-      'Transforme um PDF escaneado em um PDF com texto que você pode pesquisar e copiar, ou tire o texto de imagens. Grátis e sem cadastro.',
+      'Torne um PDF escaneado pesquisável para achar e copiar o texto, ou extraia o texto de uma imagem. Grátis, sem cadastro e sem envio.',
     h1: 'Tornar pesquisável um PDF digitalizado',
     intro:
-      'Com este OCR PDF gratuito, você recebe uma cópia do seu PDF escaneado com texto para pesquisar, selecionar e copiar. As páginas parecem as mesmas. Também dá para salvar só o texto, ou passar uma imagem para texto. Nada é enviado.',
+      'Receba uma cópia do seu PDF com texto que você pode pesquisar, selecionar e copiar. A aparência das páginas não muda.',
     howTo: [
       'Escolha um PDF escaneado, ou imagens das páginas.',
-      'Espere. A leitura começa sozinha.',
+      'A leitura começa automaticamente.',
       'Baixe o PDF, ou copie o texto.',
     ],
     faq: [
@@ -24,7 +24,7 @@ export const ocr: LocalContent = {
       {
         question: 'Posso editar o PDF depois?',
         answer:
-          'Não. A página continua sendo uma imagem, com um texto invisível por cima para pesquisar e copiar. Para mudar as palavras, copie o texto para um editor.',
+          'Não. Cada página continua sendo uma imagem, com um texto invisível por cima para pesquisar e copiar. Para mudar as palavras, copie o texto para um editor.',
         next: { text: 'Para editar o texto no Word, use {page}.', tool: 'pdf-to-word/scan' },
       },
       {
@@ -33,26 +33,26 @@ export const ocr: LocalContent = {
           'Português, inglês, espanhol, francês, alemão, italiano e árabe. Se as suas páginas têm dois deles, escolha o segundo antes de escolher o arquivo.',
       },
       {
-        question: 'Há limite de páginas?',
+        question: 'Este OCR PDF gratuito tem limite de páginas?',
         answer:
           'Não, nem de arquivos por dia. Um arquivo pode ter até 500 MB. Arquivos longos demoram, principalmente no celular.',
       },
       {
         question: 'Meu arquivo é enviado para algum servidor?',
         answer:
-          'Não. Ele é lido no seu dispositivo. Só o idioma é carregado, antes de você escolher um arquivo.',
+          'Não. Ele é lido no seu dispositivo. Só os dados do idioma são baixados, antes de você escolher um arquivo.',
       },
     ],
     goodToKnow: [
-      'As páginas que já têm texto ficam como estão.',
+      'As páginas que já têm texto não mudam.',
       'Várias imagens formam um só PDF, com uma página para cada uma.',
-      'Uma página deitada não pode ser lida. Gire antes com “Girar páginas”.',
+      'Uma página virada de lado não pode ser lida. Gire antes com “Girar páginas”.',
       'Você pode parar a qualquer momento e ficar com as páginas já lidas.',
       'A assinatura digital é removida, porque a cópia não é mais o arquivo assinado.',
     ],
   },
-  name: 'PDF pesquisável',
-  summary: 'Lê o texto de páginas escaneadas, para pesquisar e copiar.',
+  name: 'OCR PDF',
+  summary: 'Torne um PDF escaneado pesquisável.',
   keywords: [
     'ocr',
     'ocr pdf gratuito',
@@ -73,17 +73,18 @@ export const ocr: LocalContent = {
         'Idioma das páginas: {language} ({size}), com {helper} ({helperSize}) para números e letras latinas',
       loading: 'Carregando…',
       ready: 'Pronto',
-      failed: 'Não carregou.',
+      failed: 'Falha ao baixar.',
       retry: 'Tentar de novo',
       second: 'Segundo idioma',
       none: 'Nenhum',
       choice: '{language} ({size})',
       hint: 'Só para páginas em dois idiomas. As outras são lidas um pouco pior com ele.',
       digits: 'Os algarismos ٠ a ٩ muitas vezes são lidos errado. Confira cada número.',
-      waiting: 'O idioma ainda está carregando. Seu arquivo será lido assim que ele chegar.',
-      lost: 'O idioma não carregou, então seu arquivo ainda não foi lido. Verifique sua conexão.',
+      waiting:
+        'Os dados do idioma ainda estão sendo baixados. Seu arquivo será lido assim que chegarem.',
+      lost: 'Os dados do idioma não foram baixados, então seu arquivo ainda não foi lido. Verifique sua conexão.',
       firstOnly:
-        'Só o primeiro arquivo foi aceito. Várias imagens podem ir juntas, mas os PDFs vão um por vez.',
+        'Só o primeiro arquivo foi adicionado. Você pode escolher várias imagens juntas, mas só um PDF por vez.',
       read: '{done} de {total} páginas lidas',
       stop: 'Parar e ficar com estas páginas',
       added: plural(
@@ -95,8 +96,8 @@ export const ocr: LocalContent = {
         'As páginas {pages} foram difíceis de ler. Pode faltar muito texto.',
       ),
       hadText: plural(
-        'A página {pages} já tinha texto e ficou como estava.',
-        'As páginas {pages} já tinham texto e ficaram como estavam.',
+        'A página {pages} já tinha texto e não mudou.',
+        'As páginas {pages} já tinham texto e não mudaram.',
       ),
       withoutWords: plural(
         'Nenhum texto foi encontrado na página {pages}.',
@@ -110,20 +111,20 @@ export const ocr: LocalContent = {
       save: 'Salvar como TXT',
       hasTextTitle: 'Este arquivo já tem texto',
       hasText:
-        'Todas as páginas têm texto que você pode pesquisar e copiar: não havia nada para ler.',
+        'Você já pode pesquisar e copiar o texto de todas as páginas: não havia nada para ler.',
       noWordsTitle: 'Nenhum texto foi encontrado',
       noWords:
-        'Não encontramos palavras que dê para ler. Não há cópia, porque ela não teria nada de novo.',
+        'Não encontramos palavras legíveis. Não há cópia para baixar, porque ela não teria nada de novo.',
       otherLetters:
-        'As páginas podem estar em outro idioma. Adicione-o como segundo idioma e escolha o arquivo de novo. Não há cópia, porque ela não teria nada de novo.',
+        'As páginas podem estar em outro idioma. Adicione-o como segundo idioma e escolha o arquivo de novo. Não há cópia para baixar, porque ela não teria nada de novo.',
       turned:
-        'Parece que uma página está deitada ou de cabeça para baixo. Gire com “Girar páginas” e escolha o arquivo de novo. Não há cópia, porque ela não teria nada de novo.',
+        'Parece que uma página está de lado ou de cabeça para baixo. Gire com “Girar páginas” e escolha o arquivo de novo. Não há cópia para baixar, porque ela não teria nada de novo.',
       addLanguage: 'Adicionar um idioma',
       refusedTitle: 'O PDF não passou na verificação',
       refused:
-        'A cópia não ficaria igual ao seu arquivo, então você não a recebe. O original não mudou. Você ainda pode levar o texto.',
+        'A cópia ficaria diferente do seu arquivo, então não pode ser baixada. O original não mudou. Você ainda pode copiar o texto.',
       refusedAt:
-        'A cópia falhou na página {page}, então você não a recebe. O original não mudou. Você ainda pode levar o texto.',
+        'A cópia não passou na verificação na página {page}, então não pode ser baixada. O original não mudou. Você ainda pode copiar o texto.',
     },
   },
   variants: {},

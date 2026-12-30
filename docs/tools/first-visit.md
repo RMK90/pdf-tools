@@ -44,11 +44,11 @@ Downloading is one more, in every tool.
 | `redact` | "Drag over what you want removed." on the page | | 2: a drag, Redact PDF |
 | `inspect` | The report, by itself: the number of things, and each with a tick, beside the page | The report. The page opens below the words that are tapped | 1: Save a clean copy |
 | `repair-arabic` | The report, by itself: how many letters can be repaired, and a few words before and after, beside the page | The report. The page opens below the words that are tapped | 1: Repair text |
-| `pdf-to-excel` | What to take, with "Tables" chosen, on which pages tables were found, and what will not be in the file, beside the page | The same. The page opens below the words that are tapped | 1: Convert to Excel |
+| `pdf-to-excel` | What to convert, with "Tables" chosen, on which pages tables were found, and what will not be in the file, beside the page | The same. The page opens below the words that are tapped | 1: Convert to Excel |
 | `pdf-to-word`, page for scans | The language of the scan with its size, a second language, and the file field. Then which pages will be read | | 1: Convert to Word |
 | `pdf-to-word` | What the Word file is to keep, with "Keep the layout" chosen, and what this file has that Word cannot take, with its pages, beside the page. The public site has no choice yet, and says that it gives text to edit | The same. The page opens below the words that are tapped | 1: Convert to Word |
-| `zip` | The files, and one choice: no password, a strong one or a weak one, with where it opens. With one, a tick that hides the names | The choice, then the files | 1: Create ZIP |
-| `unzip` | The names and sizes of what is in it, all ticked, and which of them can start a program | | 1: Take out files. 2 with a password |
+| `zip` | The files, and one choice: a password or none, with what opens it. With one, a tick that hides the names | The choice, then the files | 1: Create ZIP |
+| `unzip` | The names and sizes of what is in it, all ticked, and which of them can start a program | | 1: Extract files. 2 with a password |
 
 ## The rules behind it
 

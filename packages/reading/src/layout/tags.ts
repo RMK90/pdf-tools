@@ -214,10 +214,11 @@ export function fromTags(
         };
       const whole = withItsSign(lines);
       const known = labelled(whole ?? lines);
-      if (known.label !== undefined)
-        return { ...said, ...known, ...(whole === undefined ? {} : { lines: whole }) };
-      const sign = signOf(first);
-      return { ...said, label: sign ?? '•', leave: sign === undefined ? 0 : 1 };
+      const joined = whole === undefined ? {} : { lines: whole };
+      if (known.label !== undefined) return { ...said, ...known, ...joined };
+      const sign = signOf(whole?.[0] ?? first);
+      if (sign !== undefined) return { ...said, ...joined, label: sign, leave: 1 };
+      return { ...said, label: '•', leave: 0 };
     });
     show({
       ...tag,

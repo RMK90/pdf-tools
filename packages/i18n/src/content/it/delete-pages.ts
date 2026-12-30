@@ -7,7 +7,7 @@ export const deletePages: LocalContent = {
       'Elimina le pagine che non servono da un PDF e salva il resto in un nuovo file. Fai clic sulle pagine o scrivi i loro numeri. Gratis e senza registrazione.',
     h1: 'Eliminare pagine da un PDF',
     intro:
-      'Fai clic sulle pagine di troppo e ricevi un nuovo file senza di loro. Il tuo originale non cambia e non viene caricato nulla.',
+      'Fai clic sulle pagine di troppo e salva il resto in un nuovo file. Il tuo originale non cambia.',
     howTo: [
       'Fai clic sulle pagine da eliminare, oppure scrivile: 2, 4-6.',
       'Fai clic su Elimina pagine e scarica.',
@@ -35,14 +35,14 @@ export const deletePages: LocalContent = {
       },
     ],
     goodToKnow: [
-      'I segnalibri e i link che portano a una pagina eliminata vengono tolti con lei.',
+      'I segnalibri e i link che portano a una pagina eliminata vengono tolti.',
       'Deve restare almeno una pagina.',
-      'Se il PDF richiede una password, il nuovo file la mantiene. I limiti su stampa e copia non passano.',
+      'Se il PDF richiede una password, il nuovo file la mantiene. I limiti su stampa e copia non vengono mantenuti.',
       'Funziona bene fino a circa 200 MB e 4000 pagine su un computer, o 60 MB su un telefono.',
     ],
   },
   name: 'Eliminare pagine',
-  summary: 'Togli le pagine che non ti servono.',
+  summary: 'Togli pagine da un PDF.',
   keywords: ['togliere', 'cancellare', 'rimuovere', 'elimina', 'cancellare pagine pdf'],
   labels: {
     start: 'Elimina pagine',

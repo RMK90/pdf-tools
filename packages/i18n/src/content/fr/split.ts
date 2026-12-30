@@ -7,7 +7,7 @@ export const split: LocalContent = {
       'Divisez un PDF en plusieurs fichiers ou en pages seules : cliquez entre deux pages pour couper, ou fixez une taille maximale. Gratuit et sans inscription.',
     h1: 'Diviser un PDF',
     intro:
-      "Ici, vous pouvez séparer un PDF en plusieurs fichiers ou en pages seules. Cliquez entre deux pages pour couper, ou divisez par nombre de pages, par taille ou aux signets. Rien n'est envoyé sur Internet.",
+      'Transformez un PDF en plusieurs fichiers, ou enregistrez chaque page dans le sien. Coupez entre les pages de votre choix, par nombre de pages, par taille ou aux signets.',
     howTo: [
       'Cliquez entre deux pages pour couper, ou choisissez une autre façon de diviser.',
       'Cliquez sur « Exclure » à côté des fichiers inutiles.',
@@ -25,26 +25,26 @@ export const split: LocalContent = {
           "Choisissez « Par taille de fichier » et saisissez un maximum, comme 10 Mo. Chaque fichier reçoit autant de pages que possible, dans l'ordre.",
       },
       {
-        question: 'Puis-je diviser par chapitre ?',
+        question: 'Puis-je séparer un PDF en plusieurs fichiers, un par chapitre ?',
         answer:
           'Oui, si le PDF a des signets. « Aux signets » coupe à chacun de ceux du premier niveau, et vous pouvez ensuite ajouter ou enlever des coupes.',
       },
       {
         question: 'Mon fichier est-il envoyé sur un serveur ?',
         answer:
-          'Non. Il est divisé sur votre appareil, et cela continue de marcher hors ligne une fois le fichier ouvert.',
+          'Non. Il est divisé sur votre appareil, et cela continue de fonctionner hors ligne une fois le fichier ouvert.',
       },
     ],
     goodToKnow: [
       'Les liens et les signets vers des pages placées dans un autre fichier sont supprimés. Les commentaires et les champs restent avec leur page.',
       'Dans « Choisir les pages de chaque fichier », Maj+clic ajoute un intervalle et Ctrl+clic (Cmd+clic sur un Mac) commence un nouveau fichier.',
-      "Une page qui dépasse votre limite reçoit son propre fichier. S'il est trop lourd, compressez d'abord le PDF.",
-      'Si le PDF exige un mot de passe, chaque nouveau fichier le garde.',
+      "Une page qui dépasse votre limite est enregistrée dans son propre fichier. S'il est trop lourd, compressez d'abord le PDF.",
+      'Si le PDF est protégé par un mot de passe, chaque nouveau fichier garde le même.',
       "Fonctionne bien jusqu'à environ 200 Mo et 4 000 pages sur un ordinateur, ou 60 Mo sur un téléphone.",
     ],
   },
   name: 'Diviser un PDF',
-  summary: 'Coupe un PDF en plusieurs fichiers ou en pages seules.',
+  summary: 'Séparez un PDF en plusieurs fichiers.',
   keywords: [
     'séparer',
     'couper',

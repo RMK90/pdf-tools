@@ -40,7 +40,7 @@ function at20kb(): OwnText {
   const at = picturesAt('fr', '20kb');
   return textOf(
     '20 Ko',
-    'Compressez une image à 20 Ko ou moins, pour une signature ou une petite photo de formulaire. Vous recevez la meilleure qualité possible. Gratuit.',
+    'Compressez une image à 20 Ko ou moins, pour une signature ou une petite photo de formulaire. Vous obtenez la meilleure qualité possible. Gratuit.',
     [
       `Elle est descendue à ${at.pixels('busy')} pixels, en qualité ${at.quality('busy')}, environ un dixième de la largeur d'origine.`,
       `Moins de détail a laissé la place à ${at.pixels('calm')} pixels, en qualité ${at.quality('calm')}.`,
@@ -52,15 +52,15 @@ function at20kb(): OwnText {
     },
     [
       [
-        'Pourquoi mon image a-t-elle des carrés à 20 Ko ?',
-        "Très peu d'octets doivent couvrir toute l'image. Rognez d'abord sur le visage ou la signature : tous iront à la partie qui compte.",
+        'Pourquoi mon image est-elle pixelisée à 20 Ko ?',
+        "Très peu d'octets doivent couvrir toute l'image. Rognez d'abord sur le visage ou la signature : tous serviront à la partie qui compte.",
       ],
       [
         "Puis-je envoyer la photo d'un document en 20 Ko ?",
         'Pas une page lisible. Une seule ligne passe, comme une signature ou un numéro, si vous rognez au plus près.',
       ],
     ],
-    'Un mur uni derrière la personne aide : il prend peu de place et en laisse plus au visage.',
+    'Placez la personne devant un mur uni : il prend peu de place et en laisse plus au visage.',
     "Photographiez la signature en bonne lumière, à l'encre foncée sur du papier blanc.",
     "Sur un grand écran, une telle image ne remplit qu'un coin.",
   );
@@ -83,11 +83,11 @@ function at50kb(): OwnText {
     [
       [
         'On me demande 50 Ko et des pixels exacts. Puis-je saisir les deux ?',
-        `Oui. Avec moins de pixels que ${at.pixels('busy')}, l'image est même plus belle, car chacun reçoit plus d'octets. Si vous en demandez bien plus, vous pouvez en recevoir moins.`,
+        `Oui. Avec moins de pixels que ${at.pixels('busy')}, l'image est même plus belle, car chacun reçoit plus d'octets. Si vous en demandez bien plus, vous pouvez en obtenir moins.`,
       ],
       [
         'JPG ou PNG pour 50 Ko ?',
-        "JPG pour toute photo. Un PNG ne diminue qu'en perdant des pixels, et il en resterait très peu. Prenez PNG pour un logo simple.",
+        "JPG pour toute photo. Un PNG ne diminue qu'en perdant des pixels, et il en resterait très peu. Choisissez PNG pour un logo simple.",
       ],
     ],
     'Les petites lettres, comme le nom sur un badge, se perdent à cette taille.',
@@ -129,7 +129,7 @@ function at200kb(): OwnText {
   const more = picturesAt('fr', '500kb');
   return textOf(
     '200 Ko',
-    "Réduisez une image à 200 Ko ou moins, pour un site web ou la photo d'une page. Vous recevez la meilleure qualité possible. Gratuit et sans inscription.",
+    "Réduisez une image à 200 Ko ou moins, pour un site web ou la photo d'une page. Vous obtenez la meilleure qualité possible. Gratuit et sans inscription.",
     [
       `Il est resté ${at.pixels('busy')} pixels en qualité ${at.quality('busy')}. Sur un téléphone, elle ressemble beaucoup à l'originale.`,
       `Il est resté ${at.pixels('calm')} pixels en qualité ${at.quality('calm')}, plus que n'en affichent beaucoup d'écrans.`,
@@ -158,7 +158,7 @@ function at500kb(): OwnText {
   const at = picturesAt('fr', '500kb');
   return textOf(
     '500 Ko',
-    'Compressez une photo à 500 Ko ou moins, une taille pensée pour le plein écran. Vous recevez la meilleure qualité possible. Gratuit et sans inscription.',
+    'Compressez une photo à 500 Ko ou moins, une taille pensée pour le plein écran. Vous obtenez la meilleure qualité possible. Gratuit et sans inscription.',
     [
       `Le résultat a ${at.pixels('busy')} pixels en qualité ${at.quality('busy')}, environ trois cinquièmes de la largeur d'origine.`,
       `Le résultat a ${at.pixels('calm')} pixels en qualité ${at.quality('calm')}, trois quarts de la largeur d'origine.`,
@@ -236,8 +236,8 @@ function at2mb(): OwnText {
         "Non, envoyez-la telle quelle. La réenregistrer en JPG peut même l'alourdir, mais jamais au-delà de 2 Mo.",
       ],
     ],
-    "Vous voulez enlever le lieu et la date ? Ils partent ici aussi, quel que soit le poids de l'image.",
-    'Prenez JPG pour les photos. En PNG, une photo de téléphone devrait perdre des pixels pour tenir.',
+    "Vous voulez supprimer le lieu et la date ? Ils sont supprimés ici aussi, quel que soit le poids de l'image.",
+    'Choisissez JPG pour les photos. En PNG, une photo de téléphone devrait perdre des pixels pour tenir.',
   );
 }
 
@@ -247,7 +247,7 @@ function at480x640(): OwnText {
   const [height, width] = [String(wideShape.shownHeight), String(wideShape.keptWidth)];
   return {
     description:
-      'Redimensionnez votre image en 480 x 640 pixels, montrée en entier ou remplissant toute la taille. Gratuit, et votre photo ne quitte pas votre appareil.',
+      'Redimensionnez votre image en 480 x 640 pixels, affichée en entier ou remplissant tout le cadre. Gratuit, et votre photo ne quitte pas votre appareil.',
     details: {
       heading: 'Ce que devient votre photo en 480 x 640',
       note,
@@ -258,7 +258,7 @@ function at480x640(): OwnText {
         },
         {
           name: 'Une photo horizontale',
-          text: `« Montrer l'image entière » lui laisse ${height} pixels de haut, avec du blanc en haut et en bas. « Remplir la taille » garde les ${width} % du milieu de la largeur.`,
+          text: `« Afficher l'image entière » lui laisse ${height} pixels de haut, avec du blanc en haut et en bas. « Remplir le cadre » garde les ${width} % du milieu de la largeur.`,
         },
         {
           name: 'Le poids',
@@ -290,7 +290,7 @@ function at480x640(): OwnText {
     goodToKnow: [
       'Les règles des photos de documents officiels varient : vérifiez ce qui est demandé en plus de la taille.',
       "Choisissez PNG si l'espace autour doit être transparent plutôt que blanc.",
-      "Le lieu, la date et les données de l'appareil photo sont enlevés.",
+      "Le lieu, la date et les données de l'appareil photo sont supprimés.",
     ],
   };
 }

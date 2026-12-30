@@ -7,22 +7,22 @@ export const redact: LocalContent = {
       'Caviardez des textes, des noms et des images dans un PDF. Ce qui est sous un rectangle est supprimé du fichier, pas seulement couvert. Gratuit.',
     h1: 'Caviarder un PDF',
     intro:
-      'Tracez des rectangles sur ce que personne ne doit lire. Tout ce qui est dessous est supprimé pour de bon, pas seulement caché, et le résultat est vérifié avant de vous être remis.',
+      "Tracez des rectangles sur ce que personne ne doit lire. Tout ce qui est dessous est supprimé, pas seulement couvert, et le résultat est vérifié avant d'être proposé au téléchargement.",
     howTo: [
-      'Tracez un rectangle sur tout ce qui doit disparaître, plus large que les mots.',
+      'Tracez des rectangles sur ce que vous voulez supprimer, plus larges que les mots.',
       'Cliquez sur Caviarder le PDF, puis vérifiez les pages et les mots répétés.',
       "Téléchargez, et gardez l'original dans un endroit privé.",
     ],
     faq: [
       {
-        question: 'Le texte a-t-il vraiment disparu ?',
+        question: 'Le texte est-il vraiment supprimé du PDF ?',
         answer:
-          "Oui. Pour masquer un texte dans un PDF, beaucoup de programmes le couvrent seulement. Ici, il est supprimé, et s'il reste quelque chose sous un rectangle, vous ne recevez aucun fichier.",
+          "Oui. Pour masquer un texte dans un PDF, beaucoup de programmes le couvrent seulement. Ici, il est supprimé, et s'il reste quelque chose sous un rectangle, vous n'obtenez aucun fichier.",
       },
       {
         question: 'Le même nom est-il supprimé sur les autres pages ?',
         answer:
-          'Seulement ce que vous marquez. Ensuite, vous voyez où ces mots reviennent et pouvez les marquer aussi. Les images et les autres orthographes ne sont pas recherchées.',
+          'Seulement ce que vous marquez. Ensuite, vous voyez où ces mots reviennent et pouvez les marquer aussi. La recherche ne couvre ni les images ni les autres orthographes.',
         next: {
           text: 'Pour chercher du texte sous des rectangles, des commentaires et des pièces jointes : {page}',
           tool: 'inspect',
@@ -34,7 +34,7 @@ export const redact: LocalContent = {
           "Parfois. La longueur d'un rectangle donne une idée de celle du mot. Tracez-les plus larges, ou sur toute la ligne.",
       },
       {
-        question: 'Cela marche-t-il avec des scans ?',
+        question: 'Cela fonctionne-t-il avec des scans ?',
         answer:
           "Oui. Cette partie de l'image est effacée, avec le texte recherchable qui se trouve dessous. Cherchez vous-même les répétitions sur les autres pages.",
       },
@@ -44,14 +44,14 @@ export const redact: LocalContent = {
       },
     ],
     goodToKnow: [
-      "Signets, pièces jointes, scripts, propriétés et balises pour lecteurs d'écran sont toujours supprimés, car ils peuvent contenir des mots. Le fichier devient moins accessible.",
-      'Les signatures numériques sont supprimées. Un champ de formulaire touché par un rectangle disparaît en entier, partout où sa valeur apparaît.',
-      "Noircir un texte dans un PDF doit vraiment l'enlever : essayez de sélectionner ce qui est sous un rectangle. Rien ne doit venir.",
-      'Si un élément ne peut pas être supprimé sans risque, vous ne recevez pas de fichier. Convertissez alors les pages en images, faites-en un PDF et caviardez-le.',
+      "Les signets, pièces jointes, scripts, propriétés et balises pour lecteurs d'écran sont toujours supprimés aussi, car ils peuvent contenir les mêmes mots. Le fichier devient moins accessible.",
+      'Les signatures numériques sont supprimées. Un champ de formulaire touché par un rectangle est supprimé en entier, partout où sa valeur apparaît.',
+      'Pour vérifier vous-même, essayez de sélectionner ou de copier le texte sous un rectangle. Il ne doit rien y avoir.',
+      "Si un élément ne peut pas être supprimé sans risque, vous n'obtenez pas de fichier. Convertissez alors les pages en images, créez un PDF avec elles et caviardez-le.",
     ],
   },
   name: 'Caviarder un PDF',
-  summary: 'Supprime textes et images pour de bon, sans juste les couvrir.',
+  summary: "Supprimez définitivement du texte et des images d'un PDF.",
   keywords: [
     'masquer texte pdf',
     'censurer pdf',

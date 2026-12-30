@@ -13,7 +13,7 @@ export const compress: LocalContent = {
       'Compressez un PDF pour un e-mail ou un formulaire, et choisissez à quel point le réduire. Le texte reste net. Gratuit et sans inscription.',
     h1: 'Compresser un PDF',
     intro:
-      "Pour réduire la taille d'un PDF, on allège ses images. Le texte reste net et se laisse rechercher, et vous comparez la première page avant de télécharger. Rien n'est envoyé sur Internet.",
+      "Réduisez un PDF en compressant les images qu'il contient. Le texte reste net et peut toujours être recherché.",
     howTo: [
       'Ajoutez votre PDF.',
       'Choisissez un niveau. Équilibrée convient presque toujours.',
@@ -23,7 +23,7 @@ export const compress: LocalContent = {
       {
         question: 'Quel niveau choisir ?',
         answer:
-          "Équilibrée convient presque toujours et reste claire à l'écran (150 dpi). Prenez Légère pour imprimer (220 dpi), et Forte quand seule la taille compte (100 dpi).",
+          "Équilibrée convient presque toujours et reste claire à l'écran (150 dpi). Choisissez Légère pour imprimer (220 dpi), et Forte quand seule la taille compte (100 dpi).",
       },
       {
         question: 'De combien le fichier va-t-il diminuer ?',
@@ -41,15 +41,15 @@ export const compress: LocalContent = {
       },
     ],
     goodToKnow: [
-      "Si le résultat n'est pas plus petit, vous recevez votre original.",
+      "Si le résultat n'est pas plus petit, vous récupérez votre original.",
       'Un fichier protégé garde son mot de passe.',
       'Il vous faut une taille précise, comme moins de 200 Ko ? Utilisez « Compresser à une taille ».',
-      'Les scans en noir et blanc, les zones transparentes et les pièces jointes ne sont pas touchés.',
-      "Compressez une seule fois, à partir de l'original. Recommencer coûte de la qualité et fait gagner peu.",
+      'Les scans en noir et blanc, les zones transparentes et les pièces jointes ne sont pas modifiés.',
+      "Compressez une seule fois, à partir de l'original. Recommencer fait perdre en qualité et gagner peu de place.",
     ],
   },
   name: 'Compresser un PDF',
-  summary: "Réduit la taille d'un PDF. Le texte reste net.",
+  summary: "Réduisez la taille d'un PDF.",
   keywords: [
     'réduire',
     'réduire taille pdf',

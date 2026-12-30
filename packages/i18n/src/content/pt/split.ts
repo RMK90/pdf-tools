@@ -7,7 +7,7 @@ export const split: LocalContent = {
       'Divida um PDF em vários arquivos ou em páginas soltas: clique entre duas páginas para cortar, ou defina um tamanho máximo. Grátis e sem cadastro.',
     h1: 'Dividir um PDF',
     intro:
-      'Aqui você pode dividir um PDF em dois, em vários arquivos, ou separar o PDF por páginas. Clique entre duas páginas para cortar ali, ou divida por quantidade, tamanho ou marcadores. Nada é enviado.',
+      'Transforme um PDF em vários arquivos, ou salve cada página separada. Corte entre duas páginas, a cada tantas páginas, por tamanho ou por marcadores.',
     howTo: [
       'Clique entre duas páginas para cortar, ou escolha outra forma de dividir.',
       'Clique em “Descartar” ao lado dos arquivos de que não precisa.',
@@ -25,9 +25,9 @@ export const split: LocalContent = {
           'Sim. Escolha “Escolher as páginas de cada arquivo” e clique nelas, ou digite: 1-3, 8. Ali você também muda a ordem dos arquivos.',
       },
       {
-        question: 'Dá para dividir por capítulos?',
+        question: 'Dá para dividir um PDF em dois, por páginas ou por capítulos?',
         answer:
-          'Sim, se o PDF tiver marcadores. “Por marcadores” corta em cada um do primeiro nível, e depois você pode adicionar ou remover cortes.',
+          'Sim. Um corte divide em dois. Para separar um PDF por páginas, escolha “Um arquivo por página”. “Por marcadores” corta em cada marcador do primeiro nível, se houver. Depois você pode mudar os cortes.',
       },
       {
         question: 'Meu arquivo é enviado para algum servidor?',
@@ -36,7 +36,7 @@ export const split: LocalContent = {
       },
     ],
     goodToKnow: [
-      'Links e marcadores para páginas que foram para outro arquivo são removidos. Comentários e campos ficam com a página deles.',
+      'Links e marcadores para páginas que foram para outro arquivo são removidos. Comentários e campos continuam na página deles.',
       'Ao escolher as páginas de cada arquivo, Shift e clique adiciona um intervalo; Ctrl e clique (Cmd no Mac) começa um arquivo novo.',
       'Uma página acima do limite vai para um arquivo só dela. Se ficar grande demais, comprima o PDF antes.',
       'Se o PDF precisa de senha, cada arquivo novo continua com ela.',
@@ -44,7 +44,7 @@ export const split: LocalContent = {
     ],
   },
   name: 'Dividir PDF',
-  summary: 'Corta um PDF em vários arquivos ou em páginas soltas.',
+  summary: 'Divida um PDF em vários arquivos.',
   keywords: [
     'separar pdf por páginas',
     'cortar',

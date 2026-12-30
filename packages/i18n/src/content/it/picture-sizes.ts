@@ -40,7 +40,7 @@ function at20kb(): OwnText {
   const at = picturesAt('it', '20kb');
   return textOf(
     '20 KB',
-    'Comprimi immagini a 20 KB o meno, per una firma o una piccola foto in un modulo. Ricevi la migliore qualità che ci sta. Gratis e senza registrazione.',
+    'Comprimi immagini a 20 KB o meno, per una firma o una piccola foto in un modulo. Ottieni la migliore qualità possibile. Gratis e senza registrazione.',
     [
       `Si è ridotta a ${at.pixels('busy')} pixel con qualità ${at.quality('busy')}, circa un decimo della larghezza originale.`,
       `Con meno dettagli c'è stato spazio per ${at.pixels('calm')} pixel con qualità ${at.quality('calm')}.`,
@@ -80,7 +80,7 @@ function at50kb(): OwnText {
     [
       [
         'Mi chiedono 50 KB e anche pixel precisi. Imposto entrambi?',
-        `Sì. Con meno pixel di ${at.pixels('busy')} si vede persino meglio, perché a ognuno toccano più byte. Se ne chiedi molti di più, puoi riceverne meno di quelli scritti.`,
+        `Sì. Con meno pixel di ${at.pixels('busy')} si vede persino meglio, perché a ognuno toccano più byte. Se ne chiedi molti di più, puoi ottenerne meno di quelli scritti.`,
       ],
       [
         'JPG o PNG per 50 KB?',
@@ -113,7 +113,7 @@ function at100kb(): OwnText {
       ],
       [
         "Meglio un'immagine piccola e nitida o una grande e sfocata?",
-        "Per i visi, di solito la prima. Scrivi una misura in pixel più piccola accanto al limite di 100 KB, e l'immagine esce più nitida.",
+        "Per i visi, di solito la prima. Scrivi una misura in pixel più piccola accanto al limite di 100 KB, e l'immagine appare più nitida.",
       ],
     ],
     'Prima scende la qualità. Si tolgono pixel solo quando non basta.',
@@ -126,7 +126,7 @@ function at200kb(): OwnText {
   const more = picturesAt('it', '500kb');
   return textOf(
     '200 KB',
-    "Porta un'immagine a 200 KB o meno, per un sito o la foto di una pagina. Ricevi la migliore qualità che ci sta. Gratis e senza registrazione.",
+    "Porta un'immagine a 200 KB o meno, per un sito o la foto di una pagina. Ottieni la migliore qualità possibile. Gratis e senza registrazione.",
     [
       `Sono rimasti ${at.pixels('busy')} pixel con qualità ${at.quality('busy')}. Su un telefono somiglia molto all'originale.`,
       `Sono rimasti ${at.pixels('calm')} pixel con qualità ${at.quality('calm')}, più di quanti ne mostrano molti portatili.`,
@@ -152,7 +152,7 @@ function at500kb(): OwnText {
   const at = picturesAt('it', '500kb');
   return textOf(
     '500 KB',
-    'Comprimi una foto a 500 KB o meno, una dimensione pensata per lo schermo intero. Ricevi la migliore qualità che ci sta. Gratis e senza caricare nulla.',
+    'Comprimi una foto a 500 KB o meno, una dimensione pensata per lo schermo intero. Ottieni la migliore qualità possibile. Gratis e senza caricare nulla.',
     [
       `Alla fine misura ${at.pixels('busy')} pixel, con qualità ${at.quality('busy')}: circa tre quinti di quanto era larga.`,
       `Questa misura ${at.pixels('calm')} pixel, con qualità ${at.quality('calm')}: tre quarti di quanto era larga.`,
@@ -164,7 +164,7 @@ function at500kb(): OwnText {
     },
     [
       [
-        'Perché ricevo meno pixel, e non solo meno qualità?',
+        'Perché ottengo meno pixel, e non solo meno qualità?',
         `Sotto una qualità di circa ${at.quality('busy')}, chiunque nota quadretti e bordi colorati. Qualche pixel in meno non si nota finché non ingrandisci.`,
       ],
       [
