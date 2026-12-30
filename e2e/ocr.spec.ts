@@ -209,7 +209,7 @@ test('pages that have text stay as they are, and their text comes along', async 
   await loaded(frame);
   await ui.file.setInputFiles([await scanFile([textPdf('minutes'), scan('english')])]);
   await expect(ui.done).toBeFocused(READ);
-  await expect(ui.pages('hadText')).toHaveText(/^Page .?1.? had text already/);
+  await expect(ui.pages('hadText')).toHaveText(/^Page .?1.? already had text/);
   await expect(ui.pages('added')).toHaveText(ui.says('added', { count: 1 }));
   await expect(ui.text).toContainText('minutes');
   await expect(ui.text).toContainText('public library');

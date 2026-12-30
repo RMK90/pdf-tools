@@ -298,6 +298,8 @@ Before, two of the seven gave no text at all. By page now, tool as a PDF and bar
 
 Codes in letterheads, such as م ت ١٠١ ق ٦, and small old digits remain the weak places.
 
+**After S43**, by the same script: numbers right 480 of 627, percent signs 16 of 18, decimal numbers 59 of 73, commas 116 of 170, as before. Numbers that are not there 67 (85 before), of which 6 are decimals (10 before). Books 1,348 words as a PDF and 1,363 as pictures: the word less had matched by chance in a line of stray marks. The rules were tried on 71 other pages of the same files too, and each change was looked at.
+
 ## Proposal
 
 **Build it with Tesseract.js 7, default data, 200 dpi, page segmentation 3, every page straightened, the light made even where much print was left out, and a text layer of our own.** The PDF keeps its pages; only unseen text is added. Pages that have text already are left alone.
