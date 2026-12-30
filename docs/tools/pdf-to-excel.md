@@ -38,11 +38,12 @@ It takes the tables it finds. It says on which pages it found some, and where it
 | `1,234`, `1.234` | open. The other numbers of the column decide, or else those of the table: by a number whose signs are clear, or because "567" stands there and never "1234". If they say nothing, or two things, it stays text |
 | `٤٦٣٬٧` | 463.7. Some write the Arabic sign for thousands before decimals. In such a table `١٬٢٣٤` stays text |
 | `12.5%`, `٪١٢٫٥` | 0.125, shown as a percentage |
-| `$1,234.56`, `5 €` | a number, with the sign in its format |
-| `-5`, `−5`, `–5`, `5.2-` | negative. A whole number with the minus behind it only if another in its column has it so and decimals |
+| `$1,234.56`, `5 €`, `R$ 1.234,56`, `CHF 1'234.50`, `12 EUR` | a number, with the sign or the name of the currency in its format |
+| `451 000` | a number where another cell of its column or table shows that spaces part thousands. A column of telephone numbers stays text |
+| `-5`, `−5`, `–5`, `- 5`, `— 5`, `5.2-` | negative. With a space behind the minus only where others of the column have a sign so too. A whole number with the minus behind it only if another in its column has it so and decimals |
 | `(1,234)` | negative in a table with money or thousands, where fewer than half are in brackets and none has a minus. Otherwise text: a standard error, or the number of a column |
 | `0071`, more than 15 digits, more than 9 without a sign for thousands, a column of long numbers of one length | text: codes and telephone numbers |
-| `1/2`, `2024-2025`, `4.1.3.1`, `<0.1`, `0.07***`, a number with a smaller one of a note behind it | text |
+| `1/2`, `2024-2025`, `4.1.3.1`, `<0.1`, `0.07***`, a number with a smaller one of a note behind or before it | text. Digits of two sizes alone are no reason: `176,9` whose last digits are smaller can hold no note |
 | Two kinds of digits in one cell | text |
 | `2026-12-30`, `30.12.2026` | a date |
 | `03/04/2026` | text, unless another date of its column or table can be read in one way only |

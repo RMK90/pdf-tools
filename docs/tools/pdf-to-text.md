@@ -83,6 +83,17 @@ The gap behind it is a space only after a letter that can be a word: "A boat", b
 
 6 of the 4,294 pages read differently, and each was looked at beside its picture: **5 better, 1 of the same worth, none worse.** Better are PLOS Medicine, page 1, the Data Protection Act, page 15 ("BE IT ENACTED"), and the signs for "Caution" in `f8822`, `f4506t` and `fw4`. Of the same worth is a scan of the NASA, page 27, where a stroke that was taken for a letter goes to the line above. The rule of the reader for Word, tried first, changed 13 pages, and the brackets of `fw4`, `fw7` and `f1040` came on the wrong line.
 
+## Spaces
+
+Words are parted by the room between them. In a line that is set narrow no room may be wide enough. There a space that the file writes counts too, if there is more room at it than between the letters around it (`packages/reading/src/layout/spaces.ts`, since S42 also for this tool).
+
+- A space that takes no room, with a Latin letter over it, parts no word. Typesetting programs write such spaces where a word could be parted: "gleich zeitiger" is "gleichzeitiger" on the page. In Arabic lines such a space is often right, and stays.
+- Some programs turn letters into shapes and write the text over them unseen, in a font with one width for all. There the room between letters says nothing, and only the spaces of the file part words (`even-widths.ts`). "Gewichtung" came as "G e wi c ht u n g".
+- A soft hyphen that the page shows is a hyphen. The room of a tab without a name is a space, no unknown sign.
+- Tried and left out: a rule that no small gap within a Latin word is a space when the file writes all others. It mended three words in the public files and lost 107 right spaces.
+
+Counts: `docs/studies/five-languages.md`.
+
 ## Slanted text
 
 Some programs slant a font by the matrix of the page. The box around such a letter then reaches over the one beside it, and the space between two words was gone. Now the sides of a letter are measured on its baseline (`uprightLetter`). In turned text, a first letter without a width of its own, such as the first half of لا, now has the turn of the letter after it. It was lost before.

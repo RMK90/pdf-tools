@@ -35,6 +35,18 @@ What looks like a table and is none: contents (its pages go up, Roman ones too),
 - A false table is worse than text with tabs (D-193), so in doubt there is none.
 - More than 4,000 cells are the net of a map or a chart, and no table.
 
+## Words that are parted
+
+A word in Latin letters that is parted at the end of a line becomes whole again, and a hyphen that belongs to the text stays (`parted.ts`, tests in `packages/reading/test/parted.test.ts`).
+
+- **What stands around the hyphen decides first.** "Ein- und Ausgabe" keeps the hyphen and gets a space. "Baden-" before "Württemberg", a digit on either side and a hyphen that breaks no line (U+2011) keep the hyphen. After an apostrophe it goes.
+- **Between two small letters, or two capitals, the words of the whole file decide:** "porte-parole" or "porteparole", whichever stands more often within a line elsewhere. If neither does, the hyphen stays after small words such as "à" and "et" ("c'est-à-dire") and before what Portuguese and French hang on with a hyphen ("tornando-se", "eux-mêmes"). Otherwise it goes.
+- A paragraph goes on where a line ends within a word, also where the next line is set in or out.
+- A soft hyphen that the page shows is a hyphen like the others.
+- **What stays wrong:** a word with a hyphen of its own that stands only once in the file ("franco-allemand") loses it. A word that is parted by the end of a page or a column is joined only where the paragraph is seen to go on.
+
+Counts in five languages: `docs/studies/five-languages.md`.
+
 ## Text that is drawn twice
 
 Some files draw a text twice, a little apart, to make it bold or give it a shadow. `packages/pdf-core/src/text/drawn-twice.ts` takes the second drawing away before anything else reads the letters. Only a run counts: three letters or more with the same step to the same letters before, to the end of the word. So "ll" and "لل" stay, and so do two numbers that cover each other in part. A second drawing that is a little wider than the first goes as well, since its steps grow little by little. `pdf-to-text` has the same rule. `node scripts/spikes/word/drawn-twice.ts` lists what goes: 10,156 letters on 36 pages of 10 public files.
