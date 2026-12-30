@@ -65,6 +65,8 @@ export const NO_GROUND: Ground = { boxes: [] };
 
 /** The smallest line that Word draws as given, for a paragraph that is only there to hold something. */
 const TINY = 20;
+/** So far from the top, a text still begins there. */
+const SAME_TOP = 5;
 /** Less than this at the top of a page nobody sees. */
 const UNSEEN = 1.5;
 
@@ -105,7 +107,11 @@ export class Flow {
     if (xml === '') return;
     const first = this.#items.slice(at).find((item) => item.kind === 'paragraph');
     if (first === undefined) this.tiny(xml);
-    else first.content = xml + first.content;
+    else {
+      // After the mark of the page, so that what hangs belongs to it.
+      const marks = /^(?:<w:bookmark(?:Start|End)[^>]*>)*/.exec(first.content)?.[0] ?? '';
+      first.content = marks + xml + first.content.slice(marks.length);
+    }
   }
 
   /** The end of a section stands in its last paragraph. */
@@ -185,20 +191,28 @@ export class Flow {
     const before = this.#before(layout.box[1] - (layout.borders?.top?.width ?? 0));
     const height = twips(layout.lineHeight);
     const tabs = tabsXml(block, layout, place.offset);
+    const { xml, over } = this.#runs(block, layout, frame, ground, style);
+    // Letters that stay too wide run on over the side, and make no second line.
+    const [atStart, atEnd] = { center: [0.5, 0.5], end: [1, 0] }[align as string] ?? [0, 1];
+    const own = {
+      ...place,
+      start: place.start - over * (atStart ?? 0),
+      end: place.end - over * (atEnd ?? 0),
+    };
     this.#push(
       {
         ...kind.properties,
         bidi: direction === 'rtl' ? mark('bidi') : '',
         jc: alignment(align),
         // The numbering has an indent of its own, which holds where the paragraph names none.
-        ind: indentXml(place) || ('label' in block ? '<w:ind w:left="0" w:firstLine="0"/>' : ''),
+        ind: 'label' in block ? itemIndentXml(own) : indentXml(own),
         tabs,
         pBdr: bordersXml(layout.borders, direction),
         shd: layout.fill === undefined ? '' : shade(layout.fill),
       },
       before,
       exact(height),
-      this.#runs(block, layout, frame, ground, style),
+      xml,
     );
     this.y += (before + layout.lines * height) / 20;
     this.y += (layout.borders?.top?.width ?? 0) + (layout.borders?.bottom?.width ?? 0);
@@ -209,11 +223,13 @@ export class Flow {
     const { last } = this;
     if (last?.kind !== 'paragraph') return false;
     const layout = block.layout ?? this.#guessed(block, frame);
+    // After a break the text begins at the top. Further down it has to be a paragraph of its own.
+    if (Math.abs(layout.box[1] - this.y) > SAME_TOP) return false;
     // A hyphen that shows only at the end of a line does not show before a break.
     last.content = last.content.replace(/<w:softHyphen\/><\/w:r>$/, '<w:t>-</w:t></w:r>');
     last.content +=
       `<w:r><w:br w:type="${how}"/></w:r>${this.marks}` +
-      this.#runs(block, layout, frame, ground, this.#shared.styles.body);
+      this.#runs(block, layout, frame, ground, this.#shared.styles.body).xml;
     this.marks = '';
     this.startsPage = false;
     this.y += layout.lines * layout.lineHeight;
@@ -226,14 +242,15 @@ export class Flow {
     frame: Frame,
     ground: Ground,
     style: Look,
-  ): string {
+  ): { readonly xml: string; readonly over: number } {
     const { fonts } = this.#shared;
     const place = placeOf(block, layout, frame);
     const runs = block.runs.flatMap(byScript);
+    const width = frame.right - frame.left - place.start - place.end;
     const fit = fitOf(
       runs,
       {
-        width: frame.right - frame.left - place.start - place.end,
+        width,
         firstLine: place.first,
         lines: layout.lines,
         isJustified: block.align === 'justify',
@@ -247,7 +264,7 @@ export class Flow {
     const lookOf = (run: Run) => runLook(run, fonts, style, { hasGround, fit });
     const key = (run: Run) =>
       `${JSON.stringify(lookOf(run))}${String(run.isUnderlined)}${run.field ?? ''}`;
-    return arranged(
+    const xml = arranged(
       [{ marks: '', runs }],
       block.direction,
       (one, other) => isArabicRun(one) === isArabicRun(other) && key(one) === key(other),
@@ -262,6 +279,9 @@ export class Flow {
         return pieceXml(piece, properties);
       })
       .join('');
+    const wide = runs.reduce((sum, run) => sum + fonts.widthOf(run), 0) * (fit / 100) * 1.01;
+    const isLine = layout.lines === 1 && layout.tabs.length === 0 && !('label' in block);
+    return { xml, over: isLine ? Math.max(0, wide - (width - place.first)) : 0 };
   }
 
   item(item: ListItem, direction: Direction, frame: Frame, ground: Ground): void {
@@ -366,6 +386,9 @@ function paragraphXml({ properties, before, after, line, content }: ParagraphIte
 }
 const exact = (height: number) => `w:line="${String(height)}" w:lineRule="exact"`;
 
+/** A first line that begins further in than this belongs to something else. */
+const MOST_FIRST = 0.7;
+
 interface Place {
   /** From Word's column to the text. */
   readonly start: number;
@@ -381,10 +404,17 @@ function placeOf(
 ): Place & { readonly offset: number } {
   const isRight = direction === 'rtl';
   const [offset, back] = isRight ? [right - to, from - left] : [from - left, right - to];
-  const place = { start: offset + indentStart, end: back + indentEnd, first: firstLine, offset };
+  const wide = right - left - offset - back;
+  const first = lines > 1 && firstLine > wide * MOST_FIRST ? 0 : firstLine;
+  const place = { start: offset + indentStart, end: back + indentEnd, first, offset };
   // Of one line the page shows only where it begins, or only where it ends. The other side is free.
-  if (align === 'end') return lines === 1 ? { ...place, start: 0, first: 0 } : place;
-  if (align !== 'center') return lines === 1 ? { ...place, end: Math.min(0, place.end) } : place;
+  const [near, far] = isRight ? [right - box[2], box[0] - left] : [box[0] - left, right - box[2]];
+  if (align === 'end') return lines === 1 ? { start: 0, end: far, first: 0, offset } : place;
+  if (align !== 'center') {
+    if (lines > 1) return place;
+    const start = near - firstLine;
+    return { start, end: Math.min(0, far), first: firstLine, offset: start - indentStart };
+  }
   // The middle of the text, and not that of the column, is what the page shows.
   const middle = (box[0] + box[2]) / 2 - (left + right) / 2;
   const aside = Math.abs(middle) < 1 ? 0 : 2 * middle * (isRight ? -1 : 1);
@@ -399,6 +429,13 @@ function indentXml({ start, end, first }: Place): string {
     line === 0 ? '' : line > 0 ? ` w:firstLine="${String(line)}"` : ` w:hanging="${String(-line)}"`,
   ].join('');
   return all === '' ? '' : `<w:ind${all}/>`;
+}
+
+/** The numbering has an indent of its own, which holds for each side that an item does not name. */
+function itemIndentXml({ start, end, first }: Place): string {
+  const line =
+    first < 0 ? `w:hanging="${String(twips(-first))}"` : `w:firstLine="${String(twips(first))}"`;
+  return `<w:ind w:left="${String(twips(start))}" w:right="${String(twips(end))}" ${line}/>`;
 }
 
 const LEADERS = { '.': 'dot', _: 'underscore', '-': 'hyphen' } as const;

@@ -1,4 +1,5 @@
 import type { Block, Box, DocumentBlocks, Paragraph } from '@pdf-tools/reading';
+import { arrange } from './arrange.ts';
 import { pageMark } from '../write/flow.ts';
 import { mark, twips } from '../write/xml.ts';
 import type { UsedPicture } from './drawings.ts';
@@ -13,7 +14,9 @@ import {
 } from './plan.ts';
 import {
   addRows,
+  apartFrom,
   blocksInto,
+  inOrder,
   isSameTable,
   tableInto,
   tableOf,
@@ -39,6 +42,8 @@ export interface Body {
 
 /** Of a page whose end nothing marks: so much is left free below the text. */
 const EDGE = 18;
+/** Closer to the text than this, a header that comes out a little higher would move it. */
+const LINE = 14;
 /** Below the last line of a page, for a line that Word breaks where the page did not. */
 const SPARE = 26;
 
@@ -82,6 +87,11 @@ export function bodyOf(document: DocumentBlocks, shared: Shared): Body {
     const goesOnNext =
       next !== undefined && next.stretch.page.page !== page.page ? next.stretch : undefined;
 
+    for (const { block, column } of stretch.apart ?? []) {
+      const frame = { left: column[0], right: column[2], from: column[0], to: column[2] };
+      hanging += apartFrom([block], frame, ground, shared, section.direction);
+    }
+
     const top = flow.y;
     let lowest = top;
     for (const [column, own] of blocksByColumn(blocks, places).entries()) {
@@ -89,7 +99,9 @@ export function bodyOf(document: DocumentBlocks, shared: Shared): Body {
       const seen = places[column] ?? word;
       if (word === undefined || seen === undefined) continue;
       const frame: Frame = { left: word[0], right: word[2], from: seen[0], to: seen[2] };
-      const waiting = [...own];
+      const { inFlow, apart } = arrange(own);
+      hanging += apartFrom(apart, frame, ground, shared, section.direction);
+      const waiting = [...inFlow];
       const [first] = waiting;
       const isTop = column > 0 || isNewPage;
       if (column > 0) {
@@ -107,7 +119,7 @@ export function bodyOf(document: DocumentBlocks, shared: Shared): Body {
         table !== undefined &&
         flow.last === table &&
         isSameTable(table, first) &&
-        Math.abs((first.layout.box[1] ?? 0) - flow.y) < 3
+        Math.abs(first.layout.box[1] - flow.y) < 3
       ) {
         const { marks, y } = flow;
         const goesOn = isTableGoingOn(goesOnNext) && waiting.length === 1;
@@ -124,7 +136,7 @@ export function bodyOf(document: DocumentBlocks, shared: Shared): Body {
           table = flow.last?.kind === 'xml' ? (flow.last as TableItem) : undefined;
           continue;
         }
-        hanging += blocksInto(
+        hanging += inOrder(
           flow,
           [each],
           frame,
@@ -163,15 +175,18 @@ function blocksByColumn(blocks: readonly Block[], places: readonly Box[]): Block
   const all: Block[][] = places.map(() => []);
   if (places.length <= 1) return [[...blocks]];
   let column = 0;
-  for (const block of blocks) {
+  // A list can go on in the next column.
+  const items = blocks.flatMap((block): Block[] =>
+    block.kind === 'list' ? block.items.map((item) => ({ ...block, items: [item] })) : [block],
+  );
+  for (const block of items) {
     const box = block.kind === 'picture' || block.kind === 'rule' ? block.box : boxOf(block);
     const middle = box === undefined ? undefined : (box[0] + box[2]) / 2;
     const own =
       middle === undefined
         ? column
         : places.findIndex(([left, , right]) => middle >= left - 6 && middle <= right + 6);
-    // Never back: a break leads only forward.
-    column = Math.max(column, own);
+    if (own >= 0) column = own;
     all[column]?.push(block);
   }
   return all;
@@ -269,10 +284,11 @@ function sectionXml(section: WordSection, surroundings: Surroundings, hasEven: b
   const footerTop = Math.min(height, ...seen('footer').map((part) => part.top));
   const footerBottom = Math.max(...seen('footer').map((part) => part.bottom));
 
-  const limit = Math.max(bottom + 1, Math.min(footerTop - 2, height - EDGE, bottom + SPARE));
+  // Into the footer, if it must be: a line over it is less than a page that holds nothing else.
+  const limit = Math.max(bottom + 1, Math.min(height - EDGE, bottom + SPARE));
   // Below 0, Word keeps the text at this place whatever the header needs.
-  const topMargin = twips(top) * (headerBottom > top - 1 ? -1 : 1);
-  const bottomMargin = twips(Math.max(0, height - limit)) * (footerTop < limit + 1 ? -1 : 1);
+  const topMargin = twips(top) * (headerBottom > top - LINE ? -1 : 1);
+  const bottomMargin = twips(Math.max(0, height - limit)) * (footerTop < limit + LINE ? -1 : 1);
   const [header, footer] = [
     Number.isFinite(headerTop) ? headerTop : 28,
     Number.isFinite(footerBottom) ? height - footerBottom : 28,

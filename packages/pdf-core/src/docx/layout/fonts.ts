@@ -109,8 +109,9 @@ const KNOWN_ARABIC: Readonly<Record<string, string>> = {
   ...{ arabictypesetting: 'Arabic Typesetting', couriernew: 'Courier New' },
 };
 /** At the end of a name: what says how the letters look, and by whom they were made. */
-const ENDING = /(?:bold|italic|oblique|regular|roman|book|medium|semibold|demi|ps|mt|std|pro)$/;
-const OTHER_WEIGHT = /light|narrow|cond|black|heavy|thin|ultra|extra/i;
+const ENDING =
+  /(?:bold|italic|oblique|regular|roman|book|medium|semibold|demi|ps|mt|lt|std|pro|com)$/;
+const OTHER_WEIGHT = /light|narrow|cond|black|heavy|thin|ultra|extra|cn|blk|hv|lt/i;
 
 /** The name of a font in Word, if it is one that Word brings with it. */
 export function knownFont(name: string, isArabic: boolean): string | undefined {
@@ -134,7 +135,7 @@ const CANDIDATES = {
   arabic: ['Arial', 'Times New Roman'],
 } as const;
 /** Narrower or wider than this, letters look like others. */
-const [NARROWEST, WIDEST] = [78, 118];
+const [NARROWEST, WIDEST] = [62, 118];
 const CLEARLY = 0.06;
 
 export class Fonts {

@@ -20,7 +20,7 @@ import { alike, kinds, looksAt, meanOf, missing, pagesOf, type Alike } from './a
  * (docs/tools/pdf-to-word.md, "How alike the pages are"). Needs a computer with Word, under the conditions
  * of D-205. It waits while another run has Word open.
  *
- *   node scripts/word/layout.ts <folder> [--match=<part of a name>] [--made] [--public] [--sample] [--against=<folder of an earlier run>]
+ *   node scripts/word/layout.ts <folder> [--match=<part of a name>,<another>] [--made] [--public] [--sample] [--against=<folder of an earlier run>]
  *
  * The folder keeps the Word files, the PDFs and "alike.json". "--made" takes the made files alone, in 15 seconds.
  * All public files take six minutes and a half. "--sample" takes every third of them under 2 MB, for the time of work. "--again" only
@@ -218,7 +218,7 @@ else {
             size: statSync(path.join(files, name)).size,
           }))),
   ]
-    .filter(({ name }) => name.includes(match))
+    .filter(({ name }) => match.split(',').some((part) => name.includes(part)))
     .filter(({ size }, at) => !has('sample') || size === 1 || (at % 3 === 0 && size < 2 ** 21));
   // Those of an earlier run in the same folder would be taken for new ones.
   for (const part of has('measure') ? [] : ['docx', 'pdf']) {

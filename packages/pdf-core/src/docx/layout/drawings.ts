@@ -102,6 +102,21 @@ export class Drawings {
     return `<w:r><mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Choice xmlns:wps="${SHAPE}" Requires="wps"><w:drawing>${this.#anchor([x, y], true, inside)}</w:drawing></mc:Choice></mc:AlternateContent></w:r>`;
   }
 
+  /** Text at its place on the page, before the text that runs there. It can be written in as any other. */
+  text([left, top, right, bottom]: Box, xml: string): string {
+    const [cx, cy] = [emu(right - left), emu(bottom - top)];
+    const id = String(++this.#shown);
+    const none = '<a:noFill/><a:ln><a:noFill/></a:ln>';
+    const shape =
+      `<wps:wsp xmlns:wps="${SHAPE}"><wps:cNvSpPr txBox="1"/><wps:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm>` +
+      `<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>${none}</wps:spPr><wps:txbx><w:txbxContent>${xml}</w:txbxContent></wps:txbx>` +
+      `<wps:bodyPr wrap="square" lIns="0" tIns="0" rIns="0" bIns="0" anchor="t"><a:noAutofit/></wps:bodyPr></wps:wsp>`;
+    const inside =
+      `<wp:extent cx="${cx}" cy="${cy}"/><wp:wrapNone/><wp:docPr id="${id}" name="Text ${id}"/><wp:cNvGraphicFramePr/>` +
+      `<a:graphic xmlns:a="${DRAWING}/main"><a:graphicData uri="${SHAPE}">${shape}</a:graphicData></a:graphic>`;
+    return `<w:r><mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Choice xmlns:wps="${SHAPE}" Requires="wps"><w:drawing>${this.#anchor([left, top], false, inside)}</w:drawing></mc:Choice></mc:AlternateContent></w:r>`;
+  }
+
   #anchor([x, y]: readonly [number, number], isBehind: boolean, inside: string): string {
     const at = (way: 'H' | 'V', points: number) =>
       `<wp:position${way} relativeFrom="page"><wp:posOffset>${emu(points)}</wp:posOffset></wp:position${way}>`;

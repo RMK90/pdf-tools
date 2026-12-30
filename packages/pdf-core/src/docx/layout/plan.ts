@@ -1,5 +1,11 @@
 import type { Block, Box, Direction, DocumentBlocks, PageBlocks } from '@pdf-tools/reading';
 
+/** A block with the column that it was read in. */
+export interface Placed {
+  readonly block: Block;
+  readonly column: Box;
+}
+
 /** What stands on one page in the same columns. */
 export interface Stretch {
   readonly page: PageBlocks;
@@ -8,6 +14,8 @@ export interface Stretch {
   /** Where the reader saw each column, in the order in which they are read. */
   readonly places: readonly Box[];
   readonly blocks: readonly Block[];
+  /** Beside the blocks of another stretch of the page: each stands at its own place. */
+  readonly apart?: readonly Placed[];
   /** Where the first block that takes room begins, or the content of the page. */
   readonly top: number;
 }
@@ -146,11 +154,75 @@ function stretchesOf(page: PageBlocks): OwnStretch[] {
   const content: Box = layout?.content ?? [side, side, width - side, height - side];
   if (page.sections.length === 0)
     return [{ page, at: 0, places: [content], blocks: [], top: content[1], direction: 'ltr' }];
-  return page.sections.map(({ columns, places, blocks, direction }, at) => {
+  const all = page.sections.map(({ columns, places, blocks, direction }, at) => {
     const own = places?.length === columns ? places : evenly(content, columns, direction);
     return { page, at, places: own, blocks, direction, top: firstTop(blocks) ?? content[1] };
   });
+  return oneBelowTheOther(all);
 }
+
+/**
+ * Word sets one stretch below the other. Of two that stand beside each other the larger one runs, and the
+ * other one keeps what is wholly above or below it.
+ */
+function oneBelowTheOther(all: readonly OwnStretch[]): OwnStretch[] {
+  if (all.length < 2 || all.some(({ blocks }) => blocks.some(saysNoPlace))) return [...all];
+  const roomOf = ({ blocks }: OwnStretch) =>
+    blocks.reduce((sum, block) => {
+      const [left, top, right, bottom] = boxOf(block) ?? [0, 0, 0, 0];
+      return sum + (right - left) * (bottom - top);
+    }, 0);
+  const taken: { top: number; bottom: number }[] = [];
+  const kept: OwnStretch[] = [];
+  const apart: Placed[] = [];
+  for (const own of all.toSorted((one, other) => roomOf(other) - roomOf(one))) {
+    /** By the free room in which it lies: how many of those that stand are above it. */
+    const byGap = Map.groupBy(own.blocks, (block) => {
+      const box = boxOf(block);
+      if (box === undefined) return -1;
+      const isBeside = taken.some(
+        ({ top, bottom }) => Math.min(bottom, box[3]) - Math.max(top, box[1]) > BESIDE,
+      );
+      const above = taken.filter(({ top, bottom }) => (top + bottom) / 2 < (box[1] + box[3]) / 2);
+      return isBeside ? -2 : above.length;
+    });
+    const free = [...byGap].filter(([gap]) => gap >= 0);
+    const [most] = free.toSorted(([, one], [, other]) => other.length - one.length);
+    const isKept = (block: Block) => boxOf(block) === undefined || most?.[1].includes(block);
+    const blocks = own.blocks.filter(isKept);
+    const areDrawn = blocks.every((block) => boxOf(block) === undefined);
+    for (const block of own.blocks) {
+      if (isKept(block) && !areDrawn) continue;
+      const box = boxOf(block) ?? [0, 0, 0, 0];
+      const middle = (box[0] + box[2]) / 2;
+      const column =
+        own.places.find(([left, , right]) => middle >= left - 6 && middle <= right + 6) ??
+        own.places[0];
+      if (column !== undefined) apart.push({ block, column });
+    }
+    if (areDrawn) continue;
+    const boxes = blocks.flatMap((block) => [boxOf(block) ?? []].filter((box) => box.length === 4));
+    if (boxes.length > 0)
+      taken.push({
+        top: Math.min(...boxes.map(([, top = 0]) => top)),
+        bottom: Math.max(...boxes.map(([, , , bottom = 0]) => bottom)),
+      });
+    kept.push({ ...own, blocks, top: firstTop(blocks) ?? own.top });
+  }
+  // Nothing but drawings: there is nothing to stand beside.
+  if (kept.length === 0) return [...all];
+  const inOrder = kept.toSorted((one, other) => one.top - other.top);
+  return inOrder.map((own, at) => ({
+    ...own,
+    at,
+    ...(at === 0 && apart.length > 0 ? { apart } : {}),
+  }));
+}
+
+/** Two stretches that touch may overlap by a line. */
+const BESIDE = 8;
+const saysNoPlace = (block: Block) =>
+  block.kind !== 'rule' && block.kind !== 'picture' && boxOf(block) === undefined;
 
 /** Between two columns whose places nobody knows. */
 const GAP = 24;

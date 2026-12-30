@@ -11,6 +11,8 @@ import {
   type PageBlocks,
   type PageLayout,
   type Paragraph,
+  type PictureBlock,
+  type Rule,
   type Run,
   type Table,
   type TextLayout,
@@ -70,7 +72,7 @@ describe('places', () => {
         documentOf([
           page(0, [
             at(en.says('One'), 90, { lines: 3 }),
-            at(en.says('Two'), 120),
+            at(en.says('Two'), 129),
             at(en.says('Three'), 160),
           ]),
         ]),
@@ -79,6 +81,70 @@ describe('places', () => {
     expect(xml[1]).not.toContain('w:before');
     // 90 and four lines are 146.
     expect(xml[2]).toContain('w:before="280"');
+  });
+
+  test('of two texts beside each other the larger one runs, and the other has its own place', () => {
+    const beside: Box = [400, 92, 460, 106];
+    const xml = bodyOf(
+      documentOf([
+        page(0, [
+          at(en.says('Note'), 92, { box: beside }),
+          at(en.says('Long'), 90, { lines: 4 }),
+          at(en.says('After'), 160),
+        ]),
+      ]),
+    );
+    const [box = ''] = /<w:txbxContent>.*?<\/w:txbxContent>/.exec(xml) ?? [];
+    expect(box).toContain('Note');
+    expect(xml).toContain(`<wp:posOffset>${String(92 * 12_700)}</wp:posOffset>`);
+    const running = xml.replace(/<mc:AlternateContent.*?<\/mc:AlternateContent>/g, '');
+    expect(running).not.toContain('Note');
+    expect(running.indexOf('Long')).toBeLessThan(running.indexOf('After'));
+    // It belongs to its page, and is in the text that is checked.
+    expect(xml.indexOf('Page_1')).toBeLessThan(xml.indexOf('txbxContent'));
+    expect(xml).toMatch(/w:before="280"[^>]*>.*After/);
+  });
+
+  test('a picture that text stands on is behind it', () => {
+    const picture: PictureBlock = {
+      ...{ kind: 'picture', picture: 1, box: [72, 80, 523, 400], stands: 'line' },
+    };
+    const xml = bodyOf(
+      documentOf([page(0, [picture, at(en.says('On it'), 100)])], {
+        pictures: new Map([[1, madePicture(8, 8)]]),
+      }),
+    );
+    expect(xml).toContain('behindDoc="1"');
+    expect(xml).not.toContain('<wp:inline');
+  });
+
+  test('a line belongs to its column, and what comes after it may stand further left', () => {
+    const columns: Box[] = [
+      [72, 90, 280, 700],
+      [310, 90, 523, 700],
+    ];
+    const line: Rule = {
+      ...{ kind: 'rule', box: [400, 80, 400, 85], width: 1, colour: '000000', before: 0 },
+    };
+    const own = { box: [72, 90, 270, 104] as Box };
+    const xml = bodyOf(
+      documentOf([
+        page(
+          0,
+          [],
+          {},
+          {
+            sections: [
+              {
+                ...{ columns: 2, direction: 'ltr', places: columns },
+                blocks: [line, at(en.says('Left'), 90, own)],
+              },
+            ],
+          },
+        ),
+      ]),
+    );
+    expect(xml.indexOf('Left')).toBeLessThan(xml.indexOf('w:type="column"'));
   });
 
   test('every page begins one, also one that begins further down or holds nothing', () => {

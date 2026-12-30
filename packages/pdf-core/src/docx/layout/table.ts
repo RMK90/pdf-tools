@@ -11,7 +11,16 @@ import type {
   Table,
 } from '@pdf-tools/reading';
 import { mark, twips } from '../write/xml.ts';
-import { borderXml, Flow, shade, type Frame, type Shared, type XmlItem } from './flow.ts';
+import { arrange, behind } from './arrange.ts';
+import {
+  borderXml,
+  Flow,
+  shade,
+  type Frame,
+  type Ground,
+  type Shared,
+  type XmlItem,
+} from './flow.ts';
 import { boxOf } from './plan.ts';
 
 /** A table in the file, to which the rows of the next page can be added. */
@@ -270,12 +279,65 @@ function guessedHeights(
   );
 }
 
-/** Blocks of a cell, of a header or of a footer, one below the other. Gives what hangs at its own place. */
+/** Blocks of a cell, of a header or of a footer. Gives what hangs at its own place. */
 export function blocksInto(
   flow: Flow,
   blocks: readonly Block[],
   frame: Frame,
-  ground: { readonly boxes: readonly Box[] },
+  ground: Ground,
+  shared: Shared,
+  direction: Table['direction'],
+): string {
+  const { inFlow, apart } = arrange(blocks);
+  return (
+    inOrder(flow, inFlow, frame, ground, shared, direction) +
+    apartFrom(apart, frame, ground, shared, direction)
+  );
+}
+
+/** What cannot stand in the running text: each at its place on the page. */
+export function apartFrom(
+  blocks: readonly Block[],
+  frame: Frame,
+  ground: Ground,
+  shared: Shared,
+  direction: Table['direction'],
+): string {
+  return blocks
+    .map((block) => {
+      if (block.kind === 'picture') return shared.drawings.onPage(behind(block));
+      if (block.kind === 'rule') return shared.drawings.line(block);
+      const box = boxOf(block);
+      if (box === undefined) return '';
+      const [left, top, right, bottom] = box;
+      const texts = textsOf(block);
+      const isLine = texts.every(({ layout }) => (layout?.lines ?? 1) === 1);
+      // A line gets a little room at both sides, and all other text as much as it had.
+      const free = block.kind === 'table' ? 0 : isLine ? 4 + (right - left) * 0.12 : 0;
+      const ends = texts.map(({ layout }) => layout?.indentEnd ?? 0);
+      const far = block.kind === 'table' || isLine ? 0 : Math.min(...ends);
+      const isRight = direction === 'rtl';
+      const own: Frame = {
+        left: Math.min(left - free, isRight && !isLine ? frame.from + far : left),
+        right: Math.max(right + free, isRight || isLine ? right : frame.to - far),
+        ...{ from: frame.from, to: frame.to },
+      };
+      const inside = new Flow(shared, top);
+      const hanging = inOrder(inside, [block], own, ground, shared, direction);
+      // A box ends with a paragraph, as a cell does.
+      if (inside.last?.kind !== 'paragraph') inside.tiny();
+      const place: Box = [own.left, top, own.right, Math.max(bottom, inside.y) + 6];
+      return shared.drawings.text(place, inside.xml()) + hanging;
+    })
+    .join('');
+}
+
+/** One below the other. */
+export function inOrder(
+  flow: Flow,
+  blocks: readonly Block[],
+  frame: Frame,
+  ground: Ground,
   shared: Shared,
   direction: Table['direction'],
   /** Where what follows these blocks begins. */
