@@ -5,14 +5,14 @@ import type { Recogniser } from '../recognise/index.ts';
 import type { Signals, Task } from '../workspace.ts';
 import { readScan } from './read-scan.ts';
 
-const page = (number: number, text = 'one two\nthree', unread = 0) =>
+const page = (number: number, text = 'one two\nthree', unread = 0, confidence = 0.9) =>
   ({
     page: number,
     unread,
     lines: text
       .split('\n')
       .filter((line) => line !== '')
-      .map((line) => ({ words: line.split(' ').map((word) => ({ text: word })) })),
+      .map((line) => ({ words: line.split(' ').map((word) => ({ text: word, confidence })) })),
   }) as unknown as RecognisedPage;
 
 const file = new Blob(['%PDF-']);
@@ -105,6 +105,13 @@ test('gives the PDF and its text, and says what became of each page', async () =
     { done: 3, total: 3 },
     undefined,
   ]);
+});
+
+test('a page of which the engine doubts every word is named, and keeps its text', async () => {
+  states = ['none', 'none'];
+  expect(await work(reads(page(0, 'one', 0, 0.45), page(1)))).toMatchObject({
+    report: { outcome: 'done', unread: [0], text: 'one\n\none two\nthree' },
+  });
 });
 
 test('reads nothing when every page has text', async () => {

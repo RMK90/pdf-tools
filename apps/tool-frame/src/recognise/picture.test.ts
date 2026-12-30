@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { dpiOf, evenLight, greyOf, pgm, scaleFor, type Grey } from './picture.ts';
+import { dpiOf, evenLight, greyOf, pgm, scaleFor, shrunk, type Grey } from './picture.ts';
 import { unreadShare } from './unread.ts';
 
 describe('scaleFor and dpiOf', () => {
@@ -19,6 +19,19 @@ test('greyOf weighs the colours, and pgm says the size before the dots', () => {
   const grey = greyOf({ width: 3, height: 1, pixels });
   expect([...grey.dots]).toEqual([255, 0, 149]);
   expect(Buffer.from(pgm(grey)).toString('latin1')).toBe('P5\n3 1\n255\n\u00FF\u0000\u0095');
+});
+
+test('shrunk makes one dot of all that it covers, and loses none at the edges', () => {
+  const dots = Uint8Array.from([0, 200, 100, 100, 40, 100, 100, 50, 50, 10]);
+  const small = shrunk({ width: 5, height: 2, dots }, 0.5);
+  expect([small.width, small.height]).toEqual([3, 1]);
+  expect([...small.dots]).toEqual([100, 75, 25]);
+  // A third of the second dot belongs to the first.
+  expect([...shrunk({ width: 3, height: 1, dots: dots.slice(0, 3) }, 0.75).dots]).toEqual([
+    50, 150, 100,
+  ]);
+  const white = { width: 97, height: 61, dots: new Uint8Array(97 * 61).fill(255) };
+  expect(new Set(shrunk(white, 0.37).dots)).toEqual(new Set([255]));
 });
 
 /** Lines of small black boxes, like print, on paper as bright as "light" says. */

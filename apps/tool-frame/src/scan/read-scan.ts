@@ -1,5 +1,5 @@
 import type { TextState } from '@pdf-tools/pdf-core';
-import { UNREAD_LIMIT, type RecognisedPage } from '@pdf-tools/reading';
+import { isHardToRead, type RecognisedPage } from '@pdf-tools/reading';
 import type { ScanPages } from '@pdf-tools/ui';
 import { resultName } from '../names.ts';
 import type { Recogniser } from '../recognise/index.ts';
@@ -52,7 +52,7 @@ export const readScan =
       onProgress(SHARE_OF_READING + share * (1 - SHARE_OF_READING));
     });
 
-    const unread = kept.flatMap(({ page, unread: share }) => (share > UNREAD_LIMIT ? [page] : []));
+    const unread = kept.filter(isHardToRead).map(({ page }) => page);
     const pages = (withoutWords: readonly number[]): ScanPages => ({
       unread,
       hadText,

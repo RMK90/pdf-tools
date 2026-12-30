@@ -333,13 +333,13 @@
               "text": "555-0142",
               "box": [308.84, 213.11, 368.23, 223.19],
               "direction": "ltr",
-              "confidence": 0.95
+              "confidence": 0.92
             },
             {
               "text": "قبل",
               "box": [284.72, 213.11, 303.8, 226.43],
               "direction": "rtl",
-              "confidence": 0.93
+              "confidence": 0.88
             },
             {
               "text": "نهاية",
@@ -351,13 +351,13 @@
               "text": "شهر",
               "box": [227.13, 214.19, 249.81, 226.79],
               "direction": "rtl",
-              "confidence": 0.92
+              "confidence": 0.91
             },
             {
-              "text": "آذار.",
+              "text": "IST",
               "box": [202.65, 212.39, 224.25, 226.79],
-              "direction": "rtl",
-              "confidence": 0.92
+              "direction": "ltr",
+              "confidence": 0.56
             }
           ]
         }

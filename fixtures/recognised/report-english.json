@@ -297,19 +297,19 @@
               "text": "What",
               "box": [70.19, 236.15, 111.58, 249.47],
               "direction": "ltr",
-              "confidence": 0.96
+              "confidence": 0.95
             },
             {
               "text": "visitors",
               "box": [116.62, 236.51, 172.78, 249.47],
               "direction": "ltr",
-              "confidence": 0.96
+              "confidence": 0.95
             },
             {
               "text": "need",
               "box": [179.26, 236.15, 216.69, 249.47],
               "direction": "ltr",
-              "confidence": 0.96
+              "confidence": 0.95
             }
           ]
         },
@@ -498,7 +498,7 @@
               "text": "looks",
               "box": [133.18, 314.63, 165.94, 325.42],
               "direction": "ltr",
-              "confidence": 0.96
+              "confidence": 0.92
             },
             {
               "text": "at.",
@@ -566,31 +566,31 @@
               "text": "A",
               "box": [85.31, 372.58, 94.31, 382.66],
               "direction": "ltr",
-              "confidence": 0.81
+              "confidence": 0.87
             },
             {
               "text": "letter",
               "box": [98.99, 371.86, 132.82, 382.66],
               "direction": "ltr",
-              "confidence": 0.81
+              "confidence": 0.87
             },
             {
               "text": "that",
               "box": [137.14, 371.86, 163.06, 382.66],
               "direction": "ltr",
-              "confidence": 0.95
+              "confidence": 0.96
             },
             {
               "text": "shows",
               "box": [167.74, 371.86, 207.69, 382.66],
               "direction": "ltr",
-              "confidence": 0.95
+              "confidence": 0.96
             },
             {
               "text": "the",
               "box": [212.37, 371.86, 232.89, 382.66],
               "direction": "ltr",
-              "confidence": 0.95
+              "confidence": 0.96
             },
             {
               "text": "address",
@@ -609,19 +609,19 @@
               "text": "3.",
               "box": [70.55, 394.54, 80.63, 404.98],
               "direction": "ltr",
-              "confidence": 0.96
+              "confidence": 0.95
             },
             {
               "text": "Ten",
               "box": [85.31, 394.54, 107.63, 404.62],
               "direction": "ltr",
-              "confidence": 0.96
+              "confidence": 0.95
             },
             {
               "text": "minutes",
               "box": [113.38, 394.18, 165.22, 404.62],
               "direction": "ltr",
-              "confidence": 0.94
+              "confidence": 0.96
             },
             {
               "text": "at",

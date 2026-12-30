@@ -1,4 +1,4 @@
-import { UNREAD_LIMIT, type RecognisedPage } from '@pdf-tools/reading';
+import { isHardToRead, type RecognisedPage } from '@pdf-tools/reading';
 import type { ReadForWord } from '@pdf-tools/ui';
 import { resultName } from '../names.ts';
 import type { Recogniser } from '../recognise/index.ts';
@@ -60,7 +60,7 @@ export const scanToWord =
 
 function whatBecameOf(wanted: readonly number[], pages: readonly RecognisedPage[]) {
   const numbersOf = (some: readonly RecognisedPage[]) => some.map(({ page }) => page);
-  const unread = numbersOf(pages.filter((page) => page.unread > UNREAD_LIMIT));
+  const unread = numbersOf(pages.filter(isHardToRead));
   const empty = numbersOf(pages.filter(({ lines }) => lines.length === 0));
   return {
     read: numbersOf(pages.filter(({ lines }) => lines.length > 0)),

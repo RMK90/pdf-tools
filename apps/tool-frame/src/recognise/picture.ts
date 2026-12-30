@@ -49,6 +49,37 @@ export function pgm({ width, height, dots }: Grey): Uint8Array<ArrayBuffer> {
   return file;
 }
 
+/** Of each of fewer places, which of the old ones it covers, and how much of the first and the last. */
+const coverOf = (count: number, by: number) =>
+  Array.from({ length: Math.ceil(count * by) }, (_, at) => {
+    const [from, to] = [at / by, Math.min(count, (at + 1) / by)];
+    const [first, last] = [Math.floor(from), Math.min(count, Math.ceil(to)) - 1];
+    return { first, last, less: from - first, more: last + 1 - to, all: to - from };
+  });
+
+/** The same picture with fewer dots, each the mean of what it covers. "by" is less than 1. */
+export function shrunk({ width, height, dots }: Grey, by: number): Grey {
+  const [columns, rows] = [coverOf(width, by), coverOf(height, by)];
+  const across = columns.length;
+  const narrow = new Float32Array(across * height);
+  for (let y = 0; y < height; y++)
+    for (const [column, { first, last, less, more, all }] of columns.entries()) {
+      const at = y * width;
+      let sum = -less * (dots[at + first] ?? 0) - more * (dots[at + last] ?? 0);
+      for (let x = first; x <= last; x++) sum += dots[at + x] ?? 0;
+      narrow[y * across + column] = sum / all;
+    }
+  const small = new Uint8Array(across * rows.length);
+  for (const [row, { first, last, less, more, all }] of rows.entries())
+    for (let x = 0; x < across; x++) {
+      const at = (y: number) => narrow[y * across + x] ?? 0;
+      let sum = -less * at(first) - more * at(last);
+      for (let y = first; y <= last; y++) sum += at(y);
+      small[row * across + x] = Math.round(sum / all);
+    }
+  return { width: across, height: rows.length, dots: small };
+}
+
 /** Of each square, what `join` makes of it and of its neighbours up to two away. */
 function smoothed(
   squares: Float32Array,

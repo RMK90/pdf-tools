@@ -1,6 +1,7 @@
 import type {
   Box,
   Direction,
+  NothingRead,
   RecognisedLine,
   RecognisedPage,
   RecognisedWord,
@@ -17,6 +18,7 @@ export interface PageFacts {
   /** How far the print leans, clockwise in degrees. */
   readonly slant: number;
   readonly unread: number;
+  readonly nothing?: NothingRead;
   /** The first language that was asked for, as in "ar". */
   readonly language: string;
 }
@@ -52,6 +54,7 @@ export function recognisedPage(raw: readonly RawLine[], facts: PageFacts): Recog
     direction: mostly(lines) ?? (RTL_LANGUAGES.has(facts.language) ? 'rtl' : 'ltr'),
     lines,
     unread: facts.unread,
+    ...(facts.nothing && { nothing: facts.nothing }),
   };
 }
 

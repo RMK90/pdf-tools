@@ -1,5 +1,11 @@
 import { bytesSource, createMupdfEngine } from '@pdf-tools/pdf-core/node';
-import { onPage, recognisedProblems, UNREAD_LIMIT, type RecognisedPage } from '@pdf-tools/reading';
+import {
+  isHardToRead,
+  onPage,
+  recognisedProblems,
+  UNREAD_LIMIT,
+  type RecognisedPage,
+} from '@pdf-tools/reading';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { scanPdf, scans } from '../../../../fixtures/scans.ts';
 import { nodeTesseract } from './node.ts';
@@ -14,11 +20,11 @@ beforeAll(async () => {
 });
 
 const engine = createMupdfEngine();
-async function drawn(name: string): Promise<Drawn> {
+async function drawn(name: string, dpi = DPI): Promise<Drawn> {
   const scan = scans.find((one) => one.name === name);
   if (scan === undefined) throw new Error(`There is no scan "${name}"`);
   const bytes = new Uint8Array(await scanPdf(scan).arrayBuffer());
-  return engine.renderPage(engine.open(bytesSource(bytes)), 0, DPI / 72);
+  return engine.renderPage(engine.open(bytesSource(bytes)), 0, dpi / 72);
 }
 const read = (picture: Drawn): RecognisedPage => {
   const page = readPage(arabic, { page: 0, size: [595, 842], drawn: picture }, 'ar');
@@ -156,9 +162,35 @@ describe('readPage', () => {
         { page: 0, size: quarters === 1 ? [842, 595] : [595, 842], drawn: picture },
         'ar',
       );
-      expect(page).toMatchObject({ lines: [], unread: 1 });
+      expect(page).toMatchObject({ lines: [], unread: 1, nothing: 'turned' });
     },
   );
+
+  test('a page with every vowel mark gives its text', { timeout: 30_000 }, async () => {
+    const page = read(await drawn('arabic-vowelled'));
+    expect(page.unread).toBeLessThan(UNREAD_LIMIT);
+    expect(isHardToRead(page)).toBe(true);
+    const plain = textOf(page).replaceAll(/\p{M}/gu, '');
+    for (const word of ['المكتبة', 'بعد', 'سبع', 'ندوات', 'القاعة', 'عن'])
+      expect(plain).toContain(word);
+  });
+
+  test(
+    'a page in letters of another language is not read, and says so',
+    { timeout: 30_000 },
+    async () => {
+      expect(read(await drawn('english'))).toMatchObject({ lines: [], nothing: 'other-letters' });
+    },
+  );
+
+  test('large print stands where it stands in a smaller picture', { timeout: 30_000 }, async () => {
+    const usual = read(await drawn('arabic'));
+    const large = read(await drawn('arabic', 3 * DPI));
+    expect(textOf(large)).toContain('وكانت أكثرها إقبالا ندوة عن تاريخ');
+    const [first, second] = [usual, large].map(({ lines }) => lines.map(({ box }) => box).flat());
+    for (const [at, side] of (first ?? []).entries())
+      expect(Math.abs(side - (second?.[at] ?? 0))).toBeLessThan(2);
+  });
 
   test('an empty page has nothing left out', { timeout: 30_000 }, () => {
     const pixels = new Uint8ClampedArray(4 * 1653 * 2339).fill(255);

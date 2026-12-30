@@ -1,4 +1,4 @@
-import { UNREAD_LIMIT, type RecognisedPage } from '@pdf-tools/reading';
+import { UNREAD_LIMIT, type NothingRead, type RecognisedPage } from '@pdf-tools/reading';
 import { withArabicCommas } from './commas.ts';
 import { seenIn, unpackedNet, type Net } from './digit-net.ts';
 import { stripOf } from './digit-strip.ts';
@@ -10,6 +10,7 @@ import { recognisedPage, typedText } from './page.ts';
 import { dpiOf, evenLight, greyOf, type Drawn, type Grey } from './picture.ts';
 import type { RawLine, RawWord, Tesseract } from './tesseract.ts';
 import { unreadShare } from './unread.ts';
+import { isOnItsSide, judged, UPRIGHT } from './upright.ts';
 
 export interface PageToRead {
   /** Counted from 0. */
@@ -23,6 +24,7 @@ interface Attempt {
   readonly slant: number;
   readonly lines: readonly RawLine[];
   readonly unread: number;
+  readonly nothing?: NothingRead;
 }
 
 /**
@@ -41,15 +43,24 @@ export function readPage(
   const even = evenLight(grey, dpi);
   const attempt = (picture: Grey): Attempt => {
     const { slant, lines: all } = engine.read(picture, dpi);
-    const lines = isUpright(all) ? all.filter(runsAcross) : [];
+    const { isText, nothing } = judged(engine, all, { picture, dpi, slant }, language);
+    const lines = isText ? all.filter(runsAcross) : [];
     const boxes = lines
       .flatMap(({ words }) => words.filter(({ text }) => typedText(text) !== ''))
       .map(({ bbox }) => [bbox.x0, bbox.y0, bbox.x1, bbox.y1] as const);
-    return { slant, lines, unread: unreadShare(even, { dpi, slant, boxes }) };
+    return {
+      slant,
+      lines,
+      unread: unreadShare(even, { dpi, slant, boxes }),
+      ...(nothing && { nothing }),
+    };
   };
   const first = attempt(grey);
   const second = first.unread > UNREAD_LIMIT ? attempt(even) : first;
   const best = second.unread < first.unread ? second : first;
+  const isTurned =
+    best.unread === 1 && best.nothing === undefined && isOnItsSide(engine, even, dpi);
+  const nothing = isTurned ? 'turned' : best.nothing;
   const lines = engine.canReadNumbers ? readAgain(engine, best, even, dpi) : best.lines;
   return recognisedPage(lines, {
     page,
@@ -58,6 +69,7 @@ export function readPage(
     slant: best.slant,
     unread: best.unread,
     language,
+    ...(nothing && { nothing }),
   });
 }
 
@@ -113,16 +125,6 @@ function withoutSpecks(line: RawLine, all: readonly RawWord[]): RawLine {
     return y1 > foot - 0.6 * (tall ?? 0) && !(isInside && word.confidence < UPRIGHT);
   });
   return words.length === line.words.length ? line : { ...line, words };
-}
-
-/** Of all words together, from 0 to 100. Upright pages had 71 and more, poor ones too, others 51 at most. */
-const UPRIGHT = 60;
-
-/** Upside down, the engine finds every word, reads none of them right, and is not sure of them. */
-function isUpright(lines: readonly RawLine[]): boolean {
-  const words = lines.flatMap((line) => line.words);
-  const sum = words.reduce((total, { confidence }) => total + confidence, 0);
-  return sum >= UPRIGHT * words.length;
 }
 
 /**
