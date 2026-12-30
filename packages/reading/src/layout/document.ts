@@ -177,19 +177,23 @@ function withLettersOfLanguage(pages: readonly PageBlocks[]): PageBlocks[] {
   }));
 }
 
-/** Blocks that are found apart from the pages, such as those of a header, in the letters of the document. */
-export function withLettersLike<B extends Block>({ pages }: DocumentBlocks, blocks: readonly B[]) {
+/**
+ * For blocks that are found apart from the pages, such as those of a header: gives them in the letters of the
+ * document. That is asked for on every page, so the document is looked through once.
+ */
+export function lettersLike({ pages }: DocumentBlocks) {
   let isArabicFile: boolean | undefined;
-  return blocks.map((block) => {
-    const own = isArabic(evidenceIn(textOfBlock(block)), 3);
-    if (own !== undefined) return own ? inArabic(block) : block;
-    isArabicFile ??= pages.some(({ sections }) =>
-      sections.some(({ blocks: all }) =>
-        all.some((one) => isArabic(evidenceIn(textOfBlock(one)), 3) === true),
-      ),
-    );
-    return isArabicFile ? inArabic(block) : block;
-  });
+  return <B extends Block>(blocks: readonly B[]): B[] =>
+    blocks.map((block) => {
+      const own = isArabic(evidenceIn(textOfBlock(block)), 3);
+      if (own !== undefined) return own ? inArabic(block) : block;
+      isArabicFile ??= pages.some(({ sections }) =>
+        sections.some(({ blocks: all }) =>
+          all.some((one) => isArabic(evidenceIn(textOfBlock(one)), 3) === true),
+        ),
+      );
+      return isArabicFile ? inArabic(block) : block;
+    });
 }
 
 function inArabic<B extends Block>(block: B): B;
