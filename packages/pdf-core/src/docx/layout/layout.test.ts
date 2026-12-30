@@ -182,6 +182,35 @@ describe('places', () => {
     expect(xml).toHaveLength(2);
     expect(xml[0]).toMatch(/One goes.*<w:br w:type="page"\/>.*Page_2.*on here\./);
   });
+
+  test('it is two where it goes on further in, since one paragraph has one side', () => {
+    const further: Box = [172, 90, 523, 104];
+    const xml = paragraphs(
+      bodyOf(
+        documentOf([
+          page(0, [at(en.says('One goes '), 686)]),
+          page(1, [
+            at({ ...en.says('on here.'), continues: true }, 90, { box: further, indentStart: 100 }),
+          ]),
+        ]),
+      ),
+    );
+    expect(xml).toHaveLength(2);
+    expect(xml[1]).toContain('<w:ind w:left="2000"/>');
+  });
+
+  test('a page has all the room below its text that nothing else needs', () => {
+    const lower = (more: Partial<DocumentBlocks>, layout: Partial<PageLayout> = {}) =>
+      Number(
+        /w:bottom="(-?\d+)"/.exec(
+          bodyOf(documentOf([page(0, [at(en.says('One'), 90)], layout)], more)),
+        )?.[1],
+      ) / 20;
+    expect(lower({})).toBeLessThan(10);
+    // Below 0: whatever the footer needs. It begins at 800, on a page of 842.
+    const furniture = new Map([[0, says('footer', 800, 'Foot')]]);
+    expect(Math.abs(lower({ furniture }, { footer: 0 }))).toBeCloseTo(44, 0);
+  });
 });
 
 describe('sections', () => {
@@ -515,6 +544,22 @@ describe('lines', () => {
   const space = fonts.widthOf(text, ' ');
   const wide = (count: number) => count * word + (count - 1) * space;
   const room = { firstLine: 0, tabs: [], isJustified: false };
+
+  test('text in a column that has no room comes out all the same', () => {
+    const none = { ...room, width: -4, lines: 2, ends: [25] };
+    expect(linesOf([text], none, fonts)).toEqual({ scale: 100, narrower: 0, breaks: [] });
+  });
+
+  test('text that is far too long for its one line has more of them', () => {
+    const long = { ...en.says('word '.repeat(90)) };
+    const xml = paragraphs(
+      bodyOf(documentOf([page(0, [at(long, 90), at(en.says('After'), 300)])])),
+    );
+    expect(xml[0]).not.toContain('w:right="-');
+    // Six lines or so, and not one, are above what comes after it.
+    const before = Number(/w:before="(\d+)"/.exec(xml[1] ?? '')?.[1]) / 20;
+    expect(before).toBeLessThan(210 - 4 * 14);
+  });
 
   test('nothing changes where Word breaks them as the page did', () => {
     expect(fitOf([text], { ...room, width: wide(5) + 2, lines: 2 }, fonts)).toBe(100);

@@ -44,7 +44,7 @@ export interface Body {
 const EDGE = 8;
 /** Closer to the text than this, a header that comes out a little higher would move it. */
 const LINE = 14;
-/** Below the last line of a page, for a line that Word breaks where the page did not. */
+/** Below the last line of a page, for a line that Word breaks where the page did not: also into the footer. */
 const SPARE = 26;
 
 /**
@@ -284,8 +284,9 @@ function sectionXml(section: WordSection, surroundings: Surroundings, hasEven: b
   const footerTop = Math.min(height, ...seen('footer').map((part) => part.top));
   const footerBottom = Math.max(...seen('footer').map((part) => part.bottom));
 
-  // Into the footer, if it must be: a line over it is less than a page that holds nothing else.
-  const limit = Math.max(bottom + 1, Math.min(height - EDGE, bottom + SPARE));
+  // Every page is told where to begin, so all free room is there for a page that comes out longer.
+  const free = Math.max(bottom + SPARE, footerTop < height ? footerTop - 2 : height);
+  const limit = Math.max(bottom + 1, Math.min(height - EDGE, free));
   // Below 0, Word keeps the text at this place whatever the header needs.
   const topMargin = twips(top) * (headerBottom > top - LINE ? -1 : 1);
   const bottomMargin = twips(Math.max(0, height - limit)) * (footerTop < limit + LINE ? -1 : 1);

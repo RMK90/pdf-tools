@@ -83,7 +83,8 @@ export function linesOf(runs: readonly Run[], room: Room, fonts: Fonts): Lines {
   const scale = fitOf(runs, room, fonts);
   const { ends, lines, isJustified } = room;
   const plain = { scale, narrower: 0, breaks: [] };
-  if (ends === undefined || lines < 2 || isJustified || ends.length !== lines - 1) return plain;
+  if (room.width <= 0 || ends === undefined || ends.length !== lines - 1) return plain;
+  if (lines < 2 || isJustified) return plain;
   if (runs.some(({ text }) => text.includes('\t'))) return plain;
   const words = wordsOf(runs, fonts);
   const isRight = (fit: number) => {

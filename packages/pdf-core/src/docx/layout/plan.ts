@@ -277,7 +277,7 @@ const topOf = (page: PageBlocks): number => {
 };
 const bottomOf = (page: PageBlocks): number => {
   const all = page.sections.flatMap(({ blocks }) =>
-    blocks.flatMap((block) => boxOf(block)?.[3] ?? []),
+    blocks.flatMap((block) => (block.kind === 'rule' ? block.box[3] : (boxOf(block)?.[3] ?? []))),
   );
   return Math.max(page.layout?.content[3] ?? 0, ...all);
 };

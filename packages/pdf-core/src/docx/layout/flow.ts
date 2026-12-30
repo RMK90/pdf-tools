@@ -67,6 +67,9 @@ export const NO_GROUND: Ground = { boxes: [] };
 const TINY = 20;
 /** So far from the top, a text still begins there. */
 const SAME_TOP = 5;
+const SAME_SIDE = 3;
+/** Of a text so much wider than its place on the page, the page does not say how many lines it has. */
+const MOST_ON_LINE = 2;
 /** Less than this at the top of a page nobody sees. */
 const UNSEEN = 1.5;
 
@@ -83,6 +86,8 @@ export class Flow {
   marks = '';
   /** Room that the last paragraph leaves free at its end, so that its lines end where they did. */
   #less = 0;
+  /** The sides of the last paragraph. */
+  #sides: (Place & { readonly align: Paragraph['align']; readonly lines: number }) | undefined;
   /** The next paragraph begins a page. */
   startsPage = false;
 
@@ -186,7 +191,7 @@ export class Flow {
     ground: Ground,
     kind: { readonly style?: Look; readonly properties?: ParagraphProperties } = {},
   ): void {
-    const layout = block.layout ?? this.#guessed(block, frame);
+    const layout = this.#layoutOf(block, frame);
     const { direction, align } = block;
     const style = kind.style ?? this.#shared.styles.body;
     const place = placeOf(block, layout, frame);
@@ -195,6 +200,7 @@ export class Flow {
     const tabs = tabsXml(block, layout, place.offset);
     const { xml, less } = this.#runs(block, layout, frame, ground, style);
     this.#less = Math.max(0, less);
+    this.#sides = { ...place, align, lines: layout.lines };
     const [atStart, atEnd] = { center: [0.5, 0.5], end: [1, 0] }[align as string] ?? [0, 1];
     const own = {
       ...place,
@@ -224,9 +230,17 @@ export class Flow {
   goOn(block: Paragraph, frame: Frame, ground: Ground, how: 'page' | 'column'): boolean {
     const { last } = this;
     if (last?.kind !== 'paragraph') return false;
-    const layout = block.layout ?? this.#guessed(block, frame);
+    const layout = this.#layoutOf(block, frame);
     // After a break the text begins at the top. Further down it has to be a paragraph of its own.
     if (Math.abs(layout.box[1] - this.y) > SAME_TOP) return false;
+    // And so it has where it stands further in or out: a paragraph has the same sides on both pages.
+    const [one, other] = [this.#sides, placeOf(block, layout, frame)];
+    if (one === undefined || one.align !== block.align) return false;
+    const areLong = one.lines > 1 && layout.lines > 1;
+    if (block.align !== 'center' && block.align !== 'end') {
+      if (Math.abs(one.start - other.start) > SAME_SIDE) return false;
+      if (areLong && Math.abs(one.end - other.end) > 2 * SAME_SIDE) return false;
+    }
     // A hyphen that shows only at the end of a line does not show before a break.
     last.content = last.content.replace(/<w:softHyphen\/><\/w:r>$/, '<w:t>-</w:t></w:r>');
     last.content +=
@@ -371,6 +385,18 @@ export class Flow {
     );
     this.y += (before + TINY) / 20 + width;
     return '';
+  }
+
+  #layoutOf(block: Heading | Paragraph | ListItem, frame: Frame): TextLayout {
+    const { layout } = block;
+    if (layout === undefined) return this.#guessed(block, frame);
+    if (layout.lines > 1) return layout;
+    const { fonts } = this.#shared;
+    const wide = block.runs.reduce((sum, run) => sum + fonts.widthOf(run), 0);
+    const { box, lineHeight } = layout;
+    if (wide <= MOST_ON_LINE * Math.max(box[2] - box[0], lineHeight)) return layout;
+    const room = Math.max(lineHeight, frame.right - frame.left - layout.indentStart);
+    return { ...layout, lines: Math.max(1, Math.ceil((wide * 1.05) / room)) };
   }
 
   /** Of a text that says nothing about its place, as on a page that was read from its picture. */
