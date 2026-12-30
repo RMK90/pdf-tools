@@ -132,10 +132,17 @@ test('a table with the mark of a page in its first cell is of that page', () => 
 
 test('a number with room between its thousands is the one that a sheet shows with a comma', () => {
   const page = [...rows, ['Beds', '1 700.00', '1']];
-  const letters = page.flatMap((texts, at) => row(20 + at * 20, ...texts));
+  const own = page.flatMap((texts, at) => row(100 + at * 20, ...texts));
   const inFile = (last: string) => tableOf(...rows, ['Beds', last, '1']);
-  const none = { lostRows: 0, lostCells: 0, joinedRows: 0 };
-  expect(faults(inFile('1,700.00'), letters)).toEqual(none);
-  expect(faults(inFile('1 700.00'), letters)).toEqual(none);
-  expect(faults(inFile('700.00'), letters).lostCells).toBe(1);
+  expect(faults(inFile('1,700.00'), own)).toEqual(NONE);
+  expect(faults(inFile('1 700.00'), own)).toEqual(NONE);
+  expect(faults(inFile('700.00'), own).lostCells).toBe(1);
+});
+
+test('a raised mark may stand apart from its number in the cell, but the number must be there', () => {
+  // Beside the "4" of the last row, which ends at 180.
+  const mark = say('b', 180, 156).map((one) => ({ ...one, right: one.left + 3, size: 6 }));
+  const inFile = (days: string) => tableOf(...rows.slice(0, 3), ['Meals', days, '240.50']);
+  expect(faults(inFile('b 4'), [...letters, ...mark])).toEqual(NONE);
+  expect(faults(inFile('b'), [...letters, ...mark]).lostCells).toBe(1);
 });

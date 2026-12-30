@@ -23,6 +23,8 @@ interface Piece {
   readonly words: readonly string[];
   /** The same with "1 234" as one word, as a sheet shows it. */
   readonly thousands: readonly string[];
+  /** Without raised and lowered marks, which can be a line of their own in the file. */
+  readonly bare: readonly string[];
   /** Its letters and digits, without spaces, from the left and from the right. */
   readonly signs: readonly [string, string];
   readonly isFigure: boolean;
@@ -131,13 +133,19 @@ function onTheirLines(letters: readonly Letter[]): Letter[] {
     .sort((a, b) => a.baseline - b.baseline);
 }
 
-function pieceOf(letters: readonly Letter[], turn: number): Piece {
+function textFrom(letters: readonly Letter[]): string {
   let [text, right] = ['', -Infinity];
   for (const letter of letters) {
     if (letter.left - right > letter.size * WORD) text += ' ';
     text += letter.text;
     right = Math.max(right, letter.right);
   }
+  return text;
+}
+
+function pieceOf(letters: readonly Letter[], turn: number): Piece {
+  const text = textFrom(letters);
+  const size = Math.max(...letters.map((letter) => letter.size));
   const edge = (side: 'left' | 'top' | 'right' | 'bottom', of: (...all: number[]) => number) =>
     of(...letters.map((letter) => letter[side]));
   const box = rotated(
@@ -152,6 +160,7 @@ function pieceOf(letters: readonly Letter[], turn: number): Piece {
   return {
     words: wordsIn(text),
     thousands: wordsIn(western(text).replace(THOUSANDS, (own) => own.replaceAll(' ', ''))),
+    bare: wordsIn(textFrom(letters.filter((letter) => letter.size >= size * MARK))),
     signs: [
       together(letters.map((letter) => letter.text).join('')),
       together(
@@ -369,8 +378,10 @@ export function faultyPlaces(
     ),
   );
   const isLost = (piece: Piece) => {
-    const isOne = piece.thousands.every((word) => (words.get(word) ?? 0) > 0);
-    const own = isOne ? piece.thousands : piece.words;
+    const own =
+      [piece.thousands, piece.words, piece.bare].find((all) =>
+        all.every((word) => (words.get(word) ?? 0) > 0),
+      ) ?? piece.words;
     const found = own.filter(take).length;
     if (isWithin(piece)) return false;
     return own.length > 0 && (piece.isFigure ? found < own.length : found === 0);
