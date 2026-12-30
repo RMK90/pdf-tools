@@ -37,7 +37,7 @@ function withoutOneWidth(line: readonly Letter[]): readonly Letter[] {
   const isOfOneWidth = ({ left, right, size }: Letter) =>
     Math.abs(right - left - (first.right - first.left)) < size * SAME;
   if (!print.every((own) => isOfOneWidth(own) && kindOf(own.text) !== 'rtl')) return line;
-  if (hasEvenSteps(line.filter(isOfOneWidth))) return line;
+  if (hasEvenSteps(line)) return line;
   const isClose = (from: number, to: number) => Math.abs(from - to) < first.size * SAME;
   const written = line.filter((own, at) => {
     if (own.text.trim() !== '') return true;
@@ -60,10 +60,13 @@ const stepsIn = (line: readonly Letter[]) =>
   line.slice(1).map(({ left }, at) => left - (line[at]?.left ?? left));
 const isBeside = (step: number, { size }: Letter) => step > 0 && step < size * WIDEST;
 
+/** From letter to letter within a word. Digits have one width in truth, and so has typed print. */
 function hasEvenSteps(line: readonly Letter[]): boolean {
   const steps = stepsIn(line).filter((step, at) => {
-    const own = line[at];
-    return own !== undefined && isBeside(step, own);
+    const [own, next] = [line[at], line[at + 1]];
+    return (
+      own !== undefined && own.text.trim() !== '' && next?.text.trim() !== '' && isBeside(step, own)
+    );
   });
   return Math.max(...steps) < Math.min(...steps) * UNEVEN;
 }

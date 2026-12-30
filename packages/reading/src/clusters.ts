@@ -41,6 +41,13 @@ function seenIn({ text, left, right, top, bottom, size }: Letter): string {
   return plainLetter(text);
 }
 
+/**
+ * A Latin letter over a space that takes no room is a letter, and the room says whether a word ends there. In
+ * Arabic, and beside words of another size that nobody sees, such a space is right.
+ */
+const isOverSpace = (last: Cluster, { text, size }: Letter) =>
+  last.text.trim() === '' && last.size === size && kindOf(text) === 'ltr';
+
 export function clustersOf(letters: readonly Letter[]): Cluster[] {
   const clusters: Cluster[] = [];
   const loose: { text: string; letter: Letter }[] = [];
@@ -63,9 +70,7 @@ export function clustersOf(letters: readonly Letter[]): Cluster[] {
     } else if (
       last !== undefined &&
       !isBlank &&
-      // A letter over a space that takes no room is a letter, and the room says whether a word ends there.
-      // Arabic letters are set so tight that there the space is right.
-      (last.text.trim() !== '' || kindOf(text) === 'rtl') &&
+      !isOverSpace(last, letter) &&
       last.baseline === baseline &&
       isWithin(last, letter)
     ) {

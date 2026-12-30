@@ -120,6 +120,22 @@ describe('signs that a file names otherwise than they look', () => {
     expect(textOf(readPage(more))).toBe('wichtig sind immer');
   });
 
+  test('numbers and typed print, whose letters have one width in truth, keep their spaces', () => {
+    // The spaces are narrower than a letter, and fill the room to the last bit.
+    const typed = (text: string) => {
+      let left = 50;
+      const letters = lettersFrom(text).map((own) => {
+        const width = own.text === ' ' ? 4 : 5;
+        const letter = { ...own, left, right: left + width };
+        left += width;
+        return letter;
+      });
+      return textOf(readPage(letters));
+    };
+    for (const text of ['2010 2011 2012', 'Key = 2b 7e 15 16 28 ae', 'Round Key'])
+      expect(typed(text)).toBe(text);
+  });
+
   test('a space of the file parts two words that stand near each other', () => {
     // Half a point further apart than the letters are.
     const near = [
