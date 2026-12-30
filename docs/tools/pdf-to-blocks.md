@@ -106,7 +106,7 @@ The two rows that are worse:
 
 **Eight Arabic tables** of `truth.json` (`tables/score.ts`): 1,172 of 1,404 cells right by places alone and 1,158 with the tags. Before the rules for tables it was 491 by places.
 
-**Pages whose tables changed:** 210 pages in 10 files. Of each file up to six were looked at, evenly spread, 53 in all, by a model and not by a person: 44 right in their body, 1 wrong (columns run together), 8 false. All 8 false ones, seven charts and a page of prose with shaded links, had a false table before too. The heads are often imperfect: a small table of their own, or lines of text above.
+**Pages whose tables changed (S40):** 210 pages in 10 files. Of each file up to six were looked at, evenly spread, 53 in all, by a model and not by a person: 44 right in their body, 1 wrong (columns run together), 8 false. All 8 false ones, seven charts and a page of prose with shaded links, had a false table before too. The heads are often imperfect: a small table of their own, or lines of text above.
 
 On 24 pages with form fields, places find 488 of 1,678 beginnings. **A form is not for this reader**, and its pages have the note `form`.
 
@@ -137,10 +137,20 @@ The first writes the blocks of every file into the folder and counts letters, in
 - Some Arabic words come without the space between them: 57 of `cb4474ar` have fifteen letters or more (167 before S40). Most of these are now two texts that lie over each other.
 - Notes at the foot of a page are paragraphs at its end.
 
+## The edges of a table
+
+Built in S42, after faults that a person saw in finished files. The made pages are in `fixtures/table-edges.ts`, English and Arabic.
+
+- **A row below the lines** (`rows-below.ts`). The total often stands under the last line. It belongs to the table if a figure stands under the figures of a column, if it is as near as a row, and if it has at most two names of 40 letters. At most four such rows: more are a table with lines around its head alone, and the words decide.
+- **A line across all columns** parts the head from first rows without figures, and ends a table without other lines (`headAtLine` and `endAtLine` in `free-tables.ts`).
+- **The second line of a cell** can begin with a bracket. The guess that a full line goes on below is made for the names of the rows alone. For other columns it joined rows in Arabic tables.
+- **Text that stands upright** in a table whose text is level is in its cell. It was text in the margin until S42. Two lines of it beside each other are one name, also over two columns.
+- Tags that call every cell a heading say nothing, and the table has no head.
+
 ## Tags that leave out a span
 
-Found in S41, not corrected. It touches PDF to Word, which is public, and PDF to Excel.
+Some programs write a heading over three columns as one cell and do not say `ColSpan`. Of 728 tagged tables in the public files 33 have such short rows, and in 8 of them it is a first row with several headings. Until S42 the headings stood over the first columns. Now, only where a row is too short:
 
-- Some programs write a heading over three columns as one cell and do not say `ColSpan`. The reader believes the tags and fills such a row from its first column on, so the headings stand over the wrong columns. Of 728 tagged tables in the public files 33 have rows that are too short without a word about it, and in 8 of them it is a first row with several headings. Four of these are in WHO A76/4 (page 59 is the clearest).
-- Labels that stand upright in a table whose text is level count as text in the margin and are left out. No result names them.
-- Not tried yet: where a row is too short and no span is stated, take the places of the cells and the lines of the table instead. And name the page when text inside a table was left out.
+1. **The lines around the cells** decide (`cells-by-lines.ts`): each cell reaches to the nearest lines beside, above and below it. Two lines close together are one. The order of the cells in the tags says nothing, since some programs write it as they like. If the tags have every cell of most rows, more columns are only the room between two shades, and the lines are not used.
+2. **Without such lines** the headings stand over the columns that they are nearest to.
+

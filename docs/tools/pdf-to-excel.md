@@ -1,6 +1,6 @@
 # PDF to Excel
 
-How `pdf-to-excel` works, for whoever changes it. Built in S41, on staging in seven languages. The view is `packages/ui/src/excel.tsx`, the work `packages/pdf-core/src/xlsx/`. The tables are found by the reader of blocks (`docs/tools/pdf-to-blocks.md`), whose rules this tool does not change.
+How `pdf-to-excel` works, for whoever changes it. Built in S41, public in seven languages since S42. The view is `packages/ui/src/excel.tsx`, the work `packages/pdf-core/src/xlsx/`. The tables are found by the reader of blocks (`docs/tools/pdf-to-blocks.md`), whose rules this tool does not change.
 
 It takes the tables it finds. It says on which pages it found some, and where it saw something that it could not take. It never says that it finds all of them.
 
@@ -15,15 +15,18 @@ It takes the tables it finds. It says on which pages it found some, and where it
 | Text inside images, form fields, letters without a name | as in `docs/tools/pdf-to-word.md` | `ocr`, `flatten`, none |
 
 - One choice is in view, **What to take**: "Tables", which is chosen, or "Whole pages".
+- Under "More options", for tables alone: a sheet for each table, or everything on one sheet.
+- The way to `ocr`, and its sentence (`scans` in the labels), are only in a build with that tool. `check-build.ts` refuses a public build with the sentence.
 - **A file without a table gives no empty file.** Once all pages were looked at, the button waits, and the view offers the whole pages with one click. Work that begins before the end of the look says the same as its answer.
 - With "Whole pages", what looked like a table is not named, because its words are in the file.
-- The result names the pages that differ, and again what is not in the file. Under the pages with something like a table stands the button for whole pages.
+- The result names the pages that differ, the pages where the rest of the file decided what a number is, and again what is not in the file. Under the pages with something like a table stands the button for whole pages.
 
 ## The sheets
 
 - One sheet for each table, named by its page in the language of the site: "Page 3", "Page 3 (2)". At most 31 signs, without `[ ] : * ? / \`.
 - Cells over several rows or columns are merged. Rows of the head are bold and stay in view, up to eight. Widths follow the text, within limits.
 - A table that runs from the right gives a sheet from the right (`rightToLeft`). Its first column, A, is the right one.
+- **Everything on one sheet:** one table below the other in the order of the file, each under the name that its sheet would have, with an empty row between them. The sheet is from the right if most of its tables are. No row stays in view.
 - **Whole pages:** a sheet for each page with text, a row for each line. A line is cut into cells at its tabs and wide gaps, and cells that stand under each other share a column. A page is from the right when most of its lines are.
 - A table with more than 1,048,576 rows or 16,384 columns goes on in another sheet. A text over 32,767 signs is cut. Control signs that XML does not allow are left out.
 - Not kept: colours, fonts, borders, pictures, formulas, headings around a table.
@@ -35,12 +38,12 @@ It takes the tables it finds. It says on which pages it found some, and where it
 | On the page | In the file |
 | --- | --- |
 | `1,234.50`, `1.234,50`, `1 234,50`, `1'234.50`, `١٬٢٣٤٫٥٠`, `۱٬۲۳۴٫۵` | a number. Excel shows 0 to 9, also for ٠ to ٩ |
-| `1,234`, `1.234` | open. The other numbers of the column decide, or else those of the table: by a number whose signs are clear, or because "567" stands there and never "1234". If they say nothing, or two things, it stays text |
+| `1,234`, `1.234` | open. The other numbers of the column decide, or else those of the table: by a number whose signs are clear, or because "567" stands there and never "1234". If neither says anything, the whole file does (owner, S42): only if every column of the file that is clear says the same. The result names those pages. If they say two things, it stays text |
 | `٤٦٣٬٧` | 463.7. Some write the Arabic sign for thousands before decimals. In such a table `١٬٢٣٤` stays text |
 | `12.5%`, `٪١٢٫٥` | 0.125, shown as a percentage |
 | `$1,234.56`, `5 €` | a number, with the sign in its format |
 | `-5`, `−5`, `–5`, `5.2-` | negative. A whole number with the minus behind it only if another in its column has it so and decimals |
-| `(1,234)` | negative in a table with money or thousands, where fewer than half are in brackets and none has a minus. Otherwise text: a standard error, or the number of a column |
+| `(1,234)`, `(150.25)` | negative in a column of numbers where fewer are in brackets than are not, no number of the table has a minus, and the brackets have as many decimals as the others. Otherwise text: a standard error, or the number of a column. So whole numbers without thousands or money stay text, and so do rows without a name, a name that stands twice, and a name that says error |
 | `0071`, more than 15 digits, more than 9 without a sign for thousands, a column of long numbers of one length | text: codes and telephone numbers |
 | `1/2`, `2024-2025`, `4.1.3.1`, `<0.1`, `0.07***`, a number with a smaller one of a note behind it | text |
 | Two kinds of digits in one cell | text |
@@ -56,18 +59,20 @@ The value holds every digit that the page has. The format shows as many decimals
 
 `xlsx/write/` and `xlsx/read/` never import each other. The ZIP writer is that of the Word files (`docx/write/zip.ts`). The reader shares `docx/read/unzip.ts` and `tags.ts` with the check of Word files.
 
-`checkXlsx` opens the finished file and holds it against two things:
+`checkXlsx` opens the finished file and holds it against three things:
 
 1. **Every cell against the tables that were found**: its place, its text, or the digits, the sign and the percent of its number as it is shown.
 2. **Every number against the page itself**, by the places of its digits, from the left. This finds a number that the reader turned round in an Arabic line.
 
 A number that does not stand on its page becomes text, the file is written again, and the page is named all the same. In whole pages, letters that are missing count too.
 
+3. **Rows and texts of each table against the page**, by the places of its letters and its lines (`docx/read/tables.ts`, S42): a row right above or below the table that no cell has, a text inside it that no cell has, and two rows in one. How it decides: `docs/tools/docx.md`, "The check".
+
 What the check does not see: a table that was not found, a cell in the wrong column, a sign that was read as thousands and is not.
 
 ## Loaded apart
 
-`apps/tool-frame/src/excel/index.ts` holds the work of the frame, the view and its sentences. `main.ts` loads it for this page alone. `__EXCEL__` in `vite.config.ts` leaves it, and the part of `worker-text` that writes these files, out of a build without the tool. So the public build has none of it (D-114). `lookAhead` in `workspace.ts` is what such a tool brings to look through a file before its button.
+`apps/tool-frame/src/excel/index.ts` holds the work of the frame, the view and its sentences. `main.ts` loads it for this page alone. `__EXCEL__` in `vite.config.ts` leaves it, and the part of `worker-text` that writes these files, out of a build without the tool. So a build without the tool has none of it (D-114). `lookAhead` in `workspace.ts` is what such a tool brings to look through a file before its button.
 
 ## Limits
 
@@ -75,7 +80,7 @@ What the check does not see: a table that was not found, a cell in the wrong col
 - **A chart with a grid of lines** can be read as a table (EIA outlook, ECB report p. 125). The page says so.
 - **A table can come apart.** On p. 17 of WHO EB144/5, table 3 has lost the first row of its head, and table 4 became two sheets, its head and its rows. In that head, "٢٠١٦" stands in two cells. Nothing names it, since every cell is as the reader found it.
 - **Numbers of notes in the size of the text**: "2019" with a note 4 before it is "42019". The check catches it where the places show it.
-- **A long table of whole thousands** stays text where nothing in it decides: most of the open cells below are the tax table of IRS Publication 17.
+- **Dates such as 03/04/2026** are decided by their column or table alone, never by the file.
 - An Excel file has no password, also when the PDF needed one to open. The page says so.
 
 ## Words
