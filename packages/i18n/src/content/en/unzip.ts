@@ -82,6 +82,8 @@ export const unzip: LocalContent = {
       hiddenSigns: "This name has signs that can't be seen. It is saved as:",
       elsewhere: 'This name leads to another folder. It is saved as:',
       runs: 'Opening this file can start a program.',
+      noPassword: 'Type the password of this ZIP first.',
+      noFiles: 'Tick at least one file first.',
       wrongPassword: "The password doesn't fit. Type it again.",
       notAZip: "This isn't a ZIP, or it's damaged.",
       nothingTitle: 'No file could be taken out',

@@ -34,7 +34,11 @@ interface Choice {
   encoding: NameEncoding;
   /** The field, which alone holds the password. */
   password: HTMLInputElement | null;
+  /** Says what is missing, where it is missing. */
+  onMissing: ((what: Missing) => void) | undefined;
 }
+
+type Missing = 'password' | 'files';
 
 export function unzipMode(
   says: Says,
@@ -49,6 +53,7 @@ export function unzipMode(
         picked: new Set(able(entries).map(({ index }) => index)),
         encoding: guessEncoding(unsure),
         password: null,
+        onMissing: undefined,
       };
     }
     return choice;
@@ -70,12 +75,12 @@ export function unzipMode(
     },
     input: () => {
       if (choice === undefined) return undefined;
-      const { picked, encoding, password } = choice;
-      if (password !== null && password.value === '') {
-        password.focus();
+      const { picked, encoding, password, onMissing } = choice;
+      const missing = password?.value === '' ? 'password' : picked.size === 0 ? 'files' : undefined;
+      if (missing !== undefined) {
+        onMissing?.(missing);
         return undefined;
       }
-      if (picked.size === 0) return undefined;
       const typed = password === null ? {} : { password: password.value };
       return { picked: [...picked], encoding, ...typed };
     },
@@ -112,19 +117,27 @@ function Contents({ says, entries, choice, isWrong }: ContentsProps) {
   const id = useId();
   const [picked, setPicked] = useState(choice.picked);
   const [encoding, setEncoding] = useState(choice.encoding);
+  const [missing, setMissing] = useState<Missing>();
   const field = useRef<HTMLInputElement>(null);
+  const all = useRef<HTMLInputElement>(null);
   const shown = entries.slice(0, MOST_ROWS);
   const possible = useMemo(() => able(entries), [entries]);
   const isLocked = entries.some(({ locked }) => locked !== undefined);
   const isUnsure = shown.some(({ isUtf8, name }) => !isUtf8 && name.some((byte) => byte > 127));
   useEffect(() => {
     choice.password = field.current;
+    choice.onMissing = (what) => {
+      setMissing(what);
+      (what === 'password' ? field : all).current?.focus();
+    };
     if (isWrong) field.current?.focus();
     return () => {
       choice.password = null;
+      choice.onMissing = undefined;
     };
   }, [choice, isWrong, isLocked]);
   const pick = (now: ReadonlySet<number>) => {
+    setMissing(undefined);
     choice.picked = now;
     setPicked(now);
   };
@@ -148,11 +161,18 @@ function Contents({ says, entries, choice, isWrong }: ContentsProps) {
             type="password"
             dir="auto"
             autocomplete="off"
-            aria-invalid={isWrong}
+            aria-invalid={isWrong || missing === 'password'}
             aria-describedby={`${id}-note`}
+            onInput={() => {
+              setMissing(undefined);
+            }}
           />
-          <p id={`${id}-note`} class="hint">
-            {t('password.private')}
+          <p
+            id={`${id}-note`}
+            class={missing === 'password' ? 'problem' : 'hint'}
+            aria-live="polite"
+          >
+            {missing === 'password' ? says('noPassword') : t('password.private')}
           </p>
         </div>
       )}
@@ -183,8 +203,10 @@ function Contents({ says, entries, choice, isWrong }: ContentsProps) {
     <div class="zip-contents" data-view="">
       <label class="choice">
         <input
+          ref={all}
           type="checkbox"
           data-all=""
+          aria-describedby={`${id}-files`}
           checked={picked.size === possible.length && possible.length > 0}
           disabled={possible.length === 0}
           onChange={({ currentTarget }) => {
@@ -193,6 +215,9 @@ function Contents({ says, entries, choice, isWrong }: ContentsProps) {
         />
         {says('all')}
       </label>
+      <div id={`${id}-files`} aria-live="polite">
+        {missing === 'files' && <p class="problem">{says('noFiles')}</p>}
+      </div>
       <ul class="zip-entries" aria-label={says('list')}>
         {shown.map((entry) => (
           <Row

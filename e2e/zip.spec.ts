@@ -16,6 +16,7 @@ import { HIDDEN, manyHiddenPdf, signedPdf } from '../fixtures/hidden.ts';
 import { heicStub, photoJpeg } from '../fixtures/pictures.ts';
 import { photograph } from '../fixtures/quality.ts';
 import { chooseFiles, download, openTool, pdfFile, press, resultLink } from './frame.ts';
+import { MOST_GAP, widestGap } from './gaps.ts';
 import { expectNoNetwork } from './no-network.ts';
 import { picture } from './picture-ui.ts';
 import { pages, toolLocales } from './site.ts';
@@ -141,6 +142,7 @@ for (const { locale } of own) {
       await expect(ui.done).toBeFocused(WORK);
       await expect(ui.report).toContainText(ui.says('opens-none'));
       await expect(resultLink(frame)).toBeInViewport();
+      expect(await widestGap(frame, '.zip-report')).toBeLessThan(MOST_GAP);
       await check();
     });
   }
