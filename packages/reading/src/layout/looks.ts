@@ -55,10 +55,9 @@ export function withLooks(
       const [, top, , bottom] = rule.box;
       if (bottom > page[1] && top < page[3]) insertRule(all, rule);
     }
-  const back = behind.map((block): PictureBlock => ({ ...block, stands: 'behind' }));
   return all
     .map((section, at) =>
-      at === 0 ? { ...section, blocks: [...back, ...section.blocks] } : section,
+      at === 0 ? { ...section, blocks: [...behind, ...section.blocks] } : section,
     )
     .filter(({ blocks }) => blocks.length > 0);
 }

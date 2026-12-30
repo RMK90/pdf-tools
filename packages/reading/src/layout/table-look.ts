@@ -121,6 +121,11 @@ export function withTableLook(given: Table, ground: Ground): Table {
             : 'top';
     const padTop = vertical === 'top' ? above : least[0];
     const inner = { left: left + padLeft, right: right - padRight };
+    const [turn, ...others] = new Set(
+      textsIn(cell.blocks)
+        .map((own) => looseOf(own)?.turn)
+        .concat(cell.blocks.length > 0 ? [] : [undefined]),
+    );
     const { blocks } = placedIn(cell.blocks, [
       {
         ...inner,
@@ -146,6 +151,7 @@ export function withTableLook(given: Table, ground: Ground): Table {
           end: round(isRtl ? padLeft : padRight),
         },
         vertical,
+        ...(turn === undefined || others.length > 0 ? {} : { turn }),
       },
     });
   }
@@ -208,7 +214,7 @@ function placesOf({ columns, rows, direction }: Table): PlacedCell[] {
         cell,
         row,
         column: direction === 'rtl' ? columns.length - first - cell.columnSpan : first,
-        spans: texts.flatMap(({ spans }) => spans),
+        spans: texts.flatMap(({ spans, turn }) => (turn === undefined ? spans : [])),
         inside: boxes.length === 0 ? undefined : around(boxes),
       };
     });

@@ -108,6 +108,11 @@ export function fromTags(
       if (last !== undefined && shared > height * 0.6) {
         last.clusters.push(...own);
         last.box = around([last.box, box]);
+      } else if (last !== undefined && shared > 0) {
+        const [first, next] = byBaseline([...last.clusters, ...own]);
+        const areTwo = next.some(isInk);
+        if (areTwo) last.clusters = first;
+        rows.push({ box, clusters: areTwo ? next : own });
       } else rows.push({ box, clusters: own });
     }
     return rows.map((row) => row.clusters).filter((row) => row.some(isInk));
@@ -120,14 +125,15 @@ export function fromTags(
     );
     return () =>
       lines().flatMap((own) =>
-        own.length < 2
-          ? own
-          : [
-              lineOf(
-                own.flatMap(({ cells }) => cells),
+        // In a font with high letters the box of a line reaches over the next one.
+        Array.from(onOneLine(own), (parts) =>
+          parts.length === 1 && parts[0] !== undefined
+            ? parts[0]
+            : lineOf(
+                parts.flatMap(({ cells }) => cells),
                 isRtl,
               ),
-            ],
+        ),
       );
   };
   const say = (boxes: readonly Box[], make: (lines: Line[]) => Partial<TextDraft>) => {
@@ -307,6 +313,33 @@ export function fromTags(
     missing: finder.rest(),
     turned: [...turned.keys()].filter((one) => !besides.has(one)),
   };
+}
+
+/** Of two lines of letters as large as each other: so far apart they are two, as a share of that size. */
+const NEXT_LINE = 0.9;
+
+/** The pieces of each line. A raised sign has a height of its own, and is smaller than its line. */
+function onOneLine(rows: readonly Line[]): Line[][] {
+  const out: Line[][] = [];
+  for (const row of rows) {
+    const last = out.at(-1)?.at(-1);
+    const isNext =
+      last !== undefined &&
+      Math.min(last.size, row.size) > Math.max(last.size, row.size) * 0.9 &&
+      Math.abs(row.baseline - last.baseline) > row.size * NEXT_LINE;
+    if (last === undefined || isNext) out.push([row]);
+    else out.at(-1)?.push(row);
+  }
+  return out;
+}
+
+/** The first line of these letters, and what stands below it: the boxes of two lines can share letters. */
+function byBaseline(letters: readonly Cluster[]): [Cluster[], Cluster[]] {
+  const size = Math.max(...letters.filter(isInk).map((one) => one.size));
+  const main = letters.filter((one) => isInk(one) && one.size > size * 0.9);
+  const first = Math.min(...main.map(({ baseline }) => baseline));
+  const isBelow = ({ baseline }: Cluster) => baseline > first + size * NEXT_LINE * 0.7;
+  return [letters.filter((one) => !isBelow(one)), letters.filter(isBelow)];
 }
 
 const heightOf = ([, top, , bottom]: Box): number => bottom - top;

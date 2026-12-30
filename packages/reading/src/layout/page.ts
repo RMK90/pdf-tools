@@ -38,9 +38,11 @@ import {
   mostCommon,
   sizeKey,
   type PageParts,
+  type PlacedDrawing,
   type PlacedPicture,
   type Tag,
   type TagChild,
+  turned,
 } from './parts.ts';
 import { typed } from './runs.ts';
 import { pictureBlock, ruledTable } from './tables.ts';
@@ -74,6 +76,8 @@ export interface UprightPage {
 export interface TurnedPicture {
   readonly own: PlacedPicture;
   readonly box: Box;
+  /** Of a drawing, which takes no room among the text. */
+  readonly stands?: PlacedDrawing['stands'];
 }
 
 /** What a page says before the whole file has been read. */
@@ -131,7 +135,12 @@ export function uprightPage(own: PageParts, reader?: LayoutReader): UprightPage 
     ),
     rules: parts.rules.map((rule) => turned(rule, -turn)),
     dots: parts.dots.map((dot) => turned(dot, -turn)),
-    pictures: parts.pictures.map((own) => ({ own, box: turned(own.box, -turn) })),
+    pictures: [
+      ...parts.pictures.map((own, at) => ({ own, box: turned(own.box, -turn), at: at + 0.5 })),
+      ...(parts.drawings ?? []).map((own) => ({
+        ...{ own, box: turned(own.box, -turn), stands: own.stands, at: own.picturesBefore },
+      })),
+    ].sort((one, other) => one.at - other.at),
     tags: parts.tags === undefined ? undefined : turnedTag(parts.tags, -turn),
     box,
     isRtl: isRtlPage(clusters),
@@ -147,20 +156,6 @@ export function uprightPage(own: PageParts, reader?: LayoutReader): UprightPage 
   };
 }
 
-function turned(box: Box, degrees: number): Box {
-  if (degrees === 0) return box;
-  const angle = (degrees * Math.PI) / 180;
-  const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
-  const [left, top, right, bottom] = box;
-  return around(
-    [left, right].flatMap((x) =>
-      [top, bottom].map((y): Box => {
-        const [a, b] = [x * cos - y * sin, x * sin + y * cos];
-        return [a, b, a, b];
-      }),
-    ),
-  );
-}
 function turnedTag(tag: Tag, degrees: number): Tag {
   if (degrees === 0) return tag;
   const children = tag.children.map((child): TagChild =>
@@ -408,8 +403,7 @@ export function loosePage(
           ...look.reader.edgesAndBody(page, edge, tagged?.artifacts ?? []),
         );
   const pictures = page.pictures.filter(
-    (own) =>
-      !isBehind(own.box, page) && atEdge?.pictures.some((one) => one.own === own.own) !== true,
+    (own) => !isBehind(own, page) && atEdge?.pictures.some((one) => one.own === own.own) !== true,
   );
   const waiting = tagged?.read ?? readPlaces(page, tables, clusters, pictures, later);
   later.read();
@@ -488,7 +482,10 @@ export function loosePage(
               parts.hasUnseenText === true
                 ? []
                 : page.pictures.flatMap((own) =>
-                    isBehind(own.box, page) ? [pictureBlock(own.own)] : [],
+                    isBehind(own, page) &&
+                    atEdge?.pictures.some((one) => one.own === own.own) !== true
+                      ? [{ ...pictureBlock(own.own), stands: own.stands ?? 'behind' }]
+                      : [],
                   ),
           }),
     leftOut,
@@ -555,7 +552,8 @@ function slim(draft: Draft | undefined, at: 0 | -1): TextDraft | undefined {
 const BEHIND = 100;
 
 /** A picture behind the text of a page: its paper, or the scan that the text was read from. */
-function isBehind(box: Box, { clusters, box: page }: UprightPage): boolean {
+function isBehind({ box, stands }: TurnedPicture, { clusters, box: page }: UprightPage): boolean {
+  if (stands !== undefined) return true;
   const area = ([left, top, right, bottom]: Box) => (right - left) * (bottom - top);
   if (area(box) < area(page) * 0.5) return false;
   let count = 0;

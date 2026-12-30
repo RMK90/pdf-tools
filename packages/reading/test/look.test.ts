@@ -406,6 +406,61 @@ describe('tags', () => {
     ]);
   });
 
+  describe('a text that stands upright in a cell', () => {
+    const upright = (text: string, x: number, bottom: number) =>
+      // Turned back by 270 degrees, what is at (x, y) on the page is at (-y, x).
+      line(text, x, -bottom, false, { turn: 270 });
+    const rows = [185, 205].map((top) => [
+      line('2025', top, 5),
+      line('12', top, 180),
+      line('14', top, 320),
+    ]);
+    const heads = [upright('North', 185, 170), upright('South', 325, 170)];
+    const boxes: Box[] = [
+      [185, 120, 195, 170],
+      [325, 120, 335, 170],
+    ];
+
+    test('has its place on the page, and says how it is turned', () => {
+      const tags = tag(
+        'Document',
+        tag(
+          'Table',
+          tag('TR', tag('TD', place(line('Year', 145, 5))), ...boxes.map((box) => tag('TD', box))),
+          ...rows.map((cells) => tag('TR', ...cells.map((one) => tag('TD', place(one))))),
+        ),
+      );
+      const letters = [...line('Year', 145, 5), ...heads.flat(), ...rows.flat(2)];
+      const [table] = only(blocksOf(read(page(letters, [], { tags }))), 'table');
+      const [left, top, right, bottom] = table?.layout?.box ?? [];
+      expect([left, top].every((side) => (side ?? -1) >= 0)).toBe(true);
+      expect([right, bottom].every((side) => (side ?? 999) <= 400)).toBe(true);
+      const [year, north] = table?.rows[0] ?? [];
+      expect(year?.look?.turn).toBeUndefined();
+      expect(north?.look?.turn).toBe(270);
+      const [block] = north?.blocks ?? [];
+      const box = block?.kind === 'paragraph' ? block.layout?.box : undefined;
+      expect(box?.[1]).toBeCloseTo(120, 0);
+      expect(box?.[3]).toBeCloseTo(170, 0);
+    });
+  });
+
+  test.each([14, 9.5])('lines whose boxes reach %s points into each other stay lines', (by) => {
+    const lines = ['aaaa', 'bbbb cccc', 'dddd'].map((text, at) => line(text, 200 + at * 14));
+    // Each box is so high that it takes in the next line, as far as it is not wider.
+    const high = lines.map((letters): Box => {
+      const [left, top, right, bottom] = place(letters);
+      return [left, top - by, right, bottom + by];
+    });
+    const [own] = only(
+      blocksOf(read(page(lines.flat(), [], { tags: tag('Document', tag('H1', ...high)) }))),
+      'heading',
+    );
+    expect(textOfBlock(own as Block)).toBe('aaaa bbbb cccc dddd');
+    expect(own?.layout).toMatchObject({ lines: 3, lineEnds: [5, 15] });
+    expect(own?.layout?.lineHeight).toBeCloseTo(14);
+  });
+
   test('a raised number that the tags give before its line is on that line', () => {
     const [above, own] = [line('aaaa bbbb', 200), line('cccc', 214)];
     const number = line('97', 211.5, 40, false, { size: 6, baseline: 217 });

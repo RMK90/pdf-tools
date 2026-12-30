@@ -1,6 +1,7 @@
 import { blocksOfColumns, linedAgain, placedApart, withLastLines } from './at-columns.ts';
 import { asGrid } from './banded-grid.ts';
 import { forLayout } from './for-layout.ts';
+import { drawingsOn } from './drawn.ts';
 import { drawnAgain, drawnAtEdges, edgesAndBody, furnitureHere, trueEdges } from './furniture.ts';
 import { Ground } from './ground.ts';
 import { withLooks } from './looks.ts';
@@ -20,6 +21,7 @@ export const layoutReader = {
     ),
   asGrid,
   blocksOfColumns,
+  drawingsOn,
   drawnAgain,
   drawnAtEdges,
   edgesAndBody,
