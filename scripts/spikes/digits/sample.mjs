@@ -118,7 +118,8 @@ export function sampleOf(bank, random) {
     if (chance(0.2)) items.unshift('.');
   } else {
     if (kind > 0.45 && kind < 0.47) items.push(pick(face.arabic));
-    else if (chance(0.28)) write(pick(['.', '.', ',', ':', '-', '-', '%', '%', '(', '.(', '/', '«', '»']));
+    else if (chance(0.28))
+      write(pick(['.', '.', ',', ':', '-', '-', '%', '%', '(', '.(', '/', '«', '»']));
     write(number(), kindOfDigits);
     if (kind > 0.47 && kind < 0.58) {
       if (chance(0.15)) write(pick(['/', '-', '.']));
@@ -128,7 +129,11 @@ export function sampleOf(bank, random) {
     for (let more = random(); more < 0.3; more += 0.2) {
       const own = items.splice(0);
       if (chance(0.5)) word();
-      else write(chance(0.6) ? number() : pick(['-', '%', '%', '%', '%', ',', '.', '(', ')', ':']), kindOfDigits);
+      else
+        write(
+          chance(0.6) ? number() : pick(['-', '%', '%', '%', '%', ',', '.', '(', ')', ':']),
+          kindOfDigits,
+        );
       const [left, right] = chance(0.5) ? [own, items.splice(0)] : [items.splice(0), own];
       items.push(...left, ' ', ...right);
     }

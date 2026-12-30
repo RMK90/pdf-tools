@@ -5,6 +5,8 @@ import { stripOf } from './digit-strip.ts';
 import { digitWeights } from './digit-weights.ts';
 import { withEasternNumbers, type SeeDigits } from './digits.ts';
 import { withLatinWords } from './latin.ts';
+import { withListLetters } from './list-letters.ts';
+import { withoutScraps } from './scraps.ts';
 import { withNumbersReadAgain } from './numbers.ts';
 import { recognisedPage, typedText } from './page.ts';
 import { dpiOf, evenLight, greyOf, type Drawn, type Grey } from './picture.ts';
@@ -75,10 +77,10 @@ export function readPage(
 
 /**
  * Everything that the Arabic data does not know: ٠ to ٩, then Latin letters, then what is left of the numbers
- * in 0 to 9, and at last «،».
+ * in 0 to 9, and at last «،». What is left of meaningless letters goes.
  */
 export function readAgain(
-  engine: Pick<Tesseract, 'readNumber' | 'readWords'>,
+  engine: Pick<Tesseract, 'readNumber' | 'readWords' | 'hasOneLanguage'>,
   { lines: all, slant }: Pick<Attempt, 'lines' | 'slant'>,
   picture: Grey,
   dpi: number,
@@ -100,7 +102,9 @@ export function readAgain(
     (cut) => engine.readNumber(cut, dpi),
     (word) => !known.has(word),
   );
-  return withArabicCommas(withNumbers, page, see);
+  const withCommas = withListLetters(withArabicCommas(withNumbers, page, see));
+  // Who chose a second language says that its letters are there.
+  return engine.hasOneLanguage ? withoutScraps(withCommas, page, see) : withCommas;
 }
 let digits: Net | undefined;
 

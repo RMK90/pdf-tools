@@ -217,7 +217,13 @@ export function bankOf(fonts) {
       });
     const arabicWords = glyphs['٠'] ? pictures(arabic) : [];
     const percents = glyphs['٣'] ? oldPercents(glyphs['٣'].height) : [];
-    return { name, glyphs, percents, arabic: arabicWords, latin: glyphs.A || true ? pictures(latin) : [] };
+    return {
+      name,
+      glyphs,
+      percents,
+      arabic: arabicWords,
+      latin: glyphs.A || true ? pictures(latin) : [],
+    };
   });
   const dots = new Uint8Array(new SharedArrayBuffer(length));
   let at = 0;

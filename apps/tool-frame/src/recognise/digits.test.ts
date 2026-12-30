@@ -39,8 +39,32 @@ describe('withEasternNumbers', () => {
     ['١٣٥٤/٢/١', '١٣٥٤/٢/١'],
     // Seen from the left, as "numbers.ts" gives ranges. "page.ts" turns them.
     ['٢٠٢٥-٢٠٢٤', '٢٠٢٥-٢٠٢٤'],
+    // Old print has the letter ر for the point.
+    ['٢ر٧٥', '٢٫٧٥'],
+    ['%٠ر٥', '٠٫٥٪'],
+    ['«١٩٩٥»', '«١٩٩٥»'],
+    ['«١٩٩٥', '١٩٩٥»'],
   ])('%s as it is seen becomes %s', (seen, typed) => {
     expect(read([word('7٠77', 200, 260)], sees(seen))).toEqual([[typed]]);
+  });
+
+  test('what the engine makes of a percent sign and of the ر in a number is no word', () => {
+    expect(read([word(')رز15', 200, 260)], sees('%١٥'))).toEqual([['١٥٪']]);
+    expect(read([word('؟لار؟23', 200, 260)], sees('٣ر٣٢'))).toEqual([['٣٫٣٢']]);
+    // With a letter beside it nobody knows which one is the ر.
+    expect(read([word('ودر5', 200, 260)], sees('٢ر٥x'))).toEqual([['ودر5']]);
+  });
+  test('a percent sign that stands by itself is one beside a number', () => {
+    const words = [word('75', 240, 280), word('//', 215, 235)];
+    expect(read(words, sees('% ٧٥'))).toEqual([['٧٥', '٪']]);
+    expect(read([words[0] ?? word('', 0, 0), word('/ز', 215, 235)], sees('% ٧٥'))).toEqual([
+      ['٧٥', '٪'],
+    ]);
+    expect(read([word('N', 240, 280, 30), word('/', 215, 235)], sees('% ١٠'))).toEqual([
+      ['١٠', '٪'],
+    ]);
+    // Beside a word it stays what the engine made of it.
+    expect(read([word('//', 215, 235)], sees('% x'))).toEqual([['//']]);
   });
 
   test('digits that both kinds share go with the others', () => {
@@ -49,9 +73,12 @@ describe('withEasternNumbers', () => {
   test('beside the three digits that Persian draws its own way, the others are Persian too', () => {
     expect(read([word('77', 200, 260)], sees('١٣۶۵'))).toEqual([['۱۳۶۵']]);
   });
-  test.each(['2019', '19', '', '-', '٢x٣', '٢..٣'])('"%s" is no number in ٠ to ٩', (seen) => {
-    expect(read([word('7٠77', 200, 260)], sees(seen))).toEqual([['7٠77']]);
-  });
+  test.each(['2019', '19', '', '-', '٢x٣', '٢..٣', '٢ر', '٢ر٣ر٤', '%'])(
+    '"%s" is no number in ٠ to ٩',
+    (seen) => {
+      expect(read([word('7٠77', 200, 260)], sees(seen))).toEqual([['7٠77']]);
+    },
+  );
   test('an unsure look changes nothing', () => {
     expect(read([word('7٠77', 200, 260)], sees('٢٠٢٣', 0.3))).toEqual([['7٠77']]);
   });

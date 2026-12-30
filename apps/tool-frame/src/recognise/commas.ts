@@ -4,14 +4,16 @@ import { typedText } from './page.ts';
 import type { Grey } from './picture.ts';
 import type { RawLine, RawWord } from './tesseract.ts';
 
-/** From 0 to 1, of a comma in place of a full stop, and in place of a letter. */
-const [SURE, VERY_SURE] = [0.5, 0.9];
+/** From 0 to 1, of a comma in place of another sign, and in place of a letter or a digit. */
+const [SURE, VERY_SURE] = [0.5, 0.85];
+/** How wide a comma is at most, in heights of the line. */
+const WIDEST = 0.35;
 const INK = 140;
 
 /**
- * The Arabic data has no «،». It gives «؛» for it, a full stop, «ء» or ",". So what ends a word of an Arabic
- * line is looked at once more: «؛» is of two parts, one above the other, and the reader of digits knows a
- * comma (docs/tools/recognition.md, "Commas").
+ * The Arabic data has no «،». It gives «؛» for it, a full stop, «»», «ء» or ",", and where one stands by itself
+ * also 6, + or a letter. So what ends a word of an Arabic line is looked at once more, and so is a single narrow
+ * sign: «؛» is of two parts, one above the other, and the reader of digits knows a comma (docs/tools/recognition.md, "Commas").
  */
 export function withArabicCommas(
   lines: readonly RawLine[],
@@ -27,8 +29,11 @@ export function withArabicCommas(
 
     const withComma = (word: RawWord): RawWord => {
       const text = typedText(word.text);
-      const [, start = '', end = ''] = /^(.*?)([؛.ء]|(?<=^)[١1])$/u.exec(text) ?? [];
-      if (end === '' || /^[.:؛]*$/.test(start) !== /[١1]/.test(end)) return word;
+      const isAlone = Array.from(text).length < 3 && word.bbox.x1 - word.bbox.x0 < WIDEST * tall;
+      const [, start = '', end = ''] = isAlone
+        ? ['', '', text]
+        : (/^(.*?[^.:؛,»«*+])([؛.,»«*+]+|ء)$/u.exec(text) ?? []);
+      if (end === '') return word;
       const others = all.filter((other) => other !== word).map(boxOf);
       const { x0, y0, x1, y1 } = word.bbox;
       const onPage = baseline.y0 + slope * (x0 - baseline.x0);
@@ -38,13 +43,13 @@ export function withArabicCommas(
       const cut = cutOut(picture, slant, [x0, top, x1, bottom], others);
       const last = signAtLeft(cut);
       const comma = { ...word, text: `${start}،` };
-      if (end === '؛') return last.parts === 1 && last.wide < 0.45 * tall ? comma : word;
+      if (end === '؛' && !isAlone)
+        return last.parts === 1 && last.wide < 0.45 * tall ? comma : word;
       const foot = onPage - cut.top;
-      const [first] = see(cut, { tall, middle: foot - 0.31 * tall });
-      if (first?.sign !== ',') return word;
-      const isComma =
-        end === '.' ? first.sure >= SURE : first.sure >= VERY_SURE && last.wide < 0.23 * tall;
-      return isComma ? comma : word;
+      const [first, ...more] = see(cut, { tall, middle: foot - 0.31 * tall });
+      if (first?.sign !== ',' || (isAlone && more.length > 0)) return word;
+      const isLikely = first.sure >= (/[\p{L}\p{Nd}]/u.test(end) ? VERY_SURE : SURE);
+      return isLikely && last.wide < WIDEST * tall ? comma : word;
     };
     const words = line.words.map(withComma);
     return words.every((word, at) => word === line.words[at]) ? line : { ...line, words };

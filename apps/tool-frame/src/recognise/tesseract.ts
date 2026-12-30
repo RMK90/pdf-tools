@@ -109,12 +109,15 @@ export class Tesseract {
   readonly #core: TesseractCore;
   readonly #api: TesseractApi;
   readonly #numbers: TesseractApi | undefined;
+  /** Whether it reads one language and no second one. */
+  readonly hasOneLanguage: boolean;
   /** Of the engine's memory, for the four sides of a box. */
   readonly #sides: number;
 
   /** "numbers" is the language whose data reads single numbers. It may be one of the others. */
   constructor(core: TesseractCore, languages: readonly LanguageData[], numbers?: LanguageData) {
     this.#core = core;
+    this.hasOneLanguage = languages.length === 1;
     this.#sides = core._malloc(16);
     this.#api = this.#start(languages);
     this.#api.SetVariable('tessedit_pageseg_mode', AUTOMATIC);

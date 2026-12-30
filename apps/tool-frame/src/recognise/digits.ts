@@ -13,12 +13,16 @@ export type SeeDigits = (cut: Grey, line: LineFacts) => readonly SeenSign[];
 const SURE = 0.4;
 /** Where the engine read letters, or nothing at all. */
 const VERY_SURE = 0.9;
+/** Of a percent sign, which looks like no other sign. */
+const SURE_PERCENT = 0.7;
 /** A space between two digits, which may stand loose. */
 const SURE_SPACE = 0.75;
 /** From 0 to 100. The engine is surer of nine in ten words of letters, and of few numbers in ٠ to ٩. */
 const DOUBT = 80;
 /** A number that was taken for letters was never taken for more. */
 const MOST_LETTERS = 6;
+/** What the engine makes of a percent sign, or of the ر in a number. */
+const MOST_LETTERS_OF_SIGN = 4;
 /** Of a digit, in heights of the line. Nearly all have less than 0.7. */
 const WIDEST = 0.95;
 const INK = 140;
@@ -133,7 +137,8 @@ const middleOf = (values: readonly number[]): number | undefined =>
 
 function mayBeNumber({ text, confidence }: RawWord): boolean {
   const count = letters(text);
-  if (/[A-Za-z]/.test(text)) return false;
+  // The Arabic data knows no Latin letter. Of a number it sometimes makes one or two all the same.
+  if (/[A-Za-z]/.test(text)) return count < 3 && confidence < DOUBT && !/\p{Nd}/u.test(text);
   return count === 0 || /\p{Nd}/u.test(text) || (confidence < DOUBT && count <= MOST_LETTERS);
 }
 
@@ -277,7 +282,10 @@ function withNumbers(
           isMore = true;
         }
     }
-    const read = ownParts.length === 0 ? undefined : numbersIn(ownWords, ownParts, place);
+    const read =
+      ownParts.length === 0
+        ? undefined
+        : (percentIn(ownWords, ownParts, parts, place) ?? numbersIn(ownWords, ownParts, place));
     isChanged ||= read !== undefined;
     words.push(...(read ?? ownWords));
   }
@@ -285,10 +293,33 @@ function withNumbers(
 }
 
 const DIGIT = '[\\u0660-\\u0669\\u06F0-\\u06F9]';
+/** With the ر that old print has for the point, at most once. */
 const NUMBER = new RegExp(
-  `^(x?)([-.,:%/(]*)(${DIGIT}+(?:[-.,:/]${DIGIT}+)*)([-.,:%/)]*)(x?)$`,
+  `^(x?)([-.,:%/(«»]*)(${DIGIT}+(?:[-.,:/]${DIGIT}+)*(?:ر${DIGIT}+)?)([-.,:%/)«»]*)(x?)$`,
   'u',
 );
+
+/** A percent sign with room between it and its number, on either side. */
+function percentIn(
+  group: readonly RawWord[],
+  [part, ...others]: readonly Part[],
+  parts: readonly Part[],
+  place: Place,
+): RawWord[] | undefined {
+  if (part === undefined || others.length > 0) return undefined;
+  const [sign, ...more] = part.signs;
+  if (sign?.sign !== '%' || more.length > 0 || sign.sure < SURE_PERCENT) return undefined;
+  if (group.some(({ text }) => letters(text) > MOST_LETTERS_OF_SIGN)) return undefined;
+  const at = parts.indexOf(part);
+  const isBeside = [parts[at - 1], parts[at + 1]].some((other) =>
+    NUMBER.test(
+      withOneKind(other?.signs ?? [], place.kind).reduce((all, one) => all + one.sign, ''),
+    ),
+  );
+  if (!isBeside) return undefined;
+  const bbox = { x0: Math.round(part.from), y0: place.y0, x1: Math.round(part.to), y1: place.y1 };
+  return [{ text: '٪', confidence: sign.sure * 100, bbox }];
+}
 
 function numbersIn(
   group: readonly RawWord[],
@@ -331,7 +362,7 @@ function numbersIn(
     const own = withOneKind(signs, place.kind);
     const text = own.map(({ sign }) => sign).join('');
     const [, before = '', atLeft = '', number, atRight = '', after = ''] = NUMBER.exec(text) ?? [];
-    const isOnlySigns = /^[-.,:%/()]+$/.test(text);
+    const isOnlySigns = /^[-.,:%/()«»]+$/.test(text);
     // A row of dots is no less a row for one that is not sure.
     const isLeader = /^\.{3,}$/.test(text);
     const sure = isLeader
@@ -373,9 +404,11 @@ function numbersIn(
       return undefined;
     const isBeside = before !== '' || after !== '';
     if (isBeside) {
+      if (number?.includes('ر') === true) return undefined;
       if (parts.length > 1 || isLetters) return undefined;
       if ((before === '') !== (end === '') || (after === '') !== (start === '')) return undefined;
-    } else if (letters(engine) > 1 && !isLetters) return undefined;
+    } else if (letters(engine) > (/[%ر]/u.test(text) ? MOST_LETTERS_OF_SIGN : 1) && !isLetters)
+      return undefined;
     hasNumber ||= number !== undefined;
     const typed =
       number === undefined
@@ -486,5 +519,5 @@ function withOneKind(seen: readonly SeenSign[], kind: PageKind): readonly SeenSi
 /** One shape serves for thousands and for the point: three digits after each are thousands. */
 function withItsComma(number: string): string {
   const isThousands = /^(?![\u0660\u06F0])\p{Nd}{1,3}(?:,\p{Nd}{3})+(?!\p{Nd}|,)/u.test(number);
-  return number.replaceAll(',', isThousands ? '٬' : '٫');
+  return number.replaceAll(',', isThousands ? '٬' : '٫').replace('ر', '٫');
 }

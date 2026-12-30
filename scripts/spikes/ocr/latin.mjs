@@ -18,7 +18,7 @@ import { poorScan } from './pictures.mjs';
  *
  * The fonts: npm install --ignore-scripts @expo-google-fonts/{cairo,amiri,noto-naskh-arabic,tajawal,almarai}
  */
-const PROCESSES = 5;
+const PROCESSES = 4;
 const option = (name) =>
   process.argv.find((one) => one.startsWith(`--${name}=`))?.slice(name.length + 3);
 const folder = path.resolve(process.argv[2] ?? '.');

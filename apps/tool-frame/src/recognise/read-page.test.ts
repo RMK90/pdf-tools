@@ -147,7 +147,11 @@ describe('readPage', () => {
       ],
     };
     const picture = { width: 400, height: 100, dots: new Uint8Array(400 * 100).fill(255) };
-    const none = { readWords: () => [], readNumber: () => ({ text: '', confidence: 0 }) };
+    const none = {
+      hasOneLanguage: true,
+      readWords: () => [],
+      readNumber: () => ({ text: '', confidence: 0 }),
+    };
     const [read] = readAgain(none, { lines: [line], slant: 0 }, picture, DPI);
     expect(read?.words.map(({ text }) => text)).toEqual(['كتاب', '14']);
   });

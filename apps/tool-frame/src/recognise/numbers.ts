@@ -74,7 +74,12 @@ function onlyLoses(first: string, second: string): boolean {
   return found === wanted.length;
 }
 
-const mirrored: Readonly<Record<string, string>> = { '(': ')', ')': '(' };
+const mirrored: Readonly<Record<string, string>> = {
+  '(': ')',
+  ')': '(',
+  '«': '»',
+  '»': '«',
+};
 export const turnedRound = (signs: string) =>
   Array.from(signs, (sign) => mirrored[sign] ?? sign)
     .reverse()
