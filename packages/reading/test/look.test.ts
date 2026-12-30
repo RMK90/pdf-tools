@@ -571,6 +571,26 @@ describe('tags', () => {
     expect(first?.runs.map(({ rise }) => rise)).toEqual([undefined, 4, undefined]);
   });
 
+  test('a sign much smaller than its item is the label, and no line of its own', () => {
+    // It stands higher than the line of the text, and its tag is one of its own.
+    const items = [300, 330].map((top) => [
+      line('●', top - 1, 0, false, { size: 5, bottom: top + 4, baseline: top + 3 }),
+      line('kkkk llll', top, 30),
+      line('mmmm', top + 14, 30),
+    ]);
+    const tags = tag(
+      'Document',
+      tag('L', ...items.map((own) => tag('LI', tag('LBody', ...own.map(place))))),
+    );
+    const [list] = only(blocksOf(read(page(items.flat(2), [], { tags }))), 'list');
+    expect(list?.items.map(({ label }) => label)).toEqual(['●', '●']);
+    expect(list?.items.map(({ runs }) => runs.map(({ text }) => text).join(''))).toEqual([
+      'kkkk llll mmmm',
+      'kkkk llll mmmm',
+    ]);
+    expect(list?.items.map(({ layout }) => layout?.lines)).toEqual([2, 2]);
+  });
+
   test('a small "o" of another font is the sign of an item, and does not stand in its text', () => {
     const item = (top: number, sign: Partial<StyledLetter>) => [
       ...line('o', top, 0, false, sign),

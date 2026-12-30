@@ -1,5 +1,5 @@
 import type { ItemNumber } from '../blocks.ts';
-import { firstWord, isInk, lettersIn, styleOf, textIn, type Line } from './lines.ts';
+import { firstWord, isInk, lettersIn, lineOf, styleOf, textIn, type Line } from './lines.ts';
 
 /** "1.", "a)", "(٣)", "14-2": what begins an item. In Arabic lines, the dash or the dot may stand first. */
 const LABEL =
@@ -21,6 +21,21 @@ export function signOf(line: Line): string | undefined {
   const fontOf = (one: typeof sign) => styleOf(one).look?.font;
   const next = lettersIn(line).find((one) => isInk(one) && one !== sign);
   return next === undefined || fontOf(next) === fontOf(sign) ? undefined : sign.text;
+}
+
+const SIGN = /^[•●○◦▪■❖➢➤✓\uE000-\uF8FF]$/u;
+
+/**
+ * With the layout: a sign so small that it became a line of its own goes back to the line it stands before.
+ * Undefined if there is none.
+ */
+export function withItsSign([sign, text, ...rest]: readonly Line[]): Line[] | undefined {
+  if (sign === undefined || text === undefined) return undefined;
+  const [one, more] = lettersIn(sign).filter(isInk);
+  if (one === undefined || more !== undefined || !SIGN.test(one.text)) return undefined;
+  const isHere = Math.abs(sign.baseline - text.baseline) < text.size * 0.7;
+  if (styleOf(one).look === undefined || !isHere) return undefined;
+  return [lineOf([...sign.cells, ...text.cells], text.isRtl), ...rest];
 }
 
 /** ".1" of an Arabic line is "1." and a dot of a font of its own is a dot. */
