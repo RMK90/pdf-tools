@@ -166,6 +166,8 @@ export function connectEngine(port: Port): RemoteEngine {
     lookForWord: call('lookForWord'),
     stillUnreadable: call('stillUnreadable'),
     toWord: call('toWord'),
+    lookForTables: call('lookForTables'),
+    toExcel: call('toExcel'),
     close: call('close'),
     closeAll: call('closeAll'),
     memoryBytes: call('memoryBytes'),

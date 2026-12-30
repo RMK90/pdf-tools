@@ -23,6 +23,7 @@ export const pdfToWord: LocalContent = {
         question: 'Posso convertire un PDF scansionato?',
         answer:
           'Non direttamente. Una scansione è la foto di una pagina e non ha testo da modificare. Vedi quali pagine sono così prima di iniziare.',
+        next: { text: 'Se il tuo PDF è una scansione, usa {page}.', tool: 'pdf-to-word/scan' },
       },
       {
         question: 'Che cosa succede alle tabelle?',
@@ -74,7 +75,6 @@ export const pdfToWord: LocalContent = {
       pages: { one: 'Pagina {pages}', many: 'Pagine {pages}', other: 'Pagine {pages}' },
       onlyScans: 'Queste pagine sono immagini. Non hanno ancora testo da modificare.',
       empty: "Non c'è testo su queste pagine.",
-      readFirst: 'Per ricavare prima il testo dalle immagini, scegli lì di nuovo il file:',
       flattenFirst: 'Per tenere le risposte, rendile prima parte della pagina:',
       compared: 'Il testo del documento Word è stato confrontato con il PDF, pagina per pagina.',
       same: 'Nessuna pagina è diversa.',
@@ -82,6 +82,100 @@ export const pdfToWord: LocalContent = {
       tables: 'Tabelle diventate righe con tabulazioni.',
       shown: 'La pagina che vedi qui è del tuo PDF.',
     },
+    scans: {
+      pages: 'Per le scansioni',
+      choice: 'Il mio PDF è una scansione',
+      choiceHint: 'Spuntalo prima di scegliere il file, per leggere il testo delle immagini.',
+      text: 'Le parole vengono lette dalle immagini, e le immagini stesse restano fuori.',
+      willRead: 'Immagini. Il loro testo verrà letto.',
+      tickFirst:
+        'Per avere il loro testo, spunta “Il mio PDF è una scansione” e scegli di nuovo il file.',
+      again: 'Scegli di nuovo il file',
+      ifStopped: 'Se ti fermi, le pagine non lette restano immagini.',
+      read: 'Lette da immagini. Controlla tutti i nomi e i numeri.',
+      unread: 'Difficili da leggere. Può mancare gran parte del testo.',
+      notReached: 'Non lette, perché ti sei fermato. Restano immagini.',
+      withoutWords: "Qui non sono state trovate parole. Un'immagine resta un'immagine.",
+      compared:
+        'Il testo del documento Word è stato confrontato con il tuo PDF e con ciò che è stato letto dalle immagini.',
+      noWords: "Nelle immagini non sono state trovate parole, quindi non c'è nulla da modificare.",
+    },
   },
-  variants: {},
+  variants: {
+    scan: {
+      title: 'PDF scansionato in Word modificabile gratis - con OCR',
+      description:
+        'Modifica in Word il testo di un PDF scansionato. Le parole vengono lette dalle immagini, in sette lingue. Gratis e senza caricare.',
+      h1: 'Convertire un PDF scansionato in Word',
+      intro:
+        "Ottieni un documento Word (.docx) da un PDF scansionato. L'OCR legge le parole dalle immagini, che diventano testo da modificare, in paragrafi, titoli ed elenchi. Prima non serve nessun altro strumento.",
+      howTo: [
+        'Aspetta che la lingua sia pronta, poi scegli la scansione.',
+        'Fai clic su Converti in Word.',
+        'Controlla nomi e numeri, poi scarica il documento.',
+      ],
+      faq: [
+        {
+          question: 'Che cosa si perde di una scansione?',
+          answer:
+            'Foto, loghi, timbri, firme e ciò che è scritto a mano: passano solo le parole stampate. I caratteri antichi o sfocati si leggono male, quindi controlla nomi e numeri.',
+        },
+        {
+          question: 'Le tabelle restano tabelle?',
+          answer:
+            'A volte. Una tabella con colonne chiare può diventare una tabella di Word. Altre diventano righe con tabulazioni, e vedi su quali pagine.',
+        },
+        {
+          question: 'E se solo alcune pagine sono scansionate?',
+          answer:
+            'Vengono lette solo quelle. Le altre tengono il testo e le immagini che hanno, e il risultato dice quali sono state lette.',
+        },
+        {
+          question: 'Si può leggere una scansione in due lingue?',
+          answer:
+            'Sì. Scegli la seconda prima del file. Ci sono italiano, inglese, arabo, spagnolo, portoghese, francese e tedesco.',
+        },
+        {
+          question: 'La mia scansione viene caricata su un server?',
+          answer:
+            'No. Viene letta e convertita sul tuo dispositivo. Arriva solo la lingua, prima della scelta del file.',
+        },
+      ],
+      goodToKnow: [
+        'Le pagine difficili da leggere vengono indicate, così sai dove guardare per prima cosa.',
+        'Se ti fermi a metà, le pagine già lette sono testo nel documento Word e le altre immagini.',
+        'Una pagina coricata non si può leggere. Ruotala prima con “Ruotare pagine”.',
+        "I segni delle vocali dell'arabo non vengono letti.",
+        'Intestazioni, piè di pagina e numeri di pagina restano fuori.',
+      ],
+      details: {
+        heading: 'Che cosa diventa una pagina scansionata',
+        note: 'Provato su pagine di documenti pubblici che abbiamo trasformato in immagini, in inglese, spagnolo e arabo.',
+        items: [
+          {
+            name: 'Lettere e relazioni',
+            text: 'Le righe tornano a formare paragrafi. Solo quelle in caratteri nettamente più grandi diventano titoli, e in una scansione scadente restano spesso testo. Grassetto e corsivo si perdono.',
+          },
+          {
+            name: 'Due colonne',
+            text: "Ogni colonna viene letta dall'alto in basso, e in arabo prima quella di destra. Anche il documento Word ha due colonne.",
+          },
+          {
+            name: 'Elenchi',
+            text: 'Numeri e punti davanti alle righe formano un elenco in Word. Se un numero è stato letto male, la riga resta un paragrafo normale.',
+          },
+        ],
+        next: {
+          text: "Riesci a selezionare le parole del tuo PDF? Allora non c'è nulla da leggere, e {page} è più veloce.",
+        },
+      },
+      keywords: [
+        'pdf scansionato in word',
+        'da pdf scansionato a word modificabile',
+        'ocr pdf in word',
+        'scansione in word',
+        'pdf immagine in word',
+      ],
+    },
+  },
 };

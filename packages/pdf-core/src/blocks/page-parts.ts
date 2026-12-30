@@ -19,7 +19,7 @@ interface Look {
 /** What the reader needs of a page. The places are those of the page as it shows. */
 export function pagePartsOf(
   page: mupdf.PDFPage,
-  pictures: PictureStore,
+  pictures: Pick<PictureStore, 'add'>,
   source: TagSource,
 ): PageParts {
   const [x, y, right, bottom] = page.getBounds();
@@ -38,13 +38,13 @@ export function pagePartsOf(
   };
 }
 
-function hasFields(page: mupdf.PDFPage): boolean {
+export function hasFields(page: mupdf.PDFPage): boolean {
   const widgets = page.getWidgets();
   for (const widget of widgets) widget.destroy();
   return widgets.length > 0;
 }
 
-function drawn(page: mupdf.PDFPage, bounds: mupdf.Rect, pictures: PictureStore) {
+function drawn(page: mupdf.PDFPage, bounds: mupdf.Rect, pictures: Pick<PictureStore, 'add'>) {
   const lines: Drawn[][] = [];
   const looks: (Look & { readonly colour: string })[] = [];
   const rules: Box[] = [];

@@ -335,8 +335,12 @@ test('every tool with exact-need pages and each of those pages link to one anoth
       [...block.matchAll(/href="([^"]*)"/g)].map(([, href]) => href),
       path,
     ).toEqual(family.map((page) => encodeURI(page.path)));
-    const heading = tool?.variantsAre === 'formats' ? 'tool.formats' : 'tool.sizes';
-    expect(block, path).toContain(createTranslator(locale)(heading));
+    const t = createTranslator(locale);
+    const heading =
+      tool?.variantsAre === 'scans'
+        ? JSON.stringify(toolContent[tool.id]?.labels[locale].scans?.['pages']).slice(1, -1)
+        : t(tool?.variantsAre === 'formats' ? 'tool.formats' : 'tool.sizes');
+    expect(block, path).toContain(heading);
     // It follows the questions.
     const questions = html.indexOf(createTranslator(locale)('tool.faq'));
     expect(html.indexOf('<section data-exact'), path).toBeGreaterThan(questions);

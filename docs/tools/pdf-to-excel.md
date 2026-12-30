@@ -1,0 +1,105 @@
+# PDF to Excel
+
+How `pdf-to-excel` works, for whoever changes it. Built in S41, on staging in seven languages. The view is `packages/ui/src/excel.tsx`, the work `packages/pdf-core/src/xlsx/`. The tables are found by the reader of blocks (`docs/tools/pdf-to-blocks.md`), whose rules this tool does not change.
+
+It takes the tables it finds. It says on which pages it found some, and where it saw something that it could not take. It never says that it finds all of them.
+
+## Before the button
+
+`lookForTables` goes through the pages by itself, a quarter of a second at a time, so that the page in view is drawn in between. The first step waits for that page, half a second at most, since it begins with the repair of Arabic fonts and that can take seconds. What was read is kept in the worker, so the work after the button does not read the pages again.
+
+| What is said | When | The way out |
+| --- | --- | --- |
+| Tables were found here | a page has a table of at least two rows, two columns and three cells with text | |
+| This looked like a table, but could not be read as one | the reader noted `table-as-text` | whole pages |
+| Text inside images, form fields, letters without a name | as in `docs/tools/pdf-to-word.md` | `ocr`, `flatten`, none |
+
+- One choice is in view, **What to take**: "Tables", which is chosen, or "Whole pages".
+- **A file without a table gives no empty file.** Once all pages were looked at, the button waits, and the view offers the whole pages with one click. Work that begins before the end of the look says the same as its answer.
+- With "Whole pages", what looked like a table is not named, because its words are in the file.
+- The result names the pages that differ, and again what is not in the file. Under the pages with something like a table stands the button for whole pages.
+
+## The sheets
+
+- One sheet for each table, named by its page in the language of the site: "Page 3", "Page 3 (2)". At most 31 signs, without `[ ] : * ? / \`.
+- Cells over several rows or columns are merged. Rows of the head are bold and stay in view, up to eight. Widths follow the text, within limits.
+- A table that runs from the right gives a sheet from the right (`rightToLeft`). Its first column, A, is the right one.
+- **Whole pages:** a sheet for each page with text, a row for each line. A line is cut into cells at its tabs and wide gaps, and cells that stand under each other share a column. A page is from the right when most of its lines are.
+- A table with more than 1,048,576 rows or 16,384 columns goes on in another sheet. A text over 32,767 signs is cut. Control signs that XML does not allow are left out.
+- Not kept: colours, fonts, borders, pictures, formulas, headings around a table.
+
+## Numbers and dates
+
+`write/values.ts`. A wrong number is worse than a text, so a cell becomes a number only when nothing else is possible, or when its column or its table decides.
+
+| On the page | In the file |
+| --- | --- |
+| `1,234.50`, `1.234,50`, `1 234,50`, `1'234.50`, `١٬٢٣٤٫٥٠`, `۱٬۲۳۴٫۵` | a number. Excel shows 0 to 9, also for ٠ to ٩ |
+| `1,234`, `1.234` | open. The other numbers of the column decide, or else those of the table: by a number whose signs are clear, or because "567" stands there and never "1234". If they say nothing, or two things, it stays text |
+| `٤٦٣٬٧` | 463.7. Some write the Arabic sign for thousands before decimals. In such a table `١٬٢٣٤` stays text |
+| `12.5%`, `٪١٢٫٥` | 0.125, shown as a percentage |
+| `$1,234.56`, `5 €` | a number, with the sign in its format |
+| `-5`, `−5`, `–5`, `5.2-` | negative. A whole number with the minus behind it only if another in its column has it so and decimals |
+| `(1,234)` | negative in a table with money or thousands, where fewer than half are in brackets and none has a minus. Otherwise text: a standard error, or the number of a column |
+| `0071`, more than 15 digits, more than 9 without a sign for thousands, a column of long numbers of one length | text: codes and telephone numbers |
+| `1/2`, `2024-2025`, `4.1.3.1`, `<0.1`, `0.07***`, a number with a smaller one of a note behind it | text |
+| Two kinds of digits in one cell | text |
+| `2026-12-30`, `30.12.2026` | a date |
+| `03/04/2026` | text, unless another date of its column or table can be read in one way only |
+| Names of columns | text, also years. A first row of which most cells are numbers with signs is none, however bold it is: a table that goes on from the page before has no head |
+
+The value holds every digit that the page has. The format shows as many decimals as the page.
+
+**No text becomes a formula.** Each text is in the table of texts of the file, and the cell holds its number there. One that begins with `=`, `+`, `-` or `@` also has the mark `quotePrefix`, so it stays text when somebody edits it.
+
+## The writer and the check
+
+`xlsx/write/` and `xlsx/read/` never import each other. The ZIP writer is that of the Word files (`docx/write/zip.ts`). The reader shares `docx/read/unzip.ts` and `tags.ts` with the check of Word files.
+
+`checkXlsx` opens the finished file and holds it against two things:
+
+1. **Every cell against the tables that were found**: its place, its text, or the digits, the sign and the percent of its number as it is shown.
+2. **Every number against the page itself**, by the places of its digits, from the left. This finds a number that the reader turned round in an Arabic line.
+
+A number that does not stand on its page becomes text, the file is written again, and the page is named all the same. In whole pages, letters that are missing count too.
+
+What the check does not see: a table that was not found, a cell in the wrong column, a sign that was read as thousands and is not.
+
+## Loaded apart
+
+`apps/tool-frame/src/excel/index.ts` holds the work of the frame, the view and its sentences. `main.ts` loads it for this page alone. `__EXCEL__` in `vite.config.ts` leaves it, and the part of `worker-text` that writes these files, out of a build without the tool. So the public build has none of it (D-114). `lookAhead` in `workspace.ts` is what such a tool brings to look through a file before its button.
+
+## Limits
+
+- **Tables without lines** are found where the file has tags, or where they have three rows of figures (`docs/tools/pdf-to-blocks.md`, "Tables"). A table of words without lines is named as "looked like a table" at best. A page with fields gets no tables by their places.
+- **A chart with a grid of lines** can be read as a table (EIA outlook, ECB report p. 125). The page says so.
+- **A table can come apart.** On p. 17 of WHO EB144/5, table 3 has lost the first row of its head, and table 4 became two sheets, its head and its rows. In that head, "٢٠١٦" stands in two cells. Nothing names it, since every cell is as the reader found it.
+- **Numbers of notes in the size of the text**: "2019" with a note 4 before it is "42019". The check catches it where the places show it.
+- **A long table of whole thousands** stays text where nothing in it decides: most of the open cells below are the tax table of IRS Publication 17.
+- An Excel file has no password, also when the PDF needed one to open. The page says so.
+
+## Words
+
+A test holds what the texts never say, in every language: all tables, exact, accurate, without errors (`packages/i18n/src/content/pdf-to-excel.test.ts`). The first answer says what the tool does not take. "Excel" names the format, and no text speaks of its maker.
+
+## What was tried
+
+All 56 public files and the 7 of `arabic-tables`, 4,764 pages, with `node scripts/public-files/excel.ts`, and `--rows` for whole pages:
+
+| | Tables | Whole pages |
+| --- | --- | --- |
+| Files with an Excel file, of 63 | 35 | 62 (the other holds only scans) |
+| Sheets | 1,309 | 4,718 |
+| Cells that are numbers or dates | 86,396 | 128,842 |
+| Cells with a digit that stayed text, without rows of the head | 23,489 | 99,578 |
+| Pages that the check names | 6 | 94 |
+
+With "Tables", 161 pages had something that looked like a table and was left out.
+
+- **The six pages** all differ by numbers alone, which then became text: numbers of two cells that touch (EB144/5 p. 24), numbers broken over two lines (FAO ca9692ar p. 51), and charts read as tables (ECB p. 125, EIA p. 24 and 26). Of the 94, most are appendices of the FAO reports, where the number of a note touches a year.
+- **What stayed text:** about 11,100 cells such as `1,403` or `26,150`, in tables where nothing decides. 10,700 of them are in the tax table of IRS Publication 17. The rest is `>0.1`, ranges, codes, and years in heads. Before S41 repaired the digits of Arabic fonts (`docs/tools/repair-arabic.md`), 411 more cells of two WHO files stayed text, with two kinds of digits in one number.
+- **Read by hand:** 60 cells that became numbers and 60 without letters that stayed text, in two draws spread over the files, before that repair, each with its row and column, and seven of the numbers on a picture of the page. No number was wrong. Of the texts, 17 are numbers to a person: 8 with a sign that is open, 6 with two kinds of digits, one that the check sent back, and two that led to the rules for `٤٦٣٬٧` and for a bold first row.
+- **Eight Arabic tables**, held cell by cell against `scripts/spikes/word/tables/truth.json` with `PDF_TOOLS_EXCEL=<folder> node scripts/spikes/word/tables/score.ts`: 1,157 of 1,404 cells are right, and five of eight have the right rows and columns. 208 of the missing cells are one table (`oman-trade`), which the reader takes apart. No person has checked this truth, and no page of the site quotes it.
+- `openpyxl` 3.1.5 opens all 97 files, and finds no formula. No file was opened in Excel yet.
+
+Tests: `packages/pdf-core/src/xlsx/`, the golden cases `excel-*`, `e2e/pdf-to-excel.spec.ts`. The file for all of them: `fixtures/excel.ts`. Timing: `pnpm bench:tools pdf-to-excel`, with whole pages, which gives the most cells. No time was taken yet.

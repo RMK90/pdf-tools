@@ -9,7 +9,14 @@ import { scannedPdf } from './images.ts';
  */
 export const wordPages = { table: 2, form: 3, scan: 4, unreadable: 5 } as const;
 
-export function wordPdf({ isArabic = false } = {}): Uint8Array<ArrayBuffer> {
+/** "more" are files whose first page comes after these. */
+export function wordPdf({
+  isArabic = false,
+  more = [],
+}: {
+  readonly isArabic?: boolean;
+  readonly more?: readonly Uint8Array[];
+} = {}): Uint8Array<ArrayBuffer> {
   const document = opened(blocksPdf({ isArabic, isTagged: false }));
   try {
     for (const file of [
@@ -17,6 +24,7 @@ export function wordPdf({ isArabic = false } = {}): Uint8Array<ArrayBuffer> {
       formPagePdf(),
       scannedPdf(1),
       brokenArabicPdf(brokenKind('no-table-nothing')),
+      ...more,
     ])
       document.graftPage(-1, opened(file), 0);
     // A page that is taken over comes without its fields.

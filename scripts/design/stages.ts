@@ -7,6 +7,7 @@ import { loadSiteConfig } from '@pdf-tools/config';
 import { isLocale } from '@pdf-tools/i18n';
 import { buildPages, tools } from '@pdf-tools/tools';
 import { brokenArabicPdf, brokenKind } from '../../fixtures/broken-arabic.ts';
+import { excelPdf } from '../../fixtures/excel.ts';
 import { manyHiddenPdf } from '../../fixtures/hidden.ts';
 import { fixture } from '../../fixtures/index.ts';
 import { collect, generatePdf } from '../../fixtures/pdf.ts';
@@ -64,6 +65,8 @@ const filesFor = (id: string) => {
   if (id === 'repair-arabic')
     return [made('letter.pdf', brokenArabicPdf(brokenKind('wrong-letter'), 2))];
   if (id === 'pdf-to-word') return [made('report.pdf', wordPdf())];
+  if (id === 'pdf-to-excel')
+    return [made('report.pdf', excelPdf({ isArabic: values.locale === 'ar' }))];
   if (id === 'merge') return [pdf('first.pdf', 3), pdf('second.pdf', 4)];
   if (id === 'fill-form') return [made('form.pdf', fixture('form-detailed').make())];
   if (id === 'compare') return [pdf('before.pdf', 3), pdf('after.pdf', 4)];

@@ -23,6 +23,8 @@ export interface ToolCase {
   readonly needsWorkerCanvas?: boolean;
   /** Writes the files that people would choose, and returns their paths. */
   readonly files: (folder: string, size: string) => string[] | Promise<string[]>;
+  /** What has to be there before the files, so that it is not in their time. */
+  readonly beforeFiles?: (frame: Frame) => Promise<void>;
   /** What people do between choosing the files and starting. */
   readonly prepare?: (frame: Frame) => Promise<void>;
   /** It has no button: "prepare" comes before the files, and its work begins with them. */
@@ -289,7 +291,25 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
       if (outcome !== 'done') throw new Error(`No Word file: ${outcome}`);
     },
   },
+  // Whole pages: every line a row, which is the most cells that a file can give.
+  'pdf-to-excel': {
+    files: whole,
+    prepare: (frame) => frame.locator('input[value=rows]').check(),
+    engine: async (engine, [file]) => {
+      if (file === undefined) throw new Error('No file');
+      const id = engine.open(file);
+      while (!engine.lookForTables(id, 250).isDone);
+      const { outcome } = await engine.toExcel(id, { what: 'rows', name: 'Page {page}' });
+      if (outcome !== 'done') throw new Error(`No Excel file: ${outcome}`);
+    },
+  },
   ocr: scanned,
+  // The same pages and then the Word file, with its check.
+  'pdf-to-word/scan': {
+    inputs: scanned.inputs,
+    files: scanned.files,
+    beforeFiles: scanned.prepare,
+  },
   'pdf-to-text': {
     files: whole,
     engine: (engine, [file]) => {

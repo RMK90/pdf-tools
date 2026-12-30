@@ -184,7 +184,8 @@ function checkLabels(
   byLocale: Readonly<Record<string, ToolLabels>>,
   locales: readonly string[],
 ): string[] {
-  const says = locales.map((locale) => [locale, byLocale[locale]?.says ?? {}] as const);
+  const saidIn = (of: 'says' | 'scans') =>
+    Object.fromEntries(locales.map((locale) => [locale, byLocale[locale]?.[of] ?? {}]));
   return [
     ...locales.flatMap((locale) =>
       (['start', 'working', 'done'] as const)
@@ -192,7 +193,9 @@ function checkLabels(
         .map((name) => `${id} (${locale}): label "${name}" is missing or blank`),
     ),
     // They are messages like those of the interface, and are held to the same.
-    ...checkCatalogues(Object.fromEntries(says), locales[0] ?? '').map((one) => `${id}: ${one}`),
+    ...(['says', 'scans'] as const).flatMap((of) =>
+      checkCatalogues(saidIn(of), locales[0] ?? '').map((one) => `${id}: ${one}`),
+    ),
   ];
 }
 

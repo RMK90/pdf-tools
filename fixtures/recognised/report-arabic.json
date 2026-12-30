@@ -1,0 +1,1207 @@
+{
+  "languages": ["ar"],
+  "pages": [
+    {
+      "page": 0,
+      "width": 595,
+      "height": 842,
+      "slant": 0,
+      "direction": "rtl",
+      "lines": [
+        {
+          "direction": "rtl",
+          "box": [366.43, 79.2, 523.37, 105.12],
+          "baseline": 96.84,
+          "words": [
+            {
+              "text": "المكتبة",
+              "box": [458.22, 80.64, 523.37, 101.88],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "فى",
+              "box": [425.46, 79.2, 449.58, 102.96],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "الربيع",
+              "box": [366.43, 80.64, 416.46, 105.12],
+              "direction": "rtl",
+              "confidence": 0.91
+            }
+          ]
+        },
+        {
+          "direction": "rtl",
+          "box": [105.11, 128.15, 524.09, 145.43],
+          "baseline": 140.75,
+          "words": [
+            {
+              "text": "افتتحت",
+              "box": [483.06, 130.67, 524.09, 140.75],
+              "direction": "rtl",
+              "confidence": 0.91
+            },
+            {
+              "text": "المكتبة",
+              "box": [439.86, 131.39, 477.66, 143.63],
+              "direction": "rtl",
+              "confidence": 0.91
+            },
+            {
+              "text": "قاعاتها",
+              "box": [400.63, 130.67, 434.82, 144.35],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "الجديدة",
+              "box": [353.83, 131.39, 394.87, 143.63],
+              "direction": "rtl",
+              "confidence": 0.91
+            },
+            {
+              "text": "فى",
+              "box": [334.75, 130.67, 348.79, 144.35],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "الأسبوع",
+              "box": [289.04, 128.15, 329.72, 145.43],
+              "direction": "rtl",
+              "confidence": 0.9
+            },
+            {
+              "text": "الأول",
+              "box": [259.17, 128.15, 284, 144.35],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "من",
+              "box": [237.93, 135.71, 254.13, 144.35],
+              "direction": "rtl",
+              "confidence": 0.96
+            },
+            {
+              "text": "شهر",
+              "box": [210.21, 131.75, 232.89, 144.35],
+              "direction": "rtl",
+              "confidence": 0.9
+            },
+            {
+              "text": "آذار،",
+              "box": [185.74, 129.95, 207.33, 144.35],
+              "direction": "rtl",
+              "confidence": 0.75
+            },
+            {
+              "text": "وزارها",
+              "box": [151.9, 131.39, 180.7, 144.35],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "عدد",
+              "box": [126.34, 134.27, 146.5, 140.75],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "من",
+              "box": [105.11, 135.71, 121.3, 144.35],
+              "direction": "rtl",
+              "confidence": 0.93
+            }
+          ]
+        },
+        {
+          "direction": "rtl",
+          "box": [100.79, 150.83, 524.09, 169.19],
+          "baseline": 163.07,
+          "words": [
+            {
+              "text": "الناس",
+              "box": [493.49, 153.71, 524.09, 166.67],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "أكبر",
+              "box": [469.38, 150.83, 488.81, 166.67],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "من",
+              "box": [448.86, 158.03, 465.06, 166.67],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "أي",
+              "box": [431.94, 150.83, 444.18, 169.19],
+              "direction": "rtl",
+              "confidence": 0.96
+            },
+            {
+              "text": "شهر",
+              "box": [404.23, 154.07, 427.26, 166.67],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "سابق.",
+              "box": [369.31, 153.71, 399.91, 166.67],
+              "direction": "rtl",
+              "confidence": 0.91
+            },
+            {
+              "text": "وبقي",
+              "box": [338.71, 154.43, 363.91, 169.19],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "معظمهم",
+              "box": [286.52, 153.71, 333.68, 167.39],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "أكثر",
+              "box": [262.04, 150.83, 281.84, 166.67],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "من",
+              "box": [241.53, 158.03, 257.73, 166.67],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "ساعة،",
+              "box": [205.17, 153.71, 236.85, 163.07],
+              "direction": "rtl",
+              "confidence": 0.91
+            },
+            {
+              "text": "وعاد",
+              "box": [177.46, 153.71, 200.13, 166.67],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "كثير",
+              "box": [150.82, 153.71, 172.78, 166.67],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "منهم",
+              "box": [119.86, 155.87, 146.5, 167.39],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "في",
+              "box": [100.79, 152.99, 114.82, 169.19],
+              "direction": "rtl",
+              "confidence": 0.93
+            }
+          ]
+        },
+        {
+          "direction": "rtl",
+          "box": [339.43, 172.79, 524.09, 190.07],
+          "baseline": 185.39,
+          "words": [
+            {
+              "text": "الأسبوع",
+              "box": [483.42, 172.79, 524.09, 190.07],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "نفسه",
+              "box": [449.94, 176.75, 478.74, 185.39],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "مع",
+              "box": [430.5, 179.63, 444.9, 190.07],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "أفراد",
+              "box": [402.79, 173.15, 425.82, 188.99],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "من",
+              "box": [381.55, 180.35, 397.75, 188.99],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "العائلة.",
+              "box": [339.43, 176.03, 376.15, 185.75],
+              "direction": "rtl",
+              "confidence": 0.92
+            }
+          ]
+        },
+        {
+          "direction": "rtl",
+          "box": [404.95, 237.59, 524.09, 254.87],
+          "baseline": 253.07,
+          "words": [
+            {
+              "text": "ما",
+              "box": [512.57, 237.59, 524.09, 249.47],
+              "direction": "rtl",
+              "confidence": 0.96
+            },
+            {
+              "text": "يحتاج",
+              "box": [468.66, 237.59, 506.09, 254.87],
+              "direction": "rtl",
+              "confidence": 0.9
+            },
+            {
+              "text": "إليه",
+              "box": [440.22, 237.59, 462.9, 253.79],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "الزائر",
+              "box": [404.95, 237.59, 433.74, 253.43],
+              "direction": "rtl",
+              "confidence": 0.91
+            }
+          ]
+        },
+        {
+          "direction": "rtl",
+          "box": [96.83, 268.55, 524.09, 285.47],
+          "baseline": 284.39,
+          "words": [
+            {
+              "text": "الزيارة",
+              "box": [494.57, 271.43, 524.09, 284.39],
+              "direction": "rtl",
+              "confidence": 0.9
+            },
+            {
+              "text": "مجانية",
+              "box": [453.9, 271.43, 489.53, 283.67],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "لكل",
+              "box": [429.78, 271.43, 448.5, 284.03],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "من",
+              "box": [408.55, 275.75, 424.74, 284.39],
+              "direction": "rtl",
+              "confidence": 0.96
+            },
+            {
+              "text": "يسكن",
+              "box": [371.47, 271.43, 403.51, 284.39],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "المدينة.",
+              "box": [325.4, 271.43, 366.43, 283.67],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "ومن",
+              "box": [297.68, 275.75, 320, 284.39],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "أراد",
+              "box": [276.8, 268.55, 293, 284.39],
+              "direction": "rtl",
+              "confidence": 0.91
+            },
+            {
+              "text": "أن",
+              "box": [260.6, 268.55, 272.48, 283.67],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "يأخذ",
+              "box": [232.17, 268.55, 255.57, 283.67],
+              "direction": "rtl",
+              "confidence": 0.91
+            },
+            {
+              "text": "كتابا",
+              "box": [205.89, 271.43, 227.49, 283.67],
+              "direction": "rtl",
+              "confidence": 0.91
+            },
+            {
+              "text": "إلى",
+              "box": [185.38, 271.43, 200.85, 284.75],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "البيت",
+              "box": [151.54, 271.43, 180.34, 283.67],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "احتاج",
+              "box": [116.98, 271.43, 146.5, 285.47],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "إلى",
+              "box": [96.83, 271.43, 112.3, 284.75],
+              "direction": "rtl",
+              "confidence": 0.93
+            }
+          ]
+        },
+        {
+          "direction": "rtl",
+          "box": [263.48, 290.51, 524.45, 306.71],
+          "baseline": 303.11,
+          "words": [
+            {
+              "text": "هذه",
+              "box": [501.77, 293.39, 524.45, 303.11],
+              "direction": "rtl",
+              "confidence": 0.96
+            },
+            {
+              "text": "الأشياء",
+              "box": [461.46, 290.51, 496.73, 305.99],
+              "direction": "rtl",
+              "confidence": 0.9
+            },
+            {
+              "text": "التى",
+              "box": [436.62, 293.75, 456.42, 306.71],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "ينظر",
+              "box": [408.19, 293.75, 431.58, 306.71],
+              "direction": "rtl",
+              "confidence": 0.91
+            },
+            {
+              "text": "فيها",
+              "box": [382.99, 293.03, 403.87, 306.71],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "الموظف",
+              "box": [335.11, 293.75, 377.23, 306.71],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "عند",
+              "box": [312.08, 295.91, 330.08, 303.11],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "المدخل.",
+              "box": [263.48, 293.75, 306.68, 306.35],
+              "direction": "rtl",
+              "confidence": 0.91
+            }
+          ]
+        },
+        {
+          "direction": "rtl",
+          "box": [415.74, 350.62, 521.93, 364.3],
+          "baseline": 363.76,
+          "words": [
+            {
+              "text": "1.",
+              "box": [514.01, 350.62, 521.93, 361.06],
+              "direction": "ltr",
+              "confidence": 0.91
+            },
+            {
+              "text": "بطاقة",
+              "box": [479.1, 350.62, 508.97, 363.58],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "عليها",
+              "box": [447.78, 351.34, 474.42, 364.3],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "صورة",
+              "box": [415.74, 351.7, 442.38, 364.3],
+              "direction": "rtl",
+              "confidence": 0.92
+            }
+          ]
+        },
+        {
+          "direction": "rtl",
+          "box": [409.26, 372.58, 524.09, 386.26],
+          "baseline": 382.66,
+          "words": [
+            {
+              "text": "2.",
+              "box": [514.01, 372.58, 524.09, 383.02],
+              "direction": "ltr",
+              "confidence": 0.78
+            },
+            {
+              "text": "رسالة",
+              "box": [480.54, 373.3, 508.61, 386.26],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "تبين",
+              "box": [452.1, 374.74, 475.5, 386.26],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "العنوان",
+              "box": [409.26, 373.3, 446.7, 386.26],
+              "direction": "rtl",
+              "confidence": 0.92
+            }
+          ]
+        },
+        {
+          "direction": "rtl",
+          "box": [382.99, 394.54, 524.09, 408.22],
+          "baseline": 404.62,
+          "words": [
+            {
+              "text": "3",
+              "box": [514.01, 394.54, 524.09, 404.98],
+              "direction": "ltr",
+              "confidence": 0.68
+            },
+            {
+              "text": "عشر",
+              "box": [484.85, 395.62, 508.97, 408.22],
+              "direction": "rtl",
+              "confidence": 0.88
+            },
+            {
+              "text": "دقائق",
+              "box": [451.38, 394.54, 480.54, 408.22],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "عند",
+              "box": [428.34, 397.42, 446.34, 404.62],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "المدخل",
+              "box": [382.99, 395.26, 422.94, 407.86],
+              "direction": "rtl",
+              "confidence": 0.91
+            }
+          ]
+        }
+      ],
+      "unread": 0
+    },
+    {
+      "page": 1,
+      "width": 595,
+      "height": 842,
+      "slant": 0,
+      "direction": "rtl",
+      "lines": [
+        {
+          "direction": "rtl",
+          "box": [318.92, 83.52, 524.09, 101.88],
+          "baseline": 95.76,
+          "words": [
+            {
+              "text": "طبع",
+              "box": [503.21, 86.4, 524.09, 100.44],
+              "direction": "rtl",
+              "confidence": 0.96
+            },
+            {
+              "text": "أقدم",
+              "box": [474.06, 83.52, 498.53, 100.08],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "كتاب",
+              "box": [443.1, 86.4, 469.38, 98.64],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "في",
+              "box": [424.02, 85.68, 438.06, 101.88],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "المكتبة",
+              "box": [380.83, 86.4, 418.62, 98.64],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "سنة",
+              "box": [354.19, 86.4, 375.79, 95.76],
+              "direction": "rtl",
+              "confidence": 0.9
+            },
+            {
+              "text": "1602",
+              "box": [318.92, 85.68, 349.15, 95.76],
+              "direction": "ltr",
+              "confidence": 0.93
+            }
+          ]
+        },
+        {
+          "direction": "rtl",
+          "box": [321.44, 107.99, 524.09, 122.39],
+          "baseline": 121.31,
+          "words": [
+            {
+              "text": "وجاء",
+              "box": [500.69, 108.71, 524.09, 121.67],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "من",
+              "box": [479.46, 113.03, 495.65, 121.67],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "بيت",
+              "box": [453.54, 111.59, 474.42, 120.95],
+              "direction": "rtl",
+              "confidence": 0.96
+            },
+            {
+              "text": "قريب",
+              "box": [420.78, 107.99, 448.5, 121.67],
+              "direction": "rtl",
+              "confidence": 0.96
+            },
+            {
+              "text": "من",
+              "box": [399.55, 113.03, 415.74, 121.67],
+              "direction": "rtl",
+              "confidence": 0.96
+            },
+            {
+              "text": "الميناء",
+              "box": [361.39, 108.71, 394.15, 120.95],
+              "direction": "rtl",
+              "confidence": 0.9
+            },
+            {
+              "text": "لم",
+              "box": [344.83, 108.71, 356.35, 122.39],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "يعد",
+              "box": [321.44, 111.59, 340.15, 120.95],
+              "direction": "rtl",
+              "confidence": 0.96
+            }
+          ]
+        },
+        {
+          "direction": "rtl",
+          "box": [320.36, 128.15, 524.09, 144.71],
+          "baseline": 140.39,
+          "words": [
+            {
+              "text": "قائما",
+              "box": [499.97, 130.31, 524.09, 140.39],
+              "direction": "rtl",
+              "confidence": 0.91
+            },
+            {
+              "text": "اليوم.",
+              "box": [464.7, 131.03, 494.21, 144.71],
+              "direction": "rtl",
+              "confidence": 0.91
+            },
+            {
+              "text": "وقد",
+              "box": [440.58, 130.31, 459.3, 143.99],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "أهداه",
+              "box": [407.11, 128.15, 436.26, 140.39],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "صاحبه",
+              "box": [366.43, 131.03, 402.07, 143.27],
+              "direction": "rtl",
+              "confidence": 0.9
+            },
+            {
+              "text": "إلى",
+              "box": [346.27, 131.03, 361.75, 144.35],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "أهل",
+              "box": [320.36, 128.15, 341.95, 143.63],
+              "direction": "rtl",
+              "confidence": 0.92
+            }
+          ]
+        },
+        {
+          "direction": "rtl",
+          "box": [339.79, 150.47, 524.09, 166.31],
+          "baseline": 165.59,
+          "words": [
+            {
+              "text": "المدينة",
+              "box": [486.65, 153.35, 524.09, 165.59],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "قبل",
+              "box": [462.18, 152.63, 481.62, 165.95],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "وفاته",
+              "box": [430.5, 152.63, 457.14, 166.31],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "بقليل،",
+              "box": [392.71, 153.35, 425.46, 165.95],
+              "direction": "rtl",
+              "confidence": 0.8
+            },
+            {
+              "text": "وطلب",
+              "box": [355.99, 153.35, 387.31, 166.31],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "أن",
+              "box": [339.79, 150.47, 351.67, 165.59],
+              "direction": "rtl",
+              "confidence": 0.93
+            }
+          ]
+        },
+        {
+          "direction": "rtl",
+          "box": [326.84, 173.15, 524.09, 190.07],
+          "baseline": 189.35,
+          "words": [
+            {
+              "text": "يقرأه",
+              "box": [499.97, 173.15, 524.09, 188.99],
+              "direction": "rtl",
+              "confidence": 0.87
+            },
+            {
+              "text": "الجميع.",
+              "box": [453.9, 176.03, 494.57, 190.07],
+              "direction": "rtl",
+              "confidence": 0.91
+            },
+            {
+              "text": "ومرت",
+              "box": [419.7, 178.91, 448.5, 188.99],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "سنوات",
+              "box": [378.67, 176.03, 414.66, 188.99],
+              "direction": "rtl",
+              "confidence": 0.91
+            },
+            {
+              "text": "طويلة",
+              "box": [343.39, 176.03, 373.63, 188.99],
+              "direction": "rtl",
+              "confidence": 0.91
+            },
+            {
+              "text": "لم",
+              "box": [326.84, 176.03, 337.99, 189.71],
+              "direction": "rtl",
+              "confidence": 0.93
+            }
+          ]
+        },
+        {
+          "direction": "rtl",
+          "box": [325.76, 195.11, 524.09, 212.39],
+          "baseline": 207.71,
+          "words": [
+            {
+              "text": "يقرأه",
+              "box": [499.97, 195.47, 524.09, 211.31],
+              "direction": "rtl",
+              "confidence": 0.9
+            },
+            {
+              "text": "فيها",
+              "box": [473.7, 197.63, 494.93, 211.31],
+              "direction": "rtl",
+              "confidence": 0.91
+            },
+            {
+              "text": "أحد",
+              "box": [449.94, 195.47, 469.02, 207.71],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "لأن",
+              "box": [428.7, 195.11, 444.54, 210.59],
+              "direction": "rtl",
+              "confidence": 0.9
+            },
+            {
+              "text": "مفتاح",
+              "box": [392.35, 198.35, 423.66, 212.39],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "الخزانة",
+              "box": [352.75, 198.35, 386.95, 211.31],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "ضاع",
+              "box": [325.76, 198.35, 348.07, 212.39],
+              "direction": "rtl",
+              "confidence": 0.92
+            }
+          ]
+        },
+        {
+          "direction": "rtl",
+          "box": [343.03, 217.79, 524.09, 234.35],
+          "baseline": 233.63,
+          "words": [
+            {
+              "text": "ولم",
+              "box": [506.45, 220.67, 524.09, 234.35],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "يبحث",
+              "box": [471.18, 222.11, 501.41, 232.91],
+              "direction": "rtl",
+              "confidence": 0.91
+            },
+            {
+              "text": "عنه",
+              "box": [448.14, 222.83, 466.14, 230.03],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "أحد",
+              "box": [424.38, 217.79, 443.46, 230.03],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "من",
+              "box": [403.15, 224.99, 419.34, 233.63],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "الموظفين.",
+              "box": [343.03, 220.67, 398.11, 233.63],
+              "direction": "rtl",
+              "confidence": 0.93
+            }
+          ]
+        },
+        {
+          "direction": "rtl",
+          "box": [80.27, 85.68, 284.36, 101.88],
+          "baseline": 99.36,
+          "words": [
+            {
+              "text": "يمكن",
+              "box": [255.93, 86.4, 284.36, 99.36],
+              "direction": "rtl",
+              "confidence": 0.91
+            },
+            {
+              "text": "للجميع",
+              "box": [212.01, 86.4, 250.53, 100.44],
+              "direction": "rtl",
+              "confidence": 0.91
+            },
+            {
+              "text": "رؤية",
+              "box": [186.09, 86.4, 206.97, 99.36],
+              "direction": "rtl",
+              "confidence": 0.91
+            },
+            {
+              "text": "هذا",
+              "box": [162.34, 86.04, 181.06, 95.76],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "الكتاب",
+              "box": [122.74, 86.4, 156.58, 98.64],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "في",
+              "box": [103.31, 85.68, 117.7, 101.88],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "يوم",
+              "box": [80.27, 90.72, 98.63, 100.08],
+              "direction": "rtl",
+              "confidence": 0.96
+            }
+          ]
+        },
+        {
+          "direction": "rtl",
+          "box": [80.63, 105.47, 284, 122.75],
+          "baseline": 122.03,
+          "words": [
+            {
+              "text": "الجمعة",
+              "box": [245.49, 108.71, 284, 120.95],
+              "direction": "rtl",
+              "confidence": 0.91
+            },
+            {
+              "text": "الأخير",
+              "box": [209.49, 105.47, 240.09, 121.67],
+              "direction": "rtl",
+              "confidence": 0.9
+            },
+            {
+              "text": "من",
+              "box": [188.97, 113.03, 205.17, 121.67],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "كل",
+              "box": [169.9, 108.71, 184.3, 121.31],
+              "direction": "rtl",
+              "confidence": 0.96
+            },
+            {
+              "text": "شهر،",
+              "box": [139.3, 109.07, 164.86, 121.67],
+              "direction": "rtl",
+              "confidence": 0.73
+            },
+            {
+              "text": "حين",
+              "box": [110.51, 112.67, 134.26, 121.67],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "تفتح",
+              "box": [80.63, 109.43, 105.47, 122.75],
+              "direction": "rtl",
+              "confidence": 0.92
+            }
+          ]
+        },
+        {
+          "direction": "rtl",
+          "box": [70.91, 131.03, 284, 143.99],
+          "baseline": 140.39,
+          "words": [
+            {
+              "text": "القاعات",
+              "box": [244.41, 131.03, 284, 140.39],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "القديمة",
+              "box": [199.41, 131.03, 239.37, 143.27],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "لكل",
+              "box": [175.3, 131.03, 194.01, 143.63],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "من",
+              "box": [154.06, 135.35, 170.26, 143.99],
+              "direction": "rtl",
+              "confidence": 0.96
+            },
+            {
+              "text": "يطلب",
+              "box": [119.14, 131.03, 149.02, 143.27],
+              "direction": "rtl",
+              "confidence": 0.96
+            },
+            {
+              "text": "ذلك",
+              "box": [92.15, 131.03, 114.1, 140.39],
+              "direction": "rtl",
+              "confidence": 0.96
+            },
+            {
+              "text": "من",
+              "box": [70.91, 135.35, 87.11, 143.99],
+              "direction": "rtl",
+              "confidence": 0.96
+            }
+          ]
+        },
+        {
+          "direction": "rtl",
+          "box": [96.11, 150.11, 284.36, 168.83],
+          "baseline": 162.71,
+          "words": [
+            {
+              "text": "موظف",
+              "box": [249.81, 153.35, 284.36, 166.31],
+              "direction": "rtl",
+              "confidence": 0.91
+            },
+            {
+              "text": "الاستقبال.",
+              "box": [190.77, 153.35, 244.41, 165.95],
+              "direction": "rtl",
+              "confidence": 0.91
+            },
+            {
+              "text": "ويأتي",
+              "box": [159.1, 150.47, 185.38, 168.83],
+              "direction": "rtl",
+              "confidence": 0.87
+            },
+            {
+              "text": "الأطفال",
+              "box": [115.54, 150.11, 153.7, 165.95],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "مع",
+              "box": [96.11, 156.95, 110.51, 167.39],
+              "direction": "rtl",
+              "confidence": 0.92
+            }
+          ]
+        },
+        {
+          "direction": "rtl",
+          "box": [88.91, 173.15, 284, 191.51],
+          "baseline": 185.39,
+          "words": [
+            {
+              "text": "المعلمين",
+              "box": [234.33, 176.03, 284, 188.99],
+              "direction": "rtl",
+              "confidence": 0.91
+            },
+            {
+              "text": "في",
+              "box": [214.89, 175.31, 229.29, 191.51],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "الصباح،",
+              "box": [170.62, 176.03, 209.85, 190.07],
+              "direction": "rtl",
+              "confidence": 0.07
+            },
+            {
+              "text": "أما",
+              "box": [152.62, 173.15, 165.94, 185.39],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "المساء",
+              "box": [112.3, 176.03, 147.22, 185.75],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "فهو",
+              "box": [88.91, 175.31, 107.27, 188.99],
+              "direction": "rtl",
+              "confidence": 0.93
+            }
+          ]
+        },
+        {
+          "direction": "rtl",
+          "box": [94.31, 197.63, 284, 213.83],
+          "baseline": 211.31,
+          "words": [
+            {
+              "text": "لمن",
+              "box": [263.48, 198.35, 284, 211.31],
+              "direction": "rtl",
+              "confidence": 0.95
+            },
+            {
+              "text": "يعمل",
+              "box": [230.01, 198.35, 258.45, 210.95],
+              "direction": "rtl",
+              "confidence": 0.96
+            },
+            {
+              "text": "في",
+              "box": [210.93, 197.63, 224.97, 213.83],
+              "direction": "rtl",
+              "confidence": 0.96
+            },
+            {
+              "text": "النهار.",
+              "box": [176.38, 198.35, 205.53, 211.31],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "ويحكي",
+              "box": [136.06, 198.35, 170.98, 213.83],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "المرشد",
+              "box": [94.31, 198.35, 130.66, 211.31],
+              "direction": "rtl",
+              "confidence": 0.87
+            }
+          ]
+        },
+        {
+          "direction": "rtl",
+          "box": [76.31, 217.79, 284.36, 233.63],
+          "baseline": 233.27,
+          "words": [
+            {
+              "text": "قصة",
+              "box": [259.89, 219.95, 284.36, 230.03],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "الميناء",
+              "box": [221.73, 220.67, 254.49, 232.91],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "وبيوته",
+              "box": [183.94, 222.11, 216.69, 233.63],
+              "direction": "rtl",
+              "confidence": 0.92
+            },
+            {
+              "text": "لكل",
+              "box": [159.82, 220.67, 178.54, 233.27],
+              "direction": "rtl",
+              "confidence": 0.93
+            },
+            {
+              "text": "من",
+              "box": [138.58, 224.99, 154.78, 233.63],
+              "direction": "rtl",
+              "confidence": 0.96
+            },
+            {
+              "text": "يسأل",
+              "box": [106.19, 217.79, 133.54, 233.27],
+              "direction": "rtl",
+              "confidence": 0.91
+            },
+            {
+              "text": "عنها.",
+              "box": [76.31, 220.67, 101.15, 233.63],
+              "direction": "rtl",
+              "confidence": 0.92
+            }
+          ]
+        }
+      ],
+      "unread": 0
+    }
+  ]
+}

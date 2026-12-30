@@ -23,6 +23,7 @@ export const pdfToWord: LocalContent = {
         question: '¿Puedo convertir un PDF escaneado?',
         answer:
           'No directamente. Un escaneo es una foto de la página y no tiene texto para editar. Antes de empezar ves qué páginas son así.',
+        next: { text: 'Si tu PDF es un escaneo, usa {page}.', tool: 'pdf-to-word/scan' },
       },
       {
         question: '¿Qué pasa con las tablas?',
@@ -74,7 +75,6 @@ export const pdfToWord: LocalContent = {
       pages: { one: 'Página {pages}', many: 'Páginas {pages}', other: 'Páginas {pages}' },
       onlyScans: 'Estas páginas son imágenes. Todavía no tienen texto para editar.',
       empty: 'No hay texto en estas páginas.',
-      readFirst: 'Para sacar antes el texto de las imágenes, elige allí el archivo otra vez:',
       flattenFirst: 'Para conservar las respuestas, hazlas antes parte de la página:',
       compared: 'El texto del archivo de Word se comparó con el PDF, página por página.',
       same: 'Ninguna página es distinta.',
@@ -82,6 +82,99 @@ export const pdfToWord: LocalContent = {
       tables: 'Tablas que quedaron como líneas con tabuladores.',
       shown: 'La página que ves aquí es de tu PDF.',
     },
+    scans: {
+      pages: 'Para escaneos',
+      choice: 'Mi PDF es un escaneo',
+      choiceHint: 'Márcalo antes de elegir el archivo, para leer el texto de sus imágenes.',
+      text: 'Las palabras se leen de las imágenes, y las propias imágenes quedan fuera.',
+      willRead: 'Imágenes. Se leerá su texto.',
+      tickFirst: 'Para obtener su texto, marca “Mi PDF es un escaneo” y elige el archivo otra vez.',
+      again: 'Elegir el archivo otra vez',
+      ifStopped: 'Si paras, las páginas que no se leyeron siguen siendo imágenes.',
+      read: 'Leídas de imágenes. Revisa todos los nombres y números.',
+      unread: 'Difíciles de leer. Puede faltar buena parte del texto.',
+      notReached: 'No se leyeron, porque paraste. Siguen siendo imágenes.',
+      withoutWords: 'Aquí no se encontraron palabras. Una imagen sigue siendo imagen.',
+      compared:
+        'El texto del archivo de Word se comparó con tu PDF y con lo que se leyó de sus imágenes.',
+      noWords: 'No se encontraron palabras en las imágenes, así que no hay nada que editar.',
+    },
   },
-  variants: {},
+  variants: {
+    scan: {
+      title: 'PDF escaneado a Word editable gratis - con OCR',
+      description:
+        'Edita en Word el texto de un PDF escaneado. Las palabras se leen de las imágenes, en siete idiomas. Gratis y sin subir nada.',
+      h1: 'Pasar un PDF escaneado a Word',
+      intro:
+        'Obtén un archivo de Word (.docx) a partir de un PDF escaneado. El OCR lee las palabras de las imágenes, y quedan como texto editable en párrafos, títulos y listas. No hace falta otra herramienta antes.',
+      howTo: [
+        'Espera a que el idioma esté listo y elige tu escaneo.',
+        'Haz clic en Convertir a Word.',
+        'Revisa nombres y números, y descarga el archivo.',
+      ],
+      faq: [
+        {
+          question: '¿Qué se pierde de un escaneo?',
+          answer:
+            'Las fotos, los logotipos, los sellos, las firmas y lo escrito a mano: solo pasan las palabras impresas. La letra antigua o borrosa se lee mal, así que revisa nombres y números.',
+        },
+        {
+          question: '¿Las tablas siguen siendo tablas?',
+          answer:
+            'A veces. Una tabla con columnas claras puede pasar a ser una tabla de Word. Otras quedan como líneas con tabuladores, y ves en qué páginas.',
+        },
+        {
+          question: '¿Y si solo algunas páginas están escaneadas?',
+          answer:
+            'Solo se leen esas. Las demás conservan su texto y sus imágenes, y el resultado dice cuáles se leyeron.',
+        },
+        {
+          question: '¿Puede leer dos idiomas en un mismo documento?',
+          answer:
+            'Sí. Elige el segundo antes de elegir el archivo. Hay español, inglés, árabe, portugués, francés, alemán e italiano.',
+        },
+        {
+          question: '¿Se sube mi escaneo?',
+          answer:
+            'No. Se lee y se convierte en tu dispositivo. Solo se carga el idioma, antes de que elijas el archivo.',
+        },
+      ],
+      goodToKnow: [
+        'Se indican las páginas que costó leer, para que sepas dónde mirar primero.',
+        'Si paras a mitad, las páginas ya leídas quedan como texto en Word y las demás como imágenes.',
+        'Una página tumbada no se puede leer. Gírala antes con “Girar páginas”.',
+        'Las vocales marcadas del árabe no se leen.',
+        'Los encabezados, los pies y los números de página quedan fuera.',
+      ],
+      details: {
+        heading: 'Qué pasa con una página escaneada',
+        note: 'Probado con páginas de documentos públicos que convertimos en imágenes, en español, inglés y árabe.',
+        items: [
+          {
+            name: 'Cartas e informes',
+            text: 'Las líneas se unen de nuevo en párrafos. Solo las de letra claramente más grande pasan a ser títulos, y en un mal escaneo suelen quedar como texto. La negrita y la cursiva se pierden.',
+          },
+          {
+            name: 'Dos columnas',
+            text: 'Cada columna se lee de arriba abajo, y en árabe primero la derecha. El archivo de Word también tiene dos columnas.',
+          },
+          {
+            name: 'Listas',
+            text: 'Los números y los puntos delante de las líneas forman una lista en Word. Si un número se leyó mal, esa línea queda como párrafo normal.',
+          },
+        ],
+        next: {
+          text: '¿Puedes seleccionar las palabras de tu PDF? Entonces no hay nada que leer, y {page} es más rápido.',
+        },
+      },
+      keywords: [
+        'pdf escaneado a word',
+        'pasar pdf escaneado a word editable',
+        'ocr pdf a word',
+        'escaneo a word',
+        'pdf imagen a word',
+      ],
+    },
+  },
 };

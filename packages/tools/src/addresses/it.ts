@@ -57,6 +57,8 @@ export const it: Addresses = {
   'compress-image': 'comprimere-immagine',
   'pdf-to-text': 'pdf-in-testo',
   'pdf-to-word': 'pdf-in-word',
+  'pdf-to-word/scan': 'pdf-scansionato-in-word',
+  'pdf-to-excel': 'pdf-in-excel',
   ocr: 'ocr-pdf',
   compare: 'confrontare-pdf',
   'crop-image': 'ritagliare-immagine',

@@ -21,6 +21,7 @@ import ToolChips from './ToolChips.astro';
 import {
   config,
   contentOf,
+  familyHeading,
   familyPages,
   frameUrl,
   groupPages,
@@ -46,6 +47,11 @@ const { details } = text;
 const repairPage =
   tool.id !== 'repair' && tool.accepts.includes('application/pdf')
     ? toolPage('repair', locale)
+    : undefined;
+// The page of the tool offers to read scans, above the field for the file.
+const offersScans =
+  page.variant === undefined && tool.variants?.some(({ readsScans }) => readsScans)
+    ? true
     : undefined;
 const next = details && nextPage(page, details.next.variant);
 const tables = tablesPage(page);
@@ -178,7 +184,8 @@ const more = createPartsTranslator(locale)('tool.more', { group: t(`group.${tool
           data-locale={locale}
           data-tool={tool.id}
           data-variant={page.variant?.id}
-          data-languages={tool.run.recognises}
+          data-languages={tool.run.recognises ?? page.variant?.readsScans}
+          data-scan-choice={offersScans}
           data-onward={JSON.stringify(onwardPages(page))}
           sandbox="allow-scripts allow-same-origin allow-downloads"
           referrerpolicy="no-referrer"
@@ -303,7 +310,7 @@ const more = createPartsTranslator(locale)('tool.more', { group: t(`group.${tool
           {family.length > 0 && (
             <section data-exact class="mt-12" aria-labelledby="exact-needs">
               <h2 id="exact-needs" class="text-2xl">
-                {t(tool.variantsAre === 'formats' ? 'tool.formats' : 'tool.sizes')}
+                {familyHeading(tool, locale)}
               </h2>
               <ToolChips pages={family} />
             </section>

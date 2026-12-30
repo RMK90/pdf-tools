@@ -1,6 +1,17 @@
 import type { Edges, TextDraft } from './drafts.ts';
 import { labelOf } from './labels.ts';
-import { endOf, endOfText, firstWord, startOf, textIn, widthOf, type Line } from './lines.ts';
+import {
+  endOf,
+  endOfText,
+  firstWord,
+  isRtlText,
+  lettersIn,
+  startOf,
+  styleOf,
+  textIn,
+  widthOf,
+  type Line,
+} from './lines.ts';
 import { around, boxOf } from './parts.ts';
 import type { Box } from '../letter.ts';
 
@@ -123,6 +134,17 @@ interface Around {
   readonly current: TextDraft;
 }
 
+/** Text that was read from a picture says of each line which way it runs. */
+function isReadOtherWay(line: Line, last: Line): boolean {
+  const [one, other] = [line, last].map((own) => {
+    const letters = lettersIn(own);
+    return letters.some((letter) => styleOf(letter).read !== undefined)
+      ? isRtlText(letters, line.isRtl)
+      : undefined;
+  });
+  return one !== undefined && other !== undefined && one !== other;
+}
+
 function belongs(
   line: Line,
   last: Line,
@@ -134,6 +156,7 @@ function belongs(
   const isShort =
     end - endOf(last) > needed && (ENDS.test(endOfText(last)) || !isWrapped(lines, at));
   if (line.isRtl !== last.isRtl && isShort) return false;
+  if (isReadOtherWay(line, last)) return false;
   const isFirst = current.lines.length === 1;
   const isOther = Math.abs(line.size - last.size) > last.size * 0.12 || line.isBold !== last.isBold;
   if (isOther && (isShort || isFirst || line.isBold)) return false;
