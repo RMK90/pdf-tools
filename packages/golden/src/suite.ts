@@ -37,10 +37,13 @@ import type {
   TextLayer,
   TextState,
   Thing,
+  ExcelFile,
+  ExcelWish,
   WordFile,
 } from '@pdf-tools/pdf-core';
 import { linesOfBlocks } from './block-lines.ts';
 import { snapshotPdf, type PdfSnapshot } from './snapshot.ts';
+import { linesOfExcel } from './excel-lines.ts';
 import { linesOfWord } from './word-lines.ts';
 
 /** What the suite needs from an engine. Fits the one in a worker and one that is called directly. */
@@ -69,7 +72,8 @@ export interface SuiteEngine {
     recognised: RecognisedText,
   ) => TextLayer | Promise<TextLayer>;
   readonly documentBlocks: (id: DocumentId) => DocumentBlocks | Promise<DocumentBlocks>;
-  readonly toWord: (id: DocumentId) => Promise<WordFile>;
+  readonly toWord: (id: DocumentId, recognised?: RecognisedText['pages']) => Promise<WordFile>;
+  readonly toExcel: (id: DocumentId, wish: ExcelWish) => Promise<ExcelFile>;
   readonly cleanCopy: (id: DocumentId, choices: readonly Thing[]) => CleanCopy | Promise<CleanCopy>;
   readonly merge: (
     ids: readonly DocumentId[],
@@ -178,8 +182,10 @@ export type Operation =
   | { readonly type: 'text-layer'; readonly recognised: RecognisedText }
   /** Makes no file. The input is looked at, with the blocks that its pages have. */
   | { readonly type: 'blocks' }
-  /** Makes a Word file, whose text is read again. The input is looked at. */
-  | { readonly type: 'word' }
+  /** Makes a Word file, whose text is read again. The input is looked at. Some pages can have been read. */
+  | { readonly type: 'word'; readonly recognised?: RecognisedText['pages'] }
+  /** Makes an Excel file of the tables or of all lines, whose cells are read again. */
+  | { readonly type: 'excel'; readonly what: ExcelWish['what'] }
   /** The input may be too damaged for "open". */
   | { readonly type: 'repair' }
   | {
@@ -297,11 +303,19 @@ export async function runOperation(
     return { snapshot: { ...snapshot, read, layered }, picture };
   }
   if (operation.type === 'word') {
-    const word = await linesOfWord(await engine.toWord(first));
+    const word = await linesOfWord(await engine.toWord(first, operation.recognised));
     const [input] = inputs;
     const file = new Blob([input?.bytes ?? new Uint8Array()]);
     const { snapshot, picture } = await finish(engine, file, input?.password);
     return { snapshot: { ...snapshot, word }, picture };
+  }
+  if (operation.type === 'excel') {
+    const wish = { what: operation.what, name: 'Page {page}' };
+    const excel = await linesOfExcel(await engine.toExcel(first, wish));
+    const [input] = inputs;
+    const file = new Blob([input?.bytes ?? new Uint8Array()]);
+    const { snapshot, picture } = await finish(engine, file, input?.password);
+    return { snapshot: { ...snapshot, excel }, picture };
   }
   if (operation.type === 'blocks') {
     const blocks = linesOfBlocks(await engine.documentBlocks(first));
@@ -399,6 +413,7 @@ async function resultOf(
         | 'text-layer'
         | 'blocks'
         | 'word'
+        | 'excel'
         | 'parts'
         | 'parts-by-size';
     }

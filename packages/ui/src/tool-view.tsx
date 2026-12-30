@@ -19,6 +19,7 @@ import { CompareFiles } from './compare-files.tsx';
 import { CropStage } from './crop-stage.tsx';
 import { batesFirsts, batesNumber } from './bates.ts';
 import type { IdPhotoMode } from './id-photo-mode.ts';
+import type { ExcelMode } from './excel-mode.ts';
 import type { ScanMode } from './scan-mode.ts';
 import type { PhotoWork } from './id-photo-plan.ts';
 import { cropTarget, startCrop, type CropTarget } from './picture-crop.ts';
@@ -61,6 +62,7 @@ import { ViewerProvider } from './viewer.tsx';
 import { suggestedFormat, unchangedProblem, type UnchangedProblem } from './unchanged.ts';
 import { LettersTool } from './letters-tool.tsx';
 import { willDo, type Will } from './will.ts';
+import type { WordScanMode } from './word-scan-mode.ts';
 import { hasNothingToEdit, WordTool, type Before } from './word-tool.tsx';
 import { fillsWindow, Fold, hasStage, Workspace } from './workspace.tsx';
 
@@ -84,6 +86,10 @@ export interface ToolViewProps {
   readonly idPhoto?: IdPhotoMode | undefined;
   /** Of the tool that reads scans. */
   readonly scan?: ScanMode | undefined;
+  /** Of the tool that makes Excel files. */
+  readonly excel?: ExcelMode | undefined;
+  /** Of the tool that writes Word files, where it can read scans first. */
+  readonly wordScan?: WordScanMode | undefined;
   /** Of the tools for ZIP files. */
   readonly archive?: ArchiveMode | undefined;
 }
@@ -132,6 +138,8 @@ function ToolView({
   before,
   idPhoto,
   scan,
+  excel,
+  wordScan,
   archive,
 }: ToolViewProps) {
   const [state, setState] = useState(model.state);
@@ -151,6 +159,8 @@ function ToolView({
     () => (suggested === undefined ? chosen : { ...chosen, format: suggested }),
     [chosen, suggested],
   );
+  const [readsScans, setReadsScans] = useState(wordScan?.choice.isOn === true);
+  useEffect(() => wordScan?.choice.subscribe(setReadsScans), [wordScan]);
   // Always the same function, so that listeners on the page are set up once.
   const [addFiles] = useState(() => (files: readonly File[]) => {
     model.add(files);
@@ -208,6 +218,12 @@ function ToolView({
   const start = () => {
     const input = inputOf();
     if (input !== undefined) void model.start(options, input);
+  };
+  /** Of tables that were not found, their lines are left. */
+  const startRows = () => {
+    const rows = { ...options, what: 'rows' };
+    setOptions(rows);
+    void model.start(rows, {});
   };
   /** A copy without some kinds did not pass. The next one keeps them. */
   const startKeeping = (kinds: readonly Thing[]) => {
@@ -272,6 +288,7 @@ function ToolView({
       case 'form':
       case 'letters':
       case 'word':
+      case 'tables':
       case undefined:
         return (
           pageProblem(tool.run, state.pages) ??
@@ -288,8 +305,13 @@ function ToolView({
   const { files, job, notice, pages } = state;
   const grid = tool.run.pages;
 
+  const known = willDo(tool.run, state, options);
+  const will = known && excel !== undefined ? { says: excel.willSay(options) } : known;
+
   const { t } = useLanguage();
   const isBeside = useIsBeside();
+  /** For a language, before the file can be opened. */
+  const waits = scan ?? wordScan;
   const isIdle = job.type === 'idle' || job.type === 'failed';
   const fills = fillsWindow(state);
   const onLook = useLookAtFile(model, files);
@@ -456,7 +478,21 @@ function ToolView({
           />
         );
       case 'word':
-        return <WordTool {...common} labels={labels} sight={state.word} before={before} />;
+        return <WordTool {...common} {...{ labels, before }} sight={state.word} scan={wordScan} />;
+      case 'tables':
+        return (
+          excel !== undefined && (
+            <excel.Tool
+              {...common}
+              sight={state.tables}
+              options={options}
+              before={before}
+              onRows={startRows}
+            >
+              {panel}
+            </excel.Tool>
+          )
+        );
       case 'form':
         return (
           state.form !== undefined && (
@@ -578,6 +614,7 @@ function ToolView({
     <div
       class="tool"
       data-fills={fills ? '' : undefined}
+      data-empty={isIdle && files.length === 0 ? '' : undefined}
       data-compare={isCompare && isIdle ? '' : undefined}
       data-locked={locked !== undefined && isIdle ? '' : undefined}
       data-many={tool.multiFile && !hasStage(tool.run) ? '' : undefined}
@@ -591,7 +628,7 @@ function ToolView({
         <Working
           job={job}
           labels={labels}
-          scan={scan}
+          scan={scan ?? wordScan}
           onCancel={() => {
             model.cancel();
           }}
@@ -608,6 +645,9 @@ function ToolView({
           before={before}
           pages={pages}
           scan={scan}
+          excel={excel}
+          onRows={startRows}
+          wordScan={wordScan}
           archive={archive}
           onChange={() => {
             model.edit();
@@ -635,8 +675,11 @@ function ToolView({
           model={model}
           report={job.report}
           labels={labels}
-          before={before}
           scan={scan}
+          before={before}
+          excel={excel}
+          onRows={startRows}
+          wordScan={wordScan}
           archive={archive}
           onDecide={(left) => {
             void model.start(options, { archive: { left } });
@@ -668,6 +711,9 @@ function ToolView({
       {isIdle && scan !== undefined && files.length === 0 && (
         <scan.Languages isToolLost={state.notLoaded === true} />
       )}
+      {isIdle && wordScan !== undefined && files.length === 0 && (
+        <wordScan.Above isToolLost={state.notLoaded === true} />
+      )}
       {isIdle && !isCompare && (
         <div class="source">
           <FilePicker
@@ -690,8 +736,8 @@ function ToolView({
               handle={onlyUnlocks ? prompt : undefined}
               onSubmit={(password) => void unlock(locked.key, password)}
             />
-          ) : scan !== undefined && files[0]?.state.type === 'opening' ? (
-            <scan.Waiting />
+          ) : waits !== undefined && files[0]?.state.type === 'opening' ? (
+            <waits.Waiting />
           ) : archive !== undefined ? (
             <archive.Work state={state} options={options} list={list} panel={panelWith} />
           ) : hasStage(tool.run) ? (
@@ -708,11 +754,12 @@ function ToolView({
             isBlocked={
               (tool.run.stage === 'form' && state.form?.kind !== 'fields') ||
               (tool.run.stage === 'letters' && (state.letters?.repairs ?? 0) === 0) ||
-              hasNothingToEdit(state.word)
+              (!readsScans && hasNothingToEdit(state.word)) ||
+              excel?.isBlocked(state.tables, options) === true
             }
             comfortable={comfortable}
             text={labels.start}
-            will={willDo(tool.run, state, options)}
+            will={will}
             missing={
               isCompare ? (isOnlyNewer ? 'compare.needsOlder' : 'compare.needsNewer') : undefined
             }
@@ -862,6 +909,7 @@ function Start({
     if (hasProblem) return t('files.fixFirst');
     if (problem !== undefined) return t(problem);
     if (will === undefined || isBlocked) return null;
+    if ('says' in will) return will.says;
     return 'count' in will ? <Parts of={parts(will.key, { count: will.count })} /> : t(will.key);
   };
   return (

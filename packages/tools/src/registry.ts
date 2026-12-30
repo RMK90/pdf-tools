@@ -16,7 +16,7 @@ import { inspect, protect, redact, unlock } from './protection.ts';
 import { repair, repairArabic } from './repair.ts';
 import { addText, fillForm, flatten, sign } from './signing.ts';
 import { bates, headerFooter, pageNumbers, watermark } from './stamps.ts';
-import { compare, ocr, pdfToText, pdfToWord } from './text.ts';
+import { compare, ocr, pdfToExcel, pdfToText, pdfToWord } from './text.ts';
 import type { ToolDefinition } from './types.ts';
 import { findRegistryProblems } from './validate.ts';
 
@@ -50,6 +50,7 @@ export const tools: readonly ToolDefinition[] = [
   compressImage,
   pdfToText,
   pdfToWord,
+  pdfToExcel,
   ocr,
   compare,
   cropImage,

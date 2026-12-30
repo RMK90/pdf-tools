@@ -1,3 +1,4 @@
+import type { ToolContent } from '@pdf-tools/i18n';
 import { expect, test } from 'vitest';
 import { z } from 'zod';
 import { frameTexts, frameTools } from './frame.ts';
@@ -71,6 +72,23 @@ test('gives the texts of one language only', () => {
       labels: { start: 'S', working: 'W', done: 'D', options: {} },
     },
   });
+});
+
+test('what is said about scans comes only with a page that reads them', () => {
+  const one = { start: 'S', working: 'W', done: 'D', options: {}, scans: { choice: 'C' } };
+  const labels: ToolContent['labels'] = { en: one, ar: one };
+  const texts = { merge: { ...content(), labels } };
+  const scan = {
+    id: 'scan',
+    slugs: { en: 'scan', ar: 'مسح' },
+    options: {},
+    readsScans: true,
+  } as const;
+  const reads = tool({ variants: [scan] });
+  expect(frameTexts([reads], texts, 'en')['merge']?.labels.scans).toEqual({ choice: 'C' });
+  expect(JSON.stringify(frameTexts([tool()], texts, 'en'))).not.toContain('scans');
+  expect(frameTools([reads], ['en', 'ar'])[0]?.scans).toEqual(['scan']);
+  expect(frameTools([tool()], ['en', 'ar'])[0]).not.toHaveProperty('scans');
 });
 
 test('a tool that is not written in a language has no text there', () => {

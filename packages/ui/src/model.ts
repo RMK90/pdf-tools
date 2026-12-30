@@ -12,6 +12,8 @@ import type {
   RedactMark,
   Removed,
   Thing,
+  ExcelLook,
+  ExcelPages,
   WordPages,
   RemoteContent,
   SeenBox,
@@ -96,6 +98,8 @@ export interface ToolState {
   readonly lettersShare?: number | undefined;
   /** What a Word file will not have, as far as it was looked for. It stays in the frame. */
   readonly word?: WordSight | undefined;
+  /** Where tables were found, as far as they were looked for. It stays in the frame. */
+  readonly tables?: ExcelLook | undefined;
   /** What just happened, for people who cannot see it, or cannot see why. */
   readonly notice: Notice | undefined;
 }
@@ -163,6 +167,7 @@ export type JobState =
         | InspectedReport
         | RepairedLetters
         | MadeWord
+        | MadeExcel
         | ScanReport
         | CropReport
         | PackedReport
@@ -186,8 +191,9 @@ export type AnswerReport =
   | RefusedCopy
   | RefusedLetters
   | ScanAnswer
-  | ZipReport
-  | NoWord;
+  | NoWord
+  | NoExcel
+  | ZipReport;
 
 /** What the tools for ZIP files can say without a file. */
 export type ZipReport = ArchiveAnswer | UnpackedReport;
@@ -380,6 +386,14 @@ export interface WordSight extends WordPages {
   readonly isDone: boolean;
 }
 
+/** Pages of a Word file whose text was read from images, counted from 0. */
+export interface ReadForWord extends Omit<ScanPages, 'hadText'> {
+  /** That were read, as in "ar". */
+  readonly languages: readonly string[];
+  /** Their text is in the Word file, also that of pages that were read badly. */
+  readonly read: readonly number[];
+}
+
 /** What a Word file does not have, and where it may differ. Pages counted from 0. */
 export interface MadeWord extends WordPages {
   readonly type: 'word';
@@ -388,6 +402,8 @@ export interface MadeWord extends WordPages {
   readonly tables: readonly number[];
   /** By the check of the finished file. */
   readonly differs: readonly number[];
+  /** Undefined if no page had to be read. */
+  readonly reading?: ReadForWord;
 }
 
 /** No page has text to edit, so there is no Word file. */
@@ -395,6 +411,25 @@ export interface NoWord {
   readonly type: 'word';
   readonly outcome: 'nothing';
   readonly why: 'pictures' | 'empty';
+  /** Pages were read, and there was no word on them. */
+  readonly reading?: ReadForWord;
+}
+
+/** What became of the tables, or of the lines. Pages counted from 0. */
+export interface MadeExcel extends ExcelPages {
+  readonly type: 'excel';
+  readonly outcome: 'done';
+  readonly what: 'tables' | 'rows';
+  readonly sheets: number;
+  /** By the check of the finished file. */
+  readonly differs: readonly number[];
+}
+
+/** There is no Excel file: no table was found, or no text at all. */
+export interface NoExcel {
+  readonly type: 'excel';
+  readonly outcome: 'nothing';
+  readonly why: 'tables' | 'pictures' | 'empty';
 }
 
 /** What compressing did. Stays in the frame, like everything about a document. */

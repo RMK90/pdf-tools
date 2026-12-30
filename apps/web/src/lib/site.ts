@@ -32,6 +32,7 @@ import {
   publishedTools,
   tools as allTools,
   type Page,
+  type ToolDefinition,
   type ToolGroup,
 } from '@pdf-tools/tools';
 
@@ -154,9 +155,9 @@ export function contentOf(page: Page): PageContent {
   const own = text?.[locale];
   if (own === undefined) throw new Error(`No content for page "${id}"`);
   if (variant?.idPhoto !== undefined) return withSizes(withCount(own), locale);
-  // An answer leads on only to a tool that this build has.
+  // An answer leads on only to a tool, or a page of one, that this build has.
   const leadsNowhere = (next: { readonly tool: string } | undefined) =>
-    next !== undefined && !pages.some((one) => one.tool?.id === next.tool);
+    next !== undefined && !pages.some((one) => one.id === next.tool);
   if (!own.faq.some(({ next }) => leadsNowhere(next))) return own;
   const faq = own.faq.map(({ question, answer, next }) => ({
     question,
@@ -246,6 +247,16 @@ export const exactPages = (locale: Locale): Page[] =>
 export function familyPages({ id, tool, locale }: Page): Page[] {
   if (tool?.variants === undefined) return [];
   return pages.filter((page) => page.tool === tool && page.locale === locale && page.id !== id);
+}
+
+/** What stands above the pages for exact needs. */
+export function familyHeading({ id, variantsAre }: ToolDefinition, locale: Locale): string {
+  const t = createTranslator(locale);
+  if (variantsAre === 'formats') return t('tool.formats');
+  if (variantsAre !== 'scans') return t('tool.sizes');
+  const heading = toolContent[id]?.labels[locale].scans?.['pages'];
+  if (typeof heading !== 'string') throw new Error(`No heading for the pages of "${id}"`);
+  return heading;
 }
 
 /** Where a page for an exact need leads when it is not enough. */

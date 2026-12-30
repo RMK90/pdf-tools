@@ -25,6 +25,10 @@ export const ocr: LocalContent = {
         question: 'Puis-je modifier le PDF ensuite ?',
         answer:
           'Non. La page reste une image, avec un texte invisible par-dessus pour chercher et copier. Pour changer les mots, copiez-les dans un logiciel de texte.',
+        next: {
+          text: 'Pour modifier le texte dans Word, utilisez {page}.',
+          tool: 'pdf-to-word/scan',
+        },
       },
       {
         question: 'Quelles langues sont lues ?',

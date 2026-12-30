@@ -174,6 +174,11 @@ async function run(engine: Engine, { operations, pages, truthFile }: RunWork): P
     async word() {
       await engine.toWord(id);
     },
+    /** Tables and, from the same reading, all lines. */
+    async excel() {
+      for (const what of ['tables', 'rows'] as const)
+        await engine.toExcel(id, { what, name: 'Page {page}' });
+    },
     /** A file and a copy that the engine saved are the same document. */
     async compare() {
       const copy = engine.open(

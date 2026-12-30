@@ -9,11 +9,14 @@ import type { Letter } from '@pdf-tools/reading';
 /** Shares of the size of the letters: how far the second drawing can be from the first, and its steps. */
 const APART = 0.35;
 const SAME_STEP = 0.06;
+/** The same for the last letters of a long text whose second drawing is a little wider. */
+const FURTHEST = 3;
 /** Shares of its width. The second drawing can be a little larger, and two letters of a word overlap less. */
 const SAME_WIDTH = 0.07;
 const OVER = 0.6;
 /** Letters without width share the shape of the one before. */
 const NARROW = 0.01;
+const SAME_PLACE = 0.1;
 /** How many letters a run has at least, how many different ones, and how many others can stand between two. */
 const LEAST = 3;
 const EXACT = 0.04;
@@ -23,6 +26,8 @@ const BETWEEN = 6;
 interface Shape {
   readonly base: Letter;
   readonly text: string;
+  /** The first in its line. */
+  readonly isFirst: boolean;
   readonly from: number;
   to: number;
 }
@@ -59,6 +64,7 @@ export function drawnOnce<T extends Letter>(letters: readonly T[]): T[] {
     const isExact = run.every(({ step }) => Math.hypot(...step) < EXACT);
     const telling = texts.filter((text) => (isExact ? /\S/u : /[\p{L}\p{N}]/u).test(text));
     if (telling.length < LEAST || new Set(telling).size < DIFFERENT) continue;
+    run.push(...goingOn(shapes, run));
     for (const { at, first } of run) {
       gone.add(at);
       kept.add(first);
@@ -95,9 +101,9 @@ export function drawnOnce<T extends Letter>(letters: readonly T[]): T[] {
     else if (!isGone) gone.delete(at);
   if (gone.size === 0) return [...letters];
   let isFirst = false;
-  return shapes.flatMap(({ base, from, to }, at) => {
+  return shapes.flatMap(({ isFirst: wasFirst, from, to }, at) => {
     // Where a line begins, another letter begins it now.
-    isFirst ||= base.isFirst;
+    isFirst ||= wasFirst;
     if (gone.has(at)) return [];
     const [first, ...parts] = letters.slice(from, to);
     const begins = isFirst;
@@ -106,30 +112,67 @@ export function drawnOnce<T extends Letter>(letters: readonly T[]): T[] {
   });
 }
 
+/**
+ * The letters after a run whose steps grow little by little, further than two letters can stand apart by
+ * chance: the second drawing is a little wider than the first.
+ */
+function goingOn(shapes: readonly Shape[], run: readonly Twin[]): Twin[] {
+  const more: Twin[] = [];
+  for (let last = run.at(-1); last !== undefined; last = more.at(-1)) {
+    const { at: from, first, step } = last;
+    let next: Twin | undefined;
+    for (let by = 1; by <= BETWEEN && next === undefined; by++)
+      for (let on = 1; on <= BETWEEN && next === undefined; on++) {
+        const [other, shape] = [shapes[first + on], shapes[from + by]];
+        if (other === undefined || shape === undefined || first + on >= from + by) continue;
+        if (shape.text.trim() === '' || !isAlike(other, shape)) continue;
+        const own = stepBetween(other.base, shape.base);
+        if (isSameStep(own, step) && Math.hypot(...own) < FURTHEST)
+          next = { at: from + by, first: first + on, step: own };
+      }
+    if (next === undefined) break;
+    more.push(next);
+  }
+  return more;
+}
+
 /** The places in the list of the letters of each word. */
 function wordsOf(shapes: readonly Shape[]): number[][] {
   const words: number[][] = [[]];
-  for (const [at, { base, text }] of shapes.entries()) {
-    if (text.trim() === '' || base.isFirst) words.push([]);
+  for (const [at, { isFirst, text }] of shapes.entries()) {
+    if (text.trim() === '' || isFirst) words.push([]);
     if (text.trim() !== '') words.at(-1)?.push(at);
   }
   return words;
 }
 
-/** Letters with those that share their shape. */
+/** Letters with those that share their shape. In a line that is drawn from the left these can come first. */
 function shapesOf(letters: readonly Letter[]): Shape[] {
   const shapes: Shape[] = [];
+  /** Where letters without width begin that come before their shape. */
+  let before: number | undefined;
   for (const [at, letter] of letters.entries()) {
     const last = shapes.at(-1);
     const isPart = letter.right - letter.left <= letter.size * NARROW;
-    if (last !== undefined && isPart) {
-      last.to = at + 1;
-      continue;
+    const isOfLast = last !== undefined && !letter.isFirst && isAt(last.base, letter);
+    if (isPart && (before !== undefined || !isOfLast)) before ??= at;
+    else if (last !== undefined && isPart) last.to = at + 1;
+    else {
+      const from = before ?? at;
+      const isFirst = letters[from]?.isFirst === true || letter.isFirst;
+      shapes.push({ base: letter, text: letter.text, isFirst, from, to: at + 1 });
+      before = undefined;
     }
-    shapes.push({ base: letter, text: letter.text, from: at, to: at + 1 });
   }
+  const last = shapes.at(-1);
+  if (last !== undefined) last.to = letters.length;
   return shapes;
 }
+
+const isAt = ({ left, right, baseline, size }: Letter, part: Letter) =>
+  part.left > left - size * SAME_PLACE &&
+  part.left < right + size * SAME_PLACE &&
+  Math.abs(part.baseline - baseline) < size;
 
 const widthOf = ({ base }: Shape) => base.right - base.left;
 const isAlike = (one: Shape, other: Shape): boolean =>

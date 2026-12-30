@@ -49,6 +49,7 @@ export interface ToolRunner {
     | 'inspect'
     | 'repair-arabic'
     | 'pdf-to-word'
+    | 'pdf-to-excel'
     | 'ocr'
     | 'zip'
     | 'unzip';
@@ -66,7 +67,8 @@ export interface ToolRunner {
     | 'redact'
     | 'inspect'
     | 'letters'
-    | 'word';
+    | 'word'
+    | 'tables';
   /** Shows what the file says about itself, to be changed. */
   readonly editsProperties?: true;
   /** Shows the picture that was chosen, with a box around the part that stays. */
@@ -130,6 +132,11 @@ export interface VariantDefinition {
   readonly options: unknown;
   /** Crops for a document or a form, and begins there (docs/tools/id-photos.md). */
   readonly idPhoto?: IdPhotoStart;
+  /**
+   * Reads the pages without text before the work, and loads a language before it has a file
+   * (docs/tools/scan-to-word.md). The page of the tool itself then offers it as a choice.
+   */
+  readonly readsScans?: true;
   /** In place of those of the tool. */
   readonly next?: readonly string[];
   /** Has a card of its own on the home page, beside that of the tool. */
@@ -198,7 +205,7 @@ export interface ToolDefinition {
   readonly run: ToolRunner;
   readonly variants?: readonly VariantDefinition[];
   /** What the variants are, for the heading over the links to them. */
-  readonly variantsAre?: 'sizes' | 'formats';
+  readonly variantsAre?: 'sizes' | 'formats' | 'scans';
   /**
    * Leaves this tool out of the public site, until the owner has checked it, as `redact` was (D-114).
    * It is in every other build.

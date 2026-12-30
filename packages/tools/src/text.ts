@@ -9,7 +9,7 @@ export const pdfToText: ToolDefinition = {
   phase: 2,
   slugs: slugsOf('pdf-to-text'),
   group: 'convert',
-  related: ['pdf-to-word', 'ocr', 'pdf-to-images', 'compare', 'compress'],
+  related: ['pdf-to-word', 'pdf-to-excel', 'ocr', 'pdf-to-images', 'compare'],
   next: [],
   accepts: ['application/pdf'],
   multiFile: false,
@@ -25,11 +25,11 @@ export const pdfToWord: ToolDefinition = {
   phase: 2,
   slugs: slugsOf('pdf-to-word'),
   group: 'convert',
-  related: ['pdf-to-text', 'ocr', 'pdf-to-images', 'extract-pages', 'flatten'],
+  related: ['pdf-to-text', 'pdf-to-excel', 'ocr', 'pdf-to-images', 'flatten'],
   // No tool takes a Word file.
   next: [],
   // Makes the answers of a form part of its pages, which is where a Word file gets its text from.
-  before: ['flatten', 'ocr'],
+  before: ['flatten'],
   accepts: ['application/pdf'],
   multiFile: false,
   options: z.strictObject({}),
@@ -39,6 +39,41 @@ export const pdfToWord: ToolDefinition = {
     operation: 'pdf-to-word',
     minFiles: 1,
     stage: 'word',
+    needsTextEngine: true,
+  },
+  variantsAre: 'scans',
+  variants: [
+    {
+      id: 'scan',
+      slugs: slugsOf('pdf-to-word/scan'),
+      options: {},
+      readsScans: true,
+      stagingOnly: true,
+    },
+  ],
+};
+
+/** The tables of a PDF as an Excel file, see docs/tools/pdf-to-excel.md. */
+export const pdfToExcel: ToolDefinition = {
+  id: 'pdf-to-excel',
+  tier: 1,
+  phase: 2,
+  stagingOnly: true,
+  slugs: slugsOf('pdf-to-excel'),
+  group: 'convert',
+  related: ['pdf-to-word', 'pdf-to-text', 'ocr', 'extract-pages', 'flatten'],
+  // No tool takes an Excel file.
+  next: [],
+  before: ['flatten', 'ocr'],
+  accepts: ['application/pdf'],
+  multiFile: false,
+  options: z.strictObject({ what: z.enum(['tables', 'rows']).default('tables') }),
+  limits: { maxBytes: 500_000_000 },
+  run: {
+    kind: 'browser',
+    operation: 'pdf-to-excel',
+    minFiles: 1,
+    stage: 'tables',
     needsTextEngine: true,
   },
 };

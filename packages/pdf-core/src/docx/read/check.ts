@@ -55,14 +55,14 @@ const SAME: Readonly<Record<string, string>> = {
   ە: 'ه',
 };
 /** Vowel marks and the sign that stretches a word are no letters. Shapes and joined letters are. */
-const plain = (text: string): string =>
+export const plain = (text: string): string =>
   text
     .normalize('NFKC')
     .replace(/\p{M}|\p{Cf}|\u0640/gu, '')
     .replace(/[یىکھہە]/g, (letter) => SAME[letter] ?? letter)
     .replace(/[۰-۹]/g, (digit) => String.fromCharCode(digit.charCodeAt(0) - 0x90));
 
-class Tally {
+export class Tally {
   readonly #counts = new Map<string, number>();
 
   add(text: string, times: 1 | -1 = 1): this {

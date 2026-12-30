@@ -105,6 +105,17 @@ describe('checkContent', () => {
     expect(problems(label)).toHaveLength(2);
   });
 
+  test('reports a sentence about scans that a language lacks', () => {
+    const scans = (ar: object) => ({ en: { ...label, scans: { a: 'A' } }, ar }) as never;
+    const problems = (ar: object) =>
+      checkContent(
+        { t: { page: both, name, summary, keywords, variants: {}, labels: scans(ar) } },
+        locales,
+      );
+    expect(problems({ ...label, scans: { a: 'أ' } })).toEqual([]);
+    expect(problems(label)).toHaveLength(1);
+  });
+
   test('reports a summary that is missing or blank in a locale', () => {
     const content = {
       t: { page: both, labels, name, keywords, variants: {}, summary: { en: 'S', ar: ' ' } },

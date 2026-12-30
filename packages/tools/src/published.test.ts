@@ -29,6 +29,7 @@ test.each(['development', 'staging'] as const)('%s has every tool', (siteEnv) =>
 test('every tool is public but those that wait on staging', () => {
   const shown = publishedTools(tools, 'production').map(({ id }) => id);
   expect(tools.map(({ id }) => id).filter((id) => !shown.includes(id))).toEqual([
+    'pdf-to-excel',
     'ocr',
     'zip',
     'unzip',
@@ -52,6 +53,25 @@ test('the pages for ID photos are public, and so is the page of their sizes', ()
     'photo-signature',
   ]);
   expect(variants.flatMap(({ tables }) => tables?.id ?? [])).toEqual(['photo-sizes']);
+});
+
+test('the page that turns scans into Word files waits on staging, and needs the tool that reads them', () => {
+  const pagesOf = (all: typeof tools) =>
+    publishedTools(all, 'production').find(({ id }) => id === 'pdf-to-word')?.variants;
+  expect(tools.find(({ id }) => id === 'pdf-to-word')?.variants?.map(({ id }) => id)).toEqual([
+    'scan',
+  ]);
+  expect(pagesOf(tools)).toBeUndefined();
+
+  // Once a page or a tool is open, its entry says nothing of staging.
+  const opened = <T extends object>(one: T): T =>
+    Object.fromEntries(Object.entries(one).filter(([name]) => name !== 'stagingOnly')) as T;
+  const withPages = tools.map((tool) => ({
+    ...tool,
+    ...(tool.variants && { variants: tool.variants.map(opened) }),
+  }));
+  expect(pagesOf(withPages)).toBeUndefined();
+  expect(pagesOf(withPages.map(opened))).toHaveLength(1);
 });
 
 test('a page of a tool can wait on staging, and takes its page of tables with it', () => {

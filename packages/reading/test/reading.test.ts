@@ -14,6 +14,26 @@ describe('order of a line', () => {
     // The bidirectional algorithm shows the parts of such a date from the right after Arabic letters.
     ['a date with hyphens', `2026-08-31${mirrored('قبل ')}`, 'قبل 31-08-2026'],
     ['Arabic digits', `١٫٢٥${mirrored('السعر ')}`, 'السعر ١٫٢٥'],
+    // Fonts for Arabic digits can draw the comma of a number and name it a low quotation mark.
+    ['a low mark in a number', `١٣٢٨\u201A٩${mirrored('بلغت ')}`, 'بلغت ١٣٢٨,٩'],
+    ['a low mark elsewhere', mirrored('كتاب\u201A 5'), 'كتاب\u201A 5'],
+    [
+      'thousands with a space',
+      `${mirrored(' دينار')}1 250${mirrored('نحو ')}`,
+      'نحو 1\u00A0250 دينار',
+    ],
+    [
+      'millions',
+      `${mirrored(' نسمة')}١ ٢٥٠ ٠٠٠,٥${mirrored('نحو ')}`,
+      'نحو ١\u00A0٢٥٠\u00A0٠٠٠,٥ نسمة',
+    ],
+    // Numbers beside each other are read from the right, and so are the parts of a telephone number.
+    [
+      'numbers in a row',
+      `${mirrored(' فقط')}7 12 100${mirrored('الأرقام ')}`,
+      'الأرقام 100 12 7 فقط',
+    ],
+    ['a telephone number', `+41 22 338 91 11${mirrored('الهاتف: ')}`, 'الهاتف: 11 91 338 22 41+'],
     ['two numbers', `11${mirrored(' من أصل ')}9${mirrored('حضر ')}`, 'حضر 9 من أصل 11'],
     ['Latin words in Arabic', `Karim Haddad${mirrored('السيد ')}`, 'السيد Karim Haddad'],
     ['a Latin name with a number', `ThinkPad X1${mirrored('من نوع ')}`, 'من نوع ThinkPad X1'],
@@ -45,6 +65,14 @@ describe('order of a line', () => {
     expect(read(`)${mirrored('للعائلة')}( ${mirrored('تأمين')}`)).toBe('تأمين (للعائلة)');
     expect(read(`(${mirrored('للعائلة')}) ${mirrored('تأمين')}`)).toBe('تأمين (للعائلة)');
     expect(read('a (b) c')).toBe('a (b) c');
+  });
+
+  test('cells that stand near each other make no number of their own', () => {
+    const beside = [
+      ...lettersFrom({ seen: `${mirrored('حصص')} 3`, left: 50 }),
+      ...lettersFrom({ seen: `100 ${mirrored('الحصة')}`, left: 84 }),
+    ];
+    expect(textOf(readPage(beside))).toBe('الحصة 100 3 حصص');
   });
 
   test('a bracket that closes one of the line above stays as it is', () => {
@@ -90,6 +118,25 @@ describe('letters', () => {
     if (lam === undefined) throw new Error('There is no lam');
     const alef = { ...lam, text: 'ا', left: lam.right, right: lam.right };
     expect(textOf(readPage(letters.toSpliced(2, 0, alef)))).toBe('سلام');
+  });
+
+  /** A letter without a width, so many points below the line of the one that it is drawn with. */
+  const drawnBelow = (text: string, word: string, at: number, below: number) => {
+    const letters = lettersFrom(mirrored(word));
+    const own = letters.find((letter) => letter.text === word.at(at));
+    if (own === undefined) throw new Error('No letter');
+    const x = (own.left + own.right) / 2;
+    const [baseline, top] = [own.baseline + below, own.top + below];
+    return [...letters, { ...own, text, left: x, right: x, baseline, top, isFirst: true }];
+  };
+
+  test('nor is one lost whose font draws it a little off the line', () => {
+    // As the statistics of Jordan have "في": the last letter stands under the one before it.
+    expect(textOf(readPage(drawnBelow('ي', 'ف', -1, 3)))).toBe('في');
+    // Dots under a yeh without them are one letter with it.
+    expect(textOf(readPage(drawnBelow('ي', 'حوالى', -1, 3)))).toBe('حوالي');
+    // Dots of a letter can have the name of another one. They stand further off.
+    expect(textOf(readPage(drawnBelow('ن', 'ف', -1, -5)))).toBe('ف');
   });
 
   test('signs that nobody sees are left out', () => {

@@ -1,9 +1,9 @@
 import type { Run } from '../blocks.ts';
 import type { Cluster } from '../clusters.ts';
 import { directionProblem, type Direction } from '../direction.ts';
+import { isInNumber } from '../order.ts';
 import { kindOf } from '../script.ts';
 import { isInk, styleOf, type Line } from './lines.ts';
-import { isInNumber } from './numbers.ts';
 import { sizeKey } from './parts.ts';
 
 interface Sign {

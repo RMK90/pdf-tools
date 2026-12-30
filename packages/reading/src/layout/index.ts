@@ -2,11 +2,12 @@
  * Headings, paragraphs, lists, tables and pictures out of the letters of a page and their places. How, and
  * what it cannot do: docs/tools/pdf-to-blocks.md.
  */
-import type { DocumentBlocks, Picture } from '../blocks.ts';
+import type { Block, DocumentBlocks, PageNote, Picture, Table } from '../blocks.ts';
 import { documentOf } from './document.ts';
 import { loosePage, uprightPage, type LoosePage, type UprightPage } from './page.ts';
 import type { PageParts } from './parts.ts';
 
+export { partsOfRecognised, withDots } from './recognised.ts';
 export type { PageParts, PlacedPicture, StyledLetter, Tag, TagChild } from './parts.ts';
 
 /** Headers and footers come again on the next page, or on the one after it, in files with two kinds of them. */
@@ -17,24 +18,54 @@ export function readBlocks(
   pages: Iterable<PageParts>,
   pictures: ReadonlyMap<number, Picture>,
 ): DocumentBlocks {
-  const loose: LoosePage[] = [];
-  const window: UprightPage[] = [];
-  const finish = () => {
-    const at = loose.length;
-    const page = window.find((_, nth) => first + nth === at);
-    if (page === undefined) return;
-    const near = window.filter((own) => own !== page).map(({ edgeLines }) => edgeLines);
-    loose.push(loosePage(page, at, near));
-  };
-  let first = 0;
-  for (const parts of pages) {
-    window.push(uprightPage(parts));
-    if (first + window.length - loose.length > NEAR) finish();
-    if (window.length > NEAR * 2) {
-      window.shift();
-      first++;
+  const reader = new BlocksReader();
+  for (const parts of pages) reader.add(parts);
+  return reader.end(pictures);
+}
+
+/** The same, a page at a time, for whoever wants to do something else in between. */
+export class BlocksReader {
+  readonly #loose: LoosePage[] = [];
+  readonly #window: UprightPage[] = [];
+  /** The number of the first page in the window. */
+  #first = 0;
+
+  /** The next page. It is read once those after it are known. */
+  add(parts: PageParts): void {
+    this.#window.push(uprightPage(parts));
+    if (this.#first + this.#window.length - this.#loose.length > NEAR) this.#finish();
+    if (this.#window.length > NEAR * 2) {
+      this.#window.shift();
+      this.#first++;
     }
   }
-  while (loose.length < first + window.length) finish();
-  return documentOf(loose, pictures);
+
+  /** Reads what is left. Its answer is the whole document. */
+  end(pictures: ReadonlyMap<number, Picture>): DocumentBlocks {
+    while (this.#loose.length < this.#first + this.#window.length) this.#finish();
+    return documentOf(this.#loose, pictures);
+  }
+
+  /** What is known of the pages that were read so far: their tables, and what to tell a person. */
+  get read(): readonly ReadPage[] {
+    return this.#loose;
+  }
+
+  #finish(): void {
+    const at = this.#loose.length;
+    const page = this.#window[at - this.#first];
+    if (page === undefined) return;
+    const near = this.#window.filter((own) => own !== page).map(({ edgeLines }) => edgeLines);
+    this.#loose.push(loosePage(page, at, near));
+  }
+}
+
+/** A page whose headings and lists are not known yet. Its tables are. */
+export interface ReadPage {
+  readonly notes: readonly PageNote[];
+  readonly sections: readonly {
+    readonly blocks: readonly (
+      Table | { readonly kind: Exclude<Block['kind'], 'table'> | 'item' }
+    )[];
+  }[];
 }

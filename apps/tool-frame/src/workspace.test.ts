@@ -999,6 +999,73 @@ describe('tools that write on pages', () => {
     });
   });
 
+  describe('a look ahead that a tool brings', () => {
+    const seenOf = (looked: number) => ({
+      ...{ scans: [], forms: [], unreadable: [], tables: [], unsure: [] },
+      ...{ readable: looked, looked, isDone: looked === 3 },
+    });
+    /** Undefined for a file in which it cannot be done. */
+    const looks = (step: () => ReturnType<typeof seenOf> | undefined) =>
+      new Workspace(
+        setup({
+          multiFile: false,
+          showsPages: 'stage',
+          lookAhead: {
+            isDone: ({ tables }) => tables?.isDone === true,
+            step: () => {
+              const tables = step();
+              return tables === undefined
+                ? Promise.reject(new EngineError('engine-failure'))
+                : Promise.resolve({ tables });
+            },
+          },
+        }),
+      );
+    const isDone = () =>
+      vi.waitFor(() => {
+        expect(workspace.state.tables).toEqual(seenOf(3));
+      }, 3000);
+
+    test('goes on until it is done, and is forgotten with the file', async () => {
+      let looked = 0;
+      workspace = looks(() => seenOf(++looked));
+      const seen: (number | undefined)[] = [];
+      workspace.subscribe(({ tables }) => seen.push(tables?.looked));
+      await ready();
+      await isDone();
+      expect(seen).toEqual(expect.arrayContaining([1, 2, 3]));
+      workspace.remove(keyOf('a.pdf'));
+      expect(workspace.state.tables).toBeUndefined();
+    });
+
+    test('lets the work go first, and goes on when that is cancelled', async () => {
+      let looked = 0;
+      workspace = looks(() => seenOf(++looked));
+      const never = Promise.withResolvers<Output>();
+      operate.mockReturnValueOnce(never.promise);
+      const stop = workspace.subscribe(({ tables }) => {
+        if (tables?.looked !== 1) return;
+        stop();
+        void workspace.start({});
+      });
+      workspace.add([file('a.pdf')]);
+      await vi.waitFor(() => {
+        expect(operate).toHaveBeenCalled();
+      }, 3000);
+      expect(workspace.state.tables?.isDone).toBe(false);
+      workspace.cancel();
+      await isDone();
+    });
+
+    test('a file in which it fails says so', async () => {
+      workspace = looks(() => undefined);
+      workspace.add([file('a.pdf')]);
+      await vi.waitFor(() => {
+        expect(workspace.state.files[0]?.state).toEqual({ type: 'failed', code: 'engine-failure' });
+      }, 3000);
+    });
+  });
+
   test('hand on what was entered, and keep none of it', async () => {
     await ready();
     const input = { newPassword: 'geheim', formValues: { 1: 'privat' } };

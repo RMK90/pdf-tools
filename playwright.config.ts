@@ -67,7 +67,7 @@ export default defineConfig({
       name: 'dark',
       use: { ...devices['Desktop Chrome'], colorScheme: 'dark' },
       testMatch:
-        /\/(merge|page-tools|split|split-first|reorder|signing|add-text|stamps|edit|repair|image-tools|pdf-to-text|crop-image|id-photo|bates|compare|redact|inspect|repair-arabic|pdf-to-word|zip|unzip|ocr|viewer)\.spec\.ts$/,
+        /\/(merge|page-tools|split|split-first|reorder|signing|add-text|stamps|edit|repair|image-tools|pdf-to-text|crop-image|id-photo|bates|compare|redact|inspect|repair-arabic|pdf-to-word|pdf-to-excel|scan-to-word|zip|unzip|ocr|viewer)\.spec\.ts$/,
     },
     {
       name: 'firefox',

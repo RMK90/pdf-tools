@@ -23,6 +23,7 @@ export const ocr: LocalContent = {
         question: 'Can I edit the scan afterwards?',
         answer:
           'No. The page stays an image, with invisible text over it to search and copy. To change the words, copy them into a text program.',
+        next: { text: 'To edit the text in Word, use {page}.', tool: 'pdf-to-word/scan' },
       },
       {
         question: 'Which languages does it read?',

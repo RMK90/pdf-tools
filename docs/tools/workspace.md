@@ -27,6 +27,9 @@ those that show a page to work on, at 1280x900 and 390x844, in all three engines
 - Every part of a tool stands in `Workspace`, as `stage` or as `side`. Both share one root, so that a tool finds
   its parts in either.
 - Messages of the tool and problems stand in one place (`.says`), which does not move the page.
+- Without a file, the sentence that one was skipped or is too large stands inside the drop zone, in the place of the words below
+  the button (`data-empty` in `components.css`). The frame keeps the height of the empty tool and sends nothing.
+  `e2e/skipped-file.spec.ts` goes through every tool at 1280 and 390 px, and through every language on a phone.
 - A tool for several files (`bates`) shows their list beside the page. On a phone lists come after the options.
 - Choices of two or three short values are one row of chips, with the hint of the chosen one only (`chips.tsx`). Places on
   a page are chosen on a small picture of a page (`PlacePicker`); their names are there for screen readers.

@@ -5,6 +5,7 @@ import { readPages, textOf, type PageBlocks } from '../../../../packages/reading
 import type { Block } from '../blocks.ts';
 import { readDocx } from '../docx-read.ts';
 import { spikeFiles } from '../files.ts';
+import { readXlsx, shownNumber } from '../../../../packages/pdf-core/src/xlsx/read/workbook.ts';
 import { partsOf, type StyledLetter } from '../page.ts';
 import { planPages } from '../plan.ts';
 import { repairInMemory, type Kept } from '../reader.ts';
@@ -16,19 +17,23 @@ import { tableSamples, tableTruths, type TableTruth } from './files.ts';
  * Holds tables against those of the public Arabic files: rows, columns, and whether the first word of
  * every cell stands in the right cell. Folders with .docx files, named like the entries of truth.json,
  * are scored too, whoever wrote them. What the reader of the product found is scored if "reader.ts" kept it
- * in the folder that PDF_TOOLS_BLOCKS names.
+ * in the folder that PDF_TOOLS_BLOCKS names, and Excel files if "scripts/public-files/excel.ts --save" wrote
+ * them into the folder that PDF_TOOLS_EXCEL names.
  * Usage: node scripts/spikes/word/tables/score.ts [folder with .docx ...]
  */
 type Grid = readonly (readonly string[])[];
 
 /**
- * Its first word, with the letters in one fixed order, as in score.ts. A low quotation mark in a number is
- * the comma that it shows, which our writer makes of it.
+ * Its first word, with the letters in one fixed order, as in score.ts. Of a number all digits, and as 0 to 9,
+ * since an Excel file writes "٣ ٦٠٤٫٥" as 3,604.5.
  */
-const firstOf = (text: string) =>
-  Array.from((wordsIn(text.replace(/(?<=\p{Nd})\u201A(?=\p{Nd})/gu, ','))[0] ?? '').toLowerCase())
+function firstOf(text: string): string {
+  const own = text.replace(/[٠-٩]/g, (digit) => String((digit.codePointAt(0) ?? 0) & 0xf));
+  if (/\d/.test(own) && !/\p{L}/u.test(own)) return own.replace(/\D/g, '');
+  return Array.from((wordsIn(own)[0] ?? '').toLowerCase())
     .sort()
     .join('');
+}
 
 /** What stands in each cell, by row, and in it from the right. */
 function wantedOf({ x, y, spans, unsure }: TableTruth, letters: readonly StyledLetter[]): Grid {
@@ -51,7 +56,11 @@ function wantedOf({ x, y, spans, unsure }: TableTruth, letters: readonly StyledL
         ];
         return middleX > left && middleX < right && middleY > above && middleY < below;
       });
-      return firstOf(readPages([inside]).map(textOf).join(' '));
+      // Some fonts give a low quotation mark for the comma in a number, which turns its parts round.
+      const plain = inside.map((letter) =>
+        letter.text === '\u201A' ? { ...letter, text: ',' } : letter,
+      );
+      return firstOf(readPages([plain]).map(textOf).join(' '));
     }),
   );
 }
@@ -105,6 +114,34 @@ function gridsOfProduct(file: string, page: number): [string, Grid[]][] {
   ];
 }
 
+/** The sheets of the page, as a program shows them. */
+async function gridsOfExcel(file: string, page: number): Promise<[string, Grid[]][]> {
+  const folder = process.env['PDF_TOOLS_EXCEL'];
+  if (folder === undefined) return [];
+  const name = path.basename(file).replace(/\.pdf$/, '.xlsx');
+  const sheets = await readXlsx(new Blob([readFileSync(path.join(folder, name))]));
+  const own = sheets.filter(({ name: sheet }) => / (\d+)/.exec(sheet)?.[1] === String(page));
+  const grids = own.map(({ cells }): Grid => {
+    const grid: string[][] = [];
+    for (const [place, cell] of cells) {
+      const [, letters = '', number = ''] = /^([A-Z]+)(\d+)$/.exec(place) ?? [];
+      const column =
+        Array.from(letters).reduce((sum, one) => sum * 26 + one.charCodeAt(0) - 64, 0) - 1;
+      const text =
+        cell.kind === 'text'
+          ? cell.text
+          : cell.kind === 'number'
+            ? shownNumber(cell.value, cell.format)
+            : '';
+      (grid[Number(number) - 1] ??= [])[column] = text;
+    }
+    return Array.from(grid, (row: string[] | undefined) =>
+      Array.from(row ?? [], (text: string | undefined) => text ?? ''),
+    );
+  });
+  return [['product, Excel file', grids]];
+}
+
 const folders = process.argv.slice(2);
 const all = new Map<string, { cells: number; right: number; shape: number }>();
 for (const [at, [name, truth]] of tableTruths.entries()) {
@@ -126,6 +163,7 @@ for (const [at, [name, truth]] of tableTruths.entries()) {
     ['prototype, tags first', gridsIn(planPages([parts]).flatMap(({ blocks }) => blocks))],
     ['prototype, places', gridsIn(planPages([parts], 'places').flatMap(({ blocks }) => blocks))],
     ...gridsOfProduct(file, truth.page),
+    ...(await gridsOfExcel(file, truth.page)),
     ...[path.join(spikeFiles, 'out/reamkit-tags'), path.join(spikeFiles, 'out/reamkit-places')]
       .concat(folders)
       .map((folder) => [path.basename(folder), path.join(folder, `${name}.docx`)] as const)

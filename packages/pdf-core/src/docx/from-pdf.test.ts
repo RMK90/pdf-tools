@@ -1,4 +1,5 @@
-import type { Letter } from '@pdf-tools/reading';
+import { readFileSync } from 'node:fs';
+import type { Letter, RecognisedPage, RecognisedText } from '@pdf-tools/reading';
 import * as mupdf from 'mupdf';
 import { strFromU8, unzipSync } from 'fflate';
 import { describe, expect, test } from 'vitest';
@@ -11,7 +12,7 @@ import { drawnOnce, toWord } from './from-pdf.ts';
 import { lookForWord, stillUnreadable } from './look.ts';
 
 const made = (file: Uint8Array, onProgress?: (share: number) => void) =>
-  toWord(mupdf, () => opened(file), onProgress);
+  toWord(mupdf, () => opened(file), [], onProgress);
 async function partsOf(file: Uint8Array) {
   const result = await made(file);
   if (result.outcome !== 'done') throw new Error('No file');
@@ -58,6 +59,59 @@ test('Arabic that can be repaired is not called unreadable in the end', () => {
   expect(look(file).unreadable).toEqual([0, 1]);
   expect(stillUnreadable(mupdf, () => opened(file), [0, 1])).toEqual([]);
   expect(stillUnreadable(mupdf, () => opened(lost), [0, 1])).toEqual([0, 1]);
+});
+
+describe('pages that were read from their pictures', () => {
+  const read = (name: string, first = 0): RecognisedPage[] => {
+    const file = new URL(`../../../../fixtures/recognised/${name}.json`, import.meta.url);
+    const { pages } = JSON.parse(readFileSync(file, 'utf8')) as RecognisedText;
+    return pages.map((page) => ({ ...page, page: page.page + first }));
+  };
+  const convert = async (file: Uint8Array, pages: readonly RecognisedPage[]) => {
+    const result = await toWord(mupdf, () => opened(file), pages);
+    if (result.outcome !== 'done') throw new Error('No file');
+    const parts = unzipSync(new Uint8Array(await result.file.arrayBuffer()));
+    const body = strFromU8(parts['word/document.xml'] ?? new Uint8Array());
+    const images = Object.keys(parts).filter((name) => name.startsWith('word/media/'));
+    return { result, body, images };
+  };
+
+  test.each([
+    ['report-english', 'The library in spring', 'What visitors need'],
+    ['report-arabic', 'المكتبة', 'الزائر'],
+  ])('%s: text, headings and columns, and no picture of the page', async (name, ...said) => {
+    const { result, body, images } = await convert(scannedPdf(2), read(name));
+    expect(result).toMatchObject({ scans: [], differs: [], unreadable: [] });
+    for (const words of said) expect(body).toContain(words);
+    expect(body).toMatch(/w:pStyle w:val="Heading1"/);
+    expect(body).toMatch(/<w:cols [^>]*w:num="2"/);
+    expect(images).toEqual([]);
+  });
+
+  test('a page that was not read, or on which there was nothing to read, stays a picture', async () => {
+    const [first] = read('report-english');
+    if (first === undefined) throw new Error('Nothing was recorded');
+    const { result, images } = await convert(scannedPdf(3), [
+      first,
+      { ...first, page: 1, lines: [] },
+    ]);
+    expect(result).toMatchObject({ scans: [1, 2], differs: [] });
+    expect(images.length).toBeGreaterThan(0);
+  });
+
+  test('beside pages with text of their own', async () => {
+    const { scan } = wordPages;
+    const [page] = read('english', scan);
+    const { result, body } = await convert(wordPdf(), page === undefined ? [] : [page]);
+    expect(result).toMatchObject({ scans: [], forms: [wordPages.form], differs: [] });
+    expect(body).toContain('Report on the work of the public library');
+  });
+
+  test('refuses what breaks the contract', async () => {
+    const [page] = read('english');
+    if (page === undefined) throw new Error('Nothing was recorded');
+    await expect(convert(scannedPdf(1), [page, page])).rejects.toThrow('contract');
+  });
 });
 
 describe('no Word file', () => {

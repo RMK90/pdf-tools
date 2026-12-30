@@ -1,0 +1,272 @@
+{
+  "encryption": null,
+  "metadata": {},
+  "outline": [],
+  "fields": [
+    {
+      "name": "name",
+      "type": "text"
+    }
+  ],
+  "attachments": [],
+  "pages": [
+    {
+      "label": "1",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "مكتبة المدينة\n\n1 صفحة\n\nأعمال المكتبة\n\nافتتحت المكتبة قاعاتها الجديدة في األسبوع األول من شهر مارس وزارها عدد من الناس\n\n.أكبر من أي شهر سابق. وبقي معظمهم أكثر من ساعة\n\n•قاعة لألطفال\n•قاعة للعمل الهادئ\n.1أحضر بطاقتك\n.2اختر كتابا\n\nالشهر\nالزوار\n\nمارس4210\n\nأبريل3975\n\n.هذه أرقام الشهرين األولين فقط",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    },
+    {
+      "label": "2",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "مكتبة المدينة\n\n2 صفحة\n\n1602 طبع أقدم كتاب في المكتبة سنة\nوجاء من بيت قريب من الميناء لم يعد\nقائما اليوم وقد أهداه صاحبه إلى أهل\n\n.المدينة قبل وفاته\n\nيمكن للجميع رؤية هذا الكتاب في يوم\n\nالجمعة األخير من كل شهر حين تفتح\nالقاعات القديمة لكل من يطلب ذلك من\n\n.موظف االستقبال",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    },
+    {
+      "label": "3",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "Day\nRoom\nWho comes\n\nMonday\nReading room\nSchools\n\nTuesday\nGarden room\nParents\n\nThursday\nReading room\nStudents\n\nFriday\nHall\nEveryone\n\nThe rooms were open in all of these months, and this is who came on which day.",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    },
+    {
+      "label": "4",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "Ask for a card of the library with this page, and leave it at the desk.\nYour name:",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 1
+    },
+    {
+      "label": "5",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    },
+    {
+      "label": "6",
+      "mediaBox": [
+        0,
+        0,
+        612,
+        792
+      ],
+      "cropBox": [
+        0,
+        0,
+        612,
+        792
+      ],
+      "rotation": 0,
+      "text": "������������������������\n\n����������������������\n\n��������������\n��\n\n�����������������������������������������\n\n�����������������\n\n��������������������������������\n\n��������������������������",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    },
+    {
+      "label": "7",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": ".ما أنفقته المكتبة على كتبها وقاعاتها\n\nالبند\n٦٢٠٢\nالتغير\n\nالكتب\n٠٥٫٤٣٢٬١12.5%\n\nالقاعات\n٠٠٫٠٨٩-3.0%\n\nالمصابيح\n٥٧٫٥٤0.4%\n\nالرمز\nاالسم\nالتاريخ\nالهاتف\n\n0071\n=SUM(A1)\n2026-12-30\n5550101\n\n0072\n+plus\n2026-01-05\n5550102\n\n0113\n@home\n2025-11-28\n5550199",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    }
+  ],
+  "excel": [
+    "tables | 1 7",
+    "unsure | 3",
+    "scans | 5",
+    "forms | 4",
+    "unreadable | 6",
+    "Page 1 | from the right | 0 | ",
+    "A1 | مكتبة المدينة",
+    "A2 | أعمال المكتبة",
+    "A3 | افتتحت المكتبة قاعاتها الجديدة في الأسبوع الأول من شهر مارس وزارها عدد من الناس",
+    "A4 | أكبر من أي شهر سابق. وبقي معظمهم أكثر من ساعة.",
+    "A5 | •",
+    "B5 | قاعة للأطفال",
+    "A6 | •",
+    "B6 | قاعة للعمل الهادئ",
+    "A7 | 1. أحضر بطاقتك",
+    "A8 | 2. اختر كتابا",
+    "A9 | الشهر",
+    "B9 | الزوار",
+    "A10 | مارس",
+    "B10 | #4210",
+    "A11 | أبريل",
+    "B11 | #3975",
+    "A12 | هذه أرقام الشهرين الأولين فقط.",
+    "A13 | صفحة 1",
+    "Page 2 | from the right | 0 | ",
+    "A1 | مكتبة المدينة",
+    "A2 | طبع أقدم كتاب في المكتبة سنة 1602",
+    "A3 | وجاء من بيت قريب من الميناء لم يعد",
+    "A4 | قائما اليوم وقد أهداه صاحبه إلى أهل",
+    "A5 | المدينة قبل وفاته.",
+    "A6 | يمكن للجميع رؤية هذا الكتاب في يوم",
+    "A7 | الجمعة الأخير من كل شهر حين تفتح",
+    "A8 | القاعات القديمة لكل من يطلب ذلك من",
+    "A9 | موظف الاستقبال.",
+    "A10 | صفحة 2",
+    "Page 3 | from the left | 0 | ",
+    "A1 | The rooms were open in all of these months, and this is who came on which day.",
+    "A2 | Day",
+    "B2 | Room",
+    "C2 | Who comes",
+    "A3 | Monday",
+    "B3 | Reading room",
+    "C3 | Schools",
+    "A4 | Tuesday",
+    "B4 | Garden room",
+    "C4 | Parents",
+    "A5 | Thursday",
+    "B5 | Reading room",
+    "C5 | Students",
+    "A6 | Friday",
+    "B6 | Hall",
+    "C6 | Everyone",
+    "Page 4 | from the left | 0 | ",
+    "A1 | Ask for a card of the library with this page, and leave it at the desk.",
+    "A2 | Your name:",
+    "Page 6 | from the left | 0 | ",
+    "A1 | ������������������������",
+    "A2 | ����������������������",
+    "A3 | �����",
+    "B3 | �������",
+    "C3 | ����",
+    "A4 | �����������������������������������������",
+    "A5 | �����������������",
+    "A6 | ��������������������������������",
+    "A7 | ��������������������������",
+    "Page 7 | from the right | 0 | ",
+    "A1 | ما أنفقته المكتبة على كتبها وقاعاتها.",
+    "A2 | البند",
+    "B2 | #2026",
+    "D2 | التغير",
+    "A3 | الكتب",
+    "B3 | #1,234.50",
+    "D3 | #12.5%",
+    "A4 | القاعات",
+    "B4 | #980.00",
+    "D4 | #-3.0%",
+    "A5 | المصابيح",
+    "B5 | #45.75",
+    "D5 | #0.4%",
+    "A6 | الرمز",
+    "B6 | الاسم",
+    "C6 | التاريخ",
+    "E6 | الهاتف",
+    "A7 | 0071",
+    "B7 | =SUM(A1)",
+    "C7 | #30-12-2026",
+    "E7 | 5550101",
+    "A8 | 0072",
+    "B8 | +plus",
+    "C8 | #05-01-2026",
+    "E8 | 5550102",
+    "A9 | 0113",
+    "B9 | @home",
+    "C9 | #28-11-2025",
+    "E9 | 5550199"
+  ]
+}
