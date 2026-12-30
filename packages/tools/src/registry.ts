@@ -1,5 +1,6 @@
 import { crop, metadata } from './edit.ts';
 import { toolContent } from '@pdf-tools/i18n';
+import { unzip, zip } from './archives.ts';
 import { compress, compressToSize } from './compress.ts';
 import {
   imagesToPdf,
@@ -56,6 +57,8 @@ export const tools: readonly ToolDefinition[] = [
   redact,
   inspect,
   repairArabic,
+  zip,
+  unzip,
 ];
 
 const problems = findRegistryProblems(tools, toolContent);

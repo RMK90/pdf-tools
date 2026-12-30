@@ -1,6 +1,6 @@
 import type { Letter, PageText, Table } from '@pdf-tools/reading';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { makerOf } from '../docx/made.ts';
 import { checkXlsx, seenOn } from './read/check.ts';
 import { readXlsx, shownNumber } from './read/workbook.ts';
@@ -51,6 +51,30 @@ describe('the file', () => {
       C3: { kind: 'number', value: '-0.030', format: '0.0%' },
     });
     expect(written([prices]).numbers).toBe(4);
+  });
+
+  /** WebKit takes over each blob of a worker, and each part that is read of one, on the thread of the page. */
+  test('of many sheets is made and read in a few pieces', async () => {
+    const sheets = Array.from({ length: 300 }, () => prices);
+    const Real = Blob;
+    let made = 0;
+    class Counted extends Real {
+      constructor(...given: ConstructorParameters<typeof Blob>) {
+        super(...given);
+        made++;
+      }
+    }
+    vi.stubGlobal('Blob', Counted);
+    const read = vi.spyOn(Real.prototype, 'arrayBuffer');
+    try {
+      const { file } = written(sheets);
+      expect(made).toBeLessThan(5);
+      expect(await readXlsx(file)).toHaveLength(300);
+      expect(read.mock.calls.length).toBeLessThan(5);
+    } finally {
+      read.mockRestore();
+      vi.unstubAllGlobals();
+    }
   });
 
   test('has a head in bold that stays in view, and sheets from the left', async () => {

@@ -169,6 +169,7 @@ export default defineConfig(({ mode }) => {
       __ID_PHOTO__: JSON.stringify(hasIdPhotos),
       __SCANS__: JSON.stringify(tools.some(({ run }) => run.recognises === true)),
       __EXCEL__: JSON.stringify(tools.some(({ run }) => run.operation === 'pdf-to-excel')),
+      __ARCHIVES__: JSON.stringify(tools.some(({ run }) => run.archives === true)),
       __DIAGNOSTICS__: JSON.stringify(config.siteEnv !== 'production'),
       __LIMITS__: JSON.stringify(limits),
     },

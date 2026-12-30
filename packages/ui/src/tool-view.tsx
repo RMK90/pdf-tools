@@ -10,6 +10,7 @@ import type { DocumentProperties, FormValues, PicturePixels, Thing } from '@pdf-
 import type { FrameTool, PageGridSetup, ToolRunner } from '@pdf-tools/tools';
 import { render, type ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useMemo, useState } from 'preact/hooks';
+import type { ArchiveMode } from './archive-mode.ts';
 import { FileList } from './file-list.tsx';
 import { FilePicker } from './file-picker.tsx';
 import { FileView, useLookAtFile } from './file-view.tsx';
@@ -89,6 +90,8 @@ export interface ToolViewProps {
   readonly excel?: ExcelMode | undefined;
   /** Of the tool that writes Word files, where it can read scans first. */
   readonly wordScan?: WordScanMode | undefined;
+  /** Of the tools for ZIP files. */
+  readonly archive?: ArchiveMode | undefined;
 }
 
 /** Shows any tool that takes files and makes one, from its registry entry (SPECS.md 5.2). */
@@ -137,6 +140,7 @@ function ToolView({
   scan,
   excel,
   wordScan,
+  archive,
 }: ToolViewProps) {
   const [state, setState] = useState(model.state);
   useEffect(() => model.subscribe(setState), [model]);
@@ -231,6 +235,10 @@ function ToolView({
   };
   /** Undefined when something is still missing, which the interface then says. */
   const inputOf = (): WorkInput | undefined => {
+    if (archive !== undefined) {
+      const entered = archive.input(options);
+      return entered && { archive: entered };
+    }
     if (tool.run.stage === 'sign') return { stamps: signingInput(signing) };
     if (tool.run.stage === 'text') return { stamps: textInput(texts) };
     if (tool.run.stage === 'form') return { formValues };
@@ -314,7 +322,7 @@ function ToolView({
   const list = (
     <FileList
       files={files}
-      canReorder={tool.multiFile && files.length > 1}
+      canReorder={tool.multiFile && files.length > 1 && archive === undefined}
       onMove={(from, to) => {
         model.move(from, to);
       }}
@@ -323,10 +331,23 @@ function ToolView({
       }}
       onUnlock={tool.multiFile ? (key, password) => void model.unlock(key, password) : undefined}
       onLook={onLook}
+      errorOf={archive?.errorOf}
       {...(tool.run.numbersFiles === true ? { numbers: numbersOf(state, options) } : {})}
     />
   );
   const firstPixels = files[0]?.state.type === 'ready' ? files[0].state.pixels : undefined;
+  const panelWith = (between?: ComponentChildren) => (
+    <OptionsPanel
+      fields={tool.fields.filter(({ isHidden }) => isHidden !== true)}
+      labels={labels.options}
+      values={options}
+      onChange={(name, value) => {
+        change({ [name]: value });
+      }}
+    >
+      {between}
+    </OptionsPanel>
+  );
   const panel =
     tool.run.operation === 'resize-image' ? (
       <ResizePanel
@@ -337,14 +358,7 @@ function ToolView({
         onOptions={change}
       />
     ) : (
-      <OptionsPanel
-        fields={tool.fields.filter(({ isHidden }) => isHidden !== true)}
-        labels={labels.options}
-        values={options}
-        onChange={(name, value) => {
-          change({ [name]: value });
-        }}
-      />
+      panelWith()
     );
   const gridOf = (
     { file }: FileEntry,
@@ -634,6 +648,7 @@ function ToolView({
           excel={excel}
           onRows={startRows}
           wordScan={wordScan}
+          archive={archive}
           onChange={() => {
             model.edit();
           }}
@@ -665,6 +680,10 @@ function ToolView({
           excel={excel}
           onRows={startRows}
           wordScan={wordScan}
+          archive={archive}
+          onDecide={(left) => {
+            void model.start(options, { archive: { left } });
+          }}
           onKeep={
             job.report.type === 'inspect' &&
             mayKeep(state.inspection, options, job.report.kinds ?? [])
@@ -719,6 +738,8 @@ function ToolView({
             />
           ) : waits !== undefined && files[0]?.state.type === 'opening' ? (
             <waits.Waiting />
+          ) : archive !== undefined ? (
+            <archive.Work state={state} options={options} list={list} panel={panelWith} />
           ) : hasStage(tool.run) ? (
             stageTool()
           ) : (
@@ -767,6 +788,7 @@ function ToolView({
         <Problem
           job={job}
           isLost={state.notLoaded === true}
+          errorOf={archive?.errorOf}
           onRetry={() => {
             // The button goes away with this.
             root.current?.querySelector<HTMLElement>('input[type=file]')?.focus();
@@ -916,17 +938,20 @@ interface ProblemProps {
   readonly job: JobState;
   /** Something that the tool needs did not arrive. */
   readonly isLost: boolean;
+  readonly errorOf: ArchiveMode['errorOf'] | undefined;
   readonly onRetry: () => void;
 }
 
-function Problem({ job, isLost, onRetry }: ProblemProps) {
+function Problem({ job, isLost, errorOf, onRetry }: ProblemProps) {
   const { t } = useLanguage();
   const code = job.type === 'failed' ? job.code : isLost ? 'not-loaded' : undefined;
   return (
     <>
       <div role="alert">
         {code !== undefined && (
-          <p class="problem">{code === 'not-loaded' ? t('tool.notStarted') : t(`error.${code}`)}</p>
+          <p class="problem">
+            {code === 'not-loaded' ? t('tool.notStarted') : (errorOf?.(code) ?? t(`error.${code}`))}
+          </p>
         )}
       </div>
       {code === 'not-loaded' && (

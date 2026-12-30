@@ -50,7 +50,9 @@ export interface ToolRunner {
     | 'repair-arabic'
     | 'pdf-to-word'
     | 'pdf-to-excel'
-    | 'ocr';
+    | 'ocr'
+    | 'zip'
+    | 'unzip';
   /**
    * Shows one page at a time, large, also beside what the pages do not show: to put signatures or text on it, to fill in its form, to see what the
    * options put there, to write its header and footer, to crop it, or to mark what goes. A tool that takes several files shows the first.
@@ -95,6 +97,8 @@ export interface ToolRunner {
    * starts by itself.
    */
   readonly recognises?: true;
+  /** Packs or opens a ZIP. Its code and its view are loaded for its own page alone (docs/tools/zip.md). */
+  readonly archives?: true;
   readonly minFiles: number;
   /** Shows the pages of the file in a grid. Only for tools that take one file. */
   readonly pages?: PageGridSetup;

@@ -1,0 +1,94 @@
+import { EngineError } from '@pdf-tools/pdf-core';
+import {
+  checksumOf,
+  opensWith,
+  readZip,
+  takeOut,
+  ZipError,
+  type ZipEntry,
+} from '@pdf-tools/pdf-core/zip/read';
+import { entryNames } from '@pdf-tools/pdf-core/zip/entry-names';
+import { writeZip } from '@pdf-tools/pdf-core/zip/write';
+import type { TakenOut, ZipAnswer, ZipRequest } from './messages.ts';
+
+/** What the worker does, apart from it, so that a test can ask the same. */
+export async function answerZip(
+  request: ZipRequest,
+  onShare: (share: number) => void,
+): Promise<ZipAnswer> {
+  try {
+    if ('pack' in request) {
+      const { pack, password } = request;
+      const packed = await writeZip(pack, { password, onProgress: onShare });
+      return { packed, sizes: (await readZip(packed)).map((entry) => entry.packed) };
+    }
+    if ('check' in request) return { isRight: await isRight(request, onShare) };
+    if ('list' in request) {
+      const { list, password } = request;
+      const entries = await readZip(list);
+      const isLocked = entries.some(({ locked }) => locked !== undefined);
+      const opens =
+        !isLocked ||
+        (password !== undefined && (await opensWith(list, entries, password, Infinity)));
+      return { entries, isLocked, opens };
+    }
+    return { out: await allOf(request, onShare) };
+  } catch (error) {
+    if (error instanceof ZipError) return { error: error.problem };
+    const isTooLarge = error instanceof EngineError && error.code === 'too-large';
+    return { error: isTooLarge ? 'too-large' : 'engine-failure' };
+  }
+}
+
+/** Every file is there once, under its name, and the same byte for byte. */
+async function isRight(
+  { check, files, password }: Extract<ZipRequest, { readonly check: Blob }>,
+  onShare: (share: number) => void,
+): Promise<boolean> {
+  const entries = await readZip(check);
+  const names = entryNames(files.map(({ name }) => name));
+  if (entries.length !== files.length) return false;
+  for (const [index, entry] of entries.entries()) {
+    const source = files[index]?.file;
+    const isNamed = new TextDecoder().decode(entry.name) === names[index];
+    const isFree = entry.problem === undefined && entry.otherName === undefined;
+    if (source === undefined || !isNamed || !isFree) return false;
+    if ((password !== undefined) !== (entry.locked !== undefined)) return false;
+    const out = await takeOut(check, entry, { password, limit: Infinity });
+    if (out.size !== source.size || (await checksumOf(out)) !== (await checksumOf(source)))
+      return false;
+    onShare((index + 1) / entries.length);
+  }
+  return true;
+}
+
+/** One after another. What cannot be taken out is named, and does not stop the rest. */
+async function allOf(
+  { takeOut: zip, entries, password, limit }: Extract<ZipRequest, { readonly takeOut: Blob }>,
+  onShare: (share: number) => void,
+): Promise<TakenOut[]> {
+  const out: TakenOut[] = [];
+  let left = limit;
+  for (const entry of entries) {
+    out.push(await one(zip, entry, password, left));
+    left -= out.at(-1)?.file?.size ?? 0;
+    onShare(out.length / entries.length);
+  }
+  return out;
+}
+
+async function one(
+  zip: Blob,
+  entry: ZipEntry,
+  password: string | undefined,
+  limit: number,
+): Promise<TakenOut> {
+  const { index } = entry;
+  try {
+    const file = await takeOut(zip, entry, { password, limit });
+    // Of no type that a browser would show, so that it is only ever saved.
+    return { index, file: file.slice(0, file.size, 'application/octet-stream') };
+  } catch (error) {
+    return { index, problem: error instanceof ZipError ? error.problem : 'damaged' };
+  }
+}

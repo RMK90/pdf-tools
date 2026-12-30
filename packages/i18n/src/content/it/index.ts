@@ -33,6 +33,7 @@ import { sign } from './sign.ts';
 import { split } from './split.ts';
 import { unlock } from './unlock.ts';
 import { watermark } from './watermark.ts';
+import { zip } from './zip.ts';
 
 /** Page text by tool id. Every tool in the registry needs an entry. */
 export const it: Readonly<Record<string, LocalContent>> = {
@@ -70,4 +71,5 @@ export const it: Readonly<Record<string, LocalContent>> = {
   'pdf-to-excel': pdfToExcel,
   ocr,
   'crop-image': cropImage,
+  zip,
 };
