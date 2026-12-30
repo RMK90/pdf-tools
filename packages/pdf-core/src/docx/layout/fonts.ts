@@ -20,6 +20,13 @@ for (let at = 0; at < SHAPES; at++) {
   shapesOf.set(letter, [...(shapesOf.get(letter) ?? []), at]);
 }
 
+const LAM = '\u0644';
+const isAlef = (letter: string | undefined) =>
+  letter !== undefined && shapesOf.has(LAM + letter) && letter.length === 1;
+/** Whether the letter after this one is joined to it. */
+const isJoining = (letter: string | undefined) =>
+  letter === '\u0640' || (shapesOf.get(letter ?? '')?.length ?? 0) > 2;
+
 type Style = 0 | 1 | 2;
 interface Widths {
   readonly latin: readonly ReadonlyMap<string, number>[];
@@ -51,15 +58,23 @@ function widthIn(name: string, style: Style, text: string): number {
   const latin = own?.latin[style];
   const arabic = own?.arabic[style === 1 ? 1 : 0] ?? widthsOf.get('Arial')?.arabic[0] ?? [];
   let sum = 0;
-  const letters = Array.from(text);
+  // Marks take no room, and stand between the letters that join.
+  const letters = Array.from(text).filter((letter) => !/\p{M}|[\u200B-\u200F\u00AD]/u.test(letter));
   for (const [at, letter] of letters.entries()) {
-    if (/\p{M}|[\u200B-\u200F\u00AD]/u.test(letter)) continue;
+    const [before, next] = [letters[at - 1], letters[at + 1]];
+    // The two are one letter, whose width stands with the alef.
+    if (letter === LAM && isAlef(next)) continue;
+    const isAfterLam = before === LAM && isAlef(letter);
+    if (isAfterLam) {
+      const first = letters[at - 2];
+      const [alone = 0, end = alone] = shapesOf.get(LAM + letter) ?? [];
+      sum += arabic[isJoining(first) ? end : alone] ?? 500;
+      continue;
+    }
     const shapes = shapesOf.get(letter);
     const sign = signs.get(letter);
     if (shapes !== undefined) {
-      const next = letters.slice(at + 1).find((one) => !/\p{M}/u.test(one));
-      const before = letters.slice(0, at).findLast((one) => !/\p{M}/u.test(one));
-      const isJoined = before === '\u0640' || (shapesOf.get(before ?? '')?.length ?? 0) > 2;
+      const isJoined = isJoining(before);
       const goesOn = next === '\u0640' || (shapesOf.get(next ?? '')?.length ?? 0) > 1;
       const [alone = 0, end = alone, begin = alone, middle = end] = shapes;
       const shape = isJoined ? (goesOn ? middle : end) : goesOn ? begin : alone;

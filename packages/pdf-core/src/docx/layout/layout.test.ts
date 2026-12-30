@@ -19,6 +19,7 @@ import {
 } from '@pdf-tools/reading';
 import { arabicDocument, englishDocument, madePicture, makerOf, mixedDocument } from '../made.ts';
 import { checkDocx } from '../read/check.ts';
+import { arabicWidths } from './font-widths.ts';
 import { byScript, Fonts, knownFont } from './fonts.ts';
 import { fitOf, linesOf } from './fit.ts';
 import { writeLayoutDocx } from './write.ts';
@@ -694,6 +695,19 @@ describe('fonts', () => {
     expect(xml).toMatch(/<w:position w:val="8"\/><w:sz w:val="13"\/>.*?<w:t[^>]*>1</);
     expect(xml).toMatch(/<w:position w:val="-4"\/><w:sz w:val="13"\/>.*?<w:t[^>]*>2</);
     expect(xml.match(/<w:position /g)).toHaveLength(2);
+  });
+
+  test('lam and alef are one letter, and as wide as that', () => {
+    const fonts = new Fonts(documentOf([]));
+    const [plain] = arabicWidths.Arial;
+    const shape = (code: number) => Number(plain.split(' ')[code - 0xfe80]) / 100;
+    const wide = (text: string) => fonts.widthOf({ ...ar.run(text), size: 10 });
+    expect(wide('لا')).toBeCloseTo(shape(0xfefb));
+    // After a letter that joins, and with marks between the two.
+    expect(wide('بلا')).toBeCloseTo(shape(0xfe91) + shape(0xfefc));
+    expect(wide('ل\u064Eأ')).toBeCloseTo(shape(0xfef7));
+    // Three of them: the first lam is by itself.
+    expect(wide('للا')).toBeCloseTo(shape(0xfedf) + shape(0xfefc));
   });
 
   test('the digits of an Arabic text are measured by themselves', () => {
