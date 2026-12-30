@@ -70,6 +70,33 @@ Tests: `packages/pdf-core/src/docx/from-pdf.test.ts`, the golden cases `word-*`,
 
 Engine memory for 200 MB: 143 MB. Longest stall: 56 ms.
 
+## How alike the pages are
+
+The yardstick for the layout (S42). Word makes a PDF of each of our Word files, and page 1 is held against page 1 of the source, page 2 against page 2, and so on: `node scripts/word/layout.ts <folder>`, on a computer with Word, under the conditions of D-205. The files are the 56 public ones and four made ones (`fixtures/layouts.ts`): a table of benefits, a letter with a striped table, the same letter in Arabic, and a paper in two columns.
+
+**The one figure for the look of a page: of the ink that either page has, how much both have at the same place, in fields of 6 points.** 100 is the same picture, 0 is nothing in common. A page that Word does not have counts as an empty one. All others are shares of 100 too, and a page without such a thing is left out of the mean:
+
+| Figure | What it says |
+| --- | --- |
+| Words | those that both pages have, of the words of both |
+| Edges | words in the upper and lower tenth of the page that Word has there, too: headers and footers |
+| Places | of the words that both have, those within 12 points of their place |
+| Sizes, bold, serifs, colours | of the words that both have, those with the same size (give or take a tenth), and so on |
+| Shades, lines, pictures | the area that both cover, of the area that either covers |
+
+Before the layout was kept (S42, commit cb64bf4):
+
+| | Pages, PDF and Word | Look | Words | Edges | Places | Sizes | Bold | Serifs | Colours | Shades | Lines | Pictures |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Table of benefits | 5 and 4 | 6 | 37 | 0 | 1 | 100 | 100 | 100 | 98 | 0 | 0 | 3 |
+| Letter | 2 and 1 | 8 | 35 | 0 | 6 | 92 | 99 | 100 | 97 | 0 | 0 | 8 |
+| Letter in Arabic | 2 and 1 | 7 | 37 | 0 | 0 | 93 | 98 | 0 | 95 | 0 | 0 | 8 |
+| Paper | 2 and 2 | 19 | 96 | 13 | 7 | 98 | 99 | 0 | 100 | - | 11 | - |
+| 9 public files in Arabic | equal in 0 | 16 | 21 | 3 | 1 | 63 | 84 | 3 | 84 | 0 | 1 | 9 |
+| 46 others | equal in 3 | 14 | 31 | 4 | 1 | 88 | 96 | 25 | 97 | 0 | 1 | 7 |
+
+The words are few because they stand on other pages in Word, not because they are lost: the tool's own check counts those. One of the 56 files is only scans and gives no Word file.
+
 ## In Word
 
 Word may be opened by a script, as a test tool on a computer that has it (owner, S41): each file read-only, macros off, nothing saved by Word, no setting of it changed, Word closed afterwards.

@@ -20,9 +20,11 @@ import { alike, kinds, meanOf, missing, pagesOf, type Alike } from './alike.ts';
  * (docs/tools/pdf-to-word.md, "How alike the pages are"). Needs a computer with Word, under the conditions
  * of D-205. It waits while another run has Word open.
  *
- *   node scripts/word/layout.ts <folder> [--match=<part of a name>] [--made] [--public] [--against=<folder of an earlier run>]
+ *   node scripts/word/layout.ts <folder> [--match=<part of a name>] [--made] [--public] [--sample] [--against=<folder of an earlier run>]
  *
- * The folder keeps the Word files, the PDFs and "alike.json". "--made" takes the made files alone.
+ * The folder keeps the Word files, the PDFs and "alike.json". "--made" takes the made files alone, in 15 seconds.
+ * All public files take six minutes and a half. "--sample" takes every third of them under 2 MB, for the time of work. "--again" only
+ * prints what the folder holds.
  */
 const files = process.env.PUBLIC_FILES ?? path.resolve(import.meta.dirname, '../../public-files');
 const flag = (name: string) =>
@@ -145,7 +147,7 @@ const shown = (value: number | undefined) =>
 
 function table(results: readonly Result[], earlier: readonly Result[]): string {
   const [arabic, latin] = [
-    /ar-pdf|ar\d|p1ar|-ar-|M-618/i,
+    /constitution-ar|WHA7[56]|ca9692ar|cb4474ar|p1ar|M-618|wipo-pub-/,
     (one: Result) => !one.isMade && !arabic.test(one.name),
   ];
   const groups: [string, (one: Result) => boolean][] = [
@@ -179,6 +181,9 @@ function table(results: readonly Result[], earlier: readonly Result[]): string {
   ].join('\n');
 }
 
+const resultsIn = (of: string) =>
+  JSON.parse(readFileSync(path.join(of, 'alike.json'), 'utf8')) as Result[];
+
 const [folderSaid = ''] = process.argv.slice(2);
 if (folderSaid === '' || folderSaid.startsWith('--')) throw new Error('Say a folder');
 const folder = path.resolve(folderSaid);
@@ -188,7 +193,8 @@ if (one !== undefined) {
   const result =
     flag('step') === 'convert' ? await convert(source, folder) : compare(source, folder);
   console.log(`>${JSON.stringify(result)}`);
-} else {
+} else if (has('again')) console.log(table(resultsIn(folder), []));
+else {
   const match = flag('match') ?? '';
   const sources: Source[] = [
     ...(has('public') ? [] : Object.keys(layouts).map((name) => ({ name, isMade: true, size: 1 }))),
@@ -201,7 +207,9 @@ if (one !== undefined) {
             isMade: false,
             size: statSync(path.join(files, name)).size,
           }))),
-  ].filter(({ name }) => name.includes(match));
+  ]
+    .filter(({ name }) => name.includes(match))
+    .filter(({ size }, at) => !has('sample') || size === 1 || (at % 3 === 0 && size < 2 ** 21));
   // Those of an earlier run in the same folder would be taken for new ones.
   for (const part of ['docx', 'pdf']) {
     const own = path.join(folder, part);
@@ -219,9 +227,7 @@ if (one !== undefined) {
   const earlier =
     against === undefined
       ? []
-      : (JSON.parse(readFileSync(path.join(against, 'alike.json'), 'utf8')) as Result[]).filter(
-          ({ name }) => results.some((own) => own.name === name),
-        );
+      : resultsIn(against).filter(({ name }) => results.some((own) => own.name === name));
   console.log(table(results, earlier));
   if (none.length > 0) console.log(`No Word file, or none that Word exported: ${none.join(', ')}`);
 }
