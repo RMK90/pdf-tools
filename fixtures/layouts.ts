@@ -111,7 +111,7 @@ class Sheets {
       ? `<${this.#signs(text, font)
           .map(({ sign }) => sign.toString(16).padStart(4, '0'))
           .join('')}>`
-      : `(${text.replace(/[\\()]/g, '\\$&')})`;
+      : `(${text.replace(/[\\()]/g, '\\$&').replaceAll('•', '\\225')})`;
     this.put(
       `BT ${colour.map(n).join(' ')} rg /${font} ${n(size)} Tf ${n(room)} Tw ${n(left)} ${n(HEIGHT - y)} Td ${shown} Tj ET`,
       page,
@@ -326,7 +326,7 @@ function benefitsPdf(): Uint8Array<ArrayBuffer> {
   y += 20;
   for (const [at, item] of conditions.entries()) {
     say(typeof item === 'string' ? item : item.text, left, `${String(at + 1)}.`);
-    if (typeof item !== 'string') for (const inner of item.inner) say(inner, left + 16, '\x95');
+    if (typeof item !== 'string') for (const inner of item.inner) say(inner, left + 16, '•');
   }
   y += 40;
   const style: Style = { size: 9 };

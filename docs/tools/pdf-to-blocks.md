@@ -120,7 +120,7 @@ Every letter of a page is in a block or in `leftOut`, but for the second drawing
 
 ## How right it is
 
-`truth.json` was written by a model from pictures of the pages. **It is not yet checked by a person**: the page for that is made (S40). The nine paragraphs behind the words that are right are checked, but for three that wait for a second look.
+`truth.json` was written by a model from pictures of the pages. **It is not yet checked by a person**: the page for that is made (S40). The nine paragraphs behind the words that are right are all checked by the owner.
 
 The 20 files of the study, beside its prototype with tags first. The rules were made with these files, so this is the best case:
 

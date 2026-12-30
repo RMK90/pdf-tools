@@ -112,7 +112,7 @@
         842
       ],
       "rotation": 0,
-      "text": "Conditions\n\n1. Cover begins on the first day of the month after the application came in.\n\n2. These need a yes from us before they begin:\n\nÂ• a stay in a hospital that is planned,\n\nÂ• treatment outside of the country in which the person lives, unless it cannot wait,\n\nÂ• any treatment that is likely to cost more than 2,000.\n\n3. A bill reaches us within 90 days after the treatment, with the name of the doctor and the day.\n\n4. We do not pay for:\n\nÂ• treatment that only changes how somebody looks,\n\nÂ• medicines without a prescription.\n\nSignature: ______________________________    Date: ________________\n\nPage 5",
+      "text": "Conditions\n\n1. Cover begins on the first day of the month after the application came in.\n\n2. These need a yes from us before they begin:\n\n•\na stay in a hospital that is planned,\n\n•\ntreatment outside of the country in which the person lives, unless it cannot wait,\n\n•\nany treatment that is likely to cost more than 2,000.\n\n3. A bill reaches us within 90 days after the treatment, with the name of the doctor and the day.\n\n4. We do not pay for:\n\n•\ntreatment that only changes how somebody looks,\n\n•\nmedicines without a prescription.\n\nSignature: ______________________________    Date: ________________\n\nPage 5",
       "links": {
         "internal": 0,
         "external": 0
@@ -208,13 +208,13 @@
     "heading 2 | ltr start | *Conditions* @ 56 80 124 95, in 0 0 0, down 0, 1 x 15",
     "item 0 | ltr | 1. decimal 1 | Cover begins on the first day of the month after the application came in. @ 56 105 321 114, in 0 0 0, down 9.7, 1 x 9.2, text 12",
     "item 0 | ltr | 2. decimal 2 | These need a yes from us before they begin: @ 56 118 227 127, in 0 0 0, down 3.8, 1 x 9.2, text 12",
-    "paragraph | ltr start | Â• a stay in a hospital that is planned, @ 72 131 207 140, in 16 0 0, down 3.8, 1 x 9.2",
-    "paragraph | ltr start | Â• treatment outside of the country in which the person lives, unless it cannot wait, @ 72 144 365 153, in 16 0 0, down 3.8, 1 x 9.2",
-    "paragraph | ltr start | Â• any treatment that is likely to cost more than 2,000. @ 72 157 265 166, in 16 0 0, down 3.8, 1 x 9.2",
+    "item 1 | ltr | • | a stay in a hospital that is planned, @ 72 131 207 140, in 16 0 0, down 3.8, 1 x 9.2, text 28",
+    "item 1 | ltr | • | treatment outside of the country in which the person lives, unless it cannot wait, @ 72 144 365 153, in 16 0 0, down 3.8, 1 x 9.2, text 28",
+    "item 1 | ltr | • | any treatment that is likely to cost more than 2,000. @ 72 157 265 166, in 16 0 0, down 3.8, 1 x 9.2, text 28",
     "item 0 | ltr | 3. decimal 3 | A bill reaches us within 90 days after the treatment, with the name of the doctor and the day. @ 56 170 394 179, in 0 0 0, down 3.8, 1 x 9.2, text 12",
     "item 0 | ltr | 4. decimal 4 | We do not pay for: @ 56 183 133 192, in 0 0 0, down 3.8, 1 x 9.2, text 12",
-    "paragraph | ltr start | Â• treatment that only changes how somebody looks, @ 72 196 262 205, in 16 0 0, down 3.8, 1 x 9.2",
-    "paragraph | ltr start | Â• medicines without a prescription. @ 72 209 200 218, in 16 0 0, down 3.8, 1 x 9.2",
+    "item 1 | ltr | • | treatment that only changes how somebody looks, @ 72 196 262 205, in 16 0 0, down 3.8, 1 x 9.2, text 28",
+    "item 1 | ltr | • | medicines without a prescription. @ 72 209 200 218, in 16 0 0, down 3.8, 1 x 9.2, text 28",
     "paragraph | ltr start | Signature: \t\tDate: \t @ 56 261 364 271, in 0 0 0, down 42.9, 1 x 10.4, tab 193.6 start_, tab 203.7 start, tab 307.7 start_",
     "picture 0 | image/png | 300 x 100",
     "header 0 | 56 28 539 64",
@@ -224,6 +224,6 @@
     "rule | 56 794 539 794 | 1f4f78",
     "paragraph | ltr end | Page |{page 2} @ 515 799 539 808, in 0 0 0, down 5.1, 1 x 8.6",
     "font 0 | Helvetica-Bold | 25 letters",
-    "font 1 | Helvetica | 56 letters"
+    "font 1 | Helvetica | 55 letters"
   ]
 }

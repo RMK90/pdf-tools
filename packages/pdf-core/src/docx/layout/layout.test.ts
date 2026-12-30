@@ -392,7 +392,9 @@ describe('headers and footers', () => {
     );
     expect(checkDocx(bytes, other).map(({ page: own }) => own)).toEqual([2]);
     const without = pages.map((own, number) => (number === 3 ? { ...own, text: 'Three' } : own));
-    expect(checkDocx(bytes, without)).toEqual([{ page: 3, missing: 0, added: 7, wrongNumbers: 0 }]);
+    expect(checkDocx(bytes, without)).toEqual([
+      { page: 3, missing: 0, added: 7, wrongNumbers: 0, tables: 0 },
+    ]);
   });
 
   test('a number at the side has room for more digits than it has on its first page', () => {

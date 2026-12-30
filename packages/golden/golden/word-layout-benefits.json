@@ -112,7 +112,7 @@
         842
       ],
       "rotation": 0,
-      "text": "Conditions\n\n1. Cover begins on the first day of the month after the application came in.\n\n2. These need a yes from us before they begin:\n\nÂ• a stay in a hospital that is planned,\n\nÂ• treatment outside of the country in which the person lives, unless it cannot wait,\n\nÂ• any treatment that is likely to cost more than 2,000.\n\n3. A bill reaches us within 90 days after the treatment, with the name of the doctor and the day.\n\n4. We do not pay for:\n\nÂ• treatment that only changes how somebody looks,\n\nÂ• medicines without a prescription.\n\nSignature: ______________________________    Date: ________________\n\nPage 5",
+      "text": "Conditions\n\n1. Cover begins on the first day of the month after the application came in.\n\n2. These need a yes from us before they begin:\n\n•\na stay in a hospital that is planned,\n\n•\ntreatment outside of the country in which the person lives, unless it cannot wait,\n\n•\nany treatment that is likely to cost more than 2,000.\n\n3. A bill reaches us within 90 days after the treatment, with the name of the doctor and the day.\n\n4. We do not pay for:\n\n•\ntreatment that only changes how somebody looks,\n\n•\nmedicines without a prescription.\n\nSignature: ______________________________    Date: ________________\n\nPage 5",
       "links": {
         "internal": 0,
         "external": 0
@@ -250,13 +250,13 @@
     "Conditions",
     "1. | Cover begins on the first day of the month after the application came in.",
     "2. | These need a yes from us before they begin:",
-    "Â• a stay in a hospital that is planned,",
-    "Â• treatment outside of the country in which the person lives, unless it cannot wait,",
-    "Â• any treatment that is likely to cost more than 2,000.",
+    "• | a stay in a hospital that is planned,",
+    "• | treatment outside of the country in which the person lives, unless it cannot wait,",
+    "• | any treatment that is likely to cost more than 2,000.",
     "3. | A bill reaches us within 90 days after the treatment, with the name of the doctor and the day.",
     "4. | We do not pay for:",
-    "Â• treatment that only changes how somebody looks,",
-    "Â• medicines without a prescription.",
+    "• | treatment that only changes how somebody looks,",
+    "• | medicines without a prescription.",
     "Signature: \t\tDate: \t"
   ]
 }
