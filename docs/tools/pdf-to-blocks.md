@@ -136,3 +136,11 @@ The first writes the blocks of every file into the folder and counts letters, in
 - The brackets ﴾ and ﴿ come as round ones.
 - Some Arabic words come without the space between them: 57 of `cb4474ar` have fifteen letters or more (167 before S40). Most of these are now two texts that lie over each other.
 - Notes at the foot of a page are paragraphs at its end.
+
+## Tags that leave out a span
+
+Found in S41, not corrected. It touches PDF to Word, which is public, and PDF to Excel.
+
+- Some programs write a heading over three columns as one cell and do not say `ColSpan`. The reader believes the tags and fills such a row from its first column on, so the headings stand over the wrong columns. Of 728 tagged tables in the public files 33 have rows that are too short without a word about it, and in 8 of them it is a first row with several headings. Four of these are in WHO A76/4 (page 59 is the clearest).
+- Labels that stand upright in a table whose text is level count as text in the margin and are left out. No result names them.
+- Not tried yet: where a row is too short and no span is stated, take the places of the cells and the lines of the table instead. And name the page when text inside a table was left out.
