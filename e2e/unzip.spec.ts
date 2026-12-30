@@ -79,13 +79,17 @@ for (const locale of written) {
       async operate() {
         await press(ui.start);
         await expect(ui.done).toBeFocused(WORK);
-        const saved = await saveAll(page, ui, 3);
-        expect(saved.map(([name]) => name).toSorted()).toEqual(
-          (isArabic
-            ? ['خطاب.txt', 'أسعار 2026.csv', 'start.exe']
-            : ['letter.txt', 'prices 2026.csv', 'start.exe']
-          ).toSorted(),
+        const names = isArabic
+          ? ['خطاب.txt', 'أسعار 2026.csv', 'start.exe']
+          : ['letter.txt', 'prices 2026.csv', 'start.exe'];
+        const offered = await ui.taken.evaluateAll((links) =>
+          links.map((link) => (link as HTMLAnchorElement).download),
         );
+        expect(offered.toSorted()).toEqual(names.toSorted());
+        const saved = await saveAll(page, ui, 3);
+        // WebKit on Linux writes a space in the name of a download as "_".
+        const spaced = (name = '') => name.replaceAll('_', ' ');
+        expect(saved.map(([name]) => spaced(name)).toSorted()).toEqual(names.toSorted());
         expect(saved.map(([, text]) => text)).toContain('a;1\nb;2\n');
       },
     });
