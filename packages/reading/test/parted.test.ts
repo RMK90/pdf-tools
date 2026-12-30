@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { readPage, textOf } from '../src/index.ts';
 import { line, page, texts } from './pages.ts';
-import { lettersFrom } from './seen.ts';
+import { lettersFrom, mirrored } from './seen.ts';
 
 /** Lines of one paragraph, as long as each other but for the last. */
 const paragraph = (...lines: string[]) =>
@@ -134,6 +134,49 @@ describe('signs that a file names otherwise than they look', () => {
     };
     for (const text of ['2010 2011 2012', 'Key = 2b 7e 15 16 28 ae', 'Round Key'])
       expect(typed(text)).toBe(text);
+  });
+
+  test.each([
+    ['Latin', 'rules for carrying ou|t of it', 'rules for carrying out of it'],
+    ['Arabic', mirrored('الطريقة التي سيتسي|تخدم بها هنا'), 'الطريقة التي سيتسيتخدم بها هنا'],
+  ])(
+    'a written space with far less room than the others of its line parts no word: %s',
+    (...of) => {
+      const [, seen, text] = of;
+      let left = 50;
+      // "|" is a space of the file, of which the page shows a little, as beside a letter set apart.
+      const letters = lettersFrom(seen.replace('|', ' ')).map((own, at) => {
+        const room = seen[at] === '|' ? 0.7 : own.text === ' ' ? 3 : 5;
+        const letter = { ...own, left, right: left + (own.text === ' ' ? 3 : 5) };
+        left += room;
+        return letter;
+      });
+      expect(textOf(readPage(letters))).toBe(text);
+    },
+  );
+
+  test('a narrow space parts words that are only set a little closer, and signs', () => {
+    const read = (seen: string, narrow: number) => {
+      let left = 50;
+      const letters = lettersFrom(seen.replace('|', ' ')).map((own, at) => {
+        const letter = { ...own, left, right: left + (own.text === ' ' ? 3 : 5) };
+        left += seen[at] === '|' ? narrow : own.text === ' ' ? 3 : 5;
+        return letter;
+      });
+      return textOf(readPage(letters));
+    };
+    expect(read('it shall be|fixed by the Court', 0.9)).toBe('it shall be fixed by the Court');
+    expect(read('see the notes 67,|68 of this', 0.6)).toBe('see the notes 67, 68 of this');
+  });
+
+  test('where all spaces of a line have little room, they part its words', () => {
+    let left = 50;
+    const letters = lettersFrom('Court may provide for one').map((own) => {
+      const letter = { ...own, left, right: left + (own.text === ' ' ? 3 : 5) };
+      left += own.text === ' ' ? 0.8 : 5;
+      return letter;
+    });
+    expect(textOf(readPage(letters))).toBe('Court may provide for one');
   });
 
   test('a space of the file parts two words that stand near each other', () => {
