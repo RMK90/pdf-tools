@@ -73,7 +73,7 @@ What the check does not see: a table that was not found, a cell in the wrong col
 
 - **Tables without lines** are found where the file has tags, or where they have three rows of figures (`docs/tools/pdf-to-blocks.md`, "Tables"). A table of words without lines is named as "looked like a table" at best. A page with fields gets no tables by their places.
 - **A chart with a grid of lines** can be read as a table (EIA outlook, ECB report p. 125). The page says so.
-- **A table can be found in part.** In WHO EB144/5 p. 17, the head of table 4 is found and its rows are not, and table 3 has lost the first row of its head. Shaded rows without lines do that. Nothing names it.
+- **A table can come apart.** On p. 17 of WHO EB144/5, table 3 has lost the first row of its head, and table 4 became two sheets, its head and its rows. In that head, "٢٠١٦" stands in two cells. Nothing names it, since every cell is as the reader found it.
 - **Numbers of notes in the size of the text**: "2019" with a note 4 before it is "42019". The check catches it where the places show it.
 - **A long table of whole thousands** stays text where nothing in it decides: most of the open cells below are the tax table of IRS Publication 17.
 - An Excel file has no password, also when the PDF needed one to open. The page says so.
@@ -86,8 +86,20 @@ A test holds what the texts never say, in every language: all tables, exact, acc
 
 All 56 public files and the 7 of `arabic-tables`, 4,764 pages, with `node scripts/public-files/excel.ts`, and `--rows` for whole pages:
 
-@@TABLE@@
+| | Tables | Whole pages |
+| --- | --- | --- |
+| Files with an Excel file, of 63 | 35 | 62 (the other holds only scans) |
+| Sheets | 1,309 | 4,718 |
+| Cells that are numbers or dates | 85,985 | 128,233 |
+| Cells with a digit that stayed text, without rows of the head | 23,900 | 100,187 |
+| Pages that the check names | 6 | 99 |
 
-@@REST@@
+With "Tables", 161 pages had something that looked like a table and was left out.
+
+- **The six pages** all differ by numbers alone, which then became text: numbers of two cells that touch (EB144/5 p. 24), numbers broken over two lines (FAO ca9692ar p. 51), and charts read as tables (ECB p. 125, EIA p. 24 and 26). Of the 99, most are appendices of the FAO reports, where the number of a note touches a year.
+- **What stayed text:** about 11,100 cells such as `1,403` or `26,150`, in tables where nothing decides. 10,700 of them are in the tax table of IRS Publication 17. The rest is `>0.1`, ranges, codes, years in heads, and Arabic files that mix two kinds of digits in one number.
+- **Read by hand:** 60 cells that became numbers and 60 without letters that stayed text, in two draws spread over the files, each with its row and column, and seven of the numbers on a picture of the page. No number was wrong. Of the texts, 12 are numbers to a person: 7 with a sign that is open, and the others with two kinds of digits. The first draw led to two rules, `٤٦٣٬٧` and the bold first row.
+- **Eight Arabic tables**, held cell by cell against `scripts/spikes/word/tables/truth.json` with `PDF_TOOLS_EXCEL=<folder> node scripts/spikes/word/tables/score.ts`: 1,157 of 1,404 cells are right, and five of eight have the right rows and columns. 208 of the missing cells are one table (`oman-trade`), which the reader takes apart. No person has checked this truth, and no page of the site quotes it.
+- `openpyxl` 3.1.5 opens all 97 files, and finds no formula. No file was opened in Excel yet.
 
 Tests: `packages/pdf-core/src/xlsx/`, the golden cases `excel-*`, `e2e/pdf-to-excel.spec.ts`. The file for all of them: `fixtures/excel.ts`. Timing: `pnpm bench:tools pdf-to-excel`, with whole pages, which gives the most cells. No time was taken yet.
