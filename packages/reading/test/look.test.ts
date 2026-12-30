@@ -327,6 +327,15 @@ describe('tags', () => {
     expect(document.pages[0]?.source).toBe('places');
   });
 
+  test('a text at the foot that stands before all others counts for each of them', () => {
+    const rows = Array.from({ length: 8 }, (_, at) => line('kkkk llll mmmm', 200 + at * 30));
+    const foot = line('nnnn oooo', 460);
+    const tags = tag('Document', ...[foot, ...rows].map((letters) => tag('P', place(letters))));
+    const document = read(page([...foot, ...rows.flat()], [], { tags }));
+    expect(document.pages[0]?.source).toBe('places');
+    expect(blocksOf(document).map(textOfBlock).at(-1)).toBe('nnnn oooo');
+  });
+
   test('that go down the page three times side by side are columns, as in an index', () => {
     // Its entries reach so far that no room is left all the way down, which is what the places go by.
     const column = (from: number) =>

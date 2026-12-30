@@ -77,6 +77,8 @@ Some files draw a text twice, a little apart, to make it bold or give it a shado
 - PNG if it has holes or at most 256 colours, otherwise JPEG at 92. The same picture is kept once.
 - Left out: pictures under 12 points, and one that covers half of the page or more with 100 letters or more on it. With fewer it is a scan with a stamp, and stays.
 - Charts that are drawn with lines are no pictures. Only their words come.
+- **A picture keeps its holes**, from a mask as well as from a stencil. Until S42 both had a black ground, in the public tool too: the engine makes a ground opaque when it is given a value to clear with, and leaves the mask to whoever draws. Compared on 71 files (56 public ones, 7 with Arabic tables, 8 made ones), text and places are the same to the letter. 311 pictures in 19 files changed, 150 in 5 files are gone, which their mask hides whole and which were black boxes over the text before, and 28 faint shades in one file came back.
+- A stencil is drawn in black, whatever its colour on the page: the engine does not say it here. A shadow that a file has as a picture of its own stays one.
 
 ## No letter goes unsaid
 

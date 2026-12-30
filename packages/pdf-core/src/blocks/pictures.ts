@@ -16,20 +16,10 @@ export class PictureStore {
   readonly #mu: typeof mupdf;
 
   readonly #putAside: ((picture: number, bytes: Uint8Array) => void) | undefined;
-  readonly #keepsHoles: boolean;
 
-  /**
-   * With holes, a picture shows the page where its mask or its stencil has none of it. Without, as before the
-   * layout, such a place is black: that is a fault, kept until the text alone may change too.
-   */
-  constructor(
-    mu: typeof mupdf,
-    putAside?: (picture: number, bytes: Uint8Array) => void,
-    keepsHoles = false,
-  ) {
+  constructor(mu: typeof mupdf, putAside?: (picture: number, bytes: Uint8Array) => void) {
     this.#mu = mu;
     this.#putAside = putAside;
-    this.#keepsHoles = keepsHoles;
   }
 
   /** The part of a picture that is in the box, turned as it is on the page. Undefined if it cannot be drawn. */
@@ -62,9 +52,9 @@ export class PictureStore {
     const hasHoles = isMask || mask !== null;
     const pixmap = new mu.Pixmap(mu.ColorSpace.DeviceRGB, [0, 0, width, height], hasHoles);
     try {
-      // With a value the engine makes the ground opaque, whatever the value is.
-      if (hasHoles && this.#keepsHoles) pixmap.clear();
-      else pixmap.clear(hasHoles ? 0 : 255);
+      // With a value, also with 0, the engine makes the ground opaque.
+      if (hasHoles) pixmap.clear();
+      else pixmap.clear(255);
       const toPixels = mu.Matrix.concat(transform, [
         width / (right - left),
         0,
@@ -78,16 +68,15 @@ export class PictureStore {
         if (isMask) device.fillImageMask(image, toPixels, mu.ColorSpace.DeviceGray, [0], 1);
         else {
           // The engine leaves the mask of a picture to whoever draws it.
-          const clip = this.#keepsHoles ? mask : null;
-          if (clip !== null) device.clipImageMask(clip, toPixels);
+          if (mask !== null) device.clipImageMask(mask, toPixels);
           device.fillImage(image, toPixels, 1);
-          if (clip !== null) device.popClip();
+          if (mask !== null) device.popClip();
         }
         device.close();
       } finally {
         device.destroy();
       }
-      if (hasHoles && isEmpty(pixmap, this.#keepsHoles)) return undefined;
+      if (hasHoles && isEmpty(pixmap)) return undefined;
       const isPng = hasHoles || hasFewColours(pixmap);
       const bytes = isPng ? pixmap.asPNG() : pixmap.asJPEG(QUALITY);
       return {
@@ -119,9 +108,9 @@ function dotsPerPoint(image: mupdf.Image, [a, b, c, d]: mupdf.Matrix): [number, 
   return [both, both];
 }
 
-function isEmpty(pixmap: mupdf.Pixmap, keepsHoles: boolean): boolean {
+function isEmpty(pixmap: mupdf.Pixmap): boolean {
   // The components have the cover among them.
-  const by = pixmap.getNumberOfComponents() + (keepsHoles ? 0 : pixmap.getAlpha());
+  const by = pixmap.getNumberOfComponents();
   const pixels = pixmap.getPixels();
   for (let at = by - 1; at < pixels.length; at += by) if (pixels[at] !== 0) return false;
   return true;

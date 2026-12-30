@@ -49,11 +49,56 @@ describe('tags', () => {
 });
 
 describe('pictures', () => {
-  test('one with holes keeps them, as PNG', () => {
+  /** How much of the page each dot down the first column of a picture covers. */
+  function coverOf(bytes: Uint8Array): number[] {
+    const { pixels } = pictureOf(bytes);
+    // The engine counts the cover among the components.
+    const [by, stride] = [pixels.getNumberOfComponents(), pixels.getStride()];
+    const all = pixels.getPixels();
+    return Array.from({ length: pixels.getHeight() }, (_, y) => all[y * stride + by - 1] ?? 0);
+  }
+  /** A page with one picture of eight by eight dots. */
+  function onePicture(entries: string, data: Uint8Array, more?: (pdf: PdfBuilder) => string) {
+    const pdf = new PdfBuilder();
+    const mask = more?.(pdf) ?? '';
+    const image = pdf.add(
+      `/Type /XObject /Subtype /Image /Width 8 /Height 8 ${entries} ${mask}`,
+      data,
+    );
+    pdf.addPage({ images: `/Im ${image}`, content: 'q 200 0 0 200 50 400 cm /Im Do Q' });
+    return [...read(pdf.build()).pictures.values()];
+  }
+  const rows = (top: number, bottom: number) =>
+    Uint8Array.from({ length: 8 }, (_, y) => (y < 4 ? top : bottom));
+
+  test('one with a soft mask is as clear as the mask says, as PNG', () => {
     const { pictures } = read(imagesPdf());
     expect(pictures.size).toBe(4);
     const holed = [...pictures.values()].filter(({ bytes }) => pictureOf(bytes).pixels.getAlpha());
     expect(holed.map(({ type }) => type)).toEqual(['image/png']);
+    const cover = coverOf(holed[0]?.bytes ?? new Uint8Array());
+    // Its mask goes from full at the top to half at the foot.
+    expect(cover[0]).toBeGreaterThan(250);
+    expect(cover.at(-1)).toBeLessThan(135);
+  });
+
+  test('one drawn through a stencil shows the page where nothing is drawn', () => {
+    const [picture] = onePicture('/ImageMask true /BitsPerComponent 1', rows(0, 255));
+    const cover = coverOf(picture?.bytes ?? new Uint8Array());
+    expect(cover[0]).toBeGreaterThan(250);
+    expect(cover.at(-1)).toBe(0);
+  });
+
+  test('one that its mask hides whole is not on the page, and so in no file', () => {
+    const grey = new Uint8Array(64).fill(90);
+    const entries = '/ColorSpace /DeviceGray /BitsPerComponent 8';
+    const masked = (value: number) =>
+      onePicture(entries, grey, (pdf) => {
+        const data = new Uint8Array(64).fill(value);
+        return `/SMask ${pdf.add(`/Type /XObject /Subtype /Image /Width 8 /Height 8 ${entries}`, data)}`;
+      });
+    expect(masked(255)).toHaveLength(1);
+    expect(masked(0)).toHaveLength(0);
   });
 
   test('a photograph is a JPEG, a drawing with few colours a PNG, both with every dot', () => {
