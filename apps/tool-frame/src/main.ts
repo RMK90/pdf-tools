@@ -49,10 +49,13 @@ function placeOfTool(): Element {
 type Scan = ReturnType<typeof import('./scan/index.ts').startScan>;
 type WordScan = ReturnType<typeof import('./scan/word.ts').startWordScan>;
 
+type Excel = ReturnType<typeof import('./excel/index.ts').startExcel>;
+
 /** Which page of the tool it is, as the shell says. */
 type Page = Pick<InitMessage, 'variant' | 'perf'> & {
   readonly idPhoto?: IdPhotoMode | undefined;
   readonly scan?: Scan | undefined;
+  readonly excel?: Excel | undefined;
   readonly wordScan?: WordScan | undefined;
 };
 
@@ -102,6 +105,13 @@ async function scanOf({ id, run }: FrameTool, language: Language): Promise<Scan 
   return startScan(locale, textOf(language, id).labels, all);
 }
 
+/** For the tool that makes Excel files. Nothing of it is in a build without that tool. */
+async function excelOf({ id, run }: FrameTool, language: Language): Promise<Excel | undefined> {
+  if (!__EXCEL__ || run.operation !== 'pdf-to-excel') return undefined;
+  const { startExcel } = await import('./excel/index.ts');
+  return startExcel(language.locale, textOf(language, id).labels);
+}
+
 /** For the tool that writes Word files, in a build that can read scans first. */
 async function wordScanOf(
   { id, scans = [] }: FrameTool,
@@ -124,18 +134,20 @@ async function wordScanOf(
 }
 
 /** The work of a tool, whose code may have come with the rest of it. */
-function operationOf({ run: { operation } }: FrameTool, scan: Scan | undefined) {
-  const operate = operation === 'ocr' ? scan?.setup.operate : operations[operation];
-  if (operate === undefined) throw new Error('The tool that reads scans was not loaded');
+function operationOf({ run: { operation } }: FrameTool, { scan, excel }: Page) {
+  const operate =
+    operation === 'ocr'
+      ? scan?.setup.operate
+      : operation === 'pdf-to-excel'
+        ? excel?.setup.operate
+        : operations[operation];
+  if (operate === undefined) throw new Error('The code of the tool was not loaded');
   return operate;
 }
 
 /** Shows a tool in the frame. */
-function show(
-  page: FrameTool,
-  language: Language,
-  { variant, perf, idPhoto, scan, wordScan }: Page,
-): Workspace {
+function show(page: FrameTool, language: Language, own: Page): Workspace {
+  const { variant, perf, idPhoto, scan, excel, wordScan } = own;
   const { locale } = language;
   const next = variant === undefined ? undefined : page.idPhotos?.[variant]?.next;
   const tool = idPhoto === undefined || next === undefined ? page : { ...page, next };
@@ -161,8 +173,9 @@ function show(
         : undefined,
     maxBytes,
     startEngine: () => (session = startEngine(engineFor(tool.run))),
-    operate: operationOf(tool, scan),
+    operate: operationOf(tool, own),
     ...scan?.setup,
+    ...excel?.setup,
     ...wordScan?.setup,
     ...(takesPictures(tool) ? { readPicture: look } : {}),
   });
@@ -206,6 +219,7 @@ function show(
     },
     idPhoto,
     scan: scan?.mode,
+    excel: excel?.mode,
     wordScan: wordScan?.mode,
   });
   shown = workspace;
@@ -268,8 +282,9 @@ function waitForShell(): void {
         const language = { locale, texts };
         const idPhoto = await idPhotoOf(tool, language, message.variant);
         const scan = await scanOf(tool, language);
+        const excel = await excelOf(tool, language);
         const wordScan = await wordScanOf(tool, language, message.variant);
-        start(tool, language, { ...message, idPhoto, scan, wordScan });
+        start(tool, language, { ...message, idPhoto, scan, excel, wordScan });
       });
     },
   });
@@ -307,13 +322,20 @@ function goOn(
   const root = placeOfTool();
   unmountTool(root);
   tellShell({ type: 'open', tool: id });
-  const begin = (scan?: Scan) => {
-    const next = start(tool, language, { scan });
+  const begin = (own: Pick<Page, 'scan' | 'excel'> = {}) => {
+    const next = start(tool, language, own);
     if (tool.run.recognises !== true) next.add(files);
     // The button that was clicked is gone.
     root.querySelector<HTMLElement>('input[type=file]')?.focus();
   };
-  if (tool.run.recognises === true) void scanOf(tool, language).then(begin);
+  if (tool.run.recognises === true)
+    void scanOf(tool, language).then((scan) => {
+      begin({ scan });
+    });
+  else if (tool.run.operation === 'pdf-to-excel')
+    void excelOf(tool, language).then((excel) => {
+      begin({ excel });
+    });
   else begin();
 }
 

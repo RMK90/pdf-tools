@@ -7,6 +7,7 @@ import type { ArabicReport, RepairedArabic } from './repair-arabic/report.ts';
 import type { TextLayer, TextState } from './text-layer/report.ts';
 import type { ErrorCode } from '@pdf-tools/frame-protocol';
 import type { WordFile, WordLook } from './docx/report.ts';
+import type { ExcelFile, ExcelLook, ExcelWish } from './xlsx/report.ts';
 import type { Forbidden } from './protection.ts';
 import type { SizedParts } from './parts-by-size.ts';
 import type { PictureLayout, PicturePixels } from './pictures/index.ts';
@@ -264,6 +265,14 @@ export interface Engine {
     recognised?: readonly RecognisedPage[],
     onProgress?: OnProgress,
   ) => Promise<WordFile>;
+  /** On which pages tables are, for about so many milliseconds. Each call goes on where the last ended. */
+  readonly lookForTables: (id: DocumentId, time: number, onProgress?: OnProgress) => ExcelLook;
+  /** An Excel file with the tables, or with all lines, which was checked against the pages. */
+  readonly toExcel: (
+    id: DocumentId,
+    wish: ExcelWish,
+    onProgress?: OnProgress,
+  ) => Promise<ExcelFile>;
   /** Finds what is different between two versions of a document. */
   readonly compare: (before: DocumentId, after: DocumentId, onProgress?: OnProgress) => Comparison;
   readonly pageCount: (id: DocumentId) => number;

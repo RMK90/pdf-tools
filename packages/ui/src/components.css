@@ -1787,7 +1787,8 @@ html:has(.files-sheet[open]) {
   justify-items: start;
 }
 /* Under the words of its row, behind the line beside them. */
-.word-rows .word-way {
+.word-rows .word-way,
+.word-rows + .word-way {
   padding-inline-start: calc(var(--space-2) + 4px);
 }
 

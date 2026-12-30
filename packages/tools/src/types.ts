@@ -49,6 +49,7 @@ export interface ToolRunner {
     | 'inspect'
     | 'repair-arabic'
     | 'pdf-to-word'
+    | 'pdf-to-excel'
     | 'ocr';
   /**
    * Shows one page at a time, large, also beside what the pages do not show: to put signatures or text on it, to fill in its form, to see what the
@@ -64,7 +65,8 @@ export interface ToolRunner {
     | 'redact'
     | 'inspect'
     | 'letters'
-    | 'word';
+    | 'word'
+    | 'tables';
   /** Shows what the file says about itself, to be changed. */
   readonly editsProperties?: true;
   /** Shows the picture that was chosen, with a box around the part that stays. */

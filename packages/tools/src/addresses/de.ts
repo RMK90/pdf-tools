@@ -58,6 +58,7 @@ export const de: Addresses = {
   'pdf-to-text': 'pdf-in-text',
   'pdf-to-word': 'pdf-in-word',
   'pdf-to-word/scan': 'gescannte-pdf-in-word',
+  'pdf-to-excel': 'pdf-in-excel',
   ocr: 'pdf-durchsuchbar-machen',
   compare: 'pdf-vergleichen',
   'crop-image': 'bild-zuschneiden',

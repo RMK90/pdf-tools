@@ -291,6 +291,18 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
       if (outcome !== 'done') throw new Error(`No Word file: ${outcome}`);
     },
   },
+  // Whole pages: every line a row, which is the most cells that a file can give.
+  'pdf-to-excel': {
+    files: whole,
+    prepare: (frame) => frame.locator('input[value=rows]').check(),
+    engine: async (engine, [file]) => {
+      if (file === undefined) throw new Error('No file');
+      const id = engine.open(file);
+      while (!engine.lookForTables(id, 250).isDone);
+      const { outcome } = await engine.toExcel(id, { what: 'rows', name: 'Page {page}' });
+      if (outcome !== 'done') throw new Error(`No Excel file: ${outcome}`);
+    },
+  },
   ocr: scanned,
   // The same pages and then the Word file, with its check.
   'pdf-to-word/scan': {

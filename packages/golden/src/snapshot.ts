@@ -48,6 +48,8 @@ export interface PdfSnapshot {
   readonly blocks?: readonly string[];
   /** What a Word file of the first input does not have, and its text, in the cases that make one. */
   readonly word?: readonly string[];
+  /** The same of an Excel file. */
+  readonly excel?: readonly string[];
 }
 
 export function openPdf(bytes: Uint8Array, password?: string): mupdf.PDFDocument {

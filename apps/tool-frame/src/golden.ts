@@ -23,6 +23,7 @@ const kinds: Partial<Record<Operation['type'], EngineKind>> = {
   blocks: 'text',
   'text-layer': 'text',
   word: 'text',
+  excel: 'text',
 };
 
 /** Runs one case of the golden suite with the engine in its worker, as the tools use it. */

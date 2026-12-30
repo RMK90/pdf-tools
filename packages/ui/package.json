@@ -9,6 +9,7 @@
   ],
   "exports": {
     ".": "./src/index.ts",
+    "./excel.tsx": "./src/excel.tsx",
     "./id-photo.tsx": "./src/id-photo.tsx",
     "./id-photo-plan.ts": "./src/id-photo-plan.ts",
     "./scan.tsx": "./src/scan.tsx",

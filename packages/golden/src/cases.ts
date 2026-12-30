@@ -23,6 +23,7 @@ import { fieldsPng, photoJpeg } from '../../../fixtures/pictures.ts';
 import { printedPages, printedPdf } from '../../../fixtures/printed-page.ts';
 import { AWKWARD_PASSWORD, fixture, fixtures } from '../../../fixtures/index.ts';
 import { layerCases as textLayers } from '../../../fixtures/text-layer.ts';
+import { excelPdf } from '../../../fixtures/excel.ts';
 import { wordPdf } from '../../../fixtures/word.ts';
 import { PdfBuilder } from '../../../fixtures/builder.ts';
 import readArabic from '../../../fixtures/recognised/report-arabic.json' with { type: 'json' };
@@ -325,6 +326,19 @@ export const goldenCases: readonly GoldenCase[] = [
   ...['scanned', 'encrypted-aes-256'].map((name): GoldenCase => ({
     name: `word-${name}`,
     operation: { type: 'word' },
+    inputs: inputs([name]),
+  })),
+  // Excel files (docs/tools/pdf-to-excel.md), alike.
+  ...[false, true].flatMap((isArabic) =>
+    (['tables', 'rows'] as const).map((what): GoldenCase => ({
+      name: `excel-${what}-${isArabic ? 'arabic' : 'english'}`,
+      operation: { type: 'excel', what },
+      inputs: () => [{ bytes: excelPdf({ isArabic }) }],
+    })),
+  ),
+  ...['scanned', 'encrypted-aes-256'].map((name): GoldenCase => ({
+    name: `excel-${name}`,
+    operation: { type: 'excel', what: 'rows' },
     inputs: inputs([name]),
   })),
   // Pages that were read from their images (docs/tools/scan-to-word.md): two of one language, or one

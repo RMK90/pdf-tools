@@ -113,6 +113,14 @@ export interface WorkspaceSetup {
   readonly readsLetters?: boolean;
   /** Looks for what a Word file would not have, and says so while it does. */
   readonly looksForWord?: boolean;
+  /**
+   * Looks through a file while somebody reads and chooses: a step at a time, so that the page in view is
+   * drawn in between. The work goes first, and the look goes on when there is time again.
+   */
+  readonly lookAhead?: {
+    readonly step: (engine: RemoteEngine, id: DocumentId) => Promise<Pick<ToolState, 'tables'>>;
+    readonly isDone: (state: ToolState) => boolean;
+  };
   /** For tools that write text into documents. A file is ready once these are loaded. */
   readonly textFonts?: () => Promise<FontSet<Blob>>;
   /** For tools whose options say what goes on the pages. */
@@ -168,6 +176,8 @@ const MAX_PAGE_IMAGES = 400;
 const INSPECT_TIME = 250;
 /** The same, before a Word file is made. */
 const LOOK_TIME = 250;
+/** The first step can take seconds. This long it waits for the page in view, in milliseconds. */
+const FIRST_PAGE = 500;
 const NOTHING_SEEN: WordSight = {
   scans: [],
   forms: [],
@@ -733,6 +743,7 @@ export class Workspace implements ToolModel {
    * end. It then goes first, and the look goes on when there is time again.
    */
   async #lookForWord(): Promise<void> {
+    if (this.#setup.lookAhead !== undefined) return this.#lookAhead(this.#setup.lookAhead);
     const [entry] = this.#state.files;
     if (this.#setup.looksForWord !== true || entry?.state.type !== 'ready') return;
     const { key, file } = entry;
@@ -772,6 +783,36 @@ export class Workspace implements ToolModel {
     } catch (error) {
       // Somebody stopped the engine, or took the file away.
       if (!isLast() || this.#session !== session) return;
+      if (session !== undefined) this.#giveUp(session);
+      this.#setFile(key, { type: 'failed', code: codeOf(error) });
+    }
+  }
+
+  async #lookAhead({ step, isDone }: NonNullable<WorkspaceSetup['lookAhead']>): Promise<void> {
+    const [entry] = this.#state.files;
+    if (entry?.state.type !== 'ready') return;
+    const { key, file } = entry;
+    const number = ++this.#lookNumber;
+    const mayGoOn = () =>
+      number === this.#lookNumber &&
+      this.#has(key) &&
+      ['idle', 'failed'].includes(this.#state.job.type);
+    let session: EngineSession | undefined;
+    try {
+      await Promise.race([
+        this.#images.nextArrival(),
+        new Promise((resolve) => setTimeout(resolve, FIRST_PAGE)),
+      ]);
+      while (mayGoOn() && !isDone(this.#state)) {
+        const id = await this.#idOf(key, file);
+        session = this.#engineSession();
+        const found = await step(session.engine, id);
+        if (number !== this.#lookNumber || !this.#has(key)) return;
+        this.#update(found);
+      }
+    } catch (error) {
+      // Somebody stopped the engine, or took the file away.
+      if (number !== this.#lookNumber || !this.#has(key) || this.#session !== session) return;
       if (session !== undefined) this.#giveUp(session);
       this.#setFile(key, { type: 'failed', code: codeOf(error) });
     }
@@ -919,8 +960,10 @@ export class Workspace implements ToolModel {
 
   #forgetPages(): void {
     this.#images.clear();
-    const { pages, form, properties, inspection, letters, lettersShare, word } = this.#state;
-    const known = pages ?? form ?? properties ?? inspection ?? letters ?? lettersShare ?? word;
+    const { pages, form, properties, inspection, letters, lettersShare, word, tables } =
+      this.#state;
+    const known =
+      pages ?? form ?? properties ?? inspection ?? letters ?? lettersShare ?? word ?? tables;
     if (known === undefined) return;
     this.#update({
       pages: undefined,
@@ -930,6 +973,7 @@ export class Workspace implements ToolModel {
       letters: undefined,
       lettersShare: undefined,
       word: undefined,
+      tables: undefined,
     });
   }
 

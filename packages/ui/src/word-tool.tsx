@@ -32,7 +32,7 @@ interface Known {
   readonly scan: WordScanMode | undefined;
 }
 
-interface PagesProps extends Known {
+export interface PagesProps extends Known {
   readonly shapes: readonly PageShape[];
 }
 
@@ -52,7 +52,7 @@ function ScanWay({ scan, model }: Pick<Known, 'scan' | 'model'>) {
  * The page beside the words, and the rows that lead to pages. On a phone the page opens below the row
  * that was tapped, and a second tap closes it.
  */
-function usePages({ model, shapes, labels, before, scan }: PagesProps) {
+export function usePages({ model, shapes, labels, before, scan }: PagesProps) {
   const isBeside = useIsBeside();
   const says = useSays(labels);
   const id = useId();
@@ -138,7 +138,8 @@ interface WayProps {
   readonly onOpen: () => void;
 }
 
-function Way({ says, name, tool, onOpen }: WayProps) {
+/** A sentence, and the tool that it leads to. */
+export function Way({ says, name, tool, onOpen }: WayProps) {
   const id = useId();
   return (
     <p class="word-way">
@@ -213,8 +214,9 @@ export function WordTool({ pages, sight, ...props }: Props) {
 }
 
 /** Every page was looked at, and none has text that a Word file could take. */
-export const hasNothingToEdit = (sight: WordSight | undefined): boolean =>
-  sight?.isDone === true && sight.readable === 0;
+export const hasNothingToEdit = (
+  sight: Pick<WordSight, 'isDone' | 'readable'> | undefined,
+): boolean => sight?.isDone === true && sight.readable === 0;
 
 /** What the check found, beside the pages of the PDF to compare. */
 export function WordResult({

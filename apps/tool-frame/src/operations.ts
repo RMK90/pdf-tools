@@ -28,7 +28,7 @@ const SHARE_OF_MAKING = 0.9;
 
 /** The work of each tool, by the name in its registry entry. That of "ocr" comes with its languages, from "scan". */
 export const operations: Readonly<
-  Record<Exclude<ToolRunner['operation'], 'ocr'>, WorkspaceSetup['operate']>
+  Record<Exclude<ToolRunner['operation'], 'ocr' | 'pdf-to-excel'>, WorkspaceSetup['operate']>
 > = {
   'images-to-pdf': imagesToPdf,
   'resize-image': { local: resizeImage, prepare: keepEncoder },
@@ -412,7 +412,7 @@ const extras = ({ options }: Task) => ({
 const firstPage = (engine: RemoteEngine, id: DocumentId) =>
   engine.renderPage(id, 0, { fit: PREVIEW_SIZE }).catch(() => undefined);
 
-function oneFile({ ids: [id], names: [name], sizes: [size] }: Task) {
+export function oneFile({ ids: [id], names: [name], sizes: [size] }: Task) {
   if (id === undefined || name === undefined || size === undefined) {
     throw new Error('This tool needs one open file');
   }

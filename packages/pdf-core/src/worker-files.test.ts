@@ -24,7 +24,8 @@ test('each worker file holds only the parts of the engine that its tools need', 
   const reading = ['blocks', 'docx', 'text-layer'];
   const small = foldersOf('./worker.ts');
   expect(small).toContain('compress');
-  for (const folder of ['compare', 'inspect', ...reading]) expect(small).not.toContain(folder);
+  for (const folder of ['compare', 'inspect', ...reading, 'xlsx'])
+    expect(small).not.toContain(folder);
   // Labels for copying are read with what reads the content of a page. Nothing of redacting itself.
   const content = ['content', 'fonts', 'shapes', 'walk'];
   expect(
@@ -35,9 +36,9 @@ test('each worker file holds only the parts of the engine that its tools need', 
 
   const more = foldersOf('./worker-more.ts');
   for (const folder of checking) expect(more).toContain(folder);
-  for (const folder of reading) expect(more).not.toContain(folder);
+  for (const folder of [...reading, 'xlsx']) expect(more).not.toContain(folder);
 
   const text = foldersOf('./worker-text.ts');
-  for (const folder of reading) expect(text).toContain(folder);
+  for (const folder of [...reading, 'xlsx']) expect(text).toContain(folder);
   expect(text).not.toContain('inspect');
 });

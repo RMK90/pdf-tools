@@ -170,6 +170,7 @@ describe('with files', () => {
         'readText',
         'blocks',
         'word',
+        'excel',
         'compare',
         'redact',
         'inspect',

@@ -24,6 +24,7 @@ import { lookAgain, type Left } from './look-again/index.ts';
 import { fillForm, flattenPages, readForm } from './forms/index.ts';
 import { examine, fillLostPages, openDamaged, savedBytes, wasPdf, type Damaged } from './repair.ts';
 import type { EngineParts } from './more.ts';
+import type { TablesReading } from './xlsx/reading.ts';
 import type { PageLook } from './inspect/pages.ts';
 import { partsBySize } from './parts-by-size.ts';
 import { pageFrame, seenSize } from './page-frame.ts';
@@ -50,6 +51,8 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
   const damaged = new Map<DocumentId, Damaged>();
   /** What was seen on the pages, for the copy that is made after it. */
   const looks = new Map<DocumentId, Map<number, PageLook>>();
+  /** The tables that were found so far, for the file that is made of them. */
+  const readings = new Map<DocumentId, TablesReading>();
   let lastId = 0;
   let fonts: TextFonts | undefined;
   const textFonts = (): TextFonts => {
@@ -73,6 +76,8 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
     changedCopies.delete(id);
     damaged.delete(id);
     looks.delete(id);
+    readings.get(id)?.close();
+    readings.delete(id);
   };
   const inputOf = (id: DocumentId): Input => {
     const known = sources.get(id);
@@ -83,6 +88,12 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
       bytes: () => source.read(0, source.size),
       size: source.size,
     };
+  };
+
+  const readingOf = (id: DocumentId): TablesReading => {
+    const known = readings.get(id) ?? part('readTables')(mupdf, inputOf(id).open);
+    readings.set(id, known);
+    return known;
   };
 
   /** Changes a copy, so that the document in use can be worked on again with other choices. */
@@ -189,6 +200,8 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
       guard(() => part('stillUnreadable')(mupdf, inputOf(id).open, pages, onProgress)),
     toWord: (id, recognised, onProgress) =>
       guardAsync(() => part('toWord')(mupdf, inputOf(id).open, recognised, onProgress)),
+    lookForTables: (id, time, onProgress) => guard(() => readingOf(id).look(time, onProgress)),
+    toExcel: (id, wish, onProgress) => guardAsync(() => readingOf(id).write(wish, onProgress)),
     repair: (id, onProgress) =>
       guard(() => {
         const found = damaged.get(id);
