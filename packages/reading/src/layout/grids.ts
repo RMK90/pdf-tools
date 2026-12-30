@@ -1,7 +1,7 @@
 import type { Cluster } from '../clusters.ts';
 import type { Box } from '../letter.ts';
 import { isInk, widthOf } from './lines.ts';
-import { around, holds } from './parts.ts';
+import { around, holds, holdsBox } from './parts.ts';
 
 /** Ruled lines that touch, with at least two rows and two columns between them. */
 export interface Grid {
@@ -74,6 +74,8 @@ export interface GridCell {
   readonly clusters: readonly Cluster[];
   /** Between its lines. */
   readonly box: Box;
+  /** Text in it that runs another way than the page, such as a name that stands upright over its column. */
+  readonly turned?: readonly Cluster[];
   /** Without lines around it: all its lines of text are one, however far in they begin. */
   readonly isOneText?: boolean;
 }
@@ -96,8 +98,37 @@ const CUT_SHARE = 0.04;
 /** The lines of a map or of a chart make more than any table has on a page. */
 const MOST_CELLS = 4000;
 
-/** Cells without a line between them are one. Undefined if this is no table. */
-export function tableIn(grid: Grid, clusters: readonly Cluster[]): GridTable | undefined {
+/** Text that runs another way than most of its page, with where it stands among the rest. */
+export type Turned = ReadonlyMap<Cluster, Box>;
+
+/** Those that stand in a box, by the way in which they run. */
+export function turnedIn(box: Box, turned: Turned): Cluster[] {
+  const own: Cluster[] = [];
+  for (const [one, place] of turned) if (holdsBox(box, place)) own.push(one);
+  return own;
+}
+
+/** The same table, with the turned text in its cells. */
+export const withTurned = (table: GridTable, turned: Turned): GridTable =>
+  turned.size === 0
+    ? table
+    : {
+        ...table,
+        cells: table.cells.map((cell) => {
+          const own = turnedIn(cell.box, turned);
+          return own.some(isInk) ? { ...cell, turned: own } : cell;
+        }),
+      };
+
+/**
+ * Cells without a line between them are one. Undefined if this is no table. A row or a column that holds
+ * turned text alone is one too, but such text alone makes no table.
+ */
+export function tableIn(
+  grid: Grid,
+  clusters: readonly Cluster[],
+  turned: Turned = new Map(),
+): GridTable | undefined {
   const { xs, ys } = grid;
   const [columns, rows] = [xs.length - 1, ys.length - 1];
   if (columns * rows > MOST_CELLS || !clusters.some(isInk)) return undefined;
@@ -123,27 +154,21 @@ export function tableIn(grid: Grid, clusters: readonly Cluster[]): GridTable | u
   }
   if (cuts > clusters.filter(isInk).length * CUT_SHARE) return undefined;
   const isUsed = (cell: number) => texts[cell]?.some(isInk) === true;
-  let field = Array.from({ length: rows }, (_, row) =>
+  /** Cells with turned text. */
+  const others = new Set<number>();
+  for (const [one, [left, top, right, bottom]] of turned) {
+    const [x, y] = [(left + right) / 2, (top + bottom) / 2];
+    if (isInk(one) && holdsBox(grid.box, [x, y, x, y])) others.add(cellAt(x, y));
+  }
+  const whole = Array.from({ length: rows }, (_, row) =>
     Array.from({ length: columns }, (__, column) => ownerOf(row * columns + column)),
   );
-  let [across, down] = [xs, ys].map((all) => all.slice(1).map((to, at) => to - (all[at] ?? to)));
-  if (across === undefined || down === undefined) return undefined;
-  // A row or a column of which no cell stands in it alone, with text, is only a second line.
-  const isNeeded = (own: readonly number[], all: readonly (readonly number[])[]) =>
-    own.some((cell) => isUsed(cell) && all.every((line) => line === own || !line.includes(cell)));
-  for (let row = field.length - 1; row >= 0; row--)
-    if (!isNeeded(field[row] ?? [], field)) {
-      field = field.toSpliced(row, 1);
-      down = down.toSpliced(row, 1);
-    }
-  let turned = across.map((_, column) => field.map((row) => row[column] ?? 0));
-  for (let column = turned.length - 1; column >= 0; column--)
-    if (!isNeeded(turned[column] ?? [], turned)) {
-      turned = turned.toSpliced(column, 1);
-      across = across.toSpliced(column, 1);
-    }
-  field = field.map((_, row) => turned.map((column) => column[row] ?? 0));
-  if (field.length < 2 || turned.length < 2) return undefined;
+  const level = withoutSecondLines(whole, xs, ys, isUsed);
+  if (level.field.length < 2 || level.across.length < 2) return undefined;
+  const { field, across } =
+    others.size === 0
+      ? level
+      : withoutSecondLines(whole, xs, ys, (cell) => isUsed(cell) || others.has(cell));
 
   /** The last column and row that a cell reaches. */
   const ends = new Map<number, readonly [column: number, row: number]>();
@@ -182,6 +207,28 @@ export function tableIn(grid: Grid, clusters: readonly Cluster[]): GridTable | u
   const used = cells.filter(({ clusters: own }) => own.some(isInk));
   if (clusters.length / used.length >= FRAME) return undefined;
   return { box: grid.box, widths: across, rows: field.length, cells };
+}
+
+/** A row or a column of which no cell stands in it alone, with text, is only a second line. */
+function withoutSecondLines(
+  whole: readonly (readonly number[])[],
+  xs: readonly number[],
+  ys: readonly number[],
+  isUsed: (cell: number) => boolean,
+) {
+  const isNeeded = (own: readonly number[], all: readonly (readonly number[])[]) =>
+    own.some((cell) => isUsed(cell) && all.every((line) => line === own || !line.includes(cell)));
+  let rows = whole.slice(0, ys.length - 1);
+  for (let row = rows.length - 1; row >= 0; row--)
+    if (!isNeeded(rows[row] ?? [], rows)) rows = rows.toSpliced(row, 1);
+  let across = xs.slice(1).map((to, at) => to - (xs[at] ?? to));
+  let turned = across.map((_, column) => rows.map((row) => row[column] ?? 0));
+  for (let column = turned.length - 1; column >= 0; column--)
+    if (!isNeeded(turned[column] ?? [], turned)) {
+      turned = turned.toSpliced(column, 1);
+      across = across.toSpliced(column, 1);
+    }
+  return { across, field: rows.map((_, row) => turned.map((column) => column[row] ?? 0)) };
 }
 
 function joinedCells({ xs, ys, rules }: Grid): (at: number) => number {

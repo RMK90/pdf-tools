@@ -1,10 +1,13 @@
 import type { Cell, PictureBlock, Table } from '../blocks.ts';
+import type { Cluster } from '../clusters.ts';
 import type { Box } from '../letter.ts';
 import type { ObjectDraft } from './drafts.ts';
 import { cellBlocks, directionOf, isRtlTable } from './blocks.ts';
+import { medianOf } from './figures.ts';
+import { nearestGroups } from './free-tables.ts';
 import type { Grid, GridTable } from './grids.ts';
 import type { Later } from './later.ts';
-import { groupOf, isInk, type Line } from './lines.ts';
+import { groupOf, isInk, type Line, type RowGroup } from './lines.ts';
 import { paragraphsOf, partsBelow } from './paragraphs.ts';
 import { around, holdsBox, type PlacedPicture } from './parts.ts';
 
@@ -29,6 +32,16 @@ function inCell(
   );
   return [...cellBlocks(drafts), ...pictures.map(pictureBlock)];
 }
+/** The blocks of text that runs another way than the page, such as a name that stands upright. */
+const turnedBlocks = (groups: readonly (readonly Line[])[]): Cell['blocks'] =>
+  groups.flatMap((lines) =>
+    lines.length === 0 ? [] : inCell(asOne(lines), around(lines.map(({ box }) => box)), true, []),
+  );
+/** A group for each way in which it runs. */
+export const turnedGroups = (clusters: readonly Cluster[], isRtlPage: boolean): RowGroup[] =>
+  [...Map.groupBy(clusters, ({ letter }) => letter.turn).values()].map((own) =>
+    groupOf(own, isRtlPage),
+  );
 /** Lines that all fill their cell are one paragraph. */
 function asOne(lines: readonly Line[]): Line[] {
   const [left, , right] = around(lines.map(({ box }) => box));
@@ -52,9 +65,14 @@ export function ruledTable(
   const waiting = cells.map((cell) => ({
     cell,
     lines: later.add([groupOf(cell.clusters, isRtlPage)]),
+    turned: cell.turned === undefined ? undefined : later.add(turnedGroups(cell.turned, isRtlPage)),
   }));
   return () => {
-    const read = waiting.map(({ cell, lines }) => ({ cell, lines: lines().flat() }));
+    const read = waiting.map(({ cell, lines, turned }) => ({
+      cell,
+      lines: lines().flat(),
+      turned: turned?.() ?? [],
+    }));
     const isRtl = isRtlTable(
       read.flatMap(({ lines }) => lines),
       isRtlPage,
@@ -68,15 +86,18 @@ export function ruledTable(
       rows: Array.from({ length: rows }, (_, row) => {
         const own = read.filter(({ cell }) => cell.row === row);
         own.sort((a, b) => (a.cell.column - b.cell.column) * (isRtl ? -1 : 1));
-        return own.map(({ cell, lines }): Cell => ({
+        return own.map(({ cell, lines, turned }): Cell => ({
           columnSpan: cell.columnSpan,
           rowSpan: cell.rowSpan,
-          blocks: inCell(
-            cell.isOneText === true ? asOne(lines) : lines,
-            cell.box,
-            cell.columnSpan > 1,
-            pictures.filter((picture) => holdsBox(cell.box, picture.box)),
-          ),
+          blocks: [
+            ...inCell(
+              cell.isOneText === true ? asOne(lines) : lines,
+              cell.box,
+              cell.columnSpan > 1,
+              pictures.filter((picture) => holdsBox(cell.box, picture.box)),
+            ),
+            ...turnedBlocks(turned),
+          ],
         }));
       }),
       headRows:
@@ -102,23 +123,50 @@ function headRowsOf(rows: readonly (readonly Line[])[]): number {
 
 export interface TaggedCell {
   readonly lines: readonly Line[];
+  /** Text in it that runs another way than the page, a group for each way. */
+  readonly turned?: readonly (readonly Line[])[];
+  /** Of its level text. */
   readonly box: Box | undefined;
+  /** Of all that is in it. */
+  readonly place?: Box | undefined;
   readonly columnSpan: number;
   readonly rowSpan: number;
   readonly isHead: boolean;
 }
 
-/** A table that the tags name. Undefined if they do not say where its cells are. */
+const blocksIn = ({ lines, box, turned = [] }: TaggedCell): Cell['blocks'] => [
+  ...(box === undefined ? [] : inCell(lines, box, true, [])),
+  ...turnedBlocks(turned),
+];
+const placeOf = ({ place, box }: TaggedCell) => place ?? box;
+const EMPTY = { lines: [], box: undefined, columnSpan: 1, rowSpan: 1 } as const;
+
+/**
+ * A table that the tags name. Undefined if they do not say where its cells are. Some programs write a heading
+ * over several columns and do not say so: then a row is too short. "drawn" gives the table that the lines on
+ * the page make around these places, and where there is none, the places of the words are asked.
+ */
 export function taggedTable(
   rows: readonly (readonly TaggedCell[])[],
   isRtlPage: boolean,
   grids: readonly Grid[] = [],
+  drawn: (places: readonly Box[]) => GridTable | undefined = () => undefined,
 ): Table | undefined {
   const lines = rows.flat().flatMap((cell) => cell.lines);
   const isRtl = isRtlTable(lines, isRtlPage);
-  const read = isFromLeft(rows) && isRtl ? rows.map((cells) => cells.toReversed()) : rows;
-  const count = Math.max(0, ...read.map((cells) => sumOf(cells.map((cell) => cell.columnSpan))));
+  const said = isFromLeft(rows) && isRtl ? rows.map((cells) => cells.toReversed()) : rows;
+  const count = Math.max(0, ...said.map((cells) => sumOf(cells.map((cell) => cell.columnSpan))));
   if (count === 0) return undefined;
+  if (hasShortRow(said, count)) {
+    const places = said
+      .flat()
+      .map(placeOf)
+      .filter((place) => place !== undefined);
+    const table = drawn(places);
+    const found = table === undefined ? undefined : inDrawnCells(said, table, isRtl);
+    if (found !== undefined) return found;
+  }
+  const read = withHeadsPlaced(said, count, isRtl);
   /** How far down each column is taken by a cell from above. */
   let covered = Array.from({ length: count }, () => 0);
   const places: (Box | undefined)[] = Array.from({ length: count }, () => undefined);
@@ -152,7 +200,7 @@ export function taggedTable(
       own.push({
         columnSpan: span,
         rowSpan,
-        blocks: cell.box === undefined ? [] : inCell(cell.lines, cell.box, true, []),
+        blocks: blocksIn(cell),
       });
       column += span;
     }
@@ -172,6 +220,109 @@ export function taggedTable(
   };
 }
 const sumOf = (all: readonly number[]) => all.reduce((sum, one) => sum + one, 0);
+
+/** Whether a row has fewer cells than the table has columns, with those that reach down into it. */
+function hasShortRow(rows: readonly (readonly TaggedCell[])[], count: number): boolean {
+  /** How many columns the cells above take in each row. */
+  const covered = rows.map(() => 0);
+  return rows.some((cells, at) => {
+    for (const { rowSpan, columnSpan } of cells)
+      for (let below = at + 1; below < Math.min(rows.length, at + rowSpan); below++)
+        covered[below] = (covered[below] ?? 0) + columnSpan;
+    return sumOf(cells.map(({ columnSpan }) => columnSpan)) + (covered[at] ?? 0) < count;
+  });
+}
+
+/** The cells of the tags in those that the lines show. Undefined if the two do not fit. */
+function inDrawnCells(
+  rows: readonly (readonly TaggedCell[])[],
+  { cells, widths, rows: count }: GridTable,
+  isRtl: boolean,
+): Table | undefined {
+  const filled = rows
+    .map((row) => row.filter((cell) => placeOf(cell) !== undefined))
+    .filter((row) => row.length > 0);
+  if (filled.length !== count) return undefined;
+  const found = new Map<GridTable['cells'][number], TaggedCell>();
+  for (const [at, row] of filled.entries())
+    for (const own of row) {
+      const place = placeOf(own);
+      const cell = cells.find(({ box }) => place !== undefined && holdsBox(box, place));
+      if (cell === undefined || cell.row !== at || found.has(cell)) return undefined;
+      found.set(cell, own);
+    }
+  let headRows = filled.findIndex((row) => !row.every(({ isHead }) => isHead));
+  headRows = headRows < 0 ? count : headRows;
+  // A name that reaches further down than its row takes the rows beside it with it.
+  for (const { row, rowSpan } of cells.toSorted((a, b) => a.row - b.row))
+    if (row < headRows) headRows = Math.max(headRows, row + rowSpan);
+  const sum = sumOf(widths);
+  const shares = widths.map((width) => width / sum);
+  return {
+    kind: 'table',
+    direction: directionOf(isRtl),
+    columns: isRtl ? shares.toReversed() : shares,
+    rows: Array.from({ length: count }, (_, row) =>
+      cells
+        .filter((cell) => cell.row === row)
+        .sort((a, b) => (a.column - b.column) * (isRtl ? -1 : 1))
+        .map((cell): Cell => {
+          const own = found.get(cell);
+          const { columnSpan, rowSpan } = cell;
+          return { columnSpan, rowSpan, blocks: own === undefined ? [] : blocksIn(own) };
+        }),
+    ),
+    headRows,
+  };
+}
+
+/** Puts the names of a head that is too short over the columns that they are nearest to. */
+function withHeadsPlaced(
+  rows: readonly (readonly TaggedCell[])[],
+  count: number,
+  isRtl: boolean,
+): readonly (readonly TaggedCell[])[] {
+  const isPlain = (cells: readonly TaggedCell[]) =>
+    cells.every(({ columnSpan, rowSpan }) => columnSpan === 1 && rowSpan === 1);
+  const isFull = (cells: readonly TaggedCell[]) => isPlain(cells) && cells.length === count;
+  const heads = rows.findIndex(isFull);
+  if (heads < 1 || !rows.slice(0, heads).every(isPlain)) return rows;
+  const full = rows.filter(isFull);
+  const filled = Array.from({ length: count }, (_, column) => {
+    const boxes = full.map((cells) => cells[column]?.box).filter((box) => box !== undefined);
+    const [left, right] = [0, 2].map((side) => medianOf(boxes.map((box) => box[side] ?? 0)));
+    return left === undefined || right === undefined ? undefined : ([left, right] as const);
+  }).filter((range) => range !== undefined);
+  if (filled.length < count) return rows;
+  const fromLeft = isRtl ? filled.toReversed() : filled;
+  return rows.map((cells, at) => {
+    const own = cells.flatMap((cell) => {
+      const place = placeOf(cell);
+      return place === undefined ? [] : [{ cell, left: place[0], right: place[2] }];
+    });
+    // One name alone is a title.
+    if (at >= heads || own.length < 2) return cells;
+    own.sort((a, b) => a.left + a.right - b.left - b.right);
+    // The names of the rows have no part in a name over several columns, unless one reaches them.
+    const [first = [0, 0] as const] = filled;
+    const isOverFirst = own.some(({ left, right }) => left < first[1] && right > first[0]);
+    const from = isOverFirst ? 0 : 1;
+    const laid = nearestGroups(
+      own.map(({ left, right }) => ({ left, right, clusters: [], isFigure: false })),
+      { filled: isRtl ? fromLeft.slice(0, count - from) : fromLeft.slice(from) },
+    ).map((one) => ({ ...one, column: one.column + (isRtl ? 0 : from) }));
+    const isHead = cells.every((cell) => cell.isHead);
+    const out: TaggedCell[] = [];
+    for (let column = 0; column < count;) {
+      const nth = laid.findIndex((one) => one.column === column);
+      const cell = own[nth]?.cell;
+      const columnSpan = laid[nth]?.columnSpan ?? 1;
+      out.push(cell === undefined ? { ...EMPTY, isHead } : { ...cell, columnSpan });
+      column += columnSpan;
+    }
+    return isRtl ? out.reverse() : out;
+  });
+}
 
 /** Some programs write the cells of an Arabic row from the left, as they are drawn. */
 function isFromLeft(rows: readonly (readonly TaggedCell[])[]): boolean {
