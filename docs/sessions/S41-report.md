@@ -2,7 +2,7 @@
 
 - Date: 2026-12-30
 - Branch: s41-0-word, s41-lane-c-reading, s41-lane-a-ocr, s41-lane-b-scan-to-word, s41-lane-d-excel, s41-lane-e-zip, s41-excel-stall, s41-report
-- PR: [#135](https://github.com/RMK90/pdf-tools/pull/135), [#136](https://github.com/RMK90/pdf-tools/pull/136), [#137](https://github.com/RMK90/pdf-tools/pull/137), [#138](https://github.com/RMK90/pdf-tools/pull/138), [#139](https://github.com/RMK90/pdf-tools/pull/139), [#140](https://github.com/RMK90/pdf-tools/pull/140), [#141](https://github.com/RMK90/pdf-tools/pull/141) (all merged), and the one that holds this report (merged)
+- PR: [#135](https://github.com/RMK90/pdf-tools/pull/135), [#136](https://github.com/RMK90/pdf-tools/pull/136), [#137](https://github.com/RMK90/pdf-tools/pull/137), [#138](https://github.com/RMK90/pdf-tools/pull/138), [#139](https://github.com/RMK90/pdf-tools/pull/139), [#140](https://github.com/RMK90/pdf-tools/pull/140), [#141](https://github.com/RMK90/pdf-tools/pull/141) (all merged), and #142, which holds this report (merged)
 - Commit range: 0ab9284..20e95e4, and the commit of the last pull request
 
 ## For your morning
@@ -96,6 +96,7 @@ So the tool starts with no password, offers "Strong" and says that Windows needs
 - **ZIP passwords take only the signs of an English keyboard.** 7-Zip did not open a ZIP whose password had "ä" or Arabic letters.
 - **Files that cannot be freed of hidden data are named before anything is packed**, and the visitor chooses.
 - **Pages for scans stand under PDF to Word**, as the pages for exact sizes do: `/en/pdf-to-word/scanned-pdf-to-word/`.
+- **A search for "password" on the home page leads to Protect first**, not to ZIP. So the home page does not know "zip datei erstellen mit passwort" and "comprimere file zip con password" from your list. Both stand in the text of their pages, for search engines. The other phrases of your list find the tool. "create zip file to send via email" did not, and does since this pull request.
 - **Two links are gone**, since a tool lists five related ones: `pdf-to-text` to `compress`, and `pdf-to-word` to `extract-pages`. On staging now, and on the public site with the next publication.
 
 ## Summary for owner
@@ -134,6 +135,7 @@ So the tool starts with no password, offers "Strong" and says that Windows needs
 - Last weekly run: red, 2026-12-28, https://github.com/RMK90/pdf-tools/actions/runs/52287508920
 - `pnpm push:checked`, unit and browser tests passed: #135 3,485 and 2,881; #136 3,512 and 2,961; #137 3,566 and 2,964; #138 3,615 and 3,001; #139 3,807 and 3,069; #140 3,864 and 3,176; #141 3,865 and 3,176. 0 failed and 8 skipped in each
 - Lane C's first check stopped on one unit test that ran out of time while other lanes worked (`look-again.test.ts`). Alone it passed, 87 of 87, and so did the whole second run
+- The check of this report stopped once: three phrases of the list for ZIP did not find the tool on the home page, see "What was decided for you"
 - CI of #140 was red once: WebKit on Linux writes a space in the name of a download as "_". The tool offers the right name, so the test was corrected. It checks both names now
 - CI of the pull requests, browser tests passed, 31 skipped in each: [#135](https://github.com/RMK90/pdf-tools/actions/runs/52635482442) 6,762; [#136](https://github.com/RMK90/pdf-tools/actions/runs/52647717531) 6,958; [#137](https://github.com/RMK90/pdf-tools/actions/runs/52655323895) 6,970; [#138](https://github.com/RMK90/pdf-tools/actions/runs/52657128533) 7,080; [#139](https://github.com/RMK90/pdf-tools/actions/runs/52687806805) 7,249; [#140](https://github.com/RMK90/pdf-tools/actions/runs/52693202871) 7,544; [#141](https://github.com/RMK90/pdf-tools/actions/runs/52700599861) 7,544
 - Smoke, public site: [green](https://github.com/RMK90/pdf-tools/actions/runs/52654189450)
