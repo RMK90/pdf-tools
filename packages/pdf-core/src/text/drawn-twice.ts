@@ -42,19 +42,11 @@ interface Twin {
 export function drawnOnce<T extends Letter>(letters: readonly T[]): T[] {
   const shapes = shapesOf(letters);
   const near = placesOf(shapes);
-  const twins = shapes.flatMap((shape, at): Twin[] => {
-    const all = near(shape).flatMap((first): Twin[] => {
-      const other = shapes[first];
-      if (first >= at || other === undefined || !isAlike(other, shape)) return [];
-      const step = stepBetween(other.base, shape.base);
-      const width = (shape.base.right - shape.base.left) / shape.base.size;
-      return Math.abs(step[0]) < Math.min(APART, width * OVER) && Math.abs(step[1]) < APART
-        ? [{ at, first, step }]
-        : [];
-    });
-    const length = ({ step: [x, y] }: Twin) => Math.hypot(x, y);
-    return all.sort((a, b) => length(a) - length(b)).slice(0, 1);
-  });
+  const twins: Twin[] = [];
+  for (const [at, shape] of shapes.entries()) {
+    const twin = twinOf(shapes, near, at, shape);
+    if (twin !== undefined) twins.push(twin);
+  }
   const gone = new Set<number>();
   /** Letters whose second drawing goes. */
   const kept = new Set<number>();
@@ -91,6 +83,7 @@ export function drawnOnce<T extends Letter>(letters: readonly T[]): T[] {
       kept.add(twin);
     }
   }
+  if (gone.size === 0) return [...letters];
   // Two numbers can begin alike. A text that is drawn twice is so to the end of its words.
   for (const word of wordsOf(shapes))
     if (!word.every((at) => gone.has(at) || kept.has(at))) for (const at of word) gone.delete(at);
@@ -110,6 +103,28 @@ export function drawnOnce<T extends Letter>(letters: readonly T[]): T[] {
     isFirst = false;
     return first === undefined ? [] : [{ ...first, isFirst: begins }, ...parts];
   });
+}
+
+/** The nearest of the same letters before it that it can be the second drawing of. */
+function twinOf(
+  shapes: readonly Shape[],
+  near: ReturnType<typeof placesOf>,
+  at: number,
+  shape: Shape,
+): Twin | undefined {
+  const { base } = shape;
+  const most = Math.min(APART, ((base.right - base.left) / base.size) * OVER);
+  let nearest: Twin | undefined;
+  let length = Infinity;
+  for (const first of near(shape, base.size * APART)) {
+    const other = shapes[first];
+    if (first >= at || other === undefined || !isAlike(other, shape)) continue;
+    const step = stepBetween(other.base, base);
+    if (!(Math.abs(step[0]) < most && Math.abs(step[1]) < APART)) continue;
+    const own = Math.hypot(...step);
+    if (own < length) [nearest, length] = [{ at, first, step }, own];
+  }
+  return nearest;
 }
 
 /**
@@ -187,28 +202,39 @@ const stepBetween = (first: Letter, second: Letter): Twin['step'] => [
 const isSameStep = (one: Twin['step'], other: Twin['step']): boolean =>
   Math.abs(one[0] - other[0]) < SAME_STEP && Math.abs(one[1] - other[1]) < SAME_STEP;
 
-/** Finds the shapes that are not further from one than a second drawing can be. */
-function placesOf(shapes: readonly Shape[]): (shape: Shape) => number[] {
-  const POINTS = 8;
-  const cells = new Map<string, number[]>();
-  const cellOf = ({ base }: Shape) => [
-    Math.floor(base.left / POINTS),
-    Math.floor(base.baseline / POINTS),
-  ];
-  for (const [at, shape] of shapes.entries()) {
-    const key = cellOf(shape).join();
-    const own = cells.get(key);
-    if (own === undefined) cells.set(key, [at]);
+const POINTS = 8;
+/** More cells than any page is high, so that each has a number of its own. */
+const CELLS = 2 ** 24;
+const cellAt = (points: number) => Math.floor(points / POINTS);
+
+/**
+ * Finds the same letters in the cells around one: all that a second drawing can reach, or those within so many
+ * points. This runs for every letter of a file, so it makes nothing that is not needed.
+ */
+function placesOf(shapes: readonly Shape[]): (shape: Shape, within?: number) => readonly number[] {
+  const byText = new Map<string, Map<number, number[]>>();
+  for (const [at, { text, base }] of shapes.entries()) {
+    let places = byText.get(text);
+    if (places === undefined) byText.set(text, (places = new Map<number, number[]>()));
+    const cell = cellAt(base.left) * CELLS + cellAt(base.baseline);
+    const own = places.get(cell);
+    if (own === undefined) places.set(cell, [at]);
     else own.push(at);
   }
-  return (shape) => {
-    const [x = 0, y = 0] = cellOf(shape);
-    const reach = Math.ceil((shape.base.size * APART) / POINTS);
-    const out: number[] = [];
-    for (let across = x - reach; across <= x + reach; across++)
-      for (let down = y - reach; down <= y + reach; down++)
-        out.push(...(cells.get([across, down].join()) ?? []));
-    return out;
+  return ({ text, base: { left, baseline, size } }, within) => {
+    const places = byText.get(text);
+    // A little more than was asked for, since the shares that are compared later are rounded.
+    const near = within === undefined ? 0 : within + 0.01;
+    const far = within === undefined ? Math.ceil((size * APART) / POINTS) : 0;
+    const [x0, x1] = [cellAt(left - near) - far, cellAt(left + near) + far];
+    const [y0, y1] = [cellAt(baseline - near) - far, cellAt(baseline + near) + far];
+    let found: readonly number[] = [];
+    for (let x = x0; x <= x1; x++)
+      for (let y = y0; y <= y1; y++) {
+        const own = places?.get(x * CELLS + y);
+        if (own !== undefined) found = found.length === 0 ? own : [...found, ...own];
+      }
+    return found;
   };
 }
 

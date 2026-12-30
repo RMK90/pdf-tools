@@ -21,6 +21,10 @@ import type { Box } from '../letter.ts';
 const ENDS = /[.:;؛؟?!،,]["»”)\]]*$/u;
 const ENDS_SENTENCE = /[.:;؛؟?!]["»”)\]]*$/u;
 
+/** A row of dots that leads to the number of a page: an entry of a list of contents, however full its line is. */
+export const isEntry = (text: string): boolean =>
+  /(?:[.…]\s*){5}\p{Nd}{1,4}$/u.test(text.trimEnd());
+
 export const edgesOf = (lines: readonly Line[]): Edges => [
   Math.min(...lines.map(startOf)),
   Math.max(...lines.map(endOf)),
@@ -163,6 +167,7 @@ function belongs(
   { lines, at, start, end, step, current }: Around,
 ): boolean {
   if ((line.baseline - last.baseline) / line.size > step * 1.3) return false;
+  if (isEntry(textIn((last.cells.at(-1)?.letters ?? []).slice(-16)))) return false;
   const needed = widthOf(around(firstWord(line).map(boxOf))) + last.size * 0.8;
   // In the middle of a sentence, a line may be short because text runs around a picture.
   const isShort =

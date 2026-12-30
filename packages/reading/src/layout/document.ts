@@ -15,7 +15,7 @@ import { levelFrom, withLists, type Item, type LooseBlock } from './blocks.ts';
 import type { TextDraft } from './drafts.ts';
 import { widthOf } from './lines.ts';
 import type { LoosePage } from './page.ts';
-import { goesOnIn } from './paragraphs.ts';
+import { goesOnIn, isEntry } from './paragraphs.ts';
 import { withWordsWhole } from './parted.ts';
 import { textOfRuns } from './runs.ts';
 
@@ -65,7 +65,7 @@ function lookOf(block: LooseBlock, body: number): number | undefined {
   // "3. The third right" in bold is a heading that has a number.
   if (block.kind === 'item' && !/\p{Nd}/u.test(block.label)) return undefined;
   const text = textOfRuns(block.runs);
-  if (text.length > MOST || text.includes('\t')) return undefined;
+  if (text.length > MOST || text.includes('\t') || isEntry(text)) return undefined;
   if (!/\p{L}/u.test(text) || /[.،,;؛]$/u.test(text)) return undefined;
   const size = Math.max(...block.runs.map((run) => run.size));
   const isBold = block.runs.every((run) => run.isBold || run.text.trim() === '');

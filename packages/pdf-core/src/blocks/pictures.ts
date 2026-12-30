@@ -10,6 +10,8 @@ const FEW_COLOURS = 256;
 const LOOKED_AT = 20_000;
 /** In dots: a photo of this size is small enough in any format. */
 const SMALL = 250_000;
+/** The cover of a dot that is drawn whole. Through a stencil the engine gives 254 of 255. */
+const FULL = 250;
 
 /** The pictures of a file as Word can take them. The same picture is kept once. */
 export class PictureStore {
@@ -111,6 +113,8 @@ export class PictureStore {
         device.destroy();
       }
       if (hasHoles && isEmpty(pixmap)) return undefined;
+      // A stencil without a hole is an area of one colour, which the engine does not name here.
+      if (isMask && isEach(pixmap, (cover) => cover >= FULL)) return undefined;
       const isPng = hasHoles || hasFewColours(pixmap);
       const bytes = isPng ? pixmap.asPNG() : pixmap.asJPEG(QUALITY);
       return {
@@ -142,11 +146,13 @@ function dotsPerPoint(image: mupdf.Image, [a, b, c, d]: mupdf.Matrix): [number, 
   return [both, both];
 }
 
-function isEmpty(pixmap: mupdf.Pixmap): boolean {
-  // The components have the cover among them.
+const isEmpty = (pixmap: mupdf.Pixmap) => isEach(pixmap, (cover) => cover === 0);
+
+/** Whether the cover of every dot is so. The components have the cover among them. */
+function isEach(pixmap: mupdf.Pixmap, isSo: (cover: number) => boolean): boolean {
   const by = pixmap.getNumberOfComponents();
   const pixels = pixmap.getPixels();
-  for (let at = by - 1; at < pixels.length; at += by) if (pixels[at] !== 0) return false;
+  for (let at = by - 1; at < pixels.length; at += by) if (!isSo(pixels[at] ?? 0)) return false;
   return true;
 }
 
