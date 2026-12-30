@@ -208,12 +208,14 @@ describe('what one cell leaves open, the others decide', () => {
     ]);
   });
 
-  test('letters of several sizes, where the last digits can be no note', () => {
+  test('letters of several sizes, where neither the first digits nor the last can be a note', () => {
     const uneven = (text: string) =>
       valuesIn([{ text, row: 0, column: 0, isHead: false, isEven: false }])[0]?.value;
     expect(uneven('1.650.000')).toBe('1650000');
-    expect(uneven('12.176,9')).toBe('12176.9');
-    for (const text of ['1.650,25', '123', '12,51', '12,51%']) expect(uneven(text)).toBeUndefined();
+    expect(uneven('2.176,9')).toBe('2176.9');
+    // The last two are 1,800,000 and 321.8 with a note before them.
+    for (const text of ['1.650,25', '123', '12,51', '12,51%', '21,800,000', '1321.8'])
+      expect(uneven(text)).toBeUndefined();
   });
 
   test('two ways in one column: the one that is there more often, and the other stays text', () => {

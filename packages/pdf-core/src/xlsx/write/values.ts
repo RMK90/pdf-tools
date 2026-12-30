@@ -67,15 +67,20 @@ function rowsOfNumbers(heads: readonly CellText[]): Set<number> {
   );
 }
 
-/** The last digits are smaller, and what stands before them is a number too: "12,5" and the note 1. */
+/**
+ * Letters of two sizes: the last digits can be a note, as in "12,5" and the note 1, or the first ones, as in
+ * the note 2 before "1,800,000". Neither can be one where what is left is no number.
+ */
 function mayHaveNote({ text, isEven }: CellText): boolean {
   if (isEven) return false;
   const body = NUMBER.exec(plain(text) ?? '')?.groups?.body ?? '';
+  const isNumber = (own: string) =>
+    /^\d(?:.*\d)?$/.test(own) && readingOf(partsOf(own)) !== undefined;
+  const isNote = (own: string) => /^\d+$/.test(own);
   return [1, 2].some(
     (count) =>
-      /^\d+$/.test(body.slice(-count)) &&
-      /\d$/.test(body.slice(0, -count)) &&
-      readingOf(partsOf(body.slice(0, -count))) !== undefined,
+      (isNote(body.slice(-count)) && isNumber(body.slice(0, -count))) ||
+      (isNote(body.slice(0, count)) && isNumber(body.slice(count))),
   );
 }
 
