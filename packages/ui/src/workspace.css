@@ -490,7 +490,7 @@
       'source source source' auto
       'says says says' auto
       'pages stage side' minmax(0, 1fr)
-      'pages stage start' auto / 8.5rem minmax(0, 1fr) clamp(17rem, 23%, 21rem);
+      'pages stage start' auto / 8.5rem minmax(0, 1fr) clamp(19rem, 25%, 21rem);
   }
   .workspace-pages {
     grid-area: pages;

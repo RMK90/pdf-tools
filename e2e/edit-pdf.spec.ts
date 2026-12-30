@@ -156,10 +156,14 @@ for (const locale of own) {
     );
     const places = [pages?.x ?? 0, stage?.x ?? 0, side?.x ?? 0];
     expect(places).toEqual(places.toSorted((a, b) => (locale === 'ar' ? b - a : a - b)));
-    const over = await frame
-      .locator('.workspace-side')
-      .evaluate((box) => box.scrollHeight - box.clientHeight);
-    expect(over).toBeLessThanOrEqual(1);
+    const over = () =>
+      frame.locator('.workspace-side').evaluate((box) => box.scrollHeight - box.clientHeight);
+    expect(await over()).toBeLessThanOrEqual(1);
+    // The font is that of the computer. Some have a wide one, as Linux has on GitHub.
+    await frame.locator(':root').evaluate((root) => {
+      root.style.setProperty('--font-body', "Verdana, 'DejaVu Sans'");
+    });
+    await expect.poll(over).toBeLessThanOrEqual(1);
     await expect(frame.locator('details[data-fold]')).toHaveCount(0);
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(violations.map(({ id, nodes }) => [id, nodes.map((node) => node.html)])).toEqual([]);
@@ -233,7 +237,8 @@ test('a page is carried to the end of a long file, past what the column shows @c
   await page.mouse.down();
   // Held at the lower edge, the column goes on by itself.
   await page.mouse.move(first.x + first.width / 2, column.y + column.height - 10, { steps: 10 });
-  await expect(ui.cell(12)).toBeInViewport({ ratio: 0.9 });
+  // It goes on with every picture that is drawn, and WebKit on GitHub draws four in a second.
+  await expect(ui.cell(12)).toBeInViewport({ ratio: 0.9, timeout: 20_000 });
   await page.mouse.up();
   await expect(ui.at).toHaveText('Page 12 of 12');
   // The page that is open stays in view.
