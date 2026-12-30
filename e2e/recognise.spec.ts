@@ -134,21 +134,41 @@ test('a longer file: page after page, in order, with as many readers as the devi
   await expect.poll(() => readers(page)).toBe(0);
 });
 
-test('a reader that dies is an error code, and the next try works', async ({ page }) => {
+test('a reader that dies is an error code, and the next try works', async ({
+  page,
+  browserName,
+}) => {
   test.setTimeout(120_000);
+  await page.addInitScript(() => {
+    const made: Worker[] = [];
+    Object.assign(globalThis, { made });
+    globalThis.Worker = class extends Worker {
+      constructor(...given: ConstructorParameters<typeof Worker>) {
+        super(...given);
+        made.push(this);
+      }
+    };
+  });
   await open(page);
   await load(page, ['en']);
   await choose(page, 'english');
   const failed = expect(read(page, 60)).rejects.toThrow('engine-failure');
   await expect.poll(() => readSoFar(page), { timeout: 60_000 }).toBeGreaterThan(0);
-  await page
-    .workers()
-    .at(-1)
-    ?.evaluate(() => {
-      setTimeout(() => {
-        throw new Error('The words of a page');
-      });
+  if (browserName === 'firefox')
+    // Playwright cannot enter a worker in the middle of WebAssembly there: even "1 + 1" ends the page.
+    await page.evaluate(() => {
+      const { made } = globalThis as unknown as { made: Worker[] };
+      made.at(-1)?.dispatchEvent(new ErrorEvent('error', { message: 'The words of a page' }));
     });
+  else
+    await page
+      .workers()
+      .at(-1)
+      ?.evaluate(() => {
+        setTimeout(() => {
+          throw new Error('The words of a page');
+        });
+      });
   await failed;
   await expect.poll(() => readers(page)).toBe(0);
   expect(rounded(await read(page))).toEqual(recorded('english'));

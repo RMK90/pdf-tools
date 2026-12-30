@@ -64,6 +64,8 @@ for (const { width, height, toolBy } of windows) {
       // What has to be seen are the pages with tables, and they are looked for first.
       if (id === 'pdf-to-excel')
         await expect(frame.locator('[data-looked=true]')).toBeVisible(WORK);
+      // Until the fonts are read, one line that says so stands there.
+      if (id === 'repair-arabic') await expect(frame.locator('[data-letters]')).toBeVisible(WORK);
       // The page around the tool gives it the window, which takes a moment.
       await expect.poll(async () => (await placeOf(start)).end).toBeLessThanOrEqual(height);
       const [seen, main] = [await placeOf(view), await placeOf(start)];

@@ -6,9 +6,10 @@ export const TOLERANCE = { share: 0.05, dpi: 3 } as const;
 
 /**
  * Pictures are made by the browser. Its version, its system and above all another browser give other
- * bytes, and the search for a size can then stop a step earlier or later.
+ * bytes, and the search for a size can then stop a step earlier or later. A step is worth up to 15 of
+ * quality: for 20 KB, WebKit stops at 265 pixels with 46, and Chromium at 260 pixels with 59.
  */
-export const PICTURE_TOLERANCE = { share: 0.2, quality: 12 } as const;
+export const PICTURE_TOLERANCE = { share: 0.2, quality: 15 } as const;
 
 export interface DocumentTask {
   readonly kind: DocumentKind;
