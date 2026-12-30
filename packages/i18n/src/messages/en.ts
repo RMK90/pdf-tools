@@ -27,7 +27,7 @@ export const en = {
   'home.pointLanguages': '{languages}',
   // For a site in two languages, and for one in more.
   'home.pointLanguagesText': 'Every tool, in both languages.',
-  'home.pointLanguagesMany': 'Every tool, in every language.',
+  'home.pointLanguagesMany': 'Most tools in all seven languages.',
   'search.label': 'Find a tool',
   'search.placeholder': 'Try “compress to 200 KB”',
   'search.found': { one: '{count} tool found.', other: '{count} tools found.' },

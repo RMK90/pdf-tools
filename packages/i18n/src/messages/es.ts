@@ -31,7 +31,7 @@ export const es = {
   'home.pointAccountText': 'Abre una herramienta y úsala.',
   'home.pointLanguages': '{languages}',
   'home.pointLanguagesText': 'Todas las herramientas, en los dos idiomas.',
-  'home.pointLanguagesMany': 'Todas las herramientas, en todos los idiomas.',
+  'home.pointLanguagesMany': 'La mayoría de las herramientas, en los siete idiomas.',
   'search.label': 'Buscar una herramienta',
   'search.placeholder': 'Prueba “comprimir a 200 KB”',
   'search.found': plural('{count} herramienta encontrada.', '{count} herramientas encontradas.'),
