@@ -20,7 +20,7 @@ Files of any kind go into one ZIP: 1,000 files and 500 MB at most. A folder that
 
 ## Every ZIP is opened again
 
-After packing, a reader opens the ZIP with the same password and compares names, sizes and checksums with the files that went in. It shares no code with the writer, and a test reads the imports of both. If anything differs there is no ZIP.
+After packing, a reader opens the ZIP with the same password and compares names, sizes and checksums with the files that went in. It shares no code of ours with the writer, and a test reads the imports of both. Only the library is the same: the writer uses `Deflate` of fflate, the reader `Inflate`. If anything differs there is no ZIP.
 
 That other programs open them was tried by hand with `scripts/spikes/zip/make.ts <folder>` and `others.py`, and with 7-Zip and the shell of Windows 10. Do it again after a change of the writer.
 

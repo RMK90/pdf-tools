@@ -31,7 +31,7 @@ export const zip: LocalContent = {
       },
       {
         question: 'Are my files uploaded?',
-        answer: 'No. The ZIP is made on your device, and so is the password.',
+        answer: 'No. The ZIP is made on your device, and the password never leaves it.',
       },
     ],
     goodToKnow: [
@@ -39,7 +39,7 @@ export const zip: LocalContent = {
       'On a phone, a ZIP with a strong password needs an app. On a Mac, it may need a program such as Keka.',
       "Hidden data can be removed from PDFs, JPG, PNG and WebP. Word files, videos and others aren't looked at.",
       'Files with the same name get a number, like report (2).pdf.',
-      'Up to 1,000 files and 500 MB at once. Folders can’t be added, only the files in them.',
+      "Up to 1,000 files and 500 MB at once. Folders can't be added, only the files in them.",
     ],
   },
   name: 'Create ZIP',

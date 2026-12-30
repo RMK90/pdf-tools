@@ -10,7 +10,7 @@ export const unzip: LocalContent = {
       'Open a ZIP and see the names and sizes of its files before anything comes out. Then take out one file or all of them. Nothing in it is opened or started.',
     howTo: [
       'Choose a ZIP file and read the list.',
-      'Untick what you don’t need, and type the password if it has one.',
+      "Untick what you don't need, and type the password if it has one.",
       'Click Take out files and save them.',
     ],
     faq: [
@@ -37,7 +37,7 @@ export const unzip: LocalContent = {
       },
       {
         question: 'Is my ZIP uploaded?',
-        answer: "No. It's read on your device, and so is the password.",
+        answer: "No. It's read on your device, and the password never leaves it.",
       },
     ],
     goodToKnow: [
@@ -80,7 +80,7 @@ export const unzip: LocalContent = {
       all: 'All files',
       list: 'Files in the ZIP',
       otherName: 'Another name stands before the file itself:',
-      hiddenSigns: 'This name has signs that can’t be seen. It is saved as:',
+      hiddenSigns: "This name has signs that can't be seen. It is saved as:",
       elsewhere: 'This name leads to another folder. It is saved as:',
       runs: 'Opening this file can start a program.',
       wrongPassword: "The password doesn't fit. Type it again.",
