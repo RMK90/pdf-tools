@@ -179,7 +179,7 @@ node scripts/spikes/word/tables/agree.ts <folder>
 node scripts/spikes/word/tables/score.ts
 ```
 
-The first writes the blocks of every file into the folder and counts letters, in a few minutes, and with `--layout` the layout too, with headers and footers counted on their pages. The others read them from there. `PDF_TOOLS_FILES` names the folder that has `public-files/` and `spike-files/`. `node scripts/spikes/word/time-blocks.ts` measures how long it takes, in about a minute, with nothing else at work. In S40: 21 ms a page for 354 pages without tags, 77 for 240 Arabic pages, 91 for 142 pages in three columns and 130 for 30 pages full of tables with tags.
+The first writes the blocks of every file into the folder and counts letters, in a few minutes, and with `--layout` the layout too, with headers and footers counted on their pages. The others read them from there. `PDF_TOOLS_FILES` names the folder that has `public-files/` and `spike-files/`. `node scripts/spikes/word/time-blocks.ts` measures how long it takes, in about a minute, with nothing else at work. In S40: 21 ms a page for 354 pages without tags, 77 for 240 Arabic pages, 91 for 142 pages in three columns and 130 for 30 pages full of tables with tags. In S42: 89, 103 and 141 for the last three, and 96, 121 and 140 with the layout.
 
 ## Limits
 

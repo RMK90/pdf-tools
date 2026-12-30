@@ -221,8 +221,10 @@ The page of the tool names the first four.
 
 | File | Chromium | Firefox | WebKit |
 | --- | --- | --- | --- |
-| 10 MB, 50 pages | 162 | 144 | 157 |
-| 100 MB, 200 pages | 612 | 580 | 772 |
-| 2,000 pages | 3,034 | 3,837 | 2,955 |
+| 10 MB, 50 pages | 257 | 260 | 299 |
+| 100 MB, 200 pages | 947 | 1,067 | 1,234 |
+| 2,000 pages | 5,773 | 8,557 | 6,808 |
 
-The longest stall was 51 ms. The engine took 23 MB for a file of 200 MB, since it reads no pictures.
+Measured in S42. In S38 2,000 pages took 3.0 to 3.8 seconds; the rules of S39 to S41 cost the rest, those of S42 nothing.
+
+The longest stall was 55 ms. The engine took 23 MB for a file of 200 MB, since it reads no pictures.
