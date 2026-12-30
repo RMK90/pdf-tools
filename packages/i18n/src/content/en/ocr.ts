@@ -7,7 +7,7 @@ export const ocr: LocalContent = {
       'Turn a scanned PDF into one that you can search and copy from, or take the text out of images. Free, no sign-up, and nothing is uploaded.',
     h1: 'Make a scanned PDF searchable',
     intro:
-      'Turn a scanned PDF into a searchable PDF. The pages look the same, and you can find, select and copy their words. You can also save a scanned PDF to text, or turn an image to text. Nothing is uploaded.',
+      'Turn a scanned PDF into a searchable PDF, to find, select and copy its words. The pages look the same. You can also save a scanned PDF to text, or turn an image to text. Nothing is uploaded.',
     howTo: [
       'Choose a scanned PDF, or images of its pages.',
       'Wait. Reading starts by itself.',
