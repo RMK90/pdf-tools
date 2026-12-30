@@ -136,7 +136,8 @@ for (const locale of toolLocales) {
   });
 }
 
-test('no two icons are alike at 20 px', async ({ page }) => {
+test('no two icons are alike at 20 px', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'The limit is for the pixels of one engine');
   await page.goto('about:blank');
   const [nearest] = await likenessOf(page, toolIcons);
   expect(nearest?.alike, nearest?.pair.join(' and ')).toBeLessThan(0.8);
