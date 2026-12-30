@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { isAdTest, loadSiteConfig, placeholdersIn, siteSettings } from '@pdf-tools/config';
 import { exampleProduction, exampleSettings as example } from '@pdf-tools/config/example';
+import { createTranslator } from '@pdf-tools/i18n';
 import { describe, expect, test } from 'vitest';
 import {
   PRODUCTION_SETTINGS,
@@ -69,6 +70,14 @@ describe('settings of a production site', () => {
     // Once the owner has made the units, staging uses those.
     const given = { AD_UNITS: 'home-top=1234567890', ADS_SINCE: '2027-02-01' };
     expect(stagingEnv({}, given)).toMatchObject(given);
+  });
+
+  test('the home page names as many languages as both sites have', () => {
+    expect(createTranslator('en')('home.pointLanguagesMany')).toBe(
+      'Most tools in all seven languages.',
+    );
+    const sites = [stagingEnv({}), productionEnv({}, readSettings())];
+    expect(sites.map((env) => loadSiteConfig(env).locales.length)).toEqual([7, 7]);
   });
 
   test('the public site has no ads until the owner turns them on', () => {

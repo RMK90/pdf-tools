@@ -26,7 +26,7 @@ export const ar = {
   'home.pointAccountText': 'افتح الأداة واستخدمها.',
   'home.pointLanguages': 'ب{languages}',
   'home.pointLanguagesText': 'كل أداة باللغتين.',
-  'home.pointLanguagesMany': 'كل أداة بكل اللغات.',
+  'home.pointLanguagesMany': 'معظم الأدوات باللغات السبع.',
   'search.label': 'ابحث عن أداة',
   'search.placeholder': 'جرّب «ضغط إلى 200 كيلوبايت»',
   'search.found': {

@@ -27,7 +27,7 @@ export const de = {
   'home.pointAccountText': 'Tool öffnen und loslegen.',
   'home.pointLanguages': '{languages}',
   'home.pointLanguagesText': 'Jedes Tool, in beiden Sprachen.',
-  'home.pointLanguagesMany': 'Jedes Tool, in allen Sprachen.',
+  'home.pointLanguagesMany': 'Die meisten Tools in allen sieben Sprachen.',
   'search.label': 'Tool suchen',
   'search.placeholder': 'Etwa „komprimieren auf 200 KB“',
   'search.found': { one: '{count} Tool gefunden.', other: '{count} Tools gefunden.' },

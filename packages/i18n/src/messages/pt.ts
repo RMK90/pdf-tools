@@ -29,7 +29,7 @@ export const pt = {
   'home.pointAccountText': 'Abra uma ferramenta e use.',
   'home.pointLanguages': '{languages}',
   'home.pointLanguagesText': 'Todas as ferramentas, nos dois idiomas.',
-  'home.pointLanguagesMany': 'Todas as ferramentas, em todos os idiomas.',
+  'home.pointLanguagesMany': 'A maioria das ferramentas, nos sete idiomas.',
   'search.label': 'Buscar uma ferramenta',
   'search.placeholder': 'Tente “comprimir para 200 KB”',
   'search.found': plural('{count} ferramenta encontrada.', '{count} ferramentas encontradas.'),

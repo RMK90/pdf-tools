@@ -30,7 +30,7 @@ export const fr = typeset({
   'home.pointAccountText': 'Ouvrez un outil et utilisez-le.',
   'home.pointLanguages': '{languages}',
   'home.pointLanguagesText': 'Tous les outils, dans les deux langues.',
-  'home.pointLanguagesMany': 'Tous les outils, dans toutes les langues.',
+  'home.pointLanguagesMany': 'La plupart des outils, dans les sept langues.',
   'search.label': 'Chercher un outil',
   'search.placeholder': 'Essayez « compresser à 200 Ko »',
   'search.found': plural('{count} outil trouvé.', '{count} outils trouvés.'),
