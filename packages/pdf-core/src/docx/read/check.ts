@@ -46,9 +46,11 @@ function differencesIn(files: XmlFiles, pages: readonly PageToCheck[]): PageDiff
   const tables = tablesInDocument(strFromU8(files['word/document.xml'] ?? new Uint8Array()));
   return pages.flatMap((given, page) => {
     const own = tables.get(page) ?? [];
+    const paragraphs = read.get(page) ?? [];
+    const labels = paragraphs.flatMap(({ label }) => label?.text ?? []);
     const found = {
-      ...compare(given, read.get(page) ?? []),
-      tables: given.pieces === undefined ? 0 : sumOf(faultsIn(own, given.pieces)),
+      ...compare(given, paragraphs),
+      tables: given.pieces === undefined ? 0 : sumOf(faultsIn(own, given.pieces, labels)),
     };
     return sumOf(found) === 0 ? [] : [{ page, ...found }];
   });

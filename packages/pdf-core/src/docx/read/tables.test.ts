@@ -146,3 +146,28 @@ test('a raised mark may stand apart from its number in the cell, but the number 
   expect(faults(inFile('b 4'), [...letters, ...mark])).toEqual(NONE);
   expect(faults(inFile('b'), [...letters, ...mark]).lostCells).toBe(1);
 });
+
+test('the number of an item, which Word writes itself, is not lost', () => {
+  const inFile = tableOf(...rows.slice(0, 3), ['Meals', '', '240.50']);
+  const page = piecesOn({ letters, rules: [] });
+  expect(faultsIn([inFile], page).lostCells).toBe(1);
+  expect(faultsIn([inFile], page, ['4.'])).toEqual(NONE);
+});
+
+test('a table is not looked for by an item, whose number is not in its cell', () => {
+  const item = (text: string) =>
+    `<w:tc><w:p><w:pPr><w:numPr><w:numId w:val="1"/></w:numPr></w:pPr><w:r><w:t>${text}</w:t></w:r></w:p></w:tc>`;
+  const cell = (text: string) => `<w:tc><w:p><w:r><w:t>${text}</w:t></w:r></w:p></w:tc>`;
+  const xml = `<w:tbl><w:tr>${cell('Item')}${cell('Days')}</w:tr><w:tr>${item('Check if')}${cell('5')}</w:tr></w:tbl>`;
+  // Far below the table, the page says the same words once more, without a number.
+  const page = piecesOn({
+    letters: [
+      ...row(100, 'Item', 'Days'),
+      ...row(120, '(6) Check if', '5'),
+      ...row(160, 'Wages', '1a'),
+      ...row(200, 'Check if', '7'),
+    ],
+    rules: [],
+  });
+  expect(faultsIn(tablesInDocument(xml).get(0) ?? [], page, ['(6)'])).toEqual(NONE);
+});

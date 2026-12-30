@@ -16,6 +16,8 @@ export interface TableCell {
   readonly column: number;
   readonly rowSpan: number;
   readonly text: string;
+  /** It holds an item of a list, and its text lacks the number that the page has before it. */
+  readonly hasItem?: boolean;
 }
 
 /** Letters of a page that stand together, with room around them, as the page is seen. */
@@ -293,7 +295,7 @@ function inOrder(known: readonly Known[]): Known[] {
 
 function placed(table: ReadTable, pieces: readonly Piece[]): Placed | undefined {
   const cells = Map.groupBy(
-    table.cells.filter(({ text }) => wordsIn(text).length > 0),
+    table.cells.filter(({ text, hasItem }) => hasItem !== true && wordsIn(text).length > 0),
     ({ text }) => keyOf(wordsIn(text)),
   );
   const byKey = Map.groupBy(
@@ -324,9 +326,16 @@ function placed(table: ReadTable, pieces: readonly Piece[]): Placed | undefined 
   };
 }
 
-/** How the tables of one page differ from what stands there. */
-export function faultsIn(tables: readonly ReadTable[], page: PagePieces): TableFaults {
-  const { lostRows, lostCells, joinedRows } = faultyPlaces(tables, page);
+/**
+ * How the tables of one page differ from what stands there. "labels" are the numbers and letters that Word
+ * writes before the items of lists, and that no cell has as text.
+ */
+export function faultsIn(
+  tables: readonly ReadTable[],
+  page: PagePieces,
+  labels: readonly string[] = [],
+): TableFaults {
+  const { lostRows, lostCells, joinedRows } = faultyPlaces(tables, page, labels);
   return {
     lostRows: lostRows.length,
     lostCells: lostCells.length,
@@ -338,6 +347,7 @@ export function faultsIn(tables: readonly ReadTable[], page: PagePieces): TableF
 export function faultyPlaces(
   tables: readonly ReadTable[],
   page: PagePieces,
+  labels: readonly string[] = [],
 ): {
   readonly lostRows: readonly (readonly Piece[])[];
   readonly lostCells: readonly Piece[];
@@ -353,9 +363,8 @@ export function faultyPlaces(
     .join(' ');
   /** What the cells of all tables have, less what was found on the page. */
   const words = new Map<string, number>();
-  for (const { cells } of tables)
-    for (const { text } of cells)
-      for (const word of wordsIn(text)) words.set(word, (words.get(word) ?? 0) + 1);
+  for (const text of [...tables.flatMap(({ cells }) => cells.map((cell) => cell.text)), ...labels])
+    for (const word of wordsIn(text)) words.set(word, (words.get(word) ?? 0) + 1);
   const take = (word: string): boolean => {
     const left = words.get(word) ?? 0;
     if (left > 0) words.set(word, left - 1);
@@ -512,11 +521,12 @@ export function tablesInDocument(xml: string): Map<number, ReadTable[]> {
   let page = 0;
   interface Open {
     page: number;
-    readonly cells: { row: number; column: number; rowSpan: number; text: string }[];
+    readonly cells: (TableCell & { rowSpan: number })[];
     row: number;
     column: number;
     span: number;
     goesOn: boolean;
+    hasItem: boolean;
     text: string;
   }
   const open: Open[] = [];
@@ -537,7 +547,10 @@ export function tablesInDocument(xml: string): Map<number, ReadTable[]> {
         );
         if (table.goesOn && above !== undefined) above.rowSpan++;
         else
-          table.cells.push({ row: table.row, column: table.column, rowSpan: 1, text: table.text });
+          table.cells.push({
+            ...{ row: table.row, column: table.column, rowSpan: 1 },
+            ...{ text: table.text, ...(table.hasItem && { hasItem: true }) },
+          });
         table.column += table.span;
       }
       if (name === 'w:tbl' && table !== undefined) {
@@ -557,10 +570,15 @@ export function tablesInDocument(xml: string): Map<number, ReadTable[]> {
       }
     }
     if (name === 'w:tbl')
-      open.push({ page, cells: [], row: -1, column: 0, span: 1, goesOn: false, text: '' });
+      open.push({
+        ...{ page, cells: [], row: -1, column: 0 },
+        ...{ span: 1, goesOn: false, hasItem: false, text: '' },
+      });
     if (table === undefined) continue;
     if (name === 'w:tr') [table.row, table.column] = [table.row + 1, 0];
-    if (name === 'w:tc') [table.span, table.goesOn, table.text] = [1, false, ''];
+    if (name === 'w:tc')
+      [table.span, table.goesOn, table.hasItem, table.text] = [1, false, false, ''];
+    if (name === 'w:numPr') table.hasItem = true;
     if (name === 'w:gridSpan') table.span = Number(value ?? 1);
     if (name === 'w:vMerge') table.goesOn = value !== 'restart';
     if (name === 'w:tab' || name === 'w:br') for (const own of open) own.text += ' ';
