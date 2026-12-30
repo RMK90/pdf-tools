@@ -11,6 +11,7 @@ export { isolate } from './bidi.ts';
 export { countChoices, countLine, languageChoices, longDate } from './drawn.ts';
 export { checkCatalogues, checkContent } from './check.ts';
 export { toolContent } from './content/index.ts';
+export { labelsFor, pageFor } from './content/more.ts';
 export { idPhotoWords } from './content/id-photo/index.ts';
 export type {
   IdPhotoWords,

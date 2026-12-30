@@ -1,4 +1,27 @@
-import type { LocalContent } from '../types.ts';
+import type { LocalContent, Question } from '../types.ts';
+
+/** Answers that are true with the layout and without it. */
+const scanned: Question = {
+  question: '¿Puedo convertir un PDF escaneado?',
+  answer:
+    'No directamente. Un escaneo es una foto de la página y no tiene texto para editar. Antes de empezar ves qué páginas son así.',
+  next: { text: 'Si tu PDF es un escaneo, usa {page}.', tool: 'pdf-to-word/scan' },
+};
+const further: Question = {
+  question: '¿Puedo pasar un PDF a Word gratis y sin programas?',
+  answer:
+    'Sí. Funciona en el navegador, sin instalar nada y sin cuenta. Para abrir el resultado necesitas un programa que lea archivos .docx.',
+};
+const last: Question = {
+  question: '¿Se sube mi archivo?',
+  answer: 'No. Se convierte en tu dispositivo, y funciona sin conexión una vez abierto el archivo.',
+};
+const limits = [
+  'Los enlaces y los comentarios quedan fuera. Las palabras del enlace se quedan.',
+  'Los gráficos dibujados con líneas quedan fuera. Solo pasan sus palabras.',
+  'Si tu PDF se abre con contraseña, el archivo de Word se abre sin ella.',
+  'El texto se compara con el PDF, pero no su orden. Revisa tú los nombres, los números y las tablas.',
+];
 
 export const pdfToWord: LocalContent = {
   page: {
@@ -19,34 +42,18 @@ export const pdfToWord: LocalContent = {
         answer:
           'No del todo. Recibes texto para editar: cambian los tipos de letra, y las líneas y páginas se cortan en otros sitios. Guarda el PDF si te importa el diseño.',
       },
-      {
-        question: '¿Puedo convertir un PDF escaneado?',
-        answer:
-          'No directamente. Un escaneo es una foto de la página y no tiene texto para editar. Antes de empezar ves qué páginas son así.',
-        next: { text: 'Si tu PDF es un escaneo, usa {page}.', tool: 'pdf-to-word/scan' },
-      },
+      scanned,
       {
         question: '¿Qué pasa con las tablas?',
         answer:
           'Una tabla con líneas alrededor de sus celdas pasa a ser una tabla de Word. Otras quedan muchas veces como líneas con tabuladores, y ves en qué páginas.',
       },
-      {
-        question: '¿Puedo pasar un PDF a Word gratis y sin programas?',
-        answer:
-          'Sí. Funciona en el navegador, sin instalar nada y sin cuenta. Para abrir el resultado necesitas un programa que lea archivos .docx.',
-      },
-      {
-        question: '¿Se sube mi archivo?',
-        answer:
-          'No. Se convierte en tu dispositivo, y funciona sin conexión una vez abierto el archivo.',
-      },
+      further,
+      last,
     ],
     goodToKnow: [
       'Los encabezados, los pies y los números de página quedan fuera. Puedes ponerlos de nuevo en Word.',
-      'Los enlaces y los comentarios quedan fuera. Las palabras del enlace se quedan.',
-      'Los gráficos dibujados con líneas quedan fuera. Solo pasan sus palabras.',
-      'Si tu PDF se abre con contraseña, el archivo de Word se abre sin ella.',
-      'El texto se compara con el PDF, pero no su orden. Revisa tú los nombres, los números y las tablas.',
+      ...limits,
     ],
   },
   name: 'PDF a Word',
@@ -85,6 +92,54 @@ export const pdfToWord: LocalContent = {
       differs: 'El texto es distinto al del PDF. Compara estas páginas.',
       tables: 'Tablas que quedaron como líneas con tabuladores.',
       shown: 'La página que ves aquí es de tu PDF.',
+    },
+    more: {
+      option: 'result',
+      options: {
+        result: {
+          label: 'En el archivo de Word',
+          choices: { layout: 'Conservar el diseño', text: 'Solo el texto' },
+          hints: {
+            layout:
+              'Los tipos de letra, las tablas, las imágenes, los encabezados y los pies quedan en su sitio, y puedes editarlo todo.',
+            text: 'Texto seguido con títulos, listas y tablas, para reescribirlo. Las líneas y páginas se cortan en otros sitios.',
+          },
+        },
+      },
+      says: {
+        layout:
+          'Los tipos de letra que tu equipo no tiene se sustituyen, y los cambios largos empujan hacia abajo lo que sigue.',
+      },
+      page: {
+        description:
+          'Pasa un PDF a un archivo de Word que puedes editar y conserva su diseño: tablas, imágenes, encabezados y pies. Gratis y sin subir tu archivo.',
+        intro:
+          'Pasa un PDF a Word (.docx) y edítalo. Conserva el diseño, con tablas, imágenes, encabezados y pies, o llévate solo el texto. Antes de empezar ves lo que Word no puede recibir.',
+        howTo: [
+          'Elige un PDF y mira qué quedará fuera.',
+          'Conserva el diseño o solo el texto, y haz clic en Convertir a Word.',
+          'Compara las páginas que se indican y descarga el archivo.',
+        ],
+        faq: [
+          {
+            question: '¿Se verá como mi PDF?',
+            answer:
+              'Se parecerá mucho, pero no en cada detalle. Los tipos de letra que tu equipo no tiene se sustituyen, y algunas líneas acaban en otro sitio. Los cambios largos empujan lo que sigue.',
+          },
+          {
+            question: '¿Cuándo conviene “Solo el texto”?',
+            answer:
+              'Cuando quieres reescribir el texto o llevarlo a otro sitio. Recibes títulos, listas, tablas e imágenes, pero las líneas y páginas se cortan en otros sitios.',
+          },
+          scanned,
+          further,
+          last,
+        ],
+        goodToKnow: [
+          '“Solo el texto” deja fuera encabezados, pies y números de página, y dice en qué páginas.',
+          ...limits,
+        ],
+      },
     },
     scans: {
       pages: 'Para escaneos',

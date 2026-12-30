@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import type { ToolDefinition } from './types.ts';
 
 /**
@@ -14,12 +15,13 @@ export function publishedTools(
   const canRead = tools.some(({ id, run }) => run.recognises === true && !hidden.has(id));
   return tools
     .filter(({ id }) => !hidden.has(id))
-    .map(({ variants, variantsAre, ...tool }) => {
+    .map(({ variants, variantsAre, waitingOptions = [], ...tool }) => {
       const shown = (variants ?? []).filter(
         ({ stagingOnly, readsScans }) => stagingOnly !== true && (readsScans !== true || canRead),
       );
       return {
         ...tool,
+        options: withoutOptions(tool.options, waitingOptions),
         ...(variants === undefined || shown.length === 0
           ? {}
           : { variants: shown, ...(variantsAre === undefined ? {} : { variantsAre }) }),
@@ -29,3 +31,8 @@ export function publishedTools(
       };
     });
 }
+
+const withoutOptions = (options: z.ZodType, names: readonly string[]): z.ZodType =>
+  options instanceof z.ZodObject && names.length > 0
+    ? options.omit(Object.fromEntries(names.map((name) => [name, true])) as Record<never, true>)
+    : options;

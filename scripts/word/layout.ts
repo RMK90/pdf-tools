@@ -12,7 +12,7 @@ import { availableParallelism, freemem } from 'node:os';
 import path from 'node:path';
 import { layouts } from '../../fixtures/layouts.ts';
 import { bytesSource, createMupdfEngine } from '../../packages/pdf-core/src/node.ts';
-import { alike, kinds, meanOf, missing, pagesOf, type Alike } from './alike.ts';
+import { alike, kinds, looksAt, meanOf, missing, pagesOf, type Alike } from './alike.ts';
 
 /**
  * The yardstick for the layout of PDF to Word: every public file and four made ones become a Word file, Word
@@ -25,7 +25,7 @@ import { alike, kinds, meanOf, missing, pagesOf, type Alike } from './alike.ts';
  * The folder keeps the Word files, the PDFs and "alike.json". "--made" takes the made files alone, in 15 seconds.
  * All public files take six minutes and a half. "--sample" takes every third of them under 2 MB, for the time of work. "--again" only
  * prints what the folder holds, and "--measure" compares its files again. "--text" writes the text alone,
- * without the layout.
+ * without the layout. Of a file of over 40 pages, 40 are held against each other.
  */
 const files = process.env.PUBLIC_FILES ?? path.resolve(import.meta.dirname, '../../public-files');
 const flag = (name: string) =>
@@ -64,17 +64,19 @@ async function convert(source: Source, folder: string): Promise<boolean> {
 }
 
 function compare(source: Source, folder: string): Result {
-  const [before, after] = [
-    pagesOf(sourceOf(source)),
-    pagesOf(new Uint8Array(readFileSync(path.join(folder, 'pdf', `${source.name}.pdf`)))),
-  ];
+  const before = pagesOf(sourceOf(source));
+  const after = pagesOf(
+    new Uint8Array(readFileSync(path.join(folder, 'pdf', `${source.name}.pdf`))),
+    looksAt(before.count),
+  );
   return {
     name: source.name,
     isMade: source.isMade,
-    pages: before.length,
-    inWord: after.length,
-    alike: before.map((page, at) => {
-      const own = after[at];
+    pages: before.count,
+    inWord: after.count,
+    alike: before.pages.flatMap((page, at) => {
+      if (page === undefined) return [];
+      const own = after.pages[at];
       return own === undefined ? missing(page) : alike(page, own);
     }),
   };

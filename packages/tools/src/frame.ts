@@ -1,5 +1,11 @@
-import { locales, type Locale, type ToolContent, type ToolLabels } from '@pdf-tools/i18n';
-import { optionFields, type OptionField } from './fields.ts';
+import {
+  labelsFor,
+  locales,
+  type Locale,
+  type ToolContent,
+  type ToolLabels,
+} from '@pdf-tools/i18n';
+import { optionFields, optionNames, type OptionField } from './fields.ts';
 import type { IdPhotoStart, ToolDefinition, VariantDefinition } from './types.ts';
 
 /** What the tool frame knows about a tool. Plain data, written into its script by the build. */
@@ -123,12 +129,13 @@ export function frameTexts(
   return Object.fromEntries(
     tools
       .filter(({ tier, id }) => tier === 1 && (content[id]?.only?.includes(locale) ?? true))
-      .map(({ id, variants }) => {
+      .map((tool) => {
+        const { id, variants } = tool;
         const text = content[id];
         if (text === undefined) throw new Error(`No content for tool "${id}"`);
         const { h1, description } = text.page[locale];
         const { name } = text;
-        const { scans, ...labels } = text.labels[locale];
+        const { scans, ...labels } = labelsFor(text.labels[locale], optionNames(tool));
         const all = scans !== undefined && readsScans(variants) ? { ...labels, scans } : labels;
         return [id, { h1, name: name[locale], description, labels: all }];
       }),

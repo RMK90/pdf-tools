@@ -197,6 +197,11 @@ export interface ToolDefinition {
   readonly shownWhen?: Readonly<Record<string, ShownWhen>>;
   /** Options that most people leave alone. They are folded away under "More options". */
   readonly moreOptions?: readonly string[];
+  /**
+   * Options that the public site does not have yet. There the tool works as if they did not exist, and
+   * says nothing of them: their texts are "more" in its labels.
+   */
+  readonly waitingOptions?: readonly string[];
   readonly limits: {
     readonly maxBytes: number;
     readonly maxPages?: number;

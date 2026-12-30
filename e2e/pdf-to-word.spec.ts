@@ -4,6 +4,7 @@ import {
   createSays,
   createTranslator,
   isolate,
+  labelsFor,
   locales,
   toolContent,
   type Locale,
@@ -40,11 +41,16 @@ const pdfOf = (name: string, bytes: Uint8Array) => ({
 });
 
 function controls(frame: Frame, locale: Locale) {
-  const labels = toolContent[ID]?.labels[locale];
-  if (labels === undefined) throw new Error('The tool has no texts');
+  const all = toolContent[ID]?.labels[locale];
+  if (all === undefined) throw new Error('The tool has no texts');
+  const labels = labelsFor(all, ['result']);
+  const choice = labels.options['result'];
+  if (choice === undefined) throw new Error('It says nothing about its choice');
   return {
     t: createTranslator(locale),
     says: createSays(locale, labels.says),
+    choice,
+    pick: (name: 'layout' | 'text') => frame.locator(`input[value=${name}]`),
     start: frame.locator('[data-action=start]'),
     side: frame.locator('.word'),
     looked: frame.locator('[data-looked=true]'),
@@ -98,8 +104,14 @@ for (const locale of toolLocales) {
       const { frame, ui } = await open(page, locale);
       await chooseFiles(frame, [report]);
       await expect(ui.looked).toBeVisible(WORK);
-      // Before the button: that it is text to edit, and what is left out, by page.
-      await expect(ui.side.getByText(ui.says('text'))).toBeInViewport();
+      // Before the button: the one choice, with what each means, and what is left out, by page.
+      const { label, choices, hints } = ui.choice;
+      const group = frame.getByRole('group', { name: label });
+      await expect(group).toBeInViewport();
+      for (const name of ['layout', 'text'])
+        await expect(group).toContainText(choices?.[name] ?? '-');
+      await expect(ui.pick('layout')).toBeChecked();
+      await expect(group.getByText(hints?.['layout'] ?? '-')).toBeInViewport();
       await expect(ui.start).toBeInViewport();
       await expect(ui.start).toBeEnabled();
       const on = (at: number) => ui.says('pages', { count: 1, pages: isolate(String(at + 1)) });
@@ -128,13 +140,12 @@ for (const locale of toolLocales) {
       await expect(ui.done).toBeFocused(WORK);
       // The result names the table that became text, and what was missing before is named again.
       await expect(ui.side).toContainText(ui.says('compared'));
-      await expect(ui.side).toContainText(ui.says('sameBut'));
+      await expect(ui.side).toContainText(ui.says('same'));
+      await expect(ui.side).toContainText(ui.says('layout'));
       await expect(ui.row('tables')).toContainText(on(wordPages.table));
       await expect(ui.row('scans')).toBeVisible();
-      // Its header is not dropped without a word.
-      await expect(ui.row('headers')).toContainText(
-        ui.says('pages', { count: 2, pages: isolate('1-2') }),
-      );
+      // Its header is in the Word file.
+      await expect(ui.row('headers')).toHaveCount(0);
       await expect(ui.row('differs')).toHaveCount(0);
       await expect(resultLink(frame)).toBeInViewport();
       await press(ui.row('tables').locator('> button'));
@@ -144,6 +155,22 @@ for (const locale of toolLocales) {
       await check();
     });
   }
+
+  test(`${locale}: the text alone leaves out headers, and names their pages`, async ({ page }) => {
+    const { frame, ui } = await open(page, locale);
+    await chooseFiles(frame, [report]);
+    await expect(ui.looked).toBeVisible(WORK);
+    await ui.pick('text').press('Space');
+    await press(ui.start);
+    await expect(ui.done).toBeFocused(WORK);
+    await expect(ui.side).toContainText(ui.says('text'));
+    await expect(ui.side).toContainText(ui.says('sameBut'));
+    await expect(ui.row('headers')).toContainText(
+      ui.says('pages', { count: 2, pages: isolate('1-2') }),
+    );
+    const pagesRead = [...readPagesOf(await download(page, frame)).values()].flat();
+    expect(pagesRead.map(({ text }) => text)[0]).toBe(words);
+  });
 
   test(`${locale}: a file of scans alone gives no Word file, and says why`, async ({ page }) => {
     const { frame, ui } = await open(page, locale);

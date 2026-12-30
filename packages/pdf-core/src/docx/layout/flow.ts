@@ -190,7 +190,8 @@ export class Flow {
         ...kind.properties,
         bidi: direction === 'rtl' ? mark('bidi') : '',
         jc: alignment(align),
-        ind: indentXml(place),
+        // The numbering has an indent of its own, which holds where the paragraph names none.
+        ind: indentXml(place) || ('label' in block ? '<w:ind w:left="0" w:firstLine="0"/>' : ''),
         tabs,
         pBdr: bordersXml(layout.borders, direction),
         shd: layout.fill === undefined ? '' : shade(layout.fill),
@@ -208,6 +209,8 @@ export class Flow {
     const { last } = this;
     if (last?.kind !== 'paragraph') return false;
     const layout = block.layout ?? this.#guessed(block, frame);
+    // A hyphen that shows only at the end of a line does not show before a break.
+    last.content = last.content.replace(/<w:softHyphen\/><\/w:r>$/, '<w:t>-</w:t></w:r>');
     last.content +=
       `<w:r><w:br w:type="${how}"/></w:r>${this.marks}` +
       this.#runs(block, layout, frame, ground, this.#shared.styles.body);

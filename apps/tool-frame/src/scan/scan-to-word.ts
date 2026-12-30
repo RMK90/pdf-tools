@@ -15,7 +15,7 @@ export const scanToWord =
   (
     loaded: () => { readonly languages: readonly string[]; readonly recogniser: Recogniser },
   ): Operation =>
-  async (engine, { ids: [id], names: [name] }, onProgress, { stop, cancelled }) => {
+  async (engine, { ids: [id], names: [name], options }, onProgress, { stop, cancelled }) => {
     if (id === undefined || name === undefined) throw new Error('This tool needs one open file');
     const states = await engine.textOnPages(id);
     const wanted = states.flatMap((state, page) =>
@@ -45,7 +45,9 @@ export const scanToWord =
       reading = { languages, ...whatBecameOf(wanted, pages) };
     }
 
-    const result = await engine.toWord(id, pages, (written) => {
+    const keepsLayout = options['result'] === 'layout';
+    const write = keepsLayout ? engine.toWordWithLayout : engine.toWord;
+    const result = await write(id, pages, (written) => {
       onProgress(share + written * (1 - share));
     });
     const more = reading === undefined ? {} : { reading };
@@ -54,7 +56,13 @@ export const scanToWord =
     return {
       name: resultName(name, '.docx'),
       blob: file,
-      report: { type: 'word', ...found, differs: differs.map(({ page }) => page), ...more },
+      report: {
+        type: 'word',
+        ...found,
+        ...(keepsLayout ? { keepsLayout } : {}),
+        differs: differs.map(({ page }) => page),
+        ...more,
+      },
     };
   };
 

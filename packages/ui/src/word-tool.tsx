@@ -1,4 +1,5 @@
 import { createSays, isolate, type ToolLabels } from '@pdf-tools/i18n/words';
+import type { ComponentChildren } from 'preact';
 import { useId, useMemo, useState } from 'preact/hooks';
 import { useIsBeside } from './media.ts';
 import type { MadeWord, NoWord, ToolModel, WordSight } from './model.ts';
@@ -162,10 +163,12 @@ interface Props extends Omit<PagesProps, 'shapes'> {
   readonly pages: PagesState;
   /** Undefined until the first pages were looked at. */
   readonly sight: WordSight | undefined;
+  /** The layout or the text alone, in builds that have both. It says itself what becomes of the pages. */
+  readonly children: ComponentChildren;
 }
 
 /** What the Word file will not have, beside the page. See docs/tools/pdf-to-word.md. */
-export function WordTool({ pages, sight, ...props }: Props) {
+export function WordTool({ pages, sight, children, ...props }: Props) {
   const { model, scan } = props;
   const { isBeside, says, view, list, rowsOf } = usePages({ ...props, shapes: pages.shapes });
   const isDone = sight?.isDone === true;
@@ -178,7 +181,7 @@ export function WordTool({ pages, sight, ...props }: Props) {
   const nothingToEdit = !readsScans && hasNothingToEdit(sight);
   const side = (
     <div class="inspect word" data-looked={isDone}>
-      <p>{says('text')}</p>
+      {children ?? <p>{says('text')}</p>}
       {readsScans && sight !== undefined && sight.scans.length > 0 && <p>{scan.aboutImages}</p>}
       {/* Said once, when it is known. */}
       <p class="word-says" role="status">
@@ -262,7 +265,7 @@ export function WordResult({
           {list(missing)}
         </section>
       )}
-      <p class="hint">{says('text')}</p>
+      <p class="hint">{says(report.keepsLayout === true ? 'layout' : 'text')}</p>
       {isRead && <p class="hint">{scan.aboutImages}</p>}
       {isBeside && <p class="hint">{says('shown')}</p>}
     </div>

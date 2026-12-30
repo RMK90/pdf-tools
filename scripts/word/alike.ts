@@ -95,9 +95,11 @@ function covered(boxes: readonly Box[], { width, height }: Seen): Fields {
     for (let y = within(top, high); y < within(bottom, high); y++)
       seen.fill(1, y * wide + within(left, wide), y * wide + within(right, wide));
   const values = new Float32Array(across * down);
-  for (const [at, is] of seen.entries()) {
+  if (boxes.length === 0) return { across, values: new Float32Array(across * down) };
+  for (let at = 0; at < seen.length; at++) {
+    if (seen[at] !== 1) continue;
     const field = Math.floor(at / wide / FIELD / 2) * across + Math.floor((at % wide) / FIELD / 2);
-    if (is === 1) values[field] = (values[field] ?? 0) + 1 / (FIELD * 2) ** 2;
+    values[field] = (values[field] ?? 0) + 1 / (FIELD * 2) ** 2;
   }
   return { across, values };
 }
@@ -209,15 +211,30 @@ export function meanOf(pages: readonly Alike[]): Partial<Record<keyof Alike, num
 const plain = (text: string) =>
   text.normalize('NFKC').replace(/[\p{Mn}\u0640\u00AD\u200C-\u200F]/gu, '');
 
-/** The pages of a file. Arabic whose tables are wrong is repaired first, as the tool does it. */
-export function pagesOf(bytes: Uint8Array): Seen[] {
+/** Of a long file, so many pages say how it comes out, and none counts for more than the others together. */
+const MOST = 40;
+export const looksAt = (pages: number): number[] =>
+  pages <= MOST
+    ? Array.from({ length: pages }, (_, at) => at)
+    : Array.from({ length: MOST }, (_, at) => Math.round((at * (pages - 1)) / (MOST - 1)));
+
+export interface SeenFile {
+  readonly count: number;
+  /** Undefined where the file has no such page. */
+  readonly pages: readonly (Seen | undefined)[];
+}
+
+/** Pages of a file. Arabic whose tables are wrong is repaired first, as the tool does it. */
+export function pagesOf(bytes: Uint8Array, wanted?: readonly number[]): SeenFile {
   const document = mupdf.PDFDocument.openDocument(bytes, 'application/pdf').asPDF();
   if (document === null) throw new Error('Not a PDF');
   try {
     const { fonts } = planRepair(mupdf, document, () => undefined);
     if (fonts.length > 0)
       writeTables(document, fonts, ({ after: table, size }) => writeTable(table, size));
-    return Array.from({ length: document.countPages() }, (_, at) => {
+    const count = document.countPages();
+    const pages = (wanted ?? looksAt(count)).map((at) => {
+      if (at >= count) return undefined;
       const page = document.loadPage(at) as mupdf.PDFPage;
       try {
         return seenOf(page);
@@ -225,6 +242,7 @@ export function pagesOf(bytes: Uint8Array): Seen[] {
         page.destroy();
       }
     });
+    return { count, pages };
   } finally {
     document.destroy();
   }
@@ -255,8 +273,9 @@ function seenOf(page: mupdf.PDFPage): Seen {
       onVector([x, y, toX, toY], _flags, colour) {
         const box: Box = [x, y, toX, toY];
         // The box of a line that is drawn with a pen is twice as thick as the line.
-        if (toX - x <= 3.6 || toY - y <= 3.6) rules.push(box);
-        else if (parts(hex(colour)).some((part) => part < 250)) shades.push(box);
+        // Nobody sees a white one, or misses it.
+        if (parts(hex(colour)).every((part) => part >= 250)) return;
+        (toX - x <= 3.6 || toY - y <= 3.6 ? rules : shades).push(box);
       },
       onImageBlock(box, _transform, image) {
         image.destroy();

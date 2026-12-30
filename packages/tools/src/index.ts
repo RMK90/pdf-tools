@@ -1,4 +1,4 @@
-export type { OptionField } from './fields.ts';
+export { optionNames, type OptionField } from './fields.ts';
 export * from './frame.ts';
 export { guides, publishedGuides } from './guides.ts';
 export { groups, groupTools, type ToolGroup } from './groups.ts';

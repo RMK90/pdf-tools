@@ -1,4 +1,28 @@
-import type { LocalContent } from '../types.ts';
+import type { LocalContent, Question } from '../types.ts';
+
+/** Answers that are true with the layout and without it. */
+const scanned: Question = {
+  question: 'Posso converter um PDF escaneado?',
+  answer:
+    'Não diretamente. Uma página escaneada é uma foto e não tem texto para editar. Você vê quais são assim antes de começar.',
+  next: { text: 'Se o seu PDF é digitalizado, use {page}.', tool: 'pdf-to-word/scan' },
+};
+const further: Question = {
+  question: 'Preciso instalar algo para passar PDF para Word online?',
+  answer:
+    'Não. Funciona no navegador, sem conta. Para abrir o resultado, você precisa de um programa que leia arquivos .docx.',
+};
+const last: Question = {
+  question: 'Meu arquivo é enviado para algum servidor?',
+  answer:
+    'Não. Ele é convertido no seu dispositivo, e funciona sem internet depois que o arquivo está aberto.',
+};
+const limits = [
+  'Links e comentários ficam de fora. As palavras do link continuam.',
+  'Gráficos desenhados com linhas ficam de fora. Só as palavras deles vão junto.',
+  'Se o seu PDF abre com senha, o arquivo do Word abre sem ela.',
+  'O texto é comparado com o PDF, mas não a ordem dele. Confira você mesmo nomes, números e tabelas.',
+];
 
 export const pdfToWord: LocalContent = {
   page: {
@@ -19,34 +43,18 @@ export const pdfToWord: LocalContent = {
         answer:
           'Não totalmente. Você recebe texto para editar: as fontes mudam, e as linhas e páginas quebram em outros lugares. Guarde o PDF se o visual importa.',
       },
-      {
-        question: 'Posso converter um PDF escaneado?',
-        answer:
-          'Não diretamente. Uma página escaneada é uma foto e não tem texto para editar. Você vê quais são assim antes de começar.',
-        next: { text: 'Se o seu PDF é digitalizado, use {page}.', tool: 'pdf-to-word/scan' },
-      },
+      scanned,
       {
         question: 'O que acontece com as tabelas?',
         answer:
           'Uma tabela com linhas em volta das células vira uma tabela do Word. Outras muitas vezes viram linhas com tabulações, e você vê em quais páginas.',
       },
-      {
-        question: 'Preciso instalar algo para passar PDF para Word online?',
-        answer:
-          'Não. Funciona no navegador, sem conta. Para abrir o resultado, você precisa de um programa que leia arquivos .docx.',
-      },
-      {
-        question: 'Meu arquivo é enviado para algum servidor?',
-        answer:
-          'Não. Ele é convertido no seu dispositivo, e funciona sem internet depois que o arquivo está aberto.',
-      },
+      further,
+      last,
     ],
     goodToKnow: [
       'Cabeçalhos, rodapés e números de página ficam de fora. Você pode colocá-los de novo no Word.',
-      'Links e comentários ficam de fora. As palavras do link continuam.',
-      'Gráficos desenhados com linhas ficam de fora. Só as palavras deles vão junto.',
-      'Se o seu PDF abre com senha, o arquivo do Word abre sem ela.',
-      'O texto é comparado com o PDF, mas não a ordem dele. Confira você mesmo nomes, números e tabelas.',
+      ...limits,
     ],
   },
   name: 'PDF para Word',
@@ -86,6 +94,54 @@ export const pdfToWord: LocalContent = {
       differs: 'O texto está diferente do PDF. Compare estas páginas.',
       tables: 'Tabelas que viraram linhas com tabulações.',
       shown: 'A página que você vê aqui é do seu PDF.',
+    },
+    more: {
+      option: 'result',
+      options: {
+        result: {
+          label: 'No arquivo do Word',
+          choices: { layout: 'Manter o layout', text: 'Só o texto' },
+          hints: {
+            layout:
+              'Fontes, tabelas, imagens, cabeçalhos e rodapés ficam no lugar, e você pode editar tudo.',
+            text: 'Texto corrido com títulos, listas e tabelas, para reescrever. As linhas e páginas quebram em outros lugares.',
+          },
+        },
+      },
+      says: {
+        layout:
+          'As fontes que seu computador não tem são substituídas, e edições longas empurram para baixo o que vem depois.',
+      },
+      page: {
+        description:
+          'Converta um PDF em um arquivo do Word que você pode editar e mantenha o layout: tabelas, imagens, cabeçalhos e rodapés. Grátis e sem enviar nada.',
+        intro:
+          'Passe um PDF para Word (.docx) e edite. Mantenha o layout, com tabelas, imagens, cabeçalhos e rodapés, ou leve só o texto. Antes de começar, você vê o que o Word não recebe.',
+        howTo: [
+          'Escolha um PDF e veja o que vai ficar de fora.',
+          'Mantenha o layout ou só o texto e clique em Converter para Word.',
+          'Compare as páginas indicadas e baixe o arquivo.',
+        ],
+        faq: [
+          {
+            question: 'O arquivo fica com a cara do meu PDF?',
+            answer:
+              'Fica bem parecido, mas não em cada detalhe. As fontes que seu computador não tem são substituídas, e algumas linhas terminam em outro lugar. Edições longas empurram o que vem depois.',
+          },
+          {
+            question: 'Quando escolher “Só o texto”?',
+            answer:
+              'Quando você quer reescrever o texto ou levá-lo para outro lugar. Vêm títulos, listas, tabelas e imagens, mas as linhas e páginas quebram em outros lugares.',
+          },
+          scanned,
+          further,
+          last,
+        ],
+        goodToKnow: [
+          '“Só o texto” deixa de fora cabeçalhos, rodapés e números de página, e diz em quais páginas.',
+          ...limits,
+        ],
+      },
     },
     scans: {
       pages: 'Para páginas digitalizadas',
