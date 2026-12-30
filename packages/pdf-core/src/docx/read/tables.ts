@@ -21,6 +21,8 @@ export interface TableCell {
 /** Letters of a page that stand together, with room around them, as the page is seen. */
 interface Piece {
   readonly words: readonly string[];
+  /** The same with "1 234" as one word, as a sheet shows it. */
+  readonly thousands: readonly string[];
   /** Its letters and digits, without spaces, from the left and from the right. */
   readonly signs: readonly [string, string];
   readonly isFigure: boolean;
@@ -149,6 +151,7 @@ function pieceOf(letters: readonly Letter[], turn: number): Piece {
   );
   return {
     words: wordsIn(text),
+    thousands: wordsIn(western(text).replace(THOUSANDS, (own) => own.replaceAll(' ', ''))),
     signs: [
       together(letters.map((letter) => letter.text).join('')),
       together(
@@ -179,6 +182,9 @@ function rotated([left, top, right, bottom]: Box, degrees: number): Box {
   const [xs, ys] = [corners.map(([x]) => x), corners.map(([, y]) => y)];
   return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
 }
+
+/** A number with room between its thousands: "12 345", not the "6 123" of "4.6 123". */
+const THOUSANDS = /(?<![\p{L}\p{N}.,٫٬‚])\d{1,3}(?: \d{3})+(?!\p{N})/gu;
 
 const western = (text: string) =>
   text.replace(/[٠-٩]/g, (digit) => String((digit.codePointAt(0) ?? 0) & 0xf));
@@ -363,9 +369,11 @@ export function faultyPlaces(
     ),
   );
   const isLost = (piece: Piece) => {
-    const found = piece.words.filter(take).length;
+    const isOne = piece.thousands.every((word) => (words.get(word) ?? 0) > 0);
+    const own = isOne ? piece.thousands : piece.words;
+    const found = own.filter(take).length;
     if (isWithin(piece)) return false;
-    return piece.words.length > 0 && (piece.isFigure ? found < piece.words.length : found === 0);
+    return own.length > 0 && (piece.isFigure ? found < own.length : found === 0);
   };
   const lostCells = [...inside].filter(isLost);
   return {

@@ -129,3 +129,13 @@ test('a table with the mark of a page in its first cell is of that page', () => 
     [1, ['two']],
   ]);
 });
+
+test('a number with room between its thousands is the one that a sheet shows with a comma', () => {
+  const page = [...rows, ['Beds', '1 700.00', '1']];
+  const letters = page.flatMap((texts, at) => row(20 + at * 20, ...texts));
+  const inFile = (last: string) => tableOf(...rows, ['Beds', last, '1']);
+  const none = { lostRows: 0, lostCells: 0, joinedRows: 0 };
+  expect(faults(inFile('1,700.00'), letters)).toEqual(none);
+  expect(faults(inFile('1 700.00'), letters)).toEqual(none);
+  expect(faults(inFile('700.00'), letters).lostCells).toBe(1);
+});
