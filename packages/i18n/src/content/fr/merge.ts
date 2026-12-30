@@ -7,7 +7,7 @@ export const merge: LocalContent = {
       "Fusionnez des fichiers PDF en un seul, dans l'ordre de votre choix. Gratuit, sans inscription et sans rien envoyer : tout se passe dans votre navigateur.",
     h1: 'Fusionner des fichiers PDF',
     intro:
-      "Ici, vous pouvez combiner plusieurs PDF en un seul, dans l'ordre de votre choix. Tout se passe dans votre navigateur : rien n'est envoyé sur Internet.",
+      "Réunissez plusieurs PDF en un seul fichier, dans l'ordre de votre choix. Les signets, les liens et les champs de formulaire sont conservés.",
     howTo: [
       'Ajoutez vos PDF.',
       "Faites-les glisser pour les mettre dans l'ordre.",
@@ -22,11 +22,11 @@ export const merge: LocalContent = {
       {
         question: 'Mes fichiers sont-ils envoyés sur un serveur ?',
         answer:
-          'Non. Ils sont fusionnés sur votre appareil, et cela marche même hors ligne une fois la page chargée.',
+          'Non. Ils sont fusionnés sur votre appareil, et cela fonctionne même hors ligne une fois la page chargée.',
       },
       {
         question: 'Puis-je fusionner des PDF protégés par mot de passe ?',
-        answer: "Oui, si vous connaissez le mot de passe. Le fichier fusionné n'en a pas.",
+        answer: "Oui, si vous connaissez le mot de passe. Le fichier fusionné n'en a plus.",
       },
       {
         question: 'Les signets, les liens et les champs de formulaire sont-ils conservés ?',
@@ -42,7 +42,7 @@ export const merge: LocalContent = {
     ],
   },
   name: 'Fusionner des PDF',
-  summary: 'Réunit plusieurs PDF en un seul fichier.',
+  summary: 'Réunissez plusieurs PDF en un seul fichier.',
   keywords: [
     'combiner',
     'assembler',

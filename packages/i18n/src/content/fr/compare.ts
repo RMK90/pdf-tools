@@ -7,7 +7,7 @@ export const compare: LocalContent = {
       'Comparez deux PDF côte à côte et voyez leurs différences dans les mots, les dessins et les pages. Gratuit, et les deux restent sur votre appareil.',
     h1: 'Comparer deux PDF',
     intro:
-      "Voyez ce qui a changé entre deux versions d'un contrat, d'un rapport ou d'un plan. Les changements sont marqués sur les deux pages, et une liste vous mène de l'un à l'autre.",
+      "Voyez ce qui a changé entre deux versions d'un contrat, d'un rapport ou d'un plan. Les changements sont marqués sur les deux pages et réunis dans une liste.",
     howTo: [
       "Ajoutez d'abord l'ancienne version, puis la nouvelle.",
       'Cliquez sur Comparer les PDF.',
@@ -17,7 +17,7 @@ export const compare: LocalContent = {
       {
         question: "Qu'est-ce qui compte comme différence ?",
         answer:
-          'Les mots changés, ajoutés ou supprimés, les pages nouvelles ou absentes, une autre taille de page et tout ce qui a un autre aspect. Un mot seulement passé à la ligne ne compte pas.',
+          'Les mots changés, ajoutés ou supprimés, les pages nouvelles ou absentes, une autre taille de page et tout ce qui a un autre aspect. Un mot qui passe seulement à la ligne ne compte pas.',
       },
       {
         question: 'Puis-je comparer des PDF scannés ?',
@@ -27,7 +27,7 @@ export const compare: LocalContent = {
       {
         question: 'Pourquoi tant de marques si le texte est le même ?',
         answer:
-          'Les tableaux et les images descendus dans la page y paraissent différents. Cherchez dans la liste les lignes qui citent des mots.',
+          'Les tableaux et les images qui se sont décalés dans la page apparaissent comme différents. Cherchez dans la liste les lignes qui citent des mots.',
       },
       {
         question: 'Mes fichiers sont-ils envoyés sur un serveur ?',
@@ -35,13 +35,13 @@ export const compare: LocalContent = {
       },
     ],
     goodToKnow: [
-      'Servez-vous-en pour savoir quoi lire, pas pour éviter de lire. Le texte des images et les notes masquées ne sont pas comparés mot à mot.',
+      'Le texte des images et les notes masquées ne sont pas comparés mot à mot.',
       'Une page déplacée apparaît comme supprimée à un endroit et nouvelle à un autre, ou comme modifiée.',
       'Des polices peu courantes peuvent créer de fausses différences.',
     ],
   },
   name: 'Comparer des PDF',
-  summary: 'Montre ce qui a changé entre deux versions.',
+  summary: 'Trouvez les différences entre deux PDF.',
   keywords: ['différences', 'versions', 'changements', 'modifications', 'côte à côte', 'deux pdf'],
   labels: {
     start: 'Comparer les PDF',

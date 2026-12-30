@@ -11,7 +11,7 @@ const howTo: readonly string[] = [
 const variant = (format: string, own: OwnText, line: string): PageContent => ({
   title: `PDF en ${format} gratuit en ligne - convertir sans inscription`,
   h1: `Convertir PDF en ${format}`,
-  intro: `Transformez chaque page de votre PDF en image ${format}. ${line} Rien n'est envoyé sur Internet.`,
+  intro: `Transformez chaque page de votre PDF en image ${format}. ${line}`,
   howTo,
   ...own,
 });
@@ -23,7 +23,7 @@ export const pdfToImages: LocalContent = {
       "Convertissez les pages d'un PDF en images JPG ou PNG, jusqu'à 300 dpi. Toutes, ou seulement celles de votre choix. Gratuit et sans inscription.",
     h1: 'Convertir un PDF en images',
     intro:
-      "Convertissez un PDF en images de haute qualité : toutes les pages, ou seulement celles de votre choix, en JPG ou en PNG. Rien n'est envoyé sur Internet.",
+      "Enregistrez chaque page en image, ou seulement celles de votre choix. Choisissez JPG ou PNG, jusqu'à 300 dpi.",
     howTo: [
       'Choisissez les pages, ou gardez-les toutes.',
       'Choisissez JPG ou PNG et une résolution.',
@@ -31,19 +31,19 @@ export const pdfToImages: LocalContent = {
     ],
     faq: [
       {
-        question: 'JPG ou PNG ?',
+        question: 'Faut-il choisir JPG ou PNG ?',
         answer:
           'JPG pour les photos et les scans : les fichiers sont légers. PNG pour le texte et les dessins : les bords sont nets, mais les fichiers plus lourds.',
       },
       {
         question: 'Quelle résolution me faut-il ?',
         answer:
-          "150 dpi donne une image nette sur la plupart des écrans. Prenez 300 dpi pour imprimer, et 72 dpi pour un simple coup d'œil.",
+          "150 dpi donne une image nette sur la plupart des écrans. Choisissez 300 dpi pour imprimer, et 72 dpi pour un simple coup d'œil.",
       },
       {
-        question: "Puis-je récupérer ainsi les photos d'un PDF ?",
+        question: "Puis-je extraire les photos d'un PDF ?",
         answer:
-          "Non. Vous recevez une image de chaque page entière, pas les photos qu'elle contient.",
+          "Pas ici. Vous obtenez une image de chaque page entière, pas les photos qu'elle contient.",
       },
       {
         question: 'Mon fichier est-il envoyé sur un serveur ?',
@@ -51,14 +51,14 @@ export const pdfToImages: LocalContent = {
       },
     ],
     goodToKnow: [
-      'Les très grandes pages, comme les affiches, peuvent dépasser la mémoire du navigateur à 300 dpi. Une résolution plus basse aide.',
-      'Dans une image, le texte ne se sélectionne pas, ne se recherche pas, et les liens ne marchent plus. Gardez le PDF.',
+      'Les très grandes pages, comme les affiches, peuvent dépasser la mémoire du navigateur à 300 dpi. Choisissez alors une résolution plus basse.',
+      'Dans une image, le texte ne se sélectionne pas, ne se recherche pas, et les liens ne fonctionnent plus. Gardez le PDF.',
       'Les pages ont toujours un fond blanc, même en PNG.',
       "Les réponses d'un formulaire et les commentaires d'une page sont visibles dans son image.",
     ],
   },
   name: 'PDF en images',
-  summary: "Enregistre les pages d'un PDF en JPG ou en PNG.",
+  summary: "Enregistrez les pages d'un PDF en JPG ou en PNG.",
   keywords: [
     'pdf en image haute qualité',
     'pdf en jpg',

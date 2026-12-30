@@ -4,10 +4,10 @@ export const inspect: LocalContent = {
   page: {
     title: "Lire les métadonnées et données cachées d'un PDF en ligne",
     description:
-      "Voyez ce qu'un PDF contient sans le montrer : métadonnées, commentaires, texte caché, pièces jointes, scripts. Enregistrez une copie sans eux.",
+      "Voyez ce qu'un PDF contient en plus de ses pages : métadonnées, commentaires, texte caché, pièces jointes, scripts. Enregistrez une copie sans eux.",
     h1: "Voir et supprimer les données cachées d'un PDF",
     intro:
-      "Vous pouvez lire les métadonnées d'un PDF en ligne, mais aussi ses commentaires, son texte caché, ses pièces jointes et ses scripts. Enregistrez ensuite une copie sans eux.",
+      "Voyez ce qu'un PDF contient en plus de ses pages : métadonnées, commentaires, texte caché, pièces jointes et scripts. Enregistrez ensuite une copie sans eux.",
     howTo: [
       'Choisissez un PDF et lisez le rapport.',
       'Décochez ce que vous gardez, puis cliquez sur « Enregistrer une copie nettoyée ».',
@@ -17,22 +17,25 @@ export const inspect: LocalContent = {
         question: 'Les mots sous un rectangle noir sont-ils encore dans le fichier ?',
         answer:
           "Vous pouvez le vérifier ici. S'il reste des mots sous un rectangle ou une image, le rapport les montre. Il ne trouve ni les mots dans les images, ni ceux couverts en partie.",
-        next: { text: 'Pour noircir des mots et les supprimer vraiment : {page}', tool: 'redact' },
+        next: {
+          text: 'Pour supprimer définitivement des mots, pas seulement les couvrir : {page}',
+          tool: 'redact',
+        },
       },
       {
-        question: "Qu'est-ce qui ne peut pas être trouvé ?",
+        question: 'Que peut manquer la recherche de texte caché ?',
         answer:
-          'Les mots dans les images, le contenu des pièces jointes, les mots couverts en partie et les images sous un rectangle. Le rapport dit ce qui a été cherché. Il peut y avoir autre chose.',
+          'Les mots dans les images, le contenu des pièces jointes, les mots couverts en partie et les images sous un rectangle. Le rapport indique ce qui a été cherché. Le fichier peut contenir autre chose.',
       },
       {
         question: 'Peut-on vérifier ici si un PDF contient un virus ?',
         answer:
-          "Non, ce n'est pas une recherche de virus. On voit ce qu'un fichier contient et peut faire, comme des scripts et des liens, mais pas s'ils causent des dégâts. Rien ne quitte votre appareil.",
+          "Non, ce n'est pas une recherche de virus. Vous voyez ce qu'un fichier contient et peut faire, comme des scripts et des liens, mais pas s'ils sont nuisibles. Rien ne quitte votre appareil.",
       },
       {
-        question: 'Comment enlever des noms que tout le monde voit ?',
+        question: 'Comment supprimer des noms que tout le monde voit ?',
         answer: 'Cet outil ne touche pas aux mots visibles.',
-        next: { text: 'Pour les supprimer pour de bon : {page}', tool: 'redact' },
+        next: { text: 'Pour les supprimer définitivement : {page}', tool: 'redact' },
       },
       {
         question: 'Mon fichier est-il envoyé sur un serveur ?',
@@ -41,14 +44,14 @@ export const inspect: LocalContent = {
     ],
     goodToKnow: [
       "Le texte caché peut être blanc, sous une forme, hors de la page ou sur un calque masqué. Cliquez sur les mots du rapport pour voir l'endroit.",
-      'Les pages gardent leur aspect, sauf là où commentaires, réponses ou texte pâle ont disparu. Si autre chose devait changer, vous ne recevez aucun fichier.',
+      "Les pages gardent leur aspect, sauf là où des commentaires, des réponses ou du texte pâle ont été supprimés. Si autre chose devait changer, vous n'obtenez aucun fichier.",
       "Les signets et les balises pour lecteurs d'écran sont conservés. Ils peuvent répéter des mots des pages.",
       'Les liens web, les réponses de formulaire et le texte recherchable des scans sont conservés si vous ne les cochez pas.',
       "La signature numérique est toujours supprimée, car la copie n'est plus le fichier signé.",
     ],
   },
   name: 'Voir les données cachées',
-  summary: "Voyez ce qu'un PDF contient en plus de ses pages, et supprimez-le.",
+  summary: "Trouvez et supprimez les données cachées d'un PDF.",
   keywords: [
     'lire métadonnées pdf en ligne',
     'métadonnées',

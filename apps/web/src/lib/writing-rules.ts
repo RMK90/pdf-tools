@@ -266,7 +266,29 @@ export const writingRules: Readonly<Record<Locale, WritingRules>> = {
     promises:
       /(?<!\p{L})(précis\p{L}*|exact\p{L}*|parfait\p{L}*|sans (?:faute|erreur)s?|toutes les langues|n'importe quelle langue)(?!\p{L})/iu,
     byHand: /manuscrit|à la main/i,
-    plain: OPEN,
+    plain: {
+      woven: new RegExp(
+        [
+          '\\?',
+          "(?<!\\p{L})(?:(?:en|d'|à) ?un (?:seul |simple )?clic|en une (?:seule )?(?:fois|étape)|d'un (?:seul )?coup)(?!\\p{L})",
+          '(?<!\\p{L})(?:cet|cette|ce|notre) [^.]*(?:outil|éditeur|convertisseur|visionneuse)(?!\\p{L})',
+          '(?<!\\p{L})(?:Ici, vous pouvez|(?:éditeur|convertisseur|lecteur|visionneuse) (?:de )?PDF|outil en ligne)(?!\\p{L})',
+        ].join('|'),
+        'iu',
+      ),
+      uploads:
+        /(?<!\p{L})(?:(?:n'est|ne sont|n'en est) (?:pas |jamais )?envoyée?s?|sans (?:rien )?envo(?:i|yer)|ne quitte(?:nt)? (?:pas|jamais))(?!\p{L})/iu,
+      languages: /(?<!\p{L})(?:français|anglais|arabe|occidenta)\p{L}*/iu,
+      stiff: new RegExp(
+        [
+          '(?<!\\p{L})(?:sort(?:ent|ir|i[es]?|is)?) (?:\\p{L}+ ){0,2}(?:mal|pages?|dans le bon sens|du PDF)(?!\\p{L})|(?<!\\p{L})(?:mal|pas) sorti(?:e?s?|r)(?!\\p{L})',
+          'Que prendre|prendre des pages entières|(?:à|pas|peut) reprendre|passer pour un tableau|(?<!\\p{L})restent en vue(?!\\p{L})',
+          'ne nomme pas|lettres? illisibles?|(?<!\\p{L})(?:autres|drôles de) signes(?!\\p{L})|noms égaux|mot de passe ne (?:va|convient) pas',
+          "(?<!\\p{L})(?:pour de bon|toutes? seules?|une fois pour toutes|page couchée|(?:une|des|\\{count\\}) choses?|n'est pas nettoyé|révéler quelque chose)(?!\\p{L})",
+        ].join('|'),
+        'iu',
+      ),
+    },
     limits: LIMITS,
   },
   pt: {

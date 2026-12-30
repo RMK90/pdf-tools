@@ -7,16 +7,16 @@ export const metadata: LocalContent = {
       "Supprimez les métadonnées d'un PDF avant de le partager, ou modifiez son titre, son auteur, son sujet et ses mots-clés. Gratuit et sans inscription.",
     h1: "Modifier ou supprimer les métadonnées d'un PDF",
     intro:
-      "Un PDF peut révéler qui l'a fait, quand et avec quel programme. Ici, vous pouvez lire les métadonnées de votre PDF, les changer ou effacer celles que vous voulez. Rien n'est envoyé sur Internet.",
+      'Voyez qui a créé un fichier, quand et avec quel programme. Modifiez ces informations, ou supprimez-les toutes.',
     howTo: [
       'Modifiez titre, auteur, sujet ou mots-clés, ou choisissez « Tout supprimer ».',
       'Cliquez sur Enregistrer et téléchargez.',
     ],
     faq: [
       {
-        question: "Qu'efface « Tout supprimer » ?",
+        question: "Puis-je effacer toutes les métadonnées d'un PDF ?",
         answer:
-          "Le titre, l'auteur, le sujet, les mots-clés, les dates et le programme utilisé. Aussi les données d'appareil photo et de retouche des pages et des images.",
+          "Oui, avec « Tout supprimer » : titre, auteur, sujet, mots-clés, dates et programme utilisé. Les données d'appareil photo et de retouche des pages et des images sont supprimées aussi.",
       },
       {
         question: "Qu'est-ce qui n'est pas supprimé ?",
@@ -28,7 +28,8 @@ export const metadata: LocalContent = {
         },
       },
       {
-        question: 'Pourquoi un autre programme affichait-il un autre titre ?',
+        question:
+          "Pourquoi un autre programme pour lire les métadonnées d'un PDF affiche-t-il un autre titre ?",
         answer:
           "Certains fichiers gardent le titre à deux endroits, et chaque programme en lit un. Après l'enregistrement ici, il ne reste que celui que vous voyez.",
       },
@@ -39,14 +40,14 @@ export const metadata: LocalContent = {
     ],
     goodToKnow: [
       'Les pages ont exactement le même aspect ensuite.',
-      "Le nom du fichier n'est pas nettoyé. Il peut contenir un nom ou une date : changez-le si besoin.",
+      "Le nom du fichier n'est pas modifié. Il peut encore contenir un nom ou une date : renommez le fichier si besoin.",
       "Une signature numérique n'est plus valable, et un fichier PDF/A perd sa mention PDF/A.",
-      'Pour cacher des noms imprimés sur les pages, utilisez « Caviarder un PDF ».',
-      "Laissez un champ vide pour n'enlever que cette information.",
+      'Pour supprimer des noms qui figurent sur les pages, utilisez « Caviarder un PDF ».',
+      'Laissez un champ vide pour ne supprimer que cette information.',
     ],
   },
   name: 'Modifier les métadonnées',
-  summary: "Change le titre et l'auteur, ou supprime toutes les métadonnées.",
+  summary: "Modifiez ou supprimez les métadonnées d'un PDF.",
   keywords: [
     'lire métadonnées pdf',
     'effacer métadonnées pdf',

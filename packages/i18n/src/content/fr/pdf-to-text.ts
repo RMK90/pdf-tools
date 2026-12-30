@@ -4,10 +4,10 @@ export const pdfToText: LocalContent = {
   page: {
     title: 'Convertir PDF en texte gratuit - extraire le texte',
     description:
-      "Extrayez le texte d'un PDF pour le copier ou l'enregistrer en fichier TXT. Gratuit et sans inscription. Le texte des scans n'est pas lu.",
+      "Extrayez le texte d'un PDF pour le copier ou l'enregistrer en fichier TXT. Les tableaux simples se collent dans un tableur. Gratuit, sans inscription.",
     h1: 'Convertir un PDF en texte',
     intro:
-      "Ici, vous pouvez convertir un PDF en texte brut : copiez-le ou enregistrez-le dans un fichier .txt. Vous recevez les mots, sans la mise en page. Rien n'est envoyé sur Internet.",
+      'Copiez tout le texte du fichier, ou enregistrez-le en texte brut. La mise en page, les images et les polices ne sont pas conservées.',
     howTo: [
       'Cliquez sur Extraire le texte et regardez le début.',
       'Copiez tout ou téléchargez le fichier .txt.',
@@ -20,9 +20,9 @@ export const pdfToText: LocalContent = {
         next: { text: "Pour lire le texte d'un scan : {page}", tool: 'ocr' },
       },
       {
-        question: 'Les accents passent-ils bien ?',
+        question: 'Les accents sont-ils bien conservés ?',
         answer:
-          "En général, oui. Certains PDF n'indiquent pas à quelle lettre correspond chaque signe. Vous voyez alors un message, et un carré ou un point d'interrogation à la place.",
+          "En général, oui. Certains PDF n'indiquent pas à quelle lettre correspond chaque caractère. Vous voyez alors un message, et un carré ou un point d'interrogation à la place.",
       },
       {
         question: 'Que deviennent les tableaux et les colonnes ?',
@@ -35,14 +35,14 @@ export const pdfToText: LocalContent = {
       },
     ],
     goodToKnow: [
-      'Les notes dans la marge et les cellules fusionnées peuvent mal sortir. Vérifiez les noms, les dates et les montants.',
+      'Les notes dans la marge et les cellules fusionnées peuvent contenir des erreurs. Vérifiez les noms, les dates et les montants.',
       'Les lignes restent comme sur la page, avec une ligne vide entre les pages.',
-      "Le fichier est enregistré en UTF-8. Si des signes étranges remplacent les accents, choisissez UTF-8 à l'ouverture.",
-      "Les images, les polices et les couleurs n'entrent pas dans un fichier texte. Gardez le PDF pour la mise en page.",
+      "Le fichier est enregistré en UTF-8. Si des caractères étranges remplacent les accents, choisissez UTF-8 à l'ouverture.",
+      'Un fichier texte ne contient ni images, ni polices, ni couleurs. Gardez le PDF pour la mise en page.',
     ],
   },
   name: 'PDF en texte',
-  summary: "Copie le texte d'un PDF ou l'enregistre en TXT.",
+  summary: "Copiez le texte d'un PDF ou enregistrez-le en TXT.",
   keywords: [
     'pdf en txt',
     'extraire pdf en texte',
