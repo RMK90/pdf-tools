@@ -12,10 +12,14 @@ A PDF draws signs, and a table in each font (`ToUnicode`) says which letters the
 4. **No second space.** Where a table has a space that pages write, entries that call a number no page writes a space are dropped. Chrome measures gaps by the space of the table, and such a filler tears words apart.
 5. **No label that repeats the table** (`repeats.ts`). A label for copying (`ActualText`) around a single sign goes when it says what the table says of that sign. It adds nothing, and Chrome turns a word round when the sign of it that stands furthest left has one: «تقرير» becomes «ريرقت». Chrome and Firefox write such labels when they print, for every font whose list has shapes. The entry of the sign becomes the plain letter, in case a program copies shapes as they are. Why, and with which numbers: `docs/studies/arabic-printed.md`.
 
+**Digits of Arabic and of Persian.** ٠ ١ ٢ ٣ ٧ ٨ ٩ look the same in both, and a font such as Arial has one sign for ٣ and ۳. Its list then names two, which counted as saying nothing, while ٤ ٥ ٦ have a sign for each language and were repaired: page 59 of the WHO's A76/4 came out with 190 numbers like «٥3٫5». Now the digits that can only be of one language decide for the others that the pages write with the same font (`digitsMeant` in `plan.ts`). The check asks the engine for the same proof by itself. If the pages write no 4, 5 or 6 with the font, or those of both languages, nothing decides, and the entries stay as they are. (S41)
+
+- In A76/4 683 more digits are repaired, all numbers of its pages keep their value, and none is mixed. The other eight files are repaired as before.
+
 ## What it leaves alone
 
 - Fonts without Arabic, and numbers that no page writes. Their entries are copied as they are, but for rule 4.
-- An entry whose sources contradict each other, or that only differs in the shape of the same letter.
+- An entry whose sources contradict each other, but for the digits above, or that only differs in the shape of the same letter.
 - An entry that is a letter already, unless its source names another Arabic letter that looks different. So a mirrored bracket is not "corrected".
 - Names and lists that only say a letter without its dots, a private sign or a control sign.
 - Fonts that are not in the file, fonts that the engine cannot open, tables that two readers read in two ways, and codes other than `Identity` for signs of two bytes.
@@ -39,7 +43,7 @@ A program can put a label (`ActualText`) around signs, with the letters they sta
 - is in content that two pages draw with different fonts;
 - names no Arabic letter.
 
-`pdf-to-text` reads such a label where the table says nothing of any sign that needs it (`docs/tools/pdf-to-text.md`, "Labels for copying"). The words that this tool shows before and after are read without labels, as before.
+`pdf-to-text` reads such a label where the table says nothing of a sign, and for the dots of a letter whose shape the table names (`docs/tools/pdf-to-text.md`, "Labels for copying"). The words that this tool shows before and after are read without labels, as before.
 
 ## The report
 

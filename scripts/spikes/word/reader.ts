@@ -3,7 +3,7 @@ import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'n
 import path from 'node:path';
 import * as mupdf from 'mupdf';
 import { documentBlocks } from '../../../packages/pdf-core/src/blocks/index.ts';
-import { drawnOnce as withoutSecond } from '../../../packages/pdf-core/src/blocks/drawn-twice.ts';
+import { drawnOnce as withoutSecond } from '../../../packages/pdf-core/src/text/drawn-twice.ts';
 import { planRepair, writeTables } from '../../../packages/pdf-core/src/repair-arabic/plan.ts';
 import { writeTable } from '../../../packages/pdf-core/src/repair-arabic/table.ts';
 import { lettersOf } from '../../../packages/pdf-core/src/text/letters.ts';

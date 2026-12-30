@@ -2,7 +2,7 @@ import { clustersOf, type Cluster } from './clusters.ts';
 import { bestCut, sidesOf } from './columns.ts';
 import type { Box, Letter } from './letter.ts';
 import { isMostlyRtl, isRtlLine, rowsOf, type Row } from './lines.ts';
-import { inReadingOrder, withBracketsMeant, type OrderedPart } from './order.ts';
+import { inReadingOrder, isInNumber, withBracketsMeant, type OrderedPart } from './order.ts';
 import { withInitials } from './initials.ts';
 import { asArabic, evidenceIn, isArabic } from './script.ts';
 
@@ -20,6 +20,8 @@ export interface Word {
   readonly text: string;
   /** Around its letters, on the page as it shows. */
   readonly box: Box;
+  /** The groups of one number, "4 968", are words by themselves, and this one goes on with it. */
+  readonly goesOn?: true;
 }
 
 export interface TextLine {
@@ -41,11 +43,20 @@ export function readPages(pages: Iterable<readonly Letter[]>): PageText[] {
   return withLettersOfLanguage(read);
 }
 
-/** Lines end with a line break, and the cells of a row have a tab between them. */
+/**
+ * Lines end with a line break, and the cells of a row have a tab between them. The groups of a number have
+ * a space that breaks no line: with another one, programs would show them from the right in an Arabic line.
+ */
 export const textOf = ({ lines }: PageText): string => lines.map(lineText).join('\n');
 
 const lineText = ({ cells }: TextLine): string =>
-  cells.map((words) => words.map(({ text }) => text).join(' ')).join('\t');
+  cells
+    .map((words) =>
+      words
+        .map(({ text, goesOn }, at) => `${at === 0 ? '' : goesOn ? '\u00A0' : ' '}${text}`)
+        .join(''),
+    )
+    .join('\t');
 
 function linesOf(letters: readonly Letter[]): TextLine[] {
   // Upright text first, then every other direction by itself.
@@ -86,15 +97,18 @@ function partsInOrder(rows: readonly Row[], isRtl: boolean): OrderedPart[][] {
 function wordsOf(line: readonly Cluster[], turn: number): Word[] {
   const words: Word[] = [];
   let letters: Cluster[] = [];
+  let goesOn = false;
   const end = () => {
     if (letters.length === 0) return;
     const text = letters.map((letter) => letter.text).join('');
-    words.push({ text, box: boxAround(letters, turn) });
+    words.push({ text, box: boxAround(letters, turn), ...(goesOn ? { goesOn } : {}) });
     letters = [];
   };
   for (const cluster of line) {
-    if (cluster.text === ' ') end();
-    else letters.push(cluster);
+    if (cluster.text === ' ') {
+      end();
+      goesOn = isInNumber(cluster);
+    } else letters.push(cluster);
   }
   end();
   return words;

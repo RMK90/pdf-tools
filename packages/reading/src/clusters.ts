@@ -18,6 +18,8 @@ export interface Cluster {
 const NARROW = 0.01;
 const NEAR = 0.02;
 const OTHER_LINE = 0.7;
+const BESIDE = 0.2;
+const OFF_LINE = 0.4;
 
 /** Both letters of a pair like lam-alef are given a part of the room of their one shape. */
 const isWithin = (last: Cluster, { left, right, size }: Letter) =>
@@ -57,7 +59,31 @@ export function clustersOf(letters: readonly Letter[]): Cluster[] {
     }
   }
   for (const one of loose) giveToOwner(clusters, one);
+  nameCommas(clusters);
   return clusters;
+}
+
+const LOW_MARK = '\u201A';
+
+/**
+ * Some fonts with Arabic digits draw the comma of a number and name it a low quotation mark, which looks the
+ * same. Between two digits it is what the page shows, a comma: that one keeps a number in one piece, here and
+ * in every program that shows the text from the right.
+ */
+function nameCommas(clusters: readonly Cluster[]): void {
+  for (const one of clusters) {
+    if (one.text !== LOW_MARK) continue;
+    const near = one.size * BESIDE;
+    // By their places: a file can give the digits in any order, with spaces of the engine among them.
+    const digits = clusters.filter(
+      ({ text, baseline }) =>
+        kindOf(text) === 'number' && Math.abs(baseline - one.baseline) < one.size * NEAR,
+    );
+    const isInNumber =
+      digits.some(({ left, right }) => left < one.left && Math.abs(one.left - right) < near) &&
+      digits.some(({ left, right }) => right > one.right && Math.abs(left - one.right) < near);
+    if (isInNumber) one.text = ',';
+  }
 }
 
 function giveToOwner(
@@ -74,4 +100,26 @@ function giveToOwner(
     : near.find((own) => /^ل\p{M}*$/u.test(own.text) && Math.abs(own.right - left) < size * 0.05);
   const owner = lam ?? near.toSorted((one, other) => distance(one) - distance(other))[0];
   if (owner !== undefined) owner.text += text;
+  else if (!isMark(text)) giveToShapeAround(clusters, text, { left, baseline, size });
+}
+
+/**
+ * Some fonts draw the end of "في" as one shape, and name its last letter with the dots under it. Dots that
+ * stand further off can have the name of any letter that has such dots, so those are left out.
+ */
+function giveToShapeAround(
+  clusters: readonly Cluster[],
+  text: string,
+  { left, baseline, size }: Pick<Letter, 'left' | 'baseline' | 'size'>,
+): void {
+  const owner = clusters.find(
+    (own) =>
+      own.text.trim() !== '' &&
+      Math.abs(own.baseline - baseline) < size * OFF_LINE &&
+      left > own.left - size * NEAR &&
+      left < own.right + size * NEAR,
+  );
+  if (owner === undefined) return;
+  // Under a yeh without dots, these are its own.
+  owner.text = text === 'ي' ? owner.text.replace(/ى?$/, text) : owner.text + text;
 }

@@ -564,6 +564,7 @@ function ToolView({
     <div
       class="tool"
       data-fills={fills ? '' : undefined}
+      data-empty={isIdle && files.length === 0 ? '' : undefined}
       data-compare={isCompare && isIdle ? '' : undefined}
       data-locked={locked !== undefined && isIdle ? '' : undefined}
       data-many={tool.multiFile && !hasStage(tool.run) ? '' : undefined}

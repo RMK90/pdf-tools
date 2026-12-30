@@ -41,7 +41,7 @@ A file without text to edit gives no Word file, only the reason and the way to `
 - What the reader and the writer cannot do is in their documents. The page names what people meet most: headers, footers and page numbers, links, comments, charts drawn with lines.
 - A Word file has no password, also when the PDF needed one to open. The page says so.
 - The check does not see a wrong order. The page says that too.
-- Text that a PDF draws twice, a little apart, was twice in Word at first, and the check missed some of it. The reader cures that since S40 (`packages/pdf-core/src/blocks/drawn-twice.ts`).
+- Text that a PDF draws twice, a little apart, was twice in Word at first, and the check missed some of it. The reader cures that since S40 (`packages/pdf-core/src/text/drawn-twice.ts`).
 - An image with 21 to 99 letters over it is left out by the reader as the paper of the text. The page counts as a scan, so it is named, but the image is not in the Word file.
 
 ## Words
@@ -51,6 +51,12 @@ A test holds what the texts never say, in every language: the same look, identic
 ## What was tried
 
 All 56 public files, 4,294 pages, with `node scripts/public-files/word.ts`, in about a minute (S40, with the tables and the doubled text of the same session): 55 became a Word file, and one, which is only scans, gave none. The check named 19 pages in six files: NTRS (an old scan with a text layer) 6, IRS Publication 17 5, the Financial Stability Report 3, EIA outlook 2, FAO ca9692ar 2 and cb4474ar 1. We did not look for the cause of each. On 492 pages a table became text. `python-docx` opens all 55.
+
+**After the corrections of the reading in S41** the counts are the same: 55 files, the same 19 pages, 492 tables as text. Of the seven files of Arabic tables 4 pages differ instead of 5. Inside the files, paragraphs changed in 10 of them:
+
+- Numbers with a low quotation mark for a comma, or a space between thousands, stand the right way round (`A76/4`, `EB144`, `ca9692ar` and others). In `A77/14` digits of one number are of one kind, where there was «٥3٤٬7».
+- The text of the EIA outlook that is drawn twice a little apart came as "pprroodduuctcitoionn", and is right now. Four of its lines "Data source: …" at the foot of a page are left out as footers since then: they were too garbled before to be seen as the same line.
+- Page 2 of the population estimates of Jordan has its "في" and "التي".
 
 `cb4474ar` (240 pages) and `pub-450` went through the tool in a browser, and `python-docx` opens both. Since S41 all of them open in Word, see below.
 

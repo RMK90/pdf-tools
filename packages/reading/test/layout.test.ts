@@ -193,7 +193,7 @@ describe('tables', () => {
       '-5',
       '10% - 8%',
       '310.20',
-      '3 518\u201A7',
+      '3 518,7',
     ]);
     // What runs from the left says so, or Word would turn it around again.
     expect(runs.map((own) => own.map(({ direction }) => direction).join(' '))).toEqual([
