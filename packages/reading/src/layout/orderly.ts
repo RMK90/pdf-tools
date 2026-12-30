@@ -3,6 +3,7 @@ import type { Read } from './page.ts';
 import type { Box } from '../letter.ts';
 import { columnsApart, partedAtTops } from './at-columns.ts';
 import { around } from './parts.ts';
+import { tablesApart } from './tables-apart.ts';
 
 /** So many texts have to lie over the one before them, and such a share of all. */
 const MANY = { count: 3, share: 0.15 };
@@ -13,7 +14,12 @@ const MANY = { count: 3, share: 0.15 };
  * letters decide there, if they make a page whose texts stand below each other.
  */
 export function orderlyRead(own: Read, readPlaces: (hasTables: boolean) => Read): Read {
-  const tags = { ...own, sections: own.sections.flatMap(withColumns) };
+  const tags = {
+    ...own,
+    sections: own.sections
+      .map((one) => ({ ...one, drafts: one.drafts.flatMap(tablesApart) }))
+      .flatMap(withColumns),
+  };
   const [over, texts, tables] = countIn(tags);
   if (over < MANY.count || over < texts * MANY.share) return tags;
   // Where the tags know of no table, a net of lines is that of a chart.
@@ -35,7 +41,7 @@ function withColumns(section: Section): readonly Section[] {
   const pieces = section.drafts.flatMap((draft, at) =>
     partsOf(draft).flatMap((part) => {
       const place = placeOf(part);
-      return place === undefined ? [] : [{ at, ...place }];
+      return place === undefined ? [] : [{ at, isTable: part.kind === 'object', ...place }];
     }),
   );
   const groups: (typeof pieces)[] = [];
@@ -52,18 +58,28 @@ function withColumns(section: Section): readonly Section[] {
     bottom,
   ];
   const isRtl = (groups.at(-2)?.at(-1)?.left ?? 0) > (groups.at(-1)?.[0]?.left ?? 0);
-  const rough = columnsApart(pieces.map(boxOf), groups.length, isRtl);
+  const found = columnsApart(pieces.map(boxOf), groups.length, isRtl);
+  // Too few pieces to see it: then the last of each group says where its column is.
+  const rough =
+    found.length === groups.length ? found : groups.flatMap((own) => own.slice(-1).map(boxOf));
   const isWide = ({ left, right }: (typeof pieces)[number]) =>
     rough.filter((own) => Math.min(own[2], right) - Math.max(own[0], left) > WIDE).length > 1;
   const [first, last] = [groups[0] ?? [], groups.at(-1) ?? []];
-  const title = first.findLastIndex(isWide) + 1;
+  // What stands above the second column is no part of the first one.
+  const isAbove = (piece: (typeof pieces)[number]) => {
+    const own = rough.map(([from, , to]) => Math.min(to, piece.right) - Math.max(from, piece.left));
+    return isWide(piece) || own.indexOf(Math.max(...own)) > 0;
+  };
+  const title = first.findLastIndex(isAbove) + 1;
   const wide = last.findIndex(isWide);
   const end = wide < 0 ? last.length : wide;
   groups[0] = first.slice(title);
   groups[groups.length - 1] = last.slice(0, end);
   // The heading below a line over the whole page can stand beside its end.
   if (groups[0].length === 0 && groups.length > 2) groups.shift();
-  if (groups.some((own) => own.length < COLUMNS.texts || own.some(isWide))) return [section];
+  const isFew = (own: typeof pieces) =>
+    own.length < COLUMNS.texts && !own.some(({ isTable }) => isTable);
+  if (groups.some((own) => isFew(own) || own.some(isWide))) return [section];
   const places = groups.map((own) => around(own.map(boxOf)));
   const isBeside = places.every((place, at) => {
     const next = places[at + 1];

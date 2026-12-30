@@ -604,6 +604,68 @@ describe('tags', () => {
     expect(blocksOf(document).map(textOfBlock).at(-1)).toBe('nnnn oooo');
   });
 
+  test('one table that goes down the page three times side by side is three, in columns', () => {
+    const parts = [0, 170, 340].map((left) =>
+      Array.from({ length: 6 }, (_, at) => [
+        line(`a${String(at)}`, 200 + at * 20, left),
+        line(`b${String(at)}`, 200 + at * 20, left + 60),
+      ]),
+    );
+    const tags = tag(
+      'Document',
+      tag(
+        'Table',
+        ...parts
+          .flat()
+          .map((cells) => tag('TR', ...cells.map((letters) => tag('TD', place(letters))))),
+      ),
+    );
+    const document = read(page(parts.flat(3), [], { tags }));
+    const sections = document.pages[0]?.sections ?? [];
+    expect(sections.map(({ columns }) => columns)).toEqual([3]);
+    const tables = only(blocksOf(document), 'table');
+    expect(tables.map(({ rows }) => rows.length)).toEqual([6, 6, 6]);
+    expect(tables.flatMap(outsideOf)).toEqual([]);
+  });
+
+  test('a table over the whole page above three side by side is no part of the first', () => {
+    const wideRows = [200, 220].map((top) => [line('top left', top, 0), line('right', top, 440)]);
+    const parts = [0, 170, 340].map((left) =>
+      Array.from({ length: 6 }, (_, at) =>
+        [0, 60].map((more) => line(`a${String(at)}`, 260 + at * 20, left + more)),
+      ),
+    );
+    const tableTag = (rows: StyledLetter[][][]) =>
+      tag('Table', ...rows.map((cells) => tag('TR', ...cells.map((one) => tag('TD', place(one))))));
+    const tags = tag('Document', tableTag(wideRows), tableTag(parts.flat()));
+    const document = read(page([...wideRows, ...parts.flat()].flat(2), [], { tags }));
+    expect(document.pages[0]?.sections.map(({ columns }) => columns)).toEqual([1, 3]);
+  });
+
+  test('the head of the next table in the last cell of one stands above the next one', () => {
+    const head = [line('hhhh', 200, 170)];
+    const parts = [0, 170].map((left) =>
+      Array.from({ length: 6 }, (_, at) =>
+        [0, 60].map((more) => line(`a${String(at)}`, 220 + at * 20, left + more)),
+      ),
+    );
+    const above = [line('hhhh', 200, 0), line('iiii', 200, 60)];
+    const rows = [above, ...parts.flat()].map((cells) => cells.map((one) => [place(one)]));
+    rows[6]?.[1]?.push(...head.map(place));
+    const tags = tag(
+      'Document',
+      tag('Table', ...rows.map((cells) => tag('TR', ...cells.map((own) => tag('TD', ...own))))),
+    );
+    const document = read(page([...above, ...head, ...parts.flat(2)].flat(), [], { tags }));
+    const tables = only(blocksOf(document), 'table');
+    expect(tables.map(({ rows: own }) => own.length)).toEqual([7, 7]);
+    expect(tables[1]?.rows[0]?.map(({ blocks }) => blocks.map(textOfBlock))).toEqual([
+      ['hhhh'],
+      [],
+    ]);
+    expect(tables.flatMap(outsideOf)).toEqual([]);
+  });
+
   test('that go down the page three times side by side are columns, as in an index', () => {
     // Its entries reach so far that no room is left all the way down, which is what the places go by.
     const column = (from: number) =>
