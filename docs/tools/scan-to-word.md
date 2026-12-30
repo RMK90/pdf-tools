@@ -75,7 +75,7 @@ It keeps what was read in the folder, so that a second run takes seconds. S41, t
 | Arabic, poor | 26 | 246 of 371 | 2 of 53, 5 | 31 of 59 | 0 of 1, 0 |
 | Other languages, poor | 99 | 1,321 of 2,337 | 25 of 147, 10 | 452 of 637 | 3 of 24, 1 |
 
-The limits for headings were chosen on every other file, and judged once on the rest. Headings found, and wrong:
+The causes were looked for in all files. The limits were chosen on every other file, and judged once on the rest. Headings found, and wrong:
 
 | | Chosen on | Judged on | Before the rule, all files |
 | --- | --- | --- | --- |
