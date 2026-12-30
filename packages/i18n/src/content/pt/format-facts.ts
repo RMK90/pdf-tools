@@ -82,8 +82,8 @@ export const picturesToPdfFacts: Readonly<Record<'jpg' | 'png' | 'webp', OwnText
       imagesUploaded,
     ],
     [
-      'As fotos saem na posição certa, não importa como você segurou o celular.',
-      'O local, a data e os dados da câmera não passam para o PDF.',
+      'As fotos ficam na posição certa, não importa como você segurou o celular.',
+      'O local, a data e os dados da câmera não são salvos no PDF.',
       'No mesmo PDF podem ir JPG, PNG e outros formatos.',
     ],
   ),
@@ -203,7 +203,7 @@ export const pdfToPicturesFacts: Readonly<Record<'jpg' | 'png', OwnText>> = {
       fileUploaded,
     ],
     [
-      'As letras são desenhadas de novo na resolução que você escolhe, então saem nítidas em qualquer uma.',
+      'As letras são desenhadas de novo na resolução que você escolhe, então ficam nítidas em qualquer uma.',
       'Uma página dá um PNG. Várias vêm em um ZIP.',
     ],
   ),

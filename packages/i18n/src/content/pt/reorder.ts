@@ -7,7 +7,7 @@ export const reorder: LocalContent = {
       'Organize as páginas de um PDF arrastando cada uma para o lugar certo, e gire ou exclua as que precisar. Grátis, sem cadastro e sem enviar nada.',
     h1: 'Organizar as páginas de um PDF',
     intro:
-      'Arraste as páginas para a nova ordem. Dá para organizar o PDF de uma vez só, porque aqui você também gira e exclui páginas. Nada é enviado.',
+      'Arraste as páginas até ficarem na ordem que você quer. Aqui você também pode girar ou excluir páginas.',
     howTo: [
       'Arraste cada página para o lugar dela. No celular, segure a página primeiro.',
       'Gire ou exclua páginas, se precisar.',
@@ -37,12 +37,12 @@ export const reorder: LocalContent = {
     ],
     goodToKnow: [
       'Links e marcadores continuam levando à página certa. A lista de marcadores mantém a própria ordem.',
-      'Se o PDF precisa de senha, o arquivo novo continua com ela. Os limites para imprimir ou copiar não passam para ele.',
+      'Se o PDF precisa de senha, o arquivo novo continua com ela. Os limites para imprimir ou copiar não são mantidos.',
       'Funciona bem até cerca de 200 MB e 4.000 páginas em um computador, ou 60 MB em um celular.',
     ],
   },
   name: 'Organizar páginas',
-  summary: 'Arrasta páginas para outra ordem, gira ou exclui.',
+  summary: 'Arraste as páginas para mudar a ordem.',
   keywords: ['organizar pdf', 'reordenar', 'mover páginas', 'mudar a ordem', 'ordenar'],
   labels: {
     start: 'Salvar alterações',

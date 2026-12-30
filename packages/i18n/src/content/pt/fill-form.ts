@@ -4,10 +4,10 @@ export const fillForm: LocalContent = {
   page: {
     title: 'Preencher PDF online grátis - formulários sem cadastro',
     description:
-      'Preencha os campos de um formulário PDF na própria página, com acentos e cedilha. Grátis, sem cadastro, e o que você digita não sai do dispositivo.',
+      'Para preencher um PDF pelo celular ou computador, digite nos campos da página e deixe as respostas editáveis ou fixas. Grátis e sem enviar nada.',
     h1: 'Preencher um formulário PDF',
     intro:
-      'Você pode preencher um PDF pelo celular ou pelo computador, direto na página. Deixe os campos editáveis ou fixe as respostas para que ninguém mude. Nada é enviado.',
+      'Digite suas respostas nos campos, direto na página. Você pode deixá-las editáveis ou fixá-las para que não mudem.',
     howTo: [
       'Preencha os campos. Tab passa para o próximo.',
       'Escolha se as respostas ainda poderão ser alteradas.',
@@ -43,7 +43,7 @@ export const fillForm: LocalContent = {
     ],
   },
   name: 'Preencher formulário',
-  summary: 'Preenche os campos de um formulário PDF.',
+  summary: 'Preencha os campos de um formulário PDF.',
   keywords: [
     'preencher pdf pelo celular',
     'campos',

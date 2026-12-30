@@ -7,7 +7,7 @@ export const flatten: LocalContent = {
       'Achate um PDF para que os campos de formulário e os comentários fiquem fixos na página. Grátis, sem cadastro e sem enviar seu arquivo.',
     h1: 'Achatar um PDF',
     intro:
-      'Fixe na página os campos de formulário, os comentários e os desenhos. O PDF aparece e é impresso igual em qualquer lugar. Nada é enviado.',
+      'Fixe na página os campos de formulário, os comentários e os desenhos. O PDF aparece e é impresso igual em qualquer lugar.',
     howTo: [
       'Escolha campos de formulário, comentários ou os dois.',
       'Clique em Achatar PDF e baixe.',
@@ -38,11 +38,11 @@ export const flatten: LocalContent = {
       'Os links, os marcadores e o texto selecionável continuam. As páginas não viram imagens.',
       'Algumas impressoras e leitores antigos omitem as respostas de um formulário. Achatar evita isso.',
       'Uma assinatura digital deixa de ser válida, porque o arquivo muda. Achate primeiro e assine depois.',
-      'Para esconder informações de verdade, use tarjas. Achatar não remove o que está embaixo.',
+      'Para remover informações para sempre, use “Tarjar um PDF”. Achatar não remove o que está embaixo.',
     ],
   },
   name: 'Achatar PDF',
-  summary: 'Fixa os campos de formulário e os comentários.',
+  summary: 'Fixe na página os campos de formulário e os comentários.',
   keywords: [
     'fixar campos',
     'nivelar',

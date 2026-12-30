@@ -282,7 +282,21 @@ export const writingRules: Readonly<Record<Locale, WritingRules>> = {
     promises:
       /(?<!\p{L})(precisão|precisos|exat\p{L}*|perfeit\p{L}*|sem erros|todos os idiomas|todas as línguas|qualquer (?:idioma|língua))(?!\p{L})/iu,
     byHand: /manuscrit|à mão/i,
-    plain: OPEN,
+    plain: {
+      woven:
+        /\?|(?<!\p{L})(?:de uma (?:só )?vez|(?:com|a|em) um (?:só |único )?clique|est[ae] (?:ferramenta|editor|conversor|compressor|visualizador|página)|editor|conversor|compressor|visualizador)(?!\p{L})/iu,
+      uploads: /(?<!\p{L})(?:não|nunca|nada) (?:é|são) enviad[oa]s?(?!\p{L})|sem enviar/iu,
+      languages: /(?<!\p{L})(?:português|ingl[eê]s|árabes?)(?!\p{L})/iu,
+      stiff: new RegExp(
+        [
+          '(?:outros|cada) sina(?:l|is)(?!\\p{L})|sinais estranhos|letras (?:ilegíveis|que o PDF não)|não dizem que letra',
+          'linhas de título|sempre à vista|tomad[oa] por uma?(?!\\p{L})|Word não recebe',
+          'o que passar|consegue passar|texto para passar(?!\\p{L})|não dá texto|qualidade que cabe|nomes iguais',
+          'quais páginas voltaram|as páginas saem|saem? com ela|coisas? neste arquivo|algo sobre pessoas',
+        ].join('|'),
+        'iu',
+      ),
+    },
     limits: LIMITS,
   },
 };

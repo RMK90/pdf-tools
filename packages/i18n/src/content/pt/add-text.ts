@@ -4,10 +4,10 @@ export const addText: LocalContent = {
   page: {
     title: 'Escrever em PDF online grátis - adicionar texto',
     description:
-      'Escreva em um PDF online: clique onde quiser e digite. Adicione também marcas e datas. Grátis, sem cadastro e sem enviar seu arquivo.',
+      'Escreva em um PDF online para adicionar texto, marcas e datas a qualquer página. Escolha o tamanho e a cor. Grátis e sem enviar seu arquivo.',
     h1: 'Escrever em um PDF',
     intro:
-      'Clique na página para adicionar texto, marcar quadradinhos ou colocar a data. Serve também para formulários sem campos. O texto que já está no arquivo não pode ser editado.',
+      'Clique onde quer escrever, e adicione também marcas ou a data. O texto que já está no arquivo não pode ser editado.',
     howTo: [
       'Escolha texto, uma marca ou a data, e clique na página.',
       'Digite. Arraste para mover, e ajuste tamanho e cor.',
@@ -25,7 +25,7 @@ export const addText: LocalContent = {
           'Não, só cobre. O texto de baixo pode ser copiado, então não use isso para dados privados. “Tarjar um PDF” remove de verdade.',
       },
       {
-        question: 'Como preencho um formulário que não tem campos?',
+        question: 'Como preencho um PDF sem campos de formulário?',
         answer:
           'Clique em uma linha e digite sua resposta, e use o visto ou o X nos quadradinhos. Se ele tiver campos de verdade, “Preencher um formulário PDF” é mais rápido.',
       },
@@ -42,7 +42,7 @@ export const addText: LocalContent = {
     ],
   },
   name: 'Adicionar texto',
-  summary: 'Escreve texto, marcas e datas em qualquer parte de um PDF.',
+  summary: 'Adicione texto, marcas e datas a um PDF.',
   keywords: [
     'escrever em pdf',
     'adicionar texto',

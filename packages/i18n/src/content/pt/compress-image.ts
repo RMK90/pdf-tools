@@ -7,7 +7,7 @@ export const compressImage: LocalContent = {
       'Comprima imagens sem mudar a largura nem a altura. Escolha a qualidade e compare o tamanho dos arquivos antes e depois. Grátis e sem enviar nada.',
     h1: 'Comprimir uma imagem',
     intro:
-      'Reduza suas fotos para mandar por e-mail ou colocar em um site. Escolha uma qualidade: o arquivo fica menor e a imagem mantém todos os pixels. Nada é enviado.',
+      'Reduza suas fotos para mandar por e-mail ou colocar em um site. Você escolhe a qualidade, e a largura e a altura não mudam.',
     howTo: [
       'Adicione uma ou várias imagens.',
       'Escolha uma qualidade. Equilibrada é um bom começo.',
@@ -20,9 +20,9 @@ export const compressImage: LocalContent = {
           'Algo sempre se perde, mas com “Melhor qualidade” é difícil notar. Comece por Equilibrada e olhe rostos, letras e céu. “Menor arquivo” é para prévias e mensagens.',
       },
       {
-        question: 'Como deixo uma imagem abaixo de certos KB?',
+        question: 'Como reduzo o tamanho de uma imagem em KB?',
         answer:
-          'Use “Redimensionar uma imagem”. Digite ali o limite e receba a melhor qualidade que cabe.',
+          'Use “Redimensionar uma imagem”. Digite ali o limite e receba a melhor qualidade possível.',
       },
       {
         question: 'Por que minha imagem não ficou menor?',
@@ -43,7 +43,7 @@ export const compressImage: LocalContent = {
     ],
   },
   name: 'Comprimir imagens',
-  summary: 'Reduz o tamanho dos seus arquivos JPG e PNG.',
+  summary: 'Reduza o tamanho dos seus arquivos JPG e PNG.',
   keywords: [
     'comprimir imagem sem perder qualidade',
     'comprimir jpg',
