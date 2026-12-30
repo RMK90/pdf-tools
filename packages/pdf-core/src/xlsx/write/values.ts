@@ -113,7 +113,7 @@ function shapeOf(cell: CellText): Shape | undefined {
   if (hasBrackets !== (close !== undefined) || signs.length > 1) return undefined;
   if (share !== undefined && percent !== undefined) return undefined;
   if (before !== '' && behind !== '') return undefined;
-  const digits = body.split(/([.,'٫٬ ])/);
+  const digits = withPoint(body.split(/([.,'٫٬ ])/));
   const reading = readingOf(digits);
   if (reading === undefined) return undefined;
   return {
@@ -132,6 +132,18 @@ function shapeOf(cell: CellText): Shape | undefined {
     digits,
     reading,
   };
+}
+
+/**
+ * "٬" parts thousands, but some write it before the decimals. Where no three digits follow it, it can be
+ * nothing else.
+ */
+function withPoint(digits: readonly string[]): string[] {
+  const isOdd =
+    digits.at(-2) === '٬' &&
+    digits.indexOf('٬') === digits.length - 2 &&
+    (digits.at(-1) ?? '').length !== 3;
+  return isOdd ? digits.with(-2, '٫') : [...digits];
 }
 
 const CLEAR = (point: Point, between: Between): Reading => ({ is: 'clear', point, between });
@@ -179,6 +191,8 @@ interface Evidence {
   readonly parts: '.' | ',' | undefined;
   /** Whether spaces part thousands: by a number with decimals behind them, or by how numbers stand. */
   readonly spaces: 'clear' | 'likely' | undefined;
+  /** "٬" stands before decimals, so it says nothing of thousands either. */
+  readonly hasOddPoint: boolean;
   readonly day: 'first' | 'second' | undefined;
   readonly minusBehind: boolean;
   readonly bracketsAreMinus: boolean;
@@ -194,6 +208,13 @@ function evidenceIn(shapes: readonly Shape[]): Evidence {
     decimal,
     parts,
     spaces: spacesIn(numbers),
+    hasOddPoint: numbers.some(
+      ({ cell, reading }) =>
+        cell.text.includes('٬') &&
+        reading.is === 'clear' &&
+        reading.point === '٫' &&
+        !cell.text.includes('٫'),
+    ),
     day: dayIn(shapes.filter((shape) => shape.kind === 'date')),
     minusBehind: numbers.some(({ minus, digits }) => minus === 'behind' && digits.length > 1),
     bracketsAreMinus: areMinus(numbers, decimal ?? decimalWith(parts)),
@@ -381,6 +402,7 @@ function settled(
       ? { point: '', between: ' ' }
       : undefined;
   if (reading.is === 'clear') {
+    if (reading.between === '٬' && table.hasOddPoint) return undefined;
     const says = decimalIn(reading);
     // The column writes it the other way, or in both ways alike.
     return says === undefined || says === own.decimal ? reading : undefined;

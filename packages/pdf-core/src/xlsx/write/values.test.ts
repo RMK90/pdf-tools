@@ -18,6 +18,12 @@ function read(...columns: readonly (readonly string[])[]): string[][] {
 const column = (...texts: readonly string[]) => read(texts)[0];
 const one = (text: string) => column(text)?.[0];
 
+test('the Arabic sign for thousands is none in a table that has it before decimals', () => {
+  expect(column('١٬٢٣٤', '٤٦٣٬٧')).toEqual(['١٬٢٣٤', '463.7 | 0.0']);
+  expect(read(['١٬٢٣٤'], ['٤٦٣٬٧'])).toEqual([['١٬٢٣٤'], ['463.7 | 0.0']]);
+  expect(column('١٬٢٣٤', '٤٦٣')).toEqual(['1234 | #,##0', '463 | 0']);
+});
+
 describe('a number by itself', () => {
   test.each([
     ['0', '0 | 0'],
@@ -38,6 +44,9 @@ describe('a number by itself', () => {
     ['١٢٫٥', '12.5 | 0.0'],
     // The World Health Organization writes the comma as a low quotation mark.
     ['١٣٢٨\u201A٩', '1328.9 | 0.0'],
+    // In its Arabic budgets the sign for thousands stands before the decimals.
+    ['٤٦٣٬٧', '463.7 | 0.0'],
+    ['١ ٠٠٠٬٠', '1000.0 | #,##0.0'],
     ['.25', '0.25 | #.00'],
     ['1234,567', '1234.567 | 0.000'],
   ])('%s', (text, wanted) => {
