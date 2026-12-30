@@ -8,10 +8,11 @@ import { groupOf, isInk, type Line } from './lines.ts';
 import { paragraphsOf, partsBelow } from './paragraphs.ts';
 import { around, holdsBox, type PlacedPicture } from './parts.ts';
 
-export const pictureBlock = ({ picture, box, description }: PlacedPicture): PictureBlock => ({
+export const pictureBlock = ({ picture, box, description, turn }: PlacedPicture): PictureBlock => ({
   kind: 'picture',
   picture,
   box,
+  ...(turn === undefined ? {} : { turn }),
   ...(description === undefined ? {} : { description }),
 });
 

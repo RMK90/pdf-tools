@@ -1,4 +1,4 @@
-import type { Run } from '../blocks.ts';
+import type { Run, TabStop } from '../blocks.ts';
 import type { Cluster } from '../clusters.ts';
 import { directionProblem, type Direction } from '../direction.ts';
 import { isInNumber } from '../order.ts';
@@ -12,6 +12,9 @@ interface Sign {
   /** Part of a number that runs from the left, and says nothing of the signs around it. */
   readonly isNumber?: true;
   direction?: Direction;
+  /** Of a tab: what filled the room, and up to where. */
+  readonly leader?: TabStop['leader'];
+  readonly to?: Cluster;
 }
 
 /** Signs without letters of their own: they are written as the ones that people type. */
@@ -28,8 +31,27 @@ export const typed = (text: string): string =>
  * The words of these lines one after the other. Letters that look alike and run the same way are one run.
  * "leave" letters at the beginning are left out: they are the label.
  */
-export function runsOf(lines: readonly Line[], base: Direction, leave = 0): Run[] {
-  const signs: Sign[] = [];
+export const runsOf = (lines: readonly Line[], base: Direction, leave = 0): Run[] =>
+  textOfLines(lines, base, leave).runs;
+
+/** A tab of a text whose layout is kept, with the place of the text after it, from the left of the page. */
+export interface PlacedTab {
+  readonly left: number;
+  readonly right: number;
+  readonly leader?: TabStop['leader'];
+  /** What fills the room ends where this place does, and nothing has to stand there. */
+  readonly isEnd?: boolean;
+}
+interface TextOfLines {
+  readonly runs: Run[];
+  readonly tabs: readonly PlacedTab[];
+  /** The first letter after the label. */
+  readonly first: Cluster | undefined;
+}
+
+export function textOfLines(lines: readonly Line[], base: Direction, leave = 0): TextOfLines {
+  const isPlaced = isPlacedText(lines);
+  let signs: Sign[] = [];
   const directionIn = (cluster: Cluster) =>
     isInNumber(cluster) ? ({ direction: 'ltr', isNumber: true } as const) : {};
   const space = (text: string, cluster?: Cluster) => {
@@ -42,9 +64,9 @@ export function runsOf(lines: readonly Line[], base: Direction, leave = 0): Run[
       });
   };
   for (const [at, line] of lines.entries()) {
-    if (at > 0 && !joinsWord(signs, line)) space(' ');
+    if (at > 0 && !joinsWord(signs, line, isPlaced)) space(' ');
     for (const [nth, { letters }] of line.cells.entries()) {
-      if (nth > 0) space(line.hasTabs === true ? '\t' : ' ');
+      if (nth > 0) space(line.hasTabs === true || (isPlaced && lines.length === 1) ? '\t' : ' ');
       for (const cluster of letters)
         if (isInk(cluster))
           signs.push({ text: typed(cluster.text), from: cluster, ...directionIn(cluster) });
@@ -54,17 +76,89 @@ export function runsOf(lines: readonly Line[], base: Direction, leave = 0): Run[
   signs.splice(0, leave);
   while (signs[0] !== undefined && signs[0].text.trim() === '') signs.shift();
   while (signs.length > 0 && signs.at(-1)?.text.trim() === '') signs.pop();
+  if (isPlaced) signs = withLeaders(signs);
   giveDirections(signs, base);
-  return joined(signs);
+  return { runs: joined(signs), tabs: isPlaced ? tabsIn(signs) : [], first: signs[0]?.from };
 }
 
-/** A word that is parted at the end of a line, in Latin letters only: Arabic is never parted. */
-function joinsWord(signs: Sign[], next: Line): boolean {
+/** Whether the layout is wanted: then its letters say how they look. */
+export const isPlacedText = (lines: readonly Line[]): boolean => {
+  const first = lines[0]?.cells[0]?.letters.find(isInk);
+  return first !== undefined && styleOf(first).look !== undefined;
+};
+
+const LEADERS: Readonly<Record<string, NonNullable<TabStop['leader']>>> = {
+  '.': '.',
+  '\u2026': '.',
+  '\u00B7': '.',
+  _: '_',
+};
+/** So many dots or strokes in a row fill the room up to a place. */
+const FILLS = 4;
+
+/** Dots up to the number of a page, or strokes to write a name on, become a tab: they fill whatever room there is. */
+function withLeaders(signs: readonly Sign[]): Sign[] {
+  const out: Sign[] = [];
+  for (let at = 0; at < signs.length;) {
+    const sign = signs[at] as Sign;
+    const leader = LEADERS[sign.text];
+    let [to, count] = [at, 0];
+    while (
+      leader !== undefined &&
+      to < signs.length &&
+      (LEADERS[signs[to]?.text ?? ''] === leader ||
+        (leader === '.' && signs[to]?.text.trim() === ''))
+    ) {
+      if (signs[to]?.text.trim() !== '') count += signs[to]?.text === '\u2026' ? 3 : 1;
+      to++;
+    }
+    if (leader === undefined || count < FILLS) {
+      out.push(sign);
+      at++;
+      continue;
+    }
+    const last = signs.slice(at, to).findLast(({ text }) => text.trim() !== '') ?? sign;
+    if (leader === '.') while (out.at(-1)?.text.trim() === '') out.pop();
+    out.push({ text: '\t', from: sign.from, leader, to: last.from });
+    at = to;
+  }
+  return out;
+}
+
+function tabsIn(signs: readonly Sign[]): PlacedTab[] {
+  return signs.flatMap((sign, at): PlacedTab[] => {
+    if (sign.text !== '\t') return [];
+    const end = signs.findIndex(({ text }, nth) => nth > at && text === '\t');
+    const { leader, to } = sign;
+    const after = signs
+      .slice(at + 1, end < 0 ? undefined : end)
+      .filter(({ text }) => text.trim() !== '')
+      .map(({ from }) => from);
+    // After strokes to write on, the text goes on wherever they end.
+    const isEnd = to !== undefined && (leader === '_' || after.length === 0);
+    const own = isEnd ? [to] : after;
+    return [
+      {
+        left: Math.min(...own.map((one) => one.left)),
+        right: Math.max(...own.map((one) => one.right)),
+        ...(leader === undefined ? {} : { leader }),
+        ...(isEnd ? { isEnd } : {}),
+      },
+    ];
+  });
+}
+
+/**
+ * A word that is parted at the end of a line, in Latin letters only: Arabic is never parted. With the layout a
+ * hyphen stays that shows only at the end of a line, so that lines can end where they did.
+ */
+function joinsWord(signs: Sign[], next: Line, isPlaced: boolean): boolean {
   const [before, hyphen] = [signs.at(-2), signs.at(-1)];
   const [first] = next.cells[0]?.letters ?? [];
   if (hyphen?.text !== '-' && hyphen?.text !== '\u2010') return false;
   if (!/\p{Ll}$/u.test(before?.text ?? '') || !/^\p{Ll}/u.test(first?.text ?? '')) return false;
   signs.pop();
+  if (isPlaced) signs.push({ ...hyphen, text: '\u00AD' });
   return true;
 }
 
@@ -104,8 +198,12 @@ function giveDirections(signs: readonly Sign[], base: Direction): void {
 function joined(signs: readonly Sign[]): Run[] {
   const runs: (Run & { text: string })[] = [];
   for (const { text, from, direction = 'ltr' } of signs) {
-    const { isBold, isItalic, colour } = styleOf(from);
-    const look = { direction, size: sizeKey(from.size), isBold, isItalic, colour };
+    const { isBold, isItalic, colour, look: placed } = styleOf(from);
+    const look = {
+      ...{ direction, size: sizeKey(from.size), isBold, isItalic, colour },
+      ...(placed?.font === undefined ? {} : { font: placed.font }),
+      ...(placed?.isUnderlined === undefined ? {} : { isUnderlined: true as const }),
+    };
     const last = runs.at(-1);
     // Nobody sees the look of a space. Some programs take the sign that stretches a word from another font.
     const isSame =
@@ -115,7 +213,9 @@ function joined(signs: readonly Sign[]): Run[] {
         (last.size === look.size &&
           last.isBold === isBold &&
           last.isItalic === isItalic &&
-          last.colour === colour));
+          last.colour === colour &&
+          last.font === look.font &&
+          last.isUnderlined === look.isUnderlined));
     if (isSame) last.text += text;
     else runs.push({ text, ...look });
   }

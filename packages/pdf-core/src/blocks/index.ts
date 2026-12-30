@@ -8,6 +8,7 @@ import {
 import type { OnProgress } from '../engine.ts';
 import { planRepair, writeTables } from '../repair-arabic/plan.ts';
 import { writeTable } from '../repair-arabic/table.ts';
+import { FontStore } from './fonts.ts';
 import { hasFields, pagePartsOf } from './page-parts.ts';
 import { PictureStore } from './pictures.ts';
 import { tagSource, type TagSource } from './tags.ts';
@@ -26,6 +27,11 @@ interface BlocksOptions {
   readonly withoutPictures?: boolean;
   /** Pages whose text was read from their picture. It stands for everything that is on them. */
   readonly recognised?: ReadonlyMap<number, PageParts>;
+  /**
+   * Also how it looks: fonts, places, headers and footers, shades and lines ("PageLayout" and what it
+   * names). Without it the document is as it always was.
+   */
+  readonly keepsLayout?: boolean;
 }
 
 /**
@@ -63,7 +69,8 @@ export class BlocksReading {
   next = 0;
   readonly #mu: typeof mupdf;
   readonly #options: BlocksOptions;
-  readonly #reader = new BlocksReader();
+  readonly #reader: BlocksReader;
+  readonly #fonts: FontStore | undefined;
   readonly #pictures: PictureStore;
   #tags: TagSource | undefined;
 
@@ -71,6 +78,8 @@ export class BlocksReading {
     this.#mu = mu;
     this.#options = options;
     this.#pictures = new PictureStore(mu, options.putAside);
+    this.#reader = new BlocksReader({ keepsLayout: options.keepsLayout === true });
+    this.#fonts = options.keepsLayout === true ? new FontStore() : undefined;
     this.document = open();
     this.count = this.document.countPages();
   }
@@ -92,7 +101,7 @@ export class BlocksReading {
       // Its fields are those of the page itself.
       const found =
         read === undefined
-          ? pagePartsOf(page, pictures, this.#tags)
+          ? pagePartsOf(page, pictures, this.#tags, this.#fonts)
           : { ...read, hasFields: hasFields(page) };
       this.#options.onPage?.(this.next, found);
       this.#reader.add(found);
@@ -108,7 +117,7 @@ export class BlocksReading {
   }
 
   end(): DocumentBlocks {
-    return this.#reader.end(this.#pictures.pictures);
+    return this.#reader.end(this.#pictures.pictures, this.#fonts?.fonts);
   }
 
   close(): void {

@@ -1,7 +1,8 @@
 import type * as mupdf from 'mupdf';
-import type { Box, PageParts, PlacedPicture, StyledLetter } from '@pdf-tools/reading';
+import type { Box, PageParts, PlacedPicture, Shape, StyledLetter } from '@pdf-tools/reading';
 import { lettersOfLine, type Drawn } from '../text/letters.ts';
 import { drawnOnce } from '../text/drawn-twice.ts';
+import type { FontStore } from './fonts.ts';
 import type { PictureStore } from './pictures.ts';
 import { tagsOf, type TagSource } from './tags.ts';
 
@@ -16,15 +17,20 @@ interface Look {
   readonly isItalic: boolean;
 }
 
-/** What the reader needs of a page. The places are those of the page as it shows. */
+/**
+ * What the reader needs of a page. The places are those of the page as it shows. With the fonts it also gives
+ * what keeps the layout: the font of each letter, and every shape with its colour.
+ */
 export function pagePartsOf(
   page: mupdf.PDFPage,
   pictures: Pick<PictureStore, 'add'>,
   source: TagSource,
+  fonts?: FontStore,
 ): PageParts {
   const [x, y, right, bottom] = page.getBounds();
   const [width, height] = [right - x, bottom - y];
-  const { letters, rules, dots, placed } = drawn(page, [x, y, right, bottom], pictures);
+  const bounds: mupdf.Rect = [x, y, right, bottom];
+  const { letters, rules, dots, placed, shapes } = drawn(page, bounds, pictures, fonts);
   const tags = tagsOf(page, placed, source);
   return {
     width,
@@ -35,8 +41,31 @@ export function pagePartsOf(
     pictures: placed,
     ...(tags === undefined ? {} : { tags }),
     hasFields: hasFields(page),
+    ...(fonts === undefined ? {} : { shapes, hasUnseenText: hasUnseenText(page, placed, bounds) }),
   };
 }
+
+/** Letters that are not drawn: the text layer over a scan. Looked for only where a picture covers the page. */
+function hasUnseenText(
+  page: mupdf.PDFPage,
+  pictures: readonly PlacedPicture[],
+  bounds: mupdf.Rect,
+): boolean {
+  const area = ([left, top, right, bottom]: Box) => (right - left) * (bottom - top);
+  if (!pictures.some(({ box }) => area(box) > area(bounds) * 0.4)) return false;
+  const own = page.getObject();
+  const contents = own.get('Contents');
+  const parts = contents.isArray()
+    ? Array.from({ length: contents.length }, (_, at) => contents.get(at))
+    : [contents];
+  const forms = own.getInheritable('Resources').get('XObject');
+  if (forms.isDictionary())
+    forms.forEach((form) => {
+      if (form.isStream() && form.get('Subtype').asName() === 'Form') parts.push(form);
+    });
+  return parts.some((part) => part.isStream() && UNSEEN.test(part.readStream().asString()));
+}
+const UNSEEN = /(?:^|\s)3\s+Tr\b/;
 
 export function hasFields(page: mupdf.PDFPage): boolean {
   const widgets = page.getWidgets();
@@ -44,12 +73,19 @@ export function hasFields(page: mupdf.PDFPage): boolean {
   return widgets.length > 0;
 }
 
-function drawn(page: mupdf.PDFPage, bounds: mupdf.Rect, pictures: Pick<PictureStore, 'add'>) {
+function drawn(
+  page: mupdf.PDFPage,
+  bounds: mupdf.Rect,
+  pictures: Pick<PictureStore, 'add'>,
+  store: FontStore | undefined,
+) {
+  store?.beginPage();
   const lines: Drawn[][] = [];
-  const looks: (Look & { readonly colour: string })[] = [];
+  const looks: Pick<StyledLetter, 'isBold' | 'isItalic' | 'colour' | 'look'>[] = [];
   const rules: Box[] = [];
   const dots: Box[] = [];
   const placed: PlacedPicture[] = [];
+  const shapes: Shape[] = [];
   const fonts = new Map<string, Look>();
   const lookOf = (font: mupdf.Font): Look => {
     const name = font.getName();
@@ -72,10 +108,21 @@ function drawn(page: mupdf.PDFPage, bounds: mupdf.Rect, pictures: Pick<PictureSt
       },
       onChar(letter, [left, top], font, size, quad, colour) {
         lines.at(-1)?.push({ text: letter, quad, origin: [left, top], size });
-        looks.push({ ...lookOf(font), colour: hex(colour) });
+        const look = lookOf(font);
+        const own = store?.add(font, look, letter, size, quad);
+        looks.push({ ...look, colour: hex(colour), ...(own === undefined ? {} : { look: own }) });
       },
-      onVector([left, top, right, bottom], { isStroked }: { readonly isStroked?: boolean }) {
+      onVector([left, top, right, bottom], flags: VectorFlags, colour) {
+        const { isStroked } = flags;
         const [width, height] = [right - left, bottom - top];
+        if (store !== undefined)
+          shapes.push({
+            box: [left, top, right, bottom],
+            colour: hex(colour),
+            isLine: isStroked === true,
+            isRectangle: flags.isRectangle === true,
+            picturesBefore: placed.length,
+          });
         const isDot = width > DOT.least && width < DOT.most && Math.abs(width - height) < DOT.off;
         if (isDot) dots.push([left, top, right, bottom]);
         else if (width <= THIN || height <= THIN) rules.push([left, top, right, bottom]);
@@ -118,7 +165,11 @@ function drawn(page: mupdf.PDFPage, bounds: mupdf.Rect, pictures: Pick<PictureSt
   const letters = lines
     .flatMap(lettersOfLine)
     .map((letter, at): StyledLetter => ({ ...letter, ...(looks[at] ?? PLAIN) }));
-  return { letters: drawnOnce(letters), rules, dots, placed };
+  return { letters: drawnOnce(letters), rules, dots, placed, shapes };
+}
+interface VectorFlags {
+  readonly isStroked?: boolean;
+  readonly isRectangle?: boolean;
 }
 const PLAIN = { isBold: false, isItalic: false, colour: '000000' };
 
