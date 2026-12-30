@@ -61,12 +61,16 @@ export function runsOf(lines: readonly Line[], base: Direction, leave = 0): Run[
 
 /** A word that is parted at the end of a line, in Latin letters only: Arabic is never parted. */
 function joinsWord(signs: Sign[], next: Line): boolean {
-  const before = signs.at(-2);
-  if (before === undefined || !isHyphen(signs.at(-1)?.text)) return false;
+  const [before, hyphen] = [signs.at(-2), signs.at(-1)?.text];
+  if (before === undefined || !isHyphen(hyphen)) return false;
   const textOf = (letters: readonly { readonly text: string }[]) =>
     letters.map(({ text }) => text).join('');
   const last = signs.slice(-LONGEST, -1);
-  const joint = jointOf(textOf(last), textOf(next.cells[0]?.letters.slice(0, LONGEST) ?? []));
+  const joint = jointOf(
+    textOf(last),
+    textOf(next.cells[0]?.letters.slice(0, LONGEST) ?? []),
+    hyphen,
+  );
   if (joint === undefined) return false;
   signs.pop();
   if (joint !== '') signs.push({ ...before, text: joint });

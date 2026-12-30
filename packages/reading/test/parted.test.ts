@@ -23,6 +23,7 @@ describe('a word that is parted at the end of a line', () => {
     ['three words in one', "aussi c'est-\u00E0-", 'dire ici', "aussi c'est-\u00E0-dire ici"],
     ['after an article', "la sede dell'-", 'Ufficio qui', "la sede dell'Ufficio qui"],
     ['a gerund', 'custos, destacando-', 'se o ouro', 'custos, destacando-se o ouro'],
+    ['a hyphen that breaks no line', 'les aides\u2011', 'soignants', 'les aides-soignants'],
     ['a dash', 'noch etwas -', 'aber nein', 'noch etwas - aber nein'],
   ])('%s', (_, first, second, whole) => {
     expect(paragraph(first, second)).toBe(`paragraph: ${whole}`);
@@ -70,6 +71,20 @@ describe('signs that a file names otherwise than they look', () => {
     );
     expect(textOf(readPage(wide))).toBe('69 10');
     expect(textOf(readPage(lettersFrom('69\uFFFD10')))).toBe('69\uFFFD10');
+  });
+
+  test('room within a word is no space, where the file writes all others', () => {
+    // The two letters after "di" stand a seventh of their size further off.
+    const line = 'para a direta e a mesma coisa em tudo';
+    const at = line.indexOf('direta') + 1;
+    const spread = (seen: string) =>
+      lettersFrom(seen).map((own, nth) =>
+        nth > at ? { ...own, left: own.left + 1.5, right: own.right + 1.5 } : own,
+      );
+    expect(textOf(readPage(spread(line)))).toBe(line);
+    // A file without spaces says nothing.
+    const bare = spread(line).filter(({ text }) => text !== ' ');
+    expect(textOf(readPage(bare))).toBe(line.replace('direta', 'di reta'));
   });
 
   test('a space of the file parts two words that stand near each other', () => {

@@ -20,7 +20,7 @@ const AND = new Set(['und', 'oder', 'bzw', 'sowie', 'and', 'or', 'et', 'ou']);
  * What stands between the two lines instead of the hyphen and the line break. Undefined if the hyphen ends no
  * part of a word.
  */
-export function jointOf(before: string, after: string): string | undefined {
+export function jointOf(before: string, after: string, hyphen = '-'): string | undefined {
   const last = /[\p{L}\p{M}\p{Nd}'’]+$/u.exec(before)?.[0] ?? '';
   const [first = '', word = ''] = /^([\p{L}\p{M}]+|\p{Nd}+)/u.exec(after) ?? [];
   if (last === '' || first === '' || !LATIN.test(last) || !LATIN.test(first)) return undefined;
@@ -32,13 +32,14 @@ export function jointOf(before: string, after: string): string | undefined {
   const isParted = /^\p{Ll}/u.test(first)
     ? /\p{Ll}\p{M}*$/u.test(last)
     : /\p{Lu}\p{M}*\p{Lu}\p{M}*$/u.test(last) && /^\p{Lu}\p{M}*\p{Lu}/u.test(first);
-  return isParted ? OPEN : '-';
+  // Whoever wrote the hyphen that breaks no line meant one that stays.
+  return isParted && hyphen !== '\u2011' ? OPEN : '-';
 }
 const LATIN = /^[\p{Script=Latin}\p{M}\p{Nd}'’]+$/u;
 /** Whether a line ends within a word, and the next one goes on with it. */
 export const isPartedAt = (end: string, start: string): boolean =>
-  /\p{Ll}\p{M}*[-\u2010]$/u.test(end) && /^\p{Ll}/u.test(start);
-export const isHyphen = (text: string | undefined): boolean => text === '-' || text === '\u2010';
+  /\p{Ll}\p{M}*[-\u2010\u2011]$/u.test(end) && /^\p{Ll}/u.test(start);
+export const isHyphen = (text: string | undefined): boolean => /^[-\u2010\u2011]$/.test(text ?? '');
 
 const WORD = /[\p{L}\p{M}'’\-\u2010\u00AD]+/gu;
 
