@@ -4,7 +4,7 @@ import { locales, type Locale } from '@pdf-tools/i18n/words';
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { Recogniser } from '../recognise/index.ts';
 import { tesseractCodes } from '../recognise/languages.ts';
-import { bytesToLoad, languageBytes, ScanLanguages } from './languages.ts';
+import { languageBytes, ScanLanguages } from './languages.ts';
 
 const all = Object.keys(locales) as Locale[];
 
@@ -17,11 +17,26 @@ test('the sizes that people read are those of the files', () => {
   }
 });
 
-test('Arabic counts with the data that reads its numbers, unless that is there anyway', () => {
-  expect(bytesToLoad(['de'])).toBe(languageBytes.de);
-  expect(bytesToLoad(['ar'])).toBe(languageBytes.ar + languageBytes.fr);
-  expect(bytesToLoad(['ar', 'fr'])).toBe(languageBytes.ar + languageBytes.fr);
-  expect(bytesToLoad(['en', 'ar'])).toBe(languageBytes.ar + languageBytes.en);
+test('each language has one size, that of its file, on whichever page it is offered', () => {
+  for (const own of all) {
+    const offered = new ScanLanguages(own, () => Promise.reject(new Error('none')));
+    expect(offered.bytesOf()).toBe(languageBytes[own]);
+    for (const second of all) expect(offered.bytesOf(second)).toBe(languageBytes[second]);
+  }
+});
+
+test('Arabic alone says what comes with it, and no other choice brings anything unsaid', async () => {
+  const arabic = new ScanLanguages('ar', () => Promise.resolve(recogniser()));
+  expect(arabic.helper).toBe('fr');
+  for (const second of all.filter((one) => one !== 'ar')) {
+    arabic.choose(second);
+    await arabic.ready();
+    expect(arabic.helper).toBeUndefined();
+    const other = new ScanLanguages(second, () => Promise.resolve(recogniser()));
+    expect(other.helper).toBeUndefined();
+    other.choose('ar');
+    expect(other.helper).toBeUndefined();
+  }
 });
 
 type Load = (languages: readonly Locale[]) => Promise<Recogniser>;

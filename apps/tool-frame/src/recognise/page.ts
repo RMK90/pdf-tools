@@ -32,7 +32,7 @@ export function recognisedPage(raw: readonly RawLine[], facts: PageFacts): Recog
   const lines = raw.flatMap((line): RecognisedLine[] => {
     const direction = line.isLtr ? 'ltr' : 'rtl';
     const words = line.words.flatMap(({ text, confidence, bbox }): RecognisedWord[] => {
-      const typed = line.isLtr ? typedText(text) : withRangesTurned(typedText(text));
+      const typed = line.isLtr ? typedText(text) : asInArabic(typedText(text));
       if (typed === '') return [];
       const box: Box = [bbox.x0 * across, bbox.y0 * down, bbox.x1 * across, bbox.y1 * down];
       const own = directionOf(typed) ?? direction;
@@ -64,6 +64,18 @@ export const typedText = (text: string): string =>
     .replaceAll(DIRECTION_SIGNS, '')
     .replaceAll(SHAPES, (shapes) => shapes.normalize('NFKC'))
     .replaceAll(/\s+/gu, '');
+
+/** A word of an Arabic line. One in Latin letters came as it is read, from the left. */
+const asInArabic = (text: string): string =>
+  withArabicSigns(/\p{Script=Latin}/u.test(text) ? text : withRangesTurned(text));
+
+/** What the engine ends a word with in the signs of Latin text. Inside "3,482" the comma stays. */
+const ARABIC_SIGNS: Readonly<Record<string, string>> = { ',': '،', ';': '؛', '?': '؟' };
+const withArabicSigns = (text: string): string =>
+  text.replace(
+    /(?<=[\p{L}\p{M}\p{N}%٪)\]»"]|^)[,;?](?=[)»"]?$)/u,
+    (sign) => ARABIC_SIGNS[sign] ?? sign,
+  );
 
 /**
  * Numbers with a hyphen between them stand from the right in an Arabic line, as the bidirectional algorithm

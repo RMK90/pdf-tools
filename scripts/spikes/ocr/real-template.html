@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width" />
+  <title>قراءة صفحات عربية ممسوحة ضوئيًا</title>
+  <style>
+    body {
+      font:
+        17px/1.6 'Segoe UI',
+        Tahoma,
+        sans-serif;
+      margin: 0;
+      background: #f4f4f6;
+      color: #1b1b22;
+    }
+    header {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 9;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 24px;
+      background: #fff;
+      border-block-end: 1px solid #bbb;
+    }
+    header p {
+      margin: 0;
+      flex: 1 1 420px;
+    }
+    button {
+      font: inherit;
+      padding: 4px 14px;
+      border: 1px solid #777;
+      border-radius: 6px;
+      background: #fff;
+      cursor: pointer;
+    }
+    button:focus-visible,
+    summary:focus-visible {
+      outline: 3px solid #1d6fb8;
+    }
+    nav {
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 18px;
+    }
+    section {
+      max-width: 1100px;
+      margin: 24px auto;
+      padding: 20px;
+      background: #fff;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      scroll-margin-block-start: 110px;
+    }
+    h2 {
+      margin: 0;
+      font-size: 21px;
+    }
+    .from {
+      margin: 0 0 10px;
+      color: #555;
+    }
+    details img {
+      width: 100%;
+      border: 1px solid #bbb;
+      margin-block-start: 8px;
+    }
+    .line {
+      padding: 10px 12px;
+      border-block-start: 1px solid #ddd;
+      border-inline-start: 6px solid transparent;
+    }
+    .line[data-mark='right'] {
+      border-inline-start-color: #2d6a4f;
+      background: #eef8f0;
+    }
+    .line[data-mark='wrong'] {
+      border-inline-start-color: #c0332b;
+      background: #fdf0ef;
+    }
+    .cut {
+      position: relative;
+      overflow: hidden;
+      background: #fff;
+      border: 1px solid #ddd;
+      max-width: 100%;
+    }
+    .cut img {
+      position: absolute;
+      max-width: none;
+    }
+    .text {
+      font-size: 22px;
+      margin-block: 8px;
+    }
+    .marks {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .marks [aria-pressed='true'].right {
+      background: #2d6a4f;
+      color: #fff;
+    }
+    .marks [aria-pressed='true'].wrong {
+      background: #c0332b;
+      color: #fff;
+    }
+    .marks input {
+      flex: 1;
+      font: inherit;
+      padding: 4px 10px;
+      border: 1px solid #999;
+      border-radius: 6px;
+    }
+    .poor {
+      color: #a3271f;
+      font-weight: 600;
+    }
+  </style>
+  <header>
+    <p>
+      <b>فوق كل نص صورته من الصفحة.</b> إذا طابقها النص فاضغط «صحيح»، وإلا فاضغط «خطأ». ويمكنك أن
+      تكتب بجانبه ما ينبغي أن يكون. تبقى علاماتك محفوظة في هذا المتصفح.
+    </p>
+    <span id="count"></span>
+    <button id="copy">انسخ النتيجة</button>
+    <button id="save">احفظها في ملف</button>
+  </header>
+  <nav></nav>
+  <main></main>
+  <script>
+    const pages = /*PAGES*/ [];
+    const KEY = 'ocr-real-check';
+    let state = {};
+    try {
+      state = JSON.parse(localStorage.getItem(KEY) || '{}');
+    } catch {}
+    const make = (kind, own = {}, ...inside) => {
+      const one = Object.assign(document.createElement(kind), own);
+      one.append(...inside);
+      return one;
+    };
+    const total = pages.reduce((sum, page) => sum + page.lines.length, 0);
+    const keep = () => {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(state));
+      } catch {}
+      const done = Object.values(state).filter((one) => one.mark).length;
+      document.querySelector('#count').textContent = `${done} من ${total} سطر`;
+    };
+    // Marks belong to a text: after another run a line with other words starts without one.
+    const of = (page, at) => {
+      const key = `${page.id}/${at}`;
+      if (state[key]?.text !== page.lines[at].text)
+        state[key] = { text: page.lines[at].text, mark: '', should: '' };
+      return state[key];
+    };
+    for (const page of pages) {
+      const title = page.name;
+      document
+        .querySelector('nav')
+        .append(make('a', { href: `#${page.id}`, textContent: `${title}، ص ${page.page}` }));
+      const picture = `ocr-pictures/${page.id}.jpg`;
+      const section = make('section', { id: page.id });
+      const shows = [];
+      const rest = make('button', { textContent: 'كل ما بقي في هذه الصفحة صحيح' });
+      rest.onclick = () => {
+        page.lines.forEach((_, at) => {
+          const own = of(page, at);
+          if (!own.mark) own.mark = 'right';
+        });
+        shows.forEach((show) => show());
+      };
+      section.append(
+        make('h2', { dir: 'auto', textContent: `${title}، صفحة ${page.page}` }),
+        make('p', { className: 'from', dir: 'auto', textContent: page.publisher }),
+        ...(page.poor
+          ? [
+              make('p', {
+                className: 'poor',
+                textContent: 'تقول الأداة إن هذه الصفحة صعبت قراءتها.',
+              }),
+            ]
+          : []),
+        rest,
+        make(
+          'details',
+          {},
+          make('summary', { textContent: 'الصفحة كلها' }),
+          make('img', { src: picture, loading: 'lazy', alt: '' }),
+        ),
+      );
+      page.lines.forEach((line, at) => {
+        const own = of(page, at);
+        const [x0, y0, x1, y1] = line.box;
+        const [left, top, width, height] = [x0 - 6, y0 - 5, x1 - x0 + 12, y1 - y0 + 10];
+        const scale = Math.min(2.2, 1040 / width);
+        const cut = make(
+          'div',
+          { className: 'cut' },
+          make('img', { src: picture, loading: 'lazy', alt: '' }),
+        );
+        cut.style.width = `${width * scale}px`;
+        cut.style.height = `${height * scale}px`;
+        Object.assign(cut.firstChild.style, {
+          width: `${page.size[0] * scale}px`,
+          left: `${-left * scale}px`,
+          top: `${-top * scale}px`,
+        });
+        const right = make('button', { className: 'right', textContent: 'صحيح' });
+        const wrong = make('button', { className: 'wrong', textContent: 'خطأ' });
+        const should = make('input', {
+          dir: 'auto',
+          value: own.should,
+          placeholder: 'ما ينبغي أن يكون (اختياري)',
+          ariaLabel: 'ما ينبغي أن يكون',
+        });
+        const row = make(
+          'div',
+          { className: 'line' },
+          cut,
+          make('div', { className: 'text', dir: 'auto', textContent: line.text }),
+          make('div', { className: 'marks' }, right, wrong, should),
+        );
+        const show = () => {
+          row.dataset.mark = own.mark;
+          right.ariaPressed = String(own.mark === 'right');
+          wrong.ariaPressed = String(own.mark === 'wrong');
+          keep();
+        };
+        right.onclick = () => ((own.mark = own.mark === 'right' ? '' : 'right'), show());
+        wrong.onclick = () => ((own.mark = own.mark === 'wrong' ? '' : 'wrong'), show());
+        should.oninput = () => {
+          own.should = should.value;
+          if (should.value) own.mark = 'wrong';
+          show();
+        };
+        shows.push(show);
+        show();
+        section.append(row);
+      });
+      document.querySelector('main').append(section);
+    }
+    keep();
+    const result = () =>
+      JSON.stringify(
+        pages.map((page) => ({
+          page: page.id,
+          lines: page.lines.length,
+          right: page.lines.filter((_, at) => of(page, at).mark === 'right').length,
+          wrong: page.lines.flatMap((line, at) => {
+            const { mark, should } = of(page, at);
+            return mark === 'wrong' ? [{ line: at + 1, read: line.text, should }] : [];
+          }),
+        })),
+        null,
+        1,
+      );
+    document.querySelector('#copy').onclick = async ({ target }) => {
+      try {
+        await navigator.clipboard.writeText(result());
+      } catch {
+        const area = make('textarea', { value: result() });
+        document.body.append(area);
+        area.select();
+        document.execCommand('copy');
+        area.remove();
+      }
+      target.textContent = 'نُسخت';
+    };
+    document.querySelector('#save').onclick = () => {
+      const link = make('a', { download: 'ocr-check.json' });
+      link.href = URL.createObjectURL(new Blob([result()], { type: 'application/json' }));
+      link.click();
+    };
+  </script>
+</html>

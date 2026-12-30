@@ -1,12 +1,14 @@
 import { UNREAD_LIMIT, type RecognisedPage } from '@pdf-tools/reading';
+import { withArabicCommas } from './commas.ts';
 import { seenIn, unpackedNet, type Net } from './digit-net.ts';
 import { stripOf } from './digit-strip.ts';
 import { digitWeights } from './digit-weights.ts';
-import { withEasternNumbers } from './digits.ts';
+import { withEasternNumbers, type SeeDigits } from './digits.ts';
+import { withLatinWords } from './latin.ts';
 import { withNumbersReadAgain } from './numbers.ts';
 import { recognisedPage, typedText } from './page.ts';
 import { dpiOf, evenLight, greyOf, type Drawn, type Grey } from './picture.ts';
-import type { RawLine, Tesseract } from './tesseract.ts';
+import type { RawLine, RawWord, Tesseract } from './tesseract.ts';
 import { unreadShare } from './unread.ts';
 
 export interface PageToRead {
@@ -48,7 +50,7 @@ export function readPage(
   const first = attempt(grey);
   const second = first.unread > UNREAD_LIMIT ? attempt(even) : first;
   const best = second.unread < first.unread ? second : first;
-  const lines = engine.canReadNumbers ? withNumbers(engine, best, even, dpi) : best.lines;
+  const lines = engine.canReadNumbers ? readAgain(engine, best, even, dpi) : best.lines;
   return recognisedPage(lines, {
     page,
     size,
@@ -59,20 +61,59 @@ export function readPage(
   });
 }
 
-/** Both readers of numbers in Arabic lines: that of ٠ to ٩, then the one of 0 to 9 for what is left. */
-function withNumbers(engine: Tesseract, { lines, slant }: Attempt, picture: Grey, dpi: number) {
+/**
+ * Everything that the Arabic data does not know: ٠ to ٩, then Latin letters, then what is left of the numbers
+ * in 0 to 9, and at last «،».
+ */
+export function readAgain(
+  engine: Pick<Tesseract, 'readNumber' | 'readWords'>,
+  { lines: all, slant }: Pick<Attempt, 'lines' | 'slant'>,
+  picture: Grey,
+  dpi: number,
+): readonly RawLine[] {
+  const everyWord = all.flatMap(({ words }) => words);
+  const lines = all.map((line) => withoutSpecks(line, everyWord));
   digits ??= unpackedNet(digitWeights);
   const net = digits;
+  const see: SeeDigits = (cut, line) => seenIn(net, stripOf(cut, line));
   const page = { picture, slant };
-  const known = new Set(lines.flatMap(({ words }) => words));
-  return withNumbersReadAgain(
-    withEasternNumbers(lines, page, (cut, line) => seenIn(net, stripOf(cut, line))),
+  const wordsOf = (some: readonly RawLine[]) => new Set(some.flatMap(({ words }) => words));
+  const known = wordsOf(lines);
+  const withDigits = withEasternNumbers(lines, page, see);
+  const read = (cut: Grey) => engine.readWords(cut, dpi);
+  const withLetters = withLatinWords(withDigits, page, { read, see }, (word) => !known.has(word));
+  const withNumbers = withNumbersReadAgain(
+    withLetters,
     page,
     (cut) => engine.readNumber(cut, dpi),
     (word) => !known.has(word),
   );
+  return withArabicCommas(withNumbers, page, see);
 }
 let digits: Net | undefined;
+
+/**
+ * The engine takes the dots of a letter in the line above for ١, and a piece of a word for a number inside
+ * that word. No number stands so high, and none in another word.
+ */
+function withoutSpecks(line: RawLine, all: readonly RawWord[]): RawLine {
+  const { baseline } = line;
+  const tall = line.words.map(({ bbox }) => bbox.y1 - bbox.y0).toSorted((a, b) => a - b)[
+    Math.floor(line.words.length / 2)
+  ];
+  const slope = (baseline.y1 - baseline.y0) / Math.max(1, baseline.x1 - baseline.x0);
+  const words = line.words.filter((word) => {
+    const { x0, y0, x1, y1 } = word.bbox;
+    if (/\p{L}/u.test(typedText(word.text)) || !/\p{Nd}/u.test(word.text)) return true;
+    const foot = baseline.y0 + slope * (x0 - baseline.x0);
+    const isInside = all.some(
+      ({ bbox }) =>
+        bbox.x0 < x0 && bbox.x1 > x1 && bbox.y0 < (y0 + y1) / 2 && bbox.y1 > (y0 + y1) / 2,
+    );
+    return y1 > foot - 0.6 * (tall ?? 0) && !(isInside && word.confidence < UPRIGHT);
+  });
+  return words.length === line.words.length ? line : { ...line, words };
+}
 
 /** Of all words together, from 0 to 100. Upright pages had 71 and more, poor ones too, others 51 at most. */
 const UPRIGHT = 60;

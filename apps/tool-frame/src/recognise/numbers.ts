@@ -33,11 +33,15 @@ export function withNumbersReadAgain(
   const again = new Map<RawWord, ReturnType<ReadNumber>>();
   for (const { isLtr, words } of lines) {
     if (isLtr) continue;
+    const tall = heights(words)[Math.floor(words.length / 2)] ?? 0;
     for (const word of words) {
       if (!isNumber(word.text) || isSettled(word)) continue;
       const own = boxOf(word);
       const others = boxes.filter((box) => box.some((side, at) => side !== own[at]));
-      again.set(word, read(cutOut(picture, slant, own, others)));
+      again.set(
+        word,
+        read(cutOut(picture, slant, own, others, 0.4 * Math.max(tall, own[3] - own[1]))),
+      );
     }
   }
   const unsure = [...again.values()].filter(({ confidence }) => confidence < SURE).length;
@@ -54,6 +58,8 @@ export function withNumbersReadAgain(
   }));
 }
 
+const heights = (words: readonly RawWord[]) =>
+  words.map(({ bbox }) => bbox.y1 - bbox.y0).sort((a, b) => a - b);
 const isNumber = (text: string) => /\p{Nd}/u.test(text) && !/\p{L}/u.test(typedText(text));
 
 /**
@@ -76,12 +82,16 @@ export const turnedRound = (signs: string) =>
 
 /**
  * A number between Arabic words as it is typed, from its signs as they stand from the left: the full stop
- * after "2030" stands at its left. Undefined if it is no number.
+ * after "2030" stands at its left. A percent sign is typed after its number, on whichever side the page has
+ * it. Undefined if it is no number.
  */
 export function typedNumber(seen: string): string | undefined {
   const [, left = '', number, right = ''] =
     /^([.,:%()]*)(\d+(?:[.,:/-]\d+)*)([.,:%()]*)$/.exec(seen) ?? [];
-  return number === undefined ? undefined : turnedRound(right) + number + turnedRound(left);
+  if (number === undefined) return undefined;
+  const hasPercent = (left + right).includes('%');
+  const [before, after] = [right, left].map((signs) => turnedRound(signs.replaceAll('%', '')));
+  return `${before ?? ''}${number}${hasPercent ? '%' : ''}${after ?? ''}`;
 }
 
 /** What stands at a place of the level page: the one turned back by "slant" around its middle. */

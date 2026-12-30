@@ -7,7 +7,7 @@ export const ocr: LocalContent = {
       'Turn a scanned PDF into one that you can search and copy from, or take the text out of images. Free, no sign-up, and nothing is uploaded.',
     h1: 'Make a scanned PDF searchable',
     intro:
-      'Turn a scanned PDF to searchable PDF. The pages look the same, and you can find, select and copy their words. You can also save a scanned PDF to text, or turn an image to text. Nothing is uploaded.',
+      'Turn a scanned PDF into a searchable PDF, to find, select and copy its words. The pages look the same. You can also save a scanned PDF to text, or turn an image to text. Nothing is uploaded.',
     howTo: [
       'Choose a scanned PDF, or images of its pages.',
       'Wait. Reading starts by itself.',
@@ -66,6 +66,8 @@ export const ocr: LocalContent = {
     options: {},
     says: {
       language: 'Language of the scan: {language} ({size})',
+      languageWith:
+        'Language of the scan: {language} ({size}), with {helper} ({helperSize}) for numbers and Latin letters',
       loading: 'Loading…',
       ready: 'Ready',
       failed: "It didn't load.",
@@ -106,7 +108,9 @@ export const ocr: LocalContent = {
       hasTextTitle: 'This file has text already',
       hasText: 'Every page has text that you can search and copy, so there was nothing to read.',
       noWordsTitle: 'No text was found',
-      noWords: 'You get no copy, because nothing would be new in it.',
+      noWords:
+        'The pages may be in another language. Add it as the second language, then choose the file again. You get no copy, because nothing would be new in it.',
+      addLanguage: 'Add a language',
       refusedTitle: 'The PDF did not pass its check',
       refused:
         "The copy would not have been like your file, so you don't get it. Your original isn't changed. You can still take the text.",

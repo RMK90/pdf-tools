@@ -16,7 +16,7 @@ It joins two engines that have documents of their own: `docs/tools/recognition.m
 
 - **Once a file is open nothing is fetched, not even tried.** So everything that reading needs is loaded with the page: the binary, the worker, the language of the page.
 - The panel above the file field names the language with its size. A second language is chosen there too, and is loaded at once. The panel is gone while there is a file, so it cannot be changed then.
-- The sizes are written in `languageBytes`, since they are shown before anything is loaded. A test compares them with the files. Arabic counts the French data too, which reads its numbers.
+- The sizes are written in `languageBytes`, since they are shown before anything is loaded. A test compares them with the files. Each language has one size, that of its file, on every page. Arabic alone also loads the French data, which reads its numbers and Latin words, and the panel says so with its size.
 - For the same reason `ocr` is in no other tool's `next`: going on with a result would load a language while a document is held. Other tools name it under `related`, and that link opens the page anew.
 
 **On a slow line** the panel says "Loading…". A file that is chosen before the language has arrived waits, unopened, and the tool says so. It starts by itself afterwards. A file of it that brings no byte for 15 seconds, or breaks off, is asked for once more by itself, as for every tool (`packages/pdf-core/src/load-file.ts`). Then the file stays and there is "Try again". If the engine is lost as well, one button asks for both.
@@ -41,7 +41,7 @@ Several pictures become one PDF first, with the code of `images-to-pdf` and its 
 | Pages with text of their own | Their numbers, and that they were left as they were |
 | Pages without a word | Their numbers |
 | Every page has text | Nothing was read, and no copy |
-| No word on any page | No copy |
+| No word on any page | No copy. The sentence says that the pages may be in another language, and a button leads back to the choice of it, which is only there without a file |
 | The copy did not pass its check | No PDF. The text can still be copied and saved |
 
 ## Arabic numbers

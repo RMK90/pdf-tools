@@ -14,13 +14,6 @@ export const languageBytes: Readonly<Record<Locale, number>> = {
   pt: 1_392_239,
 };
 
-/** For all of these together, with what reads the numbers of an Arabic page. */
-export function bytesToLoad(languages: readonly Locale[]): number {
-  const forNumbers = languageForNumbers(languages);
-  const all = new Set([...languages, ...(forNumbers === undefined ? [] : [forNumbers])]);
-  return [...all].reduce((sum, language) => sum + languageBytes[language], 0);
-}
-
 /**
  * The languages that a page reads, loaded before it has a file (docs/tools/ocr.md). Who waits for them
  * waits until they are there, also through a failure: only a person can say when to try again.
@@ -53,12 +46,18 @@ export class ScanLanguages implements ScanLanguageChoice {
     return { languages: this.#chosen(), recogniser: this.#recogniser };
   }
 
-  /** What the second language adds to what is loaded. */
+  /**
+   * The size of its file, for the language of the page or any other. It is the same on every page, also where
+   * that file is there already, as the French one is beside Arabic: "helper" names it.
+   */
   bytesOf(second?: Locale): number {
-    const { own } = this.#state;
-    return second === undefined
-      ? bytesToLoad([own])
-      : Math.max(0, bytesToLoad([own, second]) - bytesToLoad([own]));
+    return languageBytes[second ?? this.#state.own];
+  }
+
+  get helper(): Locale | undefined {
+    const chosen = this.#chosen();
+    const forNumbers = languageForNumbers(chosen);
+    return forNumbers === undefined || chosen.includes(forNumbers) ? undefined : forNumbers;
   }
 
   choose(second: Locale | undefined): void {

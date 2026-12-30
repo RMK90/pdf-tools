@@ -15,8 +15,10 @@ export interface ScanLanguageChoice {
   readonly state: ScanLanguageState;
   /** Returns a function that stops listening. */
   subscribe(listener: (state: ScanLanguageState) => void): () => void;
-  /** What it takes to load the language of the page, or another one beside it. */
+  /** The size of the language of the page, or of another one. The same on every page. */
   bytesOf(second?: Locale): number;
+  /** A language that is loaded without having been chosen: French reads the numbers beside Arabic. */
+  readonly helper: Locale | undefined;
   choose(second: Locale | undefined): void;
   retry(): void;
 }
@@ -38,7 +40,11 @@ export interface ScanMode {
   readonly stop: string;
   readonly Text: ComponentType<{ readonly report: ScanReport }>;
   readonly Words: ComponentType<{ readonly report: ScanReport }>;
-  readonly Answer: ComponentType<{ readonly report: ScanAnswer }>;
+  /** "onRestart" leads back to where a file is chosen, and with it the language. */
+  readonly Answer: ComponentType<{
+    readonly report: ScanAnswer;
+    readonly onRestart: () => void;
+  }>;
   readonly titleOf: (report: ScanAnswer) => string;
   /** Said when several files were chosen that do not go together. */
   readonly firstOnly: string;
