@@ -470,13 +470,11 @@ function placeOf(
   const width = frame.right - frame.left;
   const free = Math.max(0, width - (layout.box[2] - layout.box[0]));
   const end = Math.min(Math.max(0, place.end), free);
-  const start = Math.max(0, -place.first, Math.min(place.start, free - end));
-  return {
-    ...place,
-    start,
-    end,
-    first: Math.min(place.first, Math.max(0, width - start - end) / 2),
-  };
+  // Of an item its number begins first, and its text further in.
+  const out = Math.min(Math.max(0, -place.first), width / 2);
+  const start = Math.max(0, Math.min(place.start - out, free - end)) + out;
+  const first = out > 0 ? -out : Math.min(place.first, Math.max(0, width - start - end) / 2);
+  return { ...place, start, end, first };
 }
 
 function placeOnPage(

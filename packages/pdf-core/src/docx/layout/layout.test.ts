@@ -503,6 +503,24 @@ describe('tables', () => {
     // An indent does not take the room that the text had on the page.
     const further = inCell(long([380, 124, 440, 148], { lines: 2, indentStart: 900 }));
     expect(Number(/w:left="(\d+)"/.exec(further)?.[1] ?? 0)).toBeLessThanOrEqual(20 * 40);
+    const hanging = inCell(
+      long([380, 124, 440, 148], { lines: 2, indentStart: 900, firstLine: -900 }),
+    );
+    expect(Number(/w:left="(\d+)"/.exec(hanging)?.[1] ?? 0)).toBeLessThanOrEqual(20 * 60);
+  });
+
+  it.each(['ltr', 'rtl'] as const)('has its edges between its texts (%s)', (direction) => {
+    // Here the first column is said to be 4 wide, although its text is 200.
+    const table = tableAt(120, 2);
+    const [one, two] = [cell('a', 120, 72, 302), cell('b', 120, 272, 502)];
+    const row = direction === 'ltr' ? [one, two] : [two, one];
+    const wrong = { ...table, direction, columns: [0.01, 0.99], rows: [row, row] };
+    const xml = bodyOf(documentOf([page(0, [wrong])]));
+    // From 72 to 472, and the texts end at 272 and begin at 278.
+    const first = direction === 'ltr' ? 203 : 197;
+    expect(xml).toContain(
+      `<w:gridCol w:w="${String(first * 20)}"/><w:gridCol w:w="${String((400 - first) * 20)}"/>`,
+    );
   });
 
   it('leaves no room above a text that stands below its own row in the PDF', () => {

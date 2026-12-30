@@ -97,6 +97,57 @@ function gridOf({ columns, rows }: Table): Placed[][] {
   });
 }
 
+/** So far over an edge, a text still stands in its cell: its box is a little wider than its letters. */
+const OVER = 4;
+
+/**
+ * The edges between the columns. The tags of a PDF can name others than it draws. The texts are drawn, so an
+ * edge that lies in them goes between them, if there is such a place.
+ */
+function betweenTexts(
+  grid: readonly (readonly Placed[])[],
+  sides: readonly number[],
+  box: Box,
+  direction: Table['direction'],
+): readonly number[] {
+  const nearest = sides.map(() => Infinity);
+  const farthest = sides.map(() => -Infinity);
+  for (const { cell, at, span } of grid.flat())
+    for (const block of cell?.blocks ?? []) {
+      const own = boxOf(block);
+      if (own === undefined) continue;
+      const [near, far] =
+        direction === 'rtl'
+          ? [box[2] - own[2], box[2] - own[0]]
+          : [own[0] - box[0], own[2] - box[0]];
+      nearest[at] = Math.min(nearest[at] ?? Infinity, near);
+      farthest[at + span] = Math.max(farthest[at + span] ?? -Infinity, far);
+    }
+  const own = sides.map((side, at) => {
+    if (at === 0 || at === sides.length - 1) return side;
+    const before = Math.max(...farthest.slice(0, at + 1));
+    const after = Math.min(...nearest.slice(at));
+    const isBetween = side >= before - OVER && side <= after + OVER;
+    if (isBetween || before > after + OVER) return side;
+    if (!Number.isFinite(before)) return after;
+    return Number.isFinite(after) ? (before + after) / 2 : before;
+  });
+  return own.every((side, at) => at === 0 || side >= (own[at - 1] ?? 0)) ? own : sides;
+}
+
+/** The text stays at its place on the page when an edge of its cell moves. */
+function paddedAnew(own: Placed, from: readonly number[], to: readonly number[]): Placed {
+  const [start, end] = [own.at, Math.min(own.at + own.span, to.length - 1)];
+  const [atStart, atEnd] = [start, end].map((side) => (to[side] ?? 0) - (from[side] ?? 0));
+  if (!atStart && !atEnd) return own;
+  const { padding } = own.look;
+  const moved = {
+    start: Math.max(0, padding.start - (atStart ?? 0)),
+    end: Math.max(0, padding.end + (atEnd ?? 0)),
+  };
+  return { ...own, look: { ...own.look, padding: { ...padding, ...moved } } };
+}
+
 /**
  * A table at its place on the page, with columns and rows as wide and high as they were. What Word does with
  * borders and with the room in a cell was measured: docs/tools/docx.md, "Tables".
@@ -108,14 +159,16 @@ export function tableOf(
   let hanging = '';
   const { direction, columns } = table;
   const { frame, shared } = how;
-  const grid = gridOf(table);
+  const said = gridOf(table);
   const box: Box = table.layout?.box ?? [frame.left, how.y, frame.right, how.y];
   const heights = table.layout?.rowHeights ?? guessedHeights(table, box, shared);
   const total = columns.reduce((sum, share) => sum + share, 0) || 1;
-  const sides = columns.reduce<number[]>(
+  const saidSides = columns.reduce<number[]>(
     (all, share) => [...all, (all.at(-1) ?? 0) + (share / total) * (box[2] - box[0])],
     [0],
   );
+  const sides = betweenTexts(said, saidSides, box, direction);
+  const grid = said.map((row) => row.map((own) => paddedAnew(own, saidSides, sides)));
   const places = sides.map(twips);
   const between = (all: readonly number[], from: number, count: number) =>
     (all[Math.min(from + count, all.length - 1)] ?? 0) - (all[from] ?? 0);
