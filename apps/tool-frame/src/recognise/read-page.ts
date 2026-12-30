@@ -11,6 +11,7 @@ import { withNumbersReadAgain } from './numbers.ts';
 import { withOneKind } from './one-kind.ts';
 import { recognisedPage, typedText } from './page.ts';
 import { dpiOf, evenLight, greyOf, type Drawn, type Grey } from './picture.ts';
+import { withoutStrays } from './strays.ts';
 import type { RawLine, RawWord, Tesseract } from './tesseract.ts';
 import { unreadShare } from './unread.ts';
 import { isOnItsSide, judged, UPRIGHT } from './upright.ts';
@@ -64,7 +65,9 @@ export function readPage(
   const isTurned =
     best.unread === 1 && best.nothing === undefined && isOnItsSide(engine, even, dpi);
   const nothing = isTurned ? 'turned' : best.nothing;
-  const lines = engine.canReadNumbers ? readAgain(engine, best, even, dpi) : best.lines;
+  const lines = withoutStrays(
+    engine.canReadNumbers ? readAgain(engine, best, even, dpi) : best.lines,
+  );
   return recognisedPage(lines, {
     page,
     size,

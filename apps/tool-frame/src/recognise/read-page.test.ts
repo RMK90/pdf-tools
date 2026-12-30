@@ -156,6 +156,31 @@ describe('readPage', () => {
     expect(read?.words.map(({ text }) => text)).toEqual(['كتاب', '14']);
   });
 
+  test('a line of stray marks is no line of the page', () => {
+    const line = (foot: number, words: readonly string[], confidence: number, tall: number) => ({
+      isLtr: false,
+      baseline: { x0: 0, y0: foot, x1: 600, y1: foot },
+      words: words.map((text, at) => {
+        const x1 = 590 - 60 * at;
+        return { text, confidence, bbox: { x0: x1 - 50, y0: foot - tall, x1, y1: foot } };
+      }),
+    });
+    const whole = ['ابنِ', 'صُبَيرَةَ', 'ووُلِدَت', 'له', 'بها', 'عبدُ', 'اللهِ'];
+    const lines = [60, 140, 220].map((foot) => line(foot, whole, 90, 50));
+    const said = [...lines.slice(0, 1), line(110, ['و', 'ع', 'ءِ'], 30, 10), ...lines.slice(1)];
+    const none: Pick<Tesseract, keyof Tesseract> = {
+      canReadNumbers: true,
+      hasOneLanguage: true,
+      read: () => ({ slant: 0, lines: said }),
+      readWords: () => [],
+      readNumber: () => ({ text: '', confidence: 0 }),
+    };
+    const pixels = new Uint8ClampedArray(4 * 600 * 300).fill(255);
+    const drawn = { width: 600, height: 300, pixels };
+    const page = readPage(none as Tesseract, { page: 0, size: [216, 108], drawn }, 'ar');
+    expect(page.lines).toHaveLength(3);
+  });
+
   test.each([1, 2] as const)(
     'a page that lies on its side or its head is not read, and says so (%i)',
     { timeout: 30_000 },
