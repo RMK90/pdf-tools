@@ -176,6 +176,46 @@ describe('what one cell leaves open, the others decide', () => {
     expect(read(['1 234', '5 678'], ['1 234,5', '2'])[0]?.[0]).toBe('1234 | #,##0');
   });
 
+  test('a column of spaced thousands that all have one length, where no telephone number is likely', () => {
+    // No number of its own begins with 0, so these two groups are one.
+    expect(column('5 068', '3 937', '6 396')?.[1]).toBe('3937 | #,##0');
+    expect(column('5 168', '3 937')).toEqual(['5 168', '3 937']);
+    expect(column('612 045 678', '698 765 432')?.[0]).toBe('612 045 678');
+    // Such a column speaks for those beside it, but not for what is as long as a telephone number.
+    const beside = read(
+      ['1 234', '567', '12 345'],
+      ['5 168', '3 937'],
+      ['612 345 678', '698 765 432'],
+    );
+    expect(beside[1]).toEqual(['5168 | #,##0', '3937 | #,##0']);
+    expect(beside[2]?.[0]).toBe('612 345 678');
+    // Whole numbers of five digits without a space say that a space is something else.
+    expect(read(['1 234', '567', '12 345'], ['5 168', '39371'])[1]?.[0]).toBe('5 168');
+  });
+
+  test('a sign with a space behind it, where it is surely no line of a list', () => {
+    expect(column('- 19,8', '+ 0,4')).toEqual(['-19.8 | 0.0', '0.4 | +0.0;-0.0']);
+    expect(column('— 31 280', '— 7', '512')).toEqual(['-31280 | #,##0', '-7 | 0', '512 | 0']);
+    expect(column('- 5', '- 7', '- 12')).toEqual(['- 5', '- 7', '- 12']);
+    expect(column('+ 49 301 234', '+ 49 301 235')?.[0]).toBe('+ 49 301 234');
+  });
+
+  test('names of currencies in three letters', () => {
+    expect(column('CHF 1.234,56', '1 000,50 EUR', '12,5 DM')).toEqual([
+      '1234.56 | "CHF "#,##0.00',
+      '1000.50 | #,##0.00" EUR"',
+      '12.5 | 0.0" DM"',
+    ]);
+  });
+
+  test('letters of several sizes, where the last digits can be no note', () => {
+    const uneven = (text: string) =>
+      valuesIn([{ text, row: 0, column: 0, isHead: false, isEven: false }])[0]?.value;
+    expect(uneven('1.650.000')).toBe('1650000');
+    expect(uneven('12.176,9')).toBe('12176.9');
+    for (const text of ['1.650,25', '123', '12,51', '12,51%']) expect(uneven(text)).toBeUndefined();
+  });
+
   test('two ways in one column: the one that is there more often, and the other stays text', () => {
     expect(column('1.5', '2.5', '3.5', '1,2')).toEqual([
       '1.5 | 0.0',

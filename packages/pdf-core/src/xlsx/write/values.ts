@@ -24,7 +24,7 @@ export interface CellValue {
 export function valuesIn(cells: readonly CellText[]): (CellValue | undefined)[] {
   const wrongHeads = rowsOfNumbers(cells.filter(({ isHead }) => isHead));
   const shapes = cells.map((cell) =>
-    (cell.isHead && !wrongHeads.has(cell.row)) || !cell.isEven ? undefined : shapeOf(cell),
+    (cell.isHead && !wrongHeads.has(cell.row)) || mayHaveNote(cell) ? undefined : shapeOf(cell),
   );
   const known = shapes.filter((shape) => shape !== undefined);
   const columns = [...Map.groupBy(known, ({ cell }) => cell.column)].map(
@@ -33,6 +33,7 @@ export function valuesIn(cells: readonly CellText[]): (CellValue | undefined)[] 
   const table = {
     ...evidenceIn(known),
     parts: only(columns.map(([, own]) => own.parts)),
+    hasSpaces: columns.some(([, own]) => own.spaces !== undefined),
   };
   const evidence = new Map(columns.map(([column, own]) => [column, { own, table }] as const));
   const codes = codesIn(cells);
@@ -66,6 +67,18 @@ function rowsOfNumbers(heads: readonly CellText[]): Set<number> {
   );
 }
 
+/** The last digits are smaller, and what stands before them is a number too: "12,5" and the note 1. */
+function mayHaveNote({ text, isEven }: CellText): boolean {
+  if (isEven) return false;
+  const body = NUMBER.exec(plain(text) ?? '')?.groups?.body ?? '';
+  return [1, 2].some(
+    (count) =>
+      /^\d+$/.test(body.slice(-count)) &&
+      /\d$/.test(body.slice(0, -count)) &&
+      readingOf(partsOf(body.slice(0, -count))) !== undefined,
+  );
+}
+
 type Shape = NumberShape | DateShape;
 
 interface NumberShape {
@@ -73,6 +86,8 @@ interface NumberShape {
   readonly cell: CellText;
   readonly minus: 'none' | 'before' | 'behind' | 'brackets';
   readonly hasPlus: boolean;
+  /** "- 5", as a line of a list can begin too. */
+  readonly isApart: boolean;
   readonly isPercent: boolean;
   /** With the space beside it. */
   readonly currency: readonly [before: string, behind: string];
@@ -92,13 +107,18 @@ type Reading =
   | { readonly is: 'spaced' };
 
 const MINUS = '[-\u2212\u2010\u2011\u2013]';
-const MONEY = String.raw`(?:(?:US|CA|AU|NZ|HK|R|A|C)?\$|\p{Sc})`;
+/** With a space behind it, a long dash is a minus too. */
+const APART = '[-\u2212\u2010\u2011\u2013\u2014+] +';
+const MONEY = String.raw`(?:(?:US|CA|AU|NZ|HK|R|A|C)?\$|\p{Sc}|CHF|EUR|USD|GBP|BRL|DM)`;
 const NUMBER = new RegExp(
-  String.raw`^(?<open>\()?(?<sign>${MINUS}|\+)?(?<before>${MONEY} ?)?(?<late>${MINUS})?(?:(?<share>%) ?)?` +
+  String.raw`^(?<open>\()?(?:(?<apart>${APART})|(?<sign>${MINUS}|\+))?(?<before>${MONEY} ?)?(?<late>${MINUS})?(?:(?<share>%) ?)?` +
     String.raw`(?<body>[.,٫]?\d(?:[\d.,'٫٬ ]*\d)?)` +
     String.raw`(?: ?(?<percent>%))?(?<behind> ?${MONEY})?(?<minus>${MINUS})?(?<close>\))?$`,
   'u',
 );
+
+/** Digits, and between them signs. */
+const partsOf = (body: string): string[] => body.split(/([.,'٫٬ ])/);
 
 /** Digits as 0 to 9, and signs that say the same as one. Undefined if it has two kinds of digits. */
 function plain(text: string): string | undefined {
@@ -122,6 +142,7 @@ function shapeOf(cell: CellText): Shape | undefined {
   if (found === undefined) return undefined;
   const {
     open,
+    apart,
     sign,
     before = '',
     late,
@@ -132,12 +153,13 @@ function shapeOf(cell: CellText): Shape | undefined {
     minus,
     close,
   } = found;
+  const first = sign ?? apart?.trim();
   const hasBrackets = open !== undefined;
-  const signs = [sign, late, minus, open].filter((one) => one !== undefined);
+  const signs = [first, late, minus, open].filter((one) => one !== undefined);
   if (hasBrackets !== (close !== undefined) || signs.length > 1) return undefined;
   if (share !== undefined && percent !== undefined) return undefined;
   if (before !== '' && behind !== '') return undefined;
-  const digits = withPoint(body.split(/([.,'٫٬ ])/));
+  const digits = withPoint(partsOf(body));
   const reading = readingOf(digits);
   if (reading === undefined) return undefined;
   return {
@@ -147,10 +169,11 @@ function shapeOf(cell: CellText): Shape | undefined {
       ? 'brackets'
       : minus !== undefined
         ? 'behind'
-        : late !== undefined || (sign !== undefined && sign !== '+')
+        : late !== undefined || (first !== undefined && first !== '+')
           ? 'before'
           : 'none',
-    hasPlus: sign === '+',
+    hasPlus: first === '+',
+    isApart: apart !== undefined,
     isPercent: share !== undefined || percent !== undefined,
     currency: [before, behind],
     digits,
@@ -215,10 +238,14 @@ interface Evidence {
   readonly parts: '.' | ',' | undefined;
   /** Whether spaces part thousands: by a number with decimals behind them, or by how numbers stand. */
   readonly spaces: 'clear' | 'likely' | undefined;
+  /** Whole numbers of five digits and more without any sign. */
+  readonly hasLong: boolean;
   /** "٬" stands before decimals, so it says nothing of thousands either. */
   readonly hasOddPoint: boolean;
   readonly day: 'first' | 'second' | undefined;
   readonly minusBehind: boolean;
+  /** "- 19,8" or "+ 7": no list begins its lines with a plus, or has such numbers. */
+  readonly signsAreApart: boolean;
   readonly bracketsAreMinus: boolean;
   /** Rows whose brackets hold 1, 2, 3 and so on: the numbers of the columns. */
   readonly counted: ReadonlySet<number>;
@@ -232,6 +259,7 @@ function evidenceIn(shapes: readonly Shape[]): Evidence {
     decimal,
     parts,
     spaces: spacesIn(numbers),
+    hasLong: numbers.some((own) => isWhole(own) && lengthOf(own) > 4),
     hasOddPoint: numbers.some(
       ({ cell, reading }) =>
         cell.text.includes('٬') &&
@@ -241,6 +269,9 @@ function evidenceIn(shapes: readonly Shape[]): Evidence {
     ),
     day: dayIn(shapes.filter((shape) => shape.kind === 'date')),
     minusBehind: numbers.some(({ minus, digits }) => minus === 'behind' && digits.length > 1),
+    signsAreApart: numbers.some(
+      ({ isApart, hasPlus, digits }) => isApart && (hasPlus || digits.length > 1),
+    ),
     bracketsAreMinus: areMinus(numbers, decimal ?? decimalWith(parts)),
     counted: countedRows(numbers),
   };
@@ -292,12 +323,16 @@ function spacesIn(numbers: readonly NumberShape[]): Evidence['spaces'] {
     return 'clear';
   const spaced = numbers.filter(({ reading }) => reading.is === 'spaced');
   const whole = numbers.filter(isWhole);
+  if (spaced.length === 0 || whole.some((own) => lengthOf(own) > 4)) return undefined;
+  // "5 068" is no two numbers, since none begins with 0.
+  const isOne = ({ digits }: NumberShape) => digits.slice(1).some((group) => /^0\d/.test(group));
   const areNumbers =
-    spaced.length > 0 &&
-    whole.every((own) => lengthOf(own) < 5) &&
-    new Set([...spaced, ...whole].map(lengthOf)).size > 1;
+    new Set([...spaced, ...whole].map(lengthOf)).size > 1 ||
+    (spaced.some(isOne) && !spaced.some(isLikePhone));
   return areNumbers ? 'likely' : undefined;
 }
+/** "612 345 678", also with the number of a country before it. */
+const isLikePhone = (own: NumberShape) => [9, 11, 12].includes(lengthOf(own));
 
 /** Money lost, and not the error of a value: there is money, or thousands, and most have no brackets. */
 function areMinus(numbers: readonly NumberShape[], decimal: Decimal | undefined): boolean {
@@ -323,6 +358,11 @@ function countedRows(numbers: readonly NumberShape[]): Set<number> {
     own.length > 1 &&
     own.every(({ digits }, at) => Number(digits[0]) === Number(own[0]?.digits[0]) + at);
   return new Set([...rows].flatMap(([row, own]) => (isCounted(own) ? [row] : [])));
+}
+
+interface TableEvidence extends Evidence {
+  /** In one of its columns spaces part thousands. */
+  readonly hasSpaces: boolean;
 }
 
 interface Codes {
@@ -378,11 +418,16 @@ const PHONE = 6;
 
 function numberOf(
   shape: NumberShape,
-  { own, table }: { readonly own: Evidence; readonly table: Evidence },
+  { own, table }: { readonly own: Evidence; readonly table: TableEvidence },
   codes: Codes | undefined,
 ): CellValue | undefined {
   const { cell, minus, hasPlus, isPercent, currency, digits, reading } = shape;
-  const known = settled(reading, own, table);
+  const known =
+    settled(reading, own, table) ??
+    // The columns beside it have spaces for thousands.
+    (reading.is === 'spaced' && table.hasSpaces && !own.hasLong && !isLikePhone(shape)
+      ? ({ point: '', between: ' ' } as const)
+      : undefined);
   if (known === undefined) return undefined;
   const { point, between } = known;
   const parts = digits.filter((_, at) => at % 2 === 0);
@@ -397,6 +442,8 @@ function numberOf(
   if (codes?.haveParts === true && digits.includes('.')) return undefined;
   if (minus === 'brackets' && (!table.bracketsAreMinus || table.counted.has(cell.row)))
     return undefined;
+  if (shape.isApart && !own.signsAreApart) return undefined;
+  if (shape.isApart && hasPlus && isLikePhone(shape)) return undefined;
   // "3-" is how some people write the third.
   if (minus === 'behind' && digits.length === 1 && !own.minusBehind) return undefined;
 
