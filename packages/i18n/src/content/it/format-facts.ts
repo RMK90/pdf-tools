@@ -80,8 +80,8 @@ export const picturesToPdfFacts: Readonly<Record<'jpg' | 'png' | 'webp', OwnText
       imagesUploaded,
     ],
     [
-      'Le foto escono dritte, comunque tenessi il telefono.',
-      'La posizione, la data e i dati della fotocamera non entrano nel PDF.',
+      'Le foto vengono raddrizzate, comunque tenessi il telefono.',
+      'La posizione, la data e i dati della fotocamera non vengono salvati nel PDF.',
       'JPG, PNG e altri formati possono stare nello stesso PDF.',
     ],
   ),
@@ -131,7 +131,7 @@ export const picturesToPdfFacts: Readonly<Record<'jpg' | 'png' | 'webp', OwnText
       {
         question: 'Perché la mia immagine è in WebP?',
         answer:
-          "I siti lo usano perché le pagine si aprano prima. Quando salvi un'immagine ricevi il file della pagina, e molti programmi per documenti e stampa non lo aprono.",
+          "I siti lo usano perché le pagine si aprano prima. Quando salvi un'immagine ottieni il file della pagina, e molti programmi per documenti e stampa non lo aprono.",
       },
       {
         question: 'Posso mescolare WebP e altre immagini in un PDF?',

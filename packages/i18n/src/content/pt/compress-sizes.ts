@@ -131,7 +131,7 @@ function at500kb(): OwnText {
   const at = documentsAt('pt', '500kb');
   return textOf(
     '500 KB',
-    'Comprima seu PDF para 500 KB ou menos, para uma inscrição com poucas páginas escaneadas. Você recebe a melhor qualidade que cabe. Grátis.',
+    'Comprima seu PDF para 500 KB ou menos, para uma inscrição com poucas páginas escaneadas. Você recebe a melhor qualidade possível. Grátis.',
     [
       `Cabe um livro inteiro. Nossas 200 páginas eram ${at.fits('typed', 200)} com as fontes, e não precisaram de mudança.`,
       `Sozinha, uma página fica com ${at.dpi('scan', 1)} dpi. Duas ficam com ${at.dpi('scan', 2)}, e cinco entram justas a ${at.dpi('scan', 5)}. Dez ainda estavam em ${at.misses('scan', 10)}.`,
@@ -141,7 +141,7 @@ function at500kb(): OwnText {
     [
       [
         'Posso imprimir o documento escaneado depois?',
-        `Uma página só, sim: a ${at.dpi('scan', 1)} dpi, as letras têm bordas limpas no papel. Cinco saem borradas, então guarde o original.`,
+        `Uma página só, sim: a ${at.dpi('scan', 1)} dpi, as letras têm bordas limpas no papel. Cinco ficam borradas, então guarde o original.`,
       ],
       [
         'Quantas páginas de um contrato cabem em 500 KB?',
@@ -268,7 +268,7 @@ function at10mb(): OwnText {
   const less = documentsAt('pt', '5mb');
   return textOf(
     '10 MB',
-    'Baixe um PDF para 10 MB ou menos: documentos longos escaneados e álbuns de fotos que não dá para mandar. Você recebe a melhor qualidade que cabe. Grátis.',
+    'Baixe um PDF para 10 MB ou menos: documentos longos escaneados e álbuns de fotos que não dá para mandar. Você recebe a melhor qualidade possível. Grátis.',
     [
       'Só texto nunca chega a tanto. Um documento com mais de 10 MB está cheio de imagens, e essas encolhem.',
       `Dez páginas a ${at.dpi('scan', 10)} dpi quase não se distinguem do original, e trinta mantêm legíveis ${at.dpi('scan', 30)}. O limite fica perto de ${at.most('scan')} páginas.`,

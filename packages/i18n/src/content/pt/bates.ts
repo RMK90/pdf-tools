@@ -7,7 +7,7 @@ export const bates: LocalContent = {
       'Adicione numeração Bates a um ou vários PDFs de uma vez. Os números seguem de um arquivo para o outro, com seu próprio prefixo. Grátis.',
     h1: 'Adicionar numeração Bates a vários PDFs',
     intro:
-      'Dê a cada página um número só dela, como ABC-000123, ao longo de vários PDFs. A lista mostra o primeiro e o último de cada arquivo antes de começar. Nada é enviado.',
+      'Dê a cada página de um conjunto um número próprio, como ABC-000123. Antes de começar, você vê o primeiro e o último de cada arquivo.',
     howTo: [
       'Adicione seus arquivos e arraste para colocar em ordem.',
       'Defina o texto, o primeiro número e a quantidade de algarismos.',
@@ -42,7 +42,7 @@ export const bates: LocalContent = {
     ],
   },
   name: 'Numeração Bates',
-  summary: 'Numera vários PDFs em uma única série.',
+  summary: 'Numere vários PDFs em uma única série.',
   keywords: ['carimbo bates', 'vários pdfs', 'jurídico', 'processo', 'autos', 'série', 'numerar'],
   labels: {
     start: 'Adicionar numeração Bates',

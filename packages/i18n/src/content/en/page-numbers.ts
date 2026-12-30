@@ -5,10 +5,10 @@ export const pageNumbers: LocalContent = {
   page: {
     title: 'Add page numbers to PDF online free',
     description:
-      'Add page numbers to a PDF, top or bottom, as 1, 1 / 9 or Page 1 of 9, in Western or Arabic digits. Free, and nothing is uploaded.',
+      'Add page numbers to a PDF, top or bottom, as 1, 1 / 9 or Page 1 of 9. Skip the cover and start at any number. Free, and nothing is uploaded.',
     h1: 'Add page numbers to a PDF',
     intro:
-      'Choose where page numbers go and how they look, and see them on the page before you save. You can skip the cover and start at any number.',
+      'Choose where the numbers go and how they look, with a preview on the page. You can skip the cover and start at any number.',
     howTo: [
       'Choose the position and format.',
       'To skip a cover, set “First page to number” to 2.',
@@ -40,7 +40,7 @@ export const pageNumbers: LocalContent = {
     ],
   },
   name: 'Add page numbers',
-  summary: 'Number the pages, in Western or Arabic digits.',
+  summary: 'Add page numbers to a PDF.',
   keywords: ['number', 'numbering', 'paginate', 'count'],
   labels: {
     start: 'Add page numbers',

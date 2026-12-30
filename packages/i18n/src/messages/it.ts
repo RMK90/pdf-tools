@@ -177,8 +177,8 @@ export const it = {
     'Le pagine {pages} non hanno testo. Sono vuote o scansionate.',
   ),
   'text.unreadable': plural(
-    'Il file non dice a quale lettera corrisponde {count} dei suoi caratteri. Lì vedrai un quadratino o un punto interrogativo.',
-    'Il file non dice a quali lettere corrispondono {count} dei suoi caratteri. Lì vedrai quadratini o punti interrogativi.',
+    'Il PDF non identifica {count} dei suoi caratteri. Al suo posto vedrai un quadratino o un punto interrogativo.',
+    'Il PDF non identifica {count} dei suoi caratteri. Al loro posto vedrai quadratini o punti interrogativi.',
   ),
   'text.all': 'Testo',
   'text.beginning': 'Inizio del testo',
@@ -360,7 +360,7 @@ export const it = {
   'size.unchanged': "Questo file non può diventare più piccolo. Lo riavrai com'era, con {before}.",
   'size.onlyMetadata':
     'Questo file non può diventare più piccolo. Titolo, autore e altri metadati sono stati rimossi. Ora occupa {after}.',
-  'size.reached': 'Rientra in {target}.',
+  'size.reached': 'Entro il tuo limite di {target}.',
   'size.unreached': '{after} è il minimo per questo file. Avevi chiesto {target}.',
   'size.asPictures': 'Trasforma le pagine in immagini per ridurlo',
   'size.asPicturesLoses':
@@ -379,7 +379,7 @@ export const it = {
   'picture.needsFormat': 'È già in questo formato. Scegline un altro.',
   'picture.scaled': "Abbassare la qualità non bastava, quindi l'immagine ha anche meno pixel.",
   'picture.same-format':
-    "L'immagine era già in questo formato, quindi ricevi lo stesso file, con la posizione e la data.",
+    "L'immagine era già in questo formato, quindi ottieni lo stesso file, con la posizione e la data.",
   'picture.not-smaller': "Non può diventare più piccola, quindi riavrai l'originale.",
   'picture.fewer-pixels':
     'Questo dispositivo non può gestire tanti pixel in una volta, quindi ora sono di meno.',
@@ -390,7 +390,7 @@ export const it = {
   'error.unwritable-format':
     'Questo browser non può salvare immagini in questo formato. Scegli JPG o PNG.',
   'error.still-there':
-    "Non ricevi alcun file: un controllo vi ha trovato qualcosa che doveva essere rimosso. L'originale non è cambiato.",
+    "Non è stato creato nessun file: un controllo ha trovato qualcosa che doveva essere rimosso. L'originale non è cambiato.",
   'error.unsupported-file': 'Questo tipo di file non è supportato.',
   'error.encrypted-needs-password': 'Prima serve la password di uno dei file.',
   'error.too-large':
@@ -434,36 +434,33 @@ export const it = {
   'redact.changed': 'Sarebbe cambiato anche qualcosa fuori dai riquadri.',
   'redact.advice':
     'Converti le pagine in immagini, crea un PDF con quelle e oscura quel file. Il tuo originale non cambia.',
-  'inspect.wait': 'Prima vengono esaminate le pagine.',
-  'inspect.nothing': 'Non hai selezionato nulla da togliere.',
+  'inspect.wait': 'Attendi che tutte le pagine vengano esaminate.',
+  'inspect.nothing': 'Seleziona almeno un elemento da togliere.',
   'inspect.looking': 'Esame della pagina {page} di {total}',
-  'inspect.count': plural(
-    '{count} cosa in questo file che le pagine non mostrano',
-    '{count} cose in questo file che le pagine non mostrano',
-  ),
+  'inspect.count': plural('{count} elemento nascosto trovato', '{count} elementi nascosti trovati'),
   'inspect.none': plural(
-    "Abbiamo cercato {count} cosa e non l'abbiamo trovata",
-    'Abbiamo cercato {count} cose e non ne abbiamo trovata nessuna',
+    'Abbiamo cercato {count} tipo di dati nascosti e non ne abbiamo trovati',
+    'Abbiamo cercato {count} tipi di dati nascosti e non ne abbiamo trovati',
   ),
   'inspect.signed': 'Questo file ha una firma digitale. La copia non la avrà, perché è modificata.',
   'inspect.kinds': 'Che cosa è stato trovato',
-  'inspect.people': 'Che cosa può rivelare qualcosa su persone',
+  'inspect.people': 'Dati personali',
   'inspect.actions': 'Che cosa può fare il file',
   'inspect.hard': 'Difficile da vedere',
   'inspect.hardNote':
-    'Queste parole sono sulle pagine, ma molto pallide o molto piccole. Il limite è una nostra stima.',
-  'inspect.more': 'Interessa di rado',
+    'Queste parole sono sulle pagine, ma molto pallide o molto piccole. I limiti sono una nostra stima.',
+  'inspect.more': 'Poco importante',
   'inspect.whatWe': 'Che cosa abbiamo cercato',
   'inspect.cannot': 'Che cosa non si può trovare qui',
   'inspect.cannot.pictures': 'Parole o dati dentro le immagini',
-  'inspect.cannot.attachments': 'Il contenuto di un allegato',
+  'inspect.cannot.attachments': 'Il contenuto degli allegati',
   'inspect.cannot.covered': 'Parole coperte solo in parte, e immagini sotto un riquadro',
   'inspect.cannot.labels':
     'Segnalibri e tag per lettori di schermo: restano e possono ripetere parole delle pagine',
   'inspect.cannot.harm': 'Se uno script o un link fa danni',
   'inspect.cannot.other': "Tutto ciò che non è nell'elenco qui sopra",
   'inspect.versions': 'Versioni precedenti del file',
-  'inspect.versionsNote': 'La copia non le contiene mai.',
+  'inspect.versionsNote': 'La copia non le contiene.',
   'inspect.coveredNote': 'Queste parole non si vedono, ma si possono ancora copiare.',
   'inspect.commentsNote': 'Senza, queste pagine hanno un altro aspetto.',
   'inspect.scanNote':
@@ -490,7 +487,7 @@ export const it = {
   'inspect.leftBy': 'Nella pagina {page} questo non si è potuto togliere del tutto: {kind}.',
   'inspect.changedBy': 'Senza questo, la pagina {page} avrebbe avuto un altro aspetto: {kind}.',
   'inspect.changedFile': 'Le pagine sarebbero cambiate.',
-  'inspect.advice': "Togli meno cose e riprova. L'originale non è cambiato.",
+  'inspect.advice': "Togli meno elementi e riprova. L'originale non è cambiato.",
   'inspect.keepNote': "Puoi salvare una copia che lo mantiene. L'originale non è cambiato.",
   'inspect.keep': 'Salva una copia che lo mantiene',
   'inspect.name.creator': 'Creato con',
@@ -604,7 +601,7 @@ export const it = {
   'text.edit': 'Modifica il testo',
   'text.keys': 'Invio modifica il testo.',
   'text.item': 'Testo: {text}',
-  'text.typing': 'Scrivi il testo. Esc per finire.',
+  'text.typing': 'Scrivi il testo. Premi Esc per finire.',
   'text.tooMany':
     'Un file può avere al massimo {count} elementi. Rimuovine uno per aggiungerne un altro.',
   'text.full':

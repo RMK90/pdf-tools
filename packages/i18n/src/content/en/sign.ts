@@ -4,10 +4,10 @@ export const sign: LocalContent = {
   page: {
     title: 'Sign PDF online free - no sign-up, draw or type',
     description:
-      'Sign a PDF online: draw or type your signature, or add an image of it, with the date if you need it. Free, no sign-up, nothing uploaded.',
+      'Sign PDF documents online: draw or type your signature, or add an image of it, with the date if you need it. Free, no sign-up, nothing uploaded.',
     h1: 'Sign a PDF',
     intro:
-      "Sign PDF documents by drawing your signature, typing your name or using a photo of it. It's a visual signature, like ink on paper, not a certificate-based one.",
+      "Draw your signature, type your name or add a photo of your signature. It's a visual signature, like ink on paper, not a certificate-based one.",
     howTo: [
       'Draw or type your signature, or add an image of it.',
       'Drag it into place and resize it. Add the date if needed.',
@@ -35,7 +35,7 @@ export const sign: LocalContent = {
       },
     ],
     goodToKnow: [
-      'You can type your name in Arabic or English. There is one lettering style for each.',
+      "You can type your name in Arabic or English. There's one lettering style for each.",
       "The signature becomes part of the page. It can't be moved like a comment, but a PDF editor could still change it.",
       'An existing certificate-based signature becomes invalid. Add the visual one first and sign with a certificate last.',
       'If a certificate is required, use a service that issues one.',
@@ -43,7 +43,7 @@ export const sign: LocalContent = {
     ],
   },
   name: 'Sign PDF',
-  summary: 'Draw, type or add your signature.',
+  summary: 'Draw or type your signature on a PDF.',
   keywords: ['signature', 'autograph', 'initials', 'e-sign', 'esign', 'draw', 'sign pdf documents'],
   labels: { start: 'Sign PDF', working: 'Signing…', done: 'Your PDF is ready', options: {} },
   variants: {},

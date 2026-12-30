@@ -11,7 +11,7 @@ const howTo: readonly string[] = [
 const variant = (format: string, own: OwnText, line: string): PageContent => ({
   title: `تحويل ${format} إلى PDF مجانًا أونلاين - في ملف واحد وبجودة عالية`,
   h1: `تحويل صور ${format} إلى PDF`,
-  intro: `اجمع صور ${format} في ملف PDF واحد، صورة في كل صفحة. ${line} لا تُرفع صورك.`,
+  intro: `اجمع صور ${format} في ملف PDF واحد، صورة في كل صفحة. ${line}`,
   howTo,
   ...own,
 });
@@ -22,8 +22,7 @@ export const imagesToPdf: LocalContent = {
     description:
       'حوّل الصور إلى PDF بصيغ JPG وPNG وWebP وغيرها، كل صورة في صفحة وبالترتيب الذي تريده. مجانًا وبدون تسجيل، ولا تُرفع صورك أبدًا.',
     h1: 'تحويل الصور إلى PDF',
-    intro:
-      'اجمع صورك في ملف PDF واحد بجودة عالية، صورة في كل صفحة وبالاتجاه الصحيح. ويمكن أيضًا تحويل صورة واحدة إلى PDF. لا تُرفع صورك.',
+    intro: 'اجمع صورك في ملف واحد، صورة في كل صفحة. تحتفظ الصور بجودتها وتظهر بالاتجاه الصحيح.',
     howTo: ['اسحب الصور لترتيبها.', 'اختر مقاس الصفحة والهامش.', 'اضغط «أنشئ ملف PDF» ثم نزّله.'],
     faq: [
       {
@@ -32,9 +31,9 @@ export const imagesToPdf: LocalContent = {
           'JPG وPNG وWebP وGIF وBMP. وتعمل صور HEIC من الآيفون في المتصفحات التي تعرضها مثل Safari، وفي غيرها احفظها بصيغة JPG أولًا.',
       },
       {
-        question: 'هل تفقد الصور جودتها؟',
+        question: 'هل يمكن تحويل صورة إلى PDF بجودة عالية؟',
         answer:
-          'لا في JPG وPNG، إذ تبقى كل البكسلات. أما WebP وHEIC فتُحفظ من جديد بجودة عالية لا يُفترض أن تلاحظ معها فرقًا.',
+          'نعم. تبقى كل بكسلات صور JPG وPNG. أما WebP وHEIC فتُحفظ من جديد بجودة عالية لا يُفترض أن تلاحظ معها فرقًا.',
       },
       {
         question: 'هل يمكن وضع عدة صور في صفحة واحدة؟',
@@ -80,7 +79,7 @@ export const imagesToPdf: LocalContent = {
     },
   },
   variants: {
-    jpg: variant('JPG', picturesToPdfFacts.jpg, 'تدخل الصور كما هي من دون أي فقد في الجودة.'),
+    jpg: variant('JPG', picturesToPdfFacts.jpg, 'تُضاف الصور كما هي من دون أي فقد في الجودة.'),
     png: variant('PNG', picturesToPdfFacts.png, 'يبقى كل بكسل كما هو، وكذلك الأجزاء الشفافة.'),
     webp: variant('WebP', picturesToPdfFacts.webp, 'مفيد لصور المواقع التي لا تفتحها برامج كثيرة.'),
   },

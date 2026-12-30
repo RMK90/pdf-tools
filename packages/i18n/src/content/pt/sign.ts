@@ -7,7 +7,7 @@ export const sign: LocalContent = {
       'Assine um PDF online: desenhe sua assinatura, digite seu nome ou use uma imagem dela, com data se precisar. Grátis, sem cadastro e sem enviar nada.',
     h1: 'Assinar um PDF',
     intro:
-      'Desenhe sua assinatura, digite seu nome ou use uma foto da sua assinatura no papel. É uma assinatura visual, como a tinta, e não uma assinatura com certificado.',
+      'Desenhe sua assinatura, digite seu nome ou adicione uma foto da sua assinatura. É uma assinatura visual, como tinta no papel, e não uma assinatura com certificado.',
     howTo: [
       'Desenhe ou digite sua assinatura, ou adicione uma imagem dela.',
       'Arraste para o lugar e ajuste o tamanho. Coloque a data, se precisar.',
@@ -44,7 +44,7 @@ export const sign: LocalContent = {
     ],
   },
   name: 'Assinar PDF',
-  summary: 'Desenhe, digite ou adicione sua assinatura.',
+  summary: 'Desenhe ou digite sua assinatura em um PDF.',
   keywords: [
     'assinatura',
     'rubrica',

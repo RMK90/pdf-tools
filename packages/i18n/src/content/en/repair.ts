@@ -4,13 +4,13 @@ export const repair: LocalContent = {
   page: {
     title: 'Repair PDF online free - fix a corrupted or damaged PDF',
     description:
-      "Repair a PDF that's damaged or won't open, and see which pages came back. This free PDF repair tool runs in your browser, with nothing uploaded.",
+      "Repair a PDF that's damaged or won't open, and see which pages were recovered. This free PDF repair tool runs in your browser, with nothing uploaded.",
     h1: 'Repair a PDF',
     intro:
-      "When a PDF won't open, some of it is often still there. This PDF repair tool finds the pages, puts them in a new file and tells you what's missing.",
+      "Recover what can still be read in a PDF that won't open. The pages are saved in a new file, and you see what's missing.",
     howTo: [
       'Click Repair PDF.',
-      'Check which pages came back, and whether any are empty.',
+      'Check which pages were recovered, and whether any are empty.',
       'Download the new file, and keep the damaged one for now.',
     ],
     faq: [
@@ -20,7 +20,7 @@ export const repair: LocalContent = {
           'Broken structure: a missing page index, a lost beginning or extra data in front. To fix a corrupted PDF like this, its structure is rebuilt from the pages that are found.',
       },
       {
-        question: 'Why did nothing come back?',
+        question: "Why couldn't anything be recovered?",
         answer:
           'A download probably stopped early. Many PDFs keep their page list at the very end, and without it no program can help. Download the file again.',
       },
@@ -41,7 +41,7 @@ export const repair: LocalContent = {
     ],
   },
   name: 'Repair PDF',
-  summary: 'Get pages back from a damaged PDF.',
+  summary: 'Recover pages from a damaged PDF.',
   keywords: [
     'fix',
     'corrupt',

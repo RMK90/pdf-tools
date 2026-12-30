@@ -7,7 +7,7 @@ export const watermark: LocalContent = {
       'Add a watermark to a PDF, as text or an image, and preview it before you save. Set size, angle and opacity. Free, and nothing is uploaded.',
     h1: 'Add a watermark to a PDF',
     intro:
-      'Watermark a PDF with “Draft”, “Confidential”, your name or your logo. Set the position, size, angle and opacity, and see it on the page as you go.',
+      'Put a word such as “Draft” or “Confidential”, your name or your logo on the pages. You see the result while you set position, size and opacity.',
     howTo: [
       'Type your text or choose an image.',
       'Set position, size and opacity. Select pages to mark only some.',
@@ -17,7 +17,7 @@ export const watermark: LocalContent = {
       {
         question: 'Can a watermark be removed?',
         answer:
-          "Yes, by someone with a PDF editor. It's a notice, not protection. Keep your original, because it can't be taken out here.",
+          "Yes, by someone with a PDF editor. It's a notice, not protection. Keep your original, because you can't remove the watermark here.",
       },
       {
         question: "Why can't I see a watermark placed under the page?",

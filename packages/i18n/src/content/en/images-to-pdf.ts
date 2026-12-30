@@ -11,7 +11,7 @@ const howTo: readonly string[] = [
 const variant = (format: string, own: OwnText, line: string): PageContent => ({
   title: `${format} to PDF converter free online - no sign-up`,
   h1: `Convert ${format} to PDF`,
-  intro: `Turn one or more ${format} images into a PDF, one per page. ${line} Nothing is uploaded.`,
+  intro: `Turn one or more ${format} images into a PDF, one per page. ${line}`,
   howTo,
   ...own,
 });
@@ -23,7 +23,7 @@ export const imagesToPdf: LocalContent = {
       'Turn JPG, PNG and WebP images into a PDF, one image per page, in the order you want. Free, no sign-up, and nothing is uploaded.',
     h1: 'Convert images to PDF',
     intro:
-      'Combine images into one PDF, one per page. Photos keep their quality and come out the right way up. Nothing is uploaded.',
+      'Combine images into one PDF, one per page. Photos keep their quality and stand the right way up.',
     howTo: [
       'Drag the images into order.',
       'Pick a page size and margin.',
@@ -54,7 +54,7 @@ export const imagesToPdf: LocalContent = {
     ],
   },
   name: 'Images to PDF',
-  summary: 'Combine photos and images into one PDF.',
+  summary: 'Combine images into one PDF.',
   keywords: [
     'jpg to pdf',
     'jpeg',
@@ -83,12 +83,16 @@ export const imagesToPdf: LocalContent = {
     },
   },
   variants: {
-    jpg: variant('JPG', picturesToPdfFacts.jpg, 'Photos go in unchanged, with no loss of quality.'),
+    jpg: variant(
+      'JPG',
+      picturesToPdfFacts.jpg,
+      'Photos are added unchanged, with no loss of quality.',
+    ),
     png: variant('PNG', picturesToPdfFacts.png, 'Every pixel is kept, and so is transparency.'),
     webp: variant(
       'WebP',
       picturesToPdfFacts.webp,
-      "Handy for images saved from websites, which many programs can't open.",
+      "Useful for images saved from websites, which many programs can't open.",
     ),
   },
 };

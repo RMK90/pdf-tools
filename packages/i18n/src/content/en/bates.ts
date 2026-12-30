@@ -7,7 +7,7 @@ export const bates: LocalContent = {
       'Add Bates stamps to one PDF or multiple PDFs at once. Numbering continues from file to file, with your own prefix. Nothing is uploaded.',
     h1: 'Add Bates numbers to PDFs',
     intro:
-      'Bates stamp PDF files so every page has its own number, such as ABC-000123. The list shows the first and last number of each file before you start.',
+      'Give every page of a set its own number, such as ABC-000123. You see the first and last number of each file before you start.',
     howTo: [
       'Add your files and drag them into order.',
       'Set the text, the first number and the number of digits.',

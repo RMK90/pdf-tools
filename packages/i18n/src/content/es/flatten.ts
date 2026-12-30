@@ -7,7 +7,7 @@ export const flatten: LocalContent = {
       'Aplana un PDF para que los campos de formulario y los comentarios queden fijos en la página. Gratis, sin registro y sin subir tu archivo.',
     h1: 'Aplanar un PDF',
     intro:
-      'Fija en la página los campos de formulario, los comentarios y los dibujos. El PDF se ve y se imprime igual en todas partes. No se sube nada.',
+      'Fija en la página los campos de formulario, los comentarios y los dibujos. El PDF se ve y se imprime igual en todas partes.',
     howTo: [
       'Elige campos de formulario, comentarios o ambos.',
       'Haz clic en Aplanar PDF y descarga.',
@@ -35,7 +35,7 @@ export const flatten: LocalContent = {
       'Siguen los enlaces, los marcadores y el texto que se puede seleccionar. Las páginas no se convierten en imágenes.',
       'Algunas impresoras y visores antiguos omiten las respuestas de un formulario. Aplanarlo lo evita.',
       'Una firma digital deja de ser válida, porque el archivo cambia. Aplana primero y firma después.',
-      'Para ocultar información de verdad, censura el PDF. Aplanar no elimina lo que hay debajo.',
+      'Para eliminar información de forma permanente, censura el PDF. Aplanar no elimina lo que hay debajo.',
     ],
   },
   name: 'Aplanar PDF',

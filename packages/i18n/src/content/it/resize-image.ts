@@ -13,7 +13,7 @@ const variant = (amount: number, unit: SizeUnit): PageContent => {
   return {
     title: `Comprimere immagine a ${size} gratis - ridurre una foto`,
     h1: `Comprimere un'immagine a ${size}`,
-    intro: `Porta una foto a ${size} o meno, con la migliore qualità che ci sta. Non viene caricato nulla.`,
+    intro: `Porta una foto a ${size} o meno, con la migliore qualità possibile.`,
     howTo: [
       `Lascia il limite a ${size}. Se serve, aggiungi una misura in pixel.`,
       'Fai clic su Ridimensiona immagine, confronta e scarica.',
@@ -28,7 +28,7 @@ const inPixels = (width: number, height: number): PageContent => {
   return {
     title: `Ridimensionare immagine a ${size} pixel online gratis`,
     h1: `Ridimensionare un'immagine a ${size} pixel`,
-    intro: `Ricevi un'immagine larga esattamente ${String(width)} pixel e alta ${String(height)}. Mostrala tutta con spazio intorno, o riempi la misura e taglia i lati. Non viene caricato nulla.`,
+    intro: `Ottieni un'immagine larga esattamente ${String(width)} pixel e alta ${String(height)}. Mostrala tutta con spazio intorno, o riempi la misura e taglia i lati.`,
     howTo: [
       "Se la forma non coincide, mostra tutta l'immagine o riempi la misura.",
       'Fai clic su Ridimensiona immagine, confronta e scarica.',
@@ -44,26 +44,26 @@ export const resizeImage: LocalContent = {
       "Ridimensiona un'immagine in pixel esatti, o riduci il file a un limite in KB per un modulo. Gratis, senza registrazione e senza caricare nulla.",
     h1: "Ridimensionare un'immagine",
     intro:
-      'Qui puoi ridimensionare la tua immagine mantenendo le proporzioni, darle pixel esatti, o ridurre i KB del file. Per comprimerla, scrivi quanto può occupare al massimo. Non viene caricato nulla.',
+      'Scegli una misura precisa in pixel, un limite in KB o entrambi. Con un limite, ottieni la migliore qualità possibile.',
     howTo: [
       'Scrivi una misura in pixel, un limite in KB o entrambi.',
       'Fai clic su Ridimensiona immagine, confronta e scarica.',
     ],
     faq: [
       {
-        question: "Come porto un'immagine sotto un certo numero di KB?",
+        question: "Come riduco la dimensione di un'immagine in KB?",
         answer:
           "Scrivi il limite in “Dimensione massima (KB)”. La qualità del JPG scende solo quanto serve. Se non basta, l'immagine perde anche dei pixel.",
       },
       {
-        question: 'Mi chiedono pixel precisi. Che cosa scrivo?',
+        question: 'Posso ridimensionare la mia immagine mantenendo le proporzioni?',
         answer:
-          "Apri il lucchetto e scrivi larghezza e altezza. Se la forma non coincide, “Mostra tutta l'immagine” aggiunge spazio bianco intorno e “Riempi la misura” taglia i lati.",
+          "Sì, scrivi solo larghezza o altezza. Se ti chiedono entrambe, apri il lucchetto: “Mostra tutta l'immagine” aggiunge spazio bianco intorno e “Riempi la misura” taglia i lati.",
       },
       {
-        question: 'Ogni immagine può diventare molto piccola?',
+        question: "Si può comprimere un'immagine a qualsiasi dimensione?",
         answer:
-          'Quasi tutte, ma perdendo dettagli. Se non è possibile, ricevi la versione più piccola e ne vedi la dimensione. Scegli JPG, perché nel PNG la qualità non si può abbassare.',
+          'Quasi sempre, ma perdendo dettagli. Se non è possibile, ottieni la versione più piccola e ne vedi la dimensione. Scegli JPG, perché nel PNG la qualità non si può abbassare.',
       },
       {
         question: 'La mia immagine viene caricata su un server?',
@@ -71,14 +71,14 @@ export const resizeImage: LocalContent = {
       },
     ],
     goodToKnow: [
-      'Funzionano JPG, PNG, WebP, GIF e BMP, e HEIC nei browser che lo sanno mostrare, come Safari. Ricevi un JPG o un PNG.',
+      'Funzionano JPG, PNG, WebP, GIF e BMP, e HEIC nei browser che lo sanno mostrare, come Safari. Ottieni un JPG o un PNG.',
       'Posizione, data e dati della fotocamera vengono tolti.',
       'Con pixel precisi e insieme un limite molto basso, il risultato può avere meno pixel di quelli richiesti. Ne vedi la misura.',
       'Qui un KB è 1000 byte, quindi il risultato va bene anche dove se ne contano 1024.',
     ],
   },
   name: 'Ridimensionare immagine',
-  summary: "Dai a un'immagine pixel precisi o un limite, come 100 KB.",
+  summary: "Cambia la dimensione di un'immagine in pixel o in KB.",
   keywords: [
     'foto',
     'pixel',

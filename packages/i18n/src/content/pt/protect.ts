@@ -7,7 +7,7 @@ export const protect: LocalContent = {
       'Proteja um PDF com senha e criptografia AES-256, para que ele só abra com ela. Grátis, sem cadastro e sem enviar seu arquivo a lugar nenhum.',
     h1: 'Proteger um PDF com senha',
     intro:
-      'Coloque uma senha em um PDF para que ninguém abra sem ela. Você também pode limitar a impressão, a cópia e a edição. Nada é enviado.',
+      'Coloque uma senha em um PDF para que ninguém abra o arquivo sem ela. Você também pode limitar a impressão, a cópia e a edição.',
     howTo: [
       'Digite uma senha duas vezes.',
       'Escolha o que quer limitar, se precisar.',
@@ -43,7 +43,7 @@ export const protect: LocalContent = {
     ],
   },
   name: 'Proteger PDF',
-  summary: 'Coloca uma senha em um PDF.',
+  summary: 'Coloque uma senha em um PDF.',
   keywords: [
     'colocar senha em pdf',
     'criptografar',

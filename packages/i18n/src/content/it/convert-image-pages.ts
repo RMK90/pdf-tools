@@ -85,7 +85,7 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
     description:
       'Salva foto JPG in PNG per programmi e moduli che non accettano altro. Funziona con molti file insieme, gratis e senza caricare nulla.',
     intro:
-      'Alcuni programmi, stampanti e giochi chiedono un PNG. Converti il tuo JPG senza perdere altro. Lo sfondo non viene tolto.',
+      'Salva un JPG in PNG per i programmi, le stampanti e i giochi che lo chiedono. Non si perde altro, ma lo sfondo non viene tolto.',
     howTo: ['Aggiungi le tue foto JPG.', convert],
     items: [
       ['Dimensione del file', `Aumenta: ${jpg} in JPG sono diventati ${png} in PNG.`],
@@ -108,7 +108,7 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
     ],
     goodToKnow: [
       'La posizione e i dati della fotocamera nella foto vengono tolti.',
-      'Le foto scattate di lato escono dritte.',
+      'Le foto scattate di lato vengono raddrizzate.',
       'Se un modulo si lamenta solo della dimensione, comprimi il JPG. Il PNG non aiuta.',
     ],
   }),
@@ -116,7 +116,7 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
     description:
       'Hai scaricato un WebP che il tuo programma non apre? Passalo qui in JPG, uno solo o tanti. Gratis, senza registrazione, e i file restano a te.',
     intro:
-      'I siti usano il WebP perché occupa poco, ma programmi vecchi, stampanti e moduli spesso lo rifiutano. In JPG, la stessa immagine si apre praticamente ovunque.',
+      'I file WebP occupano poco, ma molti programmi vecchi, stampanti e moduli li rifiutano. In JPG, la stessa immagine si apre quasi ovunque.',
     howTo: ['Aggiungi i tuoi file WebP.', convert],
     items: [
       [
@@ -127,7 +127,7 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
         'Qualità',
         'Viene salvata di nuovo ad alta qualità. In una foto non dovresti notare differenze.',
       ],
-      ['Animazione', 'Un JPG non si muove. Di un WebP animato ricevi il primo fotogramma.'],
+      ['Animazione', 'Un JPG non si muove. Di un WebP animato ottieni il primo fotogramma.'],
     ],
     next: {
       text: 'Per un logo o un disegno con parti trasparenti: {page}',
@@ -153,7 +153,7 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
     description:
       'Crea un PNG da un WebP e mantieni le parti trasparenti, per loghi, adesivi e disegni. Gratis per quanti file vuoi e senza caricare nulla.',
     intro:
-      'Il PNG è la scelta sicura per un logo, un adesivo o un disegno: ciò che è trasparente resta così e i bordi sono puliti. Lo sfondo di una foto non viene tolto.',
+      'Salva in PNG un logo, un adesivo o un disegno in WebP: ciò che è trasparente resta così e i bordi sono puliti. Lo sfondo di una foto non viene tolto.',
     howTo: ['Aggiungi le tue immagini WebP.', convert],
     items: [
       ['Parti trasparenti', "Restano trasparenti. Anche uno sfondo pieno resta com'è."],
@@ -188,10 +188,10 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
     description:
       "Passa da JFIF a JPG senza perdere nulla: è lo stesso tipo di immagine con un'altra estensione. Converti tanti file insieme, gratis.",
     intro:
-      "A volte Windows salva le immagini dal web con l'estensione .jfif, e i moduli le rifiutano. Dentro sono normali JPG. Dai loro l'estensione che tutti riconoscono.",
+      "A volte Windows salva le immagini dal web con l'estensione .jfif, e i moduli le rifiutano. Dentro sono normali JPG, quindi basta cambiare l'estensione.",
     howTo: ['Aggiungi i file .jfif.', "Fai clic su Converti immagini. Non c'è nulla da impostare."],
     items: [
-      ['Che cosa cambia', 'Solo la fine del nome.'],
+      ['Che cosa cambia', "Solo l'estensione del nome."],
       ['Che cosa costa', 'Nulla. Non cambia nessun pixel, e il file occupa esattamente lo stesso.'],
       [
         'Che cosa resta dentro',

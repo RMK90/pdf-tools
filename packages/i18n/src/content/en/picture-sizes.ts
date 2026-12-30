@@ -110,7 +110,7 @@ function at100kb(): OwnText {
       ],
       [
         'Is a sharp small image better than a soft large one?',
-        'For faces, usually. Enter a smaller size in pixels next to the 100 KB limit, and the image comes out sharper.',
+        'For faces, usually. Enter a smaller size in pixels next to the 100 KB limit, and the image looks sharper.',
       ],
     ],
     "Quality is lowered first. Pixels are removed only when that isn't enough.",

@@ -11,7 +11,7 @@ const variant = (amount: number, unit: SizeUnit): PageContent => {
   return {
     title: `Comprimere PDF a ${size} online gratis`,
     h1: `Comprimere un PDF a ${size}`,
-    intro: `Ti serve un PDF di ${size} o meno? Ricevi la migliore qualità che ci sta. Non viene caricato nulla.`,
+    intro: `Ottieni un PDF di ${size} o meno, con la migliore qualità possibile. Testo, link e segnalibri non cambiano.`,
     howTo: [
       `Lascia la dimensione a ${size}, o scrivine un'altra.`,
       'Fai clic su Comprimi PDF, confronta e scarica.',
@@ -27,21 +27,21 @@ export const compressToSize: LocalContent = {
       'Comprimi PDF alla dimensione che ti chiedono, come 200 KB o 1 MB, per un modulo con un limite. Gratis, senza registrazione e senza caricare nulla.',
     h1: 'Comprimere un PDF a una dimensione precisa',
     intro:
-      'Devi comprimere un PDF a 1 MB, o a un altro limite? Scrivilo in KB o MB e ricevi la migliore qualità che ci sta. Il testo resta testo, e non viene caricato nulla.',
+      'Scrivi un limite in KB o MB e ottieni la migliore qualità possibile. Il testo resta nitido e ricercabile.',
     howTo: [
       'Scrivi la dimensione massima, in KB o MB.',
       'Fai clic su Comprimi PDF, confronta e scarica.',
     ],
     faq: [
       {
-        question: 'Ottengo proprio la dimensione esatta?',
+        question: 'Il file avrà la dimensione esatta?',
         answer:
-          "Ricevi un file pari o inferiore a quello che scrivi, di solito un po' più piccolo. Il limite non viene mai superato senza dirtelo.",
+          "Avrà quella dimensione o, di solito, un po' meno. Il limite non viene mai superato senza dirtelo.",
       },
       {
-        question: 'E se il mio PDF non può diventare così piccolo?',
+        question: 'Si può comprimere qualsiasi PDF a 1 MB?',
         answer:
-          "Ricevi la versione più piccola e la sua dimensione. Prova le immagini in scala di grigi, o dividi il PDF in due. Trasformare le pagine in immagini è l'ultima risorsa.",
+          "Non sempre. Se non si può, ottieni la versione più piccola possibile. Prova la scala di grigi, o dividi il PDF in due. Trasformare le pagine in immagini è l'ultima risorsa.",
       },
       {
         question: '1 MB sono 1000 o 1024 KB?',
@@ -54,14 +54,14 @@ export const compressToSize: LocalContent = {
       },
     ],
     goodToKnow: [
-      'Si creano al massimo cinque versioni, e ricevi la migliore che ci sta. Se il file rientra già nel limite, le immagini non vengono toccate.',
+      'Si creano al massimo cinque versioni, e ottieni la migliore che ci sta. Se il file rientra già nel limite, le immagini non vengono toccate.',
       'Le immagini scendono al massimo a 72 dpi. Testo, caratteri e disegni non si riducono, quindi alcuni file non possono diventare molto piccoli.',
       'Trasformando le pagine in immagini si perdono link, commenti e campi modulo, e il testo non si può più selezionare né cercare.',
       'Un file protetto da password la mantiene.',
     ],
   },
   name: 'Comprimere a una dimensione',
-  summary: 'Porta un PDF sotto un limite, come 200 KB o 1 MB.',
+  summary: 'Comprimi un PDF alla dimensione che scegli.',
   keywords: [
     'ridurre a',
     'limite',

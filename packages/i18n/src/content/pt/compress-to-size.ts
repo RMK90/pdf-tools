@@ -11,7 +11,7 @@ const variant = (amount: number, unit: SizeUnit): PageContent => {
   return {
     title: `Comprimir PDF para ${size} online grátis`,
     h1: `Comprimir um PDF para ${size}`,
-    intro: `Precisa de um PDF com ${size} ou menos? Você recebe a melhor qualidade que cabe. O texto, os links e os marcadores não mudam, e nada é enviado.`,
+    intro: `Deixe um PDF com ${size} ou menos, com a melhor qualidade possível. O texto, os links e os marcadores não mudam.`,
     howTo: [
       `Deixe o tamanho em ${size} ou digite outro.`,
       'Clique em Comprimir PDF, compare e baixe.',
@@ -24,21 +24,21 @@ export const compressToSize: LocalContent = {
   page: {
     title: 'Comprimir PDF para um tamanho exato - de 100 KB a 10 MB',
     description:
-      'Deixe seu PDF no tamanho que um formulário pede, como 200 KB ou 1 MB. Você recebe a melhor qualidade que cabe. Grátis e sem cadastro.',
+      'Deixe seu PDF no tamanho que um formulário pede, como 200 KB ou 1 MB, com a melhor qualidade possível. Grátis, sem cadastro e sem enviar nada.',
     h1: 'Comprimir um PDF para um tamanho exato',
     intro:
-      'Pediram para comprimir um PDF para 1 MB, ou outro tamanho? Digite o limite em KB ou MB e receba a melhor qualidade que cabe. O texto continua sendo texto, e nada é enviado.',
+      'Digite um limite em KB ou MB e receba a melhor qualidade possível. O texto continua nítido e pesquisável.',
     howTo: ['Digite o tamanho máximo, em KB ou MB.', 'Clique em Comprimir PDF, compare e baixe.'],
     faq: [
       {
-        question: 'Recebo o tamanho exato?',
+        question: 'O arquivo fica com o tamanho exato?',
         answer:
-          'Você recebe um arquivo igual ou menor que o tamanho digitado, normalmente um pouco menor. O limite nunca é ultrapassado sem aviso.',
+          'Ele fica no tamanho que você digitou ou, normalmente, um pouco abaixo. O limite nunca é ultrapassado sem aviso.',
       },
       {
-        question: 'E se meu PDF não puder ficar tão pequeno?',
+        question: 'Dá para comprimir qualquer PDF para 1 MB?',
         answer:
-          'Você recebe a menor versão possível e vê o tamanho dela. Tente tons de cinza ou divida o PDF em dois. Transformar cada página em imagem é o último recurso.',
+          'Nem sempre. Se não der, você recebe a menor versão possível e vê o tamanho dela. Tente tons de cinza ou divida o PDF em dois. Transformar cada página em imagem é o último recurso.',
       },
       {
         question: '1 MB são 1000 ou 1024 KB?',
@@ -58,7 +58,7 @@ export const compressToSize: LocalContent = {
     ],
   },
   name: 'Comprimir para um tamanho',
-  summary: 'Deixa um PDF abaixo de um limite, como 200 KB ou 1 MB.',
+  summary: 'Comprima um PDF até o tamanho que você escolher.',
   keywords: [
     'reduzir para',
     'limite',

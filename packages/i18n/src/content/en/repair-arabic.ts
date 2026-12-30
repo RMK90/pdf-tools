@@ -7,18 +7,18 @@ export const repairArabic: LocalContent = {
       'Fix Arabic text that turns into symbols or wrong letters when you copy it from a PDF. The pages look the same. Free, and nothing is uploaded.',
     h1: 'Fix Arabic text that copies wrong from a PDF',
     intro:
-      'Copying Arabic text from a PDF to Word can give symbols or swapped letters, although the page looks fine. You get a copy of the PDF with those letters repaired, as far as its fonts say what they are.',
+      'Repair Arabic letters that turn into symbols or other letters when you copy them. You get a new PDF whose pages look the same.',
     howTo: ['Choose a PDF and compare the words before and after.', 'Click Repair text.'],
     faq: [
       {
         question: "What can't it repair?",
         answer:
-          "Scans, because their pages are images. Letters whose font doesn't say what they are. Gaps inside words, and lines in the wrong order: those come from the page, not from its fonts.",
+          "Scans, because their pages are images. Letters that the font doesn't identify. Gaps inside words and lines in the wrong order, because the fonts don't cause them.",
       },
       {
-        question: 'Why does Arabic turn into symbols when I copy it?',
+        question: 'Why does copying Arabic text from a PDF to Word give symbols?',
         answer:
-          'A PDF draws shapes, and a table in each font says which letters they are. If that table is missing or wrong, the page looks fine, but copying and searching find other letters.',
+          'A PDF draws shapes, and a table in each font links them to letters. If that table is missing or wrong, the page looks fine, but copying and searching find other letters.',
       },
       {
         question: 'Will copying and searching work afterwards?',
@@ -37,14 +37,14 @@ export const repairArabic: LocalContent = {
     ],
     goodToKnow: [
       'The pages look exactly the same afterwards. If they would look different, you get no file.',
-      'Firefox copies the pair لا as one joined sign. It looks right, but some programs may not find it.',
+      'Firefox copies the pair لا as one joined character. It looks right, but some programs may not find it.',
       "Fonts that aren't stored in the PDF are left as they are.",
       'The copy opens with the same password as your file.',
       'A digital signature is removed, because the copy is no longer the signed file.',
     ],
   },
   name: 'Fix Arabic text',
-  summary: 'Repair Arabic letters that copy wrong from a PDF.',
+  summary: 'Fix Arabic text that copies wrong from a PDF.',
   keywords: [
     'copy arabic text from pdf',
     'copying arabic text from pdf to word',
@@ -68,17 +68,17 @@ export const repairArabic: LocalContent = {
       examples: 'A few of the words',
       before: 'Before',
       after: 'After',
-      judge: 'Do they read right now? Only a person can tell.',
+      judge: "Check that these words are correct. The tool can't judge that.",
       unreadable: {
-        one: '{count} letter could not be read. Its font does not say what it is.',
-        other: '{count} letters could not be read. Their font does not say what they are.',
+        one: "{count} letter couldn't be read. The font doesn't identify it.",
+        other: "{count} letters couldn't be read. The font doesn't identify them.",
       },
       nothing: 'Nothing can be repaired here',
-      right: 'The text of this file is already right as far as its fonts tell.',
+      right: 'The fonts of this file show no errors.',
       places:
-        "If it still copies wrong, the cause is where the letters stand. That can't be repaired here.",
-      pictures: 'The pages are images. There is no text to repair.',
-      empty: 'There is no text on these pages.',
+        "If it still copies wrong, the cause is the position of the letters. That can't be repaired here.",
+      pictures: "The pages are images, so there's no text to repair.",
+      empty: "There's no text on these pages.",
       repaired: { one: '{count} letter was repaired', other: '{count} letters were repaired' },
       same: 'The pages look the same as before.',
       refused: "The copy would have changed more than the letters. Your original isn't changed.",

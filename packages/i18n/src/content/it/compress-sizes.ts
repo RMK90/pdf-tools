@@ -118,7 +118,7 @@ function at300kb(): OwnText {
     [
       [
         'Perché il mio risultato è molto sotto i 300 KB?',
-        `La qualità delle immagini scende a gradini fissi, e ricevi quello migliore che ci sta. Le nostre cinque foto sono finite a ${at.fits('photos', 5)}, perché un gradino in più era troppo.`,
+        `La qualità delle immagini scende a gradini fissi, e ottieni quello migliore che ci sta. Le nostre cinque foto sono finite a ${at.fits('photos', 5)}, perché un gradino in più era troppo.`,
       ],
       [
         'Invio due pagine scansionate in un solo file?',
@@ -134,7 +134,7 @@ function at500kb(): OwnText {
   const at = documentsAt('it', '500kb');
   return textOf(
     '500 KB',
-    'Comprimi il tuo PDF a 500 KB o meno, per una domanda con qualche pagina scansionata. Ricevi la migliore qualità che ci sta. Gratis e senza caricare nulla.',
+    'Comprimi il tuo PDF a 500 KB o meno, per una domanda con qualche pagina scansionata. Ottieni la migliore qualità possibile. Gratis e senza caricare nulla.',
     [
       `Ci sta un libro intero. Le nostre 200 pagine occupavano ${at.fits('typed', 200)} con i caratteri, e non è servito cambiarle.`,
       `Una pagina mantiene ${at.dpi('scan', 1)} dpi, due ne mantengono ${at.dpi('scan', 2)} e cinque ci stanno appena a ${at.dpi('scan', 5)}. Dieci erano ancora a ${at.misses('scan', 10)}.`,
@@ -144,7 +144,7 @@ function at500kb(): OwnText {
     [
       [
         'Posso ancora stampare la scansione?',
-        `Una sola pagina sì: a ${at.dpi('scan', 1)} dpi le lettere hanno bordi puliti sulla carta. Cinque pagine escono sfocate, quindi conserva l'originale.`,
+        `Una sola pagina sì: a ${at.dpi('scan', 1)} dpi le lettere hanno bordi puliti sulla carta. Cinque pagine risultano sfocate, quindi conserva l'originale.`,
       ],
       [
         'Quante pagine di un contratto stanno in 500 KB?',
@@ -274,7 +274,7 @@ function at10mb(): OwnText {
   const less = documentsAt('it', '5mb');
   return textOf(
     '10 MB',
-    'Fai rientrare un PDF in 10 MB o meno, per scansioni lunghe e album di foto troppo grandi da inviare. Ricevi la migliore qualità che ci sta. Gratis.',
+    'Fai rientrare un PDF in 10 MB o meno, per scansioni lunghe e album di foto troppo grandi da inviare. Ottieni la migliore qualità possibile. Gratis.',
     [
       'Il solo testo non arriva mai a tanto. Un file di testo sopra i 10 MB è pieno di immagini, e quelle si possono ridurre.',
       `Dieci pagine a ${at.dpi('scan', 10)} dpi si distinguono a stento dall'originale, e trenta mantengono ${at.dpi('scan', 30)}, ancora leggibili. Il limite è di circa ${at.most('scan')} pagine.`,

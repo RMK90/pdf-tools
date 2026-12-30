@@ -7,7 +7,7 @@ export const metadata: LocalContent = {
       'Remove metadata from PDF files before you share them, or edit the title, author, subject and keywords. Free, and nothing is uploaded.',
     h1: 'Edit or remove PDF metadata',
     intro:
-      'A PDF can reveal who made it, when, and with which program. Use this PDF metadata editor to change those details, or remove them all. Nothing is uploaded.',
+      'See who made a file, when, and with which program. Change those details or remove them all.',
     howTo: [
       'Edit the title, author, subject or keywords, or choose “Remove everything”.',
       'Click Save changes and download.',
@@ -28,7 +28,7 @@ export const metadata: LocalContent = {
         },
       },
       {
-        question: 'Why did another program show a different title?',
+        question: 'Why does another PDF metadata editor show a different title?',
         answer:
           'Some files store the title in two places, and programs disagree on which counts. After saving here, only the one you see is left.',
       },
@@ -36,14 +36,14 @@ export const metadata: LocalContent = {
     ],
     goodToKnow: [
       'Pages look exactly the same afterwards.',
-      "The file name isn't cleaned: it can still hold a name or a date, so rename the file if needed.",
+      "The file name isn't changed. It can still contain a name or a date, so rename the file if needed.",
       'A digital signature becomes invalid, and a PDF/A file loses its PDF/A label.',
       'To hide names that are printed on the pages, use “Redact a PDF”.',
       'Leave a field empty to remove just that detail.',
     ],
   },
   name: 'Edit metadata',
-  summary: 'Edit the title and author, or remove all metadata.',
+  summary: "Edit or remove a PDF's metadata.",
   keywords: [
     'properties',
     'author',

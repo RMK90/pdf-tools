@@ -4,10 +4,9 @@ export const rotate: LocalContent = {
   page: {
     title: 'Ruotare PDF online gratis e salvarlo',
     description:
-      'Ruota di 90°, 180° o 270° una pagina o tutto il PDF, e salvalo così per sempre. Gratis, senza registrazione e senza caricare nulla.',
+      'Ruota di 90°, 180° o 270° una pagina o tutto il PDF, e salvalo già ruotato. Gratis, senza registrazione e senza caricare nulla.',
     h1: 'Ruotare le pagine di un PDF',
-    intro:
-      'Qui puoi ruotare un PDF da orizzontale a verticale e salvarlo dritto, una pagina o tutte. La qualità non cambia e non viene caricato nulla.',
+    intro: 'Gira nel verso giusto una pagina o tutto il file, e salvalo. La qualità non cambia.',
     howTo: [
       'Fai clic sul pulsante per ruotare di una pagina. Per ruotarne diverse, prima selezionale.',
       'Fai clic su Salva le modifiche e scarica.',
@@ -19,7 +18,7 @@ export const rotate: LocalContent = {
           'Sì. Il PDF che scarichi si apre dritto ovunque. Ruotare una pagina in un lettore di PDF spesso cambia solo ciò che vedi sul tuo schermo.',
       },
       {
-        question: 'Ruotando si perde qualità?',
+        question: 'Si perde qualità a ruotare un PDF da orizzontale a verticale?',
         answer:
           "No. Cambia solo la direzione della pagina, quindi testo e immagini restano esattamente com'erano.",
       },
@@ -36,13 +35,13 @@ export const rotate: LocalContent = {
     ],
     goodToKnow: [
       'Se non selezioni nessuna pagina, “Ruota a sinistra” e “Ruota a destra” ruotano tutto il file.',
-      'Se il PDF richiede una password, il nuovo file la mantiene. I limiti su stampa e copia non passano.',
+      'Se il PDF richiede una password, il nuovo file la mantiene. I limiti su stampa e copia non vengono mantenuti.',
       'Funziona bene fino a circa 200 MB e 4000 pagine su un computer, o 60 MB su un telefono.',
       'Le pagine mantengono il loro formato, quindi un PDF ruotato si stampa sulla stessa carta.',
     ],
   },
   name: 'Ruotare pagine',
-  summary: 'Ruota una pagina o tutto il PDF, e salvalo.',
+  summary: 'Ruota le pagine e salva il PDF.',
   keywords: [
     'girare',
     'ruota',

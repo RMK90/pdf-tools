@@ -7,19 +7,19 @@ export const metadata: LocalContent = {
       'Elimina los metadatos de un PDF antes de compartirlo, o edita su título, autor, asunto y palabras clave. Gratis, sin registro y sin subir nada.',
     h1: 'Editar o eliminar los metadatos de un PDF',
     intro:
-      'Un PDF puede revelar quién lo hizo, cuándo y con qué programa. Aquí puedes ver los metadatos de tu PDF, cambiarlos o borrar los que quieras. No se sube nada.',
+      'Mira quién creó un archivo, cuándo y con qué programa. Cambia esos datos o elimínalos todos.',
     howTo: [
       'Edita título, autor, asunto o palabras clave, o elige “Eliminar todo”.',
       'Haz clic en Guardar cambios y descarga.',
     ],
     faq: [
       {
-        question: '¿Qué se borra con “Eliminar todo”?',
+        question: '¿Qué se elimina con “Eliminar todo”?',
         answer:
           'Título, autor, asunto, palabras clave, fechas y el programa usado. También los datos de cámara y de edición de páginas e imágenes.',
       },
       {
-        question: '¿Qué no se elimina?',
+        question: '¿Qué no se elimina al borrar los metadatos de un PDF?',
         answer:
           'Lo que está en las páginas: nombres en el texto, firmas, comentarios con su autor, campos, marcadores y adjuntos. Revísalos antes de compartir el archivo.',
         next: {
@@ -28,7 +28,7 @@ export const metadata: LocalContent = {
         },
       },
       {
-        question: '¿Por qué otro programa mostraba otro título?',
+        question: '¿Por qué al ver los metadatos del PDF en otro programa aparece otro título?',
         answer:
           'Algunos archivos guardan el título en dos sitios, y cada programa mira uno. Al guardar aquí, solo queda el que ves.',
       },
@@ -36,14 +36,14 @@ export const metadata: LocalContent = {
     ],
     goodToKnow: [
       'Las páginas se ven exactamente igual después.',
-      'El nombre del archivo no se limpia: puede contener un nombre o una fecha, así que cámbialo si hace falta.',
+      'El nombre del archivo no se modifica. Puede contener un nombre o una fecha, así que cámbialo si hace falta.',
       'Una firma digital deja de ser válida, y un archivo PDF/A pierde su etiqueta PDF/A.',
       'Para ocultar nombres impresos en las páginas, usa “Censurar un PDF”.',
       'Deja un campo vacío para quitar solo ese dato.',
     ],
   },
   name: 'Editar metadatos',
-  summary: 'Edita título y autor, o elimina todos los metadatos.',
+  summary: 'Edita o elimina los metadatos de un PDF.',
   keywords: [
     'ver metadatos pdf',
     'borrar metadatos pdf',

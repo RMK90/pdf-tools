@@ -4,10 +4,10 @@ export const fillForm: LocalContent = {
   page: {
     title: 'Rellenar PDF online gratis - formularios sin registro',
     description:
-      'Rellena los campos de un formulario PDF en la propia página, con tildes y ñ. Gratis, sin registro, y lo que escribes no sale de tu dispositivo.',
+      'Rellena los campos de un formulario PDF en la propia página, y deja las respuestas editables o fíjalas. Gratis, sin registro y sin subir nada.',
     h1: 'Rellenar un formulario PDF',
     intro:
-      'Rellena un PDF online, directamente sobre la página. Deja los campos editables o fija tus respuestas para que nadie las cambie. No se sube nada.',
+      'Escribe tus respuestas en los campos, directamente en la página. Puedes dejarlas editables o fijarlas para que no cambien.',
     howTo: [
       'Rellena los campos. Tab pasa al siguiente.',
       'Elige si las respuestas se podrán cambiar.',
@@ -37,7 +37,7 @@ export const fillForm: LocalContent = {
     ],
     goodToKnow: [
       'Las respuestas fijadas pasan a ser texto normal. Nadie puede cambiarlas con un clic.',
-      'Si editas el campo en otro programa, puede usar otra letra.',
+      'Si editas el campo en otro programa, puede usar otro tipo de letra.',
       'Los campos de firma quedan vacíos. Para rellenar un PDF y firmar, usa después “Firmar un PDF”.',
       'Los campos que calcularía un script conservan el valor que tenían.',
     ],

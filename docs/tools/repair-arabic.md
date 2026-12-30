@@ -52,9 +52,9 @@ It comes by itself after a file is chosen. `letters` counts all that the pages w
 | Found | It says |
 | --- | --- |
 | Letters to repair | How many, in how many fonts, a few words before and after, and that only a person can tell whether they read right |
-| Nothing to repair | "The text of this file is already right as far as its fonts tell", and where the cause can lie otherwise. No copy |
+| Nothing to repair | "The fonts of this file show no errors", and where the cause can lie otherwise. No copy |
 | Letters that nothing names | Their number. If that is all there is, no copy |
-| Only pictures | "The pages are images. There is no text to repair". No copy |
+| Only pictures | "The pages are images, so there's no text to repair". No copy |
 | A signature | That the copy will not have it |
 
 It never says that the text is right now. Its sentences are in the texts of the tool (`says` in `packages/i18n/src/content/<locale>/repair-arabic.ts`), not among the messages of the interface, so no other language has them.

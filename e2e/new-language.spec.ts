@@ -35,7 +35,7 @@ for (const locale of otherLocales) {
         async load() {
           await page.goto(`/${locale}/`);
           const link = page.locator('main [data-tool-card]').getByRole('link', {
-            name: texts?.page[locale].h1 ?? '-',
+            name: texts?.name[locale] ?? '-',
             exact: true,
           });
           await expect(link).toHaveAttribute('href', encodeURI(path));

@@ -7,9 +7,9 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
     description:
       "Ritaglia una fototessera nella misura giusta per passaporto, carta d'identità o patente: scegli il documento, sposta la cornice e salva. Gratis.",
     h1: 'Ritagliare una fototessera',
-    summary: 'Per documenti, visti e moduli, in millimetri o pixel esatti.',
+    summary: "Ritaglia una foto per passaporto, carta d'identità o visto.",
     intro:
-      'Fai una fototessera digitale da una tua foto: scegli paese e documento, sposta la cornice e salva. Ottieni 35 x 45 mm esatti, oppure la misura di un altro paese.',
+      'Scegli paese e documento, o una misura come 35 x 45 mm. Sposta la cornice, e la foto viene salvata proprio in quella misura.',
     howTo: [
       'Aggiungi una foto, poi scegli paese e documento.',
       'Sposta la cornice su testa e spalle.',
@@ -51,7 +51,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
           "Le pagine italiane su passaporto e carta d'identità chiedono misure e sfondo, non un fotografo. Decide però l'ufficio, quindi chiedi prima se hai dubbi.",
       },
       {
-        question: 'Quanti pixel ha una fototessera?',
+        question: 'Quanti pixel ha una fototessera digitale?',
         answer: '35 x 45 mm sono 413 x 531 pixel a 300 dpi. Il file viene salvato proprio così.',
       },
       {
@@ -62,7 +62,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
       {
         question: 'Come stampo più fototessere su un foglio?',
         answer:
-          'Apri “Foglio da stampare” sotto il risultato e scegli 10 x 15 cm o A4. Stampa al 100%, altrimenti le foto escono più piccole.',
+          'Apri “Foglio da stampare” sotto il risultato e scegli 10 x 15 cm o A4. Stampa al 100%, altrimenti le foto risultano più piccole.',
       },
       {
         question: 'La mia fototessera viene caricata sul sito?',
@@ -72,7 +72,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
     goodToKnow: [
       'Per alcuni documenti due linee mostrano dove va la testa. Lo strumento non guarda il viso.',
       'In “Altre opzioni” scrivi le misure del tuo modulo, un peso minimo e massimo, oppure ritagli una firma.',
-      'Ricevi un JPG senza i dati del luogo e della fotocamera.',
+      'Ottieni un JPG senza i dati del luogo e della fotocamera.',
     ],
   },
   'us-visa': {
@@ -81,7 +81,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
       'Foto per il visto americano in 2 x 2 pollici o 600 x 600 pixel: metti la testa tra le linee e salva un file sotto i 240 KB. Gratis, nel browser.',
     h1: 'Ritagliare una foto per il visto USA',
     intro:
-      'La foto per il visto americano è quadrata: 2 x 2 pollici, circa 5x5 cm. Ritaglia la tua gratis per la stampa o per il modulo DS-160, con due linee per la testa.',
+      'Ritaglia la tua foto a 2 x 2 pollici (circa 5x5 cm) per la stampa, o a 600 x 600 pixel per il modulo DS-160. Due linee mostrano quanto deve essere grande la testa.',
     howTo: [
       'Aggiungi una foto su sfondo bianco.',
       'Metti la testa tra le due linee.',
@@ -117,7 +117,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
     },
     faq: [
       {
-        question: 'Il consolato prende una foto fatta da me?',
+        question: 'Posso portare al consolato una foto fatta da me?',
         answer:
           "Su ogni foto decide l'ambasciata o il consolato. Questa pagina regola solo misura, pixel e peso del file. Non giudica né il viso né lo sfondo.",
       },

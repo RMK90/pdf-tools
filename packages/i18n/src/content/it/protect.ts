@@ -7,7 +7,7 @@ export const protect: LocalContent = {
       'Metti una password a un PDF, con cifratura AES-256, così si apre solo con quella. Gratis, senza registrazione e senza caricare nulla.',
     h1: 'Proteggere un PDF con password',
     intro:
-      'Fai in modo che un PDF si apra solo con la tua password. Puoi anche limitare la stampa, la copia e le modifiche. Non viene caricato nulla.',
+      'Metti una password a un PDF, così nessuno lo apre senza. Puoi anche limitare la stampa, la copia e le modifiche.',
     howTo: [
       'Scrivi due volte una password.',
       'Scegli che cosa limitare, se vuoi.',
@@ -43,7 +43,7 @@ export const protect: LocalContent = {
     ],
   },
   name: 'Proteggere PDF',
-  summary: 'Chiudi un PDF con una password.',
+  summary: 'Metti una password a un PDF.',
   keywords: [
     'bloccare',
     'cifrare',

@@ -8,7 +8,7 @@ export const headerFooter: LocalContent = {
       'Aggiungi intestazione e piè di pagina a un PDF, con i numeri di pagina, la data o un tuo testo, in uno di sei punti. Gratis e senza registrazione.',
     h1: 'Aggiungere intestazione e piè di pagina a un PDF',
     intro:
-      'Scrivi un titolo, un nome o una nota direttamente sulla pagina, in sei punti a scelta. Il numero di pagina e la data di oggi si aggiungono con un clic. Non viene caricato nulla.',
+      'Scrivi un titolo, un nome o una nota in uno di sei punti della pagina. Con i pulsanti aggiungi il numero di pagina e la data di oggi.',
     howTo: [
       'Fai clic in un punto in alto o in basso nella pagina e scrivi.',
       'Aggiungi il numero di pagina o la data con i pulsanti.',
@@ -42,7 +42,7 @@ export const headerFooter: LocalContent = {
     ],
   },
   name: 'Intestazione e piè di pagina',
-  summary: 'Aggiungi un titolo, il numero di pagina o la data a ogni pagina.',
+  summary: 'Aggiungi titolo, numero di pagina o data a ogni pagina.',
   keywords: [
     'in alto',
     'in basso',
