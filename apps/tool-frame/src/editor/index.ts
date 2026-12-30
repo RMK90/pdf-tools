@@ -1,0 +1,19 @@
+import type { Locale, ToolLabels } from '@pdf-tools/i18n/words';
+import type { PageGridSetup } from '@pdf-tools/tools';
+import type { EditorMode } from '@pdf-tools/ui';
+import { editorMode } from '@pdf-tools/ui/editor.tsx';
+import type { WorkspaceSetup } from '../workspace.ts';
+import { saveEdited } from './save.ts';
+
+interface Editor {
+  readonly mode: EditorMode;
+  readonly setup: Pick<WorkspaceSetup, 'operate'>;
+}
+
+/**
+ * Everything of the tool that does several kinds of work on one file. Loaded only by its own page, so that no
+ * other tool, and no build without it, has any of it.
+ */
+export function startEditor(locale: Locale, labels: ToolLabels, pages: PageGridSetup): Editor {
+  return { mode: editorMode(locale, labels, pages), setup: { operate: saveEdited } };
+}

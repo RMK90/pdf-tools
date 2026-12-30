@@ -483,6 +483,44 @@
   }
 }
 
+/* A column of pages before the page that is open. It scrolls by itself (docs/tools/edit-pdf.md). */
+@media (width >= 64rem) {
+  .tool[data-fills]:has(> .workspace > .workspace-pages) {
+    grid-template:
+      'source source source' auto
+      'says says says' auto
+      'pages stage side' minmax(0, 1fr)
+      'pages stage start' auto / 8.5rem minmax(0, 1fr) clamp(17rem, 23%, 21rem);
+  }
+  .workspace-pages {
+    grid-area: pages;
+    display: grid;
+    min-block-size: 0;
+  }
+  /* The options are narrower beside it, and fit all the same at 1280 x 900. */
+  .workspace-pages ~ .workspace-side {
+    gap: var(--space-2);
+  }
+  .workspace-pages ~ .workspace-side .stage-tools > .button {
+    padding-inline: var(--space-3);
+  }
+  .workspace-pages ~ .workspace-side .choice-row {
+    gap: var(--space-1);
+  }
+  .workspace-pages ~ .workspace-side .choice-row span {
+    padding-inline: var(--space-2);
+  }
+  .workspace-pages > .pages {
+    grid-template-rows: auto auto minmax(0, 1fr);
+    align-content: start;
+    gap: var(--space-2);
+    min-block-size: 0;
+  }
+  .workspace-pages .page-scroller {
+    max-block-size: 100%;
+  }
+}
+
 /* Only the list of the files of a split stands there, so it takes the room and scrolls. */
 @media (width >= 48rem) {
   .workspace-side:has(> .parts) {

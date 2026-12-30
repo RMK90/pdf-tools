@@ -140,10 +140,14 @@ interface Props {
   readonly images: PageImages;
   /** Counted from 0. */
   readonly page: number;
+  /** The pages as they follow each other now, by number. Left out where they are in the order of the file. */
+  readonly order?: readonly number[] | undefined;
   readonly onPage: (page: number) => void;
   readonly help?: ComponentChildren;
   /** What to do first, directly above the page. */
   readonly first?: FirstStepProps | undefined;
+  /** In the line above the page, before the help. */
+  readonly tools?: ComponentChildren;
   /** Lies on top of the page. Places in it are shares of its width and height. */
   readonly children: ComponentChildren;
 }
@@ -152,7 +156,17 @@ interface Props {
 const MAX_PIXELS = 2400;
 
 /** One page, large, with things to work on lying on top of it, and the way to the other pages. */
-export function PageStage({ shapes, images, page, onPage, help, first, children }: Props) {
+export function PageStage({
+  shapes,
+  images,
+  page,
+  order,
+  onPage,
+  help,
+  first,
+  tools,
+  children,
+}: Props) {
   const { t } = useLanguage();
   const [width, setWidth] = useState(0);
   const [picture, setPicture] = useState<{ readonly page: number; readonly image: Thumbnail }>();
@@ -170,6 +184,9 @@ export function PageStage({ shapes, images, page, onPage, help, first, children 
     };
   }, [images, page, width, shape.height, shape.width]);
 
+  /** Where the page is, from 0. */
+  const position = order === undefined ? page : order.indexOf(page);
+  const pageAt = (at: number) => (order === undefined ? at : (order[at] ?? -1));
   const step = (name: 'earlier' | 'later', to: number, label: string) => (
     <button
       type="button"
@@ -194,11 +211,17 @@ export function PageStage({ shapes, images, page, onPage, help, first, children 
       onWidth={setWidth}
       bar={
         <>
-          {step('earlier', page - 1, t('stage.previous'))}
+          {step('earlier', pageAt(position - 1), t('stage.previous'))}
           <span aria-live="polite">
-            {t('stage.page', { page: page + 1, total: shapes.length })}
+            {t('stage.page', { page: position + 1, total: shapes.length })}
           </span>
-          {step('later', page + 1, t('stage.next'))}
+          {step('later', pageAt(position + 1), t('stage.next'))}
+          {tools !== undefined && (
+            <>
+              <span class="stage-gap" />
+              {tools}
+            </>
+          )}
         </>
       }
     >

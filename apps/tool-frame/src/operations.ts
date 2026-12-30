@@ -32,7 +32,7 @@ const SHARE_OF_MAKING = 0.9;
  */
 export const operations: Readonly<
   Record<
-    Exclude<ToolRunner['operation'], 'ocr' | 'pdf-to-excel' | 'zip' | 'unzip'>,
+    Exclude<ToolRunner['operation'], 'ocr' | 'pdf-to-excel' | 'edit-pdf' | 'zip' | 'unzip'>,
     WorkspaceSetup['operate']
   >
 > = {
@@ -364,7 +364,7 @@ function withPictures(local: LocalOperation, writesJpeg = false): WorkspaceSetup
 }
 
 /** Puts what people placed on the pages, each thing where they left it. */
-async function placed(
+export async function placed(
   engine: RemoteEngine,
   task: Task,
   suffix: string,
@@ -436,7 +436,7 @@ export function oneFile({ ids: [id], names: [name], sizes: [size] }: Task) {
 }
 
 /** The tools for pages take one file, whose pages are known once it is open. */
-function onePdf({ ids: [id], names: [name], pages }: Task) {
+export function onePdf({ ids: [id], names: [name], pages }: Task) {
   if (id === undefined || name === undefined || pages === undefined) {
     throw new Error('A tool for pages needs one open file');
   }
@@ -466,18 +466,26 @@ async function single(
  * A new document of the given pages, saved. Bookmarks to the pages kept stay. Protected with the
  * password of the file if it needed one (D-043).
  */
-async function make(
+const make = (
   engine: RemoteEngine,
   document: DocumentId,
   pages: readonly PageItem[],
   onProgress?: OnProgress,
+): Promise<Blob> => makeFrom(engine, document, pages, { like: document, onProgress });
+
+/** The same from a copy that something was written into. The password is that of the file itself. */
+export async function makeFrom(
+  engine: RemoteEngine,
+  document: DocumentId,
+  pages: readonly PageItem[],
+  { like, onProgress }: { readonly like: DocumentId; readonly onProgress: OnProgress | undefined },
 ): Promise<Blob> {
   const picks = pages.map(({ page, rotation }) => ({ document, page, rotation }));
   const made = await engine.assemble(picks, { outline: 'keep' }, (share) => {
     onProgress?.(share * SHARE_OF_MAKING);
   });
-  const blob = await saveAndClose(engine, made, { protectLike: document });
-  await checked(engine, blob, { pages: pages.length }, document);
+  const blob = await saveAndClose(engine, made, { protectLike: like });
+  await checked(engine, blob, { pages: pages.length }, like);
   return blob;
 }
 

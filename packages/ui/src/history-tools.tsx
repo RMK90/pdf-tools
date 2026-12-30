@@ -47,7 +47,7 @@ export function HistoryTools({
 
 const TYPING = 'textarea, input:not([type=radio], [type=checkbox])';
 
-/** The same as icons in a line, with what takes everything back at the end. */
+/** The same as icons in a line, maybe with what takes everything back at the end. */
 export function HistoryIcons({
   pages: { past, future },
   onEdit,
@@ -55,7 +55,7 @@ export function HistoryIcons({
 }: {
   pages: { readonly past: readonly unknown[]; readonly future: readonly unknown[] };
   onEdit: (edit: HistoryEdit) => void;
-  reset: { icon: IconName; label: string; isPossible: boolean; act: () => void };
+  reset?: { icon: IconName; label: string; isPossible: boolean; act: () => void };
 }) {
   const { t } = useLanguage();
   const button = (icon: IconName, label: string, isPossible: boolean, act: () => void) => (
@@ -80,7 +80,7 @@ export function HistoryIcons({
       {button('redo', t('pages.redo'), future.length > 0, () => {
         onEdit({ type: 'redo' });
       })}
-      {button(reset.icon, reset.label, reset.isPossible, reset.act)}
+      {reset !== undefined && button(reset.icon, reset.label, reset.isPossible, reset.act)}
     </>
   );
 }

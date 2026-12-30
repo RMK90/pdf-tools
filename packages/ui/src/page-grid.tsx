@@ -32,8 +32,21 @@ interface Props {
   readonly onPartsBySize: ToolModel['partsBySize'];
   /** Beside a page that is worked on, instead of being what people work on. */
   readonly isAside?: boolean;
+  readonly strip?: PageStrip;
   /** Whatever else can be chosen. It stands beside the pages. */
   readonly children?: ComponentChildren;
+}
+
+/**
+ * The pages beside one that is shown large. A click opens a page there, and pages can only be moved. The
+ * tool around it has the undo for both.
+ */
+export interface PageStrip {
+  /** The one that is open, by its number in the document from 0. */
+  readonly page: number;
+  readonly onOpen: (page: number) => void;
+  /** What the keys do, for screen readers. */
+  readonly keys: string;
 }
 
 export type PageSize = 'small' | 'medium' | 'large';
@@ -118,6 +131,7 @@ export function PageGrid({
   onEdit,
   onPartsBySize,
   isAside = false,
+  strip,
   children,
 }: Props) {
   const { locale, t, parts } = useLanguage();
@@ -133,8 +147,10 @@ export function PageGrid({
   const grid = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<View>({ width: 0, height: 0, top: 0 });
   // Three pages in a row on a phone, or two where the direction of a page has to be readable.
-  const [size, setSize] = useState(
-    () => rememberedSize ?? (isBeside || (setup.canRotate && !setup.canMove) ? 'medium' : 'small'),
+  const [size, setSize] = useState(() =>
+    strip !== undefined
+      ? 'small'
+      : (rememberedSize ?? (isBeside || (setup.canRotate && !setup.canMove) ? 'medium' : 'small')),
   );
   const [focus, setFocus] = useState(0);
   const [drag, setDrag] = useState<Drag>();
@@ -145,7 +161,7 @@ export function PageGrid({
   const pointerType = useRef('mouse');
   /** The page that Shift extends a run of pages from, in a split. */
   const anchor = useRef<number>(undefined);
-  const canChoose = !isParts;
+  const canChoose = !isParts && strip === undefined;
   const canDelete = setup.canDelete === true;
 
   // Pictures that arrive together are shown together, once per frame.
@@ -191,7 +207,7 @@ export function PageGrid({
   const layout = layoutFor(
     Math.max(view.width - edge, 0),
     minCell,
-    size === 'large' ? 1 : 2,
+    size === 'large' || strip !== undefined ? 1 : 2,
     ratioOf(pages.shapes, setup.canRotate),
   );
   const rowCount = Math.ceil(count / layout.columns);
@@ -253,6 +269,18 @@ export function PageGrid({
     sizeBefore.current = size;
   }, [size]);
 
+  /** What the buttons of a tile are about: the open page of a strip, or the one with the focus. */
+  const open = strip === undefined ? -1 : pages.items.findIndex(({ page }) => page === strip.page);
+  const acting = open < 0 ? focused : open;
+  useLayoutEffect(() => {
+    const element = scroller.current;
+    if (open < 0 || element === null) return;
+    setFocus(open);
+    // Where something around the pages scrolls, it stays where it is.
+    if (scrollerOf(element) === element) moveFocus(open, false);
+    // Only when another page was opened. A page that moves takes the focus with it, or leaves it alone.
+  }, [strip?.page]);
+
   /** Opens the closer look, and comes back to the page that was looked at last. */
   const enlarge = (position: number) => {
     setFocus(position);
@@ -279,7 +307,7 @@ export function PageGrid({
   /** The positions that the buttons of a tile act on: the chosen pages, or the focused one. */
   const targets = () => {
     const chosen = chosenPositions(pages);
-    return chosen !== undefined && chosen.includes(focused) ? chosen : [focused];
+    return chosen !== undefined && chosen.includes(acting) ? chosen : [acting];
   };
   /** Moves pages, and keeps the focused page in view where it went. */
   const moveBy = (positions: readonly number[], step: number) => {
@@ -288,7 +316,7 @@ export function PageGrid({
       positions.length > 1
         ? { type: 'move-chosen', to: first + step }
         : { type: 'move', from: first, to: first + step };
-    const page = pages.items[focused]?.page;
+    const page = pages.items[acting]?.page;
     onEdit(edit);
     const after = editPages(pages, edit).state.items.findIndex((item) => item.page === page);
     if (after >= 0) moveFocus(after, false);
@@ -420,7 +448,8 @@ export function PageGrid({
       }
     } else if (event.key === ' ' || event.key === 'Enter') {
       event.preventDefault();
-      if (isParts) {
+      if (strip !== undefined) strip.onOpen(page);
+      else if (isParts) {
         anchor.current = page;
         editParts({ type: 'toggle', page });
       } else {
@@ -438,7 +467,7 @@ export function PageGrid({
     } else if (setup.canRotate && !isCommand && letter === 'r') {
       event.preventDefault();
       onEdit({ type: 'rotate', pages: [focused], turn: event.shiftKey ? -90 : 90 });
-    } else if (!isCommand && letter === 'p') {
+    } else if (strip === undefined && !isCommand && letter === 'p') {
       event.preventDefault();
       enlarge(focused);
     } else if (event.key === 'Delete' || event.key === 'Backspace') {
@@ -582,6 +611,10 @@ export function PageGrid({
     const item = position === undefined ? undefined : items[position];
     if (position === undefined || item === undefined) return;
     setFocus(position);
+    if (strip !== undefined) {
+      strip.onOpen(item.page);
+      return;
+    }
     const isCommand = event.ctrlKey || event.metaKey;
     if (isParts) {
       const { page } = item;
@@ -670,6 +703,7 @@ export function PageGrid({
                 ? pages.selected.has(item.page)
                 : undefined
           }
+          aria-current={item.page === strip?.page ? 'page' : undefined}
           aria-label={label}
           aria-describedby={isMarked ? `${keysId}-mark` : undefined}
           data-part={owner === undefined ? undefined : owner % PART_COLOURS}
@@ -717,17 +751,19 @@ export function PageGrid({
               <Icon name="rotate" />
             </button>
           )}
-          <button
-            type="button"
-            class="icon-button page-enlarge"
-            tabIndex={-1}
-            aria-label={t('pages.enlarge', { number })}
-            onClick={() => {
-              enlarge(position);
-            }}
-          >
-            <Icon name="enlarge" />
-          </button>
+          {strip === undefined && (
+            <button
+              type="button"
+              class="icon-button page-enlarge"
+              tabIndex={-1}
+              aria-label={t('pages.enlarge', { number })}
+              onClick={() => {
+                enlarge(position);
+              }}
+            >
+              <Icon name="enlarge" />
+            </button>
+          )}
           {isCuts && position < count - 1 && (
             <button
               type="button"
@@ -847,7 +883,8 @@ export function PageGrid({
     <TileActions
       pages={pages}
       targets={targets()}
-      focused={focused}
+      focused={acting}
+      canRotate={setup.canRotate}
       canDelete={canDelete}
       isInLine={isInLine}
       onMove={moveBy}
@@ -899,64 +936,84 @@ export function PageGrid({
   const above = !isBeside && !isParts;
   const turnsInBar = above && turning;
   const step = firstStepOf(setup);
+  /** What stands above the pages. */
+  const head =
+    strip !== undefined ? (
+      <>
+        <p class="hint">{t('first.reorder')}</p>
+        <p id={keysId} hidden>
+          {strip.keys}
+        </p>
+        {tileActions(true)}
+      </>
+    ) : (
+      <>
+        {isParts && <SplitWays pages={pages} onEdit={onEdit} onPartsBySize={onPartsBySize} />}
+        {above && choosing && (
+          <div class="page-choose">
+            <RangeField pages={pages} onEdit={onEdit} />
+            <div role="group" aria-label={t('pages.choose')} class="page-tools">
+              {allOrNone}
+            </div>
+          </div>
+        )}
+        {above && children}
+        <div class={turnsInBar ? 'stage-pages page-tools page-sticky' : 'stage-pages'}>
+          {turnsInBar ? (
+            turns
+          ) : (
+            <span>
+              <Parts of={parts('files.pages', { count })} />
+            </span>
+          )}
+          <span class="stage-gap" />
+          {above && setup.canMove && (
+            <HistoryIcons
+              pages={pages}
+              onEdit={onEdit}
+              reset={{
+                icon: 'reset',
+                label: t('pages.reset'),
+                isPossible: true,
+                act: () => {
+                  onEdit({ type: 'reset' });
+                },
+              }}
+            />
+          )}
+          {turnsInBar ? (
+            // There is no room for the button, and the keys are for screen readers alone.
+            <p id={keysId} hidden>
+              {keys}
+            </p>
+          ) : (
+            <Help>
+              <p id={keysId}>{keys}</p>
+            </Help>
+          )}
+          {isParts && <SplitHistory pages={pages} onEdit={onEdit} />}
+          {resize(-1, 'minus', t('pages.smaller'))}
+          {resize(1, 'plus', t('pages.larger'))}
+        </div>
+        {isParts && count > 1 && (
+          <p class="split-hint" aria-live="polite">
+            {isCuts ? t('parts.hint') : t('parts.pickHint', { number: pages.plan.active + 1 })}
+          </p>
+        )}
+        {above && setup.canMove && tileActions(true)}
+        {above && mark}
+        {step !== undefined && <FirstStep step={step} isNeeded={isUntouched(pages, setup)} />}
+      </>
+    );
   const stage = (
     <>
-      {isParts && <SplitWays pages={pages} onEdit={onEdit} onPartsBySize={onPartsBySize} />}
-      {above && choosing && (
-        <div class="page-choose">
-          <RangeField pages={pages} onEdit={onEdit} />
-          <div role="group" aria-label={t('pages.choose')} class="page-tools">
-            {allOrNone}
-          </div>
-        </div>
-      )}
-      {above && children}
-      <div class={turnsInBar ? 'stage-pages page-tools page-sticky' : 'stage-pages'}>
-        {turnsInBar ? (
-          turns
-        ) : (
-          <span>
-            <Parts of={parts('files.pages', { count })} />
-          </span>
-        )}
-        <span class="stage-gap" />
-        {above && setup.canMove && (
-          <HistoryIcons
-            pages={pages}
-            onEdit={onEdit}
-            reset={{
-              icon: 'reset',
-              label: t('pages.reset'),
-              isPossible: true,
-              act: () => {
-                onEdit({ type: 'reset' });
-              },
-            }}
-          />
-        )}
-        {turnsInBar ? (
-          // There is no room for the button, and the keys are for screen readers alone.
-          <p id={keysId} hidden>
-            {keys}
-          </p>
-        ) : (
-          <Help>
-            <p id={keysId}>{keys}</p>
-          </Help>
-        )}
-        {isParts && <SplitHistory pages={pages} onEdit={onEdit} />}
-        {resize(-1, 'minus', t('pages.smaller'))}
-        {resize(1, 'plus', t('pages.larger'))}
-      </div>
-      {isParts && count > 1 && (
-        <p class="split-hint" aria-live="polite">
-          {isCuts ? t('parts.hint') : t('parts.pickHint', { number: pages.plan.active + 1 })}
-        </p>
-      )}
-      {above && setup.canMove && tileActions(true)}
-      {above && mark}
-      {step !== undefined && <FirstStep step={step} isNeeded={isUntouched(pages, setup)} />}
-      <div class="page-scroller" data-view="" ref={scroller}>
+      {head}
+      <div
+        class="page-scroller"
+        // What people work on is the large page beside a strip.
+        data-view={strip === undefined ? '' : undefined}
+        ref={scroller}
+      >
         <div
           ref={grid}
           {...(isCuts
@@ -1004,20 +1061,22 @@ export function PageGrid({
       </p>
     </>
   );
-  const rest = above ? null : (
-    <>
-      {tools}
-      {isParts && <SplitFiles pages={pages} onEdit={onEdit} />}
-      {children}
-    </>
-  );
+  const rest =
+    above || strip !== undefined ? null : (
+      <>
+        {tools}
+        {isParts && <SplitFiles pages={pages} onEdit={onEdit} />}
+        {children}
+      </>
+    );
   return (
     <section
       class={isAside ? 'pages' : 'pages workspace'}
       data-split={isParts ? '' : undefined}
+      data-strip={strip === undefined ? undefined : ''}
       aria-label={t('pages.label', { name })}
       onKeyDown={(event) => {
-        undoKeys(event, onEdit);
+        if (strip === undefined) undoKeys(event, onEdit);
       }}
     >
       {isAside ? (
@@ -1055,6 +1114,7 @@ interface TileActionsProps {
   readonly pages: PagesState;
   readonly targets: readonly number[];
   readonly focused: number;
+  readonly canRotate: boolean;
   readonly canDelete: boolean;
   /** As icons in one line, which stays in view as the pages scroll. */
   readonly isInLine: boolean;
@@ -1067,6 +1127,7 @@ function TileActions({
   pages,
   targets,
   focused,
+  canRotate,
   canDelete,
   isInLine,
   onMove,
@@ -1096,15 +1157,19 @@ function TileActions({
         onMove(targets, 1);
       },
     },
-    {
-      key: 'rotate',
-      icon: 'rotate' as IconName,
-      text: t('pages.rotateRight'),
-      isPossible: true,
-      act: () => {
-        onEdit({ type: 'rotate', pages: targets, turn: 90 });
-      },
-    },
+    ...(canRotate
+      ? [
+          {
+            key: 'rotate',
+            icon: 'rotate' as IconName,
+            text: t('pages.rotateRight'),
+            isPossible: true,
+            act: () => {
+              onEdit({ type: 'rotate', pages: targets, turn: 90 });
+            },
+          },
+        ]
+      : []),
     ...(canDelete
       ? [
           {

@@ -173,6 +173,7 @@ export default defineConfig(({ mode }) => {
         tools.some((tool) => tool.id === 'pdf-to-word' && optionNames(tool).includes('result')),
       ),
       __EXCEL__: JSON.stringify(tools.some(({ run }) => run.operation === 'pdf-to-excel')),
+      __EDITOR__: JSON.stringify(tools.some(({ run }) => run.stage === 'editor')),
       __ARCHIVES__: JSON.stringify(tools.some(({ run }) => run.archives === true)),
       __DIAGNOSTICS__: JSON.stringify(config.siteEnv !== 'production'),
       __LIMITS__: JSON.stringify(limits),

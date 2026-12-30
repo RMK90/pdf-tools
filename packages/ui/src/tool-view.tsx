@@ -19,6 +19,7 @@ import { CompareFiles } from './compare-files.tsx';
 import { CropStage } from './crop-stage.tsx';
 import { batesFirsts, batesNumber } from './bates.ts';
 import type { IdPhotoMode } from './id-photo-mode.ts';
+import type { EditorMode } from './editor-mode.ts';
 import type { ExcelMode } from './excel-mode.ts';
 import type { ScanMode } from './scan-mode.ts';
 import type { PhotoWork } from './id-photo-plan.ts';
@@ -88,6 +89,8 @@ export interface ToolViewProps {
   readonly scan?: ScanMode | undefined;
   /** Of the tool that makes Excel files. */
   readonly excel?: ExcelMode | undefined;
+  /** Of the tool that does several kinds of work on one file. */
+  readonly editor?: EditorMode | undefined;
   /** Of the tool that writes Word files, where it can read scans first. */
   readonly wordScan?: WordScanMode | undefined;
   /** Of the tools for ZIP files. */
@@ -139,6 +142,7 @@ function ToolView({
   idPhoto,
   scan,
   excel,
+  editor,
   wordScan,
   archive,
 }: ToolViewProps) {
@@ -171,6 +175,7 @@ function ToolView({
   const prompt = useRef<PasswordPromptHandle>(null);
   const [signing, setSigning] = useState(emptySigning);
   const [texts, setTexts] = useState(emptyText);
+  const [edited, setEdited] = useState(editor?.begin);
   const [redacted, setRedacted] = useState(noBoxes);
   const [cropping, setCropping] = useState(noCrop);
   const [formValues, setFormValues] = useState<FormValues>({});
@@ -179,6 +184,7 @@ function ToolView({
   useEffect(() => {
     setSigning(({ made }) => ({ ...emptySigning, made }));
     setTexts(emptyText);
+    setEdited(editor?.begin);
     setRedacted(noBoxes);
     setCropping(noCrop);
     setFormValues({});
@@ -241,6 +247,7 @@ function ToolView({
     }
     if (tool.run.stage === 'sign') return { stamps: signingInput(signing) };
     if (tool.run.stage === 'text') return { stamps: textInput(texts) };
+    if (editor !== undefined) return edited && { stamps: editor.input(edited) };
     if (tool.run.stage === 'form') return { formValues };
     if (tool.run.stage === 'crop') return { cropping };
     if (tool.run.stage === 'redact') {
@@ -264,6 +271,10 @@ function ToolView({
   };
   const problem = (): PageProblem | undefined => {
     switch (tool.run.stage) {
+      case 'editor': {
+        const says = edited && editor?.problem(edited, state.pages);
+        return says === undefined ? undefined : { says };
+      }
       case 'sign':
         return signing.placed.length === 0 ? 'sign.needsOne' : undefined;
       case 'text':
@@ -445,6 +456,20 @@ function ToolView({
         return <SignTool model={model} pages={pages} state={signing} onChange={setSigning} />;
       case 'text':
         return <TextTool {...common} form={state.form} state={texts} onChange={setTexts} />;
+      case 'editor':
+        return (
+          editor !== undefined &&
+          edited !== undefined && (
+            <editor.Tool
+              {...common}
+              form={state.form}
+              state={edited}
+              onState={(by) => {
+                setEdited((now) => now && by(now));
+              }}
+            />
+          )
+        );
       case 'redact':
         return (
           <RedactTool
@@ -911,7 +936,7 @@ function Start({
       return t(files[0]?.state.type === 'locked' ? 'password.enter' : 'files.chooseOther');
     }
     if (hasProblem) return t('files.fixFirst');
-    if (problem !== undefined) return t(problem);
+    if (problem !== undefined) return typeof problem === 'object' ? problem.says : t(problem);
     if (will === undefined || isBlocked) return null;
     if ('says' in will) return will.says;
     return 'count' in will ? <Parts of={parts(will.key, { count: will.count })} /> : t(will.key);
@@ -1129,7 +1154,9 @@ type PageProblem =
   | 'sign.needsOne'
   | 'text.needsOne'
   | 'redact.needsOne'
-  | InspectProblem;
+  | InspectProblem
+  /** Of a tool that says it with its own texts. */
+  | { readonly says: string };
 
 function pageProblem(run: ToolRunner, pages: PagesState | undefined): PageProblem | undefined {
   if (run.pages === undefined || pages === undefined) return undefined;

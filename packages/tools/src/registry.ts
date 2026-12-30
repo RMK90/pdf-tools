@@ -1,4 +1,4 @@
-import { crop, metadata } from './edit.ts';
+import { crop, editPdf, metadata } from './edit.ts';
 import { toolContent } from '@pdf-tools/i18n';
 import { unzip, zip } from './archives.ts';
 import { compress, compressToSize } from './compress.ts';
@@ -43,6 +43,7 @@ export const tools: readonly ToolDefinition[] = [
   pageNumbers,
   bates,
   headerFooter,
+  editPdf,
   crop,
   metadata,
   repair,

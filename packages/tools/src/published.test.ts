@@ -31,7 +31,10 @@ test.each(['development', 'staging'] as const)('%s has every tool', (siteEnv) =>
 
 test('every tool is public but those that wait on staging', () => {
   const shown = publishedTools(tools, 'production').map(({ id }) => id);
-  expect(tools.map(({ id }) => id).filter((id) => !shown.includes(id))).toEqual(['ocr']);
+  expect(tools.map(({ id }) => id).filter((id) => !shown.includes(id))).toEqual([
+    'edit-pdf',
+    'ocr',
+  ]);
 });
 
 test('two public tools at least lead to each of the ZIP tools', () => {

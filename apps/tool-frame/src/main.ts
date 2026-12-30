@@ -50,6 +50,7 @@ type Scan = ReturnType<typeof import('./scan/index.ts').startScan>;
 type WordScan = ReturnType<typeof import('./scan/word.ts').startWordScan>;
 
 type Excel = ReturnType<typeof import('./excel/index.ts').startExcel>;
+type Editor = ReturnType<typeof import('./editor/index.ts').startEditor>;
 type Archives = import('./archives/index.ts').Archives;
 
 /** Which page of the tool it is, as the shell says. */
@@ -57,6 +58,7 @@ type Page = Pick<InitMessage, 'variant' | 'perf'> & {
   readonly idPhoto?: IdPhotoMode | undefined;
   readonly scan?: Scan | undefined;
   readonly excel?: Excel | undefined;
+  readonly editor?: Editor | undefined;
   readonly wordScan?: WordScan | undefined;
   readonly archives?: Archives | undefined;
 };
@@ -114,6 +116,13 @@ async function excelOf({ id, run }: FrameTool, language: Language): Promise<Exce
   return startExcel(language.locale, textOf(language, id).labels);
 }
 
+/** For the tool that does several kinds of work on one file. Nothing of it is in a build without it. */
+async function editorOf({ id, run }: FrameTool, language: Language): Promise<Editor | undefined> {
+  if (!__EDITOR__ || run.stage !== 'editor' || run.pages === undefined) return undefined;
+  const { startEditor } = await import('./editor/index.ts');
+  return startEditor(language.locale, textOf(language, id).labels, run.pages);
+}
+
 /** For the tool that writes Word files, in a build that can read scans first. */
 async function wordScanOf(
   { id, scans = [] }: FrameTool,
@@ -148,22 +157,24 @@ async function archivesOf(tool: FrameTool, language: Language): Promise<Archives
 }
 
 /** The work of a tool, whose code may have come with the rest of it. */
-function operationOf({ run: { operation } }: FrameTool, { scan, excel, archives }: Page) {
+function operationOf({ run: { operation } }: FrameTool, { scan, excel, editor, archives }: Page) {
   const operate =
     operation === 'ocr'
       ? scan?.setup.operate
       : operation === 'pdf-to-excel'
         ? excel?.setup.operate
-        : operation === 'zip' || operation === 'unzip'
-          ? archives?.setup.operate
-          : operations[operation];
+        : operation === 'edit-pdf'
+          ? editor?.setup.operate
+          : operation === 'zip' || operation === 'unzip'
+            ? archives?.setup.operate
+            : operations[operation];
   if (operate === undefined) throw new Error('The code of the tool was not loaded');
   return operate;
 }
 
 /** Shows a tool in the frame. */
 function show(page: FrameTool, language: Language, own: Page): Workspace {
-  const { variant, perf, idPhoto, scan, excel, wordScan, archives } = own;
+  const { variant, perf, idPhoto, scan, excel, editor, wordScan, archives } = own;
   const { locale } = language;
   const next = variant === undefined ? undefined : page.idPhotos?.[variant]?.next;
   const tool = idPhoto === undefined || next === undefined ? page : { ...page, next };
@@ -176,7 +187,7 @@ function show(page: FrameTool, language: Language, own: Page): Workspace {
     showsPages:
       tool.run.pages !== undefined ? 'grid' : tool.run.stage !== undefined ? 'stage' : 'none',
     takesDamaged: tool.run.takesDamaged === true,
-    readsForm: tool.run.stage === 'form' || tool.run.stage === 'text',
+    readsForm: ['form', 'text', 'editor'].includes(tool.run.stage ?? ''),
     inspects: tool.run.stage === 'inspect',
     readsLetters: tool.run.stage === 'letters',
     looksForWord: tool.run.stage === 'word',
@@ -237,6 +248,7 @@ function show(page: FrameTool, language: Language, own: Page): Workspace {
     idPhoto,
     scan: scan?.mode,
     excel: excel?.mode,
+    editor: editor?.mode,
     wordScan: wordScan?.mode,
     archive: archives?.mode,
   });
@@ -254,7 +266,7 @@ function show(page: FrameTool, language: Language, own: Page): Workspace {
 /** Bold is as much again to load, so only tools that offer it do. */
 function fontsFor({ stage, offersBold }: FrameTool['run']) {
   // People type on the page there, in the letters of the file.
-  if (stage === 'text') return pageFonts;
+  if (stage === 'text' || stage === 'editor') return pageFonts;
   return offersBold === true ? boldTextFonts : textFonts;
 }
 
@@ -301,9 +313,10 @@ function waitForShell(): void {
         const idPhoto = await idPhotoOf(tool, language, message.variant);
         const scan = await scanOf(tool, language);
         const excel = await excelOf(tool, language);
+        const editor = await editorOf(tool, language);
         const wordScan = await wordScanOf(tool, language, message.variant);
         const archives = await archivesOf(tool, language);
-        start(tool, language, { ...message, idPhoto, scan, excel, wordScan, archives });
+        start(tool, language, { ...message, idPhoto, scan, excel, editor, wordScan, archives });
       });
     },
   });
@@ -341,7 +354,7 @@ function goOn(
   const root = placeOfTool();
   unmountTool(root);
   tellShell({ type: 'open', tool: id });
-  const begin = (own: Pick<Page, 'scan' | 'excel'> = {}) => {
+  const begin = (own: Pick<Page, 'scan' | 'excel' | 'editor'> = {}) => {
     const next = start(tool, language, own);
     if (tool.run.recognises !== true) next.add(files);
     // The button that was clicked is gone.
@@ -354,6 +367,10 @@ function goOn(
   else if (tool.run.operation === 'pdf-to-excel')
     void excelOf(tool, language).then((excel) => {
       begin({ excel });
+    });
+  else if (tool.run.stage === 'editor')
+    void editorOf(tool, language).then((editor) => {
+      begin({ editor });
     });
   else begin();
 }

@@ -31,6 +31,7 @@ export interface ToolRunner {
     | 'unlock'
     | 'sign'
     | 'add-text'
+    | 'edit-pdf'
     | 'fill-form'
     | 'flatten'
     | 'watermark'
@@ -60,6 +61,7 @@ export interface ToolRunner {
   readonly stage?:
     | 'sign'
     | 'text'
+    | 'editor'
     | 'form'
     | 'preview'
     | 'header'

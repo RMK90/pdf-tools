@@ -1,0 +1,26 @@
+import type { FormInfo } from '@pdf-tools/pdf-core';
+import type { ComponentType } from 'preact';
+import type { EditorState } from './editor/steps.ts';
+import type { StampInput, ToolModel } from './model.ts';
+import type { PagesState } from './pages.ts';
+
+export interface EditorProps {
+  readonly model: ToolModel;
+  readonly pages: PagesState;
+  readonly form: FormInfo | undefined;
+  readonly state: EditorState;
+  readonly onState: (change: (state: EditorState) => EditorState) => void;
+}
+
+/**
+ * Several kinds of work on one file, with one undo and one save (docs/tools/edit-pdf.md). Loaded apart, by
+ * its own page alone, so the tool knows only its shape. Its sentences come with its texts.
+ */
+export interface EditorMode {
+  readonly begin: EditorState;
+  readonly Tool: ComponentType<EditorProps>;
+  /** What lies on the pages. Their order is in the state of the tool. */
+  readonly input: (state: EditorState) => StampInput;
+  /** What to do first, for as long as the result would be the file again. */
+  readonly problem: (state: EditorState, pages: PagesState | undefined) => string | undefined;
+}

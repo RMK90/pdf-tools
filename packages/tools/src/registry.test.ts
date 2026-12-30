@@ -86,6 +86,7 @@ test('only tools that offer bold load the bold fonts', () => {
   expect(loads.map(({ id }) => id).toSorted()).toEqual([
     'add-text',
     'bates',
+    'edit-pdf',
     'header-footer',
     'page-numbers',
     'watermark',

@@ -1,8 +1,15 @@
 import { marks, type FormInfo } from '@pdf-tools/pdf-core';
 import { longDate, type MessageKey } from '@pdf-tools/i18n/words';
+import type { ComponentChildren } from 'preact';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Chips } from './chips.tsx';
-import { HistoryTools, letterOf, undoKeys, type HistoryEdit } from './history-tools.tsx';
+import {
+  HistoryIcons,
+  HistoryTools,
+  letterOf,
+  undoKeys,
+  type HistoryEdit,
+} from './history-tools.tsx';
 import type { Thumbnail, ToolModel } from './model.ts';
 import { NumberInput } from './number-input.tsx';
 import { PageStage } from './page-stage.tsx';
@@ -43,6 +50,21 @@ interface Props {
   readonly form: FormInfo | undefined;
   readonly state: TextState;
   readonly onChange: (change: (state: TextState) => TextState) => void;
+  readonly together?: WithPages;
+}
+
+/** Where the order of the pages is changed in the same tool (docs/tools/edit-pdf.md). */
+export interface WithPages {
+  /** The pages as they follow each other now, by number from 0. */
+  readonly order: readonly number[];
+  /** The steps of both, in place of those of the texts alone. */
+  readonly history: { readonly past: readonly unknown[]; readonly future: readonly unknown[] };
+  /** Returns whether it was a step of the texts. The pages say themselves what became of them. */
+  readonly onHistory: (edit: HistoryEdit) => boolean;
+  /** The pages, in a column before the stage. */
+  readonly column?: ComponentChildren;
+  /** The same among the options, where there is no room for a column. */
+  readonly folded?: ComponentChildren;
 }
 
 const KINDS = ['text', ...marks, 'date'] as const;
@@ -69,7 +91,7 @@ interface Drawn {
 let lastKey = 0;
 
 /** Puts text, marks and dates on pages, where people click. */
-export function TextTool({ model, pages, form, state, onChange }: Props) {
+export function TextTool({ model, pages, form, state, onChange, together }: Props) {
   const { locale, t } = useLanguage();
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
@@ -133,7 +155,8 @@ export function TextTool({ model, pages, form, state, onChange }: Props) {
     onChange((before) => change(before, upsert(before.items, made)));
     setSelected(key);
     focusNext.current = key;
-    setSaid(t('sign.placed', { page: page + 1 }));
+    const position = together === undefined ? page : together.order.indexOf(page);
+    setSaid(t('sign.placed', { page: position + 1 }));
   };
   const addInTheMiddle = () => {
     const [scroller, stage] = ['.stage-scroller', '.stage'].map((name) =>
@@ -229,12 +252,15 @@ export function TextTool({ model, pages, form, state, onChange }: Props) {
     // An empty box is not among the others yet.
     if (items.some(({ key }) => key === after.key)) alter(after);
   };
-  const undo = ({ type: way }: HistoryEdit) => {
-    if (state[way === 'undo' ? 'past' : 'future'].length === 0) return;
+  const history = together?.history ?? state;
+  const undo = (edit: HistoryEdit) => {
+    const { type: way } = edit;
+    if (history[way === 'undo' ? 'past' : 'future'].length === 0) return;
     setSelected(undefined);
     setIsFull(false);
-    onChange((before) => undoText(before, way));
-    setSaid(t(way === 'undo' ? 'pages.undone' : 'pages.redone'));
+    if (together === undefined) onChange((before) => undoText(before, way));
+    const isOfTexts = together?.onHistory(edit) ?? true;
+    setSaid(isOfTexts ? t(way === 'undo' ? 'pages.undone' : 'pages.redone') : '');
   };
   const undoNow = useRef(undo);
   undoNow.current = undo;
@@ -267,12 +293,18 @@ export function TextTool({ model, pages, form, state, onChange }: Props) {
         ? t('text.full', { count: MAX_LETTERS })
         : undefined;
   const hasFields = form?.kind === 'fields';
+  // Beside the pages there is less room for the options, and undo is for both.
+  const hasColumn = together?.column !== undefined;
+  const historyTools = <HistoryTools pages={history} onEdit={undo} />;
   return (
     <Workspace
       root={root}
+      pages={together?.column}
       side={
         <>
           {' '}
+          {together?.folded}
+          {together !== undefined && !hasColumn && historyTools}
           {/* Both texts always take their room, so that the height says nothing about the file. */}
           <div class="text-notice">
             <p class="hint" data-shown={!hasFields} aria-hidden={hasFields}>
@@ -363,7 +395,7 @@ export function TextTool({ model, pages, form, state, onChange }: Props) {
             </div>
           </div>
           <div role="alert">{problem !== undefined && <p class="problem">{problem}</p>}</div>
-          <HistoryTools pages={state} onEdit={undo} />
+          {together === undefined && historyTools}
         </>
       }
       stage={
@@ -373,6 +405,8 @@ export function TextTool({ model, pages, form, state, onChange }: Props) {
             shapes={pages.shapes}
             images={model.pageImages}
             page={page}
+            order={together?.order}
+            tools={hasColumn ? <HistoryIcons pages={history} onEdit={undo} /> : undefined}
             help={
               <p>
                 {t('stage.keys')} {t('text.keys')}
