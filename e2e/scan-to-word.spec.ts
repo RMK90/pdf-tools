@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Frame, type Page } from '@playwright/test';
+import { expect, test, type Frame, type Page, type Route } from '@playwright/test';
 import {
   createSays,
   createTranslator,
@@ -292,6 +292,31 @@ test('stopping keeps the pages that were read, and leaves the others images', as
   const text = linesIn(await download(page, frame)).join('\n');
   expect(text).toContain(textOf(0));
   expect(text).not.toContain(textOf(29));
+});
+
+test('a file waits for a language that is still on its way, and for a second try', async ({
+  page,
+}) => {
+  const held: Route[] = [];
+  let isSlow = true;
+  await page.route(/\.traineddata/, async (route) => {
+    if (isSlow) held.push(route);
+    else await route.continue();
+  });
+  const { frame, ui } = await open(page, 'en', TOOL);
+  await ui.choice.check();
+  await ui.file.setInputFiles([await scanFile([scan('english')])]);
+  const waiting = frame.locator('.scan-waiting');
+  await expect(waiting).toHaveText(ui.reader('waiting'));
+  await expect(ui.choice).toHaveCount(0);
+  await expect(async () => {
+    for (const route of held.splice(0)) await route.abort();
+    await expect(waiting).toContainText(ui.reader('lost'), { timeout: 200 });
+  }).toPass(READ);
+  isSlow = false;
+  await press(frame.locator('[data-action=retry]'));
+  await press(ui.start);
+  await expect(ui.done).toBeFocused(READ);
 });
 
 test('images without a word give no Word file', async ({ page }) => {

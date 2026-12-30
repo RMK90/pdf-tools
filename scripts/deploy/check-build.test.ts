@@ -111,7 +111,7 @@ test('refuses the reader of scans on the public site, and every sentence about i
   const { choice, tickFirst } = toolContent['pdf-to-word']?.labels.fr.scans ?? {};
   const files = new Map([
     ['assets/words.js', JSON.stringify({ choice })],
-    ['fr/pdf-en-word/index.html', String(tickFirst)],
+    ['fr/pdf-en-word/index.html', JSON.stringify({ tickFirst })],
     ['assets/reader.js', 'fetch(`/assets/fra.traineddata-1.gz`)'],
     ['assets/other.js', 'fetch(`/assets/worker.js`)'],
     // Names what the source holds, published or not.
