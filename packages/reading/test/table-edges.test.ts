@@ -171,6 +171,30 @@ describe('tags that leave out over how many columns a heading stands', () => {
     expect(table && said(table).split('\n')[1]).toBe(' | Old | New | Old | New');
   });
 
+  test('and lines beside its cells add no column where the tags have all cells of most rows', () => {
+    const own = [rows[0] ?? [], ...rows.slice(2), inRow(185, ['2027', 5], ['32', 90], ['34', 170])];
+    const whole = own.map((cells, at) =>
+      at === 3 ? [...cells, ...inRow(185, ['35', 250], ['36', 340])] : cells,
+    );
+    const all = whole.flat().flatMap(([text, [from, top]]) => line(text, top, from));
+    const rules = [0, 80, 130, 160, 240, 290, 330, 399].map((x) => down(x, 100, 200));
+    const [table] = blocksOf(page(all, { rules, tags: tagged(...whole) }));
+    expect((table as Table).columns).toHaveLength(5);
+  });
+
+  test('and cells that are all named heads are no head', () => {
+    const own = rows.slice(0, 2);
+    const all = own.flat().flatMap(([text, [from, top]]) => line(text, top, from));
+    const rules = [
+      ...[100, 120, 140].map((y) => across(y)),
+      ...[0, 80, 160, 240, 320, 399].map((x) => down(x, 100, 141)),
+    ];
+    expect(blocksOf(page(all, { rules, tags: tagged(...own) }))[0]).toMatchObject({
+      kind: 'table',
+      headRows: 0,
+    });
+  });
+
   test('and a short row whose cells stand over one column each keeps them there', () => {
     const own = [
       inRow(105, ['Old', 90], ['New', 340]),

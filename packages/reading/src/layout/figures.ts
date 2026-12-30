@@ -172,5 +172,5 @@ export function goesOn(
   );
   if (first === undefined || above === undefined || first.isFigure || above.isFigure) return false;
   if (/[.:;…]$/u.test(textOf(above.clusters).trim())) return false;
-  return /^\p{Ll}/u.test(textOf(first.clusters)) || isFull(above, first);
+  return /^[("“‘«]?\p{Ll}/u.test(textOf(first.clusters)) || isFull(above, first);
 }

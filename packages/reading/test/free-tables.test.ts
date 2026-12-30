@@ -196,6 +196,21 @@ describe('a table that no line shows', () => {
     ).toEqual(['table Apples | 12 | 91\nPears | 19 | 83\nPlums | 45 | 75\nGrapes | 33 | 67']);
   });
 
+  test('the second line of a cell can begin with a bracket, in any column', () => {
+    expect(
+      tablesOf(
+        row(100, ['Iowa', 0], ['12', 120], ['Lime, sand', 220]),
+        row(118, ['(industrial), clay.', 220]),
+        row(136, ['Maine', 0], ['7', 130], ['Peat, sand', 220]),
+        row(154, ['Texas', 0], ['19', 120], ['Salt, stone', 220]),
+        row(172, ['(crushed).', 220]),
+        row(190, ['Utah', 0], ['4', 130], ['Copper', 220]),
+      ).map(said),
+    ).toEqual([
+      'table Iowa | 12 | Lime, sand (industrial), clay.\nMaine | 7 | Peat, sand\nTexas | 19 | Salt, stone (crushed).\nUtah | 4 | Copper',
+    ]);
+  });
+
   test('the second line of a cell can stand further in', () => {
     expect(
       tablesOf(

@@ -249,11 +249,20 @@ function inDrawnCells(
   );
   if (found === undefined) return undefined;
   const { places, widths } = found;
-  let headRows = filled.findIndex((row) => !row.every(({ cell }) => cell.isHead));
-  headRows = headRows < 0 ? filled.length : headRows;
+  // Where the tags have all cells of most rows, more columns are the room between two shades.
+  const count = Math.max(...rows.map((row) => sumOf(row.map(({ columnSpan }) => columnSpan))));
+  const isWhole = (row: (typeof rows)[number]) =>
+    row.length === count && row.every((cell) => cell.lines.length > 0);
+  if (widths.length > count && rows.filter(isWhole).length * 2 > rows.length) return undefined;
+  let headRows = Math.max(
+    0,
+    filled.findIndex((row) => !row.every(({ cell }) => cell.isHead)),
+  );
   // A name that reaches further down than its row takes the rows beside it with it.
   for (const { row, rowSpan } of places.flat())
     if (row < headRows) headRows = Math.max(headRows, row + rowSpan);
+  // Names alone are no head of anything.
+  if (headRows >= filled.length) headRows = 0;
   const taken = filled.map(() => new Set<number>());
   for (const { row, column, rowSpan, columnSpan } of places.flat())
     for (const line of taken.slice(row, row + rowSpan))
