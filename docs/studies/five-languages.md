@@ -48,7 +48,7 @@ Question: what do `pdf-to-text`, `pdf-to-word`, `pdf-to-excel` and `ocr` get wro
 
 - Became numbers: `451 000`, `— 475 000`, `R$ 1.234,56`, `12 EUR`. An ordinary, a narrow and an unbreakable space count alike.
 - `1.234` where nothing in its table decides stays text: 4,366 cells of one Austrian file, 290 of a Spanish one. Lane A of S42 lets the whole file decide, and is not in these counts.
-- Three lost Spanish numbers: a small table of `es-boe-1978` is no table any more.
+- The three lost Spanish numbers never were any: on page 45 of `es-boe-1978`, running text in two columns was taken for a table, and the numbers were those of its clauses. The page has no table, and now gives none.
 - The 605 Portuguese ones are in one scan of 1970 whose old text layer runs columns together.
 - A date with the month as a word, "1 gennaio 2000", stays text. It stands in three cells of the set, and a wrong date is worse than a text.
 
@@ -101,7 +101,7 @@ A tenth case was found on a page that a count had left out: `de-sachsen` 46 came
 
 These tools are public, so all 56 public files were compared before and after.
 
-- `texts.ts`: 259 of 4,294 pages read differently. A program held every changed space against the words of the files, and samples were read. About 1,900 spaces came between words that ran together, three of four in Arabic. **Three places are worse:** "ou t" and "maj ority" in the UN Charter, whose text is an old recognition, and one word on page 37 of WHO A76/4. Charts whose labels lie over each other stay scrambled.
+- `texts.ts`: 257 of 4,294 pages read differently. A program held every changed space against the words of the files, and samples were read. About 1,900 spaces came between words that ran together, three of four in Arabic. **One place is worse:** "carrying ou t" on page 24 of the UN Charter, whose text is an old recognition. That space has half the usual room of its line, as right ones have there ("be fixed"). No Arabic word is cut: of the 1,330 new spaces between Arabic letters, the 250 with a rare word beside them, or whose two words also stand joined somewhere, were read. Outside of charts whose labels lie over each other, all are right. Charts whose labels lie over each other stay scrambled.
 - `word.ts`: the same files, pages and tables as before. In the text of the first 80 pages of each file 428 places changed. A sample of about 70 was read: 140 words are whole that were in two lines, 90 hyphens are back ("two-thirds"), and none in the sample is worse.
 - `excel.ts`: 30 more numbers (86,426), none lost. One more page is named by the check.
 

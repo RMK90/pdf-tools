@@ -137,7 +137,7 @@ describe('signs that a file names otherwise than they look', () => {
   });
 
   test.each([
-    ['Latin', 'rules for carrying ou|t of it', 'rules for carrying out of it'],
+    ['Latin', 'decided by a maj|ority of the judges', 'decided by a majority of the judges'],
     ['Arabic', mirrored('الطريقة التي سيتسي|تخدم بها هنا'), 'الطريقة التي سيتسيتخدم بها هنا'],
   ])(
     'a written space with far less room than the others of its line parts no word: %s',
@@ -167,6 +167,9 @@ describe('signs that a file names otherwise than they look', () => {
     };
     expect(read('it shall be|fixed by the Court', 0.9)).toBe('it shall be fixed by the Court');
     expect(read('see the notes 67,|68 of this', 0.6)).toBe('see the notes 67, 68 of this');
+    // Letters that stand alone are words, as in the name of a resolution of the World Health Assembly.
+    const seen = ['٣١ع ', 'ص', '|', 'ج', ' رارقلا يف ةداملا هذهل'].join('');
+    expect(read(seen, 0.6)).toBe('لهذه المادة في القرار ج ص ع٣١');
   });
 
   test('where all spaces of a line have little room, they part its words', () => {

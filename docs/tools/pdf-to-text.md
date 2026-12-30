@@ -87,6 +87,7 @@ The gap behind it is a space only after a letter that can be a word: "A boat", b
 
 Words are parted by the room between them. In a line that is set narrow no room may be wide enough. There a space that the file writes counts too, if there is more room at it than between the letters around it (`packages/reading/src/layout/spaces.ts`, since S42 also for this tool).
 
+- **Between two letters, a space with less than a quarter of the usual room of its line parts no word**, in every script: there a letter is only set a little apart, as in "maj ority". In the public files, wrong ones have up to 0.24 of that room and right ones 0.26 and more, so the limit has little to spare. A letter that stands alone is a word and stays one, as in "ج ص ع", the name of a resolution. A line with fewer than four spaces has no usual room.
 - A space that takes no room, with a Latin letter over it, parts no word. Typesetting programs write such spaces where a word could be parted: "gleich zeitiger" is "gleichzeitiger" on the page. In Arabic lines such a space is often right, and stays.
 - Some programs turn letters into shapes and write the text over them unseen, in a font with one width for all. There the room between letters says nothing, and only the spaces of the file part words (`even-widths.ts`). "Gewichtung" came as "G e wi c ht u n g".
 - A soft hyphen that the page shows is a hyphen. The room of a tab without a name is a space, no unknown sign.

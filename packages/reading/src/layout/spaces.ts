@@ -7,7 +7,7 @@ const isBlank = ({ text }: Cluster): boolean => text.trim() === '';
 const LEAST = 0.03;
 const MORE = 0.04;
 /**
- * Between two letters, a share of the usual room of the spaces in the line. Less has only a letter that is set
+ * Inside of longer words, a share of the usual room of the spaces in the line. Less has only a letter that is set
  * a little apart, and the word goes on. Counted on the public files: wrong spaces have up to 0.24, right ones
  * 0.26 and more. See docs/tools/pdf-to-text.md, "Spaces".
  */
@@ -63,15 +63,23 @@ function withSpaces(part: Part, blanks: ReadonlyMap<number, readonly Cluster[]>)
     ...pairs.flatMap(({ isWritten, room }) => (isWritten && room > 0 ? [room] : [])),
   ].sort((a, b) => a - b);
   const usualSpace = spaces.length < SPACES ? 0 : (spaces[Math.floor(spaces.length / 2)] ?? 0);
+  const written = pairs.filter(
+    ({ isWritten, room, before: { size } }) =>
+      isWritten && room > size * LEAST && room > usual + size * MORE,
+  );
+  const starts = new Set(written.map(({ next }) => next));
+  const isEnd = (one: Cluster | undefined) => one === undefined || isBlank(one) || starts.has(one);
+  /** A letter that stands alone is a word, as in the "ج ص ع" of a resolution. */
+  const isAlone = (one: Cluster) => {
+    const at = part.indexOf(one);
+    return (starts.has(one) || isEnd(part[at - 1])) && isEnd(part[at + 1]);
+  };
+  const isInWord = ({ before, next, room }: (typeof written)[number]) =>
+    room <= usualSpace * USUAL_SPACE &&
+    [before, next].every((one) => isLetter(one) && !isAlone(one));
   const found = new Map(
-    pairs
-      .filter(
-        ({ isWritten, room, before, next }) =>
-          isWritten &&
-          room > before.size * LEAST &&
-          room > usual + before.size * MORE &&
-          (room > usualSpace * USUAL_SPACE || !isLetter(before) || !isLetter(next)),
-      )
+    written
+      .filter((pair) => !isInWord(pair))
       .map(({ before, next }) => [
         next,
         { ...next, text: ' ', left: before.right, right: next.left },
