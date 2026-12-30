@@ -596,7 +596,7 @@ The page `scan` of `pdf-to-word` (S41), on staging only, until `ocr` is public.
 
 ## PDF to Excel
 
-The tool `pdf-to-excel` (S41), on staging only, in seven languages. Only the English and the Arabic titles were checked against searches.
+The tool `pdf-to-excel` (S41), public since S42, in seven languages. Only the English and the Arabic titles were checked against searches.
 
 | Language | Tool | Address | Title | H1 | Also cover |
 | --- | --- | --- | --- | --- | --- |
@@ -606,14 +606,14 @@ The tool `pdf-to-excel` (S41), on staging only, in seven languages. Only the Eng
 | pt | pdf-to-excel | `pdf-para-excel` | PDF para Excel grátis - sem cadastro nem upload | Converter as tabelas de um PDF para Excel | - |
 | fr | pdf-to-excel | `pdf-en-excel` | PDF en Excel gratuit - sans inscription | Convertir les tableaux d'un PDF en Excel | - |
 | de | pdf-to-excel | `pdf-in-excel` | PDF in Excel umwandeln - kostenlos, ohne Anmeldung | Tabellen aus einer PDF in Excel umwandeln | - |
-| it | pdf-to-excel | `pdf-in-excel` | Da PDF a Excel gratis - senza registrazione | Convertire le tabelle di un PDF in Excel | - |
+| it | pdf-to-excel | `pdf-in-excel` | Convertire PDF in Excel gratis senza registrazione | Convertire le tabelle di un PDF in Excel | - |
 
 - **Never said, in any language:** every table, exact, accurate, without errors, 100%. The first answer says that tables without lines are often missed.
 - "Excel" names the format that a person gets. No logo, and no word of a connection with its maker.
 
 ## ZIP
 
-The tools `zip`, in seven languages, and `unzip`, in English and Arabic (S41), on staging only.
+The tools `zip`, in seven languages, and `unzip`, in English and Arabic (S41), public since S42.
 
 | Language | Tool | Address | Title | H1 | Also cover |
 | --- | --- | --- | --- | --- | --- |
