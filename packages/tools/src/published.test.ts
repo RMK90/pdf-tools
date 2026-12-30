@@ -31,6 +31,8 @@ test('every tool is public but those that wait on staging', () => {
   expect(tools.map(({ id }) => id).filter((id) => !shown.includes(id))).toEqual([
     'pdf-to-excel',
     'ocr',
+    'zip',
+    'unzip',
   ]);
 });
 

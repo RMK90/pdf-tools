@@ -50,6 +50,7 @@ type Scan = ReturnType<typeof import('./scan/index.ts').startScan>;
 type WordScan = ReturnType<typeof import('./scan/word.ts').startWordScan>;
 
 type Excel = ReturnType<typeof import('./excel/index.ts').startExcel>;
+type Archives = import('./archives/index.ts').Archives;
 
 /** Which page of the tool it is, as the shell says. */
 type Page = Pick<InitMessage, 'variant' | 'perf'> & {
@@ -57,6 +58,7 @@ type Page = Pick<InitMessage, 'variant' | 'perf'> & {
   readonly scan?: Scan | undefined;
   readonly excel?: Excel | undefined;
   readonly wordScan?: WordScan | undefined;
+  readonly archives?: Archives | undefined;
 };
 
 /** The one language of the page, and what every tool says in it. */
@@ -133,21 +135,35 @@ async function wordScanOf(
   });
 }
 
+/** For the tools with ZIP files. Nothing of them is in a build without them. */
+async function archivesOf(tool: FrameTool, language: Language): Promise<Archives | undefined> {
+  if (!__ARCHIVES__ || tool.run.archives !== true) return undefined;
+  const { startArchives } = await import('./archives/index.ts');
+  return startArchives(tool, {
+    locale: language.locale,
+    labels: textOf(language, tool.id).labels,
+    inspect: findTool('inspect')?.fields ?? [],
+    maxBytes: Math.min(tool.limits.maxBytes, __LIMITS__.refuseAboveBytes),
+  });
+}
+
 /** The work of a tool, whose code may have come with the rest of it. */
-function operationOf({ run: { operation } }: FrameTool, { scan, excel }: Page) {
+function operationOf({ run: { operation } }: FrameTool, { scan, excel, archives }: Page) {
   const operate =
     operation === 'ocr'
       ? scan?.setup.operate
       : operation === 'pdf-to-excel'
         ? excel?.setup.operate
-        : operations[operation];
+        : operation === 'zip' || operation === 'unzip'
+          ? archives?.setup.operate
+          : operations[operation];
   if (operate === undefined) throw new Error('The code of the tool was not loaded');
   return operate;
 }
 
 /** Shows a tool in the frame. */
 function show(page: FrameTool, language: Language, own: Page): Workspace {
-  const { variant, perf, idPhoto, scan, excel, wordScan } = own;
+  const { variant, perf, idPhoto, scan, excel, wordScan, archives } = own;
   const { locale } = language;
   const next = variant === undefined ? undefined : page.idPhotos?.[variant]?.next;
   const tool = idPhoto === undefined || next === undefined ? page : { ...page, next };
@@ -177,6 +193,7 @@ function show(page: FrameTool, language: Language, own: Page): Workspace {
     ...scan?.setup,
     ...excel?.setup,
     ...wordScan?.setup,
+    ...archives?.setup,
     ...(takesPictures(tool) ? { readPicture: look } : {}),
   });
   if (takesPictures(tool)) {
@@ -221,6 +238,7 @@ function show(page: FrameTool, language: Language, own: Page): Workspace {
     scan: scan?.mode,
     excel: excel?.mode,
     wordScan: wordScan?.mode,
+    archive: archives?.mode,
   });
   shown = workspace;
   // The condition is known while building, so that no build for production holds the panel.
@@ -284,7 +302,8 @@ function waitForShell(): void {
         const scan = await scanOf(tool, language);
         const excel = await excelOf(tool, language);
         const wordScan = await wordScanOf(tool, language, message.variant);
-        start(tool, language, { ...message, idPhoto, scan, excel, wordScan });
+        const archives = await archivesOf(tool, language);
+        start(tool, language, { ...message, idPhoto, scan, excel, wordScan, archives });
       });
     },
   });

@@ -104,9 +104,9 @@ export async function chooseFiles(
   await expect(frame.locator('[data-file=opening]')).toHaveCount(0);
 }
 
-/** Opens everything that is folded away beside a page, such as "More options". */
+/** Opens everything that is folded away beside a page or a list of files, such as "More options". */
 export async function unfold(frame: Frame): Promise<void> {
-  await expect(frame.locator('.stage')).toBeAttached({ timeout: 30_000 });
+  await expect(frame.locator('.stage, .zip-files')).toBeAttached({ timeout: 30_000 });
   // What was folded away can hold something folded itself.
   await expect(async () => {
     await frame.locator('details[data-fold]').evaluateAll((folds) => {

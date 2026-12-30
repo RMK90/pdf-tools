@@ -26,9 +26,15 @@ import type { LocalOperation, NamedBlob, Output, Task, WorkspaceSetup } from './
 /** Making a document is followed by saving it, which cannot report how far it is. */
 const SHARE_OF_MAKING = 0.9;
 
-/** The work of each tool, by the name in its registry entry. That of "ocr" comes with its languages, from "scan". */
+/**
+ * The work of each tool, by the name in its registry entry. That of "ocr" comes with its languages, from
+ * "scan", and those for ZIP files from "archives".
+ */
 export const operations: Readonly<
-  Record<Exclude<ToolRunner['operation'], 'ocr' | 'pdf-to-excel'>, WorkspaceSetup['operate']>
+  Record<
+    Exclude<ToolRunner['operation'], 'ocr' | 'pdf-to-excel' | 'zip' | 'unzip'>,
+    WorkspaceSetup['operate']
+  >
 > = {
   'images-to-pdf': imagesToPdf,
   'resize-image': { local: resizeImage, prepare: keepEncoder },

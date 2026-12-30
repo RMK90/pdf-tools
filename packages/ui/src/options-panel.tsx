@@ -1,5 +1,6 @@
 import type { OptionLabels, ToolLabels } from '@pdf-tools/i18n/words';
 import type { OptionField } from '@pdf-tools/tools';
+import type { ComponentChildren } from 'preact';
 import { useId } from 'preact/hooks';
 import { Chips, PlacePicker, type Chip } from './chips.tsx';
 import { inOwnLanguage } from './language-choices.ts';
@@ -20,12 +21,14 @@ interface Props {
   readonly values: OptionValues;
   /** One option at a time: two can change before the panel is drawn again. */
   readonly onChange: (name: string, value: OptionValues[string]) => void;
+  /** What belongs to the options in view, above those that are folded away. */
+  readonly children?: ComponentChildren;
 }
 
 export const defaultsOf = (fields: readonly OptionField[]): OptionValues =>
   Object.fromEntries(fields.map((field) => [field.name, field.default]));
 
-export function OptionsPanel({ fields, labels, values, onChange }: Props) {
+export function OptionsPanel({ fields, labels, values, onChange, children }: Props) {
   const { t } = useLanguage();
   if (fields.length === 0) return null;
   const shown = fields.filter(
@@ -48,6 +51,7 @@ export function OptionsPanel({ fields, labels, values, onChange }: Props) {
   return (
     <section class="options" aria-label={t('options.title')}>
       {controls(shown.filter(({ isExtra }) => isExtra !== true))}
+      {children}
       {extra.length > 0 && (
         <Fold name="more" title={t('options.more')}>
           {controls(extra)}

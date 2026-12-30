@@ -26,6 +26,7 @@ const TYPE_BY_EXTENSION: Readonly<Record<string, string>> = {
   heic: 'image/heic',
   heif: 'image/heif',
   txt: 'text/plain',
+  zip: 'application/zip',
 };
 
 /** Checks chosen files before anything reads them. Above the limit, none is accepted. */
@@ -51,7 +52,9 @@ export const takesType = (accepts: readonly string[], type: string) =>
   accepts.some((pattern) => matches(pattern, type));
 
 const matches = (pattern: string, type: string) =>
-  pattern.endsWith('/*') ? type.startsWith(pattern.slice(0, -1)) : type === pattern;
+  // Any file, also one of a type that nobody knows.
+  pattern === '*/*' ||
+  (pattern.endsWith('/*') ? type.startsWith(pattern.slice(0, -1)) : type === pattern);
 
 export function moveItem<Item>(items: readonly Item[], from: number, to: number): Item[] {
   const moved = [...items];

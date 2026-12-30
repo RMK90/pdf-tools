@@ -25,6 +25,7 @@ const byLocale: Readonly<Record<Locale, Readonly<Record<string, LocalContent>>>>
  */
 const inSomeLanguages: Readonly<Record<string, readonly Locale[]>> = {
   'repair-arabic': ['en', 'ar'],
+  unzip: ['en', 'ar'],
 };
 
 /** In place of a text that is not written. Never that of another language, which nobody would notice. */
