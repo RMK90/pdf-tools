@@ -1,7 +1,7 @@
 import type { Cluster } from '../clusters.ts';
 import type { Box } from '../letter.ts';
 import type { Draft, TextDraft } from './drafts.ts';
-import { clustersIn, tableIn, turnedIn, type Grid, type Turned } from './grids.ts';
+import { turnedIn, type Grid, type Turned } from './grids.ts';
 import { labelOf } from './labels.ts';
 import type { Later } from './later.ts';
 import {
@@ -14,16 +14,7 @@ import {
   type Line,
   type RowGroup,
 } from './lines.ts';
-import {
-  around,
-  boxOf,
-  holds,
-  holdsBox,
-  isPicture,
-  isTag,
-  type Tag,
-  type TagChild,
-} from './parts.ts';
+import { around, boxOf, holds, isPicture, isTag, type Tag, type TagChild } from './parts.ts';
 import { rowOf } from './text-tables.ts';
 import { hasText, pictureBlock, taggedTable, turnedGroups, type TaggedCell } from './tables.ts';
 import { rowsOf } from './spaces.ts';
@@ -67,6 +58,12 @@ class Finder {
   rest = (): Cluster[] => [...this.#free.values()].flatMap((all) => [...all]);
 }
 
+/** What stands on the page besides the letters that the tags hold. */
+interface Drawn {
+  readonly turned?: Turned;
+  readonly rules?: readonly Box[];
+}
+
 export interface Tagged {
   /** Call it when the lines have been read. */
   readonly drafts: () => Draft[];
@@ -86,7 +83,7 @@ export function fromTags(
   isAtEdge: (box: Box) => boolean,
   grids: readonly Grid[],
   later: Later,
-  turned: Turned = new Map(),
+  { turned = new Map(), rules = [] }: Drawn = {},
 ): Tagged {
   const finder = new Finder(clusters);
   const drafts: (() => Draft[])[] = [];
@@ -266,10 +263,7 @@ export function fromTags(
       );
       const boxes = read.flat().flatMap(({ box }) => (box === undefined ? [] : [box]));
       if (boxes.length === 0) return [];
-      const block = taggedTable(read, isRtlPage, grids, (all) => {
-        const grid = grids.find((one) => all.every((place) => holdsBox(one.box, place)));
-        return grid && tableIn(grid, clustersIn(grid.box, clusters), turned);
-      });
+      const block = taggedTable(read, isRtlPage, grids, rules);
       if (block !== undefined) return [{ kind: 'object', block, box: around(boxes) }];
       return read.flatMap((row): Draft[] => {
         const line = rowOf(

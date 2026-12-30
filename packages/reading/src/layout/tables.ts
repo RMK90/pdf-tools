@@ -3,6 +3,7 @@ import type { Cluster } from '../clusters.ts';
 import type { Box } from '../letter.ts';
 import type { ObjectDraft } from './drafts.ts';
 import { cellBlocks, directionOf, isRtlTable } from './blocks.ts';
+import { cellsByLines } from './cells-by-lines.ts';
 import { medianOf } from './figures.ts';
 import { nearestGroups } from './free-tables.ts';
 import type { Grid, GridTable } from './grids.ts';
@@ -143,14 +144,14 @@ const EMPTY = { lines: [], box: undefined, columnSpan: 1, rowSpan: 1 } as const;
 
 /**
  * A table that the tags name. Undefined if they do not say where its cells are. Some programs write a heading
- * over several columns and do not say so: then a row is too short. "drawn" gives the table that the lines on
- * the page make around these places, and where there is none, the places of the words are asked.
+ * over several columns and do not say so: then a row is too short, and the lines on the page are asked, or
+ * else the places of the words.
  */
 export function taggedTable(
   rows: readonly (readonly TaggedCell[])[],
   isRtlPage: boolean,
   grids: readonly Grid[] = [],
-  drawn: (places: readonly Box[]) => GridTable | undefined = () => undefined,
+  rules: readonly Box[] = [],
 ): Table | undefined {
   const lines = rows.flat().flatMap((cell) => cell.lines);
   const isRtl = isRtlTable(lines, isRtlPage);
@@ -158,15 +159,10 @@ export function taggedTable(
   const count = Math.max(0, ...said.map((cells) => sumOf(cells.map((cell) => cell.columnSpan))));
   if (count === 0) return undefined;
   if (hasShortRow(said, count)) {
-    const places = said
-      .flat()
-      .map(placeOf)
-      .filter((place) => place !== undefined);
-    const table = drawn(places);
-    const found = table === undefined ? undefined : inDrawnCells(said, table, isRtl);
+    const found = inDrawnCells(said, rules, isRtl);
     if (found !== undefined) return found;
   }
-  const read = withHeadsPlaced(said, count, isRtl);
+  const read = withHeadsPlaced(said, count, isRtl, rules);
   /** How far down each column is taken by a cell from above. */
   let covered = Array.from({ length: count }, () => 0);
   const places: (Box | undefined)[] = Array.from({ length: count }, () => undefined);
@@ -233,47 +229,86 @@ function hasShortRow(rows: readonly (readonly TaggedCell[])[], count: number): b
   });
 }
 
-/** The cells of the tags in those that the lines show. Undefined if the two do not fit. */
+/** The cells of the tags in the lines that are drawn around them. Undefined if the two do not fit. */
 function inDrawnCells(
   rows: readonly (readonly TaggedCell[])[],
-  { cells, widths, rows: count }: GridTable,
+  rules: readonly Box[],
   isRtl: boolean,
 ): Table | undefined {
   const filled = rows
-    .map((row) => row.filter((cell) => placeOf(cell) !== undefined))
+    .map((row) =>
+      row.flatMap((cell) => {
+        const place = placeOf(cell);
+        return place === undefined ? [] : [{ cell, place }];
+      }),
+    )
     .filter((row) => row.length > 0);
-  if (filled.length !== count) return undefined;
-  const found = new Map<GridTable['cells'][number], TaggedCell>();
-  for (const [at, row] of filled.entries())
-    for (const own of row) {
-      const place = placeOf(own);
-      const cell = cells.find(({ box }) => place !== undefined && holdsBox(box, place));
-      if (cell === undefined || cell.row !== at || found.has(cell)) return undefined;
-      found.set(cell, own);
-    }
-  let headRows = filled.findIndex((row) => !row.every(({ isHead }) => isHead));
-  headRows = headRows < 0 ? count : headRows;
+  const found = cellsByLines(
+    filled.map((row) => row.map(({ place }) => place)),
+    rules,
+  );
+  if (found === undefined) return undefined;
+  const { places, widths } = found;
+  let headRows = filled.findIndex((row) => !row.every(({ cell }) => cell.isHead));
+  headRows = headRows < 0 ? filled.length : headRows;
   // A name that reaches further down than its row takes the rows beside it with it.
-  for (const { row, rowSpan } of cells.toSorted((a, b) => a.row - b.row))
+  for (const { row, rowSpan } of places.flat())
     if (row < headRows) headRows = Math.max(headRows, row + rowSpan);
+  const taken = filled.map(() => new Set<number>());
+  for (const { row, column, rowSpan, columnSpan } of places.flat())
+    for (const line of taken.slice(row, row + rowSpan))
+      for (let more = 0; more < columnSpan; more++) line.add(column + more);
   const sum = sumOf(widths);
   const shares = widths.map((width) => width / sum);
   return {
     kind: 'table',
     direction: directionOf(isRtl),
     columns: isRtl ? shares.toReversed() : shares,
-    rows: Array.from({ length: count }, (_, row) =>
-      cells
-        .filter((cell) => cell.row === row)
+    rows: filled.map((row, at) => {
+      const own = row.map(({ cell }, nth) => ({
+        ...(places[at]?.[nth] ?? { column: 0, rowSpan: 1, columnSpan: 1 }),
+        blocks: blocksIn(cell),
+      }));
+      const empty = widths.flatMap((_, column) =>
+        taken[at]?.has(column) === true
+          ? []
+          : [{ column, rowSpan: 1, columnSpan: 1, blocks: [] as Cell['blocks'] }],
+      );
+      return [...own, ...empty]
         .sort((a, b) => (a.column - b.column) * (isRtl ? -1 : 1))
-        .map((cell): Cell => {
-          const own = found.get(cell);
-          const { columnSpan, rowSpan } = cell;
-          return { columnSpan, rowSpan, blocks: own === undefined ? [] : blocksIn(own) };
-        }),
-    ),
+        .map(({ columnSpan, rowSpan, blocks }): Cell => ({ columnSpan, rowSpan, blocks }));
+    }),
     headRows,
   };
+}
+
+/**
+ * The columns between the upright lines beside each name, where lines part the names. Undefined if they do
+ * not part them all.
+ */
+function betweenLines(
+  names: readonly Box[],
+  columns: readonly (readonly [left: number, right: number])[],
+  rules: readonly Box[],
+): { readonly column: number; readonly columnSpan: number }[] | undefined {
+  const laid = names.map(([left, top, right, bottom]) => {
+    const [x, y] = [(left + right) / 2, (top + bottom) / 2];
+    const lines = rules
+      .filter((rule) => rule[1] <= y && rule[3] >= y && rule[3] - rule[1] > rule[2] - rule[0])
+      .map((rule) => (rule[0] + rule[2]) / 2);
+    const from = Math.max(...lines.filter((line) => line <= x));
+    const to = Math.min(...lines.filter((line) => line > x));
+    const own = columns.flatMap((range, at) => {
+      const middle = (range[0] + range[1]) / 2;
+      return middle > from && middle < to ? [at] : [];
+    });
+    return { column: own[0] ?? 0, columnSpan: own.length };
+  });
+  const areParted = laid.every(
+    ({ column, columnSpan }, at) =>
+      columnSpan > 0 && column >= (laid[at - 1]?.column ?? 0) + (laid[at - 1]?.columnSpan ?? 0),
+  );
+  return areParted ? laid : undefined;
 }
 
 /** Puts the names of a head that is too short over the columns that they are nearest to. */
@@ -281,6 +316,7 @@ function withHeadsPlaced(
   rows: readonly (readonly TaggedCell[])[],
   count: number,
   isRtl: boolean,
+  rules: readonly Box[],
 ): readonly (readonly TaggedCell[])[] {
   const isPlain = (cells: readonly TaggedCell[]) =>
     cells.every(({ columnSpan, rowSpan }) => columnSpan === 1 && rowSpan === 1);
@@ -290,7 +326,10 @@ function withHeadsPlaced(
   const full = rows.filter(isFull);
   const filled = Array.from({ length: count }, (_, column) => {
     const boxes = full.map((cells) => cells[column]?.box).filter((box) => box !== undefined);
-    const [left, right] = [0, 2].map((side) => medianOf(boxes.map((box) => box[side] ?? 0)));
+    // A "-" for a number that is missing says little of how wide the column is.
+    const most = Math.max(...boxes.map(([left, , right]) => right - left));
+    const wide = boxes.filter(([left, , right]) => right - left > most / 2);
+    const [left, right] = [0, 2].map((side) => medianOf(wide.map((box) => box[side] ?? 0)));
     return left === undefined || right === undefined ? undefined : ([left, right] as const);
   }).filter((range) => range !== undefined);
   if (filled.length < count) return rows;
@@ -298,7 +337,7 @@ function withHeadsPlaced(
   return rows.map((cells, at) => {
     const own = cells.flatMap((cell) => {
       const place = placeOf(cell);
-      return place === undefined ? [] : [{ cell, left: place[0], right: place[2] }];
+      return place === undefined ? [] : [{ cell, place, left: place[0], right: place[2] }];
     });
     // One name alone is a title.
     if (at >= heads || own.length < 2) return cells;
@@ -307,10 +346,17 @@ function withHeadsPlaced(
     const [first = [0, 0] as const] = filled;
     const isOverFirst = own.some(({ left, right }) => left < first[1] && right > first[0]);
     const from = isOverFirst ? 0 : 1;
-    const laid = nearestGroups(
-      own.map(({ left, right }) => ({ left, right, clusters: [], isFigure: false })),
-      { filled: isRtl ? fromLeft.slice(0, count - from) : fromLeft.slice(from) },
-    ).map((one) => ({ ...one, column: one.column + (isRtl ? 0 : from) }));
+    const lined = betweenLines(
+      own.map(({ place }) => place),
+      fromLeft,
+      rules,
+    );
+    const laid =
+      lined ??
+      nearestGroups(
+        own.map(({ left, right }) => ({ left, right, clusters: [], isFigure: false })),
+        { filled: isRtl ? fromLeft.slice(0, count - from) : fromLeft.slice(from) },
+      ).map((one) => ({ ...one, column: one.column + (isRtl ? 0 : from) }));
     const isHead = cells.every((cell) => cell.isHead);
     const out: TaggedCell[] = [];
     for (let column = 0; column < count;) {

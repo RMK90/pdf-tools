@@ -702,7 +702,10 @@ function readTags(
   if (tags === undefined || !hasBlocks(tags)) return undefined;
   const isAtEdge = (own: Box) => edgeAt(own[1], box) !== undefined;
   const later = new Later();
-  const tagged = fromTags(tags, clusters, isRtl, isAtEdge, gridsOf(page.rules), later, page.turned);
+  const tagged = fromTags(tags, clusters, isRtl, isAtEdge, gridsOf(page.rules), later, {
+    turned: page.turned,
+    rules: page.rules,
+  });
   if (tagged.missing.some(({ text }) => /[\p{L}\p{N}]/u.test(text))) return undefined;
   const edge = later.add([groupOf(tagged.artifacts, isRtl)]);
 
