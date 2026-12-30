@@ -313,6 +313,12 @@ async function traced<Times extends { readonly stall: number }>(
 async function measure(browserName: string, type: Engine) {
   // A new browser for each: its memory would otherwise include earlier runs.
   const shared = await type.launch();
+  const peaks: number[] = [];
+  /** Its process ends with a page, so its memory is read before. */
+  const close = async (page: Page, browser: Browser) => {
+    if (type === chromium && browser === shared) peaks.push((await rendererPeak(browser)) ?? 0);
+    await page.close();
+  };
   /** One step. When it is measured again, that is in a new browser, as a slow start would not come back in this one. */
   const decide = async <Run>(
     step: string,
@@ -349,7 +355,7 @@ async function measure(browserName: string, type: Engine) {
     const { page, frame, grid } = await openTool(browser, 'extract-pages', file);
     await traced(frame, { browserName, step }, grid);
     const scroll = await frame.evaluate<ScrollTimes>(MEASURE_SCROLL);
-    await page.close();
+    await close(page, browser);
     return { grid, scroll };
   };
   /** Opens a tool with a file, does something with it, and closes it again. */
@@ -358,7 +364,7 @@ async function measure(browserName: string, type: Engine) {
     async (browser: Browser, step: string) => {
       const { page, frame } = await openTool(browser, id, file);
       const times = await traced(frame, { browserName, step }, await work(frame));
-      await page.close();
+      await close(page, browser);
       return times;
     };
   try {
@@ -402,7 +408,7 @@ async function measure(browserName: string, type: Engine) {
         await traced(frame, { browserName, step: 'plan 2000 parts' }, plan);
         const work = await frame.evaluate<WorkTimes>(MEASURE_WORK);
         await traced(frame, { browserName, step }, work);
-        await page.close();
+        await close(page, browser);
         return { plan, work };
       },
       ({ plan, work }) => [
@@ -424,13 +430,13 @@ async function measure(browserName: string, type: Engine) {
       async (browser) => {
         const { page, frame } = await openTool(browser, 'reorder', files.long);
         const gaps = await measureDrag(page, frame);
-        await page.close();
+        await close(page, browser);
         return gaps;
       },
       (gaps) => [framesOf(gaps)],
     );
-    const peak = type === chromium ? await rendererPeak(shared) : undefined;
-    const memory = peak === undefined ? undefined : peak / MB;
+    const peak = Math.max(0, ...peaks);
+    const memory = peak === 0 ? undefined : peak / MB;
     return { long, huge, extract, rotate, split, bySize, drag, memory };
   } finally {
     await shared.close();
