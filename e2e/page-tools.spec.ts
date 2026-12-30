@@ -73,6 +73,19 @@ const byPointer: Record<string, (page: Page, frame: Frame, ui: Ui) => Promise<vo
     expect(result.name).toBe('report-reordered.pdf');
     expect(pageNumbers(openPdf(result.bytes))).toEqual([2, 3, 1, 4, 5, 6, 7, 8]);
   },
+  // A text goes with its page, see "edit-pdf.spec.ts" for the rest.
+  'edit-pdf': async (page, frame, ui) => {
+    await frame.locator('.choice-row label', { hasText: ui.t('text.tick') }).click();
+    await press(frame.locator('[data-action=add-item]'));
+    await dragPage(page, ui, 1, 3);
+    await expect(ui.status.last()).toHaveText(
+      ui.t('pages.moved', { page: 1, position: 3, total: 8 }),
+    );
+    await press(ui.start);
+    const result = await download(page, resultLink(frame));
+    expect(result.name).toBe('report-edited.pdf');
+    expect(pageNumbers(openPdf(result.bytes))).toEqual([2, 3, 1, 4, 5, 6, 7, 8]);
+  },
   rotate: async (page, frame, ui) => {
     await press(ui.button(ui.t('pages.rotatePage', { number: 2 })));
     await expect(ui.status).toHaveText(ui.t('pages.rotated', { page: 2, degrees: 90 }));
@@ -149,6 +162,14 @@ const byKeyboard: Record<string, (page: Page, ui: Ui, forward: string) => Promis
     // The focus stays on the page that moved, so that it can be moved on.
     await expect(ui.focused).toHaveAccessibleName(ui.t('pages.pageAt', { page: 1, position: 2 }));
   },
+  'edit-pdf': async (page, ui, forward) => {
+    await page.keyboard.press(`Alt+${forward}`);
+    await expect(ui.focused).toHaveAccessibleName(ui.t('pages.pageAt', { page: 1, position: 2 }));
+    // The next page, opened with a key.
+    await page.keyboard.press(forward);
+    await page.keyboard.press('Enter');
+    await expect(ui.focused).toHaveAttribute('aria-current', 'page');
+  },
   rotate: async (page, ui, forward) => {
     await page.keyboard.press('r');
     await page.keyboard.press(forward);
@@ -191,6 +212,7 @@ const keyboardResult: Record<string, readonly number[]> = {
   'extract-pages': [1, 8],
   'delete-pages': [3, 4, 5, 6, 7, 8],
   reorder: [2, 1, 3, 4, 5, 6, 7, 8],
+  'edit-pdf': [2, 1, 3, 4, 5, 6, 7, 8],
   rotate: [1, 2, 3, 4, 5, 6, 7, 8],
   watermark: [1, 2, 3, 4, 5, 6, 7, 8],
   crop: [1, 2, 3, 4, 5, 6, 7, 8],
