@@ -69,7 +69,7 @@ function joinsWord(signs: Sign[], next: Line): boolean {
   const joint = jointOf(textOf(last), textOf(next.cells[0]?.letters.slice(0, LONGEST) ?? []));
   if (joint === undefined) return false;
   signs.pop();
-  signs.push({ ...before, text: joint });
+  if (joint !== '') signs.push({ ...before, text: joint });
   return true;
 }
 /** No word has more letters. */

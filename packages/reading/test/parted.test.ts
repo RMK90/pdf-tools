@@ -21,9 +21,21 @@ describe('a word that is parted at the end of a line', () => {
     ['one that is left open', 'die Ein-', 'und Ausgabe', 'die Ein- und Ausgabe'],
     ['a name with et', 'dans le Loir-', 'et-Cher ici', 'dans le Loir-et-Cher ici'],
     ['three words in one', "aussi c'est-\u00E0-", 'dire ici', "aussi c'est-\u00E0-dire ici"],
+    ['after an article', "la sede dell'-", 'Ufficio qui', "la sede dell'Ufficio qui"],
+    ['a gerund', 'custos, destacando-', 'se o ouro', 'custos, destacando-se o ouro'],
     ['a dash', 'noch etwas -', 'aber nein', 'noch etwas - aber nein'],
   ])('%s', (_, first, second, whole) => {
     expect(paragraph(first, second)).toBe(`paragraph: ${whole}`);
+  });
+
+  test('goes on in a line that begins further in, though there is room at the end', () => {
+    const letters = [
+      ...line('Mesures pour accorder la mili-', 200),
+      ...line('taires en Afrique. Et tous les autres mots', 214, 30),
+    ];
+    expect(texts(page(letters))).toEqual([
+      'paragraph: Mesures pour accorder la militaires en Afrique. Et tous les autres mots',
+    ]);
   });
 
   test('the file knows its words', () => {

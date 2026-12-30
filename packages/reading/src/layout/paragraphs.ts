@@ -13,6 +13,7 @@ import {
   type Line,
 } from './lines.ts';
 import { around, boxOf } from './parts.ts';
+import { isPartedAt } from './parted.ts';
 import type { Box } from '../letter.ts';
 
 /** What ends a sentence, or an item of a list. */
@@ -164,6 +165,7 @@ function belongs(
     Math.abs(startOf(own) - start - (end - endOf(own))) < own.size &&
     startOf(own) - start > own.size;
   if (isCentred(line) && (isCentred(last) || !isShort)) return true;
+  if (isPartedAt(endOfText(last), textIn(firstWord(line)))) return true;
   const shift = startOf(line) - startOf(last);
   // The second line of an item stands under its text. The second of a paragraph may come out again.
   const isShifted = isFirst
