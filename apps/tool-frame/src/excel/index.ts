@@ -1,4 +1,5 @@
 import { createSays, type Locale, type ToolLabels } from '@pdf-tools/i18n/words';
+import type { ExcelWish } from '@pdf-tools/pdf-core';
 import type { ExcelMode } from '@pdf-tools/ui';
 import { excelMode } from '@pdf-tools/ui/excel.tsx';
 import { resultName } from '../names.ts';
@@ -29,13 +30,13 @@ export function startExcel(locale: Locale, labels: ToolLabels): Excel {
       operate: async (engine, task, onProgress) => {
         const { id, name } = oneFile(task);
         const what = task.options['what'] === 'rows' ? 'rows' : 'tables';
+        const isOneSheet = what === 'tables' && task.options['sheets'] === 'one';
         // The engine puts the number of the page there.
-        const wish = {
-          ...{ what, name: says('sheet', { page: '{page}' }) },
-          ...(what === 'tables' && task.options['sheets'] === 'one'
-            ? { together: says('allTables') }
-            : {}),
-        } as const;
+        const wish: ExcelWish = {
+          what,
+          name: says('sheet', { page: '{page}' }),
+          together: isOneSheet ? says('allTables') : undefined,
+        };
         const result = await engine.toExcel(id, wish, onProgress);
         if (result.outcome === 'nothing') return { report: { type: 'excel', ...result } };
         const { file, differs, tables, unsure, scans, forms, unreadable, sheets, byFile } = result;
