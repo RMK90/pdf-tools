@@ -73,6 +73,18 @@ describe('signs that a file names otherwise than they look', () => {
     expect(textOf(readPage(lettersFrom('69\uFFFD10')))).toBe('69\uFFFD10');
   });
 
+  test('a space that takes no room, with the next letter over it, parts no word', () => {
+    const over = [
+      ...lettersFrom({ seen: 'gleich', left: 50 }),
+      ...lettersFrom({ seen: ' ', left: 80 }).map((own) => ({ ...own, isFirst: false })),
+      ...lettersFrom({ seen: 'zeitiger Fall', left: 80 }).map((own) => ({
+        ...own,
+        isFirst: false,
+      })),
+    ];
+    expect(textOf(readPage(over))).toBe('gleichzeitiger Fall');
+  });
+
   test('a space of the file parts two words that stand near each other', () => {
     // Half a point further apart than the letters are.
     const near = [

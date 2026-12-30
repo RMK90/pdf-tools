@@ -62,6 +62,8 @@ export function clustersOf(letters: readonly Letter[]): Cluster[] {
     } else if (
       last !== undefined &&
       !isBlank &&
+      // A letter over a space that takes no room is a letter. The room says whether a word ends there.
+      last.text.trim() !== '' &&
       last.baseline === baseline &&
       isWithin(last, letter)
     ) {
