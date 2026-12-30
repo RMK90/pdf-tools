@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { valuesIn, type CellText } from './values.ts';
+import { valuesIn, valuesOfFile, type CellText } from './values.ts';
 
 /** Columns of a table without a head, as "value | format", or the text itself where it stays text. */
 function read(...columns: readonly (readonly string[])[]): string[][] {
@@ -224,9 +224,94 @@ describe('what one cell leaves open, the others decide', () => {
     expect(column('1.234', '0.5', '(1.840)', '2.500')?.[2]).toBe('(1.840)');
   });
 
+  test('brackets are a loss in a column of numbers with as many decimals', () => {
+    const names = ['Rooms', 'Refund', 'Meals', 'Travel'];
+    const [, values] = read(names, ['120.50', '(150.25)', '88.10', '95.00']);
+    expect(values?.[1]).toBe('-150.25 | 0.00;(0.00)');
+    expect(column('120.50', '(150.25)', '88.10', '95.00')?.[1]).toBe('-150.25 | 0.00;(0.00)');
+    expect(read(names, ['120,50', '(150,25)', '88,10', '95,00'])[1]?.[1]).toMatch(/^-150\.25/);
+    expect(read(['قاعات', 'خصم', 'وجبات'], ['١٢٠٫٥٠', '(١٥٠٫٢٥)', '٨٨٫١٠'])[1]?.[1]).toMatch(
+      /^-150\.25/,
+    );
+    // What is taken off, and what is left.
+    const steps = ['Sales', 'Goods', 'Rest', 'Tax', 'Profit'];
+    expect(read(steps, ['100.00', '(20.00)', '80.00', '(30.00)', '50.00'])[1]?.[3]).toMatch(/^-30/);
+  });
+
+  test('brackets stay text where they can be an error, a share or a count', () => {
+    // An error stands below its value, and its row has no name.
+    const [, errors] = read(['Age', '', 'Income', 'Rooms'], ['0.45', '(0.12)', '0.33', '0.20']);
+    expect(errors?.[1]).toBe('(0.12)');
+    const [, named] = read(
+      ['Age', 'Std. error', 'Income', 'Rooms'],
+      ['0.45', '(0.12)', '0.33', '0.20'],
+    );
+    expect(named?.[1]).toBe('(0.12)');
+    const [, twice] = read(
+      ['Age', 't', 'Income', 't', 'Rooms', 'Size'],
+      ['0.45', '(2.12)', '0.33', '(1.10)', '0.20', '0.10'],
+    );
+    expect(twice?.[1]).toBe('(2.12)');
+    // Other decimals than the numbers around it, or none.
+    const names = ['A b', 'C d', 'E f', 'G h'];
+    expect(read(names, ['45', '(12.5)', '60', '70'])[1]?.[1]).toBe('(12.5)');
+    expect(read(names, ['45', '(12)', '60', '70'])[1]?.[1]).toBe('(12)');
+    // A minus elsewhere in the table.
+    expect(read(names, ['4.5', '(1.5)', '6.0', '7.0'], ['1', '-2', '3', '4'])[1]?.[1]).toBe(
+      '(1.5)',
+    );
+  });
+
   test('a minus behind whole numbers, where another number shows that it is one', () => {
     expect(column('1.5-', '3-')).toEqual(['-1.5 | 0.0', '-3 | 0']);
     expect(column('1-', '2-', '3-')).toEqual(['1-', '2-', '3-']);
+  });
+});
+
+describe('what a table leaves open, the whole file decides', () => {
+  const sheet = (...columns: readonly (readonly string[])[]) =>
+    columns.flatMap((own, at) =>
+      own.map((text, row): CellText => ({ text, row, column: at, isHead: false, isEven: true })),
+    );
+  const open = sheet(['1,234', '5,678']);
+  const shown = (...sheets: readonly (readonly CellText[])[]) =>
+    valuesOfFile(sheets)[0]?.map((own) =>
+      own === undefined ? undefined : [own.value, own.isByFile === true],
+    );
+
+  test('by numbers whose signs are clear', () => {
+    expect(shown(open)).toEqual([undefined, undefined]);
+    expect(shown(open, sheet(['1,234.50']))).toEqual([
+      ['1234', true],
+      ['5678', true],
+    ]);
+    expect(shown(open, sheet(['1.234,50']))?.[0]).toEqual(['1.234', true]);
+    expect(shown(sheet(['1.234', '5.678']), sheet(['12,5%']))?.[0]).toEqual(['1234', true]);
+    expect(shown(open, sheet(['0.5']))?.[0]).toEqual(['1234', true]);
+    expect(shown(open, sheet(['8.25', '3.75', '4.10']))?.[0]).toEqual(['1234', true]);
+  });
+
+  test('and not where it says two things, or nothing that is sure', () => {
+    expect(shown(open, sheet(['1,234.50']), sheet(['1.234,50']))?.[0]).toBeUndefined();
+    expect(shown(open, sheet(['1,234.50'], ['0,5']))?.[0]).toBeUndefined();
+    // The numbers of chapters are no decimals.
+    expect(shown(open, sheet(['1.1', '1.2', '1.3', '2.1']))?.[0]).toBeUndefined();
+    expect(shown(open, sheet(['3.4']))?.[0]).toBeUndefined();
+  });
+
+  test('and only what the column and the table leave open', () => {
+    const own = sheet(['1,234', '0,5']);
+    expect(shown(own, sheet(['1,234.50']))).toEqual([
+      ['1.234', false],
+      ['0.5', false],
+    ]);
+  });
+
+  test('also whether a number in brackets is a loss', () => {
+    expect(shown(sheet(['1,234', '(5,678)', '2,500']), sheet(['1,234.50']))?.[1]).toEqual([
+      '-5678',
+      true,
+    ]);
   });
 });
 

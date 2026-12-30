@@ -33,7 +33,7 @@ export interface Kept {
   readonly pictures: number;
 }
 
-const AT_A_TIME = 5;
+const AT_A_TIME = Number(process.env.AT_A_TIME ?? 5);
 const open = (file: string) => {
   const document = mupdf.Document.openDocument(readFileSync(file), 'application/pdf').asPDF();
   if (document === null) throw new Error('Not a PDF');

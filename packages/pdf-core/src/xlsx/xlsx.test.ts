@@ -210,6 +210,68 @@ describe('the limits of the format', () => {
   });
 });
 
+describe('all tables on one sheet', () => {
+  const milk = table([0.5, 0.5], 1, ['Item', 'Sum'], ['Milk', '5.50']);
+  const sheets = [
+    ...[prices, milk].map((own) => sheetOfTable(0, own)),
+    sheetOfTable(3, arabic.table([0.5, 0.5], 1, ['البند', 'السعر'], ['خبز', '٥٫٥'])),
+  ];
+  const together = (limits?: Parameters<typeof writeXlsx>[2]) =>
+    writeXlsx(sheets, PAGE, limits, 'All tables');
+
+  test('stand below each other, with an empty row and the page between them', async () => {
+    const { file, numbers } = together();
+    const [sheet, ...others] = await readXlsx(file);
+    expect(others).toEqual([]);
+    expect(sheet).toMatchObject({ name: 'All tables', isFromRight: false, frozen: 0 });
+    const first = [...(sheet?.cells ?? [])].filter(([place]) => place.startsWith('A'));
+    expect(first.map(([place, cell]) => [place, cell.kind === 'text' ? cell.text : ''])).toEqual([
+      ['A1', 'Page 1'],
+      ['A2', 'Item'],
+      ['A3', 'Bread & butter'],
+      ['A4', 'Milk'],
+      ['A6', 'Page 1 (2)'],
+      ['A7', 'Item'],
+      ['A8', 'Milk'],
+      ['A10', 'Page 4'],
+      ['A11', 'البند'],
+      ['A12', 'خبز'],
+    ]);
+    expect(sheet?.cells.get('B12')).toMatchObject({ kind: 'number', value: '5.5' });
+    expect(numbers).toBe(6);
+  });
+
+  test('go on in a second sheet where one is full, and none is cut', async () => {
+    const { file } = together({ rows: 9, columns: 50, signs: 100 });
+    const read = await readXlsx(file);
+    expect(read.map(({ name, cells }) => [name, [...cells.keys()].at(-1)])).toEqual([
+      ['All tables', 'B8'],
+      ['All tables (2)', 'B3'],
+    ]);
+  });
+
+  test('and the check finds what is wrong there', async () => {
+    const wanted = [prices, milk].map((own) => ({ page: 0, table: own }));
+    const seen = () =>
+      seenOf('Item|2023|Change|Bread & butter|1,234.50|12.5%|Milk|99.00|-3.0%|Item|Sum|Milk|5.50');
+    const { file, places } = writeXlsx(sheets.slice(0, 2), PAGE, undefined, 'All tables');
+    expect(await differencesOf(file, wanted, places, seen)).toEqual([]);
+    const parts = unzipSync(new Uint8Array(await file.arrayBuffer()));
+    const sheet = 'xl/worksheets/sheet1.xml';
+    for (const [from, to] of [
+      ['<v>5.50</v>', '<v>6.50</v>'],
+      ['r="A8"', 'r="A9"'],
+      [/<c r="A6".*?<\/c>/, ''],
+    ] as const) {
+      const xml = strFromU8(parts[sheet] ?? new Uint8Array());
+      expect(xml.replace(from, to)).not.toBe(xml);
+      const changed = new Blob([zipSync({ ...parts, [sheet]: strToU8(xml.replace(from, to)) })]);
+      const [found] = await differencesOf(changed, wanted, places, seen);
+      expect(found?.cells).toBeGreaterThan(0);
+    }
+  });
+});
+
 test('a frame around a text, one row or one column are no table', () => {
   expect(isWorthASheet(prices)).toBe(true);
   expect(isWorthASheet(table([1], 0, ['a'], ['b'], ['c']))).toBe(false);
@@ -218,10 +280,10 @@ test('a frame around a text, one row or one column are no table', () => {
 });
 
 describe('the check', () => {
+  const PLACE = { of: 0, from: [0, 0], sheet: 0, at: 0, title: undefined } as const;
   const text = 'Item|2023|Change|Bread & butter|1,234.50|12.5%|Milk|99.00|-3.0%';
   const check = async (file: Blob, own = prices, seen = seenOf(text)) =>
-    (await checkXlsx(file, [{ page: 0, table: own }], [{ of: 0, from: [0, 0] }], () => seen))
-      .differs;
+    (await checkXlsx(file, [{ page: 0, table: own }], [PLACE], () => seen)).differs;
   const changed = async (part: string, how: (xml: string) => string) => {
     const parts = unzipSync(new Uint8Array(await written([prices]).file.arrayBuffer()));
     const xml = strFromU8(parts[part] ?? new Uint8Array());
@@ -263,12 +325,7 @@ describe('the check', () => {
     // The page shows 50.1234 where the table was read as 1234.50.
     const turned = seenOf(text.replace('1,234.50', '50.1,234'));
     expect(await check(file, prices, turned)).toMatchObject([{ cells: 0, numbers: 1, added: 0 }]);
-    const { strange } = await checkXlsx(
-      file,
-      [{ page: 0, table: prices }],
-      [{ of: 0, from: [0, 0] }],
-      () => turned,
-    );
+    const { strange } = await checkXlsx(file, [{ page: 0, table: prices }], [PLACE], () => turned);
     expect(strange).toEqual([{ of: 0, row: 1, column: 1 }]);
     const short = { ...seenOf(text), text: text.replace('Milk', 'ilk') };
     expect(await check(file, prices, short)).toMatchObject([{ cells: 0, numbers: 0, added: 1 }]);

@@ -20,8 +20,12 @@ function readingOf(file: Uint8Array): TablesReading {
   return reading;
 }
 const NAME = 'Page {page}';
-async function made(file: Uint8Array, what: ExcelWish['what'] = 'tables') {
-  const result = await readingOf(file).write({ what, name: NAME });
+async function made(
+  file: Uint8Array,
+  what: ExcelWish['what'] = 'tables',
+  more: Partial<ExcelWish> = {},
+) {
+  const result = await readingOf(file).write({ what, name: NAME, ...more });
   if (result.outcome !== 'done') throw new Error('No file');
   return { result, sheets: await readXlsx(result.file) };
 }
@@ -111,6 +115,23 @@ describe('a sheet for each table', () => {
     for (const what of ['tables', 'rows', 'tables'] as const)
       expect(await reading.write({ what, name: NAME })).toMatchObject({ ...pages, differs: [] });
   });
+});
+
+test('all tables on one sheet', async () => {
+  for (const isArabic of [false, true]) {
+    const file = excelPdf({ isArabic });
+    const { result, sheets } = await made(file, 'tables', { together: 'All tables' });
+    expect(result).toMatchObject({ ...pages, sheets: 1, differs: [] });
+    expect(sheets).toHaveLength(1);
+    expect(sheets[0]).toMatchObject({ name: 'All tables', isFromRight: isArabic });
+    const rows = rowsOf(sheets[0]);
+    expect(rows).toHaveLength(14);
+    expect(rows.filter((row) => row.startsWith('Page'))).toEqual([
+      'Page 1',
+      'Page 7',
+      'Page 7 (2)',
+    ]);
+  }
 });
 
 describe('every page as rows', () => {

@@ -45,6 +45,9 @@ export interface WantedSheet {
 interface Place {
   readonly of: number;
   readonly from: readonly [row: number, column: number];
+  readonly sheet: number;
+  readonly at: number;
+  readonly title: string | undefined;
 }
 
 /**
@@ -57,12 +60,12 @@ export async function checkXlsx(
   places: readonly Place[],
   seen: (page: number) => PageSeen,
 ): Promise<Checked> {
-  const sheets = await readXlsx(file);
+  const read = await readXlsx(file);
   const pages = new Map<number, { cells: number; sheets: ReadSheet[]; isWhole: boolean }>();
   for (const { page, table } of wanted)
     pages.set(page, pages.get(page) ?? { cells: 0, sheets: [], isWhole: table === undefined });
   // More sheets than were wanted, or fewer: then no cell is where it should be.
-  if (sheets.length !== places.length)
+  if (read.length !== Math.max(0, ...places.map(({ sheet }) => sheet + 1)))
     return {
       differs: [...pages.keys()].map((page) => ({
         ...{ page, cells: 1, numbers: 0 },
@@ -70,6 +73,7 @@ export async function checkXlsx(
       })),
       strange: [],
     };
+  const sheets = partsOf(read, places);
   const grids = wanted.map(({ table }) => (table === undefined ? undefined : gridOf(table)));
   const found = new Map<number, number>();
   const strange: StrangeNumber[] = [];
@@ -78,6 +82,7 @@ export async function checkXlsx(
     const own = pages.get(wanted[of]?.page ?? -1);
     if (own === undefined) continue;
     own.sheets.push(sheet);
+    own.cells += sheet.strays;
     const { numbers } = seen(wanted[of]?.page ?? -1);
     for (const [place, cell] of sheet.cells) {
       const isStrange =
@@ -108,6 +113,34 @@ export async function checkXlsx(
     return cells + numbers + difference.missing + added === 0 ? [] : [difference];
   });
   return { differs, strange };
+}
+
+/**
+ * The part of a sheet that holds each table, with places counted from its first row. The name above it
+ * belongs to no table. If it says something else, or a cell stands where none should, that counts.
+ */
+function partsOf(read: readonly ReadSheet[], places: readonly Place[]) {
+  const cells = places.map(() => new Map<string, ReadCell>());
+  const strays = places.map(({ title }): number => (title === undefined ? 0 : 1));
+  for (const [nth, sheet] of read.entries()) {
+    const own = [...places.entries()]
+      .filter(([, place]) => place.sheet === nth)
+      .sort(([, a], [, b]) => a.at - b.at);
+    for (const [name, cell] of sheet.cells) {
+      const [row, column] = placeIn(name);
+      const above = own.findLast(([, { at, title }]) => row >= (title === undefined ? at : at - 1));
+      if (above === undefined) continue;
+      const [index, { at, title }] = above;
+      if (row >= at) cells[index]?.set(name.replace(/\d+$/, String(row - at + 1)), cell);
+      else if (column === 0 && cell.kind === 'text' && cell.text === title) strays[index] = 0;
+      else strays[index] = (strays[index] ?? 0) + 1;
+    }
+  }
+  return places.map((place, at) => ({
+    ...(read[place.sheet] as ReadSheet),
+    cells: cells[at] ?? new Map<string, ReadCell>(),
+    strays: strays[at] ?? 0,
+  }));
 }
 
 /** "C2" is row 1 and column 2, counted from 0. */
