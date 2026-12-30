@@ -7,12 +7,11 @@ import { CropReportView } from './crop-report.tsx';
 import { InspectedReportView, InspectRefusal } from './inspect-tool.tsx';
 import { LettersRefusal, LettersReportView } from './letters-tool.tsx';
 import { BeforeAfter, MadeFile, MadeFiles } from './made.tsx';
-import type { ArchiveMode } from './archive-mode.ts';
+import type { ArchiveDecision, ArchiveMode } from './archive-mode.ts';
 import type { IdPhotoMode } from './id-photo-mode.ts';
 import type { PhotoState } from './id-photo-plan.ts';
 import type {
   AnswerReport,
-  ArchiveInput,
   JobState,
   MadeExcel,
   MadeWord,
@@ -107,8 +106,8 @@ interface AnswerProps {
   /** Makes the copy that keeps some kinds. Undefined if that would remove nothing. */
   readonly onKeep: ((kinds: readonly Thing[]) => void) | undefined;
   readonly archive: ArchiveMode | undefined;
-  /** What becomes of files that hidden data could not be taken out of. */
-  readonly onDecide: (left: NonNullable<ArchiveInput['left']>) => void;
+  /** How it goes on after a question. */
+  readonly onDecide: (decision: ArchiveDecision) => void;
   readonly onChange: () => void;
   readonly onRestart: () => void;
 }
@@ -247,7 +246,9 @@ export function Result(props: ResultProps) {
   const { t, parts } = useLanguage();
   const { url, name, parts: files, report } = job;
   const listId = useId();
-  const title = isRepair(report) ? t(`repair.title.${report.outcome}`) : labels.done;
+  const title = isRepair(report)
+    ? t(`repair.title.${report.outcome}`)
+    : (archive?.doneOf?.(job) ?? labels.done);
   return (
     <section class="job" data-result="">
       <StepHeading text={title} />

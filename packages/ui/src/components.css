@@ -2585,8 +2585,10 @@ html:has(.files-sheet[open]) {
 
 /* The tools for ZIP files (docs/tools/zip.md, unzip.md). */
 /* However many files there are, the list scrolls and not the window. */
+/* Its lines stand together at the top, or a tall window would spread them out. */
 .workspace-stage > :is(.zip-files, .zip-contents, .zip-taken, .zip-report) {
   flex: 1;
+  align-content: start;
   overflow-y: auto;
 }
 .zip-files .preview {
@@ -2605,6 +2607,7 @@ html:has(.files-sheet[open]) {
 }
 .zip-names,
 .zip-entries,
+.zip-several,
 .zip-taken {
   display: grid;
   gap: var(--space-2);
@@ -2619,12 +2622,15 @@ html:has(.files-sheet[open]) {
   column-gap: var(--space-3);
   overflow-wrap: anywhere;
 }
-.zip-taken a {
+.zip-taken > li > p {
+  flex-basis: 100%;
+  margin: 0;
+}
+:is(.zip-taken, .zip-several) a {
   color: var(--color-link);
 }
 .zip-contents {
   display: grid;
-  align-content: start;
   gap: var(--space-2);
   min-inline-size: 0;
 }

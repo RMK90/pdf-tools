@@ -12,7 +12,7 @@ import { DecodedImages, rewriteImages } from './rewrite.ts';
 import { writeProperties } from '../properties.ts';
 import { protectionOptions } from '../protection.ts';
 
-export { DOWNSAMPLE_THRESHOLD, LADDER, PRESETS, RASTER_LADDER } from './presets.ts';
+export { DOWNSAMPLE_THRESHOLD, LADDER, PRESETS, RASTER_LADDER, SCAN_FLOOR } from './presets.ts';
 export type { CompressPreset, CompressSettings, ImageStep, SizeSettings } from './presets.ts';
 
 /** What a compression gives back. Never larger than the input, unless metadata had to go from it. */
@@ -27,6 +27,8 @@ export interface SizedResult extends Compressed {
   readonly reached: boolean;
   /** The pages were turned into pictures. Only when asked for. */
   readonly rasterised: boolean;
+  /** The fewest pixels per inch that a scan of a whole page was brought down to, if any was. */
+  readonly scanDpi?: number | undefined;
   /** How many times a document was made and saved to find the result. */
   readonly passes: number;
 }
@@ -52,7 +54,7 @@ const DECODED_LIMIT = 192_000_000;
 
 export function compressPdf(input: Input, settings: CompressSettings, onProgress?: Progress) {
   const decoded = new DecodedImages(0);
-  const bytes = makeVersion(
+  const { bytes } = makeVersion(
     input,
     undefined,
     PRESETS[settings.preset],
@@ -63,12 +65,16 @@ export function compressPdf(input: Input, settings: CompressSettings, onProgress
   return notLarger(input, bytes, settings);
 }
 
-export function compressToSize(input: Input, settings: SizeSettings, onProgress?: Progress) {
+export function compressToSize(
+  input: Input,
+  settings: SizeSettings,
+  onProgress?: Progress,
+): SizedResult {
   const { target } = settings;
   if (input.size <= target) {
     const done = { reached: true, rasterised: false, passes: 0 };
     if (settings.stripMetadata !== true) return { bytes: input.bytes(), unchanged: true, ...done };
-    const bytes = makeVersion(input, undefined, null, settings, new DecodedImages(0));
+    const { bytes } = makeVersion(input, undefined, null, settings, new DecodedImages(0));
     if (bytes.length <= target) return { bytes, unchanged: false, ...done };
   }
   const decoded = new DecodedImages(DECODED_LIMIT);
@@ -76,6 +82,7 @@ export function compressToSize(input: Input, settings: SizeSettings, onProgress?
   let passes = 0;
   const most = 5 + (settings.rasterise === true ? 5 : 0);
   const sizes = new Map<string, Uint8Array>();
+  const scans = new Map<Uint8Array, number | undefined>();
   const version = (step: ImageStep | null, rasterised: boolean): Uint8Array => {
     const key = `${String(rasterised)}:${String(step?.dpi)}:${String(step?.quality)}`;
     const known = sizes.get(key);
@@ -87,7 +94,9 @@ export function compressToSize(input: Input, settings: SizeSettings, onProgress?
       bytes = rasterisePdf(input, step, settings);
     } else {
       uses ??= withOpen(input, surveyImages);
-      bytes = makeVersion(input, uses, step, settings, decoded);
+      const made = makeVersion(input, uses, step, settings, decoded);
+      bytes = made.bytes;
+      scans.set(bytes, made.scanDpi);
     }
     sizes.set(key, bytes);
     return bytes;
@@ -95,8 +104,11 @@ export function compressToSize(input: Input, settings: SizeSettings, onProgress?
   try {
     const found = search(LADDER, (step) => version(step, false), target);
     if (found.reached || settings.rasterise !== true) {
+      const result = notLarger(input, found.bytes, settings);
+      const scanDpi = result.unchanged ? undefined : scans.get(found.bytes);
       return {
-        ...notLarger(input, found.bytes, settings),
+        ...result,
+        ...(scanDpi === undefined ? {} : { scanDpi }),
         reached: found.reached,
         rasterised: false,
         passes,
@@ -169,21 +181,23 @@ function makeVersion(
   input: Input,
   known: readonly ImageUse[] | undefined,
   step: ImageStep | null,
-  settings: { readonly grayscale?: boolean; readonly stripMetadata?: boolean },
+  settings: Pick<SizeSettings, 'grayscale' | 'stripMetadata' | 'keepScans'>,
   decoded: DecodedImages,
   onProgress?: Progress,
-): Uint8Array {
+): { readonly bytes: Uint8Array; readonly scanDpi: number | undefined } {
   const pdf = input.open();
   try {
     const uses = known ?? surveyImages(pdf);
-    rewriteImages(pdf, uses, {
+    const scanDpi = rewriteImages(pdf, uses, {
       step,
       grayscale: settings.grayscale === true,
+      keepScans: settings.keepScans === true,
       decoded,
       onImage: (done, total) => onProgress?.(total === 0 ? 0.9 : (done / total) * 0.9),
     });
     tidy(pdf, settings.stripMetadata === true);
-    return new Uint8Array(pdf.saveToBuffer(saveOptions(input)).asUint8Array());
+    const bytes = new Uint8Array(pdf.saveToBuffer(saveOptions(input)).asUint8Array());
+    return { bytes, scanDpi };
   } finally {
     pdf.destroy();
   }

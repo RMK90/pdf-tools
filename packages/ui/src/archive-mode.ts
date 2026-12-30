@@ -21,10 +21,12 @@ export interface ArchiveResultProps {
   readonly job: Extract<JobState, { type: 'done' }>;
 }
 
+export type ArchiveDecision = Pick<ArchiveInput, 'left' | 'send'>;
+
 export interface ArchiveAnswerProps {
   readonly report: ZipReport;
   /** Goes on where the work stopped. */
-  readonly onDecide: (left: NonNullable<ArchiveInput['left']>) => void;
+  readonly onDecide: (decision: ArchiveDecision) => void;
 }
 
 /**
@@ -40,6 +42,8 @@ export interface ArchiveMode {
   readonly Result: ComponentType<ArchiveResultProps>;
   readonly Answer: ComponentType<ArchiveAnswerProps>;
   readonly titleOf: (report: ZipReport) => string;
+  /** The heading of a result that the usual one does not fit. */
+  readonly doneOf?: (job: ArchiveResultProps['job']) => string | undefined;
   /** In place of the usual sentence about a code. */
   readonly errorOf: (code: ToolErrorCode) => string | undefined;
   /** Saves each file by itself, in place of the one link for all of them as a ZIP. */

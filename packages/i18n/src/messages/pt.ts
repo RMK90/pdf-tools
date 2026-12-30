@@ -366,6 +366,7 @@ export const pt = {
   'result.next': 'Continuar com',
   'result.change': 'Trocar arquivos ou opções',
   'result.restart': 'Começar de novo',
+  'size.bytes': plural('{count} byte', '{count} bytes'),
   'size.kilobytes': '{value} KB',
   'size.megabytes': '{value} MB',
   'size.saved': 'De {before} para {after}, {saving} menor',

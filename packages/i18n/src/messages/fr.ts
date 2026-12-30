@@ -373,6 +373,7 @@ export const fr = typeset({
   'result.next': 'Continuer avec',
   'result.change': 'Changer les fichiers ou les options',
   'result.restart': 'Recommencer',
+  'size.bytes': plural('{count} octet', '{count} octets'),
   'size.kilobytes': '{value} Ko',
   'size.megabytes': '{value} Mo',
   'size.saved': 'De {before} à {after}, soit {saving} de moins',

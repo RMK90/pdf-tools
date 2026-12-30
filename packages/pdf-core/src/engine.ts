@@ -45,6 +45,8 @@ export interface CompressedFile {
 export interface SizedFile extends CompressedFile {
   readonly reached: boolean;
   readonly rasterised: boolean;
+  /** The fewest pixels per inch that a scan of a whole page was brought down to, if any was. */
+  readonly scanDpi?: number | undefined;
   readonly passes: number;
 }
 

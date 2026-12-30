@@ -311,6 +311,8 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
       await frame.locator('input[value=strong]').press('Space');
       for (const field of await frame.locator('.new-password input[type=password]').all())
         await field.fill('Open Sesame 7!');
+      // The names hidden: everything is packed twice, and both ZIPs are opened again.
+      await frame.locator('.options > label.choice input').check();
     },
   },
   unzip: {

@@ -53,8 +53,10 @@ test('moveItem puts an item at its new position', () => {
 
 describe('formatBytes', () => {
   test.each([
-    [0, '0 KB'],
-    [900, '0.9 KB'],
+    [0, '0 bytes'],
+    [1, '1 byte'],
+    [999, '999 bytes'],
+    [1000, '1 KB'],
     [61_000, '61 KB'],
     [1_250_000, '1.3 MB'],
     [500_000_000, '500 MB'],

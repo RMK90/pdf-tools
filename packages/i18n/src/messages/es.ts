@@ -371,6 +371,7 @@ export const es = {
   'result.next': 'Continuar con',
   'result.change': 'Cambiar archivos u opciones',
   'result.restart': 'Empezar de nuevo',
+  'size.bytes': plural('{count} byte', '{count} bytes'),
   'size.kilobytes': '{value} KB',
   'size.megabytes': '{value} MB',
   'size.saved': 'De {before} a {after}, {saving} menos',

@@ -12,6 +12,7 @@ import {
 import { writeZip } from '@pdf-tools/pdf-core/zip/write';
 import { everydayZip, hostileZip, makeZip, oldArabicName } from '../fixtures/zips.ts';
 import { chooseFiles, openTool, press, resultLink, toolPages } from './frame.ts';
+import { MOST_GAP, widestGap } from './gaps.ts';
 import { expectNoNetwork } from './no-network.ts';
 import { picture } from './picture-ui.ts';
 
@@ -126,6 +127,7 @@ for (const locale of written) {
       await expect(ui.done).toBeFocused(WORK);
       await expect(ui.taken).toHaveCount(3);
       await expect(ui.saveAll).toBeInViewport();
+      expect(await widestGap(frame, '.zip-taken')).toBeLessThan(MOST_GAP);
       await check();
     });
   }
@@ -139,8 +141,14 @@ for (const locale of written) {
       await chooseFiles(frame, [zipFile(new Uint8Array(await zip.arrayBuffer()))]);
       // The names are there without it.
       await expect(ui.names).toHaveText(['a.txt']);
+      const missing = frame.getByText(ui.says('noPassword'));
+      await expect(missing).toHaveCount(0);
       await press(ui.start);
       await expect(ui.password).toBeFocused();
+      await expect(missing).toBeVisible();
+      await expect(ui.password).toHaveAccessibleDescription(ui.says('noPassword'));
+      await expect(ui.password).toHaveAttribute('aria-invalid', 'true');
+      await expect(frame.locator('[aria-live=polite]', { has: missing })).toHaveCount(1);
       await ui.password.fill('Sesame');
       await press(ui.start);
       await expect(frame.getByText(ui.says('wrongPassword'))).toBeVisible(WORK);
@@ -159,8 +167,11 @@ test('takes out only what is ticked', async ({ page }) => {
   await press(ui.all);
   await expect(ui.rows.locator('input:checked')).toHaveCount(0);
   await press(ui.start);
-  await expect(ui.start).toBeVisible();
+  const missing = frame.getByText(ui.says('noFiles'));
+  await expect(missing).toBeVisible();
+  await expect(ui.all).toBeFocused();
   await press(ui.rows.nth(1).locator('label'));
+  await expect(missing).toHaveCount(0);
   await press(ui.start);
   await expect(ui.done).toBeFocused(WORK);
   await expect(ui.taken).toHaveText(['prices 2026.csv']);

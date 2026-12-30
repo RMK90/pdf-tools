@@ -1,6 +1,7 @@
 import * as mupdf from 'mupdf';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { fixture } from '../../../fixtures/index.ts';
+import { photograph } from '../../../fixtures/quality.ts';
 import { compressPdf, PRESETS, type CompressPreset } from './compress/index.ts';
 import { bytesSource, type Engine } from './engine.ts';
 import { createMupdfEngine } from './mupdf-engine.ts';
@@ -214,5 +215,52 @@ describe('compressToSize', () => {
     const pdf = open(output);
     expect(pdf.countPages()).toBe(2);
     expect(drawn(pdf)).toEqual({ paths: 0, texts: 0, images: 2 });
+  });
+
+  describe('with scans kept readable', () => {
+    /** A page of A4 with the same photograph in rows, each as wide as the share of the page. */
+    const pageOf = (rows: number, across: number) => {
+      const [width, height] = [595, 842];
+      const pdf = new mupdf.PDFDocument();
+      const { pixels, ...size } = photograph(1654, Math.round(2339 / rows));
+      const drawn = new mupdf.Pixmap(
+        mupdf.ColorSpace.DeviceRGB,
+        [0, 0, size.width, size.height],
+        false,
+      );
+      drawn.getPixels().set(pixels.filter((_, at) => at % 4 !== 3));
+      const xobjects = pdf.addObject(pdf.newDictionary());
+      const jpeg = drawn.asJPEG(92, false);
+      let contents = '';
+      for (let row = 0; row < rows; row++) {
+        const name = `Im${String(row)}`;
+        xobjects.put(name, pdf.addImage(new mupdf.Image(jpeg)));
+        const [w, h] = [width * across, (height * across) / rows];
+        contents += `q ${String(w)} 0 0 ${String(h)} 0 ${String(row * h)} cm /${name} Do Q\n`;
+      }
+      const resources = pdf.addObject(pdf.newDictionary());
+      resources.put('XObject', xobjects);
+      pdf.insertPage(-1, pdf.addPage([0, 0, width, height], 0, resources, contents));
+      return new Uint8Array(pdf.saveToBuffer('').asUint8Array());
+    };
+    const smallest = async (input: Uint8Array, keepScans: boolean) => {
+      const id = engine.open(bytesSource(input));
+      const { scanDpi, file } = engine.compressToSize(id, { target: 1000, keepScans });
+      const [first] = imagesOf(open(new Uint8Array(await file.arrayBuffer())));
+      return { scanDpi, width: first?.width };
+    };
+
+    // 1654 pixels across A4 are 200 to the inch.
+    test.each([
+      ['one picture', 1],
+      ['strips one below the other', 4],
+    ])('no page of %s goes under 120 pixels per inch', async (_name, rows) => {
+      expect(await smallest(pageOf(rows, 1), true)).toEqual({ scanDpi: 120, width: 992 });
+      expect(await smallest(pageOf(rows, 1), false)).toEqual({ scanDpi: 72, width: 595 });
+    });
+
+    test('a picture on a part of a page is no scan', async () => {
+      expect(await smallest(pageOf(1, 0.5), true)).toEqual({ scanDpi: undefined, width: 298 });
+    });
   });
 });

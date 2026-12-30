@@ -18,21 +18,3 @@ export function emailOf({
   if (!(limit > 0)) return undefined;
   return { limit, room: Math.floor(limit / GROWS) };
 }
-
-export interface Fitting {
-  /** As it was chosen, or without its hidden data. */
-  readonly size: number;
-  /** The smallest it was made, once it did not get down to its share. */
-  least?: number;
-}
-
-/**
- * How much room each file gets. All give up the same part of their size. What one of them cannot give, the
- * others do.
- */
-export function shares(files: readonly Fitting[], room: number): number[] {
-  const fixed = files.reduce((sum, { least = 0 }) => sum + least, 0);
-  const free = files.reduce((sum, { size, least }) => sum + (least === undefined ? size : 0), 0);
-  const part = free === 0 ? 0 : Math.min(1, Math.max(0, room - fixed) / free);
-  return files.map(({ size, least }) => least ?? Math.floor(size * part));
-}
