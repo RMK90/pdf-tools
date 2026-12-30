@@ -335,6 +335,12 @@ export const goldenCases: readonly GoldenCase[] = [
     operation: { type: 'word' },
     inputs: inputs([name]),
   })),
+  // The same with the look of the pages: every word on its page, none lost and none twice.
+  ...(['letter', 'letter-arabic', 'benefits', 'paper'] as const).map((name): GoldenCase => ({
+    name: `word-layout-${name}`,
+    operation: { type: 'word', keepsLayout: true },
+    inputs: () => [{ bytes: layouts[name]() }],
+  })),
   // Excel files (docs/tools/pdf-to-excel.md), alike.
   ...[false, true].flatMap((isArabic) =>
     (['tables', 'rows'] as const).map((what): GoldenCase => ({

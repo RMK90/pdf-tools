@@ -76,6 +76,7 @@ export interface SuiteEngine {
     keepsLayout?: boolean,
   ) => DocumentBlocks | Promise<DocumentBlocks>;
   readonly toWord: (id: DocumentId, recognised?: RecognisedText['pages']) => Promise<WordFile>;
+  readonly toWordWithLayout: (id: DocumentId) => Promise<WordFile>;
   readonly toExcel: (id: DocumentId, wish: ExcelWish) => Promise<ExcelFile>;
   readonly cleanCopy: (id: DocumentId, choices: readonly Thing[]) => CleanCopy | Promise<CleanCopy>;
   readonly merge: (
@@ -186,7 +187,11 @@ export type Operation =
   /** Makes no file. The input is looked at, with the blocks that its pages have, and how they look. */
   | { readonly type: 'blocks'; readonly keepsLayout?: boolean }
   /** Makes a Word file, whose text is read again. The input is looked at. Some pages can have been read. */
-  | { readonly type: 'word'; readonly recognised?: RecognisedText['pages'] }
+  | {
+      readonly type: 'word';
+      readonly recognised?: RecognisedText['pages'];
+      readonly keepsLayout?: boolean;
+    }
   /** Makes an Excel file of the tables or of all lines, whose cells are read again. */
   | { readonly type: 'excel'; readonly what: ExcelWish['what'] }
   /** The input may be too damaged for "open". */
@@ -306,7 +311,11 @@ export async function runOperation(
     return { snapshot: { ...snapshot, read, layered }, picture };
   }
   if (operation.type === 'word') {
-    const word = await linesOfWord(await engine.toWord(first, operation.recognised));
+    const word = await linesOfWord(
+      await (operation.keepsLayout === true
+        ? engine.toWordWithLayout(first)
+        : engine.toWord(first, operation.recognised)),
+    );
     const [input] = inputs;
     const file = new Blob([input?.bytes ?? new Uint8Array()]);
     const { snapshot, picture } = await finish(engine, file, input?.password);
