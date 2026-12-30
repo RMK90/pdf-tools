@@ -56,7 +56,7 @@ export function withLabels(
   const hidden = new Set<string>();
   /** The engine sets a hamza that is drawn by itself at the place of its letter, so its own place finds none. */
   const moved = new Set<Drawn>();
-  const letters = lines.flat();
+  const drawnMarks = lines.flat().filter(({ text }) => isHamza(text));
   const rooms: Sign[] = [];
   for (const { letters: said, from, to } of found.labels) {
     const { name, signs: own } = unnamedPart(said, signs.slice(from, to));
@@ -72,7 +72,7 @@ export function withLabels(
     else if (hasShape(name, main)) completed.set(signKey(main), name);
     else continue;
     for (const sign of parts) {
-      const mark = isUnknown(sign) ? undefined : nearest(letters, sign, moved);
+      const mark = isUnknown(sign) ? undefined : nearest(drawnMarks, sign, moved);
       if (mark === undefined) hidden.add(signKey(sign));
       else moved.add(mark);
     }
@@ -141,9 +141,10 @@ function unnamedPart(letters: string, signs: readonly Sign[]) {
 
 const isVowelMark = (text: string) => /^[\u064B-\u0652\u0670]$/.test(text);
 
-/** A hamza or a madda that a font draws by itself, over the alef of "أ". */
+/** Or a madda, that a font draws by itself, as over the alef of "أ". */
+const isHamza = (text: string) => /^[\u0653-\u0655]$/.test(plain(text));
 const isPartOf = ({ text }: Sign, name: string) =>
-  /^[\u0653-\u0655]$/.test(plain(text)) && name.normalize('NFD').includes(plain(text));
+  isHamza(text) && name.normalize('NFD').includes(plain(text));
 
 /** Which letters are these with dots or a hamza. Each has the shape of the first, in one place of a word or more. */
 const WITH_DOTS = new Map(
