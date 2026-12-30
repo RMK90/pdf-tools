@@ -4,10 +4,10 @@ export const fillForm: LocalContent = {
   page: {
     title: 'Fill PDF form online free - no sign-up PDF filler',
     description:
-      'Fill in PDF form fields in English or Arabic with a free PDF filler. No sign-up, and nothing you enter leaves your device.',
+      'Fill in PDF form fields right on the page, then keep them editable or make your answers permanent. Free, no sign-up, and nothing is uploaded.',
     h1: 'Fill in a PDF form',
     intro:
-      'Fill a PDF form online, right on the page, with this free PDF filler. Keep the fields editable, or make your answers permanent. Nothing is uploaded.',
+      'Type your answers into the fields, right on the page. Keep them editable, or make them permanent.',
     howTo: [
       'Fill in the fields. Tab jumps to the next one.',
       'Choose whether the answers can still be changed.',
@@ -43,7 +43,7 @@ export const fillForm: LocalContent = {
     ],
   },
   name: 'Fill in form',
-  summary: 'Fill in PDF form fields, in English or Arabic.',
+  summary: 'Fill in PDF form fields.',
   keywords: [
     'form',
     'fields',

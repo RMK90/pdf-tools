@@ -13,7 +13,7 @@ const variant = (amount: number, unit: SizeUnit): PageContent => {
   return {
     title: `Compress PDF to ${closed} online free`,
     h1: `Compress a PDF to ${en}`,
-    intro: `Need a PDF of ${en} or less? You get the best quality that fits. Text, links and bookmarks stay as they are, and nothing is uploaded.`,
+    intro: `Get a PDF of ${en} or less, at the best quality that fits. Text, links and bookmarks stay as they are.`,
     howTo: [
       `Leave the size at ${en}, or enter another.`,
       'Click Compress PDF, compare, and download.',
@@ -29,7 +29,7 @@ export const compressToSize: LocalContent = {
       'Compress PDFs to a specific size, such as 200 KB or 1 MB, for a form with an upload limit. Free, no sign-up, and nothing is uploaded.',
     h1: 'Compress a PDF to a specific size',
     intro:
-      'Need a PDF of a certain size? Enter the limit in KB or MB and get the best quality that fits. Text stays text, and nothing is uploaded.',
+      'Enter a limit in KB or MB and get the best quality that fits. Text stays sharp and searchable.',
     howTo: ['Enter the maximum size, in KB or MB.', 'Click Compress PDF, compare, and download.'],
     faq: [
       {
@@ -38,7 +38,7 @@ export const compressToSize: LocalContent = {
           "You'll get a file at or below the size you enter, usually a little smaller. The limit is never exceeded without telling you.",
       },
       {
-        question: "What if my PDF can't get that small?",
+        question: "What if my PDF can't reach a certain size?",
         answer:
           'You get the smallest version and its size. Try grayscale images, or split the PDF in two. Turning every page into an image is the last resort.',
       },
@@ -60,7 +60,7 @@ export const compressToSize: LocalContent = {
     ],
   },
   name: 'Compress to a size',
-  summary: 'Get a PDF under a limit, such as 200 KB or 1 MB.',
+  summary: 'Compress a PDF to a size you set.',
   keywords: [
     'reduce to',
     'smaller',

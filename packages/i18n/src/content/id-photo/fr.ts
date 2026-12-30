@@ -103,9 +103,9 @@ export const fr: IdPhotoWords = {
       C: "* C'est le format demandé d'habitude, selon une entreprise qui vend des photos. Vérifiez auprès de l'administration avant d'imprimer.",
     },
     caption:
-      "Formats des photos de passeport, de carte d'identité et de visa, largeur par hauteur. Les pixels sont à 300 ppp.",
+      "Formats des photos de passeport, de carte d'identité et de visa, largeur par hauteur. Les pixels sont à 300 ppp. Choisissez un format pour y recadrer une photo. Choisissez un format pour y recadrer une photo.",
     captionOther:
-      "Formats des photos pour d'autres documents, largeur par hauteur. Les pixels sont à 300 ppp.",
+      "Formats des photos pour d'autres documents, largeur par hauteur. Les pixels sont à 300 ppp. Choisissez un format pour y recadrer une photo.",
     source: 'Source, {date}',
     checked:
       'Liste vérifiée pour la dernière fois le {date}. Les formats sans * ont un lien vers leur source, avec le jour où elle a été lue.',
@@ -129,7 +129,7 @@ export const fr: IdPhotoWords = {
       "Format des photos d'identité, de passeport et de visa par pays, en mm, cm, pouces et pixels, avec la source officielle s'il y en a une. Outil gratuit.",
     h1: "Format des photos d'identité, de passeport et de visa par pays",
     intro:
-      "En France et dans la plupart des pays, la photo d'identité mesure 35 x 45 mm, soit 413 x 531 pixels à 300 ppp. Le passeport canadien demande 50 x 70 mm, soit 591 x 827 pixels, et le visa américain 2 x 2 pouces, soit 600 x 600 pixels. Choisissez un format dans le tableau : l'outil s'ouvre avec lui.",
+      "En France et dans la plupart des pays, la photo d'identité mesure 35 x 45 mm, soit 413 x 531 pixels à 300 ppp. Le passeport canadien demande 50 x 70 mm, soit 591 x 827 pixels, et le visa américain 2 x 2 pouces, soit 600 x 600 pixels.",
     howTo: [],
     faq: [
       {

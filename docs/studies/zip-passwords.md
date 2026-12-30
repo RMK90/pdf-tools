@@ -31,11 +31,7 @@ S41, 30 December 2026. A ZIP can carry a password in two ways. **ZipCrypto** is 
 
 ## What the tool offers because of it
 
-1. No password. The default.
-2. A strong password (AES-256), with the line that Windows does not open it by itself.
-3. A weak password (ZipCrypto), called weak, with the line that it can be cracked and is not for private files.
-
-The title "with a password" is true for the second.
+Since S43 (owner): no password, which is the default, or a password (AES-256), with one line on what opens it: a program such as 7-Zip on Windows, an app on a phone. From S41 to S43 it offered ZipCrypto too. `unzip` reads both kinds.
 
 ## What to try on real devices
 

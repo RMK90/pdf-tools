@@ -7,7 +7,7 @@ export const compressImage: LocalContent = {
       'Comprime imágenes sin cambiar su ancho ni su alto. Elige la calidad y compara lo que ocupan antes y después. Gratis y sin subir nada.',
     h1: 'Comprimir una imagen',
     intro:
-      'Reduce tus fotos para enviarlas por correo o ponerlas en una web. Elige una calidad: el archivo ocupa menos y la imagen conserva todos sus píxeles. No se sube nada.',
+      'Reduce tus fotos para enviarlas por correo o ponerlas en una web. Tú eliges la calidad, y el ancho y el alto no cambian.',
     howTo: [
       'Añade una o varias imágenes.',
       'Elige una calidad. Equilibrada es un buen comienzo.',
@@ -22,25 +22,25 @@ export const compressImage: LocalContent = {
       {
         question: '¿Cómo dejo una imagen por debajo de unos KB?',
         answer:
-          'Usa “Redimensionar una imagen”. Escribe allí el límite y recibes la mejor calidad que cabe.',
+          'Usa “Redimensionar una imagen”. Escribe allí el límite y obtienes la mejor calidad posible.',
       },
       {
         question: '¿Por qué mi imagen no ocupa menos?',
         answer:
-          'Probablemente ya estaba comprimida. Si la versión nueva no es más pequeña, recibes tu original.',
+          'Probablemente ya estaba comprimida. Si la versión nueva no es más pequeña, obtienes tu original.',
       },
       { question: '¿Se suben mis imágenes?', answer: 'No. Se comprimen en tu dispositivo.' },
     ],
     goodToKnow: [
       'JPG pierde algo de detalle fino. PNG queda en 256 colores y conserva la transparencia. Si tiene menos colores, no pierde nada.',
       'WebP sigue siendo WebP. Los demás formatos pasan a JPG.',
-      'Se quitan la ubicación, la fecha y los datos de la cámara, salvo que recibas tu original.',
+      'Se quitan la ubicación, la fecha y los datos de la cámara, salvo que obtengas tu original.',
       'No comprimas un JPG dos veces. Parte del original con una calidad más baja.',
       'Para imprimir, elige “Mejor calidad” o envía el original.',
     ],
   },
   name: 'Comprimir imágenes',
-  summary: 'Reduce lo que ocupan tus JPG y PNG.',
+  summary: 'Reduce el tamaño de tus archivos JPG y PNG.',
   keywords: [
     'comprimir imagen sin perder calidad',
     'comprimir jpg',

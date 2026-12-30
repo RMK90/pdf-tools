@@ -40,7 +40,7 @@ function at20kb(): OwnText {
   const at = picturesAt('es', '20kb');
   return textOf(
     '20 KB',
-    'Comprime imágenes a 20 KB o menos, para una firma o una foto pequeña en un formulario. Recibes la mejor calidad que cabe. Gratis y sin registro.',
+    'Comprime imágenes a 20 KB o menos, para una firma o una foto pequeña en un formulario. Obtienes la mejor calidad posible. Gratis y sin registro.',
     [
       `Se redujo a ${at.pixels('busy')} píxeles con calidad ${at.quality('busy')}, más o menos una décima parte del ancho original.`,
       `Con menos detalle hubo sitio para ${at.pixels('calm')} píxeles con calidad ${at.quality('calm')}.`,
@@ -80,7 +80,7 @@ function at50kb(): OwnText {
     [
       [
         'Me piden 50 KB y también unos píxeles exactos. ¿Pongo las dos cosas?',
-        `Sí. Con menos píxeles que ${at.pixels('busy')} incluso se ve mejor, porque a cada uno le tocan más bytes. Si pides muchos más, puedes recibir menos de los que escribiste.`,
+        `Sí. Con menos píxeles que ${at.pixels('busy')} incluso se ve mejor, porque a cada uno le tocan más bytes. Si pides muchos más, puedes obtener menos de los que escribiste.`,
       ],
       [
         '¿JPG o PNG para 50 KB?',
@@ -113,7 +113,7 @@ function at100kb(): OwnText {
       ],
       [
         '¿Es mejor una imagen pequeña y nítida que una grande y borrosa?',
-        'Para caras, normalmente sí. Escribe una medida menor en píxeles junto al límite de 100 KB y la imagen sale más nítida.',
+        'Para caras, normalmente sí. Escribe una medida menor en píxeles junto al límite de 100 KB y la imagen se ve más nítida.',
       ],
     ],
     'Primero baja la calidad. Solo se quitan píxeles cuando eso no basta.',
@@ -126,7 +126,7 @@ function at200kb(): OwnText {
   const more = picturesAt('es', '500kb');
   return textOf(
     '200 KB',
-    'Reduce una imagen a 200 KB o menos, para una web o la foto de una página de un documento. Recibes la mejor calidad que cabe. Gratis y sin registro.',
+    'Reduce una imagen a 200 KB o menos, para una web o la foto de una página de un documento. Obtienes la mejor calidad posible. Gratis y sin registro.',
     [
       `Quedaron ${at.pixels('busy')} píxeles con calidad ${at.quality('busy')}. En un teléfono se parece mucho a la original.`,
       `Quedaron ${at.pixels('calm')} píxeles con calidad ${at.quality('calm')}, más de los que muestran muchas pantallas.`,
@@ -152,7 +152,7 @@ function at500kb(): OwnText {
   const at = picturesAt('es', '500kb');
   return textOf(
     '500 KB',
-    'Comprime una foto a 500 KB o menos, un tamaño pensado para verla a pantalla completa. Recibes la mejor calidad que cabe. Gratis y sin subir nada.',
+    'Comprime una foto a 500 KB o menos, un tamaño pensado para verla a pantalla completa. Obtienes la mejor calidad posible. Gratis y sin subir nada.',
     [
       `El resultado tiene ${at.pixels('busy')} píxeles con calidad ${at.quality('busy')}, unas tres quintas partes del ancho original.`,
       `El resultado tiene ${at.pixels('calm')} píxeles con calidad ${at.quality('calm')}, tres cuartas partes del ancho original.`,
@@ -164,7 +164,7 @@ function at500kb(): OwnText {
     },
     [
       [
-        '¿Por qué recibo menos píxeles, y no solo menos calidad?',
+        '¿Por qué obtengo menos píxeles, y no solo menos calidad?',
         `Por debajo de una calidad de ${at.quality('busy')}, más o menos, cualquiera ve cuadros y bordes de color. Unos pocos píxeles menos no se notan hasta que amplías.`,
       ],
       [

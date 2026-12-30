@@ -7,7 +7,7 @@ export const watermark: LocalContent = {
       "Metti una filigrana su un PDF, con un testo o un'immagine, e guardala prima di salvare. Scegli dimensione, angolo e opacità. Gratis.",
     h1: 'Aggiungere una filigrana a un PDF',
     intro:
-      "Scrivi “Bozza”, “Riservato” o il tuo nome sulle pagine, o metti il tuo logo. Scegli posizione, dimensione, angolo e opacità, e vedi subito l'effetto. Non viene caricato nulla.",
+      'Metti sulle pagine una parola come “Bozza” o “Riservato”, il tuo nome o il tuo logo. Vedi il risultato mentre regoli posizione, dimensione e opacità.',
     howTo: [
       "Scrivi il testo o scegli un'immagine.",
       'Imposta posizione, dimensione e opacità. Seleziona le pagine se non le vuoi tutte.',

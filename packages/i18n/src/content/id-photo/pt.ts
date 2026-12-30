@@ -103,7 +103,7 @@ export const pt: IdPhotoWords = {
       C: '* É o tamanho que costumam pedir, segundo uma empresa que vende fotos. Confirme com o órgão antes de imprimir.',
     },
     caption:
-      'Tamanhos da foto para passaporte, identidade e visto, largura por altura. Os pixels são a 300 dpi.',
+      'Tamanhos da foto para passaporte, identidade e visto, largura por altura. Os pixels são a 300 dpi. Escolha um tamanho para recortar sua foto.',
     captionOther:
       'Tamanhos da foto para outros documentos, largura por altura. Os pixels são a 300 dpi.',
     source: 'Fonte, {date}',
@@ -129,7 +129,7 @@ export const pt: IdPhotoWords = {
       'Tamanhos de foto para passaporte, identidade e visto por país, em mm, cm, polegadas e pixels, com a fonte oficial quando existe. Recorte grátis.',
     h1: 'Tamanho da foto de passaporte, identidade e visto por país',
     intro:
-      'Na maioria dos países, a foto de passaporte mede 35 × 45 mm, ou 413 × 531 pixels a 300 dpi. No Brasil, a foto 3x4 dos documentos mede 354 × 472 pixels. O visto americano pede 2 × 2 polegadas, cerca de 5 × 5 cm, ou 600 × 600 pixels. Escolha um tamanho na tabela, e a ferramenta abre com ele.',
+      'Na maioria dos países, a foto de passaporte mede 35 × 45 mm, que são 413 × 531 pixels a 300 dpi. No Brasil, a foto 3x4 dos documentos tem 354 × 472 pixels, e o visto americano pede 2 × 2 polegadas, ou 600 × 600 pixels.',
     howTo: [],
     faq: [
       {

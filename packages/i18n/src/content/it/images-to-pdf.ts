@@ -11,7 +11,7 @@ const howTo: readonly string[] = [
 const variant = (format: string, own: OwnText, line: string): PageContent => ({
   title: `${format} in PDF online gratis - convertire senza registrazione`,
   h1: `Convertire ${format} in PDF`,
-  intro: `Trasforma una o più immagini ${format} in un PDF, una per pagina. ${line} Non viene caricato nulla.`,
+  intro: `Trasforma una o più immagini ${format} in un PDF, una per pagina. ${line}`,
   howTo,
   ...own,
 });
@@ -23,7 +23,7 @@ export const imagesToPdf: LocalContent = {
       "Trasforma immagini JPG, PNG e WebP in un PDF, una per pagina e nell'ordine che vuoi. Gratis, senza registrazione e senza caricare nulla.",
     h1: 'Convertire immagini in PDF',
     intro:
-      'Riunisci più immagini in un solo PDF, una per pagina. Le foto mantengono la qualità ed escono dritte. Non viene caricato nulla.',
+      'Riunisci più immagini in un solo PDF, una per pagina. Le foto mantengono la qualità e vengono raddrizzate.',
     howTo,
     faq: [
       {
@@ -46,14 +46,14 @@ export const imagesToPdf: LocalContent = {
       },
     ],
     goodToKnow: [
-      'La posizione, la data e i dati della fotocamera salvati in una foto non entrano nel PDF.',
+      'La posizione, la data e i dati della fotocamera salvati in una foto non vengono salvati nel PDF.',
       'Ciò che è trasparente resta trasparente, e di una GIF animata si usa solo il primo fotogramma.',
       "Le foto WebP e HEIC molto grandi possono perdere un po' di risoluzione su un telefono.",
       'Il PDF occupa più o meno quanto le sue immagini. Se un modulo limita la dimensione, poi comprimilo.',
     ],
   },
   name: 'Immagini in PDF',
-  summary: 'Riunisci foto e immagini in un solo PDF.',
+  summary: 'Riunisci più immagini in un solo PDF.',
   keywords: [
     'jpg in pdf',
     'jpeg',
@@ -87,7 +87,7 @@ export const imagesToPdf: LocalContent = {
     jpg: variant(
       'JPG',
       picturesToPdfFacts.jpg,
-      'Le foto entrano così come sono, senza perdere qualità.',
+      'Le foto vengono aggiunte così come sono, senza perdere qualità.',
     ),
     png: variant('PNG', picturesToPdfFacts.png, 'Ogni pixel resta uguale, e anche la trasparenza.'),
     webp: variant(

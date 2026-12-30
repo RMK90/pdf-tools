@@ -7,7 +7,7 @@ export const merge: LocalContent = {
       'Junte arquivos PDF em um só, na ordem que você quiser. Grátis, sem cadastro e sem enviar nada: tudo acontece no seu navegador.',
     h1: 'Juntar arquivos PDF',
     intro:
-      'Aqui você pode unir PDF com PDF, quantos quiser, na ordem que preferir. Tudo acontece no seu navegador, então nada é enviado.',
+      'Combine vários PDFs em um só arquivo, na ordem que você quiser. Marcadores, links e campos de formulário são mantidos.',
     howTo: [
       'Adicione seus PDFs.',
       'Arraste para colocar na ordem certa.',
@@ -26,7 +26,7 @@ export const merge: LocalContent = {
       },
       {
         question: 'Posso juntar PDFs protegidos com senha?',
-        answer: 'Sim, se você souber a senha. O arquivo unido fica sem nenhuma.',
+        answer: 'Sim, se você souber a senha. O arquivo unido não tem nenhuma.',
       },
       {
         question: 'Marcadores, links e campos de formulário continuam lá?',
@@ -35,14 +35,14 @@ export const merge: LocalContent = {
       },
     ],
     goodToKnow: [
-      'Os anexos e as propriedades do documento (título, autor) não passam para o arquivo unido.',
+      'Os anexos e as propriedades do documento (título, autor) não são mantidos no arquivo unido.',
       'Se dois arquivos têm um campo de formulário com o mesmo nome, o segundo ganha outro nome, para que os dois guardem seu valor.',
       'Um arquivo que abre sem senha é unido normalmente, mesmo que tivesse limites para imprimir ou copiar.',
       'Não dá para adicionar mais de 500 MB no total.',
     ],
   },
   name: 'Juntar PDF',
-  summary: 'Junta vários PDFs em um só arquivo.',
+  summary: 'Junte vários PDFs em um só arquivo.',
   keywords: [
     'unir pdf',
     'mesclar pdf',

@@ -49,15 +49,15 @@ function at100kb(): OwnText {
     '100 KB',
     'Komprimieren Sie eine PDF auf höchstens 100 KB, für Formulare mit strenger Grenze. Meist ist Platz für eine gescannte Seite oder einen Brief. Kostenlos.',
     [
-      `10 getippte Seiten hatten ${at.fits('typed', 10)} und passten unverändert. 50 Seiten kamen allein mit Buchstaben und Schriften auf ${at.misses('typed', 50)}, und die schrumpfen nicht.`,
-      `Eine Seite passt gerade so: ${at.fits('scan', 1)} bei ${at.dpi('scan', 1)} dpi, weich, aber lesbar. Zwei Seiten endeten bei ${at.misses('scan', 2)}.`,
+      `10 getippte Seiten hatten ${at.fits('typed', 10)} und passten unverändert. 50 Seiten brauchten allein für Buchstaben und Schriften ${at.misses('typed', 50)}, und die schrumpfen nicht.`,
+      `Eine Seite passt gerade so: ${at.fits('scan', 1)} bei ${at.dpi('scan', 1)} dpi, etwas unscharf, aber lesbar. Zwei Seiten endeten bei ${at.misses('scan', 2)}.`,
       `Ein Foto passt mit ${at.dpi('photos', 1)} dpi, zwei mit ${at.dpi('photos', 2)}. Fünf passten nicht: Sie endeten bei ${at.misses('photos', 5)}.`,
     ],
     { text: 'Zwei gescannte Seiten? Beide passen in die nächste Größe: {page}', variant: '200kb' },
     [
       [
         'Warum bleibt mein Scan mit zwei Seiten über 100 KB?',
-        `Eine gescannte Seite ist ein großes Bild. Unsere brauchte selbst in der niedrigsten Auflösung etwa ${at.leastPage('scan')}. Nehmen Sie eine Seite heraus, oder scannen Sie neu in Schwarz-Weiß.`,
+        `Eine gescannte Seite ist ein großes Bild. Unsere brauchte selbst in der niedrigsten Auflösung etwa ${at.leastPage('scan')}. Entfernen Sie eine Seite, oder scannen Sie neu in Schwarz-Weiß.`,
       ],
       [
         'Kann man einen so kleinen Scan noch lesen?',
@@ -93,7 +93,7 @@ function at200kb(): OwnText {
         'Schicken Sie nur die verlangten Seiten, verteilen Sie sie auf zwei Dateien, oder scannen Sie sie neu in Schwarz-Weiß.',
       ],
     ],
-    'Jede weitere Seite bringt ihr Papier mit in die Datei, und das braucht mehr Platz als die Wörter.',
+    'Mit jeder Seite wird auch ihr Papier gespeichert, und das braucht mehr Platz als die Wörter.',
     `Bilder sinken nie unter ${at.dpi('scan', 2)} dpi. Ein langer Scan kann also über der Grenze bleiben.`,
   );
 }
@@ -105,7 +105,7 @@ function at300kb(): OwnText {
     'Ein Formular nimmt nur 300 KB an? So klein wird Ihre PDF hier, und ein bis zwei gescannte Seiten bleiben meist gut lesbar. Kostenlos.',
     [
       `Briefe, Verträge und Berichte passen unverändert: 50 Seiten brauchten ${at.fits('typed', 50)}. 200 Seiten blieben bei ${at.misses('typed', 200)}.`,
-      `Eine Seite kommt mit ${at.dpi('scan', 1)} dpi dem Papier nahe, zwei teilen sich den Platz mit ${at.dpi('scan', 2)}. Bei etwa ${at.most('scan')} Seiten ist Schluss.`,
+      `Eine Seite sieht mit ${at.dpi('scan', 1)} dpi fast aus wie auf Papier, zwei teilen sich den Platz mit ${at.dpi('scan', 2)}. Die Grenze liegt bei etwa ${at.most('scan')} Seiten.`,
       `Zwei Fotos behalten ${at.dpi('photos', 2)} dpi, fünf ${at.dpi('photos', 5)}. Zehn sind mit ${at.misses('photos', 10)} zu viel.`,
     ],
     { text: 'Fünf gescannte Seiten passen in die nächste Größe: {page}', variant: '500kb' },
@@ -157,7 +157,7 @@ function at1mb(): OwnText {
     'Für mehrere Dokumente in einem: Komprimieren Sie eine PDF auf höchstens 1 MB. Etwa fünf gescannte Seiten bleiben am Bildschirm meist klar. Kostenlos.',
     [
       `Selten ein Problem: 200 Seiten brauchten weniger als die Hälfte. Erst 1.000 Seiten reiner Text lagen mit ${at.misses('typed', 1000)} darüber.`,
-      `Eine Seite behält ${at.dpi('scan', 1)} dpi, fünf behalten ${at.dpi('scan', 5)} und sind am Bildschirm klar, zehn werden mit ${at.dpi('scan', 10)} weich. Zwanzig endeten bei ${at.misses('scan', 20)}.`,
+      `Eine Seite behält ${at.dpi('scan', 1)} dpi, fünf behalten ${at.dpi('scan', 5)} und sind am Bildschirm klar, zehn werden mit ${at.dpi('scan', 10)} unscharf. Zwanzig endeten bei ${at.misses('scan', 20)}.`,
       `Fünf Fotos mit ${at.dpi('photos', 5)} dpi, zehn mit ${at.dpi('photos', 10)} oder zwanzig mit ${at.dpi('photos', 20)}.`,
     ],
     {
@@ -195,14 +195,14 @@ function at2mb(): OwnText {
     [
       [
         'Verliert mein Scan bei 2 MB an Qualität?',
-        `Nicht, wenn er schon darunter liegt: Unsere einzelne Seite hatte ${at.before('scan', 1)} und kam unverändert zurück. Fünf Seiten sinken auf ${at.dpi('scan', 5)} dpi, was sich noch gut druckt.`,
+        `Nicht, wenn er schon darunter liegt: Unsere einzelne Seite hatte ${at.before('scan', 1)} und blieb unverändert. Fünf Seiten sinken auf ${at.dpi('scan', 5)} dpi und lassen sich noch gut drucken.`,
       ],
       [
         'Wie viele gescannte Seiten passen in 2 MB?',
-        `Etwa ${at.most('scan')} in Farbe, in der niedrigsten Auflösung. Bei weniger Seiten behält jede mehr Einzelheiten.`,
+        `Etwa ${at.most('scan')} in Farbe, in der niedrigsten Auflösung. Bei weniger Seiten behält jede mehr Details.`,
       ],
     ],
-    'Teilen Sie einen langen Scan in zwei PDF-Dateien und schicken Sie beide. So behält jede Seite mehr Einzelheiten.',
+    'Teilen Sie einen langen Scan in zwei PDF-Dateien und schicken Sie beide. So behält jede Seite mehr Details.',
   );
 }
 
@@ -217,7 +217,7 @@ function at3mb(): OwnText {
       `Für kleine Schrift genügen die ${at.dpi('scan', 10)} dpi, die zehn Seiten bekommen. Bei zwanzig sind es ${at.dpi('scan', 20)}, bei fünf ${at.dpi('scan', 5)}.`,
       `Mit ${at.dpi('photos', 5)} dpi bei fünf Fotos und ${at.dpi('photos', 10)} bei zehn sehen sie am Bildschirm und auf Papier gut aus. Für zwanzig reicht es zu ${at.dpi('photos', 20)}.`,
     ],
-    { text: 'Zwanzig gescannte Seiten behalten hier viel mehr: {page}', variant: '5mb' },
+    { text: 'Zwanzig gescannte Seiten behalten hier viel mehr Details: {page}', variant: '5mb' },
     [
       [
         'Lohnen sich 3 MB gegenüber 2 MB?',
@@ -225,7 +225,7 @@ function at3mb(): OwnText {
       ],
       [
         'Wie viele gescannte Blätter passen in 3 MB?',
-        `Zwanzig in Farbe kamen auf ${at.fits('scan', 20)}. Schluss ist bei etwa ${at.most('scan')}, dort verliert Text seine Kanten.`,
+        `Zwanzig in Farbe kamen auf ${at.fits('scan', 20)}. Die Grenze liegt bei etwa ${at.most('scan')}, dort wird Text unscharf.`,
       ],
     ],
     'Sie scannen beidseitig? Lassen Sie leere Rückseiten weg, denn jede zählt als ganze Seite.',
@@ -239,7 +239,7 @@ function at5mb(): OwnText {
     'Unter 5 MB lässt sich eine PDF gut mailen oder in ein Portal laden. Zehn gescannte Seiten sehen danach meist fast gleich aus. Kostenlos, ohne Anmeldung.',
     [
       'Nichts zu tun: 1.000 Seiten Text füllten weniger als die Hälfte. Ist eine getippte Datei größer, enthält sie Bilder.',
-      `Fünf Seiten behalten ${at.dpi('scan', 5)} dpi, zehn ${at.dpi('scan', 10)} und zwanzig ${at.dpi('scan', 20)}. Alle lesen sich gut, und bis zu zehn drucken gut.`,
+      `Fünf Seiten behalten ${at.dpi('scan', 5)} dpi, zehn ${at.dpi('scan', 10)} und zwanzig ${at.dpi('scan', 20)}. Alle sind gut lesbar, und bis zu zehn lassen sich gut drucken.`,
       `Zehn Fotos behalten ${at.dpi('photos', 10)} dpi, genug für ein gedrucktes Album. Zwanzig behalten ${at.dpi('photos', 20)}.`,
     ],
     {
@@ -268,14 +268,14 @@ function at10mb(): OwnText {
     'Lange Scans und Fotoalben sind oft zu groß zum Verschicken. Bringen Sie die PDF auf höchstens 10 MB, in der besten Qualität, die passt. Kostenlos.',
     [
       'Text allein wird nie so groß. Eine getippte Datei über 10 MB steckt voller Bilder, und die lassen sich verkleinern.',
-      `Zehn Seiten mit ${at.dpi('scan', 10)} dpi sind vom Original kaum zu unterscheiden, dreißig behalten gut lesbare ${at.dpi('scan', 30)}. Schluss ist bei etwa ${at.most('scan')} Seiten.`,
+      `Zehn Seiten mit ${at.dpi('scan', 10)} dpi sind vom Original kaum zu unterscheiden, dreißig behalten gut lesbare ${at.dpi('scan', 30)}. Die Grenze liegt bei etwa ${at.most('scan')} Seiten.`,
       `Zehn Fotos behalten ${at.dpi('photos', 10)} dpi. Dreißig gingen von ${at.before('photos', 30)} auf unter 10 MB, mit ${at.dpi('photos', 30)} dpi.`,
     ],
-    { text: 'Ihre Grenze liegt höher? Auf der Hauptseite geht jede Größe: {page}' },
+    { text: 'Ihre Grenze liegt höher? Auf der Hauptseite geben Sie jede Größe ein: {page}' },
     [
       [
         'Warum wird mein Anhang abgelehnt, obwohl er unter 10 MB hat?',
-        'Eine E-Mail macht Anhänge unterwegs größer. Eine Datei knapp unter der Grenze kann also darüber landen. Mit 5 MB sind Sie auf der sicheren Seite.',
+        'Eine E-Mail macht Anhänge unterwegs größer. Eine Datei knapp unter der Grenze kann also darüber landen. Bleiben Sie am besten unter 5 MB.',
       ],
       [
         'Soll ich die 10 MB ausnutzen, wenn ich darf?',

@@ -6,8 +6,7 @@ export const merge: LocalContent = {
     description:
       'Merge PDF files and combine PDFs into one, in any order. Free, no sign-up, and nothing is uploaded: it all runs in your browser.',
     h1: 'Merge PDF files',
-    intro:
-      'Combine PDFs into one file, in any order. Everything runs in your browser, so nothing is uploaded.',
+    intro: 'Combine PDFs into one file, in any order. Bookmarks, links and form fields are kept.',
     howTo: [
       'Add your PDFs.',
       'Drag them into the order you want.',
@@ -26,7 +25,7 @@ export const merge: LocalContent = {
       },
       {
         question: 'Can I merge password-protected PDFs?',
-        answer: 'Yes, if you know the password. The merged file comes out without one.',
+        answer: 'Yes, if you know the password. The merged file has none.',
       },
       {
         question: 'Do bookmarks, links and form fields survive?',
@@ -42,7 +41,7 @@ export const merge: LocalContent = {
     ],
   },
   name: 'Merge PDFs',
-  summary: 'Combine several PDFs into one file.',
+  summary: 'Combine PDFs into one file.',
   keywords: [
     'combine',
     'join',

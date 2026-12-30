@@ -7,7 +7,7 @@ export const compressImage: LocalContent = {
       'Compress images without changing their width and height. Pick a quality and compare file sizes before and after. Free, nothing uploaded.',
     h1: 'Compress an image',
     intro:
-      'Make photos small enough for email or a website. Pick a quality: the file shrinks, and the image keeps all its pixels. Nothing is uploaded.',
+      'Make photos small enough for email or a website. You choose the quality, and the width and height stay the same.',
     howTo: [
       'Add one or more images.',
       'Pick a quality. Balanced is a good start.',

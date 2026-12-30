@@ -7,7 +7,7 @@ export const watermark: LocalContent = {
       'Añade una marca de agua a un PDF, con texto o imagen, y mírala antes de guardar. Ajusta tamaño, ángulo y opacidad. Gratis y sin registro.',
     h1: 'Añadir una marca de agua a un PDF',
     intro:
-      'Marca un PDF con “Borrador”, “Confidencial”, tu nombre o tu logo. Ajusta la posición, el tamaño, el ángulo y la opacidad, y míralo en la página mientras lo haces.',
+      'Pon una palabra como “Borrador” o “Confidencial”, tu nombre o tu logo en las páginas. Ves el resultado mientras ajustas la posición, el tamaño y la opacidad.',
     howTo: [
       'Escribe tu texto o elige una imagen.',
       'Ajusta posición, tamaño y opacidad. Selecciona páginas para marcar solo algunas.',
@@ -33,7 +33,7 @@ export const watermark: LocalContent = {
     ],
     goodToKnow: [
       'El texto puede llevar tildes, ñ y también letras árabes, griegas o cirílicas.',
-      'La marca es texto de verdad. Aparece en las búsquedas y puede salir al copiar el texto.',
+      'La marca es texto de verdad. Aparece en las búsquedas y puede aparecer al copiar el texto.',
       'Para que nadie abra el archivo sin permiso, protégelo además con una contraseña.',
       'Ponla debajo de la página para leer bien el texto, o encima para cubrir también las imágenes.',
       'Las páginas conservan su texto, sus enlaces y su calidad.',

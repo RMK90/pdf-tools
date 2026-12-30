@@ -11,7 +11,7 @@ const noise = (size: number, seed = 7) => {
     Uint8Array.from({ length: size }, () => (state = (state * 48_271) % 2_147_483_647) & 255),
   ]);
 };
-const around = { password: undefined, inner: undefined };
+const around = { isLocked: false, inner: undefined };
 
 /** A file that gets down to "least" and no further, and always to exactly what is asked of it. */
 const file = (name: string, size: number, least = size): Weighed => ({
@@ -32,15 +32,12 @@ describe('what a ZIP weighs', () => {
   ];
   test.each([
     [undefined, undefined],
-    ['strong', undefined],
-    ['weak', undefined],
-    ['strong', 'inside.zip'],
-    ['weak', 'inside.zip'],
-  ] as const)('is known before it is written: %s, %s', async (password, inner) => {
-    const lock = password === undefined ? undefined : { kind: password, text: 'x' };
-    const answer = await answerZip({ pack: files, password: lock, inner }, () => undefined);
+    ['sesame', undefined],
+    ['sesame', 'inside.zip'],
+  ])('is known before it is written: %s, %s', async (password, inner) => {
+    const answer = await answerZip({ pack: files, password, inner }, () => undefined);
     if (!('packed' in answer)) throw new Error('Nothing was packed');
-    const said = { password, inner };
+    const said = { isLocked: password !== undefined, inner };
     const known = files.reduce(
       (sum, one) => sum + weightOf(one, one.file.size, said),
       shellOf(said),

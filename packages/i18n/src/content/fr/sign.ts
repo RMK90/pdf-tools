@@ -7,7 +7,7 @@ export const sign: LocalContent = {
       'Signez un PDF en ligne : dessinez votre signature, tapez-la ou ajoutez-en une image, avec la date si besoin. Gratuit et sans inscription.',
     h1: 'Signer un PDF',
     intro:
-      "Dessinez votre signature, tapez votre nom ou utilisez une photo de votre signature sur papier. C'est une signature visuelle, comme à l'encre, et non une signature avec certificat.",
+      "Dessinez votre signature, tapez votre nom ou ajoutez une photo de votre signature. Elle est visuelle, comme à l'encre sur du papier, et n'a pas de certificat.",
     howTo: [
       'Dessinez ou tapez votre signature, ou ajoutez-en une image.',
       'Faites-la glisser à sa place et ajustez sa taille. Ajoutez la date si besoin.',
@@ -27,7 +27,7 @@ export const sign: LocalContent = {
       {
         question: 'Comment utiliser une photo de ma signature ?',
         answer:
-          "Signez au stylo foncé sur du papier blanc et prenez la photo en bonne lumière. Le papier peut être enlevé : seule l'encre reste visible.",
+          "Signez au stylo foncé sur du papier blanc et prenez la photo en bonne lumière. Le fond peut être supprimé : seule l'encre reste visible.",
       },
       {
         question: 'Mon fichier ou ma signature sont-ils envoyés sur un serveur ?',
@@ -38,13 +38,13 @@ export const sign: LocalContent = {
     goodToKnow: [
       "Votre nom peut contenir des accents, un ç ou un œ. Il n'y a qu'un style d'écriture.",
       'La signature devient une partie de la page. Elle ne se déplace pas comme un commentaire, mais un éditeur de PDF pourrait encore la changer.',
-      "Une signature avec certificat déjà présente n'est plus valable. Ajoutez d'abord la visuelle et signez avec le certificat en dernier.",
+      "Une signature avec certificat déjà présente n'est plus valable. Ajoutez d'abord la signature visuelle, puis signez avec le certificat.",
       'Si un certificat est exigé, passez par un service qui en délivre.',
       "Le document est un formulaire ? Remplissez-le d'abord et signez-le en dernier.",
     ],
   },
   name: 'Signer un PDF',
-  summary: 'Dessinez, tapez ou ajoutez votre signature.',
+  summary: 'Dessinez ou tapez votre signature sur un PDF.',
   keywords: [
     'signature',
     'paraphe',

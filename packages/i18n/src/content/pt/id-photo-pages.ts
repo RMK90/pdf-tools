@@ -7,9 +7,9 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
     description:
       'Foto 3x4 feita em casa: recorte sua foto no tamanho certo, no celular ou no computador, e imprima várias na mesma folha. Grátis, sem enviar a foto.',
     h1: 'Fazer uma foto 3x4',
-    summary: 'Para documentos, vistos e formulários, em milímetros ou pixels exatos.',
+    summary: 'Recorte uma foto para documento, passaporte ou visto.',
     intro:
-      'Adicione uma foto, mova a moldura e salve sua foto 3x4 digital em 354 × 472 pixels. Também dá para recortar foto 5x7, 35 × 45 mm e os tamanhos de {countries} países e regiões.',
+      'Mova a moldura e salve sua foto em 3 × 4 cm, que são 354 × 472 pixels. Também há os tamanhos para documentos de {countries} países e regiões.',
     howTo: [
       'Adicione uma foto. O tamanho 3 × 4 cm já está escolhido.',
       'Mova a moldura até a cabeça e os ombros.',
@@ -47,7 +47,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
     },
     faq: [
       {
-        question: 'Posso usar a foto 3x4 no passaporte brasileiro?',
+        question: 'A foto 3x4 digital serve para o passaporte brasileiro?',
         answer:
           'Não. A Polícia Federal tira a foto na hora do atendimento. A 3x4 é para as muitas outras fichas e carteirinhas.',
       },
@@ -64,7 +64,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
       {
         question: 'Como imprimo várias 3x4 na mesma folha?',
         answer:
-          'Abra “Folha para imprimir” embaixo do resultado e escolha 10 × 15 cm ou A4. Imprima em 100%, senão as fotos saem menores.',
+          'Abra “Folha para imprimir” embaixo do resultado e escolha 10 × 15 cm ou A4. Imprima em 100%, senão as fotos ficam menores.',
       },
       {
         question: 'Minha foto é enviada para algum servidor?',
@@ -83,7 +83,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
       'Tamanho da foto do visto americano: 5x5 cm, ou 600 × 600 pixels no formulário. Recorte a sua com linhas para a cabeça e até 240 KB, grátis.',
     h1: 'Recortar uma foto para o visto americano',
     intro:
-      'A foto do visto americano é quadrada: 2 × 2 polegadas, que todo mundo chama de 5x5. Adicione a sua, coloque a cabeça entre as linhas e salve para papel ou para o DS-160.',
+      'Recorte sua foto em 2 × 2 polegadas (5x5 cm) para papel, ou em 600 × 600 pixels para o formulário DS-160. Duas linhas mostram o tamanho que a cabeça deve ter.',
     howTo: [
       'Adicione uma foto com fundo branco.',
       'Deixe a cabeça entre as duas linhas.',
@@ -120,7 +120,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
     },
     faq: [
       {
-        question: 'O consulado recebe uma foto que eu mesmo tirei?',
+        question: 'Posso levar ao consulado uma foto que eu mesmo tirei?',
         answer:
           'O consulado decide sobre cada foto. Esta página só acerta o tamanho, os pixels e o peso do arquivo. Ela não avalia o rosto nem o fundo.',
       },
@@ -132,7 +132,7 @@ export const idPhotoPages: Readonly<Record<string, PageContent>> = {
       {
         question: 'E se o formulário recusar o arquivo?',
         answer:
-          'Escolha “Visto, pedido on-line” na lista de documentos. A foto sai com 600 × 600 pixels e no máximo 240 KB.',
+          'Escolha “Visto, pedido on-line” na lista de documentos. A foto fica com 600 × 600 pixels e no máximo 240 KB.',
       },
       {
         question: 'A foto do visto é enviada para algum servidor?',

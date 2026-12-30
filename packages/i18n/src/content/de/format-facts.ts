@@ -4,7 +4,7 @@ import { formatOf, pagePicture, photoText } from '../measured/index.ts';
 const names = {
   size: 'Dateigröße',
   quality: 'Qualität',
-  clear: 'Durchsichtige Stellen',
+  clear: 'Transparente Bereiche',
   when: 'Geeignet für',
 } as const;
 
@@ -55,7 +55,7 @@ const page = (kind: 'typed' | 'scan', format: 'jpg' | 'png', dpi: 72 | 150 | 300
 /** Pictures into a PDF, by the id of the variant. */
 export const picturesToPdfFacts: Readonly<Record<'jpg' | 'png' | 'webp', OwnText>> = {
   jpg: own(
-    'Wandeln Sie JPG ohne Qualitätsverlust in PDF um. Mehrere Fotos kommen in eine Datei, in Ihrer Reihenfolge. Kostenlos, ohne Anmeldung, ohne Hochladen.',
+    'Wandeln Sie JPG ohne Qualitätsverlust in PDF um. Mehrere Fotos passen in eine Datei, in Ihrer Reihenfolge. Kostenlos, ohne Anmeldung, ohne Hochladen.',
     'JPG in einer PDF',
     photoNote,
     [
@@ -83,19 +83,19 @@ export const picturesToPdfFacts: Readonly<Record<'jpg' | 'png' | 'webp', OwnText
     ],
     [
       'Fotos stehen richtig herum, egal wie Sie das Smartphone gehalten haben.',
-      'Ort, Datum und Kameradaten kommen nicht in die PDF.',
+      'Ort, Datum und Kameradaten werden nicht in die PDF übernommen.',
       'JPG, PNG und andere Formate können in dieselbe PDF.',
     ],
   ),
   png: own(
-    'PNG in PDF umwandeln, und jeder Pixel und jede durchsichtige Stelle bleibt. Mehrere Bilder in einer Datei, in Ihrer Reihenfolge. Kostenlos.',
+    'PNG in PDF umwandeln, und jeder Pixel und die Transparenz bleiben erhalten. Mehrere Bilder in einer Datei, in Ihrer Reihenfolge. Kostenlos.',
     'PNG in einer PDF',
     photoNote,
     [
       `Groß bei Fotos: Unseres hatte ${photo.png.file} als PNG und ${photo.png.pdf} in der PDF, aber ${photo.jpg.file} als JPG. Screenshots und schlichte Zeichnungen bleiben klein.`,
       'Jeder Pixel bleibt genau erhalten, dünne Linien und Buchstaben sind also sauber.',
-      'Sie bleiben durchsichtig. Auf einer leeren Seite sehen Sie dort Weiß.',
-      'Screenshots, Diagramme, Logos und Unterschriften mit durchsichtigem Hintergrund.',
+      'Sie bleiben transparent. Auf einer leeren Seite sehen Sie dort Weiß.',
+      'Screenshots, Diagramme, Logos und Unterschriften mit transparentem Hintergrund.',
     ],
     { text: 'Bei Fotos ergibt dieses Format viel kleinere Dateien: {page}', variant: 'jpg' },
     [
@@ -111,7 +111,7 @@ export const picturesToPdfFacts: Readonly<Record<'jpg' | 'png' | 'webp', OwnText
       imagesUploaded,
     ],
     [
-      'Durchsichtige Stellen eines Logos oder einer Unterschrift bleiben auch in der PDF durchsichtig.',
+      'Transparente Bereiche eines Logos oder einer Unterschrift bleiben auch in der PDF transparent.',
       'Sie können PNG mit JPG, WebP, GIF und BMP in einer PDF mischen.',
     ],
   ),
@@ -122,11 +122,11 @@ export const picturesToPdfFacts: Readonly<Record<'jpg' | 'png' | 'webp', OwnText
     [
       `Die PDF wird größer als das Bild: Aus einem WebP mit ${photo.webp.file} wurde eine PDF mit ${photo.webp.pdf}, denn eine PDF kann WebP selbst nicht enthalten.`,
       'Fotos werden als JPG in hoher Qualität neu gespeichert, einen Unterschied sollten Sie nicht sehen. Ein verlustfreies WebP behält jeden Pixel.',
-      'Sie bleiben durchsichtig.',
+      'Sie bleiben transparent.',
       'Bilder von einer Website, für jemanden, der eine Datei braucht, die sich überall öffnet.',
     ],
     {
-      text: 'Haben Sie dasselbe Bild in diesem Format? Nehmen Sie es, denn es kommt unverändert hinein: {page}',
+      text: 'Haben Sie dasselbe Bild in diesem Format? Nehmen Sie es, denn es wird unverändert eingefügt: {page}',
       variant: 'jpg',
     },
     [
@@ -158,7 +158,7 @@ export const pdfToPicturesFacts: Readonly<Record<'jpg' | 'png', OwnText>> = {
     pageNote,
     [
       `Eine gescannte Seite hatte bei 150 dpi ${page('scan', 'jpg', 150).size}, als PNG dagegen ${page('scan', 'png', 150).size}. Eine getippte hatte ${page('typed', 'jpg', 150).size}, als PNG ${page('typed', 'png', 150).size}.`,
-      'Hoch, aber nicht exakt. Stark vergrößert sehen Sie schwache Spuren um die Buchstaben.',
+      'Hoch, aber nicht exakt. Stark vergrößert sehen Sie leichte Bildfehler um die Buchstaben.',
       'Keine. Seiten bekommen einen weißen Hintergrund.',
       'Seiten mit Fotos, Scans, und Chats oder Websites, die keine PDF annehmen.',
     ],
@@ -179,7 +179,7 @@ export const pdfToPicturesFacts: Readonly<Record<'jpg' | 'png', OwnText>> = {
       fileUploaded,
     ],
     [
-      'Eine Seite ergibt ein JPG. Mehrere kommen als ZIP, nummeriert nach Seiten.',
+      'Eine Seite ergibt ein JPG. Mehrere bekommen Sie als ZIP, nummeriert nach Seiten.',
       'Links, Formularfelder und durchsuchbarer Text gehören nicht zu einem Bild.',
     ],
   ),
@@ -207,7 +207,7 @@ export const pdfToPicturesFacts: Readonly<Record<'jpg' | 'png', OwnText>> = {
     ],
     [
       'Buchstaben werden in der gewählten Auflösung neu gezeichnet. Getippter Text ist also in jeder scharf.',
-      'Eine Seite ergibt ein PNG. Mehrere kommen als ZIP.',
+      'Eine Seite ergibt ein PNG. Mehrere bekommen Sie als ZIP.',
     ],
   ),
 };

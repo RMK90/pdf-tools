@@ -5,10 +5,10 @@ export const pageNumbers: LocalContent = {
   page: {
     title: "Numéroter les pages d'un PDF gratuit en ligne",
     description:
-      "Numérotez les pages d'un PDF, en haut ou en bas, comme 1, 1 / 9 ou Page 1 sur 9. Gratuit, sans inscription et sans envoyer votre fichier.",
+      "Numérotez les pages d'un PDF, en haut ou en bas, comme 1, 1 / 9 ou Page 1 sur 9. Laissez la couverture sans numéro. Gratuit et sans rien envoyer.",
     h1: "Numéroter les pages d'un PDF",
     intro:
-      "Choisissez la place et le format des numéros, et voyez-les sur la page avant d'enregistrer. Vous pouvez sauter la couverture et commencer à n'importe quel numéro. Rien n'est envoyé sur Internet.",
+      "Choisissez la position et le format des numéros, avec un aperçu sur la page. Vous pouvez sauter la couverture et commencer à n'importe quel numéro.",
     howTo: [
       'Choisissez la position et le format.',
       'Pour sauter la couverture, mettez 2 dans « Première page numérotée ».',
@@ -18,12 +18,12 @@ export const pageNumbers: LocalContent = {
       {
         question: 'Comment laisser la couverture sans numéro ?',
         answer:
-          'Mettez 2 dans « Première page numérotée ». La deuxième page reçoit alors le premier numéro.',
+          'Mettez 2 dans « Première page numérotée ». La deuxième page porte alors le premier numéro.',
       },
       {
-        question: 'Et si les pages ont déjà des numéros ?',
+        question: 'Que se passe-t-il si les pages ont déjà des numéros ?',
         answer:
-          "Les nouveaux s'ajoutent par-dessus et les anciens restent. Ils font partie de la page et ne peuvent pas être enlevés ici.",
+          "Les nouveaux s'ajoutent par-dessus et les anciens restent. Ils font partie de la page et ne peuvent pas être supprimés ici.",
       },
       {
         question: 'Un numéro couvre mon texte. Que faire ?',
@@ -44,7 +44,7 @@ export const pageNumbers: LocalContent = {
     ],
   },
   name: 'Numéroter les pages',
-  summary: 'Ajoute des numéros de page, dans le format voulu.',
+  summary: 'Ajoutez des numéros de page à un PDF.',
   keywords: ['numéro de page', 'numérotation', 'pagination', 'paginer', 'folio', 'compter'],
   labels: {
     start: 'Numéroter les pages',

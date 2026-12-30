@@ -50,17 +50,17 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
     description:
       'Speichern Sie PNG-Bilder als JPG: Fotos werden dabei viel kleiner und öffnen sich überall. Mehrere auf einmal, kostenlos, ohne Hochladen.',
     intro:
-      'Ein Foto als PNG ist um ein Vielfaches größer als nötig. Speichern Sie es als JPG, ein einzelnes Bild oder einen ganzen Ordner.',
+      'Ein Foto als PNG ist um ein Vielfaches größer als nötig. Speichern Sie es als JPG, ein einzelnes Bild oder einen ganzen Ordner auf einmal.',
     howTo: ['Fügen Sie Ihre PNG-Bilder hinzu.', download],
     items: [
       ['Dateigröße', `Unser Foto hatte ${png} als PNG und ${jpg} als JPG.`],
       [
-        'Durchsichtige Stellen',
+        'Transparente Bereiche',
         'Sie werden weiß. Ein Logo ohne Hintergrund bekommt also ein weißes Feld.',
       ],
       [
         'Scharfe Kanten',
-        'Um Buchstaben und dünne Linien können schwache Schlieren entstehen. Lassen Sie Screenshots als PNG.',
+        'Um Buchstaben und dünne Linien können leichte Bildfehler entstehen. Lassen Sie Screenshots als PNG.',
       ],
     ],
     next: { text: 'Lieber umgekehrt? {page}', variant: 'jpg-to-png' },
@@ -84,17 +84,17 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
     description:
       'Speichern Sie JPG-Fotos als PNG, für Programme und Formulare, die nichts anderes annehmen. Auch viele auf einmal, kostenlos und ohne Hochladen.',
     intro:
-      'Manche Programme, Drucker und Spiele verlangen PNG. Hier wandeln Sie Ihr JPG um, ohne dass noch etwas verloren geht. Der Hintergrund wird nicht entfernt.',
+      'Speichern Sie ein JPG als PNG, wenn ein Programm, ein Drucker oder ein Spiel es verlangt. Dabei geht nichts weiter verloren, aber der Hintergrund wird nicht entfernt.',
     howTo: ['Fügen Sie Ihre JPG-Fotos hinzu.', download],
     items: [
       ['Dateigröße', `Sie wächst: Aus ${jpg} als JPG wurden ${png} als PNG.`],
       [
         'Qualität',
-        'Unverändert. PNG behält jeden Pixel des JPG, auch die Schlieren, die es schon hatte.',
+        'Unverändert. PNG behält jeden Pixel des JPG, auch die Bildfehler, die es schon hatte.',
       ],
       [
         'Hintergrund',
-        'Unverändert. PNG kann durchsichtige Stellen haben, beim Umwandeln entstehen aber keine.',
+        'Unverändert. PNG kann transparente Bereiche haben, beim Umwandeln entstehen aber keine.',
       ],
     ],
     next: {
@@ -104,16 +104,16 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
     faq: [
       [
         'Sieht ein JPG als PNG besser aus?',
-        'Nein. Was das JPG verloren hat, kommt nicht zurück. Bearbeiten und speichern Sie das PNG aber neu, geht nichts mehr verloren.',
+        'Nein. Was das JPG verloren hat, ist weg. Bearbeiten und speichern Sie das PNG aber neu, geht nichts mehr verloren.',
       ],
       [
-        'Bekomme ich einen durchsichtigen Hintergrund?',
+        'Bekomme ich einen transparenten Hintergrund?',
         'Nein, Weiß bleibt weiß. Dafür brauchen Sie ein Programm, das das Motiv freistellt.',
       ],
     ],
     goodToKnow: [
       'Ort und Kameradaten im Foto werden entfernt.',
-      'Quer aufgenommene Fotos kommen richtig herum heraus.',
+      'Quer aufgenommene Fotos werden richtig herum gedreht.',
       'Bemängelt ein Formular nur die Dateigröße, komprimieren Sie lieber das JPG. PNG hilft da nicht.',
     ],
   }),
@@ -121,7 +121,7 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
     description:
       'Ein WebP von einer Website, das Ihr Programm nicht öffnet? Machen Sie hier ein JPG daraus, eines oder viele. Kostenlos, und die Dateien bleiben bei Ihnen.',
     intro:
-      'Websites mögen WebP, weil es klein ist, aber ältere Programme, Drucker und Formulare weisen es oft ab. Als JPG öffnet sich dasselbe Bild fast überall.',
+      'WebP-Dateien sind klein, aber ältere Programme, Drucker und Formulare lehnen sie oft ab. Als JPG öffnet sich dasselbe Bild fast überall.',
     howTo: ['Fügen Sie Ihre WebP-Dateien hinzu.', download],
     items: [
       ['Dateigröße', `Unser Testfoto wuchs von ${webp} als WebP auf ${jpg} als JPG.`],
@@ -135,35 +135,35 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
       ],
     ],
     next: {
-      text: 'Für ein Logo oder eine Zeichnung mit durchsichtigen Stellen: {page}',
+      text: 'Für ein Logo oder eine Zeichnung mit Transparenz: {page}',
       variant: 'webp-to-png',
     },
     faq: [
       [
         'Warum enden Bilder von Websites auf .webp?',
-        'Die Website schickt dieses Format, damit ihre Seiten schneller laden, und Ihr Browser speichert, was er bekommt. Mit dem Bild ist alles in Ordnung.',
+        'Die Website schickt dieses Format, damit ihre Seiten schneller laden, und Ihr Browser speichert, was er bekommt. Das Bild ist in Ordnung.',
       ],
       [
         'Kann ich die Datei nicht in .jpg umbenennen?',
-        'Nein. Der Name ändert sich, der Inhalt aber nicht, und manche Programme weisen sie weiter ab.',
+        'Nein. Der Name ändert sich, der Inhalt aber nicht, und manche Programme lehnen sie weiterhin ab.',
       ],
     ],
     goodToKnow: [
-      'Durchsichtige Stellen werden weiß.',
+      'Transparente Bereiche werden weiß.',
       'Ort und Kameradaten werden entfernt, falls es welche gibt.',
       'Für ein Dokument müssen Sie nicht erst umwandeln: WebP kann direkt in eine PDF.',
     ],
   }),
   'webp-to-png': pageOf('WebP', 'PNG', {
     description:
-      'WebP als PNG speichern und durchsichtige Stellen behalten, für Logos, Sticker und Zeichnungen. Beliebig viele Dateien, kostenlos, ohne Hochladen.',
+      'WebP als PNG speichern und transparente Bereiche behalten, für Logos, Sticker und Zeichnungen. Beliebig viele Dateien, kostenlos, ohne Hochladen.',
     intro:
-      'PNG ist die sichere Wahl für ein Logo, einen Sticker oder eine Zeichnung: Durchsichtiges bleibt durchsichtig, Kanten bleiben sauber. Der Hintergrund eines Fotos wird nicht entfernt.',
+      'Speichern Sie ein Logo, einen Sticker oder eine Zeichnung als PNG: Transparente Bereiche bleiben transparent und Kanten sauber. Der Hintergrund eines Fotos wird nicht entfernt.',
     howTo: ['Fügen Sie Ihre WebP-Bilder hinzu.', download],
     items: [
       [
-        'Durchsichtige Stellen',
-        'Sie bleiben durchsichtig. Ein deckender Hintergrund bleibt ebenfalls.',
+        'Transparente Bereiche',
+        'Sie bleiben transparent. Ein deckender Hintergrund bleibt ebenfalls.',
       ],
       ['Qualität', 'Jeder Pixel, den Sie im WebP sehen, ist auch im PNG.'],
       [
@@ -186,7 +186,7 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
       ],
     ],
     goodToKnow: [
-      'Hatte das WebP schon Schlieren vom Komprimieren, sind sie auch im PNG.',
+      'Hatte das WebP schon Bildfehler vom Komprimieren, sind sie auch im PNG.',
       'Ältere Büroprogramme öffnen PNG, aber kein WebP.',
       'Für eine Website behalten Sie das WebP. Es lädt schneller.',
       'Ort und Kameradaten werden entfernt, falls es welche gibt.',
@@ -196,7 +196,7 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
     description:
       'JFIF wird hier ganz ohne Verlust zu JPG: Es ist dieselbe Art Bild mit einer anderen Endung. Auch viele auf einmal, kostenlos und ohne Hochladen.',
     intro:
-      'Windows speichert Bilder aus dem Internet manchmal mit der Endung .jfif, und Formulare weisen sie ab. Innen sind es normale JPG-Dateien. Geben Sie ihnen die Endung, die jeder kennt.',
+      'Windows speichert Bilder aus dem Internet manchmal mit der Endung .jfif, und Formulare lehnen sie ab. Es sind normale JPG-Dateien, nur die Endung muss sich ändern.',
     howTo: [
       'Fügen Sie die JFIF-Dateien hinzu.',
       'Klicken Sie auf „Bilder umwandeln“. Einzustellen gibt es nichts.',
@@ -206,7 +206,7 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
       ['Was es kostet', 'Nichts. Kein Pixel ändert sich, und die Datei bleibt genau gleich groß.'],
       [
         'Was darin bleibt',
-        'Alles, auch Ort und Datum, falls die Datei sie hat. Wer sie loswerden will, ändert die Bildgröße.',
+        'Alles, auch Ort und Datum, falls die Datei sie hat. Um beides zu entfernen, ändern Sie die Bildgröße.',
       ],
     ],
     next: { text: 'Für andere Formate nehmen Sie die Hauptseite: {page}' },

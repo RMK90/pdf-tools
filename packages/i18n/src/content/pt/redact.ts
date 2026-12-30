@@ -7,17 +7,17 @@ export const redact: LocalContent = {
       'Tarje textos, nomes e imagens de um PDF. O que fica debaixo de uma tarja é removido do arquivo, não só coberto. Grátis e sem enviar nada.',
     h1: 'Tarjar um PDF',
     intro:
-      'Desenhe tarjas sobre o que ninguém deve ler. Tudo o que está embaixo é removido para sempre, não só escondido, e o resultado é conferido antes de chegar a você.',
+      'Desenhe tarjas sobre o que ninguém deve ler. Tudo o que está embaixo é removido, não só coberto, e o resultado é conferido antes de chegar a você.',
     howTo: [
-      'Desenhe tarjas sobre o que deve sair, um pouco mais largas que as palavras.',
+      'Desenhe tarjas sobre o que quer remover, um pouco mais largas que as palavras.',
       'Clique em Tarjar PDF e confira as páginas e as palavras repetidas.',
       'Baixe o resultado e guarde o original em um lugar privado.',
     ],
     faq: [
       {
-        question: 'O texto some de verdade?',
+        question: 'O texto é mesmo removido do PDF?',
         answer:
-          'Sim. Para ocultar texto em um PDF, muitos programas só o cobrem. Aqui ele é removido, e se algo sobrar debaixo de uma tarja, você não recebe arquivo nenhum.',
+          'Sim. Para ocultar texto em um PDF, muitos programas só o cobrem. Aqui ele é removido, e se algo sobrar debaixo de uma tarja, nenhum arquivo é criado.',
       },
       {
         question: 'O mesmo nome é removido em outras páginas?',
@@ -44,14 +44,14 @@ export const redact: LocalContent = {
       },
     ],
     goodToKnow: [
-      'Marcadores, anexos, scripts, propriedades e tags para leitores de tela saem sempre do arquivo todo, porque também podem conter palavras. Ele fica menos acessível.',
-      'As assinaturas digitais são removidas. Um campo de formulário que encosta em uma tarja some inteiro, em todo lugar onde o valor dele aparece.',
-      'Tarjar um documento PDF deve remover o texto: tente selecionar o que está debaixo de uma tarja, e não sai nada.',
-      'Se algo não pode ser removido com segurança, você não recebe arquivo. Converta as páginas para imagens, crie um PDF com elas e tarje esse.',
+      'Marcadores, anexos, scripts, propriedades e tags para leitores de tela também são sempre removidos, porque podem conter as mesmas palavras. O PDF fica menos acessível.',
+      'As assinaturas digitais são removidas. Um campo de formulário que encosta em uma tarja é removido inteiro, em todo lugar onde o valor dele aparece.',
+      'Tarjar um documento PDF deve remover o texto: tente selecionar o que está debaixo de uma tarja, e você não vai conseguir.',
+      'Se algo não pode ser removido com segurança, o arquivo não é criado. Converta as páginas para imagens, crie um PDF com elas e tarje esse.',
     ],
   },
   name: 'Tarjar PDF',
-  summary: 'Remove texto e imagens para sempre, não só cobre.',
+  summary: 'Remova texto e imagens de um PDF para sempre.',
   keywords: [
     'tarjar documento pdf',
     'ocultar texto pdf',

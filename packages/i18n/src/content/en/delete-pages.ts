@@ -7,7 +7,7 @@ export const deletePages: LocalContent = {
       'Delete pages from a PDF and save the rest as a new file. Click the pages to remove, or type their numbers. Free, no sign-up, nothing uploaded.',
     h1: 'Delete pages from a PDF',
     intro:
-      "Remove pages from a PDF by clicking them, and get a new file without them. Your original isn't changed, and nothing is uploaded.",
+      "Click the pages you don't need and save the rest as a new file. Your original isn't changed.",
     howTo: ['Click the pages to delete, or type them: 2, 4-6.', 'Click Delete pages and download.'],
     faq: [
       {
@@ -39,7 +39,7 @@ export const deletePages: LocalContent = {
     ],
   },
   name: 'Delete pages',
-  summary: "Remove the pages you don't need.",
+  summary: 'Remove pages from a PDF.',
   keywords: ['remove', 'erase', 'drop pages', 'take away', 'remove pages from pdf'],
   labels: {
     start: 'Delete pages',

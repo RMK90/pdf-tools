@@ -11,7 +11,7 @@ const howTo: readonly string[] = [
 const variant = (format: string, own: OwnText, line: string): PageContent => ({
   title: `${format} a PDF online gratis - convertir sin registro`,
   h1: `Convertir ${format} a PDF`,
-  intro: `Convierte una o varias imágenes ${format} en un PDF, una por página. ${line} No se sube nada.`,
+  intro: `Convierte una o varias imágenes ${format} en un PDF, una por página. ${line}`,
   howTo,
   ...own,
 });
@@ -23,7 +23,7 @@ export const imagesToPdf: LocalContent = {
       'Convierte imágenes JPG, PNG y WebP en un PDF, una por página y en el orden que quieras. Gratis, sin registro y sin subir tus fotos.',
     h1: 'Convertir imágenes a PDF',
     intro:
-      'Junta varias imágenes en un solo PDF, una por página. Las fotos conservan su calidad y salen derechas. No se sube nada.',
+      'Junta varias imágenes en un solo PDF, una por página. Las fotos conservan su calidad y aparecen derechas.',
     howTo,
     faq: [
       {
@@ -43,14 +43,14 @@ export const imagesToPdf: LocalContent = {
       { question: '¿Se suben mis imágenes?', answer: 'No. El PDF se crea en tu dispositivo.' },
     ],
     goodToKnow: [
-      'La ubicación, la fecha y los datos de la cámara de una foto no pasan al PDF.',
+      'La ubicación, la fecha y los datos de la cámara de una foto no se guardan en el PDF.',
       'Las zonas transparentes siguen así, y de un GIF animado solo se usa el primer fotograma.',
       'Las fotos WebP y HEIC muy grandes pueden perder algo de resolución en un teléfono.',
       'El PDF ocupa más o menos lo mismo que sus imágenes. Comprímelo después si un formulario limita el tamaño.',
     ],
   },
   name: 'Imágenes a PDF',
-  summary: 'Junta fotos e imágenes en un solo PDF.',
+  summary: 'Junta varias imágenes en un solo PDF.',
   keywords: [
     'jpg a pdf',
     'jpeg',
@@ -82,7 +82,11 @@ export const imagesToPdf: LocalContent = {
     },
   },
   variants: {
-    jpg: variant('JPG', picturesToPdfFacts.jpg, 'Las fotos entran sin cambios ni pérdidas.'),
+    jpg: variant(
+      'JPG',
+      picturesToPdfFacts.jpg,
+      'Las fotos se añaden sin cambios ni pérdida de calidad.',
+    ),
     png: variant(
       'PNG',
       picturesToPdfFacts.png,

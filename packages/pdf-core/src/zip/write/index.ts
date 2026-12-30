@@ -1,9 +1,8 @@
 import { Deflate } from 'fflate';
 import { EngineError } from '../../engine.ts';
 import { addToCrc } from './crc.ts';
+import { encrypt, STRENGTH } from './lock.ts';
 import { entryNames } from './names.ts';
-import { encryptStrongly, STRENGTH } from './strong.ts';
-import { encryptWeakly } from './weak.ts';
 
 export interface ZipInput {
   readonly name: string;
@@ -12,14 +11,9 @@ export interface ZipInput {
   readonly modified?: Date;
 }
 
-export interface ZipPassword {
-  /** AES-256, or the old kind that Windows opens by itself. */
-  readonly kind: 'strong' | 'weak';
-  readonly text: string;
-}
-
 export interface ZipSettings {
-  readonly password?: ZipPassword | undefined;
+  /** Locks every file with AES-256, the only kind that is written here (docs/studies/zip-passwords.md). */
+  readonly password?: string | undefined;
   readonly onProgress?: (share: number) => void;
 }
 
@@ -76,23 +70,20 @@ interface PackedFile {
   readonly size: number;
   readonly crc: number;
   readonly isSmaller: boolean;
-  readonly encryption: ZipPassword['kind'] | undefined;
+  readonly isLocked: boolean;
 }
 
 async function pack(
   file: Blob,
-  password: ZipPassword | undefined,
+  password: string | undefined,
   onBytes: (bytes: number) => void,
 ): Promise<PackedFile> {
   const { pieces, size, crc, isSmaller } = await squeeze(file, onBytes);
-  if (password === undefined) return { pieces, size, crc, isSmaller, encryption: undefined };
-  const { kind, text } = password;
+  if (password === undefined) return { pieces, size, crc, isSmaller, isLocked: false };
   const bytes = new Uint8Array(await new Blob([...pieces]).arrayBuffer());
-  const encrypted =
-    kind === 'strong' ? await encryptStrongly(text, bytes) : [encryptWeakly(text, bytes, crc)];
-  const locked = (encrypted as Uint8Array<ArrayBuffer>[]).flatMap(inParts);
+  const locked = (await encrypt(password, bytes)).flatMap(inParts);
   const lockedSize = locked.reduce((sum, { size: own }) => sum + own, 0);
-  return { pieces: locked, size: lockedSize, crc, isSmaller, encryption: kind };
+  return { pieces: locked, size: lockedSize, crc, isSmaller, isLocked: true };
 }
 
 /** Safari copies the bytes of a Blob on the thread of the page, also those that a worker makes. */
@@ -157,20 +148,18 @@ async function squeeze(file: Blob, onBytes: (bytes: number) => void) {
 function headers(
   name: string,
   size: number,
-  { size: packedSize, crc, isSmaller, encryption }: PackedFile,
+  { size: packedSize, crc, isSmaller, isLocked }: PackedFile,
   modified: Date | undefined,
   at: number,
 ): readonly [Uint8Array<ArrayBuffer>, Uint8Array<ArrayBuffer>] {
   if (size > MOST_BYTES || packedSize > MOST_BYTES) throw new EngineError('too-large');
   const letters = new TextEncoder().encode(name);
   const method = isSmaller ? DEFLATED : STORED;
-  const isStrong = encryption === 'strong';
-  const flags =
-    (encryption === undefined ? 0 : IS_ENCRYPTED) | (letters.length > name.length ? IS_UTF8 : 0);
-  const needs = isStrong ? 51 : 20;
+  const flags = (isLocked ? IS_ENCRYPTED : 0) | (letters.length > name.length ? IS_UTF8 : 0);
+  const needs = isLocked ? 51 : 20;
   const [time, date] = clock(modified);
   const extra = joined([
-    ...(isStrong
+    ...(isLocked
       ? [
           fields(11, [
             [2, 0x9901],
@@ -188,10 +177,10 @@ function headers(
   const common: readonly Field[] = [
     [2, needs],
     [2, flags],
-    [2, isStrong ? ENCRYPTED : method],
+    [2, isLocked ? ENCRYPTED : method],
     [2, time],
     [2, date],
-    [4, isStrong ? 0 : crc],
+    [4, isLocked ? 0 : crc],
     [4, packedSize],
     [4, size],
     [2, letters.length],

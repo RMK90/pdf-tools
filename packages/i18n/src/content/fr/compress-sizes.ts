@@ -115,7 +115,7 @@ function at300kb(): OwnText {
     [
       [
         'Pourquoi mon résultat est-il bien en dessous de 300 Ko ?',
-        `La qualité baisse par paliers fixes, et vous recevez le meilleur qui tient. Nos cinq photos ont donné ${at.fits('photos', 5)}, car le palier d'avant était trop lourd.`,
+        `La qualité baisse par paliers fixes, et vous obtenez le meilleur résultat sous la limite. Nos cinq photos ont donné ${at.fits('photos', 5)}, car le palier d'avant était trop lourd.`,
       ],
       [
         'Faut-il envoyer deux pages scannées dans un seul fichier ?',
@@ -131,7 +131,7 @@ function at500kb(): OwnText {
   const at = documentsAt('fr', '500kb');
   return textOf(
     '500 Ko',
-    'Compressez votre PDF à 500 Ko ou moins, pour un dossier avec quelques scans. Vous recevez la meilleure qualité qui tient. Gratuit et sans inscription.',
+    'Compressez votre PDF à 500 Ko ou moins, pour un dossier avec quelques scans. Vous obtenez la meilleure qualité possible. Gratuit et sans inscription.',
     [
       `Un livre entier y tient. Nos 200 pages faisaient ${at.fits('typed', 200)} avec leurs polices, et n'ont demandé aucun changement.`,
       `Seule, une page a ${at.dpi('scan', 1)} dpi. Deux descendent à ${at.dpi('scan', 2)} et cinq entrent tout juste à ${at.dpi('scan', 5)}. Dix faisaient encore ${at.misses('scan', 10)}.`,
@@ -141,7 +141,7 @@ function at500kb(): OwnText {
     [
       [
         'Puis-je imprimer le scan ensuite ?',
-        `Une seule page, oui : à ${at.dpi('scan', 1)} dpi, les lettres ont des bords propres sur papier. À cinq, elles sortent floues : gardez l'original.`,
+        `Une seule page, oui : à ${at.dpi('scan', 1)} dpi, les lettres ont des bords propres sur papier. À cinq, elles sont floues : gardez l'original.`,
       ],
       [
         "Combien de pages d'un contrat tiennent dans 500 Ko ?",
@@ -198,7 +198,7 @@ function at2mb(): OwnText {
     [
       [
         'Mon scan perd-il en qualité à 2 Mo ?',
-        `Pas s'il est déjà en dessous : notre page seule faisait ${at.before('scan', 1)} et est revenue intacte. Cinq pages descendent à ${at.dpi('scan', 5)} dpi, ce qui s'imprime encore bien.`,
+        `Pas s'il est déjà en dessous : notre page seule faisait ${at.before('scan', 1)} et est restée intacte. Cinq pages descendent à ${at.dpi('scan', 5)} dpi, ce qui s'imprime encore bien.`,
       ],
       [
         'Combien de pages scannées tiennent dans 2 Mo ?',
@@ -271,9 +271,9 @@ function at10mb(): OwnText {
   const less = documentsAt('fr', '5mb');
   return textOf(
     '10 Mo',
-    'Faites descendre un PDF à 10 Mo ou moins, pour les longs scans et les albums photo trop lourds. Vous recevez la meilleure qualité qui tient. Gratuit.',
+    'Faites descendre un PDF à 10 Mo ou moins, pour les longs scans et les albums photo trop lourds. Vous obtenez la meilleure qualité possible. Gratuit.',
     [
-      "Le texte seul n'en arrive jamais là. Un document de plus de 10 Mo est plein d'images, et celles-ci peuvent diminuer.",
+      "Le texte seul n'en arrive jamais là. Un document de plus de 10 Mo est plein d'images, et celles-ci peuvent être compressées.",
       `Dix pages à ${at.dpi('scan', 10)} dpi se distinguent à peine de l'original, et trente en gardent ${at.dpi('scan', 30)}, encore lisibles. Le maximum est d'environ ${at.most('scan')} pages.`,
       `Dix photos gardent ${at.dpi('photos', 10)} dpi. Trente sont passées de ${at.before('photos', 30)} à moins de 10 Mo, à ${at.dpi('photos', 30)} dpi.`,
     ],
@@ -281,7 +281,7 @@ function at10mb(): OwnText {
     [
       [
         "Pourquoi ma pièce jointe est-elle refusée alors qu'elle fait moins de 10 Mo ?",
-        "Une pièce jointe grossit pendant l'envoi : un fichier proche de la limite peut la dépasser. Visez 5 Mo pour être tranquille.",
+        "Une pièce jointe grossit pendant l'envoi : un fichier proche de la limite peut la dépasser. Visez plutôt 5 Mo.",
       ],
       [
         'Faut-il utiliser les 10 Mo en entier ?',

@@ -16,6 +16,34 @@ export interface MadeEntry {
   readonly sharesPlace?: boolean;
   /** A way of packing by its number. 8 is the usual one, and the only one written here. */
   readonly saysMethod?: number;
+  /** Locks it with ZipCrypto, the kind of 1990. Our own writer has AES alone. */
+  readonly password?: string;
+}
+
+const steps = Uint32Array.from({ length: 256 }, (_, index) => {
+  let step = index;
+  for (let bit = 0; bit < 8; bit++)
+    step = (step & 1) === 0 ? step >>> 1 : (step >>> 1) ^ 0xedb88320;
+  return step;
+});
+
+/** Twelve bytes before the file, the last of them from its checksum, and all of it hidden by three keys. */
+function zipCrypto(password: string, bytes: Uint8Array, crc: number): Buffer {
+  let [one, two, three] = [0x12345678, 0x23456789, 0x34567890];
+  const next = (sum: number, byte: number) => (sum >>> 8) ^ (steps[(sum ^ byte) & 255] ?? 0);
+  const feed = (byte: number) => {
+    one = next(one, byte);
+    two = (Math.imul((two + (one & 255)) >>> 0, 134775813) + 1) >>> 0;
+    three = next(three, two >>> 24);
+  };
+  for (const byte of Buffer.from(password)) feed(byte);
+  const out = Buffer.concat([Buffer.from('any eleven.'), Buffer.of(crc >>> 24), bytes]);
+  for (const [at, plain] of out.entries()) {
+    const mask = (three | 2) & 0xffff;
+    out[at] = plain ^ ((Math.imul(mask, mask ^ 1) >>> 8) & 255);
+    feed(plain);
+  }
+  return out;
 }
 
 export function makeZip(entries: readonly MadeEntry[]): Uint8Array {
@@ -23,17 +51,20 @@ export function makeZip(entries: readonly MadeEntry[]): Uint8Array {
   const list: Buffer[] = [];
   let end = 0;
   let place = 0;
-  for (const { name, content, otherName, saysSize, sharesPlace, saysMethod } of entries) {
+  for (const entry of entries) {
+    const { name, content, otherName, saysSize, sharesPlace, saysMethod, password } = entry;
     const nameBytes = Buffer.from(name);
     const bytes = Buffer.from(content);
-    const packed = deflateRawSync(bytes);
+    const deflated = deflateRawSync(bytes);
+    const isLocked = password !== undefined;
+    const packed = isLocked ? zipCrypto(password, deflated, crc32(bytes)) : deflated;
     const head = (signature: number, ownName: Buffer, isList: boolean) => {
       const fields = Buffer.alloc(isList ? 46 : 30);
       const at = isList ? 2 : 0;
       fields.writeUInt32LE(signature, 0);
       if (isList) fields.writeUInt16LE(20, 4);
       fields.writeUInt16LE(20, 4 + at);
-      fields.writeUInt16LE(typeof name === 'string' ? 0x800 : 0, 6 + at);
+      fields.writeUInt16LE((typeof name === 'string' ? 0x800 : 0) | (isLocked ? 1 : 0), 6 + at);
       fields.writeUInt16LE(saysMethod ?? 8, 8 + at);
       fields.writeUInt16LE(0x21, 12 + at);
       fields.writeUInt32LE(crc32(bytes), 14 + at);
@@ -79,6 +110,10 @@ export const everydayZip = (isArabic = false): Uint8Array =>
 
 /** The name "خطاب.txt" as Arabic Windows wrote it before UTF-8. */
 export const oldArabicName = Uint8Array.from([0xce, 0xd8, 0xc7, 0xc8, 0x2e, 0x74, 0x78, 0x74]);
+
+/** A ZIP with a password that holds one other ZIP and nothing else. */
+export const lockedZip = (inner: Uint8Array, password: string): Uint8Array =>
+  makeZip([{ name: 'inside.zip', content: inner, password }]);
 
 /** Everything that a ZIP can try, beside one file that is what it says. */
 export const hostileZip = (): Uint8Array =>

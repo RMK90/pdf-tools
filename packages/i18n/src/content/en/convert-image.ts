@@ -8,7 +8,7 @@ export const convertImage: LocalContent = {
       'Convert images to JPG, PNG or WebP, one or a whole batch. Reads GIF and BMP too. Free, no sign-up, and nothing is uploaded.',
     h1: 'Convert an image',
     intro:
-      'Convert images to JPG, PNG or WebP, one at a time or many at once. It all happens in your browser, so nothing is uploaded.',
+      'Turn images into JPG, PNG or WebP, one at a time or many at once. GIF and BMP files work too.',
     howTo: [
       'Add images, in any mix of formats.',
       'Choose the new format.',
@@ -40,7 +40,7 @@ export const convertImage: LocalContent = {
     ],
   },
   name: 'Convert images',
-  summary: 'Change images to JPG, PNG or WebP, many at once.',
+  summary: 'Convert images to JPG, PNG or WebP.',
   keywords: [
     'image converter',
     'jpg',

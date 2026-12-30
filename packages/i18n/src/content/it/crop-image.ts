@@ -8,7 +8,7 @@ export const cropImage: LocalContent = {
       'Ritaglia una foto con un riquadro, o a una misura precisa in pixel o centimetri. Puoi anche farla rotonda. Gratis e senza caricare nulla.',
     h1: "Ritagliare un'immagine",
     intro:
-      'Disegna un riquadro intorno alla parte da tenere, scegli una forma come il quadrato o il cerchio, o fissa una misura precisa come 4 × 6 cm. Non viene caricato nulla.',
+      'Disegna un riquadro intorno alla parte da tenere, o scegli un quadrato, un cerchio o una misura precisa come 4 × 6 cm.',
     howTo: [
       'Disegna un riquadro e trascina gli angoli per regolarlo.',
       'Oppure scegli una forma o una misura, come Quadrato o 4 × 6 cm.',
@@ -23,7 +23,7 @@ export const cropImage: LocalContent = {
       {
         question: "Come posso ritagliare un'immagine rotonda?",
         answer:
-          'Scegli Cerchio. Ricevi un PNG con gli angoli trasparenti, che il JPG non permette.',
+          'Scegli Cerchio. Ottieni un PNG con gli angoli trasparenti, che il JPG non permette.',
       },
       {
         question: 'Ritagliando, la foto perde nitidezza?',
@@ -33,7 +33,7 @@ export const cropImage: LocalContent = {
       {
         question: 'Va bene per una fototessera da passaporto?',
         answer:
-          "Ricevi la misura che scegli, niente di più. Le regole cambiano da paese a paese, quindi controlla che cosa chiede l'ufficio.",
+          "Ottieni la misura che scegli, niente di più. Le regole cambiano da paese a paese, quindi controlla che cosa chiede l'ufficio.",
       },
       {
         question: 'La mia immagine viene caricata su un server?',
@@ -46,7 +46,7 @@ export const cropImage: LocalContent = {
     ],
   },
   name: 'Ritagliare immagine',
-  summary: 'Ritaglia una parte, una misura precisa o un cerchio.',
+  summary: 'Ritaglia una foto con una forma o a una misura precisa.',
   keywords: [
     'ritagliare foto',
     'ritaglia',

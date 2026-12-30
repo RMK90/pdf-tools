@@ -7,7 +7,7 @@ export const extractPages: LocalContent = {
       'Extrae páginas de un PDF y guárdalas en un PDF nuevo, o cada una en su propio archivo. Gratis, sin registro y sin subir tu archivo.',
     h1: 'Extraer páginas de un PDF',
     intro:
-      'Guarda las páginas que quieras en un PDF nuevo, o en un archivo por página. Tu original no cambia y no se sube nada.',
+      'Guarda las páginas que necesitas en un PDF nuevo, o cada una en su propio archivo. Tu original no cambia.',
     howTo: [
       'Haz clic en las páginas que quieres, o escríbelas: 1-3, 5.',
       'Activa “Un archivo por página” si las quieres separadas.',
@@ -35,14 +35,14 @@ export const extractPages: LocalContent = {
       },
     ],
     goodToKnow: [
-      'Las páginas salen en su orden original. Para cambiarlo, ordena después el archivo nuevo.',
-      'Vienen con ellas los comentarios, los campos y los enlaces y marcadores entre las páginas elegidas. El título y el autor, no.',
-      'Si el PDF necesita contraseña, el archivo nuevo la conserva. Los límites para imprimir o copiar no pasan a él.',
+      'Las páginas mantienen su orden original. Para cambiarlo, ordena después el archivo nuevo.',
+      'Se conservan los comentarios, los campos y los enlaces y marcadores entre las páginas extraídas. El título y el autor, no.',
+      'Si el PDF necesita contraseña, el archivo nuevo la conserva. Los límites para imprimir o copiar no se conservan.',
       'Funciona bien hasta unos 200 MB y 4000 páginas en un PC, o 60 MB en un teléfono.',
     ],
   },
   name: 'Extraer páginas',
-  summary: 'Guarda en un PDF nuevo las páginas que elijas.',
+  summary: 'Guarda las páginas que elijas en un PDF nuevo.',
   keywords: [
     'sacar páginas',
     'separar páginas',

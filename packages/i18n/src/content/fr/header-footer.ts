@@ -8,7 +8,7 @@ export const headerFooter: LocalContent = {
       'Ajoutez un en-tête et un pied de page à un PDF, avec le numéro de page, la date ou votre propre texte. Gratuit, sans inscription et sans rien envoyer.',
     h1: 'Ajouter un en-tête et un pied de page à un PDF',
     intro:
-      "Tapez un titre, un nom ou une note directement sur la page, à l'un des six endroits possibles. Le numéro de page et la date du jour sont à un clic. Rien n'est envoyé sur Internet.",
+      "Tapez un titre, un nom ou une note à l'un des six endroits de la page. Des boutons ajoutent le numéro de page et la date du jour.",
     howTo: [
       'Cliquez en haut ou en bas de la page et écrivez.',
       'Ajoutez le numéro de page ou la date avec les boutons.',
@@ -18,7 +18,7 @@ export const headerFooter: LocalContent = {
       {
         question: 'Comment ajouter « Page 3 sur 12 » ?',
         answer:
-          'Cliquez à un endroit, puis sur « Page X sur Y ». Vous verrez {page} et {pages}, qui deviennent les bons numéros sur chaque page. Les mots autour se modifient.',
+          'Cliquez à un endroit, puis sur « Page X sur Y ». Vous verrez {page} et {pages}, remplacés sur chaque page par les bons numéros. Vous pouvez modifier le texte autour.',
       },
       {
         question: 'Dans quelle langue est la date ?',
@@ -38,11 +38,11 @@ export const headerFooter: LocalContent = {
     goodToKnow: [
       "Un texte long reste sur une ligne et peut toucher celui d'à côté. L'aperçu le montre.",
       'Si le document se lit de droite à gauche, les deux côtés sont intervertis.',
-      "Le texte va sur toutes les pages. Pour épargner la couverture, séparez-la d'abord et fusionnez-la à la fin.",
+      "Le texte apparaît sur toutes les pages. Pour laisser la couverture vierge, séparez-la d'abord et fusionnez-la à la fin.",
     ],
   },
   name: 'En-tête et pied de page',
-  summary: 'Ajoute un titre, le numéro de page ou la date à chaque page.',
+  summary: 'Ajoutez un titre, un numéro ou la date à chaque page.',
   keywords: ['entête', 'haut de page', 'bas de page', 'date', 'titre', 'papier à en-tête'],
   labels: {
     start: 'Ajouter en-tête et pied',

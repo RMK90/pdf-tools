@@ -7,7 +7,7 @@ export const bates: LocalContent = {
       'Añade numeración Bates a uno o varios PDF a la vez. Los números siguen de un archivo a otro, con tu propio prefijo. Gratis y sin subir nada.',
     h1: 'Añadir numeración Bates a varios PDF',
     intro:
-      'Pon a cada página un número propio, como ABC-000123, a lo largo de varios PDF. La lista muestra el primero y el último de cada archivo antes de empezar.',
+      'Da a cada página de un conjunto su propio número, como ABC-000123. Antes de empezar ves el primero y el último de cada archivo.',
     howTo: [
       'Añade tus archivos y arrástralos hasta dejarlos en orden.',
       'Pon el texto, el primer número y la cantidad de cifras.',
@@ -25,7 +25,7 @@ export const bates: LocalContent = {
           'Escribe el número siguiente como primer número, con el mismo texto y la misma cantidad de cifras.',
       },
       {
-        question: '¿Recibo un PDF o varios?',
+        question: '¿Obtengo un PDF o varios?',
         answer:
           'Tantos como añadiste, uno a uno o en un ZIP. Si quieres uno solo, une antes los archivos.',
       },

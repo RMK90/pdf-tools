@@ -9,6 +9,8 @@ export const unread: readonly RegExp[] = [
   /^docs\/(spikes|studies|tools)\/(?!inspect\.md$)[^/]+\.md$/,
   /^(CLAUDE|DECISIONS|PROJECT_STATE|README|ROADMAP|SPECS)\.md$/,
   /^docs\/(COMPETITOR_TEST|LAUNCH|PHONE_TEST|SESSION_REPORT_TEMPLATE|TESTING|TEST_LIBRARY|THREAT_MODEL)\.md$/,
+  // Made by scripts/i18n/text-changes.ts, for people to read.
+  /^docs\/texts-s\d+\.md$/,
 ];
 
 /** An empty list is a mistake in asking for it, never a reason to skip anything. */

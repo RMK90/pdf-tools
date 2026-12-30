@@ -10,7 +10,7 @@ const scanned: Question = {
 const further: Question = {
   question: 'Does it convert an Arabic PDF to Word?',
   answer:
-    'Yes. Arabic paragraphs, lists and tables run from right to left. Letters that copy wrong from the PDF are repaired first, where its fonts say what they are.',
+    'Yes. Arabic paragraphs, lists and tables run from right to left. Letters that copy wrong from the PDF are repaired first, if its fonts identify them.',
 };
 const last: Question = {
   question: 'Can I turn a PDF into Word for free and offline?',
@@ -18,8 +18,8 @@ const last: Question = {
     'Yes. Nothing is uploaded: the PDF is converted to Word on your device, free, and that works offline once the file is open.',
 };
 const limits = [
-  'Links and comments are left out. The words of a link stay.',
-  'Charts drawn with lines are left out. Only their words come along.',
+  'Links and comments are left out, but the text of a link is kept.',
+  'Charts drawn with lines are left out. Only their text is kept.',
   'If your PDF opens with a password, the Word file opens without one.',
   'The text is compared with the PDF, but not its order. Check names, numbers and tables yourself.',
 ];
@@ -31,7 +31,7 @@ export const pdfToWord: LocalContent = {
       'Convert a PDF to a Word file you can edit, with its headings, lists, tables and images. Works with Arabic. Free, no sign-up, and nothing is uploaded.',
     h1: 'Convert a PDF to an editable Word file',
     intro:
-      "Turn a PDF into a Word file (.docx) whose text you can edit. Headings, lists, tables and images come along. Before you start, you see which pages hold something Word can't take over.",
+      "Get a .docx file with the text, headings, lists, tables and images of your PDF. Before you start, you see what can't be converted.",
     howTo: [
       'Choose a PDF and see what the Word file will leave out.',
       'Click Convert to Word.',
@@ -58,7 +58,7 @@ export const pdfToWord: LocalContent = {
     ],
   },
   name: 'PDF to Word',
-  summary: 'Turn a PDF into a Word file with text you can edit.',
+  summary: 'Turn a PDF into a Word file.',
   keywords: [
     'pdf to docx',
     'pdf to doc',
@@ -75,19 +75,19 @@ export const pdfToWord: LocalContent = {
     options: {},
     says: {
       text: 'You get text to edit. Fonts change, and lines and pages break in other places.',
-      looking: 'Looking for what Word cannot take over',
+      looking: "Looking for what can't be converted",
       found: 'Not in the Word file',
-      nothing: 'No scans, form fields or unreadable letters were found.',
+      nothing: 'No scans, form fields or unreadable characters were found.',
       scans: 'Text inside images. It stays an image.',
       forms: 'Form fields, and what was typed into them.',
-      unreadable: 'Letters the PDF does not name. You get other signs instead.',
+      unreadable: "Characters the PDF doesn't identify. They come out as other symbols.",
       pages: { one: 'Page {pages}', other: 'Pages {pages}' },
       onlyScans: 'These pages are images. They have no text to edit yet.',
-      empty: 'There is no text on these pages.',
+      empty: "There's no text on these pages.",
       flattenFirst: 'To keep the answers, first make them part of the page:',
       compared: 'The text of the Word file was compared with the PDF, page by page.',
       same: 'No page differs.',
-      sameBut: 'Apart from what is named below, no page differs.',
+      sameBut: 'No page differs, apart from what is listed below.',
       headers: 'Lines that repeat at the top or foot of pages, such as headers and page numbers.',
       margins: 'Text at an angle, such as a watermark or a note in the margin.',
       differs: 'The text differs from the PDF. Compare these pages.',

@@ -65,7 +65,7 @@ export const de: IdPhotoWords = {
     asked: 'Diese Größe verlangt die Behörde oder Kasse.',
     usual: 'Diese Größe wird meist verlangt. Fragen Sie bei der Stelle nach.',
     hintLines: 'Verschieben Sie den Rahmen, bis der Kopf zwischen den Linien liegt.',
-    hintPlain: 'Verschieben Sie den Rahmen auf den Teil, der bleiben soll.',
+    hintPlain: 'Verschieben Sie den Rahmen auf den Teil, den Sie behalten möchten.',
     top: 'Oberkante des Kopfes',
     chin: 'Kinn',
     least: 'Dateigröße ab (KB)',
@@ -77,8 +77,8 @@ export const de: IdPhotoWords = {
     unitCm: 'Zentimeter',
     width: 'Breite',
     height: 'Höhe',
-    signature: 'Es ist eine Unterschrift',
-    within: 'Die Datei hat {size} und liegt in Ihren Grenzen.',
+    signature: 'Das ist eine Unterschrift',
+    within: 'Die Datei hat {size} und liegt damit in Ihren Grenzen.',
     tooSmall: 'Die Datei hat nur {size}. Bei {pixels} Pixeln kann sie nicht größer werden.',
     tooLarge: 'Die Datei hat noch {size}. Bei {pixels} Pixeln kann sie nicht kleiner werden.',
     sheet: 'Druckbogen',
@@ -103,7 +103,7 @@ export const de: IdPhotoWords = {
       C: '* Diese Größe wird meist verlangt, sagt eine Firma, die Fotos verkauft. Fragen Sie vor dem Drucken bei der Stelle nach.',
     },
     caption:
-      'Fotogrößen für Reisepass, Personalausweis und Visum, Breite mal Höhe. Die Pixel gelten bei 300 dpi.',
+      'Fotogrößen für Reisepass, Personalausweis und Visum, Breite mal Höhe. Die Pixel gelten bei 300 dpi. Wählen Sie eine Größe, um ein Foto darauf zuzuschneiden.',
     captionOther:
       'Fotogrößen für weitere Dokumente, Breite mal Höhe. Die Pixel gelten bei 300 dpi.',
     source: 'Quelle, {date}',
@@ -129,7 +129,7 @@ export const de: IdPhotoWords = {
       'Passbild-Größen für Pass, Ausweis und Visum nach Land, in mm, cm, Zoll und Pixeln, mit amtlicher Quelle, wo es eine gibt. Kostenlos zuschneiden.',
     h1: 'Passbild-Größen für Pass, Ausweis und Visum nach Land',
     intro:
-      'In Deutschland, Österreich, der Schweiz und den meisten anderen Ländern ist ein Passbild 35 x 45 mm groß. Das sind 413 x 531 Pixel bei 300 dpi. Für ein US-Visum sind es 2 x 2 Zoll oder 600 x 600 Pixel. Wählen Sie eine Größe in der Tabelle, und das Werkzeug öffnet sich damit.',
+      'In Deutschland, Österreich, der Schweiz und den meisten anderen Ländern ist ein Passbild 35 x 45 mm groß, also 413 x 531 Pixel bei 300 dpi. Für ein US-Visum sind es 2 x 2 Zoll oder 600 x 600 Pixel.',
     howTo: [],
     faq: [
       {

@@ -4,13 +4,13 @@ export const repair: LocalContent = {
   page: {
     title: 'Riparare PDF danneggiato online gratis',
     description:
-      'Ripara un PDF danneggiato o che non si apre, e scopri quali pagine sono tornate. Gratis, nel tuo browser e senza caricare nulla.',
+      'Ripara un PDF danneggiato o che non si apre, e scopri quali pagine sono state recuperate. Gratis, nel tuo browser e senza caricare nulla.',
     h1: 'Riparare un PDF',
     intro:
-      'Si può riparare un PDF che non si apre, se una parte è ancora lì. Questo strumento cerca le pagine, le mette in un nuovo file e ti dice che cosa manca.',
+      'Recupera ciò che si può ancora leggere di un PDF che non si apre. Le pagine vengono salvate in un nuovo file, e vedi che cosa manca.',
     howTo: [
       'Fai clic su Ripara PDF.',
-      'Controlla quali pagine sono tornate e se alcune sono vuote.',
+      'Controlla quali pagine sono state recuperate e se alcune sono vuote.',
       'Scarica il nuovo file, e per ora conserva quello danneggiato.',
     ],
     faq: [
@@ -20,14 +20,14 @@ export const repair: LocalContent = {
           "Quelli della struttura: manca l'indice delle pagine o l'inizio, o ci sono dati estranei davanti. Per riparare un file PDF corrotto così, la struttura si ricostruisce dalle pagine trovate.",
       },
       {
-        question: 'Perché non è tornato nulla?',
+        question: 'Perché non è stato recuperato nulla?',
         answer:
           "Forse il download si è interrotto. Molti PDF tengono l'elenco delle pagine proprio alla fine, e senza quello nessun programma può aiutare. Scarica di nuovo il file.",
       },
       {
-        question: 'Il mio PDF non si apre. È danneggiato?',
+        question: 'Si può sempre riparare un PDF che non si apre?',
         answer:
-          'Non sempre. Forse chiede una password, o è un altro tipo di file con il nome .pdf. Lo vedrai qui. Se non si trovano danni, prova un altro programma.',
+          'No, e non sempre è danneggiato. Forse chiede una password, o è un altro tipo di file con il nome .pdf. Lo vedrai qui. Se non si trovano danni, prova un altro programma.',
       },
       {
         question: 'Il mio file viene caricato su un server?',
@@ -41,7 +41,7 @@ export const repair: LocalContent = {
     ],
   },
   name: 'Riparare PDF',
-  summary: 'Ritrova le pagine di un PDF danneggiato.',
+  summary: 'Recupera le pagine di un PDF danneggiato.',
   keywords: [
     'aggiustare',
     'corrotto',

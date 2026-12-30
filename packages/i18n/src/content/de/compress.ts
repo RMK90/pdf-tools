@@ -13,7 +13,7 @@ export const compress: LocalContent = {
       'PDF komprimieren ohne Anmeldung, für E-Mails und Formulare. Sie wählen, wie stark die Datei schrumpft. Text bleibt scharf, nichts wird hochgeladen.',
     h1: 'PDF komprimieren',
     intro:
-      'Hier verkleinern Sie eine PDF über die Bilder darin. Text bleibt scharf und durchsuchbar, und vor dem Herunterladen können Sie die erste Seite vergleichen. Nichts wird hochgeladen.',
+      'Verkleinern Sie eine PDF, indem Sie die Bilder darin komprimieren. Text bleibt scharf und durchsuchbar.',
     howTo: [
       'Fügen Sie Ihre PDF-Datei hinzu.',
       'Wählen Sie eine Stufe. „Ausgewogen“ passt für die meisten Dateien.',
@@ -31,9 +31,9 @@ export const compress: LocalContent = {
           'Das hängt vom Inhalt ab. Scans und Dateien mit vielen Fotos schrumpfen oft auf einen Bruchteil, reiner Text kaum. Beide Größen sehen Sie vor dem Herunterladen.',
       },
       {
-        question: 'Kann ich im Text danach noch suchen?',
+        question: 'Bleibt der Text durchsuchbar?',
         answer:
-          'Ja. Nur Bilder werden verkleinert. Text, Links, Lesezeichen und Formularfelder bleiben unberührt.',
+          'Ja. Nur die Bilder werden verkleinert. Text, Links, Lesezeichen und Formularfelder ändern sich nicht.',
       },
       {
         question: 'Wird meine Datei hochgeladen?',
@@ -44,12 +44,12 @@ export const compress: LocalContent = {
       'Wird das Ergebnis nicht kleiner, bekommen Sie Ihr Original zurück.',
       'Eine Datei mit Passwort behält ihr Passwort.',
       'Brauchen Sie eine bestimmte Größe, etwa unter 200 KB? Dafür gibt es „Auf Größe komprimieren“.',
-      'Scans in Schwarz-Weiß, durchsichtige Stellen und Anhänge werden nicht angetastet.',
+      'Scans in Schwarz-Weiß, transparente Bereiche und Anhänge bleiben unverändert.',
       'Komprimieren Sie nur einmal, und zwar das Original. Jedes weitere Mal kostet Qualität und spart wenig.',
     ],
   },
   name: 'PDF komprimieren',
-  summary: 'Macht eine PDF-Datei kleiner. Text bleibt scharf.',
+  summary: 'Eine PDF-Datei verkleinern.',
   keywords: [
     'verkleinern',
     'pdf verkleinern',
@@ -72,7 +72,7 @@ export const compress: LocalContent = {
         hints: {
           light: 'Bilder bleiben scharf, auch im Druck.',
           balanced: 'Bilder bleiben am Bildschirm klar. Gut für E-Mails und Formulare.',
-          strong: 'Die kleinste Datei. Beim Vergrößern fehlen in Bildern Einzelheiten.',
+          strong: 'Die kleinste Datei. Beim Vergrößern fehlen in Bildern Details.',
         },
       },
       ...extraLabels,

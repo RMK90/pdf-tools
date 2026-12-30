@@ -7,7 +7,7 @@ export const merge: LocalContent = {
       "Unisci più file PDF in uno solo, nell'ordine che vuoi. Gratis, senza registrazione e senza caricare nulla: tutto avviene nel tuo browser.",
     h1: 'Unire file PDF',
     intro:
-      "Qui puoi unire PDF senza registrazione, in un solo file e nell'ordine che vuoi. Tutto avviene nel tuo browser, quindi non viene caricato nulla.",
+      "Combina più PDF in un solo file, nell'ordine che vuoi. Segnalibri, link e campi modulo vengono mantenuti.",
     howTo: [
       'Aggiungi i tuoi PDF.',
       "Trascinali nell'ordine che vuoi.",
@@ -15,9 +15,9 @@ export const merge: LocalContent = {
     ],
     faq: [
       {
-        question: "C'è un limite al numero o alla dimensione dei file?",
+        question: 'Quanti PDF posso unire gratis e senza registrazione?',
         answer:
-          'Al numero di file, no. La dimensione dipende dal dispositivo: circa 200 MB in tutto su un computer, 60 MB su un telefono.',
+          'Quanti ne vuoi. La dimensione dipende dal dispositivo: circa 200 MB in tutto su un computer, 60 MB su un telefono.',
       },
       {
         question: 'I miei file vengono caricati su un server?',
@@ -26,7 +26,7 @@ export const merge: LocalContent = {
       },
       {
         question: 'Posso unire PDF protetti da password?',
-        answer: 'Sì, se conosci la password. Il file unito ne è privo.',
+        answer: 'Sì, se conosci la password. Il file unito non ne ha nessuna.',
       },
       {
         question: 'Segnalibri, link e campi modulo restano?',
@@ -35,7 +35,7 @@ export const merge: LocalContent = {
       },
     ],
     goodToKnow: [
-      'Gli allegati e le proprietà del documento (titolo, autore) non passano nel nuovo file.',
+      'Gli allegati e le proprietà del documento (titolo, autore) non vengono mantenuti.',
       'Se due file hanno un campo modulo con lo stesso nome, il secondo viene rinominato, così entrambi mantengono il loro valore.',
       "Un file che si apre senza password viene unito così com'è, anche se la stampa o la copia erano limitate.",
       'Non si possono aggiungere file che insieme superano i 500 MB.',

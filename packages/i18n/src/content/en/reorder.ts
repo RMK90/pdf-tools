@@ -6,8 +6,7 @@ export const reorder: LocalContent = {
     description:
       'Reorder PDF pages by dragging them into place, and rotate or delete pages as you go. Free, no sign-up, and nothing is uploaded.',
     h1: 'Reorder PDF pages',
-    intro:
-      'Rearrange PDF pages by dragging them into a new order. You can organize a PDF in one go: rotate and delete pages here too. Nothing is uploaded.',
+    intro: 'Drag pages into the order you want. You can also rotate and delete pages here.',
     howTo: [
       'Drag pages where you want them. On a phone, press and hold first.',
       'Rotate or delete pages if you need to.',
@@ -42,7 +41,7 @@ export const reorder: LocalContent = {
     ],
   },
   name: 'Reorder pages',
-  summary: 'Drag pages into a new order, and rotate or delete them.',
+  summary: 'Drag pages into a new order.',
   keywords: [
     'arrange',
     'move',

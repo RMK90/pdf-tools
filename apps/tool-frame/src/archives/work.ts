@@ -9,7 +9,7 @@ import {
 } from '@pdf-tools/pdf-core/zip/read';
 import { entryNames } from '@pdf-tools/pdf-core/zip/entry-names';
 import { writeZip } from '@pdf-tools/pdf-core/zip/write';
-import type { TakenOut, ZipAnswer, ZipRequest } from './messages.ts';
+import type { Inside, TakenOut, ZipAnswer, ZipRequest } from './messages.ts';
 
 /** What the worker does, apart from it, so that a test can ask the same. */
 export async function answerZip(
@@ -47,7 +47,17 @@ export async function answerZip(
         (password !== undefined && (await opensWith(list, entries, password, Infinity)));
       return { entries, isLocked, opens };
     }
-    return { out: await allOf(request, onShare) };
+    const { mostInside, limit } = request;
+    if (mostInside === undefined) return { out: await allOf(request, onShare) };
+    const out = await allOf(request, (share) => {
+      onShare(share / 2);
+    });
+    const [zip] = out;
+    if (zip?.file === undefined) return { out };
+    const inside = await openInside(zip.file, limit - zip.file.size, mostInside, (share) => {
+      onShare((1 + share) / 2);
+    });
+    return { out, inside };
   } catch (error) {
     if (error instanceof ZipError) return { error: error.problem };
     const isTooLarge = error instanceof EngineError && error.code === 'too-large';
@@ -99,6 +109,32 @@ async function allOf(
     onShare(out.length / entries.length);
   }
   return out;
+}
+
+/**
+ * The ZIP that came out of a locked one, under every rule of any other. It has passed its own checksum or
+ * seal before it gets here.
+ */
+async function openInside(
+  zip: Blob,
+  limit: number,
+  most: number,
+  onShare: (share: number) => void,
+): Promise<Inside> {
+  const closed = { count: 0, entries: [], out: [] };
+  let files: ZipEntry[];
+  try {
+    files = (await readZip(zip)).filter(({ isFolder }) => !isFolder);
+  } catch {
+    return { ...closed, became: 'damaged' };
+  }
+  const count = files.length;
+  if (files.some(({ locked }) => locked !== undefined))
+    return { ...closed, count, became: 'locked' };
+  const entries = files.slice(0, most);
+  const out = await allOf({ takeOut: zip, entries, password: undefined, limit }, onShare);
+  const became = out.some(({ file }) => file !== undefined) ? 'opened' : 'nothing';
+  return { became, count, entries, out };
 }
 
 async function one(

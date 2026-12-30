@@ -49,7 +49,7 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
     description:
       'Pasa imágenes PNG a JPG, que ocupa mucho menos en fotos y se abre en todas partes. Varias a la vez, gratis, sin registro y sin subir nada.',
     intro:
-      'Una foto guardada en PNG ocupa muchas veces más de lo necesario. Guárdala en JPG, una imagen o una carpeta entera de una vez.',
+      'Una foto guardada en PNG ocupa muchas veces más de lo necesario. Guárdala en JPG, una imagen o una carpeta entera a la vez.',
     howTo: [
       'Añade tus imágenes PNG.',
       'Haz clic en Convertir imágenes y descarga cada una o un ZIP.',
@@ -86,7 +86,7 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
     description:
       'Guarda fotos JPG en PNG para los programas y formularios que no aceptan otra cosa. Muchas a la vez, gratis, sin registro y sin subir nada.',
     intro:
-      'Algunos programas, impresoras y juegos piden PNG. Convierte tu JPG sin perder nada más. El fondo no se quita.',
+      'Guarda un JPG en PNG para los programas, impresoras y juegos que lo piden. No se pierde nada más, pero el fondo no se quita.',
     howTo: ['Añade tus fotos JPG.', 'Haz clic en Convertir imágenes y descarga cada una o un ZIP.'],
     items: [
       ['Lo que ocupa', `Crece: ${jpg} en JPG pasaron a ${png} en PNG.`],
@@ -109,7 +109,7 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
     ],
     goodToKnow: [
       'Se quitan la ubicación y los datos de la cámara.',
-      'Las fotos hechas de lado salen derechas.',
+      'Las fotos hechas de lado se enderezan.',
       'Si un formulario solo se queja del tamaño del archivo, comprime el JPG. Pasarlo a PNG no ayuda.',
     ],
   }),
@@ -117,7 +117,7 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
     description:
       '¿Un WebP de una web que tu programa no abre? Conviértelo aquí a JPG, uno o muchos. Gratis, sin registro, y los archivos se quedan contigo.',
     intro:
-      'A las webs les gusta WebP porque ocupa poco, pero muchos programas antiguos, impresoras y formularios lo rechazan. En JPG, la misma imagen se abre casi en cualquier sitio.',
+      'Los archivos WebP ocupan poco, pero muchos programas antiguos, impresoras y formularios los rechazan. En JPG, la misma imagen se abre casi en cualquier sitio.',
     howTo: [
       'Añade tus archivos WebP.',
       'Haz clic en Convertir imágenes y descarga cada una o un ZIP.',
@@ -125,7 +125,7 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
     items: [
       ['Lo que ocupa', `Nuestra foto de prueba pasó de ${webp} en WebP a ${jpg} en JPG.`],
       ['Calidad', 'Se guarda otra vez con calidad alta. En una foto no deberías notar nada.'],
-      ['Animación', 'Un JPG no se mueve. Recibes el primer fotograma de un WebP animado.'],
+      ['Animación', 'Un JPG no se mueve. Obtienes el primer fotograma de un WebP animado.'],
     ],
     next: {
       text: 'Para un logo o un dibujo con zonas transparentes: {page}',
@@ -151,7 +151,7 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
     description:
       'Crea un PNG a partir de un WebP y conserva sus zonas transparentes, para logos, stickers y dibujos. Gratis, sin registro y sin subir nada.',
     intro:
-      'PNG es la opción segura para un logo, un sticker o un dibujo: lo transparente sigue transparente y los bordes quedan limpios. No quita el fondo de una foto.',
+      'Guarda en PNG un logo, un sticker o un dibujo en WebP: lo transparente sigue transparente y los bordes quedan limpios. No quita el fondo de una foto.',
     howTo: [
       'Añade tus imágenes WebP.',
       'Haz clic en Convertir imágenes y descarga cada una o un ZIP.',
@@ -187,15 +187,15 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
   }),
   'jfif-to-jpg': pageOf('JFIF', 'JPG', {
     description:
-      'Cambia JFIF a JPG sin perder nada: es el mismo tipo de imagen con otra terminación. Muchos archivos a la vez, gratis y sin subir ninguno.',
+      'Cambia JFIF a JPG sin perder nada: es el mismo tipo de imagen con otra extensión. Muchos archivos a la vez, gratis y sin subir ninguno.',
     intro:
-      'Windows guarda a veces las imágenes de internet con la terminación .jfif, y los formularios las rechazan. Por dentro son JPG normales. Dales la terminación que todos conocen.',
+      'Windows guarda a veces las imágenes de internet con la extensión .jfif, y los formularios las rechazan. Por dentro son JPG normales, así que solo hay que cambiar la extensión.',
     howTo: [
       'Añade los archivos .jfif.',
       'Haz clic en Convertir imágenes. No hay nada que ajustar.',
     ],
     items: [
-      ['Qué cambia', 'Solo el final del nombre.'],
+      ['Qué cambia', 'Solo la extensión del nombre.'],
       ['Qué se pierde', 'Nada. No cambia ni un píxel, y el archivo ocupa exactamente lo mismo.'],
       [
         'Qué sigue dentro',
@@ -206,15 +206,15 @@ export const convertImagePages: Readonly<Record<Pair, PageContent>> = {
     faq: [
       [
         '¿Qué es un archivo JFIF?',
-        'JFIF es la forma estándar de guardar un JPG, y prácticamente todos los JPG la siguen. La terminación solo aparece por un ajuste de Windows.',
+        'JFIF es la forma estándar de guardar un JPG, y prácticamente todos los JPG la siguen. La extensión solo aparece por un ajuste de Windows.',
       ],
       [
         '¿Podría cambiar el nombre yo?',
-        'Sí, el resultado es el mismo. Esto ahorra tiempo con muchos archivos, o en un teléfono o un PC del trabajo que no deja cambiar la terminación.',
+        'Sí, el resultado es el mismo. Esto ahorra tiempo con muchos archivos, o en un teléfono o un PC del trabajo que no deja cambiar la extensión.',
       ],
     ],
     goodToKnow: [
-      'JPG, JPEG, JFIF y JPE son cuatro terminaciones del mismo formato.',
+      'JPG, JPEG, JFIF y JPE son cuatro extensiones del mismo formato.',
       'Como la imagen no se guarda de nuevo, puedes hacerlo cuantas veces quieras.',
       'Para evitar .jfif al guardar una imagen, escribe tú .jpg al final del nombre.',
     ],

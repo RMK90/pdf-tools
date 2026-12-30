@@ -4,10 +4,10 @@ export const rotate: LocalContent = {
   page: {
     title: 'Girar PDF online grátis e salvar - rodar páginas',
     description:
-      'Gire um PDF em 90, 180 ou 270 graus, uma página ou o arquivo inteiro, e salve assim de vez. Grátis, sem cadastro e sem enviar nada.',
+      'Gire um PDF em 90, 180 ou 270 graus, uma página ou o arquivo inteiro, e salve já girado. Grátis, sem cadastro e sem enviar nada.',
     h1: 'Girar as páginas de um PDF',
     intro:
-      'Deixe um PDF na posição certa e salve assim. Você pode girar o PDF página por página ou inteiro. Rodar um PDF não muda a qualidade, e nada é enviado.',
+      'Coloque uma página ou o arquivo inteiro na posição certa e salve. A qualidade não muda.',
     howTo: [
       'Gire uma página com o botão dela. Para girar várias, selecione antes.',
       'Clique em Salvar alterações e baixe.',
@@ -35,14 +35,14 @@ export const rotate: LocalContent = {
       },
     ],
     goodToKnow: [
-      'Sem nenhuma página selecionada, “Girar para a esquerda” e “Girar para a direita” giram o arquivo inteiro.',
-      'Se o PDF precisa de senha, o arquivo novo continua com ela. Os limites para imprimir ou copiar não passam para ele.',
+      'Para girar um PDF página por página, use o botão de cada uma. Sem seleção, “Girar para a esquerda” e “Girar para a direita” giram tudo.',
+      'Se o PDF precisa de senha, o arquivo novo continua com ela. Os limites para imprimir ou copiar não são mantidos.',
       'Funciona bem até cerca de 200 MB e 4.000 páginas em um computador, ou 60 MB em um celular.',
       'As páginas mantêm o tamanho, então um PDF girado é impresso no mesmo papel.',
     ],
   },
   name: 'Girar páginas',
-  summary: 'Gira uma página ou o PDF inteiro, e salva.',
+  summary: 'Gire páginas e salve o PDF.',
   keywords: [
     'rodar pdf',
     'virar',

@@ -5,10 +5,10 @@ export const convertImage: LocalContent = {
   page: {
     title: "Convertisseur d'images gratuit - JPG, PNG, WebP et plus",
     description:
-      'Convertissez des images en JPG, PNG ou WebP, une seule ou beaucoup à la fois. Les GIF et les BMP sont lus aussi. Gratuit et sans inscription.',
+      'Convertissez des images en JPG, PNG ou WebP, une seule ou plusieurs à la fois. Les GIF et les BMP sont acceptés aussi. Gratuit et sans inscription.',
     h1: 'Convertir une image',
     intro:
-      "Ici, vous pouvez convertir une image en JPG, en PNG ou en WebP, ou beaucoup à la fois. Tout se passe dans votre navigateur : rien n'est envoyé sur Internet.",
+      'Convertissez vos images en JPG, PNG ou WebP, une par une ou plusieurs à la fois. Les fichiers GIF et BMP sont acceptés aussi.',
     howTo: [
       'Ajoutez des images, même de formats différents.',
       'Choisissez le nouveau format.',
@@ -16,7 +16,7 @@ export const convertImage: LocalContent = {
     ],
     faq: [
       {
-        question: 'Quel format choisir ?',
+        question: 'Vaut-il mieux convertir une image en JPG ou en PNG ?',
         answer:
           "JPG pour les photos : léger et accepté partout. PNG pour les captures d'écran et les logos : exact, avec la transparence. WebP pour le web : souvent plus léger, mais pas lisible partout.",
       },
@@ -26,7 +26,7 @@ export const convertImage: LocalContent = {
           'En PNG, non. En JPG et en WebP, elles sont enregistrées en haute qualité, et vous ne devriez pas voir de différence.',
       },
       {
-        question: 'Convertir en PNG enlève-t-il le fond ?',
+        question: 'Convertir en PNG supprime-t-il le fond ?',
         answer:
           "Non. Les zones transparentes le restent en PNG et en WebP, et deviennent blanches en JPG, mais aucune n'est créée.",
       },
@@ -36,14 +36,14 @@ export const convertImage: LocalContent = {
       },
     ],
     goodToKnow: [
-      'Formats lus : JPG, JPEG, JFIF, PNG, WebP, GIF et BMP. AVIF et HEIC marchent seulement dans les navigateurs qui savent les afficher.',
-      "Le lieu et les données de l'appareil photo sont enlevés. Une image déjà dans le format choisi revient intacte, avec ses données.",
+      'Formats lus : JPG, JPEG, JFIF, PNG, WebP, GIF et BMP. AVIF et HEIC ne fonctionnent que dans les navigateurs qui savent les afficher.',
+      "Le lieu et les données de l'appareil photo sont supprimés. Une image déjà dans le format choisi reste inchangée, avec ses données.",
       'Certains navigateurs ne peuvent pas enregistrer en WebP. Vous voyez alors un message, pas un fichier dans un autre format.',
       'Vous voulez les images dans un seul document ? Convertissez-les en PDF.',
     ],
   },
   name: 'Convertir des images',
-  summary: 'Convertit des images en JPG, PNG ou WebP, beaucoup à la fois.',
+  summary: 'Convertissez des images en JPG, PNG ou WebP.',
   keywords: [
     'convertir image en jpg',
     'convertir image en png',
@@ -66,8 +66,8 @@ export const convertImage: LocalContent = {
         label: 'Nouveau format',
         choices: { jpg: 'JPG', png: 'PNG', webp: 'WebP' },
         hints: {
-          jpg: 'Léger, pour les photos. Le transparent devient blanc.',
-          png: "Exact, pour les dessins et les captures. N'enlève pas le fond.",
+          jpg: 'Léger, pour les photos. La transparence devient blanche.',
+          png: 'Exact, pour les dessins et les captures. Ne supprime pas le fond.',
           webp: "Souvent le plus léger. Tous les programmes ne l'ouvrent pas.",
         },
       },

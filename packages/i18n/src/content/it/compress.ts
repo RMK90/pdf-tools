@@ -13,7 +13,7 @@ export const compress: LocalContent = {
       "Rendi più piccolo un PDF per un'email o un modulo e scegli quanto ridurlo. Il testo resta com'è. Gratis, senza registrazione e senza caricare nulla.",
     h1: 'Comprimere un PDF',
     intro:
-      'Per ridurre la dimensione di un PDF si rimpiccioliscono le immagini che contiene. Il testo resta nitido e ricercabile, e puoi confrontare la prima pagina prima di scaricare. Non viene caricato nulla.',
+      'Riduci la dimensione di un PDF comprimendo le sue immagini. Il testo resta nitido e ricercabile.',
     howTo: [
       'Aggiungi il tuo PDF.',
       'Scegli un livello. Bilanciata va bene per quasi tutti i file.',
@@ -49,7 +49,7 @@ export const compress: LocalContent = {
     ],
   },
   name: 'Comprimere PDF',
-  summary: 'Rendi più piccolo un PDF. Il testo resta nitido.',
+  summary: 'Riduci la dimensione di un PDF.',
   keywords: [
     'ridurre',
     'rimpicciolire',

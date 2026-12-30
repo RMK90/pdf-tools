@@ -7,7 +7,7 @@ export const pdfToExcel: LocalContent = {
       'Passe as tabelas de um PDF para um arquivo do Excel com números para calcular, uma planilha por tabela. Grátis, sem cadastro e sem enviar seu arquivo.',
     h1: 'Converter as tabelas de um PDF para Excel',
     intro:
-      'Passe as tabelas de um PDF para Excel (.xlsx) e calcule com os números. Cada tabela tem sua planilha, com o número da página, ou ficam juntas em uma única planilha. Antes de começar, você vê em quais páginas há tabelas.',
+      'Receba um arquivo .xlsx para fazer cálculos, com uma planilha por tabela ou tudo em uma só. Antes de começar, você vê em quais páginas foram encontradas tabelas.',
     howTo: [
       'Escolha um PDF e veja onde estão as tabelas.',
       'Clique em Converter para Excel.',
@@ -15,9 +15,9 @@ export const pdfToExcel: LocalContent = {
     ],
     faq: [
       {
-        question: 'O que ele não consegue passar?',
+        question: 'Quais tabelas não são reconhecidas?',
         answer:
-          'Uma tabela sem linhas entre as células muitas vezes não é reconhecida. Você vê em quais páginas algo parecia uma tabela, e pode passar páginas inteiras como linhas.',
+          'Uma tabela sem linhas entre as células muitas vezes não é reconhecida. Você vê em quais páginas algo parecia uma tabela, e pode converter páginas inteiras.',
       },
       {
         question: 'Posso calcular com os números?',
@@ -32,7 +32,7 @@ export const pdfToExcel: LocalContent = {
       {
         question: 'Posso converter um PDF escaneado?',
         answer:
-          'Não diretamente. Uma página escaneada é uma foto e não tem texto para passar. Você vê quais são assim antes de começar.',
+          'Não diretamente. Uma página escaneada é uma foto e não tem texto para converter. Você vê quais são assim antes de começar.',
       },
       {
         question: 'Meu arquivo é enviado para algum servidor?',
@@ -41,15 +41,15 @@ export const pdfToExcel: LocalContent = {
       },
     ],
     goodToKnow: [
-      'Um PDF não guarda fórmulas. Um total passa como número, não como soma.',
-      'Cores, fontes, imagens e gráficos ficam de fora. As linhas de título ficam em negrito e sempre à vista.',
+      'Um PDF não tem fórmulas. Um total vira um número, não uma soma.',
+      'Cores, fontes, imagens e gráficos não são incluídos. As linhas de cabeçalho ficam em negrito e congeladas.',
       'Se o seu PDF abre com senha, o arquivo do Excel abre sem ela.',
-      'Um gráfico com grade pode ser tomado por uma tabela. Apague a planilha dele.',
+      'Um gráfico com grade pode ser confundido com uma tabela. Apague a planilha dele.',
       'As células são comparadas com o PDF, mas confira você mesmo os números importantes.',
     ],
   },
   name: 'PDF para Excel',
-  summary: 'Converte as tabelas de um PDF em um arquivo do Excel com números.',
+  summary: 'Converta as tabelas de um PDF em um arquivo do Excel.',
   keywords: [
     'pdf para xlsx',
     'converter pdf em excel',
@@ -65,7 +65,7 @@ export const pdfToExcel: LocalContent = {
     done: 'Seu arquivo do Excel está pronto',
     options: {
       what: {
-        label: 'O que passar',
+        label: 'O que converter',
         choices: {
           tables: 'Tabelas',
           rows: 'Páginas inteiras',
@@ -87,36 +87,36 @@ export const pdfToExcel: LocalContent = {
       willRows: 'Cada página terá uma planilha, com uma linha para cada linha de texto.',
       looking: 'Procurando tabelas',
       tables: 'Aqui foram encontradas tabelas.',
-      found: 'Fora do arquivo do Excel',
+      found: 'Não está no arquivo do Excel',
       nothing:
-        'Não foram encontradas páginas escaneadas, campos de formulário nem letras ilegíveis.',
+        'Não foram encontradas páginas escaneadas, campos de formulário nem caracteres ilegíveis.',
       unsure: 'Isto parecia uma tabela, mas não foi possível ler como tabela.',
       scans: 'O texto dentro de imagens.',
       forms: 'Os campos de formulário e o que foi digitado neles.',
-      unreadable: 'Letras que o PDF não identifica. No lugar delas saem outros sinais.',
+      unreadable: 'Caracteres que o PDF não identifica. No lugar deles aparecem outros símbolos.',
       pages: {
         one: 'Página {pages}',
         many: 'Páginas {pages}',
         other: 'Páginas {pages}',
       },
       noTables:
-        'Nenhuma tabela foi encontrada. Você pode passar páginas inteiras: cada linha de texto fica em uma linha, dividida em células nos espaços.',
+        'Nenhuma tabela foi encontrada. Você pode converter páginas inteiras: cada linha de texto fica em uma linha, dividida em células nos espaços.',
       rowsToo:
-        'Precisa do que está nessas páginas? Passe páginas inteiras: cada linha de texto fica em uma linha, dividida em células nos espaços.',
+        'Precisa do que está nessas páginas? Converta páginas inteiras: cada linha de texto fica em uma linha, dividida em células nos espaços.',
       asRows: 'Converter páginas inteiras',
       noTablesTitle: 'Nenhuma tabela foi encontrada',
-      noTextTitle: 'Não há texto para passar',
-      onlyScans: 'Estas páginas são imagens. Ainda não têm texto para passar.',
+      noTextTitle: 'Não há texto para converter',
+      onlyScans: 'Estas páginas são imagens. Ainda não têm texto para converter.',
       empty: 'Não há texto nestas páginas.',
-      flattenFirst: 'Para manter as respostas, torne-as antes parte da página:',
+      flattenFirst: 'Para manter as respostas, fixe-as antes na página:',
       sheets: {
         one: 'O arquivo tem {count} planilha.',
         many: 'O arquivo tem {count} planilhas.',
         other: 'O arquivo tem {count} planilhas.',
       },
       compared: 'As células foram comparadas com o PDF, página por página.',
-      same: 'Nenhuma página está diferente.',
-      differs: 'Algo nas tabelas está diferente do PDF ou falta. Compare estas páginas.',
+      same: 'Nenhuma página tem diferenças.',
+      differs: 'Algo nas tabelas não coincide com o PDF ou falta. Compare estas páginas.',
       byFile:
         'Aqui 1.234 podia ser duas coisas, e o resto do arquivo decidiu. Compare estas páginas.',
       shown: 'A página que você vê aqui é do seu PDF.',
