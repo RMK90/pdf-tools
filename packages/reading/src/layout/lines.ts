@@ -1,7 +1,7 @@
 import type { Cluster } from '../clusters.ts';
 import type { Box } from '../letter.ts';
-import { isMostlyRtl, isRtlLine, type Row } from '../lines.ts';
-import { withBracketsMeant } from '../order.ts';
+import { isMostlyRtl, isRtlLine, type Part, type Row } from '../lines.ts';
+import { withBracketsMeant, type OrderedPart } from '../order.ts';
 import { kindOf } from '../script.ts';
 import { partInOrder } from './numbers.ts';
 import { around, boxOf, mostCommon, sizeKey, type StyledLetter } from './parts.ts';
@@ -40,7 +40,9 @@ export interface RowGroup {
 export function linesOf(groups: readonly RowGroup[]): Line[][] {
   const ordered = groups.map(({ rows, isRtl }) =>
     rows.map((parts) => {
-      const cells = parts.map((part) => partInOrder(part, isRtlLine(part, isRtl)));
+      const cells = parts.map(
+        (part) => asItWasRead(part) ?? partInOrder(part, isRtlLine(part, isRtl)),
+      );
       return isRtl ? cells.reverse() : cells;
     }),
   );
@@ -51,6 +53,22 @@ export function linesOf(groups: readonly RowGroup[]): Line[][] {
       lineOf(parts.slice(at, (at += cells.length)).map(cellOf), groups[group]?.isRtl ?? false),
     ),
   );
+}
+
+/** Text that was read from a picture has its order already, and its words are known. */
+function asItWasRead(part: Part): OrderedPart | undefined {
+  const known = part.flatMap((one) => {
+    const { read } = styleOf(one);
+    return read === undefined || !isInk(one) ? [] : [{ one, read }];
+  });
+  if (known.length === 0) return undefined;
+  known.sort((a, b) => a.read.word - b.read.word || a.read.letter - b.read.letter);
+  const line = known.flatMap(({ one, read }, at) => {
+    const before = known[at - 1]?.read.word ?? read.word;
+    return before === read.word ? [one] : [{ ...one, text: ' ' }, one];
+  });
+  // Its brackets are the ones that are meant.
+  return { line, isRtl: false };
 }
 
 export const cellOf = (letters: readonly Cluster[]): LineCell => ({

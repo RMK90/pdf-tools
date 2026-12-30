@@ -6,6 +6,7 @@ import {
   type FlattenSettings,
   type FormValues,
   type MergeOptions,
+  type RecognisedText,
   type SizeSettings,
   type StampPlace,
 } from '@pdf-tools/pdf-core';
@@ -23,7 +24,13 @@ import { printedPages, printedPdf } from '../../../fixtures/printed-page.ts';
 import { AWKWARD_PASSWORD, fixture, fixtures } from '../../../fixtures/index.ts';
 import { layerCases as textLayers } from '../../../fixtures/text-layer.ts';
 import { wordPdf } from '../../../fixtures/word.ts';
+import { PdfBuilder } from '../../../fixtures/builder.ts';
+import readArabic from '../../../fixtures/recognised/report-arabic.json' with { type: 'json' };
+import readEnglish from '../../../fixtures/recognised/report-english.json' with { type: 'json' };
 import type { Operation, PlannedPage, SuiteInput } from './suite.ts';
+
+/** What a file holds is known only as far as its types go. A test holds it to the contract. */
+const pagesOf = (recorded: unknown) => (recorded as RecognisedText).pages;
 
 export interface GoldenCase {
   readonly name: string;
@@ -319,6 +326,28 @@ export const goldenCases: readonly GoldenCase[] = [
     name: `word-${name}`,
     operation: { type: 'word' },
     inputs: inputs([name]),
+  })),
+  // Pages that were read from their images (docs/tools/scan-to-word.md): two of one language, or one
+  // after a page with text of its own. How they were read is recorded, so nothing is read here.
+  ...[
+    { name: 'english', own: [], recognised: pagesOf(readEnglish) },
+    { name: 'arabic', own: [], recognised: pagesOf(readArabic) },
+    {
+      name: 'mixed',
+      own: ['This page has text of its own.', 'It is not read.'],
+      recognised: pagesOf(readEnglish)
+        .slice(1)
+        .map((page) => ({ ...page, page: 1 })),
+    },
+  ].map(({ name, own, recognised }): GoldenCase => ({
+    name: `word-read-${name}`,
+    operation: { type: 'word', recognised },
+    inputs: () => {
+      const file = new PdfBuilder();
+      file.addPage({ text: own });
+      file.addPage();
+      return [{ bytes: file.build() }];
+    },
   })),
   // Text and lines on pages (docs/tools/stamps.md), also on turned and cropped ones.
   ...['plain', 'structure', 'geometry', 'encrypted-aes-256', 'forms'].map(stamp),

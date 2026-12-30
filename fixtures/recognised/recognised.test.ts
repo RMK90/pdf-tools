@@ -5,15 +5,16 @@ import {
   UNREAD_LIMIT,
   type RecognisedText,
 } from '../../packages/reading/src/index.ts';
-import { scans } from '../scans.ts';
+import { reports, scans } from '../scans.ts';
 
+const recorded = (name: string) =>
+  JSON.parse(readFileSync(new URL(`${name}.json`, import.meta.url), 'utf8')) as RecognisedText;
 const wordsOf = (lines: readonly string[]) => new Set(lines.flatMap((line) => line.split(' ')));
 
 test.each(scans)(
   '$name: what was recorded keeps the contract',
   ({ name, text, languages, slant = 0 }) => {
-    const file = new URL(`${name}.json`, import.meta.url);
-    const read = JSON.parse(readFileSync(file, 'utf8')) as RecognisedText;
+    const read = recorded(name);
     expect(recognisedProblems(read)).toEqual([]);
     expect(read.languages).toEqual(languages);
 
@@ -30,3 +31,16 @@ test.each(scans)(
     expect(share).toBeGreaterThan(0.7);
   },
 );
+
+test.each(reports)('$name: both pages were recorded', ({ name, languages, pages }) => {
+  const read = recorded(name);
+  expect(recognisedProblems(read)).toEqual([]);
+  expect(read.languages).toEqual(languages);
+  expect(read.pages).toHaveLength(pages.length);
+  for (const [at, { lines, unread }] of read.pages.entries()) {
+    expect(unread).toBeLessThan(UNREAD_LIMIT);
+    const found = wordsOf(lines.map(({ words }) => words.map((one) => one.text).join(' ')));
+    const wanted = [...wordsOf(pages[at]?.map(({ text }) => text) ?? [])];
+    expect(wanted.filter((word) => found.has(word)).length / wanted.length).toBeGreaterThan(0.7);
+  }
+});

@@ -38,7 +38,7 @@ export function pagePartsOf(
   };
 }
 
-function hasFields(page: mupdf.PDFPage): boolean {
+export function hasFields(page: mupdf.PDFPage): boolean {
   const widgets = page.getWidgets();
   for (const widget of widgets) widget.destroy();
   return widgets.length > 0;

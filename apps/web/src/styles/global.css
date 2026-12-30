@@ -103,6 +103,14 @@
     block-size: var(--frame-languages-block-size-wide);
   }
 }
+#tool-frame:not([data-fills]) > iframe[data-scan-choice] {
+  block-size: var(--frame-choice-block-size);
+}
+@media (width >= 48rem) {
+  #tool-frame:not([data-fills]) > iframe[data-scan-choice] {
+    block-size: var(--frame-choice-block-size-wide);
+  }
+}
 
 /*
  * The introduction of a tool on a narrow screen, so that the tool comes soon. "tool-frame.ts" opens it.

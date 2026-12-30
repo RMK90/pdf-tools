@@ -25,6 +25,7 @@ export const ocr: LocalContent = {
         question: 'Posso modificare il PDF dopo?',
         answer:
           "No. La pagina resta un'immagine, con sopra un testo invisibile da cercare e copiare. Per cambiare le parole, copiale in un programma di testo.",
+        next: { text: 'Per modificare il testo in Word, usa {page}.', tool: 'pdf-to-word/scan' },
       },
       {
         question: 'Quali lingue legge?',

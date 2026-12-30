@@ -1,6 +1,6 @@
 import { locales, type Locale, type ToolContent, type ToolLabels } from '@pdf-tools/i18n';
 import { optionFields, type OptionField } from './fields.ts';
-import type { IdPhotoStart, ToolDefinition } from './types.ts';
+import type { IdPhotoStart, ToolDefinition, VariantDefinition } from './types.ts';
 
 /** What the tool frame knows about a tool. Plain data, written into its script by the build. */
 export interface FrameTool extends Pick<
@@ -12,6 +12,8 @@ export interface FrameTool extends Pick<
   readonly variants: Readonly<Record<string, PresetValues>>;
   /** The pages that crop for a document or a form, by variant id: where they begin, and what follows. */
   readonly idPhotos?: Readonly<Record<string, IdPhotoStart & { readonly next: readonly string[] }>>;
+  /** The pages that read scans, by variant id. With one, every page of the tool can. */
+  readonly scans?: readonly string[];
 }
 
 /** Option values as an exact-need page sets them. Checked against the schema by the registry. */
@@ -74,9 +76,15 @@ export function frameTools(
               ),
             }
           : {}),
+        ...(readsScans(variants)
+          ? { scans: variants.filter(isForScans).map((one) => one.id) }
+          : {}),
       }),
     );
 }
+
+const isForScans = ({ readsScans: reads }: VariantDefinition) => reads === true;
+const readsScans = (variants: readonly VariantDefinition[] = []) => variants.some(isForScans);
 
 /**
  * Leaves the languages of the build in the options that name them: "words-en" and so on, and
@@ -106,7 +114,7 @@ function inLanguages(field: OptionField, siteLocales: readonly Locale[]): Option
   };
 }
 
-/** The texts of the tools in the frame, by tool id. */
+/** The texts of the tools in the frame, by tool id. What is said about scans, only where they are read. */
 export function frameTexts(
   tools: readonly ToolDefinition[],
   content: Readonly<Record<string, ToolContent<Locale>>>,
@@ -115,12 +123,14 @@ export function frameTexts(
   return Object.fromEntries(
     tools
       .filter(({ tier, id }) => tier === 1 && (content[id]?.only?.includes(locale) ?? true))
-      .map(({ id }) => {
+      .map(({ id, variants }) => {
         const text = content[id];
         if (text === undefined) throw new Error(`No content for tool "${id}"`);
         const { h1, description } = text.page[locale];
-        const { name, labels } = text;
-        return [id, { h1, name: name[locale], description, labels: labels[locale] }];
+        const { name } = text;
+        const { scans, ...labels } = text.labels[locale];
+        const all = scans !== undefined && readsScans(variants) ? { ...labels, scans } : labels;
+        return [id, { h1, name: name[locale], description, labels: all }];
       }),
   );
 }

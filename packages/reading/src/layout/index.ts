@@ -7,6 +7,7 @@ import { documentOf } from './document.ts';
 import { loosePage, uprightPage, type LoosePage, type UprightPage } from './page.ts';
 import type { PageParts } from './parts.ts';
 
+export { partsOfRecognised, withDots } from './recognised.ts';
 export type { PageParts, PlacedPicture, StyledLetter, Tag, TagChild } from './parts.ts';
 
 /** Headers and footers come again on the next page, or on the one after it, in files with two kinds of them. */

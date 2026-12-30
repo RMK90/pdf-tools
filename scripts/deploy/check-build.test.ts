@@ -1,5 +1,6 @@
-import { loadSiteConfig } from '@pdf-tools/config';
+import { loadSiteConfig, type SiteConfig } from '@pdf-tools/config';
 import { exampleProduction } from '@pdf-tools/config/example';
+import { toolContent } from '@pdf-tools/i18n';
 import { tools } from '@pdf-tools/tools';
 import { expect, test } from 'vitest';
 import { checkBuild, type BuiltFiles } from './check-build.ts';
@@ -102,6 +103,33 @@ test('refuses a page of a tool on the public site that only staging may have', (
       expect(checkBuild(site, files, production)).not.toContain(expected);
     }
   }
+});
+
+test('refuses the reader of scans on the public site, and every sentence about it', () => {
+  const production = loadSiteConfig(exampleProduction);
+  const problem = (name: string) => `${name} reads scans, which is not published yet`;
+  const { choice, tickFirst } = toolContent['pdf-to-word']?.labels.fr.scans ?? {};
+  const files = new Map([
+    ['assets/words.js', JSON.stringify({ choice })],
+    ['fr/pdf-en-word/index.html', JSON.stringify({ tickFirst })],
+    ['assets/reader.js', 'fetch(`/assets/fra.traineddata-1.gz`)'],
+    ['assets/other.js', 'fetch(`/assets/worker.js`)'],
+    // Names what the source holds, published or not.
+    ['THIRD_PARTY_NOTICES.txt', 'fra.traineddata'],
+  ]);
+  const found = (config: SiteConfig, all = tools) =>
+    checkBuild('tool', files, config, all).filter((one) => one.endsWith(problem('')));
+  expect(found(production)).toEqual(
+    ['assets/words.js', 'fr/pdf-en-word/index.html', 'assets/reader.js'].map(problem),
+  );
+  expect(found(config)).toEqual([]);
+  // The reader alone may come first.
+  const withReader = tools.map(({ stagingOnly, ...one }) =>
+    one.id === 'ocr' || stagingOnly === undefined ? one : { ...one, stagingOnly },
+  );
+  expect(found(production, withReader)).toEqual(
+    ['assets/words.js', 'fr/pdf-en-word/index.html'].map(problem),
+  );
 });
 
 test('accepts complete builds', () => {

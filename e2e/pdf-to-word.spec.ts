@@ -22,7 +22,6 @@ import {
 } from './frame.ts';
 import { expectNoNetwork } from './no-network.ts';
 import { press } from './pages-ui.ts';
-import { READ, scan, scanFile } from './scan-ui.ts';
 import { pages, siteLocales, toolLocales } from './site.ts';
 import { filesFor } from './tool-files.ts';
 
@@ -31,8 +30,8 @@ const WORK = { timeout: 30_000 };
 const WIDE = { width: 1280, height: 900 };
 const PHONE = { width: 390, height: 844 };
 const ID = 'pdf-to-word';
-/** The tool that reads text from images may not be on this site yet. */
-const hasReader = pages.some(({ id }) => id === 'ocr');
+/** This site may not read scans yet. See "scan-to-word.spec.ts". */
+const readsScans = pages.some(({ id }) => id === 'pdf-to-word/scan');
 
 const pdfOf = (name: string, bytes: Uint8Array) => ({
   name,
@@ -147,7 +146,8 @@ for (const locale of toolLocales) {
     await chooseFiles(frame, [fixtureFile('scanned')]);
     await expect(ui.side.getByRole('status')).toHaveText(ui.says('onlyScans'), WORK);
     await expect(ui.start).toBeDisabled();
-    await expect(frame.locator('[data-before=ocr]')).toHaveCount(hasReader ? 1 : 0);
+    await expect(frame.locator('[data-action=read-scan]')).toHaveCount(readsScans ? 1 : 0);
+    await expect(frame.locator('[data-choice=scan]')).toHaveCount(0);
   });
 }
 
@@ -214,20 +214,6 @@ test('the file goes on to the tool that keeps the answers of a form', async ({ p
   await press(frame.locator('[data-before=flatten]'));
   await expect(frame.locator('[data-file=ready]')).toHaveCount(1, WORK);
   await expect(page.locator('h1')).toHaveText(toolContent['flatten']?.page.en.h1 ?? '');
-});
-
-test('scans lead to the tool that reads them, which starts without the file', async ({ page }) => {
-  test.skip(!hasReader, 'This site has no such tool yet');
-  const { frame, ui } = await open(page);
-  await chooseFiles(frame, [fixtureFile('scanned')]);
-  await expect(ui.looked).toBeVisible(WORK);
-  await press(frame.locator('[data-before=ocr]'));
-  await expect(page.locator('h1')).toHaveText(toolContent['ocr']?.page.en.h1 ?? '');
-  // It loads its language first, and nothing while a file is open.
-  await expect(frame.locator('.scan-languages')).toHaveAttribute('data-language', 'ready', READ);
-  await expect(frame.locator('input[type=file]')).toBeFocused();
-  await frame.locator('input[type=file]').setInputFiles([await scanFile([scan('english')])]);
-  await expect(frame.locator('.text-preview')).toContainText('library', READ);
 });
 
 test('every language leads to it from two tools and its home page', async ({ page }) => {

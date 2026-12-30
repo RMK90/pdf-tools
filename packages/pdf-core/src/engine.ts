@@ -14,7 +14,7 @@ import type { FlattenSettings, FormInfo, FormValues } from './forms/index.ts';
 import type { StampContent, StampPlace } from './stamp/index.ts';
 import type { FontSet } from './text/font-set.ts';
 import type { TextStyle } from './text/shape.ts';
-import type { Letter, RecognisedText } from '@pdf-tools/reading';
+import type { Letter, RecognisedPage, RecognisedText } from '@pdf-tools/reading';
 import type { CompressSettings, SizeSettings } from './compress/presets.ts';
 
 export type { Forbidden } from './protection.ts';
@@ -255,8 +255,15 @@ export interface Engine {
     pages: readonly number[],
     onProgress?: OnProgress,
   ) => readonly number[];
-  /** A Word file with the text, tables and pictures, which was checked against the pages. */
-  readonly toWord: (id: DocumentId, onProgress?: OnProgress) => Promise<WordFile>;
+  /**
+   * A Word file with the text, tables and pictures, which was checked against the pages. Those that were
+   * read from their pictures come with that text.
+   */
+  readonly toWord: (
+    id: DocumentId,
+    recognised?: readonly RecognisedPage[],
+    onProgress?: OnProgress,
+  ) => Promise<WordFile>;
   /** Finds what is different between two versions of a document. */
   readonly compare: (before: DocumentId, after: DocumentId, onProgress?: OnProgress) => Comparison;
   readonly pageCount: (id: DocumentId) => number;

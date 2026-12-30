@@ -25,6 +25,7 @@ export const ocr: LocalContent = {
         question: 'Posso editar o PDF depois?',
         answer:
           'Não. A página continua sendo uma imagem, com um texto invisível por cima para pesquisar e copiar. Para mudar as palavras, copie o texto para um editor.',
+        next: { text: 'Para editar o texto no Word, use {page}.', tool: 'pdf-to-word/scan' },
       },
       {
         question: 'Quais idiomas ele lê?',

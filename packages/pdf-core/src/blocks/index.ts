@@ -3,7 +3,7 @@ import { readBlocks, type DocumentBlocks, type PageParts } from '@pdf-tools/read
 import type { OnProgress } from '../engine.ts';
 import { planRepair, writeTables } from '../repair-arabic/plan.ts';
 import { writeTable } from '../repair-arabic/table.ts';
-import { pagePartsOf } from './page-parts.ts';
+import { hasFields, pagePartsOf } from './page-parts.ts';
 import { PictureStore } from './pictures.ts';
 import { tagSource } from './tags.ts';
 
@@ -17,6 +17,8 @@ interface BlocksOptions {
   readonly onPage?: (page: number, parts: PageParts) => void;
   /** Takes the bytes of each picture as soon as it is drawn. In the document they are then empty. */
   readonly putAside?: (picture: number, bytes: Uint8Array) => void;
+  /** Pages whose text was read from their picture. It stands for everything that is on them. */
+  readonly recognised?: ReadonlyMap<number, PageParts>;
 }
 
 /**
@@ -28,7 +30,7 @@ export function documentBlocks(
   mu: typeof mupdf,
   open: () => mupdf.PDFDocument,
   onProgress: OnProgress = () => undefined,
-  { usesTags = true, onPage, putAside }: BlocksOptions = {},
+  { usesTags = true, onPage, putAside, recognised }: BlocksOptions = {},
 ): DocumentBlocks {
   const document = open();
   try {
@@ -44,7 +46,11 @@ export function documentBlocks(
       for (let at = 0; at < count; at++) {
         const page = document.loadPage(at);
         try {
-          const found = pagePartsOf(page, pictures, tags);
+          const read = recognised?.get(at);
+          const found =
+            read === undefined
+              ? pagePartsOf(page, pictures, tags)
+              : { ...read, hasFields: hasFields(page) };
           onPage?.(at, found);
           yield found;
         } finally {
