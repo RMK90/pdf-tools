@@ -619,7 +619,7 @@ test('works with the keyboard alone @cross', async ({ page }) => {
 test('a thousand files are taken, and the list scrolls beside the button @cross', async ({
   page,
 }) => {
-  // WebKit on Windows takes 20 to 50 seconds, by what else the computer does.
+  // Playwright's WebKit on Windows is slow with so many files, and its time varies much from run to run.
   test.slow();
   await page.setViewportSize(WIDE);
   const { frame, ui } = await open(page);
