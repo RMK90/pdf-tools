@@ -40,8 +40,9 @@ const round = (value: number) => String(Math.round(value));
 /** Where the look or the direction changes, a stroke stands between. */
 const runsOf = (runs: readonly Run[]) =>
   runs
-    .map(({ text, isBold, isUnderlined, field }) => {
-      const own = isUnderlined === true ? `_${text}_` : text;
+    .map(({ text, isBold, isUnderlined, field, rise }) => {
+      const raised = rise === undefined ? text : `{${String(rise)} up ${text}}`;
+      const own = isUnderlined === true ? `_${raised}_` : raised;
       const said = field === undefined ? own : `{${field} ${own}}`;
       return isBold ? `*${said}*` : said;
     })

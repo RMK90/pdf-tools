@@ -100,6 +100,41 @@ describe('a paragraph', () => {
     expect(runs.filter((run) => run.isUnderlined).map(({ text }) => text.trim())).toEqual(['llll']);
   });
 
+  test('says how far a small letter stands above its line, or below it', () => {
+    const small = (text: string, from: number, up: number) =>
+      line(text, 212, from, false, { size: 6, baseline: 222 - up });
+    // A baseline at 222: letters of ten points begin at 214.
+    const letters = [
+      ...line('aaaa', 214),
+      ...small('1', 40, 4),
+      ...line('bbbb', 214, 60),
+      ...small('2', 100, -2),
+      ...line('cccc', 214, 120),
+    ];
+    const [own] = only(blocksOf(read(page(letters))), 'paragraph');
+    const runs = own?.runs.map(({ text, rise }) => [text.trim(), rise]) ?? [];
+    expect(runs).toContainEqual(['1', 4]);
+    expect(runs).toContainEqual(['2', -2]);
+    expect(runs.filter(([, rise]) => rise !== undefined)).toHaveLength(2);
+  });
+
+  test('the number before a note is raised, also with some room after it', () => {
+    const number = line('12', 214, 0, false, { size: 5, baseline: 219 });
+    const [own] = only(
+      blocksOf(read(page([...number, ...line('aaaa bbbb', 214, 25)]))),
+      'paragraph',
+    );
+    expect(own?.runs[0]).toMatchObject({ text: expect.stringMatching(/^12/) as string, rise: 3 });
+  });
+
+  test('a small label away from the letters of its line is not raised', () => {
+    const label = line('May', 215, 60, false, { size: 6, baseline: 219 });
+    const all = blocksOf(read(page([...line('aaaa', 214), ...label])));
+    const runs = all.flatMap((block) => ('runs' in block ? block.runs : []));
+    expect(runs.some(({ text }) => text.includes('May'))).toBe(true);
+    expect(runs.filter(({ rise }) => rise !== undefined)).toEqual([]);
+  });
+
   test('dots that lead to a number are a tab with a leader', () => {
     const blocks = blocksOf(read(page([...body(200), ...line('kkkk..............12', 270)])));
     const last = only(blocks, 'paragraph').at(-1);
@@ -132,6 +167,23 @@ describe('a paragraph', () => {
     const blocks = blocksOf(read(page([...body(200), ...body(300)], [stroke(0, 390, 270, 1)])));
     expect(blocks.map(({ kind }) => kind)).toEqual(['paragraph', 'rule', 'paragraph']);
     expect(only(blocks, 'rule')[0]).toMatchObject({ width: 1, colour: '224466' });
+  });
+
+  test('a frame around a text has its four sides, also where no text stands below them', () => {
+    const frame: Shape = {
+      // Taller than it is far to the right, so that its last line comes last.
+      box: [40, 280, 480, 600],
+      colour: '224466',
+      isLine: true,
+      isRectangle: true,
+      picturesBefore: 0,
+    };
+    const inside = [310, 324].flatMap((top) => line('kkkk llll mmmm nnnn', top, 60));
+    const all = blocksOf(read(page([...body(200), ...inside, ...body(620)], [frame])));
+    const sides = only(all, 'rule').map(({ box: [left, top, right, bottom] }) =>
+      right - left > bottom - top ? 'across' : 'upright',
+    );
+    expect(sides.toSorted()).toEqual(['across', 'across', 'upright', 'upright']);
   });
 
   test('a frame in the colour of its shade is no line by itself', () => {
@@ -295,6 +347,23 @@ describe('tags', () => {
     Math.max(...letters.map(({ bottom }) => bottom)),
   ];
   const tag = (name: string, ...children: Tag['children']): Tag => ({ name, children });
+
+  test('a table of one column without lines and shade is only the texts in it', () => {
+    const [above, own, more] = [line('kkkk llll', 300), line('mmmm nnnn', 320), line('oooo', 340)];
+    const row = (...texts: (readonly StyledLetter[])[]) =>
+      tag('TR', tag('TD', ...texts.map((letters) => tag('P', place(letters)))));
+    const tags = tag(
+      'Document',
+      ...[wide(200), wide(214)].map((letters) => tag('P', place(letters))),
+      tag('Table', row(above), row(own, more)),
+    );
+    const letters = [...wide(200), ...wide(214), ...above, ...own, ...more];
+    const kinds = (shapes: Shape[]) => blocksOf(read(page(letters, shapes, { tags })));
+    const plain = kinds([]);
+    expect(only(plain, 'table')).toEqual([]);
+    expect(plain.map(textOfBlock).slice(-2)).toEqual(['kkkk llll', 'mmmm nnnn oooo']);
+    expect(only(kinds([shade([0, 295, 300, 355], '224466')]), 'table')).toHaveLength(1);
+  });
 
   test('whose texts lie over each other are not used, since nobody could write them in their places', () => {
     const rows = Array.from({ length: 6 }, (_, at) => [

@@ -125,6 +125,7 @@ export const isSerifName = (name: string, isSaid: boolean): boolean =>
 
 /** Families that number their weights write them short: "75Bd", "95Blk", "76BdIt". */
 export const isBoldName = (name: string): boolean =>
-  /bold|black|heavy/i.test(name) || /[-,\d](?:Bd|Blk|Hv)(?![a-z])/.test(name);
+  /bold|black|heavy/i.test(name) ||
+  /(?:[-,\d]|Cn|Cd|Ex)(?:Bd|Blk|Hv|Heav|Dm|Demi)(?![a-z])/.test(name);
 export const isItalicName = (name: string): boolean =>
   /italic|oblique/i.test(name) || /(?:[-,\d]|Bd|Blk|Hv|Md|Lt|Cn)It(?![a-z])/.test(name);
