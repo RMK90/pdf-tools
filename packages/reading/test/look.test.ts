@@ -85,6 +85,14 @@ test('what a drawing lies on is behind the text as the drawing is, and before it
   ]);
 });
 
+test('a line stands before the text below it, whatever is drawn along the side of the page', () => {
+  const side: Shape = { ...stroke(0, 0, 0), box: [-1, 190, 1, 760] };
+  const letters = [...body(200), ...body(300), ...body(500)];
+  const blocks = blocksOf(read(page(letters, [side, stroke(0, 380, 450)])));
+  const across = blocks.findIndex((one) => one.kind === 'rule' && one.box[2] > 300);
+  expect(blocks.slice(across + 1).filter(({ kind }) => kind === 'paragraph')).toHaveLength(1);
+});
+
 test('a line of dots stays one', () => {
   const dots: Shape = { ...stroke(0, 200, 260), style: 'dotted' };
   const blocks = blocksOf(read(page([...body(200), ...body(270)], [dots])));

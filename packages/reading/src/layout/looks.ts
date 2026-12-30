@@ -244,7 +244,16 @@ function insertRule(sections: LooseSection[], rule: Rule): void {
   for (const [nth, section] of sections.entries()) {
     const at = section.blocks.findIndex((block) => {
       const box = placeOf(block);
-      return box !== undefined && (box[1] + box[3]) / 2 > y && box[0] <= right && box[2] >= left;
+      // The side of a frame reaches past many texts, and says nothing about where one of them stands.
+      const isSide =
+        block.kind === 'rule' && box !== undefined && box[3] - box[1] > box[2] - box[0];
+      return (
+        !isSide &&
+        box !== undefined &&
+        (box[1] + box[3]) / 2 > y &&
+        box[0] <= right &&
+        box[2] >= left
+      );
     });
     const inside = section.blocks.some((block) => {
       const box = placeOf(block);

@@ -93,6 +93,8 @@ export function bodyOf(document: DocumentBlocks, shared: Shared): Body {
     if (isNewSection) sectPr = sectionXml(section, around, hasEven);
     const ground: Ground = { boxes: groundOf(page.sections.flatMap((one) => one.blocks)) };
     const next = all[at + 1];
+    // What stands lower than the next part of the page begins would push that down.
+    const below = next?.stretch.page.page === page.page ? next.stretch.top : undefined;
     const goesOnNext =
       next !== undefined && next.stretch.page.page !== page.page ? next.stretch : undefined;
 
@@ -152,7 +154,7 @@ export function bodyOf(document: DocumentBlocks, shared: Shared): Body {
           ground,
           shared,
           section.direction,
-          topAfter(waiting),
+          topAfter(waiting) ?? below,
         );
       }
     }

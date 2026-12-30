@@ -338,6 +338,40 @@ describe('tags', () => {
     );
   });
 
+  test('two tags that share a line are one paragraph, whichever of them comes first', () => {
+    // Ten points for each letter: the second tag begins where the first one ends, in its line.
+    const text = [...line('aaaa bbbb cccc dddd', 200), ...line('eeee ffff.', 214)];
+    const first = { name: 'P', children: [[0, 200, 100, 210]] as Box[] };
+    const second = {
+      name: 'P',
+      children: [
+        { name: 'Link', children: [[100, 200, 190, 210]] as Box[] },
+        [0, 214, 100, 224] as Box,
+      ],
+    };
+    const whole = ['paragraph: aaaa bbbb cccc dddd eeee ffff.'];
+    for (const own of [
+      [first, second],
+      [second, first],
+    ])
+      expect(blocksOf(page(text, { tags: tags(...own) })).map(said)).toEqual(whole);
+    // In one tag, a link in the second line can come before the end of the first.
+    const mixed = {
+      name: 'P',
+      children: [
+        [0, 200, 100, 210],
+        { name: 'Link', children: [[0, 214, 50, 224]] as Box[] },
+        [100, 200, 190, 210],
+        [50, 214, 100, 224],
+      ] as (Box | Tag)[],
+    };
+    expect(blocksOf(page(text, { tags: tags(mixed) })).map(said)).toEqual(whole);
+    // With room between them they are two, as in a form.
+    const apart = [...line('aaaa bbbb', 200), ...line('cccc dddd', 200, 120)];
+    const beside = { name: 'P', children: [[120, 200, 210, 210]] as Box[] };
+    expect(blocksOf(page(apart, { tags: tags(first, beside) }))).toHaveLength(2);
+  });
+
   test('a heading that holds the whole page is no heading', () => {
     const own = tags({
       name: 'H1',

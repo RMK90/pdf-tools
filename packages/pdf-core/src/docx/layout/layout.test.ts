@@ -362,6 +362,37 @@ describe('sections', () => {
     expect(tops(written(90, 300))).toHaveLength(2);
   });
 
+  test('a line further down than the columns below it takes no room above them', () => {
+    const [left, right]: [Box, Box] = [
+      [72, 120, 280, 400],
+      [310, 120, 523, 400],
+    ];
+    const rule: Rule = { kind: 'rule', box: [72, 420, 523, 420], width: 1, colour: '000000' };
+    const xml = bodyOf(
+      documentOf([
+        page(
+          0,
+          [],
+          {},
+          {
+            sections: [
+              { columns: 1, direction: 'ltr', blocks: [at(en.says('Above'), 90), rule] },
+              {
+                ...{ columns: 2, direction: 'ltr', places: [left, right] },
+                blocks: [
+                  at(en.says('Left'), 120, { box: [72, 120, 280, 134] }),
+                  at(en.says('Right'), 120, { box: [310, 120, 523, 134] }),
+                ],
+              },
+            ],
+          },
+        ),
+      ]),
+    );
+    expect(xml).not.toContain('<w:pBdr>');
+    expect(xml).toContain('prst="line"');
+  });
+
   test('columns stand where they stood, the right one first in Arabic', () => {
     const [left, right]: [Box, Box] = [
       [72, 90, 280, 700],

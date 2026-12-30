@@ -16,6 +16,7 @@ import {
   withRaised,
 } from './lines.ts';
 import { around, boxOf, holds, isPicture, isTag, type Tag, type TagChild } from './parts.ts';
+import { withWholeLines } from './shared-lines.ts';
 import { rowOf } from './text-tables.ts';
 import { hasText, pictureBlock, taggedTable, turnedGroups, type TaggedCell } from './tables.ts';
 import { rowsOf } from './spaces.ts';
@@ -81,7 +82,7 @@ export interface Tagged {
 
 /** The blocks that the tags name. Letters are found by their places, since the tags come without them. */
 export function fromTags(
-  tags: Tag,
+  named: Tag,
   clusters: readonly Cluster[],
   isRtlPage: boolean,
   isAtEdge: (box: Box) => boolean,
@@ -89,6 +90,7 @@ export function fromTags(
   later: Later,
   { turned = new Map(), rules = [] }: Drawn = {},
 ): Tagged {
+  const tags = withWholeLines(named, (tag) => SAYS.test(tag.name) && !tag.children.some(hasBlocks));
   const finder = new Finder(clusters);
   const drafts: (() => Draft[])[] = [];
   const artifacts: Cluster[] = [];
