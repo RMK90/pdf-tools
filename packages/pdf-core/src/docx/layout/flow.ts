@@ -285,6 +285,7 @@ export class Flow {
     };
     const lines = linesOf(given, room, fonts);
     const fit = lines.scale;
+    const isAllEnded = layout.lines > 1 && lines.breaks.length === layout.lines - 1;
     const line = layout.lines === 1 ? lineWithTabs(given, room, fit, fonts) : undefined;
     const runs = line?.runs ?? brokenAt(given, lines.breaks);
     const hasGround =
@@ -322,7 +323,9 @@ export class Flow {
     const count = layout.lines === 1 ? runs.find((run) => run.field !== undefined) : undefined;
     const digits = count === undefined ? 0 : fonts.widthOf(count, '000');
     const beyond = over + digits;
-    return { xml, less: beyond > 0 ? -beyond : isFramed ? 0 : lines.narrower };
+    // With all breaks written, the whole side is free.
+    const free = isAllEnded ? Math.min(lines.narrower, -place.end) : lines.narrower;
+    return { xml, less: beyond > 0 ? -beyond : isFramed ? 0 : free };
   }
 
   item(item: ListItem, direction: Direction, frame: Frame, ground: Ground): void {

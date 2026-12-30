@@ -128,6 +128,28 @@ describe('places', () => {
     expect(xml).toContain('Giant');
   });
 
+  test('columns stay columns where nothing but such a text comes after them', () => {
+    const giant = at(en.says('Giant'), 760, { box: [72, 760, 500, 844], lineHeight: 84 });
+    const places: Box[] = [
+      [72, 90, 290, 700],
+      [310, 90, 523, 700],
+    ];
+    const sections = [
+      {
+        ...{ columns: 2, direction: 'ltr' as const, places },
+        blocks: places.map((box) => at(en.says('Text'), 90, { box: [box[0], 90, box[2], 104] })),
+      },
+      {
+        ...{ columns: 1, direction: 'ltr' as const, places: [[72, 700, 523, 844] as Box] },
+        blocks: [giant],
+      },
+    ];
+    const other = page(1, [at(en.says('Next'), 90)], {}, { width: 900 });
+    const xml = bodyOf(documentOf([page(0, [], {}, { sections }), other]));
+    expect(xml.match(/<w:sectPr>/g)).toHaveLength(3);
+    expect(xml.indexOf('w:num="2"')).toBeGreaterThan(0);
+  });
+
   test('a page without room below its text keeps it to its end', () => {
     const picture: PictureBlock = {
       ...{ kind: 'picture', picture: 1, box: [72, 400, 523, 842], stands: 'line' },
@@ -706,6 +728,34 @@ describe('lines', () => {
     );
     expect(xml.match(/<w:br\/>/g)).toHaveLength(1);
     expect(Number(/w:right="(-?\d+)"/.exec(xml)?.[1])).toBeLessThan(0);
+    // Nor where it is said to have one.
+    const further = at({ ...en.says(), runs }, 90, {
+      ...{ box, lines: 2, lineEnds: [3], indentEnd: wide(6) },
+    });
+    const wider: Box[] = [[COLUMN[0], 90, COLUMN[0] + wide(8), 700]];
+    const [other = ''] = paragraphs(
+      bodyOf(
+        documentOf(
+          [
+            page(
+              0,
+              [],
+              {},
+              {
+                sections: [
+                  { columns: 1, direction: 'ltr' as const, blocks: [further], places: wider },
+                ],
+              },
+            ),
+          ],
+          {
+            fonts: new Map([[0, facts('ArialMT')]]),
+          },
+        ),
+      ),
+    );
+    expect(other).toContain('<w:br/>');
+    expect(Number(/w:right="(-?\d+)"/.exec(other)?.[1] ?? 0)).toBeLessThanOrEqual(0);
   });
 
   test('the first line of an item begins after its number', () => {

@@ -59,6 +59,7 @@ export function bodyOf(document: DocumentBlocks, shared: Shared): Body {
   let table: TableItem | undefined;
   /** The first paragraph of the page that is written now, for what hangs at its own place. */
   let pageBegins = 0;
+  let sectionBegins = 0;
   let hanging = '';
   let lastPage = -1;
   const all = sections.flatMap((section) =>
@@ -73,7 +74,12 @@ export function bodyOf(document: DocumentBlocks, shared: Shared): Body {
       flow.hang(hanging, pageBegins);
       hanging = '';
     }
-    if (isNewSection && at > 0) flow.end(sectPr);
+    if (isNewSection) {
+      // A section ends in a paragraph of its own, also where all it has hangs at some place.
+      if (at > 0 && flow.count === sectionBegins) flow.tiny();
+      if (at > 0) flow.end(sectPr);
+      sectionBegins = flow.count;
+    }
     if (isNewPage) {
       flow.marks += pageMark(page.page);
       pageBegins = flow.count;
