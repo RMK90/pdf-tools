@@ -70,6 +70,18 @@ Memory has to keep to its budget. The budgets of `SPECS.md` 5.3 themselves hold 
 benchmark here when a warning grows from week to week, and after a change that can alter speed. `bench:live`, which has no
 budgets and measures staging, stays by hand.
 
+**Slow frames and stalls in `bench:pages`** (S43). Both red runs of this benchmark, on 27 and 28 December, came from one line: the
+share of frames over 50 ms while WebKit scrolls 2,000 pages, 10.0% and 46.6%. The stall of 321 ms on the 28th was only a warning.
+
+- *A share is no time.* At 24,000 pixels a second WebKit draws 45 new pages for each frame, which takes 31 to 43 ms on the owner's computer, nearly all of it script. A computer that is a little slower lifts most frames
+  over 50 ms at once: 34 of 73 on GitHub, none above 170 ms. Four times 5% said nothing about that. Now the time from which a
+  frame is slow grows by the factor, 200 ms there, and the share stays at 5%. On the owner's computer the rule is as it was.
+- *What comes back counts.* A step that is over its budget is measured again in a new browser, and a third time if the second run is
+  not over. It fails with two runs of three. So a stall that repeats still turns the run red, on every computer, and one pause of the
+  machine does not. The 321 ms came in one of two runs, 266 of them in taking the chosen file, which takes 1 to 3 ms here.
+- Every other step is measured once, so a run with nothing wrong is shorter than before.
+- Not caught for certain: a stall that shows only now and then. Its trace is still kept in `bench-traces/`.
+
 ### Why CI does not run again on `main`
 
 Branch protection takes only a branch that is up to date with `main`, so the merge has exactly the files of the tested

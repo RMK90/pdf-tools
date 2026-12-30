@@ -9,7 +9,15 @@ import { buildPages, tools } from '@pdf-tools/tools';
 import { chromium, firefox, webkit, type Browser, type Frame, type Page } from '@playwright/test';
 import { generatePdf, writeFile } from '../../fixtures/pdf.ts';
 import { adBuilds } from '../../playwright.config.ts';
-import { budgets, enforce, mobileBudgets, type Measured } from './budgets.ts';
+import {
+  budgets,
+  enforce,
+  mobileBudgets,
+  slowerFactor,
+  slowShare,
+  untilDecided,
+  type Measured,
+} from './budgets.ts';
 import { rendererPeak } from './memory.ts';
 import { largestPaint } from './paint.ts';
 import { RECORD_STALLS, saveStallTrace } from './trace.ts';
@@ -19,8 +27,9 @@ import { RECORD_STALLS, saveStallTrace } from './trace.ts';
  * 2,000 and 4,000 pages, making files from one of 100 MB, splitting 2,000 pages into 2,000 files,
  * carrying a page across 2,000 in reorder, and typing on a page and saving 100 texts on 200 pages. Fails when a budget of SPECS 5.3 is
  * exceeded, and then leaves a trace of a run that stalled. First it measures the Largest Contentful
- * Paint of the home page and a tool page on a slow phone. Needs "pnpm build" first. Takes about two
- * minutes, as every browser runs each case twice; the slower run is reported.
+ * Paint of the home page and a tool page on a slow phone. Needs "pnpm build" first. Every step is measured
+ * once; one that is over a budget is measured again in a new browser, and what comes back counts. The table
+ * reports the slowest run.
  *
  *   pnpm bench:pages --paint   only the Largest Contentful Paint, in half a minute; CI runs it
  *   pnpm bench:pages --text    only typing and saving text
@@ -32,7 +41,6 @@ const { values: options } = parseArgs({
   },
 });
 const MB = 1_000_000;
-const RUNS = 2;
 const engines = { Chromium: chromium, Firefox: firefox, WebKit: webkit };
 const t = createTranslator('en');
 
@@ -47,10 +55,8 @@ interface GridTimes {
 }
 
 interface ScrollTimes {
-  /** The longest time between two frames while scrolling from top to bottom. */
-  readonly longestFrame: number;
-  /** Frames that took longer than 50 ms, out of all of them. */
-  readonly slowShare: number;
+  /** The times between two frames while scrolling from top to bottom. */
+  readonly gaps: readonly number[];
   /** From the end of scrolling until the pages in view show their pictures. */
   readonly settle: number;
 }
@@ -107,12 +113,7 @@ const MEASURE_SCROLL = `new Promise((resolve) => {
     const stopped = performance.now();
     const settle = () => {
       if (!isDrawn()) return requestAnimationFrame(settle);
-      const counted = gaps.slice(1);
-      resolve({
-        longestFrame: Math.max(...counted),
-        slowShare: counted.filter((gap) => gap > 50).length / counted.length,
-        settle: performance.now() - stopped,
-      });
+      resolve({ gaps: gaps.slice(1), settle: performance.now() - stopped });
     };
     requestAnimationFrame(settle);
   };
@@ -166,17 +167,11 @@ const measureWay = (way: string, said: string) => `new Promise((resolve) => {
   requestAnimationFrame(poll);
 })`;
 
-interface DragTimes {
-  /** The longest time between two frames while a page is carried across the grid. */
-  readonly longestFrame: number;
-  readonly slowShare: number;
-}
-
 /**
  * Carries the first page with the mouse down to the bottom edge of the grid, where it scrolls on
  * its own for a while, and back up, counting the time between frames.
  */
-async function measureDrag(page: Page, frame: Frame): Promise<DragTimes> {
+async function measureDrag(page: Page, frame: Frame): Promise<readonly number[]> {
   await frame.locator('.page-scroller').scrollIntoViewIfNeeded();
   const first = await frame.locator('[data-position="0"]').boundingBox();
   const box = await frame.locator('.page-scroller').boundingBox();
@@ -198,13 +193,9 @@ async function measureDrag(page: Page, frame: Frame): Promise<DragTimes> {
   await page.waitForTimeout(1500);
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 40 });
   await page.mouse.up();
-  const gaps = await frame.evaluate<number[]>(
+  return frame.evaluate<number[]>(
     '(() => { window.benchStop = true; return window.benchGaps.slice(1); })()',
   );
-  return {
-    longestFrame: Math.max(...gaps),
-    slowShare: gaps.filter((gap) => gap > 50).length / gaps.length,
-  };
 }
 
 async function openTool(browser: Browser, id: string, file: string) {
@@ -227,19 +218,9 @@ async function openEmpty(browser: Browser, id: string) {
 
 const button = (frame: Frame, name: string) => frame.getByRole('button', { name, exact: true });
 
-interface Result {
-  readonly long: { readonly grid: GridTimes; readonly scroll: ScrollTimes };
-  readonly huge: { readonly grid: GridTimes; readonly scroll: ScrollTimes };
-  readonly extract: WorkTimes;
-  readonly rotate: WorkTimes;
-  /** One file per page of 2,000 pages: making the plan, then making the 2,000 files. */
-  readonly parts: WorkTimes;
-  /** Working out the files of at most 10 MB of one of 100 MB. */
-  readonly bySize: WorkTimes;
-  readonly split: WorkTimes | undefined;
-  /** Carrying a page across 2,000 in reorder. */
-  readonly drag: DragTimes;
-  readonly memory: number | undefined;
+interface GridAndScroll {
+  readonly grid: GridTimes;
+  readonly scroll: ScrollTimes;
 }
 
 type Engine = (typeof engines)[keyof typeof engines];
@@ -317,85 +298,154 @@ async function typeAndSave(page: Page, frame: Frame): Promise<TextTimes> {
   return { typing, save };
 }
 
-/** Splitting into 2,000 files is long in WebKit, so it is measured in the first run only. */
-async function measure(browserName: string, type: Engine, splitsAll: boolean): Promise<Result> {
-  /** Leaves a trace if this step of the run is what goes over the budget. */
-  const traced = async <Times extends { readonly stall: number }>(
-    frame: Frame,
+/** Leaves a trace if this step is what goes over the budget. */
+async function traced<Times extends { readonly stall: number }>(
+  frame: Frame,
+  { browserName, step }: { readonly browserName: string; readonly step: string },
+  times: Times,
+): Promise<Times> {
+  const name = `pages, ${browserName}, ${step}`;
+  await saveStallTrace(frame, { name, stall: times.stall, budget: budgets.mainThreadStall });
+  return times;
+}
+
+/** Everything that is measured in one browser. Adds to what the budgets are held against. */
+async function measure(browserName: string, type: Engine) {
+  // A new browser for each: its memory would otherwise include earlier runs.
+  const shared = await type.launch();
+  /** One step. When it is measured again, that is in a new browser, as a slow start would not come back in this one. */
+  const decide = async <Run>(
     step: string,
-    times: Times,
-  ): Promise<Times> => {
-    const name = `pages, ${browserName}, ${step}`;
-    await saveStallTrace(frame, { name, stall: times.stall, budget: budgets.mainThreadStall });
-    return times;
+    run: (browser: Browser, step: string) => Promise<Run>,
+    judge: (run: Run) => readonly Omit<Measured, 'budget'>[],
+  ): Promise<readonly Run[]> => {
+    const { runs, measured: found } = await untilDecided(
+      async (count) => {
+        if (count === 0) return run(shared, step);
+        const own = await type.launch();
+        try {
+          return await run(own, step);
+        } finally {
+          await own.close();
+        }
+      },
+      (times) =>
+        judge(times).map(({ what, ...rest }) => ({
+          what: `${browserName}, ${step}, ${what}`,
+          ...rest,
+          budget: budgetsByName[what] ?? budgets.mainThreadStall,
+        })),
+    );
+    measured.push(...found);
+    return runs;
   };
-  // A new browser every time: its memory would otherwise include earlier runs.
-  const browser = await type.launch();
-  try {
-    const grids = async (step: string, file: string) => {
-      const { page, frame, grid } = await openTool(browser, 'extract-pages', file);
-      await traced(frame, step, grid);
-      const scroll = await frame.evaluate<ScrollTimes>(MEASURE_SCROLL);
+  const stallOf = ({ stall }: { readonly stall: number }) => ({ what: STALL, value: stall });
+  const framesOf = (gaps: readonly number[]) => ({
+    what: SLOW_FRAMES,
+    value: slowShare(gaps),
+    whenSlower: slowShare(gaps, slowerFactor()),
+  });
+  const gridOf = (file: string) => async (browser: Browser, step: string) => {
+    const { page, frame, grid } = await openTool(browser, 'extract-pages', file);
+    await traced(frame, { browserName, step }, grid);
+    const scroll = await frame.evaluate<ScrollTimes>(MEASURE_SCROLL);
+    await page.close();
+    return { grid, scroll };
+  };
+  /** Opens a tool with a file, does something with it, and closes it again. */
+  const workOf =
+    (id: string, file: string, work: (frame: Frame) => Promise<WorkTimes>) =>
+    async (browser: Browser, step: string) => {
+      const { page, frame } = await openTool(browser, id, file);
+      const times = await traced(frame, { browserName, step }, await work(frame));
       await page.close();
-      return { grid, scroll };
+      return times;
     };
-    const long = await grids('grid of 2000', files.long);
-    const huge = await grids('grid of 4000', files.huge);
-
-    const extracting = await openTool(browser, 'extract-pages', files.large);
-    await extracting.frame
-      .getByRole('textbox', { name: t('pages.ranges'), exact: true })
-      .fill('1-100');
-    const extract = await traced(
-      extracting.frame,
+  try {
+    const long = await decide(
+      'grid of 2000',
+      gridOf(files.long),
+      ({ grid, scroll }: GridAndScroll) => [
+        { what: FIRST_SCREEN, value: grid.firstScreen },
+        stallOf(grid),
+        framesOf(scroll.gaps),
+      ],
+    );
+    const huge = await decide(
+      'grid of 4000',
+      gridOf(files.huge),
+      ({ grid, scroll }: GridAndScroll) => [stallOf(grid), framesOf(scroll.gaps)],
+    );
+    const extract = await decide(
       'extract',
-      await extracting.frame.evaluate<WorkTimes>(MEASURE_WORK),
+      workOf('extract-pages', files.large, async (frame) => {
+        await frame.getByRole('textbox', { name: t('pages.ranges'), exact: true }).fill('1-100');
+        return frame.evaluate<WorkTimes>(MEASURE_WORK);
+      }),
+      (times) => [stallOf(times)],
     );
-
-    const rotating = await openTool(browser, 'rotate', files.large);
-    await button(rotating.frame, t('pages.rotateRight')).click();
-    const rotate = await traced(
-      rotating.frame,
+    const rotate = await decide(
       'rotate',
-      await rotating.frame.evaluate<WorkTimes>(MEASURE_WORK),
+      workOf('rotate', files.large, async (frame) => {
+        await button(frame, t('pages.rotateRight')).click();
+        return frame.evaluate<WorkTimes>(MEASURE_WORK);
+      }),
+      (times) => [stallOf(times)],
     );
-
-    const splitting = await openTool(browser, 'split', files.long);
-    const parts = await traced(
-      splitting.frame,
-      'plan 2000 parts',
-      await splitting.frame.evaluate<WorkTimes>(
-        measureWay('pages', t('parts.made', { count: 2000 })),
-      ),
+    const split = await decide(
+      'split into 2000',
+      async (browser, step) => {
+        const { page, frame } = await openTool(browser, 'split', files.long);
+        const plan = await frame.evaluate<WorkTimes>(
+          measureWay('pages', t('parts.made', { count: 2000 })),
+        );
+        await traced(frame, { browserName, step: 'plan 2000 parts' }, plan);
+        const work = await frame.evaluate<WorkTimes>(MEASURE_WORK);
+        await traced(frame, { browserName, step }, work);
+        await page.close();
+        return { plan, work };
+      },
+      ({ plan, work }) => [
+        { what: `plan, ${STALL}`, value: plan.stall },
+        stallOf(work),
+        { what: SPLIT, value: work.time },
+      ],
     );
-    const sizing = await openTool(browser, 'split', files.large);
     // Eleven files of at most 10 MB, the size that the tool starts with.
-    const bySize = await traced(
-      sizing.frame,
+    const bySize = await decide(
       'parts by size',
-      await sizing.frame.evaluate<WorkTimes>(measureWay('size', t('parts.made', { count: 11 }))),
+      workOf('split', files.large, (frame) =>
+        frame.evaluate<WorkTimes>(measureWay('size', t('parts.made', { count: 11 }))),
+      ),
+      (times) => [stallOf(times)],
     );
-    await sizing.page.close();
-    const split = splitsAll
-      ? await traced(
-          splitting.frame,
-          'split into 2000',
-          await splitting.frame.evaluate<WorkTimes>(MEASURE_WORK),
-        )
-      : undefined;
-    await splitting.page.close();
-
-    const reordering = await openTool(browser, 'reorder', files.long);
-    const drag = await measureDrag(reordering.page, reordering.frame);
-    await reordering.page.close();
-
-    const peak = type === chromium ? await rendererPeak(browser) : undefined;
+    const drag = await decide(
+      'dragging a page',
+      async (browser) => {
+        const { page, frame } = await openTool(browser, 'reorder', files.long);
+        const gaps = await measureDrag(page, frame);
+        await page.close();
+        return gaps;
+      },
+      (gaps) => [framesOf(gaps)],
+    );
+    const peak = type === chromium ? await rendererPeak(shared) : undefined;
     const memory = peak === undefined ? undefined : peak / MB;
-    return { long, huge, extract, rotate, parts, bySize, split, drag, memory };
+    return { long, huge, extract, rotate, split, bySize, drag, memory };
   } finally {
-    await browser.close();
+    await shared.close();
   }
 }
+
+const STALL = 'longest stall (ms)';
+const SLOW_FRAMES = 'share of slow frames';
+const FIRST_SCREEN = 'first thumbnails (ms)';
+const SPLIT = '2,000 files (ms)';
+const budgetsByName: Readonly<Record<string, number>> = {
+  [SLOW_FRAMES]: budgets.slowFrameShare,
+  [FIRST_SCREEN]: budgets.firstThumbnails2000,
+  [SPLIT]: budgets.splitInto2000,
+};
 
 /** The build with ads is one of "pnpm test:e2e", and is measured too when it is there. */
 const withAds = adBuilds.find(({ slots }) => slots === undefined);
@@ -472,15 +522,21 @@ const files = {
 try {
   writeFile(files.pages, generatePdf({ kind: 'mixed', pages: 200, bytes: 5 * MB, label: 'pages' }));
   for (const [browserName, type] of Object.entries(engines)) {
-    const runs: TextTimes[] = [];
-    for (let run = 0; run < RUNS; run++) runs.push(await measureTexts(browserName, type));
+    const budget = budgets.mainThreadStall;
+    const { runs, measured: found } = await untilDecided(
+      () => measureTexts(browserName, type),
+      ({ typing, save }) => [
+        { what: `${browserName}, longest stall while typing (ms)`, value: typing, budget },
+        {
+          what: `${browserName}, longest stall while saving texts (ms)`,
+          value: save.stall,
+          budget,
+        },
+      ],
+    );
+    measured.push(...found);
     const worst = (value: (times: TextTimes) => number) => Math.round(Math.max(...runs.map(value)));
     const [typing, stall] = [worst((times) => times.typing), worst(({ save }) => save.stall)];
-    const budget = budgets.mainThreadStall;
-    measured.push(
-      { what: `${browserName}, longest stall while typing (ms)`, value: typing, budget },
-      { what: `${browserName}, longest stall while saving texts (ms)`, value: stall, budget },
-    );
     const time = worst(({ save }) => save.time);
     textRows.push(`| ${[browserName, typing, time, stall].map(String).join(' | ')} |`);
   }
@@ -500,75 +556,37 @@ try {
   );
   // One at a time, so that runs do not slow each other down.
   for (const [browserName, type] of options.text ? [] : Object.entries(engines)) {
-    const runs: Result[] = [];
-    for (let run = 0; run < RUNS; run++) runs.push(await measure(browserName, type, run === 0));
-    const worst = (value: (result: Result) => number | undefined) => {
-      const values = runs.map(value).filter((found) => found !== undefined);
-      return values.length === 0 ? undefined : Math.max(...values);
-    };
-    const shown = (value: number | undefined, digits = 0) =>
-      value === undefined ? 'n/a' : value.toFixed(digits);
-    const stall = worst((result) =>
-      Math.max(
-        result.long.grid.stall,
-        result.huge.grid.stall,
-        result.extract.stall,
-        result.rotate.stall,
-        result.parts.stall,
-        result.bySize.stall,
-        result.split?.stall ?? 0,
-      ),
+    const { long, huge, extract, rotate, split, bySize, drag, memory } = await measure(
+      browserName,
+      type,
     );
-    const slowShare = worst((result) =>
-      Math.max(result.long.scroll.slowShare, result.huge.scroll.slowShare),
-    );
-    const splitTime = worst(({ split }) => split?.time);
-    const dragShare = worst(({ drag }) => drag.slowShare);
-    const firstScreen = worst(({ long }) => long.grid.firstScreen);
-    measured.push(
-      {
-        what: `${browserName}, first thumbnails of 2,000 pages (ms)`,
-        value: firstScreen,
-        budget: budgets.firstThumbnails2000,
-      },
-      { what: `${browserName}, longest stall (ms)`, value: stall, budget: budgets.mainThreadStall },
-      {
-        what: `${browserName}, share of slow frames`,
-        value: slowShare,
-        budget: budgets.slowFrameShare,
-      },
-      {
-        what: `${browserName}, share of slow frames while dragging a page`,
-        value: dragShare,
-        budget: budgets.slowFrameShare,
-      },
-      {
-        what: `${browserName}, 2,000 pages into 2,000 files (ms)`,
-        value: splitTime,
-        budget: budgets.splitInto2000,
-      },
-    );
+    const grids = [...long, ...huge];
+    const plans = split.map(({ plan }) => plan);
+    const splits = split.map(({ work }) => work);
+    const stalls = [grids.map(({ grid }) => grid), extract, rotate, plans, splits, bySize].flat();
+    const timeOf = (runs: readonly WorkTimes[]) => Math.max(...runs.map(({ time }) => time));
+    const firstOf = (runs: readonly GridAndScroll[]) =>
+      Math.max(...runs.map(({ grid }) => grid.firstScreen));
+    const gaps = grids.map(({ scroll }) => scroll.gaps);
+    const slowest = (runs: readonly (readonly number[])[]) =>
+      Math.max(...runs.map((own) => slowShare(own))) * 100;
     rows.push(
       `| ${[
         browserName,
-        shown(firstScreen),
-        shown(worst(({ huge }) => huge.grid.firstScreen)),
-        shown(stall),
-        shown(
-          worst((result) =>
-            Math.max(result.long.scroll.longestFrame, result.huge.scroll.longestFrame),
-          ),
-        ),
-        shown(slowShare === undefined ? undefined : slowShare * 100, 1),
-        shown(worst((result) => Math.max(result.long.scroll.settle, result.huge.scroll.settle))),
-        shown(worst(({ extract }) => extract.time)),
-        shown(worst(({ rotate }) => rotate.time)),
-        shown(worst(({ parts }) => parts.time)),
-        shown(splitTime),
-        shown(worst(({ bySize }) => bySize.time)),
-        shown(worst(({ drag }) => drag.longestFrame)),
-        shown(dragShare === undefined ? undefined : dragShare * 100, 1),
-        shown(worst(({ memory }) => memory)),
+        firstOf(long).toFixed(0),
+        firstOf(huge).toFixed(0),
+        Math.max(...stalls.map(({ stall }) => stall)).toFixed(0),
+        Math.max(...gaps.flat()).toFixed(0),
+        slowest(gaps).toFixed(1),
+        Math.max(...grids.map(({ scroll }) => scroll.settle)).toFixed(0),
+        timeOf(extract).toFixed(0),
+        timeOf(rotate).toFixed(0),
+        timeOf(plans).toFixed(0),
+        timeOf(splits).toFixed(0),
+        timeOf(bySize).toFixed(0),
+        Math.max(...drag.flat()).toFixed(0),
+        slowest(drag).toFixed(1),
+        memory?.toFixed(0) ?? 'n/a',
       ].join(' | ')} |`,
     );
   }
