@@ -2628,7 +2628,8 @@ html:has(.files-sheet[open]) {
   gap: var(--space-2);
   min-inline-size: 0;
 }
-/* Without "content-visibility": with a thousand of them Firefox stands still for half a minute. */
+/* Without "content-visibility": a thousand are drawn in a third of a second, and with it the traces of
+   Playwright, not the browser, stop Firefox for half a minute. */
 .zip-entries > li {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
