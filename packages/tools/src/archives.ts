@@ -16,15 +16,20 @@ export const zip: ToolDefinition = {
   multiFile: true,
   options: z.strictObject({
     password: z.enum(['none', 'strong', 'weak']).default('none'),
+    hideNames: z.boolean().default(false),
     email: z.enum(['off', 'mb10', 'mb20', 'mb25', 'other']).default('off'),
     megabytes: z.number().min(1).max(150).default(15),
+    thinScans: z.boolean().default(false),
     clean: z.boolean().default(false),
   }),
-  shownWhen: { megabytes: { option: 'email', is: 'other' } },
-  moreOptions: ['email', 'megabytes', 'clean'],
+  shownWhen: {
+    hideNames: { option: 'password', is: ['strong', 'weak'] },
+    megabytes: { option: 'email', is: 'other' },
+    thinScans: { option: 'email', is: ['mb10', 'mb20', 'mb25', 'other'] },
+  },
+  moreOptions: ['email', 'megabytes', 'thinScans', 'clean'],
   limits: { maxBytes: 500_000_000, maxFiles: 1000 },
   run: { kind: 'browser', operation: 'zip', minFiles: 1, archives: true },
-  stagingOnly: true,
 };
 
 /** What is in a ZIP, and out of it what is needed. */
@@ -47,5 +52,4 @@ export const unzip: ToolDefinition = {
     archives: true,
     withoutEngine: true,
   },
-  stagingOnly: true,
 };

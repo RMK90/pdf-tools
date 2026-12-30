@@ -10,7 +10,7 @@ Nothing of this is in the product.
 
 - **20 files, 25 pages.** Ten Arabic: the 9 public ones of S37 and a made one. Ten others: 9 public and a made one. Each made file has headings, paragraphs with numbers and a word in the other script, a ruled table, two kinds of list and two columns.
 - **What is right** was written down from pictures of the pages by the model that made this study: 266 beginnings of headings, paragraphs, items and captions, and 9 tables. Six pages were judged mainly from a list of their lines. `truth.json` holds only kinds and places, no text. **Not yet checked by a person.**
-- **Words** are held against the known text of the made files, and against S37's paragraphs for the nine Arabic pages. The owner checked them on 29 December 2026: six are right, three were written anew (S40) and **wait for a second look**. The Arabic counts below were made again after that. **`order.ts` and `yardstick.ts` also count numbers with their signs since S40.**
+- **Words** are held against the known text of the made files, and against S37's paragraphs for the nine Arabic pages. The owner has checked all nine: six on 29 December 2026, and the three that were written anew (S40) on 30 December. The Arabic counts below were made again after that. **`order.ts` and `yardstick.ts` also count numbers with their signs since S40.**
 - **The prototype was improved with these same 20 files.** Its numbers there are the best case. So it also ran on 202 other pages, see "Pages it had not seen". They are the more honest numbers.
 - **Text and order only. No picture of a result was compared.** LibreOffice is not on this computer, and Word was not opened.
 
@@ -196,7 +196,7 @@ S37's repair is not in this count. Without it the tool works, but three of the n
 
 **Before the first session:**
 
-- A person who reads Arabic opens the three files above in Word, and checks the paragraphs of S37.
+- A person who reads Arabic opens the three files above in Word.
 - The owner decides: is a file that names the pages with differences right, or should there be no file?
 - Five to ten public Arabic files with tables are added to the yardstick.
 

@@ -40,6 +40,7 @@ function asSpike(block: Product): Block[] {
         },
       ];
     case 'picture':
+    case 'rule':
       return [];
   }
 }

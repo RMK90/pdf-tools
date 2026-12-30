@@ -24,6 +24,7 @@ import { printedPages, printedPdf } from '../../../fixtures/printed-page.ts';
 import { AWKWARD_PASSWORD, fixture, fixtures } from '../../../fixtures/index.ts';
 import { layerCases as textLayers } from '../../../fixtures/text-layer.ts';
 import { excelPdf } from '../../../fixtures/excel.ts';
+import { tableEdgesPdf } from '../../../fixtures/table-edges.ts';
 import { wordPdf } from '../../../fixtures/word.ts';
 import { PdfBuilder } from '../../../fixtures/builder.ts';
 import readArabic from '../../../fixtures/recognised/report-arabic.json' with { type: 'json' };
@@ -310,6 +311,19 @@ export const goldenCases: readonly GoldenCase[] = [
     operation: { type: 'blocks' },
     inputs: () => [{ bytes: freeTablesPdf(isArabic) }],
   })),
+  // A total below the lines, a first row without figures, headings over several columns, upright names.
+  ...[false, true].flatMap((isArabic): GoldenCase[] => {
+    const language = isArabic ? 'arabic' : 'english';
+    const inputs = () => [{ bytes: tableEdgesPdf(isArabic) }];
+    return [
+      { name: `blocks-table-edges-${language}`, operation: { type: 'blocks' }, inputs },
+      {
+        name: `excel-table-edges-${language}`,
+        operation: { type: 'excel', what: 'tables', together: 'All tables' },
+        inputs,
+      },
+    ];
+  }),
   ...['geometry', 'forms', 'scanned', 'encrypted-aes-256', 'text-mixed'].map(
     (name): GoldenCase => ({
       name: `blocks-${name.replace('text-', '')}`,

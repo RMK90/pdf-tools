@@ -15,8 +15,7 @@ import { numbersIn, rightNumbers, rightWords, wordsIn } from './arabic-words.ts'
  *
  * It needs the files of "fetch.ts", the reader in scripts/spikes/arabic-text (see firefox.mjs there) and
  * the paragraphs, which are not in the repository. They were written down from pictures of the pages by a
- * model. The owner checked them on 29 December 2026: six are right, and WHA75, p1ar and pub-450 were
- * written anew after that (S40). **Those three wait for the owner's second look.**
+ * model, and the owner has checked all nine: they are right (S42).
  *
  * Counted twice: words, and numbers with their signs (%, / and -) in the order they are read.
  */
@@ -24,7 +23,7 @@ const root = path.resolve(import.meta.dirname, '../..');
 const folder = process.env.PUBLIC_FILES ?? path.join(root, 'public-files');
 const paragraphs = process.env.ARABIC_WORDS ?? path.join(root, 'arabic-check/s37/ref.json');
 
-/** Right words after the repair on 29 December 2026, in the order of the readers. Raise them, never lower. */
+/** Right words after the repair on 30 December 2026, in the order of the readers. Raise them, never lower. */
 const least: Readonly<Record<string, readonly [number, number, number]>> = {
   constitution: [49, 47, 49],
   WHA75: [41, 22, 40],
@@ -150,13 +149,21 @@ for (const [at, [key, [paragraph]]] of Object.entries(wanted).entries()) {
   });
   console.log(`| ${key} | ${cells.join(' | ')} |`);
 }
+const allNumbers = readers.map(() => [0, 0] as [number, number]);
+let numbersInAll = 0;
 const numberCells = Object.entries(wanted).map(([key, [paragraph]], at) => {
   const numbers = numbersIn(paragraph);
+  numbersInAll += numbers.length;
   const cells = readers.map((reader, column) => {
     const [before, after] = [at * 2, at * 2 + 1].map(
       (one) => rightNumbers(numbers, texts[one]?.[reader] ?? '').right,
     ) as [number, number];
     if (after < before || after < (leastNumbers[key]?.[column] ?? 0)) fell++;
+    const sum = allNumbers[column];
+    if (sum !== undefined) {
+      sum[0] += before;
+      sum[1] += after;
+    }
     return before === after ? String(after) : `${String(before)} to ${String(after)}`;
   });
   return `| ${key} | ${String(numbers.length)} | ${cells.join(' | ')} |`;
@@ -166,14 +173,14 @@ console.log(`| Mean | ${means.join(' | ')} |\n`);
 console.log(
   `| Right numbers and signs | Of | ${readers.join(' | ')} |\n| --- | --- |${' --- |'.repeat(readers.length)}`,
 );
-console.log(`${numberCells.join('\n')}\n`);
+console.log(numberCells.join('\n'));
+console.log(
+  `| All | ${String(numbersInAll)} | ${allNumbers.map((sum) => sum.join(' to ')).join(' | ')} |\n`,
+);
 console.log(
   '| Whole file | Letters | Repaired | Fonts | Unreadable | Size after |\n| --- | --- | --- | --- | --- | --- |',
 );
 console.log(lines.join('\n'));
-console.log(
-  '\nWHA75, p1ar and pub-450 were written anew in S40, and wait for the second look of the owner.',
-);
 if (fell > 0) {
   console.error(`${String(fell)} counts are lower than they were.`);
   process.exitCode = 1;

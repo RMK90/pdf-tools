@@ -19,7 +19,7 @@ export const zip: LocalContent = {
       {
         question: 'O que um ZIP não consegue fazer?',
         answer:
-          'Sozinho, ele quase não diminui PDFs e fotos, que já estão comprimidos. Também não esconde os nomes dos arquivos: qualquer pessoa os vê, mesmo com senha.',
+          'Sozinho, ele quase não diminui PDFs e fotos, que já estão comprimidos. E uma senha sozinha não esconde os nomes dos arquivos: para isso, marque “Esconder também os nomes”.',
       },
       {
         question: 'Qual senha devo escolher?',
@@ -29,7 +29,7 @@ export const zip: LocalContent = {
       {
         question: 'Como faço o ZIP caber em um e-mail?',
         answer:
-          'Em “Mais opções”, escolha o limite do seu e-mail. PDFs e fotos perdem qualidade de imagem até o ZIP caber. O resto não muda. Se não couber, você é avisado.',
+          'Em “Mais opções”, escolha o limite do seu e-mail. PDFs e fotos perdem qualidade de imagem até o ZIP caber. Se não couber, nenhum arquivo muda, e você pode criar vários ZIPs.',
       },
       {
         question: 'Meus arquivos são enviados para algum servidor?',
@@ -69,6 +69,7 @@ export const zip: LocalContent = {
           weak: 'Abre no Windows 10 sem outro programa, e o Windows 11 pode recusar. Pode ser quebrada: não serve para arquivos privados.',
         },
       },
+      hideNames: { label: 'Esconder também os nomes' },
       email: {
         label: 'Caber em um e-mail',
         choices: {
@@ -80,6 +81,10 @@ export const zip: LocalContent = {
         },
       },
       megabytes: { label: 'Tamanho do e-mail em MB' },
+      thinScans: {
+        label:
+          'Permitir menos de 120 pixels por polegada nas digitalizações: letras pequenas podem ficar difíceis de ler',
+      },
       clean: { label: 'Remover antes os dados ocultos dos PDFs e os dados da câmera das fotos' },
     },
     says: {
@@ -106,7 +111,7 @@ export const zip: LocalContent = {
       smaller: plural('{count} arquivo ficou menor', '{count} arquivos ficaram menores'),
       change: 'De {before} para {after}, {saving} menor',
       nothingSmaller: 'Nenhum arquivo precisou ficar menor.',
-      nothingToShrink: 'Nenhum dos arquivos pôde ficar menor.',
+      noneSmaller: 'Nenhum arquivo ficou menor.',
       cleaned: plural(
         '{count} PDF ou imagem foi verificado, e os dados ocultos encontrados foram removidos.',
         '{count} PDFs e imagens foram verificados, e os dados ocultos encontrados foram removidos.',
@@ -117,6 +122,40 @@ export const zip: LocalContent = {
       ),
       packedAsTheyWere: 'Incluídos com seus dados ocultos',
       wereLeftOut: 'Fora do ZIP',
+      twoSteps:
+        'Os nomes estão escondidos. Ele abre em duas etapas: tire com a senha o ZIP que está dentro e depois abra esse.',
+      sizeTitle: 'Não cabe em um único e-mail',
+      sizeWhy:
+        'Ainda não há nenhum ZIP, e nenhum arquivo ficou menor. Para um e-mail de {limit}, um ZIP pode ter {room}. Com cada arquivo no menor tamanho possível, teria {least}.',
+      tooLargeAlone: plural(
+        'Este arquivo é grande demais para um e-mail sozinho, mesmo no menor tamanho. Mais ZIPs não resolvem, então ele fica de fora:',
+        'Estes arquivos são grandes demais para um e-mail sozinhos, mesmo no menor tamanho. Mais ZIPs não resolvem, então eles ficam de fora:',
+      ),
+      mustShrink: plural(
+        'Para os ZIPs caberem, este arquivo precisa ficar menor:',
+        'Para os ZIPs caberem, estes arquivos precisam ficar menores:',
+      ),
+      scansKept:
+        'As digitalizações mantêm pelo menos 120 pixels por polegada. Você pode mudar isso em “Mais opções”.',
+      sendSeveral: plural(
+        'Criar {count} ZIP para e-mail',
+        'Criar {count} ZIPs, um para cada e-mail',
+      ),
+      sendOne: plural('Incluir como está, {size}', 'Tudo em um só ZIP, {size}'),
+      severalDone: plural('Seu ZIP está pronto', 'Seus {count} ZIPs estão prontos'),
+      eachFits: plural(
+        'Cabe em um e-mail de {limit}.',
+        'Cada ZIP cabe em um e-mail de {limit}. Envie um em cada e-mail.',
+      ),
+      stayedOut: plural(
+        'Fora dos ZIPs, por ser grande demais para um e-mail',
+        'Fora dos ZIPs, por serem grandes demais para um e-mail',
+      ),
+      changeScans:
+        'De {before} para {after}, {saving} menor. As digitalizações dele têm agora {dpi} pixels por polegada.',
+      saveAll: plural('Salvar o ZIP', 'Salvar os {count} ZIPs'),
+      mayAsk: 'Seu navegador pode perguntar se você permite vários downloads.',
+      oneOf: 'arquivos {number} de {total}.zip',
     },
   },
   variants: {},

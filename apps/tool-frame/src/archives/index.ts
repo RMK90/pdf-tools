@@ -1,4 +1,4 @@
-import type { Locale, ToolLabels } from '@pdf-tools/i18n/words';
+import { createSays, type Locale, type ToolLabels } from '@pdf-tools/i18n/words';
 import type { EngineSession } from '@pdf-tools/pdf-core';
 import { startEngine } from '@pdf-tools/pdf-core/browser';
 import type { FrameTool } from '@pdf-tools/tools';
@@ -71,6 +71,7 @@ function zip({ locale, labels, inspect }: Start): Archives {
     loaded = undefined;
     return session;
   };
+  const says = createSays(locale, labels.says);
   const ticked = Object.fromEntries(inspect.map((field) => [field.name, field.default]));
   return {
     mode: archiveMode({ type: 'zip', locale, labels }),
@@ -85,7 +86,9 @@ function zip({ locale, labels, inspect }: Start): Archives {
         },
       },
       operate: {
-        local: packWith(take, ticked),
+        local: packWith(take, ticked, {
+          oneOf: (number, total) => says('oneOf', { number, total }),
+        }),
         prepare: () => Promise.all([keepZipWorker(), preparePictures(), loadEngine()]),
       },
     },

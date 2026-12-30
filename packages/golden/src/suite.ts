@@ -185,7 +185,7 @@ export type Operation =
   /** Makes a Word file, whose text is read again. The input is looked at. Some pages can have been read. */
   | { readonly type: 'word'; readonly recognised?: RecognisedText['pages'] }
   /** Makes an Excel file of the tables or of all lines, whose cells are read again. */
-  | { readonly type: 'excel'; readonly what: ExcelWish['what'] }
+  | ({ readonly type: 'excel' } & Pick<ExcelWish, 'what' | 'together'>)
   /** The input may be too damaged for "open". */
   | { readonly type: 'repair' }
   | {
@@ -310,7 +310,8 @@ export async function runOperation(
     return { snapshot: { ...snapshot, word }, picture };
   }
   if (operation.type === 'excel') {
-    const wish = { what: operation.what, name: 'Page {page}' };
+    const { what, together } = operation;
+    const wish = { what, name: 'Page {page}', together };
     const excel = await linesOfExcel(await engine.toExcel(first, wish));
     const [input] = inputs;
     const file = new Blob([input?.bytes ?? new Uint8Array()]);

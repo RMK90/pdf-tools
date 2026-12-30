@@ -384,6 +384,7 @@ export const de = {
   'result.next': 'Weiter mit',
   'result.change': 'Dateien oder Optionen ändern',
   'result.restart': 'Neu beginnen',
+  'size.bytes': { one: '{count} Byte', other: '{count} Byte' },
   'size.kilobytes': '{value} KB',
   'size.megabytes': '{value} MB',
   'size.saved': 'Von {before} auf {after}, {saving} kleiner',

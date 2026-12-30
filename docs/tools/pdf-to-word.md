@@ -52,6 +52,8 @@ A test holds what the texts never say, in every language: the same look, identic
 
 All 56 public files, 4,294 pages, with `node scripts/public-files/word.ts`, in about a minute (S40, with the tables and the doubled text of the same session): 55 became a Word file, and one, which is only scans, gave none. The check named 19 pages in six files: NTRS (an old scan with a text layer) 6, IRS Publication 17 5, the Financial Stability Report 3, EIA outlook 2, FAO ca9692ar 2 and cb4474ar 1. We did not look for the cause of each. On 492 pages a table became text. `python-docx` opens all 55.
 
+**With the count of rows and cells (S42)** the check names 34 pages in nine files: the 19 from before and 15 with a table that is not as on the page. A model looked at these, not a person. Two are false alarms, both scraps of a scan (CDOC p. 51 and 56). In the others something is missing, such as upright names of regions (ca9692ar), half of a head (`mcs2024` p. 15), or a figure that became an item of a list ("182. 8", cb4474ar p. 170). The other counts are the same: 55 files, 492 tables as text.
+
 **After the corrections of the reading in S41** the counts are the same: 55 files, the same 19 pages, 492 tables as text. Of the seven files of Arabic tables 4 pages differ instead of 5. Inside the files, paragraphs changed in 10 of them:
 
 - Numbers with a low quotation mark for a comma, or a space between thousands, stand the right way round (`A76/4`, `EB144`, `ca9692ar` and others). In `A77/14` digits of one number are of one kind, where there was «٥3٤٬7».
@@ -69,6 +71,33 @@ Tests: `packages/pdf-core/src/docx/from-pdf.test.ts`, the golden cases `word-*`,
 | WebKit | 2,654 | 22,762 | 12,597 |
 
 Engine memory for 200 MB: 143 MB. Longest stall: 56 ms.
+
+## How alike the pages are
+
+The yardstick for the layout (S42). Word makes a PDF of each of our Word files, and page 1 is held against page 1 of the source, page 2 against page 2, and so on: `node scripts/word/layout.ts <folder>`, on a computer with Word, under the conditions of D-205. The files are the 56 public ones and four made ones (`fixtures/layouts.ts`): a table of benefits, a letter with a striped table, the same letter in Arabic, and a paper in two columns.
+
+**The one figure for the look of a page: of the ink that either page has, how much both have at the same place, in fields of 6 points.** 100 is the same picture, 0 is nothing in common. A page that Word does not have counts as an empty one. All others are shares of 100 too, and a page without such a thing is left out of the mean:
+
+| Figure | What it says |
+| --- | --- |
+| Words | those that both pages have, of the words of both |
+| Edges | words in the upper and lower tenth of the page that Word has there, too: headers and footers |
+| Places | of the words that both have, those within 12 points of their place |
+| Sizes, bold, serifs, colours | of the words that both have, those with the same size (give or take a tenth), and so on |
+| Shades, lines, pictures | the area that both cover, of the area that either covers |
+
+Before the layout was kept (S42, commit cb64bf4):
+
+| | Pages, PDF and Word | Look | Words | Edges | Places | Sizes | Bold | Serifs | Colours | Shades | Lines | Pictures |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Table of benefits | 5 and 4 | 6 | 37 | 0 | 1 | 100 | 100 | 100 | 98 | 0 | 0 | 3 |
+| Letter | 2 and 1 | 8 | 35 | 0 | 6 | 92 | 99 | 100 | 97 | 0 | 0 | 8 |
+| Letter in Arabic | 2 and 1 | 7 | 37 | 0 | 0 | 93 | 98 | 0 | 95 | 0 | 0 | 8 |
+| Paper | 2 and 2 | 19 | 96 | 13 | 7 | 98 | 99 | 0 | 100 | - | 11 | - |
+| 9 public files in Arabic | equal in 0 | 16 | 21 | 3 | 1 | 63 | 84 | 3 | 84 | 0 | 1 | 9 |
+| 46 others | equal in 3 | 14 | 31 | 4 | 1 | 88 | 96 | 25 | 97 | 0 | 1 | 7 |
+
+The words are few because they stand on other pages in Word, not because they are lost: the tool's own check counts those. One of the 56 files is only scans and gives no Word file.
 
 ## In Word
 

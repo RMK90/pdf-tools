@@ -132,6 +132,8 @@ function heightOf({ sections, width, height }: PageBlocks): number {
         return block.items.reduce((sum, { runs }) => sum + text(runs), 0);
       case 'picture':
         return block.box[3] - block.box[1] + 6;
+      case 'rule':
+        return 0;
       case 'table':
         return block.rows.reduce(
           (sum, cells) =>

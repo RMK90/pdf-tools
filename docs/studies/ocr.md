@@ -30,7 +30,7 @@ Scripts: `scripts/spikes/ocr/`, with packages of their own. Every engine, model 
 - **bad**, like a poor scan: turned by 1.5 degrees, blurred, grey instead of black on white, noise, JPEG of quality 50.
 - **photo**, 200 dpi only: seen at an angle, bent, shaded, blurred, noise, JPEG. It is harsher than a careful photo with a new phone and proves nothing about one.
 
-**How good the Arabic references are.** Share of the words of the paragraph of S37 that stand in the reference: 100% on seven pages, 86% on WIPO 909, whose file has spaces inside words, and less on A75/1, where the paragraph now holds the numbers of documents, which the file glues to the word before. The paragraphs of S37 were read by a model. The owner checked them on 29 December 2026: six are right, three were written anew (S40) and **wait for a second look**. Every Arabic count here was made again in S40 from the kept results, with those paragraphs and with what `pdf-to-text` reads now. Signs that the repair could not name were filled in by hand from the picture on three pages (`refs.mjs`).
+**How good the Arabic references are.** Share of the words of the paragraph of S37 that stand in the reference: 100% on seven pages, 86% on WIPO 909, whose file has spaces inside words, and less on A75/1, where the paragraph now holds the numbers of documents, which the file glues to the word before. The paragraphs of S37 were read by a model. The owner has checked all nine: six on 29 December 2026, and the three that were written anew (S40) on 30 December. Every Arabic count here was made again in S40 from the kept results, with those paragraphs and with what `pdf-to-text` reads now. Signs that the repair could not name were filled in by hand from the picture on three pages (`refs.mjs`).
 
 **Counting** (`score.ts`):
 
@@ -261,7 +261,6 @@ It needs the pictures in `spike-files/ocr/`, which are on this computer. It read
 
 - A real Arabic scan, a real photo, old print, handwriting. **The owner should supply ten Arabic scans and five photos before the tool is built.** They decide more than anything above.
 - Search in any viewer, and Safari, Acrobat and Preview at all.
-- The second look at three of the nine Arabic paragraphs.
 - The community model `medyas/arabic_PP-OCRv6_small_rec`: it exists in Paddle's own format only.
 - LightOnOCR-3 and other language models: far larger, not in the brief.
 

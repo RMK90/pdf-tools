@@ -26,7 +26,7 @@ S41, 30 December 2026. A ZIP can carry a password in two ways. **ZipCrypto** is 
 - **AES-256 opens in no Windows Explorer.** Whoever gets such a ZIP on Windows needs 7-Zip or a like program. On a Mac nobody can say for sure, so the page says that a program such as Keka may be needed. On phones, an app.
 - **ZipCrypto opens in Windows 10 and on a Mac by itself.** For Windows 11 the maker says no.
 - **ZipCrypto is weak.** Whoever knows 12 bytes of a file in it can work out the key without the password ([19]). Every PDF, JPG and PNG begins with known bytes. So the page never calls it protection.
-- No kind hides the names of the files, their sizes or their dates.
+- No kind hides the names of the files, their sizes or their dates. The tool can hide the names since S42, with a ZIP inside the locked one: `docs/tools/zip.md`.
 - **A password with other letters than A to Z does not open in 7-Zip**: tried with "ä" and with Arabic letters, both kinds, written as UTF-8. Programs do not agree on how such letters become a key. So the tool takes only the letters, digits and signs of an English keyboard.
 
 ## What the tool offers because of it

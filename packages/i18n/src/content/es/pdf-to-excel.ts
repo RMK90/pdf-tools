@@ -7,7 +7,7 @@ export const pdfToExcel: LocalContent = {
       'Pasa las tablas de un PDF a un archivo de Excel con números para calcular, una hoja por tabla. Gratis, sin registro y sin subir tu archivo.',
     h1: 'Convertir las tablas de un PDF a Excel',
     intro:
-      'Pasa las tablas de un PDF a Excel (.xlsx) y calcula con sus números. Cada tabla tiene su hoja, con el número de su página. Antes de empezar ves en qué páginas se encontraron tablas.',
+      'Pasa las tablas de un PDF a Excel (.xlsx) y calcula con sus números. Cada tabla tiene su hoja, con el número de su página, o las pones en una sola hoja. Antes de empezar ves en qué páginas se encontraron tablas.',
     howTo: [
       'Elige un PDF y mira dónde están sus tablas.',
       'Haz clic en Convertir a Excel.',
@@ -27,7 +27,7 @@ export const pdfToExcel: LocalContent = {
       {
         question: '¿Por qué algunos números y fechas siguen como texto?',
         answer:
-          '1.234 puede ser mil o una fracción, y 03/04/2026 puede ser marzo o abril. Si la tabla no lo aclara, la celda sigue como texto.',
+          '1.234 puede ser mil o una fracción, y 03/04/2026, marzo o abril. Si ni la tabla ni el archivo lo aclaran, la celda sigue como texto.',
       },
       {
         question: '¿Puedo convertir un PDF escaneado?',
@@ -71,10 +71,19 @@ export const pdfToExcel: LocalContent = {
           rows: 'Páginas enteras',
         },
       },
+      sheets: {
+        label: 'Hojas',
+        choices: {
+          each: 'Una por tabla',
+          one: 'En una sola hoja',
+        },
+      },
     },
     says: {
       sheet: 'Página {page}',
+      allTables: 'Tablas',
       willTables: 'Cada tabla tendrá su hoja.',
+      willOne: 'Las tablas irán en una sola hoja, una debajo de otra.',
       willRows: 'Cada página tendrá su hoja, y cada línea será una fila.',
       looking: 'Buscando tablas',
       tables: 'Aquí se encontraron tablas.',
@@ -98,7 +107,6 @@ export const pdfToExcel: LocalContent = {
       noTextTitle: 'No hay texto que pasar',
       onlyScans: 'Estas páginas son imágenes. Todavía no tienen texto que pasar.',
       empty: 'No hay texto en estas páginas.',
-      readFirst: 'Para sacar antes el texto de las imágenes, elige allí el archivo otra vez:',
       flattenFirst: 'Para conservar las respuestas, hazlas antes parte de la página:',
       sheets: {
         one: 'El archivo tiene {count} hoja.',
@@ -107,8 +115,13 @@ export const pdfToExcel: LocalContent = {
       },
       compared: 'Las celdas se compararon con el PDF, página por página.',
       same: 'Ninguna página es distinta.',
-      differs: 'Algo en las celdas es distinto al PDF. Compara estas páginas.',
+      differs: 'Algo en las tablas es distinto al PDF o falta. Compara estas páginas.',
+      byFile:
+        'Aquí 1.234 podía ser dos cosas, y decidió el resto del archivo. Compara estas páginas.',
       shown: 'La página que ves aquí es de tu PDF.',
+    },
+    scans: {
+      readFirst: 'Para sacar antes el texto de las imágenes, elige allí el archivo otra vez:',
     },
   },
   variants: {},

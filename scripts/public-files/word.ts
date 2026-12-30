@@ -83,7 +83,9 @@ else {
     for (let next = waiting.shift(); next !== undefined; next = waiting.shift())
       all.push(await inProcess(next.name));
   };
-  const processes = Math.max(1, Math.min(6, Math.floor(availableParallelism() / 2)));
+  const processes = Number(
+    process.env.AT_A_TIME ?? Math.max(1, Math.min(6, Math.floor(availableParallelism() / 2))),
+  );
   await Promise.all(Array.from({ length: processes }, work));
   const sum = (count: (of: Result) => number) => all.reduce((total, of) => total + count(of), 0);
   for (const { name, outcome, differs } of all.toSorted((a, b) => a.name.localeCompare(b.name)))

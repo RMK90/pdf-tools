@@ -4,7 +4,11 @@ import {
   onPage,
   recognisedProblems,
   textOfBlock,
+  type Cell,
   type DocumentBlocks,
+  type Furniture,
+  type PageLayout,
+  type Paragraph,
   type RecognisedText,
   type RecognisedWord,
   type Run,
@@ -131,5 +135,133 @@ test('a picture that is not there, a colour with a sign and an empty list are fo
     'block 0: no such picture',
     'block 1, run 0: colour',
     'block 2: no items',
+  ]);
+});
+
+/** What only a reader that was asked for the layout gives. */
+const laidOut = (
+  page: Partial<PageLayout> = {},
+  more: Partial<DocumentBlocks> = {},
+  ...blocks: DocumentBlocks['pages'][0]['sections'][0]['blocks']
+): DocumentBlocks => {
+  const plain = document(...(blocks.length > 0 ? blocks : [paragraph(run('نص'))]));
+  return {
+    ...plain,
+    pages: plain.pages.map((own) => ({ ...own, layout: { content: [60, 60, 535, 780], ...page } })),
+    ...more,
+  };
+};
+const header: Furniture = {
+  why: 'header',
+  box: [60, 20, 535, 40],
+  blocks: [paragraph(run('صفحة '), run('3', { field: 'page', direction: 'ltr' }))],
+};
+
+test('a header stands once in the document, and its page number is marked as one', () => {
+  expect(blocksProblems(laidOut({ header: 0 }, { furniture: new Map([[0, header]]) }))).toEqual([]);
+  expect(blocksProblems(laidOut({ header: 1 }, { furniture: new Map([[0, header]]) }))).toEqual([
+    'page 0: no such header',
+  ]);
+  expect(blocksProblems(laidOut({ footer: 0 }, { furniture: new Map([[0, header]]) }))).toEqual([
+    'page 0: no such footer',
+  ]);
+  const inText = paragraph(run('3', { field: 'page', direction: 'ltr' }));
+  expect(blocksProblems(laidOut({}, {}, inText))).toEqual([
+    'page 0, section 0, block 0, run 0: a field outside of a header',
+  ]);
+});
+
+test('a run names a font that the document has', () => {
+  const block = paragraph(run('نص', { font: 0 }));
+  const font = {
+    name: 'Helvetica',
+    isSerif: false,
+    isMono: false,
+    widths: new Map([['a', 0.556]]),
+  };
+  expect(blocksProblems(laidOut({}, { fonts: new Map([[0, font]]) }, block))).toEqual([]);
+  expect(blocksProblems(laidOut({}, {}, block))).toEqual([
+    'page 0, section 0, block 0, run 0: no such font',
+  ]);
+});
+
+const placed: Paragraph = {
+  ...paragraph(run('نص')),
+  layout: {
+    box: [60, 100, 535, 112],
+    indentStart: 0,
+    indentEnd: 0,
+    firstLine: 0,
+    before: 6,
+    after: 0,
+    lineHeight: 13.2,
+    lines: 1,
+    tabs: [],
+  },
+};
+
+test('a paragraph has as many stops as it has tabs, each further on than the last', () => {
+  const layout = placed.layout as NonNullable<Paragraph['layout']>;
+  const signature = {
+    ...placed,
+    runs: [run('Signature:\tDate:\t', { direction: 'ltr' })],
+    layout: {
+      ...layout,
+      tabs: [
+        { at: 200, align: 'start', leader: '_' },
+        { at: 320, align: 'start', leader: '_' },
+      ],
+    },
+  } as const;
+  expect(blocksProblems(laidOut({}, {}, placed))).toEqual([]);
+  expect(blocksProblems(laidOut({}, {}, signature))).toEqual([]);
+  const [first] = signature.layout.tabs;
+  expect(
+    blocksProblems(laidOut({}, {}, { ...signature, layout: { ...layout, tabs: [first] } })),
+  ).toEqual(['page 0, section 0, block 0: tabs']);
+  expect(
+    blocksProblems(laidOut({}, {}, { ...signature, layout: { ...layout, tabs: [first, first] } })),
+  ).toEqual(['page 0, section 0, block 0: tabs']);
+  expect(
+    blocksProblems(laidOut({}, {}, { ...placed, layout: { ...layout, before: NaN } })),
+  ).toEqual(['page 0, section 0, block 0: layout']);
+});
+
+test('a table that keeps its look says the height of every row and the four sides of every cell', () => {
+  const side = { width: 0.5, colour: '000000', style: 'solid' } as const;
+  const look: NonNullable<Cell['look']> = {
+    fill: 'd9d9d9',
+    borders: { top: side, bottom: side, start: undefined, end: undefined },
+    padding: { top: 2, bottom: 2, start: 5, end: 5 },
+    vertical: 'middle',
+  };
+  const own = {
+    ...table,
+    layout: { box: [60, 100, 535, 140], rowHeights: [20, 20] },
+    rows: table.rows.map((cells) => cells.map((one) => ({ ...one, look }))),
+  } as const;
+  expect(blocksProblems(laidOut({}, {}, own))).toEqual([]);
+  expect(
+    blocksProblems(laidOut({}, {}, { ...own, layout: { ...own.layout, rowHeights: [20] } })),
+  ).toEqual(['page 0, section 0, block 0: row heights']);
+  const wrong = {
+    ...own,
+    rows: [
+      own.rows[0]?.map((one) => ({ ...one, look: { ...look, fill: 'grey' } })) ?? [],
+      own.rows[1] ?? [],
+    ],
+  };
+  expect(blocksProblems(laidOut({}, {}, wrong))).toEqual([
+    'page 0, section 0, block 0, row 0: colour',
+    'page 0, section 0, block 0, row 0: colour',
+  ]);
+});
+
+test('a drawn line is a block without text', () => {
+  const rule = { kind: 'rule', box: [60, 100, 535, 101], width: 1, colour: '1f4e79' } as const;
+  expect(textOfBlock(rule)).toBe('');
+  expect(blocksProblems(laidOut({}, {}, rule))).toEqual([]);
+  expect(blocksProblems(laidOut({}, {}, { ...rule, colour: 'blue' }))).toEqual([
+    'page 0, section 0, block 0: colour',
   ]);
 });

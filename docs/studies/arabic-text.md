@@ -2,14 +2,14 @@
 
 Question: why does Arabic text copy or search badly although the page looks right, how often, and what can be repaired without guessing?
 
-**Answer:** in Chromium's viewer all 9 public Arabic files lose words when copied, and one gives nothing at all. On one page of each, 63% of the words come out right. With only the tables of the fonts written anew, from what the fonts themselves say, it is 91%, and every page looks the same to the pixel. A tool is possible with what we have, with no new dependency.
+**Answer:** in Chromium's viewer all 9 public Arabic files lose words when copied, and one gives nothing at all. On one page of each, 62% of the words come out right. With only the tables of the fonts written anew, from what the fonts themselves say, it is 91%, and every page looks the same to the pixel. A tool is possible with what we have, with no new dependency.
 
 **S38:** the tool is built (`docs/tools/repair-arabic.md`). Its numbers in three readers, Firefox among them, are under "The tool in three readers". The sections before that are the study of S37, as it was.
 
 ## How it was measured
 
 - The 9 Arabic files among the 56 public ones (`scripts/public-files/`), one page of each. Nine files show what happens, not how common it is.
-- The reference is a paragraph of 43 to 88 words per page, written down from the picture of the page by the model that made this study. The owner checked the nine paragraphs on 29 December 2026: six are right, and those of A75/1, `p1ar` and WIPO 450 were written anew (S40) and **wait for a second look**. No public page quotes these counts until then.
+- The reference is a paragraph of 44 to 88 words per page, written down from the picture of the page by the model that made this study. **The owner has checked all nine, and they are right (S42). The counts may be quoted.** Six stood as they were (S40). Those of A75/1, `p1ar` and WIPO 450 were written anew in S40, and the first count of S37, 63% before the repair, became 62%.
 - **Counted twice since S40:** words, and numbers with their signs (%, / and -) in the order they are read. "10/75" for "75/10" is right as words and wrong as a number.
 - A word counts as right when it stands in the text that comes out. Vowel marks and stretching signs are left out.
 - Readers: the viewer of Chromium, asked for its own selection; PDFium 5.16, its engine, for the counts (the two gave the same letters on 7 of the 9 pages, and on the other two the page was not found as one piece in the copy of the whole file); our `pdf-to-text`; `pdftotext` of Xpdf 4.06.
@@ -34,7 +34,7 @@ Question: why does Arabic text copy or search badly although the page looks righ
 
 ## The public files
 
-Words of the paragraph that come out right, in per cent, measured again in S40 with the tool as it is. "After" is its repair. Chromium and ours have changed nothing else since but the correction of `pdf-to-text` for WIPO 450, which had 59 in S37.
+Words of the paragraph that come out right, in per cent, measured in S40 and again in S42, with the same result. "After" is its repair. Chromium and ours have changed nothing else since but the correction of `pdf-to-text` for WIPO 450, which had 59 in S37.
 
 | File | What is wrong | Chromium | After | Ours | After |
 | --- | --- | --- | --- | --- | --- |
@@ -102,13 +102,13 @@ Measured in S38 with the finished engine. Whole files were repaired, and the sam
 | Letters apart | 0 to 0 | 0 to 0 | 0 to 0 |
 | Written from the right, letter by letter | 3 to 6 | 0 to 0 | 7 to 7 |
 
-**The public files**, words of the paragraph that come out right, in per cent (`node scripts/public-files/arabic.ts`). The owner checked the nine paragraphs on 29 December 2026: six are right, and those of A75/1, `p1ar` and WIPO 450 were written anew (S40) and **wait for a second look**. No public page quotes these counts until then. Measured again in S40:
+**The public files**, words of the paragraph that come out right, in per cent (`node scripts/public-files/arabic.ts`). Counted again in S42, against nine paragraphs that the owner has checked:
 
 | File | Chrome | Firefox | Ours | Letters repaired in the whole file |
 | --- | --- | --- | --- | --- |
 | WHO constitution | 0 to 100 | 0 to 96 | 0 to 100 | 20,280 of 27,728 |
 | WHO A75/1 | 76 to 76 | 41 to 41 | 74 to 74 | none, 142 unreadable |
-| WHO A76/4 | 60 to 94 | 50 to 81 | 71 to 96 | 33,811 of 198,665 |
+| WHO A76/4 | 60 to 94 | 50 to 81 | 71 to 96 | 34,494 of 198,665 (33,811 before S41) |
 | FAO `ca9692ar` | 64 to 100 | 64 to 69 | 93 to 100 | 49,607 of 1,063,853, 133 unreadable |
 | FAO `cb4474ar` | 59 to 95 | 45 to 48 | 93 to 100 | 39,647 of 828,857, 110 unreadable (119 before S39) |
 | IRS `p1ar` | 68 to 97 | 68 to 73 | 100 to 100 | 491 of 10,102 |
@@ -130,8 +130,10 @@ Measured in S38 with the finished engine. Whole files were repaired, and the sam
 | USCIS `M-618-a` | 0 | | | |
 | WIPO 450 | 1 | 1 | 1 | 1 |
 | WIPO 909 | 1 | 1 | 1 | 1 |
+| **All** | **27** | **15 to 16** | **24 to 25** | **21 to 23** |
 
-- 27 in all, 11 of them in one paragraph: this shows kinds of faults, not how common they are.
+- **S42 against S40:** every count of words and of numbers is the same, in all nine files and all three readers, since the paragraphs that were still to be checked were right as they stood. One figure moved: 683 letters more are repaired in A76/4. They are its digits, which the tool has given one kind since S41 (`docs/tools/repair-arabic.md`). They change none of these counts.
+- Of the 27, 11 stand in one paragraph: this shows kinds of faults, not how common they are.
 - **A75/1 shows "10/75" where its number is typed "75/10".** Chrome and ours give what the eye sees. pdf.js gives the order in which the file wrote it.
 
 - No count fell, in any file or reader. The script fails if one ever does.

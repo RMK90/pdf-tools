@@ -1,5 +1,7 @@
 import { textOfBlock, type Letter, type Table } from '@pdf-tools/reading';
-import { plain, Tally } from '../../docx/read/check.ts';
+import { Tally } from '../../docx/read/check.ts';
+import { plain } from '../../docx/read/plain.ts';
+import { faultsIn, type PagePieces, type ReadTable } from '../../docx/read/tables.ts';
 import { readXlsx, shownNumber, type ReadCell, type ReadSheet } from './workbook.ts';
 
 /** How the sheets of a page differ from the PDF. Numbers alone, so that nothing quotes the document. */
@@ -14,12 +16,16 @@ export interface PageDifference {
   readonly missing: number;
   /** Letters and digits that the page does not have, or not as often. */
   readonly added: number;
+  /** Rows and texts of a table on the page that its sheet does not have, or that it has as one. */
+  readonly tables: number;
 }
 
 /** What stands on a page, for the check: every letter, and the numbers as they are seen. */
 export interface PageSeen {
   readonly text: string;
   readonly numbers: string;
+  /** Where everything stands. Without it, no table is counted. */
+  readonly pieces?: PagePieces;
 }
 
 export interface StrangeNumber {
@@ -45,6 +51,9 @@ export interface WantedSheet {
 interface Place {
   readonly of: number;
   readonly from: readonly [row: number, column: number];
+  readonly sheet: number;
+  readonly at: number;
+  readonly title: string | undefined;
 }
 
 /**
@@ -57,19 +66,20 @@ export async function checkXlsx(
   places: readonly Place[],
   seen: (page: number) => PageSeen,
 ): Promise<Checked> {
-  const sheets = await readXlsx(file);
+  const read = await readXlsx(file);
   const pages = new Map<number, { cells: number; sheets: ReadSheet[]; isWhole: boolean }>();
   for (const { page, table } of wanted)
     pages.set(page, pages.get(page) ?? { cells: 0, sheets: [], isWhole: table === undefined });
   // More sheets than were wanted, or fewer: then no cell is where it should be.
-  if (sheets.length !== places.length)
+  if (read.length !== Math.max(0, ...places.map(({ sheet }) => sheet + 1)))
     return {
       differs: [...pages.keys()].map((page) => ({
         ...{ page, cells: 1, numbers: 0 },
-        ...{ missing: 0, added: 0 },
+        ...{ missing: 0, added: 0, tables: 0 },
       })),
       strange: [],
     };
+  const sheets = partsOf(read, places);
   const grids = wanted.map(({ table }) => (table === undefined ? undefined : gridOf(table)));
   const found = new Map<number, number>();
   const strange: StrangeNumber[] = [];
@@ -78,6 +88,7 @@ export async function checkXlsx(
     const own = pages.get(wanted[of]?.page ?? -1);
     if (own === undefined) continue;
     own.sheets.push(sheet);
+    own.cells += sheet.strays;
     const { numbers } = seen(wanted[of]?.page ?? -1);
     for (const [place, cell] of sheet.cells) {
       const isStrange =
@@ -98,16 +109,54 @@ export async function checkXlsx(
       own.cells += Math.max(0, grid.size - (found.get(of) ?? 0));
   }
   const differs = [...pages].flatMap(([page, { cells, sheets: own, isWhole }]) => {
-    const { text } = seen(page);
+    const { text, pieces } = seen(page);
     const tally = new Tally().add(text, -1);
     const all = own.flatMap((sheet) => [...sheet.cells.values()]);
     for (const cell of all) tally.add(shown(cell));
     const { missing, added } = withEitherDigits(tally, all, text);
     const numbers = strange.filter(({ of }) => wanted[of]?.page === page).length;
-    const difference = { page, cells, numbers, missing: isWhole ? missing : 0, added };
-    return cells + numbers + difference.missing + added === 0 ? [] : [difference];
+    const faults = isWhole || pieces === undefined ? undefined : faultsIn(own.map(tableIn), pieces);
+    const tables =
+      faults === undefined ? 0 : faults.lostRows + faults.lostCells + faults.joinedRows;
+    const difference = { page, cells, numbers, missing: isWhole ? missing : 0, added, tables };
+    return cells + numbers + difference.missing + added + tables === 0 ? [] : [difference];
   });
   return { differs, strange };
+}
+
+/**
+ * The part of a sheet that holds each table, with places counted from its first row. The name above it
+ * belongs to no table. If it says something else, or a cell stands where none should, that counts.
+ */
+function partsOf(read: readonly ReadSheet[], places: readonly Place[]) {
+  const cells = places.map(() => new Map<string, ReadCell>());
+  const strays = places.map(({ title }): number => (title === undefined ? 0 : 1));
+  for (const [nth, sheet] of read.entries()) {
+    const own = [...places.entries()]
+      .filter(([, place]) => place.sheet === nth)
+      .sort(([, a], [, b]) => a.at - b.at);
+    for (const [name, cell] of sheet.cells) {
+      const [row, column] = placeIn(name);
+      const above = own.findLast(([, { at, title }]) => row >= (title === undefined ? at : at - 1));
+      if (above === undefined) continue;
+      const [index, { at, title }] = above;
+      if (row >= at) cells[index]?.set(name.replace(/\d+$/, String(row - at + 1)), cell);
+      else if (column === 0 && cell.kind === 'text' && cell.text === title) strays[index] = 0;
+      else strays[index] = (strays[index] ?? 0) + 1;
+    }
+  }
+  return places.map((place, at) => ({
+    ...(read[place.sheet] as ReadSheet),
+    cells: cells[at] ?? new Map<string, ReadCell>(),
+    merged: (read[place.sheet]?.merged ?? []).flatMap((range) => {
+      const rows = range.split(':').map((name) => placeIn(name)[0] - place.at + 1);
+      const names = range.split(':').map((name) => name.replace(/\d+$/, ''));
+      return rows.some((row) => row < 1)
+        ? []
+        : [rows.map((row, nth) => `${names[nth] ?? ''}${String(row)}`).join(':')];
+    }),
+    strays: strays[at] ?? 0,
+  }));
 }
 
 /** "C2" is row 1 and column 2, counted from 0. */
@@ -123,6 +172,22 @@ const shown = (cell: ReadCell): string =>
     : cell.kind === 'number'
       ? shownNumber(cell.value, cell.format)
       : '';
+
+/** A sheet, or its part, as the check of tables takes it. */
+function tableIn({ cells, merged }: ReadSheet): ReadTable {
+  const spans = new Map(
+    merged.map((range) => {
+      const [from = '', to = ''] = range.split(':');
+      return [from, placeIn(to)[0] - placeIn(from)[0] + 1] as const;
+    }),
+  );
+  return {
+    cells: [...cells].map(([place, cell]) => {
+      const [row, column] = placeIn(place);
+      return { row, column, rowSpan: spans.get(place) ?? 1, text: shown(cell) };
+    }),
+  };
+}
 
 /** A number that was written with ٠ to ٩ is shown with 0 to 9, so its digits count as those of the page. */
 function withEitherDigits(tally: Tally, cells: readonly ReadCell[], text: string) {

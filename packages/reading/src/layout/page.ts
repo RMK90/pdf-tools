@@ -6,7 +6,15 @@ import type { Row } from '../lines.ts';
 import { blockOf, directionOf, type LooseBlock } from './blocks.ts';
 import type { Draft, Edges, ObjectDraft, TextDraft } from './drafts.ts';
 import { freeTables, joinedToHead } from './free-tables.ts';
-import { clustersIn, gridsOf, outermost, tableIn, type GridTable } from './grids.ts';
+import {
+  clustersIn,
+  gridsOf,
+  outermost,
+  tableIn,
+  withTurned,
+  type GridTable,
+  type Turned,
+} from './grids.ts';
 import { Later } from './later.ts';
 import {
   groupOf,
@@ -21,6 +29,7 @@ import {
 import { edgesOf, goesOnIn, isFullAtEnd, paragraphsOf, partsBelow } from './paragraphs.ts';
 import {
   around,
+  boxOf,
   holds,
   isTag,
   mostCommon,
@@ -33,6 +42,7 @@ import {
 import { typed } from './runs.ts';
 import { pictureBlock, ruledTable } from './tables.ts';
 import { refined } from './refine.ts';
+import { withRowsBelow } from './rows-below.ts';
 import { fromTags, hasBlocks } from './tags.ts';
 import { bandedTables, rowOf, withTabs, type Banded } from './text-tables.ts';
 import { rowsOf } from './spaces.ts';
@@ -44,6 +54,8 @@ export interface UprightPage {
   readonly rows: readonly Row[];
   /** Text that runs another way, behind the text as decoration, or too small for any eye. */
   readonly aside: readonly (readonly Cluster[])[];
+  /** Of these, what stands at a right angle to the text: it can be a name in a table. */
+  readonly turned: Turned;
   readonly rules: readonly Box[];
   readonly dots: readonly Box[];
   readonly pictures: readonly TurnedPicture[];
@@ -94,11 +106,21 @@ export function uprightPage(parts: PageParts): UprightPage {
   const clusters = onTheirLine(withInitials(clustersOf(main?.[1] ?? [])));
   const box = turned([0, 0, parts.width, parts.height], -turn);
   const rows = rowsOf(clusters);
+  const others = [...turns].flatMap(([own, letters]) =>
+    own === turn ? [] : [{ by: own - turn, clusters: clustersOf(letters) }],
+  );
   return {
     parts,
     clusters,
     rows,
-    aside: [...turns].filter(([own]) => own !== turn).map(([, letters]) => clustersOf(letters)),
+    aside: others.map((own) => own.clusters),
+    turned: new Map(
+      others
+        .filter(({ by }) => Math.abs(Math.cos((by * Math.PI) / 90) + 1) < 0.001)
+        .flatMap(({ by, clusters: own }) =>
+          own.map((one) => [one, turned(boxOf(one), by)] as const),
+        ),
+    ),
     rules: parts.rules.map((rule) => turned(rule, -turn)),
     dots: parts.dots.map((dot) => turned(dot, -turn)),
     pictures: parts.pictures.map((own) => ({ own, box: turned(own.box, -turn) })),
@@ -249,7 +271,9 @@ export function loosePage(
   const { parts, box, isRtl } = page;
   const later = new Later();
   const tables = tablesOn(page);
-  const free = parts.hasFields ? [] : freeTables(page.rows, isRtl).map(({ table }) => table);
+  const free = parts.hasFields
+    ? []
+    : freeTables(page.rows, isRtl, page.rules).map(({ table }) => table);
   const boxes = [...tables.ruled.map((own) => own.box), ...tables.bands];
   const known = page.rows.flatMap((row) => {
     const top = topOf(row);
@@ -274,8 +298,18 @@ export function loosePage(
   const pictures = page.pictures.filter(({ box: own }) => !isBehind(own, page));
 
   const atEdges = later.add(edge.map(({ row }) => ({ rows: [row], isRtl })));
-  const aside = page.aside.map((own) => later.add([groupOf(own, isRtl)]));
   const tagged = readTags(page, clusters, pictures);
+  const isHere = new Set(clusters);
+  const inCells = new Set(
+    tagged?.turned ??
+      tables.ruled
+        .filter(({ cells }) => cells.some((cell) => cell.clusters.some((one) => isHere.has(one))))
+        .flatMap(({ cells }) => cells.flatMap((cell) => cell.turned ?? [])),
+  );
+  const aside = page.aside
+    .map((own) => own.filter((one) => !inCells.has(one)))
+    .filter((own) => own.some(isInk))
+    .map((own) => later.add([groupOf(own, isRtl)]));
   const waiting = tagged?.read ?? readPlaces(page, tables, clusters, pictures, later);
   later.read();
   const { source, sections } = waiting();
@@ -324,11 +358,11 @@ interface Tables {
   /** Between which lines there may be tables, also those that the words show better. */
   readonly bands: readonly Box[];
 }
-function tablesOn({ rules, clusters, isRtl, parts }: UprightPage): Tables {
+function tablesOn({ rules, clusters, isRtl, parts, turned: aside }: UprightPage): Tables {
   const ruled = outermost(
     gridsOf(rules).flatMap((grid) => {
-      const table = tableIn(grid, clustersIn(grid.box, clusters));
-      return table === undefined ? [] : [refined(table)];
+      const table = tableIn(grid, clustersIn(grid.box, clusters), aside);
+      return table === undefined ? [] : [withTurned(refined(withTurned(table, aside)), aside)];
     }),
   );
   const taken = new Set(ruled.flatMap(({ cells }) => cells.flatMap((cell) => cell.clusters)));
@@ -408,7 +442,7 @@ function readPlaces(
   const left = new Set(clusters);
   const isHere = (own: readonly Cluster[]) => own.some((one) => left.has(one));
   const here = (own: readonly Cluster[]) => own.filter((one) => left.has(one));
-  const tables = ruled
+  const drawn = ruled
     .filter(({ cells }) => cells.some((cell) => isHere(cell.clusters)))
     .map((own) => ({
       ...own,
@@ -422,9 +456,15 @@ function readPlaces(
       rows: own.rows.map((cells) => cells.map(here)),
     }));
   const taken = new Set([
-    ...tables.flatMap(({ cells }) => cells.flatMap((cell) => cell.clusters)),
+    ...drawn.flatMap(({ cells }) => cells.flatMap((cell) => cell.clusters)),
     ...bands.flatMap((own) => own.clusters),
   ]);
+  const others = drawn.length === 0 ? [] : rowsOf(clusters.filter((one) => !taken.has(one)));
+  const tables = drawn.map((own) => {
+    const { table, taken: below } = withRowsBelow(own, others);
+    for (const one of below) taken.add(one);
+    return table;
+  });
   const free = withDots(
     clusters.filter((one) => !taken.has(one)),
     page,
@@ -468,7 +508,7 @@ function readPlaces(
   }
   /** The lines of a column, and the tables that their words show. A form has places to fill in instead. */
   const flowOf = (own: readonly Row[], side: boolean): (() => Flow) => {
-    const found = page.parts.hasFields ? [] : freeTables(own, side);
+    const found = page.parts.hasFields ? [] : freeTables(own, side, page.rules);
     const parts: (() => Flow)[] = [];
     const text = (some: readonly Row[]) => {
       const isObject = (row: Row) => objects.has(row[0]?.[0] as Cluster);
@@ -650,12 +690,22 @@ function readTags(
   page: UprightPage,
   clusters: readonly Cluster[],
   pictures: readonly TurnedPicture[],
-): { readonly read: () => Read; readonly atEdge: () => LeftOut[] } | undefined {
+):
+  | {
+      readonly read: () => Read;
+      readonly atEdge: () => LeftOut[];
+      /** Turned text that stands in cells. */
+      readonly turned: readonly Cluster[];
+    }
+  | undefined {
   const { tags, isRtl, box } = page;
   if (tags === undefined || !hasBlocks(tags)) return undefined;
   const isAtEdge = (own: Box) => edgeAt(own[1], box) !== undefined;
   const later = new Later();
-  const tagged = fromTags(tags, clusters, isRtl, isAtEdge, gridsOf(page.rules), later);
+  const tagged = fromTags(tags, clusters, isRtl, isAtEdge, gridsOf(page.rules), later, {
+    turned: page.turned,
+    rules: page.rules,
+  });
   if (tagged.missing.some(({ text }) => /[\p{L}\p{N}]/u.test(text))) return undefined;
   const edge = later.add([groupOf(tagged.artifacts, isRtl)]);
 
@@ -685,6 +735,7 @@ function readTags(
 
   later.read();
   return {
+    turned: tagged.turned,
     atEdge: () =>
       edge()
         .flat()

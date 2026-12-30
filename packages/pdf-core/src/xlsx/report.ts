@@ -23,6 +23,8 @@ export interface ExcelWish {
   readonly what: 'tables' | 'rows';
   /** The name of a sheet in the language of the site, with "{page}" where the number stands. */
   readonly name: string;
+  /** The name of one sheet for all tables, below each other. Without it, each has its own. */
+  readonly together?: string | undefined;
 }
 
 /** What came of turning a document into an Excel file (docs/tools/pdf-to-excel.md). */
@@ -33,6 +35,8 @@ export type ExcelFile =
       readonly sheets: number;
       /** How many cells are numbers or dates that Excel can count with. */
       readonly numbers: number;
+      /** Pages with a number such as "1,234" of which only the rest of the file says what its sign is. */
+      readonly byFile: readonly number[];
       /** Pages whose sheets differ from the PDF, by the check of the finished file. */
       readonly differs: readonly PageDifference[];
     })

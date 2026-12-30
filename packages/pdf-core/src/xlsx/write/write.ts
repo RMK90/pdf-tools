@@ -2,10 +2,17 @@ import { strToU8 } from 'fflate';
 import { blobOf } from '../../blob.ts';
 import { escaped, HEAD } from '../../docx/write/xml.ts';
 import { zipPieces } from '../../docx/write/zip.ts';
-import { namesOf } from './names.ts';
-import { LIMITS, partsWithin, type Limits, type Sheet, type SheetCell } from './sheet.ts';
+import { namesOf, namesOfAll } from './names.ts';
+import {
+  LIMITS,
+  partsWithin,
+  type Limits,
+  type Sheet,
+  type SheetCell,
+  type SheetPart,
+} from './sheet.ts';
 import { MAIN, Styles } from './styles.ts';
-import { valuesIn, type CellValue } from './values.ts';
+import { valuesOfFile, type CellValue } from './values.ts';
 
 const OFFICE = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 const PACKAGE = 'http://schemas.openxmlformats.org/package/2006';
@@ -18,6 +25,11 @@ export interface SheetPlace {
   readonly of: number;
   /** Its first cell there. Not 0 only for a table that is too long for one sheet. */
   readonly from: readonly [row: number, column: number];
+  /** Which sheet of the file, and in which row of it the table begins, counted from 0. */
+  readonly sheet: number;
+  readonly at: number;
+  /** What stands in the row above it, where a sheet holds several tables. */
+  readonly title: string | undefined;
 }
 
 interface Written {
@@ -25,32 +37,50 @@ interface Written {
   readonly places: readonly SheetPlace[];
   /** How many cells are numbers or dates. */
   readonly numbers: number;
+  /** Pages on which the rest of the file decided what the signs of a number are. */
+  readonly byFile: readonly number[];
 }
 
 /**
  * An Excel file with a sheet for each of these. What it does and does not keep: docs/tools/pdf-to-excel.md.
- * "words" name a sheet by its page, as "Page {page}".
+ * "words" name a sheet by its page, as "Page {page}". With "all", the name of one sheet for all of them,
+ * they stand below each other there, each under the name of its page.
  */
 export function writeXlsx(
   sheets: readonly Sheet[],
   words: string,
   limits: Limits = LIMITS,
+  all?: string,
 ): Written {
-  const parts = sheets.flatMap((sheet, of) => {
-    // Decided for the whole table, also where it goes over two sheets.
-    const values = valuesIn(
-      sheet.cells.map((cell) => ({ ...cell, isHead: cell.row < sheet.headRows })),
-    );
-    const valued = sheet.cells.map((cell, at): ValuedCell => ({
+  // Decided for whole tables, also where one goes over two sheets.
+  const cells = sheets.map((sheet) =>
+    sheet.cells.map((cell) => ({ ...cell, isHead: cell.row < sheet.headRows })),
+  );
+  const values = valuesOfFile(cells);
+  // Together, each table has a row above it.
+  const room = all === undefined ? limits : { ...limits, rows: limits.rows - 1 };
+  const tables = sheets.flatMap((sheet, of) => {
+    const valued = (cells[of] ?? []).map((cell, at): ValuedCell => ({
       ...cell,
-      value: cell.staysText === true ? undefined : values[at],
+      value: cell.staysText === true ? undefined : values[of]?.[at],
     }));
-    return partsWithin({ ...sheet, cells: valued }, limits).map((part) => ({ ...part, of }));
+    return partsWithin({ ...sheet, cells: valued }, room).map((part) => ({ ...part, of }));
   });
-  const names = namesOf(
-    parts.map(({ page }) => page),
+  const titles = namesOf(
+    tables.map(({ page }) => page),
     words,
   );
+  const { parts, places } =
+    all === undefined
+      ? {
+          parts: tables,
+          places: tables.map(({ of, from }, sheet): SheetPlace => ({
+            ...{ of, from, sheet },
+            ...{ at: 0, title: undefined },
+          })),
+        }
+      : together(tables, titles, limits);
+  const names = all === undefined ? titles : namesOfAll(parts.length, all);
   const styles = new Styles();
   const texts = new Texts(limits.signs);
   const written = parts.map((part, at) => sheetXml(part, at === 0, styles, texts));
@@ -80,12 +110,54 @@ export function writeXlsx(
   );
   return {
     file: blobOf(joined(pieces), XLSX),
-    places: parts.map(({ of, from }) => ({ of, from })),
-    numbers: parts.reduce(
-      (sum, { cells }) => sum + cells.filter(({ value }) => value !== undefined).length,
+    places,
+    numbers: tables.reduce(
+      (sum, own) => sum + own.cells.filter(({ value }) => value !== undefined).length,
       0,
     ),
+    byFile: [
+      ...new Set(
+        tables
+          .filter((own) => own.cells.some(({ value }) => value?.isByFile === true))
+          .map(({ page }) => page),
+      ),
+    ],
   };
+}
+
+const rowsOf = ({ cells }: Pick<Sheet, 'cells'>) =>
+  cells.reduce((most, { row, rowSpan }) => Math.max(most, row + rowSpan), 1);
+
+/**
+ * All tables below each other, with an empty row between them and the name of the page above each. The
+ * sheet runs as most of them do, and the first column of each is the first one of the sheet.
+ */
+function together(
+  tables: readonly (SheetPart<ValuedCell> & { readonly of: number })[],
+  titles: readonly string[],
+  limits: Limits,
+) {
+  const parts: { cells: ValuedCell[]; rows: number }[] = [];
+  const places: SheetPlace[] = [];
+  for (const [nth, table] of tables.entries()) {
+    const height = rowsOf(table);
+    const title = titles[nth] ?? '';
+    let last = parts.at(-1);
+    if (last === undefined || last.rows + height + 2 > limits.rows)
+      parts.push((last = { cells: [], rows: 0 }));
+    const top = last.rows === 0 ? 0 : last.rows + 1;
+    const one = { rowSpan: 1, columnSpan: 1, isEven: true, isHead: true, value: undefined };
+    last.cells.push({ row: top, column: 0, text: title, ...one });
+    for (const cell of table.cells) last.cells.push({ ...cell, row: cell.row + top + 1 });
+    last.rows = top + 1 + height;
+    places.push({
+      ...{ of: table.of, from: table.from },
+      ...{ sheet: parts.length - 1, at: top + 1, title },
+    });
+  }
+  const fromRight = tables.filter(({ direction }) => direction === 'rtl').length;
+  const direction = fromRight * 2 > tables.length ? ('rtl' as const) : ('ltr' as const);
+  return { parts: parts.map(({ cells }) => ({ page: 0, direction, headRows: 0, cells })), places };
 }
 
 /**
@@ -104,6 +176,8 @@ function joined(pieces: ReturnType<typeof zipPieces>): Uint8Array {
 }
 
 interface ValuedCell extends SheetCell {
+  /** In a row of the head, or the name of a page above a table. */
+  readonly isHead: boolean;
   readonly value: CellValue | undefined;
 }
 
@@ -195,13 +269,12 @@ function sheetXml(
 ): string {
   const { direction, headRows } = sheet;
   const cells = sheet.cells.map((cell) => ({ ...cell, text: tidy(cell.text) }));
-  const rows = Math.max(1, ...cells.map(({ row, rowSpan }) => row + rowSpan));
-  const widths = widthsOf(cells, headRows);
+  const rows = rowsOf({ cells });
+  const widths = widthsOf(cells);
   const byRow = Map.groupBy(cells, ({ row }) => row);
   const data = Array.from({ length: rows }, (_, row) => {
     const own = (byRow.get(row) ?? []).toSorted((a, b) => a.column - b.column);
-    const isHead = row < headRows;
-    const xml = own.map(({ column, columnSpan, text, value }) => {
+    const xml = own.map(({ column, columnSpan, text, value, isHead }) => {
       if (text === '') return '';
       const place = placeOf(row, column);
       if (value !== undefined) {
@@ -254,14 +327,13 @@ function sheetXml(
 /** In digits, as the format measures. Longer text is broken into lines, and a name of a column sooner. */
 const WIDTH = { least: 6, most: 50, head: 18, room: 2 };
 
-function widthsOf(cells: readonly ValuedCell[], headRows: number): number[] {
-  const columns = Math.max(1, ...cells.map(({ column, columnSpan }) => column + columnSpan));
+function widthsOf(cells: readonly ValuedCell[]): number[] {
+  const columns = cells.reduce((most, own) => Math.max(most, own.column + own.columnSpan), 1);
   const widths = Array.from({ length: columns }, () => WIDTH.least);
-  for (const { row, column, columnSpan, text } of cells) {
+  for (const { column, columnSpan, text, isHead } of cells) {
     if (columnSpan > 1) continue;
     const longest = (parts: readonly string[]) => Math.max(...parts.map(({ length }) => length));
     const lines = longest(text.split('\n'));
-    const isHead = row < headRows;
     // No word of a name is broken.
     const wanted = isHead
       ? Math.max(Math.min(lines, WIDTH.head), longest(text.split(/\s/)))

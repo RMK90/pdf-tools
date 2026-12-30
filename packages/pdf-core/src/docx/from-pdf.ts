@@ -10,6 +10,7 @@ import { documentBlocks } from '../blocks/index.ts';
 import type { OnProgress } from '../engine.ts';
 import { PagesSeen, seenIn } from './look.ts';
 import { checkDocxFile } from './read/check.ts';
+import { piecesOn, type PagePieces } from './read/tables.ts';
 import type { WordFile } from './report.ts';
 import { writeDocxFile, type PictureShelf } from './write/write.ts';
 import { sumOf } from './write/zip.ts';
@@ -36,6 +37,7 @@ export async function toWord(
   );
   const seen = new PagesSeen();
   const texts: string[] = [];
+  const pieces: PagePieces[] = [];
   const shelf = new Map<number, NonNullable<ReturnType<PictureShelf['get']>>>();
   let said = 0;
   const document = documentBlocks(
@@ -50,6 +52,8 @@ export async function toWord(
       onPage(page, parts) {
         seen.add(page, seenIn(parts));
         const own = read.get(page);
+        // Where a text was read from its picture, the places of its letters are not on the page.
+        if (own === undefined) pieces[page] = piecesOn(parts);
         texts.push(
           own === undefined
             ? drawnOnce(parts.letters)
@@ -73,7 +77,11 @@ export async function toWord(
   const file = writeDocxFile(document, shelf);
   const differs = await checkDocxFile(
     file,
-    pages.map(({ page, leftOut }) => ({ text: texts[page] ?? '', leftOut })),
+    pages.map(({ page, leftOut }) => ({
+      text: texts[page] ?? '',
+      leftOut,
+      pieces: pieces[page],
+    })),
   );
   onProgress(1);
   return {

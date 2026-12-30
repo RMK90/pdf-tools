@@ -1,3 +1,4 @@
+import type { Box } from '../letter.ts';
 import type { Row } from '../lines.ts';
 import {
   goesOn,
@@ -14,7 +15,7 @@ import {
   type Range,
   type TextRow,
 } from './figures.ts';
-import type { GridCell, GridTable } from './grids.ts';
+import { isAcross as isLineAcross, type GridCell, type GridTable } from './grids.ts';
 
 /**
  * Tables that no line and no tag shows: three rows or more of figures, with room between their columns all the
@@ -44,7 +45,12 @@ const PARTED = 1.4;
 const ALIGNED = 0.6;
 const BESIDE = 0.8;
 
-export function freeTables(rows: readonly Row[], isRtl: boolean): FreeTable[] {
+/** Lines that are drawn across the page tell where the head of a table ends, and the table itself. */
+export function freeTables(
+  rows: readonly Row[],
+  isRtl: boolean,
+  rules: readonly Box[] = [],
+): FreeTable[] {
   // What stands in for a picture or a table has no size, and ends every table.
   const single = rows.map((row, at) => ({
     line: row.flat().some(({ size }) => size > 0) ? textRow(row) : undefined,
@@ -53,11 +59,13 @@ export function freeTables(rows: readonly Row[], isRtl: boolean): FreeTable[] {
   }));
   const read = withNames(single);
   const lines = read.map(({ line }) => line);
-  return tablesOf(lines, isRtl).map(({ from, to, table }) => ({
-    from: read[from]?.from ?? 0,
-    to: read[to - 1]?.to ?? 0,
-    table,
-  }));
+  return tablesOf(lines, { isRtl, rules: rules.filter(isLineAcross) }).map(
+    ({ from, to, table }) => ({
+      from: read[from]?.from ?? 0,
+      to: read[to - 1]?.to ?? 0,
+      table,
+    }),
+  );
 }
 
 interface ReadLine {
@@ -97,14 +105,20 @@ function beside(one: TextRow, other: TextRow): TextRow {
   };
 }
 
-function tablesOf(lines: readonly (TextRow | undefined)[], isRtl: boolean): FreeTable[] {
+/** What is the same for every table of a page. */
+interface Around {
+  readonly isRtl: boolean;
+  readonly rules: readonly Box[];
+}
+
+function tablesOf(lines: readonly (TextRow | undefined)[], page: Around): FreeTable[] {
   const out: FreeTable[] = [];
   for (let at = 0; at < lines.length; at++) {
     const first = lines[at];
     if (first === undefined || !isRow(first)) continue;
     const to = endOfRun(lines, at);
     const free = out.at(-1)?.to ?? 0;
-    out.push(...tablesIn(lines, at, to, free, isRtl));
+    out.push(...tablesIn(lines, at, to, free, page));
     at = Math.max(to, out.at(-1)?.to ?? 0) - 1;
   }
   return out;
@@ -129,15 +143,15 @@ function tablesIn(
   from: number,
   to: number,
   free: number,
-  isRtl: boolean,
+  page: Around,
 ): FreeTable[] {
   const countRows = (some: readonly (TextRow | undefined)[]) =>
     some.filter((line) => line !== undefined && isRow(line)).length;
   const search = (first: number, end: number, least: number): FreeTable[] => {
     if (countRows(lines.slice(first, end)) < LEAST) return [];
     // Contents can hold a few lines that would pass for a table alone.
-    if (areContents(lines.slice(first, end), isRtl)) return [];
-    const whole = tableAt(lines, first, end, least, isRtl);
+    if (areContents(lines.slice(first, end), page.isRtl)) return [];
+    const whole = tableAt(lines, first, end, least, page);
     if (whole !== undefined) return [whole];
     let [cut, most] = [0, 0];
     const step = stepOf(lines.slice(first, end).filter((line) => line !== undefined));
@@ -179,10 +193,10 @@ function tableAt(
   from: number,
   to: number,
   free: number,
-  isRtl: boolean,
+  page: Around,
 ): FreeTable | undefined {
   const own = lines.slice(from, to).filter((line) => line !== undefined);
-  const columns = columnsOf(own.filter(isRow), isRtl);
+  const columns = columnsOf(own.filter(isRow), page.isRtl);
   if (columns === undefined) return undefined;
   const step = stepOf(own);
   // A title below one or two rows says that these are none, such as the name and the number of the page.
@@ -192,7 +206,7 @@ function tableAt(
   const before = own.slice(0, Math.max(0, title)).filter(isRow);
   if (before.length > 0 && before.length < LEAST && !before.every(isOfYears)) {
     const next = own.findIndex((line, at) => at > title && isRow(line));
-    return next < 0 ? undefined : tableAt(lines, from + next, to, from + title + 1, isRtl);
+    return next < 0 ? undefined : tableAt(lines, from + next, to, from + title + 1, page);
   }
   // The first name can have lines above the one with the figures.
   const isFull = fullIn(columns);
@@ -216,8 +230,80 @@ function tableAt(
     if (gap > step * NEAR && !(goesOn(last(), next, isFull) && gap <= step * NEXT)) break;
     end++;
   }
+  const drawn = linesAcross(columns, page.rules);
+  end = endAtLine(lines, end, columns, step, drawn);
   const all = lines.slice(start - heads, end).filter((line) => line !== undefined);
-  return { from: start - heads, to: end, table: gridOf(all, columns, heads) };
+  const named = headAtLine(all, heads, columns, drawn);
+  return { from: start - heads, to: end, table: gridOf(all, columns, named, named < heads) };
+}
+
+/** The heights at which a line, or pieces of one, go over nearly all columns. */
+function linesAcross({ filled, ranges }: Columns, rules: readonly Box[]): number[] {
+  const [left, right] = [ranges[0]?.[0] ?? 0, ranges.at(-1)?.[1] ?? 0];
+  const middles = filled.map(([from, to]) => (from + to) / 2);
+  const heights = [...new Set(rules.map(([, top]) => Math.round(top)))];
+  return heights.filter((y) => {
+    const own = rules.filter(([, top]) => Math.abs(top - y) <= 1.5);
+    // A line of the page around the table is no line of it.
+    const isWider = own.some((rule) => rule[2] - rule[0] > (right - left) * WIDER);
+    return !isWider && middles.every((x) => own.some((rule) => rule[0] <= x && rule[2] >= x));
+  });
+}
+const WIDER = 2;
+const isBetween = (y: number, above: TextRow, below: TextRow) =>
+  y > above.baseline - above.size * 0.2 && y < below.baseline - below.size * 0.4;
+
+/** The last lines of the last row, down to the line that ends the table. */
+function endAtLine(
+  lines: readonly (TextRow | undefined)[],
+  end: number,
+  columns: Columns,
+  step: number,
+  drawn: readonly number[],
+): number {
+  let last = lines[end - 1];
+  for (let at = end; last !== undefined && at <= end + LEAST; at++) {
+    const [above, next] = [last, lines[at]];
+    const isLast = drawn.some((y) =>
+      next === undefined
+        ? y > above.baseline && y < above.baseline + step * 2
+        : isBetween(y, above, next),
+    );
+    if (isLast) return at;
+    if (next === undefined) return end;
+    const isNear = next.baseline - above.baseline <= step * NEXT;
+    // Text below a table begins where the table does.
+    const isInside = next.places.every((place) => {
+      const own = columnsAt(place, columns);
+      return own.length === 1 && !own.includes(columns.first);
+    });
+    if (!isNear || !isInside) return end;
+    last = next;
+  }
+  return end;
+}
+
+/**
+ * How many of the lines above the first row with figures name its columns. A row without figures, below a line
+ * under names that stand over all columns, is none of them.
+ */
+function headAtLine(
+  lines: readonly TextRow[],
+  heads: number,
+  columns: Columns,
+  drawn: readonly number[],
+): number {
+  const isFull = (line: TextRow | undefined) => {
+    const own = new Set(line?.places.flatMap((place) => columnsUnder(place, columns)));
+    return own.has(columns.first) && own.size === columns.ranges.length;
+  };
+  for (let at = heads - 1; at > 0; at--) {
+    const [above, below] = [lines[at - 1], lines[at]];
+    if (above === undefined || below === undefined) break;
+    if (!drawn.some((y) => isBetween(y, above, below))) continue;
+    return isFull(above) && lines.slice(at, heads).every(isFull) ? at : heads;
+  }
+  return heads;
 }
 
 const stepOf = (lines: readonly TextRow[]): number =>
@@ -438,6 +524,8 @@ function fullIn({ ranges, first }: Columns) {
   const [from, to] = ranges[first] ?? [0, 0];
   const width = isRtl ? -from : to;
   return (above: Place, below: Place): boolean => {
+    // Only of the names of the rows is it known where their column ends.
+    if (below.right <= from || below.left >= to) return false;
     const words = textOf(below.clusters).trim().split(' ');
     const word = ((isRtl ? words.at(-1) : words[0]) ?? '').length;
     const letter = (below.right - below.left) / below.clusters.length;
@@ -463,8 +551,13 @@ function headLines(lines: readonly TextRow[], columns: Columns, above: number): 
   return heads;
 }
 
-function gridOf(lines: readonly TextRow[], columns: Columns, above: number): GridTable {
-  const heads = headLines(lines, columns, above);
+function gridOf(
+  lines: readonly TextRow[],
+  columns: Columns,
+  above: number,
+  isDrawn: boolean,
+): GridTable {
+  const heads = isDrawn ? above : headLines(lines, columns, above);
   const headRows: Laid[][] = [];
   let isOpen = false;
   for (const line of lines.slice(0, heads)) {
@@ -575,7 +668,10 @@ function overColumns({ places }: TextRow, columns: Columns): Laid[] {
   return nearestGroups(places, columns);
 }
 
-function nearestGroups(places: readonly Place[], { filled }: Columns): Laid[] {
+export function nearestGroups(
+  places: readonly Place[],
+  { filled }: Pick<Columns, 'filled'>,
+): Laid[] {
   const count = filled.length;
   const skip = ((filled.at(-1)?.[1] ?? 0) - (filled[0]?.[0] ?? 0)) / count / 10;
   interface Way {

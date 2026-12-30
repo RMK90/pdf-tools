@@ -41,11 +41,20 @@ Each page of the PDF begins with a bookmark, `Page_1`, `Page_2` and so on, also 
 
 ## The check
 
-It counts the letters and digits of each page in the file, and holds them against the text of the page less what was left out. The numbers of lists are no text in Word, so it computes them as Word does. For each page that differs it says how many are missing, how many are too many, and how many items would get a wrong number. Never which: nothing of the document goes into a message. By the decision of the owner it never refuses a file; the tool names the page.
+It counts the letters and digits of each page in the file, and holds them against the text of the page less what was left out. The numbers of lists are no text in Word, so it computes them as Word does. For each page that differs it says how many are missing, how many are too many, how many items would get a wrong number, and how many rows and texts of its tables are not as on the page. Never which: nothing of the document goes into a message. By the decision of the owner it never refuses a file; the tool names the page.
 
 It raises no alarm for these, and a test holds each: numbers and signs of lists, headers, footers and text in the margin, ی and ي, ک and ك, Persian digits, letters stored as shapes, joined letters, vowel marks, stretched words, hyphens at the end of a line, and ١ ٢ ٣ that Word counts as 1 2 3.
 
-It does not see text in a wrong order, a wrong direction, or a table with its cells in the wrong places.
+**Rows and cells of tables** (`read/tables.ts`, S42). It reads the tables of the finished file and holds each against the letters and the lines of its page. It shares no code with what finds tables. The check of Excel files uses the same.
+
+1. A table is where the texts are that both it and the page have once. It needs such texts in two rows and two columns. One that is not in the order of the rest is left out: the same number can stand in another table.
+2. **Inside** that place, every text of the page must be in a cell, also one that stands upright. A figure must be there as often as on the page.
+3. **Right above and below** it, a line is a row if it is as near as the rows are to each other, has two texts or more, all shorter than 45 letters, and a figure that stands under the figures of a column. A sentence, a note and the number of a page are none.
+4. A row of the file is **two rows of the page** if a line of the page runs through it, with texts of two columns above and below.
+
+Marks of notes, also on a line of their own in the cell, words without room between them, "1 234" for "1,234", years in the order of an Arabic line, and the numbers of items, which Word writes itself, are no difference. A table whose texts all stand on the page more than once is not looked at. On 1,407 tables of the public files about five of 39 named pages are false alarms (`docs/tools/pdf-to-excel.md`, "What was tried").
+
+It does not see text in a wrong order, a wrong direction, or a table with its cells in the wrong columns.
 
 ## What was tried
 

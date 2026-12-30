@@ -104,9 +104,9 @@ The criteria are those of `SPECS.md` 11.2.
 | `repair-arabic` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above. In English and Arabic only. No person has read its Arabic texts yet |
 | `ocr` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above. On staging only. Tried on 13 public Arabic scans, which wait for the marks of a person |
 | `pdf-to-word` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above. Its pages for scans are on staging only |
-| `pdf-to-excel` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above. On staging only. Its files were not opened in Excel yet |
-| `zip` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above. On staging only. Not tried on a Mac, a phone or Windows 11 |
-| `unzip` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above. On staging only, in English and Arabic |
+| `pdf-to-excel` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above. Public since S42. Five files of S41 opened in Excel without a complaint, none of S42 was tried yet |
+| `zip` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above. Public since S42. Not tried on a Mac, a phone or Windows 11 |
+| `unzip` | 1, 2, 3, 5, 6, 7, 8, 9, 11 | **4**, as above. Public since S42, in English and Arabic |
 
 ## In progress
 

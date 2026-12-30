@@ -71,6 +71,8 @@ export interface ArchiveInput {
   readonly password?: string;
   /** What to do with files that hidden data could not be taken out of. Goes on where the work stopped. */
   readonly left?: 'as-is' | 'leave-out';
+  /** What to do with files that do not fit in one email. Goes on where the work stopped, too. */
+  readonly send?: 'several' | 'one';
   /** Which files to take out, by their place in the ZIP, and the letters of their names. */
   readonly picked?: readonly number[];
   readonly encoding?: NameEncoding;
@@ -207,9 +209,17 @@ export interface PackedReport {
     readonly name: string;
     readonly before: number;
     readonly after: number;
+    /** Pixels per inch of its scans, if they have fewer now than scans keep by themselves. */
+    readonly scanDpi?: number;
   }[];
+  /** Only the name of a ZIP inside shows without the password, so it opens in two steps. */
+  readonly hidesNames?: true;
   /** The email it was to fit in, and what is left of that for the ZIP, in bytes. */
-  readonly email?: { readonly limit: number; readonly room: number; readonly fits: boolean };
+  readonly email?: EmailRoom & { readonly fits: boolean };
+  /** Several ZIPs, each for an email of its own, and the names of what is in them. */
+  readonly zips?: readonly { readonly bytes: number; readonly files: readonly string[] }[];
+  /** Too large for an email of their own, and in none of the ZIPs. */
+  readonly tooLarge?: readonly string[];
   /** Hidden data was taken out first, as far as that was possible. */
   readonly cleaned?: {
     /** PDFs and pictures that were looked at and handed on without it. */
@@ -222,6 +232,11 @@ export interface PackedReport {
   };
 }
 
+export interface EmailRoom {
+  readonly limit: number;
+  readonly room: number;
+}
+
 /** What came out of a ZIP, and what did not. It stays in the frame. */
 export interface UnpackedReport {
   readonly type: 'unpacked';
@@ -230,12 +245,35 @@ export interface UnpackedReport {
 
 export type NotCleaned = 'locked' | 'signed' | 'kind' | 'refused';
 
-/** Nothing was packed yet: a person has to say what becomes of these files. */
-export interface ArchiveAnswer {
+/** Nothing was packed yet: a person has to say how it goes on. */
+export type ArchiveAnswer = FilesLeft | TooMuch;
+
+/** What becomes of files that hidden data could not be taken out of. */
+export interface FilesLeft {
   readonly type: 'archive';
+  readonly asks: 'left';
   readonly files: readonly { readonly name: string; readonly why: NotCleaned }[];
   /** There are other files. */
   readonly canLeaveOut: boolean;
+}
+
+/** All of it does not fit in one email, also with every file at its smallest. No file was made smaller. */
+export interface TooMuch {
+  readonly type: 'archive';
+  readonly asks: 'size';
+  readonly count: number;
+  readonly email: EmailRoom;
+  /** Bytes of one ZIP of everything, as it is and with every file at its smallest. */
+  readonly size: number;
+  readonly least: number;
+  /** How many ZIPs it takes, each for an email of its own. None if every file is too large for that. */
+  readonly zips: number;
+  /** They have to be made smaller for that, since they do not fit in an email of their own. */
+  readonly shrinks: readonly string[];
+  /** Not even at their smallest, which is said here. */
+  readonly tooLarge: readonly { readonly name: string; readonly bytes: number }[];
+  /** There are scans that would get smaller still, if that were allowed. */
+  readonly keepsScans: boolean;
 }
 
 /** What became of the pages of a scan, counted from 0. It stays in the frame. */
@@ -421,6 +459,8 @@ export interface MadeExcel extends ExcelPages {
   readonly outcome: 'done';
   readonly what: 'tables' | 'rows';
   readonly sheets: number;
+  /** Where the rest of the file decided what numbers such as 1,234 are. */
+  readonly byFile: readonly number[];
   /** By the check of the finished file. */
   readonly differs: readonly number[];
 }

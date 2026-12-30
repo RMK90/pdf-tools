@@ -213,6 +213,9 @@ class BodyWriter {
         const bidi = direction === 'rtl' ? mark('bidi') : '';
         return this.#paragraph({ bidi, jc: alignment(side) }, this.pictures.xml(block, room));
       }
+      // Only a reader that was asked for the layout gives one.
+      case 'rule':
+        return '';
     }
   }
 

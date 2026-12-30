@@ -2,12 +2,12 @@ import type { LocalContent } from '../types.ts';
 
 export const pdfToExcel: LocalContent = {
   page: {
-    title: 'Da PDF a Excel gratis - senza registrazione',
+    title: 'Convertire PDF in Excel gratis senza registrazione',
     description:
       'Porta le tabelle di un PDF in un file Excel con numeri per fare calcoli, un foglio per tabella. Gratis, senza registrazione e senza caricare nulla.',
     h1: 'Convertire le tabelle di un PDF in Excel',
     intro:
-      'Porta le tabelle di un PDF in Excel (.xlsx) e fai calcoli con i loro numeri. Ogni tabella ha il suo foglio, con il numero della pagina. Prima di iniziare vedi su quali pagine sono state trovate tabelle.',
+      'Porta le tabelle di un PDF in Excel (.xlsx) e fai calcoli con i loro numeri. Ogni tabella ha il suo foglio, con il numero della pagina, oppure le metti in un unico foglio. Prima di iniziare vedi su quali pagine sono state trovate tabelle.',
     howTo: [
       'Scegli un PDF e guarda dove sono le tabelle.',
       'Fai clic su Converti in Excel.',
@@ -27,7 +27,7 @@ export const pdfToExcel: LocalContent = {
       {
         question: 'Perché alcuni numeri e date sono rimasti testo?',
         answer:
-          '1.234 può essere un migliaio o una frazione, e 03/04/2026 può essere marzo o aprile. Se la tabella non lo chiarisce, la cella resta testo.',
+          '1.234 può essere un migliaio o una frazione, e 03/04/2026 marzo o aprile. Se né la tabella né il file lo chiariscono, la cella resta testo.',
       },
       {
         question: 'Posso convertire un PDF scansionato?',
@@ -71,10 +71,19 @@ export const pdfToExcel: LocalContent = {
           rows: 'Pagine intere',
         },
       },
+      sheets: {
+        label: 'Fogli',
+        choices: {
+          each: 'Uno per tabella',
+          one: 'In un unico foglio',
+        },
+      },
     },
     says: {
       sheet: 'Pagina {page}',
+      allTables: 'Tabelle',
       willTables: 'Ogni tabella avrà il suo foglio.',
+      willOne: "Le tabelle andranno in un unico foglio, una sotto l'altra.",
       willRows: 'Ogni pagina avrà un foglio, con una riga per ogni riga di testo.',
       looking: 'Ricerca di tabelle',
       tables: 'Qui sono state trovate tabelle.',
@@ -98,7 +107,6 @@ export const pdfToExcel: LocalContent = {
       noTextTitle: "Non c'è testo da prendere",
       onlyScans: 'Queste pagine sono immagini. Non hanno ancora testo da prendere.',
       empty: "Non c'è testo su queste pagine.",
-      readFirst: 'Per ricavare prima il testo dalle immagini, scegli lì di nuovo il file:',
       flattenFirst: 'Per tenere le risposte, rendile prima parte della pagina:',
       sheets: {
         one: 'Il file ha {count} foglio.',
@@ -107,8 +115,13 @@ export const pdfToExcel: LocalContent = {
       },
       compared: 'Le celle sono state confrontate con il PDF, pagina per pagina.',
       same: 'Nessuna pagina è diversa.',
-      differs: 'Qualcosa nelle celle è diverso dal PDF. Confronta queste pagine.',
+      differs: 'Qualcosa nelle tabelle è diverso dal PDF o manca. Confronta queste pagine.',
+      byFile:
+        'Qui 1.234 poteva voler dire due cose, e ha deciso il resto del file. Confronta queste pagine.',
       shown: 'La pagina che vedi qui è del tuo PDF.',
+    },
+    scans: {
+      readFirst: 'Per ricavare prima il testo dalle immagini, scegli lì di nuovo il file:',
     },
   },
   variants: {},

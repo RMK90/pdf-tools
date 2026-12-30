@@ -2,11 +2,12 @@
   Opens Word files in Word, and says what Word said about each (S41, docs/tools/pdf-to-word.md, "In Word").
   A test tool for a computer that has Word. Nothing of the product uses it, and CI never runs it.
 
-    powershell -File scripts/word/open-in-word.ps1 -Folder <folder of .docx> -Out <file.json> [-Match <part of a name>] [-Workers 4] [-Pictures <folder>] [-Pages "1 2"]
+    powershell -File scripts/word/open-in-word.ps1 -Folder <folder of .docx> -Out <file.json> [-Match <part of a name>] [-Workers 4] [-Pictures <folder>] [-Pages "1 2"] [-Pdf <folder>]
 
   By the owner's rule: each file read-only, macros off, nothing saved by Word, no setting of Word changed,
   Word closed afterwards. It refuses to start while Word is open, so it can never close somebody's work.
   A window that Word puts up is written down and closed. That is what a visitor would have met.
+  -Pdf writes what Word would print of each file as a PDF, for layout.ts (S42). Nothing else is written then but the list.
   -Pictures writes the look of the named pages as PNG. Word hands them over in memory and saves nothing.
   Expected to fail: the files of broken-files.ts, which show that a message is seen.
 #>
@@ -17,6 +18,7 @@ param(
   [int]$Workers = 4,
   [string]$Pictures = '',
   [string]$Pages = '1',
+  [string]$Pdf = '',
   [string]$ListOfOne = ''
 )
 $ErrorActionPreference = 'Stop'
@@ -33,6 +35,7 @@ if ($ListOfOne -eq '') {
     [IO.File]::WriteAllLines($list, [string[]]@($own))
     $arguments = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`"", '-Folder', "`"$Folder`"", '-Out', "`"$Out.$w`"", '-ListOfOne', "`"$list`"")
     if ($Pictures) { $arguments += @('-Pictures', "`"$Pictures`"", '-Pages', "`"$Pages`"") }
+    if ($Pdf) { $arguments += @('-Pdf', "`"$Pdf`"") }
     $running += Start-Process powershell -ArgumentList $arguments -PassThru -WindowStyle Hidden -RedirectStandardError "$Out.$w.err"
   }
   $running | Wait-Process
@@ -80,6 +83,9 @@ public static class WordWindows {
       }, IntPtr.Zero);
     } finally { busy = 0; }
   }
+  static Timer limit;
+  /// Ends this Word when one file takes longer, so that a run never hangs unseen.
+  public static void Limit(int process, int seconds) { if (limit != null) limit.Dispose(); limit = new Timer(_ => { try { System.Diagnostics.Process.GetProcessById(process).Kill(); } catch {} }, null, seconds * 1000, Timeout.Infinite); }
   public static string[] Take() { lock (Seen) { var all = Seen.ToArray(); Seen.Clear(); return all; } }
 }
 '@
@@ -120,17 +126,20 @@ $before = @(Get-Process winword -ErrorAction SilentlyContinue | ForEach-Object I
 $word = New-Object -ComObject Word.Application
 $process = @(Get-Process winword | Where-Object { $before -notcontains $_.Id })[0]
 $mutex.ReleaseMutex()
-[WordWindows]::Watch($process.Id)
+# An export shows how far it is in a window of its own. Closing that one would stop it.
+if (-not $Pdf) { [WordWindows]::Watch($process.Id) }
 $arabic = [regex]'[\u0620-\u064A]'
 $latin = [regex]'[A-Za-z]'
 $writer = New-Object IO.StreamWriter($Out, $false, (New-Object Text.UTF8Encoding($false)))
 try {
   $word.Visible = $false
-  $word.DisplayAlerts = -1        # All: a message must come up, and is written down.
+  # All: a message must come up, and is written down. An export has nobody who would answer it.
+  $word.DisplayAlerts = $(if ($Pdf) { 0 } else { -1 })
   $word.AutomationSecurity = 3    # No macro runs.
   foreach ($file in [IO.File]::ReadAllLines($ListOfOne)) {
     $said = [ordered]@{ name = [IO.Path]::GetFileNameWithoutExtension($file); opened = $false; ms = 0; error = ''; windows = @(); isItself = $false; pages = 0; paragraphs = 0; tables = 0; pictures = 0; arabic = 0; arabicFromLeft = 0; latinFromRight = 0; asked = 0; askedFromLeft = 0; tablesFromRight = 0; lists = @{}; mode = 0 }
     $clock = [Diagnostics.Stopwatch]::StartNew()
+    if ($Pdf) { [WordWindows]::Limit($process.Id, 180) }
     $doc = $null
     # FileName, ConfirmConversions, ReadOnly, AddToRecentFiles, ..., OpenAndRepair = false (13th)
     $m = [Type]::Missing
@@ -147,6 +156,16 @@ try {
       $said.tables = $doc.Tables.Count
       $said.pictures = $doc.InlineShapes.Count
       foreach ($table in $doc.Tables) { if ($table.TableDirection -eq 0) { $said.tablesFromRight++ } }
+      if ($Pdf) {
+        [void](New-Item -ItemType Directory -Force $Pdf)
+        # A plain string: from Join-Path it comes wrapped, and Word never returns.
+        $doc.ExportAsFixedFormat("$Pdf\$($said.name).pdf", 17)
+        $doc.Close(0)
+        $said.windows = @([WordWindows]::Take())
+        $said.total = $clock.ElapsedMilliseconds
+        $writer.WriteLine(($said | ConvertTo-Json -Compress -Depth 4)); $writer.Flush()
+        continue
+      }
       # What Word holds now, in one call. Asking for each paragraph takes minutes in a long file.
       foreach ($pair in [WordText]::Count($doc.Content.WordOpenXML).GetEnumerator()) { $said[$pair.Key] = $pair.Value }
       # The same of the first paragraphs, as Word itself answers.

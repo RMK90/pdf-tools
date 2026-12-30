@@ -3,6 +3,7 @@ import { readPages, type Letter, type PageText, type Table } from '@pdf-tools/re
 import { drawnOnce } from '../text/drawn-twice.ts';
 import { BlocksReading } from '../blocks/index.ts';
 import { PagesSeen, seenIn } from '../docx/look.ts';
+import { piecesOn } from '../docx/read/tables.ts';
 import type { OnProgress } from '../engine.ts';
 import { lettersOf } from '../text/letters.ts';
 import { checkXlsx, seenOn, type PageSeen, type WantedSheet } from './read/check.ts';
@@ -38,7 +39,7 @@ export class TablesReading {
       withoutPictures: true,
       onPage: (page, parts) => {
         this.#seen.add(page, seenIn(parts));
-        this.#pages.push(seenOn(parts.letters));
+        this.#pages.push({ ...seenOn(parts.letters), pieces: piecesOn(parts) });
       },
     });
     this.#document = this.#reading.document;
@@ -61,7 +62,7 @@ export class TablesReading {
 
   /** The file, opened again and held against the tables and the pages before it is handed over. */
   async write(
-    { what, name }: ExcelWish,
+    { what, name, together }: ExcelWish,
     onProgress: OnProgress = () => undefined,
   ): Promise<ExcelFile> {
     const say = inPercents(onProgress);
@@ -86,13 +87,17 @@ export class TablesReading {
         : this.#rows((share) => {
             say(reading + share * reading);
           });
-    const { file, places, numbers, differs } = await this.#checked(sheets, name, wanted);
+    const { file, places, numbers, byFile, differs } = await this.#checked(
+      (own) => writeXlsx(own, name, undefined, what === 'tables' ? together : undefined),
+      sheets,
+      wanted,
+    );
     say(1);
     return {
       outcome: 'done',
       file,
-      sheets: places.length,
-      numbers,
+      sheets: new Set(places.map(({ sheet }) => sheet)).size,
+      ...{ numbers, byFile },
       ...found,
       ...this.#found,
       differs,
@@ -103,21 +108,24 @@ export class TablesReading {
    * A number that does not stand on its page like that was read wrong, or runs over two lines. It becomes
    * text, since nobody should count with it, and its page is named all the same.
    */
-  async #checked(sheets: readonly Sheet[], name: string, wanted: readonly WantedSheet[]) {
+  async #checked(
+    write: (sheets: readonly Sheet[]) => ReturnType<typeof writeXlsx>,
+    sheets: readonly Sheet[],
+    wanted: readonly WantedSheet[],
+  ) {
     const nothing: PageSeen = { text: '', numbers: '' };
     const seen = (page: number) => this.#pages[page] ?? nothing;
-    const made = writeXlsx(sheets, name);
+    const made = write(sheets);
     const { differs, strange } = await checkXlsx(made.file, wanted, made.places, seen);
     if (strange.length === 0) return { ...made, differs };
     const texts = new Set(strange.map(({ of, row, column }) => [of, row, column].join()));
-    const again = writeXlsx(
+    const again = write(
       sheets.map((sheet, of) => ({
         ...sheet,
         cells: sheet.cells.map((cell) =>
           texts.has([of, cell.row, cell.column].join()) ? { ...cell, staysText: true } : cell,
         ),
       })),
-      name,
     );
     const last = await checkXlsx(again.file, wanted, again.places, seen);
     const counts = new Map(differs.map(({ page, numbers }) => [page, numbers]));
@@ -128,7 +136,7 @@ export class TablesReading {
       differs: [...all]
         .sort((a, b) => a - b)
         .map((page) => ({
-          ...(others.get(page) ?? { page, cells: 0, missing: 0, added: 0 }),
+          ...(others.get(page) ?? { page, cells: 0, missing: 0, added: 0, tables: 0 }),
           numbers: counts.get(page) ?? 0,
         })),
     };

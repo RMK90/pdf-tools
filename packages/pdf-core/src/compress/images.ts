@@ -9,6 +9,8 @@ export interface ImageUse {
   readonly height: number;
   /** Of the largest place a page shows it. Unknown when no page was seen to show it. */
   readonly dpi: number | undefined;
+  /** It covers most of a page, alone or with others that stand in one stack with it: a scan. */
+  readonly isScan: boolean;
   readonly rawLength: number;
   /** Its soft mask, when no other picture shares it. Brought down with it, without loss. */
   readonly softMask: number | undefined;
@@ -44,6 +46,9 @@ export function surveyImages(pdf: mupdf.PDFDocument): ImageUse[] {
   for (const [number, { image }] of candidates)
     byPointer.set((image as unknown as Pointed).pointer, number);
   const dpi = new Map<number, number>();
+  const scans = new Set<number>();
+  /** What the page at hand shows. */
+  let places: Place[] = [];
   const device = new mupdf.Device({
     fillImage(image, ctm) {
       const number = byPointer.get((image as unknown as Pointed).pointer);
@@ -58,11 +63,15 @@ export function surveyImages(pdf: mupdf.PDFDocument): ImageUse[] {
         (found.image.getHeight() * 72) / down,
       );
       dpi.set(number, Math.min(here, dpi.get(number) ?? Infinity));
+      places.push({ number, box: mupdf.Rect.transform([0, 0, 1, 1], ctm) });
     },
   });
   try {
     for (let index = 0; index < pdf.countPages(); index++) {
-      pdf.loadPage(index).run(device, mupdf.Matrix.identity);
+      const page = pdf.loadPage(index);
+      places = [];
+      page.run(device, mupdf.Matrix.identity);
+      for (const number of coveringMost(places, page.getBounds())) scans.add(number);
     }
   } finally {
     device.close();
@@ -77,10 +86,45 @@ export function surveyImages(pdf: mupdf.PDFDocument): ImageUse[] {
       width: image.getWidth(),
       height: image.getHeight(),
       dpi: dpi.get(number),
+      isScan: scans.has(number),
       rawLength: object.readRawStream().getLength(),
       softMask,
     };
   });
+}
+
+interface Place {
+  readonly number: number;
+  readonly box: mupdf.Rect;
+}
+
+/** Of a page. Less than that is a page with a picture on it. */
+const MOST = 0.5;
+
+/**
+ * The pictures that cover most of a page. Many scanners write a page in strips, so pictures with the same
+ * sides, one below or beside the other, count as one.
+ */
+function coveringMost(places: readonly Place[], page: mupdf.Rect): number[] {
+  const area = ([x0, y0, x1, y1]: mupdf.Rect) => Math.max(0, x1 - x0) * Math.max(0, y1 - y0);
+  const onPage = ([x0, y0, x1, y1]: mupdf.Rect): mupdf.Rect => [
+    Math.max(x0, page[0]),
+    Math.max(y0, page[1]),
+    Math.min(x1, page[2]),
+    Math.min(y1, page[3]),
+  ];
+  const stacks = new Map<string, Place[]>();
+  for (const place of places) {
+    const [x0, y0, x1, y1] = place.box.map(Math.round) as unknown as mupdf.Rect;
+    for (const key of [`x ${String(x0)} ${String(x1)}`, `y ${String(y0)} ${String(y1)}`])
+      stacks.set(key, [...(stacks.get(key) ?? []), place]);
+  }
+  return [...stacks.values()]
+    .filter((stack) => {
+      const covered = stack.reduce((sum, { box }) => sum + area(onPage(box)), 0);
+      return covered > area(page) * MOST;
+    })
+    .flatMap((stack) => stack.map(({ number }) => number));
 }
 
 function isRecompressible(object: mupdf.PDFObject): boolean {

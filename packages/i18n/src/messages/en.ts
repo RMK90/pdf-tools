@@ -367,6 +367,7 @@ export const en = {
   'result.next': 'Continue with',
   'result.change': 'Change files or options',
   'result.restart': 'Start over',
+  'size.bytes': { one: '{count} byte', other: '{count} bytes' },
   'size.kilobytes': '{value} KB',
   'size.megabytes': '{value} MB',
   'size.saved': '{before} to {after}, {saving} smaller',

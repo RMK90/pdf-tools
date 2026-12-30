@@ -3,6 +3,7 @@ import { expect, test } from 'vitest';
 import { z } from 'zod';
 import { frameTexts, frameTools } from './frame.ts';
 import { content, tool } from './test-fixtures.ts';
+import type { ToolDefinition } from './types.ts';
 
 test('gives the frame plain data: no schema and no texts', () => {
   const [entry] = frameTools([tool({ options: z.strictObject({}) })], ['en', 'ar']);
@@ -87,6 +88,14 @@ test('what is said about scans comes only with a page that reads them', () => {
   const reads = tool({ variants: [scan] });
   expect(frameTexts([reads], texts, 'en')['merge']?.labels.scans).toEqual({ choice: 'C' });
   expect(JSON.stringify(frameTexts([tool()], texts, 'en'))).not.toContain('scans');
+  // Or with the tool that does, where this one leads to it.
+  const reader = tool({ id: 'ocr', run: { ...tool().run, recognises: true } });
+  const withReader = { ...texts, ocr: content() };
+  const saidWith = (...all: ToolDefinition[]) =>
+    frameTexts(all, withReader, 'en')['merge']?.labels.scans;
+  expect(saidWith(tool({ before: ['ocr'] }), reader)).toEqual({ choice: 'C' });
+  expect(saidWith(tool(), reader)).toBeUndefined();
+  expect(saidWith(tool({ before: ['ocr'] }))).toBeUndefined();
   expect(frameTools([reads], ['en', 'ar'])[0]?.scans).toEqual(['scan']);
   expect(frameTools([tool()], ['en', 'ar'])[0]).not.toHaveProperty('scans');
 });

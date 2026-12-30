@@ -56,5 +56,7 @@ function linesOf(block: Block): string[] {
       return [
         `picture ${String(block.picture)} | ${block.box.map(round).join(' ')} | ${block.description ?? ''}`,
       ];
+    case 'rule':
+      return [`rule | ${block.box.map(round).join(' ')} | ${block.colour}`];
   }
 }
