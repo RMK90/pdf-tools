@@ -272,7 +272,7 @@ function placesOf(count: number, columns: Region['columns']): Box[] {
   return boxes;
 }
 
-interface Read {
+export interface Read {
   readonly source: PageBlocks['source'];
   readonly sections: readonly {
     readonly columns: number;
@@ -343,7 +343,19 @@ export function loosePage(
   );
   const waiting = tagged?.read ?? readPlaces(page, tables, clusters, pictures, later);
   later.read();
-  const { source, sections } = waiting();
+  const read = waiting();
+  const { source, sections } =
+    look === undefined || tagged === undefined
+      ? read
+      : look.reader.orderlyRead(read, () => {
+          const aside = new Set(tagged.artifacts);
+          const own = clusters.filter((one) => !aside.has(one));
+          const rest = { ...page, clusters: own, rows: rowsOf(own) };
+          const last = new Later();
+          const places = readPlaces(rest, tablesOn(rest), own, pictures, last);
+          last.read();
+          return places();
+        });
 
   const text = (lines: readonly Line[]) => lines.map(textOfLine).join('\n');
   const leftOut = [

@@ -50,6 +50,7 @@ export function withLayout(
       footer: numberOf(marked[at]?.footer, content),
     };
   });
+  const columnsOn = columnsOver(pages);
   const placed = pages.map((page, at): PageBlocks => {
     const content = contents[at] ?? ([0, 0, page.width, page.height] as const);
     const { header, footer } = named[at] ?? {};
@@ -61,7 +62,7 @@ export function withLayout(
       ...(isFirst(named, at) ? { isFirstOfItsKind: true } : {}),
       ...(number === undefined ? {} : { number }),
     };
-    return { ...page, sections: placedSections(page, content, leading), layout };
+    return { ...page, sections: placedSections(page, content, leading, columnsOn(at)), layout };
   });
   return {
     ...document,
@@ -204,19 +205,65 @@ function usualSide(values: readonly number[], isLeast: boolean): number | undefi
   );
 }
 
+/** In points: how much further the same column can reach on another page, and what stays between two. */
+const COLUMN = { reach: 36, gap: 4 };
+
+/** Columns reach as far out as the same ones on other pages, whose lines can be longer. */
+function columnsOver(pages: readonly PageBlocks[]) {
+  const all = pages.flatMap(({ page, width, height, sections }) =>
+    sections.flatMap(({ columns, places = [] }) =>
+      columns > 1 && places.length === columns ? [{ page, width, height, places }] : [],
+    ),
+  );
+  const isMany = pages.length > 5;
+  return (at: number) =>
+    (places: readonly Box[]): readonly Box[] => {
+      const own = pages[at];
+      const near = all.filter(
+        (other) =>
+          other.places.length === places.length &&
+          Math.abs(other.width - (own?.width ?? 0)) < 1 &&
+          Math.abs(other.height - (own?.height ?? 0)) < 1 &&
+          (!isMany || other.page % 2 === at % 2) &&
+          other.places.every((place, nth) => {
+            const [left, , right] = places[nth] ?? place;
+            return (
+              Math.abs(place[0] - left) < COLUMN.reach && Math.abs(place[2] - right) < COLUMN.reach
+            );
+          }),
+      );
+      const wide = places.map((place, nth): Box => {
+        const side = (which: 0 | 2) =>
+          usualSide(
+            near.map((other) => other.places[nth]?.[which] ?? 0),
+            which === 0,
+          ) ?? place[which];
+        return [Math.min(place[0], side(0)), place[1], Math.max(place[2], side(2)), place[3]];
+      });
+      const isApart = wide.every((one, nth) =>
+        wide.every(
+          (other, more) =>
+            more <= nth || other[0] >= one[2] + COLUMN.gap || other[2] <= one[0] - COLUMN.gap,
+        ),
+      );
+      return isApart ? wide : places;
+    };
+}
+
 /* ---- The blocks in their columns ---- */
 
 function placedSections(
   { sections }: PageBlocks,
   content: Box,
   leading: Column['leading'],
+  widened: (places: readonly Box[]) => readonly Box[],
 ): Section[] {
   const [left, top, right] = content;
   let from = top;
   return sections.map((section) => {
     const places =
       section.columns > 1 && section.places !== undefined && section.places.length > 1
-        ? section.places
+        ? widened(section.places)
         : [content];
     const columnAt = (box: Box): number => {
       const shared = places.map((place) => Math.min(place[2], box[2]) - Math.max(place[0], box[0]));
