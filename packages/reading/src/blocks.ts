@@ -23,7 +23,10 @@ export interface DocumentBlocks {
  * around it begins: the right one in Arabic.
  */
 export interface PageLayout {
-  /** Around everything on the page but its header, its footer and what stands in the margin. */
+  /**
+   * Around the text and the tables of the page, but not its header, its footer and what stands in the margin.
+   * As wide and as high as on the pages near it, where those reach further. A picture can stand out of it.
+   */
   readonly content: Box;
   /** Their numbers in "furniture". They are then not in "leftOut". */
   readonly header?: number;
@@ -127,7 +130,11 @@ interface Text {
   readonly layout?: TextLayout;
 }
 
-/** Where a paragraph stands in its column or its cell. */
+/**
+ * Where a paragraph stands in its column or its cell. Each of its lines is "lineHeight" high, and its letters
+ * stand at four fifths of that ("BASELINE"). So the box begins that much above the first of them, and the room
+ * between two blocks adds up to the places on the page.
+ */
 export interface TextLayout {
   readonly box: Box;
   /** From the sides of the column, or of the cell within its padding. */
@@ -148,6 +155,9 @@ export interface TextLayout {
   readonly borders?: Borders;
 }
 
+/** The share of the height of a line above the place where its letters stand. */
+export const BASELINE = 0.8;
+
 export interface TabStop {
   readonly at: number;
   readonly align: 'start' | 'center' | 'end';
@@ -163,10 +173,15 @@ export interface Border {
 /** A side without a line is undefined. */
 export type Borders = Readonly<Record<'top' | 'bottom' | 'start' | 'end', Border | undefined>>;
 
-/** A line that is drawn by itself, over or under text, and belongs to no table. */
+/**
+ * A line that is drawn by itself, over or under text, and belongs to no table. It takes no room: the block
+ * after it says how far it stands from the one before.
+ */
 export interface Rule {
   readonly kind: 'rule';
   readonly box: Box;
+  /** From the end of the block above it. */
+  readonly before?: number;
   readonly width: number;
   readonly colour: string;
 }
@@ -178,7 +193,10 @@ export interface Heading extends Text {
 
 export interface Paragraph extends Text {
   readonly kind: 'paragraph';
-  /** It goes on from the last paragraph of the page before. */
+  /**
+   * It goes on from the last paragraph of the page before. With the layout also from the last one of the
+   * column before.
+   */
   readonly continues?: true;
 }
 
@@ -197,6 +215,8 @@ export interface ListItem extends Text {
   readonly number?: ItemNumber;
   /** Only with the layout: how the label looks, if otherwise than the text. Its text is the label. */
   readonly labelRun?: Run;
+  /** Only with the layout: where the text after the label begins, from the start of the column. */
+  readonly textAt?: number;
 }
 
 export interface ItemNumber {
@@ -255,9 +275,12 @@ export interface PictureBlock {
   readonly description?: string;
   /**
    * Only with the layout. "line": by itself, or in a line of text. "beside": text runs past its side.
-   * "behind": text stands on it.
+   * "behind": text stands on it. Only the first takes room, and says how far it stands from the block above.
    */
   readonly stands?: 'line' | 'beside' | 'behind';
+  readonly before?: number;
+  /** So far it has to be turned, clockwise. The box is that of the turned picture. */
+  readonly turn?: 90 | 180 | 270;
 }
 
 export interface Picture {

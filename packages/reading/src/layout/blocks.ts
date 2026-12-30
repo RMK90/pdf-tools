@@ -3,8 +3,10 @@ import type { Direction } from '../direction.ts';
 import type { TextDraft } from './drafts.ts';
 import { numbersInList, plainLabel } from './labels.ts';
 import { isRtlText, lettersIn, startOf, type Line } from './lines.ts';
+import { boxOf } from './parts.ts';
+import { labelRunOf, looseText } from './loose-text.ts';
 import { alignOf } from './paragraphs.ts';
-import { runsOf } from './runs.ts';
+import { isPlacedText, textOfLines } from './runs.ts';
 
 /** An item before it is known which list it belongs to. */
 export interface Item extends Omit<ListItem, 'depth' | 'number'> {
@@ -27,14 +29,18 @@ export function blockOf(draft: TextDraft): Heading | Paragraph | Item | undefine
   const isRtl = isRtlText(lines.flatMap(lettersIn), first.isRtl);
   const direction = directionOf(isRtl);
   const align = alignOf(draft, isRtl);
+  const isPlaced = isPlacedText(lines);
+  const layoutOf = ({ tabs }: Pick<ReturnType<typeof textOfLines>, 'tabs'>) =>
+    isPlaced ? { layout: looseText(lines, tabs) } : {};
   if (says === 'heading') {
-    const runs = runsOf(lines, direction);
+    const own = textOfLines(lines, direction);
+    const { runs } = own;
     return runs.length === 0
       ? undefined
-      : { kind: 'heading', direction, align, runs, level: levelFrom(level) };
+      : { kind: 'heading', direction, align, runs, level: levelFrom(level), ...layoutOf(own) };
   }
   if (label !== undefined && says !== 'paragraph') {
-    const runs = runsOf(lines, direction, leave);
+    const { runs, tabs, first: text } = textOfLines(lines, direction, leave);
     if (runs.length > 0)
       return {
         kind: 'item',
@@ -45,10 +51,18 @@ export function blockOf(draft: TextDraft): Heading | Paragraph | Item | undefine
         ...(depth === undefined ? {} : { depth }),
         start: startOf(first) - (draft.edges?.[0] ?? startOf(first)),
         size: first.size,
+        ...(isPlaced && text !== undefined
+          ? {
+              layout: looseText(lines, tabs, boxOf(text)),
+              labelRun: labelRunOf(lettersIn(first), plainLabel(label), direction),
+            }
+          : {}),
       };
   }
-  const runs = runsOf(lines, direction);
-  return runs.length === 0 ? undefined : { kind: 'paragraph', direction, align, runs };
+  const own = textOfLines(lines, direction);
+  return own.runs.length === 0
+    ? undefined
+    : { kind: 'paragraph', direction, align, runs: own.runs, ...layoutOf(own) };
 }
 
 export const levelFrom = (level: number) => Math.min(Math.max(level, 1), 6) as Heading['level'];
@@ -83,7 +97,7 @@ function listOf(items: readonly Item[]): List {
   return {
     kind: 'list',
     direction: directionOf(rtl * 2 >= items.length),
-    items: items.map(({ direction, align, runs, label }, at) => {
+    items: items.map(({ direction, align, runs, label, layout, labelRun }, at) => {
       const number = numbers.get(at);
       return {
         direction,
@@ -92,6 +106,8 @@ function listOf(items: readonly Item[]): List {
         label,
         depth: depths[at] ?? 0,
         ...(number === undefined ? {} : { number }),
+        ...(layout === undefined ? {} : { layout }),
+        ...(labelRun === undefined ? {} : { labelRun }),
       };
     }),
   };
