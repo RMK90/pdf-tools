@@ -58,6 +58,10 @@ Built in S42 for a Word file that looks like its PDF. `documentBlocks` gives it 
 - **Tags that lie over each other give way to the places** (`orderly.ts`). Some files put the words of a whole chart into one paragraph, or the end of one line into the next, and nothing could be written at such a place. Where three texts or more, and more than one in seven, begin above the end of the one before, the page is read by its places, if that is at least twice as good and loses no table.
 - **Columns stand where most of their lines begin and end** (`at-columns.ts`), and as wide on every page of one pattern. A table or a heading over two of them does not widen one. Tags that go down a page several times side by side are columns too, as in an index.
 - **Small letters keep their height** (`rise`): the number of a note, a power, an index. They have to stand right beside larger ones of their line, or it is a label of a chart. The number before a note can stand a little apart.
+- **The places of the texts have the last word on a table** (`table-look.ts`, `fit-table.ts`). A side between two columns stands where the fewest texts are on its wrong side, so one text from elsewhere does not move it. Cells that the tags name from the wrong side or in no order stand where their texts are, and a text over several columns reaches over them. Rows with a cell over several rows stay as they are tagged.
+- One tagged table whose rows go down the page several times side by side is several (`tables-apart.ts`), as the tax tables of the IRS are. The head of the next one, which can stand in the last cell of the one before, goes to its own table.
+- A table with lines between its rows only is a table (`banded-grid.ts`), and not text with tabs as without the layout. Where a row is one line of text, it stays text.
+- A small "o" of another font before an item is its label. A thick bar beside a text is an upright rule before it, up to 6 points wide.
 - A table of one column that has neither lines nor shade comes as the texts in it.
 - **Columns find their lines among their own letters.** A large heading in one of them would otherwise draw two lines of the next into one. The foot of the page that tags put to the end of a text is a text of its own.
 - A shade below a photo is no shade of the text on the photo.
@@ -69,6 +73,7 @@ What it cannot do:
 - A box around a paragraph that is no table comes as lines by themselves. Its shade is kept.
 - On a page that was read by its places because of a chart, lines of the text beside it can come as headings.
 - Two blocks of one column can stand beside each other, as in a form.
+- Photos that a mask of the drawing state fades out come whole, and their masks as pictures of their own: the engine does not say that they belong together.
 - A number that a header or footer has on one page alone is not known as the number of the page.
 
 ## Text that is drawn twice
