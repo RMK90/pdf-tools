@@ -7,7 +7,7 @@ export const pdfToExcel: LocalContent = {
       'Passe as tabelas de um PDF para um arquivo do Excel com números para calcular, uma planilha por tabela. Grátis, sem cadastro e sem enviar seu arquivo.',
     h1: 'Converter as tabelas de um PDF para Excel',
     intro:
-      'Passe as tabelas de um PDF para Excel (.xlsx) e calcule com os números. Cada tabela tem sua planilha, com o número da página. Antes de começar, você vê em quais páginas há tabelas.',
+      'Passe as tabelas de um PDF para Excel (.xlsx) e calcule com os números. Cada tabela tem sua planilha, com o número da página, ou ficam juntas em uma única planilha. Antes de começar, você vê em quais páginas há tabelas.',
     howTo: [
       'Escolha um PDF e veja onde estão as tabelas.',
       'Clique em Converter para Excel.',
@@ -27,7 +27,7 @@ export const pdfToExcel: LocalContent = {
       {
         question: 'Por que alguns números e datas continuam como texto?',
         answer:
-          '1.234 pode ser mil ou uma fração, e 03/04/2026 pode ser março ou abril. Se a tabela não esclarece, a célula continua como texto.',
+          '1.234 pode ser mil ou uma fração. Se a tabela não esclarece, o resto do arquivo decide, e você vê essas páginas. 03/04/2026 pode ser março ou abril. O que fica em dúvida continua como texto.',
       },
       {
         question: 'Posso converter um PDF escaneado?',
@@ -71,10 +71,19 @@ export const pdfToExcel: LocalContent = {
           rows: 'Páginas inteiras',
         },
       },
+      sheets: {
+        label: 'Planilhas',
+        choices: {
+          each: 'Uma por tabela',
+          one: 'Em uma única planilha',
+        },
+      },
     },
     says: {
       sheet: 'Página {page}',
+      allTables: 'Tabelas',
       willTables: 'Cada tabela terá sua planilha.',
+      willOne: 'As tabelas ficarão em uma única planilha, uma abaixo da outra.',
       willRows: 'Cada página terá uma planilha, com uma linha para cada linha de texto.',
       looking: 'Procurando tabelas',
       tables: 'Aqui foram encontradas tabelas.',
@@ -99,7 +108,6 @@ export const pdfToExcel: LocalContent = {
       noTextTitle: 'Não há texto para passar',
       onlyScans: 'Estas páginas são imagens. Ainda não têm texto para passar.',
       empty: 'Não há texto nestas páginas.',
-      readFirst: 'Para tirar antes o texto das imagens, escolha lá o arquivo de novo:',
       flattenFirst: 'Para manter as respostas, torne-as antes parte da página:',
       sheets: {
         one: 'O arquivo tem {count} planilha.',
@@ -108,8 +116,13 @@ export const pdfToExcel: LocalContent = {
       },
       compared: 'As células foram comparadas com o PDF, página por página.',
       same: 'Nenhuma página está diferente.',
-      differs: 'Algo nas células está diferente do PDF. Compare estas páginas.',
+      differs: 'Algo nas tabelas está diferente do PDF ou falta. Compare estas páginas.',
+      byFile:
+        'Aqui 1.234 podia ser duas coisas, e o resto do arquivo decidiu. Compare estas páginas.',
       shown: 'A página que você vê aqui é do seu PDF.',
+    },
+    scans: {
+      readFirst: 'Para tirar antes o texto das imagens, escolha lá o arquivo de novo:',
     },
   },
   variants: {},

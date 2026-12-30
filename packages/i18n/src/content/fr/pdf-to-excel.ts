@@ -7,7 +7,7 @@ export const pdfToExcel: LocalContent = {
       "Passez les tableaux d'un PDF dans un fichier Excel avec de vrais nombres, une feuille par tableau. Gratuit, sans inscription, et rien n'est envoyé.",
     h1: "Convertir les tableaux d'un PDF en Excel",
     intro:
-      "Passez les tableaux d'un PDF en Excel (.xlsx) pour calculer avec leurs nombres. Chaque tableau a sa feuille, qui porte le numéro de sa page. Avant de commencer, vous voyez sur quelles pages des tableaux ont été trouvés.",
+      "Passez les tableaux d'un PDF en Excel (.xlsx) pour calculer avec leurs nombres. Chaque tableau a sa feuille, qui porte le numéro de sa page, ou vous les réunissez sur une seule feuille. Avant de commencer, vous voyez sur quelles pages des tableaux ont été trouvés.",
     howTo: [
       'Choisissez un PDF et regardez où sont ses tableaux.',
       'Cliquez sur Convertir en Excel.',
@@ -27,7 +27,7 @@ export const pdfToExcel: LocalContent = {
       {
         question: 'Pourquoi certains nombres et dates restent-ils du texte ?',
         answer:
-          '1.234 peut être un millier ou une fraction, et 03/04/2026 peut être en mars ou en avril. Si le tableau ne tranche pas, la cellule reste du texte.',
+          '1.234 peut être un millier ou une fraction. Si le tableau ne tranche pas, le reste du fichier décide, et vous voyez ces pages. 03/04/2026 peut être en mars ou en avril. Ce qui reste incertain reste du texte.',
       },
       {
         question: 'Puis-je convertir un PDF scanné ?',
@@ -71,10 +71,19 @@ export const pdfToExcel: LocalContent = {
           rows: 'Pages entières',
         },
       },
+      sheets: {
+        label: 'Feuilles',
+        choices: {
+          each: 'Une par tableau',
+          one: 'Sur une seule feuille',
+        },
+      },
     },
     says: {
       sheet: 'Page {page}',
+      allTables: 'Tableaux',
       willTables: 'Chaque tableau aura sa feuille.',
+      willOne: "Les tableaux seront sur une seule feuille, l'un sous l'autre.",
       willRows: 'Chaque page aura sa feuille, et chaque ligne sa rangée.',
       looking: 'Recherche de tableaux',
       tables: 'Des tableaux ont été trouvés ici.',
@@ -98,7 +107,6 @@ export const pdfToExcel: LocalContent = {
       noTextTitle: "Il n'y a pas de texte à reprendre",
       onlyScans: "Ces pages sont des images. Elles n'ont pas encore de texte à reprendre.",
       empty: "Il n'y a pas de texte sur ces pages.",
-      readFirst: "Pour tirer d'abord le texte des images, choisissez-y de nouveau le fichier :",
       flattenFirst: "Pour garder les réponses, intégrez-les d'abord à la page :",
       sheets: {
         one: 'Le fichier a {count} feuille.',
@@ -107,8 +115,13 @@ export const pdfToExcel: LocalContent = {
       },
       compared: 'Les cellules ont été comparées au PDF, page par page.',
       same: 'Aucune page ne diffère.',
-      differs: 'Quelque chose dans les cellules diffère du PDF. Comparez ces pages.',
+      differs: 'Quelque chose dans les tableaux diffère du PDF ou manque. Comparez ces pages.',
+      byFile:
+        'Ici, 1.234 pouvait avoir deux sens, et le reste du fichier a tranché. Comparez ces pages.',
       shown: 'La page que vous voyez ici vient de votre PDF.',
+    },
+    scans: {
+      readFirst: "Pour tirer d'abord le texte des images, choisissez-y de nouveau le fichier :",
     },
   },
   variants: {},

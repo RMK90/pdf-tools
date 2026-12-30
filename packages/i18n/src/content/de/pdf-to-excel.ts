@@ -7,7 +7,7 @@ export const pdfToExcel: LocalContent = {
       'Aus den Tabellen Ihrer PDF wird eine Excel-Datei mit Zahlen zum Rechnen, ein Blatt je Tabelle. Kostenlos, und nichts wird hochgeladen.',
     h1: 'Tabellen aus einer PDF in Excel umwandeln',
     intro:
-      'Wandeln Sie die Tabellen einer PDF in eine Excel-Datei (.xlsx) um und rechnen Sie mit den Zahlen. Jede Tabelle bekommt ein Blatt, benannt nach ihrer Seite. Vorher sehen Sie, auf welchen Seiten Tabellen gefunden wurden.',
+      'Wandeln Sie die Tabellen einer PDF in eine Excel-Datei (.xlsx) um und rechnen Sie mit den Zahlen. Jede Tabelle bekommt ein Blatt, benannt nach ihrer Seite, oder Sie setzen sie auf ein einziges Blatt. Vorher sehen Sie, auf welchen Seiten Tabellen gefunden wurden.',
     howTo: [
       'Wählen Sie eine PDF und sehen Sie, wo Tabellen sind.',
       'Klicken Sie auf „In Excel umwandeln“.',
@@ -27,7 +27,7 @@ export const pdfToExcel: LocalContent = {
       {
         question: 'Warum sind manche Zahlen und Daten Text geblieben?',
         answer:
-          '1.234 kann ein Tausender oder ein Bruch sein, 03/04/2026 kann März oder April heißen. Klärt die Tabelle das nicht, bleibt die Zelle Text.',
+          '1.234 kann ein Tausender oder ein Bruch sein. Klärt die Tabelle das nicht, entscheidet der Rest der Datei, und Sie sehen diese Seiten. 03/04/2026 kann März oder April heißen. Was offen bleibt, bleibt Text.',
       },
       {
         question: 'Kann ich einen Scan umwandeln?',
@@ -71,10 +71,19 @@ export const pdfToExcel: LocalContent = {
           rows: 'Ganze Seiten',
         },
       },
+      sheets: {
+        label: 'Blätter',
+        choices: {
+          each: 'Eins je Tabelle',
+          one: 'Auf einem einzigen Blatt',
+        },
+      },
     },
     says: {
       sheet: 'Seite {page}',
+      allTables: 'Tabellen',
       willTables: 'Jede Tabelle bekommt ein eigenes Blatt.',
+      willOne: 'Die Tabellen kommen auf ein Blatt, untereinander.',
       willRows: 'Jede Seite bekommt ein Blatt, jede Textzeile eine Zeile.',
       looking: 'Suche nach Tabellen',
       tables: 'Hier wurden Tabellen gefunden.',
@@ -97,8 +106,6 @@ export const pdfToExcel: LocalContent = {
       noTextTitle: 'Es gibt keinen Text zum Übernehmen',
       onlyScans: 'Diese Seiten sind Bilder. Sie enthalten noch keinen Text zum Übernehmen.',
       empty: 'Auf diesen Seiten steht kein Text.',
-      readFirst:
-        'So holen Sie zuerst den Text aus den Bildern. Wählen Sie die Datei dort noch einmal aus:',
       flattenFirst: 'So bleiben die Antworten erhalten. Machen Sie sie zuerst zum Teil der Seite:',
       sheets: {
         one: 'Die Datei hat {count} Blatt.',
@@ -106,8 +113,15 @@ export const pdfToExcel: LocalContent = {
       },
       compared: 'Die Zellen wurden Seite für Seite mit der PDF verglichen.',
       same: 'Keine Seite weicht ab.',
-      differs: 'Etwas in den Zellen weicht von der PDF ab. Vergleichen Sie diese Seiten.',
+      differs:
+        'Etwas in den Tabellen weicht von der PDF ab oder fehlt. Vergleichen Sie diese Seiten.',
+      byFile:
+        'Hier konnte 1.234 zweierlei heißen, und der Rest der Datei hat entschieden. Vergleichen Sie diese Seiten.',
       shown: 'Die Seite, die Sie hier sehen, stammt aus Ihrer PDF.',
+    },
+    scans: {
+      readFirst:
+        'So holen Sie zuerst den Text aus den Bildern. Wählen Sie die Datei dort noch einmal aus:',
     },
   },
   variants: {},

@@ -30,15 +30,20 @@ export function startExcel(locale: Locale, labels: ToolLabels): Excel {
         const { id, name } = oneFile(task);
         const what = task.options['what'] === 'rows' ? 'rows' : 'tables';
         // The engine puts the number of the page there.
-        const wish = { what, name: says('sheet', { page: '{page}' }) } as const;
+        const wish = {
+          ...{ what, name: says('sheet', { page: '{page}' }) },
+          ...(what === 'tables' && task.options['sheets'] === 'one'
+            ? { together: says('allTables') }
+            : {}),
+        } as const;
         const result = await engine.toExcel(id, wish, onProgress);
         if (result.outcome === 'nothing') return { report: { type: 'excel', ...result } };
-        const { file, differs, tables, unsure, scans, forms, unreadable, sheets } = result;
+        const { file, differs, tables, unsure, scans, forms, unreadable, sheets, byFile } = result;
         return {
           name: resultName(name, '.xlsx'),
           blob: file,
           report: {
-            ...{ type: 'excel', outcome: 'done', what, sheets },
+            ...{ type: 'excel', outcome: 'done', what, sheets, byFile },
             ...{ tables, unsure, scans, forms, unreadable },
             differs: differs.map(({ page }) => page),
           },
