@@ -184,7 +184,7 @@ Built in S39. `pdf-to-word` is public since S41 (D-206), `pdf-to-excel` since S4
 - The blocks of a PDF (headings, lists, tables): `packages/reading/src/layout/` and `packages/pdf-core/src/blocks/`, `docs/tools/pdf-to-blocks.md`.
 - The writer of Word files and its check: `packages/pdf-core/src/docx/`, `docs/tools/docx.md`.
 - Word may be opened by `scripts/word/open-in-word.ps1`, as a test tool on the owner's computer, under the conditions of D-205. Run it after a change of the writer. No other program has that leave.
-- **The layout of a Word file** (S42, on staging): the reader gives it when it gets `keepsLayout`, the writer is `packages/pdf-core/src/docx/layout/`. After a change run `node scripts/word/layout.ts <folder>`, which holds Word's own pages against the PDF (six to ten minutes, `--made` 15 seconds, `--sample` a minute), and `node scripts/word/arabic.ts`. `docs/tools/pdf-to-word.md`, "How alike the pages are".
+- **The layout of a Word file** (public since S43, and chosen): the reader gives it when it gets `keepsLayout`, the writer is `packages/pdf-core/src/docx/layout/`. After a change run `node scripts/word/layout.ts <folder>`, which holds Word's own pages against the PDF (six to ten minutes, `--made` 15 seconds, `--sample` a minute), and `node scripts/word/arabic.ts`. `docs/tools/pdf-to-word.md`, "How alike the pages are". The figures do not show everything: look at the first pages of a few files as well.
 - Between them stand two contracts in `packages/reading`: `recognised.ts` and `blocks.ts`, each with a function that names what breaks it.
 
 ## Languages

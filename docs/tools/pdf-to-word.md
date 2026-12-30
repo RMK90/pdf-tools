@@ -2,16 +2,16 @@
 
 How `pdf-to-word` works, for whoever changes it. Built in S40, public since S41 in seven languages. The view is `packages/ui/src/word-tool.tsx`, the work `packages/pdf-core/src/docx/from-pdf.ts`. What it is made of has documents of its own: the reader (`docs/tools/pdf-to-blocks.md`), the writer and its check (`docs/tools/docx.md`). The study: `docs/studies/pdf-to-word.md`.
 
-On the public site it gives text to edit, and it says so before the button, always. On staging there is a choice since S42, and "Keep the layout" is chosen (next section). Neither promises the look of the PDF.
+There is a choice of two ways, and "Keep the layout" is chosen (next section): on staging since S42, on the public site since S43. Neither promises the look of the PDF.
 
 ## Two ways to write
 
-| Choice | What it gives | Where |
+| Choice | What it gives | Code |
 | --- | --- | --- |
-| Keep the layout | Fonts, places, columns, tables with their shades, headers and footers, each page where it began | Staging only |
-| Text only | Headings, lists, tables and pictures as Word has them, for editing. The Word file of S40 | Everywhere |
+| Keep the layout | Fonts, places, columns, tables with their shades, headers and footers, drawings as pictures, each page where it began | `toWordWithLayout`, `layout/` |
+| Text only | Headings, lists, tables and pictures as Word has them, for editing. The Word file of S40 | `toWord` |
 
-- **The public build has no trace of the first.** The option names itself in `waitingOptions` of the registry entry, with its texts in `labels.more`. A published build takes out both, `__LAYOUT__` leaves the code out of the worker, and `scripts/deploy/check-build.ts` refuses a build in which one of these words or the code is left. To make it public, take the name out of `waitingOptions`.
+- **To take the first back from the public site**, name the option in `waitingOptions` of the registry entry (`packages/tools/src/text.ts`). `__LAYOUT__` then leaves its code out of the worker, and `scripts/deploy/check-build.ts` refuses a build that has it. The texts of the page would need a version for the text alone (`labels.more`, `content/more.ts`).
 - They are two calls of the engine, `toWord` and `toWordWithLayout`, and two writers. Nothing in the one asks for the other.
 - **A scan gives the text alone**, without a choice: of recognised words there are places, but no fonts, lines or shades.
 - With the layout, headers and footers are in the file, so they are not named as left out. Text at an angle still is.
@@ -55,7 +55,7 @@ A file without text to edit gives no Word file, only the reason, and where scans
 
 ## Limits
 
-- What the reader and the writer cannot do is in their documents. The page names what people meet most: headers, footers and page numbers, links, comments, charts drawn with lines.
+- What the reader and the writer cannot do is in their documents. The page names what people meet most: headers, footers and page numbers with the text alone, links, comments, charts drawn with lines.
 - A Word file has no password, also when the PDF needed one to open. The page says so.
 - The check does not see a wrong order. The page says that too.
 - Text that a PDF draws twice, a little apart, was twice in Word at first, and the check missed some of it. The reader cures that since S40 (`packages/pdf-core/src/text/drawn-twice.ts`).
@@ -86,11 +86,11 @@ Tests: `packages/pdf-core/src/docx/from-pdf.test.ts`, the golden cases `word-*`,
 | Text only (S40): Chromium | 2,393 | 20,416 | 9,871 |
 | Firefox | 2,464 | 21,139 | 15,810 |
 | WebKit | 2,654 | 22,762 | 12,597 |
-| With the layout (S42): Chromium | 2,705 | 22,078 | 17,496 |
-| Firefox | 2,786 | 23,309 | 25,810 |
-| WebKit | 3,089 | 24,395 | 29,519 |
+| With the layout (S43): Chromium | 2,517 | 20,565 | 13,736 |
+| Firefox | 2,600 | 22,332 | 20,703 |
+| WebKit | 2,864 | 22,867 | 16,312 |
 
-Engine memory for 200 MB: 143 MB in both. Longest stall: 64 ms with the layout.
+Engine memory for 200 MB: 143 MB in both. Longest stall: 55 ms with the layout. In S42 the layout took 17.5, 25.8 and 29.5 seconds for 2,000 pages.
 
 ## How alike the pages are
 
@@ -129,7 +129,7 @@ White lines are left out, since nobody sees them. Of a file with more than 40 pa
 | Paper | 2 and 2 | 89 | 100 | 100 | 100 (98) | 100 | 100 | 100 | 100 | - | 91 | - |
 | Bill with a mark, boxes and bars (new) | 2 and 2 | 96 | 100 | 100 | 100 | 99 | 100 | 100 | 100 | - | 100 | - |
 | 9 public files in Arabic | equal in 6 (4) | 54 (32) | 68 (49) | 66 (59) | 45 (31) | 79 (73) | 94 (91) | 78 (74) | 94 (89) | 13 | 57 (41) | 53 (28) |
-| 46 others | equal in 36 (33) | 66 (61) | 86 (82) | 87 (83) | 73 (69) | 96 (95) | 98 (97) | 80 | 98 | 21 (18) | 59 (54) | 62 (59) |
+| 46 others | equal in 36 (33) | 65 (61) | 86 (82) | 87 (83) | 73 (69) | 96 (95) | 98 (97) | 80 | 98 | 21 (18) | 59 (54) | 54 (59) |
 
 How to read them:
 
@@ -137,6 +137,7 @@ How to read them:
 - The made files were there while the writer was built. **The public ones are the honest figure.**
 - Two low figures are no loss. In the table of benefits Word draws shades in slices, and the thin rests between them count as lines. The made Arabic font says of itself that it has serifs, and Arial does not.
 - **A drawing that stands in Word as a picture counts neither for nor against the pictures** (S43). It is told by its place: a picture of the Word page that lies on lines and shapes of the PDF, and on no picture of it. How right it is, the look of the page says.
+- **The pictures of the 46 others fell without a loss** (S43). Two old scans with a text layer had their scan behind the text, so that every word showed twice, and now it is left out. Drawings that became pictures count for nothing. Against S42 the look of 30 files is better by a point or more, and of one worse: IRS Publication 17, from 50 to 48.
 - One of the 56 public files is only scans and gives no Word file.
 
 Commands (S43): what was seen of the PDFs is kept in the temporary folder of the computer, and with `--against=<folder>` a Word file that is the same to the byte is not opened again. `--fresh` sees everything anew. Four Word processes at most. The figures are the same with and without all this, checked on 59 files.
@@ -144,7 +145,7 @@ Commands (S43): what was seen of the PDFs is kept in the temporary folder of the
 **What is still wrong with the layout**, seen on the pages:
 
 - 13 of 55 public files get more pages than they had (S42: 18), most of them one to four. The two Arabic books of the FAO get 6 and 13 more (26 and 34), and the one of WIPO, laid out as a magazine, 5 on 28. The growth chart of the CDC, a page of small labels around a chart, now gets a second page.
-- Pages whose colours are mixed with those below, as covers of brochures, look different (USGS 2020-3034, page 1).
+- Pages whose colours are mixed with those below look different, as the first page of USGS 2020-3034. Other covers come as they are since S43: their pictures lie over each other as the page draws them (`layer` of a picture), light titles stay light on a dark page, and a white mark on it keeps its holes.
 - In a few dense pages texts lie over each other in places: charts with many labels (EIA outlook), algorithms (FIPS 197), some tables of WHO A76/4.
 - Heads of tables with many narrow columns come out a little higher, and move what follows down by a line or two (BLS, consumer prices).
 - Formulas and listings of algorithms (FIPS 180 and 197) come out of order on the page.

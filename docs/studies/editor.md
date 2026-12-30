@@ -81,7 +81,7 @@ Changing text that is already in the file is not a step. It needs the fonts of t
 
 ## Times
 
-None were taken, because other work ran on the computer. To take them: `pnpm build`, then `pnpm bench:tools edit-pdf`.
+Placing a mark, moving a page and saving takes under a second for 100 MB and for 2,000 pages, in every browser. The engine takes 729 MB for a file of 200 MB. A step that opens one more document at once has to lower that first. All figures: `docs/tools/edit-pdf.md`, "Speed".
 
 ## Sources
 

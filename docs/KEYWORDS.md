@@ -578,7 +578,7 @@ The tool `pdf-to-word` (S40), public since S41, in seven languages.
 | de | pdf-to-word | `pdf-in-word` | PDF in Word umwandeln - kostenlos, ohne Anmeldung | PDF in Word umwandeln und bearbeiten | pdf in word umwandeln kostenlos ohne anmeldung |
 | it | pdf-to-word | `pdf-in-word` | Da PDF a Word gratis - modificabile, senza registrazione | Convertire un PDF in Word modificabile | da pdf a word gratis senza registrazione |
 
-- It gives text to edit. It never says that the Word file has the same look, is identical or exact, has no errors, or is 100% anything. A test holds the words in every language (`packages/i18n/src/content/pdf-to-word.test.ts`).
+- It keeps the layout or gives the text alone (public since S43). It never says that the Word file has the same look, is identical or exact, has no errors, or is 100% anything. A test holds the words in every language (`packages/i18n/src/content/pdf-to-word.test.ts`).
 - "Word" names the format that a person gets. No logo, and no word of a connection with its maker.
 
 ### A scanned PDF to Word

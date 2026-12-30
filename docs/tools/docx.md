@@ -81,7 +81,7 @@ Text in Word runs from the top to the bottom. Of two blocks beside each other th
 Since S43:
 
 - **The words of a drawing** that stand beside each other each get their place, as on the chart, because a line of text would break them. Those of a drawing as large as the page stay in the text.
-- Pictures behind the text lie in the order in which the page draws them. Word goes by the number of each (`relativeHeight`).
+- Pictures lie over each other in the order in which the page draws them (`layer`), and lines and texts over all of them. Word goes by the number of each (`relativeHeight`), but it does not keep the order of small ones: the numbers begin where Word's own do (S43, tried in Word).
 - **Text flows around a picture only where some stands at its side.** Word also bends a line that merely touches the edge of such a picture. On a form of the VA that broke a heading in two and gave an empty page.
 - A line that stands lower than where the next part of the page begins hangs at its place. In the text it would push that part down.
 - A table of small letters stays in its column: a wide block becomes a part of its own only if less than half of its height is beside the columns.
