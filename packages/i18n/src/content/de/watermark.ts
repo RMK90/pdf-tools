@@ -7,7 +7,7 @@ export const watermark: LocalContent = {
       'Wasserzeichen als Text oder Bild in eine PDF einfügen, mit Vorschau vor dem Speichern. Größe, Winkel und Deckkraft wählen Sie. Kostenlos, ohne Hochladen.',
     h1: 'Wasserzeichen in eine PDF einfügen',
     intro:
-      'Setzen Sie „Entwurf“, „Vertraulich“, Ihren Namen oder Ihr Logo auf die Seiten. Position, Größe, Winkel und Deckkraft sehen Sie sofort auf der Seite.',
+      'Setzen Sie ein Wort wie „Entwurf“ oder „Vertraulich“, Ihren Namen oder Ihr Logo auf die Seiten. Sie sehen das Ergebnis, während Sie Position, Größe und Deckkraft einstellen.',
     howTo: [
       'Geben Sie Ihren Text ein oder wählen Sie ein Bild.',
       'Stellen Sie Position, Größe und Deckkraft ein. Wählen Sie bei Bedarf einzelne Seiten.',
@@ -15,9 +15,9 @@ export const watermark: LocalContent = {
     ],
     faq: [
       {
-        question: 'Kann jemand das Wasserzeichen wieder herausnehmen?',
+        question: 'Lässt sich das Wasserzeichen wieder entfernen?',
         answer:
-          'Ja, mit einem PDF-Editor. Es ist ein Hinweis, kein Schutz. Heben Sie Ihr Original auf, denn hier lässt es sich nicht mehr entfernen.',
+          'Ja, mit einem PDF-Editor. Es ist ein Hinweis, kein Schutz. Bewahren Sie Ihr Original auf, denn hier können Sie es nicht mehr entfernen.',
       },
       {
         question: 'Warum sehe ich ein Wasserzeichen unter der Seite nicht?',
@@ -27,7 +27,7 @@ export const watermark: LocalContent = {
       {
         question: 'Welches Bild eignet sich für ein Logo?',
         answer:
-          'Ein PNG mit durchsichtigem Hintergrund. Weißes Papier rund um ein Logo lässt sich hier auch entfernen.',
+          'Ein PNG mit transparentem Hintergrund. Weißes Papier rund um ein Logo lässt sich hier auch entfernen.',
       },
       {
         question: 'Wird meine Datei hochgeladen?',
@@ -36,14 +36,14 @@ export const watermark: LocalContent = {
     ],
     goodToKnow: [
       'Der Text darf Umlaute und ß enthalten, und auch arabische, griechische oder kyrillische Buchstaben.',
-      'Das Wasserzeichen ist echter Text. Die Suche findet es, und es kann in kopiertem Text auftauchen.',
+      'Das Wasserzeichen ist echter Text. Es wird bei der Suche gefunden und kann in kopiertem Text auftauchen.',
       'Soll niemand die Datei öffnen können, schützen Sie sie zusätzlich mit einem Passwort.',
-      'Unter der Seite bleibt der Text gut lesbar, über der Seite liegt es auch auf Bildern.',
+      'Unter der Seite bleibt der Text gut lesbar. Über der Seite liegt das Wasserzeichen auch auf Bildern.',
       'Die Seiten behalten Text, Links und Qualität.',
     ],
   },
   name: 'Wasserzeichen einfügen',
-  summary: 'Setzt Text oder ein Logo auf die Seiten.',
+  summary: 'Text oder ein Logo quer über die Seiten legen.',
   keywords: ['stempel', 'logo', 'entwurf', 'vertraulich', 'hintergrund', 'kopie', 'einfuegen'],
   labels: {
     start: 'Wasserzeichen einfügen',

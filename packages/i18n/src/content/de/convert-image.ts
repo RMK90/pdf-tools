@@ -5,10 +5,10 @@ export const convertImage: LocalContent = {
   page: {
     title: 'Bild umwandeln kostenlos - JPG, PNG, WebP und mehr',
     description:
-      'Wandeln Sie ein Bild oder viele auf einmal in JPG, PNG oder WebP um. Auch GIF und BMP werden gelesen. Kostenlos, ohne Anmeldung und ohne Hochladen.',
+      'Ein Bild oder viele auf einmal in JPG, PNG oder WebP umwandeln. Auch GIF und BMP werden gelesen. Kostenlos, ohne Anmeldung und ohne Hochladen.',
     h1: 'Bild umwandeln',
     intro:
-      'Hier können Sie ein Bild in JPG umwandeln, ein Bild in PNG umwandeln oder in WebP, einzeln oder viele zugleich. Alles läuft in Ihrem Browser, nichts wird hochgeladen.',
+      'Machen Sie aus Bildern JPG, PNG oder WebP, einzeln oder viele auf einmal. Auch GIF- und BMP-Dateien werden gelesen.',
     howTo: [
       'Fügen Sie Bilder hinzu, auch in verschiedenen Formaten.',
       'Wählen Sie das neue Format.',
@@ -18,17 +18,17 @@ export const convertImage: LocalContent = {
       {
         question: 'Welches Format soll ich nehmen?',
         answer:
-          'JPG für Fotos: klein und überall angenommen. PNG für Screenshots und Logos: exakt, mit durchsichtigen Stellen. WebP für Websites: meist am kleinsten, aber nicht jedes Programm öffnet es.',
+          'JPG für Fotos: klein und überall nutzbar. PNG für Screenshots und Logos: exakt, mit Transparenz. WebP für Websites: meist am kleinsten, aber nicht jedes Programm öffnet es.',
       },
       {
         question: 'Verlieren Bilder an Qualität?',
         answer:
-          'In PNG nicht. JPG und WebP werden in hoher Qualität gespeichert, einen Unterschied sollten Sie nicht sehen.',
+          'Bei PNG nicht. JPG und WebP werden in hoher Qualität gespeichert, einen Unterschied sollten Sie nicht sehen.',
       },
       {
-        question: 'Entfernt PNG den Hintergrund?',
+        question: 'Entfernt das Umwandeln in PNG den Hintergrund?',
         answer:
-          'Nein. Durchsichtige Stellen bleiben in PNG und WebP durchsichtig und werden in JPG weiß. Neue entstehen nicht.',
+          'Nein. Transparente Bereiche bleiben in PNG und WebP transparent und werden in JPG weiß. Neue entstehen nicht.',
       },
       {
         question: 'Werden meine Bilder hochgeladen?',
@@ -37,13 +37,13 @@ export const convertImage: LocalContent = {
     ],
     goodToKnow: [
       'Gelesen werden JPG, JPEG, JFIF, PNG, WebP, GIF und BMP. AVIF und HEIC gehen nur in Browsern, die sie anzeigen können.',
-      'Ort und Kameradaten werden entfernt. Hat ein Bild schon das gewählte Format, kommt es unverändert zurück, samt diesen Angaben.',
+      'Ort und Kameradaten werden entfernt. Hat ein Bild schon das gewählte Format, bleibt es unverändert, samt diesen Angaben.',
       'Manche Browser können WebP nicht speichern. Dann bekommen Sie eine Meldung und keine Datei im falschen Format.',
       'Brauchen Sie die Bilder in einem Dokument? Machen Sie eine PDF daraus.',
     ],
   },
   name: 'Bilder umwandeln',
-  summary: 'Macht aus Bildern JPG, PNG oder WebP, viele auf einmal.',
+  summary: 'Bilder in JPG, PNG oder WebP umwandeln.',
   keywords: [
     'bild umwandeln in jpg',
     'bild umwandeln in png',
@@ -69,7 +69,7 @@ export const convertImage: LocalContent = {
         label: 'Neues Format',
         choices: { jpg: 'JPG', png: 'PNG', webp: 'WebP' },
         hints: {
-          jpg: 'Klein, für Fotos. Durchsichtige Stellen werden weiß.',
+          jpg: 'Klein, für Fotos. Transparente Bereiche werden weiß.',
           png: 'Exakt, für Zeichnungen und Screenshots. Entfernt keinen Hintergrund.',
           webp: 'Meist am kleinsten. Nicht jedes Programm öffnet es.',
         },

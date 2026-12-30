@@ -27,7 +27,7 @@ export const inspect: LocalContent = {
       {
         question: 'Can I check a PDF for a virus here?',
         answer:
-          "No, this isn't a virus check. It shows what a file contains and can do, such as scripts and links, but not whether they do harm. Nothing leaves your device.",
+          "No, this isn't a virus check. It shows what a file contains and can do, such as scripts and links, but not whether they do harm.",
       },
       {
         question: 'How do I remove names that everyone can see?',
@@ -35,9 +35,9 @@ export const inspect: LocalContent = {
         next: { text: 'To remove them permanently: {page}', tool: 'redact' },
       },
       {
-        question: 'Is my file uploaded?',
+        question: 'Is my file uploaded when I use this PDF metadata viewer?',
         answer:
-          'No. The PDF metadata viewer reads it on your device, and the report stays there too.',
+          "No. It's read on your device, and the report stays there too.",
       },
     ],
     goodToKnow: [

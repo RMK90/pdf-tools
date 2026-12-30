@@ -11,7 +11,7 @@ const howTo: readonly string[] = [
 const variant = (format: string, own: OwnText, line: string): PageContent => ({
   title: `PDF in ${format} umwandeln kostenlos online - ohne Anmeldung`,
   h1: `PDF in ${format} umwandeln`,
-  intro: `Aus jeder Seite Ihrer PDF wird ein ${format}-Bild. ${line} Nichts wird hochgeladen.`,
+  intro: `Speichern Sie jede Seite Ihrer PDF als ${format}-Bild. ${line}`,
   howTo,
   ...own,
 });
@@ -23,7 +23,7 @@ export const pdfToImages: LocalContent = {
       'Wandeln Sie PDF-Seiten in JPG oder PNG um, in hoher Auflösung bis 300 dpi. Alle Seiten oder nur einige. Kostenlos, ohne Anmeldung, ohne Hochladen.',
     h1: 'PDF in Bilder umwandeln',
     intro:
-      'Jede Seite wird ein Bild, oder nur die Seiten, die Sie auswählen, als JPG oder PNG. Nichts wird hochgeladen.',
+      'Speichern Sie jede Seite als Bild, oder nur die Seiten, die Sie auswählen. Sie haben die Wahl zwischen JPG und PNG, mit bis zu 300 dpi.',
     howTo: [
       'Wählen Sie Seiten aus, oder behalten Sie alle.',
       'Wählen Sie JPG oder PNG und eine Auflösung.',
@@ -31,7 +31,7 @@ export const pdfToImages: LocalContent = {
     ],
     faq: [
       {
-        question: 'JPG oder PNG?',
+        question: 'Soll ich JPG oder PNG nehmen?',
         answer:
           'JPG für Fotos und Scans: Die Dateien sind klein. PNG für Text und Zeichnungen: Die Kanten sind sauber, die Dateien aber größer.',
       },
@@ -41,8 +41,9 @@ export const pdfToImages: LocalContent = {
           'Zum Drucken 300 dpi. Auf den meisten Bildschirmen sind 150 dpi scharf, und für einen kurzen Blick genügen 72 dpi.',
       },
       {
-        question: 'Bekomme ich so die Fotos aus einer PDF heraus?',
-        answer: 'Nein. Sie bekommen ein Bild der ganzen Seite, nicht die einzelnen Fotos darauf.',
+        question: 'Kann ich die Fotos aus einer PDF extrahieren?',
+        answer:
+          'Hier nicht. Sie bekommen ein Bild jeder ganzen Seite, nicht die einzelnen Fotos darauf.',
       },
       {
         question: 'Wird meine Datei hochgeladen?',
@@ -50,14 +51,14 @@ export const pdfToImages: LocalContent = {
       },
     ],
     goodToKnow: [
-      'Sehr große Seiten, etwa Plakate, passen bei 300 dpi vielleicht nicht in den Speicher des Browsers. Eine geringere Auflösung hilft.',
-      'Text in einem Bild lässt sich nicht markieren oder durchsuchen, und Links gehen nicht mehr. Behalten Sie die PDF.',
+      'Sehr große Seiten, etwa Plakate, passen bei 300 dpi vielleicht nicht in den Speicher des Browsers. Eine niedrigere Auflösung hilft.',
+      'Text in einem Bild lässt sich nicht markieren oder durchsuchen, und Links funktionieren nicht mehr. Behalten Sie die PDF.',
       'Seiten bekommen immer einen weißen Hintergrund, auch in PNG.',
       'Einträge in Formularen und Kommentare auf der Seite sind im Bild zu sehen.',
     ],
   },
   name: 'PDF in Bilder',
-  summary: 'Speichert PDF-Seiten als JPG oder PNG.',
+  summary: 'PDF-Seiten als JPG oder PNG speichern.',
   keywords: [
     'pdf in jpg',
     'jpeg',

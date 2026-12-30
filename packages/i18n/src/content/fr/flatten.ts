@@ -7,7 +7,7 @@ export const flatten: LocalContent = {
       'Aplatissez un PDF pour figer les champs de formulaire et les commentaires dans la page. Gratuit, sans inscription et sans envoyer votre fichier.',
     h1: 'Aplatir un PDF',
     intro:
-      "Figez dans la page les champs de formulaire, les commentaires et les dessins. Le PDF s'affiche et s'imprime partout de la même façon. Rien n'est envoyé sur Internet.",
+      "Intégrez les champs de formulaire, les commentaires et les dessins à la page. Le PDF s'affiche et s'imprime partout de la même façon.",
     howTo: [
       'Choisissez les champs de formulaire, les commentaires ou les deux.',
       'Cliquez sur Aplatir le PDF et téléchargez.',
@@ -16,7 +16,7 @@ export const flatten: LocalContent = {
       {
         question: 'Que veut dire aplatir un PDF ?',
         answer:
-          "Les champs, commentaires et tampons sont posés sur la page. Les aplatir les dessine dedans : l'aspect est le même, mais on ne peut plus les remplir, déplacer ou supprimer d'un clic.",
+          "Les champs, commentaires et tampons sont posés sur la page. Les aplatir les dessine dedans : l'aspect est le même, mais on ne peut plus les remplir, les déplacer ni les supprimer.",
       },
       {
         question: 'Peut-on revenir en arrière ?',
@@ -36,13 +36,13 @@ export const flatten: LocalContent = {
     goodToKnow: [
       'Le texte des notes fermées est perdu : seule leur icône reste. Les surlignages, dessins, tampons et zones de texte sont gardés tels que vous les voyez.',
       'Les liens, les signets et le texte sélectionnable restent. Les pages ne deviennent pas des images.',
-      "Certaines imprimantes et d'anciens lecteurs oublient les réponses d'un formulaire. L'aplatir l'évite.",
+      "Certaines imprimantes et d'anciens lecteurs n'affichent pas les réponses d'un formulaire. Aplatir le PDF évite ce problème.",
       "Une signature numérique n'est plus valable, car le fichier change. Aplatissez d'abord, signez ensuite.",
-      'Pour cacher vraiment une information, caviardez le PDF. Aplatir ne supprime pas ce qui est dessous.',
+      'Pour supprimer définitivement une information, caviardez le PDF. Aplatir ne supprime pas ce qui est dessous.',
     ],
   },
   name: 'Aplatir un PDF',
-  summary: 'Fige les champs de formulaire et les commentaires.',
+  summary: 'Figez les champs de formulaire et les commentaires.',
   keywords: [
     'figer',
     'verrouiller les champs',

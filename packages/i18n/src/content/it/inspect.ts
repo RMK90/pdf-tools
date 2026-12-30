@@ -30,7 +30,7 @@ export const inspect: LocalContent = {
       {
         question: 'Posso controllare qui se un PDF ha un virus?',
         answer:
-          'No, questo non è un controllo dei virus. Mostra che cosa un file contiene e può fare, come script e link, ma non se fanno danni. Nulla lascia il tuo dispositivo.',
+          'No, questo non è un controllo dei virus. Mostra che cosa un file contiene e può fare, come script e link, ma non se fanno danni.',
       },
       {
         question: 'Come tolgo i nomi che tutti possono vedere?',

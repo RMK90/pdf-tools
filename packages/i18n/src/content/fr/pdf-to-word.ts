@@ -4,11 +4,11 @@ import type { LocalContent, Question } from '../types.ts';
 const scanned: Question = {
   question: 'Puis-je convertir un PDF scanné ?',
   answer:
-    'Pas directement. Un scan est une photo de la page, sans texte à modifier. Vous voyez avant de commencer quelles pages sont dans ce cas.',
+    'Pas directement. Un scan est une photo de la page, sans texte à modifier. Avant de commencer, vous voyez quelles pages sont des scans.',
   next: { text: 'Si votre PDF est un scan, utilisez {page}.', tool: 'pdf-to-word/scan' },
 };
 const further: Question = {
-  question: 'Passer un PDF en Word en ligne, est-ce gratuit ?',
+  question: 'Convertir un PDF en Word en ligne, est-ce gratuit ?',
   answer:
     'Oui, sans compte et sans rien installer. Pour ouvrir le résultat, il vous faut un programme qui lit les fichiers .docx.',
 };
@@ -18,9 +18,9 @@ const last: Question = {
     'Non. Il est converti sur votre appareil, et tout fonctionne hors ligne une fois le fichier ouvert.',
 };
 const limits = [
-  "Les liens et les commentaires sont laissés de côté. Les mots d'un lien restent.",
-  'Les graphiques dessinés avec des lignes sont laissés de côté. Seuls leurs mots suivent.',
-  "Si votre PDF s'ouvre avec un mot de passe, le fichier Word s'ouvre sans.",
+  "Les liens et les commentaires sont laissés de côté. Le texte d'un lien reste.",
+  'Les graphiques dessinés avec des lignes sont laissés de côté. Seul leur texte est conservé.',
+  "Si votre PDF demande un mot de passe à l'ouverture, le fichier Word n'en demande pas.",
   'Le texte est comparé au PDF, mais pas son ordre. Vérifiez vous-même les noms, les nombres et les tableaux.',
 ];
 
@@ -31,7 +31,7 @@ export const pdfToWord: LocalContent = {
       "Obtenez un fichier Word modifiable à partir d'un PDF, avec titres, listes, tableaux et images. Gratuit, sans inscription, et rien n'est envoyé.",
     h1: 'Convertir un PDF en Word modifiable',
     intro:
-      'Passez un PDF en Word (.docx) pour en modifier le texte. Les titres, les listes, les tableaux et les images suivent. Avant de commencer, vous voyez quelles pages contiennent ce que Word ne peut pas reprendre.',
+      'Obtenez un fichier Word (.docx) avec le texte, les titres, les listes, les tableaux et les images de votre PDF. Avant de commencer, vous voyez ce qui ne peut pas être converti.',
     howTo: [
       'Choisissez un PDF et regardez ce qui sera laissé de côté.',
       'Cliquez sur Convertir en Word.',
@@ -41,7 +41,7 @@ export const pdfToWord: LocalContent = {
       {
         question: 'Le fichier Word ressemblera-t-il à mon PDF ?',
         answer:
-          'Pas tout à fait. Vous recevez du texte à modifier : les polices changent, et les lignes et les pages se coupent ailleurs. Gardez le PDF si la mise en page compte.',
+          'Pas tout à fait. Vous obtenez du texte à modifier : les polices changent, et les lignes et les pages se coupent ailleurs. Gardez le PDF si la mise en page compte.',
       },
       scanned,
       {
@@ -58,7 +58,7 @@ export const pdfToWord: LocalContent = {
     ],
   },
   name: 'PDF en Word',
-  summary: 'Convertit un PDF en fichier Word dont le texte se modifie.',
+  summary: 'Convertissez un PDF en fichier Word.',
   keywords: [
     'pdf en docx',
     'convertir pdf en word',
@@ -73,20 +73,20 @@ export const pdfToWord: LocalContent = {
     done: 'Votre fichier Word est prêt',
     options: {},
     says: {
-      text: 'Vous recevez du texte à modifier. Les polices changent, et les lignes et les pages se coupent ailleurs.',
-      looking: 'Recherche de ce que Word ne peut pas reprendre',
+      text: 'Vous obtenez du texte à modifier. Les polices changent, et les lignes et les pages se coupent ailleurs.',
+      looking: 'Recherche de ce qui ne peut pas être converti',
       found: 'Absent du fichier Word',
-      nothing: "Aucun scan, aucun champ de formulaire et aucune lettre illisible n'a été trouvé.",
+      nothing: "Aucun scan, aucun champ de formulaire et aucun caractère illisible n'a été trouvé.",
       scans: 'Le texte dans les images. Il reste une image.',
       forms: 'Les champs de formulaire et ce qui y a été saisi.',
-      unreadable: "Des lettres que le PDF ne nomme pas. D'autres signes les remplacent.",
+      unreadable: "Des caractères que le PDF n'identifie pas. D'autres symboles les remplacent.",
       pages: { one: 'Page {pages}', many: 'Pages {pages}', other: 'Pages {pages}' },
       onlyScans: "Ces pages sont des images. Elles n'ont pas encore de texte à modifier.",
       empty: "Il n'y a pas de texte sur ces pages.",
-      flattenFirst: "Pour garder les réponses, intégrez-les d'abord à la page :",
+      flattenFirst: "Pour garder les réponses, figez-les d'abord dans la page :",
       compared: 'Le texte du fichier Word a été comparé au PDF, page par page.',
       same: 'Aucune page ne diffère.',
-      sameBut: 'À part ce qui est nommé ci-dessous, aucune page ne diffère.',
+      sameBut: 'À part ce qui est indiqué ci-dessous, aucune page ne diffère.',
       headers:
         'Des lignes répétées en haut ou en bas des pages, comme les en-têtes et les numéros de page.',
       margins: 'Du texte incliné ou vertical, comme un filigrane ou une note dans la marge.',

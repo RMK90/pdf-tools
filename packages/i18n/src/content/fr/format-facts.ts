@@ -82,8 +82,8 @@ export const picturesToPdfFacts: Readonly<Record<'jpg' | 'png' | 'webp', OwnText
       imagesUploaded,
     ],
     [
-      'Les photos sortent dans le bon sens, quelle que soit la façon dont vous teniez le téléphone.',
-      "Le lieu, la date et les données de l'appareil photo ne passent pas dans le PDF.",
+      'Les photos sont affichées dans le bon sens, quelle que soit la façon dont vous teniez le téléphone.',
+      "Le lieu, la date et les données de l'appareil photo ne sont pas repris dans le PDF.",
       "Un même PDF peut contenir des JPG, des PNG et d'autres formats.",
     ],
   ),
@@ -111,7 +111,7 @@ export const picturesToPdfFacts: Readonly<Record<'jpg' | 'png' | 'webp', OwnText
       imagesUploaded,
     ],
     [
-      "Le transparent d'un logo ou d'une signature le reste dans le PDF.",
+      "La transparence d'un logo ou d'une signature est conservée dans le PDF.",
       'Vous pouvez mêler des PNG, des JPG, des WebP, des GIF et des BMP dans un PDF.',
     ],
   ),
@@ -126,14 +126,14 @@ export const picturesToPdfFacts: Readonly<Record<'jpg' | 'png' | 'webp', OwnText
       "Les images d'un site web, pour quelqu'un qui a besoin d'un fichier lisible partout.",
     ],
     {
-      text: 'Vous avez la même image dans ce format ? Prenez-la, car elle entre sans changement : {page}',
+      text: 'Vous avez la même image dans ce format ? Utilisez-la, car elle est ajoutée telle quelle : {page}',
       variant: 'jpg',
     },
     [
       {
         question: 'Pourquoi mon image est-elle un WebP ?',
         answer:
-          "Les sites web l'utilisent pour charger leurs pages plus vite. En enregistrant une image, vous recevez le fichier de la page, que beaucoup de programmes ne savent pas ouvrir.",
+          "Les sites web l'utilisent pour charger leurs pages plus vite. En enregistrant une image, vous obtenez le fichier de la page, que beaucoup de programmes ne savent pas ouvrir.",
       },
       {
         question: "Puis-je mêler des WebP et d'autres images dans un PDF ?",
@@ -158,7 +158,7 @@ export const pdfToPicturesFacts: Readonly<Record<'jpg' | 'png', OwnText>> = {
     pageNote,
     [
       `Une page scannée à 150 dpi faisait ${page('scan', 'jpg', 150).size}, contre ${page('scan', 'png', 150).size} en PNG. Une page de texte, ${page('typed', 'jpg', 150).size}, contre ${page('typed', 'png', 150).size}.`,
-      'Haute, mais pas exacte. En zoomant beaucoup, on voit de légères marques autour des lettres.',
+      'Haute, mais pas exacte. En zoomant beaucoup, on voit de légers défauts autour des lettres.',
       'Aucune. Les pages ont un fond blanc.',
       "Les pages avec des photos, les scans, et toute messagerie ou tout site qui n'accepte pas les PDF.",
     ],
@@ -179,7 +179,7 @@ export const pdfToPicturesFacts: Readonly<Record<'jpg' | 'png', OwnText>> = {
       fileUploaded,
     ],
     [
-      "Une page donne un JPG. Plusieurs arrivent dans un ZIP, numérotées dans l'ordre.",
+      "Une page donne un JPG. Plusieurs sont réunies dans un ZIP, numérotées dans l'ordre.",
       "Les liens, les champs et le texte recherchable ne font pas partie d'une image.",
     ],
   ),
@@ -210,7 +210,7 @@ export const pdfToPicturesFacts: Readonly<Record<'jpg' | 'png', OwnText>> = {
     ],
     [
       'Les lettres sont redessinées à la résolution choisie : elles sont nettes avec chacune.',
-      'Une page donne un PNG. Plusieurs arrivent dans un ZIP.',
+      'Une page donne un PNG. Plusieurs sont réunies dans un ZIP.',
     ],
   ),
 };

@@ -7,7 +7,7 @@ export const reorder: LocalContent = {
       'Sortieren Sie die Seiten einer PDF durch Ziehen, und drehen oder löschen Sie sie gleich mit. Kostenlos, ohne Anmeldung, und nichts wird hochgeladen.',
     h1: 'PDF-Seiten sortieren',
     intro:
-      'PDF-Seiten neu anordnen: Ziehen Sie jede Seite an ihren Platz. Drehen und löschen können Sie hier auch, alles in einem Schritt. Nichts wird hochgeladen.',
+      'Ziehen Sie die Seiten in die gewünschte Reihenfolge. Drehen und löschen können Sie sie hier auch.',
     howTo: [
       'Ziehen Sie die Seiten an ihren Platz. Am Smartphone halten Sie sie erst gedrückt.',
       'Drehen oder löschen Sie Seiten, wenn nötig.',
@@ -25,24 +25,24 @@ export const reorder: LocalContent = {
           'Ja. „Rückgängig“ und „Wiederholen“ gehen Schritt für Schritt, und „Alte Reihenfolge wiederherstellen“ führt zurück zum Anfang.',
       },
       {
-        question: 'Geht es auch mit der Tastatur?',
+        question: 'Kann ich Seiten mit der Tastatur sortieren?',
         answer:
           'Ja. Gehen Sie mit den Pfeiltasten zu einer Seite und verschieben Sie sie mit Alt und einer Pfeiltaste. R dreht sie, Entf markiert sie zum Löschen.',
       },
       {
         question: 'Wird meine Datei hochgeladen?',
         answer:
-          'Nein. Die Seiten werden auf Ihrem Gerät sortiert. Ist die Datei einmal offen, geht das auch ohne Internet.',
+          'Nein. Die Seiten werden auf Ihrem Gerät sortiert. Sobald die Datei geöffnet ist, klappt das auch ohne Internet.',
       },
     ],
     goodToKnow: [
       'Links und Lesezeichen führen weiter zur richtigen Seite. Die Liste der Lesezeichen behält ihre eigene Reihenfolge.',
-      'Braucht die PDF ein Passwort, behält es die neue Datei. Einschränkungen beim Drucken oder Kopieren werden nicht übernommen.',
-      'Geht gut bis etwa 200 MB und 4.000 Seiten am Computer, am Smartphone bis 60 MB.',
+      'Ist die PDF mit einem Passwort geschützt, gilt es auch für die neue Datei. Einschränkungen beim Drucken oder Kopieren werden nicht übernommen.',
+      'Funktioniert gut bis etwa 200 MB und 4.000 Seiten am Computer, am Smartphone bis 60 MB.',
     ],
   },
   name: 'Seiten sortieren',
-  summary: 'Seiten in eine neue Reihenfolge ziehen, drehen oder löschen.',
+  summary: 'Seiten in eine neue Reihenfolge ziehen.',
   keywords: [
     'neu anordnen',
     'pdf seiten neu anordnen',

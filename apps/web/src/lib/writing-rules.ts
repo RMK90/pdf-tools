@@ -209,7 +209,31 @@ export const writingRules: Readonly<Record<Locale, WritingRules>> = {
     promises:
       /(?<!\p{L})(genau\p{L}*|präzis\p{L}*|exakt\p{L}*|perfekt\p{L}*|fehlerfrei\p{L}*|(jede|alle|allen) Sprachen?)(?!\p{L})/iu,
     byHand: /handschrift|von Hand/i,
-    plain: OPEN,
+    plain: {
+      woven: new RegExp(
+        [
+          '\\?',
+          '(?<!\\p{L})(?:(?:mit|per) (?:nur )?einem (?:einzigen )?(?:Klick|Schritt)|mit wenigen Klicks|in einem (?:Schritt|Rutsch|Durchgang|Zug)|nur einen Klick entfernt)(?!\\p{L})',
+          '(?<!\\p{L})(?:dies(?:e[rsmn]?)|unser(?:e[rsmn]?)?) [^.]*(?:Tool|Editor|Konverter|Rechner)(?!\\p{L})',
+          '(?<!\\p{L})(?:Hier können Sie|PDF-(?:Editor|Konverter|Betrachter)|Online-Tool)(?!\\p{L})',
+        ].join('|'),
+        'iu',
+      ),
+      uploads:
+        /hochgeladen|(?<!\p{L})(?:ohne|kein) Hochladen|(?<!\p{L})verl(?:ässt|assen) (?:Ihr|den|das|nie)\p{L}*/iu,
+      languages: /(?<!\p{L})(?:deutsch|englisch|arabisch|westlich)\p{L}*/iu,
+      stiff: new RegExp(
+        [
+          '(?<!\\p{L})(?:kommt|kommen|kam|kamen) (?:\\p{L}+ ){0,4}(?:mit|heraus|zurück)(?!\\p{L})',
+          '(?<!\\p{L})(?:nimmt|nehmen|nehme) (?:Sie |ich |das Tool )?(?:\\p{L}+ ){0,4}heraus(?!\\p{L})|(?<!\\p{L})(?:herausnehmen|herausgenommen|herauskommen)(?!\\p{L})',
+          'Passwort passt nicht|gleiche Namen|für eine Tabelle (?:ge)?halten|bleib(?:t|en) im Blick',
+          'nicht benennt|unlesbaren? Buchstaben|durchsichtig|andere Zeichen (?:dafür|stattdessen)|(?<!\\p{L})ganze Seiten übernehmen',
+          'Text zum Übernehmen|nicht übernehmen kann|(?<!\\p{L})liegt auf der Seite|erst drehen',
+          '(?<!\\p{L})(?:ganz von selbst|ein für alle Mal|wirklich weg|Werkzeuge?n?|Dinge in dieser Datei|etwas verraten)(?!\\p{L})',
+        ].join('|'),
+        'iu',
+      ),
+    },
     limits: LIMITS,
   },
   it: {
@@ -272,7 +296,29 @@ export const writingRules: Readonly<Record<Locale, WritingRules>> = {
     promises:
       /(?<!\p{L})(précis\p{L}*|exact\p{L}*|parfait\p{L}*|sans (?:faute|erreur)s?|toutes les langues|n'importe quelle langue)(?!\p{L})/iu,
     byHand: /manuscrit|à la main/i,
-    plain: OPEN,
+    plain: {
+      woven: new RegExp(
+        [
+          '\\?',
+          "(?<!\\p{L})(?:(?:en|d'|à) ?un (?:seul |simple )?clic|en une (?:seule )?(?:fois|étape)|d'un (?:seul )?coup)(?!\\p{L})",
+          '(?<!\\p{L})(?:cet|cette|ce|notre) [^.]*(?:outil|éditeur|convertisseur|visionneuse)(?!\\p{L})',
+          '(?<!\\p{L})(?:Ici, vous pouvez|(?:éditeur|convertisseur|lecteur|visionneuse) (?:de )?PDF|outil en ligne)(?!\\p{L})',
+        ].join('|'),
+        'iu',
+      ),
+      uploads:
+        /(?<!\p{L})(?:(?:n'est|ne sont|n'en est) (?:pas |jamais )?envoyée?s?|sans (?:rien )?envo(?:i|yer)|ne quitte(?:nt)? (?:pas|jamais))(?!\p{L})/iu,
+      languages: /(?<!\p{L})(?:français|anglais|arabe|occidenta)\p{L}*/iu,
+      stiff: new RegExp(
+        [
+          '(?<!\\p{L})(?:sort(?:ent|ir|i[es]?|is)?) (?:\\p{L}+ ){0,2}(?:mal|pages?|dans le bon sens|du PDF)(?!\\p{L})|(?<!\\p{L})(?:mal|pas) sorti(?:e?s?|r)(?!\\p{L})',
+          'Que prendre|prendre des pages entières|(?:à|pas|peut) reprendre|passer pour un tableau|(?<!\\p{L})restent en vue(?!\\p{L})',
+          'ne nomme pas|lettres? illisibles?|(?<!\\p{L})(?:autres|drôles de) signes(?!\\p{L})|noms égaux|mot de passe ne (?:va|convient) pas',
+          "(?<!\\p{L})(?:pour de bon|toutes? seules?|une fois pour toutes|page couchée|(?:une|des|\\{count\\}) choses?|n'est pas nettoyé|révéler quelque chose)(?!\\p{L})",
+        ].join('|'),
+        'iu',
+      ),
+    },
     limits: LIMITS,
   },
   pt: {

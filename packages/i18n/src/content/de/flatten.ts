@@ -7,7 +7,7 @@ export const flatten: LocalContent = {
       'Glätten Sie eine PDF: Formularfelder und Kommentare werden fester Teil der Seite, und niemand ändert sie versehentlich. Kostenlos, ohne Hochladen.',
     h1: 'PDF glätten',
     intro:
-      'Felder, Kommentare und Zeichnungen werden fester Teil der Seite. So sieht die PDF überall gleich aus und druckt überall gleich. Nichts wird hochgeladen.',
+      'Machen Sie Formularfelder, Kommentare und Zeichnungen zum festen Teil der Seite. So sieht die PDF überall gleich aus, auch im Druck.',
     howTo: [
       'Wählen Sie Formularfelder, Kommentare oder beides.',
       'Klicken Sie auf „PDF glätten“ und laden Sie das Ergebnis herunter.',
@@ -19,14 +19,14 @@ export const flatten: LocalContent = {
           'Felder, Kommentare und Stempel liegen über der Seite. Beim Glätten werden sie hineingezeichnet. Sie sehen gleich aus, lassen sich aber nicht mehr per Klick ausfüllen, verschieben oder löschen.',
       },
       {
-        question: 'PDF glätten für den Druck?',
+        question: 'Sollte ich eine PDF für den Druck glätten?',
         answer:
-          'Das hilft, wenn ein Drucker Einträge oder Stempel weglässt: Danach gehören sie zur Seite. Transparenzen und Ebenen einer Druckvorlage bleiben, wie sie sind.',
+          'Das hilft, wenn ein Drucker Einträge oder Stempel weglässt: Danach gehören sie fest zur Seite. Transparenzen und Ebenen einer Druckvorlage ändern sich nicht.',
       },
       {
-        question: 'Kann danach wirklich niemand mehr etwas ändern?',
+        question: 'Kann danach niemand mehr etwas ändern?',
         answer:
-          'Doch, mit einem PDF-Editor. Verhindert werden nur versehentliche Änderungen. Rückgängig machen lässt sich das Glätten nicht, heben Sie also Ihr Original auf.',
+          'Doch, mit einem PDF-Editor. Verhindert werden nur versehentliche Änderungen. Das Glätten lässt sich nicht rückgängig machen. Bewahren Sie also Ihr Original auf.',
       },
       {
         question: 'Wird meine Datei hochgeladen?',
@@ -38,11 +38,11 @@ export const flatten: LocalContent = {
       'Text in einer geschlossenen Notiz geht verloren, nur ihr Symbol bleibt. Markierungen, Zeichnungen, Stempel und Textfelder bleiben, wie Sie sie sehen.',
       'Links, Lesezeichen und markierbarer Text bleiben. Aus den Seiten werden keine Bilder.',
       'Eine digitale Signatur wird ungültig, weil sich die Datei ändert. Signieren Sie deshalb erst danach.',
-      'Um etwas endgültig zu verbergen, schwärzen Sie es. Was darunter liegt, wird hier nicht entfernt.',
+      'Um etwas endgültig zu entfernen, schwärzen Sie es. Beim Glätten wird nicht gelöscht, was darunter liegt.',
     ],
   },
   name: 'PDF glätten',
-  summary: 'Macht Felder und Kommentare zum festen Teil der Seite.',
+  summary: 'Formularfelder und Kommentare fest in die Seite einfügen.',
   keywords: [
     'nicht bearbeitbar',
     'schreibgeschützt',

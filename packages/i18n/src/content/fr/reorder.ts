@@ -7,7 +7,7 @@ export const reorder: LocalContent = {
       "Réorganisez les pages d'un PDF en les faisant glisser à leur place, et pivotez ou supprimez celles qu'il faut. Gratuit et sans inscription.",
     h1: "Réorganiser les pages d'un PDF",
     intro:
-      "Faites glisser les pages dans leur nouvel ordre. Vous pouvez organiser les pages d'un PDF en une fois, car vous pouvez aussi les pivoter et les supprimer ici. Rien n'est envoyé sur Internet.",
+      "Faites glisser les pages dans l'ordre voulu. Vous pouvez aussi les faire pivoter ou les supprimer.",
     howTo: [
       "Faites glisser chaque page. Sur un téléphone, maintenez d'abord le doigt dessus.",
       'Pivotez ou supprimez des pages si besoin.',
@@ -22,27 +22,27 @@ export const reorder: LocalContent = {
       {
         question: 'Puis-je annuler un changement ?',
         answer:
-          "Oui. Annuler et Rétablir avancent pas à pas, et « Revenir à l'ordre d'origine » vous ramène au début.",
+          "Oui. Annuler et Rétablir agissent étape par étape, et « Revenir à l'ordre d'origine » annule tout.",
       },
       {
-        question: 'Puis-je réorganiser les pages au clavier ?',
+        question: "Puis-je organiser les pages d'un PDF au clavier ?",
         answer:
           'Oui. Allez sur une page avec les flèches, puis appuyez sur Alt et une flèche pour la déplacer. R la fait pivoter et Suppr la marque pour suppression.',
       },
       {
         question: 'Mon fichier est-il envoyé sur un serveur ?',
         answer:
-          'Non. Les pages sont réorganisées sur votre appareil, et cela marche hors ligne une fois le fichier ouvert.',
+          'Non. Les pages sont réorganisées sur votre appareil, et cela fonctionne hors ligne une fois le fichier ouvert.',
       },
     ],
     goodToKnow: [
       'Les liens et les signets mènent toujours à la bonne page. La liste des signets garde son propre ordre.',
-      "Si le PDF exige un mot de passe, le nouveau fichier le garde. Les limites d'impression ou de copie ne sont pas reprises.",
+      "Si le PDF est protégé par un mot de passe, le nouveau fichier garde le même. Les restrictions d'impression ou de copie ne sont pas reprises.",
       "Fonctionne bien jusqu'à environ 200 Mo et 4 000 pages sur un ordinateur, ou 60 Mo sur un téléphone.",
     ],
   },
   name: 'Réorganiser les pages',
-  summary: 'Déplace, pivote ou supprime des pages.',
+  summary: 'Faites glisser les pages dans un nouvel ordre.',
   keywords: [
     'organiser pages pdf',
     'déplacer des pages',

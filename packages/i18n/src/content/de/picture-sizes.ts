@@ -26,7 +26,7 @@ const textOf = (
     heading: `Was ${size} von einem Handyfoto übrig lassen`,
     note,
     items: [
-      { name: 'Ein Foto mit vielen Einzelheiten', text: busy },
+      { name: 'Ein Foto mit vielen Details', text: busy },
       { name: 'Ein ruhiges, etwa ein Porträt', text: calm },
       { name: 'Geeignet für', text: use },
     ],
@@ -43,7 +43,7 @@ function at20kb(): OwnText {
     'Nur 20 KB sind erlaubt? Komprimieren Sie ein Bild so weit, etwa eine Unterschrift oder ein kleines Foto für ein Formular. Kostenlos, ohne Hochladen.',
     [
       `Es schrumpfte auf ${at.pixels('busy')} Pixel mit Qualität ${at.quality('busy')}, etwa ein Zehntel der ursprünglichen Breite.`,
-      `Weniger Einzelheiten ließen Platz für ${at.pixels('calm')} Pixel mit Qualität ${at.quality('calm')}.`,
+      `Weniger Details ließen Platz für ${at.pixels('calm')} Pixel mit Qualität ${at.quality('calm')}.`,
       'Ein kleines Foto neben einem Namen, oder eine Unterschrift. Gesichter erkennt man, Schrift im Foto lässt sich nicht lesen.',
     ],
     {
@@ -52,8 +52,8 @@ function at20kb(): OwnText {
     },
     [
       [
-        'Warum sieht mein Bild bei 20 KB klotzig aus?',
-        'Sehr wenige Byte müssen für das ganze Bild reichen. Schneiden Sie es vorher auf Gesicht oder Unterschrift zu, dann kommen alle dem Teil zugute, der zählt.',
+        'Warum sieht mein Bild bei 20 KB pixelig aus?',
+        'Sehr wenige Byte müssen für das ganze Bild reichen. Schneiden Sie es vorher auf Gesicht oder Unterschrift zu, dann bleiben alle für den Teil, der zählt.',
       ],
       [
         'Kann ich ein Dokument als Foto mit 20 KB schicken?',
@@ -74,7 +74,7 @@ function at50kb(): OwnText {
     [
       `Es behielt ${at.pixels('busy')} Pixel mit Qualität ${at.quality('busy')}: erkennbar, aber ohne feine Strukturen.`,
       `Es behielt ${at.pixels('calm')} Pixel mit Qualität ${at.quality('calm')}, etwa ein Fünftel der ursprünglichen Breite.`,
-      'Ein Porträt in einem Formular oder Profil, etwa so groß wie eine Briefmarke oder Karte. Vergrößert wirkt es weich.',
+      'Ein Porträt in einem Formular oder Profil, etwa so groß wie eine Briefmarke oder Karte. Vergrößert wirkt es unscharf.',
     ],
     {
       text: 'Für ein Foto, das man öffnet und ansieht, gehen Sie eine Stufe höher: {page}',
@@ -91,7 +91,7 @@ function at50kb(): OwnText {
       ],
     ],
     'Kleine Schrift, etwa der Name auf einem Schild, geht bei dieser Größe verloren.',
-    'Schneiden Sie das Foto vorher auf Kopf und Schultern zu, dann behält das Gesicht mehr Einzelheiten.',
+    'Schneiden Sie das Foto vorher auf Kopf und Schultern zu, dann behält das Gesicht mehr Details.',
   );
 }
 
@@ -112,11 +112,11 @@ function at100kb(): OwnText {
     [
       [
         'Warum haben zwei Fotos am Ende verschieden viele Pixel?',
-        `Einzelheiten brauchen Platz. Ein feines Muster ändert sich von Pixel zu Pixel, eine glatte Fläche nicht. Unser ruhiges Foto behielt daher ${at.pixels('calm')} Pixel, das andere ${at.pixels('busy')}.`,
+        `Details brauchen Platz. Ein feines Muster ändert sich von Pixel zu Pixel, eine glatte Fläche nicht. Unser ruhiges Foto behielt daher ${at.pixels('calm')} Pixel, das andere ${at.pixels('busy')}.`,
       ],
       [
-        'Ist ein kleines scharfes Bild besser als ein großes weiches?',
-        'Bei Gesichtern meist ja. Geben Sie neben der Grenze von 100 KB ein kleineres Maß in Pixeln ein, dann wird das Bild schärfer.',
+        'Ist ein kleines scharfes Bild besser als ein großes unscharfes?',
+        'Bei Gesichtern meist ja. Geben Sie neben der Grenze von 100 KB eine kleinere Größe in Pixeln ein, dann wird das Bild schärfer.',
       ],
     ],
     'Zuerst sinkt die Qualität. Pixel fallen nur weg, wenn das nicht reicht.',
@@ -143,7 +143,7 @@ function at200kb(): OwnText {
       ],
       [
         'Erlaubt sind 500 KB. Sind 200 KB sicherer?',
-        `Nein, Sie verlieren nur Einzelheiten: Dasselbe Foto behielt bei 500 KB ${more.pixels('busy')} Pixel und hier ${at.pixels('busy')}. Das Ergebnis liegt nie über der Grenze.`,
+        `Nein, Sie verlieren nur Details: Dasselbe Foto behielt bei 500 KB ${more.pixels('busy')} Pixel und hier ${at.pixels('busy')}. Das Ergebnis liegt nie über der Grenze.`,
       ],
     ],
     'Bei mehreren Seiten machen Sie eine PDF, statt mehrere Fotos zu schicken.',
@@ -168,11 +168,11 @@ function at500kb(): OwnText {
     [
       [
         'Warum bekomme ich weniger Pixel und nicht nur geringere Qualität?',
-        `Unter einer Qualität von etwa ${at.quality('busy')} sieht jeder Klötzchen und farbige Kanten. Etwas weniger Pixel fallen erst auf, wenn Sie vergrößern.`,
+        `Unter einer Qualität von etwa ${at.quality('busy')} fallen jedem Klötzchen und farbige Kanten auf. Etwas weniger Pixel fallen erst auf, wenn Sie vergrößern.`,
       ],
       [
         'Schneide ich vorher oder nachher zu?',
-        'Vorher. Schneiden Sie erst das Original zu und bringen Sie das Ergebnis dann auf 500 KB. So kommt die ganze Grenze dem Teil zugute, den Sie zeigen möchten.',
+        'Vorher. Schneiden Sie erst das Original zu und bringen Sie das Ergebnis dann auf 500 KB. So bleibt die ganze Dateigröße für den Teil, den Sie zeigen möchten.',
       ],
     ],
     'Sie können später noch die halbe Breite abschneiden und haben genug für eine Website.',
@@ -193,13 +193,13 @@ function at1mb(): OwnText {
       'Abzüge in üblichen Formaten, Präsentationen, und Archive, wenn das Original anderswo liegt.',
     ],
     {
-      text: 'Für ein Foto mit vielen Einzelheiten in besserer Qualität: {page}',
+      text: 'Für ein Foto mit vielen Details in besserer Qualität: {page}',
       variant: '2mb',
     },
     [
       [
         'Kann ich ein Foto mit 1 MB gut drucken?',
-        `Ja, für ein Album oder einen Rahmen auf dem Tisch: Selbst das Foto mit vielen Einzelheiten behielt ${at.pixels('busy')} Pixel. Für ein Poster schicken Sie das Original.`,
+        `Ja, für ein Album oder einen Rahmen auf dem Tisch: Selbst das Foto mit vielen Details behielt ${at.pixels('busy')} Pixel. Für ein Poster schicken Sie das Original.`,
       ],
       [
         'Kommt es darauf an, mit welchem Smartphone es gemacht ist?',
@@ -244,7 +244,7 @@ function at480x640(): OwnText {
   const [height, width] = [String(wideShape.shownHeight), String(wideShape.keptWidth)];
   return {
     description:
-      'Bringen Sie Ihr Bild auf 480 x 640 Pixel: ganz zu sehen oder das Maß ausgefüllt. Kostenlos, ohne Anmeldung, und Ihr Foto bleibt auf Ihrem Gerät.',
+      'Bringen Sie Ihr Bild auf 480 x 640 Pixel: ganz zu sehen oder die Fläche ausgefüllt. Kostenlos, ohne Anmeldung, und Ihr Foto bleibt auf Ihrem Gerät.',
     details: {
       heading: 'Was mit Ihrem Foto bei 480 x 640 geschieht',
       note,
@@ -255,7 +255,7 @@ function at480x640(): OwnText {
         },
         {
           name: 'Ein quer aufgenommenes Foto',
-          text: `„Ganzes Bild zeigen“ macht es ${height} Pixel hoch, mit Weiß darüber und darunter. „Maß ausfüllen“ behält die mittleren ${width} % der Breite.`,
+          text: `„Ganzes Bild zeigen“ macht es ${height} Pixel hoch, mit Weiß darüber und darunter. „Fläche ausfüllen“ behält die mittleren ${width} % der Breite.`,
         },
         {
           name: 'Dateigröße',
@@ -273,18 +273,18 @@ function at480x640(): OwnText {
       {
         question: 'Es gibt auch eine Grenze in KB. Wie gebe ich beides ein?',
         answer:
-          'Tragen Sie die Grenze unter „Höchste Dateigröße (KB)“ ein. Das Bild behält 480 mal 640 Pixel, außer die Grenze ist sehr eng. Das Ergebnis zeigt sein Maß.',
+          'Tragen Sie die Grenze unter „Maximale Dateigröße (KB)“ ein. Das Bild behält 480 mal 640 Pixel, außer die Grenze ist sehr eng. Das Ergebnis zeigt seine Größe.',
       },
       {
         question: 'Mein Bild ist kleiner. Wird es schärfer?',
         answer:
-          'Nein. Es wird gestreckt. Das bringt Pixel, aber keine Einzelheiten. Suchen Sie eine größere Fassung.',
+          'Nein. Es wird gestreckt. Das bringt Pixel, aber keine Details. Suchen Sie eine größere Version.',
       },
       uploaded,
     ],
     goodToKnow: [
-      'Vorschriften für Fotos in amtlichen Dokumenten sind verschieden. Prüfen Sie, was außer dem Maß noch verlangt wird.',
-      'Nehmen Sie PNG, wenn der Platz um das Bild durchsichtig statt weiß sein soll.',
+      'Vorschriften für Fotos in amtlichen Dokumenten sind verschieden. Prüfen Sie, was außer der Größe noch verlangt wird.',
+      'Nehmen Sie PNG, wenn der Platz um das Bild transparent statt weiß sein soll.',
       'Ort, Datum und Kameradaten werden entfernt.',
     ],
   };

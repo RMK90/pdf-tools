@@ -116,7 +116,7 @@ export const unzip: LocalContent = {
       'problem-overlaps': 'يشترك في بياناته مع ملف آخر، ولا يحدث ذلك في ملف ZIP صحيح.',
       'problem-larger': 'هو أكبر مما يذكره ملف ZIP، فأوقفنا استخراجه.',
       'problem-limit': 'معه يتجاوز مجموع الملفات المستخرجة 1 جيجابايت.',
-      'problem-password': 'كلمة المرور لا تفتح هذا الملف.',
+      'problem-password': 'كلمة مرور هذا الملف مختلفة.',
       'problem-not-a-zip': 'هذا ليس ملف ZIP.',
     },
   },

@@ -12,7 +12,7 @@ const variant = (amount: number, unit: SizeUnit): PageContent => {
   return {
     title: `Compresser PDF à ${size} en ligne gratuit`,
     h1: `Compresser un PDF à ${size}`,
-    intro: `Il vous faut un PDF de ${size} ou moins ? Vous recevez la meilleure qualité qui tient. Texte, liens et signets restent intacts, et rien n'est envoyé sur Internet.`,
+    intro: `Obtenez un PDF de ${size} ou moins, avec la meilleure qualité possible. Le texte, les liens et les signets restent intacts.`,
     howTo: [
       `Laissez la taille à ${size} ou saisissez-en une autre.`,
       'Cliquez sur Compresser le PDF, comparez et téléchargez.',
@@ -25,29 +25,29 @@ export const compressToSize: LocalContent = {
   page: {
     title: 'Compresser PDF à une taille précise - de 100 Ko à 10 Mo',
     description:
-      'Compressez vos PDF à la taille demandée par un formulaire, comme 200 Ko ou 1 Mo. Vous recevez la meilleure qualité qui tient. Gratuit et sans inscription.',
+      'Compressez vos PDF à la taille demandée par un formulaire, comme 200 Ko ou 1 Mo. Vous obtenez la meilleure qualité possible. Gratuit et sans inscription.',
     h1: 'Compresser un PDF à une taille précise',
     intro:
-      "On vous demande de compresser un PDF à 1 Mo, ou à une autre taille ? Saisissez la limite en Ko ou en Mo et recevez la meilleure qualité qui tient. Le texte reste du texte, et rien n'est envoyé sur Internet.",
+      'Saisissez une limite en Ko ou en Mo et obtenez la meilleure qualité qui la respecte. Le texte reste net et peut toujours être recherché.',
     howTo: [
       'Saisissez la taille maximale, en Ko ou en Mo.',
       'Cliquez sur Compresser le PDF, comparez et téléchargez.',
     ],
     faq: [
       {
-        question: 'Vais-je obtenir la taille exacte ?',
+        question: 'Puis-je compresser un PDF à 1 Mo exactement ?',
         answer:
-          "Vous recevez un fichier de la taille saisie ou un peu moins. La limite n'est jamais dépassée sans que vous soyez prévenu.",
+          "Vous obtenez un fichier de la taille saisie ou un peu moins. Si la limite ne peut pas être respectée, un message vous l'indique.",
       },
       {
-        question: 'Et si mon PDF ne peut pas être aussi petit ?',
+        question: 'Que se passe-t-il si mon PDF ne peut pas atteindre une certaine taille ?',
         answer:
-          'Vous recevez la version la plus petite et voyez sa taille. Essayez les niveaux de gris ou divisez le PDF en deux. Transformer chaque page en image est le dernier recours.',
+          'Vous obtenez la version la plus petite et voyez sa taille. Essayez les niveaux de gris ou divisez le PDF en deux. Transformer chaque page en image est le dernier recours.',
       },
       {
         question: "1 Mo, c'est 1 000 ou 1 024 Ko ?",
         answer:
-          'Ici, 1 Ko fait 1 000 octets et 1 Mo fait 1 000 Ko. Les sites qui comptent en 1 024 acceptent un peu plus : votre fichier y passe aussi.',
+          'Ici, 1 Ko fait 1 000 octets et 1 Mo fait 1 000 Ko. Les sites qui comptent en 1 024 acceptent un peu plus : votre fichier y est donc accepté aussi.',
       },
       {
         question: 'Mon fichier est-il envoyé sur un serveur ?',
@@ -55,14 +55,14 @@ export const compressToSize: LocalContent = {
       },
     ],
     goodToKnow: [
-      "Jusqu'à cinq versions sont créées, et vous recevez la meilleure qui tient. Si votre fichier tient déjà, ses images ne sont pas touchées.",
+      "Jusqu'à cinq versions sont créées, et vous obtenez la meilleure sous la limite. Si votre fichier la respecte déjà, ses images ne sont pas modifiées.",
       'Les images descendent au plus bas à 72 dpi. Le texte, les polices et les dessins ne diminuent pas : certains fichiers ne peuvent pas devenir très petits.',
       'Transformer les pages en images supprime les liens, les commentaires et les champs, et le texte ne peut plus être sélectionné ni recherché.',
       'Un fichier protégé garde son mot de passe.',
     ],
   },
   name: 'Compresser à une taille',
-  summary: 'Ramène un PDF sous une limite, comme 200 Ko ou 1 Mo.',
+  summary: 'Compressez un PDF à la taille de votre choix.',
   keywords: [
     'réduire à',
     'limite',

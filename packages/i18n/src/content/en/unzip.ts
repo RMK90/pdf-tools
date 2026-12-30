@@ -41,7 +41,7 @@ export const unzip: LocalContent = {
       },
     ],
     goodToKnow: [
-      "Folders aren't kept. Every file is saved by itself, and duplicate names get a number.",
+      "Folders aren't kept. Every file is saved separately, and duplicate names get a number.",
       'Older ZIP passwords (ZipCrypto) are opened too, not only AES.',
       'If a locked ZIP holds nothing but another ZIP, that one is opened too.',
       'If Arabic or accented names look wrong, choose another encoding.',

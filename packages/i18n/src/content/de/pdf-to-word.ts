@@ -4,23 +4,23 @@ import type { LocalContent, Question } from '../types.ts';
 const scanned: Question = {
   question: 'Kann ich einen Scan umwandeln?',
   answer:
-    'Nicht direkt. Ein Scan ist ein Foto der Seite und enthält keinen Text zum Bearbeiten. Welche Seiten das sind, sehen Sie vorher.',
+    'Nicht direkt. Ein Scan ist ein Foto der Seite und enthält keinen Text zum Bearbeiten. Sie sehen vorher, welche Seiten Scans sind.',
   next: { text: 'Ist Ihre PDF ein Scan, nehmen Sie {page}.', tool: 'pdf-to-word/scan' },
 };
 const further: Question = {
-  question: 'Kann ich PDF in Word umwandeln, kostenlos und ohne Anmeldung?',
+  question: 'Kann ich eine PDF kostenlos und ohne Anmeldung in Word umwandeln?',
   answer:
     'Ja, im Browser und ohne Installation. Zum Öffnen brauchen Sie ein Programm, das DOCX-Dateien liest.',
 };
 const last: Question = {
   question: 'Wird meine Datei hochgeladen?',
   answer:
-    'Nein. Sie wird auf Ihrem Gerät umgewandelt. Ist die Datei geöffnet, geht das auch offline.',
+    'Nein. Sie wird auf Ihrem Gerät umgewandelt. Sobald die Datei geöffnet ist, klappt das auch ohne Internet.',
 };
 const limits = [
-  'Links und Kommentare fallen weg. Die Wörter eines Links bleiben.',
-  'Diagramme aus Linien fallen weg. Nur ihre Wörter kommen mit.',
-  'Öffnet sich Ihre PDF mit einem Passwort, öffnet sich die Word-Datei ohne.',
+  'Links und Kommentare fallen weg. Der Text eines Links bleibt.',
+  'Aus Linien gezeichnete Diagramme fallen weg. Nur ihr Text bleibt.',
+  'Verlangt Ihre PDF beim Öffnen ein Passwort, öffnet sich die Word-Datei trotzdem ohne.',
   'Der Text wird mit der PDF verglichen, seine Reihenfolge nicht. Prüfen Sie Namen, Zahlen und Tabellen selbst.',
 ];
 
@@ -31,7 +31,7 @@ export const pdfToWord: LocalContent = {
       'Aus Ihrer PDF wird eine Word-Datei zum Bearbeiten, mit Überschriften, Listen, Tabellen und Bildern. Kostenlos, und nichts wird hochgeladen.',
     h1: 'PDF in Word umwandeln und bearbeiten',
     intro:
-      'Wandeln Sie eine PDF in eine Word-Datei (.docx) um, deren Text Sie bearbeiten können. Überschriften, Listen, Tabellen und Bilder kommen mit. Vorher sehen Sie, auf welchen Seiten etwas steht, das Word nicht übernimmt.',
+      'Sie bekommen eine Word-Datei (.docx) mit Text, Überschriften, Listen, Tabellen und Bildern Ihrer PDF. Schon vorher sehen Sie, was sich nicht umwandeln lässt.',
     howTo: [
       'Wählen Sie eine PDF und sehen Sie, was wegfällt.',
       'Klicken Sie auf „In Word umwandeln“.',
@@ -47,7 +47,7 @@ export const pdfToWord: LocalContent = {
       {
         question: 'Was wird aus Tabellen?',
         answer:
-          'Eine Tabelle mit Linien um ihre Zellen wird eine Word-Tabelle. Andere werden oft zu Zeilen mit Tabulatoren, und Sie sehen, auf welchen Seiten.',
+          'Eine Tabelle mit Linien um ihre Zellen wird zu einer Word-Tabelle. Andere werden oft zu Zeilen mit Tabulatoren, und Sie sehen, auf welchen Seiten.',
       },
       further,
       last,
@@ -58,7 +58,7 @@ export const pdfToWord: LocalContent = {
     ],
   },
   name: 'PDF in Word',
-  summary: 'Macht aus einer PDF eine Word-Datei mit Text zum Bearbeiten.',
+  summary: 'Eine PDF in eine Word-Datei umwandeln.',
   keywords: [
     'pdf in docx',
     'pdf zu word',
@@ -74,19 +74,21 @@ export const pdfToWord: LocalContent = {
     options: {},
     says: {
       text: 'Sie bekommen Text zum Bearbeiten. Schriften ändern sich, und Zeilen und Seiten brechen an anderen Stellen um.',
-      looking: 'Suche nach dem, was Word nicht übernimmt',
+      looking: 'Suche nach dem, was sich nicht umwandeln lässt',
       found: 'Nicht in der Word-Datei',
-      nothing: 'Keine Scans, Formularfelder oder unlesbaren Buchstaben gefunden.',
+      nothing: 'Keine Scans, Formularfelder oder unlesbaren Zeichen gefunden.',
       scans: 'Text in Bildern. Er bleibt ein Bild.',
       forms: 'Formularfelder und was darin eingetragen wurde.',
-      unreadable: 'Buchstaben, die die PDF nicht benennt. An ihrer Stelle stehen andere Zeichen.',
+      unreadable:
+        'Zeichen, die die PDF nicht eindeutig zuordnet. An ihrer Stelle stehen andere Symbole.',
       pages: { one: 'Seite {pages}', other: 'Seiten {pages}' },
       onlyScans: 'Diese Seiten sind Bilder. Sie enthalten noch keinen Text zum Bearbeiten.',
       empty: 'Auf diesen Seiten steht kein Text.',
-      flattenFirst: 'So bleiben die Antworten erhalten. Machen Sie sie zuerst zum Teil der Seite:',
+      flattenFirst:
+        'Damit die Antworten erhalten bleiben, fügen Sie sie zuerst fest in die Seite ein:',
       compared: 'Der Text der Word-Datei wurde Seite für Seite mit der PDF verglichen.',
       same: 'Keine Seite weicht ab.',
-      sameBut: 'Abgesehen von dem, was unten steht, weicht keine Seite ab.',
+      sameBut: 'Außer den unten genannten Punkten weicht keine Seite ab.',
       headers:
         'Zeilen, die sich oben oder unten auf den Seiten wiederholen, etwa Kopfzeilen und Seitenzahlen.',
       margins: 'Schräger oder senkrechter Text, etwa ein Wasserzeichen oder eine Notiz am Rand.',
