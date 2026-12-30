@@ -68,12 +68,12 @@ export const typedText = (text: string): string =>
 
 /**
  * The Spanish data often reads the ü of "antigüedad" as ú or ii, or loses it. No Spanish word has "gúe",
- * "giie" or "giedad", so nothing else is meant. See docs/studies/five-languages.md.
+ * "giie", "giedad" or "guedad", so nothing else is meant. See docs/studies/five-languages.md.
  */
 const withSpanishDots = (text: string): string =>
   text
-    .replaceAll(/(?<=g)(?:ú|ii)(?=[eiéí])|(?<=g)i(?=edad)/gu, 'ü')
-    .replaceAll(/(?<=G)(?:Ú|II)(?=[EIÉÍ])|(?<=G)I(?=EDAD)/gu, 'Ü');
+    .replaceAll(/(?<=g)(?:ú|ii)(?=[eiéí])|(?<=g)[iu](?=edad)/gu, 'ü')
+    .replaceAll(/(?<=G)(?:Ú|II)(?=[EIÉÍ])|(?<=G)[IU](?=EDAD)/gu, 'Ü');
 
 /** A word of an Arabic line. One in Latin letters came as it is read, from the left. */
 const asInArabic = (text: string): string =>
