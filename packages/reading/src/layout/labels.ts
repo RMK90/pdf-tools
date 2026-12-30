@@ -1,5 +1,5 @@
 import type { ItemNumber } from '../blocks.ts';
-import { firstWord, isInk, textIn, type Line } from './lines.ts';
+import { firstWord, isInk, lettersIn, styleOf, textIn, type Line } from './lines.ts';
 
 /** "1.", "a)", "(٣)", "14-2": what begins an item. In Arabic lines, the dash or the dot may stand first. */
 const LABEL =
@@ -11,6 +11,16 @@ export function labelOf(line: Line): string | undefined {
   const ink = line.cells.reduce((sum, { letters }) => sum + letters.filter(isInk).length, 0);
   const text = textIn(word);
   return ink > word.length && LABEL.test(text) ? text : undefined;
+}
+
+/** The small "o" that Word draws before an item of a list in a list. In the font of the text it is a word. */
+export function signOf(line: Line): string | undefined {
+  const word = firstWord(line);
+  const [sign] = word;
+  if (sign === undefined || word.length !== 1 || sign.text !== 'o') return undefined;
+  const fontOf = (one: typeof sign) => styleOf(one).look?.font;
+  const next = lettersIn(line).find((one) => isInk(one) && one !== sign);
+  return next === undefined || fontOf(next) === fontOf(sign) ? undefined : sign.text;
 }
 
 /** ".1" of an Arabic line is "1." and a dot of a font of its own is a dot. */

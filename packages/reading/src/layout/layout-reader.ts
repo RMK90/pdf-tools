@@ -1,4 +1,5 @@
 import { blocksOfColumns, linedAgain, placedApart, withLastLines } from './at-columns.ts';
+import { asGrid } from './banded-grid.ts';
 import { forLayout } from './for-layout.ts';
 import { drawnAgain, drawnAtEdges, edgesAndBody, furnitureHere, trueEdges } from './furniture.ts';
 import { Ground } from './ground.ts';
@@ -17,6 +18,7 @@ export const layoutReader = {
       shapes,
       pictures.map(({ box }) => box),
     ),
+  asGrid,
   blocksOfColumns,
   drawnAgain,
   drawnAtEdges,

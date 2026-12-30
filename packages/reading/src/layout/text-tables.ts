@@ -62,6 +62,8 @@ export interface Banded {
   readonly clusters: readonly Cluster[];
   /** The letters of each row, and of each cell in it, from the left. */
   readonly rows: readonly (readonly (readonly Cluster[])[])[];
+  /** Where its columns and rows end, if there is a line below each row. */
+  readonly places?: { readonly columns: readonly Span[]; readonly ys: readonly number[] };
 }
 
 /** A cell with more letters than this is a page with lines across it. */
@@ -157,7 +159,7 @@ function inBands(box: Box, ys: readonly number[], inside: readonly Cluster[]): B
     ),
   );
   // What stands on the lines themselves is in no band.
-  return { box, clusters: bands.flat(), rows };
+  return { box, clusters: bands.flat(), rows, places: { columns, ys } };
 }
 
 /** A line above and one below, with one or more between, as in most journals. A row is a line of text. */

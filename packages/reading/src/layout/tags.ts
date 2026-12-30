@@ -2,7 +2,7 @@ import type { Cluster } from '../clusters.ts';
 import type { Box } from '../letter.ts';
 import type { Draft, TextDraft } from './drafts.ts';
 import type { Grid } from './grids.ts';
-import { labelOf } from './labels.ts';
+import { labelOf, signOf } from './labels.ts';
 import type { Later } from './later.ts';
 import {
   firstWord,
@@ -13,6 +13,7 @@ import {
   textIn,
   type Line,
   type RowGroup,
+  withRaised,
 } from './lines.ts';
 import { around, boxOf, holds, isPicture, isTag, type Tag, type TagChild } from './parts.ts';
 import { rowOf } from './text-tables.ts';
@@ -98,7 +99,9 @@ export function fromTags(
   /** Every group is one line, unless its letters stand at several heights. */
   const linesLater = (groups: readonly (readonly Cluster[])[]): (() => Line[]) => {
     const isRtl = isRtlText(groups.flat(), isRtlPage);
-    const lines = later.add(groups.map((group): RowGroup => ({ rows: rowsOf(group), isRtl })));
+    const lines = later.add(
+      groups.map((group): RowGroup => ({ rows: rowsOf(withRaised(group)), isRtl })),
+    );
     return () =>
       lines().flatMap((own) =>
         own.length < 2
@@ -197,7 +200,9 @@ export function fromTags(
           leave: named.filter(isInk).length,
         };
       const known = labelled(lines);
-      return known.label === undefined ? { ...said, label: '•', leave: 0 } : { ...said, ...known };
+      if (known.label !== undefined) return { ...said, ...known };
+      const sign = signOf(first);
+      return { ...said, label: sign ?? '•', leave: sign === undefined ? 0 : 1 };
     });
     show({
       ...tag,

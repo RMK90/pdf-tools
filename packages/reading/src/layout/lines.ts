@@ -88,6 +88,26 @@ export function lineOf(cells: readonly LineCell[], isRtl: boolean): Line {
   };
 }
 
+/**
+ * With the layout, a raised sign that a tag holds stands on the line of its word, however large it is. Without
+ * that it is a row of its own, and would come before or after the word.
+ */
+export function withRaised(group: readonly Cluster[]): readonly Cluster[] {
+  const ink = group.filter(isInk);
+  if (ink[0] === undefined || styleOf(ink[0]).look === undefined) return group;
+  const main = mostCommon(ink.map(({ size }) => sizeKey(size))) ?? 0;
+  const lines = ink.filter(({ size }) => sizeKey(size) === main);
+  return group.map((one) => {
+    if (one.size > main * 0.9) return one;
+    const own = lines.find(
+      (other) =>
+        Math.abs(other.baseline - one.baseline) < main * 0.6 &&
+        Math.max(other.left - one.right, one.left - other.right) < main * 0.3,
+    );
+    return own === undefined ? one : { ...one, baseline: own.baseline };
+  });
+}
+
 /** Rows of letters that belong to one block, whose own letters say from which side it is read. */
 export const groupOf = (clusters: readonly Cluster[], isRtlPage: boolean): RowGroup => ({
   rows: rowsOf(clusters),

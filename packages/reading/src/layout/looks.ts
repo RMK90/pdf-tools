@@ -11,6 +11,7 @@ import { withTableLook } from './table-look.ts';
 /** In points: a line that parts something, and a bar that is a thick one. */
 const LONG = 30;
 const BAR = 14;
+const UPRIGHT = 6;
 /** The net of a map or of a chart has more lines than any form. */
 const MOST_RULES = 150;
 
@@ -44,7 +45,9 @@ export function withLooks(
         .flatMap(({ blocks }) => blocks.map((own) => withFill(own, ground, page)));
     }),
   }));
-  const rules = [...rulesIn(ground), ...barsIn(ground, texts)].map(ruleOf);
+  const rules = [...rulesIn(ground), ...barsIn(ground, texts), ...uprightBarsIn(ground, texts)].map(
+    ruleOf,
+  );
   const first: Omit<Section, 'blocks'> = { columns: 1, direction };
   const all: LooseSection[] = looked.length === 0 ? [{ ...first, blocks: [] }] : looked;
   if (rules.length <= MOST_RULES)
@@ -162,6 +165,36 @@ function rulesIn(ground: Ground): DrawnLine[] {
   return out.filter(({ isAcross, from, to }) => to - from >= (isAcross ? LONG : LONG / 2));
 }
 
+/** A thick line that stands upright beside a text. It can have a piece for each line of that. */
+function uprightBarsIn(ground: Ground, texts: readonly Box[]): DrawnLine[] {
+  const out: DrawnLine[] = [];
+  const slim = ground.fills.filter(
+    ({ box, colour }) => box[2] - box[0] <= UPRIGHT && box[3] > box[1] && colour !== 'ffffff',
+  );
+  for (const { box, colour } of slim.toSorted((a, b) => a.box[1] - b.box[1])) {
+    const [left, top, right, bottom] = box;
+    const [at, width] = [(left + right) / 2, round(right - left)];
+    const nth = out.findLastIndex(
+      (one) =>
+        Math.abs(one.at - at) < 0.6 &&
+        Math.abs(one.width - width) < 0.6 &&
+        one.colour === colour &&
+        top <= one.to + 3,
+    );
+    const last = out[nth];
+    if (last === undefined) out.push({ isAcross: false, at, from: top, to: bottom, width, colour });
+    else out[nth] = { ...last, to: Math.max(last.to, bottom) };
+  }
+  return out.filter(({ at, from, to, width }) => {
+    const box: Box = [at - width / 2, from, at + width / 2, to];
+    const hasText = texts.some(
+      ([left, above, right, below]) =>
+        left < box[2] && right > box[0] && (above + below) / 2 > from && (above + below) / 2 < to,
+    );
+    return to - from >= Math.max(LONG / 2, width * 4) && !hasText && !ground.isInTable(box);
+  });
+}
+
 /** A low shade without any letter on it is a thick line. */
 function barsIn(ground: Ground, texts: readonly Box[]): DrawnLine[] {
   return ground.fills.flatMap(({ box: [left, top, right, bottom], colour }): DrawnLine[] => {
@@ -188,9 +221,27 @@ function barsIn(ground: Ground, texts: readonly Box[]): DrawnLine[] {
   });
 }
 
+/** Before the text that it stands beside: the nearest one, and the first of those that are as near. */
+function insertBeside(sections: LooseSection[], rule: Rule): boolean {
+  const [left, top, right, bottom] = rule.box;
+  let best: { readonly nth: number; readonly at: number; readonly far: number } | undefined;
+  for (const [nth, { blocks }] of sections.entries())
+    for (const [at, block] of blocks.entries()) {
+      const box = block.kind === 'rule' ? undefined : placeOf(block);
+      if (box === undefined || box[1] > bottom - 2 || box[3] < top + 2) continue;
+      const far = Math.max(0, box[0] - right, left - box[2]);
+      if (best === undefined || far < best.far - 1) best = { nth, at, far };
+    }
+  const own = best === undefined ? undefined : sections[best.nth];
+  if (best === undefined || own === undefined) return false;
+  sections[best.nth] = { ...own, blocks: own.blocks.toSpliced(best.at, 0, rule) };
+  return true;
+}
+
 /** Before the first block below it that stands in the same part of the page. */
 function insertRule(sections: LooseSection[], rule: Rule): void {
-  const [left, y, right] = rule.box;
+  const [left, y, right, end] = rule.box;
+  if (end - y > right - left && insertBeside(sections, rule)) return;
   for (const [nth, section] of sections.entries()) {
     const at = section.blocks.findIndex((block) => {
       const box = placeOf(block);
