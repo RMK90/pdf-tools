@@ -290,7 +290,10 @@ export class Flow {
     const wide = runs.reduce((sum, run) => sum + fonts.widthOf(run), 0) * (fit / 100) * 1.01;
     const isLine = layout.lines === 1 && layout.tabs.length === 0 && !('label' in block);
     // Letters that stay too wide run on over the side, and make no second line. A shade keeps its width.
-    const over = isLine ? Math.max(0, wide - (width - place.first)) : 0;
+    // The number of a page gets longer than it is here.
+    const count = layout.lines === 1 ? runs.find((run) => run.field !== undefined) : undefined;
+    const digits = count === undefined ? 0 : fonts.widthOf(count, '000');
+    const over = (isLine ? Math.max(0, wide - (width - place.first)) : 0) + digits;
     return { xml, less: over > 0 ? -over : isFramed ? 0 : lines.narrower };
   }
 

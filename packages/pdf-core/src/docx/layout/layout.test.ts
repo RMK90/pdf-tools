@@ -296,6 +296,24 @@ describe('headers and footers', () => {
     expect(checkDocx(bytes, without)).toEqual([{ page: 3, missing: 0, added: 7, wrongNumbers: 0 }]);
   });
 
+  test('a number at the side has room for more digits than it has on its first page', () => {
+    const [side] = says('footer', 800, 'Report\t', PAGE).blocks;
+    if (side?.kind !== 'paragraph') throw new Error('No paragraph');
+    const box: Box = [COLUMN[0], 800, COLUMN[2], 812];
+    const tabs = [{ at: 445, align: 'start' as const }];
+    const own: Furniture = {
+      ...{ why: 'footer', box },
+      blocks: [at(side, 800, { box, tabs })],
+    };
+    const made = filesOf(
+      documentOf([page(0, [at(en.says('One'), 90)], { footer: 0 })], {
+        furniture: new Map([[0, own]]),
+      }),
+    );
+    const xml = ['1', '2', '3'].map((number) => made(`word/footer${number}.xml`)).join('');
+    expect(Number(/<w:ind [^>]*w:right="(-?\d+)"/.exec(xml)?.[1])).toBeLessThan(-200);
+  });
+
   test('pages with an even number can have their own', () => {
     const turns = documentOf(
       [0, 1, 2, 3].map((number) =>
