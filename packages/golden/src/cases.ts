@@ -333,7 +333,7 @@ export const goldenCases: readonly GoldenCase[] = [
     }),
   ),
   // How the pages look, too: headers and footers, places, shades and lines of tables, fonts.
-  ...(['letter', 'letter-arabic', 'benefits', 'paper'] as const).map((name): GoldenCase => ({
+  ...(['letter', 'letter-arabic', 'bill', 'benefits', 'paper'] as const).map((name): GoldenCase => ({
     name: `blocks-layout-${name}`,
     operation: { type: 'blocks', keepsLayout: true },
     inputs: () => [{ bytes: layouts[name]() }],
@@ -350,7 +350,7 @@ export const goldenCases: readonly GoldenCase[] = [
     inputs: inputs([name]),
   })),
   // The same with the look of the pages: every word on its page, none lost and none twice.
-  ...(['letter', 'letter-arabic', 'benefits', 'paper'] as const).map((name): GoldenCase => ({
+  ...(['letter', 'letter-arabic', 'bill', 'benefits', 'paper'] as const).map((name): GoldenCase => ({
     name: `word-layout-${name}`,
     operation: { type: 'word', keepsLayout: true },
     inputs: () => [{ bytes: layouts[name]() }],

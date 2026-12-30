@@ -76,7 +76,7 @@ test('of a long file, forty pages from the first to the last are looked at', () 
 
 test('the made files are what they say', () => {
   const counts = Object.values(layouts).map((make) => pagesOf(make()).count);
-  expect(counts).toEqual([5, 2, 2, 2]);
+  expect(counts).toEqual([5, 2, 2, 2, 2]);
   const [first, second] = pagesOf(layouts.benefits()).pages;
   expect(first?.pictures).toHaveLength(1);
   expect(second?.pictures).toHaveLength(1);

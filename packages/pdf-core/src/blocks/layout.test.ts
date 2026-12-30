@@ -81,6 +81,21 @@ describe('the layout of a file', () => {
     expect(tables.some(({ layout }) => layout?.continues === 'table')).toBe(true);
   });
 
+  test('a bill: what nobody can draw in Word is a picture, once, and its text stays text', () => {
+    const document = read(layouts.bill());
+    // The mark of both pages, the boxes to tick, and the bars.
+    expect(document.pictures.size).toBe(3);
+    const header = document.furniture?.get(document.pages[0]?.layout?.header ?? -1);
+    const [mark] = header?.blocks.filter((block) => block.kind === 'picture') ?? [];
+    expect(mark).toMatchObject({ stands: 'behind' });
+    expect(mark?.box.map(Math.round)).toEqual([64, 34, 104, 74]);
+    const texts = document.pages.map(({ sections }) =>
+      sections.flatMap(({ blocks }) => blocks.map(textOfBlock)).join('\n'),
+    );
+    expect(texts[0]).toContain('Paid with a card');
+    expect(texts[1]).toMatch(/81[^]*July.*October/);
+  });
+
   test('keeps the same words as without it', () => {
     for (const make of [
       ...Object.values(layouts),
