@@ -48,7 +48,7 @@ const areEven = (sizes: readonly number[]) =>
 
 const sizesIn = ({ blocks }: Cell): number[] =>
   blocks.flatMap((block) => {
-    if (block.kind === 'picture') return [];
+    if (block.kind === 'picture' || block.kind === 'rule') return [];
     const all = block.kind === 'list' ? block.items : [block];
     return all.flatMap(({ runs }) =>
       runs.filter(({ text }) => text.trim() !== '').map(({ size }) => size),

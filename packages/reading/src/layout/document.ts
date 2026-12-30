@@ -201,6 +201,7 @@ function inArabic(block: Block): Block {
         ),
       };
     case 'picture':
+    case 'rule':
       return block;
   }
 }

@@ -10,6 +10,48 @@ export interface DocumentBlocks {
   readonly pages: readonly PageBlocks[];
   /** The pictures that blocks name, by their number. The same picture stands here once. */
   readonly pictures: ReadonlyMap<number, Picture>;
+  /** Only with the layout, see "PageLayout". The fonts that runs name, by their number. */
+  readonly fonts?: ReadonlyMap<number, FontFacts>;
+  /** Only with the layout. The headers and footers that pages name. The same one stands here once. */
+  readonly furniture?: ReadonlyMap<number, Furniture>;
+}
+
+/**
+ * The layout is what a reader gives only when it is asked for it, and a writer uses only when it keeps it:
+ * every "layout", "look", "font" and "field" below, and the blocks "rule". Without it a document is as it
+ * always was. All lengths are in points on the page as it shows. "Start" is the side at which the text
+ * around it begins: the right one in Arabic.
+ */
+export interface PageLayout {
+  /** Around everything on the page but its header, its footer and what stands in the margin. */
+  readonly content: Box;
+  /** Their numbers in "furniture". They are then not in "leftOut". */
+  readonly header?: number;
+  readonly footer?: number;
+  /** A first page, of the file or of a part of it, whose header or footer differs from those that follow. */
+  readonly isFirstOfItsKind?: true;
+  /** What the page calls itself, if a header or footer says it. */
+  readonly number?: {
+    readonly value: number;
+    readonly style: 'decimal' | 'arabic-indic' | 'i' | 'I';
+  };
+}
+
+/** A header or a footer, as it stands on the first page that has it. */
+export interface Furniture {
+  readonly why: 'header' | 'footer';
+  readonly box: Box;
+  /** Its text, its pictures and its lines. Runs with "field" are written anew on every page. */
+  readonly blocks: readonly Exclude<Block, List>[];
+}
+
+export interface FontFacts {
+  /** As the file names it, without the sign of a part of a font: "ArialMT", "TimesNewRomanPS-BoldMT". */
+  readonly name: string;
+  readonly isSerif: boolean;
+  readonly isMono: boolean;
+  /** How far each letter that the file draws with it moves on, as a share of the size. */
+  readonly widths: ReadonlyMap<string, number>;
 }
 
 export interface PageBlocks {
@@ -26,6 +68,7 @@ export interface PageBlocks {
   readonly leftOut: readonly LeftOut[];
   /** What a person should be told about this page. */
   readonly notes: readonly PageNote[];
+  readonly layout?: PageLayout;
 }
 
 export interface LeftOut {
@@ -50,9 +93,11 @@ export interface Section {
   readonly direction: Direction;
   /** In the order in which they are read, one column after the other. */
   readonly blocks: readonly Block[];
+  /** Only with the layout: where each column stands, in the order in which they are read. */
+  readonly places?: readonly Box[];
 }
 
-export type Block = Heading | Paragraph | List | Table | PictureBlock;
+export type Block = Heading | Paragraph | List | Table | PictureBlock | Rule;
 
 export interface Run {
   /**
@@ -67,6 +112,11 @@ export interface Run {
   readonly isItalic: boolean;
   /** Six digits as in "1f4e79". */
   readonly colour: string;
+  readonly isUnderlined?: true;
+  /** Its number in "fonts". */
+  readonly font?: number;
+  /** In a header or footer: the number of the page, or how many pages there are. The text is that of the page it was read on. */
+  readonly field?: 'page' | 'pages';
 }
 
 interface Text {
@@ -74,6 +124,51 @@ interface Text {
   readonly direction: Direction;
   readonly align: 'start' | 'center' | 'end' | 'justify';
   readonly runs: readonly Run[];
+  readonly layout?: TextLayout;
+}
+
+/** Where a paragraph stands in its column or its cell. */
+export interface TextLayout {
+  readonly box: Box;
+  /** From the sides of the column, or of the cell within its padding. */
+  readonly indentStart: number;
+  readonly indentEnd: number;
+  /** How much further in the first line begins. Less than 0 where it hangs out, as the label of an item does. */
+  readonly firstLine: number;
+  /** The room above it that nothing else accounts for. The one below is that of the next block, but at the end. */
+  readonly before: number;
+  readonly after: number;
+  /** From one baseline to the next. With one line, what its font asks for. */
+  readonly lineHeight: number;
+  readonly lines: number;
+  /** One for each tab in its runs, where the text after it stands, from the start of the column. */
+  readonly tabs: readonly TabStop[];
+  /** The shade behind it, and the lines around it, if it is no table. */
+  readonly fill?: string;
+  readonly borders?: Borders;
+}
+
+export interface TabStop {
+  readonly at: number;
+  readonly align: 'start' | 'center' | 'end';
+  /** What fills the room before it: the dots of a table of contents, the line that a name is written on. */
+  readonly leader?: '.' | '_' | '-';
+}
+
+export interface Border {
+  readonly width: number;
+  readonly colour: string;
+  readonly style: 'solid' | 'dashed' | 'dotted' | 'double';
+}
+/** A side without a line is undefined. */
+export type Borders = Readonly<Record<'top' | 'bottom' | 'start' | 'end', Border | undefined>>;
+
+/** A line that is drawn by itself, over or under text, and belongs to no table. */
+export interface Rule {
+  readonly kind: 'rule';
+  readonly box: Box;
+  readonly width: number;
+  readonly colour: string;
 }
 
 export interface Heading extends Text {
@@ -100,6 +195,8 @@ export interface ListItem extends Text {
   readonly label: string;
   /** Of a numbered item the kind of its number and its value. Undefined for a sign such as "•". */
   readonly number?: ItemNumber;
+  /** Only with the layout: how the label looks, if otherwise than the text. Its text is the label. */
+  readonly labelRun?: Run;
 }
 
 export interface ItemNumber {
@@ -118,13 +215,34 @@ export interface Table {
   readonly rows: readonly (readonly Cell[])[];
   /** So many rows at the top are the head. */
   readonly headRows: number;
+  readonly layout?: TableLayout;
+}
+
+export interface TableLayout {
+  readonly box: Box;
+  /** Of every row, from the line above it to the line below it. */
+  readonly rowHeights: readonly number[];
+  /** The room above it, as for a paragraph. */
+  readonly before?: number;
+  /** It goes on from the last table of the page before: "row" when a row does, whose cells go on too. */
+  readonly continues?: 'table' | 'row';
 }
 
 export interface Cell {
   readonly columnSpan: number;
   readonly rowSpan: number;
   /** No table in a table. */
-  readonly blocks: readonly (Heading | Paragraph | List | PictureBlock)[];
+  readonly blocks: readonly (Heading | Paragraph | List | PictureBlock | Rule)[];
+  readonly look?: CellLook;
+}
+
+export interface CellLook {
+  /** Undefined where the page shows through. */
+  readonly fill?: string;
+  readonly borders: Borders;
+  /** From the side of the cell to its text. */
+  readonly padding: Readonly<Record<'top' | 'bottom' | 'start' | 'end', number>>;
+  readonly vertical: 'top' | 'middle' | 'bottom';
 }
 
 export interface PictureBlock {
@@ -135,6 +253,11 @@ export interface PictureBlock {
   readonly box: Box;
   /** What the file says it shows, if it does. */
   readonly description?: string;
+  /**
+   * Only with the layout. "line": by itself, or in a line of text. "beside": text runs past its side.
+   * "behind": text stands on it.
+   */
+  readonly stands?: 'line' | 'beside' | 'behind';
 }
 
 export interface Picture {
@@ -158,6 +281,7 @@ export function textOfBlock(block: Block): string {
         .map((cells) => cells.map(({ blocks }) => blocks.map(textOfBlock).join('\n')).join('\t'))
         .join('\n');
     case 'picture':
+    case 'rule':
       return '';
   }
 }
@@ -165,26 +289,54 @@ export function textOfBlock(block: Block): string {
 const textOfRuns = ({ runs }: Text): string => runs.map(({ text }) => text).join('');
 
 /** What breaks this contract, in words for a developer. None of it quotes the text. */
-export function blocksProblems({ pages, pictures }: DocumentBlocks): string[] {
+export function blocksProblems({ pages, pictures, fonts, furniture }: DocumentBlocks): string[] {
   const problems: string[] = [];
-  const checkText = (at: string, { runs }: Text) => {
+  const checkColour = (at: string, colour: string | undefined) => {
+    if (colour !== undefined && !isColour(colour)) problems.push(`${at}: colour`);
+  };
+  const checkBorders = (at: string, borders: Borders | undefined) => {
+    for (const side of ['top', 'bottom', 'start', 'end'] as const) {
+      const border = borders?.[side];
+      if (border !== undefined && !(border.width > 0)) problems.push(`${at}: border`);
+      checkColour(at, border?.colour);
+    }
+  };
+  const checkLayout = (at: string, runs: readonly Run[], layout: TextLayout) => {
+    const { box, indentStart, indentEnd, firstLine, before, after, lineHeight, lines } = layout;
+    const lengths = [indentStart, indentEnd, firstLine, before, after, lineHeight];
+    if (!isBox(box) || !lengths.every(Number.isFinite) || lineHeight <= 0 || lines < 1)
+      problems.push(`${at}: layout`);
+    const wanted = runs.reduce((sum, { text }) => sum + text.split('\t').length - 1, 0);
+    const isRising = layout.tabs.every(
+      (stop, nth) => stop.at > (layout.tabs[nth - 1]?.at ?? -Infinity),
+    );
+    if (layout.tabs.length !== wanted || !isRising) problems.push(`${at}: tabs`);
+    checkColour(at, layout.fill);
+    checkBorders(at, layout.borders);
+  };
+  const checkText = (at: string, { runs, layout }: Text, isFurniture: boolean) => {
+    if (layout !== undefined) checkLayout(at, runs, layout);
     if (runs.length === 0) problems.push(`${at}: no text`);
     for (const [index, run] of runs.entries()) {
       const own = `${at}, run ${String(index)}`;
       if (run.text === '') problems.push(`${own}: empty`);
       if (!(run.size > 0)) problems.push(`${own}: size`);
-      if (!/^[0-9a-f]{6}$/.test(run.colour)) problems.push(`${own}: colour`);
+      checkColour(own, run.colour);
+      if (run.font !== undefined && fonts?.has(run.font) !== true)
+        problems.push(`${own}: no such font`);
+      if (run.field !== undefined && !isFurniture)
+        problems.push(`${own}: a field outside of a header`);
       const wrong = directionProblem(run);
       if (wrong !== undefined) problems.push(`${own}: ${wrong}`);
     }
   };
-  const checkBlock = (at: string, block: Block) => {
-    if (block.kind === 'heading' || block.kind === 'paragraph') checkText(at, block);
+  const checkBlock = (at: string, block: Block, isFurniture = false) => {
+    if (block.kind === 'heading' || block.kind === 'paragraph') checkText(at, block, isFurniture);
     if (block.kind === 'list') {
       if (block.items.length === 0) problems.push(`${at}: no items`);
       for (const [index, item] of block.items.entries()) {
         const own = `${at}, item ${String(index)}`;
-        checkText(own, item);
+        checkText(own, item, isFurniture);
         if (item.label === '') problems.push(`${own}: label`);
         if (!Number.isInteger(item.depth) || item.depth < 0) problems.push(`${own}: depth`);
       }
@@ -193,9 +345,22 @@ export function blocksProblems({ pages, pictures }: DocumentBlocks): string[] {
       if (!pictures.has(block.picture)) problems.push(`${at}: no such picture`);
       if (!isBox(block.box)) problems.push(`${at}: box`);
     }
-    if (block.kind === 'table') checkTable(at, block);
+    if (block.kind === 'rule') {
+      if (!isBox(block.box) || !(block.width > 0)) problems.push(`${at}: box`);
+      checkColour(at, block.colour);
+    }
+    if (block.kind === 'table') checkTable(at, block, isFurniture);
   };
-  const checkTable = (at: string, { columns, rows, headRows }: Table) => {
+  const checkTable = (
+    at: string,
+    { columns, rows, headRows, layout }: Table,
+    isFurniture: boolean,
+  ) => {
+    if (
+      layout !== undefined &&
+      (layout.rowHeights.length !== rows.length || !layout.rowHeights.every((high) => high > 0))
+    )
+      problems.push(`${at}: row heights`);
     const sum = columns.reduce((all, share) => all + share, 0);
     if (columns.length === 0 || Math.abs(sum - 1) > 0.001) problems.push(`${at}: columns`);
     if (rows.length === 0 || headRows > rows.length) problems.push(`${at}: rows`);
@@ -205,7 +370,9 @@ export function blocksProblems({ pages, pictures }: DocumentBlocks): string[] {
       const own = `${at}, row ${String(index)}`;
       const taken = covered.map((left) => left > 0);
       for (const [place, left] of covered.entries()) covered[place] = Math.max(0, left - 1);
-      for (const { columnSpan, rowSpan, blocks } of cells) {
+      for (const { columnSpan, rowSpan, blocks, look } of cells) {
+        checkColour(own, look?.fill);
+        checkBorders(own, look?.borders);
         const first = taken.indexOf(false);
         const places = Array.from({ length: columnSpan }, (_, more) => first + more);
         if (
@@ -220,20 +387,31 @@ export function blocksProblems({ pages, pictures }: DocumentBlocks): string[] {
           covered[one] = rowSpan - 1;
         }
         for (const [nth, block] of blocks.entries())
-          checkBlock(`${own}, block ${String(nth)}`, block);
+          checkBlock(`${own}, block ${String(nth)}`, block, isFurniture);
       }
       if (taken.slice(0, columns.length).includes(false)) problems.push(`${own}: a gap`);
     }
   };
-  for (const [index, { page, width, height, sections }] of pages.entries()) {
+  for (const [index, { page, width, height, sections, layout }] of pages.entries()) {
     const at = `page ${String(index)}`;
     if (page !== index) problems.push(`${at}: number`);
     if (!(width > 0 && height > 0)) problems.push(`${at}: size`);
+    if (layout !== undefined && !isBox(layout.content)) problems.push(`${at}: content`);
+    for (const why of ['header', 'footer'] as const) {
+      const number = layout?.[why];
+      if (number !== undefined && furniture?.get(number)?.why !== why)
+        problems.push(`${at}: no such ${why}`);
+    }
     for (const [part, { columns, blocks }] of sections.entries()) {
       if (!Number.isInteger(columns) || columns < 1) problems.push(`${at}: columns`);
       for (const [nth, block] of blocks.entries())
         checkBlock(`${at}, section ${String(part)}, block ${String(nth)}`, block);
     }
   }
+  for (const [number, { why, blocks }] of furniture ?? [])
+    for (const [nth, block] of blocks.entries())
+      checkBlock(`${why} ${String(number)}, block ${String(nth)}`, block, true);
   return problems;
 }
+
+const isColour = (colour: string) => /^[0-9a-f]{6}$/.test(colour);

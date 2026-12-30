@@ -1,0 +1,297 @@
+import * as mupdf from 'mupdf';
+import { planRepair, writeTables } from '../../packages/pdf-core/src/repair-arabic/plan.ts';
+import { writeTable } from '../../packages/pdf-core/src/repair-arabic/table.ts';
+import { namedLettersOf } from '../../packages/pdf-core/src/text/letters.ts';
+import { readPage, type Box } from '../../packages/reading/src/index.ts';
+
+/**
+ * How alike a page of a PDF is to the same page of the PDF that Word makes of our Word file
+ * (docs/tools/pdf-to-word.md, "How alike the pages are"). A yardstick for the layout and no proof.
+ */
+export interface Seen {
+  readonly width: number;
+  readonly height: number;
+  readonly words: readonly SeenWord[];
+  /** Filled areas that are not white. */
+  readonly shades: readonly Box[];
+  /** Drawn lines, those around a cell too. */
+  readonly rules: readonly Box[];
+  readonly pictures: readonly Box[];
+  /** How dark each field of the page is, from 0 to 1. */
+  readonly ink: Fields;
+}
+
+export interface SeenWord {
+  readonly text: string;
+  readonly box: Box;
+  readonly size: number;
+  readonly isBold: boolean;
+  readonly isSerif: boolean;
+  readonly colour: string;
+}
+
+/** Each from 0 to 1. Undefined where neither page has any such thing. */
+export interface Alike {
+  /** Of the ink that either page has, how much both have at the same place, in fields of 6 points. */
+  readonly picture: number;
+  /** Words that both pages have, as a share of those of both. */
+  readonly words: number;
+  /** Words of the PDF in its upper and lower tenth that Word has there, too: headers and footers. */
+  readonly edges?: number;
+  /** Of the words that both have: how many stand within 12 points of their place. */
+  readonly places?: number;
+  /** How many have their size, give or take a tenth, and so on for the others. */
+  readonly sizes?: number;
+  readonly bold?: number;
+  readonly serifs?: number;
+  readonly colours?: number;
+  /** The area that both cover, as a share of the area that either covers. */
+  readonly shades?: number;
+  readonly rules?: number;
+  readonly pictures?: number;
+}
+
+/** Fields of six points, row after row. */
+interface Fields {
+  readonly across: number;
+  readonly values: Float32Array;
+}
+const FIELD = 6;
+const NEAR = 12;
+const EDGE = 0.1;
+
+export function inkOf(
+  width: number,
+  height: number,
+  darkness: (x: number, y: number) => number,
+): Fields {
+  const [across, down] = [Math.ceil(width / FIELD), Math.ceil(height / FIELD)];
+  const values = new Float32Array(across * down);
+  for (let y = 0; y < Math.floor(height); y++)
+    for (let x = 0; x < Math.floor(width); x++) {
+      const at = Math.floor(y / FIELD) * across + Math.floor(x / FIELD);
+      values[at] = (values[at] ?? 0) + darkness(x, y) / FIELD ** 2;
+    }
+  return { across, values };
+}
+
+/** Which fields these boxes touch. A line covers those that it runs through. */
+function covered(boxes: readonly Box[], { width, height }: Seen): Fields {
+  const [across, down] = [Math.ceil(width / FIELD), Math.ceil(height / FIELD)];
+  const values = new Float32Array(across * down);
+  const within = (value: number, most: number) => Math.min(most - 1, Math.max(0, value));
+  for (const [left, top, right, bottom] of boxes)
+    for (
+      let y = within(Math.floor(top / FIELD), down);
+      y <= within(Math.floor(bottom / FIELD), down);
+      y++
+    )
+      for (
+        let x = within(Math.floor(left / FIELD), across);
+        x <= within(Math.floor(right / FIELD), across);
+        x++
+      )
+        values[y * across + x] = 1;
+  return { across, values };
+}
+
+/** What both have, as a share of what either has. Undefined if there is nothing. */
+function inCommon(one: Fields, other: Fields): number | undefined {
+  let [both, either] = [0, 0];
+  const across = Math.max(one.across, other.across);
+  const down = Math.max(one.values.length / one.across, other.values.length / other.across);
+  const at = ({ across: own, values }: Fields, x: number, y: number) =>
+    x < own ? (values[y * own + x] ?? 0) : 0;
+  for (let y = 0; y < down; y++)
+    for (let x = 0; x < across; x++) {
+      const [a, b] = [at(one, x, y), at(other, x, y)];
+      both += Math.min(a, b);
+      either += Math.max(a, b);
+    }
+  return either < 0.01 ? undefined : both / either;
+}
+
+const middle = ([left, top, right, bottom]: Box) =>
+  [(left + right) / 2, (top + bottom) / 2] as const;
+
+/** The words of the first page, each with the nearest of the same words on the second. */
+function pairs(
+  one: readonly SeenWord[],
+  other: readonly SeenWord[],
+): (readonly [SeenWord, SeenWord])[] {
+  const left = Map.groupBy(other, ({ text }) => text);
+  return one.flatMap((word) => {
+    const same = left.get(word.text) ?? [];
+    const [x, y] = middle(word.box);
+    const far = same.map(({ box }) => {
+      const [ownX, ownY] = middle(box);
+      return Math.hypot(ownX - x, ownY - y);
+    });
+    const [found] = same.splice(far.indexOf(Math.min(...far)), 1);
+    return found === undefined ? [] : [[word, found] as const];
+  });
+}
+
+const parts = (colour: string) =>
+  [0, 2, 4].map((at) => Number.parseInt(colour.slice(at, at + 2), 16));
+const isSameColour = (one: string, other: string) =>
+  parts(one).every((part, at) => Math.abs(part - (parts(other)[at] ?? 0)) < 40);
+
+export function alike(pdf: Seen, word: Seen): Alike {
+  const both = pairs(pdf.words, word.words);
+  const share = (isRight: (one: SeenWord, other: SeenWord) => boolean) =>
+    both.length === 0 ? undefined : both.filter((pair) => isRight(...pair)).length / both.length;
+  const atEdge = ({ words, height }: Seen) =>
+    words.filter(
+      ({ box: [, top, , bottom] }) => bottom < height * EDGE || top > height * (1 - EDGE),
+    );
+  const edge = atEdge(pdf);
+  const area = (of: 'shades' | 'rules' | 'pictures') =>
+    inCommon(covered(pdf[of], pdf), covered(word[of], word));
+  const all: Record<keyof Alike, number | undefined> = {
+    picture: inCommon(pdf.ink, word.ink) ?? 1,
+    words:
+      pdf.words.length + word.words.length === 0
+        ? 1
+        : (2 * both.length) / (pdf.words.length + word.words.length),
+    edges: edge.length === 0 ? undefined : pairs(edge, atEdge(word)).length / edge.length,
+    places: share((one, other) => {
+      const [[x, y], [ownX, ownY]] = [middle(one.box), middle(other.box)];
+      return Math.hypot(ownX - x, ownY - y) <= NEAR;
+    }),
+    sizes: share((one, other) => Math.abs(one.size - other.size) <= one.size * 0.1),
+    bold: share((one, other) => one.isBold === other.isBold),
+    serifs: share((one, other) => one.isSerif === other.isSerif),
+    colours: share((one, other) => isSameColour(one.colour, other.colour)),
+    shades: area('shades'),
+    rules: area('rules'),
+    pictures: area('pictures'),
+  };
+  return Object.fromEntries(
+    Object.entries(all).filter(([, value]) => value !== undefined),
+  ) as unknown as Alike;
+}
+
+/** What a page that Word does not have at all is worth. */
+export const missing = (pdf: Seen): Alike =>
+  alike(pdf, { ...pdf, words: [], shades: [], rules: [], pictures: [], ink: inkOf(6, 6, () => 0) });
+
+export const kinds = [
+  ...['picture', 'words', 'edges', 'places', 'sizes', 'bold', 'serifs', 'colours'],
+  ...['shades', 'rules', 'pictures'],
+] as readonly (keyof Alike)[];
+
+export function meanOf(pages: readonly Alike[]): Partial<Record<keyof Alike, number>> {
+  return Object.fromEntries(
+    kinds.flatMap((kind) => {
+      const own = pages.flatMap((page) => page[kind] ?? []);
+      return own.length === 0 ? [] : [[kind, own.reduce((sum, one) => sum + one, 0) / own.length]];
+    }),
+  );
+}
+
+/** Marks over letters, and shapes instead of letters, make no other word. */
+const plain = (text: string) =>
+  text.normalize('NFKC').replace(/[\p{Mn}\u0640\u00AD\u200C-\u200F]/gu, '');
+
+/** The pages of a file. Arabic whose tables are wrong is repaired first, as the tool does it. */
+export function pagesOf(bytes: Uint8Array): Seen[] {
+  const document = mupdf.PDFDocument.openDocument(bytes, 'application/pdf').asPDF();
+  if (document === null) throw new Error('Not a PDF');
+  try {
+    const { fonts } = planRepair(mupdf, document, () => undefined);
+    if (fonts.length > 0)
+      writeTables(document, fonts, ({ after: table, size }) => writeTable(table, size));
+    return Array.from({ length: document.countPages() }, (_, at) => {
+      const page = document.loadPage(at) as mupdf.PDFPage;
+      try {
+        return seenOf(page);
+      } finally {
+        page.destroy();
+      }
+    });
+  } finally {
+    document.destroy();
+  }
+}
+
+function seenOf(page: mupdf.PDFPage): Seen {
+  const [left, top, right, bottom] = page.getBounds();
+  const [width, height] = [right - left, bottom - top];
+  const shades: Box[] = [];
+  const rules: Box[] = [];
+  const pictures: Box[] = [];
+  const letters: (Omit<SeenWord, 'text' | 'box'> & { x: number; y: number })[] = [];
+  const text = page.toStructuredText('preserve-whitespace,vectors,preserve-images');
+  try {
+    text.walk({
+      onChar(_letter, _origin, font, size, quad, colour) {
+        const xs = [quad[0], quad[2], quad[4], quad[6]];
+        const ys = [quad[1], quad[3], quad[5], quad[7]];
+        letters.push({
+          x: (Math.min(...xs) + Math.max(...xs)) / 2,
+          y: (Math.min(...ys) + Math.max(...ys)) / 2,
+          size,
+          isBold: font.isBold() || /bold|black|heavy/i.test(font.getName()),
+          isSerif: font.isSerif() || /times|serif|georgia|cambria/i.test(font.getName()),
+          colour: hex(colour),
+        });
+      },
+      onVector([x, y, toX, toY], _flags, colour) {
+        const box: Box = [x, y, toX, toY];
+        if (toX - x <= 2.5 || toY - y <= 2.5) rules.push(box);
+        else if (parts(hex(colour)).some((part) => part < 250)) shades.push(box);
+      },
+      onImageBlock(box, _transform, image) {
+        image.destroy();
+        if (box[2] - box[0] >= FIELD && box[3] - box[1] >= FIELD) pictures.push([...box]);
+      },
+    });
+  } finally {
+    text.destroy();
+  }
+  const near = Map.groupBy(letters, ({ x, y }) => fieldOf(x, y));
+  const words = readPage(namedLettersOf(mupdf, page))
+    .lines.flatMap(({ cells }) => cells.flat())
+    .flatMap(({ text: own, box }): SeenWord[] => {
+      const said = plain(own);
+      if (!/[\p{L}\p{N}]/u.test(said)) return [];
+      const [x, y] = middle(box);
+      const [first] = Array.from(
+        { length: 9 },
+        (_, at) =>
+          near.get(fieldOf(x + ((at % 3) - 1) * 8, y + (Math.floor(at / 3) - 1) * 8)) ?? [],
+      )
+        .flat()
+        .toSorted((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y));
+      const { size, isBold, isSerif, colour } = first ?? {
+        ...{ size: box[3] - box[1], isBold: false, isSerif: false, colour: '000000' },
+      };
+      return [{ text: said, box, size, isBold, isSerif, colour }];
+    });
+  const pixmap = page.toPixmap(mupdf.Matrix.identity, mupdf.ColorSpace.DeviceGray, false);
+  try {
+    const [stride, pixels] = [pixmap.getStride(), pixmap.getPixels()];
+    const ink = inkOf(
+      Math.min(width, pixmap.getWidth()),
+      Math.min(height, pixmap.getHeight()),
+      (x, y) => 1 - (pixels[y * stride + x] ?? 255) / 255,
+    );
+    return { width, height, words, shades, rules, pictures, ink };
+  } finally {
+    pixmap.destroy();
+  }
+}
+const fieldOf = (x: number, y: number) =>
+  `${String(Math.floor(x / 8))} ${String(Math.floor(y / 8))}`;
+
+function hex(colour: mupdf.Color): string {
+  const [red = 0, green = red, blue = red] = colour;
+  return [red, green, blue]
+    .map((part) =>
+      Math.round(Math.min(1, Math.max(0, part)) * 255)
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('');
+}
