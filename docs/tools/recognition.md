@@ -55,11 +55,13 @@ The Arabic data knows no Latin letters. It makes digits of them, and is often su
 - A number that both readers of digits see stays, also when the French data makes "so" of "50".
 - A digit is narrow. What was read as one in ٠ to ٩ and has more ink than a digit can have is none (`WIDEST` in `digits.ts`).
 - "12.5%" came out as "12.596". The sign is put back when the second reading has it.
+- Old print draws a 1 like an I, so "II,2" is left as the 11,2 that it was.
 - With a second language in Latin letters, that data does this work in place of the French.
+- **English beside Arabic is no longer worth it for a few Latin words**: on the same pages it reads about as many of them, and turns other Arabic words and numbers into letters. It is for pages that hold two languages.
 
 `node scripts/spikes/ocr/latin.mjs <folder>` counts it on 44 pages in 11 fonts, clean and as a poor scan, all with made-up text. **No Latin word becomes a number on the clean pages: it was nine of ten. On the poor ones about one in seventy still does**, mostly words of two or three letters such as "vs" and "ISO". Of words with letters and digits, such as "H1N1", 2% keep a wrong number on clean pages and 7% on poor ones.
 
-It costs some numbers in 0 to 9 on very poor pages, where the print has letters in place of digits. On the pages of the study many more became right than were lost. On the made photos three of 48 were lost and none won.
+It costs some numbers in 0 to 9 on very poor pages, where the print has letters in place of digits. On the pages of the study many more became right than were lost. On the made photos numbers were lost: 8.3% are missing where it was 2.1%, and 22.0 where it was 18.9.
 
 ## Commas
 
@@ -77,8 +79,9 @@ In an Arabic line "2030-2021" is what the eye sees of a range typed as "2021-203
 | Right words and numbers, on the pages of the study. Needs the private folders, takes minutes | `node scripts/spikes/ocr/reader.mjs` |
 | Right numbers in ٠ to ٩, on pages kept apart. Needs the private folders | `node scripts/spikes/digits/judge.mjs judge` |
 | Latin words in Arabic pages, in 11 fonts. Needs free fonts, see the script | `node scripts/spikes/ocr/latin.mjs <folder> --fonts=<folder> --faults` |
+| Read the real Arabic scans, and make the page where a person marks each line | `node scripts/spikes/ocr/real.mjs <folder of scans> <folder for ocr.html>` |
 | Time of the reader of ٠ to ٩ on an emulated phone, alone on the computer. Needs the private folders | `node scripts/spikes/digits/time.mjs` |
 | Time and memory, in about a minute, alone on the computer | `node scripts/bench/recognise.ts` |
 | Record `fixtures/recognised/` again after a change of the reading | `node fixtures/recognised/make.ts`, then Prettier |
 
-Counted again in S41, with Latin words and commas: 7.6, 10.7 and 19.9% of words missing on clean, poor and made photo pages. Before it was 9.4, 12.1 and 20.6%. References for the study's Arabic pages were read by a model. The owner checked them on 29 December 2026: six are right, three were written anew (S40) and **wait for a second look**. Real Arabic scans: `scripts/spikes/ocr/real-scans.txt` lists them, and the owner has a page to check what was read on them. Still missing: phone photos. The "photos" of the study are made by a script.
+Counted again in S41, with Latin words and commas: 7.7, 10.7 and 19.9% of words missing on clean, poor and made photo pages. Before it was 9.4, 12.1 and 20.6%. References for the study's Arabic pages were read by a model. The owner checked them on 29 December 2026: six are right, three were written anew (S40) and **wait for a second look**. Real Arabic scans: `scripts/spikes/ocr/real-scans.txt` lists them, and the owner has a page to check what was read on them. Still missing: phone photos. The "photos" of the study are made by a script.

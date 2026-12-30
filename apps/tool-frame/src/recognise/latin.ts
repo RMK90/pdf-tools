@@ -142,6 +142,9 @@ function verdictOn(doubt: Doubt): 'latin' | 'no number' | 'as it is' {
       : letters > 1 && sure >= SURE;
     return isLatin ? 'latin' : 'as it is';
   }
+  // Old print draws a 1 like an I: "II,2" is 11,2.
+  const drawn = second.replaceAll(/[Il]/g, '1');
+  if (!LATIN.test(drawn) && digitsIn(drawn) === digitsIn(first)) return 'as it is';
   const signs = digits();
   const known = runsIn(signs);
   const isIn = (run: string, runs: readonly string[]) =>
@@ -171,6 +174,7 @@ function verdictOn(doubt: Doubt): 'latin' | 'no number' | 'as it is' {
   }
   // Poor print has one or two small letters in place of digits. The engine is sure of a number, or it is none.
   const isShared = runsIn(second).some((run) => digitsIn(first).includes(run));
+  if (group.length > 1) return 'as it is';
   return confidence >= SURE || isShared ? 'as it is' : letters > 1 ? 'latin' : 'no number';
 }
 

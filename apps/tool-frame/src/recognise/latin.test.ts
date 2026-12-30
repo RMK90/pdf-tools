@@ -64,9 +64,16 @@ describe('withLatinWords', () => {
     ['2)', 'Q 91', '(2'],
     ['ب35', 'ss 74', '35x'],
     ['2019.', '2019 88', '.2019'],
+    // Old print draws a 1 like an I.
+    ['11,2', 'II,2 90', '2'],
   ])('%s stays, since the reader of digits sees it too', (first, second, digits) => {
     const words = [book, word(first, 200, 260, 90)];
     expect(read(words, says(second), digits)).toEqual([['كتاب', first]]);
+  });
+
+  test('numbers side by side are not dropped for a letter or two that are unsure', () => {
+    const words = [book, word('74', 260, 280), word('-', 252, 257), word('116', 215, 248)];
+    expect(read(words, says('nw 40'), '7')).toEqual([['كتاب', '74', '-', '116']]);
   });
 
   test('digits that nobody else sees are taken out of a word of letters', () => {
