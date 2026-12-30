@@ -111,6 +111,7 @@ test('refuses the reader of scans on the public site, and every sentence about i
   const { choice, tickFirst } = toolContent['pdf-to-word']?.labels.fr.scans ?? {};
   const files = new Map([
     ['assets/words.js', JSON.stringify({ choice })],
+    ['assets/excel.js', JSON.stringify(toolContent['pdf-to-excel']?.labels.fr.scans)],
     ['fr/pdf-en-word/index.html', JSON.stringify({ tickFirst })],
     ['assets/reader.js', 'fetch(`/assets/fra.traineddata-1.gz`)'],
     ['assets/other.js', 'fetch(`/assets/worker.js`)'],
@@ -120,7 +121,9 @@ test('refuses the reader of scans on the public site, and every sentence about i
   const found = (config: SiteConfig, all = tools) =>
     checkBuild('tool', files, config, all).filter((one) => one.endsWith(problem('')));
   expect(found(production)).toEqual(
-    ['assets/words.js', 'fr/pdf-en-word/index.html', 'assets/reader.js'].map(problem),
+    ['assets/words.js', 'assets/excel.js', 'fr/pdf-en-word/index.html', 'assets/reader.js'].map(
+      problem,
+    ),
   );
   expect(found(config)).toEqual([]);
   // The reader alone may come first.

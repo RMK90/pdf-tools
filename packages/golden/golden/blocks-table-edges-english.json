@@ -1,0 +1,119 @@
+{
+  "encryption": null,
+  "metadata": {},
+  "outline": [],
+  "fields": [],
+  "attachments": [],
+  "pages": [
+    {
+      "label": "1",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "What the house on the hill costs for one week.\n\nItem\nDays\nEach\nSum\n\nHall\n5\n120.00\n600.00\n\nGarden\n2\n80.50\n161.00\n\nLess for members\n1\n150.25\n(150.25)\n\nMeals\n5\n48.10\n240.50\n\nTotal\n851.25\n\nPlease pay within 30 days after the end of your stay.",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    },
+    {
+      "label": "2",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "Sign\nKind\nWhat it is\nxx1\nnumber\na whole number\n000\nobject\npoints to a thing\n010\nnumber\npoints to one with decimals\n100\nstring\npoints to some text\n110\nyes, no,\none of a few words\nor nothing\n\nLoops\nTrees\nTime\ncube\n25\n27\n2.20\nmorph\n5\n8\n2.86\naccess-nbody\n8\n16\n4.19\nmath-cordic\n2\n4\n4.92",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    },
+    {
+      "label": "3",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "Region\n2025\n2026\n\nSummer\n\nWinter\n\nSummer\n\nWinter\n\nNorth\n1,210\n1,340\n1,225\n1,410\n\nSouth\n2,115\n1,980\n2,240\n2,035\n\nCoast\n3,020\n2,870\n3,105\n2,990\n\nRegion\n2025\n2026\n\nNorth\n1,210\n1,340\n1,225\n1,410\n\nSouth\n2,115\n1,980\n2,240\n2,035\n\nCoast\n3,020\n2,870\n3,105\n2,990",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    }
+  ],
+  "blocks": [
+    "page 1 | places",
+    "columns 1 | ltr",
+    "paragraph | ltr start | What the house on the hill costs for one week.",
+    "table | ltr | head 1 | 45 17 17 21",
+    "Item | Days | Each | Sum",
+    "Hall | 5 | 120.00 | 600.00",
+    "Garden | 2 | 80.50 | 161.00",
+    "Less for members | 1 | 150.25 | (150.25)",
+    "Meals | 5 | 48.10 | 240.50",
+    " |  | Total | 851.25",
+    "paragraph | ltr start | Please pay within 30 days after the end of your stay.",
+    "page 2 | places",
+    "columns 1 | ltr",
+    "table | ltr | head 1 | 12 33 55",
+    "Sign | Kind | What it is",
+    "xx1 | number | a whole number",
+    "000 | object | points to a thing",
+    "010 | number | points to one with decimals",
+    "100 | string | points to some text",
+    "110 | yes, no, or nothing | one of a few words",
+    "table | ltr | head 1 | 36 33 18 12",
+    " | Loops | Trees | Time",
+    "cube | 25 | 27 | 2.20",
+    "morph | 5 | 8 | 2.86",
+    "access-nbody | 8 | 16 | 4.19",
+    "math-cordic | 2 | 4 | 4.92",
+    "page 3 | tags",
+    "columns 1 | ltr",
+    "table | ltr | head 2 | 33 17 17 17 16",
+    "1x2 Region | 2x1 2025 | 2x1 2026",
+    "Summer | Winter | Summer | Winter",
+    "North | 1,210 | 1,340 | 1,225 | 1,410",
+    "South | 2,115 | 1,980 | 2,240 | 2,035",
+    "Coast | 3,020 | 2,870 | 3,105 | 2,990",
+    "table | ltr | head 1 | 42 17 17 17 6",
+    "Region | 2x1 2025 | 2x1 2026",
+    "North | 1,210 | 1,340 | 1,225 | 1,410",
+    "South | 2,115 | 1,980 | 2,240 | 2,035",
+    "Coast | 3,020 | 2,870 | 3,105 | 2,990"
+  ]
+}

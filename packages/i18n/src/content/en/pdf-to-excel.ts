@@ -7,7 +7,7 @@ export const pdfToExcel: LocalContent = {
       'Turn the tables of a PDF into an Excel file with real numbers, one sheet per table. Works with Arabic. Free, no sign-up, and nothing is uploaded.',
     h1: 'Convert the tables of a PDF to Excel',
     intro:
-      'Turn the tables of a PDF into an Excel file (.xlsx) you can calculate with. Each table gets its own sheet, named after its page. Before you start, you see on which pages tables were found.',
+      'Turn the tables of a PDF into an Excel file (.xlsx) you can calculate with. Each table gets its own sheet, named after its page, or you put them on one sheet. Before you start, you see on which pages tables were found.',
     howTo: [
       'Choose a PDF and see where its tables are.',
       'Click Convert to Excel.',
@@ -27,7 +27,7 @@ export const pdfToExcel: LocalContent = {
       {
         question: 'Why did some numbers and dates stay text?',
         answer:
-          '1.234 can be a thousand or a fraction, and 03/04/2026 can be March or April. If the table does not settle it, the cell stays text.',
+          '1.234 can be a thousand or a fraction, and 03/04/2026 March or April. If neither the table nor the file settles it, the cell stays text.',
       },
       {
         question: 'Can I convert a scanned PDF?',
@@ -72,10 +72,19 @@ export const pdfToExcel: LocalContent = {
           rows: 'Whole pages',
         },
       },
+      sheets: {
+        label: 'Sheets',
+        choices: {
+          each: 'One for each table',
+          one: 'Everything on one sheet',
+        },
+      },
     },
     says: {
       sheet: 'Page {page}',
+      allTables: 'Tables',
       willTables: 'Each table gets its own sheet.',
+      willOne: 'The tables go on one sheet, one below the other.',
       willRows: 'Each page gets a sheet, and each line a row.',
       looking: 'Looking for tables',
       tables: 'Tables were found here.',
@@ -98,7 +107,6 @@ export const pdfToExcel: LocalContent = {
       noTextTitle: 'There is no text to take',
       onlyScans: 'These pages are images. They have no text to take yet.',
       empty: 'There is no text on these pages.',
-      readFirst: 'To get the text out of images first, choose the file there again:',
       flattenFirst: 'To keep the answers, first make them part of the page:',
       sheets: {
         one: 'The file has {count} sheet.',
@@ -106,8 +114,13 @@ export const pdfToExcel: LocalContent = {
       },
       compared: 'The cells were compared with the PDF, page by page.',
       same: 'No page differs.',
-      differs: 'Something in the cells differs from the PDF. Compare these pages.',
+      differs: 'Something in the tables differs from the PDF, or is missing. Compare these pages.',
+      byFile:
+        '1,234 could mean two things here, and the rest of the file decided. Compare these pages.',
       shown: 'The page you see here is from your PDF.',
+    },
+    scans: {
+      readFirst: 'To get the text out of images first, choose the file there again:',
     },
   },
   variants: {},

@@ -9,16 +9,23 @@ import { wordPages, wordPdf } from './word.ts';
  */
 export const excelPages = { ...wordPages, first: 0, numbers: 6 } as const;
 
-export const excelPdf = ({ isArabic = false } = {}): Uint8Array<ArrayBuffer> =>
-  wordPdf({ isArabic, more: [numbersPdf(isArabic)] });
+export const excelPdf = ({
+  isArabic = false,
+  /** With numbers such as 1,403, of which only the other table says what they are. */
+  isOpen = false,
+} = {}): Uint8Array<ArrayBuffer> => wordPdf({ isArabic, more: [numbersPdf(isArabic, isOpen)] });
+
+const OPEN = ['1,403', '2,150', '3,127'];
 
 interface Words {
   readonly text: string;
+  readonly open: string;
   readonly money: readonly (readonly string[])[];
   readonly parts: readonly (readonly string[])[];
 }
 const english: Words = {
   text: 'What the library spent on its books and its rooms.',
+  open: 'Visitors',
   money: [
     ['Item', '2026', 'Change'],
     ['Books', '1,234.50', '12.5%'],
@@ -34,6 +41,7 @@ const english: Words = {
 };
 const arabic: Words = {
   text: 'ما أنفقته المكتبة على كتبها وقاعاتها.',
+  open: 'الزوار',
   money: [
     ['البند', '٢٠٢٦', 'التغير'],
     ['الكتب', '١٬٢٣٤٫٥٠', '12.5%'],
@@ -53,7 +61,7 @@ const [LEFT, RIGHT, HEIGHT, SIZE, ROW] = [60, 535, 842, 11, 24];
 /** A figure or a Latin word with its signs runs from the left, also in Arabic. */
 const runOf = (text: string): Run => ({ text, dir: /\p{Lo}/u.test(text) ? 'rtl' : 'ltr' });
 
-function numbersPdf(isArabic: boolean): Uint8Array<ArrayBuffer> {
+function numbersPdf(isArabic: boolean, isOpen: boolean): Uint8Array<ArrayBuffer> {
   const pdf = new PdfBuilder();
   const words = isArabic ? arabic : english;
   const glyphs: string[] = [];
@@ -86,7 +94,10 @@ function numbersPdf(isArabic: boolean): Uint8Array<ArrayBuffer> {
   };
   say(words.text, 100, 0);
   draw(words.money, 130);
-  draw(words.parts, 300);
+  draw(
+    isOpen ? words.parts.map((row, at) => row.with(3, OPEN[at - 1] ?? words.open)) : words.parts,
+    300,
+  );
   const fonts = `/F ${fontObject(pdf, glyphs, 'Synthetic')} /B ${fontObject(pdf, glyphs, 'Synthetic-Bold')}`;
   const stream = pdf.add('', Buffer.from(content.join('\n'), 'latin1'));
   pdf.setPages([

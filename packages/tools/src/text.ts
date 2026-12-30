@@ -58,7 +58,6 @@ export const pdfToExcel: ToolDefinition = {
   id: 'pdf-to-excel',
   tier: 1,
   phase: 2,
-  stagingOnly: true,
   slugs: slugsOf('pdf-to-excel'),
   group: 'convert',
   related: ['pdf-to-word', 'pdf-to-text', 'ocr', 'extract-pages', 'flatten'],
@@ -67,7 +66,12 @@ export const pdfToExcel: ToolDefinition = {
   before: ['flatten', 'ocr'],
   accepts: ['application/pdf'],
   multiFile: false,
-  options: z.strictObject({ what: z.enum(['tables', 'rows']).default('tables') }),
+  options: z.strictObject({
+    what: z.enum(['tables', 'rows']).default('tables'),
+    sheets: z.enum(['each', 'one']).default('each'),
+  }),
+  shownWhen: { sheets: { option: 'what', is: 'tables' } },
+  moreOptions: ['sheets'],
   limits: { maxBytes: 500_000_000 },
   run: {
     kind: 'browser',

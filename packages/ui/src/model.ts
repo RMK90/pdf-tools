@@ -459,6 +459,8 @@ export interface MadeExcel extends ExcelPages {
   readonly outcome: 'done';
   readonly what: 'tables' | 'rows';
   readonly sheets: number;
+  /** Where the rest of the file decided what numbers such as 1,234 are. */
+  readonly byFile: readonly number[];
   /** By the check of the finished file. */
   readonly differs: readonly number[];
 }

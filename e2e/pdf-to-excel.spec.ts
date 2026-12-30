@@ -169,6 +169,29 @@ for (const locale of toolLocales) {
     );
   });
 
+  test(`${locale}: puts the tables on one sheet, with the page above each @cross`, async ({
+    page,
+  }) => {
+    const { frame, ui } = await open(page, locale);
+    await chooseFiles(frame, [report]);
+    await expect(ui.looked).toBeVisible(WORK);
+    // Folded away, and gone where it says nothing: whole pages have a sheet each.
+    const one = frame.locator('input[value=one]');
+    await expect(one).toBeHidden();
+    await press(frame.locator('summary', { hasText: ui.t('options.more') }));
+    await one.check();
+    await expect(frame.getByText(ui.says('willOne'))).toBeVisible();
+    await press(ui.start);
+    await expect(ui.done).toBeFocused(WORK);
+    await expect(ui.side).toContainText(ui.says('sheets', { count: 1 }));
+    await expect(ui.side).toContainText(ui.says('same'));
+    const sheets = await sheetsIn(page, frame);
+    expect(sheets.map(({ name }) => name)).toEqual([ui.says('allTables')]);
+    expect(sheets[0]?.isFromRight).toBe(isArabic);
+    const second = ui.says('sheet', { page: String(excelPages.numbers + 1) });
+    expect(heldBy(sheets[0])).toEqual(expect.arrayContaining([second, 1234.5, '0071']));
+  });
+
   test(`${locale}: a file without a table gives its pages as rows`, async ({ page }) => {
     const { frame, ui } = await open(page, locale);
     await chooseFiles(frame, [pdfFile('plain.pdf', 3)]);
@@ -190,6 +213,18 @@ for (const locale of toolLocales) {
     await expect(frame.locator('[data-before=ocr]')).toHaveCount(hasReader ? 1 : 0);
   });
 }
+
+test('names the pages where the rest of the file decided what a number is', async ({ page }) => {
+  const { frame, ui } = await open(page);
+  await chooseFiles(frame, [pdfOf('open.pdf', excelPdf({ isOpen: true }))]);
+  await expect(ui.looked).toBeVisible(WORK);
+  await press(ui.start);
+  await expect(ui.done).toBeFocused(WORK);
+  await expect(ui.row('by-file').getByText(ui.says('byFile'))).toBeVisible();
+  await expect(ui.row('by-file')).toContainText(String(excelPages.numbers + 1));
+  const sheets = await sheetsIn(page, frame);
+  expect(heldBy(sheets[2])).toEqual(expect.arrayContaining(['Visitors', 1403, 2150, 3127]));
+});
 
 test('a start before the look is over says that there is no table, and offers the rows', async ({
   page,

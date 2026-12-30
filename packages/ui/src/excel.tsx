@@ -12,8 +12,12 @@ type Says = ReturnType<typeof createSays>;
 
 /** The parts of the tool that makes Excel files, see "excel-mode.ts". */
 export function excelMode(locale: Locale, labels: ToolLabels): ExcelMode {
-  const known = { labels, says: createSays(locale, labels.says) };
-  const { says } = known;
+  const known = {
+    labels,
+    says: createSays(locale, labels.says),
+    saysOfScans: labels.scans && createSays(locale, labels.scans),
+  };
+  const { says, saysOfScans } = known;
   return {
     Tool: (props) => <ExcelTool {...known} {...props} />,
     Result: (props) => <ExcelResult {...known} {...props} />,
@@ -23,11 +27,12 @@ export function excelMode(locale: Locale, labels: ToolLabels): ExcelMode {
       ) : (
         <>
           <p>{says(why === 'pictures' ? 'onlyScans' : 'empty')}</p>
-          {why === 'pictures' && <ReadFirst says={says} before={before} />}
+          {why === 'pictures' && <ReadFirst says={saysOfScans} before={before} />}
         </>
       ),
     titleOf: ({ why }) => says(why === 'tables' ? 'noTablesTitle' : 'noTextTitle'),
-    willSay: (options) => says(wantsRows(options) ? 'willRows' : 'willTables'),
+    willSay: (options) =>
+      says(wantsRows(options) ? 'willRows' : wantsOneSheet(options) ? 'willOne' : 'willTables'),
     isBlocked: (sight, options) =>
       hasNothingToEdit(sight) || (!wantsRows(options) && hasNoTable(sight)),
   };
@@ -36,18 +41,21 @@ export function excelMode(locale: Locale, labels: ToolLabels): ExcelMode {
 interface Known {
   readonly labels: ToolLabels;
   readonly says: Says;
+  /** Only on a site with the tool that reads text from images. */
+  readonly saysOfScans: Says | undefined;
 }
 
 const wantsRows = ({ what }: OptionValues) => what === 'rows';
+const wantsOneSheet = ({ sheets }: OptionValues) => sheets === 'one';
 const hasNoTable = (sight: ExcelLook | undefined) =>
   sight?.isDone === true && sight.tables.length === 0;
 
-/** The tool that reads text from images. A site without it shows no way to it. */
+/** The tool that reads text from images. A site without it shows no way to it, and has no sentence about it. */
 const READER = 'ocr';
 
-function ReadFirst({ says, before }: { readonly says: Says; readonly before: Before }) {
+function ReadFirst({ says, before }: { readonly says: Says | undefined; readonly before: Before }) {
   const reader = before.nameOf(READER);
-  return reader === undefined ? null : (
+  return reader === undefined || says === undefined ? null : (
     <Way
       says={says('readFirst')}
       name={reader}
@@ -60,9 +68,12 @@ function ReadFirst({ says, before }: { readonly says: Says; readonly before: Bef
 }
 
 /** The page beside the words, as for Word files. Only the way for scans is another one. */
-function useExcelPages(says: Says, props: Omit<PagesProps, 'scan'>) {
+function useExcelPages(
+  { says, saysOfScans }: Pick<Known, 'says' | 'saysOfScans'>,
+  props: Omit<PagesProps, 'scan'>,
+) {
   const { rowsOf, ...pages } = usePages({ ...props, scan: undefined });
-  const way = <ReadFirst says={says} before={props.before} />;
+  const way = <ReadFirst says={saysOfScans} before={props.before} />;
   /** What the file will not have. A page as rows has the words of whatever looked like a table. */
   const missingRows = (found: ExcelPages, isRows: boolean): WordRow[] => [
     ...(isRows ? [] : [{ name: 'unsure', text: says('unsure'), pages: found.unsure }]),
@@ -100,6 +111,7 @@ function AsRows(props: {
 
 function ExcelTool({
   says,
+  saysOfScans,
   sight,
   options,
   pages,
@@ -107,10 +119,13 @@ function ExcelTool({
   children,
   ...props
 }: Known & ComponentProps<ExcelMode['Tool']>) {
-  const { isBeside, view, list, missingRows } = useExcelPages(says, {
-    ...props,
-    shapes: pages.shapes,
-  });
+  const { isBeside, view, list, missingRows } = useExcelPages(
+    { says, saysOfScans },
+    {
+      ...props,
+      shapes: pages.shapes,
+    },
+  );
   const isDone = sight?.isDone === true;
   const isRows = wantsRows(options);
   const isEmpty = hasNothingToEdit(sight);
@@ -140,7 +155,7 @@ function ExcelTool({
       {hasNone && !isRows && <AsRows says={says} name="noTables" onRows={onRows} />}
       {isEmpty
         ? sight !== undefined &&
-          sight.scans.length > 0 && <ReadFirst says={says} before={props.before} />
+          sight.scans.length > 0 && <ReadFirst says={saysOfScans} before={props.before} />
         : areThere(missing) && (
             <section class="inspect-group">
               <h2>{says('found')}</h2>
@@ -156,15 +171,19 @@ function ExcelTool({
 /** What the check found, beside the pages of the PDF to compare. */
 function ExcelResult({
   says,
+  saysOfScans,
   report,
   pages,
   onRows,
   ...props
 }: Known & ComponentProps<ExcelMode['Result']>) {
-  const { isBeside, view, list, missingRows } = useExcelPages(says, {
-    ...props,
-    shapes: pages.shapes,
-  });
+  const { isBeside, view, list, missingRows } = useExcelPages(
+    { says, saysOfScans },
+    {
+      ...props,
+      shapes: pages.shapes,
+    },
+  );
   const isRows = report.what === 'rows';
   const isUnsure = !isRows && report.unsure.length > 0;
   const missing = missingRows(report, isRows);
@@ -175,7 +194,10 @@ function ExcelResult({
         {`${says('compared')} `}
         {report.differs.length === 0 && says('same')}
       </p>
-      {list([{ name: 'differs', text: says('differs'), pages: report.differs }])}
+      {list([
+        { name: 'differs', text: says('differs'), pages: report.differs },
+        { name: 'by-file', text: says('byFile'), pages: report.byFile },
+      ])}
       {areThere(missing) && (
         <section class="inspect-group">
           <h3>{says('found')}</h3>

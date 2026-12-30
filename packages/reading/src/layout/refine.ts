@@ -77,9 +77,10 @@ function withColumns(table: GridTable): GridTable {
   const cells = table.cells.flatMap((cell): GridCell[] => {
     const [from, to] = [lefts[cell.column] ?? 0, ends[cell.column + cell.columnSpan] ?? 0];
     const places = linesIn(cell).flatMap((line) => line.places);
-    // A title over several columns stays one cell.
+    // A title over several columns stays one cell, also one that stands upright, line beside line.
+    const isTitle = cell.turned !== undefined && places.length === 0;
     const own = (cuts.get(cell) ?? []).filter(
-      (x) => !places.some(({ left, right }) => left < x - 1 && right > x + 1),
+      (x) => !isTitle && !places.some(({ left, right }) => left < x - 1 && right > x + 1),
     );
     return pairs([from, ...own, to]).map(([left, right]) => ({
       ...cell,

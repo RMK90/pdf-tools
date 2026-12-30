@@ -1,7 +1,7 @@
 import type { Cluster } from '../clusters.ts';
 import type { Box } from '../letter.ts';
 import type { Draft, TextDraft } from './drafts.ts';
-import type { Grid } from './grids.ts';
+import { turnedIn, type Grid, type Turned } from './grids.ts';
 import { labelOf } from './labels.ts';
 import type { Later } from './later.ts';
 import {
@@ -16,7 +16,7 @@ import {
 } from './lines.ts';
 import { around, boxOf, holds, isPicture, isTag, type Tag, type TagChild } from './parts.ts';
 import { rowOf } from './text-tables.ts';
-import { hasText, pictureBlock, taggedTable, type TaggedCell } from './tables.ts';
+import { hasText, pictureBlock, taggedTable, turnedGroups, type TaggedCell } from './tables.ts';
 import { rowsOf } from './spaces.ts';
 
 const HEADING = /^(?:H([1-6])?|Title)$/;
@@ -58,6 +58,15 @@ class Finder {
   rest = (): Cluster[] => [...this.#free.values()].flatMap((all) => [...all]);
 }
 
+/** What stands on the page besides the letters that the tags hold. */
+interface Drawn {
+  readonly turned?: Turned;
+  readonly rules?: readonly Box[];
+}
+
+/** How far turned text may stand from the level text of its cell, in the size of that. */
+const BESIDE = 3;
+
 export interface Tagged {
   /** Call it when the lines have been read. */
   readonly drafts: () => Draft[];
@@ -65,6 +74,8 @@ export interface Tagged {
   readonly artifacts: readonly Cluster[];
   /** Letters that stand in no tag. */
   readonly missing: readonly Cluster[];
+  /** Turned text that stands in the cells of tables. */
+  readonly turned: readonly Cluster[];
 }
 
 /** The blocks that the tags name. Letters are found by their places, since the tags come without them. */
@@ -75,10 +86,12 @@ export function fromTags(
   isAtEdge: (box: Box) => boolean,
   grids: readonly Grid[],
   later: Later,
+  { turned = new Map(), rules = [] }: Drawn = {},
 ): Tagged {
   const finder = new Finder(clusters);
   const drafts: (() => Draft[])[] = [];
   const artifacts: Cluster[] = [];
+  const besides = new Map(turned);
 
   /** Pieces of one line become one group. Tags stand in the order of reading, so a higher line is new. */
   const take = (boxes: readonly Box[]): Cluster[][] => {
@@ -205,6 +218,15 @@ export function fromTags(
     });
     for (const child of inner) visit(child, child.name === 'L' ? depth + 1 : depth);
   };
+  /** Some tags put the number of the page, at its far edge, into the last cell of a table. */
+  const standsBeside = (inside: readonly Cluster[], level: readonly Cluster[]) => {
+    const places = inside.filter(isInk).map((one) => turned.get(one) ?? boxOf(one));
+    if (places.length === 0 || level.length === 0) return true;
+    const [own, text] = [around(places), around(level.map(boxOf))];
+    const room = Math.max(...level.map(({ size }) => size)) * BESIDE;
+    const apart = (from: 0 | 1, to: 2 | 3) => Math.max(own[from] - text[to], text[from] - own[to]);
+    return apart(0, 2) <= room && apart(1, 3) <= room;
+  };
   const table = (tag: Tag, depth: number) => {
     const rowsIn = (from: Tag): Tag[] =>
       from.children.flatMap((child) =>
@@ -222,14 +244,32 @@ export function fromTags(
     const cells = rows.map((row) =>
       row.children.filter(isTag).map((cell) => {
         const groups = take(boxesIn(cell));
-        return { cell, lines: linesLater(groups), letters: groups.flat() };
+        const level = groups.flat().filter(isInk);
+        const own = boxesIn(cell).flatMap((box) => {
+          const inside = turnedIn(box, besides);
+          if (!standsBeside(inside, level)) return [];
+          for (const one of inside) besides.delete(one);
+          return inside;
+        });
+        return {
+          cell,
+          lines: linesLater(groups),
+          letters: groups.flat(),
+          turned: later.add(turnedGroups(own, isRtlPage)),
+          places: own.filter(isInk).map((one) => turned.get(one) ?? boxOf(one)),
+        };
       }),
     );
     drafts.push(() => {
       const read = cells.map((row) =>
-        row.map(({ cell, lines, letters }): TaggedCell => ({
+        row.map(({ cell, lines, letters, turned: aside, places }): TaggedCell => ({
           lines: lines(),
+          turned: aside(),
           box: letters.length === 0 ? undefined : around(letters.filter(isInk).map(boxOf)),
+          place:
+            letters.length + places.length === 0
+              ? undefined
+              : around([...letters.filter(isInk).map(boxOf), ...places]),
           columnSpan: cell.columnSpan ?? 1,
           rowSpan: cell.rowSpan ?? 1,
           isHead: cell.name === 'TH',
@@ -237,11 +277,11 @@ export function fromTags(
       );
       const boxes = read.flat().flatMap(({ box }) => (box === undefined ? [] : [box]));
       if (boxes.length === 0) return [];
-      const block = taggedTable(read, isRtlPage, grids);
+      const block = taggedTable(read, isRtlPage, grids, rules);
       if (block !== undefined) return [{ kind: 'object', block, box: around(boxes) }];
       return read.flatMap((row): Draft[] => {
         const line = rowOf(
-          row.map((cell) => cell.lines),
+          row.map((cell) => [...cell.lines, ...(cell.turned ?? []).flat()]),
           isRtlPage,
         );
         return line === undefined ? [] : [{ kind: 'text', isFull: false, lines: [line] }];
@@ -255,6 +295,7 @@ export function fromTags(
     drafts: () => drafts.flatMap((make) => make()),
     artifacts,
     missing: finder.rest(),
+    turned: [...turned.keys()].filter((one) => !besides.has(one)),
   };
 }
 

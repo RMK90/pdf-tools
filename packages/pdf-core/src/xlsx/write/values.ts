@@ -1,7 +1,7 @@
 /**
  * Which cells of a table are numbers and dates, and which only look like it. What one cell leaves open,
- * such as "1,234", the others of its column decide, or else those of its table. Where nothing decides, a
- * cell stays text: a wrong number is worse than a text. The rules in words: docs/tools/pdf-to-excel.md.
+ * such as "1,234", the others of its column decide, or else those of its table, or else those of the whole
+ * file. Where nothing decides, a cell stays text: a wrong number is worse than a text. The rules in words: docs/tools/pdf-to-excel.md.
  */
 export interface CellText {
   readonly text: string;
@@ -18,31 +18,55 @@ export interface CellValue {
   readonly value: string;
   /** Shows it as the page does. */
   readonly format: string;
+  /** Neither its column nor its table says what its signs are, but the other tables of the file do. */
+  readonly isByFile?: boolean;
 }
 
-/** Undefined for a cell that stays text. */
-export function valuesIn(cells: readonly CellText[]): (CellValue | undefined)[] {
-  const wrongHeads = rowsOfNumbers(cells.filter(({ isHead }) => isHead));
-  const shapes = cells.map((cell) =>
-    (cell.isHead && !wrongHeads.has(cell.row)) || !cell.isEven ? undefined : shapeOf(cell),
-  );
+/** The values of each table of a file. Undefined for a cell that stays text. */
+export function valuesOfFile(
+  tables: readonly (readonly CellText[])[],
+): (CellValue | undefined)[][] {
+  const says = new Set(tables.flatMap(surelySaid));
+  const [decimal] = says.size === 1 ? says : [];
+  return tables.map((cells) => valuesIn(cells, decimal));
+}
+
+/** The same for one table. "file" is the sign before the decimals in the rest of the file, if that is known. */
+export function valuesIn(cells: readonly CellText[], file?: Decimal): (CellValue | undefined)[] {
+  const shapes = shapesOf(cells);
   const known = shapes.filter((shape) => shape !== undefined);
+  const errors = errorRowsIn(cells, known);
   const columns = [...Map.groupBy(known, ({ cell }) => cell.column)].map(
     ([column, own]) => [column, evidenceIn(own)] as const,
   );
   const table = {
-    ...evidenceIn(known),
+    ...evidenceIn(known, file),
     parts: only(columns.map(([, own]) => own.parts)),
+    areTwoParts: new Set(columns.flatMap(([, own]) => own.parts ?? [])).size > 1,
   };
-  const evidence = new Map(columns.map(([column, own]) => [column, { own, table }] as const));
+  const losses = new Set(
+    [...Map.groupBy(known, ({ cell }) => cell.column)].flatMap(([column, own]) =>
+      hasLosses(own, known) ? [column] : [],
+    ),
+  );
+  const evidence = new Map(columns.map(([column, own]) => [column, { own, table, file }] as const));
   const codes = codesIn(cells);
   return shapes.map((shape) => {
     if (shape === undefined) return undefined;
-    const said = evidence.get(shape.cell.column);
+    const { column, row } = shape.cell;
+    const said = evidence.get(column);
     if (said === undefined) return undefined;
     if (shape.kind === 'date') return dateOf(shape, said.own.day ?? table.day);
-    return numberOf(shape, said, codes.get(shape.cell.column));
+    const isLoss = losses.has(column) && !errors.has(row) && shape.reading.is === 'clear';
+    return numberOf(shape, said, codes.get(column), isLoss);
   });
+}
+
+function shapesOf(cells: readonly CellText[]): (Shape | undefined)[] {
+  const wrongHeads = rowsOfNumbers(cells.filter(({ isHead }) => isHead));
+  return cells.map((cell) =>
+    (cell.isHead && !wrongHeads.has(cell.row)) || !cell.isEven ? undefined : shapeOf(cell),
+  );
 }
 
 /**
@@ -211,6 +235,8 @@ type Decimal = 'point' | 'comma';
 interface Evidence {
   /** Which sign stands before the decimals. */
   readonly decimal: Decimal | undefined;
+  /** Some numbers have the one there, and some the other. */
+  readonly saysBoth: boolean;
   /** The same, from how the numbers stand together: this sign parts thousands. */
   readonly parts: '.' | ',' | undefined;
   /** Whether spaces part thousands: by a number with decimals behind them, or by how numbers stand. */
@@ -224,12 +250,14 @@ interface Evidence {
   readonly counted: ReadonlySet<number>;
 }
 
-function evidenceIn(shapes: readonly Shape[]): Evidence {
+function evidenceIn(shapes: readonly Shape[], file?: Decimal): Evidence {
   const numbers = shapes.filter((shape) => shape.kind === 'number');
-  const decimal = moreOf(numbers.map(({ reading }) => decimalIn(reading)));
+  const says = numbers.map(({ reading }) => decimalIn(reading));
+  const decimal = moreOf(says);
   const parts = partsIn(numbers);
   return {
     decimal,
+    saysBoth: says.includes('point') && says.includes('comma'),
     parts,
     spaces: spacesIn(numbers),
     hasOddPoint: numbers.some(
@@ -241,9 +269,54 @@ function evidenceIn(shapes: readonly Shape[]): Evidence {
     ),
     day: dayIn(shapes.filter((shape) => shape.kind === 'date')),
     minusBehind: numbers.some(({ minus, digits }) => minus === 'behind' && digits.length > 1),
-    bracketsAreMinus: areMinus(numbers, decimal ?? decimalWith(parts)),
+    bracketsAreMinus: areMinus(numbers, decimal ?? decimalWith(parts) ?? file),
     counted: countedRows(numbers),
   };
+}
+
+/** So many numbers of a column say what they say together. */
+const SURE = 3;
+
+/**
+ * What the columns of a table say of the signs, where no other reading is likely. "1.2" can be the number of
+ * a chapter, and so says nothing of the rest of the file.
+ */
+function surelySaid(cells: readonly CellText[]): Decimal[] {
+  const numbers = shapesOf(cells).filter((shape) => shape?.kind === 'number');
+  return [...Map.groupBy(numbers, ({ cell }) => cell.column).values()].flatMap((own) => {
+    const plainly = own.filter(
+      ({ reading, digits, isPercent, currency }) =>
+        reading.is === 'clear' &&
+        (reading.between !== '' ||
+          isPercent ||
+          currency.some((sign) => sign !== '') ||
+          /^0?$/.test(digits[0] ?? '')),
+    );
+    const parts = decimalWith(partsIn(own));
+    const isParted = own.filter(({ reading }) => reading.is === 'either').length >= SURE;
+    const said = moreOf([
+      ...plainly.map(({ reading }) => decimalIn(reading)),
+      ...(isParted ? [parts] : []),
+      ...(goesUp(own) ? [] : own.filter(isWithDecimals).map(({ reading }) => decimalIn(reading))),
+    ]);
+    return said === undefined ? [] : [said];
+  });
+}
+const isWithDecimals = ({ reading }: NumberShape) => reading.is === 'clear' && reading.point !== '';
+
+/** Whether numbers with decimals follow each other from small to large, as chapters do, or are only a few. */
+function goesUp(numbers: readonly NumberShape[]): boolean {
+  const own = numbers
+    .filter(isWithDecimals)
+    .toSorted((a, b) => a.cell.row - b.cell.row)
+    .map(({ digits }) => [Number(digits[0]), Number(digits.at(-1))] as const);
+  return (
+    own.length < SURE ||
+    own.every(([whole, part], at) => {
+      const [before = 0, last = 0] = own[at - 1] ?? [];
+      return whole > before || (whole === before && part >= last);
+    })
+  );
 }
 
 function decimalIn(reading: Reading): Decimal | undefined {
@@ -314,6 +387,59 @@ function areMinus(numbers: readonly NumberShape[], decimal: Decimal | undefined)
   );
 }
 
+const isInBrackets = ({ minus }: NumberShape) => minus === 'brackets';
+const decimalsOf = ({ digits, reading }: NumberShape) =>
+  reading.is === 'clear' && reading.point !== '' ? (digits.at(-1)?.length ?? 0) : 0;
+
+/**
+ * "(150.25)" in a column of numbers with two decimals is a loss, also without a sign of money. Without
+ * decimals it can be a count, and with others than its column a share. A minus elsewhere in the table says
+ * that brackets say something else there.
+ */
+function hasLosses(column: readonly Shape[], table: readonly Shape[]): boolean {
+  const numbers = column.filter((shape) => shape.kind === 'number');
+  const [inBrackets, others] = [
+    numbers.filter(isInBrackets),
+    numbers.filter((own) => !isInBrackets(own)),
+  ];
+  const isMinus = (own: Shape) =>
+    own.kind === 'number' && (own.minus === 'before' || own.minus === 'behind');
+  if (inBrackets.length === 0 || inBrackets.length >= others.length || table.some(isMinus))
+    return false;
+  const counts = Map.groupBy(others, decimalsOf);
+  const [usual = 0] = [...counts].sort(([, a], [, b]) => b.length - a.length)[0] ?? [];
+  return usual > 0 && inBrackets.every((own) => decimalsOf(own) === usual);
+}
+
+/** As the names of such rows say it, in the languages of the site. */
+const ERROR =
+  /(?:^|[^\p{L}])(?:s\.? ?[ed]\.?|std|standard|errors?|erreurs?|fehler|errore|erro|est[áa]ndar|padr[ãa]o|t-?(?:stat\w*|values?)|خطأ|الخطأ|انحراف|الانحراف)(?:[^\p{L}]|$)/iu;
+
+/**
+ * Rows whose brackets hold the error of the value above: the row has no name while others have one, or the
+ * same name as another such row, or one that says it. In a table without names there is such a row below at
+ * least every second value.
+ */
+function errorRowsIn(cells: readonly CellText[], shapes: readonly Shape[]): Set<number> {
+  const numbers = Map.groupBy(
+    shapes.filter((shape) => shape.kind === 'number'),
+    ({ cell }) => cell.row,
+  );
+  const names = new Map<number, string>();
+  for (const { text, row, isHead } of cells)
+    if (!isHead && /\p{L}/u.test(text) && !names.has(row)) names.set(row, text.trim());
+  const rows = [...numbers].flatMap(([row, own]) => (own.every(isInBrackets) ? [row] : []));
+  if (names.size === 0) return new Set(rows.length * SURE > numbers.size ? rows : []);
+  const isRepeated = (name: string | undefined) =>
+    rows.filter((row) => names.get(row) === name).length > 1;
+  return new Set(
+    rows.filter((row) => {
+      const name = names.get(row);
+      return name === undefined || isRepeated(name) || ERROR.test(name);
+    }),
+  );
+}
+
 function countedRows(numbers: readonly NumberShape[]): Set<number> {
   const rows = Map.groupBy(
     numbers.filter((own) => own.minus === 'brackets' && isWhole(own)),
@@ -376,13 +502,21 @@ const DIGITS = 15;
 const CODE = 9;
 const PHONE = 6;
 
+interface Said {
+  readonly own: Evidence;
+  /** And whether one of its columns says that "." parts thousands, and another that "," does. */
+  readonly table: Evidence & { readonly areTwoParts: boolean };
+  readonly file: Decimal | undefined;
+}
+
 function numberOf(
   shape: NumberShape,
-  { own, table }: { readonly own: Evidence; readonly table: Evidence },
+  { own, table, file }: Said,
   codes: Codes | undefined,
+  isLoss: boolean,
 ): CellValue | undefined {
   const { cell, minus, hasPlus, isPercent, currency, digits, reading } = shape;
-  const known = settled(reading, own, table);
+  const known = settled(reading, own, table) ?? byFile(reading, own, table, file);
   if (known === undefined) return undefined;
   const { point, between } = known;
   const parts = digits.filter((_, at) => at % 2 === 0);
@@ -395,8 +529,8 @@ function numberOf(
     if (codes?.areLong === true || codes?.lengths.has(whole.length) === true) return undefined;
   }
   if (codes?.haveParts === true && digits.includes('.')) return undefined;
-  if (minus === 'brackets' && (!table.bracketsAreMinus || table.counted.has(cell.row)))
-    return undefined;
+  if (minus === 'brackets' && !isLoss && !table.bracketsAreMinus) return undefined;
+  if (minus === 'brackets' && table.counted.has(cell.row)) return undefined;
   // "3-" is how some people write the third.
   if (minus === 'behind' && digits.length === 1 && !own.minusBehind) return undefined;
 
@@ -412,6 +546,7 @@ function numberOf(
     value: minus === 'none' || isZero ? value : `-${value}`,
     format:
       minus === 'brackets' ? `${format};(${format})` : hasPlus ? `+${format};-${format}` : format,
+    ...('isByFile' in known ? { isByFile: true } : {}),
   };
 }
 
@@ -436,10 +571,26 @@ function settled(
     own.decimal ??
     // Where the column and the table say something else, nothing is known.
     only([decimalWith(own.parts), table.decimal ?? decimalWith(table.parts)]);
-  if (decimal === undefined) return undefined;
-  return (decimal === 'point') === (sign === '.')
-    ? { point: sign, between: '' }
-    : { point: '', between: sign };
+  return decimal === undefined ? undefined : signsWith(decimal, sign);
+}
+
+const signsWith = (decimal: Decimal, sign: '.' | ',') =>
+  (decimal === 'point') === (sign === '.')
+    ? ({ point: sign, between: '' } as const)
+    : ({ point: '', between: sign } as const);
+
+/** Only where the column and the table say nothing. Where they say two things, the file does not decide. */
+function byFile(reading: Reading, own: Evidence, table: Said['table'], file: Decimal | undefined) {
+  const isOpen = [own.decimal, own.parts, table.decimal, table.parts].every(
+    (one) => one === undefined,
+  );
+  return reading.is === 'either' &&
+    file !== undefined &&
+    isOpen &&
+    !table.saysBoth &&
+    !table.areTwoParts
+    ? { ...signsWith(file, reading.sign), isByFile: true }
+    : undefined;
 }
 
 const joined = (whole: string, decimals: string) =>
