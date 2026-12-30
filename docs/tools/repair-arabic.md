@@ -43,7 +43,7 @@ A program can put a label (`ActualText`) around signs, with the letters they sta
 - is in content that two pages draw with different fonts;
 - names no Arabic letter.
 
-`pdf-to-text` reads such a label where the table says nothing of any sign that needs it (`docs/tools/pdf-to-text.md`, "Labels for copying"). The words that this tool shows before and after are read without labels, as before.
+`pdf-to-text` reads such a label where the table says nothing of a sign, and for the dots of a letter whose shape the table names (`docs/tools/pdf-to-text.md`, "Labels for copying"). The words that this tool shows before and after are read without labels, as before.
 
 ## The report
 
