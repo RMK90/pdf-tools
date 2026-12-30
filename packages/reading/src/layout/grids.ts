@@ -116,7 +116,7 @@ export const withTurned = (table: GridTable, turned: Turned): GridTable =>
         ...table,
         cells: table.cells.map((cell) => {
           const own = turnedIn(cell.box, turned);
-          return own.some(isInk) ? { ...cell, turned: own } : cell;
+          return own.some(isInk) || cell.turned !== undefined ? { ...cell, turned: own } : cell;
         }),
       };
 

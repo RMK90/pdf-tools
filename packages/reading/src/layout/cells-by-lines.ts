@@ -124,6 +124,7 @@ function parted(
   edges: readonly number[],
 ): readonly Box[] {
   const out = around.map((box): [number, number, number, number] => [...box]);
+  const shared = new Set<number>();
   const order = [...texts.keys()].sort(
     (a, b) => middleX(texts[a] ?? ZERO) - middleX(texts[b] ?? ZERO),
   );
@@ -138,10 +139,37 @@ function parted(
       .filter((x) => x > middleX(left) && x < middleX(right))
       .sort((a, b) => Math.abs(a - gap) - Math.abs(b - gap));
     if (nearest !== undefined) [one[2], other[0]] = [nearest, nearest];
+    shared.add(at).add(order[nth + 1] ?? at);
+  }
+  // Beside others, a text that is open to one side is a name over all of it only in its middle.
+  const [first, last] = [edges[0] ?? 0, edges.at(-1) ?? 0];
+  for (const [at, box] of around.entries()) {
+    const [text, isOpen] = [texts[at], box[0] === -Infinity || box[2] === Infinity];
+    if (text === undefined || !isOpen || around.length < 2) continue;
+    const [left, right] = [Math.max(box[0], first), Math.min(box[2], last)];
+    if (Math.abs((left + right) / 2 - middleX(text)) > (right - left) * ASIDE) shared.add(at);
+  }
+  // Where no line says how wide a cell is, it is as wide as the columns that its text reaches into.
+  for (const at of shared) {
+    const [own, text] = [out[at], texts[at]];
+    if (own === undefined || text === undefined) continue;
+    const reached = edges.slice(1).flatMap((right, column): Range[] => {
+      const left = edges[column] ?? right;
+      const width = Math.min(right, text[2]) - Math.max(left, text[0]);
+      const least = Math.min(right - left, text[2] - text[0]) * REACHES;
+      return left >= own[0] - NEAR && right <= own[2] + NEAR && width > least
+        ? [[left, right]]
+        : [];
+    });
+    own[0] = reached[0]?.[0] ?? own[0];
+    own[2] = reached.at(-1)?.[1] ?? own[2];
   }
   return out;
 }
 const ZERO: Box = [0, 0, 0, 0];
+/** A share of the column, or of the text if that is narrower. */
+const REACHES = 0.25;
+const ASIDE = 0.1;
 
 /**
  * A narrow column in which no cell stands alone is the room between two lines, so these are one. A wide one

@@ -362,7 +362,7 @@ function tablesOn({ rules, clusters, isRtl, parts, turned: aside }: UprightPage)
   const ruled = outermost(
     gridsOf(rules).flatMap((grid) => {
       const table = tableIn(grid, clustersIn(grid.box, clusters), aside);
-      return table === undefined ? [] : [withTurned(refined(table), aside)];
+      return table === undefined ? [] : [withTurned(refined(withTurned(table, aside)), aside)];
     }),
   );
   const taken = new Set(ruled.flatMap(({ cells }) => cells.flatMap((cell) => cell.clusters)));

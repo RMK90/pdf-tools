@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import type { Table, Tag } from '../src/index.ts';
+import { cellsByLines } from '../src/layout/cells-by-lines.ts';
 import { blocksOf, line, page, said, type Box } from './pages.ts';
 
 /** Rows and names at the edges of a table, which its lines or its tags do not hold (S42). */
@@ -245,9 +246,45 @@ describe('names that stand upright in a table whose text is level', () => {
     expect(table && said(table).split('\n')[0]).toBe('table Year | North | South');
   });
 
+  test('and stay one cell over columns that only the figures below them show', () => {
+    const letters = [
+      ...line('2025', 185, 5),
+      ...line('2026', 205, 5),
+      ...line('2027', 225, 5),
+      ...[185, 205, 225].flatMap((top) => [...line('12', top, 160), ...line('14', top, 220)]),
+      ...[185, 205, 225].flatMap((top) => line('33', top, 320)),
+      ...upright('Rooms', 170, 175),
+      ...upright('and beds', 185, 175),
+      ...upright('Sum', 325, 170),
+    ];
+    const own = [
+      ...[95, 180, 200, 220, 240].map((y) => across(y)),
+      ...[0, 140, 280, 399].map((x) => down(x, 95, 241)),
+    ];
+    const table = blocksOf(page(letters, { rules: own }))[0] as Table;
+    expect(spansOf(table, 0)).toEqual(['1x1', '2x1', '1x1']);
+    expect(said(table).split('\n')[1]).toBe('2025 | 12 | 14 | 33');
+  });
+
   test('and beside the table they are in the margin, as before', () => {
     const letters = [...level, ...upright('printed', 450, 170)];
     const [table] = blocksOf(page(letters, { rules }));
     expect(table && said(table)).not.toContain('printed');
   });
+});
+
+test('beside a shaded cell, a text without a line at its other side stands where it is', () => {
+  const text = (from: number, top: number): Box => [from, top, from + 40, top + 10];
+  const full = (top: number) => [5, 105, 205, 305].map((from) => text(from, top));
+  const rows = [full(5), full(25), [text(5, 45), text(305, 45)]];
+  const rules = [
+    ...[0, 100, 200, 300, 400].map((x) => down(x, 0, 40)),
+    ...[0, 100].map((x) => down(x, 40, 60)),
+    ...[0, 20, 40, 60].map((y) => across(y)),
+  ];
+  const found = cellsByLines(rows, rules);
+  expect(found?.places[2]?.map(({ column, columnSpan }) => [column, columnSpan])).toEqual([
+    [0, 1],
+    [3, 1],
+  ]);
 });
