@@ -58,11 +58,7 @@ export function sampleOf(bank, random) {
     if (form < 0.6) return digits(whole(4, 8));
     if (form < 0.7)
       return `${digits(whole(1, 3))},${digits(3)}${chance(0.3) ? `,${digits(3)}` : ''}`;
-    if (form < 0.8) {
-      // Old print has the letter ر for the point: «٢ر٧٥» is 2.75.
-      const point = pick(isWestern ? [',', '.'] : [',', '.', 'ر', 'ر']);
-      return `${chance(0.3) ? 0 : digits(whole(1, 3))}${point}${digits(whole(1, 2))}`;
-    }
+    if (form < 0.79) return `${digits(whole(1, 3))}${pick([',', '.'])}${digits(whole(1, 2))}`;
     if (form < 0.87)
       return `${pick([year(), digits(whole(1, 2))])}/${digits(whole(1, 2))}${chance(0.6) ? `/${pick([year(), digits(whole(1, 2))])}` : ''}`;
     if (form < 0.94)
@@ -82,12 +78,7 @@ export function sampleOf(bank, random) {
   const write = (text, from = '٠') => {
     for (const sign of text) {
       const digit = '0123456789'.indexOf(sign);
-      if (digit < 0)
-        items.push(
-          sign === '%' && face.percents.length > 0 && chance(0.4)
-            ? { ...pick(face.percents), sign }
-            : drawn(sign),
-        );
+      if (digit < 0) items.push(drawn(sign));
       else
         items.push(
           from === '0' ? sign : from === '۰' ? PERSIAN[digit] : String.fromCharCode(0x660 + digit),
@@ -101,11 +92,7 @@ export function sampleOf(bank, random) {
   };
   const kindOfDigits = isWestern ? '0' : isPersian ? '۰' : '٠';
   if (kind >= 0.76) {
-    // What ends a word, close to it or a space away as in old print.
-    if (chance(0.25)) {
-      items.push(pick(['.', '،', '،', ':', '(', '«', '»']));
-      if (chance(0.35)) items.push(' ');
-    }
+    if (chance(0.1)) items.push(pick(['.', '،', ':', '(']));
     word();
   } else if (kind < 0.025) {
     // The dots that lead from a heading to its page.
@@ -118,22 +105,17 @@ export function sampleOf(bank, random) {
     if (chance(0.2)) items.unshift('.');
   } else {
     if (kind > 0.45 && kind < 0.47) items.push(pick(face.arabic));
-    else if (chance(0.28))
-      write(pick(['.', '.', ',', ':', '-', '-', '%', '%', '(', '.(', '/', '«', '»']));
+    else if (chance(0.28)) write(pick(['.', '.', ',', ':', '-', '-', '%', '%', '(', '.(', '/']));
     write(number(), kindOfDigits);
     if (kind > 0.47 && kind < 0.58) {
       if (chance(0.15)) write(pick(['/', '-', '.']));
       items.push(chance(0.6) ? face.arabic[whole(0, 52)] : pick(face.arabic));
-    } else if (chance(0.15)) write(pick([')', ')', '%', '-', '.', '«', '»']));
+    } else if (chance(0.15)) write(pick([')', ')', '%', '-', '.']));
     // What stands beside it, a space away: boxes of words are not exact.
     for (let more = random(); more < 0.3; more += 0.2) {
       const own = items.splice(0);
       if (chance(0.5)) word();
-      else
-        write(
-          chance(0.6) ? number() : pick(['-', '%', '%', '%', '%', ',', '.', '(', ')', ':']),
-          kindOfDigits,
-        );
+      else write(chance(0.8) ? number() : pick(['-', '%', '.', '(', ')', ':']), kindOfDigits);
       const [left, right] = chance(0.5) ? [own, items.splice(0)] : [items.splice(0), own];
       items.push(...left, ' ', ...right);
     }
@@ -150,16 +132,15 @@ export function sampleOf(bank, random) {
       signs.push(' ');
       continue;
     }
-    // A letter or a word has no name. The old percent sign has one, though it is of no font.
-    const isSign = typeof item === 'string' || item.sign !== undefined;
-    const picture = typeof item === 'string' ? face.glyphs[item] : item;
+    const isSign = typeof item === 'string';
+    const picture = isSign ? face.glyphs[item] : item;
     if (!picture) continue;
     if (!isSign && placed.length > 0 && signs.at(-1) !== ' ')
       x += between(0, 0.12) * bank.em - picture.left;
     placed.push({ picture, x: x + picture.left });
     x +=
       (isSign ? picture.advance : picture.left + picture.width + between(0, 0.1) * bank.em) + loose;
-    signs.push(isSign ? said(item.sign ?? item) : 'x');
+    signs.push(isSign ? said(item) : 'x');
   }
   const left = Math.min(...placed.map((one) => one.x));
   const right = Math.max(...placed.map((one) => one.x + one.picture.width));

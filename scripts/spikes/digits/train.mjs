@@ -19,9 +19,9 @@ import { dice, sampleOf } from './sample.mjs';
  *   npm ci --ignore-scripts          (once, in this folder: the fonts)
  *   node scripts/spikes/digits/train.mjs [--steps=12000] [--out=<file>]
  */
-const WORKERS = 4;
+const WORKERS = 5;
 /** Lessons of each worker before the weights change. */
-const EACH = 10;
+const EACH = 8;
 const asked = (name, otherwise) =>
   process.argv.find((one) => one.startsWith(`--${name}=`))?.slice(name.length + 3) ?? otherwise;
 const target = path.join(
