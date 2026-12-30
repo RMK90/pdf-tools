@@ -36,8 +36,7 @@ export const inspect: LocalContent = {
       },
       {
         question: 'Is my file uploaded when I use this PDF metadata viewer?',
-        answer:
-          "No. It's read on your device, and the report stays there too.",
+        answer: "No. It's read on your device, and the report stays there too.",
       },
     ],
     goodToKnow: [
