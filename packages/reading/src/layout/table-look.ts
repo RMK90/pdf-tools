@@ -254,6 +254,8 @@ function boundaries(
   },
 ): Boundary[] {
   const out: Boundary[] = [];
+  // Of those that no line shows: the room in which they stand.
+  const rooms: (Room | undefined)[] = [];
   for (let nth = 0; nth <= count; nth++) {
     const before = taken.filter(({ last }) => last <= nth);
     const after = taken.filter(({ first }) => first >= nth);
@@ -276,17 +278,27 @@ function boundaries(
           : nth === count
             ? low + 4
             : !Number.isFinite(low + high)
-              ? NaN
+              ? // Before the first text, or after the last, are columns that hold nothing.
+                Number.isFinite(high)
+                ? high - 2
+                : NaN
               : isTight && high > low
                 ? high - Math.min(4, (high - low) / 2)
                 : (low + high) / 2,
     };
     out.push(found);
+    if (drawn === undefined) rooms[nth] = [low, high];
   }
+  spread(out, rooms, least);
   // A column without any text of its own takes a share of the room.
   for (const [nth, { at }] of out.entries()) {
     const last = out[nth - 1]?.at;
     if (Number.isFinite(at) && (last === undefined || at - last >= least)) continue;
+    // Before the first text is no room to share: the line there is the side of the whole table.
+    if (last !== undefined && !taken.some((own) => own.last <= nth)) {
+      out[nth] = { at: last + least };
+      continue;
+    }
     const next = out.findIndex(
       (one, other) => other > nth && one.at >= (last ?? 0) + least * (other - nth + 1),
     );
@@ -295,6 +307,24 @@ function boundaries(
     out[nth] = { at: (last ?? 0) + (to - (last ?? 0)) * share };
   }
   return out;
+}
+
+/** Columns that hold nothing share the room between their neighbours, and take none of theirs. */
+function spread(out: Boundary[], rooms: readonly (Room | undefined)[], least: number): void {
+  for (let from = 0; from < rooms.length;) {
+    const [low, high] = rooms[from] ?? [];
+    let to = from + 1;
+    while (rooms[to]?.[0] === low && rooms[to]?.[1] === high && low !== undefined) to++;
+    const end = out[to - 1]?.at ?? NaN;
+    if (to - from > 1 && low !== undefined && Number.isFinite(end))
+      for (let at = from; at < to - 1; at++) {
+        const share = (at - from + 1) / (to - from);
+        out[at] = {
+          at: Number.isFinite(low) ? low + (end - low) * share : end - least * (to - 1 - at),
+        };
+      }
+    from = to;
+  }
 }
 
 /**

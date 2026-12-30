@@ -17,7 +17,7 @@ export function orderlyRead(own: Read, readPlaces: (hasTables: boolean) => Read)
   const tags = {
     ...own,
     sections: own.sections
-      .map((one) => ({ ...one, drafts: one.drafts.flatMap(tablesApart) }))
+      .map((one) => ({ ...one, drafts: withFootLast(one.drafts.flatMap(tablesApart)) }))
       .flatMap(withColumns),
   };
   const [over, texts, tables] = countIn(tags);
@@ -26,6 +26,16 @@ export function orderlyRead(own: Read, readPlaces: (hasTables: boolean) => Read)
   const places = readPlaces(tables > 0);
   const [left, , tablesLeft] = countIn(places);
   return left < over / 2 && tablesLeft >= tables ? places : tags;
+}
+
+/** Some files name the foot of a page first. It stands below all others, and nothing else is wrong with them. */
+function withFootLast(drafts: readonly Draft[]): readonly Draft[] {
+  const places = drafts.map(placeOf);
+  const [first] = places;
+  const others = places.slice(1).filter((place) => place !== undefined);
+  if (first === undefined || others.length < 2) return drafts;
+  const isBelow = others.every(({ bottom }) => first.top > bottom - first.slack);
+  return isBelow ? [...drafts.slice(1), ...drafts.slice(0, 1)] : drafts;
 }
 
 type Section = Read['sections'][number];
