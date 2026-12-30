@@ -36,7 +36,6 @@ export class TablesReading {
   constructor(mu: typeof mupdf, open: () => mupdf.PDFDocument) {
     this.#reading = new BlocksReading(mu, open, {
       withoutPictures: true,
-      change: (parts) => ({ ...parts, letters: withCommas(parts.letters) }),
       onPage: (page, parts) => {
         this.#seen.add(page, seenIn(parts));
         this.#pages.push(seenOn(parts.letters));
@@ -197,7 +196,7 @@ export class TablesReading {
       const page = this.#document.loadPage(at);
       let letters: Letter[];
       try {
-        letters = drawnOnce(withCommas(lettersOf(page)));
+        letters = drawnOnce(lettersOf(page));
       } finally {
         page.destroy();
       }
@@ -215,21 +214,4 @@ function inPercents(onProgress: OnProgress): OnProgress {
     const percent = Math.floor(share * 100);
     if (percent > said) onProgress((said = percent) / 100);
   };
-}
-
-/**
- * Some fonts give a low quotation mark for the comma in a number. For the reader it is no part of one, and
- * in an Arabic line it would turn 46.3 into 3.46. A file can have a space between them that stands elsewhere.
- */
-function withCommas<Own extends Letter>(letters: readonly Own[]): Own[] {
-  const isDigit = (step: 1 | -1, from: number) => {
-    let at = from + step;
-    while (letters[at]?.text.trim() === '') at += step;
-    return /^\p{Nd}$/u.test(letters[at]?.text ?? '');
-  };
-  return letters.map((letter, at) =>
-    letter.text === '\u201A' && isDigit(-1, at) && isDigit(1, at)
-      ? { ...letter, text: ',' }
-      : letter,
-  );
 }

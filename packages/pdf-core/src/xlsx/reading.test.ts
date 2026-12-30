@@ -4,6 +4,7 @@ import { blocksPdf } from '../../../../fixtures/blocks.ts';
 import { opened } from '../../../../fixtures/broken-arabic.ts';
 import { PdfBuilder } from '../../../../fixtures/builder.ts';
 import { excelPages, excelPdf } from '../../../../fixtures/excel.ts';
+import { hardPages, hardPdf } from '../../../../fixtures/hard-to-read.ts';
 import { scannedPdf } from '../../../../fixtures/images.ts';
 import { readXlsx, shownNumber, type ReadSheet } from './read/workbook.ts';
 import { TablesReading } from './reading.ts';
@@ -135,6 +136,14 @@ describe('every page as rows', () => {
     expect(result.differs).toEqual([]);
     expect(sheets[0]?.isFromRight).toBe(true);
     expect(rowsOf(sheets.at(-1))).toContain('الكتب | #1,234.50 | #12.5%');
+  });
+
+  test('with a number whose comma the font names a low quotation mark', async () => {
+    const page = hardPages.find(({ name }) => name === 'low-marks');
+    if (page === undefined) throw new Error('No such page');
+    const { result, sheets } = await made(hardPdf(page), 'rows');
+    expect(result.differs).toEqual([]);
+    expect(rowsOf(sheets[0])).toContain('المجموع | #1328.9');
   });
 });
 
