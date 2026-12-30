@@ -8,7 +8,7 @@ export const cropImage: LocalContent = {
       'Recorta una imagen con un recuadro o a una medida exacta, en píxeles o en centímetros. También en círculo. Gratis y sin subir tu foto.',
     h1: 'Recortar una imagen',
     intro:
-      'Dibuja un recuadro sobre la parte que quieres, elige una forma como cuadrado o círculo, o pon una medida exacta, por ejemplo 4 × 6 cm. No se sube nada.',
+      'Dibuja un recuadro sobre la parte que quieres conservar, o elige un cuadrado, un círculo o una medida exacta, como 4 × 6 cm.',
     howTo: [
       'Dibuja un recuadro y arrastra sus esquinas para ajustarlo.',
       'O elige una forma o medida, como Cuadrado o 4 × 6 cm.',
@@ -18,12 +18,12 @@ export const cropImage: LocalContent = {
       {
         question: '¿Cómo recorto una foto a 4 × 6 cm?',
         answer:
-          'Elige “4 × 6 cm” y mueve el recuadro. La imagen se guarda a 300 dpi, así que sale con esa medida si imprimes a tamaño real.',
+          'Elige “4 × 6 cm” y mueve el recuadro. La imagen se guarda a 300 dpi, así que se imprime con esa medida si imprimes a tamaño real.',
       },
       {
         question: '¿Cómo recorto una imagen en círculo?',
         answer:
-          'Elige Círculo. Recibes un PNG con las esquinas transparentes, algo que JPG no admite.',
+          'Elige Círculo. Obtienes un PNG con las esquinas transparentes, algo que JPG no admite.',
       },
       {
         question: '¿Se ve peor la foto después?',
@@ -33,7 +33,7 @@ export const cropImage: LocalContent = {
       {
         question: '¿Sirve para una foto de pasaporte?',
         answer:
-          'Recibes la medida que eliges, nada más. Las normas cambian según el país, así que mira qué te piden.',
+          'Obtienes la medida que eliges, nada más. Las normas cambian según el país, así que mira qué te piden.',
       },
       { question: '¿Se sube mi imagen?', answer: 'No. Se recorta en tu dispositivo.' },
     ],
@@ -43,7 +43,7 @@ export const cropImage: LocalContent = {
     ],
   },
   name: 'Recortar imagen',
-  summary: 'Recorta una parte, una medida exacta o un círculo.',
+  summary: 'Recorta una foto con una forma o a una medida exacta.',
   keywords: [
     'recortar foto',
     'recortar imagen en círculo',

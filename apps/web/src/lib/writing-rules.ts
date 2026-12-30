@@ -169,7 +169,22 @@ export const writingRules: Readonly<Record<Locale, WritingRules>> = {
     promises:
       /(?<!\p{L})(precis\p{L}*|exact\p{L}*|perfect\p{L}*|sin errores|(todos los|cualquier) idiomas?)(?!\p{L})/iu,
     byHand: /manuscrit|a mano/i,
-    plain: OPEN,
+    plain: {
+      woven:
+        /[¿?]|(?<!\p{L})(?:de una (?:sola )?vez|(?:con|a|en) un (?:solo )?clic|est[ea] (?:herramienta|editor|convertidor|compresor|visor|página)|editor|convertidor|compresor|visor|buscador)(?!\p{L})/iu,
+      uploads: /(?<!\p{L})(?:no|nunca) se suben?(?!\p{L})|sin subir/iu,
+      languages: /(?<!\p{L})(?:español|castellano|ingl[eé]s|árabes?)(?!\p{L})/iu,
+      stiff: new RegExp(
+        [
+          '(?:otros|cada) signos?(?!\\p{L})|signos (?:raros|extraños)|letras (?:ilegibles|que el PDF no)|no nombra',
+          'filas de títulos|(?:siguen|quedan) a la vista|tom(?:arse|ad[oa]) por una?(?!\\p{L})|puede recibir',
+          'qué pasar|qué no puede pasar|que pasar(?!\\p{L})|no da texto|calidad que cabe|nombres iguales',
+          'contraseña no (?:encaja|abre)|páginas (?:volvieron|salen)|terminaci(?:ón|ones)(?!\\p{L})',
+          '(?:menos )?cosas? en este archivo|algo sobre personas|tumbada|se van con ella',
+        ].join('|'),
+        'iu',
+      ),
+    },
     limits: LIMITS,
   },
   de: {

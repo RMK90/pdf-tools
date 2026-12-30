@@ -112,7 +112,7 @@ function at300kb(): OwnText {
     [
       [
         '¿Por qué mi resultado queda muy por debajo de 300 KB?',
-        `La calidad baja por pasos fijos y recibes el mejor que cabe. Nuestras cinco fotos quedaron en ${at.fits('photos', 5)}, porque el paso anterior ocupaba demasiado.`,
+        `La calidad baja por pasos fijos y obtienes el mejor que cabe. Nuestras cinco fotos quedaron en ${at.fits('photos', 5)}, porque el paso anterior ocupaba demasiado.`,
       ],
       [
         '¿Envío dos páginas escaneadas en un solo archivo?',
@@ -128,7 +128,7 @@ function at500kb(): OwnText {
   const at = documentsAt('es', '500kb');
   return textOf(
     '500 KB',
-    'Comprime tu PDF a 500 KB o menos, para una solicitud con unas pocas páginas escaneadas. Recibes la mejor calidad que cabe. Gratis y sin subir nada.',
+    'Comprime tu PDF a 500 KB o menos, para una solicitud con unas pocas páginas escaneadas. Obtienes la mejor calidad posible. Gratis y sin subir nada.',
     [
       `Cabe un libro entero. Nuestras 200 páginas eran ${at.fits('typed', 200)} con fuentes, y no necesitaron cambios.`,
       `Una página conserva ${at.dpi('scan', 1)} dpi, dos conservan ${at.dpi('scan', 2)} y cinco entran justas a ${at.dpi('scan', 5)}. Diez seguían en ${at.misses('scan', 10)}.`,
@@ -265,7 +265,7 @@ function at10mb(): OwnText {
   const less = documentsAt('es', '5mb');
   return textOf(
     '10 MB',
-    'Baja un PDF a 10 MB o menos, para escaneos largos y álbumes de fotos que no se pueden enviar. Recibes la mejor calidad que cabe. Gratis y sin registro.',
+    'Baja un PDF a 10 MB o menos, para escaneos largos y álbumes de fotos que no se pueden enviar. Obtienes la mejor calidad posible. Gratis y sin registro.',
     [
       'El texto solo nunca llega a tanto. Un documento de más de 10 MB está lleno de imágenes, y esas sí se reducen.',
       `Diez páginas a ${at.dpi('scan', 10)} dpi apenas se distinguen del original, y treinta conservan unos legibles ${at.dpi('scan', 30)}. El límite ronda las ${at.most('scan')} páginas.`,

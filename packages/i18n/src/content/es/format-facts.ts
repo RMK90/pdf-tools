@@ -82,8 +82,8 @@ export const picturesToPdfFacts: Readonly<Record<'jpg' | 'png' | 'webp', OwnText
       imagesUploaded,
     ],
     [
-      'Las fotos salen derechas, sujetaras como sujetaras el teléfono.',
-      'La ubicación, la fecha y los datos de la cámara no pasan al PDF.',
+      'Las fotos aparecen derechas, sujetaras como sujetaras el teléfono.',
+      'La ubicación, la fecha y los datos de la cámara no se guardan en el PDF.',
       'En el mismo PDF pueden ir JPG, PNG y otros formatos.',
     ],
   ),
@@ -133,7 +133,7 @@ export const picturesToPdfFacts: Readonly<Record<'jpg' | 'png' | 'webp', OwnText
       {
         question: '¿Por qué mi imagen es un WebP?',
         answer:
-          'Las webs lo usan porque sus páginas cargan antes. Al guardar una imagen recibes el archivo que usaba la página, y muchos programas no pueden abrirlo.',
+          'Las webs lo usan porque sus páginas cargan antes. Al guardar una imagen obtienes el archivo que usaba la página, y muchos programas no pueden abrirlo.',
       },
       {
         question: '¿Puedo mezclar WebP con otras imágenes en un PDF?',
@@ -202,7 +202,7 @@ export const pdfToPicturesFacts: Readonly<Record<'jpg' | 'png', OwnText>> = {
       fileUploaded,
     ],
     [
-      'Las letras se dibujan de nuevo con la resolución que eliges, así que salen nítidas con cualquiera.',
+      'Las letras se dibujan de nuevo con la resolución que eliges, así que quedan nítidas con cualquiera.',
       'Una página da un PNG. Varias vienen en un ZIP.',
     ],
   ),

@@ -7,7 +7,7 @@ export const reorder: LocalContent = {
       'Ordena las páginas de un PDF arrastrándolas a su sitio, y gira o elimina las que haga falta. Gratis, sin registro y sin subir nada.',
     h1: 'Ordenar las páginas de un PDF',
     intro:
-      'Arrastra las páginas hasta su nuevo orden. Así puedes organizar un PDF de una vez, porque aquí también se giran y se eliminan páginas. No se sube nada.',
+      'Arrastra las páginas hasta dejarlas en el orden que quieras. Aquí también puedes girarlas o eliminarlas.',
     howTo: [
       'Arrastra cada página a su sitio. En un teléfono, mantenla pulsada primero.',
       'Gira o elimina páginas si hace falta.',
@@ -25,7 +25,7 @@ export const reorder: LocalContent = {
           'Sí. Deshacer y Rehacer van paso a paso, y “Volver al orden original” te lleva al principio.',
       },
       {
-        question: '¿Puedo ordenar las páginas con el teclado?',
+        question: '¿Puedo organizar un PDF con el teclado?',
         answer:
           'Sí. Ve a una página con las flechas y pulsa Alt con una flecha para moverla. R la gira y Supr la marca para eliminar.',
       },
@@ -37,12 +37,12 @@ export const reorder: LocalContent = {
     ],
     goodToKnow: [
       'Los enlaces y marcadores siguen llevando a la página correcta. La lista de marcadores mantiene su propio orden.',
-      'Si el PDF necesita contraseña, el archivo nuevo la conserva. Los límites para imprimir o copiar no pasan a él.',
+      'Si el PDF necesita contraseña, el archivo nuevo la conserva. Los límites para imprimir o copiar no se conservan.',
       'Funciona bien hasta unos 200 MB y 4000 páginas en un PC, o 60 MB en un teléfono.',
     ],
   },
   name: 'Ordenar páginas',
-  summary: 'Arrastra páginas a otro orden, gíralas o elimínalas.',
+  summary: 'Arrastra las páginas para cambiar su orden.',
   keywords: ['organizar pdf', 'reordenar', 'mover páginas', 'cambiar el orden', 'reorganizar'],
   labels: {
     start: 'Guardar cambios',

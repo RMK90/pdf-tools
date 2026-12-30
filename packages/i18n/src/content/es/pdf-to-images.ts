@@ -11,7 +11,7 @@ const howTo: readonly string[] = [
 const variant = (format: string, own: OwnText, line: string): PageContent => ({
   title: `PDF a ${format} online gratis - convertir sin registro`,
   h1: `Convertir PDF a ${format}`,
-  intro: `Convierte cada página de tu PDF en una imagen ${format}. ${line} No se sube nada.`,
+  intro: `Convierte cada página de tu PDF en una imagen ${format}. ${line}`,
   howTo,
   ...own,
 });
@@ -20,10 +20,10 @@ export const pdfToImages: LocalContent = {
   page: {
     title: 'Convertir PDF a imagen gratis - PDF a JPG o PNG',
     description:
-      'Convierte las páginas de un PDF en imágenes JPG o PNG, hasta 300 dpi. Todas o solo las que elijas. Gratis, sin registro y sin subir nada.',
+      'Convierte las páginas de un PDF a imagen en alta calidad, en JPG o PNG y hasta 300 dpi. Todas o solo las que elijas. Gratis y sin subir nada.',
     h1: 'Convertir un PDF a imágenes',
     intro:
-      'Pasa un PDF a imagen en alta calidad: todas las páginas o solo las que elijas, en JPG o PNG. No se sube nada.',
+      'Guarda como imagen todas las páginas, o solo las que elijas. En JPG o PNG, hasta 300 dpi.',
     howTo: [
       'Elige las páginas, o déjalas todas.',
       'Elige JPG o PNG y una resolución.',
@@ -41,8 +41,9 @@ export const pdfToImages: LocalContent = {
           'Elige PNG y 300 dpi, que también sirven para imprimir. Con 150 dpi se ve nítido en casi todas las pantallas, y 72 dpi basta para una vista rápida.',
       },
       {
-        question: '¿Puedo sacar así las fotos de un PDF?',
-        answer: 'No. Recibes una imagen de cada página entera, no las fotos sueltas que contiene.',
+        question: '¿Puedo extraer las fotos de un PDF?',
+        answer:
+          'Aquí no. Obtienes una imagen de cada página entera, no las fotos sueltas que contiene.',
       },
       {
         question: '¿Se sube mi archivo?',
@@ -51,9 +52,9 @@ export const pdfToImages: LocalContent = {
     ],
     goodToKnow: [
       'Las páginas muy grandes, como los pósteres, pueden no caber en la memoria del navegador a 300 dpi. Una resolución más baja ayuda.',
-      'El texto de una imagen no se puede seleccionar ni buscar, y los enlaces dejan de funcionar. Guarda el PDF.',
+      'El texto de una imagen no se puede seleccionar ni buscar, y los enlaces dejan de funcionar. Conserva el PDF.',
       'Las páginas siempre tienen fondo blanco, también en PNG.',
-      'Las respuestas de un formulario y los comentarios de una página salen en su imagen.',
+      'Las respuestas de un formulario y los comentarios de una página se ven en su imagen.',
     ],
   },
   name: 'PDF a imágenes',

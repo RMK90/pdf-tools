@@ -8,7 +8,7 @@ export const headerFooter: LocalContent = {
       'Añade un encabezado y un pie de página a un PDF, con número de página, fecha o tu propio texto. Gratis, sin registro y sin subir nada.',
     h1: 'Añadir encabezado y pie de página a un PDF',
     intro:
-      'Escribe un título, un nombre o una nota sobre la propia página, en seis sitios posibles. El número de página y la fecha de hoy están a un clic. No se sube nada.',
+      'Escribe un título, un nombre o una nota en seis sitios posibles de la página. Con los botones añades el número de página y la fecha de hoy.',
     howTo: [
       'Haz clic arriba o abajo en la página y escribe.',
       'Añade el número de página o la fecha con los botones.',
@@ -21,7 +21,7 @@ export const headerFooter: LocalContent = {
           'Haz clic en un sitio y luego en “Página X de Y”. Verás {page} y {pages}, que en cada página serán el número correcto. Puedes cambiar las palabras de alrededor.',
       },
       {
-        question: '¿En qué idioma sale la fecha?',
+        question: '¿En qué idioma aparece la fecha?',
         answer:
           'En español, o en el que elijas en “Idioma de la fecha y del total de páginas”. También puedes escribir la fecha a mano.',
       },
@@ -39,7 +39,7 @@ export const headerFooter: LocalContent = {
     ],
   },
   name: 'Encabezado y pie',
-  summary: 'Pon un título, el número de página o la fecha en cada página.',
+  summary: 'Añade título, número de página o fecha a cada página.',
   keywords: ['poner encabezado pdf', 'cabecera', 'pie de página', 'fecha', 'título', 'membrete'],
   labels: {
     start: 'Añadir encabezado y pie',

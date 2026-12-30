@@ -7,7 +7,7 @@ export const compare: LocalContent = {
       'Compara dos PDF lado a lado y mira sus diferencias en palabras, dibujos y páginas. Gratis, sin registro, y los dos se quedan en tu dispositivo.',
     h1: 'Comparar dos PDF',
     intro:
-      'Mira qué cambió entre dos versiones de un contrato, un informe o un plano. Los cambios se marcan en las dos páginas, y una lista te lleva de uno a otro.',
+      'Mira qué cambió entre dos versiones de un contrato, un informe o un plano. Los cambios se marcan en las dos páginas y se reúnen en una lista.',
     howTo: [
       'Añade primero la versión anterior y luego la nueva.',
       'Haz clic en Comparar PDF.',
@@ -15,7 +15,7 @@ export const compare: LocalContent = {
     ],
     faq: [
       {
-        question: '¿Qué cuenta como diferencia?',
+        question: '¿Qué cuenta como diferencia entre dos PDF?',
         answer:
           'Palabras cambiadas, añadidas o eliminadas, páginas nuevas o que faltan, otro tamaño de página y todo lo que se vea distinto. Una palabra que solo pasó a la línea siguiente no cuenta.',
       },
@@ -32,13 +32,13 @@ export const compare: LocalContent = {
       { question: '¿Se suben mis archivos?', answer: 'No. Se comparan en tu dispositivo.' },
     ],
     goodToKnow: [
-      'Úsalo para saber qué leer, no para dejar de leer. El texto de las imágenes y las notas ocultas no se comparan como palabras.',
+      'El texto de las imágenes y las notas ocultas no se comparan palabra por palabra.',
       'Una página que cambió de sitio aparece como eliminada en uno y nueva en otro, o como cambiada.',
-      'Las letras poco comunes pueden causar diferencias falsas.',
+      'Los tipos de letra poco comunes pueden causar diferencias falsas.',
     ],
   },
   name: 'Comparar PDF',
-  summary: 'Mira qué cambió entre dos versiones.',
+  summary: 'Encuentra las diferencias entre dos PDF.',
   keywords: ['diferencias', 'versiones', 'cambios', 'cotejar', 'lado a lado', 'dos pdf'],
   labels: { start: 'Comparar PDF', working: 'Comparando…', done: 'Diferencias', options: {} },
   variants: {},

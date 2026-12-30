@@ -17,8 +17,8 @@ const last: Question = {
   answer: 'No. Se convierte en tu dispositivo, y funciona sin conexión una vez abierto el archivo.',
 };
 const limits = [
-  'Los enlaces y los comentarios quedan fuera. Las palabras del enlace se quedan.',
-  'Los gráficos dibujados con líneas quedan fuera. Solo pasan sus palabras.',
+  'Los enlaces y los comentarios no se incluyen, pero el texto de los enlaces se conserva.',
+  'Los gráficos dibujados con líneas no se incluyen. Solo se conserva su texto.',
   'Si tu PDF se abre con contraseña, el archivo de Word se abre sin ella.',
   'El texto se compara con el PDF, pero no su orden. Revisa tú los nombres, los números y las tablas.',
 ];
@@ -30,7 +30,7 @@ export const pdfToWord: LocalContent = {
       'Pasa un PDF a un archivo de Word que puedes editar, con títulos, listas, tablas e imágenes. Gratis, sin registro y sin subir tu archivo.',
     h1: 'Convertir un PDF a Word editable',
     intro:
-      'Pasa un PDF a Word (.docx) y edita su texto. Los títulos, las listas, las tablas y las imágenes también pasan. Antes de empezar ves qué páginas tienen algo que Word no puede recibir.',
+      'Obtén un archivo .docx con el texto, los títulos, las listas, las tablas y las imágenes de tu PDF. Antes de empezar ves lo que no se puede convertir.',
     howTo: [
       'Elige un PDF y mira qué quedará fuera.',
       'Haz clic en Convertir a Word.',
@@ -40,24 +40,24 @@ export const pdfToWord: LocalContent = {
       {
         question: '¿Se verá como mi PDF?',
         answer:
-          'No del todo. Recibes texto para editar: cambian los tipos de letra, y las líneas y páginas se cortan en otros sitios. Guarda el PDF si te importa el diseño.',
+          'No del todo. Obtienes texto para editar: cambian los tipos de letra, y las líneas y páginas se cortan en otros sitios. Conserva el PDF si te importa el diseño.',
       },
       scanned,
       {
         question: '¿Qué pasa con las tablas?',
         answer:
-          'Una tabla con líneas alrededor de sus celdas pasa a ser una tabla de Word. Otras quedan muchas veces como líneas con tabuladores, y ves en qué páginas.',
+          'Una tabla con líneas alrededor de sus celdas se convierte en una tabla de Word. Otras quedan muchas veces como líneas con tabuladores, y ves en qué páginas.',
       },
       further,
       last,
     ],
     goodToKnow: [
-      'Los encabezados, los pies y los números de página quedan fuera. Puedes ponerlos de nuevo en Word.',
+      'Los encabezados, los pies y los números de página no se incluyen. Puedes ponerlos de nuevo en Word.',
       ...limits,
     ],
   },
   name: 'PDF a Word',
-  summary: 'Convierte un PDF en un archivo de Word con texto editable.',
+  summary: 'Convierte un PDF en un archivo de Word.',
   keywords: [
     'pdf a docx',
     'convertir pdf a word',
@@ -72,20 +72,20 @@ export const pdfToWord: LocalContent = {
     done: 'Tu archivo de Word está listo',
     options: {},
     says: {
-      text: 'Recibes texto para editar. Cambian los tipos de letra, y las líneas y páginas se cortan en otros sitios.',
-      looking: 'Buscando lo que Word no puede recibir',
-      found: 'Fuera del archivo de Word',
-      nothing: 'No se encontraron escaneos, campos de formulario ni letras ilegibles.',
+      text: 'Obtienes texto para editar. Cambian los tipos de letra, y las líneas y páginas se cortan en otros sitios.',
+      looking: 'Buscando lo que no se puede convertir',
+      found: 'No está en el archivo de Word',
+      nothing: 'No se encontraron escaneos, campos de formulario ni caracteres ilegibles.',
       scans: 'El texto dentro de imágenes. Sigue siendo imagen.',
       forms: 'Los campos de formulario y lo que se escribió en ellos.',
-      unreadable: 'Letras que el PDF no nombra. En su lugar salen otros signos.',
+      unreadable: 'Caracteres que el PDF no identifica. En su lugar aparecen otros símbolos.',
       pages: { one: 'Página {pages}', many: 'Páginas {pages}', other: 'Páginas {pages}' },
       onlyScans: 'Estas páginas son imágenes. Todavía no tienen texto para editar.',
       empty: 'No hay texto en estas páginas.',
-      flattenFirst: 'Para conservar las respuestas, hazlas antes parte de la página:',
+      flattenFirst: 'Para conservar las respuestas, fíjalas antes en la página:',
       compared: 'El texto del archivo de Word se comparó con el PDF, página por página.',
-      same: 'Ninguna página es distinta.',
-      sameBut: 'Aparte de lo que se nombra abajo, ninguna página es distinta.',
+      same: 'Ninguna página tiene diferencias.',
+      sameBut: 'Ninguna página tiene diferencias, aparte de lo que se indica abajo.',
       headers:
         'Líneas que se repiten arriba o abajo en las páginas, como encabezados y números de página.',
       margins: 'Texto inclinado o vertical, como una marca de agua o una nota al margen.',
