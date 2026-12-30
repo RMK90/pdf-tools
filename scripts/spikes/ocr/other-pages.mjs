@@ -1,19 +1,17 @@
 import { fork } from 'node:child_process';
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import * as mupdf from 'mupdf';
 import { nodeTesseract } from '../../../apps/tool-frame/src/recognise/node.ts';
 import { readPage } from '../../../apps/tool-frame/src/recognise/read-page.ts';
 import { kept } from './kept.mjs';
-import { main } from './pages.mjs';
 import { bookPages, rgba, scanPages } from './samples.mjs';
 
 /**
  * Reads Arabic pages and keeps each line with its words, places and doubts, to see what a rule does. "scans"
- * and "books" are the pages of compare.mjs; "others" are pages of the same files that no rule was made on;
- * "public" draws the Arabic files of the study, whose own text is the truth.
+ * and "books" are the pages of compare.mjs; "others" are pages of the same files that no rule was made on.
  *
- *   node scripts/spikes/ocr/other-pages.mjs <scans|books|others|public> <file for the lines>
+ *   node scripts/spikes/ocr/other-pages.mjs <scans|books|others> <file for the lines>
  *
  * What the engine said is kept in the folder "engine" beside that file, so a second run after a change of the
  * rules takes seconds. Empty the folder after a change of what the engine is asked.
@@ -48,21 +46,7 @@ function others() {
     return pages.map((page) => ({ id: `${id}-${page + 1}`, ...drawnFrom(file, page) }));
   });
 }
-function publicPages() {
-  const folder = path.join(main, 'arabic-check/s37/ar');
-  return readdirSync(folder)
-    .filter((name) => name.endsWith('.oneform.pdf'))
-    .flatMap((name) => {
-      const file = path.join(folder, name);
-      const count = pagesIn(file);
-      return [1, 3, 5]
-        .filter((page) => page < count)
-        .map((page) => ({ id: `${name.split('.')[0]}-${page + 1}`, ...drawnFrom(file, page) }));
-    });
-}
-const pages = { scans: () => scanPages, books: () => bookPages, others, public: publicPages }[
-  what
-]();
+const pages = { scans: () => scanPages, books: () => bookPages, others }[what]();
 
 if (process.send === undefined) {
   const folder = path.join(path.dirname(path.resolve(out)), 'engine');

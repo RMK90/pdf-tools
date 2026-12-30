@@ -77,6 +77,41 @@ describe('withNumbersReadAgain', () => {
     expect(read('7', '4.3125', 59)).toEqual([['7']]);
     expect(read('5', '4125', 59)).toEqual([['5']]);
   });
+  describe('beside numbers that tell how wide a digit is', () => {
+    /** Four numbers of the page with 10 dots to a digit, then one of so many dots. */
+    const read = (first: string, wide: number, second: string, sure: number) => {
+      const views = [
+        ...['12', '13', '1974', '26'].map((text) => says(text, 95)),
+        says(second, sure),
+      ];
+      const again: ReadNumber = (picture) => (views.shift() ?? says('', 0))(picture);
+      const words = [
+        word('12', 370, 390),
+        word('13', 340, 360),
+        word('1974', 290, 330),
+        word('26', 260, 280),
+        word(first, 100, 100 + wide),
+      ];
+      return textsOf(withNumbersReadAgain([line(words)], page, again))[0]?.slice(4);
+    };
+    test('one that has lost most of its digits is left out, unless they are found', () => {
+      expect(read('5', 45, '44375', 24)).toEqual([]);
+      expect(read('7', 20, '', 0)).toEqual([]);
+      expect(read('5', 45, '4.375', 45)).toEqual(['4.375']);
+      expect(read('70', 40, '1970', 42)).toEqual(['1970']);
+      // The number is as wide as it should be, or a little wider.
+      expect(read('5', 12, '', 0)).toEqual(['5']);
+      expect(read('45', 32, '', 0)).toEqual(['45']);
+    });
+    test('a digit too many goes, if the shorter number fits its width', () => {
+      expect(read('1126', 30, '116', 77)).toEqual(['116']);
+      expect(read('1126', 40, '116', 77)).toEqual(['1126']);
+      expect(read('1126', 30, '116', 65)).toEqual(['1126']);
+      expect(read('1415', 34, '415', 96)).toEqual(['1415']);
+      // A 1 is narrow by itself.
+      expect(read('116', 24, '16', 96)).toEqual(['116']);
+    });
+  });
   test('where a page has commas in its numbers, two dots in one were a comma', () => {
     const numbers = ['12,2', '13,7', '4,50'].map((text, at) => word(text, 100 * at, 100 * at + 60));
     const read = (last: string) =>
@@ -105,7 +140,6 @@ describe('withNumbersReadAgain', () => {
   ])('%s has lost the point that the second reading sees in %s', (first, second, typed) => {
     const lines = [line([word(first, 200, 260, 93)])];
     expect(textsOf(withNumbersReadAgain(lines, page, says(second, 90)))).toEqual([[typed]]);
-
     expect(withNumbersReadAgain(lines, page, says(second, 50))).toEqual(lines);
   });
   test('a percent sign that was taken for digits is one again', () => {

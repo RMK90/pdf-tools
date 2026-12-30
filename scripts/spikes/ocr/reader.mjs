@@ -18,7 +18,7 @@ import { scorePage, tidy } from './score.ts';
  * and place are known. The first reading of every page is compared with what the second one of its numbers
  * makes of it. Needs the private folders of the main checkout, so it never runs in CI.
  *
- *   node scripts/spikes/ocr/reader.mjs [study|numbers] [--kept=<folder>] [--faults]
+ *   node scripts/spikes/ocr/reader.mjs [study|numbers] [--kept=<folder>] [--faults] [--pages]
  *
  * With a folder, what the engine said is kept there, and a second run after a change of the rules takes less
  * than a minute.
@@ -111,6 +111,9 @@ async function gather() {
     'became right': sum('better'),
     'became wrong': sum('worse'),
   }));
+  if (process.argv.includes('--pages'))
+    for (const row of rows.filter(({ kind }) => kind === 'study'))
+      console.log(row.id, row.group, `${row.wordsMissing}/${row.words}`, row.letterErrors);
   for (const fault of rows.flatMap(({ faults = [] }) => faults)) console.log(fault);
 }
 
