@@ -1,4 +1,5 @@
 import type { LeftOut } from '@pdf-tools/reading';
+import { aroundPages, type Around } from './around.ts';
 import { readPagesIn, type ReadParagraph } from './pages.ts';
 import { xmlIn, xmlInFile, type XmlFiles } from './unzip.ts';
 
@@ -36,11 +37,21 @@ export const checkDocxFile = async (
 
 function differencesIn(files: XmlFiles, pages: readonly PageToCheck[]): PageDifference[] {
   const read = readPagesIn(files);
+  const around = aroundPages(files);
   return pages.flatMap((given, page) => {
-    const found = compare(given, read.get(page) ?? []);
+    const found = compare(given, [...(read.get(page) ?? []), ...asParagraphs(around.get(page))]);
     return found.missing + found.added + found.wrongNumbers === 0 ? [] : [{ page, ...found }];
   });
 }
+
+/** The number of a page is one that Word counts, as that of an item. */
+const asParagraphs = (around: Around | undefined): ReadParagraph[] =>
+  around === undefined
+    ? []
+    : [
+        { text: around.text },
+        ...around.numbers.map((text) => ({ text: '', label: { text, isNumber: true } })),
+      ];
 
 /**
  * Letters that say the same: fonts have one shape for the yeh, the kaf and the heh of several languages,

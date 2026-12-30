@@ -1,0 +1,455 @@
+import { strFromU8, unzipSync } from 'fflate';
+import { describe, expect, it, test } from 'vitest';
+import {
+  blocksProblems,
+  textOfBlock,
+  type Block,
+  type Box,
+  type DocumentBlocks,
+  type FontFacts,
+  type Furniture,
+  type PageBlocks,
+  type PageLayout,
+  type Paragraph,
+  type Run,
+  type Table,
+  type TextLayout,
+} from '@pdf-tools/reading';
+import { arabicDocument, englishDocument, madePicture, makerOf, mixedDocument } from '../made.ts';
+import { checkDocx } from '../read/check.ts';
+import { byScript, Fonts, knownFont } from './fonts.ts';
+import { fitOf } from './fit.ts';
+import { writeLayoutDocx } from './write.ts';
+
+const en = makerOf('ltr');
+const ar = makerOf('rtl');
+const COLUMN: Box = [72, 90, 523, 700];
+
+const filesOf = (document: DocumentBlocks) => {
+  const files = unzipSync(writeLayoutDocx(document));
+  return (name: string) => strFromU8(files[name] ?? new Uint8Array());
+};
+const bodyOf = (document: DocumentBlocks) => filesOf(document)('word/document.xml');
+const paragraphs = (xml: string) => [...xml.matchAll(/<w:p>.*?<\/w:p>/g)].map(([own]) => own);
+
+function at<Own extends Paragraph>(own: Own, top: number, more: Partial<TextLayout> = {}): Own {
+  const [lineHeight, lines] = [more.lineHeight ?? 14, more.lines ?? 1];
+  const box: Box = [COLUMN[0], top, COLUMN[2], top + lineHeight * lines];
+  const plain = { indentStart: 0, indentEnd: 0, firstLine: 0, before: 0, after: 0, tabs: [] };
+  return { ...own, layout: { box, ...plain, lineHeight, lines, ...more } };
+}
+const page = (
+  number: number,
+  blocks: readonly Block[],
+  layout: Partial<PageLayout> = {},
+  more: Partial<PageBlocks> = {},
+): PageBlocks => ({
+  ...{ page: number, width: 595, height: 842, source: 'places', leftOut: [], notes: [] },
+  sections: [{ columns: 1, direction: 'ltr', blocks, places: [COLUMN] }],
+  layout: { content: COLUMN, ...layout },
+  ...more,
+});
+const documentOf = (
+  pages: readonly PageBlocks[],
+  more: Partial<DocumentBlocks> = {},
+): DocumentBlocks => ({ pages, pictures: new Map(), ...more });
+
+describe('places', () => {
+  test('the room above a block is what lies between it and the one before', () => {
+    const [first = '', second = ''] = paragraphs(
+      bodyOf(documentOf([page(0, [at(en.says('One'), 90), at(en.says('Two'), 125)])])),
+    );
+    expect(first).toContain('<w:spacing w:line="280" w:lineRule="exact"/>');
+    // It ends at 104, and the next begins at 125.
+    expect(second).toContain('<w:spacing w:before="420" w:line="280" w:lineRule="exact"/>');
+  });
+
+  test('a block that came out too high moves the next one no further than it has to', () => {
+    const xml = paragraphs(
+      bodyOf(
+        documentOf([
+          page(0, [
+            at(en.says('One'), 90, { lines: 3 }),
+            at(en.says('Two'), 120),
+            at(en.says('Three'), 160),
+          ]),
+        ]),
+      ),
+    );
+    expect(xml[1]).not.toContain('w:before');
+    // 90 and four lines are 146.
+    expect(xml[2]).toContain('w:before="280"');
+  });
+
+  test('every page begins one, also one that begins further down or holds nothing', () => {
+    const xml = paragraphs(
+      bodyOf(
+        documentOf([
+          page(0, [at(en.says('One'), 90)]),
+          page(1, [at(en.says('Two'), 90)]),
+          page(2, []),
+          page(3, [at(en.says('Four'), 290)]),
+        ]),
+      ),
+    );
+    expect(xml.map((own) => own.includes('<w:pageBreakBefore'))).toEqual([
+      false,
+      true,
+      true,
+      true,
+      false,
+    ]);
+    // Word would leave out the room above the first paragraph of a page.
+    expect(xml[3]).toContain('w:line="4000" w:lineRule="exact"');
+    expect(xml[4]).toContain('Four');
+  });
+
+  test('a paragraph that goes on is one, with the end of the page inside', () => {
+    const xml = paragraphs(
+      bodyOf(
+        documentOf([
+          page(0, [at(en.says('One goes '), 686)]),
+          page(1, [at({ ...en.says('on here.'), continues: true }, 90), at(en.says('Two'), 104)]),
+        ]),
+      ),
+    );
+    expect(xml).toHaveLength(2);
+    expect(xml[0]).toMatch(/One goes.*<w:br w:type="page"\/>.*Page_2.*on here\./);
+  });
+});
+
+describe('sections', () => {
+  test('the same page over and over is one section, another size a new one', () => {
+    const wide = { width: 842, height: 595 };
+    const xml = bodyOf(
+      documentOf([
+        page(0, [at(en.says('One'), 90)]),
+        page(1, [at(en.says('Two'), 90)]),
+        page(2, [at(en.says('Three'), 90)], {}, wide),
+      ]),
+    );
+    const sizes = [...xml.matchAll(/<w:pgSz [^>]*>/g)].map(([own]) => own);
+    expect(sizes).toEqual([
+      '<w:pgSz w:w="11900" w:h="16840"/>',
+      '<w:pgSz w:w="16840" w:h="11900" w:orient="landscape"/>',
+    ]);
+    expect(xml).toContain('w:top="1800" w:right="1440"');
+  });
+
+  test('columns stand where they stood, the right one first in Arabic', () => {
+    const [left, right]: [Box, Box] = [
+      [72, 90, 280, 700],
+      [310, 90, 523, 700],
+    ];
+    const own = ar.says('واحد');
+    const xml = bodyOf(
+      documentOf([
+        page(
+          0,
+          [],
+          {},
+          {
+            sections: [
+              {
+                ...{ columns: 2, direction: 'rtl', places: [right, left] },
+                blocks: [
+                  at(own, 90, { box: [310, 90, 523, 104] }),
+                  at(ar.says('اثنان'), 95, { box: [72, 95, 280, 109] }),
+                ],
+              },
+            ],
+          },
+        ),
+      ]),
+    );
+    expect(xml).toContain(
+      '<w:cols w:num="2" w:equalWidth="0"><w:col w:w="4260" w:space="600"/><w:col w:w="4160" w:space="0"/></w:cols>',
+    );
+    expect(xml.match(/<w:br w:type="column"\/>/g)).toHaveLength(1);
+  });
+});
+
+const says = (
+  kind: Furniture['why'],
+  top: number,
+  ...said: Parameters<typeof en.says>
+): Furniture => ({
+  why: kind,
+  box: [COLUMN[0], top, COLUMN[2], top + 10],
+  blocks: [at(en.says(...said), top, { lineHeight: 10 })],
+});
+const PAGE = { text: '2', field: 'page' } as const;
+
+describe('headers and footers', () => {
+  const furniture = new Map([
+    [0, says('header', 40, 'Harbour Joinery')],
+    [1, says('footer', 800, 'Page ', PAGE, ' of ', { text: '4', field: 'pages' })],
+    [2, says('header', 40, 'Part two')],
+  ]);
+  const both = { header: 0, footer: 1 };
+  const document = documentOf(
+    [
+      page(0, [at(en.says('Title'), 90)], { isFirstOfItsKind: true }),
+      page(1, [at(en.says('One'), 90)], { ...both, number: { value: 2, style: 'decimal' } }),
+      page(2, [at(en.says('Two'), 90)], { ...both, number: { value: 3, style: 'decimal' } }),
+      page(3, [at(en.says('Three'), 90)], { header: 2 }),
+    ],
+    { furniture },
+  );
+  const files = filesOf(document);
+  const text = (number: number, own: string) => ({
+    leftOut: [],
+    text: `${own} ${number === 0 ? '' : number === 3 ? 'Part two' : `Harbour Joinery Page ${String(number + 1)} of 4`}`,
+  });
+  const pages = ['Title', 'One', 'Two', 'Three'].map((own, number) => text(number, own));
+
+  it('are parts of the file, with a first page of its own and a new section where they change', () => {
+    const xml = files('word/document.xml');
+    const [first = '', second = ''] = [...xml.matchAll(/<w:sectPr>.*?<\/w:sectPr>/g)].map(
+      ([own]) => own,
+    );
+    expect(first).toContain('<w:titlePg/>');
+    expect(first.match(/<w:(header|footer)Reference/g)).toHaveLength(4);
+    expect(second).not.toContain('<w:titlePg/>');
+    const all = ['1', '2', '3', '4', '5', '6'].flatMap((number) =>
+      ['header', 'footer'].map((kind) => files(`word/${kind}${number}.xml`)),
+    );
+    expect(all.filter((own) => own.includes('Harbour Joinery'))).toHaveLength(1);
+    expect(all.join('')).toContain('<w:fldSimple w:instr=" PAGE ">');
+    expect(all.join('')).toContain('<w:fldSimple w:instr=" NUMPAGES ">');
+  });
+
+  it('are in what the check compares', () => {
+    const bytes = writeLayoutDocx(document);
+    expect(checkDocx(bytes, pages)).toEqual([]);
+    const other = pages.map((own, number) =>
+      number === 2 ? { ...own, text: 'Two Harbour Joinery Page 7 of 4' } : own,
+    );
+    expect(checkDocx(bytes, other).map(({ page: own }) => own)).toEqual([2]);
+    const without = pages.map((own, number) => (number === 3 ? { ...own, text: 'Three' } : own));
+    expect(checkDocx(bytes, without)).toEqual([{ page: 3, missing: 0, added: 7, wrongNumbers: 0 }]);
+  });
+
+  test('pages with an even number can have their own', () => {
+    const turns = documentOf(
+      [0, 1, 2, 3].map((number) =>
+        page(number, [at(en.says('Text'), 90)], { header: number % 2 === 0 ? 0 : 2 }),
+      ),
+      { furniture },
+    );
+    const own = filesOf(turns);
+    expect(own('word/settings.xml')).toContain('<w:evenAndOddHeaders/>');
+    expect(own('word/document.xml').match(/<w:sectPr>/g)).toHaveLength(1);
+    expect(
+      checkDocx(
+        writeLayoutDocx(turns),
+        [0, 1, 2, 3].map((number) => ({
+          leftOut: [],
+          text: `Text ${number % 2 === 0 ? 'Harbour Joinery' : 'Part two'}`,
+        })),
+      ),
+    ).toEqual([]);
+  });
+
+  test('a count that begins anew is one of Word', () => {
+    const roman = documentOf(
+      [
+        page(0, [at(en.says('One'), 90)], { footer: 1, number: { value: 1, style: 'i' } }),
+        page(1, [at(en.says('Two'), 90)], { footer: 1, number: { value: 2, style: 'i' } }),
+        page(2, [at(en.says('Three'), 90)], { footer: 1, number: { value: 1, style: 'decimal' } }),
+      ],
+      { furniture: new Map([[1, says('footer', 800, PAGE)]]) },
+    );
+    expect(bodyOf(roman).match(/<w:pgNumType[^>]*>/g)).toEqual([
+      '<w:pgNumType w:fmt="lowerRoman"/>',
+      '<w:pgNumType w:fmt="decimal" w:start="1"/>',
+    ]);
+    const seen = ['One i', 'Two ii', 'Three 1'].map((own) => ({ text: own, leftOut: [] }));
+    expect(checkDocx(writeLayoutDocx(roman), seen)).toEqual([]);
+  });
+});
+
+describe('tables', () => {
+  const line = { width: 1, colour: '1f4f78', style: 'solid' } as const;
+  const cell = (text: string, top: number, left: number, right: number) => ({
+    ...{ columnSpan: 1, rowSpan: 1 },
+    blocks: [
+      at(en.says(text), top + 4, {
+        box: [left + 6, top + 4, right - 30, top + 16],
+        lineHeight: 12,
+      }),
+    ],
+    look: {
+      fill: 'e8f0f7',
+      borders: { top: line, bottom: line, start: undefined, end: undefined },
+      padding: { top: 4, bottom: 4, start: 6, end: 30 },
+      vertical: 'top' as const,
+    },
+  });
+  const tableAt = (top: number, count: number, more: Partial<Table['layout']> = {}): Table => ({
+    ...{ kind: 'table', direction: 'ltr', columns: [0.75, 0.25], headRows: 0 },
+    rows: Array.from({ length: count }, (_, row) => [
+      cell('a', top + row * 20, 72, 372),
+      cell('b', top + row * 20, 372, 472),
+    ]),
+    layout: {
+      ...{
+        box: [72, top, 472, top + count * 20],
+        rowHeights: Array.from({ length: count }, () => 20),
+      },
+      ...more,
+    },
+  });
+
+  it('has its places, heights, shades and lines', () => {
+    const xml = bodyOf(documentOf([page(0, [at(en.says('One'), 90), tableAt(120, 2)])]));
+    expect(xml).toContain('<w:gridCol w:w="6000"/><w:gridCol w:w="2000"/>');
+    // From the middle of one line to that of the next are 20, and the line itself is not in the height.
+    expect(xml.match(/<w:trHeight w:val="380" w:hRule="atLeast"\/>/g)).toHaveLength(2);
+    expect(xml).toContain('w:fill="e8f0f7"');
+    expect(xml).toContain(
+      '<w:top w:val="single" w:sz="8" w:space="0" w:color="1f4f78"/><w:left w:val="nil"/>',
+    );
+    // The text stands 4 below the middle of the line.
+    expect(xml).toContain('<w:spacing w:before="70" w:line="240" w:lineRule="exact"/>');
+    // The room above it belongs to the paragraph before.
+    expect(paragraphs(xml)[0]).toContain('w:after="320"');
+  });
+
+  it('is one where it goes on over the end of a page', () => {
+    const xml = bodyOf(
+      documentOf([page(0, [tableAt(90, 2)]), page(1, [tableAt(90, 1, { continues: 'table' })])]),
+    );
+    expect(xml.match(/<w:tbl>/g)).toHaveLength(1);
+    expect(xml.match(/<w:tr>/g)).toHaveLength(3);
+    expect(xml.match(/<w:pageBreakBefore\/>/g)).toHaveLength(1);
+  });
+
+  it('is one of its own where the next page begins it further down', () => {
+    const xml = bodyOf(
+      documentOf([page(0, [tableAt(90, 2)]), page(1, [tableAt(120, 1, { continues: 'table' })])]),
+    );
+    expect(xml.match(/<w:tbl>/g)).toHaveLength(2);
+  });
+});
+
+describe('pictures and lines', () => {
+  const pictures = new Map([[0, madePicture(4, 2)]]);
+  const picture = (stands: 'line' | 'beside' | 'behind') =>
+    ({ kind: 'picture', picture: 0, box: [100, 200, 200, 250], stands }) as const;
+
+  test('one stands in the line, beside text or behind it', () => {
+    const written = (stands: 'line' | 'beside' | 'behind') =>
+      bodyOf(documentOf([page(0, [at(en.says('Text'), 90), picture(stands)])], { pictures }));
+    expect(written('line')).toContain('<wp:inline');
+    expect(written('beside')).toContain('<wp:wrapSquare');
+    expect(written('beside')).toContain('<wp:posOffset>1270000</wp:posOffset>');
+    expect(written('behind')).toContain('behindDoc="1"');
+  });
+
+  test('light letters keep their colour only where something is behind them', () => {
+    const light = en.says({ text: 'Light', colour: 'ffffff' });
+    const box: Box = [110, 210, 190, 224];
+    const on = documentOf([page(0, [picture('behind'), at(light, 210, { box })])], { pictures });
+    expect(bodyOf(on)).toContain('w:val="ffffff"');
+    expect(bodyOf(documentOf([page(0, [at(light, 210, { box })])]))).not.toContain('ffffff');
+  });
+
+  test('a line across has a paragraph where there is room, and a place on the page where there is none', () => {
+    const rule = (top: number) =>
+      ({ kind: 'rule', box: [72, top, 523, top], width: 1, colour: '1f4f78' }) as const;
+    const written = (top: number) =>
+      bodyOf(documentOf([page(0, [at(en.says('One'), 90), rule(top), at(en.says('Two'), 120)])]));
+    expect(written(112)).toContain(
+      '<w:pBdr><w:top w:val="single" w:sz="8" w:space="0" w:color="1f4f78"/>',
+    );
+    expect(written(119.8)).toContain('prst="line"');
+  });
+});
+
+const facts = (name: string, wide = 0.5, more: Partial<FontFacts> = {}): FontFacts => ({
+  ...{ name, isSerif: false, isMono: false },
+  widths: new Map(Array.from('abcdefghijklmnopqrstuvwxyz', (letter) => [letter, wide])),
+  ...more,
+});
+
+describe('fonts', () => {
+  test.each([
+    ['ABCDEF+ArialMT', 'Arial'],
+    ['Arial-BoldMT', 'Arial'],
+    ['Helvetica-BoldOblique', 'Arial'],
+    ['TimesNewRomanPS-BoldItalicMT', 'Times New Roman'],
+    ['TimesNewRoman,Bold', 'Times New Roman'],
+    ['Times-Roman', 'Times New Roman'],
+    ['CourierNewPSMT', 'Courier New'],
+    ['Calibri-Light', undefined],
+    ['OpenSans', undefined],
+  ])('%s is %s in Word', (name, wanted) => {
+    expect(knownFont(name, false)).toBe(wanted);
+  });
+
+  test('another one becomes one that is nearly as wide, and is drawn to its width', () => {
+    const own = (font: FontFacts) => {
+      const runs = { ...en.run('several words of this font'), font: 0 };
+      const document = documentOf([page(0, [{ ...en.says(), runs: [runs] }])], {
+        fonts: new Map([[0, font]]),
+      });
+      return new Fonts(document).of(runs);
+    };
+    expect(own(facts('OpenSans', 0.44)).name).toBe('Arial');
+    expect(own(facts('OpenSans', 0.44)).scale).toBeLessThan(100);
+    expect(own(facts('Minion', 0.42, { isSerif: true })).name).toBe('Times New Roman');
+    expect(own(facts('Fira', 0.6, { isMono: true }))).toEqual({ name: 'Courier New', scale: 100 });
+  });
+
+  test('the digits of an Arabic text are measured by themselves', () => {
+    const run = ar.run('في 15/06/2026 م');
+    expect(byScript(run).map(({ text }) => text)).toEqual(['في ', '15/06/2026', ' م']);
+  });
+});
+
+describe('lines', () => {
+  const run = (text: string): Run => ({ ...en.run(text), size: 10, font: 0 });
+  const text = run('aaaa aaaa aaaa aaaa aaaa aaaa aaaa aaaa aaaa aaaa');
+  const fonts = new Fonts(
+    documentOf([page(0, [{ ...en.says(), runs: [text] }])], {
+      fonts: new Map([[0, facts('ArialMT')]]),
+    }),
+  );
+  const word = fonts.widthOf(text, 'aaaa');
+  const space = fonts.widthOf(text, ' ');
+  const wide = (count: number) => count * word + (count - 1) * space;
+  const room = { firstLine: 0, tabs: [], isJustified: false };
+
+  test('nothing changes where Word breaks them as the page did', () => {
+    expect(fitOf([text], { ...room, width: wide(5) + 2, lines: 2 }, fonts)).toBe(100);
+  });
+
+  test('letters stand closer where a line would get longer than its room', () => {
+    const fit = fitOf([text], { ...room, width: wide(5) - 3, lines: 2 }, fonts);
+    expect(fit).toBeLessThan(100);
+    expect(fit).toBeGreaterThan(90);
+  });
+
+  test('and further apart where Word would take one more word into a justified line', () => {
+    const width = wide(5) - space / 2;
+    const given = { ...room, width, isJustified: true, lines: 3, ends: [20, 40] };
+    expect(fitOf([text], given, fonts)).toBeGreaterThan(100);
+  });
+});
+
+test.each([
+  ['arabic', arabicDocument],
+  ['english', englishDocument],
+  ['mixed', mixedDocument],
+])('the %s document without any layout has every letter on its page', (_, document) => {
+  expect(blocksProblems(document)).toEqual([]);
+  const pages = document.pages.map(({ sections, leftOut }) => ({
+    text: [
+      ...leftOut.map(({ text }) => text),
+      ...sections.flatMap(({ blocks }) => blocks.map(textOfBlock)),
+    ].join('\n'),
+    leftOut,
+  }));
+  expect(checkDocx(writeLayoutDocx(document), pages)).toEqual([]);
+});
