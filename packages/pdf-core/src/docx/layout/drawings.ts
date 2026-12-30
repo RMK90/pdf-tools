@@ -12,6 +12,12 @@ export interface UsedPicture {
   readonly bytes: Uint8Array;
 }
 
+/**
+ * How high something lies over the page. Word starts at this number as well: it does not keep the order of small
+ * ones. Pictures lie as the page draws them, and lines and texts over all of them.
+ */
+const HEIGHT = { least: 251_658_240, step: 1024, overPictures: 100_000 };
+
 /** Pictures and free lines, in the text and in the headers. Each picture is once in the file. */
 export class Drawings {
   readonly #given: ReadonlyMap<number, Picture>;
@@ -85,7 +91,7 @@ export class Drawings {
       isBehind || block.stands === 'over'
         ? '<wp:wrapNone/>'
         : '<wp:wrapSquare wrapText="bothSides"/>';
-    return `<w:r><w:drawing>${this.#anchor(own.place, isBehind, `${own.extent}${wrap}${own.about}${own.graphic}`)}</w:drawing></w:r>`;
+    return `<w:r><w:drawing>${this.#anchor(own.place, isBehind, block.layer ?? this.#shown, `${own.extent}${wrap}${own.about}${own.graphic}`)}</w:drawing></w:r>`;
   }
 
   /** A line at its place on the page: an upright one, or one with text at its side. */
@@ -104,7 +110,7 @@ export class Drawings {
       `<wp:extent cx="${cx}" cy="${cy}"/><wp:wrapNone/><wp:docPr id="${id}" name="Line ${id}"/><wp:cNvGraphicFramePr/>` +
       `<a:graphic xmlns:a="${DRAWING}/main"><a:graphicData uri="${SHAPE}">${shape}</a:graphicData></a:graphic>`;
     // Only programs that know shapes draw it. It holds no text.
-    return `<w:r><mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Choice xmlns:wps="${SHAPE}" Requires="wps"><w:drawing>${this.#anchor([x, y], true, inside)}</w:drawing></mc:Choice></mc:AlternateContent></w:r>`;
+    return `<w:r><mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Choice xmlns:wps="${SHAPE}" Requires="wps"><w:drawing>${this.#anchor([x, y], true, HEIGHT.overPictures + this.#shown, inside)}</w:drawing></mc:Choice></mc:AlternateContent></w:r>`;
   }
 
   /** Text at its place on the page, before the text that runs there. It can be written in as any other. */
@@ -119,14 +125,19 @@ export class Drawings {
     const inside =
       `<wp:extent cx="${cx}" cy="${cy}"/><wp:wrapNone/><wp:docPr id="${id}" name="Text ${id}"/><wp:cNvGraphicFramePr/>` +
       `<a:graphic xmlns:a="${DRAWING}/main"><a:graphicData uri="${SHAPE}">${shape}</a:graphicData></a:graphic>`;
-    return `<w:r><mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Choice xmlns:wps="${SHAPE}" Requires="wps"><w:drawing>${this.#anchor([left, top], false, inside)}</w:drawing></mc:Choice></mc:AlternateContent></w:r>`;
+    return `<w:r><mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Choice xmlns:wps="${SHAPE}" Requires="wps"><w:drawing>${this.#anchor([left, top], false, HEIGHT.overPictures + this.#shown, inside)}</w:drawing></mc:Choice></mc:AlternateContent></w:r>`;
   }
 
-  #anchor([x, y]: readonly [number, number], isBehind: boolean, inside: string): string {
+  #anchor(
+    [x, y]: readonly [number, number],
+    isBehind: boolean,
+    layer: number,
+    inside: string,
+  ): string {
     const at = (way: 'H' | 'V', points: number) =>
       `<wp:position${way} relativeFrom="page"><wp:posOffset>${emu(points)}</wp:posOffset></wp:position${way}>`;
     return (
-      `<wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="${String(this.#shown)}" behindDoc="${isBehind ? '1' : '0'}" locked="0" layoutInCell="1" allowOverlap="1">` +
+      `<wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="${String(HEIGHT.least + layer * HEIGHT.step)}" behindDoc="${isBehind ? '1' : '0'}" locked="0" layoutInCell="1" allowOverlap="1">` +
       `<wp:simplePos x="0" y="0"/>${at('H', x)}${at('V', y)}${inside}</wp:anchor>`
     );
   }

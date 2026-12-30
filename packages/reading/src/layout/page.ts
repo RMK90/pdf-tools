@@ -480,14 +480,21 @@ export function loosePage(
         : look.reader.withLooks(looseSections, look.ground, {
             page: box,
             direction: directionOf(isRtl),
+            layerOf: ({ picture, box: place }) => {
+              const layer = page.pictures.findIndex(
+                ({ own }) =>
+                  own.picture === picture && own.box.every((side, at) => side === place[at]),
+              );
+              return layer < 0 ? {} : { layer };
+            },
             // The scan that a text was read from says the same again.
             behind:
               parts.hasUnseenText === true
                 ? []
-                : page.pictures.flatMap((own) =>
+                : page.pictures.flatMap((own, layer) =>
                     isBehind(own, page) &&
                     atEdge?.pictures.some((one) => one.own === own.own) !== true
-                      ? [{ ...pictureBlock(own.own), stands: own.stands ?? 'behind' }]
+                      ? [{ ...pictureBlock(own.own), layer, stands: own.stands ?? 'behind' }]
                       : [],
                   ),
           }),

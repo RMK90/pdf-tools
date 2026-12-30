@@ -85,6 +85,25 @@ test('what a drawing lies on is behind the text as the drawing is, and before it
   ]);
 });
 
+test('pictures say in which order the page draws them, wherever they stand in the text', () => {
+  const panel = {
+    ...{ picture: 0, box: [0, 280, 300, 420] as Box },
+    ...{ stands: 'behind' as const, picturesBefore: 0 },
+  };
+  // The lower one is drawn first.
+  const photos = [340, 290].map((top) => ({
+    picture: 0,
+    box: [20, top, 80, top + 40] as Box,
+  }));
+  const blocks = blocksOf(read(page(body(200), [], { pictures: photos, drawings: [panel] })));
+  const layers = only(blocks, 'picture').map(({ box, layer }) => [box[1], layer] as const);
+  expect(layers.toSorted(([one], [other]) => one - other)).toEqual([
+    [280, 0],
+    [290, 2],
+    [340, 1],
+  ]);
+});
+
 test('a line stands before the text below it, whatever is drawn along the side of the page', () => {
   const side: Shape = { ...stroke(0, 0, 0), box: [-1, 190, 1, 760] };
   const letters = [...body(200), ...body(300), ...body(500)];

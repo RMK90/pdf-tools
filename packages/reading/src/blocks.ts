@@ -294,6 +294,8 @@ export interface PictureBlock {
    */
   readonly stands?: 'line' | 'beside' | 'behind' | 'over';
   readonly before?: number;
+  /** Only with the layout: of the pictures of its page, or of its header, how many are drawn before it. */
+  readonly layer?: number;
   /** So far it has to be turned, clockwise. The box is that of the turned picture. */
   readonly turn?: 90 | 180 | 270;
 }

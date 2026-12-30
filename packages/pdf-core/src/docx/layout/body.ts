@@ -91,7 +91,12 @@ export function bodyOf(document: DocumentBlocks, shared: Shared): Body {
       flow.y = section.top;
     }
     if (isNewSection) sectPr = sectionXml(section, around, hasEven);
-    const ground: Ground = { boxes: groundOf(page.sections.flatMap((one) => one.blocks)) };
+    const inPage = groundOf(page.sections.flatMap((one) => one.blocks));
+    const { header, footer } = page.layout ?? {};
+    const atEdges = [header, footer].flatMap((number) =>
+      number === undefined ? [] : groundOf(document.furniture?.get(number)?.blocks ?? []),
+    );
+    const ground: Ground = { boxes: [...inPage, ...atEdges] };
     const next = all[at + 1];
     // What stands lower than the next part of the page begins would push that down.
     const below = next?.stretch.page.page === page.page ? next.stretch.top : undefined;
@@ -113,7 +118,7 @@ export function bodyOf(document: DocumentBlocks, shared: Shared): Body {
       const { inFlow, apart } = arrange(
         alone(own, [seen[0], seen[2]]),
         page.height,
-        ground.boxes.filter((box) => !isPaper(box, page)),
+        inPage.filter((box) => !isPaper(box, page)),
       );
       hanging += apartFrom(apart, frame, ground, shared, section.direction);
       const waiting = [...inFlow];

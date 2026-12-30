@@ -53,6 +53,31 @@ function behindMask(): Uint8Array {
   return document.saveToBuffer('').asUint8Array().slice();
 }
 
+/** A large white mark with holes, on a dark area or on the paper alone. */
+function whiteMark(ground: string): Uint8Array {
+  const document = new mupdf.PDFDocument();
+  const [wide, high] = [900, 400];
+  const colours = new mupdf.Pixmap(mupdf.ColorSpace.DeviceRGB, [0, 0, wide, high], false);
+  const holes = new mupdf.Pixmap(mupdf.ColorSpace.DeviceGray, [0, 0, wide, high], false);
+  const [pixels, cover] = [colours.getPixels(), holes.getPixels()];
+  // Of many colours, or it would be kept as a drawing.
+  for (let at = 0; at < pixels.length; at++) pixels[at] = 200 + (((at * at) % 7919) % 55);
+  for (let at = 0; at < cover.length; at++) cover[at] = at % wide < 450 ? 255 : 0;
+  const image = document.addImage(new mupdf.Image(colours));
+  image.put('SMask', document.addImage(new mupdf.Image(holes)));
+  const resources = {
+    XObject: { I: image },
+    Font: { F: { Type: 'Font', Subtype: 'Type1', BaseFont: 'Helvetica' } },
+  };
+  const text = 'BT /F 12 Tf 72 700 Td (A text of the page) Tj ET';
+  const mark = 'q 300 0 0 133 100 300 cm /I Do Q';
+  document.insertPage(
+    -1,
+    document.addPage([0, 0, 612, 792], 0, resources, `${ground} ${text} ${mark}`),
+  );
+  return document.saveToBuffer('').asUint8Array().slice();
+}
+
 describe('the layout of a file', () => {
   test('a mask is no picture of the page, and what it lets through is seen in part', () => {
     const document = read(behindMask());
@@ -60,6 +85,17 @@ describe('the layout of a file', () => {
     expect(pictures).toHaveLength(1);
     const [own] = document.pictures.values();
     expect(own?.type).toBe('image/png');
+  });
+
+  test('a white mark on a dark area keeps its holes, or it would be a white box', () => {
+    const typeOf = (ground: string) => {
+      const document = read(whiteMark(ground));
+      const mark = blocksOf(document).find((own) => own.kind === 'picture' && own.box[0] === 100);
+      return document.pictures.get(mark?.kind === 'picture' ? mark.picture : -1)?.type;
+    };
+    expect(typeOf('0 0.13 0.28 rg 0 0 612 792 re f')).toBe('image/png');
+    // On the paper the smaller file will do.
+    expect(typeOf('')).toBe('image/jpeg');
   });
 
   test('is not there when nobody asks for it', () => {

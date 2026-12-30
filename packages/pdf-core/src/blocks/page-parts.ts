@@ -223,10 +223,15 @@ function drawn(
           if (right - left < PICTURE || bottom - top < PICTURE) return;
           const place: Box = [left, top, right, bottom];
           // Some files draw a picture twice at the same place.
-          const isOver = placed.some(({ box: other }) => {
+          const isUnder = (other: Box) => {
             const [from, start, to, end] = both(other, place);
             return to - from > PICTURE && end - start > PICTURE;
-          });
+          };
+          const isOver =
+            placed.some((other) => isUnder(other.box)) ||
+            vectors.some(
+              ({ shape }) => !shape.isLine && !isNearlyWhite(shape.colour) && isUnder(shape.box),
+            );
           const picture =
             own?.isCutOut === true && layout?.store !== undefined
               ? layout.store.cutOut(page, own.nth, place, isOver)
@@ -287,6 +292,7 @@ interface VectorFlags {
   readonly isStroked?: boolean;
   readonly isRectangle?: boolean;
 }
+const isNearlyWhite = (colour: string) => /^(?:f[a-f\d]){3}$/.test(colour);
 const PLAIN = { isBold: false, isItalic: false, colour: '000000' };
 
 function hex(colour: mupdf.Color): string {

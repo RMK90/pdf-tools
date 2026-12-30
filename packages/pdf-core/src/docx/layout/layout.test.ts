@@ -138,6 +138,26 @@ describe('places', () => {
     expect(wide).toEqual([50, 220]);
   });
 
+  test('pictures lie over each other as the page draws them, in whatever order they are written', () => {
+    const own = (box: Box, layer: number) =>
+      ({ kind: 'picture', picture: 1, box, stands: 'behind', layer }) as const;
+    const rule = { kind: 'rule', box: [90, 150, 90, 300], width: 1, colour: '1f4f78' } as const;
+    const blocks = [own([90, 200, 140, 220], 1), own([80, 100, 300, 300], 0), rule];
+    const xml = bodyOf(
+      documentOf([page(0, [...blocks, at(en.says(), 90)])], {
+        pictures: new Map([[1, madePicture(4, 2)]]),
+      }),
+    );
+    const heights = [...xml.matchAll(/relativeHeight="(\d+)".*?<wp:extent cx="(\d+)"/g)].map(
+      ([, height, cx]) => [Number(cx) / 12_700, Number(height)] as const,
+    );
+    const from = (wide: number) => heights.find(([own]) => own === wide)?.[1] ?? 0;
+    expect(from(50)).toBeGreaterThan(from(220));
+    expect(from(0)).toBeGreaterThan(from(50));
+    // Word does not keep the order of small numbers.
+    expect(Math.min(...heights.map(([, height]) => height))).toBeGreaterThan(251_000_000);
+  });
+
   test('items of one list that stand beside each other are two lists', () => {
     const item = (label: string, left: number, top: number) => ({
       ...{ ...en.says(`Item ${label}`), label: '•', depth: 0 },
@@ -859,6 +879,20 @@ describe('pictures and lines', () => {
     const on = documentOf([page(0, [picture('behind'), at(light, 210, { box })])], { pictures });
     expect(bodyOf(on)).toContain('w:val="ffffff"');
     expect(bodyOf(documentOf([page(0, [at(light, 210, { box })])]))).not.toContain('ffffff');
+  });
+
+  test('light letters keep their colour on what lies behind the page in its header', () => {
+    const light = at(en.says({ text: 'Light', colour: 'ffffff' }), 210);
+    const cover = { kind: 'picture', picture: 1, box: [0, 0, 595, 842], stands: 'behind' } as const;
+    const header = (blocks: Furniture['blocks']) =>
+      bodyOf(
+        documentOf([page(0, [light], { header: 0 })], {
+          pictures: new Map([[1, madePicture(4, 2)]]),
+          furniture: new Map([[0, { why: 'header', box: [0, 0, 595, 842], blocks }]]),
+        }),
+      );
+    expect(header([cover])).toContain('w:val="ffffff"');
+    expect(header([])).not.toContain('ffffff');
   });
 
   test('a line across has a paragraph where there is room, and a place on the page where there is none', () => {

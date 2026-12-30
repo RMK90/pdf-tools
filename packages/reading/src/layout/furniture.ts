@@ -212,11 +212,12 @@ function furnitureOf(
     texts.some(({ box }) => (box[1] + box[3]) / 2 > top && (box[1] + box[3]) / 2 < bottom);
   const all = [
     ...texts,
-    ...pictures.map((block) => ({
+    ...pictures.map((block, layer) => ({
       top: block.box[1],
       box: block.box,
       block: {
         ...block,
+        layer,
         stands:
           block.stands ??
           (isUnder(block.box)

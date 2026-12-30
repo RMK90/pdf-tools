@@ -26,17 +26,20 @@ export function withLooks(
     page,
     direction,
     behind,
+    layerOf,
   }: {
     readonly page: Box;
     readonly direction: Direction;
     readonly behind: readonly PictureBlock[];
+    readonly layerOf: (block: PictureBlock) => Pick<PictureBlock, 'layer'>;
   },
 ): LooseSection[] {
   const texts = sections.flatMap(({ blocks }) => blocks.flatMap(linesIn));
   const looked = sections.map((section) => ({
     ...section,
     blocks: section.blocks.flatMap((block): LooseBlock[] => {
-      if (block.kind === 'picture') return [{ ...block, stands: standsIn(block.box, texts) }];
+      if (block.kind === 'picture')
+        return [{ ...block, ...layerOf(block), stands: standsIn(block.box, texts) }];
       if (block.kind !== 'table') return [withFill(block, ground, page)];
       const table = withTableLook(block, ground);
       if (!isFrameless(table)) return [table];
