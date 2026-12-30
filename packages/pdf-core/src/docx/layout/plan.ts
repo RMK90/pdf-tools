@@ -59,18 +59,34 @@ export interface Plan {
   readonly hasEven: boolean;
 }
 
-export function planOf({ pages }: DocumentBlocks): Plan {
+/**
+ * Word puts an empty page between two pages that both have an even number, or both an odd one, if the pages
+ * with an even number have headers of their own (measured). So where the count begins anew like that, no
+ * page has, and a section begins wherever the header changes.
+ */
+export function planOf(document: DocumentBlocks): Plan {
+  const plan = planWith(document, true);
+  return plan.hasEven && plan.hasSameTwice ? planWith(document, false) : plan;
+}
+
+function planWith(
+  { pages }: DocumentBlocks,
+  mayHaveEven: boolean,
+): Plan & { readonly hasSameTwice: boolean } {
+  let hasSameTwice = false;
   const sections: WordSection[] = [];
   /** What Word would call the page. */
   let number = 0;
   let style: NumberStyle | undefined;
   for (const page of pages) {
     number++;
+    const wanted = number % 2;
     const said = page.layout?.number;
     const isOtherNumber =
       said !== undefined && (said.value !== number || said.style !== (style ?? said.style));
     if (said !== undefined) [number, style] = [said.value, said.style];
-    const slot = number % 2 === 0 ? 'even' : 'odd';
+    if (page !== pages[0] && number % 2 !== wanted) hasSameTwice = true;
+    const slot = mayHaveEven && number % 2 === 0 ? 'even' : 'odd';
     const around: Around = { header: page.layout?.header, footer: page.layout?.footer };
     for (const [at, stretch] of stretchesOf(page).entries()) {
       const { direction, places } = stretch;
@@ -107,7 +123,7 @@ export function planOf({ pages }: DocumentBlocks): Plan {
   const hasEven = sections.some(
     ({ around: { odd, even } }) => odd !== undefined && even !== undefined && !isSame(odd, even),
   );
-  return { sections, hasEven };
+  return { sections, hasEven, hasSameTwice };
 }
 
 const isSame = (one: Around, other: Around) =>

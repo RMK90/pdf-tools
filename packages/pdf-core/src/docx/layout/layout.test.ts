@@ -364,6 +364,21 @@ describe('headers and footers', () => {
     ).toEqual([]);
   });
 
+  test('there are none of their own where the count begins with an even number after another', () => {
+    const own = (number: number, value: number) =>
+      page(number, [at(en.says('Text'), 90)], {
+        header: value % 2 === 0 ? 0 : 2,
+        number: { value, style: 'decimal' },
+      });
+    const usual = filesOf(documentOf([own(0, 1), own(1, 2), own(2, 1), own(3, 2)], { furniture }));
+    expect(usual('word/settings.xml')).toContain('<w:evenAndOddHeaders/>');
+    // Between two even pages Word would put an empty one.
+    const files = filesOf(documentOf([own(0, 1), own(1, 2), own(2, 2), own(3, 3)], { furniture }));
+    expect(files('word/settings.xml')).not.toContain('<w:evenAndOddHeaders/>');
+    // The header changes on the second page and on the fourth, and the count on the third.
+    expect(files('word/document.xml').match(/<w:sectPr>/g)).toHaveLength(4);
+  });
+
   test('a count that begins anew is one of Word', () => {
     const roman = documentOf(
       [
