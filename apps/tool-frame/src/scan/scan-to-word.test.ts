@@ -53,7 +53,7 @@ let stop: AbortController;
 let cancel: AbortController;
 const work = (read: Recogniser['read'], onProgress = vi.fn()) => {
   const signals: Signals = { stop: stop.signal, cancelled: cancel.signal };
-  const task = { ids: [1], names: ['scan.pdf'], options: {}, sizes: [1] } as unknown as Task;
+  const task = { ids: [1], names: ['scan.pdf'], sizes: [1] } as unknown as Task;
   const loaded = { languages: ['ar', 'en'], recogniser: { read, end: vi.fn() } } as const;
   return scanToWord(() => loaded)(engine, task, onProgress, signals);
 };

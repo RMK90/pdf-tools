@@ -181,7 +181,8 @@ export function WordTool({ pages, sight, children, ...props }: Props) {
   const nothingToEdit = !readsScans && hasNothingToEdit(sight);
   const side = (
     <div class="inspect word" data-looked={isDone}>
-      {children ?? <p>{says('text')}</p>}
+      {/* An image says too little of how its page was made, so of a scan there is only the text. */}
+      {(readsScans ? undefined : children) ?? <p>{says('text')}</p>}
       {readsScans && sight !== undefined && sight.scans.length > 0 && <p>{scan.aboutImages}</p>}
       {/* Said once, when it is known. */}
       <p class="word-says" role="status">

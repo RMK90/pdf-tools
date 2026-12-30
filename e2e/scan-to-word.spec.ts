@@ -131,6 +131,9 @@ for (const locale of toolLocales) {
       await expect(ui.row('scans')).toContainText(ui.scans('willRead'));
       await expect(ui.start).toBeInViewport();
       await expect(ui.start).toBeEnabled();
+      // Of a scan there is only the text, and no choice.
+      await expect(ui.side).toContainText(ui.says('text'));
+      await expect(frame.locator('input[value=layout]')).toHaveCount(0);
       await check(page, frame);
 
       await press(ui.start);
