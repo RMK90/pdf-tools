@@ -60,6 +60,72 @@ export function fitOf(runs: readonly Run[], room: Room, fonts: Fonts): number {
   return best.wrong >= 10 && wanted === undefined ? 100 : best.fit;
 }
 
+/** How the lines of a paragraph come to end where they did. */
+export interface Lines {
+  /** The width of the letters, in hundredths. */
+  readonly scale: number;
+  /** So much less room than the column has, in points. */
+  readonly narrower: number;
+  /** Letters before each line that was ended by whoever wrote it, though the next word had room. */
+  readonly breaks: readonly number[];
+}
+
+/** Letters this much closer or wider nobody sees. */
+const UNSEEN = 3;
+/** Widths are nearly right: a word had room where it needs clearly less than the longest line. */
+const CLEARLY = 0.97;
+
+/**
+ * The end of a line says two things: how much room the text had, since the next word was too long for it, or
+ * that somebody ended the line. Only text that is even on one side shows which (docs/tools/docx.md, "Lines").
+ */
+export function linesOf(runs: readonly Run[], room: Room, fonts: Fonts): Lines {
+  const scale = fitOf(runs, room, fonts);
+  const { ends, lines, isJustified } = room;
+  const plain = { scale, narrower: 0, breaks: [] };
+  if (ends === undefined || lines < 2 || isJustified || ends.length !== lines - 1) return plain;
+  if (runs.some(({ text }) => text.includes('\t'))) return plain;
+  const words = wordsOf(runs, fonts);
+  const isRight = (fit: number) => {
+    const own = endsOf(words, (fit / 100) * SPARE, room);
+    return (
+      own.length === ends.length && own.every((end, at) => Math.abs(end - (ends[at] ?? 0)) <= 1)
+    );
+  };
+  if (Math.abs(scale - 100) <= UNSEEN && isRight(scale)) return plain;
+
+  const byLine: Word[][] = [[]];
+  for (const word of words) {
+    byLine.at(-1)?.push(word);
+    if (Math.abs(word.end - (ends[byLine.length - 1] ?? Infinity)) <= 1) byLine.push([]);
+  }
+  if (byLine.length !== lines || byLine.some((line) => line.length === 0)) return plain;
+  const wide = byLine.map((line, at) => {
+    const letters = line.reduce((sum, { width, space }) => sum + width + space, 0);
+    return letters - (line.at(-1)?.space ?? 0) + (at === 0 ? room.firstLine : 0);
+  });
+  const longest = Math.max(...wide);
+  const withNext = byLine
+    .slice(1)
+    .map((line, at) => (wide[at] ?? 0) + (byLine[at]?.at(-1)?.space ?? 0) + (line[0]?.width ?? 0));
+  const text = runs.map((run) => run.text).join('');
+  const isEnded = withNext.map(
+    (all, at) => all < longest * CLEARLY && /\s/.test(text.charAt((ends[at] ?? 0) - 1)),
+  );
+  const own = Math.min(100, Math.floor((room.width / (longest * SPARE)) * 100));
+  if (own < CLOSEST) return plain;
+  const least = (longest * own) / 100;
+  const most =
+    (Math.min(Infinity, ...withNext.filter((_, at) => isEnded[at] !== true)) * own) / 100;
+  // Halfway, so that neither a little more nor a little less changes a line.
+  const side = most <= least ? room.width : Math.min(room.width, (least + most) / 2);
+  return {
+    scale: own,
+    narrower: Math.max(0, room.width - side),
+    breaks: ends.filter((_, at) => isEnded[at] === true),
+  };
+}
+
 interface Word {
   readonly width: number;
   /** Of the space after it, which may hang over the end of a line. */

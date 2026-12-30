@@ -101,6 +101,8 @@ const KNOWN: Readonly<Record<string, string>> = {
   ...{ segoeui: 'Segoe UI', aptos: 'Aptos', franklingothicbook: 'Franklin Gothic Book' },
   ...{ symbol: 'Symbol', wingdings: 'Wingdings' },
 };
+const SIGNS: ReadonlySet<string> = new Set(['Symbol', 'Wingdings']);
+const OWN_SIGNS = /[\uF000-\uF0FF]/;
 /** Those of them that have Arabic letters, and others for Arabic alone. */
 const KNOWN_ARABIC: Readonly<Record<string, string>> = {
   ...{ arial: 'Arial', arialunicode: 'Arial', timesnewroman: 'Times New Roman', tahoma: 'Tahoma' },
@@ -173,7 +175,8 @@ export class Fonts {
 
   #keyOf(run: Run): string {
     const script = ARABIC.test(run.text) ? 'letters' : isArabicRun(run) ? 'digits' : 'latin';
-    return [run.font ?? '-', styleOf(run), script].join(' ');
+    const isSign = OWN_SIGNS.test(run.text);
+    return [run.font ?? '-', styleOf(run), script, isSign].join(' ');
   }
 
   #choose(run: Run, words: ReadonlyMap<string, number>): WordFont {
@@ -181,7 +184,10 @@ export class Fonts {
     const facts = run.font === undefined ? undefined : this.#facts.get(run.font);
     if (facts === undefined) return { name: isArabic ? 'Arial' : 'Calibri', scale: 100 };
     const known = knownFont(facts.name, isArabic);
-    if (known !== undefined) return { name: known, scale: 100 };
+    // The signs of such a font have letters of their own. An ordinary one would come out as an empty box.
+    if (known !== undefined && !(SIGNS.has(known) && !OWN_SIGNS.test(run.text)))
+      return { name: known, scale: 100 };
+    if (known !== undefined) return { name: 'Arial', scale: 100 };
     const kind = isArabic ? 'arabic' : facts.isMono ? 'mono' : facts.isSerif ? 'serif' : 'sans';
     const measured = new Map([...words].filter(([word]) => isMeasured(word, facts)));
     const own = sumOf(measured, (word) => widthBy(facts, word));

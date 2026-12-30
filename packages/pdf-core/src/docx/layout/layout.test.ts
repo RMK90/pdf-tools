@@ -20,7 +20,7 @@ import {
 import { arabicDocument, englishDocument, madePicture, makerOf, mixedDocument } from '../made.ts';
 import { checkDocx } from '../read/check.ts';
 import { byScript, Fonts, knownFont } from './fonts.ts';
-import { fitOf } from './fit.ts';
+import { fitOf, linesOf } from './fit.ts';
 import { writeLayoutDocx } from './write.ts';
 
 const en = makerOf('ltr');
@@ -468,6 +468,17 @@ describe('fonts', () => {
     expect(own(facts('Fira', 0.6, { isMono: true }))).toEqual({ name: 'Courier New', scale: 100 });
   });
 
+  test('an ordinary sign in a font of signs is written in one that has it', () => {
+    const run = (text: string): Run => ({ ...en.run(text), font: 0 });
+    const [sign, own] = [run('•'), run('\uF0B7')];
+    const fonts = new Fonts(
+      documentOf([page(0, [{ ...en.says(), runs: [sign, own] }])], {
+        fonts: new Map([[0, facts('SymbolMT')]]),
+      }),
+    );
+    expect([fonts.of(sign).name, fonts.of(own).name]).toEqual(['Arial', 'Symbol']);
+  });
+
   test('the digits of an Arabic text are measured by themselves', () => {
     const run = ar.run('في 15/06/2026 م');
     expect(byScript(run).map(({ text }) => text)).toEqual(['في ', '15/06/2026', ' م']);
@@ -501,6 +512,37 @@ describe('lines', () => {
     const width = wide(5) - space / 2;
     const given = { ...room, width, isJustified: true, lines: 3, ends: [20, 40] };
     expect(fitOf([text], given, fonts)).toBeGreaterThan(100);
+  });
+
+  test('a paragraph gets a side of its own where Word would take more into its lines', () => {
+    const ragged = { ...room, width: wide(9), lines: 2, ends: [25] };
+    const { scale, narrower, breaks } = linesOf([text], ragged, fonts);
+    expect([scale, breaks]).toEqual([100, []]);
+    expect(wide(9) - narrower).toBeGreaterThan(wide(5));
+    expect(wide(9) - narrower).toBeLessThan(wide(6));
+  });
+
+  test('a line that ends although the next word had room ends there in Word too', () => {
+    // Three words, then six, and one: only the first was ended by somebody.
+    const address = { ...room, width: wide(6) + 2, lines: 3, ends: [15, 45] };
+    expect(linesOf([text], address, fonts)).toEqual({ scale: 100, narrower: 0, breaks: [15] });
+    const own = { ...en.says(), runs: [text] };
+    const [xml = ''] = paragraphs(
+      bodyOf(
+        documentOf(
+          [
+            page(0, [
+              at(own, 90, {
+                ...{ lines: 3, lineEnds: [15, 45] },
+                box: [COLUMN[0], 90, COLUMN[0] + wide(6), 132],
+              }),
+            ]),
+          ],
+          { fonts: new Map([[0, facts('ArialMT')]]) },
+        ),
+      ),
+    );
+    expect(xml).toMatch(/aaaa aaaa aaaa<\/w:t><w:br\/><w:t[^>]*>aaaa/);
   });
 });
 

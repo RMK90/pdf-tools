@@ -21,7 +21,7 @@ import {
   type ParagraphProperties,
 } from '../write/xml.ts';
 import { isUpright, type Drawings } from './drawings.ts';
-import { fitOf } from './fit.ts';
+import { linesOf } from './fit.ts';
 import { byScript, isArabicRun, type Fonts } from './fonts.ts';
 import { runLook, runXml, type Look, type Styles } from './look.ts';
 
@@ -81,6 +81,8 @@ export class Flow {
   y: number;
   /** Bookmarks for the paragraph that comes next. */
   marks = '';
+  /** Room that the last paragraph leaves free at its end, so that its lines end where they did. */
+  #less = 0;
   /** The next paragraph begins a page. */
   startsPage = false;
 
@@ -191,13 +193,13 @@ export class Flow {
     const before = this.#before(layout.box[1] - (layout.borders?.top?.width ?? 0));
     const height = twips(layout.lineHeight);
     const tabs = tabsXml(block, layout, place.offset);
-    const { xml, over } = this.#runs(block, layout, frame, ground, style);
-    // Letters that stay too wide run on over the side, and make no second line.
+    const { xml, less } = this.#runs(block, layout, frame, ground, style);
+    this.#less = Math.max(0, less);
     const [atStart, atEnd] = { center: [0.5, 0.5], end: [1, 0] }[align as string] ?? [0, 1];
     const own = {
       ...place,
-      start: place.start - over * (atStart ?? 0),
-      end: place.end - over * (atEnd ?? 0),
+      start: place.start + less * (atStart ?? 0),
+      end: place.end + less * (atEnd ?? 0),
     };
     this.#push(
       {
@@ -229,7 +231,7 @@ export class Flow {
     last.content = last.content.replace(/<w:softHyphen\/><\/w:r>$/, '<w:t>-</w:t></w:r>');
     last.content +=
       `<w:r><w:br w:type="${how}"/></w:r>${this.marks}` +
-      this.#runs(block, layout, frame, ground, this.#shared.styles.body).xml;
+      this.#runs(block, layout, frame, ground, this.#shared.styles.body, this.#less).xml;
     this.marks = '';
     this.startsPage = false;
     this.y += layout.lines * layout.lineHeight;
@@ -242,13 +244,16 @@ export class Flow {
     frame: Frame,
     ground: Ground,
     style: Look,
-  ): { readonly xml: string; readonly over: number } {
+    /** What the paragraph that it goes on in has already taken from the room. */
+    taken = 0,
+  ): { readonly xml: string; readonly less: number } {
     const { fonts } = this.#shared;
     const place = placeOf(block, layout, frame);
-    const runs = block.runs.flatMap(byScript);
-    const width = frame.right - frame.left - place.start - place.end;
-    const fit = fitOf(
-      runs,
+    const isFramed = layout.fill !== undefined || layout.borders !== undefined;
+    const given = block.runs.flatMap(byScript);
+    const width = frame.right - frame.left - place.start - place.end - taken;
+    const lines = linesOf(
+      given,
       {
         width,
         firstLine: place.first,
@@ -259,6 +264,8 @@ export class Flow {
       },
       fonts,
     );
+    const fit = lines.scale;
+    const runs = brokenAt(given, lines.breaks);
     const hasGround =
       layout.fill !== undefined || ground.boxes.some((box) => isOn(layout.box, box));
     const lookOf = (run: Run) => runLook(run, fonts, style, { hasGround, fit });
@@ -278,10 +285,13 @@ export class Flow {
         });
         return pieceXml(piece, properties);
       })
-      .join('');
+      .join('')
+      .replaceAll(BREAK, '</w:t><w:br/><w:t xml:space="preserve">');
     const wide = runs.reduce((sum, run) => sum + fonts.widthOf(run), 0) * (fit / 100) * 1.01;
     const isLine = layout.lines === 1 && layout.tabs.length === 0 && !('label' in block);
-    return { xml, over: isLine ? Math.max(0, wide - (width - place.first)) : 0 };
+    // Letters that stay too wide run on over the side, and make no second line. A shade keeps its width.
+    const over = isLine ? Math.max(0, wide - (width - place.first)) : 0;
+    return { xml, less: over > 0 ? -over : isFramed ? 0 : lines.narrower };
   }
 
   item(item: ListItem, direction: Direction, frame: Frame, ground: Ground): void {
@@ -373,6 +383,21 @@ export class Flow {
       ...{ lineHeight, lines, tabs: [] },
     };
   }
+}
+
+/** Stands for the end of a line until the text is written. No page has it. */
+const BREAK = '\u2028';
+
+function brokenAt(runs: readonly Run[], breaks: readonly number[]): readonly Run[] {
+  if (breaks.length === 0) return runs;
+  let from = 0;
+  return runs.map((run) => {
+    const own = Array.from({ length: run.text.length }, (_, at) =>
+      breaks.includes(from + at + 1) ? BREAK : run.text.charAt(at),
+    ).join('');
+    from += run.text.length;
+    return { ...run, text: own };
+  });
 }
 
 const PLAIN: Omit<Run, 'direction' | 'text'> = {
