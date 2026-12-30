@@ -33,6 +33,7 @@ export const pdfToExcel: LocalContent = {
         question: 'Posso convertire un PDF scansionato?',
         answer:
           'Non direttamente. Una scansione è la foto di una pagina e non ha testo da prendere. Vedi quali pagine sono così prima di iniziare.',
+        next: { text: 'Per rendere prima ricercabile la scansione, usa {page}.', tool: 'ocr' },
       },
       {
         question: 'Il mio PDF viene caricato su un server?',

@@ -33,6 +33,7 @@ export const pdfToExcel: LocalContent = {
         question: 'Posso converter um PDF escaneado?',
         answer:
           'Não diretamente. Uma página escaneada é uma foto e não tem texto para passar. Você vê quais são assim antes de começar.',
+        next: { text: 'Para tornar antes o PDF pesquisável, use {page}.', tool: 'ocr' },
       },
       {
         question: 'Meu arquivo é enviado para algum servidor?',

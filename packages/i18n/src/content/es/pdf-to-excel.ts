@@ -33,6 +33,7 @@ export const pdfToExcel: LocalContent = {
         question: '¿Puedo convertir un PDF escaneado?',
         answer:
           'No directamente. Un escaneo es una foto de la página y no tiene texto que pasar. Antes de empezar ves qué páginas son así.',
+        next: { text: 'Para convertir antes el escaneo en texto, usa {page}.', tool: 'ocr' },
       },
       {
         question: '¿Se sube mi archivo?',

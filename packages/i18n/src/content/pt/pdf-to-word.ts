@@ -4,8 +4,11 @@ import type { LocalContent, Question } from '../types.ts';
 const scanned: Question = {
   question: 'Posso converter um PDF escaneado?',
   answer:
-    'Não diretamente. Uma página escaneada é uma foto e não tem texto para editar. Você vê quais são assim antes de começar.',
-  next: { text: 'Se o seu PDF é digitalizado, use {page}.', tool: 'pdf-to-word/scan' },
+    'Sim. Marque “Meu PDF é digitalizado” antes de escolher o arquivo. As palavras são lidas das imagens, então confira nomes e números.',
+  next: {
+    text: 'Há também uma página só para PDFs digitalizados: {page}',
+    tool: 'pdf-to-word/scan',
+  },
 };
 const further: Question = {
   question: 'Preciso instalar algo para passar PDF para Word online?',
@@ -147,7 +150,7 @@ export const pdfToWord: LocalContent = {
       pages: 'Para páginas digitalizadas',
       choice: 'Meu PDF é digitalizado',
       choiceHint: 'Marque antes de escolher o arquivo, para ler o texto das imagens.',
-      text: 'As palavras são lidas das imagens, e as próprias imagens ficam de fora.',
+      text: 'As palavras são lidas das imagens, e as imagens não vão para o Word.',
       willRead: 'Imagens. O texto delas será lido.',
       tickFirst:
         'Para obter o texto delas, marque “Meu PDF é digitalizado” e escolha o arquivo de novo.',
@@ -156,7 +159,7 @@ export const pdfToWord: LocalContent = {
       read: 'Lidas de imagens. Confira todos os nomes e números.',
       unread: 'Difíceis de ler. Pode faltar boa parte do texto.',
       notReached: 'Não foram lidas, porque você parou. Continuam sendo imagens.',
-      withoutWords: 'Nenhuma palavra foi encontrada aqui. Uma imagem continua sendo imagem.',
+      withoutWords: 'Nenhuma palavra foi encontrada aqui. As imagens ficam como estão.',
       compared:
         'O texto do arquivo do Word foi comparado com seu PDF e com o que foi lido das imagens.',
       noWords: 'Nenhuma palavra foi encontrada nas imagens, então não há nada para editar.',
@@ -169,7 +172,7 @@ export const pdfToWord: LocalContent = {
         'Edite no Word o texto de um PDF digitalizado, com títulos e listas. As palavras são lidas das imagens, em sete idiomas. Grátis e sem envio.',
       h1: 'Passar um PDF digitalizado para Word',
       intro:
-        'Receba um arquivo do Word (.docx) a partir de um PDF digitalizado. O OCR lê as palavras das imagens, e elas viram texto editável em parágrafos, títulos e listas. Você não precisa de outra ferramenta antes.',
+        'Receba o texto do seu PDF digitalizado em um arquivo do Word (.docx), com parágrafos, títulos e listas. Você não precisa passar um OCR antes.',
       howTo: [
         'Espere o idioma ficar pronto e escolha seu PDF.',
         'Clique em Converter para Word.',
@@ -179,12 +182,12 @@ export const pdfToWord: LocalContent = {
         {
           question: 'O que se perde de uma página digitalizada?',
           answer:
-            'Fotos, logotipos, carimbos, assinaturas e o que foi escrito à mão: só as palavras impressas vão junto. Letra antiga ou borrada é lida errado, então confira nomes e números.',
+            'Fotos, logotipos, carimbos, assinaturas e o que foi escrito à mão: só o texto impresso é convertido. Letra antiga ou borrada é lida errado, então confira nomes e números.',
         },
         {
           question: 'As tabelas continuam sendo tabelas?',
           answer:
-            'Às vezes. Uma tabela com colunas claras pode virar uma tabela do Word. Outras viram linhas com tabulações, e você vê em quais páginas.',
+            'Às vezes. Uma tabela com colunas claras pode virar uma tabela do Word. Outras viram linhas com tabulações, e o resultado diz em quais páginas.',
         },
         {
           question: 'E se só algumas páginas forem digitalizadas?',
@@ -199,15 +202,15 @@ export const pdfToWord: LocalContent = {
         {
           question: 'Meu PDF é enviado para algum servidor?',
           answer:
-            'Não. Ele é lido e convertido no seu dispositivo. Só o idioma é carregado, antes de você escolher o arquivo.',
+            'Não. Ele é lido e convertido no seu dispositivo. Só os dados do idioma são baixados, antes de você escolher o arquivo.',
         },
       ],
       goodToKnow: [
         'As páginas difíceis de ler são indicadas, para você saber onde olhar primeiro.',
         'Se você parar no meio, as páginas já lidas ficam como texto no Word e as outras como imagens.',
-        'Uma página deitada não pode ser lida. Gire antes com “Girar páginas”.',
+        'Uma página virada de lado não pode ser lida. Gire antes com “Girar páginas”.',
         'Os sinais de vogais do árabe não são lidos.',
-        'Cabeçalhos, rodapés e números de página ficam de fora.',
+        'Cabeçalhos, rodapés e números de página não são incluídos.',
       ],
       details: {
         heading: 'O que acontece com uma página digitalizada',

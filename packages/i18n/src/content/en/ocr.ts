@@ -4,13 +4,13 @@ export const ocr: LocalContent = {
   page: {
     title: 'OCR PDF online free - make a scanned PDF searchable',
     description:
-      'Turn a scanned PDF into one that you can search and copy from, or take the text out of images. Free, no sign-up, and nothing is uploaded.',
+      'Make a scanned PDF searchable to find and copy its text, or get the text from an image. Free, no sign-up, and nothing is uploaded.',
     h1: 'Make a scanned PDF searchable',
     intro:
-      'Turn a scanned PDF into a searchable PDF, to find, select and copy its words. The pages look the same. You can also save a scanned PDF to text, or turn an image to text. Nothing is uploaded.',
+      'Get a copy of your PDF with text you can search, select and copy. The pages look the same.',
     howTo: [
       'Choose a scanned PDF, or images of its pages.',
-      'Wait. Reading starts by itself.',
+      'Reading starts automatically.',
       'Download the PDF, or copy the text.',
     ],
     faq: [
@@ -22,35 +22,35 @@ export const ocr: LocalContent = {
       {
         question: 'Can I edit the scan afterwards?',
         answer:
-          'No. The page stays an image, with invisible text over it to search and copy. To change the words, copy them into a text program.',
+          'No. Each page is still an image, with invisible text over it for searching and copying. To change the words, copy them into a text editor.',
         next: { text: 'To edit the text in Word, use {page}.', tool: 'pdf-to-word/scan' },
       },
       {
         question: 'Which languages does it read?',
         answer:
-          'English, Arabic, Spanish, Portuguese, French, German and Italian. If your pages hold two of them, choose the second one before you choose the file.',
+          'English, Arabic, Spanish, Portuguese, French, German and Italian. If your pages are in two of them, choose the second one before you choose the file.',
       },
       {
         question: 'Is there a limit on pages?',
         answer:
-          'No, and none on files per day. One file can have up to 500 MB. Long files take a while, above all on a phone.',
+          "No, and there's no daily limit either. A file can be up to 500 MB. Long files take a while, especially on a phone.",
       },
       {
         question: 'Is my file uploaded?',
         answer:
-          'No. It is read on your device. Only the language is loaded, before you choose a file.',
+          "No. It's read on your device. Only the language data is downloaded, before you choose a file.",
       },
     ],
     goodToKnow: [
-      'Pages that have text already stay as they are.',
-      'Several images become one PDF, with a page for each.',
-      "A page that lies on its side can't be read. Turn it first with “Rotate pages”.",
+      'Pages that already have text stay as they are.',
+      'Several images become one PDF, with one page each.',
+      "A page that is sideways can't be read. Rotate it first with “Rotate pages”.",
       'You can stop at any time and keep the pages read so far.',
       'A digital signature is removed, because the copy is no longer the signed file.',
     ],
   },
-  name: 'Searchable PDF',
-  summary: 'Read the text of scans, to search and copy it.',
+  name: 'OCR PDF',
+  summary: 'Make a scanned PDF searchable.',
   keywords: [
     'ocr',
     'scanned pdf to text',
@@ -71,17 +71,18 @@ export const ocr: LocalContent = {
         'Language of the scan: {language} ({size}), with {helper} ({helperSize}) for numbers and Latin letters',
       loading: 'Loading…',
       ready: 'Ready',
-      failed: "It didn't load.",
+      failed: 'Download failed.',
       retry: 'Try again',
       second: 'Second language',
       none: 'None',
       choice: '{language} ({size})',
-      hint: 'Only for scans in two languages. Others are read a little worse with it.',
-      digits: 'The digits ٠ to ٩ are often read wrong. Check every number.',
-      waiting: 'The language is still loading. Your file is read as soon as it has arrived.',
-      lost: "The language didn't load, so your file hasn't been read yet. Check your connection.",
+      hint: 'Only for scans in two languages. Other scans are read slightly worse with it.',
+      digits: 'The digits ٠ to ٩ are often misread. Check every number.',
+      waiting:
+        'The language data is still downloading. Your file will be read as soon as it arrives.',
+      lost: "The language data didn't download, so your file hasn't been read yet. Check your connection.",
       firstOnly:
-        'Only the first file was taken. Several images can go together, but PDFs go one by one.',
+        'Only the first file was added. You can choose several images together, but only one PDF at a time.',
       read: '{done} of {total} pages read',
       stop: 'Stop and keep these pages',
       added: {
@@ -93,34 +94,35 @@ export const ocr: LocalContent = {
         other: 'Pages {pages} were hard to read. Much of them may be missing.',
       },
       hadText: {
-        one: 'Page {pages} had text already and was left as it was.',
-        other: 'Pages {pages} had text already and were left as they were.',
+        one: "Page {pages} already had text and wasn't changed.",
+        other: "Pages {pages} already had text and weren't changed.",
       },
       withoutWords: {
         one: 'No text was found on page {pages}.',
         other: 'No text was found on pages {pages}.',
       },
       notReached: {
-        one: 'Page {pages} was not read, because you stopped.',
-        other: 'Pages {pages} were not read, because you stopped.',
+        one: "Page {pages} wasn't read because you stopped.",
+        other: "Pages {pages} weren't read because you stopped.",
       },
-      check: 'Check the text before you rely on it, above all names and numbers.',
+      check: 'Check the text before you rely on it, especially names and numbers.',
       save: 'Save as TXT',
-      hasTextTitle: 'This file has text already',
-      hasText: 'Every page has text that you can search and copy, so there was nothing to read.',
+      hasTextTitle: 'This file already has text',
+      hasText:
+        'You can already search and copy the text of every page, so there was nothing to read.',
       noWordsTitle: 'No text was found',
       noWords:
-        'We found no words that we could read. You get no copy, because nothing would be new in it.',
+        "We couldn't find any readable words. There's no copy to download, because nothing in it would be new.",
       otherLetters:
-        'The pages may be in another language. Add it as the second language, then choose the file again. You get no copy, because nothing would be new in it.',
+        "The pages may be in another language. Add it as the second language, then choose the file again. There's no copy to download, because nothing in it would be new.",
       turned:
-        'A page seems to lie on its side or upside down. Turn it with “Rotate pages”, then choose the file again. You get no copy, because nothing would be new in it.',
+        "A page seems to be sideways or upside down. Rotate it with “Rotate pages”, then choose the file again. There's no copy to download, because nothing in it would be new.",
       addLanguage: 'Add a language',
-      refusedTitle: 'The PDF did not pass its check',
+      refusedTitle: "The PDF didn't pass its check",
       refused:
-        "The copy would not have been like your file, so you don't get it. Your original isn't changed. You can still take the text.",
+        "The copy would have been different from your file, so there's no download. Your original hasn't changed. You can still copy the text.",
       refusedAt:
-        "The copy failed on page {page}, so you don't get it. Your original isn't changed. You can still take the text.",
+        "The copy failed the check on page {page}, so there's no download. Your original hasn't changed. You can still copy the text.",
     },
   },
   variants: {},

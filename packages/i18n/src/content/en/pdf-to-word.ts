@@ -4,8 +4,8 @@ import type { LocalContent, Question } from '../types.ts';
 const scanned: Question = {
   question: 'Can I convert a scanned PDF?',
   answer:
-    'Not on its own. A scan is a photo of a page, so it has no text to edit. You see which pages are scans before you start.',
-  next: { text: 'If your PDF is a scan, use {page}.', tool: 'pdf-to-word/scan' },
+    'Yes. Tick “My PDF is a scan” before you choose the file. Its words are then read from the images, so check names and numbers.',
+  next: { text: 'There is also a page for scans only: {page}', tool: 'pdf-to-word/scan' },
 };
 const further: Question = {
   question: 'Does it convert an Arabic PDF to Word?',
@@ -153,21 +153,21 @@ export const pdfToWord: LocalContent = {
       ifStopped: 'If you stop, the pages that were not read stay images.',
       read: 'Read from images. Check all names and numbers.',
       unread: 'Hard to read. Much of the text may be missing.',
-      notReached: 'Not read, because you stopped. They stay images.',
-      withoutWords: 'No words were found here. An image stays an image.',
+      notReached: 'Not read because you stopped. They stay images.',
+      withoutWords: 'No words were found here. The images stay as they are.',
       compared:
         'The text of the Word file was compared with your PDF and with what was read from its images.',
-      noWords: 'No words were found in the images, so there is nothing to edit.',
+      noWords: "No words were found in the images, so there's nothing to edit.",
     },
   },
   variants: {
     scan: {
       title: 'Scanned PDF to Word free - text you can edit, no upload',
       description:
-        'Get a Word file you can edit from a scan. The words are read from the images of the pages, in seven languages. Free, and nothing is uploaded.',
+        'Turn a scan into a Word file you can edit. The words are read from the page images, in seven languages. Free, and nothing is uploaded.',
       h1: 'Turn a scanned PDF into a Word file',
       intro:
-        "Get a Word file (.docx) from a scanned PDF. The words are read from the images and become text you can edit, in paragraphs, headings and lists. You don't have to run OCR on the file first.",
+        "Get the text of your scan as a Word file (.docx), in paragraphs, headings and lists. You don't need to run OCR first.",
       howTo: [
         'Wait until the language is ready, then choose your scan.',
         'Click Convert to Word.',
@@ -177,43 +177,43 @@ export const pdfToWord: LocalContent = {
         {
           question: 'What gets lost from a scan?',
           answer:
-            'Photos, logos, stamps, signatures and handwriting: only printed words come along. Old print and blurred pages are read badly, so check names and numbers before you rely on them.',
+            'Photos, logos, stamps, signatures and handwriting: only printed text is converted. Old print and blurred pages are often misread, so check names and numbers before you rely on them.',
         },
         {
           question: 'Do tables stay tables?',
           answer:
-            'Sometimes. A table with clear columns can become a Word table. Others become lines of text with tabs between the cells, and you see on which pages.',
+            'Sometimes. A table with clear columns can become a Word table. Others become lines of text with tabs between the cells, and the result says on which pages.',
         },
         {
           question: 'What if only some of the pages are scans?',
           answer:
-            'Only those are read. The other pages keep the text and the images they have, and the result says which ones were read.',
+            'Only those are read. The other pages keep their text and images, and the result says which ones were read.',
         },
         {
           question: 'Can it read two languages in one scan?',
           answer:
-            'Yes. Choose the second one before you choose the file. English, Arabic, Spanish, Portuguese, French, German and Italian are there.',
+            'Yes. Choose the second one before you choose the file. You can pick from English, Arabic, Spanish, Portuguese, French, German and Italian.',
         },
         {
           question: 'Is my scan uploaded?',
           answer:
-            'No. It is read and converted on your device. Only the language is loaded, before you choose the file.',
+            "No. It's read and converted on your device. Only the language data is downloaded, before you choose the file.",
         },
       ],
       goodToKnow: [
-        'Pages that were hard to read are named, so you know where to look first.',
-        'If you stop halfway, the pages read so far are in the Word file as text, and the others as images.',
-        "A page that lies on its side can't be read. Turn it first with “Rotate pages”.",
-        'Vowel marks in Arabic are not read.',
+        'Pages that were hard to read are listed, so you know what to check first.',
+        'If you stop halfway, the pages read so far are text in the Word file and the others are images.',
+        "A page that is sideways can't be read. Rotate it first with “Rotate pages”.",
+        "Arabic vowel marks aren't read.",
         'Headers, footers and page numbers are left out.',
       ],
       details: {
-        heading: 'What becomes of a scanned page',
-        note: 'Tried on pages of public documents that we turned into images, in English, Spanish and Arabic.',
+        heading: 'What happens to a scanned page',
+        note: 'Tested on pages of public documents that we turned into images, in English, Spanish and Arabic.',
         items: [
           {
             name: 'Letters and reports',
-            text: 'Lines are joined into paragraphs again. A line becomes a heading only if it is clearly larger, and on a poor scan it often stays plain text. Bold and italic are lost.',
+            text: 'Lines are joined back into paragraphs. A line becomes a heading only if it is clearly larger, and on a poor scan it often stays plain text. Bold and italic are lost.',
           },
           {
             name: 'Two columns',
@@ -221,11 +221,11 @@ export const pdfToWord: LocalContent = {
           },
           {
             name: 'Lists',
-            text: 'Numbers and dots before the lines make a list in Word. Where a number was read wrong, that line stays an ordinary paragraph.',
+            text: 'Numbers and bullets at the start of lines become a Word list. If a number was misread, that line stays a normal paragraph.',
           },
         ],
         next: {
-          text: 'Can you select the words in your PDF? Then nothing has to be read, and {page} is quicker.',
+          text: "Can you select the words in your PDF? Then you don't need a scan tool, and {page} is faster.",
         },
       },
       keywords: [
