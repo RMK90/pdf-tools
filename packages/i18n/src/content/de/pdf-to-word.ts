@@ -1,6 +1,5 @@
 import type { LocalContent, Question } from '../types.ts';
 
-/** Answers that are true with the layout and without it. */
 const scanned: Question = {
   question: 'Kann ich einen Scan umwandeln?',
   answer:
@@ -19,7 +18,7 @@ const last: Question = {
 };
 const limits = [
   'Links und Kommentare fallen weg. Der Text eines Links bleibt.',
-  'Aus Linien gezeichnete Diagramme fallen weg. Nur ihr Text bleibt.',
+  'Aus Linien gezeichnete Diagramme werden zu Bildern. Bei „Nur Text“ bleibt nur ihr Text.',
   'Verlangt Ihre PDF beim Öffnen ein Passwort, öffnet sich die Word-Datei trotzdem ohne.',
   'Der Text wird mit der PDF verglichen, seine Reihenfolge nicht. Prüfen Sie Namen, Zahlen und Tabellen selbst.',
 ];
@@ -28,32 +27,32 @@ export const pdfToWord: LocalContent = {
   page: {
     title: 'PDF in Word umwandeln - kostenlos, ohne Anmeldung',
     description:
-      'Aus Ihrer PDF wird eine Word-Datei zum Bearbeiten, mit Überschriften, Listen, Tabellen und Bildern. Kostenlos, und nichts wird hochgeladen.',
+      'Aus Ihrer PDF wird eine Word-Datei zum Bearbeiten, und das Layout bleibt: Tabellen, Bilder, Kopf- und Fußzeilen. Kostenlos, ohne Hochladen.',
     h1: 'PDF in Word umwandeln und bearbeiten',
     intro:
-      'Sie bekommen eine Word-Datei (.docx) mit Text, Überschriften, Listen, Tabellen und Bildern Ihrer PDF. Schon vorher sehen Sie, was sich nicht umwandeln lässt.',
+      'Sie bekommen eine Word-Datei (.docx), in der Tabellen, Bilder, Kopf- und Fußzeilen Ihrer PDF an ihrem Platz bleiben, oder nur den Text. Schon vorher sehen Sie, was sich nicht umwandeln lässt.',
     howTo: [
       'Wählen Sie eine PDF und sehen Sie, was wegfällt.',
-      'Klicken Sie auf „In Word umwandeln“.',
+      'Behalten Sie das Layout oder nur den Text. Klicken Sie auf „In Word umwandeln“.',
       'Vergleichen Sie die genannten Seiten und laden Sie die Datei herunter.',
     ],
     faq: [
       {
         question: 'Sieht die Word-Datei aus wie meine PDF?',
         answer:
-          'Nicht ganz. Sie bekommen Text zum Bearbeiten: Die Schriften ändern sich, und Zeilen und Seiten brechen an anderen Stellen um. Behalten Sie die PDF, wenn das Layout zählt.',
+          'Bei Briefen und Berichten sehr ähnlich. Formulare, Zeitschriften und volle Seiten weichen stärker ab und brauchen manchmal Nacharbeit. Schriften, die Ihr Computer nicht hat, werden ersetzt.',
+      },
+      {
+        question: 'Wann ist „Nur Text“ besser?',
+        answer:
+          'Wenn Sie den Text umschreiben oder woanders einfügen möchten. Überschriften, Listen, Tabellen und Bilder bleiben erhalten, aber Zeilen und Seiten brechen an anderen Stellen um.',
       },
       scanned,
-      {
-        question: 'Was wird aus Tabellen?',
-        answer:
-          'Eine Tabelle mit Linien um ihre Zellen wird zu einer Word-Tabelle. Andere werden oft zu Zeilen mit Tabulatoren, und Sie sehen, auf welchen Seiten.',
-      },
       further,
       last,
     ],
     goodToKnow: [
-      'Kopfzeilen, Fußzeilen und Seitenzahlen fallen weg. Sie können sie in Word neu einfügen.',
+      'Bei „Nur Text“ fallen Kopfzeilen, Fußzeilen und Seitenzahlen weg, und Sie sehen, auf welchen Seiten.',
       ...limits,
     ],
   },
@@ -71,9 +70,21 @@ export const pdfToWord: LocalContent = {
     start: 'In Word umwandeln',
     working: 'Umwandlung, Seite für Seite…',
     done: 'Ihre Word-Datei ist fertig',
-    options: {},
+    options: {
+      result: {
+        label: 'In der Word-Datei',
+        choices: { layout: 'Layout behalten', text: 'Nur Text' },
+        hints: {
+          layout:
+            'Schriften, Tabellen, Bilder, Kopf- und Fußzeilen bleiben an ihrem Platz. Alles lässt sich bearbeiten.',
+          text: 'Fließtext mit Überschriften, Listen und Tabellen, leichter umzuschreiben. Zeilen und Seiten brechen an anderen Stellen um.',
+        },
+      },
+    },
     says: {
       text: 'Sie bekommen Text zum Bearbeiten. Schriften ändern sich, und Zeilen und Seiten brechen an anderen Stellen um.',
+      layout:
+        'Schriften, die Ihr Computer nicht hat, werden ersetzt, und lange Änderungen schieben alles Folgende nach unten.',
       looking: 'Suche nach dem, was sich nicht umwandeln lässt',
       found: 'Nicht in der Word-Datei',
       nothing: 'Keine Scans, Formularfelder oder unlesbaren Zeichen gefunden.',
@@ -95,54 +106,6 @@ export const pdfToWord: LocalContent = {
       differs: 'Der Text weicht von der PDF ab. Vergleichen Sie diese Seiten.',
       tables: 'Tabellen, die zu Zeilen mit Tabulatoren wurden.',
       shown: 'Die Seite, die Sie hier sehen, stammt aus Ihrer PDF.',
-    },
-    more: {
-      option: 'result',
-      options: {
-        result: {
-          label: 'In der Word-Datei',
-          choices: { layout: 'Layout behalten', text: 'Nur Text' },
-          hints: {
-            layout:
-              'Schriften, Tabellen, Bilder, Kopf- und Fußzeilen bleiben an ihrem Platz. Alles lässt sich bearbeiten.',
-            text: 'Fließtext mit Überschriften, Listen und Tabellen, leichter umzuschreiben. Zeilen und Seiten brechen an anderen Stellen um.',
-          },
-        },
-      },
-      says: {
-        layout:
-          'Schriften, die Ihr Computer nicht hat, werden ersetzt, und lange Änderungen schieben alles Folgende nach unten.',
-      },
-      page: {
-        description:
-          'Aus Ihrer PDF wird eine Word-Datei zum Bearbeiten, und das Layout bleibt: Tabellen, Bilder, Kopf- und Fußzeilen. Kostenlos, ohne Hochladen.',
-        intro:
-          'Wandeln Sie eine PDF in eine Word-Datei (.docx) um. Behalten Sie das Layout mit Tabellen, Bildern, Kopf- und Fußzeilen, oder nehmen Sie nur den Text. Vorher sehen Sie, was Word nicht übernimmt.',
-        howTo: [
-          'Wählen Sie eine PDF und sehen Sie, was wegfällt.',
-          'Behalten Sie das Layout oder nur den Text. Klicken Sie auf „In Word umwandeln“.',
-          'Vergleichen Sie die genannten Seiten und laden Sie die Datei herunter.',
-        ],
-        faq: [
-          {
-            question: 'Sieht die Word-Datei aus wie meine PDF?',
-            answer:
-              'Bei Briefen und Berichten sehr ähnlich. Formulare, Zeitschriften und volle Seiten weichen stärker ab und brauchen manchmal Nacharbeit. Schriften, die Ihr Computer nicht hat, werden ersetzt.',
-          },
-          {
-            question: 'Wann ist „Nur Text“ besser?',
-            answer:
-              'Wenn Sie den Text umschreiben oder woanders einfügen möchten. Überschriften, Listen, Tabellen und Bilder kommen mit, aber Zeilen und Seiten brechen an anderen Stellen um.',
-          },
-          scanned,
-          further,
-          last,
-        ],
-        goodToKnow: [
-          'Bei „Nur Text“ fallen Kopfzeilen, Fußzeilen und Seitenzahlen weg, und Sie sehen, auf welchen Seiten.',
-          ...limits,
-        ],
-      },
     },
     scans: {
       pages: 'Für Scans',

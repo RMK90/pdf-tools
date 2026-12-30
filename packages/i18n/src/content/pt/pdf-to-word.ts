@@ -1,6 +1,5 @@
 import type { LocalContent, Question } from '../types.ts';
 
-/** Answers that are true with the layout and without it. */
 const scanned: Question = {
   question: 'Posso converter um PDF escaneado?',
   answer:
@@ -22,7 +21,7 @@ const last: Question = {
 };
 const limits = [
   'Links e comentários não são incluídos, mas o texto dos links é mantido.',
-  'Gráficos desenhados com linhas não são incluídos. Só o texto deles é mantido.',
+  'Gráficos desenhados com linhas viram imagens. Com “Só o texto” fica apenas o texto deles.',
   'Se o seu PDF abre com senha, o arquivo do Word abre sem ela.',
   'O texto é comparado com o PDF, mas não a ordem dele. Confira você mesmo nomes, números e tabelas.',
 ];
@@ -31,32 +30,32 @@ export const pdfToWord: LocalContent = {
   page: {
     title: 'PDF para Word grátis - editável, sem cadastro nem upload',
     description:
-      'Converta um PDF em um arquivo do Word que você pode editar, com títulos, listas, tabelas e imagens. Grátis, sem cadastro e sem enviar seu arquivo.',
+      'Converta um PDF em um arquivo do Word que você pode editar e mantenha o layout: tabelas, imagens, cabeçalhos e rodapés. Grátis e sem enviar nada.',
     h1: 'Converter um PDF para Word editável',
     intro:
-      'Receba um arquivo .docx com o texto, os títulos, as listas, as tabelas e as imagens do seu PDF. Antes de começar, você vê o que não pode ser convertido.',
+      'Receba um arquivo .docx com as tabelas, as imagens, os cabeçalhos e os rodapés do seu PDF no lugar, ou só o texto. Antes de começar, você vê o que não pode ser convertido.',
     howTo: [
       'Escolha um PDF e veja o que vai ficar de fora.',
-      'Clique em Converter para Word.',
+      'Mantenha o layout ou só o texto e clique em Converter para Word.',
       'Compare as páginas indicadas e baixe o arquivo.',
     ],
     faq: [
       {
         question: 'O arquivo fica com a cara do meu PDF?',
         answer:
-          'Não totalmente. Você recebe texto para editar: as fontes mudam, e as linhas e páginas quebram em outros lugares. Guarde o PDF se o visual importa.',
+          'Em cartas e relatórios, fica bem parecido. Formulários, revistas e páginas cheias mudam mais e podem precisar de ajustes. As fontes que seu computador não tem são substituídas.',
+      },
+      {
+        question: 'Quando escolher “Só o texto”?',
+        answer:
+          'Quando você quer reescrever o texto ou levá-lo para outro lugar. Vêm títulos, listas, tabelas e imagens, mas as linhas e páginas quebram em outros lugares.',
       },
       scanned,
-      {
-        question: 'O que acontece com as tabelas?',
-        answer:
-          'Uma tabela com linhas em volta das células vira uma tabela do Word. Outras muitas vezes viram linhas com tabulações, e você vê em quais páginas.',
-      },
       further,
       last,
     ],
     goodToKnow: [
-      'Cabeçalhos, rodapés e números de página não são incluídos. Você pode colocá-los de novo no Word.',
+      '“Só o texto” deixa de fora cabeçalhos, rodapés e números de página, e diz em quais páginas.',
       ...limits,
     ],
   },
@@ -74,9 +73,21 @@ export const pdfToWord: LocalContent = {
     start: 'Converter para Word',
     working: 'Convertendo página por página…',
     done: 'Seu arquivo do Word está pronto',
-    options: {},
+    options: {
+      result: {
+        label: 'No arquivo do Word',
+        choices: { layout: 'Manter o layout', text: 'Só o texto' },
+        hints: {
+          layout:
+            'Fontes, tabelas, imagens, cabeçalhos e rodapés ficam no lugar, e você pode editar tudo.',
+          text: 'Texto corrido com títulos, listas e tabelas, para reescrever. As linhas e páginas quebram em outros lugares.',
+        },
+      },
+    },
     says: {
       text: 'Você recebe texto para editar. As fontes mudam, e as linhas e páginas quebram em outros lugares.',
+      layout:
+        'As fontes que seu computador não tem são substituídas, e edições longas empurram para baixo o que vem depois.',
       looking: 'Procurando o que não pode ser convertido',
       found: 'Não está no arquivo do Word',
       nothing:
@@ -97,54 +108,6 @@ export const pdfToWord: LocalContent = {
       differs: 'O texto está diferente do PDF. Compare estas páginas.',
       tables: 'Tabelas que viraram linhas com tabulações.',
       shown: 'A página que você vê aqui é do seu PDF.',
-    },
-    more: {
-      option: 'result',
-      options: {
-        result: {
-          label: 'No arquivo do Word',
-          choices: { layout: 'Manter o layout', text: 'Só o texto' },
-          hints: {
-            layout:
-              'Fontes, tabelas, imagens, cabeçalhos e rodapés ficam no lugar, e você pode editar tudo.',
-            text: 'Texto corrido com títulos, listas e tabelas, para reescrever. As linhas e páginas quebram em outros lugares.',
-          },
-        },
-      },
-      says: {
-        layout:
-          'As fontes que seu computador não tem são substituídas, e edições longas empurram para baixo o que vem depois.',
-      },
-      page: {
-        description:
-          'Converta um PDF em um arquivo do Word que você pode editar e mantenha o layout: tabelas, imagens, cabeçalhos e rodapés. Grátis e sem enviar nada.',
-        intro:
-          'Passe um PDF para Word (.docx) e edite. Mantenha o layout, com tabelas, imagens, cabeçalhos e rodapés, ou leve só o texto. Antes de começar, você vê o que o Word não recebe.',
-        howTo: [
-          'Escolha um PDF e veja o que vai ficar de fora.',
-          'Mantenha o layout ou só o texto e clique em Converter para Word.',
-          'Compare as páginas indicadas e baixe o arquivo.',
-        ],
-        faq: [
-          {
-            question: 'O arquivo fica com a cara do meu PDF?',
-            answer:
-              'Em cartas e relatórios, fica bem parecido. Formulários, revistas e páginas cheias mudam mais e podem precisar de ajustes. As fontes que seu computador não tem são substituídas.',
-          },
-          {
-            question: 'Quando escolher “Só o texto”?',
-            answer:
-              'Quando você quer reescrever o texto ou levá-lo para outro lugar. Vêm títulos, listas, tabelas e imagens, mas as linhas e páginas quebram em outros lugares.',
-          },
-          scanned,
-          further,
-          last,
-        ],
-        goodToKnow: [
-          '“Só o texto” deixa de fora cabeçalhos, rodapés e números de página, e diz em quais páginas.',
-          ...limits,
-        ],
-      },
     },
     scans: {
       pages: 'Para páginas digitalizadas',

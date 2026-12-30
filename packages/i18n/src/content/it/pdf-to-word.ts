@@ -1,6 +1,5 @@
 import type { LocalContent, Question } from '../types.ts';
 
-/** Answers that are true with the layout and without it. */
 const scanned: Question = {
   question: 'Posso convertire un PDF scansionato?',
   answer:
@@ -19,7 +18,7 @@ const last: Question = {
 };
 const limits = [
   'Link e commenti non sono inclusi, ma il testo dei link resta.',
-  'I grafici disegnati con linee non sono inclusi. Resta solo il loro testo.',
+  'I grafici disegnati con linee diventano immagini. Con “Solo testo” resta soltanto il loro testo.',
   'Se il tuo PDF si apre con una password, il documento Word si apre senza.',
   'Il testo viene confrontato con il PDF, ma non il suo ordine. Controlla tu nomi, numeri e tabelle.',
 ];
@@ -28,32 +27,32 @@ export const pdfToWord: LocalContent = {
   page: {
     title: 'Da PDF a Word gratis - modificabile, senza registrazione',
     description:
-      'Ricava da un PDF un documento Word da modificare, con titoli, elenchi, tabelle e immagini. Gratis, senza registrazione e senza caricare nulla.',
+      "Ricava da un PDF un documento Word da modificare e mantieni l'impaginazione: tabelle, immagini, intestazioni. Gratis e senza caricare nulla.",
     h1: 'Convertire un PDF in Word modificabile',
     intro:
-      'Ottieni un file .docx con il testo, i titoli, gli elenchi, le tabelle e le immagini del tuo PDF. Prima di iniziare vedi che cosa non si può convertire.',
+      'Ottieni un file .docx con tabelle, immagini, intestazioni e piè di pagina del tuo PDF al loro posto, oppure solo il testo. Prima di iniziare vedi che cosa non si può convertire.',
     howTo: [
       'Scegli un PDF e guarda che cosa resterà fuori.',
-      'Fai clic su Converti in Word.',
+      "Mantieni l'impaginazione o solo il testo, poi fai clic su Converti in Word.",
       'Confronta le pagine indicate e scarica il documento.',
     ],
     faq: [
       {
         question: 'Il documento Word sarà come il mio PDF?',
         answer:
-          "Non del tutto. Ottieni testo da modificare: cambiano i caratteri, e righe e pagine vanno a capo in altri punti. Conserva il PDF se l'impaginazione conta.",
+          'Per lettere e relazioni, molto simile. Moduli, riviste e pagine fitte cambiano di più e a volte vanno ritoccati. I caratteri che il tuo computer non ha vengono sostituiti.',
+      },
+      {
+        question: 'Quando conviene “Solo testo”?',
+        answer:
+          'Quando vuoi riscrivere il testo o portarlo altrove. Ricevi titoli, elenchi, tabelle e immagini, ma righe e pagine vanno a capo in altri punti.',
       },
       scanned,
-      {
-        question: 'Che cosa succede alle tabelle?',
-        answer:
-          'Una tabella con linee attorno alle celle diventa una tabella di Word. Le altre diventano spesso righe con tabulazioni, e vedi su quali pagine.',
-      },
       further,
       last,
     ],
     goodToKnow: [
-      'Intestazioni, piè di pagina e numeri di pagina non sono inclusi. Puoi rimetterli in Word.',
+      '“Solo testo” lascia fuori intestazioni, piè di pagina e numeri di pagina, e dice su quali pagine.',
       ...limits,
     ],
   },
@@ -71,9 +70,21 @@ export const pdfToWord: LocalContent = {
     start: 'Converti in Word',
     working: 'Conversione pagina per pagina…',
     done: 'Il tuo documento Word è pronto',
-    options: {},
+    options: {
+      result: {
+        label: 'Nel documento Word',
+        choices: { layout: "Mantieni l'impaginazione", text: 'Solo testo' },
+        hints: {
+          layout:
+            'Caratteri, tabelle, immagini, intestazioni e piè di pagina restano al loro posto, e puoi modificare tutto.',
+          text: 'Testo continuo con titoli, elenchi e tabelle, da riscrivere. Righe e pagine vanno a capo in altri punti.',
+        },
+      },
+    },
     says: {
       text: 'Ottieni testo da modificare. Cambiano i caratteri, e righe e pagine vanno a capo in altri punti.',
+      layout:
+        'I caratteri che il tuo computer non ha vengono sostituiti, e le modifiche lunghe spingono in basso ciò che segue.',
       looking: 'Ricerca di ciò che non si può convertire',
       found: 'Non incluso nel documento Word',
       nothing: 'Non sono stati trovati scansioni, campi di moduli o caratteri illeggibili.',
@@ -93,54 +104,6 @@ export const pdfToWord: LocalContent = {
       differs: 'Il testo è diverso dal PDF. Confronta queste pagine.',
       tables: 'Tabelle diventate righe con tabulazioni.',
       shown: 'La pagina che vedi qui è del tuo PDF.',
-    },
-    more: {
-      option: 'result',
-      options: {
-        result: {
-          label: 'Nel documento Word',
-          choices: { layout: "Mantieni l'impaginazione", text: 'Solo testo' },
-          hints: {
-            layout:
-              'Caratteri, tabelle, immagini, intestazioni e piè di pagina restano al loro posto, e puoi modificare tutto.',
-            text: 'Testo continuo con titoli, elenchi e tabelle, da riscrivere. Righe e pagine vanno a capo in altri punti.',
-          },
-        },
-      },
-      says: {
-        layout:
-          'I caratteri che il tuo computer non ha vengono sostituiti, e le modifiche lunghe spingono in basso ciò che segue.',
-      },
-      page: {
-        description:
-          "Ricava da un PDF un documento Word da modificare e mantieni l'impaginazione: tabelle, immagini, intestazioni. Gratis e senza caricare nulla.",
-        intro:
-          "Passa da PDF a Word (.docx) e modifica tutto. Mantieni l'impaginazione, con tabelle, immagini, intestazioni e piè di pagina, o prendi solo il testo. Prima di iniziare vedi che cosa Word non può ricevere.",
-        howTo: [
-          'Scegli un PDF e guarda che cosa resterà fuori.',
-          "Mantieni l'impaginazione o solo il testo, poi fai clic su Converti in Word.",
-          'Confronta le pagine indicate e scarica il documento.',
-        ],
-        faq: [
-          {
-            question: 'Il documento Word sarà come il mio PDF?',
-            answer:
-              'Per lettere e relazioni, molto simile. Moduli, riviste e pagine fitte cambiano di più e a volte vanno ritoccati. I caratteri che il tuo computer non ha vengono sostituiti.',
-          },
-          {
-            question: 'Quando conviene “Solo testo”?',
-            answer:
-              'Quando vuoi riscrivere il testo o portarlo altrove. Ricevi titoli, elenchi, tabelle e immagini, ma righe e pagine vanno a capo in altri punti.',
-          },
-          scanned,
-          further,
-          last,
-        ],
-        goodToKnow: [
-          '“Solo testo” lascia fuori intestazioni, piè di pagina e numeri di pagina, e dice su quali pagine.',
-          ...limits,
-        ],
-      },
     },
     scans: {
       pages: 'Per le scansioni',

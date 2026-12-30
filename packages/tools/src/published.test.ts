@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { labelsFor, pageFor, toolContent } from '@pdf-tools/i18n';
 import { optionFields, optionNames } from './fields.ts';
-import { frameTexts, frameTools } from './frame.ts';
+import { frameTools } from './frame.ts';
 import { publishedTools } from './published.ts';
 import { tools } from './registry.ts';
 import type { ToolDefinition } from './types.ts';
@@ -85,36 +85,41 @@ test('a page of a tool can wait on staging, and takes its page of tables with it
   expect(crop).not.toHaveProperty('variantsAre');
 });
 
-test('an option can wait on staging: the public tool has neither it nor a word about it', () => {
-  const wordIn = (siteEnv: 'staging' | 'production') => {
-    const all = publishedTools(tools, siteEnv);
-    const tool = all.find(({ id }) => id === 'pdf-to-word');
+test('an option can wait on staging: the public tool has no trace of it', () => {
+  const waiting = tools.map((tool) =>
+    tool.id === 'pdf-to-word' ? { ...tool, waitingOptions: ['result'] } : tool,
+  );
+  const wordIn = (siteEnv: 'staging' | 'production', all: readonly ToolDefinition[]) => {
+    const tool = publishedTools(all, siteEnv).find(({ id }) => id === 'pdf-to-word');
     if (tool === undefined) throw new Error('No such tool');
-    const texts = frameTexts([tool], toolContent, 'en')['pdf-to-word']?.labels;
-    return { tool, texts, fields: frameTools([tool], ['en', 'ar'])[0]?.fields };
+    return { tool, fields: frameTools([tool], ['en', 'ar'])[0]?.fields };
   };
-  const [staging, production] = [wordIn('staging'), wordIn('production')];
-  expect(optionFields(staging.tool.options)).toEqual([
+  const choice = [
     { type: 'choice', name: 'result', choices: ['layout', 'text'], default: 'layout' },
-  ]);
-  expect(staging.texts?.options['result']?.choices).toEqual({
-    layout: 'Keep the layout',
-    text: 'Text only',
-  });
-  expect(staging.texts?.says).toHaveProperty('layout');
-
-  expect(optionNames(production.tool)).toEqual([]);
-  expect(production.fields).toEqual([]);
-  expect(production.texts?.options).toEqual({});
-  expect(JSON.stringify([production.texts, production.tool])).not.toMatch(/layout|Text only|more/);
+  ];
+  expect(optionFields(wordIn('staging', waiting).tool.options)).toEqual(choice);
+  const { tool, fields } = wordIn('production', waiting);
+  expect(optionNames(tool)).toEqual([]);
+  expect(fields).toEqual([]);
+  // Whoever keeps the layout of a PDF has the choice on the public site too.
+  expect(optionFields(wordIn('production', tools).tool.options)).toEqual(choice);
 });
 
-test('the page of a tool says what is true of its options in this build', () => {
+test('a tool says what is true of its options in this build', () => {
   const { page, labels } = toolContent['pdf-to-word'] ?? {};
   if (page === undefined || labels === undefined) throw new Error('No such tool');
-  const saysHere = (options: readonly string[]) => pageFor(page.en, labels.en, options);
-  expect(saysHere([])).toBe(page.en);
-  expect(saysHere(['result']).intro).toContain('Keep the layout');
-  expect(saysHere(['result']).title).toBe(page.en.title);
-  expect(labelsFor(labels.en, ['other'])).not.toHaveProperty('more');
+  const option = { label: 'New', hints: { a: 'Of the new one' } };
+  const more = {
+    option: 'new',
+    options: { new: option },
+    says: { new: 'It can do this, too.' },
+    page: { intro: 'With the new one.' },
+  };
+  const all = { ...labels.en, more };
+  const own = labelsFor(all, ['new']);
+  expect(own.options).toEqual({ ...labels.en.options, new: option });
+  expect(own.says).toEqual({ ...labels.en.says, new: 'It can do this, too.' });
+  expect(labelsFor(all, ['other'])).toEqual(labels.en);
+  expect(pageFor(page.en, all, ['new'])).toEqual({ ...page.en, intro: 'With the new one.' });
+  expect(pageFor(page.en, all, [])).toBe(page.en);
 });

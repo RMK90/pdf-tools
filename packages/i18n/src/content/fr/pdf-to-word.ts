@@ -1,6 +1,5 @@
 import type { LocalContent, Question } from '../types.ts';
 
-/** Answers that are true with the layout and without it. */
 const scanned: Question = {
   question: 'Puis-je convertir un PDF scanné ?',
   answer:
@@ -19,7 +18,7 @@ const last: Question = {
 };
 const limits = [
   "Les liens et les commentaires sont laissés de côté. Le texte d'un lien reste.",
-  'Les graphiques dessinés avec des lignes sont laissés de côté. Seul leur texte est conservé.',
+  'Les graphiques dessinés avec des lignes deviennent des images. Avec « Texte seul », il ne reste que leur texte.',
   "Si votre PDF demande un mot de passe à l'ouverture, le fichier Word n'en demande pas.",
   'Le texte est comparé au PDF, mais pas son ordre. Vérifiez vous-même les noms, les nombres et les tableaux.',
 ];
@@ -28,32 +27,32 @@ export const pdfToWord: LocalContent = {
   page: {
     title: 'PDF en Word gratuit - modifiable, sans inscription',
     description:
-      "Obtenez un fichier Word modifiable à partir d'un PDF, avec titres, listes, tableaux et images. Gratuit, sans inscription, et rien n'est envoyé.",
+      "Obtenez un fichier Word modifiable à partir d'un PDF en gardant la mise en page : tableaux, images, en-têtes. Gratuit, et rien n'est envoyé.",
     h1: 'Convertir un PDF en Word modifiable',
     intro:
-      'Obtenez un fichier Word (.docx) avec le texte, les titres, les listes, les tableaux et les images de votre PDF. Avant de commencer, vous voyez ce qui ne peut pas être converti.',
+      'Obtenez un fichier Word (.docx) où les tableaux, les images, les en-têtes et les pieds de page de votre PDF restent en place, ou seulement le texte. Avant de commencer, vous voyez ce qui ne peut pas être converti.',
     howTo: [
       'Choisissez un PDF et regardez ce qui sera laissé de côté.',
-      'Cliquez sur Convertir en Word.',
+      'Gardez la mise en page ou non, puis cliquez sur Convertir en Word.',
       'Comparez les pages indiquées, puis téléchargez le fichier.',
     ],
     faq: [
       {
         question: 'Le fichier Word ressemblera-t-il à mon PDF ?',
         answer:
-          'Pas tout à fait. Vous obtenez du texte à modifier : les polices changent, et les lignes et les pages se coupent ailleurs. Gardez le PDF si la mise en page compte.',
+          "Beaucoup, pour une lettre ou un rapport. Les formulaires, magazines et pages chargées changent davantage et demandent parfois des retouches. Les polices que votre ordinateur n'a pas sont remplacées.",
+      },
+      {
+        question: 'Quand choisir « Texte seul » ?',
+        answer:
+          'Quand vous voulez réécrire le texte ou le reprendre ailleurs. Titres, listes, tableaux et images suivent, mais les lignes et les pages se coupent ailleurs.',
       },
       scanned,
-      {
-        question: 'Que deviennent les tableaux ?',
-        answer:
-          "Un tableau dont les cellules sont entourées de lignes devient un tableau Word. D'autres deviennent souvent des lignes avec des tabulations, et vous voyez sur quelles pages.",
-      },
       further,
       last,
     ],
     goodToKnow: [
-      'Les en-têtes, les pieds de page et les numéros de page sont laissés de côté. Vous pouvez les remettre dans Word.',
+      '« Texte seul » laisse de côté les en-têtes, les pieds de page et les numéros, et dit sur quelles pages.',
       ...limits,
     ],
   },
@@ -71,9 +70,21 @@ export const pdfToWord: LocalContent = {
     start: 'Convertir en Word',
     working: 'Conversion page par page…',
     done: 'Votre fichier Word est prêt',
-    options: {},
+    options: {
+      result: {
+        label: 'Dans le fichier Word',
+        choices: { layout: 'Garder la mise en page', text: 'Texte seul' },
+        hints: {
+          layout:
+            'Les polices, les tableaux, les images, les en-têtes et les pieds de page restent en place, et tout se modifie.',
+          text: 'Du texte suivi avec titres, listes et tableaux, à réécrire. Les lignes et les pages se coupent ailleurs.',
+        },
+      },
+    },
     says: {
       text: 'Vous obtenez du texte à modifier. Les polices changent, et les lignes et les pages se coupent ailleurs.',
+      layout:
+        "Les polices que votre ordinateur n'a pas sont remplacées, et de longues modifications poussent la suite vers le bas.",
       looking: 'Recherche de ce qui ne peut pas être converti',
       found: 'Absent du fichier Word',
       nothing: "Aucun scan, aucun champ de formulaire et aucun caractère illisible n'a été trouvé.",
@@ -93,54 +104,6 @@ export const pdfToWord: LocalContent = {
       differs: 'Le texte diffère du PDF. Comparez ces pages.',
       tables: 'Des tableaux devenus des lignes avec des tabulations.',
       shown: 'La page que vous voyez ici vient de votre PDF.',
-    },
-    more: {
-      option: 'result',
-      options: {
-        result: {
-          label: 'Dans le fichier Word',
-          choices: { layout: 'Garder la mise en page', text: 'Texte seul' },
-          hints: {
-            layout:
-              'Les polices, les tableaux, les images, les en-têtes et les pieds de page restent en place, et tout se modifie.',
-            text: 'Du texte suivi avec titres, listes et tableaux, à réécrire. Les lignes et les pages se coupent ailleurs.',
-          },
-        },
-      },
-      says: {
-        layout:
-          "Les polices que votre ordinateur n'a pas sont remplacées, et de longues modifications poussent la suite vers le bas.",
-      },
-      page: {
-        description:
-          "Obtenez un fichier Word modifiable à partir d'un PDF en gardant la mise en page : tableaux, images, en-têtes. Gratuit, et rien n'est envoyé.",
-        intro:
-          'Passez un PDF en Word (.docx) pour le modifier. Gardez la mise en page, avec tableaux, images, en-têtes et pieds de page, ou prenez le texte seul. Avant de commencer, vous voyez ce que Word ne peut pas reprendre.',
-        howTo: [
-          'Choisissez un PDF et regardez ce qui sera laissé de côté.',
-          'Gardez la mise en page ou non, puis cliquez sur Convertir en Word.',
-          'Comparez les pages indiquées, puis téléchargez le fichier.',
-        ],
-        faq: [
-          {
-            question: 'Le fichier Word ressemblera-t-il à mon PDF ?',
-            answer:
-              "Beaucoup, pour une lettre ou un rapport. Les formulaires, magazines et pages chargées changent davantage et demandent parfois des retouches. Les polices que votre ordinateur n'a pas sont remplacées.",
-          },
-          {
-            question: 'Quand choisir « Texte seul » ?',
-            answer:
-              'Quand vous voulez réécrire le texte ou le reprendre ailleurs. Titres, listes, tableaux et images suivent, mais les lignes et les pages se coupent ailleurs.',
-          },
-          scanned,
-          further,
-          last,
-        ],
-        goodToKnow: [
-          '« Texte seul » laisse de côté les en-têtes, les pieds de page et les numéros, et dit sur quelles pages.',
-          ...limits,
-        ],
-      },
     },
     scans: {
       pages: 'Pour les scans',

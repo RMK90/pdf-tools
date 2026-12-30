@@ -166,25 +166,21 @@ test('refuses the reader of scans on the public site, and every sentence about i
   expect(found(production, waiting())).toEqual([]);
 });
 
-test('refuses an option on the public site that only staging may have, its code and its texts', () => {
+test('refuses the code of the layout on a public site whose tool does not offer it', () => {
   const production = loadSiteConfig(exampleProduction);
-  const { options, page } = toolContent['pdf-to-word']?.labels.pt.more ?? {};
   const problem = (name: string) => `${name} has an option that is not published yet`;
   const files = new Map([
-    ['assets/words.js', JSON.stringify(options)],
-    ['pt/pdf-para-word/index.html', page?.intro ?? '-'],
     ['assets/worker.js', '`<w:trHeight w:val="${height}"/>`'],
     ['assets/other.js', '`<w:tr>`'],
   ]);
   const found = (config: SiteConfig, all = tools) =>
     checkBuild('tool', files, config, all).filter((one) => one.endsWith(problem('')));
-  expect(found(production)).toEqual(
-    ['assets/words.js', 'pt/pdf-para-word/index.html', 'assets/worker.js'].map(problem),
+  const waiting = tools.map((tool) =>
+    tool.id === 'pdf-to-word' ? { ...tool, waitingOptions: ['result'] } : tool,
   );
-  expect(found(config)).toEqual([]);
-  // Once it is public, all of it belongs there.
-  const opened = tools.map((tool) => ({ ...tool, waitingOptions: [] }));
-  expect(found(production, opened)).toEqual([]);
+  expect(found(production, waiting)).toEqual(['assets/worker.js'].map(problem));
+  expect(found(config, waiting)).toEqual([]);
+  expect(found(production)).toEqual([]);
 });
 
 test('accepts complete builds', () => {
