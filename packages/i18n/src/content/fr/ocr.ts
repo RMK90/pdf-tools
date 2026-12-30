@@ -19,7 +19,7 @@ export const ocr: LocalContent = {
       {
         question: "Qu'est-ce qui ne peut pas être lu ?",
         answer:
-          "L'écriture à la main, les imprimés anciens et les mauvaises photos : sombres, floues ou de travers. L'arabe avec toutes ses voyelles est moins bien lu, et les voyelles sont souvent fausses. Vérifiez toujours les noms et les nombres.",
+          "L'écriture à la main, les imprimés anciens et les mauvaises photos : sombres, floues ou de travers. L'arabe avec ses voyelles est moins bien lu, et elles sont souvent fausses. Vérifiez les noms et les nombres.",
       },
       {
         question: 'Puis-je modifier le PDF ensuite ?',
