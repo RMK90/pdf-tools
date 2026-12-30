@@ -286,7 +286,7 @@ function Row({ says, entry, name, otherName, isOpenedToo, isPicked, onPick }: Ro
       <Size of={size} />
       {problem !== undefined && <p class="problem">{says(`problem-${problem}`)}</p>}
       <Notes says={says} name={name} {...(otherName === undefined ? {} : { otherName })} />
-      {isZipName(saveName(name)) && (
+      {problem === undefined && isZipName(saveName(name)) && (
         <p class="hint">{says(isOpenedToo ? 'isZipOpened' : 'isZip')}</p>
       )}
     </li>
