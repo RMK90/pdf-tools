@@ -2,12 +2,13 @@
   Opens Word files in Word, and says what Word said about each (S41, docs/tools/pdf-to-word.md, "In Word").
   A test tool for a computer that has Word. Nothing of the product uses it, and CI never runs it.
 
-    powershell -File scripts/word/open-in-word.ps1 -Folder <folder of .docx> -Out <file.json> [-Match <part of a name>] [-Workers 4] [-Pictures <folder>] [-Pages "1 2"] [-Pdf <folder>]
+    powershell -File scripts/word/open-in-word.ps1 -Folder <folder of .docx> -Out <file.json> [-Match <part of a name>] [-Workers 4] [-Pictures <folder>] [-Pages "1 2"] [-Pdf <folder> [-Seconds 180]]
 
   By the owner's rule: each file read-only, macros off, nothing saved by Word, no setting of Word changed,
   Word closed afterwards. It refuses to start while Word is open, so it can never close somebody's work.
   A window that Word puts up is written down and closed. That is what a visitor would have met.
   -Pdf writes what Word would print of each file as a PDF, for layout.ts (S42). Nothing else is written then but the list.
+  A file that takes longer than -Seconds ends its worker: Word does not come back from some files.
   -Pictures writes the look of the named pages as PNG. Word hands them over in memory and saves nothing.
   Expected to fail: the files of broken-files.ts, which show that a message is seen.
 #>
@@ -19,6 +20,7 @@ param(
   [string]$Pictures = '',
   [string]$Pages = '1',
   [string]$Pdf = '',
+  [int]$Seconds = 180,
   [string]$ListOfOne = ''
 )
 $ErrorActionPreference = 'Stop'
@@ -35,7 +37,7 @@ if ($ListOfOne -eq '') {
     [IO.File]::WriteAllLines($list, [string[]]@($own))
     $arguments = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`"", '-Folder', "`"$Folder`"", '-Out', "`"$Out.$w`"", '-ListOfOne', "`"$list`"")
     if ($Pictures) { $arguments += @('-Pictures', "`"$Pictures`"", '-Pages', "`"$Pages`"") }
-    if ($Pdf) { $arguments += @('-Pdf', "`"$Pdf`"") }
+    if ($Pdf) { $arguments += @('-Pdf', "`"$Pdf`"", '-Seconds', $Seconds) }
     $running += Start-Process powershell -ArgumentList $arguments -PassThru -WindowStyle Hidden -RedirectStandardError "$Out.$w.err"
   }
   $running | Wait-Process
@@ -139,7 +141,7 @@ try {
   foreach ($file in [IO.File]::ReadAllLines($ListOfOne)) {
     $said = [ordered]@{ name = [IO.Path]::GetFileNameWithoutExtension($file); opened = $false; ms = 0; error = ''; windows = @(); isItself = $false; pages = 0; paragraphs = 0; tables = 0; pictures = 0; arabic = 0; arabicFromLeft = 0; latinFromRight = 0; asked = 0; askedFromLeft = 0; tablesFromRight = 0; lists = @{}; mode = 0 }
     $clock = [Diagnostics.Stopwatch]::StartNew()
-    if ($Pdf) { [WordWindows]::Limit($process.Id, 180) }
+    if ($Pdf) { [WordWindows]::Limit($process.Id, $Seconds) }
     $doc = $null
     # FileName, ConfirmConversions, ReadOnly, AddToRecentFiles, ..., OpenAndRepair = false (13th)
     $m = [Type]::Missing

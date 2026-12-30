@@ -143,7 +143,7 @@ async function exportWithWord(folder: string): Promise<void> {
       ...['-NoProfile', '-ExecutionPolicy', 'Bypass'],
       ...['-File', path.join(import.meta.dirname, 'open-in-word.ps1')],
       ...['-Folder', path.join(folder, 'docx'), '-Out', path.join(folder, 'word.json')],
-      ...['-Pdf', path.join(folder, 'pdf'), '-Workers', '6'],
+      ...['-Pdf', path.join(folder, 'pdf'), '-Workers', '6', '-Seconds', '900'],
     ]);
     if (code === 0) return;
     if (!said.includes('Word is open') || tries >= 90) throw new Error(said);
