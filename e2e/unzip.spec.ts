@@ -233,7 +233,9 @@ test('nothing at all comes out of a ZIP of damage alone, and the reason is there
   await expect(frame.locator('[data-answer]')).toContainText(ui.says('problem-larger'));
 });
 
-test('of thousands of files the first are listed, and the tool says so', async ({ page }) => {
+test('of thousands of files the first are listed, and the tool says so @cross', async ({
+  page,
+}) => {
   await page.setViewportSize(WIDE);
   const { frame, ui } = await open(page);
   const many = Array.from({ length: 3000 }, (_, at) => ({

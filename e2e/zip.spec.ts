@@ -337,7 +337,9 @@ test('works with the keyboard alone @cross', async ({ page }) => {
   await expect(ui.done).toBeFocused(WORK);
 });
 
-test('a thousand files are taken, and the list scrolls beside the button', async ({ page }) => {
+test('a thousand files are taken, and the list scrolls beside the button @cross', async ({
+  page,
+}) => {
   await page.setViewportSize(WIDE);
   const { frame, ui } = await open(page);
   const many = Array.from({ length: 1000 }, (_, at) => file(`${String(at)}.txt`, 'x'));
