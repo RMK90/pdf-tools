@@ -11,7 +11,7 @@ const howTo: readonly string[] = [
 const variant = (format: string, own: OwnText, line: string): PageContent => ({
   title: `PDF to ${format} converter free online - no sign-up`,
   h1: `Convert PDF to ${format}`,
-  intro: `Turn each page of your PDF into a ${format} image. ${line} Nothing is uploaded.`,
+  intro: `Turn each page of your PDF into a ${format} image. ${line}`,
   howTo,
   ...own,
 });
@@ -23,7 +23,7 @@ export const pdfToImages: LocalContent = {
       'Convert PDF pages to JPG or PNG images in high quality, up to 300 dpi. Pick all pages or only some. Free, no sign-up, nothing uploaded.',
     h1: 'Convert a PDF to images',
     intro:
-      'Convert a PDF to images in high quality: every page, or only the ones you pick, as JPG or PNG. Nothing is uploaded.',
+      'Save every page as an image, or only the pages you choose. Pick JPG or PNG, at up to 300 dpi.',
     howTo: [
       'Pick the pages, or keep them all.',
       'Choose JPG or PNG and a resolution.',
@@ -41,8 +41,8 @@ export const pdfToImages: LocalContent = {
           '150 dpi is sharp on most screens. Use 300 dpi for printing, and 72 dpi for a quick look.',
       },
       {
-        question: 'Can I get the photos out of a PDF this way?',
-        answer: 'No. You get an image of each whole page, not the separate photos on it.',
+        question: 'Can I extract the photos from a PDF?',
+        answer: 'Not here. You get an image of each whole page, not the separate photos on it.',
       },
       { question: 'Is my file uploaded?', answer: 'No. The images are made on your device.' },
     ],
@@ -54,7 +54,7 @@ export const pdfToImages: LocalContent = {
     ],
   },
   name: 'PDF to images',
-  summary: 'Save PDF pages as JPG or PNG images.',
+  summary: 'Save PDF pages as JPG or PNG.',
   keywords: [
     'pdf to jpg',
     'jpeg',

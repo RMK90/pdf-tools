@@ -8,7 +8,7 @@ export const headerFooter: LocalContent = {
       'Add a header and footer to a PDF, with page numbers, the date or your own text, in one of six places. Free, no sign-up, and nothing is uploaded.',
     h1: 'Add a header and footer to a PDF',
     intro:
-      "Type a title, a name or a note right on the page, in any of six places. Page numbers and today's date are one click away. Nothing is uploaded.",
+      "Type a title, a name or a note in any of six places on the page. Buttons add the page number and today's date.",
     howTo: [
       'Click a place at the top or bottom of the page and type.',
       'Add the page number or the date with the buttons.',

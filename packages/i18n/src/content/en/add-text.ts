@@ -4,10 +4,10 @@ export const addText: LocalContent = {
   page: {
     title: 'Add text to PDF online free - write or type on a PDF',
     description:
-      'Add text to a PDF online: click anywhere and type, in English or Arabic. Add ticks and dates too. Free, no sign-up, nothing uploaded.',
+      'Add text to a PDF online: click anywhere and type. Add ticks and dates too, and set the size and colour. Free, no sign-up, nothing uploaded.',
     h1: 'Add text to a PDF',
     intro:
-      "Write on a PDF by clicking where you want to type. You can fill in a PDF without form fields, tick boxes and add the date. Text already in the file can't be edited.",
+      "Click where you want to type, and add ticks, crosses or the date. Text that's already in the file can't be edited.",
     howTo: [
       'Choose text, a mark or the date, then click the page.',
       'Type on the PDF. Drag to move, and set size and colour.',
@@ -25,7 +25,7 @@ export const addText: LocalContent = {
           "No, it only covers it. The text underneath can still be copied, so don't use it for private details. “Redact a PDF” removes them.",
       },
       {
-        question: 'How do I fill in a form that has no fields?',
+        question: 'How do I fill in a PDF without form fields?',
         answer:
           'Click a line and type your answer, and use the tick or cross for boxes. If the form has real fields, “Fill in a PDF form” is quicker.',
       },
@@ -42,7 +42,7 @@ export const addText: LocalContent = {
     ],
   },
   name: 'Add text',
-  summary: 'Type text, ticks and dates anywhere on a PDF.',
+  summary: 'Add text, ticks and dates to a PDF.',
   keywords: [
     'write on pdf',
     'type on pdf',

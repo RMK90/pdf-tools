@@ -7,7 +7,7 @@ export const compare: LocalContent = {
       'Compare two PDFs side by side and highlight differences in words, drawings and pages. Free, no sign-up, and both files stay on your device.',
     h1: 'Compare two PDFs',
     intro:
-      'This PDF diff shows what changed between two versions of a contract, report or drawing. Changes are marked on both pages, and a list takes you through them.',
+      'See what changed between two versions of a contract, report or drawing. Changes are marked on both pages and collected in a list.',
     howTo: [
       'Add the older version first, then the newer one.',
       'Click Compare PDFs.',
@@ -15,7 +15,7 @@ export const compare: LocalContent = {
     ],
     faq: [
       {
-        question: 'What counts as a difference?',
+        question: 'What counts as a difference in a PDF diff?',
         answer:
           "Words that were changed, added or removed, new or missing pages, a new page size, and anything else that looks different. A word that only moved to the next line doesn't count.",
       },
@@ -32,13 +32,13 @@ export const compare: LocalContent = {
       { question: 'Are my files uploaded?', answer: "No. They're compared on your device." },
     ],
     goodToKnow: [
-      "Use it to find what to read, not instead of reading. Text inside images and hidden notes aren't compared as words.",
+      "Text inside images and hidden notes isn't compared word by word.",
       'A page that moved shows up as removed in one place and new in another, or as changed.',
       'Arabic usually works. Vowel marks and unusual fonts can cause false differences.',
     ],
   },
   name: 'Compare PDFs',
-  summary: 'See what changed between two versions.',
+  summary: 'Find the differences between two PDFs.',
   keywords: [
     'compare two pdfs side by side',
     'highlight differences',

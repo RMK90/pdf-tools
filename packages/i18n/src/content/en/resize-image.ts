@@ -17,7 +17,7 @@ const variant = (amount: number, unit: SizeUnit): PageContent => {
   return {
     title: `Resize image to ${closed} free - compress image to ${en}`,
     h1: `Resize an image to ${en}`,
-    intro: `Get a photo down to ${en} or less, at the best quality that fits. Nothing is uploaded.`,
+    intro: `Get a photo down to ${en} or less, at the best quality that fits.`,
     howTo: [
       `Leave the limit at ${en}. Add a pixel size if needed.`,
       'Click Resize image, compare, and download.',
@@ -33,7 +33,7 @@ const inPixels = (width: number, height: number): PageContent => {
   return {
     title: `Resize image to ${en} pixels online free`,
     h1: `Resize an image to ${en} pixels`,
-    intro: `Get an image exactly ${String(width)} pixels wide and ${String(height)} pixels high. Show all of it with space around it, or fill the size and cut off the sides. Nothing is uploaded.`,
+    intro: `Get an image exactly ${String(width)} pixels wide and ${String(height)} pixels high. Show all of it with space around it, or fill the size and cut off the sides.`,
     howTo: [
       'If the shape differs, show the whole image or fill the size.',
       'Click Resize image, compare, and download.',
@@ -49,14 +49,14 @@ export const resizeImage: LocalContent = {
       'Resize an image to exact pixels, or reduce its file size to a limit in KB for an upload form. Free, no sign-up, and nothing is uploaded.',
     h1: 'Resize an image',
     intro:
-      'Set an exact size in pixels, reduce the image size in KB, or do both. To compress an image, enter the largest file size it may have. Nothing is uploaded.',
+      'Set an exact size in pixels, a limit in KB, or both. With a limit, you get the best quality that fits.',
     howTo: [
       'Enter a size in pixels, a limit in KB, or both.',
       'Click Resize image, compare, and download.',
     ],
     faq: [
       {
-        question: 'How do I get an image under a number of KB?',
+        question: 'How do I reduce the image size in KB?',
         answer:
           "Enter it as the “Maximum size (KB)”. JPG quality is lowered only as far as needed. If that isn't enough, the image gets fewer pixels too.",
       },
@@ -66,9 +66,9 @@ export const resizeImage: LocalContent = {
           'Open the lock and enter both the width and the height. If the shape differs, “Show the whole image” adds white space around it and “Fill the size” cuts off the sides.',
       },
       {
-        question: 'Can any image reach a small limit?',
+        question: 'Can I compress an image to any size?',
         answer:
-          "Almost any, but small limits cost detail. If it can't be done, you get the smallest version and its size. Choose JPG, since PNG has no quality to lower.",
+          "Almost, but small limits cost detail. If it can't be done, you get the smallest version and its size. Choose JPG, since PNG has no quality to lower.",
       },
       { question: 'Is my image uploaded?', answer: "No. It's resized on your device." },
     ],
@@ -80,7 +80,7 @@ export const resizeImage: LocalContent = {
     ],
   },
   name: 'Resize image',
-  summary: 'Set an image to exact pixels, or under a limit such as 100 KB.',
+  summary: 'Resize an image by pixels or file size.',
   keywords: [
     'photo',
     'picture',

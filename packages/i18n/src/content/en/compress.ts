@@ -12,8 +12,7 @@ export const compress: LocalContent = {
     description:
       'Compress a PDF for email or upload forms and pick how far to reduce the file size. Text stays sharp. Free, no sign-up, nothing uploaded.',
     h1: 'Compress a PDF',
-    intro:
-      'Reduce PDF size by shrinking the images inside it. Text stays sharp and searchable, and you can compare the first page before you download. Nothing is uploaded.',
+    intro: 'Make a PDF smaller by compressing the images in it. Text stays sharp and searchable.',
     howTo: [
       'Add your PDF.',
       'Pick a level. Balanced suits most files.',
@@ -46,7 +45,7 @@ export const compress: LocalContent = {
     ],
   },
   name: 'Compress PDF',
-  summary: 'Make a PDF smaller. Text stays sharp.',
+  summary: 'Make a PDF smaller.',
   keywords: [
     'smaller',
     'reduce',

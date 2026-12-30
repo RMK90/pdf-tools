@@ -7,7 +7,7 @@ export const crop: LocalContent = {
       'Crop PDF pages with a box, exact margins or automatic trimming. Cropped parts are hidden, not deleted. Free, and nothing is uploaded.',
     h1: 'Crop a PDF',
     intro:
-      'Crop PDF pages to the part you need: draw a box, or trim each page to its content. The rest is hidden, not deleted from the file.',
+      'Draw a box around the part you need, or trim each page to its content. The rest is hidden, not deleted from the file.',
     howTo: [
       'Draw a box around the part to keep, or choose “Trim to content”.',
       'Give a page its own box with “This page only”.',
@@ -20,11 +20,11 @@ export const crop: LocalContent = {
           "No, it's hidden and still in the file. Anyone with a PDF editor can bring it back, so don't use cropping for private details.",
       },
       {
-        question: 'How do I remove the hidden part for good?',
+        question: 'How do I delete the hidden part permanently?',
         answer:
           "Convert the cropped PDF to images, then make a new PDF from them. Its text can't be selected any more.",
         next: {
-          text: 'To take private details out of the file itself, use: {page}',
+          text: 'To remove private details from the file itself, use: {page}',
           tool: 'redact',
         },
       },
@@ -34,7 +34,7 @@ export const crop: LocalContent = {
           'Dark edges and specks count as content. Draw a box or enter exact margins instead.',
       },
       {
-        question: 'How do I take pages out of a PDF?',
+        question: 'How do I save only some pages of a PDF?',
         answer:
           'Use “Extract pages from a PDF”. Cropping only changes how much of each page you see.',
       },
@@ -46,7 +46,7 @@ export const crop: LocalContent = {
     ],
   },
   name: 'Crop pages',
-  summary: 'Cut margins, or trim pages to their content.',
+  summary: 'Trim the margins of PDF pages.',
   keywords: ['trim', 'cut margins', 'white space', 'borders', 'resize page', 'crop pdf pages'],
   labels: {
     start: 'Crop PDF',

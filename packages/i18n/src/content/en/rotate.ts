@@ -4,10 +4,10 @@ export const rotate: LocalContent = {
   page: {
     title: 'Rotate PDF pages online free and save them',
     description:
-      'Rotate PDF pages 90°, 180° or 270°, one page or the whole file, and save them for good. Free, no sign-up, and nothing is uploaded.',
+      'Rotate PDF pages 90°, 180° or 270°, one page or the whole file, and save the PDF. Free, no sign-up, and nothing is uploaded.',
     h1: 'Rotate PDF pages',
     intro:
-      "Rotate a PDF and save it the right way up, one page or all of them. Quality doesn't change, and nothing is uploaded.",
+      "Turn one page or the whole file the right way up, and save it. The quality doesn't change.",
     howTo: [
       'Click the rotate button on a page. To rotate several, select them first.',
       'Click Save changes and download.',
@@ -42,7 +42,7 @@ export const rotate: LocalContent = {
     ],
   },
   name: 'Rotate pages',
-  summary: 'Rotate one page or the whole PDF, and save it.',
+  summary: 'Rotate pages and save the PDF.',
   keywords: [
     'turn',
     'sideways',

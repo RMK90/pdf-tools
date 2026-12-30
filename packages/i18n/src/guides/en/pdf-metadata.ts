@@ -59,7 +59,7 @@ export const pdfMetadata: GuideText = {
           ],
           ['Thumbnails', 'small images of the pages.'],
           ['Hidden layers', 'parts of a drawing that are switched off.'],
-          ['Very pale text', 'almost the same colour as what lies behind it.'],
+          ['Very pale text', 'almost the same colour as its background.'],
         ],
         'We looked for comments too, and none of the 56 files had any.',
       ],
@@ -77,7 +77,7 @@ export const pdfMetadata: GuideText = {
       heading: 'Can a PDF contain a virus?',
       body: [
         'A PDF can hold scripts, and it can ask to start another program. 11 of the 56 files had scripts, and all 11 were forms, where scripts add up numbers or check what you type. One file had an action that starts another program.',
-        "We don't judge whether a script does harm, so this was not a virus check. Our tool isn't one either. It shows you that a script is there.",
+        "We don't judge whether a script does harm, so this wasn't a virus check. Our tool isn't one either. It shows you that a script is there.",
       ],
     },
     {
@@ -99,14 +99,14 @@ export const pdfMetadata: GuideText = {
       body: [
         'They can be. A box drawn over a word covers it on the screen, but the word stays in the file. Anyone can select and copy it. In 6 of the 56 files, words were still there under a box or an image.',
       ],
-      next: { text: 'To black out words so that they are really gone: {page}', tool: 'redact' },
+      next: { text: 'To delete words permanently, not just cover them: {page}', tool: 'redact' },
     },
     {
       id: 'remove',
       heading: 'How do you find and remove hidden data?',
       body: [
         'Choose your file in the tool below. It reads the file on your device and lists what it finds, with the page for hidden words. Untick what you want to keep, then click “Save a clean copy”.',
-        '54 of the 56 files got a copy with the settings that the tool starts with. The other two are Arabic reports in which a hidden line lies on a visible one. There you get no file, but the reason, and a button that keeps this kind of text and removes the rest. Both reports needed it twice before they gave a copy.',
+        '54 of the 56 files got a copy with the settings that the tool starts with. The other two are Arabic reports in which a hidden line covers a visible one. There you get no file, but the reason, and a button that keeps this kind of text and removes the rest. Both reports needed it twice before they gave a copy.',
       ],
       next: { text: 'Look inside your own file: {page}', tool: 'inspect' },
     },
@@ -120,7 +120,7 @@ export const pdfMetadata: GuideText = {
           'words or data inside images, and images under a box',
           'what is inside an attached file',
           'words that are only partly covered',
-          'text that lies exactly under the same text',
+          'text exactly under the same text',
           'what an earlier version said',
         ],
       ],
