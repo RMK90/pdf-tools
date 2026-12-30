@@ -78,7 +78,7 @@ export class BlocksReading {
   constructor(mu: typeof mupdf, open: () => mupdf.PDFDocument, options: BlocksOptions = {}) {
     this.#mu = mu;
     this.#options = options;
-    this.#pictures = new PictureStore(mu, options.putAside);
+    this.#pictures = new PictureStore(mu, options.putAside, options.layout !== undefined);
     this.#reader = new BlocksReader(
       options.layout === undefined ? {} : { layout: options.layout.reader },
     );

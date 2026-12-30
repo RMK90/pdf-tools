@@ -122,7 +122,7 @@ export function uprightPage(own: PageParts, reader?: LayoutReader): UprightPage 
     ),
     ...(reader === undefined
       ? {}
-      : { look: { ground: reader.groundOf(parts.shapes ?? []), reader } }),
+      : { look: { ground: reader.groundOf(parts.shapes ?? [], parts.pictures), reader } }),
   };
 }
 
@@ -273,8 +273,8 @@ function placesOf(
     boxes[one] = around([boxes[one] as Box, boxes[other] as Box]);
     boxes.splice(other, 1);
   }
-  const lines = columns.flat().flatMap((row) => {
-    const inked = row.flat().filter(isInk);
+  const lines = columns.flat(2).flatMap((part) => {
+    const inked = part.filter(isInk);
     return inked.length === 0 ? [] : [around(inked.map(boxOf))];
   });
   return placedApart(boxes, lines);
@@ -644,9 +644,11 @@ function readPlaces(
   rows.sort((a, b) => (a[0]?.[0]?.baseline ?? 0) - (b[0]?.[0]?.baseline ?? 0));
 
   const all = regionsOf(rows, isRtl);
-  const regions = (page.look?.reader.withLastLines(all) ?? all).map(({ count, columns }) => ({
+  const { look } = page;
+  const read = look === undefined ? all : look.reader.linedAgain(look.reader.withLastLines(all));
+  const regions = read.map(({ count, columns }) => ({
     count,
-    ...(page.look === undefined ? {} : { places: placesOf(count, columns, page.look.reader) }),
+    ...(look === undefined ? {} : { places: placesOf(count, columns, look.reader) }),
     columns: columns.map((own) => {
       const text = own.filter((row) => !objects.has(row[0]?.[0] as Cluster));
       return flowOf(own, isRtlText(text.flat(2), isRtl));

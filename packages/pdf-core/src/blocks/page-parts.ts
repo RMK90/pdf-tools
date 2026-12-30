@@ -91,7 +91,7 @@ function drawn(
     const name = font.getName();
     const known = fonts.get(name);
     if (known !== undefined) return known;
-    const look = {
+    const look = store?.styleOf(font) ?? {
       isBold: font.isBold() || /bold|black|heavy/i.test(name),
       isItalic: font.isItalic() || /italic|oblique/i.test(name),
     };

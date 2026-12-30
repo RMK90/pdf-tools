@@ -18,6 +18,15 @@ export class FontStore {
     this.#onPage.clear();
   }
 
+  /** Also from the short names of weights, which the text alone does not know. */
+  styleOf(font: mupdf.Font): { readonly isBold: boolean; readonly isItalic: boolean } {
+    const name = font.getName();
+    return {
+      isBold: font.isBold() || isBoldName(name),
+      isItalic: font.isItalic() || isItalicName(name),
+    };
+  }
+
   add(
     font: mupdf.Font,
     { isBold, isItalic }: { readonly isBold: boolean; readonly isItalic: boolean },
@@ -42,7 +51,8 @@ export class FontStore {
 
   #find(font: mupdf.Font, isBold: boolean, isItalic: boolean): Known {
     const name = plainName(font.getName());
-    const [isSerif, isMono] = [isSerifFont(font, name), font.isMono() || MONO.test(name)];
+    const isSerif = isSerifName(name, font.isSerif());
+    const isMono = font.isMono() || MONO.test(name);
     const key = [name, isBold, isItalic, isSerif, isMono].join(' ');
     const known = this.#known.get(key);
     if (known !== undefined) return known;
@@ -106,7 +116,15 @@ const SHAPE = /^[\uFB00-\uFDFF\uFE70-\uFEFC]$/u;
 const plainName = (name: string) => name.replace(/^(?:[A-Z]{6}\+)+/, '');
 const SERIF =
   /times|(?<!sans[ -]?)serif|roman|georgia|garamond|cambria|palatino|bookman|century|minion/i;
-const SANS = /arial|helvetica|sans|calibri|verdana|tahoma|gothic|futura|univers|frutiger|segoe/i;
+const SANS =
+  /arial|helvetica|sans|calibri|verdana|tahoma|gothic|grotes[kq]|futura|univers|frutiger|segoe/i;
 const MONO = /courier|consol|mono(?!type)|typewriter/i;
-const isSerifFont = (font: mupdf.Font, name: string) =>
-  SERIF.test(name) || (font.isSerif() && !SANS.test(name));
+/** The engine says it of every font whose file is silent. "Roman" is also what the plain style is called. */
+export const isSerifName = (name: string, isSaid: boolean): boolean =>
+  !SANS.test(name) && (isSaid || SERIF.test(name));
+
+/** Families that number their weights write them short: "75Bd", "95Blk", "76BdIt". */
+export const isBoldName = (name: string): boolean =>
+  /bold|black|heavy/i.test(name) || /[-,\d](?:Bd|Blk|Hv)(?![a-z])/.test(name);
+export const isItalicName = (name: string): boolean =>
+  /italic|oblique/i.test(name) || /(?:[-,\d]|Bd|Blk|Hv|Md|Lt|Cn)It(?![a-z])/.test(name);
