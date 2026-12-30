@@ -155,7 +155,7 @@ export const pdfToWord: LocalContent = {
         items: [
           {
             name: 'Cartas e relatórios',
-            text: 'As linhas voltam a formar parágrafos. As de letra maior viram títulos. Negrito e itálico se perdem.',
+            text: 'As linhas voltam a formar parágrafos. Só as de letra claramente maior viram títulos e, em digitalizações ruins, muitas ficam como texto. Negrito e itálico se perdem.',
           },
           {
             name: 'Duas colunas',

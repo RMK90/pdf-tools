@@ -153,7 +153,7 @@ export const pdfToWord: LocalContent = {
         items: [
           {
             name: 'Cartas e informes',
-            text: 'Las líneas se unen de nuevo en párrafos. Las de letra más grande pasan a ser títulos. La negrita y la cursiva se pierden.',
+            text: 'Las líneas se unen de nuevo en párrafos. Solo las de letra claramente más grande pasan a ser títulos, y en un mal escaneo suelen quedar como texto. La negrita y la cursiva se pierden.',
           },
           {
             name: 'Dos columnas',

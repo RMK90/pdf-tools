@@ -154,7 +154,7 @@ export const pdfToWord: LocalContent = {
         items: [
           {
             name: 'Briefe und Berichte',
-            text: 'Die Zeilen werden wieder zu Absätzen. Zeilen in größerer Schrift werden Überschriften. Fett und kursiv gehen verloren.',
+            text: 'Die Zeilen werden wieder zu Absätzen. Nur Zeilen in deutlich größerer Schrift werden Überschriften, bei schlechten Scans bleiben sie oft Text. Fett und kursiv gehen verloren.',
           },
           {
             name: 'Zwei Spalten',

@@ -32,6 +32,8 @@ import { scoreStructure, wordsIn, type Structure, type Wanted } from './score.ts
  * their own text? That is agreement and not truth. The first run reads the pages into the folder, which
  * takes minutes. Later ones only score, in seconds.
  *
+ * The limits for headings were chosen on every other file, and are judged on the rest.
+ *
  *   PDF_TOOLS_FILES=<main> node scripts/spikes/word/scans.ts <folder> [--poor] [--pages]
  */
 const PROCESSES = 4;
@@ -45,7 +47,9 @@ interface Kept {
   readonly read: RecognisedPage[];
   readonly hasFields: boolean;
 }
-const files = readdirSync(publicFiles).filter((name) => name.endsWith('.pdf'));
+const files = readdirSync(publicFiles)
+  .filter((name) => name.endsWith('.pdf'))
+  .sort();
 const keptAs = (name: string) => path.join(folder, `${name.slice(0, -4)}.${state}.json`);
 
 async function readAll(): Promise<void> {
@@ -158,7 +162,8 @@ function score(): void {
       sum.set(name, (sum.get(name) ?? 0) + value);
   };
   let problems = 0;
-  for (const name of files) {
+  for (const [nth, name] of files.entries()) {
+    const half = nth % 2 === 0 ? 'chosen on' : 'judged on';
     const { own, read, hasFields } = JSON.parse(readFileSync(keptAs(name), 'utf8')) as Kept;
     const pages = withDots(read);
     if (hasFields) continue;
@@ -179,7 +184,7 @@ function score(): void {
         lettersOf(pages[at]?.lines.flatMap((line) => line.words.map(({ text }) => text)) ?? []) -
         lettersOf([said, ...mine.leftOut.map(({ text }) => text)]);
       const isRtl = truth.filter((block) => block.isRtl).length * 2 > truth.length;
-      add(isRtl ? 'arabic' : 'others', one, { pages: 1, lost });
+      add(`${isRtl ? 'arabic' : 'others'}, ${half}`, one, { pages: 1, lost });
       if (showsPages)
         console.log(
           `${name.slice(0, 50)} ${String(at)}: ${String(one.found)} of ${String(one.wanted)}, extra ${String(one.extra)}, headings ${String(one.headings)} of ${String(one.headingsWanted)} wrong ${String(one.wrongHeadings)}, items ${String(one.items)} of ${String(one.itemsWanted)}, tables ${String(one.tables)} of ${String(one.tablesWanted)} wrong ${String(one.wrongTables)}, lost ${String(lost)}`,

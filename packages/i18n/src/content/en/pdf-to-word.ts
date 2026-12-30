@@ -154,7 +154,7 @@ export const pdfToWord: LocalContent = {
         items: [
           {
             name: 'Letters and reports',
-            text: 'Lines are joined into paragraphs again. Lines in larger print become headings. Bold and italic words come out plain.',
+            text: 'Lines are joined into paragraphs again. A line becomes a heading only if it is clearly larger, and on a poor scan it often stays plain text. Bold and italic are lost.',
           },
           {
             name: 'Two columns',

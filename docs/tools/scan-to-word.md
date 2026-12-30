@@ -33,14 +33,25 @@ A tool that goes on to `pdf-to-word` with its result shows it without the choice
 A recogniser gives a box for each word and one for its line, no letters and no size. `partsOfRecognised` makes them:
 
 - The letters of a word share its box evenly. That is enough for the rules, which ask for lines, gaps and edges.
-- The size of a line comes from the height of its ink and from which letters it has: a line of "nose" is lower than one of "dogs". Lines that are close to the size of the text are taken for text. The limits are written there.
+- The size of a line comes from the height of its ink and from which letters it has: a line of "nose" is lower than one of "dogs". There are three kinds of lines: the text, what is much smaller, and what is surely a heading (below). All else is as large as the text.
 - The order of a line and the spaces between its words are those of the recogniser (`asItWasRead`), and are not found again from places.
 - A sign before two lines or more of a page that recognisers make of a dot, such as `*` or `°`, is a dot again (`withDots`).
 - Words that lie over each other are moved apart. Otherwise equal letters at one place count as drawn twice, and one was lost: "1.801" became "1.81".
 
+## Headings, only when sure
+
+A wrong heading is large, bold and in the navigation of Word, and harder to mend than a heading that came as a paragraph. Most wrong ones were lines out of the middle of a paragraph: the ink of a poor scan is higher in one line than in the next, or a page is in larger print than the rest of the file. Others were noise, running headers and letters over figures. So `headingsOf` in `read-headings.ts` asks for all of these, for text that was read alone:
+
+- clearly larger than the text of its page and of the file, in three of four words too
+- room above it, at most three lines, and no small letter at its beginning
+- a word of three letters, and no word that the recogniser is quite unsure of
+- a page that was read well (`UNREAD_LIMIT`) and whose lines have nearly one size
+
+What fails one of them is as large as the text, and so a paragraph. The rule for pages with text of their own is another one, and knows nothing of this.
+
 ## Limits
 
-- **Bold and italic are not known**, so a heading is found by its size alone. One in the size of the text is a paragraph.
+- **Bold and italic are not known**, so a heading is found by its size alone. One in the size of the text is a paragraph, and so are many others: the rule above misses more than it finds. A page that was read badly has none.
 - **Tables** come through the rules for tables without lines (`docs/tools/pdf-to-blocks.md`), at no cost, so few of them stay tables. The others are lines with tabs, and the result names their pages.
 - **Images inside a scan are not found**, and the image of a page that was read is not in the Word file.
 - An item whose number was read without its dot is a paragraph.
@@ -59,12 +70,23 @@ It keeps what was read in the folder, so that a second run takes seconds. S41, t
 
 | | Pages | Blocks found | Headings found, and wrong | Items found | Tables found, with the right cells |
 | --- | --- | --- | --- | --- | --- |
-| Arabic, clean | 26 | 272 of 371 | 29 of 53, 16 | 28 of 59 | 0 of 1, 0 |
-| Other languages, clean | 99 | 1,447 of 2,337 | 62 of 147, 57 | 440 of 637 | 7 of 24, 3 |
-| Arabic, poor | 26 | 248 of 371 | 28 of 53, 28 | 31 of 59 | 0 of 1, 0 |
-| Other languages, poor | 99 | 1,322 of 2,337 | 42 of 147, 160 | 445 of 637 | 3 of 24, 1 |
+| Arabic, clean | 26 | 271 of 371 | 20 of 53, 3 | 28 of 59 | 0 of 1, 0 |
+| Other languages, clean | 99 | 1,444 of 2,337 | 40 of 147, 6 | 440 of 637 | 7 of 24, 3 |
+| Arabic, poor | 26 | 246 of 371 | 2 of 53, 5 | 31 of 59 | 0 of 1, 0 |
+| Other languages, poor | 99 | 1,321 of 2,337 | 25 of 147, 10 | 452 of 637 | 3 of 24, 1 |
 
-"Poor" is turned by 1.5 degrees, with ink that ran, grey paper and noise. There most headings that it names in other languages are none. No letter that was read is missing in the blocks, in any of the 250 pages. No page of the site quotes these numbers.
+The limits for headings were chosen on every other file, and judged once on the rest. Headings found, and wrong:
+
+| | Chosen on | Judged on | Before the rule, all files |
+| --- | --- | --- | --- |
+| Arabic, clean | 7 of 13, 2 | 13 of 40, 1 | 29 of 53, 16 |
+| Other languages, clean | 29 of 75, 5 | 11 of 72, 1 | 62 of 147, 57 |
+| Arabic, poor | 2 of 13, 2 | 0 of 40, 3 | 28 of 53, 28 |
+| Other languages, poor | 14 of 75, 4 | 11 of 72, 6 | 42 of 147, 160 |
+
+On poor Arabic pages the rule names more wrong headings than right ones, though few of either. 23 of the 28 right ones before stood in one file, whose pages were read badly and so have no headings now. How sure the recogniser is does not tell a poor Arabic page from a clean one, so these pages cannot be left out by that.
+
+"Poor" is turned by 1.5 degrees, with ink that ran, grey paper and noise. No letter that was read is missing in the blocks, in any of the 250 pages. No page of the site quotes these numbers.
 
 ## Not on the public site
 

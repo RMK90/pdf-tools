@@ -154,7 +154,7 @@ export const pdfToWord: LocalContent = {
         items: [
           {
             name: 'Lettres et rapports',
-            text: "Les lignes forment de nouveau des paragraphes. Celles en plus gros caractères deviennent des titres. Le gras et l'italique se perdent.",
+            text: "Les lignes forment de nouveau des paragraphes. Seules celles en caractères nettement plus gros deviennent des titres ; sur un mauvais scan, elles restent souvent du texte. Le gras et l'italique se perdent.",
           },
           {
             name: 'Deux colonnes',

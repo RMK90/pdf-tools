@@ -154,7 +154,7 @@ export const pdfToWord: LocalContent = {
         items: [
           {
             name: 'Lettere e relazioni',
-            text: 'Le righe tornano a formare paragrafi. Quelle in caratteri più grandi diventano titoli. Grassetto e corsivo si perdono.',
+            text: 'Le righe tornano a formare paragrafi. Solo quelle in caratteri nettamente più grandi diventano titoli, e in una scansione scadente restano spesso testo. Grassetto e corsivo si perdono.',
           },
           {
             name: 'Due colonne',

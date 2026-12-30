@@ -39,6 +39,7 @@ interface Written {
   readonly at: readonly [left: number, baseline: number];
   readonly size?: number;
   readonly isRtl?: boolean;
+  readonly confidence?: number;
 }
 
 /** How high and how low the ink of a word reaches, about as in most fonts. */
@@ -52,7 +53,14 @@ const heightOf = (word: string) =>
         : 0.52;
 const depthOf = (word: string) => (/[gjpqy]|[رزومن]$/.test(word) ? 0.21 : 0);
 /** A line as it is read from a picture: words with boxes around their ink, half a size wide for each letter. */
-function line({ text, at: [start, baseline], size = 10, isRtl = false }: Written): RecognisedLine {
+function line(written: Written): RecognisedLine {
+  const {
+    text,
+    at: [start, baseline],
+    size = 10,
+    isRtl = false,
+    confidence = 0.9,
+  } = written;
   let along = 0;
   const words = text.split(' ').map((word) => {
     const [from, to] = [along, along + word.length * size * 0.5];
@@ -68,7 +76,7 @@ function line({ text, at: [start, baseline], size = 10, isRtl = false }: Written
       text: word,
       box,
       direction: isRtl && !isNumber ? ('rtl' as const) : ('ltr' as const),
-      confidence: 0.9,
+      confidence,
     };
   });
   const boxes = words.map(({ box }) => box);
@@ -166,6 +174,90 @@ test('lines whose ink is a little higher or lower have one size', () => {
   );
   const runs = blocks.flatMap((block) => (block.kind === 'paragraph' ? block.runs : []));
   expect(new Set(runs.map(({ size }) => size)).size).toBe(1);
+});
+
+describe('a line is a heading only when that is sure', () => {
+  const words = 'the words of this text go on to the end of the line and then';
+  const others = 'on this page are more of them and they are larger than those';
+  const text = (from: number, count: number, size = 10, own = words): Written[] =>
+    Array.from({ length: count }, (_, at) => ({
+      text: own,
+      at: [60, from + at * size * 1.4],
+      size,
+    }));
+  const large = { text: 'What has changed', at: [60, 150], size: 14 } as const;
+  const kindsOf = (...pages: RecognisedPage[]) => {
+    const blocks = all(blocksOf(pages));
+    const given = pages.flatMap(({ lines }) =>
+      lines.flatMap((own) => own.words.map((word) => word.text)),
+    );
+    expect(lettersIn(blocks.map(textOfBlock).join(''))).toBe(lettersIn(given.join('')));
+    return blocks.map(({ kind }) => kind);
+  };
+
+  test('with room above it, in larger print, on a page that was read well', () => {
+    const lines = [...text(60, 4), large, ...text(175, 4)];
+    expect(kindsOf(page(lines))).toEqual(['paragraph', 'heading', 'paragraph']);
+  });
+
+  test.each<[string, RecognisedPage[]]>([
+    [
+      'close under the line above',
+      [
+        page([
+          ...text(60, 4),
+          { text: 'and begin again.', at: [60, 116] },
+          { ...large, at: [60, 133] },
+          ...text(155, 4),
+        ]),
+      ],
+    ],
+    [
+      'four short lines in larger print',
+      [
+        page([
+          ...text(60, 4),
+          ...['Open the door', 'Close the window', 'Bring a book', 'Leave the key'].map(
+            (own, at) => ({ text: own, at: [60, 150 + at * 20] as const, size: 14 }),
+          ),
+        ]),
+      ],
+    ],
+    [
+      'a page in larger print than the others',
+      [
+        page(text(60, 30)),
+        page(
+          [0, 1, 2, 3, 4].flatMap((at) => text(60 + at * 80, 2, 13, others)),
+          1,
+        ),
+      ],
+    ],
+    [
+      'a page with much print outside of its words',
+      [{ ...page([...text(60, 4), large, ...text(175, 4)]), unread: 0.3 }],
+    ],
+    [
+      'a page where the sizes jump from line to line',
+      [
+        page([
+          ...[10, 8.6, 11.5, 10, 8.7, 11.6].flatMap((size, at) => text(60 + at * 14, 1, size)),
+          { ...large, at: [60, 170] },
+        ]),
+      ],
+    ],
+    [
+      'a word that the engine is not sure of',
+      [page([...text(60, 4), { ...large, confidence: 0.3 }, ...text(175, 4)])],
+    ],
+    [
+      'a line that goes on with a sentence',
+      [page([...text(60, 4), { ...large, text: 'and what has changed' }, ...text(175, 4)])],
+    ],
+    ['a letter over a figure', [page([...text(60, 4), { ...large, text: 'A' }, ...text(175, 4)])]],
+  ])('%s is none', (_, pages) => {
+    expect(kindsOf(...pages)).not.toContain('heading');
+  });
 });
 
 test('Arabic lines beside Latin ones are no headings, though their ink is as high as other letters', () => {

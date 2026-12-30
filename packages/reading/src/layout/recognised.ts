@@ -1,6 +1,7 @@
 import type { RecognisedLine, RecognisedPage, RecognisedWord } from '../recognised.ts';
 import { isMark } from '../script.ts';
 import type { PageParts, StyledLetter } from './parts.ts';
+import { FEW, headingsOf, medianOf, usualOf, type MeasuredLine } from './read-headings.ts';
 
 /**
  * Text that was read from pictures, as letters with places, so that the rules for the letters of a PDF find
@@ -8,7 +9,7 @@ import type { PageParts, StyledLetter } from './parts.ts';
  * goes with the letters: in which order they are read, and which of them are one word.
  */
 export function partsOfRecognised(pages: readonly RecognisedPage[]): Map<number, PageParts> {
-  const sizes = sizesOf(pages.flatMap(({ lines }) => lines));
+  const sizes = sizesOf(pages);
   return new Map(
     pages.map(({ page, width, height, lines }) => {
       let word = 0;
@@ -145,16 +146,18 @@ function reach(text: string) {
 /** A sign or a dash has no height that says anything. */
 const isTelling = ({ text }: RecognisedWord) => /[\p{L}\p{Nd}]/u.test(text);
 
-function medianOf(values: readonly number[]): number | undefined {
-  return values.toSorted((a, b) => a - b)[Math.floor((values.length - 1) / 2)];
-}
-
-function sizeOf({ words, box }: RecognisedLine): number {
-  const heights = words.filter(isTelling).map(({ text, box: [, top, , bottom] }) => {
+function measured(line: RecognisedLine): MeasuredLine {
+  const { words, box } = line;
+  const wordSizes = words.filter(isTelling).map(({ text, box: [, top, , bottom] }) => {
     const { up, down } = reach(text);
     return (bottom - top) / (up + down);
   });
-  return Math.max(medianOf(heights) ?? box[3] - box[1], 1);
+  return {
+    line,
+    size: Math.max(medianOf(wordSizes) ?? box[3] - box[1], 1),
+    wordSizes,
+    count: words.reduce((sum, { text }) => sum + text.length, 0),
+  };
 }
 
 /** The engine puts the line of some Arabic text too low, so the words are asked. */
@@ -168,52 +171,39 @@ function baselineOf({ words, baseline, box }: RecognisedLine, size: number): num
 }
 
 /**
- * The size of each line. It is measured from ink, so lines that are nearly as large as most are as large.
+ * The size of each line. It is measured from ink, which is not exact, so there are three kinds: the text, what
+ * is much smaller, and what is surely a heading. All else is as large as the text.
  * Arabic and Latin letters of one size differ in height, so each of the two is held against its own kind.
  */
-function sizesOf(lines: readonly RecognisedLine[]): Map<RecognisedLine, number> {
-  const measured = lines.map((line) => ({ line, size: sizeOf(line), count: countIn(line) }));
-  const usual = usualOf(measured) ?? 11;
+function sizesOf(pages: readonly RecognisedPage[]): Map<RecognisedLine, number> {
+  const byPage = pages.map((page) => ({ page, lines: page.lines.map(measured) }));
+  const all = byPage.flatMap(({ lines }) => lines);
+  const usual = usualOf(all) ?? 11;
   const own = new Map(
     (['ltr', 'rtl'] as const).map((direction) => [
       direction,
-      usualOf(measured.filter(({ line }) => line.direction === direction)) ?? usual,
+      usualOf(all.filter(({ line }) => line.direction === direction)) ?? usual,
     ]),
   );
-  /** Sizes of headings, each with those that are nearly the same. */
-  const larger: number[] = [];
+  const bodyOf = ({ direction }: RecognisedLine) => own.get(direction) ?? usual;
+  const headings = new Set(
+    byPage.flatMap(({ page, lines }) => [...headingsOf(page, lines, bodyOf)]),
+  );
+  /** Sizes other than that of the text, each with those that are nearly the same. */
+  const others: number[] = [];
   return new Map(
-    measured
+    all
       .toSorted((one, other) => one.size - other.size)
-      .map(({ line, size: found, count }) => {
-        const share = found / (own.get(line.direction) ?? usual);
-        const isLike =
-          count < FEW ? share > 0.7 && share < 1.25 : share > SMALLER && share < LARGER;
-        if (isLike) return [line, usual];
-        const known = larger.find((one) => Math.abs(share / one - 1) < ALIKE);
-        if (known === undefined) larger.push(share);
+      .map(({ line, size, count }) => {
+        const share = size / bodyOf(line);
+        const isSmall = share <= (count < FEW ? SMALLER_IF_SHORT : SMALLER);
+        if (!isSmall && !headings.has(line)) return [line, usual];
+        const known = others.find((one) => Math.abs(share / one - 1) < ALIKE);
+        if (known === undefined) others.push(share);
         return [line, usual * (known ?? share)];
       }),
   );
 }
 const SMALLER = 0.75;
-const LARGER = 1.18;
-/** A line with fewer letters than this says less of its size. */
-const FEW = 15;
+const SMALLER_IF_SHORT = 0.7;
 const ALIKE = 0.12;
-
-interface Measured {
-  readonly size: number;
-  readonly count: number;
-}
-const countIn = ({ words }: RecognisedLine) =>
-  words.reduce((sum, { text }) => sum + text.length, 0);
-
-/** That of the letter in the middle, when all are put in a row by their size. */
-function usualOf(all: readonly Measured[]): number | undefined {
-  const half = all.reduce((sum, { count }) => sum + count, 0) / 2;
-  let sum = 0;
-  return all
-    .toSorted((one, other) => one.size - other.size)
-    .find(({ count }) => (sum += count) >= half)?.size;
-}
