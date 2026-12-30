@@ -35,6 +35,8 @@ const PAPER = 0.5;
 const LETTERS = 0.08;
 /** The parts that only a picture shows reach over so much of a drawing, or its lines are none of its own. */
 const SHARE = 0.25;
+/** Of a picture, what a shape over it covers at least. A shadow is a good deal larger than its button. */
+const UNDER = 0.35;
 /** With more parts a page is a map, and with more drawings its smaller ones become one. */
 const MOST = { parts: 3000, drawings: 60 };
 /** In points: with less in both directions nobody misses it. */
@@ -154,9 +156,40 @@ export function drawingsOn({
             : [],
         ),
       );
-      return [{ box, isOnShade, picturesBefore }];
+      return [
+        { box, isOnShade, picturesBefore: overCovered(picturesBefore, box, shapes, pictures) },
+      ];
     }),
   };
+}
+
+/**
+ * A drawing is one picture, and its shapes can lie under and over the pictures of the page. It stands over those
+ * at its beginning that a shape of it covers, such as the shadow of a button.
+ */
+function overCovered(
+  first: number,
+  drawing: Box,
+  shapes: readonly Shape[],
+  pictures: PageParts['pictures'],
+): number {
+  let before = first;
+  for (let at = first; at < pictures.length; at++) {
+    const own = pictures[at]?.box;
+    if (own === undefined || !touches(own, drawing, 0)) continue;
+    const [x, y] = [(own[0] + own[2]) / 2, (own[1] + own[3]) / 2];
+    const isCovered = shapes.some(
+      ({ box, isLine, picturesBefore }) =>
+        !isLine &&
+        picturesBefore > at &&
+        isInside([x, y, x, y], box, 0) &&
+        isInside(box, drawing, 0.1) &&
+        areaOf(box) > areaOf(own) * UNDER,
+    );
+    if (!isCovered) break;
+    before = at + 1;
+  }
+  return before;
 }
 
 function kindsOf(

@@ -106,6 +106,38 @@ describe('places', () => {
     expect(xml).toMatch(/w:before="280"[^>]*>.*After/);
   });
 
+  test('the words of a drawing stand where they are drawn, since they lie across each other', () => {
+    const drawing = { kind: 'picture', picture: 1, box: [80, 80, 300, 200], stands: 'behind' };
+    const word = (text: string, left: number, top: number) =>
+      at(en.says(text), top, { box: [left, top, left + 40, top + 8], lineHeight: 8 });
+    const words = [word('East', 90, 100), word('West', 200, 102), word('North', 90, 104.5)];
+    const says = (...blocks: Block[]) =>
+      bodyOf(
+        documentOf([page(0, [...blocks, word('Below', 90, 150), at(en.says('After'), 220)])], {
+          pictures: new Map([[1, madePicture(4, 2)]]),
+        }),
+      ).replace(/<mc:AlternateContent.*?<\/mc:AlternateContent>/g, '');
+    const running = says(drawing as unknown as Block, ...words);
+    for (const own of ['East', 'West', 'North']) expect(running).not.toContain(own);
+    expect(running).toContain('Below');
+    // Without a drawing only those that lie far across each other have to.
+    const near = [word('East', 90, 100), word('West', 200, 106.5)];
+    expect(says(...near)).toContain('West');
+    expect(says(drawing as unknown as Block, ...near)).not.toContain('West');
+  });
+
+  test('of two pictures behind the text the one drawn first is written first', () => {
+    const behind = (box: Box) => ({ kind: 'picture', picture: 1, box, stands: 'behind' }) as const;
+    const xml = bodyOf(
+      documentOf(
+        [page(0, [behind([90, 200, 140, 220]), behind([80, 100, 300, 300]), at(en.says(), 90)])],
+        { pictures: new Map([[1, madePicture(4, 2)]]) },
+      ),
+    );
+    const wide = [...xml.matchAll(/<wp:extent cx="(\d+)"/g)].map(([, cx]) => Number(cx) / 12_700);
+    expect(wide).toEqual([50, 220]);
+  });
+
   test('items of one list that stand beside each other are two lists', () => {
     const item = (label: string, left: number, top: number) => ({
       ...{ ...en.says(`Item ${label}`), label: '•', depth: 0 },

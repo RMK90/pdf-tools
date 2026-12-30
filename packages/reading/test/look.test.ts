@@ -63,6 +63,28 @@ const body = (top: number, from = 0) => [
   ...line('iiii.', top + 42, from),
 ];
 
+test('what a drawing lies on is behind the text as the drawing is, and before it', () => {
+  const drawing = (picturesBefore: number) => ({
+    ...{ picture: 0, box: [20, 300, 200, 400] as Box },
+    ...{ stands: 'behind' as const, picturesBefore },
+  });
+  const shadow = { picture: 0, box: [22, 310, 60, 330] as Box };
+  const stands = (before: number) =>
+    only(
+      blocksOf(read(page(body(200), [], { pictures: [shadow], drawings: [drawing(before)] }))),
+      'picture',
+    ).map((own) => [own.box[0], own.stands]);
+  expect(stands(1)).toEqual([
+    [22, 'behind'],
+    [20, 'behind'],
+  ]);
+  // Drawn later, it stands on the drawing.
+  expect(stands(0)).toEqual([
+    [20, 'behind'],
+    [22, 'line'],
+  ]);
+});
+
 test('a line of dots stays one', () => {
   const dots: Shape = { ...stroke(0, 200, 260), style: 'dotted' };
   const blocks = blocksOf(read(page([...body(200), ...body(270)], [dots])));

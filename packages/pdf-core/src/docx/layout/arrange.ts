@@ -19,7 +19,12 @@ const lap = ([, top, , bottom]: Box, [, up, , down]: Box) =>
  * The larger one does, and text before a picture (docs/tools/docx.md, "Places"). Nor can a text that reaches
  * over the edge of its page, which would go to the next one.
  */
-export function arrange(given: readonly Block[], height = Infinity): Arranged {
+export function arrange(
+  given: readonly Block[],
+  height = Infinity,
+  /** What lies behind the text of the page. */
+  drawings: readonly Box[] = [],
+): Arranged {
   const blocks = given.flatMap(inRows);
   const placed = blocks.flatMap((block, at) => {
     const box = boxOf(block);
@@ -32,10 +37,16 @@ export function arrange(given: readonly Block[], height = Infinity): Arranged {
   const rank = ({ block, at }: (typeof placed)[number]) =>
     at === 0 && isGoingOn(block) ? 0 : block.kind === 'picture' ? 2 : 1;
   const standing: Box[] = [];
-  const apart = new Set<Block>();
+  const apart = new Set<Block>(
+    labelsOn(
+      drawings,
+      placed.map(({ block }) => block),
+    ),
+  );
   for (const { block, box } of placed.toSorted(
     (one, other) => rank(one) - rank(other) || area(other.box) - area(one.box),
   )) {
+    if (apart.has(block)) continue;
     const isOver =
       (block.kind === 'heading' || block.kind === 'paragraph') &&
       !isGoingOn(block) &&
@@ -48,6 +59,10 @@ export function arrange(given: readonly Block[], height = Infinity): Arranged {
   const running = blocks
     .filter((block) => !apart.has(block))
     .toSorted((one, other) => topOf(one) - topOf(other));
+  // What was drawn first lies under the others, wherever it stands on the page.
+  const under = blocks.filter((block) => isUnder(block) && !apart.has(block)).values();
+  for (const [at, block] of running.entries())
+    if (isUnder(block)) running[at] = under.next().value ?? block;
   // Many small laps, one after the other, would push a page over its end.
   let y = -Infinity;
   for (const block of running) {
@@ -61,6 +76,36 @@ export function arrange(given: readonly Block[], height = Infinity): Arranged {
     inFlow: running.filter((block) => !apart.has(block)),
     apart: blocks.filter((block) => apart.has(block)),
   };
+}
+
+/** A larger one is the paper of a page, whose text is a text as any other. */
+const LARGEST = 500 * 500;
+
+/**
+ * The words of a chart or a plan. Each stands a little higher or lower than the ones at its side, so lines of
+ * text would push each other out of their places.
+ */
+function labelsOn(drawings: readonly Box[], blocks: readonly Block[]): Block[] {
+  const labels = blocks.flatMap((block) => {
+    if (block.kind !== 'paragraph' && block.kind !== 'heading') return [];
+    const { layout } = block;
+    return layout === undefined || layout.lines > 1 || isGoingOn(block)
+      ? []
+      : [{ block, box: layout.box }];
+  });
+  return drawings
+    .filter(([left, top, right, bottom]) => (right - left) * (bottom - top) < LARGEST)
+    .flatMap(([left, top, right, bottom]) => {
+      const own = labels.filter(
+        ({ box }) => box[0] > left && box[1] > top && box[2] < right && box[3] < bottom,
+      );
+      const isBeside = (one: Box, other: Box) =>
+        (one[2] <= other[0] || other[2] <= one[0]) &&
+        Math.min(one[3], other[3]) - Math.max(one[1], other[1]) > 0.5;
+      return own
+        .filter(({ box }) => own.some((other) => isBeside(box, other.box)))
+        .map(({ block }) => block);
+    });
 }
 
 /** Of its column. Beside such a picture there is no room for a text. */
@@ -99,6 +144,7 @@ function inRows(block: Block): readonly Block[] {
 }
 
 const needsPlace = (block: Block) => block.kind !== 'rule' && block.kind !== 'picture';
+const isUnder = (block: Block) => block.kind === 'picture' && block.stands === 'behind';
 const isGoingOn = (block: Block) =>
   (block.kind === 'paragraph' && block.continues === true) ||
   (block.kind === 'table' && block.layout?.continues !== undefined);

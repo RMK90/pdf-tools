@@ -151,3 +151,18 @@ test('says what lies on a shade that Word paints', () => {
   // With letters on it, it has to stay behind them.
   expect(drawn([shade, round([90, 95, 150, 125])], text).drawings[0]?.isOnShade).toBe(false);
 });
+
+test('a drawing lies on the pictures that its shapes cover, and under those drawn on it later', () => {
+  const [shadow, photo]: Box[] = [
+    [55, 105, 95, 145],
+    [120, 100, 160, 140],
+  ];
+  const first = round([50, 100, 170, 200]);
+  const pill = round([53, 103, 97, 147], { picturesBefore: 1 });
+  const before = (shapes: Shape[]) =>
+    drawn(shapes, [], [shadow ?? [0, 0, 0, 0], photo ?? [0, 0, 0, 0]]).drawings.map(
+      ({ picturesBefore }) => picturesBefore,
+    );
+  expect(before([first, pill])).toEqual([1]);
+  expect(before([first])).toEqual([0]);
+});

@@ -108,7 +108,7 @@ export function bodyOf(document: DocumentBlocks, shared: Shared): Body {
       const seen = places[column] ?? word;
       if (word === undefined || seen === undefined) continue;
       const frame: Frame = { left: word[0], right: word[2], from: seen[0], to: seen[2] };
-      const { inFlow, apart } = arrange(alone(own, [seen[0], seen[2]]), page.height);
+      const { inFlow, apart } = arrange(alone(own, [seen[0], seen[2]]), page.height, ground.boxes);
       hanging += apartFrom(apart, frame, ground, shared, section.direction);
       const waiting = [...inFlow];
       const [first] = waiting;

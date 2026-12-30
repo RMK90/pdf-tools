@@ -140,7 +140,11 @@ export function uprightPage(own: PageParts, reader?: LayoutReader): UprightPage 
       ...(parts.drawings ?? []).map((own) => ({
         ...{ own, box: turned(own.box, -turn), stands: own.stands, at: own.picturesBefore },
       })),
-    ].sort((one, other) => one.at - other.at),
+    ]
+      .sort((one, other) => one.at - other.at)
+      .map((one, at, all) =>
+        isUnderDrawing(one, all.slice(at + 1)) ? { ...one, stands: 'behind' } : one,
+      ),
     tags: parts.tags === undefined ? undefined : turnedTag(parts.tags, -turn),
     box,
     isRtl: isRtlPage(clusters),
@@ -550,6 +554,16 @@ function slim(draft: Draft | undefined, at: 0 | -1): TextDraft | undefined {
 
 /** Letters over a picture of a page: fewer are a stamp or a title, and the page is in the picture. */
 const BEHIND = 100;
+
+/** A shadow or a photo that a drawing was made on: behind the text as well, or it would cover the drawing. */
+function isUnderDrawing({ box, stands }: TurnedPicture, later: readonly TurnedPicture[]): boolean {
+  if (stands !== undefined) return false;
+  const [x, y] = [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2];
+  return later.some(
+    ({ box: [left, top, right, bottom], stands: own }) =>
+      own === 'behind' && x > left && x < right && y > top && y < bottom,
+  );
+}
 
 /** A picture behind the text of a page: its paper, or the scan that the text was read from. */
 function isBehind({ box, stands }: TurnedPicture, { clusters, box: page }: UprightPage): boolean {
