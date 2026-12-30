@@ -38,6 +38,11 @@ describe('withEasternNumbers', () => {
     ['٠,١٢٥', '٠٫١٢٥'],
     ['١٣٥٤/٢/١', '١٣٥٤/٢/١'],
     // Seen from the left, as "numbers.ts" gives ranges. "page.ts" turns them.
+    // Two years with a faint dash between them. Eight other digits are one number.
+    ['١٩٩٣x١٩٩٢', '١٩٩٣-١٩٩٢'],
+    ['١٩٩٣١٩٩٢', '١٩٩٣-١٩٩٢'],
+    ['١٩٩٢١٩٩٣', '١٩٩٢١٩٩٣'],
+    ['١٤٤٣٥٠٠٠', '١٤٤٣٥٠٠٠'],
     ['٢٠٢٥-٢٠٢٤', '٢٠٢٥-٢٠٢٤'],
     // Old print has the letter ر for the point.
     ['٢ر٧٥', '٢٫٧٥'],

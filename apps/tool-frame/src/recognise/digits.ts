@@ -23,6 +23,8 @@ const DOUBT = 80;
 const MOST_LETTERS = 6;
 /** What the engine makes of a percent sign, or of the ر in a number. */
 const MOST_LETTERS_OF_SIGN = 4;
+/** From one year to another, where the dash between them was not seen. */
+const MOST_YEARS = 9;
 /** Of a digit, in heights of the line. Nearly all have less than 0.7. */
 const WIDEST = 0.95;
 const INK = 140;
@@ -181,22 +183,40 @@ function mended(seen: readonly SeenSign[]): SeenSign[] {
     ({ sign, sure }, at) =>
       !(sign === ' ' && sure < SURE_SPACE && isDigit(seen[at - 1]) && isDigit(seen[at + 1])),
   );
-  return whole.map((one, at) => {
-    if (one.sign !== '.' || !isDigit(whole[at - 1])) return one;
-    const next = whole[at + 1];
+  return betweenYears(whole).map((one, at, all) => {
+    if (one.sign !== '.' || !isDigit(all[at - 1])) return one;
+    const next = all[at + 1];
     const isEnd = next === undefined || next.sign === ' ';
     // Between two ٠ too.
     const isBetween =
-      one.sure < VERY_SURE && whole[at - 1]?.sign === '٠' && whole[at + 1]?.sign === '٠';
+      one.sure < VERY_SURE && all[at - 1]?.sign === '٠' && all[at + 1]?.sign === '٠';
     const isYear =
       one.sure < VERY_SURE &&
-      whole[at - 1]?.sign === '٢' &&
-      !isDigit(whole[at - 2]) &&
+      all[at - 1]?.sign === '٢' &&
+      !isDigit(all[at - 2]) &&
       isDigit(next) &&
-      isDigit(whole[at + 2]) &&
-      !isDigit(whole[at + 3]);
+      isDigit(all[at + 2]) &&
+      !isDigit(all[at + 3]);
     return isEnd || isYear || isBetween ? { ...one, sign: '٠' } : one;
   });
+}
+
+/** The dash of "1992-1993" is faint in old print. Seen from the left, the later year stands first. */
+function betweenYears(seen: readonly SeenSign[]): readonly SeenSign[] {
+  const text = seen
+    .map(({ sign }) => (/\p{Nd}/u.test(sign) ? (sign.codePointAt(0) ?? 0) & 15 : sign))
+    .join('');
+  const [, start = '', left = '', dash = '', right = ''] =
+    /^(|.*\D)((?:1[3-9]|20)\d\d)(x?)((?:1[3-9]|20)\d\d)(?!\d)/.exec(text) ?? [];
+  const later = Number(left) - Number(right);
+  const [before, after] = [seen[start.length + 3], seen[start.length + 4 + dash.length]];
+  if (before === undefined || after === undefined || later < 1 || later > MOST_YEARS) return seen;
+  const sign = {
+    sign: '-',
+    sure: Math.min(before.sure, after.sure),
+    at: (before.at + after.at) / 2,
+  };
+  return seen.toSpliced(start.length + 4, dash.length, sign);
 }
 
 /** One part of what was seen, up to the next space: signs, and from where to where on the page. */
