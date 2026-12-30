@@ -26,8 +26,8 @@ test('a short line is left out where it begins under a line and nothing was read
   const last = line(330, 122, 398, 155);
   const boxes = (...more: { box: [number, number, number, number]; kind: number }[]) =>
     leftOut([...lines, ...more], lines);
-  // With paper above and below.
-  expect(boxes(last)).toEqual([[330, 111, 398, 166]]);
+  // With paper above and below, and room for the full stop.
+  expect(boxes(last)).toEqual([[322, 111, 398, 166]]);
   // From the left it begins as well.
   expect(boxes(line(2, 122, 60, 155))).toHaveLength(1);
   // Far from the text, in its middle, a speck, and what is there already.

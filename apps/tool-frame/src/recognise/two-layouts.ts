@@ -64,7 +64,9 @@ export function leftOut(all: readonly FoundLine[], lines: readonly FoundLine[]):
     const more = Math.max(0, Math.round((1.35 * tall - (bottom - top)) / 2));
     const above = Math.max(0, ...lines.map((one) => one.box[3]).filter((y) => y <= top));
     const below = Math.min(Infinity, ...lines.map((one) => one.box[1]).filter((y) => y >= bottom));
-    return [[left, Math.max(above, top - more), right, Math.min(below, bottom + more)]];
+    // The full stop stands at the left, and is no part of the word that was found.
+    const start = Math.max(0, left - Math.round(0.2 * tall));
+    return [[start, Math.max(above, top - more), right, Math.min(below, bottom + more)]];
   });
   return found.length > MOST_LEFT_OUT ? [] : found;
 }
