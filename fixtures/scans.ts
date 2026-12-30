@@ -60,38 +60,137 @@ export const scans: readonly Scan[] = [
   { name: 'arabic-turned', languages: ['ar'], text: arabicText, isTurned: true },
 ];
 
+/** Text at a place of a page. It begins at the left, or at the right if it is Arabic, and wraps. */
+interface Placed {
+  readonly text: string;
+  readonly at: readonly [x: number, y: number];
+  readonly size?: number;
+  readonly width?: number;
+}
+
+/** A report of two pages with what a Word file has: headings, paragraphs, a list and two columns. */
+export interface ScannedReport {
+  readonly name: string;
+  readonly languages: readonly string[];
+  readonly headings: readonly string[];
+  readonly items: readonly string[];
+  readonly columns: readonly [first: string, second: string];
+  readonly pages: readonly (readonly Placed[])[];
+}
+
+function report(
+  name: string,
+  language: string,
+  words: {
+    readonly title: string;
+    readonly begins: string;
+    readonly heading: string;
+    readonly says: string;
+    readonly items: readonly string[];
+    readonly columns: readonly [string, string];
+  },
+): ScannedReport {
+  const isRtl = language === 'ar';
+  const [start, second] = isRtl ? [525, 285] : [70, 310];
+  const { title, begins, heading, says, items, columns } = words;
+  return {
+    name,
+    languages: [language],
+    headings: [title, heading],
+    items,
+    columns,
+    pages: [
+      [
+        { text: title, at: [start, 70], size: 24 },
+        { text: begins, at: [start, 125] },
+        { text: heading, at: [start, 230], size: 17 },
+        { text: says, at: [start, 265] },
+        ...items.map((item, at): Placed => ({
+          text: `${String(at + 1)}. ${item}`,
+          at: [start, 345 + at * 22],
+        })),
+      ],
+      columns.map((text, at): Placed => ({
+        text,
+        at: [at === 0 ? start : second, 80],
+        width: 215,
+      })),
+    ],
+  };
+}
+
+export const reports: readonly ScannedReport[] = [
+  report('report-english', 'en', {
+    title: 'The library in spring',
+    begins:
+      'The library opened its new rooms in the first week of March, and more people came than in any month before. Most of them stayed for longer than an hour, and many came back within the same week.',
+    heading: 'What visitors need',
+    says: 'A visit is free for everyone who lives in the city. Whoever wants to take a book home needs these things, which the desk at the entrance looks at.',
+    items: ['A card with a photo', 'A letter that shows the address', 'Ten minutes at the desk'],
+    columns: [
+      'The oldest book of the library was printed in the year 1602 and came from a house at the harbour that no longer stands. Its owner gave it to the people of the city shortly before he died, and asked that everyone may read it. For many years nobody did, because the key of the cupboard was lost.',
+      'It can be seen on the last Friday of every month, when the rooms in the cellar are open to all people who ask for them at the desk. Children come with their teachers in the morning, and the afternoon is kept for those who work during the day. A guide tells the story of the harbour and of its houses.',
+    ],
+  }),
+  report('report-arabic', 'ar', {
+    title: 'المكتبة في الربيع',
+    begins:
+      'افتتحت المكتبة قاعاتها الجديدة في الأسبوع الأول من شهر آذار، وزارها عدد من الناس أكبر من أي شهر سابق. وبقي معظمهم أكثر من ساعة، وعاد كثير منهم في الأسبوع نفسه مع أفراد من العائلة.',
+    heading: 'ما يحتاج إليه الزائر',
+    says: 'الزيارة مجانية لكل من يسكن المدينة. ومن أراد أن يأخذ كتابا إلى البيت احتاج إلى هذه الأشياء التي ينظر فيها الموظف عند المدخل.',
+    items: ['بطاقة عليها صورة', 'رسالة تبين العنوان', 'عشر دقائق عند المدخل'],
+    columns: [
+      'طبع أقدم كتاب في المكتبة سنة 1602 وجاء من بيت قريب من الميناء لم يعد قائما اليوم. وقد أهداه صاحبه إلى أهل المدينة قبل وفاته بقليل، وطلب أن يقرأه الجميع. ومرت سنوات طويلة لم يقرأه فيها أحد لأن مفتاح الخزانة ضاع ولم يبحث عنه أحد من الموظفين.',
+      'يمكن للجميع رؤية هذا الكتاب في يوم الجمعة الأخير من كل شهر، حين تفتح القاعات القديمة لكل من يطلب ذلك من موظف الاستقبال. ويأتي الأطفال مع المعلمين في الصباح، أما المساء فهو لمن يعمل في النهار. ويحكي المرشد قصة الميناء وبيوته لكل من يسأل عنها.',
+    ],
+  }),
+];
+
+/** A report as a PDF file whose pages are pictures. */
+export const reportPdf = ({ languages, pages }: ScannedReport): Blob =>
+  drawnPdf(pages, languages[0] === 'ar', {});
+
 /** The scan as a PDF file of one page. The fonts are those that our tools write with. */
-export function scanPdf(scan: Scan): Blob {
+export const scanPdf = (scan: Scan): Blob =>
+  drawnPdf([scan.text.map((text) => ({ text }))], scan.languages[0] === 'ar', scan);
+
+/** What has no place stands below what was before it. */
+function drawnPdf(
+  pages: readonly (readonly (Pick<Placed, 'text'> & Partial<Placed>)[])[],
+  isRtl: boolean,
+  how: Pick<Scan, 'slant' | 'isTurned'>,
+): Blob {
   const engine = createMupdfEngine();
   const font = (file: string) => bytesSource(readFileSync(file));
   engine.useFonts({ arabic: font(fontFiles.arabic), latin: font(fontFiles.latin) });
   try {
-    const isRtl = scan.languages[0] === 'ar';
-    const contents = scan.text.map((text) => ({
-      type: 'text' as const,
-      text,
-      color: [0, 0, 0] as const,
-      size: 14,
-      direction: 'auto' as const,
-      align: 'start' as const,
-      maxWidth: 450,
-    }));
-    let y = 70;
-    const places = contents.map((one, content) => {
-      const at = [isRtl ? 525 : 70, y] as const;
-      y += engine.measureText(one.text, one)[1] + 12;
-      return { content, page: 0, at, anchor: [isRtl ? 1 : 0, 0] as const };
-    });
-    const written = engine.stamp(blankPage(engine), contents, places);
-    const drawn = rotated(engine.renderPage(written, 0, 200 / 72), scan);
     const document = engine.newDocument();
-    engine.addPicture(
-      document,
-      { ...drawn, isPhoto: false },
-      { page: 'a4', orientation: 'auto', margin: 'none' },
-    );
+    for (const page of pages) {
+      const contents = page.map(({ text, size = 14, width = 450 }) => ({
+        type: 'text' as const,
+        text,
+        color: [0, 0, 0] as const,
+        size,
+        direction: 'auto' as const,
+        align: 'start' as const,
+        maxWidth: width,
+      }));
+      let y = 70;
+      const places = contents.map((one, content) => {
+        const at = page[content]?.at ?? ([isRtl ? 525 : 70, y] as const);
+        y += engine.measureText(one.text, one)[1] + 12;
+        return { content, page: 0, at, anchor: [isRtl ? 1 : 0, 0] as const };
+      });
+      const written = engine.stamp(blankPage(engine), contents, places);
+      const drawn = rotated(engine.renderPage(written, 0, 200 / 72), how);
+      engine.addPicture(
+        document,
+        { ...drawn, isPhoto: false },
+        { page: 'a4', orientation: 'auto', margin: 'none' },
+      );
+    }
     const shown =
-      scan.isTurned === true ? engine.assemble([{ document, page: 0, rotation: 90 }]) : document;
+      how.isTurned === true ? engine.assemble([{ document, page: 0, rotation: 90 }]) : document;
     return engine.save(shown, { pack: true });
   } finally {
     engine.closeAll();
@@ -144,7 +243,10 @@ interface Pixels {
 }
 
 /** The same picture on a sheet that lay crooked, or on its side. Both turn around the middle. */
-function rotated(from: Pixels, { slant = 0, isTurned = false }: Scan): Pixels {
+function rotated(
+  from: Pixels,
+  { slant = 0, isTurned = false }: Pick<Scan, 'slant' | 'isTurned'>,
+): Pixels {
   if (slant === 0 && !isTurned) return from;
   // On its side the top is at the left, which a rotation of the page by 90 degrees makes right.
   const [width, height] = isTurned ? [from.height, from.width] : [from.width, from.height];

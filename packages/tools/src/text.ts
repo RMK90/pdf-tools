@@ -29,7 +29,7 @@ export const pdfToWord: ToolDefinition = {
   // No tool takes a Word file.
   next: [],
   // Makes the answers of a form part of its pages, which is where a Word file gets its text from.
-  before: ['flatten', 'ocr'],
+  before: ['flatten'],
   accepts: ['application/pdf'],
   multiFile: false,
   options: z.strictObject({}),
@@ -41,6 +41,16 @@ export const pdfToWord: ToolDefinition = {
     stage: 'word',
     needsTextEngine: true,
   },
+  variantsAre: 'scans',
+  variants: [
+    {
+      id: 'scan',
+      slugs: slugsOf('pdf-to-word/scan'),
+      options: {},
+      readsScans: true,
+      stagingOnly: true,
+    },
+  ],
 };
 
 /** The tables of a PDF as an Excel file, see docs/tools/pdf-to-excel.md. */

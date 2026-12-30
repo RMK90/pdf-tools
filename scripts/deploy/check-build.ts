@@ -7,8 +7,8 @@ import {
   strictTransport,
   type SiteConfig,
 } from '@pdf-tools/config';
-import { hasLegalPages, isLocale } from '@pdf-tools/i18n';
-import { publishedTools, tools } from '@pdf-tools/tools';
+import { hasLegalPages, isLocale, toolContent } from '@pdf-tools/i18n';
+import { publishedTools, tools, type ToolDefinition } from '@pdf-tools/tools';
 import { parseHeadersFile } from '../static-server/headers.ts';
 
 /** Text files of a build, by path relative to its folder, with "/" between folders. */
@@ -60,6 +60,8 @@ export function checkBuild(
     if (name.split('/').some((part) => early.includes(part)))
       problems.push(`${name} belongs to a tool that is not published yet`);
 
+  problems.push(...scanProblems(files, publishedTools(all, config.siteEnv)));
+
   const headers = files.get('_headers') ?? '';
   const { shell, tool } = config.origins;
   const embedding =
@@ -92,6 +94,27 @@ export function checkBuild(
       problems.push(`${name} names ${origin}`);
   }
   return problems;
+}
+
+/** Without a tool that reads scans, a build has neither the reader nor a word about it. */
+function scanProblems(files: BuiltFiles, published: readonly ToolDefinition[]): string[] {
+  const canRead = published.some(({ run }) => run.recognises === true);
+  const says = Object.entries(toolContent).flatMap(([id, { labels }]) => {
+    const { variants = [] } = published.find((tool) => tool.id === id) ?? {};
+    if (variants.some(({ readsScans }) => readsScans === true)) return [];
+    return Object.values(labels).flatMap(({ scans }) =>
+      ['choice', 'choiceHint', 'willRead', 'tickFirst'].flatMap((name) => {
+        const sentence = scans?.[name];
+        return typeof sentence === 'string' ? [sentence] : [];
+      }),
+    );
+  });
+  return [...files].flatMap(([name, text]) => {
+    const hasReader = !canRead && name.endsWith('.js') && text.includes('.traineddata');
+    return hasReader || says.some((sentence) => text.includes(sentence))
+      ? [`${name} reads scans, which is not published yet`]
+      : [];
+  });
 }
 
 function productionProblems(site: Site, files: BuiltFiles, config: SiteConfig): string[] {

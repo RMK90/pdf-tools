@@ -1,0 +1,38 @@
+{
+  "encryption": null,
+  "metadata": {},
+  "outline": [],
+  "fields": [],
+  "attachments": [],
+  "pages": [
+    {
+      "label": "1",
+      "mediaBox": [
+        0,
+        0,
+        612,
+        792
+      ],
+      "cropBox": [
+        0,
+        0,
+        612,
+        792
+      ],
+      "rotation": 0,
+      "text": "ه ذا نص عر ب ي بس يط لال خ ت بار\n\nب اآل ن\nال يمك ن إلغاء الطل\n\nَب ُم َح َّم ٌد ال ِّر َسا َل َة\nَك َت\n\n د ي نار1,250.75  والم بلغ12345 ةر قم ال فا تور\n\nالص فح ة ٣٢١ م ن ٦٥٤\n\n اآل نChrome  باس ت خدامPDF فا ف تح مل\n\nThe word  مرح باmeans hello",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    }
+  ],
+  "repaired": [
+    "done | 70 of 225 letters in 1 fonts",
+    "unreadable | 0",
+    "own bytes kept | yes",
+    "\"ءاغلإ\" > \"إلغاء\""
+  ]
+}

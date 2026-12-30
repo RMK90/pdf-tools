@@ -47,6 +47,7 @@ function placeOfTool(): Element {
 }
 
 type Scan = ReturnType<typeof import('./scan/index.ts').startScan>;
+type WordScan = ReturnType<typeof import('./scan/word.ts').startWordScan>;
 
 type Excel = ReturnType<typeof import('./excel/index.ts').startExcel>;
 
@@ -55,6 +56,7 @@ type Page = Pick<InitMessage, 'variant' | 'perf'> & {
   readonly idPhoto?: IdPhotoMode | undefined;
   readonly scan?: Scan | undefined;
   readonly excel?: Excel | undefined;
+  readonly wordScan?: WordScan | undefined;
 };
 
 /** The one language of the page, and what every tool says in it. */
@@ -110,6 +112,27 @@ async function excelOf({ id, run }: FrameTool, language: Language): Promise<Exce
   return startExcel(language.locale, textOf(language, id).labels);
 }
 
+/** For the tool that writes Word files, in a build that can read scans first. */
+async function wordScanOf(
+  { id, scans = [] }: FrameTool,
+  language: Language,
+  variant: string | undefined,
+): Promise<WordScan | undefined> {
+  if (!__SCANS__ || scans.length === 0) return undefined;
+  const { startWordScan } = await import('./scan/word.ts');
+  const reader = tools.find((tool) => tool.run.recognises === true);
+  const ordinary = operations['pdf-to-word'];
+  if (reader === undefined || 'local' in ordinary) throw new Error('Nothing here reads scans');
+  return startWordScan({
+    locale: language.locale,
+    labels: textOf(language, id).labels,
+    reader: textOf(language, reader.id).labels,
+    all: Object.keys(locales).filter(isLocale),
+    isFixed: variant !== undefined && scans.includes(variant),
+    ordinary,
+  });
+}
+
 /** The work of a tool, whose code may have come with the rest of it. */
 function operationOf({ run: { operation } }: FrameTool, { scan, excel }: Page) {
   const operate =
@@ -124,7 +147,7 @@ function operationOf({ run: { operation } }: FrameTool, { scan, excel }: Page) {
 
 /** Shows a tool in the frame. */
 function show(page: FrameTool, language: Language, own: Page): Workspace {
-  const { variant, perf, idPhoto, scan, excel } = own;
+  const { variant, perf, idPhoto, scan, excel, wordScan } = own;
   const { locale } = language;
   const next = variant === undefined ? undefined : page.idPhotos?.[variant]?.next;
   const tool = idPhoto === undefined || next === undefined ? page : { ...page, next };
@@ -150,9 +173,10 @@ function show(page: FrameTool, language: Language, own: Page): Workspace {
         : undefined,
     maxBytes,
     startEngine: () => (session = startEngine(engineFor(tool.run))),
+    operate: operationOf(tool, own),
     ...scan?.setup,
     ...excel?.setup,
-    operate: operationOf(tool, own),
+    ...wordScan?.setup,
     ...(takesPictures(tool) ? { readPicture: look } : {}),
   });
   if (takesPictures(tool)) {
@@ -196,6 +220,7 @@ function show(page: FrameTool, language: Language, own: Page): Workspace {
     idPhoto,
     scan: scan?.mode,
     excel: excel?.mode,
+    wordScan: wordScan?.mode,
   });
   shown = workspace;
   // The condition is known while building, so that no build for production holds the panel.
@@ -258,7 +283,8 @@ function waitForShell(): void {
         const idPhoto = await idPhotoOf(tool, language, message.variant);
         const scan = await scanOf(tool, language);
         const excel = await excelOf(tool, language);
-        start(tool, language, { ...message, idPhoto, scan, excel });
+        const wordScan = await wordScanOf(tool, language, message.variant);
+        start(tool, language, { ...message, idPhoto, scan, excel, wordScan });
       });
     },
   });
@@ -270,7 +296,7 @@ let stopReports = () => {};
 function start(tool: FrameTool, language: Language, message: Page): Workspace {
   document.title = textOf(language, tool.id).h1;
   const workspace = show(tool, language, message);
-  const stops = [reportStatus(workspace), reportHeight(workspace, message.perf === true)];
+  const stops = [reportStatus(workspace), reportHeight(workspace, message)];
   stopReports = () => {
     for (const stop of stops) stop();
   };
@@ -335,15 +361,18 @@ function reportStatus(workspace: Workspace): () => void {
  * The frame grows with the list and shrinks only when the list is empty. Otherwise the page around
  * it would jump under the pointer whenever a file goes or the work begins. The empty tool has the
  * same height everywhere, which the shell knows, so it is sent as zero. A tool with a file takes the
- * window instead.
+ * window instead. Whoever ticks that a file is a scan sees the languages, before there is a file.
  */
-function reportHeight(workspace: Workspace, hasPanel: boolean): () => void {
+function reportHeight(workspace: Workspace, { perf: hasPanel, wordScan }: Page): () => void {
   let last: number | 'fill' = 0;
   const report = () => {
     // Below the empty tool, the panel of measurements needs room too.
+    const hasNoFile = workspace.state.files.length === 0;
+    const isChoosing = wordScan?.showsLanguages() === true && hasNoFile;
     const isEmpty =
-      !(__DIAGNOSTICS__ && hasPanel) &&
-      workspace.state.files.length === 0 &&
+      !(__DIAGNOSTICS__ && hasPanel === true) &&
+      !isChoosing &&
+      hasNoFile &&
       workspace.state.job.type === 'idle' &&
       // So does the sentence that the tool did not load, with its button.
       workspace.state.notLoaded !== true;
@@ -353,7 +382,8 @@ function reportHeight(workspace: Workspace, hasPanel: boolean): () => void {
       return;
     }
     const height = isEmpty ? 0 : stepHeight(html.getBoundingClientRect().height);
-    const now = last === 'fill' ? window.innerHeight : last;
+    // After a file, the languages stand in an empty tool again.
+    const now = last !== 'fill' ? last : isChoosing ? 0 : window.innerHeight;
     if (height === last || (height <= now && !isEmpty)) return;
     last = height;
     tellShell({ type: 'height', height });

@@ -61,6 +61,7 @@ import { ViewerProvider } from './viewer.tsx';
 import { suggestedFormat, unchangedProblem, type UnchangedProblem } from './unchanged.ts';
 import { LettersTool } from './letters-tool.tsx';
 import { willDo, type Will } from './will.ts';
+import type { WordScanMode } from './word-scan-mode.ts';
 import { hasNothingToEdit, WordTool, type Before } from './word-tool.tsx';
 import { fillsWindow, Fold, hasStage, Workspace } from './workspace.tsx';
 
@@ -86,6 +87,8 @@ export interface ToolViewProps {
   readonly scan?: ScanMode | undefined;
   /** Of the tool that makes Excel files. */
   readonly excel?: ExcelMode | undefined;
+  /** Of the tool that writes Word files, where it can read scans first. */
+  readonly wordScan?: WordScanMode | undefined;
 }
 
 /** Shows any tool that takes files and makes one, from its registry entry (SPECS.md 5.2). */
@@ -133,6 +136,7 @@ function ToolView({
   idPhoto,
   scan,
   excel,
+  wordScan,
 }: ToolViewProps) {
   const [state, setState] = useState(model.state);
   useEffect(() => model.subscribe(setState), [model]);
@@ -151,6 +155,8 @@ function ToolView({
     () => (suggested === undefined ? chosen : { ...chosen, format: suggested }),
     [chosen, suggested],
   );
+  const [readsScans, setReadsScans] = useState(wordScan?.choice.isOn === true);
+  useEffect(() => wordScan?.choice.subscribe(setReadsScans), [wordScan]);
   // Always the same function, so that listeners on the page are set up once.
   const [addFiles] = useState(() => (files: readonly File[]) => {
     model.add(files);
@@ -296,6 +302,8 @@ function ToolView({
 
   const { t } = useLanguage();
   const isBeside = useIsBeside();
+  /** For a language, before the file can be opened. */
+  const waits = scan ?? wordScan;
   const isIdle = job.type === 'idle' || job.type === 'failed';
   const fills = fillsWindow(state);
   const onLook = useLookAtFile(model, files);
@@ -456,7 +464,7 @@ function ToolView({
           />
         );
       case 'word':
-        return <WordTool {...common} labels={labels} sight={state.word} before={before} />;
+        return <WordTool {...common} {...{ labels, before }} sight={state.word} scan={wordScan} />;
       case 'tables':
         return (
           excel !== undefined && (
@@ -592,6 +600,7 @@ function ToolView({
     <div
       class="tool"
       data-fills={fills ? '' : undefined}
+      data-empty={isIdle && files.length === 0 ? '' : undefined}
       data-compare={isCompare && isIdle ? '' : undefined}
       data-locked={locked !== undefined && isIdle ? '' : undefined}
       data-many={tool.multiFile && !hasStage(tool.run) ? '' : undefined}
@@ -605,7 +614,7 @@ function ToolView({
         <Working
           job={job}
           labels={labels}
-          scan={scan}
+          scan={scan ?? wordScan}
           onCancel={() => {
             model.cancel();
           }}
@@ -624,6 +633,7 @@ function ToolView({
           scan={scan}
           excel={excel}
           onRows={startRows}
+          wordScan={wordScan}
           onChange={() => {
             model.edit();
           }}
@@ -650,10 +660,11 @@ function ToolView({
           model={model}
           report={job.report}
           labels={labels}
-          before={before}
           scan={scan}
+          before={before}
           excel={excel}
           onRows={startRows}
+          wordScan={wordScan}
           onKeep={
             job.report.type === 'inspect' &&
             mayKeep(state.inspection, options, job.report.kinds ?? [])
@@ -681,6 +692,9 @@ function ToolView({
       {isIdle && scan !== undefined && files.length === 0 && (
         <scan.Languages isToolLost={state.notLoaded === true} />
       )}
+      {isIdle && wordScan !== undefined && files.length === 0 && (
+        <wordScan.Above isToolLost={state.notLoaded === true} />
+      )}
       {isIdle && !isCompare && (
         <div class="source">
           <FilePicker
@@ -703,8 +717,8 @@ function ToolView({
               handle={onlyUnlocks ? prompt : undefined}
               onSubmit={(password) => void unlock(locked.key, password)}
             />
-          ) : scan !== undefined && files[0]?.state.type === 'opening' ? (
-            <scan.Waiting />
+          ) : waits !== undefined && files[0]?.state.type === 'opening' ? (
+            <waits.Waiting />
           ) : hasStage(tool.run) ? (
             stageTool()
           ) : (
@@ -719,7 +733,7 @@ function ToolView({
             isBlocked={
               (tool.run.stage === 'form' && state.form?.kind !== 'fields') ||
               (tool.run.stage === 'letters' && (state.letters?.repairs ?? 0) === 0) ||
-              hasNothingToEdit(state.word) ||
+              (!readsScans && hasNothingToEdit(state.word)) ||
               excel?.isBlocked(state.tables, options) === true
             }
             comfortable={comfortable}

@@ -1,6 +1,6 @@
 import type * as mupdf from 'mupdf';
 import { readPages, type Letter, type PageText, type Table } from '@pdf-tools/reading';
-import { drawnOnce } from '../blocks/drawn-twice.ts';
+import { drawnOnce } from '../text/drawn-twice.ts';
 import { BlocksReading } from '../blocks/index.ts';
 import { PagesSeen, seenIn } from '../docx/look.ts';
 import type { OnProgress } from '../engine.ts';

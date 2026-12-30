@@ -15,7 +15,7 @@ import type { FlattenSettings, FormInfo, FormValues } from './forms/index.ts';
 import type { StampContent, StampPlace } from './stamp/index.ts';
 import type { FontSet } from './text/font-set.ts';
 import type { TextStyle } from './text/shape.ts';
-import type { Letter, RecognisedText } from '@pdf-tools/reading';
+import type { Letter, RecognisedPage, RecognisedText } from '@pdf-tools/reading';
 import type { CompressSettings, SizeSettings } from './compress/presets.ts';
 
 export type { Forbidden } from './protection.ts';
@@ -256,8 +256,15 @@ export interface Engine {
     pages: readonly number[],
     onProgress?: OnProgress,
   ) => readonly number[];
-  /** A Word file with the text, tables and pictures, which was checked against the pages. */
-  readonly toWord: (id: DocumentId, onProgress?: OnProgress) => Promise<WordFile>;
+  /**
+   * A Word file with the text, tables and pictures, which was checked against the pages. Those that were
+   * read from their pictures come with that text.
+   */
+  readonly toWord: (
+    id: DocumentId,
+    recognised?: readonly RecognisedPage[],
+    onProgress?: OnProgress,
+  ) => Promise<WordFile>;
   /** On which pages tables are, for about so many milliseconds. Each call goes on where the last ended. */
   readonly lookForTables: (id: DocumentId, time: number, onProgress?: OnProgress) => ExcelLook;
   /** An Excel file with the tables, or with all lines, which was checked against the pages. */
@@ -293,7 +300,7 @@ export interface Engine {
   ) => void;
   /** In the order the engine finds it, which is not always reading order for Arabic. */
   readonly extractText: (id: DocumentId, index: number) => string;
-  /** Every letter of a page with its place, for packages/reading. */
+  /** The letters of a page as people read them, with their places, for packages/reading. */
   readonly letters: (id: DocumentId, index: number) => readonly Letter[];
   /**
    * Makes a new document from the given pages, in order (docs/tools/pages.md). Keeps bookmarks by

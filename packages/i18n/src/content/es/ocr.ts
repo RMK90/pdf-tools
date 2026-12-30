@@ -25,6 +25,7 @@ export const ocr: LocalContent = {
         question: '¿Puedo pasar de PDF escaneado a PDF editable?',
         answer:
           'No del todo. La página sigue siendo una imagen, con un texto invisible encima para buscar y copiar. Para cambiar las palabras, cópialas en un programa de texto.',
+        next: { text: 'Para editar el texto en Word, usa {page}.', tool: 'pdf-to-word/scan' },
       },
       {
         question: '¿Qué idiomas lee?',

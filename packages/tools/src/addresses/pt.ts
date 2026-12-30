@@ -58,6 +58,7 @@ export const pt: Addresses = {
   'compress-image': 'comprimir-imagem',
   'pdf-to-text': 'pdf-para-texto',
   'pdf-to-word': 'pdf-para-word',
+  'pdf-to-word/scan': 'pdf-digitalizado-para-word',
   'pdf-to-excel': 'pdf-para-excel',
   ocr: 'ocr-pdf',
   compare: 'comparar-pdf',

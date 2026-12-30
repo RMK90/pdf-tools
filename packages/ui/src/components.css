@@ -93,6 +93,29 @@
   background: var(--color-surface-pressed);
 }
 
+/*
+ * Why nothing came of a file, in the empty tool: inside the drop zone, in the place of the words below the
+ * button. The tool stays as high as it was, so nothing moves and the page around it learns nothing.
+ */
+.tool[data-empty]:has(> .says > .notice):not(:has(.problem)) {
+  position: relative;
+}
+.tool[data-empty]:has(> .says > .notice):not(:has(.problem))
+  :is(.picker, .compare-files)
+  > :is(.hint, .picker-promise) {
+  visibility: hidden;
+}
+.tool[data-empty]:has(> .says > .notice):not(:has(.problem)) > .says {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  align-content: center;
+  block-size: 5.25rem;
+  padding-inline: var(--space-4);
+  text-align: center;
+  pointer-events: none;
+}
+
 /* Two places for two versions, beside one another on a phone too. */
 .compare-files {
   display: grid;
@@ -2504,6 +2527,11 @@ html:has(.files-sheet[open]) {
 }
 [data-sheet='waiting'] {
   opacity: 0.6;
+}
+
+/* Whether a file is a scan, above its field (docs/tools/scan-to-word.md). */
+.scan-choice {
+  margin-block-end: var(--space-3);
 }
 
 /* The languages of a scan, above the field for the file (docs/tools/ocr.md). */

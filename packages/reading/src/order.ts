@@ -13,12 +13,56 @@ export interface OrderedPart {
  * bidirectional algorithm of Unicode (UAX #9) did when the line was written.
  */
 export function inReadingOrder(part: Part, isRtl: boolean): OrderedPart {
-  const runs = runsOf(part, isRtl);
+  const hasRtl = isRtl || part.some(({ text }) => kindOf(text) === 'rtl');
+  const runs = runsOf(hasRtl ? withThousands(part) : part, isRtl);
   const ordered = isRtl ? runs.toReversed() : runs;
   const line = ordered.flatMap((run) =>
     run.some(({ text }) => kindOf(text) === 'rtl') ? turnedAround(run) : run,
   );
   return { line, isRtl };
+}
+
+/** A letter of a number that stands on the page as it is typed, also in an Arabic line. */
+export interface NumberLetter extends Cluster {
+  readonly isInNumber?: true;
+}
+export const isInNumber = (cluster: NumberLetter): boolean => cluster.isInNumber === true;
+
+/**
+ * "4 968,4": groups of three digits, and what stands beside them. The parts of a telephone number are no
+ * groups, nor is a number with a small one in front of it, which leads to a note.
+ */
+const THOUSANDS =
+  /(?<!\p{Nd}[.,:/\u066B\u066C]?|\+)[1-9\u0661-\u0669\u06F1-\u06F9]\p{Nd}{0,2}(?: \p{Nd}{3})+(?!\p{Nd})/gu;
+const SHORT_BEFORE = /(?:^|[^\p{Nd}.,\u066B\u066C])\p{Nd}{1,2} $/u;
+const SHORT_AFTER = /^ \p{Nd}{1,2}(?![\p{Nd}.,\u066B\u066C])/u;
+/** Shares of the size: how much sizes may differ, and the room of a group. The cells of a row stand further apart. */
+const SAME_SIZE = 0.1;
+const GROUP_SPACE = 0.55;
+
+/** The letters, where those of a number with groups say so. */
+function withThousands(part: Part): Part {
+  const starts: number[] = [];
+  let text = '';
+  for (const one of part) {
+    starts.push(text.length);
+    text += one.text;
+  }
+  const inNumber = new Set<Cluster>();
+  for (const { 0: found, index } of text.matchAll(THOUSANDS)) {
+    const end = index + found.length;
+    if (SHORT_BEFORE.test(text.slice(0, index)) || SHORT_AFTER.test(text.slice(end))) continue;
+    const own = part.filter((_, at) => (starts[at] ?? 0) >= index && (starts[at] ?? 0) < end);
+    const sizes = own.filter(({ text }) => text !== ' ').map(({ size }) => size);
+    const [least, most] = [Math.min(...sizes), Math.max(...sizes)];
+    const isNear = own.every(
+      (one) => one.text !== ' ' || one.right - one.left < most * GROUP_SPACE,
+    );
+    if (isNear && most - least < most * SAME_SIZE) for (const one of own) inNumber.add(one);
+  }
+  return inNumber.size === 0
+    ? part
+    : part.map((one): NumberLetter => (inNumber.has(one) ? { ...one, isInNumber: true } : one));
 }
 
 /** Pieces that run in one direction. */
@@ -50,7 +94,7 @@ const IN_ADDRESS = /^[-@._/:]$/;
 
 /** The kinds of the letters, where signs inside a number or an address belong to it. */
 function kindsIn(part: Part, isRtl: boolean) {
-  const kinds = part.map(({ text }) => kindOf(text));
+  const kinds = part.map((one) => (isInNumber(one) ? 'number' : kindOf(one.text)));
   for (const [at, { text }] of part.entries()) {
     if (kinds[at] !== 'sign') continue;
     const [before, after] = [kinds[at - 1], kinds[at + 1]];
@@ -63,17 +107,18 @@ function kindsIn(part: Part, isRtl: boolean) {
   return kinds;
 }
 
+const OF_NUMBER = /[\d\u0660-\u0669\u06F0-\u06F9.,/:\u066B\u066C]/;
+
 /** Letters from the right, with the numbers among them still from the left. */
 function turnedAround(run: readonly Cluster[]): Cluster[] {
   const out: Cluster[] = [];
   for (let at = run.length - 1; at >= 0;) {
     let from = at;
     if (kindOf(run[at]?.text ?? '') === 'number')
-      while (
-        from > 0 &&
-        /[\d\u0660-\u0669\u06F0-\u06F9.,/:\u066B\u066C]/.test(run[from - 1]?.text ?? '')
-      )
+      for (let next = run[from - 1]; next !== undefined; next = run[from - 1]) {
+        if (!isInNumber(next) && !OF_NUMBER.test(next.text)) break;
         from--;
+      }
     out.push(...run.slice(from, at + 1));
     at = from - 1;
   }

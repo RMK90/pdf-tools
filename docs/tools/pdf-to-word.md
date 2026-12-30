@@ -10,13 +10,13 @@ It gives text to edit, and it says so before the button, always. It never promis
 
 | Row | A page has it when | The way out |
 | --- | --- | --- |
-| Text inside images | it has an image and no letter, or images over half of it and fewer than 100 signs. So a cover counts too, and the words are true for it | the tool `ocr`, once a site has it. It opens without the file: it loads a language first, and nothing is loaded while a file is open |
+| Text inside images | it has an image and no letter, or images over half of it and fewer than 100 signs. So a cover counts too, and the words are true for it | where a build can read scans, the choice "My PDF is a scan" (`docs/tools/scan-to-word.md`). Elsewhere none |
 | Form fields, and what was typed into them | it has any field. The engine gives the text of the page without its fields | `flatten`, which makes the answers part of the page |
 | Letters that the PDF does not name | one sign is "unknown", or over 2 per cent are private ones. The reader notes the same | none |
 
 - **Arabic is asked twice.** The work begins with the repair of Arabic fonts, in memory. So pages with unknown signs are looked at again after that repair (`stillUnreadable`), and only then are they named.
 - **The button does not wait for the look.** Work that begins earlier goes first, and the look goes on when somebody comes back.
-- The button is blocked only when no page has text to edit: a file of scans, or an empty one. A number of up to 20 signs on a scan is not text to edit.
+- The button is blocked only when no page has text to edit: a file of scans that are not read, or an empty one. A number of up to 20 signs on a scan is not text to edit.
 
 `before` in the registry names the tools that a file may need first. They get the file as it was chosen, in the memory of the frame, as "Continue with" does. The page around the frame hears only which tool it is.
 
@@ -34,14 +34,14 @@ The bar moves with the pages. "Cancel" stops the worker, as in every tool.
 
 The pages that differ, the pages whose tables became lines with tabs (`table-as-text`), and the rows from before, with the pages of the PDF beside them to compare. The tool never refuses a file because of a difference: it names the page (decision of the owner, `docs/tools/docx.md`).
 
-A file without text to edit gives no Word file, only the reason and the way to `ocr`.
+A file without text to edit gives no Word file, only the reason, and where scans can be read, the way to do that.
 
 ## Limits
 
 - What the reader and the writer cannot do is in their documents. The page names what people meet most: headers, footers and page numbers, links, comments, charts drawn with lines.
 - A Word file has no password, also when the PDF needed one to open. The page says so.
 - The check does not see a wrong order. The page says that too.
-- Text that a PDF draws twice, a little apart, was twice in Word at first, and the check missed some of it. The reader cures that since S40 (`packages/pdf-core/src/blocks/drawn-twice.ts`).
+- Text that a PDF draws twice, a little apart, was twice in Word at first, and the check missed some of it. The reader cures that since S40 (`packages/pdf-core/src/text/drawn-twice.ts`).
 - An image with 21 to 99 letters over it is left out by the reader as the paper of the text. The page counts as a scan, so it is named, but the image is not in the Word file.
 
 ## Words
@@ -51,6 +51,12 @@ A test holds what the texts never say, in every language: the same look, identic
 ## What was tried
 
 All 56 public files, 4,294 pages, with `node scripts/public-files/word.ts`, in about a minute (S40, with the tables and the doubled text of the same session): 55 became a Word file, and one, which is only scans, gave none. The check named 19 pages in six files: NTRS (an old scan with a text layer) 6, IRS Publication 17 5, the Financial Stability Report 3, EIA outlook 2, FAO ca9692ar 2 and cb4474ar 1. We did not look for the cause of each. On 492 pages a table became text. `python-docx` opens all 55.
+
+**After the corrections of the reading in S41** the counts are the same: 55 files, the same 19 pages, 492 tables as text. Of the seven files of Arabic tables 4 pages differ instead of 5. Inside the files, paragraphs changed in 10 of them:
+
+- Numbers with a low quotation mark for a comma, or a space between thousands, stand the right way round (`A76/4`, `EB144`, `ca9692ar` and others). In `A77/14` digits of one number are of one kind, where there was «٥3٤٬7».
+- The text of the EIA outlook that is drawn twice a little apart came as "pprroodduuctcitoionn", and is right now. Four of its lines "Data source: …" at the foot of a page are left out as footers since then: they were too garbled before to be seen as the same line.
+- Page 2 of the population estimates of Jordan has its "في" and "التي".
 
 `cb4474ar` (240 pages) and `pub-450` went through the tool in a browser, and `python-docx` opens both. Since S41 all of them open in Word, see below.
 

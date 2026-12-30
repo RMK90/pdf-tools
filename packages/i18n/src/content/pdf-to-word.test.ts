@@ -17,11 +17,13 @@ const never: Readonly<Record<Locale, RegExp>> = {
 
 describe.each(Object.keys(never) as Locale[])('%s', (locale) => {
   const content = toolContent[TOOL];
-  const { page, labels, name, summary, keywords } = content ?? {};
-  const all = JSON.stringify([page, labels, name, summary, keywords].map((one) => one?.[locale]));
+  const { page, labels, name, summary, keywords, variants } = content ?? {};
+  const all = JSON.stringify(
+    [page, labels, name, summary, keywords, variants?.['scan']].map((one) => one?.[locale]),
+  );
 
   test('never promises the look of the PDF, or that nothing is wrong', () => {
-    expect(all.length).toBeGreaterThan(1500);
+    expect(all.length).toBeGreaterThan(4000);
     expect(all.match(never[locale])).toBeNull();
   });
 

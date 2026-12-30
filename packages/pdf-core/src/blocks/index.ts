@@ -8,7 +8,7 @@ import {
 import type { OnProgress } from '../engine.ts';
 import { planRepair, writeTables } from '../repair-arabic/plan.ts';
 import { writeTable } from '../repair-arabic/table.ts';
-import { pagePartsOf } from './page-parts.ts';
+import { hasFields, pagePartsOf } from './page-parts.ts';
 import { PictureStore } from './pictures.ts';
 import { tagSource, type TagSource } from './tags.ts';
 
@@ -26,6 +26,8 @@ interface BlocksOptions {
   readonly putAside?: (picture: number, bytes: Uint8Array) => void;
   /** Draws no picture, for whoever wants the text alone. Blocks then name pictures that nobody has. */
   readonly withoutPictures?: boolean;
+  /** Pages whose text was read from their picture. It stands for everything that is on them. */
+  readonly recognised?: ReadonlyMap<number, PageParts>;
 }
 
 /**
@@ -88,7 +90,12 @@ export class BlocksReading {
     const page = this.document.loadPage(this.next);
     try {
       const pictures = this.#options.withoutPictures === true ? unseen : this.#pictures;
-      const seen = pagePartsOf(page, pictures, this.#tags);
+      const read = this.#options.recognised?.get(this.next);
+      // Its fields are those of the page itself.
+      const seen =
+        read === undefined
+          ? pagePartsOf(page, pictures, this.#tags)
+          : { ...read, hasFields: hasFields(page) };
       const found = this.#options.change?.(seen) ?? seen;
       this.#options.onPage?.(this.next, found);
       this.#reader.add(found);

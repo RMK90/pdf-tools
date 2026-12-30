@@ -106,19 +106,20 @@ describe('Arabic whose font is wrong', () => {
   /** The engine gives a mark at the end of a line to the line above, so marks are left out. */
   const plain = (text: string) => text.replace(/\p{M}/gu, '').replace(/\s+/g, ' ');
   const lines = arabicLines.map(({ source }) => plain(source));
-  /** What "repair-arabic" cannot repair either: its own tests say so. */
-  const beyond = ['no-table-nothing', 'office-no-table', 'contradiction', 'apart', 'printed-dots'];
+  /** What "repair-arabic" cannot repair either: its own tests say so. For the printed ones, only labels help. */
+  const beyond = ['no-table-nothing', 'office-no-table', 'contradiction', 'apart'];
 
-  test.each(brokenKinds.map(({ name }) => name).filter((name) => !beyond.includes(name)))(
-    'is repaired first, and the file stays as it is: %s',
-    (name) => {
-      const file = brokenArabicPdf(brokenKind(name));
-      const before = file.slice();
-      const text = plain(textOf(read(file)));
-      for (const line of lines) expect(text).toContain(line);
-      expect(file).toEqual(before);
-    },
-  );
+  test.each(
+    brokenKinds
+      .map(({ name }) => name)
+      .filter((name) => !beyond.includes(name) && !name.startsWith('printed')),
+  )('is repaired first, and the file stays as it is: %s', (name) => {
+    const file = brokenArabicPdf(brokenKind(name));
+    const before = file.slice();
+    const text = plain(textOf(read(file)));
+    for (const line of lines) expect(text).toContain(line);
+    expect(file).toEqual(before);
+  });
 });
 
 test('says how far it is, up to the end', () => {

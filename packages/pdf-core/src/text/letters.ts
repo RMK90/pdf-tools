@@ -1,5 +1,6 @@
 import type * as mupdf from 'mupdf';
 import type { Letter } from '@pdf-tools/reading';
+import { drawnOnce } from './drawn-twice.ts';
 import { withLabels } from './labels.ts';
 
 export interface Drawn {
@@ -11,13 +12,17 @@ export interface Drawn {
 
 /**
  * Every letter of a page, with its place. Letters outside of the page are left out. Labels for copying are
- * left aside, so this is what the tables of the fonts say, and what is left of a page once they are gone.
+ * left aside, and a text that is drawn twice comes twice, so this is what the tables of the fonts say, and
+ * what is left of a page once they are gone.
  */
 export const lettersOf = (page: mupdf.Page): Letter[] => drawnLines(page).flatMap(lettersOfLine);
 
-/** The same for people: a label names the letters of which no table says anything. */
+/**
+ * The same for people: a label names the letters of which no table says anything, and a text that is drawn
+ * twice to look bold comes once.
+ */
 export const namedLettersOf = (mu: typeof mupdf, page: mupdf.PDFPage): Letter[] =>
-  withLabels(mu, page, drawnLines(page)).flatMap(lettersOfLine);
+  drawnOnce(withLabels(mu, page, drawnLines(page)).flatMap(lettersOfLine));
 
 function drawnLines(page: mupdf.Page): Drawn[][] {
   const lines: Drawn[][] = [];

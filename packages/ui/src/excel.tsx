@@ -4,7 +4,8 @@ import type { ComponentProps } from 'preact';
 import { useId } from 'preact/hooks';
 import type { ExcelMode } from './excel-mode.ts';
 import type { OptionValues } from './model.ts';
-import { hasNothingToEdit, rowsOf, usePages, WordRefusal, type Row } from './word-tool.tsx';
+import type { WordRow } from './word-scan-mode.ts';
+import { hasNothingToEdit, usePages, Way, type Before, type PagesProps } from './word-tool.tsx';
 import { Workspace } from './workspace.tsx';
 
 type Says = ReturnType<typeof createSays>;
@@ -20,7 +21,10 @@ export function excelMode(locale: Locale, labels: ToolLabels): ExcelMode {
       why === 'tables' ? (
         <AsRows says={says} name="noTables" onRows={onRows} />
       ) : (
-        <WordRefusal why={why} labels={labels} before={before} />
+        <>
+          <p>{says(why === 'pictures' ? 'onlyScans' : 'empty')}</p>
+          {why === 'pictures' && <ReadFirst says={says} before={before} />}
+        </>
       ),
     titleOf: ({ why }) => says(why === 'tables' ? 'noTablesTitle' : 'noTextTitle'),
     willSay: (options) => says(wantsRows(options) ? 'willRows' : 'willTables'),
@@ -38,12 +42,36 @@ const wantsRows = ({ what }: OptionValues) => what === 'rows';
 const hasNoTable = (sight: ExcelLook | undefined) =>
   sight?.isDone === true && sight.tables.length === 0;
 
-/** What the file will not have. A page as rows has the words of whatever looked like a table. */
-const missingRows = (found: ExcelPages, isRows: boolean): Row[] => [
-  ...(isRows ? [] : [{ name: 'unsure', pages: found.unsure }]),
-  ...rowsOf(found),
-];
-const areThere = (rows: readonly Row[]) => rows.some(({ pages }) => pages.length > 0);
+/** The tool that reads text from images. A site without it shows no way to it. */
+const READER = 'ocr';
+
+function ReadFirst({ says, before }: { readonly says: Says; readonly before: Before }) {
+  const reader = before.nameOf(READER);
+  return reader === undefined ? null : (
+    <Way
+      says={says('readFirst')}
+      name={reader}
+      tool={READER}
+      onOpen={() => {
+        before.open(READER);
+      }}
+    />
+  );
+}
+
+/** The page beside the words, as for Word files. Only the way for scans is another one. */
+function useExcelPages(says: Says, props: Omit<PagesProps, 'scan'>) {
+  const { rowsOf, ...pages } = usePages({ ...props, scan: undefined });
+  const way = <ReadFirst says={says} before={props.before} />;
+  /** What the file will not have. A page as rows has the words of whatever looked like a table. */
+  const missingRows = (found: ExcelPages, isRows: boolean): WordRow[] => [
+    ...(isRows ? [] : [{ name: 'unsure', text: says('unsure'), pages: found.unsure }]),
+    ...rowsOf(found).map((row) => (row.name === 'scans' ? { ...row, way } : row)),
+  ];
+  return { ...pages, missingRows };
+}
+
+const areThere = (rows: readonly WordRow[]) => rows.some(({ pages }) => pages.length > 0);
 
 /** The other way to a file, with the sentence that says when to take it. */
 function AsRows(props: {
@@ -79,14 +107,16 @@ function ExcelTool({
   children,
   ...props
 }: Known & ComponentProps<ExcelMode['Tool']>) {
-  const { isBeside, view, list, way } = usePages({ ...props, shapes: pages.shapes });
+  const { isBeside, view, list, missingRows } = useExcelPages(says, {
+    ...props,
+    shapes: pages.shapes,
+  });
   const isDone = sight?.isDone === true;
   const isRows = wantsRows(options);
   const isEmpty = hasNothingToEdit(sight);
   const hasNone = !isEmpty && hasNoTable(sight);
   const missing = sight === undefined ? [] : missingRows(sight, isRows);
-  const found: Row[] = [{ name: 'tables', pages: sight?.tables ?? [] }];
-  const [scans] = sight === undefined ? [] : rowsOf(sight);
+  const found = [{ name: 'tables', text: says('tables'), pages: sight?.tables ?? [] }];
   const side = (
     <div class="inspect word" data-looked={isDone}>
       {children}
@@ -109,7 +139,8 @@ function ExcelTool({
       </p>
       {hasNone && !isRows && <AsRows says={says} name="noTables" onRows={onRows} />}
       {isEmpty
-        ? scans !== undefined && scans.pages.length > 0 && way(scans)
+        ? sight !== undefined &&
+          sight.scans.length > 0 && <ReadFirst says={says} before={props.before} />
         : areThere(missing) && (
             <section class="inspect-group">
               <h2>{says('found')}</h2>
@@ -130,7 +161,10 @@ function ExcelResult({
   onRows,
   ...props
 }: Known & ComponentProps<ExcelMode['Result']>) {
-  const { isBeside, view, list } = usePages({ ...props, shapes: pages.shapes });
+  const { isBeside, view, list, missingRows } = useExcelPages(says, {
+    ...props,
+    shapes: pages.shapes,
+  });
   const isRows = report.what === 'rows';
   const isUnsure = !isRows && report.unsure.length > 0;
   const missing = missingRows(report, isRows);
@@ -141,7 +175,7 @@ function ExcelResult({
         {`${says('compared')} `}
         {report.differs.length === 0 && says('same')}
       </p>
-      {list([{ name: 'differs', pages: report.differs }])}
+      {list([{ name: 'differs', text: says('differs'), pages: report.differs }])}
       {areThere(missing) && (
         <section class="inspect-group">
           <h3>{says('found')}</h3>

@@ -4,7 +4,7 @@ import type { MadeExcel, NoExcel, OptionValues } from './model.ts';
 import type { PagesProps } from './word-tool.tsx';
 import type { PagesState } from './pages.ts';
 
-interface Beside extends Omit<PagesProps, 'shapes' | 'labels'> {
+interface Beside extends Omit<PagesProps, 'shapes' | 'labels' | 'scan'> {
   readonly pages: PagesState;
   /** Makes a file of all lines at once, where there is no table to take. */
   readonly onRows: () => void;

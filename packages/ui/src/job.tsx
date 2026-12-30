@@ -28,6 +28,7 @@ import type { ScanMode } from './scan-mode.ts';
 import { SizeReportView } from './size-report.tsx';
 import { TextReportView } from './text-report.tsx';
 import { Parts, useLanguage } from './text.tsx';
+import type { WordScanMode } from './word-scan-mode.ts';
 import { WordRefusal, WordResult, type Before } from './word-tool.tsx';
 import { Workspace } from './workspace.tsx';
 
@@ -47,7 +48,7 @@ function StepHeading({ id, text }: { id?: string; text: string }) {
 interface WorkingProps {
   readonly job: Extract<JobState, { type: 'working' }>;
   readonly labels: ToolLabels;
-  readonly scan: ScanMode | undefined;
+  readonly scan: Pick<ScanMode, 'Pages' | 'stop'> | undefined;
   readonly onCancel: () => void;
   /** Ends the work and keeps the pages that are done. */
   readonly onStop: () => void;
@@ -97,18 +98,20 @@ interface AnswerProps {
   readonly report: AnswerReport;
   readonly labels: ToolLabels;
   readonly scan: ScanMode | undefined;
+  readonly wordScan: WordScanMode | undefined;
   readonly excel: ExcelMode | undefined;
+  readonly before: Before;
   readonly onRows: () => void;
   /** Makes the copy that keeps some kinds. Undefined if that would remove nothing. */
   readonly onKeep: ((kinds: readonly Thing[]) => void) | undefined;
-  readonly before: Before;
   readonly onChange: () => void;
   readonly onRestart: () => void;
 }
 
 /** What the work found out, when there is no file to hand over. */
 export function Answer(props: AnswerProps) {
-  const { model, report, labels, scan, excel, onRows, onKeep, before, onChange, onRestart } = props;
+  const { model, report, labels, scan, wordScan, excel, before } = props;
+  const { onRows, onKeep, onChange, onRestart } = props;
   const { t } = useLanguage();
   const title = () => {
     if (report.type === 'repair') return t(`repair.title.${report.outcome}`);
@@ -134,7 +137,7 @@ export function Answer(props: AnswerProps) {
         <InspectRefusal {...report} labels={labels.options} onKeep={onKeep} />
       )}
       {report.type === 'letters' && <LettersRefusal report={report} labels={labels} />}
-      {report.type === 'word' && <WordRefusal why={report.why} labels={labels} before={before} />}
+      {report.type === 'word' && <WordRefusal {...{ report, labels, model }} scan={wordScan} />}
       {report.type === 'excel' && excel !== undefined && (
         <excel.Answer report={report} before={before} onRows={onRows} />
       )}
@@ -213,6 +216,7 @@ interface ResultProps {
   readonly pages: PagesState | undefined;
   readonly scan: ScanMode | undefined;
   readonly excel: ExcelMode | undefined;
+  readonly wordScan: WordScanMode | undefined;
   readonly onChange: () => void;
   readonly onRestart: () => void;
   readonly onAsPictures: () => void;
@@ -227,8 +231,8 @@ interface ResultProps {
 }
 
 export function Result(props: ResultProps) {
-  const { job, labels, next, before, pages, scan, excel, onChange, onRestart, model } = props;
-  const { onMark, onRows } = props;
+  const { job, labels, next, before, pages, scan, wordScan, excel, model } = props;
+  const { onChange, onRestart, onMark, onRows } = props;
   const { t, parts } = useLanguage();
   const { url, name, parts: files, report } = job;
   const listId = useId();
@@ -239,7 +243,7 @@ export function Result(props: ResultProps) {
       {isRedact(report) ? (
         <RedactReportView report={report} model={model} onMark={onMark} />
       ) : isWord(report) && pages !== undefined ? (
-        <WordResult {...{ report, model, pages, labels, before }} />
+        <WordResult {...{ report, model, pages, labels, before }} scan={wordScan} />
       ) : isExcel(report) && pages !== undefined && excel !== undefined ? (
         <excel.Result {...{ report, model, pages, before, onRows }} />
       ) : (

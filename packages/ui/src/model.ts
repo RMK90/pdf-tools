@@ -326,6 +326,14 @@ export interface WordSight extends WordPages {
   readonly isDone: boolean;
 }
 
+/** Pages of a Word file whose text was read from images, counted from 0. */
+export interface ReadForWord extends Omit<ScanPages, 'hadText'> {
+  /** That were read, as in "ar". */
+  readonly languages: readonly string[];
+  /** Their text is in the Word file, also that of pages that were read badly. */
+  readonly read: readonly number[];
+}
+
 /** What a Word file does not have, and where it may differ. Pages counted from 0. */
 export interface MadeWord extends WordPages {
   readonly type: 'word';
@@ -334,6 +342,8 @@ export interface MadeWord extends WordPages {
   readonly tables: readonly number[];
   /** By the check of the finished file. */
   readonly differs: readonly number[];
+  /** Undefined if no page had to be read. */
+  readonly reading?: ReadForWord;
 }
 
 /** No page has text to edit, so there is no Word file. */
@@ -341,6 +351,8 @@ export interface NoWord {
   readonly type: 'word';
   readonly outcome: 'nothing';
   readonly why: 'pictures' | 'empty';
+  /** Pages were read, and there was no word on them. */
+  readonly reading?: ReadForWord;
 }
 
 /** What became of the tables, or of the lines. Pages counted from 0. */

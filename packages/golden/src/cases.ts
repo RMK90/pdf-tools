@@ -6,6 +6,7 @@ import {
   type FlattenSettings,
   type FormValues,
   type MergeOptions,
+  type RecognisedText,
   type SizeSettings,
   type StampPlace,
 } from '@pdf-tools/pdf-core';
@@ -15,6 +16,7 @@ import { blocksPdf } from '../../../fixtures/blocks.ts';
 import { freeTablesPdf } from '../../../fixtures/free-tables.ts';
 import { boxedCases, boxedPdf } from '../../../fixtures/boxed.ts';
 import { brokenArabicPdf, brokenKind, brokenKinds } from '../../../fixtures/broken-arabic.ts';
+import { hardPages, hardPdf } from '../../../fixtures/hard-to-read.ts';
 import { harderCases, hiddenCases, innocentCases, layerCases } from '../../../fixtures/hidden.ts';
 import { damageCases } from '../../../fixtures/damage-cases.ts';
 import { fieldsPng, photoJpeg } from '../../../fixtures/pictures.ts';
@@ -23,7 +25,13 @@ import { AWKWARD_PASSWORD, fixture, fixtures } from '../../../fixtures/index.ts'
 import { layerCases as textLayers } from '../../../fixtures/text-layer.ts';
 import { excelPdf } from '../../../fixtures/excel.ts';
 import { wordPdf } from '../../../fixtures/word.ts';
+import { PdfBuilder } from '../../../fixtures/builder.ts';
+import readArabic from '../../../fixtures/recognised/report-arabic.json' with { type: 'json' };
+import readEnglish from '../../../fixtures/recognised/report-english.json' with { type: 'json' };
 import type { Operation, PlannedPage, SuiteInput } from './suite.ts';
+
+/** What a file holds is known only as far as its types go. A test holds it to the contract. */
+const pagesOf = (recorded: unknown) => (recorded as RecognisedText).pages;
 
 export interface GoldenCase {
   readonly name: string;
@@ -204,6 +212,20 @@ export const goldenCases: readonly GoldenCase[] = [
     operation: { type: 'read-text' },
     inputs: () => [{ bytes: brokenArabicPdf(brokenKind('printed-dots')) }],
   },
+  // The same where the table names the shapes without their dots, and with vowel marks.
+  {
+    name: 'read-text-labels-dots',
+    operation: { type: 'read-text' },
+    inputs: () => [{ bytes: brokenArabicPdf(brokenKind('printed-bare')) }],
+  },
+  // Pages of public files that were read wrong, made small, for people and for the writer of Word files.
+  ...hardPages.flatMap((page) =>
+    (['read-text', 'blocks'] as const).map((type): GoldenCase => ({
+      name: `${type}-hard-${page.name}`,
+      operation: { type },
+      inputs: () => [{ bytes: hardPdf(page) }],
+    })),
+  ),
   // Two versions of a file (docs/tools/compare.md): words, a drawing, a page put in, and Arabic.
   {
     name: 'compare-contract',
@@ -318,6 +340,28 @@ export const goldenCases: readonly GoldenCase[] = [
     name: `excel-${name}`,
     operation: { type: 'excel', what: 'rows' },
     inputs: inputs([name]),
+  })),
+  // Pages that were read from their images (docs/tools/scan-to-word.md): two of one language, or one
+  // after a page with text of its own. How they were read is recorded, so nothing is read here.
+  ...[
+    { name: 'english', own: [], recognised: pagesOf(readEnglish) },
+    { name: 'arabic', own: [], recognised: pagesOf(readArabic) },
+    {
+      name: 'mixed',
+      own: ['This page has text of its own.', 'It is not read.'],
+      recognised: pagesOf(readEnglish)
+        .slice(1)
+        .map((page) => ({ ...page, page: 1 })),
+    },
+  ].map(({ name, own, recognised }): GoldenCase => ({
+    name: `word-read-${name}`,
+    operation: { type: 'word', recognised },
+    inputs: () => {
+      const file = new PdfBuilder();
+      file.addPage({ text: own });
+      file.addPage();
+      return [{ bytes: file.build() }];
+    },
   })),
   // Text and lines on pages (docs/tools/stamps.md), also on turned and cropped ones.
   ...['plain', 'structure', 'geometry', 'encrypted-aes-256', 'forms'].map(stamp),
