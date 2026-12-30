@@ -79,17 +79,28 @@ export function writeXlsx(
     Object.entries(files).map(([name, text]) => ({ name, text: strToU8(text) })),
   );
   return {
-    // Each piece by itself, since WebKit takes large blobs over on the thread of the page.
-    file: new Blob(
-      pieces.map((piece) => (piece instanceof Blob ? piece : blobOf(piece, ''))),
-      { type: XLSX },
-    ),
+    file: blobOf(joined(pieces), XLSX),
     places: parts.map(({ of, from }) => ({ of, from })),
     numbers: parts.reduce(
       (sum, { cells }) => sum + cells.filter(({ value }) => value !== undefined).length,
       0,
     ),
   };
+}
+
+/**
+ * A ZIP has five pieces for each sheet. WebKit takes over every blob on the thread of the page, and those
+ * of 2,000 sheets held it for 300 ms. A sheet is packed text, so all of them together are small.
+ */
+function joined(pieces: ReturnType<typeof zipPieces>): Uint8Array {
+  const parts = pieces.filter((piece) => piece instanceof Uint8Array);
+  const whole = new Uint8Array(parts.reduce((sum, { length }) => sum + length, 0));
+  let at = 0;
+  for (const part of parts) {
+    whole.set(part, at);
+    at += part.length;
+  }
+  return whole;
 }
 
 interface ValuedCell extends SheetCell {
