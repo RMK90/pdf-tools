@@ -114,3 +114,18 @@ test('the tables of a Word file, with the page on which each begins', () => {
     ],
   ]);
 });
+
+test('a table with the mark of a page in its first cell is of that page', () => {
+  const mark = (page: number) => `<w:bookmarkStart w:id="1" w:name="Page_${String(page)}"/>`;
+  const table = (text: string, before = '') =>
+    `<w:tbl><w:tr><w:tc><w:p>${before}<w:r><w:t>${text}</w:t></w:r></w:p></w:tc></w:tr></w:tbl>`;
+  const xml = `<w:document><w:p>${mark(1)}</w:p>${table('one')}${table('two', mark(2))}</w:document>`;
+  const texts = [...tablesInDocument(xml)].map(([page, tables]) => [
+    page,
+    tables.map(({ cells }) => cells.map(({ text }) => text.trim()).join()),
+  ]);
+  expect(texts).toEqual([
+    [0, ['one']],
+    [1, ['two']],
+  ]);
+});

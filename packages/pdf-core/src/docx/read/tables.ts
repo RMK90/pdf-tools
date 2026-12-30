@@ -492,7 +492,7 @@ export function tablesInDocument(xml: string): Map<number, ReadTable[]> {
   const pages = new Map<number, ReadTable[]>();
   let page = 0;
   interface Open {
-    readonly page: number;
+    page: number;
     readonly cells: { row: number; column: number; rowSpan: number; text: string }[];
     row: number;
     column: number;
@@ -530,7 +530,12 @@ export function tablesInDocument(xml: string): Map<number, ReadTable[]> {
     const value = token.attributes.get('w:val');
     if (name === 'w:bookmarkStart') {
       const number = /^Page_(\d+)$/.exec(token.attributes.get('w:name') ?? '')?.[1];
-      if (number !== undefined) page = Number(number) - 1;
+      if (number !== undefined) {
+        page = Number(number) - 1;
+        // A page that begins with a table has its mark in the first cell.
+        for (const own of open)
+          if (own.cells.length === 0 && own.text.trim() === '') own.page = page;
+      }
     }
     if (name === 'w:tbl')
       open.push({ page, cells: [], row: -1, column: 0, span: 1, goesOn: false, text: '' });

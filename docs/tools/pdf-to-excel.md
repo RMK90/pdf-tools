@@ -63,10 +63,9 @@ The value holds every digit that the page has. The format shows as many decimals
 
 1. **Every cell against the tables that were found**: its place, its text, or the digits, the sign and the percent of its number as it is shown.
 2. **Every number against the page itself**, by the places of its digits, from the left. This finds a number that the reader turned round in an Arabic line.
+3. **Rows and texts of each table against the page**, by the places of its letters and its lines (`docx/read/tables.ts`, S42): a row right above or below the table that no cell has, a text inside it that no cell has, and two rows in one. How it decides: `docs/tools/docx.md`, "The check".
 
 A number that does not stand on its page becomes text, the file is written again, and the page is named all the same. In whole pages, letters that are missing count too.
-
-3. **Rows and texts of each table against the page**, by the places of its letters and its lines (`docx/read/tables.ts`, S42): a row right above or below the table that no cell has, a text inside it that no cell has, and two rows in one. How it decides: `docs/tools/docx.md`, "The check".
 
 What the check does not see: a table that was not found, a cell in the wrong column, a sign that was read as thousands and is not.
 
