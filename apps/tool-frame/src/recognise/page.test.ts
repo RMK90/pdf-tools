@@ -51,6 +51,26 @@ describe('recognisedPage', () => {
     expect(problems(page)).toEqual([]);
   });
 
+  test('the two dots of a Spanish ü that were read as something else', () => {
+    const read = (texts: string[], language: string) =>
+      pageOf(
+        [
+          line(
+            texts.map((text, at) => word(text, at * 200, at * 200 + 150)),
+            true,
+          ),
+        ],
+        language,
+      ).lines[0]?.words.map(({ text }) => text);
+    const texts = ['antigúedad', 'antigiiedad', 'ANTIGÚEDAD', 'antigiedad', 'lingúística'];
+    expect(read(texts, 'es')).toEqual([
+      ...['antigüedad', 'antigüedad', 'ANTIGÜEDAD', 'antigüedad', 'lingüística'],
+    ]);
+    const others = ['higiene', 'algún', 'segura', 'regiones', 'según'];
+    expect(read(others, 'es')).toEqual(others);
+    expect(read(texts, 'pt')).toEqual(texts);
+  });
+
   test('numbers and Latin words run from the left, also with the digits ٠ to ٩', () => {
     const texts = ['٢٠٢٣', 'Koha', '(12.5%)', 'وKoha', '.'];
     const page = pageOf([
