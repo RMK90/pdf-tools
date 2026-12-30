@@ -72,6 +72,8 @@ export const ocr: LocalContent = {
     options: {},
     says: {
       language: 'Langue des pages : {language} ({size})',
+      languageWith:
+        'Langue des pages : {language} ({size}), avec {helper} ({helperSize}) pour les nombres et les lettres latines',
       loading: 'Chargement…',
       ready: 'Prêt',
       failed: 'Échec du chargement.',
@@ -112,7 +114,9 @@ export const ocr: LocalContent = {
       hasTextTitle: 'Ce fichier a déjà du texte',
       hasText: "Chaque page a un texte à chercher et à copier : il n'y avait rien à lire.",
       noWordsTitle: 'Aucun texte trouvé',
-      noWords: "Il n'y a pas de copie, car elle n'aurait rien de nouveau.",
+      noWords:
+        "Les pages sont peut-être dans une autre langue. Ajoutez-la comme seconde langue, puis choisissez de nouveau le fichier. Il n'y a pas de copie, car elle n'aurait rien de nouveau.",
+      addLanguage: 'Ajouter une langue',
       refusedTitle: "Le PDF n'a pas passé le contrôle",
       refused:
         "La copie n'aurait pas été comme votre fichier : vous ne la recevez donc pas. Votre original n'a pas changé. Vous pouvez quand même prendre le texte.",

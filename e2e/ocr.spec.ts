@@ -89,8 +89,10 @@ for (const locale of toolLocales) {
       await expect(ui.language).toContainText(ui.says('ready'));
       // The language with its size, the way to add another one, and the field for the file: all in view.
       await expect(ui.language).toContainText(
-        ui.t('size.megabytes', { value: locale === 'ar' ? '2.4' : '3' }),
+        ui.t('size.megabytes', { value: locale === 'ar' ? '1.7' : '3' }),
       );
+      // Arabic brings the one that reads its numbers, and says so.
+      await expect(frame.locator('[data-with=fr]')).toHaveCount(locale === 'ar' ? 1 : 0);
       await expect(ui.second).toBeInViewport();
       await expect(frame.locator('.picker .button')).toBeInViewport();
       await expect(frame.locator('[data-digits]')).toHaveCount(locale === 'ar' ? 1 : 0);
@@ -229,6 +231,50 @@ test('pages without a word give no copy', async ({ page }) => {
   await expect(ui.answer).toContainText(ui.says('noWords'), READ);
   await expect(ui.pages('withoutWords')).toBeVisible();
   await expect(resultLink(frame)).toHaveCount(0);
+});
+
+test('no text found: a button leads back to the languages, by the keyboard alone @cross', async ({
+  page,
+}) => {
+  const { ui, frame } = await open(page, 'en');
+  await loaded(frame);
+  await ui.file.setInputFiles([await scanFile([{ name: 'empty', languages: ['en'], text: [] }])]);
+  await expect(ui.answer).toContainText(ui.says('noWords'), READ);
+  await expect(frame.getByRole('heading', { name: ui.says('noWordsTitle') })).toBeFocused();
+  // Nothing is loaded while a file is open, so the choice is not here yet.
+  await expect(ui.second).toHaveCount(0);
+  const back = frame.getByRole('button', { name: ui.says('addLanguage') });
+  await back.focus();
+  await page.keyboard.press('Enter');
+  await expect(ui.second).toBeFocused();
+  await expect(ui.second).toBeInViewport();
+  await ui.second.selectOption('ar');
+  await loaded(frame);
+  await ui.file.setInputFiles([await scanFile([scan('arabic')])]);
+  await expect(ui.done).toBeFocused(READ);
+  await expect(ui.text).toContainText('المكتبة');
+});
+
+test('a language has one size, whatever the language of the page', async ({ page }) => {
+  const sizes = [];
+  for (const locale of toolLocales) {
+    const { frame, ui } = await open(page, locale);
+    await loaded(frame);
+    const options = await ui.second
+      .locator('option')
+      .evaluateAll((all) =>
+        all.map((one) => [
+          (one as HTMLOptionElement).value,
+          /[\d٠-٩][\d.,٫]*/.exec(one.textContent)?.[0].replace(',', '.'),
+        ]),
+      );
+    sizes.push(
+      Object.fromEntries(options.filter(([value]) => value !== '')) as Record<string, string>,
+    );
+  }
+  const all = Object.assign({}, ...sizes) as Record<string, string>;
+  expect(Object.keys(all)).toHaveLength(7);
+  for (const some of sizes) expect(all).toMatchObject(some);
 });
 
 test('several images become one PDF, and a PDF goes alone', async ({ page }) => {

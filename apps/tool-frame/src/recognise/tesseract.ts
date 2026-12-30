@@ -68,6 +68,8 @@ const LSTM_ONLY = 1;
 /** Finds columns and blocks by itself. Without it the page is taken for one block of text. */
 const AUTOMATIC = '3';
 const ONE_LINE = '7';
+/** All that a number can hold. */
+const NUMBER_SIGNS = '0123456789.,:/-%()';
 /** Below this, about 0.3 degrees, a page is level. */
 const LEVEL = 0.005;
 
@@ -91,7 +93,7 @@ export class Tesseract {
     if (numbers === undefined) return;
     this.#numbers = this.#start([numbers]);
     this.#numbers.SetVariable('tessedit_pageseg_mode', ONE_LINE);
-    this.#numbers.SetVariable('tessedit_char_whitelist', '0123456789.,:/-%()');
+    this.#numbers.SetVariable('tessedit_char_whitelist', NUMBER_SIGNS);
   }
 
   #start(languages: readonly LanguageData[]): TesseractApi {
@@ -107,6 +109,18 @@ export class Tesseract {
 
   get canReadNumbers(): boolean {
     return this.#numbers !== undefined;
+  }
+
+  /** What a picture of a word says in Latin letters, and where, from the left. */
+  readWords(picture: Grey, dpi: number): readonly RawWord[] {
+    const api = this.#numbers;
+    if (api === undefined) throw new Error('There is no data for Latin letters');
+    api.SetVariable('tessedit_char_whitelist', '');
+    try {
+      return this.#recognised(api, picture, dpi, () => undefined).flatMap((line) => line.words);
+    } finally {
+      api.SetVariable('tessedit_char_whitelist', NUMBER_SIGNS);
+    }
   }
 
   /** What a picture of one number says, sign by sign from the left. */

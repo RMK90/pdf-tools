@@ -82,6 +82,17 @@ describe('withEasternNumbers', () => {
     // The engine saw no letter there, so nobody knows which.
     expect(read([word('7٠١9', 200, 260)], sees('٢٠١٩x'))).toEqual([['7٠١9']]);
   });
+  test('ink that takes up more room than a digit is a word', () => {
+    const dots = new Uint8Array(400 * 100).fill(255);
+    for (let y = 42; y < 56; y++) dots.fill(0, y * 400 + 200, y * 400 + 260);
+    const full = { picture: { width: 400, height: 100, dots }, slant: 0 };
+    const seen = (signs: string) =>
+      withEasternNumbers([line([word('157010', 200, 260)])], full, sees(signs)).map((one) =>
+        one.words.map(({ text }) => text),
+      );
+    expect(seen('٥')).toEqual([['157010']]);
+    expect(seen('٢٠١٤')).toEqual([['٢٠١٤']]);
+  });
   test('Latin words stay', () => {
     expect(read([word('A4', 200, 260)], sees('٨٤'))).toEqual([['A4']]);
   });

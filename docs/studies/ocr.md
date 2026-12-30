@@ -265,6 +265,15 @@ It needs the pictures in `spike-files/ocr/`, which are on this computer. It read
 - The community model `medyas/arabic_PP-OCRv6_small_rec`: it exists in Paddle's own format only.
 - LightOnOCR-3 and other language models: far larger, not in the brief.
 
+**Read since, in S41:** 13 Arabic pages from 13 public scans, six decades of the Algerian gazette and papers of the WHO (`scripts/spikes/ocr/real-scans.txt`). No person has checked them yet, so there is no count, only what was seen:
+
+- Running text comes out well enough to be searched, in both columns of a gazette and in their order, also from 1965. Most lines have a letter or two wrong: a dot too few or too many, أ as آ or ?, and «،» as » or ء.
+- **Marks that belong to numbers are lost first.** The old percent sign ٪ becomes "بز" or "//". Prices such as ٧٥ر٢ come out broken. Of the codes of WHO papers, such as م ت ١٠١ ق ٦, hardly one is whole, and some become Latin letters that make no sense.
+- Digits of old type, where 1 looks like I and 3 hangs below the line, are read badly. A column of such codes loses many of them, and comes out apart from the words that belong to it.
+- Stretched letters (كشيدة) give letters too many: "المجلسس".
+- A page with tinted boxes and frames was named as hard to read, though most of its text came out.
+- Letterheads in Arabic calligraphy become nonsense.
+
 ## Proposal
 
 **Build it with Tesseract.js 7, default data, 200 dpi, page segmentation 3, every page straightened, the light made even where much print was left out, and a text layer of our own.** The PDF keeps its pages; only unseen text is added. Pages that have text already are left alone.
