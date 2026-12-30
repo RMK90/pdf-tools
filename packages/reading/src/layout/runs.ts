@@ -112,7 +112,9 @@ function riseOf({ size, letter }: Cluster, line: Line): Pick<Sign, 'rise'> {
 }
 
 /** Longer than any number of a note, or away from the letters of its line, it is a text of its own size. */
-const RAISED = { letters: 12, gap: 0.6, note: 3 };
+const RAISED = { letters: 12, numbers: 40, gap: 0.6, note: 3 };
+/** The numbers of several notes: "14,15,16" or "14–16". */
+const NUMBERS = /^[\p{Nd}*,،;؛\-–]+$/u;
 function lowerLabels(signs: readonly Sign[]): void {
   const ink = signs.filter(({ text }) => text.trim() !== '');
   for (let from = 0; from < ink.length;) {
@@ -128,8 +130,14 @@ function lowerLabels(signs: readonly Sign[]): void {
         Math.max(own.from.left - other.from.right, other.from.left - own.from.right) <
           other.from.size * gap &&
         Math.abs(own.from.baseline - other.from.baseline) < other.from.size;
+      const areNumbers = NUMBERS.test(
+        ink
+          .slice(from, to)
+          .map(({ text }) => text)
+          .join(''),
+      );
       const isOwn =
-        to - from <= RAISED.letters &&
+        to - from <= (areNumbers ? RAISED.numbers : RAISED.letters) &&
         (isBeside(ink[from], ink[from - 1]) || isBeside(ink[to - 1], ink[to]));
       if (!isOwn) for (const sign of ink.slice(from, to)) delete sign.rise;
     }

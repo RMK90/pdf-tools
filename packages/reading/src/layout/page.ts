@@ -205,7 +205,7 @@ function withInitials(clusters: readonly Cluster[]): Cluster[] {
 /** A small number above or below a line is put on it, or it would be read as a line of its own. */
 function onTheirLine(clusters: readonly Cluster[]): Cluster[] {
   const NEXT = 6;
-  return clusters.map((one, at) => {
+  const lines = clusters.map((one, at) => {
     if (!isInk(one)) return one;
     for (let by = 1; by <= NEXT; by++)
       for (const other of [clusters[at - by], clusters[at + by]]) {
@@ -219,7 +219,36 @@ function onTheirLine(clusters: readonly Cluster[]): Cluster[] {
       }
     return one;
   });
+  return withWholeNumbers(clusters, lines);
 }
+
+/** The numbers of several notes, "14,15,16", reach further from their word than that. They stay together. */
+function withWholeNumbers(clusters: readonly Cluster[], lines: readonly Cluster[]): Cluster[] {
+  const out = [...lines];
+  for (let from = 0; from < clusters.length;) {
+    const first = clusters[from];
+    let to = from + 1;
+    if (first !== undefined && IN_NUMBERS.test(first.text)) {
+      const isNext = (one: Cluster | undefined, last: Cluster | undefined) =>
+        one !== undefined &&
+        last !== undefined &&
+        IN_NUMBERS.test(one.text) &&
+        one.size === first.size &&
+        one.baseline === first.baseline &&
+        Math.max(one.left - last.right, last.left - one.right) < one.size * 0.5;
+      while (isNext(clusters[to], clusters[to - 1])) to++;
+      const moved = lines.slice(from, to).find((one, at) => one !== clusters[from + at]);
+      if (moved !== undefined)
+        for (let at = from; at < to; at++) {
+          const own = lines[at];
+          if (own !== undefined) out[at] = { ...own, baseline: moved.baseline };
+        }
+    }
+    from = to;
+  }
+  return out;
+}
+const IN_NUMBERS = /^[\p{Nd}\s,،;؛\-–]$/u;
 
 const topOf = (row: Row) => Math.min(...row.flat().map(({ top }) => top));
 export function edgeAt(top: number, [, from, , to]: Box): 'header' | 'footer' | undefined {

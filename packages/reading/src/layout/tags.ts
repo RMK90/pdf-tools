@@ -102,7 +102,10 @@ export function fromTags(
       const last = rows.at(-1);
       const shared =
         last === undefined ? 0 : Math.min(last.box[3], box[3]) - Math.max(last.box[1], box[1]);
-      if (last !== undefined && shared > (box[3] - box[1]) * 0.6) {
+      // A raised number is lower than its line, and can come before the rest of it.
+      const isNumber = last?.clusters.every(({ text }) => /^[\p{Nd}\s,،]+$/u.test(text)) === true;
+      const height = Math.min(heightOf(box), isNumber ? heightOf(last.box) : Infinity);
+      if (last !== undefined && shared > height * 0.6) {
         last.clusters.push(...own);
         last.box = around([last.box, box]);
       } else rows.push({ box, clusters: own });
@@ -305,6 +308,8 @@ export function fromTags(
     turned: [...turned.keys()].filter((one) => !besides.has(one)),
   };
 }
+
+const heightOf = ([, top, , bottom]: Box): number => bottom - top;
 
 const boxesIn = (tag: Tag): Box[] =>
   tag.children.flatMap((child) =>

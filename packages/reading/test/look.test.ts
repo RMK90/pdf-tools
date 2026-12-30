@@ -393,6 +393,40 @@ describe('tags', () => {
   ];
   const tag = (name: string, ...children: Tag['children']): Tag => ({ name, children });
 
+  test('several raised numbers after a word all stand on its line', () => {
+    // As in "142,143,144,145": only the first is right beside the word. Raised by more than a third of the size.
+    const raised = line('142,143,144,145', 212, 40, false, { size: 6, baseline: 218 });
+    const own = [...line('aaaa', 214), ...raised, ...line('bbbb cccc dddd eeee', 214, 130)];
+    const tags = tag('Document', tag('P', place(own)));
+    const [first, ...others] = only(blocksOf(read(page(own, [], { tags }))), 'paragraph');
+    expect(others).toEqual([]);
+    expect(first?.layout?.lines).toBe(1);
+    expect(first?.runs.filter(({ rise }) => rise === 4).map(({ text }) => text.trim())).toEqual([
+      '142,143,144,145',
+    ]);
+  });
+
+  test('a raised number that the tags give before its line is on that line', () => {
+    const [above, own] = [line('aaaa bbbb', 200), line('cccc', 214)];
+    const number = line('97', 211.5, 40, false, { size: 6, baseline: 217 });
+    // The boxes of the tags are higher than the letters, and that of the number is lower than its line.
+    const high = (letters: readonly StyledLetter[], by: number): Box => {
+      const [left, top, right, bottom] = place(letters);
+      return [left, top - by, right, bottom + by];
+    };
+    const tags = tag(
+      'Document',
+      tag('P', high(above, 2.5), tag('Span', high(number, 1)), high(own, 2.5)),
+    );
+    const [first, ...others] = only(
+      blocksOf(read(page([...above, ...number, ...own], [], { tags }))),
+      'paragraph',
+    );
+    expect(others).toEqual([]);
+    expect(first?.layout?.lines).toBe(2);
+    expect(textOfBlock(first as Block)).toBe('aaaa bbbb cccc97');
+  });
+
   test('a table of one column without lines and shade is only the texts in it', () => {
     const [above, own, more] = [line('kkkk llll', 300), line('mmmm nnnn', 320), line('oooo', 340)];
     const row = (...texts: (readonly StyledLetter[])[]) =>
