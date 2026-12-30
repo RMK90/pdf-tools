@@ -1,6 +1,6 @@
 import { strFromU8 } from 'fflate';
 import { tokensOf } from '../../docx/read/tags.ts';
-import { xmlInFile, type XmlFiles } from '../../docx/read/unzip.ts';
+import { xmlIn, type XmlFiles } from '../../docx/read/unzip.ts';
 
 /** What a program that opens the file finds in a cell. */
 export type ReadCell =
@@ -20,8 +20,12 @@ export interface ReadSheet {
   readonly merged: readonly string[];
 }
 
-/** The sheets of an Excel file, in their order. This shares no code with what wrote it. */
-export const readXlsx = async (file: Blob): Promise<ReadSheet[]> => sheetsIn(await xmlInFile(file));
+/**
+ * The sheets of an Excel file, in their order. This shares no code with what wrote it. The file is read at
+ * once: WebKit fetches each part of a blob over the thread of the page, and there is one for every sheet.
+ */
+export const readXlsx = async (file: Blob): Promise<ReadSheet[]> =>
+  sheetsIn(xmlIn(new Uint8Array(await file.arrayBuffer())));
 
 function sheetsIn(files: XmlFiles): ReadSheet[] {
   const textIn = (name: string) => strFromU8(files[name] ?? new Uint8Array());
