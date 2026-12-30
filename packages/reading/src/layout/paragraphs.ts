@@ -13,6 +13,7 @@ import {
   type Line,
 } from './lines.ts';
 import { around, boxOf, mostCommon } from './parts.ts';
+import { isPartedAt } from './parted.ts';
 import { isPlacedText } from './runs.ts';
 import type { Box } from '../letter.ts';
 
@@ -177,6 +178,7 @@ function belongs(
   // With the layout every line of a title keeps its look, and so is a paragraph of its own.
   if ((isShort || isCentred(line)) && hasOtherLook(line, last)) return false;
   if (isCentred(line) && (isCentred(last) || !isShort)) return true;
+  if (isPartedAt(endOfText(last), textIn(firstWord(line)))) return true;
   const shift = startOf(line) - startOf(last);
   // The second line of an item stands under its text. The second of a paragraph may come out again.
   const isShifted = isFirst

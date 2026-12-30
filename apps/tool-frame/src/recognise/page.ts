@@ -34,11 +34,12 @@ export function recognisedPage(raw: readonly RawLine[], facts: PageFacts): Recog
   const lines = raw.flatMap((line): RecognisedLine[] => {
     const direction = line.isLtr ? 'ltr' : 'rtl';
     const words = line.words.flatMap(({ text, confidence, bbox }): RecognisedWord[] => {
-      const typed = line.isLtr ? typedText(text) : asInArabic(typedText(text));
+      const own = facts.language === 'es' ? withSpanishDots(typedText(text)) : typedText(text);
+      const typed = line.isLtr ? own : asInArabic(own);
       if (typed === '') return [];
       const box: Box = [bbox.x0 * across, bbox.y0 * down, bbox.x1 * across, bbox.y1 * down];
-      const own = directionOf(typed) ?? direction;
-      return [{ text: typed, box, direction: own, confidence: clamp(confidence / 100, 0, 1) }];
+      const runs = directionOf(typed) ?? direction;
+      return [{ text: typed, box, direction: runs, confidence: clamp(confidence / 100, 0, 1) }];
     });
     const [first] = words;
     if (first === undefined) return [];
@@ -67,6 +68,15 @@ export const typedText = (text: string): string =>
     .replaceAll(DIRECTION_SIGNS, '')
     .replaceAll(SHAPES, (shapes) => shapes.normalize('NFKC'))
     .replaceAll(/\s+/gu, '');
+
+/**
+ * The Spanish data often reads the ü of "antigüedad" as ú, ii or ti, or loses the dots. No Spanish word has
+ * "gúe", "giie", "gtie", "giedad" or "guedad", so nothing else is meant. See docs/studies/five-languages.md.
+ */
+const withSpanishDots = (text: string): string =>
+  text
+    .replaceAll(/(?<=g)(?:ú|[it]i)(?=[eiéí])|(?<=g)[iu](?=edad)/gu, 'ü')
+    .replaceAll(/(?<=G)(?:Ú|[IT]I)(?=[EIÉÍ])|(?<=G)[IU](?=EDAD)/gu, 'Ü');
 
 /** A word of an Arabic line. One in Latin letters came as it is read, from the left. */
 const asInArabic = (text: string): string =>

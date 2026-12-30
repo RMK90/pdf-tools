@@ -5,6 +5,7 @@ import { isInNumber } from '../order.ts';
 import { kindOf } from '../script.ts';
 import { isInk, styleOf, type Line } from './lines.ts';
 import { sizeKey } from './parts.ts';
+import { isHyphen, jointOf } from './parted.ts';
 
 interface Sign {
   readonly text: string;
@@ -70,7 +71,7 @@ export function textOfLines(lines: readonly Line[], base: Direction, leave = 0):
       });
   };
   for (const [at, line] of lines.entries()) {
-    if (at > 0 && !joinsWord(signs, line, isPlaced)) space(' ');
+    if (at > 0 && !joinsWord(signs, line)) space(' ');
     const start = signs.length;
     for (const [nth, { letters }] of line.cells.entries()) {
       if (nth > 0) space(line.hasTabs === true || (isPlaced && lines.length === 1) ? '\t' : ' ');
@@ -219,19 +220,25 @@ function tabsIn(signs: readonly Sign[]): PlacedTab[] {
   });
 }
 
-/**
- * A word that is parted at the end of a line, in Latin letters only: Arabic is never parted. With the layout a
- * hyphen stays that shows only at the end of a line, so that lines can end where they did.
- */
-function joinsWord(signs: Sign[], next: Line, isPlaced: boolean): boolean {
-  const [before, hyphen] = [signs.at(-2), signs.at(-1)];
-  const [first] = next.cells[0]?.letters ?? [];
-  if (hyphen?.text !== '-' && hyphen?.text !== '\u2010') return false;
-  if (!/\p{Ll}$/u.test(before?.text ?? '') || !/^\p{Ll}/u.test(first?.text ?? '')) return false;
+/** A word that is parted at the end of a line, in Latin letters only: Arabic is never parted. */
+function joinsWord(signs: Sign[], next: Line): boolean {
+  const [before, hyphen] = [signs.at(-2), signs.at(-1)?.text];
+  if (before === undefined || !isHyphen(hyphen)) return false;
+  const textOf = (letters: readonly { readonly text: string }[]) =>
+    letters.map(({ text }) => text).join('');
+  const last = signs.slice(-LONGEST, -1);
+  const joint = jointOf(
+    textOf(last),
+    textOf(next.cells[0]?.letters.slice(0, LONGEST) ?? []),
+    hyphen,
+  );
+  if (joint === undefined) return false;
   signs.pop();
-  if (isPlaced) signs.push({ ...hyphen, text: '\u00AD' });
+  if (joint !== '') signs.push({ ...before, text: joint });
   return true;
 }
+/** No word has more letters. */
+const LONGEST = 60;
 
 /** Numbers and signs go with the letters around them, or else with the paragraph. */
 function giveDirections(signs: readonly Sign[], base: Direction): void {

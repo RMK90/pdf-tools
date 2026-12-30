@@ -43,6 +43,8 @@ A line of one short word, such as «نقص.» at the end of a paragraph, is foun
 
 A page on its head gives words too, all of them nonsense, and the engine is unsure of them. It is as unsure of a page with every vowel mark, which is why such pages gave "No text was found" until S42. So where it is unsure, `upright.ts` reads a small square from the middle of the text twice, as it is and on its head. An Arabic page is read if the engine is clearly surer of the square as it is. Every other unsure page is given up, and `nothing` in the contract says why: `turned` if it is surer of the square on its head, `other-letters` if the French data reads Latin words there. It is missing where neither shows. A page without a single word is tried on its two sides as well.
 
+**The ü of Spanish** comes as ú, ii or ti, or without its dots, in words such as "antigüedad". `withSpanishDots` in `page.ts` puts it back where no Spanish word has the other letters. Counts for five languages: `docs/studies/five-languages.md`.
+
 ## Many pages
 
 - Pages are drawn, read and forgotten one by one, one for each reader. Memory does not grow with the file.
