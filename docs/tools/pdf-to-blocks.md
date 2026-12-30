@@ -68,6 +68,8 @@ Built in S42 for a Word file that looks like its PDF. `documentBlocks` gives it 
 - A shade below a photo is no shade of the text on the photo.
 - The scan behind a text layer that nobody sees is not given as a picture behind the text.
 
+Counted in S42 over 67 files with 4,772 pages (`reader.ts <folder> --layout`): `blocksProblems` finds nothing, 27 letters are missing and 20 are too many of 10,290,462, headers and footers included, as many as without the layout. Of 155,834 texts in 1,464 tables, 4,312 stand more than 4 points outside of their own cell; more than half of those are in two files of statistics from Jordan.
+
 What it cannot do:
 
 - Charts and drawings made of lines are lost, as without the layout. Dashed lines come as such only around cells.
