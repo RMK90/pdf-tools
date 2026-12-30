@@ -15,6 +15,8 @@ export interface DrawnLine {
 interface Fill {
   readonly box: Box;
   readonly colour: string;
+  /** Pictures that are drawn over it later. */
+  readonly covers: readonly Box[];
 }
 /** The side of a line or of a shade, along which a row or a column can end. */
 export interface Edge {
@@ -33,6 +35,8 @@ const THIN_LINE = 6;
 const USUAL = 0.5;
 export const WHITE = 'ffffff';
 
+const isIn = ([left, top, right, bottom]: Box, x: number, y: number) =>
+  x >= left && x <= right && y >= top && y <= bottom;
 const isWhite = (colour: string) =>
   [0, 2, 4].every((at) => Number.parseInt(colour.slice(at, at + 2), 16) > 250);
 
@@ -43,8 +47,8 @@ export class Ground {
   readonly #used = new Set<DrawnLine>();
   readonly #tables: Box[] = [];
 
-  constructor(shapes: readonly Shape[]) {
-    for (const [at, { box, colour, isLine, isRectangle }] of shapes.entries()) {
+  constructor(shapes: readonly Shape[], pictures: readonly Box[] = []) {
+    for (const [at, { box, colour, isLine, isRectangle, picturesBefore }] of shapes.entries()) {
       const [left, top, right, bottom] = box;
       const [width, height] = [right - left, bottom - top];
       const thin = isLine ? THIN_LINE : THIN;
@@ -59,7 +63,7 @@ export class Ground {
           width: Math.max(own, 0.25),
           colour,
         });
-      } else if (!isLine) this.fills.push({ box, colour });
+      } else if (!isLine) this.fills.push({ box, colour, covers: pictures.slice(picturesBefore) });
       else if (isRectangle) {
         // Where the same box was filled before, that shows how wide the line is.
         const inner = shapes[at - 1];
@@ -86,10 +90,9 @@ export class Ground {
     for (const across of [0.08, 0.3, 0.5, 0.7, 0.92])
       for (const down of [0.2, 0.5, 0.8]) {
         const [x, y] = [left + (right - left) * across, top + (bottom - top) * down];
-        const own = over.findLast(
-          ({ box }) => x >= box[0] && x <= box[2] && y >= box[1] && y <= box[3],
-        )?.colour;
-        const colour = own === undefined || isWhite(own) ? undefined : own;
+        const own = over.findLast(({ box }) => isIn(box, x, y));
+        const seen = own?.covers.some((cover) => isIn(cover, x, y)) === true ? undefined : own;
+        const colour = seen === undefined || isWhite(seen.colour) ? undefined : seen.colour;
         counts.set(colour, (counts.get(colour) ?? 0) + 1);
       }
     return [...counts].toSorted(([, a], [, b]) => b - a)[0]?.[0];
@@ -98,10 +101,9 @@ export class Ground {
   /** The shade that a text stands on. */
   shadeUnder([left, top, right, bottom]: Box): Fill | undefined {
     const [x, y] = [(left + right) / 2, (top + bottom) / 2];
-    const own = this.fills.findLast(
-      ({ box }) => x >= box[0] && x <= box[2] && y >= box[1] && y <= box[3],
-    );
-    return own === undefined || isWhite(own.colour) ? undefined : own;
+    const own = this.fills.findLast(({ box }) => isIn(box, x, y));
+    const isCovered = own?.covers.some((cover) => isIn(cover, x, y)) === true;
+    return own === undefined || isCovered || isWhite(own.colour) ? undefined : own;
   }
 
   /** The line along the side of a cell, if it is drawn along most of it. */

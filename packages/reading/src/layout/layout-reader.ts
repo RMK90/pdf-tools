@@ -1,10 +1,10 @@
-import { blocksOfColumns, placedApart, withLastLines } from './at-columns.ts';
+import { blocksOfColumns, linedAgain, placedApart, withLastLines } from './at-columns.ts';
 import { forLayout } from './for-layout.ts';
 import { drawnAgain, drawnAtEdges, edgesAndBody, furnitureHere, trueEdges } from './furniture.ts';
 import { Ground } from './ground.ts';
 import { withLooks } from './looks.ts';
 import { orderlyRead } from './orderly.ts';
-import type { Shape } from './parts.ts';
+import type { PlacedPicture, Shape } from './parts.ts';
 import { withLayout } from './with-layout.ts';
 
 /**
@@ -12,13 +12,18 @@ import { withLayout } from './with-layout.ts';
  * itself, so that a build without the layout does not hold its code.
  */
 export const layoutReader = {
-  groundOf: (shapes: readonly Shape[]): Ground => new Ground(shapes),
+  groundOf: (shapes: readonly Shape[], pictures: readonly PlacedPicture[]): Ground =>
+    new Ground(
+      shapes,
+      pictures.map(({ box }) => box),
+    ),
   blocksOfColumns,
   drawnAgain,
   drawnAtEdges,
   edgesAndBody,
   forLayout,
   furnitureHere,
+  linedAgain,
   orderlyRead,
   placedApart,
   trueEdges,

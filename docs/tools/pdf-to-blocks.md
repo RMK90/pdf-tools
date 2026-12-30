@@ -56,6 +56,7 @@ Built in S42 for a Word file that looks like its PDF. `documentBlocks` gives it 
 - A paragraph that goes on in the next column is two, and the second one has `continues`. A word that was parted at the end of a line keeps a soft hyphen there (U+00AD).
 - A page whose text runs up or down is turned, with width and height changed over. Its pictures say how far they have to be turned (`turn`).
 - **Tags that lie over each other give way to the places** (`orderly.ts`). Some files put the words of a whole chart into one paragraph, or the end of one line into the next, and nothing could be written at such a place. Where three texts or more, and more than one in seven, begin above the end of the one before, the page is read by its places, if that is at least twice as good and loses no table.
+- **Columns stand where most of their lines begin and end** (`at-columns.ts`), and as wide on every page of one pattern. A table or a heading over two of them does not widen one. Tags that go down a page several times side by side are columns too, as in an index.
 - The scan behind a text layer that nobody sees is not given as a picture behind the text.
 
 What it cannot do:

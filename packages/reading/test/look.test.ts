@@ -146,6 +146,22 @@ describe('a paragraph', () => {
     expect(only(blocksOf(read(page(letters, [box(false), box(true)]))), 'rule')).toEqual([]);
   });
 
+  test('a shade below a photo is none of the text on the photo', () => {
+    const letters = [...body(200), ...line('kkkk llll', 300, 0, false, { colour: 'ffffff' })];
+    const box: Box = [0, 290, 400, 320];
+    const photo = { picture: 0, box };
+    const below = page(letters, [shade(box, '224466')], { pictures: [photo] });
+    const above = page(letters, [{ ...shade(box, '224466'), picturesBefore: 1 }], {
+      pictures: [photo],
+    });
+    const fills = [below, above].map((own) => {
+      const last = blocksOf(read(own)).findLast(({ kind }) => kind !== 'picture');
+      return last !== undefined && 'layout' in last ? last.layout : {};
+    });
+    expect(fills[0]).not.toHaveProperty('fill');
+    expect(fills[1]).toMatchObject({ fill: '224466' });
+  });
+
   test('the shade behind it is its own', () => {
     const letters = [...body(200), ...line('kkkk llll', 300, 0, false, { colour: 'ffffff' })];
     const last = blocksOf(read(page(letters, [shade([0, 290, 400, 320], '224466')]))).at(-1);
@@ -311,6 +327,53 @@ describe('tags', () => {
     expect(document.pages[0]?.source).toBe('places');
   });
 
+  test('that go down the page three times side by side are columns, as in an index', () => {
+    // Its entries reach so far that no room is left all the way down, which is what the places go by.
+    const column = (from: number) =>
+      Array.from({ length: 9 }, (_, at) =>
+        line(at % 3 === 1 ? 'aaaa bbbb cccc' : 'aaaa 12', 230 + at * 12, from),
+      );
+    const title = line('dddd eeee ffff gggg hhhh iiii jjjj kkkk llll', 200);
+    const wide = line('mmmm nnnn oooo pppp qqqq rrrr ssss tttt uuuu', 360);
+    const columns = [0, 142, 284].map(column);
+    const tags = tag(
+      'Document',
+      ...[title, ...columns.flat(), wide].map((letters) => tag('P', place(letters))),
+    );
+    const letters = [...title, ...columns.flat(2), ...wide];
+    const [own] = read(page(letters, [], { tags })).pages;
+    expect(own?.source).toBe('tags');
+    expect(own?.sections.map((section) => section.columns)).toEqual([1, 3, 1]);
+    expect(own?.sections[1]?.places?.map(([left]) => left)).toEqual([0, 142, 284]);
+    expect(own?.sections.map(({ blocks }) => blocks.length)).toEqual([1, 27, 1]);
+  });
+
+  test('a text whose tags put the foot of the page to its end is parted there', () => {
+    const own = [wide(200), wide(214), line('iiii.', 228)];
+    const foot = line('kkkk llll', 700);
+    const tags = tag('Document', tag('P', ...[...own, foot].map(place)));
+    const document = read(page([...own, foot].flat(), [], { tags }));
+    const last = blocksOf(document).at(-1);
+    expect(last === undefined ? '' : textOfBlock(last)).toBe('kkkk llll');
+    // It is another text, and does not go on from the one above.
+    expect(last).not.toHaveProperty('continues');
+  });
+
+  test('a text of the second column with the foot of the page is parted there too', () => {
+    const column = (from: number, count: number) =>
+      Array.from({ length: count }, (_, at) => line('aaaa bbbb cccc', 200 + at * 14, from));
+    const [left, right] = [column(0, 8), column(250, 7)];
+    const foot = line('kkkk llll', 200 + 9 * 14, 0);
+    const tags = tag(
+      'Document',
+      tag('P', ...left.map(place)),
+      tag('P', ...[...right, foot].map(place)),
+    );
+    const document = read(page([...left, ...right, foot].flat(), [], { tags }));
+    const last = blocksOf(document).at(-1);
+    expect(last === undefined ? '' : textOfBlock(last)).toBe('kkkk llll');
+  });
+
   test('are used where they stand below each other', () => {
     const [one, other] = [body(200), body(300)];
     const tags = tag('Document', tag('P', place(one)), tag('H2', place(other)));
@@ -335,6 +398,20 @@ describe('columns', () => {
         [250, 440],
       ]),
     );
+  });
+
+  test('a large heading in one does not draw two lines of the next into one', () => {
+    const column = (from: number, sign: string) =>
+      Array.from({ length: 12 }, (_, at) =>
+        line(`${sign}${String(at % 10)}aa bbbb cccc dddd`, 200 + at * 10, from),
+      );
+    const left = column(0, 'l').filter((_, at) => at < 4 || at > 6);
+    const heading = line('gggg hhhh', 241, 0, false, { size: 15 });
+    const letters = [...left.flat(), ...heading, ...column(250, 'r').flat()];
+    const text = blocksOf(read(page(letters)))
+      .map(textOfBlock)
+      .join(' ');
+    for (let at = 0; at < 10; at++) expect(text).toContain(`r${String(at)}aa bbbb cccc dddd`);
   });
 
   test('say where they stand, and a text that goes on in the next one is parted', () => {

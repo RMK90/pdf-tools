@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { columnsApart } from '../src/layout/at-columns.ts';
+import { columnsApart, partedAtTops } from '../src/layout/at-columns.ts';
+import type { Line } from '../src/layout/lines.ts';
 import type { Box } from './pages.ts';
 
 const rows = (count: number, left: number, right: number): Box[] =>
@@ -49,4 +50,35 @@ test('lines of a table that reach into the next column do not make one wider', (
     [40, 180],
     [200, 340],
   ]);
+});
+
+test('a table in a column makes it as wide as its last cells', () => {
+  const lines = [
+    ...rows(20, 40, 180),
+    ...rows(20, 200, 260),
+    ...rows(20, 290, 340),
+    ...rows(25, 360, 498),
+  ];
+  expect(columnsApart(lines, 3, false).map(([left, , right]) => [left, right])).toEqual([
+    [40, 180],
+    [200, 340],
+    [360, 498],
+  ]);
+});
+
+test('a line that begins far outside the column of its text is another text', () => {
+  const at = (baseline: number, left: number, right = left + 250): Line => ({
+    cells: [],
+    box: [left, baseline - 7, right, baseline],
+    isRtl: false,
+    size: 9,
+    baseline,
+    isBold: false,
+  });
+  const text = [at(717, 325), at(727, 315)];
+  expect(partedAtTops([...text, at(759, 42, 570)]).map(({ length }) => length)).toEqual([2, 1]);
+  // A first line can be far in, and the next begins at the margin.
+  expect(partedAtTops([at(717, 400), at(727, 315)])).toHaveLength(1);
+  // The last line of a text over two columns stands right below the others.
+  expect(partedAtTops([...text, at(737, 42)])).toHaveLength(1);
 });

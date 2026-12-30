@@ -1,4 +1,4 @@
-import type { Row } from '../lines.ts';
+import { rowsOf, type Row } from '../lines.ts';
 import { blockOf, type LooseBlock } from './blocks.ts';
 import type { Box } from '../letter.ts';
 import type { Edges, TextDraft } from './drafts.ts';
@@ -47,9 +47,27 @@ export function withLastLines(regions: readonly Region[]): Region[] {
   return out;
 }
 
+/**
+ * A large heading in one column can draw two lines of the next onto its own. Once the columns are known, each
+ * finds its lines among its own letters alone. What stands in for a table or a picture has no size.
+ */
+export function linedAgain(regions: readonly Region[]): Region[] {
+  return regions.map((region) => {
+    if (region.count < 2) return region;
+    const columns = region.columns.map((rows) => {
+      const isObject = (row: Row) => row[0]?.[0]?.size === 0;
+      const text = rowsOf(rows.filter((row) => !isObject(row)).flat(2));
+      const at = (row: Row) => row[0]?.[0]?.baseline ?? 0;
+      return [...text, ...rows.filter(isObject)].sort((a, b) => at(a) - at(b));
+    });
+    return { ...region, columns };
+  });
+}
+
 /** With the layout, a text that goes on in the next column is parted there, as at the end of a page. */
 export function blocksOfColumns(draft: TextDraft): LooseBlock[] {
-  return partedAtTops(draft.lines).flatMap((lines, at): LooseBlock[] => {
+  const parts = partedAtTops(draft.lines);
+  return parts.flatMap((lines, at): LooseBlock[] => {
     const { kind, isFull, edges } = draft;
     const block = blockOf(
       at === 0
@@ -57,19 +75,35 @@ export function blocksOfColumns(draft: TextDraft): LooseBlock[] {
         : { kind, isFull, lines, says: 'paragraph', ...(edges === undefined ? {} : { edges }) },
     );
     if (block === undefined) return [];
-    return [at > 0 && block.kind === 'paragraph' ? { ...block, continues: true } : block];
+    // What stands far below is another text. Only one that goes up again goes on.
+    const isNext = at > 0 && (lines[0]?.baseline ?? 0) < (parts[at - 1]?.at(-1)?.baseline ?? 0);
+    return [isNext && block.kind === 'paragraph' ? { ...block, continues: true } : block];
   });
 }
 
-/** The lines of a text in pieces that go down the page only. */
+/** Tags can put the foot of a page to the end of a text far above it: so many times as far as its lines. */
+const FAR = 4;
+/** Less far, but so many letters outside of its column. */
+const LOW = 2;
+const OUTSIDE = 8;
+
+/** The lines of a text in pieces that go down the page only, and leave no large part of it out. */
 export function partedAtTops(lines: readonly Line[]): Line[][] {
   const parts: Line[][] = [];
   for (const [at, line] of lines.entries()) {
     const last = lines[at - 1];
-    if (last === undefined || line.baseline < last.baseline - 1) parts.push([line]);
+    if (last === undefined || isApart(line, last, parts.at(-1) ?? [])) parts.push([line]);
     else parts.at(-1)?.push(line);
   }
   return parts;
+}
+
+function isApart(line: Line, last: Line, part: readonly Line[]): boolean {
+  const step = line.baseline - last.baseline;
+  const size = Math.max(last.size, line.size);
+  const beginOf = ({ box, isRtl }: Line) => (isRtl ? -box[2] : box[0]);
+  const out = Math.min(...part.map(beginOf)) - beginOf(line);
+  return step < -1 || step > size * FAR || (step > size * LOW && out > size * OUTSIDE);
 }
 
 /** In points: lines that begin at one place, and how little two columns may share. */
@@ -114,8 +148,15 @@ export function columnsApart(lines: readonly Box[], count: number, isRtl: boolea
     rest = rest.filter((one) => found.every((other) => one[0] > other[1] || one[1] < other[0]));
   }
   found.sort((a, b) => a[0] - b[0]);
+  // A table in a column has cells that begin further in, and reach further out than its lines.
+  const whole = found.map(([start, end], at): Edges => {
+    const next = found[at + 1]?.[0] ?? Infinity;
+    const inside = all.filter((one) => one[0] > start - BEGIN && one[1] < next);
+    const ends = inside.map((one) => one[1]).toSorted((a, b) => b - a);
+    return [start, Math.max(end, ends[Math.floor(ends.length / 10)] ?? end)];
+  });
   const [, top, , bottom] = around(lines);
-  return found.map(([start, end]) =>
+  return whole.map(([start, end]) =>
     isRtl ? [-end, top, -start, bottom] : [start, top, end, bottom],
   );
 }
