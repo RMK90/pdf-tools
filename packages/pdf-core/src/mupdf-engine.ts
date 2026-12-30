@@ -200,6 +200,8 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
       guard(() => part('stillUnreadable')(mupdf, inputOf(id).open, pages, onProgress)),
     toWord: (id, recognised, onProgress) =>
       guardAsync(() => part('toWord')(mupdf, inputOf(id).open, recognised, onProgress)),
+    toWordWithLayout: (id, recognised, onProgress) =>
+      guardAsync(() => part('toWordWithLayout')(mupdf, inputOf(id).open, recognised, onProgress)),
     lookForTables: (id, time, onProgress) => guard(() => readingOf(id).look(time, onProgress)),
     toExcel: (id, wish, onProgress) => guardAsync(() => readingOf(id).write(wish, onProgress)),
     repair: (id, onProgress) =>

@@ -24,7 +24,8 @@ import { alike, kinds, meanOf, missing, pagesOf, type Alike } from './alike.ts';
  *
  * The folder keeps the Word files, the PDFs and "alike.json". "--made" takes the made files alone, in 15 seconds.
  * All public files take six minutes and a half. "--sample" takes every third of them under 2 MB, for the time of work. "--again" only
- * prints what the folder holds.
+ * prints what the folder holds, and "--measure" compares its files again. "--text" writes the text alone,
+ * without the layout.
  */
 const files = process.env.PUBLIC_FILES ?? path.resolve(import.meta.dirname, '../../public-files');
 const flag = (name: string) =>
@@ -54,7 +55,8 @@ const sourceOf = ({ name, isMade }: Pick<Source, 'name' | 'isMade'>): Uint8Array
 
 async function convert(source: Source, folder: string): Promise<boolean> {
   const engine = createMupdfEngine();
-  const made = await engine.toWord(engine.open(bytesSource(sourceOf(source))));
+  const id = engine.open(bytesSource(sourceOf(source)));
+  const made = await (has('text') ? engine.toWord(id) : engine.toWordWithLayout(id));
   if (made.outcome !== 'done') return false;
   const bytes = new Uint8Array(await made.file.arrayBuffer());
   writeFileSync(path.join(folder, 'docx', `${source.name}.docx`), bytes);
@@ -86,7 +88,13 @@ function inProcess<T>(step: string, source: Source, folder: string): Promise<T |
       process.execPath,
       [
         '--disable-warning=ExperimentalWarning',
-        ...[import.meta.filename, folder, `--step=${step}`, `--one=${JSON.stringify(source)}`],
+        ...[
+          import.meta.filename,
+          folder,
+          `--step=${step}`,
+          `--one=${JSON.stringify(source)}`,
+          ...(has('text') ? ['--text'] : []),
+        ],
       ],
       { stdio: ['ignore', 'pipe', 'inherit'] },
     );
@@ -211,14 +219,16 @@ else {
     .filter(({ name }) => name.includes(match))
     .filter(({ size }, at) => !has('sample') || size === 1 || (at % 3 === 0 && size < 2 ** 21));
   // Those of an earlier run in the same folder would be taken for new ones.
-  for (const part of ['docx', 'pdf']) {
+  for (const part of has('measure') ? [] : ['docx', 'pdf']) {
     const own = path.join(folder, part);
     mkdirSync(own, { recursive: true });
     for (const name of readdirSync(own).filter((file) => /\.(docx|pdf)$/.test(file)))
       rmSync(path.join(own, name));
   }
-  await each<boolean>('convert', sources, folder);
-  await exportWithWord(folder);
+  if (!has('measure')) {
+    await each<boolean>('convert', sources, folder);
+    await exportWithWord(folder);
+  }
   const made = sources.filter(({ name }) => existsSync(path.join(folder, 'pdf', `${name}.pdf`)));
   const none = sources.filter((own) => !made.includes(own)).map(({ name }) => name);
   const results = await each<Result>('compare', made, folder);

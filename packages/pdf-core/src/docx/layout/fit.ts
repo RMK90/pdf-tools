@@ -1,0 +1,161 @@
+import type { Run, TabStop } from '@pdf-tools/reading';
+import type { Fonts } from './fonts.ts';
+
+/**
+ * Word breaks lines by its own fonts, which are never quite as wide as those of the PDF. This breaks them
+ * beforehand, with the widths of these fonts, and says how much wider or closer the letters have to stand so
+ * that each line ends where it did (docs/tools/docx.md, "Lines").
+ */
+interface Room {
+  readonly width: number;
+  /** Less room for the first line, or more where it is below 0. */
+  readonly firstLine: number;
+  readonly lines: number;
+  readonly tabs: readonly TabStop[];
+  readonly isJustified: boolean;
+  /** How many letters stand before the end of each line but the last, if the page says it. */
+  readonly ends?: readonly number[] | undefined;
+}
+
+/** Widths are measured, and Word rounds: so much is left over. */
+const SPARE = 1.0005;
+/** In hundredths. Closer or wider than this, letters look like others. */
+const [CLOSEST, WIDEST] = [86, 108];
+/** From 100 outwards, so that the first that fits is the one that changes least. */
+const TRIES = Array.from({ length: 2 * (100 - CLOSEST) + 1 }, (_, at) =>
+  at % 2 === 0 ? 100 - at / 2 : 100 + (at + 1) / 2,
+).filter((one) => one <= WIDEST);
+
+/** In hundredths: 100 where nothing has to change. */
+export function fitOf(runs: readonly Run[], room: Room, fonts: Fonts): number {
+  if (room.lines <= 0 || room.width <= 0) return 100;
+  if (runs.some(({ text }) => text.includes('\t')))
+    return room.lines === 1 ? fitOfTabs(runs, room, fonts) : 100;
+  const words = wordsOf(runs, fonts);
+  if (room.lines === 1) {
+    const wide = words.reduce(
+      (sum, { width, space }, at) => sum + width + (at < words.length - 1 ? space : 0),
+      0,
+    );
+    const most = room.width - room.firstLine;
+    return wide * SPARE <= most
+      ? 100
+      : Math.max(CLOSEST, Math.floor((most / (wide * SPARE)) * 100));
+  }
+  const wanted = room.ends;
+  let best = { fit: 100, wrong: Infinity };
+  for (const fit of TRIES) {
+    const ends = endsOf(words, (fit / 100) * SPARE, room);
+    // A line too many moves everything below it.
+    const more = Math.abs(ends.length + 1 - room.lines) * 10;
+    const others =
+      wanted === undefined
+        ? 0
+        : wanted.filter((end) => !ends.some((own) => Math.abs(own - end) <= 1)).length;
+    const wrong = more + others;
+    if (wrong < best.wrong) best = { fit, wrong };
+    if (wrong === 0) break;
+  }
+  return best.wrong >= 10 && wanted === undefined ? 100 : best.fit;
+}
+
+interface Word {
+  readonly width: number;
+  /** Of the space after it, which may hang over the end of a line. */
+  readonly space: number;
+  /** Letters of the text up to its end, with the space. */
+  readonly end: number;
+}
+
+/** What Word keeps together: up to a space, and up to a hyphen inside a word. */
+function wordsOf(runs: readonly Run[], fonts: Fonts): Word[] {
+  const words: { width: number; space: number; end: number }[] = [];
+  let isOpen = false;
+  let end = 0;
+  const parts = /[ \r\n]+|[^ \r\n\u2013\u00AD-]*[\u2013\u00AD-]|[^ \r\n\u2013\u00AD-]+/g;
+  for (const run of runs)
+    for (const [part] of run.text.matchAll(parts)) {
+      end += part.length;
+      const last = words.at(-1);
+      if (/^\s/.test(part)) {
+        if (last !== undefined) {
+          last.space += fonts.widthOf(run, ' ');
+          last.end = end;
+        }
+        isOpen = false;
+        continue;
+      }
+      const width = fonts.widthOf(run, part);
+      if (isOpen && last !== undefined) {
+        last.width += width;
+        last.end = end;
+      } else words.push({ width, space: 0, end });
+      isOpen = !/[\u2013\u00AD-]$/.test(part);
+    }
+  return words;
+}
+
+/**
+ * Where Word ends the lines but the last. In a justified text it takes one more word by making the spaces
+ * narrower, by a quarter at most, and only by less than half of what they would grow without it (measured).
+ */
+function endsOf(words: readonly Word[], fit: number, room: Room): number[] {
+  const ends: number[] = [];
+  let [left, spaces, gaps] = [room.width - room.firstLine, 0, 0];
+  let last: Word | undefined;
+  const nextLine = (end: number) => {
+    ends.push(end);
+    [left, spaces, gaps] = [room.width, 0, 0];
+    last = undefined;
+  };
+  for (const { width, space, end } of words) {
+    const own = width * fit;
+    const before = (last?.space ?? 0) * fit;
+    const over = own + before - left;
+    if (last !== undefined && over > 0) {
+      const isTaken =
+        room.isJustified &&
+        over <= (spaces + before) / 4 &&
+        2 * (over / (gaps + 1)) <= left / Math.max(gaps, 1);
+      if (!isTaken) nextLine(last.end);
+    }
+    if (last !== undefined) {
+      left -= before;
+      spaces += before;
+      gaps++;
+    }
+    left -= own;
+    last = { width, space, end };
+    // A word that is longer than a line goes on in the next one.
+    for (; left < 0 && own > room.width; left += room.width) ends.push(end);
+  }
+  return ends;
+}
+
+/** Text between tabs has to end before the next one stands. */
+function fitOfTabs(runs: readonly Run[], { width, firstLine, tabs }: Room, fonts: Fonts): number {
+  const parts = [0];
+  for (const run of runs)
+    for (const [at, text] of run.text.split('\t').entries()) {
+      if (at > 0) parts.push(0);
+      parts[parts.length - 1] = (parts.at(-1) ?? 0) + fonts.widthOf(run, text);
+    }
+  let fit = 1;
+  let end = firstLine;
+  for (const [at, wide] of parts.entries()) {
+    const tab = tabs[at - 1];
+    const next = tabs[at];
+    const from = tab === undefined ? firstLine : tab.at;
+    const align = tab?.align ?? 'start';
+    const until = next === undefined ? width : next.at;
+    const room =
+      align === 'start'
+        ? until - from
+        : align === 'end'
+          ? from - end
+          : 2 * Math.min(from - end, until - from);
+    if (wide > 0 && room > 0) fit = Math.min(fit, room / (wide * SPARE));
+    end = from + (align === 'start' ? wide : align === 'center' ? wide / 2 : 0);
+  }
+  return Math.max(CLOSEST, Math.floor(fit * 100));
+}

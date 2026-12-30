@@ -2,6 +2,7 @@ import type * as mupdf from 'mupdf';
 import {
   partsOfRecognised,
   recognisedProblems,
+  type DocumentBlocks,
   type LeftOut,
   type Letter,
   type PageBlocks,
@@ -19,6 +20,11 @@ import { sumOf } from './write/zip.ts';
 /** Reading the pages takes about this share of the work. Writing and checking are the rest. */
 const READING = 0.95;
 
+/** What keeps the layout of the pages. Apart, since most builds have the text alone ("more-layout.ts"). */
+export interface LayoutKeeper {
+  readonly write: (document: DocumentBlocks, shelf: PictureShelf) => Blob;
+}
+
 /**
  * A Word file of a document, opened again and held against the pages before it is handed over
  * (docs/tools/pdf-to-word.md). Each picture leaves the memory as soon as it is drawn. A page that was read
@@ -29,6 +35,7 @@ export async function toWord(
   open: () => mupdf.PDFDocument,
   recognised: readonly RecognisedPage[] = [],
   onProgress: OnProgress = () => undefined,
+  layout?: LayoutKeeper,
 ): Promise<WordFile> {
   if (recognisedProblems({ languages: ['und'], pages: recognised }).length > 0)
     throw new Error('Not as the contract says');
@@ -61,6 +68,7 @@ export async function toWord(
         );
       },
       recognised: partsOfRecognised([...read.values()]),
+      keepsLayout: layout !== undefined,
       putAside(number, bytes) {
         shelf.set(number, {
           file: new Blob([bytes as Uint8Array<ArrayBuffer>]),
@@ -72,7 +80,7 @@ export async function toWord(
   const { pages } = document;
   if (seen.readable === 0)
     return { outcome: 'nothing', why: seen.scans.length > 0 ? 'pictures' : 'empty' };
-  const file = writeDocxFile(document, shelf);
+  const file = (layout?.write ?? writeDocxFile)(document, shelf);
   const differs = await checkDocxFile(
     file,
     pages.map(({ page, leftOut }) => ({ text: texts[page] ?? '', leftOut })),

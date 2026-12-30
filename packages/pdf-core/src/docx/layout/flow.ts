@@ -1,0 +1,473 @@
+import type {
+  Border,
+  Borders,
+  Box,
+  Direction,
+  Heading,
+  ListItem,
+  Paragraph,
+  PictureBlock,
+  Rule,
+  Run,
+  TextLayout,
+} from '@pdf-tools/reading';
+import { arranged, type Piece } from '../write/runs.ts';
+import type { Lists } from '../write/lists.ts';
+import {
+  escaped,
+  mark,
+  paragraphProperties,
+  twips,
+  type ParagraphProperties,
+} from '../write/xml.ts';
+import { isUpright, type Drawings } from './drawings.ts';
+import { fitOf } from './fit.ts';
+import { byScript, isArabicRun, type Fonts } from './fonts.ts';
+import { runLook, runXml, type Look, type Styles } from './look.ts';
+
+/** What all parts of the file share. */
+export interface Shared {
+  readonly fonts: Fonts;
+  readonly styles: Styles;
+  readonly lists: Lists;
+  readonly drawings: Drawings;
+}
+
+/** A column or a cell, from its left side to its right one: Word's, and the one that the reader measured from. */
+export interface Frame {
+  readonly left: number;
+  readonly right: number;
+  readonly from: number;
+  readonly to: number;
+}
+
+interface ParagraphItem {
+  readonly kind: 'paragraph';
+  readonly properties: { -readonly [Name in keyof ParagraphProperties]: ParagraphProperties[Name] };
+  /** In twips. */
+  before: number;
+  after: number;
+  /** Its height is exact, or "auto" for a picture. */
+  readonly line: string;
+  content: string;
+}
+export interface XmlItem {
+  readonly kind: 'xml';
+  xml: string;
+}
+type Item = ParagraphItem | XmlItem;
+
+/** Where text stands on a known ground, letters keep a light colour. */
+export interface Ground {
+  readonly boxes: readonly Box[];
+}
+export const NO_GROUND: Ground = { boxes: [] };
+
+/** The smallest line that Word draws as given, for a paragraph that is only there to hold something. */
+const TINY = 20;
+/** Less than this at the top of a page nobody sees. */
+const UNSEEN = 1.5;
+
+/**
+ * Paragraphs one below the other, each at the place where the page has it. "y" is where Word is on the page:
+ * the room above a paragraph is what lies between, so that a block that comes out higher moves the next one
+ * only as far as there is no room (docs/tools/docx.md, "Places").
+ */
+export class Flow {
+  readonly #shared: Shared;
+  readonly #items: Item[] = [];
+  y: number;
+  /** Bookmarks for the paragraph that comes next. */
+  marks = '';
+  /** The next paragraph begins a page. */
+  startsPage = false;
+
+  constructor(shared: Shared, y: number) {
+    this.#shared = shared;
+    this.y = y;
+  }
+
+  xml(): string {
+    return this.#items
+      .map((item) => (item.kind === 'xml' ? item.xml : paragraphXml(item)))
+      .join('');
+  }
+
+  get last(): Item | undefined {
+    return this.#items.at(-1);
+  }
+  get count(): number {
+    return this.#items.length;
+  }
+
+  /** What stands at its own place on the page hangs in the first paragraph from "at" on. */
+  hang(xml: string, at: number): void {
+    if (xml === '') return;
+    const first = this.#items.slice(at).find((item) => item.kind === 'paragraph');
+    if (first === undefined) this.tiny(xml);
+    else first.content = xml + first.content;
+  }
+
+  /** The end of a section stands in its last paragraph. */
+  end(sectPr: string): void {
+    const last = this.last?.kind === 'paragraph' ? this.last : this.tiny();
+    last.properties.sectPr = sectPr;
+  }
+
+  add(item: XmlItem): void {
+    this.#items.push(item);
+  }
+
+  /** Room before something that has none of its own: a table. */
+  gap(top: number): void {
+    const room = top - this.y;
+    const { last } = this;
+    if (this.startsPage || last?.kind !== 'paragraph') {
+      if (this.startsPage || last !== undefined || room >= 1) this.#spacer(Math.max(1, room));
+    } else if (room > 0) {
+      last.after += twips(room);
+      this.y += twips(room) / 20;
+    }
+  }
+
+  /** An empty paragraph of this height. */
+  #spacer(room: number): ParagraphItem {
+    const own = this.#push({}, 0, exact(Math.max(TINY, twips(room))), '');
+    this.y += Math.max(TINY, twips(room)) / 20;
+    return own;
+  }
+
+  tiny(content = ''): ParagraphItem {
+    const own = this.#spacer(1);
+    own.content += content;
+    return own;
+  }
+
+  #push(
+    properties: ParagraphProperties,
+    before: number,
+    line: string,
+    content: string,
+  ): ParagraphItem {
+    const pageBreakBefore = this.startsPage ? mark('pageBreakBefore') : '';
+    const own: ParagraphItem = {
+      kind: 'paragraph',
+      properties: { ...properties, pageBreakBefore },
+      ...{ before, after: 0, line, content: this.marks + content },
+    };
+    this.marks = '';
+    this.startsPage = false;
+    this.#items.push(own);
+    return own;
+  }
+
+  /** Word leaves out the room above a paragraph that begins a page, so a paragraph before it holds it. */
+  #before(top: number): number {
+    const room = top - this.y;
+    if (this.startsPage) {
+      if (room <= UNSEEN) return 0;
+      this.#spacer(room);
+      return 0;
+    }
+    return Math.max(0, twips(room));
+  }
+
+  text(
+    block: Heading | Paragraph | ListItem,
+    frame: Frame,
+    ground: Ground,
+    kind: { readonly style?: Look; readonly properties?: ParagraphProperties } = {},
+  ): void {
+    const layout = block.layout ?? this.#guessed(block, frame);
+    const { direction, align } = block;
+    const style = kind.style ?? this.#shared.styles.body;
+    const place = placeOf(block, layout, frame);
+    const before = this.#before(layout.box[1] - (layout.borders?.top?.width ?? 0));
+    const height = twips(layout.lineHeight);
+    const tabs = tabsXml(block, layout, place.offset);
+    this.#push(
+      {
+        ...kind.properties,
+        bidi: direction === 'rtl' ? mark('bidi') : '',
+        jc: alignment(align),
+        ind: indentXml(place),
+        tabs,
+        pBdr: bordersXml(layout.borders, direction),
+        shd: layout.fill === undefined ? '' : shade(layout.fill),
+      },
+      before,
+      exact(height),
+      this.#runs(block, layout, frame, ground, style),
+    );
+    this.y += (before + layout.lines * height) / 20;
+    this.y += (layout.borders?.top?.width ?? 0) + (layout.borders?.bottom?.width ?? 0);
+  }
+
+  /** The text goes on in the last paragraph, after a break. */
+  goOn(block: Paragraph, frame: Frame, ground: Ground, how: 'page' | 'column'): boolean {
+    const { last } = this;
+    if (last?.kind !== 'paragraph') return false;
+    const layout = block.layout ?? this.#guessed(block, frame);
+    last.content +=
+      `<w:r><w:br w:type="${how}"/></w:r>${this.marks}` +
+      this.#runs(block, layout, frame, ground, this.#shared.styles.body);
+    this.marks = '';
+    this.startsPage = false;
+    this.y += layout.lines * layout.lineHeight;
+    return true;
+  }
+
+  #runs(
+    block: Heading | Paragraph | ListItem,
+    layout: TextLayout,
+    frame: Frame,
+    ground: Ground,
+    style: Look,
+  ): string {
+    const { fonts } = this.#shared;
+    const place = placeOf(block, layout, frame);
+    const runs = block.runs.flatMap(byScript);
+    const fit = fitOf(
+      runs,
+      {
+        width: frame.right - frame.left - place.start - place.end,
+        firstLine: place.first,
+        lines: layout.lines,
+        isJustified: block.align === 'justify',
+        ends: (layout as { lineEnds?: readonly number[] }).lineEnds,
+        tabs: layout.tabs.map((tab) => ({ ...tab, at: tab.at + place.offset - place.start })),
+      },
+      fonts,
+    );
+    const hasGround =
+      layout.fill !== undefined || ground.boxes.some((box) => isOn(layout.box, box));
+    const lookOf = (run: Run) => runLook(run, fonts, style, { hasGround, fit });
+    const key = (run: Run) =>
+      `${JSON.stringify(lookOf(run))}${String(run.isUnderlined)}${run.field ?? ''}`;
+    return arranged(
+      [{ marks: '', runs }],
+      block.direction,
+      (one, other) => isArabicRun(one) === isArabicRun(other) && key(one) === key(other),
+    )
+      .flatMap(({ pieces }) => pieces)
+      .map((piece) => {
+        const look = lookOf({ ...piece.run, text: piece.text });
+        const properties = runXml(look, style, {
+          u: piece.run.isUnderlined === true ? mark('u', 'single') : '',
+          rtl: piece.direction === 'rtl' ? mark('rtl') : '',
+        });
+        return pieceXml(piece, properties);
+      })
+      .join('');
+  }
+
+  item(item: ListItem, direction: Direction, frame: Frame, ground: Ground): void {
+    const { lists, fonts, styles } = this.#shared;
+    const pStyle = mark('pStyle', 'ListParagraph');
+    const counted = lists.numberOf(item, direction);
+    const [first] = item.runs;
+    const run: Run = {
+      ...(first ?? PLAIN),
+      ...item.labelRun,
+      ...{ direction: item.direction, text: item.label },
+    };
+    if (counted !== undefined) {
+      // The number looks like the end of the paragraph, not like its text.
+      const rPr = runXml(
+        runLook(run, fonts, styles.body, { hasGround: false, fit: 100 }),
+        styles.body,
+        {
+          rtl: item.direction === 'rtl' ? mark('rtl') : '',
+        },
+      );
+      const numPr = `<w:numPr>${mark('ilvl', counted.level)}${mark('numId', counted.id)}</w:numPr>`;
+      this.text(item, frame, ground, { properties: { pStyle, numPr, rPr } });
+      return;
+    }
+    const label: Run = { ...run, text: `${item.label}\t` };
+    this.text({ ...item, runs: [label, ...item.runs] }, frame, ground, { properties: { pStyle } });
+  }
+
+  picture(block: PictureBlock, frame: Frame, direction: Direction): void {
+    const [left, top, right, bottom] = block.box;
+    const drawing = this.#shared.drawings.inLine(block);
+    if (drawing === '') return;
+    const before = this.#before(top);
+    const start = direction === 'rtl' ? frame.right - right : left - frame.left;
+    const small = `<w:rPr>${mark('sz', 2)}${mark('szCs', 2)}</w:rPr>`;
+    this.#push(
+      {
+        bidi: direction === 'rtl' ? mark('bidi') : '',
+        ind: indentXml({
+          start,
+          end: Math.min(0, frame.right - frame.left - start - (right - left)),
+          first: 0,
+        }),
+        rPr: small,
+      },
+      before,
+      'w:line="240" w:lineRule="auto"',
+      drawing.replace('<w:r>', `<w:r>${small}`),
+    );
+    this.y += before / 20 + bottom - top;
+  }
+
+  /**
+   * A line across: a paragraph as high as nothing with a border, if there is room for one before "next".
+   * Otherwise it is drawn at its place on the page, and this gives it for "hang".
+   */
+  rule(rule: Rule, frame: Frame, next: number | undefined): string {
+    const { box, width, colour } = rule;
+    const top = (box[1] + box[3]) / 2 - width / 2;
+    const isFree = top >= this.y - 0.3 && (next ?? Infinity) >= top + width + TINY / 20;
+    if (isUpright(box) || width > 6 || !isFree || this.startsPage)
+      return this.#shared.drawings.line(rule);
+    const before = this.#before(top);
+    this.#push(
+      {
+        pBdr: `<w:pBdr>${borderXml('top', { width, colour, style: 'solid' })}</w:pBdr>`,
+        // Word draws a border a little wider than the text.
+        ind: `<w:ind w:left="${String(twips(box[0] - frame.left + OUT))}" w:right="${String(twips(frame.right - box[2] + OUT))}"/>`,
+      },
+      before,
+      exact(TINY),
+      '',
+    );
+    this.y += (before + TINY) / 20 + width;
+    return '';
+  }
+
+  /** Of a text that says nothing about its place, as on a page that was read from its picture. */
+  #guessed({ runs }: Pick<Paragraph, 'runs'>, { left, right }: Frame): TextLayout {
+    const size = Math.max(6, ...runs.map((run) => run.size));
+    const wide = runs.reduce((sum, run) => sum + this.#shared.fonts.widthOf(run), 0);
+    const lineHeight = size * 1.2;
+    const lines = Math.max(1, Math.ceil(wide / Math.max(right - left, 1)));
+    const top = this.y + (this.startsPage ? 0 : size * 0.4);
+    return {
+      box: [left, top, right, top + lines * lineHeight],
+      ...{ indentStart: 0, indentEnd: 0, firstLine: 0, before: 0, after: 0 },
+      ...{ lineHeight, lines, tabs: [] },
+    };
+  }
+}
+
+const PLAIN: Omit<Run, 'direction' | 'text'> = {
+  ...{ size: 11, isBold: false, isItalic: false, colour: '000000' },
+};
+const OUT = 1.4;
+
+function paragraphXml({ properties, before, after, line, content }: ParagraphItem): string {
+  const room = `${before > 0 ? ` w:before="${String(before)}"` : ''}${after > 0 ? ` w:after="${String(after)}"` : ''}`;
+  return `<w:p>${paragraphProperties({ ...properties, spacing: `<w:spacing${room} ${line}/>` })}${content}</w:p>`;
+}
+const exact = (height: number) => `w:line="${String(height)}" w:lineRule="exact"`;
+
+interface Place {
+  /** From Word's column to the text. */
+  readonly start: number;
+  readonly end: number;
+  readonly first: number;
+}
+
+/** A line can stand out of its column. */
+function placeOf(
+  { direction, align }: Pick<Paragraph, 'direction' | 'align'>,
+  { box, indentStart, indentEnd, firstLine, lines }: TextLayout,
+  { left, right, from, to }: Frame,
+): Place & { readonly offset: number } {
+  const isRight = direction === 'rtl';
+  const [offset, back] = isRight ? [right - to, from - left] : [from - left, right - to];
+  const place = { start: offset + indentStart, end: back + indentEnd, first: firstLine, offset };
+  // Of one line the page shows only where it begins, or only where it ends. The other side is free.
+  if (align === 'end') return lines === 1 ? { ...place, start: 0, first: 0 } : place;
+  if (align !== 'center') return lines === 1 ? { ...place, end: Math.min(0, place.end) } : place;
+  // The middle of the text, and not that of the column, is what the page shows.
+  const middle = (box[0] + box[2]) / 2 - (left + right) / 2;
+  const aside = Math.abs(middle) < 1 ? 0 : 2 * middle * (isRight ? -1 : 1);
+  return { start: Math.max(0, aside), end: Math.max(0, -aside), first: 0, offset };
+}
+
+function indentXml({ start, end, first }: Place): string {
+  const [left, right, line] = [twips(start), twips(end), twips(first)];
+  const all = [
+    left === 0 ? '' : ` w:left="${String(left)}"`,
+    right === 0 ? '' : ` w:right="${String(right)}"`,
+    line === 0 ? '' : line > 0 ? ` w:firstLine="${String(line)}"` : ` w:hanging="${String(-line)}"`,
+  ].join('');
+  return all === '' ? '' : `<w:ind${all}/>`;
+}
+
+const LEADERS = { '.': 'dot', _: 'underscore', '-': 'hyphen' } as const;
+const SIDES = { start: 'left', center: 'center', end: 'right' } as const;
+
+/** Word counts them from the side of its column. The text of an item begins at one, after its label. */
+function tabsXml(
+  block: Heading | Paragraph | ListItem,
+  { tabs, indentStart }: TextLayout,
+  offset: number,
+): string {
+  const stops = tabs.map(({ at, align, leader }) => ({ at: twips(at + offset), align, leader }));
+  if ('label' in block && block.textAt !== undefined && Math.abs(block.textAt - indentStart) > 0.5)
+    stops.push({ at: twips(block.textAt + offset), align: 'start', leader: undefined });
+  if (stops.length === 0) return '';
+  const xml = stops
+    .sort((one, other) => one.at - other.at)
+    .map(
+      ({ at, align, leader }) =>
+        `<w:tab w:val="${SIDES[align]}"${leader === undefined ? '' : ` w:leader="${LEADERS[leader]}"`} w:pos="${String(at)}"/>`,
+    );
+  return `<w:tabs>${xml.join('')}</w:tabs>`;
+}
+
+/** "right" is the end of the line in both directions: Word turns it round in a paragraph from the right. */
+const alignment = (align: Paragraph['align']): string =>
+  align === 'start' ? '' : mark('jc', { center: 'center', end: 'right', justify: 'both' }[align]);
+
+const STYLES = { solid: 'single', dashed: 'dashed', dotted: 'dotted', double: 'double' } as const;
+/** In eighths of a point, from a quarter to six points: what Word can draw. */
+export const borderXml = (side: string, border: Border | undefined): string =>
+  border === undefined
+    ? `<w:${side} w:val="nil"/>`
+    : `<w:${side} w:val="${STYLES[border.style]}" w:sz="${String(Math.min(48, Math.max(2, Math.round(border.width * (border.style === 'double' ? 8 / 3 : 8)))))}" w:space="0" w:color="${border.colour}"/>`;
+
+/** Those of a paragraph stay left and right in Arabic too (measured in Word). */
+function bordersXml(borders: Borders | undefined, direction: Direction): string {
+  if (borders === undefined) return '';
+  const { top, bottom, start, end } = borders;
+  const [left, right] = direction === 'rtl' ? [end, start] : [start, end];
+  const xml = Object.entries({ top, left, bottom, right }).map(([side, border]) =>
+    border === undefined ? '' : borderXml(side, border),
+  );
+  return xml.join('') === '' ? '' : `<w:pBdr>${xml.join('')}</w:pBdr>`;
+}
+
+export const shade = (colour: string) => `<w:shd w:val="clear" w:color="auto" w:fill="${colour}"/>`;
+
+/** Whether most of a text lies on something. */
+function isOn([left, top, right, bottom]: Box, [from, up, to, down]: Box): boolean {
+  const wide = Math.min(right, to) - Math.max(left, from);
+  const high = Math.min(bottom, down) - Math.max(top, up);
+  return wide > (right - left) * 0.6 && high > (bottom - top) * 0.6;
+}
+
+/** What lies between two halves of a word is a hyphen that shows only at the end of a line. */
+const partXml = (text: string) =>
+  text
+    .split('\u00AD')
+    .map((part) => (part === '' ? '' : `<w:t xml:space="preserve">${escaped(part)}</w:t>`))
+    .join('<w:softHyphen/>');
+
+/** As in "../write/runs.ts": a space between digits would let an Arabic paragraph turn a number round. */
+const asOneNumber = (text: string) =>
+  text.replace(/(?<=\p{Nd}) (?=\p{Nd})/gu, '\u00A0').replace(/(?<=\p{Nd})\u201A(?=\p{Nd})/gu, ',');
+
+function pieceXml({ run, text, direction }: Piece, properties: string): string {
+  const tidy = text.replace(/\s*[\r\n]+\s*/g, ' ');
+  const isNumber = direction === 'ltr' && !/\p{L}/u.test(tidy);
+  const own = (isNumber ? asOneNumber(tidy) : tidy).split('\t').map(partXml).join('<w:tab/>');
+  if (own === '') return '';
+  const xml = `<w:r>${properties}${own}</w:r>`;
+  if (run.field === undefined) return xml;
+  return `<w:fldSimple w:instr=" ${run.field === 'page' ? 'PAGE' : 'NUMPAGES'} ">${xml}</w:fldSimple>`;
+}

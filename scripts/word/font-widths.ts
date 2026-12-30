@@ -66,13 +66,23 @@ export const ARABIC_SIGNS = ${JSON.stringify(ARABIC_SIGNS)};
 /* prettier-ignore */
 export const latinWidths = {
 ${Object.entries(FONTS)
-  .map(([name, files]) => line(name, files.map((file) => widthsOf(file, codes(LETTERS)))))
+  .map(([name, files]) =>
+    line(
+      name,
+      files.map((file) => widthsOf(file, codes(LETTERS))),
+    ),
+  )
   .join('\n')}
 } as const;
 /** Regular and bold, each shape from U+FE80 on, then the signs. */
 /* prettier-ignore */
 export const arabicWidths = {
-${WITH_ARABIC.map((name) => line(name, FONTS[name].slice(0, 2).map((file) => widthsOf(file, shapes)))).join('\n')}
+${WITH_ARABIC.map((name) =>
+  line(
+    name,
+    FONTS[name].slice(0, 2).map((file) => widthsOf(file, shapes)),
+  ),
+).join('\n')}
 } as const;
 `,
 );

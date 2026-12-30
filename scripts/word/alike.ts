@@ -75,23 +75,30 @@ export function inkOf(
   return { across, values };
 }
 
-/** Which fields these boxes touch. A line covers those that it runs through. */
+/** So thick a line counts, whatever its own width: it is compared by where it runs. */
+const LINE = 4;
+const lineOf = ([left, top, right, bottom]: Box): Box => {
+  const [x, y] = [(left + right) / 2, (top + bottom) / 2];
+  return right - left < bottom - top
+    ? [x - LINE / 2, top, x + LINE / 2, bottom]
+    : [left, y - LINE / 2, right, y + LINE / 2];
+};
+
+/** How much of each field these boxes cover, in steps of half a point. What two of them cover counts once. */
 function covered(boxes: readonly Box[], { width, height }: Seen): Fields {
   const [across, down] = [Math.ceil(width / FIELD), Math.ceil(height / FIELD)];
-  const values = new Float32Array(across * down);
-  const within = (value: number, most: number) => Math.min(most - 1, Math.max(0, value));
+  const [wide, high] = [across * FIELD * 2, down * FIELD * 2];
+  const seen = new Uint8Array(wide * high);
+  const within = (value: number, most: number) =>
+    Math.min(most, Math.max(0, Math.round(value * 2)));
   for (const [left, top, right, bottom] of boxes)
-    for (
-      let y = within(Math.floor(top / FIELD), down);
-      y <= within(Math.floor(bottom / FIELD), down);
-      y++
-    )
-      for (
-        let x = within(Math.floor(left / FIELD), across);
-        x <= within(Math.floor(right / FIELD), across);
-        x++
-      )
-        values[y * across + x] = 1;
+    for (let y = within(top, high); y < within(bottom, high); y++)
+      seen.fill(1, y * wide + within(left, wide), y * wide + within(right, wide));
+  const values = new Float32Array(across * down);
+  for (const [at, is] of seen.entries()) {
+    const field = Math.floor(at / wide / FIELD / 2) * across + Math.floor((at % wide) / FIELD / 2);
+    if (is === 1) values[field] = (values[field] ?? 0) + 1 / (FIELD * 2) ** 2;
+  }
   return { across, values };
 }
 
@@ -139,15 +146,19 @@ const isSameColour = (one: string, other: string) =>
 
 export function alike(pdf: Seen, word: Seen): Alike {
   const both = pairs(pdf.words, word.words);
-  const share = (isRight: (one: SeenWord, other: SeenWord) => boolean) =>
-    both.length === 0 ? undefined : both.filter((pair) => isRight(...pair)).length / both.length;
+  const share = (isRight: (one: SeenWord, other: SeenWord) => boolean, among = both) =>
+    among.length === 0 ? undefined : among.filter((pair) => isRight(...pair)).length / among.length;
   const atEdge = ({ words, height }: Seen) =>
     words.filter(
       ({ box: [, top, , bottom] }) => bottom < height * EDGE || top > height * (1 - EDGE),
     );
   const edge = atEdge(pdf);
   const area = (of: 'shades' | 'rules' | 'pictures') =>
-    inCommon(covered(pdf[of], pdf), covered(word[of], word));
+    inCommon(
+      ...([pdf, word].map((page) =>
+        covered(of === 'rules' ? page[of].map(lineOf) : page[of], page),
+      ) as [Fields, Fields]),
+    );
   const all: Record<keyof Alike, number | undefined> = {
     picture: inCommon(pdf.ink, word.ink) ?? 1,
     words:
@@ -161,7 +172,11 @@ export function alike(pdf: Seen, word: Seen): Alike {
     }),
     sizes: share((one, other) => Math.abs(one.size - other.size) <= one.size * 0.1),
     bold: share((one, other) => one.isBold === other.isBold),
-    serifs: share((one, other) => one.isSerif === other.isSerif),
+    // Arabic letters have none, and their fonts say anything.
+    serifs: share(
+      (one, other) => one.isSerif === other.isSerif,
+      both.filter(([{ text }]) => /\p{Script=Latin}/u.test(text)),
+    ),
     colours: share((one, other) => isSameColour(one.colour, other.colour)),
     shades: area('shades'),
     rules: area('rules'),
@@ -239,7 +254,8 @@ function seenOf(page: mupdf.PDFPage): Seen {
       },
       onVector([x, y, toX, toY], _flags, colour) {
         const box: Box = [x, y, toX, toY];
-        if (toX - x <= 2.5 || toY - y <= 2.5) rules.push(box);
+        // The box of a line that is drawn with a pen is twice as thick as the line.
+        if (toX - x <= 3.6 || toY - y <= 3.6) rules.push(box);
         else if (parts(hex(colour)).some((part) => part < 250)) shades.push(box);
       },
       onImageBlock(box, _transform, image) {

@@ -144,7 +144,7 @@ export class Fonts {
 
   constructor(document: DocumentBlocks) {
     this.#facts = document.fonts ?? new Map();
-    for (const run of runsOf(document)) {
+    for (const run of [...runsOf(document)].flatMap(byScript)) {
       const key = this.#keyOf(run);
       const own = this.#letters.get(key) ?? new Map<string, number>();
       for (const word of run.text.split(/\s+/)) own.set(word, (own.get(word) ?? 0) + 1);
@@ -171,7 +171,8 @@ export class Fonts {
   }
 
   #keyOf(run: Run): string {
-    return [run.font ?? '-', styleOf(run), isArabicRun(run) ? 'ar' : ''].join(' ');
+    const script = ARABIC.test(run.text) ? 'letters' : isArabicRun(run) ? 'digits' : 'latin';
+    return [run.font ?? '-', styleOf(run), script].join(' ');
   }
 
   #choose(run: Run, words: ReadonlyMap<string, number>): WordFont {
@@ -206,6 +207,24 @@ const isMeasured = (word: string, { widths }: FontFacts) =>
   lettersOf(word).every((letter) => widths.has(letter));
 const widthBy = ({ widths }: FontFacts, word: string) =>
   lettersOf(word).reduce((sum, letter) => sum + (widths.get(letter) ?? 0), 0);
+
+const NUMBER = /\d(?:[\d.,/:%\u00A0-]*[\d%])?/g;
+/**
+ * The digits 0 to 9 of an Arabic text by themselves: next to its letters they are wider in one font and
+ * narrower in another, so each gets its own width.
+ */
+export function byScript(run: Run): Run[] {
+  if (run.direction !== 'rtl' || run.field !== undefined || !ARABIC.test(run.text)) return [run];
+  const parts: Run[] = [];
+  let from = 0;
+  for (const { 0: found, index } of run.text.matchAll(NUMBER)) {
+    if (index > from) parts.push({ ...run, text: run.text.slice(from, index) });
+    parts.push({ ...run, text: found });
+    from = index + found.length;
+  }
+  if (from < run.text.length) parts.push({ ...run, text: run.text.slice(from) });
+  return parts;
+}
 
 /** Which of the two fonts of a run Word takes. Digits and signs alone go with their direction. */
 export const isArabicRun = ({ text, direction }: Pick<Run, 'text' | 'direction'>): boolean =>

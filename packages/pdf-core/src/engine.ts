@@ -265,6 +265,12 @@ export interface Engine {
     recognised?: readonly RecognisedPage[],
     onProgress?: OnProgress,
   ) => Promise<WordFile>;
+  /** The same with pages that look like those of the PDF. Only in builds that offer it. */
+  readonly toWordWithLayout: (
+    id: DocumentId,
+    recognised?: readonly RecognisedPage[],
+    onProgress?: OnProgress,
+  ) => Promise<WordFile>;
   /** On which pages tables are, for about so many milliseconds. Each call goes on where the last ended. */
   readonly lookForTables: (id: DocumentId, time: number, onProgress?: OnProgress) => ExcelLook;
   /** An Excel file with the tables, or with all lines, which was checked against the pages. */
