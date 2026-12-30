@@ -524,6 +524,8 @@ function fullIn({ ranges, first }: Columns) {
   const [from, to] = ranges[first] ?? [0, 0];
   const width = isRtl ? -from : to;
   return (above: Place, below: Place): boolean => {
+    // Only of the names of the rows is it known where their column ends.
+    if (below.right <= from || below.left >= to) return false;
     const words = textOf(below.clusters).trim().split(' ');
     const word = ((isRtl ? words.at(-1) : words[0]) ?? '').length;
     const letter = (below.right - below.left) / below.clusters.length;

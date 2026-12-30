@@ -24,7 +24,7 @@ export interface ExcelWish {
   /** The name of a sheet in the language of the site, with "{page}" where the number stands. */
   readonly name: string;
   /** The name of one sheet for all tables, below each other. Without it, each has its own. */
-  readonly together?: string;
+  readonly together?: string | undefined;
 }
 
 /** What came of turning a document into an Excel file (docs/tools/pdf-to-excel.md). */
