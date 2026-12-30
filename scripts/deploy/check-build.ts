@@ -102,8 +102,10 @@ function scanProblems(files: BuiltFiles, published: readonly ToolDefinition[]): 
   const says = Object.entries(toolContent).flatMap(([id, { labels }]) => {
     const { variants = [] } = published.find((tool) => tool.id === id) ?? {};
     if (variants.some(({ readsScans }) => readsScans === true)) return [];
+    // The way to the tool that reads them.
+    const lead = canRead ? [] : ['readFirst'];
     return Object.values(labels).flatMap(({ scans }) =>
-      ['choice', 'choiceHint', 'willRead', 'tickFirst'].flatMap((name) => {
+      ['choice', 'choiceHint', 'willRead', 'tickFirst', ...lead].flatMap((name) => {
         const sentence = scans?.[name];
         return typeof sentence === 'string' ? [sentence] : [];
       }),

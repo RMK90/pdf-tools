@@ -120,16 +120,18 @@ export function frameTexts(
   content: Readonly<Record<string, ToolContent<Locale>>>,
   locale: Locale,
 ): Record<string, FrameText> {
+  const readers = new Set(tools.filter(({ run }) => run.recognises).map(({ id }) => id));
   return Object.fromEntries(
     tools
       .filter(({ tier, id }) => tier === 1 && (content[id]?.only?.includes(locale) ?? true))
-      .map(({ id, variants }) => {
+      .map(({ id, variants, before = [] }) => {
         const text = content[id];
         if (text === undefined) throw new Error(`No content for tool "${id}"`);
         const { h1, description } = text.page[locale];
         const { name } = text;
         const { scans, ...labels } = text.labels[locale];
-        const all = scans !== undefined && readsScans(variants) ? { ...labels, scans } : labels;
+        const hasReader = readsScans(variants) || before.some((other) => readers.has(other));
+        const all = scans !== undefined && hasReader ? { ...labels, scans } : labels;
         return [id, { h1, name: name[locale], description, labels: all }];
       }),
   );
