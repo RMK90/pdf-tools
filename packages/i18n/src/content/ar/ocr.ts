@@ -66,6 +66,8 @@ export const ocr: LocalContent = {
     options: {},
     says: {
       language: 'لغة الصفحات: {language} ({size})',
+      languageWith:
+        'لغة الصفحات: {language} ({size})، ومعها {helper} ({helperSize}) للأرقام والكلمات اللاتينية',
       loading: 'جارٍ التحميل…',
       ready: 'جاهزة',
       failed: 'لم تُحمَّل.',
@@ -125,7 +127,9 @@ export const ocr: LocalContent = {
       hasTextTitle: 'في هذا الملف نص من قبل',
       hasText: 'في كل صفحة نص يمكن البحث فيه ونسخه، فلم يكن هناك ما يُقرأ.',
       noWordsTitle: 'لم يُعثر على نص',
-      noWords: 'لا توجد نسخة لتنزيلها، لأنها لن تحتوي على شيء جديد.',
+      noWords:
+        'قد تكون الصفحات بلغة أخرى. أضفها لغةً ثانية، ثم اختر الملف من جديد. لا توجد نسخة لتنزيلها، لأنها لن تحتوي على شيء جديد.',
+      addLanguage: 'أضف لغة',
       refusedTitle: 'لم يجتز ملف PDF الفحص',
       refused:
         'كانت النسخة ستختلف عن ملفك، لذلك لا تحصل عليها. لم يتغير ملفك الأصلي. وما زال يمكنك أخذ النص.',

@@ -128,7 +128,7 @@ export function Answer(props: AnswerProps) {
       {report.type === 'letters' && <LettersRefusal report={report} labels={labels} />}
       {report.type === 'word' && <WordRefusal why={report.why} labels={labels} before={before} />}
       {report.type === 'compare' && <CompareView report={report} model={model} />}
-      {report.type === 'scan' && scan !== undefined && <scan.Answer report={report} />}
+      {report.type === 'scan' && scan !== undefined && <scan.Answer {...{ report, onRestart }} />}
       <GoOn onChange={scan === undefined ? onChange : undefined} onRestart={onRestart} />
     </section>
   );

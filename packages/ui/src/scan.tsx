@@ -1,5 +1,5 @@
 import { createSays, isolate, type Locale, type ToolLabels } from '@pdf-tools/i18n/words';
-import { useEffect, useId, useState } from 'preact/hooks';
+import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { formatBytes } from './format.ts';
 import type { ScanAnswer, ScanPages, ScanReport, ScanText } from './model.ts';
 import { formatRanges } from './ranges.ts';
@@ -25,7 +25,9 @@ export function scanMode({ locale, labels, languages, others }: Setup): ScanMode
     const name = names.of(language) ?? language;
     return isolate(name.charAt(0).toLocaleUpperCase(locale) + name.slice(1));
   };
-  const known = { says, languages, others, nameOf };
+  /** Whether somebody asked for the choice of a language, which is there only without a file. */
+  const wish = { isOpen: false };
+  const known = { says, languages, others, nameOf, wish };
   return {
     Languages: ({ isToolLost }) => <Languages {...known} isToolLost={isToolLost} />,
     Waiting: () => <Waiting {...known} />,
@@ -33,7 +35,15 @@ export function scanMode({ locale, labels, languages, others }: Setup): ScanMode
     stop: says('stop'),
     Text: ({ report }) => <ReadText says={says} {...report} />,
     Words: ({ report }) => <Words says={says} report={report} />,
-    Answer: ({ report }) => <Answer says={says} report={report} />,
+    Answer: ({ report, onRestart }) => (
+      <Answer
+        {...{ says, report }}
+        onLanguage={() => {
+          wish.isOpen = true;
+          onRestart();
+        }}
+      />
+    ),
     titleOf: ({ outcome }) =>
       says(
         outcome === 'has-text'
@@ -51,6 +61,7 @@ interface Known {
   readonly languages: ScanLanguageChoice;
   readonly others: readonly Locale[];
   readonly nameOf: (language: Locale) => string;
+  readonly wish: { isOpen: boolean };
 }
 
 function useLanguages(languages: ScanLanguageChoice) {
@@ -68,16 +79,33 @@ function Languages({
   languages,
   others,
   nameOf,
+  wish,
   isToolLost,
 }: Known & { readonly isToolLost: boolean }) {
   const { locale } = useLanguage();
   const { own, second, status } = useLanguages(languages);
   const id = useId();
   const hintId = useId();
+  const field = useRef<HTMLSelectElement>(null);
+  useEffect(() => {
+    if (!wish.isOpen) return;
+    wish.isOpen = false;
+    field.current?.focus();
+  }, [wish]);
+  const { helper } = languages;
   const sizeOf = (language?: Locale) => isolate(formatBytes(locale, languages.bytesOf(language)));
   return (
     <div class="scan-languages" data-language={status}>
-      <p>{says('language', { language: nameOf(own), size: sizeOf() })}</p>
+      <p data-with={helper}>
+        {helper === undefined
+          ? says('language', { language: nameOf(own), size: sizeOf() })
+          : says('languageWith', {
+              language: nameOf(own),
+              size: sizeOf(),
+              helper: nameOf(helper),
+              helperSize: sizeOf(helper),
+            })}
+      </p>
       <div class="scan-status">
         <span role="status" class="hint">
           {status === 'failed'
@@ -94,6 +122,7 @@ function Languages({
         <label for={id}>{says('second')}</label>
         <select
           id={id}
+          ref={field}
           class="text-input"
           data-select="second-language"
           aria-describedby={hintId}
@@ -207,7 +236,14 @@ function Words({ says, report }: { readonly says: Says; readonly report: ScanRep
   );
 }
 
-function Answer({ says, report }: { readonly says: Says; readonly report: ScanAnswer }) {
+interface AnswerProps {
+  readonly says: Says;
+  readonly report: ScanAnswer;
+  /** Back to the choice of a language. Nothing is loaded while a file is open. */
+  readonly onLanguage: () => void;
+}
+
+function Answer({ says, report, onLanguage }: AnswerProps) {
   if (report.outcome === 'has-text') return <p>{says('hasText')}</p>;
   return (
     <>
@@ -221,6 +257,11 @@ function Answer({ says, report }: { readonly says: Says; readonly report: ScanAn
         </p>
         <PagesSaid says={says} report={report} />
       </div>
+      {report.outcome === 'no-words' && (
+        <button type="button" class="button" data-action="language" onClick={onLanguage}>
+          {says('addLanguage')}
+        </button>
+      )}
       {report.outcome === 'refused' && report.text !== '' && <ReadText says={says} {...report} />}
     </>
   );
