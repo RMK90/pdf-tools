@@ -622,11 +622,11 @@ The tools `zip`, in seven languages, and `unzip`, in English and Arabic (S41), o
 | es | zip | `pdf-a-zip` | PDF a ZIP gratis - comprimir archivos online | PDF a ZIP | comprimir archivos zip para enviar por correo |
 | pt | zip | `pdf-para-zip` | PDF para ZIP grátis - compactar arquivos online | PDF para ZIP | compactar arquivos para enviar por email |
 | fr | zip | `pdf-en-zip` | PDF en ZIP gratuit - compresser des fichiers en ligne | PDF en ZIP | compresser fichier zip pour mail |
-| de | zip | `pdf-in-zip` | PDF in ZIP umwandeln - ZIP-Datei online erstellen | PDF in ZIP umwandeln | zip datei erstellen mit passwort |
-| it | zip | `pdf-in-zip` | Da PDF a ZIP gratis - comprimere file online | Da PDF a ZIP | comprimere file zip con password |
+| de | zip | `pdf-in-zip` | PDF in ZIP umwandeln - ZIP-Datei online erstellen | PDF in ZIP umwandeln | zip datei erstellen |
+| it | zip | `pdf-in-zip` | Da PDF a ZIP gratis - comprimere file online | Da PDF a ZIP | comprimere file zip |
 | en | unzip | `unzip-files` | Unzip files online free - open a ZIP, no upload | Unzip files online | - |
 | ar | unzip | `فتح-ملف-zip` | فتح ملف ZIP أون لاين مجانًا - بدون رفع | فتح ملف ZIP | - |
 
 - `zip` never calls the weak password protection, and says which programs open the strong one.
 - `unzip` never says that a file is safe, clean or without a virus. It guesses no password.
-- The card lines and search words of both leave out "password": a search for it on the home page has to lead to `protect`.
+- The card lines and search words of both leave out "password": a search for it on the home page has to lead to `protect`. So "zip datei erstellen mit passwort" and "comprimere file zip con password" stand in the text of their pages, where search engines find them, and the search of the home page does not know them (S41).

@@ -46,7 +46,7 @@ export const zip: LocalContent = {
   summary: 'Put files of any kind into one ZIP, small enough for an email.',
   keywords: [
     'zip files online',
-    'create zip file',
+    'create zip file to send via email',
     'compress files',
     'email attachment',
     'archive',
