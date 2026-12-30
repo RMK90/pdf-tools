@@ -1,6 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import type { Table, Tag } from '../src/index.ts';
+import { clustersOf } from '../src/clusters.ts';
 import { cellsByLines } from '../src/layout/cells-by-lines.ts';
+import { clustersIn, gridsOf, tableIn } from '../src/layout/grids.ts';
+import { withRowsBelow } from '../src/layout/rows-below.ts';
+import { rowsOf } from '../src/layout/spaces.ts';
 import { blocksOf, line, page, said, type Box } from './pages.ts';
 
 /** Rows and names at the edges of a table, which its lines or its tags do not hold (S42). */
@@ -45,6 +49,27 @@ describe('a row below the lines of a table', () => {
       ' | Tax | 13.00',
       ' | Total | 143.00',
     ]);
+  });
+
+  test('is not taken where so many follow that the lines are only around the first ones', () => {
+    const head = [
+      across(100),
+      across(120),
+      across(140),
+      across(160),
+      ...[0, 130, 260, 399].map((x) => down(x, 100, 161)),
+    ];
+    const names = ['Cups', 'Rooms', 'Halls', 'Beds', 'Doors', 'Desks', 'Pens'];
+    const more = names.map((name, at) =>
+      row(165 + at * 20, [name, 5], ['4.00', 190], ['20.00', 340]),
+    );
+    const own = clustersOf([...letters.slice(0, 3), ...more].flat());
+    const [grid] = gridsOf(head);
+    const table = grid && tableIn(grid, clustersIn(grid.box, own));
+    if (table === undefined) throw new Error('No table');
+    const below = (count: number) =>
+      withRowsBelow(table, rowsOf(own.filter(({ top }) => top < 160 + count * 20))).table.rows;
+    expect([below(0), below(3), below(7)]).toEqual([3, 6, 3]);
   });
 
   test('has a name that can begin before its column', () => {

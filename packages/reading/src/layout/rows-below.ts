@@ -19,6 +19,8 @@ const APART = 1.5;
 /** In letters. */
 const LONG_NAME = 40;
 const NAMES = 2;
+/** A sum, a discount, a tax and a total. */
+const MOST_ROWS = 4;
 
 interface Column {
   readonly left: number;
@@ -72,7 +74,8 @@ export function withRowsBelow(table: GridTable, rows: readonly Row[]): Extended 
     };
     taken.push(...inside.flat());
   }
-  return { table: own, taken };
+  // More are a table that has lines around its first rows alone, and the words say where it ends.
+  return own.rows - table.rows > MOST_ROWS ? { table, taken: [] } : { table: own, taken };
 }
 
 /** Undefined if a column has no cell of its own that would say where it is. */
