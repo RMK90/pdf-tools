@@ -31,9 +31,13 @@ test('every tool is public but those that wait on staging', () => {
   expect(tools.map(({ id }) => id).filter((id) => !shown.includes(id))).toEqual([
     'pdf-to-excel',
     'ocr',
-    'zip',
-    'unzip',
   ]);
+});
+
+test('two public tools at least lead to each of the ZIP tools', () => {
+  const shown = publishedTools(tools, 'production');
+  for (const id of ['zip', 'unzip'])
+    expect(shown.filter(({ related }) => related.includes(id)).length).toBeGreaterThan(1);
 });
 
 test('no result goes on to a tool that has to load a language before it has a file', () => {

@@ -30,7 +30,6 @@ export const zip: ToolDefinition = {
   moreOptions: ['email', 'megabytes', 'thinScans', 'clean'],
   limits: { maxBytes: 500_000_000, maxFiles: 1000 },
   run: { kind: 'browser', operation: 'zip', minFiles: 1, archives: true },
-  stagingOnly: true,
 };
 
 /** What is in a ZIP, and out of it what is needed. */
@@ -53,5 +52,4 @@ export const unzip: ToolDefinition = {
     archives: true,
     withoutEngine: true,
   },
-  stagingOnly: true,
 };

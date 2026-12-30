@@ -18,7 +18,7 @@ export const split: ToolDefinition = {
   id: 'split',
   slugs: slugsOf('split'),
   group: 'organise',
-  related: ['extract-pages', 'delete-pages', 'merge', 'compress'],
+  related: ['extract-pages', 'delete-pages', 'merge', 'compress', 'unzip'],
   next: ['compress', 'protect', 'merge'],
   options: none,
   run: {
