@@ -124,13 +124,13 @@ export const zip: LocalContent = {
       sizeWhy:
         'Nothing is packed yet, and no file was made smaller. For an email of {limit}, a ZIP can have {room}. With every file at its smallest it would have {least}.',
       tooLargeAlone: {
-        one: "This file is too large for an email by itself, even at its smallest. More ZIPs don't help it:",
+        one: "This file is too large for an email by itself, even at its smallest. More ZIPs don't help it, so it stays out of them:",
         other:
-          "These files are too large for an email by themselves, even at their smallest. More ZIPs don't help them:",
+          "These files are too large for an email by themselves, even at their smallest. More ZIPs don't help them, so they stay out:",
       },
       mustShrink: {
-        one: 'This file has to be made smaller for that:',
-        other: 'These files have to be made smaller for that:',
+        one: 'For ZIPs that fit, this file has to be made smaller:',
+        other: 'For ZIPs that fit, these files have to be made smaller:',
       },
       scansKept:
         'Scans keep at least 120 pixels per inch. You can change that under “More options”.',

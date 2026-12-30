@@ -133,13 +133,13 @@ export const zip: LocalContent = {
       sizeWhy:
         'Es ist noch nichts gepackt, und keine Datei wurde verkleinert. Für eine E-Mail mit {limit} darf eine ZIP-Datei {room} haben. Selbst mit jeder Datei so klein wie möglich hätte sie {least}.',
       tooLargeAlone: {
-        one: 'Diese Datei ist allein schon zu groß für eine E-Mail, auch so klein wie möglich. Mehrere ZIP-Dateien ändern das nicht:',
+        one: 'Diese Datei ist allein schon zu groß für eine E-Mail, auch so klein wie möglich. Mehrere ZIP-Dateien ändern das nicht, sie bleibt also draußen:',
         other:
-          'Diese Dateien sind jede für sich zu groß für eine E-Mail, auch so klein wie möglich. Mehrere ZIP-Dateien ändern das nicht:',
+          'Diese Dateien sind jede für sich zu groß für eine E-Mail, auch so klein wie möglich. Mehrere ZIP-Dateien ändern das nicht, sie bleiben also draußen:',
       },
       mustShrink: {
-        one: 'Dafür muss diese Datei verkleinert werden:',
-        other: 'Dafür müssen diese Dateien verkleinert werden:',
+        one: 'Damit die ZIP-Dateien passen, muss diese Datei verkleinert werden:',
+        other: 'Damit die ZIP-Dateien passen, müssen diese Dateien verkleinert werden:',
       },
       scansKept:
         'Scans behalten mindestens 120 Pixel pro Zoll. Das können Sie unter „Weitere Optionen“ ändern.',

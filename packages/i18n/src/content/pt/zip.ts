@@ -128,12 +128,12 @@ export const zip: LocalContent = {
       sizeWhy:
         'Ainda não há nenhum ZIP, e nenhum arquivo ficou menor. Para um e-mail de {limit}, um ZIP pode ter {room}. Com cada arquivo no menor tamanho possível, teria {least}.',
       tooLargeAlone: plural(
-        'Este arquivo é grande demais para um e-mail sozinho, mesmo no menor tamanho. Mais ZIPs não resolvem:',
-        'Estes arquivos são grandes demais para um e-mail sozinhos, mesmo no menor tamanho. Mais ZIPs não resolvem:',
+        'Este arquivo é grande demais para um e-mail sozinho, mesmo no menor tamanho. Mais ZIPs não resolvem, então ele fica de fora:',
+        'Estes arquivos são grandes demais para um e-mail sozinhos, mesmo no menor tamanho. Mais ZIPs não resolvem, então eles ficam de fora:',
       ),
       mustShrink: plural(
-        'Para isso, este arquivo precisa ficar menor:',
-        'Para isso, estes arquivos precisam ficar menores:',
+        'Para os ZIPs caberem, este arquivo precisa ficar menor:',
+        'Para os ZIPs caberem, estes arquivos precisam ficar menores:',
       ),
       scansKept:
         'As digitalizações mantêm pelo menos 120 pixels por polegada. Você pode mudar isso em “Mais opções”.',
