@@ -80,13 +80,16 @@ All 56 public files, 4,294 pages, with `node scripts/public-files/word.ts`, in a
 
 Tests: `packages/pdf-core/src/docx/from-pdf.test.ts`, the golden cases `word-*`, `e2e/pdf-to-word.spec.ts`. The file for all of them: `fixtures/word.ts`, with one page for each thing that a Word file cannot take. Timing: `pnpm bench:tools pdf-to-word`.
 
-| Work in ms, alone on the computer (S40) | 10 MB | 100 MB | 2,000 pages |
+| Work in ms, alone on the computer | 10 MB | 100 MB | 2,000 pages |
 | --- | --- | --- | --- |
-| Chromium | 2,393 | 20,416 | 9,871 |
+| Text only (S40): Chromium | 2,393 | 20,416 | 9,871 |
 | Firefox | 2,464 | 21,139 | 15,810 |
 | WebKit | 2,654 | 22,762 | 12,597 |
+| With the layout (S42): Chromium | 2,705 | 22,078 | 17,496 |
+| Firefox | 2,786 | 23,309 | 25,810 |
+| WebKit | 3,089 | 24,395 | 29,519 |
 
-Engine memory for 200 MB: 143 MB. Longest stall: 56 ms.
+Engine memory for 200 MB: 143 MB in both. Longest stall: 64 ms with the layout.
 
 ## How alike the pages are
 
