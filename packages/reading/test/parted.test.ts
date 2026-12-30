@@ -85,6 +85,41 @@ describe('signs that a file names otherwise than they look', () => {
     expect(textOf(readPage(over))).toBe('gleichzeitiger Fall');
   });
 
+  test('an Arabic word that begins over the space after another is a word of its own', () => {
+    const places = [
+      { text: 'ة', left: 70, right: 73 },
+      { text: ' ', left: 68.4, right: 70.1 },
+      { text: 'ا', left: 68.4, right: 69.8 },
+      { text: 'ل', left: 66.9, right: 68.4 },
+      { text: 'د', left: 63.6, right: 66.9 },
+    ];
+    const letters = lettersFrom('ة الد').map((own, at) => ({ ...own, ...places[at] }));
+    expect(textOf(readPage(letters))).toBe('ة الد');
+  });
+
+  test('letters that a file gives one width for all are parted by its spaces, not by their room', () => {
+    // As programs write unseen text over letters that were turned into shapes.
+    const [size, width] = [10, 3];
+    const steps: Readonly<Record<string, number>> = { i: 2.5, t: 3.5, ' ': 2.8, w: 8, m: 8.5 };
+    let left = 50;
+    const letters = lettersFrom('wichtig sind immer').map((own) => {
+      const letter = { ...own, size, left, right: left + width };
+      left += steps[own.text] ?? 5.6;
+      return letter;
+    });
+    expect(textOf(readPage(letters))).toBe('wichtig sind immer');
+    // A space of the engine, as wide as a letter by chance.
+    const [n] = letters.filter(({ text }) => text === 'n');
+    const at = letters.findIndex((own) => own === n) + 1;
+    const room = { left: letters[at - 1]?.right ?? 0, right: letters[at]?.left ?? 0 };
+    const more = [
+      ...letters.slice(0, at),
+      ...lettersFrom(' ').map((own) => ({ ...own, ...room, isFirst: false })),
+      ...letters.slice(at),
+    ];
+    expect(textOf(readPage(more))).toBe('wichtig sind immer');
+  });
+
   test('a space of the file parts two words that stand near each other', () => {
     // Half a point further apart than the letters are.
     const near = [

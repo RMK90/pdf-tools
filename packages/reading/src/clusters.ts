@@ -1,4 +1,5 @@
 import type { Letter } from './letter.ts';
+import { withOwnWidths } from './even-widths.ts';
 import { isMark, kindOf, plainLetter } from './script.ts';
 
 /** A letter with its marks, or letters that were drawn as one, like lam with alef. */
@@ -44,7 +45,7 @@ export function clustersOf(letters: readonly Letter[]): Cluster[] {
   const clusters: Cluster[] = [];
   const loose: { text: string; letter: Letter }[] = [];
   let last: Cluster | undefined;
-  for (const letter of letters) {
+  for (const letter of withOwnWidths(letters)) {
     // Some files give a mark after the line above its own.
     const isOtherLine =
       last !== undefined && Math.abs(last.baseline - letter.baseline) > letter.size * OTHER_LINE;
@@ -62,8 +63,9 @@ export function clustersOf(letters: readonly Letter[]): Cluster[] {
     } else if (
       last !== undefined &&
       !isBlank &&
-      // A letter over a space that takes no room is a letter. The room says whether a word ends there.
-      last.text.trim() !== '' &&
+      // A letter over a space that takes no room is a letter, and the room says whether a word ends there.
+      // Arabic letters are set so tight that there the space is right.
+      (last.text.trim() !== '' || kindOf(text) === 'rtl') &&
       last.baseline === baseline &&
       isWithin(last, letter)
     ) {
