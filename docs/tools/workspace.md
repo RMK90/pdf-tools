@@ -49,6 +49,8 @@ Proof: `e2e/one-scrollbar.spec.ts`, for every tool.
 - `split` is the exception: its list of files takes the room that is left and scrolls, at any height, and the panel
   does not.
 - `compare` gives its list what is left, too.
+- `edit-pdf` has a column of pages before the page (`pages` of `Workspace`), from 64 rem. That column scrolls, too: it
+  is a second thing to work on, not part of the options (`edit-pdf.md`).
 - On a narrow screen the page of every tool with a grid of pages scrolls, and nothing in it. The files of `split` open over the
   page. What is scrolled into view is measured from above the main button and below the bar, which stay in place (`coveredIn`).
 

@@ -3,7 +3,7 @@
 For criterion 11 of `SPECS.md` 11.2. Keep this table current in the same change as the tool. Proof:
 `e2e/first-visit.spec.ts`, `e2e/first-window.spec.ts`, `e2e/phone-pages.spec.ts`, `e2e/id-photo.spec.ts`,
 `e2e/inspect.spec.ts`, `e2e/pdf-to-word.spec.ts`, `e2e/pdf-to-excel.spec.ts`, `e2e/ocr.spec.ts`,
-`e2e/scan-to-word.spec.ts`, `e2e/zip.spec.ts`, `e2e/unzip.spec.ts`.
+`e2e/scan-to-word.spec.ts`, `e2e/zip.spec.ts`, `e2e/unzip.spec.ts`, `e2e/edit-pdf.spec.ts`.
 
 Actions are counted after the file is chosen, down to and with the main button. Typing in one field is one action.
 Downloading is one more, in every tool.
@@ -29,6 +29,7 @@ Downloading is one more, in every tool.
 | `unlock` | The field for the password, and nothing else | | 2: the password, Unlock PDF or Enter. 1 for a file that opens without one |
 | `sign` | The page, and the pad beside it | The pad, then the page | 3: draw, add the signature, Sign PDF |
 | `add-text` | "Click where you want to type." on the page | | 3: a place, the text, Save changes |
+| `edit-pdf` | "Click where you want to type." on the page, and the pages before it with "Drag a page to move it." | The page. The pages are folded | 2: a move, Save changes. 3 for a text |
 | `fill-form` | "Click a field and type." on the page | | 2: a field, Save changes |
 | `flatten` | The first page | | 1: Flatten PDF |
 | `watermark` | The page, and "Draft", "Confidential", "Copy" | | 2: one of the words, Add watermark |
@@ -58,5 +59,5 @@ Downloading is one more, in every tool.
   is missing (`unchanged.ts`).
 - On a phone, what has to be decided comes before lists and second looks.
 - What acts on a chosen thing appears once something is chosen. Its room is kept, so nothing moves.
-- With its defaults, no panel scrolls at 1280x900 in `pdf-to-images`, `add-text`, `page-numbers`, `watermark` and `bates`.
+- With its defaults, no panel scrolls at 1280x900 in `pdf-to-images`, `add-text`, `page-numbers`, `watermark`, `bates` and `edit-pdf`.
 - "Continue with" names the tool (`name` in its content), never its main button.
