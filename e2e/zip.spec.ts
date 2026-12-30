@@ -619,6 +619,8 @@ test('works with the keyboard alone @cross', async ({ page }) => {
 test('a thousand files are taken, and the list scrolls beside the button @cross', async ({
   page,
 }) => {
+  // WebKit on Windows takes 20 to 50 seconds, by what else the computer does.
+  test.slow();
   await page.setViewportSize(WIDE);
   const { frame, ui } = await open(page);
   const many = Array.from({ length: 1000 }, (_, at) => file(`${String(at)}.txt`, 'x'));
