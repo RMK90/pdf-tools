@@ -73,20 +73,6 @@ describe('signs that a file names otherwise than they look', () => {
     expect(textOf(readPage(lettersFrom('69\uFFFD10')))).toBe('69\uFFFD10');
   });
 
-  test('room within a word is no space, where the file writes all others', () => {
-    // The two letters after "di" stand a seventh of their size further off.
-    const line = 'para a direta e a mesma coisa em tudo';
-    const at = line.indexOf('direta') + 1;
-    const spread = (seen: string) =>
-      lettersFrom(seen).map((own, nth) =>
-        nth > at ? { ...own, left: own.left + 1.5, right: own.right + 1.5 } : own,
-      );
-    expect(textOf(readPage(spread(line)))).toBe(line);
-    // A file without spaces says nothing.
-    const bare = spread(line).filter(({ text }) => text !== ' ');
-    expect(textOf(readPage(bare))).toBe(line.replace('direta', 'di reta'));
-  });
-
   test('a space of the file parts two words that stand near each other', () => {
     // Half a point further apart than the letters are.
     const near = [

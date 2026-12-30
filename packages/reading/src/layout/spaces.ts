@@ -23,38 +23,13 @@ export function rowsOf(clusters: readonly Cluster[]): Row[] {
   }
   return blanks.size === 0
     ? rows
-    : rows.map((parts) => parts.map((part) => withSpaces(withoutSpread(part, blanks), blanks)));
+    : rows.map((parts) => parts.map((part) => withSpaces(part, blanks)));
 }
 
 /** No Arabic word begins with these: a letter whose shape the font lost can stand there as a space. */
 const NEVER_FIRST = /^[ـةى\p{M}]/u;
 
 const middleOf = ({ left, right }: Cluster) => (left + right) / 2;
-
-/** Room up to this share of the size is no space where the file writes one in all other places. */
-const SPREAD = 0.3;
-/** So many spaces in a line say that the file writes them. */
-const WRITTEN = 4;
-
-/** Some programs set a line wider by moving letters apart within a word. */
-function withoutSpread(part: Part, blanks: ReadonlyMap<number, readonly Cluster[]>): Part {
-  const spaces = part.flatMap((one, at) => {
-    const [before, next] = [part[at - 1], part[at + 1]];
-    if (!isBlank(one) || before === undefined || next === undefined) return [];
-    const isWritten = blanks
-      .get(before.baseline)
-      ?.some((own) => middleOf(own) > middleOf(before) && middleOf(own) < middleOf(next));
-    return [{ one, before, next, isWritten: isWritten === true }];
-  });
-  const isInWord = ({ one, before, next }: (typeof spaces)[number]) =>
-    one.right - one.left < before.size * SPREAD &&
-    /^\p{Script=Latin}/u.test(before.text) &&
-    /^\p{Ll}/u.test(next.text);
-  const odd = spaces.filter(({ isWritten }) => !isWritten);
-  if (odd.length === 0 || spaces.length - odd.length < WRITTEN || !odd.every(isInWord)) return part;
-  const wrong = new Set(odd.map(({ one }) => one));
-  return part.filter((one) => !wrong.has(one));
-}
 
 function withSpaces(part: Part, blanks: ReadonlyMap<number, readonly Cluster[]>): Part {
   const pairs = part.slice(1).flatMap((next, at) => {
