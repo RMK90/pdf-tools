@@ -1,5 +1,4 @@
 import { EngineError, type EngineSession } from '@pdf-tools/pdf-core';
-import { entryNames } from '@pdf-tools/pdf-core/zip/entry-names';
 import type { ZipPassword } from '@pdf-tools/pdf-core/zip/write';
 import type { ArchiveAnswer, OptionValues, PackedReport } from '@pdf-tools/ui';
 import { resultName } from '../names.ts';
@@ -13,6 +12,7 @@ import {
   fitTogether,
   leastWeight,
   planned,
+  uniquelyNamed,
   weigh,
   type Fitted,
   type Plan,
@@ -113,6 +113,7 @@ export function packWith(
         cleaned: undefined,
       };
     }
+    load = { ...load, files: uniquelyNamed(load.files) };
     const onShare = part(onProgress, from, 1);
     const email = emailOf(task.options);
     if (email === undefined) return packer.whole(load, onShare);
@@ -140,7 +141,7 @@ export function packWith(
     }
     const severalAround = packer.around(load, load.files.length);
     const plan = planned(weighed, email.room, severalAround);
-    const shown = entryNames(load.files.map(({ name }) => name));
+    const nameOf = (at: number) => load.files[at]?.name ?? '';
     return ask(
       { asks: 'size', load, weighed, plan },
       {
@@ -151,10 +152,10 @@ export function packWith(
         size: first.packed.size,
         least: leastWeight(weighed, around),
         zips: plan.zips.length,
-        shrinks: [...plan.shrinks.keys()].map((at) => shown[at] ?? ''),
+        shrinks: [...plan.shrinks.keys()].map(nameOf),
         tooLarge: plan.tooLarge.map((at) => {
           const { size = 0, least } = weighed[at] ?? {};
-          return { name: shown[at] ?? '', bytes: least?.file.size ?? size };
+          return { name: nameOf(at), bytes: least?.file.size ?? size };
         }),
         keepsScans:
           task.options['thinScans'] !== true &&
@@ -336,8 +337,6 @@ class Packer {
   ): Promise<Output> {
     const email = emailOf(this.#task.options);
     if (email === undefined || zips.length === 0) throw new Error('There is nothing to send');
-    // Unlike in all of the ZIPs, as they may well be taken out into one folder.
-    const names = entryNames(load.files.map(({ name }) => name));
     const total = String(zips.length);
     const parts: NamedBlob[] = [];
     const fitted: Fitted[] = [];
@@ -350,13 +349,13 @@ class Packer {
         const one = weighed[at];
         const original = load.files[at];
         if (one === undefined || original === undefined) continue;
-        const file = { ...one.file, name: names[at] ?? '' };
+        const { file } = one;
         const target = shrinks.get(at);
         const smaller = target === undefined ? undefined : await makerOf(file);
         own.push(
           target === undefined || smaller === undefined
             ? { file }
-            : await fitTo({ ...one, file, smaller }, target),
+            : await fitTo({ ...one, smaller }, target),
         );
         originals.push(original);
       }
@@ -380,7 +379,7 @@ class Packer {
       ...this.#hides(load),
       email: { ...email, fits: true },
       zips: inside,
-      tooLarge: tooLarge.map((at) => names[at] ?? ''),
+      tooLarge: tooLarge.map((at) => load.files[at]?.name ?? ''),
     };
     return { parts, archive: { name: '', blob: new Blob(), report } };
   }
@@ -398,17 +397,16 @@ function reportOf(
   fitted: readonly Fitted[],
   originals: readonly Ready[],
 ): PackedReport {
-  const names = entryNames(fitted.map(({ file }) => file.name));
   return {
     type: 'packed',
     count: fitted.length,
     password: password?.kind ?? 'none',
-    smaller: fitted.flatMap(({ made }, at) => {
+    smaller: fitted.flatMap(({ file: { name }, made }, at) => {
       if (made === undefined) return [];
       const { file, scanDpi } = made;
       return [
         {
-          name: names[at] ?? '',
+          name,
           before: originals[at]?.file.size ?? 0,
           after: file.size,
           ...(scanDpi !== undefined && scanDpi < LEAST_FOR_SCANS ? { scanDpi } : {}),

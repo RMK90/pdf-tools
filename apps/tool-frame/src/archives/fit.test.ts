@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { writeZip } from '@pdf-tools/pdf-core/zip/write';
-import { fitTogether, planned, type Weighed } from './fit.ts';
+import { fitTogether, leastWeight, planned, uniquelyNamed, type Weighed } from './fit.ts';
 import { answerZip } from './work.ts';
 import { shellOf, weightOf } from './weight.ts';
 
@@ -64,6 +64,16 @@ describe('files that have to fit in one email', () => {
 
   test('do not fit one byte below it, and none is made smaller', async () => {
     expect(await fitTogether(files, border - 1, around, nothing)).toBeUndefined();
+  });
+
+  test('equal names count with the numbers they get', async () => {
+    const equal = [file('a.pdf', 10_000, 4000), file('A.pdf', 5000, 1000), file('a.pdf', 2000)];
+    const named = uniquelyNamed(equal.map(({ file: own }) => own));
+    expect(named.map(({ name }) => name)).toEqual(['a.pdf', 'A (2).pdf', 'a (3).pdf']);
+    const weighed = equal.map((one, at) => ({ ...one, file: named[at] ?? one.file }));
+    const least = leastWeight(weighed, around);
+    const made = await fitTogether(weighed, least, around, nothing);
+    expect((await writeZip((made ?? []).map(({ file: own }) => own))).size).toBe(least);
   });
 
   test('all give up the same part, and what one cannot give the others do', async () => {

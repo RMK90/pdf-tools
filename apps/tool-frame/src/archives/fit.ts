@@ -1,3 +1,4 @@
+import { entryNames } from '@pdf-tools/pdf-core/zip/entry-names';
 import type { ZipInput } from '@pdf-tools/pdf-core/zip/write';
 import type { Without } from './clean.ts';
 import type { MakeSmaller, Smaller } from './smaller.ts';
@@ -25,6 +26,15 @@ export interface Fitted {
   readonly file: Ready;
   /** Of a file that was made smaller. */
   readonly made?: Smaller;
+}
+
+/**
+ * With the names that they get in a ZIP. A number in a name takes room, too, and files of several ZIPs may
+ * be taken out into one folder.
+ */
+export function uniquelyNamed(files: readonly Ready[]): Ready[] {
+  const names = entryNames(files.map(({ name }) => name));
+  return files.map((file, at) => ({ ...file, name: names[at] ?? file.name }));
 }
 
 const leastOf = ({ size, least }: Weighed) => least?.file.size ?? size;
