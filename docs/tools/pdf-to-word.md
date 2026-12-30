@@ -100,18 +100,46 @@ The yardstick for the layout (S42). Word makes a PDF of each of our Word files, 
 | Sizes, bold, serifs, colours | of the words that both have, those with the same size (give or take a tenth), and so on |
 | Shades, lines, pictures | the area that both cover, of the area that either covers |
 
-Before the layout was kept (S42, commit cb64bf4):
+White lines are left out, since nobody sees them. Of a file with more than 40 pages, 40 are looked at, spread over it; its pages are counted whole.
+
+**Text only**, which is what the public tool gives (before S42, commit cb64bf4):
 
 | | Pages, PDF and Word | Look | Words | Edges | Places | Sizes | Bold | Serifs | Colours | Shades | Lines | Pictures |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Table of benefits | 5 and 4 | 6 | 37 | 0 | 1 | 100 | 100 | 100 | 98 | 0 | 0 | 3 |
-| Letter | 2 and 1 | 8 | 35 | 0 | 6 | 92 | 99 | 100 | 97 | 0 | 0 | 8 |
-| Letter in Arabic | 2 and 1 | 7 | 37 | 0 | 0 | 93 | 98 | 0 | 95 | 0 | 0 | 8 |
+| Table of benefits | 5 and 4 | 6 | 37 | 0 | 1 | 100 | 100 | 100 | 98 | 0 | 0 | 1 |
+| Letter | 2 and 1 | 8 | 35 | 0 | 6 | 92 | 99 | 100 | 97 | 0 | 0 | 6 |
+| Letter in Arabic | 2 and 1 | 7 | 37 | 0 | 0 | 93 | 98 | - | 95 | 0 | 0 | 6 |
 | Paper | 2 and 2 | 19 | 96 | 13 | 7 | 98 | 99 | 0 | 100 | - | 11 | - |
-| 9 public files in Arabic | equal in 0 | 16 | 21 | 3 | 1 | 63 | 84 | 3 | 84 | 0 | 1 | 9 |
-| 46 others | equal in 3 | 14 | 31 | 4 | 1 | 88 | 96 | 25 | 97 | 0 | 1 | 7 |
+| 9 public files in Arabic | equal in 0 | 13 | 20 | 2 | 1 | 70 | 84 | 11 | 85 | 0 | 1 | 9 |
+| 46 others | equal in 3 | 14 | 34 | 6 | 1 | 83 | 94 | 34 | 96 | 0 | 1 | 10 |
 
-The words are few because they stand on other pages in Word, not because they are lost: the tool's own check counts those. One of the 56 files is only scans and gives no Word file.
+**Keep the layout** (S42):
+
+| | Pages, PDF and Word | Look | Words | Edges | Places | Sizes | Bold | Serifs | Colours | Shades | Lines | Pictures |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Table of benefits | 5 and 5 | 96 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 45 | 100 |
+| Letter | 2 and 2 | 95 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 90 | 100 |
+| Letter in Arabic | 2 and 2 | 75 | 100 | 100 | 89 | 100 | 100 | 0 | 100 | 99 | 90 | 100 |
+| Paper | 2 and 2 | 89 | 100 | 100 | 98 | 100 | 100 | 100 | 100 | - | 91 | - |
+| 9 public files in Arabic | equal in 5 | 33 | 51 | 60 | 32 | 74 | 91 | 79 | 89 | 12 | 42 | 30 |
+| 46 others | equal in 33 | 61 | 82 | 83 | 69 | 95 | 97 | 80 | 98 | 18 | 53 | 59 |
+
+How to read them:
+
+- The words are few because they stand on other pages in Word, not because they are lost: the tool's own check counts those. One page too many near the beginning takes all pages after it out of step here, though a reader hardly notices.
+- The made files were there while the writer was built. **The public ones are the honest figure.**
+- Two low figures are no loss. In the table of benefits Word draws shades in slices, and the thin rests between them count as lines. The made Arabic font says of itself that it has serifs, and Arial does not.
+- One of the 56 public files is only scans and gives no Word file.
+
+**What is still wrong with the layout**, seen on the pages:
+
+- 17 of 55 files get more pages than they had, most of them one to four. Two Arabic books of the FAO get 22 and 30 more, and the one of WIPO, laid out as a magazine, 5 on 28.
+- Charts, logos and boxes to tick that are drawn with lines are missing. Photos that fade out come with black where they fade.
+- In crowded forms (1040, I-9, 10-10EZ) texts lie over each other in places.
+- Formulas and listings of algorithms (FIPS 180 and 197), and charts with many small labels, come out of order on the page.
+- Some lists begin with a sign of a chart that was no list.
+
+**Arabic loses nothing** by the layout. `node scripts/word/arabic.ts` counts the nine paragraphs of `docs/studies/arabic-text.md` in the Word files: 501 of 521 words and 23 of 27 numbers with their signs, in both ways of writing, the same as before S42.
 
 ## In Word
 
@@ -124,7 +152,7 @@ powershell -File scripts/word/open-in-word.ps1 -Folder <folder> -Out <file.json>
 
 It takes about two minutes for the 70 files, and refuses to start while Word is open. Each window that Word puts up is written down and closed, and a file that Word repaired is known by its lost name. `node scripts/word/broken-files.ts <folder>` makes four broken files and a whole one, to see that it notices: Word refused the four and opened the whole one. `-Pictures <folder> -Pages "1 5"` takes pictures of pages. In them the text of a list with letters as numbers can run into its first line. That is a fault of the picture: Word itself gives each item its own line.
 
-**Every file opened, without a message and without a repair** (S41, Word 16.0.20430 on Windows, 4,796 pages, the slowest in 3.7 seconds).
+**Every file opened, without a message and without a repair** (S41, Word 16.0.20430 on Windows, 4,796 pages, the slowest in 3.7 seconds). With the layout too (S42): the 55 public files and the 4 made ones, 4,363 pages.
 
 - **Direction.** Word keeps the direction of every paragraph as it stands in the file. Of 29,067 Arabic paragraphs 199 run from the left. They are lines in two languages, such as "Total المجموع", most of them in tables, and single strokes.
 - **Lists with ١ ٢ ٣ show 1 2 3**, with Word's own setting for numerals, "Arabic", which is where it starts. No list of ours shows ١ ٢ ٣ there. The two other ways do not either: a format of its own ("١, ٢, ٣, ...") gives 1 2 3, and `hindiNumbers` gives १ २ ३. We did not change the setting to see the others. Digits in the text stay as they are. Lists with أ ب ج keep them.
