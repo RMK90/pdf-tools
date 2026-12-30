@@ -52,6 +52,12 @@ A test holds what the texts never say, in every language: the same look, identic
 
 All 56 public files, 4,294 pages, with `node scripts/public-files/word.ts`, in about a minute (S40, with the tables and the doubled text of the same session): 55 became a Word file, and one, which is only scans, gave none. The check named 19 pages in six files: NTRS (an old scan with a text layer) 6, IRS Publication 17 5, the Financial Stability Report 3, EIA outlook 2, FAO ca9692ar 2 and cb4474ar 1. We did not look for the cause of each. On 492 pages a table became text. `python-docx` opens all 55.
 
+**After the corrections of the reading in S41** the counts are the same: 55 files, the same 19 pages, 492 tables as text. Of the seven files of Arabic tables 4 pages differ instead of 5. Inside the files, paragraphs changed in 10 of them:
+
+- Numbers with a low quotation mark for a comma, or a space between thousands, stand the right way round (`A76/4`, `EB144`, `ca9692ar` and others). In `A77/14` digits of one number are of one kind, where there was «٥3٤٬7».
+- The text of the EIA outlook that is drawn twice a little apart came as "pprroodduuctcitoionn", and is right now. Four of its lines "Data source: …" at the foot of a page are left out as footers since then: they were too garbled before to be seen as the same line.
+- Page 2 of the population estimates of Jordan has its "في" and "التي".
+
 `cb4474ar` (240 pages) and `pub-450` went through the tool in a browser, and `python-docx` opens both. Since S41 all of them open in Word, see below.
 
 Tests: `packages/pdf-core/src/docx/from-pdf.test.ts`, the golden cases `word-*`, `e2e/pdf-to-word.spec.ts`. The file for all of them: `fixtures/word.ts`, with one page for each thing that a Word file cannot take. Timing: `pnpm bench:tools pdf-to-word`.

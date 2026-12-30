@@ -52,12 +52,12 @@ Every letter of a page is in a block or in `leftOut`, but for the second drawing
 
 | | |
 | --- | --- |
-| Letters | 10,293,237 |
-| Missing | 46, on 8 pages of 5 files |
+| Letters | 10,290,462 |
+| Missing | 27, on 7 pages of 4 files (S41) |
 | Too many | 20, on 11 pages of 5 files |
 | Pages that break the contract (`blocksProblems`) | 0 |
 
-- **36 of the 46 are real letters, on page 2 of the population estimates of Jordan**: "ف" for "في". Their font sets the last letter without width and a third of its size off the line, and `giveToOwner` in `packages/reading/src/clusters.ts` finds no owner for it. `pdf-to-text` uses the same function.
+- **19 of the 27 are on page 2 of the population estimates of Jordan, and none is a letter that a reader would miss.** 13 are dots that the font names after another letter, 5 are the "ى" that became a "ي" with its dots, and one stands beside nothing. The 23 real letters that were lost there until S41, as in "ف" for "في", are read now, see `docs/tools/pdf-to-text.md`, "A last letter off its line".
 - The others are one to four letters on a page: signs over each other in the text layer of a NASA scan, page numbers that are drawn twice, and labels of charts.
 
 ## How right it is
@@ -134,6 +134,5 @@ The first writes the blocks of every file into the folder and counts letters, in
 - The logo of a header stays, as a picture.
 - A picture made of several layers comes as several pictures.
 - The brackets ﴾ and ﴿ come as round ones.
-- An Arabic number with the letter of a note behind it, "٠‚٧٩٨أ", and one with groups of thousands inside a sentence can come reversed.
 - Some Arabic words come without the space between them: 57 of `cb4474ar` have fifteen letters or more (167 before S40). Most of these are now two texts that lie over each other.
 - Notes at the foot of a page are paragraphs at its end.
