@@ -22,7 +22,7 @@ const lap = ([, top, , bottom]: Box, [, up, , down]: Box) =>
 export function arrange(
   given: readonly Block[],
   height = Infinity,
-  /** What lies behind the text of the page. */
+  /** What lies behind the text of the page, without its paper. */
   drawings: readonly Box[] = [],
 ): Arranged {
   const blocks = given.flatMap(inRows);
@@ -78,9 +78,6 @@ export function arrange(
   };
 }
 
-/** A larger one is the paper of a page, whose text is a text as any other. */
-const LARGEST = 500 * 500;
-
 /**
  * The words of a chart or a plan. Each stands a little higher or lower than the ones at its side, so lines of
  * text would push each other out of their places.
@@ -93,19 +90,17 @@ function labelsOn(drawings: readonly Box[], blocks: readonly Block[]): Block[] {
       ? []
       : [{ block, box: layout.box }];
   });
-  return drawings
-    .filter(([left, top, right, bottom]) => (right - left) * (bottom - top) < LARGEST)
-    .flatMap(([left, top, right, bottom]) => {
-      const own = labels.filter(
-        ({ box }) => box[0] > left && box[1] > top && box[2] < right && box[3] < bottom,
-      );
-      const isBeside = (one: Box, other: Box) =>
-        (one[2] <= other[0] || other[2] <= one[0]) &&
-        Math.min(one[3], other[3]) - Math.max(one[1], other[1]) > 0.5;
-      return own
-        .filter(({ box }) => own.some((other) => isBeside(box, other.box)))
-        .map(({ block }) => block);
-    });
+  return drawings.flatMap(([left, top, right, bottom]) => {
+    const own = labels.filter(
+      ({ box }) => box[0] > left && box[1] > top && box[2] < right && box[3] < bottom,
+    );
+    const isBeside = (one: Box, other: Box) =>
+      (one[2] <= other[0] || other[2] <= one[0]) &&
+      Math.min(one[3], other[3]) - Math.max(one[1], other[1]) > 0.5;
+    return own
+      .filter(({ box }) => own.some((other) => isBeside(box, other.box)))
+      .map(({ block }) => block);
+  });
 }
 
 /** Of its column. Beside such a picture there is no room for a text. */

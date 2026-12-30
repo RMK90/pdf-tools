@@ -203,8 +203,8 @@ function withoutWide(stretch: OwnStretch): OwnStretch[] {
   });
   const mayBeWide = known.filter(({ block, box }) => block.kind !== 'list' && isWide(box, places));
   const others = known.filter((own) => !mayBeWide.includes(own));
-  const wide = mayBeWide.filter(({ box: [, top, , bottom] }) =>
-    others.every(({ box }) => Math.min(bottom, box[3]) - Math.max(top, box[1]) <= BESIDE),
+  const wide = mayBeWide.filter(({ box }) =>
+    others.every((other) => !isBeside(box, [other.box[1], other.box[3]])),
   );
   if (wide.length === 0) return [stretch];
   const middleOf = ([, top, , bottom]: Box) => (top + bottom) / 2;
@@ -267,11 +267,9 @@ function oneBelowTheOther(all: readonly OwnStretch[]): OwnStretch[] {
     const byGap = Map.groupBy(own.blocks, (block) => {
       const box = boxOf(block);
       if (box === undefined) return -1;
-      const isBeside = taken.some(
-        ({ top, bottom }) => Math.min(bottom, box[3]) - Math.max(top, box[1]) > BESIDE,
-      );
+      const isAtSide = taken.some(({ top, bottom }) => isBeside(box, [top, bottom]));
       const above = taken.filter(({ top, bottom }) => (top + bottom) / 2 < (box[1] + box[3]) / 2);
-      return isBeside ? -2 : above.length;
+      return isAtSide ? -2 : above.length;
     });
     const free = [...byGap].filter(([gap]) => gap >= 0);
     const [most] = free.toSorted(([, one], [, other]) => other.length - one.length);
@@ -309,8 +307,11 @@ function oneBelowTheOther(all: readonly OwnStretch[]): OwnStretch[] {
   }));
 }
 
-/** Two stretches that touch may overlap by a line. */
+/** Two stretches that touch may overlap by a line, but not by the whole of a small one. */
 const BESIDE = 8;
+const isBeside = ([, top, , bottom]: Box, [from, to]: readonly [number, number]) =>
+  Math.min(bottom, to) - Math.max(top, from) > Math.min(BESIDE, (bottom - top) / 2);
+
 const saysNoPlace = (block: Block) =>
   block.kind !== 'rule' && block.kind !== 'picture' && boxOf(block) === undefined;
 

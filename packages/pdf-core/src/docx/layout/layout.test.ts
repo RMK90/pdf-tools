@@ -466,6 +466,9 @@ describe('what reaches over several columns', () => {
   test('stays in its column where the text of the columns stands beside it', () => {
     const blocks = [inColumn('Left', 0, 90, 20), inColumn('Right', 1, 90), wide('Below', 200)];
     expect(xmlOf(...blocks).match(/<w:sectPr>/g)).toHaveLength(1);
+    // A line of a small table is not as high as two stretches may overlap.
+    const small = at(en.says('Below'), 200, { box: [72, 200, 523, 207.5], lineHeight: 7.5 });
+    expect(xmlOf(...blocks.slice(0, 2), small).match(/<w:sectPr>/g)).toHaveLength(1);
   });
 });
 

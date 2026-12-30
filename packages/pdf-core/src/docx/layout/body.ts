@@ -110,7 +110,11 @@ export function bodyOf(document: DocumentBlocks, shared: Shared): Body {
       const seen = places[column] ?? word;
       if (word === undefined || seen === undefined) continue;
       const frame: Frame = { left: word[0], right: word[2], from: seen[0], to: seen[2] };
-      const { inFlow, apart } = arrange(alone(own, [seen[0], seen[2]]), page.height, ground.boxes);
+      const { inFlow, apart } = arrange(
+        alone(own, [seen[0], seen[2]]),
+        page.height,
+        ground.boxes.filter((box) => !isPaper(box, page)),
+      );
       hanging += apartFrom(apart, frame, ground, shared, section.direction);
       const waiting = [...inFlow];
       const [first] = waiting;
@@ -166,6 +170,13 @@ export function bodyOf(document: DocumentBlocks, shared: Shared): Body {
   if (flow.last?.kind !== 'paragraph') flow.tiny();
   return { xml: flow.xml() + sectPr, parts: around.parts, hasEven };
 }
+
+/** With more of the page it is no chart, and the text on it is a text as any other. */
+const PAPER = 0.75;
+const isPaper = (
+  [left, top, right, bottom]: Box,
+  { width, height }: { readonly width: number; readonly height: number },
+) => (right - left) * (bottom - top) > width * height * PAPER;
 
 const COLUMN = '<w:r><w:br w:type="column"/></w:r>';
 
