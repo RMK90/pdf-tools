@@ -95,8 +95,8 @@ All 56 public files and the 7 of `arabic-tables`, 4,764 pages, with `node script
 | --- | --- | --- |
 | Files with an Excel file, of 63 | 35 | 62 (the other holds only scans) |
 | Sheets | 1,306 | 4,718 |
-| Cells that are numbers or dates | 97,400 | 129,854 |
-| Cells with a digit that stayed text, without rows of the head | 12,550 | 98,566 |
+| Cells that are numbers or dates | 97,430 | 129,854 |
+| Cells with a digit that stayed text, without rows of the head | 12,520 | 98,566 |
 | Pages that the check names | 39 | 97 |
 
 With "Tables", 161 pages had something that looked like a table and was left out.
@@ -114,4 +114,4 @@ With "Tables", 161 pages had something that looked like a table and was left out
 - **Headings over the wrong columns**, seen in S41 on page 59 of WHO A76/4, are corrected (`docs/tools/pdf-to-blocks.md`, "Tags that leave out a span"), and so is the lost row of upright labels below them. Two sums there do not add up, and the page itself prints them so (١٨٦,٦ and ١٣٤,٤).
 - `openpyxl` 3.1.5 opens all 97 files, and finds no formula. The owner opened the five Excel files of S41 in Excel on 30 December 2026, without a complaint. No file made after the changes of S42 was opened there yet, and no script may open Excel.
 
-Tests: `packages/pdf-core/src/xlsx/`, the golden cases `excel-*`, `e2e/pdf-to-excel.spec.ts`. The file for all of them: `fixtures/excel.ts`. Timing: `pnpm bench:tools pdf-to-excel`, with whole pages, which gives the most cells. With 2,000 pages: 16 seconds in Chromium, 25 to 27 in Firefox, 21 in WebKit, and 120 MB of memory for a file of 200 MB. The file is made of a few large pieces and read back at once: with a piece for each part of each sheet WebKit held up the page for 300 ms, now 66.
+Tests: `packages/pdf-core/src/xlsx/`, the golden cases `excel-*`, `e2e/pdf-to-excel.spec.ts`. The file for all of them: `fixtures/excel.ts`. Timing: `pnpm bench:tools pdf-to-excel`, with whole pages, which gives the most cells. With 2,000 pages, measured in S42 with the count of rows and cells: 20 seconds in Chromium, 31 in Firefox, 23 in WebKit (16, 25 to 27 and 21 in S41), and 120 MB of memory for a file of 200 MB. The file is made of a few large pieces and read back at once: with a piece for each part of each sheet WebKit held up the page for 300 ms, now 66.

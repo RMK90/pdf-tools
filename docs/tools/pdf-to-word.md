@@ -119,12 +119,12 @@ White lines are left out, since nobody sees them. Of a file with more than 40 pa
 
 | | Pages, PDF and Word | Look | Words | Edges | Places | Sizes | Bold | Serifs | Colours | Shades | Lines | Pictures |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Table of benefits | 5 and 5 | 96 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 45 | 100 |
+| Table of benefits | 5 and 5 | 97 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 45 | 100 |
 | Letter | 2 and 2 | 95 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 90 | 100 |
 | Letter in Arabic | 2 and 2 | 75 | 100 | 100 | 89 | 100 | 100 | 0 | 100 | 99 | 90 | 100 |
 | Paper | 2 and 2 | 89 | 100 | 100 | 98 | 100 | 100 | 100 | 100 | - | 91 | - |
-| 9 public files in Arabic | equal in 5 | 33 | 51 | 60 | 32 | 74 | 91 | 79 | 89 | 12 | 42 | 30 |
-| 46 others | equal in 33 | 61 | 82 | 83 | 69 | 95 | 97 | 80 | 98 | 18 | 53 | 59 |
+| 9 public files in Arabic | equal in 4 | 32 | 49 | 59 | 31 | 73 | 91 | 74 | 89 | 13 | 41 | 28 |
+| 46 others | equal in 33 | 61 | 82 | 83 | 69 | 95 | 97 | 80 | 98 | 18 | 54 | 59 |
 
 How to read them:
 
@@ -135,7 +135,7 @@ How to read them:
 
 **What is still wrong with the layout**, seen on the pages:
 
-- 17 of 55 files get more pages than they had, most of them one to four. Two Arabic books of the FAO get 22 and 30 more, and the one of WIPO, laid out as a magazine, 5 on 28.
+- 18 of 55 files get more pages than they had, most of them one to four. Two Arabic books of the FAO get 26 and 34 more, and the one of WIPO, laid out as a magazine, 5 on 28. Upright names in tables stand level in Word, which makes their rows higher: WHO A76/4 has two pages more for it.
 - Charts, logos and boxes to tick that are drawn with lines are missing. Photos that fade out come with black where they fade.
 - In crowded forms (1040, I-9, 10-10EZ) texts lie over each other in places.
 - Formulas and listings of algorithms (FIPS 180 and 197), and charts with many small labels, come out of order on the page.
