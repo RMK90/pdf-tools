@@ -90,15 +90,15 @@ All 56 public files and the 7 of `arabic-tables`, 4,764 pages, with `node script
 | --- | --- | --- |
 | Files with an Excel file, of 63 | 35 | 62 (the other holds only scans) |
 | Sheets | 1,309 | 4,718 |
-| Cells that are numbers or dates | 85,985 | 128,233 |
-| Cells with a digit that stayed text, without rows of the head | 23,900 | 100,187 |
-| Pages that the check names | 6 | 99 |
+| Cells that are numbers or dates | 86,396 | 128,842 |
+| Cells with a digit that stayed text, without rows of the head | 23,489 | 99,578 |
+| Pages that the check names | 6 | 94 |
 
 With "Tables", 161 pages had something that looked like a table and was left out.
 
-- **The six pages** all differ by numbers alone, which then became text: numbers of two cells that touch (EB144/5 p. 24), numbers broken over two lines (FAO ca9692ar p. 51), and charts read as tables (ECB p. 125, EIA p. 24 and 26). Of the 99, most are appendices of the FAO reports, where the number of a note touches a year.
-- **What stayed text:** about 11,100 cells such as `1,403` or `26,150`, in tables where nothing decides. 10,700 of them are in the tax table of IRS Publication 17. The rest is `>0.1`, ranges, codes, years in heads, and Arabic files that mix two kinds of digits in one number.
-- **Read by hand:** 60 cells that became numbers and 60 without letters that stayed text, in two draws spread over the files, each with its row and column, and seven of the numbers on a picture of the page. No number was wrong. Of the texts, 17 are numbers to a person: 8 with a sign that is open, 6 with two kinds of digits, one that the check sent back, and two that led to the rules for `٤٦٣٬٧` and for a bold first row.
+- **The six pages** all differ by numbers alone, which then became text: numbers of two cells that touch (EB144/5 p. 24), numbers broken over two lines (FAO ca9692ar p. 51), and charts read as tables (ECB p. 125, EIA p. 24 and 26). Of the 94, most are appendices of the FAO reports, where the number of a note touches a year.
+- **What stayed text:** about 11,100 cells such as `1,403` or `26,150`, in tables where nothing decides. 10,700 of them are in the tax table of IRS Publication 17. The rest is `>0.1`, ranges, codes, and years in heads. Before S41 repaired the digits of Arabic fonts (`docs/tools/repair-arabic.md`), 411 more cells of two WHO files stayed text, with two kinds of digits in one number.
+- **Read by hand:** 60 cells that became numbers and 60 without letters that stayed text, in two draws spread over the files, before that repair, each with its row and column, and seven of the numbers on a picture of the page. No number was wrong. Of the texts, 17 are numbers to a person: 8 with a sign that is open, 6 with two kinds of digits, one that the check sent back, and two that led to the rules for `٤٦٣٬٧` and for a bold first row.
 - **Eight Arabic tables**, held cell by cell against `scripts/spikes/word/tables/truth.json` with `PDF_TOOLS_EXCEL=<folder> node scripts/spikes/word/tables/score.ts`: 1,157 of 1,404 cells are right, and five of eight have the right rows and columns. 208 of the missing cells are one table (`oman-trade`), which the reader takes apart. No person has checked this truth, and no page of the site quotes it.
 - `openpyxl` 3.1.5 opens all 97 files, and finds no formula. No file was opened in Excel yet.
 
