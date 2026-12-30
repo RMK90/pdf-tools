@@ -19,7 +19,7 @@ export const zip: LocalContent = {
       {
         question: '¿Qué no puede hacer un ZIP?',
         answer:
-          'Por sí solo casi no reduce los PDF ni las fotos, que ya están comprimidos. Tampoco oculta los nombres de los archivos: cualquiera los ve, incluso con contraseña.',
+          'Por sí solo casi no reduce los PDF ni las fotos, que ya están comprimidos. Y una contraseña sola no oculta los nombres de los archivos: para eso, marca “Ocultar también los nombres”.',
       },
       {
         question: '¿Qué contraseña elijo?',
@@ -29,7 +29,7 @@ export const zip: LocalContent = {
       {
         question: '¿Cómo hago que el ZIP quepa en un correo?',
         answer:
-          'En “Más opciones”, elige el límite de tu correo. Los PDF y las fotos pierden calidad de imagen hasta que el ZIP cabe. Lo demás no cambia. Si no cabe, te lo decimos.',
+          'En “Más opciones”, elige el límite de tu correo. Los PDF y las fotos pierden calidad de imagen hasta que el ZIP cabe. Si no cabe, no cambia nada y puedes crear varios ZIP.',
       },
       {
         question: '¿Se suben mis archivos?',
@@ -69,6 +69,7 @@ export const zip: LocalContent = {
           weak: 'Se abre en Windows 10 sin otro programa, y Windows 11 puede rechazarla. Se puede descifrar: no sirve para archivos privados.',
         },
       },
+      hideNames: { label: 'Ocultar también los nombres' },
       email: {
         label: 'Que quepa en un correo',
         choices: {
@@ -80,6 +81,10 @@ export const zip: LocalContent = {
         },
       },
       megabytes: { label: 'Tamaño del correo en MB' },
+      thinScans: {
+        label:
+          'Permitir menos de 120 píxeles por pulgada en los escaneos: la letra pequeña puede costar de leer',
+      },
       clean: { label: 'Quitar antes los datos ocultos de los PDF y los de la cámara de las fotos' },
     },
     says: {
@@ -106,7 +111,7 @@ export const zip: LocalContent = {
       smaller: plural('{count} archivo se ha reducido', '{count} archivos se han reducido'),
       change: 'De {before} a {after}, {saving} menos',
       nothingSmaller: 'No hizo falta reducir ningún archivo.',
-      nothingToShrink: 'Ninguno de los archivos se pudo reducir.',
+      noneSmaller: 'No se ha reducido ningún archivo.',
       cleaned: plural(
         'Se ha revisado {count} PDF o imagen y se han quitado los datos ocultos encontrados.',
         'Se han revisado {count} PDF e imágenes y se han quitado los datos ocultos encontrados.',
@@ -117,6 +122,40 @@ export const zip: LocalContent = {
       ),
       packedAsTheyWere: 'Incluidos con sus datos ocultos',
       wereLeftOut: 'Fuera del ZIP',
+      twoSteps:
+        'Los nombres están ocultos. Se abre en dos pasos: saca con la contraseña el ZIP que hay dentro y luego abre ese.',
+      sizeTitle: 'No cabe en un solo correo',
+      sizeWhy:
+        'Todavía no hay ningún ZIP, y no se ha reducido ningún archivo. Para un correo de {limit}, un ZIP puede tener {room}. Con cada archivo lo más pequeño posible tendría {least}.',
+      tooLargeAlone: plural(
+        'Este archivo es demasiado grande para un correo por sí solo, incluso reducido al máximo. Más ZIP no lo arreglan:',
+        'Estos archivos son demasiado grandes para un correo por sí solos, incluso reducidos al máximo. Más ZIP no lo arreglan:',
+      ),
+      mustShrink: plural(
+        'Para eso hay que reducir este archivo:',
+        'Para eso hay que reducir estos archivos:',
+      ),
+      scansKept:
+        'Los escaneos conservan al menos 120 píxeles por pulgada. Puedes cambiarlo en “Más opciones”.',
+      sendSeveral: plural(
+        'Crear {count} ZIP para el correo',
+        'Crear {count} ZIP, uno para cada correo',
+      ),
+      sendOne: plural('Incluirlo tal como está, {size}', 'Todo en un solo ZIP, {size}'),
+      severalDone: plural('Tu ZIP está listo', 'Tus {count} ZIP están listos'),
+      eachFits: plural(
+        'Cabe en un correo de {limit}.',
+        'Cada ZIP cabe en un correo de {limit}. Envía uno en cada correo.',
+      ),
+      stayedOut: plural(
+        'Fuera de los ZIP, por ser demasiado grande para un correo',
+        'Fuera de los ZIP, por ser demasiado grandes para un correo',
+      ),
+      changeScans:
+        'De {before} a {after}, {saving} menos. Sus escaneos tienen ahora {dpi} píxeles por pulgada.',
+      saveAll: plural('Guardar el ZIP', 'Guardar los {count} ZIP'),
+      mayAsk: 'Tu navegador puede preguntar si permites varias descargas.',
+      oneOf: 'archivos {number} de {total}.zip',
     },
   },
   variants: {},

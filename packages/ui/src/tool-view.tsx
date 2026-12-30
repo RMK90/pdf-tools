@@ -681,8 +681,8 @@ function ToolView({
           onRows={startRows}
           wordScan={wordScan}
           archive={archive}
-          onDecide={(left) => {
-            void model.start(options, { archive: { left } });
+          onDecide={(decision) => {
+            void model.start(options, { archive: decision });
           }}
           onKeep={
             job.report.type === 'inspect' &&

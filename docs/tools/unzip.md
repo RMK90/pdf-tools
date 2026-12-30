@@ -1,6 +1,6 @@
 # Opening a ZIP
 
-How `unzip` works, for whoever changes it. On staging only, in English and Arabic. The reader: `packages/pdf-core/src/zip/read/`. The work: `apps/tool-frame/src/archives/unpack.ts`. The view: `packages/ui/src/archive/unzip.tsx`.
+How `unzip` works, for whoever changes it. Public since S42, in English and Arabic. The reader: `packages/pdf-core/src/zip/read/`. The work: `apps/tool-frame/src/archives/unpack.ts`. The view: `packages/ui/src/archive/unzip.tsx`.
 
 It reads the list at the end of a ZIP and shows every name and size. Nothing comes out before the button, and then only what is ticked. Nothing is opened, started or shown. The tool never says that a file is safe, clean or without a virus: nobody has looked at it.
 
@@ -27,6 +27,14 @@ A ZIP says whether a name is in UTF-8. If not, nothing says which letters it is 
 ## Passwords
 
 AES with 128, 192 and 256 bits, and ZipCrypto. The names are there without the password. One wrong password gives one answer, and nothing is ever guessed (hard rule 12).
+
+## A ZIP inside the ZIP
+
+`zip` hides names by packing the files into a ZIP inside the locked one (`docs/tools/zip.md`). Here a visitor sees one file, `inside.zip`, with the line "This is another ZIP. Save it, then open it here as well." After the password it is saved, and "Start over" takes it as the next file, which needs no password. The line stands at every `.zip` in a list and in a result. Nothing is opened by itself, as for any other file: a ZIP can hold ZIPs without end. `e2e/zip.spec.ts` goes in and out.
+
+## What is missing
+
+Without the password, or with nothing ticked, the button says what is missing, beside the field, and the focus goes there. A screen reader reads it.
 
 ## Limits
 

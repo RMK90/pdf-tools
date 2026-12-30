@@ -97,8 +97,7 @@ export function rewriteImages(
     object.delete('Decode');
     object.writeRawStream(jpeg);
     if (use.softMask !== undefined && isSmaller) shrinkMask(pdf, use.softMask, width, height);
-    if (use.isScan && isSmaller && step !== null)
-      scanDpi = Math.min(step.dpi, scanDpi ?? Infinity);
+    if (use.isScan && isSmaller && step !== null) scanDpi = Math.min(step.dpi, scanDpi ?? Infinity);
   }
   onImage?.(uses.length, uses.length);
   return scanDpi;

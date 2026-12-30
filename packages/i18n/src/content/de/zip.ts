@@ -17,7 +17,7 @@ export const zip: LocalContent = {
       {
         question: 'Was kann eine ZIP-Datei nicht?',
         answer:
-          'Allein macht sie PDFs und Fotos nicht spürbar kleiner, denn die sind schon komprimiert. Auch die Dateinamen verbirgt sie nicht: Jeder kann sie lesen, selbst mit Passwort.',
+          'Allein macht sie PDFs und Fotos nicht spürbar kleiner, denn die sind schon komprimiert. Und ein Passwort allein verbirgt die Dateinamen nicht. Dafür gibt es „Auch die Namen verbergen“.',
       },
       {
         question: 'Welches Passwort soll ich wählen?',
@@ -27,7 +27,7 @@ export const zip: LocalContent = {
       {
         question: 'Wie passt die ZIP-Datei in eine E-Mail?',
         answer:
-          'Wählen Sie unter „Weitere Optionen“ die Grenze Ihres Postfachs. PDFs und Fotos verlieren an Bildqualität, bis alles passt. Andere Dateien ändern sich nicht. Geht es nicht, erfahren Sie es.',
+          'Wählen Sie unter „Weitere Optionen“ die Grenze Ihres Postfachs. PDFs und Fotos verlieren an Bildqualität, bis alles passt. Geht es nicht, bleibt jede Datei, wie sie ist, und Sie können mehrere ZIP-Dateien erstellen.',
       },
       {
         question: 'Werden meine Dateien hochgeladen?',
@@ -69,6 +69,7 @@ export const zip: LocalContent = {
           weak: 'Windows 10 öffnet es ohne weiteres Programm, Windows 11 lehnt es vielleicht ab. Es lässt sich knacken und taugt nicht für Privates.',
         },
       },
+      hideNames: { label: 'Auch die Namen verbergen' },
       email: {
         label: 'Passend für eine E-Mail',
         choices: {
@@ -80,6 +81,10 @@ export const zip: LocalContent = {
         },
       },
       megabytes: { label: 'Größe der E-Mail in MB' },
+      thinScans: {
+        label:
+          'Bei Scans weniger als 120 Pixel pro Zoll erlauben: Kleingedrucktes kann schwer lesbar werden',
+      },
       clean: { label: 'Vorher versteckte Daten aus PDFs und Kameradaten aus Fotos entfernen' },
     },
     says: {
@@ -109,7 +114,7 @@ export const zip: LocalContent = {
       },
       change: 'Von {before} auf {after}, {saving} kleiner',
       nothingSmaller: 'Keine Datei musste verkleinert werden.',
-      nothingToShrink: 'Keine der Dateien ließ sich verkleinern.',
+      noneSmaller: 'Keine Datei wurde verkleinert.',
       cleaned: {
         one: '{count} PDF oder Bild wurde untersucht, gefundene versteckte Daten wurden entfernt.',
         other:
@@ -122,6 +127,44 @@ export const zip: LocalContent = {
       },
       packedAsTheyWere: 'Mit ihren versteckten Daten eingepackt',
       wereLeftOut: 'Weggelassen',
+      twoSteps:
+        'Die Namen sind verborgen. Geöffnet wird in zwei Schritten: Holen Sie mit dem Passwort die ZIP-Datei darin heraus und öffnen Sie dann diese.',
+      sizeTitle: 'Sie passt nicht in eine einzige E-Mail',
+      sizeWhy:
+        'Es ist noch nichts gepackt, und keine Datei wurde verkleinert. Für eine E-Mail mit {limit} darf eine ZIP-Datei {room} haben. Selbst mit jeder Datei so klein wie möglich hätte sie {least}.',
+      tooLargeAlone: {
+        one: 'Diese Datei ist allein schon zu groß für eine E-Mail, auch so klein wie möglich. Mehrere ZIP-Dateien ändern das nicht:',
+        other:
+          'Diese Dateien sind jede für sich zu groß für eine E-Mail, auch so klein wie möglich. Mehrere ZIP-Dateien ändern das nicht:',
+      },
+      mustShrink: {
+        one: 'Dafür muss diese Datei verkleinert werden:',
+        other: 'Dafür müssen diese Dateien verkleinert werden:',
+      },
+      scansKept:
+        'Scans behalten mindestens 120 Pixel pro Zoll. Das können Sie unter „Weitere Optionen“ ändern.',
+      sendSeveral: {
+        one: '{count} ZIP-Datei für E-Mail erstellen',
+        other: '{count} ZIP-Dateien erstellen, eine je E-Mail',
+      },
+      sendOne: { one: 'Unverändert einpacken, {size}', other: 'Alles in eine ZIP-Datei, {size}' },
+      severalDone: {
+        one: 'Ihre ZIP-Datei ist fertig',
+        other: 'Ihre {count} ZIP-Dateien sind fertig',
+      },
+      eachFits: {
+        one: 'Sie passt in eine E-Mail mit {limit}.',
+        other: 'Jede ZIP-Datei passt in eine E-Mail mit {limit}. Senden Sie eine je E-Mail.',
+      },
+      stayedOut: {
+        one: 'In keiner ZIP-Datei, weil zu groß für eine E-Mail',
+        other: 'In keiner ZIP-Datei, weil zu groß für eine E-Mail',
+      },
+      changeScans:
+        'Von {before} auf {after}, {saving} kleiner. Ihre Scans haben jetzt {dpi} Pixel pro Zoll.',
+      saveAll: { one: 'ZIP-Datei speichern', other: 'Alle {count} ZIP-Dateien speichern' },
+      mayAsk: 'Ihr Browser fragt vielleicht, ob mehrere Downloads erlaubt sind.',
+      oneOf: 'Dateien {number} von {total}.zip',
     },
   },
   variants: {},

@@ -6,8 +6,15 @@ import type { Without } from './clean.ts';
 import { codeOf, isPdf, type Engines } from './engines.ts';
 import { moves } from './picture-notes.ts';
 
+/** What a file was made. */
+export interface Smaller {
+  readonly file: Blob;
+  /** The fewest pixels per inch that a scan of a whole page has now, if one was brought down. */
+  readonly scanDpi?: number | undefined;
+}
+
 /** Makes one file smaller, always from the file as it was. The smallest it gets, if that is not enough. */
-export type Smaller = (target: number) => Promise<Blob>;
+export type MakeSmaller = (target: number) => Promise<Smaller>;
 
 /** Under this, there is nothing to gain. */
 const LEAST = 20_000;
@@ -18,9 +25,11 @@ export async function smallerOf(
   /** What was taken out before and may not come back. */
   without: Without | undefined,
   engines: Engines,
-): Promise<Smaller | undefined> {
+  /** Whether a scan may get fewer than 120 pixels per inch. */
+  thinsScans: boolean,
+): Promise<MakeSmaller | undefined> {
   if (file.size < LEAST) return undefined;
-  if (await isPdf(file)) return smallerPdf(file, without, engines);
+  if (await isPdf(file)) return smallerPdf(file, without, engines, thinsScans);
   const head = new Uint8Array(await file.slice(0, 65_536).arrayBuffer());
   const kind = pictureKind(head);
   const isKnown =
@@ -29,7 +38,7 @@ export async function smallerOf(
 }
 
 /** The three levels of "compress-image", from the best on. Its pixels stay as many as they are. */
-function smallerPicture(file: Blob, engines: Engines): Smaller {
+function smallerPicture(file: Blob, engines: Engines): MakeSmaller {
   const made = new Map<string, Blob>();
   return async (target) => {
     let least = file;
@@ -39,7 +48,7 @@ function smallerPicture(file: Blob, engines: Engines): Smaller {
       if (known.size < least.size) least = known;
       if (least.size <= target) break;
     }
-    return least;
+    return { file: least };
   };
 }
 
@@ -66,7 +75,8 @@ async function smallerPdf(
   file: Blob,
   without: Without | undefined,
   engines: Engines,
-): Promise<Smaller | undefined> {
+  thinsScans: boolean,
+): Promise<MakeSmaller | undefined> {
   try {
     const id = await engines.pdf.open(file);
     if ((await engines.pdf.inspectFile(id)).isSigned) return undefined;
@@ -76,21 +86,18 @@ async function smallerPdf(
   } finally {
     engines.endPdf();
   }
-  let least: Blob | undefined;
   return async (target) => {
-    // It would not get any smaller than that.
-    if (least !== undefined && least.size > target) return least;
     try {
       const engine = engines.pdf;
       const id = await engine.open(file);
-      const settings = { grayscale: false, stripMetadata: without !== undefined };
+      const settings = { stripMetadata: without !== undefined, keepScans: !thinsScans };
       const result = await engine.compressToSize(id, { target: Math.max(1, target), ...settings });
       if (without !== undefined) await checked(engine, result.file, { without }, id);
-      if (result.file.size > target) least = result.file;
-      return result.file.size < file.size ? result.file : file;
+      const { file: made, scanDpi } = result;
+      return made.size < file.size ? { file: made, scanDpi } : { file };
     } catch (error) {
       if (codeOf(error) === 'not-loaded') throw error;
-      return file;
+      return { file };
     } finally {
       engines.endPdf();
     }

@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { emailOf, shares } from './email.ts';
+import { emailOf } from './email.ts';
+import { shares } from './fit.ts';
 import { withoutNotes } from './picture-notes.ts';
 import { fieldsPng, photoJpeg } from '../../../../fixtures/pictures.ts';
 import { cleanJpeg } from '@pdf-tools/pdf-core/clean-jpeg';
@@ -32,10 +33,15 @@ describe('the size of an email', () => {
   });
 
   test('is shared by size, and what one file cannot give the others do', () => {
-    expect(shares([{ size: 300 }, { size: 100 }], 200)).toEqual([150, 50]);
-    expect(shares([{ size: 300, least: 180 }, { size: 100 }], 200)).toEqual([180, 20]);
-    expect(shares([{ size: 300, least: 280 }, { size: 100 }], 200)).toEqual([280, 0]);
-    expect(shares([{ size: 10 }], 200)).toEqual([10]);
+    const of = (...files: readonly [size: number, least: number][]) =>
+      shares(
+        files.map(([size, least]) => ({ size, least })),
+        200,
+      );
+    expect(of([300, 0], [100, 0])).toEqual([150, 50]);
+    expect(of([300, 180], [100, 0])).toEqual([180, 20]);
+    expect(of([300, 180], [100, 20])).toEqual([180, 20]);
+    expect(of([10, 5])).toEqual([10]);
   });
 });
 
@@ -105,7 +111,10 @@ describe('the worker for ZIP files', () => {
       expect(sizes).toHaveLength(2);
 
       const check = (change: object) =>
-        answerZip({ check: zip, files, password: 'sesame', inner: 'inside.zip', ...change }, nothing);
+        answerZip(
+          { check: zip, files, password: 'sesame', inner: 'inside.zip', ...change },
+          nothing,
+        );
       expect(await check({})).toEqual({ isRight: true });
       expect(await check({ files: files.toReversed() })).toEqual({ isRight: false });
       expect(await check({ inner: 'other.zip' })).toEqual({ isRight: false });

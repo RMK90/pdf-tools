@@ -2607,6 +2607,7 @@ html:has(.files-sheet[open]) {
 }
 .zip-names,
 .zip-entries,
+.zip-several,
 .zip-taken {
   display: grid;
   gap: var(--space-2);
@@ -2621,7 +2622,11 @@ html:has(.files-sheet[open]) {
   column-gap: var(--space-3);
   overflow-wrap: anywhere;
 }
-.zip-taken a {
+.zip-taken > li > p {
+  flex-basis: 100%;
+  margin: 0;
+}
+:is(.zip-taken, .zip-several) a {
   color: var(--color-link);
 }
 .zip-contents {

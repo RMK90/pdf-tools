@@ -17,6 +17,7 @@ import type { ToolState, ZipReport } from '../model.ts';
 import { useIsBeside } from '../media.ts';
 import { useLanguage } from '../text.tsx';
 import { Workspace } from '../workspace.tsx';
+import { Save } from './save.tsx';
 import type { Says } from './index.tsx';
 
 /** What a ZIP says it holds, without its folders. */
@@ -290,6 +291,7 @@ function Row({ says, entry, name, otherName, isPicked, onPick }: RowProps) {
           {says(isTurned ? 'hiddenSigns' : 'elsewhere')} <bdi>{saved}</bdi>
         </p>
       )}
+      {isZip(saved) && <p class="hint">{says('isZip')}</p>}
       {runsWhenOpened(saved) && <p class="warning">{says('runs')}</p>}
     </li>
   );
@@ -321,6 +323,9 @@ function Name({ of }: { readonly of: string }) {
   );
 }
 
+/** Such as the one that holds the files when "zip" hid their names. */
+const isZip = (name: string) => /\.zip$/i.test(name);
+
 function Taken({
   says,
   job: { parts = [], report },
@@ -335,51 +340,13 @@ function Taken({
                 <bdi>{name}</bdi>
               </a>
               <Size of={bytes} />
+              {isZip(name) && <p class="hint">{says('isZip')}</p>}
             </li>
           ))}
         </ul>
       }
       side={<Problems says={says} report={report as ZipReport | undefined} />}
     />
-  );
-}
-
-/** Long enough for a browser to take one download before the next. */
-const BETWEEN = 200;
-
-function Save({ says, job: { parts = [] } }: { readonly says: Says } & ArchiveResultProps) {
-  const [isSaving, setIsSaving] = useState(false);
-  const saveAll = async () => {
-    setIsSaving(true);
-    for (const { url, name } of parts) {
-      Object.assign(document.createElement('a'), { href: url, download: name }).click();
-      await new Promise((resolve) => setTimeout(resolve, BETWEEN));
-    }
-    setIsSaving(false);
-  };
-  const [first] = parts;
-  const text = says('saveAll', { count: parts.length });
-  if (parts.length === 1 && first !== undefined) {
-    return (
-      <a class="button" data-kind="main" href={first.url} download={first.name}>
-        {text}
-      </a>
-    );
-  }
-  return (
-    <>
-      <button
-        type="button"
-        class="button"
-        data-kind="main"
-        data-save-all=""
-        disabled={isSaving}
-        onClick={() => void saveAll()}
-      >
-        {text}
-      </button>
-      <p class="hint">{says('mayAsk')}</p>
-    </>
   );
 }
 

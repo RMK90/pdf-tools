@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Frame, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { expect, test, type Download, type Frame, type Page } from '@playwright/test';
 import {
   createSays,
   createTranslator,
@@ -14,7 +15,7 @@ import { unzipSync } from 'fflate';
 import * as mupdf from 'mupdf';
 import { HIDDEN, manyHiddenPdf, signedPdf } from '../fixtures/hidden.ts';
 import { heicStub, photoJpeg } from '../fixtures/pictures.ts';
-import { photograph } from '../fixtures/quality.ts';
+import { photograph, scan } from '../fixtures/quality.ts';
 import { chooseFiles, download, openTool, pdfFile, press, resultLink } from './frame.ts';
 import { MOST_GAP, widestGap } from './gaps.ts';
 import { expectNoNetwork } from './no-network.ts';
@@ -59,6 +60,8 @@ function controls(frame: Frame, locale: Locale) {
     more: frame.locator('summary', { hasText: t('options.more') }),
     email: frame.getByRole('group', { name: option('email')?.label ?? '', exact: true }),
     megabytes: frame.getByLabel(option('megabytes')?.label ?? '', { exact: true }),
+    thin: frame.getByRole('checkbox', { name: option('thinScans')?.label ?? '', exact: true }),
+    hideNames: frame.getByRole('checkbox', { name: option('hideNames')?.label ?? '', exact: true }),
     clean: frame.getByRole('checkbox', { name: option('clean')?.label ?? '', exact: true }),
     report: frame.locator('.zip-report'),
   };
@@ -222,22 +225,296 @@ test('fits in an email, and says what was made smaller @cross', async ({ page })
   expect([...(out['camera.jpg']?.slice(0, 2) ?? [])]).toEqual([0xff, 0xd8]);
 });
 
-test('says when it cannot fit, and still gives the ZIP', async ({ page }) => {
-  const { frame, ui } = await open(page);
-  let seed = 7;
-  const noise = Uint8Array.from(
-    { length: 1_500_000 },
-    () => (seed = (seed * 48271) % 2147483647) & 255,
+/** What no ZIP makes smaller, and no tool. */
+function film(name: string, size: number) {
+  let seed = 7 + size;
+  return file(
+    name,
+    Uint8Array.from({ length: size }, () => (seed = (seed * 48271) % 2147483647) & 255),
   );
-  await chooseFiles(frame, [file('film.bin', noise)]);
+}
+
+/** A page of A4 from a scanner, 200 pixels to the inch: 1.9 MB, 0.5 MB at 120 and 0.1 MB at 72. */
+let scanned: Uint8Array | undefined;
+function scanPdf(name: string) {
+  scanned ??= (() => {
+    const { pixels, width, height } = scan(1654, 2339);
+    const all = new mupdf.Pixmap(mupdf.ColorSpace.DeviceRGB, [0, 0, width, height], false);
+    all.getPixels().set(pixels.filter((_, at) => at % 4 !== 3));
+    const pdf = new mupdf.PDFDocument();
+    const resources = pdf.addObject(pdf.newDictionary());
+    resources.put('XObject', pdf.newDictionary());
+    resources.get('XObject').put('Im', pdf.addImage(new mupdf.Image(all.asJPEG(90, false))));
+    const contents = 'q 595 0 0 842 0 0 cm /Im Do Q';
+    pdf.insertPage(-1, pdf.addPage([0, 0, 595, 842], 0, resources, contents));
+    return new Uint8Array(pdf.saveToBuffer('').asUint8Array());
+  })();
+  return file(name, scanned, 'application/pdf');
+}
+/** How many pixels its one page is wide. At 120 to the inch these are 992. */
+const pixelsAcross = (pdf: Uint8Array | undefined) => {
+  let width = 0;
+  mupdf.Document.openDocument(pdf ?? new Uint8Array(), 'application/pdf')
+    .loadPage(0)
+    .toStructuredText('preserve-images')
+    .walk({ onImageBlock: (_box, _matrix, image) => (width = image.getWidth()) });
+  return width;
+};
+
+/** An email of so many MB, and what a ZIP can have in it. */
+async function forEmail(ui: ReturnType<typeof controls>, megabytes: number): Promise<number> {
   await press(ui.more);
   await press(ui.kind('other'));
-  await ui.megabytes.fill('1');
+  await ui.megabytes.fill(String(megabytes));
+  return Math.floor((megabytes * 1_000_000) / 1.37);
+}
+
+/** Every ZIP of several, by its name. */
+async function downloadAll(page: Page, frame: Frame): Promise<[string, Buffer][]> {
+  const count = await frame.locator('[data-made] a[download]').count();
+  const events: Download[] = [];
+  page.on('download', (event) => events.push(event));
+  await press(frame.locator('[data-save-all]'));
+  await expect.poll(() => events.length, WORK).toBe(count);
+  return Promise.all(
+    events.map(async (one) => [one.suggestedFilename(), readFileSync(await one.path())] as const),
+  ).then((all) => all.map(([name, bytes]) => [name, bytes]));
+}
+
+const several = (frame: Frame) => frame.locator('[data-send=several]');
+
+for (const { locale } of own) {
+  for (const size of [WIDE, PHONE]) {
+    test(`first visit, ${locale}, ${String(size.width)}: too much for one email, so three ZIPs`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(size);
+      const { frame, ui } = await open(page, locale);
+      const check = async () => {
+        const { violations } = await new AxeBuilder({ page }).analyze();
+        expect(violations.map(({ id, nodes }) => [id, nodes.map(({ html }) => html)])).toEqual([]);
+        const sideways = await frame.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(sideways).toBe(0);
+      };
+      const films = [1, 2, 3].map((at) => film(`part ${String(at)}.bin`, 500_000 + at));
+      await chooseFiles(frame, [...films, notes, film('long.bin', 900_000)]);
+      const room = await forEmail(ui, 1);
+      await press(ui.start);
+      await expect(frame.getByRole('heading', { name: ui.says('sizeTitle') })).toBeFocused(WORK);
+      // Nothing is made, and what no number of ZIPs helps is named.
+      await expect(resultLink(frame)).toHaveCount(0);
+      await expect(frame.locator('[data-names=too-large]')).toContainText('long.bin');
+      await expect(several(frame)).toHaveText(ui.says('sendSeveral', { count: 3 }));
+      await expect(several(frame)).toBeInViewport();
+      await check();
+      await press(several(frame));
+      const done = frame.getByRole('heading', { name: ui.says('severalDone', { count: 3 }) });
+      await expect(done).toBeFocused(WORK);
+      await expect(frame.locator('[data-save-all]')).toBeInViewport();
+      await expect(frame.locator('[data-names=too-large]')).toContainText('long.bin');
+      expect(await widestGap(frame, '.zip-report')).toBeLessThan(MOST_GAP);
+      await check();
+      const zips = await downloadAll(page, frame);
+      // WebKit on Linux writes a space in the name of a download as "_".
+      expect(zips.map(([name]) => name.replaceAll('_', ' ')).toSorted()).toEqual(
+        ['1', '2', '3'].map((number) => ui.says('oneOf', { number, total: '3' })),
+      );
+      for (const [, zip] of zips) expect(zip.length).toBeLessThanOrEqual(room);
+      const out = Object.assign({}, ...zips.map(([, zip]) => inside(zip))) as Record<
+        string,
+        Uint8Array
+      >;
+      expect(Object.keys(out).toSorted()).toEqual(
+        [...films, notes].map(({ name }) => name).toSorted(),
+      );
+      for (const { name, buffer } of films) expect(Buffer.from(out[name] ?? [])).toEqual(buffer);
+    });
+  }
+}
+
+test('says that a single file cannot fit, and still gives the ZIP', async ({ page }) => {
+  const { frame, ui } = await open(page);
+  const long = film('film.bin', 1_500_000);
+  await chooseFiles(frame, [long]);
+  await forEmail(ui, 1);
   await press(ui.start);
+  await expect(frame.locator('[data-names=too-large]')).toContainText(isolate('1.5 MB'), WORK);
+  await expect(several(frame)).toHaveCount(0);
+  await press(frame.locator('[data-send=one]'));
   await expect(ui.done).toBeFocused(WORK);
   await expect(frame.locator('[data-fits=false]')).toContainText(isolate('1.5 MB'));
-  await expect(ui.report).toContainText(ui.says('nothingToShrink'));
-  expect(inside(await download(page, frame))['film.bin']?.length).toBe(noise.length);
+  await expect(ui.report).toContainText(ui.says('noneSmaller'));
+  expect(inside(await download(page, frame))['film.bin']?.length).toBe(long.buffer.length);
+});
+
+test.describe('scans for an email', () => {
+  const scans = (count: number) =>
+    Array.from({ length: count }, (_, at) => scanPdf(`scan ${String(at + 1)}.pdf`));
+
+  test('that fit get smaller together, and keep 120 pixels per inch', async ({ page }) => {
+    test.slow();
+    const { frame, ui } = await open(page);
+    await chooseFiles(frame, scans(2));
+    const room = await forEmail(ui, 1.5);
+    await press(ui.start);
+    await expect(ui.done).toBeFocused(WORK);
+    await expect(frame.locator('[data-names=smaller] li')).toHaveCount(2);
+    await expect(ui.report).not.toContainText('pixels');
+    const zip = await download(page, frame);
+    expect(zip.length).toBeLessThanOrEqual(room);
+    for (const pdf of Object.values(inside(zip))) expect(pixelsAcross(pdf)).toBe(992);
+  });
+
+  test('that do not fit stay as they are until several ZIPs are asked for @cross', async ({
+    page,
+  }) => {
+    test.slow();
+    const { frame, ui } = await open(page);
+    await chooseFiles(frame, [...scans(3), notes]);
+    const room = await forEmail(ui, 1);
+    await press(ui.start);
+    await expect(frame.locator('[data-names=shrinks] li')).toHaveCount(3, WORK);
+    await expect(frame.getByText(ui.says('scansKept'))).toBeVisible();
+    await press(several(frame));
+    await expect(frame.locator('[data-made] li a')).toHaveCount(3, WORK);
+    const zips = await downloadAll(page, frame);
+    const out = zips.flatMap(([, zip]) => Object.entries(inside(zip)));
+    // The note goes with a scan, and each scan is as good as its email allows.
+    expect(out.map(([name]) => name).toSorted()).toEqual(
+      ['scan 1.pdf', 'scan 2.pdf', 'scan 3.pdf', notes.name].toSorted(),
+    );
+    for (const [, zip] of zips) expect(zip.length).toBeLessThanOrEqual(room);
+    for (const [name, bytes] of out)
+      if (name !== notes.name) expect(pixelsAcross(bytes)).toBeGreaterThanOrEqual(992);
+  });
+
+  test('get fewer pixels only when that is ticked, and the result says so', async ({ page }) => {
+    test.slow();
+    const { frame, ui } = await open(page);
+    await chooseFiles(frame, scans(5));
+    const room = await forEmail(ui, 1);
+    await press(ui.thin);
+    await press(ui.start);
+    await expect(ui.done).toBeFocused(WORK);
+    const rows = frame.locator('[data-fold=smaller]');
+    await press(rows.locator('summary'));
+    await expect(rows.locator('li').first()).toContainText(/scans now have \d+ pixels per inch/);
+    const zip = await download(page, frame);
+    expect(zip.length).toBeLessThanOrEqual(room);
+    for (const pdf of Object.values(inside(zip))) expect(pixelsAcross(pdf)).toBeLessThan(992);
+  });
+});
+
+test.describe('with the names hidden', () => {
+  for (const locale of ['en', 'ar'] as const)
+    for (const kind of ['strong', 'weak'] as const)
+      test(`${locale}, ${kind}: one name shows, and unzip opens both ZIPs @cross`, async ({
+        page,
+      }) => {
+        const { frame, ui } = await open(page, locale);
+        await chooseFiles(frame, [pdfFile('divorce.pdf', 1), notes]);
+        await expect(ui.hideNames).toHaveCount(0);
+        await press(ui.kind(kind));
+        await press(ui.hideNames);
+        await ui.first.fill(PASSWORD);
+        await ui.again.fill(PASSWORD);
+        await press(ui.start);
+        await expect(ui.done).toBeFocused(WORK);
+        await expect(ui.report).toContainText(ui.says('twoSteps'));
+        const zip = await download(page, frame);
+        expect(zip.toString('latin1')).not.toContain('divorce');
+        expect(await insideLocked(zip, PASSWORD)).toMatchObject([{ name: 'inside.zip', kind }]);
+
+        const labels = toolContent['unzip']?.labels[locale];
+        const says = createSays(locale, labels?.says);
+        const path = pages.find((one) => one.id === 'unzip' && one.locale === locale)?.path;
+        const other = await openTool(page, path);
+        const takeOut = async (bytes: Uint8Array) => {
+          await other
+            .locator('input[type=file]')
+            .first()
+            .setInputFiles([file('got.zip', bytes, 'application/zip')]);
+          await expect(other.locator('[data-entry]').first()).toBeVisible();
+        };
+        await takeOut(zip);
+        await expect(other.locator('[data-entry] .zip-name')).toHaveText(['inside.zip']);
+        await expect(other.locator('[data-entry]')).toContainText(says('isZip'));
+        await other.getByLabel(says('password'), { exact: true }).fill(PASSWORD);
+        await press(other.locator('[data-action=start]'));
+        await expect(other.locator('.zip-taken a')).toHaveText(['inside.zip'], WORK);
+        await expect(other.locator('.zip-taken')).toContainText(says('isZip'));
+        const inner = await download(page, other);
+        await press(other.getByRole('button', { name: ui.t('result.restart') }));
+        await takeOut(inner);
+        await expect(other.locator('[data-entry] .zip-name')).toHaveText([
+          'divorce.pdf',
+          notes.name,
+        ]);
+        await expect(other.getByLabel(says('password'), { exact: true })).toHaveCount(0);
+      });
+
+  test('a single file does not name the ZIP, and without a password there is no such choice', async ({
+    page,
+  }) => {
+    const { frame, ui } = await open(page);
+    await chooseFiles(frame, [pdfFile('divorce.pdf', 1)]);
+    await press(ui.kind('strong'));
+    await press(ui.hideNames);
+    await ui.first.fill(PASSWORD);
+    await ui.again.fill(PASSWORD);
+    await press(ui.start);
+    await expect(ui.done).toBeFocused(WORK);
+    await expect(resultLink(frame)).toHaveAttribute('download', 'files.zip');
+    // Ticked before, and then the password is left out: the ZIP is an ordinary one.
+    await press(frame.getByRole('button', { name: ui.t('result.change') }));
+    await press(ui.kind('none'));
+    await expect(ui.hideNames).toHaveCount(0);
+    await press(ui.start);
+    await expect(ui.done).toBeFocused(WORK);
+    expect(Object.keys(inside(await download(page, frame)))).toEqual(['divorce.pdf']);
+  });
+
+  test('several ZIPs are all locked and hidden, and hold no hidden data @cross', async ({
+    page,
+  }) => {
+    test.slow();
+    const { frame, ui } = await open(page);
+    const signed = file('signed.pdf', signedPdf(), 'application/pdf');
+    const films = [film('one.bin', 600_000), film('two.bin', 600_000)];
+    await chooseFiles(frame, [films[0] ?? photo, photo, signed, films[1] ?? photo]);
+    await press(ui.kind('strong'));
+    await press(ui.hideNames);
+    await ui.first.fill(PASSWORD);
+    await ui.again.fill(PASSWORD);
+    const room = await forEmail(ui, 1);
+    await press(ui.clean);
+    await press(ui.start);
+    // Two questions, one after the other. The password holds through both.
+    await press(frame.locator('[data-left=leave-out]'));
+    await expect(several(frame)).toHaveText(ui.says('sendSeveral', { count: 2 }), WORK);
+    await press(several(frame));
+    await expect(frame.locator('[data-made] li a')).toHaveCount(2, WORK);
+    await expect(ui.report).toContainText(ui.says('twoSteps'));
+    await expect(frame.locator('[data-names=left-out]')).toContainText('signed.pdf');
+    const names: string[] = [];
+    for (const [, zip] of await downloadAll(page, frame)) {
+      expect(zip.length).toBeLessThanOrEqual(room);
+      const blob = new Blob([new Uint8Array(zip)]);
+      const [entry, ...others] = await readZip(blob);
+      if (entry === undefined) throw new Error('The ZIP is empty');
+      expect(others).toEqual([]);
+      expect(entry.locked?.kind).toBe('strong');
+      expect(decodeName(entry.name, 'utf-8')).toMatch(/^inside [12]\.zip$/);
+      const inner = await takeOut(blob, entry, { password: PASSWORD, limit: 1e8 });
+      const out = inside(new Uint8Array(await inner.arrayBuffer()));
+      names.push(...Object.keys(out));
+      for (const bytes of Object.values(out))
+        expect(Buffer.from(bytes).includes('SECRET-PLACE')).toBe(false);
+    }
+    expect(names.toSorted()).toEqual(['one.bin', 'photo.jpg', 'two.bin']);
+  });
 });
 
 test.describe('without hidden data', () => {

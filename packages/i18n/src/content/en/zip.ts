@@ -17,7 +17,7 @@ export const zip: LocalContent = {
       {
         question: "What can't it do?",
         answer:
-          "A ZIP alone hardly makes PDFs or photos smaller, as they're compressed already. It also can't hide file names: anyone can read those, even in a ZIP with a password.",
+          "A ZIP alone hardly makes PDFs or photos smaller, as they're compressed already. And a password alone doesn't hide file names. For that, tick “Hide the names too”.",
       },
       {
         question: 'Which password should I pick?',
@@ -27,7 +27,7 @@ export const zip: LocalContent = {
       {
         question: 'How do I create a ZIP file to send via email?',
         answer:
-          "Under “More options”, pick the limit of your mail. PDFs and photos lose image quality until the ZIP fits. Other files stay as they are. If it can't fit, you're told.",
+          "Under “More options”, pick the limit of your mail. PDFs and photos lose image quality until the ZIP fits. If it can't fit, no file is changed, and you can get several ZIPs.",
       },
       {
         question: 'Are my files uploaded?',
@@ -67,6 +67,7 @@ export const zip: LocalContent = {
           weak: "Opens in Windows 10 by itself, and Windows 11 may refuse it. It can be cracked, so it's not for private files.",
         },
       },
+      hideNames: { label: 'Hide the names too' },
       email: {
         label: 'Fit in one email',
         choices: {
@@ -78,6 +79,9 @@ export const zip: LocalContent = {
         },
       },
       megabytes: { label: 'Size of the email in MB' },
+      thinScans: {
+        label: 'Let scans go below 120 pixels per inch, which can make small print hard to read',
+      },
       clean: { label: 'First remove hidden data from PDFs and camera data from photos' },
     },
     says: {
@@ -103,7 +107,7 @@ export const zip: LocalContent = {
       smaller: { one: '{count} file was made smaller', other: '{count} files were made smaller' },
       change: '{before} to {after}, {saving} smaller',
       nothingSmaller: 'No file had to be made smaller.',
-      nothingToShrink: 'None of the files could be made smaller.',
+      noneSmaller: 'No file was made smaller.',
       cleaned: {
         one: '{count} PDF or image was checked, and hidden data found in it was removed.',
         other: '{count} PDFs and images were checked, and hidden data found in them was removed.',
@@ -114,6 +118,41 @@ export const zip: LocalContent = {
       },
       packedAsTheyWere: 'Packed with their hidden data',
       wereLeftOut: 'Left out',
+      twoSteps:
+        'The names are hidden. It opens in two steps: take out the ZIP inside with the password, then open that one.',
+      sizeTitle: "It doesn't fit in one email",
+      sizeWhy:
+        'Nothing is packed yet, and no file was made smaller. For an email of {limit}, a ZIP can have {room}. With every file at its smallest it would have {least}.',
+      tooLargeAlone: {
+        one: "This file is too large for an email by itself, even at its smallest. More ZIPs don't help it:",
+        other:
+          "These files are too large for an email by themselves, even at their smallest. More ZIPs don't help them:",
+      },
+      mustShrink: {
+        one: 'This file has to be made smaller for that:',
+        other: 'These files have to be made smaller for that:',
+      },
+      scansKept:
+        'Scans keep at least 120 pixels per inch. You can change that under “More options”.',
+      sendSeveral: {
+        one: 'Make {count} ZIP for email',
+        other: 'Make {count} ZIPs, one for each email',
+      },
+      sendOne: { one: 'Pack it as it is, {size}', other: 'Pack all in one ZIP, {size}' },
+      severalDone: { one: 'Your ZIP is ready', other: 'Your {count} ZIPs are ready' },
+      eachFits: {
+        one: 'It fits in an email of {limit}.',
+        other: 'Each ZIP fits in an email of {limit}. Send one with each.',
+      },
+      stayedOut: {
+        one: "Not in a ZIP, as it's too large for an email",
+        other: "Not in a ZIP, as they're too large for an email",
+      },
+      changeScans:
+        '{before} to {after}, {saving} smaller. Its scans now have {dpi} pixels per inch.',
+      saveAll: { one: 'Save the ZIP', other: 'Save all {count} ZIPs' },
+      mayAsk: 'Your browser may ask whether several downloads are allowed.',
+      oneOf: 'files {number} of {total}.zip',
     },
   },
   variants: {},

@@ -81,6 +81,7 @@ export const unzip: LocalContent = {
       otherName: 'Another name stands before the file itself:',
       hiddenSigns: "This name has signs that can't be seen. It is saved as:",
       elsewhere: 'This name leads to another folder. It is saved as:',
+      isZip: 'This is another ZIP. Save it, then open it here as well.',
       runs: 'Opening this file can start a program.',
       noPassword: 'Type the password of this ZIP first.',
       noFiles: 'Tick at least one file first.',
