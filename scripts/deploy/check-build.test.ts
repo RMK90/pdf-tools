@@ -103,6 +103,30 @@ test('refuses the icon of a tool that is not published yet, and the page of all 
   expect(found(config)).toEqual([]);
 });
 
+test('refuses the sentences of a tool that is not published yet, on its page and in the tool', () => {
+  const production = loadSiteConfig(exampleProduction);
+  const content = toolContent['edit-pdf'];
+  const problem = (name: string) =>
+    `${name} has the texts of "edit-pdf", which is not published yet`;
+  const files = new Map([
+    ['assets/words.js', JSON.stringify(content?.labels.en.says)],
+    ['assets/words-ar.js', JSON.stringify(content?.labels.ar.says)],
+    ['ar/index.html', `<p>${content?.summary.ar ?? '-'}</p>`],
+    // The words that other tools say too are no sign of it.
+    ['assets/other.js', JSON.stringify(toolContent['add-text']?.labels.en)],
+  ]);
+  const found = (config: SiteConfig, all = tools) =>
+    checkBuild('tool', files, config, all).filter((one) => one.includes('the texts of'));
+  expect(found(production)).toEqual(
+    ['assets/words.js', 'assets/words-ar.js', 'ar/index.html'].map(problem),
+  );
+  expect(found(config)).toEqual([]);
+  const opened = tools.map(({ stagingOnly, ...one }) =>
+    one.id === 'edit-pdf' || stagingOnly === undefined ? one : { ...one, stagingOnly },
+  );
+  expect(found(production, opened)).toEqual([]);
+});
+
 test('refuses a page of a tool on the public site that only staging may have', () => {
   const production = loadSiteConfig(exampleProduction);
   const held = tools.map(({ variants, ...tool }) => ({

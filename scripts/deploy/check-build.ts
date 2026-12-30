@@ -61,7 +61,7 @@ export function checkBuild(
       problems.push(`${name} belongs to a tool that is not published yet`);
 
   const held = all.filter(({ id }) => !published.has(id));
-  problems.push(...iconProblems(files, held, config));
+  problems.push(...iconProblems(files, held, config), ...textProblems(files, held));
   problems.push(
     ...scanProblems(files, publishedTools(all, config.siteEnv)),
     ...waitingProblems(files, publishedTools(all, config.siteEnv)),
@@ -117,6 +117,29 @@ function iconProblems(
       ? [`${name} shows all icons, for staging alone`]
       : []),
   ]);
+}
+
+/** Shorter texts, such as "Pages", are said by other tools too. */
+const OWN_LENGTH = 25;
+
+/** What a tool says that is not published yet: on its card, on its page and in the tool itself. */
+function textProblems(files: BuiltFiles, held: readonly ToolDefinition[]): string[] {
+  const texts = held.map(({ id }) => {
+    const content = toolContent[id];
+    if (content === undefined) return { id, own: [] };
+    const all = [
+      ...Object.values(content.summary),
+      ...Object.values(content.page).flatMap(({ description, intro }) => [description, intro]),
+      ...Object.values(content.labels).flatMap(({ says = {} }) => Object.values(says)),
+    ];
+    const own = all.filter((text): text is string => typeof text === 'string');
+    return { id, own: own.filter(({ length }) => length >= OWN_LENGTH) };
+  });
+  return [...files].flatMap(([name, content]) =>
+    texts
+      .filter(({ own }) => own.some((text) => content.includes(text)))
+      .map(({ id }) => `${name} has the texts of "${id}", which is not published yet`),
+  );
 }
 
 /** Without a tool that reads scans, a build has neither the reader nor a word about it. */
