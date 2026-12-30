@@ -22,6 +22,8 @@ export interface SizeSettings {
   readonly stripMetadata?: boolean;
   /** The person agreed that pages may become pictures, losing their text and links. */
   readonly rasterise?: boolean;
+  /** Scans of whole pages stop at SCAN_FLOOR, however small the target. */
+  readonly keepScans?: boolean;
   /** Longest side, in pixels, of a picture of the first page of the result. None when left out. */
   readonly preview?: number;
 }
@@ -54,6 +56,9 @@ export const LADDER: readonly (ImageStep | null)[] = [
   { dpi: 85, quality: 50 },
   { dpi: 72, quality: 40 },
 ];
+
+/** Below this, small print in a scan is hard to read. */
+export const SCAN_FLOOR: ImageStep = { dpi: 120, quality: 70 };
 
 /** The last resort, chosen by the person: whole pages as pictures, from the largest result down. */
 export const RASTER_LADDER: readonly ImageStep[] = [

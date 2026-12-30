@@ -3,6 +3,7 @@ import { emailOf, shares } from './email.ts';
 import { withoutNotes } from './picture-notes.ts';
 import { fieldsPng, photoJpeg } from '../../../../fixtures/pictures.ts';
 import { cleanJpeg } from '@pdf-tools/pdf-core/clean-jpeg';
+import { readZip } from '@pdf-tools/pdf-core/zip/read';
 import { mustBeFile } from './readable.ts';
 import { answerZip } from './work.ts';
 
@@ -88,6 +89,30 @@ describe('the worker for ZIP files', () => {
     expect(await check(files.slice(1), 'sesame')).toEqual({ isRight: false });
     expect(await check(files, undefined)).toEqual({ isRight: false });
   });
+
+  test.each(['strong', 'weak'] as const)(
+    'hides the names in a ZIP inside, and opens both again: %s',
+    async (kind) => {
+      const lock = { kind, text: 'sesame' };
+      const asked = { password: lock, inner: 'inside.zip' };
+      const answer = await answerZip({ pack: files, ...asked }, nothing);
+      if (!('packed' in answer)) throw new Error('Nothing was packed');
+      const { packed: zip, sizes } = answer;
+      // What anyone can read without the password: one name that says nothing, and no day.
+      const seen = Buffer.from(await zip.arrayBuffer()).toString('latin1');
+      expect(seen).not.toContain('a.txt');
+      expect(await readZip(zip)).toMatchObject([{ size: expect.any(Number) as number }]);
+      expect(sizes).toHaveLength(2);
+
+      const check = (change: object) =>
+        answerZip({ check: zip, files, password: 'sesame', inner: 'inside.zip', ...change }, nothing);
+      expect(await check({})).toEqual({ isRight: true });
+      expect(await check({ files: files.toReversed() })).toEqual({ isRight: false });
+      expect(await check({ inner: 'other.zip' })).toEqual({ isRight: false });
+      expect(await check({ inner: undefined })).toEqual({ isRight: false });
+      expect(await check({ password: 'other' })).not.toEqual({ isRight: true });
+    },
+  );
 
   test('lists without a password, and takes out what it can', async () => {
     const zip = await packed('sesame');

@@ -1,6 +1,6 @@
 import * as mupdf from 'mupdf';
 import { targetSize, type ImageUse } from './images.ts';
-import type { ImageStep } from './presets.ts';
+import { SCAN_FLOOR, type ImageStep } from './presets.ts';
 
 /**
  * Decoded pictures, kept between the passes of compress-to-size up to a size, so that each is
@@ -53,20 +53,25 @@ export interface RewriteOptions {
   readonly step: ImageStep | null;
   readonly grayscale: boolean;
   readonly decoded: DecodedImages;
+  readonly keepScans?: boolean;
   readonly onImage?: (done: number, total: number) => void;
 }
 
 /**
  * Brings the pictures of a document down to a step, in place. A picture keeps its old data when
- * the new would not be smaller, unless it is to turn grey.
+ * the new would not be smaller, unless it is to turn grey. Gives the fewest pixels per inch that a scan of
+ * a whole page was brought down to, if any was.
  */
 export function rewriteImages(
   pdf: mupdf.PDFDocument,
   uses: readonly ImageUse[],
-  { step, grayscale, decoded, onImage }: RewriteOptions,
-): void {
+  { step: asked, grayscale, decoded, keepScans = false, onImage }: RewriteOptions,
+): number | undefined {
+  let scanDpi: number | undefined;
   for (const [index, use] of uses.entries()) {
     onImage?.(index, uses.length);
+    const isHeld = keepScans && use.isScan && asked !== null && asked.dpi < SCAN_FLOOR.dpi;
+    const step = isHeld ? SCAN_FLOOR : asked;
     const [width, height] = targetSize(use, step);
     const isSmaller = width < use.width || height < use.height;
     if (step === null && !grayscale) continue;
@@ -92,8 +97,11 @@ export function rewriteImages(
     object.delete('Decode');
     object.writeRawStream(jpeg);
     if (use.softMask !== undefined && isSmaller) shrinkMask(pdf, use.softMask, width, height);
+    if (use.isScan && isSmaller && step !== null)
+      scanDpi = Math.min(step.dpi, scanDpi ?? Infinity);
   }
   onImage?.(uses.length, uses.length);
+  return scanDpi;
 }
 
 /** A copy of the picture at the given size and in the given colours, scaled by the engine's filter. */

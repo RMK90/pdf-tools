@@ -18,9 +18,24 @@ export async function answerZip(
 ): Promise<ZipAnswer> {
   try {
     if ('pack' in request) {
-      const { pack, password } = request;
-      const packed = await writeZip(pack, { password, onProgress: onShare });
-      return { packed, sizes: (await readZip(packed)).map((entry) => entry.packed) };
+      const { pack, password, inner } = request;
+      const [first, second] = inner === undefined ? [1, 0] : [0.5, 0.5];
+      const zip = await writeZip(pack, {
+        password: inner === undefined ? password : undefined,
+        onProgress: (share) => {
+          onShare(share * first);
+        },
+      });
+      const sizes = (await readZip(zip)).map((entry) => entry.packed);
+      if (inner === undefined) return { packed: zip, sizes };
+      // Without a day: that of the ZIP inside would only say when it was packed.
+      const packed = await writeZip([{ name: inner, file: zip }], {
+        password,
+        onProgress: (share) => {
+          onShare(first + share * second);
+        },
+      });
+      return { packed, sizes };
     }
     if ('check' in request) return { isRight: await isRight(request, onShare) };
     if ('list' in request) {
@@ -40,11 +55,20 @@ export async function answerZip(
   }
 }
 
-/** Every file is there once, under its name, and the same byte for byte. */
+/** Every file is there once, under its name, and the same byte for byte. Hidden names: both ZIPs are opened. */
 async function isRight(
-  { check, files, password }: Extract<ZipRequest, { readonly check: Blob }>,
+  { check, files, password, inner }: Extract<ZipRequest, { readonly check: Blob }>,
   onShare: (share: number) => void,
 ): Promise<boolean> {
+  if (inner !== undefined) {
+    const [entry, ...others] = await readZip(check);
+    if (entry === undefined || others.length > 0 || password === undefined) return false;
+    const isNamed = new TextDecoder().decode(entry.name) === inner;
+    const isFree = entry.problem === undefined && entry.otherName === undefined;
+    if (!isNamed || !isFree || entry.locked === undefined) return false;
+    const inside = await takeOut(check, entry, { password, limit: Infinity });
+    return isRight({ check: inside, files, password: undefined }, onShare);
+  }
   const entries = await readZip(check);
   const names = entryNames(files.map(({ name }) => name));
   if (entries.length !== files.length) return false;
