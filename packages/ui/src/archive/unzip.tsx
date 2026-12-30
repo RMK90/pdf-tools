@@ -270,12 +270,11 @@ function Row({ says, entry, name, otherName, isPicked, onPick }: RowProps) {
   );
 }
 
-/** A few bytes are not nothing, so they never read as "0 KB". */
 function Size({ of }: { readonly of: number }) {
   const { locale } = useLanguage();
   return (
     <span class="hint">
-      <bdi>{formatBytes(locale, of === 0 ? 0 : Math.max(of, 100))}</bdi>
+      <bdi>{formatBytes(locale, of)}</bdi>
     </span>
   );
 }

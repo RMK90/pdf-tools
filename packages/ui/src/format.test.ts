@@ -18,3 +18,18 @@ test('sizes use the unit words of the catalogue, in Arabic «ميجابايت»'
   expect(formatBytes('ar', 2_500_000)).toBe('2.5 ميجابايت');
   expect(formatBytes('ar', 16_000)).toBe('16 كيلوبايت');
 });
+
+test('a few bytes are counted, and never read as nothing', () => {
+  const shown = (['en', 'ar', 'es', 'pt', 'fr', 'de', 'it'] as const).map((locale) =>
+    formatBytes(locale, 21),
+  );
+  expect(shown).toEqual([
+    '21 bytes',
+    '21 بايت',
+    '21 bytes',
+    '21 bytes',
+    '21 octets',
+    '21 Byte',
+    '21 byte',
+  ]);
+});

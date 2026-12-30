@@ -6,9 +6,11 @@ const MB = 1000 * KB;
 
 /**
  * A file size as people read it, with Western digits. The unit words come from the catalogue, so
- * that every page spells them alike: Intl spells megabytes otherwise in Arabic.
+ * that every page spells them alike: Intl spells megabytes otherwise in Arabic. Under a kilobyte the
+ * bytes are counted, so that a small file never reads as "0 KB".
  */
 export function formatBytes(locale: Locale, bytes: number): string {
+  if (bytes < KB) return createTranslator(locale)('size.bytes', { count: Math.round(bytes) });
   const [value, unit] =
     bytes < MB
       ? ([bytes / KB, 'size.kilobytes'] as const)
