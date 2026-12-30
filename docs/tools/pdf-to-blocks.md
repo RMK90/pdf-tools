@@ -62,7 +62,7 @@ Built in S42 for a Word file that looks like its PDF. `documentBlocks` gives it 
 - **The places of the texts have the last word on a table** (`table-look.ts`, `fit-table.ts`). A side between two columns stands where the fewest texts are on its wrong side, so one text from elsewhere does not move it. Cells that the tags name from the wrong side or in no order stand where their texts are, and a text over several columns reaches over them. Rows with a cell over several rows stay as they are tagged.
 - One tagged table whose rows go down the page several times side by side is several (`tables-apart.ts`), as the tax tables of the IRS are. The head of the next one, which can stand in the last cell of the one before, goes to its own table.
 - A table with lines between its rows only is a table (`banded-grid.ts`), and not text with tabs as without the layout. Where a row is one line of text, it stays text. So does one whose columns would cut through words, as the lines of a chart do.
-- A small "o" of another font before an item is its label. A thick bar beside a text is an upright rule before it, up to 6 points wide.
+- A small "o" of another font before an item is its label. So is a sign that is much smaller than its text. Without the layout such a sign stays in the text, after the label. A thick bar beside a text is an upright rule before it, up to 6 points wide.
 - A table of one column that has neither lines nor shade comes as the texts in it.
 - **Columns find their lines among their own letters.** A large heading in one of them would otherwise draw two lines of the next into one. The foot of the page that tags put to the end of a text is a text of its own.
 - A shade below a photo is no shade of the text on the photo.

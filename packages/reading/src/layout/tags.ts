@@ -2,7 +2,7 @@ import type { Cluster } from '../clusters.ts';
 import type { Box } from '../letter.ts';
 import type { Draft, TextDraft } from './drafts.ts';
 import type { Grid } from './grids.ts';
-import { labelOf, signOf } from './labels.ts';
+import { labelOf, signOf, withItsSign } from './labels.ts';
 import type { Later } from './later.ts';
 import {
   firstWord,
@@ -199,8 +199,10 @@ export function fromTags(
           label: textIn(named).trim(),
           leave: named.filter(isInk).length,
         };
-      const known = labelled(lines);
-      if (known.label !== undefined) return { ...said, ...known };
+      const whole = withItsSign(lines);
+      const known = labelled(whole ?? lines);
+      if (known.label !== undefined)
+        return { ...said, ...known, ...(whole === undefined ? {} : { lines: whole }) };
       const sign = signOf(first);
       return { ...said, label: sign ?? '•', leave: sign === undefined ? 0 : 1 };
     });
