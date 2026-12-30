@@ -6,13 +6,16 @@ import { cleanJpeg } from '@pdf-tools/pdf-core/clean-jpeg';
 import { mustBeFile } from './readable.ts';
 import { answerZip } from './work.ts';
 
-test('a folder that was dropped says that it cannot be used', async () => {
-  // Browsers hand it over as a file that nobody can read.
-  const folder = {
-    type: '',
-    slice: () => ({ arrayBuffer: () => Promise.reject(new Error('NotFound')) }),
-  };
+// Browsers hand it over as a file that nobody can read. On Windows it is empty, and a part of nothing
+// can be read in Chromium. Elsewhere it has the size of its list of names.
+test.each([0, 4096])('a dropped folder of %d bytes cannot be used', async (size) => {
+  const failing = () => Promise.reject(new Error('NotFound'));
+  const part = size === 0 ? () => Promise.resolve(new ArrayBuffer(0)) : failing;
+  const folder = { type: '', size, arrayBuffer: failing, slice: () => ({ arrayBuffer: part }) };
   await expect(mustBeFile(folder as unknown as File)).rejects.toThrow('unsupported-file');
+});
+
+test('files without a type can be used, also empty ones', async () => {
   await expect(mustBeFile(new File(['x'], 'a.bin'))).resolves.toBeUndefined();
   await expect(mustBeFile(new File([], 'empty'))).resolves.toBeUndefined();
 });

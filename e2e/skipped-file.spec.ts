@@ -1,5 +1,7 @@
-import { expect, test, type Page } from '@playwright/test';
-import { createTranslator, isLocale, locales } from '@pdf-tools/i18n';
+import { rmSync, writeFileSync } from 'node:fs';
+import { expect, test, type Frame, type Page } from '@playwright/test';
+import { createSays, createTranslator, isLocale, locales, toolContent } from '@pdf-tools/i18n';
+import { formatBytes } from '../packages/ui/src/format.ts';
 import { openTool, toolPages } from './frame.ts';
 
 /**
@@ -37,10 +39,25 @@ const seen = (page: Page) =>
       return { isInside, covered: covered.map((one) => one.textContent) };
     });
 
-/** Those that look different before there is a file run in every browser. */
-const looks = ['merge', 'compare', 'ocr'];
+/** The tool that takes any file skips those that are too large. */
+const dropTooLarge = (frame: Frame) =>
+  frame.evaluate(() => {
+    // Claims a size without needing the memory.
+    const file = new File(['x'], 'huge.bin');
+    Object.defineProperty(file, 'size', { value: 500_000_001 });
+    const transfer = new DataTransfer();
+    Object.defineProperty(transfer, 'files', { value: [file] });
+    document.body.dispatchEvent(
+      Object.defineProperty(new DragEvent('drop', { bubbles: true }), 'dataTransfer', {
+        value: transfer,
+      }),
+    );
+  });
 
-for (const { id, locale, path } of toolPages)
+/** Those that look different before there is a file run in every browser. */
+const looks = ['merge', 'compare', 'ocr', 'zip'];
+
+for (const { id, locale, path, tool } of toolPages)
   test(`${path}: the sentence about a skipped file is in view${looks.includes(id) ? ' @cross' : ''}`, async ({
     page,
   }) => {
@@ -61,15 +78,26 @@ for (const { id, locale, path } of toolPages)
       Object.assign(window, { heard });
       addEventListener('message', ({ data }) => heard.push(data));
     });
-    await frame.locator('input[type=file]').first().setInputFiles(other);
-    await expect(frame.locator(SAYS)).toHaveText(t('files.wrongType', { count: 1 }));
+    if (tool?.accepts.includes('*/*') === true) {
+      await dropTooLarge(frame);
+      const limit = formatBytes(locale, tool.limits.maxBytes);
+      await expect(frame.locator(SAYS)).toHaveText(t('files.tooLarge', { limit }));
+    } else {
+      await frame.locator('input[type=file]').first().setInputFiles(other);
+      await expect(frame.locator(SAYS)).toHaveText(t('files.wrongType', { count: 1 }));
+    }
     for (const window of windows) {
       await page.setViewportSize(window);
       expect(await seen(page), String(window.width)).toEqual({ isInside: true, covered: [] });
     }
     expect(await sizes()).toEqual(before);
     const heard = await page.evaluate(() => (window as unknown as { heard: unknown[] }).heard);
-    expect(heard).toEqual([]);
+    // That files are too large in all is an error, which the page around it may know.
+    expect(heard).toEqual(
+      tool?.accepts.includes('*/*') === true
+        ? [{ type: 'status', status: 'error', code: 'too-large' }]
+        : [],
+    );
   });
 
 test('the longest of these sentences has room on a phone in every language @cross', async ({
@@ -95,3 +123,42 @@ test('the longest of these sentences has room on a phone in every language @cros
     }
   }
 });
+
+/** As a folder that was dropped: it has a name and no type, and cannot be read. */
+async function chooseUnreadable(frame: Frame, path: string) {
+  writeFileSync(path, 'x');
+  const other = await frame.evaluateHandle(() => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    return input;
+  });
+  await other.setInputFiles(path);
+  rmSync(path);
+  await frame
+    .locator('input[type=file]')
+    .first()
+    .evaluate((input: HTMLInputElement, from) => {
+      input.files = from.files;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    }, other);
+}
+
+// These files are in the list, with the sentence beside the name, and can be removed there.
+for (const { id, locale, path } of toolPages.filter(({ id }) => ['zip', 'unzip'].includes(id)))
+  for (const window of windows)
+    test(`${path}, ${String(window.width)}: what is wrong with a file is in view beside it @cross`, async ({
+      page,
+    }, info) => {
+      await page.setViewportSize(window);
+      const says = createSays(locale, toolContent[id]?.labels[locale].says);
+      const frame = await openTool(page, path);
+      if (id === 'zip') await chooseUnreadable(frame, info.outputPath('a-folder'));
+      else {
+        const wrong = { name: 'wrong.zip', mimeType: 'application/zip', buffer: other.buffer };
+        await frame.locator('input[type=file]').first().setInputFiles(wrong);
+      }
+      const sentence = frame.locator('.source .problem, .zip-files .problem');
+      await expect(sentence).toHaveText(says(id === 'zip' ? 'folder' : 'notAZip'));
+      await expect(sentence).toBeInViewport({ ratio: 1 });
+      await expect(frame.locator('[data-action=start]')).toBeDisabled();
+    });
