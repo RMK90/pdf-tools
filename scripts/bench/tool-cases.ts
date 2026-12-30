@@ -309,7 +309,7 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
   zip: {
     files: whole,
     prepare: async (frame) => {
-      await frame.locator('input[value=strong]').press('Space');
+      await frame.locator('input[value=aes]').press('Space');
       for (const field of await frame.locator('.new-password input[type=password]').all())
         await field.fill('Open Sesame 7!');
       // The names hidden: everything is packed twice, and both ZIPs are opened again.

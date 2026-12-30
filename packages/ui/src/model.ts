@@ -204,7 +204,7 @@ export type ZipReport = ArchiveAnswer | UnpackedReport;
 export interface PackedReport {
   readonly type: 'packed';
   readonly count: number;
-  readonly password: 'none' | 'strong' | 'weak';
+  readonly isLocked: boolean;
   readonly smaller: readonly {
     readonly name: string;
     readonly before: number;
@@ -241,6 +241,24 @@ export interface EmailRoom {
 export interface UnpackedReport {
   readonly type: 'unpacked';
   readonly problems: readonly { readonly name: string; readonly problem: ZipProblem }[];
+  /** The one file in a locked ZIP was another ZIP. */
+  readonly inside?: InsideReport;
+}
+
+/** What became of a ZIP inside a locked one. If it was not opened, it is the file that came out. */
+export interface InsideReport {
+  readonly became: 'opened' | 'locked' | 'damaged' | 'nothing';
+  /** The files in it. Not all of them come out of a large one. */
+  readonly count: number;
+  readonly shown: number;
+  /** The names in it of those that came out, in the same order: nobody saw them in a list before. */
+  readonly names: readonly ZipName[];
+}
+
+export interface ZipName {
+  readonly name: string;
+  /** The one that stands before the file itself, when it is another. */
+  readonly otherName?: string;
 }
 
 export type NotCleaned = 'locked' | 'signed' | 'kind' | 'refused';

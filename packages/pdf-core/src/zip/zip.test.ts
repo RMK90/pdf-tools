@@ -1,12 +1,14 @@
 import { deflateSync, strToU8, zipSync } from 'fflate';
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
+import { makeZip } from '../../../../fixtures/zips.ts';
 import { CounterMode } from './read/aes.ts';
 import {
   checksumOf,
   decodeName,
   endingOf,
   guessEncoding,
+  holdsLockedZip,
   leadsElsewhere,
   namePieces,
   opensWith,
@@ -18,7 +20,7 @@ import {
 import { recorded } from './recorded.ts';
 import { encryptOne } from './write/aes.ts';
 import { entryNames } from './write/names.ts';
-import { writeZip, type ZipPassword } from './write/index.ts';
+import { writeZip } from './write/index.ts';
 
 const LIMIT = 1_000_000;
 const hello = 'hello hello hello hello hello hello\n';
@@ -56,15 +58,12 @@ describe('AES', () => {
   });
 });
 
+/** Squeezed and not, of a length that ends within a block, empty, and longer than one piece. */
+const contents = [hello.repeat(3000), noise(70_001), '', noise(2_500_003), 'x'];
+
 describe('what this writes', () => {
-  const kinds: readonly (ZipPassword | undefined)[] = [
-    undefined,
-    { kind: 'strong', text: 'sesame' },
-    { kind: 'weak', text: 'sesame' },
-  ];
-  test.each(kinds)('comes out again as it was: %o', async (password) => {
-    // Squeezed and not, of a length that ends within a block, empty, and longer than one piece.
-    const files = [hello.repeat(3000), noise(70_001), '', noise(2_500_003), 'x'].map((of, at) => ({
+  test.each([undefined, 'sesame'])('comes out again as it was, password: %s', async (password) => {
+    const files = contents.map((of, at) => ({
       name: `ملف ${String(at)}.bin`,
       file: new Blob([of]),
     }));
@@ -72,9 +71,10 @@ describe('what this writes', () => {
     const entries = await readZip(zip);
     expect(entries.map((entry) => nameOf(entry))).toEqual(files.map(({ name }) => name));
     expect(entries.every(({ isUtf8, problem }) => isUtf8 && problem === undefined)).toBe(true);
+    const kind = password === undefined ? undefined : 'aes';
+    expect(entries.map(({ locked }) => locked?.kind)).toEqual(files.map(() => kind));
     for (const [at, entry] of entries.entries()) {
-      const settings = { password: password?.text, limit: 10_000_000 };
-      const out = await takeOut(zip, entry, settings);
+      const out = await takeOut(zip, entry, { password, limit: 10_000_000 });
       const source = files[at]?.file ?? new Blob();
       expect(out.size).toBe(source.size);
       expect(await checksumOf(out)).toBe(await checksumOf(source));
@@ -84,9 +84,10 @@ describe('what this writes', () => {
   });
 
   test('needs the right password', async () => {
-    for (const kind of ['strong', 'weak'] as const) {
-      const files = [{ name: 'a.txt', file: new Blob([hello]) }];
-      const zip = await writeZip(files, { password: { kind, text: 'sesame' } });
+    const files = [{ name: 'a.txt', file: new Blob([hello]) }];
+    const aes = await writeZip(files, { password: 'sesame' });
+    const old = makeZip([{ name: 'a.txt', content: hello, password: 'sesame' }]);
+    for (const zip of [aes, new Blob([old.slice()])]) {
       const entries = await readZip(zip);
       expect(await opensWith(zip, entries, 'sesame', LIMIT)).toBe(true);
       for (let at = 0; at < 20; at++)
@@ -96,8 +97,8 @@ describe('what this writes', () => {
     }
   });
 
-  test('a changed byte of a strong ZIP is noticed before anything comes out', async () => {
-    const password = { kind: 'strong', text: 'sesame' } as const;
+  test('a changed byte of a locked ZIP is noticed before anything comes out', async () => {
+    const password = 'sesame';
     const zip = await writeZip([{ name: 'a.txt', file: new Blob([noise(500)]) }], { password });
     const bytes = new Uint8Array(await zip.arrayBuffer());
     bytes[300] = (bytes[300] ?? 0) ^ 1;
@@ -106,9 +107,9 @@ describe('what this writes', () => {
     await expect(taking).rejects.toThrow('damaged');
   });
 
-  test('a strong ZIP does not tell the checksum of what is in it', async () => {
-    const password = { kind: 'strong', text: 'sesame' } as const;
-    const zip = await writeZip([{ name: 'a.txt', file: new Blob([hello]) }], { password });
+  test('a locked ZIP does not tell the checksum of what is in it', async () => {
+    const files = [{ name: 'a.txt', file: new Blob([hello]) }];
+    const zip = await writeZip(files, { password: 'sesame' });
     expect((await only(zip)).place.crc).toBeUndefined();
   });
 
@@ -161,18 +162,32 @@ test('equal names get a number, also those that only differ in capitals or in ho
 });
 
 describe('what other programs wrote', () => {
-  test.each(['pyzipper256', 'pyzipper128', 'sevenZipStrong', 'sevenZipWeak'] as const)(
+  test.each(['pyzipper256', 'pyzipper128', 'sevenZipAes', 'sevenZipCrypto'] as const)(
     '%s opens with its password',
     async (which) => {
       const zip = from(recorded[which]);
       const entry = await only(zip);
       expect(nameOf(entry)).toBe('خطاب.txt');
-      expect(entry.locked?.kind).toBe(which === 'sevenZipWeak' ? 'weak' : 'strong');
+      expect(entry.locked?.kind).toBe(which === 'sevenZipCrypto' ? 'zipcrypto' : 'aes');
       const out = await takeOut(zip, entry, { password: 'sesame', limit: LIMIT });
       expect(await out.text()).toBe(hello);
       expect(await opensWith(zip, [entry], 'Sesame', LIMIT)).toBe(false);
     },
   );
+
+  test('files of any size open with the password of 1990', async () => {
+    const files = contents.map((content, at) => ({ name: `${String(at)}.bin`, content }));
+    const made = makeZip(files.map((file) => ({ ...file, password: 'sesame' })));
+    const zip = new Blob([made.slice()]);
+    const entries = await readZip(zip);
+    expect(entries.map(({ locked }) => locked?.kind)).toEqual(files.map(() => 'zipcrypto'));
+    for (const [at, entry] of entries.entries()) {
+      const out = await takeOut(zip, entry, { password: 'sesame', limit: 10_000_000 });
+      const source = new Blob([contents[at] ?? '']);
+      expect(out.size).toBe(source.size);
+      expect(await checksumOf(out)).toBe(await checksumOf(source));
+    }
+  });
 
   test.each(['streamed', 'wide'] as const)('%s opens', async (which) => {
     const zip = from(recorded[which]);
@@ -330,6 +345,25 @@ describe('names that try something', () => {
   ])('%s is saved as %s', (name, saved, leads) => {
     expect(saveName(name)).toBe(saved);
     expect(leadsElsewhere(name)).toBe(leads);
+  });
+});
+
+describe('a ZIP alone in a locked ZIP', () => {
+  const inside = { name: 'inside.zip', content: 'x', password: 'sesame' };
+  const holds = async (...entries: Parameters<typeof makeZip>[0]) =>
+    holdsLockedZip(await readZip(new Blob([makeZip(entries).slice()])), 'utf-8');
+
+  test('is known by its name, its lock and that nothing is beside it', async () => {
+    expect(await holds(inside)).toBe(true);
+    expect(await holds({ ...inside, name: 'My Files.ZIP' })).toBe(true);
+    expect(await holds({ name: 'folder/', content: '' }, { ...inside, name: 'folder/a.zip' })).toBe(
+      true,
+    );
+    expect(await holds({ name: 'inside.zip', content: 'x' })).toBe(false);
+    expect(await holds({ ...inside, name: 'inside.zip.exe' })).toBe(false);
+    expect(await holds(inside, { ...inside, name: 'two.zip' })).toBe(false);
+    expect(await holds(inside, { name: 'note.txt', content: 'x' })).toBe(false);
+    expect(await holds()).toBe(false);
   });
 });
 

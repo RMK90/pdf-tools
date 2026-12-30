@@ -1,3 +1,5 @@
+import type { ZipEntry } from './report.ts';
+
 /**
  * Names in a ZIP. Old ones do not say in which letters they are written, and any of them can try to look
  * like something else.
@@ -101,3 +103,15 @@ export const leadsElsewhere = (name: string): boolean =>
 const RUNS =
   /\.(?:exe|com|bat|cmd|msi|msix|appx|scr|pif|cpl|js|jse|mjs|vbs|vbe|wsf|wsh|hta|ps1|psm1|jar|lnk|url|reg|inf|dll|sh|command|app|pkg|dmg|apk|ipa|deb|rpm|run|bin|py|docm|dotm|xlsm|xltm|xlam|pptm|potm|ppam|ppsm|scf|chm|iso|img|vhdx?)$/i;
 export const runsWhenOpened = (name: string): boolean => RUNS.test(name);
+
+export const isZipName = (name: string): boolean => /\.zip$/i.test(name);
+
+/**
+ * Whether all that a locked ZIP holds is another ZIP, by its name. So "zip" hides the names of files, and
+ * so do people by hand.
+ */
+export function holdsLockedZip(entries: readonly ZipEntry[], encoding: NameEncoding): boolean {
+  const [only, ...others] = entries.filter(({ isFolder }) => !isFolder);
+  if (only?.locked === undefined || others.length > 0) return false;
+  return isZipName(saveName(decodeName(only.name, only.isUtf8 ? 'utf-8' : encoding)));
+}

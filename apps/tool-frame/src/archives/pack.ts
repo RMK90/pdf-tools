@@ -1,5 +1,4 @@
 import { EngineError, type EngineSession } from '@pdf-tools/pdf-core';
-import type { ZipPassword } from '@pdf-tools/pdf-core/zip/write';
 import type { ArchiveAnswer, OptionValues, PackedReport } from '@pdf-tools/ui';
 import { resultName } from '../names.ts';
 import type { LocalOperation, NamedBlob, Output, Task } from '../workspace.ts';
@@ -30,7 +29,7 @@ type OnShare = (share: number) => void;
 interface Load {
   readonly files: readonly Ready[];
   readonly cleaned: Cleaned | undefined;
-  readonly password: ZipPassword | undefined;
+  readonly password: string | undefined;
 }
 
 /** What is ready, for as long as a person decides how it goes on. */
@@ -39,7 +38,7 @@ type Waiting =
       readonly asks: 'left';
       readonly files: readonly Left[];
       readonly others: number;
-      readonly password: ZipPassword | undefined;
+      readonly password: string | undefined;
     }
   | {
       readonly asks: 'size';
@@ -182,13 +181,12 @@ const part =
     onProgress(from + share * (to - from));
   };
 
-function passwordOf({ options, input }: Task): ZipPassword | undefined {
-  const kind = (['strong', 'weak'] as const).find((known) => known === options['password']);
-  if (kind === undefined) return undefined;
+function passwordOf({ options, input }: Task): string | undefined {
+  if (options['password'] !== 'aes') return undefined;
   const text = input.archive?.password;
   // The interface does not start without one, and no ZIP may come out open instead.
   if (text === undefined || text === '') throw new Error('This ZIP needs a password');
-  return { kind, text };
+  return text;
 }
 
 function decided(
@@ -254,7 +252,7 @@ class Packer {
   }
 
   /** The name of the ZIP inside, if there is one. */
-  #inner(password: ZipPassword | undefined, number: number | undefined): string | undefined {
+  #inner(password: string | undefined, number: number | undefined): string | undefined {
     const isHidden = password !== undefined && this.#task.options['hideNames'] === true;
     return isHidden ? innerName(number) : undefined;
   }
@@ -264,7 +262,7 @@ class Packer {
   }
 
   around({ password }: Load, number: number | undefined) {
-    return { password: password?.kind, inner: this.#inner(password, number) };
+    return { isLocked: password !== undefined, inner: this.#inner(password, number) };
   }
 
   async pack(
@@ -289,7 +287,7 @@ class Packer {
   ): Promise<void> {
     const inner = this.#inner(password, number);
     const answer = await this.#ask(
-      { check: zip, files: files.map(plain), password: password?.text, inner },
+      { check: zip, files: files.map(plain), password, inner },
       onShare,
     );
     if (!('isRight' in answer) || !answer.isRight) throw new EngineError('engine-failure');
@@ -400,7 +398,7 @@ function reportOf(
   return {
     type: 'packed',
     count: fitted.length,
-    password: password?.kind ?? 'none',
+    isLocked: password !== undefined,
     smaller: fitted.flatMap(({ file: { name }, made }, at) => {
       if (made === undefined) return [];
       const { file, scanDpi } = made;
