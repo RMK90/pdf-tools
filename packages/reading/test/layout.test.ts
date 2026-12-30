@@ -347,6 +347,27 @@ describe('tags', () => {
     expect(blocksOf(page(letters, { tags: own }))).toHaveLength(3);
   });
 
+  /** An item whose first sign is so small that it stands on a line of its own. */
+  const itemWith = (sign: string) => {
+    const small = line(sign, 199, 0, false, { size: 5, bottom: 204, baseline: 203 });
+    const text = line('kkkk llll', 200, 30);
+    const own = tags({
+      name: 'L',
+      children: [{ name: 'LI', children: [[0, 199, 5, 204], [30, 200, 120, 210] as Box] }],
+    });
+    return blocksOf(page([...small, ...text], { tags: own })).map(said);
+  };
+
+  test('a sign much smaller than its item is the label, and does not come twice', () => {
+    expect(itemWith('●')).toEqual(['item ● kkkk llll']);
+    expect(itemWith('•')).toEqual(['item • kkkk llll']);
+  });
+
+  test('a small dash or letter before an item can be of its text, and stays there', () => {
+    expect(itemWith('–')).toEqual(['item • – kkkk llll']);
+    expect(itemWith('o')).toEqual(['item • o kkkk llll']);
+  });
+
   test('a cell can take two columns', () => {
     const cell = (box: Box, columnSpan?: number): Tag => ({
       name: 'TD',
