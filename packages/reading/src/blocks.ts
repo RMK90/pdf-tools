@@ -116,6 +116,11 @@ export interface Run {
   /** Six digits as in "1f4e79". */
   readonly colour: string;
   readonly isUnderlined?: true;
+  /**
+   * In points, only with the layout: how far smaller letters stand above their line, such as the number of a
+   * note, or below it if less than 0. "size" is theirs as it is on the page.
+   */
+  readonly rise?: number;
   /** Its number in "fonts". */
   readonly font?: number;
   /** In a header or footer: the number of the page, or how many pages there are. The text is that of the page it was read on. */

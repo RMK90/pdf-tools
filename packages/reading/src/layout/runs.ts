@@ -17,6 +17,8 @@ interface Sign {
   readonly to?: Cluster;
   /** The first one of a line. */
   startsLine?: true;
+  /** How far it stands above its line, with the layout. */
+  rise?: number;
 }
 
 /** Signs without letters of their own: they are written as the ones that people type. */
@@ -74,7 +76,11 @@ export function textOfLines(lines: readonly Line[], base: Direction, leave = 0):
       if (nth > 0) space(line.hasTabs === true || (isPlaced && lines.length === 1) ? '\t' : ' ');
       for (const cluster of letters)
         if (isInk(cluster))
-          signs.push({ text: typed(cluster.text), from: cluster, ...directionIn(cluster) });
+          signs.push({
+            ...{ text: typed(cluster.text), from: cluster },
+            ...directionIn(cluster),
+            ...(isPlaced ? riseOf(cluster, line) : {}),
+          });
         else space(' ', cluster);
     }
     const first = signs[start];
@@ -84,6 +90,7 @@ export function textOfLines(lines: readonly Line[], base: Direction, leave = 0):
   while (signs[0] !== undefined && signs[0].text.trim() === '') signs.shift();
   while (signs.length > 0 && signs.at(-1)?.text.trim() === '') signs.pop();
   if (isPlaced) signs = withLeaders(signs);
+  if (isPlaced) lowerLabels(signs);
   giveDirections(signs, base);
   const ends = isPlaced ? lineEndsIn(signs) : [];
   return {
@@ -92,6 +99,41 @@ export function textOfLines(lines: readonly Line[], base: Direction, leave = 0):
     first: signs[0]?.from,
     ...(isPlaced && ends.length === lines.length - 1 ? { lineEnds: ends } : {}),
   };
+}
+
+/** Of a letter clearly smaller than its line. The reader has put it on the line, and its own height is known. */
+function riseOf({ size, letter }: Cluster, line: Line): Pick<Sign, 'rise'> {
+  const rise = line.baseline - letter.baseline;
+  const isOff = Math.abs(rise) > line.size * 0.1 && Math.abs(rise) < line.size;
+  // A large first letter is put on a line of its text with another size.
+  if (!isOff || size !== letter.size || size > line.size * 0.85) return {};
+  return { rise: Math.round(rise * 2) / 2 };
+}
+
+/** Longer than any number of a note, or away from the letters of its line, it is a text of its own size. */
+const RAISED = { letters: 12, gap: 0.6, note: 3 };
+function lowerLabels(signs: readonly Sign[]): void {
+  const ink = signs.filter(({ text }) => text.trim() !== '');
+  for (let from = 0; from < ink.length;) {
+    let to = from + 1;
+    if (ink[from]?.rise !== undefined) {
+      while (to < ink.length && ink[to]?.rise !== undefined) to++;
+      // The number before a note stands a little apart.
+      const isNote = from === 0 && ink.slice(from, to).every(({ text }) => /[\p{Nd}*]/u.test(text));
+      const gap = isNote ? RAISED.note : RAISED.gap;
+      const isBeside = (own: Sign | undefined, other: Sign | undefined) =>
+        own !== undefined &&
+        other !== undefined &&
+        Math.max(own.from.left - other.from.right, other.from.left - own.from.right) <
+          other.from.size * gap &&
+        Math.abs(own.from.baseline - other.from.baseline) < other.from.size;
+      const isOwn =
+        to - from <= RAISED.letters &&
+        (isBeside(ink[from], ink[from - 1]) || isBeside(ink[to - 1], ink[to]));
+      if (!isOwn) for (const sign of ink.slice(from, to)) delete sign.rise;
+    }
+    from = to;
+  }
 }
 
 function lineEndsIn(signs: readonly Sign[]): number[] {
@@ -226,12 +268,13 @@ function giveDirections(signs: readonly Sign[], base: Direction): void {
 
 function joined(signs: readonly Sign[]): Run[] {
   const runs: (Run & { text: string })[] = [];
-  for (const { text, from, direction = 'ltr' } of signs) {
+  for (const { text, from, direction = 'ltr', rise } of signs) {
     const { isBold, isItalic, colour, look: placed } = styleOf(from);
     const look = {
       ...{ direction, size: sizeKey(from.size), isBold, isItalic, colour },
       ...(placed?.font === undefined ? {} : { font: placed.font }),
       ...(placed?.isUnderlined === undefined ? {} : { isUnderlined: true as const }),
+      ...(rise === undefined ? {} : { rise }),
     };
     const last = runs.at(-1);
     // Nobody sees the look of a space. Some programs take the sign that stretches a word from another font.
@@ -244,6 +287,7 @@ function joined(signs: readonly Sign[]): Run[] {
           last.isItalic === isItalic &&
           last.colour === colour &&
           last.font === look.font &&
+          last.rise === look.rise &&
           last.isUnderlined === look.isUnderlined));
     if (isSame) last.text += text;
     else runs.push({ text, ...look });

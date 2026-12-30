@@ -1,4 +1,4 @@
-import type { PictureBlock, Rule, Section } from '../blocks.ts';
+import type { PictureBlock, Rule, Section, Table } from '../blocks.ts';
 import type { Direction } from '../direction.ts';
 import type { Box } from '../letter.ts';
 import type { LooseBlock } from './blocks.ts';
@@ -34,10 +34,14 @@ export function withLooks(
   const texts = sections.flatMap(({ blocks }) => blocks.flatMap(linesIn));
   const looked = sections.map((section) => ({
     ...section,
-    blocks: section.blocks.map((block): LooseBlock => {
-      if (block.kind === 'table') return withTableLook(block, ground);
-      if (block.kind === 'picture') return { ...block, stands: standsIn(block.box, texts) };
-      return withFill(block, ground, page);
+    blocks: section.blocks.flatMap((block): LooseBlock[] => {
+      if (block.kind === 'picture') return [{ ...block, stands: standsIn(block.box, texts) }];
+      if (block.kind !== 'table') return [withFill(block, ground, page)];
+      const table = withTableLook(block, ground);
+      if (!isFrameless(table)) return [table];
+      return table.rows
+        .flat()
+        .flatMap(({ blocks }) => blocks.map((own) => withFill(own, ground, page)));
     }),
   }));
   const rules = [...rulesIn(ground), ...barsIn(ground, texts)].map(ruleOf);
@@ -55,6 +59,18 @@ export function withLooks(
     )
     .filter(({ blocks }) => blocks.length > 0);
 }
+
+/** One column without lines or shade: such a table only says that its texts belong together. */
+const isFrameless = ({ rows }: Table): boolean =>
+  rows.every(
+    (cells) =>
+      cells.length <= 1 &&
+      cells.every(
+        ({ look }) =>
+          look?.fill === undefined &&
+          Object.values(look?.borders ?? {}).every((own) => own === undefined),
+      ),
+  );
 
 /** The places of the lines of a block. */
 function linesIn(block: LooseBlock): Box[] {
@@ -188,6 +204,13 @@ function insertRule(sections: LooseSection[], rule: Rule): void {
     const blocks = [...section.blocks];
     blocks.splice(at < 0 ? blocks.length : at, 0, rule);
     sections[nth] = { ...section, blocks };
+    return;
+  }
+  // The side of a frame can stand beyond all texts: then before the first one below it, wherever that is.
+  for (const [nth, section] of sections.entries()) {
+    const at = section.blocks.findIndex((block) => (placeOf(block)?.[1] ?? -Infinity) > y);
+    if (at < 0) continue;
+    sections[nth] = { ...section, blocks: section.blocks.toSpliced(at, 0, rule) };
     return;
   }
 }

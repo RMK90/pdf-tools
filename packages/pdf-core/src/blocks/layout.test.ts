@@ -110,9 +110,19 @@ test('what a font looks like, by its name', () => {
     'NHaasGroteskTXPro-75Bd',
     'Univers-77BdCn',
     'Arial-Black',
+    'FranklinGothicLTPro-CnDm',
+    'FranklinGothicLTPro-Heav',
+    'FranklinGothic-Demi',
   ];
   expect(bold.filter((name) => !isBoldName(name))).toEqual([]);
-  const plain = ['NHaasGroteskTXPro-55Rg', 'Abduction', 'TimesNewRomanPSMT', 'HelveticaNeue-Lt'];
+  const plain = [
+    'NHaasGroteskTXPro-55Rg',
+    'FranklinGothicLTPro-Md',
+    'AcademicaSans',
+    'Abduction',
+    'TimesNewRomanPSMT',
+    'HelveticaNeue-Lt',
+  ];
   expect(plain.filter(isBoldName)).toEqual([]);
   expect(['NHaasGroteskTXPro-76BdIt', 'MyriadPro-It'].every(isItalicName)).toBe(true);
   expect(['ITCGaramond-Book', 'Bits-Regular'].some(isItalicName)).toBe(false);

@@ -57,6 +57,10 @@ Built in S42 for a Word file that looks like its PDF. `documentBlocks` gives it 
 - A page whose text runs up or down is turned, with width and height changed over. Its pictures say how far they have to be turned (`turn`).
 - **Tags that lie over each other give way to the places** (`orderly.ts`). Some files put the words of a whole chart into one paragraph, or the end of one line into the next, and nothing could be written at such a place. Where three texts or more, and more than one in seven, begin above the end of the one before, the page is read by its places, if that is at least twice as good and loses no table.
 - **Columns stand where most of their lines begin and end** (`at-columns.ts`), and as wide on every page of one pattern. A table or a heading over two of them does not widen one. Tags that go down a page several times side by side are columns too, as in an index.
+- **Small letters keep their height** (`rise`): the number of a note, a power, an index. They have to stand right beside larger ones of their line, or it is a label of a chart. The number before a note can stand a little apart.
+- A table of one column that has neither lines nor shade comes as the texts in it.
+- **Columns find their lines among their own letters.** A large heading in one of them would otherwise draw two lines of the next into one. The foot of the page that tags put to the end of a text is a text of its own.
+- A shade below a photo is no shade of the text on the photo.
 - The scan behind a text layer that nobody sees is not given as a picture behind the text.
 
 What it cannot do:
