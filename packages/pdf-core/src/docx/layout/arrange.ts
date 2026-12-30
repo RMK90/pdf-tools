@@ -1,4 +1,4 @@
-import type { Block, Box, PictureBlock } from '@pdf-tools/reading';
+import type { Block, Box, ListItem, PictureBlock } from '@pdf-tools/reading';
 import { boxOf } from './plan.ts';
 
 export interface Arranged {
@@ -18,7 +18,8 @@ const lap = ([, top, , bottom]: Box, [, up, , down]: Box) =>
  * Text in Word runs from the top to the bottom, so of two blocks beside each other one cannot stand in it.
  * The larger one does, and text before a picture (docs/tools/docx.md, "Places").
  */
-export function arrange(blocks: readonly Block[]): Arranged {
+export function arrange(given: readonly Block[]): Arranged {
+  const blocks = given.flatMap(inRows);
   const placed = blocks.flatMap((block, at) => {
     const box = boxOf(block);
     return box === undefined ? [] : [{ block, at, box }];
@@ -55,6 +56,21 @@ export function arrange(blocks: readonly Block[]): Arranged {
     inFlow: running.filter((block) => !apart.has(block)),
     apart: blocks.filter((block) => apart.has(block)),
   };
+}
+
+/** The items of a list can stand beside each other, too. Then it is one list after the other. */
+function inRows(block: Block): readonly Block[] {
+  if (block.kind !== 'list') return [block];
+  const lists: ListItem[][] = [];
+  let bottom = Infinity;
+  for (const item of block.items) {
+    const [, top = bottom, , end = bottom] = item.layout?.box ?? [];
+    const last = lists.at(-1);
+    if (last === undefined || top < bottom - 2 * MOST) lists.push([item]);
+    else last.push(item);
+    bottom = end;
+  }
+  return lists.length < 2 ? [block] : lists.map((items) => ({ ...block, items }));
 }
 
 const needsPlace = (block: Block) => block.kind !== 'rule' && block.kind !== 'picture';

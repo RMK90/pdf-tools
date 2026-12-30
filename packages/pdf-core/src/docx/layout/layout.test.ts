@@ -105,6 +105,34 @@ describe('places', () => {
     expect(xml).toMatch(/w:before="280"[^>]*>.*After/);
   });
 
+  test('items of one list that stand beside each other are two lists', () => {
+    const item = (label: string, left: number, top: number) => ({
+      ...{ ...en.says(`Item ${label}`), label: '•', depth: 0 },
+      layout: at(en.says(), top, { box: [left, top, left + 90, top + 14] }).layout,
+    });
+    const list = {
+      ...{ kind: 'list', direction: 'ltr' },
+      items: [item('a', 90, 100), item('b', 90, 114), item('c', 290, 100), item('d', 290, 114)],
+    } as unknown as Block;
+    const xml = bodyOf(documentOf([page(0, [list, at(en.says('After'), 140)])]));
+    const running = xml.replace(/<mc:AlternateContent.*?<\/mc:AlternateContent>/g, '');
+    expect(running.match(/Item ./g)).toEqual(['Item a', 'Item b']);
+    expect(xml).toContain('Item d');
+  });
+
+  test('a page without room below its text keeps it to its end', () => {
+    const picture: PictureBlock = {
+      ...{ kind: 'picture', picture: 1, box: [72, 400, 523, 842], stands: 'line' },
+    };
+    const xml = bodyOf(
+      documentOf([page(0, [at(en.says('Text'), 90), picture]), page(1, [])], {
+        pictures: new Map([[1, madePicture(4, 4)]]),
+      }),
+    );
+    // Of 0, Word would make as much as the footer needs.
+    expect(Number(/w:bottom="(-?\d+)"/.exec(xml)?.[1])).toBeLessThan(0);
+  });
+
   test('a picture that text stands on is behind it', () => {
     const picture: PictureBlock = {
       ...{ kind: 'picture', picture: 1, box: [72, 80, 523, 400], stands: 'line' },

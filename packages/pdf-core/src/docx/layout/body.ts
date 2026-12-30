@@ -288,8 +288,10 @@ function sectionXml(section: WordSection, surroundings: Surroundings, hasEven: b
   const free = Math.max(bottom + SPARE, footerTop < height ? footerTop - 2 : height);
   const limit = Math.max(bottom + 1, Math.min(height - EDGE, free));
   // Below 0, Word keeps the text at this place whatever the header needs.
-  const topMargin = twips(top) * (headerBottom > top - LINE ? -1 : 1);
-  const bottomMargin = twips(Math.max(0, height - limit)) * (footerTop < limit + LINE ? -1 : 1);
+  const held = (room: number, isHeld: boolean) =>
+    isHeld ? -Math.max(1, twips(room)) : twips(Math.max(0, room));
+  const topMargin = held(top, headerBottom > top - LINE);
+  const bottomMargin = held(height - limit, footerTop < limit + LINE);
   const [header, footer] = [
     Number.isFinite(headerTop) ? headerTop : 28,
     Number.isFinite(footerBottom) ? height - footerBottom : 28,
