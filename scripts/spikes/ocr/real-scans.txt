@@ -1,0 +1,16 @@
+# Arabic scans of paper, for "real.mjs". The files are never committed: spike-files/ocr/real/<name>/<name>.pdf
+# None has a text layer on the page that is read. All fetched without a login. Neither host has a robots.txt.
+# name | page | fetched | publisher | address
+dz-1965 | 5 | 2026-12-30 | Algeria, Journal officiel (JORADP) | https://www.joradp.dz/FTP/JO-ARABE/1965/A1965050.pdf
+dz-1968 | 5 | 2026-12-30 | Algeria, Journal officiel (JORADP) | https://www.joradp.dz/FTP/JO-ARABE/1968/A1968030.pdf
+dz-1970 | 5 | 2026-12-30 | Algeria, Journal officiel (JORADP) | https://www.joradp.dz/FTP/JO-ARABE/1970/A1970020.pdf
+dz-1975 | 7 | 2026-12-30 | Algeria, Journal officiel (JORADP) | https://www.joradp.dz/FTP/JO-ARABE/1975/A1975050.pdf
+dz-1980 | 30 | 2026-12-30 | Algeria, Journal officiel (JORADP) | https://www.joradp.dz/FTP/JO-ARABE/1980/A1980020.pdf
+dz-1985 | 5 | 2026-12-30 | Algeria, Journal officiel (JORADP) | https://www.joradp.dz/FTP/JO-ARABE/1985/A1985030.pdf
+dz-1995 | 5 | 2026-12-30 | Algeria, Journal officiel (JORADP) | https://www.joradp.dz/FTP/JO-ARABE/1995/A1995040.pdf
+emro-rc31-3 | 124 | 2026-12-30 | WHO, Eastern Mediterranean, 1984 | https://applications.emro.who.int/docs/em_RC31_3_ar.pdf
+emro-rc33-4 | 5 | 2026-12-30 | WHO, Eastern Mediterranean, 1986 | https://applications.emro.who.int/docs/em_rc33_4_ar.pdf
+emro-rc36 | 4 | 2026-12-30 | WHO, Eastern Mediterranean, 1989 | https://applications.emro.who.int/docs/em_rc36_6_ar.pdf
+emro-rc38-3 | 2 | 2026-12-30 | WHO, Eastern Mediterranean, 1991 | https://applications.emro.who.int/docs/em_rc38_3_ar.pdf
+emro-rc40 | 5 | 2026-12-30 | WHO, Eastern Mediterranean, 1993 | https://applications.emro.who.int/docs/em_rc40_3_ar.pdf
+who-wha51 | 4 | 2026-12-30 | WHO, World Health Assembly, 1998 | https://apps.who.int/gb/archive/pdf_files/WHA51/aa1.pdf

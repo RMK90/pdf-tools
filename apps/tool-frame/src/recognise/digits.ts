@@ -19,6 +19,8 @@ const SURE_SPACE = 0.75;
 const DOUBT = 80;
 /** A number that was taken for letters was never taken for more. */
 const MOST_LETTERS = 6;
+/** Of a digit, in heights of the line. Nearly all have less than 0.7. */
+const WIDEST = 0.95;
 const INK = 140;
 
 /**
@@ -94,7 +96,17 @@ function withNumbersOf(
           x0 - word.bbox.x1 < 0.2 * tall &&
           word.bbox.x0 - x1 < 0.2 * tall,
       );
-      return withNumbers(group, partsOf(mended(seen), cut), { y0, y1, isAtWord, kind });
+      const inkFrom = (from: number, to: number) => {
+        let count = 0;
+        for (let x = Math.round(from); x < to; x++)
+          for (let y = Math.round(foot - 0.8 * tall); y < foot - 0.2 * tall; y++)
+            if (inkOf(x, y) < INK) {
+              count++;
+              break;
+            }
+        return count / tall;
+      };
+      return withNumbers(group, partsOf(mended(seen), cut), { y0, y1, isAtWord, kind, inkFrom });
     };
 
     const groups = groupsIn(line.words, tall);
@@ -221,6 +233,8 @@ interface Place {
   readonly y1: number;
   readonly isAtWord: boolean;
   readonly kind: PageKind;
+  /** How many columns hold ink where digits stand, in heights of the line. */
+  readonly inkFrom: (from: number, to: number) => number;
 }
 
 /** The words of a group with the numbers that were seen in place of what the engine made of them. */
@@ -338,6 +352,12 @@ function numbersIn(
     if (!isLeader && isLookalike(text, group.length === 0 ? undefined : engine, place.isAtWord))
       return undefined;
     // One digit is seen in many a word and in numbers in 0 to 9, but the engine never makes much of one.
+    // A digit is narrow, so ink that takes up more room is a word, and one of its letters looks like a digit.
+    if (
+      number !== undefined &&
+      place.inkFrom(from, to) > WIDEST * (0.5 * (text.length + digits(text)))
+    )
+      return undefined;
     if (parts.length === 1) {
       if (/^[١٩]$/.test(text) && digits(engine) > 1) return undefined;
       if (digits(engine) === 0 && text.length < letters(engine) - 1) return undefined;

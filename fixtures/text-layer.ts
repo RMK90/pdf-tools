@@ -30,6 +30,14 @@ const HARD = [
   'أيضًا مُقدِّمة «الخط العربي» على Open Library [2]',
   'Written as مكتبة (library), 2014.',
 ];
+/** A percent sign after its number: inside, at the end and at the start of a line, and beside others. */
+const PERCENT = [
+  'بلغت النسبة 12.5% في العام',
+  'زادت النسبة في العام إلى 7%',
+  '100% من الكتب للأطفال',
+  'بلغت النسبة ١٢٫٥٪ في العام',
+  'زادت على Koha 3% (أي أقل من 48.2%).',
+];
 
 const RTL = /[\p{Script=Arabic}\p{Script=Hebrew}]/u;
 const directionOf = (letters: string) => (RTL.test(letters) ? 'rtl' : 'ltr');
@@ -198,6 +206,7 @@ export const layerCases: readonly LayerCase[] = [
   { name: 'arabic', make: scan([{}]), recognised: recognisedAs(laidOut(ARABIC)) },
   { name: 'english', make: scan([{}]), recognised: recognisedAs(laidOut(ENGLISH)) },
   { name: 'hard', make: scan([{}]), recognised: recognisedAs(laidOut(HARD)) },
+  { name: 'percent', make: scan([{}]), recognised: recognisedAs(laidOut(PERCENT)) },
   {
     name: 'turned',
     make: scan([0, 90, 180, 270].map((turn) => ({ entries: `/Rotate ${String(turn)}` }))),

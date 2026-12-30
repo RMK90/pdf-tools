@@ -70,6 +70,8 @@ export const ocr: LocalContent = {
     options: {},
     says: {
       language: 'Sprache des Scans: {language} ({size})',
+      languageWith:
+        'Sprache des Scans: {language} ({size}), mit {helper} ({helperSize}) für Zahlen und lateinische Buchstaben',
       loading: 'Wird geladen…',
       ready: 'Bereit',
       failed: 'Nicht geladen.',
@@ -111,7 +113,9 @@ export const ocr: LocalContent = {
       hasText:
         'Jede Seite hat Text, den Sie durchsuchen und kopieren können. Es gab nichts zu lesen.',
       noWordsTitle: 'Kein Text gefunden',
-      noWords: 'Es gibt keine Kopie, denn darin wäre nichts neu.',
+      noWords:
+        'Vielleicht sind die Seiten in einer anderen Sprache. Fügen Sie diese als zweite Sprache hinzu und wählen Sie die Datei noch einmal. Es gibt keine Kopie, denn darin wäre nichts neu.',
+      addLanguage: 'Sprache hinzufügen',
       refusedTitle: 'Die PDF hat die Prüfung nicht bestanden',
       refused:
         'Die Kopie wäre nicht wie Ihre Datei gewesen, daher erhalten Sie sie nicht. Ihr Original ist unverändert. Den Text können Sie trotzdem mitnehmen.',

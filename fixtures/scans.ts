@@ -57,6 +57,18 @@ export const scans: readonly Scan[] = [
       'تفتح القاعة من الساعة ٩ حتى الساعة ٢١ في كل أيام الأسبوع.',
     ],
   },
+  {
+    // Read with Arabic alone, whose data has no Latin letter.
+    name: 'arabic-latin',
+    languages: ['ar'],
+    text: [
+      'أرسل قسم Finance كتابا إلى Islamic Bank في بداية العام.',
+      'كان موضوع التقرير COVID-19 كما ورد في الوثيقة A76/4 نفسها.',
+      'يمكن الكتابة إلى العنوان library@example.org أو زيارة المكتبة.',
+      'يعمل الموظفون على Microsoft Word وعلى نظام Koha منذ عام 2014 وحده.',
+      'هل قرأت الكتاب، والتقرير؛ والرسالة؟ بلغ العدد 3,482 كتابا، وزاد في عام 2015، ثم نقص.',
+    ],
+  },
   { name: 'arabic-turned', languages: ['ar'], text: arabicText, isTurned: true },
 ];
 

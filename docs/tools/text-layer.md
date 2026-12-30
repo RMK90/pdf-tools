@@ -16,6 +16,21 @@ The page keeps its picture. Over it lie words that nobody sees (rendering mode 3
 
 A word whose place has signs of the page already, such as a page number that is text, is left out. So is a word far from the line it was counted to: it stands where its box is.
 
+## Percent signs
+
+In an Arabic line the sign of "12.5%" is seen on the left of the number: "%12.5". Written like that, a search for "12.5%" found it in few places. The readers want different things:
+
+| Reader | Goes by | Wants |
+| --- | --- | --- |
+| `pdf-to-text` | the middle of each sign | The sign before the number |
+| PDFium (Chrome) | where a piece of text begins, and inside it the order of the file | The number, then its sign |
+| pdf.js (Firefox) | the order of the file, turned round where the last letter before is Arabic | The sign before the number after Arabic, else behind it |
+
+`percent.ts` serves all three. Where Firefox turns it round, the sign comes first in the file, as a thin sign of its own that begins a hair after the number and has its middle before that of the first digit. The digits before the last are thin too, or PDFium puts a space between number and sign. Elsewhere the sign stands behind the number, without a width.
+
+- Written as before: other signs, ranges, numbers of more than 8 signs, and ٠ to ٩ on a page that leans by more than 5 degrees. There PDFium still gives "٪١٢٫٥".
+- `node scripts/spikes/text-layer/numbers.ts <folder>` tries 44 numbers with their signs in four places of a line. PDFium finds 90 of 176, pdf.js 145 and `pdf-to-text` 166. Before it was 72, 135 and 154. "12.5%", "7%" and "100%" are found everywhere, with both kinds of digits, also on pages that lean by 4 degrees or are turned by the file.
+
 ## A page that has text
 
 `textOnPages` says it for each page, and `addTextLayer` keeps to it.
@@ -72,7 +87,7 @@ The line `افتتحت مكتبة Koha يوم 15/01/2014 وزارها 3,482 شخ
 
 Known gaps, all in the readers:
 
-- PDFium puts a dot, a comma or a percent sign beside a number at the wrong end in Arabic lines, and leaves "555-0142" as it is seen: "0142-555".
+- PDFium puts a dot or a comma beside a number at the wrong end in Arabic lines, and leaves "555-0142" as it is seen: "0142-555".
 - pdf.js turns brackets round in Arabic lines, and puts some vowel marks on the wrong letter.
 - `pdf-to-text` cuts letters beyond 16 bits, because the engine's walk through letters does. The file has them right.
 - `pdf-to-text` splits long lines between about 1.5 and 5 degrees.
@@ -85,4 +100,4 @@ A layer adds about 1.5 KB a page, and its font about 1.5 KB. `node scripts/spike
 
 ## Tests
 
-`fixtures/text-layer.ts` makes scans of stripes, and words with their places. Golden cases: `text-layer-*`. They read the file again as `pdf-to-text` does.
+`fixtures/text-layer.ts` makes scans of stripes, and words with their places. Golden cases: `text-layer-*`, that of percent signs is `text-layer-percent`. They read the file again as `pdf-to-text` does.

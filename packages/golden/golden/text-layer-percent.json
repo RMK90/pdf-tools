@@ -1,0 +1,42 @@
+{
+  "encryption": null,
+  "metadata": {},
+  "outline": [],
+  "fields": [],
+  "attachments": [],
+  "pages": [
+    {
+      "label": "1",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "في العام% 12.5 بلغت النسبة\n\n7%  زادت النسبة في العام إلى\n\n من الكتب للأطفال% 100\n\n في العام٪  بلغت النسبة ٥٫٢١\n\n(.48.2%  )أي أقل من% 3 Koha  زادت على",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    }
+  ],
+  "read": [
+    "بلغت النسبة 12.5% في العام\nزادت النسبة في العام إلى 7%\n100% من الكتب للأطفال\nبلغت النسبة ١٢٫٥٪ في العام\nزادت على Koha 3% (أي أقل من 48.2%)."
+  ],
+  "layered": [
+    "states | none",
+    "pages | 0",
+    "hadText | ",
+    "hadLayer | ",
+    "withoutWords | "
+  ]
+}
