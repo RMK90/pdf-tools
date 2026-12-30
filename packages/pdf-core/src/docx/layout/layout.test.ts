@@ -789,7 +789,20 @@ describe('pictures and lines', () => {
 
   test('one stands in the line, beside text or behind it', () => {
     const written = (stands: 'line' | 'beside' | 'behind') =>
-      bodyOf(documentOf([page(0, [at(en.says('Text'), 90), picture(stands)])], { pictures }));
+      bodyOf(
+        documentOf(
+          [
+            page(0, [
+              at(en.says('Text'), 90),
+              picture(stands),
+              ...(stands === 'line'
+                ? []
+                : [at(en.says('At its side'), 210, { box: [220, 210, 400, 224] })]),
+            ]),
+          ],
+          { pictures },
+        ),
+      );
     expect(written('line')).toContain('<wp:inline');
     expect(written('beside')).toContain('<wp:wrapSquare');
     expect(written('beside')).toContain('<wp:posOffset>1270000</wp:posOffset>');
@@ -804,6 +817,15 @@ describe('pictures and lines', () => {
     // The tags name it last, and it stands above the text.
     expect(written(text)).toMatch(/<wp:inline.*Below/);
     expect(written(at(en.says('On it'), 300), text)).toContain('<wp:wrapSquare');
+  });
+
+  test('a small one with no text at its side has no text flow around it', () => {
+    const xml = bodyOf(
+      documentOf([page(0, [picture('beside'), at(en.says('Below'), 251)])], { pictures }),
+    );
+    // Word would break a line that touches it.
+    expect(xml).toContain('<wp:posOffset>1270000</wp:posOffset>');
+    expect(xml).not.toContain('<wp:wrapSquare');
   });
 
   test('light letters keep their colour only where something is behind them', () => {

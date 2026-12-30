@@ -109,6 +109,7 @@ const WHOLE = 0.8;
 /**
  * A picture that fills its column and has no text of it at its side stands between the texts. The reader sees
  * the text of the next column beside it. Word would push what is below such a picture down a second time.
+ * No text flows around a smaller one either: Word would break the line below that touches it.
  */
 export function alone(blocks: readonly Block[], [left, right]: readonly [number, number]): Block[] {
   return blocks.map((block) => {
@@ -119,7 +120,8 @@ export function alone(blocks: readonly Block[], [left, right]: readonly [number,
       return own === undefined || !lap(box, own);
     });
     const isWhole = Math.min(right, box[2]) - Math.max(left, box[0]) > (right - left) * WHOLE;
-    return isWhole && isFree ? { ...block, stands: 'line' as const } : block;
+    if (!isFree) return block;
+    return isWhole ? { ...block, stands: 'line' as const } : behind(block);
   });
 }
 
