@@ -201,11 +201,14 @@ function oneBelowTheOther(all: readonly OwnStretch[]): OwnStretch[] {
       if (column !== undefined) apart.push({ block, column });
     }
     if (areDrawn) continue;
-    const boxes = blocks.flatMap((block) => [boxOf(block) ?? []].filter((box) => box.length === 4));
+    const boxes = blocks.flatMap((block): Box[] => {
+      const box = boxOf(block);
+      return box === undefined ? [] : [box];
+    });
     if (boxes.length > 0)
       taken.push({
-        top: Math.min(...boxes.map(([, top = 0]) => top)),
-        bottom: Math.max(...boxes.map(([, , , bottom = 0]) => bottom)),
+        top: Math.min(...boxes.map(([, top]) => top)),
+        bottom: Math.max(...boxes.map(([, , , bottom]) => bottom)),
       });
     kept.push({ ...own, blocks, top: firstTop(blocks) ?? own.top });
   }
