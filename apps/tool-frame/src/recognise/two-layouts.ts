@@ -72,18 +72,35 @@ export function leftOut(all: readonly FoundLine[], lines: readonly FoundLine[]):
 const middle = (box: Box) => (box[1] + box[3]) / 2;
 const meets = (a: Box, b: Box) => a[0] < b[2] && a[2] > b[0];
 
+/** How many lines are read again at most because the engine doubts them, and from which doubt on. */
+const [MOST_DOUBTED, DOUBTED] = [8, 80];
+
+/** The places of the lines that the engine is least sure of. */
+export function doubted(lines: readonly RawLine[], found: readonly FoundLine[]): Box[] {
+  const words = lines.flatMap((line) => line.words);
+  return found
+    .map(({ box }) => ({ box, ...weighed(words.filter((word) => isIn(box, word))) }))
+    .filter(({ letters, sure }) => letters > 0 && sure < DOUBTED)
+    .toSorted((a, b) => a.sure - b.sure)
+    .slice(0, MOST_DOUBTED)
+    .map(({ box }) => box);
+}
+
+/** Whether the middle of a word is in a box. */
+function isIn(box: Box, { bbox }: RawWord): boolean {
+  const [x, y] = [(bbox.x0 + bbox.x1) / 2, (bbox.y0 + bbox.y1) / 2];
+  return x > box[0] && x < box[2] && y > box[1] && y < box[3];
+}
+
 /** The lines of a page with the second reading of one place, where that is the surer one. */
 export function withSurer(
   lines: readonly RawLine[],
   box: Box,
   again: readonly RawLine[],
 ): readonly RawLine[] {
-  const isIn = ({ bbox }: RawWord) => {
-    const [x, y] = [(bbox.x0 + bbox.x1) / 2, (bbox.y0 + bbox.y1) / 2];
-    return x > box[0] && x < box[2] && y > box[1] && y < box[3];
-  };
+  const isHere = (word: RawWord) => isIn(box, word);
   const [first, second] = [lines, again].map((all) =>
-    all.flatMap(({ words }) => words.filter(isIn)),
+    all.flatMap(({ words }) => words.filter(isHere)),
   ) as [RawWord[], RawWord[]];
   const [before, after] = [weighed(first), weighed(second)];
   const isBetter =
@@ -91,11 +108,11 @@ export function withSurer(
       ? after.letters > 1 && after.sure >= SURE
       : after.sure > before.sure + SURER && after.letters >= 0.6 * before.letters;
   if (!isBetter) return lines;
-  const at = lines.findIndex(({ words }) => words.some(isIn));
+  const at = lines.findIndex(({ words }) => words.some(isHere));
   const isBelow = ({ baseline }: RawLine) => baseline.y0 > box[3];
   const place = at >= 0 ? at : lines.findIndex(isBelow);
   const left = lines.map((line) =>
-    line.words.some(isIn) ? { ...line, words: line.words.filter((word) => !isIn(word)) } : line,
+    line.words.some(isHere) ? { ...line, words: line.words.filter((word) => !isHere(word)) } : line,
   );
   return left
     .toSpliced(place < 0 ? left.length : place, 0, ...again)

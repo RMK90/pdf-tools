@@ -6,8 +6,9 @@ import type { RawLine, RawWord } from './tesseract.ts';
 
 /** From 0 to 1, of a comma in place of another sign, and in place of a letter or a digit. */
 const [SURE, VERY_SURE] = [0.5, 0.85];
-/** How wide a comma is at most, in heights of the line. */
-const WIDEST = 0.35;
+const BEYOND_DOUBT = 0.9;
+/** How wide a comma is at most, in heights of the line, and how wide one that is no ء. */
+const [WIDEST, NARROW] = [0.35, 0.23];
 const INK = 140;
 
 /**
@@ -29,11 +30,10 @@ export function withArabicCommas(
 
     const withComma = (word: RawWord): RawWord => {
       const text = typedText(word.text);
-      // Many words end in ء after a long vowel, and in small print it looks like a comma.
       const isAlone = Array.from(text).length < 3 && word.bbox.x1 - word.bbox.x0 < WIDEST * tall;
       const [, start = '', end = ''] = isAlone
         ? ['', '', text]
-        : (/^(.*?[^.:؛,»«*+])([؛.,»«*+]+|(?<![اويى])ء)$/u.exec(text) ?? []);
+        : (/^(.*?[^.:؛,»«*+])([؛.,»«*+]+|ء)$/u.exec(text) ?? []);
       if (end === '') return word;
       const others = all.filter((other) => other !== word).map(boxOf);
       const { x0, y0, x1, y1 } = word.bbox;
@@ -50,6 +50,10 @@ export function withArabicCommas(
       const [first, ...more] = see(cut, { tall, middle: foot - 0.31 * tall });
       if (first?.sign !== ',' || (isAlone && more.length > 0)) return word;
       const isLikely = first.sure >= (/[\p{L}\p{Nd}]/u.test(end) ? VERY_SURE : SURE);
+      // Many words end in ء after a long vowel, and in small print it looks like a comma.
+      const mayBeLetter = /[اويى]ء$/u.test(text);
+      const isBeyondDoubt = first.sure >= BEYOND_DOUBT && last.wide < NARROW * tall;
+      if (mayBeLetter) return isBeyondDoubt ? comma : word;
       return isLikely && last.wide < WIDEST * tall ? comma : word;
     };
     const words = line.words.map(withComma);

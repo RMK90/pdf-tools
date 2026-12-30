@@ -62,6 +62,35 @@ describe('withNumbersReadAgain', () => {
     const lines = [line([word('0.', 200, 260)])];
     expect(withNumbersReadAgain(lines, page, says('.2030', 40))).toEqual(lines);
   });
+  test('of a number with a point the first reading often has the last digit alone', () => {
+    // Beside two numbers that it is sure of.
+    const read = (first: string, second: string, sure: number) => {
+      const views = [says('12', 95), says('13', 95), says(second, sure)];
+      const again: ReadNumber = (picture) => (views.shift() ?? says('', 0))(picture);
+      const words = [word('12', 300, 340), word('13', 250, 290), word(first, 100, 160)];
+      return textsOf(withNumbersReadAgain([line(words)], page, again)).map((own) => own.slice(2));
+    };
+    expect(read('5', '4.3125', 59)).toEqual([['4.3125']]);
+    expect(read('45', '4,125', 42)).toEqual([['4,125']]);
+    expect(read('5', '4.3125', 30)).toEqual([['5']]);
+    // Another number, and one without a point.
+    expect(read('7', '4.3125', 59)).toEqual([['7']]);
+    expect(read('5', '4125', 59)).toEqual([['5']]);
+  });
+  test('where a page has commas in its numbers, two dots in one were a comma', () => {
+    const numbers = ['12,2', '13,7', '4,50'].map((text, at) => word(text, 100 * at, 100 * at + 60));
+    const read = (last: string) =>
+      textsOf(
+        withNumbersReadAgain([line([...numbers, word(last, 330, 390)])], page, says('', 90)),
+      )[0]?.at(-1);
+    expect(read('5:75')).toBe('5,75');
+    expect(read('5:5')).toBe('5,5');
+    expect(read('5:30')).toBe('5:30');
+    expect(read('1:75')).toBe('1:75');
+    expect(
+      textsOf(withNumbersReadAgain([line([word('5:75', 0, 60)])], page, says('', 90))),
+    ).toEqual([['5:75']]);
+  });
   test.each([
     ['15/01/2025', '5/01/2025'],
     ['2.6', '26'],

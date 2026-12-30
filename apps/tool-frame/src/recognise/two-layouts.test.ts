@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { RawLine } from './tesseract.ts';
-import { cutOtherwise, leftOut, withSurer } from './two-layouts.ts';
+import { cutOtherwise, doubted, leftOut, withSurer } from './two-layouts.ts';
 
 const line = (...box: [number, number, number, number]) => ({ box, kind: 1 });
 /** One word after another, of a line of Arabic. */
@@ -35,6 +35,19 @@ test('a short line is left out where it begins under a line and nothing was read
   expect(boxes(line(150, 122, 220, 155))).toEqual([]);
   expect(boxes(line(380, 122, 398, 130))).toEqual([]);
   expect(boxes(line(300, 70, 398, 104))).toEqual([]);
+});
+
+test('the lines that the engine doubts most are looked at again, and eight at most', () => {
+  const page = [read(0, ['كتاب', 90]), read(60, ['رظ', 6], ['اله', 40]), read(120, ['باب', 70])];
+  const found = [0, 60, 120, 180].map((top) => line(0, top, 400, top + 40));
+  expect(doubted(page, found).map((box) => box[1])).toEqual([60, 120]);
+  const tops = Array.from({ length: 12 }, (_, at) => 60 * at);
+  const poor = tops.map((top, at) => read(top, ['كتاب', 60 - at]));
+  const boxes = doubted(
+    poor,
+    tops.map((top) => line(0, top, 400, top + 40)),
+  );
+  expect(boxes.map((box) => box[1])).toEqual(tops.toReversed().slice(0, 8));
 });
 
 test('the surer reading of a line stays, in its place', () => {

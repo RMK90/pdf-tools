@@ -1,6 +1,6 @@
 import { isOneColumn, isText, type FoundLine } from './layout.ts';
 import { pgm, shrunk, type Grey } from './picture.ts';
-import { cutOtherwise, leftOut, withSurer } from './two-layouts.ts';
+import { cutOtherwise, doubted, leftOut, withSurer } from './two-layouts.ts';
 
 /** The part of the compiled engine that is used here ("tesseract.js-core" has no types of its own). */
 export interface TesseractApi {
@@ -247,6 +247,8 @@ export class Tesseract {
     }
     let read: readonly RawLine[] = this.#said(api);
     for (const box of cutOtherwise(lines, others))
+      read = withSurer(read, box, this.#lineIn(api, box, showAs));
+    for (const box of doubted(read, others))
       read = withSurer(read, box, this.#lineIn(api, box, showAs));
     return [read, [...lines, ...others]];
   }

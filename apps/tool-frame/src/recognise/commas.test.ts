@@ -48,8 +48,9 @@ describe('withArabicCommas', () => {
     expect(read('كتابء', picture, sees(','))).toBe('كتاب،');
     expect(read('كتابء', picture, sees(',', 0.8))).toBe('كتابء');
   });
-  test.each(['الشتاء', 'ضوء', 'شيء'])('«%s» ends in ء, whatever is seen', (text) => {
-    expect(read(text, paper([[52, 58]]), sees(','))).toBe(text);
+  test.each(['الشتاء', 'ضوء', 'شيء'])('«%s» ends in ء unless a comma is beyond doubt', (text) => {
+    expect(read(text, paper([[52, 58]]), sees(',', 0.89))).toBe(text);
+    expect(read(text, paper([[52, 58]]), sees(','))).toBe(text.replace('ء', '،'));
   });
   test.each(['»', '»؛', '؛,', 'ء', '*'])(
     '«%s» at the end of a word is one comma where one is seen',
