@@ -33,6 +33,10 @@ export const pdfToExcel: LocalContent = {
         question: 'Kann ich einen Scan umwandeln?',
         answer:
           'Nicht direkt. Ein Scan ist ein Foto der Seite und enthält keinen Text zum Umwandeln. Sie sehen vorher, welche Seiten Scans sind.',
+        next: {
+          text: 'Um den Scan vorher durchsuchbar zu machen, nehmen Sie {page}.',
+          tool: 'ocr',
+        },
       },
       {
         question: 'Wird meine Datei hochgeladen?',

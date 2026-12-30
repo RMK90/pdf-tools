@@ -4,8 +4,8 @@ import type { LocalContent, Question } from '../types.ts';
 const scanned: Question = {
   question: 'Puis-je convertir un PDF scanné ?',
   answer:
-    'Pas directement. Un scan est une photo de la page, sans texte à modifier. Avant de commencer, vous voyez quelles pages sont des scans.',
-  next: { text: 'Si votre PDF est un scan, utilisez {page}.', tool: 'pdf-to-word/scan' },
+    'Oui. Cochez « Mon PDF est un scan » avant de choisir le fichier. Les mots sont lus dans les images : vérifiez les noms et les nombres.',
+  next: { text: 'Une page est aussi réservée aux scans : {page}', tool: 'pdf-to-word/scan' },
 };
 const further: Question = {
   question: 'Convertir un PDF en Word en ligne, est-ce gratuit ?',
@@ -146,7 +146,7 @@ export const pdfToWord: LocalContent = {
       pages: 'Pour les scans',
       choice: 'Mon PDF est un scan',
       choiceHint: 'Cochez avant de choisir le fichier, pour lire le texte de ses images.',
-      text: 'Les mots sont lus dans les images, et les images elles-mêmes sont laissées de côté.',
+      text: 'Les mots sont lus dans les images, et les images ne passent pas dans Word.',
       willRead: 'Des images. Leur texte sera lu.',
       tickFirst:
         'Pour obtenir leur texte, cochez « Mon PDF est un scan » et choisissez de nouveau le fichier.',
@@ -155,7 +155,7 @@ export const pdfToWord: LocalContent = {
       read: 'Lues dans des images. Vérifiez tous les noms et les nombres.',
       unread: 'Difficiles à lire. Une bonne partie du texte peut manquer.',
       notReached: 'Non lues, car vous avez arrêté. Elles restent des images.',
-      withoutWords: "Aucun mot n'a été trouvé ici. Une image reste une image.",
+      withoutWords: "Aucun mot n'a été trouvé ici. Les images restent telles quelles.",
       compared:
         'Le texte du fichier Word a été comparé à votre PDF et à ce qui a été lu dans ses images.',
       noWords: "Aucun mot n'a été trouvé dans les images : il n'y a donc rien à modifier.",
@@ -168,7 +168,7 @@ export const pdfToWord: LocalContent = {
         "Modifiez dans Word le texte d'un PDF scanné. Les mots sont lus dans les images des pages, en sept langues. Gratuit, et rien n'est envoyé.",
       h1: 'Convertir un PDF scanné en Word',
       intro:
-        "Obtenez un fichier Word (.docx) à partir d'un PDF scanné. L'OCR lit les mots dans les images, et ils deviennent du texte modifiable, en paragraphes, titres et listes. Aucun autre outil n'est nécessaire avant.",
+        "Obtenez le texte de votre scan dans un fichier Word (.docx), en paragraphes, titres et listes. Pas besoin de passer d'abord par un OCR.",
       howTo: [
         'Attendez que la langue soit prête, puis choisissez votre scan.',
         'Cliquez sur Convertir en Word.',
@@ -178,12 +178,12 @@ export const pdfToWord: LocalContent = {
         {
           question: "Qu'est-ce qui se perd d'un scan ?",
           answer:
-            "Les photos, logos, tampons, signatures et l'écriture à la main : seuls les mots imprimés suivent. Les caractères anciens ou flous sont mal lus. Vérifiez les noms et les nombres.",
+            "Les photos, logos, tampons, signatures et l'écriture à la main : seul le texte imprimé est converti. Les caractères anciens ou flous sont mal lus. Vérifiez les noms et les nombres.",
         },
         {
           question: 'Les tableaux restent-ils des tableaux ?',
           answer:
-            "Parfois. Un tableau aux colonnes nettes peut devenir un tableau Word. D'autres deviennent des lignes avec des tabulations, et vous voyez sur quelles pages.",
+            "Parfois. Un tableau aux colonnes nettes peut devenir un tableau Word. D'autres deviennent des lignes avec des tabulations, et le résultat indique sur quelles pages.",
         },
         {
           question: 'Et si seules quelques pages sont scannées ?',
@@ -198,15 +198,15 @@ export const pdfToWord: LocalContent = {
         {
           question: 'Mon scan est-il envoyé sur un serveur ?',
           answer:
-            'Non. Il est lu et converti sur votre appareil. Seule la langue est chargée, avant que vous choisissiez le fichier.',
+            'Non. Il est lu et converti sur votre appareil. Seules les données de la langue sont téléchargées, avant que vous choisissiez le fichier.',
         },
       ],
       goodToKnow: [
         'Les pages difficiles à lire sont indiquées, pour savoir où regarder en premier.',
         'Si vous arrêtez en route, les pages déjà lues sont du texte dans Word, et les autres des images.',
-        "Une page couchée ne peut pas être lue. Tournez-la d'abord avec « Pivoter les pages ».",
+        "Une page de côté ne peut pas être lue. Faites-la d'abord pivoter avec « Pivoter les pages ».",
         "Les signes de voyelles de l'arabe ne sont pas lus.",
-        'Les en-têtes, les pieds de page et les numéros de page sont laissés de côté.',
+        'Les en-têtes, les pieds de page et les numéros de page ne sont pas repris.',
       ],
       details: {
         heading: 'Ce que devient une page scannée',

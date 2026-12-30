@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { ROWS, stripOf, type Strip } from './digit-strip.ts';
+import { hasLoop, ROWS, stripOf, type Strip } from './digit-strip.ts';
 
 /** Paper with boxes of ink on it, each as left, top, right and bottom. */
 function paper(
@@ -44,4 +44,21 @@ test('a dot alone keeps its size and its height in the line', () => {
 test('pale ink counts as ink', () => {
   const { dots } = stripOf(paper(50, 60, [[20, 20, 30, 40]], [110, 240]), line);
   expect(Math.max(...dots)).toBeGreaterThan(0.95);
+});
+
+test('a loop is paper with ink all around it', () => {
+  const nine = [
+    [20, 20, 34, 24],
+    [20, 20, 24, 32],
+    [20, 28, 34, 32],
+    [30, 20, 34, 44],
+  ] as const;
+  const [closed, open] = [nine, nine.slice(0, 2).concat(nine.slice(3))].map((boxes) =>
+    stripOf(paper(60, 60, boxes), { tall: 30, middle: 32 }),
+  );
+  expect(closed && hasLoop(closed, 0.5)).toBe(true);
+  expect(open && hasLoop(open, 0.5)).toBe(false);
+  // Beside the digit too, and where there is no ink at all.
+  expect(closed && hasLoop(closed, 0.4)).toBe(true);
+  expect(hasLoop({ columns: 20, dots: new Float32Array(20 * ROWS) }, 0.5)).toBe(false);
 });

@@ -4,8 +4,8 @@ import type { LocalContent, Question } from '../types.ts';
 const scanned: Question = {
   question: '¿Puedo convertir un PDF escaneado?',
   answer:
-    'No directamente. Un escaneo es una foto de la página y no tiene texto para editar. Antes de empezar ves qué páginas son así.',
-  next: { text: 'Si tu PDF es un escaneo, usa {page}.', tool: 'pdf-to-word/scan' },
+    'Sí. Marca “Mi PDF es un escaneo” antes de elegir el archivo. Las palabras se leen de las imágenes, así que revisa nombres y números.',
+  next: { text: 'También hay una página solo para escaneos: {page}', tool: 'pdf-to-word/scan' },
 };
 const further: Question = {
   question: '¿Puedo pasar un PDF a Word gratis y sin programas?',
@@ -145,7 +145,7 @@ export const pdfToWord: LocalContent = {
       pages: 'Para escaneos',
       choice: 'Mi PDF es un escaneo',
       choiceHint: 'Márcalo antes de elegir el archivo, para leer el texto de sus imágenes.',
-      text: 'Las palabras se leen de las imágenes, y las propias imágenes quedan fuera.',
+      text: 'Las palabras se leen de las imágenes, y las imágenes no pasan a Word.',
       willRead: 'Imágenes. Se leerá su texto.',
       tickFirst: 'Para obtener su texto, marca “Mi PDF es un escaneo” y elige el archivo otra vez.',
       again: 'Elegir el archivo otra vez',
@@ -153,7 +153,7 @@ export const pdfToWord: LocalContent = {
       read: 'Leídas de imágenes. Revisa todos los nombres y números.',
       unread: 'Difíciles de leer. Puede faltar buena parte del texto.',
       notReached: 'No se leyeron, porque paraste. Siguen siendo imágenes.',
-      withoutWords: 'Aquí no se encontraron palabras. Una imagen sigue siendo imagen.',
+      withoutWords: 'Aquí no se encontraron palabras. Las imágenes quedan como están.',
       compared:
         'El texto del archivo de Word se comparó con tu PDF y con lo que se leyó de sus imágenes.',
       noWords: 'No se encontraron palabras en las imágenes, así que no hay nada que editar.',
@@ -166,7 +166,7 @@ export const pdfToWord: LocalContent = {
         'Edita en Word el texto de un PDF escaneado. Las palabras se leen de las imágenes, en siete idiomas. Gratis y sin subir nada.',
       h1: 'Pasar un PDF escaneado a Word',
       intro:
-        'Obtén un archivo de Word (.docx) a partir de un PDF escaneado. El OCR lee las palabras de las imágenes, y quedan como texto editable en párrafos, títulos y listas. No hace falta otra herramienta antes.',
+        'Obtén el texto de tu escaneo en un archivo de Word (.docx), con párrafos, títulos y listas. No hace falta pasar antes un OCR.',
       howTo: [
         'Espera a que el idioma esté listo y elige tu escaneo.',
         'Haz clic en Convertir a Word.',
@@ -176,12 +176,12 @@ export const pdfToWord: LocalContent = {
         {
           question: '¿Qué se pierde de un escaneo?',
           answer:
-            'Las fotos, los logotipos, los sellos, las firmas y lo escrito a mano: solo pasan las palabras impresas. La letra antigua o borrosa se lee mal, así que revisa nombres y números.',
+            'Las fotos, los logotipos, los sellos, las firmas y lo escrito a mano: solo se convierte el texto impreso. La letra antigua o borrosa se lee mal, así que revisa nombres y números.',
         },
         {
           question: '¿Las tablas siguen siendo tablas?',
           answer:
-            'A veces. Una tabla con columnas claras puede pasar a ser una tabla de Word. Otras quedan como líneas con tabuladores, y ves en qué páginas.',
+            'A veces. Una tabla con columnas claras puede pasar a ser una tabla de Word. Otras quedan como líneas con tabuladores, y el resultado dice en qué páginas.',
         },
         {
           question: '¿Y si solo algunas páginas están escaneadas?',
@@ -196,15 +196,15 @@ export const pdfToWord: LocalContent = {
         {
           question: '¿Se sube mi escaneo?',
           answer:
-            'No. Se lee y se convierte en tu dispositivo. Solo se carga el idioma, antes de que elijas el archivo.',
+            'No. Se lee y se convierte en tu dispositivo. Solo se descargan los datos del idioma, antes de que elijas el archivo.',
         },
       ],
       goodToKnow: [
         'Se indican las páginas que costó leer, para que sepas dónde mirar primero.',
         'Si paras a mitad, las páginas ya leídas quedan como texto en Word y las demás como imágenes.',
-        'Una página tumbada no se puede leer. Gírala antes con “Girar páginas”.',
+        'Una página girada de lado no se puede leer. Gírala antes con “Girar páginas”.',
         'Las vocales marcadas del árabe no se leen.',
-        'Los encabezados, los pies y los números de página quedan fuera.',
+        'Los encabezados, los pies y los números de página no se incluyen.',
       ],
       details: {
         heading: 'Qué pasa con una página escaneada',

@@ -4,6 +4,7 @@ import { optionFields, optionNames } from './fields.ts';
 import { frameTexts, frameTools } from './frame.ts';
 import { publishedTools } from './published.ts';
 import { tools } from './registry.ts';
+import type { ToolDefinition } from './types.ts';
 
 const held = (id: string) =>
   tools.map((tool) => ({
@@ -29,9 +30,12 @@ test.each(['development', 'staging'] as const)('%s has every tool', (siteEnv) =>
   expect(publishedTools(all, siteEnv)).toBe(all);
 });
 
-test('every tool is public but those that wait on staging', () => {
-  const shown = publishedTools(tools, 'production').map(({ id }) => id);
-  expect(tools.map(({ id }) => id).filter((id) => !shown.includes(id))).toEqual(['ocr']);
+test('every tool is public, and so is every page of a tool, that for scans among them', () => {
+  const pagesOf = (all: readonly ToolDefinition[]) =>
+    all.flatMap(({ id, variants = [] }) => [id, ...variants.map((one) => `${id}/${one.id}`)]);
+  const shown = pagesOf(publishedTools(tools, 'production'));
+  expect(pagesOf(tools).filter((id) => !shown.includes(id))).toEqual([]);
+  expect(shown).toEqual(expect.arrayContaining(['ocr', 'pdf-to-word/scan']));
 });
 
 test('two public tools at least lead to each of the ZIP tools', () => {
@@ -59,23 +63,11 @@ test('the pages for ID photos are public, and so is the page of their sizes', ()
   expect(variants.flatMap(({ tables }) => tables?.id ?? [])).toEqual(['photo-sizes']);
 });
 
-test('the page that turns scans into Word files waits on staging, and needs the tool that reads them', () => {
-  const pagesOf = (all: typeof tools) =>
+test('the page that turns scans into Word files needs the tool that reads them', () => {
+  const pagesOf = (all: readonly ToolDefinition[]) =>
     publishedTools(all, 'production').find(({ id }) => id === 'pdf-to-word')?.variants;
-  expect(tools.find(({ id }) => id === 'pdf-to-word')?.variants?.map(({ id }) => id)).toEqual([
-    'scan',
-  ]);
-  expect(pagesOf(tools)).toBeUndefined();
-
-  // Once a page or a tool is open, its entry says nothing of staging.
-  const opened = <T extends object>(one: T): T =>
-    Object.fromEntries(Object.entries(one).filter(([name]) => name !== 'stagingOnly')) as T;
-  const withPages = tools.map((tool) => ({
-    ...tool,
-    ...(tool.variants && { variants: tool.variants.map(opened) }),
-  }));
-  expect(pagesOf(withPages)).toBeUndefined();
-  expect(pagesOf(withPages.map(opened))).toHaveLength(1);
+  expect(pagesOf(tools)?.map(({ id }) => id)).toEqual(['scan']);
+  expect(pagesOf(held('ocr'))).toBeUndefined();
 });
 
 test('a page of a tool can wait on staging, and takes its page of tables with it', () => {

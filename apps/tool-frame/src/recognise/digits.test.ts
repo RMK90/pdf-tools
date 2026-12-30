@@ -71,6 +71,65 @@ describe('withEasternNumbers', () => {
     expect(read([word('//', 215, 235)], sees('% x'))).toEqual([['//']]);
   });
 
+  test('a short word that is a percent sign is one, however sure the engine is of its letters', () => {
+    // Each box is looked at by itself, as words that are not in doubt stand between.
+    const views =
+      (signs: Readonly<Record<number, string>>): SeeDigits =>
+      (cut, facts) => {
+        const from = (x: string) => Math.abs((cut as Cut).from - Number(x));
+        const [place] = Object.keys(signs).toSorted((a, b) => from(a) - from(b));
+        return sees(signs[Number(place)] ?? 'x')(cut, facts);
+      };
+    const [before, number, sign] = [
+      word('نسبة', 300, 380, 95),
+      word('77', 240, 280),
+      word('بز', 215, 232, 85),
+    ];
+    const signs = views({ 215: '%', 240: '٥٦' });
+    expect(read([before, number, sign], signs)).toEqual([['نسبة', '٥٦', '٪']]);
+    // Not beside a number, nor where the reader sees anything else.
+    expect(read([before, sign], signs)).toEqual([['نسبة', 'بز']]);
+    expect(read([before, number, sign], views({ 215: 'x', 240: '٥٦' }))).toEqual([
+      ['نسبة', '٥٦', 'بز'],
+    ]);
+    // A word of more letters is a word.
+    expect(read([before, number, { ...sign, text: 'بزيادة' }], signs)).toEqual([
+      ['نسبة', '٥٦', 'بزيادة'],
+    ]);
+  });
+  test('a percent sign that the engine left out is found beside its number', () => {
+    const dots = new Uint8Array(400 * 100).fill(255);
+    for (let y = 42; y < 56; y++) dots.fill(0, y * 400 + 150, y * 400 + 165);
+    const left = { picture: { width: 400, height: 100, dots }, slant: 0 };
+    const words = [word('كتاب', 240, 300, 95), word('77', 180, 200)];
+    const see: SeeDigits = (cut, facts) => sees((cut as Cut).left > 155 ? '٣' : '%')(cut, facts);
+    const [own] = withEasternNumbers([line(words)], left, see);
+    expect(own?.words.map(({ text }) => text)).toEqual(['كتاب', '٣', '٪']);
+  });
+  test('a ه before a percent sign is ٥', () => {
+    const words = [word('الكسر', 300, 380, 95), word('وه', 240, 270, 40), word('7', 215, 230, 30)];
+    expect(read(words, sees('% x'))).toEqual([['الكسر', 'و٥', '٪']]);
+  });
+  test('letters that the engine took for a digit leave no number behind', () => {
+    // «ال ١٠», of which the engine makes ٠١١.
+    expect(read([word('٠١١', 200, 260, 72)], sees('١٠ x', 0.95))).toEqual([['١٠']]);
+  });
+  test('a short word that begins with a full stop is looked at, however sure the engine is', () => {
+    expect(read([word('.دره', 200, 260, 82)], sees('٥x٥٠', 0.95))).toEqual([['٥٫٥٠']]);
+    expect(read([word('.در', 200, 260, 82)], sees('٠x٥٠', 0.95))).toEqual([['٠٫٥٠']]);
+    expect(read([word('دره', 200, 260, 82)], sees('٠x٥٠', 0.95))).toEqual([['دره']]);
+  });
+  test('where the engine reads the ر between two digits, it is the point', () => {
+    expect(read([word('؟لار؟', 200, 260, 23)], sees('٣x٣٢'))).toEqual([['٣٫٣٢']]);
+    expect(read([word('09ر؟', 200, 260, 0)], sees('٢x٥٩'))).toEqual([['٢٫٥٩']]);
+    expect(read([word('؟لار؟', 200, 260, 23)], sees('٣x٣٢', 0.8))).toEqual([['؟لار؟']]);
+  });
+  test('between two years a dot is a faint dash', () => {
+    expect(read([word('1997-1997.', 200, 260)], sees('.١٩٩٣.١٩٩٢', 0.75))).toEqual([
+      ['١٩٩٣-١٩٩٢.'],
+    ]);
+  });
+
   test('a letter after a lone ٠ is the ر of old print, and then between other digits too', () => {
     const seen = ['٠x٣٠', '٠x٦٠', '٢x٧٥', '٠٥٥'];
     const lines = (all: readonly string[]) =>
@@ -83,6 +142,10 @@ describe('withEasternNumbers', () => {
     expect(all(seen)).toEqual(['٠٫٣٠', '٠٫٦٠', '٢٫٧٥', '٠٫٥٥']);
     // On a page without such numbers nobody knows what the letter is.
     expect(all(['٢x٧٥', '٠٥٥'])).toEqual(['7077', '٠٥٥']);
+    // There a ٠ that looks like a full stop begins a number too, or ends one whose ر was not seen.
+    const old = ['٠x٣٠', '٠x٦٠'];
+    expect(all([...old, '.x٧٩']).at(-1)).toBe('٠٫٧٩');
+    expect(all([...old, '٠٦.']).at(-1)).toBe('٠٫٦٠');
   });
 
   test('digits that both kinds share go with the others', () => {

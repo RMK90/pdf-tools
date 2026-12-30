@@ -14,6 +14,7 @@ import { fileOf, pictureOf } from './read.mjs';
  * numbers in ٠ to ٩.
  *
  *   node scripts/spikes/digits/judge.mjs [choose|judge] [--net=<file>] [--reader=paddle] [--data=now|script|best] [--faults]
+ *     [--only=a76,made]    these files alone, so that several can run at a time
  */
 const asked = (name) =>
   process.argv.find((one) => one.startsWith(`--${name}=`))?.slice(name.length + 3);
@@ -45,7 +46,10 @@ async function withReader(lines, page) {
 
 const rows = new Map();
 const faults = [];
-for (const page of pages.filter((one) => part === undefined || one.part === part))
+const only = asked('only')?.split(',');
+for (const page of pages.filter(
+  (one) => (part === undefined || one.part === part) && (only?.includes(one.key) ?? true),
+))
   for (const state of states) {
     const file = fileOf(data, page, state);
     if (!existsSync(file)) continue;

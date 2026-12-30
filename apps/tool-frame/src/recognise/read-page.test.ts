@@ -7,9 +7,9 @@ import {
   type RecognisedPage,
 } from '@pdf-tools/reading';
 import { beforeAll, describe, expect, test } from 'vitest';
-import { scanPdf, scans } from '../../../../fixtures/scans.ts';
+import { pale, scanPdf, scans } from '../../../../fixtures/scans.ts';
 import { nodeTesseract } from './node.ts';
-import { DPI, type Drawn } from './picture.ts';
+import { darkened, DPI, evenLight, greyOf, type Drawn } from './picture.ts';
 import { readAgain, readPage } from './read-page.ts';
 import type { Tesseract } from './tesseract.ts';
 
@@ -47,6 +47,39 @@ function turned({ width, height, pixels }: Drawn, quarters: 1 | 2): Drawn {
 }
 
 describe('readPage', () => {
+  test.each([
+    { ink: 150, paper: 232, noise: 8 },
+    { ink: 190, paper: 232, noise: 8 },
+    { ink: 210, paper: 232, noise: 8 },
+    { ink: 170, paper: 232, noise: 14 },
+    { ink: 200, paper: 255, noise: 0 },
+  ])(
+    'pale print, $ink on $paper with noise of $noise, is read as black print is',
+    { timeout: 30_000 },
+    async (how) => {
+      const page = await drawn('arabic');
+      const wanted = textOf(read(page)).split(/\s+/);
+      const { lines, unread } = read(pale(page, how));
+      const found = new Set(lines.flatMap(({ words }) => words.map(({ text }) => text)));
+      expect(wanted.filter((word) => found.has(word)).length / wanted.length).toBeGreaterThan(0.9);
+      expect(unread).toBeLessThan(0.1);
+    },
+  );
+  test(
+    'print that hardly stands out of the noise costs no time, and black print none either',
+    { timeout: 30_000 },
+    async () => {
+      const page = await drawn('arabic');
+      const even = (how: Parameters<typeof pale>[1]) =>
+        darkened(evenLight(greyOf(pale(page, how)), DPI), DPI);
+      expect(even({ ink: 0, paper: 255, noise: 0 })).toBeUndefined();
+      expect(even({ ink: 60, paper: 232, noise: 8 })).toBeUndefined();
+      expect(even({ ink: 222, paper: 232, noise: 14 })).toBeUndefined();
+      // Paper alone.
+      expect(even({ ink: 232, paper: 232, noise: 8 })).toBeUndefined();
+      expect(even({ ink: 190, paper: 232, noise: 8 })).toBeDefined();
+    },
+  );
   test(
     'a crooked page: every word is where it stands on the sheet',
     { timeout: 30_000 },
@@ -154,6 +187,31 @@ describe('readPage', () => {
     };
     const [read] = readAgain(none, { lines: [line], slant: 0 }, picture, DPI);
     expect(read?.words.map(({ text }) => text)).toEqual(['كتاب', '14']);
+  });
+
+  test('a line of stray marks is no line of the page', () => {
+    const line = (foot: number, words: readonly string[], confidence: number, tall: number) => ({
+      isLtr: false,
+      baseline: { x0: 0, y0: foot, x1: 600, y1: foot },
+      words: words.map((text, at) => {
+        const x1 = 590 - 60 * at;
+        return { text, confidence, bbox: { x0: x1 - 50, y0: foot - tall, x1, y1: foot } };
+      }),
+    });
+    const whole = ['ابنِ', 'صُبَيرَةَ', 'ووُلِدَت', 'له', 'بها', 'عبدُ', 'اللهِ'];
+    const lines = [60, 140, 220].map((foot) => line(foot, whole, 90, 50));
+    const said = [...lines.slice(0, 1), line(110, ['و', 'ع', 'ءِ'], 30, 10), ...lines.slice(1)];
+    const none: Pick<Tesseract, keyof Tesseract> = {
+      canReadNumbers: true,
+      hasOneLanguage: true,
+      read: () => ({ slant: 0, lines: said }),
+      readWords: () => [],
+      readNumber: () => ({ text: '', confidence: 0 }),
+    };
+    const pixels = new Uint8ClampedArray(4 * 600 * 300).fill(255);
+    const drawn = { width: 600, height: 300, pixels };
+    const page = readPage(none as Tesseract, { page: 0, size: [216, 108], drawn }, 'ar');
+    expect(page.lines).toHaveLength(3);
   });
 
   test.each([1, 2] as const)(

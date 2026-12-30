@@ -104,3 +104,48 @@ function signsIn({
   }
   return signs;
 }
+
+/** Whether the sign at a place, a share of the length of the strip, has paper that is closed in by ink. */
+export function hasLoop({ columns, dots }: Strip, at: number): boolean {
+  const isInk = (place: number) => (dots[place] ?? 0) > 0.4;
+  const own = Math.floor(at * columns);
+  const start = Array.from({ length: dots.length }, (_, place) => place)
+    .filter(isInk)
+    .reduce<number | undefined>((best, place) => {
+      const far = (one: number) => Math.abs((one % columns) - own);
+      return best === undefined || far(place) < far(best) ? place : best;
+    }, undefined);
+  if (start === undefined) return false;
+  const reached = (from: readonly number[], isIn: (place: number) => boolean, isRound: boolean) => {
+    const seen = new Set(from.filter(isIn));
+    for (const place of seen) {
+      const [x, y] = [place % columns, Math.floor(place / columns)];
+      for (const [across, down] of isRound ? [...SIDES, ...CORNERS] : SIDES) {
+        const [u, v] = [x + across, y + down];
+        const next = v * columns + u;
+        if (u >= 0 && u < columns && v >= 0 && v < ROWS && isIn(next)) seen.add(next);
+      }
+    }
+    return seen;
+  };
+  const sign = reached([start], isInk, true);
+  const edge = Array.from({ length: dots.length }, (_, place) => place).filter(
+    (place) =>
+      place < columns ||
+      place >= dots.length - columns ||
+      [0, columns - 1].includes(place % columns),
+  );
+  return dots.length - sign.size > reached(edge, (place) => !sign.has(place), false).size;
+}
+const SIDES = [
+  [1, 0],
+  [-1, 0],
+  [0, 1],
+  [0, -1],
+] as const;
+const CORNERS = [
+  [1, 1],
+  [1, -1],
+  [-1, 1],
+  [-1, -1],
+] as const;

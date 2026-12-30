@@ -6,13 +6,13 @@ export const ocr: LocalContent = {
   page: {
     title: 'OCR PDF gratis online - da PDF scansionato a testo',
     description:
-      'Trasforma un PDF scansionato in un PDF con testo da cercare e copiare, o ricava il testo dalle immagini. Gratis e senza registrazione.',
+      "Rendi ricercabile un PDF scansionato per trovare e copiare il testo, o estrai il testo da un'immagine. Gratis e senza registrazione.",
     h1: 'Riconoscere il testo di un PDF scansionato',
     intro:
-      "Ricevi una copia del tuo PDF con testo da cercare, selezionare e copiare. L'aspetto delle pagine non cambia. Puoi anche trasformare il PDF scansionato in testo semplice, o passare da un'immagine al testo. Non viene caricato nulla.",
+      "Ottieni una copia del tuo PDF con testo che puoi cercare, selezionare e copiare. L'aspetto delle pagine non cambia.",
     howTo: [
       'Scegli un PDF scansionato, o immagini delle sue pagine.',
-      'Aspetta. La lettura parte da sola.',
+      'La lettura inizia automaticamente.',
       'Scarica il PDF, o copia il testo.',
     ],
     faq: [
@@ -24,7 +24,7 @@ export const ocr: LocalContent = {
       {
         question: 'Posso modificare il PDF dopo?',
         answer:
-          "No. La pagina resta un'immagine, con sopra un testo invisibile da cercare e copiare. Per cambiare le parole, copiale in un programma di testo.",
+          "No. Ogni pagina resta un'immagine, con sopra un testo invisibile da cercare e copiare. Per cambiare le parole, copiale in un programma di testo.",
         next: { text: 'Per modificare il testo in Word, usa {page}.', tool: 'pdf-to-word/scan' },
       },
       {
@@ -33,25 +33,26 @@ export const ocr: LocalContent = {
           'Italiano, inglese, arabo, spagnolo, portoghese, francese e tedesco. Se le tue pagine ne contengono due, scegli la seconda prima di scegliere il file.',
       },
       {
-        question: "C'è un limite di pagine?",
+        question: 'Quante pagine di un PDF scansionato posso trasformare in testo?',
         answer:
-          'No, e nemmeno di file al giorno. Un file può avere fino a 500 MB. I file lunghi richiedono tempo, soprattutto sul telefono.',
+          "Non c'è un limite, nemmeno di file al giorno. Un file può avere fino a 500 MB. I file lunghi richiedono tempo, soprattutto sul telefono.",
       },
       {
         question: 'Il mio file viene caricato su un server?',
-        answer: 'No. Viene letto sul tuo dispositivo. Arriva solo la lingua, e prima del tuo file.',
+        answer:
+          'No. Viene letto sul tuo dispositivo. Si scaricano solo i dati della lingua, prima della scelta del file.',
       },
     ],
     goodToKnow: [
-      'Le pagine che hanno già del testo restano come sono.',
+      'Le pagine che hanno già del testo non cambiano.',
       'Più immagini formano un solo PDF, con una pagina per ognuna.',
-      'Una pagina coricata non si può leggere. Ruotala prima con “Ruotare pagine”.',
+      'Una pagina girata di lato non si può leggere. Ruotala prima con “Ruotare pagine”.',
       'Puoi fermarti quando vuoi e tenere le pagine già lette.',
       'La firma digitale viene tolta, perché la copia non è più il file firmato.',
     ],
   },
-  name: 'PDF con testo (OCR)',
-  summary: 'Legge il testo delle scansioni, per cercarlo e copiarlo.',
+  name: 'OCR PDF',
+  summary: 'Rende ricercabile un PDF scansionato.',
   keywords: [
     'ocr',
     'pdf scansionato in testo',
@@ -71,17 +72,18 @@ export const ocr: LocalContent = {
         'Lingua delle pagine: {language} ({size}), con {helper} ({helperSize}) per numeri e lettere latine',
       loading: 'Caricamento…',
       ready: 'Pronta',
-      failed: 'Non è arrivata.',
+      failed: 'Download non riuscito.',
       retry: 'Riprova',
       second: 'Seconda lingua',
       none: 'Nessuna',
       choice: '{language} ({size})',
       hint: "Solo per pagine in due lingue. Le altre si leggono un po' peggio con questa.",
       digits: 'Le cifre da ٠ a ٩ vengono spesso lette male. Controlla ogni numero.',
-      waiting: 'La lingua sta ancora arrivando. Il tuo file viene letto appena è pronta.',
-      lost: 'La lingua non è arrivata, quindi il tuo file non è ancora stato letto. Controlla la connessione.',
+      waiting:
+        'I dati della lingua si stanno ancora scaricando. Il tuo file verrà letto appena arrivano.',
+      lost: 'I dati della lingua non sono stati scaricati, quindi il tuo file non è ancora stato letto. Controlla la connessione.',
       firstOnly:
-        'È stato preso solo il primo file. Più immagini vanno insieme, ma i PDF uno alla volta.',
+        'È stato aggiunto solo il primo file. Puoi scegliere più immagini insieme, ma un solo PDF alla volta.',
       read: '{done} pagine lette su {total}',
       stop: 'Ferma e tieni queste pagine',
       added: plural(
@@ -93,8 +95,8 @@ export const ocr: LocalContent = {
         'Le pagine {pages} erano difficili da leggere. Può mancare molto testo.',
       ),
       hadText: plural(
-        "La pagina {pages} aveva già del testo ed è rimasta com'era.",
-        "Le pagine {pages} avevano già del testo e sono rimaste com'erano.",
+        'La pagina {pages} aveva già del testo e non è cambiata.',
+        'Le pagine {pages} avevano già del testo e non sono cambiate.',
       ),
       withoutWords: plural(
         'Nessun testo trovato a pagina {pages}.',
@@ -107,20 +109,20 @@ export const ocr: LocalContent = {
       check: 'Controlla il testo prima di usarlo, soprattutto nomi e numeri.',
       save: 'Salva come TXT',
       hasTextTitle: 'Questo file ha già del testo',
-      hasText: "Ogni pagina ha testo da cercare e copiare: non c'era nulla da leggere.",
+      hasText: "Puoi già cercare e copiare il testo di ogni pagina: non c'era nulla da leggere.",
       noWordsTitle: 'Nessun testo trovato',
       noWords:
-        "Non sono state trovate parole leggibili. Non c'è una copia, perché non avrebbe nulla di nuovo.",
+        "Non sono state trovate parole leggibili. Non c'è una copia da scaricare, perché non avrebbe nulla di nuovo.",
       otherLetters:
-        "Le pagine potrebbero essere in un'altra lingua. Aggiungila come seconda lingua, poi scegli di nuovo il file. Non c'è una copia, perché non avrebbe nulla di nuovo.",
+        "Le pagine potrebbero essere in un'altra lingua. Aggiungila come seconda lingua, poi scegli di nuovo il file. Non c'è una copia da scaricare, perché non avrebbe nulla di nuovo.",
       turned:
-        "Una pagina sembra coricata o capovolta. Ruotala con “Ruotare pagine”, poi scegli di nuovo il file. Non c'è una copia, perché non avrebbe nulla di nuovo.",
+        "Una pagina sembra girata di lato o capovolta. Ruotala con “Ruotare pagine”, poi scegli di nuovo il file. Non c'è una copia da scaricare, perché non avrebbe nulla di nuovo.",
       addLanguage: 'Aggiungi una lingua',
       refusedTitle: 'Il PDF non ha superato il controllo',
       refused:
-        "La copia non sarebbe stata come il tuo file, quindi non la ricevi. L'originale non è cambiato. Puoi comunque prendere il testo.",
+        "La copia sarebbe stata diversa dal tuo file, quindi non si può scaricare. L'originale non è cambiato. Puoi comunque copiare il testo.",
       refusedAt:
-        "La copia non è riuscita a pagina {page}, quindi non la ricevi. L'originale non è cambiato. Puoi comunque prendere il testo.",
+        "La copia non ha superato il controllo a pagina {page}, quindi non si può scaricare. L'originale non è cambiato. Puoi comunque copiare il testo.",
     },
   },
   variants: {},

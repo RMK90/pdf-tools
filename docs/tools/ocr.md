@@ -1,6 +1,6 @@
 # Reading scans
 
-How `ocr` works, for whoever changes it. It turns a scanned PDF, or pictures, into a PDF whose text can be searched and copied, and gives the text by itself. On staging only (`stagingOnly`).
+How `ocr` works, for whoever changes it. It turns a scanned PDF, or pictures, into a PDF whose text can be searched and copied, and gives the text by itself. Public since S43.
 
 It joins two engines that have documents of their own: `docs/tools/recognition.md` reads a page, and `docs/tools/text-layer.md` writes the words over it, unseen, and checks the copy (D-181).
 

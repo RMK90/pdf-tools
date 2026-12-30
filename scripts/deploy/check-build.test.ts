@@ -139,7 +139,18 @@ test('refuses the reader of scans on the public site, and every sentence about i
     // Names what the source holds, published or not.
     ['THIRD_PARTY_NOTICES.txt', 'fra.traineddata'],
   ]);
-  const found = (config: SiteConfig, all = tools) =>
+  /** The registry with some tools, or pages of tools, that wait on staging. */
+  const waiting = (...ids: string[]) =>
+    tools.map(({ variants, ...one }) => ({
+      ...one,
+      ...(ids.includes(one.id) && { stagingOnly: true as const }),
+      ...(variants && {
+        variants: variants.map((page) =>
+          ids.includes(page.id) ? { ...page, stagingOnly: true as const } : page,
+        ),
+      }),
+    }));
+  const found = (config: SiteConfig, all = waiting('ocr', 'scan')) =>
     checkBuild('tool', files, config, all).filter((one) => one.endsWith(problem('')));
   expect(found(production)).toEqual(
     ['assets/words.js', 'assets/excel.js', 'fr/pdf-en-word/index.html', 'assets/reader.js'].map(
@@ -148,12 +159,11 @@ test('refuses the reader of scans on the public site, and every sentence about i
   );
   expect(found(config)).toEqual([]);
   // The reader alone may come first.
-  const withReader = tools.map(({ stagingOnly, ...one }) =>
-    one.id === 'ocr' || stagingOnly === undefined ? one : { ...one, stagingOnly },
-  );
-  expect(found(production, withReader)).toEqual(
+  expect(found(production, waiting('scan'))).toEqual(
     ['assets/words.js', 'fr/pdf-en-word/index.html'].map(problem),
   );
+  // All of it is public since S43.
+  expect(found(production, waiting())).toEqual([]);
 });
 
 test('refuses an option on the public site that only staging may have, its code and its texts', () => {
