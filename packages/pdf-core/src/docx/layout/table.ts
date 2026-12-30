@@ -147,6 +147,7 @@ export function tableOf(
       right: from + width - right,
       from: from + seenLeft,
       to: from + width - seenRight,
+      isCell: true,
     };
     // Word leaves out the room above the first line of a page, so there the cell has it as its margin.
     const line = (lines[row] ?? 0) / 2;

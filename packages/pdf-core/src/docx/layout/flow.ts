@@ -39,6 +39,8 @@ export interface Frame {
   readonly right: number;
   readonly from: number;
   readonly to: number;
+  /** Word hides what stands over the side of a cell. */
+  readonly isCell?: boolean;
 }
 
 interface ParagraphItem {
@@ -309,7 +311,7 @@ export class Flow {
       .join('')
       .replaceAll(BREAK, '</w:t><w:br/><w:t xml:space="preserve">');
     // Letters that stay too wide run on over the side, and make no second line. A shade keeps its width.
-    const over = Math.max(0, (line?.end ?? 0) * 1.01 - width);
+    const over = frame.isCell === true ? 0 : Math.max(0, (line?.end ?? 0) * 1.01 - width);
     // The number of a page gets longer than it is here.
     const count = layout.lines === 1 ? runs.find((run) => run.field !== undefined) : undefined;
     const digits = count === undefined ? 0 : fonts.widthOf(count, '000');
@@ -458,6 +460,26 @@ interface Place {
 
 /** A line can stand out of its column. */
 function placeOf(
+  block: Pick<Paragraph, 'direction' | 'align'>,
+  layout: TextLayout,
+  frame: Frame,
+): Place & { readonly offset: number } {
+  const place = placeOnPage(block, layout, frame);
+  if (frame.isCell !== true) return place;
+  // The room that the text has on the page goes before what it is said to stand in.
+  const width = frame.right - frame.left;
+  const free = Math.max(0, width - (layout.box[2] - layout.box[0]));
+  const end = Math.min(Math.max(0, place.end), free);
+  const start = Math.max(0, -place.first, Math.min(place.start, free - end));
+  return {
+    ...place,
+    start,
+    end,
+    first: Math.min(place.first, Math.max(0, width - start - end) / 2),
+  };
+}
+
+function placeOnPage(
   { direction, align }: Pick<Paragraph, 'direction' | 'align'>,
   { box, indentStart, indentEnd, firstLine, lines }: TextLayout,
   { left, right, from, to }: Frame,

@@ -484,6 +484,27 @@ describe('tables', () => {
     expect(paragraphs(xml)[0]).toContain('w:after="320"');
   });
 
+  it('keeps every text inside its cell, since Word hides what stands over the side', () => {
+    const table = tableAt(120, 1);
+    const long = (box: Box, more: Partial<TextLayout> = {}) => ({
+      ...cell('b', 120, 372, 472),
+      blocks: [at(en.says('A text that needs much more than its cell has'), 124, { box, ...more })],
+    });
+    const rows = (own: ReturnType<typeof long>) => [[cell('a', 120, 72, 372), own]];
+    const inCell = (own: ReturnType<typeof long>) =>
+      paragraphs(
+        bodyOf(
+          documentOf([page(0, [at(en.says('One'), 90), { ...table, rows: rows(own) }])], {
+            fonts: new Map([[0, facts('ArialMT')]]),
+          }),
+        ),
+      )[2] ?? '';
+    expect(inCell(long([378, 124, 600, 136]))).not.toContain('w:right="-');
+    // An indent does not take the room that the text had on the page.
+    const further = inCell(long([380, 124, 440, 148], { lines: 2, indentStart: 900 }));
+    expect(Number(/w:left="(\d+)"/.exec(further)?.[1] ?? 0)).toBeLessThanOrEqual(20 * 40);
+  });
+
   it('leaves no room above a text that stands below its own row in the PDF', () => {
     const table = tableAt(120, 1);
     const wrong = { ...table, rows: [[cell('a', 300, 72, 372), cell('b', 120, 372, 472)]] };
