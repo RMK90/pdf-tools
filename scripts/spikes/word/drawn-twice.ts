@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import * as mupdf from 'mupdf';
-import { drawnOnce } from '../../../packages/pdf-core/src/blocks/drawn-twice.ts';
+import { drawnOnce } from '../../../packages/pdf-core/src/text/drawn-twice.ts';
 import { lettersOf } from '../../../packages/pdf-core/src/text/letters.ts';
 import { publicFiles } from './files.ts';
 

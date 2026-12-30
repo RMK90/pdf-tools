@@ -51,6 +51,26 @@ Six was counted, on all 4,294 pages of the 56 public files:
 - The paragraph of the study on page 7: 29 of 49 words before, 49 of 49 after, and 73 of 73 with the paragraph as it was written anew in S40. On the other eight Arabic pages the correction changed no count.
 - `node scripts/public-files/texts.ts --save=<folder>` keeps the text of all these pages before a change, and `--against=<folder>` shows after it which lines came and went. Each takes well under a minute.
 
+## A last letter off its line
+
+The statistics of Jordan draw "في" as one shape, with its dots by themselves. The font names the dots under it "ي", gives them no width and sets them a third of the size below the line. No letter on that line was near, so "في" came as "ف", "التي" as "الت". Now a letter without a width goes to the shape that it stands under or over, up to 0.4 of the size off the line (`giveToShapeAround` in `packages/reading/src/clusters.ts`). Under a "ى" it makes a "ي".
+
+- Two pages of the 4,764 read differently, both better: 23 words of page 2 of the population estimates, and two of the bulletin of Oman (page 34). Both were looked at beside their pictures.
+- **What that font still gets wrong:** other dots are named by the word they were first used in. The dot of "ف" is called "ن" and the three of "ث" "ر". They stand half of the size off the line, and are left out, or "في" would be "فني" and "أكثر" would be "أكبر". So "أكثر" is still "أكب", and "النسبي" comes as "النستر".
+
+## Text that is drawn twice
+
+Some files draw a text twice, a little apart, to make it bold or give it a shadow. It was read as "ddoollllaarrss". Now the second drawing goes before the rules see the letters, by the rule that the reader for Word has had since S40, in one place for both: `packages/pdf-core/src/text/drawn-twice.ts`, explained in `docs/tools/pdf-to-blocks.md`.
+
+Two things were added to it, for both readers:
+
+- **A second drawing that is a little wider** moves away from the first letter by letter. The report of the EIA has it 0.35 of a letter apart after a few words, and the rest of the line stayed doubled. A run that is known goes on as long as its steps grow little by little.
+- **A letter without a width that comes before its shape**, as in "في" drawn from the left, goes with that shape and not with the one before.
+
+18 of the 4,764 pages read differently: 12 of the EIA, 2 of the IPCC, 3 of the FAO and 1 of the USGS. All lines that changed were read, and five pages looked at beside their pictures. All are better. What is still doubled: short texts such as "--22..33", since fewer than three letters, or the same one again, stand over each other by chance too, and half of one line of the EIA (page 24).
+
+`compare`, `redact` and `inspect` still read every drawing (`lettersOf`): what is taken out must be what is in the file.
+
 ## Large first letters
 
 A letter of three lines stands on the last of them, and its size let it draw the line above into its own. Now it is read at the beginning of the first line beside it (`packages/reading/src/initials.ts`). It counts as one if
@@ -114,6 +134,19 @@ The limits were counted on the same pages. Each row changes one of them:
 | Up to half of the lines parted again | 516 | 54 | 37 | 25,732 |
 | Up to a fifth | 495 | 48 | 21 | 26,290 |
 
+## Numbers
+
+**A comma with a wrong name.** Fonts of the World Health Organization draw the comma of a number and name it a low quotation mark (‚, U+201A). The page shows ٢٤,٤, and the text said «٤‚٢٤»: to the rules for the direction that mark is no part of a number. Now a low mark between two digits, with no room beside it, is a comma (`nameCommas` in `packages/reading/src/clusters.ts`).
+
+- Why the comma and not the Arabic one, ٫: the comma is what the page shows, and Word files get it too (`asOneNumber` in `docx/write/runs.ts`). In Unicode it is part of a number, so the text also shows right in other programs. Elsewhere the low mark stays what it is, a quotation mark in German.
+- 1,347 numbers on 55 pages of 3 files: `A76/4` and two of the files with Arabic tables. Nothing else changed on these pages. That was checked for every line by a program, and four pages were looked at beside their pictures.
+
+**A space between the thousands.** In an Arabic line, "4 968,4" was read as two numbers from the right: "968,4 4". Now groups of three digits stay with the one to three digits before them (`withThousands` in `packages/reading/src/order.ts`), in sentences and in tables, and the writer of Word files gets them so too.
+
+- No groups are: the parts of a telephone number (a number of one or two digits beside them, or a plus), digits of another size, which lead to a note, and digits with more room between them than 0.55 of their size. Of 446 groups in the public files, 444 have at most 0.50; the other two, at 0.90 and more, were two cells of a table.
+- The space is one that breaks no line (U+00A0). With a common one, programs that show the text would turn the number round again. For `compare` and `redact` the groups are still words by themselves.
+- 105 of the 4,764 pages read differently, all of them for this: 443 numbers. On the 93 whose words are the same but for their order, and on the other 12, where a sign went to its number, every sentence was read, and the numbers alone in a cell were counted. None is worse.
+
 ## Brackets
 
 Some files store the bracket that is seen in an Arabic line, others the one that is meant. That was decided line by line: a bracket that closes first was seen. A line that begins with the second half of a pair got it turned round, "كوفيد−19(" instead of "كوفيد−19)". Now a line whose brackets make pairs one way only decides for itself, and one with half of a pair goes with the other Arabic lines of the page (`withBracketsMeant`).
@@ -124,22 +157,25 @@ Some files store the bracket that is seen in an Arabic line, others the one that
 
 A program can put a label (`ActualText`) around signs, with the letters they stand for. Labels are often wrong or repeat a whole word, so the tables of the fonts decide, and a label counts only where they say nothing (`packages/pdf-core/src/text/labels.ts`):
 
-- What the label and the tables both say is taken off at either end. **All signs that are left must have no entry**, or one that says nothing. Then the rest of the label is their letters, in the room of these signs.
-- If only some of them have no entry, the label is left aside. A label never overrules a table.
+- What the label and the tables both say is taken off at either end, and vowel marks that a table names stay on the page as they are. **All signs that are left must have no entry**, or one that says nothing. Then the rest of the label is their letters, in the room of these signs.
+- **A label may add dots** (the owner's decision in S41): where one of these signs has an entry, and the label names a letter of the same shape with dots or a hamza, the label decides. So ح becomes ج or خ, ٮ becomes ب, ت, ث, ن or ي, and ه becomes ة. The groups are `WITH_DOTS` in `labels.ts`. The dots themselves must be drawn beside the shape, as signs without an entry or as a hamza.
+- If the label names another shape, or takes dots away, it is left aside. A label never overrules a table in that.
 - The signs and the labels are counted in the content of the page, and the engine says where each sign stands. Where both counts differ, as on a page with a hidden layer, no label counts.
 - Nothing of this runs on a page whose letters are all known. What it costs on the others: `node scripts/public-files/labels-time.ts`.
 
 Right words of 148, pages of `scripts/spikes/arabic-printed/` printed by Chromium:
 
-| Font | Before | Now |
-| --- | --- | --- |
-| Noto Naskh Arabic, whole or parts | 24 | 75 |
-| Amiri, whole and parts | 146, 148 | the same |
-| Cairo, whole or parts | 148 | the same |
+| Font | Without labels | S40 | Now |
+| --- | --- | --- | --- |
+| Noto Naskh Arabic, whole and parts | 24 | 75 | 148, 148 |
+| Amiri, whole and parts | 146, 148 | the same | the same |
+| Cairo, whole or parts | 148 | the same | the same |
 
-**Why not more:** Noto Naskh draws ج as ح, whose table says ح, and a dot, whose table says nothing. The label says ج, and would overrule ح. If a label could also complete a letter that differs from its own only by dots, it would be 142 and 144 words. Tried, not built: on a page with vowel marks it took some of them away, and it bends the rule.
+A page with vowel marks, written for this, keeps all 157 of them in Noto Naskh. The first try, in S40, lost some: it took the marks for a part of the letter.
 
-**In the public files** two pages of 4,294 read differently (`cb4474ar`, 197 and 203), both better: labels name spaces that had come as signs for "unknown". Shadda with a vowel, which Chromium writes as one sign without an entry, is read by its label too.
+**Not changed:** a table that names a letter of another language, as ك for the Persian ک. The label is right there, but the two are not one letter with other dots.
+
+**In the public files** two pages of 4,294 read differently (`cb4474ar`, 197 and 203), both better: labels name spaces that had come as signs for "unknown". The dots changed no page of the 4,764: none of these files was printed in such a font. Shadda with a vowel, which Chromium writes as one sign without an entry, is read by its label too.
 
 **Who else reads labels: nobody.** `lettersOf` leaves them aside as before, and `namedLettersOf` is for this tool alone.
 

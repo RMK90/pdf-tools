@@ -1,13 +1,7 @@
 import type { Cluster } from '../clusters.ts';
 import type { Part } from '../lines.ts';
-import { inReadingOrder, type OrderedPart } from '../order.ts';
+import { inReadingOrder, type NumberLetter, type OrderedPart } from '../order.ts';
 import { kindOf } from '../script.ts';
-
-/** A letter of a number that stands on the page as it is typed, also in an Arabic line. */
-interface NumberLetter extends Cluster {
-  readonly isInNumber?: true;
-}
-export const isInNumber = (cluster: NumberLetter): boolean => cluster.isInNumber === true;
 
 /**
  * Numbers with a sign or with parts, as they are seen from the left: "8%", "1 625.1", "-2.8". Beside Arabic

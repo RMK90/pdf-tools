@@ -15,6 +15,7 @@ import { blocksPdf } from '../../../fixtures/blocks.ts';
 import { freeTablesPdf } from '../../../fixtures/free-tables.ts';
 import { boxedCases, boxedPdf } from '../../../fixtures/boxed.ts';
 import { brokenArabicPdf, brokenKind, brokenKinds } from '../../../fixtures/broken-arabic.ts';
+import { hardPages, hardPdf } from '../../../fixtures/hard-to-read.ts';
 import { harderCases, hiddenCases, innocentCases, layerCases } from '../../../fixtures/hidden.ts';
 import { damageCases } from '../../../fixtures/damage-cases.ts';
 import { fieldsPng, photoJpeg } from '../../../fixtures/pictures.ts';
@@ -203,6 +204,20 @@ export const goldenCases: readonly GoldenCase[] = [
     operation: { type: 'read-text' },
     inputs: () => [{ bytes: brokenArabicPdf(brokenKind('printed-dots')) }],
   },
+  // The same where the table names the shapes without their dots, and with vowel marks.
+  {
+    name: 'read-text-labels-dots',
+    operation: { type: 'read-text' },
+    inputs: () => [{ bytes: brokenArabicPdf(brokenKind('printed-bare')) }],
+  },
+  // Pages of public files that were read wrong, made small, for people and for the writer of Word files.
+  ...hardPages.flatMap((page) =>
+    (['read-text', 'blocks'] as const).map((type): GoldenCase => ({
+      name: `${type}-hard-${page.name}`,
+      operation: { type },
+      inputs: () => [{ bytes: hardPdf(page) }],
+    })),
+  ),
   // Two versions of a file (docs/tools/compare.md): words, a drawing, a page put in, and Arabic.
   {
     name: 'compare-contract',

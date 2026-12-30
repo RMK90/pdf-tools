@@ -201,7 +201,7 @@ function planFont(
   const file = itemsOf(font.get('DescendantFonts'))[0]?.get('FontDescriptor', 'FontFile2');
   if (file?.isStream() === true && listOf(mu, file, lists.engine) === null) return undefined;
 
-  const source = sourceOf(font, size, lists.ours);
+  const source = sourceOf(font, size, [...codes.keys()], lists.ours);
   const known = [...codes.keys()].map(
     (code) => [before?.get(code), source.lettersOf(code)] as const,
   );
@@ -287,7 +287,12 @@ const HEBREW = /^(?:bet|gimel|vav|zayin|samekh|lamed|tsadi|finalmem)$/;
 /** "g12", "cid_7": a number instead of a name. */
 const NUMBER = /^[a-z]{0,5}_?\d+$/i;
 
-function sourceOf(font: PDFObject, size: 1 | 2, lists: Map<number, LettersOfSigns>): Source {
+function sourceOf(
+  font: PDFObject,
+  size: 1 | 2,
+  codes: readonly number[],
+  lists: Map<number, LettersOfSigns>,
+): Source {
   if (size === 1) {
     const names = namesIn(font.get('Encoding'));
     // Some letters of Hebrew have names that Arabic ones have too.
@@ -313,14 +318,37 @@ function sourceOf(font: PDFObject, size: 1 | 2, lists: Map<number, LettersOfSign
   lists.set(number, list);
   const places = inner.get('CIDToGIDMap');
   const map = places.isStream() ? bytesOf(places) : undefined;
+  const meant = (code: number) => {
+    const sign = map === undefined ? code : (map[code * 2] ?? 0) * 256 + (map[code * 2 + 1] ?? 0);
+    return list.get(sign);
+  };
+  const digits = digitsMeant(codes.map(meant));
   return {
     lettersOf: (code) => {
-      const sign = map === undefined ? code : (map[code * 2] ?? 0) * 256 + (map[code * 2 + 1] ?? 0);
-      const letters = list.get(sign);
-      return letters?.size === 1 ? [...letters][0] : undefined;
+      const letters = [...(meant(code) ?? [])];
+      if (letters.length === 1) return letters[0];
+      return isOneDigit(letters) ? letters.find((letter) => digits?.test(letter)) : undefined;
     },
     isKnownElsewhere: () => false,
   };
+}
+
+/** Arabic, and Persian with its neighbours. They draw 4, 5 and 6 each in their own way, and the others alike. */
+const DIGITS = [/^[\u0660-\u0669]$/, /^[\u06F0-\u06F9]$/] as const;
+
+const isOneDigit = (letters: readonly string[]) =>
+  letters.length === 2 &&
+  DIGITS.every((kind) => letters.some((letter) => kind.test(letter))) &&
+  letters.every((letter) => isSameShape(letter, letters[0] ?? ''));
+
+/**
+ * Of which kind the digits are that the pages write with a font, by those that can only be of one. Arial
+ * has one sign for ٣ and ۳, and says nothing of which is meant. Undefined where none decides, or two differ.
+ */
+function digitsMeant(used: readonly (ReadonlySet<string> | undefined)[]): RegExp | undefined {
+  const sure = used.flatMap((letters) => (letters?.size === 1 ? [...letters] : []));
+  const found = DIGITS.filter((kind) => sure.some((letter) => kind.test(letter)));
+  return found.length === 1 ? found[0] : undefined;
 }
 
 /** The flag of a font that means its numbers in its own way. */

@@ -35,6 +35,25 @@ test('every page has its text, and the progress goes up to the end', () => {
   expect(shares).toEqual(shares.toSorted((one, other) => one - other));
 });
 
+test('a text that is drawn twice, a little apart, comes once', () => {
+  const drawn = (text: string, x: number, y: number) =>
+    `1 0 0 1 ${String(x)} ${String(y)} Tm (${text}) Tj`;
+  const twice = [
+    drawn('dollars per gallon', 50, 200),
+    drawn('dollars per gallon', 53, 199),
+    // Two labels of a chart that only cover each other in part are two.
+    drawn('1213', 50, 150),
+    drawn('2413', 50.7, 149.3),
+  ];
+  const file = pageWith(`BT /F1 12 Tf ${twice.join(' ')} ET`);
+  const { pages } = read(file);
+  expect(pages[0]?.split('\n')[0]).toBe('dollars per gallon');
+  // What is taken out of a file has to be what is in it: every drawing.
+  const page = mupdf.Document.openDocument(file, 'application/pdf').loadPage(0);
+  const all = lettersOf(page).map(({ text }) => text);
+  expect(all.join('').match(/dollars/g)).toHaveLength(2);
+});
+
 test('Arabic comes in the order in which it is read', () => {
   const { pages } = read(collect(generateArabicPdf(arabicLines, 'letters')));
   expect(pages[0]).toContain(arabicLines[0]?.source);
@@ -114,13 +133,13 @@ test('text that the page slants keeps its spaces', () => {
 
 describe('labels for copying', () => {
   /** A font whose table knows the letters from a to m, and says nothing of the others, as Skia writes it. */
-  function labelled(content: string): Uint8Array {
+  function labelled(content: string, says: Readonly<Record<string, string>> = {}): Uint8Array {
     const pdf = new mupdf.PDFDocument();
     const file = new mupdf.Font('Helvetica');
     const codeOf = (letter: string) => file.encodeCharacter(letter).toString(16).padStart(4, '0');
     const entries = Array.from(
       'abcdefghijklm nopqrstuvwxyz',
-      (letter, at) => `<${codeOf(letter)}> <${at < 14 ? hex(letter) : '0000'}>`,
+      (letter, at) => `<${codeOf(letter)}> <${at < 14 ? hex(says[letter] ?? letter) : '0000'}>`,
     );
     const table = `/CIDInit /ProcSet findresource begin 12 dict begin begincmap
 1 begincodespacerange <0000> <FFFF> endcodespacerange
@@ -166,6 +185,28 @@ endcmap end end`;
     expect(textOf(`${label('لا', 'z')} ( ) Tj ${label('سلام', 'xyz')}`)).toBe('سلام لا');
   });
 
+  test('give a letter the dots that its table leaves out, and leave vowel marks where they are', () => {
+    const { pages, unreadable } = read(brokenArabicPdf(brokenKind('printed-bare')));
+    expect(unreadable).toBe(0);
+    const [whole] = read(brokenArabicPdf(brokenKind('usual'))).pages;
+    expect(pages[0]?.split('\n')).toEqual(whole?.split('\n'));
+  });
+
+  test('change no letter into one of another shape', () => {
+    const shown = (letters: string, table: string) =>
+      read(labelled(label(letters, 'dz'), { d: table })).pages[0];
+    expect(shown('ج', 'ح')).toBe('ج');
+    expect(shown('خ', '\uFEA3')).toBe('خ');
+    expect(shown('ي', '\u066E')).toBe('ي');
+    for (const [letters, table] of [
+      ['ب', 'ح'],
+      ['ح', 'ج'],
+      ['ث', 'ب'],
+      ['جا', 'ح'],
+    ] as const)
+      expect(shown(letters, table)).toContain(table);
+  });
+
   test('never overrule a table, also where only some of their signs have an entry', () => {
     expect(textOf(`(abc) Tj ${label('X', 'd')} (ef) Tj`)).toBe('abcdef');
     expect(textOf(`(abc) Tj ${label('XY', 'dz')} (ef) Tj`)).toBe('abcd\uFFFDef');
@@ -173,6 +214,22 @@ endcmap end end`;
     expect(textOf(`(abc) Tj ${label('X', 'dz')} (ef) Tj`)).toBe('abcd\uFFFDef');
     // What the label and the table both say leaves one sign that only the label names.
     expect(textOf(`(abc) Tj ${label('dXe', 'dze')} (f) Tj`)).toBe('abcdXef');
+  });
+
+  test('find their signs wherever on the page these stand', () => {
+    // The engine works out a place in two ways, which can differ behind the comma. As Chrome writes a page.
+    const start =
+      'ET .23999999 0 0 -.23999999 0 300 cm 3.125 0 0 3.125 115.625 115.625 cm BT /F1 16 Tf';
+    const lines = Array.from({ length: 12 }, (_, line) => {
+      // Each at half a hundredth, where a hair decides which hundredth it is.
+      const signs = Array.from({ length: 40 }, (_, at) => {
+        const x = (10 + at * 7.03 + line * 0.01 + 0.005) / 0.75;
+        return `1 0 0 -1 ${x.toFixed(5)} ${String(20 + line * 24)} Tm ${label('X', 'z')}`;
+      });
+      return signs.join(' ');
+    });
+    const text = textOf(`${start} ${lines.join(' ')}`)?.replace(/ /g, '');
+    expect(text).toBe(Array(12).fill('X'.repeat(40)).join('\n'));
   });
 
   test('with a letter and its mark count for the one that has no entry', () => {
