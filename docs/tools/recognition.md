@@ -31,6 +31,8 @@ We use `tesseract.js-core`, not its wrapper `tesseract.js`: the wrapper loads fr
 
 **A very short word alone on its line is left out** (seen in S41). The engine gives no line for «نقص.» as the last word of a paragraph, also on a clean page, while «المكتبة.», «انتهى.», «بعد ذلك.» and "2016." in the same place are read. The page `arabic-latin` of `fixtures/scans.ts` shows it. The share left out there is 0.018, far below the limit, so nobody is told. Not tried yet: reading the places again where print is left over, as one line each.
 
+**The ü of Spanish** comes as ú, ii or ti, or without its dots, in words such as "antigüedad". `withSpanishDots` in `page.ts` puts it back where no Spanish word has the other letters. Counts for five languages: `docs/studies/five-languages.md`.
+
 ## Many pages
 
 - Pages are drawn, read and forgotten one by one, one for each reader. Memory does not grow with the file.
