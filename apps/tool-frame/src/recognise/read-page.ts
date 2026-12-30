@@ -10,7 +10,7 @@ import { withoutScraps } from './scraps.ts';
 import { withNumbersReadAgain } from './numbers.ts';
 import { withOneKind } from './one-kind.ts';
 import { recognisedPage, typedText } from './page.ts';
-import { dpiOf, evenLight, greyOf, type Drawn, type Grey } from './picture.ts';
+import { darkened, dpiOf, evenLight, greyOf, type Drawn, type Grey } from './picture.ts';
 import { withoutStrays } from './strays.ts';
 import type { RawLine, RawWord, Tesseract } from './tesseract.ts';
 import { unreadShare } from './unread.ts';
@@ -23,6 +23,9 @@ export interface PageToRead {
   readonly size: readonly [width: number, height: number];
   readonly drawn: Drawn;
 }
+
+/** Of pale print the engine leaves out words here and there, so it is read again far sooner. */
+const PALE_LIMIT = 0.06;
 
 interface Attempt {
   readonly slant: number;
@@ -44,7 +47,9 @@ export function readPage(
   const { width, height } = drawn;
   const dpi = dpiOf(drawn, size);
   const grey = greyOf(drawn);
-  const even = evenLight(grey, dpi);
+  const light = evenLight(grey, dpi);
+  const dark = darkened(light, dpi);
+  const even = dark ?? light;
   const attempt = (picture: Grey): Attempt => {
     const { slant, lines: all } = engine.read(picture, dpi);
     const { isText, nothing } = judged(engine, all, { picture, dpi, slant }, language);
@@ -60,7 +65,7 @@ export function readPage(
     };
   };
   const first = attempt(grey);
-  const second = first.unread > UNREAD_LIMIT ? attempt(even) : first;
+  const second = first.unread > (dark ? PALE_LIMIT : UNREAD_LIMIT) ? attempt(even) : first;
   const best = second.unread < first.unread ? second : first;
   const isTurned =
     best.unread === 1 && best.nothing === undefined && isOnItsSide(engine, even, dpi);

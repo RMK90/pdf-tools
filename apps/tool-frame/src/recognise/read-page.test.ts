@@ -7,9 +7,9 @@ import {
   type RecognisedPage,
 } from '@pdf-tools/reading';
 import { beforeAll, describe, expect, test } from 'vitest';
-import { scanPdf, scans } from '../../../../fixtures/scans.ts';
+import { pale, scanPdf, scans } from '../../../../fixtures/scans.ts';
 import { nodeTesseract } from './node.ts';
-import { DPI, type Drawn } from './picture.ts';
+import { darkened, DPI, evenLight, greyOf, type Drawn } from './picture.ts';
 import { readAgain, readPage } from './read-page.ts';
 import type { Tesseract } from './tesseract.ts';
 
@@ -47,6 +47,39 @@ function turned({ width, height, pixels }: Drawn, quarters: 1 | 2): Drawn {
 }
 
 describe('readPage', () => {
+  test.each([
+    { ink: 150, paper: 232, noise: 8 },
+    { ink: 190, paper: 232, noise: 8 },
+    { ink: 210, paper: 232, noise: 8 },
+    { ink: 170, paper: 232, noise: 14 },
+    { ink: 200, paper: 255, noise: 0 },
+  ])(
+    'pale print, $ink on $paper with noise of $noise, is read as black print is',
+    { timeout: 30_000 },
+    async (how) => {
+      const page = await drawn('arabic');
+      const wanted = textOf(read(page)).split(/\s+/);
+      const { lines, unread } = read(pale(page, how));
+      const found = new Set(lines.flatMap(({ words }) => words.map(({ text }) => text)));
+      expect(wanted.filter((word) => found.has(word)).length / wanted.length).toBeGreaterThan(0.9);
+      expect(unread).toBeLessThan(0.1);
+    },
+  );
+  test(
+    'print that hardly stands out of the noise costs no time, and black print none either',
+    { timeout: 30_000 },
+    async () => {
+      const page = await drawn('arabic');
+      const even = (how: Parameters<typeof pale>[1]) =>
+        darkened(evenLight(greyOf(pale(page, how)), DPI), DPI);
+      expect(even({ ink: 0, paper: 255, noise: 0 })).toBeUndefined();
+      expect(even({ ink: 60, paper: 232, noise: 8 })).toBeUndefined();
+      expect(even({ ink: 222, paper: 232, noise: 14 })).toBeUndefined();
+      // Paper alone.
+      expect(even({ ink: 232, paper: 232, noise: 8 })).toBeUndefined();
+      expect(even({ ink: 190, paper: 232, noise: 8 })).toBeDefined();
+    },
+  );
   test(
     'a crooked page: every word is where it stands on the sheet',
     { timeout: 30_000 },
