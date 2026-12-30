@@ -1,5 +1,6 @@
-import { fork } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { fork, spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import * as mupdf from 'mupdf';
 import { nodeTesseract } from '../../apps/tool-frame/src/recognise/node.ts';
@@ -11,6 +12,7 @@ import { bytesSource, createMupdfEngine } from '../../packages/pdf-core/src/node
 import { lettersOf, namedLettersOf } from '../../packages/pdf-core/src/text/letters.ts';
 import { readXlsx } from '../../packages/pdf-core/src/xlsx/read/workbook.ts';
 import { readPage, textOf, textOfBlock } from '../../packages/reading/src/index.ts';
+import { PdfBuilder } from '../../fixtures/builder.ts';
 import { poorScan } from '../spikes/ocr/pictures.mjs';
 import { scorePage, tidy } from '../spikes/ocr/score.ts';
 import { folder, listed, type Listed } from './languages-fetch.ts';
@@ -19,13 +21,15 @@ import { folder, listed, type Listed } from './languages-fetch.ts';
  * How the tools for text read Spanish, Portuguese, French, German and Italian, on the documents of
  * languages.txt. One table for each part of the study docs/studies/five-languages.md.
  *
- *   PDF_TOOLS_FILES=<main folder> node scripts/public-files/languages.ts words|numbers|pages|scans
+ *   PDF_TOOLS_FILES=<main folder> node scripts/public-files/languages.ts words|numbers|pages|scans|search
  *     [part of a name] [--list] [--save=<file>]
  *
  * words    What becomes of a word that is parted at the end of a line, in PDF to text and in PDF to Word
  * numbers  Cells of PDF to Excel that are numbers, and those with digits that stayed text
  * pages    Recognition of pages drawn from files with text of their own, clean and as a poor scan
  * scans    Recognition of real scans, against paragraphs written from the picture (refs.json there)
+ * search   Whether PDFium, as in Chrome, finds the words with accents and with fi, fl or ff in the unseen
+ *          text layer that we write over such a page. PDFIUM=<python with pypdfium2>
  *
  * "--list" says what is behind the counts. Nothing is sent anywhere.
  */
@@ -226,9 +230,10 @@ const DATE = /^\d{1,2}(?:\.|º|er)?\s(?:de\s)?\p{L}{3,10}\.?\s(?:de\s)?\d{4}$/u;
 function pagesOf(document: mupdf.Document): number[] {
   const full = Array.from({ length: document.countPages() }, (_, at) => at).filter((at) => {
     const page = document.loadPage(at);
-    const count = lettersOf(page).filter(({ text }) => /\p{L}/u.test(text)).length;
+    const letters = lettersOf(page).filter(({ text }) => /\p{L}/u.test(text));
     page.destroy();
-    return count > 800;
+    // Text that stands on its side is drawn as a table is, and recognition reads it another way round.
+    return letters.length > 800 && letters.every(({ turn }) => turn === 0);
   });
   const picked = [1 / 3, 2 / 3].map((share) => full[Math.floor(share * full.length)] ?? -1);
   return [...new Set(picked)].filter((at) => at >= 0);
@@ -248,23 +253,49 @@ function specials(lines: readonly string[], read: string) {
     left.set(word, count - 1);
     return count <= 0;
   });
-  return { count: all.length, missing };
+  const others = [...left].flatMap(([word, count]) => (count > 0 && word !== '' ? [word] : []));
+  /** What was read in its place, if anything is like it. */
+  const named = missing.map((word) => {
+    const near = others
+      .map((own) => [own, distance(word, own)] as const)
+      .filter(([, apart]) => apart <= Math.max(1, word.length / 3))
+      .sort(([, a], [, b]) => a - b)[0];
+    return near === undefined ? word : `${word}>${near[0]}`;
+  });
+  return { count: all.length, missing: named };
+}
+
+/** How many letters have to change to make one word of another. */
+function distance(from: string, to: string): number {
+  let row = Array.from({ length: to.length + 1 }, (_, at) => at);
+  for (const [nth, letter] of Array.from(from).entries()) {
+    const next = [nth + 1];
+    for (const [at, other] of Array.from(to).entries())
+      next.push(
+        Math.min(
+          (next[at] ?? 0) + 1,
+          (row[at + 1] ?? 0) + 1,
+          (row[at] ?? 0) + (letter === other ? 0 : 1),
+        ),
+      );
+    row = next;
+  }
+  return row[to.length] ?? 0;
 }
 
 const engines = new Map<string, Awaited<ReturnType<typeof nodeTesseract>>>();
-async function readPicture(
-  page: mupdf.Page,
-  language: string,
-  state: 'clean' | 'poor',
-): Promise<string> {
+async function recognisedFrom(page: mupdf.Page, language: string, state: 'clean' | 'poor') {
   const engine = engines.get(language) ?? (await nodeTesseract([language as RecogniserLanguage]));
   engines.set(language, engine);
   const [left, top, right, bottom] = page.getBounds();
-  const { lines } = recognise(
+  return recognise(
     engine,
     { page: 0, size: [right - left, bottom - top], drawn: drawn(page, state) },
     language,
   );
+}
+async function readPicture(...of: Parameters<typeof recognisedFrom>): Promise<string> {
+  const { lines } = await recognisedFrom(...of);
   return lines.map(({ words }) => words.map(({ text }) => text).join(' ')).join('\n');
 }
 
@@ -326,6 +357,8 @@ async function pagesIn({ name, language }: Listed): Promise<Result[]> {
     const lines = textOf(readPage(namedLettersOf(mupdf, page))).split('\n');
     for (const state of ['clean', 'poor'] as const) {
       const read = await readPicture(page, language, state);
+      if (saveTo !== undefined)
+        writeFileSync(`${saveTo}-${name}-${String(at + 1)}-${state}.txt`, read);
       results.push(scored(`${language} ${state}`, lines, read, `${name} ${String(at + 1)}`));
     }
     page.destroy();
@@ -351,6 +384,57 @@ async function scansIn({ name, language }: Listed): Promise<Result[]> {
   ];
 }
 
+const JOINED = /ff|fi|fl/;
+
+async function searchIn({ name, language }: Listed): Promise<Result[]> {
+  const document = documentOf(name);
+  const own = mkdtempSync(path.join(tmpdir(), 'languages-'));
+  try {
+    const results: Result[] = [];
+    for (const at of pagesOf(document)) {
+      const read = await recognisedFrom(document.loadPage(at), language, 'clean');
+      const blank = new PdfBuilder();
+      blank.addPage({ mediaBox: [0, 0, read.width, read.height] });
+      const engine = createMupdfEngine();
+      const made = engine.addTextLayer(engine.open(bytesSource(blank.build())), {
+        languages: [language],
+        pages: [{ ...read, page: 0 }],
+      });
+      if (made.outcome !== 'done') throw new Error(made.outcome);
+      const file = path.join(own, `${String(at)}.pdf`);
+      writeFileSync(file, new Uint8Array(await made.file.arrayBuffer()));
+      const script = path.join(import.meta.dirname, '../spikes/own-files/pdfium.py');
+      const { stdout, stderr } = spawnSync(process.env.PDFIUM ?? 'python', ['-I', script, file], {
+        encoding: 'utf8',
+        maxBuffer: 2 ** 28,
+      });
+      if (stdout === '') throw new Error(stderr);
+      const found = Object.values(JSON.parse(stdout) as Record<string, string>).join('\n');
+      // PDFium joins a word that is parted at the end of a line, and leaves out its hyphen.
+      const words = read.lines.flatMap((line) =>
+        line.words.map(({ text }) => text.replace(/-$/, '')),
+      );
+      const [special, joined] = [SPECIAL, JOINED].map((kind) =>
+        words.filter((one) => kind.test(one)),
+      );
+      const lost = (all: readonly string[] = []) => all.filter((word) => !found.includes(word));
+      results.push({
+        group: language,
+        counts: {
+          'words with accents': special?.length ?? 0,
+          'not found': lost(special).length,
+          'words with ff, fi, fl': joined?.length ?? 0,
+          'these not found': lost(joined).length,
+        },
+        notes: [`${name} ${String(at + 1)}: ${[...lost(special), ...lost(joined)].join(' ')}`],
+      });
+    }
+    return results;
+  } finally {
+    rmSync(own, { recursive: true });
+  }
+}
+
 // Each file has a process of its own.
 
 const works: Readonly<Record<string, (one: Listed) => unknown>> = {
@@ -358,14 +442,16 @@ const works: Readonly<Record<string, (one: Listed) => unknown>> = {
   numbers: numbersIn,
   pages: pagesIn,
   scans: scansIn,
+  search: searchIn,
 };
 const KINDS: Readonly<Record<string, readonly string[]>> = {
   pages: ['text'],
   scans: ['scan'],
+  search: ['text'],
 };
 
 const work = works[what];
-if (work === undefined) throw new Error('Say words, numbers, pages or scans');
+if (work === undefined) throw new Error('Say words, numbers, pages, scans or search');
 if (process.send !== undefined) {
   process.on('message', (one: Listed) => {
     void Promise.resolve(work(one)).then((result) => process.send?.({ name: one.name, result }));
@@ -435,5 +521,6 @@ function show(results: readonly Result[]): void {
   };
   const groups = Map.groupBy(results, ({ group }) => group);
   table(groups);
-  if (what !== 'pages') table(Map.groupBy(results, ({ group }) => group.slice(0, 2)));
+  if (what !== 'pages' && what !== 'search')
+    table(Map.groupBy(results, ({ group }) => group.slice(0, 2)));
 }
