@@ -12,7 +12,8 @@ export interface Drawn {
 
 /**
  * Every letter of a page, with its place. Letters outside of the page are left out. Labels for copying are
- * left aside, and a text that is drawn twice comes twice, so this is what the tables of the fonts say, and what is left of a page once they are gone.
+ * left aside, and a text that is drawn twice comes twice, so this is what the tables of the fonts say, and
+ * what is left of a page once they are gone.
  */
 export const lettersOf = (page: mupdf.Page): Letter[] => drawnLines(page).flatMap(lettersOfLine);
 
