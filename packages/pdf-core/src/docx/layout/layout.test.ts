@@ -511,6 +511,31 @@ describe('headers and footers', () => {
     expect(all.join('')).toContain('<w:fldSimple w:instr=" NUMPAGES ">');
   });
 
+  it('begin each at its own height, though a section names one for all of its headers', () => {
+    const own = new Map([
+      [0, says('header', 60, 'Of odd pages')],
+      [1, says('header', 40, 'Of even pages')],
+    ]);
+    const made = filesOf(
+      documentOf(
+        [0, 1, 2, 3].map((at0) =>
+          page(at0, [at(en.says('Text'), 90)], {
+            header: at0 % 2,
+            number: { value: at0 + 1, style: 'decimal' },
+          }),
+        ),
+        { furniture: own },
+      ),
+    );
+    expect(made('word/document.xml')).toContain('w:header="800"');
+    const headers = ['1', '2', '3', '4'].map((number) => made(`word/header${number}.xml`));
+    const [odd, even] = ['odd', 'even'].map((which) =>
+      headers.find((xml) => xml.includes(`Of ${which} pages`)),
+    );
+    expect(odd).toContain('w:before="400"');
+    expect(even).not.toContain('w:before');
+  });
+
   it('are in what the check compares', () => {
     const bytes = writeLayoutDocx(document);
     expect(checkDocx(bytes, pages)).toEqual([]);

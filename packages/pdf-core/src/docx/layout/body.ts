@@ -230,8 +230,23 @@ class Surroundings {
     );
   }
 
-  /** With where it begins and ends on the page. Without a number an empty one, since Word would repeat the last. */
-  of(kind: 'header' | 'footer', number: number | undefined, { columns, width }: WordSection) {
+  topOf(number: number | undefined): number | undefined {
+    const own = number === undefined ? undefined : this.#document.furniture?.get(number);
+    return (own?.blocks ?? []).flatMap((block) =>
+      block.kind === 'rule' ? [Math.min(block.box[1], block.box[3])] : (boxOf(block)?.[1] ?? []),
+    )[0];
+  }
+
+  /**
+   * With where it begins and ends on the page. All headers of a section begin at one height in Word, "from".
+   * Without a number an empty one, since Word would repeat the last.
+   */
+  of(
+    kind: 'header' | 'footer',
+    number: number | undefined,
+    { columns, width }: WordSection,
+    from?: number,
+  ) {
     const [first] = columns;
     const [left, right] = [
       Math.min(...columns.map((box) => box[0])),
@@ -241,13 +256,11 @@ class Surroundings {
     const key =
       own === undefined || first === undefined
         ? `${kind} none`
-        : [kind, number, ...[left, right, width].map(Math.round)].join(' ');
+        : [kind, number, ...[left, right, width, from ?? 0].map(Math.round)].join(' ');
     const known = this.#known.get(key);
     if (known !== undefined) return known;
-    const [top = 0] = (own?.blocks ?? []).flatMap((block) =>
-      block.kind === 'rule' ? [Math.min(block.box[1], block.box[3])] : (boxOf(block)?.[1] ?? []),
-    );
-    const flow = new Flow(this.#shared, own === undefined ? 0 : top);
+    const top = this.topOf(number) ?? 0;
+    const flow = new Flow(this.#shared, own === undefined ? 0 : (from ?? top));
     const { drawings } = this.#shared;
     const { links } = drawings.during(() => {
       if (own === undefined) return;
@@ -296,19 +309,25 @@ function sectionXml(section: WordSection, surroundings: Surroundings, hasEven: b
     ...(hasEven ? [['even', around.even ?? usual] as const] : []),
     ...(first === undefined ? [] : [['first', first] as const]),
   ];
+  const tops = slots.flatMap(([, pair]) => surroundings.topOf(pair?.header) ?? []);
+  const headerTop = Math.min(...tops);
   const own = slots.flatMap(([type, pair]) =>
     pair === undefined || !surroundings.isNeeded
       ? []
       : (['header', 'footer'] as const).map((kind) => ({
           kind,
           type,
-          part: surroundings.of(kind, pair[kind], section),
+          part: surroundings.of(
+            kind,
+            pair[kind],
+            section,
+            kind === 'header' && tops.length > 0 ? headerTop : undefined,
+          ),
           isEmpty: pair[kind] === undefined,
         })),
   );
   const seen = (which: 'header' | 'footer') =>
     own.filter(({ kind, isEmpty }) => kind === which && !isEmpty).map(({ part }) => part);
-  const headerTop = Math.min(...seen('header').map((part) => part.top));
   const headerBottom = Math.max(0, ...seen('header').map((part) => part.bottom));
   const footerTop = Math.min(height, ...seen('footer').map((part) => part.top));
   const footerBottom = Math.max(...seen('footer').map((part) => part.bottom));
