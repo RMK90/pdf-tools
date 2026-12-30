@@ -120,6 +120,14 @@ describe('places', () => {
     expect(xml).toContain('Item d');
   });
 
+  test('a text that reaches over the edge of the page hangs there', () => {
+    const giant = at(en.says('Giant'), 760, { box: [72, 760, 500, 844], lineHeight: 84 });
+    const xml = bodyOf(documentOf([page(0, [at(en.says('Text'), 90), giant])]));
+    const running = xml.replace(/<mc:AlternateContent.*?<\/mc:AlternateContent>/g, '');
+    expect(running).not.toContain('Giant');
+    expect(xml).toContain('Giant');
+  });
+
   test('a page without room below its text keeps it to its end', () => {
     const picture: PictureBlock = {
       ...{ kind: 'picture', picture: 1, box: [72, 400, 523, 842], stands: 'line' },

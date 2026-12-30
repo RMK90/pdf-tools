@@ -16,9 +16,10 @@ const lap = ([, top, , bottom]: Box, [, up, , down]: Box) =>
 
 /**
  * Text in Word runs from the top to the bottom, so of two blocks beside each other one cannot stand in it.
- * The larger one does, and text before a picture (docs/tools/docx.md, "Places").
+ * The larger one does, and text before a picture (docs/tools/docx.md, "Places"). Nor can a text that reaches
+ * over the edge of its page, which would go to the next one.
  */
-export function arrange(given: readonly Block[]): Arranged {
+export function arrange(given: readonly Block[], height = Infinity): Arranged {
   const blocks = given.flatMap(inRows);
   const placed = blocks.flatMap((block, at) => {
     const box = boxOf(block);
@@ -35,7 +36,11 @@ export function arrange(given: readonly Block[]): Arranged {
   for (const { block, box } of placed.toSorted(
     (one, other) => rank(one) - rank(other) || area(other.box) - area(one.box),
   )) {
-    if (standing.some((other) => lap(box, other))) apart.add(block);
+    const isOver =
+      (block.kind === 'heading' || block.kind === 'paragraph') &&
+      !isGoingOn(block) &&
+      (box[1] < 0 || box[3] > height);
+    if (isOver || standing.some((other) => lap(box, other))) apart.add(block);
     else standing.push(box);
   }
   const topOf = (block: Block) =>
