@@ -270,7 +270,11 @@ export class Flow {
       given,
       {
         width,
-        firstLine: place.first,
+        // After its number, an item begins at the tab.
+        firstLine:
+          'label' in block && block.textAt !== undefined
+            ? Math.max(place.first, block.textAt + place.offset - place.start)
+            : place.first,
         lines: layout.lines,
         isJustified: block.align === 'justify',
         ends: layout.lineEnds,

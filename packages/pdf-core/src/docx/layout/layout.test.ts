@@ -545,6 +545,38 @@ describe('lines', () => {
   const wide = (count: number) => count * word + (count - 1) * space;
   const room = { firstLine: 0, tabs: [], isJustified: false };
 
+  test('the first line of an item begins after its number', () => {
+    // Five words fit into a line, and four after a number that takes the room of one.
+    const runs = [text];
+    const item = at({ ...en.says(), runs }, 90, {
+      ...{ lines: 3, lineEnds: [20, 45], firstLine: 0 },
+      box: [COLUMN[0], 90, COLUMN[0] + wide(5) + 2, 132],
+    });
+    const list = {
+      ...{ kind: 'list', direction: 'ltr' },
+      items: [
+        {
+          ...{ direction: 'ltr', align: 'justify', label: '1.', depth: 0, runs },
+          number: { style: 'decimal', value: 1 },
+          textAt: wide(1) + space,
+          layout: item.layout,
+        },
+      ],
+    } as unknown as Block;
+    const places: Box[] = [[COLUMN[0], 90, COLUMN[0] + wide(5) + 2, 700]];
+    const sections = [{ columns: 1, direction: 'ltr' as const, blocks: [list], places }];
+    const [xml = ''] = paragraphs(
+      bodyOf(
+        documentOf([page(0, [], {}, { sections })], {
+          fonts: new Map([[0, facts('ArialMT')]]),
+        }),
+      ),
+    );
+    // Nothing has to change: the page breaks it as Word does.
+    expect(xml).not.toMatch(/<w:w |<w:br/);
+    expect(xml).toContain('w:right="0"');
+  });
+
   test('text in a column that has no room comes out all the same', () => {
     const none = { ...room, width: -4, lines: 2, ends: [25] };
     expect(linesOf([text], none, fonts)).toEqual({ scale: 100, narrower: 0, breaks: [] });
