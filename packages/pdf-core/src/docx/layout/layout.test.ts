@@ -619,6 +619,25 @@ describe('lines', () => {
     expect(linesOf([text], none, fonts)).toEqual({ scale: 100, narrower: 0, breaks: [] });
   });
 
+  test('a tab that the text has passed already is a space', () => {
+    const of = (text: string) => {
+      const box: Box = [COLUMN[0], 90, COLUMN[0] + wide(6), 104];
+      const row = at({ ...en.says(), runs: [run(text)] }, 90, {
+        box,
+        tabs: [{ at: wide(2), align: 'start' }],
+      });
+      const sections = [{ columns: 1, direction: 'ltr' as const, blocks: [row], places: [box] }];
+      return bodyOf(
+        documentOf([page(0, [], {}, { sections })], {
+          fonts: new Map([[0, facts('ArialMT')]]),
+        }),
+      );
+    };
+    // Word would go on to a place of its own, and from there into a second line.
+    expect(of(`${'aaaa '.repeat(4)}\taaaa`)).not.toContain('<w:tab/>');
+    expect(of('aaaa\taaaa')).toContain('<w:tab/>');
+  });
+
   test('the last text of a line with tabs may run on over the side', () => {
     const runs = [run(`aaaa\t${'aaaa '.repeat(8)}`)];
     const box: Box = [COLUMN[0], 90, COLUMN[0] + wide(6), 104];

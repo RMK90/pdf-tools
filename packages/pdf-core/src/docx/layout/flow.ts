@@ -21,7 +21,7 @@ import {
   type ParagraphProperties,
 } from '../write/xml.ts';
 import { isUpright, type Drawings } from './drawings.ts';
-import { endWithTabs, linesOf } from './fit.ts';
+import { lineWithTabs, linesOf } from './fit.ts';
 import { byScript, isArabicRun, type Fonts } from './fonts.ts';
 import { runLook, runXml, type Look, type Styles } from './look.ts';
 
@@ -282,7 +282,8 @@ export class Flow {
     };
     const lines = linesOf(given, room, fonts);
     const fit = lines.scale;
-    const runs = brokenAt(given, lines.breaks);
+    const line = layout.lines === 1 ? lineWithTabs(given, room, fit, fonts) : undefined;
+    const runs = line?.runs ?? brokenAt(given, lines.breaks);
     const hasGround =
       layout.fill !== undefined || ground.boxes.some((box) => isOn(layout.box, box));
     const lookOf = (run: Run) => runLook(run, fonts, style, { hasGround, fit });
@@ -308,8 +309,7 @@ export class Flow {
       .join('')
       .replaceAll(BREAK, '</w:t><w:br/><w:t xml:space="preserve">');
     // Letters that stay too wide run on over the side, and make no second line. A shade keeps its width.
-    const over =
-      layout.lines > 1 ? 0 : Math.max(0, endWithTabs(given, room, fit, fonts) * 1.01 - width);
+    const over = Math.max(0, (line?.end ?? 0) * 1.01 - width);
     // The number of a page gets longer than it is here.
     const count = layout.lines === 1 ? runs.find((run) => run.field !== undefined) : undefined;
     const digits = count === undefined ? 0 : fonts.widthOf(count, '000');

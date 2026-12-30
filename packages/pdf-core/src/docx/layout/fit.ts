@@ -200,30 +200,52 @@ function endsOf(words: readonly Word[], fit: number, room: Room): number[] {
   return ends;
 }
 
-/** Where the text of a line with tabs ends, if its last tab has a text that runs on from it. */
-export function endWithTabs(
+/**
+ * A line as Word sets it: with a space for every tab whose place its text has passed already, since Word
+ * would go on to a place of its own there. And where the line ends, or 0 if a side of it is held by a tab.
+ */
+export function lineWithTabs(
   runs: readonly Run[],
   { tabs, firstLine }: Pick<Room, 'tabs' | 'firstLine'>,
   scale: number,
   fonts: Fonts,
-): number {
+): { readonly runs: readonly Run[]; readonly end: number } {
+  const parts = partsOf(runs, fonts).map((wide) => (wide * scale) / 100);
+  let end = firstLine + (parts[0] ?? 0);
+  let at = 0;
+  const own = runs.map((run) => {
+    const [first = '', ...others] = run.text.split('\t');
+    const rest = others.map((text) => {
+      const tab = tabs[at++];
+      const wide = parts[at] ?? 0;
+      if (tab !== undefined && end >= tab.at) {
+        end += (fonts.widthOf(run, ' ') * scale) / 100 + wide;
+        return ` ${text}`;
+      }
+      const share = { start: 0, center: 0.5, end: 1 }[tab?.align ?? 'start'];
+      end = Math.max(end, (tab?.at ?? end) - share * wide) + wide;
+      return `\t${text}`;
+    });
+    return rest.length === 0 ? run : { ...run, text: [first, ...rest].join('') };
+  });
   const last = tabs.at(-1);
-  if (last !== undefined && last.align !== 'start') return 0;
-  let wide = 0;
-  for (const run of runs)
-    for (const [at, text] of run.text.split('\t').entries())
-      wide = (at > 0 ? 0 : wide) + fonts.widthOf(run, text);
-  return (last?.at ?? firstLine) + (wide * scale) / 100;
+  return { runs: own, end: last !== undefined && last.align !== 'start' ? 0 : end };
 }
 
-/** Text between tabs has to end before the next one stands. */
-function fitOfTabs(runs: readonly Run[], { width, firstLine, tabs }: Room, fonts: Fonts): number {
+/** How wide the pieces between the tabs are. */
+function partsOf(runs: readonly Run[], fonts: Fonts): readonly number[] {
   const parts = [0];
   for (const run of runs)
     for (const [at, text] of run.text.split('\t').entries()) {
       if (at > 0) parts.push(0);
       parts[parts.length - 1] = (parts.at(-1) ?? 0) + fonts.widthOf(run, text);
     }
+  return parts;
+}
+
+/** Text between tabs has to end before the next one stands. */
+function fitOfTabs(runs: readonly Run[], { width, firstLine, tabs }: Room, fonts: Fonts): number {
+  const parts = partsOf(runs, fonts);
   let fit = 1;
   let end = firstLine;
   for (const [at, wide] of parts.entries()) {
