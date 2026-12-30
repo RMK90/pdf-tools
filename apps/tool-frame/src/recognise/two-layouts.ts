@@ -33,6 +33,42 @@ export function cutOtherwise(lines: readonly FoundLine[], others: readonly Found
     return isBeside || isSame ? [] : [box];
   });
 }
+
+/** A page has few of them. Where there are more, it is dirt, or a picture. */
+const MOST_LEFT_OUT = 6;
+
+/**
+ * The engine leaves out a line of one short word, such as the end of a paragraph. Asked for text that is
+ * scattered over the page it finds it, with much that is none. So of "all" that it finds then, only what
+ * stands where a line of "lines" could go on: under or above one, and beginning where that one does.
+ */
+export function leftOut(all: readonly FoundLine[], lines: readonly FoundLine[]): Box[] {
+  const found = all.flatMap(({ box }): Box[] => {
+    const [left, top, right, bottom] = box;
+    const isThere = lines.some(
+      ({ box: other }) =>
+        meets(box, other) && Math.min(bottom, other[3]) - Math.max(top, other[1]) > 0,
+    );
+    if (isThere) return [];
+    const next = lines.find(({ box: other }) => {
+      const tall = other[3] - other[1];
+      const gap = Math.max(top - other[3], other[1] - bottom);
+      const isInLine =
+        Math.abs(right - other[2]) < 0.5 * tall || Math.abs(left - other[0]) < 0.5 * tall;
+      const [high, wide] = [bottom - top, right - left];
+      return isInLine && gap < 1.2 * tall && high > 0.45 * tall && high < 1.4 * tall && wide > high;
+    });
+    if (next === undefined) return [];
+    // The box may leave out dots above and below, and without paper around it the engine reads worse.
+    const tall = next.box[3] - next.box[1];
+    const more = Math.max(0, Math.round((1.35 * tall - (bottom - top)) / 2));
+    const above = Math.max(0, ...lines.map((one) => one.box[3]).filter((y) => y <= top));
+    const below = Math.min(Infinity, ...lines.map((one) => one.box[1]).filter((y) => y >= bottom));
+    return [[left, Math.max(above, top - more), right, Math.min(below, bottom + more)]];
+  });
+  return found.length > MOST_LEFT_OUT ? [] : found;
+}
+
 const middle = (box: Box) => (box[1] + box[3]) / 2;
 const meets = (a: Box, b: Box) => a[0] < b[2] && a[2] > b[0];
 

@@ -29,10 +29,11 @@ export function withArabicCommas(
 
     const withComma = (word: RawWord): RawWord => {
       const text = typedText(word.text);
+      // Many words end in ء after a long vowel, and in small print it looks like a comma.
       const isAlone = Array.from(text).length < 3 && word.bbox.x1 - word.bbox.x0 < WIDEST * tall;
       const [, start = '', end = ''] = isAlone
         ? ['', '', text]
-        : (/^(.*?[^.:؛,»«*+])([؛.,»«*+]+|ء)$/u.exec(text) ?? []);
+        : (/^(.*?[^.:؛,»«*+])([؛.,»«*+]+|(?<![اويى])ء)$/u.exec(text) ?? []);
       if (end === '') return word;
       const others = all.filter((other) => other !== word).map(boxOf);
       const { x0, y0, x1, y1 } = word.bbox;

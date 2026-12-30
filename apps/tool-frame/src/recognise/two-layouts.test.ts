@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { RawLine } from './tesseract.ts';
-import { cutOtherwise, withSurer } from './two-layouts.ts';
+import { cutOtherwise, leftOut, withSurer } from './two-layouts.ts';
 
 const line = (...box: [number, number, number, number]) => ({ box, kind: 1 });
 /** One word after another, of a line of Arabic. */
@@ -19,6 +19,22 @@ test('only lines that are cut in another way are looked at again, and no half of
   const verse = line(220, 120, 400, 160);
   const others = [line(4, 1, 400, 40), line(0, 45, 400, 100), line(0, 120, 400, 160)];
   expect(cutOtherwise([...lines, verse], others)).toEqual([[0, 60, 400, 100]]);
+});
+
+test('a short line is left out where it begins under a line and nothing was read there', () => {
+  const lines = [line(0, 0, 400, 40), line(0, 60, 400, 100)];
+  const last = line(330, 122, 398, 155);
+  const boxes = (...more: { box: [number, number, number, number]; kind: number }[]) =>
+    leftOut([...lines, ...more], lines);
+  // With paper above and below.
+  expect(boxes(last)).toEqual([[330, 111, 398, 166]]);
+  // From the left it begins as well.
+  expect(boxes(line(2, 122, 60, 155))).toHaveLength(1);
+  // Far from the text, in its middle, a speck, and what is there already.
+  expect(boxes(line(330, 400, 398, 440))).toEqual([]);
+  expect(boxes(line(150, 122, 220, 155))).toEqual([]);
+  expect(boxes(line(380, 122, 398, 130))).toEqual([]);
+  expect(boxes(line(300, 70, 398, 104))).toEqual([]);
 });
 
 test('the surer reading of a line stays, in its place', () => {

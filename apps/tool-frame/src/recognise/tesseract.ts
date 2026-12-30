@@ -1,6 +1,6 @@
 import { isOneColumn, isText, type FoundLine } from './layout.ts';
 import { pgm, shrunk, type Grey } from './picture.ts';
-import { cutOtherwise, withSurer } from './two-layouts.ts';
+import { cutOtherwise, leftOut, withSurer } from './two-layouts.ts';
 
 /** The part of the compiled engine that is used here ("tesseract.js-core" has no types of its own). */
 export interface TesseractApi {
@@ -87,6 +87,9 @@ const AUTOMATIC = '3';
 /** Takes the page for one block of text, line below line. */
 const ONE_BLOCK = '6';
 const ONE_LINE = '7';
+const ONE_WORD = '8';
+/** Text anywhere, however little. */
+const SCATTERED = '11';
 /** All that a number can hold. */
 const NUMBER_SIGNS = '0123456789.,:/-%()';
 /** Below this, about 0.3 degrees, a page is level. */
@@ -205,25 +208,47 @@ export class Tesseract {
 
   /** Reads the page that is shown, as one column if it is one. */
   #readAs(api: TesseractApi, { lines, blocks }: Pieces, showAs: (mode: string) => void): RawLine[] {
-    if (!isOneColumn([...lines, ...blocks])) return this.#said(api);
+    const [read, all] = this.#asColumns(api, { lines, blocks }, showAs);
+    showAs(SCATTERED);
+    api.FindLines();
+    return [
+      ...leftOut(this.#found(api).lines, all).reduce<readonly RawLine[]>(
+        (known, box) => withSurer(known, box, this.#lineIn(api, box, showAs)),
+        read,
+      ),
+    ];
+  }
+
+  /** What stands in one line, read by itself. */
+  #lineIn(api: TesseractApi, box: FoundLine['box'], showAs: (mode: string) => void): RawLine[] {
+    const [left, top, right, bottom] = box;
+    // As a line, a short word alone gives nothing.
+    showAs(right - left < 3 * (bottom - top) ? ONE_WORD : ONE_LINE);
+    const paper = Math.round(0.1 * (bottom - top));
+    const [x, y] = [Math.max(0, left - paper), Math.max(0, top - paper)];
+    api.SetRectangle(x, y, right + paper - x, bottom + paper - y);
+    return this.#said(api);
+  }
+
+  /** With the lines that the engine found for it. */
+  #asColumns(
+    api: TesseractApi,
+    { lines, blocks }: Pieces,
+    showAs: (mode: string) => void,
+  ): readonly [readonly RawLine[], readonly FoundLine[]] {
+    if (!isOneColumn([...lines, ...blocks])) return [this.#said(api), lines];
     showAs(ONE_BLOCK);
     api.FindLines();
     const others = this.#found(api).lines;
     // In shadow it makes lines of noise, which it tells from print when it looks for blocks.
     if (others.length > 1.25 * lines.length + 2) {
       showAs(AUTOMATIC);
-      return this.#said(api);
+      return [this.#said(api), lines];
     }
     let read: readonly RawLine[] = this.#said(api);
-    for (const box of cutOtherwise(lines, others)) {
-      showAs(ONE_LINE);
-      const [left, top, right, bottom] = box;
-      const paper = Math.round(0.1 * (bottom - top));
-      const [x, y] = [Math.max(0, left - paper), Math.max(0, top - paper)];
-      api.SetRectangle(x, y, right + paper - x, bottom + paper - y);
-      read = withSurer(read, box, this.#said(api));
-    }
-    return [...read];
+    for (const box of cutOtherwise(lines, others))
+      read = withSurer(read, box, this.#lineIn(api, box, showAs));
+    return [read, [...lines, ...others]];
   }
 
   /** The lines of text and the blocks that the engine found, before it reads any of them. */

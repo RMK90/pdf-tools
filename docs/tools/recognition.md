@@ -23,13 +23,25 @@ We use `tesseract.js-core`, not its wrapper `tesseract.js`: the wrapper loads fr
 
 1. It is drawn at 200 dpi, or fewer for a page larger than A2.
 2. Tesseract finds the slope of the lines, and reads the page straightened. `slant` says how far it lay crooked, and boxes are those of the straight page: use `onPage` for the place on the sheet.
-3. If more than a quarter of the print is outside of every word (`unread`), it is read again with its light made even. The reading that leaves out less is kept.
-4. In Arabic pages, what may be a number is read again: ٠ to ٩ by a reader of our own, then Latin words and the other numbers by the French data. The order is that of `readAgain` in `read-page.ts`.
-5. A page that lies on its side or its head comes back without lines and with `unread: 1`. The engine reads some of these, but the contract has no word for a quarter turn. A page that the file itself turns (`/Rotate`) is no problem.
+3. Large print is made smaller first, so that a line is about 48 dots high. A picture by itself becomes a page at 96 dots to an inch, so it is drawn twice as large as it was scanned, and the engine reads such letters worse.
+4. The engine is asked where the lines are before it reads any. A page of one column is read as one, see "One column or several".
+5. If more than a quarter of the print is outside of every word (`unread`), it is read again with its light made even. The reading that leaves out less is kept.
+6. In Arabic pages, what may be a number is read again: ٠ to ٩ by a reader of our own, then Latin words and the other numbers by the French data. The order is that of `readAgain` in `read-page.ts`.
+7. A page that lies on its side or its head comes back without lines and with `unread: 1`. The engine reads some of these, but the contract has no word for a quarter turn. A page that the file itself turns (`/Rotate`) is no problem.
 
-`unread` above `UNREAD_LIMIT` means "this page could not be read well".
+`isHardToRead` in `packages/reading` means "much of this page may be missing or wrong": much print is left out, or the engine was unsure of the words.
 
-**A very short word alone on its line is left out** (seen in S41). The engine gives no line for «نقص.» as the last word of a paragraph, also on a clean page, while «المكتبة.», «انتهى.», «بعد ذلك.» and "2016." in the same place are read. The page `arabic-latin` of `fixtures/scans.ts` shows it. The share left out there is 0.018, far below the limit, so nobody is told. Not tried yet: reading the places again where print is left over, as one line each.
+### One column or several
+
+The engine finds blocks by itself (its mode 3). On pages of books that costs lines and dots of letters, and it takes each half of a verse for a column. As one block (mode 6) it reads them better, but it mixes columns and tables. So `layout.ts` looks at the lines that were found: nothing side by side but pairs of equal halves between whole lines, no upright rule, no list of short lines. Then the page is one column.
+
+Both ways cut a few lines wrong, and what they cut alike they read alike. So the lines that one way cuts and the other does not are read once more, each by itself, and the surer reading stays (`two-layouts.ts`). There is no second reading of a whole page for that.
+
+A line of one short word, such as «نقص.» at the end of a paragraph, is found by neither. Asked for scattered text the engine finds it. What it finds then counts only where a line of the page could go on, at most six on a page.
+
+### Whether a page is read at all
+
+A page on its head gives words too, all of them nonsense, and the engine is unsure of them. It is as unsure of a page with every vowel mark, which is why such pages gave "No text was found" until S42. So where it is unsure, `upright.ts` reads a small square from the middle of the text twice, as it is and on its head. An Arabic page is read if the engine is clearly surer of the square as it is. Every other unsure page is given up, and `nothing` in the contract says why: `turned` if it is surer of the square on its head, `other-letters` if the French data reads Latin words there. It is missing where neither shows. A page without a single word is tried on its two sides as well.
 
 ## Many pages
 
@@ -51,7 +63,9 @@ The Arabic data knows only ٠ and ١ of the digits ٠ to ٩, so a small reader o
 
 ## Latin words
 
-The Arabic data knows no Latin letters. It makes digits of them, and is often sure: "Finance" became "17103028". So whatever holds a digit, and whatever the engine doubts, is read once more with the French data, now with its letters (`latin.ts`). Three witnesses decide: that reading, how sure each of the two is, and our reader of digits, which says for each sign whether it is a digit at all.
+The Arabic data knows no Latin letters. It makes digits of them, and is often sure: "Finance" became "17103028". So whatever holds a digit, and whatever the engine doubts, is read once more with the French data, now with its letters (`latin.ts`). At the end `scraps.ts` takes out what is left of meaningless letters: "La", "des", "re". Latin letters stay where a long word, capitals, digits beside them or other Latin words speak for them. A gap says more than a wrong word. Who chose a second language keeps them all.
+
+Before that, three witnesses decide: that reading, how sure each of the two is, and our reader of digits, which says for each sign whether it is a digit at all.
 
 - A word is taken when the second reading has letters and nobody else sees the digits. Where nobody can say what stands there, the digits are taken out. **A number that the page does not hold is worse than a gap.**
 - A number that both readers of digits see stays, also when the French data makes "so" of "50".

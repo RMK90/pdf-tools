@@ -8,6 +8,7 @@ import { withLatinWords } from './latin.ts';
 import { withListLetters } from './list-letters.ts';
 import { withoutScraps } from './scraps.ts';
 import { withNumbersReadAgain } from './numbers.ts';
+import { withOneKind } from './one-kind.ts';
 import { recognisedPage, typedText } from './page.ts';
 import { dpiOf, evenLight, greyOf, type Drawn, type Grey } from './picture.ts';
 import type { RawLine, RawWord, Tesseract } from './tesseract.ts';
@@ -104,7 +105,7 @@ export function readAgain(
   );
   const withCommas = withListLetters(withArabicCommas(withNumbers, page, see));
   // Who chose a second language says that its letters are there.
-  return engine.hasOneLanguage ? withoutScraps(withCommas, page, see) : withCommas;
+  return withOneKind(engine.hasOneLanguage ? withoutScraps(withCommas, page, see) : withCommas);
 }
 let digits: Net | undefined;
 

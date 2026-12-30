@@ -235,10 +235,10 @@ test('pages without a word give no copy', async ({ page }) => {
   await expect(resultLink(frame)).toHaveCount(0);
 });
 
-test('a page on its side: the tool that turns it is named', async ({ page }) => {
+test('a page on its head: the tool that turns it is named', async ({ page }) => {
   const { ui, frame } = await open(page, 'ar');
   await loaded(frame);
-  await ui.file.setInputFiles([await scanFile([scan('arabic-turned')])]);
+  await ui.file.setInputFiles([await scanFile([{ ...scan('arabic'), slant: 180 }])]);
   await expect(ui.answer).toContainText(ui.says('turned'), READ);
   await expect(frame.locator('[data-action=language]')).toHaveCount(0);
 });
