@@ -19,7 +19,7 @@
 | Pictures | In the line, once in the file however often they show, with their description |
 | Columns, size of the page | Sections. A page over 22 inches is made smaller, since Word opens none |
 
-Not kept: fonts (Calibri, and Arial for Arabic), margins, lines and shades of tables, places on the page, headers and footers. The blocks do not hold them, or leave them out. Light letters are written black, because the ground they stood on is gone.
+This is the text alone, `write/`. Not kept in it: fonts (Calibri, and Arial for Arabic), margins, lines and shades of tables, places on the page, headers and footers. The other writer keeps them, see "Keeping the layout". Light letters are written black, because the ground they stood on is gone.
 
 ## Right to left
 
@@ -38,6 +38,61 @@ Not kept: fonts (Calibri, and Arial for Arabic), margins, lines and shades of ta
 ## Pages
 
 Each page of the PDF begins with a bookmark, `Page_1`, `Page_2` and so on, also in the middle of a paragraph and for an empty page. Word breaks lines elsewhere, so a page of the PDF begins a new one in Word only after a page that was less than about 60 per cent full, before a heading of the first level, or when the size changes.
+
+## Keeping the layout
+
+A second writer, `layout/` (S42), for the same blocks when the reader was asked for the layout (`{ layout: keepsLayout }`). `writeLayoutDocx` and `writeLayoutFile` stand beside the two above. The two ways are apart in files, so that a build without the layout has none of its code, and the text alone cannot change with it. They share what makes XML: `write/xml.ts`, `runs.ts`, `lists.ts`, `package.ts`, `zip.ts`.
+
+Everything below about Word was measured in Word 16, in files with the compatibility mode 15, by the places in the PDF that Word makes. None of it comes from the standard.
+
+| File | What it does |
+| --- | --- |
+| `plan.ts` | Which pages share a section: the same size, margins, columns, headers |
+| `arrange.ts` | Which blocks stand one below the other, and which get a place of their own |
+| `flow.ts` | Paragraphs, lists, lines and pictures, each at its height on the page |
+| `table.ts` | Tables, also over several pages |
+| `fit.ts`, `fonts.ts`, `font-widths.ts` | Fonts, and where lines end |
+| `drawings.ts` | What hangs at a place on the page: pictures, lines, boxes with text |
+| `body.ts` | Pages, columns, headers and footers, put together |
+
+### Fonts
+
+No font is embedded. A font by a name that Word brings with it keeps this name, the 14 fonts of every PDF reader get their usual stand-ins (Helvetica: Arial, Times: Times New Roman, Courier: Courier New), and any other the one of a few that is nearest in width, by kind: with serifs, without, or all letters as wide. Its letters are then drawn wider or closer (`w:w`, 62 to 118 per cent) until words are as wide as on the page. `font-widths.ts` holds the widths of the fonts of Word, numbers only. An ordinary sign in Symbol or Wingdings, such as a bullet that the PDF names, is written in Arial: in the font of signs it is an empty box.
+
+### Lines
+
+A line more moves everything below it, so `fit.ts` breaks each paragraph as Word will, before Word does. The reader says where the lines ended (`lineEnds`). In this order it takes the first that gives the same lines:
+
+1. The paragraph as it is, with letters up to 3 per cent closer or wider.
+2. A side of its own (`w:ind`): the next word did not fit, so the room was between the longest line and the shortest with one word more.
+3. A break (`w:br`) after a line that ended although the next word had room, as in an address. Only there.
+4. Letters up to 14 per cent closer or 8 wider.
+
+Text between tabs is drawn as close as 65 per cent, because a word that passes its tab goes to the next one. Where it passes it all the same, a space stands for the tab. Text of one line runs on over the side instead of making a second. Where every line has a break of its own, the whole side is free. In justified text Word takes one more word by making the spaces narrower, by a quarter at most, and only by less than half of what they would grow without it.
+
+Raised and lowered letters keep their own size, with `w:position`. Word's own superscript would draw them smaller once more.
+
+### Places
+
+The room above a block is what lies between it and the end of the last one, so a block that comes out too high does not move all others. Lines have an exact height, and Word puts the letters on a line at four fifths of it. Word leaves out the room above the first paragraph of a page after a page break, so an empty paragraph holds it.
+
+Text in Word runs from the top to the bottom. Of two blocks beside each other the larger stands in the text, and the other in a box without lines at its place on the page (`wps`, anchored in the first paragraph of the page). Pictures that text stands on are anchored behind it. A list whose items stand beside each other is taken as two. Text that reaches over the edge of its page hangs there, or it would begin a new page.
+
+### Pages
+
+Each page of the PDF begins a page: with `pageBreakBefore`, with a section where size, margins, columns or headers change, or with a break inside a paragraph or a table that goes on. So a page that comes out too long gives one page more, and does not move the pages after it out of step. The lower margin leaves room for one or two lines more than the page had.
+
+Headers and footers are parts of the file, with `PAGE` and `NUMPAGES`, one for the first page, and for pages with an even number where these differ. Where one reaches close to the text, the margin is negative: Word then keeps the text at its place, whatever the header needs. That takes a number below zero: with a margin of 0 it makes room for them.
+
+If pages with an even number have headers of their own, Word puts an empty page between two pages whose numbers are both even, or both odd. So where the numbers begin anew like that, no page has headers of its own for even numbers, and each change of the header is a section.
+
+### Tables
+
+The margins of cells are written as zero or as they are, never left to the style. `w:trHeight` does not count the margins of the cell and its upper line. Lines between two columns are centred on the edge, and those between two rows are not. Word hides text that runs over the side of its cell, so there it stays inside: text of one line may use the margins of the cell, and the edges of columns are moved to where they cut the fewest texts. A text that does not stand in its cell on the page gets a box at its place. Borders and margins of a cell turn round with `w:bidiVisual`, the borders of a paragraph do not. Two tables that touch become one, so a tiny paragraph stands between them. A text that stands below its own row in the PDF gets no room above it: tags can name rows that the page does not draw, and each would be a page high.
+
+### Not kept
+
+Charts and logos that are drawn with lines and shapes, colours that run into each other, text at an angle, letters with an outline. A page that was recognised from its picture has no layout but the places of words, so a scan is always written as text alone.
 
 ## The check
 

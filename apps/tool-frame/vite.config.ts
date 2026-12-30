@@ -6,6 +6,7 @@ import {
   buildPages,
   frameTexts,
   frameTools,
+  optionNames,
   photoChoices,
   publishedTools,
   tools as allTools,
@@ -168,6 +169,9 @@ export default defineConfig(({ mode }) => {
       __TOOLS__: JSON.stringify(frameTools(tools, siteLocales)),
       __ID_PHOTO__: JSON.stringify(hasIdPhotos),
       __SCANS__: JSON.stringify(tools.some(({ run }) => run.recognises === true)),
+      __LAYOUT__: JSON.stringify(
+        tools.some((tool) => tool.id === 'pdf-to-word' && optionNames(tool).includes('result')),
+      ),
       __EXCEL__: JSON.stringify(tools.some(({ run }) => run.operation === 'pdf-to-excel')),
       __ARCHIVES__: JSON.stringify(tools.some(({ run }) => run.archives === true)),
       __DIAGNOSTICS__: JSON.stringify(config.siteEnv !== 'production'),

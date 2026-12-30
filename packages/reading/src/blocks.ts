@@ -23,7 +23,10 @@ export interface DocumentBlocks {
  * around it begins: the right one in Arabic.
  */
 export interface PageLayout {
-  /** Around everything on the page but its header, its footer and what stands in the margin. */
+  /**
+   * Around the text and the tables of the page, but not its header, its footer and what stands in the margin.
+   * As wide and as high as on the pages near it, where those reach further. A picture can stand out of it.
+   */
   readonly content: Box;
   /** Their numbers in "furniture". They are then not in "leftOut". */
   readonly header?: number;
@@ -113,6 +116,11 @@ export interface Run {
   /** Six digits as in "1f4e79". */
   readonly colour: string;
   readonly isUnderlined?: true;
+  /**
+   * In points, only with the layout: how far smaller letters stand above their line, such as the number of a
+   * note, or below it if less than 0. "size" is theirs as it is on the page.
+   */
+  readonly rise?: number;
   /** Its number in "fonts". */
   readonly font?: number;
   /** In a header or footer: the number of the page, or how many pages there are. The text is that of the page it was read on. */
@@ -127,7 +135,11 @@ interface Text {
   readonly layout?: TextLayout;
 }
 
-/** Where a paragraph stands in its column or its cell. */
+/**
+ * Where a paragraph stands in its column or its cell. Each of its lines is "lineHeight" high, and its letters
+ * stand at four fifths of that ("BASELINE"). So the box begins that much above the first of them, and the room
+ * between two blocks adds up to the places on the page.
+ */
 export interface TextLayout {
   readonly box: Box;
   /** From the sides of the column, or of the cell within its padding. */
@@ -141,12 +153,20 @@ export interface TextLayout {
   /** From one baseline to the next. With one line, what its font asks for. */
   readonly lineHeight: number;
   readonly lines: number;
+  /**
+   * How much of the text of its runs, in code units, comes before the end of each line but the last. A space
+   * between two lines counts to the first. Undefined where nobody can say.
+   */
+  readonly lineEnds?: readonly number[];
   /** One for each tab in its runs, where the text after it stands, from the start of the column. */
   readonly tabs: readonly TabStop[];
   /** The shade behind it, and the lines around it, if it is no table. */
   readonly fill?: string;
   readonly borders?: Borders;
 }
+
+/** The share of the height of a line above the place where its letters stand. */
+export const BASELINE = 0.8;
 
 export interface TabStop {
   readonly at: number;
@@ -163,10 +183,15 @@ export interface Border {
 /** A side without a line is undefined. */
 export type Borders = Readonly<Record<'top' | 'bottom' | 'start' | 'end', Border | undefined>>;
 
-/** A line that is drawn by itself, over or under text, and belongs to no table. */
+/**
+ * A line that is drawn by itself, over or under text, and belongs to no table. It takes no room: the block
+ * after it says how far it stands from the one before.
+ */
 export interface Rule {
   readonly kind: 'rule';
   readonly box: Box;
+  /** From the end of the block above it. */
+  readonly before?: number;
   readonly width: number;
   readonly colour: string;
 }
@@ -178,7 +203,10 @@ export interface Heading extends Text {
 
 export interface Paragraph extends Text {
   readonly kind: 'paragraph';
-  /** It goes on from the last paragraph of the page before. */
+  /**
+   * It goes on from the last paragraph of the page before. With the layout also from the last one of the
+   * column before.
+   */
   readonly continues?: true;
 }
 
@@ -197,6 +225,8 @@ export interface ListItem extends Text {
   readonly number?: ItemNumber;
   /** Only with the layout: how the label looks, if otherwise than the text. Its text is the label. */
   readonly labelRun?: Run;
+  /** Only with the layout: where the text after the label begins, from the start of the column. */
+  readonly textAt?: number;
 }
 
 export interface ItemNumber {
@@ -255,9 +285,12 @@ export interface PictureBlock {
   readonly description?: string;
   /**
    * Only with the layout. "line": by itself, or in a line of text. "beside": text runs past its side.
-   * "behind": text stands on it.
+   * "behind": text stands on it. Only the first takes room, and says how far it stands from the block above.
    */
   readonly stands?: 'line' | 'beside' | 'behind';
+  readonly before?: number;
+  /** So far it has to be turned, clockwise. The box is that of the turned picture. */
+  readonly turn?: 90 | 180 | 270;
 }
 
 export interface Picture {
@@ -288,6 +321,63 @@ export function textOfBlock(block: Block): string {
 
 const textOfRuns = ({ runs }: Text): string => runs.map(({ text }) => text).join('');
 
+/** The headers and footers of a page as they read on that page, with its own number in them. */
+export function textOfFurniture(
+  { layout }: Pick<PageBlocks, 'layout'>,
+  { furniture }: Pick<DocumentBlocks, 'furniture'>,
+): readonly { readonly why: Furniture['why']; readonly text: string }[] {
+  return [layout?.header, layout?.footer].flatMap((number) => {
+    const own = number === undefined ? undefined : furniture?.get(number);
+    if (own === undefined) return [];
+    const blocks = own.blocks.map((block): Block => {
+      if (block.kind !== 'paragraph' && block.kind !== 'heading') return block;
+      const runs = block.runs.map((run) =>
+        run.field === 'page' && layout?.number !== undefined
+          ? { ...run, text: numberAs(layout.number, run.text) }
+          : run,
+      );
+      return { ...block, runs };
+    });
+    return [{ why: own.why, text: blocks.map(textOfBlock).join('\n') }];
+  });
+}
+
+/**
+ * The number of a page as the page writes it. "like" is how another page writes its own: "01" says that a zero
+ * stands before the "2" too.
+ */
+function numberAs({ value, style }: NonNullable<PageLayout['number']>, like: string): string {
+  if (style === 'decimal' || style === 'arabic-indic') {
+    const digits = String(value).padStart(/^[0٠۰]/.test(like) ? like.length : 0, '0');
+    if (style === 'decimal') return digits;
+    const zero = /[\u06F0-\u06F9]/.test(like) ? 0x06f0 : 0x0660;
+    return Array.from(digits, (digit) => String.fromCodePoint(zero + Number(digit))).join('');
+  }
+  let [left, text] = [value, ''];
+  for (const [sign, worth] of ROMAN)
+    while (left >= worth) [left, text] = [left - worth, text + sign];
+  return style === 'I' ? text.toUpperCase() : text;
+}
+const ROMAN = [
+  ...([
+    ['m', 1000],
+    ['cm', 900],
+    ['d', 500],
+    ['cd', 400],
+    ['c', 100],
+    ['xc', 90],
+  ] as const),
+  ...([
+    ['l', 50],
+    ['xl', 40],
+    ['x', 10],
+    ['ix', 9],
+    ['v', 5],
+    ['iv', 4],
+    ['i', 1],
+  ] as const),
+];
+
 /** What breaks this contract, in words for a developer. None of it quotes the text. */
 export function blocksProblems({ pages, pictures, fonts, furniture }: DocumentBlocks): string[] {
   const problems: string[] = [];
@@ -310,6 +400,14 @@ export function blocksProblems({ pages, pictures, fonts, furniture }: DocumentBl
     const isRising = layout.tabs.every(
       (stop, nth) => stop.at > (layout.tabs[nth - 1]?.at ?? -Infinity),
     );
+    const length = runs.reduce((sum, { text }) => sum + text.length, 0);
+    const { lineEnds } = layout;
+    if (
+      lineEnds !== undefined &&
+      (lineEnds.length !== lines - 1 ||
+        !lineEnds.every((end, nth) => end > (lineEnds[nth - 1] ?? 0) && end < length))
+    )
+      problems.push(`${at}: line ends`);
     if (layout.tabs.length !== wanted || !isRising) problems.push(`${at}: tabs`);
     checkColour(at, layout.fill);
     checkBorders(at, layout.borders);

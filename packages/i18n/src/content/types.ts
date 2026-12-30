@@ -70,6 +70,18 @@ export interface ToolLabels {
    * or a tool for that.
    */
   readonly scans?: Readonly<Record<string, Message>>;
+  /** What is said only in builds with an option that waits on staging, see "more.ts". */
+  readonly more?: MoreLabels;
+}
+
+/** Texts for one option of a tool that some builds have and others do not. */
+export interface MoreLabels {
+  /** Its name in the registry. */
+  readonly option: string;
+  readonly options: Readonly<Record<string, OptionLabels>>;
+  readonly says: Readonly<Record<string, Message>>;
+  /** In place of those of the page of the tool. */
+  readonly page: Partial<PageContent>;
 }
 
 /** Everything about one tool in one language: one file in the folder of that language. */

@@ -12,7 +12,8 @@ import {
   widthOf,
   type Line,
 } from './lines.ts';
-import { around, boxOf } from './parts.ts';
+import { around, boxOf, mostCommon } from './parts.ts';
+import { isPlacedText } from './runs.ts';
 import type { Box } from '../letter.ts';
 
 /** What ends a sentence, or an item of a list. */
@@ -97,7 +98,7 @@ export function paragraphsOf(all: readonly Line[], edges: Edges = edgesOf(all)):
   let last: Line | undefined;
   for (const [at, line] of lines.entries()) {
     const current = drafts.at(-1);
-    const label = labelOf(line);
+    const label = isInitial(line, edges) ? undefined : labelOf(line);
     const goesOn =
       current !== undefined &&
       last !== undefined &&
@@ -118,6 +119,16 @@ export function paragraphsOf(all: readonly Line[], edges: Edges = edgesOf(all)):
   }
   for (const draft of drafts) draft.isFull = isFullAtEnd(draft);
   return drafts;
+}
+
+/**
+ * Only with the layout: a name with an initial, in the middle of its column, as under the title of a paper,
+ * is no item of a list.
+ */
+function isInitial(line: Line, [start, end]: Edges): boolean {
+  if (!isPlacedText([line]) || !/^\p{Lu}\.$/u.test(textIn(firstWord(line)))) return false;
+  const [before, after] = [startOf(line) - start, end - endOf(line)];
+  return before > line.size && Math.abs(before - after) < line.size;
 }
 
 export function isFullAtEnd({ lines, edges }: TextDraft): boolean {
@@ -163,6 +174,8 @@ function belongs(
   const isCentred = (own: Line) =>
     Math.abs(startOf(own) - start - (end - endOf(own))) < own.size &&
     startOf(own) - start > own.size;
+  // With the layout every line of a title keeps its look, and so is a paragraph of its own.
+  if ((isShort || isCentred(line)) && hasOtherLook(line, last)) return false;
   if (isCentred(line) && (isCentred(last) || !isShort)) return true;
   const shift = startOf(line) - startOf(last);
   // The second line of an item stands under its text. The second of a paragraph may come out again.
@@ -170,6 +183,13 @@ function belongs(
     ? shift > line.size * 0.8 && current.label === undefined
     : Math.abs(shift) > line.size * 0.8;
   return !isShort && !isShifted;
+}
+
+function hasOtherLook(line: Line, last: Line): boolean {
+  if (!isPlacedText([line]) || !isPlacedText([last])) return false;
+  const fontOf = (own: Line) =>
+    mostCommon(lettersIn(own).map((letter) => styleOf(letter).look?.font));
+  return Math.abs(line.size - last.size) >= 0.5 || fontOf(line) !== fontOf(last);
 }
 
 /** Whether the text of one goes on in the other, in the next column or on the next page. */

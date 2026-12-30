@@ -1,4 +1,28 @@
-import type { LocalContent } from '../types.ts';
+import type { LocalContent, Question } from '../types.ts';
+
+/** Answers that are true with the layout and without it. */
+const scanned: Question = {
+  question: 'Kann ich einen Scan umwandeln?',
+  answer:
+    'Nicht direkt. Ein Scan ist ein Foto der Seite und enthält keinen Text zum Bearbeiten. Welche Seiten das sind, sehen Sie vorher.',
+  next: { text: 'Ist Ihre PDF ein Scan, nehmen Sie {page}.', tool: 'pdf-to-word/scan' },
+};
+const further: Question = {
+  question: 'Kann ich PDF in Word umwandeln, kostenlos und ohne Anmeldung?',
+  answer:
+    'Ja, im Browser und ohne Installation. Zum Öffnen brauchen Sie ein Programm, das DOCX-Dateien liest.',
+};
+const last: Question = {
+  question: 'Wird meine Datei hochgeladen?',
+  answer:
+    'Nein. Sie wird auf Ihrem Gerät umgewandelt. Ist die Datei geöffnet, geht das auch offline.',
+};
+const limits = [
+  'Links und Kommentare fallen weg. Die Wörter eines Links bleiben.',
+  'Diagramme aus Linien fallen weg. Nur ihre Wörter kommen mit.',
+  'Öffnet sich Ihre PDF mit einem Passwort, öffnet sich die Word-Datei ohne.',
+  'Der Text wird mit der PDF verglichen, seine Reihenfolge nicht. Prüfen Sie Namen, Zahlen und Tabellen selbst.',
+];
 
 export const pdfToWord: LocalContent = {
   page: {
@@ -19,34 +43,18 @@ export const pdfToWord: LocalContent = {
         answer:
           'Nicht ganz. Sie bekommen Text zum Bearbeiten: Die Schriften ändern sich, und Zeilen und Seiten brechen an anderen Stellen um. Behalten Sie die PDF, wenn das Layout zählt.',
       },
-      {
-        question: 'Kann ich einen Scan umwandeln?',
-        answer:
-          'Nicht direkt. Ein Scan ist ein Foto der Seite und enthält keinen Text zum Bearbeiten. Welche Seiten das sind, sehen Sie vorher.',
-        next: { text: 'Ist Ihre PDF ein Scan, nehmen Sie {page}.', tool: 'pdf-to-word/scan' },
-      },
+      scanned,
       {
         question: 'Was wird aus Tabellen?',
         answer:
           'Eine Tabelle mit Linien um ihre Zellen wird eine Word-Tabelle. Andere werden oft zu Zeilen mit Tabulatoren, und Sie sehen, auf welchen Seiten.',
       },
-      {
-        question: 'Kann ich PDF in Word umwandeln, kostenlos und ohne Anmeldung?',
-        answer:
-          'Ja, im Browser und ohne Installation. Zum Öffnen brauchen Sie ein Programm, das DOCX-Dateien liest.',
-      },
-      {
-        question: 'Wird meine Datei hochgeladen?',
-        answer:
-          'Nein. Sie wird auf Ihrem Gerät umgewandelt. Ist die Datei geöffnet, geht das auch offline.',
-      },
+      further,
+      last,
     ],
     goodToKnow: [
       'Kopfzeilen, Fußzeilen und Seitenzahlen fallen weg. Sie können sie in Word neu einfügen.',
-      'Links und Kommentare fallen weg. Die Wörter eines Links bleiben.',
-      'Diagramme aus Linien fallen weg. Nur ihre Wörter kommen mit.',
-      'Öffnet sich Ihre PDF mit einem Passwort, öffnet sich die Word-Datei ohne.',
-      'Der Text wird mit der PDF verglichen, seine Reihenfolge nicht. Prüfen Sie Namen, Zahlen und Tabellen selbst.',
+      ...limits,
     ],
   },
   name: 'PDF in Word',
@@ -78,9 +86,61 @@ export const pdfToWord: LocalContent = {
       flattenFirst: 'So bleiben die Antworten erhalten. Machen Sie sie zuerst zum Teil der Seite:',
       compared: 'Der Text der Word-Datei wurde Seite für Seite mit der PDF verglichen.',
       same: 'Keine Seite weicht ab.',
+      sameBut: 'Abgesehen von dem, was unten steht, weicht keine Seite ab.',
+      headers:
+        'Zeilen, die sich oben oder unten auf den Seiten wiederholen, etwa Kopfzeilen und Seitenzahlen.',
+      margins: 'Schräger oder senkrechter Text, etwa ein Wasserzeichen oder eine Notiz am Rand.',
       differs: 'Der Text weicht von der PDF ab. Vergleichen Sie diese Seiten.',
       tables: 'Tabellen, die zu Zeilen mit Tabulatoren wurden.',
       shown: 'Die Seite, die Sie hier sehen, stammt aus Ihrer PDF.',
+    },
+    more: {
+      option: 'result',
+      options: {
+        result: {
+          label: 'In der Word-Datei',
+          choices: { layout: 'Layout behalten', text: 'Nur Text' },
+          hints: {
+            layout:
+              'Schriften, Tabellen, Bilder, Kopf- und Fußzeilen bleiben an ihrem Platz. Alles lässt sich bearbeiten.',
+            text: 'Fließtext mit Überschriften, Listen und Tabellen, leichter umzuschreiben. Zeilen und Seiten brechen an anderen Stellen um.',
+          },
+        },
+      },
+      says: {
+        layout:
+          'Schriften, die Ihr Computer nicht hat, werden ersetzt, und lange Änderungen schieben alles Folgende nach unten.',
+      },
+      page: {
+        description:
+          'Aus Ihrer PDF wird eine Word-Datei zum Bearbeiten, und das Layout bleibt: Tabellen, Bilder, Kopf- und Fußzeilen. Kostenlos, ohne Hochladen.',
+        intro:
+          'Wandeln Sie eine PDF in eine Word-Datei (.docx) um. Behalten Sie das Layout mit Tabellen, Bildern, Kopf- und Fußzeilen, oder nehmen Sie nur den Text. Vorher sehen Sie, was Word nicht übernimmt.',
+        howTo: [
+          'Wählen Sie eine PDF und sehen Sie, was wegfällt.',
+          'Behalten Sie das Layout oder nur den Text. Klicken Sie auf „In Word umwandeln“.',
+          'Vergleichen Sie die genannten Seiten und laden Sie die Datei herunter.',
+        ],
+        faq: [
+          {
+            question: 'Sieht die Word-Datei aus wie meine PDF?',
+            answer:
+              'Bei Briefen und Berichten sehr ähnlich. Formulare, Zeitschriften und volle Seiten weichen stärker ab und brauchen manchmal Nacharbeit. Schriften, die Ihr Computer nicht hat, werden ersetzt.',
+          },
+          {
+            question: 'Wann ist „Nur Text“ besser?',
+            answer:
+              'Wenn Sie den Text umschreiben oder woanders einfügen möchten. Überschriften, Listen, Tabellen und Bilder kommen mit, aber Zeilen und Seiten brechen an anderen Stellen um.',
+          },
+          scanned,
+          further,
+          last,
+        ],
+        goodToKnow: [
+          'Bei „Nur Text“ fallen Kopfzeilen, Fußzeilen und Seitenzahlen weg, und Sie sehen, auf welchen Seiten.',
+          ...limits,
+        ],
+      },
     },
     scans: {
       pages: 'Für Scans',

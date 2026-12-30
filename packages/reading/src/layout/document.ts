@@ -90,7 +90,7 @@ function asHeading(
 ): LooseBlock {
   const look = lookOf(block, body);
   if (look === undefined || (block.kind !== 'paragraph' && block.kind !== 'item')) return block;
-  const { direction, align, runs } = block;
+  const { direction, align, runs, layout } = block;
   const [first, ...rest] = runs;
   const own = block.kind === 'item' && first !== undefined ? withLabel(block, first, rest) : runs;
   return {
@@ -99,6 +99,7 @@ function asHeading(
     direction,
     align: align === 'justify' ? 'start' : align,
     runs: own,
+    ...(layout === undefined ? {} : { layout }),
   } satisfies Heading;
 }
 
@@ -173,6 +174,21 @@ function withLettersOfLanguage(pages: readonly PageBlocks[]): PageBlocks[] {
         : own,
     ),
   }));
+}
+
+/** Blocks that are found apart from the pages, such as those of a header, in the letters of the document. */
+export function withLettersLike<B extends Block>({ pages }: DocumentBlocks, blocks: readonly B[]) {
+  let isArabicFile: boolean | undefined;
+  return blocks.map((block) => {
+    const own = isArabic(evidenceIn(textOfBlock(block)), 3);
+    if (own !== undefined) return own ? inArabic(block) : block;
+    isArabicFile ??= pages.some(({ sections }) =>
+      sections.some(({ blocks: all }) =>
+        all.some((one) => isArabic(evidenceIn(textOfBlock(one)), 3) === true),
+      ),
+    );
+    return isArabicFile ? inArabic(block) : block;
+  });
 }
 
 function inArabic<B extends Block>(block: B): B;

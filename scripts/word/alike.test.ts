@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { layouts } from '../../fixtures/layouts.ts';
-import { alike, inkOf, meanOf, pagesOf, type Seen } from './alike.ts';
+import { alike, inkOf, looksAt, meanOf, pagesOf, type Seen } from './alike.ts';
 
 const page = (more: Partial<Seen> = {}): Seen => ({
   width: 600,
@@ -63,15 +63,26 @@ test('a mean leaves out the pages that have nothing to compare', () => {
   expect(meanOf(pages)).toMatchObject({ picture: 1, shades: 0 });
 });
 
+test('of a long file, forty pages from the first to the last are looked at', () => {
+  expect(looksAt(3)).toEqual([0, 1, 2]);
+  const some = looksAt(1000);
+  expect([some.length, new Set(some).size, some[0], some.at(-1)]).toEqual([40, 40, 0, 999]);
+  // A page that the other file does not have has no picture either.
+  expect(pagesOf(layouts.letter(), [1, 7]).pages.map((one) => one !== undefined)).toEqual([
+    true,
+    false,
+  ]);
+});
+
 test('the made files are what they say', () => {
-  const counts = Object.values(layouts).map((make) => pagesOf(make()).length);
+  const counts = Object.values(layouts).map((make) => pagesOf(make()).count);
   expect(counts).toEqual([5, 2, 2, 2]);
-  const [first, second] = pagesOf(layouts.benefits());
+  const [first, second] = pagesOf(layouts.benefits()).pages;
   expect(first?.pictures).toHaveLength(1);
   expect(second?.pictures).toHaveLength(1);
   expect(second?.shades.length).toBeGreaterThan(40);
   expect(second?.words.map(({ text }) => text)).toContain('anaesthetists');
-  const arabic = pagesOf(layouts['letter-arabic']())[0];
+  const arabic = pagesOf(layouts['letter-arabic']()).pages[0];
   expect(arabic?.words.map(({ text }) => text)).toEqual(
     expect.arrayContaining(['نجارة', 'المكتبة', '18,402.50']),
   );

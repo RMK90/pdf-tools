@@ -1,4 +1,28 @@
-import type { LocalContent } from '../types.ts';
+import type { LocalContent, Question } from '../types.ts';
+
+/** Answers that are true with the layout and without it. */
+const scanned: Question = {
+  question: 'Puis-je convertir un PDF scanné ?',
+  answer:
+    'Pas directement. Un scan est une photo de la page, sans texte à modifier. Vous voyez avant de commencer quelles pages sont dans ce cas.',
+  next: { text: 'Si votre PDF est un scan, utilisez {page}.', tool: 'pdf-to-word/scan' },
+};
+const further: Question = {
+  question: 'Passer un PDF en Word en ligne, est-ce gratuit ?',
+  answer:
+    'Oui, sans compte et sans rien installer. Pour ouvrir le résultat, il vous faut un programme qui lit les fichiers .docx.',
+};
+const last: Question = {
+  question: 'Mon fichier est-il envoyé sur un serveur ?',
+  answer:
+    'Non. Il est converti sur votre appareil, et tout fonctionne hors ligne une fois le fichier ouvert.',
+};
+const limits = [
+  "Les liens et les commentaires sont laissés de côté. Les mots d'un lien restent.",
+  'Les graphiques dessinés avec des lignes sont laissés de côté. Seuls leurs mots suivent.',
+  "Si votre PDF s'ouvre avec un mot de passe, le fichier Word s'ouvre sans.",
+  'Le texte est comparé au PDF, mais pas son ordre. Vérifiez vous-même les noms, les nombres et les tableaux.',
+];
 
 export const pdfToWord: LocalContent = {
   page: {
@@ -19,34 +43,18 @@ export const pdfToWord: LocalContent = {
         answer:
           'Pas tout à fait. Vous recevez du texte à modifier : les polices changent, et les lignes et les pages se coupent ailleurs. Gardez le PDF si la mise en page compte.',
       },
-      {
-        question: 'Puis-je convertir un PDF scanné ?',
-        answer:
-          'Pas directement. Un scan est une photo de la page, sans texte à modifier. Vous voyez avant de commencer quelles pages sont dans ce cas.',
-        next: { text: 'Si votre PDF est un scan, utilisez {page}.', tool: 'pdf-to-word/scan' },
-      },
+      scanned,
       {
         question: 'Que deviennent les tableaux ?',
         answer:
           "Un tableau dont les cellules sont entourées de lignes devient un tableau Word. D'autres deviennent souvent des lignes avec des tabulations, et vous voyez sur quelles pages.",
       },
-      {
-        question: 'Passer un PDF en Word en ligne, est-ce gratuit ?',
-        answer:
-          'Oui, sans compte et sans rien installer. Pour ouvrir le résultat, il vous faut un programme qui lit les fichiers .docx.',
-      },
-      {
-        question: 'Mon fichier est-il envoyé sur un serveur ?',
-        answer:
-          'Non. Il est converti sur votre appareil, et tout fonctionne hors ligne une fois le fichier ouvert.',
-      },
+      further,
+      last,
     ],
     goodToKnow: [
       'Les en-têtes, les pieds de page et les numéros de page sont laissés de côté. Vous pouvez les remettre dans Word.',
-      "Les liens et les commentaires sont laissés de côté. Les mots d'un lien restent.",
-      'Les graphiques dessinés avec des lignes sont laissés de côté. Seuls leurs mots suivent.',
-      "Si votre PDF s'ouvre avec un mot de passe, le fichier Word s'ouvre sans.",
-      'Le texte est comparé au PDF, mais pas son ordre. Vérifiez vous-même les noms, les nombres et les tableaux.',
+      ...limits,
     ],
   },
   name: 'PDF en Word',
@@ -78,9 +86,61 @@ export const pdfToWord: LocalContent = {
       flattenFirst: "Pour garder les réponses, intégrez-les d'abord à la page :",
       compared: 'Le texte du fichier Word a été comparé au PDF, page par page.',
       same: 'Aucune page ne diffère.',
+      sameBut: 'À part ce qui est nommé ci-dessous, aucune page ne diffère.',
+      headers:
+        'Des lignes répétées en haut ou en bas des pages, comme les en-têtes et les numéros de page.',
+      margins: 'Du texte incliné ou vertical, comme un filigrane ou une note dans la marge.',
       differs: 'Le texte diffère du PDF. Comparez ces pages.',
       tables: 'Des tableaux devenus des lignes avec des tabulations.',
       shown: 'La page que vous voyez ici vient de votre PDF.',
+    },
+    more: {
+      option: 'result',
+      options: {
+        result: {
+          label: 'Dans le fichier Word',
+          choices: { layout: 'Garder la mise en page', text: 'Texte seul' },
+          hints: {
+            layout:
+              'Les polices, les tableaux, les images, les en-têtes et les pieds de page restent en place, et tout se modifie.',
+            text: 'Du texte suivi avec titres, listes et tableaux, à réécrire. Les lignes et les pages se coupent ailleurs.',
+          },
+        },
+      },
+      says: {
+        layout:
+          "Les polices que votre ordinateur n'a pas sont remplacées, et de longues modifications poussent la suite vers le bas.",
+      },
+      page: {
+        description:
+          "Obtenez un fichier Word modifiable à partir d'un PDF en gardant la mise en page : tableaux, images, en-têtes. Gratuit, et rien n'est envoyé.",
+        intro:
+          'Passez un PDF en Word (.docx) pour le modifier. Gardez la mise en page, avec tableaux, images, en-têtes et pieds de page, ou prenez le texte seul. Avant de commencer, vous voyez ce que Word ne peut pas reprendre.',
+        howTo: [
+          'Choisissez un PDF et regardez ce qui sera laissé de côté.',
+          'Gardez la mise en page ou non, puis cliquez sur Convertir en Word.',
+          'Comparez les pages indiquées, puis téléchargez le fichier.',
+        ],
+        faq: [
+          {
+            question: 'Le fichier Word ressemblera-t-il à mon PDF ?',
+            answer:
+              "Beaucoup, pour une lettre ou un rapport. Les formulaires, magazines et pages chargées changent davantage et demandent parfois des retouches. Les polices que votre ordinateur n'a pas sont remplacées.",
+          },
+          {
+            question: 'Quand choisir « Texte seul » ?',
+            answer:
+              'Quand vous voulez réécrire le texte ou le reprendre ailleurs. Titres, listes, tableaux et images suivent, mais les lignes et les pages se coupent ailleurs.',
+          },
+          scanned,
+          further,
+          last,
+        ],
+        goodToKnow: [
+          '« Texte seul » laisse de côté les en-têtes, les pieds de page et les numéros, et dit sur quelles pages.',
+          ...limits,
+        ],
+      },
     },
     scans: {
       pages: 'Pour les scans',

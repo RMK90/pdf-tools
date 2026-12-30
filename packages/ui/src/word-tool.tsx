@@ -1,4 +1,5 @@
 import { createSays, isolate, type ToolLabels } from '@pdf-tools/i18n/words';
+import type { ComponentChildren } from 'preact';
 import { useId, useMemo, useState } from 'preact/hooks';
 import { useIsBeside } from './media.ts';
 import type { MadeWord, NoWord, ToolModel, WordSight } from './model.ts';
@@ -162,10 +163,12 @@ interface Props extends Omit<PagesProps, 'shapes'> {
   readonly pages: PagesState;
   /** Undefined until the first pages were looked at. */
   readonly sight: WordSight | undefined;
+  /** The layout or the text alone, in builds that have both. It says itself what becomes of the pages. */
+  readonly children: ComponentChildren;
 }
 
 /** What the Word file will not have, beside the page. See docs/tools/pdf-to-word.md. */
-export function WordTool({ pages, sight, ...props }: Props) {
+export function WordTool({ pages, sight, children, ...props }: Props) {
   const { model, scan } = props;
   const { isBeside, says, view, list, rowsOf } = usePages({ ...props, shapes: pages.shapes });
   const isDone = sight?.isDone === true;
@@ -178,7 +181,8 @@ export function WordTool({ pages, sight, ...props }: Props) {
   const nothingToEdit = !readsScans && hasNothingToEdit(sight);
   const side = (
     <div class="inspect word" data-looked={isDone}>
-      <p>{says('text')}</p>
+      {/* An image says too little of how its page was made, so of a scan there is only the text. */}
+      {(readsScans ? undefined : children) ?? <p>{says('text')}</p>}
       {readsScans && sight !== undefined && sight.scans.length > 0 && <p>{scan.aboutImages}</p>}
       {/* Said once, when it is known. */}
       <p class="word-says" role="status">
@@ -239,12 +243,20 @@ export function WordResult({
   const said = new Set(
     reading && [...reading.unread, ...reading.notReached, ...reading.withoutWords],
   );
-  const missing = rowsOf({ ...report, scans: report.scans.filter((page) => !said.has(page)) });
+  const leftOut: WordRow[] = [
+    { name: 'headers', text: says('headers'), pages: report.headers },
+    { name: 'margins', text: says('margins'), pages: report.margins },
+  ];
+  const missing = [
+    ...rowsOf({ ...report, scans: report.scans.filter((page) => !said.has(page)) }),
+    ...leftOut,
+  ];
+  const isAll = leftOut.every(({ pages }) => pages.length === 0);
   const side = (
     <div class="inspect word" data-checked="">
       <p>
         {`${isRead ? scan.compared : says('compared')} `}
-        {report.differs.length === 0 && says('same')}
+        {report.differs.length === 0 && says(isAll ? 'same' : 'sameBut')}
       </p>
       {list(checked)}
       {isRead && <scan.Digits reading={reading} />}
@@ -254,7 +266,7 @@ export function WordResult({
           {list(missing)}
         </section>
       )}
-      <p class="hint">{says('text')}</p>
+      <p class="hint">{says(report.keepsLayout === true ? 'layout' : 'text')}</p>
       {isRead && <p class="hint">{scan.aboutImages}</p>}
       {isBeside && <p class="hint">{says('shown')}</p>}
     </div>

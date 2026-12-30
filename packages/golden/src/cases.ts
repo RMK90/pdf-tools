@@ -12,6 +12,7 @@ import {
 } from '@pdf-tools/pdf-core';
 import { comparedContracts } from '../../../fixtures/compare.ts';
 import { SECRET_BOX, secretPdf } from '../../../fixtures/redact.ts';
+import { layouts } from '../../../fixtures/layouts.ts';
 import { blocksPdf } from '../../../fixtures/blocks.ts';
 import { freeTablesPdf } from '../../../fixtures/free-tables.ts';
 import { boxedCases, boxedPdf } from '../../../fixtures/boxed.ts';
@@ -331,6 +332,12 @@ export const goldenCases: readonly GoldenCase[] = [
       inputs: inputs([name]),
     }),
   ),
+  // How the pages look, too: headers and footers, places, shades and lines of tables, fonts.
+  ...(['letter', 'letter-arabic', 'benefits', 'paper'] as const).map((name): GoldenCase => ({
+    name: `blocks-layout-${name}`,
+    operation: { type: 'blocks', keepsLayout: true },
+    inputs: () => [{ bytes: layouts[name]() }],
+  })),
   // Word files (docs/tools/pdf-to-word.md), also of a file with a password, and none of a scan.
   ...[false, true].map((isArabic): GoldenCase => ({
     name: `word-${isArabic ? 'arabic' : 'english'}`,
@@ -341,6 +348,12 @@ export const goldenCases: readonly GoldenCase[] = [
     name: `word-${name}`,
     operation: { type: 'word' },
     inputs: inputs([name]),
+  })),
+  // The same with the look of the pages: every word on its page, none lost and none twice.
+  ...(['letter', 'letter-arabic', 'benefits', 'paper'] as const).map((name): GoldenCase => ({
+    name: `word-layout-${name}`,
+    operation: { type: 'word', keepsLayout: true },
+    inputs: () => [{ bytes: layouts[name]() }],
   })),
   // Excel files (docs/tools/pdf-to-excel.md), alike.
   ...[false, true].flatMap((isArabic) =>

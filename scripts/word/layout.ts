@@ -12,7 +12,7 @@ import { availableParallelism, freemem } from 'node:os';
 import path from 'node:path';
 import { layouts } from '../../fixtures/layouts.ts';
 import { bytesSource, createMupdfEngine } from '../../packages/pdf-core/src/node.ts';
-import { alike, kinds, meanOf, missing, pagesOf, type Alike } from './alike.ts';
+import { alike, kinds, looksAt, meanOf, missing, pagesOf, type Alike } from './alike.ts';
 
 /**
  * The yardstick for the layout of PDF to Word: every public file and four made ones become a Word file, Word
@@ -20,11 +20,12 @@ import { alike, kinds, meanOf, missing, pagesOf, type Alike } from './alike.ts';
  * (docs/tools/pdf-to-word.md, "How alike the pages are"). Needs a computer with Word, under the conditions
  * of D-205. It waits while another run has Word open.
  *
- *   node scripts/word/layout.ts <folder> [--match=<part of a name>] [--made] [--public] [--sample] [--against=<folder of an earlier run>]
+ *   node scripts/word/layout.ts <folder> [--match=<part of a name>,<another>] [--made] [--public] [--sample] [--against=<folder of an earlier run>]
  *
  * The folder keeps the Word files, the PDFs and "alike.json". "--made" takes the made files alone, in 15 seconds.
  * All public files take six minutes and a half. "--sample" takes every third of them under 2 MB, for the time of work. "--again" only
- * prints what the folder holds.
+ * prints what the folder holds, and "--measure" compares its files again. "--text" writes the text alone,
+ * without the layout. Of a file of over 40 pages, 40 are held against each other.
  */
 const files = process.env.PUBLIC_FILES ?? path.resolve(import.meta.dirname, '../../public-files');
 const flag = (name: string) =>
@@ -54,7 +55,8 @@ const sourceOf = ({ name, isMade }: Pick<Source, 'name' | 'isMade'>): Uint8Array
 
 async function convert(source: Source, folder: string): Promise<boolean> {
   const engine = createMupdfEngine();
-  const made = await engine.toWord(engine.open(bytesSource(sourceOf(source))));
+  const id = engine.open(bytesSource(sourceOf(source)));
+  const made = await (has('text') ? engine.toWord(id) : engine.toWordWithLayout(id));
   if (made.outcome !== 'done') return false;
   const bytes = new Uint8Array(await made.file.arrayBuffer());
   writeFileSync(path.join(folder, 'docx', `${source.name}.docx`), bytes);
@@ -62,17 +64,19 @@ async function convert(source: Source, folder: string): Promise<boolean> {
 }
 
 function compare(source: Source, folder: string): Result {
-  const [before, after] = [
-    pagesOf(sourceOf(source)),
-    pagesOf(new Uint8Array(readFileSync(path.join(folder, 'pdf', `${source.name}.pdf`)))),
-  ];
+  const before = pagesOf(sourceOf(source));
+  const after = pagesOf(
+    new Uint8Array(readFileSync(path.join(folder, 'pdf', `${source.name}.pdf`))),
+    looksAt(before.count),
+  );
   return {
     name: source.name,
     isMade: source.isMade,
-    pages: before.length,
-    inWord: after.length,
-    alike: before.map((page, at) => {
-      const own = after[at];
+    pages: before.count,
+    inWord: after.count,
+    alike: before.pages.flatMap((page, at) => {
+      if (page === undefined) return [];
+      const own = after.pages[at];
       return own === undefined ? missing(page) : alike(page, own);
     }),
   };
@@ -86,7 +90,13 @@ function inProcess<T>(step: string, source: Source, folder: string): Promise<T |
       process.execPath,
       [
         '--disable-warning=ExperimentalWarning',
-        ...[import.meta.filename, folder, `--step=${step}`, `--one=${JSON.stringify(source)}`],
+        ...[
+          import.meta.filename,
+          folder,
+          `--step=${step}`,
+          `--one=${JSON.stringify(source)}`,
+          ...(has('text') ? ['--text'] : []),
+        ],
       ],
       { stdio: ['ignore', 'pipe', 'inherit'] },
     );
@@ -133,7 +143,7 @@ async function exportWithWord(folder: string): Promise<void> {
       ...['-NoProfile', '-ExecutionPolicy', 'Bypass'],
       ...['-File', path.join(import.meta.dirname, 'open-in-word.ps1')],
       ...['-Folder', path.join(folder, 'docx'), '-Out', path.join(folder, 'word.json')],
-      ...['-Pdf', path.join(folder, 'pdf'), '-Workers', '6'],
+      ...['-Pdf', path.join(folder, 'pdf'), '-Workers', '6', '-Seconds', '900'],
     ]);
     if (code === 0) return;
     if (!said.includes('Word is open') || tries >= 90) throw new Error(said);
@@ -208,17 +218,19 @@ else {
             size: statSync(path.join(files, name)).size,
           }))),
   ]
-    .filter(({ name }) => name.includes(match))
+    .filter(({ name }) => match.split(',').some((part) => name.includes(part)))
     .filter(({ size }, at) => !has('sample') || size === 1 || (at % 3 === 0 && size < 2 ** 21));
   // Those of an earlier run in the same folder would be taken for new ones.
-  for (const part of ['docx', 'pdf']) {
+  for (const part of has('measure') ? [] : ['docx', 'pdf']) {
     const own = path.join(folder, part);
     mkdirSync(own, { recursive: true });
     for (const name of readdirSync(own).filter((file) => /\.(docx|pdf)$/.test(file)))
       rmSync(path.join(own, name));
   }
-  await each<boolean>('convert', sources, folder);
-  await exportWithWord(folder);
+  if (!has('measure')) {
+    await each<boolean>('convert', sources, folder);
+    await exportWithWord(folder);
+  }
   const made = sources.filter(({ name }) => existsSync(path.join(folder, 'pdf', `${name}.pdf`)));
   const none = sources.filter((own) => !made.includes(own)).map(({ name }) => name);
   const results = await each<Result>('compare', made, folder);

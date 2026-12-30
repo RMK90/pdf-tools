@@ -1,4 +1,4 @@
-import { locales, type ToolContent } from '@pdf-tools/i18n';
+import { labelsFor, locales, type ToolContent } from '@pdf-tools/i18n';
 import { optionFields, type OptionField } from './fields.ts';
 import { legalPages } from './pages.ts';
 import type { Slugs, ToolDefinition, VariantDefinition } from './types.ts';
@@ -147,7 +147,11 @@ function checkOptions(tool: ToolDefinition, content: ToolContent | undefined): s
     .filter((name) => !fields.some((field) => field.name === name))
     .map((name) => `option "${name}" is folded away, but does not exist`);
 
-  const texts = Object.entries(content?.labels ?? {}).flatMap(([locale, { options }]) => {
+  const texts = Object.entries(content?.labels ?? {}).flatMap(([locale, labels]) => {
+    const { options } = labelsFor(
+      labels,
+      fields.map(({ name }) => name),
+    );
     const problems = fields.flatMap((field) => {
       const text = options[field.name];
       if (isMissing(text?.label)) return [`option "${field.name}" has no text`];

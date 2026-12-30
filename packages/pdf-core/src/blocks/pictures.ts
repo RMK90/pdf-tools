@@ -50,10 +50,11 @@ export class PictureStore {
     const mask = image.getMask();
     const isMask = image.getImageMask();
     const hasHoles = isMask || mask !== null;
-    mask?.destroy();
     const pixmap = new mu.Pixmap(mu.ColorSpace.DeviceRGB, [0, 0, width, height], hasHoles);
     try {
-      pixmap.clear(hasHoles ? 0 : 255);
+      // With a value, also with 0, the engine makes the ground opaque.
+      if (hasHoles) pixmap.clear();
+      else pixmap.clear(255);
       const toPixels = mu.Matrix.concat(transform, [
         width / (right - left),
         0,
@@ -65,7 +66,12 @@ export class PictureStore {
       const device = new mu.DrawDevice(mu.Matrix.identity, pixmap);
       try {
         if (isMask) device.fillImageMask(image, toPixels, mu.ColorSpace.DeviceGray, [0], 1);
-        else device.fillImage(image, toPixels, 1);
+        else {
+          // The engine leaves the mask of a picture to whoever draws it.
+          if (mask !== null) device.clipImageMask(mask, toPixels);
+          device.fillImage(image, toPixels, 1);
+          if (mask !== null) device.popClip();
+        }
         device.close();
       } finally {
         device.destroy();
@@ -83,6 +89,7 @@ export class PictureStore {
       // A picture that is broken in the file is broken on the page as well.
       return undefined;
     } finally {
+      mask?.destroy();
       pixmap.destroy();
     }
   }
@@ -102,7 +109,9 @@ function dotsPerPoint(image: mupdf.Image, [a, b, c, d]: mupdf.Matrix): [number, 
 }
 
 function isEmpty(pixmap: mupdf.Pixmap): boolean {
-  const [pixels, by] = [pixmap.getPixels(), pixmap.getNumberOfComponents() + pixmap.getAlpha()];
+  // The components have the cover among them.
+  const by = pixmap.getNumberOfComponents();
+  const pixels = pixmap.getPixels();
   for (let at = by - 1; at < pixels.length; at += by) if (pixels[at] !== 0) return false;
   return true;
 }

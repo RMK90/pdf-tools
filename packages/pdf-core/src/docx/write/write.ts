@@ -12,50 +12,30 @@ import type {
 import { flowOf, type Part, type Placed } from './flow.ts';
 import { Lists } from './lists.ts';
 import { halfPoints, looksOf, type Look, type Looks } from './looks.ts';
-import { blobOf } from '../../blob.ts';
+import { asFile, contentTypes, documentXml, inMemory, relations, settingsXml } from './package.ts';
 import { Pictures, sideOf } from './pictures.ts';
 import { segmentsXml, type Segment } from './runs.ts';
 import { stylesXml } from './styles.ts';
 import {
-  HEAD,
   mark,
   paragraphProperties,
   runProperties,
   twips,
-  WORD,
   type ParagraphProperties,
 } from './xml.ts';
 import { zipPieces, type ShelvedBytes } from './zip.ts';
 
-const OFFICE = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
-const PACKAGE = 'http://schemas.openxmlformats.org/package/2006';
-const PART = 'application/vnd.openxmlformats-officedocument.wordprocessingml';
 /** Word opens no page that is wider or higher than 22 inches. */
 const LARGEST = 1584;
 /** Between two columns. */
 const GAP = 24;
 
 /** A Word file from the blocks of a document. What it does and does not keep: docs/tools/docx.md. */
-export function writeDocx(document: DocumentBlocks): Uint8Array {
-  // Without a shelf, every piece is bytes.
-  const pieces = piecesOf(document).filter((piece) => piece instanceof Uint8Array);
-  const bytes = new Uint8Array(pieces.reduce((sum, { length }) => sum + length, 0));
-  let at = 0;
-  for (const piece of pieces) {
-    bytes.set(piece, at);
-    at += piece.length;
-  }
-  return bytes;
-}
+export const writeDocx = (document: DocumentBlocks): Uint8Array => inMemory(piecesOf(document));
 
 /** The same as a file, with pictures from the shelf, which are then in memory at no time. */
 export const writeDocxFile = (document: DocumentBlocks, shelf: PictureShelf): Blob =>
-  new Blob(
-    // Each piece by itself, since WebKit takes large blobs over on the thread of the page.
-    piecesOf(document, shelf).map((piece) => (piece instanceof Blob ? piece : blobOf(piece, ''))),
-    { type: DOCX },
-  );
-export const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  asFile(piecesOf(document, shelf));
 
 /** Pictures by their number in the document. */
 export type PictureShelf = ReadonlyMap<number, ShelvedBytes>;
@@ -67,9 +47,14 @@ function piecesOf(document: DocumentBlocks, shelf: PictureShelf = new Map()) {
   const numbering = writer.lists.xml();
   const pictures = writer.pictures.parts();
   const parts = {
-    '[Content_Types].xml': contentTypes(numbering !== undefined),
+    '[Content_Types].xml': contentTypes([
+      'document',
+      'styles',
+      'settings',
+      ...(numbering === undefined ? [] : ['numbering']),
+    ]),
     '_rels/.rels': relations([['document', 'officeDocument', 'word/document.xml']]),
-    'word/document.xml': `${HEAD}<w:document xmlns:w="${WORD}" xmlns:r="${OFFICE}" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${body}</w:body></w:document>`,
+    'word/document.xml': documentXml(body),
     'word/_rels/document.xml.rels': relations([
       ['styles', 'styles', 'styles.xml'],
       ['settings', 'settings', 'settings.xml'],
@@ -77,7 +62,7 @@ function piecesOf(document: DocumentBlocks, shelf: PictureShelf = new Map()) {
       ...pictures.map(({ link, file }) => [link, 'image', file] as const),
     ]),
     'word/styles.xml': stylesXml(looks),
-    'word/settings.xml': SETTINGS,
+    'word/settings.xml': settingsXml(),
     ...(numbering === undefined ? {} : { 'word/numbering.xml': numbering }),
   };
   return zipPieces([
@@ -87,34 +72,6 @@ function piecesOf(document: DocumentBlocks, shelf: PictureShelf = new Map()) {
       packed: shelf.get(number) ?? bytes,
     })),
   ]);
-}
-
-/** Without this, Word opens the file as one of 2007 and says "Compatibility Mode". */
-const SETTINGS = `${HEAD}<w:settings xmlns:w="${WORD}">${mark('defaultTabStop', 720)}<w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>`;
-
-const relations = (all: readonly (readonly [string, string, string])[]) =>
-  `${HEAD}<Relationships xmlns="${PACKAGE}/relationships">${all
-    .map(
-      ([id, type, target]) =>
-        `<Relationship Id="${id}" Type="${OFFICE}/${type}" Target="${target}"/>`,
-    )
-    .join('')}</Relationships>`;
-
-function contentTypes(hasNumbering: boolean): string {
-  const ending = (name: string, type: string) =>
-    `<Default Extension="${name}" ContentType="${type}"/>`;
-  const part = (name: string, type: string) =>
-    `<Override PartName="/word/${name}.xml" ContentType="${PART}.${type}+xml"/>`;
-  return `${HEAD}<Types xmlns="${PACKAGE}/content-types">${[
-    ending('rels', 'application/vnd.openxmlformats-package.relationships+xml'),
-    ending('xml', 'application/xml'),
-    ending('png', 'image/png'),
-    ending('jpeg', 'image/jpeg'),
-    part('document', 'document.main'),
-    part('styles', 'styles'),
-    part('settings', 'settings'),
-    hasNumbering ? part('numbering', 'numbering') : '',
-  ].join('')}</Types>`;
 }
 
 /** What surrounds a block: how much room it has, and what the paragraph that is written next must carry. */

@@ -1,5 +1,6 @@
 import type { LeftOut } from '@pdf-tools/reading';
 import { strFromU8 } from 'fflate';
+import { aroundPages, type Around } from './around.ts';
 import { readPagesIn, type ReadParagraph } from './pages.ts';
 import { plain } from './plain.ts';
 import { faultsIn, tablesInDocument, type PagePieces } from './tables.ts';
@@ -44,12 +45,13 @@ export const checkDocxFile = async (
 function differencesIn(files: XmlFiles, pages: readonly PageToCheck[]): PageDifference[] {
   const read = readPagesIn(files);
   const tables = tablesInDocument(strFromU8(files['word/document.xml'] ?? new Uint8Array()));
+  const around = aroundPages(files);
   return pages.flatMap((given, page) => {
     const own = tables.get(page) ?? [];
     const paragraphs = read.get(page) ?? [];
     const labels = paragraphs.flatMap(({ label }) => label?.text ?? []);
     const found = {
-      ...compare(given, paragraphs),
+      ...compare(given, [...paragraphs, ...asParagraphs(around.get(page))]),
       tables: given.pieces === undefined ? 0 : sumOf(faultsIn(own, given.pieces, labels)),
     };
     return sumOf(found) === 0 ? [] : [{ page, ...found }];
@@ -58,6 +60,15 @@ function differencesIn(files: XmlFiles, pages: readonly PageToCheck[]): PageDiff
 
 const sumOf = (counts: object): number =>
   Object.values(counts).reduce<number>((sum, count) => sum + Number(count), 0);
+
+/** The number of a page is one that Word counts, as that of an item. */
+const asParagraphs = (around: Around | undefined): ReadParagraph[] =>
+  around === undefined
+    ? []
+    : [
+        { text: around.text },
+        ...around.numbers.map((text) => ({ text: '', label: { text, isNumber: true } })),
+      ];
 
 export class Tally {
   readonly #counts = new Map<string, number>();

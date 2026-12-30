@@ -156,6 +156,27 @@ test('refuses the reader of scans on the public site, and every sentence about i
   );
 });
 
+test('refuses an option on the public site that only staging may have, its code and its texts', () => {
+  const production = loadSiteConfig(exampleProduction);
+  const { options, page } = toolContent['pdf-to-word']?.labels.pt.more ?? {};
+  const problem = (name: string) => `${name} has an option that is not published yet`;
+  const files = new Map([
+    ['assets/words.js', JSON.stringify(options)],
+    ['pt/pdf-para-word/index.html', page?.intro ?? '-'],
+    ['assets/worker.js', '`<w:trHeight w:val="${height}"/>`'],
+    ['assets/other.js', '`<w:tr>`'],
+  ]);
+  const found = (config: SiteConfig, all = tools) =>
+    checkBuild('tool', files, config, all).filter((one) => one.endsWith(problem('')));
+  expect(found(production)).toEqual(
+    ['assets/words.js', 'pt/pdf-para-word/index.html', 'assets/worker.js'].map(problem),
+  );
+  expect(found(config)).toEqual([]);
+  // Once it is public, all of it belongs there.
+  const opened = tools.map((tool) => ({ ...tool, waitingOptions: [] }));
+  expect(found(production, opened)).toEqual([]);
+});
+
 test('accepts complete builds', () => {
   expect(check('shell', shell())).toEqual([]);
   expect(check('tool', tool())).toEqual([]);

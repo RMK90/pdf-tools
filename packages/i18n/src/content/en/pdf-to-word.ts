@@ -1,4 +1,28 @@
-import type { LocalContent } from '../types.ts';
+import type { LocalContent, Question } from '../types.ts';
+
+/** Answers that are true with the layout and without it. */
+const scanned: Question = {
+  question: 'Can I convert a scanned PDF?',
+  answer:
+    'Not on its own. A scan is a photo of a page, so it has no text to edit. You see which pages are scans before you start.',
+  next: { text: 'If your PDF is a scan, use {page}.', tool: 'pdf-to-word/scan' },
+};
+const further: Question = {
+  question: 'Does it convert an Arabic PDF to Word?',
+  answer:
+    'Yes. Arabic paragraphs, lists and tables run from right to left. Letters that copy wrong from the PDF are repaired first, where its fonts say what they are.',
+};
+const last: Question = {
+  question: 'Can I turn a PDF into Word for free and offline?',
+  answer:
+    'Yes. Nothing is uploaded: the PDF is converted to Word on your device, free, and that works offline once the file is open.',
+};
+const limits = [
+  'Links and comments are left out. The words of a link stay.',
+  'Charts drawn with lines are left out. Only their words come along.',
+  'If your PDF opens with a password, the Word file opens without one.',
+  'The text is compared with the PDF, but not its order. Check names, numbers and tables yourself.',
+];
 
 export const pdfToWord: LocalContent = {
   page: {
@@ -19,34 +43,18 @@ export const pdfToWord: LocalContent = {
         answer:
           'Not quite. You get text to edit, so fonts change, and lines and pages break in other places. Keep the PDF if the layout matters.',
       },
-      {
-        question: 'Can I convert a scanned PDF?',
-        answer:
-          'Not on its own. A scan is a photo of a page, so it has no text to edit. You see which pages are scans before you start.',
-        next: { text: 'If your PDF is a scan, use {page}.', tool: 'pdf-to-word/scan' },
-      },
+      scanned,
       {
         question: 'What happens to tables?',
         answer:
           'A table with lines around its cells becomes a Word table. Others often become lines of text with tabs between the cells, and you see on which pages.',
       },
-      {
-        question: 'Does it convert an Arabic PDF to Word?',
-        answer:
-          'Yes. Arabic paragraphs, lists and tables run from right to left. Letters that copy wrong from the PDF are repaired first, where its fonts say what they are.',
-      },
-      {
-        question: 'Can I turn a PDF into Word for free and offline?',
-        answer:
-          'Yes. Nothing is uploaded: the PDF is converted to Word on your device, free, and that works offline once the file is open.',
-      },
+      further,
+      last,
     ],
     goodToKnow: [
       'Headers, footers and page numbers are left out. You can add them again in Word.',
-      'Links and comments are left out. The words of a link stay.',
-      'Charts drawn with lines are left out. Only their words come along.',
-      'If your PDF opens with a password, the Word file opens without one.',
-      'The text is compared with the PDF, but not its order. Check names, numbers and tables yourself.',
+      ...limits,
     ],
   },
   name: 'PDF to Word',
@@ -79,9 +87,60 @@ export const pdfToWord: LocalContent = {
       flattenFirst: 'To keep the answers, first make them part of the page:',
       compared: 'The text of the Word file was compared with the PDF, page by page.',
       same: 'No page differs.',
+      sameBut: 'Apart from what is named below, no page differs.',
+      headers: 'Lines that repeat at the top or foot of pages, such as headers and page numbers.',
+      margins: 'Text at an angle, such as a watermark or a note in the margin.',
       differs: 'The text differs from the PDF. Compare these pages.',
       tables: 'Tables that became lines of text with tabs.',
       shown: 'The page you see here is from your PDF.',
+    },
+    more: {
+      option: 'result',
+      options: {
+        result: {
+          label: 'In the Word file',
+          choices: { layout: 'Keep the layout', text: 'Text only' },
+          hints: {
+            layout:
+              'Fonts, tables, images, headers and footers stay where they are. You can edit all of it.',
+            text: 'Running text with headings, lists and tables. Easier to rewrite. Lines and pages break in other places.',
+          },
+        },
+      },
+      says: {
+        layout:
+          'Fonts that your computer does not have are replaced, and long edits push what follows further down.',
+      },
+      page: {
+        description:
+          'Convert a PDF to a Word file you can edit and keep its layout: fonts, tables, headers and footers. Works with Arabic. Free, and nothing is uploaded.',
+        intro:
+          "Turn a PDF into a Word file (.docx) you can edit. Keep the layout, with tables, images, headers and footers, or take the text only. Before you start, you see what Word can't take over.",
+        howTo: [
+          'Choose a PDF and see what the Word file will leave out.',
+          'Keep the layout or take the text only, then click Convert to Word.',
+          'Compare the pages that the tool names, then download.',
+        ],
+        faq: [
+          {
+            question: 'Will the Word file look like my PDF?',
+            answer:
+              'Much like it for letters and reports. Forms, magazines and crowded pages differ more, and can need work by hand. Fonts that your computer does not have are replaced, so some lines end elsewhere.',
+          },
+          {
+            question: 'When is “Text only” the better choice?',
+            answer:
+              'When you want to rewrite the text or paste it elsewhere. You get headings, lists, tables and images, but lines and pages break in other places.',
+          },
+          scanned,
+          further,
+          last,
+        ],
+        goodToKnow: [
+          '“Text only” leaves out headers, footers and page numbers, and says on which pages.',
+          ...limits,
+        ],
+      },
     },
     scans: {
       pages: 'For scans',
