@@ -73,4 +73,6 @@ test('a surer reading that loses digits does not come in', () => {
   const page = [read(0, ['كتاب', 38], ['6,150', 93])];
   expect(withSurer(page, box, [read(0, ['كتاب', 95], ['50', 93], ['1', 93])])).toBe(page);
   expect(withSurer(page, box, [read(0, ['كتاب', 95], ['6,150', 93])])).not.toBe(page);
+  // Nor one with as many digits, and another number.
+  expect(withSurer(page, box, [read(0, ['كتاب', 95], ['1,150', 93], ['5', 93])])).toBe(page);
 });

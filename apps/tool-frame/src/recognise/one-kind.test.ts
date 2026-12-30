@@ -2,14 +2,14 @@ import { expect, test } from 'vitest';
 import { withOneKind } from './one-kind.ts';
 import type { RawLine } from './tesseract.ts';
 
-const read = (text: string, isLtr = false) =>
+const read = (text: string, confidence = 70, isLtr = false) =>
   withOneKind([
     {
       isLtr,
       baseline: { x0: 0, y0: 40, x1: 400, y1: 40 },
       words: text
         .split(' ')
-        .map((word) => ({ text: word, confidence: 90, bbox: { x0: 0, y0: 0, x1: 40, y1: 40 } })),
+        .map((word) => ({ text: word, confidence, bbox: { x0: 0, y0: 0, x1: 40, y1: 40 } })),
     } satisfies RawLine,
   ])
     .flatMap(({ words }) => words.map((word) => word.text))
@@ -29,4 +29,13 @@ test('a page with both kinds keeps both, and Latin words keep theirs', () => {
   expect(read(both)).toBe(both);
   const latin = 'COVID-19 و ١٩٦٧ و ٢٣ و ٦٨ و ٤٥';
   expect(read(latin)).toBe(latin);
+});
+
+test('a number beside a Latin word, or one of several digits that is sure, was read right', () => {
+  const page = '١٩٦٧ و ٢٣ و ٦٨ و ٤٥ و ٣٢';
+  for (const words of ['ISO 9001', 'Windows 11', '1 Finance'])
+    expect(read(`${words} و ${page}`)).toBe(`${words} و ${page}`);
+  expect(read(`رقم 65 و ${page}`, 96)).toBe(`رقم 65 و ${page}`);
+  // One digit alone says little, however sure it is.
+  expect(read(`المادة 7 و ${page}`, 96)).toBe(`المادة ٧ و ${page}`);
 });

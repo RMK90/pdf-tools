@@ -74,6 +74,9 @@ export function leftOut(all: readonly FoundLine[], lines: readonly FoundLine[]):
 const middle = (box: Box) => (box[1] + box[3]) / 2;
 const meets = (a: Box, b: Box) => a[0] < b[2] && a[2] > b[0];
 
+/** From 0 to 100. A number that the engine is so sure of must be in a second reading too. */
+const SURE_NUMBER = 85;
+
 /** How many lines are read again at most because the engine doubts them, and from which doubt on. */
 const [MOST_DOUBTED, DOUBTED] = [8, 80];
 
@@ -110,7 +113,8 @@ export function withSurer(
       ? after.letters > 1 && after.sure >= SURE
       : after.sure > before.sure + SURER &&
         after.letters >= 0.6 * before.letters &&
-        digitsIn(second) >= digitsIn(first);
+        digitsIn(second) >= digitsIn(first) &&
+        sureNumbers(first).every((number) => numbersIn(second).has(number));
   if (!isBetter) return lines;
   const at = lines.findIndex(({ words }) => words.some(isHere));
   const isBelow = ({ baseline }: RawLine) => baseline.y0 > box[3];
@@ -125,6 +129,15 @@ export function withSurer(
 
 const digitsIn = (words: readonly RawWord[]) =>
   words.reduce((sum, { text }) => sum + (text.match(/\p{Nd}/gu)?.length ?? 0), 0);
+
+/** Without the signs beside them, which the engine reads one way or the other. */
+const numberIn = ({ text }: RawWord) => /\p{Nd}(?:.*\p{Nd})?/u.exec(text)?.[0] ?? '';
+const numbersIn = (words: readonly RawWord[]) => new Set(words.map(numberIn));
+const sureNumbers = (words: readonly RawWord[]) =>
+  words
+    .filter(({ confidence }) => confidence >= SURE_NUMBER)
+    .map(numberIn)
+    .filter((number) => number !== '');
 
 /** Longer words say more of how sure a line is. */
 function weighed(words: readonly RawWord[]): { readonly letters: number; readonly sure: number } {
