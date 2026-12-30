@@ -68,8 +68,9 @@ export function withNumbersReadAgain(
       const wide = digit && second.shape / digit;
       if (text !== undefined && isBetter(word.text, text, second.confidence, wide))
         return [{ ...word, text, confidence: second.confidence }];
-      // A gap is better than the last digit of a number alone.
-      return wide !== undefined && wide > TOO_WIDE * digitsWide(word.text) ? [] : [word];
+      // A gap is better than the last digit of a number alone. A colon may stand apart from its number.
+      const hasLost = wide !== undefined && wide > TOO_WIDE * digitsWide(word.text);
+      return hasLost && !typedText(word.text).endsWith(':') ? [] : [word];
     }),
   }));
   return withItsCommas(numbered);

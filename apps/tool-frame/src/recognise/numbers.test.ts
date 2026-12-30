@@ -102,6 +102,8 @@ describe('withNumbersReadAgain', () => {
       // The number is as wide as it should be, or a little wider.
       expect(read('5', 12, '', 0)).toEqual(['5']);
       expect(read('45', 32, '', 0)).toEqual(['45']);
+      // A colon stands apart from its number: "2 :".
+      expect(read('2:', 30, '', 0)).toEqual(['2:']);
     });
     test('a digit too many goes, if the shorter number fits its width', () => {
       expect(read('1126', 30, '116', 77)).toEqual(['116']);
