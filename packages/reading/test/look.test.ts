@@ -311,6 +311,27 @@ describe('tags', () => {
     expect(document.pages[0]?.source).toBe('places');
   });
 
+  test('that go down the page three times side by side are columns, as in an index', () => {
+    // Its entries reach so far that no room is left all the way down, which is what the places go by.
+    const column = (from: number) =>
+      Array.from({ length: 9 }, (_, at) =>
+        line(at % 3 === 1 ? 'aaaa bbbb cccc' : 'aaaa 12', 230 + at * 12, from),
+      );
+    const title = line('dddd eeee ffff gggg hhhh iiii jjjj kkkk llll', 200);
+    const wide = line('mmmm nnnn oooo pppp qqqq rrrr ssss tttt uuuu', 360);
+    const columns = [0, 142, 284].map(column);
+    const tags = tag(
+      'Document',
+      ...[title, ...columns.flat(), wide].map((letters) => tag('P', place(letters))),
+    );
+    const letters = [...title, ...columns.flat(2), ...wide];
+    const [own] = read(page(letters, [], { tags })).pages;
+    expect(own?.source).toBe('tags');
+    expect(own?.sections.map((section) => section.columns)).toEqual([1, 3, 1]);
+    expect(own?.sections[1]?.places?.map(([left]) => left)).toEqual([0, 142, 284]);
+    expect(own?.sections.map(({ blocks }) => blocks.length)).toEqual([1, 27, 1]);
+  });
+
   test('are used where they stand below each other', () => {
     const [one, other] = [body(200), body(300)];
     const tags = tag('Document', tag('P', place(one)), tag('H2', place(other)));
