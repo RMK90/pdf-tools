@@ -83,3 +83,7 @@ function toField(name: string, property: JsonProperty): OptionField {
     `The options panel cannot show option "${name}". It needs a default, and must be a choice, a switch, a colour, or a number or text with limits`,
   );
 }
+
+/** The names of the options that a tool has in this build, for the texts that belong to one. */
+export const optionNames = ({ options }: { readonly options: z.ZodType }): readonly string[] =>
+  optionFields(options).map(({ name }) => name);

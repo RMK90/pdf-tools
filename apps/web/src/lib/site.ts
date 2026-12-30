@@ -12,6 +12,7 @@ import {
   legalContent,
   legalContentWithAds,
   locales,
+  pageFor,
   statedPrivacyFacts,
   statedPrivacyFactsWithAds,
   toolContent,
@@ -28,6 +29,7 @@ import {
   buildPages,
   countriesInList,
   guides,
+  optionNames,
   publishedGuides,
   publishedTools,
   tools as allTools,
@@ -151,8 +153,10 @@ export function contentOf(page: Page): PageContent {
   if (isGuideList === true && hasGuides(locale)) return headOnly(guideWords[locale]);
   if (tablesOf !== undefined) return withSizes(idPhotoWords[locale].page, locale);
   const content = toolContent[tool?.id ?? ''];
-  const text = variant ? content?.variants[variant.id] : content?.page;
-  const own = text?.[locale];
+  const main = content?.page[locale];
+  const own = variant
+    ? content?.variants[variant.id]?.[locale]
+    : main && tool && pageFor(main, content.labels[locale], optionNames(tool));
   if (own === undefined) throw new Error(`No content for page "${id}"`);
   if (variant?.idPhoto !== undefined) return withSizes(withCount(own), locale);
   // An answer leads on only to a tool, or a page of one, that this build has.
@@ -301,11 +305,13 @@ export function relatedPages({ tool, locale }: Page): Page[] {
 }
 
 /** The group whose colours a page has: that of its tool, or of the tool that its tables serve. */
-export function groupOf({ tool, tablesOf }: Page): ToolGroup | undefined {
-  const own =
-    tool ??
-    tools.find(({ variants = [] }) => tablesOf !== undefined && variants.includes(tablesOf));
-  return own?.group;
+export const groupOf = (page: Page): ToolGroup | undefined => toolOf(page)?.group;
+
+/** The tool of a page, or the one that its tables serve. */
+export function toolOf({ tool, tablesOf }: Page): ToolDefinition | undefined {
+  return (
+    tool ?? tools.find(({ variants = [] }) => tablesOf !== undefined && variants.includes(tablesOf))
+  );
 }
 
 function toLocale(value: string): Locale {

@@ -1,5 +1,12 @@
-import { locales, type Locale, type ToolContent, type ToolLabels } from '@pdf-tools/i18n';
-import { optionFields, type OptionField } from './fields.ts';
+import {
+  labelsFor,
+  locales,
+  type Locale,
+  type ToolContent,
+  type ToolLabels,
+} from '@pdf-tools/i18n';
+import { optionFields, optionNames, type OptionField } from './fields.ts';
+import { iconOf, type ToolIcon } from './icons.ts';
 import type { IdPhotoStart, ToolDefinition, VariantDefinition } from './types.ts';
 
 /** What the tool frame knows about a tool. Plain data, written into its script by the build. */
@@ -14,6 +21,8 @@ export interface FrameTool extends Pick<
   readonly idPhotos?: Readonly<Record<string, IdPhotoStart & { readonly next: readonly string[] }>>;
   /** The pages that read scans, by variant id. With one, every page of the tool can. */
   readonly scans?: readonly string[];
+  /** Of a tool that another one leads to, for the button that does. */
+  readonly icon?: ToolIcon;
 }
 
 /** Option values as an exact-need page sets them. Checked against the schema by the registry. */
@@ -32,6 +41,12 @@ export function frameTools(
   tools: readonly ToolDefinition[],
   siteLocales: readonly Locale[],
 ): FrameTool[] {
+  const following = new Set(
+    tools.flatMap(({ next, variants = [] }) => [
+      ...next,
+      ...variants.flatMap((variant) => variant.next ?? []),
+    ]),
+  );
   return tools
     .filter((tool) => tool.tier === 1)
     .map(
@@ -79,6 +94,7 @@ export function frameTools(
         ...(readsScans(variants)
           ? { scans: variants.filter(isForScans).map((one) => one.id) }
           : {}),
+        ...(following.has(id) ? { icon: iconOf(id) } : {}),
       }),
     );
 }
@@ -124,12 +140,13 @@ export function frameTexts(
   return Object.fromEntries(
     tools
       .filter(({ tier, id }) => tier === 1 && (content[id]?.only?.includes(locale) ?? true))
-      .map(({ id, variants, before = [] }) => {
+      .map((tool) => {
+        const { id, variants, before = [] } = tool;
         const text = content[id];
         if (text === undefined) throw new Error(`No content for tool "${id}"`);
         const { h1, description } = text.page[locale];
         const { name } = text;
-        const { scans, ...labels } = text.labels[locale];
+        const { scans, ...labels } = labelsFor(text.labels[locale], optionNames(tool));
         const hasReader = readsScans(variants) || before.some((other) => readers.has(other));
         const all = scans !== undefined && hasReader ? { ...labels, scans } : labels;
         return [id, { h1, name: name[locale], description, labels: all }];

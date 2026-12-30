@@ -215,6 +215,13 @@ const wordsIn = (text: string): string[] =>
     })
     .filter((word) => word !== '');
 
+/** "Sub" and "District" of "Sub-District", which can stand in two lines of the page. */
+const partsOfWords = (text: string): string[] =>
+  plain(text)
+    .split(/\s+/)
+    .filter((word) => /\p{L}[-\u2010]\p{L}/u.test(word))
+    .flatMap((word) => wordsIn(word.replace(/[-\u2010]/gu, ' ')));
+
 const inOneOrder = (signs: string): string => Array.from(signs).sort().join('');
 
 /** In words: a longer text is known by its words. */
@@ -364,7 +371,8 @@ export function faultyPlaces(
   /** What the cells of all tables have, less what was found on the page. */
   const words = new Map<string, number>();
   for (const text of [...tables.flatMap(({ cells }) => cells.map((cell) => cell.text)), ...labels])
-    for (const word of wordsIn(text)) words.set(word, (words.get(word) ?? 0) + 1);
+    for (const word of [...wordsIn(text), ...partsOfWords(text)])
+      words.set(word, (words.get(word) ?? 0) + 1);
   const take = (word: string): boolean => {
     const left = words.get(word) ?? 0;
     if (left > 0) words.set(word, left - 1);

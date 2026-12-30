@@ -29,6 +29,8 @@ export interface GuideText {
     readonly rows: readonly (readonly [name: string, count: string])[];
   };
   readonly sections: readonly GuideSection[];
+  /** On the page of a tool that leads here, with "{page}" for this guide. */
+  readonly fromTool: string;
 }
 
 /** The words around the guides. */
@@ -41,6 +43,4 @@ export interface GuideWords {
   readonly intro: string;
   /** With "{date}". */
   readonly checked: string;
-  /** On the page of a tool, with "{page}" for the guide. */
-  readonly fromTool: string;
 }

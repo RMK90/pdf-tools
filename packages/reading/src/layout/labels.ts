@@ -1,5 +1,5 @@
 import type { ItemNumber } from '../blocks.ts';
-import { firstWord, isInk, textIn, type Line } from './lines.ts';
+import { firstWord, isInk, lettersIn, lineOf, styleOf, textIn, type Line } from './lines.ts';
 
 /** "1.", "a)", "(٣)", "14-2": what begins an item. In Arabic lines, the dash or the dot may stand first. */
 const LABEL =
@@ -11,6 +11,31 @@ export function labelOf(line: Line): string | undefined {
   const ink = line.cells.reduce((sum, { letters }) => sum + letters.filter(isInk).length, 0);
   const text = textIn(word);
   return ink > word.length && LABEL.test(text) ? text : undefined;
+}
+
+/** The small "o" that Word draws before an item of a list in a list. In the font of the text it is a word. */
+export function signOf(line: Line): string | undefined {
+  const word = firstWord(line);
+  const [sign] = word;
+  if (sign === undefined || word.length !== 1 || sign.text !== 'o') return undefined;
+  const fontOf = (one: typeof sign) => styleOf(one).look?.font;
+  const next = lettersIn(line).find((one) => isInk(one) && one !== sign);
+  return next === undefined || fontOf(next) === fontOf(sign) ? undefined : sign.text;
+}
+
+const SIGN = /^[•●○◦▪■❖➢➤✓\uE000-\uF8FF]$/u;
+
+/**
+ * A sign so small that it became a line of its own goes back to the line it stands before. Undefined if there
+ * is none. A dash or a letter is no such sign, since it can belong to the text.
+ */
+export function withItsSign([sign, text, ...rest]: readonly Line[]): Line[] | undefined {
+  if (sign === undefined || text === undefined) return undefined;
+  const [one, more] = lettersIn(sign).filter(isInk);
+  if (one === undefined || more !== undefined || !SIGN.test(one.text)) return undefined;
+  const isHere = Math.abs(sign.baseline - text.baseline) < text.size * 0.7;
+  if (!isHere) return undefined;
+  return [lineOf([...sign.cells, ...text.cells], text.isRtl), ...rest];
 }
 
 /** ".1" of an Arabic line is "1." and a dot of a font of its own is a dot. */

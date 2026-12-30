@@ -307,7 +307,11 @@ export interface ScanReport extends ScanPages, ScanText {
 /** There is no copy: every page had text, nothing was found, or it did not pass its own check. */
 export type ScanAnswer = { readonly type: 'scan' } & (
   | { readonly outcome: 'has-text' }
-  | ({ readonly outcome: 'no-words' } & ScanPages)
+  | ({
+      readonly outcome: 'no-words';
+      /** What a page looks like that gave nothing. Missing where nothing on them says why. */
+      readonly reason?: 'turned' | 'other-letters';
+    } & ScanPages)
   | ({
       readonly outcome: 'refused';
       /** Counted from 0, if it is one page. */
@@ -438,6 +442,11 @@ export interface MadeWord extends WordPages {
   readonly outcome: 'done';
   /** Tables that became text. */
   readonly tables: readonly number[];
+  /** It has the pages of the PDF, and not its text alone. */
+  readonly keepsLayout?: true;
+  /** With lines at the top or foot that repeat, and with text at an angle. Neither is in the file. */
+  readonly headers: readonly number[];
+  readonly margins: readonly number[];
   /** By the check of the finished file. */
   readonly differs: readonly number[];
   /** Undefined if no page had to be read. */

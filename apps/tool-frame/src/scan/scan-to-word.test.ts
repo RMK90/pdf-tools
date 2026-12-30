@@ -5,8 +5,12 @@ import type { Recogniser } from '../recognise/index.ts';
 import type { Signals, Task } from '../workspace.ts';
 import { scanToWord } from './scan-to-word.ts';
 
-const page = (number: number, lines = 1, unread = 0) =>
-  ({ page: number, unread, lines: Array.from({ length: lines }) }) as unknown as RecognisedPage;
+const page = (number: number, lines = 1, unread = 0, confidence = 0.9) =>
+  ({
+    page: number,
+    unread,
+    lines: Array.from({ length: lines }, () => ({ words: [{ text: 'one', confidence }] })),
+  }) as unknown as RecognisedPage;
 
 const file = new Blob(['PK']);
 const made = (change: Partial<Extract<WordFile, { outcome: 'done' }>> = {}): WordFile => ({
@@ -16,6 +20,8 @@ const made = (change: Partial<Extract<WordFile, { outcome: 'done' }>> = {}): Wor
   forms: [],
   unreadable: [],
   tables: [],
+  headers: [],
+  margins: [],
   differs: [],
   ...change,
 });
@@ -78,6 +84,8 @@ test('reads the pages without text, and says what became of each', async () => {
       forms: [],
       unreadable: [],
       tables: [1],
+      headers: [],
+      margins: [],
       differs: [1],
       reading: {
         languages: ['ar', 'en'],
@@ -92,6 +100,12 @@ test('reads the pages without text, and says what became of each', async () => {
   const given = toWord.mock.calls[0]?.[1] as RecognisedPage[];
   expect(given.map((one) => one.page)).toEqual([0, 2, 4]);
   expect(onProgress).toHaveBeenCalledWith(0, { done: 0, total: 3 });
+});
+
+test('a page of which the engine doubts every word is named, and is converted', async () => {
+  expect(await work(reads(page(0, 1, 0, 0.45)))).toMatchObject({
+    report: { reading: { read: [0], unread: [0] } },
+  });
 });
 
 test('a file with text on every page is converted as always', async () => {

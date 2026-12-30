@@ -1,7 +1,8 @@
 import { clustersOf, type Cluster } from './clusters.ts';
 import { bestCut, sidesOf } from './columns.ts';
 import type { Box, Letter } from './letter.ts';
-import { isMostlyRtl, isRtlLine, rowsOf, type Row } from './lines.ts';
+import { rowsOf } from './layout/spaces.ts';
+import { isMostlyRtl, isRtlLine, type Row } from './lines.ts';
 import { inReadingOrder, isInNumber, withBracketsMeant, type OrderedPart } from './order.ts';
 import { withInitials } from './initials.ts';
 import { asArabic, evidenceIn, isArabic } from './script.ts';
@@ -9,6 +10,7 @@ import { asArabic, evidenceIn, isArabic } from './script.ts';
 export type { Box, Letter } from './letter.ts';
 export * from './blocks.ts';
 export * from './layout/index.ts';
+export { layoutReader, type LayoutReader } from './layout/layout-reader.ts';
 export type { Direction } from './direction.ts';
 export * from './recognised.ts';
 

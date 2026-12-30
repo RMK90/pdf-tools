@@ -541,6 +541,7 @@ The tool `repair-arabic` (S38). Public since S39, in English and Arabic only.
 | en | repair-arabic | `fix-arabic-text-pdf` | Fix Arabic text in a PDF - for copying and searching | Fix Arabic text that copies wrong from a PDF | copy arabic text from pdf, copying arabic text from pdf to word |
 | ar | repair-arabic | `حل-مشكلة-نسخ-النص-العربي-من-pdf` | حل مشكلة نسخ النص العربي من PDF - مجانًا بدون رفع | أصلح النص العربي في ملف PDF ليُنسخ ويُبحث فيه | حل مشكلة اللغة العربية في pdf، نسخ النص العربي من ملف pdf، النسخ من ملف pdf يطلع رموز، البحث في ملف pdf عربي |
 
+- The guide `arabic-text` (S42, on staging) is for people who ask why: مقلوبة، معكوس، متقطعة, backwards, gibberish. The tool keeps the phrases for having it done. The searches of each page: `docs/GUIDES.md`.
 - It never says that the text is right now, only how many letters were repaired. The first question says what it cannot repair.
 
 ## Text recognition
@@ -560,6 +561,7 @@ The tool `ocr` (S40), on staging only, in seven languages.
 - **Never said, in any language:** accurate, perfect, exact, every language, and handwriting as something it reads. `promises` and `byHand` in `apps/web/src/lib/writing-rules.ts` hold them. The first answer says what it cannot read: handwriting, old print, vowel marks, poor photos.
 - Never say that it reads the digits ٠ to ٩ reliably, and quote no share of them. One line in the tool says that they are often read wrong.
 - Nor that it reads Latin words in Arabic scans reliably. It may say that a few of them need no second language.
+- `ocr` never says that vowel marks are read right.
 
 ## PDF to Word
 
@@ -593,6 +595,7 @@ The page `scan` of `pdf-to-word` (S41), on staging only, until `ocr` is public.
 | it | pdf-to-word/scan | `pdf-scansionato-in-word` | PDF scansionato in Word modificabile gratis - con OCR | Convertire un PDF scansionato in Word | - |
 
 - It says that the text was read from images and must be checked, and never that it was read right.
+- PDF to Word never says identical, the same look, 100% or without errors. It says that fonts which are missing are replaced, and that long edits move what follows.
 
 ## PDF to Excel
 

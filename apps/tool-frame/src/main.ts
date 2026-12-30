@@ -220,7 +220,7 @@ function show(page: FrameTool, language: Language, own: Page): Workspace {
           tool,
           tools,
           workspace.results().map(({ type }) => type),
-        ).map(({ id }) => ({ id, name: textOf(language, id).name })),
+        ).map(({ id, icon }) => ({ id, name: textOf(language, id).name, ...(icon && { icon }) })),
       open: (id) => {
         goOn(workspace, id, language);
       },

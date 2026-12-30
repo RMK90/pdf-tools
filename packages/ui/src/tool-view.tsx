@@ -478,7 +478,11 @@ function ToolView({
           />
         );
       case 'word':
-        return <WordTool {...common} {...{ labels, before }} sight={state.word} scan={wordScan} />;
+        return (
+          <WordTool {...common} {...{ labels, before }} sight={state.word} scan={wordScan}>
+            {tool.fields.length > 0 ? panel : undefined}
+          </WordTool>
+        );
       case 'tables':
         return (
           excel !== undefined && (

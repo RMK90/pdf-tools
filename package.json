@@ -18,7 +18,7 @@
   "scripts": {
     "dev": "pnpm notices:build && pnpm --parallel --filter \"./apps/*\" dev",
     "build": "pnpm notices:build && pnpm --filter \"./apps/*\" build && node scripts/deploy/check.ts dist",
-    "lint": "eslint . && prettier --check . && node scripts/lint/check-direction.ts",
+    "lint": "eslint . --concurrency=2 && prettier --check . && node scripts/lint/check-direction.ts",
     "format": "prettier --write .",
     "typecheck": "tsc -p tsconfig.json && tsc -p e2e && tsc -p live && pnpm -r run typecheck",
     "test": "vitest run",

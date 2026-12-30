@@ -3,6 +3,7 @@ import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'n
 import path from 'node:path';
 import * as mupdf from 'mupdf';
 import { documentBlocks } from '../../../packages/pdf-core/src/blocks/index.ts';
+import { keepsLayout } from '../../../packages/pdf-core/src/blocks/layout.ts';
 import { drawnOnce as withoutSecond } from '../../../packages/pdf-core/src/text/drawn-twice.ts';
 import { planRepair, writeTables } from '../../../packages/pdf-core/src/repair-arabic/plan.ts';
 import { writeTable } from '../../../packages/pdf-core/src/repair-arabic/table.ts';
@@ -10,7 +11,9 @@ import { lettersOf } from '../../../packages/pdf-core/src/text/letters.ts';
 import {
   blocksProblems,
   textOfBlock,
+  textOfFurniture,
   type DocumentBlocks,
+  type Furniture,
   type Letter,
   type PageBlocks,
 } from '../../../packages/reading/src/index.ts';
@@ -21,19 +24,23 @@ import { publicFiles, spikeFiles } from './files.ts';
  * yardstick and "unseen.ts", and says whether it keeps to the contract and whether any letter of a page is
  * neither in a block nor left out by name. It prints numbers alone.
  *
- *   node scripts/spikes/word/reader.ts <folder to keep it in> [part of a name]
+ *   node scripts/spikes/word/reader.ts <folder to keep it in> [part of a name] [--layout]
+ *
+ * With "--layout" it reads how the pages look, too, and headers and footers count with their pages.
  */
 export interface Kept {
   readonly pages: readonly PageBlocks[];
   /** The same pages without the tags, of a file that has some. */
   readonly places?: readonly PageBlocks[];
   readonly problems: readonly string[];
+  /** With the layout: the headers and footers, by their number. */
+  readonly furniture?: readonly (readonly [number: number, own: Furniture])[];
   /** Letters and digits of each page, how many of them nothing has, and how many are there too often. */
   readonly letters: readonly (readonly [all: number, lost: number, added: number])[];
   readonly pictures: number;
 }
 
-const AT_A_TIME = Number(process.env.AT_A_TIME ?? 5);
+const AT_A_TIME = 4;
 const open = (file: string) => {
   const document = mupdf.Document.openDocument(readFileSync(file), 'application/pdf').asPDF();
   if (document === null) throw new Error('Not a PDF');
@@ -62,11 +69,14 @@ export function countLetters(text: string): Map<string, number> {
 const missing = (from: ReadonlyMap<string, number>, wanted: ReadonlyMap<string, number>) =>
   [...wanted].reduce((sum, [key, count]) => sum + Math.max(0, count - (from.get(key) ?? 0)), 0);
 
-const textOfPage = ({ sections, leftOut }: PageBlocks) =>
-  [
+const textOfPage = (page: PageBlocks, document: DocumentBlocks) => {
+  const { sections, leftOut } = page;
+  return [
     ...sections.flatMap(({ blocks }) => blocks.map(textOfBlock)),
     ...leftOut.map(({ text }) => text),
+    ...textOfFurniture(page, document).map(({ text }) => text),
   ].join('\n');
+};
 
 /** Some programs draw a letter twice, a little apart, to make it look bold. For the reader it is one. */
 export function drawnOnce(letters: readonly Letter[]): Letter[] {
@@ -87,7 +97,8 @@ export function drawnOnce(letters: readonly Letter[]): Letter[] {
   });
 }
 
-function lettersKept(file: string, { pages }: DocumentBlocks): Kept['letters'] {
+function lettersKept(file: string, read: DocumentBlocks): Kept['letters'] {
+  const { pages } = read;
   const document = open(file);
   repairInMemory(document);
   return pages.map((page, at) => {
@@ -99,14 +110,16 @@ function lettersKept(file: string, { pages }: DocumentBlocks): Kept['letters'] {
         .join(''),
     );
     loaded.destroy();
-    const given = countLetters(textOfPage(page));
+    const given = countLetters(textOfPage(page, read));
     const all = [...wanted.values()].reduce((sum, count) => sum + count, 0);
     return [all, missing(given, wanted), missing(wanted, given)] as const;
   });
 }
 
 if (process.argv[1] === import.meta.filename) {
-  const [folder = '', name = '', isOne] = process.argv.slice(2);
+  const isLayout = process.argv.includes('--layout');
+  const layout = isLayout ? { layout: keepsLayout } : {};
+  const [folder = '', name = '', isOne] = process.argv.slice(2).filter((one) => one !== '--layout');
   if (folder === '') throw new Error('Say where to keep it');
   mkdirSync(folder, { recursive: true });
   const made = path.join(spikeFiles, 'made');
@@ -122,7 +135,11 @@ if (process.argv[1] === import.meta.filename) {
       new Promise<void>((resolve) => {
         const child = spawn(
           process.execPath,
-          [import.meta.filename, folder, path.basename(file), 'one'],
+          [
+            import.meta.filename,
+            ...[folder, path.basename(file), 'one'],
+            ...(isLayout ? ['--layout'] : []),
+          ],
           { stdio: ['ignore', 'inherit', 'inherit'] },
         );
         child.on('close', () => {
@@ -136,17 +153,23 @@ if (process.argv[1] === import.meta.filename) {
     );
   } else {
     const file = files.find((own) => path.basename(own) === name) ?? '';
-    const read = documentBlocks(mupdf, () => open(file));
+    const read = documentBlocks(mupdf, () => open(file), undefined, layout);
     const letters = lettersKept(file, read);
     const problems = blocksProblems(read);
     const hasTags = read.pages.some(({ source }) => source === 'tags');
     const kept: Kept = {
       pages: read.pages,
       problems,
+      ...(read.furniture === undefined ? {} : { furniture: [...read.furniture] }),
       letters,
       pictures: read.pictures.size,
       ...(hasTags
-        ? { places: documentBlocks(mupdf, () => open(file), undefined, { usesTags: false }).pages }
+        ? {
+            places: documentBlocks(mupdf, () => open(file), undefined, {
+              usesTags: false,
+              ...layout,
+            }).pages,
+          }
         : {}),
     };
     writeFileSync(path.join(folder, `${name}.json`), JSON.stringify(kept));

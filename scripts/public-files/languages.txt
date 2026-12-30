@@ -1,0 +1,63 @@
+# Documents of public bodies in Spanish, Portuguese, French, German and Italian, for docs/studies/five-languages.md.
+# Fetched on 30 December 2026 by languages-fetch.ts into spike-files/languages/, which git ignores.
+# "text" has text of its own. "scan" is paper, with a text layer that an earlier recognition made.
+# language | kind | name | publisher | address
+
+es | text | es-boe-2007 | Boletín Oficial del Estado | https://www.boe.es/boe/dias/2007/02/03/pdfs/A05194-05225.pdf
+es | text | es-boe-convenio-2025 | Boletín Oficial del Estado | https://www.boe.es/boe/dias/2025/03/20/pdfs/BOE-A-2025-5587.pdf
+es | text | es-ine-ipc | Instituto Nacional de Estadística, España | https://www.ine.es/dyngs/Prensa/IPC1224.pdf
+es | text | es-dane2 | Departamento Administrativo Nacional de Estadística, Colombia | https://www.dane.gov.co/files/operaciones/IPC/dic2024/bol-IPC-dic2024.pdf
+es | text | es-indec | Instituto Nacional de Estadística y Censos, Argentina | https://www.indec.gob.ar/uploads/informesdeprensa/ipc_12_24109214519B.pdf
+es | text | es-inegi2 | Instituto Nacional de Estadística y Geografía, México | https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2025/inpc/inpc_2q2025_01.pdf
+es | scan | es-boe-1978 | Boletín Oficial del Estado | https://www.boe.es/boe/dias/1978/12/29/pdfs/A29313-29424.pdf
+es | scan | es-mapa-1974 | Ministerio de Agricultura, España | https://www.mapa.gob.es/ministerio/pags/Biblioteca/Revistas/pdf_AEA/1471-1974_4.pdf
+es | scan | es-eu-1968 | Publications Office of the European Union | http://publications.europa.eu/resource/cellar/5c4de932-dfc6-4d62-b9f3-9c763832d04a.0010.01/DOC_1
+
+pt | text | pt-ibge-cnt | Instituto Brasileiro de Geografia e Estatística | https://biblioteca.ibge.gov.br/visualizacao/periodicos/2121/cnt_2024_3tri.pdf
+pt | text | pt-ibge-pim | Instituto Brasileiro de Geografia e Estatística | https://biblioteca.ibge.gov.br/visualizacao/periodicos/228/pim_pfbr_2024_abr.pdf
+pt | text | pt-bcb | Banco Central do Brasil | https://www.bcb.gov.br/content/ri/relatorioinflacao/202412/ri202412p.pdf
+pt | text | pt-irs-2019 | Autoridade Tributária e Aduaneira, Portugal | https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/legislacao/diplomas_legislativos/Documents/Despacho_1056_2019.pdf
+pt | text | pt-irs-2024 | Autoridade Tributária e Aduaneira, Portugal | https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/legislacao/diplomas_legislativos/Documents/Despacho_9971_A_2024.pdf
+pt | text | pt-circular-2025 | Autoridade Tributária e Aduaneira, Portugal | https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/legislacao/instrucoes_administrativas/Documents/Circular_4_2025.pdf
+pt | scan | pt-rbe-1950 | Instituto Brasileiro de Geografia e Estatística | https://biblioteca.ibge.gov.br/visualizacao/periodicos/111/rbe_1950_v11_n41.pdf
+pt | text | pt-dl-1991 | Autoridade Tributária e Aduaneira, Portugal | https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/legislacao/diplomas_legislativos/Documents/decreto-lei_42-91_de_22_de_janeiro_retencao_de_irs.pdf
+pt | scan | pt-ibge-liv84084 | Instituto Brasileiro de Geografia e Estatística | https://biblioteca.ibge.gov.br/visualizacao/livros/liv84084.pdf
+pt | scan | pt-eu-1968 | Publications Office of the European Union | http://publications.europa.eu/resource/cellar/5c4de932-dfc6-4d62-b9f3-9c763832d04a.0011.01/DOC_1
+
+fr | text | fr-insee-2011 | Insee | https://www.insee.fr/fr/statistiques/fichier/version-html/1564467/IR_12_11.pdf
+fr | text | fr-insee-2024 | Insee | https://www.insee.fr/fr/statistiques/fichier/version-html/8240737/IR201_IPCdef-juil24.pdf
+fr | text | fr-insee-ip2014 | Insee | https://www.insee.fr/fr/statistiques/fichier/8254618/ip2014.pdf
+fr | text | fr-cdg31 | Centre de gestion de la Haute-Garonne | https://www.cdg31.fr/sites/default/files/file/file/13_-_grilles_indiciaires_-_1er_janvier_2024.pdf
+fr | text | fr-drees | Drees | https://drees.solidarites-sante.gouv.fr/sites/default/files/2024-06/RA_DREES_2023.pdf
+fr | text | fr-statcan | Statistique Canada | https://www150.statcan.gc.ca/n1/daily-quotidien/241217/dq241217a-fra.pdf
+fr | text | fr-boc | Banque du Canada | https://www.banqueducanada.ca/wp-content/uploads/2024/10/rpm-2024-10-23.pdf
+fr | text | fr-quebec | Ministère des Finances du Québec | https://www.finances.gouv.qc.ca/documents/Comptespublics/fr/CPTFR_vol1-2022-2023.pdf
+fr | text | fr-ch | Conseil fédéral, Suisse | https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1959/827_857_845/20240101/fr/pdf-a/fedlex-data-admin-ch-eli-cc-1959-827_857_845-20240101-fr-pdf-a-3.pdf
+fr | scan | fr-senat-1970 | Sénat | https://www.senat.fr/comptes-rendus-seances/5eme/pdf/1970/12/s19701218_2989_3042.pdf
+fr | scan | fr-senat-1970-index | Sénat | https://www.senat.fr/comptes-rendus-seances/5eme/pdf/1970/00/u1970.pdf
+fr | scan | fr-eu-1968 | Publications Office of the European Union | http://publications.europa.eu/resource/cellar/5c4de932-dfc6-4d62-b9f3-9c763832d04a.0003.01/DOC_1
+
+de | text | de-gg | Bundesministerium der Justiz | https://www.gesetze-im-internet.de/gg/GG.pdf
+de | text | de-sachsen | Statistisches Landesamt des Freistaates Sachsen | https://www.statistischebibliothek.de/mir/servlets/MCRFileNodeServlet/SNHeft_derivate_00010207/statistik-sachsen_mI2_verbraucherpreisindex.pdf
+de | text | de-bayern-2003 | Bayerisches Landesamt für Statistik | https://www.statistischebibliothek.de/mir/servlets/MCRFileNodeServlet/BYHeft_derivate_00003108/O2400C%20200301.pdf
+de | text | de-bayern-jahrbuch | Bayerisches Landesamt für Statistik | https://www.statistik.bayern.de/mam/produkte/jahrbuch/upload/z20001_202518_loehne_gehaelter.pdf
+de | text | de-noe | Land Niederösterreich | https://noe-landtag.gv.at/fileadmin/gegenstaende/19/05/525/525B1.pdf
+de | text | de-rki | Robert Koch-Institut | https://www.rki.de/DE/Aktuelles/Publikationen/Epidemiologisches-Bulletin/2024/04_24.pdf?__blob=publicationFile
+de | text | de-ch-kvv | Bundesrat, Schweiz | https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1959/827_857_845/20240101/de/pdf-a/fedlex-data-admin-ch-eli-cc-1959-827_857_845-20240101-de-pdf-a-3.pdf
+de | scan | de-bt-1954 | Deutscher Bundestag | https://dserver.bundestag.de/btd/02/003/0200350.pdf
+de | scan | de-bt-1959 | Deutscher Bundestag | https://dserver.bundestag.de/btd/03/014/0301400.pdf
+de | scan | de-bt-1975 | Deutscher Bundestag | https://dserver.bundestag.de/btd/07/041/0704100.pdf
+de | scan | de-bt-1995 | Deutscher Bundestag | https://dserver.bundestag.de/btd/13/026/1302630.pdf
+de | scan | de-eu-1968 | Publications Office of the European Union | http://publications.europa.eu/resource/cellar/5c4de932-dfc6-4d62-b9f3-9c763832d04a.0004.01/DOC_1
+
+it | text | it-istat | Istat | https://www.istat.it/wp-content/uploads/2025/10/CS_Prezzi-al-consumo_Def_Settembre2025.pdf
+it | text | it-bdi | Banca d'Italia | https://www.bancaditalia.it/pubblicazioni/bollettino-economico/2025-4/boleco-4-2025.pdf
+it | text | it-bdi-app | Banca d'Italia | https://www.bancaditalia.it/pubblicazioni/bollettino-economico/2026-4/boleco-4-2026-appendice.pdf
+it | text | it-inps-2012 | INPS | https://servizi2.inps.it/CircolariZIP/Circolare%20numero%2010%20del%2002-02-2012.pdf
+it | text | it-inps-2020 | INPS | https://servizi2.inps.it/CircolariZIP/Circolare%20numero%20147%20del%2011-12-2019_Allegato%20n%202.pdf
+it | text | it-entrate-1999 | Agenzia delle Entrate | https://www1.agenziaentrate.gov.it/modulistica/dichiarazione/1999/73099/73099is.pdf
+it | text | it-entrate-2003 | Agenzia delle Entrate | https://www1.agenziaentrate.gov.it/modulistica/tipografici/2003/730/730s_istr.pdf
+it | text | it-ch-ti | Consiglio federale, Svizzera | https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1959/827_857_845/20240101/it/pdf-a/fedlex-data-admin-ch-eli-cc-1959-827_857_845-20240101-it-pdf-a-3.pdf
+it | scan | it-senato-1955 | Senato della Repubblica | https://www.parlamento.it/service/PDF/PDFServer/DF/343371.pdf
+it | scan | it-camera-1955 | Camera dei deputati | https://legislature.camera.it/_dati/leg02/lavori/Bollet/19550719_01.pdf
+it | scan | it-eu-1968 | Publications Office of the European Union | http://publications.europa.eu/resource/cellar/5c4de932-dfc6-4d62-b9f3-9c763832d04a.0005.01/DOC_1

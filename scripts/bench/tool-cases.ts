@@ -281,6 +281,7 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
       if (outcome !== 'done') throw new Error(`Not repaired: ${outcome}`);
     },
   },
+  // In the browser with what stands there at first, which is the layout in every build but the public one.
   'pdf-to-word': {
     files: whole,
     engine: async (engine, [file]) => {
@@ -288,7 +289,7 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
       const id = engine.open(file);
       const count = engine.pageCount(id);
       for (let page = 0; page < count;) page = engine.lookForWord(id, page, 250).next;
-      const { outcome } = await engine.toWord(id);
+      const { outcome } = await engine.toWordWithLayout(id);
       if (outcome !== 'done') throw new Error(`No Word file: ${outcome}`);
     },
   },

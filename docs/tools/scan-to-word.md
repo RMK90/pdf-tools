@@ -11,6 +11,8 @@ How `pdf-to-word` makes a Word file of a scan, for whoever changes it. Built in 
 | What is seen | `packages/ui/src/word-scan.tsx`, with the contract in `word-scan-mode.ts` |
 | Its sentences | `labels.scans` in `packages/i18n/src/content/<locale>/pdf-to-word.ts`. About the languages: `says` of `ocr` |
 
+A scan always gives the text alone. The choice "Keep the layout" (S42, `docs/tools/pdf-to-word.md`) goes away when scans are read, and a line says so.
+
 ## Two ways in
 
 - **A page of its own**, the variant `scan` with `readsScans`. The language is loaded with the page, as in `ocr`, and there is nothing to tick.

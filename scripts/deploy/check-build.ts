@@ -8,7 +8,7 @@ import {
   type SiteConfig,
 } from '@pdf-tools/config';
 import { hasLegalPages, isLocale, toolContent } from '@pdf-tools/i18n';
-import { publishedTools, tools, type ToolDefinition } from '@pdf-tools/tools';
+import { iconOf, optionNames, publishedTools, tools, type ToolDefinition } from '@pdf-tools/tools';
 import { parseHeadersFile } from '../static-server/headers.ts';
 
 /** Text files of a build, by path relative to its folder, with "/" between folders. */
@@ -60,7 +60,12 @@ export function checkBuild(
     if (name.split('/').some((part) => early.includes(part)))
       problems.push(`${name} belongs to a tool that is not published yet`);
 
-  problems.push(...scanProblems(files, publishedTools(all, config.siteEnv)));
+  const held = all.filter(({ id }) => !published.has(id));
+  problems.push(...iconProblems(files, held, config));
+  problems.push(
+    ...scanProblems(files, publishedTools(all, config.siteEnv)),
+    ...waitingProblems(files, publishedTools(all, config.siteEnv)),
+  );
 
   const headers = files.get('_headers') ?? '';
   const { shell, tool } = config.origins;
@@ -96,6 +101,24 @@ export function checkBuild(
   return problems;
 }
 
+/** Nothing on the public site shows that a tool is coming, not even its icon. */
+function iconProblems(
+  files: BuiltFiles,
+  held: readonly ToolDefinition[],
+  { siteEnv }: SiteConfig,
+): string[] {
+  if (siteEnv !== 'production') return [];
+  return [...files].flatMap(([name, text]) => [
+    ...held
+      // Between quotes of any kind, since a path can begin like another one.
+      .filter(({ id }) => ['"', "'", '`'].some((quote) => text.includes(iconOf(id).path + quote)))
+      .map(({ id }) => `${name} has the icon of "${id}", which is not published yet`),
+    ...(name.split('/').includes('tool-icons')
+      ? [`${name} shows all icons, for staging alone`]
+      : []),
+  ]);
+}
+
 /** Without a tool that reads scans, a build has neither the reader nor a word about it. */
 function scanProblems(files: BuiltFiles, published: readonly ToolDefinition[]): string[] {
   const canRead = published.some(({ run }) => run.recognises === true);
@@ -115,6 +138,33 @@ function scanProblems(files: BuiltFiles, published: readonly ToolDefinition[]): 
     const hasReader = !canRead && name.endsWith('.js') && text.includes('.traineddata');
     return hasReader || says.some((sentence) => text.includes(sentence))
       ? [`${name} reads scans, which is not published yet`]
+      : [];
+  });
+}
+
+/** What only the writer of Word files with the layout has: the height of a row. */
+const LAYOUT_CODE = 'w:trHeight';
+
+/** An option that waits on staging is not on the public site, and nor is a word about it, or its code. */
+function waitingProblems(files: BuiltFiles, published: readonly ToolDefinition[]): string[] {
+  const wordOptions = published.find(({ id }) => id === 'pdf-to-word');
+  const keepsLayout = wordOptions !== undefined && optionNames(wordOptions).includes('result');
+  const says = Object.entries(toolContent).flatMap(([id, { labels }]) => {
+    const tool = published.find((one) => one.id === id);
+    if (tool === undefined) return [];
+    return Object.values(labels).flatMap(({ more }) => {
+      if (more === undefined || optionNames(tool).includes(more.option)) return [];
+      const { page, options } = more;
+      const hints = Object.values(options).flatMap((one) => Object.values(one.hints ?? {}));
+      return [...hints, page.description, page.intro, page.faq?.[0]?.answer].filter(
+        (text) => text !== undefined,
+      );
+    });
+  });
+  return [...files].flatMap(([name, text]) => {
+    const hasCode = !keepsLayout && name.endsWith('.js') && text.includes(LAYOUT_CODE);
+    return hasCode || says.some((sentence) => text.includes(sentence))
+      ? [`${name} has an option that is not published yet`]
       : [];
   });
 }

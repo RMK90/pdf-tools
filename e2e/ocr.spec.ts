@@ -230,7 +230,17 @@ test('pages without a word give no copy', async ({ page }) => {
   await ui.file.setInputFiles([await scanFile([{ name: 'empty', languages: ['en'], text: [] }])]);
   await expect(ui.answer).toContainText(ui.says('noWords'), READ);
   await expect(ui.pages('withoutWords')).toBeVisible();
+  // Nothing on an empty page looks like another language.
+  await expect(frame.locator('[data-action=language]')).toHaveCount(0);
   await expect(resultLink(frame)).toHaveCount(0);
+});
+
+test('a page on its head: the tool that turns it is named', async ({ page }) => {
+  const { ui, frame } = await open(page, 'ar');
+  await loaded(frame);
+  await ui.file.setInputFiles([await scanFile([{ ...scan('arabic'), slant: 180 }])]);
+  await expect(ui.answer).toContainText(ui.says('turned'), READ);
+  await expect(frame.locator('[data-action=language]')).toHaveCount(0);
 });
 
 test('no text found: a button leads back to the languages, by the keyboard alone @cross', async ({
@@ -238,8 +248,8 @@ test('no text found: a button leads back to the languages, by the keyboard alone
 }) => {
   const { ui, frame } = await open(page, 'en');
   await loaded(frame);
-  await ui.file.setInputFiles([await scanFile([{ name: 'empty', languages: ['en'], text: [] }])]);
-  await expect(ui.answer).toContainText(ui.says('noWords'), READ);
+  await ui.file.setInputFiles([await scanFile([scan('arabic')])]);
+  await expect(ui.answer).toContainText(ui.says('otherLetters'), READ);
   await expect(frame.getByRole('heading', { name: ui.says('noWordsTitle') })).toBeFocused();
   // Nothing is loaded while a file is open, so the choice is not here yet.
   await expect(ui.second).toHaveCount(0);

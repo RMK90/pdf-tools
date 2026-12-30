@@ -1,0 +1,99 @@
+{
+  "encryption": null,
+  "metadata": {},
+  "outline": [],
+  "fields": [],
+  "attachments": [],
+  "pages": [
+    {
+      "label": "1",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "Harbour Joinery\n\n14 Quay Street, Northport\noffice@example.org, +1 555 0142\n\nHarbour Joinery, registered in Northport under 20417. Bank: 0042 1177 9080\n\nThe Public Library of Northport\nAttn. the building office\n3 Market Square\n\n14 October 2026\n\nOffer 2026-118 for the new reading room\n\nThank you for showing us the reading room last week. We have measured the walls and the floor\nagain, and this letter says what the work would cost and how long it would take.\n\nAll shelves are made of oak from the region. They come with a finish that does not smell, so that the\nroom can be open again on the day after the last shelf is in its place. The prices hold until the end of\nthe year.\n\nWhat\nNumber\nEach\nTogether\n\nShelves along the wall, 2.40 m\n12\n310.00\n3,720.00\n\nReading tables for eight people\n4\n1,250.00\n5,000.00\n\nLamps for the tables\n30\n42.50\n1,275.00\n\nChairs with arms\n8\n96.25\n770.00\n\nDesk for the entrance\n2\n1,890.00\n3,780.00\n\nBoards for the notices\n15\n64.00\n960.00\n\nGlass doors for old books\n6\n277.50\n1,665.00\n\nDays of work in the room\n7\n176.07\n1,232.50\n\nTotal\n18,402.50",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    },
+    {
+      "label": "2",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "Harbour Joinery\n\n14 Quay Street, Northport\noffice@example.org, +1 555 0142\n\nHarbour Joinery, registered in Northport under 20417. Bank: 0042 1177 9080\n\nWe would need the room for nine working days. The heavy pieces come through the door at the\nharbour side, so nobody has to carry them through the hall. If you like, we can begin with the wall at\nthe window and leave the tables where they are until the second week.\n\nA third of the sum is due when we begin, and the rest within 30 days after the last day of work.\nShould anything be broken within five years, we mend it without asking for money.\n\nPlease tell us by the end of November whether we may order the wood. It takes about four weeks to\narrive, and it should lie in the room for some days before it is cut.\n\nYours sincerely,\n\nMira Holt\nHarbour Joinery",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    }
+  ],
+  "blocks": [
+    "page 1 | places",
+    "content 64 112 531 511 | header 0 | footer 1",
+    "columns 1 | ltr | 64 112 531 511",
+    "paragraph | ltr start | The Public Library of Northport @ 64 112 207 127, in 0 0 0, down 0, 1 x 14.5",
+    "paragraph | ltr start | Attn. the building office @ 64 127 170 141, in 0 0 0, down 0, 1 x 14.5",
+    "paragraph | ltr start | 3 Market Square @ 64 141 142 156, in 0 0 0, down 0, 1 x 14.5",
+    "paragraph | ltr end | 14 October 2026 @ 453 162 531 176, in 0 0 0, down 6, 1 x 14.5",
+    "heading 1 | ltr start | *Offer 2026-118 for the new reading room* @ 64 192 313 206, in 0 0 0, down 15.1, 1 x 15",
+    "paragraph | ltr start | Thank you for showing us the reading room last week. We have measured the walls and the floor again, and this letter says what the work would cost and how long it would take. @ 64 213 515 242, in 0 0 0, down 6.9, 2 x 14.5",
+    "paragraph | ltr start | All shelves are made of oak from the region. They come with a finish that does not smell, so that the room can be open again on the day after the last shelf is in its place. The prices hold until the end of the year. @ 64 249 528 293, in 0 0 0, down 7, 3 x 14.5",
+    "table | ltr | head 1 | 54 19 17 11 @ 64 312 531 511, down 18.6, rows 20 20 20 20 20 20 20 20 20 19.7",
+    "What [1f4f78, room 4.8 4.3 6 112.6, top, start] | Number [1f4f78, room 4.8 4.3 4 47, top, end] | Each [1f4f78, room 4.8 4.3 4 36.7, top, end] | Together [1f4f78, room 4.8 4.3 4 6, top, end]",
+    "Shelves along the wall, 2.40 m [room 4.8 4.3 6 112.6, top, start] | 12 [room 4.8 4.3 4 47, top, end] | 310.00 [room 4.8 4.3 4 36.7, top, end] | 3,720.00 [room 4.8 4.3 4 6, top, end]",
+    "Reading tables for eight people [e8f0f7, room 4.8 4.3 6 112.6, top, start] | 4 [e8f0f7, room 4.8 4.3 4 47, top, end] | 1,250.00 [e8f0f7, room 4.8 4.3 4 36.7, top, end] | 5,000.00 [e8f0f7, room 4.8 4.3 4 6, top, end]",
+    "Lamps for the tables [room 4.8 4.3 6 112.6, top, start] | 30 [room 4.8 4.3 4 47, top, end] | 42.50 [room 4.8 4.3 4 36.7, top, end] | 1,275.00 [room 4.8 4.3 4 6, top, end]",
+    "Chairs with arms [e8f0f7, room 4.8 4.3 6 112.6, top, start] | 8 [e8f0f7, room 4.8 4.3 4 47, top, end] | 96.25 [e8f0f7, room 4.8 4.3 4 36.7, top, end] | 770.00 [e8f0f7, room 4.8 4.3 4 6, top, end]",
+    "Desk for the entrance [room 4.8 4.3 6 112.6, top, start] | 2 [room 4.8 4.3 4 47, top, end] | 1,890.00 [room 4.8 4.3 4 36.7, top, end] | 3,780.00 [room 4.8 4.3 4 6, top, end]",
+    "Boards for the notices [e8f0f7, room 4.8 4.3 6 112.6, top, start] | 15 [e8f0f7, room 4.8 4.3 4 47, top, end] | 64.00 [e8f0f7, room 4.8 4.3 4 36.7, top, end] | 960.00 [e8f0f7, room 4.8 4.3 4 6, top, end]",
+    "Glass doors for old books [room 4.8 4.3 6 112.6, top, start] | 6 [room 4.8 4.3 4 47, top, end] | 277.50 [room 4.8 4.3 4 36.7, top, end] | 1,665.00 [room 4.8 4.3 4 6, top, end]",
+    "Days of work in the room [e8f0f7, bottom 1 000000, room 4.8 4.3 6 112.6, top, start] | 7 [e8f0f7, bottom 1 000000, room 4.8 4.3 4 47, top, end] | 176.07 [e8f0f7, bottom 1 000000, room 4.8 4.3 4 36.7, top, end] | 1,232.50 [e8f0f7, bottom 1 000000, room 4.8 4.3 4 6, top, end]",
+    " [top 1 000000, room 0 4 6 112.6, top] |  [top 1 000000, room 0 4 4 47, top] | Total [top 1 000000, room 4.8 4 4 36.7, top, end] | 18,402.50 [top 1 000000, room 4.8 4 4 6, top, end]",
+    "page 2 | places",
+    "content 64 112 531 329 | header 0 | footer 1",
+    "columns 1 | ltr | 64 112 531 329",
+    "paragraph | ltr start | We would need the room for nine working days. The heavy pieces come through the door at the harbour side, so nobody has to carry them through the hall. If you like, we can begin with the wall at the window and leave the tables where they are until the second week. @ 64 112 526 156, in 0 0 0, down 0, 3 x 14.5",
+    "paragraph | ltr start | A third of the sum is due when we begin, and the rest within 30 days after the last day of work. Should anything be broken within five years, we mend it without asking for money. @ 64 163 501 192, in 0 0 0, down 7, 2 x 14.5",
+    "paragraph | ltr start | Please tell us by the end of November whether we may order the wood. It takes about four weeks to arrive, and it should lie in the room for some days before it is cut. @ 64 199 528 228, in 0 0 0, down 7, 2 x 14.5",
+    "paragraph | ltr start | Yours sincerely, @ 64 245 139 259, in 0 0 0, down 17, 1 x 14.5",
+    "paragraph | ltr start | Mira Holt @ 64 300 106 315, in 0 0 0, down 41, 1 x 14.5",
+    "paragraph | ltr start | Harbour Joinery @ 64 315 139 329, in 0 0 0, down 0, 1 x 14.5",
+    "picture 0 | image/png | 300 x 100",
+    "header 0 | 64 32 531 84",
+    "paragraph | ltr start | *Harbour Joinery* @ 64 34 180 51, in 0 0 0, down 2.3, 1 x 17.3",
+    "picture 0 | 426 34 531 69 |  | beside, down 0",
+    "paragraph | ltr start | 14 Quay Street, Northport @ 64 55 156 64, in 0 0 0, down 3.2, 1 x 9.2",
+    "paragraph | ltr start | office@example.org, +1 555 0142 @ 64 66 184 75, in 0 0 0, down 1.8, 1 x 9.2",
+    "rule | 64 84 531 84 | 1f4f78",
+    "footer 1 | 64 792 531 808",
+    "rule | 64 792 531 792 | 1f4f78",
+    "paragraph | ltr center | Harbour Joinery, registered in Northport under 20417. Bank: 0042 1177 9080 @ 170 799 425 808, in 0 0 0, down 7.1, 1 x 8.6",
+    "font 0 | Helvetica-Bold | 36 letters",
+    "font 1 | Helvetica | 59 letters"
+  ]
+}

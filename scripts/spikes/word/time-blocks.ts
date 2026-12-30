@@ -5,8 +5,8 @@ import { nodeEngine } from '../../../packages/golden/src/node.ts';
 import { publicFiles } from './files.ts';
 
 /**
- * How long the reader of the product takes, in Node: the blocks of a file, and its text as "pdf-to-text"
- * reads it, whose search for columns is new too. Run it alone, with nothing else at work: about a minute.
+ * How long the reader of the product takes, in Node: the blocks of a file, the same with the layout, and its
+ * text as "pdf-to-text" reads it. Run it alone, with nothing else at work: about two minutes.
  *
  *   node scripts/spikes/word/time-blocks.ts
  *
@@ -26,7 +26,9 @@ const files: readonly (readonly [name: string, bytes: () => Uint8Array<ArrayBuff
 ];
 /** The first file once more, before it counts: the code has to become warm. */
 const [first] = files;
-console.log('milliseconds a page | text | blocks | all blocks, in seconds');
+console.log(
+  'milliseconds a page | text | blocks | blocks with the layout | all blocks, in seconds | with the layout',
+);
 for (const [at, [name, make]] of [...(first === undefined ? [] : [first]), ...files].entries()) {
   const engine = nodeEngine();
   const id = await engine.open(new Blob([make()]));
@@ -36,9 +38,17 @@ for (const [at, [name, make]] of [...(first === undefined ? [] : [first]), ...fi
   const between = performance.now();
   await engine.documentBlocks(id);
   const end = performance.now();
+  await engine.documentBlocks(id, true);
+  const withLayout = performance.now() - end;
   await engine.closeAll();
   if (at === 0) continue;
+  const own = [between - start, end - between, withLayout];
+  const [, blocks = 0] = own;
   console.log(
-    `${name} | ${((between - start) / pages).toFixed(1)} | ${((end - between) / pages).toFixed(1)} | ${((end - between) / 1000).toFixed(1)}`,
+    [
+      name,
+      ...own.map((time) => (time / pages).toFixed(1)),
+      ...[blocks, withLayout].map((time) => (time / 1000).toFixed(1)),
+    ].join(' | '),
   );
 }

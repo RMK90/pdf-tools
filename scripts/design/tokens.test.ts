@@ -62,6 +62,8 @@ for (const [scheme, colours] of Object.entries({ light, dark, top })) {
   test.each(groups)(`${scheme}: the colours of the group %s can be read`, (group) => {
     expect(ratio(`group-${group}-text`, `group-${group}-tint`)).toBeGreaterThanOrEqual(4.5);
     expect(ratio(`group-${group}-text`, 'color-surface')).toBeGreaterThanOrEqual(4.5);
+    // The icon of a tool in its row on the home page, also under the pointer.
+    expect(ratio(`group-${group}-text`, 'color-surface-raised')).toBeGreaterThanOrEqual(3);
     expect(ratio('color-on-group', `group-${group}-solid`)).toBeGreaterThanOrEqual(4.5);
   });
 

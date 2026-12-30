@@ -299,6 +299,11 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.icon > [data-solid] {
+  fill: currentcolor;
+  fill-rule: evenodd;
+  stroke: none;
+}
 
 .password {
   display: grid;
@@ -430,6 +435,12 @@
 .job-next {
   display: grid;
   gap: var(--space-2);
+}
+[data-next] {
+  gap: var(--space-2);
+}
+[data-next] > .icon {
+  flex: none;
 }
 .job-actions {
   display: flex;

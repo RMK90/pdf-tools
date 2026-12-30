@@ -73,6 +73,7 @@ export const en: Addresses = {
   unzip: 'unzip-files',
   guides: 'guides',
   'guides/pdf-metadata': 'what-metadata-does-a-pdf-have',
+  'guides/arabic-text': 'why-arabic-copied-from-pdf-is-wrong',
   privacy: 'privacy',
   terms: 'terms',
   about: 'about',

@@ -171,3 +171,16 @@ test('a table is not looked for by an item, whose number is not in its cell', ()
   });
   expect(faultsIn(tablesInDocument(xml).get(0) ?? [], page, ['(6)'])).toEqual(NONE);
 });
+
+test('a word that goes on in the next line of its cell is there with its hyphen or without', () => {
+  const [, ...others] = rows;
+  const page = [
+    ...say('Item', 0, 100),
+    ...say('Sub-', 60, 102),
+    ...say('District', 60, 114),
+    ...say('Sum', 200, 100),
+    ...others.flatMap((texts, at) => row(120 + at * 20, ...texts)),
+  ];
+  expect(faults(tableOf(['Item', 'Sub-District', 'Sum'], ...others), page)).toEqual(NONE);
+  expect(faults(tableOf(['Item', 'District', 'Sum'], ...others), page).lostCells).toBe(1);
+});

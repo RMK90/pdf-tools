@@ -1,4 +1,28 @@
-import type { LocalContent } from '../types.ts';
+import type { LocalContent, Question } from '../types.ts';
+
+/** Answers that are true with the layout and without it. */
+const scanned: Question = {
+  question: 'Posso convertire un PDF scansionato?',
+  answer:
+    'Non direttamente. Una scansione è la foto di una pagina e non ha testo da modificare. Vedi quali pagine sono così prima di iniziare.',
+  next: { text: 'Se il tuo PDF è una scansione, usa {page}.', tool: 'pdf-to-word/scan' },
+};
+const further: Question = {
+  question: 'Si può passare da PDF a Word gratis e senza registrazione?',
+  answer:
+    'Sì, nel browser e senza installare nulla. Per aprire il risultato serve un programma che legga i documenti .docx.',
+};
+const last: Question = {
+  question: 'Il mio PDF viene caricato su un server?',
+  answer:
+    'No. Viene convertito sul tuo dispositivo, e funziona anche senza connessione dopo che lo hai aperto.',
+};
+const limits = [
+  'Link e commenti restano fuori. Le parole del link rimangono.',
+  'I grafici disegnati con linee restano fuori. Passano solo le loro parole.',
+  'Se il tuo PDF si apre con una password, il documento Word si apre senza.',
+  'Il testo viene confrontato con il PDF, ma non il suo ordine. Controlla tu nomi, numeri e tabelle.',
+];
 
 export const pdfToWord: LocalContent = {
   page: {
@@ -19,34 +43,18 @@ export const pdfToWord: LocalContent = {
         answer:
           "Non del tutto. Ricevi testo da modificare: cambiano i caratteri, e righe e pagine vanno a capo in altri punti. Conserva il PDF se l'impaginazione conta.",
       },
-      {
-        question: 'Posso convertire un PDF scansionato?',
-        answer:
-          'Non direttamente. Una scansione è la foto di una pagina e non ha testo da modificare. Vedi quali pagine sono così prima di iniziare.',
-        next: { text: 'Se il tuo PDF è una scansione, usa {page}.', tool: 'pdf-to-word/scan' },
-      },
+      scanned,
       {
         question: 'Che cosa succede alle tabelle?',
         answer:
           'Una tabella con linee attorno alle celle diventa una tabella di Word. Le altre diventano spesso righe con tabulazioni, e vedi su quali pagine.',
       },
-      {
-        question: 'Si può passare da PDF a Word gratis e senza registrazione?',
-        answer:
-          'Sì, nel browser e senza installare nulla. Per aprire il risultato serve un programma che legga i documenti .docx.',
-      },
-      {
-        question: 'Il mio PDF viene caricato su un server?',
-        answer:
-          'No. Viene convertito sul tuo dispositivo, e funziona anche senza connessione dopo che lo hai aperto.',
-      },
+      further,
+      last,
     ],
     goodToKnow: [
       'Intestazioni, piè di pagina e numeri di pagina restano fuori. Puoi rimetterli in Word.',
-      'Link e commenti restano fuori. Le parole del link rimangono.',
-      'I grafici disegnati con linee restano fuori. Passano solo le loro parole.',
-      'Se il tuo PDF si apre con una password, il documento Word si apre senza.',
-      'Il testo viene confrontato con il PDF, ma non il suo ordine. Controlla tu nomi, numeri e tabelle.',
+      ...limits,
     ],
   },
   name: 'PDF in Word',
@@ -78,9 +86,61 @@ export const pdfToWord: LocalContent = {
       flattenFirst: 'Per tenere le risposte, rendile prima parte della pagina:',
       compared: 'Il testo del documento Word è stato confrontato con il PDF, pagina per pagina.',
       same: 'Nessuna pagina è diversa.',
+      sameBut: 'A parte ciò che è indicato sotto, nessuna pagina è diversa.',
+      headers:
+        'Righe che si ripetono in alto o in basso nelle pagine, come intestazioni e numeri di pagina.',
+      margins: 'Testo inclinato o verticale, come una filigrana o una nota a margine.',
       differs: 'Il testo è diverso dal PDF. Confronta queste pagine.',
       tables: 'Tabelle diventate righe con tabulazioni.',
       shown: 'La pagina che vedi qui è del tuo PDF.',
+    },
+    more: {
+      option: 'result',
+      options: {
+        result: {
+          label: 'Nel documento Word',
+          choices: { layout: "Mantieni l'impaginazione", text: 'Solo testo' },
+          hints: {
+            layout:
+              'Caratteri, tabelle, immagini, intestazioni e piè di pagina restano al loro posto, e puoi modificare tutto.',
+            text: 'Testo continuo con titoli, elenchi e tabelle, da riscrivere. Righe e pagine vanno a capo in altri punti.',
+          },
+        },
+      },
+      says: {
+        layout:
+          'I caratteri che il tuo computer non ha vengono sostituiti, e le modifiche lunghe spingono in basso ciò che segue.',
+      },
+      page: {
+        description:
+          "Ricava da un PDF un documento Word da modificare e mantieni l'impaginazione: tabelle, immagini, intestazioni. Gratis e senza caricare nulla.",
+        intro:
+          "Passa da PDF a Word (.docx) e modifica tutto. Mantieni l'impaginazione, con tabelle, immagini, intestazioni e piè di pagina, o prendi solo il testo. Prima di iniziare vedi che cosa Word non può ricevere.",
+        howTo: [
+          'Scegli un PDF e guarda che cosa resterà fuori.',
+          "Mantieni l'impaginazione o solo il testo, poi fai clic su Converti in Word.",
+          'Confronta le pagine indicate e scarica il documento.',
+        ],
+        faq: [
+          {
+            question: 'Il documento Word sarà come il mio PDF?',
+            answer:
+              'Per lettere e relazioni, molto simile. Moduli, riviste e pagine fitte cambiano di più e a volte vanno ritoccati. I caratteri che il tuo computer non ha vengono sostituiti.',
+          },
+          {
+            question: 'Quando conviene “Solo testo”?',
+            answer:
+              'Quando vuoi riscrivere il testo o portarlo altrove. Ricevi titoli, elenchi, tabelle e immagini, ma righe e pagine vanno a capo in altri punti.',
+          },
+          scanned,
+          further,
+          last,
+        ],
+        goodToKnow: [
+          '“Solo testo” lascia fuori intestazioni, piè di pagina e numeri di pagina, e dice su quali pagine.',
+          ...limits,
+        ],
+      },
     },
     scans: {
       pages: 'Per le scansioni',

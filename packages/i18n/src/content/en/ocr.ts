@@ -17,7 +17,7 @@ export const ocr: LocalContent = {
       {
         question: "What can't it read?",
         answer:
-          'Handwriting, old print, vowel marks in Arabic, and poor photos: dark, blurred or taken at an angle. Clean scans of printed pages work best. Always check names and numbers.',
+          'Handwriting, old print, and poor photos: dark, blurred or taken at an angle. Arabic with all its vowel marks is read less well, and the marks are often wrong. Always check names and numbers.',
       },
       {
         question: 'Can I edit the scan afterwards?',
@@ -110,7 +110,11 @@ export const ocr: LocalContent = {
       hasText: 'Every page has text that you can search and copy, so there was nothing to read.',
       noWordsTitle: 'No text was found',
       noWords:
+        'We found no words that we could read. You get no copy, because nothing would be new in it.',
+      otherLetters:
         'The pages may be in another language. Add it as the second language, then choose the file again. You get no copy, because nothing would be new in it.',
+      turned:
+        'A page seems to lie on its side or upside down. Turn it with “Rotate pages”, then choose the file again. You get no copy, because nothing would be new in it.',
       addLanguage: 'Add a language',
       refusedTitle: 'The PDF did not pass its check',
       refused:

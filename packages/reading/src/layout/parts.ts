@@ -14,6 +14,27 @@ export interface PageParts {
   readonly tags?: Tag;
   /** Whether it has fields to fill in. */
   readonly hasFields: boolean;
+  /** Only for the layout: everything that is drawn and is no letter, in the order in which it is drawn. */
+  readonly shapes?: readonly Shape[];
+  /** Only for the layout: some of its letters are not drawn, as in the text layer over a scan. */
+  readonly hasUnseenText?: boolean;
+}
+
+export interface Shape {
+  readonly box: Box;
+  readonly colour: string;
+  /** Drawn along its edge. Its box is then wider than the line by half on each side. */
+  readonly isLine: boolean;
+  /** Or a line. Otherwise the box is around something round or slanted. */
+  readonly isRectangle: boolean;
+  /** How many of the pictures were drawn before it, and so lie under it. */
+  readonly picturesBefore: number;
+}
+
+/** One for all letters that look so. That a letter has it says that the layout is wanted. */
+export interface LetterLook {
+  readonly font?: number;
+  readonly isUnderlined?: true;
 }
 
 export interface StyledLetter extends Letter {
@@ -26,12 +47,16 @@ export interface StyledLetter extends Letter {
    * own in that word.
    */
   readonly read?: { readonly word: number; readonly letter: number };
+  /** Only for the layout. */
+  readonly look?: LetterLook;
 }
 
 export interface PlacedPicture {
   readonly picture: number;
   readonly box: Box;
   readonly description?: string;
+  /** Only for the layout, on a page that was turned to be read. */
+  readonly turn?: 90 | 180 | 270;
 }
 
 /** A tag of the file with what it holds, in the order of the file. A line of text is only a place. */

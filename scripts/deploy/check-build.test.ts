@@ -1,7 +1,7 @@
 import { loadSiteConfig, type SiteConfig } from '@pdf-tools/config';
 import { exampleProduction } from '@pdf-tools/config/example';
 import { toolContent } from '@pdf-tools/i18n';
-import { tools } from '@pdf-tools/tools';
+import { toolIcons, tools } from '@pdf-tools/tools';
 import { expect, test } from 'vitest';
 import { checkBuild, type BuiltFiles } from './check-build.ts';
 
@@ -82,6 +82,27 @@ test('refuses a tool on the public site that only staging may have', () => {
   }
 });
 
+test('refuses the icon of a tool that is not published yet, and the page of all icons', () => {
+  const production = loadSiteConfig(exampleProduction);
+  const held = tools.map((one) =>
+    one.id === 'redact' ? { ...one, stagingOnly: true as const } : one,
+  );
+  const files = new Map([
+    ['en/index.html', `<path d="${toolIcons.redact.path}"></path>`],
+    ['assets/index.js', `[{path:\`${toolIcons.redact.path}\`}]`],
+    ['en/merge-pdf/index.html', `<path d="${toolIcons.merge.path}"></path>`],
+    ['en/tool-icons/index.html', ''],
+  ]);
+  const found = (config: SiteConfig) =>
+    checkBuild('shell', files, config, held).filter((one) => / icons?\b/.test(one));
+  expect(found(production)).toEqual([
+    'en/index.html has the icon of "redact", which is not published yet',
+    'assets/index.js has the icon of "redact", which is not published yet',
+    'en/tool-icons/index.html shows all icons, for staging alone',
+  ]);
+  expect(found(config)).toEqual([]);
+});
+
 test('refuses a page of a tool on the public site that only staging may have', () => {
   const production = loadSiteConfig(exampleProduction);
   const held = tools.map(({ variants, ...tool }) => ({
@@ -133,6 +154,27 @@ test('refuses the reader of scans on the public site, and every sentence about i
   expect(found(production, withReader)).toEqual(
     ['assets/words.js', 'fr/pdf-en-word/index.html'].map(problem),
   );
+});
+
+test('refuses an option on the public site that only staging may have, its code and its texts', () => {
+  const production = loadSiteConfig(exampleProduction);
+  const { options, page } = toolContent['pdf-to-word']?.labels.pt.more ?? {};
+  const problem = (name: string) => `${name} has an option that is not published yet`;
+  const files = new Map([
+    ['assets/words.js', JSON.stringify(options)],
+    ['pt/pdf-para-word/index.html', page?.intro ?? '-'],
+    ['assets/worker.js', '`<w:trHeight w:val="${height}"/>`'],
+    ['assets/other.js', '`<w:tr>`'],
+  ]);
+  const found = (config: SiteConfig, all = tools) =>
+    checkBuild('tool', files, config, all).filter((one) => one.endsWith(problem('')));
+  expect(found(production)).toEqual(
+    ['assets/words.js', 'pt/pdf-para-word/index.html', 'assets/worker.js'].map(problem),
+  );
+  expect(found(config)).toEqual([]);
+  // Once it is public, all of it belongs there.
+  const opened = tools.map((tool) => ({ ...tool, waitingOptions: [] }));
+  expect(found(production, opened)).toEqual([]);
 });
 
 test('accepts complete builds', () => {

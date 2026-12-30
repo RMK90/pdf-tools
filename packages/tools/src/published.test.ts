@@ -1,4 +1,7 @@
 import { expect, test } from 'vitest';
+import { labelsFor, pageFor, toolContent } from '@pdf-tools/i18n';
+import { optionFields, optionNames } from './fields.ts';
+import { frameTexts, frameTools } from './frame.ts';
 import { publishedTools } from './published.ts';
 import { tools } from './registry.ts';
 
@@ -88,4 +91,38 @@ test('a page of a tool can wait on staging, and takes its page of tables with it
   expect(crop).toBeDefined();
   expect(crop).not.toHaveProperty('variants');
   expect(crop).not.toHaveProperty('variantsAre');
+});
+
+test('an option can wait on staging: the public tool has neither it nor a word about it', () => {
+  const wordIn = (siteEnv: 'staging' | 'production') => {
+    const all = publishedTools(tools, siteEnv);
+    const tool = all.find(({ id }) => id === 'pdf-to-word');
+    if (tool === undefined) throw new Error('No such tool');
+    const texts = frameTexts([tool], toolContent, 'en')['pdf-to-word']?.labels;
+    return { tool, texts, fields: frameTools([tool], ['en', 'ar'])[0]?.fields };
+  };
+  const [staging, production] = [wordIn('staging'), wordIn('production')];
+  expect(optionFields(staging.tool.options)).toEqual([
+    { type: 'choice', name: 'result', choices: ['layout', 'text'], default: 'layout' },
+  ]);
+  expect(staging.texts?.options['result']?.choices).toEqual({
+    layout: 'Keep the layout',
+    text: 'Text only',
+  });
+  expect(staging.texts?.says).toHaveProperty('layout');
+
+  expect(optionNames(production.tool)).toEqual([]);
+  expect(production.fields).toEqual([]);
+  expect(production.texts?.options).toEqual({});
+  expect(JSON.stringify([production.texts, production.tool])).not.toMatch(/layout|Text only|more/);
+});
+
+test('the page of a tool says what is true of its options in this build', () => {
+  const { page, labels } = toolContent['pdf-to-word'] ?? {};
+  if (page === undefined || labels === undefined) throw new Error('No such tool');
+  const saysHere = (options: readonly string[]) => pageFor(page.en, labels.en, options);
+  expect(saysHere([])).toBe(page.en);
+  expect(saysHere(['result']).intro).toContain('Keep the layout');
+  expect(saysHere(['result']).title).toBe(page.en.title);
+  expect(labelsFor(labels.en, ['other'])).not.toHaveProperty('more');
 });

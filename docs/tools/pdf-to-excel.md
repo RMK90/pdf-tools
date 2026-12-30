@@ -41,11 +41,12 @@ It takes the tables it finds. It says on which pages it found some, and where it
 | `1,234`, `1.234` | open. The other numbers of the column decide, or else those of the table: by a number whose signs are clear, or because "567" stands there and never "1234". If neither says anything, the whole file does (owner, S42): only if every column of the file that is clear says the same. The result names those pages. If they say two things, it stays text |
 | `٤٦٣٬٧` | 463.7. Some write the Arabic sign for thousands before decimals. In such a table `١٬٢٣٤` stays text |
 | `12.5%`, `٪١٢٫٥` | 0.125, shown as a percentage |
-| `$1,234.56`, `5 €` | a number, with the sign in its format |
-| `-5`, `−5`, `–5`, `5.2-` | negative. A whole number with the minus behind it only if another in its column has it so and decimals |
+| `$1,234.56`, `5 €`, `R$ 1.234,56`, `CHF 1'234.50`, `12 EUR` | a number, with the sign or the name of the currency in its format |
+| `451 000` | a number where another cell of its column or table shows that spaces part thousands. A column of telephone numbers stays text |
+| `-5`, `−5`, `–5`, `- 5`, `— 5`, `5.2-` | negative. With a space behind the minus only where others of the column have a sign so too. A whole number with the minus behind it only if another in its column has it so and decimals |
 | `(1,234)`, `(150.25)` | negative in a column of numbers where fewer are in brackets than are not, no number of the table has a minus, and the brackets have as many decimals as the others. Otherwise text: a standard error, or the number of a column. So whole numbers without thousands or money stay text, and so do rows without a name, a name that stands twice, and a name that says error |
 | `0071`, more than 15 digits, more than 9 without a sign for thousands, a column of long numbers of one length | text: codes and telephone numbers |
-| `1/2`, `2024-2025`, `4.1.3.1`, `<0.1`, `0.07***`, a number with a smaller one of a note behind it | text |
+| `1/2`, `2024-2025`, `4.1.3.1`, `<0.1`, `0.07***`, a number with a smaller one of a note behind or before it | text. Digits of two sizes alone are no reason: `176,9` whose last digits are smaller can hold no note |
 | Two kinds of digits in one cell | text |
 | `2026-12-30`, `30.12.2026` | a date |
 | `03/04/2026` | text, unless another date of its column or table can be read in one way only |
@@ -94,8 +95,8 @@ All 56 public files and the 7 of `arabic-tables`, 4,764 pages, with `node script
 | --- | --- | --- |
 | Files with an Excel file, of 63 | 35 | 62 (the other holds only scans) |
 | Sheets | 1,306 | 4,718 |
-| Cells that are numbers or dates | 97,400 | 129,854 |
-| Cells with a digit that stayed text, without rows of the head | 12,550 | 98,566 |
+| Cells that are numbers or dates | 97,430 | 129,854 |
+| Cells with a digit that stayed text, without rows of the head | 12,520 | 98,566 |
 | Pages that the check names | 39 | 97 |
 
 With "Tables", 161 pages had something that looked like a table and was left out.
@@ -113,4 +114,4 @@ With "Tables", 161 pages had something that looked like a table and was left out
 - **Headings over the wrong columns**, seen in S41 on page 59 of WHO A76/4, are corrected (`docs/tools/pdf-to-blocks.md`, "Tags that leave out a span"), and so is the lost row of upright labels below them. Two sums there do not add up, and the page itself prints them so (١٨٦,٦ and ١٣٤,٤).
 - `openpyxl` 3.1.5 opens all 97 files, and finds no formula. The owner opened the five Excel files of S41 in Excel on 30 December 2026, without a complaint. No file made after the changes of S42 was opened there yet, and no script may open Excel.
 
-Tests: `packages/pdf-core/src/xlsx/`, the golden cases `excel-*`, `e2e/pdf-to-excel.spec.ts`. The file for all of them: `fixtures/excel.ts`. Timing: `pnpm bench:tools pdf-to-excel`, with whole pages, which gives the most cells. With 2,000 pages: 16 seconds in Chromium, 25 to 27 in Firefox, 21 in WebKit, and 120 MB of memory for a file of 200 MB. The file is made of a few large pieces and read back at once: with a piece for each part of each sheet WebKit held up the page for 300 ms, now 66.
+Tests: `packages/pdf-core/src/xlsx/`, the golden cases `excel-*`, `e2e/pdf-to-excel.spec.ts`. The file for all of them: `fixtures/excel.ts`. Timing: `pnpm bench:tools pdf-to-excel`, with whole pages, which gives the most cells. With 2,000 pages, measured in S42 with the count of rows and cells: 20 seconds in Chromium, 31 in Firefox, 23 in WebKit (16, 25 to 27 and 21 in S41), and 120 MB of memory for a file of 200 MB. The file is made of a few large pieces and read back at once: with a piece for each part of each sheet WebKit held up the page for 300 ms, now 66.

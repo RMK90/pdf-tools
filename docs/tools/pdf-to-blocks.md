@@ -2,7 +2,7 @@
 
 What the writer of a Word file needs from a PDF. The tool `pdf-to-word` uses it (`docs/tools/pdf-to-word.md`). The contract between the two is `packages/reading/src/blocks.ts`. The study before it: `docs/studies/pdf-to-word.md`.
 
-Code: `packages/reading/src/layout/` (the rules, which know nothing of PDF files) and `packages/pdf-core/src/blocks/` (letters, lines, pictures and tags, from the engine). The engine calls it `documentBlocks`. Tests: `packages/reading/test/layout.test.ts` and `free-tables.test.ts`, `blocks.test.ts` and `drawn-twice.test.ts` in `packages/pdf-core/src/blocks/`, and the golden cases `blocks-*`.
+Code: `packages/reading/src/layout/` (the rules, which know nothing of PDF files) and `packages/pdf-core/src/blocks/` (letters, lines, pictures and tags, from the engine). The engine calls it `documentBlocks`. Tests: `packages/reading/test/layout.test.ts` and `free-tables.test.ts`, `blocks.test.ts` and `drawn-twice.test.ts` in `packages/pdf-core/src/blocks/`, and the golden cases `blocks-*`. For the layout `look.test.ts` in `packages/reading/test/`, `layout.test.ts` beside `blocks.test.ts`, and the golden cases `blocks-layout-*`.
 
 ## The way of a document
 
@@ -12,7 +12,7 @@ Code: `packages/reading/src/layout/` (the rules, which know nothing of PDF files
 4. **Headers and footers:** a line in the upper or lower 12 per cent of a page that stands at the same place on one of the two pages before or after, whatever its numbers are. Text that is turned otherwise than the page, larger than 150 points or smaller than one is "margin". All of it goes to `leftOut`. A page that has nothing but such a line keeps it as its text.
 5. **Tags or places.** The tags of the file are used where they hold every letter and digit of the page. Otherwise the places of the letters decide: columns as in `pdf-to-text`, then paragraphs by the room between lines, by indents and by lines that end early.
 6. **Headings** are what the tags call so. Where a page has none, short text that is larger than most of the file, or bold, is a heading. The larger, the higher.
-7. **Lists** by their label, also with Arabic digits and letters.
+7. **Lists** by their label, also with Arabic digits and letters. A sign so much smaller than its item that it became a line of its own is the label too, but never a dash or a letter there: that can be part of the text.
 8. **A paragraph that goes on** from the page before is marked.
 9. The order and the direction of the text are those of `pdf-to-text`.
 
@@ -35,6 +35,62 @@ What looks like a table and is none: contents (its pages go up, Roman ones too),
 - A false table is worse than text with tabs (D-193), so in doubt there is none.
 - More than 4,000 cells are the net of a map or a chart, and no table.
 
+## The layout
+
+Built in S42 for a Word file that looks like its PDF. `documentBlocks` gives it only when it gets `layout: keepsLayout` (`packages/pdf-core/src/blocks/layout.ts`). **Without that every document is to the letter what it was**, and a build that never imports that value does not need its code. The contract names all of it: `PageLayout`, `TextLayout`, `TableLayout`, `CellLook`, `Furniture`, `Rule` and `FontFacts` in `packages/reading/src/blocks.ts`.
+
+| What | How it is found | Code in `packages/reading/src/layout/` |
+| --- | --- | --- |
+| Fonts | Name, serif or not, and how wide each letter is on the pages, by the letter that people type | `packages/pdf-core/src/blocks/fonts.ts` |
+| Lines under words | A thin line right below the letters, not much longer than they are, that touches no upright line | `for-layout.ts` |
+| Shades and lines | Every shape of the page with its colour, in the order in which it is drawn | `ground.ts` |
+| Places of a paragraph | Indents, first line, room above, height of a line, tabs with what fills them, and where its lines ended | `loose-text.ts`, `place.ts`, `runs.ts` |
+| Tables | Heights of rows, shade and four lines of each cell, room around its text, and whether it goes on from the page before | `table-look.ts` |
+| Headers and footers | Text, pictures and lines that come again on a page near this one, and what stands at their height | `furniture.ts` |
+| Lines by themselves, pictures beside or behind text | What is left of the shapes when tables, headers and words have theirs | `looks.ts` |
+| Everything over all pages | Margins, columns, the numbers of the pages, a first page that differs | `with-layout.ts` |
+
+- **A line of text is as high as the step to the next one**, and its letters stand at four fifths of that (`BASELINE`). So the boxes of the blocks add up to the page. A single line gets the usual height of its size in the file.
+- **Headers and footers** stand once in `furniture`, and each page names its own. The number of a page is a `field`, and so is the number of all pages if it is that of the file. `textOfFurniture` gives them as they read on one page. They are not in `leftOut` then.
+- **A title that two pages share is no header.** It stands close to its text or is larger than it, and stays in the text.
+- A paragraph that goes on in the next column is two, and the second one has `continues`. A word that was parted at the end of a line keeps a soft hyphen there (U+00AD).
+- A page whose text runs up or down is turned, with width and height changed over. Its pictures say how far they have to be turned (`turn`).
+- **Tags that lie over each other give way to the places** (`orderly.ts`). Some files put the words of a whole chart into one paragraph, or the end of one line into the next, and nothing could be written at such a place. Where three texts or more, and more than one in seven, begin above the end of the one before, the page is read by its places, if that is at least twice as good and loses no table.
+- A foot of the page that the tags name before all others comes last, and the tags stay in use.
+- **Columns stand where most of their lines begin and end** (`at-columns.ts`), and as wide on every page of one pattern. A table or a heading over two of them does not widen one. Tags that go down a page several times side by side are columns too, as in an index.
+- **Small letters keep their height** (`rise`): the number of a note, a power, an index. They have to stand right beside larger ones of their line, or it is a label of a chart. The number before a note can stand a little apart.
+- **The places of the texts have the last word on a table** (`table-look.ts`, `fit-table.ts`). A side between two columns stands where the fewest texts are on its wrong side, so one text from elsewhere does not move it. Cells that the tags name from the wrong side or in no order stand where their texts are, and a text over several columns reaches over them. Rows with a cell over several rows stay as they are tagged.
+- One tagged table whose rows go down the page several times side by side is several (`tables-apart.ts`), as the tax tables of the IRS are. The head of the next one, which can stand in the last cell of the one before, goes to its own table.
+- A table with lines between its rows only is a table (`banded-grid.ts`), and not text with tabs as without the layout. Where a row is one line of text, it stays text. So does one whose columns would cut through words, as the lines of a chart do.
+- A small "o" of another font before an item is its label. A thick bar beside a text is an upright rule before it, up to 6 points wide.
+- A table of one column that has neither lines nor shade comes as the texts in it.
+- **Columns find their lines among their own letters.** A large heading in one of them would otherwise draw two lines of the next into one. The foot of the page that tags put to the end of a text is a text of its own.
+- A shade below a photo is no shade of the text on the photo.
+- The scan behind a text layer that nobody sees is not given as a picture behind the text.
+
+Counted in S42 over 67 files with 4,772 pages (`reader.ts <folder> --layout`): `blocksProblems` finds nothing, 27 letters are missing and 20 are too many of 10,290,462, headers and footers included, as many as without the layout. Of 155,834 texts in 1,464 tables, 4,312 stand more than 4 points outside of their own cell; more than half of those are in two files of statistics from Jordan.
+
+What it cannot do:
+
+- Charts and drawings made of lines are lost, as without the layout. Dashed lines come as such only around cells.
+- A box around a paragraph that is no table comes as lines by themselves. Its shade is kept.
+- On a page that was read by its places because of a chart, lines of the text beside it can come as headings.
+- Two blocks of one column can stand beside each other, as in a form.
+- Photos that a mask of the drawing state fades out come whole, and their masks as pictures of their own: the engine does not say that they belong together.
+- A number that a header or footer has on one page alone is not known as the number of the page.
+
+## Words that are parted
+
+A word in Latin letters that is parted at the end of a line becomes whole again, and a hyphen that belongs to the text stays (`parted.ts`, tests in `packages/reading/test/parted.test.ts`).
+
+- **What stands around the hyphen decides first.** "Ein- und Ausgabe" keeps the hyphen and gets a space. "Baden-" before "Württemberg", a digit on either side and a hyphen that breaks no line (U+2011) keep the hyphen. After an apostrophe it goes.
+- **Between two small letters, or two capitals, the words of the whole file decide:** "porte-parole" or "porteparole", whichever stands more often within a line elsewhere. If neither does, the hyphen stays after small words such as "à" and "et" ("c'est-à-dire") and before what Portuguese and French hang on with a hyphen ("tornando-se", "eux-mêmes"). Otherwise it goes.
+- A paragraph goes on where a line ends within a word, also where the next line is set in or out.
+- A soft hyphen that the page shows is a hyphen like the others.
+- **What stays wrong:** a word with a hyphen of its own that stands only once in the file ("franco-allemand") loses it. A word that is parted by the end of a page or a column is joined only where the paragraph is seen to go on.
+
+Counts in five languages: `docs/studies/five-languages.md`.
+
 ## Text that is drawn twice
 
 Some files draw a text twice, a little apart, to make it bold or give it a shadow. `packages/pdf-core/src/text/drawn-twice.ts` takes the second drawing away before anything else reads the letters. Only a run counts: three letters or more with the same step to the same letters before, to the end of the word. So "ll" and "لل" stay, and so do two numbers that cover each other in part. A second drawing that is a little wider than the first goes as well, since its steps grow little by little. `pdf-to-text` has the same rule. `node scripts/spikes/word/drawn-twice.ts` lists what goes: 10,156 letters on 36 pages of 10 public files.
@@ -45,6 +101,8 @@ Some files draw a text twice, a little apart, to make it bold or give it a shado
 - PNG if it has holes or at most 256 colours, otherwise JPEG at 92. The same picture is kept once.
 - Left out: pictures under 12 points, and one that covers half of the page or more with 100 letters or more on it. With fewer it is a scan with a stamp, and stays.
 - Charts that are drawn with lines are no pictures. Only their words come.
+- **A picture keeps its holes**, from a mask as well as from a stencil. Until S42 both had a black ground, in the public tool too: the engine makes a ground opaque when it is given a value to clear with, and leaves the mask to whoever draws. Compared on 71 files (56 public ones, 7 with Arabic tables, 8 made ones), text and places are the same to the letter. 311 pictures in 19 files changed, 150 in 5 files are gone, which their mask hides whole and which were black boxes over the text before, and 28 faint shades in one file came back.
+- A stencil is drawn in black, whatever its colour on the page: the engine does not say it here. A shadow that a file has as a picture of its own stays one.
 
 ## No letter goes unsaid
 
@@ -62,7 +120,7 @@ Every letter of a page is in a block or in `leftOut`, but for the second drawing
 
 ## How right it is
 
-`truth.json` was written by a model from pictures of the pages. **It is not yet checked by a person**: the page for that is made (S40). The nine paragraphs behind the words that are right are checked, but for three that wait for a second look.
+`truth.json` was written by a model from pictures of the pages. **It is not yet checked by a person**: the page for that is made (S40). The nine paragraphs behind the words that are right are all checked by the owner.
 
 The 20 files of the study, beside its prototype with tags first. The rules were made with these files, so this is the best case:
 
@@ -121,7 +179,7 @@ node scripts/spikes/word/tables/agree.ts <folder>
 node scripts/spikes/word/tables/score.ts
 ```
 
-The first writes the blocks of every file into the folder and counts letters, in a few minutes. The others read them from there. `PDF_TOOLS_FILES` names the folder that has `public-files/` and `spike-files/`. `node scripts/spikes/word/time-blocks.ts` measures how long it takes, in about a minute, with nothing else at work. In S40: 21 ms a page for 354 pages without tags, 77 for 240 Arabic pages, 91 for 142 pages in three columns and 130 for 30 pages full of tables with tags.
+The first writes the blocks of every file into the folder and counts letters, in a few minutes, and with `--layout` the layout too, with headers and footers counted on their pages. The others read them from there. `PDF_TOOLS_FILES` names the folder that has `public-files/` and `spike-files/`. `node scripts/spikes/word/time-blocks.ts` measures how long it takes, in about a minute, with nothing else at work. In S40: 21 ms a page for 354 pages without tags, 77 for 240 Arabic pages, 91 for 142 pages in three columns and 130 for 30 pages full of tables with tags.
 
 ## Limits
 

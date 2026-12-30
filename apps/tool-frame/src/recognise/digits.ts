@@ -13,12 +13,20 @@ export type SeeDigits = (cut: Grey, line: LineFacts) => readonly SeenSign[];
 const SURE = 0.4;
 /** Where the engine read letters, or nothing at all. */
 const VERY_SURE = 0.9;
+/** Of a percent sign, which looks like no other sign. */
+const SURE_PERCENT = 0.7;
 /** A space between two digits, which may stand loose. */
 const SURE_SPACE = 0.75;
 /** From 0 to 100. The engine is surer of nine in ten words of letters, and of few numbers in ٠ to ٩. */
 const DOUBT = 80;
 /** A number that was taken for letters was never taken for more. */
 const MOST_LETTERS = 6;
+/** What the engine makes of a percent sign, or of the ر in a number. */
+const MOST_LETTERS_OF_SIGN = 4;
+/** So many numbers such as ٠ر٣٠ show that a page has ر for the point. */
+const OLD_POINTS = 2;
+/** From one year to another, where the dash between them was not seen. */
+const MOST_YEARS = 9;
 /** Of a digit, in heights of the line. Nearly all have less than 0.7. */
 const WIDEST = 0.95;
 const INK = 140;
@@ -51,9 +59,10 @@ export function withEasternNumbers(
       digits(word.text) > 1,
   ).length;
   const eastern = words.filter((word) => !before.has(word) && isSurelyEastern(word.text)).length;
-  return western === eastern
-    ? first
-    : withNumbersOf(lines, page, seeOnce, western > eastern ? '0-9' : '٠-٩');
+  const hasOldPoint = [...known.values()].filter(hasPointAfterZero).length >= OLD_POINTS;
+  if (western === eastern && !hasOldPoint) return first;
+  const kind = western === eastern ? 'unknown' : western > eastern ? '0-9' : '٠-٩';
+  return withNumbersOf(lines, page, seeOnce, kind, hasOldPoint);
 }
 
 /**
@@ -70,6 +79,7 @@ function withNumbersOf(
   page: { readonly picture: Grey; readonly slant: number },
   see: (cut: Cut, line: LineFacts) => readonly SeenSign[],
   kind: PageKind,
+  hasOldPoint = false,
 ): readonly RawLine[] {
   const all = lines.flatMap(({ words }) => words);
   const usual = middleOf(all.filter(isWord).map(heightOf)) ?? 30;
@@ -106,7 +116,13 @@ function withNumbersOf(
             }
         return count / tall;
       };
-      return withNumbers(group, partsOf(mended(seen), cut), { y0, y1, isAtWord, kind, inkFrom });
+      return withNumbers(group, partsOf(mended(seen, hasOldPoint), cut), {
+        y0,
+        y1,
+        isAtWord,
+        kind,
+        inkFrom,
+      });
     };
 
     const groups = groupsIn(line.words, tall);
@@ -133,7 +149,8 @@ const middleOf = (values: readonly number[]): number | undefined =>
 
 function mayBeNumber({ text, confidence }: RawWord): boolean {
   const count = letters(text);
-  if (/[A-Za-z]/.test(text)) return false;
+  // The Arabic data knows no Latin letter. Of a number it sometimes makes one or two all the same.
+  if (/[A-Za-z]/.test(text)) return count < 3 && confidence < DOUBT && !/\p{Nd}/u.test(text);
   return count === 0 || /\p{Nd}/u.test(text) || (confidence < DOUBT && count <= MOST_LETTERS);
 }
 
@@ -170,28 +187,68 @@ const around = (words: readonly RawWord[]): Box => {
  * What the reader mistakes in small print, and what the place says of it: a full stop stands at the left of
  * a number, so at its right it is a ٠. The one of a year is found the same way when the reader is unsure.
  */
-function mended(seen: readonly SeenSign[]): SeenSign[] {
+function mended(seen: readonly SeenSign[], hasOldPoint: boolean): SeenSign[] {
   const isDigit = (one?: SeenSign) => one !== undefined && /\p{Nd}/u.test(one.sign);
   const whole = seen.filter(
     ({ sign, sure }, at) =>
       !(sign === ' ' && sure < SURE_SPACE && isDigit(seen[at - 1]) && isDigit(seen[at + 1])),
   );
-  return whole.map((one, at) => {
-    if (one.sign !== '.' || !isDigit(whole[at - 1])) return one;
-    const next = whole[at + 1];
+  return withOldPoint(betweenYears(whole), hasOldPoint).map((one, at, all) => {
+    if (one.sign !== '.' || !isDigit(all[at - 1])) return one;
+    const next = all[at + 1];
     const isEnd = next === undefined || next.sign === ' ';
     // Between two ٠ too.
     const isBetween =
-      one.sure < VERY_SURE && whole[at - 1]?.sign === '٠' && whole[at + 1]?.sign === '٠';
+      one.sure < VERY_SURE && all[at - 1]?.sign === '٠' && all[at + 1]?.sign === '٠';
     const isYear =
       one.sure < VERY_SURE &&
-      whole[at - 1]?.sign === '٢' &&
-      !isDigit(whole[at - 2]) &&
+      all[at - 1]?.sign === '٢' &&
+      !isDigit(all[at - 2]) &&
       isDigit(next) &&
-      isDigit(whole[at + 2]) &&
-      !isDigit(whole[at + 3]);
+      isDigit(all[at + 2]) &&
+      !isDigit(all[at + 3]);
     return isEnd || isYear || isBetween ? { ...one, sign: '٠' } : one;
   });
+}
+
+/** ر for the point, as in "٠ر٣٠". The reader knows no more than that it is a letter. */
+const POINT_AFTER_ZERO = /(?:^|[ %])٠x(?=\p{Nd}{1,3}(?: |$))/u;
+const POINT = /(?:^|[ %])\p{Nd}{1,3}x(?=\p{Nd}{1,3}(?: |$))/u;
+const textOf = (seen: readonly SeenSign[]) => seen.map(({ sign }) => sign).join('');
+const hasPointAfterZero = (seen: readonly SeenSign[]) => POINT_AFTER_ZERO.test(textOf(seen));
+
+/** No number begins with ٠ and a letter. Elsewhere the letter is a point only where the page has such numbers. */
+function withOldPoint(seen: readonly SeenSign[], hasOldPoint: boolean): readonly SeenSign[] {
+  const text = textOf(seen);
+  // No number has three digits and begins with ٠, so there the ر was not seen at all.
+  const missed = hasOldPoint ? /(?<![^ %])٠(?=\p{Nd}{2}(?: |$))/u.exec(text) : null;
+  const [zero, next] = missed ? seen.slice(missed.index, missed.index + 2) : [];
+  if (missed && zero && next) {
+    const sign = { sign: 'ر', sure: Math.min(zero.sure, next.sure), at: (zero.at + next.at) / 2 };
+    return seen.toSpliced(missed.index + 1, 0, sign);
+  }
+  const found = (hasOldPoint ? POINT : POINT_AFTER_ZERO).exec(text);
+  if (found === null) return seen;
+  const at = found.index + found[0].length - 1;
+  return seen.map((one, index) => (index === at ? { ...one, sign: 'ر' } : one));
+}
+
+/** The dash of "1992-1993" is faint in old print. Seen from the left, the later year stands first. */
+function betweenYears(seen: readonly SeenSign[]): readonly SeenSign[] {
+  const text = seen
+    .map(({ sign }) => (/\p{Nd}/u.test(sign) ? (sign.codePointAt(0) ?? 0) & 15 : sign))
+    .join('');
+  const [, start = '', left = '', dash = '', right = ''] =
+    /^(|.*\D)((?:1[3-9]|20)\d\d)(x?)((?:1[3-9]|20)\d\d)(?!\d)/.exec(text) ?? [];
+  const later = Number(left) - Number(right);
+  const [before, after] = [seen[start.length + 3], seen[start.length + 4 + dash.length]];
+  if (before === undefined || after === undefined || later < 1 || later > MOST_YEARS) return seen;
+  const sign = {
+    sign: '-',
+    sure: Math.min(before.sure, after.sure),
+    at: (before.at + after.at) / 2,
+  };
+  return seen.toSpliced(start.length + 4, dash.length, sign);
 }
 
 /** One part of what was seen, up to the next space: signs, and from where to where on the page. */
@@ -277,7 +334,10 @@ function withNumbers(
           isMore = true;
         }
     }
-    const read = ownParts.length === 0 ? undefined : numbersIn(ownWords, ownParts, place);
+    const read =
+      ownParts.length === 0
+        ? undefined
+        : (percentIn(ownWords, ownParts, parts, place) ?? numbersIn(ownWords, ownParts, place));
     isChanged ||= read !== undefined;
     words.push(...(read ?? ownWords));
   }
@@ -285,10 +345,33 @@ function withNumbers(
 }
 
 const DIGIT = '[\\u0660-\\u0669\\u06F0-\\u06F9]';
+/** With the ر that old print has for the point, at most once. */
 const NUMBER = new RegExp(
-  `^(x?)([-.,:%/(]*)(${DIGIT}+(?:[-.,:/]${DIGIT}+)*)([-.,:%/)]*)(x?)$`,
+  `^(x?)([-.,:%/(]*)(${DIGIT}+(?:[-.,:/]${DIGIT}+)*(?:ر${DIGIT}+)?)([-.,:%/)]*)(x?)$`,
   'u',
 );
+
+/** A percent sign with room between it and its number, on either side. */
+function percentIn(
+  group: readonly RawWord[],
+  [part, ...others]: readonly Part[],
+  parts: readonly Part[],
+  place: Place,
+): RawWord[] | undefined {
+  if (part === undefined || others.length > 0) return undefined;
+  const [sign, ...more] = part.signs;
+  if (sign?.sign !== '%' || more.length > 0 || sign.sure < SURE_PERCENT) return undefined;
+  if (group.some(({ text }) => letters(text) > MOST_LETTERS_OF_SIGN)) return undefined;
+  const at = parts.indexOf(part);
+  const isBeside = [parts[at - 1], parts[at + 1]].some((other) =>
+    NUMBER.test(
+      withOneKind(other?.signs ?? [], place.kind).reduce((all, one) => all + one.sign, ''),
+    ),
+  );
+  if (!isBeside) return undefined;
+  const bbox = { x0: Math.round(part.from), y0: place.y0, x1: Math.round(part.to), y1: place.y1 };
+  return [{ text: '٪', confidence: sign.sure * 100, bbox }];
+}
 
 function numbersIn(
   group: readonly RawWord[],
@@ -373,9 +456,11 @@ function numbersIn(
       return undefined;
     const isBeside = before !== '' || after !== '';
     if (isBeside) {
+      if (number?.includes('ر') === true) return undefined;
       if (parts.length > 1 || isLetters) return undefined;
       if ((before === '') !== (end === '') || (after === '') !== (start === '')) return undefined;
-    } else if (letters(engine) > 1 && !isLetters) return undefined;
+    } else if (letters(engine) > (/[%ر]/u.test(text) ? MOST_LETTERS_OF_SIGN : 1) && !isLetters)
+      return undefined;
     hasNumber ||= number !== undefined;
     const typed =
       number === undefined
@@ -486,5 +571,5 @@ function withOneKind(seen: readonly SeenSign[], kind: PageKind): readonly SeenSi
 /** One shape serves for thousands and for the point: three digits after each are thousands. */
 function withItsComma(number: string): string {
   const isThousands = /^(?![\u0660\u06F0])\p{Nd}{1,3}(?:,\p{Nd}{3})+(?!\p{Nd}|,)/u.test(number);
-  return number.replaceAll(',', isThousands ? '٬' : '٫');
+  return number.replaceAll(',', isThousands ? '٬' : '٫').replace('ر', '٫');
 }

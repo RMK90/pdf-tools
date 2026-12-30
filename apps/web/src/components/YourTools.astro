@@ -12,7 +12,9 @@ const t = createTranslator(Astro.props.locale);
 <section data-your-tools hidden aria-label={t('yours.label')} class="flex flex-col gap-3">
   <template>
     <li>
-      <a class="flex min-h-11 items-center rounded-(--radius-chip) border border-(--color-border) bg-(--group-tint) px-4 py-2 font-semibold text-(--group-text) hover:underline"></a>
+      <a class="flex min-h-11 items-center gap-2 rounded-(--radius-chip) border border-(--color-border) bg-(--group-tint) px-4 py-2 font-semibold text-(--group-text) hover:underline">
+        <span></span>
+      </a>
     </li>
   </template>
   <div data-favourites hidden>

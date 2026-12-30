@@ -193,13 +193,22 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
         const input = { open, reopen, saveOptions: protectionOptions(password) };
         return part('addTextLayer')(mupdf, input, recognised, onProgress);
       }),
-    documentBlocks: (id, onProgress) =>
-      guard(() => part('documentBlocks')(mupdf, inputOf(id).open, onProgress)),
+    documentBlocks: (id, keepsLayout = false, onProgress) =>
+      guard(() =>
+        part('documentBlocks')(
+          mupdf,
+          inputOf(id).open,
+          onProgress,
+          keepsLayout ? { layout: part('keepsLayout') } : {},
+        ),
+      ),
     lookForWord: (id, from, time) => guard(() => part('lookForWord')(get(id), from, time)),
     stillUnreadable: (id, pages, onProgress) =>
       guard(() => part('stillUnreadable')(mupdf, inputOf(id).open, pages, onProgress)),
     toWord: (id, recognised, onProgress) =>
       guardAsync(() => part('toWord')(mupdf, inputOf(id).open, recognised, onProgress)),
+    toWordWithLayout: (id, recognised, onProgress) =>
+      guardAsync(() => part('toWordWithLayout')(mupdf, inputOf(id).open, recognised, onProgress)),
     lookForTables: (id, time, onProgress) => guard(() => readingOf(id).look(time, onProgress)),
     toExcel: (id, wish, onProgress) => guardAsync(() => readingOf(id).write(wish, onProgress)),
     repair: (id, onProgress) =>
