@@ -58,6 +58,8 @@ The Arabic data knows only ٠ and ١ of the digits ٠ to ٩, so a small reader o
 - `digit-weights.ts` is made by `node scripts/spikes/digits/train.mjs`, from pictures that the script draws with free fonts. Never edit it by hand. It is part of the worker, so nothing more is fetched: 0.09 MB, packed.
 - A page mostly writes one kind of digits. Where that is 0 to 9, only a sure number of several digits is taken for one in ٠ to ٩.
 - `confidence` of such a word is that of its least sure sign.
+- Two years without a dash between them, "19931992", are a range whose dash is faint, if the first is one to nine years later.
+- `one-kind.ts` settles the page at the end: a single number in the other kind was misread, and gets the digits of the page. On a page in 0 to 9, ٠ alone was a dot and ١ alone a stroke, and both go. A page that prints both kinds keeps both.
 
 0 to 9 in Arabic lines lose digits, above all at the start of a number. So words that hold digits and no letters are read again by the French data, with digits and their signs only (`numbers.ts`). A second reading that only loses signs is not taken. Even so, about four of ten numbers in dense tables stay wrong.
 
@@ -71,7 +73,7 @@ Before that, three witnesses decide: that reading, how sure each of the two is, 
 - A number that both readers of digits see stays, also when the French data makes "so" of "50".
 - A digit is narrow. What was read as one in ٠ to ٩ and has more ink than a digit can have is none (`WIDEST` in `digits.ts`).
 - "12.5%" came out as "12.596". The sign is put back when the second reading has it.
-- Old print draws a 1 like an I, so "II,2" is left as the 11,2 that it was.
+- Old print draws a 1 like an I, so "II,2" is left as the 11,2 that it was, and "II" on a page in 0 to 9 is 11.
 - With a second language in Latin letters, that data does this work in place of the French.
 - **English beside Arabic is no longer worth it for a few Latin words**: on the same pages it reads about as many of them, and turns other Arabic words and numbers into letters. It is for pages that hold two languages.
 
@@ -83,6 +85,16 @@ It costs some numbers in 0 to 9 on very poor pages, where the print has letters 
 
 The Arabic data never says «،». It says ؛ or a full stop or ء or ",", so `commas.ts` asks our reader of digits, which knows the comma, and counts the parts of the sign: ؛ has two and «،» one. A comma inside of a number in 0 to 9 stays ",", and at the end of a word in an Arabic line ",", ";" and "?" become «،», «؛» and «؟» (`page.ts`). Many commas stay full stops, where the small picture says nothing for sure.
 
+In old print it often says "»" or "*". There a narrow sign at the end of a word is a comma when our reader is fairly sure. Many words end in ء after a long vowel, as «الشتاء», and it looks like a comma in small print. So after ا, و and ي a ء becomes one only beyond doubt.
+
+## Signs beside a number
+
+The engine makes "//", "/ز" or ")رز" of a ٪. Old Algerian print sets it apart from its number, as a thin stroke with two dots. A sign that our reader sees as ٪, beside a number and with nothing else there, is one (`percentIn` in `digits.ts`).
+
+The same print uses the letter ر for the point: ٢ر٧٥. It is written as ٢٫٧٥.
+
+In a list, «ا» before a later «ب» was read as ١. `list-letters.ts` puts the letter back.
+
 ## Order
 
 In an Arabic line "2030-2021" is what the eye sees of a range typed as "2021-2030". It is turned back to what was typed.
@@ -92,6 +104,7 @@ In an Arabic line "2030-2021" is what the eye sees of a range typed as "2021-203
 | What | Command |
 | --- | --- |
 | Rules, and the engine on scans we made | `pnpm exec vitest run apps/tool-frame/src/recognise fixtures/recognised` |
+| Seven pages of books and 13 scans, the tool beside the bare engine: words, letters, numbers, percent signs, decimal numbers, commas and Latin words. Needs the private folders | `node scripts/spikes/ocr/compare.mjs all` |
 | Right words and numbers, on the pages of the study. Needs the private folders, takes minutes | `node scripts/spikes/ocr/reader.mjs` |
 | Right numbers in ٠ to ٩, on pages kept apart. Needs the private folders | `node scripts/spikes/digits/judge.mjs judge` |
 | Latin words in Arabic pages, in 11 fonts. Needs free fonts, see the script | `node scripts/spikes/ocr/latin.mjs <folder> --fonts=<folder> --faults` |

@@ -10,7 +10,7 @@ The page keeps its picture. Over it lie words that nobody sees (rendering mode 3
 2. **As wide as the word on the picture**, and never into the gap before the next one. Without a gap of a quarter of the height, `pdf-to-text` takes two words for one.
 3. **With its space in the same piece**, also after the last word of a line. PDFium leaves out a piece with a single sign.
 4. **One height for a line**: that of the line, but at most 1.2 times that of its middle word.
-5. **Vowel marks have no width**, and stand before their letter once the word is turned.
+5. **Vowel marks have no width**, and stand before their letter once the word is turned. The tool `ocr` leaves them out before (`asSearched` in `read-scan.ts`): with them Firefox found 15 of 15 single words of a page and none of 12 pairs of words, without them all.
 6. **The signs have a height, though they are empty:** each is one line there and back. PDFium leaves out all text without a height on a page turned by a quarter, and marks what is selected by it.
 7. **Before the content of the page**, as a piece of its own. So it starts from a fresh drawing state, and the content of the page stays as it is, byte for byte.
 

@@ -41,12 +41,18 @@ Several pictures become one PDF first, with the code of `images-to-pdf` and its 
 | Pages with text of their own | Their numbers, and that they were left as they were |
 | Pages without a word | Their numbers |
 | Every page has text | Nothing was read, and no copy |
-| No word on any page | No copy. The sentence says that the pages may be in another language, and a button leads back to the choice of it, which is only there without a file |
+| No word on any page | No copy, and that no text was found |
+| The same, and Arabic was chosen for letters that look Latin, or another language for words that make no sense in it | That the pages may be in another language. A button leads back to the choice of it, which is only there without a file |
+| The same, and the pages are read surer the other way up | That they lie on their side or head. It names the tool that turns them |
 | The copy did not pass its check | No PDF. The text can still be copied and saved |
 
 ## Arabic numbers
 
 A small reader of our own reads ٠ to ٩ since S40 (`docs/studies/arabic-digits.md`). On clean pages about one such number in four is still wrong or missing, on poor scans one in two. So one line in the panel says that they are often read wrong, whenever Arabic is chosen. It stands in one place, to be taken out easily: the component `ArabicDigits` in `scan.tsx`, and `says.digits` in the texts.
+
+## Vowel marks
+
+The words over the page have none, so that a search for «كتاب» finds «كِتَاب». Nobody types them into a search, and most of them are read wrong: on a made page with every mark, 26 of 40 words had the right letters, and 8 the right marks as well. The text to copy keeps them, as they were read (`asSearched` in `read-scan.ts`).
 
 ## Words it never uses
 
