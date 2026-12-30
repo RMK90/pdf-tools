@@ -2,7 +2,9 @@ import type * as mupdf from 'mupdf';
 import {
   partsOfRecognised,
   recognisedProblems,
+  type LeftOut,
   type Letter,
+  type PageBlocks,
   type RecognisedPage,
   withDots,
 } from '@pdf-tools/reading';
@@ -10,7 +12,7 @@ import { documentBlocks } from '../blocks/index.ts';
 import type { OnProgress } from '../engine.ts';
 import { PagesSeen, seenIn } from './look.ts';
 import { checkDocxFile } from './read/check.ts';
-import type { WordFile } from './report.ts';
+import type { LeftOutPages, WordFile } from './report.ts';
 import { writeDocxFile, type PictureShelf } from './write/write.ts';
 import { sumOf } from './write/zip.ts';
 
@@ -81,8 +83,19 @@ export async function toWord(
     file,
     ...seen.found,
     tables: pages.flatMap(({ page, notes }) => (notes.includes('table-as-text') ? [page] : [])),
+    ...leftOutOf(pages),
     differs,
   };
+}
+
+function leftOutOf(pages: readonly PageBlocks[]): LeftOutPages {
+  const having = (...whys: LeftOut['why'][]) =>
+    pages.flatMap(({ page, leftOut }) =>
+      leftOut.some(({ why, text }) => whys.includes(why) && /[\p{L}\p{N}]/u.test(text))
+        ? [page]
+        : [],
+    );
+  return { headers: having('header', 'footer'), margins: having('margin') };
 }
 
 /**

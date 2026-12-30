@@ -400,6 +400,9 @@ export interface MadeWord extends WordPages {
   readonly outcome: 'done';
   /** Tables that became text. */
   readonly tables: readonly number[];
+  /** With lines at the top or foot that repeat, and with text at an angle. Neither is in the file. */
+  readonly headers: readonly number[];
+  readonly margins: readonly number[];
   /** By the check of the finished file. */
   readonly differs: readonly number[];
   /** Undefined if no page had to be read. */

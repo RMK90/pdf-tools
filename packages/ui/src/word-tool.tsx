@@ -239,12 +239,20 @@ export function WordResult({
   const said = new Set(
     reading && [...reading.unread, ...reading.notReached, ...reading.withoutWords],
   );
-  const missing = rowsOf({ ...report, scans: report.scans.filter((page) => !said.has(page)) });
+  const leftOut: WordRow[] = [
+    { name: 'headers', text: says('headers'), pages: report.headers },
+    { name: 'margins', text: says('margins'), pages: report.margins },
+  ];
+  const missing = [
+    ...rowsOf({ ...report, scans: report.scans.filter((page) => !said.has(page)) }),
+    ...leftOut,
+  ];
+  const isAll = leftOut.every(({ pages }) => pages.length === 0);
   const side = (
     <div class="inspect word" data-checked="">
       <p>
         {`${isRead ? scan.compared : says('compared')} `}
-        {report.differs.length === 0 && says('same')}
+        {report.differs.length === 0 && says(isAll ? 'same' : 'sameBut')}
       </p>
       {list(checked)}
       {isRead && <scan.Digits reading={reading} />}

@@ -32,7 +32,11 @@ The bar moves with the pages. "Cancel" stops the worker, as in every tool.
 
 ## The result
 
-The pages that differ, the pages whose tables became lines with tabs (`table-as-text`), and the rows from before, with the pages of the PDF beside them to compare. The tool never refuses a file because of a difference: it names the page (decision of the owner, `docs/tools/docx.md`).
+The pages that differ, the pages whose tables became lines with tabs (`table-as-text`), and the rows from before, with the pages of the PDF beside them to compare. 
+
+**Nothing is left out without a word** (S42). `headers` are the pages of which the reader left out a line that repeats at the top or foot, `margins` those with text at an angle. Both rows say "Not in the Word file", and with one of them the result says "Apart from what is named below, no page differs" instead of "No page differs". Before that, two scanned pages with the same first line lost it, and the result said that no page differs: the check counts the text that was left out as said.
+
+The tool never refuses a file because of a difference: it names the page (decision of the owner, `docs/tools/docx.md`).
 
 A file without text to edit gives no Word file, only the reason, and where scans can be read, the way to do that.
 

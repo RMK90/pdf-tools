@@ -7,6 +7,7 @@ import { blocksPdf } from '../../../../fixtures/blocks.ts';
 import { brokenArabicPdf, brokenKind, opened } from '../../../../fixtures/broken-arabic.ts';
 import { PdfBuilder } from '../../../../fixtures/builder.ts';
 import { imagesPdf, scannedPdf } from '../../../../fixtures/images.ts';
+import { layouts } from '../../../../fixtures/layouts.ts';
 import { wordPages, wordPdf } from '../../../../fixtures/word.ts';
 import { drawnOnce, toWord } from './from-pdf.ts';
 import { lookForWord, stillUnreadable } from './look.ts';
@@ -61,6 +62,25 @@ test('Arabic that can be repaired is not called unreadable in the end', () => {
   expect(stillUnreadable(mupdf, () => opened(lost), [0, 1])).toEqual([0, 1]);
 });
 
+test('names the pages whose header, footer or text in the margin is left out', async () => {
+  const { result, body } = await partsOf(layouts.letter());
+  expect(result).toMatchObject({ headers: [0, 1], margins: [], differs: [] });
+  // They are named because they are not there.
+  expect(body).not.toContain('Page 1 of 2');
+  const plain = new PdfBuilder();
+  plain.addPage({ text: ['One line.'] });
+  expect((await partsOf(plain.build())).result).toMatchObject({ headers: [], margins: [] });
+
+  const document = opened(blocksPdf({ isArabic: false, isTagged: false }));
+  const contents = document.findPage(1).get('Contents');
+  const own = contents.readStream().asString();
+  const font = document.findPage(1).get('Resources').get('Font');
+  font.put('Upright', document.addSimpleFont(new mupdf.Font('Helvetica')));
+  contents.writeStream(`${own} BT /Upright 9 Tf 0 1 -1 0 20 300 Tm (arXiv 2101) Tj ET`);
+  const upright = await partsOf(document.saveToBuffer('').asUint8Array().slice());
+  expect(upright.result).toMatchObject({ margins: [1], differs: [] });
+});
+
 describe('pages that were read from their pictures', () => {
   const read = (name: string, first = 0): RecognisedPage[] => {
     const file = new URL(`../../../../fixtures/recognised/${name}.json`, import.meta.url);
@@ -105,6 +125,27 @@ describe('pages that were read from their pictures', () => {
     const { result, body } = await convert(wordPdf(), page === undefined ? [] : [page]);
     expect(result).toMatchObject({ scans: [], forms: [wordPages.form], differs: [] });
     expect(body).toContain('Report on the work of the public library');
+  });
+
+  // It counted as a header, and the tool said that no page differs (S42).
+  test('the same first line on two pages is named, since it is in neither', async () => {
+    const [page] = read('english');
+    if (page === undefined) throw new Error('Nothing was recorded');
+    const [first, ...others] = page.lines;
+    if (first === undefined) throw new Error('Nothing was read');
+    const turned = others.map((line) => ({
+      ...line,
+      words: line.words.map((word) => ({
+        ...word,
+        text: Array.from(word.text).reverse().join(''),
+      })),
+    }));
+    const { result, body } = await convert(scannedPdf(2), [
+      page,
+      { ...page, page: 1, lines: [first, ...turned] },
+    ]);
+    expect(body).not.toContain(first.words[0]?.text);
+    expect(result).toMatchObject({ headers: [0, 1], differs: [] });
   });
 
   test('refuses what breaks the contract', async () => {

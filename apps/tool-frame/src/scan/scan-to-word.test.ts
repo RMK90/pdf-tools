@@ -16,6 +16,8 @@ const made = (change: Partial<Extract<WordFile, { outcome: 'done' }>> = {}): Wor
   forms: [],
   unreadable: [],
   tables: [],
+  headers: [],
+  margins: [],
   differs: [],
   ...change,
 });
@@ -78,6 +80,8 @@ test('reads the pages without text, and says what became of each', async () => {
       forms: [],
       unreadable: [],
       tables: [1],
+      headers: [],
+      margins: [],
       differs: [1],
       reading: {
         languages: ['ar', 'en'],

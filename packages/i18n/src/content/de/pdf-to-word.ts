@@ -78,6 +78,10 @@ export const pdfToWord: LocalContent = {
       flattenFirst: 'So bleiben die Antworten erhalten. Machen Sie sie zuerst zum Teil der Seite:',
       compared: 'Der Text der Word-Datei wurde Seite für Seite mit der PDF verglichen.',
       same: 'Keine Seite weicht ab.',
+      sameBut: 'Abgesehen von dem, was unten steht, weicht keine Seite ab.',
+      headers:
+        'Zeilen, die sich oben oder unten auf den Seiten wiederholen, etwa Kopfzeilen und Seitenzahlen.',
+      margins: 'Schräger oder senkrechter Text, etwa ein Wasserzeichen oder eine Notiz am Rand.',
       differs: 'Der Text weicht von der PDF ab. Vergleichen Sie diese Seiten.',
       tables: 'Tabellen, die zu Zeilen mit Tabulatoren wurden.',
       shown: 'Die Seite, die Sie hier sehen, stammt aus Ihrer PDF.',

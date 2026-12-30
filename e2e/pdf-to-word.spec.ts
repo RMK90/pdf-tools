@@ -128,9 +128,13 @@ for (const locale of toolLocales) {
       await expect(ui.done).toBeFocused(WORK);
       // The result names the table that became text, and what was missing before is named again.
       await expect(ui.side).toContainText(ui.says('compared'));
-      await expect(ui.side).toContainText(ui.says('same'));
+      await expect(ui.side).toContainText(ui.says('sameBut'));
       await expect(ui.row('tables')).toContainText(on(wordPages.table));
       await expect(ui.row('scans')).toBeVisible();
+      // Its header is not dropped without a word.
+      await expect(ui.row('headers')).toContainText(
+        ui.says('pages', { count: 2, pages: isolate('1-2') }),
+      );
       await expect(ui.row('differs')).toHaveCount(0);
       await expect(resultLink(frame)).toBeInViewport();
       await press(ui.row('tables').locator('> button'));

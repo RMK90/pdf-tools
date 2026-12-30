@@ -78,6 +78,10 @@ export const pdfToWord: LocalContent = {
       flattenFirst: 'Para conservar las respuestas, hazlas antes parte de la página:',
       compared: 'El texto del archivo de Word se comparó con el PDF, página por página.',
       same: 'Ninguna página es distinta.',
+      sameBut: 'Aparte de lo que se nombra abajo, ninguna página es distinta.',
+      headers:
+        'Líneas que se repiten arriba o abajo en las páginas, como encabezados y números de página.',
+      margins: 'Texto inclinado o vertical, como una marca de agua o una nota al margen.',
       differs: 'El texto es distinto al del PDF. Compara estas páginas.',
       tables: 'Tablas que quedaron como líneas con tabuladores.',
       shown: 'La página que ves aquí es de tu PDF.',
