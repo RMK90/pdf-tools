@@ -35,12 +35,15 @@ const server = spawn(
 );
 
 /** A page full of our own Arabic text. */
-const [, ...paragraphs] = scans[0]?.text ?? [];
-const full = Array.from({ length: 14 }, (_, at) => paragraphs[at % paragraphs.length] ?? '');
-const buffer = Buffer.from(
-  await scanPdf({ name: 'full', languages: ['ar'], text: full }).arrayBuffer(),
-);
-const words = full.join(' ').split(' ').length;
+async function fullPage(from: string) {
+  const [, ...paragraphs] = scans.find(({ name }) => name === from)?.text ?? [];
+  const text = Array.from({ length: 14 }, (_, at) => paragraphs[at % paragraphs.length] ?? '');
+  const pdf = await scanPdf({ name: 'full', languages: ['ar'], text }).arrayBuffer();
+  return { buffer: Buffer.from(pdf), words: text.join(' ').split(' ').length };
+}
+const plain = await fullPage('arabic');
+/** With every vowel mark the engine is unsure, so more of the page is read twice. */
+const vowelled = await fullPage('arabic-vowelled');
 
 interface Row {
   readonly 'load (ms)': number;
@@ -61,9 +64,12 @@ async function open(page: Page): Promise<number> {
     await globalThis.recogniseLab.load(['ar']);
     return performance.now() - start;
   });
-  await page.setInputFiles('input', { name: 'full.pdf', mimeType: 'application/pdf', buffer });
+  await choose(page, plain.buffer);
   return Math.round(took);
 }
+
+const choose = (page: Page, buffer: Buffer) =>
+  page.setInputFiles('input', { name: 'full.pdf', mimeType: 'application/pdf', buffer });
 
 async function measure(name: string, page: Page, load: number, pages: number, browser?: Browser) {
   const { first, all, stall } = await page.evaluate(async (times) => {
@@ -125,6 +131,9 @@ try {
         await reading;
         return performance.now() - start;
       });
+      await page.evaluate(() => globalThis.recogniseLab.load(['ar']));
+      await choose(page, vowelled.buffer);
+      await measure(`${name}, vowel marks`, page, load, PAGES[0], browser);
     } finally {
       await browser.close();
     }
@@ -138,13 +147,18 @@ try {
       const response = await route.fetch();
       await route.fulfill({ response, body: slowWorker(PHONE_SLOWDOWN) + (await response.text()) });
     });
-    await measure('Phone, emulated', page, await open(page), 3, browser);
+    const load = await open(page);
+    await measure('Phone, emulated', page, load, 3, browser);
+    await choose(page, vowelled.buffer);
+    await measure('The same, vowel marks', page, load, 3, browser);
   } finally {
     await browser.close();
   }
 } finally {
   server.kill();
 }
-console.log(`A page of ${String(words)} Arabic words, a scan of 200 dpi.`);
+console.log(
+  `A page of ${String(plain.words)} Arabic words, or ${String(vowelled.words)} with vowel marks, a scan of 200 dpi.`,
+);
 console.table(rows);
 console.log(`Cancelling took ${cancelled.toFixed(0)} ms, with the workers freed.`);

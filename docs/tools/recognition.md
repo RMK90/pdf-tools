@@ -35,7 +35,7 @@ We use `tesseract.js-core`, not its wrapper `tesseract.js`: the wrapper loads fr
 
 The engine finds blocks by itself (its mode 3). On pages of books that costs lines and dots of letters, and it takes each half of a verse for a column. As one block (mode 6) it reads them better, but it mixes columns and tables. So `layout.ts` looks at the lines that were found: nothing side by side but pairs of equal halves between whole lines, no upright rule, no list of short lines. Then the page is one column.
 
-Both ways cut a few lines wrong, and what they cut alike they read alike. So the lines that one way cuts and the other does not are read once more, each by itself, and the surer reading stays (`two-layouts.ts`). There is no second reading of a whole page for that.
+Both ways cut a few lines wrong, and what they cut alike they read alike. So the lines that one way cuts and the other does not are read once more, each by itself, and the surer reading stays (`two-layouts.ts`). So are the eight lines at most that the engine doubts most. A second reading must hold every number that the first was sure of. There is no second reading of a whole page for that.
 
 A line of one short word, such as «نقص.» at the end of a paragraph, is found by neither. Asked for scattered text the engine finds it. What it finds then counts only where a line of the page could go on, at most six on a page.
 
@@ -59,7 +59,7 @@ The Arabic data knows only ٠ and ١ of the digits ٠ to ٩, so a small reader o
 - A page mostly writes one kind of digits. Where that is 0 to 9, only a sure number of several digits is taken for one in ٠ to ٩.
 - `confidence` of such a word is that of its least sure sign.
 - Two years without a dash between them, "19931992", are a range whose dash is faint, if the first is one to nine years later.
-- `one-kind.ts` settles the page at the end: a single number in the other kind was misread, and gets the digits of the page. On a page in 0 to 9, ٠ alone was a dot and ١ alone a stroke, and both go. A page that prints both kinds keeps both.
+- `one-kind.ts` settles the page at the end: a single number in the other kind was misread, and gets the digits of the page. Not beside a Latin word, as in "ISO 9001", nor where several digits were read surely. On a page in 0 to 9, ٠ alone was a dot and ١ alone a stroke, and both go. A page that prints both kinds keeps both.
 
 0 to 9 in Arabic lines lose digits, above all at the start of a number. So words that hold digits and no letters are read again by the French data, with digits and their signs only (`numbers.ts`). A second reading that only loses signs is not taken. Even so, about four of ten numbers in dense tables stay wrong.
 
@@ -77,9 +77,9 @@ Before that, three witnesses decide: that reading, how sure each of the two is, 
 - With a second language in Latin letters, that data does this work in place of the French.
 - **English beside Arabic is no longer worth it for a few Latin words**: on the same pages it reads about as many of them, and turns other Arabic words and numbers into letters. It is for pages that hold two languages.
 
-`node scripts/spikes/ocr/latin.mjs <folder>` counts it on 44 pages in 11 fonts, clean and as a poor scan, all with made-up text. **No Latin word becomes a number on the clean pages: it was nine of ten. On the poor ones about one in seventy still does**, mostly words of two or three letters such as "vs" and "ISO". Of words with letters and digits, such as "H1N1", 2% keep a wrong number on clean pages and 7% on poor ones.
+`node scripts/spikes/ocr/latin.mjs <folder>` counts it on 44 pages in 11 fonts, clean and as a poor scan, all with made-up text. **No Latin word becomes a number on the clean pages: it was nine of ten. On the poor ones about one in seventy still does**, mostly words of two or three letters such as "vs" and "ISO". Of words with letters and digits, such as "H1N1", 3% keep a wrong number on clean pages and 6% on poor ones. Taking out meaningless letters cost 12 right words of 1,546 on these pages. In return no such word is left on the seven books and on 12 of the 13 scans. The one with 14 words has them in its letterhead, and most are real.
 
-It costs some numbers in 0 to 9 on very poor pages, where the print has letters in place of digits. On the pages of the study many more became right than were lost. On the made photos numbers were lost: 8.3% are missing where it was 2.1%, and 22.0 where it was 18.9.
+It costs some numbers in 0 to 9 on very poor pages, where the print has letters in place of digits. On the pages of the study many more became right than were lost. On the made photos numbers were lost: 4.2% are missing on our own pages where it was 2.1% before S41, and 22.0 on the study's where it was 18.9.
 
 ## Commas
 
@@ -113,4 +113,4 @@ In an Arabic line "2030-2021" is what the eye sees of a range typed as "2021-203
 | Time and memory, in about a minute, alone on the computer | `node scripts/bench/recognise.ts` |
 | Record `fixtures/recognised/` again after a change of the reading | `node fixtures/recognised/make.ts`, then Prettier |
 
-Counted again in S41, with Latin words and commas: 7.7, 10.7 and 19.9% of words missing on clean, poor and made photo pages. Before it was 9.4, 12.1 and 20.6%. References for the study's Arabic pages were read by a model. The owner checked them on 29 December 2026: six are right, three were written anew (S40) and **wait for a second look**. Real Arabic scans: `scripts/spikes/ocr/real-scans.txt` lists them, and the owner has a page to check what was read on them. Still missing: phone photos. The "photos" of the study are made by a script.
+Counted again in S42: 7.6, 10.6 and 18.4% of the words of the study's Arabic pages are missing on clean, poor and made photo pages. On our own made pages it is 2.4, 4.4 and 6.8%, where it was 2.7, 4.4 and 5.6: the photos got worse in words and better in numbers. In S41, with Latin words and commas: 7.7, 10.7 and 19.9% of words missing on clean, poor and made photo pages. Before it was 9.4, 12.1 and 20.6%. References for the study's Arabic pages were read by a model. The owner checked them on 29 December 2026: six are right, three were written anew (S40) and **wait for a second look**. Real Arabic scans: `scripts/spikes/ocr/real-scans.txt` lists them, and the owner has a page to check what was read on them. Still missing: phone photos. The "photos" of the study are made by a script.

@@ -83,6 +83,15 @@ It is easily misled in these cases:
 
 **Persian.** ۴ ۵ ۶ have shapes and signs of their own, and are read as such. The other seven look alike in both, so they are given as Persian digits beside one of these three, and else as Arabic ones: ۱۳۶۵, but ١٣٨٢. No Persian page was read. Of 133 made numbers with these digits, in fonts never seen, 100 were right. Urdu shapes were left out.
 
+**Tried again in S42, and not taken.** The same net was made with three signs more: «, » and the ر that old Algerian print has for the point. The same script, with those signs drawn into its pictures, 12,000 steps. With the same rules, on the pages kept apart:
+
+| Numbers in ٠ to ٩ right, of 2,123 | Clean | Poor scan | Made photo |
+| --- | --- | --- | --- |
+| The net we have | 1,564 | 1,083 | 1,141 |
+| With three signs more | 1,516 | 1,142 | 1,135 |
+
+It took something else for a number 16 times on clean pages, where it was 6. On the 13 real scans both read 449 of 627 numbers right. It still did not see the ر of the old print, which is another shape than in our fonts. So the net stays, and the place of the letter decides: no number begins with ٠ and a letter, so "٠", a letter, "٣٠" is ٠٫٣٠ (`withOldPoint` in `digits.ts`). That took the decimal numbers of the 13 scans from 35 to 52 of 73.
+
 ## How such a number is noticed
 
 The engine gives digits (240 of 351 on the first 30 pages), only signs (63), only letters (19) or nothing at all (29). It is sure of its words and unsure of its numbers: 92 and 42 of 100 in the middle.

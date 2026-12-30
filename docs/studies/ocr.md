@@ -274,6 +274,31 @@ It needs the pictures in `spike-files/ocr/`, which are on this computer. It read
 - A page with tinted boxes and frames was named as hard to read, though most of its text came out.
 - Letterheads in Arabic calligraphy become nonsense.
 
+**Measured since, in S42:** the same 13 pages, and seven pages of printed books from OpenArabic (`real-scans.txt`), the tool beside the bare engine on the same picture. "Bare 3" lets the engine find blocks by itself, "bare 6" reads the page as one block. `node scripts/spikes/ocr/compare.mjs all` prints it.
+
+What stands on the pages was read from the pictures by a model, not by a person. The rules were made with these pages in view, so other pages may gain less.
+
+| Books, words right of 1,911 | As a PDF | As pictures |
+| --- | --- | --- |
+| Tool before | 1,002 | 898 |
+| Tool now | 1,349 | 1,363 |
+| Bare 3 | 1,276 | 1,276 |
+| Bare 6 | 1,319 | 1,319 |
+
+Before, two of the seven gave no text at all. By page now, tool as a PDF and bare 6: bayhaqi 124 and 123, muctamad 244 and 235, irshad 269 and 259, nujum 192 and 190, jahiz 213 and 214, bidaya 181 and 173, imama 126 and 125. These books have vowel marks, and a word counts only with the right ones: of the letters the tool reads 88 to 99%.
+
+| 13 scans | Before | Now | Bare 3 | Bare 6 |
+| --- | --- | --- | --- | --- |
+| Numbers right, of 627 | 430 | 465 | 211 | 205 |
+| Percent signs right, of 18 | 1 | 10 | 0 | 0 |
+| Decimal numbers right, of 73 | 28 | 52 | 10 | 5 |
+| Commas «،» right, of 170 | 49 | 116 | 0 | 0 |
+| Numbers that are not there | 114 | 85 | 391 | 512 |
+| Commas and percent signs that are not there | 11 | 16 | 0 | 0 |
+| Digits of the other kind | 27 | 4 | 515 | 614 |
+
+Codes in letterheads, such as م ت ١٠١ ق ٦, and small old digits remain the weak places.
+
 ## Proposal
 
 **Build it with Tesseract.js 7, default data, 200 dpi, page segmentation 3, every page straightened, the light made even where much print was left out, and a text layer of our own.** The PDF keeps its pages; only unseen text is added. Pages that have text already are left alone.
