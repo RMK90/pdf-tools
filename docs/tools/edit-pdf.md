@@ -113,6 +113,9 @@ rule (D-043) follows the file that was opened. In memory there are up to three d
 `check-build.ts` refuses a public build with the page, the icon or a sentence of a tool that waits on staging. That goes for
 every such tool.
 
+To make it public, once the owner says so (P-006): take `stagingOnly` out of `packages/tools/src/edit.ts`, and change what
+`published.test.ts` and `scripts/deploy/check-build.test.ts` say of `edit-pdf`, the comment in `plain-texts.test.ts`, and this page.
+
 ## Speed
 
 `pnpm bench:tools edit-pdf edit-pdf-signed edit-pdf-form edit-pdf-form-permanent`. Work in ms, alone on the computer (S44):
