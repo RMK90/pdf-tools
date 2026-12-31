@@ -181,7 +181,7 @@ export const pdfToExcel: LocalContent = {
           },
           {
             name: 'Text that is no table',
-            text: 'Newspaper columns and the boxes of a form get no sheet. A chart sometimes does, so delete that sheet.',
+            text: 'Newspaper columns and the boxes of a form usually get no sheet. A chart sometimes does, so delete that sheet.',
           },
         ],
         next: {
