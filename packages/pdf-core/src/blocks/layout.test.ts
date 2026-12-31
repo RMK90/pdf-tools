@@ -10,7 +10,7 @@ import {
 import { blocksPdf } from '../../../../fixtures/blocks.ts';
 import { opened } from '../../../../fixtures/broken-arabic.ts';
 import { layouts } from '../../../../fixtures/layouts.ts';
-import { isBoldName, isItalicName, isSerifName } from './fonts.ts';
+import { FontStore, isBoldName, isItalicName, isSerifName } from './fonts.ts';
 import { documentBlocks } from './index.ts';
 import { keepsLayout } from './layout.ts';
 
@@ -50,6 +50,21 @@ function behindMask(): Uint8Array {
     -1,
     document.addPage([0, 0, 612, 792], 0, resources, `q /M gs /P Do Q ${text}`),
   );
+  return document.saveToBuffer('').asUint8Array().slice();
+}
+
+/** As Word writes a formula: each letter is named four times, by the lower half of its number (U+1D436). */
+function formula(name: string): Uint8Array {
+  const document = new mupdf.PDFDocument();
+  const table = [
+    '/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CMapType 2 def',
+    '1 begincodespacerange <00> <FF> endcodespacerange',
+    '1 beginbfchar <41> <D436D436D436D436> endbfchar endcmap end end',
+  ].join('\n');
+  const font = document.addObject({ Type: 'Font', Subtype: 'Type1', BaseFont: name });
+  font.put('ToUnicode', document.addStream(table, {}));
+  const text = 'BT /F 12 Tf 72 700 Td (xAyAz) Tj ET';
+  document.insertPage(-1, document.addPage([0, 0, 612, 792], 0, { Font: { F: font } }, text));
   return document.saveToBuffer('').asUint8Array().slice();
 }
 
@@ -126,6 +141,33 @@ describe('the layout of a file', () => {
     expect(table?.direction).toBe('rtl');
     const [left, , right] = table?.layout?.box ?? [0, 0, 0, 0];
     expect(right - left).toBeGreaterThan(200);
+  });
+
+  // Without this, columns of code were written in a font that is wider than its cells.
+  test.each([
+    ['a narrow letter as wide as the others', 'fabcde', () => 0.6, true],
+    ['a narrow letter is narrower', 'fabcde', (at: string) => (at === 'f' ? 0.3 : 0.6), false],
+    ['no narrow letter was seen', 'abdegh', () => 0.6, false],
+    ['digits, which are alike in most fonts', '0123456789', () => 0.5, false],
+  ])('whether every letter of a font is as wide as the next: %s', (_, letters, wide, isMono) => {
+    const store = new FontStore();
+    const font = {
+      ...{ pointer: 1, getName: () => 'Plain-Regu', isSerif: () => false, isMono: () => false },
+    } as unknown as mupdf.Font;
+    for (const letter of letters)
+      store.add(font, { isBold: false, isItalic: false }, letter, 10, [0, 0, wide(letter) * 10, 0]);
+    expect([...store.fonts.values()].map((facts) => facts.isMono)).toEqual([isMono]);
+  });
+
+  test('a letter of a formula is itself, and once', () => {
+    const textOf = (document: DocumentBlocks) => blocksOf(document).map(textOfBlock).join();
+    const letter = String.fromCodePoint(0x1d436);
+    expect(textOf(read(formula('CambriaMath')))).toBe(`x${letter}y${letter}z`);
+    // In any other font it is a letter of Korean, and the text alone is as it always was.
+    const korean = String.fromCodePoint(0xd436);
+    expect(textOf(read(formula('Helvetica')))).toContain(korean);
+    const plain = documentBlocks(mupdf, () => opened(formula('CambriaMath')));
+    expect(textOf(plain)).toContain(korean);
   });
 
   test('its fonts have their names, and the widths of the letters as they are typed', () => {

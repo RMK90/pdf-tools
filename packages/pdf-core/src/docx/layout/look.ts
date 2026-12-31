@@ -1,7 +1,7 @@
 import type { Block, DocumentBlocks, Run } from '@pdf-tools/reading';
 import { halfPoints, onWhite } from '../write/looks.ts';
 import { mark, runProperties, type RunProperties } from '../write/xml.ts';
-import { isArabicRun, type Fonts } from './fonts.ts';
+import { isArabicRun, scaleOf, type Fonts } from './fonts.ts';
 import { runsIn } from './visit.ts';
 
 /** How a run looks in Word. "scale" is the width of its letters in hundredths. */
@@ -132,7 +132,7 @@ export function runLook(
     isBold: run.isBold,
     isItalic: run.isItalic,
     colour: on.hasGround ? run.colour : onWhite(run.colour),
-    scale: Math.round((scale * on.fit) / 100),
+    scale: scaleOf(scale, on.fit),
   };
 }
 

@@ -5,6 +5,7 @@ import { numbersInList, plainLabel } from './labels.ts';
 import { isRtlText, lettersIn, startOf, type Line } from './lines.ts';
 import { boxOf } from './parts.ts';
 import { labelRunOf, looseText } from './loose-text.ts';
+import { onRows } from './one-row.ts';
 import { alignOf } from './paragraphs.ts';
 import { isPlacedText, textOfLines } from './runs.ts';
 
@@ -22,14 +23,15 @@ export type LooseBlock = Block | Item;
 export const directionOf = (isRtl: boolean): Direction => (isRtl ? 'rtl' : 'ltr');
 
 /** Undefined if there is nothing in it but its label. */
-export function blockOf(draft: TextDraft): Heading | Paragraph | Item | undefined {
+export function blockOf(given: TextDraft): Heading | Paragraph | Item | undefined {
+  const isPlaced = isPlacedText(given.lines);
+  const draft = isPlaced ? { ...given, lines: onRows(given.lines) } : given;
   const { lines, label, leave = 0, says, level = 1, depth } = draft;
   const [first] = lines;
   if (first === undefined) return undefined;
   const isRtl = isRtlText(lines.flatMap(lettersIn), first.isRtl);
   const direction = directionOf(isRtl);
   const align = alignOf(draft, isRtl);
-  const isPlaced = isPlacedText(lines);
   const layoutOf = (own: ReturnType<typeof textOfLines>) =>
     isPlaced ? { layout: looseText(lines, own) } : {};
   if (says === 'heading') {

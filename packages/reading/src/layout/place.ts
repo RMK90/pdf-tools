@@ -187,6 +187,8 @@ function placedText(
 }
 const near = (value: number) => (Math.abs(value) < 0.3 ? 0 : round(value));
 
+const areEven = (places: readonly number[]) => Math.max(...places) - Math.min(...places) < 1;
+
 /** How lines stand between the sides of their column. */
 function alignIn(
   lines: readonly { readonly from: number; readonly to: number; readonly size: number }[],
@@ -206,8 +208,16 @@ function alignIn(
     return lines.length > 1 && most - least < 1 ? (said === 'center' ? 'start' : said) : 'center';
   const isEnd = lines.every(({ from, to }) => Math.abs(to) < slack && from > size * 2);
   if (isEnd && (lines.length === 1 ? least > width * 0.3 : most - least > 1)) return 'end';
+  // Also away from the side of the column, as the names at the left of a chart. A justified text begins at one
+  // place, but for its first line, and its last line is seldom full.
+  const isFlush =
+    lines.length > 1 &&
+    most - least > size &&
+    areEven(lines.map(({ to }) => to)) &&
+    (lines.length === 2 ? least > size : !areEven(lines.slice(1).map(({ from }) => from)));
+  if (isFlush) return 'end';
   const ends = lines.slice(0, -1).map(({ to }) => to);
-  const isEven = ends.length > 0 && Math.max(...ends) - Math.min(...ends) < 1;
+  const isEven = ends.length > 0 && areEven(ends);
   if (isEven && (isJustified || ends.length > 3)) return 'justify';
   return lines.length > 1 && said === 'center' ? 'center' : 'start';
 }

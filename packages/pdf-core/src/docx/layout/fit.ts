@@ -1,5 +1,5 @@
 import type { Run, TabStop } from '@pdf-tools/reading';
-import type { Fonts } from './fonts.ts';
+import { isArabicRun, scaleOf, type Fonts } from './fonts.ts';
 
 /**
  * Word breaks lines by its own fonts, which are never quite as wide as those of the PDF. This breaks them
@@ -19,6 +19,8 @@ interface Room {
 
 /** Widths are measured, and Word rounds: so much is left over. */
 const SPARE = 1.0005;
+/** Words in Arabic letters are up to so much wider in Word than its fonts say (measured). */
+const SPARE_ARABIC = 1.012;
 /** In hundredths. Closer or wider than this, letters look like others. */
 const [CLOSEST, WIDEST] = [86, 108];
 const SLACK = 0.1;
@@ -45,18 +47,32 @@ export function fitOf(runs: readonly Run[], room: Room, fonts: Fonts): number {
       : Math.max(CLOSEST, Math.floor((most / (wide * SPARE)) * 100));
   }
   const wanted = room.ends;
-  let best = { fit: 100, wrong: Infinity };
-  for (const fit of TRIES) {
-    const ends = endsOf(words, (fit / 100) * SPARE, room);
+  let best = { fit: 100, wrong: Infinity, later: Infinity };
+  const wrongAt = (words: readonly Word[], more: number) => {
+    const ends = endsOf(words, more, room);
     // A line too many moves everything below it.
-    const more = Math.abs(ends.length + 1 - room.lines) * 10;
+    const lines = Math.abs(ends.length + 1 - room.lines) * 10;
     const others =
       wanted === undefined
         ? 0
         : wanted.filter((end) => !ends.some((own) => Math.abs(own - end) <= 1)).length;
-    const wrong = more + others;
-    if (wrong < best.wrong) best = { fit, wrong };
-    if (wrong === 0) break;
+    return lines + others;
+  };
+  // Most texts have one scale, and need no second count of their words.
+  const scales = new Set(runs.map((run) => fonts.of(run).scale));
+  const [areAlike, scale] = [scales.size === 1, [...scales][0] ?? 100];
+  const isArabic = runs.some((run) => isArabicRun(run) && fonts.isInWord(run));
+  for (const fit of TRIES) {
+    const wrongWith = (spare: number) =>
+      areAlike
+        ? wrongAt(words, (scaleOf(scale, fit) / scale) * spare)
+        : wrongAt(wordsOf(runs, fonts, fit), spare);
+    // The figures of the font come first. Of two fits that are as good, the one with room to spare is.
+    const wrong = wrongWith(SPARE);
+    if (wrong > best.wrong) continue;
+    const later = isArabic ? wrongWith(SPARE_ARABIC) : wrong;
+    if (wrong < best.wrong || later < best.later) best = { fit, wrong, later };
+    if (wrong === 0 && later === 0) break;
   }
   return best.wrong >= 10 && wanted === undefined ? 100 : best.fit;
 }
@@ -83,6 +99,25 @@ const CLEARLY = 0.97;
  * that somebody ended the line. Only text that is even on one side shows which (docs/tools/docx.md, "Lines").
  */
 export function linesOf(runs: readonly Run[], room: Room, fonts: Fonts): Lines {
+  const own = sidesOf(runs, room, fonts);
+  if (room.width <= 0 || room.lines < 2 || runs.some(({ text }) => text.includes('\t'))) return own;
+  const least = longestWord(wordsOf(runs, fonts), room.ends) * (own.scale / 100) * NO_BREAK;
+  return room.width - own.narrower >= least ? own : { ...own, narrower: room.width - least };
+}
+
+/** A word that has a little too little room is parted by Word, wherever that is. */
+const NO_BREAK = 1.02;
+
+/** Of the words that the page has in one piece. The address of a page can go on in the next line. */
+function longestWord(words: readonly Word[], ends: readonly number[] = []): number {
+  const whole = words.filter(({ end }, at) => {
+    const from = words[at - 1]?.end ?? 0;
+    return !ends.some((one) => one > from && one < end - 1);
+  });
+  return Math.max(0, ...whole.map(({ width }) => width));
+}
+
+function sidesOf(runs: readonly Run[], room: Room, fonts: Fonts): Lines {
   const scale = fitOf(runs, room, fonts);
   const { ends, lines, isJustified } = room;
   const plain = { scale, narrower: 0, breaks: [] };
@@ -139,7 +174,7 @@ interface Word {
 }
 
 /** What Word keeps together: up to a space, and up to a hyphen inside a word. */
-function wordsOf(runs: readonly Run[], fonts: Fonts): Word[] {
+function wordsOf(runs: readonly Run[], fonts: Fonts, fit = 100): Word[] {
   const words: { width: number; space: number; end: number }[] = [];
   let isOpen = false;
   let end = 0;
@@ -150,13 +185,13 @@ function wordsOf(runs: readonly Run[], fonts: Fonts): Word[] {
       const last = words.at(-1);
       if (/^\s/.test(part)) {
         if (last !== undefined) {
-          last.space += fonts.widthOf(run, ' ');
+          last.space += fonts.widthOf(run, ' ', fit);
           last.end = end;
         }
         isOpen = false;
         continue;
       }
-      const width = fonts.widthOf(run, part);
+      const width = fonts.widthOf(run, part, fit);
       if (isOpen && last !== undefined) {
         last.width += width;
         last.end = end;

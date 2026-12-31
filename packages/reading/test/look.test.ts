@@ -133,6 +133,14 @@ describe('a paragraph', () => {
     expect(below?.before).toBeCloseTo((below?.box[1] ?? 0) - (above?.box[3] ?? 0), 1);
   });
 
+  // In a scan of tables one such text made every row higher, and the pages came out longer.
+  test('one text set wide does not say how high the single lines of its size are', () => {
+    const wideSet = [...wide(200), ...wide(215), ...line('iiii.', 230)];
+    const own = only(blocksOf(read(page([...wideSet, ...line('kkkk llll', 300)]))), 'paragraph');
+    expect(own[0]?.layout?.lineHeight).toBeCloseTo(15);
+    expect(own.at(-1)?.layout?.lineHeight).toBeCloseTo(11.5);
+  });
+
   test('says after how many letters each of its lines ended', () => {
     const letters = [...wide(200), ...line('iiii jjjj kkkk llll mmmm nnnn oooo pp-', 214)];
     const [own] = only(blocksOf(read(page([...letters, ...line('qqqq rrrr.', 228)]))), 'paragraph');
@@ -190,6 +198,31 @@ describe('a paragraph', () => {
     expect(runs.filter(({ rise }) => rise !== undefined)).toEqual([]);
   });
 
+  test('small words under a large one are a line of their own, though it reaches down to them', () => {
+    // "Form W-9" with "(Rev. March 2024)" under it: the baselines are at 253 and 262.4.
+    const letters = [
+      ...line('aaaa', 252, 0, false, { size: 7, baseline: 253 }),
+      ...line('W-9', 233, 28, false, { size: 24, baseline: 253 }),
+      ...line('(bbb. cccc dddd)', 257, 0, false, { size: 7, baseline: 262.4 }),
+    ];
+    const said = blocksOf(read(page([...letters, ...body(300)]))).map(textOfBlock);
+    expect(said.join('\n')).toContain('(bbb. cccc dddd)');
+    expect(said.join('\n')).toMatch(/^aaaaW-9|^aaaa W-9/);
+  });
+
+  test('the lowered numbers of a formula stay with their letters, though the page names them in one go', () => {
+    const large = { size: 12, baseline: 250 };
+    const small = { size: 7, baseline: 254.5 };
+    const letter = (left: number) => line('W', 240, left, false, large);
+    const numbers = [0, 40, 80, 120].flatMap((left, at) =>
+      line(`t${String(at + 1)}`, 247, left + 9, false, small),
+    );
+    const letters = [...letter(40), ...letter(0), ...numbers, ...letter(120), ...letter(80)];
+    // As text alone, where nothing puts it on its row again.
+    const [first] = blocksOf(readBlocks([page([...letters, ...body(300)])], new Map()));
+    expect(first === undefined ? '' : textOfBlock(first).replace(/\s/g, '')).toBe('Wt1Wt2Wt3Wt4');
+  });
+
   test('dots that lead to a number are a tab with a leader', () => {
     const blocks = blocksOf(read(page([...body(200), ...line('kkkk..............12', 270)])));
     const last = only(blocks, 'paragraph').at(-1);
@@ -216,6 +249,37 @@ describe('a paragraph', () => {
     expect(last !== undefined && 'layout' in last ? last.layout : {}).toMatchObject({
       fill: 'eeeecc',
     });
+  });
+
+  test('a bar behind the first words of a line is drawn there, and is no shade of the line', () => {
+    const letters = [
+      ...line('kkkk 1', 300, 4, false, { colour: 'ffffff' }),
+      ...line('llll mmmm nnnn oooo pppp', 300, 90),
+    ];
+    const bar = shade([0, 298, 70, 312], '000000');
+    const blocks = blocksOf(read(page([...body(200), ...letters, ...body(330)], [bar])));
+    expect(only(blocks, 'rule')).toEqual([
+      expect.objectContaining({ box: [0, 305, 70, 305], width: 14, colour: '000000' }),
+    ]);
+    const own = only(blocks, 'paragraph').find((one) => textOfBlock(one).includes('llll'));
+    expect(own?.layout?.fill).toBeUndefined();
+    // A bar behind all of its words is its shade.
+    const whole = blocksOf(
+      read(page([...body(200), ...letters, ...body(330)], [shade([0, 298, 400, 312], '000000')])),
+    );
+    expect(only(whole, 'rule')).toEqual([]);
+  });
+
+  // A form with nearly as many lines as a map lost all of its boxes to one bar.
+  test('such a bar does not count among the lines that make a page a map', () => {
+    const letters = [...line('kkkk 1', 300), ...line('llll mmmm nnnn', 300, 90)];
+    const bar = shade([0, 298, 70, 312], '000000');
+    const boxes = Array.from({ length: 150 }, (_, at) => stroke(at % 2, 200, 320 + at * 3));
+    const own = [...body(200), ...letters];
+    const count = (...more: Shape[]) =>
+      only(blocksOf(read(page(own, [...boxes, ...more]))), 'rule').length;
+    expect(count()).toBe(150);
+    expect(count(bar)).toBe(151);
   });
 
   test('a line between two of them is a rule, with its width and colour', () => {
@@ -551,6 +615,51 @@ describe('tags', () => {
     expect(textOfBlock(first as Block)).toBe('aaaa bbbb cccc97');
   });
 
+  // The names at the left of a chart: read as a justified text they got the room of the shortest one.
+  test('lines that begin apart and all end at one place stand at that place', () => {
+    const names = [line('kkkk', 300, 60), line('llllll', 314, 40), line('mm', 328, 80)];
+    const tags = tag('Document', tag('P', place(body(200))), tag('P', ...names.map(place)));
+    const letters = [...body(200), ...names.flat()];
+    const own = only(blocksOf(read(page(letters, [], { tags }))), 'paragraph')[1];
+    expect(own).toMatchObject({ align: 'end', layout: { lines: 3, firstLine: 0, indentStart: 0 } });
+    const column = place(body(200));
+    expect(own?.layout?.indentEnd).toBeCloseTo(column[2] - place(names.flat())[2], 0);
+  });
+
+  describe('what one tag has at one height is one line', () => {
+    const read1 = (
+      first: readonly StyledLetter[],
+      second: readonly StyledLetter[],
+      box: Box = place(second),
+    ) => {
+      const after = wide(400);
+      const text = tag('P', tag('Span', place(first)), tag('Span', box));
+      const tags = tag('Document', text, tag('P', place(after)));
+      const letters = [...first, ...second, ...after];
+      return only(blocksOf(read(page(letters, [], { tags }))), 'paragraph')[0];
+    };
+
+    // The box of a tag can be much higher than the letters in it.
+    test('with room between its parts, whose tags are not equally high', () => {
+      const step = line('10:', 302, 20, false, { size: 8, baseline: 308 });
+      const own = line('kkkk llll', 300, 60, false, { baseline: 308 });
+      const [left, top, right, bottom] = place(own);
+      const text = read1(step, own, [left, top - 5, right, bottom + 5]);
+      expect(text?.layout).toMatchObject({ lines: 1, firstLine: 0, indentStart: 20 });
+      expect(text?.layout?.tabs).toEqual([{ at: 60, align: 'start' }]);
+      expect(textOfBlock(text as Block)).toBe('10:\tkkkk llll');
+    });
+
+    test('with a small number above another one', () => {
+      const small = { size: 5, baseline: 304 };
+      const [above, own] = [line('(0)', 299, 24, false, small), line('H 3   = aaaa', 300)];
+      const text = read1(above, own);
+      expect(text?.layout?.lines).toBe(1);
+      expect(text?.layout?.lineEnds ?? []).toEqual([]);
+      expect(textOfBlock(text as Block)).toMatch(/^H 3\(0\)\s= aaaa$/);
+    });
+  });
+
   test('a table of one column without lines and shade is only the texts in it', () => {
     const [above, own, more] = [line('kkkk llll', 300), line('mmmm nnnn', 320), line('oooo', 340)];
     const row = (...texts: (readonly StyledLetter[])[]) =>
@@ -618,6 +727,24 @@ describe('tags', () => {
     const table = tableOf(rows);
     expect(table.direction).toBe('rtl');
     expect(outsideOf(table)).toEqual([]);
+  });
+
+  // Everything after it stood below it in Word, and the table went on to another page.
+  test('a row that the tags name before the ones above it stands where the page has it', () => {
+    const cells = [300, 330, 360].map((top) => [line('kkkk', top), line('llll mmmm', top, 200)]);
+    const row = (own: (readonly StyledLetter[])[] = []) =>
+      tag('TR', ...own.map((letters) => tag('TD', place(letters))));
+    const tags = tag(
+      'Document',
+      tag('Table', ...[cells[2], cells[0], cells[1]].map((own) => row(own))),
+    );
+    const [table] = only(blocksOf(read(page(cells.flat(2), [], { tags }))), 'table');
+    const tops = table?.rows.map(([cell]) => {
+      const [text] = cell?.blocks ?? [];
+      return text?.kind === 'paragraph' ? Math.round(text.layout?.box[1] ?? 0) : undefined;
+    });
+    expect(tops).toEqual(tops?.toSorted((one = 0, other = 0) => one - other));
+    expect(tops).toHaveLength(3);
   });
 
   test('a row whose cells are tagged in no order has them where they stand', () => {

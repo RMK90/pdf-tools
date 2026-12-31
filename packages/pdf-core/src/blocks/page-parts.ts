@@ -24,7 +24,18 @@ const PICTURE = 12;
 interface Look {
   readonly isBold: boolean;
   readonly isItalic: boolean;
+  /** Only with the layout: a font for formulas. */
+  readonly isMath?: boolean;
 }
+
+/**
+ * The letters of formulas have numbers above FFFF. Word can write only the lower half of them into a PDF, which
+ * says a letter of Korean, and no font for formulas has those.
+ */
+const mathLetter = (letter: string): string => {
+  const code = letter.codePointAt(0) ?? 0;
+  return code >= 0xd400 && code <= 0xd7ff ? String.fromCodePoint(0x10000 + code) : letter;
+};
 
 /**
  * What the reader needs of a page. The places are those of the page as it shows. With the fonts it also gives
@@ -132,10 +143,13 @@ function drawn(
     const name = font.getName();
     const known = fonts.get(name);
     if (known !== undefined) return known;
-    const look = store?.styleOf(font) ?? {
-      isBold: font.isBold() || /bold|black|heavy/i.test(name),
-      isItalic: font.isItalic() || /italic|oblique/i.test(name),
-    };
+    const look: Look =
+      store === undefined
+        ? {
+            isBold: font.isBold() || /bold|black|heavy/i.test(name),
+            isItalic: font.isItalic() || /italic|oblique/i.test(name),
+          }
+        : { ...store.styleOf(font), isMath: /math/i.test(name) };
     fonts.set(name, look);
     return look;
   };
@@ -147,11 +161,22 @@ function drawn(
       beginLine() {
         lines.push([]);
       },
-      onChar(letter, [left, top], font, size, quad, colour) {
-        lines.at(-1)?.push({ text: letter, quad, origin: [left, top], size });
+      onChar(named, [left, top], font, size, quad, colour) {
         const look = lookOf(font);
+        const line = lines.at(-1);
+        const letter = look.isMath === true ? mathLetter(named) : named;
+        // Named again for the same sign of the page.
+        const [x0, y0, x1, y1] = quad;
+        const isAgain = letter !== named && Math.hypot(x1 - x0, y1 - y0) < 0.01 * size;
+        if (isAgain && line?.at(-1)?.text === letter) return;
+        line?.push({ text: letter, quad, origin: [left, top], size });
         const own = store?.add(font, look, letter, size, quad);
-        looks.push({ ...look, colour: hex(colour), ...(own === undefined ? {} : { look: own }) });
+        const { isBold, isItalic } = look;
+        looks.push({
+          ...{ isBold, isItalic },
+          colour: hex(colour),
+          ...(own === undefined ? {} : { look: own }),
+        });
       },
       onVector(listed, flags: VectorFlags, colour) {
         // Another line can stand at the same place later, so each is left out once.
