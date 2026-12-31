@@ -41,7 +41,7 @@ export const pdfToWord: LocalContent = {
     ],
     faq: [
       {
-        question: 'O arquivo fica com a cara do meu PDF?',
+        question: 'O arquivo do Word fica parecido com o meu PDF?',
         answer:
           'Em cartas e relatórios, fica bem parecido. Formulários, revistas e páginas cheias mudam mais e podem precisar de ajustes. As fontes que seu computador não tem são substituídas.',
       },

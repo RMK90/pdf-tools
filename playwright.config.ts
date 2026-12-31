@@ -5,7 +5,12 @@ import { availableParallelism, freemem } from 'node:os';
 import { browserWorkers } from './scripts/ci/browser-workers.ts';
 
 const { origins } = loadSiteConfig(process.env);
-export const goldenOrigin = 'http://localhost:4398';
+/**
+ * Two copies of the repository can run their tests side by side: E2E_PORTS moves the ports named here, and
+ * SHELL_ORIGIN and TOOL_ORIGIN those of the two sites, which have to be the same for the build.
+ */
+const portOf = (usual: number) => usual + Number(process.env.E2E_PORTS ?? 0);
+export const goldenOrigin = `http://localhost:${String(portOf(4398))}`;
 /**
  * Builds with ads turned on, for the rules about where they may be: with every slot, with those that
  * the config enables, and with a few that stand alone.
@@ -21,8 +26,8 @@ export const adBuilds = [
   },
 ].map((build) => ({
   ...build,
-  origin: `http://localhost:${String(build.ports[0])}`,
-  tool: `http://localhost:${String(build.ports[1])}`,
+  origin: `http://localhost:${String(portOf(build.ports[0] ?? 0))}`,
+  tool: `http://localhost:${String(portOf(build.ports[1] ?? 0))}`,
 }));
 /** Made-up ad units, one for every place. The tests answer for Google themselves. */
 export const adUnits = Object.keys(loadSiteConfig({}).ads.slots)
@@ -120,7 +125,10 @@ function buildAndServeAds(
 function buildForProduction() {
   const build = (app: string, command: string) =>
     `pnpm --filter @pdf-tools/${app} exec ${command} --outDir dist-production`;
-  const server = serve('apps/tool-frame/dist-production', 'http://localhost:4395');
+  const server = serve(
+    'apps/tool-frame/dist-production',
+    `http://localhost:${String(portOf(4395))}`,
+  );
   return {
     ...server,
     command: [

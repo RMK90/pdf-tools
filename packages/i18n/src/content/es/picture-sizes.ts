@@ -238,7 +238,7 @@ function at480x640(): OwnText {
   const [height, width] = [String(wideShape.shownHeight), String(wideShape.keptWidth)];
   return {
     description:
-      'Redimensiona tu imagen a 480 x 640 píxeles, y muéstrala entera o llena toda la medida. Gratis, sin registro, y tu foto no sale de tu dispositivo.',
+      'Redimensiona tu imagen a 480 x 640 píxeles, y muéstrala entera o rellena toda la medida. Gratis, sin registro, y tu foto no sale de tu dispositivo.',
     details: {
       heading: 'Qué pasa con tu foto a 480 x 640',
       note,
@@ -249,7 +249,7 @@ function at480x640(): OwnText {
         },
         {
           name: 'Una foto horizontal',
-          text: `“Mostrar la imagen entera” la deja con ${height} píxeles de alto, y blanco arriba y abajo. “Llenar la medida” conserva el ${width} % central del ancho.`,
+          text: `“Mostrar la imagen entera” la deja con ${height} píxeles de alto, y blanco arriba y abajo. “Rellenar y recortar” conserva el ${width} % central del ancho.`,
         },
         {
           name: 'Lo que ocupa',

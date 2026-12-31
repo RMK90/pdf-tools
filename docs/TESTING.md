@@ -34,6 +34,8 @@ Decided in S27b (D-145 to D-150). Each check runs once for a change, at the plac
   and Playwright, kept in `.git/push-check/` with the tree that was tested. No report, no test in it, or other files than
   those tested: no push. A flaky test counts as failed. The hook before a push asks the same, so a plain `git push` of code is refused.
   Documents that `scripts/ci/text-only.ts` lists need no check.
+- **Two copies side by side**, such as the worktrees of lanes: `E2E_PORTS=100 SHELL_ORIGIN=http://localhost:4421 TOOL_ORIGIN=http://localhost:4422`
+  for the build and the tests moves every port. Set `E2E_WORKERS=2` as well, since all share the memory.
 - **`pnpm test:changed --list`** says what would run. `scripts/e2e/choose.ts` holds the rules: a shared package, the tool
   frame or a place that it does not know runs all of Chromium.
 

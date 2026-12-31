@@ -20,10 +20,10 @@ export const pdfToImages: LocalContent = {
   page: {
     title: 'Convertire PDF in immagine gratis - PDF in JPG o PNG',
     description:
-      'Trasforma PDF in immagine JPG o PNG ad alta qualità, fino a 300 dpi. Tutte le pagine o solo quelle che scegli. Gratis e senza caricare nulla.',
+      'Converti le pagine di un PDF in immagini JPG o PNG ad alta qualità, fino a 300 dpi. Tutte o solo quelle che scegli. Gratis e senza caricare nulla.',
     h1: 'Convertire un PDF in immagini',
     intro:
-      'Salva come immagini tutte le pagine, o solo quelle che scegli. In JPG o PNG, fino a 300 dpi.',
+      "Trasforma ogni pagina del PDF in un'immagine JPG o PNG, fino a 300 dpi. Puoi anche sceglierne solo alcune.",
     howTo: [
       'Scegli le pagine, o lasciale tutte.',
       'Scegli JPG o PNG e una risoluzione.',
