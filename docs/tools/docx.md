@@ -115,6 +115,7 @@ Since S45, each again from a page that became two:
 
 - **A row that came out too high takes the room from the rows below it**, as far as they have some, and then from what follows the table.
 - **A table that lies on a chart keeps its shade and its lines, and its words get their places** (`isNet` in `chart.ts`). It is told by rows that are lower than their own letters: at least three, and three in ten. No row of a real table is. Of all tables in the 56 public files two are such.
+- **A picture in the text that another is drawn on hangs with it.** What hangs behind the text is covered by a picture that stands in it, such as the logo on the photos of a cover.
 - **Scraps that would push a page over its end get their places.** The writer adds up how high the page will be in Word. Only if that is past the end, short lines beside others hang at their places, and all other text stays in the text.
 
 ### Pages

@@ -155,7 +155,10 @@ export function alone(
 ): Block[] {
   return blocks.map((block) => {
     if (block.kind !== 'picture') return block;
-    if (block.stands === 'line') return block.box[3] > height - AT_EDGE ? behind(block) : block;
+    if (block.stands === 'line')
+      return block.box[3] > height - AT_EDGE || blocks.some((other) => isOn(other, block))
+        ? behind(block)
+        : block;
     if (block.stands !== 'beside') return block;
     const { box } = block;
     const isFree = blocks.every((other) => {
@@ -177,6 +180,13 @@ export function alone(
       : behind(block);
   });
 }
+
+/** Whether one is drawn on the other, and hangs. In the text, that one would cover it. */
+const isOn = (block: Block, { box, layer = 0 }: PictureBlock) =>
+  block.kind === 'picture' &&
+  block.stands === 'behind' &&
+  (block.layer ?? 0) > layer &&
+  lap(block.box, box);
 
 /** The items of a list can stand beside each other, too. Then it is one list after the other. */
 function inRows(block: Block): readonly Block[] {

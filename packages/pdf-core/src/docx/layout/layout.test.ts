@@ -1086,6 +1086,20 @@ describe('pictures and lines', () => {
     expect(xml).not.toContain('<wp:inline');
   });
 
+  // A photo in the text covers all that hangs behind it: the logo of a cover was gone.
+  test('one that another is drawn on hangs with it', () => {
+    const photo = (layer: number) => ({
+      ...picture('line'),
+      box: [72, 200, 400, 400] as Box,
+      layer,
+    });
+    const logo = { ...picture('behind'), box: [90, 350, 150, 390] as Box, layer: 5 };
+    const written = (one: Block) =>
+      bodyOf(documentOf([page(0, [at(en.says('Title'), 90), one, logo])], { pictures }));
+    expect(written(photo(3))).not.toContain('<wp:inline');
+    expect(written(photo(6))).toContain('<wp:inline');
+  });
+
   test('a small one with no text at its side has no text flow around it', () => {
     const xml = bodyOf(
       documentOf([page(0, [picture('beside'), at(en.says('Below'), 251)])], { pictures }),
