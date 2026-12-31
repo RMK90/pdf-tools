@@ -3,7 +3,7 @@ import type { ExcelLook, ExcelPages } from '@pdf-tools/pdf-core';
 import type { ComponentProps } from 'preact';
 import { useId } from 'preact/hooks';
 import type { ExcelMode } from './excel-mode.ts';
-import type { OptionValues } from './model.ts';
+import type { OptionValues, ReadForWord } from './model.ts';
 import type { WordRow, WordScanMode } from './word-scan-mode.ts';
 import { hasNothingToEdit, usePages, Way, type Before, type PagesProps } from './word-tool.tsx';
 import { Workspace } from './workspace.tsx';
@@ -22,11 +22,17 @@ export function excelMode(locale: Locale, labels: ToolLabels, scan?: WordScanMod
   return {
     Tool: (props) => <ExcelTool {...known} {...props} />,
     Result: (props) => <ExcelResult {...known} {...props} />,
-    Answer: ({ report: { why, reading }, before, onRows }) =>
+    Answer: ({ report: { why, reading }, model, before, onRows }) =>
       why === 'tables' ? (
-        <AsRows says={says} name="noTables" onRows={onRows} />
+        <>
+          <AsRows says={says} name="noTables" onRows={onRows} />
+          <Better {...{ scan, reading, model }} />
+        </>
       ) : scan !== undefined && reading !== undefined ? (
-        <p>{scan.noWords}</p>
+        <>
+          <p>{scan.noWords}</p>
+          <Better {...{ scan, reading, model }} />
+        </>
       ) : (
         <>
           <p>{says(why === 'pictures' ? 'onlyScans' : 'empty')}</p>
@@ -117,6 +123,24 @@ function AsRows(props: {
         {says('asRows')}
       </button>
     </p>
+  );
+}
+
+/** Another language fits the scan better. It is loaded without a file, so it all begins again. */
+function Better(props: {
+  readonly scan: WordScanMode | undefined;
+  readonly reading: ReadForWord | undefined;
+  readonly model: PagesProps['model'];
+}) {
+  const { scan, reading, model } = props;
+  if (scan === undefined || reading?.better === undefined) return null;
+  return (
+    <scan.Better
+      reading={reading}
+      onAgain={() => {
+        model.restart();
+      }}
+    />
   );
 }
 
@@ -230,6 +254,7 @@ function ExcelResult({
         {`${isRead ? scan.compared : says('compared')} `}
         {report.differs.length === 0 && says('same')}
       </p>
+      <Better {...{ scan, reading, model: props.model }} />
       {list(readRows)}
       {isRead && <scan.Digits reading={reading} />}
       {list([

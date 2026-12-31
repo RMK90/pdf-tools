@@ -185,6 +185,64 @@ test('images without a word give no Excel file', async ({ page }) => {
   await expect(resultLink(frame)).toHaveCount(0);
 });
 
+const german: ScannedTable = {
+  name: 'table-german',
+  languages: ['de'],
+  title: 'Einnahmen und Ausgaben der Bibliothek im ersten Quartal',
+  rows: [
+    ['Monat', 'Einnahmen', 'Ausgaben'],
+    ['Januar', '204.50', '316.20'],
+    ['Februar', '987.10', '285.75'],
+    ['März', '450.00', '402.30'],
+    ['Summe', '641.60', '1004.25'],
+  ],
+};
+
+for (const size of [WIDE, PHONE])
+  test(`a scan in another language: said beside the result, and a way to the choice, ${String(size.width)} @cross`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    const { frame, ui } = await open(page);
+    await loaded(frame);
+    const asked: string[] = [];
+    page.on('request', (request) => asked.push(request.url()));
+    await ui.file.setInputFiles([await scanFile([tablePdf(german)])]);
+    await press(ui.start);
+    // The table is there all the same, and nothing is loaded by itself.
+    await expect(ui.done).toBeFocused(READ);
+    await expect(resultLink(frame)).toBeInViewport();
+    const hint = frame.locator('[data-better=de]');
+    await expect(hint).toContainText(ui.scans('betterLanguage', { language: 'German' }));
+    expect(asked.filter((url) => url.startsWith('http'))).toEqual([]);
+    await check(page, frame);
+
+    const second = frame.locator('[data-select=second-language]');
+    await expect(second).toHaveCount(0);
+    await hint.locator('[data-action=language]').focus();
+    await page.keyboard.press('Enter');
+    await expect(second).toBeFocused();
+    await second.selectOption('de');
+    await loaded(frame);
+    await ui.file.setInputFiles([await scanFile([tablePdf(german)])]);
+    await press(ui.start);
+    await expect(ui.done).toBeFocused(READ);
+    await expect(hint).toHaveCount(0);
+    const [sheet] = await sheetsIn(page, frame);
+    expect(heldBy(sheet)).toContain('März');
+  });
+
+test('an Arabic page says it too, from right to left', async ({ page }) => {
+  const { frame, ui } = await open(page, 'ar');
+  await loaded(frame);
+  await ui.file.setInputFiles([await scanFile([tablePdf(tableIn('en'))])]);
+  await press(ui.start);
+  const hint = frame.locator('[data-better]');
+  await expect(hint).toBeVisible(READ);
+  await expect(hint).toHaveCSS('direction', 'rtl');
+  await check(page, frame);
+});
+
 test('works with the keyboard alone @cross', async ({ page }) => {
   const { frame, ui } = await open(page);
   await loaded(frame);

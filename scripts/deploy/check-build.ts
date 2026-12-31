@@ -192,8 +192,11 @@ function scanProblems(files: BuiltFiles, published: readonly ToolDefinition[]): 
   });
 }
 
-/** What only the finder of tables in scans has: a sign that text recognition makes of a drawn line. */
-const FINDER_CODE = /¦|\\xA6|\\u00A6/i;
+/**
+ * What only the finder of tables in scans has: a sign that text recognition makes of a drawn line. And the words
+ * by which the same page knows another language.
+ */
+const FINDER_CODE = /¦|\\xA6|\\u00A6|zwischen wenn nur noch mehr/i;
 
 /** Without the page for scans of the tool for Excel files, no build looks for tables in scans. */
 function scanTableProblems(files: BuiltFiles, published: readonly ToolDefinition[]): string[] {

@@ -456,6 +456,8 @@ export interface ReadForWord extends Omit<ScanPages, 'hadText'> {
   readonly read: readonly number[];
   /** With a number that was hard to read. Only for an Excel file. */
   readonly doubtful?: readonly number[];
+  /** A language that fits the words better than those that were read, as in "de", or "other" for other letters. */
+  readonly better?: string;
 }
 
 /** What a Word file does not have, and where it may differ. Pages counted from 0. */

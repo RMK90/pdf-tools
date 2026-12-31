@@ -147,7 +147,7 @@ export function Answer(props: AnswerProps) {
       {report.type === 'letters' && <LettersRefusal report={report} labels={labels} />}
       {report.type === 'word' && <WordRefusal {...{ report, labels, model }} scan={wordScan} />}
       {report.type === 'excel' && excel !== undefined && (
-        <excel.Answer report={report} before={before} onRows={onRows} />
+        <excel.Answer {...{ report, model, before, onRows }} />
       )}
       {report.type === 'compare' && <CompareView report={report} model={model} />}
       {report.type === 'scan' && scan !== undefined && <scan.Answer {...{ report, onRestart }} />}

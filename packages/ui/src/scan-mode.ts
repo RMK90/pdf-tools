@@ -46,6 +46,9 @@ export interface ScanMode {
     readonly onRestart: () => void;
   }>;
   readonly titleOf: (report: ScanAnswer) => string;
+  readonly nameOf: (language: Locale) => string;
+  /** The next time that the choice of a language is there, it has the focus. */
+  readonly askForLanguage: () => void;
   /** Said when several files were chosen that do not go together. */
   readonly firstOnly: string;
 }

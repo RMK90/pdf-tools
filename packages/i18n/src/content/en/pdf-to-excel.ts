@@ -208,6 +208,10 @@ export const pdfToExcel: LocalContent = {
         compared:
           "The cells were compared with what was read from the images, but that doesn't catch a misread number.",
         noWords: "No words were found in the images, so there's nothing to convert.",
+        betterLanguage:
+          'These pages look like {language}. Add it as the second language, then choose the file again.',
+        otherLanguage:
+          'These pages may be in another language. Add it as the second language, then choose the file again.',
       },
     },
   },
