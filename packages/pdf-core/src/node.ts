@@ -24,6 +24,7 @@ export {
   type FormInfo,
   type FormValues,
   type MergeOptions,
+  type PageAnnotation,
   type PictureFormat,
   type PictureLayout,
   type PicturePixels,

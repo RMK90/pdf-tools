@@ -13,6 +13,7 @@ import type { Forbidden } from './protection.ts';
 import type { SizedParts } from './parts-by-size.ts';
 import type { PictureLayout, PicturePixels } from './pictures/index.ts';
 import type { FlattenSettings, FormInfo, FormValues } from './forms/index.ts';
+import type { PageAnnotation } from './annotate/index.ts';
 import type { StampContent, StampPlace } from './stamp/index.ts';
 import type { FontSet } from './text/font-set.ts';
 import type { TextStyle } from './text/shape.ts';
@@ -22,6 +23,7 @@ import type { CompressSettings, SizeSettings } from './compress/presets.ts';
 export type { Forbidden } from './protection.ts';
 export type { SizedParts } from './parts-by-size.ts';
 export type { FlattenSettings, FormField, FormInfo, FormValues } from './forms/index.ts';
+export type { PageAnnotation, StampName } from './annotate/index.ts';
 export type { Stroke, StampContent, StampPlace } from './stamp/index.ts';
 export type { FontSet } from './text/font-set.ts';
 export type { TextStyle } from './text/shape.ts';
@@ -394,6 +396,16 @@ export interface Engine {
     places: readonly StampPlace[],
     onProgress?: OnProgress,
   ) => DocumentId;
+  /**
+   * The same with annotations, which lie over the page and can be changed in other programs: lines, boxes,
+   * notes, and stamps with these contents (docs/tools/edit-pdf-draw.md).
+   */
+  readonly annotate: (
+    id: DocumentId,
+    contents: readonly StampContent[],
+    annotations: readonly PageAnnotation[],
+    onProgress?: OnProgress,
+  ) => DocumentId;
   /** The fields of a form, page by page in the order of the file (docs/tools/forms.md). */
   readonly formFields: (id: DocumentId) => FormInfo;
   /** A copy with values in its form, which stay fields or become part of the pages. */
@@ -449,6 +461,7 @@ export type EngineCalls = Omit<
   | 'addPicture'
   | 'useFonts'
   | 'stamp'
+  | 'annotate'
   | 'drawStamp'
   | 'stampPicture'
   | 'letters'
@@ -463,6 +476,12 @@ export type EngineCalls = Omit<
     id: DocumentId,
     contents: readonly RemoteContent[],
     places: readonly StampPlace[],
+    onProgress?: OnProgress,
+  ) => DocumentId;
+  readonly annotate: (
+    id: DocumentId,
+    contents: readonly RemoteContent[],
+    annotations: readonly PageAnnotation[],
     onProgress?: OnProgress,
   ) => DocumentId;
   readonly addPicture: (

@@ -181,6 +181,7 @@ describe('with files', () => {
         'protect',
         'unlock',
         'stamp',
+        'annotate',
         'addText',
         'fillForm',
         'flatten',

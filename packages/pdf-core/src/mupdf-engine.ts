@@ -31,6 +31,7 @@ import type { PageLook } from './inspect/pages.ts';
 import { partsBySize } from './parts-by-size.ts';
 import { pageFrame, seenSize } from './page-frame.ts';
 import { lockOptions, preparedPassword, protectionOptions } from './protection.ts';
+import { annotatePages } from './annotate/index.ts';
 import { drawStamp, stampPages, stampPicture } from './stamp/index.ts';
 import { mapFonts } from './text/font-set.ts';
 import { loadFonts, type TextFonts } from './text/fonts.ts';
@@ -360,6 +361,10 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
     stamp: (id, contents, places, onProgress) =>
       changed(id, (copy) => {
         stampPages(copy, contents, places, textFonts, onProgress);
+      }),
+    annotate: (id, contents, annotations, onProgress) =>
+      changed(id, (copy) => {
+        annotatePages(copy, contents, annotations, textFonts, onProgress);
       }),
     formFields: (id) => guard(() => readForm(get(id))),
     fillForm: (id, values, { flatten }) =>
