@@ -5,17 +5,16 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { EditorMode, EditorProps } from '../editor-mode.ts';
 import { HistoryIcons, useUndoKeys, type HistoryEdit } from '../history-tools.tsx';
 import { useIsBeside } from '../media.ts';
-import { PageStage } from '../page-stage.tsx';
 import type { PageEdit } from '../pages.ts';
 import { ItemTools, PlacedItems } from '../placed-items.tsx';
 import { useSigning } from '../sign-tool.tsx';
 import type { StageSetup, StageView } from '../stage-view.ts';
 import { useTexts } from '../text-tool.tsx';
 import { useLanguage } from '../text.tsx';
-import { seenPage } from '../turned.ts';
 import { isRearranged, isTurned } from '../unchanged.ts';
 import { EditorBar } from './bar.tsx';
 import { pageAfter } from './open-page.ts';
+import { PagesView, type PagesHandle } from './pages-view.tsx';
 import { useFormTab } from './form-tab.tsx';
 import { usePagesTab } from './pages-tab.tsx';
 import { editorParts, hasWork, inputOf, type PartName, type PartStates } from './parts.ts';
@@ -31,7 +30,8 @@ const LABELS: Record<Tab, string> = {
   form: 'tabForm',
 };
 
-const topOf = (root: Element | null) => root?.querySelector('.stage')?.getBoundingClientRect().top;
+const topOf = (root: Element | null) =>
+  root?.querySelector('.stage-scroller')?.getBoundingClientRect().top;
 
 /**
  * Several kinds of work on one file, with one undo and one save (docs/tools/edit-pdf.md). This is the
@@ -55,7 +55,7 @@ export function editorMode(
     const [selected, setSelected] = useState<number>();
     const [said, setSaid] = useState('');
     const { page } = state;
-    const shape = seenPage(pages, page);
+    const view = useRef<PagesHandle>(null);
     const order = pages.items.map((item) => item.page);
 
     const common: StageSetup = {
@@ -72,11 +72,12 @@ export function editorMode(
         onState((now) => changePart(now, name, by));
       },
     });
+    /** Shows a page from its top. */
     const open = (to: number) => {
       setSelected(undefined);
-      onState((now) => openPage(now, to));
+      view.current?.show(to);
     };
-    /** Where the page stood on the screen before a press on it, whose options may take more room above it. */
+    /** Where the view stood on the screen before a press on it, whose options may take more room above it. */
     const stood = useRef<number | undefined>(undefined);
     const keepPlace = () => {
       stood.current ??= topOf(root.current);
@@ -140,10 +141,6 @@ export function editorMode(
       setSaid(turn === 'pages' ? '' : t(edit.type === 'undo' ? 'pages.undone' : 'pages.redone'));
     };
     useUndoKeys(undo);
-    // Another page is shown from its top.
-    useLayoutEffect(() => {
-      root.current?.querySelector('.stage-scroller')?.scrollTo({ top: 0 });
-    }, [page]);
 
     const all = TABS.map((name) => ({ name, view: views[name] }));
     const ownerOf = (key: number) =>
@@ -167,12 +164,11 @@ export function editorMode(
             if ((target as Element).closest('.stage') !== null) setIsUp(false);
           }}
         >
-          <PageStage
-            shapes={pages.shapes}
+          <PagesView
+            handle={view}
+            pages={pages}
             images={model.pageImages}
             page={page}
-            turn={shape?.by ?? 0}
-            order={order}
             tools={<HistoryIcons pages={state} onEdit={undo} />}
             // It is about keys, and a phone needs the room.
             help={
@@ -206,13 +202,16 @@ export function editorMode(
                 <div role="alert">{problem !== undefined && <p class="problem">{problem}</p>}</div>
               </>
             }
-            onPage={open}
-          >
-            {shape !== undefined && (
+            onPage={(to) => {
+              setSelected(undefined);
+              onState((now) => openPage(now, to));
+            }}
+            layer={(_at, shape, isOpen) => (
               <PlacedItems
                 page={shape}
+                isStill={!isOpen}
                 selected={selected}
-                items={all.flatMap(({ view }) => view.things?.items ?? [])}
+                items={isOpen ? all.flatMap(({ view }) => view.things?.items ?? []) : []}
                 {...(help === undefined ? {} : { hint: help })}
                 onSelect={(key) => {
                   if (key !== selected) keepPlace();
@@ -232,13 +231,16 @@ export function editorMode(
                 onOpen={(key) => {
                   ownerOf(key)?.view.things?.onOpen?.(key);
                 }}
-                {...(onBlank === undefined ? {} : { onBlank })}
+                {...(onBlank === undefined || !isOpen ? {} : { onBlank })}
               />
             )}
-            {all.map(({ name, view }) => (
+            over={all.map(({ name, view }) => (
               <Fragment key={name}>{view.over}</Fragment>
             ))}
-          </PageStage>
+            still={(at) =>
+              all.map(({ name, view }) => <Fragment key={name}>{view.still?.(at)}</Fragment>)
+            }
+          />
           {!isBeside && itemTools}
           <p role="status" class="visually-hidden">
             {said}

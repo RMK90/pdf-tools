@@ -62,10 +62,52 @@
 [data-editor] .stage-scroller {
   grid-area: page;
 }
-/* The page is as wide as its room, up to a size that is easy to read, and scrolls. */
-[data-editor] .workspace-stage .stage {
-  --fits: min(100cqi - 1px, (100cqb - 1px) * var(--ratio));
-  --whole: max(var(--fits), min(100cqi - 1px, 52rem));
+/*
+ * The pages one under the other. Their sizes and places come from "sheet.ts", and only those in view are
+ * there, so the browser must not move the view itself when some come and go.
+ */
+[data-editor] .stage-scroller {
+  overflow-y: scroll;
+  overflow-anchor: none;
+}
+.stage-sheet {
+  position: relative;
+}
+[data-editor] .stage-sheet > .stage-page {
+  user-select: none;
+  position: absolute;
+  margin: 0;
+  container-type: inline-size;
+  background: var(--color-paper);
+}
+.page-picture > :is(img, canvas) {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.stage-page[data-drawn='false'] > .page-picture > canvas {
+  visibility: hidden;
+}
+/* What lies on a page that is not open: seen, and nothing more. */
+.still-layer,
+.page-still {
+  position: absolute;
+  inset: 0;
+}
+.page-still {
+  pointer-events: none;
+}
+.page-still .form-control {
+  pointer-events: none;
+}
+.still-item {
+  position: absolute;
+}
+.still-item canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
 }
 
 /* The line above the page says where to click, and the line above that which page is open. */

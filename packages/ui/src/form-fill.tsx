@@ -73,7 +73,8 @@ export function useFormFields({
     .sort((one, other) => positionOf(one) - positionOf(other));
   const shape = pages.shapes[page] ?? { width: 1, height: 1 };
   const seen = seenPage(pages, page);
-  const here = editable.filter((field) => field.page === page);
+  const fieldsOn = (at: number) => editable.filter((field) => field.page === at);
+  const here = fieldsOn(page);
   const at = positionOf(page);
   const later = withFields.find((one) => positionOf(one) > at);
   const earlier = withFields.findLast((one) => positionOf(one) < at);
@@ -90,6 +91,38 @@ export function useFormFields({
     if (stopsIn(layer.current).at(event.shiftKey ? 0 : -1) !== stopOf(event.target)) return;
     event.preventDefault();
     goTo(to, event.shiftKey ? 'last' : 'first');
+  };
+  const places = (at: number, isStill = false) => {
+    const own = pages.shapes[at] ?? { width: 1, height: 1 };
+    return fieldsOn(at).map((field, index) => (
+      // The place is one of the page. The field in it takes the direction of what is typed.
+      <div
+        // A field can be shown in several places, all with the same key.
+        key={`${field.key}-${String(index)}`}
+        class="form-place"
+        style={{
+          ...placeStyle(
+            {
+              x: field.box[0],
+              y: field.box[1],
+              width: field.box[2],
+              height: field.box[3],
+            },
+            own,
+          ),
+          fontSize: `${String((textSize(field) / own.width) * 100)}cqi`,
+        }}
+      >
+        <Control
+          field={field}
+          value={values[field.key] ?? field.value}
+          {...(isStill ? { stillOn: at } : {})}
+          onChange={(value) => {
+            onAnswer(field, value);
+          }}
+        />
+      </div>
+    ));
   };
   return {
     options: (
@@ -121,36 +154,19 @@ export function useFormFields({
           onBlurCapture: asTab.onLeave,
         })}
       >
-        {here.map((field, index) => (
-          // The place is one of the page. The field in it takes the direction of what is typed.
-          <div
-            // A field can be shown in several places, all with the same key.
-            key={`${field.key}-${String(index)}`}
-            class="form-place"
-            style={{
-              ...placeStyle(
-                {
-                  x: field.box[0],
-                  y: field.box[1],
-                  width: field.box[2],
-                  height: field.box[3],
-                },
-                shape,
-              ),
-              fontSize: `${String((textSize(field) / shape.width) * 100)}cqi`,
-            }}
-          >
-            <Control
-              field={field}
-              value={values[field.key] ?? field.value}
-              onChange={(value) => {
-                onAnswer(field, value);
-              }}
-            />
-          </div>
-        ))}
+        {places(page)}
       </div>
     ),
+    still: (at) => {
+      const own = pages.shapes[at];
+      const turned = seenPage(pages, at);
+      if (own === undefined || turned === undefined || fieldsOn(at).length === 0) return false;
+      return (
+        <div class="form-layer" style={turnedLayer(own, turned)}>
+          {places(at, true)}
+        </div>
+      );
+    },
     first: { step: 'first.fill-form', isNeeded: Object.keys(values).length === 0 },
   };
 }
@@ -245,12 +261,15 @@ interface ControlProps {
   readonly field: FormField;
   readonly value: FormValues[string];
   readonly onChange: (value: FormValues[string]) => void;
+  /** Shown on this page, which is not the open one. */
+  readonly stillOn?: number;
 }
 
-function Control({ field, value, onChange }: ControlProps) {
+function Control({ field, value, onChange, stillOn }: ControlProps) {
   const common = {
     class: 'form-control',
-    'data-field': field.name,
+    // One name for one control, also for radio buttons, whose names make them a group.
+    ...(stillOn === undefined ? { 'data-field': field.name } : {}),
     required: field.isRequired,
     'aria-label': field.label,
   };
@@ -289,7 +308,7 @@ function Control({ field, value, onChange }: ControlProps) {
           {...common}
           aria-label={`${field.label}: ${field.option}`}
           type="radio"
-          name={field.key}
+          name={stillOn === undefined ? field.key : `${field.key} ${String(stillOn)}`}
           checked={value === field.option}
           onChange={() => {
             onChange(field.option);

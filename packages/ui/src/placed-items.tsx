@@ -36,6 +36,8 @@ export interface PlacedProps {
   readonly onSettle?: () => void;
   /** What else the keyboard does. */
   readonly hint?: string;
+  /** The page is not the one that is open: nothing on it can be used. */
+  readonly isStill?: boolean;
 }
 
 interface Drag {
@@ -72,6 +74,7 @@ export function PlacedItems({
   onBlank,
   onSettle,
   hint,
+  isStill = false,
 }: PlacedProps) {
   const { t } = useLanguage();
   const keysId = useId();
@@ -151,7 +154,7 @@ export function PlacedItems({
   return (
     <div
       ref={layer}
-      class="placed-layer"
+      class={isStill ? 'still-layer' : 'placed-layer'}
       data-adds={onBlank !== undefined}
       onPointerDown={() => {
         press.current = undefined;
@@ -201,11 +204,22 @@ export function PlacedItems({
           )}
         </div>
       ))}
-      <span id={keysId} hidden>
-        {t('stage.keys')} {hint}
-      </span>
+      {!isStill && (
+        <span id={keysId} hidden>
+          {t('stage.keys')} {hint}
+        </span>
+      )}
     </div>
   );
+}
+
+/** The same on a page that is not open. The picture alone. */
+export function StillItems({ items, page }: Pick<PlacedProps, 'items' | 'page'>) {
+  return items.map(({ key, box, turn, picture }) => (
+    <div key={key} class="still-item" style={placeStyle(box, page)}>
+      {picture !== undefined && <TurnedPicture of={picture} turn={turn ?? 0} box={box} />}
+    </div>
+  ));
 }
 
 /** What can be done to the chosen item. The room is there all the time, so that the page stays. */
