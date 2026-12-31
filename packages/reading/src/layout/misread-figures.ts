@@ -34,12 +34,12 @@ export function withFiguresOfColumns(page: RecognisedPage): RecognisedPage {
   return { ...page, lines };
 }
 
-/** What digits are taken for, and hardly anything else is. */
-const DIGITS: Readonly<Record<string, string>> = {
-  ...{ l: '1', I: '1', i: '1' },
-  ...{ O: '0', o: '0', S: '5', s: '5', B: '8', Z: '2', z: '2' },
-};
-const LIKE = '[lIiOosSBZz]';
+/**
+ * What 1 and 0 are taken for. An S is no 5 here: on scans it was an 8 three times of four, and a number that was
+ * made of it looks right.
+ */
+const DIGITS: Readonly<Record<string, string>> = { l: '1', I: '1', i: '1', O: '0', o: '0' };
+const LIKE = '[lIiOo]';
 /** Letters of a code, and then digits or what is like them. */
 const CODE = new RegExp(`^(\\p{L}{0,3}?)((?:\\d|${LIKE})+)$`, 'u');
 const NUMBER = /^[-+−–(]?\d+(?:[.,]\d+)*\)?%?$/u;
@@ -123,6 +123,8 @@ const LEAST = 3;
 /** Nearly all others are numbers, and it has a digit itself: "SO" can be a word everywhere. */
 function isNumberAmong(text: string, was: string, others: readonly string[]): boolean {
   if (!NUMBER.test(text) || !/\d/.test(was)) return false;
+  // No number begins with 0 and another digit: this was 15.81 on a scan, and more than its "o" was wrong.
+  if (/^\D*0\d/.test(text)) return false;
   // One letter behind a number is that of a note, or a unit.
   if (/\d\p{L}$/u.test(was)) return false;
   const numbers = others.filter((one) => NUMBER.test(one));

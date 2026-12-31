@@ -98,21 +98,25 @@ describe('a sign that was misread in a table', () => {
       )[2];
     expect(column('l04')).toBe('Lead 104');
     expect(column('4O7')).toBe('Lead 407');
-    expect(column('S12')).toBe('Lead 512');
+    // No number begins with 0 and another digit, so more is wrong than one sign.
+    expect(column('o158')).toBe('Lead o158');
     // Not a word, nor a unit, nor a number with a note.
     expect(column('SOS')).toBe('Lead SOS');
     expect(column('nil')).toBe('Lead nil');
     expect(column('12B')).toBe('Lead 12B');
-    // Of two that were misread, more can be wrong: this was 55722 on a scan.
-    expect(column('ss7')).toBe('Lead ss7');
+    // An S was an 8 on scans more often than a 5, and a wrong number would look right.
+    expect(column('S12')).toBe('Lead S12');
+    expect(column('B12')).toBe('Lead B12');
+    // Of two that were misread, more can be wrong.
+    expect(column('lO7')).toBe('Lead lO7');
   });
 });
 
 test('a number that lost its point stays a text that anyone can see', () => {
-  const rows = ['8.41', '8.42', '8.43', 'B44', '8.45'].map((text) => [[text, 200]] as const);
-  expect(read(...rows)[3]).toBe('B44');
-  const others = ['8.41', '8.42', '8.43', 'B.44', '8.45'].map((text) => [[text, 200]] as const);
-  expect(read(...others)[3]).toBe('8.44');
+  const rows = ['1.41', '1.42', '1.43', 'l44', '1.45'].map((text) => [[text, 200]] as const);
+  expect(read(...rows)[3]).toBe('l44');
+  const others = ['1.41', '1.42', '1.43', 'l.44', '1.45'].map((text) => [[text, 200]] as const);
+  expect(read(...others)[3]).toBe('1.44');
 });
 
 describe('what stays as it was read', () => {

@@ -6,6 +6,9 @@ How tables are found on pages that were read from images, and the page `pdf-to-e
 | --- | --- |
 | The lines drawn on a page, from its picture | `apps/tool-frame/src/recognise/drawn-lines.ts` |
 | Tables by these lines | `packages/reading/src/layout/scanned-tables.ts`, with `table-lines.ts` and `words-by-lines.ts` |
+| Tables beside text, and what stands between columns that is no word | `scanned-columns.ts`, `words-by-lines.ts` and `leaders.ts` there |
+| Misread signs | `misread-figures.ts` there |
+| The language that fits better | `apps/tool-frame/src/scan/other-language.ts` |
 | The Excel file of pages that were read | `toExcel(id, wish, recognised)`, `packages/pdf-core/src/xlsx/reading.ts` |
 | The work of the page | `apps/tool-frame/src/excel/`, with `scan/read-first.ts`, which the way to Word uses too |
 | Its sentences | `scans` of the variant `scan` in `packages/i18n/src/content/<locale>/pdf-to-excel.ts` |
@@ -17,9 +20,33 @@ How tables are found on pages that were read from images, and the page `pdf-to-e
 3. **Rows** come from the figures, because most printed tables have no line below each row. A name of two lines stays one row, with its figures beside the last line.
 4. **In doubt there is no table.** One counts only with three rows of figures, or if a line is drawn around every cell. It is refused with two figures in many cells, with long text in more than one column (a newspaper, a gazette), with numbers that go on from box to box (a form), or with the same row twice.
 
-Where no lines are drawn, the rules for tables without lines go on as before. What is not a table stays text, and the result names the page as it did.
+What is not a table stays text, and the result names the page.
 
 Drawn lines are also taken out of the share of print that was not read. Without that, a clean page with a table was called hard to read.
+
+### Without lines
+
+Where no lines are drawn, the rules for the words of any PDF look for a table (`free-tables.ts`). They were made for files with text and are not changed for scans. What stands in their way on a scan goes first, in `scannedTables.prepared`:
+
+- **Strokes** (`|`) that stand below each other three times or more are a line that was too faint to be found. They are no words, and a number that has one at its end loses it.
+- **Specks** that were read as a dash between two columns. A dash stays where a name stands above it, where lines are drawn beside it, or where no figure follows: there it says that there is nothing, or begins an item.
+- **Dots that lead from a name to its figures**, also where they were read as `0000`, `00ER` or `ooiiii`. They go only where two figures follow, or a line that is drawn. A table of contents has one number behind its dots, and must not become a table.
+
+Then `tablesInColumns` looks into each column of a page that has two columns of text. The rules for a whole page take the lines of text beside such a table for one of its columns. It counts only with four rows and three columns: names with one number are a table of contents too often.
+
+## Misread signs
+
+`Ql` is Q1 where two others in its column, or beside it in its row, are written alike (Q2, Q3) and none is Q1 already. In a column of numbers one `l`, `I` or `i` becomes 1 and one `O` becomes 0 (`4O7`), if the word has a digit, three of four others are numbers and all have as many decimals. Running text is never touched: only cells of at most three words are looked at, and only against cells like them. Two misread signs in one number stay, because then more is wrong: `ss72` was 55 722.
+
+**An `S` is not made a 5.** On the real scans that was right once and wrong three times (`s53` was 853, `s96.074` was 896.074, `S67` was 86,7), and nobody sees such a number in a sheet, while everybody sees `s53`. B and Z never came up. With 1 and 0 alone, the rule changes two cells on 258 pages of real scans, both rightly by their pictures, and none on 131 pages of public files.
+
+A number that is much larger than all others of its column, and not if it had a point where they have one, has probably lost it: `231%` among `12.5%` and `30.4%`. It stays as it was read, and its page is named among those to begin with.
+
+## The language
+
+With English alone, "März" is read as "Mérz", and nothing in the file shows it. `betterLanguage` counts common words of six languages, with the months and the heads of tables, also where their accents were misread. It names one only with four different words of it, three times as many as speak for the languages that were read, half as many again as for any third language, and in 8 of 100 words. Where the recogniser saw other letters on most pages, it says "another language". Otherwise nothing.
+
+The result says it beside the check, with a button that lets the file go and leads to the choice of a second language. **Nothing is loaded by itself**, because a file is open. `ReadForWord.better` holds it and `WordScanMode.Better` shows it, so `pdf-to-word/scan` can say the same once its texts have `betterLanguage` and `otherLanguage`. `ocr` has a sentence and a button for other letters already, and would call the same function.
 
 ## The page
 
