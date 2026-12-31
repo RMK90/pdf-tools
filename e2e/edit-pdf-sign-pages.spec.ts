@@ -157,7 +157,8 @@ for (const locale of own) {
         await sign(page, ui);
         await write(page, ui, 'Before', [0.6, 0.4]);
         await turnPage(ui);
-        await write(page, ui, 'After', [0.6, 0.15]);
+        // Beside the lines of the page, since a click on one opens it.
+        await write(page, ui, 'After', [0.2, 0.8]);
         // The second page goes, and the third is open in its place.
         await openTab(ui.frame, 'pages');
         await press(ui.cell(2));
@@ -419,7 +420,8 @@ test('the tab that is opened next stays open, while a text is still being drawn'
   await page.setViewportSize(WIDE);
   const ui = await open(page);
   await openTab(ui.frame, 'text');
-  await ui.layer.click({ position: { x: 300, y: 300 } });
+  // Beside the lines of the page, since a click on one opens it.
+  await ui.layer.click({ position: { x: 600, y: 300 } });
   await expect(ui.typing).toBeFocused();
   await page.keyboard.insertText('Hello');
   // Both at once, before the engine has drawn the text.
