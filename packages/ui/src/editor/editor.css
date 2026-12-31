@@ -204,10 +204,11 @@
   }
 }
 
-/* The small pages stand before the page, and the main button in the line of the file. */
 /* All tabs in one line on the narrowest phones, in German too. */
 @media (width < 20rem) {
   .editor-tabs {
+    /* Where the letters of the device are wide, the last tab goes on a line of its own. */
+    flex-wrap: wrap;
     gap: 0;
   }
   .editor-tabs > button {
@@ -215,6 +216,7 @@
     font-size: var(--text-small);
   }
 }
+/* The small pages stand before the page, and the main button in the line of the file. */
 @media (width >= 48rem) {
   .tool[data-fills]:has(> [data-editor]) {
     grid-template:
@@ -253,10 +255,13 @@
     align-items: center;
     gap: var(--space-2);
   }
+  /* Small letters, so that two lines are enough where those of the device are wide. */
   .editor-strip {
     --size-control: 2.5rem;
 
     align-content: start;
+    column-gap: var(--space-3);
+    font-size: var(--text-small);
   }
   .editor-strip .choice-row span,
   .editor-strip .button {
@@ -267,11 +272,11 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-2) var(--space-4);
+    gap: var(--space-2) var(--space-3);
   }
   .editor-strip .number-row .text-input,
   .editor-strip .text-style .text-input {
-    inline-size: 4.5rem;
+    inline-size: 4rem;
   }
   .editor-strip .text-looks {
     gap: var(--space-3);
@@ -290,9 +295,12 @@
   /* The pad, and its buttons beside it. */
   .editor-strip > .sign-pad-box {
     flex: 1 1 38rem;
-    grid-template-columns: 18rem minmax(0, 26rem);
+    grid-template-columns: 17rem minmax(0, 27rem);
     align-items: center;
     gap: var(--space-1) var(--space-3);
+  }
+  .editor-strip > .sign-pad-box .button {
+    padding-inline: var(--space-2);
   }
   .editor-strip .sign-pad {
     grid-row: 1 / 4;

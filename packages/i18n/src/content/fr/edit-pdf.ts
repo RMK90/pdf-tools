@@ -7,7 +7,7 @@ export const editPdf: LocalContent = {
       'Modifiez un PDF en ligne : ajoutez du texte, signez, remplissez un formulaire, déplacez ou supprimez des pages. Gratuit, sans rien envoyer.',
     h1: 'Modifier un PDF',
     intro:
-      "Ajoutez du texte, signez, remplissez un formulaire et réorganisez les pages d'un PDF, puis enregistrez le tout dans un seul fichier. Vos ajouts restent en place si vous déplacez ou pivotez la page.",
+      "Ajoutez du texte, signez, remplissez un formulaire et réorganisez les pages d'un PDF, puis enregistrez le tout dans un seul fichier.",
     howTo: [
       'Cliquez sur la page ou dans un champ et tapez.',
       'Signez sous « Signature », et déplacez, pivotez ou supprimez des pages sous « Pages ».',

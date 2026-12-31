@@ -7,7 +7,7 @@ export const editPdf: LocalContent = {
       'PDF online bearbeiten: Text einfügen, unterschreiben, Formulare ausfüllen, Seiten verschieben, drehen oder löschen. Kostenlos, nichts wird hochgeladen.',
     h1: 'PDF bearbeiten',
     intro:
-      'Fügen Sie Text ein, unterschreiben Sie, füllen Sie Formulare aus und ordnen Sie die Seiten, und speichern Sie alles in einer Datei. Was Sie einfügen, bleibt an seinem Platz, auch wenn Sie die Seite verschieben oder drehen.',
+      'Fügen Sie Text ein, unterschreiben Sie, füllen Sie Formulare aus und ordnen Sie die Seiten, und speichern Sie alles in einer Datei.',
     howTo: [
       'Klicken Sie auf die Seite oder in ein Feld und schreiben Sie.',
       'Unterschreiben Sie unter „Unterschrift“. Unter „Seiten“ verschieben, drehen oder löschen Sie Seiten.',

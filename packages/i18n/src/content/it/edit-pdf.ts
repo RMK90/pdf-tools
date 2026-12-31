@@ -7,7 +7,7 @@ export const editPdf: LocalContent = {
       'Modifica un PDF online: aggiungi testo, firma, compila moduli e sposta, ruota o elimina pagine. Gratis, senza registrazione e senza caricare il file.',
     h1: 'Modificare un PDF',
     intro:
-      'Aggiungi testo, firma, compila moduli e riordina le pagine di un PDF, poi salva tutto in un solo file. Ciò che aggiungi resta al suo posto anche se sposti o ruoti la pagina.',
+      'Aggiungi testo, firma, compila moduli e riordina le pagine di un PDF, poi salva tutto in un solo file.',
     howTo: [
       'Fai clic sulla pagina o in un campo e scrivi.',
       'Firma in “Firma”, e sposta, ruota o elimina pagine in “Pagine”.',

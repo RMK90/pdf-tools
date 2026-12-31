@@ -7,7 +7,7 @@ export const editPdf: LocalContent = {
       'Edite um PDF online: adicione texto, assine, preencha formulários e mova, gire ou exclua páginas. Grátis, sem cadastro e sem enviar seu arquivo.',
     h1: 'Editar um PDF',
     intro:
-      'Adicione texto, assine, preencha formulários e organize as páginas de um PDF, e salve tudo em um só arquivo. O que você adiciona fica no lugar mesmo se mover ou girar a página.',
+      'Adicione texto, assine, preencha formulários e organize as páginas de um PDF, e salve tudo em um só arquivo.',
     howTo: [
       'Clique na página ou em um campo e digite.',
       'Assine em “Assinatura”, e mova, gire ou exclua páginas em “Páginas”.',

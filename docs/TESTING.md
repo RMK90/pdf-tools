@@ -29,6 +29,9 @@ Decided in S27b (D-145 to D-150). Each check runs once for a change, at the plac
   Chromium only, not on the phone profile: 116 addresses, and each language more adds 58. The weekly run has it everywhere.
 - **`@smoke`** marks what runs on the real sites after a deployment.
 - **A failed browser test on GitHub:** run and fix that file alone. If it passes when run alone, note it in the report.
+  Before that, if it is about places or sizes: the letters on GitHub are DejaVu Sans, which is much wider than what Windows
+  shows. Write `Verdana,` first in both lines `--font-body` of `packages/ui/src/fonts.css`, build, and the same numbers come
+  out here. Take it out again before the commit. Visitors with Linux see those letters too.
 - **Benchmarks on this computer** only after a change of the engine, the workers, the grid of pages or the viewer.
 - **`pnpm push:checked`** (D-178) is the only way to push a branch with code. The counts come from the JSON reports of Vitest
   and Playwright, kept in `.git/push-check/` with the tree that was tested. No report, no test in it, or other files than

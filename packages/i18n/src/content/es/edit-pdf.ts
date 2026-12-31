@@ -7,7 +7,7 @@ export const editPdf: LocalContent = {
       'Edita un PDF online: añade texto, fírmalo, rellena formularios y mueve, gira o elimina páginas. Gratis, sin registro y sin subir tu archivo.',
     h1: 'Editar un PDF',
     intro:
-      'Añade texto, firma, rellena formularios y ordena las páginas de un PDF, y guárdalo todo en un solo archivo. Lo que añades sigue en su sitio si mueves o giras la página.',
+      'Añade texto, firma, rellena formularios y ordena las páginas de un PDF, y guárdalo todo en un solo archivo.',
     howTo: [
       'Haz clic en la página o en un campo y escribe.',
       'Firma en “Firma”, y mueve, gira o elimina páginas en “Páginas”.',

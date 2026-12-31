@@ -31,6 +31,8 @@ const LABELS: Record<Tab, string> = {
   form: 'tabForm',
 };
 
+const topOf = (root: Element | null) => root?.querySelector('.stage')?.getBoundingClientRect().top;
+
 /**
  * Several kinds of work on one file, with one undo and one save (docs/tools/edit-pdf.md). This is the
  * frame: the bar, the strip with the options, the page and the small pages. What a tab adds comes from
@@ -74,9 +76,21 @@ export function editorMode(
       setSelected(undefined);
       onState((now) => openPage(now, to));
     };
+    /** Where the page stood on the screen before a press on it, whose options may take more room above it. */
+    const stood = useRef<number | undefined>(undefined);
+    const keepPlace = () => {
+      stood.current ??= topOf(root.current);
+    };
+    useLayoutEffect(() => {
+      if (stood.current === undefined) return;
+      const moved = (topOf(root.current) ?? stood.current) - stood.current;
+      stood.current = undefined;
+      root.current?.querySelector('.stage-scroller')?.scrollBy({ top: moved, behavior: 'instant' });
+    });
     /** Opens a tab because of a click on the page, which must not move under the pointer. */
     const follow = (to: Tab) => {
       if (to === tab) return;
+      keepPlace();
       setStripHeight(root.current?.querySelector<HTMLElement>('.editor-strip')?.offsetHeight);
       setTab(to);
     };
@@ -201,9 +215,10 @@ export function editorMode(
                 items={all.flatMap(({ view }) => view.things?.items ?? [])}
                 {...(help === undefined ? {} : { hint: help })}
                 onSelect={(key) => {
+                  if (key !== selected) keepPlace();
                   setSelected(key);
                   const owner = ownerOf(key);
-                  if (owner !== undefined) setTab(owner.name);
+                  if (owner !== undefined) follow(owner.name);
                 }}
                 onChange={(key, box) => {
                   ownerOf(key)?.view.things?.onChange(key, box);

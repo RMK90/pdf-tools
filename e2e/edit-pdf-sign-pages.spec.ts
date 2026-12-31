@@ -281,6 +281,26 @@ test('the last page stays, and it says why', async ({ page }) => {
   await expect(ui.frame.getByText(ui.t('pages.keepOne'))).toHaveCount(0);
 });
 
+test('a press on text opens its options, and the page stays under the pointer @cross', async ({
+  page,
+}) => {
+  await page.setViewportSize(WIDE);
+  const ui = await open(page);
+  await write(page, ui, 'Hello', [0.5, 0.3]);
+  // The options of pages take one line, those of text two or more.
+  await openTab(ui.frame, 'pages');
+  await isDrawn(ui);
+  const [before, strip] = [await boxOf(ui.placed), await boxOf(ui.strip)];
+  await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
+  await page.mouse.down();
+  await expect(ui.frame.locator('[data-item=larger]')).toBeVisible();
+  expect((await boxOf(ui.strip)).height).toBeGreaterThan(strip.height + 20);
+  const after = await boxOf(ui.placed);
+  await page.mouse.up();
+  expect(Math.abs(after.x - before.x)).toBeLessThan(1);
+  expect(Math.abs(after.y - before.y)).toBeLessThan(1);
+});
+
 for (const quarters of [1, 2, 3]) {
   test(`on a page turned by ${String(quarters * 90)}, things are moved, sized and typed in as they are seen @cross`, async ({
     page,

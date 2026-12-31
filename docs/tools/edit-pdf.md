@@ -65,7 +65,7 @@ Things of every tab are always on the page. Choosing one opens its tab.
 - **A click beside all fields begins a text, also with "Form" open,** and opens "Text". It is always a text there, never the tick that was
   added last, since the options that say so are not in view. An empty box is gone with the next click, so a click that only missed
   a field costs nothing. With "Pages" open such a click does nothing, as before.
-- When a click on the page opens a tab, the strip above stays at least as high as it was. So the page does not move under the pointer.
+- When a press on the page opens a tab, the strip above stays at least as high as it was, and where it gets higher the page scrolls by as much. So nothing moves under the pointer.
 - The Tab key goes from field to field, then to the next page with fields in the present order, and Shift with Tab back. After the last field of
   the file it goes on out of the form. The button "More fields on page 4" does the same and puts the focus into the first field there.
 - All fields of a page lie in one layer (`.form-layer`) with the size of the page, which also measures their letters. What turns

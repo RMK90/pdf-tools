@@ -7,7 +7,7 @@ export const editPdf: LocalContent = {
       "Edit a PDF online: add text, sign it, fill in forms, and move, rotate or delete pages. Free, no sign-up, and your file isn't uploaded.",
     h1: 'Edit a PDF',
     intro:
-      'Add text to a PDF, sign it, fill in forms and arrange the pages, then save it all as one file. What you add stays in place when you move or rotate its page.',
+      'Add text to a PDF, sign it, fill in forms and arrange the pages, then save it all as one file.',
     howTo: [
       'Click the page or a field and type.',
       'Sign under “Sign”, and move, rotate or delete pages under “Pages”.',
