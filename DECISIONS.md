@@ -271,4 +271,4 @@ Defaults apply until the owner decides.
 | P-002 | Monthly GPU budget while traffic is small | USD 50 | Phase 3 |
 | P-004 | Hosting providers for servers and GPU. Staging: D-031. Production site: D-091 | Decide at first deployment | Phase 2 for servers |
 | P-005 | Changing text that is in a file, as a step of the editor? `docs/studies/edit-text.md` | Not built | Before the next step of the editor |
-| P-006 | "Edit PDF" public although a form of 200 MB takes 733 to 744 MB of memory, 4 to 15 over the condition of D-238? | It stays on staging | As soon as possible |
+| P-006 | "Edit PDF" public although a form of 200 MB takes 735 to 745 MB of memory, 6 to 16 over the condition of D-238? | It stays on staging | As soon as possible |

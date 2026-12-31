@@ -115,29 +115,33 @@ every such tool.
 
 ## Speed
 
-`pnpm bench:tools edit-pdf-signed` measures a signature and a turned page. It has not been run yet (S44).
+`pnpm bench:tools edit-pdf edit-pdf-signed edit-pdf-form edit-pdf-form-permanent`. Work in ms, alone on the computer (S44):
 
-`pnpm bench:tools edit-pdf`, with one mark and one moved page. Work in ms, alone on the computer (S43):
+| Case | File | Chromium | Firefox | WebKit |
+| --- | --- | --- | --- | --- |
+| `edit-pdf`: a mark and a moved page | 10 MB | 84 | 62 | 141 |
+| | 100 MB | 499 | 419 | 636 |
+| | 2,000 pages | 460 | 737 | 475 |
+| `edit-pdf-signed`: a signature and a turned page | 10 MB | 75 | 73 | 135 |
+| | 100 MB | 678 | 591 | 759 |
+| | 2,000 pages | 77 | 122 | 119 |
+| `edit-pdf-form`: a field on every page, one answer, one mark and one moved page | 10 MB | 95 | 86 | 198 |
+| | 100 MB | 536 | 697 | 704 |
+| | 2,000 pages | 1,230 | 1,491 | 1,155 |
+| `edit-pdf-form-permanent`: the same, and the answers made permanent | 10 MB | 110 | 110 | 184 |
+| | 100 MB | 772 | 932 | 898 |
+| | 2,000 pages | 1,533 | 1,525 | 1,413 |
 
-| File | Chromium | Firefox | WebKit |
-| --- | --- | --- | --- |
-| 10 MB | 75 | 72 | 147 |
-| 100 MB | 567 | 494 | 714 |
-| 2,000 pages | 463 | 745 | 497 |
+The longest stall was 51 ms. A form took 1,082 MB while the mark went into a copy of its own.
 
-The longest stall was 53 ms. **The engine takes 729 MB for a file of 200 MB**, since up to three documents are open at once.
-
-A form is measured with `pnpm bench:tools edit-pdf-form edit-pdf-form-permanent`: a field on every page, one answer, one mark and one moved page.
-It took 1,082 MB while the mark went into a copy of its own.
-
-Memory of the engine for 200 MB, `node scripts/bench/tool-memory.ts <case> <empty folder>`, the same in three runs (S44):
+Memory of the engine for 200 MB, `node scripts/bench/tool-memory.ts <case> <empty folder>`, up to three documents are open at once (S44):
 
 | Case | MB |
 | --- | --- |
 | `edit-pdf`: a mark and a moved page | 729 |
 | `edit-pdf-signed`: a signature and a turned page | 526 |
-| `edit-pdf-form` | 733 |
-| `edit-pdf-form-permanent` | 744 |
+| `edit-pdf-form` | 735 |
+| `edit-pdf-form-permanent` | 745 |
 
 All of the peak comes at the end, when the new document is written: 23 MB with the answers and the mark, 248 with the new document, then
 the peak. The engine writes into a buffer that it makes larger and copies again and again, and has no other way to write. Closing the copy before that changes nothing.
