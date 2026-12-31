@@ -62,6 +62,38 @@ export const tablesOfScans: Readonly<Record<string, readonly Size[]>> = {
   'www-govinfo-gov-content-pkg-CDOC-110hdoc50-pdf-CDOC-110hdoc50-pdf#5': [[4, 25]],
 };
 
+/**
+ * The same for the set "real-aside", counted before any rule of S45 was made. These pages are for judging: whoever
+ * makes a rule while looking at them has none left. The first table of "it-senato-1955" lies on its side.
+ */
+export const tablesAside: Readonly<Record<string, readonly Size[]>> = {
+  'de-bt-1954#1': [[5, 37]],
+  'de-bt-1954#2': [[6, 38]],
+  'de-bt-1959#1': [[5, 33]],
+  'de-bt-1975#1': [[4, 27]],
+  'de-bt-1995#0': [[3, 7]],
+  'de-bt-1995#2': [[5, 31]],
+  'dz-1975#2': [[3, 3]],
+  'dz-1985#1': [[5, 7]],
+  'dz-1995#0': [
+    [3, 5],
+    [3, 4],
+  ],
+  'fr-senat-1970-index#2': [[5, 76]],
+  'it-senato-1955#0': [[7, 14]],
+  'it-senato-1955#1': [[7, 9]],
+  'it-senato-1955#2': [[12, 29]],
+  'ntrs-nasa-gov-api-citations-19930091059-downloads-19930091059-pdf#1': [[16, 90]],
+  'pt-ibge-liv84084#0': [[16, 55]],
+  'pt-ibge-liv84084#1': [
+    [19, 13],
+    [19, 11],
+  ],
+  'pt-ibge-liv84084#2': [[7, 66]],
+  'www-govinfo-gov-content-pkg-CDOC-110hdoc50-pdf-CDOC-110hdoc50-pdf#1': [[4, 21]],
+  'www-govinfo-gov-content-pkg-CDOC-110hdoc50-pdf-CDOC-110hdoc50-pdf#2': [[4, 20]],
+};
+
 /** Numbered names in two columns, and formulas below each other: as a table or as text, both are right. */
 export const eitherWay: ReadonlySet<string> = new Set([
   'dz-1980#0',
@@ -70,4 +102,10 @@ export const eitherWay: ReadonlySet<string> = new Set([
   'dz-1980#3',
   'dz-1980#4',
   'pt-rbe-1950#0',
+]);
+export const eitherWayAside: ReadonlySet<string> = new Set([
+  'dz-1980#0',
+  'dz-1980#1',
+  'dz-1980#2',
+  'pt-rbe-1950#2',
 ]);
