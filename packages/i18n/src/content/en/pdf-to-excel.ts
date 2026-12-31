@@ -204,7 +204,7 @@ export const pdfToExcel: LocalContent = {
         doubtful: 'Some numbers here were hard to read. Start with these pages.',
         unread: 'Hard to read. Much of the page may be missing.',
         notReached: "Not read because you stopped. They're not in the file.",
-        withoutWords: 'No words were found here.',
+        withoutWords: 'No words were found on these pages.',
         compared:
           "The cells were compared with what was read from the images, but that doesn't catch a misread number.",
         noWords: "No words were found in the images, so there's nothing to convert.",
