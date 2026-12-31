@@ -121,7 +121,7 @@ export function bodyOf(document: DocumentBlocks, shared: Shared): Body {
       const sides = [seen[0], seen[2]] as const;
       const { inFlow, apart } = arrange(
         withoutCharts(alone(own, sides, page.height), drawings, sides),
-        page.height,
+        [page.width, page.height],
         drawings,
       );
       hanging += apartFrom(apart, frame, ground, shared, section.direction);

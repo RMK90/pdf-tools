@@ -221,6 +221,20 @@ describe('places', () => {
     expect(xml).toContain('Giant');
   });
 
+  // A heading larger than its page: Word gave it two lines, and what is below went to the next page.
+  test('one line that reaches over the side of the page hangs there', () => {
+    const isRunning = (box: Box, more: Partial<TextLayout> = {}) => {
+      const own = at(en.says('Giant'), box[1], { box, lineHeight: 84, ...more });
+      const xml = bodyOf(documentOf([page(0, [at(en.says('Text'), 90), own])]));
+      expect(xml).toContain('Giant');
+      return xml.replace(/<mc:AlternateContent.*?<\/mc:AlternateContent>/g, '').includes('Giant');
+    };
+    expect(isRunning([20, 400, 612, 484])).toBe(false);
+    expect(isRunning([-9, 400, 500, 484])).toBe(false);
+    expect(isRunning([20, 400, 590, 484])).toBe(true);
+    expect(isRunning([20, 400, 612, 568], { lines: 2 })).toBe(true);
+  });
+
   test('two shaded texts far from each other are two shades, and near ones are one', () => {
     const shaded = (text: string, top: number) => at(en.says(text), top, { fill: 'cccccc' });
     const between = (top: number) => {

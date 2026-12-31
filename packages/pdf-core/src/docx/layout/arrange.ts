@@ -14,14 +14,18 @@ const lap = ([, top, , bottom]: Box, [, up, , down]: Box) =>
   Math.min(bottom, down) - Math.max(top, up) >
   Math.min(MOST, Math.max(LEAST, 0.25 * Math.min(bottom - top, down - up)));
 
+/** In points. Word would give such a line two. */
+const isWider = ([left, , right]: Box, width: number) => left < -1 || right > width + 1;
+
 /**
  * Text in Word runs from the top to the bottom, so of two blocks beside each other one cannot stand in it.
  * The larger one does, and text before a picture (docs/tools/docx.md, "Places"). Nor can a text that reaches
- * over the edge of its page, which would go to the next one.
+ * over the edge of its page, which would go to the next one, or a line that reaches over its side.
  */
 export function arrange(
   given: readonly Block[],
-  height = Infinity,
+  /** Of the page. */
+  [width, height]: readonly [number, number] = [Infinity, Infinity],
   /** What lies behind the text of the page, without its paper. */
   drawings: readonly Box[] = [],
 ): Arranged {
@@ -50,7 +54,7 @@ export function arrange(
     const isOver =
       (block.kind === 'heading' || block.kind === 'paragraph') &&
       !isGoingOn(block) &&
-      (box[1] < 0 || box[3] > height);
+      (box[1] < 0 || box[3] > height || (block.layout?.lines === 1 && isWider(box, width)));
     if (isOver || standing.some((other) => lap(box, other))) apart.add(block);
     else standing.push(box);
   }
