@@ -82,6 +82,7 @@ has few letters to write with. What would help is a font of ours for the letters
 ## Memory and time
 
 `node scripts/bench/tool-memory.ts edit-pdf-line <empty folder>`: 738 MB of the engine for 200 MB, with a line and a moved page, beside 729 for `edit-pdf`. Trying and
-drawing a line makes no copy. Time: `pnpm bench:tools edit-pdf-line`.
+drawing a line makes no copy. Time: `pnpm bench:tools edit-pdf-line` for the save, and `node scripts/bench/type-lines.ts` for the answers
+while somebody types. The page never waits for them, since they come from the worker.
 
 The code is in a worker file of its own (`worker-lines.ts`), which only this tool loads.
