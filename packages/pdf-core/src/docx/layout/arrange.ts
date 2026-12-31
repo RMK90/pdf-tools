@@ -14,14 +14,18 @@ const lap = ([, top, , bottom]: Box, [, up, , down]: Box) =>
   Math.min(bottom, down) - Math.max(top, up) >
   Math.min(MOST, Math.max(LEAST, 0.25 * Math.min(bottom - top, down - up)));
 
+/** In points. Word would give such a line two. */
+const isWider = ([left, , right]: Box, width: number) => left < -1 || right > width + 1;
+
 /**
  * Text in Word runs from the top to the bottom, so of two blocks beside each other one cannot stand in it.
  * The larger one does, and text before a picture (docs/tools/docx.md, "Places"). Nor can a text that reaches
- * over the edge of its page, which would go to the next one.
+ * over the edge of its page, which would go to the next one, or a line that reaches over its side.
  */
 export function arrange(
   given: readonly Block[],
-  height = Infinity,
+  /** Of the page. */
+  [width, height]: readonly [number, number] = [Infinity, Infinity],
   /** What lies behind the text of the page, without its paper. */
   drawings: readonly Box[] = [],
 ): Arranged {
@@ -50,7 +54,7 @@ export function arrange(
     const isOver =
       (block.kind === 'heading' || block.kind === 'paragraph') &&
       !isGoingOn(block) &&
-      (box[1] < 0 || box[3] > height);
+      (box[1] < 0 || box[3] > height || (block.layout?.lines === 1 && isWider(box, width)));
     if (isOver || standing.some((other) => lap(box, other))) apart.add(block);
     else standing.push(box);
   }
@@ -103,25 +107,44 @@ function labelsOn(drawings: readonly Box[], blocks: readonly Block[]): Block[] {
   });
 }
 
+/** A picture that ends so close to the edge of its page has no room in the text: Word wants some below it. */
+const AT_EDGE = 12;
 /** Of its column. Beside such a picture there is no room for a text. */
 const WHOLE = 0.8;
 
 /**
  * A picture that fills its column and has no text of it at its side stands between the texts. The reader sees
  * the text of the next column beside it. Word would push what is below such a picture down a second time.
- * No text flows around a smaller one either: Word would break the line below that touches it.
+ * No text flows around a smaller one either: Word would break the line below that touches it. Only a text of
+ * several lines does that reaches over it: any other has its place, and Word would break it for want of room.
  */
-export function alone(blocks: readonly Block[], [left, right]: readonly [number, number]): Block[] {
+export function alone(
+  blocks: readonly Block[],
+  [left, right]: readonly [number, number],
+  height = Infinity,
+): Block[] {
   return blocks.map((block) => {
-    if (block.kind !== 'picture' || block.stands !== 'beside') return block;
+    if (block.kind !== 'picture') return block;
+    if (block.stands === 'line') return block.box[3] > height - AT_EDGE ? behind(block) : block;
+    if (block.stands !== 'beside') return block;
     const { box } = block;
     const isFree = blocks.every((other) => {
       const own = other === block ? undefined : boxOf(other);
       return own === undefined || !lap(box, own);
     });
+    const hasTextAround = blocks.some((other) => {
+      const texts = other.kind === 'list' ? other.items : [other];
+      return texts.some((text) => {
+        const layout = 'runs' in text ? text.layout : undefined;
+        if (layout === undefined || layout.lines < 2 || !lap(box, layout.box)) return false;
+        return Math.min(box[2], layout.box[2]) - Math.max(box[0], layout.box[0]) > 1;
+      });
+    });
     const isWhole = Math.min(right, box[2]) - Math.max(left, box[0]) > (right - left) * WHOLE;
-    if (!isFree) return block;
-    return isWhole ? { ...block, stands: 'line' as const } : behind(block);
+    if (!isFree) return hasTextAround ? block : behind(block);
+    return isWhole && box[3] <= height - AT_EDGE
+      ? { ...block, stands: 'line' as const }
+      : behind(block);
   });
 }
 

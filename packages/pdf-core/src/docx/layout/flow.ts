@@ -62,6 +62,8 @@ type Item = ParagraphItem | XmlItem;
 /** Where text stands on a known ground, letters keep a light colour. */
 export interface Ground {
   readonly boxes: readonly Box[];
+  /** Thick lines. A few words of a text can stand on one. */
+  readonly bars?: readonly Box[];
 }
 
 /** The smallest line that Word draws as given, for a paragraph that is only there to hold something. */
@@ -193,7 +195,12 @@ export class Flow {
     block: Heading | Paragraph | ListItem,
     frame: Frame,
     ground: Ground,
-    kind: { readonly style?: Look; readonly properties?: ParagraphProperties } = {},
+    kind: {
+      readonly style?: Look;
+      readonly properties?: ParagraphProperties;
+      /** Of an item that Word does not count, with the tab after it. */
+      readonly label?: Run;
+    } = {},
   ): void {
     const layout = this.#layoutOf(block, frame);
     const { direction, align } = block;
@@ -208,8 +215,9 @@ export class Flow {
       this.#spacer(room);
     const before = this.#before(layout.box[1] - (layout.borders?.top?.width ?? 0));
     const height = twips(layout.lineHeight);
-    const tabs = tabsXml(block, layout, place.offset);
-    const { xml, less } = this.#runs(block, layout, frame, ground, style);
+    const side = twips(frame.right - frame.left - Math.max(0, place.end));
+    const tabs = tabsXml(block, layout, place.offset, side);
+    const { xml, less } = this.#runs(block, layout, frame, ground, { ...kind, style });
     this.#less = Math.max(0, less);
     this.#sides = { ...place, align, lines: layout.lines, lineHeight: layout.lineHeight };
     const [atStart, atEnd] = { center: [0.5, 0.5], end: [1, 0] }[align as string] ?? [0, 1];
@@ -258,7 +266,7 @@ export class Flow {
     last.content = last.content.replace(/<w:softHyphen\/><\/w:r>$/, '<w:t>-</w:t></w:r>');
     last.content +=
       `<w:r><w:br w:type="${how}"/></w:r>${this.marks}` +
-      this.#runs(block, layout, frame, ground, this.#shared.styles.body, this.#less).xml;
+      this.#runs(block, layout, frame, ground, { style: this.#shared.styles.body }, this.#less).xml;
     this.marks = '';
     this.startsPage = false;
     this.y += layout.lines * layout.lineHeight;
@@ -270,14 +278,18 @@ export class Flow {
     layout: TextLayout,
     frame: Frame,
     ground: Ground,
-    style: Look,
+    { style, label }: { readonly style: Look; readonly label?: Run },
     /** What the paragraph that it goes on in has already taken from the room. */
     taken = 0,
   ): { readonly xml: string; readonly less: number } {
     const { fonts } = this.#shared;
     const place = placeOf(block, layout, frame);
     const isFramed = layout.fill !== undefined || layout.borders !== undefined;
-    const given = block.runs.flatMap(byScript);
+    // Of one line the label is a part. Of several, only the text after it is broken into lines.
+    const labels = label === undefined ? [] : byScript(label);
+    const isLabelLine = layout.lines === 1;
+    const text = block.runs.flatMap(byScript);
+    const given = isLabelLine ? [...labels, ...text] : text;
     const width = frame.right - frame.left - place.start - place.end - taken;
     const room = {
       width,
@@ -295,9 +307,15 @@ export class Flow {
     const fit = lines.scale;
     const isAllEnded = layout.lines > 1 && lines.breaks.length === layout.lines - 1;
     const line = layout.lines === 1 ? lineWithTabs(given, room, fit, fonts) : undefined;
-    const runs = line?.runs ?? brokenAt(given, lines.breaks);
+    const runs = line?.runs ?? [
+      ...(isLabelLine ? [] : labels),
+      ...brokenAt(given, lines.breaks, layout.lineEnds),
+    ];
     const hasGround =
-      layout.fill !== undefined || ground.boxes.some((box) => isOn(layout.box, box));
+      layout.fill !== undefined ||
+      ground.boxes.some((box) => isOn(layout.box, box)) ||
+      // Of such a text only the words on the bar are light: on the page nobody would see others.
+      (ground.bars ?? []).some((bar) => isAcross(layout.box, bar));
     const lookOf = (run: Run) => runLook(run, fonts, style, { hasGround, fit });
     const key = (run: Run) =>
       [JSON.stringify(lookOf(run)), run.isUnderlined, run.field, run.rise].join(' ');
@@ -319,7 +337,8 @@ export class Flow {
         return pieceXml(piece, properties);
       })
       .join('')
-      .replaceAll(BREAK, '</w:t><w:br/><w:t xml:space="preserve">');
+      .replaceAll(BREAK, '</w:t><w:br/><w:t xml:space="preserve">')
+      .replaceAll(LINE_SPACE, ' ');
     // Letters that stay too wide run on over the side, and make no second line. A shade keeps its width.
     // The number of a page gets longer than it is here, and most often there is room for that in its line.
     const end = line === undefined || line.end === 0 ? 0 : line.end + roomForDigits(runs, fonts);
@@ -334,7 +353,8 @@ export class Flow {
     return { xml, less: beyond > 0 ? -beyond : isFramed ? 0 : free };
   }
 
-  item(item: ListItem, direction: Direction, frame: Frame, ground: Ground): void {
+  item(given: ListItem, direction: Direction, frame: Frame, ground: Ground): void {
+    const item = withRoomForLabel(given, frame);
     const { lists, fonts, styles } = this.#shared;
     const pStyle = mark('pStyle', 'ListParagraph');
     const counted = lists.numberOf(item, direction);
@@ -358,7 +378,7 @@ export class Flow {
       return;
     }
     const label: Run = { ...run, text: `${item.label}\t` };
-    this.text({ ...item, runs: [label, ...item.runs] }, frame, ground, { properties: { pStyle } });
+    this.text(item, frame, ground, { properties: { pStyle }, label });
   }
 
   picture(block: PictureBlock, frame: Frame, direction: Direction): void {
@@ -467,16 +487,52 @@ function withNumberAtEnd(
     : { ...layout, tabs: [...layout.tabs.slice(0, -1), { ...last, at, align: 'end' }] };
 }
 
-/** Stands for the end of a line until the text is written. No page has it. */
-const BREAK = '\u2028';
+/** The label of an item stands so much before its text, in sizes of the letters. */
+const LABEL = 1;
+/** A first line that begins so much further in has room for the label. */
+const LABEL_ROOM = 0.6;
 
-function brokenAt(runs: readonly Run[], breaks: readonly number[]): readonly Run[] {
-  if (breaks.length === 0) return runs;
+/**
+ * A file can call a text an item whose label is no letter of the page. Its text begins where the line does
+ * then. Word would write the label there, and the text at the next tab, which can be anywhere.
+ */
+function withRoomForLabel(item: ListItem, { spare }: Frame): ListItem {
+  const { layout, textAt, runs, align } = item;
+  if (layout === undefined || textAt === undefined || align === 'center' || align === 'end')
+    return item;
+  const { indentStart, firstLine, lines } = layout;
+  if (Math.abs(indentStart + firstLine - textAt) >= 1) return item;
+  const size = runs[0]?.size ?? PLAIN.size;
+  // The start of a single line is what the page shows, so there the label always goes before it.
+  if (lines > 1 && firstLine > size * LABEL_ROOM)
+    return { ...item, layout: { ...layout, firstLine: 0 } };
+  const out = Math.min(size * LABEL, Math.max(0, (spare?.[0] ?? Infinity) + textAt));
+  const [left, top, right, bottom] = layout.box;
+  const box: Box =
+    lines > 1
+      ? layout.box
+      : item.direction === 'rtl'
+        ? [left, top, right + out, bottom]
+        : [left - out, top, right, bottom];
+  return { ...item, layout: { ...layout, box, firstLine: firstLine - out } };
+}
+
+/** Stand for the end of a line, and for a space at one, until the text is written. No page has them. */
+const [BREAK, LINE_SPACE] = ['\u2028', '\u1680'];
+
+function brokenAt(
+  runs: readonly Run[],
+  breaks: readonly number[],
+  ends: readonly number[] = [],
+): readonly Run[] {
+  if (breaks.length === 0 && ends.length === 0) return runs;
   let from = 0;
   return runs.map((run) => {
-    const own = Array.from({ length: run.text.length }, (_, at) =>
-      breaks.includes(from + at + 1) ? BREAK : run.text.charAt(at),
-    ).join('');
+    const own = Array.from({ length: run.text.length }, (_, at) => {
+      const letter = run.text.charAt(at);
+      if (breaks.includes(from + at + 1)) return BREAK;
+      return letter === ' ' && ends.includes(from + at + 1) ? LINE_SPACE : letter;
+    }).join('');
     from += run.text.length;
     return { ...run, text: own };
   });
@@ -566,13 +622,23 @@ function itemIndentXml({ start, end, first }: Place): string {
 const LEADERS = { '.': 'dot', _: 'underscore', '-': 'hyphen' } as const;
 const SIDES = { start: 'left', center: 'center', end: 'right' } as const;
 
+/** In twips: a stop that lies so little past the side is meant to be there, and stands so far inside. */
+const [AT_SIDE, INSIDE] = [20, 2];
+
 /** Word counts them from the side of its column. The text of an item begins at one, after its label. */
 function tabsXml(
   block: Heading | Paragraph | ListItem,
   { tabs, indentStart }: TextLayout,
   offset: number,
+  /** Where the lines end, in twips. */
+  side: number,
 ): string {
-  const stops = tabs.map(({ at, align, leader }) => ({ at: twips(at + offset), align, leader }));
+  const stops = tabs.map(({ at, align, leader }) => {
+    const own = twips(at + offset);
+    // Word rounds a column in its own way, and goes to the next line for a tab that lies past it.
+    const least = align === 'start' ? side - INSIDE : side;
+    return { at: own > least && own <= side + AT_SIDE ? side - INSIDE : own, align, leader };
+  });
   if ('label' in block && block.textAt !== undefined && Math.abs(block.textAt - indentStart) > 0.5)
     stops.push({ at: twips(block.textAt + offset), align: 'start', leader: undefined });
   if (stops.length === 0) return '';
@@ -615,6 +681,11 @@ function isOn([left, top, right, bottom]: Box, [from, up, to, down]: Box): boole
   const high = Math.min(bottom, down) - Math.max(top, up);
   return wide > (right - left) * 0.6 && high > (bottom - top) * 0.6;
 }
+
+/** Whether a bar runs behind a line of text, along any part of it. */
+const isAcross = ([left, top, right, bottom]: Box, [from, up, to, down]: Box): boolean =>
+  Math.min(right, to) > Math.max(left, from) &&
+  Math.min(bottom, down) - Math.max(top, up) > (bottom - top) * 0.6;
 
 /** What lies between two halves of a word is a hyphen that shows only at the end of a line. */
 const partXml = (text: string) =>

@@ -8,12 +8,9 @@ import ToolIcon from './ToolIcon.astro';
 interface Props {
   group: ToolGroup;
   pages: readonly Page[];
-  /** Fills both columns, with its tools side by side. */
-  isWide?: boolean;
-  class?: string;
 }
 
-const { group, pages, isWide = false, class: classes } = Astro.props;
+const { group, pages } = Astro.props;
 const locale = pages[0]?.locale ?? 'en';
 const t = createTranslator(locale);
 const { byCountry } = idPhotoWords[locale].tables;
@@ -23,7 +20,7 @@ const { byCountry } = idPhotoWords[locale].tables;
   data-group-panel
   data-group={group}
   aria-labelledby={`group-${group}`}
-  class:list={['card overflow-hidden', classes]}
+  class="card overflow-hidden"
 >
   <div class="flex items-center gap-3 bg-(--group-tint) px-4 py-4 md:px-5 text-(--group-text)">
     <span class="grid size-10 shrink-0 place-items-center rounded-(--radius-button) bg-(--group-solid) text-(--color-on-group)">
@@ -34,14 +31,15 @@ const { byCountry } = idPhotoWords[locale].tables;
     </h2>
     <span class="text-sm">{t('group.count', { count: pages.length })}</span>
   </div>
-  <ul class:list={[{ 'md:grid md:grid-cols-2': isWide }]}>
+  {/* The line above a tool runs on to the edge of the card, also where no other tool stands beside it. */}
+  <ul class="md:grid md:grid-cols-2">
     {pages.map((page) => {
       const tables = tablesPage(page);
       return (
         <li
           data-tool-card={page.id}
           data-search={searchTextOf(page)}
-          class="relative grid content-start grid-cols-[auto_minmax(0,1fr)] gap-x-2 border-t border-(--color-border) py-3 ps-4 pe-13 md:gap-x-3 md:ps-5 md:pe-14 hover:bg-(--color-surface-raised) has-[a:focus-visible]:outline-3 has-[a:focus-visible]:-outline-offset-3 has-[a:focus-visible]:outline-(--color-accent)"
+          class="relative grid content-start grid-cols-[auto_minmax(0,1fr)] gap-x-2 border-t border-(--color-border) py-3 ps-4 pe-13 md:gap-x-3 md:ps-5 md:pe-14 md:before:absolute md:before:-inset-bs-px md:before:inset-s-0 md:before:inline-[200%] md:before:border-t md:before:border-(--color-border) hover:bg-(--color-surface-raised) has-[a:focus-visible]:outline-3 has-[a:focus-visible]:-outline-offset-3 has-[a:focus-visible]:outline-(--color-accent)"
         >
           {/*
             Beside the name alone on a phone, so that the line below keeps its width. A page of a tool

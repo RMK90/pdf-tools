@@ -119,17 +119,17 @@ White lines are left out, since nobody sees them. Of a file with more than 40 pa
 | 9 public files in Arabic | equal in 0 | 13 | 20 | 2 | 1 | 70 | 84 | 11 | 85 | 0 | 1 | 9 |
 | 46 others | equal in 3 | 14 | 34 | 6 | 1 | 83 | 94 | 34 | 96 | 0 | 1 | 10 |
 
-**Keep the layout** (S43, with the figures of S42 in brackets where they differ):
+**Keep the layout** (S44, with the figures of S43 in brackets where they differ):
 
 | | Pages, PDF and Word | Look | Words | Edges | Places | Sizes | Bold | Serifs | Colours | Shades | Lines | Pictures |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Table of benefits | 5 and 5 | 97 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 45 | 100 |
 | Letter | 2 and 2 | 95 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 90 | 100 |
-| Letter in Arabic | 2 and 2 | 75 | 100 | 100 | 88 (89) | 100 | 100 | 0 | 100 | 99 | 90 | 100 |
-| Paper | 2 and 2 | 89 | 100 | 100 | 100 (98) | 100 | 100 | 100 | 100 | - | 91 | - |
-| Bill with a mark, boxes and bars (new) | 2 and 2 | 96 | 100 | 100 | 100 | 99 | 100 | 100 | 100 | - | 100 | - |
-| 9 public files in Arabic | equal in 6 (4) | 54 (32) | 68 (49) | 66 (59) | 45 (31) | 79 (73) | 94 (91) | 78 (74) | 94 (89) | 13 | 57 (41) | 53 (28) |
-| 46 others | equal in 36 (33) | 65 (61) | 86 (82) | 87 (83) | 73 (69) | 96 (95) | 98 (97) | 80 | 98 | 21 (18) | 59 (54) | 54 (59) |
+| Letter in Arabic | 2 and 2 | 75 | 100 | 100 | 89 (88) | 100 | 100 | 0 | 100 | 99 | 90 | 100 |
+| Paper | 2 and 2 | 89 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | - | 91 | - |
+| Bill with a mark, boxes and bars | 2 and 2 | 96 | 100 | 100 | 100 | 99 | 100 | 100 | 100 | - | 100 | - |
+| 9 public files in Arabic | equal in 6 | 57 (54) | 76 (68) | 72 (66) | 51 (45) | 82 (79) | 96 (94) | 69 (78) | 97 (94) | 17 (13) | 65 (57) | 57 (53) |
+| 46 others | equal in 45 (36) | 73 (65) | 97 (86) | 94 (87) | 84 (73) | 98 (96) | 99 (98) | 80 | 99 (98) | 30 (21) | 71 (59) | 65 (54) |
 
 How to read them:
 
@@ -138,21 +138,34 @@ How to read them:
 - Two low figures are no loss. In the table of benefits Word draws shades in slices, and the thin rests between them count as lines. The made Arabic font says of itself that it has serifs, and Arial does not.
 - **A drawing that stands in Word as a picture counts neither for nor against the pictures** (S43). It is told by its place: a picture of the Word page that lies on lines and shapes of the PDF, and on no picture of it. How right it is, the look of the page says.
 - **The pictures of the 46 others fell without a loss** (S43). Two old scans with a text layer had their scan behind the text, so that every word showed twice, and now it is left out. Drawings that became pictures count for nothing. Against S42 the look of 30 files is better by a point or more, and of one worse: IRS Publication 17, from 50 to 48.
+- **The serifs of the Arabic files fell without a loss** (S44). More pages of an FAO book stand opposite their own now, and its file says of a font without serifs (Futura) that it has some.
+- One page that lost its boxes hardly showed in these means. So after a change look also at every page whose look fell by 3 points or more, not only at the means (S44).
 - One of the 56 public files is only scans and gives no Word file.
 
 Commands (S43): what was seen of the PDFs is kept in the temporary folder of the computer, and with `--against=<folder>` a Word file that is the same to the byte is not opened again. `--fresh` sees everything anew. Four Word processes at most. The figures are the same with and without all this, checked on 59 files.
 
 **What is still wrong with the layout**, seen on the pages:
 
-- 13 of 55 public files get more pages than they had (S42: 18), most of them one to four. The two Arabic books of the FAO get 6 and 13 more (26 and 34), and the one of WIPO, laid out as a magazine, 5 on 28. The growth chart of the CDC, a page of small labels around a chart, now gets a second page.
+- **4 of 55 public files get more pages than they had** (S43: 13, S42: 18). None gets more than before:
+
+  | File | Pages | In Word, S43 | S44 | Why the rest stays |
+  | --- | --- | --- | --- | --- |
+  | FAO ca9692 | 320 | 326 | 326 | Charts on a shade that are read as tables, narrow cells whose names take a line more, and full columns where one line too many is enough |
+  | FAO cb4474 | 240 | 253 | 241 | One table of long texts on a page turned sideways, with 12 columns of notes below |
+  | WIPO 450 | 28 | 33 | 30 | Large decorative letters over a page of four lines, and three columns that go on beside a picture |
+  | NASA 19930091059 | 70 | 74 | 73 | A scan of tables with 1,200 to 1,900 pieces of recognised text on a page |
+  | USGS 2020-3034, FIPS 180-4, FIPS 197, SP 800-88, USGS mcs2024, IRS 17, IPCC, CDOC 110-50, CDC cj41c021 | | 1 to 4 more | as the PDF | |
+
+  What made pages longer, and what is done about it: `docs/tools/docx.md`, "Places" and "Lines".
 - Pages whose colours are mixed with those below look different, as the first page of USGS 2020-3034. Other covers come as they are since S43: their pictures lie over each other as the page draws them (`layer` of a picture), light titles stay light on a dark page, and a white mark on it keeps its holes.
-- In a few dense pages texts lie over each other in places: charts with many labels (EIA outlook), algorithms (FIPS 197), some tables of WHO A76/4.
+- In a few dense pages texts lie over each other in places: charts with many labels (EIA outlook), some tables of WHO A76/4.
 - Heads of tables with many narrow columns come out a little higher, and move what follows down by a line or two (BLS, consumer prices).
 - Formulas and listings of algorithms (FIPS 180 and 197) come out of order on the page.
 - Some lists begin with a sign of a chart that was no list.
+- **Two titles side by side, each on a shade of its own,** can be read as one text over both (Federal Reserve, financial stability, page 15).
 - **LibreOffice was not there to look at.** What was corrected for it (footers cut off, a third page of the Arabic letter) follows from the standard and from widths.
 
-**Arabic loses nothing** by the layout. `node scripts/word/arabic.ts` counts the nine paragraphs of `docs/studies/arabic-text.md` in the Word files: 501 of 521 words and 23 of 27 numbers with their signs, in both ways of writing, the same as before S42.
+**Arabic loses nothing** by the layout. `node scripts/word/arabic.ts` counts the nine paragraphs of `docs/studies/arabic-text.md` in the Word files: 501 of 521 words and 23 of 27 numbers with their signs, in both ways of writing, the same as before S42 (counted again in S44).
 
 ## In Word
 
@@ -165,7 +178,7 @@ powershell -File scripts/word/open-in-word.ps1 -Folder <folder> -Out <file.json>
 
 Give both paths in full: with others no file comes back. It takes about three minutes for the 70 files, and refuses to start while Word is open. Each window that Word puts up is written down and closed, and a file that Word repaired is known by its lost name. `node scripts/word/broken-files.ts <folder>` makes four broken files and a whole one, to see that it notices: Word refused the four and opened the whole one. `-Pictures <folder> -Pages "1 5"` takes pictures of pages. In them the text of a list with letters as numbers can run into its first line. That is a fault of the picture: Word itself gives each item its own line.
 
-**Every file opened, without a message and without a repair** (S41, Word 16.0.20430 on Windows, 4,796 pages, the slowest in 3.7 seconds). With the layout too (S42 and S43): the 55 public files and the made ones.
+**Every file opened, without a message and without a repair** (S41, Word 16.0.20430 on Windows, 4,796 pages, the slowest in 3.7 seconds). With the layout too (S42 to S44): the 55 public files and the made ones.
 
 - **Direction.** Word keeps the direction of every paragraph as it stands in the file. Of 29,067 Arabic paragraphs 199 run from the left. They are lines in two languages, such as "Total المجموع", most of them in tables, and single strokes.
 - **Lists with ١ ٢ ٣ show 1 2 3**, with Word's own setting for numerals, "Arabic", which is where it starts. No list of ours shows ١ ٢ ٣ there. The two other ways do not either: a format of its own ("١, ٢, ٣, ...") gives 1 2 3, and `hindiNumbers` gives १ २ ३. We did not change the setting to see the others. Digits in the text stay as they are. Lists with أ ب ج keep them.

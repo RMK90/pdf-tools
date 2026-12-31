@@ -53,9 +53,9 @@ Of the 224 pictures behind these numbers nine lose a word or two, all of three b
 
 ### Lines of stray marks
 
-Between lines with every vowel mark the engine finds lines that are none, made of the marks: "و ع ع و ءِ". `strays.ts` leaves out a line that lies within a whole Arabic line for half of its height at least, stands far closer to it than lines of the page do, has fewer than half as many letters, and is unsure. A note number that was read surely, such as (٦), goes to the place in the line where it stands. A page number, a heading of one word or the last word of a paragraph has room of its own and stays.
+Between lines with every vowel mark the engine finds lines that are none, made of the marks: "و ع ع و ءِ". `strays.ts` leaves out a line that lies within a whole Arabic line for half of its height at least, stands far closer to it than lines of the page do, has fewer than half as many letters, and is unsure. A note number that was read surely, such as (٦), goes to the place in the line where it stands. It says nothing for the marks beside it, so the doubt is counted without it: a surely read (١) had kept a whole line of marks on one page until S44. A page number, a heading of one word or the last word of a paragraph has room of its own and stays.
 
-On the seven books nine lines go, all on one page. On the 13 scans none goes, and on 71 other pages of the same files six: the edges of an emblem, a logo and leader dots.
+On the seven books ten lines go, all on one page, and nine when that page comes as a picture. On the 13 scans none goes, and on 71 other pages of the same files six: the edges of an emblem, a logo and leader dots.
 
 ### One column or several
 

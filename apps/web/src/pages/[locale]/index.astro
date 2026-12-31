@@ -107,27 +107,14 @@ const points = [
     >
       <section id="tools" aria-label={t('home.tools')} class="scroll-mt-6">
         {groups.length === 0 && <p>{t('home.empty')}</p>}
-        {/*
-        The first group is the longest, so the next two stand beside it. One that would be left
-        alone at the end fills the row.
-      */}
-        <div class="grid gap-5 md:grid-cols-2">
-          {groups.map(({ group, tools: inside }, index) => {
-            const isAlone = index === groups.length - 1 && groups.length % 2 === 0;
-            return (
-              <>
-                {index === 3 && (
-                  <AdSlot name="home-feed" locale={locale} class="my-4 md:col-span-2" />
-                )}
-                <GroupPanel
-                  group={group}
-                  pages={inside.map(({ page: toolPage }) => toolPage)}
-                  isWide={isAlone}
-                  class={index === 0 ? 'md:row-span-2' : isAlone ? 'md:col-span-2' : ''}
-                />
-              </>
-            );
-          })}
+        {/* One group below the other, so that a short one leaves no room empty beside a long one. */}
+        <div class="grid grid-cols-1 gap-5">
+          {groups.map(({ group, tools: inside }, index) => (
+            <>
+              {index === 3 && <AdSlot name="home-feed" locale={locale} class="my-4" />}
+              <GroupPanel group={group} pages={inside.map(({ page: toolPage }) => toolPage)} />
+            </>
+          ))}
         </div>
       </section>
       <AdColumn names={side} locale={locale} />
