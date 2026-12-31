@@ -51,11 +51,4 @@ export class Letters {
     const width = ((show.font.widthOf(code) / 1000) * show.size + space) * show.stretch;
     return width * Math.hypot(show.matrix[0], show.matrix[1]);
   }
-
-  /** The letters of a text that the font lacks, each once. */
-  missingIn(text: string, beside: LineLetter): string[] {
-    return [...new Set(text.replaceAll(' ', ''))].filter(
-      (letter) => this.find(letter, beside) === undefined,
-    );
-  }
 }

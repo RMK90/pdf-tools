@@ -1,5 +1,6 @@
 import type { Frame } from '@playwright/test';
 import {
+  bytesSource,
   fontFiles,
   openFile,
   readText,
@@ -205,6 +206,8 @@ const editorForm = (flatten: boolean): ToolCase => ({
   },
 });
 
+const withoutLastWord = (text: string) => text.replace(/ \S+$/, '');
+
 const isNew = (path: string, at: number, all: readonly string[]) => all.indexOf(path) === at;
 
 /** Photographs as a phone takes them, of 12 megapixels each. */
@@ -350,6 +353,45 @@ export const toolCases: Readonly<Record<string, ToolCase>> = {
   // An answer, a mark and a moved page, so that all three copies are made.
   'edit-pdf-form': editorForm(false),
   'edit-pdf-form-permanent': editorForm(true),
+  // A line and a moved page: the line is looked at in the file, in the copy and in the finished file.
+  'edit-pdf-line': {
+    page: 'edit-pdf',
+    files: whole,
+    prepare: async (frame) => {
+      await frame.locator('.stage[data-drawn=true]').waitFor();
+      const line = frame.locator('[data-line]').first();
+      const words = await line.getAttribute('aria-label');
+      await line.click();
+      await frame.locator('.line-field').fill(withoutLastWord(words ?? ''));
+      await frame.locator('.line-field').press('Enter');
+      await frame.locator('[data-line-picture]').waitFor();
+      await frame.locator('[data-tab=pages]').click();
+      await frame.getByRole('button', { name: 'Move forward', exact: true }).click();
+    },
+    engine: async (engine, [file]) => {
+      if (file === undefined) throw new Error('No file');
+      const id = engine.open(file);
+      const [first] = engine.textLines(id, 0).lines;
+      if (first === undefined) throw new Error('No line');
+      const change = { page: 0, line: first.line, text: withoutLastWord(first.text) };
+      const { outcome } = engine.tryLine(id, change, []);
+      if (outcome !== 'fits') throw new Error(outcome);
+      engine.drawLines(id, 0, [change], 2);
+      const copy = engine.changeLines(id, [change]);
+      const order = Array.from({ length: engine.pageCount(id) }, (_, page) => page);
+      const pages = [...order.slice(1), 0].map((page) => ({ document: copy, page }));
+      const all = engine.assemble(pages);
+      const saved = engine.save(all, { protectLike: id });
+      engine.close(all);
+      const { isAsPromised } = engine.lookAtLines(
+        id,
+        bytesSource(new Uint8Array(await saved.arrayBuffer())),
+        [{ page: pages.length - 1, from: 0, changes: [change] }],
+        { document: copy, isMoved: true },
+      );
+      if (!isAsPromised) throw new Error('Not as promised');
+    },
+  },
   'header-footer': {
     files: whole,
     // A number on every page, and the date.
