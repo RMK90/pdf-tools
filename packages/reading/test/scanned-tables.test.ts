@@ -14,7 +14,6 @@ import {
 /** Tables of pages that were read from pictures, by the lines that are drawn there (docs/tools/scan-to-excel.md). */
 type Written = readonly [text: string, left: number, baseline: number];
 
-const SIZE = 10;
 function line([text, left, baseline]: Written): RecognisedLine {
   const isRtl = /\p{Script=Arabic}/u.test(text);
   let along = left;
@@ -192,6 +191,18 @@ describe('tables on a scanned page', () => {
       [String(at + 11), 260, 105 + at * 16],
     ]).flat();
     expect(tablesOf(numbered, [across(90), across(190), upright(250, 90, 190)])).toEqual([]);
+    const names = ['1a Your name', '2a Joint return', '3 Current address'];
+    const low = names.flatMap((name, at): Written[] => [
+      [name, 55, 104 + at * 20],
+      ['Social security number', 255, 104 + at * 20],
+    ]);
+    const lines = [90, 110, 130, 150].map((y) => across(y));
+    expect(tablesOf(low, [...lines, upright(250, 90, 150)])).toEqual([]);
+    const again = ['Country', 'Address', 'Country'].flatMap((name, at): Written[] => [
+      [name, 55, 104 + at * 20],
+      [name === 'Country' ? 'Postal code' : 'Street', 255, 104 + at * 20],
+    ]);
+    expect(tablesOf(again, [...lines, upright(250, 90, 150)])).toEqual([]);
   });
 
   test('are looked for only by a build that gives the finder', () => {

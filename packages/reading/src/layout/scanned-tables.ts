@@ -107,7 +107,18 @@ function areWordsInBoxes(table: GridTable): boolean {
       }),
     ),
   );
-  return (medianOf(heights) ?? 0) >= HIGH && !numberings(table).includes(true);
+  return (
+    (medianOf(heights) ?? 0) >= HIGH &&
+    !numberings(table).includes(true) &&
+    !table.widths.some((_, at) => areNumberedNames(columnOf(table, at))) &&
+    !hasSameRows(table)
+  );
+}
+
+/** A form asks for the country and the code of every address again. */
+function hasSameRows(table: GridTable): boolean {
+  const rows = rowsIn(table).map((row) => row.map(textIn).join('\n'));
+  return new Set(rows).size < rows.length;
 }
 
 /** Two figures in one cell are two columns that were read as one, or a page that could not be read. */
@@ -137,6 +148,15 @@ function numbersOn(cells: readonly GridCell[]): boolean {
   const steps = numbers.slice(1).map((number, at) => number - (numbers[at] ?? 0));
   const next = steps.filter((step) => step === 0 || step === 1);
   return steps.length >= LEAST_ROWS && next.length >= steps.length * MOST && next.includes(1);
+}
+
+/** The boxes of a form are named "1a Your name, 2a Address". */
+function areNumberedNames(cells: readonly GridCell[]): boolean {
+  const numbers = cells
+    .toSorted((one, other) => one.row - other.row)
+    .flatMap((cell) => /^(\d{1,2})[a-z]?\s*\p{Lu}/u.exec(textIn(cell))?.[1] ?? [])
+    .map(Number);
+  return numbers.some((number, at) => at > 0 && number - (numbers[at - 1] ?? 0) === 1);
 }
 
 /** Cells by their column, of those that take one alone. */
