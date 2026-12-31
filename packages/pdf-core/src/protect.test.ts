@@ -1,12 +1,9 @@
 import * as mupdf from 'mupdf';
-import { describe, expect, test, vi } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { AWKWARD_PASSWORD, fixture } from '../../../fixtures/index.ts';
 import { bytesSource } from './engine.ts';
 import { createMupdfEngine } from './mupdf-engine.ts';
 import { preparedPassword } from './protection.ts';
-
-// Saving with AES-256 derives keys slowly by design.
-vi.setConfig({ testTimeout: 30_000 });
 
 const NOTHING = { print: false, copy: false, edit: false };
 const bytesOf = async (blob: Blob) => new Uint8Array(await blob.arrayBuffer());

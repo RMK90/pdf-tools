@@ -7,6 +7,8 @@ dist-*/
 coverage/
 playwright-report/
 test-results/
+# Which browser tests passed, on GitHub (scripts/e2e/passes.ts).
+/.e2e-passes/
 __pycache__/
 .venv/
 .env

@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import { Steps } from '../../../../fixtures/steps.ts';
 import { readTable, writeTable } from './table.ts';
 
 const table = (text: string, size: 1 | 2 = 2) => {
@@ -32,10 +33,14 @@ describe('the table from numbers to letters', () => {
     expect(table('<0001> <0644> <0002> endbfchar <0003>')).toEqual({ 1: 'ل' });
     expect(table('<0001> [<0644 endbfrange')).toEqual({});
     expect(table('')).toEqual({});
-    const start = performance.now();
+  });
+
+  test('ranges without end, and a sign with a million letters, are given up', () => {
+    const read = (text: string, most: number) =>
+      new Steps(most).ofCalls(String, 'fromCharCode', () => table(text));
+    // A step is a sign that gets its letters, or up to 8,192 bytes that are read. All signs would be 131 million.
     const wide = '<0000> <FFFFFFFF> <0000> endbfrange '.repeat(2000);
-    expect(table(wide)).toBeUndefined();
-    expect(table(`<0001> <${'0644'.repeat(500_000)}> endbfchar`)).toBeUndefined();
-    expect(performance.now() - start).toBeLessThan(1000);
+    expect(read(wide, 300_000)).toBeUndefined();
+    expect(read(`<0001> <${'0644'.repeat(500_000)}> endbfchar`, 1000)).toBeUndefined();
   });
 });

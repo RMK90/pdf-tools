@@ -318,6 +318,9 @@ test('a file waits for a language that is still on its way, and for a second try
   }).toPass(READ);
   isSlow = false;
   await press(frame.locator('[data-action=retry]'));
+  // Pressed while the notice goes away, the button once did nothing (S45, on the phone profile).
+  await expect(waiting).toHaveCount(0, READ);
+  await expect(ui.start).toBeEnabled(READ);
   await press(ui.start);
   await expect(ui.done).toBeFocused(READ);
 });

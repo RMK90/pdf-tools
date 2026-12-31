@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { Steps } from '../../../../fixtures/steps.ts';
 import { matches } from './myers.ts';
 
 const common = (before: string, after: string) =>
@@ -26,13 +27,17 @@ test('each pair is the same thing, and pairs never cross', () => {
   ]);
 });
 
-test('gives up on the middle of long lists that share nothing, in little time', () => {
+test('gives up on the middle of long lists that share nothing, before the work grows without end', () => {
   const list = (from: number) => Array.from({ length: 20_000 }, (_, at) => String(from + at));
-  const started = performance.now();
-  const found = matches(['first', ...list(0), 'last'], ['first', ...list(50_000), 'last']);
+  // Two looks at each of two million places. Without an end it would be a hundred times that.
+  const steps = new Steps(5_000_000);
+  const found = matches(
+    steps.of(['first', ...list(0), 'last']),
+    steps.of(['first', ...list(50_000), 'last']),
+  );
   expect(found).toEqual([
     [0, 0],
     [20_001, 20_001],
   ]);
-  expect(performance.now() - started).toBeLessThan(2000);
+  expect(steps.taken).toBeGreaterThan(20_000);
 });

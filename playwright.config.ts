@@ -2,7 +2,9 @@ import { loadSiteConfig } from '@pdf-tools/config';
 import { exampleProduction } from '@pdf-tools/config/example';
 import { defineConfig, devices } from '@playwright/test';
 import { availableParallelism, freemem } from 'node:os';
+import path from 'node:path';
 import { browserWorkers } from './scripts/ci/browser-workers.ts';
+import { FAILED_TESTS } from './scripts/e2e/failed-tests.ts';
 
 const { origins } = loadSiteConfig(process.env);
 /**
@@ -39,19 +41,24 @@ export const productionOrigins = {
   tool: exampleProduction.TOOL_ORIGIN as string,
 };
 const isCI = Boolean(process.env.CI);
+export const ownReporter = path.join(import.meta.dirname, 'scripts/e2e/reporter.ts');
 
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
   forbidOnly: isCI,
-  retries: 0,
+  ...FAILED_TESTS,
   // Half of the processors, or as many as the free memory carries. E2E_WORKERS overrides it.
   workers: browserWorkers({
     processors: availableParallelism(),
     freeBytes: freemem(),
     wanted: process.env.E2E_WORKERS,
   }),
-  reporter: isCI ? [['github'], ['html', { open: 'never' }]] : 'list',
+  reporter: [
+    ...(isCI ? ([['github'], ['html', { open: 'never' }]] as const) : ([['list']] as const)),
+    // Leaves out what E2E_SPECS does not ask for, and names what is unsteady. It has to be in every run.
+    [ownReporter],
+  ],
   use: { baseURL: origins.shell, trace: 'retain-on-failure', actionTimeout: 10_000 },
   // Two origins, as in production: pages on one, documents on the other. Both serve the output of
   // "pnpm build", so build first.
@@ -86,7 +93,12 @@ export default defineConfig({
     },
     { name: 'webkit', use: devices['Desktop Safari'] },
     // With another density, Chromium's emulation lays out frames of other origins far too narrow.
-    { name: 'mobile', use: { ...devices['Pixel 7'], deviceScaleFactor: 1 } },
+    // It is the engine of Chromium again, so the files of real size say nothing new here.
+    {
+      name: 'mobile',
+      use: { ...devices['Pixel 7'], deviceScaleFactor: 1 },
+      testIgnore: /\/real-files\.spec\.ts$/,
+    },
   ],
 });
 

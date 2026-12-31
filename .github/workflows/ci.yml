@@ -18,15 +18,17 @@ env:
 
 # GitHub-hosted runners only (D-009).
 jobs:
-  # Whether a pull request changes only text that no build and no test reads (docs/TESTING.md). If so, the
-  # heavy jobs below are skipped, which GitHub counts as passed. And whether it can change the speed of a
-  # tool. If this job fails, everything runs. Never use "paths-ignore": a required check would then
-  # never report.
+  # What a pull request needs (scripts/ci/needs.ts, docs/TESTING.md). Of the kind "none", which no build and no
+  # test reads, the heavy jobs below are skipped, which GitHub counts as passed. Of the kind "unit" the browser
+  # tests are. Of the kind "code" the browser tests run that it calls for, with everything marked @cross. And
+  # whether it can change the speed of a tool. If this job fails, everything runs. Never use "paths-ignore": a
+  # required check would then never report.
   changes:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      text-only: ${{ steps.files.outputs.text-only }}
+      kind: ${{ steps.files.outputs.kind }}
+      specs: ${{ steps.files.outputs.specs }}
       speed: ${{ steps.files.outputs.speed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -64,7 +66,7 @@ jobs:
 
   unit:
     needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.text-only != 'true' }}
+    if: ${{ !cancelled() && needs.changes.outputs.kind != 'none' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -78,7 +80,7 @@ jobs:
 
   build:
     needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.text-only != 'true' }}
+    if: ${{ !cancelled() && needs.changes.outputs.kind != 'none' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -92,7 +94,7 @@ jobs:
   # The way to production, on a made-up site: build, checks and Worker settings, without an upload.
   production-dry-run:
     needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.text-only != 'true' }}
+    if: ${{ !cancelled() && needs.changes.outputs.kind != 'none' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -104,7 +106,7 @@ jobs:
 
   licences:
     needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.text-only != 'true' }}
+    if: ${{ !cancelled() && needs.changes.outputs.kind != 'none' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -120,11 +122,16 @@ jobs:
 
   # Side by side, in parts of about eight minutes. Chromium runs every test, and the phone profile all but
   # those marked @once, which only read what a page holds. Firefox and WebKit run those marked @cross: a
-  # flow of each tool, dragging, the keyboard, right to left, policies, golden files.
+  # flow of each tool, dragging, the keyboard, right to left, policies, golden files. Where the change is
+  # known to call for less, every job leaves out the other test files, except for what is marked @cross.
+  #
+  # Each job remembers which tests passed, and with which files, for the later runs of the same pull request
+  # (scripts/e2e/passes.ts, docs/TESTING.md). GitHub gives a cache of a pull request to no other one. A pull
+  # request from a fork has no memory at all, since its author could write into it.
   e2e-browser:
     name: e2e (${{ matrix.project }}${{ matrix.part && format(' {0} of {1}', matrix.part, matrix.parts) }})
     needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.text-only != 'true' }}
+    if: ${{ !cancelled() && needs.changes.outputs.kind != 'none' && needs.changes.outputs.kind != 'unit' }}
     runs-on: ubuntu-latest
     # The system packages of the browsers take up to 9 minutes when a mirror is slow.
     timeout-minutes: 30
@@ -149,7 +156,26 @@ jobs:
         with:
           packages: ${{ matrix.packages || matrix.project }}
       - run: pnpm build
+      # Nothing there, or no answer: every test runs.
+      - if: github.event.pull_request.head.repo.full_name == github.repository
+        continue-on-error: true
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .e2e-passes
+          key: passes-${{ matrix.project }}-${{ matrix.part || 1 }}of${{ matrix.parts || 1 }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: passes-${{ matrix.project }}-${{ matrix.part || 1 }}of${{ matrix.parts || 1 }}-
       - run: pnpm test:e2e --project=${{ matrix.project }} --shard=${{ matrix.part || 1 }}/${{ matrix.parts || 1 }} ${{ matrix.only }}
+        env:
+          # Nothing said means everything.
+          E2E_SPECS: ${{ needs.changes.outputs.specs || 'all' }}
+          E2E_PASSES: ${{ github.event.pull_request.head.repo.full_name == github.repository && '.e2e-passes/passes.json' || '' }}
+      # Also after a failure: the others need not run again when it is mended.
+      - if: ${{ !cancelled() && github.event.pull_request.head.repo.full_name == github.repository }}
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .e2e-passes
+          key: passes-${{ matrix.project }}-${{ matrix.part || 1 }}of${{ matrix.parts || 1 }}-${{ github.run_id }}-${{ github.run_attempt }}
       # The server and the browser are slowed down here, far below the speed of any runner. For every
       # change, as SPECS 5.3 says: a text or a style can slow the first picture of a page down too.
       - if: matrix.project == 'chromium' && matrix.part == 1
@@ -165,7 +191,7 @@ jobs:
   # too uneven for a time limit, so this shows that it works.
   bench:
     needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.text-only != 'true' && needs.changes.outputs.speed != 'false' }}
+    if: ${{ !cancelled() && needs.changes.outputs.kind != 'none' && needs.changes.outputs.kind != 'unit' && needs.changes.outputs.speed != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -190,8 +216,8 @@ jobs:
       - run: test "$BENCH" != failure && test "$BENCH" != cancelled
         env:
           BENCH: ${{ needs.bench.result }}
-      - run: test "$RESULT" = success || test "$RESULT $CHANGES $TEXT_ONLY" = 'skipped success true'
+      - run: test "$RESULT" = success || test "$RESULT $CHANGES $KIND" = 'skipped success none' || test "$RESULT $CHANGES $KIND" = 'skipped success unit'
         env:
           RESULT: ${{ needs.e2e-browser.result }}
           CHANGES: ${{ needs.changes.result }}
-          TEXT_ONLY: ${{ needs.changes.outputs.text-only }}
+          KIND: ${{ needs.changes.outputs.kind }}
