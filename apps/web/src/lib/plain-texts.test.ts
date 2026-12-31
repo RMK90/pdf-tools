@@ -191,7 +191,11 @@ describe.each(siteLocales.filter((locale) => !isOpen(locale)))('in %s', (locale)
 
   test('only the line below the file field and one question say that nothing is uploaded', () => {
     const read = pageTexts(locale).filter(
-      ([path]) => !path.includes('/faq/') && !path.endsWith('/description'),
+      ([path]) =>
+        !path.includes('/faq/') &&
+        !path.endsWith('/description') &&
+        // The owner has chosen this title.
+        path !== 'edit-pdf/title',
     );
     const own = screenTexts(locale).filter(
       // The home page has no file field, and says it once itself.

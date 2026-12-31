@@ -2,12 +2,12 @@ import type { LocalContent } from '../types.ts';
 
 export const editPdf: LocalContent = {
   page: {
-    title: 'Edit PDF online free - text, signature and pages',
+    title: 'Edit PDF online free - no sign up, nothing uploaded',
     description:
-      "Edit a PDF online: type on its pages, sign it, and move, rotate or delete pages. Free, no sign-up, and your file isn't uploaded.",
+      "Edit a PDF online: add text, sign it, fill in forms, and move, rotate or delete pages. Free, no sign-up, and your file isn't uploaded.",
     h1: 'Edit a PDF',
     intro:
-      'Write on a PDF, sign it and sort its pages, then save it all as one file. What you add stays on its page when you move or rotate the page.',
+      'Add text to a PDF, sign it, fill in forms and arrange the pages, then save it all as one file. What you add stays in place when you move or rotate its page.',
     howTo: [
       'Click the page or a field and type.',
       'Sign under “Sign”, and move, rotate or delete pages under “Pages”.',
@@ -41,7 +41,7 @@ export const editPdf: LocalContent = {
       },
     ],
     goodToKnow: [
-      'Moving or deleting a page drops attachments, the title and author, and the tags for screen readers. Text, signatures, answers and rotated pages keep them.',
+      'Moving or deleting a page drops attachments, the title and author, and the tags for screen readers. All other changes keep them.',
       'Links, bookmarks and form fields still work after a move. Those of a deleted page go with it.',
       'If the PDF needs a password, the new file opens with the same one. A digital signature in the file is no longer valid after a change.',
       "Signature fields stay empty, and totals in a form aren't calculated. Enter those yourself.",

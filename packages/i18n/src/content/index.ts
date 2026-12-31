@@ -24,7 +24,6 @@ const byLocale: Readonly<Record<Locale, Readonly<Record<string, LocalContent>>>>
  * needs its text in every language.
  */
 const inSomeLanguages: Readonly<Record<string, readonly Locale[]>> = {
-  'edit-pdf': ['en', 'ar'],
   'repair-arabic': ['en', 'ar'],
   unzip: ['en', 'ar'],
 };

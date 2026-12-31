@@ -69,4 +69,5 @@ export const es: Addresses = {
   inspect: 'ver-metadatos-pdf',
   zip: 'pdf-a-zip',
   about: 'acerca-de',
+  'edit-pdf': 'editar-pdf',
 };

@@ -205,6 +205,16 @@
 }
 
 /* The small pages stand before the page, and the main button in the line of the file. */
+/* All tabs in one line on the narrowest phones, in German too. */
+@media (width < 20rem) {
+  .editor-tabs {
+    gap: 0;
+  }
+  .editor-tabs > button {
+    padding-inline: var(--space-1);
+    font-size: var(--text-small);
+  }
+}
 @media (width >= 48rem) {
   .tool[data-fills]:has(> [data-editor]) {
     grid-template:

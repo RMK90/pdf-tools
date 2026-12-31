@@ -70,4 +70,5 @@ export const pt: Addresses = {
   inspect: 'ver-metadados-pdf',
   zip: 'pdf-para-zip',
   about: 'sobre',
+  'edit-pdf': 'editar-pdf',
 };
