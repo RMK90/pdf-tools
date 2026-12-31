@@ -264,7 +264,8 @@ test('a shape is moved, made larger and removed, by mouse and by keys @cross', a
   expect(moved.width).toBeCloseTo(first.width, 0);
 
   // The corner gives it another form.
-  const corner = { x: moved.x + moved.width, y: moved.y + moved.height };
+  // Its handle reaches out of the box. What lies inside, up to the edge itself, moves the box.
+  const corner = { x: moved.x + moved.width + 6, y: moved.y + moved.height + 6 };
   await pull(page, corner, { x: corner.x + 60, y: corner.y });
   const wider = await boxOf(ui.placed);
   expect(wider.width - moved.width).toBeCloseTo(60, -1);
