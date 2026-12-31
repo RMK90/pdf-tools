@@ -198,13 +198,19 @@ export class Fonts {
   }
 
   #keyOf(run: Run): string {
-    const script = ARABIC.test(run.text) ? 'letters' : isArabicRun(run) ? 'digits' : 'latin';
+    const script = ARABIC.test(run.text)
+      ? 'letters'
+      : isArabicRun(run)
+        ? isDigits(run)
+          ? 'digits'
+          : 'signs'
+        : 'latin';
     const isSign = OWN_SIGNS.test(run.text);
     return [run.font ?? '-', styleOf(run), script, isSign].join(' ');
   }
 
   #choose(run: Run, words: ReadonlyMap<string, number>): WordFont {
-    const isArabic = isArabicRun(run);
+    const isArabic = isArabicRun(run) && !isDigits(run);
     const facts = run.font === undefined ? undefined : this.#facts.get(run.font);
     if (facts === undefined) return { name: isArabic ? 'Arial' : 'Calibri', scale: 100 };
     const known = knownFont(facts.name, isArabic);
@@ -256,6 +262,10 @@ export function byScript(run: Run): Run[] {
   if (from < run.text.length) parts.push({ ...run, text: run.text.slice(from) });
   return parts;
 }
+
+/** Word takes the font for Latin letters for the digits 0 to 9, also in a text from the right (measured). */
+export const isDigits = ({ text }: Pick<Run, 'text'>): boolean =>
+  /[0-9]/.test(text) && !ARABIC.test(text);
 
 /** Which of the two fonts of a run Word takes. Digits and signs alone go with their direction. */
 export const isArabicRun = ({ text, direction }: Pick<Run, 'text' | 'direction'>): boolean =>

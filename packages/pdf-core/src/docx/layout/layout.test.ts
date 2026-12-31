@@ -1192,6 +1192,26 @@ describe('fonts', () => {
     expect(xml.match(/<w:position /g)).toHaveLength(2);
   });
 
+  // Word writes the digits 0 to 9 of an Arabic text in the font for Latin letters, and a line was longer than ours.
+  test('the digits of an Arabic text name their font for both kinds of letters', () => {
+    const own = { ...ar.run('في عام 2020 م'), font: 0 };
+    const digits = new Map(Array.from('0123456789', (digit) => [digit, 0.5] as const));
+    const written = (isSerif: boolean) =>
+      bodyOf(
+        documentOf([page(0, [at({ ...ar.says(), runs: [own] }, 90), at(en.says(), 120)])], {
+          fonts: new Map([[0, { ...facts('Midan', 0.4, { isSerif }), widths: digits }]]),
+        }),
+      );
+    for (const [isSerif, name] of [
+      [true, 'Times New Roman'],
+      [false, 'Calibri'],
+    ] as const) {
+      const [, fonts = ''] =
+        /<w:rFonts([^>]*)\/>(?:(?!<w:t[ >]).)*<w:t[^>]*>2020</.exec(written(isSerif)) ?? [];
+      for (const slot of ['ascii', 'hAnsi', 'cs']) expect(fonts).toContain(` w:${slot}="${name}"`);
+    }
+  });
+
   test('lam and alef are one letter, and as wide as that', () => {
     const fonts = new Fonts(documentOf([]));
     const [plain] = arabicWidths.Arial;
