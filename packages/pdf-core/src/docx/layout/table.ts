@@ -200,7 +200,7 @@ export function tableOf(
     const { cell, look, at, span, merge } = own;
     const { padding, borders, vertical } = look;
     const width = between(sides, at, span);
-    const [start, end] = marginsOf(own);
+    const [start, end] = marginsOf(own, width);
     const from =
       direction === 'rtl' ? box[2] - (sides[at] ?? 0) - width : box[0] + (sides[at] ?? 0);
     const [left, right] = direction === 'rtl' ? [end, start] : [start, end];
@@ -344,10 +344,15 @@ export function addRows(item: TableItem, { rows }: TableItem): void {
 
 /**
  * The page shows how far the text is from the end of its cell, and not how far it may go. A text of one line
- * may go as near to the end as it is to the start. An empty cell has none: Word makes a cell as wide as its
- * margins, and the others of its row narrower.
+ * may go as near to the end as it is to the start. An empty cell has none, nor one that is narrower than they
+ * are: Word makes a cell as wide as its margins, and the others of its row narrower.
  */
-function marginsOf({ cell, look: { padding } }: Placed): readonly [number, number] {
+function marginsOf(own: Placed, width: number): readonly [number, number] {
+  const margins = saidMargins(own);
+  return margins[0] + margins[1] < width ? margins : [0, 0];
+}
+
+function saidMargins({ cell, look: { padding } }: Placed): readonly [number, number] {
   const texts = (cell?.blocks ?? []).flatMap(textsOf);
   const { start, end } = padding;
   if (cell === undefined || cell.blocks.length === 0) return [0, 0];

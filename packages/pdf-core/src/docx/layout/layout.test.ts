@@ -862,6 +862,26 @@ describe('tables', () => {
     expect(paragraphs(xml)[0]).toContain('w:after="320"');
   });
 
+  // Its text hung at its own place, and the empty cell left behind pushed all columns of the table aside.
+  it('has no margins that are wider than their cell', () => {
+    const table = tableAt(90, 1);
+    const [[first, other] = []] = table.rows;
+    if (first === undefined || other === undefined) throw new Error('No cells');
+    const marginsWith = (start: number) => {
+      const look = { ...(other.look ?? first.look), padding: { top: 0, bottom: 0, start, end: 2 } };
+      const rows = [[first, { ...other, look } as typeof other]];
+      const xml = bodyOf(documentOf([page(0, [{ ...table, rows }])]));
+      const all = [
+        ...xml.matchAll(/<w:tcW w:w="(\d+)".*?<w:left w:w="(\d+)".*?<w:right w:w="(\d+)"/g),
+      ];
+      const [, width = 0, left = 0, right = 0] = (all.at(-1) ?? []).map(Number);
+      return { width, margins: left + right };
+    };
+    const { width } = marginsWith(0);
+    expect(marginsWith(6).margins).toBeGreaterThan(0);
+    expect(marginsWith(width / 20 + 10).margins).toBeLessThanOrEqual(width);
+  });
+
   // Word made a narrow column as wide as its margins, and took the room from the texts of the row.
   it('has no margins at the sides of an empty cell', () => {
     const table = tableAt(90, 1);
