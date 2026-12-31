@@ -53,15 +53,11 @@ export function withLooks(
   const shaded = looked.flatMap(({ blocks }) =>
     blocks.flatMap((block) => (hasShade(block) ? linesIn(block) : [])),
   );
-  const rules = [
-    ...rulesIn(ground),
-    ...barsIn(ground, texts),
-    ...barsUnderWords(ground, texts, shaded),
-    ...uprightBarsIn(ground, texts),
-  ].map(ruleOf);
+  const lines = [...rulesIn(ground), ...barsIn(ground, texts), ...uprightBarsIn(ground, texts)];
+  const rules = [...lines, ...barsUnderWords(ground, texts, shaded)].map(ruleOf);
   const first: Omit<Section, 'blocks'> = { columns: 1, direction };
   const all: LooseSection[] = looked.length === 0 ? [{ ...first, blocks: [] }] : looked;
-  if (rules.length <= MOST_RULES)
+  if (lines.length <= MOST_RULES)
     for (const rule of rules) {
       const [, top, , bottom] = rule.box;
       if (bottom > page[1] && top < page[3]) insertRule(all, rule);

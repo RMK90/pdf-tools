@@ -257,6 +257,18 @@ describe('a paragraph', () => {
     expect(only(whole, 'rule')).toEqual([]);
   });
 
+  // A form with nearly as many lines as a map lost all of its boxes to one bar.
+  test('such a bar does not count among the lines that make a page a map', () => {
+    const letters = [...line('kkkk 1', 300), ...line('llll mmmm nnnn', 300, 90)];
+    const bar = shade([0, 298, 70, 312], '000000');
+    const boxes = Array.from({ length: 150 }, (_, at) => stroke(at % 2, 200, 320 + at * 3));
+    const own = [...body(200), ...letters];
+    const count = (...more: Shape[]) =>
+      only(blocksOf(read(page(own, [...boxes, ...more]))), 'rule').length;
+    expect(count()).toBe(150);
+    expect(count(bar)).toBe(151);
+  });
+
   test('a line between two of them is a rule, with its width and colour', () => {
     const blocks = blocksOf(read(page([...body(200), ...body(300)], [stroke(0, 390, 270, 1)])));
     expect(blocks.map(({ kind }) => kind)).toEqual(['paragraph', 'rule', 'paragraph']);
