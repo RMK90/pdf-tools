@@ -198,7 +198,12 @@ for (const { id, locale, path } of cases) {
     // An edge without any ink may go.
     expect(Math.abs((drawn?.width ?? 0) - width)).toBeLessThanOrEqual(2);
     expect(drawn?.filter).not.toContain('DCT');
-    expect(await kept(page)).toEqual(before);
+    // The page around the tool remembers which tools were used last, as the privacy page says. Nothing else.
+    const [shell, ...frames] = before;
+    expect(await kept(page)).toEqual([
+      { ...shell, local: [['recent', JSON.stringify([id])]] },
+      ...frames,
+    ]);
   });
 }
 
