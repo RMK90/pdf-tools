@@ -13,7 +13,7 @@ export interface Written {
 }
 
 /** What is less than this share of the size nobody sees, and adds only bytes. */
-const LEAST = 0.0004;
+const LEAST = 0.00002;
 
 /**
  * Shows letters at their places, in the order they are given, and ends where the old instruction ended:
@@ -34,9 +34,11 @@ export function showText(
   const moveTo = (place: number) => {
     const by = place - pen;
     if (Math.abs(by) <= now.size * LEAST) return;
-    const number = Number(((-by * 1000) / (now.size * stretch)).toFixed(2));
+    const unit = (now.size * stretch) / 1000;
+    const number = Number((-by / unit).toFixed(3));
     open += String(number);
-    pen = place;
+    // What was rounded is made good by the next one, and does not add up along the line.
+    pen -= number * unit;
   };
   const choose = (next: Named) => {
     if (next === now) return;

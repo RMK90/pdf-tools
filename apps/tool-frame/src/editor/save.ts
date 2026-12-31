@@ -3,6 +3,7 @@ import { isRearranged, isTurned, keptPages } from '@pdf-tools/ui';
 import { resultName } from '../names.ts';
 import { makeFrom, onePdf } from '../operations.ts';
 import type { NamedBlob, Task } from '../workspace.ts';
+import { changeLines, linesOn, lookAtLines } from './lines.ts';
 
 const SUFFIX = '-edited.pdf';
 
@@ -19,6 +20,11 @@ interface Step {
 
 /** In this order every place is still where it was drawn (docs/studies/editor.md). */
 const steps: readonly Step[] = [
+  // Lines of the file. They are found by their place in the file as it was opened.
+  {
+    isNeeded: (task) => linesOn(task).length > 0,
+    run: changeLines,
+  },
   // The answers in fields.
   {
     isNeeded: ({ input }) =>
@@ -65,7 +71,8 @@ export async function saveEdited(
   const { id, name, pages } = onePdf(task);
   const needed = steps.filter(({ isNeeded }) => isNeeded(task));
   const makesPages = isRearranged(pages);
-  const count = needed.length + (makesPages ? 1 : 0);
+  const changesLines = linesOn(task).length > 0;
+  const count = needed.length + (makesPages ? 1 : 0) + (changesLines ? 1 : 0);
   // The button waits until there is something to save.
   if (count === 0) throw new Error('Nothing was changed');
   const partOf = (index: number) => (done: number) => {
@@ -85,7 +92,10 @@ export async function saveEdited(
           onProgress: partOf(needed.length),
         })
       : await engine.save(source, { protectLike: id });
-    return { name: resultName(name, SUFFIX), blob };
+    const file = { name: resultName(name, SUFFIX), blob };
+    if (!changesLines) return file;
+    const report = await lookAtLines(engine, task, { blob, drawn: source }, partOf(count - 1));
+    return { ...file, report };
   } finally {
     if (source !== id) await engine.close(source);
   }

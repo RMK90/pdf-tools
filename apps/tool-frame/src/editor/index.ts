@@ -2,13 +2,18 @@ import type { Locale, ToolLabels } from '@pdf-tools/i18n/words';
 import type { PageGridSetup } from '@pdf-tools/tools';
 import type { EditorMode } from '@pdf-tools/ui';
 import '@pdf-tools/ui/editor.css';
+import { startLinesEngine } from '@pdf-tools/pdf-core/browser-lines';
 import { editorMode } from '@pdf-tools/ui/editor.tsx';
-import type { WorkspaceSetup } from '../workspace.ts';
+import type { Operation, WorkspaceSetup } from '../workspace.ts';
+import { orRefusal } from './lines.ts';
 import { saveEdited } from './save.ts';
 
 interface Editor {
   readonly mode: EditorMode;
-  readonly setup: Pick<WorkspaceSetup, 'operate'>;
+  readonly setup: {
+    readonly operate: Operation;
+    readonly startEngine: WorkspaceSetup['startEngine'];
+  };
 }
 
 /**
@@ -16,5 +21,11 @@ interface Editor {
  * other tool, and no build without it, has any of it.
  */
 export function startEditor(locale: Locale, labels: ToolLabels, pages: PageGridSetup): Editor {
-  return { mode: editorMode(locale, labels, pages), setup: { operate: saveEdited } };
+  return {
+    mode: editorMode(locale, labels, pages),
+    setup: {
+      operate: (engine, task, onProgress) => orRefusal(saveEdited(engine, task, onProgress)),
+      startEngine: startLinesEngine,
+    },
+  };
 }

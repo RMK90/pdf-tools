@@ -90,6 +90,7 @@ export type {
   LineTry,
   LooksAtLines,
   PromisedPage,
+  DrawnCopy,
   TextLine,
   TextLines,
   WordsLeft,

@@ -309,7 +309,10 @@ async function run(engine: Engine, { operations, pages, truthFile }: RunWork): P
         const changed = engine.changeLines(id, changes);
         const saved = new Uint8Array(await engine.save(changed, { protectLike: id }).arrayBuffer());
         const pages = [{ page, from: page, changes }];
-        const { isAsPromised } = engine.lookAtLines(id, bytesSource(saved), pages, changed);
+        const { isAsPromised } = engine.lookAtLines(id, bytesSource(saved), pages, {
+          document: changed,
+          isMoved: false,
+        });
         if (!isAsPromised) throw new WrongResult('refused');
         await expectSaved(changed);
         return;

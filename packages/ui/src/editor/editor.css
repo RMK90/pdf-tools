@@ -111,6 +111,78 @@
   z-index: 1;
 }
 
+/* Lines that are in the file already (docs/tools/edit-pdf-line.md). Clicks beside them go to what lies below. */
+.line-page {
+  pointer-events: none;
+}
+.line-picture {
+  position: absolute;
+}
+.line {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  cursor: text;
+  pointer-events: auto;
+}
+.line[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+.line:not([aria-disabled='true']):hover {
+  outline: 1px solid var(--color-paper-mark);
+  outline-offset: 1px;
+}
+.line:focus-visible {
+  outline: 2px solid var(--color-paper-mark);
+  outline-offset: 2px;
+}
+.line-field {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  align-items: center;
+  inline-size: max-content;
+  background: var(--color-paper);
+  color: var(--color-on-paper);
+  font-family: 'Page Latin', 'Page Arabic', sans-serif;
+  line-height: 1;
+}
+.line-field:has(input) {
+  outline: 2px solid var(--color-paper-mark);
+  outline-offset: 2px;
+  pointer-events: auto;
+}
+.line-field[data-problem='true'] {
+  outline-color: var(--color-paper-danger);
+}
+.line-field > * {
+  grid-area: 1 / 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  white-space: pre;
+}
+.line-field > input {
+  /* Never wider than the text: a field has a width of its own. */
+  inline-size: 0;
+  min-inline-size: 100%;
+  outline: none;
+  background: none;
+  color: inherit;
+}
+/* Gives the field its size, and shows below its letters which of them cannot stay. */
+.line-marks {
+  color: transparent;
+}
+.line-marks > mark {
+  background: none;
+  box-shadow: 0 0.2em 0 var(--color-paper-danger);
+  color: inherit;
+}
+
 /* The page and the bar fill the window, and the options open from below. */
 @media (width < 48rem) {
   .tool[data-fills]:has(> [data-editor]) {

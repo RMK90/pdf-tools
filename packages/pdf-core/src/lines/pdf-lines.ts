@@ -6,7 +6,17 @@ import { pageFrame, seenSize, type PageFrame } from '../page-frame.ts';
 import { areaIn, type Area, type Six } from '../redact/shapes.ts';
 import { walkPage } from '../redact/walk.ts';
 import { movedShapes, moveLinks, type Moving } from './beside.ts';
-import { looksAlike, saysLine, type PromisedLine } from './check.ts';
+import {
+  isSameLook,
+  lettersAt,
+  lookOf,
+  looksAlike,
+  readsAlike,
+  saysLine,
+  type Look,
+  type PromisedLine,
+  type Standing,
+} from './check.ts';
 import { writeContents } from './contents.ts';
 import { Fonts } from './font.ts';
 import { layoutOf, piecesOf, type Layout } from './layout.ts';
@@ -24,7 +34,7 @@ import type {
 } from './report.ts';
 import { Rewriting } from './rewrite.ts';
 import { alongLine, roomOf, type Room } from './room.ts';
-import { seenLetters } from './seen.ts';
+import { seenLetters, type SeenLetter } from './seen.ts';
 import type { Shape } from './walk.ts';
 
 type Laid = Extract<Layout<LineLetter>, { fits: true }>;
@@ -35,6 +45,8 @@ interface Known {
   readonly shapes: readonly Shape[];
   readonly letters: Letters;
   readonly frame: PageFrame;
+  /** The part of the engine in it: every letter that it reads. */
+  readonly seen: readonly SeenLetter[];
   readonly toSeen: Six;
   readonly alignments: Map<PageLine, Alignment>;
   readonly rooms: Map<PageLine, Room>;
@@ -62,6 +74,7 @@ export class PdfLines {
   readonly #fonts = new Fonts();
   readonly #pages = new Map<number, Known>();
   #isSigned: boolean | undefined;
+  #look: { readonly at: number; readonly look: Look } | undefined;
 
   constructor(mu: typeof mupdf, document: mupdf.PDFDocument) {
     this.#mu = mu;
@@ -90,7 +103,10 @@ export class PdfLines {
     const before = others.filter(({ line }) => line !== change.line);
     const ready = this.#readyAll(change.page, before);
     const own = this.#ready(change, ready);
-    return 'outcome' in own ? own : { outcome: 'fits' };
+    if ('outcome' in own) return own;
+    return this.#isRight(change.page, [...ready, own])
+      ? { outcome: 'fits' }
+      : { outcome: 'unsure' };
   }
 
   /**
@@ -101,6 +117,50 @@ export class PdfLines {
     const { frame, toSeen } = this.#know(at);
     const ready = this.#readyAll(at, changes);
     if (ready.length === 0) return [];
+    return this.#withLines(at, ready, (drawn) =>
+      ready.map((one) => {
+        const box = this.#areaOf(one, toSeen, frame);
+        return { page: at, line: one.change.line, box, png: this.#pictureOf(drawn, box, scale) };
+      }),
+    );
+  }
+
+  /** The same checks as at the end, so that nobody hears only then that a line cannot be changed. */
+  #isRight(at: number, ready: readonly Ready[]): boolean {
+    const { frame, toSeen } = this.#know(at);
+    const boxes = ready.map((one) => this.#areaOf(one, toSeen, frame));
+    const before = this.#lookOf(at);
+    return this.#withLines(
+      at,
+      ready,
+      (drawn) =>
+        ready.every((one) => saysLine(this.#mu, drawn, this.#promiseOf(one, ready))) &&
+        isSameLook(before, lookOf(this.#mu, drawn), boxes),
+    );
+  }
+
+  /**
+   * The page as it is in the file. Drawn before anything is written into it, since the engine has every page once,
+   * and kept for the next letter that somebody types.
+   */
+  #lookOf(at: number): Look {
+    if (this.#look?.at === at) return this.#look.look;
+    const page = this.#document.loadPage(at);
+    try {
+      const look = lookOf(this.#mu, page);
+      this.#look = { at, look };
+      return look;
+    } finally {
+      page.destroy();
+    }
+  }
+
+  /** Works with the page as it will be, and puts it back. */
+  #withLines<Result>(
+    at: number,
+    ready: readonly Ready[],
+    work: (drawn: mupdf.PDFPage) => Result,
+  ): Result {
     const page = this.#document.findPage(at);
     const own = page.get('Contents');
     const resources = page.get('Resources');
@@ -109,10 +169,7 @@ export class PdfLines {
       this.#write(this.#document, at, ready, { withLinks: false });
       const drawn = this.#document.loadPage(at);
       try {
-        return ready.map((one) => {
-          const box = this.#areaOf(one, toSeen, frame);
-          return { page: at, line: one.change.line, box, png: this.#pictureOf(drawn, box, scale) };
-        });
+        return work(drawn);
       } finally {
         drawn.destroy();
       }
@@ -143,18 +200,33 @@ export class PdfLines {
     }
   }
 
-  /** Whether each page of a finished file shows its changed lines, and no longer the old ones. */
-  isAsPromised(finished: mupdf.PDFDocument, promised: readonly PromisedPage[]): boolean {
-    return promised.every(({ page: at, changes }) => {
+  /**
+   * Whether each page of a finished file shows its changed lines, and no longer the old ones. "drawn" is the
+   * copy that the file was made of, whose lines were looked at when they were changed.
+   */
+  isAsPromised(
+    finished: mupdf.PDFDocument,
+    promised: readonly PromisedPage[],
+    drawn?: mupdf.PDFDocument,
+  ): boolean {
+    return promised.every(({ page: at, from, changes }) => {
       const [first] = changes;
       if (first === undefined) return true;
       const ready = this.#readyAll(first.page, changes);
       if (ready.length !== changes.length || at >= finished.countPages()) return false;
       const page = finished.loadPage(at);
+      const copy = drawn?.loadPage(from);
       try {
-        return ready.every((one) => saysLine(this.#mu, page, promiseOf(one)));
+        return ready
+          .map((one) => this.#promiseOf(one, ready))
+          .every(
+            (line) =>
+              saysLine(this.#mu, page, line) ||
+              (copy !== undefined && readsAlike(this.#mu, copy, page, line)),
+          );
       } finally {
         page.destroy();
+        copy?.destroy();
       }
     });
   }
@@ -171,8 +243,10 @@ export class PdfLines {
     const frame = pageFrame(object);
     const { lines, shapes } = linesOf(object, this.#fonts);
     const page = this.#document.loadPage(at);
+    const seen = seenLetters(this.#mu, page);
     const made: Known = {
-      lines: this.#readable(page, lines),
+      lines: readable(seen, lines),
+      seen,
       shapes,
       letters: new Letters(lines),
       frame,
@@ -185,27 +259,6 @@ export class PdfLines {
     if (this.#pages.size >= MOST_PAGES && oldest !== undefined) this.#pages.delete(oldest);
     this.#pages.set(at, made);
     return made;
-  }
-
-  /** The result is checked with what the engine reads. Where it reads something else now, it could not be. */
-  #readable(page: mupdf.PDFPage, lines: readonly PageLine[]): PageLine[] {
-    const near = new Map<string, Set<string>>();
-    const place = (x: number, y: number) => `${String(Math.round(x))} ${String(Math.round(y))}`;
-    for (const { letter, x, y } of seenLetters(this.#mu, page))
-      for (const dx of [-1, 0, 1])
-        for (const dy of [-1, 0, 1]) {
-          const key = place(x + dx, y + dy);
-          const own = near.get(key) ?? new Set<string>();
-          near.set(key, own.add(letter));
-        }
-    return lines.map((line) => {
-      if (line.why !== undefined) return line;
-      const isRead = line.letters.every((one) => {
-        const [first] = one.letter ?? '';
-        return isBlank(one) || near.get(place(one.glyph.x, one.glyph.y))?.has(first ?? '') === true;
-      });
-      return isRead ? line : { ...line, why: 'font' as const };
-    });
   }
 
   #readyAll(at: number, changes: readonly LineChange[]): Ready[] {
@@ -306,7 +359,7 @@ export class PdfLines {
     const { toSeen, frame } = this.#know(at);
     const page = copy.loadPage(at);
     try {
-      if (!ready.every((one) => saysLine(this.#mu, page, promiseOf(one))))
+      if (!ready.every((one) => saysLine(this.#mu, page, this.#promiseOf(one, ready))))
         throw new EngineError('still-there');
     } finally {
       page.destroy();
@@ -323,6 +376,19 @@ export class PdfLines {
       before.destroy();
       after.destroy();
     }
+  }
+
+  #promiseOf({ change, line, layout, text }: Ready, ready: readonly Ready[]): PromisedLine {
+    const place = {
+      ...{ turn: line.turn, across: line.across, size: line.size },
+      from: Math.min(line.left, layout.left),
+      to: Math.max(line.right, layout.right),
+    };
+    // Lines beside it that are changed as well are looked at by themselves.
+    const beside = lettersAt(this.#know(change.page).seen, place).filter(
+      (one) => !ready.some((other) => isOf(other.line, one)),
+    );
+    return { ...place, text, beside };
   }
 
   #boxOf(
@@ -396,11 +462,35 @@ export class PdfLines {
   }
 }
 
-const promiseOf = ({ line, layout, text }: Ready): PromisedLine => ({
-  turn: line.turn,
-  across: line.across,
-  size: line.size,
-  from: Math.min(line.left, layout.left),
-  to: Math.max(line.right, layout.right),
-  text,
-});
+/** The result is checked with what the engine reads. Where it reads something else now, it could not be. */
+function readable(seen: readonly SeenLetter[], lines: readonly PageLine[]): PageLine[] {
+  const near = new Map<string, Set<string>>();
+  const place = (x: number, y: number) => `${String(Math.round(x))} ${String(Math.round(y))}`;
+  for (const { letter, x, y } of seen)
+    for (const dx of [-1, 0, 1])
+      for (const dy of [-1, 0, 1]) {
+        const key = place(x + dx, y + dy);
+        const own = near.get(key) ?? new Set<string>();
+        near.set(key, own.add(letter));
+      }
+  return lines.map((line) => {
+    if (line.why !== undefined) return line;
+    const isRead = line.letters.every((one) => {
+      const [first] = one.letter ?? '';
+      return isBlank(one) || near.get(place(one.glyph.x, one.glyph.y))?.has(first ?? '') === true;
+    });
+    return isRead ? line : { ...line, why: 'font' as const };
+  });
+}
+
+/** Whether a letter that the engine reads is one of a line. A sign can be two letters, such as "\uFB01". */
+const isOf = ({ letters, size }: PageLine, { letter, along, height }: Standing): boolean =>
+  letters.some(
+    (one) =>
+      Math.abs(one.across - height) < size * 0.05 &&
+      (Math.abs(one.left - along) < size * 0.05 ||
+        ((one.letter?.length ?? 0) > 1 &&
+          one.letter?.includes(letter) === true &&
+          along > one.left &&
+          along < one.right + size * 0.05)),
+  );

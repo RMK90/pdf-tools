@@ -17,7 +17,7 @@ export const editPdf: LocalContent = {
       {
         question: 'Posso cambiare il testo già presente nel PDF?',
         answer:
-          'No. Puoi aggiungere testo, ma le parole e le immagini già presenti nel file restano come sono. Per cambiare una parola, correggi il documento originale e salvalo di nuovo in PDF.',
+          'Sì, una riga alla volta e con il font del file. Il font deve avere tutte le lettere che scrivi e la riga deve avere spazio. Scansioni, immagini e testo arabo non si possono cambiare.',
       },
       {
         question: 'Che cosa succede a ciò che ho aggiunto se sposto la pagina?',
@@ -70,7 +70,7 @@ export const editPdf: LocalContent = {
       tabText: 'Testo',
       tabSign: 'Firma',
       pages: 'Pagine',
-      only: 'Le parole già presenti nel file non si possono cambiare.',
+      only: 'Per cambiare un testo già presente nel file, scegli la sua riga in “Testo”.',
       keys: "Le frecce passano da una pagina all'altra e Invio ne apre una. Alt con una freccia sposta la pagina, R la ruota a destra, Maiusc+R a sinistra, e Canc la elimina.",
       needsOne: 'Prima cambia qualcosa.',
       tabForm: 'Modulo',
@@ -79,6 +79,33 @@ export const editPdf: LocalContent = {
         'Questo PDF non ha campi da compilare. Con “Testo” puoi scrivere ovunque sulla pagina.',
       formKeys: 'In un modulo, Tab passa al campo successivo e Spazio spunta una casella.',
       permanent: 'Rendi definitive le risposte',
+      // Lines that are in the file already.
+      lines: 'Righe di questa pagina',
+      lineKeys:
+        "Le frecce passano da una riga all'altra e Invio ne apre una. Poi Invio tiene le parole nuove ed Esc quelle vecchie.",
+      lineField: 'Nuovo testo per questa riga',
+      lineDone: 'Fatto',
+      lineKeep: 'Tieni la riga vecchia',
+      lineUnfinished: 'Prima completa la riga aperta, oppure tieni quella vecchia.',
+      lineMissing:
+        'Il font di questo PDF non ha {letters}. Scrivilo in un altro modo o tieni la riga vecchia.',
+      lineLong: 'La parte sottolineata non ci sta. Accorciala o tieni la riga vecchia.',
+      lineFont:
+        'Questa riga non si può cambiare, perché non è stato possibile controllare il risultato.',
+      lineScript: 'Si possono cambiare solo le righe in lettere latine, greche o cirilliche.',
+      lineTurned: 'Il testo inclinato o specchiato non si può cambiare.',
+      lineScan:
+        "Questa pagina è un'immagine, quindi le sue parole non si possono cambiare. “OCR PDF” le rende ricercabili.",
+      lineSigned: 'Questo PDF ha una firma digitale. Dopo una modifica non è più valida.',
+      lineLeft: {
+        one: '{words} è ancora a pagina {pages}.',
+        other: '{words} è ancora alle pagine {pages}.',
+      },
+      lineLeftUnseen:
+        'Anche il titolo, un segnalibro, un commento o un campo modulo contiene {words}.',
+      lineRedact: 'Per eliminare parole da tutto il file, usa “Oscurare PDF”.',
+      lineRefused:
+        'Le nuove righe non erano corrette nel file finale. Cambia meno righe o tieni quelle vecchie.',
     },
   },
   variants: {},

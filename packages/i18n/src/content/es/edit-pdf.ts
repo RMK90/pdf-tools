@@ -17,7 +17,7 @@ export const editPdf: LocalContent = {
       {
         question: '¿Puedo cambiar el texto que ya está en el PDF?',
         answer:
-          'No. Puedes añadir texto, pero las palabras y las imágenes que ya están en el archivo se quedan como están. Para cambiar una palabra, edita el documento original y guárdalo otra vez como PDF.',
+          'Sí, línea por línea y con la fuente del archivo. La fuente debe tener todas las letras que escribas y la línea necesita espacio. Los escaneos, las imágenes y el texto en árabe no se pueden cambiar.',
       },
       {
         question: '¿Qué pasa con lo que añadí si muevo la página?',
@@ -71,7 +71,7 @@ export const editPdf: LocalContent = {
       tabText: 'Texto',
       tabSign: 'Firma',
       pages: 'Páginas',
-      only: 'Las palabras que ya están en el archivo no se pueden cambiar.',
+      only: 'Para cambiar texto que ya está en el archivo, elige su línea en «Texto».',
       keys: 'Las flechas van de página en página y Entrar abre una. Alt con una flecha mueve la página, R la gira a la derecha, Mayús+R a la izquierda y Supr la elimina.',
       needsOne: 'Primero cambia algo.',
       tabForm: 'Formulario',
@@ -80,6 +80,32 @@ export const editPdf: LocalContent = {
         'Este PDF no tiene campos para rellenar. Con “Texto” puedes escribir en cualquier lugar de la página.',
       formKeys: 'En un formulario, Tab va al campo siguiente y Espacio marca una casilla.',
       permanent: 'Fijar las respuestas',
+      // Lines that are in the file already.
+      lines: 'Líneas de esta página',
+      lineKeys:
+        'Las flechas van de línea en línea y Entrar abre una. Después, Entrar guarda las palabras nuevas y Escape conserva las antiguas.',
+      lineField: 'Texto nuevo para esta línea',
+      lineDone: 'Listo',
+      lineKeep: 'Conservar la línea antigua',
+      lineUnfinished: 'Termina primero la línea abierta o conserva la antigua.',
+      lineMissing:
+        'La fuente de este PDF no tiene {letters}. Escríbelo de otra forma o conserva la línea antigua.',
+      lineLong: 'La parte subrayada no cabe aquí. Acórtala o conserva la línea antigua.',
+      lineFont: 'Esta línea no se puede cambiar porque no se pudo comprobar el resultado.',
+      lineScript: 'Solo se pueden cambiar las líneas en letras latinas, griegas o cirílicas.',
+      lineTurned: 'El texto inclinado o reflejado no se puede cambiar.',
+      lineScan:
+        'Esta página es una imagen, así que sus palabras no se pueden cambiar. «OCR PDF» permite buscarlas.',
+      lineSigned: 'Este PDF tiene una firma digital. Después de un cambio deja de ser válida.',
+      lineLeft: {
+        one: '{words} sigue en la página {pages}.',
+        other: '{words} sigue en las páginas {pages}.',
+      },
+      lineLeftUnseen:
+        'También aparece {words} en el título, un marcador, un comentario o un campo de formulario.',
+      lineRedact: 'Para eliminar palabras de todo el archivo, usa «Censurar PDF».',
+      lineRefused:
+        'Las líneas nuevas no se veían bien en el archivo final. Cambia menos líneas o conserva las antiguas.',
     },
   },
   variants: {},

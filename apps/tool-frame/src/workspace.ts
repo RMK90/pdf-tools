@@ -901,6 +901,19 @@ export class Workspace implements ToolModel {
     return id;
   }
 
+  async ask<Found>(
+    question: (engine: RemoteEngine, id: DocumentId) => Promise<Found>,
+  ): Promise<Found | undefined> {
+    const [entry] = this.#state.files;
+    if (entry?.state.type !== 'ready') return undefined;
+    try {
+      const id = await this.#idOf(entry.key, entry.file);
+      return await question(this.#engineSession().engine, id);
+    } catch {
+      return undefined;
+    }
+  }
+
   async drawPage(file: number, page: number, fit: number): Promise<Thumbnail | undefined> {
     const entry = this.#state.files[file];
     if (entry?.state.type !== 'ready') return undefined;

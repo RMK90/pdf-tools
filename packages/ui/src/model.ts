@@ -3,11 +3,13 @@ import type { ErrorCode } from '@pdf-tools/frame-protocol';
 import type {
   ArabicReport,
   Comparison,
+  DocumentId,
   DocumentProperties,
   DrawnStamp,
   Elsewhere,
   FormInfo,
   FormValues,
+  LineChange,
   PicturePixels,
   RedactMark,
   Removed,
@@ -15,7 +17,9 @@ import type {
   ExcelLook,
   ExcelPages,
   WordPages,
+  WordsLeft,
   RemoteContent,
+  RemoteEngine,
   SeenBox,
   SizedParts,
   StampPlace,
@@ -49,6 +53,8 @@ export interface WorkInput {
   readonly formValues?: FormValues;
   /** Of the editor: the answers in fields become part of the page. */
   readonly flattens?: boolean;
+  /** Of the editor: lines of the file that say something else. */
+  readonly lines?: readonly LineChange[];
   readonly properties?: DocumentProperties;
   /** The part of a picture that stays, in its pixels. */
   readonly crop?: Box;
@@ -169,6 +175,7 @@ export type JobState =
         | TextReport
         | RedactedReport
         | InspectedReport
+        | ChangedLines
         | RepairedLetters
         | MadeWord
         | MadeExcel
@@ -193,6 +200,7 @@ export type AnswerReport =
   | CompareReport
   | RefusedReport
   | RefusedCopy
+  | RefusedLines
   | RefusedLetters
   | ScanAnswer
   | NoWord
@@ -424,6 +432,19 @@ export interface RefusedCopy {
   readonly kinds?: readonly Thing[];
 }
 
+/** Lines of the file say something else, and maybe the old words stand elsewhere. It stays in the frame. */
+export interface ChangedLines {
+  readonly type: 'lines';
+  readonly outcome: 'done';
+  readonly left: WordsLeft;
+}
+
+/** The finished file did not show the lines as they were on the screen, so nobody gets it. */
+export interface RefusedLines {
+  readonly type: 'lines';
+  readonly outcome: 'refused';
+}
+
 /** How many letters a copy names anew, in numbers. */
 export interface RepairedLetters {
   readonly type: 'letters';
@@ -605,6 +626,10 @@ export interface ToolModel {
     maxBytes: number,
     onProgress?: (share: number) => void,
   ): Promise<SizedParts | undefined>;
+  /** Asks the engine about the file that is open. Undefined if it cannot say. */
+  ask<Found>(
+    question: (engine: RemoteEngine, id: DocumentId) => Promise<Found>,
+  ): Promise<Found | undefined>;
   /** A page of the first or second file, for tools that show several. Undefined if it cannot be drawn. */
   drawPage(file: number, page: number, fit: number): Promise<Thumbnail | undefined>;
   /**

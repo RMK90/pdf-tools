@@ -17,7 +17,7 @@ export const editPdf: LocalContent = {
       {
         question: 'Kann ich Text ändern, der schon in der PDF steht?',
         answer:
-          'Nein. Sie können Text einfügen, aber Wörter und Bilder, die schon in der Datei sind, bleiben, wie sie sind. Um ein Wort zu ändern, bearbeiten Sie das Originaldokument und speichern Sie es neu als PDF.',
+          'Ja, Zeile für Zeile und in der Schrift der Datei. Die Schrift muss jeden Buchstaben enthalten, den Sie eingeben, und die Zeile braucht Platz. Scans, Bilder und arabischer Text lassen sich nicht ändern.',
       },
       {
         question: 'Was passiert mit meinem Text, wenn ich die Seite verschiebe?',
@@ -71,7 +71,7 @@ export const editPdf: LocalContent = {
       tabText: 'Text',
       tabSign: 'Unterschrift',
       pages: 'Seiten',
-      only: 'Wörter, die schon in der Datei stehen, lassen sich nicht ändern.',
+      only: 'Um Text zu ändern, der schon in der Datei steht, wählen Sie unter „Text“ seine Zeile.',
       keys: 'Die Pfeiltasten führen von Seite zu Seite, die Eingabetaste öffnet eine. Alt mit einer Pfeiltaste verschiebt die Seite, R dreht sie nach rechts, Umschalt+R nach links, und Entf löscht sie.',
       needsOne: 'Ändern Sie zuerst etwas.',
       tabForm: 'Formular',
@@ -81,6 +81,34 @@ export const editPdf: LocalContent = {
       formKeys:
         'Im Formular führt Tab zum nächsten Feld, und die Leertaste kreuzt ein Kästchen an.',
       permanent: 'Antworten fest einfügen',
+      // Lines that are in the file already.
+      lines: 'Zeilen dieser Seite',
+      lineKeys:
+        'Die Pfeiltasten führen von Zeile zu Zeile, die Eingabetaste öffnet eine. Danach übernimmt die Eingabetaste den neuen Text, und Esc behält den alten.',
+      lineField: 'Neuer Text für diese Zeile',
+      lineDone: 'Fertig',
+      lineKeep: 'Alte Zeile behalten',
+      lineUnfinished: 'Schließen Sie zuerst die offene Zeile ab, oder behalten Sie die alte.',
+      lineMissing:
+        'Die Schrift in dieser PDF enthält kein {letters}. Schreiben Sie es anders, oder behalten Sie die alte Zeile.',
+      lineLong:
+        'Für den unterstrichenen Teil ist hier kein Platz. Kürzen Sie ihn, oder behalten Sie die alte Zeile.',
+      lineFont: 'Diese Zeile lässt sich nicht ändern, weil sich das Ergebnis nicht prüfen lässt.',
+      lineScript:
+        'Nur Zeilen in lateinischer, griechischer oder kyrillischer Schrift lassen sich ändern.',
+      lineTurned: 'Schräger oder gespiegelter Text lässt sich nicht ändern.',
+      lineScan:
+        'Diese Seite ist ein Bild, deshalb lassen sich ihre Wörter nicht ändern. „PDF-Texterkennung (OCR)“ macht sie durchsuchbar.',
+      lineSigned: 'Diese PDF hat eine digitale Signatur. Nach einer Änderung ist sie ungültig.',
+      lineLeft: {
+        one: '{words} steht noch auf Seite {pages}.',
+        other: '{words} steht noch auf den Seiten {pages}.',
+      },
+      lineLeftUnseen:
+        'Auch im Titel, in einem Lesezeichen, einem Kommentar oder einem Formularfeld steht {words}.',
+      lineRedact: 'Um Wörter aus der ganzen Datei zu entfernen, nutzen Sie „PDF schwärzen“.',
+      lineRefused:
+        'Die neuen Zeilen sahen in der fertigen Datei nicht richtig aus. Ändern Sie weniger Zeilen, oder behalten Sie die alten.',
     },
   },
   variants: {},

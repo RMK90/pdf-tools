@@ -17,7 +17,7 @@ export const editPdf: LocalContent = {
       {
         question: 'Can I change text that is already in the PDF?',
         answer:
-          'No. You can add text, but the words and images that are already in the file stay as they are. To change a word, edit the original document and save it as a PDF again.',
+          "Yes, one line at a time, in the font of the file. The font must have every letter you type, and the line needs room. Scans, images and Arabic text can't be changed.",
       },
       {
         question: 'What happens to what I added when I move its page?',
@@ -72,7 +72,7 @@ export const editPdf: LocalContent = {
       tabText: 'Text',
       tabSign: 'Sign',
       pages: 'Pages',
-      only: "Words that are already in the file can't be changed.",
+      only: "To change text that's already in the file, choose its line under “Text”.",
       keys: 'Arrow keys go from page to page, and Enter opens one. Alt with an arrow key moves the page, R rotates it right, Shift+R left, and Delete deletes it.',
       needsOne: 'Change something first.',
       tabForm: 'Form',
@@ -80,6 +80,31 @@ export const editPdf: LocalContent = {
       formNone: 'This PDF has no fields to fill in. With “Text” you can type anywhere on the page.',
       formKeys: 'In a form, Tab goes to the next field and Space ticks a box.',
       permanent: 'Make answers permanent',
+      // Lines that are in the file already.
+      lines: 'Lines on this page',
+      lineKeys:
+        'Arrow keys go from line to line, and Enter opens one. Enter then keeps the new words, and Escape the old ones.',
+      lineField: 'New text for this line',
+      lineDone: 'Done',
+      lineKeep: 'Keep the old line',
+      lineUnfinished: 'Finish the open line first, or keep the old one.',
+      lineMissing:
+        'The font in this PDF has no {letters}. Write it differently, or keep the old line.',
+      lineLong: 'The underlined part has no room here. Shorten it, or keep the old line.',
+      lineFont: "This line can't be changed, because the result couldn't be checked.",
+      lineScript: 'Only lines in Latin, Greek or Cyrillic letters can be changed.',
+      lineTurned: "Slanted or mirrored text can't be changed.",
+      lineScan:
+        "This page is an image, so its words can't be changed. “OCR PDF” makes them searchable.",
+      lineSigned: "This PDF has a digital signature. It's no longer valid after a change.",
+      lineLeft: {
+        one: 'You can still find {words} on page {pages}.',
+        other: 'You can still find {words} on pages {pages}.',
+      },
+      lineLeftUnseen: 'The title, a bookmark, a comment or a form field also has {words}.',
+      lineRedact: 'To remove words from the whole file, use “Redact PDF”.',
+      lineRefused:
+        "The new lines didn't look right in the finished file. Change fewer lines, or keep the old ones.",
     },
   },
   variants: {},

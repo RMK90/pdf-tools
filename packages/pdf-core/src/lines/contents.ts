@@ -37,7 +37,7 @@ export function writeContents(
     }
     const form = document.newDictionary();
     for (const [key, value] of entriesOf(drawnBy.object))
-      if (!OF_THE_STREAM.has(key)) form.put(key, value);
+      if (!OF_THE_STREAM.has(key)) form.put(key, into(document, value));
     if (resources !== undefined) form.put('Resources', resources);
     const parent = drawnBy.content;
     const known = added.get(parent) ?? new Map<string, PDFObject>();
@@ -47,6 +47,30 @@ export function writeContents(
     const { start, end } = drawnBy.name;
     all.set(parent, [...(all.get(parent) ?? []), { start, end, text: `/${name}` }]);
   }
+}
+
+/**
+ * The same object in a copy of the file, where everything has the number that it has in the file. The lines were
+ * read in the file, and what is written goes into the copy.
+ */
+function into(document: mupdf.PDFDocument, value: PDFObject): PDFObject {
+  if (value.isIndirect()) return document.newIndirect(value.asIndirect());
+  if (value.isArray()) {
+    const list = document.newArray();
+    for (let at = 0; at < value.length; at++) list.push(into(document, value.get(at)));
+    return list;
+  }
+  if (value.isDictionary()) {
+    const own = document.newDictionary();
+    for (const [key, one] of entriesOf(value)) own.put(key, into(document, one));
+    return own;
+  }
+  if (value.isName()) return document.newName(value.asName());
+  if (value.isInteger()) return document.newInteger(value.asNumber());
+  if (value.isReal()) return document.newReal(value.asNumber());
+  if (value.isBoolean()) return document.newBoolean(value.asBoolean());
+  if (value.isString()) return document.newByteString(value.asByteString());
+  return document.newNull();
 }
 
 const OF_THE_STREAM = new Set(['Length', 'Filter', 'DecodeParms', 'DL']);
@@ -73,7 +97,7 @@ function withForms(
 ): PDFObject {
   const copy = (from: PDFObject) => {
     const to = document.newDictionary();
-    for (const [key, value] of entriesOf(from)) to.put(key, value);
+    for (const [key, value] of entriesOf(from)) to.put(key, into(document, value));
     return to;
   };
   const own = copy(formsOf(content));

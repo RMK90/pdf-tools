@@ -27,7 +27,7 @@ const part = others.find((one) => !one.startsWith('--')) ?? '';
 
 const wishes = ['figure', 'letter', 'word', 'word more', 'word less'] as const;
 type Wish = (typeof wishes)[number];
-const outcomes = ['fits', 'missing', 'too-long', 'not as promised'] as const;
+const outcomes = ['fits', 'missing', 'too-long', 'unsure', 'not as promised'] as const;
 interface Result {
   readonly name: string;
   readonly set: string;
@@ -84,6 +84,7 @@ function outcomeOf(
   const tried = lines.tryLine(change);
   if (tried.outcome === 'missing') return { outcome: 'missing', note: tried.letters.join('') };
   if (tried.outcome === 'too-long') return { outcome: 'too-long', note: String(tried.fitting) };
+  if (tried.outcome === 'unsure') return { outcome: 'unsure', note: '' };
   const copy = opened(bytes);
   try {
     lines.change(copy, [change]);

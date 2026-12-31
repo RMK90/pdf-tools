@@ -1,4 +1,4 @@
-import type { ShareBox } from '../engine.ts';
+import type { DocumentId, ShareBox } from '../engine.ts';
 
 /** Why a line stays as it is. "scan": the page is a picture. */
 export type LineRefusal = 'font' | 'script' | 'turned';
@@ -36,7 +36,9 @@ export type LineTry =
   /** The font in the file lacks these letters. */
   | { readonly outcome: 'missing'; readonly letters: readonly string[] }
   /** So many of its letters have room. */
-  | { readonly outcome: 'too-long'; readonly fitting: number };
+  | { readonly outcome: 'too-long'; readonly fitting: number }
+  /** The page would not pass the check: something beside the line would change, or it would be read otherwise. */
+  | { readonly outcome: 'unsure' };
 
 /** A changed line as the file will show it, and what it covers on the page. */
 export interface LinePicture {
@@ -53,6 +55,13 @@ export interface PromisedPage {
   /** Its place in the file that was opened. */
   readonly from: number;
   readonly changes: readonly LineChange[];
+}
+
+/** The copy that a finished file was made of. */
+export interface DrawnCopy {
+  readonly document: DocumentId;
+  /** Its pages stand in another order there, or are turned otherwise, so that pictures cannot be compared. */
+  readonly isMoved: boolean;
 }
 
 /** Where words that were taken out of a line still are. */

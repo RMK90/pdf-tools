@@ -42,6 +42,14 @@ describe('what is no part of a line', () => {
     const file = page([{ text: 'First chapter ........................ 5', x: 70, y: 700 }]);
     expect(texts(file)).toEqual(['First chapter', '5']);
   });
+  it('is the number of a note in the line below', () => {
+    const file = page([
+      { text: 'All of it is on the table', x: 70, y: 700 },
+      { text: 'and the rest', x: 70, y: 687 },
+      { text: '6', x: 70 + widthOf('and the rest'), y: 691, size: 7 },
+    ]);
+    expect(texts(file)).toEqual(['All of it is on the table', 'and the rest6']);
+  });
   it('is the sign before a point of a list', () => {
     expect(texts(page([{ text: '• Bring a warm coat', x: 70, y: 700 }]))).toEqual([
       'Bring a warm coat',

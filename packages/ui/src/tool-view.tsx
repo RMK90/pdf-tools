@@ -675,6 +675,7 @@ function ToolView({
           pages={pages}
           scan={scan}
           excel={excel}
+          editor={editor}
           onRows={startRows}
           wordScan={wordScan}
           archive={archive}
@@ -707,6 +708,7 @@ function ToolView({
           scan={scan}
           before={before}
           excel={excel}
+          editor={editor}
           onRows={startRows}
           wordScan={wordScan}
           archive={archive}

@@ -39,8 +39,8 @@ export function nodeEngine(): SuiteEngine {
         ),
         places,
       ),
-    lookAtLines: async (id, finished, pages) =>
-      engine.lookAtLines(id, await source(finished), pages),
+    lookAtLines: async (id, finished, pages, drawn) =>
+      engine.lookAtLines(id, await source(finished), pages, drawn),
     openDamaged: async (file, password) => engine.openDamaged(await source(file), password),
     open: async (file, password) => engine.open(await source(file), password),
   };

@@ -207,7 +207,7 @@ function show(page: FrameTool, language: Language, own: Page): Workspace {
         ? plannerOf(tool.run.operation)
         : undefined,
     maxBytes,
-    startEngine: () => (session = startEngine(engineFor(tool.run))),
+    startEngine: () => (session = editor?.setup.startEngine() ?? startEngine(engineFor(tool.run))),
     operate: operationOf(tool, own),
     ...scan?.setup,
     ...wordScan?.setup,

@@ -12,6 +12,7 @@ import type {
   LineTry,
   LooksAtLines,
   PromisedPage,
+  DrawnCopy,
   TextLines,
 } from './lines/report.ts';
 import type { ErrorCode } from '@pdf-tools/frame-protocol';
@@ -446,14 +447,14 @@ export interface Engine {
     onProgress?: OnProgress,
   ) => DocumentId;
   /**
-   * Opens a finished file and looks for its changed lines. "drawn" is the copy that it was saved from, if its
-   * pages stand in the same order.
+   * Opens a finished file and looks for its changed lines. "drawn" is the copy that it was made of, to compare
+   * the two.
    */
   readonly lookAtLines: (
     id: DocumentId,
     finished: ByteSource,
     pages: readonly PromisedPage[],
-    drawn?: DocumentId,
+    drawn?: DrawnCopy,
     onProgress?: OnProgress,
   ) => LooksAtLines;
   readonly properties: (id: DocumentId) => DocumentProperties;
@@ -521,7 +522,7 @@ export type EngineCalls = Omit<
     id: DocumentId,
     finished: Blob,
     pages: readonly PromisedPage[],
-    drawn?: DocumentId,
+    drawn?: DrawnCopy,
     onProgress?: OnProgress,
   ) => LooksAtLines;
 };

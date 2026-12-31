@@ -406,7 +406,7 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
       guard(() => {
         const file = openPdf(finished, sources.get(id)?.password);
         try {
-          const copy = drawn === undefined ? undefined : get(drawn);
+          const copy = drawn && { document: get(drawn.document), isMoved: drawn.isMoved };
           return part('lookAtLines')(mupdf, linesOf(id), file, pages, copy, onProgress);
         } finally {
           file.destroy();

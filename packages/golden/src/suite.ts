@@ -39,6 +39,7 @@ import type {
   TextState,
   LineChange,
   LooksAtLines,
+  DrawnCopy,
   PromisedPage,
   TextLines,
   Thing,
@@ -150,6 +151,7 @@ export interface SuiteEngine {
     id: DocumentId,
     finished: Blob,
     pages: readonly PromisedPage[],
+    drawn?: DrawnCopy,
   ) => LooksAtLines | Promise<LooksAtLines>;
   readonly crop: (id: DocumentId, crops: readonly PageCrop[]) => DocumentId | Promise<DocumentId>;
   readonly turn: (id: DocumentId, turns: readonly PageTurn[]) => DocumentId | Promise<DocumentId>;

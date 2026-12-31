@@ -8,10 +8,10 @@ import type { WordsLeft } from './report.ts';
 /** Shorter words and numbers are everywhere, and tell nothing by themselves. */
 const LEAST = 4;
 
+const alike = (word: string) => word.toLocaleLowerCase('en');
 const wordsIn = (text: string): string[] =>
   text
     .normalize('NFKC')
-    .toLocaleLowerCase('en')
     .split(/[^\p{L}\p{M}\p{N}]+/u)
     .filter((word) => word !== '');
 
@@ -22,10 +22,10 @@ interface Bookmark {
 const titles = (items: readonly Bookmark[]): string[] =>
   items.flatMap(({ title, down }) => [title ?? '', ...titles(down ?? [])]);
 
-/** The words that a line said before and says no more. */
+/** The words that a line said before and says no more, as they were written. */
 export function wordsGone(from: string, to: string): string[] {
   const [before, after] = [wordsIn(from), wordsIn(to)];
-  const stays = new Set(matches(before, after).map(([at]) => at));
+  const stays = new Set(matches(before.map(alike), after.map(alike)).map(([at]) => at));
   return before.filter((word, at) => !stays.has(at) && word.length >= LEAST);
 }
 
@@ -38,13 +38,13 @@ export function wordsLeft(
   gone: readonly string[],
   onProgress?: OnProgress,
 ): WordsLeft {
-  const wanted = new Set(gone);
+  const wanted = new Map(gone.map((word) => [alike(word), word]));
   const found = new Set<string>();
   const pages: number[] = [];
   let isUnseen = false;
   if (wanted.size === 0) return { words: [], pages, isUnseen };
   const look = (text: string): boolean => {
-    const own = wordsIn(text).filter((word) => wanted.has(word));
+    const own = wordsIn(text).flatMap((word) => wanted.get(alike(word)) ?? []);
     for (const word of own) found.add(word);
     return own.length > 0;
   };

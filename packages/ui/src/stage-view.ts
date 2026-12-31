@@ -34,6 +34,11 @@ export interface StageView {
   >;
   /** Lies over all things, such as the box that is typed in, or fields. */
   readonly over?: ComponentChildren;
+  /**
+   * What it shows on a page that is not open: a picture without handles, which takes no focus and no press, in
+   * shares of the width and height of the page, and turned with it.
+   */
+  readonly still?: (page: number) => ComponentChildren;
   /** A click on the page beside all things. */
   readonly onBlank?: PlacedProps['onBlank'];
   /** Buttons for the chosen thing, if it is one of these. */

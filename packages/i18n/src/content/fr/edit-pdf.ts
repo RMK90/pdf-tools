@@ -17,7 +17,7 @@ export const editPdf: LocalContent = {
       {
         question: 'Puis-je changer le texte déjà présent dans le PDF ?',
         answer:
-          "Non. Vous pouvez ajouter du texte, mais les mots et les images déjà présents dans le fichier restent tels quels. Pour changer un mot, corrigez le document d'origine et enregistrez-le à nouveau en PDF.",
+          'Oui, ligne par ligne et dans la police du fichier. La police doit contenir chaque lettre saisie, et la ligne doit avoir de la place. Les scans, les images et le texte arabe ne peuvent pas être modifiés.',
       },
       {
         question: "Que devient ce que j'ai ajouté si je déplace la page ?",
@@ -71,7 +71,7 @@ export const editPdf: LocalContent = {
       tabText: 'Texte',
       tabSign: 'Signature',
       pages: 'Pages',
-      only: 'Les mots déjà présents dans le fichier ne peuvent pas être modifiés.',
+      only: 'Pour modifier un texte déjà présent dans le fichier, choisissez sa ligne sous « Texte ».',
       keys: "Les flèches vont d'une page à l'autre et Entrée en ouvre une. Alt avec une flèche déplace la page, R la fait pivoter à droite, Maj+R à gauche, et Suppr la supprime.",
       needsOne: "Modifiez d'abord quelque chose.",
       tabForm: 'Formulaire',
@@ -80,6 +80,35 @@ export const editPdf: LocalContent = {
         "Ce PDF n'a pas de champs à remplir. Avec « Texte », vous pouvez écrire n'importe où sur la page.",
       formKeys: 'Dans un formulaire, Tab passe au champ suivant et Espace coche une case.',
       permanent: 'Figer les réponses',
+      // Lines that are in the file already.
+      lines: 'Lignes de cette page',
+      lineKeys:
+        "Les flèches vont d'une ligne à l'autre et Entrée en ouvre une. Ensuite, Entrée garde les nouveaux mots et Échap les anciens.",
+      lineField: 'Nouveau texte de cette ligne',
+      lineDone: 'Terminé',
+      lineKeep: "Garder l'ancienne ligne",
+      lineUnfinished: "Terminez d'abord la ligne ouverte, ou gardez l'ancienne.",
+      lineMissing:
+        "La police de ce PDF ne contient pas {letters}. Écrivez-le autrement ou gardez l'ancienne ligne.",
+      lineLong:
+        "La partie soulignée ne tient pas ici. Raccourcissez-la ou gardez l'ancienne ligne.",
+      lineFont: "Cette ligne ne peut pas être modifiée, car le résultat n'a pas pu être vérifié.",
+      lineScript:
+        'Seules les lignes en lettres latines, grecques ou cyrilliques peuvent être modifiées.',
+      lineTurned: 'Le texte incliné ou en miroir ne peut pas être modifié.',
+      lineScan:
+        "Cette page est une image, ses mots ne peuvent donc pas être modifiés. « OCR PDF » permet d'y faire des recherches.",
+      lineSigned:
+        "Ce PDF contient une signature électronique. Elle n'est plus valable après une modification.",
+      lineLeft: {
+        one: '{words} se trouve encore à la page {pages}.',
+        other: '{words} se trouve encore aux pages {pages}.',
+      },
+      lineLeftUnseen:
+        'Le titre, un signet, un commentaire ou un champ de formulaire contient aussi {words}.',
+      lineRedact: 'Pour supprimer des mots dans tout le fichier, utilisez « Caviarder un PDF ».',
+      lineRefused:
+        "Les nouvelles lignes ne s'affichaient pas correctement dans le fichier final. Modifiez moins de lignes ou gardez les anciennes.",
     },
   },
   variants: {},

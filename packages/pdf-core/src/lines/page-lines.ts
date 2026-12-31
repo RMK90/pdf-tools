@@ -42,7 +42,7 @@ export interface PageLine {
 /** Shares of the size of the letters. */
 const [WORD_GAP, LINE_GAP, SAME_LINE, TWICE] = [0.17, 1.9, 0.25, 0.12];
 /** A raised or lowered sign is this much smaller than its line at least, and this near to it. */
-const [SMALLER, BESIDE, FARTHEST] = [0.8, 0.35, 0.75];
+const [SMALLER, BESIDE, HIGHEST, LOWEST] = [0.9, 0.35, 0.75, 0.4];
 
 /** The lines of a page from the top down, and the rules and areas that it paints. */
 export function linesOf(
@@ -150,9 +150,10 @@ function withRaised(rows: readonly LineLetter[][]): LineLetter[][] {
   for (const small of sized.toSorted((a, b) => a.size - b.size)) {
     const [first] = small.letters;
     if (first === undefined) continue;
-    const large = sized.find(({ letters, size }) => {
-      const by = Math.abs((letters[0]?.across ?? 0) - first.across);
-      if (isGone.has(letters) || small.size >= size * SMALLER || by > size * FARTHEST) return false;
+    const isBesideOf = ({ letters, size }: (typeof sized)[number]) => {
+      const by = first.across - (letters[0]?.across ?? 0);
+      if (isGone.has(letters) || small.size >= size * SMALLER) return false;
+      if (by > size * HIGHEST || by < -size * LOWEST) return false;
       return letters.some(
         (one) =>
           !isBlank(one) &&
@@ -160,7 +161,11 @@ function withRaised(rows: readonly LineLetter[][]): LineLetter[][] {
           first.left - one.right < size * BESIDE &&
           first.left - one.right > -size * BESIDE,
       );
-    });
+    };
+    // A number between two lines belongs to the nearer one.
+    const far = ({ letters }: (typeof sized)[number]) =>
+      Math.abs((letters[0]?.across ?? 0) - first.across);
+    const [large] = sized.filter(isBesideOf).sort((a, b) => far(a) - far(b));
     if (large === undefined) continue;
     large.letters.push(...small.letters);
     large.letters.sort((a, b) => a.left - b.left);

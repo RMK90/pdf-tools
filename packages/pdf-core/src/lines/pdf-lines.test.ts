@@ -28,6 +28,22 @@ function changed(bytes: Uint8Array, wishes: readonly (readonly [number, string, 
   const saved = copy.saveToBuffer('garbage').asUint8Array().slice();
   return { lines, changes, saved, after: opened(saved) };
 }
+/** Something else on the first page, as other tabs of the editor add it. */
+function writeOver(document: mupdf.PDFDocument, words: string) {
+  const page = document.findPage(0);
+  const fonts = page.get('Resources', 'Font');
+  fonts.put('Over', document.addSimpleFont(new mupdf.Font('Helvetica')));
+  const own = page.get('Contents');
+  const all: mupdf.PDFObject = document.newArray();
+  all.push(document.addStream('q ', {}));
+  if (own.isArray())
+    own.forEach((one) => {
+      all.push(one);
+    });
+  else all.push(own);
+  all.push(document.addStream(` Q ${words}`, {}));
+  page.put('Contents', all);
+}
 const textOn = (document: mupdf.PDFDocument, page: number) =>
   document.loadPage(page).toStructuredText('').asText();
 /** Where the letters of a line begin and end, as the engine reads them. */
@@ -101,6 +117,19 @@ describe.each(['word', 'writer'] as const)('a changed line in the style "%s"', (
   });
 });
 
+describe('what stands beside a line', () => {
+  it('stays, and is not taken for a part of it', () => {
+    const [name, dots] = ['Garden work', '..........'];
+    const page = (y: number) => [
+      { text: name, x: 70, y },
+      { text: dots, x: 70 + widthOf(name), y },
+    ];
+    const file = officePdf([{ runs: [...page(700), ...page(680)] }], 'writer');
+    const { after } = changed(file, [[0, name, 'Garden']]);
+    expect(textOn(after, 0)).toContain(dots);
+  });
+});
+
 describe('a line that cannot be changed as wished', () => {
   it('names the letters that its font lacks, each once', () => {
     expect(
@@ -152,6 +181,45 @@ it('draws the line as the saved file will show it, and leaves the open file as i
   expect(Buffer.compare(Buffer.from(before.getPixels()), Buffer.from(again.getPixels()))).toBe(0);
 });
 
+describe('a letter that is drawn as a whole, on two pages', () => {
+  /** The first page becomes one form, inside of another. The second page shows it as well. */
+  const inForms = () => {
+    const document = opened(linesPdf());
+    const [first, second] = [document.findPage(0), document.findPage(1)];
+    const form = (bytes: Uint8Array | string, resources: mupdf.PDFObject) => {
+      const own = document.newDictionary();
+      own.put('Type', document.newName('XObject'));
+      own.put('Subtype', document.newName('Form'));
+      own.put('BBox', first.get('MediaBox'));
+      own.put('Resources', resources);
+      return document.addStream(bytes, own);
+    };
+    const drawing = (one: mupdf.PDFObject) => {
+      const [forms, resources] = [document.newDictionary(), document.newDictionary()];
+      forms.put('Letter', one);
+      resources.put('XObject', forms);
+      return resources;
+    };
+    const inner = form(
+      first.get('Contents').readStream().asUint8Array().slice(),
+      first.get('Resources'),
+    );
+    const outer = form('/Letter Do', drawing(inner));
+    for (const page of [first, second]) {
+      page.put('Contents', document.addStream('q /Letter Do Q', {}));
+      page.put('Resources', drawing(outer));
+    }
+    return document.saveToBuffer('garbage').asUint8Array().slice();
+  };
+  it('changes on the one page alone', () => {
+    const { after } = changed(inForms(), [[0, '27 Mill Road', '84 Mill Road']]);
+    expect(textOn(after, 0)).toContain('84 Mill Road');
+    expect(textOn(after, 0)).not.toContain('27 Mill Road');
+    expect(textOn(after, 1)).toContain('27 Mill Road');
+    expect(textOn(after, 1)).not.toContain('84 Mill Road');
+  });
+});
+
 describe('the finished file', () => {
   const wish = [[linePages.letter, '27 Mill Road', '84 Mill Road']] as const;
   it('is as promised, also when its pages stand in another order', () => {
@@ -159,6 +227,17 @@ describe('the finished file', () => {
     expect(lines.isAsPromised(after, [{ page: 0, from: 0, changes }])).toBe(true);
     after.rearrangePages([1, 0]);
     expect(lines.isAsPromised(after, [{ page: 1, from: 0, changes }])).toBe(true);
+  });
+  it('is as promised with something that was put over the line, if the copy has the same', () => {
+    const { lines, changes, after } = changed(linesPdf(), wish);
+    const drawn = opened(after.saveToBuffer('').asUint8Array().slice());
+    for (const document of [after, drawn]) writeOver(document, 'BT /Over 9 Tf 82 687 Td (x) Tj ET');
+    const pages = [{ page: 0, from: 0, changes }];
+    expect(lines.isAsPromised(after, pages)).toBe(false);
+    expect(lines.isAsPromised(after, pages, drawn)).toBe(true);
+    // The old words are no part of it, wherever they come from.
+    writeOver(after, 'BT /Over 9 Tf 90 687 Td (27) Tj ET');
+    expect(lines.isAsPromised(after, pages, drawn)).toBe(false);
   });
   it('is refused if it still has the old line', () => {
     const { lines, changes } = changed(linesPdf(), wish);

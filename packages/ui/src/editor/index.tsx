@@ -17,6 +17,9 @@ import { isRearranged, isTurned } from '../unchanged.ts';
 import { EditorBar } from './bar.tsx';
 import { pageAfter } from './open-page.ts';
 import { useFormTab } from './form-tab.tsx';
+import { LinesReport } from './line-report.tsx';
+import { useLines } from './line-tab.tsx';
+import { hasChangedLines, isUnfinished } from './line-state.ts';
 import { usePagesTab } from './pages-tab.tsx';
 import { editorParts, hasWork, inputOf, type PartName, type PartStates } from './parts.ts';
 import { beginWith, changePart, openPage, pagesChanged, step, turnOf, type Turn } from './steps.ts';
@@ -109,6 +112,37 @@ export function editorMode(
       onState(pagesChanged);
     };
     const text = useTexts({ ...common, ...part('text') });
+    const lines = useLines({
+      ...{ model, pages, says, ...part('line') },
+      isOpen: tab === 'text' && text.adds === 'text',
+      onOpen: () => {
+        setSelected(undefined);
+      },
+    });
+    const { open: openedLine } = state.parts.line;
+    const textView: StageView = {
+      ...text,
+      // The lines of the file lie below what was put on the page.
+      over: (
+        <>
+          {lines.over}
+          {text.over}
+        </>
+      ),
+      still: lines.still,
+      onBlank: (at) => {
+        if (!lines.takesClick()) text.onBlank?.(at);
+      },
+      tools: openedLine === undefined ? text.tools : lines.tools,
+      problem: text.problem ?? lines.problem,
+      ...(text.first && {
+        first: {
+          ...text.first,
+          isNeeded:
+            text.first.isNeeded && openedLine === undefined && !hasChangedLines(state.parts.line),
+        },
+      }),
+    };
     const sign = useSigning({ ...common, ...part('sign') });
     const { column, ...pagesView } = usePagesTab({
       ...{ model, pages, setup, page, keys: says('keys') },
@@ -128,7 +162,7 @@ export function editorMode(
       },
       says: { how: says('formHow'), none: says('formNone'), keys: says('formKeys') },
     });
-    const views: Record<Tab, StageView> = { text, sign, pages: pagesView, form: fields };
+    const views: Record<Tab, StageView> = { text: textView, sign, pages: pagesView, form: fields };
 
     const undo = (edit: HistoryEdit) => {
       const turn = turnOf(state, edit);
@@ -148,7 +182,7 @@ export function editorMode(
     const all = TABS.map((name) => ({ name, view: views[name] }));
     const ownerOf = (key: number) =>
       all.find(({ view }) => view.things?.items.some((item) => item.key === key) === true);
-    const { options, onBlank, first = text.first, help } = views[tab];
+    const { options, onBlank, first = textView.first, help } = views[tab];
     const problem = all.find(({ view }) => view.problem !== undefined)?.view.problem;
     /** Of the chosen thing, whichever tab is open. */
     const tools = all
@@ -202,7 +236,7 @@ export function editorMode(
                   {options}
                   {isBeside && itemTools}
                 </EditorBar>
-                <p class="hint editor-note">{says('only')}</p>
+                <p class="hint editor-note">{lines.note}</p>
                 <div role="alert">{problem !== undefined && <p class="problem">{problem}</p>}</div>
               </>
             }
@@ -270,10 +304,14 @@ export function editorMode(
     begin: beginWith(editorParts),
     Tool,
     AtSave,
+    Report: ({ report }) => <LinesReport {...{ report, locale, says }} />,
     input: ({ parts }) => inputOf(parts),
     problem: ({ parts }, pages) =>
-      hasWork(parts) || pages === undefined || isRearranged(pages) || isTurned(pages)
-        ? undefined
-        : says('needsOne'),
+      isUnfinished(parts.line) &&
+      pages?.items.some((item) => item.page === parts.line.open?.page) === true
+        ? says('lineUnfinished')
+        : hasWork(parts) || pages === undefined || isRearranged(pages) || isTurned(pages)
+          ? undefined
+          : says('needsOne'),
   };
 }

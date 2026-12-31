@@ -87,6 +87,8 @@ export function useTexts({
 }: TextsSetup): StageView & {
   /** Begins a text there, whatever is chosen to be added. */
   readonly typeAt: (at: Spot) => void;
+  /** What a click on the page adds. */
+  readonly adds: Kind;
 } {
   const { locale, t } = useLanguage();
   const id = useId();
@@ -449,6 +451,7 @@ export function useTexts({
     problem,
     first: { step: 'first.add-text', isNeeded: items.length === 0 && draft === undefined },
     help: t('text.keys'),
+    adds: kind,
     typeAt: (at) => {
       setKind('text');
       add(at, 'text');
