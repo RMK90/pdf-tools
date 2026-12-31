@@ -64,6 +64,8 @@ export class PageFont {
   readonly held = new Set<string>();
   /** Those that a number of this font leads to already. */
   readonly typed = new Map<string, number>();
+  /** The number of its space, if it has one. */
+  readonly blank: number | undefined;
   readonly isSerif: boolean;
   readonly isBold: boolean;
   readonly isItalic: boolean;
@@ -153,7 +155,7 @@ export class PageFont {
       this.kind === 'outside' && this.#widths.size === 0 && this.step === 1
         ? new mupdf.Font(standardFor(this.name, this.isBold, this.isItalic))
         : undefined;
-    this.#fill(fonts.shapes);
+    this.blank = this.#fill(fonts.shapes);
   }
 
   #readWidths(font: PDFObject, described: PDFObject, descriptor: PDFObject): number {
@@ -291,7 +293,7 @@ export class PageFont {
     return this.#byUnicode.get(code);
   }
 
-  #fill(names: ShapeNames | undefined): void {
+  #fill(names: ShapeNames | undefined): number | undefined {
     const shapeOfListed = (code: number) => names?.ofListed(code) ?? [];
     const shapeOfName = (name: string) => names?.ofName(name) ?? [];
     const add = (sign: Sign) => {
@@ -300,18 +302,24 @@ export class PageFont {
       if (sign.name !== undefined) for (const shape of shapeOfName(sign.name)) this.held.add(shape);
     };
     for (const sign of this.program?.signs ?? []) if (sign.isDrawn) add(sign);
+    const own = new Set<string>();
+    let blank: number | undefined;
     const codes =
       this.#inner === undefined
         ? Array.from({ length: 256 }, (_, code) => code)
         : [...this.#table.keys()];
     for (const code of codes) {
       const letter = this.letterOf(code);
-      if (letter === undefined || !this.isDrawn(code)) continue;
+      if (letter === ' ' && this.#hasWidth(code)) blank ??= code;
+      if (letter === undefined || letter === ' ' || !this.isDrawn(code)) continue;
       if (this.kind === 'outside' && this.step === 1 && !this.#hasWidth(code)) continue;
       const plain = letter.normalize('NFKC');
       this.held.add(plain);
       if (!this.agrees(code, plain)) continue;
-      if (!this.typed.has(plain)) this.typed.set(plain, code);
+      // Some fonts have a small raised 2 before the usual one, and the list of signs alike calls both a 2.
+      if (letter === plain && !own.has(plain)) this.typed.set(plain, code);
+      if (letter === plain) own.add(plain);
+      for (const one of [plain, letter]) if (!this.typed.has(one)) this.typed.set(one, code);
       const shapes = letter === plain ? [] : shapeOfListed(letter.codePointAt(0) ?? 0);
       const name = this.#nameOf(code) ?? this.signOf(code)?.name;
       for (const shape of [...shapes, ...(name === undefined ? [] : shapeOfName(name))]) {
@@ -319,6 +327,7 @@ export class PageFont {
         if (!this.typed.has(shape)) this.typed.set(shape, code);
       }
     }
+    return blank;
   }
 
   /**

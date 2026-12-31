@@ -1,5 +1,12 @@
 import type * as mupdf from 'mupdf';
-import { nameOf, numberOf, readOperators, stringBytes, type Token } from '../redact/content.ts';
+import {
+  latin,
+  nameOf,
+  numberOf,
+  readOperators,
+  stringBytes,
+  type Token,
+} from '../redact/content.ts';
 import { areaIn, IDENTITY, joined, type Area, type Six } from '../redact/shapes.ts';
 import { bytesOf, contentOf, itemsOf } from '../redact/walk.ts';
 import type { Fonts, PageFont } from './font.ts';
@@ -36,6 +43,15 @@ export interface Shape {
 export interface Marks {
   readonly isTagged: boolean;
   readonly isLabelled: boolean;
+  /** Where the labels stand in the content, to be taken out with a text that they no longer say. */
+  readonly labels: readonly Label[];
+  /** One of them stands in a list of the page instead, which other texts may use too. */
+  readonly hasFarLabel: boolean;
+}
+export interface Label {
+  readonly content: Content;
+  readonly start: number;
+  readonly end: number;
 }
 
 /** One instruction that shows text, with all that decides where its letters stand. */
@@ -46,6 +62,8 @@ export interface Show {
   readonly start: number;
   readonly end: number;
   readonly font: PageFont;
+  /** As the content writes it, without the stroke before it. */
+  readonly fontName: string;
   readonly size: number;
   readonly letterSpace: number;
   readonly wordSpace: number;
@@ -80,6 +98,7 @@ const DEEPEST = 12;
 interface State {
   ctm: Six;
   font: PageFont | undefined;
+  fontName: string;
   size: number;
   letterSpace: number;
   wordSpace: number;
@@ -109,7 +128,12 @@ export function walkText(page: PDFObject, walk: Walk): void {
     undefined,
   );
 }
-const UNMARKED: Marks = { isTagged: false, isLabelled: false };
+const UNMARKED: Marks = {
+  isTagged: false,
+  isLabelled: false,
+  labels: [],
+  hasFarLabel: false,
+};
 
 function walkContent(
   content: Content,
@@ -124,6 +148,7 @@ function walkContent(
   let state: State = {
     ctm: start,
     font: undefined,
+    fontName: '',
     size: 0,
     letterSpace: 0,
     wordSpace: 0,
@@ -164,6 +189,7 @@ function walkContent(
       start: from,
       end: to,
       font: state.font,
+      fontName: state.fontName,
       size: state.size,
       letterSpace: state.letterSpace,
       wordSpace: state.wordSpace,
@@ -214,6 +240,7 @@ function walkContent(
       case 'Tf':
         if (first?.kind !== 'name') return;
         state.font = fontNamed(nameOf(bytes, first));
+        state.fontName = latin(bytes, first.start + 1, first.end);
         state.size = number(1);
         return;
       case 'Tc':
@@ -364,7 +391,8 @@ const within = (one: Area | undefined, other: Area): Area =>
         Math.min(one[3], other[3]),
       ];
 
-function marksOf({ bytes, resources }: Content, operands: readonly Token[], last: Marks): Marks {
+function marksOf(content: Content, operands: readonly Token[], last: Marks): Marks {
+  const { bytes, resources } = content;
   const names = operands.filter(({ kind }) => kind === 'name').map((one) => nameOf(bytes, one));
   const list =
     names.length === 2 && operands.length === 2 && resources.isDictionary()
@@ -372,9 +400,19 @@ function marksOf({ bytes, resources }: Content, operands: readonly Token[], last
       : undefined;
   const has = (key: string) =>
     names.slice(1).includes(key) || (list?.isDictionary() === true && !list.get(key).isNull());
+  const at = operands.findIndex(
+    (token) => token.kind === 'name' && nameOf(bytes, token) === 'ActualText',
+  );
+  const [key, value] = [operands[at], operands[at + 1]];
+  const label: Label | undefined =
+    at > 0 && key !== undefined && value !== undefined
+      ? { content, start: key.start, end: value.end }
+      : undefined;
   return {
     isTagged: last.isTagged || has('MCID'),
     isLabelled: last.isLabelled || has('ActualText'),
+    labels: label === undefined ? last.labels : [...last.labels, label],
+    hasFarLabel: last.hasFarLabel || (label === undefined && has('ActualText')),
   };
 }
 
