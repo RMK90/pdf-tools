@@ -61,6 +61,8 @@ export function usePagesTab({
   );
   return {
     column: isBeside && list,
+    // The strip says what to do. What the text tab asks for would be wrong here.
+    first: { step: 'first.reorder', isNeeded: false },
     problem: isRefused && isLast ? t('pages.keepOne') : undefined,
     options: (
       <>

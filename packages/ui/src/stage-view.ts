@@ -10,6 +10,8 @@ export interface StageSetup {
   readonly pages: PagesState;
   /** Holds the stage and the options. */
   readonly root: RefObject<HTMLDivElement | null>;
+  /** Whether its tab is open. A tool of its own always is. */
+  readonly isOpen?: boolean;
   /** The key of the chosen thing. One at a time, whichever part it belongs to. */
   readonly selected: number | undefined;
   readonly onSelect: (key: number | undefined) => void;

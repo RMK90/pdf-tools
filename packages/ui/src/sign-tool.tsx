@@ -1,9 +1,10 @@
 import { longDate } from '@pdf-tools/i18n/words';
 import type { RemoteContent } from '@pdf-tools/pdf-core';
 import type { ComponentChildren } from 'preact';
-import { useEffect, useId, useRef, useState } from 'preact/hooks';
+import { useId, useRef, useState } from 'preact/hooks';
 import { Chips } from './chips.tsx';
 import { Picture } from './picture.tsx';
+import { useFocusPlaced } from './focus-placed.ts';
 import { inkContent, smoothStroke, type Point } from './ink.ts';
 import type { StampInput, Thumbnail, ToolModel } from './model.ts';
 import { PageStage } from './page-stage.tsx';
@@ -127,7 +128,9 @@ interface SigningSetup extends StageSetup, Pick<Props, 'state' | 'onChange'> {}
 
 /** What a signature is made with, in the parts that the tool shows apart from each other. */
 interface SigningView extends StageView {
-  /** The way to make one, with its colour and its field. */
+  /** The way to make one, and its colour. */
+  readonly choosing: ComponentChildren;
+  /** Where it is drawn, typed or chosen. */
   readonly making: ComponentChildren;
   readonly dating: ComponentChildren;
   /** What was made, to be placed again. */
@@ -141,6 +144,7 @@ export function useSigning({
   root,
   selected,
   onSelect: setSelected,
+  isOpen,
   positionOf,
   say: setSaid,
   state,
@@ -158,22 +162,7 @@ export function useSigning({
   const file = model.state.files[0]?.key;
   const shape = seenPage(pages, page);
 
-  /**
-   * The focus goes to what has just been put on the page, so that arrows move it at once. Not when
-   * people went on to something else while it was drawn: what they type would be lost.
-   */
-  const focusNext = useRef<{ readonly key: number; readonly from: Element | null }>(undefined);
-  useEffect(() => {
-    if (focusNext.current === undefined) return;
-    const { key, from } = focusNext.current;
-    const item = root.current?.querySelector<HTMLElement>(`[data-placed="${String(key)}"]`);
-    // The effect of an earlier render can still run before the page shows it. Then the next one does this.
-    if (!item) return;
-    focusNext.current = undefined;
-    const now = document.activeElement;
-    if (now !== from && now !== document.body && now !== null) return;
-    item.focus();
-  });
+  const focusPlaced = useFocusPlaced(root, isOpen);
 
   const put = ({ id: madeId, size, kind }: Made, from = document.activeElement) => {
     if (shape === undefined) return;
@@ -187,7 +176,7 @@ export function useSigning({
       return changePlaced(current, [...current.placed, one]);
     });
     setSelected(key);
-    focusNext.current = { key, from };
+    focusPlaced(key, from);
     setSaid(t('sign.placed', { page: positionOf(page) + 1 }));
   };
   const make = async (kind: Made['kind'], content: RemoteContent) => {
@@ -282,7 +271,7 @@ export function useSigning({
     const number = alike.findIndex((candidate) => candidate.id === madeId) + 1;
     return t(one?.kind === 'date' ? 'sign.dateNumber' : 'sign.number', { number });
   };
-  const making = (
+  const choosing = (
     <>
       <Chips
         label={t('sign.how')}
@@ -299,6 +288,10 @@ export function useSigning({
         value={colour}
         onChange={setColour}
       />
+    </>
+  );
+  const making = (
+    <>
       {way === 'draw' && (
         <DrawPad
           strokes={strokes}
@@ -363,9 +356,10 @@ export function useSigning({
     </ul>
   );
   return {
-    ...{ making, dating, again },
+    ...{ choosing, making, dating, again },
     options: (
       <>
+        <div class="sign-choices">{choosing}</div>
         {making}
         {dating}
         {again}
@@ -435,7 +429,7 @@ export function SignTool({ model, pages, state, onChange }: Props) {
   const [said, setSaid] = useState('');
   const { page } = state;
   const shape = pages.shapes[page];
-  const { making, dating, again, things, tools, problem, first } = useSigning({
+  const { choosing, making, dating, again, things, tools, problem, first } = useSigning({
     ...{ model, pages, root, selected, state, onChange },
     onSelect: setSelected,
     positionOf: (at) => at,
@@ -444,7 +438,12 @@ export function SignTool({ model, pages, state, onChange }: Props) {
   return (
     <Workspace
       root={root}
-      first={making}
+      first={
+        <>
+          {choosing}
+          {making}
+        </>
+      }
       side={
         <>
           {dating}

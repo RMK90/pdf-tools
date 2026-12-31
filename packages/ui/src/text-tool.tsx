@@ -2,6 +2,7 @@ import { marks, type FormInfo } from '@pdf-tools/pdf-core';
 import { longDate, type MessageKey } from '@pdf-tools/i18n/words';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Chips } from './chips.tsx';
+import { useFocusPlaced } from './focus-placed.ts';
 import { HistoryTools, letterOf, useUndoKeys, type HistoryEdit } from './history-tools.tsx';
 import type { Thumbnail, ToolModel } from './model.ts';
 import { NumberInput } from './number-input.tsx';
@@ -78,6 +79,7 @@ export function useTexts({
   root,
   selected,
   onSelect: setSelected,
+  isOpen,
   positionOf,
   say: setSaid,
   state,
@@ -101,18 +103,7 @@ export function useTexts({
   const shape = seenPage(pages, page);
   const { drawn, failed } = usePictures(model, state, draft?.key, pages, onChange);
 
-  const focusNext = useRef<number>(undefined);
-  useEffect(() => {
-    if (focusNext.current === undefined) return;
-    const item = root.current?.querySelector<HTMLElement>(
-      `[data-placed="${String(focusNext.current)}"]`,
-    );
-    if (item === null || item === undefined) return;
-    focusNext.current = undefined;
-    // Not when people went on to something else meanwhile.
-    if (document.activeElement === document.body || document.activeElement === null) item.focus();
-    else if (root.current?.contains(document.activeElement) === true) item.focus();
-  });
+  const focusPlaced = useFocusPlaced(root, isOpen);
 
   const extentOf = (item: TextItem) => drawn.get(pictureOf(item).name)?.extent;
   /** Only for what lies on the page that is open. */
@@ -151,7 +142,7 @@ export function useTexts({
         : item;
     onChange((before) => change(before, upsert(before.items, made)));
     setSelected(key);
-    focusNext.current = key;
+    focusPlaced(key);
     setSaid(t('sign.placed', { page: positionOf(page) + 1 }));
   };
   const addInTheMiddle = () => {
@@ -186,7 +177,7 @@ export function useTexts({
     settle();
     if (draft.text.trim() === '') return;
     setSelected(draft.key);
-    if (goesToItem) focusNext.current = draft.key;
+    if (goesToItem) focusPlaced(draft.key);
   };
   const open = (key: number) => {
     const item = items.find((one) => one.key === key);

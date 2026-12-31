@@ -61,6 +61,7 @@ export function editorMode(
     };
     /** The state of a part, and the way to change it. */
     const part = <Name extends PartName>(name: Name) => ({
+      isOpen: tab === name,
       state: { ...state.parts[name], page },
       onChange: (by: (before: PartStates[Name]) => PartStates[Name]) => {
         onState((now) => changePart(now, name, by));
