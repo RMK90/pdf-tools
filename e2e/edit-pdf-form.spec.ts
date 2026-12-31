@@ -270,11 +270,14 @@ test('one undo goes back through fields, text and pages, and shows where', async
   await ui.field('name').press('End');
   await page.keyboard.type(' Ahmad');
   await clickPage(ui, [0.3, 0.6]);
+  await expect(ui.typing).toBeFocused();
   await page.keyboard.insertText('Hello');
   await page.keyboard.press('Escape');
+  await expect(ui.placed).toHaveCount(1);
   await tick(ui.field('size'));
   await openPages(frame);
   await press(ui.button(ui.t('pages.later')));
+  await expect(ui.at).toHaveText('Page 3 of 3');
 
   await press(ui.undo);
   await press(ui.undo);
