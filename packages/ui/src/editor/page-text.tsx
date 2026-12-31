@@ -19,6 +19,8 @@ interface Props {
   readonly page: number;
   readonly shape: TurnedPage;
   readonly isOpen: boolean;
+  /** Of the page on the screen, in pixels for each point. */
+  readonly scale: number;
   readonly found: Found | undefined;
   /** Its name, or undefined for one that leads to a page that was deleted. */
   readonly linkName: (to: PageGoal | { readonly address: string }) => string | undefined;
@@ -29,15 +31,15 @@ interface Props {
  * The words of a page, unseen over its picture, for the browser to select and copy and for screen
  * readers, with what was found and the links (docs/tools/edit-pdf-reader.md).
  */
-export function PageText({ reads, page, shape, isOpen, found, linkName, onLink }: Props) {
+export function PageText({ reads, page, shape, isOpen, scale, found, linkName, onLink }: Props) {
   const read = useRead(reads, page);
   /** As it was before any turn here. The whole layer is turned with the page. */
   const own = pageOf({}, shape);
   const { width, height } = own;
   // The same elements for the same words, so that scrolling and searching leave them alone.
   const words = useMemo(
-    () => read && <Words words={read.words} page={{ width, height }} seenWidth={shape.width} />,
-    [read, width, height, shape.width],
+    () => read && <Words words={read.words} page={{ width, height }} />,
+    [read, width, height],
   );
   const query = found?.query ?? '';
   const ranges = useMemo(
@@ -48,7 +50,12 @@ export function PageText({ reads, page, shape, isOpen, found, linkName, onLink }
   return (
     <div class="turned page-text" data-under="" style={turnedStyle(shape.by, shape)}>
       <Marks {...{ read, ranges, page: own }} now={found?.now} />
-      {words}
+      <div
+        class="page-words"
+        style={{ inlineSize: px(width), blockSize: px(height), scale: String(scale) }}
+      >
+        {words}
+      </div>
       {read.links.map(({ box, to }, at) => {
         const name = linkName(to);
         return (
@@ -104,18 +111,19 @@ function Marks({
   );
 }
 
-/** Each word as wide as it is on the page, with the space after it, so that a selection has no gaps. */
+/**
+ * Each word as wide as it is on the page, with the space after it, so that a selection has no gaps. A point is
+ * a pixel here, and the layer around them is as large as the page is seen. So letters never get so small that
+ * a browser makes them larger again, and a change of the size leaves the words alone.
+ */
 function Words({
   words,
   page: { width, height },
-  seenWidth,
 }: {
   readonly words: readonly PlacedWord[];
   readonly page: PageShape;
-  /** Of the page as it is turned now, which is what the sizes of letters are shares of. */
-  readonly seenWidth: number;
 }) {
-  const elements = useRef<HTMLDivElement>(null);
+  const first = useRef<HTMLSpanElement>(null);
   const placed = words.map((word, at) => {
     const next = words[at + 1];
     const isLast = next?.line !== word.line;
@@ -128,47 +136,47 @@ function Words({
       ...(isUpright ? { length: down, size: across } : { length: across, size: down }),
       isUpright,
       // Lines that run down begin at the top right.
-      inline: isUpright ? top / height : left / width,
-      block: isUpright ? 1 - right / width : top / height,
+      inline: isUpright ? top : left,
+      block: isUpright ? width - right : top,
     };
   });
   // The browser alone knows which letters it draws these with, and how wide they are. All are measured
   // before any is changed, so that it arranges them once.
   useLayoutEffect(() => {
-    const spans = Array.from(elements.current?.children ?? []) as HTMLElement[];
+    const spans = Array.from(first.current?.parentElement?.children ?? []) as HTMLElement[];
     const scales = spans.map((span, at) => {
-      const { length = 0, size = 1, isUpright = false } = placed[at] ?? {};
-      const { fontSize, width, height } = getComputedStyle(span);
+      const { length = 0, isUpright = false } = placed[at] ?? {};
+      const { width, height } = getComputedStyle(span);
       const natural = parseFloat(isUpright ? height : width);
-      return natural > 0 ? ((length / size) * parseFloat(fontSize)) / natural : 1;
+      return natural > 0 ? length / natural : 1;
     });
     for (const [at, span] of spans.entries()) {
       const { isUpright = false } = placed[at] ?? {};
       span.style.transform = `${isUpright ? 'scaleY' : 'scaleX'}(${String(scales[at])})`;
     }
-  }, [words, width, height, seenWidth]);
+  }, [words, width, height]);
   return (
-    <div ref={elements} class="page-words">
+    <>
       {placed.map(({ text, size, isUpright, inline, block }, at) => (
         <span
           key={at}
+          ref={at === 0 ? first : null}
           data-word={at}
           data-upright={isUpright || undefined}
           style={{
-            insetInlineStart: percent(inline),
-            insetBlockStart: percent(block),
-            // Not "cqi", which follows the direction of the word itself.
-            fontSize: `${String((size / seenWidth) * 100)}cqw`,
+            insetInlineStart: px(inline),
+            insetBlockStart: px(block),
+            fontSize: px(size),
           }}
         >
           {text}
         </span>
       ))}
-    </div>
+    </>
   );
 }
 
-const percent = (share: number) => `${String(share * 100)}%`;
+const px = (points: number) => `${String(points)}px`;
 
 /** Up to the next word, if that is where the line goes on. */
 function reaching({ text, box }: PlacedWord, next: PlacedWord | undefined): Box {

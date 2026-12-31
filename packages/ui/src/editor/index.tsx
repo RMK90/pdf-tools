@@ -237,12 +237,12 @@ export function editorMode(
               setSelected(undefined);
               onState((now) => openPage(now, to));
             }}
-            layer={(at, shape, isOpen) => (
+            layer={(at, shape, isOpen, scale) => (
               <PlacedItems
                 page={shape}
                 under={
                   <PageText
-                    {...{ page: at, shape, isOpen }}
+                    {...{ page: at, shape, isOpen, scale }}
                     reads={reader.reads}
                     found={reader.foundOn(at)}
                     linkName={reader.linkName}
