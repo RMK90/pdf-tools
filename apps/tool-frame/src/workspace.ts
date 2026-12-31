@@ -990,13 +990,20 @@ export class Workspace implements ToolModel {
     const entry = this.#state.files[file];
     if (entry?.state.type !== 'ready') return undefined;
     try {
-      const from = file === 0 ? this.#added?.sourceOf(page) : undefined;
-      const { key, file: chosen, first } = from ?? { ...entry, first: 0 };
-      const id = await this.#idOf(key, chosen);
-      return await this.#engineSession().engine.renderPage(id, page - first, { fit });
+      const { id, at } =
+        file === 0
+          ? await this.#placeOf(entry, page)
+          : { id: await this.#idOf(entry.key, entry.file), at: page };
+      return await this.#engineSession().engine.renderPage(id, at, { fit });
     } catch {
       return undefined;
     }
+  }
+
+  /** The document that a page of the first file is in, which can be one that was added, and its number there. */
+  async #placeOf(entry: FileEntry, page: number): Promise<{ id: DocumentId; at: number }> {
+    const { key, file, first } = this.#added?.sourceOf(page) ?? { ...entry, first: 0 };
+    return { id: await this.#idOf(key, file), at: page - first };
   }
 
   drawResult(page: number, fit: number, part = 0): Promise<Thumbnail | undefined> {

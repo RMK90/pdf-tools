@@ -418,3 +418,6 @@
   accent-color: var(--color-accent);
   cursor: pointer;
 }
+.page-panel .password {
+  max-inline-size: 28rem;
+}

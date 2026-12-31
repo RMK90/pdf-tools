@@ -186,7 +186,7 @@ export function usePagesTab({
             </div>
           )}
         </div>
-        <p class="hint">{t('first.reorder')}</p>
+        {shown === undefined && <p class="hint">{t('first.reorder')}</p>}
         {!isBeside && list}
       </>
     ),
