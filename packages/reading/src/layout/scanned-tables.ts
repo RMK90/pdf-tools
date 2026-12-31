@@ -1,5 +1,6 @@
 import type { Cluster } from '../clusters.ts';
 import type { Box } from '../letter.ts';
+import type { RecognisedPage } from '../recognised.ts';
 import { isFigure, medianOf, textOf } from './figures.ts';
 import {
   clustersIn,
@@ -11,37 +12,48 @@ import {
   type GridTable,
 } from './grids.ts';
 import { isInk } from './lines.ts';
+import { withoutLeaders } from './leaders.ts';
+import { withFiguresOfColumns } from './misread-figures.ts';
 import { refined } from './refine.ts';
+import { tablesInColumns } from './scanned-columns.ts';
 import { rowsOf } from './spaces.ts';
 import { linedTables } from './table-lines.ts';
-import { withWordsBesideLines } from './words-by-lines.ts';
+import { withoutLooseDashes, withWordsBesideLines } from './words-by-lines.ts';
 
 /**
- * Tables on pages that were read from pictures, by the lines that are drawn there (docs/tools/scan-to-excel.md).
+ * Tables on pages that were read from pictures, by the lines that are drawn there, and those without lines that
+ * stand in one of two columns of text (docs/tools/scan-to-excel.md).
  * What it finds stands before what the words alone show. In doubt there is no table.
  */
 export const scannedTables = {
-  /** The page with the words as they stand beside its lines. */
-  prepared: withWordsBesideLines,
-  tablesIn: (rules: readonly Box[], clusters: readonly Cluster[]): GridTable[] =>
-    outermost(
-      linedTables(rules, clusters).flatMap(({ rules: own }) =>
-        gridsOf(own).flatMap((grid) => {
-          const table = tableIn(grid, clustersIn(grid.box, clusters), new Map(), ANY);
-          if (table === undefined) return [];
-          const whole = withWrappedNames(
-            withoutEmptyColumns(
-              withSignsJoined(withLinesInRows(withRowsByFigures(refined(table))), own),
-            ),
-          );
-          const isTable =
-            hasRowsOfFigures(whole) || (areWordsInBoxes(table) && !areLinesOfText(table, whole));
-          return isTable ? [whole] : [];
-        }),
-      ),
-    ),
+  /** The page with its words as they stand in a table: without what lines, specks and dots were read as. */
+  prepared: (page: RecognisedPage): RecognisedPage =>
+    withFiguresOfColumns(withoutLeaders(withoutLooseDashes(withWordsBesideLines(page)))),
+  tablesIn(rules: readonly Box[], clusters: readonly Cluster[]): GridTable[] {
+    const lined = tablesByLines(rules, clusters);
+    const taken = new Set(lined.flatMap(({ cells }) => cells.flatMap((cell) => cell.clusters)));
+    return [...lined, ...tablesInColumns(clusters.filter((one) => !taken.has(one)))];
+  },
 };
 export type ScannedTables = typeof scannedTables;
+
+const tablesByLines = (rules: readonly Box[], clusters: readonly Cluster[]): GridTable[] =>
+  outermost(
+    linedTables(rules, clusters).flatMap(({ rules: own }) =>
+      gridsOf(own).flatMap((grid) => {
+        const table = tableIn(grid, clustersIn(grid.box, clusters), new Map(), ANY);
+        if (table === undefined) return [];
+        const whole = withWrappedNames(
+          withoutEmptyColumns(
+            withSignsJoined(withLinesInRows(withRowsByFigures(refined(table))), own),
+          ),
+        );
+        const isTable =
+          hasRowsOfFigures(whole) || (areWordsInBoxes(table) && !areLinesOfText(table, whole));
+        return isTable ? [whole] : [];
+      }),
+    ),
+  );
 
 const inkIn = ({ clusters }: GridCell) => clusters.filter(isInk);
 const isFilled = (cell: GridCell) => cell.clusters.some(isInk);

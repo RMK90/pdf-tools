@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width" />
+  <title>Tables in 13 Arabic scans</title>
+  <style>
+    body {
+      font:
+        16px/1.5 'Segoe UI',
+        Tahoma,
+        sans-serif;
+      margin: 0;
+      background: #f4f4f6;
+      color: #1b1b22;
+    }
+    header {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 9;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 24px;
+      background: #fff;
+      border-block-end: 1px solid #bbb;
+    }
+    header p {
+      margin: 0;
+      flex: 1 1 420px;
+    }
+    button,
+    input[type='text'] {
+      font: inherit;
+      padding: 4px 14px;
+      border: 1px solid #777;
+      border-radius: 6px;
+      background: #fff;
+    }
+    button {
+      cursor: pointer;
+    }
+    :focus-visible {
+      outline: 3px solid #1d6fb8;
+    }
+    section {
+      margin: 24px;
+      padding: 18px;
+      background: #fff;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      scroll-margin-block-start: 90px;
+    }
+    h2 {
+      margin: 0 0 10px;
+      font-size: 19px;
+    }
+    .pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 1000px) {
+      .pair {
+        grid-template-columns: 1fr;
+      }
+    }
+    .pair > div {
+      overflow: auto;
+      max-height: 80vh;
+      border: 1px solid #ccc;
+    }
+    .pair img {
+      display: block;
+      width: 100%;
+    }
+    .pair img.large {
+      width: auto;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+    }
+    td {
+      padding: 0;
+      border: 1px solid #aaa;
+    }
+    td button {
+      display: block;
+      width: 100%;
+      min-height: 34px;
+      min-width: 40px;
+      border: 0;
+      border-radius: 0;
+      text-align: start;
+      white-space: pre-wrap;
+    }
+    td[data-mark='right'] button {
+      background: #d9f0de;
+    }
+    td[data-mark='wrong'] button {
+      background: #f6c9c5;
+      text-decoration: underline;
+    }
+    .marks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      align-items: center;
+      margin-block-start: 12px;
+    }
+    .marks input[type='text'] {
+      flex: 1 1 260px;
+    }
+    button[aria-pressed='true'] {
+      background: #2d6a4f;
+      color: #fff;
+    }
+    .missed {
+      color: #a3271f;
+      font-weight: 600;
+    }
+  </style>
+  <header>
+    <p>
+      <b>Left: the scan. Right: what came out in Excel.</b> An empty cell in which something is
+      missing is wrong. Click a cell once if it is right, twice if it is wrong, three times to clear
+      it. Your marks stay in this browser.
+    </p>
+    <span id="count" role="status"></span>
+    <button id="copy">Copy the result</button>
+    <button id="save">Save it as a file</button>
+  </header>
+  <main></main>
+  <script>
+    const tables = /*TABLES*/ [];
+    const KEY = 'scan-tables-check';
+    const state = JSON.parse(localStorage.getItem(KEY) || '{}');
+    for (const { id } of tables)
+      state[id] ??= {
+        cells: {},
+        whole: false,
+        rowsMissing: false,
+        columnsMissing: false,
+        note: '',
+      };
+    const make = (tag, props = {}, ...inside) => {
+      const own = Object.assign(document.createElement(tag), props);
+      own.append(...inside);
+      return own;
+    };
+    const filled = (table) =>
+      (table.rows ?? []).flatMap((row, at) =>
+        row.flatMap((text, nth) => (text === '' ? [] : [at + ',' + nth])),
+      );
+    /** An empty cell counts once it is marked: something is missing in it. */
+    const keysOf = (table) => [
+      ...new Set([...filled(table), ...Object.keys(state[table.id].cells)]),
+    ];
+    const marksOf = (table) => {
+      const { cells } = state[table.id];
+      const own = keysOf(table).map((key) => cells[key]);
+      const count = (mark) => own.filter((one) => one === mark).length;
+      return { all: own.length, right: count('right'), wrong: count('wrong') };
+    };
+    const keep = () => {
+      localStorage.setItem(KEY, JSON.stringify(state));
+      const all = tables.filter(({ rows }) => rows).map(marksOf);
+      const sum = (name) => all.reduce((total, one) => total + one[name], 0);
+      const whole = tables.filter(({ id, rows }) => rows && state[id].whole).length;
+      document.querySelector('#count').textContent =
+        `Cells: ${sum('right')} right, ${sum('wrong')} wrong, ${sum('all') - sum('right') - sum('wrong')} open. ` +
+        `Tables: ${whole} of ${all.length} wholly right.`;
+    };
+    const next = { undefined: 'right', right: 'wrong' };
+    const main = document.querySelector('main');
+    for (const table of tables) {
+      const own = state[table.id];
+      const section = make('section', { id: table.id });
+      const counted = `Claude counted ${table.counted} on this page, and ${table.found} came out.${
+        table.isEither
+          ? ' Numbered names in two columns: as a table or as text, both are right.'
+          : ''
+      }`;
+      const title = make('h2', {}, `${table.name}, page ${table.page}`);
+      const image = make('img', {
+        src: `tables-pictures/${table.id}.jpg`,
+        loading: 'lazy',
+        alt: 'The scan',
+      });
+      const larger = make('button', {
+        textContent: 'Larger picture',
+        onclick: () => {
+          const isLarge = image.classList.toggle('large');
+          larger.setAttribute('aria-pressed', String(isLarge));
+        },
+      });
+      const marks = make('div', { className: 'marks' });
+      const cells = [];
+      const show = () => {
+        for (const { key, cell } of cells) cell.dataset.mark = own.cells[key] ?? '';
+        for (const [name, button] of Object.entries(buttons))
+          button.setAttribute('aria-pressed', String(own[name]));
+        keep();
+      };
+      const buttons = {};
+      const flag = (name, textContent, then = () => {}) => {
+        buttons[name] = make('button', {
+          textContent,
+          onclick: () => {
+            own[name] = !own[name];
+            then();
+            show();
+          },
+        });
+        return buttons[name];
+      };
+      const right = make('div');
+      if (table.rows) {
+        const body = make('table', { dir: table.isRtl ? 'rtl' : 'ltr' });
+        for (const [at, row] of table.rows.entries()) {
+          const line = make('tr');
+          for (const [nth, text] of row.entries()) {
+            const cell = make('td');
+            const key = `${at},${nth}`;
+            const button = make('button', {
+              textContent: text,
+              dir: 'auto',
+              onclick: () => {
+                const mark = next[own.cells[key]];
+                if (mark) own.cells[key] = mark;
+                else delete own.cells[key];
+                own.whole = false;
+                show();
+              },
+            });
+            cell.append(button);
+            cells.push({ key, cell });
+            line.append(cell);
+          }
+          body.append(line);
+        }
+        right.append(body);
+        marks.append(
+          flag('whole', 'Whole table right', () => {
+            if (!own.whole) return;
+            own.cells = Object.fromEntries(filled(table).map((key) => [key, 'right']));
+            own.rowsMissing = own.columnsMissing = false;
+          }),
+          flag('rowsMissing', 'Rows missing'),
+          flag('columnsMissing', 'Columns missing'),
+        );
+      } else
+        right.append(
+          make('p', { className: 'missed', textContent: `A table was not found. ${counted}` }),
+        );
+      const note = make('input', {
+        type: 'text',
+        value: own.note,
+        placeholder: 'Remark',
+        dir: 'auto',
+      });
+      note.setAttribute('aria-label', 'Remark');
+      note.oninput = () => {
+        own.note = note.value;
+        keep();
+      };
+      marks.append(larger, note);
+      section.append(
+        title,
+        make('p', { textContent: counted }),
+        make('div', { className: 'pair' }, make('div', {}, image), right),
+        marks,
+      );
+      main.append(section);
+      show();
+    }
+    const result = () =>
+      JSON.stringify(
+        tables.map((table) => {
+          const { id, name, page, counted, found, rows } = table;
+          const own = state[id];
+          const wrong = keysOf(table)
+            .filter((key) => own.cells[key] === 'wrong')
+            .map((key) => {
+              const [at, nth] = key.split(',').map(Number);
+              return { row: at + 1, column: nth + 1, text: rows[at][nth] };
+            });
+          const { whole, rowsMissing, columnsMissing, note } = own;
+          const kind = rows ? 'table' : 'page with a table that was not found';
+          const about = {
+            id,
+            name,
+            page,
+            kind,
+            counted,
+            found,
+            whole,
+            rowsMissing,
+            columnsMissing,
+          };
+          return { ...about, cells: marksOf(table), wrong, note };
+        }),
+        null,
+        1,
+      );
+    document.querySelector('#copy').onclick = ({ target }) =>
+      navigator.clipboard.writeText(result()).then(() => {
+        target.textContent = 'Copied';
+      });
+    document.querySelector('#save').onclick = () => {
+      const href = URL.createObjectURL(new Blob([result()], { type: 'application/json' }));
+      make('a', { href, download: 'tables-check.json' }).click();
+    };
+  </script>
+</html>

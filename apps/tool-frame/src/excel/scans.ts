@@ -1,5 +1,5 @@
 import type { DocumentId, RemoteEngine } from '@pdf-tools/pdf-core';
-import type { RecognisedPage } from '@pdf-tools/reading';
+import { hasLostPoint, type RecognisedPage } from '@pdf-tools/reading';
 import { readFirst, type Loaded } from '../scan/read-first.ts';
 
 type Rest =
@@ -24,12 +24,17 @@ export function readsOnce(loaded: Loaded) {
 /** Of 0 to 1. Below it, the recogniser says itself that it may be wrong. */
 const DOUBT = 0.3;
 
-/** The pages with a number that the recogniser was quite unsure of. Others can be wrong as well. */
+/**
+ * The pages with a number that the recogniser was quite unsure of, or that seems to have lost its point. Others
+ * can be wrong as well.
+ */
 export const doubtfulNumbers = (pages: readonly RecognisedPage[]): readonly number[] =>
   pages
-    .filter(({ lines }) =>
-      lines.some(({ words }) =>
-        words.some(({ text, confidence }) => /\p{Nd}/u.test(text) && confidence < DOUBT),
-      ),
+    .filter(
+      (page) =>
+        page.lines.some(({ words }) =>
+          words.some(({ text, confidence }) => /\p{Nd}/u.test(text) && confidence < DOUBT),
+        ) ||
+        (__SCAN_TABLES__ && hasLostPoint(page)),
     )
     .map(({ page }) => page);
