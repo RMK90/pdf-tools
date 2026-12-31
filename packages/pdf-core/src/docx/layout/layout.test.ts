@@ -1365,6 +1365,17 @@ describe('lines', () => {
     expect(fit).toBeLessThan(100);
     expect(((width - 0.2) * fit * 1.01) / 100).toBeLessThan(width);
     expect(fitOf([text], { ...room, width: wide(5) + 0.2, lines: 2 }, fonts)).toBe(100);
+    // Not in a font that is only known from the file: there they come out narrower.
+    const own = { ...arabic, font: 0 };
+    const widths = new Map(Array.from('كلمة', (letter) => [letter, 0.4]));
+    const simple = new Fonts(
+      documentOf([page(0, [{ ...ar.says(), runs: [own] }])], {
+        fonts: new Map([[0, facts('SimplifiedArabic', 0.4, { widths })]]),
+      }),
+    );
+    expect(simple.of(own).name).toBe('Simplified Arabic');
+    const most = 5 * simple.widthOf(own, 'كلمة') + 4 * simple.widthOf(own, ' ') + 0.2;
+    expect(fitOf([own], { ...room, width: most, lines: 2, ends: [25] }, simple)).toBe(100);
   });
 
   test('letters stand closer where a line would get longer than its room', () => {

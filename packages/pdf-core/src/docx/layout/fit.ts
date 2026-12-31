@@ -19,7 +19,7 @@ interface Room {
 
 /** Widths are measured, and Word rounds: so much is left over. */
 const SPARE = 1.0005;
-/** Words in Arabic letters are up to so much wider in Word than their font says (measured). */
+/** Words in Arabic letters are up to so much wider in Word than its fonts say (measured). */
 const SPARE_ARABIC = 1.012;
 /** In hundredths. Closer or wider than this, letters look like others. */
 const [CLOSEST, WIDEST] = [86, 108];
@@ -61,7 +61,7 @@ export function fitOf(runs: readonly Run[], room: Room, fonts: Fonts): number {
   // Most texts have one scale, and need no second count of their words.
   const scales = new Set(runs.map((run) => fonts.of(run).scale));
   const [areAlike, scale] = [scales.size === 1, [...scales][0] ?? 100];
-  const isArabic = runs.some(isArabicRun);
+  const isArabic = runs.some((run) => isArabicRun(run) && fonts.isInWord(run));
   for (const fit of TRIES) {
     const wrongWith = (spare: number) =>
       areAlike

@@ -192,6 +192,11 @@ export class Fonts {
     return (widthIn(name, styleOf(run), text) * run.size * scaleOf(scale, fit)) / 100;
   }
 
+  /** Whether its widths are those of the font in Word, and not the ones that the file says. */
+  isInWord(run: Run): boolean {
+    return widthsOf.has(this.of(run).name);
+  }
+
   #keyOf(run: Run): string {
     const script = ARABIC.test(run.text) ? 'letters' : isArabicRun(run) ? 'digits' : 'latin';
     const isSign = OWN_SIGNS.test(run.text);
