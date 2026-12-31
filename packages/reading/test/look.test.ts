@@ -696,6 +696,24 @@ describe('tags', () => {
     expect(outsideOf(table)).toEqual([]);
   });
 
+  // Everything after it stood below it in Word, and the table went on to another page.
+  test('a row that the tags name before the ones above it stands where the page has it', () => {
+    const cells = [300, 330, 360].map((top) => [line('kkkk', top), line('llll mmmm', top, 200)]);
+    const row = (own: (readonly StyledLetter[])[] = []) =>
+      tag('TR', ...own.map((letters) => tag('TD', place(letters))));
+    const tags = tag(
+      'Document',
+      tag('Table', ...[cells[2], cells[0], cells[1]].map((own) => row(own))),
+    );
+    const [table] = only(blocksOf(read(page(cells.flat(2), [], { tags }))), 'table');
+    const tops = table?.rows.map(([cell]) => {
+      const [text] = cell?.blocks ?? [];
+      return text?.kind === 'paragraph' ? Math.round(text.layout?.box[1] ?? 0) : undefined;
+    });
+    expect(tops).toEqual(tops?.toSorted((one = 0, other = 0) => one - other));
+    expect(tops).toHaveLength(3);
+  });
+
   test('a row whose cells are tagged in no order has them where they stand', () => {
     const row = (at: number) =>
       [0, 150, 300].map((left) => [line(`${String(left)}x`, 200 + at * 20, left)]);
