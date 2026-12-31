@@ -73,6 +73,15 @@ Built in S42 for a Word file that looks like its PDF. `documentBlocks` gives it 
 - A shade below a photo is no shade of the text on the photo.
 - The scan behind a text layer that nobody sees is not given as a picture behind the text.
 
+Since S44:
+
+- **Words under a large letter are a line of their own**, as "(Rev. March 2024)" under "W-9" (`page.ts`, `onTheirLine`). A small number goes to the line of the letter beside it, and the first of these words did, too. The numbers of a formula stand far apart, and still go to theirs. This one also holds without the layout.
+- **What stands in one row of the page is one line** (`one-row.ts`), with tabs, and not one paragraph below the other.
+- **A bar behind the first words of a line is drawn**, as behind "Part I" of Form W-9. A bar behind all of a text is its shade. Such bars do not count among the 150 lines above which a page is taken for a map, whose lines are left out.
+- **One row that the tags name before those above it** goes to its place on the page. A table that goes down the page several times side by side stays as tagged.
+- **How high a single line is** follows from the texts of its size with several lines. Fewer than three of these count only if they are set as usual (up to 1.3 times the size).
+- **The letters of a formula** have numbers above FFFF. Word writes only the lower half into a PDF, four times for each letter, which says a letter of Korean. In a font for formulas (`Math` in its name) each is itself again, and once.
+
 ### Drawings
 
 Charts, logos and boxes to tick are drawn with lines and shapes. Word has no such thing in a text, so since S43 each is **drawn as a picture at its place**, with holes where nothing is drawn. The rules are in `drawn.ts` (`drawingsOn`), and the looking and the drawing in `packages/pdf-core/src/blocks/` (`as-drawn.ts`, `drawings.ts`).
