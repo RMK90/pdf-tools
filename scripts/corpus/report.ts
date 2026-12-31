@@ -28,6 +28,7 @@ export const operationNames = [
   'fillForm',
   'flatten',
   'crop',
+  'turn',
   'properties',
   'repair',
 ] as const;

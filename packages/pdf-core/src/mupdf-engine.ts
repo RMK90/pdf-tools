@@ -19,6 +19,7 @@ import { compressPdf, compressToSize, type Input } from './compress/index.ts';
 import { assemblePdf, mergePdfs } from './merge/index.ts';
 import { addPicture } from './pictures/index.ts';
 import { contentBoxes, cropPages } from './crop.ts';
+import { turnPages } from './turn.ts';
 import { readProperties, writeProperties } from './properties.ts';
 import { lookAgain, type Left } from './look-again/index.ts';
 import { fillForm, flattenPages, readForm } from './forms/index.ts';
@@ -349,6 +350,17 @@ export function createMupdfEngine(parts: Partial<EngineParts> = {}): Engine {
       changed(id, (copy) => {
         cropPages(copy, crops);
       }),
+    turn: (id, turns) => {
+      if (!changedCopies.has(id)) {
+        return changed(id, (copy) => {
+          turnPages(copy, turns);
+        });
+      }
+      return guard(() => {
+        turnPages(get(id), turns);
+        return id;
+      });
+    },
     contentBoxes: (id, pages, onProgress) => guard(() => contentBoxes(get(id), pages, onProgress)),
     properties: (id) => guard(() => readProperties(get(id))),
     setProperties: (id, properties) =>

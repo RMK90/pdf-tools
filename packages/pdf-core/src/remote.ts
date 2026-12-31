@@ -144,6 +144,7 @@ export function connectEngine(port: Port): RemoteEngine {
     fillForm: call('fillForm'),
     flatten: call('flatten'),
     crop: call('crop'),
+    turn: call('turn'),
     contentBoxes: call('contentBoxes'),
     properties: call('properties'),
     setProperties: call('setProperties'),

@@ -68,6 +68,7 @@ export interface EngineSession {
   end(): void;
 }
 export type { PageCrop, SeenBox } from './crop.ts';
+export type { PageTurn } from './turn.ts';
 export type { Left, Promised, Trace } from './look-again/index.ts';
 export type { SizedParts } from './parts-by-size.ts';
 export type { DocumentProperties } from './properties.ts';

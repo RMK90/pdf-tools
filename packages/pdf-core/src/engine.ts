@@ -1,4 +1,5 @@
 import type { PageCrop, SeenBox } from './crop.ts';
+import type { PageTurn } from './turn.ts';
 import type { CleanCopy, Inspected, InspectedPages, Thing } from './inspect/things.ts';
 import type { Left, Promised } from './look-again/index.ts';
 import type { DocumentProperties } from './properties.ts';
@@ -398,6 +399,11 @@ export interface Engine {
   readonly flatten: (id: DocumentId, settings: FlattenSettings) => DocumentId;
   /** A copy whose pages show only a part. What lies outside is hidden, not deleted. */
   readonly crop: (id: DocumentId, crops: readonly PageCrop[]) => DocumentId;
+  /**
+   * A copy with some pages turned, which keeps all the rest. A copy that another call has made here is turned
+   * itself, so that no further one is open.
+   */
+  readonly turn: (id: DocumentId, turns: readonly PageTurn[]) => DocumentId;
   /** For each page the box around everything that is not paper. Undefined for empty pages. */
   readonly contentBoxes: (
     id: DocumentId,

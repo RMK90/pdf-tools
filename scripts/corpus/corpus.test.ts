@@ -185,6 +185,7 @@ describe('with files', () => {
         'fillForm',
         'flatten',
         'crop',
+        'turn',
         'properties',
         'repair',
       ];
