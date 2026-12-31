@@ -1,5 +1,5 @@
 import type { Box, PageGoal, PlacedWord } from '@pdf-tools/pdf-core';
-import { useMemo } from 'preact/hooks';
+import { useLayoutEffect, useMemo, useRef } from 'preact/hooks';
 import { placeStyle } from '../page-stage.tsx';
 import type { PageShape } from '../pages.ts';
 import { turnedStyle } from '../picture.tsx';
@@ -104,15 +104,6 @@ function Marks({
   );
 }
 
-let ruler: CanvasRenderingContext2D | null | undefined;
-/** How wide the browser writes it, in multiples of the size of its letters. */
-function widthOf(text: string): number {
-  ruler ??= document.createElement('canvas').getContext('2d');
-  if (!ruler) return text.length / 2;
-  ruler.font = '100px sans-serif';
-  return ruler.measureText(text).width / 100;
-}
-
 /** Each word as wide as it is on the page, with the space after it, so that a selection has no gaps. */
 function Words({
   words,
@@ -124,36 +115,56 @@ function Words({
   /** Of the page as it is turned now, which is what the sizes of letters are shares of. */
   readonly seenWidth: number;
 }) {
+  const elements = useRef<HTMLDivElement>(null);
+  const placed = words.map((word, at) => {
+    const next = words[at + 1];
+    const isLast = next?.line !== word.line;
+    const [left, top, right, bottom] = reaching(word, isLast ? undefined : next);
+    const [across, down] = [right - left, bottom - top];
+    // Text that runs up or down the page.
+    const isUpright = word.text.length > 1 && down > across * 2;
+    return {
+      text: isLast ? `${word.text}\n` : `${word.text} `,
+      ...(isUpright ? { length: down, size: across } : { length: across, size: down }),
+      isUpright,
+      // Lines that run down begin at the top right.
+      inline: isUpright ? top / height : left / width,
+      block: isUpright ? 1 - right / width : top / height,
+    };
+  });
+  // The browser alone knows which letters it draws these with, and how wide they are. All are measured
+  // before any is changed, so that it arranges them once.
+  useLayoutEffect(() => {
+    const spans = Array.from(elements.current?.children ?? []) as HTMLElement[];
+    const scales = spans.map((span, at) => {
+      const { length = 0, size = 1, isUpright = false } = placed[at] ?? {};
+      const { fontSize, width, height } = getComputedStyle(span);
+      const natural = parseFloat(isUpright ? height : width);
+      return natural > 0 ? ((length / size) * parseFloat(fontSize)) / natural : 1;
+    });
+    for (const [at, span] of spans.entries()) {
+      const { isUpright = false } = placed[at] ?? {};
+      span.style.transform = `${isUpright ? 'scaleY' : 'scaleX'}(${String(scales[at])})`;
+    }
+  }, [words, width, height, seenWidth]);
   return (
-    <>
-      {words.map((word, at) => {
-        const next = words[at + 1];
-        const isLast = next?.line !== word.line;
-        const text = isLast ? `${word.text}\n` : `${word.text} `;
-        const [left, top, right, bottom] = reaching(word, isLast ? undefined : next);
-        const [across, down] = [right - left, bottom - top];
-        // Text that runs up or down the page.
-        const isUpright = word.text.length > 1 && down > across * 2;
-        const [length, size] = isUpright ? [down, across] : [across, down];
-        const scale = length / Math.max(widthOf(isLast ? word.text : text) * size, 0.01);
-        return (
-          <span
-            key={at}
-            data-word={at}
-            data-upright={isUpright || undefined}
-            style={{
-              // Lines that run down begin at the top right.
-              insetInlineStart: percent(isUpright ? top / height : left / width),
-              insetBlockStart: percent(isUpright ? 1 - right / width : top / height),
-              fontSize: `${String((size / seenWidth) * 100)}cqi`,
-              transform: isUpright ? `scaleY(${String(scale)})` : `scaleX(${String(scale)})`,
-            }}
-          >
-            {text}
-          </span>
-        );
-      })}
-    </>
+    <div ref={elements} class="page-words">
+      {placed.map(({ text, size, isUpright, inline, block }, at) => (
+        <span
+          key={at}
+          data-word={at}
+          data-upright={isUpright || undefined}
+          style={{
+            insetInlineStart: percent(inline),
+            insetBlockStart: percent(block),
+            // Not "cqi", which follows the direction of the word itself.
+            fontSize: `${String((size / seenWidth) * 100)}cqw`,
+          }}
+        >
+          {text}
+        </span>
+      ))}
+    </div>
   );
 }
 
