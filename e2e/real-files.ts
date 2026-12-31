@@ -70,7 +70,7 @@ async function twoVersions(folder: string): Promise<string[]> {
   const pdf = open(before);
   pdf.deletePage(40);
   const after = `${folder}/after.pdf`;
-  writeFileSync(after, pdf.saveToBuffer().asUint8Array());
+  writeFileSync(after, pdf.saveToBuffer('').asUint8Array());
   return [before, after];
 }
 
