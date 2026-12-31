@@ -125,7 +125,9 @@ export function useLines(setup: Setup): LinesView {
     switch (answer?.outcome) {
       case 'missing':
         return says('lineMissing', {
-          letters: new Intl.ListFormat(locale).format(answer.letters.map(isolate)),
+          letters: new Intl.ListFormat(locale, { type: 'disjunction' }).format(
+            answer.letters.map(isolate),
+          ),
         });
       case 'too-long':
         return says('lineLong');

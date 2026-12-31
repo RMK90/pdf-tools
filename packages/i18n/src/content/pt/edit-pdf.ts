@@ -90,7 +90,7 @@ export const editPdf: LocalContent = {
       lineKeep: 'Manter a linha antiga',
       lineUnfinished: 'Termine primeiro a linha aberta ou mantenha a antiga.',
       lineMissing:
-        'A fonte deste PDF não tem {letters}. Escreva de outro jeito ou mantenha a linha antiga.',
+        'A fonte desta linha não tem {letters}. Escreva de outro jeito ou mantenha a linha antiga.',
       lineLong: 'A parte sublinhada não cabe aqui. Encurte ou mantenha a linha antiga.',
       lineFont: 'Esta linha não pode ser alterada, porque não foi possível conferir o resultado.',
       lineScript: 'Só é possível mudar linhas em letras latinas, gregas ou cirílicas.',

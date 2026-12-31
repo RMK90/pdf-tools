@@ -91,7 +91,7 @@ export const editPdf: LocalContent = {
       lineKeep: 'Alte Zeile behalten',
       lineUnfinished: 'Schließen Sie zuerst die offene Zeile ab, oder behalten Sie die alte.',
       lineMissing:
-        'Die Schrift in dieser PDF enthält kein {letters}. Schreiben Sie es anders, oder behalten Sie die alte Zeile.',
+        'Die Schrift dieser Zeile enthält kein {letters}. Schreiben Sie es anders, oder behalten Sie die alte Zeile.',
       lineLong:
         'Für den unterstrichenen Teil ist hier kein Platz. Kürzen Sie ihn, oder behalten Sie die alte Zeile.',
       lineFont: 'Diese Zeile lässt sich nicht ändern, weil sich das Ergebnis nicht prüfen lässt.',

@@ -90,7 +90,7 @@ export const editPdf: LocalContent = {
       lineKeep: "Garder l'ancienne ligne",
       lineUnfinished: "Terminez d'abord la ligne ouverte, ou gardez l'ancienne.",
       lineMissing:
-        "La police de ce PDF ne contient pas {letters}. Écrivez-le autrement ou gardez l'ancienne ligne.",
+        "La police de cette ligne ne contient pas {letters}. Écrivez-le autrement ou gardez l'ancienne ligne.",
       lineLong:
         "La partie soulignée ne tient pas ici. Raccourcissez-la ou gardez l'ancienne ligne.",
       lineFont: "Cette ligne ne peut pas être modifiée, car le résultat n'a pas pu être vérifié.",

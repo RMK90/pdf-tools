@@ -406,6 +406,12 @@
   [data-editor] .first-step[data-needed='false'] {
     display: none;
   }
+  /* It leaves its room to the note. */
+  [data-editor]
+    .stage-box:not(:has(> .first-step:not([data-needed='false'])))
+    > :is(.editor-note, [role='alert']) {
+    grid-column: 1 / -1;
+  }
 }
 @media (width >= 64rem) {
   .tool[data-fills]:has(> [data-editor]) {

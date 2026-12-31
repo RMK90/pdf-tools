@@ -89,7 +89,7 @@ export const editPdf: LocalContent = {
       lineKeep: 'Tieni la riga vecchia',
       lineUnfinished: 'Prima completa la riga aperta, oppure tieni quella vecchia.',
       lineMissing:
-        'Il font di questo PDF non ha {letters}. Scrivilo in un altro modo o tieni la riga vecchia.',
+        'Il font di questa riga non ha {letters}. Scrivilo in un altro modo o tieni la riga vecchia.',
       lineLong: 'La parte sottolineata non ci sta. Accorciala o tieni la riga vecchia.',
       lineFont:
         'Questa riga non si può cambiare, perché non è stato possibile controllare il risultato.',
