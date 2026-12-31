@@ -5,10 +5,7 @@ import { isSameLook, lookOf } from './check.ts';
 
 const pageWith = (...texts: string[]) => {
   const runs = texts.map((text, nth) => ({ text, x: 80, y: 700 - nth * 100 }));
-  const document = mupdf.Document.openDocument(officePdf([{ runs }], 'writer'), 'application/pdf');
-  const pdf = document.asPDF();
-  if (pdf === null) throw new Error('Not a PDF');
-  return pdf.loadPage(0);
+  return new mupdf.PDFDocument(officePdf([{ runs }], 'writer')).loadPage(0);
 };
 /** The first line, in shares of a page of 842 points. */
 const line = { x: 0, y: 0.1, width: 1, height: 0.1 };
