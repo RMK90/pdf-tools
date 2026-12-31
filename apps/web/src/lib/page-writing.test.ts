@@ -63,6 +63,8 @@ const plain = (text: string) =>
       .replace(/\u064B\u0627$|\u0627\u064B$/, '')
       .replace(/[\u064B-\u0652]/g, '')
       .replace(/^(?:و|ب|ل)?ال(?=\p{L}{3})/u, '')
+      // "un'immagine" is two words, in Italian and in French.
+      .replace(/^\p{L}{1,4}['’](?=\p{L}{3})/u, '')
       .replace(/(?<=\p{L}{3})(?:s|ing)$/u, ''),
   );
 

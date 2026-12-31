@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { createTranslator, toolContent } from '@pdf-tools/i18n';
 import { groupTools } from '@pdf-tools/tools';
 import { sizesFromTheLeft } from '../packages/ui/src/photo-size-text.ts';
@@ -119,6 +119,50 @@ test('each language loads one font of its own, and English only for headings', a
   expect(await fonts('/en/')).toEqual(english);
   expect(await fonts('/ar/')).toEqual(arabic);
 });
+
+/** The tallest area of the list of tools that stands empty beside something else, in rows of a tool. */
+const tallestGap = (page: Page) =>
+  page.locator('#tools').evaluate((tools) => {
+    const seen = '[data-group-panel] > div, [data-tool-card], [data-ad-slot]';
+    const boxes = [...tools.querySelectorAll<HTMLElement>(seen)]
+      .map((one) => one.getBoundingClientRect())
+      .filter(({ height }) => height > 0)
+      .toSorted((a, b) => a.top - b.top);
+    const { left, width, bottom } = tools.getBoundingClientRect();
+    const rows = [...tools.querySelectorAll<HTMLElement>('[data-tool-card]')]
+      .map((row) => row.offsetHeight)
+      .filter((height) => height > 0)
+      .toSorted((a, b) => a - b);
+    const gaps = [0.1, 0.4, 0.6, 0.9].flatMap((part) => {
+      const x = left + part * width;
+      const here = boxes.filter((box) => box.left <= x && box.right >= x);
+      return here.map((box, at) => (here[at + 1]?.top ?? bottom) - box.bottom);
+    });
+    return Math.max(...gaps) / (rows[Math.floor(rows.length / 2)] ?? 1);
+  });
+
+for (const { path } of pages.filter(({ id }) => id === 'home')) {
+  test(`${path} has no tall empty area beside a group, however many tools it has`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const panels = page.locator('[data-group-panel]');
+    for (const width of [768, 1024, 1280, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(await tallestGap(page), `at ${String(width)}`).toBeLessThan(2);
+      for (const panel of await panels.all()) {
+        const setAll = (hidden: boolean) =>
+          panel.locator('[data-tool-card]').evaluateAll((rows, isHidden) => {
+            for (const row of rows.slice(1)) (row as HTMLElement).hidden = isHidden;
+          }, hidden);
+        await setAll(true);
+        const group = (await panel.getAttribute('data-group')) ?? '';
+        expect(await tallestGap(page), `one tool in ${group}`).toBeLessThan(2);
+        await setAll(false);
+      }
+    }
+  });
+}
 
 for (const home of homes) {
   const t = createTranslator(home.locale);

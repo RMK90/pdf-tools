@@ -28,9 +28,9 @@ const inPixels = (width: number, height: number): PageContent => {
   return {
     title: `Redimensionar imagen a ${size} píxeles online gratis`,
     h1: `Redimensionar una imagen a ${size} píxeles`,
-    intro: `Obtén una imagen de ${String(width)} píxeles de ancho y ${String(height)} de alto exactos. Muéstrala entera con espacio alrededor, o llena la medida y corta los lados.`,
+    intro: `Obtén una imagen de ${String(width)} píxeles de ancho y ${String(height)} de alto exactos. Muéstrala entera con espacio alrededor, o rellena la medida y recorta los lados.`,
     howTo: [
-      'Si la forma no coincide, muestra la imagen entera o llena la medida.',
+      'Si la forma no coincide, muestra la imagen entera o recorta los lados.',
       'Haz clic en Redimensionar imagen, compara y descarga.',
     ],
     ...ownText(`${String(width)}x${String(height)}`),
@@ -58,7 +58,7 @@ export const resizeImage: LocalContent = {
       {
         question: '¿Cómo puedo cambiar el tamaño de una imagen a los píxeles que me piden?',
         answer:
-          'Abre el candado y escribe el ancho y el alto. Si la forma no coincide, “Mostrar la imagen entera” añade espacio blanco alrededor y “Llenar la medida” corta los lados.',
+          'Abre el candado y escribe el ancho y el alto. Si la forma no coincide, “Mostrar la imagen entera” añade espacio blanco alrededor y “Rellenar y recortar” quita los lados.',
       },
       {
         question: '¿Puedo comprimir una imagen a cualquier tamaño?',
@@ -99,7 +99,7 @@ export const resizeImage: LocalContent = {
       kilobytes: { label: 'Tamaño máximo (KB)' },
       fit: {
         label: 'Si la forma no coincide',
-        choices: { fit: 'Mostrar la imagen entera', crop: 'Llenar la medida' },
+        choices: { fit: 'Mostrar la imagen entera', crop: 'Rellenar y recortar' },
         hints: { fit: 'Añade espacio alrededor.', crop: 'Corta los lados.' },
       },
       format: {

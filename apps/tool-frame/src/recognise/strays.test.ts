@@ -36,6 +36,18 @@ test('the number of a note among them goes to its line', () => {
   expect(textOf(lines)[1]).toBe(VERSE.replace('عبدُ اللهِ وعبدُ', 'عبدُ (٦) اللهِ وعبدُ'));
 });
 
+test('the sure number of a note does not vouch for the marks beside it', () => {
+  const stray = line(150, '(١):99 ::6 ١:93 ل:26', { ...marks, from: 700 });
+  const lines = withoutStrays([first, stray, second, third]);
+  expect(lines).toHaveLength(3);
+  expect(textOf(lines)[1]).toBe(VERSE.replace('بها عبدُ', 'بها (١) عبدُ'));
+});
+
+test('the number of a note by itself stays a line', () => {
+  const lines = [first, line(150, '(١):99', { ...marks, from: 700 }), second, third];
+  expect(withoutStrays(lines)).toEqual(lines);
+});
+
 test.each([
   ['a page number', line(340, '١٧:40', { from: 550 })],
   ['one word at the end of a paragraph', line(340, 'نقص:35')],

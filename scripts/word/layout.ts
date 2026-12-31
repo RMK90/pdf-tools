@@ -42,6 +42,7 @@ import {
  * With "--against", a Word file that is the same to the byte as in the earlier run is not opened again: its
  * PDF and its figures are taken from there. What was seen on the pages of the sources stays in
  * "<temp>/pdf-tools-layout" until the code that looks at them changes. "--fresh" does without both.
+ * "--processes=4" takes less of the computer than the usual 8.
  */
 const files = process.env.PUBLIC_FILES ?? path.resolve(import.meta.dirname, '../../public-files');
 const flag = (name: string) =>
@@ -171,7 +172,11 @@ async function each<T>(step: string, sources: readonly Source[], folder: string)
       else all.push(result);
     }
   };
-  const most = Math.min(8, availableParallelism() / 2, (freemem() / 1024 ** 3 - 4) / 1);
+  const most = Math.min(
+    Number(flag('processes') ?? 8),
+    availableParallelism() / 2,
+    (freemem() / 1024 ** 3 - 4) / 1,
+  );
   await Promise.all(Array.from({ length: Math.max(1, Math.floor(most)) }, work));
   return all;
 }

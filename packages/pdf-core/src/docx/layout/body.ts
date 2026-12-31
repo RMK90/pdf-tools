@@ -1,5 +1,6 @@
 import type { Block, Box, DocumentBlocks, Paragraph } from '@pdf-tools/reading';
 import { alone, arrange } from './arrange.ts';
+import { withoutCharts } from './chart.ts';
 import { pageMark } from '../write/flow.ts';
 import { mark, twips } from '../write/xml.ts';
 import type { UsedPicture } from './drawings.ts';
@@ -40,8 +41,8 @@ export interface Body {
   readonly hasEven: boolean;
 }
 
-/** Of a page whose end nothing marks: so much is left free below the text. */
-const EDGE = 8;
+/** Of a page whose end nothing marks: so much is left free at its edge. Every line of Word is a little off. */
+const EDGE = 2;
 /** Closer to the text than this, a header that comes out a little higher would move it. */
 const LINE = 14;
 /**
@@ -96,7 +97,8 @@ export function bodyOf(document: DocumentBlocks, shared: Shared): Body {
     const atEdges = [header, footer].flatMap((number) =>
       number === undefined ? [] : groundOf(document.furniture?.get(number)?.blocks ?? []),
     );
-    const ground: Ground = { boxes: [...inPage, ...atEdges] };
+    const bars = page.sections.flatMap((one) => barsOf(one.blocks));
+    const ground: Ground = { boxes: [...inPage, ...atEdges], bars };
     const next = all[at + 1];
     // What stands lower than the next part of the page begins would push that down.
     const below = next?.stretch.page.page === page.page ? next.stretch.top : undefined;
@@ -115,10 +117,12 @@ export function bodyOf(document: DocumentBlocks, shared: Shared): Body {
       const seen = places[column] ?? word;
       if (word === undefined || seen === undefined) continue;
       const frame: Frame = { left: word[0], right: word[2], from: seen[0], to: seen[2] };
+      const drawings = inPage.filter((box) => !isPaper(box, page));
+      const sides = [seen[0], seen[2]] as const;
       const { inFlow, apart } = arrange(
-        alone(own, [seen[0], seen[2]]),
-        page.height,
-        inPage.filter((box) => !isPaper(box, page)),
+        withoutCharts(alone(own, sides, page.height), drawings, sides),
+        [page.width, page.height],
+        drawings,
       );
       hanging += apartFrom(apart, frame, ground, shared, section.direction);
       const waiting = [...inFlow];
@@ -196,6 +200,15 @@ const groundOf = (blocks: readonly Block[]): Box[] =>
   blocks.flatMap((block) =>
     block.kind === 'picture' && block.stands === 'behind' ? [block.box] : [],
   );
+
+/** Lines so thick that letters can stand on them. */
+const barsOf = (blocks: readonly Block[]): Box[] =>
+  blocks.flatMap((block): Box[] => {
+    if (block.kind !== 'rule' || block.width <= THICK) return [];
+    const [left, top, right, bottom] = block.box;
+    return [[left, top - block.width / 2, right, bottom + block.width / 2]];
+  });
+const THICK = 6;
 
 /** Blocks come one column after the other. Each column is as long as its blocks lie in it. */
 function blocksByColumn(blocks: readonly Block[], places: readonly Box[]): Block[][] {

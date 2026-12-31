@@ -17,6 +17,7 @@ import {
 } from './lines.ts';
 import { around, boxOf, holds, isPicture, isTag, type Tag, type TagChild } from './parts.ts';
 import { withWholeLines } from './shared-lines.ts';
+import { isPlacedText } from './runs.ts';
 import { rowOf } from './text-tables.ts';
 import { hasText, pictureBlock, taggedTable, turnedGroups, type TaggedCell } from './tables.ts';
 import { rowsOf } from './spaces.ts';
@@ -296,7 +297,7 @@ export function fromTags(
       );
       const boxes = read.flat().flatMap(({ box }) => (box === undefined ? [] : [box]));
       if (boxes.length === 0) return [];
-      const block = taggedTable(read, isRtlPage, grids, rules);
+      const block = taggedTable(fromTheTop(read), isRtlPage, grids, rules);
       if (block !== undefined) return [{ kind: 'object', block, box: around(boxes) }];
       return read.flatMap((row): Draft[] => {
         const line = rowOf(
@@ -316,6 +317,30 @@ export function fromTags(
     missing: finder.rest(),
     turned: [...turned.keys()].filter((one) => !besides.has(one)),
   };
+}
+
+/**
+ * With the layout, rows stand as the page has them, one below the other. Some tags name a row before the ones
+ * above it, and all of those would stand below it.
+ */
+function fromTheTop(rows: readonly (readonly TaggedCell[])[]): readonly (readonly TaggedCell[])[] {
+  const cells = rows.flat();
+  if (cells.some(({ rowSpan }) => rowSpan > 1)) return rows;
+  if (!isPlacedText(cells.flatMap(({ lines }) => lines))) return rows;
+  const boxes = rows.map((row) => row.flatMap(({ box }) => (box === undefined ? [] : [box])));
+  // An empty row stays with the one before it.
+  let last: Box = [0, -Infinity, 0, -Infinity];
+  const placed = rows.map((row, at) => {
+    const own = boxes[at] ?? [];
+    if (own.length > 0) last = around(own);
+    return { row, box: last };
+  });
+  const isInOrder = (own: readonly { readonly box: Box }[]) =>
+    own.every(({ box }, at) => (own[at + 1]?.box[3] ?? Infinity) > box[1]);
+  const off = placed.findIndex(({ box }, at) => (placed[at + 1]?.box[3] ?? Infinity) <= box[1]);
+  // Only one of them: a table that goes down the page again, beside itself, is in the order of reading.
+  if (off < 0 || !isInOrder(placed.toSpliced(off, 1))) return rows;
+  return placed.toSorted((one, other) => one.box[1] - other.box[1]).map(({ row }) => row);
 }
 
 /** Of two lines of letters as large as each other: so far apart they are two, as a share of that size. */
