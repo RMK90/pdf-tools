@@ -16,17 +16,19 @@ import { seenPage } from '../turned.ts';
 import { isRearranged, isTurned } from '../unchanged.ts';
 import { EditorBar } from './bar.tsx';
 import { pageAfter } from './open-page.ts';
+import { useDrawing } from './draw/draw-tab.tsx';
 import { useFormTab } from './form-tab.tsx';
 import { usePagesTab } from './pages-tab.tsx';
 import { editorParts, hasWork, inputOf, type PartName, type PartStates } from './parts.ts';
 import { beginWith, changePart, openPage, pagesChanged, step, turnOf, type Turn } from './steps.ts';
 
 /** In the order of the bar. */
-const TABS = ['text', 'sign', 'pages', 'form'] as const satisfies readonly Turn[];
+const TABS = ['text', 'sign', 'draw', 'pages', 'form'] as const satisfies readonly Turn[];
 type Tab = (typeof TABS)[number];
 const LABELS: Record<Tab, string> = {
   text: 'tabText',
   sign: 'tabSign',
+  draw: 'tabDraw',
   pages: 'pages',
   form: 'tabForm',
 };
@@ -110,6 +112,7 @@ export function editorMode(
     };
     const text = useTexts({ ...common, ...part('text') });
     const sign = useSigning({ ...common, ...part('sign') });
+    const draw = useDrawing({ ...common, ...part('draw'), says });
     const { column, ...pagesView } = usePagesTab({
       ...{ model, pages, setup, page, keys: says('keys') },
       onOpen: open,
@@ -128,7 +131,7 @@ export function editorMode(
       },
       says: { how: says('formHow'), none: says('formNone'), keys: says('formKeys') },
     });
-    const views: Record<Tab, StageView> = { text, sign, pages: pagesView, form: fields };
+    const views: Record<Tab, StageView> = { text, sign, draw, pages: pagesView, form: fields };
 
     const undo = (edit: HistoryEdit) => {
       const turn = turnOf(state, edit);

@@ -9,11 +9,16 @@ export const editPdf: LocalContent = {
     intro:
       "Ajoutez du texte, signez, remplissez un formulaire et réorganisez les pages d'un PDF, puis enregistrez le tout dans un seul fichier.",
     howTo: [
-      'Cliquez sur la page ou dans un champ et tapez.',
+      'Cliquez sur la page ou dans un champ et tapez, ou dessinez sous « Dessin ».',
       'Signez sous « Signature », et déplacez, pivotez ou supprimez des pages sous « Pages ».',
       'Cliquez sur Enregistrer et téléchargez.',
     ],
     faq: [
+      {
+        question: 'Puis-je cacher des mots en dessinant dessus ?',
+        answer:
+          'Non. Les dessins, images et tampons sont posés sur la page, et les mots dessous peuvent encore être copiés. Pour les supprimer, utilisez « Caviarder un PDF ».',
+      },
       {
         question: 'Puis-je changer le texte déjà présent dans le PDF ?',
         answer:
@@ -23,11 +28,6 @@ export const editPdf: LocalContent = {
         question: "Que devient ce que j'ai ajouté si je déplace la page ?",
         answer:
           'Vos ajouts suivent la page et gardent leur place. Si vous pivotez la page, le texte tourne avec elle. Le texte ajouté ensuite est droit.',
-      },
-      {
-        question: 'Puis-je revenir en arrière ?',
-        answer:
-          "Oui. « Annuler » défait la dernière action et « Rétablir » la refait. Vous pouvez revenir jusqu'à 100 étapes en arrière.",
       },
       {
         question: 'Est-ce une signature électronique avec certificat ?',
@@ -45,7 +45,7 @@ export const editPdf: LocalContent = {
       "Les liens, les signets et les champs fonctionnent encore après un déplacement. Ceux d'une page supprimée partent avec elle.",
       "Si le PDF est protégé par un mot de passe, le nouveau fichier garde le même. Une signature avec certificat déjà présente n'est plus valable.",
       "Les champs de signature restent vides et les totaux d'un formulaire ne sont pas calculés. Saisissez-les vous-même.",
-      "Jusqu'à 500 textes et signes par fichier et 1 000 caractères par zone de texte.",
+      "Jusqu'à 500 textes et signes et 500 dessins par fichier, et 1 000 caractères par zone de texte ou note.",
     ],
   },
   name: 'Modifier un PDF',
@@ -60,6 +60,13 @@ export const editPdf: LocalContent = {
     'pivoter et supprimer des pages',
     'signer et modifier',
     'modifier pdf en ligne',
+    'dessiner sur un pdf',
+    'annoter un pdf',
+    'commenter',
+    'surligner',
+    'tampon',
+    'ajouter un qr code',
+    'ajouter une image à un pdf',
   ],
   labels: {
     start: 'Enregistrer',
@@ -80,6 +87,54 @@ export const editPdf: LocalContent = {
         "Ce PDF n'a pas de champs à remplir. Avec « Texte », vous pouvez écrire n'importe où sur la page.",
       formKeys: 'Dans un formulaire, Tab passe au champ suivant et Espace coche une case.',
       permanent: 'Figer les réponses',
+      // Drawing over the pages.
+      tabDraw: 'Dessin',
+      drawWith: 'Outil',
+      drawSelect: 'Sélection',
+      drawPen: 'Stylo',
+      drawLine: 'Ligne',
+      drawArrow: 'Flèche',
+      drawBox: 'Rectangle',
+      drawOval: 'Ovale',
+      drawNote: 'Note',
+      drawImage: 'Image',
+      drawStamp: 'Tampon',
+      drawCode: 'QR code',
+      drawWidth: 'Épaisseur',
+      drawThin: 'Fin',
+      drawMedium: 'Moyen',
+      drawThick: 'Épais',
+      drawFill: 'Remplissage',
+      drawNoFill: 'Aucun',
+      drawYellow: 'Jaune',
+      drawGreen: 'Vert',
+      drawBlue: 'Bleu',
+      drawPink: 'Rose',
+      drawPenHow: 'Dessinez sur la page à la souris, au stylet ou au doigt.',
+      drawShapeHow: 'Faites glisser sur la page pour dessiner.',
+      drawNoteHow: 'Choisissez un endroit sur la page et écrivez votre note.',
+      drawAddHow: 'Choisissez quoi ajouter, puis faites-le glisser à sa place.',
+      drawCodeHow: "Saisissez une adresse. Le téléphone l'ouvre en scannant le code.",
+      drawSelectHow: 'Sélectionnez un dessin pour le déplacer, le modifier ou le retirer.',
+      drawHides:
+        'Cela ne cache rien : les mots dessous peuvent encore être copiés. « Caviarder un PDF » les supprime.',
+      drawNoteText: 'Votre note',
+      drawNoteNamed: 'Note : {text}',
+      drawEmptyNote: 'Une note est vide. Écrivez-y quelque chose ou retirez-la.',
+      drawApproved: 'Approuvé',
+      drawPaid: 'Payé',
+      drawDraft: 'Brouillon',
+      drawToday: 'Date du jour',
+      drawOwnStamp: 'Image de votre tampon',
+      drawChooseImage: 'Choisir une image',
+      drawImageNumber: 'Image {number}',
+      drawLink: 'Adresse web ou e-mail',
+      drawAddCode: 'Ajouter le QR code',
+      drawNoLink: 'Saisissez une adresse web, comme example.com, ou une adresse e-mail.',
+      drawLongLink:
+        "Cette adresse est trop longue pour un QR code qu'un téléphone peut scanner. Utilisez-en une plus courte.",
+      drawTooMany:
+        "Un fichier peut contenir jusqu'à {count} dessins. Retirez-en un pour en ajouter un autre.",
     },
   },
   variants: {},

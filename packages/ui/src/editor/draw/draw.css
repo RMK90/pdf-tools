@@ -1,0 +1,74 @@
+/* Drawing on a page (docs/tools/edit-pdf-draw.md). The page is the same in every language, so nothing here mirrors. */
+.draw-layer {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  outline: none;
+  cursor: crosshair;
+  /* One finger draws, and two still make the page larger. */
+  touch-action: pinch-zoom;
+}
+.lines {
+  display: block;
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.lines > .lines-hold {
+  fill: none;
+  stroke: transparent;
+  cursor: move;
+}
+
+/* While something is drawn, only what was drawn last can be moved. All else is paper to draw on. */
+.stage:has(> .draw-layer) > .placed-layer {
+  z-index: 3;
+  pointer-events: none;
+}
+.stage:has(> .draw-layer) .placed[data-selected='true'] > :is(.placed-item, .placed-corner) {
+  pointer-events: auto;
+}
+
+.placed-drawing {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* What lies inside of a box, or between the lines of a drawing, can still be pressed. */
+.placed[data-hollow='true']:not([data-selected='true']) > .placed-item {
+  pointer-events: none;
+}
+.placed[data-hollow='true']:not([data-selected='true']) .lines-hold {
+  pointer-events: stroke;
+}
+.stage:has(> .draw-layer) .placed .lines-hold {
+  pointer-events: none;
+}
+.draw-still {
+  position: absolute;
+}
+.draw-still canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/* The words of a note, beside its sign, which is all that the page has room for. */
+.note-box {
+  --note-inline-size: 14rem;
+
+  position: absolute;
+  z-index: 4;
+  inline-size: min(var(--note-inline-size), 100%);
+}
+.note-box > textarea {
+  display: block;
+  inline-size: 100%;
+  resize: vertical;
+}
+.draw-says {
+  flex: 1 0 100%;
+}

@@ -260,6 +260,13 @@ export function placedAt<Kind extends NewDrawing>(item: Kind, around: Box): Kind
   return { ...item, box };
 }
 
+/** Without a fill there is no name of one, and only the line can be taken hold of. */
+export function refilled(item: Extract<Drawing, { kind: 'box' | 'oval' }>, fill?: Fill): Drawing {
+  const { fill: before, ...rest } = item;
+  if (before === fill) return item;
+  return fill === undefined ? rest : { ...rest, fill };
+}
+
 /** Of a square of a code, in points: about 0.4 mm, which a phone still tells apart on paper. */
 const LEAST_SQUARE = 1.1;
 const AROUND_CODE = 8;

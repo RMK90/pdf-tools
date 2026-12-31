@@ -9,11 +9,16 @@ export const editPdf: LocalContent = {
     intro:
       'Fügen Sie Text ein, unterschreiben Sie, füllen Sie Formulare aus und ordnen Sie die Seiten, und speichern Sie alles in einer Datei.',
     howTo: [
-      'Klicken Sie auf die Seite oder in ein Feld und schreiben Sie.',
+      'Klicken Sie auf die Seite und schreiben Sie, oder zeichnen Sie unter „Zeichnen“.',
       'Unterschreiben Sie unter „Unterschrift“. Unter „Seiten“ verschieben, drehen oder löschen Sie Seiten.',
       'Klicken Sie auf „Änderungen speichern“ und laden Sie das Ergebnis herunter.',
     ],
     faq: [
+      {
+        question: 'Kann ich Wörter verdecken, indem ich darüber zeichne?',
+        answer:
+          'Nein. Zeichnungen, Bilder und Stempel liegen über der Seite, und die Wörter darunter lassen sich weiter kopieren. „PDF schwärzen“ entfernt sie.',
+      },
       {
         question: 'Kann ich Text ändern, der schon in der PDF steht?',
         answer:
@@ -23,11 +28,6 @@ export const editPdf: LocalContent = {
         question: 'Was passiert mit meinem Text, wenn ich die Seite verschiebe?',
         answer:
           'Er wandert mit und bleibt an derselben Stelle. Drehen Sie die Seite, dreht er sich mit. Text, den Sie danach einfügen, steht gerade.',
-      },
-      {
-        question: 'Kann ich einen Schritt zurücknehmen?',
-        answer:
-          'Ja. „Rückgängig“ nimmt den letzten Schritt zurück, und „Wiederholen“ holt ihn wieder. Das geht bis zu 100 Schritte weit.',
       },
       {
         question: 'Ist das eine digitale Signatur?',
@@ -45,7 +45,7 @@ export const editPdf: LocalContent = {
       'Links, Lesezeichen und Felder funktionieren auch nach dem Verschieben. Die einer gelöschten Seite verschwinden mit ihr.',
       'Ist die PDF mit einem Passwort geschützt, gilt es auch für die neue Datei. Eine digitale Signatur in der Datei wird ungültig.',
       'Unterschriftsfelder bleiben leer, und Summen im Formular werden nicht berechnet. Tragen Sie sie selbst ein.',
-      'Höchstens 500 Texte und Zeichen je Datei und 1.000 Zeichen je Textfeld.',
+      'Höchstens 500 Texte und Zeichen und 500 Zeichnungen je Datei und 1.000 Zeichen je Textfeld oder Notiz.',
     ],
   },
   name: 'PDF bearbeiten',
@@ -60,6 +60,13 @@ export const editPdf: LocalContent = {
     'unterschreiben und bearbeiten',
     'pdf online bearbeiten',
     'aendern',
+    'in pdf zeichnen',
+    'kommentieren',
+    'markieren',
+    'notiz',
+    'stempel',
+    'qr-code einfügen',
+    'bild in pdf einfügen',
   ],
   labels: {
     start: 'Änderungen speichern',
@@ -81,6 +88,56 @@ export const editPdf: LocalContent = {
       formKeys:
         'Im Formular führt Tab zum nächsten Feld, und die Leertaste kreuzt ein Kästchen an.',
       permanent: 'Antworten fest einfügen',
+      // Drawing over the pages.
+      tabDraw: 'Zeichnen',
+      drawWith: 'Zeichnen mit',
+      drawSelect: 'Auswählen',
+      drawPen: 'Stift',
+      drawLine: 'Linie',
+      drawArrow: 'Pfeil',
+      drawBox: 'Rechteck',
+      drawOval: 'Ellipse',
+      drawNote: 'Notiz',
+      drawImage: 'Bild',
+      drawStamp: 'Stempel',
+      drawCode: 'QR-Code',
+      drawWidth: 'Stärke',
+      drawThin: 'Dünn',
+      drawMedium: 'Mittel',
+      drawThick: 'Dick',
+      drawFill: 'Füllung',
+      drawNoFill: 'Ohne',
+      drawYellow: 'Gelb',
+      drawGreen: 'Grün',
+      drawBlue: 'Blau',
+      drawPink: 'Rosa',
+      drawPenHow: 'Zeichnen Sie mit Maus, Stift oder Finger auf die Seite.',
+      drawShapeHow: 'Ziehen Sie über die Seite, um zu zeichnen.',
+      drawNoteHow: 'Wählen Sie eine Stelle auf der Seite und schreiben Sie Ihre Notiz.',
+      drawAddHow: 'Wählen Sie etwas aus und ziehen Sie es an seinen Platz.',
+      drawCodeHow: 'Geben Sie eine Adresse ein. Beim Scannen öffnet das Handy sie.',
+      drawSelectHow:
+        'Wählen Sie eine Zeichnung aus, um sie zu verschieben, zu ändern oder zu entfernen.',
+      drawHides:
+        'Das verdeckt nichts: Die Wörter darunter lassen sich weiter kopieren. „PDF schwärzen“ entfernt sie.',
+      drawNoteText: 'Ihre Notiz',
+      drawNoteNamed: 'Notiz: {text}',
+      drawEmptyNote: 'Eine Notiz ist leer. Schreiben Sie etwas hinein oder entfernen Sie sie.',
+      drawApproved: 'Genehmigt',
+      drawPaid: 'Bezahlt',
+      drawDraft: 'Entwurf',
+      drawToday: 'Heutiges Datum',
+      drawOwnStamp: 'Bild Ihres Stempels',
+      drawChooseImage: 'Bild auswählen',
+      drawImageNumber: 'Bild {number}',
+      drawLink: 'Web- oder E-Mail-Adresse',
+      drawAddCode: 'QR-Code einfügen',
+      drawNoLink:
+        'Geben Sie eine Webadresse ein, zum Beispiel example.com, oder eine E-Mail-Adresse.',
+      drawLongLink:
+        'Diese Adresse ist zu lang für einen QR-Code, den Handys scannen können. Verwenden Sie eine kürzere.',
+      drawTooMany:
+        'Eine Datei kann bis zu {count} Zeichnungen haben. Entfernen Sie eine, um eine neue einzufügen.',
     },
   },
   variants: {},
