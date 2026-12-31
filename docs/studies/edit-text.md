@@ -6,6 +6,8 @@ S44, 31 December 2026. "Edit PDF" makes people think of a wrong date or a misspe
 
 All figures are from public files: the 56 public files, 54 files in five languages, and the nine Arabic files, which are among the 56 but are also counted by themselves. The scripts are in `scripts/spikes/edit-text/`.
 
+**Since S45** its first step is a part of the editor: `docs/tools/edit-pdf-line.md`. The reader of font programs and the writer of lines moved to `packages/pdf-core/src/lines/`, and the trial uses them from there.
+
 ## Which fonts the text stands in
 
 `node scripts/spikes/edit-text/count.ts`, 45 seconds. Share of letters:

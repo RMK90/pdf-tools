@@ -3,11 +3,11 @@
 On staging (`stagingOnly`), steps 1 to 3 of `docs/studies/editor.md`. Code: `packages/ui/src/editor/` and
 `editor-mode.ts`, `apps/tool-frame/src/editor/`. Proof: `steps.test.ts`, `sign-part.test.ts`, `save.test.ts`, `save-form.test.ts`
 and `turned-pages.test.ts` beside the code, `e2e/edit-pdf.spec.ts`, `e2e/edit-pdf-sign-pages.spec.ts`, `e2e/edit-pdf-form.spec.ts`,
-and the tests for every page tool in `e2e/page-tools.spec.ts`.
+`e2e/edit-pdf-line.spec.ts`, and the tests for every page tool in `e2e/page-tools.spec.ts`.
 
 ## What it does
 
-- One file. Text, a tick, a cross, a dot or a date on any page, as in `add-text.md`. A signature that is drawn, typed or an
+- One file. Lines that are in the file already get other words (`edit-pdf-line.md`). Text, a tick, a cross, a dot or a date on any page, as in `add-text.md`. A signature that is drawn, typed or an
   image, as in `sign` (`signing.md`). Pages moved, turned and deleted (`pages.md`). Fields of a form, as in `fill-form` (`signing.md`).
 - The signature lives in the state of the open tool alone, as in `sign`. It is gone with the file.
 - What was added belongs to its page and goes with it when the page moves. "Page 2 of 8" above the page, and its two
@@ -55,7 +55,7 @@ What it adds, in this order. The types ask for most of it.
    `newKey()`, since all parts share one layer and one choice. `over` lies above them: a box that is typed in, or fields. `onBlank` is a
    click beside all things, and only the open tab gets it. `tools` are the buttons for the chosen thing.
 3. **Its place in the bar:** its name in `TABS` and `LABELS`, its view in `views` (`index.tsx`), its words in `says`.
-4. **Its part of the save:** `input` gives `stamps`, or `formValues` and `flattens`. The order is in `apps/tool-frame/src/editor/save.ts`.
+4. **Its part of the save:** `input` gives `lines`, `stamps`, or `formValues` and `flattens`. The order is in `apps/tool-frame/src/editor/save.ts`.
 
 Things of every tab are always on the page. Choosing one opens its tab.
 
@@ -91,12 +91,14 @@ Things of every tab are always on the page. Choosing one opens its tab.
 
 `save.ts`, one copy after the other, each only if it is needed:
 
-1. The answers in fields. With "Make answers permanent", every field becomes part of its page.
-2. What lies on the pages. Every page still has its place.
-3. If pages were turned and none has moved or gone, `turn` of the engine sets that.
-4. If a page has moved or was deleted, a new document is made of the pages of that copy, turned as they are.
+1. Changed lines, which are found by their place in the file as it was opened (`edit-pdf-line.md`).
+2. The answers in fields. With "Make answers permanent", every field becomes part of its page.
+3. What lies on the pages. Every page still has its place.
+4. If pages were turned and none has moved or gone, `turn` of the engine sets that.
+5. If a page has moved or was deleted, a new document is made of the pages of that copy, turned as they are.
+6. If lines were changed, the finished file is opened again and looked at. If they are not as they should be, there is no file, only the reason.
 
-The first of them that is needed makes a copy of the file, and the others up to the third go on in that copy.
+The first of them that is needed makes a copy of the file, and the others up to the fourth go on in that copy.
 What lies on a deleted page is not written into any copy, and a test looks for it, and for the page, in the saved bytes.
 
 - **Fields and answers go with their page** when it moves, and can still be filled in there. Those of a deleted page go with it, and a field that
@@ -118,7 +120,7 @@ To make it public, once the owner says so (P-006): take `stagingOnly` out of `pa
 
 ## Speed
 
-`pnpm bench:tools edit-pdf edit-pdf-signed edit-pdf-form edit-pdf-form-permanent`. Work in ms, alone on the computer (S44):
+`pnpm bench:tools edit-pdf edit-pdf-line edit-pdf-signed edit-pdf-form edit-pdf-form-permanent`. Work in ms, alone on the computer (S44):
 
 | Case | File | Chromium | Firefox | WebKit |
 | --- | --- | --- | --- | --- |
@@ -142,6 +144,7 @@ Memory of the engine for 200 MB, `node scripts/bench/tool-memory.ts <case> <empt
 | Case | MB |
 | --- | --- |
 | `edit-pdf`: a mark and a moved page | 729 |
+| `edit-pdf-line`: a changed line and a moved page (S45) | 738 |
 | `edit-pdf-signed`: a signature and a turned page | 526 |
 | `edit-pdf-form` | 735 |
 | `edit-pdf-form-permanent` | 745 |
