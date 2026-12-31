@@ -127,6 +127,45 @@ describe('places', () => {
     expect(says(drawing as unknown as Block, ...near)).not.toContain('West');
   });
 
+  // The lines of a chart look like a table. Its rows grew with the words in them, and pushed the page over.
+  test('a table over a drawing whose words lie across each other is words and lines', () => {
+    const drawing = { kind: 'picture', picture: 1, box: [80, 80, 300, 300], stands: 'behind' };
+    const word = (text: string, left: number, top: number) =>
+      at(en.says(text), top, {
+        ...{ box: [left, top, left + 30, top + 8], lineHeight: 8, indentStart: left - 100 },
+      });
+    const line = { width: 1, colour: '1f4f78', style: 'solid' as const };
+    const look = {
+      borders: { top: line, bottom: line, start: line, end: line },
+      padding: { top: 0, bottom: 0, start: 0, end: 0 },
+      vertical: 'top' as const,
+    };
+    const row = (top: number, name: string) => [
+      {
+        ...{ columnSpan: 1, rowSpan: 1, look },
+        blocks: [word(`${name} one`, 110, top), word(`${name} two`, 150, top + 4)],
+      },
+    ];
+    const chart = (rows: Table['rows']): Table => ({
+      ...{ kind: 'table', direction: 'ltr', columns: [1], headRows: 0, rows },
+      layout: { box: [100, 100, 250, 100 + rows.length * 20], rowHeights: rows.map(() => 20) },
+    });
+    const written = (...blocks: Block[]) =>
+      bodyOf(documentOf([page(0, blocks)], { pictures: new Map([[1, madePicture(4, 2)]]) }));
+    const behind = drawing as unknown as Block;
+    const xml = written(behind, chart([row(100, 'East'), row(120, 'West')]));
+    expect(xml).not.toContain('<w:tbl>');
+    // Each stands where the page has it, and the lines are drawn: three across, and two sides of two rows.
+    const boxes = [
+      ...xml.matchAll(/<wp:posOffset>(\d+)<.{1,900}?<w:txbxContent>.*?w:left="(\d+)"/g),
+    ].map(([, box, indent]) => Math.round(Number(box) / 12_700 + Number(indent) / 20));
+    expect(boxes).toEqual([110, 150, 110, 150]);
+    expect(xml.match(/prst="line"|<w:pBdr>/g)).toHaveLength(7);
+    // One such cell is a table with a note in it, and without a drawing it is no chart.
+    expect(written(behind, chart([row(100, 'East')]))).toContain('<w:tbl>');
+    expect(written(chart([row(100, 'East'), row(120, 'West')]))).toContain('<w:tbl>');
+  });
+
   test('of two pictures behind the text the one drawn first is written first', () => {
     const behind = (box: Box) => ({ kind: 'picture', picture: 1, box, stands: 'behind' }) as const;
     const xml = bodyOf(

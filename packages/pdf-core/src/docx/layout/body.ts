@@ -1,5 +1,6 @@
 import type { Block, Box, DocumentBlocks, Paragraph } from '@pdf-tools/reading';
 import { alone, arrange } from './arrange.ts';
+import { withoutCharts } from './chart.ts';
 import { pageMark } from '../write/flow.ts';
 import { mark, twips } from '../write/xml.ts';
 import type { UsedPicture } from './drawings.ts';
@@ -116,10 +117,12 @@ export function bodyOf(document: DocumentBlocks, shared: Shared): Body {
       const seen = places[column] ?? word;
       if (word === undefined || seen === undefined) continue;
       const frame: Frame = { left: word[0], right: word[2], from: seen[0], to: seen[2] };
+      const drawings = inPage.filter((box) => !isPaper(box, page));
+      const sides = [seen[0], seen[2]] as const;
       const { inFlow, apart } = arrange(
-        alone(own, [seen[0], seen[2]], page.height),
+        withoutCharts(alone(own, sides, page.height), drawings, sides),
         page.height,
-        inPage.filter((box) => !isPaper(box, page)),
+        drawings,
       );
       hanging += apartFrom(apart, frame, ground, shared, section.direction);
       const waiting = [...inFlow];
