@@ -194,6 +194,8 @@ const german: ScannedTable = {
     ['Januar', '204.50', '316.20'],
     ['Februar', '987.10', '285.75'],
     ['März', '450.00', '402.30'],
+    ['Gebühren', '118.40', '96.15'],
+    ['Zuschüsse', '720.00', '655.80'],
     ['Summe', '641.60', '1004.25'],
   ],
 };
@@ -213,7 +215,7 @@ for (const size of [WIDE, PHONE])
     await expect(ui.done).toBeFocused(READ);
     await expect(resultLink(frame)).toBeInViewport();
     const hint = frame.locator('[data-better=de]');
-    await expect(hint).toContainText(ui.scans('betterLanguage', { language: 'German' }));
+    await expect(hint).toContainText(ui.scans('betterLanguage', { language: isolate('German') }));
     expect(asked.filter((url) => url.startsWith('http'))).toEqual([]);
     await check(page, frame);
 
@@ -229,7 +231,8 @@ for (const size of [WIDE, PHONE])
     await expect(ui.done).toBeFocused(READ);
     await expect(hint).toHaveCount(0);
     const [sheet] = await sheetsIn(page, frame);
-    expect(heldBy(sheet)).toContain('März');
+    // English alone reads "Gebuhren".
+    expect(heldBy(sheet)).toContain('Gebühren');
   });
 
 test('an Arabic page says it too, from right to left', async ({ page }) => {

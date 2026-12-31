@@ -126,6 +126,8 @@ On the 13 pages of real scans that S41 looked at there are 4 tables: none was fo
 
 "Right" in the first row means that nothing is said. Files of one page alone do worse: it spoke wrongly on 1 of 141 pages in their own language, and on 1 of 122 that were read as another. The limits were set on these same files.
 
+**What the second language brings**: on 12 pages in five languages (Spanish, Portuguese, French, German, Italian), words with accents came out right 140 times of 566 with English alone, 520 with the language of the page as the second, 534 with it as the first of the two, and 558 with it alone. So it helps much, and not always: in a short German table "März" was still "Marz" with English before German, and right with German first. The order is that of `ScanLanguages`, which the public pages share, so it was left.
+
 ### For the owner
 
 `node scripts/public-files/scan-table-sheet.ts <folder with readings> <folder to write in>` makes `tables.html` and `tables-pictures`: each table that came out of the 13 Arabic scans beside its cells, to mark as right or wrong, and the pages where one was not found. In S45 that was 9 tables and 5 such pages. It opens from disk, asks for nothing and gives the marks as a file. Never commit it.
