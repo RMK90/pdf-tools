@@ -190,6 +190,18 @@ describe('a paragraph', () => {
     expect(runs.filter(({ rise }) => rise !== undefined)).toEqual([]);
   });
 
+  test('small words under a large one are a line of their own, though it reaches down to them', () => {
+    // "Form W-9" with "(Rev. March 2024)" under it: the baselines are at 253 and 262.4.
+    const letters = [
+      ...line('aaaa', 252, 0, false, { size: 7, baseline: 253 }),
+      ...line('W-9', 233, 28, false, { size: 24, baseline: 253 }),
+      ...line('(bbb. cccc dddd)', 257, 0, false, { size: 7, baseline: 262.4 }),
+    ];
+    const said = blocksOf(read(page([...letters, ...body(300)]))).map(textOfBlock);
+    expect(said.join('\n')).toContain('(bbb. cccc dddd)');
+    expect(said.join('\n')).toMatch(/^aaaaW-9|^aaaa W-9/);
+  });
+
   test('dots that lead to a number are a tab with a leader', () => {
     const blocks = blocksOf(read(page([...body(200), ...line('kkkk..............12', 270)])));
     const last = only(blocks, 'paragraph').at(-1);
@@ -216,6 +228,25 @@ describe('a paragraph', () => {
     expect(last !== undefined && 'layout' in last ? last.layout : {}).toMatchObject({
       fill: 'eeeecc',
     });
+  });
+
+  test('a bar behind the first words of a line is drawn there, and is no shade of the line', () => {
+    const letters = [
+      ...line('kkkk 1', 300, 4, false, { colour: 'ffffff' }),
+      ...line('llll mmmm nnnn oooo pppp', 300, 90),
+    ];
+    const bar = shade([0, 298, 70, 312], '000000');
+    const blocks = blocksOf(read(page([...body(200), ...letters, ...body(330)], [bar])));
+    expect(only(blocks, 'rule')).toEqual([
+      expect.objectContaining({ box: [0, 305, 70, 305], width: 14, colour: '000000' }),
+    ]);
+    const own = only(blocks, 'paragraph').find((one) => textOfBlock(one).includes('llll'));
+    expect(own?.layout?.fill).toBeUndefined();
+    // A bar behind all of its words is its shade.
+    const whole = blocksOf(
+      read(page([...body(200), ...letters, ...body(330)], [shade([0, 298, 400, 312], '000000')])),
+    );
+    expect(only(whole, 'rule')).toEqual([]);
   });
 
   test('a line between two of them is a rule, with its width and colour', () => {

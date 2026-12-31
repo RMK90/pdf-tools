@@ -96,7 +96,8 @@ export function bodyOf(document: DocumentBlocks, shared: Shared): Body {
     const atEdges = [header, footer].flatMap((number) =>
       number === undefined ? [] : groundOf(document.furniture?.get(number)?.blocks ?? []),
     );
-    const ground: Ground = { boxes: [...inPage, ...atEdges] };
+    const bars = page.sections.flatMap((one) => barsOf(one.blocks));
+    const ground: Ground = { boxes: [...inPage, ...atEdges], bars };
     const next = all[at + 1];
     // What stands lower than the next part of the page begins would push that down.
     const below = next?.stretch.page.page === page.page ? next.stretch.top : undefined;
@@ -196,6 +197,15 @@ const groundOf = (blocks: readonly Block[]): Box[] =>
   blocks.flatMap((block) =>
     block.kind === 'picture' && block.stands === 'behind' ? [block.box] : [],
   );
+
+/** Lines so thick that letters can stand on them. */
+const barsOf = (blocks: readonly Block[]): Box[] =>
+  blocks.flatMap((block): Box[] => {
+    if (block.kind !== 'rule' || block.width <= THICK) return [];
+    const [left, top, right, bottom] = block.box;
+    return [[left, top - block.width / 2, right, bottom + block.width / 2]];
+  });
+const THICK = 6;
 
 /** Blocks come one column after the other. Each column is as long as its blocks lie in it. */
 function blocksByColumn(blocks: readonly Block[], places: readonly Box[]): Block[][] {

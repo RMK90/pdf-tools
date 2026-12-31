@@ -240,6 +240,27 @@ describe('places', () => {
     expect(xml).not.toContain('<wp:inline');
   });
 
+  test('light letters on a bar stay light, and those beside it are as dark as they were', () => {
+    const bar: Rule = {
+      ...{ kind: 'rule', box: [72, 97, 110, 97], width: 16, colour: '000000' },
+    };
+    const words = en.says('Part');
+    const runs = (words.runs ?? []).flatMap((run) => [
+      { ...run, text: 'Part I ', colour: 'ffffff' },
+      { ...run, text: 'Certification' },
+    ]);
+    const colours = (...before: Block[]) =>
+      [
+        ...bodyOf(documentOf([page(0, [...before, at({ ...words, runs }, 90)])])).matchAll(
+          /<w:color w:val="(\w+)"/g,
+        ),
+      ].map(([, colour]) => colour);
+    expect(colours(bar)).toEqual(['ffffff']);
+    expect(colours()).toEqual([]);
+    // One that stands elsewhere on the page changes nothing.
+    expect(colours({ ...bar, box: [72, 297, 110, 297] })).toEqual([]);
+  });
+
   test('a line belongs to its column, and what comes after it may stand further left', () => {
     const columns: Box[] = [
       [72, 90, 280, 700],

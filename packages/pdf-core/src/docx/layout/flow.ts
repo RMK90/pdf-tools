@@ -62,6 +62,8 @@ type Item = ParagraphItem | XmlItem;
 /** Where text stands on a known ground, letters keep a light colour. */
 export interface Ground {
   readonly boxes: readonly Box[];
+  /** Thick lines. A few words of a text can stand on one. */
+  readonly bars?: readonly Box[];
 }
 
 /** The smallest line that Word draws as given, for a paragraph that is only there to hold something. */
@@ -297,7 +299,10 @@ export class Flow {
     const line = layout.lines === 1 ? lineWithTabs(given, room, fit, fonts) : undefined;
     const runs = line?.runs ?? brokenAt(given, lines.breaks);
     const hasGround =
-      layout.fill !== undefined || ground.boxes.some((box) => isOn(layout.box, box));
+      layout.fill !== undefined ||
+      ground.boxes.some((box) => isOn(layout.box, box)) ||
+      // Of such a text only the words on the bar are light: on the page nobody would see others.
+      (ground.bars ?? []).some((bar) => isAcross(layout.box, bar));
     const lookOf = (run: Run) => runLook(run, fonts, style, { hasGround, fit });
     const key = (run: Run) =>
       [JSON.stringify(lookOf(run)), run.isUnderlined, run.field, run.rise].join(' ');
@@ -615,6 +620,11 @@ function isOn([left, top, right, bottom]: Box, [from, up, to, down]: Box): boole
   const high = Math.min(bottom, down) - Math.max(top, up);
   return wide > (right - left) * 0.6 && high > (bottom - top) * 0.6;
 }
+
+/** Whether a bar runs behind a line of text, along any part of it. */
+const isAcross = ([left, top, right, bottom]: Box, [from, up, to, down]: Box): boolean =>
+  Math.min(right, to) > Math.max(left, from) &&
+  Math.min(bottom, down) - Math.max(top, up) > (bottom - top) * 0.6;
 
 /** What lies between two halves of a word is a hyphen that shows only at the end of a line. */
 const partXml = (text: string) =>

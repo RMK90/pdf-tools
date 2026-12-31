@@ -205,8 +205,8 @@ function withInitials(clusters: readonly Cluster[]): Cluster[] {
 /** A small number above or below a line is put on it, or it would be read as a line of its own. */
 function onTheirLine(clusters: readonly Cluster[]): Cluster[] {
   const NEXT = 6;
-  const lines = clusters.map((one, at) => {
-    if (!isInk(one)) return one;
+  const larger = clusters.map((one, at) => {
+    if (!isInk(one)) return undefined;
     for (let by = 1; by <= NEXT; by++)
       for (const other of [clusters[at - by], clusters[at + by]]) {
         if (other === undefined || !isInk(other) || one.size >= other.size * 0.8) continue;
@@ -215,9 +215,32 @@ function onTheirLine(clusters: readonly Cluster[]): Cluster[] {
           gap < other.size * NEXT * 0.35 &&
           one.baseline > other.baseline - other.size * 0.7 &&
           one.baseline < other.baseline + other.size * 0.4;
-        if (isBeside) return { ...one, baseline: other.baseline };
+        if (isBeside) return other;
       }
-    return one;
+    return undefined;
+  });
+  // Words under a large letter, as "(Rev. March 2024)" under "W-9", are no number of it: only the first of
+  // their letters would go to its line.
+  for (let from = 0; from < clusters.length;) {
+    let to = from + 1;
+    const isSame = (one: Cluster | undefined, other: Cluster | undefined) =>
+      one?.baseline === other?.baseline && one?.size === other?.size;
+    while (to < clusters.length && isSame(clusters[from], clusters[to])) to++;
+    const own = clusters.slice(from, to).filter(isInk);
+    const [left, right] = [
+      Math.min(...own.map((one) => one.left)),
+      Math.max(...own.map((one) => one.right)),
+    ];
+    const isUnder = larger.slice(from, to).some((other) => {
+      const most = (other?.size ?? 0) * 0.2;
+      return other !== undefined && left < other.left - most && right > other.left + most;
+    });
+    if (own.length > NEXT && isUnder) larger.fill(undefined, from, to);
+    from = to;
+  }
+  const lines = clusters.map((one, at) => {
+    const other = larger[at];
+    return other === undefined ? one : { ...one, baseline: other.baseline };
   });
   return withWholeNumbers(clusters, lines);
 }

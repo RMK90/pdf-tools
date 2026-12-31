@@ -11,6 +11,8 @@ import { withTableLook } from './table-look.ts';
 /** In points: a line that parts something, and a bar that is a thick one. */
 const LONG = 30;
 const BAR = 14;
+/** And one that a word stands on. */
+const LABEL = 24;
 const UPRIGHT = 6;
 /** The net of a map or of a chart has more lines than any form. */
 const MOST_RULES = 150;
@@ -48,9 +50,15 @@ export function withLooks(
         .flatMap(({ blocks }) => blocks.map((own) => withFill(own, ground, page)));
     }),
   }));
-  const rules = [...rulesIn(ground), ...barsIn(ground, texts), ...uprightBarsIn(ground, texts)].map(
-    ruleOf,
+  const shaded = looked.flatMap(({ blocks }) =>
+    blocks.flatMap((block) => (hasShade(block) ? linesIn(block) : [])),
   );
+  const rules = [
+    ...rulesIn(ground),
+    ...barsIn(ground, texts),
+    ...barsUnderWords(ground, texts, shaded),
+    ...uprightBarsIn(ground, texts),
+  ].map(ruleOf);
   const first: Omit<Section, 'blocks'> = { columns: 1, direction };
   const all: LooseSection[] = looked.length === 0 ? [{ ...first, blocks: [] }] : looked;
   if (rules.length <= MOST_RULES)
@@ -220,6 +228,38 @@ function barsIn(ground: Ground, texts: readonly Box[]): DrawnLine[] {
         colour,
       },
     ];
+  });
+}
+
+const hasShade = (block: LooseBlock): boolean =>
+  (block.kind === 'paragraph' || block.kind === 'heading' || block.kind === 'item') &&
+  looseOf(block)?.fill !== undefined;
+
+/**
+ * A bar behind the first words of a line, as "Part I" of a form has it. In Word a text has one shade over its whole
+ * width, so this one is drawn. What stands behind most of a text is its shade ("withFill").
+ */
+function barsUnderWords(
+  ground: Ground,
+  texts: readonly Box[],
+  shaded: readonly Box[],
+): DrawnLine[] {
+  const isOn = ([left, top, right, bottom]: Box, box: Box) => {
+    const wide = Math.min(right, box[2]) - Math.max(left, box[0]);
+    const middle = (top + bottom) / 2;
+    return wide > 1 && middle > box[1] && middle < box[3];
+  };
+  return ground.fills.flatMap(({ box, colour, covers }): DrawnLine[] => {
+    const [left, top, right, bottom] = box;
+    const height = bottom - top;
+    if (height > LABEL || right - left < height || colour === 'ffffff') return [];
+    if (covers.length > 0 || ground.isInTable(box) || shaded.some((own) => isOn(own, box)))
+      return [];
+    const on = texts.filter((own) => isOn(own, box));
+    // One line, whose letters all fit on the bar.
+    if (on.length !== 1 || !on.every((own) => own[1] > top - 1 && own[3] < bottom + 1)) return [];
+    const at = (top + bottom) / 2;
+    return [{ isAcross: true, at, from: left, to: right, width: round(height), colour }];
   });
 }
 
