@@ -82,6 +82,8 @@ export function useSelecting({ root, pages, reads }: Setup): Selecting {
   };
 
   const onPointerDown = (event: PointerEvent) => {
+    // Handed on to a line of the page that just opened. The press itself has begun to pull there already.
+    if (!event.isTrusted && (event.target as Element).matches('.line')) return;
     isTaken.current = false;
     // Also when a press is handed on to something that lay below it on another page.
     stop.current?.();

@@ -447,16 +447,19 @@ test('a line on the next page opens with the first press, and stays to be seen o
   await change(ui, '192.00', '1192.00');
   await press(frame.locator('[data-page=earlier]'));
   // Both pages lie in the view.
-  await press(frame.locator('[data-reader=view]'));
-  await press(frame.locator('[data-reader=fit-page]'));
-  for (let at = 0; at < 3; at++) await press(frame.locator('[data-zoom=minus]'));
+  const makeSmall = async () => {
+    await press(frame.locator('[data-reader=view]'));
+    await press(frame.locator('[data-reader=fit-page]'));
+    for (let step = 0; step < 2; step++) await press(frame.locator('[data-zoom=minus]'));
+  };
+  await makeSmall();
   await expect(ui.pictures).toHaveCount(2);
 
   // Also after the file was made, and somebody goes on.
   await press(ui.start);
   await expect(resultLink(frame)).toBeVisible(WORK);
   await press(ui.button(ui.t('result.change')));
-  for (let at = 0; at < 3; at++) await press(frame.locator('[data-zoom=minus]'));
+  await makeSmall();
   await expect(ui.pictures).toHaveCount(2);
 
   const words = frame.locator(

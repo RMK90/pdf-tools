@@ -90,20 +90,19 @@ test('a page whose lines were changed is read again, and the others are not', as
 });
 
 test('a text that was read while its lines changed is not kept', async () => {
-  const old = Promise.withResolvers<void>();
+  const old = Promise.withResolvers<string>();
   let text = 'an apple';
-  const one = new FileSearch(async () => {
-    const read = text;
-    if (read === 'an apple') await old.promise;
-    return { texts: [read], next: 1 };
-  });
+  const one = new FileSearch(async () => ({
+    texts: [text === 'an apple' ? await old.promise : text],
+    next: 1,
+  }));
   const seen: Hits[] = [];
   const running = one.run('apple', { from: 0, total: 1 }, new AbortController().signal, (hits) => {
     seen.push(hits);
   });
   text = 'a pear';
   one.forget([0]);
-  old.resolve();
+  old.resolve('an apple');
   await running;
   expect(seen).toEqual([]);
   const again = new AbortController().signal;
