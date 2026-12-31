@@ -108,6 +108,19 @@ function gained(before: mupdf.PDFDocument, after: mupdf.PDFDocument, page: numbe
   return { changed, whitened, most: most.split(',').map(Number) };
 }
 
+for (const { id, locale, path } of cases.filter((one) => one.locale === 'en')) {
+  test(`${id}: every stroke of a signature is drawn to its end @cross`, async ({ page }) => {
+    await page.setViewportSize(WIDE);
+    const ui = await open(page, path, locale);
+    await draw(page, ui);
+    // WebKit began to drag the drawing at the second stroke, as if it were a picture.
+    const ink = await ui.pad
+      .locator('path')
+      .evaluate((path) => (path as unknown as SVGPathElement).getBBox().width);
+    expect(Math.abs(ink - 0.6 * 600)).toBeLessThan(6);
+  });
+}
+
 for (const { id, locale, path } of cases) {
   for (const size of [WIDE, PHONE]) {
     test(`${id}, ${locale}, ${String(size.width)}: a drawn signature is saved as a file, and only a drawn one`, async ({
