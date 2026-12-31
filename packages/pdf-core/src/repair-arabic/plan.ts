@@ -1,6 +1,7 @@
 import type * as mupdf from 'mupdf';
 import { widthOf } from '../redact/fonts.ts';
 import { bytesOf, entriesOf, itemsOf, walkPage } from '../redact/walk.ts';
+import { namesIn } from '../text/encoding.ts';
 import { asOneSign } from '../text/pairs.ts';
 import { entriesIn, hasSource, listOf, type Lists } from './check.ts';
 import { lettersInFont, type LettersOfSigns } from './font-list.ts';
@@ -367,18 +368,6 @@ function hasUsualNames(font: PDFObject): boolean {
   if (kind === '/Type3') return false;
   const flags = font.get('FontDescriptor', 'Flags');
   return kind !== '/TrueType' || !flags.isNumber() || (flags.asNumber() & SYMBOLIC) === 0;
-}
-
-/** The names that a font gives to numbers. */
-export function namesIn(encoding: PDFObject): Map<number, string> {
-  const names = new Map<number, string>();
-  if (!encoding.isDictionary()) return names;
-  let code = 0;
-  for (const item of itemsOf(encoding.get('Differences'))) {
-    if (item.isNumber()) code = item.asNumber();
-    else if (item.isName()) names.set(code++, item.asName());
-  }
-  return names;
 }
 
 /** Writes the tables into the document, each into the place of the old one. */

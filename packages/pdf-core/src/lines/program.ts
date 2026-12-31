@@ -3,7 +3,7 @@ import { letterOfMacNumber, letterOfSignName, STANDARD_NAMES, standardName } fro
 /**
  * What the program of a font inside a PDF can draw: its signs, whether each has a drawing, and what is
  * known of the letters they stand for, by their names and by the list of the font. Read by code of our own,
- * for docs/studies/edit-text.md. It never asks the name of the font.
+ * for docs/tools/edit-pdf-line.md. It never asks the name of the font.
  */
 export interface Sign {
   /** Its number in the program. */
@@ -15,6 +15,8 @@ export interface Sign {
   readonly listed: ReadonlySet<number>;
   /** A font that was cut down keeps numbers and names whose drawing is empty. */
   readonly isDrawn: boolean;
+  /** How far the next letter stands from it, in thousandths of the size. Read from TrueType fonts only. */
+  readonly advance?: number;
 }
 export interface Program {
   readonly kind: 'truetype' | 'cff' | 'type1';
@@ -104,14 +106,27 @@ function readTrueType(file: Uint8Array, view: DataView): Program | undefined {
     else own.add(code);
   }
   const names = namesInPost(file, view, tables.get('post'));
+  const advanceOf = advancesIn(view, tables);
   return {
     kind: 'truetype',
     namesByCode: new Map(),
     ownLists,
     rules: rulesOf(view, tables.get('GSUB')),
-    signs: Array.from({ length: count }, (_, id) =>
-      signOf(id, names.get(id), isDrawn(id), listed.get(id)),
-    ),
+    signs: Array.from({ length: count }, (_, id) => ({
+      ...signOf(id, names.get(id), isDrawn(id), listed.get(id)),
+      ...advanceOf(id),
+    })),
+  };
+}
+
+function advancesIn(view: DataView, tables: ReadonlyMap<string, Table>) {
+  const [head, across, widths] = ['head', 'hhea', 'hmtx'].map((name) => tables.get(name));
+  if (!head || !across || !widths) return () => ({});
+  const [units, count] = [view.getUint16(head.at + 18), view.getUint16(across.at + 34)];
+  return (id: number): { advance?: number } => {
+    const at = widths.at + Math.min(id, count - 1) * 4;
+    if (count === 0 || units === 0 || at + 2 > widths.at + widths.length) return {};
+    return { advance: (view.getUint16(at) / units) * 1000 };
   };
 }
 

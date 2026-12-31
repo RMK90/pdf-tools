@@ -34,6 +34,15 @@ export interface StageView {
   >;
   /** Lies over all things, such as the box that is typed in, or fields. */
   readonly over?: ComponentChildren;
+  /**
+   * What it shows on a page that is not open, by the number of that page: the same picture, without
+   * handles. Places are shares of the page as it is turned now, as on the open one. It is drawn inert, so
+   * nothing in it can be pressed or focused, and it must not have the names that tell the parts of the open
+   * page apart, such as "data-placed" (docs/tools/edit-pdf-reader.md).
+   */
+  readonly still?: (page: number) => ComponentChildren;
+  /** Pulling over a page does something of its own now, such as drawing, and selects no words. */
+  readonly pulls?: boolean;
   /** A click on the page beside all things. */
   readonly onBlank?: PlacedProps['onBlank'];
   /** Buttons for the chosen thing, if it is one of these. */

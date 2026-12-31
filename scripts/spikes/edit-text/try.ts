@@ -1,17 +1,17 @@
 import { fork } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import type * as mupdf from 'mupdf';
+import * as mupdf from 'mupdf';
 import { fontFiles } from '../../../packages/pdf-core/src/text/font-files.ts';
 import { loadFonts } from '../../../packages/pdf-core/src/text/fonts.ts';
-import { COMMON_WORDS, isArabicWord } from './alphabets.ts';
+import { COMMON_WORDS, isArabicWord, shapeNames } from './alphabets.ts';
 import { changeWord, type Changed, type Refusal, type Route } from './change.ts';
 import { judge, opened, type Verdict } from './check.ts';
 import { bytesOfFile, listed, own, type Listed } from './files.ts';
-import type { PageFont } from './font.ts';
+import { Fonts, type PageFont } from '../../../packages/pdf-core/src/lines/font.ts';
 import { learnShapes } from './learn.ts';
 import { linesOf, type PageWord } from './page-words.ts';
-import { walkText, type Fonts } from './walk.ts';
+import { walkText } from '../../../packages/pdf-core/src/lines/walk.ts';
 
 /**
  * Changes words all over the 110 files, each in a copy of its own, and opens every copy again. For
@@ -44,7 +44,7 @@ export interface Facts {
 
 /** What has to be known of the whole file before a word can change. */
 export function factsOf(document: mupdf.PDFDocument, isArabic: boolean): Facts {
-  const fonts: Fonts = new Map();
+  const fonts = new Fonts(mupdf, shapeNames);
   const drawn = new Map<number, number>();
   const pages = Array.from({ length: document.countPages() }, (_, at) => at);
   for (const at of pages)
@@ -78,7 +78,7 @@ interface Trial {
 }
 
 /** The same numbers in every run. */
-function numbers(seed: string): () => number {
+export function numbers(seed: string): () => number {
   let state = Array.from(seed).reduce((sum, sign) => (sum * 31 + sign.charCodeAt(0)) >>> 0, 7);
   return () => {
     state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
@@ -155,7 +155,11 @@ function tryFile(one: Listed): Trial[] {
 }
 
 /** The next word is changed in the file as it came. Objects that nothing leads to are not saved. */
-function asItWas(page: mupdf.PDFObject, document: mupdf.PDFDocument, word: PageWord): () => void {
+export function asItWas(
+  page: mupdf.PDFObject,
+  document: mupdf.PDFDocument,
+  word: PageWord,
+): () => void {
   const old = ['Contents', 'Resources'].map((key) => [key, page.get(key)] as const);
   const forms = new Map(
     word.letters.map(({ glyph }) => {

@@ -74,6 +74,19 @@ for (const locale of otherLocales) {
     });
   }
 
+  // The names of the tabs are the longest in these languages.
+  test(`edit-pdf, ${locale}: every tab is in view on a phone, in one line`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const frame = await openTool(page, pageOf('edit-pdf', locale).path);
+    await chooseFiles(frame, [pdfFile('report.pdf', 2)]);
+    await expect(frame.locator('.stage[data-drawn=true]')).toBeVisible(WORK);
+    const tabs = await frame.getByRole('tab').all();
+    expect(tabs).toHaveLength(5);
+    for (const one of tabs) await expect(one).toBeInViewport({ ratio: 1 });
+    const boxes = await Promise.all(tabs.map((one) => one.boundingBox()));
+    expect(new Set(boxes.map((box) => Math.round(box?.y ?? -1))).size).toBe(1);
+  });
+
   test(`header-footer, ${locale}: the words drawn into the file are of the language of the page`, async ({
     page,
   }) => {

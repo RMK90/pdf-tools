@@ -5,33 +5,42 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { EditorMode, EditorProps } from '../editor-mode.ts';
 import { HistoryIcons, useUndoKeys, type HistoryEdit } from '../history-tools.tsx';
 import { useIsBeside } from '../media.ts';
-import { PageStage } from '../page-stage.tsx';
 import type { PageEdit } from '../pages.ts';
 import { ItemTools, PlacedItems } from '../placed-items.tsx';
 import { useSigning } from '../sign-tool.tsx';
 import type { StageSetup, StageView } from '../stage-view.ts';
 import { useTexts } from '../text-tool.tsx';
 import { useLanguage } from '../text.tsx';
-import { seenPage } from '../turned.ts';
 import { isRearranged, isTurned } from '../unchanged.ts';
 import { EditorBar } from './bar.tsx';
 import { pageAfter } from './open-page.ts';
+import { useDrawing } from './draw/draw-tab.tsx';
+import { PageText } from './page-text.tsx';
+import { PagesView, type PagesHandle } from './pages-view.tsx';
 import { useFormTab } from './form-tab.tsx';
+import { LinesReport } from './line-report.tsx';
+import { useLines } from './line-tab.tsx';
+import { hasChangedLines, isUnfinished } from './line-state.ts';
 import { usePagesTab } from './pages-tab.tsx';
 import { editorParts, hasWork, inputOf, type PartName, type PartStates } from './parts.ts';
+import { useReader } from './reader.tsx';
+import { useSelecting } from './selecting.ts';
+import type { Size } from './sheet.ts';
 import { beginWith, changePart, openPage, pagesChanged, step, turnOf, type Turn } from './steps.ts';
 
 /** In the order of the bar. */
-const TABS = ['text', 'sign', 'pages', 'form'] as const satisfies readonly Turn[];
+const TABS = ['text', 'sign', 'draw', 'pages', 'form'] as const satisfies readonly Turn[];
 type Tab = (typeof TABS)[number];
 const LABELS: Record<Tab, string> = {
   text: 'tabText',
   sign: 'tabSign',
+  draw: 'tabDraw',
   pages: 'pages',
   form: 'tabForm',
 };
 
-const topOf = (root: Element | null) => root?.querySelector('.stage')?.getBoundingClientRect().top;
+const topOf = (root: Element | null) =>
+  root?.querySelector('.stage-scroller')?.getBoundingClientRect().top;
 
 /**
  * Several kinds of work on one file, with one undo and one save (docs/tools/edit-pdf.md). This is the
@@ -45,7 +54,7 @@ export function editorMode(
 ): EditorMode {
   const says = createSays(locale, own);
 
-  function Tool({ model, pages, form, state, onState }: EditorProps) {
+  function Tool({ model, pages, form, state, onState, onSave }: EditorProps) {
     const { t } = useLanguage();
     const isBeside = useIsBeside();
     const root = useRef<HTMLDivElement>(null);
@@ -55,7 +64,8 @@ export function editorMode(
     const [selected, setSelected] = useState<number>();
     const [said, setSaid] = useState('');
     const { page } = state;
-    const shape = seenPage(pages, page);
+    const view = useRef<PagesHandle>(null);
+    const [size, setSize] = useState<Size>({ fit: 'reading', zoom: 1 });
     const order = pages.items.map((item) => item.page);
 
     const common: StageSetup = {
@@ -72,11 +82,18 @@ export function editorMode(
         onState((now) => changePart(now, name, by));
       },
     });
-    const open = (to: number) => {
+    /** Shows a page from its top, or from a place in it. */
+    const open = (to: number, share?: number) => {
       setSelected(undefined);
-      onState((now) => openPage(now, to));
+      view.current?.show(to, share);
     };
-    /** Where the page stood on the screen before a press on it, whose options may take more room above it. */
+    const reader = useReader({
+      ...{ model, pages, page, view, root, size, isBeside, says },
+      lines: state.parts.line.changes,
+      onGo: open,
+    });
+    const selecting = useSelecting({ root, pages, reads: reader.reads });
+    /** Where the view stood on the screen before a press on it, whose options may take more room above it. */
     const stood = useRef<number | undefined>(undefined);
     const keepPlace = () => {
       stood.current ??= topOf(root.current);
@@ -109,11 +126,59 @@ export function editorMode(
       onState(pagesChanged);
     };
     const text = useTexts({ ...common, ...part('text') });
+    const lines = useLines({
+      ...{ model, pages, says, ...part('line') },
+      isOpen: tab === 'text' && text.adds === 'text',
+      onOpen: () => {
+        setSelected(undefined);
+      },
+      onBeside: (at) => {
+        text.onBlank?.(at);
+      },
+    });
+    const { open: openedLine } = state.parts.line;
+    const textView: StageView = {
+      ...text,
+      // The lines of the file lie below what was put on the page.
+      over: (
+        <>
+          {lines.over}
+          {text.over}
+        </>
+      ),
+      onBlank: lines.onBlank,
+      tools: openedLine === undefined ? text.tools : lines.tools,
+      problem: text.problem ?? lines.problem,
+      ...(text.first && {
+        first: {
+          ...text.first,
+          isNeeded:
+            text.first.isNeeded && openedLine === undefined && !hasChangedLines(state.parts.line),
+        },
+      }),
+    };
     const sign = useSigning({ ...common, ...part('sign') });
+    const draw = useDrawing({ ...common, ...part('draw'), says });
     const { column, ...pagesView } = usePagesTab({
-      ...{ model, pages, setup, page, keys: says('keys') },
+      ...{ model, pages, setup, page, says },
+      onSave: (only) => {
+        // As with the main button. The words above the page say what is wrong with the line.
+        if (
+          openedLine !== undefined &&
+          only.includes(openedLine.page) &&
+          isUnfinished(state.parts.line)
+        )
+          open(openedLine.page);
+        else onSave(only);
+      },
       onOpen: open,
       onEdit: editPages,
+      onAdded: (added) => {
+        onState(pagesChanged);
+        // Somebody who went on elsewhere in the meantime stays there.
+        if (tab === 'pages') open(added[0] ?? page);
+        setSaid(says('addDone', { count: added.length }));
+      },
     });
     const fields = useFormTab({
       ...{ pages, form, ...part('form'), positionOf: common.positionOf },
@@ -128,7 +193,13 @@ export function editorMode(
       },
       says: { how: says('formHow'), none: says('formNone'), keys: says('formKeys') },
     });
-    const views: Record<Tab, StageView> = { text, sign, pages: pagesView, form: fields };
+    const views: Record<Tab, StageView> = {
+      text: textView,
+      sign,
+      draw,
+      pages: pagesView,
+      form: fields,
+    };
 
     const undo = (edit: HistoryEdit) => {
       const turn = turnOf(state, edit);
@@ -140,15 +211,11 @@ export function editorMode(
       setSaid(turn === 'pages' ? '' : t(edit.type === 'undo' ? 'pages.undone' : 'pages.redone'));
     };
     useUndoKeys(undo);
-    // Another page is shown from its top.
-    useLayoutEffect(() => {
-      root.current?.querySelector('.stage-scroller')?.scrollTo({ top: 0 });
-    }, [page]);
 
     const all = TABS.map((name) => ({ name, view: views[name] }));
     const ownerOf = (key: number) =>
       all.find(({ view }) => view.things?.items.some((item) => item.key === key) === true);
-    const { options, onBlank, first = text.first, help } = views[tab];
+    const { options, onBlank, first = textView.first, help, pulls = false } = views[tab];
     const problem = all.find(({ view }) => view.problem !== undefined)?.view.problem;
     /** Of the chosen thing, whichever tab is open. */
     const tools = all
@@ -167,19 +234,33 @@ export function editorMode(
             if ((target as Element).closest('.stage') !== null) setIsUp(false);
           }}
         >
-          <PageStage
-            shapes={pages.shapes}
+          <PagesView
+            handle={view}
+            pages={pages}
             images={model.pageImages}
             page={page}
-            turn={shape?.by ?? 0}
-            order={order}
-            tools={<HistoryIcons pages={state} onEdit={undo} />}
+            size={size}
+            onSize={setSize}
+            kept={selecting.kept}
+            onPress={pulls ? undefined : selecting.onPointerDown}
+            onClickCapture={selecting.onClick}
+            tools={
+              <>
+                <HistoryIcons pages={state} onEdit={undo} />
+                {reader.tools}
+              </>
+            }
+            menu={reader.menu}
+            panel={reader.panel}
             // It is about keys, and a phone needs the room.
             help={
               isBeside ? (
-                <p>
-                  {t('stage.keys')} {help}
-                </p>
+                <>
+                  <p>
+                    {t('stage.keys')} {help}
+                  </p>
+                  <p>{says('readerHelp')}</p>
+                </>
               ) : undefined
             }
             first={first}
@@ -202,17 +283,32 @@ export function editorMode(
                   {options}
                   {isBeside && itemTools}
                 </EditorBar>
-                <p class="hint editor-note">{says('only')}</p>
+                <p class="hint editor-note">{lines.note}</p>
                 <div role="alert">{problem !== undefined && <p class="problem">{problem}</p>}</div>
               </>
             }
-            onPage={open}
-          >
-            {shape !== undefined && (
+            onPage={(to) => {
+              setSelected(undefined);
+              onState((now) => openPage(now, to));
+            }}
+            layer={(at, shape, isOpen, scale) => (
               <PlacedItems
                 page={shape}
+                under={
+                  <>
+                    {lines.under(at)}
+                    <PageText
+                      {...{ page: at, shape, isOpen, scale }}
+                      reads={reader.reads}
+                      found={reader.foundOn(at)}
+                      linkName={reader.linkName}
+                      onLink={reader.onLink}
+                    />
+                  </>
+                }
+                isStill={!isOpen}
                 selected={selected}
-                items={all.flatMap(({ view }) => view.things?.items ?? [])}
+                items={isOpen ? all.flatMap(({ view }) => view.things?.items ?? []) : []}
                 {...(help === undefined ? {} : { hint: help })}
                 onSelect={(key) => {
                   if (key !== selected) keepPlace();
@@ -232,13 +328,16 @@ export function editorMode(
                 onOpen={(key) => {
                   ownerOf(key)?.view.things?.onOpen?.(key);
                 }}
-                {...(onBlank === undefined ? {} : { onBlank })}
+                {...(onBlank === undefined || !isOpen ? {} : { onBlank })}
               />
             )}
-            {all.map(({ name, view }) => (
+            over={all.map(({ name, view }) => (
               <Fragment key={name}>{view.over}</Fragment>
             ))}
-          </PageStage>
+            still={(at) =>
+              all.map(({ name, view }) => <Fragment key={name}>{view.still?.(at)}</Fragment>)
+            }
+          />
           {!isBeside && itemTools}
           <p role="status" class="visually-hidden">
             {said}
@@ -270,10 +369,16 @@ export function editorMode(
     begin: beginWith(editorParts),
     Tool,
     AtSave,
+    Report: ({ report }) => <LinesReport {...{ report, locale, says }} />,
     input: ({ parts }) => inputOf(parts),
-    problem: ({ parts }, pages) =>
-      hasWork(parts) || pages === undefined || isRearranged(pages) || isTurned(pages)
-        ? undefined
-        : says('needsOne'),
+    problem: ({ parts }, pages, adding) =>
+      adding?.locked !== undefined
+        ? says('addLocked')
+        : isUnfinished(parts.line) &&
+            pages?.items.some((item) => item.page === parts.line.open?.page) === true
+          ? says('lineUnfinished')
+          : hasWork(parts) || pages === undefined || isRearranged(pages) || isTurned(pages)
+            ? undefined
+            : says('needsOne'),
   };
 }

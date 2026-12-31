@@ -1,11 +1,12 @@
 import { nodeEngine, nodeFonts } from '@pdf-tools/golden/node';
-import type { RemoteContent, RemoteEngine } from '@pdf-tools/pdf-core';
+import { LINES, type RemoteContent, type RemoteEngine } from '@pdf-tools/pdf-core';
 import { bytesSource, createMupdfEngine } from '@pdf-tools/pdf-core/node';
 import {
   editPages,
   initialPages,
   type PageEdit,
   type PagesState,
+  type DrawnInput,
   type StampInput,
 } from '@pdf-tools/ui';
 import * as mupdf from 'mupdf';
@@ -29,6 +30,13 @@ import {
   type OnPage,
   type TurnedPage,
 } from '../../../../packages/ui/src/turned.ts';
+import {
+  boxAround,
+  drawnInput,
+  emptyDrawn,
+  waysOf,
+  type Drawing,
+} from '../../../../packages/ui/src/editor/draw/drawn.ts';
 import type { Task } from '../workspace.ts';
 import { saveEdited } from './save.ts';
 
@@ -68,7 +76,12 @@ const drop = (position: number): PageEdit => ({
   leaves: true,
 });
 
-async function save({ engine, id }: Opened, pages: PagesState, stamps?: StampInput) {
+async function save(
+  { engine, id }: Opened,
+  pages: PagesState,
+  stamps?: StampInput,
+  drawn?: DrawnInput,
+) {
   const used = {
     stamp: vi.spyOn(engine, 'stamp'),
     turn: vi.spyOn(engine, 'turn'),
@@ -77,7 +90,7 @@ async function save({ engine, id }: Opened, pages: PagesState, stamps?: StampInp
   };
   const task: Task = {
     ...{ ids: [id], files: [], names: ['report.pdf'], sizes: [5], options: {}, pages },
-    input: stamps === undefined ? {} : { stamps },
+    input: { ...(stamps && { stamps }), ...(drawn && { drawn }) },
   };
   const { blob } = await saveEdited(engine, task, () => undefined);
   const bytes = new Uint8Array(await blob.arrayBuffer());
@@ -161,7 +174,10 @@ const turnedBy = (pages: PagesState, position: number, by: Rotation) => {
 async function putAndTurn(
   page: number,
   [placedAt, savedAt]: readonly [Rotation, Rotation],
-  make: (on: OnPage, seen: TurnedPage) => { readonly stamps: StampInput; readonly box: Box },
+  make: (
+    on: OnPage,
+    seen: TurnedPage,
+  ) => { readonly stamps?: StampInput; readonly drawn?: DrawnInput; readonly box: Box },
   content: RemoteContent,
 ) {
   const file = await opened('geometry');
@@ -170,12 +186,12 @@ async function putAndTurn(
   const seen = seenPage(pages, page);
   if (placedPage === undefined || seen === undefined) throw new Error('There is no such page');
   const on = placedOn(placedPage);
-  const { stamps, box } = make(on, placedPage);
+  const { stamps, drawn: annotations, box } = make(on, placedPage);
   const picture = await file.engine.drawStamp(content, 400);
   // The same page without the thing: its own text is not what is looked for.
   const isSame = savedAt === 0;
   const plain = isSame ? openPdf(fixture('geometry').make()) : (await save(file, pages)).pdf;
-  const { pdf } = await save(file, pages, stamps);
+  const { pdf } = await save(file, pages, stamps, annotations);
   const drawn = [inkOf(plain, page), inkOf(pdf, page)] as const;
   expect([drawn[1].width, drawn[1].height]).toEqual([seen.width, seen.height]);
   return likeness(drawn, picture, seenBox(on, box, seen));
@@ -230,6 +246,86 @@ describe('the saved page shows what the screen showed', () => {
       );
       // Letters are thin: one point more or less at each edge counts for much.
       expect(alike, text).toBeGreaterThan(0.6);
+    }
+  });
+});
+
+/** What the screen draws of a shape, as a picture of its own box. */
+function shapeContent(item: Drawing): RemoteContent {
+  const around = boxAround(item);
+  const at = (x: number, y: number) => [x - around.x, y - around.y] as const;
+  const width = 'line' in item ? LINES[item.line] : 0;
+  return {
+    ...{ type: 'strokes', size: [around.width, around.height], color: [0, 0, 0] },
+    strokes: waysOf(item).map(({ start, curves, isClosed = false }) => ({
+      width,
+      start: at(...start),
+      curves: [
+        ...curves.map(([a, b, c, d, x, y]) => [...at(a, b), ...at(c, d), ...at(x, y)] as const),
+        ...(isClosed ? [[...at(...start), ...at(...start), ...at(...start)] as const] : []),
+      ],
+    })),
+  };
+}
+
+describe('what is drawn over the page goes where the screen showed it', () => {
+  const look = { key: 1, colour: 'black', line: 'thick' } as const;
+  const drawings: readonly (readonly [string, (page: number) => Drawing])[] = [
+    [
+      'a pen',
+      (page) => ({
+        ...{ ...look, page, kind: 'pen', box: BOX },
+        strokes: [
+          { start: [0, 0], curves: [[0.3, 0, 0.9, 0.3, 1, 0.2]] },
+          { start: [0.1, 0.1], curves: [[0.1, 0.4, 0, 0.9, 0.2, 1]] },
+        ],
+      }),
+    ],
+    ['an arrow', (page) => ({ ...look, page, kind: 'arrow', box: BOX, from: [0, 1], to: [1, 0] })],
+    ['a box', (page) => ({ ...look, page, kind: 'box', box: BOX })],
+    ['an oval', (page) => ({ ...look, page, kind: 'oval', box: BOX })],
+  ];
+
+  test.each(drawings.flatMap(([name, make]) => cases.map((by) => [name, ...by, make] as const)))(
+    '%s on a page turned by %i, saved at %i',
+    async (_name, placedAt, savedAt, make) => {
+      for (const page of PAGES) {
+        const item = make(page);
+        const alike = await putAndTurn(
+          page,
+          [placedAt, savedAt],
+          (on) => ({
+            box: boxAround(item),
+            drawn: drawnInput({ ...emptyDrawn, items: [{ ...item, ...on }] }),
+          }),
+          shapeContent(item),
+        );
+        expect(alike, `page ${String(page + 1)}`).toBeGreaterThan(0.7);
+      }
+    },
+  );
+
+  test.each(cases)('a stamp on a page turned by %i, saved at %i', async (...by) => {
+    for (const page of PAGES) {
+      const alike = await putAndTurn(
+        page,
+        by,
+        (on) => ({
+          box: BOX,
+          drawn: drawnInput({
+            ...emptyDrawn,
+            made: [
+              {
+                ...{ id: 1, name: 'Image', content: signature, size: [90, 45] },
+                picture: { width: 1, height: 1, pixels: new Uint8ClampedArray(4) },
+              },
+            ],
+            items: [{ key: 2, kind: 'stamp', made: 1, page, box: BOX, ...on }],
+          }),
+        }),
+        signature,
+      );
+      expect(alike, `page ${String(page + 1)}`).toBeGreaterThan(0.8);
     }
   });
 });
@@ -329,4 +425,36 @@ test('a signature on a deleted page alone is not written at all', async () => {
   const { used } = await save(file, edit(file.pages, drop(2)), mark(2));
   expect(used.stamp).not.toHaveBeenCalled();
   expect(used.assemble).toHaveBeenCalledTimes(1);
+});
+
+test('what is drawn is written after the text, into the same copy, and goes with its page', async () => {
+  const file = await opened('form-pages');
+  const annotate = vi.spyOn(file.engine, 'annotate');
+  const box = (page: number): DrawnInput['annotations'][number] => ({
+    ...{ page, kind: 'box', color: [0, 0, 0], line: 2 },
+    area: { x: 30, y: 30, width: 50, height: 20 },
+  });
+  const pages = edit(file.pages, { type: 'move', from: 0, to: 2 }, drop(0));
+  const drawn = { contents: [], annotations: [box(0), box(1), box(0)] };
+  const { pdf, used } = await save(file, pages, mark(0), drawn);
+  expect(await annotate.mock.results[0]?.value).toBe(await used.stamp.mock.results[0]?.value);
+  // Those on the deleted page are not even written into the copy on the way.
+  expect(annotate.mock.calls[0]?.[2].map(({ page }) => page)).toEqual([0, 0]);
+  const squares = (from: mupdf.PDFDocument, page: number) =>
+    from
+      .loadPage(page)
+      .getAnnotations()
+      .filter((one) => one.getType() === 'Square').length;
+  expect([0, 1].map((page) => squares(pdf, page))).toEqual([0, 2]);
+});
+
+test('a drawing alone keeps the rest of the file', async () => {
+  const file = await opened('structure');
+  const note = { page: 0, kind: 'note', color: [0, 0, 0], at: [9, 9], text: 'Look' } as const;
+  const { pdf, used } = await save(file, file.pages, undefined, {
+    contents: [],
+    annotations: [note],
+  });
+  expect(used.assemble).not.toHaveBeenCalled();
+  expect(title(pdf)).toBe(title(openPdf(fixture('structure').make())));
 });

@@ -1,0 +1,175 @@
+{
+  "encryption": null,
+  "metadata": {},
+  "outline": [],
+  "fields": [
+    {
+      "name": "name",
+      "type": "text"
+    }
+  ],
+  "attachments": [],
+  "pages": [
+    {
+      "label": "1",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "Green Lane Primary School\n\n14 Green Lane\nBristol BS3 4QT\n\nMr and Mrs Harper\n27 Mill Road\nBristol BS5 6LD\n\n16 March 2026\n\nSchool trip to the science museum\n\nDear Mrs Harper,\n\nThank you for your letter about the school trip. We are pleased to tell you that there is\nstill a place for Emma. The bus leaves the school at 8.30 on Friday morning and is back\nby 16.00.\n\nPlease send us the signed form by Tuesday. The price is 24 pounds for each child and\ncovers the bus, the tickets and a warm lunch. If you have any questions, call the office\non 0117 496 0352.\n\nYours sincerely,\n\nHelen Ward",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    },
+    {
+      "label": "2",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "Barton Garden Services\n5 Orchard Close, Leeds LS7 3AB\nVAT number GB 284 1175 36\n\nInvoice\n\nOakfield Dental Practice\n92 High Street\nLeeds LS1 6TR\n\nInvoice number\n2026-0147\nDate\n28 February 2026\nDue by\n14 March 2026\n\nWork\nHours\nPrice\nAmount\n\nCutting the hedge\n6\n32.00\n1192.00\n\nMowing the lawn\n3\n28.50\n85.50\n\nTaking away the cuttings\n1\n45.00\n45.00\n\nTotal\n322.50\n\nPlease pay by bank transfer to account 40718329, sort code 20-45-71. Thank you for\nyour custom.",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    },
+    {
+      "label": "3",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "A block with even edges\n\nThank you for your letter about the school trip. We are pleased to tell you that there is\nstill a place for Emma. The bus leaves the school at 8.30 on Friday morning and is back\nby 16.00. Please send us the signed form by Tuesday. The price is 24 pounds for each\nchild and covers the bus, the tickets and a warm lunch. If you have any questions, call\nthe office on 0117 496 0352.",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    },
+    {
+      "label": "4",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "The new opening times are on our website and at the door.\n\nThe hall measures 120 m2",
+      "links": {
+        "internal": 0,
+        "external": 1
+      },
+      "annotations": {},
+      "widgets": 0
+    },
+    {
+      "label": "5",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 90,
+      "text": "The page is not turned in the file",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    },
+    {
+      "label": "6",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        100,
+        500,
+        450,
+        700
+      ],
+      "rotation": 0,
+      "text": "Only a part of the page is seen",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 0
+    },
+    {
+      "label": "7",
+      "mediaBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "cropBox": [
+        0,
+        0,
+        595,
+        842
+      ],
+      "rotation": 0,
+      "text": "Name of the child",
+      "links": {
+        "internal": 0,
+        "external": 0
+      },
+      "annotations": {},
+      "widgets": 1
+    }
+  ]
+}

@@ -6,6 +6,15 @@ import type { DocumentProperties } from './properties.ts';
 import type { DocumentBlocks } from '@pdf-tools/reading';
 import type { ArabicReport, RepairedArabic } from './repair-arabic/report.ts';
 import type { TextLayer, TextState } from './text-layer/report.ts';
+import type {
+  LineChange,
+  LinePicture,
+  LineTry,
+  LooksAtLines,
+  PromisedPage,
+  DrawnCopy,
+  TextLines,
+} from './lines/report.ts';
 import type { ErrorCode } from '@pdf-tools/frame-protocol';
 import type { WordFile, WordLook } from './docx/report.ts';
 import type { ExcelFile, ExcelLook, ExcelWish } from './xlsx/report.ts';
@@ -13,8 +22,10 @@ import type { Forbidden } from './protection.ts';
 import type { SizedParts } from './parts-by-size.ts';
 import type { PictureLayout, PicturePixels } from './pictures/index.ts';
 import type { FlattenSettings, FormInfo, FormValues } from './forms/index.ts';
+import type { PageAnnotation } from './annotate/index.ts';
 import type { StampContent, StampPlace } from './stamp/index.ts';
 import type { FontSet } from './text/font-set.ts';
+import type { ReaderCalls } from './reader/index.ts';
 import type { TextStyle } from './text/shape.ts';
 import type { Letter, RecognisedPage, RecognisedText } from '@pdf-tools/reading';
 import type { CompressSettings, SizeSettings } from './compress/presets.ts';
@@ -22,6 +33,7 @@ import type { CompressSettings, SizeSettings } from './compress/presets.ts';
 export type { Forbidden } from './protection.ts';
 export type { SizedParts } from './parts-by-size.ts';
 export type { FlattenSettings, FormField, FormInfo, FormValues } from './forms/index.ts';
+export type { PageAnnotation, StampName } from './annotate/index.ts';
 export type { Stroke, StampContent, StampPlace } from './stamp/index.ts';
 export type { FontSet } from './text/font-set.ts';
 export type { TextStyle } from './text/shape.ts';
@@ -202,7 +214,7 @@ export type OnProgress = (share: number) => void;
  * What tools may ask of a PDF engine (SPECS.md 6.1). Synchronous, because it runs inside a worker.
  * Tools use it through connectEngine and never import an engine directly.
  */
-export interface Engine {
+export interface Engine extends ReaderCalls {
   readonly open: (source: ByteSource, password?: string) => DocumentId;
   /**
    * Opens what is left of a damaged file, for "repair" only. Fails without the password of a file
@@ -394,6 +406,16 @@ export interface Engine {
     places: readonly StampPlace[],
     onProgress?: OnProgress,
   ) => DocumentId;
+  /**
+   * The same with annotations, which lie over the page and can be changed in other programs: lines, boxes,
+   * notes, and stamps with these contents (docs/tools/edit-pdf-draw.md).
+   */
+  readonly annotate: (
+    id: DocumentId,
+    contents: readonly StampContent[],
+    annotations: readonly PageAnnotation[],
+    onProgress?: OnProgress,
+  ) => DocumentId;
   /** The fields of a form, page by page in the order of the file (docs/tools/forms.md). */
   readonly formFields: (id: DocumentId) => FormInfo;
   /** A copy with values in its form, which stay fields or become part of the pages. */
@@ -417,6 +439,37 @@ export interface Engine {
     pages: readonly number[],
     onProgress?: OnProgress,
   ) => (SeenBox | undefined)[];
+  /** The lines of a page, and which of them can be changed (docs/tools/edit-pdf-line.md). */
+  readonly textLines: (id: DocumentId, page: number) => TextLines;
+  /** Whether a line can say something else, beside the other changes of its page. */
+  readonly tryLine: (id: DocumentId, change: LineChange, others: readonly LineChange[]) => LineTry;
+  /** The changed lines of a page as the saved file will show them. */
+  readonly drawLines: (
+    id: DocumentId,
+    page: number,
+    changes: readonly LineChange[],
+    scale: number,
+  ) => readonly LinePicture[];
+  /**
+   * A copy with other words in some lines. Each page was compared with the file: it looks the same but for
+   * its lines.
+   */
+  readonly changeLines: (
+    id: DocumentId,
+    changes: readonly LineChange[],
+    onProgress?: OnProgress,
+  ) => DocumentId;
+  /**
+   * Opens a finished file and looks for its changed lines. "drawn" is the copy that it was made of, to compare
+   * the two.
+   */
+  readonly lookAtLines: (
+    id: DocumentId,
+    finished: ByteSource,
+    pages: readonly PromisedPage[],
+    drawn?: DrawnCopy,
+    onProgress?: OnProgress,
+  ) => LooksAtLines;
   readonly properties: (id: DocumentId) => DocumentProperties;
   /** A copy that says something else about itself, or nothing at all. */
   readonly setProperties: (id: DocumentId, properties: DocumentProperties | 'remove') => DocumentId;
@@ -449,10 +502,12 @@ export type EngineCalls = Omit<
   | 'addPicture'
   | 'useFonts'
   | 'stamp'
+  | 'annotate'
   | 'drawStamp'
   | 'stampPicture'
   | 'letters'
   | 'lookAgain'
+  | 'lookAtLines'
 > & {
   /** The text of all pages in reading order (docs/tools/pdf-to-text.md). */
   readonly readText: (id: DocumentId, onProgress?: OnProgress) => FileText;
@@ -463,6 +518,12 @@ export type EngineCalls = Omit<
     id: DocumentId,
     contents: readonly RemoteContent[],
     places: readonly StampPlace[],
+    onProgress?: OnProgress,
+  ) => DocumentId;
+  readonly annotate: (
+    id: DocumentId,
+    contents: readonly RemoteContent[],
+    annotations: readonly PageAnnotation[],
     onProgress?: OnProgress,
   ) => DocumentId;
   readonly addPicture: (
@@ -477,6 +538,13 @@ export type EngineCalls = Omit<
     files: readonly { readonly file: Blob; readonly promised: Promised }[],
     like?: DocumentId,
   ) => Promise<readonly Left[]>;
+  readonly lookAtLines: (
+    id: DocumentId,
+    finished: Blob,
+    pages: readonly PromisedPage[],
+    drawn?: DrawnCopy,
+    onProgress?: OnProgress,
+  ) => LooksAtLines;
 };
 
 /**

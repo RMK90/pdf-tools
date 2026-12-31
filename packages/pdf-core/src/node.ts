@@ -3,9 +3,11 @@ import type { ByteSource } from './engine.ts';
 import { more } from './more.ts';
 import { moreExcel } from './more-excel.ts';
 import { moreLayout } from './more-layout.ts';
+import { moreLines } from './more-lines.ts';
 import { moreScans } from './more-scans.ts';
 import { moreText } from './more-text.ts';
 import { createMupdfEngine as create } from './mupdf-engine.ts';
+import { reader } from './reader/index.ts';
 
 /**
  * The engine for scripts and tests in Node. Everything above the byte source is the code that runs
@@ -24,6 +26,7 @@ export {
   type FormInfo,
   type FormValues,
   type MergeOptions,
+  type PageAnnotation,
   type PictureFormat,
   type PictureLayout,
   type PicturePixels,
@@ -35,7 +38,15 @@ export {
 } from './engine.ts';
 /** The whole engine. */
 export const createMupdfEngine = () =>
-  create({ ...more, ...moreText, ...moreExcel, ...moreLayout, ...moreScans });
+  create({
+    ...more,
+    ...moreText,
+    ...moreExcel,
+    ...moreLayout,
+    ...moreLines,
+    ...moreScans,
+    ...reader,
+  });
 export { lookAgain, type Left, type Promised, type Trace } from './look-again/index.ts';
 export { readText } from './text/read-text.ts';
 export { fontFiles } from './text/font-files.ts';

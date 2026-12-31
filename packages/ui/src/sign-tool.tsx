@@ -9,7 +9,7 @@ import { inkContent, smoothStroke, type Point } from './ink.ts';
 import type { StampInput, Thumbnail, ToolModel } from './model.ts';
 import { PageStage } from './page-stage.tsx';
 import type { PagesState } from './pages.ts';
-import { ItemTools, PlacedItems } from './placed-items.tsx';
+import { ItemTools, PlacedItems, StillItems } from './placed-items.tsx';
 import { PicturePicker } from './picture-picker.tsx';
 import { firstPlace, newKey, scaleBox, type Box } from './placement.ts';
 import type { StageSetup, StageView } from './stage-view.ts';
@@ -376,6 +376,17 @@ export function useSigning({
       ))}
     </ul>
   );
+  const itemsOn = (at: number) => {
+    const seen = seenPage(pages, at);
+    return placed
+      .filter((one) => one.page === at)
+      .flatMap((one) => {
+        const own = made.find((candidate) => candidate.id === one.made);
+        if (own === undefined || seen === undefined) return [];
+        const { box, turn } = seenBox(one, one.box, seen);
+        return [{ key: one.key, box, turn, picture: own.picture, name: labelOf(one.made) }];
+      });
+  };
   return {
     ...{ choosing, making, dating, again },
     options: (
@@ -387,17 +398,14 @@ export function useSigning({
       </>
     ),
     things: {
-      items: placed
-        .filter((one) => one.page === page)
-        .flatMap((one) => {
-          const own = made.find((candidate) => candidate.id === one.made);
-          if (own === undefined || shape === undefined) return [];
-          const { box, turn } = seenBox(one, one.box, shape);
-          return [{ key: one.key, box, turn, picture: own.picture, name: labelOf(one.made) }];
-        }),
+      items: itemsOn(page),
       onChange: change,
       onSettle: settle,
       onRemove: remove,
+    },
+    still: (at) => {
+      const seen = seenPage(pages, at);
+      return seen !== undefined && <StillItems items={itemsOn(at)} page={seen} />;
     },
     tools: current !== undefined && (
       <>

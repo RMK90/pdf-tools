@@ -5,12 +5,16 @@ import {
   type DrawnStamp,
   type EngineSession,
   type FontSet,
+  type LineChange,
   type OnProgress,
   type PicturePixels,
   type RemoteContent,
   type RemoteEngine,
   type SeenBox,
+  type PageToRead,
   type SizedParts,
+  type TextsFrom,
+  type WantedPage,
 } from '@pdf-tools/pdf-core';
 import {
   checkIntake,
@@ -26,10 +30,12 @@ import {
   type PagesDone,
   type PageEdit,
   type PageImages,
+  type PagePlace,
   type PagesState,
   type PictureNote,
   type PictureFormat,
   type PixelSize,
+  type ReaderSource,
   type ResultFile,
   type JobState,
   type Thumbnail,
@@ -53,6 +59,10 @@ export interface Task {
   readonly options: OptionValues;
   /** The pages as they were arranged, for tools that show them. */
   readonly pages: PagesState | undefined;
+  /** Other files whose pages are among them, open too. */
+  readonly added?: readonly (Pick<AddedFile, 'key' | 'first' | 'count' | 'hasFields'> & {
+    readonly id: DocumentId;
+  })[];
   /** What people entered. Handed on once, and never part of the state. */
   readonly input: WorkInput;
 }
@@ -95,6 +105,43 @@ export type LocalOperation = (
   /** Aborted once nobody waits for the work any more. */
   signal: AbortSignal,
 ) => Promise<Output>;
+
+/** A file whose pages went into the one that is open. */
+export interface AddedFile {
+  /** Also stands before the keys of its fields, and a colon after it. */
+  readonly key: string;
+  readonly file: File;
+  /** The number of its first page among all pages. The others follow. */
+  readonly first: number;
+  readonly count: number;
+  readonly hasFields: boolean;
+}
+
+/** Pages from elsewhere, for the tool that takes them in. Its code comes with that tool. */
+export interface AddedPages {
+  add(what: readonly File[] | 'blank', place: PagePlace): Promise<readonly number[]>;
+  /** The password that was asked for. Without one, the file is left out. */
+  answer(password: string | undefined): void;
+  /** The file that a page came from. Undefined for those of the file itself. */
+  sourceOf(page: number): AddedFile | undefined;
+  /** The pages were changed. Files none of whose pages can come back are closed. */
+  follow(): void;
+  /** Forgets all of them. */
+  end(): void;
+}
+
+/** What it needs of the workspace. */
+export interface AddingHost {
+  readonly maxBytes: number;
+  readonly state: () => ToolState;
+  readonly update: (change: Partial<ToolState>) => void;
+  readonly engine: () => RemoteEngine;
+  /** Opens a file beside the first one. It is opened again by itself when the engine was stopped. */
+  readonly open: (key: string, file: File, password?: string) => Promise<DocumentId>;
+  readonly close: (key: string) => void;
+  /** The engine may be left in any state, so whatever comes next starts a new one. */
+  readonly giveUp: () => void;
+}
 
 export interface WorkspaceSetup {
   readonly accepts: readonly string[];
@@ -139,6 +186,8 @@ export interface WorkspaceSetup {
   };
   /** Takes pictures beside a PDF, and makes one PDF of them first. */
   readonly picturesToPdf?: (engine: RemoteEngine, pictures: readonly File[]) => Promise<File>;
+  /** Takes pages from elsewhere into the file. */
+  readonly addsPages?: (host: AddingHost) => AddedPages;
   /** There is nothing to choose once the file is open. */
   readonly startsItself?: boolean;
   /**
@@ -202,6 +251,9 @@ interface OpenFile {
   readonly id: DocumentId;
 }
 
+/** In ms: how long a search reads before the pages in view get their turn again. */
+const SEARCH_SLICE = 50;
+
 /** Holds the files, the engine and the job of one tool. Knows nothing about how they look. */
 export class Workspace implements ToolModel {
   readonly #setup: WorkspaceSetup;
@@ -218,8 +270,10 @@ export class Workspace implements ToolModel {
     properties: undefined,
     notice: undefined,
   };
+  readonly #added: AddedPages | undefined;
   readonly #images = new PageImageStore();
   readonly pageImages: PageImages;
+  readonly reader: ReaderSource;
   #session: EngineSession | undefined;
   /** Settles once the engine of the session can write text. */
   #fontsReady = Promise.resolve();
@@ -252,6 +306,29 @@ export class Workspace implements ToolModel {
 
   constructor(setup: WorkspaceSetup) {
     this.#setup = setup;
+    this.#added = setup.addsPages?.({
+      maxBytes: setup.maxBytes,
+      state: () => this.#state,
+      update: (change) => {
+        this.#update(change);
+      },
+      engine: () => this.#engineSession().engine,
+      open: async (key, file, password) => {
+        if (password !== undefined) this.#passwords.set(key, password);
+        try {
+          return await this.#idOf(key, file);
+        } catch (error) {
+          this.#passwords.delete(key);
+          throw error;
+        }
+      },
+      close: (key) => {
+        this.#forget(key);
+      },
+      giveUp: () => {
+        this.#endSession();
+      },
+    });
     this.pageImages = {
       want: (pages) => {
         this.#images.want(pages);
@@ -260,6 +337,11 @@ export class Workspace implements ToolModel {
       get: (page) => this.#images.get(page),
       subscribe: (listener) => this.#images.subscribe(listener),
       large: (page, fit) => this.drawPage(0, page, fit),
+    };
+    this.reader = {
+      page: (page, lines) => this.#readPage(page, lines),
+      texts: (from, lines) => this.#readTexts(from, lines),
+      outline: () => this.#inFirst((engine, id) => engine.outline(id)),
     };
   }
 
@@ -431,6 +513,16 @@ export class Workspace implements ToolModel {
       pages: state,
       ...(notice === undefined ? {} : { notice: { type: 'pages', change: notice } }),
     });
+    this.#added?.follow();
+  }
+
+  async addPages(what: readonly File[] | 'blank', place: PagePlace): Promise<readonly number[]> {
+    if (this.#state.job.type === 'working') return [];
+    return (await this.#added?.add(what, place)) ?? [];
+  }
+
+  unlockAdded(password: string | undefined): void {
+    this.#added?.answer(password);
   }
 
   async unlock(key: string, password: string): Promise<void> {
@@ -534,6 +626,11 @@ export class Workspace implements ToolModel {
       const names = files.map(({ file }) => file.name);
       const sizes = files.map(({ file }) => file.size);
       const { pages } = this.#state;
+      const added = [];
+      for (const { key, file, ...rest } of this.#addedIn(pages)) {
+        added.push({ key, ...rest, id: await this.#idOf(key, file) });
+        if (!isCurrent()) return;
+      }
       const task = {
         ids,
         files: files.map(({ file }) => file),
@@ -541,6 +638,7 @@ export class Workspace implements ToolModel {
         sizes,
         options,
         pages,
+        added,
         input,
       };
       const onProgress = (share: number, done?: PagesDone) => {
@@ -901,15 +999,93 @@ export class Workspace implements ToolModel {
     return id;
   }
 
+  ask<Found>(
+    page: number,
+    question: (engine: RemoteEngine, id: DocumentId, at: number) => Promise<Found>,
+  ): Promise<Found | undefined> {
+    return this.#inFirst(question, page);
+  }
+
   async drawPage(file: number, page: number, fit: number): Promise<Thumbnail | undefined> {
     const entry = this.#state.files[file];
     if (entry?.state.type !== 'ready') return undefined;
     try {
-      const id = await this.#idOf(entry.key, entry.file);
-      return await this.#engineSession().engine.renderPage(id, page, { fit });
+      const { id, at } =
+        file === 0
+          ? await this.#placeOf(entry, page)
+          : { id: await this.#idOf(entry.key, entry.file), at: page };
+      return await this.#engineSession().engine.renderPage(id, at, { fit });
     } catch {
       return undefined;
     }
+  }
+
+  /** What a page says, whichever file it is in. Its links lead to pages by their numbers among all of them. */
+  async #readPage(
+    page: number,
+    lines: readonly LineChange[] = [],
+  ): Promise<PageToRead | undefined> {
+    const first = this.#added?.sourceOf(page)?.first ?? 0;
+    const read = await this.#inFirst(
+      (engine, id, at) => engine.pageToRead(id, at, this.#linesIn(page, lines)),
+      page,
+    );
+    if (read === undefined || first === 0) return read;
+    const links = read.links.map(({ box, to }) => ({
+      box,
+      to: 'address' in to ? to : { ...to, page: first + to.page },
+    }));
+    return { ...read, links };
+  }
+
+  async #readTexts(
+    from: number,
+    lines: readonly LineChange[] = [],
+  ): Promise<TextsFrom | undefined> {
+    const { pages } = this.#state;
+    const source = this.#added?.sourceOf(from);
+    // The file of this page was let go, since nothing brings its pages back.
+    if (pages !== undefined && from >= pages.own && source === undefined)
+      return { texts: [''], next: from + 1 };
+    const read = await this.#inFirst(
+      (engine, id, at) => engine.textsFrom(id, at, SEARCH_SLICE, this.#linesIn(from, lines)),
+      from,
+    );
+    return read && { ...read, next: from + read.texts.length };
+  }
+
+  /**
+   * Asks about the first file, or about the one that this page of it came from. Undefined if there is no answer,
+   * or if the file is gone by then.
+   */
+  async #inFirst<T>(
+    ask: (engine: RemoteEngine, id: DocumentId, at: number) => Promise<T>,
+    page = 0,
+  ): Promise<T | undefined> {
+    const [entry] = this.#state.files;
+    if (entry?.state.type !== 'ready') return undefined;
+    try {
+      const { id, at } = await this.#placeOf(entry, page);
+      const answer = await ask(this.#engineSession().engine, id, at);
+      return this.#has(entry.key) ? answer : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
+  /** Changed lines of the file that a page is in, with the numbers of pages that it has itself. */
+  #linesIn(page: number, lines: readonly LineChange[]): readonly LineChange[] {
+    const own = { first: 0, count: this.#state.pages?.own ?? 0 };
+    const { first, count } = this.#added?.sourceOf(page) ?? own;
+    return lines
+      .filter((one) => one.page >= first && one.page < first + count)
+      .map(({ page: at, line, text }) => ({ page: at - first, line, text }));
+  }
+
+  /** The document that a page of the first file is in, which can be one that was added, and its number there. */
+  async #placeOf(entry: FileEntry, page: number): Promise<{ id: DocumentId; at: number }> {
+    const { key, file, first } = this.#added?.sourceOf(page) ?? { ...entry, first: 0 };
+    return { id: await this.#idOf(key, file), at: page - first };
   }
 
   drawResult(page: number, fit: number, part = 0): Promise<Thumbnail | undefined> {
@@ -992,14 +1168,24 @@ export class Workspace implements ToolModel {
   /** Sends the pictures wanted to the worker that holds the file, opening it again if it is gone. */
   async #askForImages(): Promise<void> {
     const [entry] = this.#state.files;
-    if (entry?.state.type !== 'ready' || this.#state.pages === undefined) return;
-    const id = await this.#idOf(entry.key, entry.file);
-    const session = this.#engineSession();
-    this.#images.listenTo(session, id);
-    session.thumbnails.want(
-      id,
-      this.#images.wanted.map((page, priority) => ({ page, priority })),
-    );
+    const { pages } = this.#state;
+    if (entry?.state.type !== 'ready' || pages === undefined) return;
+    const own = { first: 0, count: pages.own };
+    const sources = new Map([[await this.#idOf(entry.key, entry.file), own]]);
+    for (const { key, file, first, count } of this.#sourcesOf(this.#images.wanted)) {
+      sources.set(await this.#idOf(key, file), { first, count });
+    }
+    this.#images.ask(this.#engineSession(), sources);
+  }
+
+  /** The other files that these pages came from, each once. */
+  #sourcesOf(pages: readonly number[]): readonly AddedFile[] {
+    const found = pages.flatMap((page) => this.#added?.sourceOf(page) ?? []);
+    return [...new Set(found)];
+  }
+
+  #addedIn(pages: PagesState | undefined): readonly AddedFile[] {
+    return this.#sourcesOf(pages?.items.map(({ page }) => page) ?? []);
   }
 
   /** The pages of the file that is first in the list now, once it is open. */
@@ -1013,6 +1199,7 @@ export class Workspace implements ToolModel {
 
   #forgetPages(): void {
     this.#images.clear();
+    this.#added?.end();
     const { pages, form, properties, inspection, letters, lettersShare, word, tables } =
       this.#state;
     const known =
@@ -1128,13 +1315,23 @@ function offer({ blob, ...rest }: NamedBlob): ResultFile & Pick<NamedBlob, 'repo
   return { url: URL.createObjectURL(blob), bytes: blob.size, ...rest };
 }
 
-/** Addresses of the pictures of the pages of the one file, and which of them the grid wants. */
+/** Where the pages of a document stand among the numbers of all pages. */
+type Numbers = Pick<AddedFile, 'first' | 'count'>;
+
+/** Addresses of the pictures of the pages, and which of them the grid wants. */
 class PageImageStore {
   #wanted: readonly number[] = [];
   // In the order they arrived, so that the oldest can go first.
   readonly #urls = new Map<number, string>();
   readonly #listeners = new Set<() => void>();
-  #source: { session: EngineSession; id: DocumentId; stop: () => void } | undefined;
+  #source:
+    | {
+        readonly session: EngineSession;
+        /** The documents that were asked. */
+        readonly asked: Map<DocumentId, Numbers>;
+        readonly stop: () => void;
+      }
+    | undefined;
 
   get wanted(): readonly number[] {
     return this.#wanted;
@@ -1163,19 +1360,38 @@ class PageImageStore {
     });
   }
 
-  /** Takes the pictures of one document from one engine. Pictures of any other are ignored. */
-  listenTo(session: EngineSession, id: DocumentId): void {
-    if (this.#source?.session === session && this.#source.id === id) return;
+  /** Asks these documents of one engine for the pages that are wanted. Pictures of any other are ignored. */
+  ask(session: EngineSession, documents: ReadonlyMap<DocumentId, Numbers>): void {
+    const source = this.#source?.session === session ? this.#source : this.#listenTo(session);
+    const wishes = new Map([...source.asked.keys()].map((id) => [id, [] as WantedPage[]]));
+    for (const [id, numbers] of documents) {
+      source.asked.set(id, numbers);
+      const wanted = this.#wanted.flatMap((page, priority) =>
+        page >= numbers.first && page < numbers.first + numbers.count
+          ? [{ page: page - numbers.first, priority }]
+          : [],
+      );
+      wishes.set(id, wanted);
+    }
+    for (const [id, wanted] of wishes) {
+      session.thumbnails.want(id, wanted);
+      if (!documents.has(id)) source.asked.delete(id);
+    }
+  }
+
+  #listenTo(session: EngineSession) {
     this.#source?.stop();
+    const asked = new Map<DocumentId, Numbers>();
     const stop = session.thumbnails.onThumbnail((document, page, image) => {
-      if (document !== id) return;
-      this.#add(page, URL.createObjectURL(image));
+      const numbers = asked.get(document);
+      if (numbers !== undefined) this.#add(numbers.first + page, URL.createObjectURL(image));
     });
-    this.#source = { session, id, stop };
+    return (this.#source = { session, asked, stop });
   }
 
   clear(): void {
-    if (this.#source !== undefined) this.#source.session.thumbnails.want(this.#source.id, []);
+    for (const id of this.#source?.asked.keys() ?? [])
+      this.#source?.session.thumbnails.want(id, []);
     this.#source?.stop();
     this.#source = undefined;
     this.#wanted = [];

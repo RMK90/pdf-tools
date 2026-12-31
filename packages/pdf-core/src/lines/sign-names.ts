@@ -1,4 +1,4 @@
-import { lettersOfName } from '../../../packages/pdf-core/src/repair-arabic/names.ts';
+import { lettersOfName } from '../repair-arabic/names.ts';
 
 /** What the name of a sign in a font says: "eacute" is é, "uni0041" is A, "g12" is nothing. */
 

@@ -166,6 +166,18 @@ async function run(engine: Engine, { operations, pages, truthFile }: RunWork): P
       const { pages } = readText(engine, id);
       if (truthFile !== undefined) measured = score(pages.join('\n'), truthFile);
     },
+    /** As the editor shows it: every page with its links, the bookmarks, and all text for a search. */
+    reader() {
+      const count = engine.pageCount(id);
+      for (let page = 0; page < count; page++) {
+        for (const { to } of engine.pageToRead(id, page).links) {
+          if ('page' in to && to.page >= count) throw new WrongResult('page-missing');
+        }
+      }
+      engine.outline(id);
+      let read = 0;
+      while (read < count) read = engine.textsFrom(id, read, 1000).next;
+    },
     blocks() {
       const [problem] = blocksProblems(engine.documentBlocks(id));
       if (problem !== undefined) throw new WrongResult('not-by-the-contract');
@@ -270,6 +282,25 @@ async function run(engine: Engine, { operations, pages, truthFile }: RunWork): P
       );
       await expectSaved(stamped);
     },
+    /** Over the first and the last page. */
+    async annotate() {
+      const last = engine.pageCount(id) - 1;
+      const line = { color: [0.7, 0, 0], line: 2 } as const;
+      const pages = [...new Set([0, last])];
+      const annotated = engine.annotate(
+        id,
+        [],
+        pages.flatMap((page) => [
+          { page, kind: 'arrow', from: [20, 20], to: [90, 60], ...line } as const,
+          {
+            ...{ page, kind: 'box', fill: 'yellow', ...line },
+            area: { x: 20, y: 70, width: 60, height: 30 },
+          } as const,
+          { page, kind: 'note', color: line.color, at: [20, 110], text: 'ملاحظة' } as const,
+        ]),
+      );
+      await expectSaved(annotated);
+    },
     async addText() {
       const last = engine.pageCount(id) - 1;
       const text = { type: 'text', size: 12, direction: 'auto', align: 'start' } as const;
@@ -292,6 +323,31 @@ async function run(engine: Engine, { operations, pages, truthFile }: RunWork): P
         })),
       );
       await expectSaved(engine.stamp(id, boxes, places));
+    },
+    /**
+     * On the first page with a line that can be changed, two lines lose their first word: that always fits, and
+     * no font lacks a letter for it. The engine compares the pages itself.
+     */
+    async changeLines() {
+      const count = Math.min(engine.pageCount(id), 20);
+      for (let page = 0; page < count; page++) {
+        const changes = engine
+          .textLines(id, page)
+          .lines.filter(({ text, why }) => why === undefined && text.includes(' '))
+          .slice(0, 2)
+          .map(({ line, text }) => ({ page, line, text: text.slice(text.indexOf(' ') + 1) }));
+        if (changes.length === 0) continue;
+        const changed = engine.changeLines(id, changes);
+        const saved = new Uint8Array(await engine.save(changed, { protectLike: id }).arrayBuffer());
+        const pages = [{ page, from: page, changes }];
+        const { isAsPromised } = engine.lookAtLines(id, bytesSource(saved), pages, {
+          document: changed,
+          isMoved: false,
+        });
+        if (!isAsPromised) throw new WrongResult('refused');
+        await expectSaved(changed);
+        return;
+      }
     },
     /** Every text field that may be changed gets a value, and is then made part of the page. */
     async fillForm() {

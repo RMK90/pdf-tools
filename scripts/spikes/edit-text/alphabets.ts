@@ -1,4 +1,4 @@
-import { letterOfSignName } from './sign-names.ts';
+import { letterOfSignName } from '../../../packages/pdf-core/src/lines/sign-names.ts';
 
 /**
  * What a font has to hold so that any word can be written with it: every letter of the language, large and
@@ -121,6 +121,9 @@ export function shapeOfName(name: string): string[] {
   if (!isPair && !BOTH.includes(letter) && !BEFORE.includes(letter) && letter !== 'ء') return [];
   return [letter + (ENDINGS.find(([ending]) => ending.test(name))?.[1] ?? 'a')];
 }
+
+/** For the fonts of the trial, which also writes Arabic. */
+export const shapeNames = { ofListed: shapeOfListed, ofName: shapeOfName };
 
 /** "held" are letters, and for Arabic shapes of letters. Marks must be there, and stretching signs too. */
 export const canWrite = (word: string, held: ReadonlySet<string>): boolean =>

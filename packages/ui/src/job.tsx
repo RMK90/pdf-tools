@@ -26,6 +26,7 @@ import type { PagesState } from './pages.ts';
 import { PictureReportView } from './picture-report.tsx';
 import { RedactRefusal, RedactReportView } from './redact-report.tsx';
 import { RepairReportView } from './repair-report.tsx';
+import type { EditorMode } from './editor-mode.ts';
 import type { ExcelMode } from './excel-mode.ts';
 import type { ScanMode } from './scan-mode.ts';
 import { SizeReportView } from './size-report.tsx';
@@ -103,6 +104,7 @@ interface AnswerProps {
   readonly scan: ScanMode | undefined;
   readonly wordScan: WordScanMode | undefined;
   readonly excel: ExcelMode | undefined;
+  readonly editor: EditorMode | undefined;
   readonly before: Before;
   readonly onRows: () => void;
   /** Makes the copy that keeps some kinds. Undefined if that would remove nothing. */
@@ -116,7 +118,7 @@ interface AnswerProps {
 
 /** What the work found out, when there is no file to hand over. */
 export function Answer(props: AnswerProps) {
-  const { model, report, labels, scan, wordScan, excel, archive, before } = props;
+  const { model, report, labels, scan, wordScan, excel, archive, before, editor } = props;
   const { onRows, onDecide, onKeep, onChange, onRestart } = props;
   const { t } = useLanguage();
   const title = () => {
@@ -125,7 +127,7 @@ export function Answer(props: AnswerProps) {
     if (report.type === 'redact') return t('redact.refused');
     if (report.type === 'inspect') return t('inspect.refused');
     // Without a file, whatever the reason. The sentence below says which.
-    if (report.type === 'letters') return t('inspect.refused');
+    if (report.type === 'letters' || report.type === 'lines') return t('inspect.refused');
     if (report.type === 'word') return t('text.title.none');
     if (report.type === 'excel') return excel?.titleOf(report) ?? '';
     if (report.type === 'scan') return scan?.titleOf(report) ?? '';
@@ -149,6 +151,7 @@ export function Answer(props: AnswerProps) {
       {report.type === 'excel' && excel !== undefined && (
         <excel.Answer {...{ report, model, before, onRows }} />
       )}
+      {report.type === 'lines' && editor !== undefined && <editor.Report report={report} />}
       {report.type === 'compare' && <CompareView report={report} model={model} />}
       {report.type === 'scan' && scan !== undefined && <scan.Answer {...{ report, onRestart }} />}
       {(report.type === 'archive' || report.type === 'unpacked') && archive !== undefined && (
@@ -232,6 +235,7 @@ interface ResultProps {
   readonly pages: PagesState | undefined;
   readonly scan: ScanMode | undefined;
   readonly excel: ExcelMode | undefined;
+  readonly editor: EditorMode | undefined;
   readonly wordScan: WordScanMode | undefined;
   readonly archive: ArchiveMode | undefined;
   readonly onChange: () => void;
@@ -326,6 +330,7 @@ function ResultWords({
   idPhoto,
   photo,
   scan,
+  editor,
 }: ResultProps) {
   const { locale, t, parts } = useLanguage();
   const size = <bdi>{formatBytes(locale, bytes)}</bdi>;
@@ -365,6 +370,13 @@ function ResultWords({
       );
     case 'inspect':
       return <InspectedReportView report={report} labels={labels.options} />;
+    case 'lines':
+      return (
+        <>
+          <p class="hint">{size}</p>
+          {editor !== undefined && <editor.Report report={report} />}
+        </>
+      );
     case 'letters':
       return <LettersReportView report={report} labels={labels} />;
     case 'scan':

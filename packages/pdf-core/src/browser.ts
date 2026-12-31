@@ -74,8 +74,13 @@ function keepScript(source: string): Promise<string> {
 export type EngineKind = 'small' | 'more' | 'text';
 const workerUrls = { small: workerUrl, more: moreWorkerUrl, text: textWorkerUrl };
 
-/** Starts a worker and loads the engine into it. Call it on first use, not on page load. */
-export function startEngine(kind: EngineKind = 'small'): EngineSession {
+/**
+ * Starts a worker and loads the engine into it. Call it on first use, not on page load. A worker that only one
+ * tool has comes by its address.
+ */
+export function startEngine(
+  kind: EngineKind | { readonly worker: string } = 'small',
+): EngineSession {
   /** Calls wait here until the worker has the engine, so that a second worker can take them over. */
   let waiting: [unknown, Transferable[]][] | undefined = [];
   const events = new EventTarget();
@@ -94,7 +99,7 @@ export function startEngine(kind: EngineKind = 'small'): EngineSession {
   };
 
   const start = (again: boolean) => {
-    const source = workerUrls[kind];
+    const source = typeof kind === 'string' ? workerUrls[kind] : kind.worker;
     keepScript(source).then((url) => {
       if (ended) return;
       const current = new Worker(url, { type: 'module' });

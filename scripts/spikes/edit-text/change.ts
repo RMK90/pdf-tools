@@ -13,11 +13,11 @@ import { FontSheet } from '../../../packages/pdf-core/src/text/font-sheet.ts';
 import { shapeText } from '../../../packages/pdf-core/src/text/shape.ts';
 import { formsOf, isArabicWord } from './alphabets.ts';
 import { alignmentOf, fit } from './fit.ts';
-import type { PageFont } from './font.ts';
+import type { Fonts, PageFont } from '../../../packages/pdf-core/src/lines/font.ts';
 import { neighboursOf, type PageLine, type PageWord } from './page-words.ts';
-import { letterOfSignName } from './sign-names.ts';
-import { glyphsOf, type Fonts, type Show } from './walk.ts';
-import { showText, type Named, type Written } from './write.ts';
+import { letterOfSignName } from '../../../packages/pdf-core/src/lines/sign-names.ts';
+import { glyphsOf, type Show } from '../../../packages/pdf-core/src/lines/walk.ts';
+import { showText, type Named, type Written } from '../../../packages/pdf-core/src/lines/write.ts';
 
 type PDFObject = mupdf.PDFObject;
 

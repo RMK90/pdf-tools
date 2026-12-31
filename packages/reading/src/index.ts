@@ -62,6 +62,27 @@ const lineText = ({ cells }: TextLine): string =>
     )
     .join('\t');
 
+/** A word, and where it is in the text that "textOf" gives. */
+export interface PlacedWord extends Word {
+  readonly from: number;
+  /** Counted over all lines of the page. */
+  readonly line: number;
+}
+
+/** All words of a page in reading order. */
+export function placedWords({ lines }: PageText): PlacedWord[] {
+  const words: PlacedWord[] = [];
+  let from = 0;
+  for (const [line, { cells }] of lines.entries()) {
+    for (const word of cells.flat()) {
+      words.push({ ...word, from, line });
+      // One sign between two words, cells or lines, whichever it is.
+      from += word.text.length + 1;
+    }
+  }
+  return words;
+}
+
 function linesOf(letters: readonly Letter[]): TextLine[] {
   // Upright text first, then every other direction by itself.
   const turns = new Map<number, Letter[]>([[0, []]]);

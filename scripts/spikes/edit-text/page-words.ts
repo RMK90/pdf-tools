@@ -1,7 +1,8 @@
 import type * as mupdf from 'mupdf';
 import { isArabicWord } from './alphabets.ts';
+import type { Fonts } from '../../../packages/pdf-core/src/lines/font.ts';
 import type { Extent } from './fit.ts';
-import { glyphsOf, walkText, type Fonts, type Glyph } from './walk.ts';
+import { glyphsOf, walkText, type Glyph } from '../../../packages/pdf-core/src/lines/walk.ts';
 
 /** A letter of a page, along and across the direction of its line, in points. */
 export interface PageLetter {
