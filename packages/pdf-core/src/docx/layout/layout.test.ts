@@ -801,6 +801,20 @@ describe('tables', () => {
     expect(paragraphs(xml)[0]).toContain('w:after="320"');
   });
 
+  // Word made a narrow column as wide as its margins, and took the room from the texts of the row.
+  it('has no margins at the sides of an empty cell', () => {
+    const table = tableAt(90, 1);
+    const [[first, other] = []] = table.rows;
+    if (first === undefined || other === undefined) throw new Error('No cells');
+    const empty = { ...other, blocks: [] };
+    const xml = bodyOf(documentOf([page(0, [{ ...table, rows: [[first, empty]] }])]));
+    const margins = [...xml.matchAll(/<w:tcMar>.*?<w:left w:w="(\d+)".*?<w:right w:w="(\d+)"/g)];
+    expect(margins.map(([, left, right]) => [left, right])).toEqual([
+      ['120', '120'],
+      ['0', '0'],
+    ]);
+  });
+
   it('has a text that stands upright do so in Word, as far as its row is high', () => {
     const upright = cell('Upright', 90, 72, 372);
     const table = tableAt(90, 1);

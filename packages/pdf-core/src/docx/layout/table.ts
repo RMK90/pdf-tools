@@ -326,11 +326,13 @@ export function addRows(item: TableItem, { rows }: TableItem): void {
 
 /**
  * The page shows how far the text is from the end of its cell, and not how far it may go. A text of one line
- * may go as near to the end as it is to the start.
+ * may go as near to the end as it is to the start. An empty cell has none: Word makes a cell as wide as its
+ * margins, and the others of its row narrower.
  */
 function marginsOf({ cell, look: { padding } }: Placed): readonly [number, number] {
   const texts = (cell?.blocks ?? []).flatMap(textsOf);
   const { start, end } = padding;
+  if (cell === undefined || cell.blocks.length === 0) return [0, 0];
   if (texts.some(({ layout }) => (layout?.lines ?? 1) > 1)) return [start, end];
   const least = Math.min(start, end);
   const starts = texts.every(({ align }) => align === 'start' || align === 'justify');
