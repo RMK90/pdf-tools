@@ -17,7 +17,7 @@ export const editPdf: LocalContent = {
       {
         question: 'Puis-je changer le texte déjà présent dans le PDF ?',
         answer:
-          'Oui, ligne par ligne et dans la police du fichier. La police doit contenir chaque lettre saisie, et la ligne doit avoir de la place. Les scans, les images et le texte arabe ne peuvent pas être modifiés.',
+          'Oui, ligne par ligne, si la police du fichier contient chaque lettre saisie et s'il y a la place. Les scans, les images et le texte arabe ne peuvent pas être modifiés.',
       },
       {
         question: "Que devient ce que j'ai ajouté si je déplace la page ?",

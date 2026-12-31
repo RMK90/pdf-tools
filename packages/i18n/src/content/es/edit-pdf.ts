@@ -17,7 +17,7 @@ export const editPdf: LocalContent = {
       {
         question: '¿Puedo cambiar el texto que ya está en el PDF?',
         answer:
-          'Sí, línea por línea y con la fuente del archivo. La fuente debe tener todas las letras que escribas y la línea necesita espacio. Los escaneos, las imágenes y el texto en árabe no se pueden cambiar.',
+          'Sí, línea por línea, si la fuente del archivo tiene todas las letras que escribes y hay espacio. Los escaneos, las imágenes y el texto en árabe no se pueden cambiar.',
       },
       {
         question: '¿Qué pasa con lo que añadí si muevo la página?',

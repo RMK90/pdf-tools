@@ -17,7 +17,7 @@ export const editPdf: LocalContent = {
       {
         question: 'Posso mudar o texto que já está no PDF?',
         answer:
-          'Sim, uma linha por vez e com a fonte do arquivo. A fonte precisa ter todas as letras que você digitar, e a linha precisa de espaço. Digitalizações, imagens e texto em árabe não podem ser alterados.',
+          'Sim, uma linha por vez, se a fonte do arquivo tiver todas as letras digitadas e houver espaço. Digitalizações, imagens e texto em árabe não podem ser alterados.',
       },
       {
         question: 'O que acontece com o que adicionei se eu mover a página?',
