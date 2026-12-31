@@ -89,6 +89,187 @@
 .stage-page[data-drawn='false'] > .page-picture > canvas {
   visibility: hidden;
 }
+/*
+ * The words of the page, unseen over its picture, where the browser can select them
+ * (docs/tools/edit-pdf-reader.md). Safari still needs the older name.
+ */
+[data-editor] .stage-sheet > .stage-page {
+  -webkit-user-select: none;
+}
+.page-text {
+  overflow: clip;
+  color: transparent;
+  font-family: sans-serif;
+  line-height: 1;
+  white-space: pre;
+  forced-color-adjust: none;
+}
+.page-text > [data-word] {
+  -webkit-user-select: text;
+  user-select: text;
+  position: absolute;
+  /* The order of its letters is its own, and its place counts from the left, as all of the page does. */
+  unicode-bidi: plaintext;
+  transform-origin: 0 0;
+  cursor: text;
+  pointer-events: auto;
+}
+.page-text > [data-upright] {
+  transform-origin: 100% 0;
+  writing-mode: vertical-rl;
+}
+.page-text > [data-word]::selection {
+  background: color-mix(in srgb, var(--color-paper-mark) 35%, transparent);
+  color: transparent;
+}
+.page-found {
+  position: absolute;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--part-1) 30%, transparent);
+}
+.page-found[data-now='true'] {
+  outline: 2px solid var(--part-1);
+}
+.page-link {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.page-link:hover {
+  background: color-mix(in srgb, var(--color-paper-mark) 15%, transparent);
+}
+.page-link:focus-visible {
+  outline: 2px solid var(--color-paper-mark);
+}
+/* Two fingers make the pages larger, and not the window. */
+[data-editor] .stage-scroller {
+  isolation: isolate;
+  touch-action: pan-x pan-y;
+}
+
+/* What people look for lies over the pages, so that these keep their place. */
+.reader-panel {
+  display: flex;
+  z-index: 2;
+  grid-area: page;
+  flex-wrap: wrap;
+  align-items: center;
+  align-self: start;
+  justify-self: end;
+  gap: var(--space-1);
+  max-inline-size: calc(100% - 2 * var(--space-3));
+  margin: var(--space-2) var(--space-6);
+  padding: var(--space-2);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-row);
+  background: var(--color-surface);
+  font-size: var(--text-small);
+}
+.reader-panel .text-input {
+  flex: 1 1 8rem;
+}
+.reader-close {
+  order: 1;
+}
+.reader-said {
+  order: 2;
+  flex: 0 0 100%;
+}
+.reader-said:empty {
+  display: none;
+}
+.reader-panel[data-panel='contents'] {
+  flex-wrap: nowrap;
+  align-items: start;
+  justify-self: start;
+  inline-size: min(22rem, 100% - 2 * var(--space-3));
+  max-block-size: calc(100% - 2 * var(--space-2));
+  margin-inline: var(--space-3);
+}
+.reader-contents {
+  flex: 1;
+  align-self: stretch;
+  min-inline-size: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.reader-contents ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.reader-contents li > * {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  inline-size: 100%;
+  min-block-size: 2.25rem;
+  padding-block: var(--space-1);
+  padding-inline-end: var(--space-2);
+  overflow-wrap: anywhere;
+}
+.reader-contents li > button {
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.reader-contents li > button:hover,
+.view-menu > .help-text > button:hover {
+  background: var(--color-surface-pressed);
+}
+.reader-contents li > button:focus-visible,
+.view-menu > .help-text > button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -2px;
+}
+.reader-page {
+  color: var(--color-text-muted);
+}
+.reader-panel[data-panel='address'] {
+  max-inline-size: min(28rem, 100% - 2 * var(--space-3));
+}
+.reader-panel[data-panel='address'] > p {
+  flex: 1 1 70%;
+}
+.reader-address {
+  -webkit-user-select: text;
+  user-select: text;
+  overflow-wrap: anywhere;
+  font-weight: var(--weight-strong);
+}
+.view-menu > .help-text {
+  inline-size: max-content;
+  max-inline-size: 100%;
+  padding: var(--space-1);
+}
+.view-menu > .help-text > button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  inline-size: 100%;
+  min-block-size: var(--size-control);
+  padding-inline: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-button);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.view-menu > .help-text > button[aria-pressed='true'] {
+  font-weight: var(--weight-strong);
+}
+
 /* What lies on a page that is not open: seen, and nothing more. */
 .still-layer,
 .page-still {

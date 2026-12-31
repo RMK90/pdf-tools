@@ -15,6 +15,7 @@ and the tests for every page tool in `e2e/page-tools.spec.ts`.
 - A deleted page leaves the small pages, unlike in `reorder`, where it stays with a mark until the save. What lies on it goes with it, and
   undo brings both back. The next page is open then. One page always stays, and the tab says so.
 - One undo for all, in the order in which things were done, with buttons and keys. One button saves everything.
+- The pages stand one under the other, and can be read, searched and copied from in every tab: `edit-pdf-reader.md`.
 - The main button waits until something would change. A page that was moved back, or turned all the way round, counts as unchanged, and
   so does an answer typed as it was.
 
@@ -22,7 +23,7 @@ and the tests for every page tool in `e2e/page-tools.spec.ts`.
 
 A frame of its own (`packages/ui/src/editor/`), and in it what the single tools have:
 
-- `index.tsx` holds the page, the bar, the strip and the small pages. `bar.tsx` is the bar with one tab open at a time.
+- `index.tsx` holds the pages (`pages-view.tsx`), the bar, the strip and the small pages. `bar.tsx` is the bar with one tab open at a time.
 - A tab is a hook that gives back a `StageView` (`stage-view.ts`). `useTexts` is the same code in `add-text` and here,
   and `useSigning` in `sign` and here.
 - `useFormFields` in `form-fill.tsx` is the fields, for `fill-form` and here. `form-tab.tsx` adds what is said, and `form-state.ts`
@@ -53,7 +54,8 @@ What it adds, in this order. The types ask for most of it.
    with the same `group` are one step, such as a drag. `undo` also goes to the page where something changes.
 2. **What it shows:** a hook that takes `StageSetup` and returns a `StageView`. `things` are what can be moved on the page, with keys from
    `newKey()`, since all parts share one layer and one choice. `over` lies above them: a box that is typed in, or fields. `onBlank` is a
-   click beside all things, and only the open tab gets it. `tools` are the buttons for the chosen thing.
+   click beside all things, and only the open tab gets it. `tools` are the buttons for the chosen thing. `still` shows what it has on a page
+   that is not the open one, as a picture that nobody can press (`edit-pdf-reader.md`, "The pages").
 3. **Its place in the bar:** its name in `TABS` and `LABELS`, its view in `views` (`index.tsx`), its words in `says`.
 4. **Its part of the save:** `input` gives `stamps`, or `formValues` and `flattens`. The order is in `apps/tool-frame/src/editor/save.ts`.
 
@@ -78,7 +80,7 @@ Things of every tab are always on the page. Choosing one opens its tab.
 ## Where everything stands
 
 - The options lie in a strip under the bar, in two lines at 1280 px, so that the page has the width: 832 px there, 415 before
-  S44. It begins as wide as its room, up to 52 rem, and scrolls. Minus shows all of it.
+  S44. It begins as wide as its room, up to 52 rem, and scrolls on to the next one. "Fit page" under "View" shows all of it.
 - From 48 rem in the frame the small pages stand in a column before the page, which scrolls by itself. The main button is in the line of the file
   from 64 rem, and below the page under that.
 - The pad for a signature stands in the strip, with its buttons beside it. On a phone it has the whole width of the options.

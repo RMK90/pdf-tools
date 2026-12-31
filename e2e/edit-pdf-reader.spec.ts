@@ -1,5 +1,8 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Frame, type Locator, type Page } from '@playwright/test';
 import { createSays, createTranslator, type Locale } from '@pdf-tools/i18n';
+import { fixture } from '../fixtures/index.ts';
+import { readerPdf, readerText } from '../fixtures/reader.ts';
 import {
   chooseFiles,
   fixtureFile,
@@ -10,6 +13,7 @@ import {
   resultLink,
   toolPages,
 } from './frame.ts';
+import { expectNoNetwork } from './no-network.ts';
 import { controls, download, openPdf, press, pull, swipe, tool } from './pages-ui.ts';
 import { toolLocales } from './site.ts';
 
@@ -295,6 +299,480 @@ test.describe('390, by a finger', () => {
       await swipe(page, { x: x + width / 2, y: y + height - 40 }, { x: x + width / 2, y: y + 30 });
     }
     await expect(ui.at).not.toHaveText('Page 1 of 4');
+    await expect(ui.typing).toHaveCount(0);
+  });
+});
+
+/** Pages to read, with links and an outline: fixtures/reader.ts. */
+const book = {
+  name: 'book.pdf',
+  mimeType: 'application/pdf',
+  buffer: Buffer.from(readerPdf()),
+};
+const arabicLines = readerText.arabic.map((lines) => lines.map(({ source }) => source));
+/** Smaller, so that two pages are in view. */
+async function makeSmall(ui: Reader) {
+  await fitTo(ui, 'fit-page');
+  for (let step = 0; step < 2; step++) await press(ui.frame.locator('[data-zoom=minus]'));
+}
+async function fitTo(ui: Reader, name: string) {
+  await press(ui.frame.locator('[data-reader=view]'));
+  await press(ui.frame.locator(`[data-reader=${name}]`));
+}
+/** A place on the page around the tool, as the tool counts it. */
+async function inFrame(ui: Reader, { x, y }: { readonly x: number; readonly y: number }) {
+  const frame = await boxOf(ui.frame.page().locator('iframe'));
+  return { x: x - frame.x, y: y - frame.y };
+}
+/** The words of a fixture and their places, as the engine has them, which a golden file holds. */
+function goldenWords(name: string) {
+  const file = new URL(`../packages/golden/golden/reader-${name}.json`, import.meta.url);
+  const { reader: lines } = JSON.parse(readFileSync(file, 'utf8')) as { reader: string[] };
+  return lines.flatMap((line) => {
+    const [kind, at, , box] = line.split(' | ');
+    if (kind !== 'word' || at === undefined || box === undefined) return [];
+    const [left = 0, top = 0, right = 0, bottom = 0] = box.split(' ').map(Number);
+    return [{ page: Number.parseInt(at), box: [left, top, right, bottom] as const }];
+  });
+}
+/** Width and height of its pages, as they show. */
+const pageSizes = (name: Parameters<typeof fixture>[0]) => {
+  const pdf = openPdf(fixture(name).make());
+  return Array.from({ length: pdf.countPages() }, (_, at) => {
+    const [left, top, right, bottom] = pdf.loadPage(at).getBounds();
+    return [right - left, bottom - top] as const;
+  });
+};
+const wordsOn = (ui: Reader, number: number) => ui.sheet(number).locator('[data-word]');
+/** The middle of a word, or a share of its width further from the left. */
+async function spotIn(word: Locator, share = 0.5) {
+  const { x, y, width, height } = await boxOf(word);
+  return { x: x + width * share, y: y + height / 2 };
+}
+/** What a person gets who copies now. */
+async function copied(ui: Reader): Promise<string> {
+  const text = ui.frame.evaluate(
+    () =>
+      new Promise<string>((resolve) => {
+        addEventListener(
+          'copy',
+          (event) => {
+            resolve(event.clipboardData?.getData('text/plain') ?? '');
+          },
+          { once: true },
+        );
+      }),
+  );
+  await ui.frame.page().keyboard.press('ControlOrMeta+c');
+  return text;
+}
+
+test.describe('text', () => {
+  test('is selected with the mouse and copied, from one letter to another @cross', async ({
+    page,
+  }) => {
+    await page.setViewportSize(WIDE);
+    const ui = await open(page, 'en', book);
+    await expect(wordsOn(ui, 1)).toHaveCount(13);
+    // From the middle of "this" into the next line.
+    const from = await spotIn(wordsOn(ui, 1).nth(1), 0.4);
+    await pull(page, from, await spotIn(wordsOn(ui, 1).nth(7), 0.95));
+    expect(await copied(ui)).toBe('is page takes a minute.\nEvery word');
+    // Beside all words, it goes to the nearest one.
+    const last = await boxOf(wordsOn(ui, 1).nth(12));
+    await pull(page, from, { x: last.x + 200, y: last.y + 150 });
+    expect(await copied(ui)).toBe('is page takes a minute.\nEvery word of it can be found.');
+    // Pulling begins no text, although a click in this tab does.
+    await expect(ui.typing).toHaveCount(0);
+  });
+
+  test('in Arabic is copied in the order in which it is read, over lines and pages @cross', async ({
+    page,
+  }) => {
+    await page.setViewportSize(WIDE);
+    const ui = await open(page, 'ar', book);
+    await scrollTo(ui, 3, 10);
+    await expect(wordsOn(ui, 3)).toHaveCount(13);
+    const first = await spotIn(wordsOn(ui, 3).first(), 0.98);
+    await pull(page, first, await spotIn(wordsOn(ui, 3).nth(4), 0.02));
+    expect(await copied(ui)).toBe(
+      `${arabicLines[0]?.[0] ?? ''}\n${arabicLines[0]?.[1]?.split(' ').slice(0, 2).join(' ') ?? ''}`,
+    );
+    await makeSmall(ui);
+    await scrollTo(ui, 3, -20);
+    await expect(wordsOn(ui, 4)).toHaveCount(16);
+    await pull(
+      page,
+      await spotIn(wordsOn(ui, 3).first(), 0.98),
+      await spotIn(wordsOn(ui, 4).last(), 0.02),
+    );
+    expect(await copied(ui)).toBe(arabicLines.flat().join('\n'));
+  });
+
+  test('stays selected while its page is out of view, with the pages between', async ({ page }) => {
+    await page.setViewportSize(WIDE);
+    const ui = await open(page, 'en', book);
+    await expect(wordsOn(ui, 1)).toHaveCount(13);
+    await pull(
+      page,
+      await spotIn(wordsOn(ui, 1).nth(6), 0.02),
+      await spotIn(wordsOn(ui, 1).nth(8), 0.9),
+    );
+    await scrollTo(ui, 4, 10);
+    await expect(wordsOn(ui, 4)).toHaveCount(16);
+    await page.keyboard.down('Shift');
+    const { x, y } = await spotIn(wordsOn(ui, 4).nth(4), 0.02);
+    await page.mouse.click(x, y);
+    await page.keyboard.up('Shift');
+    await expect
+      .poll(() => copied(ui))
+      .toBe(
+        [
+          readerText.english[1],
+          'A wide page between the others.',
+          ...(arabicLines[0] ?? []),
+          arabicLines[1]?.[0],
+        ].join('\n'),
+      );
+  });
+
+  test('a click that ends a selection does nothing else, and the next one begins a text', async ({
+    page,
+  }) => {
+    await page.setViewportSize(WIDE);
+    const ui = await open(page, 'en', book);
+    await expect(wordsOn(ui, 1)).toHaveCount(13);
+    const [from, to] = [
+      await spotIn(wordsOn(ui, 1).first(), 0.1),
+      await spotIn(wordsOn(ui, 1).nth(3), 0.9),
+    ];
+    await pull(page, from, to);
+    await page.mouse.click(to.x, to.y + 200);
+    await expect(ui.typing).toHaveCount(0);
+    expect(await ui.frame.evaluate(() => getSelection()?.isCollapsed ?? true)).toBe(true);
+    await page.mouse.click(to.x, to.y + 200);
+    await expect(ui.typing).toBeFocused();
+    // Also on a word that is there already.
+    await page.keyboard.press('Escape');
+    await page.mouse.click(from.x, from.y);
+    await expect(ui.typing).toBeFocused();
+  });
+
+  test('lies over its picture, on turned pages too @cross', async ({ page }) => {
+    await page.setViewportSize(WIDE);
+    const ui = await open(page, 'en', fixtureFile('geometry'));
+    const lines = goldenWords('geometry');
+    const check = async (number: number, turned = false) => {
+      const words = lines.filter((word) => word.page === number - 1);
+      await expect(wordsOn(ui, number)).toHaveCount(words.length);
+      const sheet = await boxOf(ui.sheet(number));
+      const [across, down] = pageSizes('geometry')[number - 1] ?? [1, 1];
+      const scale = sheet.width / (turned ? down : across);
+      for (const [at, { box }] of words.entries()) {
+        const [left, top, right, bottom] = box;
+        const own = turned ? [down - bottom, left, down - top, right] : [left, top, right, bottom];
+        const seen = await boxOf(wordsOn(ui, number).nth(at));
+        const [x = 0, y = 0, end = 0, low = 0] = own.map((value) => value * scale);
+        expect(Math.abs(seen.x - sheet.x - x)).toBeLessThan(4);
+        expect(Math.abs(seen.y - sheet.y - y)).toBeLessThan(4);
+        // Each reaches to the next one of its line.
+        expect(seen.width - (end - x)).toBeGreaterThan(-4);
+        expect(seen.width - (end - x)).toBeLessThan(12);
+        expect(seen.height - (low - y)).toBeGreaterThan(-4);
+        expect(seen.height - (low - y)).toBeLessThan(12);
+      }
+    };
+    await check(1);
+    await scrollTo(ui, 4);
+    await check(4);
+    await scrollTo(ui, 1);
+    await openPages(ui.frame);
+    await press(ui.button(ui.t('pages.rotateRight')));
+    await expect
+      .poll(async () => (await boxOf(ui.sheet(1))).width / (await boxOf(ui.sheet(1))).height)
+      .toBeGreaterThan(1);
+    await check(1, true);
+  });
+});
+
+test.describe('search', () => {
+  for (const locale of own) {
+    for (const size of [WIDE, PHONE]) {
+      test(`${locale}, ${String(size.width)}: finds words on every page, marks them and goes there @cross`, async ({
+        page,
+      }) => {
+        await page.setViewportSize(size);
+        const ui = await open(page, locale, book);
+        const frame = await boxOf(page.locator('iframe'));
+        if (size === PHONE) await fitTo(ui, 'search');
+        else await press(ui.frame.locator('[data-reader=search]'));
+        const field = ui.frame.getByRole('searchbox');
+        await expect(field).toBeFocused();
+        const said = ui.frame.locator('.reader-said');
+        // Without vowel signs, as people type it.
+        await page.keyboard.insertText('محمد');
+        await expect(said).toHaveText(ui.says('readerFound', { at: 1, count: 1 }));
+        await expect(ui.sheet(3)).toHaveClass(/\bstage\b/);
+        await expect(ui.sheet(3).locator('.page-found[data-now=true]')).toBeInViewport();
+        await expect(field).toBeFocused();
+
+        await field.fill('PAGE');
+        await expect(said).toHaveText(ui.says('readerFound', { at: 1, count: 2 }));
+        await expect(ui.sheet(1).locator('.page-found[data-now=true]')).toBeInViewport();
+        await page.keyboard.press('Enter');
+        await expect(said).toHaveText(ui.says('readerFound', { at: 2, count: 2 }));
+        await expect(ui.sheet(2).locator('.page-found[data-now=true]')).toBeInViewport();
+        await page.keyboard.press('Shift+Enter');
+        await expect(said).toHaveText(ui.says('readerFound', { at: 1, count: 2 }));
+
+        await field.fill('nowhere');
+        await expect(said).toHaveText(ui.says('readerNone'));
+        // The frame says nothing of it, not even by its height.
+        expect(await boxOf(page.locator('iframe'))).toEqual(frame);
+        await page.keyboard.press('Escape');
+        await expect(field).toHaveCount(0);
+        await expect(ui.frame.locator('.page-found')).toHaveCount(0);
+      });
+    }
+  }
+
+  test('of a scan says that it has no text', async ({ page }) => {
+    await page.setViewportSize(WIDE);
+    const ui = await open(page, 'en', fixtureFile('scanned'));
+    await press(ui.frame.locator('[data-reader=search]'));
+    await page.keyboard.insertText('page');
+    await expect(ui.frame.locator('.reader-said')).toHaveText(ui.says('readerNoText'));
+    await expect(ui.frame.locator('[data-word]')).toHaveCount(0);
+  });
+
+  test('goes through 2,000 pages, in their present order', async ({ page }) => {
+    await page.setViewportSize(WIDE);
+    const ui = await open(page, 'en', pdfFile('long.pdf', 2000));
+    await press(ui.frame.locator('[data-reader=search]'));
+    await page.keyboard.insertText('page 1999 line');
+    await expect(ui.frame.locator('[data-page=later]')).toBeVisible();
+    await expect(ui.at).toHaveText('Page 1,999 of 2,000', WORK);
+  });
+});
+
+test('the contents lead to their places, also after a page was moved @cross', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  const ui = await open(page, 'en', book);
+  const frame = await boxOf(page.locator('iframe'));
+  await fitTo(ui, 'contents');
+  const panel = ui.frame.getByRole('group', { name: ui.says('readerContents') });
+  await expect(panel.getByRole('listitem')).toHaveCount(3);
+  await expect(panel.getByRole('button').first()).toBeFocused();
+  expect(await boxOf(page.locator('iframe'))).toEqual(frame);
+  await press(panel.getByRole('button', { name: 'الفصل الأول' }));
+  await expect(ui.sheet(3)).toHaveClass(/\bstage\b/);
+  const [view, third] = [await boxOf(ui.view), await boxOf(ui.sheet(3))];
+  expect((view.y - third.y) / third.height).toBeGreaterThan(0.4);
+  expect((view.y - third.y) / third.height).toBeLessThan(0.5);
+  await page.keyboard.press('Escape');
+  await expect(panel).toHaveCount(0);
+
+  await openPages(ui.frame);
+  await press(ui.button(ui.t('pages.delete')));
+  await fitTo(ui, 'contents');
+  await expect(panel.getByRole('listitem')).toHaveCount(3);
+  // Its page is gone, and the others have moved up.
+  await expect(panel.getByRole('button', { name: 'الفصل الأول' })).toHaveCount(0);
+  await expect(panel.getByRole('button', { name: 'القسم الأول' })).toHaveAccessibleName(/3$/);
+});
+
+test('a file without contents says so', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  const ui = await open(page, 'ar', fixtureFile('text-arabic'));
+  await fitTo(ui, 'contents');
+  await expect(ui.frame.getByText(ui.says('readerNoContents'))).toBeVisible();
+});
+
+for (const locale of own) {
+  test(`${locale}: links lead to their page, and an address is only shown @cross`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(WIDE);
+    const ui = await open(page, locale, book);
+    const links = ui.sheet(1).locator('.page-link');
+    // Neither scripts nor programs nor files of the device.
+    await expect(links).toHaveCount(4);
+    await expect(links.first()).toHaveAccessibleName(ui.says('readerGoTo', { page: 3 }));
+    const pagesOpen = page.context().pages().length;
+    const web = ui.sheet(1).getByRole('button', {
+      name: ui.says('readerAddress', { address: 'https://example.com/a?b=1' }),
+    });
+    await web.scrollIntoViewIfNeeded();
+    await press(web);
+    const panel = ui.frame.getByRole('group', { name: ui.says('readerLink'), exact: true });
+    await expect(panel).toContainText('https://example.com/a?b=1');
+    await press(panel.getByRole('button', { name: ui.says('readerCopy') }));
+    await expect(panel.getByRole('status')).toHaveText(ui.t('text.copied'));
+    expect(page.context().pages()).toHaveLength(pagesOpen);
+    await page.keyboard.press('Escape');
+    await expect(panel).toHaveCount(0);
+
+    await links.first().scrollIntoViewIfNeeded();
+    await press(links.first());
+    await expect(ui.sheet(3)).toHaveClass(/\bstage\b/);
+    // A click on a link begins no text.
+    await expect(ui.typing).toHaveCount(0);
+  });
+}
+
+test('the whole page or all of the width, with the same place in view @cross', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  const ui = await open(page);
+  await scrollTo(ui, 2);
+  await expect(ui.sheet(2)).toHaveClass(/\bstage\b/);
+  await fitTo(ui, 'fit-page');
+  const view = await boxOf(ui.view);
+  await expect.poll(async () => (await boxOf(ui.sheet(2))).height).toBeLessThan(view.height);
+  const whole = await boxOf(ui.sheet(2));
+  expect(whole.y).toBeGreaterThanOrEqual(view.y);
+  expect(whole.y + whole.height).toBeLessThanOrEqual(view.y + view.height + 1);
+  await expect(ui.at).toHaveText('Page 2 of 4');
+  await fitTo(ui, 'fit-width');
+  await expect.poll(async () => (await boxOf(ui.sheet(2))).width).toBeGreaterThan(view.width - 60);
+  await expect(ui.at).toHaveText('Page 2 of 4');
+
+  // With the keys, and with a wheel, which leaves what is under the pointer there.
+  await ui.view.focus();
+  await page.keyboard.press('ControlOrMeta+0');
+  await expect.poll(async () => (await boxOf(ui.sheet(2))).height).toBeCloseTo(whole.height, 0);
+  await page.keyboard.press('ControlOrMeta+=');
+  await expect
+    .poll(async () => (await boxOf(ui.sheet(2))).height / whole.height)
+    .toBeCloseTo(1.5, 1);
+  const before = await boxOf(ui.sheet(2));
+  const at = { x: before.x + before.width * 0.3, y: view.y + view.height / 2 };
+  await page.mouse.move(at.x, at.y);
+  await ui.view.evaluate(
+    (element, { x, y }) => {
+      element.dispatchEvent(
+        new WheelEvent('wheel', {
+          ...{ clientX: x, clientY: y, deltaY: -120, ctrlKey: true },
+          ...{ bubbles: true, cancelable: true },
+        }),
+      );
+    },
+    await inFrame(ui, at),
+  );
+  await expect
+    .poll(async () => (await boxOf(ui.sheet(2))).width)
+    .toBeGreaterThan(before.width * 1.2);
+  const after = await boxOf(ui.sheet(2));
+  expect((at.x - after.x) / after.width).toBeCloseTo(0.3, 1);
+  expect((at.y - after.y) / after.height).toBeCloseTo((at.y - before.y) / before.height, 1);
+});
+
+test('the keys go through the file, and leave alone what fields and texts need @cross', async ({
+  page,
+}) => {
+  await page.setViewportSize(WIDE);
+  const ui = await open(page);
+  // Wherever the focus is in the tool, such as on a button.
+  await ui.button(ui.t('stage.larger')).focus();
+  await page.keyboard.press('End');
+  await expect(ui.at).toHaveText('Page 4 of 4');
+  await page.keyboard.press('Home');
+  await expect(ui.at).toHaveText('Page 1 of 4');
+  const { height } = await boxOf(ui.view);
+  await page.keyboard.press('PageDown');
+  await expect
+    .poll(() => ui.view.evaluate(({ scrollTop }) => scrollTop))
+    .toBeGreaterThan(height * 0.7);
+  await page.keyboard.press('PageUp');
+  await expect.poll(() => ui.view.evaluate(({ scrollTop }) => scrollTop)).toBeLessThan(5);
+
+  await ui.layer.click({ position: { x: 100, y: 300 } });
+  await page.keyboard.insertText('Hello');
+  await page.keyboard.press('Home');
+  await page.keyboard.insertText('Oh, ');
+  await expect(ui.typing).toHaveValue('Oh, Hello');
+  await expect(ui.at).toHaveText('Page 1 of 4');
+  await page.keyboard.press('Escape');
+  await expect(ui.placed).toBeFocused();
+  // Plus alone makes the text larger, and with Ctrl the page.
+  const text = await boxOf(ui.placed);
+  const sheet = await boxOf(ui.sheet(1));
+  await page.keyboard.press('ControlOrMeta+=');
+  await expect
+    .poll(async () => (await boxOf(ui.sheet(1))).width)
+    .toBeGreaterThan(sheet.width * 1.2);
+  const [now, wider] = [await boxOf(ui.placed), await boxOf(ui.sheet(1))];
+  expect(now.width / wider.width).toBeCloseTo(text.width / sheet.width, 2);
+
+  await page.keyboard.press('ControlOrMeta+f');
+  await expect(ui.frame.getByRole('searchbox')).toBeFocused();
+  await page.keyboard.insertText('page');
+  await page.keyboard.press('Home');
+  await page.keyboard.insertText('a ');
+  await expect(ui.frame.getByRole('searchbox')).toHaveValue('a page');
+});
+
+test('reading a file sends nothing @cross', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  let ui: Reader | undefined;
+  await expectNoNetwork(page, {
+    load: async () => {
+      ui = await open(page, 'en', book);
+    },
+    operate: async () => {
+      if (ui === undefined) throw new Error('Not loaded');
+      await expect(wordsOn(ui, 1)).toHaveCount(13, WORK);
+      await press(ui.frame.locator('[data-reader=search]'));
+      await page.keyboard.insertText('page');
+      await expect(ui.frame.locator('.reader-said')).toHaveText('1 of 2');
+      await page.keyboard.press('Escape');
+      await fitTo(ui, 'contents');
+      await press(ui.frame.getByRole('button', { name: 'الفصل الأول' }));
+      await expect(ui.sheet(3)).toHaveClass(/\bstage\b/);
+    },
+  });
+});
+
+test.describe('390, with two fingers', () => {
+  test.use({ hasTouch: true, viewport: PHONE });
+
+  test('the pages get larger under them', async ({ page }) => {
+    const ui = await open(page);
+    const { x, y, width, height } = await boxOf(ui.view);
+    const before = await boxOf(ui.sheet(1));
+    const middle = { x: x + width / 2, y: y + height / 2 };
+    const cdp = await page.context().newCDPSession(page);
+    const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', apart = 0) =>
+      cdp.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints:
+          type === 'touchEnd'
+            ? []
+            : [-1, 1].map((side, id) => ({ x: middle.x + (side * apart) / 2, y: middle.y, id })),
+      });
+    await send('touchStart', 80);
+    for (let apart = 90; apart <= 160; apart += 10) await send('touchMove', apart);
+    await send('touchEnd');
+    await expect
+      .poll(async () => (await boxOf(ui.sheet(1))).width)
+      .toBeCloseTo(before.width * 2, -1);
+    await expect(ui.typing).toHaveCount(0);
+  });
+
+  test('a finger held on a word selects it, and the tap after that adds nothing', async ({
+    page,
+  }) => {
+    const ui = await open(page, 'en', book);
+    await expect(wordsOn(ui, 1)).toHaveCount(13);
+    await putAway(ui);
+    const { x, y } = await spotIn(wordsOn(ui, 1).nth(2));
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    await expect
+      .poll(() => ui.frame.evaluate(() => getSelection()?.toString().trim()))
+      .toBe('page');
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    expect(await copied(ui)).toBe('page');
+    await page.touchscreen.tap(x, y + 150);
     await expect(ui.typing).toHaveCount(0);
   });
 });

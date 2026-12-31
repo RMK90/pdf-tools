@@ -7,7 +7,8 @@ import type { PagesState, PageShape } from '../pages.ts';
 import { turnedStyle } from '../picture.tsx';
 import { useLanguage } from '../text.tsx';
 import { seenPage, type TurnedPage } from '../turned.ts';
-import { stepZoom } from '../viewer-zoom.ts';
+import { usePinch } from '../pinch.ts';
+import { clampZoom, stepZoom } from '../viewer-zoom.ts';
 import { Help } from '../workspace.tsx';
 import {
   layPages,
@@ -16,6 +17,7 @@ import {
   rangeIn,
   spotAt,
   topOf,
+  type Fit,
   type PageSpot,
   type Sheet,
   type Size,
@@ -25,7 +27,16 @@ import {
 export interface PagesHandle {
   /** Opens a page and shows it from its top, or from a place in it, as a share of its height. */
   readonly show: (page: number, share?: number) => void;
+  /** Opens a page, and moves the view only as far as it takes to see this place, in shares of it. */
+  readonly reveal: (page: number, at: Spot) => void;
+  /** A step larger or smaller. */
+  readonly zoom: (by: 1 | -1) => void;
+  readonly fit: (to: Fit) => void;
+  readonly move: (to: Move) => void;
 }
+
+/** By one view, or to the ends of the file. */
+export type Move = 'up' | 'down' | 'first' | 'last';
 
 interface Props {
   readonly handle: RefObject<PagesHandle | null>;
@@ -35,10 +46,21 @@ interface Props {
   readonly page: number;
   /** Another one is to be open: it was asked for, pressed, or fills the view. */
   readonly onPage: (page: number) => void;
+  readonly size: Size;
+  readonly onSize: (size: Size) => void;
+  /** Pages that stay there while they are out of view, because a selection begins or ends in them. */
+  readonly kept: readonly number[];
+  /** Before anything on the pages hears of a press or a click. */
+  readonly onPress: (event: PointerEvent) => void;
+  readonly onClickCapture: (event: MouseEvent) => void;
   readonly help?: ComponentChildren;
   readonly first?: FirstStepProps | undefined;
   readonly above?: ComponentChildren;
   readonly tools?: ComponentChildren;
+  /** At the end of that line. */
+  readonly menu?: ComponentChildren;
+  /** Lies over the pages, and stays there when they move. */
+  readonly panel?: ComponentChildren;
   /** The layer with the things on a page. Every page has one, so that nothing below it is made anew. */
   readonly layer: (page: number, shape: TurnedPage, isOpen: boolean) => ComponentChildren;
   /** Above it, on the open page alone. */
@@ -51,6 +73,10 @@ interface Props {
 const SPARE = 0.25;
 /** In ms: how long a page stays in view before it is drawn, and before it is the open one. */
 const [DRAW_AFTER, OPEN_AFTER] = [60, 100];
+/** How much of a view Page Down moves on. */
+const STRIDE = 0.9;
+/** In pixels: what the search covers at the top, and how near an edge is out of view. */
+const [UNDER_PANEL, EDGE] = [64, 24];
 
 interface Seen {
   readonly from: number;
@@ -69,10 +95,17 @@ export function PagesView({
   images,
   page,
   onPage,
+  size,
+  onSize,
+  kept,
+  onPress,
+  onClickCapture,
   help,
   first,
   above,
   tools,
+  menu,
+  panel,
   layer,
   over,
   still,
@@ -80,7 +113,6 @@ export function PagesView({
   const { t } = useLanguage();
   const scroller = useRef<HTMLDivElement>(null);
   const [room, setRoom] = useState<PageShape>({ width: 0, height: 0 });
-  const [size, setSize] = useState<Size>({ fit: 'reading', zoom: 1 });
   const { items, shapes } = pages;
   const seenPages = useMemo(
     () =>
@@ -96,7 +128,7 @@ export function PagesView({
   /** The page that this view has asked for itself, because it is in view already. */
   const followed = useRef<number | undefined>(undefined);
   /** Where in the next page to go. */
-  const goal = useRef<PageSpot | undefined>(undefined);
+  const goal = useRef<(PageSpot & { readonly near?: Spot }) | undefined>(undefined);
   /** While the view stands as it was put, its page stays open, also when another fills more of it. */
   const held = useRef<number | undefined>(undefined);
   /** The last known height. After a change of sizes, the browser may have cut it. */
@@ -124,6 +156,22 @@ export function PagesView({
     if (Math.abs(element.scrollTop - top) > 0.5) element.scrollTop = top;
     held.current = element.scrollTop;
     look(element.scrollTop);
+  };
+
+  /** Moves the view if a place in a page is out of it, or below what lies over the pages. */
+  const bring = (to: number, { x, y }: Spot) => {
+    const element = scroller.current;
+    const place = sheet.places.find((one) => one.page === to);
+    if (element === null || place === undefined) return;
+    const top = place.top + y * place.height;
+    const { scrollTop, scrollLeft } = element;
+    const isSeen = top > scrollTop + UNDER_PANEL && top < scrollTop + room.height - EDGE;
+    scrollTo(isSeen ? scrollTop : top - room.height * 0.35);
+    const start = (Math.max(room.width, sheet.width) - place.width) / 2;
+    const left = start + x * place.width;
+    if (left < scrollLeft + EDGE || left > scrollLeft + room.width - EDGE) {
+      element.scrollLeft = left - room.width / 2;
+    }
   };
 
   useLayoutEffect(() => {
@@ -156,7 +204,8 @@ export function PagesView({
     const [to, zoomed] = [goal.current, anchor.current];
     anchor.current = undefined;
     if (isNew) [followed.current, goal.current] = [undefined, undefined];
-    if (was === undefined || (isNew && !isFollowed)) {
+    if (isNew && to?.page === page && to.near !== undefined) bring(page, to.near);
+    else if (was === undefined || (isNew && !isFollowed)) {
       scrollTo(topOf(sheet, to?.page === page ? to : { page, share: 0 }) ?? 0);
     } else if (was.sheet !== sheet) {
       const isCut = element.scrollTop >= element.scrollHeight - element.clientHeight - 1;
@@ -189,7 +238,13 @@ export function PagesView({
       onPage(to);
     }
   };
-  handle.current = { show };
+  const reveal = (to: number, near: Spot) => {
+    if (to === page) bring(page, near);
+    else {
+      goal.current = { page: to, share: near.y, near };
+      onPage(to);
+    }
+  };
 
   /** Opens a page that is in view, which stays where it is. */
   const follow = (to: number) => {
@@ -273,9 +328,10 @@ export function PagesView({
       <Icon name={name} />
     </button>
   );
-  const zoomTo = (zoom: number, place?: Spot) => {
+  /** What is at this place on the screen, or else in the middle, stays there when the size changes. */
+  const holdPlace = (place?: Spot) => {
     const element = scroller.current;
-    if (element === null || zoom === size.zoom) return;
+    if (element === null) return;
     const { left, top } = element.getBoundingClientRect();
     const pad = parseFloat(getComputedStyle(element).paddingBlockStart);
     const at =
@@ -288,7 +344,39 @@ export function PagesView({
       const start = (Math.max(room.width, sheet.width) - held.width) / 2;
       anchor.current = { ...spot, at, across: (element.scrollLeft + at.x - start) / held.width };
     }
-    setSize((now) => ({ ...now, zoom }));
+  };
+  const zoomTo = (wanted: number, place?: Spot) => {
+    const zoom = clampZoom(wanted);
+    if (zoom === size.zoom) return;
+    holdPlace(place);
+    onSize({ ...size, zoom });
+  };
+  usePinch(scroller, { zoom: size.zoom, zoomTo });
+  handle.current = {
+    show,
+    reveal,
+    zoom: (by) => {
+      zoomTo(stepZoom(size.zoom, by));
+    },
+    fit: (fit) => {
+      if (fit === size.fit && size.zoom === 1) {
+        show(page);
+        return;
+      }
+      // All of the page that is open, and not the ends of two.
+      if (fit === 'page') {
+        anchor.current = { page, share: 0, across: 0.5, at: { x: room.width / 2, y: 0 } };
+      } else holdPlace();
+      onSize({ fit, zoom: 1 });
+    },
+    move: (to) => {
+      const element = scroller.current;
+      if (element === null) return;
+      const by = to === 'up' ? -STRIDE : STRIDE;
+      if (to === 'first') element.scrollTop = 0;
+      else if (to === 'last') element.scrollTop = element.scrollHeight;
+      else element.scrollTop += by * room.height;
+    },
   };
   const enlarge = (icon: 'plus' | 'minus', by: 1 | -1, label: string) => {
     const to = stepZoom(size.zoom, by);
@@ -308,9 +396,10 @@ export function PagesView({
     );
   };
 
-  // The open page is always there, whatever else is in view.
+  // The open page is always there, whatever else is in view, and so is what a selection needs.
   const shown = sheet.places.filter(
-    (place, at) => (at >= seen.from && at < seen.to) || place.page === page,
+    (place, at) =>
+      (at >= seen.from && at < seen.to) || place.page === page || kept.includes(place.page),
   );
   const longest = pictureSize(shown);
   const across = Math.max(room.width, sheet.width);
@@ -329,8 +418,10 @@ export function PagesView({
         {help !== undefined && <Help>{help}</Help>}
         {enlarge('minus', -1, t('stage.smaller'))}
         {enlarge('plus', 1, t('stage.larger'))}
+        {menu}
       </div>
       {first !== undefined && <FirstStep {...first} />}
+      {panel}
       {/* Places on a page are the same in every language, so this part does not mirror. */}
       <div
         ref={scroller}
@@ -349,7 +440,9 @@ export function PagesView({
           onDragStart={(event) => {
             event.preventDefault();
           }}
+          onPointerDownCapture={onPress}
           onPointerDown={onPointerDown}
+          onClickCapture={onClickCapture}
           onClick={onClick}
         >
           {shown.map((place) => {
@@ -501,7 +594,8 @@ function SheetPage({
           setDrawn(wanted);
         });
       },
-      isOpen ? 0 : DRAW_AFTER,
+      // Two fingers change the size many times before they rest.
+      isOpen && drawn === 0 ? 0 : DRAW_AFTER,
     );
     return () => {
       isCurrent = false;

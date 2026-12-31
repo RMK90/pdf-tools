@@ -14,10 +14,14 @@ import { useLanguage } from '../text.tsx';
 import { isRearranged, isTurned } from '../unchanged.ts';
 import { EditorBar } from './bar.tsx';
 import { pageAfter } from './open-page.ts';
+import { PageText } from './page-text.tsx';
 import { PagesView, type PagesHandle } from './pages-view.tsx';
 import { useFormTab } from './form-tab.tsx';
 import { usePagesTab } from './pages-tab.tsx';
 import { editorParts, hasWork, inputOf, type PartName, type PartStates } from './parts.ts';
+import { useReader } from './reader.tsx';
+import { useSelecting } from './selecting.ts';
+import type { Size } from './sheet.ts';
 import { beginWith, changePart, openPage, pagesChanged, step, turnOf, type Turn } from './steps.ts';
 
 /** In the order of the bar. */
@@ -56,6 +60,7 @@ export function editorMode(
     const [said, setSaid] = useState('');
     const { page } = state;
     const view = useRef<PagesHandle>(null);
+    const [size, setSize] = useState<Size>({ fit: 'reading', zoom: 1 });
     const order = pages.items.map((item) => item.page);
 
     const common: StageSetup = {
@@ -72,11 +77,16 @@ export function editorMode(
         onState((now) => changePart(now, name, by));
       },
     });
-    /** Shows a page from its top. */
-    const open = (to: number) => {
+    /** Shows a page from its top, or from a place in it. */
+    const open = (to: number, share?: number) => {
       setSelected(undefined);
-      view.current?.show(to);
+      view.current?.show(to, share);
     };
+    const reader = useReader({
+      ...{ model, pages, page, view, root, size, isBeside, says },
+      onGo: open,
+    });
+    const selecting = useSelecting({ root, pages, reads: reader.reads });
     /** Where the view stood on the screen before a press on it, whose options may take more room above it. */
     const stood = useRef<number | undefined>(undefined);
     const keepPlace = () => {
@@ -169,13 +179,28 @@ export function editorMode(
             pages={pages}
             images={model.pageImages}
             page={page}
-            tools={<HistoryIcons pages={state} onEdit={undo} />}
+            size={size}
+            onSize={setSize}
+            kept={selecting.kept}
+            onPress={selecting.onPointerDown}
+            onClickCapture={selecting.onClick}
+            tools={
+              <>
+                <HistoryIcons pages={state} onEdit={undo} />
+                {reader.tools}
+              </>
+            }
+            menu={reader.menu}
+            panel={reader.panel}
             // It is about keys, and a phone needs the room.
             help={
               isBeside ? (
-                <p>
-                  {t('stage.keys')} {help}
-                </p>
+                <>
+                  <p>
+                    {t('stage.keys')} {help}
+                  </p>
+                  <p>{says('readerHelp')}</p>
+                </>
               ) : undefined
             }
             first={first}
@@ -206,9 +231,18 @@ export function editorMode(
               setSelected(undefined);
               onState((now) => openPage(now, to));
             }}
-            layer={(_at, shape, isOpen) => (
+            layer={(at, shape, isOpen) => (
               <PlacedItems
                 page={shape}
+                under={
+                  <PageText
+                    {...{ page: at, shape, isOpen }}
+                    reads={reader.reads}
+                    found={reader.foundOn(at)}
+                    linkName={reader.linkName}
+                    onLink={reader.onLink}
+                  />
+                }
                 isStill={!isOpen}
                 selected={selected}
                 items={isOpen ? all.flatMap(({ view }) => view.things?.items ?? []) : []}
