@@ -104,6 +104,23 @@ test('pictures say in which order the page draws them, wherever they stand in th
   ]);
 });
 
+// The text of a brochure ran over the edge of a pale picture. The picture was taken for a part of its column, so
+// that the columns were cut in three, and Word had the text run around it.
+test('a picture that lines run over the side of is behind the text, and takes no room in its column', () => {
+  const column = (from: number, count: number) =>
+    Array.from({ length: count }, (_, at) => wide(200 + at * 14, from)).flat();
+  const letters = [...column(150, 12), ...column(560, 14)];
+  const width = Math.max(...letters.map(({ right }) => right)) + 20;
+  const sections = (box: Box) => {
+    const [own] = read(page(letters, [], { width, pictures: [{ picture: 0, box }] })).pages;
+    const pictures = only(own?.sections.flatMap(({ blocks }) => [...blocks]) ?? [], 'picture');
+    return [own?.sections.map(({ columns }) => columns), pictures.map(({ stands }) => stands)];
+  };
+  expect(sections([20, 230, 200, 340])).toEqual([[2], ['behind']]);
+  // Beside the text it is no such picture.
+  expect(sections([20, 230, 140, 340])[1]).toEqual(['beside']);
+});
+
 test('a line stands before the text below it, whatever is drawn along the side of the page', () => {
   const side: Shape = { ...stroke(0, 0, 0), box: [-1, 190, 1, 760] };
   const letters = [...body(200), ...body(300), ...body(500)];
@@ -501,6 +518,18 @@ describe('a table with lines between its rows only', () => {
     );
     expect(table?.layout?.rowHeights.map(Math.round)).toEqual([40, 40, 40]);
     expect(document.pages[0]?.notes).toEqual([]);
+  });
+
+  // Each of them made two lines, and the room in it a row that was given half the height of its neighbour.
+  test('has no row in a line that is drawn as a thick stroke', () => {
+    const thick = [200, 240, 280, 320].flatMap((y): Box[] => [
+      [0, y - 3, 400, y - 3],
+      [0, y + 3, 400, y + 3],
+    ]);
+    const drawn = [200, 240, 280, 320].map((y) => ({ ...stroke(0, 400, y, 3), colour: 'ffffff' }));
+    const [table] = only(blocksOf(read(page(letters, drawn, { rules: thick }))), 'table');
+    expect(table?.rows).toHaveLength(3);
+    expect(table?.layout?.rowHeights.map(Math.round)).toEqual([40, 40, 40]);
   });
 
   test('is none where a title would be cut by its columns, as over the lines of a chart', () => {

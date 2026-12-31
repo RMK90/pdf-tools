@@ -30,6 +30,9 @@ const TRIES = Array.from({ length: 2 * (100 - CLOSEST) + 1 }, (_, at) =>
   at % 2 === 0 ? 100 - at / 2 : 100 + (at + 1) / 2,
 ).filter((one) => one <= WIDEST);
 
+/** Only where a line too many would be left, which can push a page over its end. */
+const CLOSER = [85, 84, 83, 82, 81, 80];
+
 /** In hundredths: 100 where nothing has to change. */
 export function fitOf(runs: readonly Run[], room: Room, fonts: Fonts): number {
   if (room.lines <= 0 || room.width <= 0) return 100;
@@ -74,8 +77,17 @@ export function fitOf(runs: readonly Run[], room: Room, fonts: Fonts): number {
     if (wrong < best.wrong || later < best.later) best = { fit, wrong, later };
     if (wrong === 0 && later === 0) break;
   }
+  if (best.wrong >= 10)
+    for (const fit of CLOSER) {
+      const ends = endsOf(wordsOf(runs, fonts, fit), SPARE, room);
+      if (ends.length + 1 === room.lines && isAsOnPage(ends, wanted)) return fit;
+    }
   return best.wrong >= 10 && wanted === undefined ? 100 : best.fit;
 }
+
+/** Whether a line at least ends as on the page. Formulas below each other have as many lines, and none does. */
+const isAsOnPage = (ends: readonly number[], wanted: readonly number[] | undefined) =>
+  wanted === undefined || wanted.some((end) => ends.some((own) => Math.abs(own - end) <= 1));
 
 /** How the lines of a paragraph come to end where they did. */
 export interface Lines {
@@ -152,7 +164,13 @@ function sidesOf(runs: readonly Run[], room: Room, fonts: Fonts): Lines {
   const isEnded = withNext.map(
     (all, at) => all < longest * CLEARLY && /\s/.test(text.charAt((ends[at] ?? 0) - 1)),
   );
-  const own = Math.min(100, Math.floor((room.width / (longest * SPARE)) * 100));
+  let own = Math.min(100, Math.floor((room.width / (longest * SPARE)) * 100));
+  // Word takes whole hundredths of a font that is drawn closer already, and rounds up as often as down.
+  const drawn = (fit: number) =>
+    Math.max(
+      ...[...new Set(runs.map((run) => fonts.of(run).scale))].map((one) => scaleOf(one, fit) / one),
+    );
+  while (own >= CLOSEST && longest * SPARE * drawn(own) > room.width) own--;
   if (own < CLOSEST) return plain;
   const least = (longest * own) / 100;
   const most =

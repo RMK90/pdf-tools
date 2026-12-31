@@ -602,8 +602,13 @@ function isUnderDrawing({ box, stands }: TurnedPicture, later: readonly TurnedPi
 }
 
 /** A picture behind the text of a page: its paper, or the scan that the text was read from. */
-function isBehind({ box, stands }: TurnedPicture, { clusters, box: page }: UprightPage): boolean {
+function isBehind(
+  { box, stands }: TurnedPicture,
+  { clusters, rows, box: page, parts, look }: UprightPage,
+): boolean {
   if (stands !== undefined) return true;
+  // A picture in a scan whose text nobody sees would be left out as its paper.
+  if (parts.hasUnseenText !== true && look?.reader.isUnderLines(box, rows) === true) return true;
   const area = ([left, top, right, bottom]: Box) => (right - left) * (bottom - top);
   if (area(box) < area(page) * 0.5) return false;
   let count = 0;
